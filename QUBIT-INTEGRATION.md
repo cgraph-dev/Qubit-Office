@@ -1,7 +1,8 @@
 # Qubit Office — integration plan
 
-**Status:** Phase 0 scaffold. This repository currently contains the full Habblaud tree at the
-pinned upstream commit. The Qubit adapter, rebrand and launcher are the next phases.
+**Status:** Phase 1. The app runs as the full Habblaud tree at the pinned commit, with a
+configurable port, `/health`, and a `backend` switch. The Qubit adapter, rebrand and launcher are
+the next phases.
 
 ## What this app is
 
@@ -14,6 +15,23 @@ and supports three backends:
 
 The Qubit dashboard becomes a **launcher** for this app, not an iframe host: the sidebar link
 checks `/health` and opens the configured `office.url` in a new tab.
+
+## Run and configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `QUBIT_OFFICE_PORT` | `4747` | Listening port. Falls back to `HABBLAUD_PORT` when unset; an invalid value falls back too. |
+| `QUBIT_OFFICE_HOST` | `127.0.0.1` | Bind address. Falls back to `HABBLAUD_HOST`. Keep loopback unless you have a network plan. |
+| `QUBIT_OFFICE_BACKEND` | `auto` | `auto` (upstream Claude/Codex), `claude`, `codex`, or `qubit`. |
+
+`GET /health` is the launcher probe: `{ok, name, version, backend, qubit, sources}`; it reads no
+store and carries no secret. `GET /api/health` carries the same `backend`/`qubit` fields alongside
+the upstream payload.
+
+**Phase 1 limitation:** `QUBIT_OFFICE_BACKEND=qubit` starts an empty shell and a typed
+`qubit: {configured:false, reason}` health state. It disables the Claude/Codex sources and the
+Claude-only services (terminal, messages, spawn, dictation); the Qubit adapter that fills it is
+Phase 2. `auto`/`claude`/`codex` keep the upstream behavior.
 
 ## Confirmed decisions
 
@@ -46,8 +64,8 @@ source of truth and is not copied into this repository.
 
 ## Phases
 
-0. **Scaffold (this commit):** full upstream baseline, licence, provenance, CI.
-1. Standalone app: configurable port, `/health`, `backend` switch.
+0. **Scaffold (done):** full upstream baseline, licence, provenance, CI.
+1. **Standalone app (done):** configurable port, `/health`, `backend` switch; Qubit mode is a typed empty shell until Phase 2.
 2. Qubit adapter v1: status/tower/stream/business reads (server-side).
 3. Rebrand product surfaces; preserve licence/provenance.
 4. Qubit dashboard launcher + health gate (embedded Office retired afterwards).

@@ -51,6 +51,14 @@ import { DeliveryIndex } from './deliveries/deliveries';
 import { FileFetcher } from './deliveries/fetcher';
 
 const config = loadConfig();
+const qubitMode = config.backend === 'qubit';
+if (qubitMode) {
+  // Phase 1 has no Qubit adapter yet. Do not fall back to Claude/Codex sources or Claude-only
+  // services; run an empty shell with a typed health state until the adapter lands.
+  config.terminal = false;
+  config.messages = false;
+  config.codex = false;
+}
 const startedAt = Date.now();
 
 // Nome antigo (CodeTown, até a 0.3.2): leva ~/.codetown para ~/.habblaud antes de ler qualquer estado e avisa
@@ -106,8 +114,8 @@ const office = new Office({
 // Fontes de agentes, uma por ferramenta (sources/source.ts): a do Claude Code e, depois dela, a do Codex (quando há
 // pastas do Codex; HABBLAUD_CODEX=0 desliga), com o histórico dela no HistorySet abaixo e as contas registradas por
 // ela mesma (accounts.setProviderAccounts). `codex` também recebe os eventos dos hooks do Codex (CodexLive).
-const claude = new ClaudeWatcher({ accounts, office, inDocker: config.inDocker });
-const agents = new SourceSet([claude]);
+const claude = qubitMode ? undefined : new ClaudeWatcher({ accounts, office, inDocker: config.inDocker });
+const agents = new SourceSet(claude ? [claude] : []);
 const codexDirs = config.codex ? discoverCodexDirs(process.env, config.home) : [];
 const codex = codexDirs.length ? new CodexSource({ accounts, office, dirs: codexDirs, env: process.env, home: config.home }) : undefined;
 if (codex) agents.add(codex);
@@ -172,7 +180,7 @@ const permissions = config.terminal
       viewers: () => hub.localSize,
       answerLater: () => !!config.remote?.allow.has('permissions'),
       // Só o Claude Code: a busca da resposta dada no terminal lê o formato do transcript dele.
-      transcriptPathOf: (id) => claude.transcriptPathOf(id),
+      transcriptPathOf: (id) => agents.transcriptPathOf(id),
       // Pedidos do hook do Codex: a conta pela pasta CODEX_HOME que ele manda.
       codexAccount: (account, codexHome) => codexAccountOf(accounts.entriesOf('codex'), account, codexHome),
       demoDecide: (id, d) => office.decideDemoPermission(id, d),
@@ -256,7 +264,7 @@ late.ptyOff = ptyOff;
 if (config.demo) office.setDemo(true);
 // As fontes síncronas (a do Claude Code) terminam o boot aqui, antes de o hub começar a transmitir.
 void agents.start();
-accounts.start();
+if (!qubitMode) accounts.start();
 hub.start();
 if (timeline) {
   timeline.start();
@@ -275,6 +283,8 @@ const ticker = setInterval(() => {
 }, 250);
 
 const api = createApiHandler({
+  backend: config.backend,
+  qubit: qubitMode ? { configured: false, reason: 'Qubit adapter not configured (Phase 2)' } : undefined,
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
     if (!path) return undefined;
@@ -357,7 +367,7 @@ server.on('request', (req, res) => {
 });
 
 server.on('error', (err: NodeJS.ErrnoException) => {
-  if (err.code === 'EADDRINUSE') log.error(tr('A porta {0} já está em uso (defina HABBLAUD_PORT para usar outra).', [config.port]));
+  if (err.code === 'EADDRINUSE') log.error(tr('A porta {0} já está em uso (defina QUBIT_OFFICE_PORT para usar outra).', [config.port]));
   else log.error(tr('Erro no servidor HTTP: {0}', [errMsg(err)]));
   process.exit(1);
 });

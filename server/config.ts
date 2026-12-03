@@ -10,7 +10,13 @@ import { parseRemoteConfig, type RemoteConfig } from './http/remote';
 import { parseGithubRepo } from './updates/checker';
 import { tr } from '../shared/i18n';
 
+export type BackendKind = 'auto' | 'claude' | 'codex' | 'qubit';
+
 export interface ServerConfig {
+  /** Which agent backend this build serves. `auto` keeps the upstream Habblaud behavior. */
+  backend: BackendKind;
+  /** Set when QUBIT_OFFICE_BACKEND is not one of the known values. */
+  backendWarning?: string;
   port: number;
   host: string;
   /** `--dev`: Vite em middleware mode (HMR) no mesmo servidor. */
@@ -152,14 +158,26 @@ export function messagesOffReason(env: NodeJS.ProcessEnv, host: string, inDocker
 export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] = process.argv): ServerConfig {
   const home = env.HOME || homedir();
   const inDocker = detectDocker(env);
-  const port = Number.parseInt(env.HABBLAUD_PORT ?? '', 10);
+  const qPort = Number.parseInt(env.QUBIT_OFFICE_PORT ?? '', 10);
+  const legacyPort = Number.parseInt(env.HABBLAUD_PORT ?? '', 10);
+  const validPort = (p: number): boolean => Number.isFinite(p) && p > 0 && p < 65536;
+  const port = validPort(qPort) ? qPort : validPort(legacyPort) ? legacyPort : 4747;
   const rootDir = findRoot(dirname(fileURLToPath(import.meta.url)));
-  const host = env.HABBLAUD_HOST?.trim() || '127.0.0.1';
+  const host = env.QUBIT_OFFICE_HOST?.trim() || env.HABBLAUD_HOST?.trim() || '127.0.0.1';
+  const backendRaw = (env.QUBIT_OFFICE_BACKEND ?? 'auto').trim().toLowerCase();
+  const backend: BackendKind = backendRaw === 'claude' || backendRaw === 'codex' || backendRaw === 'qubit'
+    ? backendRaw
+    : 'auto';
+  const backendWarning = backendRaw !== backend
+    ? `unknown QUBIT_OFFICE_BACKEND ${JSON.stringify(backendRaw)}; using auto`
+    : undefined;
   const pkg = readPackage(rootDir);
   const remote = parseRemoteConfig(env, inDocker);
   return {
-    port: Number.isFinite(port) && port > 0 && port < 65536 ? port : 4747,
+    port,
     host,
+    backend,
+    backendWarning,
     dev: argv.includes('--dev'),
     demo: isTruthy(env.HABBLAUD_DEMO),
     inDocker,

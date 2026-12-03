@@ -30,6 +30,10 @@ export interface ApiDeps {
   sources: () => SourceInfo[];
   version: string;
   inDocker: boolean;
+  /** Which backend this server serves (auto/claude/codex/qubit); surfaced by /health and /api/health. */
+  backend?: string;
+  /** Qubit adapter state; `configured: false` is the typed Phase-1 not-configured state. */
+  qubit?: { configured: boolean; reason?: string };
   /** Terminal ligado (ServerConfig.terminal: só com bind local). */
   terminal?: boolean;
   /** Streams do terminal; sem eles o recurso fica desligado mesmo com `terminal`. */
@@ -322,11 +326,29 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     else sendJson(res, 500, { error: tr('erro interno') });
   };
 
+  const health = () => ({
+    ok: true,
+    name: 'qubit-office',
+    version: deps.version,
+    backend: deps.backend ?? 'auto',
+    qubit: deps.qubit ?? null,
+    sources: deps.sources(),
+  });
+
   return (req, res, url) => {
     const path = url.pathname;
-    if (path !== '/api' && !path.startsWith('/api/')) return false;
     const method = req.method ?? 'GET';
     const isRead = method === 'GET' || method === 'HEAD';
+    // Lightweight launcher probe: no secrets, no store reads, no auth state.
+    if (path === '/health') {
+      if (!isRead) {
+        methodNotAllowed(res, 'GET');
+        return true;
+      }
+      sendJson(res, 200, health());
+      return true;
+    }
+    if (path !== '/api' && !path.startsWith('/api/')) return false;
 
     if (isRemote(req) && isLocalOnlyPath(path)) {
       req.resume();
@@ -350,6 +372,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         sendJson(res, 200, {
           ok: true,
           version: deps.version,
+          backend: deps.backend ?? 'auto',
+          qubit: deps.qubit ?? null,
           demo: office.isDemo(),
           docker: deps.inDocker,
           remote,
