@@ -1,25 +1,25 @@
 {
-  "name": "habblaud",
-  "owner": { "name": "Márcio Junior", "url": "https://github.com/marmottajr" },
-  "description": "Plugins do Habblaud, o escritório virtual em pixel art das suas sessões do Claude Code.",
+  "name": "qubit-office",
+  "owner": { "name": "Tricky", "url": "https://github.com/cgraph-dev" },
+  "description": "Qubit Office plugins — the pixel-art virtual office for your Claude Code sessions.",
   "version": "0.11.0",
   "plugins": [
     {
-      "name": "habblaud",
-      "source": "./mod/habblaud",
-      "description": "Mod do Habblaud: uso do plano (5h e semanal) para o escritório, aviso embaixo do prompt quando outra sessão precisa de você e o comando /habblaud.",
+      "name": "qubit-office",
+      "source": "./mod/qubit-office",
+      "description": "Qubit Office mod: plan usage (5-hour and weekly) for the office, a warning under the prompt when another session needs you, and the /qubit-office command.",
       "category": "productivity"
     },
     {
-      "name": "habblaud-permissoes",
-      "source": "./mod/habblaud-permissoes",
-      "description": "Aprovar ou recusar pelo Habblaud os pedidos de permissão do Claude Code e responder as perguntas do agente (hook PermissionRequest).",
+      "name": "qubit-office-permissoes",
+      "source": "./mod/qubit-office-permissoes",
+      "description": "Approve or deny Claude Code permission requests from Qubit Office and answer the agent's questions (PermissionRequest hook).",
       "category": "productivity"
     },
     {
-      "name": "habblaud-mensagens",
-      "source": "./mod/habblaud-mensagens",
-      "description": "Mandar mensagens pelo Habblaud: o que você digita no escritório entra na sessão como se você tivesse digitado no terminal.",
+      "name": "qubit-office-mensagens",
+      "source": "./mod/qubit-office-mensagens",
+      "description": "Send messages from Qubit Office: what you type in the office enters the session as if you had typed it in the terminal.",
       "category": "productivity"
     }
   ]

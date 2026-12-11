@@ -17,8 +17,6 @@ async function serve(overrides: Partial<ApiDeps> = {}): Promise<string> {
     sources: () => [],
     version: '0.11.0',
     inDocker: false,
-    backend: 'qubit',
-    qubit: { configured: false, reason: 'Qubit adapter not configured (Phase 2)' },
     ...overrides,
   } as unknown as ApiDeps;
   const api = createApiHandler(deps);
@@ -35,25 +33,26 @@ async function serve(overrides: Partial<ApiDeps> = {}): Promise<string> {
 }
 
 describe('Qubit Office health', () => {
-  it('serves a lightweight /health with the backend state', async () => {
+  it('serves a lightweight /health launcher probe', async () => {
     const base = await serve();
     const res = await fetch(`${base}/health`);
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       ok: true,
-      name: 'qubit-office',
+      name: 'Qubit Office',
       version: '0.11.0',
-      backend: 'qubit',
-      qubit: { configured: false },
       sources: [],
     });
   });
 
-  it('adds backend and qubit to /api/health', async () => {
+  it('keeps the upstream /api/health payload', async () => {
     const base = await serve();
     const res = await fetch(`${base}/api/health`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ backend: 'qubit', qubit: { configured: false } });
+    const body = await res.json();
+    expect(body).toMatchObject({ ok: true, version: '0.11.0' });
+    expect(body).not.toHaveProperty('backend');
+    expect(body).not.toHaveProperty('qubit');
   });
 
   it('rejects a non-GET /health with 405', async () => {

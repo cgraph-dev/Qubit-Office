@@ -1,0 +1,11 @@
+{
+  "name": "qubit-office",
+  "displayName": "Qubit Office",
+  "version": "0.11.0",
+  "description": "Connects a Claude Code session to Qubit Office: writes plan usage (5-hour and weekly) to the office, warns under the prompt when another session needs you, and adds the /qubit-office command.",
+  "author": { "name": "Tricky", "url": "https://github.com/cgraph-dev" },
+  "homepage": "https://github.com/cgraph-dev/Qubit-Office#readme",
+  "repository": "https://github.com/cgraph-dev/Qubit-Office",
+  "license": "MIT",
+  "keywords": ["qubit-office", "office", "usage", "rate-limits", "status"]
+}

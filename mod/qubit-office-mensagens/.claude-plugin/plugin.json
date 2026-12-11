@@ -1,0 +1,11 @@
+{
+  "name": "qubit-office-mensagens",
+  "displayName": "Qubit Office: messages from the office",
+  "version": "0.11.0",
+  "description": "Delivers messages you type in Qubit Office (agent panel or terminal) to the Claude Code session as if you had typed them.",
+  "author": { "name": "Tricky", "url": "https://github.com/cgraph-dev" },
+  "homepage": "https://github.com/cgraph-dev/Qubit-Office#readme",
+  "repository": "https://github.com/cgraph-dev/Qubit-Office",
+  "license": "MIT",
+  "keywords": ["qubit-office", "messages", "prompt"]
+}

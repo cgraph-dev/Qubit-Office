@@ -1,4 +1,4 @@
-// Servidor do Habblaud: observa as sessões abertas do Claude Code (todas as contas),
+// Servidor do Qubit Office: observa as sessões abertas do Claude Code (todas as contas),
 // mantém o modelo do escritório e transmite via SSE. Sem dependências de runtime.
 //   npm run dev    -> tsx server/index.ts --dev (Vite em middleware mode, HMR no mesmo servidor)
 //   npm start      -> node dist/server/index.js (serve dist/client)
@@ -51,17 +51,9 @@ import { DeliveryIndex } from './deliveries/deliveries';
 import { FileFetcher } from './deliveries/fetcher';
 
 const config = loadConfig();
-const qubitMode = config.backend === 'qubit';
-if (qubitMode) {
-  // Phase 1 has no Qubit adapter yet. Do not fall back to Claude/Codex sources or Claude-only
-  // services; run an empty shell with a typed health state until the adapter lands.
-  config.terminal = false;
-  config.messages = false;
-  config.codex = false;
-}
 const startedAt = Date.now();
 
-// Nome antigo (CodeTown, até a 0.3.2): leva ~/.codetown para ~/.habblaud antes de ler qualquer estado e avisa
+// Nome antigo (CodeTown, até a 0.3.2): leva ~/.codetown para ~/.qubit-office antes de ler qualquer estado e avisa
 // das variáveis CODETOWN_* que não valem mais. No Docker, quem migra é o docker:up.
 if (!config.inDocker) {
   const r = migrateLegacyStateDir(config.home);
@@ -79,7 +71,7 @@ roomAliases.load();
 
 // Office, contas e fontes de agentes se referenciam (avisos de mudança / fontes): ligação tardia.
 const late: { office?: Office; agents?: SourceSet; permissions?: PermissionRegistry; messages?: MessageRegistry; ptys?: PtyManager; ptyOff?: string } = {};
-// Versão nova: consulta a release mais recente no GitHub a cada 6 h (HABBLAUD_UPDATE_CHECK=0 desliga).
+// Versão nova: consulta a release mais recente no GitHub a cada 6 h (QUBIT_OFFICE_UPDATE_CHECK=0 desliga).
 const updates = new UpdateChecker({
   current: config.version,
   repo: config.repo,
@@ -112,15 +104,15 @@ const office = new Office({
   updates: () => updates.status(),
 });
 // Fontes de agentes, uma por ferramenta (sources/source.ts): a do Claude Code e, depois dela, a do Codex (quando há
-// pastas do Codex; HABBLAUD_CODEX=0 desliga), com o histórico dela no HistorySet abaixo e as contas registradas por
+// pastas do Codex; QUBIT_OFFICE_CODEX=0 desliga), com o histórico dela no HistorySet abaixo e as contas registradas por
 // ela mesma (accounts.setProviderAccounts). `codex` também recebe os eventos dos hooks do Codex (CodexLive).
-const claude = qubitMode ? undefined : new ClaudeWatcher({ accounts, office, inDocker: config.inDocker });
-const agents = new SourceSet(claude ? [claude] : []);
+const claude = new ClaudeWatcher({ accounts, office, inDocker: config.inDocker });
+const agents = new SourceSet([claude]);
 const codexDirs = config.codex ? discoverCodexDirs(process.env, config.home) : [];
 const codex = codexDirs.length ? new CodexSource({ accounts, office, dirs: codexDirs, env: process.env, home: config.home }) : undefined;
 if (codex) agents.add(codex);
-// Eventos dos hooks do Codex (POST /api/codex/events, mod/habblaud-codex/hook.mjs): vão para a fonte do Codex ao vivo
-// (CodexLive); sem ela (nenhuma pasta do Codex ou HABBLAUD_CODEX=0) a rota responde {ok: false}.
+// Eventos dos hooks do Codex (POST /api/codex/events, mod/qubit-office-codex/hook.mjs): vão para a fonte do Codex ao vivo
+// (CodexLive); sem ela (nenhuma pasta do Codex ou QUBIT_OFFICE_CODEX=0) a rota responde {ok: false}.
 const codexLive: CodexLive | undefined = codex;
 late.office = office;
 late.agents = agents;
@@ -180,7 +172,7 @@ const permissions = config.terminal
       viewers: () => hub.localSize,
       answerLater: () => !!config.remote?.allow.has('permissions'),
       // Só o Claude Code: a busca da resposta dada no terminal lê o formato do transcript dele.
-      transcriptPathOf: (id) => agents.transcriptPathOf(id),
+      transcriptPathOf: (id) => claude.transcriptPathOf(id),
       // Pedidos do hook do Codex: a conta pela pasta CODEX_HOME que ele manda.
       codexAccount: (account, codexHome) => codexAccountOf(accounts.entriesOf('codex'), account, codexHome),
       demoDecide: (id, d) => office.decideDemoPermission(id, d),
@@ -188,14 +180,14 @@ const permissions = config.terminal
     })
   : undefined;
 late.permissions = permissions;
-// Mensagens pelo escritório (plugin habblaud-mensagens): entram na sessão como se você as tivesse digitado, então
-// seguem a mesma trava (e HABBLAUD_MENSAGENS=0 desliga só elas). Ao Codex vão por `codex queue` (messages/codex.ts):
-// fora do Docker o próprio servidor roda o comando (HABBLAUD_CODEX_BIN ou `codex` do PATH); no Docker, o auxiliar do
+// Mensagens pelo escritório (plugin qubit-office-mensagens): entram na sessão como se você as tivesse digitado, então
+// seguem a mesma trava (e QUBIT_OFFICE_MENSAGENS=0 desliga só elas). Ao Codex vão por `codex queue` (messages/codex.ts):
+// fora do Docker o próprio servidor roda o comando (QUBIT_OFFICE_CODEX_BIN ou `codex` do PATH); no Docker, o auxiliar do
 // host (npm run codex:bridge).
 const codexBin = config.messages && !config.inDocker ? findCodexBin(process.env) : undefined;
 // Terminal interativo e Novo agente: os dois rodam o Claude Code neste computador, então pedem a mesma liberação,
-// HABBLAUD_PTY=1 (aceita os mesmos valores do HABBLAUD_TERMINAL).
-const ptyFlag = process.env.HABBLAUD_PTY?.trim();
+// QUBIT_OFFICE_PTY=1 (aceita os mesmos valores do QUBIT_OFFICE_TERMINAL).
+const ptyFlag = process.env.QUBIT_OFFICE_PTY?.trim();
 const ptyOptIn = isTruthy(ptyFlag);
 // Novo agente pelo escritório (sessão do Claude Code em segundo plano, ou a tela do app do Claude preenchida): a
 // liberação acima mais a trava das mensagens. No Docker, quem roda é o auxiliar do host (npm run codex:bridge).
@@ -223,18 +215,18 @@ const messages = config.messages
   : undefined;
 late.messages = messages;
 
-// Terminal interativo (abrir/assumir sessões e encerrar agentes): opt-in com HABBLAUD_PTY=1, só com bind local, fora
+// Terminal interativo (abrir/assumir sessões e encerrar agentes): opt-in com QUBIT_OFFICE_PTY=1, só com bind local, fora
 // do Docker, com node-pty e o executável do claude no PATH.
-const claudeBinSetting = process.env.HABBLAUD_CLAUDE_BIN?.trim();
+const claudeBinSetting = process.env.QUBIT_OFFICE_CLAUDE_BIN?.trim();
 const claudeBin = claudeBinFrom();
 let spawnPty: SpawnPty | null = null;
 let ptyScreen: ScreenFactory | undefined;
 let ptyOff: string | undefined;
-if (!ptyOptIn) ptyOff = ptyFlag ? tr('desligado por HABBLAUD_PTY={0}', [ptyFlag]) : tr('desligado (ligue com HABBLAUD_PTY=1)');
+if (!ptyOptIn) ptyOff = ptyFlag ? tr('desligado por QUBIT_OFFICE_PTY={0}', [ptyFlag]) : tr('desligado (ligue com QUBIT_OFFICE_PTY=1)');
 else if (config.inDocker) ptyOff = tr('indisponível no Docker (rode com npm start)');
 else if (!config.terminal) ptyOff = tr('mesma trava do terminal ({0})', [terminalOffReason(process.env, config.host, config.inDocker)]);
-else if (!claudeBin) ptyOff = claudeBinSetting ? tr('HABBLAUD_CLAUDE_BIN não encontrado no PATH ({0})', [claudeBinSetting]) : tr('executável "claude" não encontrado no PATH (defina HABBLAUD_CLAUDE_BIN)');
-else if (!isExecutableFile(claudeBin)) ptyOff = tr('o executável do Claude Code não roda: {0} (confira o HABBLAUD_CLAUDE_BIN)', [claudeBin]);
+else if (!claudeBin) ptyOff = claudeBinSetting ? tr('QUBIT_OFFICE_CLAUDE_BIN não encontrado no PATH ({0})', [claudeBinSetting]) : tr('executável "claude" não encontrado no PATH (defina QUBIT_OFFICE_CLAUDE_BIN)');
+else if (!isExecutableFile(claudeBin)) ptyOff = tr('o executável do Claude Code não roda: {0} (confira o QUBIT_OFFICE_CLAUDE_BIN)', [claudeBin]);
 else {
   const loaded = await loadPty();
   spawnPty = loaded.spawn;
@@ -264,7 +256,7 @@ late.ptyOff = ptyOff;
 if (config.demo) office.setDemo(true);
 // As fontes síncronas (a do Claude Code) terminam o boot aqui, antes de o hub começar a transmitir.
 void agents.start();
-if (!qubitMode) accounts.start();
+accounts.start();
 hub.start();
 if (timeline) {
   timeline.start();
@@ -283,8 +275,6 @@ const ticker = setInterval(() => {
 }, 250);
 
 const api = createApiHandler({
-  backend: config.backend,
-  qubit: qubitMode ? { configured: false, reason: 'Qubit adapter not configured (Phase 2)' } : undefined,
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
     if (!path) return undefined;
@@ -404,10 +394,10 @@ if (config.remote) {
   );
   remoteListener.server.once('listening', () => {
     const allow = [...remote.allow].join(', ') || tr('só ver');
-    const where = config.inDocker ? tr('publicada pelo HABBLAUD_REMOTE_BIND') : remote.host;
-    const scheme = remote.tls ? 'HTTPS' : tr('HTTP SEM criptografia (HABBLAUD_REMOTE_INSECURE_HTTP)');
+    const where = config.inDocker ? tr('publicada pelo QUBIT_OFFICE_REMOTE_BIND') : remote.host;
+    const scheme = remote.tls ? 'HTTPS' : tr('HTTP SEM criptografia (QUBIT_OFFICE_REMOTE_INSECURE_HTTP)');
     log.info(tr('   Acesso remoto: ligado na porta {0} ({1}), {2}, com login; libera: {3}.', [remote.port, where, scheme, allow]));
-    if (remote.allow.has('spawn') && !spawn) log.warn(tr('   Acesso remoto: "spawn" liberado, mas o Novo agente está desligado (ligue com HABBLAUD_PTY=1).'));
+    if (remote.allow.has('spawn') && !spawn) log.warn(tr('   Acesso remoto: "spawn" liberado, mas o Novo agente está desligado (ligue com QUBIT_OFFICE_PTY=1).'));
   });
 } else if (config.remoteWarning) {
   log.warn(`   ${config.remoteWarning}.`);
@@ -415,9 +405,9 @@ if (config.remote) {
 
 server.listen(config.port, config.host, () => {
   const host = config.host === '0.0.0.0' || config.host === '::' ? 'localhost' : config.host;
-  log.info(tr('🏢 Habblaud {0}{1}{2} em http://{3}:{4}', [config.version, config.dev ? ' (dev)' : '', config.inDocker ? ' (docker)' : '', host, config.port]));
+  log.info(tr('🏢 Qubit Office {0}{1}{2} em http://{3}:{4}', [config.version, config.dev ? ' (dev)' : '', config.inDocker ? ' (docker)' : '', host, config.port]));
   const list = accounts.entries();
-  if (!list.length) log.warn(tr('Nenhuma pasta do Claude Code encontrada (defina HABBLAUD_CLAUDE_DIRS).'));
+  if (!list.length) log.warn(tr('Nenhuma pasta do Claude Code encontrada (defina QUBIT_OFFICE_CLAUDE_DIRS).'));
   for (const dir of codexDirsRefused(process.env, config.home)) {
     log.warn(tr('{0} é uma pasta do Codex, não do Claude Code: fica fora das contas do Claude Code.', [dir]));
   }
@@ -434,7 +424,7 @@ server.listen(config.port, config.host, () => {
       log.info(tr('   Conta {0} do Codex ({1}): uso: {2} · {3}', [a.detected.short, a.id, accounts.usageView(a.id).status, a.detected.configDir]));
     }
   } else {
-    log.info(tr('   Codex: {0}.', [config.codex ? tr('nenhuma pasta do Codex encontrada (defina HABBLAUD_CODEX_DIRS)') : tr('desligado (HABBLAUD_CODEX=0)')]));
+    log.info(tr('   Codex: {0}.', [config.codex ? tr('nenhuma pasta do Codex encontrada (defina QUBIT_OFFICE_CODEX_DIRS)') : tr('desligado (QUBIT_OFFICE_CODEX=0)')]));
   }
   if (office.isDemo()) log.info(tr('   Modo demonstração ligado (agentes simulados misturados aos reais).'));
   if (config.terminal) log.info(tr('   Terminal: ligado (acesso só local).'));
@@ -442,18 +432,18 @@ server.listen(config.port, config.host, () => {
   log.info(ptys ? tr('   Terminal interativo: ligado ({0}).', [claudeBin]) : tr('   Terminal interativo: {0}.', [ptyOff ?? tr('desligado')]));
   log.info(
     !spawn
-      ? tr('   Novo agente: desligado ({0}).', [!ptyOptIn ? tr('ligue com HABBLAUD_PTY=1') : tr('mesma trava das mensagens')])
+      ? tr('   Novo agente: desligado ({0}).', [!ptyOptIn ? tr('ligue com QUBIT_OFFICE_PTY=1') : tr('mesma trava das mensagens')])
       : config.inDocker
         ? tr('   Novo agente: ligado, pelo auxiliar do host (deixe npm run codex:bridge rodando no computador).')
         : spawnBin
           ? tr('   Novo agente: ligado ({0} --bg; pasta ainda não confiável abre no app do Claude).', [spawnBin])
           : tr('   Novo agente: ligado, só pelo app do Claude (claude não encontrado no PATH).'),
   );
-  log.info(timeline ? tr('   Linha do tempo (timelapse): gravando em {0}.', [timelineDir]) : tr('   Linha do tempo (timelapse): gravação desligada (HABBLAUD_TIMELINE).'));
+  log.info(timeline ? tr('   Linha do tempo (timelapse): gravando em {0}.', [timelineDir]) : tr('   Linha do tempo (timelapse): gravação desligada (QUBIT_OFFICE_TIMELINE).'));
   log.info(tr('   Responder pelo escritório: {0}.', [config.terminal ? tr('ligado (precisa do mod: npm run mod:install; ou do hook antigo: npm run hooks:install)') : tr('desligado (mesma trava do terminal)')]));
   log.info(
     config.messages
-      ? tr('   Mensagens pelo escritório: ligadas (precisa do plugin habblaud-mensagens: npm run mod:install).')
+      ? tr('   Mensagens pelo escritório: ligadas (precisa do plugin qubit-office-mensagens: npm run mod:install).')
       : tr('   Mensagens pelo escritório: desligadas ({0}).', [messagesOffReason(process.env, config.host, config.inDocker)]),
   );
   if (config.messages) {
@@ -462,13 +452,13 @@ server.listen(config.port, config.host, () => {
         ? tr('   Mensagens ao Codex: pelo codex queue ({0}).', [codexBin])
         : config.inDocker
           ? tr('   Mensagens ao Codex: pelo auxiliar do host (deixe npm run codex:bridge rodando no Mac).')
-          : tr('   Mensagens ao Codex: sem o binário do Codex (codex no PATH ou HABBLAUD_CODEX_BIN); o auxiliar npm run codex:bridge também serve.'),
+          : tr('   Mensagens ao Codex: sem o binário do Codex (codex no PATH ou QUBIT_OFFICE_CODEX_BIN); o auxiliar npm run codex:bridge também serve.'),
     );
   }
   log.info(
     updates.enabled
       ? tr('   Versão nova: verificando as releases de github.com/{0} a cada 6 h.', [config.repo])
-      : tr('   Versão nova: verificação desligada ({0}).', [config.repo ? 'HABBLAUD_UPDATE_CHECK' : tr('package.json sem repositório no GitHub')]),
+      : tr('   Versão nova: verificação desligada ({0}).', [config.repo ? 'QUBIT_OFFICE_UPDATE_CHECK' : tr('package.json sem repositório no GitHub')]),
   );
 });
 

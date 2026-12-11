@@ -1,0 +1,11 @@
+{
+  "name": "qubit-office-permissoes",
+  "displayName": "Qubit Office: permissions from the office",
+  "version": "0.11.0",
+  "description": "PermissionRequest hook that lets you approve or deny Claude Code permission requests from Qubit Office and answer AskUserQuestion prompts; the terminal dialog stays open and the first answer wins.",
+  "author": { "name": "Tricky", "url": "https://github.com/cgraph-dev" },
+  "homepage": "https://github.com/cgraph-dev/Qubit-Office#readme",
+  "repository": "https://github.com/cgraph-dev/Qubit-Office",
+  "license": "MIT",
+  "keywords": ["qubit-office", "permissions", "hooks"]
+}

@@ -66,10 +66,10 @@ describe('docker-up', () => {
 
   it('override: somente leitura, sem criar pastas no host, `$` escapado e a pasta do statusline em /usage', () => {
     const mounts = planMounts(['/Users/fu$lano/.claude'], [acc('.claude', { email: 'a@b.c', cachedUsage: { fetchedAtMs: 1, utilization: {} } })], slash);
-    const yml = renderOverride(mounts, new Date('2026-10-06T00:00:00Z'), '/Users/fulano/.habblaud/usage');
+    const yml = renderOverride(mounts, new Date('2026-10-06T00:00:00Z'), '/Users/fulano/.qubit-office/usage');
     expect(yml).toContain('source: "/Users/fu$$lano/.claude/projects"');
-    expect(yml).toContain('HABBLAUD_USAGE_DIR: "/usage"');
-    expect(yml).toContain('source: "/Users/fulano/.habblaud/usage"\n        target: "/usage"\n        read_only: true');
+    expect(yml).toContain('QUBIT_OFFICE_USAGE_DIR: "/usage"');
+    expect(yml).toContain('source: "/Users/fulano/.qubit-office/usage"\n        target: "/usage"\n        read_only: true');
     const binds = yml.split('- type: bind').length - 1;
     expect(binds).toBe(3);
     expect(yml.match(/read_only: true/g)).toHaveLength(3);
@@ -99,20 +99,20 @@ describe('docker-up', () => {
     ]);
     const claude = planMounts(['/Users/fulano/.claude'], [acc('.claude')], slash);
     const yml = renderOverride(claude, new Date(0), undefined, undefined, codex);
-    expect(yml).toContain('HABBLAUD_CODEX_DIRS: "/codex/.codex"');
+    expect(yml).toContain('QUBIT_OFFICE_CODEX_DIRS: "/codex/.codex"');
     expect(yml).toContain(`source: "/real${host}/thread-writer-locks"\n        target: "/codex/.codex/thread-writer-locks"\n        read_only: true`);
     expect(yml.match(/read_only: true/g)).toHaveLength(4);
     for (const secret of ['auth.json', 'config.toml', 'history.jsonl', 'shell_snapshots', 'sqlite', 'logs_']) expect(yml).not.toContain(secret);
-    const accounts = JSON.parse(JSON.parse(/HABBLAUD_ACCOUNTS: (".*")/.exec(yml)![1]) as string) as Array<Record<string, unknown>>;
+    const accounts = JSON.parse(JSON.parse(/QUBIT_OFFICE_ACCOUNTS: (".*")/.exec(yml)![1]) as string) as Array<Record<string, unknown>>;
     expect(accounts.map((a) => [a.id, a.provider, a.configDir])).toEqual([
       ['.claude', undefined, '/Users/fulano/.claude'],
       ['.codex', 'codex', host],
     ]);
-    // Sem Codex: nada de HABBLAUD_CODEX_DIRS.
-    expect(renderOverride(claude)).not.toContain('HABBLAUD_CODEX_DIRS');
-    expect(codexDisabled({ HABBLAUD_CODEX: '0' })).toBe(true);
-    expect(codexDisabled({ HABBLAUD_CODEX: 'off' })).toBe(true);
-    expect(codexDisabled({ HABBLAUD_CODEX: '1' })).toBe(false);
+    // Sem Codex: nada de QUBIT_OFFICE_CODEX_DIRS.
+    expect(renderOverride(claude)).not.toContain('QUBIT_OFFICE_CODEX_DIRS');
+    expect(codexDisabled({ QUBIT_OFFICE_CODEX: '0' })).toBe(true);
+    expect(codexDisabled({ QUBIT_OFFICE_CODEX: 'off' })).toBe(true);
+    expect(codexDisabled({ QUBIT_OFFICE_CODEX: '1' })).toBe(false);
     expect(codexDisabled({})).toBe(false);
   });
 
@@ -142,7 +142,7 @@ describe('docker-up: migração do nome antigo (CodeTown)', () => {
       { kind: 'remove-container', name: 'codetown' },
       { kind: 'remove-network', name: 'codetown_default' },
       { kind: 'compose', args: ['up', '--no-start', '--build'] },
-      { kind: 'copy-volume', from: 'codetown_codetown-data', to: 'habblaud_habblaud-data' },
+      { kind: 'copy-volume', from: 'codetown_codetown-data', to: 'qubit-office_qubit-office-data' },
       { kind: 'compose', args: ['up', '-d'] },
     ]);
     // O volume antigo nunca é apagado: só vira dica no fim, junto com a imagem.
@@ -153,7 +153,7 @@ describe('docker-up: migração do nome antigo (CodeTown)', () => {
     expect(planUp({ ...none, legacyVolume: true }, false)).toEqual({
       steps: [
         { kind: 'compose', args: ['up', '--no-start'] },
-        { kind: 'copy-volume', from: 'codetown_codetown-data', to: 'habblaud_habblaud-data' },
+        { kind: 'copy-volume', from: 'codetown_codetown-data', to: 'qubit-office_qubit-office-data' },
         { kind: 'compose', args: ['up', '-d'] },
       ],
       cleanup: ['docker volume rm codetown_codetown-data'],
@@ -177,13 +177,13 @@ describe('docker-up: migração do nome antigo (CodeTown)', () => {
     });
   });
 
-  it('cópia: imagem do Habblaud como root, sem rede, volume antigo só leitura', () => {
+  it('cópia: imagem do Qubit Office como root, sem rede, volume antigo só leitura', () => {
     const args = copyVolumeArgs('velho', 'novo');
     expect(args[0]).toBe('run');
     expect(args).toContain('--rm');
     expect(args.join(' ')).toContain('--user 0:0 --entrypoint sh');
     expect(args.join(' ')).toContain('--network none');
-    expect(args.join(' ')).toContain('-v velho:/from:ro -v novo:/to habblaud:local -c ');
+    expect(args.join(' ')).toContain('-v velho:/from:ro -v novo:/to qubit-office:local -c ');
     const script = args.at(-1)!;
     expect(script).toMatch(/^set -e; cp -a \/from\/\. \/to\/;/);
     expect(script).toContain('chown "$(stat -c %u:%g /from)" /to');
@@ -194,16 +194,16 @@ describe('docker-up: migração do nome antigo (CodeTown)', () => {
       '# CODETOWN_COMENTADA=1',
       'CODETOWN_BIND=0.0.0.0',
       '  export CODETOWN_PORT = 4848',
-      'HABBLAUD_DEMO=1',
+      'QUBIT_OFFICE_DEMO=1',
       '',
       'SEM_IGUAL',
       '1INVALIDA=x',
       'SEGREDO=CODETOWN_X=y\r',
     ].join('\n');
     const keys = envFileKeys(text);
-    expect(keys).toEqual(['CODETOWN_BIND', 'CODETOWN_PORT', 'HABBLAUD_DEMO', 'SEGREDO']);
+    expect(keys).toEqual(['CODETOWN_BIND', 'CODETOWN_PORT', 'QUBIT_OFFICE_DEMO', 'SEGREDO']);
     const msg = legacyEnvWarning(keys, 'no .env');
-    expect(msg).toBe('variáveis do nome antigo ignoradas no .env: CODETOWN_BIND → HABBLAUD_BIND, CODETOWN_PORT → HABBLAUD_PORT. Renomeie para valer de novo.');
+    expect(msg).toBe('variáveis do nome antigo ignoradas no .env: CODETOWN_BIND → QUBIT_OFFICE_BIND, CODETOWN_PORT → QUBIT_OFFICE_PORT. Renomeie para valer de novo.');
     expect(msg).not.toContain('0.0.0.0');
     expect(envFileKeys('')).toEqual([]);
   });

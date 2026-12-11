@@ -303,42 +303,47 @@ export const ICONS = {
 
 export type IconKey = keyof typeof ICONS;
 
-/** Marca do Habblaud em pixels (usada quando /assets/brand/logo-mark.png não existe): prédio com janelas acesas. */
+/** Fallback Qubit mark when /assets/brand/logo-mark.png is unavailable. */
 export const FALLBACK_MARK = pixelIcon(
   [
-    '.....######.....',
-    '.....#rrrr#.....',
-    '..############..',
-    '..#llllllllll#..',
-    '..#lwwlwwlbbl#..',
-    '..#lwwlwwlbbl#..',
-    '..#llllllllll#..',
-    '..#lbblwwlwwl#..',
-    '..#lbblwwlwwl#..',
-    '..#llllllllll#..',
-    '..#lwwlddlbbl#..',
-    '..#lwwlddlbbl#..',
-    '..#llllddllll#..',
-    '################',
+    '.....####.....',
+    '...########...',
+    '..##..##..##..',
+    '.##...##...##.',
+    '##....##....##',
+    '##....##....##',
+    '##....##....##',
+    '##....##....##',
+    '.##...##...##.',
+    '..##..##..##..',
+    '...########...',
+    '.....####.....',
   ],
-  { '#': '#2b3550', l: '#dfe6f2', r: '#ff8a5b', w: '#ffd36b', b: '#7cc8ff', d: '#3a4566' },
+  { '#': '#38bdf8' },
   'ui-px-icon ui-mark',
 );
 
-/**
- * Logotipo "Habblaud" em pixels, com a mesma fonte bitmap da placa da marca (assets/brand/signage.png, gerada por
- * scripts/assets/pixelart.py): a Pixelify Sans não fica nítida nesse tamanho.
- * c = "Hab" (creme), t = "blaud" (âmbar), s = sombra de 1 px.
- */
-export const WORDMARK_ROWS = [
-  'c...c.......c.....t.....tt..................t',
-  'c...c.......c.....t.....st..................t',
-  'c...c..ccc..cccc..tttt...t...ttt..t...t..tttt',
-  'ccccc..sssc.csssc.tssst..t...ssst.t...t.tssst',
-  'csssc..cccc.c...c.t...t..t...tttt.t...t.t...t',
-  'c...c.csssc.c...c.t...t..t..tssst.t...t.t...t',
-  'c...c.scccc.ccccs.tttts.ttt.stttt.stttt.stttt',
-  's...s..ssss.ssss..ssss..sss..ssss..ssss..ssss',
-] as const;
+const PIXEL_FONT: Readonly<Record<string, readonly string[]>> = {
+  Q: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+};
 
-export const WORDMARK = pixelIcon(WORDMARK_ROWS, { s: 'rgba(6, 8, 14, 0.62)', c: '#f4f1ea', t: '#fac665' }, 'ui-wordmark');
+function pixelWord(text: string): string[] {
+  const glyphs = [...text].map((ch) => (ch === ' ' ? ['...', '...', '...', '...', '...', '...', '...'] : PIXEL_FONT[ch]));
+  const rows: string[] = [];
+  for (let y = 0; y < 7; y++) {
+    rows.push(glyphs.map((g) => g[y]).join('.').replace(/\.+$/, ''));
+  }
+  return rows;
+}
+
+/** QUBIT OFFICE wordmark in the same pixel language as the office icons. */
+export const WORDMARK_ROWS = pixelWord('QUBIT OFFICE');
+export const WORDMARK = pixelIcon(WORDMARK_ROWS, {}, 'ui-wordmark');
