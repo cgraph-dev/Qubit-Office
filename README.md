@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/office.gif" width="820" alt="Animation of a Qubit Office room: characters typing at their desks, subagents with badges and activity bubbles" />
+  <img src="docs/screenshots/office.png" width="820" alt="Qubit Office workspace: rooms with agents at their desks, subagents and activity bubbles" />
 </p>
 
 ---

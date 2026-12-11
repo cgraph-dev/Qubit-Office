@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/office.gif" width="820" alt="Animación de una sala de Qubit Office: personajes tecleando en los escritorios, subagentes con gafete y globos de actividad" />
+  <img src="docs/screenshots/office.png" width="820" alt="Qubit Office: salas con agentes en sus escritorios, subagentes y globos de actividad" />
 </p>
 
 ---
