@@ -1,6 +1,6 @@
 # Qubit Office city • implementation checklist
 
-**Updated 2026-12-12** · [Design](GDD.md) · [Block study](atlas.html)
+**Updated 2026-12-13** · [Design](GDD.md) · [Block study](atlas.html)
 
 [Business rooms and continuous operations](BUSINESS.md) · Separate workstream for assigned desks, planning, supervision and worker reliability.
 
@@ -14,7 +14,7 @@
 - [x] A4 Use idle character appearance, local visitor fallback and real selection API. Compare the returned agent ID with the displayed mock agent. Exercise Escape and reopening. Test the live preview separately.
 - [x] A5 Attribute the three MIT code adaptations. Test animation timing and ghost loop, typecheck, client production build and translation coverage. These checks cover the preview only.
 
-Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens a 24-location overview. Select any landmark to enter its workrooms. Map in the top bar reopens the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
+Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens a continuous street overview. Select any landmark to enter its workrooms. Map in the top bar reopens the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
 
 ## B · Connected downtown
 
@@ -94,3 +94,40 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens 
 ## Execution rules
 
 Work in order through C. After that, D and E can progress independently against the same route fixtures. Start F–H once the relevant movement and activity primitives exist. Apply I and J throughout. Prefer extending one working destination over adding empty façades. Each completed row should name the implementation commit and the test, screenshot or observed route that supports it.
+
+## K · Venue art and interaction briefs
+
+**Owner reference register, December 13.** Keep adding new references here with a room, path, action and visual check. These are art directions from the supplied images. The images are not assumed to be installed sprite sheets. Build K alongside B–J. Start with K01, K03, K05 and L01 in a single connected block, then transport, rural and coastal scenes. A map pin, new texture or the same three desks under a different label cannot close a row.
+
+Each building opens straight into its own furnished space. Keep the shared agent controls available at real work surfaces. Give every floor a distinct silhouette, materials, landmarks, walkable aisles, prop interaction points and an exit. Compare an unlabelled screenshot with its reference at normal zoom. Verify a short animation sequence, path in and out, interruption during use and static alternative. Record evidence per venue even for grouped rows.
+
+- [ ] K01 HQ. Preserve the existing working Office inside the skyline tower. Add a wood reception island, twin lift banks, railings, entrance runner and palms. Check in, summon a lift and return to the same project desk.
+- [ ] K02 Hotel. Teal bays, roof lettering, porters and luggage carts outside. Bell counter, key wall, concierge, suites, meeting floor, catering and rooftop terrace inside. Roll a bag from taxi to lift and seat a planning group.
+- [ ] K03 Café and restaurant. Café queue, pastry case, steam wand and street tables. Separate restaurant kitchen with fridge, prep island, sink, pass, booth seating and patterned tablecloths. Order, plate, carry, eat, clear and wash. Include a screened restroom and handwash route.
+- [ ] K04 Homes, suburbs and treehouse. Distinguish compact tile kitchen, family dining, split stair, balcony laundry, fenced yards, playground, swing and garage sale. Carry groceries home, cook and meet a neighbour.
+- [ ] K05 Theatre, opera and cinema. Grand roof and sculpted entry, box office, concessions, aisle seating, orchestra pit, backstage and projection booth. Stage curtain, singer entrance, choreography, lighting cues, applause and reset. Cinema screens a separate animated short. Let agents perform or watch.
+- [ ] K06 TV studio and party room. Anchor desk, camera tracks, tripods, control glass and lighting rigs. Rehearse a report and cue a camera. Give celebrations a balloon arch, cake counter, candles and a group reaction.
+- [ ] K07 Museum. Symmetrical fossil gallery, mounted skeletons, low glass cabinets, mural, labelled plinths, insect collection and garden pond. Guided tours stop without blocking sightlines.
+- [ ] K08 School, daycare and library. Separate chalkboard rows, lockers and globe from toy bins, colourful play mats and activity tables. Read aloud, teach, build and tidy. Library has quiet stacks and research desks.
+- [ ] K09 Hospital. Helipad, ambulance bays, triage desk, waiting chairs, pharmacy, exam room and curtained wards. Animate arrivals and an orderly escort through wide doors.
+- [ ] K10 City hall, police, prison and fire station. Clock tower and council chamber, dispatch and rooftop helicopter, visiting booths and courtyard, appliance bays and lockers. Separate paths for guests, staff and vehicles. Stage a briefing and response drill.
+- [ ] K11 Market, fish shop, pet shop and garage. Independent checkout lanes, chilled displays, tanks and grooming tables, service lift and wash bay. Stock shelves, bag purchases, feed animals and wash cars.
+- [ ] K12 Finance Street. Exchange ticker floor, brokerage chart wall, bank teller lanes and private analyst rooms. Bring a draft report to a review desk. Keep trading simulations separate from real financial actions.
+- [ ] K13 Tech, creative and logistics. Server aisles, design boards, dispatch racks, port cranes and marina office. Trace a SaaS incident, storyboard content or plan a shipment. Follow BUSINESS.md for actual agent access, audit and approvals.
+- [ ] K14 Central station. Street entrances, escalators, ticket machines, gates, vending, musicians, graffiti, lit platforms and express/local tracks. Queue, board, ride and exit at a different district with the same agent.
+- [ ] K15 Downtown and nightlife. Tokyo-inspired side lanes, dense bakery and pizza signs, roof vents, cables, crossings, buses and loading bays. Neon alley, arcade, adult cabaret with non-explicit stage acts and night patrols. Script fictional conflict, bystander intervention and harassment prevention as optional training with skip and debrief.
+- [ ] K16 Park, courts and pool. Fountain, hedge garden, benches, lit basketball, football, beach volleyball, changing room and pool lanes. Reserve a court, dribble, pass, shoot, rebound and rotate partners.
+- [ ] K17 Farm and village. Gabled barns, cross-braced doors, hay loft, tractor shed, chicken coop, paddock, orchard, irrigation rows and striped produce stalls. Pick, crate, sell and return via a winding track to the coastal palms.
+- [ ] K18 Beach and wetlands. Scalloped surf, shallows, rocks, gulls, buoy, parasols, sandcastles, lifeguard chair, hut and boardwalk. Paddle, serve a ball and visit a waterfall via reeds, culverts and footbridges.
+- [ ] K19 Zoo, woodland and campsite. Habitats, viewing paths, keeper rooms, aquarium, cabins, caravan, campfire and elevated treehouse. Follow feeding rounds and watch wildlife from the trail.
+- [ ] K20 Haunted castle and cemetery. Chapel, paths, crypt, portrait hall, ghost library, laboratory, candlelit dining room and secret stair. Trigger a haunting and lead a ghost to a bookshelf.
+- [ ] K21 Caves and dungeon. Distinct mine, mushroom chambers, flood tunnels, ladders, rails, treasure room and dragon den. Solve cooperative puzzles, meet original creatures and return without losing work.
+- [ ] K22 Transport. Draw front, rear, side and turning views for varied cars, taxis, limousine, bus, emergency vehicles, decorative tracked parade vehicle, trains and boats. Add layered aircraft, birds and dragons. Check lane changes, crossings, parking and shadows.
+- [ ] K23 Extend the world beyond these examples with connected neighbourhoods. Every venue needs an appropriate work role, such as a hotel receptionist or museum curator. At its desk support agent selection, brainstorming, saved plans, reports and a return to the session. Continuous business execution has separate requirements in BUSINESS.md.
+
+## L · Seasonal art and effects
+
+- [ ] L01 Rework Christmas in the existing Office first. One main tree and clustered parcels by a clear back wall, smaller arrangements only in distinct rooms. Keep ordinary plants. Attach wreaths, stockings and garlands to suitable walls, frame the entry with a runner and keep the centre free. Add a hearth, Santa nook and refreshments where space permits. Check small and busy layouts for blocked doors, chairs, windows, monitors, lifts, paths and faces.
+- [ ] L02 Give hotel, shops, homes and plaza their own holiday arrangements. Animate soft tree lights, gifts and party reactions. Halloween uses cobweb corners, masks, haunted books, pumpkins, candle clusters and ghosts. Switching themes restores the exact layout with no residue.
+- [ ] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
+- [ ] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.

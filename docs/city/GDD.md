@@ -2,7 +2,7 @@
 
 **Version:** 0.1 · **Updated:** 2026-12-12 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
-[Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Walking between buildings remains in design.
+[Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Outdoor routes are separate from interior movement. See the [venue and seasonal checklist](CHECKLIST.md#k--venue-art-and-interaction-briefs) for the next builds.
 
 ## Summary
 
