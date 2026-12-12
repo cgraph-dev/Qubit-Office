@@ -339,6 +339,11 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         methodNotAllowed(res, 'GET');
         return true;
       }
+      // Public launcher probe: let the Qubit dashboard on another port read it.
+      // It carries no secrets or store data.
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD');
+      res.setHeader('Access-Control-Allow-Headers', 'content-type');
       sendJson(res, 200, health());
       return true;
     }

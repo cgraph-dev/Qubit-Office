@@ -55,6 +55,13 @@ describe('Qubit Office health', () => {
     expect(body).not.toHaveProperty('qubit');
   });
 
+  it('allows the Qubit dashboard to read the public launcher probe', async () => {
+    const base = await serve();
+    const res = await fetch(`${base}/health`);
+    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(res.headers.get('access-control-allow-methods')).toContain('GET');
+  });
+
   it('rejects a non-GET /health with 405', async () => {
     const base = await serve();
     const res = await fetch(`${base}/health`, { method: 'POST' });
