@@ -183,9 +183,17 @@ export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir
 }
 
 /** Mensagem no lugar das barras (estados sem números): [longa, curta]. */
-export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'> & { configDir?: string }): [string, string] {
+export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'> & Partial<Pick<AccountInfo, 'configDir' | 'sessions' | 'qubitWorkers'>>): [string, string] {
   const state = cardState(a);
-  if (a.provider === 'qubit') return a.configDir ? ['Connected to Qubit', 'Connected'] : ['Qubit not connected', 'Not connected'];
+  if (a.provider === 'qubit') {
+    if (!a.configDir) return ['Qubit not connected', 'Not connected'];
+    const chats = a.sessions ?? 0;
+    const workers = a.qubitWorkers ?? 0;
+    return [
+      `${chats} recent ${chats === 1 ? 'chat' : 'chats'} · ${workers} worker ${workers === 1 ? 'seat' : 'seats'}`,
+      `${chats} ${chats === 1 ? 'chat' : 'chats'} · ${workers} ${workers === 1 ? 'seat' : 'seats'}`,
+    ];
+  }
   if (state === 'noquota') return [tr('sem cota'), tr('sem cota')];
   if (isCodex(a)) return [tr('sem dados ainda'), tr('sem dados')];
   return [tr('sem dados de uso'), tr('sem dados')];
@@ -353,7 +361,11 @@ export class UsageCards {
     setText(r.name, a.name);
     updateProviderTag(r.prov, a.provider ?? 'claude', a.name);
     setText(r.email, usageSubtitle(a));
-    setAttr(card, 'aria-label', tr('{0}{1}: uso do plano', [a.name, codex ? ' (Codex)' : '']));
+    const qubit = a.provider === 'qubit';
+    card.classList.toggle('has-qubit-details', qubit && !!a.configDir);
+    setAttr(card, 'aria-label', qubit
+      ? (a.configDir ? `Qubit profile ${a.configDir}` : 'Qubit connection')
+      : tr('{0}{1}: uso do plano', [a.name, codex ? ' (Codex)' : '']));
 
     const usage = a.usage;
     const state = cardState(a);
@@ -392,7 +404,7 @@ export class UsageCards {
     setText(r.msgLong, msgLong);
     setText(r.msgShort, msgShort);
     setHidden(r.msg, state !== 'empty' && state !== 'noquota');
-    setHidden(r.how, state === 'noquota');
+    setHidden(r.how, state === 'noquota' || (qubit && !!a.configDir));
     r.msg.classList.toggle('is-noquota', state === 'noquota');
     setTitle(r.msg, state === 'noquota' ? codexUsageNote(a, now) : '');
     setText(r.howLong, a.provider === 'qubit' ? 'How to connect Qubit' : codex ? tr('Como funciona') : tr('Como ativar'));
@@ -407,6 +419,18 @@ export class UsageCards {
     const codex = isCodex(a);
     setText(r.tipTitle, `${a.name}${codex && !/codex/i.test(a.name) ? ' · Codex' : ''}${a.plan ? tr(' · plano {0}', [a.plan]) : ''}`);
     const rows: [string, string][] = [];
+    if (a.provider === 'qubit') {
+      if (a.configDir) rows.push(
+        ['Profile', a.configDir],
+        ['Recent chats (24 hours)', String(a.sessions)],
+        ['Worker seats', String(a.qubitWorkers ?? 0)],
+      );
+      syncRows(r.tipRows, rows);
+      setText(r.tipNote, a.configDir ? 'Connected to Qubit' : 'Qubit not connected');
+      setHidden(r.tipNote, false);
+      setHidden(r.tipSetup, true);
+      return;
+    }
     if (codex) rows.push([tr('Ferramenta'), 'Codex']);
     if (a.email) rows.push(['E-mail', a.email]);
     if (a.organization) rows.push([tr('Organização'), a.organization]);

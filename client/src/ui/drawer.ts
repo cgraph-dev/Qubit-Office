@@ -539,7 +539,7 @@ class AgentView {
     const room = this.ctx.store.room(a.roomId);
     const provider = providerOf(a);
     const qubitAgent = live && provider === 'qubit' && !this.ctx.store.replaying ? a.id : null;
-    this.qubitModel.bind(a.qubitSession ? null : qubitAgent);
+    this.qubitModel.bind(qubitAgent, a.name);
     this.qubitTerminal.bind(qubitAgent);
     const codex = provider === 'codex';
 

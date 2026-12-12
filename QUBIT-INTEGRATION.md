@@ -108,18 +108,19 @@ environments, use the manual connection where the Office server can reach Qubit.
    listener to be disabled. Keep the token out of URLs and the repository.
 ### Use Qubit agents in Office
 
-The **Qubit** card in the Office header has a **How to connect Qubit** button,
-including when Qubit is missing or stopped. After connecting, the Qubit account
-also appears in the left sidebar. **Qubit Chats** shows recent interactive
+When Qubit is missing or stopped, its Office header card offers **How to connect Qubit**.
+Once connected, the card shows the Qubit profile and the counts of recent chats and
+worker seats. The Qubit account also appears in the left sidebar. **Qubit Chats** shows recent interactive
 sessions from the connected profile. Open a chat to return to the original Qubit
 session. Office worker seats use their own rooms and can receive assignments.
 
 1. Open Office and look for the Qubit source, its rooms, and its seated and unassigned agents. Select
    an agent to see activity history from Qubit. Each synced seat has an Office ID
    that includes its owning profile. Claude Code and Codex remain available in the
-   same Office. To choose a model, open a Qubit agent, select **Qubit model**,
-   choose a provider/model pair or **Use profile default**, then choose
-   **Save model** and confirm. The setting applies to that Qubit seat.
+   same Office. To choose a model, open a Qubit worker or chat, select **Model & provider**,
+   choose a provider, filter its model list if needed, then select **Save model** and
+   confirm. Worker seats can choose **Use profile default**. Recent Qubit chats show the
+   current model and queue the requested selection for the next eligible terminal turn.
 2. To assign work, type a task in the agent drawer and confirm the send. Office
    reports when Qubit has assigned it to that seat. Check Qubit for execution
    status and any runtime approvals.

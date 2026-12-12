@@ -320,6 +320,7 @@ export interface AccountInfo {
   configDir: string;
   /** Sessões abertas agora nesta conta. */
   sessions: number;
+  qubitWorkers?: number;
   usage?: AccountUsage;
   /**
    * - ok: números recentes;

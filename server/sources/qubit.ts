@@ -95,7 +95,11 @@ export class QubitSource implements AgentSource {
   }
 
   async model(agentId: string, change?: unknown): Promise<{ status: number; data: unknown }> {
-    const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/model`, undefined, change);
+    const chat = this.office.detail(agentId)?.agent;
+    const path = chat?.qubitSession
+      ? `chats/${encodeURIComponent(chat.sessionId)}/model`
+      : `agents/${this.seatId(agentId)}/model`;
+    const response = await this.fetchBridge(path, undefined, change);
     return { status: response.status, data: await response.json() };
   }
 
@@ -198,7 +202,8 @@ export class QubitSource implements AgentSource {
       this.previous = next;
       if (changed) this.office.setQubitRoster(rooms, agents, {
         id: accountId, provider: 'qubit', short: 'Q', name: 'Qubit',
-        color: '#67d8e6', configDir: roster.profile, sessions: chats.length, usageStatus: 'disabled',
+        color: '#67d8e6', configDir: roster.profile, sessions: chats.length,
+        qubitWorkers: roster.agents.length, usageStatus: 'disabled',
       });
     } catch (error) {
       if (signal.aborted) return;
