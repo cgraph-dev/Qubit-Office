@@ -6,7 +6,7 @@
 
 ## Current build order · December 13
 
-Start with **M1–M6 below**. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
+Follow **N1–N6** for every scene while building **M1–M6**. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
 
 ### M · Harbor City and street scale
 
@@ -20,7 +20,22 @@ Start with **M1–M6 below**. The map reference sets layout, scale and detail. T
 - [ ] M8 Preserve W1–W2 through every map change. Verify shared room IDs, no duplicate desk assignments, notes, reports, drafts and terminal links through the tower, reception, station office, courts and another district. Follow W3–W12 separately for durable business operation. A scene action never sends work.
 - [ ] M9 Compare the real map and a walk at street zoom with the reference. Capture the route, entrance, occupied room, exit, camera restoration, Christmas and normal layouts. Test busy, empty, offline and reduced-motion cases. Record known visual defects. Keep partially finished rows open.
 
+### N · Playable scenes and agent contact
+
+Follow the [source guide](GDD.md#implementation-references) for Habblaud, Spritecast and effects.
+
+- [x] N1 Enter destinations at viewport size. Back or Escape restores the city. Test the tower round trip with camera and weather retained.
+- [x] N2 Open work controls explicitly by desk or keyboard button. Return to the room without leaving the building. Check the three hotel floor options and desk hit testing on wide and narrow screens.
+- [x] N3 In the five lounges, route a visitor or eligible agent to a chosen reachable tile. Test a café chair using a separate approach tile, seated pose and layered furniture. Exercise the return route.
+- [ ] N4 Extend click and keyboard walking through all rooms, across thresholds, lifts and floors. Carry identity and appearance through transitions. Reserve furniture, queue partners and release on cancellation, busy status or disconnect. Keep desk ownership separate from location.
+- [ ] N5 Review direction and foot contact at curbs, stairs, beaches, bridges, cave ledges and snow. Add diagonal facing where supported. Test a handoff, dribble, shot, cup pickup and seated audience from multiple directions. Check shadows and prop overlap frame by frame.
+- [ ] N6 Author a distinct playable floor plan for every K venue. Replace the shared desk layout progressively. Check all entrances, objects, local actions, focus return, reduced motion and busy-agent preemption. Keep assignment, terminal and reports tests separate.
+
 ### Evidence and remaining work
+
+- **17583ac** added full-screen rooms, desk navigation and lounge movement. Run `node scripts/check-city-map.cjs` with CHROMIUM_PATH set, plus the focused routes tests. The browser check visits 41 destinations at three viewport sizes. It does not evaluate art quality or unattended business execution.
+- **cd9fd61** added the code-drawn harbor, enlarged agents, transit, daylight and selectable weather. Road conflict rules and visual comparison at street scale remain open.
+
 
 - **774d28a** added the eastern district, 40 destinations and the original nine-building art study. The old district remains available. The art study is a reference for M2.
 - **8e0c670** added a separate football pitch, two animated sports sequences and live map participation. Check passing and shot paths with sports.test.ts. User-directed positioning, group matchmaking and contested play remain open.
@@ -151,5 +166,5 @@ Each building opens straight into its own furnished space. Keep the shared agent
 
 - [ ] L01 Rework Christmas in the existing Office first. One main tree and clustered parcels by a clear back wall, smaller arrangements only in distinct rooms. Keep ordinary plants. Attach wreaths, stockings and garlands to suitable walls, frame the entry with a runner and keep the centre free. Add a hearth, Santa nook and refreshments where space permits. Check small and busy layouts for blocked doors, chairs, windows, monitors, lifts, paths and faces.
 - [ ] L02 Give hotel, shops, homes and plaza their own holiday arrangements. Animate soft tree lights, gifts and party reactions. Halloween uses cobweb corners, masks, haunted books, pumpkins, candle clusters and ghosts. Switching themes restores the exact layout with no residue.
-- [ ] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
+- [ ] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for agent status feedback, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
 - [ ] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.

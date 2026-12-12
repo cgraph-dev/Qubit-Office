@@ -1,12 +1,23 @@
 # Qubit Office • City design
 
-**Version:** 0.2 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.3 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 [Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Outdoor routes are separate from interior movement. See the [venue and seasonal checklist](CHECKLIST.md#k--venue-art-and-interaction-briefs) for the next builds.
 
 ## Summary
 
 Leave a real project desk, see who is out in town, enter a building and return to the same session. A local city works even with no provider account. A visitor can watch the whole day unfold without spending tokens. The [interactive atlas](atlas.html) is the original compact street study. Open the HTML locally. The expansion below adds neighborhoods beyond that sketch.
+
+## City, room and desk navigation
+
+Open the whole map first. Choose a destination to replace the play area with its own scene. No destination carousel. Keep the street camera and stop accepting hidden map input. Inside, select a desk or **Work desks** for business controls. **Back to room** restores the playable view. Escape unwinds one level. **Back to city** exits directly. The tower hands off to the existing Office and its Map button returns to the same district during the session. A subway trip deliberately changes the destination. Reopening after a reload starts at overview.
+
+### Implementation references
+
+- Compare [Habblaud at 3c59c8d](https://github.com/marmottajr/habblaud/tree/3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587/client/src/world) with local `client/src/world`. Follow `visit/index.ts` for separate scene lifetime, `path/grid.ts` and `path/astar.ts` for joint render and movement geometry, `sim/behavior.ts` for idle breaks and `social/gathering.ts` for partner and seat handling. Our local scene keeps the map mounted while hidden, as in [Godot’s scene switching guide](https://docs.godotengine.org/en/stable/tutorials/scripting/change_scenes_manually.html). It uses the Office store for desk assignments. Keep visitor animations local. The next step is shared occupancy and interruption handling.
+- [Spritecast](https://github.com/Sunghwan0112/spritecast/tree/7f40a7e6bcf4b68ee58791a9bd5e30ba1115bdd3) guides camera angles and contact with props. Design reference only. Use existing code-drawn sprites, one foot origin per tile, consistent shadows and a chair base behind the seated actor with its foreground in front. Mark the adjacent approach tile separately. Record direction, prop grip, contact frame, release frame and return pose per action. Compare at street and room scales. Keep terrain collision in the walk grid. No runtime generator or provider required.
+- Keep Office daylight preferences and `render/daylight.ts` as the clock. [PixelFX](https://github.com/patch-gg/pixelfx) guides ghost motion, rain depth and snow gusts. Extend weather at the terrain boundary with roof masking and wet pavement. Test clear, storm, snow and night with reduced motion.
+- Use [KanaWorks Sakuga](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) for effect timing, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for real agent status cues and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) for selection trails. Keep the exact source records in [city notices](../../client/public/assets/city-notices.txt). Never infer completion of a real task from a visual effect.
 
 ## Harbor City production direction
 
@@ -57,6 +68,8 @@ Each box requires behavior in the installed app. A preview or design alone leave
 | D-003 | 2026-12-13 | Code-rendered open world with larger selectable agents | Flat map artwork as background | Street zoom, real object interactions and consistent Office scale | Rendering, movement and hit testing |
 
 ## Change log
+**0.3 (2026-12-13)** Full-screen scene navigation, furniture contact, terrain and source guidance.
+
 **0.2 (2026-12-13)** Added Harbor City geography, rendering constraints, transport, indoor activity and business continuity requirements.
 
 **0.1 (2026-12-12)** Initial street study and expansion using both sets of reference images.

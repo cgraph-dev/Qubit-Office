@@ -4,8 +4,8 @@ A room is where a team works on a goal. The desk points to an existing session. 
 
 ## Try it locally
 
-1. Open the city map. Choose **Hotel** for Reception, Management or Meetings. Use **Offices** at an activity or station to reach its workrooms. The Qubit Office tower opens the original live workspace. Create a room such as Customer support or SaaS operations.
-2. Select a desk in the illustration or the row below. Choose a main session. Assigning the same session elsewhere moves its desk. Choose **Free desk** to remove the assignment. A disconnected session stays unavailable until it returns or you replace it.
+1. Open the city map. Choose **Hotel** for Reception, Management or Meetings. Use **Offices** at an activity or station to reach its workrooms. The Qubit Office tower opens the original live workspace. Choose **Work desks** or click a desk inside the room. Select a floor or create a room such as Customer support or SaaS operations. **Back to room** leaves the controls. **Back to city** returns to the map.
+2. Use the desk buttons to switch seats. Choose a main session. Assigning the same session elsewhere moves its desk. Choose **Free desk** to remove the assignment. A disconnected session stays unavailable until it returns or you replace it.
 3. Write in **Ideas**, **Work plan** or **Reports**. The report lists the current tasks from assigned sessions, including work outside the room. It does not measure sales, revenue or worker receipts.
 4. Choose **Draft message** to put the current note in a message for the selected agent. Review the destination and text before sending. The command keeps any existing draft. Provider support determines whether messaging and terminal controls are available. Qubit work requests may enter a worker queue. Use **Open agent** for details or the terminal for the conversation.
 5. The local browser stores room names, notes and assignments on this origin. Use the same host and browser to return. Demo data is separate. If another tab changed the saved version, copy unsaved notes before refreshing. Avoid credentials and sensitive customer data. Clearing browser storage removes this local record.
