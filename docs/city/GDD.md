@@ -1,0 +1,51 @@
+# Qubit Office • City design
+
+**Version:** 0.1 · **Updated:** 2026-12-12 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+
+## Summary
+
+Leave a real project desk, see who is out in town, enter a building and return to the same session. A local city works even with no provider account. A visitor can watch the whole day unfold without spending tokens. The [interactive atlas](atlas.html) is the original compact street study. Open the HTML locally. The expansion below adds neighborhoods beyond that sketch.
+
+## Pillars
+
+- **An agent is always reachable.** A coffee break ends as soon as real work needs attention.
+- **Every front door leads somewhere.** Give each public building a staffed or usable room, an exit and a distinctive action.
+- **Daily life tells stories.** Follow a parcel from the sorting bench to a doorstep, or a ball from a pass to a rebound. Make the reaction visible.
+- **One pixel scale.** Keep Office characters, shadows and foot anchors. Use original top-down art with front-facing façades, cutaway walls, tiled floors, small signs and clutter at the edges. Keep the centre paths clear.
+
+## Core loop
+
+Find a person or landmark → follow a path or jump to its view → explore a room → trigger a local scene → return to a desk. Keep live work and city play independent. All expansion choices are proposals.
+
+## Feature index
+
+| Feature | Status | Scope | Summary | Docs |
+|---|---|---|---|---|
+| Districts | designed | MVP | Connected neighborhoods, vehicles and routes | [design](features/districts/design.md) |
+| Interiors | designed | MVP | Doors, room plans, props and exits | [design](features/interiors/design.md) |
+| Activities | designed | MVP | Agents, shared actions, animals and effects | [design](features/activities/design.md) |
+| Timetable | idea | later | Rush hour, market days, evening shows and seasons | — |
+| City editor | idea | later | Place venues, inspect walk grids and preview effects | — |
+
+## Milestones
+
+Each box requires behavior in the installed app. A preview or design alone leaves the box open.
+
+- [ ] Local entry, map, keyboard and touch navigation, return to the selected desk. Verify offline with no World connection.
+- [ ] Downtown loop. Walk from HQ over a crossing to the café, collect a cup and sit with a friend. Test work interruption at every stage.
+- [ ] Add streets, parking, service vehicles, bus stops and a playable sports park. Test crossing priority, corners, boarding and the last bus home.
+- [ ] Expand residential, civic, learning, shopping, arts, emergency and industrial blocks. Walk every room from its entrance and back.
+- [ ] Connect forests, zoo, farm, mountain, river and coast with bridges, boats and an accessible path around stairs.
+- [ ] Link cemetery, haunted castle, caves and dungeon. Validate puzzles solo, with partners and after reload. Preview owner effects and reduced motion.
+- [ ] City-wide day/night, seasonal lights, festivals, rain shelters and indoor alternatives. Inspect silhouettes and navigation at each light level.
+- [ ] Benchmark a busy map and repeated entry/exit. Verify no remote writes, session changes, lost inputs, duplicate agents or leaked loops. Check all locales, mobile, replay, saved layouts and the existing online World separately.
+
+## Decisions
+
+| ID | Date | Decision | Alternatives considered | Why | Affects |
+|---|---|---|---|---|---|
+| D-001 | 2026-12-12 | Local client scene | Extend online World protocol | Standalone users need access and World data must remain truthful | All districts |
+| D-002 | 2026-12-12 | Reuse existing character renderer and UI selection | Separate avatar identities | Preserve custom looks and session targeting | Activities |
+
+## Change log
+**0.1 (2026-12-12)** Initial street study and expansion using both sets of reference images.

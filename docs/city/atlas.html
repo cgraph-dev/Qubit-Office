@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qubit Office · City atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111b26;color:#faf3da;font:16px/1.5 system-ui}main{max-width:1340px;margin:auto;padding:3vw}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,b{font:bold 12px monospace;letter-spacing:1.6px;color:#83dfbd}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.05em}h2{font-size:28px;line-height:1.1;margin-top:12px}section{display:grid;grid-template-columns: minmax(0,1fr) 300px;gap:20px;margin-top:16px}article{background:#203144;border:1px solid #3b5064;padding:20px;border-radius:12px}p,footer{color:#c6d2d9;font-size:14px}#map{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:12px;background:#414450;outline:3px solid #616373;border-radius:8px}button{cursor:pointer;color:inherit;font:inherit;border:0}#map button{position:relative;padding:0;background:#263743;box-shadow:0 0 0 3px #d2c3ab;font:bold clamp(11px,1vw,15px)/1.4 monospace}#map button:nth-child(n+6):before,#map button:not(:nth-child(5n+1)):after{content:'';position:absolute;top:-9px;left:8%;width:84%;border-top:2px dashed #b6b2ab}#map button:not(:nth-child(5n+1)):after{top:12%;left:-9px;height:76%;border-left:2px dashed #b6b2ab;width:0;border-top:none}#map span{display:block;padding:5px 1px}svg{display:block;width:100%;shape-rendering:crispEdges}button:hover,button:focus-visible,button[aria-pressed=true]{outline:3px solid #ffcc68;outline-offset:2px;color:#ffda8b}#rooms{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px 0 20px}#rooms button{background:#364d63;padding:12px 4px;font-size:13px;border-radius:4px}#rooms button[aria-pressed=true],#map button[aria-pressed=true] span{background:#ffcc68;color:#1b2837}footer{margin-top:24px}#back{display:none;background:#354d60;padding:8px}
+@media(max-width:950px){section{grid-template-columns:1fr}#back{display:block}#map{gap:12px}#map button:nth-child(n+6):before{top:-7px}#map button:not(:nth-child(5n+1)):after{left:-7px}}@media(max-width:600px){main{padding:18px}#map{padding:6px;gap:8px}#map button{font-size:10px;overflow-wrap:anywhere;box-shadow:0 0 0 1px #ccc}#map button:after,#map button:before{display:none}}
+</style>
+<main><header><div><small>QUBIT OFFICE &nbsp; / &nbsp; DESIGN STUDY 01</small><h1>A city for your agents</h1></div><b>N ↑ &nbsp; WOODLANDS</b></header>
+<p>Choose a block, then a room to preview its proposed interaction. The coast is south.</p>
+<section><div id="map" aria-label="City blocks"></div><article id="detail"><small id="zone"></small><h2 id="title"></h2><p id="desc"></p><b>EXPLORE</b><div id="rooms"></div><div aria-live="polite"><b id="spot"></b><p id="action"></p></div><button id="back">↑ Back to map</button></article></section>
+<footer>Concept map · Each block groups nearby destinations. Streets show connections. Room buttons describe planned scenes. No live sessions or accounts are connected.</footer></main>
+<script>
+const blocks=[
+['Camp','Pine ridge','Climb from the cabins into a treehouse above the trail.','Cabin|Fold a map by the fire','Ladder|Climb rung by rung','Treehouse|Lower a basket to a friend','Trail|Follow fireflies to the falls'],
+['Caves','Pine ridge','A waterfall hides a second path underground.','Falls|Step across wet stones','Grotto|Light a lantern','Gallery|Trace glowing crystals','Exit|Climb back to daylight'],
+['Old fort','Pine ridge','A puzzle dungeon connects to the caves.','Arch|Read the stone map','Vault|Stand on paired tiles','Bridge|Watch the gate rise','Stairs|Take the shortcut out'],
+['Gardens','Old town','A quiet route through hedges and statues.','Fountain|Toss a flower','Chapel|Listen to the bell','Memorial|Leave a wreath','Greenhouse|Water the seedlings'],
+['Prison','Old town','An independent visitor route leads to a walled yard.','Lobby|Check the visiting board','Office|Sort fictional records','Visiting room|Sit across a table','Yard|Walk the perimeter'],
+['Firehouse','West end','A working garage facing the avenue.','Bay|Raise the door','Locker|Change into boots','Dispatch|Watch the route light up','Yard|Run a hose drill'],
+['Office','Central','Your existing office becomes the anchor of the city.','Lobby|Follow an agent through the doors','Team floor|Select a real desk and open its session','Meeting room|Join a whiteboard huddle','Roof|Take a coffee break'],
+['City Hall','Central','The clock tower marks the north side of the square.','Reception|Browse the local directory','Council|Take a seat for a briefing','Archive|Find a project shortcut','Tower|Watch the hour strike'],
+['Hospital','East end','An ambulance lane curves around the emergency wing.','Reception|Queue for the desk','Ward|Roll a cart to a bed','Garage|Unload a stretcher','Helipad|Watch a landing'],
+['Police','East end','A public station with a rooftop landing pad.','Front desk|Return lost property','Office|Pin notes to a board','Garage|Pull out on patrol','Roof|Signal the pilot'],
+['Sports','West end','A shaded path links the basketball and football courts.','Basketball|Dribble, pass, shoot and rebound','Football|Pass and save a shot','Stands|Cheer on the scoring beat','Gym|Stretch after the game'],
+['Café','Central','A terrace faces the square, a short walk from HQ.','Counter|Order and collect a cup','Window|Sit and sip together','Kitchen|Steam milk and plate a pastry','Patio|Wave to passing agents'],
+['Square','Central','A fountain, flower stalls and a bus stop bring the routes together.','Fountain|Meet and wave','Stage|Play a lunchtime set','Flowers|Choose a bouquet','Bus stop|Queue and board'],
+['Market','Central','Striped awnings shade a lane of shops and food carts.','Bakery|Slide a tray into the case','Grocer|Fill a basket','Food truck|Hand over a taco','Tables|Share lunch'],
+['Homes','East end','Brick apartments overlook a residential courtyard.','Lobby|Collect a parcel','Flat|Read by the window','Roof|Hang laundry','Yard|Tend a vegetable bed'],
+['Depot','South loop','Buses, cabs and cars share a service block.','Bus bay|Change routes','Taxi rank|Pick up a rider','Charging|Plug in a car','Wash|Watch the brushes turn'],
+['Hotel','South loop','A seaside hotel with a terrace above the lobby.','Reception|Ring the desk bell','Lift|Ride upstairs','Suite|Unpack a case','Terrace|Watch the sunset'],
+['Marina','Waterfront','A promenade runs from the square to the water.','Pier|Watch boats bob','Kiosk|Rent a board','Dock|Tie up a boat','Deck|Look through binoculars'],
+['Beach','Waterfront','A sandy path leads from the market to the volleyball net.','Volleyball|Serve, set and spike','Shack|Collect a drink','Sand|Build a castle','Shallows|Leave fading footprints'],
+['Lighthouse','Waterfront','The eastern end of the coastal walk.','Porch|Read the tide board','Workshop|Polish a lens','Stairs|Climb the spiral','Beacon|Sweep the bay with light']];
+const el=id=>document.getElementById(id);
+function art(i){
+let s='',ink='#3d4055',cream='#ffe4b2',roof=['#bc6051','#447e80','#656889','#9d6353'][i%4];
+function r(x,y,w,h,c){s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'}
+function tree(x,y){r(x-1,y,3,6,'#805343');r(x-5,y-7,11,9,'#285860');r(x-4,y-10,9,10,'#35845c');r(x-2,y-11,6,6,'#71b567')}
+r(0,0,80,54,i<5||i===10?'#86ac68':i>=17?'#efcb88':'#c6bca7');r(0,49,80,5,'#e1d5bc');
+if(i>=17){r(0,0,80,21,'#479ba9');for(let x=0;x<80;x+=9)r(x,18+x%4,8,2,'#9bdfcb')}
+if(i===10){r(11,7,58,35,cream);r(12,8,56,33,'#c47758');r(40,8,1,33,cream);for(let x of [12,59]){r(x,17,9,15,cream);r(x+1,18,7,13,'#c47758');r(x+3,23,3,3,ink)}r(36,21,8,8,cream);r(37,22,6,6,'#c47758')}
+else if([3,12].includes(i)){for(let x of [14,58])for(let y of [10,33])r(x,y,9,5,'#935340');r(25,21,30,16,ink);r(26,20,28,14,'#72baca');r(36,12,8,17,cream);r(31,12,18,4,'#e9b579');r(39,5,2,7,'#b7edee')}
+else if(i===1){for(let j=0;j<5;j++)r(9+j*5,36-j*7,62-j*10,8,'#676779');r(32,26,16,18,ink);r(16,23,7,24,'#58bdcc');r(18,23,2,21,'#a4eff1')}
+else if(i===18){r(12,25,55,2,cream);for(let x of [12,65])r(x,23,2,14,ink);r(40,16,4,4,cream);r(25,34,4,4,roof)}
+else{
+let w=i===19?18:i===0?36:50,x=40-w/2,y=i===19?10:i>=17?26:15;
+r(x-1,y-1,w+2,46-y,ink);r(x,y,w,44-y,[8,9,6].includes(i)?'#d6e0e2':cream);r(x-2,y-6,w+4,10,ink);r(x-1,y-5,w+2,7,roof);r(x+1,y-4,w-2,1,'#ffffff66');
+for(let a=x+4;a<x+w-5;a+=10){r(a,y+6,7,7,ink);r(a+1,y+7,5,4,'#8eb2c7')}
+r(35,33,10,12,ink);r(37,34,6,10,roof);
+if([11,13].includes(i))for(let a=15;a<65;a+=5)r(a,27,5,5,a%2?cream:'#cd5548');
+if(i===8){r(34,8,12,4,'#df514a');r(38,4,4,12,'#df514a')}
+if(i===7){r(33,2,14,17,ink);r(35,4,10,11,cream);r(40,6,1,5,ink);r(40,10,3,1,ink)}
+if([2,4].includes(i))for(let a=15;a<65;a+=8)r(a,6,5,5,ink);
+if([5,9,15].includes(i)){r(18,29,15,15,ink);r(19,38,13,7,i===5?'#ed6245':'#5196af');r(21,39,9,3,cream)}
+}
+tree(7,36);tree(73,24);if(i<4)tree(9,13);
+return '<svg viewBox="0 0 80 54" aria-hidden="true">'+s+'</svg>'}
+function choose(parent,active){for(const b of parent.children)b.setAttribute('aria-pressed',String(b===active))}
+blocks.forEach(([name,zone,desc,...rooms],i)=>{const b=document.createElement('button');b.innerHTML=art(i)+'<span>'+name+'</span>';el('map').append(b);b.onclick=e=>{
+choose(el('map'),b);el('title').textContent=name;el('zone').textContent=String(i+1).padStart(2,'0')+' / '+zone.toUpperCase();el('desc').textContent=desc;el('rooms').replaceChildren();
+for(const entry of rooms){const [label,action]=entry.split('|'),a=document.createElement('button');a.textContent=label;a.onclick=()=>{choose(el('rooms'),a);el('spot').textContent=label.toUpperCase();el('action').textContent=action+'.'};el('rooms').append(a)}
+el('rooms').firstChild.click();if(e.isTrusted&&innerWidth<=950){el('rooms').firstChild.focus();el('detail').scrollIntoView()}}});
+el('back').onclick=()=>{el('map').querySelector('[aria-pressed=true]').focus();el('map').scrollIntoView()};el('map').children[6].click()
+</script></html>
