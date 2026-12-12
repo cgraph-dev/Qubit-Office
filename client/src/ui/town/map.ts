@@ -146,7 +146,12 @@ export function cityMap(
     cy = saved?.cy ?? 432,
     ox = 0,
     oy = 0;
+  let backdrop = '',
+    wheel = 0,
+    factor = 1,
+    dirty = true;
   function camera() {
+    dirty = true;
     const w = map.clientWidth,
       h = map.clientHeight - tools.offsetHeight - 6;
     if (w <= 0 || h <= 0) return;
@@ -158,9 +163,15 @@ export function cityMap(
     oy = h / 2 - cy * scale;
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
-    const outer = fringe.getContext('2d')!;
-    outskirts(outer, ox, oy, width * scale, height * scale);
-    cityLight(outer, ctx.prefs.daylight, {});
+    // Paint the outer islands once per viewport. The zoomed town covers this layer.
+    const key = [w, h, map.clientHeight, ctx.prefs.daylight].join('/');
+    if (key !== backdrop) {
+      backdrop = key;
+      const fit = Math.min(w / width, h / height);
+      const outer = fringe.getContext('2d')!;
+      outskirts(outer, (w - width * fit) / 2, (h - height * fit) / 2, width * fit, height * fit);
+      cityLight(outer, ctx.prefs.daylight, {});
+    }
     Object.assign(world.style, {
       width: width * scale + 'px',
       height: height * scale + 'px',
@@ -169,22 +180,16 @@ export function cityMap(
     world.classList.toggle('close-up', scale >= 0.78);
     if (!classic) {
       // Rasterize only the visible district at street scale.
-      const left = Math.max(0, -ox),
-        top = Math.max(0, -oy);
-      const vw = Math.ceil(Math.min(w, width * scale)),
-        vh = Math.ceil(Math.min(h, height * scale));
-      if (canvas.width !== vw || canvas.height !== vh) {
-        canvas.width = vw;
-        canvas.height = vh;
-      }
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
       Object.assign(canvas.style, {
         position: 'absolute',
-        left: left + 'px',
-        top: top + 'px',
-        width: vw + 'px',
-        height: vh + 'px',
+        left: -ox + 'px',
+        top: -oy + 'px',
+        width: w + 'px',
+        height: h + 'px',
       });
-      c.setTransform(scale, 0, 0, scale, -left, -top);
+      c.setTransform(scale, 0, 0, scale, ox, oy);
     }
   }
   function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2) {
@@ -267,8 +272,15 @@ export function cityMap(
   ro.observe(tools);
   map.onwheel = (e) => {
     e.preventDefault();
-    const bounds = map.getBoundingClientRect();
-    magnify(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - bounds.left, e.clientY - bounds.top);
+    if (!e.deltaY) return;
+    factor *= e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    if (!wheel)
+      wheel = requestAnimationFrame(() => {
+        wheel = 0;
+        const bounds = map.getBoundingClientRect();
+        magnify(factor, e.clientX - bounds.left, e.clientY - bounds.top);
+        factor = 1;
+      });
   };
   let drag: { x: number; y: number; cx: number; cy: number } | undefined,
     moved = false;
@@ -327,7 +339,17 @@ export function cityMap(
     true,
   );
   function walker(x: number, y: number, seed: number) {
-    return { x, y, seed, route: [] as number[], dir: 'down' as Dir, pause: 0, walk: false };
+    return {
+      x,
+      y,
+      seed,
+      route: [] as number[],
+      dir: 'down' as Dir,
+      pause: 0,
+      walk: false,
+      destination: '',
+      inside: '',
+    };
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
@@ -351,6 +373,7 @@ export function cityMap(
         y = (e.clientY - bounds.top) / scale;
       for (const [id, a] of crowd)
         if (
+          !a.inside &&
           Math.abs(a.x - x) < 11 * actorScale() &&
           y < a.y &&
           y > a.y - 30 * actorScale() &&
@@ -403,11 +426,19 @@ export function cityMap(
   const activities = classic ? ['court', 'football'] : ['court', 'football', ...outdoors];
   function render(now: number) {
     frame = requestAnimationFrame(render);
-    if (map.hidden || document.hidden || now - last < (quiet.checked ? 300 : 33)) return;
+    if (map.hidden || document.hidden || (!dirty && now - last < (quiet.checked ? 300 : 33))) return;
     const dt = Math.min(0.09, (now - last) / 1000);
     last = now;
     if (!quiet.checked) clock += dt;
     if (!classic) c.imageSmoothingEnabled = scale < 1;
+    dirty = false;
+    c.save();
+    if (!classic) {
+      c.clearRect(-ox / scale, -oy / scale, canvas.width / scale, canvas.height / scale);
+      c.beginPath();
+      c.rect(0, 0, width, height);
+      c.clip();
+    }
     terrain(c, clock);
 
     const agents = ctx.store.replaying
@@ -434,6 +465,14 @@ export function cityMap(
         if (arrived) playing.set(sport, { id: arrived.id, start: clock });
       }
       const game = playing.get(sport);
+      if (
+        !classic &&
+        (ox + (x + w / 2) * scale < 0 ||
+          ox + (x - w / 2) * scale > canvas.width ||
+          oy + y * scale < 0 ||
+          oy + (y - h) * scale > canvas.height)
+      )
+        continue;
       if (sport !== 'football' && sport !== 'court') {
         c.save();
         c.beginPath();
@@ -460,19 +499,41 @@ export function cityMap(
       c.save();
       c.imageSmoothingEnabled = true;
       if (classic) c.drawImage(field, x - Math.floor(w / 2), y - h, w, h);
-      else c.drawImage(field, 108, 20, 168, 265, x - w * 0.39, y - h * 0.9, w * 0.78, h * 0.86);
+      else c.drawImage(field, 108, 20, 168, 265, x - w / 2, y - h, w, h);
       c.restore();
     }
     if (!classic) cityEffects(c, clock, quiet.checked);
     cityLight(c, ctx.prefs.daylight, lots);
     weather(c, climate.value, clock, quiet.checked);
-    const destinations = Object.values(lots);
+    const destinations = Object.entries(lots);
+    const trees = classic ? [] : bay.promenade.slice().sort((a, b) => a.y - b.y);
+    function foreground(y: number) {
+      while (trees.length && trees[0].y <= y) {
+        const tree = trees.shift()!;
+        bay.canopy(c, tree.x, tree.y, clock);
+      }
+    }
     const residents = Array.from(people.entries());
-    for (const [id, p] of [...residents, ...crowd, ['', me] as const]) {
+    for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (activities.some((site) => playing.get(site)?.id === id)) continue;
+      if (!p.route.length && p.destination && !activities.includes(p.destination)) {
+        p.inside = p.destination;
+        p.destination = '';
+        p.pause = clock + 8 + ((p.seed >>> 0) % 6);
+      }
+      if (p.inside && clock < p.pause) {
+        c.fillStyle = '#ffe18c';
+        c.fillRect(p.x - 5, p.y - 14, 10, 14);
+        c.fillStyle = '#fff9ce88';
+        c.fillRect(p.x - 7, p.y, 14, 2 + Math.sin(clock * 4));
+        continue;
+      }
+      p.inside = '';
+      foreground(p.y);
       if (p !== me && !p.route.length && clock >= p.pause) {
-        const [x, y] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
+        const [target, [x, y]] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
         p.route = directions(p.x, p.y, x, y);
+        p.destination = p.route.length && target !== 'tower' ? target : '';
         p.pause =
           clock +
           p.route.length * 0.12 +
@@ -539,10 +600,13 @@ export function cityMap(
       }
       c.restore();
     }
+    foreground(Infinity);
     sky(c, clock);
+    c.restore();
     if (me.walk && zoom > 1) {
-      cx = me.x;
-      cy = me.y;
+      const blend = 1 - Math.exp(-9 * dt);
+      cx += (me.x - cx) * blend;
+      cy += (me.y - cy) * blend;
       camera();
     }
   }
@@ -555,6 +619,8 @@ export function cityMap(
   return {
     map,
     buttons,
+    occupant: (site: string) =>
+      playing.get(site)?.id ?? Array.from(crowd).find(([, w]) => w.inside === site)?.[0],
     dispose: () => {
       visits.set(ctx, {
         classic,
@@ -571,6 +637,7 @@ export function cityMap(
       subway.dispose();
       map.remove();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(wheel);
       ro.disconnect();
       parent.removeEventListener('keydown', key);
     },

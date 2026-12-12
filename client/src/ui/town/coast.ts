@@ -9,6 +9,7 @@ export function coast(
   doors: Record<string, [number, number, number, number]>,
   lanes: string[],
   network: WalkGrid,
+  art?: HTMLImageElement,
 ) {
   const tile = document.createElement('canvas');
   tile.width = 3600;
@@ -109,7 +110,7 @@ export function coast(
   c.lineJoin = 'round';
   const roads = new Path2D(
     lanes.slice(0, 4).join(' ') +
-      ' M 294 328H442 M480 28V149 M680 30V138 M294 434H164Q144 434 144 399H30 M410 537H287Q266 537 266 580H26 M682 532H810V605 M1029 533V478 Q1030 446 1120 403L1200 370 M954 618H1199',
+      ' M 294 328H442 M480 28V149 M674 30V138 M294 434H266V328 M410 537H290Q270 537 270 568V625 M1029 533H1170 M954 618H1199',
   );
   for (const [n, col] of [
     [31, ink],
@@ -209,13 +210,55 @@ export function coast(
         disc(x, y - 40, radius, col);
       r(x - 2, y - 58, 4, 18, cream);
       disc(x, y - 58, 5, '#fec754');
-    } else if (['cave', 'dungeon', 'cemetery', 'zoo', 'port'].includes(id)) {
+    } else if (id === 'cemetery') {
+      const l = x - w / 2;
+      r(l, y - h, w, h, '#4e674f');
+      r(x - 4, y - h + 10, 8, h - 10, '#b19b7c');
+      r(l + 6, y - 33, w - 12, 7, '#b19b7c');
+      for (const k of [-1, 1]) {
+        for (let i = 0; i < 32; i++) {
+          r(x + k * (6 + i * 1.2), y - 6, 0.65, 6, ink);
+          r(x + k * (6 + i * 1.2), y - h, 0.65, 6, ink);
+        }
+        for (const y0 of [y - 49, y - 16])
+          for (const dx of [15, 29]) {
+            const u = x + k * dx;
+            r(u - 4, y0 - 7, 8, 11, ink);
+            r(u - 3, y0 - 7, 6, 10, '#938c9e');
+            disc(u, y0 - 7, 3, '#b8b2bc');
+            r(u - 1, y0 - 6, 2, 4, ink);
+            r(u - 2, y0 - 5, 4, 1, ink);
+            prop('flowers', u + 3, y0 + 5, 0.37);
+          }
+        prop('pine', x + k * 37, y - 40, 0.6);
+      }
+    } else if (['cave', 'dungeon', 'zoo', 'port'].includes(id)) {
       c.translate(x - w / 2, y - h);
       c.scale(w / 122, h / 65);
       facade(c, id, 2);
     } else if (id !== 'court' && id !== 'football') {
       r(x - w / 2 - 2, y - h + 5, w + 4, h - 1, stone);
-      building(c, id, x, y, w, h);
+      const slot = [
+        'hotel',
+        'theatre',
+        'castle',
+        'hall',
+        'hospital',
+        'police',
+        'cafe',
+        'market',
+        'homes',
+      ].indexOf(id);
+      if (art && slot >= 0) {
+        c.save();
+        c.shadowOffsetX = 8;
+        c.shadowOffsetY = 9;
+        c.shadowColor = '#18213c66';
+        const cuts = [0, 404, 836, 1254],
+          row = Math.floor(slot / 3);
+        c.drawImage(art, (slot % 3) * 418, cuts[row], 418, cuts[row + 1] - cuts[row], x - w / 2, y - h, w, h);
+        c.restore();
+      } else building(c, id, x, y, w, h);
       for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);
         prop('flowers', x + dx * w + 4, y + 3, 0.43);

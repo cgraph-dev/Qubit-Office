@@ -241,7 +241,7 @@ export function openTown(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose } = cityMap(dialog, visit, ctx, check);
+  let { map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check);
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(
@@ -286,7 +286,7 @@ export function openTown(ctx: UiContext) {
   function visit(id: string, name: string, office = false) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose } = cityMap(dialog, visit, ctx, check, id === 'classic'));
+      ({ map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check, id === 'classic'));
       dialog.insertBefore(map, instruction);
       focus = undefined;
       overview();
@@ -296,6 +296,7 @@ export function openTown(ctx: UiContext) {
       dialog.close();
       return;
     }
+    agentId = occupant(id);
     venue = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);

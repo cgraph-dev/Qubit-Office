@@ -494,3 +494,25 @@
     bottom: calc(var(--free-bottom) + 48px);
   }
 }
+.town-terrain canvas {
+  background: transparent;
+  border-radius: 0;
+}
+.town.overview header,
+.town.scene header {
+  background: linear-gradient(180deg, #223653, #121e30);
+  border-bottom: 1px solid #536781;
+  box-shadow: inset 0 1px #ffffff18;
+}
+.town.overview .town-tools {
+  background: linear-gradient(#22344a, #131e30);
+  border: 1px solid #637790;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #07132280;
+  padding: 4px;
+}
+.town :is(.town-tools, header, .town-cues, footer) button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: #30546a;
+  color: #fff2bc;
+  outline: 1px solid #8cdfdb;
+}

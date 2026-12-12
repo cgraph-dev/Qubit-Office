@@ -1,6 +1,6 @@
 import { sea } from './waterfront';
 import { coast } from './coast';
-import { WalkGrid, FREE } from '../../world/path/grid';
+import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { carSprite, CAR_COLOR_COUNT, propSprite } from '../../world/render/props';
 
@@ -8,45 +8,45 @@ import { carSprite, CAR_COLOR_COUNT, propSprite } from '../../world/render/props
 export const width = 2400,
   height = 1600;
 const doors: Record<string, [number, number, number, number]> = {
-  tower: [736, 604, 116, 169],
-  market: [656, 504, 85, 72],
-  hall: [532, 256, 108, 99],
-  hotel: [656, 264, 103, 116],
-  police: [1000, 272, 95, 71],
+  tower: [736, 596, 116, 150],
+  market: [600, 504, 80, 72],
+  hall: [532, 260, 108, 101],
+  hotel: [652, 260, 100, 103],
+  police: [996, 276, 102, 67],
   hospital: [824, 268, 114, 102],
   theatre: [256, 252, 131, 92],
   station: [108, 292, 76, 45],
   cafe: [372, 448, 65, 84],
-  court: [236, 484, 49, 39],
-  football: [640, 112, 54, 46],
-  school: [572, 104, 61, 72],
+  court: [200, 472, 81, 57],
+  football: [636, 116, 63, 65],
+  school: [572, 108, 61, 58],
   cinema: [856, 532, 49, 59],
   cabaret: [912, 532, 66, 79],
-  arcade: [980, 532, 68, 72],
-  alley: [924, 452, 169, 54],
-  exchange: [652, 408, 92, 95],
-  brokerage: [716, 412, 39, 89],
+  arcade: [972, 532, 68, 72],
+  alley: [904, 448, 96, 42],
+  exchange: [648, 404, 84, 76],
+  brokerage: [716, 404, 39, 76],
   bank: [464, 444, 40, 104],
-  tech: [796, 412, 50, 59],
+  tech: [788, 400, 46, 59],
   studio: [424, 416, 37, 93],
-  restaurant: [468, 496, 82, 52],
-  square: [532, 384, 100, 81],
-  garden: [616, 608, 97, 62],
-  suburb: [732, 120, 70, 83],
-  homes: [128, 472, 96, 60],
+  restaurant: [468, 496, 82, 46],
+  square: [532, 384, 100, 79],
+  garden: [592, 596, 72, 39],
+  suburb: [732, 116, 70, 67],
+  homes: [84, 472, 86, 46],
   park: [264, 132, 161, 87],
-  pool: [240, 376, 80, 40],
-  zoo: [108, 416, 134, 87],
-  forest: [92, 148, 136, 135],
-  farm: [432, 100, 78, 59],
-  castle: [1140, 356, 80, 72],
+  pool: [224, 400, 90, 50],
+  zoo: [116, 408, 98, 56],
+  forest: [92, 144, 136, 94],
+  farm: [432, 104, 78, 56],
+  castle: [1152, 356, 80, 72],
   cemetery: [1080, 424, 89, 80],
   dungeon: [1164, 468, 68, 62],
   cave: [1124, 108, 106, 82],
   beach: [940, 756, 121, 102],
-  marina: [632, 704, 167, 76],
+  marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
-  depot: [196, 624, 171, 108],
+  depot: [148, 620, 204, 100],
   prison: [1068, 692, 109, 66],
   fire: [1120, 736, 92, 40],
 };
@@ -197,11 +197,37 @@ street(632, 636, 768, 636, 820, 628, 956, 628, 1016, 576, 1016, 540);
 street(956, 628, 988, 648, 988, 716, 940, 756);
 street(1016, 576, 1100, 576, 1100, 472, 1104, 472);
 street(1100, 576, 1100, 620, 1024, 620, 1024, 692, 1068, 692, 1120, 692, 1120, 736);
-for (const [x, y] of Object.values(doors)) {
-  if (network.walkable(x / 4, y / 4)) continue;
-  const n = network.nearestWalkable(x / 4, y / 4, 8);
-  if (n) street(x, y, n.x * 4, n.y * 4);
+// Keep the authored pavements where possible. Bridge cut segments on buildable ground.
+function connect() {
+  const plan = new WalkGrid(network.w, network.h);
+  plan.cells.fill(SEAT);
+  for (const [x, y, w, h] of Object.values(doors)) {
+    const l = Math.ceil((x - w / 2) / 4),
+      top = Math.ceil((y - h) / 4);
+    plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
+  }
+  for (let i = 0; i < plan.cells.length; i++) {
+    if (!plan.cells[i]) network.cells[i] = BLOCKED;
+    else if (network.cells[i]) plan.cells[i] = FREE;
+  }
+  const routing = new PathFinder(plan);
+  const path: number[] = [];
+  for (const [x, y] of [...Object.values(doors), ...benches.map(([x, y]) => [x / 2, y / 2])]) {
+    plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
+    routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
+    for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
+  }
+  network.cells.fill(BLOCKED);
+  const queue = [doors.tower[0] / 4, doors.tower[1] / 4];
+  for (let i = 0; i < queue.length; i += 2) {
+    const x = queue[i],
+      y = queue[i + 1];
+    if (plan.get(x, y) !== FREE || network.walkable(x, y)) continue;
+    network.set(x, y, FREE);
+    queue.push(x - 1, y, x + 1, y, x, y - 1, x, y + 1);
+  }
 }
+connect();
 const finder = new PathFinder(network);
 export function directions(x: number, y: number, tx: number, ty: number) {
   const result: number[] = [];
@@ -222,14 +248,19 @@ function track(d: string) {
 const lanes = [
   'M 62 491 Q 10 491 10 448 V399 Q10 366 74 328 H268 Q294 328 294 356 V441 Q294 457 314 472 L392 529 Q400 537 426 537 H503 Q534 537 534 566 V595 Q534 620 505 620 H448 Q415 620 396 606 L264 500 Q253 491 230 491 Z',
   'M478 288 H573 Q615 288 615 308 H862 Q911 308 911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 912 314 L867 308 H750 Q734 308 734 284 V165 Q734 138 690 138 H504 Q442 138 442 203 V265 Q442 288 478 288 Z',
-  'M 566 537 H649 Q682 537 682 508 V448 Q682 424 706 424 H787 Q836 424 836 380 V342 Q836 297 883 340 L1009 447 Q1029 462 1029 498 V538 Q1029 560 991 594 Q968 618 944 618 H564 Q535 618 535 581 Q535 537 566 537 Z',
-  'M 201 29 H784 Q822 29 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1080 165',
+  'M 566 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V342 Q836 297 883 340 L1009 422 Q1034 441 1034 479 V538 Q1029 560 991 594 Q968 618 944 618 H564 Q535 618 535 581 Q535 537 566 537 Z',
+  'M -40 29 H784 Q822 29 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1080 165 H1240',
   'M -120 308 H390 Q417 308 417 281 V247',
   'M 743 135 H1040 Q1108 135 1149 171 Q1174 194 1250 194',
 ];
 let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
-  const image = coast(doors, lanes, network);
+  let image = coast(doors, lanes, network);
+  const art = new Image();
+  art.onload = () => {
+    image = coast(doors, lanes, network, art);
+  };
+  art.src = new URL('../../../../docs/city/venue-study.png', import.meta.url).href;
   tracks ??= lanes.map(track);
   const paths = tracks;
   return (c: CanvasRenderingContext2D, t: number) => {
@@ -241,7 +272,24 @@ export function harbor() {
       c.drawImage(s.canvas, x - s.ax, y - s.ay);
     }
     c.scale(2, 2);
-    sea(c, t);
+    const view = c.getTransform();
+    if (view.f + view.d * 680 < c.canvas.height) sea(c, t);
+    for (const x of [1068, 1093, 1138, 1168]) {
+      const y = x > 1100 ? 355 : 420;
+      c.fillStyle = '#ffae4180';
+      c.beginPath();
+      c.arc(x, y - 5, 3 + Math.sin(t * 5 + x), 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#fff9ab';
+      c.fillRect(x - 0.7, y - 7, 1.4, 3);
+    }
+    const bx = 1148 + Math.sin(t * 1.5) * 28,
+      by = 284 + Math.cos(t * 2) * 6;
+    for (const d of [-1, 1])
+      for (let i = 0; i < 7; i++) {
+        c.fillStyle = '#291935';
+        c.fillRect(bx + d * i, by + Math.sin(t * 10) * i * 0.68, 1.5, 5 - i * 0.5);
+      }
     for (const [i, path] of paths.entries()) {
       if (i >= 4) {
         for (let j = 0; j < 5; j++) {
@@ -279,14 +327,45 @@ export function harbor() {
         c.save();
         c.translate(x - Math.sin(direction) * 5.6, y + Math.cos(direction) * 5.6);
         const left = Math.cos(direction) < 0;
-        c.rotate(left ? direction - Math.PI : direction);
+        const tilt = Math.atan(Math.tan(direction));
+        if (Math.abs(tilt) > Math.PI / 4) {
+          c.rotate(tilt - (Math.sign(tilt) * Math.PI) / 2);
+          verticalCar(c, (i + j) % 6, Math.sin(direction) > 0);
+          c.restore();
+          continue;
+        }
+        c.rotate(tilt);
+        if ((i + j) % 6 === 3) {
+          c.scale(left ? -1 : 1, 1);
+          c.fillStyle = '#1c2442';
+          c.fillRect(-13, -7, 19, 14);
+          c.fillRect(6, -4, 6, 11);
+          c.fillStyle = '#eeeafa';
+          c.fillRect(-12, -6, 17, 11);
+          c.fillRect(6, 0, 6, 5);
+          c.fillStyle = '#a5b8d2';
+          c.fillRect(-12, -2, 17, 1);
+          c.fillRect(6, -3, 4, 3);
+          c.fillStyle = '#477acc';
+          c.fillRect(-9, 0, 7, 2);
+          for (const dx of [-9, 7]) {
+            c.beginPath();
+            c.arc(dx, 6, 2.4, 0, Math.PI * 2);
+            c.fillStyle = '#202339';
+            c.fill();
+            c.fillStyle = '#ced4df';
+            c.fillRect(dx - 1, 5, 2, 2);
+          }
+          c.restore();
+          continue;
+        }
         const s = carSprite(
           (['taxi', 'sedan', 'suv', 'van', 'hatch', 'bus'] as const)[(i + j) % 6],
           j % CAR_COLOR_COUNT,
           left,
           u % 4,
         );
-        const k = (i + j) % 6 === 5 ? 0.56 : 0.71;
+        const k = (i + j) % 6 === 5 ? 0.37 : 0.55;
         c.scale(k, k);
         c.drawImage(s.canvas, -s.canvas.width / 2, -s.canvas.height / 2);
         c.restore();
@@ -298,4 +377,57 @@ export function harbor() {
     }
     c.restore();
   };
+}
+
+// Roof, windscreen and visible end are separate surfaces. Northbound shows the tail.
+function verticalCar(c: CanvasRenderingContext2D, k: number, south: boolean) {
+  const paint = ['#ffc542', '#62bcc7', '#ea674f', '#dce9ff', '#a185db', '#479cdc'][k];
+  const box = (x: number, y: number, w: number, h: number, col: string) => {
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  };
+  const a = k === 5 ? 14 : k === 3 ? 12 : 9;
+  box(-5, -a + 2, 11, 2 * a + 1, '#17204377');
+  box(-5, -a, 10, 2 * a + 1, '#17223b');
+  box(-4, 1 - a, 8, 2 * a - 2, paint);
+  box(-4, -a + 2, 8, 2 * a - 5, '#294361');
+  box(-3, south ? -a + 4 : -a + 6, 6, 2 * a - 10, paint);
+  box(-3, south ? a - 6 : 2 - a, 6, 1, '#a5e3fc');
+  box(-3, 4 - a, 6, 1, '#ffffffaa');
+  box(-4, a - 3, 8, 2, paint);
+  for (const x of [-4, 2]) box(x, a - 2, 2, 1, south ? '#fffac9' : '#ff4141');
+  box(-3, a, 6, 1, '#adbbd0');
+  if (k === 0) box(-2, -1, 4, 2, '#ffffcd');
+  if (k === 3 || k === 5) box(-3, -a + 6, 6, 2 * a - 12, '#efeffa');
+}
+
+// Merge foreground props with pedestrians at their ground contact, not sprite center.
+export const promenade = [
+  [498, 264],
+  [570, 264],
+  [686, 266],
+  [784, 273],
+  [866, 273],
+  [955, 280],
+  [1030, 280],
+  [345, 453],
+  [399, 453],
+  [568, 509],
+  [628, 509],
+  [694, 600],
+  [782, 600],
+  [198, 257],
+  [305, 257],
+].map(([x, y]) => ({ x: x * 2, y: y * 2 }));
+export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: number) {
+  const s = propSprite({ kind: 'tree', x, y, seed: x % 11 });
+  c.save();
+  c.translate(x, y);
+  c.fillStyle = '#192e4655';
+  c.beginPath();
+  c.ellipse(4, 1, 13, 4, 0, 0, Math.PI * 2);
+  c.fill();
+  c.transform(0.89, 0, Math.sin(t * 1.7 + x) * 0.032, 0.89, 0, 0);
+  c.drawImage(s.canvas, -s.ax, -s.ay);
+  c.restore();
 }

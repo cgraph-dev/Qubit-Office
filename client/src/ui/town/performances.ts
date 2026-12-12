@@ -458,7 +458,35 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       }
     }
   }
-  wings();
+  if (id === 'castle') {
+    // Library galleries around the central carpet, with an animated spectral choir.
+    for (const side of [-1, 1]) {
+      const x = 192 + side * 111;
+      for (let i = -1; i <= 1; i++) prop('bookshelf', x + i * 36, 49);
+      box(x - 53, 125, 106, 76, '#392338');
+      for (let j = 0; j < 5; j++)
+        for (let i = 0; i < 7; i++)
+          r(x - 50 + i * 14, 128 + j * 14, 14, 14, (i + j) % 2 ? '#745150' : '#593b40');
+      prop('armchair', x - 24, 172);
+      prop('coffee_table', x, 181);
+      prop('armchair', x + 27, 172);
+      for (const u of [x - 46, x + 46]) {
+        box(u - 4, 120, 8, 73, '#77608a');
+        box(u - 7, 118, 14, 8, '#b3a5b7');
+        disc(u, 111, 4 + Math.sin(t * 7 + u), gold);
+        disc(u, 112, 2, cream);
+      }
+      const u = x + 18 * Math.sin(t * 1.6),
+        v = 74 + 6 * Math.cos(t * 2 + side);
+      c.save();
+      c.globalAlpha = 0.77;
+      disc(u, v, 8, '#c4f6ff');
+      r(u - 8, v, 16, 10, '#c4f6ff');
+      for (let j = -1; j <= 1; j++) disc(u + j * 5, v + 10 + Math.sin(t * 5 + j) * 2, 3, '#c4f6ff');
+      for (const dx of [-3, 3]) r(u + dx - 1, v - 1, 2, 4, ink);
+      c.restore();
+    }
+  } else wings();
   renderAction();
   c.restore();
   function renderAction() {

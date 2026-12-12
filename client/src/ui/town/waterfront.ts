@@ -98,6 +98,22 @@ export function sea(c: C, t: number) {
     }
     c.restore();
   }
+  for (let j = 0; j < 7; j++) {
+    const x = 359 + ((j * 101 + t * 13) % 540),
+      y = 737 + Math.sin(t + j) * 8;
+    for (const side of [-1, 1])
+      for (let i = 0; i < 6; i++)
+        r(x + side * i, y - Math.sin(i * 0.48) * 2 + i * Math.sin(t * 5 + j) * 0.58, 1.4, 1.8, pale);
+    r(x, y, 3, 1, sun);
+  }
+  for (const x of [324, 566, 741, 835]) {
+    const y = 764 + 2 * Math.sin(t * 2 + x);
+    r(x - 7, y + 3, 14, 2, '#8de1e0');
+    r(x - 4, y - 4, 8, 7, ink);
+    r(x - 3, y - 4, 6, 6, '#db4547');
+    r(x - 2, y - 7, 4, 4, pale);
+    r(x - 1, y - 10, 2, 3, sun);
+  }
   for (let i = 0; i < 15; i++) {
     const x = 532 + Math.cos(i * 2.1) * 12,
       y = 332 + Math.sin(i * 2.1) * 7,

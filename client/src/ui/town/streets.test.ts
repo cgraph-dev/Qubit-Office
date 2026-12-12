@@ -34,3 +34,10 @@ it('connects each harbor entrance to the tower with no overlapping central click
         expect(Math.abs(x - u) < a / 2 && y - h / 2 < v && y - h / 2 > v - b, id + ' ' + other).toBe(false);
   }
 });
+it('keeps the entire pedestrian graph outside venue footprints', () => {
+  for (const [id, [x, y, w, h]] of Object.entries(bay.lots)) {
+    for (let u = Math.ceil((x - w / 2) / 8); u <= (x + w / 2) / 8; u++)
+      for (let v = Math.ceil((y - h) / 8); v < y / 8; v++)
+        if (bay.network.walkable(u, v)) throw new Error(id + ' overlaps pavement at ' + u + ',' + v);
+  }
+});

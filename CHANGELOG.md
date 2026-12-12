@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Rework harbor routes, vehicle perspectives, venue entry, depth sorting, landmark art, subway platforms and haunted library. Cache the outer coast while zooming.
 - Add arched entrances, lamps, balconies, planters and venue-specific ornaments to the nine landmark façades.
 - Explore 72 local social routines across 40 city locations, with shared Office poses, props and idle agent appearances.
 - Extend the coast around the overview, animate the harbor and enlarge trains and street vehicles.
