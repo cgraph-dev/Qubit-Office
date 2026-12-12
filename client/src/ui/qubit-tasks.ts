@@ -13,9 +13,9 @@ type Task = {
   stopping?: boolean;
 };
 
-type Receipt = { run_id: string; started_at: number; model?: string; agent_name?: string };
+type Receipt = { run_id: string; started_at: number; model?: string; agent_name?: string; cap_cents?: number | null };
 type TaskChange = { task_id: number; action: TaskAction; note: string }
-  | { run_id: string; action: 'settle'; cents: number };
+  | { run_id: string; action: 'settle'; cents: number; attested_as: 'entered' | 'limit' };
 
 type TaskAction = 'run' | 'stop' | 'accept' | 'reject';
 const RUNNABLE = new Set(['open', 'running', 'fixing']);
@@ -105,6 +105,11 @@ export class QubitTaskPanel {
         h('button', { type: 'button', class: 'ui-btn', text: 'Record charge',
           attrs: { 'aria-label': `Record charge for ${receipt.run_id}` },
           on: { click: () => this.settle(receipt.run_id) } }),
+        typeof receipt.cap_cents === 'number' && receipt.cap_cents > 0
+          ? h('button', { type: 'button', class: 'ui-btn', text: `Book cap · ${this.usd(receipt.cap_cents)}`,
+            attrs: { 'aria-label': `Book cap for ${receipt.run_id}` },
+            on: { click: () => this.settle(receipt.run_id, receipt.cap_cents!) } })
+          : null,
       ))),
     );
     const button = (label: string, task: Task, action: TaskAction) =>
@@ -136,9 +141,18 @@ export class QubitTaskPanel {
     await this.submit(id, { task_id: task.id, action, note: note ?? '' }, message);
   }
 
-  private settle(runId: string): void {
+  private usd(cents: number): string {
+    return `USD ${(cents / 100).toFixed(2)}`;
+  }
+
+  private settle(runId: string, cap?: number): void {
     const id = this.id;
     if (!id || this.busy) return;
+    if (cap !== undefined) {
+      if (!window.confirm(`Book the recorded cap of ${this.usd(cap)} for ${runId}? The ledger will label it as the cap because the provider charge is unknown.`)) return;
+      void this.submit(id, { run_id: runId, action: 'settle', cents: cap, attested_as: 'limit' }, 'Recorded cap booked.');
+      return;
+    }
     const amount = window.prompt(`Enter the provider charge for ${runId} in USD (for example 1.25).`)?.trim();
     if (amount === undefined) return;
     if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(amount)) {
@@ -147,8 +161,8 @@ export class QubitTaskPanel {
     }
     const [dollars, fraction = ''] = amount.split('.');
     const cents = Number(dollars) * 100 + Number(fraction.padEnd(2, '0'));
-    if (!window.confirm(`Record USD ${(cents / 100).toFixed(2)} for ${runId} as an owner-attested charge?`)) return;
-    void this.submit(id, { run_id: runId, action: 'settle', cents }, 'Charge recorded.');
+    if (!window.confirm(`Record ${this.usd(cents)} for ${runId} as an owner-attested charge?`)) return;
+    void this.submit(id, { run_id: runId, action: 'settle', cents, attested_as: 'entered' }, 'Charge recorded.');
   }
 
   private async submit(id: string, payload: TaskChange, message: string): Promise<void> {

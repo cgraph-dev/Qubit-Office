@@ -145,7 +145,9 @@ session. Office worker seats use their own rooms and can receive assignments.
    Its receipt stays available for review. Tasks waiting for their first receipt remain queued.
    **Office tasks** lists unsettled charges across the connected Qubit profile.
    Use **Record charge** to enter the provider's amount in USD and confirm the exact
-   receipt. Settling the charge preserves the interrupted task and its transcript.
+   receipt. When the provider charge is unavailable, **Book cap** records the run's
+   displayed cap as the owner's accounting choice and labels it as a cap.
+   Settling the charge preserves the interrupted task and its transcript.
 4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
