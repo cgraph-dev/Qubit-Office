@@ -46,13 +46,45 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     r(x + 1, y + h, w - 2, 0.8, gold);
   }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
-    box(x, y, w, h, lit ? '#efa650' : '#396b91');
+    const light = lit ? '#efa650' : '#396b91';
+    if (['hotel', 'hall', 'theatre', 'castle'].includes(id)) {
+      disc(x + w / 2, y + 1, w / 2 + 1, ink);
+      disc(x + w / 2, y + 1, w / 2 - 0.4, light);
+      r(x + w / 2 - 0.5, y - w / 2 + 1, 1, w / 2, ink);
+    }
+    box(x, y, w, h, light);
     r(x + 1, y + 2, w - 3, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
     r(x + w / 2, y + 1, 0.8, h - 1, ink);
     r(x, y + h * 0.52, w, 0.9, ink);
     r(x - 1, y + h, w + 2, 1.6, cream);
   }
   function door() {
+    if (['hotel', 'hall', 'theatre', 'castle'].includes(id)) {
+      for (const [size, col] of [
+        [13, ink],
+        [12, gold],
+        [11, ink],
+        [10, '#feac40'],
+      ] as const)
+        disc(50, 81, size, col);
+      for (let j = 1; j < 6; j++) {
+        c.strokeStyle = ink;
+        c.lineWidth = 0.85;
+        c.beginPath();
+        c.moveTo(50, 81);
+        c.lineTo(50 + 11 * Math.cos(j * 0.524), 81 - 11 * Math.sin(j * 0.524));
+        c.stroke();
+      }
+    }
+    for (const x of [34, 66]) {
+      box(x - 2, 81, 4, 7, ink);
+      r(x - 1, 82, 2, 4, '#ffe680');
+      const g = c.createRadialGradient(x, 84, 0, x, 84, 7);
+      g.addColorStop(0, '#ffec8980');
+      g.addColorStop(1, '#ffb30000');
+      c.fillStyle = g;
+      c.fillRect(x - 7, 77, 14, 14);
+    }
     box(39, 80, 22, 17, ink);
     for (const d of [40, 50]) {
       box(d, 81, 10, 16, teal);
@@ -218,7 +250,15 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       r(50, 14, 10, 3, cream);
     } else {
       disc(50, 46, 8, blue);
-      disc(50, 46, 4, gold);
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 - Math.PI / 2,
+          radius = i % 2 ? 3.5 : 7;
+        c.lineTo(50 + radius * Math.cos(a), 46 + radius * Math.sin(a));
+      }
+      c.closePath();
+      c.fillStyle = gold;
+      c.fill();
       box(40, 10, 34, 13, blue);
       box(62, 11, 10, 9, '#9ccfde');
       r(18, 12, 28, 5, ink);
@@ -248,6 +288,55 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       disc(50, 37, 6, gold);
     }
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
+  }
+
+  if (['hotel', 'market', 'cafe', 'homes', 'theatre', 'castle', 'police', 'hospital', 'hall'].includes(id)) {
+    const marble = c.createLinearGradient(4, 0, 96, 0);
+    marble.addColorStop(0, '#ffd9a52a');
+    marble.addColorStop(0.46, '#ffcb7000');
+    marble.addColorStop(1, '#19092836');
+    c.fillStyle = marble;
+    c.fillRect(6, 43, 88, 54);
+    for (const x of [10, 77]) {
+      box(x, 92, 14, 6, '#ad6845');
+      for (let j = 0; j < 7; j++) {
+        const y = 92 + Math.cos(j * 2.7) * 1.5;
+        disc(x + 2 * j, y, 2.4, j % 2 ? '#347142' : '#599443');
+        disc(x + 2 * j, y - 1, 1, j % 3 === 0 ? cream : '#ff6071');
+      }
+    }
+    if (id === 'homes' || id === 'hotel') {
+      for (const x of [9, 74])
+        for (const y of [37, 58]) {
+          for (let j = 0; j < 7; j++) r(x + j * 2.5, y, 1, 6, ink);
+          r(x - 1, y, 18, 1, gold);
+          r(x - 1, y + 5, 18, 2, ink);
+          r(x - 1, y + 7, 18, 1, cream);
+        }
+    }
+    if (id === 'theatre' || id === 'hall' || id === 'police') {
+      for (const x of [11, 80]) {
+        box(x, 52, 9, 24, id === 'police' ? '#224299' : '#9e1d33');
+        r(x - 1, 52, 11, 1, gold);
+        r(x, 73, 9, 1, gold);
+        disc(x + 4.5, 62, 2.7, gold);
+        r(x + 4, 65, 1, 4, cream);
+      }
+    }
+    if (id === 'cafe')
+      for (let j = 0; j < 3; j++)
+        for (let n = 0; n < 9; n++) r(43 + j * 6 + Math.sin(n * 0.8 + j), n, 1.4, 1.2, '#fff5ceaa');
+    if (id === 'hospital')
+      for (const x of [9, 73]) {
+        box(x, 66, 17, 9, cream);
+        r(x + 6, 67, 4, 7, red);
+        r(x + 3, 69, 10, 3, red);
+      }
+    if (id === 'castle')
+      for (const x of [17, 47, 83]) {
+        r(x, x === 47 ? 0 : 8, 1, 8, gold);
+        disc(x + 0.5, x === 47 ? 1 : 8, 1.6, gold);
+      }
   }
   c.restore();
 }

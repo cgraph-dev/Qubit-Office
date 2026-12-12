@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Add arched entrances, lamps, balconies, planters and venue-specific ornaments to the nine landmark façades.
 - Explore 72 local social routines across 40 city locations, with shared Office poses, props and idle agent appearances.
 - Extend the coast around the overview, animate the harbor and enlarge trains and street vehicles.
 - Keep the Office toolbar, sidebar and activity feed interactive around the city overview. Entering a destination still fills the screen.
