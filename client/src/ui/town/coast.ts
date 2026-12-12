@@ -9,7 +9,6 @@ export function coast(
   doors: Record<string, [number, number, number, number]>,
   lanes: string[],
   network: WalkGrid,
-  art?: HTMLImageElement,
 ) {
   const tile = document.createElement('canvas');
   tile.width = 3600;
@@ -238,27 +237,7 @@ export function coast(
       facade(c, id, 2);
     } else if (id !== 'court' && id !== 'football') {
       r(x - w / 2 - 2, y - h + 5, w + 4, h - 1, stone);
-      const slot = [
-        'hotel',
-        'theatre',
-        'castle',
-        'hall',
-        'hospital',
-        'police',
-        'cafe',
-        'market',
-        'homes',
-      ].indexOf(id);
-      if (art && slot >= 0) {
-        c.save();
-        c.shadowOffsetX = 8;
-        c.shadowOffsetY = 9;
-        c.shadowColor = '#18213c66';
-        const cuts = [0, 404, 836, 1254],
-          row = Math.floor(slot / 3);
-        c.drawImage(art, (slot % 3) * 418, cuts[row], 418, cuts[row + 1] - cuts[row], x - w / 2, y - h, w, h);
-        c.restore();
-      } else building(c, id, x, y, w, h);
+      building(c, id, x, y, w, h);
       for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);
         prop('flowers', x + dx * w + 4, y + 3, 0.43);

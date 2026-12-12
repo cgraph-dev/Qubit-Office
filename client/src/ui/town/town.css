@@ -552,3 +552,61 @@
   font: 600 11px system-ui;
   border-radius: 6px;
 }
+.town.office-block .block-stage {
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.town.office-block canvas {
+  position: absolute;
+  inset: 0;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  image-rendering: pixelated;
+  border-radius: 0;
+  cursor: crosshair;
+}
+.town.office-block nav {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  background: #152034;
+}
+.town.office-block nav button {
+  padding: 5px 9px;
+}
+.town.office-block nav button[aria-pressed='true'] {
+  color: #ffdc91;
+  box-shadow: inset 0 -2px #efb95b;
+}
+.town.office-block nav button[data-portal] {
+  background: #246564;
+  color: white;
+}
+.ui-root > .town.office-block.inside[open] {
+  inset: 0;
+  z-index: 65;
+}
+.town.office-block nav button {
+  flex: 0 1 auto;
+}
+.town.office-block canvas:focus-visible {
+  outline: 2px solid #e6c27b;
+  outline-offset: -2px;
+}
+@media (max-height: 500px) {
+  .ui-root > .town.office-block[open] {
+    inset: 0;
+    z-index: 65;
+  }
+  .town.office-block nav button,
+  .town.office-block header button {
+    min-height: 26px;
+    padding: 3px 6px;
+  }
+}

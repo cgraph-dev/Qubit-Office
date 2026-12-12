@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Open the new code-drawn office block at street level. Walk across the street, enter HQ, visit desks, read, drink coffee and sit at a meeting. Harbor City remains available in the header.
 - Rename the web client to Qubit City. Open Project City from the map, battle two guardians and collect local gems with optional sound.
 - Rework harbor routes, vehicle perspectives, venue entry, depth sorting, landmark art, subway platforms and haunted library. Cache the outer coast while zooming.
 - Add arched entrances, lamps, balconies, planters and venue-specific ornaments to the nine landmark façades.

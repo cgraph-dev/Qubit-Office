@@ -1,3 +1,4 @@
+import { officeBlock } from './block';
 import { encounters } from './encounter';
 import { district } from './skyline';
 import { perform, timing } from './performances';
@@ -17,6 +18,9 @@ export function openTown(ctx: UiContext) {
     return;
   }
   if (ctx.root.querySelector('dialog.town')) return;
+  officeBlock(ctx, () => openHarbor(ctx));
+}
+function openHarbor(ctx: UiContext) {
   const dialog = document.createElement('dialog');
   dialog.className = 'town';
   const title = tr('Cidade Qubit');

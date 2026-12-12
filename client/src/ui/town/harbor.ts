@@ -255,12 +255,7 @@ export const lanes = [
 ];
 let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
-  let image = coast(doors, lanes, network);
-  const art = new Image();
-  art.onload = () => {
-    image = coast(doors, lanes, network, art);
-  };
-  art.src = new URL('../../../../docs/city/venue-study.png', import.meta.url).href;
+  const image = coast(doors, lanes, network);
   tracks ??= lanes.map(track);
   const paths = tracks;
   return (c: CanvasRenderingContext2D, t: number) => {

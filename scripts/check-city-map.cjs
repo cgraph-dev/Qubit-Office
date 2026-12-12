@@ -44,6 +44,7 @@ const { chromium } = require('playwright-core');
       let d = p.locator('dialog.town:not(.subway)'),
         map = d.locator('.town-map'),
         sites = map.locator('button[data-place]');
+      await p.locator('[data-harbor]').click();
       await map.waitFor();
       await p.locator('.ui-topbar').waitFor();
       const sidebar = p.locator('.ui-btn-sidebar');
@@ -186,6 +187,7 @@ const { chromium } = require('playwright-core');
       await d.waitFor({ state: 'detached' });
       if (await p.locator('.ui-world-popup[open]').count()) await p.keyboard.press('Escape');
       await p.locator('.ui-btn-town').click();
+      await p.locator('[data-harbor]').click();
       await map.waitFor();
       await p.waitForFunction(() => document.querySelector('.town-terrain')?.style.transform);
       assert.deepEqual(await terrain.boundingBox(), camera);
