@@ -26,7 +26,7 @@ import { HOST_WAIT_MS } from '../host-wait';
 
 export interface ApiDeps {
   office: Office;
-  qubit?: Pick<QubitSource, 'history' | 'model' | 'send'>;
+  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session'>;
   hub: Hub;
   accounts: AccountsService;
   sources: () => SourceInfo[];
@@ -413,10 +413,13 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       }
       return true;
     }
-    const qubitAction = /^\/api\/agents\/([^/]+)\/qubit-(model|message)$/.exec(path);
+    const qubitAction = /^\/api\/agents\/([^/]+)\/qubit-(model|message|session)$/.exec(path);
     if (qubitAction) {
-      const model = qubitAction[2] === 'model';
-      if (method !== 'POST' && (!isRead || !model)) methodNotAllowed(res, model ? 'GET, POST' : 'POST');
+      const action = qubitAction[2];
+      const allow = action === 'session' ? 'GET' : action === 'model' ? 'GET, POST' : 'POST';
+      if ((method === 'POST' && action === 'session') || (method !== 'POST' && (!isRead || action === 'message'))) {
+        methodNotAllowed(res, allow);
+      }
       else if (!deps.qubit || isRemote(req) || !trusted(req)
           || (method === 'POST' && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)) {
         sendJson(res, 403, { error: 'Local Qubit connection required' });
@@ -430,7 +433,11 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
             sendJson(res, 404, { error: 'Unknown Qubit agent' });
             return;
           }
-          const result = await (model ? connector.model(id, body) : connector.send(id, body));
+          if (action === 'session') {
+            sendJson(res, 200, await connector.session(id));
+            return;
+          }
+          const result = await (action === 'model' ? connector.model(id, body) : connector.send(id, body));
           sendJson(res, result.status, result.data);
         }).catch((error) => fail(res, error));
       }

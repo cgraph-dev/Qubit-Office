@@ -42,6 +42,7 @@ import { access } from '../net/access';
 import { PermissionCard } from './permission';
 import { canRenameRoom } from './roomrename';
 import { QubitModelPicker } from './qubit-model';
+import { QubitTerminalLink } from './qubit-terminal';
 import { accountChipLabel, accountProvider, CODEX_LIVE_HINT, codexApprovalLabel, providerOf } from './provider';
 import { ptyControllable } from './ptyapi';
 import { createAgentRow, updateAgentRow } from './rows';
@@ -190,6 +191,7 @@ class AgentView {
   private id = '';
   private last: AgentInfo | null = null;
   private readonly qubitModel = new QubitModelPicker();
+  private readonly qubitTerminal = new QubitTerminalLink();
   private history: Activity[] = [];
   private historyReq = 0;
   /** Sobe ao trocar ao vivo ↔ replay ou ao retroceder: a resposta da geração anterior não entra. */
@@ -415,6 +417,7 @@ class AgentView {
       statusRow,
       this.termBtn,
       this.termWhy,
+      this.qubitTerminal.el,
       this.qubitModel.el,
       this.alert,
       this.perm.el,
@@ -439,6 +442,7 @@ class AgentView {
     if (this.id === id) return;
     this.character.open(id);
     this.qubitModel.bind(null);
+    this.qubitTerminal.bind(null);
     this.id = id;
     this.last = null;
     this.history = [];
@@ -534,7 +538,9 @@ class AgentView {
     const account = this.ctx.account(a.account);
     const room = this.ctx.store.room(a.roomId);
     const provider = providerOf(a);
-    this.qubitModel.bind(live && provider === 'qubit' && !this.ctx.store.replaying ? a.id : null);
+    const qubitAgent = live && provider === 'qubit' && !this.ctx.store.replaying ? a.id : null;
+    this.qubitModel.bind(qubitAgent);
+    this.qubitTerminal.bind(qubitAgent);
     const codex = provider === 'codex';
 
     updateAvatar(this.avatar, a, 'lg');
@@ -711,11 +717,11 @@ class AgentView {
     setAttr(this.termBtn, 'aria-pressed', String(open));
     this.termBtn.classList.toggle('is-on', open);
     setText(this.termLabel, open ? tr('Fechar terminal') : tr('Abrir terminal'));
+    setHidden(this.termBtn, provider === 'qubit');
+    if (provider === 'qubit') setHidden(this.termWhy, true);
     setTitle(
       this.termBtn,
-      provider === 'qubit'
-        ? 'This Qubit connection currently shows activity history.'
-        : open
+      open
         ? tr('Fechar o terminal (T)')
         : !available
           ? this.ctx.store.replaying

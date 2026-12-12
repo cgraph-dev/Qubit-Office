@@ -53,9 +53,15 @@ npm start
 ```
 
 Open [Qubit Office](http://127.0.0.1:4747/). Existing Claude Code and Codex sessions
-are discovered by their own sources. Follow the [README](README.md) for the optional
-Claude Code mod, Codex hooks, and terminal setup. Leave the Qubit connection variables
-unset for this setup.
+are discovered from local files. Leave the Qubit connection variables unset.
+
+| Source | Automatic discovery | Optional setup |
+| --- | --- | --- |
+| Claude Code | Reads `~/.claude*` accounts with session or project data, or `CLAUDE_CONFIG_DIR`. | `npm run mod:install` adds usage, permission handling, and messaging. |
+| Codex | Reads `CODEX_HOME` and `~/.codex*` accounts with session data. | `npm run codex:install`, then approve the hooks in Codex with `/hooks` for live activity and approvals. Docker messaging uses the host bridge. |
+| Qubit | Connects to the configured local Qubit profile API. | Follow the token and URL setup below. |
+
+See the [README](README.md) for provider-specific options and terminal setup.
 
 ## Connect a local Qubit profile
 
@@ -90,10 +96,15 @@ unset for this setup.
    same Office. To choose a model, open a Qubit agent, select **Qubit model**,
    choose a provider/model pair or **Use profile default**, then choose
    **Save model** and confirm. The setting applies to that Qubit seat.
-6. To assign work, type a task in the agent drawer and confirm the send. Office
+5. To assign work, type a task in the agent drawer and confirm the send. Office
    reports when Qubit has assigned it to that seat. Check Qubit for execution
    status and any runtime approvals.
-5. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
+6. After the agent starts its first turn, choose **Find Qubit session** if its
+   terminal link has not appeared yet. **Open Qubit terminal** opens that
+   session in the Qubit dashboard in a separate tab. Existing conversations
+   created before this change remain available under their original session
+   names in Qubit.
+7. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
 
@@ -103,5 +114,7 @@ cannot be identified, 401 for a wrong token, and 403 for a mismatched profile.
 Check that Qubit is listening and that both service environments contain the same token.
 
 The current connection reads the roster, rooms, activity state, and agent
-history. Qubit agent creation, interactive terminals, and in-Office runtime approval actions are pending. The implementation and acceptance checklist
+history. It opens the native Qubit terminal in a separate tab. Qubit agent
+creation, an embedded interactive terminal, and in-Office runtime approvals
+remain open. The implementation and acceptance checklist
 live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.

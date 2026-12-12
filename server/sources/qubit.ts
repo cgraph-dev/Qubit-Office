@@ -82,6 +82,19 @@ export class QubitSource implements AgentSource {
     return { status: response.status, data: await response.json() };
   }
 
+  async session(agentId: string): Promise<{ terminalUrl: string | null }> {
+    const result = await this.request<{ profile: string; session_id: string | null }>(
+      `agents/${this.seatId(agentId)}/session`,
+    );
+    if (result.profile !== this.profile) throw new Error('Unexpected Qubit profile');
+    if (!result.session_id) return { terminalUrl: null };
+    if (!/^office-[a-f0-9]{32}$/.test(result.session_id)) throw new Error('Unexpected Qubit session');
+    const terminal = new URL('/chat', this.address);
+    terminal.searchParams.set('resume', result.session_id);
+    terminal.searchParams.set('profile', this.profile);
+    return { terminalUrl: terminal.href };
+  }
+
   async send(agentId: string, change: unknown): Promise<{ status: number; data: unknown }> {
     const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/message`, undefined, change);
     return { status: response.status, data: await response.json() };

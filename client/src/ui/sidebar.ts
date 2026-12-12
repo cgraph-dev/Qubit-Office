@@ -391,7 +391,7 @@ export class Sidebar implements UiComponent {
     r.head.dataset.room = n.agent.roomId;
     const router = this.ctx.terminals;
     const a = n.agent;
-    const canTerm = !!router?.available && a.status !== 'offline';
+    const canTerm = !!router?.available && a.status !== 'offline' && a.provider !== 'qubit';
     setHidden(r.term, !canTerm);
     if (canTerm && router) {
       const open = router.openAgentId === a.id;
@@ -420,7 +420,8 @@ export class Sidebar implements UiComponent {
     this.ctx.select({ type: 'agent', id }, { focus: true });
     // Com um terminal aberto, clicar noutro agente troca o terminal para o dele.
     const t = this.ctx.terminals;
-    if (t && t.openAgentId !== null && t.openAgentId !== id && this.ctx.agent(id)) t.open(id);
+    const agent = this.ctx.agent(id);
+    if (t && t.openAgentId !== null && t.openAgentId !== id && agent && agent.provider !== 'qubit') t.open(id);
     if (this.ctx.isNarrow()) this.ctx.togglePanel('sidebar', false);
   }
 }
