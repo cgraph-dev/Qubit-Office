@@ -130,7 +130,7 @@ export class QubitTaskPanel {
       }
       const result = await post(approval.confirmation_id);
       const data = await result.json();
-      if (!result.ok || !data.ok) throw new Error(data.code || data.error || 'Could not submit the task action.');
+      if (!result.ok || !data.ok) throw new Error(data.detail || data.code || data.error || 'Could not submit the task action.');
       if (!signal.aborted) {
         const message = action === 'stop' ? 'Stop requested.' : action === 'run' ? 'Task submitted.' : 'Review recorded.';
         setText(this.status, message);

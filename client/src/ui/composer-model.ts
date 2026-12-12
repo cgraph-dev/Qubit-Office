@@ -219,6 +219,7 @@ export interface SendState {
   id?: string;
   error?: string;
   runState?: 'scheduled' | 'queued';
+  runDetail?: string;
   /** Última mudança (epoch ms, relógio da página). */
   at: number;
 }
@@ -247,7 +248,7 @@ export function sendStatusText(s: SendState | undefined, now: number, provider: 
       if (now - s.at >= DELIVERED_SHOW_MS) return '';
       if (provider === 'qubit') {
         if (s.runState === 'scheduled') return 'Task sent and submitted to the Office worker.';
-        if (s.runState === 'queued') return 'Task saved in the queue. The Office worker could not start it.';
+        if (s.runState === 'queued') return `Task saved in the queue. ${s.runDetail || 'The Office worker could not start it.'}`;
         return 'Task assigned in Qubit. Waiting for the Office worker.';
       }
       return codex

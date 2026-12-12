@@ -589,7 +589,7 @@ export class MessageComposer {
       }
     }
     const m = r.message;
-    this.setState(agentId, { phase: m.status, id: m.id, error: m.error, runState: m.runState, at: Date.now() });
+    this.setState(agentId, { phase: m.status, id: m.id, error: m.error, runState: m.runState, runDetail: m.runDetail, at: Date.now() });
     if (run && this.agentId === agentId) this.opts.onRun?.(agentId);
     if (!isSettled(m.status)) this.poll(agentId, m.id, Date.now());
   }
