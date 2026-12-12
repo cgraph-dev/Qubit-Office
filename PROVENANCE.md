@@ -8,7 +8,8 @@ additional backend alongside Habblaud's Claude Code and Codex paths.
 | | |
 |---|---|
 | Upstream | https://github.com/marmottajr/habblaud |
-| Pin | `4ccce2537472fe5a8d432f06974494d2e778ff15` (2026-10-13, version `0.11.0`) |
+| Current upstream | `3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587` (version `1.0.8`) |
+| Original import | `4ccce2537472fe5a8d432f06974494d2e778ff15` (version `0.11.0`) |
 | Upgrade licence | MIT, Copyright (c) 2026 Márcio Junior (`LICENSE`) |
 | Qubit Office licence | MIT, additions Copyright (c) 2026 Tricky (`LICENSE`) |
 | Imported tree | client, server, mod, Docker, docs, tests, shared |
@@ -22,7 +23,7 @@ attribution is never removed.
 
 ## Rebrand
 
-The full Habblaud tree is kept 1:1 in behaviour. The product surfaces are
+The Habblaud source is integrated along with the Qubit adapter. The product surfaces are
 rebranded to Qubit Office:
 
 - Product name, UI copy, notifications, About/version text, docs, README and PWA.
@@ -34,6 +35,15 @@ rebranded to Qubit Office:
   names (`qubit-office*`).
 - The upstream Habblaud name remains only in this provenance/licence/attribution
   material (and in the upstream changelog kept as `UPSTREAM-CHANGELOG.md`).
+
+## Habblaud 1.0.8 integration
+
+The merge retains the upstream commit as a parent and brings in its sources,
+client, tests, plugins, and documentation. Office keeps its local launcher, private Qubit discovery, task approvals, and seat terminal. Qubit worker data
+stays local. The optional upstream World uses its original service endpoint,
+moderation contact and export format. Its Terms and Privacy links still point to
+that service. Grok Build, OpenCode, Codex daemon support, and the external event
+source use their upstream configuration under the `QUBIT_OFFICE_*` prefix.
 
 ## Local changes after the baseline
 

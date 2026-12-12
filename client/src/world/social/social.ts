@@ -11,7 +11,6 @@ import { TILE } from '../constants';
 import { CAFE_ID, LOUNGE_ID, RECEPTION_ID, RESTROOM_ID } from '../layout/core';
 import type { SpotDef } from '../layout/types';
 import { FREE } from '../path/grid';
-import { isLongIdle } from '../sim/behavior';
 import { facing, type Character } from '../sim/character';
 import type { Sim } from '../sim/sim';
 import type { Step } from '../sim/steps';
@@ -196,14 +195,14 @@ export class Social {
       .map((c) => {
         const cp = personaFor(c.info.seed);
         let s = partnerScore(kind, cp, bondBetween(host.info.seed, c.info.seed), rng);
-        if (isLongIdle(c.info.status, c.info.statusSince, now)) s -= 1.5;
+        if (this.sim.longIdle(c, now)) s -= 1.5;
         if (kind === 'mirror' && !hasTrait(cp, 'vaidade')) s -= 2;
         return { c, s };
       })
       .sort((a, b) => b.s - a.s);
     let chosen = ranked.slice(0, want).map((x) => x.c);
     // dorminhocos (ociosos há muito tempo) às vezes nem acordam com o convite
-    if (!forced) chosen = chosen.filter((c, i) => i < info.min - 1 || !isLongIdle(c.info.status, c.info.statusSince, now) || rng() < 0.35);
+    if (!forced) chosen = chosen.filter((c, i) => i < info.min - 1 || !this.sim.longIdle(c, now) || rng() < 0.35);
     if (chosen.length + 1 < (kind === 'mirror' ? (groupOnly ? 2 : 1) : info.min)) return false;
     const plan = this.plan(kind, chosen.length + 1, host);
     if (!plan) return false;
@@ -291,7 +290,7 @@ export class Social {
     }
     if (text) this.say(host, text, now);
     guests.forEach((c, i) => {
-      const sleepy = isLongIdle(c.info.status, c.info.statusSince, now);
+      const sleepy = this.sim.longIdle(c, now);
       const p = sleepy ? L.ACCEPT_SLEEPY : c.mode === 'shell' && g.kind !== 'rps' ? L.ACCEPT_SHELL : pool;
       g.pending.push({ id: c.id, at: now + 900 + i * 650, text: L.pick(p, rng) });
     });
@@ -482,7 +481,8 @@ export class Social {
    * Para 3–4, dois pares vizinhos da mesa comprida.
    */
   private kitchenSeats(n: number, free: (s: SpotDef) => boolean, rng: () => number): SeatPlan | null {
-    const seats = this.sim.spots.ofKind('cafe_seat').filter((s) => s.areaId === CAFE_ID);
+    // na copa ou, no núcleo compacto, nas mesinhas do lounge
+    const seats = this.sim.spots.ofKind('cafe_seat').filter((s) => s.areaId === CAFE_ID || s.areaId === LOUNGE_ID);
     const at = (x: number, y: number, dir: Dir) => seats.find((s) => s.tx === x && s.ty === y && s.dir === dir);
     const pairs: SpotDef[][] = [];
     for (const s of seats) {
@@ -1171,7 +1171,7 @@ export class Social {
     const label = g.kind === 'tv' && g.program ? tr('Vendo {0} na TV', [g.program === 'futebol' ? tr('futebol') : g.program === 'novela' ? tr('novela') : tr('desenho')]) : KINDS[g.kind].label;
     const going = g.phase === 'gather' ? tr(' (a caminho)') : '';
     const bet = g.bet && KINDS[g.kind].match ? tr(' · valendo 🪙{0}', [g.bet]) : '';
-    return `${KINDS[g.kind].emoji} ${label}${others.length ? ` com ${joinNames(others)}` : ''}${bet}${going}`;
+    return `${KINDS[g.kind].emoji} ${label}${others.length ? tr(' com {0}', [joinNames(others)]) : ''}${bet}${going}`;
   }
 
   /** Tudo o que a interface mostra da vida social de um agente presente (null se não está no escritório). */
@@ -1262,6 +1262,6 @@ export class Social {
 
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? '';
-  if (names.length === 2) return `${names[0]} e ${names[1]}`;
-  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
+  if (names.length === 2) return tr('{0} e {1}', [names[0], names[1]]);
+  return tr('{0} e {1}', [names.slice(0, -1).join(', '), names[names.length - 1]]);
 }

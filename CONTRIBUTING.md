@@ -5,6 +5,8 @@ Obrigado por querer contribuir com o Qubit Office! Relatos de bugs, ideias e mel
 ## Antes de começar
 
 - Para bugs e ideias, procure nas [issues](https://github.com/cgraph-dev/Qubit-Office/issues) se o assunto já foi registrado.
+- Para relatar uma vulnerabilidade, use o relato privado do GitHub e veja o [SECURITY.md](SECURITY.md); não abra
+  issue pública.
 - Para mudanças maiores ou que alterem o comportamento do Qubit Office, abra uma issue para conversar sobre a proposta antes de implementar.
 - Prefira mudanças pequenas e focadas. Se a alteração muda o que aparece ou acontece no escritório, descreva esse comportamento no pull request.
 
@@ -56,6 +58,9 @@ Use o caminho do plugin alterado (`mod/qubit-office-permissoes` ou `mod/qubit-of
 - Para mudanças visuais, inclua uma captura de tela ou um GIF, se ajudar a mostrar o resultado. Faça as capturas no
   modo demonstração (`?mock=1` na URL ou `npm run demo`), que mostra só agentes fictícios.
 - Atualize a seção **Não lançado** do `CHANGELOG.md` quando a mudança trouxer algo visível para quem usa o Qubit Office.
+- PRs que tocam `shared/world/` ou `server/world/` (Qubit Office World) explicam o que muda no que sai do computador, e a
+  revisão confere a lista de [`docs/world/privacidade.md`](docs/world/privacidade.md) contra o código. Leia antes o
+  [`shared/world/README.md`](shared/world/README.md).
 - Não inclua dados pessoais, credenciais ou conteúdo privado de sessões em capturas, exemplos ou logs.
 
 Se algo não estiver claro, pergunte na issue relacionada antes de seguir por uma direção que possa mudar o comportamento do projeto.

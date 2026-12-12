@@ -40,6 +40,12 @@ export interface UiContext {
   readonly root: HTMLElement;
   readonly prefs: Readonly<UiPrefs>;
   updatePrefs(patch: Partial<UiPrefs>): void;
+  /** Agentes dispensados agora (o principal dispensado e os subagentes dele); ver ui/dismiss.ts. */
+  readonly dismissed: ReadonlySet<string>;
+  /** Dispensa um agente principal: ele sai do escritório e dos painéis até a sessão fazer algo novo. */
+  dismissAgent(id: string): void;
+  /** Traz de volta todos os dispensados. */
+  restoreDismissed(): void;
   /** Relógio do servidor (corrige a diferença entre o relógio local e o do servidor). */
   now(): number;
   account(id: string): AccountInfo | undefined;
@@ -67,8 +73,15 @@ export interface UiContext {
   /** Abre a ajuda; com `section`, rola até ela (ex.: "usage" = Contas e uso). */
   openHelp(section?: HelpSection): void;
   toggleSettings(): void;
+  /** Abre/fecha a janela do Qubit Office World (o botão da barra do topo; ui/world/world-dialog.ts). */
+  toggleWorld(): void;
   /** Abre o campo de renomear a sala perto do ponto (px da janela); botão direito na sala (ui/roomrename.ts). */
   renameRoom?(roomId: string, at: { x: number; y: number }): void;
+  /**
+   * (Opcional) "Ver como os outros veem": abre a cidade do Qubit Office World e entra no próprio prédio (a cena Visita). Só
+   * existe com a cena Mundo montada (app.ts).
+   */
+  visitOwnBuilding?(): void;
   /** Abre as configurações na seção "Sobre" (versão em uso e versão nova). */
   openAbout(): void;
   /** Abre/fecha o timelapse do dia (ui/timelapse.ts). */

@@ -8,7 +8,7 @@
 <h1 align="center">Qubit Office</h1>
 
 <p align="center">
-  <b>Le bureau virtuel de vos agents Claude Code (et Codex).</b><br />
+  <b>Le bureau virtuel de vos agents Claude Code, Codex et Grok Build.</b><br />
   Chaque projet devient une salle, chaque agent un personnage en pixel art qui montre, en temps réel, ce qu'il est en train de faire.
 </p>
 
@@ -49,6 +49,7 @@ aucun identifiant et ne fait aucun appel externe.
 - [Mode d'emploi](#mode-demploi)
 - [Comptes et utilisation (5 heures et semaine)](#comptes-et-utilisation-5-heures-et-semaine)
 - [Configuration](#configuration)
+- [Qubit Office World](#qubit-office-world)
 - [Comment ça marche](#comment-ça-marche)
 - [Confidentialité et sécurité](#confidentialité-et-sécurité)
 - [Développement](#développement)
@@ -133,7 +134,8 @@ l'immeuble ne garde pas de trous et rétrécit tout seul.
 
 ### Prérequis
 
-- **macOS** (testé) ou Linux.
+- **macOS**, **Linux** ou **Windows 10/11** (Windows Terminal ou PowerShell ; Git for Windows sert au tap de statusline
+  et, s'il est installé, fournit l'`openssl` de l'accès à distance).
 - **[Claude Code](https://code.claude.com)** installé, avec un ou plusieurs comptes (2.1.287 ou plus récent pour le mod).
 - **Node.js 22.12+** et **npm** (développé avec Node 24 ; l'image Docker utilise déjà Node 24).
 - **Docker Desktop** (ou Docker Engine avec Compose v2), si vous voulez le faire tourner dans un conteneur.
@@ -197,6 +199,9 @@ ouvertes chargent le mod avec `/reload-plugins` (ou à leur réouverture). Si le
 (ci-dessous), `mod:install` retire la dérivation (tap) et le hook du `settings.json` (avec sauvegarde), puisque le mod
 fait la même chose. Vérifiez avec `npm run mod:status` ; pour revenir en arrière : `npm run mod:uninstall`.
 
+Avec Docker, vous pouvez sauter cette étape : `npm run docker:up` installe le mod dans les comptes qui ne l'ont pas
+encore (`npm run docker:up -- --no-mod` la saute).
+
 > Le mod est lu depuis ce dossier. Si vous déplacez le dossier, relancez `npm run mod:install`.
 
 <details>
@@ -234,6 +239,24 @@ npm run codex:status       # confere
 Ensuite, **ouvrez Codex et validez les hooks de Qubit Office dans `/hooks`** : Codex n'exécute un nouveau hook qu'après
 votre validation (Qubit Office n'enregistre jamais cette validation à votre place). Avec Qubit Office dans Docker, pour envoyer
 des messages aux sessions Codex, laissez aussi tourner `npm run codex:bridge` sur le Mac (voir [Codex](#codex)).
+
+
+### 5. Grok Build dans le bureau (facultatif)
+
+Si vous utilisez le terminal de **Grok Build** (`grok`), les sessions ouvertes rejoignent le même bureau : chaque projet
+est une salle — la même que Claude Code ou Codex, quand ils sont ouverts dans le même dossier — et chaque session, un
+personnage avec le badge **GROK**. Qubit Office trouve le dossier tout seul (`~/.grok`, `GROK_HOME` ou `~/.grok*`) et lit
+les fichiers que la CLI écrit déjà. Rien à installer, et aucun appel vers xAI ou Cursor. `QUBIT_OFFICE_GROK=0` le désactive.
+La fenêtre d'agents de l'éditeur, l'ancienne CLI `cursor-agent` et les cloud agents ne sont pas lus (voir
+[Grok Build](#grok-build)). Dans Docker, le dossier `~/.grok` n'est pas monté : utilisez le mode Node.
+
+### 6. OpenCode dans le bureau (facultatif)
+
+Si vous utilisez [OpenCode](https://opencode.ai) comme serveur (`opencode serve`), ses sessions rejoignent le bureau comme agents principaux (dans la salle du dossier du projet), et leurs sous-agents comme sous-agents du principal. Pour l'activer, définissez `QUBIT_OFFICE_OPENCODE_URL` (par exemple `http://127.0.0.1:4096`) et, si le serveur a un mot de passe, `QUBIT_OFFICE_OPENCODE_PASSWORD_FILE` (ou `QUBIT_OFFICE_OPENCODE_PASSWORD`) ; voir [Configuration](#configuration). Pour l'instant, Qubit Office ne fait que lire le serveur. Quand il disparaît, les agents quittent le bureau et reviennent quand il revient. Pas encore branché sur Docker : utilisez le mode Node.
+
+Les demandes du `codex` du terminal, qui fait tourner les sessions sur un serveur en arrière-plan (le daemon de
+l'app-server), peuvent aussi être validées depuis le bureau **sans les hooks**, par le canal parallèle, avec Qubit Office en
+mode Node (voir [Codex](#codex)).
 
 ### Ouvrir sur le téléphone (facultatif)
 
@@ -274,6 +297,9 @@ faites-lui confiance (iPhone : Réglages › Profil téléchargé › Installer,
 Réglages des certificats ; Android : Sécurité › Chiffrement et identifiants › Installer un certificat › Certificat CA),
 en vérifiant l'empreinte que le setup a affichée.
 
+Sous Windows, il n'y a pas de service automatique d'annonce `.local` : utilisez l'IP de l'ordinateur ou un nom dans le
+DNS du routeur, et `openssl` doit être dans le PATH (celui de Git for Windows convient : `C:\Program Files\Git\usr\bin`).
+
 - **CA restreinte :** elle ne signe que `localhost`, les noms `.local`, votre propre adresse et les IP de réseau privé.
   Même si sa clé fuitait, un certificat pour n'importe quel autre site serait refusé par le téléphone qui lui fait
   confiance. Changer votre propre adresse crée une nouvelle CA (réinstallez le certificat sur le téléphone). La clé de
@@ -303,8 +329,8 @@ en vérifiant l'empreinte que le setup a affichée.
   avec un certificat valide sur `https://<computador>.<tailnet>.ts.net` ; ajoutez ce nom à `QUBIT_OFFICE_ALLOWED_HOSTS`.
   Pointez toujours vers le port distant, jamais vers le 4747 (qui ne demande pas de connexion).
 - **Session :** 30 jours ; changer le mot de passe (relancer le setup) les ferme toutes, et **Réglages › Accès
-  depuis le téléphone › Se déconnecter** ferme celle de cet appareil. Après 5 mauvais mots de passe d'affilée, chaque nouvelle tentative attend
-  de 1 s à 5 min.
+  depuis le téléphone › Se déconnecter** ferme celle de cet appareil. Après 5 mauvais mots de passe d'affilée depuis la même adresse, chaque nouvelle tentative de cette adresse attend
+  de 1 s à 5 min ; les mauvais mots de passe d'une adresse ne retardent jamais une autre, et environ 60 mauvais mots de passe en 5 min toutes adresses confondues suspendent toute connexion jusqu'à la fin de la fenêtre.
 - **L'IP a changé ?** `docker:up` réémet le certificat du serveur quand la nouvelle IP n'y figure pas ou quand il
   expire dans moins de 30 jours, avec la même CA (le téléphone continue de lui faire confiance) ; le serveur remplace le
   certificat sans redémarrer.
@@ -313,6 +339,38 @@ en vérifiant l'empreinte que le setup a affichée.
 Sans HTTPS, le port distant ne démarre pas ; `QUBIT_OFFICE_REMOTE_INSECURE_HTTP=1` force le HTTP simple (mot de passe et
 cookie en clair sur le réseau). En mode Node : `QUBIT_OFFICE_REMOTE_PORT` et `QUBIT_OFFICE_REMOTE_HOST` (par défaut
 `0.0.0.0:4748`) et `QUBIT_OFFICE_REMOTE_TLS_DIR` (par défaut `~/.qubit-office/remote-tls/server`).
+
+Derrière un proxy inverse (p. ex. Traefik terminant le HTTPS), `QUBIT_OFFICE_REMOTE_TRUST_PROXY=<ip>[,<ip>...]` (les IP exactes du proxy **telles que Qubit Office les voit** ; sans masque) fait utiliser au frein de connexion l'adresse réelle du client (`X-Forwarded-For`) et fait porter `Secure` au cookie quand le proxy parle HTTPS (`X-Forwarded-Proto: https`). Sans la variable, les deux en-têtes sont ignorés, car n'importe quel client les écrit, et tous les clients derrière le proxy partagent le même frein.
+
+### Lancer comme service (Linux et WSL)
+
+Sous Linux, ou sous WSL avec systemd activé, Qubit Office peut tourner comme service utilisateur : le bureau démarre avec votre session, sans terminal ouvert. Lancez d'abord `npm run build` (le service utilise `dist/`, comme `npm start`).
+
+```bash
+npm run build
+npm run service:install     # écrit ~/.config/systemd/user/qubit-office.service et l'active
+npm run service:status      # activé au démarrage, en cours d'exécution, et linger
+npm run service:uninstall   # le désactive et supprime l'unité
+```
+
+Les options se placent après `--`, par exemple `npm run service:install -- --port 5000` ; sans le `--`, npm consomme `--force` et `--dry-run`.
+
+Options : `--port <n>` (un port autre que 4747), `--dry-run` (affiche ce qui changerait sans rien écrire, pour install et uninstall) et `--force` (remplace ou supprime un `qubit-office.service` écrit à la main). L'unité utilise le `node` qui a lancé l'installation, ce dossier et votre `PATH` (le serveur trouve ainsi `claude` et `codex`). Comme `npm start`, le service ne lit pas le `.env`, et n'hérite pas non plus des variables exportées dans votre shell (comme `QUBIT_OFFICE_LANG` ou `QUBIT_OFFICE_CLAUDE_DIRS` dans `~/.bashrc`). Pour le port, utilisez `--port`.
+
+Si le service ne démarre pas (par exemple parce que le port est déjà pris par un `npm start` ouvert), consultez `npm run service:status` et `journalctl --user -u qubit-office`.
+
+Sous WSL, systemd doit être activé dans `/etc/wsl.conf` :
+
+```ini
+[boot]
+systemd=true
+```
+
+Puis lancez `wsl --shutdown` dans Windows.
+
+> **Linger :** un service utilisateur s'arrête quand votre dernière session se ferme. Pour qu'il démarre au boot et reste actif sans connexion, lancez vous-même `loginctl enable-linger $USER` (l'installeur affiche seulement l'indication).
+
+**Après un `git pull` :** le service continue avec l'ancien `dist/`. Lancez `npm install`, `npm run build` puis `systemctl --user restart qubit-office`.
 
 ### Mettre à jour
 
@@ -332,7 +390,7 @@ npm run docker:up        # ou: npm run build && npm start (e depois npm run mod:
 > package-lock.json », lancez `git checkout -- package-lock.json` et recommencez : jusqu'à la 0.4.0, `npm install`
 > modifiait ce fichier.
 
-`docker:up` met aussi à jour le mod dans les comptes où il est déjà installé (il ne l'installe jamais tout seul) et
+`docker:up` met aussi à jour le mod dans les comptes où il est déjà installé, l'installe dans ceux qui ne l'ont pas encore (pour passer : `--no-mod`) et
 vous prévient : « Mod mis à jour en 0.3.0 pour Compte D ; sessions ouvertes : /reload-plugins ». En mode Node, lancez
 `npm run mod:install` après la mise à jour. Pour ne pas interroger GitHub, utilisez `QUBIT_OFFICE_UPDATE_CHECK=0` (dans le
 `.env`, pour Docker).
@@ -498,6 +556,8 @@ est interactive : le bouton **Ouvrir le terminal** du panneau de détails, le ra
 liste latérale ou la touche `T` ouvrent la même fenêtre, avec des onglets pour les autres agents du même projet.
 
 - Session ouverte ici : c'est le vrai Claude Code (taper, répondre ; Esc interrompt l'agent, comme dans le terminal).
+- `F6` fait passer le focus du terminal à la barre de la fenêtre et inversement (dans le terminal, Tab et Esc sont à
+  Claude Code). Avec le focus hors du terminal, `Esc` ferme la fenêtre, et le focus revient à ce qui l'a ouverte.
 - Session ouverte dans un autre terminal : **Prendre le contrôle ici** (en haut de la fenêtre) ferme la session là-bas
   et poursuit la **même conversation** ici (`claude --resume <sessão>`, dans le même dossier et avec le même compte).
   Le personnage garde son nom. Sous Windows, le terminal d'où la session est partie revient à la normale (Qubit Office
@@ -580,6 +640,28 @@ du [terminal](#terminal) devient une zone de saisie. Écrivez et appuyez sur `En
 texte entre dans la session **comme si vous l'aviez tapé dans son terminal**. Vous pouvez répondre quand l'agent finit
 son tour et attend la demande suivante, donner une nouvelle instruction ou corriger le cap, sans chercher la bonne fenêtre.
 
+- Les **commandes slash** fonctionnent aussi : un message qui commence par `/` (`/compact`, `/model opus`) exécute
+  la commande dans la session, comme si vous l'aviez tapée. Si l'agent est occupé, la commande attend la fin du
+  tour. Une commande que la session ne connaît pas revient comme **non remis**. Celles qui ouvrent un panneau dans le
+  terminal (`/usage`, `/config`, `/model` sans argument) ne sont pas envoyées : la zone le signale et garde le texte.
+  La sortie des commandes texte s'affiche dans le terminal du bureau. Claude Code
+  uniquement : dans Codex, le texte part comme un message ordinaire.
+- **Menu des commandes :** tapez `/` au début de la zone et elle liste les commandes de la session (celles de Claude
+  Code, des plugins, les vôtres et celles des serveurs MCP), chacune avec sa description. Continuez à taper pour
+  filtrer ; les flèches déplacent, `Entrée` ou `Tab` complètent et `Échap` ferme. Celles marquées « terminal
+  uniquement » ouvrent un panneau et ne passent pas par la zone.
+- **Citer des fichiers avec `@` :** tapez `@` et le début du nom, et la zone liste les fichiers du projet de l'agent
+  qui correspondent (la recherche est approximative et porte sur tout le chemin). `Entrée` ou `Tab` placent `@chemin`
+  dans le message ; il part comme du texte (Claude Code ne joint pas le fichier cité dans un message venant d'un
+  plugin) et l'agent l'ouvre par son chemin. La liste respecte le `.gitignore` et n'affiche jamais les fichiers d'environnement, les clés ni
+  les dossiers d'identifiants ; seuls les noms quittent l'ordinateur vers la page. Sous Docker, c'est l'auxiliaire de
+  l'hôte qui liste : laissez `npm run codex:bridge` tourner.
+- **Pièces jointes :** collez (`Ctrl`/`⌘`+`V`) ou glissez des images et des fichiers sur la zone. Ils apparaissent
+  au-dessus, avec une miniature, et partent avec le message : jusqu'à 5 par message, 15 Mo chacun, et l'on peut
+  envoyer les pièces jointes seules, sans texte. Les fichiers sont enregistrés sur l'ordinateur, dans
+  `~/.qubit-office/attachments/`, et le message porte les chemins pour que l'agent les lise. Les dossiers de pièces
+  jointes de plus d'une semaine sont supprimés à l'arrivée de nouvelles pièces jointes. Sous Docker, c'est
+  l'auxiliaire de l'hôte (`npm run codex:bridge`) qui enregistre.
 - La zone indique l'état : **en file** (la session récupère les messages toutes les 2 secondes), **remis** ou **non
   remis**, avec la raison. Si l'agent est occupé, le message attend et entre quand il finit son tour, comme un
   prompt tapé pendant que l'agent travaille.
@@ -611,35 +693,137 @@ l'accès local, c'est-à-dire avec Qubit Office accessible uniquement depuis l'o
 ### Codex
 
 Les sessions Codex (CLI ou app) apparaissent comme celles de Claude Code : personnage, salle du projet, activité,
-tâches, sous-agents, terminal et historique, utilisation sur 5 heures et sur la semaine, et **Ma journée** (tokens
+tâches, sous-agents, terminal et historique, utilisation des fenêtres du forfait, et **Ma journée** (tokens
 seulement : Codex n'indique pas le coût). La pastille du compte Codex est évidée et porte le badge **CODEX**.
 
-- **Sans rien installer**, Qubit Office lit les fichiers que Codex écrit lui-même (les conversations dans `~/.codex/sessions`
-  et les verrous des sessions ouvertes dans `~/.codex/thread-writer-locks`). Mais Codex n'écrit chaque étape **qu'une
-  fois** qu'elle est terminée et n'écrit jamais « vous attend » : sans les hooks, le bureau montre Codex avec du retard
-  et ne prévient pas quand il a besoin de vous.
+- **Sans rien installer**, Qubit Office lit les fichiers que Codex écrit lui-même (les conversations dans
+  `~/.codex/sessions`, les verrous des sessions ouvertes dans `~/.codex/thread-writer-locks` et les noms des
+  conversations dans `~/.codex/session_index.jsonl`). Mais Codex n'écrit chaque étape **qu'une fois** qu'elle est
+  terminée et n'écrit jamais « vous attend » pour une validation : sans les hooks, le bureau montre Codex avec du
+  retard.
 - **Avec les hooks** (`npm run codex:install` puis validation dans `/hooks`), Codex prévient Qubit Office à chaque étape :
   la session apparaît immédiatement, l'activité affichée est celle du moment et une demande de validation fait lever la
   main au personnage.
-- **Valider depuis le bureau :** avec une page de Qubit Office ouverte, la demande de validation de Codex attend votre
-  réponse dans la carte **Demande la permission** jusqu'à **25 secondes** (`npm run codex:install -- --espera <s>`, de 5 à 120) :
-  **Valider** ou **Refuser** (avec le motif). Contrairement à Claude Code, Codex n'affiche la validation dans le terminal
-  **qu'après** la réponse du bureau ou la fin du délai — en attendant, le terminal affiche « En attente de réponse dans
-  Qubit Office… ». Il n'y a ni « toujours autoriser » ni « interrompre », et Codex ne permet pas de répondre à ses questions
-  depuis l'extérieur.
+- **Valider depuis le bureau**, de deux façons, selon le Codex qui a fait la demande :
+  - **`codex` dans le terminal, relié au daemon** (le serveur en arrière-plan sur lequel la CLI fait tourner les
+    sessions) : la demande apparaît dans la carte **Demande la permission** et dans le terminal **en même temps**, sans
+    délai, et c'est la première réponse qui compte. Les boutons sont **Valider**, **Valider pour cette session** (quand
+    Codex le propose ; il ne redemande pas pour des demandes identiques dans cette session) et **Refuser** (sans motif :
+    ce canal ne transporte pas de texte). Si vous répondez dans le terminal, la carte se ferme toute seule. La carte
+    montre la commande qui se trouve à l'intérieur (sans le `pwsh.exe -Command` qui l'entoure), et une demande sans
+    aucune réponse que le bureau sache donner reste uniquement dans le terminal. Cela fonctionne sans les hooks,
+    seulement avec Qubit Office en mode Node (dans Docker, le conteneur n'atteint pas le daemon) et avec le terminal de
+    Qubit Office activé (même verrou). Qubit Office ne se joint qu'à un daemon déjà en cours d'exécution : il ne le démarre
+    jamais et n'en change pas la configuration. De même, il ne se joint qu'aux conversations que le daemon a déjà
+    chargées (il n'en charge jamais), relâche chacune 60 secondes après la fin du tour et s'y réabonne quand un tour
+    s'ouvre, pour ne pas retenir la session d'un terminal que vous avez fermé. Avec un tour ouvert, il relâche aussi
+    la conversation après 30 minutes sans aucun événement de sa part, car d'ici, impossible de savoir si le terminal
+    a été fermé (par exemple, en attente d'une validation). Avec le terminal ouvert, cela arrive aussi : une carte sans
+    réponse pendant 30 minutes se ferme et la validation reste uniquement dans le terminal, et une commande qui dépasse
+    ce délai sans événements perd le canal. Dans les deux cas, le reste du tour passe par le hook, et la conversation
+    revient au canal au tour suivant. Toutes les 15 secondes, il vérifie que le daemon répond ; sans réponse en
+    10 secondes (un daemon bloqué plus longtemps que cela compte comme mort), la connexion est coupée, les cartes
+    ouvertes se ferment, les nouvelles demandes passent par le hook et il essaie de se reconnecter peu après. Sous
+    Windows, le canal parallèle et les messages utilisent le `codex.exe` du PATH ; avec Codex installé seulement via npm
+    (qui ne met dans le PATH que les raccourcis `codex.cmd`/`codex.ps1`, sans le `codex.exe`), faites pointer
+    `QUBIT_OFFICE_CODEX_BIN` vers l'exécutable natif. `QUBIT_OFFICE_CODEX_APPSERVER=0` le désactive.
+  - **Pour les autres** (l'app de Codex, l'extension de VS Code et la CLI hors du daemon) : via le hook. Avec une page
+    de Qubit Office ouverte, la demande attend votre réponse jusqu'à **25 secondes**
+    (`npm run codex:install -- --espera <s>`, de 5 à 120) : **Valider** ou **Refuser** (avec le motif). Contrairement à
+    Claude Code, Codex n'affiche la validation dans le terminal **qu'après** la réponse du bureau ou la fin du délai —
+    en attendant, le terminal affiche « En attente de réponse dans Qubit Office… ». Une fois le délai passé, les boutons de
+    la carte se désactivent : la décision n'arriverait plus à Codex.
+
+  Il n'y a ni « toujours autoriser » ni « interrompre », et Codex ne permet pas de répondre à ses questions depuis
+  l'extérieur. Le hook n'accepte la décision que d'un Qubit Office qui prouve être celui de cette machine, avec la clé
+  locale `~/.qubit-office/codex-hook.key` (Qubit Office la crée au démarrage ; dans Docker, `docker:up` la crée sur l'ordinateur
+  et la monte) : sans elle, la demande reste dans le terminal. Après une mise à jour de Qubit Office, redémarrez-le, sinon
+  le nouveau hook ne décide pas.
 - **Envoyer des messages :** la zone **Envoyer un message** fonctionne aussi pour Codex, via `codex queue` : le message
   entre dans la file de la session et Codex le prend quand il a fini ce qu'il est en train de faire (jusqu'à une dizaine
   de secondes plus tard). En mode Node, Qubit Office lance lui-même la commande ; **dans Docker**, laissez tourner
   `npm run codex:bridge` sur le Mac (le conteneur ne voit pas votre Codex).
-- **Utilisation sur 5 heures et sur la semaine :** elle provient des fichiers de Codex eux-mêmes et ne se met à jour que
-  pendant qu'une session tourne ; la carte affiche l'âge des chiffres et « sans quota » quand l'espace de travail n'a
-  plus de crédits.
+- **Utilisation du forfait :** elle provient des fichiers de Codex eux-mêmes et ne se met à jour que pendant qu'une
+  session tourne (sans session ouverte, Qubit Office relit toutes les minutes, pour attraper une session courte déjà
+  fermée) ; la carte n'affiche que les jauges que le forfait comporte (avec un forfait uniquement hebdomadaire,
+  seulement la semaine), l'âge des chiffres et « sans quota » quand l'espace de travail n'a plus de crédits.
 - **Quand la session entre :** au premier message (c'est à ce moment que Codex enregistre le dossier du projet) ; une
   CLI ouverte mais encore sans conversation n'apparaît pas.
+- **Tant qu'elle est ouverte :** Qubit Office vérifie que Codex tient toujours le verrou de la session (sans jamais le
+  verrouiller). Sous Windows et Linux, la session reste dans le bureau tant qu'elle est ouverte, même immobile depuis
+  des heures, et un tour long continue « au travail » ; sous macOS, dans Docker et avec le dossier de Codex sur un autre
+  noyau ou sur le réseau (le `/mnt/c` de WSL2, NFS, un dossier partagé de VM), où cela ne peut pas être vérifié, la
+  session sans aucune nouvelle ligne depuis 12 heures part, et un tour sans aucune écriture depuis 30 minutes devient
+  inactif (et repasse au travail quand le fichier recommence à grandir). Redémarré au milieu d'un tour, Qubit Office lit la
+  conversation à rebours jusqu'à son début.
 - **Quand la session quitte le bureau :** la CLI de Codex fait tourner les sessions sur un serveur en arrière-plan, qui
-  les garde chargées jusqu'à une minute après qu'elles sont devenues inactives et que plus personne ne les regarde ; le
-  personnage peut donc mettre un peu de temps à partir après la fermeture du terminal.
+  ne décharge la conversation qu'après qu'elle est devenue inactive et sans aucun abonné, dans un délai propre à Codex
+  (lors du test avec Codex 0.160.1, environ 1 à 2 minutes ; le code de Codex prévoit jusqu'à 30 minutes,
+  `thread_unload_delay_secs`) ; d'ici là le verrou reste pris, et le personnage peut rester dans le bureau même avec le
+  terminal fermé. Qubit Office ne retient la conversation que 60 secondes après la fin du tour (et de nouveau pendant
+  environ 60 secondes quand il est redémarré ou quand un autre client de Codex recharge la conversation, ce qui relance
+  le décompte de Codex), si bien qu'un terminal fermé part au rythme de Codex : au pire, ces 60 secondes plus le délai
+  de Codex.
+  Sous Windows et Linux (hors Docker), la session part quelques secondes après la fermeture du processus qui tient son
+  verrou (l'app, la CLI hors du daemon ou le daemon lui-même, en déchargeant la conversation), même s'il s'est arrêté
+  sans prévenir (jusqu'à environ 1 minute, s'il venait d'écrire dans la conversation). Le sous-agent qui n'a pas encore
+  terminé attend 2 minutes avant de partir, parce qu'il revient avec le même id quand le parent lui envoie une nouvelle
+  demande (`followup_task`).
+- **Ce qui apparaît :** les commandes lancées par PowerShell ou cmd apparaissent avec la commande intérieure
+  (`npm test`, pas `pwsh.exe -Command …`), et avec elles les push et PR de GitHub ; une question de Codex met le
+  personnage en attente de vous, avec les questions ; le plan du code mode met à jour les tâches ; les sous-agents sont
+  comptés et arrivent avec la tâche pour titre ; la recherche web, l'attente et la génération d'image deviennent des
+  activités ; une commande qui continue de tourner après le tour fait passer le personnage à « Attend un shell ».
+  Le terminal montre aussi la commande en cours, le plan, les questions et les sous-agents lancés. L'historique contient
+  les sessions principales des 7 derniers jours (les sous-agents ne prennent pas les places), selon la date des
+  conversations, avec le nom que la conversation porte dans Codex.
 - Les conversations du cloud de ChatGPT (sans fichier sur l'ordinateur) n'apparaissent pas. `QUBIT_OFFICE_CODEX=0` désactive Codex.
+
+### Grok Build
+
+La CLI `grok` (Grok Build, l'agent de code d'xAI) apparaît à côté de Claude Code et de Codex : un personnage dans la
+salle du projet, avec le badge **GROK**, ce qu'il fait maintenant, et les tokens et le coût de la session.
+
+- Qubit Office ne lit que les fichiers que la CLI écrit déjà dans `~/.grok` (ou `GROK_HOME`, ou n'importe quel `~/.grok*`) :
+  `active_sessions.json` (sessions ouvertes et leur processus), `sessions/<projet>/<id>/summary.json` (titre, modèle,
+  branche, sous-agent ou non), `updates.jsonl` (le tour, suivi par la fin), `usage.json` (tokens et coût) et
+  `signals.json` (comptages). Il n'ouvre jamais `config.toml`, les fichiers d'auth ou les clés, et n'écrit jamais dans
+  ce dossier. Aucun appel réseau.
+- La session reste dans le bureau tant que son processus tourne, et part quelques secondes après la fin du processus.
+  Le statut vient de la fin de `updates.jsonl` : un outil, un message ou une réflexion en cours, c'est au travail ; la
+  fin du tour, c'est inactif. La CLI n'enregistre pas la demande de permission, donc la main levée n'apparaît pas.
+- Les tokens d'entrée additionnent le cache lu et le cache créé ; la sortie, ce sont les tokens de sortie. Le coût est
+  `costUsdTicks` (10^10 ticks par dollar) et seulement quand le fichier dit que le coût est complet.
+- Les sous-agents (`session_kind` `subagent` ou `subagent_fork`) restent avec la session principale quand elle est
+  ouverte aussi. Un fork ou un worktree reste un agent principal dans son dossier.
+- La fenêtre d'agents de l'éditeur, l'ancienne CLI `cursor-agent` et les cloud agents ne sont pas lus. L'éditeur range
+  le chat dans la même base que les identifiants. `cursor-agent` range une base opaque par conversation. Les cloud
+  agents tournent sur une autre machine : un hook là-bas n'atteint pas le Qubit Office de la vôtre. Les autres outils
+  peuvent toujours envoyer des événements à `POST /api/external/events`.
+- Il n'y a pas de boîte de message ni de carte de fenêtre de forfait (la CLI n'enregistre pas les fenêtres de 5 heures
+  et de la semaine). Les tokens et le coût sont sur l'agent. `QUBIT_OFFICE_GROK=0` désactive la source.
+  `QUBIT_OFFICE_GROK_DIRS` liste les dossiers à la place de la détection.
+- Docker ne monte pas `~/.grok`. Lancez Qubit Office en mode Node pour voir ces sessions.
+
+### Autres outils (agents externes)
+
+Les outils sans prise en charge propre dans Qubit Office entrent dans le bureau en envoyant des événements à
+`POST /api/external/events`, depuis un script, un hook ou un wrapper. Le terminal de Grok Build a déjà sa propre source
+(voir [Grok Build](#grok-build)) ; ce chemin est pour les autres outils. Chaque outil devient un compte et
+chaque session, un personnage dans la salle du projet, avec le nom de l'outil sur le badge (comme **CODEX**).
+`scripts/agent-event.mjs` envoie les événements en ligne de commande :
+
+```bash
+node scripts/agent-event.mjs start    --tool script --title "Refactoriser la connexion"
+node scripts/agent-event.mjs activity --tool script --kind run --text "Lance les tests" --detail "npm test"
+node scripts/agent-event.mjs waiting  --tool script --text "approuver une commande"
+node scripts/agent-event.mjs end      --tool script
+```
+
+Événements : `start`, `prompt`, `activity`, `waiting`, `idle` et `end` ; le premier de la session doit avoir `cwd`
+(le dossier du projet). Une session sans événements pendant `QUBIT_OFFICE_EXTERNAL_TTL` minutes (30 par défaut) part
+toute seule. Accepté uniquement depuis cet ordinateur, sans terminal, historique, tokens, réponses ni messages, et les
+agents externes **ne montent jamais dans Qubit Office World**. `QUBIT_OFFICE_EXTERNAL=0` le désactive.
 
 ### GitHub dans le bureau
 
@@ -719,6 +903,12 @@ arrivent après la prochaine réponse de chaque compte. Vérifiez avec `npm run 
 de Claude Code, la dérivation de statusline (`npm run usage:install`) fait la même chose via la commande de statusline,
 dans le même fichier.
 
+**Alertes de limite d'utilisation.** Quand une fenêtre (la session de 5 heures ou la semaine) d'un compte atteint 80 %
+puis 95 %, Qubit Office affiche une alerte (toast), une fois par compte et par fenêtre jusqu'à la réinitialisation. Il ne
+prévient que sur des chiffres actuels (pas sur des lectures anciennes, des comptes de démonstration ni pendant le
+timelapse) et reste silencieux : pas de son ni de notification du navigateur. Désactivez-le dans
+**Réglages › Alertes › Alertes de limite d'utilisation**.
+
 <details>
 <summary><b>Détails de la dérivation et du cache de /usage</b></summary>
 
@@ -754,29 +944,169 @@ Tout fonctionne sans rien configurer. Si vous avez besoin d'ajuster quelque chos
 | `QUBIT_OFFICE_PORT` | `4747` | Port HTTP (dans Docker, le port publié sur l'hôte). |
 | `QUBIT_OFFICE_HOST` | `127.0.0.1` | Interface du serveur en mode Node. En dehors de `127.0.0.1`/`localhost`, le terminal (ainsi que la réponse et l'envoi de messages depuis le bureau) est désactivé. |
 | `QUBIT_OFFICE_BIND` | `127.0.0.1` | Docker uniquement (dans le `.env`) : où le port est publié. `0.0.0.0` ouvre l'accès au réseau local (et désactive le terminal et tout ce qui agit sur les sessions). |
-| `QUBIT_OFFICE_CLAUDE_DIRS` | détection automatique | Dossiers des comptes, séparés par des virgules (ex. : `/caminho/conta1,/caminho/conta2`). |
+| `QUBIT_OFFICE_CLAUDE_DIRS` | détection automatique | Dossiers des comptes, séparés par des virgules (ex. : `/caminho/conta1,/caminho/conta2`). Sous WSL, la détection automatique observe aussi (en lecture seule) les dossiers du Claude Code de Windows dans `/mnt/<lecteur>/Users/<vous>/.claude*`. |
 | `QUBIT_OFFICE_DATA_DIR` | `~/.qubit-office` | Où Qubit Office garde ses propres données (noms des personnages et des salles, chronologie du timelapse et statistiques de Ma journée). |
 | `QUBIT_OFFICE_TIMELINE` | activé | `0` désactive l'enregistrement de la chronologie (les jours déjà enregistrés restent dans le timelapse). Dans Docker, il est toujours activé. |
 | `QUBIT_OFFICE_USAGE_DIR` | `~/.qubit-office/usage` | Où le mod (ou la dérivation de statusline) enregistre l'utilisation. |
 | `QUBIT_OFFICE_DEMO` | désactivé | `1` active le mode démonstration au démarrage. |
+| `QUBIT_OFFICE_ROOM_TITLES` | désactivé | `1` donne à chaque salle le titre de sa session (celle de l'agent principal) au lieu du nom du dossier. Le nom que vous donnez avec Renommer reste prioritaire. |
 | `QUBIT_OFFICE_ALLOWED_HOSTS` | — | Noms supplémentaires acceptés dans l'adresse (ex. : `meu-mac.local`), en plus de `localhost` et des IP. |
 | `QUBIT_OFFICE_TERMINAL` | activé (en accès local uniquement) | `0` désactive le terminal, la réponse et l'envoi de messages depuis le bureau, et l'éditeur de personnage. Avec le port exposé, ils sont déjà désactivés, sans possibilité de les activer. |
 | `QUBIT_OFFICE_PTY` | désactivé | `1` active le terminal interactif (ouvrir, reprendre et fermer des sessions Claude Code depuis le bureau ; uniquement en accès local et hors Docker) et **Nouvel agent** (aussi dans Docker, via `npm run codex:bridge`). Lisez l'avertissement dans [Confidentialité et sécurité](#confidentialité-et-sécurité). |
 | `QUBIT_OFFICE_CLAUDE_BIN` | `claude` du PATH | L'exécutable de Claude Code que lancent le terminal interactif et Nouvel agent. |
 | `QUBIT_OFFICE_REMOTE_ALLOW` | `permissions` | Ce que peut faire le [téléphone avec connexion](#téléphone-avec-connexion-et-https-valider-les-demandes) : `permissions`, `messages`, `terminal`, `spawn` (séparés par des virgules) ou `none`. Les autres `QUBIT_OFFICE_REMOTE_*` sont écrites par `npm run remote:setup`. |
+| `QUBIT_OFFICE_REMOTE_TRUST_PROXY` | — | IP (séparées par des virgules) du proxy inverse devant le port distant, pour que le frein de connexion utilise `X-Forwarded-For` et que le cookie porte `Secure` avec `X-Forwarded-Proto: https`. Sans elle, les deux en-têtes sont ignorés. |
 | `QUBIT_OFFICE_MENSAGENS` | activé (avec le terminal) | `0` désactive seulement les messages depuis le bureau (la zone dans le terminal et dans les détails de l'agent). |
 | `QUBIT_OFFICE_CODEX` | activé | `0` désactive Codex dans le bureau. |
 | `QUBIT_OFFICE_CODEX_DIRS` | détection automatique | Dossiers de Codex, séparés par des virgules (à la place de `~/.codex*` et `CODEX_HOME`). |
-| `QUBIT_OFFICE_CODEX_BIN` | `codex` du PATH (sous Windows, `codex.exe`) | Le binaire de Codex qui remet les messages (`codex queue`), en mode Node ou dans `npm run codex:bridge`. |
+| `QUBIT_OFFICE_GROK` | activé | `0` désactive Grok Build dans le bureau. |
+| `QUBIT_OFFICE_GROK_DIRS` | détection automatique | Dossiers de Grok Build, séparés par des virgules (à la place de `~/.grok*` et `GROK_HOME`). |
+| `QUBIT_OFFICE_CODEX_BIN` | `codex` du PATH (sous Windows, `codex.exe`) | Le binaire de Codex qui remet les messages (`codex queue`), en mode Node ou dans `npm run codex:bridge`, et que le canal parallèle utilise pour se joindre au daemon. |
+| `QUBIT_OFFICE_OPENCODE_URL` | désactivé | Adresse du serveur `opencode serve` (par exemple `http://127.0.0.1:4096`), en mode Node. Origine seule : sans utilisateur, chemin ni paramètres. Sans elle, OpenCode reste désactivé. |
+| `QUBIT_OFFICE_OPENCODE_PASSWORD_FILE` | — | Fichier contenant le mot de passe du serveur (basic auth, utilisateur `opencode`). Lu au démarrage de Qubit Office ; il l'emporte sur `QUBIT_OFFICE_OPENCODE_PASSWORD`. |
+| `QUBIT_OFFICE_OPENCODE_PASSWORD` | — | Le mot de passe du serveur, quand il n'y a pas de fichier.|
+| `QUBIT_OFFICE_EXTERNAL` | activé | `0` désactive les agents externes (`POST /api/external/events`, voir [Autres outils](#autres-outils-agents-externes)). |
+| `QUBIT_OFFICE_EXTERNAL_TTL` | `30` | Minutes sans événements avant qu'un agent externe parte tout seul (1 à 1440).|
+| `QUBIT_OFFICE_CODEX_APPSERVER` | activé (en mode Node uniquement, avec le terminal) | `0` désactive le canal parallèle : valider depuis le bureau les demandes du `codex` du terminal relié au daemon (voir [Codex](#codex)). |
 | `QUBIT_OFFICE_UPDATE_CHECK` | activé | `0` désactive la vérification de nouvelle version (une requête aux releases du dépôt sur GitHub toutes les 6 h). |
 | `QUBIT_OFFICE_LANG` | langue du système (sauf l'anglais), sinon `pt-BR` | Langue des textes générés par le serveur (activités, alertes, journaux) : `pt-BR`, `en`, `es` ou `fr`. L'interface suit le navigateur ou le choix fait dans Réglages › Langue. Voir [Langues](#langues). |
 | `QUBIT_OFFICE_ACCOUNTS` | — | JSON pour personnaliser le nom, la lettre ou la couleur, associé par le nom du dossier du compte. Ex. : `[{"id":".claude-conta2","name":"Trabalho","short":"T","color":"#5cc97b"}]`. |
 
-**Dans Docker**, sont prises en compte `QUBIT_OFFICE_PORT`, `QUBIT_OFFICE_BIND`, `QUBIT_OFFICE_ALLOWED_HOSTS`, `QUBIT_OFFICE_DEMO`, `QUBIT_OFFICE_TERMINAL`,
-`QUBIT_OFFICE_MENSAGENS`, `QUBIT_OFFICE_CODEX`, `QUBIT_OFFICE_UPDATE_CHECK`, `QUBIT_OFFICE_LANG`, `QUBIT_OFFICE_PTY` et les
+**Dans Docker**, sont prises en compte `QUBIT_OFFICE_PORT`, `QUBIT_OFFICE_BIND`, `QUBIT_OFFICE_ALLOWED_HOSTS`, `QUBIT_OFFICE_DEMO`, `QUBIT_OFFICE_ROOM_TITLES`, `QUBIT_OFFICE_TERMINAL`,
+`QUBIT_OFFICE_MENSAGENS`, `QUBIT_OFFICE_CODEX`, `QUBIT_OFFICE_UPDATE_CHECK`, `QUBIT_OFFICE_LANG`, `QUBIT_OFFICE_PTY`, les `QUBIT_OFFICE_WORLD*` et les
 `QUBIT_OFFICE_REMOTE_*` (dans le `.env` ou dans l'environnement) ainsi que `QUBIT_OFFICE_CLAUDE_DIRS`, `QUBIT_OFFICE_CODEX_DIRS`, `QUBIT_OFFICE_USAGE_DIR` et
 `QUBIT_OFFICE_ACCOUNTS` (lues par `docker:up` sur l'hôte) ; les autres sont fixées à l'intérieur du conteneur. Options : `npm run docker:up -- --no-build` (démarre sans reconstruire),
 `npm run docker:down` (arrête) et `npm run docker:logs` (suit les journaux).
+
+## Qubit Office World
+
+Qubit Office World est une ville en ligne en pixel art où chaque Qubit Office devient un immeuble, allumé en direct pendant que
+les agents travaillent, et où chacun se promène avec un personnage. **Il est activé par défaut**, pointant vers
+`server.habblaud.com` ; **rien ne sort de l'ordinateur tant que vous n'avez pas créé de compte** et ouvert une session,
+et `QUBIT_OFFICE_WORLD=0` désactive tout. L'accès est accordé par liste d'attente.
+
+**Comment le configurer.** Les variables ci-dessous (dans le `.env` ou dans l'environnement) sont facultatives : sans
+elles, Qubit Office pointe vers le serveur officiel. La section apparaît dans la fenêtre **Qubit Office World** (le bouton ville de la barre du haut) et ne fonctionne que depuis l'ordinateur
+lui-même (jamais par le port du téléphone) ; le compte reste ici seulement, dans `~/.qubit-office/world.json` (permission
+600 ; dans Docker, dans le volume `/data`).
+
+| Variable | Par défaut | À quoi ça sert |
+| --- | --- | --- |
+| `QUBIT_OFFICE_WORLD_URL` | `https://server.habblaud.com` | Adresse du serveur du monde, uniquement `https://` ou `wss://` (sans chemin). |
+| `QUBIT_OFFICE_WORLD` | activé | `0` désactive tout le World (routes et interface) et rien ne sort de l'ordinateur. |
+| `QUBIT_OFFICE_WORLD_DEV` | désactivé | `1` accepte un serveur du monde local sans TLS : `http://127.0.0.1:<port>` (`npm run dev` l'accepte déjà) ou, depuis Docker, `http://host.docker.internal:<port>`. |
+
+**Confidentialité.** Rien de votre travail ne sort de l'ordinateur. De l'immeuble ne sortent que le thème, un étage par
+salle ouverte (avec un code aléatoire qui change chaque jour) et, pour chaque agent, principal ou sous-agent, l'outil,
+le statut, l'apparence, un nom tiré au sort et la tranche de tâches terminées dans la journée. Chemins, noms de
+projets, titres, commandes, messages, code, coût, modèle, branche et votre compte Claude ne sortent jamais. La liste
+complète, champ par champ (en portugais) : [docs/world/privacidade.md](docs/world/privacidade.md). **Voir ce qui a été
+envoyé**, sur la carte Votre immeuble, montre le JSON exact du dernier envoi, avec sa taille en octets et la réponse du
+monde.
+
+**Compte et liste d'attente.** Inscription avec e-mail, **nom de joueur** (3 à 20 caractères, unique dans le monde :
+il vous est réservé pendant l'attente sur la liste et devient le nom du personnage) et mot de passe (12 caractères ou
+plus ; les mots de passe ayant fuité sont refusés), code à 6 chiffres par e-mail et acceptation des Conditions
+d'utilisation et de la Politique de confidentialité. Chaque compte entre dans une liste d'attente, et l'accès est ouvert
+par lots : le Qubit Office ouvert vérifie tout seul toutes les 30 minutes. Jusqu'à 3 ordinateurs par compte (**Appareils**,
+avec révocation).
+
+**Personnage.** Le nom de joueur choisi à l'inscription (modifiable ensuite, une fois tous les 30 jours), le même éditeur
+d'apparence que les agents, 2 ou 3 traits de personnalité et une phrase de présentation de la liste (dans le monde, pas
+de texte libre en dehors du nom). On peut le créer dès la liste d'attente.
+
+**Immeuble.** Avec le compte validé et le personnage créé, l'immeuble monte tout seul (par WebSocket) et suit le bureau
+en direct. La carte **Votre immeuble** montre la connexion, les étages, les agents, le dernier envoi et, quand le monde
+refuse un envoi ou arrête l'immeuble (ancienne version, autre ordinateur, compte suspendu ou banni), la raison ; un
+compte suspendu ou banni reçoit **Faire appel par e-mail**. Un immeuble marqué « non vérifié » (chiffres hors du
+plausible, en cours d'examen) reste hors des classements et des mises en avant et affiche **Contester par e-mail**.
+Quand le monde est en maintenance, la carte le dit, et Qubit Office réessaie tout seul.
+
+**Visibilité.** En direct (étages, compteurs et statut de chaque personnage) ou **mode discret** (seulement allumé ou
+éteint et le nombre d'étages) ; fermé aux visites ; cacher le pays ; les **tokens** de l'immeuble seulement par tranches
+(jusqu'à 100 000, 1 million…), jamais le nombre ni le coût, et désactivables ; classement et compactages seulement si
+vous les activez ; frapper à la porte (**Me prévenir quand on frappe à la porte**) aussi seulement si vous l'activez.
+
+**Ville.** Le bouton **Monde**, dans la barre du haut, remplace le bureau par la ville : on marche avec les flèches/WASD
+ou en cliquant, la carte de chaque immeuble montre étages, agents et état, et la minicarte est dans le coin ; en pause
+ou hors du monde, votre immeuble reste éteint, mais vous pouvez vous promener dans la ville. En mode démonstration
+(`?mock=1&world=approved&scene=city`, seulement des immeubles et des personnes fictifs) :
+[la ville](docs/screenshots/world-cidade.png) et [la carte d'un immeuble](docs/screenshots/world-cartao.png).
+
+**Visites.** Près de la porte d'un immeuble, **Entrer (E)** vous fait entrer : le bureau du propriétaire en direct, avec
+des salles aux noms fictifs et les agents dans leur statut du moment, en lecture seule (ni terminal, ni messages, ni
+permissions, et rien du travail) ; un immeuble fermé aux visites ne se voit que de l'extérieur. Sur le vôtre, vous voyez
+« N visiteurs en ce moment » (seulement le nombre, jamais qui). En mode démonstration :
+[la visite](docs/screenshots/world-visita.png) et [le panneau de la visite](docs/screenshots/world-visita-painel.png).
+
+**Social.** Dans la ville, sans aucun texte libre : **L** aime l'immeuble près de la porte, **G** ouvre la roue des
+salutations (phrases toutes faites, traduites pour qui les lit) et **K** frappe à la porte de ceux qui l'acceptent ; la
+carte de chaque personne propose Saluer, Bloquer et Signaler, et la minicarte mène à un immeuble par son code (« Aller à
+HB-XXXX ») ou à n'importe quel immeuble allumé. À l'intérieur d'un immeuble, **J'aime** et **Laisser un tampon** à
+l'accueil (un par immeuble et par jour). Sur la place, le thermomètre de l'objectif hebdomadaire de la ville et, quand
+il est atteint, un feu d'artifice. Au bureau, la puce « ❤️ N aujourd'hui » et la carte « Pendant votre absence » avec
+les visites, les j'aime et les tampons laissés à l'accueil (jamais qui) ; les personnes bloquées sont dans **Bloqués**,
+avec **Débloquer**. En mode démonstration : [la roue des salutations](docs/screenshots/world-social.png) et
+[la place avec le feu d'artifice](docs/screenshots/world-praca.png).
+
+**Pause, quitter, supprimer.** **Pause** éteint l'immeuble tout de suite et garde le lot (après 30 jours en pause, il
+disparaît de la carte ; 30 jours plus tard, il est retiré). **Quitter le monde** retire l'immeuble et libère le lot ; le
+compte et le personnage restent, et revenir crée un nouvel immeuble. **Supprimer le compte** (dans **Compte et
+données**, avec le code reçu par e-mail) retire l'immeuble et le profil du monde tout de suite, efface le compte, les
+likes, les blocages, les signalements faits et les appareils de la base de données sous 7 jours (et des sauvegardes sous
+30 jours au plus) et efface le `world.json` de cet ordinateur. Sans nouvelles de Qubit Office pendant 7 jours, l'immeuble
+disparaît de la carte et, 30 jours plus tard, il est retiré ; un e-mail prévient 3 jours avant (désactivable dans
+**Compte et données**).
+
+**Exporter.** **Télécharger mes données** (dans **Compte et données**) enregistre `qubit-office-world-dados.json` avec ce
+que le monde garde de votre compte : e-mail, dates, personnage, visibilité, appareils, immeuble, likes donnés, blocages
+et signalements faits. Une fois par jour.
+
+**Données véridiques.** Le World ne fonctionne que si les immeubles sont vrais : modifier Qubit Office pour envoyer des
+étages, agents, statuts, tokens ou personnages inventés ou gonflés enfreint les Conditions d'utilisation et fait bannir
+le compte (le serveur vérifie la plausibilité de chaque paquet). Modifier Qubit Office pour autre chose reste libre (MIT).
+Comment Qubit Office parle au World (en portugais) : [shared/world/README.md](shared/world/README.md).
+
+**Tester avec un serveur du monde local.** Pour qui développe le World, avec le serveur du monde qui tourne sur le même
+ordinateur (par exemple, dans Docker, publié sur le port 4848) :
+
+- Hors de Docker : `QUBIT_OFFICE_WORLD_URL=http://127.0.0.1:4848 npm run dev`.
+- Avec Qubit Office dans Docker : dans le `.env` de ce dossier, `QUBIT_OFFICE_WORLD_URL=http://host.docker.internal:4848` et
+  `QUBIT_OFFICE_WORLD_DEV=1` ; ensuite, `npm run docker:up`, qui se termine par la ligne du World
+  (`Qubit Office World : activé : http://host.docker.internal:4848`, ou pourquoi il est resté désactivé). Le
+  `docker-compose.yml` relie déjà `host.docker.internal` à l'hôte (`extra_hosts` avec `host-gateway` ; Docker Desktop a
+  déjà ce nom). Sous Linux, le serveur du monde doit écouter sur une interface que le conteneur atteint (`0.0.0.0` ou
+  l'IP du pont Docker) : un port publié seulement sur le `127.0.0.1` de l'hôte ne répond pas par `host-gateway`.
+- Sans TLS, seulement avec `QUBIT_OFFICE_WORLD_DEV=1` (ou `--dev`) et seulement pour `127.0.0.1` et `host.docker.internal` ;
+  sinon, uniquement `https://` ou `wss://`. Le serveur du monde doit accepter le nom utilisé dans l'URL comme hôte du
+  jeu (sinon il répond `421`).
+
+À quoi ressemble la section, en mode démonstration (`?mock=1&world=logged_out`, `waiting` ou `approved` ; en
+portugais) : [sans compte](docs/screenshots/world-sem-conta.png), [liste d'attente](docs/screenshots/world-lista-de-espera.png),
+[personnage](docs/screenshots/world-personagem.png), [Votre immeuble](docs/screenshots/world-predio.png) et
+[ce qui a été envoyé](docs/screenshots/world-enviado.png).
+
+### Le logo de votre entreprise
+
+Mettez un PNG dans le dossier `brand/` du dossier de données (`~/.qubit-office/brand/`, ou celui de `QUBIT_OFFICE_DATA_DIR`) :
+
+| Fichier | Où il apparaît |
+| --- | --- |
+| `logo.png` | Icône de la barre du haut et de l'écran d'ouverture, favicon et icônes de l'app. Utilisez une image carrée de 256×256 ou plus, de préférence sur fond transparent. |
+| `signage.png` (facultatif) | Enseigne au mur de l'accueil. Format large (ex. 64×16 en pixel art ou 256×64). Sans lui, l'enseigne affiche `logo.png`. |
+
+Il suffit de recharger la page, sans redémarrer. Pour revenir à la marque Qubit Office, supprimez les fichiers. Le
+navigateur garde le favicon en cache : si l'onglet garde l'ancienne icône, ouvrez l'adresse en navigation privée.
+
+**Avec Docker**, le dossier de données est le volume `/data` :
+
+```bash
+docker compose exec qubit-office mkdir -p /data/brand
+docker compose cp ./logo.png qubit-office:/data/brand/logo.png
+```
+
+Le nom « Qubit Office » à côté de l'icône et l'image d'aperçu du lien restent ceux du projet.
+
 
 ## Comment ça marche
 
@@ -800,6 +1130,7 @@ Tout fonctionne sans rien configurer. Si vous avez besoin d'ajuster quelque chos
   les tâches, le titre, le modèle et les statistiques.
 - **Sous-agents :** les transcripts dans `<sessão>/subagents/` (y compris ceux des workflows) deviennent des personnages
   liés à l'agent qui les a appelés.
+- **Grok Build :** les sessions `grok` ouvertes viennent de `~/.grok` (`active_sessions.json` et la fin de `updates.jsonl`), de la même façon, sans appel réseau. L'éditeur, `cursor-agent` et les cloud agents ne sont pas lus.
 - **GitHub :** les PR, les pushs, la CI et les releases proviennent des mêmes lignes du transcript (la commande et sa
   sortie, ou le `gitOperation` que Claude Code enregistre lui-même) ; rien n'est demandé à GitHub.
 - **Le dessin :** le navigateur reçoit l'état par SSE et dessine tout sur un canvas — personnages, meubles, sols et murs
@@ -834,9 +1165,9 @@ mod/      o mod do Qubit Office e os plugins de permissões e de mensagens (plug
 | `POST /api/demo` | `{"enabled": true \| false}` active ou désactive les agents simulés. |
 | `POST /api/rooms/rename` | `{"id": sala, "name": nome}` renomme la salle (vide = retour au nom du dossier) ; le nom est enregistré dans `rooms.json`, dans le dossier de données. En accès local uniquement. |
 | `GET /api/mod/summary` | Pour le mod de Claude Code : version, nombre d'agents, combien travaillent et qui a besoin de vous (sans la démo et, avec `?account=&session=`, sans la session elle-même). |
-| `/api/permissions…` | Répondre depuis le bureau : le hook de permission enregistre la demande (permission ou question) et attend ; la page récupère le détail et décide ou répond. En accès local uniquement. |
+| `/api/permissions…` | Répondre depuis le bureau : le hook de permission enregistre la demande (permission ou question) et attend ; la page récupère le détail et décide ou répond. En accès local uniquement ; les appels du hook de Codex venant de l'extérieur du loopback (Docker) ne valent qu'avec la preuve de la clé du hook. |
 | `/api/messages…` et `/api/mod/inbox…` | Envoyer des messages : la page met le message en file et suit sa remise ; le plugin `qubit-office-mensagens` le récupère, le remet à la session et confirme. En accès local uniquement. |
-| `POST /api/codex/events` | Événements des hooks de Codex (session ouverte, outil, validation, fin du tour). En accès local uniquement. |
+| `POST /api/codex/events` | Événements des hooks de Codex (session ouverte, outil, validation, fin du tour). En accès local uniquement : par le loopback ou, dans Docker, avec la preuve de la clé du hook (`~/.qubit-office/codex-hook.key`). |
 | `/api/codex/bridge/poll` et `/ack` | `npm run codex:bridge` récupère les messages pour Codex et confirme leur remise. En accès local uniquement. |
 
 Plus de détails sur le serveur dans [`server/README.md`](server/README.md).
@@ -851,13 +1182,17 @@ Plus de détails sur le serveur dans [`server/README.md`](server/README.md).
 | `<conta>/sessions/` | `/claude/<conta>/sessions` (lecture seule) | Sessions ouvertes et leurs statuts. |
 | `<conta>/projects/` | `/claude/<conta>/projects` (lecture seule) | Transcripts des sessions et des sous-agents. |
 | `~/.qubit-office/usage/` | `/usage` (lecture seule) | Utilisation capturée par le mod (ou par la dérivation de statusline). |
+| `<pasta do Codex>/sessions/`, `archived_sessions/`, `thread-writer-locks/` et `session_index.jsonl` | `/codex/<conta>/...` (lecture seule) | Conversations de Codex, verrous des sessions ouvertes et noms des conversations. Le dossier de Codex sans `sessions/` est ignoré. |
+| `~/.qubit-office/codex-hook.key` | `/keys/codex-hook.key` (lecture seule) | Clé du hook de Codex (`docker:up` la crée si elle manque) : dans le conteneur, les événements et demandes du hook arrivent par le réseau de Docker et ne valent qu'avec sa preuve. Sous Linux avec Docker Engine et un uid différent de 1000 (celui de l'utilisateur du conteneur), la clé passe en mode 0640 et le conteneur reçoit son groupe (`group_add`), pour pouvoir la lire, à condition que ce groupe ne soit qu'à vous (sinon `docker:up` prévient et la clé reste en 0600). |
 | volume `qubit-office-data` | `/data` | Données propres à Qubit Office (noms des personnages, chronologie du timelapse et statistiques de Ma journée). |
 | `~/.qubit-office/remote-tls/server/` | `/remote-tls` (lecture seule) | Seulement après `npm run remote:setup` : le certificat et la clé du serveur du [téléphone avec connexion](#téléphone-avec-connexion-et-https-valider-les-demandes) (jamais la clé de la CA). |
 
-Le dossier du compte n'est **jamais** monté en entier (il contient les identifiants et les configurations). Le conteneur
-tourne avec un utilisateur sans privilèges, un système de fichiers en lecture seule, sans capabilities supplémentaires et
-avec `no-new-privileges`. Les métadonnées des comptes (lettre, e-mail, organisation) sont lues sur l'hôte par
-`docker:up` et transmises au conteneur.
+Avec `QUBIT_OFFICE_CODEX=0` (dans le `.env` ou dans l'environnement), rien de Codex n'est monté. Le dossier de Grok Build
+(`~/.grok`) ne l'est pas non plus : ces sessions n'apparaissent qu'en mode Node. Le dossier du compte n'est
+**jamais** monté en entier (il contient les identifiants et les configurations). Le conteneur tourne avec un utilisateur
+sans privilèges, un système de fichiers en lecture seule, sans capabilities supplémentaires et avec `no-new-privileges`.
+Les métadonnées des comptes (lettre, e-mail, organisation) sont lues sur l'hôte par `docker:up` et transmises au
+conteneur.
 
 </details>
 
@@ -883,12 +1218,17 @@ avec `no-new-privileges`. Les métadonnées des comptes (lettre, e-mail, organis
   (`api.github.com/repos/cgraph-dev/Qubit-Office/releases/latest`). Elle n'envoie rien sur vos sessions ; GitHub ne voit que
   votre IP et la version utilisée, qui figure dans le `User-Agent`.
   `QUBIT_OFFICE_UPDATE_CHECK=0` désactive la requête.
+  [Qubit Office World](#qubit-office-world) (activé par défaut) n'envoie quelque chose au serveur du monde qu'après la création
+  du compte et l'ouverture de session, et seulement ce qui figure dans [ce qui sort](docs/world/privacidade.md) (en
+  portugais) ; `QUBIT_OFFICE_WORLD=0` désactive tout.
   Le [téléphone avec connexion](#téléphone-avec-connexion-et-https-valider-les-demandes) aussi : il n'existe qu'après `npm run remote:setup`.
-- **Sans identifiants :** Qubit Office ne lit ni mots de passe ni tokens d'accès. Du `.claude.json` de chaque compte, il
+- **Sans identifiants :** Qubit Office ne lit ni mots de passe ni tokens d'accès. La source Grok Build n'ouvre jamais `config.toml`, les fichiers d'auth ou les clés dans `~/.grok`. Du `.claude.json` de chaque compte, il
   n'utilise que l'e-mail, l'organisation et le cache de `/usage` ; l'utilisation en direct vient du mod (ou de la
   dérivation de statusline).
 - **Secrets masqués :** les tokens et mots de passe au format connu (`Bearer`, `-u usuário:senha`, `TOKEN=`, clés
-  `sk-…`, `ghp_…`, `AKIA…`, JWT, mots de passe dans les URL) deviennent `***` avant d'arriver au navigateur.
+  `sk-…`, `ghp_…`, `AKIA…`, JWT, mots de passe dans les URL) deviennent `***` avant d'arriver au navigateur, toujours
+  avant toute coupure du texte (un token coupé en deux échapperait au masque), y compris dans les titres de tâches et
+  les erreurs.
 - **Protégé contre les sites malveillants :** le serveur refuse les adresses qui ne sont pas `localhost`/IP (DNS
   rebinding) et les `POST` venant d'autres origines (CSRF), et empêche l'intégration de la page dans d'autres sites.
 - **Terminal local uniquement :** la conversation complète des sessions (et l'historique des sessions terminées, avec
@@ -951,17 +1291,28 @@ avec `no-new-privileges`. Les métadonnées des comptes (lettre, e-mail, organis
   origine locale. `QUBIT_OFFICE_TERMINAL=0` le désactive aussi.
 - **Statistiques de Ma journée :** uniquement des chiffres agrégés (temps par statut, comptages, tokens, coût) avec les
   noms de projet, de compte et d'agent, conservés dans `QUBIT_OFFICE_DATA_DIR/stats/` pendant 30 jours — rien de la conversation.
-- **Codex :** Qubit Office ne lit que les conversations (`sessions/`, `archived_sessions/`) et les verrous des sessions
-  ouvertes (`thread-writer-locks/`) ; dans Docker, seuls ces trois dossiers sont montés, en lecture seule. Il ne lit
-  jamais `auth.json`, `config.toml`, l'environnement du shell (`shell_snapshots/`), l'historique des prompts, les
-  journaux ni les bases de données de Codex, et n'affiche pas les identifiants du compte ChatGPT. `npm run codex:install`
-  ne fait qu'ajouter des groupes dans `hooks.json` (avec sauvegarde ; ceux des autres applis restent à leur place) et
-  écrit `~/.qubit-office/codex-hook.json` ; la validation des hooks vous revient toujours, dans `/hooks`. Les hooks ne
-  parlent qu'à `127.0.0.1`. Les messages à Codex appellent le même avertissement que ceux de Claude Code : n'importe
-  quel programme de cette machine qui parle à Qubit Office peut déposer un message dans la file d'une session.
+- **Codex :** Qubit Office ne lit que les conversations (`sessions/`, `archived_sessions/`), leurs noms
+  (`session_index.jsonl`) et les verrous des sessions ouvertes (`thread-writer-locks/`), qu'il se contente de sonder,
+  sans jamais les verrouiller ; dans Docker, seuls ces éléments sont montés, en lecture seule. Il ne lit jamais
+  `auth.json`, `config.toml`, l'environnement du shell (`shell_snapshots/`), l'historique des prompts, les journaux ni
+  les bases de données de Codex, et n'affiche pas les identifiants du compte ChatGPT. `npm run codex:install` ne fait
+  qu'ajouter des groupes dans `hooks.json` (avec sauvegarde ; ceux des autres applis restent à leur place) et écrit
+  `~/.qubit-office/codex-hook.json` ; la validation des hooks vous revient toujours, dans `/hooks`. Les hooks ne parlent
+  qu'à `127.0.0.1` et n'acceptent qu'une décision qui apporte la preuve de la clé locale `~/.qubit-office/codex-hook.key`
+  (hors du dossier de Codex) : quiconque occupe le port alors que Qubit Office est arrêté ne valide rien. Pour le canal
+  parallèle, Qubit Office lance `codex app-server daemon version` et `codex app-server proxy` avec le dossier du compte : il
+  ne se joint qu'à un daemon déjà en cours d'exécution et qu'à des conversations qu'il a déjà chargées, ne démarre ni ne
+  configure jamais le daemon et ne charge jamais une conversation, et le canal n'écrit rien dans le dossier de Codex.
+  Hors `codex:install`, la seule écriture là-bas est celle de Codex lui-même : le `codex queue` qui remet un message
+  garde la file dans son état (uniquement quand vous en envoyez un). Les messages à Codex appellent le même
+  avertissement que ceux de Claude Code : n'importe quel programme de cette machine qui parle à Qubit Office peut déposer un
+  message dans la file d'une session.
 - **Ce qui apparaît à l'écran :** des résumés des activités (outil, fichier, commande ou requête), les titres des
   sessions, les tâches et les statistiques (et, dans le terminal, la conversation). N'exposez pas le port sur des réseaux
   auxquels vous ne faites pas confiance.
+
+Pour signaler une vulnérabilité, utilisez le signalement privé de GitHub et consultez [SECURITY.md](SECURITY.md) ;
+n'ouvrez pas d'issue publique.
 
 ## Développement
 
@@ -1098,9 +1449,32 @@ aucun, indiquez le dossier avec `QUBIT_OFFICE_CODEX_DIRS` (et relancez `npm run 
 qui existaient au moment du `docker:up` sont montés). Sans les hooks, Codex apparaît via ses fichiers, qui ne sont écrits
 qu'après chaque étape : lancez `npm run codex:install`, **validez les hooks dans `/hooks` dans Codex** et vérifiez avec
 `npm run codex:status`. Codex lance les hooks via le shell de connexion, qui peut avoir un vieux Node ; `codex:install`
-choisit un Node 22+ et indique lequel (ou utilisez `--node <caminho>`). Une session de CLI tout juste ouverte n'apparaît
-qu'au **premier message** : avant cela, Codex n'indique pas dans quel dossier elle se trouve (il crée seulement le verrou
-de la session), et sans dossier, pas de salle.
+choisit un Node 22+ et indique lequel (ou utilisez `--node <caminho>`). Sous Windows, il les lance via PowerShell, avec
+le `node` du PATH. L'installation écrit `node "<hook>"` (mettez un Node 22+ dans le PATH). Une session de
+CLI tout juste ouverte n'apparaît qu'au **premier message** : avant cela, Codex n'indique pas dans quel dossier elle se
+trouve (il crée seulement le verrou de la session), et sans dossier, pas de salle.
+
+</details>
+
+<details>
+<summary><b>La demande de validation de Codex n'apparaît pas dans le bureau</b></summary>
+
+Pour le `codex` du terminal relié au daemon, le journal de démarrage contient la ligne « Validation de codex dans le
+terminal depuis le bureau » : elle indique si le canal parallèle est activé et, sinon, pourquoi (Docker,
+`QUBIT_OFFICE_CODEX_APPSERVER=0`, terminal désactivé). Sans le binaire de Codex, le journal le signale ; sous Windows, il
+doit s'agir de `codex.exe` (les raccourcis `codex.cmd`/`codex.ps1` de npm ne conviennent pas) : faites pointer
+`QUBIT_OFFICE_CODEX_BIN` vers l'exécutable natif. « L'app-server n'est pas prêt » dans le journal signifie que la connexion
+au daemon n'a pas été prête en 15 secondes ou a été refusée ; « la connexion à l'app-server est tombée (le daemon ne
+répond pas) », que le daemon est resté plus de 10 secondes sans répondre. Dans les deux cas, les demandes passent par le
+hook et Qubit Office réessaie ; un `thread/resume` qui échoue laisse aussi une ligne, une par conversation. Une demande pour
+laquelle Codex ne propose aucune réponse que le bureau sache donner (valider, valider pour la session, refuser ; par
+exemple, seulement `cancel`) reste uniquement dans le terminal, et le journal le dit. Pour les autres clients de Codex,
+la demande passe par le hook : vérifiez avec `npm run codex:status`, validez les hooks dans `/hooks` (sous Windows, de
+nouveau après un `codex:install` qui a changé la commande) et laissez une page de Qubit Office ouverte via
+`http://localhost` ; une fois le délai du hook passé, la carte désactive les boutons. Après une mise à jour de Qubit Office,
+redémarrez-le : le nouveau hook ne décide qu'avec la preuve de la clé `~/.qubit-office/codex-hook.key`, qu'un ancien serveur
+n'envoie pas. Dans Docker, relancez `npm run docker:up` (il crée la clé et la monte dans le conteneur) ; avec
+`QUBIT_OFFICE_HOOK_DEBUG=1`, le hook raconte sur stderr ce qu'il a fait.
 
 </details>
 
@@ -1150,6 +1524,10 @@ Qubit Office est un projet indépendant, **ni affilié à Anthropic, ni sponsori
 Pour afficher les agents, Qubit Office lit uniquement des fichiers locaux que Claude Code écrit lui-même sur votre machine
 (registres des sessions ouvertes, transcripts et configurations des comptes). Ce format n'est pas documenté et peut changer d'une version de Claude Code à l'autre :
 après une mise à jour, Qubit Office peut cesser de fonctionner, totalement ou partiellement, jusqu'à ce qu'il soit adapté.
+
+Qubit Office n'a pas non plus de lien avec OpenAI ; « Codex » est une marque d'OpenAI. De Codex, il lit les fichiers que
+Codex écrit lui-même et dialogue avec son serveur en arrière-plan (l'app-server), deux formats sans documentation
+officielle stable : le même avertissement vaut pour les mises à jour de Codex.
 
 ## Licence
 

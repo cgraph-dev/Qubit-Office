@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverClaudeDirs } from './accounts/detect';
+import { discoverObservedClaudeDirs } from './accounts/detect';
 import { parseAllowedHosts } from './http/guard';
 import { parseRemoteConfig, type RemoteConfig } from './http/remote';
 import { parseGithubRepo } from './updates/checker';
@@ -43,6 +43,8 @@ export interface ServerConfig {
   messages: boolean;
   /** Grava a linha do tempo do escritório para o timelapse (<dataDir>/timeline); QUBIT_OFFICE_TIMELINE=0 desliga. */
   timeline: boolean;
+  /** Nomeia cada sala com o título da sessão do agente principal, em vez do nome da pasta; QUBIT_OFFICE_ROOM_TITLES=1 liga. */
+  roomTitles: boolean;
   /** Raiz do projeto (onde fica o package.json); serve dist/client a partir daqui. */
   rootDir: string;
   version: string;
@@ -52,10 +54,95 @@ export interface ServerConfig {
   updateCheck: boolean;
   /** Observa as sessões do Codex (sources/codex/); QUBIT_OFFICE_CODEX=0 desliga. */
   codex: boolean;
+  /** Observa as sessões da CLI do Grok Build (sources/grok/); QUBIT_OFFICE_GROK=0 desliga. */
+  grok: boolean;
+  /** Servidor do OpenCode observado (sources/opencode/); ausente = desligada (sem QUBIT_OFFICE_OPENCODE_URL). */
+  opencode?: OpenCodeConfig;
+  /** Por que a fonte do OpenCode ficou desligada com a configuração errada (vai para o log ao iniciar). */
+  opencodeWarning?: string;
+  /** Aceita agentes externos (POST /api/external/events, sources/external/); QUBIT_OFFICE_EXTERNAL=0 desliga. */
+  external: boolean;
+  /** Minutos sem eventos até um agente externo sair sozinho (QUBIT_OFFICE_EXTERNAL_TTL; padrão 30). */
+  externalTtlMin?: number;
+  /**
+   * Canal paralelo de aprovação do Codex (sources/codex/appserver/service.ts: junta-se ao daemon do app-server que o
+   * TUI já subiu): o Codex ligado, fora do Docker, a trava do terminal e QUBIT_OFFICE_CODEX_APPSERVER sem desligar (ver
+   * codexAppServerOffReason).
+   */
+  codexAppServer: boolean;
   /** Segunda porta, com login, para o celular na rede local (http/remote.ts); ausente = desligada. */
   remote?: RemoteConfig;
   /** Por que o acesso remoto ficou desligado quando as variáveis estão incompletas. */
   remoteWarning?: string;
+  /** Qubit Office World (server/world/): conta, personagem e, nas próximas fases, o prédio no mundo. */
+  world: WorldConfig;
+}
+
+export interface WorldConfig {
+  /** QUBIT_OFFICE_WORLD diferente de 0 (false, off, no): as rotas /api/world/* existem e a interface mostra a seção. */
+  enabled: boolean;
+  /**
+   * Base HTTP(S) do servidor do mundo, sem barra no fim (de QUBIT_OFFICE_WORLD_URL ou, sem ela, DEFAULT_WORLD_URL;
+   * `wss://` vira `https://`). Ausente = QUBIT_OFFICE_WORLD_URL recusada (`warning` diz por quê): o recurso fica desligado
+   * e nada sai do computador. O WebSocket é a mesma origem com /v1/socket.
+   */
+  url?: string;
+  /** A URL veio do padrão (QUBIT_OFFICE_WORLD_URL ausente ou vazia). */
+  defaultUrl?: true;
+  /**
+   * `--dev` ou QUBIT_OFFICE_WORLD_DEV=1: aceita também `http://` e `ws://` para 127.0.0.1 e host.docker.internal (servidor do
+   * mundo local; do container do Qubit Office, o host é host.docker.internal).
+   */
+  dev: boolean;
+  /** Por que QUBIT_OFFICE_WORLD_URL foi recusada (vai para o log ao iniciar). */
+  warning?: string;
+}
+
+export interface OpenCodeConfig {
+  /** Origem do servidor (QUBIT_OFFICE_OPENCODE_URL, sem barra no fim), ex.: http://127.0.0.1:4096. */
+  url: string;
+  /** Senha do basic auth (usuário `opencode`): do arquivo de QUBIT_OFFICE_OPENCODE_PASSWORD_FILE ou de QUBIT_OFFICE_OPENCODE_PASSWORD. */
+  password?: string;
+}
+
+/**
+ * A fonte do OpenCode só liga com QUBIT_OFFICE_OPENCODE_URL (origem http(s), sem usuário, caminho nem parâmetros). A senha
+ * vem do arquivo QUBIT_OFFICE_OPENCODE_PASSWORD_FILE (preferido) ou da variável QUBIT_OFFICE_OPENCODE_PASSWORD. Arquivo ilegível
+ * desliga a fonte (nunca tenta sem a senha que o servidor pediu).
+ */
+export function parseOpenCodeConfig(env: NodeJS.ProcessEnv): { config?: OpenCodeConfig; warning?: string } {
+  const raw = env.QUBIT_OFFICE_OPENCODE_URL?.trim();
+  if (!raw) return {};
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return { warning: tr('QUBIT_OFFICE_OPENCODE_URL recusada: não é uma URL. OpenCode desligado.') };
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return { warning: tr('QUBIT_OFFICE_OPENCODE_URL recusada: use http:// ou https://. OpenCode desligado.') };
+  if (url.username || url.password || url.search || url.hash || (url.pathname !== '/' && url.pathname !== '')) {
+    return { warning: tr('QUBIT_OFFICE_OPENCODE_URL recusada: só a origem (http://127.0.0.1:4096), sem usuário, caminho nem parâmetros. OpenCode desligado.') };
+  }
+  const file = env.QUBIT_OFFICE_OPENCODE_PASSWORD_FILE?.trim();
+  let password: string | undefined;
+  if (file) {
+    try {
+      const path = file === '~' || file.startsWith('~/') ? join(env.HOME || homedir(), file.slice(1)) : resolve(file);
+      password = readFileSync(path, 'utf8').trim() || undefined;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? tr('erro de leitura');
+      return { warning: tr('QUBIT_OFFICE_OPENCODE_PASSWORD_FILE não pôde ser lido ({0}). OpenCode desligado.', [code]) };
+    }
+  } else {
+    password = env.QUBIT_OFFICE_OPENCODE_PASSWORD?.trim() || undefined;
+  }
+  return { config: { url: url.origin, ...(password ? { password } : {}) } };
+}
+
+/** QUBIT_OFFICE_EXTERNAL_TTL: minutos (inteiro de 1 a 1440); inválido ou ausente = o padrão da fonte. */
+export function externalTtlOf(v: string | undefined): number | undefined {
+  const n = Number.parseInt(v?.trim() ?? '', 10);
+  return Number.isInteger(n) && n >= 1 && n <= 1440 ? n : undefined;
 }
 
 export function isTruthy(v: string | undefined): boolean {
@@ -149,6 +236,72 @@ export function messagesOffReason(env: NodeJS.ProcessEnv, host: string, inDocker
   return terminal ? tr('mesma trava do terminal: {0}', [terminal]) : undefined;
 }
 
+/**
+ * Por que o canal paralelo de aprovação do Codex fica desligado (undefined = ligado). Ele responde pedidos do codex no
+ * terminal, então segue a trava do terminal; no Docker o daemon (socket AF_UNIX do host) não é alcançável; QUBIT_OFFICE_CODEX
+ * ou QUBIT_OFFICE_CODEX_APPSERVER com qualquer valor que não seja "ligado" (0, false, off...) desliga.
+ */
+export function codexAppServerOffReason(env: NodeJS.ProcessEnv, host: string, inDocker: boolean): string | undefined {
+  const codex = env.QUBIT_OFFICE_CODEX?.trim();
+  if (codex && !isTruthy(codex)) return `QUBIT_OFFICE_CODEX=${codex}`;
+  const flag = env.QUBIT_OFFICE_CODEX_APPSERVER?.trim();
+  if (flag && !isTruthy(flag)) return `QUBIT_OFFICE_CODEX_APPSERVER=${flag}`;
+  if (inDocker) return tr('no Docker o daemon do Codex (no host) não é alcançável');
+  const terminal = terminalOffReason(env, host, inDocker);
+  return terminal ? tr('mesma trava do terminal: {0}', [terminal]) : undefined;
+}
+
+/**
+ * O servidor do Qubit Office World quando QUBIT_OFFICE_WORLD_URL está ausente ou vazia: o World vem ligado por padrão, mas nada
+ * sai do computador antes de a pessoa criar a conta e entrar (server/world/service.ts). QUBIT_OFFICE_WORLD=0 desliga tudo.
+ */
+export const DEFAULT_WORLD_URL = 'https://server.habblaud.com';
+
+/** Hosts aceitos sem TLS no modo de desenvolvimento: o próprio computador e, de dentro do Docker, o host. */
+const LOCAL_WORLD_HOSTS: readonly string[] = ['127.0.0.1', 'host.docker.internal'];
+
+/**
+ * Qubit Office World a partir do ambiente. Sem QUBIT_OFFICE_WORLD_URL, DEFAULT_WORLD_URL. A URL só vale com `https://` ou
+ * `wss://` (o token do dispositivo nunca anda sem TLS); `http://` e `ws://` só no modo de desenvolvimento e só para
+ * 127.0.0.1 ou host.docker.internal (o servidor do mundo rodando no próprio computador, visto de fora ou de dentro do
+ * Docker). Nada de caminho, usuário, senha ou parâmetros: só o endereço do servidor. Uma URL definida e recusada não
+ * cai no padrão: o recurso fica desligado, com o motivo em `warning`.
+ */
+export function parseWorldConfig(env: NodeJS.ProcessEnv, argv: string[]): WorldConfig {
+  const flag = env.QUBIT_OFFICE_WORLD?.trim();
+  const enabled = !flag || isTruthy(flag);
+  const dev = argv.includes('--dev') || isTruthy(env.QUBIT_OFFICE_WORLD_DEV);
+  if (!enabled) return { enabled, dev };
+  const raw = env.QUBIT_OFFICE_WORLD_URL?.trim();
+  if (!raw) return { enabled, dev, url: DEFAULT_WORLD_URL, defaultUrl: true };
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { enabled, dev, warning: tr('QUBIT_OFFICE_WORLD_URL não é um endereço válido') };
+  }
+  const secure = u.protocol === 'https:' || u.protocol === 'wss:';
+  const local = (u.protocol === 'http:' || u.protocol === 'ws:') && LOCAL_WORLD_HOSTS.includes(u.hostname);
+  if (!secure && !(local && dev)) {
+    return {
+      enabled,
+      dev,
+      warning: local
+        ? tr('QUBIT_OFFICE_WORLD_URL com http:// (127.0.0.1 ou host.docker.internal) só vale no modo de desenvolvimento (--dev ou QUBIT_OFFICE_WORLD_DEV=1)')
+        : tr('QUBIT_OFFICE_WORLD_URL precisa começar com https:// ou wss://'),
+    };
+  }
+  if (u.username || u.password || u.search || u.hash || (u.pathname !== '/' && u.pathname !== '')) {
+    return { enabled, dev, warning: tr('QUBIT_OFFICE_WORLD_URL deve ter só o endereço do servidor (sem caminho, usuário, senha ou parâmetros)') };
+  }
+  return { enabled, dev, url: `${secure ? 'https:' : 'http:'}//${u.host}` };
+}
+
+/** Endereço do WebSocket do mundo a partir da base HTTP(S) (ServerConfig.world.url). */
+export function worldSocketUrl(base: string): string {
+  return `${base.replace(/^http/, 'ws').replace(/\/+$/, '')}/v1/socket`;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] = process.argv): ServerConfig {
   const home = env.HOME || homedir();
   const inDocker = detectDocker(env);
@@ -158,26 +311,35 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, argv: string[] 
   const host = env.QUBIT_OFFICE_HOST?.trim() || '127.0.0.1';
   const pkg = readPackage(rootDir);
   const remote = parseRemoteConfig(env, inDocker);
+  const opencode = parseOpenCodeConfig(env);
   return {
     port,
     host,
     dev: argv.includes('--dev'),
-    demo: isTruthy(env.QUBIT_OFFICE_DEMO),
+    demo: isTruthy(env.QUBIT_OFFICE_DEMO) || argv.includes('--demo'),
     inDocker,
     home,
-    claudeDirs: discoverClaudeDirs(env, home),
+    claudeDirs: discoverObservedClaudeDirs(env, home),
     dataDir: resolve(env.QUBIT_OFFICE_DATA_DIR?.trim() || (inDocker ? '/data' : join(home, '.qubit-office'))),
     usageDir: resolve(env.QUBIT_OFFICE_USAGE_DIR?.trim() || join(home, '.qubit-office', 'usage')),
     allowedHosts: parseAllowedHosts(env.QUBIT_OFFICE_ALLOWED_HOSTS),
     terminal: terminalOffReason(env, host, inDocker) === undefined,
     messages: messagesOffReason(env, host, inDocker) === undefined,
     timeline: !env.QUBIT_OFFICE_TIMELINE?.trim() || isTruthy(env.QUBIT_OFFICE_TIMELINE),
+    roomTitles: isTruthy(env.QUBIT_OFFICE_ROOM_TITLES),
     rootDir,
     version: pkg.version,
     repo: pkg.repo,
     updateCheck: !env.QUBIT_OFFICE_UPDATE_CHECK?.trim() || isTruthy(env.QUBIT_OFFICE_UPDATE_CHECK),
     codex: !env.QUBIT_OFFICE_CODEX?.trim() || isTruthy(env.QUBIT_OFFICE_CODEX),
+    grok: !env.QUBIT_OFFICE_GROK?.trim() || isTruthy(env.QUBIT_OFFICE_GROK),
+    opencode: opencode.config,
+    opencodeWarning: opencode.warning,
+    external: !env.QUBIT_OFFICE_EXTERNAL?.trim() || isTruthy(env.QUBIT_OFFICE_EXTERNAL),
+    externalTtlMin: externalTtlOf(env.QUBIT_OFFICE_EXTERNAL_TTL),
+    codexAppServer: codexAppServerOffReason(env, host, inDocker) === undefined,
     remote: remote.config,
     remoteWarning: remote.warning,
+    world: parseWorldConfig(env, argv),
   };
 }

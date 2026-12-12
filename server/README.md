@@ -82,6 +82,7 @@ festa) ou 10 min. Push só avisa. O mesmo CI visto de novo em 2 min não repete 
 | `GET /api/mod/summary?account=&session=` | `ModSummary` para o mod do Claude Code: `{version, agents, working, waiting:[{id, name, room, account, waitingFor, since, answerable}]}`, sem o demo e sem a sessão de quem pergunta (ver abaixo) |
 | `GET /api/updates` | `{version, ...UpdateStatus}`: versão em uso e o resultado da verificação de versão nova (ver abaixo) |
 | `POST /api/updates/check` | "Verificar agora": consulta o GitHub (no máximo uma vez a cada 30 s) e devolve `{version, ...UpdateStatus}` |
+| `/api/world/*` | Qubit Office World (conta, personagem e prédio; ligado por padrão, `QUBIT_OFFICE_WORLD=0` desliga): só pela porta local com `Host` local; ver abaixo |
 | `POST /api/permissions` | (hook) registra um pedido de permissão: `201 {id, expiresAt}` ou `200 {skip}`; só com bind local (ver abaixo) |
 | `GET /api/permissions/:id/wait` | (hook) long-poll de até 25 s (`?timeout=` em segundos): `{status: 'pending' \| 'decided' \| 'released', ...}` |
 | `GET /api/permissions/:id` | (página) detalhe do pedido com os argumentos (`PermissionRequestInfo` com `input`) |
@@ -241,7 +242,8 @@ nenhuma válida) não é desviada (`unsupported-tool`).
 
 - só aceita o pedido com alguma página conectada por `Host` local (`Hub.localSize`) e com a sessão conhecida
   (principal pelo `session_id`; subagente por `<session_id>:<agent_id>`, ou o principal com `subagent` = tipo);
-  senão `{skip: 'no-viewers' | 'unknown-session' | 'unsupported-tool' | 'too-many'}` (máx. 32 abertos);
+  senão `{skip: 'no-viewers' | 'unknown-session' | 'unsupported-tool' | 'too-many'}` (máx. 32 abertos), ou
+  `{skip: 'parallel'}` para o hook do Codex numa thread atendida pelo canal paralelo (ver [Codex](#codex));
 - publica o pedido mais antigo de cada agente em `AgentInfo.permission` (sem `input`, que só sai pelo detalhe;
   `queued` = quantos esperam depois) e põe o agente como `waiting`; atividade `PermissionRequest` no feed e aviso
   "pede permissão" (dedupe do "precisa de você"); aprovar/recusar viram atividades também;
@@ -323,36 +325,293 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
   de Codex (`isCodexHome`: `thread-writer-locks/`, `archived_sessions/`, `config.toml`, `auth.json` ou
   `sessions/AAAA/`, sem `projects/`, que só o Claude Code cria). Uma pasta do Codex nunca vira conta do Claude Code.
   `auth.json` e `config.toml` nunca são lidos; o plano vem de `rate_limits.plan_type`.
-- **Sessões abertas** (`sources/codex/files.ts`, `source.ts`): `thread-writer-locks/<threadId>.lock` existindo há 3 s
-  (os locks rápidos de manutenção ficam de fora; o lock nunca é aberto). Lock sem rollout = sessão aberta e vazia: o
-  lock não diz a pasta, então o principal só entra quando o rollout (criado no 1º prompt) ou um hook disser o cwd.
-  Lock e rollout parados há 12 h, sem evento de hook = lock de crash. Sem a
-  pasta de locks: rollout modificado nos últimos 30 min. Evento de hook segura a presença por 60 s.
-- **Rollout** (`sources/codex/rollout.ts`): `sessions/AAAA/MM/DD/rollout-*-<threadId>.jsonl` (a pasta é a data de
-  criação; sessão retomada continua no arquivo antigo) e `archived_sessions/`, lidos com `FileTail`. Formatos
-  "paginated" (padrão) e "legacy"; `.zst` é ignorado com aviso. Status por `task_started`/`task_complete`/
-  `turn_aborted`; atividades por `item_completed` (`CommandExecution` como o Bash, `FileChange`, `McpToolCall`,
-  mensagens e raciocínio); tokens sem somar o cache de novo (no Codex ele já está dentro da entrada); sem custo; uso do
-  plano por `token_count.rate_limits` (janela de 300 min = 5 h, 10080 = semana; `primary` nulo com
-  `rate_limit_reached_type` = `noQuota`), empurrado com `accounts.setUsage`. Subagentes = threads com
-  `source.subagent.thread_spawn.parent_thread_id`; threads internos (guardian, review, compact, memory) ficam de fora.
-- **Terminal e histórico** (`sources/codex/terminal.ts`, `history.ts`): o parser do terminal é escolhido por agente
-  (`SourceSet.parserFor`).
+- **Sessões abertas** (`sources/codex/files.ts`, `locks.ts`, `source-presence.ts`): `thread-writer-locks/<threadId>.lock`
+  existindo há 3 s (os locks rápidos de manutenção ficam de fora). A trava é só **sondada**, nunca adquirida (se o
+  Qubit Office a segurasse quando o Codex retoma a thread, o Codex falharia): no Windows, ler 1 byte dá `EBUSY` = segura;
+  no Linux, uma linha `FLOCK WRITE` do `/proc/locks` com o dispositivo:inode do arquivo (lido uma vez por ciclo); no
+  macOS, no Docker, no Linux sem `/proc/locks` e numa pasta de travas noutro kernel ou na rede (9p do WSL2, NFS,
+  CIFS/SMB, FUSE, virtiofs, vboxsf, pelo `statfs`), só a existência. Segura = aberta, sem prazo (um comando longo
+  passa horas sem escrever); solta com sinal de vida nos últimos 60 s (o rollout cresceu ou chegou um hook: a sessão
+  que caiu logo depois de escrever leva até ~65 s para sair) vale como a da existência; solta sem sinal ou sumida =
+  principal encerrado depois de 5 s, subagente depois de 1,5 s (o que ainda não concluiu e não está ocioso espera
+  120 s, porque volta com o mesmo id num `followup_task`). Só no modo da existência (e na solta com sinal de vida):
+  lock e rollout parados há 12 h (pela última linha), sem evento de hook = lock de crash; sem a trava segura,
+  `working` sem escrita nem hook por 30 min = `idle`, no principal e no subagente (uma linha nova do turno ainda
+  aberto volta a `working`, ou a `waiting` com pergunta aberta). Lock sem rollout = sessão aberta e vazia: o lock não
+  diz a pasta, então o principal só entra quando o rollout (criado no 1º prompt) ou um hook disser o cwd. Sem a pasta
+  de locks: escrita no rollout nos últimos 30 min. Evento de hook segura a presença por 60 s. O mtime nunca decide a
+  presença: só escolhe o que abrir.
+- **Rollout** (`sources/codex/rollout.ts` e os `rollout-*.ts`, `reader.ts`): `sessions/AAAA/MM/DD/rollout-*-<threadId>.jsonl` (a pasta é a
+  data de criação; sessão retomada continua no arquivo antigo; um thread revertido tem mais de um arquivo e vale o de
+  última linha mais recente, com o mtime só desempatando) e `archived_sessions/`, lidos com `FileTail`. Ao abrir:
+  a 1ª linha (`session_meta`) e `scanBackward`, do fim para o começo em blocos de 1 MB, até a fronteira de turno mais
+  recente (um turno do Codex passa de vários MB, e uma janela fixa do fim mostraria "ocioso" no meio do trabalho;
+  a leitura é síncrona, então tem teto de 8 MB, e uma linha acima de 8 MB é pulada como no tail); o tail continua de
+  onde a varredura parou, e o começo anterior vai em segundo plano, em stream (números, título e linha do tempo
+  longa; se a varredura bateu no teto sem achar a fronteira, o turno sai do começo). Formatos "paginated" (padrão) e "legacy"; `.zst` é ignorado com aviso. Status por
+  `task_started`/`task_complete`/`turn_aborted`; atividades por `item_completed` (`CommandExecution` como o Bash,
+  `FileChange`, `McpToolCall`, mensagens e raciocínio). Só o 1º `session_meta` vale, e num subagente com fork as
+  linhas herdadas do pai (`ordinal < subagent_history_start_ordinal`) ficam de fora. Segredos mascarados antes de
+  qualquer corte (`maskedCut`, em `shared/activity.ts`, o mesmo do lado do Claude: mascara até 16 KiB, cortando no
+  último espaço, e só então trunca). Tokens sem somar o cache de novo (no Codex ele já está dentro da entrada); sem
+  custo.
+  - Comando (`command.ts`): o de dentro do invólucro do shell (`sh -lc`, `pwsh`/`powershell -Command`, `cmd /c`), com
+    o `parsed_cmd` do `CommandExecution` quando vem; os eventos do GitHub saem desse comando.
+  - Tratamento próprio: `request_user_input` sem output = esperando você, com o resumo das perguntas (o output ou o fim
+    do turno encerram; com duas abertas, responder uma não tira a espera); `tools.update_plan` no JS do `exec` do code
+    mode vira as tarefas (o literal é lido, nunca executado); `SubAgentActivity` do multiagente v2 conta o filho, e a
+    tarefa do `spawn_agent` vira o título dele; extensões (`web.search`, `web::run`, `clock.sleep`, `image_gen`) viram
+    atividades. Mensagem cifrada do multiagente (token Fernet, `gAAAAA…`, como no 0.160.1) nunca aparece: o título
+    cai no `task_name`, a atividade vira "Delegando ao subagente <tarefa>" e o terminal mostra "(mensagem cifrada)"; do
+    envelope "Message Type: …" do filho vale o `Payload` em claro ou o `Task name`. `CommandExecution` com código -1
+    depois do fim do turno (comando encerrado pelo Codex) é ignorado.
+  - Título do principal: o nome da thread no `session_index.jsonl` (o mesmo leitor do histórico, relido quando o tamanho
+    muda), senão a primeira instrução.
+  - Uso do plano por `token_count.rate_limits`: `windows` = os medidores que o plano tem, na ordem `primary`/
+    `secondary`, um por duração, mais `fiveHour`/`sevenDay` para as janelas de 300 e 10080 min (formatos antigos
+    valem; `primary` nulo com `rate_limit_reached_type` = `noQuota`), empurrado com `accounts.setUsage`. Conta sem
+    sessão aberta relê os 8 rollouts mais recentes (inclusive os arquivados) a cada 60 s e fica com o uso de linha mais
+    nova; o mtime só escolhe os arquivos a abrir.
+  - Subagentes = threads com `source.subagent.thread_spawn.parent_thread_id`; um neto cujo pai já entregou fica ligado
+    ao principal da árvore; threads internos (guardian, review, compact, memory) ficam de fora.
+  - Comando que continua rodando depois do turno (`shells.ts`: "Process running with session ID N" no unified exec,
+    "Script running with cell ID N" no code mode) deixa o agente em `shell` até o fim (`write_stdin`, `wait` ou o
+    `CommandExecution` com `process_id`), no máximo 30 min depois do fim do turno do dono.
+- **Terminal** (`sources/codex/terminal.ts`; o parser é escolhido por agente, `SourceSet.parserFor`): no paginated, a
+  conversa sai dos `item_completed`, e dos `response_item` só as chamadas de ferramenta e as saídas: a chamada vira a
+  entrada na hora (comando em andamento), e a saída e o `item_completed` do mesmo `call_id` completam a mesma entrada
+  (o primeiro que chega vence).
+- **Histórico** (`sources/codex/history.ts`): abre os rollouts pela pasta do dia ou pelo UUIDv7 do nome dentro da
+  janela, pelo tamanho diferente do da listagem anterior (conversa antiga retomada) ou pela thread aberta no
+  escritório; o mtime só faz abrir, nunca decide quem entra. A 1ª linha classifica (subagentes e threads internos
+  ficam de fora) antes do corte em 150, que vale só para as principais; entra quem teve atividade nos últimos 7 dias,
+  pelo `timestamp` das linhas do fim (cache pelo tamanho). Título: o nome da thread no `session_index.jsonl` (a última
+  linha de cada id vence), senão a primeira instrução.
 - **Eventos dos hooks** (`POST /api/codex/events`, `codex/http.ts`; o hook é `mod/qubit-office-codex/hook.mjs`): só com
-  `Host` local e conexão pelo loopback (fora do Docker). Vão para `CodexLive.applyHookEvent` da fonte: casam por conta
-  (pela pasta `codexHome`) e `agent_id ?? session_id` (no Codex, `session_id` é o thread RAIZ). SessionStart faz o
-  agente aparecer, UserPromptSubmit/PreToolUse = trabalhando (com a atividade de agora), PermissionRequest = esperando
-  ("aprovar um comando"), Stop = ocioso, SessionEnd fecha.
-- **Aprovar pelo escritório** (`permissions/*`, `permissions/codex.ts`): o mesmo `POST /api/permissions` com
+  `Host` local e a guarda `verifyHookCall`: pelo loopback vale; no Docker, onde o hook chega pela porta publicada com
+  o endereço do gateway, só com o nonce (`x-qubit-office-nonce`, até 60 s, uma vez só) e a prova HMAC da chave local do
+  hook (`x-qubit-office-proof`); fora do Docker, conexão de fora do loopback = 403, com ou sem prova. Com uma prova válida,
+  a resposta leva a prova do servidor para o mesmo nonce. Vão para `CodexLive.applyHookEvent` da fonte: casam por
+  conta (pela pasta `codexHome`) e `agent_id ?? session_id` (no Codex, `session_id` é o thread RAIZ). SessionStart faz
+  o agente aparecer, UserPromptSubmit/PreToolUse = trabalhando (com a atividade de agora), PermissionRequest =
+  esperando ("aprovar um comando"), Stop = ocioso, SessionEnd fecha.
+- **Chave do hook** (`codex/key.ts`): 32 bytes em `~/.qubit-office/codex-hook.key`, fora do `CODEX_HOME`. Fora do Docker o
+  servidor a cria se faltar (com o Codex no escritório); no Docker, o `docker:up` a cria no host e a monta somente
+  leitura em `/keys/codex-hook.key` (`QUBIT_OFFICE_CODEX_HOOK_KEY`). Um arquivo com outro tamanho nunca é sobrescrito.
+  Modo 0600, aplicado também a uma chave que já existe (uma 0644 antiga é corrigida). No Docker Engine em Linux, com o
+  uid do host diferente do `node` do container (1000), o `docker:up` a deixa em 0640 e põe o grupo dela no container
+  (`group_add`): sem isso, o `node` não lê a chave e todo evento do hook leva 403. Só com um grupo privado (nenhum outro
+  membro em `/etc/group` nem outro usuário com ele como primário em `/etc/passwd`); senão a chave fica 0600 e o
+  `docker:up` avisa.
+  Limite da prova do servidor: ela amarra só o nonce (não o status nem o corpo da resposta), então não protege contra
+  um impostor na porta que repasse a chamada do hook a uma segunda instância do Qubit Office com a mesma chave (dev ou
+  teste com o mesmo `HOME`).
+- **Aprovar pelo hook** (`permissions/*`, `permissions/codex.ts`): o mesmo `POST /api/permissions` com
   `provider: 'codex'`, `account` e `codexHome`; sem sugestões, sem perguntas, sem a busca no transcript; `interrupt` ou
-  `suggestion` num pedido do Codex = 400. O hook espera até `permissionTimeoutS` de `~/.qubit-office/codex-hook.json`
-  (padrão 25 s) e imprime só `allow` ou `deny` (+`message`). O Codex só mostra a aprovação no terminal depois que o hook
-  termina.
+  `suggestion` num pedido do Codex = 400. O registro e a espera de um pedido do Codex passam pela mesma guarda
+  `verifyHookCall` (as do hook do Claude nunca), e o hook só aceita uma decisão que venha com a prova do servidor. Ele
+  espera até `permissionTimeoutS` de `~/.qubit-office/codex-hook.json` (padrão 25 s) e imprime só `allow` ou `deny`
+  (+`message`). O Codex só mostra a aprovação no terminal depois que o hook termina. Passado o prazo do pedido
+  (`expiresAt`), o cartão desliga os botões e uma decisão num pedido do Codex dá 404, sem gravar "Aprovado no
+  Qubit Office".
+- **Canal paralelo** (`sources/codex/appserver/`: `ws.ts`, `rpc.ts`, `client.ts`, `service.ts`): para o `codex` no
+  terminal ligado ao daemon do app-server. Por conta, pré-filtro pela pasta `<CODEX_HOME>/app-server-control/` (o
+  socket AF_UNIX não aparece para o Node no Windows; a pasta sim), confirmação por `codex app-server daemon version`
+  (código 0) e só então o `codex app-server proxy` (bytes entre o stdio e o socket), sem shell, com o `CODEX_HOME` da
+  conta no ambiente; nunca inicia nem configura o daemon, nada é escrito no `CODEX_HOME`. Sobre ele, WebSocket e
+  JSON-RPC: assina só as threads que o daemon já tem carregadas (`thread/loaded/list` na descoberta e `thread/started`
+  das que outro cliente carrega; o `thread/resume` é sem overrides e nunca vai a uma thread descarregada, porque faria
+  o daemon carregá-la) e repassa os pedidos de aprovação de comando e de arquivo ao registro (`registerParallel`, modo
+  `'parallel'`; um pedido de rede, com `networkApprovalContext`, e um `kind: "writeStdin"` nunca viram cartão e ficam
+  só no terminal, e `kind` ausente vale `"command"`): sem prazo, sem página aberta, com as `decisions` que o Codex
+  oferece (ausentes = as quatro; sem `accept`, `acceptForSession` nem `decline`, como só `cancel` = nenhum cartão,
+  vale o terminal, com uma linha no log; o escritório nunca manda `cancel`); o comando do cartão é o de dentro do
+  invólucro do shell
+  (`unwrapCommand`); vale a 1ª resposta, do escritório ou do terminal, e o `serverRequest/resolved` fecha o cartão. A
+  decisão do escritório vai ao app-server (503 com o canal fora); recusar não leva motivo; "nesta sessão" =
+  `acceptForSession`. Numa thread assinada, o hook recebe `{skip: 'parallel'}`. Assinada, a thread fica carregada no
+  daemon com a trava de escritor presa, então a fonte avisa o turno de cada uma (`onTurn` → `setTurnOpen`): 60 s
+  depois de o turno fechar (`UNSUBSCRIBE_AFTER_MS`) o serviço a desassina (`thread/unsubscribe`; os cartões dela
+  fecham e os pedidos novos voltam ao hook) e a assina de novo quando um turno abre, se ela ainda estiver carregada.
+  Com o turno aberto e nenhum evento da thread (notificação ou pedido do app-server, turno reaberto) por 30 min
+  (`STALE_RELEASE_MS`: o TUI fechou no meio do turno, por exemplo esperando uma aprovação), também a desassina e avisa
+  no log; a presença não serve de sinal, porque a assinatura mantém a trava presa. O prazo não distingue o TUI fechado
+  do usuário longe: com o TUI aberto, um cartão sem resposta por 30 min fecha (a aprovação fica no terminal) e um
+  comando longo sem eventos também passa do prazo; o resto do turno vai pelo hook, e a thread volta ao canal no
+  próximo turno ou numa reconexão (que recomeça a contagem). No boot, e quando outro cliente carrega de novo uma
+  thread de turno fechado (`thread/started`), ela é assinada de novo e solta 60 s depois; uma reconexão ao mesmo
+  daemon não reassina a que já passou dos 60 s. O daemon só descarrega a thread depois de ela ficar ociosa e sem
+  inscritos, num prazo do próprio Codex (`thread_unload_delay_secs`: cerca de 1 a 2 min no teste com o 0.160.1; o
+  código do Codex prevê até 30 min), e é aí que a trava some e o TUI fechado sai do escritório: no pior caso, 60 s
+  mais o prazo do Codex, contados de novo a cada reinício do Qubit Office ou nova carga da thread.
+  Sem daemon, confere de novo a cada 30 s; um `thread/loaded/list` que falha com a conexão de pé avisa uma vez e lista
+  de novo em 30 s; um `thread/resume` com erro avisa uma vez por conta e thread e é tentado de novo a cada 30 s. A
+  conexão que não fica pronta em 15 s (`HANDSHAKE_TIMEOUT_MS`) cai, e ela ou um handshake/`initialize` recusado deixa
+  "não ficou pronto" no log. Pronta, um batimento (`thread/loaded/list` com `{limit: 1}`, só leitura) a cada 15 s
+  (`HEARTBEAT_MS`) sem resposta em 10 s (`HEARTBEAT_TIMEOUT_MS`) derruba a conexão ("caiu (o daemon não responde)") e
+  encerra o proxy filho: um daemon travado por mais que o prazo conta como morto. Na queda, os cartões daquela conexão
+  fecham, a thread volta ao hook e a reconexão espera de 1 a 30 s. Liga só fora do Docker (o container não alcança o
+  socket do host), com a trava do terminal e o Codex ligado; `QUBIT_OFFICE_CODEX_APPSERVER` com valor falso desliga.
+  Binário: `QUBIT_OFFICE_CODEX_BIN` ou o `codex` do PATH, o mesmo das mensagens (no Windows, só um `codex.exe`: com o Codex
+  instalado só pelo npm, que põe no PATH só os atalhos `codex.cmd`/`codex.ps1`, aponte `QUBIT_OFFICE_CODEX_BIN` para o
+  executável nativo).
 - **Mensagens** (`messages/*`, `messages/codex.ts`): para agentes do Codex, `codex queue --thread=<id> --message=<texto>`
   com `CODEX_HOME` = pasta da conta (no host). Fora do Docker o servidor roda o comando (`QUBIT_OFFICE_CODEX_BIN` ou `codex`
   do PATH); no Docker, o auxiliar do host (`npm run codex:bridge`) busca em `POST /api/codex/bridge/poll` e confirma em
   `/ack` (mesma trava das mensagens). `canMessage` = há entregador (binário achado, ou auxiliar visto há até 10 s).
   Retorno 0 = entrou na fila da sessão (`delivered`); o Codex consome a fila a cada ~10 s, quando a sessão fica ociosa.
+
+## Grok Build
+
+A CLI `grok` (pasta `~/.grok` ou `GROK_HOME`). A fonte (`sources/grok/`, `provider: 'grok'`) é só leitura e não faz
+chamada de rede. `QUBIT_OFFICE_GROK=0` desliga; sem pasta, não entra. `QUBIT_OFFICE_GROK_DIRS` substitui a detecção.
+
+- **Contas** (`sources/grok/accounts.ts`): `GROK_HOME` e `~/.grok*` com cara de grok (`isGrokHome`: `sessions/`,
+  `active_sessions.json`, `hooks/` ou `config.toml`, só pela existência). `config.toml` e qualquer arquivo de auth
+  nunca são abertos. Letra pelo alias `alias g='GROK_HOME=... grok'` (também `grok.exe`); sem alias, uma letra livre.
+- **Quem está no escritório** (`source.ts`): cada entrada de `active_sessions.json` cujo PID ainda existe. Arquivo
+  rasgado mantém a lista anterior. Processo morto (ou sumido do arquivo) espera 5 s e encerra. Id `<conta>:<sessionId>`.
+- **O que está fazendo**: o fim de `sessions/<cwd>/<id>/updates.jsonl` (ACP: `tool_call`, `user_message_chunk`,
+  `turn_completed`, `plan`). O pedido de permissão não é gravado, então `waiting` não aparece. `summary.json` traz
+  título, modelo, branch e `session_kind` (`subagent` e `subagent_fork` viram subagente do principal aberto).
+- **Uso**: `usage.json` (`inputTokens` + cache de leitura + cache criado; `outputTokens`; `costUsdTicks` com 10^10
+  ticks por dólar, só se o custo não estiver parcial nem incompleto). `signals.json` traz contagens. Não há janela de
+  plano no disco, então a conta não ganha cartão de uso.
+- **Fora**: a janela de agentes do editor (o chat fica no mesmo SQLite das credenciais), a CLI `cursor-agent` (banco
+  opaco por conversa; `node:sqlite` não serve no Node mínimo do projeto) e os cloud agents (rodam em outra máquina).
+  O Docker não monta `~/.grok`. `transcriptPathOf` é `undefined` (o terminal do Claude Code não lê esse JSONL). Sem
+  mensagens pelo escritório.
+
+Agentes do Grok Build não sobem ao Qubit Office World: o protocolo só conhece `claude` e `codex`, e mandá-los como Claude
+seria outro produto (`projection.ts`). Os tokens que o Meu dia já somou deles continuam no total do prédio.
+
+## OpenCode
+
+Ligado só com `QUBIT_OFFICE_OPENCODE_URL`. A fonte (`sources/opencode/`, `provider: 'opencode'`) é só leitura: `GET /api/info`, `/api/session`, `/api/session/active`, `/api/session/:id` e o SSE `GET /api/event`, com basic auth `opencode:<senha>` quando há senha (`QUBIT_OFFICE_OPENCODE_PASSWORD_FILE` vence `QUBIT_OFFICE_OPENCODE_PASSWORD`). Nada é escrito no servidor.
+
+- **Boot**: `beginBoot`/`endBoot` em volta de `/api/session/active` e das sessões recentes (as mais novas primeiro; paradas há mais de 30 min ficam de fora). Sessão rodando que não veio na lista é buscada pelo id.
+- **Ao vivo**: o SSE alimenta `session.created`/`deleted`/`renamed`, `session.execution.*`, `session.step.*` (tokens), `session.tool.*` e `session.text.ended`. Evento de sessão desconhecida dispara `GET /api/session/:id`.
+- **Sessões** viram agentes principais na sala do `location.directory`. `parentID` (ou `metadata.ocgo.thread`) faz o subagente sair do principal; se `thread` for o id de uma sessão do Claude Code que já está no escritório, o subagente fica sob ela (decidido na entrada). Subagente que termina manda o 📦.
+- **Queda**: a primeira falha avisa uma vez; os agentes saem depois de 15 s sem servidor e voltam com ele. A espera de reconexão cresce de 1 s a 30 s; stream mudo por 120 s conta como queda.
+- `transcriptPathOf` é `undefined` (não há transcrição no disco). O terminal fica para a próxima etapa.
+
+## Qubit Office World
+
+Ligado por padrão, apontando para `server.habblaud.com` (`DEFAULT_WORLD_URL` em `config.ts`); nada sai do computador
+antes de a pessoa criar a conta e entrar, e `QUBIT_OFFICE_WORLD=0` desliga tudo (o que sai do computador:
+`docs/world/privacidade.md`; como mexer: `shared/world/README.md`). O protocolo com o servidor do mundo é `shared/world/protocol.ts` (fonte da verdade, com
+`schema.json`). Do lado daqui, `world/`:
+
+- `settings.ts`: `<dataDir>/world.json` `{deviceId, token, email, access, player?, paused?, left?, updatedAt, theme?}`, modo 600
+  e gravação atômica. O token do dispositivo só sai daqui no cabeçalho `Authorization: Bearer` das chamadas ao servidor
+  do mundo e no `hello` do WebSocket: nunca no navegador, no snapshot, no log ou na URL. `theme` (a escolha de
+  Aparência, `auto` por padrão) fica mesmo sem sessão (o arquivo vira só `{theme}`); `paused` e `left` (saiu do mundo,
+  sempre com `paused`) são da sessão.
+- `client.ts`: as rotas `/v1/*` com o `fetch` nativo (prazo de 15 s, sem seguir redirecionamento, resposta de até
+  256 KB copiada campo a campo; a exportação dos dados, até 8 MB e como veio). Erro do servidor do mundo volta como
+  `{status, code}` (a manutenção, `503 maintenance`); rede, prazo e resposta fora do formato ganham
+  `world_unreachable`, `world_timeout` e `world_bad_response`.
+- `altcha.ts`: o desafio anti-robô do cadastro e dos pedidos de e-mail, resolvido aqui por força bruta (SHA-256), em
+  lotes de 5.000 tentativas que devolvem a vez ao event loop.
+- `service.ts`: a conta (uma operação por vez). `/v1/me` é relido no máximo a cada 30 s (ou com `?refresh=1`) e, na
+  lista de espera, sozinho a cada 30 min (`waitingPollMs`; timer que não segura o processo), para a aprovação chegar ao
+  snapshot sem ninguém clicar; um 401 do servidor do mundo numa rota com token apaga a sessão daqui (`lastError:
+  session_expired`); entrar de novo revoga o dispositivo anterior; sair apaga o `world.json` mesmo sem resposta do
+  servidor. O `lastError` leva só códigos conhecidos (`worldLastError` em `shared/world/api.ts`): rede e prazo viram
+  `network`, o resto que a interface não conhece vira `unknown`. Pausa, retomada e saída do mundo vão ao servidor do
+  mundo numa fila (na ordem pedida); a retomada sem resposta (rede, prazo, 429, 5xx) tenta de novo com a espera da
+  reconexão do uplink (2 s a 60 s), até dar certo ou o prédio ser pausado de novo. Excluir a conta (Fase 6): o código
+  vem de `POST /v1/me/delete`; com `POST /v1/me/delete/confirm` aceito (ou um `goodbye: deleted`), fecha o uplink e
+  espera, apaga o `world.json` inteiro (tema junto, `store.erase`) e a última remessa, e o status fica sem conta com
+  `lastError: account_deleted`. Exportar os dados (`GET /v1/me/export`) só repassa o JSON.
+- `uplink.ts`: o prédio no mundo, por WebSocket (o `WebSocket` global do Node) em `<QUBIT_OFFICE_WORLD_URL>/v1/socket`
+  (`wss://`; `ws://127.0.0.1` e `ws://host.docker.internal` só no modo dev). Conecta só com a conta aprovada, o personagem criado e a trava do
+  terminal; pausado ou fora do mundo, só enquanto a cena Mundo está aberta (o viewer avisa por `cityChanged`) e sem
+  nenhum `uplink` (nem o do `welcome`): só `hello`, `ping`/`pong` e os comandos da cena. Manda o `hello` (`{v, version, build: {commit, dirty}, locale, token}`) e, a cada `welcome`, o
+  pacote inteiro; depois, a cada mudança do escritório (`Office.onChange`) ou a cada minuto, projeta
+  (`shared/world/projection.ts`) e manda se mudou: 3 s desde a primeira mudança, no máximo uma remessa a cada 5 s.
+  `{t: 'ping'}` a cada 30 s (sem resposta por 75 s, reconecta). Reconexão de 2 s a 60 s (dobra, ±25 %). `goodbye`:
+  `deploy` reconecta (na manutenção do mundo, `deploy` a cada `hello`: a espera cresce até o teto e só zera com um
+  `welcome`); `banned`, `suspended`, `update` e `other-device` param até retomar (ou reabrir); `waiting`, `no_player`
+  e `unauthorized` param até a sessão mudar e avisam a conta (`service.goodbye`); `deleted` para e a conta apaga a
+  sessão. Do `welcome` guarda, só em memória e só para o status, o id da conta (`me.id`, no assunto do recurso por
+  e-mail) e o selo "não verificado" do próprio prédio (`building.unverified`, que a `area`/`area.patch` da cena
+  também atualiza). `uplink.ack {error:
+  'left'}` (a conta saiu do mundo, aqui ou em outro computador) e o `left: true` do `/v1/me` gravam `left` e `paused`
+  (`service.leftElsewhere`): nenhum pacote até o join (a conexão só fica com a cena aberta). A última remessa
+  `{at, bytes, uplink, ack}` fica em memória e em `<dataDir>/world-last-uplink.json` (modo 600; só da mesma sessão,
+  apagado ao sair). Avisa o snapshot (`markDirty`) ao conectar, cair, pausar, retomar e a cada ack. Tarefas e
+  compactações (`signals.ts`) são observadas pelo mesmo `Office.onChange`, no máximo uma vez por segundo, com ou sem
+  conexão; durante o boot do escritório (`Office.isBooting`) nada é observado nem enviado.
+- `ids.ts`: os ids do mundo, só em memória (`f_` + 10 hex por sala, `a_` + 8 hex por agente, `crypto.randomBytes`),
+  cada um com vida de 24 h ± 6 h sorteada por id; quem some e volta (ou o Qubit Office reiniciado) ganha id novo.
+- `tokens.ts`: tokens do prédio (entrada + saída) de hoje e dos 7 dias corridos, do "Meu dia" com a fonte `real` (o
+  demo nunca entra), arredondados a 2 algarismos; os dias passados ficam guardados, o de hoje é relido a cada 15 s.
+- `theme.ts`: o tema escolhido resolvido para o pacote (o automático segue o calendário do escritório, pela data local
+  do servidor: no Docker, UTC). `signals.ts`: tarefas concluídas no dia por agente e compactações novas (o `/clear`
+  não conta).
+- `http.ts`: as rotas `/api/world/*` (lista e formatos em `shared/world/api.ts`). `http/app.ts` só as entrega pela
+  porta local com `Host` local (a porta do celular recebe 403 `local_only`, nem com login); tudo, menos o `status`, exige
+  a trava do terminal (403 `terminal_off`); com `QUBIT_OFFICE_WORLD_URL` recusada, 409 `not_configured`; `QUBIT_OFFICE_WORLD=0`, 404.
+  Erros: `{error: {code, message?, retryAfter?}}`, com o status e o código do servidor do mundo quando vêm de lá.
+  Do prédio: `PUT /api/world/theme` `{theme}` (com ou sem conta), `POST /api/world/pause` (para o envio antes de
+  responder, fechando o uplink se a cena Mundo não está aberta, e avisa `POST /v1/me/building/pause`),
+  `POST /api/world/resume` (avisa `/resume` e reconecta, ou manda o pacote inteiro pela conexão da cena),
+  `POST /api/world/leave` ("Sair do mundo": grava `left` e `paused`, para o envio como a pausa e responde depois do
+  `DELETE /v1/me/building`; sem resposta boa, fica só pausado e devolve o erro), `POST /api/world/join` ("Voltar ao
+  mundo": `POST /v1/me/building/join` e, só com a resposta boa, tira `left` e `paused` e reabre o uplink; o 404 aqui
+  não conta como feito; o `/resume` fora do mundo passa por ele e, sem ter saído, ele é o `/resume`) e
+  `GET /api/world/last-uplink` (`{at, bytes, uplink, ack?}` ou `{}`, sem a trava do terminal, como o status). O
+  `GET /api/world/status` ganha `building` (conta aprovada com personagem) e `theme`; sem `?refresh=1` responde da
+  memória e relê `/v1/me` em segundo plano quando venceu. Da conta (Fase 6): `POST /api/world/delete-account` (`202
+  {}`: o código vai ao e-mail), `POST /api/world/delete-account/confirm` `{code}` (responde o status sem conta depois de
+  fechar o prédio e apagar o `world.json`), `GET /api/world/export` (o JSON como anexo `qubit-office-world-dados.json`;
+  como o stream, só pela própria página, porque gasta a cota do dia; `HEAD` não chama o servidor do mundo) e o
+  `notifyInactivity` opcional no `PUT /api/world/visibility`.
+
+O estado vai no snapshot em `meta.world` (`{enabled, configured, state, building?, scene?}`, nada da conta; `building` =
+`{connected, paused, floors, agents, lastUplinkAt?, left?, stopped?}`, com `connected` = aceso e mandando (a conexão
+só da cena, pausado, não conta) e `stopped: true` sem o motivo, que só vai no status; `scene` = `{available}` com a
+conta aprovada e o personagem, `available` com a trava do terminal e sem parada de `banned`, `suspended`, `update`,
+`other-device` ou `deleted`: o botão Mundo da barra) e em `GET /api/access` (`world`). O build grava
+`dist/build.json` (`{commit, dirty, builtAt}`, `scripts/build-info.mjs`; sem git, `unknown`;
+`QUBIT_OFFICE_BUILD_COMMIT`/`QUBIT_OFFICE_BUILD_DIRTY` substituem o git), lido por `readBuildInfo()` (`build.ts`) a cada conexão
+do uplink: o `hello` leva só `{commit, dirty}`.
+
+### Cena do mundo: stream e comandos
+
+A cidade (Fase 3) desce pela mesma conexão do prédio e só com a cena Mundo aberta no navegador. `world/viewer.ts` é
+o "viewer"; o estado e as regras ficam em `shared/world/scene.ts` (puro, o navegador pode usar o mesmo), e a geometria
+em `shared/world/city.ts` (fonte da verdade; o servidor do mundo guarda a cópia exata).
+
+- `GET /api/world/stream` (SSE, as mesmas travas das rotas da conta, e só pela própria página: `Origin` de outro host
+  ou `Sec-Fetch-Site` cross-site/same-site recebem 403 `local_only`). No máximo 4 abertos (429 `too_many_streams`).
+  Eventos: `world.snapshot` (`WorldSceneSnapshot` de `shared/world/api.ts`: `{stream, connected, viewing, district?,
+  me?, pos?, afk, chunks: [{chunk, rev, buildings}], players, minimap}`) ao conectar e a cada recomeço (conexão aberta
+  ou caída, `view` de novo): o navegador troca o estado inteiro; depois `world` com cada mensagem da cidade como veio
+  (`area`, `area.patch`, `players`, `player.join`, `player.leave`, `pos`, `minimap`, `afk`, `profile`, `notice`,
+  `like.update`, `greeting`, `building`, `building.patch`), na ordem e já sem salto de `rev`; `: ping` a cada 15 s.
+  Cliente com mais de 1 MB acumulado é desconectado (o EventSource reconecta).
+- O primeiro stream (com a conexão aceita) manda `view`; o último que fecha manda `view.off`. A cada `welcome` com
+  stream aberto, `view` de novo; a cada queda, a cidade daqui é esquecida e sai um snapshot com `connected: false`.
+  Pausado ou fora do mundo, a conexão só existe com a cena aberta: abrir o primeiro stream conecta (`hello`, `view`) e
+  fechar o último manda `view.off` e fecha; nenhum `uplink` sai por ela.
+- Regras do estado: `area` substitui o chunk e o `rev` (mesmo menor); `area.patch` só com `rev` = último + 1 (item
+  com `lot` substitui o prédio, sem `lot` mescla, `removed` tira); salto, chunk desconhecido ou item parcial de prédio
+  que não está aqui pedem `resync {chunk}` (no máximo um a cada 5 s por chunk) e o patch não passa; ficam só os 3×3
+  chunks em volta da minha posição (o último `pos`, o meu id num `players` ou o último `move`); `players` só mexe em
+  quem já está (por id); `player.join` substitui o perfil; `afk` vale até andar ou virar, `view` ou `profile`. Tudo só
+  em memória, nada no log.
+- `POST /api/world/cmd` `{stream, cmds}` → `202 {sent}`: 1 a 20 comandos, só `move`, `profile`, `resync`, `view`,
+  `view.off`, `enter`, `leave`, `like`, `unlike`, `greet`, `block`, `unblock` e `report`, refeitos campo a campo
+  (`parseSceneCommand`; `hello`, `uplink` e `ping` nunca: 400 `invalid`); de cada lote só o último `move`. Até 5 lotes
+  por segundo por stream (balde de 5, recarga de 5/s: um lote a cada 200 ms nunca é recusado; 429 `rate_limited` com
+  `Retry-After: 1`). Stream que não está aberto: 409 `no_stream`; sem a conexão: 409 `not_connected`. `view` e
+  `view.off` dizem se aquele stream quer a cidade (o viewer decide o que vai ao mundo; `view` com a cidade aberta
+  recomeça tudo).
+- No navegador, `client/src/net/world-stream.ts`: `createWorldStream({mock})` com `on`, `send` (fila e um lote a cada
+  200 ms) e `close`; no modo demonstração, `FakeWorldStream` (20 prédios com o meu no lote (3,1), 5 pessoas andando
+  nas calçadas e uma sentada num banco da praça, minimapa, `afk` depois de 60 s; `?perf=N` enche N lotes).
 
 ## Variáveis de ambiente
 
@@ -364,7 +623,15 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
 | `QUBIT_OFFICE_TERMINAL` | — | `0` desliga o terminal, as permissões e as mensagens pelo escritório (não liga com a porta exposta) |
 | `QUBIT_OFFICE_CODEX` | ligado | `0` desliga a fonte do Codex |
 | `QUBIT_OFFICE_CODEX_DIRS` | — | pastas do Codex separadas por vírgula; substitui a detecção (`CODEX_HOME` e `~/.codex*`) |
+| `QUBIT_OFFICE_GROK` | ligado | `0` desliga a fonte do Grok Build |
+| `QUBIT_OFFICE_GROK_DIRS` | — | pastas do Grok Build separadas por vírgula; substitui a detecção (`GROK_HOME` e `~/.grok*`) |
 | `QUBIT_OFFICE_CODEX_BIN` | `codex` do PATH | binário do Codex para o `codex queue` (modo Node e `npm run codex:bridge`) |
+| `QUBIT_OFFICE_OPENCODE_URL` | — | origem do `opencode serve` (por exemplo `http://127.0.0.1:4096`); sem ela o OpenCode fica desligado. Só a origem: sem usuário, caminho nem parâmetros |
+| `QUBIT_OFFICE_OPENCODE_PASSWORD_FILE` | — | arquivo com a senha do servidor (basic auth, usuário `opencode`); vence `QUBIT_OFFICE_OPENCODE_PASSWORD` |
+| `QUBIT_OFFICE_OPENCODE_PASSWORD` | — | senha do servidor, quando não há arquivo |
+| `QUBIT_OFFICE_CODEX_BIN` | `codex` do PATH (no Windows, `codex.exe`) | binário do Codex para o `codex queue` (modo Node e `npm run codex:bridge`) e para o canal paralelo (`codex app-server daemon version` e `proxy`) |
+| `QUBIT_OFFICE_CODEX_APPSERVER` | ligado | canal paralelo de aprovação do Codex; qualquer valor não vazio que não seja `1`, `true`, `yes`, `sim` ou `on` desliga (vazio vale como ausente). Desligado também no Docker, sem a trava do terminal ou com `QUBIT_OFFICE_CODEX=0` |
+| `QUBIT_OFFICE_CODEX_HOOK_KEY` | — (Docker: `/keys/codex-hook.key`) | só Docker: caminho da chave do hook do Codex montada pelo `docker:up` (precisa terminar em `codex-hook.key`); fora do Docker vale `~/.qubit-office/codex-hook.key`, criada se faltar |
 | `QUBIT_OFFICE_MENSAGENS` | ligado (com o terminal) | `0`, `false`, `off` ou `no` desligam só as mensagens pelo escritório |
 | `QUBIT_OFFICE_CLAUDE_DIRS` | — | config dirs separados por vírgula; substitui a detecção (`~/.claude*` com `projects/` ou `sessions/` + `CLAUDE_CONFIG_DIR`) |
 | `QUBIT_OFFICE_DATA_DIR` | `~/.qubit-office` (Docker: `/data`) | estado do Qubit Office (nomes e personagens dos projetos persistidos em `names.json`, linha do tempo em `timeline/`, estatísticas do Meu dia em `stats/`, última verificação de versão em `updates.json`) |
@@ -376,6 +643,9 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
 | `QUBIT_OFFICE_ACCOUNTS` | — | JSON com metadados das contas vindos do host (Docker): `[{id, configDir, mountDir, short, name, email, organization, plan, color, cachedUsage}]`, casados por `id`, `mountDir` ou `configDir` |
 | `QUBIT_OFFICE_USAGE_DIR` | `~/.qubit-office/usage` (Docker: `/usage`) | pasta do uso capturado pelo tap de statusline ou pelo mod do Claude Code, relida a cada 5 s |
 | `QUBIT_OFFICE_ALLOWED_HOSTS` | — | nomes extras aceitos no `Host`/`Origin` (vírgula); `localhost`, `*.localhost` e IPs sempre valem |
+| `QUBIT_OFFICE_WORLD_URL` | `https://server.habblaud.com` | servidor do Qubit Office World: só `https://` ou `wss://`, sem caminho; `http://127.0.0.1:*` só no modo dev (recusada, o World fica desligado). O prédio sobe pelo WebSocket na mesma origem (`/v1/socket`) |
+| `QUBIT_OFFICE_WORLD` | ligado | `0` (`false`, `off`, `no`) desliga o Qubit Office World: rotas 404, nada na interface e nada sai |
+| `QUBIT_OFFICE_WORLD_DEV` | desligado (`--dev` liga) | `1` aceita o servidor do mundo em `http://127.0.0.1` ou `ws://127.0.0.1` |
 
 No hook de permissão (ambiente do Claude Code; os argumentos `--port`/`--timeout` gravados pelo instalador têm
 preferência): `QUBIT_OFFICE_PORT` (porta do Qubit Office, padrão `4747`), `QUBIT_OFFICE_PERMISSION_TIMEOUT` (segundos de espera
@@ -420,12 +690,15 @@ O repositório é também um marketplace de plugins do Claude Code (`.claude-plu
 - `config.ts`, `log.ts`, `index.ts` — configuração, logs curtos (nunca conteúdo de conversas) e entrada.
 - `accounts/` — detecção de contas (`detect.ts`, também usado pelo `docker-up`), uso (`usage.ts`), tap de statusline (`statusline.ts`), serviço (`service.ts`).
 - `sources/` — registro de sessões, leitura incremental (`tail.ts`), parser de transcripts (atividades em `transcript.ts`; conversa do terminal em `terminal.ts`; eventos do GitHub em `github.ts`), subagentes, o histórico de sessões (`history.ts`) e o orquestrador (`watcher.ts`).
+- `sources/codex/` — fonte do Codex: contas (`accounts.ts`), arquivos (`files.ts`), sondagem das travas (`locks.ts`), varredura reversa (`reader.ts`), parser do rollout (`rollout.ts`, com a máscara em `rollout-mask.ts`, `session_meta` e uso em `rollout-meta.ts`, estado e helpers de texto em `rollout-state.ts`, descrição das ferramentas em `rollout-tools.ts` e leitura de valores em `rollout-util.ts`), comando de dentro do shell (`command.ts`), comandos em segundo plano (`shells.ts`), terminal (`terminal.ts`), histórico (`history.ts`), a fonte (`source.ts`, com tipos em `source-types.ts`, presença em `source-presence.ts`, eventos dos hooks em `source-hooks.ts`, uso do plano em `source-usage.ts`, jobs de shell em `source-shells.ts`, árvore de subagentes em `source-tree.ts`, começo do rollout em `source-scan.ts` e o fs.watch em `source-watch.ts`) e o canal paralelo (`appserver/`: WebSocket em `ws.ts`, JSON-RPC em `rpc.ts`, cliente do app-server em `client.ts` e o serviço por conta em `service.ts`).
+- `codex/` — eventos dos hooks do Codex e a guarda deles (`http.ts`) e a chave local do hook (`key.ts`).
 - `model/` — escritório (`office.ts`), salas/slots (`rooms.ts`), nomes persistidos (`names.ts`).
 - `http/` — proteções de borda (`guard.ts`), rotas (`app.ts`), SSE (`sse.ts`), terminal (`terminal.ts`) e o histórico dele (`sessions.ts`), timelapse (`timeline.ts`), Meu dia (`stats.ts`), estáticos (`static.ts`).
 - `history/` — gravador da linha do tempo do timelapse (`timeline.ts`) e as estatísticas do Meu dia: amostragem, persistência e retenção (`daystats.ts`; o acumulador puro fica em `shared/daystats.ts`).
-- `permissions/` — responder pelo escritório (permissões e perguntas): registro dos pedidos (`registry.ts`), rotas (`http.ts`) e a busca da chamada no transcript (`transcript.ts`).
+- `permissions/` — responder pelo escritório (permissões e perguntas): registro dos pedidos (`registry.ts`, com a validação e as regras de decisão em `registry-parse.ts`), rotas (`http.ts`) e a busca da chamada no transcript (`transcript.ts`).
 - `messages/` — mensagens pelo escritório: fila, presença das sessões e prazos (`registry.ts`) e rotas (`http.ts`).
 - `updates/` — verificação de versão nova nas releases do GitHub (`checker.ts`).
+- `world/` — Qubit Office World: sessão em `world.json` (`settings.ts`), cliente do servidor do mundo (`client.ts`), ALTCHA (`altcha.ts`), a conta (`service.ts`), as rotas `/api/world/*` (`http.ts`) e o prédio no mundo (`uplink.ts`, com `ids.ts`, `tokens.ts`, `theme.ts` e `signals.ts`).
 
 Testes: `npx vitest run server shared` (fixtures sintéticas em `server/test/fixtures.ts`; os scripts do host —
 tap de statusline, hook de permissão (rodado como processo contra um servidor de teste), instaladores e

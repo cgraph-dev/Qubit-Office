@@ -1,12 +1,14 @@
 // Simulação do escritório: concilia snapshots do servidor com os personagens e salas do mundo,
 // planeja comportamentos e executa as filas de passos a cada frame.
 import { partsKey } from '../../../../shared/appearance';
-import type { AgentInfo, OfficeSnapshot, Provider, RoomInfo } from '../../../../shared/types';
+import type { AgentInfo, AgentStatus, OfficeSnapshot, Provider, RoomInfo } from '../../../../shared/types';
 import type { ArtModule, Dir, RoomTheme } from '../../art/api';
 import type { WorldOptions } from '../api';
 import { COL_W, COMPACT_DELAY_MS, DISMANTLE_DELAY_MS, FOOT_DX, FOOT_DY, MISSING_DEBOUNCE_MS, RUN_SPEED, TILE, WALK_SPEED } from '../constants';
 import { assembleBuilding, type BuildingLayout } from '../layout/building';
 import { RECEPTION_ID } from '../layout/core';
+import { ENTRANCE_ROW } from '../layout/corridor';
+import { streetGeometry } from '../layout/exterior';
 import { columnsFor, inRect } from '../layout/geometry';
 import { layoutProjectRoom } from '../layout/room';
 import type { SpotDef, SpotKind } from '../layout/types';
@@ -24,17 +26,20 @@ import {
   isLongIdle,
   modeFor,
   pickIdleActivity,
+  roomActivity,
   shouldRun,
   type IdleActivity,
   type Mode,
 } from './behavior';
 import { Character, dirOf, facing } from './character';
 import { Elevator } from './elevator';
+import { arrivesByCar, CAR_WAIT_MAX_MS, entrancePath, Street } from './street';
 import { RoomFxState } from './github';
 import { RoomState } from './room-state';
 import { countShells, latestShellDone, shellLabel, shellStage, shellWaitSince, spinDir, spinPhase, yawnPhase } from './shell';
 import { SpotRegistry } from './spots';
 import type { Step } from './steps';
+import { EXIT_RADIUS, NO_INTENT, stepFree, tileAt, VISITOR_LANYARD, type VisitorIntent } from './visitor';
 import { tr } from '../../../../shared/i18n';
 
 /**
@@ -47,6 +52,23 @@ export type WorldEffect =
   | { kind: 'sparkle'; charId: string; at: number };
 
 export { SHELL_DONE_TOOL } from './shell';
+
+/** Como o `Sim` roda (fixo na criação). */
+export interface SimMode {
+  /**
+   * Visita a um prédio do mundo (cena Visita): nenhum tempo desce do mundo (os `statusSince` são "agora", na entrada),
+   * então nada que dependa de há quanto tempo (pipoca, giros, teia, bocejos e cochilo de quem espera um shell, cochilo
+   * de quem está à toa há muito tempo, cronômetro do balão); mais o visitante e as luzes da visita.
+   */
+  visit?: boolean;
+  /** Trânsito e carros de quem chega. Padrão: desligado (testes e Visita; só o escritório liga). */
+  cars?: boolean;
+  /** Rua pronta (testes: `new Street(rngFixo, false)`). Padrão: uma nova. */
+  street?: Street;
+}
+
+/** Luzes da visita: 'away' (pausado) apaga tudo; 'discreet' acende as salas vazias; 'live' é o `Sim` de sempre. */
+export type VisitLight = 'live' | 'discreet' | 'away';
 /** Comemoração (shell concluído) e lamento (falhou/morto). */
 const CHEER_MS = 2_200;
 const SULK_MS = 4_000;
@@ -88,6 +110,13 @@ export class Sim {
   readonly rooms = new Map<string, RoomState>();
   readonly spots = new SpotRegistry();
   readonly elevators: Elevator[] = [];
+  readonly street: Street;
+  /** Porta de vidro da fachada oeste (fora de `elevators`: sem aviso sonoro). */
+  readonly entrance = new Elevator(-1, 'entrance');
+  /** Força o meio de chegada de um agente principal (depuração). */
+  readonly arrivalOverride = new Map<string, 'car' | 'elevator'>();
+  private readonly carWalk = new Map<string, { doorX: number; path: { x: number; y: number }[] }>();
+  private readonly carsOn: boolean;
   building: BuildingLayout;
   readonly finder: PathFinder;
   /** Incrementa quando o prédio muda (salas surgem/somem, largura). */
@@ -103,6 +132,10 @@ export class Sim {
   /** Depuração: agentes forçados a encerrar e salas forçadas a sumir do snapshot. */
   readonly forcedOffline = new Set<string>();
   readonly hiddenRooms = new Set<string>();
+  /** Agentes dispensados pelo usuário (ui/dismiss.ts; já com os subagentes deles): saem como quem encerra a sessão. */
+  private dismissed: ReadonlySet<string> = new Set();
+  /** Salas em que todo mundo foi dispensado: somem junto (do contrário fica uma sala acesa e vazia). */
+  private dismissedRooms = new Set<string>();
   /** Contas do snapshot (id -> cor/letra/ferramenta) para etiquetas: a do Codex ganha chip vazado e o selo. */
   accounts = new Map<string, { short: string; color: string; name: string; provider?: Provider }>();
   /** Depuração: salas/agentes extras mesclados a cada snapshot (sessões simuladas). */
@@ -119,18 +152,62 @@ export class Sim {
   private moveSeq = 0;
   private shrinkPending = false;
   private nextHousekeeping = 0;
+  /** Visita a um prédio do mundo (SimMode.visit). */
+  readonly visit: boolean;
+  /** Visita: o meu personagem (fora de `chars`: nem snapshot, nem vida social, nem lugar reservado). */
+  visitor: Character | null = null;
+  /** Visita: para onde o teclado manda o visitante. */
+  visitorIntent: VisitorIntent = { ...NO_INTENT };
+  /** Visita: as luzes do prédio (aplicadas a cada snapshot e a cada segundo). */
+  visitLight: VisitLight = 'live';
 
   /** `storage` das carteiras: null = só em memória (o timelapse não mexe nas moedinhas de verdade). */
   constructor(
     private readonly art: ArtModule,
     private readonly options: () => WorldOptions,
     storage: StorageLike | null = browserStorage(),
+    mode: SimMode = {},
   ) {
+    this.visit = !!mode.visit;
+    this.carsOn = !!mode.cars;
+    this.street = mode.street ?? new Street(Math.random, this.carsOn);
     this.social = new Social(this, storage);
     this.building = assembleBuilding(columnsFor([]), [], 0);
     this.finder = new PathFinder(this.building.grid);
     this.spots.setSpots(this.building.spots);
     for (const s of this.spots.ofKind('elevator')) this.elevators.push(new Elevator(this.elevators.length, s.id));
+  }
+
+  // =================================================================== dispensados
+
+  /** O personagem não deve aparecer: dispensado pelo usuário ou forçado pela depuração. */
+  private away(id: string): boolean {
+    return this.forcedOffline.has(id) || this.dismissed.has(id);
+  }
+
+  /**
+   * Agentes dispensados (ids já com os subagentes; ver ui/dismiss.ts). Quem entra sai do escritório pelo elevador e
+   * quem sai volta na próxima carga; a sala sem ninguém à vista some junto.
+   */
+  setDismissed(ids: readonly string[]): void {
+    const next = new Set(ids);
+    if (next.size === this.dismissed.size && [...next].every((id) => this.dismissed.has(id))) return;
+    this.dismissed = next;
+    // O snapshot atual, reaplicado: quem foi dispensado vai embora, quem voltou entra e as salas acompanham.
+    if (this.lastSnapshot) this.applySnapshot(this.lastSnapshot, this.now);
+  }
+
+  /** Salas cujos agentes estão todos dispensados (ninguém mais à vista nelas). */
+  private syncDismissedRooms(snap: OfficeSnapshot): void {
+    this.dismissedRooms = new Set();
+    if (!this.dismissed.size) return;
+    const empty = new Set<string>();
+    const busy = new Set<string>();
+    for (const a of snap.agents) {
+      if (this.dismissed.has(a.id)) empty.add(a.roomId);
+      else if (a.status !== 'offline' && a.status !== 'done') busy.add(a.roomId);
+    }
+    for (const id of empty) if (!busy.has(id)) this.dismissedRooms.add(id);
   }
 
   // =================================================================== snapshot
@@ -143,16 +220,17 @@ export class Sim {
     }
     this.lastSnapshot = input;
     this.now = now;
+    this.syncDismissedRooms(snap);
     const first = !this.initialized;
     this.initialized = true;
-    this.accounts = new Map(snap.accounts.map((a) => [a.id, { short: a.short, color: a.color, name: a.name, ...(a.provider === 'codex' ? { provider: a.provider } : {}) }]));
+    this.accounts = new Map(snap.accounts.map((a) => [a.id, { short: a.short, color: a.color, name: a.name, ...(a.provider && a.provider !== 'claude' ? { provider: a.provider } : {}) }]));
 
     // ---- salas
     let layoutDirty = false;
     const listed = new Set<string>();
     // na ordem de chegada (slot do servidor): na carga inicial as salas ocupam as vagas 0, 1, 2... nessa ordem
     for (const r of [...snap.rooms].sort((a, b) => a.slot - b.slot)) {
-      if (this.hiddenRooms.has(r.id)) continue;
+      if (this.hiddenRooms.has(r.id) || this.dismissedRooms.has(r.id)) continue;
       listed.add(r.id);
       const rs = this.rooms.get(r.id);
       if (!rs) {
@@ -188,7 +266,7 @@ export class Sim {
         this.social.syncAgent(ch, a, now, true);
         continue;
       }
-      if (a.status === 'offline' || this.forcedOffline.has(a.id) || this.hiddenRooms.has(a.roomId)) continue;
+      if (a.status === 'offline' || this.away(a.id) || this.hiddenRooms.has(a.roomId) || this.dismissedRooms.has(a.roomId)) continue;
       // subagente que nunca vimos trabalhar e já terminou, ou cujo pai está indo embora: não entra
       // A Qubit seat persists after a turn finishes and can receive another turn.
       if (a.status === 'done' && a.provider !== 'qubit') continue;
@@ -218,6 +296,8 @@ export class Sim {
       for (const ch of order) this.placeInitial(ch, now, seated);
     }
     this.refreshRoomInfo();
+    // visita: na entrada, as luzes já como o prédio está (apagado entra escuro, sem a luz se apagando)
+    if (this.visit) this.applyVisitLight(now, first);
   }
 
   /** Reaplica o último snapshot (depuração). */
@@ -288,7 +368,7 @@ export class Sim {
       this.reactShellDone(ch, !sd.error, now);
     }
     // shells mudam sem mudar o status (ex.: comando em primeiro plano começou/terminou)
-    if (prevStatus !== a.status || hadShells || !!a.shells?.length || ch.mode === 'shell' || this.forcedOffline.has(ch.id)) this.refreshMode(ch);
+    if (prevStatus !== a.status || hadShells || !!a.shells?.length || ch.mode === 'shell' || this.away(ch.id)) this.refreshMode(ch);
     this.refreshShell(ch, now);
   }
 
@@ -319,7 +399,7 @@ export class Sim {
     const parent = a.parentId ? this.chars.get(a.parentId) : undefined;
     const parentGone = !!parent && (parent.leaving || parent.gone);
     const missing = ch.missingSince !== null && this.now - ch.missingSince >= MISSING_DEBOUNCE_MS;
-    const offline = this.forcedOffline.has(ch.id);
+    const offline = this.away(ch.id);
     if (a.kind === 'sub' && a.status === 'done' && !ch.delivered && !offline && !parentGone) return 'deliver';
     const m = modeFor(offline ? 'offline' : a.status, { kind: a.kind, missing, parentGone, shells: a.shells, now: this.now });
     if (m === 'deliver' && ch.delivered) return 'leave';
@@ -347,7 +427,8 @@ export class Sim {
       ch.shellLabel = label;
       ch.shellTextKey = -1;
     }
-    ch.shellStage = shellStage(now - ch.shellSince);
+    // visita: nenhum tempo veio do mundo, então a gag não escala (sem pipoca, giro, teia nem cochilo)
+    ch.shellStage = this.visit ? null : shellStage(now - ch.shellSince);
   }
 
   /**
@@ -402,7 +483,30 @@ export class Sim {
     ch.shellDoneAt = latestShellDone(a)?.at ?? 0;
     this.chars.set(a.id, ch);
     if (first) return ch;
+    const byCar = this.carsOn && a.kind === 'main' && (this.arrivalOverride.get(a.id) ?? (this.options().carArrivals !== false && arrivesByCar(a.id) ? 'car' : 'elevator')) === 'car';
+    if (byCar) {
+      const g = streetGeometry(this.building.cols);
+      this.street.call(a.id, now);
+      ch.placeAtTile(1, ENTRANCE_ROW);
+      ch.x = g.x0;
+      ch.y = g.lanes.find((l) => l.dir > 0)!.y;
+      ch.alpha = 0;
+      ch.inside = true;
+      ch.arriving = true;
+      ch.dir = 'up';
+      ch.queue.push({ t: 'car', phase: 0, i: 0 });
+      return ch;
+    }
     // chegada pelo elevador
+    const el = this.placeInElevator(ch, now);
+    // subagentes disparados juntos não saem do elevador no mesmo instante
+    if (a.kind === 'sub') ch.hiddenUntil += Math.floor(ch.rng() * 600);
+    ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
+    return ch;
+  }
+
+  /** Põe o personagem escondido dentro de um elevador, pronto para o passo `elevOut`. */
+  private placeInElevator(ch: Character, now: number): Elevator {
     const el = this.pickElevator(ch);
     const spot = this.spots.get(el.spotId)!;
     ch.placeAtTile(spot.tx, spot.ty);
@@ -413,10 +517,7 @@ export class Sim {
     ch.inside = true;
     ch.arriving = true;
     ch.hiddenUntil = el.reserveAppear(now);
-    // subagentes disparados juntos não saem do elevador no mesmo instante
-    if (a.kind === 'sub') ch.hiddenUntil += Math.floor(ch.rng() * 600);
-    ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
-    return ch;
+    return el;
   }
 
   /**
@@ -549,6 +650,8 @@ export class Sim {
   update(dt: number, now: number): void {
     this.now = now;
     for (const e of this.elevators) e.update(dt, now);
+    this.entrance.update(dt, now);
+    this.street.update(dt, now, this.building.cols, (id) => this.chars.has(id));
     this.updateRooms(now);
     this.social.update(now);
     if (this.roomFx.active.size) this.roomFx.update(this, now);
@@ -556,6 +659,7 @@ export class Sim {
       if (ch.missingSince !== null && !ch.leaving && now - ch.missingSince >= MISSING_DEBOUNCE_MS) this.refreshMode(ch);
       this.runCharacter(ch, dt, now);
     }
+    if (this.visitor) this.runVisitor(this.visitor, dt, now);
     for (const [id, ch] of this.chars) {
       if (ch.gone) {
         this.spots.releaseAll(id);
@@ -574,7 +678,7 @@ export class Sim {
       if (ch.info.kind === 'sub' && !ch.leaving) this.refreshMode(ch);
       // comando em primeiro plano passou dos 10 s (ou a espera acabou): muda de modo sem snapshot novo
       else if (!ch.leaving && (ch.mode === 'shell' || (ch.info.status === 'working' && ch.info.shells?.length))) this.refreshMode(ch);
-      if (ch.mode === 'idle' && isLongIdle(ch.info.status, ch.info.statusSince, now) && ch.atSpot === ch.homeSpot && ch.pose === 'sleep' && ch.icon !== 'zzz') {
+      if (ch.mode === 'idle' && this.longIdle(ch, now) && ch.atSpot === ch.homeSpot && ch.pose === 'sleep' && ch.icon !== 'zzz') {
         ch.setIcon('zzz', 1e12, now);
       }
     }
@@ -582,11 +686,20 @@ export class Sim {
     this.social.housekeeping(now);
     for (const [id, until] of this.machineUntil) if (until < now) this.machineUntil.delete(id);
     this.refreshRoomInfo();
+    if (this.visit) this.applyVisitLight(now);
   }
 
   private updateRooms(now: number): void {
     let dirty = false;
+    const statuses = new Map<string, AgentStatus[]>();
+    for (const ch of this.chars.values()) {
+      if (ch.leaving || ch.gone) continue;
+      const list = statuses.get(ch.roomId);
+      if (list) list.push(ch.info.status);
+      else statuses.set(ch.roomId, [ch.info.status]);
+    }
     for (const room of this.rooms.values()) {
+      room.setActivity(roomActivity(statuses.get(room.id) ?? []), now);
       if (room.phase === 'building' && room.progress(now) >= 1) room.setPhase('ready', now);
       if (room.phase === 'dismantling' && room.progress(now) >= 1) {
         room.setPhase('gone', now);
@@ -749,7 +862,7 @@ export class Sim {
     // "zzz" só enquanto dorme: quem levanta (uma roda chamou, festa na sala, um passeio) acordou, e o ícone não vai
     // junto. O cochilo na mesa de quem está ocioso há muito tempo não muda o modo, então ninguém mais o apagaria.
     if (ch.icon === 'zzz' && ch.pose !== 'sleep') ch.icon = null;
-    if (ch.mode === 'shell' && ch.shellSince) ch.shellStage = shellStage(now - ch.shellSince);
+    if (ch.mode === 'shell' && ch.shellSince && !this.visit) ch.shellStage = shellStage(now - ch.shellSince);
     if (!ch.step) {
       if (ch.replan) {
         ch.replan = false;
@@ -845,6 +958,8 @@ export class Sim {
         if (ch.stepT >= s.maxMs) return true;
         return ch.stepT >= s.minMs && s.cond();
       }
+      case 'car':
+        return this.stepCar(ch, s, dt, now);
       case 'elevOut':
         return this.stepElevOut(ch, s, dt, now);
       case 'elevIn':
@@ -931,6 +1046,100 @@ export class Sim {
       return true;
     }
     if (moved) ch.setPose(s.run ? 'run' : 'walk', s.held ?? 'none');
+    return false;
+  }
+
+  /** Chegada de carro: espera o carro parar, desce atrás da carroceria, anda até a porta de vidro e entra. */
+  private stepCar(ch: Character, s: Extract<Step, { t: 'car' }>, dt: number, now: number): boolean {
+    const g = streetGeometry(this.building.cols);
+    if (s.phase === 0) {
+      const car = this.street.arrival(ch.id);
+      if (ch.mode === 'leave') {
+        this.street.cancel(ch.id, now);
+        ch.gone = true;
+        return true;
+      }
+      if (ch.stepT >= CAR_WAIT_MAX_MS && car?.phase !== 'stopped') {
+        this.street.cancel(ch.id, now);
+        const el = this.placeInElevator(ch, now);
+        // vira o passo atual (não a fila): um replan pendente limparia a fila e deixaria o agente invisível
+        ch.step = { t: 'elevOut', elev: el.index, phase: 0 };
+        ch.stepT = 0;
+        ch.stepStarted = false;
+        return false;
+      }
+      ch.setPose('stand');
+      if (car) {
+        ch.x = car.x;
+        ch.y = car.y + car.dy;
+      }
+      if (car?.phase === 'stopped') {
+        const doorX = car.x - car.dir * 4;
+        this.carWalk.set(ch.id, { doorX, path: entrancePath(doorX, g) });
+        ch.x = doorX;
+        ch.y = car.y + car.dy - 3;
+        ch.dir = 'up';
+        s.phase = 1;
+      }
+      return false;
+    }
+    const walk = this.carWalk.get(ch.id) ?? { doorX: g.stopX, path: entrancePath(g.stopX, g) };
+    this.carWalk.set(ch.id, walk);
+    let budget = WALK_SPEED * ch.speedK * dt;
+    let moved = false;
+    if (s.phase === 1) {
+      ch.inside = false;
+      ch.alpha = Math.min(1, ch.alpha + dt * 4);
+      const dy = g.curbY - ch.y;
+      ch.x = walk.doorX;
+      if (Math.abs(dy) <= budget) {
+        ch.y = g.curbY;
+        budget -= Math.abs(dy);
+        if (ch.alpha >= 1) {
+          this.street.release(ch.id, now);
+          s.i = 0;
+          s.phase = 2;
+        }
+      } else {
+        ch.y += Math.sign(dy) * budget;
+        budget = 0;
+        moved = true;
+      }
+      ch.setPose(moved ? 'walk' : 'stand');
+      if (s.phase === 1) return false;
+    }
+    const path = walk.path;
+    while (budget > 0.0001 && s.i < path.length) {
+      if (s.i === 3) {
+        this.entrance.request(ch.id);
+        if (this.entrance.door < 3) break;
+      }
+      const p = path[s.i];
+      const dx = p.x - ch.x;
+      const dy = p.y - ch.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.001) ch.dir = dirOf(dx, dy, ch.dir);
+      if (d <= budget) {
+        ch.x = p.x;
+        ch.y = p.y;
+        budget -= d;
+        s.i++;
+      } else {
+        ch.x += (dx / d) * budget;
+        ch.y += (dy / d) * budget;
+        budget = 0;
+      }
+      moved = true;
+    }
+    if (s.i >= path.length) {
+      this.entrance.release(ch.id, now);
+      this.carWalk.delete(ch.id);
+      ch.tx = 1;
+      ch.ty = ENTRANCE_ROW;
+      ch.setPose('stand');
+      return true;
+    }
+    ch.setPose(moved ? 'walk' : 'stand');
     return false;
   }
 
@@ -1173,7 +1382,7 @@ export class Sim {
     }
     if (ch.atSpot !== ch.homeSpot) return this.planGoHome(ch, now);
     ch.arriving = false;
-    if (ch.mode === 'idle' && !isLongIdle(ch.info.status, ch.info.statusSince, now)) {
+    if (ch.mode === 'idle' && !this.longIdle(ch, now)) {
       if (!ch.nextOutingAt) ch.nextOutingAt = now + idleSitMs(ch.rng, this.options().liveliness);
       if (now >= ch.nextOutingAt) {
         if (this.planOuting(ch, now)) return true;
@@ -1643,7 +1852,7 @@ export class Sim {
     if (atHome && ch.mode === 'work') ch.setPose('type', laptop ? 'laptop' : 'none');
     else if (atHome && ch.mode === 'wait') ch.setPose('raise_hand');
     else if (atHome && ch.mode === 'shell') this.shellPose(ch, spot, now);
-    else if (ch.mode === 'idle' && isLongIdle(ch.info.status, ch.info.statusSince, now)) ch.setPose('sleep');
+    else if (ch.mode === 'idle' && this.longIdle(ch, now)) ch.setPose('sleep');
     else ch.setPose('sit');
   }
 
@@ -1652,6 +1861,11 @@ export class Sim {
    * com giros na cadeira, bocejos sob a teia e, por fim, o cochilo. Sem alocação (roda por frame).
    */
   private shellPose(ch: Character, spot: SpotDef, now: number): void {
+    // visita: de braços cruzados olhando o terminal, sempre (a escalada depende de um tempo que não veio do mundo)
+    if (this.visit) {
+      ch.setPose('wait');
+      return;
+    }
     const age = now - ch.shellSince;
     switch (ch.shellStage ?? shellStage(age)) {
       case 'popcorn':
@@ -1681,6 +1895,154 @@ export class Sim {
     }
   }
 
+  // =================================================================== visita
+
+  /** Ocioso há muito tempo (cochila na mesa, nem sempre aceita convite)? Na visita, nunca: o tempo não veio do mundo. */
+  longIdle(ch: Character, now: number): boolean {
+    return !this.visit && isLongIdle(ch.info.status, ch.info.statusSince, now);
+  }
+
+  /** Os personagens desenhados: os agentes e, na visita, o visitante (por último). */
+  *people(): IterableIterator<Character> {
+    yield* this.chars.values();
+    if (this.visitor && !this.visitor.gone) yield this.visitor;
+  }
+
+  /** Um personagem desenhado pelo id (agente ou o visitante). */
+  person(id: string): Character | undefined {
+    return this.chars.get(id) ?? (this.visitor?.id === id ? this.visitor : undefined);
+  }
+
+  /** Visita: o visitante surge no elevador da recepção e sai para o hall (null = tira o visitante). */
+  setVisitor(info: AgentInfo | null, now: number): Character | null {
+    const old = this.visitor;
+    if (old) for (const e of this.elevators) e.release(old.id, now);
+    this.visitor = null;
+    this.visitorIntent = { ...NO_INTENT };
+    if (!info) return null;
+    let appearance;
+    try {
+      appearance = { ...this.art.appearanceFromSeed(info.seed, { look: info.look, sub: false, parts: info.parts }), lanyard: VISITOR_LANYARD };
+    } catch {
+      return null;
+    }
+    const ch = new Character(info, appearance);
+    const el = this.elevators[0];
+    const spot = el ? this.spots.get(el.spotId) : undefined;
+    if (!el || !spot) return null;
+    ch.placeAtTile(spot.tx, spot.ty);
+    ch.x = spot.x;
+    ch.y = spot.y - 6;
+    ch.dir = 'down';
+    ch.alpha = 0;
+    ch.inside = true;
+    ch.arriving = true;
+    ch.hiddenUntil = el.reserveAppear(now);
+    ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
+    this.visitor = ch;
+    return ch;
+  }
+
+  /** O visitante está no elevador (chegando ou saindo): não anda nem sai de novo. */
+  get visitorBusy(): boolean {
+    const v = this.visitor;
+    if (!v || v.gone) return true;
+    return v.leaving || [v.step, ...v.queue].some((s) => s?.t === 'elevOut' || s?.t === 'elevIn');
+  }
+
+  /** Visita: o visitante anda até o tile (clique; o teclado cancela). */
+  visitorWalkTo(tx: number, ty: number, run = false): boolean {
+    const v = this.visitor;
+    if (!v || this.visitorBusy) return false;
+    v.queue.length = 0;
+    v.step = null;
+    v.queue.push({ t: 'go', tx, ty, run });
+    return true;
+  }
+
+  /** O elevador perto do visitante (a até EXIT_RADIUS tiles da frente), ou null: dali ele sai do prédio. */
+  visitorElevator(): Elevator | null {
+    const v = this.visitor;
+    if (!v || this.visitorBusy) return null;
+    const t = tileAt(v.x, v.y);
+    for (const e of this.elevators) {
+      const spot = this.spots.get(e.spotId);
+      if (spot && Math.hypot(spot.tx - t.x, spot.ty - t.y) <= EXIT_RADIUS) return e;
+    }
+    return null;
+  }
+
+  /** Visita: o visitante entra no elevador mais perto e some; `done` quando a porta fecha (a cena manda o `leave`). */
+  visitorExit(done: () => void): boolean {
+    const v = this.visitor;
+    if (!v || this.visitorBusy) return false;
+    const t = tileAt(v.x, v.y);
+    let best: { e: Elevator; d: number; tx: number; ty: number } | null = null;
+    for (const e of this.elevators) {
+      const spot = this.spots.get(e.spotId);
+      if (!spot) continue;
+      const d = Math.hypot(spot.tx - t.x, spot.ty - t.y);
+      if (!best || d < best.d) best = { e, d, tx: spot.tx, ty: spot.ty };
+    }
+    if (!best) return false;
+    v.queue.length = 0;
+    v.step = null;
+    v.leaving = true;
+    this.visitorIntent = { ...NO_INTENT };
+    v.queue.push({ t: 'go', tx: best.tx, ty: best.ty }, { t: 'elevIn', elev: best.e.index, phase: 0 }, { t: 'do', fn: done });
+    return true;
+  }
+
+  /**
+   * Luzes da visita (veja VisitLight): apagado, as salas sem ninguém escuras; discreto, as salas prontas acesas. Ao vivo,
+   * nada (quem chega acende, o último a sair apaga). `instant`: sem a transição (a entrada no prédio).
+   */
+  applyVisitLight(now: number, instant = false): void {
+    if (!this.visit || this.visitLight === 'live') return;
+    const at = instant ? now - 10_000 : now;
+    for (const room of this.rooms.values()) {
+      if (!room.present || room.ghost) continue;
+      if (this.visitLight === 'away') {
+        if (room.lightOn && this.occupants(room) === 0 && !this.switchClaimValid(room)) room.setLight(false, at);
+      } else if (!room.lightOn && room.phase === 'ready') room.setLight(true, at);
+    }
+  }
+
+  /** Visita: o teclado anda livre (com colisão); senão, o passo da fila (elevador, caminho do clique). */
+  private runVisitor(v: Character, dt: number, now: number): void {
+    v.animT += dt * 1000;
+    if (v.icon && now >= v.iconUntil) v.icon = null;
+    const intent = this.visitorIntent;
+    const busy = this.visitorBusy;
+    if (!busy && (intent.dx || intent.dy)) {
+      // o teclado manda: esquece o caminho do clique
+      v.queue.length = 0;
+      v.step = null;
+      const r = stepFree(this.building.grid, { x: v.x, y: v.y, dir: v.dir }, intent, (intent.run ? RUN_SPEED : WALK_SPEED) * dt);
+      v.x = r.x;
+      v.y = r.y;
+      v.dir = r.dir;
+      const t = tileAt(v.x, v.y);
+      v.tx = t.x;
+      v.ty = t.y;
+      v.setPose(r.moved ? (intent.run ? 'run' : 'walk') : 'stand');
+      return;
+    }
+    if (!v.step) {
+      v.step = v.queue.shift() ?? null;
+      v.stepT = 0;
+      v.stepStarted = false;
+    }
+    if (v.step) {
+      const done = this.runStep(v, v.step, dt, now);
+      v.stepT += dt * 1000;
+      if (done) v.step = null;
+      if (v.arriving && !v.step && !v.queue.length) v.arriving = false;
+      return;
+    }
+    v.setPose('stand');
+  }
+
   // =================================================================== aba oculta
 
   /** Avança tudo instantaneamente para os destinos (usado ao voltar de uma aba oculta). */
@@ -1693,6 +2055,7 @@ export class Sim {
     }
     this.updateRooms(now);
     for (const e of this.elevators) e.reset();
+    this.entrance.reset();
     this.machineUntil.clear();
     this.social.reset(now);
     for (const ch of [...this.chars.values()]) {
@@ -1736,6 +2099,28 @@ export class Sim {
       room.switchClaim = null;
     }
     this.stallBusy.clear();
+    // o visitante termina o que fazia: chega ao hall ou, saindo, entra no elevador (e a saída acontece)
+    const v = this.visitor;
+    if (v) {
+      for (let guard = 0; guard < 10; guard++) {
+        if (!v.step) v.step = v.queue.shift() ?? null;
+        if (!v.step) break;
+        const s = v.step;
+        v.step = null;
+        if (s.t === 'elevIn') {
+          v.inside = true;
+          v.alpha = 0;
+        } else this.finishStep(v, s, now);
+      }
+      if (!v.leaving) {
+        v.alpha = 1;
+        v.inside = false;
+        v.arriving = false;
+        v.hiddenUntil = 0;
+        v.setPose('stand');
+      }
+    }
+    if (this.visit) this.applyVisitLight(now);
   }
 
   private finishStep(ch: Character, s: Step, now: number): void {
@@ -1778,6 +2163,13 @@ export class Sim {
         if (spot) ch.placeAtTile(spot.tx, spot.ty);
         break;
       }
+      case 'car':
+        if (s.phase === 0 && ch.mode === 'leave') ch.gone = true;
+        this.street.cancel(ch.id, now);
+        this.entrance.release(ch.id, now);
+        this.carWalk.delete(ch.id);
+        ch.placeAtTile(1, ENTRANCE_ROW);
+        break;
       case 'do':
         s.fn();
         break;

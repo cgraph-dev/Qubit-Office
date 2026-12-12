@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.8] — 2026-12-12
+
+- Updated Qubit Office to Habblaud 1.0.8, preserving the Qubit adapter, shared approvals and dashboard launcher. See [upstream changelog](UPSTREAM-CHANGELOG.md).
+
 ## 0.11.0 — Qubit Office rebrand
 
 Qubit Office is a standalone, rebranded build of Habblaud

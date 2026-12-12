@@ -5,32 +5,72 @@ import { TILE, type ArtModule } from '../art/api';
 import type { OfficeStore } from '../net/store';
 import { DEFAULT_WORLD_OPTIONS, seasonalThemeFor, type Selection, type SocialEvent, type SoundCue, type WorldApi, type WorldOptions, type WorldPlayback } from './api';
 import { loadWorldAssets, type WorldAssets } from './assets';
-import { Camera, overviewFrame } from './camera';
+import { Camera, overviewFrame, renderDpr } from './camera';
 import { createDebug, type WorldDebug } from './debug';
 import { BUILDING_H, COL_W } from './constants';
+import { RECEPTION_ID } from './layout/core';
 import { inRect } from './layout/geometry';
 import { attachInput, type Hit } from './input';
+import type { AgentInfo } from '../../../shared/types';
 import { rebaseSnapshot } from './playback';
+import { onlyProject } from '../../../shared/projects';
 import { Overlay } from './render/overlay';
 import { Renderer } from './render/renderer';
-import { Sim } from './sim/sim';
+import { Sim, type VisitLight } from './sim/sim';
+import { NO_INTENT, VISITOR_ID, visitorInfo, type VisitorIntent } from './sim/visitor';
 import { SoundCues } from './sound-cues';
+import { ACTIVE_GRACE_MS, frameCapFor, sleepsBetweenFrames } from './pacing';
 
 export * from './api';
 export type { WorldDebug } from './debug';
 
 const art: ArtModule = artModule;
 
-export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): WorldApi & { debug: WorldDebug } {
+/** O que a cena Visita usa do mundo dela (createWorld com `visit: true`). */
+export interface VisitWorld {
+  /** O meu personagem entra pelo elevador (null tira). */
+  setVisitor(me: { name: string; look: 'f' | 'm'; parts?: AgentInfo['parts'] } | null): void;
+  /** O teclado: para onde o visitante anda. */
+  setIntent(intent: VisitorIntent): void;
+  /** Luzes do prédio (apagado, discreto, ao vivo). */
+  setLight(mode: VisitLight): void;
+  /** Perto de um elevador, livre para sair? */
+  atExit(): boolean;
+  /** Anda até o elevador mais perto, entra e some; `done` quando a porta fecha. */
+  exit(done: () => void): boolean;
+  /** Posição do visitante na tela (px CSS), para a dica "Sair (E)"; null fora da tela ou sem visitante. */
+  visitorScreen(): { x: number; y: number } | null;
+  /** O quadro da parede da recepção na tela (px CSS): o lugar do quadro de carimbos da portaria; null fora da tela. */
+  boardScreen(): { x: number; y: number; w: number; h: number } | null;
+}
+
+export interface CreateWorldOptions {
+  /**
+   * Visita a um prédio do mundo (cena Visita): `Sim` sem nada que dependa do tempo do status (SimMode.visit), o
+   * visitante andando com o teclado e o clique (a câmera o segue) e as carteiras da vida social na chave `world:`.
+   */
+  visit?: boolean;
+}
+
+export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: CreateWorldOptions = {}): WorldApi & { debug: WorldDebug; visit: VisitWorld } {
   let options: WorldOptions = { ...DEFAULT_WORLD_OPTIONS };
+  const visitMode = !!o.visit;
   const camera = new Camera();
   // Simulação e desenho são recriados quando o timelapse entra, pula ou sai (rebuild).
-  let sim = new Sim(art, () => options);
+  let sim = new Sim(art, () => options, undefined, { visit: visitMode, cars: !visitMode });
   let renderer = new Renderer(canvas, art, sim, camera);
-  let overlay = new Overlay(renderer.ctx, sim, renderer, camera);
+  /** Canvas da tela: sempre na densidade real (textos nítidos). */
+  const view = renderer.ctx;
+  /** Economia de energia: o mundo é desenhado neste canvas em 1× e ampliado no da tela (null fora da economia). */
+  let scene: HTMLCanvasElement | null = null;
+  /** Densidade do canvas da tela (a real, de 1 a 3). */
+  let viewDpr = 1;
+  let overlay = new Overlay(view, sim, renderer, camera);
   let assets: WorldAssets | null = null;
   /** Timelapse ligado: relógio próprio do mundo (`worldNow`), acelerado pelo fator de animação. */
   let playback: WorldPlayback | null = null;
+  /** Prédio aberto pela cidade dos projetos (raiz do projeto); null = o escritório com todos. */
+  let project: string | null = null;
   let worldNow = 0;
   const selectCbs = new Set<(s: Selection) => void>();
   const hoverCbs = new Set<(id: string | null) => void>();
@@ -42,8 +82,19 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
   let hover: string | null = null;
   let mouse: { x: number; y: number } | null = null;
   let raf = 0;
+  /** Próximo quadro agendado num setTimeout (ritmo abaixo de 30 qps); 0 = nenhum. */
+  let timer: ReturnType<typeof setTimeout> | 0 = 0;
   let lastTs = 0;
   let hiddenAt = 0;
+  /** Escritório fora da tela (cidade aberta): sem laço de desenho nem teclado da câmera. */
+  let suspended = false;
+  let suspendedAt = 0;
+  /** Limite pedido pela interface (0 = nenhum); o laço ainda aplica o ritmo de escritório parado (pacing.ts). */
+  let frameCap = 0;
+  /** Última entrada do usuário no escritório (performance.now()): o laço segue a 60 qps por ACTIVE_GRACE_MS. */
+  let lastInputAt = 0;
+  /** A câmera se mexeu no último quadro desenhado (animação, seguir, arrastar, pinça). */
+  let cameraMoved = false;
   let userMoved = false;
   let framed = false;
   let lastCols = -1;
@@ -52,15 +103,27 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
   // ------------------------------------------------------------------ tamanho/DPR
 
   const resize = () => {
-    const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    viewDpr = renderDpr(window.devicePixelRatio, false);
+    const dpr = renderDpr(window.devicePixelRatio, !!options.powerSave, camera.zoom);
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
-    const pw = Math.floor(w * dpr);
-    const ph = Math.floor(h * dpr);
+    const pw = Math.floor(w * viewDpr);
+    const ph = Math.floor(h * viewDpr);
     if (canvas.width !== pw || canvas.height !== ph) {
       canvas.width = pw;
       canvas.height = ph;
     }
+    // economia: cenário num canvas à parte só quando a densidade dele fica abaixo da tela (senão desenha direto)
+    if (dpr < viewDpr) {
+      scene ??= document.createElement('canvas');
+      const sw = Math.floor(w * dpr);
+      const sh = Math.floor(h * dpr);
+      if (scene.width !== sw || scene.height !== sh) {
+        scene.width = sw;
+        scene.height = sh;
+      }
+    } else scene = null;
+    renderer.setTarget(scene ?? canvas);
     camera.setView(w, h, dpr);
     updateBounds();
   };
@@ -118,7 +181,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
   };
 
   const focusAgent = (id: string, opts: { follow?: boolean } = {}) => {
-    const ch = sim.chars.get(id);
+    const ch = sim.person(id);
     if (!ch) return;
     userMoved = true;
     const zoom = Math.max(camera.zoom, camera.snapZoom(3));
@@ -153,7 +216,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
     let bestDepth = -Infinity;
     const slack = Math.max(1, 3 / camera.zoom);
     for (const [id, h] of renderer.heads) {
-      if (!h.visible) continue;
+      if (!h.visible || id === VISITOR_ID) continue;
       if (w.x < h.bx - slack || w.x > h.bx + h.bw + slack || w.y < h.by - slack || w.y > h.by + h.bh + slack) continue;
       if (h.depth > bestDepth) {
         bestDepth = h.depth;
@@ -174,9 +237,22 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
     hoverCbs.forEach((cb) => cb(id));
   };
 
+  /** Visita: um toque no chão leva o visitante até lá (num agente, abre o cartão dele). */
+  const visitClick = (hit: Hit, at: { x: number; y: number }) => {
+    if (hit?.type === 'agent') return setSelection(hit);
+    setSelection(null);
+    const w = camera.screenToWorld(at.x, at.y);
+    if (sim.visitorWalkTo(Math.floor(w.x / TILE), Math.floor(w.y / TILE))) followVisitor();
+  };
+  const followVisitor = () => {
+    if (!sim.visitor) return;
+    userMoved = true;
+    camera.follow = VISITOR_ID;
+  };
+
   const detachInput = attachInput(canvas, camera, {
     pick,
-    click: (hit) => setSelection(hit),
+    click: (hit, at) => (visitMode ? visitClick(hit, at) : setSelection(hit)),
     doubleClick: (hit) => {
       if (hit?.type === 'agent') {
         setSelection(hit);
@@ -189,18 +265,31 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
     },
     interact: () => {
       userMoved = true;
+      lastInputAt = performance.now();
+      wake();
       camera.follow = null;
       camera.stop();
     },
     overview: () => overview(true),
     zoomStep,
+    active: () => !suspended,
+    keys: () => !visitMode,
   });
+
+  // Arrasto, pinça e hover não passam por interact() a cada movimento: o laço fica a 60 qps enquanto houver entrada.
+  const markInput = () => {
+    lastInputAt = performance.now();
+    wake();
+  };
+  canvas.addEventListener('pointermove', markInput, { signal: abort.signal, passive: true });
+  canvas.addEventListener('pointerdown', markInput, { signal: abort.signal, passive: true });
 
   // ------------------------------------------------------------------ dados
 
   const onSnapshot = () => {
-    const snap = store.snapshot;
-    if (!snap) return;
+    const full = store.snapshot;
+    if (!full) return;
+    const snap = project ? onlyProject(full, project) : full;
     try {
       // No timelapse, os horários do snapshot vão para o relógio do mundo (world/playback.ts).
       if (playback) sim.applySnapshot(rebaseSnapshot(snap, worldNow - snap.serverTime), worldNow);
@@ -223,10 +312,37 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
 
   // ------------------------------------------------------------------ laço
 
-  const loop = (ts: number) => {
+  /** Agenda o próximo quadro: abaixo de 30 qps dorme num timer e só então pede o rAF (alinhado à tela). */
+  const schedule = (cap: number) => {
+    if (sleepsBetweenFrames(cap)) {
+      timer = setTimeout(() => {
+        timer = 0;
+        raf = requestAnimationFrame(loop);
+      }, Math.max(0, 1000 / cap - 1000 / 60));
+    } else raf = requestAnimationFrame(loop);
+  };
+  /** Entrada do usuário com o laço dormindo no timer: desenha já, sem esperar até 200 ms. */
+  const wake = () => {
+    if (!timer || suspended) return;
+    clearTimeout(timer);
+    timer = 0;
     raf = requestAnimationFrame(loop);
+  };
+
+  const loop = (ts: number) => {
+    const cap = frameCapFor({
+      uiCap: frameCap,
+      active: cameraMoved || camera.animating || !!playback || performance.now() - lastInputAt < ACTIVE_GRACE_MS,
+      focused: document.hasFocus(),
+      powerSave: !!options.powerSave,
+      motion: renderer.motion,
+    });
+    schedule(cap);
+    // 2 ms de folga: com 30 qps num monitor de 60 Hz, o quadro de 33,3 ms não pode cair para o seguinte.
+    if (cap && !sleepsBetweenFrames(cap) && lastTs && ts - lastTs < 1000 / cap - 2) return;
     const real = Date.now();
-    const realDt = lastTs ? Math.min(0.1, Math.max(0, (ts - lastTs) / 1000)) : 1 / 60;
+    // até 0,25 s: a 5 qps (economia sem foco) o quadro dura 0,2 s e a simulação não pode andar mais devagar
+    const realDt = lastTs ? Math.min(0.25, Math.max(0, (ts - lastTs) / 1000)) : 1 / 60;
     lastTs = ts;
     // Timelapse: simulação e desenho no relógio do mundo (acelerado ou parado); a câmera segue no tempo real.
     const k = playback ? Math.max(0, playback.scale()) : 1;
@@ -234,8 +350,9 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
     if (playback) worldNow += dt * 1000;
     const now = playback ? worldNow : real;
     try {
-      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
-      if (canvas.clientWidth !== camera.viewW || canvas.clientHeight !== camera.viewH || dpr !== camera.dpr) resize();
+      const dpr = renderDpr(window.devicePixelRatio, !!options.powerSave, camera.zoom);
+      const devDpr = renderDpr(window.devicePixelRatio, false);
+      if (canvas.clientWidth !== camera.viewW || canvas.clientHeight !== camera.viewH || dpr !== camera.dpr || devDpr !== viewDpr) resize();
       sim.update(dt, now);
       // partidas e apostas resolvidas: para o feed (as do timelapse são encenação do passado: ficam fora)
       const events = sim.social.events;
@@ -252,11 +369,24 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
           framed = true;
         } else if (!userMoved) overview(true);
       }
-      const followCh = camera.follow ? sim.chars.get(camera.follow) : undefined;
+      // visita: andando pelo teclado, a câmera vai junto
+      if (visitMode && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== VISITOR_ID) followVisitor();
+      const followCh = camera.follow ? sim.person(camera.follow) : undefined;
       if (camera.follow && !followCh) camera.follow = null;
+      const cx = camera.x;
+      const cy = camera.y;
+      const cz = camera.zoom;
       camera.update(real, followCh ? camera.centerFor(followCh.x, followCh.y - 12, camera.zoom) : null, realDt);
+      // seguir alguém andando ou a câmera deslizando: 30 qps aí viraria tranco
+      cameraMoved = Math.abs(camera.x - cx) + Math.abs(camera.y - cy) > 0.01 || Math.abs(camera.zoom - cz) > 1e-4;
       renderer.frame(now, dt, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover });
-      overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover });
+      if (scene) {
+        // economia: o mundo (1×) é ampliado sem suavizar; os textos vêm depois, na densidade da tela
+        view.setTransform(1, 0, 0, 1, 0, 0);
+        view.imageSmoothingEnabled = false;
+        view.drawImage(scene, 0, 0, canvas.width, canvas.height);
+      }
+      overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover }, viewDpr);
       renderer.pruneHeads();
       // No timelapse o mundo fica mudo: o teclado e o elevador em alta velocidade só fariam barulho.
       if (soundCbs.size && !playback) cues.update(now, (c) => soundCbs.forEach((cb) => cb(c)));
@@ -273,6 +403,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
   };
 
   const onVisibility = () => {
+    if (suspended) return;
     if (document.hidden) {
       hiddenAt = Date.now();
       return;
@@ -320,14 +451,14 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
   const rebuild = () => {
     // As carteiras ao vivo gravam a cada 5 s: não perde o que mudou desde a última vez (no replay, não grava nada).
     sim.social.wallets.save(Date.now());
-    sim = new Sim(art, () => options, playback ? null : undefined);
-    renderer = new Renderer(canvas, art, sim, camera);
+    sim = new Sim(art, () => options, playback ? null : undefined, { visit: visitMode, cars: !visitMode });
+    renderer = new Renderer(scene ?? canvas, art, sim, camera);
     if (assets) renderer.setAssets(assets);
     if (playback) {
       const p = playback;
       renderer.clock = () => p.clock();
     }
-    overlay = new Overlay(renderer.ctx, sim, renderer, camera);
+    overlay = new Overlay(view, sim, renderer, camera);
     debug = createDebug(sim, renderer, camera, markMoved);
     cues = new SoundCues(sim, camera);
     lastCols = -1;
@@ -362,8 +493,16 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
     },
     getOptions: () => ({ ...options }),
     setOptions: (o) => {
+      const wasPowerSave = !!options.powerSave;
       options = { ...options, ...o };
       if (o.followSelected !== undefined) camera.follow = o.followSelected && selection?.type === 'agent' ? selection.id : null;
+      // nova densidade: o zoom atual pode não ser mais um nível nítido
+      if (!!options.powerSave !== wasPowerSave && framed) {
+        resize();
+        if (userMoved) camera.zoomAt(camera.snapZoom(camera.zoom), camera.viewW / 2, camera.viewH / 2, Date.now(), true);
+        else overview(true);
+      }
+      wake();
     },
     setViewInsets: (ins) => {
       const v = (n: number | undefined, cur: number) => (typeof n === 'number' && Number.isFinite(n) ? Math.max(0, n) : cur);
@@ -380,6 +519,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
       return p;
     },
     social: (id) => sim.social.info(id),
+    setDismissed: (ids) => sim.setDismissed(ids),
     onRoomContextMenu: (cb) => {
       roomMenuCbs.add(cb);
       return () => void roomMenuCbs.delete(cb);
@@ -393,12 +533,48 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
       worldNow = p ? p.clock() : 0;
       rebuild();
     },
+    getProject: () => project,
+    setProject: (root) => {
+      if (root === project) return;
+      project = root;
+      // recomeça do zero, como no timelapse: quem é do prédio já aparece no lugar, sem desfile de saída
+      rebuild();
+      onSnapshot();
+      overview(false);
+    },
     onSound: (cb) => {
       soundCbs.add(cb);
       return () => void soundCbs.delete(cb);
     },
+    setSuspended: (on) => {
+      if (on === suspended) return;
+      suspended = on;
+      if (on) {
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+        timer = 0;
+        suspendedAt = Date.now();
+        setHover(null);
+        mouse = null;
+        return;
+      }
+      lastTs = 0;
+      if (suspendedAt && Date.now() - suspendedAt > 5000) sim.fastForward(playback ? worldNow : Date.now());
+      suspendedAt = 0;
+      hiddenAt = 0;
+      clearTimeout(timer);
+      timer = 0;
+      raf = requestAnimationFrame(loop);
+    },
+    setFrameCap: (fps) => {
+      const next = Math.max(0, fps);
+      if (next === frameCap) return;
+      frameCap = next;
+      wake();
+    },
     destroy: () => {
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
       abort.abort();
       offSnapshot();
       detachInput();
@@ -412,6 +588,41 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore): Worl
     },
     get debug() {
       return debug;
+    },
+    visit: {
+      setVisitor: (me) => {
+        if (!visitMode) return;
+        sim.setVisitor(me ? visitorInfo(me, Date.now()) : null, Date.now());
+      },
+      setIntent: (intent) => {
+        sim.visitorIntent = visitMode ? { ...intent } : { ...NO_INTENT };
+      },
+      setLight: (mode) => {
+        if (!visitMode || sim.visitLight === mode) return;
+        sim.visitLight = mode;
+        sim.applyVisitLight(Date.now());
+      },
+      atExit: () => visitMode && !!sim.visitorElevator(),
+      exit: (done) => {
+        if (!visitMode || !sim.visitorExit(done)) return false;
+        followVisitor();
+        return true;
+      },
+      visitorScreen: () => {
+        const h = renderer.heads.get(VISITOR_ID);
+        if (!h || !h.visible) return null;
+        const p = camera.worldToScreen(h.x, h.y - 2);
+        if (p.x < 0 || p.y < 0 || p.x > camera.viewW || p.y > camera.viewH) return null;
+        return p;
+      },
+      boardScreen: () => {
+        const r = visitMode ? renderer.paintingRect(RECEPTION_ID) : null;
+        if (!r) return null;
+        const a = camera.worldToScreen(r.x, r.y);
+        const b = camera.worldToScreen(r.x + r.w, r.y + r.h);
+        if (b.x < 0 || b.y < 0 || a.x > camera.viewW || a.y > camera.viewH) return null;
+        return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+      },
     },
   };
 }

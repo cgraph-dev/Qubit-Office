@@ -1,9 +1,8 @@
-# Qubit Office — integration plan
+# Qubit Office — integration guide
 
-**Status:** rebranded standalone app. The full Habblaud tree at the pinned commit is kept
-1:1 in behaviour, with the product surfaces and identity rebranded to Qubit Office. Qubit
-support is an **additional source**, not a replacement for Habblaud's Claude Code/Codex
-paths.
+Qubit Office includes Habblaud 1.0.8 and adds Qubit alongside Claude Code, Codex,
+Grok Build, OpenCode and the external event source. See [provenance](PROVENANCE.md)
+for the upstream commit and local changes.
 
 ## What this app is
 
@@ -33,8 +32,8 @@ rebrand. The app is a new standalone product, so there is no compatibility alias
 ## Confirmed decisions
 
 1. Repo: `cgraph-dev/Qubit-Office`, public.
-2. Baseline: clean upstream Habblaud at `4ccce2537472fe5a8d432f06974494d2e778ff15`;
-   local 2Five/Sakuga/theme work is ported later as an optional branch/theme.
+2. Current upstream: Habblaud 1.0.8 at `3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587`.
+   Local themes and animation work can be developed separately.
 3. Service: systemd user unit (`qubit-office.service`) by default; Docker optional;
    default port 4747.
 4. Rebrand: product text/marks/logo; keep Habblaud's MIT art and attribution; exclude
