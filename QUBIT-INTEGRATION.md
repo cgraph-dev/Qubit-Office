@@ -10,8 +10,7 @@ A standalone pixel-art office for agents. It runs as its own app on its own port
 (default 4747) and keeps Habblaud's behaviour: it reads Claude Code sessions and Codex
 events, and exposes the same UI and server features.
 
-Qubit is added later as a third **source**, alongside Claude Code and Codex. The app does
-not have a "Qubit mode" that disables the upstream sources.
+Connecting Qubit adds it as another source alongside the other enabled sources.
 
 The Qubit dashboard becomes a **launcher** for this app, not an iframe host: the sidebar
 link checks `GET /health` and opens the configured `office.url` in a new tab.
@@ -23,8 +22,8 @@ link checks `GET /health` and opens the configured `office.url` in a new tab.
 | `QUBIT_OFFICE_PORT` | `4747` | Listening port. |
 | `QUBIT_OFFICE_HOST` | `127.0.0.1` | Bind address. Keep loopback unless you have a network plan. |
 
-`GET /health` is the launcher probe: `{ok, name, version, sources}`. It reads no store and
-carries no secret. `GET /api/health` keeps the upstream payload.
+`GET /health` is the lightweight launcher probe and returns `{ok, name, version}`.
+For source status and available Office features, use `GET /api/health`.
 
 The upstream `HABBLAUD_*` variables were renamed to `QUBIT_OFFICE_*` as part of the
 rebrand. The app is a new standalone product, so there is no compatibility alias layer.
@@ -51,8 +50,12 @@ npm run build
 npm start
 ```
 
-Open [Qubit Office](http://127.0.0.1:4747/). Existing Claude Code and Codex sessions
-are discovered from local files. Leave the Qubit connection variables unset.
+Open [Qubit Office](http://127.0.0.1:4747/) and check
+[`/health`](http://127.0.0.1:4747/health). Office can open with an empty workspace.
+Existing Claude Code and Codex sessions are discovered from local files when present.
+Leave the Qubit connection variables unset for Office-only operation. To keep it
+standalone when a local Qubit dashboard is also running, start Office with
+`QUBIT_OFFICE_DISCOVERY=0`.
 
 | Source | Automatic discovery | Optional setup |
 | --- | --- | --- |
@@ -75,8 +78,10 @@ Both services use `${XDG_RUNTIME_DIR}/qubit-office-bridge`, or
 `${XDG_STATE_HOME}/qubit-office-bridge` and then `~/.local/state/qubit-office-bridge`
 when the earlier variables are unset. Both services must see the same directory.
 Discovery requires a loopback listener and host Node mode. The local socket and
-registration are private to the user. For Docker, Windows, or separate service
-environments, use the manual connection where the Office server can reach Qubit.
+registration are private to the user. Use host Node mode for the Qubit adapter.
+The stock Docker deployment supports Office on its own. For Windows or services
+with different runtime directories, use the manual connection with both apps
+listening on loopback.
 
 ### Manual connection
 
@@ -105,6 +110,7 @@ environments, use the manual connection where the Office server can reach Qubit.
 
    Keep both listeners on loopback. The Qubit source requires Office's optional remote
    listener to be disabled. Keep the token out of URLs and the repository.
+
 ### Use Qubit agents in Office
 
 When Qubit is missing or stopped, its Office header card offers **How to connect Qubit**.

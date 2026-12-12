@@ -134,7 +134,9 @@ shrinks on its own.
 
 - **macOS**, **Linux** or **Windows 10/11** (Windows Terminal or PowerShell; Git for Windows is used by the statusline
   tap and, if installed, provides the `openssl` for remote access).
-- **[Claude Code](https://code.claude.com)** installed, with one or more accounts (2.1.287 or newer for the mod).
+- An agent source is optional. To follow Claude Code sessions, use a local
+  [Claude Code](https://code.claude.com) account (2.1.287 or newer for the optional mod).
+  To follow Codex sessions, use a local Codex account. Qubit setup is separate.
 - **Node.js 22.12+** and **npm** (developed with Node 24; Docker already uses Node 24).
 - **Docker Desktop** (or Docker Engine with Compose v2), if you're going to run it in a container.
 
@@ -142,23 +144,24 @@ shrinks on its own.
 
 ```bash
 git clone https://github.com/cgraph-dev/Qubit-Office.git
-cd qubit-office
-npm install
+cd Qubit-Office
+npm ci
 ```
 
-> `npm install` only downloads build tools (Vite, TypeScript, tsx…). The Qubit Office server has no
-> runtime dependencies: it only uses Node's built-in modules.
+The build uses the checked-in dependency lockfile. The packaged server starts with Node's
+built-in modules. Interactive terminal support can use optional dependencies in Node mode.
 
 ### 2. Start Qubit Office
 
 **Option A — Docker (recommended for keeping it always on)**
 
 ```bash
-npm run docker:up
+npm run docker:up -- --no-mod
 ```
 
 The script detects your Claude Code accounts, mounts only the folders it needs (read-only), builds
 the image and starts the container — which restarts on its own along with Docker. Open **http://localhost:4747**.
+Omit `--no-mod` to let the installer configure the Claude Code mod as part of setup.
 
 **Option B — Node, without Docker**
 
@@ -169,9 +172,9 @@ npm start
 
 Open **http://localhost:4747**. For development, use `npm run dev` (server + Vite with hot reload).
 
-Now open Claude Code in any project and watch your agent arrive by elevator. 🎉
+Start a session in one of your configured agent sources to see activity in Office.
 
-Qubit Office can run on its own with Claude Code and Codex. If you also use Qubit,
+Qubit Office can run on its own with Claude Code and Codex. If you also use Qubit, choose Node mode and
 follow the [optional Qubit connection tutorial](QUBIT-INTEGRATION.md#connect-a-local-qubit-profile).
 
 ### 3. Install the Qubit Office mod in Claude Code (recommended)
@@ -361,7 +364,8 @@ Then run `wsl --shutdown` in Windows.
 
 > **Linger:** a user service stops when your last session closes. For it to start at boot and stay up without a login, run `loginctl enable-linger $USER` yourself (the installer only prints the hint).
 
-**After `git pull`:** the service keeps running the old `dist/`. Run `npm install`, `npm run build` and `systemctl --user restart qubit-office`.
+**After `git pull`:** rebuild the installed app with `npm ci` and `npm run build`, then run
+`systemctl --user restart qubit-office`. Open the Office address and check its `/health` endpoint.
 
 ### Updating
 
