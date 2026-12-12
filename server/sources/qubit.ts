@@ -104,6 +104,11 @@ export class QubitSource implements AgentSource {
     return { status: response.status, data: await response.json() };
   }
 
+  async preview(agentId: string): Promise<string> {
+    const { text } = await this.request<{ text: string }>(`agents/${this.seatId(agentId)}/preview`);
+    return typeof text === 'string' ? maskSecrets(text) : '';
+  }
+
   async transcript(agentId: string): Promise<TerminalInit> {
     const chat = this.office.detail(agentId)?.agent;
     if (!this.connection || chat?.provider !== 'qubit'

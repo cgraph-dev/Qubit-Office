@@ -686,6 +686,7 @@ export class TerminalPanel implements UiComponent, TerminalControl {
   private note: HTMLElement;
   private placeholder: HTMLElement;
   private newBtn: HTMLButtonElement;
+  private readonly streamPreview = h('p', { class: 'ui-term__stream-preview', hidden: true, attrs: { 'aria-label': 'Partial reply' } });
   private status: HTMLElement;
   private glyph: HTMLElement;
   private statusText: HTMLElement;
@@ -789,7 +790,7 @@ export class TerminalPanel implements UiComponent, TerminalControl {
     this.note = h('p', { class: 'ui-term__note', text: tr('Conversa anterior não carregada'), hidden: true });
     this.list = h('div', { class: 'ui-term__list' });
     this.placeholder = h('p', { class: 'ui-term__placeholder' });
-    this.scroll = h('div', { class: 'ui-term__scroll', tabIndex: 0, attrs: { 'aria-label': tr('Conversa da sessão') } }, this.note, this.list, this.placeholder);
+    this.scroll = h('div', { class: 'ui-term__scroll', tabIndex: 0, attrs: { 'aria-label': tr('Conversa da sessão') } }, this.note, this.list, this.placeholder, this.streamPreview);
     this.scroll.addEventListener('scroll', () => this.onScroll(), { passive: true });
     this.newBtn = h('button', { class: 'ui-term__new', type: 'button', hidden: true, on: { click: () => this.jumpToEnd() } });
 
@@ -1023,8 +1024,14 @@ export class TerminalPanel implements UiComponent, TerminalControl {
       const entries = parseAppend((ev as MessageEvent).data);
       if (entries.length) this.ingest(entries, false);
     });
+    es.addEventListener('preview', (ev) => {
+      if (this.source !== es) return;
+      const preview = parseJson((ev as MessageEvent).data);
+      if (typeof preview === 'string') this.showPreview(preview);
+    });
     es.addEventListener('error', () => {
       if (this.source !== es) return;
+      this.showPreview('');
       // Fechado = o servidor recusou (403/404/429) ou o navegador desistiu; senão, ele mesmo tenta reconectar.
       if (es.readyState === ES_CLOSED) {
         es.close();
@@ -1041,9 +1048,19 @@ export class TerminalPanel implements UiComponent, TerminalControl {
   private disconnect(): void {
     this.source?.close();
     this.source = null;
+    this.showPreview('');
+  }
+
+  private showPreview(text: string): void {
+    const changedVisibility = this.streamPreview.hidden !== !text;
+    setText(this.streamPreview, text);
+    setHidden(this.streamPreview, !text);
+    if (changedVisibility) this.renderState();
+    if (text && this.follow) this.scrollToEnd();
   }
 
   private onInit(data: TerminalInit): void {
+    this.showPreview('');
     // Reconexão com o usuário lendo lá em cima: tenta manter a mesma entrada no mesmo lugar.
     const anchor = this.follow ? null : this.captureAnchor();
     this.clear();
@@ -1426,7 +1443,7 @@ export class TerminalPanel implements UiComponent, TerminalControl {
     setHidden(this.note, !(this.loaded && this.truncated));
     const empty = this.rows.size === 0;
     const filteredOut = !empty && this.visibleRows === 0;
-    setHidden(this.placeholder, !(empty || filteredOut) || this.conn === 'failed');
+    setHidden(this.placeholder, !this.streamPreview.hidden || !(empty || filteredOut) || this.conn === 'failed');
     if (filteredOut) setText(this.placeholder, tr('Nada para mostrar com este filtro.'));
     else if (empty) setText(this.placeholder, !this.loaded ? tr('Abrindo o terminal…') : this.session ? tr('Nenhuma mensagem nesta sessão.') : tr('Nenhuma mensagem nesta sessão ainda.'));
     this.renderNewButton();

@@ -11861,3 +11861,9 @@ html.is-replay #world {
 .ui-msg__run {
   margin-top: 6px;
 }
+
+.ui-term__stream-preview {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

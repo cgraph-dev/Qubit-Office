@@ -66,6 +66,7 @@ export interface TerminalOptions {
 interface PollResult {
   init?: TerminalInit;
   append?: TerminalEntry[];
+  preview?: string;
   stop?: boolean;
 }
 
@@ -246,21 +247,45 @@ export class TerminalStreams {
     void this.serve(req, res, streamId, new TranscriptSource(streamId, path, o, this.sessionPollMs));
   }
 
-  attachQubit(req: IncomingMessage, res: ServerResponse, id: string, read: () => Promise<TerminalInit>): void {
+  attachQubit(req: IncomingMessage, res: ServerResponse, id: string, read: () => Promise<TerminalInit>,
+              readPreview?: () => Promise<string>): void {
     let previous = '';
+    let preview = '';
+    let nextHistoryRead = 0;
+    const historyInterval = this.sessionPollMs;
+    const history = async () => {
+      const init = await read();
+      nextHistoryRead = Date.now() + historyInterval;
+      return init;
+    };
     void this.serve(req, res, id, {
-      intervalMs: this.sessionPollMs,
+      intervalMs: readPreview ? Math.min(500, historyInterval) : historyInterval,
       async load() {
-        const init = await read();
+        const init = await history();
         previous = JSON.stringify(init);
         return init;
       },
       async poll() {
-        const init = await read();
-        const current = JSON.stringify(init);
-        if (current === previous) return {};
-        previous = current;
-        return { init };
+        const currentPreview = readPreview ? await readPreview().catch(() => undefined) : undefined;
+        const changed = currentPreview !== undefined && currentPreview !== preview;
+        const ended = preview !== '' && currentPreview === '';
+        const result: PollResult = {};
+        if (ended || Date.now() >= nextHistoryRead) {
+          const init = await history();
+          const current = JSON.stringify(init);
+          if (current !== previous) {
+            previous = current;
+            result.init = init;
+          }
+        }
+        if (changed) {
+          preview = currentPreview;
+          result.preview = preview;
+        } else if (result.init && preview) {
+          // A replacement snapshot clears the old UI. Restore the live preview.
+          result.preview = preview;
+        }
+        return result;
       },
     });
   }
@@ -341,6 +366,7 @@ export class TerminalStreams {
     if (!this.streams.has(s)) return;
     if (r.init) this.write(s, frame('init', r.init));
     if (r.append?.length) this.write(s, frame('append', r.append));
+    if (r.preview !== undefined) this.write(s, frame('preview', r.preview));
     // O agente sumiu (demo desligado ou sessão simulada encerrada): o stream fica aberto só com pings.
     if (r.stop && s.timer) {
       clearInterval(s.timer);

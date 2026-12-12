@@ -122,7 +122,11 @@ interface Served {
   close: () => Promise<void>;
 }
 
-async function serve(opts: { terminal?: boolean; streams?: Partial<TerminalOptions> } = {}): Promise<Served> {
+async function serve(opts: {
+  terminal?: boolean;
+  streams?: Partial<TerminalOptions>;
+  qubit?: { read: () => Promise<TerminalInit>; preview: () => Promise<string> };
+} = {}): Promise<Served> {
   const tmp = tempDir();
   const terminal = opts.terminal ?? true;
   const office = new Office({
@@ -142,6 +146,10 @@ async function serve(opts: { terminal?: boolean; streams?: Partial<TerminalOptio
   const guard = createRequestGuard({ allowedHosts: new Set(['qubit-office.lan']) });
   const server = http.createServer((req, res) => {
     if (guard(req, res)) return;
+    if (opts.qubit && req.url === '/fixture-qubit') {
+      terminals.attachQubit(req, res, 'fixture-qubit', opts.qubit.read, opts.qubit.preview);
+      return;
+    }
     if (!api(req, res, new URL(req.url ?? '/', 'http://x'))) res.writeHead(404).end();
   });
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
@@ -230,6 +238,33 @@ function view(s: Sse): string[] {
 const health = async (base: string) => (await (await fetch(`${base}/api/health`)).json()) as { ok: boolean; terminal: boolean };
 
 const waitFor = (fn: () => void) => vi.waitFor(fn, { timeout: 3_000, interval: 10 });
+
+it('Qubit preview streams independently of the transcript and clears when the answer is saved', async () => {
+  let text = '';
+  let entries: TerminalEntry[] = [user('existing')];
+  const env = await serve({
+    streams: { sessionPollMs: 2000 },
+    qubit: {
+      read: async () => ({ agentId: 'fixture-qubit', entries, truncated: false }),
+      preview: async () => text,
+    },
+  });
+  const stream = await open(env.base, '/fixture-qubit');
+  try {
+    await waitFor(() => expect(inits(stream)).toHaveLength(1));
+    text = 'Reply in progress';
+    await waitFor(() => expect(stream.events).toContainEqual({ event: 'preview', data: 'Reply in progress' }));
+    expect(inits(stream)).toHaveLength(1);
+    expect(view(stream)).toEqual(['existing']);
+    entries = [...entries, { kind: 'assistant', id: 'final', at: 1, text: 'Saved reply' }];
+    text = '';
+    await waitFor(() => expect(stream.events).toContainEqual({ event: 'preview', data: '' }));
+    expect(view(stream)).toEqual(['existing', 'final']);
+  } finally {
+    stream.close();
+    await env.close();
+  }
+});
 
 // ------------------------------------------------------------------ rota
 

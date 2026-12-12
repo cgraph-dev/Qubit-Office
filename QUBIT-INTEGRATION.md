@@ -132,7 +132,8 @@ session. Office worker seats use their own rooms and can receive assignments.
    Use **Send and run** to send a new prompt and start just that task. The next
    turn receives the seat's saved conversation. Press Enter to queue it without
    starting it. If immediate scheduling fails, the delivered task stays in
-   **Office tasks**.
+   **Office tasks**. The terminal previews partial replies from tasks started in
+   Office. When the run saves its final reply, the transcript displays that reply.
    In the Office terminal, expand **Office tasks** and choose **Run task** to process
    one selected task immediately using Qubit's metered runner. It uses the seat's
    model, existing consent rules and turn budget. The panel shows the resulting
