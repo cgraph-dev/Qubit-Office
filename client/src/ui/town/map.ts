@@ -26,19 +26,38 @@ export const landmarks = () =>
     ['homes', tr('Residências')],
     ['port', tr('Porto')],
     ['beach', tr('Praia')],
+    ['tower', tr('Qubit Office')],
+    ['park', tr('Parque')],
+    ['pool', tr('Piscina')],
+    ['theatre', tr('Teatro')],
   ] as const;
 
-// Street and click geometry use the same grid at both aspect ratios.
-const W = 128,
-  H = 100;
-export function cityMap(parent: HTMLElement, enter: (id: string, name: string) => void) {
+import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
+import type { UiContext } from '../context';
+import { width, height, network, lots, directions } from './streets';
+import { sky } from './sky';
+import { landscape } from './landscape';
+
+export function cityMap(
+  parent: HTMLDialogElement,
+  enter: (id: string, name: string) => void,
+  ctx: UiContext,
+  quiet: HTMLInputElement,
+) {
   const map = document.createElement('div');
   map.className = 'town-map';
   parent.append(map);
+  const world = document.createElement('div');
+  world.className = 'town-terrain';
+  map.append(world);
   const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  map.append(canvas);
-  const sites = landmarks();
+  canvas.width = width;
+  canvas.height = height;
+  world.append(canvas);
+  const c = canvas.getContext('2d')!;
+  c.imageSmoothingEnabled = false;
+  const terrain = landscape(),
+    sites = landmarks();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -46,226 +65,248 @@ export function cityMap(parent: HTMLElement, enter: (id: string, name: string) =
     const label = document.createElement('span');
     label.textContent = name;
     b.append(label);
+    const [x, y, w, h] = lots[id];
+    Object.assign(b.style, {
+      left: ((x - w / 2) * 100) / width + '%',
+      top: ((y - h) * 100) / height + '%',
+      width: (w * 100) / width + '%',
+      height: (h * 100) / height + '%',
+    });
     b.onclick = () => enter(id, name);
-    map.append(b);
+    b.onfocus = () => {
+      if (b.matches(':focus-visible') && zoom > 1) {
+        cx = lots[id][0];
+        cy = lots[id][1];
+        camera();
+      }
+    };
+    world.append(b);
     return b;
   });
-  const portrait = matchMedia('(max-aspect-ratio: 1/1)');
-  function layout() {
-    const cols = portrait.matches ? 4 : 6,
-      rows = sites.length / cols;
-    canvas.width = W * cols;
-    canvas.height = H * rows;
-    map.style.setProperty('--ratio', String(canvas.width / canvas.height));
-    const c = canvas.getContext('2d')!;
-    const ink = '#293347',
-      cream = '#ffedbd',
-      teal = '#297675',
-      sun = '#ffbd57',
-      red = '#cb5547';
-    function rect(x: number, y: number, w: number, h: number, color: string) {
-      c.fillStyle = color;
-      c.fillRect(x, y, w, h);
-    }
-    function box(x: number, y: number, w: number, h: number, color: string) {
-      rect(x, y, w, h, ink);
-      rect(x + 1, y + 1, w - 2, h - 2, color);
-      rect(x + 2, y + 1, w - 4, 1, '#ffffff50');
-      rect(x + 1, y + h - 3, w - 2, 2, '#12162e36');
-    }
-    function tree(x: number, y: number) {
-      rect(x - 6, y, 15, 3, '#151c3438');
-      box(x - 2, y - 9, 5, 11, '#aa6549');
-      for (let j = 0; j < 3; j++) {
-        const w = 9 - j * 2;
-        rect(x - w, y - 12 - j * 4, w * 2, 10, '#205957');
-        rect(x - w + 1, y - 13 - j * 4, w * 2 - 2, 8, ['#33825b', '#53a75c', '#8cc75c'][j]);
-        rect(x - w + 3, y - 12 - j * 4, 4, 2, '#acd76a');
-      }
-    }
-    function car(x: number, y: number, color: string) {
-      rect(x + 1, y + 2, 23, 10, '#1b2438');
-      box(x, y, 23, 10, color);
-      box(x + 4, y - 1, 13, 11, '#58879b');
-      rect(x + 7, y, 7, 8, color);
-      rect(x + 20, y + 2, 2, 2, cream);
-      rect(x + 20, y + 6, 2, 2, cream);
-    }
-    function landmark(id: string, i: number) {
-      const wild = i < 6,
-        shore = i >= 22,
-        green = wild || id === 'court';
-      const roof = [teal, '#ac4f4b', '#6275a0', '#376987', '#904f6b'][i % 5];
-      rect(0, 0, W, H, '#45495a');
-      for (let x = 0; x < W; x += 16) rect(x, 91, 9, 1, '#e1ddc2');
-      for (let y = 2; y < 80; y += 13) rect(126, y, 1, 6, '#e1ddc2');
-      for (let j = 0; j < 5; j++) rect(104, 83 + 4 * j, 8, 2, '#e6e1d5');
-      box(2, 1, 118, 81, green ? '#659851' : shore ? '#e4bc73' : '#d7c8ac');
-      if (!green) for (let y = 6; y < 81; y += 9) rect(3, y, 116, 1, '#2d334314');
-      if (wild) {
-        for (let j = 0; j < 11; j++) tree(9 + j * 10, 21 + (j % 3) * 3);
-        rect(53, 38, 16, 43, '#c49b62');
-      }
-      if (shore) {
-        rect(3, 3, 116, 34, '#3b99ad');
-        for (let j = 0; j < 28; j++) rect(5 + ((j * 37) % 105), 6 + ((j * 7) % 30), 6, 1, '#83decd');
-      }
-      if (id === 'forest') {
-        for (let j = 0; j < 6; j++) tree(17 + j * 16, 50 + (j % 2) * 9);
-        box(39, 29, 44, 26, '#ab6947');
-        box(35, 21, 52, 10, '#e18e4a');
-        box(55, 39, 12, 16, ink);
-        for (let j = 0; j < 4; j++) rect(54, 56 + j * 3, 14, 2, cream);
-      } else if (id === 'cave' || id === 'dungeon') {
-        for (let j = 0; j < 6; j++)
-          box(15 + j * 6, 49 - j * 7, 92 - 12 * j, 14, id === 'cave' ? '#757990' : '#664e73');
-        box(46, 33, 30, 30, ink);
-        box(51, 26, 20, 13, ink);
-        if (id === 'dungeon') {
-          for (let x = 49; x < 75; x += 6) rect(x, 32, 2, 29, '#c29b75');
-          for (const x of [37, 81]) box(x, 40, 5, 12, sun);
-        } else
-          for (const x of [23, 32, 74, 83])
-            for (let j = 0; j < 16; j++)
-              rect(x + Math.floor(j / 4), 61 - j, 8 - Math.floor(j / 2), 1, '#72ebee');
-      } else if (id === 'cemetery') {
-        for (const x of [22, 38, 79, 95])
-          for (const y of [26, 46]) {
-            box(x, y, 9, 13, '#abb4bc');
-            rect(x + 4, y + 2, 1, 8, ink);
-            rect(x + 2, y + 5, 5, 1, ink);
-          }
-        box(48, 17, 28, 30, '#5e5678');
-        box(55, 29, 14, 18, ink);
-        for (let j = 0; j < 15; j++) rect(44 + j, 20 - j, 36 - 2 * j, 2, '#393951');
-      } else if (id === 'court') {
-        box(18, 9, 87, 53, '#bf7057');
-        rect(61, 11, 1, 49, cream);
-        for (const x of [21, 86]) {
-          box(x, 25, 15, 20, cream);
-          rect(x + 2, 27, 11, 16, '#bd674d');
-        }
-        for (let a = 0; a < 64; a++)
-          rect(61 + Math.round(9 * Math.cos(a / 10)), 35 + Math.round(9 * Math.sin(a / 10)), 1, 1, cream);
-        box(70, 46, 6, 6, sun);
-      } else if (id === 'square' || id === 'zoo') {
-        box(22, 16, 78, 43, '#948881');
-        box(26, 19, 70, 36, '#54b7ce');
-        for (let j = 0; j < 12; j++) rect(30 + ((j * 13) % 56), 22 + ((j * 11) % 32), 5, 1, '#9bede0');
-        if (id === 'square') {
-          box(56, 15, 11, 31, cream);
-          box(42, 14, 39, 8, cream);
-          box(57, 4, 9, 10, sun);
-          for (const x of [12, 103]) box(x, 28, 8, 23, wood);
-        } else
-          for (const x of [33, 52, 74]) {
-            box(x, 27, 11, 17, ink);
-            rect(x + 2, 33, 7, 9, cream);
-            rect(x + 4, 31, 4, 2, sun);
-          }
-      } else if (id === 'beach') {
-        for (const x of [32, 83]) {
-          rect(x, 38, 2, 21, ink);
-          box(x - 12, 31, 26, 10, x === 32 ? red : teal);
-          rect(x - 4, 32, 8, 8, cream);
-          box(x - 9, 46, 6, 13, cream);
-        }
-      } else if (id === 'port') {
-        for (const x of [18, 37, 56, 75]) box(x, 44, 20, 15, x % 2 ? red : teal);
-        box(34, 7, 7, 38, sun);
-        box(24, 7, 63, 7, sun);
-        rect(73, 14, 2, 14, ink);
-        box(67, 28, 15, 9, '#dc8853');
-      } else {
-        const high = ['hotel', 'tech', 'homes', 'castle'].includes(id),
-          y = high ? 9 : 22;
-        const wall =
-          id === 'castle'
-            ? '#75628b'
-            : id === 'hospital'
-              ? '#dce4ef'
-              : id === 'hotel'
-                ? '#e2af78'
-                : i % 2
-                  ? '#e3bf91'
-                  : '#c37a59';
-        rect(26, y + 5, 84, 59 - y, '#2e2f4240');
-        box(20, y, 82, 60 - y, wall);
-        for (let v = y + 9; v < 46; v += 13)
-          for (let x = 25; x < 100; x += 15) {
-            box(x, v, 11, 10, '#45738b');
-            rect(x + 2, v + 2, 6, 3, '#aad8da');
-            rect(x + 5, v + 1, 1, 7, cream);
-          }
-        box(16, y - 3, 90, 10, roof);
-        box(53, 44, 17, 16, teal);
-        rect(61, 45, 1, 14, ink);
-        box(49, 59, 25, 4, cream);
-        if (['market', 'cafe'].includes(id))
-          for (let j = 0; j < 14; j++) box(19 + j * 6, 37, 7, 9, j % 2 ? cream : red);
-        if (['bank', 'hall', 'school'].includes(id)) {
-          for (let j = 0; j < 11; j++) rect(15 + j * 4, 20 - j, 92 - j * 8, 2, roof);
-          for (const x of [23, 43, 75, 95]) box(x, 28, 5, 31, cream);
-          box(55, 12, 13, 13, cream);
-          rect(61, 14, 1, 6, ink);
-          rect(61, 19, 4, 1, ink);
-        }
-        if (id === 'hospital') {
-          box(49, 7, 24, 24, cream);
-          rect(58, 10, 6, 18, red);
-          rect(52, 16, 18, 6, red);
-        }
-        if (id === 'police' || id === 'fire' || id === 'depot') {
-          box(27, 36, 29, 24, ink);
-          car(30, 53, id === 'fire' ? red : '#7496c6');
-          box(52, 10, 18, 18, id === 'police' ? '#5074a5' : red);
-          rect(59, 13, 4, 11, sun);
-        }
-        if (id === 'castle' || id === 'prison') {
-          for (const x of [15, 87]) {
-            box(x, 12, 20, 48, wall);
-            box(x + 5, 30, 10, 16, ink);
-            for (let j = 0; j < 4; j++) box(x + j * 5, 7, 5, 8, wall);
-            if (id === 'castle')
-              for (let j = 0; j < 11; j++) rect(x - 1 + j, 14 - j, 22 - 2 * j, 2, '#463354');
-          }
-        }
-        if (id === 'hotel') {
-          for (let x = 37; x <= 85; x += 12) {
-            rect(x - 3, 9, 7, 2, sun);
-            rect(x, 7, 1, 7, sun);
-          }
-        }
-        if (id === 'studio' || id === 'tech') {
-          box(42, y + 1, 38, 19, ink);
-          for (let x = 0; x < 8; x++) rect(46 + x * 4, y + 14 - (x % 4) * 3, 2, 3 + (x % 4) * 3, '#68e0db');
-        }
-      }
-      tree(11, 58);
-      tree(110, 55);
-      for (const x of [11, 107]) {
-        rect(x, 63, 2, 13, ink);
-        box(x - 2, 61, 6, 7, sun);
-      }
-      if (i % 3 !== 1) car(12 + ((i * 23) % 64), 84, [sun, red, '#74bfb6', '#9bb9dc'][i % 4]);
-    }
-    const wood = '#a96147';
-    sites.forEach(([id], i) => {
-      const x = i % cols,
-        y = Math.floor(i / cols);
-      c.save();
-      c.translate(x * W, y * H);
-      landmark(id, i);
-      c.restore();
-      Object.assign(buttons[i].style, {
-        left: (x * 100) / cols + '%',
-        top: (y * 100) / rows + '%',
-        width: 94 / cols + '%',
-        height: 82 / rows + '%',
-      });
-    });
+  const tools = document.createElement('div');
+  tools.className = 'town-tools';
+  map.append(tools);
+  function control(label: string, run: () => void) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = run;
+    tools.append(b);
+    return b;
   }
-  layout();
-  portrait.addEventListener('change', layout);
-  return { map, buttons, dispose: () => portrait.removeEventListener('change', layout) };
+  let zoom = 1,
+    scale = 1,
+    cx = 640,
+    cy = 432,
+    ox = 0,
+    oy = 0;
+  function camera() {
+    const w = map.clientWidth,
+      h = map.clientHeight;
+    if (!w || !h) return;
+    scale = Math.min(w / width, h / height) * zoom;
+    const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
+    cx = width * scale <= w ? width / 2 : clamp(cx, w / scale, width);
+    cy = height * scale <= h ? height / 2 : clamp(cy, h / scale, height);
+    ox = w / 2 - cx * scale;
+    oy = h / 2 - cy * scale;
+    Object.assign(world.style, {
+      width: width * scale + 'px',
+      height: height * scale + 'px',
+      transform: 'translate(' + ox + 'px,' + oy + 'px)',
+    });
+    world.classList.toggle('close-up', scale >= 0.78);
+  }
+  function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2) {
+    const px = (x - ox) / scale,
+      py = (y - oy) / scale;
+    const old = zoom;
+    zoom = Math.max(1, Math.min(10, zoom * f));
+    cx = px + ((cx - px) * old) / zoom;
+    cy = py + ((cy - py) * old) / zoom;
+    camera();
+  }
+  control('−', () => magnify(1 / 1.5));
+  control('+', () => magnify(1.5));
+  control(tr('Visão geral'), () => {
+    zoom = 1;
+    camera();
+  });
+  control(tr('Nomes'), () => world.classList.toggle('labels'));
+  const ro = new ResizeObserver(camera);
+  ro.observe(map);
+  map.onwheel = (e) => {
+    e.preventDefault();
+    const bounds = map.getBoundingClientRect();
+    magnify(e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX - bounds.left, e.clientY - bounds.top);
+  };
+  let drag: { x: number; y: number; cx: number; cy: number } | undefined,
+    moved = false;
+  map.onpointerdown = (e) => {
+    moved = false;
+    if (tools.contains(e.target as Node)) return;
+    drag = { x: e.clientX, y: e.clientY, cx, cy };
+  };
+  map.onpointermove = (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 5) {
+      moved = true;
+      map.setPointerCapture(e.pointerId);
+      cx = drag.cx - dx / scale;
+      cy = drag.cy - dy / scale;
+      camera();
+    }
+  };
+  map.onpointercancel = map.onpointerup = () => {
+    drag = undefined;
+  };
+  map.addEventListener(
+    'click',
+    (e) => {
+      if (moved && e.detail) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true,
+  );
+  function walker(x: number, y: number, seed: number) {
+    return { x, y, seed, route: [] as number[], dir: 'down' as Dir, pause: 0, walk: false };
+  }
+  const me = walker(640, 560, 224),
+    crowd = new Map<string, ReturnType<typeof walker>>();
+  function go(x: number, y: number) {
+    const p = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), 18);
+    if (!p) return;
+    const a = me.route[0] ?? me.x,
+      b = me.route[1] ?? me.y;
+    me.route = [a, b, ...directions(a, b, p.x * 8, p.y * 8)];
+  }
+  canvas.onclick = (e) => {
+    const x = e.offsetX / scale,
+      y = e.offsetY / scale;
+    for (const [id, a] of crowd)
+      if (Math.abs(a.x - x) < 10 && y < a.y && y > a.y - 30 && ctx.agent(id)?.status === 'idle') {
+        parent.close();
+        ctx.select({ type: 'agent', id }, { focus: true });
+        return;
+      }
+    go(x, y);
+  };
+  const key = (e: KeyboardEvent) => {
+    if (map.hidden) return;
+    const delta: Record<string, [number, number]> = {
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      w: [0, -1],
+      s: [0, 1],
+      a: [-1, 0],
+      d: [1, 0],
+    };
+    const dir = delta[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const x = me.route[0] ?? me.x,
+      y = me.route[1] ?? me.y;
+    if (network.walkable(x / 8 + dir[0], y / 8 + dir[1])) go(x + dir[0] * 8, y + dir[1] * 8);
+  };
+  parent.addEventListener('keydown', key);
+  let last = 0,
+    frame = 0,
+    clock = 0;
+  function render(now: number) {
+    frame = requestAnimationFrame(render);
+    if (map.hidden || document.hidden || now - last < (quiet.checked ? 300 : 33)) return;
+    const dt = Math.min(0.09, (now - last) / 1000);
+    last = now;
+    if (!quiet.checked) clock += dt;
+    terrain(c, clock);
+    const agents = ctx.store.replaying
+      ? []
+      : (ctx.store.snapshot?.agents.filter(
+          (a) => a.status === 'idle' && !a.background && !ctx.dismissed.has(a.id),
+        ) ?? []);
+    const idle = new Map(agents.map((a) => [a.id, a]));
+    for (const id of crowd.keys()) if (!idle.has(id)) crowd.delete(id);
+    for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(640, 528, a.seed));
+    const destinations = Object.values(lots);
+    const residents = Array.from(people.entries());
+    for (const [id, p] of [...residents, ...crowd, ['', me] as const]) {
+      if (p !== me && !p.route.length && clock >= p.pause) {
+        const [x, y] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
+        p.route = directions(p.x, p.y, x, y);
+        p.pause = clock + 2 + p.route.length * 0.12;
+      }
+      p.walk = false;
+      if (p.route.length && (!quiet.checked || p === me)) {
+        if (quiet.checked) {
+          p.x = p.route.at(-2)!;
+          p.y = p.route.at(-1)!;
+          p.route = [];
+        } else {
+          const dx = p.route[0] - p.x,
+            dy = p.route[1] - p.y;
+          const speed = dt * (p === me ? 96 : 39);
+          if (Math.abs(dx) + Math.abs(dy) <= speed) {
+            p.x = p.route.shift()!;
+            p.y = p.route.shift()!;
+          } else {
+            p.x += Math.sign(dx) * speed;
+            p.y += Math.sign(dy) * speed;
+          }
+          p.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
+          p.walk = true;
+        }
+      }
+      const a = idle.get(id);
+      const sprite = characterSprite({
+        appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
+        dir: p.dir,
+        pose: p.walk ? 'walk' : 'stand',
+        frame: Math.floor(clock * (p.walk ? 9 : 2)),
+      });
+      const x = Math.round(p.x),
+        y = Math.round(p.y);
+      c.fillStyle = '#19234456';
+      c.fillRect(x - 7, y - 2, 15, 4);
+      c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if (a) {
+        c.font = 'bold 11px system-ui';
+        c.textAlign = 'center';
+        const w = c.measureText(a.name).width + 8;
+        c.fillStyle = '#16253f';
+        c.fillRect(x - w / 2, y - 39, w, 14);
+        c.fillStyle = '#8cffe7';
+        c.fillText(a.name, x, y - 28);
+      }
+      if (p === me) {
+        c.fillStyle = '#ffcb48';
+        for (let j = 0; j < 5; j++) c.fillRect(x - 5 + j, y - 34 + j, 11 - 2 * j, 1);
+      }
+    }
+    sky(c, clock);
+    if (me.walk && zoom > 1) {
+      cx = me.x;
+      cy = me.y;
+      camera();
+    }
+  }
+  const people = new Map(
+    Object.values(lots)
+      .filter((_, i) => i % 2 === 0)
+      .map(([x, y], j) => ['@' + j, walker(x, y, j * 7 + 2)]),
+  );
+  frame = requestAnimationFrame(render);
+  return {
+    map,
+    buttons,
+    dispose: () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      parent.removeEventListener('keydown', key);
+    },
+  };
 }

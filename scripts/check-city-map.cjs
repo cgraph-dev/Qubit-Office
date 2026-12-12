@@ -25,15 +25,16 @@ const { chromium } = require('playwright-core');
       });
       let d = p.locator('dialog.town'),
         map = d.locator('.town-map'),
-        sites = map.locator('button');
+        sites = map.locator('button[data-place]');
       await map.waitFor();
       console.log(width, await map.boundingBox());
-      assert.equal(await sites.count(), 24);
-      for (let i = 0; i < 24; i++) {
+      assert.equal(await sites.count(), 28);
+      for (let i = 0; i < 28; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
           box = await place.boundingBox();
         assert(box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width);
+        if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         await d.locator('.town-work').waitFor();
         assert.equal(await d.locator('.town-work strong').textContent(), name);
@@ -43,7 +44,7 @@ const { chromium } = require('playwright-core');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el));
       }
-      await p.keyboard.press('Escape');
+      await map.locator('[data-place=tower]').click();
       await d.waitFor({ state: 'detached' });
       if (await p.locator('.ui-world-popup[open]').count()) await p.keyboard.press('Escape');
       await p.locator('.ui-btn-town').click();

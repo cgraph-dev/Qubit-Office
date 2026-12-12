@@ -1,0 +1,63 @@
+import { WalkGrid, FREE } from '../../world/path/grid';
+import { PathFinder } from '../../world/path/astar';
+
+export const width = 1280,
+  height = 864,
+  step = 8;
+export const roads = [328, 608];
+export const crossings = [280, 512, 768, 1000];
+export const bridges = [280, 768, 1000];
+// Centres at the threshold. Width and height bound the clickable silhouette.
+export const lots: Record<string, [number, number, number, number]> = {
+  forest: [128, 88, 100, 82],
+  zoo: [376, 88, 138, 88],
+  cave: [592, 88, 120, 88],
+  castle: [888, 88, 146, 88],
+  cemetery: [1104, 88, 120, 85],
+  dungeon: [1224, 88, 98, 78],
+  school: [120, 264, 156, 98],
+  hall: [408, 264, 152, 95],
+  hospital: [872, 264, 154, 96],
+  police: [1080, 264, 122, 91],
+  prison: [1208, 264, 103, 84],
+  hotel: [104, 536, 146, 84],
+  cafe: [224, 536, 100, 78],
+  square: [400, 536, 124, 80],
+  tower: [640, 528, 180, 302],
+  bank: [864, 536, 140, 84],
+  studio: [1104, 520, 135, 105],
+  tech: [1216, 536, 94, 120],
+  pool: [144, 448, 128, 62],
+  park: [392, 448, 110, 62],
+  court: [888, 448, 118, 62],
+  fire: [80, 736, 122, 75],
+  depot: [208, 736, 116, 76],
+  market: [408, 736, 138, 77],
+  theatre: [640, 736, 140, 79],
+  homes: [880, 736, 122, 81],
+  port: [1072, 736, 110, 78],
+  beach: [1192, 736, 111, 72],
+};
+export const network = new WalkGrid(width / step, height / step);
+export const sidewalks = [104, 288, 376, 560, 656, 760];
+for (const y of sidewalks) {
+  network.fill(2, y / step, 156, 1, FREE);
+  if (y === 288 || y === 376) network.fill(66, y / step, 29, 1, 0);
+}
+for (const x of crossings)
+  network.fill(x / step, bridges.includes(x) ? 13 : 36, 1, bridges.includes(x) ? 83 : 60, FREE);
+for (const [x, y] of Object.values(lots)) {
+  if (y === 448) {
+    const side = x < 280 ? 280 : x < 512 ? 512 : 1000;
+    network.fill(x / step, y / step, (side - x) / step + 1, 1, FREE);
+    continue;
+  }
+  const dest = sidewalks.reduce((a, b) => (Math.abs(y - a) < Math.abs(y - b) ? a : b));
+  network.fill(x / step, Math.min(dest, y) / step, 1, Math.abs(y - dest) / step + 1, FREE);
+}
+const finder = new PathFinder(network);
+export function directions(x: number, y: number, tx: number, ty: number) {
+  const result: number[] = [];
+  finder.find(x / step, y / step, tx / step, ty / step, result);
+  return result.map((n) => n * step);
+}

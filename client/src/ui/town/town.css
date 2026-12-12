@@ -160,84 +160,109 @@
   line-height: 1.55;
 }
 .town.overview {
-  width: 98vw;
-  max-width: 1600px;
-  max-height: 99dvh;
-  background: #132532;
-  padding: clamp(7px, 1vw, 16px);
-}
-.town.overview header strong {
-  color: #ffdc96;
-  font-size: clamp(14px, 2vw, 24px);
-  margin-right: auto;
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100vw;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #102433;
 }
 .town.overview header {
+  margin: 0;
+  padding: 6px 12px;
   flex-wrap: nowrap;
 }
+.town.overview header strong {
+  margin-right: auto;
+  color: #ffdc91;
+  font: 600 19px var(--font-px);
+}
 .town-help {
-  margin: 8px 0 0;
+  padding: 5px;
   text-align: center;
-  color: #c5d9dd;
+  color: #c3d6e5;
 }
 .town-map {
   position: relative;
-  margin: auto;
-  width: min(100%, calc((100dvh - 135px) * var(--ratio)));
-  aspect-ratio: var(--ratio);
-  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: #142f38;
 }
-.town-map canvas {
+.town-terrain {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.town-terrain canvas {
   max-height: none;
-  cursor: default;
+  cursor: crosshair;
+  image-rendering: auto;
 }
-.town-map button {
+.town-terrain button {
   position: absolute;
   background: transparent;
   border: 0;
-  border-radius: 4px;
   padding: 0;
   min-height: 0;
   display: flex;
   align-items: end;
   justify-content: center;
+  overflow: visible;
 }
-.town-map button span {
-  font-size: clamp(10px, min(1.05vw, 1.9dvh), 17px);
-  font-weight: 650;
-  line-height: 1.13;
+.town-terrain button span {
+  font-size: clamp(10px, 1vw, 15px);
+  font-weight: 600;
+  line-height: 1.15;
   color: #fff4d8;
-  background: #17283af5;
+  background: #17283af0;
   border: 1px solid #ffffff47;
   padding: 3px 6px;
   border-radius: 5px;
-  margin-bottom: 1%;
   box-shadow: 0 2px #121727;
+  pointer-events: none;
+  opacity: 0;
 }
-.town-map button:is(:hover, :focus-visible) {
-  outline: 3px solid #ffdb83;
-  outline-offset: -3px;
+.town-terrain.labels button span,
+.town-terrain button:is(:hover, :focus-visible) span,
+.town-terrain button[data-place='tower'] span {
+  opacity: 1;
+}
+.town-terrain button:is(:hover, :focus-visible) {
+  outline: 2px solid #ffdb83;
+  outline-offset: -2px;
   background: #ffe29119;
+  z-index: 2;
 }
-.town-map button:is(:hover, :focus-visible) span {
+.town-terrain button:is(:hover, :focus-visible) span,
+.town-terrain button[data-place='tower'] span {
   color: #231c21;
   background: #ffdc88;
 }
-@media (max-width: 600px) {
-  .town-map button span {
-    font-size: clamp(9px, 2.7vw, 12px);
-    padding: 2px;
-    overflow-wrap: anywhere;
-  }
+.town-tools {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #111b2cef;
 }
-@media (max-height: 500px) {
-  .town-map {
-    width: min(100%, calc((100dvh - 78px) * var(--ratio)));
+.town-tools button {
+  min-width: 36px;
+  font-weight: bold;
+}
+@media (max-width: 500px) {
+  .town.overview header strong {
+    font: 600 13px system-ui;
   }
   .town-help {
-    display: none;
-  }
-  .town-map button span {
-    font-size: 9px;
-    padding: 1px 3px;
+    font-size: 11px;
   }
 }

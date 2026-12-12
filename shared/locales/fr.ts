@@ -2,9 +2,16 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "Cidade Qubit": "Ville Qubit",
+  "Clique no chão para andar. Arraste para explorar. Entre na torre para abrir o Qubit Office.": "Cliquez sur un chemin pour marcher. Zoomez et glissez pour explorer. Entrez dans la tour pour ouvrir Qubit Office.",
+  "Parque": "Parc",
+  "Piscina": "Piscine",
+  "Teatro": "Théâtre",
+  "Visão geral": "Vue générale",
+  "Nomes": "Noms",
+  "Qubit Office": "Qubit Office",
   "Mapa": "Carte",
   "Mapa da cidade": "Plan de ville",
-  "Selecione um edifício para abrir os escritórios.": "Choisissez un bâtiment pour ouvrir ses bureaux.",
   "Escola": "École",
   "Prefeitura": "Mairie",
   "Hospital": "Hôpital",

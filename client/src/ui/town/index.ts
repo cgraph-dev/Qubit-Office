@@ -10,7 +10,7 @@ export function openTown(ctx: UiContext) {
   if (document.querySelector('dialog.town')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'town';
-  const title = tr('Mapa da cidade');
+  const title = tr('Cidade Qubit');
   dialog.setAttribute('aria-label', title);
   const group = (parent: HTMLElement, tag = 'div') => {
     const el = document.createElement(tag);
@@ -116,10 +116,12 @@ export function openTown(ctx: UiContext) {
   const back = button(header, title, overview);
   const activities = button(header, tr('Atividades'), () => show(index));
   const offices = button(header, tr('Escritórios'), () => visit(stops[index], names[index]));
-  const { map, buttons, dispose } = cityMap(dialog, visit);
+  const { map, buttons, dispose } = cityMap(dialog, visit, ctx, check);
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
-  instruction.textContent = tr('Selecione um edifício para abrir os escritórios.');
+  instruction.textContent = tr(
+    'Clique no chão para andar. Arraste para explorar. Entre na torre para abrir o Qubit Office.',
+  );
   function mode(view: 'map' | 'office' | 'activity') {
     clearTimeout(timer);
     work.hide();
@@ -137,6 +139,10 @@ export function openTown(ctx: UiContext) {
     focus?.focus({ preventScroll: true });
   }
   function visit(id: string, name: string) {
+    if (id === 'tower') {
+      dialog.close();
+      return;
+    }
     focus = buttons.find((b) => b.dataset.place === id);
     const i = stops.findIndex((s) => s === id);
     if (i >= 0) index = i;
