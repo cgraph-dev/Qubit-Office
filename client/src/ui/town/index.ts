@@ -1,3 +1,5 @@
+import { perform, timing } from './performances';
+import { repertoire, type Cue } from './repertoire';
 import { tr } from '../../../../shared/i18n';
 import type { UiContext } from '../context';
 
@@ -96,6 +98,29 @@ export function openTown(ctx: UiContext) {
       agents[0]
     );
   }
+  const catalog = repertoire();
+  let venue = '',
+    venueTitle = '',
+    cue: Cue | undefined,
+    partners = '';
+  const options = group(foot);
+  options.className = 'town-cues';
+  let score = -1,
+    challengeStart = 0,
+    lastHit = 0;
+  const challenge = button(foot, tr('Jogar no ritmo'), () => {
+    const now = performance.now();
+    if (score === -1 || score === 3) {
+      challengeStart = now;
+      score = 0;
+      lastHit = 0;
+    } else if (now - lastHit >= 300) {
+      lastHit = now;
+      score = timing((now - challengeStart) / 1000, check.checked).hit ? score + 1 : Math.max(0, score - 1);
+    }
+    update();
+  });
+  challenge.dataset.challenge = '';
   function update() {
     clearTimeout(timer);
     if (!dialog.open || local.hidden) return;
@@ -109,31 +134,74 @@ export function openTown(ctx: UiContext) {
     open.hidden = !a;
     const now = performance.now(),
       elapsed = (now - start) / 1000;
-    paint(
-      canvas!,
-      stops[index],
-      check.checked ? 0 : now / 1000,
-      index === 2
-        ? check.checked
-          ? elapsed < 2
-            ? 4
-            : 1.6
-          : Number.isFinite(elapsed)
-            ? elapsed
-            : now / 1000
-        : check.checked
-          ? elapsed < 2
-            ? 0.26
-            : Infinity
-          : elapsed,
-      a,
-      football,
-      index === 2 && !ctx.store.replaying
-        ? ctx.store.snapshot?.agents.find(
-            (b) => b.id !== a?.id && b.status === 'idle' && !b.background && !ctx.dismissed.has(b.id),
-          )
-        : undefined,
-    );
+    if (cue) {
+      const team = ctx.store.replaying
+        ? []
+        : (ctx.store.snapshot?.agents ?? [])
+            .filter((b) => b.id !== a?.id && b.status === 'idle' && !b.background && !ctx.dismissed.has(b.id))
+            .slice(0, 2);
+      const key = [a?.id, ...team.map((b) => b.id)].join('|');
+      if (key !== partners) {
+        partners = key;
+        score = -1;
+        start = now;
+      }
+      const cast = a ? [a, ...team] : [];
+      const dt = (now - start) / 1000;
+      const choices = catalog.filter((item) => item[0] === venue);
+      if (dt >= 10 && !check.checked && score === -1) {
+        cue = choices[(choices.indexOf(cue) + 1) % choices.length];
+        start = now;
+      }
+      for (const b of options.children) b.setAttribute('aria-pressed', String(b.textContent === cue[5]));
+      challenge.hidden = !['cave', 'dungeon', 'pool', 'marina', 'beach', 'arcade'].includes(venue);
+      const seconds = (now - challengeStart) / 1000;
+      const playTime = score >= 0 ? 1.55 + score * 1.51 : check.checked ? 4 : (now - start) / 1000;
+      perform(canvas!, cue, check.checked ? 0 : now / 1000, playTime, cast);
+      if (!challenge.hidden) {
+        const label =
+          score < 0
+            ? tr('Jogar no ritmo')
+            : score === 3
+              ? tr('Conseguiu!') + ' 3/3'
+              : tr('Toque no verde') + ' ' + score + '/3';
+        if (challenge.textContent !== label) challenge.textContent = label;
+        if (score >= 0 && score < 3) {
+          const { position } = timing(seconds, check.checked);
+          canvas!.fillStyle = '#261e38';
+          canvas!.fillRect(112, 188, 160, 14);
+          canvas!.fillStyle = '#32c895';
+          canvas!.fillRect(112 + 160 * 0.32, 190, 160 * 0.36, 10);
+          canvas!.fillStyle = '#fff4bc';
+          canvas!.fillRect(110 + 160 * position, 186, 4, 18);
+        }
+      }
+    } else
+      paint(
+        canvas!,
+        stops[index],
+        check.checked ? 0 : now / 1000,
+        index === 2
+          ? check.checked
+            ? elapsed < 2
+              ? 4
+              : 1.6
+            : Number.isFinite(elapsed)
+              ? elapsed
+              : now / 1000
+          : check.checked
+            ? elapsed < 2
+              ? 0.26
+              : Infinity
+            : elapsed,
+        a,
+        football,
+        index === 2 && !ctx.store.replaying
+          ? ctx.store.snapshot?.agents.find(
+              (b) => b.id !== a?.id && b.status === 'idle' && !b.background && !ctx.dismissed.has(b.id),
+            )
+          : undefined,
+      );
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
   const work = business(ctx, dialog, check);
@@ -146,9 +214,33 @@ export function openTown(ctx: UiContext) {
   back.dataset.cityBack = '';
   header.prepend(back);
   const activities = button(header, tr('Atividades'), () => show(index, football));
-  const offices = button(header, tr('Escritórios'), () =>
-    football ? visit('football', tr('Campo de futebol'), true) : visit(stops[index], names[index], true),
-  );
+  const offices = button(header, tr('Escritórios'), () => visit(venue, venueTitle, true));
+  offices.dataset.offices = '';
+  const explore = button(header, tr('Explorar'), playVenue);
+  explore.dataset.explore = '';
+  function playVenue() {
+    mode('activity');
+    explore.hidden = action.hidden = true;
+    options.hidden = false;
+    stage.height = 224;
+    stage.setAttribute('aria-label', venueTitle);
+    heading.textContent = venueTitle;
+    const choices = catalog.filter((item) => item[0] === venue);
+    options.replaceChildren();
+    for (const choice of choices) {
+      const b = button(options, choice[5], () => {
+        score = -1;
+        cue = choice;
+        start = performance.now();
+        update();
+      });
+      b.dataset.cue = choice[4];
+    }
+    cue = choices[0];
+    start = performance.now();
+    back.focus({ preventScroll: true });
+    update();
+  }
   let { map, buttons, dispose } = cityMap(dialog, visit, ctx, check);
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
@@ -160,6 +252,12 @@ export function openTown(ctx: UiContext) {
   function mode(view: 'map' | 'office' | 'activity') {
     clearTimeout(timer);
     work.hide();
+    score = -1;
+    challenge.hidden = true;
+    cue = undefined;
+    options.hidden = true;
+    action.hidden = false;
+    explore.hidden = view === 'map';
     dialog.classList.toggle('overview', view === 'map');
     map.hidden = instruction.hidden = view !== 'map';
     dialog.classList.toggle('scene', view !== 'map');
@@ -198,6 +296,8 @@ export function openTown(ctx: UiContext) {
       dialog.close();
       return;
     }
+    venue = id;
+    venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
     if (id === 'football' && !office) {
       show(2, true);
@@ -215,6 +315,10 @@ export function openTown(ctx: UiContext) {
     football = id === 'football';
     if (i >= 0) index = i;
     else if (football) index = 2;
+    if (!office && !['hotel', 'restaurant', 'cinema', 'theatre', 'cafe', 'station'].includes(id)) {
+      playVenue();
+      return;
+    }
     mode('office');
     heading.textContent = name;
     activities.hidden = i < 0 && !football;
@@ -250,7 +354,25 @@ export function openTown(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  stage.onclick = () => action.click();
+  stage.onclick = (e) => {
+    if (!cue) {
+      action.click();
+      return;
+    }
+    const k = Math.min(stage.clientWidth / stage.width, stage.clientHeight / stage.height);
+    const dx = e.offsetX - stage.clientWidth / 2;
+    if (
+      Math.abs(dx) > (k * stage.width) / 2 ||
+      Math.abs(e.offsetY - stage.clientHeight / 2) > (k * stage.height) / 2
+    )
+      return;
+    if (score >= 0) {
+      challenge.click();
+      return;
+    }
+    const i = dx > 0 ? options.children.length - 1 : 0;
+    (options.children[i] as HTMLButtonElement).click();
+  };
   dialog.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === 'Escape' && !map.hidden) {

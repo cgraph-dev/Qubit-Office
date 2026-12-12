@@ -1,0 +1,649 @@
+import { appearanceFromSeed, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
+import type { Pose, Dir, HeldItem } from '../../art/api';
+import type { AgentInfo } from '../../../../shared/types';
+import { propSprite, carSprite } from '../../world/render/props';
+import { tide } from './waterfront';
+import type { Cue } from './repertoire';
+
+type C = CanvasRenderingContext2D;
+const ink = '#201d37',
+  cream = '#fff0c8',
+  gold = '#ffcb54',
+  mint = '#6bffdf',
+  pink = '#ff6293';
+const palettes: Record<string, string[]> = {
+  crystal: ['#202444', '#3f4466', '#36cae5'],
+  crypt: ['#291b3d', '#523659', '#cc85f3'],
+  vault: ['#261d2d', '#664559', '#ffac54'],
+  velvet: ['#4b1338', '#86284d', '#ffbf67'],
+  neon: ['#231537', '#482859', '#ff3b94'],
+  screen: ['#1b243b', '#4a304d', '#52cfff'],
+  camp: ['#153937', '#477044', '#ffac4a'],
+  grove: ['#205741', '#68a44e', '#ffdc6b'],
+  pier: ['#1a6686', '#b67544', '#fae497'],
+  ward: ['#387084', '#a6c4ca', '#fb6168'],
+  locker: ['#264875', '#648cb4', '#ffcb5d'],
+  dispatch: ['#1e2c47', '#607099', '#54caff'],
+  civic: ['#604634', '#c29d7e', '#ffd657'],
+  lobby: ['#1e5455', '#b38761', '#ffc359'],
+  ticker: ['#102f41', '#365976', '#68ffaf'],
+  safe: ['#2a3448', '#566177', '#fada79'],
+  lab: ['#164358', '#57788b', '#3af5fb'],
+  class: ['#325952', '#b88656', '#f5e680'],
+  kitchen: ['#703943', '#cc9369', '#ffeec0'],
+  house: ['#743a50', '#bd845e', '#ffc387'],
+  shop: ['#26665c', '#ae9471', '#ffe858'],
+  freight: ['#365266', '#767886', '#ffab36'],
+  garage: ['#373046', '#5f6575', '#edaa33'],
+  rail: ['#323757', '#777491', '#5fd8ed'],
+  yard: ['#45424f', '#898071', '#d3c4a4'],
+};
+export function timeline(seconds: number) {
+  const elapsed = Math.max(0, seconds);
+  const approach = Math.min(1, elapsed / 1.5, Math.max(0, (8 - elapsed) / 1.5));
+  return {
+    approach,
+    active: elapsed >= 1.5 && elapsed < 6.5,
+    progress: Math.min(1, Math.max(0, (elapsed - 1.5) / 5)),
+    walking: approach > 0 && approach < 1,
+  };
+}
+export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[]) {
+  const [id, theme, left, right, act] = cue;
+  const [wall, floor, accent] = palettes[theme];
+  const { approach, active, progress: p, walking } = timeline(seconds);
+  const t = time,
+    frame = Math.floor(t * 8);
+  const is = (...acts: string[]) => acts.includes(act);
+  const r = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(Math.round(x), Math.round(y), w, h);
+  };
+  function box(x: number, y: number, w: number, h: number, color: string) {
+    r(x, y, w, h, ink);
+    r(x + 1, y + 1, w - 2, h - 2, color);
+    r(x + 2, y + 1, w - 4, 2, '#ffffff45');
+    r(x + 1, y + h - 4, w - 2, 3, '#20193455');
+  }
+  function disc(x: number, y: number, size: number, color: string) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, size, 0, Math.PI * 2);
+    c.fill();
+  }
+  function line(x: number, y: number, u: number, v: number, color: string, w = 1) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(u, v);
+    c.strokeStyle = color;
+    c.lineWidth = w;
+    c.stroke();
+  }
+  function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none') {
+    const a = cast[i],
+      s = characterSprite({
+        appearance: appearanceFromSeed(a?.seed ?? 44 + i * 53, {
+          look: a?.look,
+          parts: a?.parts,
+          sub: a?.kind === 'sub',
+        }),
+        pose,
+        dir,
+        held,
+        frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
+      });
+    r(x - 8, y - 2, 16, 4, '#1b183c55');
+    c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
+  }
+  function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {
+    const { base, front } = furnitureSprites(kind);
+    for (const s of [base, front]) if (s) c.drawImage(s.canvas, x - s.ax, y - s.ay);
+  }
+  const nature = ['camp', 'grove', 'pier'].includes(theme),
+    stone = ['crystal', 'vault', 'crypt'].includes(theme);
+  const seed = Array.from(id).reduce((a, b) => a + b.charCodeAt(0), 0);
+  c.save();
+  c.imageSmoothingEnabled = false;
+  r(0, 0, 384, 224, wall);
+  for (let y = 48; y < 224; y += 12)
+    for (let x = 0; x < 384; x += 24) {
+      r(x, y, 24, 12, floor);
+      r(x, y, 23, 11, (x / 24 + y / 12 + seed) % 3 ? '#ffffff0c' : '#21183512');
+      if (nature || stone) r(x + ((y * 3 + x * 11) % 19), y + (x % 10), 3, 1, '#ffee9977');
+    }
+  if (nature) {
+    r(0, 0, 384, 66, floor);
+    for (let j = 0; j < 320; j++) r((j * 79) % 384, (j * 37) % 224, 2, 1, j % 2 ? '#ffffff35' : '#23233844');
+    for (let j = 0; j < 40; j++) {
+      const x = (j * 41) % 384,
+        y = 32 + ((j * 19) % 45);
+      const s = propSprite({ kind: theme === 'camp' ? 'pine' : 'tree', x, y, seed: j % 7 });
+      c.drawImage(s.canvas, x - s.ax, y - s.ay);
+    }
+  } else {
+    for (let y = 0; y < 48; y += 8)
+      for (let x = -12; x < 384; x += 24) r(x + (y % 16), y, 23, 7, y % 16 ? '#ffffff12' : '#110c231f');
+    for (const x of [0, 372]) box(x, 0, 12, 224, wall);
+    r(11, 44, 362, 4, ink);
+    r(11, 44, 362, 1, accent);
+    for (const x of [44, 340]) {
+      prop(stone ? 'floor_lamp' : theme === 'ticker' ? 'tv' : 'window', x, 43);
+      if (stone) prop('floor_lamp', x, 197);
+      else if (!['shop', 'ward', 'screen', 'class', 'lab', 'ticker', 'freight'].includes(theme))
+        prop('plant_tall', x, 197);
+    }
+    if (['velvet', 'screen', 'lobby', 'civic', 'crypt'].includes(theme)) {
+      box(144, 111, 96, 113, wall);
+      r(147, 114, 90, 110, accent);
+      r(149, 116, 86, 108, wall);
+      for (let j = 0; j < 12; j++) for (const x of [154, 228]) r(x, 119 + j * 9, 3, 3, accent);
+    }
+  }
+  for (const [x, item] of [
+    [62, left],
+    [322, right],
+  ] as const) {
+    const y = 95 + ((seed + x) % 3) * 9;
+    box(x - 36, y - 14, 72, 22, wall);
+    prop(item, x, y);
+    if (!nature && !stone) prop(x === 62 ? 'floor_lamp' : 'plant_small', x + 27, y);
+  }
+  if (theme === 'pier' || act === 'relay') {
+    r(0, 0, 384, 122, '#148bb1');
+    tide(c, 384, 122, t);
+    if (act === 'relay') {
+      for (let i = 0; i < 384; i += 8) for (const y of [20, 64, 108]) r(i, y, 7, 3, i % 16 ? cream : pink);
+    } else {
+      for (let i = 0; i < 19; i++) {
+        r(119 + i * 8, 92, 7, 39, '#9b623e');
+        r(119 + i * 8, 93, 6, 36, '#c28a4f');
+      }
+      for (const x of [120, 254]) box(x, 83, 10, 47, '#794437');
+    }
+  } else if (theme === 'camp') {
+    for (const x of [87, 296]) {
+      for (let j = 0; j < 42; j++) {
+        r(x - j, 49 + j, j * 2, 2, j % 6 ? '#e68438' : '#ffa850');
+        r(x - j * 0.4, 49 + j, j * 0.8, 1, ink);
+      }
+      line(x, 49, x + 42, 91, cream);
+    }
+    for (let j = 0; j < 12; j++)
+      disc(192 + 19 * Math.cos(j * 0.524), 124 + 8 * Math.sin(j * 0.524), 4, '#79737a');
+    for (let i = 0; i < 16; i++)
+      r(
+        181 + i * 1.35,
+        120,
+        2,
+        -(6 + Math.sin(i * 3 + t * 12) * 5 + (8 - Math.abs(8 - i)) * 2),
+        i % 3 ? gold : '#ff6739',
+      );
+    if (active) person(2, 192, 95, act === 'story' ? 'talk' : 'cheer');
+  } else if (stone) {
+    for (const x of [24, 100, 284, 360]) for (let y = 42; y < 85; y += 12) box(x - 11, y, 22, 13, '#767084');
+    if (theme === 'crystal') {
+      for (const x of [126, 157, 191, 224, 256]) {
+        const h = 32 + (x % 47);
+        for (let j = 0; j < h; j++) {
+          const w = Math.min(13, (h - j) * 0.55);
+          r(x - w, 100 - j, w, 2, active ? mint : '#3e99ad');
+          r(x, 100 - j, w, 2, active ? '#51bacf' : '#515299');
+        }
+      }
+      if (active && act === 'scan') r(106, 25 + p * 76, 172, 2, cream);
+    } else {
+      box(141, 6, 102, 97, '#847395');
+      box(151, 13, 82, 90, ink);
+      const lift = active ? Math.min(1, p * 2) : 0;
+      for (let x = 158; x < 232; x += 11) box(x, 16, 5, 85 - lift * 75, '#9589a3');
+      box(172, 88, 40, 22, '#974d34');
+      box(170, 82 - lift * 16, 44, 10, gold);
+      r(190, 90, 6, 8, gold);
+      if (act === 'ghost' || act === 'spell') {
+        const x = 192 + 33 * Math.sin(t),
+          y = 61 + 6 * Math.cos(3 * t);
+        disc(x, y, 12, mint);
+        r(x - 12, y, 24, 16, mint);
+        for (const d of [-5, 5]) r(x + d, y, 3, 6, ink);
+      }
+      if (act === 'light')
+        for (const x of [118, 261]) {
+          box(x, 83, 6, 15, cream);
+          if (active) disc(x + 3, 80, 3 + Math.sin(t * 7), gold);
+        }
+    }
+  } else if (theme === 'velvet' || theme === 'screen') {
+    box(85, 6, 214, 105, ink);
+    for (let i = 0; i < 17; i++) r(92 + 12 * i, 10, 12, 90, i % 2 ? '#701b42' : '#a73145');
+    if (theme === 'screen') {
+      box(113, 12, 158, 73, '#3765ab');
+      disc(230, 33, 12, gold);
+      for (let x = 116; x < 268; x++) {
+        const y = 55 + 11 * Math.sin(x * 0.068 + t * 0.65);
+        r(x, y, 1, 81 - y, '#193d56');
+      }
+      if (active) {
+        const x = 117 + p * 136;
+        r(x, 46, 12, 4, cream);
+        r(x + 2, 43, 4, 5, pink);
+      }
+      if (id === 'studio') person(2, 193, 101, 'talk');
+    } else {
+      for (const d of [-1, 1])
+        for (let i = 0; i < 70; i++)
+          r(192 + d * (64 - i * 0.75) - i * 0.35, 14 + i, 2 + i * 0.7, 1, '#ffec992b');
+      for (let j = 0; j < 19; j++) disc(102 + j * 10, 102, 2, j % 2 ? gold : cream);
+      const x = 192 + (active ? 25 * Math.sin(t * 3) : 0);
+      person(
+        2,
+        x,
+        89 + (active ? Math.sin(t * 6) * 3 : 0),
+        active ? (['stretch', 'raise_hand', 'cheer', 'talk'] as const)[Math.floor(t * 3) % 4] : 'stand',
+      );
+      if (id === 'cabaret')
+        for (const d of [-1, 1])
+          for (let j = 0; j < 6; j++)
+            line(
+              x + d * 5,
+              78,
+              x + d * (10 + j * 2),
+              66 + j * 3 + (active ? Math.sin(t * 7) * 6 : 0),
+              j % 2 ? pink : gold,
+              3,
+            );
+    }
+  } else if (theme === 'safe') {
+    box(132, 9, 120, 94, '#64728d');
+    disc(192, 56, 43, ink);
+    disc(192, 56, 38, '#9fa9bc');
+    disc(192, 56, 32, '#495269');
+    for (let j = 0; j < 6; j++) {
+      const angle = j * 1.047 + (active ? p * 4 : 0);
+      line(192, 56, 192 + 29 * Math.sin(angle), 56 + 29 * Math.cos(angle), gold, 3);
+    }
+    disc(192, 56, 7, ink);
+    for (let j = 0; j < 5; j++) box(164 + j * 12, 95 - (j % 2) * 6, 11, 7, gold);
+  } else if (theme === 'garage' || id === 'fire') {
+    const s = carSprite(id === 'fire' ? 'van' : 'taxi', 0, false, frame % 4);
+    c.drawImage(s.canvas, 133, 40, 119, 63);
+  } else if (theme === 'ward') {
+    for (const x of [116, 218]) {
+      box(x, 54, 51, 48, cream);
+      box(x + 6, 60, 39, 12, '#bed2dc');
+      box(x + 3, 76, 45, 24, '#65b1b8');
+    }
+    r(183, 5, 16, 39, pink);
+    r(171, 16, 40, 15, pink);
+  } else if (theme === 'grove') {
+    for (let j = 0; j < 12; j++) {
+      const x = 110 + j * 14,
+        y = 80 + (j % 3) * 9;
+      r(x, y, 2, 12, '#245239');
+      disc(x, y - (active ? p * 7 : 0), 4, j % 3 ? pink : gold);
+    }
+    if (id === 'zoo')
+      for (const x of [135, 231]) {
+        const y = 94 - Math.abs(Math.sin(t * 3 + x)) * 8;
+        disc(x, y, 7, cream);
+        for (const d of [-4, 3]) {
+          r(x + d, y - 15, 3, 11, cream);
+          r(x + d, y - 2, 2, 2, ink);
+        }
+      }
+  } else if (theme === 'freight' || theme === 'shop' || theme === 'kitchen' || theme === 'house') {
+    for (let x = 107; x < 272; x += 36) {
+      box(x, 17, 34, 53, '#754a3e');
+      for (let j = 0; j < 3; j++) {
+        r(x + 2, 32 + j * 16, 30, 2, cream);
+        for (let n = 0; n < 4; n++)
+          r(x + 4 + n * 7, 23 + j * 16, 5, 9, [gold, mint, pink, cream][(j + n + seed) % 4]);
+      }
+    }
+    for (const x of [134, 185, 236]) prop(theme === 'house' ? 'coffee_table' : 'counter', x, 100);
+  } else {
+    box(116, 6, 152, 61, ink);
+    box(121, 10, 142, 52, theme === 'class' ? '#215753' : '#193857');
+    for (let j = 0; j < 15; j++) {
+      const h = 10 + Math.sin(j * 0.7 + t) * 8 + j * 1.3;
+      r(130 + j * 8, 55 - h, 5, h, j % 3 ? accent : cream);
+    }
+    if (theme === 'class') {
+      r(133, 16, 116, 43, '#215753');
+      c.fillStyle = cream;
+      c.font = 'bold 17px monospace';
+      c.fillText('½ + ¼ = ' + (active && p > 0.5 ? '¾' : '?'), 138, 45);
+    }
+    if (theme === 'rail') {
+      for (let j = 0; j < 14; j++) {
+        const x = ((j * 34 + t * 55) % 485) - 50;
+        r(x, 72, 33, 31, '#4499ba');
+        r(x + 3, 77, 26, 12, cream);
+        r(x, 96, 33, 4, gold);
+      }
+    } else if (theme === 'neon') {
+      for (const x of [139, 168, 216, 245]) prop('arcade', x, 103);
+    } else if (theme === 'yard') {
+      for (let i = 0; i < 10; i++) box(122 + i * 15, 4, 5, 79, '#697788');
+    } else
+      prop(theme === 'lobby' ? 'reception_desk' : theme === 'locker' ? 'bench' : 'meeting_table', 192, 100);
+  }
+  function wings() {
+    const props = (kind: Parameters<typeof prop>[0], coords: number[][]) => {
+      for (const [x, y] of coords) prop(kind, x, y);
+    };
+    const outdoor = (
+      kind: 'tree' | 'pine' | 'rock' | 'flowers' | 'bush' | 'parasol' | 'lamp',
+      x: number,
+      y: number,
+    ) => {
+      const s = propSprite({ kind, x, y, seed: x % 7 });
+      c.drawImage(s.canvas, x - s.ax, y - s.ay);
+    };
+    for (const d of [-1, 1]) {
+      const u = (offset: number) => 192 + d * offset;
+      if (stone) {
+        for (let j = 0; j < 25; j++) {
+          const x = u(116 + j * 3),
+            y = 135 + Math.sin(j * 0.35) * 8;
+          r(x - 2, y, 4, 224 - y, '#193554');
+          r(x - 2, y, 4, 3, '#509ca8');
+          for (let k = 0; k < 4; k++) r(x - 2, y + 7 + ((j * 23 + k * 11 + time * 8) % 70), 4, 1, '#58bdd4');
+        }
+        for (let j = 0; j < 7; j++) outdoor('rock', u(109 + j * 12), 127 + 9 * Math.sin(j));
+        for (let j = 0; j < 11; j++) {
+          const x = u(103 + j * 8);
+          r(x, 151, 7, 24, '#553530');
+          r(x, 152, 6, 20, j % 2 ? '#b27949' : '#946140');
+        }
+        for (const y of [152, 171]) line(u(100), y, u(190), y, ink, 2);
+        for (let j = 0; j < 5; j++) {
+          const x = u(93 + j * 14),
+            y = 198 + (j % 3) * 7;
+          r(x - 1, y, 3, 7, cream);
+          disc(x, y, 4, j % 2 ? pink : gold);
+          r(x, y - 2, 2, 2, cream);
+        }
+      } else if (theme === 'camp' || theme === 'grove') {
+        for (let j = 0; j < 17; j++)
+          outdoor(j % 4 ? 'bush' : 'flowers', u(174 + 10 * Math.sin(j * 3)), 96 + 8 * j);
+        for (let j = 0; j < 5; j++)
+          outdoor(theme === 'camp' ? 'pine' : 'tree', u(108 + 16 * j), 213 + Math.sin(j * 3) * 11);
+        for (let j = 0; j < 6; j++) outdoor('flowers', u(83 + 14 * j), 150 + Math.cos(j * 2) * 15);
+        if (theme === 'camp') {
+          outdoor('lamp', u(71), 110);
+          prop('bench', u(91), 155);
+        }
+        if (id === 'farm')
+          for (let j = 0; j < 3; j++)
+            for (let k = 0; k < 6; k++) {
+              const x = u(88 + k * 12),
+                y = 132 + j * 15;
+              r(x - 6, y, 12, 12, '#8e5536');
+              r(x - 2, y - 3, 5, 8, '#7eb83c');
+              disc(x, y + 5, 3, '#ffb643');
+            }
+      } else if (theme === 'pier') {
+        outdoor(id === 'beach' ? 'parasol' : 'lamp', u(131), 180);
+        outdoor('rock', u(165), 133);
+        prop('bench', u(117), 196);
+      } else if (id === 'cinema') {
+        for (const y of [144, 176, 208])
+          for (let j = 0; j < 4; j++) {
+            const x = u(85 + j * 21);
+            prop('armchair', x, y);
+            if ((j + y) % 3 === 0) person(4 + j, x, y - 2, 'wait', 'up', 'popcorn');
+          }
+        for (const x of [u(76), u(157)]) for (let y = 125; y < 223; y += 14) r(x, y, 2, 4, gold);
+      } else if (theme === 'velvet' || theme === 'kitchen') {
+        for (const y of [146, 201]) {
+          const x = u(y === 146 ? 120 : 109);
+          prop('cafe_table', x, y);
+          for (const n of [-18, 18]) prop('cafe_chair', x + n, y);
+          r(x - 5, y - 14, 4, 5, cream);
+          r(x + 3, y - 14, 4, 5, gold);
+        }
+      } else if (theme === 'ward') {
+        for (const y of [139, 182]) {
+          const x = u(117);
+          box(x - 34, y - 12, 68, 31, cream);
+          box(x - 30, y - 8, 15, 22, '#bbdcd4');
+          box(x - 12, y - 10, 42, 26, '#84aea9');
+          r(x - 13, y - 8, 5, 22, cream);
+          r(x - 30, y + 19, 6, 3, ink);
+          r(x + 26, y + 19, 6, 3, ink);
+        }
+      } else if (theme === 'shop' || theme === 'freight') {
+        for (let j = 0; j < 3; j++)
+          for (let k = 0; k < 5; k++) {
+            const x = u(92 + k * 14),
+              y = 125 + j * 34;
+            box(x - 7, y, 15, 19, '#9b6244');
+            if (theme === 'shop')
+              for (let a = 0; a < 6; a++)
+                disc(
+                  x - 4 + (a % 3) * 4,
+                  y + 4 + Math.floor(a / 3) * 6,
+                  2.4,
+                  [gold, pink, mint][(k + j) % 3],
+                );
+            else r(x - 2, y + 1, 4, 17, '#e1b076');
+          }
+      } else if (theme === 'class' || theme === 'ticker' || theme === 'lab' || theme === 'dispatch') {
+        for (const y of [141, 193])
+          for (const x of [u(100), u(142)]) {
+            prop('desk_back', x, y);
+            prop('office_chair', x, y + 11);
+            if (theme !== 'class') box(x - 9, y - 20, 18, 11, '#3b81ae');
+          }
+      } else if (theme === 'garage' || theme === 'locker') {
+        for (let j = 0; j < 5; j++) {
+          const x = u(91 + j * 15);
+          box(x - 6, 124, 14, 39, '#678292');
+          for (let k = 0; k < 3; k++) r(x - 3, 129 + k * 3, 8, 1, ink);
+          r(x + 2, 144, 2, 4, gold);
+        }
+        prop('bench', u(119), 192);
+      } else if (theme === 'neon') {
+        for (let j = 0; j < 4; j++) {
+          prop('arcade', u(94 + j * 21), 160);
+          r(u(94 + j * 21) - 5, 136, 10, 2, (j + frame) % 3 ? mint : pink);
+        }
+        r(u(119) - 41, 172, 82, 2, pink);
+      } else {
+        props(theme === 'safe' ? 'filing_cabinet' : theme === 'rail' ? 'bench' : 'sofa', [
+          [u(122), 151],
+          [u(90), 151],
+        ]);
+        props(theme === 'house' ? 'coffee_table' : theme === 'yard' ? 'bookshelf' : 'bench', [[u(112), 191]]);
+      }
+    }
+  }
+  wings();
+  renderAction();
+  c.restore();
+  function renderAction() {
+    const pair = is('date', 'pop', 'dance', 'sing', 'bow', 'cast', 'story', 'music', 'ghost', 'camp');
+    const talk = is(
+      'talk',
+      'pitch',
+      'teach',
+      'quiz',
+      'huddle',
+      'meet',
+      'care',
+      'story',
+      'camp',
+      'cast',
+      'music',
+      'sing',
+      'bow',
+      'honor',
+      'picnic',
+    );
+    const book = is('read', 'chart', 'vote', 'report', 'check', 'lend', 'spell', 'stamp', 'debug', 'scan');
+    const carry = is(
+      'load',
+      'pack',
+      'stock',
+      'serve',
+      'carry',
+      'return',
+      'sell',
+      'key',
+      'deal',
+      'ticket',
+      'shell',
+    );
+    const crime = is('heist', 'steal');
+    const play = is('play', 'duel');
+    const fish = is('fish', 'release');
+    const jump = is('exercise', 'stretch', 'drill', 'ghost');
+    const drink = is('tea', 'brew', 'picnic');
+    const watch = is('dance', 'date', 'pop', 'watch');
+    const x = 124 + approach * 44,
+      y = 207 - approach * 57;
+    const beat = frame % 8 < 4;
+    const escape = crime && p > 0.6 && active ? Math.sin((p - 0.6) * Math.PI * 2.5) : 0;
+    const holder: HeldItem = drink
+      ? 'coffee'
+      : book
+        ? 'book'
+        : play
+          ? 'controller'
+          : watch
+            ? 'popcorn'
+            : carry || crime
+              ? 'box'
+              : 'none';
+    const pose: Pose = book
+      ? 'read'
+      : watch
+        ? 'wait'
+        : play
+          ? 'game'
+          : jump
+            ? beat
+              ? 'stretch'
+              : 'cheer'
+            : drink
+              ? 'drink'
+              : talk
+                ? 'talk'
+                : carry
+                  ? 'raise_hand'
+                  : 'use';
+    if (active && act === 'relay') {
+      for (let j = 0; j < 2; j++) {
+        const progress = Math.min(1, Math.max(0, 2 * p - j)),
+          x = j ? 355 - progress * 330 : 25 + progress * 330,
+          y = 43 + j * 44;
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, 384, y);
+        c.clip();
+        person(j, x, y + 12, 'stretch', j ? 'left' : 'right');
+        c.restore();
+        for (let n = 0; n < 8; n++) r(x - 14 + n * 4, y + 2 * Math.sin(n + t * 10), 3, 2, cream);
+      }
+      return;
+    }
+    if (active && watch && act !== 'watch') for (const u of [168, 216]) prop('armchair', u, 154);
+    person(
+      0,
+      x - escape * 59,
+      y + (jump && active ? Math.sin(t * 7) * 4 : 0),
+      walking ? 'walk' : active ? (escape ? 'run' : pose) : 'stand',
+      walking ? (p ? 'down' : 'up') : pair || fish || book ? 'up' : escape ? 'left' : 'right',
+      active ? holder : 'none',
+    );
+    person(
+      1,
+      384 - x - escape * 40,
+      y,
+      walking
+        ? 'walk'
+        : active
+          ? escape
+            ? 'run'
+            : play
+              ? 'game'
+              : watch
+                ? 'wait'
+                : jump
+                  ? 'stretch'
+                  : talk
+                    ? beat
+                      ? 'laugh'
+                      : 'talk'
+                    : p > 0.65
+                      ? 'cheer'
+                      : 'stand'
+          : 'stand',
+      walking ? (p ? 'down' : 'up') : pair ? 'up' : 'left',
+      active ? (play ? 'controller' : watch ? 'popcorn' : 'none') : 'none',
+    );
+    if (!active) return;
+    if (fish) {
+      const f = act === 'release' ? 1 - p : p;
+      line(x + 6, 137, 198, 92, '#644734', 3);
+      line(198, 92, 218, 50 + f * 62, cream);
+      const fy = 50 + f * 62 - 12 * Math.sin(f * Math.PI);
+      disc(218, fy, 5, gold);
+      r(209, fy - 3, 5, 7, pink);
+      r(220, fy - 2, 2, 2, ink);
+    } else if (crime || is('count', 'chest', 'deal')) {
+      for (let j = 0; j < 8; j++) {
+        const f = (j * 0.125 + p * 2) % 1;
+        disc(193 - (crime ? 24 : 12) * f, 98 + 34 * f - 24 * Math.sin(f * Math.PI), 3, gold);
+      }
+      if (escape)
+        for (const x of [70, 314]) {
+          disc(x, 30, 7, beat ? pink : mint);
+          r(x - 2, 24, 4, 7, cream);
+          r(x - 2, 33, 4, 2, cream);
+        }
+    } else if (carry || is('honor', 'vote', 'stamp', 'feed')) {
+      const a = Math.min(1, p * 1.6);
+      box(171 + 34 * a, 131 - 10 * Math.sin(a * Math.PI), 10, 9, act === 'feed' ? '#ff8b38' : gold);
+    } else if (is('cook', 'brew', 'wash', 'fix', 'test', 'grow', 'light')) {
+      for (let i = 0; i < 8; i++) {
+        const f = (i * 0.125 + p * 3) % 1;
+        disc(192 + 12 * Math.sin(i + f * 2), 134 - 42 * f, 1 + f * 3, act === 'wash' ? mint : cream);
+      }
+      if (act === 'test') {
+        box(182, 108, 20, 18, '#8dc1dd');
+        r(185, 112, 14, 6, ink);
+        r(187, 114, 10, 2, mint);
+      }
+    } else if (is('date', 'care')) {
+      for (const x of [160, 220]) {
+        const y = 106 + Math.sin(t * 4) * 4;
+        disc(x - 3, y, 4, pink);
+        disc(x + 3, y, 4, pink);
+        for (let j = 0; j < 7; j++) r(x - 6 + j, y + j, 13 - j * 2, 1, pink);
+      }
+    } else if (act === 'rune' || act === 'gem' || act === 'spell' || act === 'scan') {
+      for (let j = 0; j < 6; j++) {
+        const a = (j * Math.PI) / 3 + t;
+        box(188 + Math.cos(a) * 39, 93 + Math.sin(a) * 31, 8, 8, j / 6 < p ? mint : wall);
+      }
+    } else if (play) {
+      for (let j = 0; j < 8; j++) box(150 + j * 11, 109, 9, 6, j / 8 < p ? mint : ink);
+    } else if (act === 'watch') {
+      for (let j = 0; j < 5; j++) {
+        const x = 192 + 45 * Math.sin(t + j),
+          y = 93 + 14 * Math.cos(t * 2 + j);
+        for (const d of [-1, 1]) disc(x + d * 3, y, beat ? 3 : 2, gold);
+      }
+    } else if (talk || book || drink || pair || jump) {
+      const x = beat ? 167 : 215;
+      box(x - 10, 104, 21, 12, cream);
+      for (let i = -1; i < 2; i++) disc(x + i * 5, 110, 1.4, ink);
+    }
+  }
+}
+
+export function timing(seconds: number, quiet: boolean) {
+  const position = quiet ? 0.5 : (1 - Math.cos(seconds * Math.PI * 1.35)) / 2;
+  return { position, hit: position >= 0.32 && position <= 0.68 };
+}

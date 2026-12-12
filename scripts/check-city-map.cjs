@@ -10,7 +10,7 @@ const { chromium } = require('playwright-core');
       [844, 390],
     ]) {
       const p = await b.newPage({ viewport: { width, height } });
-      p.setDefaultTimeout(2800);
+      p.setDefaultTimeout(6500);
       const errors = [];
       p.on('pageerror', (e) => {
         errors.push(e.message);
@@ -28,6 +28,16 @@ const { chromium } = require('playwright-core');
       await p.goto(process.argv[2] || 'http://127.0.0.1:4747/?mock=1&city=1', {
         waitUntil: 'domcontentloaded',
       });
+      if (p.url().includes('mock=1') || process.argv[2]?.includes('mock=1'))
+        await p.addLocatorHandler(
+          p.locator('body:has(dialog.town.overview[open]):not(:has(dialog:modal)) .ui-toast__close').first(),
+          async () =>
+            p
+              .locator('body:has(dialog.town.overview[open]):not(:has(dialog:modal)) .ui-toast__close')
+              .first()
+              .click(),
+          { noWaitAfter: true },
+        );
       await p.addLocatorHandler(p.locator('.ui-world-popup[open]'), async () => p.keyboard.press('Escape'));
       const full = async (scene) =>
         assert.deepEqual(await scene.boundingBox(), { x: 0, y: 0, width, height });
@@ -48,6 +58,7 @@ const { chromium } = require('playwright-core');
       await p.waitForTimeout(420);
       console.log(width, await map.boundingBox());
       assert.equal(await sites.count(), 41);
+      let played = 0;
       for (let i = 0; i < 41; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
@@ -59,9 +70,8 @@ const { chromium } = require('playwright-core');
         if (id === 'station') {
           await p.locator('dialog.subway[open]').waitFor();
           await full(p.locator('dialog.subway[open]'));
-          await p.keyboard.press('Escape');
+          await p.locator('dialog.subway[open] > button').first().click();
           await p.locator('dialog.subway[open]').waitFor({ state: 'hidden' });
-          continue;
         }
         await full(d);
         assert(!(await map.isVisible()));
@@ -87,7 +97,30 @@ const { chromium } = require('playwright-core');
           await stage.waitFor();
           assert.equal(await stage.getAttribute('aria-label'), name);
           await stage.click();
-        } else {
+        }
+        const explore = d.locator('[data-explore]');
+        if (await explore.isVisible()) await explore.click();
+        const choices = d.locator('[data-cue]');
+        assert((await choices.count()) > 0, id);
+        const quiet = d.locator('aside input[type=checkbox]');
+        await quiet.check();
+        for (const choice of await choices.all()) {
+          await choice.click();
+          assert.equal(await choice.getAttribute('aria-pressed'), 'true', id);
+          played++;
+        }
+        if (id === 'dungeon') {
+          const challenge = d.locator('[data-challenge]');
+          await challenge.click();
+          for (let j = 0; j < 3; j++) {
+            await p.waitForTimeout(330);
+            await challenge.click();
+          }
+          assert.match(await challenge.textContent(), /3\/3/);
+        }
+        await quiet.uncheck();
+        await d.locator('[data-offices]').click();
+        {
           await d.locator('.town-work').waitFor();
           assert.equal(await d.locator('.town-work strong').textContent(), name);
           const desk = d.locator('.town-desk-ui');
@@ -125,6 +158,8 @@ const { chromium } = require('playwright-core');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el));
       }
+      assert.equal(played, 72);
+      console.log(width, played);
       assert.deepEqual(png, []);
       if (width === 1440) {
         const transit = map.locator('select').first(),

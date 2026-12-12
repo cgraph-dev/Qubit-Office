@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Explore 72 local social routines across 40 city locations, with shared Office poses, props and idle agent appearances.
 - Extend the coast around the overview, animate the harbor and enlarge trains and street vehicles.
 - Keep the Office toolbar, sidebar and activity feed interactive around the city overview. Entering a destination still fills the screen.
 - Enter full-screen venues, walk to lounge tiles and sit at café chairs. Select a desk to work, then return to the room or city.

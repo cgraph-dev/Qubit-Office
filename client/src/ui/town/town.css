@@ -70,7 +70,7 @@
   margin-right: auto;
   overflow-wrap: anywhere;
 }
-.town footer button:last-child {
+.town footer > button:last-child {
   background: #ffd082;
   color: #281f1c;
   font-weight: 700;
@@ -475,4 +475,22 @@
 }
 .town-terrain button span {
   white-space: nowrap;
+}
+.town-cues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.town-cues button[aria-pressed='true'] {
+  background: #ffd47d;
+  color: #232636;
+}
+.ui-root:has(> .town.overview[open]) .ui-toasts {
+  bottom: calc(var(--free-bottom) + 108px);
+}
+@media (max-height: 500px) {
+  .ui-root:has(> .town.overview[open]) .ui-toasts {
+    bottom: calc(var(--free-bottom) + 48px);
+  }
 }
