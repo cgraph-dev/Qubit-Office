@@ -101,13 +101,13 @@ describe('ferramenta (Claude Code ou Codex)', () => {
     expect(hasCodexPermission(null)).toBe(false);
   });
 
-  it('dica do Codex ao vivo: os hooks para ver ao vivo e aprovar no app/VS Code/CLI fora do daemon; o terminal no daemon aprova sem eles só no modo Node com o terminal do Qubit Office; no Docker, o hook', () => {
+  it('dica do Codex ao vivo: os hooks para ver ao vivo e aprovar no app/VS Code/CLI fora do daemon; o terminal no daemon aprova sem eles só no modo Node com o terminal do Qubit City; no Docker, o hook', () => {
     expect(CODEX_LIVE_HINT).toContain('`npm run codex:install`');
     expect(CODEX_LIVE_HINT).toContain('`/hooks`');
     expect(CODEX_LIVE_HINT).toMatch(/app, do VS Code e da CLI fora do daemon/);
     expect(CODEX_LIVE_HINT).toMatch(/ligado ao daemon aprova por aqui sem eles/);
     expect(CODEX_LIVE_HINT).toContain('modo Node');
-    expect(CODEX_LIVE_HINT).toContain('terminal do Qubit Office ligado');
+    expect(CODEX_LIVE_HINT).toContain('terminal do Qubit City ligado');
     expect(CODEX_LIVE_HINT).toMatch(/no Docker, vale o hook/);
   });
 

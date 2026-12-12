@@ -47,7 +47,7 @@ export class WorldChip implements UiComponent {
     const count = state ? meta?.building?.visitors : undefined;
     const next = nextVisitorAlert(this.alert, count, this.ctx.prefs.worldVisitNotify);
     this.alert = next.state;
-    if (next.notify) this.notify?.({ id: `world-visit-${++this.alertSeq}`, level: 'info', text: `👀 ${tr('Alguém entrou no seu prédio no Qubit Office World.')}`, at: Date.now() });
+    if (next.notify) this.notify?.({ id: `world-visit-${++this.alertSeq}`, level: 'info', text: `👀 ${tr('Alguém entrou no seu prédio no Qubit City World.')}`, at: Date.now() });
     setHidden(this.el, !state);
     setHidden(this.visitors, !count);
     setText(this.visitors, count ? `👀 ${count}` : '');
@@ -56,10 +56,10 @@ export class WorldChip implements UiComponent {
     setVariant(this.el, 'is-', state);
     setText(this.icon, ICON[state]);
     const texts: Record<WorldChipState, [text: string, title: string]> = {
-      live: [tr('no mundo'), tr('Seu prédio está aceso no Qubit Office World: {0} e {1}. Clique para abrir o Qubit Office World.', [floorsText(b?.floors ?? 0), agentsText(b?.agents ?? 0)])],
+      live: [tr('no mundo'), tr('Seu prédio está aceso no Qubit City World: {0} e {1}. Clique para abrir o Qubit City World.', [floorsText(b?.floors ?? 0), agentsText(b?.agents ?? 0)])],
       paused: [tr('pausado'), tr('Pausado: seu prédio está apagado, mas você pode andar pela cidade. Nada do escritório sai deste computador; clique para retomar.')],
-      reconnecting: [tr('reconectando…'), tr('Sem conexão com o Qubit Office World agora; o Qubit Office tenta de novo sozinho. Clique para ver o seu prédio.')],
-      stopped: [tr('parado'), tr('Seu prédio parou de subir ao Qubit Office World. Clique para ver o motivo.')],
+      reconnecting: [tr('reconectando…'), tr('Sem conexão com o Qubit City World agora; o Qubit City tenta de novo sozinho. Clique para ver o seu prédio.')],
+      stopped: [tr('parado'), tr('Seu prédio parou de subir ao Qubit City World. Clique para ver o motivo.')],
     };
     const [text, base] = texts[state];
     const title = count ? `${base} ${visitorsText(count)}.` : base;

@@ -218,7 +218,7 @@ function flashText(f: WorldFlash): string {
     case 'password_changed':
       return tr('Senha trocada. Entre com a senha nova.');
     case 'signed_out':
-      return tr('Você saiu da conta do Qubit Office World neste computador.');
+      return tr('Você saiu da conta do Qubit City World neste computador.');
     case 'character_saved':
       return tr('Personagem salvo.');
     case 'device_revoked':
@@ -239,7 +239,7 @@ function visibilityText(key: VisibilitySwitch): { label: string; hint: string } 
     case 'compactions':
       return { label: tr('Mostrar as compactações'), hint: tr('Quando um agente compacta o contexto, a lixeira da sala enche. Sai só o fato, nada do conteúdo.') };
     case 'knocks':
-      return { label: tr('Avisar quando baterem na porta'), hint: tr('Quem estiver na porta do seu prédio pode bater; o aviso chega aqui no Qubit Office, sem o nome de quem bateu.') };
+      return { label: tr('Avisar quando baterem na porta'), hint: tr('Quem estiver na porta do seu prédio pode bater; o aviso chega aqui no Qubit City, sem o nome de quem bateu.') };
   }
 }
 
@@ -300,7 +300,7 @@ export class WorldSettingsGroup {
     this.sent = new SentDialog(() => this.client, () => this.ctx.now());
     this.el = h('div', { class: 'ui-world', hidden: true, attrs: { id: 'ui-world' } }, this.flashEl, this.body, this.sent.el);
     this.themeError = h('span', { class: 'ui-world__error', role: 'alert', hidden: true });
-    this.themeNote = h('span', { class: 'ui-set__hint ui-world-theme', hidden: true }, h('span', { text: tr('O tema também vale para o seu prédio no Qubit Office World.') }), this.themeError);
+    this.themeNote = h('span', { class: 'ui-set__hint ui-world-theme', hidden: true }, h('span', { text: tr('O tema também vale para o seu prédio no Qubit City World.') }), this.themeError);
     src.onChange?.(() => {
       this.stale = true;
       ctx.invalidate();
@@ -479,7 +479,7 @@ export class WorldSettingsGroup {
   }
 
   private build(): View {
-    if (this.mode === 'local_only') return { el: para('ui-set__hint', tr('A conta do Qubit Office World só pode ser mexida no próprio computador, com o Qubit Office em acesso local (bind 127.0.0.1) e aberto por http://localhost.')) };
+    if (this.mode === 'local_only') return { el: para('ui-set__hint', tr('A conta do Qubit City World só pode ser mexida no próprio computador, com o Qubit City em acesso local (bind 127.0.0.1) e aberto por http://localhost.')) };
     if (this.mode !== 'active') return { el: h('div') };
     const key = this.builtKey;
     if (key === 'loading') return { el: para('ui-set__hint', tr('Carregando…')) };
@@ -560,7 +560,7 @@ export class WorldSettingsGroup {
       h(
         'ul',
         { class: 'ui-world__list' },
-        h('li', {}, h('strong', { text: tr('Sai:') }), ' ', tr('o tema do escritório; um andar por sala aberta, com um código aleatório que muda todo dia; de cada agente, se é principal ou subagente, a ferramenta, o status, a aparência, um nome sorteado e a faixa de tarefas concluídas no dia; os tokens do prédio arredondados em faixas (dá para desligar); se você ligar, o fato de um agente ter compactado o contexto; a versão e o commit do Qubit Office, com a marca de cópia modificada; e o idioma da interface, só para os e-mails.')),
+        h('li', {}, h('strong', { text: tr('Sai:') }), ' ', tr('o tema do escritório; um andar por sala aberta, com um código aleatório que muda todo dia; de cada agente, se é principal ou subagente, a ferramenta, o status, a aparência, um nome sorteado e a faixa de tarefas concluídas no dia; os tokens do prédio arredondados em faixas (dá para desligar); se você ligar, o fato de um agente ter compactado o contexto; a versão e o commit do Qubit City, com a marca de cópia modificada; e o idioma da interface, só para os e-mails.')),
         h('li', {}, h('strong', { text: tr('Nunca sai:') }), ' ', tr('caminhos e nomes de projetos, títulos de sessão, comandos, mensagens, código, custo, a sua conta do Claude, o seu e-mail e o nome do computador.')),
       ),
       para('ui-world__key', tr('Com os dados que saem não dá para saber quem você é nem em que trabalha.')),
@@ -609,7 +609,7 @@ export class WorldSettingsGroup {
         'label',
         { class: 'ui-world__accept' },
         accept,
-        h('span', {}, ...rich(tr('Li e aceito os {0} e a {1} do Qubit Office World.'), [extLink(tr('Termos de Uso'), WORLD_TERMS_URL), extLink(tr('Política de Privacidade'), WORLD_PRIVACY_URL)])),
+        h('span', {}, ...rich(tr('Li e aceito os {0} e a {1} do Qubit City World.'), [extLink(tr('Termos de Uso'), WORLD_TERMS_URL), extLink(tr('Política de Privacidade'), WORLD_PRIVACY_URL)])),
       ),
       form.error,
       h('div', { class: 'ui-world__actions' }, form.submit, h('button', { class: 'ui-btn', type: 'button', text: tr('Já tenho conta'), on: { click: () => this.go('login') } })),
@@ -1244,7 +1244,7 @@ export class WorldSettingsGroup {
     const error = h('p', { class: 'ui-world__error', role: 'alert', hidden: true });
     const sw = switchRow(
       tr('Avisar por e-mail antes de retirar meu prédio por inatividade'),
-      tr('Sem notícias deste Qubit Office por 7 dias, o prédio some do mapa e, 30 dias depois, é retirado. O e-mail chega 3 dias antes da retirada.'),
+      tr('Sem notícias deste Qubit City por 7 dias, o prédio some do mapa e, 30 dias depois, é retirado. O e-mail chega 3 dias antes da retirada.'),
       () => void toggle(),
     );
     const noPlayer = para('ui-set__hint', tr('O aviso de inatividade fica disponível depois de criar o personagem.'));
@@ -1314,7 +1314,7 @@ export class WorldSettingsGroup {
       h('h4', { class: 'ui-world__acct-title', text: tr('Seus dados') }),
       para(
         'ui-set__hint',
-        tr('Um arquivo JSON com o que o Qubit Office World guarda da sua conta: e-mail, datas, personagem, visibilidade, dispositivos, prédio, likes dados, bloqueios e denúncias feitas. Dá para baixar uma vez por dia.'),
+        tr('Um arquivo JSON com o que o Qubit City World guarda da sua conta: e-mail, datas, personagem, visibilidade, dispositivos, prédio, likes dados, bloqueios e denúncias feitas. Dá para baixar uma vez por dia.'),
       ),
       h('div', { class: 'ui-world__actions' }, btn),
       note,
@@ -1329,7 +1329,7 @@ export class WorldSettingsGroup {
     const explain = () => {
       const next = h('button', { class: 'ui-btn', type: 'button', text: tr('Excluir conta…'), on: { click: () => show(confirm()) } });
       return [
-        para('ui-set__hint', tr('Excluir a conta tira você do Qubit Office World:')),
+        para('ui-set__hint', tr('Excluir a conta tira você do Qubit City World:')),
         h(
           'ul',
           { class: 'ui-world__list' },

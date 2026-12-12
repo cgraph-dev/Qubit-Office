@@ -138,7 +138,7 @@ export class WorldPopups implements UiComponent {
         title: tr('Você está na lista de espera'),
         body: [
           para(tr('O acesso é liberado aos poucos, em lotes. Avisamos por e-mail quando chegar a sua vez.')),
-          hint(tr('Enquanto isso, o Qubit Office continua normal e nada do escritório é enviado.')),
+          hint(tr('Enquanto isso, o Qubit City continua normal e nada do escritório é enviado.')),
         ],
         actions: [ok],
         primary: ok,
@@ -155,7 +155,7 @@ export class WorldPopups implements UiComponent {
     }
     const create = h('button', { class: 'ui-btn ui-btn--primary ui-world-popup__cta', type: 'button', text: tr('Criar conta'), attrs: { autofocus: true }, on: { click: () => this.go('register') } });
     return {
-      title: tr('Novidade: Qubit Office World'),
+      title: tr('Novidade: Qubit City World'),
       body: [
         h('p', { class: 'ui-world-popup__lead', text: tr('Seu escritório agora pode virar um prédio numa cidade online, aceso enquanto os seus agentes trabalham.') }),
         h(

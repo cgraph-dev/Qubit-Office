@@ -138,7 +138,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     r(49, 0, 2, 9, ink);
     disc(50, 1, 1.4, red);
     box(23, 61, 54, 23, ink);
-    banner('QUBIT OFFICE', ink, 66);
+    banner('QUBIT HQ', ink, 66);
     door();
   } else if (civic) {
     box(4, 36, 92, 60, '#d58c60');

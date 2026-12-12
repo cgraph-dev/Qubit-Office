@@ -42,7 +42,7 @@ describe('InputQueues', () => {
     const q = new InputQueues(
       (id, err) => errors.push(`${id}:${err.message}`),
       async (id, data) => {
-        if (id === 'x') throw new Error('o Qubit Office não respondeu');
+        if (id === 'x') throw new Error('o Qubit City não respondeu');
         sent.push(data);
       },
     );
@@ -50,6 +50,6 @@ describe('InputQueues', () => {
     await q.send('p', text);
     expect(sent.map((s) => s[0] + s.length)).toEqual([`a${INPUT_CHUNK}`, `b${INPUT_CHUNK}`, 'c1']);
     await q.send('x', 'oi');
-    expect(errors).toEqual(['x:o Qubit Office não respondeu']);
+    expect(errors).toEqual(['x:o Qubit City não respondeu']);
   });
 });

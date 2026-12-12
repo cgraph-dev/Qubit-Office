@@ -47,7 +47,7 @@ export class PushSettingsGroup {
       'div',
       { class: 'ui-set-group', hidden: true },
       h('h3', { text: tr('Notificações no aparelho') }),
-      h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, h('span', { class: 'ui-set__label', text: tr('Avisos com o Qubit Office fechado') }), this.statusText), this.enableBtn),
+      h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, h('span', { class: 'ui-set__label', text: tr('Avisos com o Qubit City fechado') }), this.statusText), this.enableBtn),
       h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, this.diagText)),
       this.typeList,
       h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, h('span', { class: 'ui-set__hint', text: tr('Manda uma notificação agora, só para este aparelho.') })), this.testBtn),
@@ -87,7 +87,7 @@ export class PushSettingsGroup {
           ? tr('Sem permissão: libere as notificações nos ajustes do aparelho.')
           : blocker
             ? tr('Não dá neste aparelho: {0}', [blocker])
-            : tr('Desligado. No iPhone, só funciona com o Qubit Office adicionado à tela de início.'),
+            : tr('Desligado. No iPhone, só funciona com o Qubit City adicionado à tela de início.'),
     );
     // O diagnóstico só aparece quando há algo a diagnosticar: com tudo ligado, a seção fica limpa.
     setHidden(this.diagText, on || !this.diag);

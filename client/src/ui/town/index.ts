@@ -1,3 +1,5 @@
+import { encounters } from './encounter';
+import { district } from './skyline';
 import { perform, timing } from './performances';
 import { repertoire, type Cue } from './repertoire';
 import { tr } from '../../../../shared/i18n';
@@ -63,6 +65,7 @@ export function openTown(ctx: UiContext) {
   check.type = 'checkbox';
   check.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   label.append(check, tr('Movimento reduzido'));
+  const battle = encounters(foot, check, update);
   const names = [
     tr('Café da praça'),
     tr('Praça central'),
@@ -202,6 +205,7 @@ export function openTown(ctx: UiContext) {
             )
           : undefined,
       );
+    battle.draw(canvas!, now);
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
   const work = business(ctx, dialog, check);
@@ -245,11 +249,22 @@ export function openTown(ctx: UiContext) {
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(
-    'Clique no chão para andar. Arraste para explorar. Entre na torre para abrir o Qubit Office.',
+    'Clique no chão para andar. Arraste para explorar. Entre na torre para abrir o Qubit City.',
   );
   // The map shares the Office shell. Only entered scenes own the full viewport.
+  const skyline = district(ctx, dialog, check);
+  const projects = button(header, tr('Cidade dos projetos'), () => {
+    mode('district');
+    heading.textContent = projects.textContent;
+    skyline.show();
+    back.focus();
+  });
+  projects.dataset.projects = '';
   let switches = 0;
-  function mode(view: 'map' | 'office' | 'activity') {
+  function mode(view: 'map' | 'office' | 'activity' | 'district') {
+    battle.hide();
+    skyline.hide();
+    projects.hidden = view !== 'map';
     clearTimeout(timer);
     work.hide();
     score = -1;
@@ -257,7 +272,7 @@ export function openTown(ctx: UiContext) {
     cue = undefined;
     options.hidden = true;
     action.hidden = false;
-    explore.hidden = view === 'map';
+    explore.hidden = view === 'map' || view === 'district';
     dialog.classList.toggle('overview', view === 'map');
     map.hidden = instruction.hidden = view !== 'map';
     dialog.classList.toggle('scene', view !== 'map');
@@ -330,6 +345,7 @@ export function openTown(ctx: UiContext) {
     football = pitch;
     stage.height = i === 2 ? 304 : 224;
     mode('activity');
+    if (stops[i] === 'cave' || stops[i] === 'dungeon') battle.show(stops[i] === 'cave');
     heading.textContent = pitch ? tr('Campo de futebol') : names[i];
     offices.hidden = false;
     index = i;
@@ -399,6 +415,8 @@ export function openTown(ctx: UiContext) {
     }
     clearTimeout(timer);
     dispose();
+    skyline.hide();
+    battle.dispose();
     dialog.remove();
   };
   ctx.root.append(dialog);

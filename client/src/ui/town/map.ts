@@ -45,7 +45,7 @@ export const landmarks = () =>
     ['homes', tr('Residências')],
     ['port', tr('Porto')],
     ['beach', tr('Praia')],
-    ['tower', tr('Qubit Office')],
+    ['tower', tr('Qubit City')],
     ['park', tr('Parque')],
     ['pool', tr('Piscina')],
     ['theatre', tr('Teatro')],
@@ -349,6 +349,7 @@ export function cityMap(
       walk: false,
       destination: '',
       inside: '',
+      entered: 0,
     };
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
@@ -513,22 +514,35 @@ export function cityMap(
         bay.canopy(c, tree.x, tree.y, clock);
       }
     }
+    const present = new Set([...crowd.values()].map((w) => w.inside));
+    for (const b of buttons)
+      if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
     const residents = Array.from(people.entries());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (activities.some((site) => playing.get(site)?.id === id)) continue;
       if (!p.route.length && p.destination && !activities.includes(p.destination)) {
+        p.entered = clock;
         p.inside = p.destination;
         p.destination = '';
         p.pause = clock + 8 + ((p.seed >>> 0) % 6);
       }
+      let entry = 0;
       if (p.inside && clock < p.pause) {
+        entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
+        p.dir = clock - p.entered < 0.5 ? 'up' : 'down';
         c.fillStyle = '#ffe18c';
         c.fillRect(p.x - 5, p.y - 14, 10, 14);
         c.fillStyle = '#fff9ce88';
         c.fillRect(p.x - 7, p.y, 14, 2 + Math.sin(clock * 4));
-        continue;
-      }
-      p.inside = '';
+        if (entry >= 1) {
+          const visitor = idle.get(id);
+          if (visitor) {
+            const b = buttons.find((b) => b.dataset.place === p.inside);
+            if (b && b.dataset.visitor !== visitor.name) b.dataset.visitor = visitor.name;
+          }
+          continue;
+        }
+      } else p.inside = '';
       foreground(p.y);
       if (p !== me && !p.route.length && clock >= p.pause) {
         const [target, [x, y]] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
@@ -565,12 +579,13 @@ export function cityMap(
       const sprite = characterSprite({
         appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         dir: resting ? 'down' : p.dir,
-        pose: resting ? 'sit' : p.walk ? 'walk' : 'stand',
+        pose: resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand',
         frame: Math.floor(clock * (p.walk ? 9 : 2)),
       });
       const x = resting?.[0] ?? Math.round(p.x),
-        y = resting?.[1] ?? Math.round(p.y);
+        y = resting?.[1] ?? Math.round(p.y - entry * 10);
       c.save();
+      c.globalAlpha = 1 - entry;
       {
         const size = a || p === me ? actorScale() : classic ? 1 : Math.max(0.7, Math.min(1.4, 0.53 / scale));
         c.translate(x, y);

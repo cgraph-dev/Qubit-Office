@@ -516,3 +516,39 @@
   color: #fff2bc;
   outline: 1px solid #8cdfdb;
 }
+.town-district {
+  overflow: auto;
+  padding: 16px;
+  flex: 1;
+  text-align: center;
+}
+.town.scene .town-district canvas {
+  display: block;
+  width: auto;
+  height: clamp(220px, 54vh, 540px);
+  max-width: none;
+  margin: 12px auto;
+}
+.town-district button {
+  margin: 4px;
+}
+@media (max-width: 600px) {
+  .town.overview header {
+    flex-wrap: wrap;
+  }
+}
+.town-terrain button[data-visitor]::after {
+  content: '● ' attr(data-visitor);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  color: #97ffe1;
+  background: #14253b;
+  border: 1px solid #68baa6;
+  white-space: nowrap;
+  pointer-events: none;
+  padding: 2px 6px;
+  font: 600 11px system-ui;
+  border-radius: 6px;
+}

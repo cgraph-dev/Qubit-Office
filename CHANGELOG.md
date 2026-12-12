@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Rename the web client to Qubit City. Open Project City from the map, battle two guardians and collect local gems with optional sound.
 - Rework harbor routes, vehicle perspectives, venue entry, depth sorting, landmark art, subway platforms and haunted library. Cache the outer coast while zooming.
 - Add arched entrances, lamps, balconies, planters and venue-specific ornaments to the nine landmark façades.
 - Explore 72 local social routines across 40 city locations, with shared Office poses, props and idle agent appearances.

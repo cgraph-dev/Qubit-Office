@@ -27,7 +27,7 @@ export const SOURCE_LABEL: Record<NonNullable<AccountInfo['usage']>['source'], s
 
 /** Origem para mostrar: o arquivo ao vivo pode ter sido gravado pelo mod do Qubit Office ou pelo tap. */
 export function sourceLabel(u: NonNullable<AccountInfo['usage']>): string {
-  if (u.source === 'statusline' && u.via === 'mod') return tr('ao vivo (mod do Qubit Office)');
+  if (u.source === 'statusline' && u.via === 'mod') return tr('ao vivo (mod do Qubit City)');
   return SOURCE_LABEL[u.source] ?? u.source;
 }
 
@@ -38,7 +38,7 @@ export function sourceLabel(u: NonNullable<AccountInfo['usage']>): string {
 export const USAGE_SETUP_STEPS: readonly [string, string][] = [
   [
     'npm run mod:install',
-    tr('Recomendado: instala o mod do Qubit Office no Claude Code (2.1.287 ou mais novo), que passa o uso de 5 h e da semana ao vivo. Rode na pasta do Qubit Office, no computador onde o Claude Code roda; nas sessões já abertas, `/reload-plugins`.'),
+    tr('Recomendado: instala o mod do Qubit City no Claude Code (2.1.287 ou mais novo), que passa o uso de 5 h e da semana ao vivo. Rode na pasta do Qubit City, no computador onde o Claude Code roda; nas sessões já abertas, `/reload-plugins`.'),
   ],
   [
     'npm run usage:install',
@@ -478,7 +478,7 @@ export class UsageCards {
     setText(r.howShort, a.provider === 'qubit' ? 'Connect' : codex ? tr('Saber') : tr('Ativar'));
     r.how.dataset.help = a.provider === 'qubit' ? 'qubit' : codex ? 'codex' : 'usage';
     setAttr(r.how, 'aria-label', a.provider === 'qubit' ? 'How to connect Qubit' : null);
-    setTitle(r.how, a.provider === 'qubit' ? 'Open Qubit setup instructions' : codex ? tr('Como o uso do Codex chega ao Qubit Office (abre a ajuda em “Codex”)') : tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'));
+    setTitle(r.how, a.provider === 'qubit' ? 'Open Qubit setup instructions' : codex ? tr('Como o uso do Codex chega ao Qubit City (abre a ajuda em “Codex”)') : tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'));
     this.updateTip(r, a, state, meters, now);
   }
 

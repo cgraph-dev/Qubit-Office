@@ -518,7 +518,7 @@ export class MessageComposer {
   /** Arquivos colados ou arrastados viram anexos do agente da caixa (os que cabem; o motivo dos outros aparece embaixo). */
   private addFiles(files: File[]): void {
     if (this.provider === 'qubit') {
-      this.sayDictation('Qubit Office tasks accept text.', true);
+      this.sayDictation('Qubit City tasks accept text.', true);
       return;
     }
     const key = this.agentId;

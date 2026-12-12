@@ -51,7 +51,7 @@ export class WorldDialog implements UiComponent, WorldThemeLink {
     setHidden(this.themeSlot, true);
     const badge = h('span', { class: 'ui-world-dialog__badge', attrs: { 'aria-hidden': 'true' } });
     badge.innerHTML = WORLD_BUILDING_ICON;
-    this.title = h('h2', { class: 'ui-world-dialog__title', text: tr('Qubit Office World'), tabIndex: -1, attrs: { id: TITLE_ID } });
+    this.title = h('h2', { class: 'ui-world-dialog__title', text: tr('Qubit City World'), tabIndex: -1, attrs: { id: TITLE_ID } });
     const close = iconButton(ICONS.close, tr('Fechar (Esc)'), () => this.close(), 'ui-icon-btn--sm');
     this.body = h('div', { class: 'ui-world-dialog__body' });
     this.heading = h('div', { class: 'ui-world-dialog__heading' }, this.title);
@@ -98,7 +98,7 @@ export class WorldDialog implements UiComponent, WorldThemeLink {
           g.show(screen);
           this.ctx.invalidate();
         })
-        .catch(() => this.ctx.announce(tr('Não foi possível abrir o Qubit Office World.')));
+        .catch(() => this.ctx.announce(tr('Não foi possível abrir o Qubit City World.')));
     if (this.el.open) return;
     this.opener = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     if (typeof this.el.showModal === 'function') this.el.showModal();

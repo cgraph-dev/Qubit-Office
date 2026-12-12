@@ -76,7 +76,7 @@ export class SceneSwitch implements UiComponent {
       // a gaveta e o terminal fecham: na cidade não há agente selecionado
       if (this.ctx.selection()) this.ctx.select(null);
       await this.host.show();
-      this.ctx.announce(tr('Você está na cidade do Qubit Office World. Esc volta ao escritório.'));
+      this.ctx.announce(tr('Você está na cidade do Qubit City World. Esc volta ao escritório.'));
     } catch (err) {
       console.error('[ui] a cidade não abriu', err);
     } finally {
@@ -114,7 +114,7 @@ export class SceneSwitch implements UiComponent {
     const city = this.host.open;
     this.icon.innerHTML = city ? ICONS.office : ICONS.city;
     setText(this.label, city ? tr('Escritório') : tr('Mundo'));
-    const title = city ? tr('Voltar ao escritório (Esc)') : tr('Mundo: andar pela cidade do Qubit Office World');
+    const title = city ? tr('Voltar ao escritório (Esc)') : tr('Mundo: andar pela cidade do Qubit City World');
     setTitle(this.button, title);
     setAttr(this.button, 'aria-label', title);
     setAttr(this.button, 'aria-pressed', String(city));

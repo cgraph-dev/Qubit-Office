@@ -296,7 +296,7 @@ export class OfficeStore {
         body: JSON.stringify(body),
       });
     } catch {
-      return tr('Sem conexão com o Qubit Office.');
+      return tr('Sem conexão com o Qubit City.');
     }
     if (res.ok) return undefined;
     try {
@@ -318,7 +318,7 @@ export class OfficeStore {
   async sendMessage(agentId: string, text: string, attachments: readonly string[] = [], run = false): Promise<{ message: OutboxMessage } | { error: string }> {
     if (this.mock) return this.mockSend(agentId, text);
     if (this.agent(agentId)?.provider === 'qubit') {
-      if (attachments.length) return { error: 'Qubit Office tasks accept text.' };
+      if (attachments.length) return { error: 'Qubit City tasks accept text.' };
       const url = `/api/agents/${encodeURIComponent(agentId)}/qubit-message`;
       const send = (confirmation_id?: string) => fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

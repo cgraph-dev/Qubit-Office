@@ -243,7 +243,7 @@ export class TimelapsePlayer implements UiComponent {
       if (!r.days.length) {
         this.status = 'empty';
         this.message = r.recording
-          ? tr('Nada gravado ainda: o Qubit Office grava o escritório enquanto está ligado. Volte daqui a pouco.')
+          ? tr('Nada gravado ainda: o Qubit City grava o escritório enquanto está ligado. Volte daqui a pouco.')
           : tr('A gravação está desligada neste servidor (QUBIT_OFFICE_TIMELINE=0) e não há dias gravados.');
         this.ctx.invalidate();
         return;

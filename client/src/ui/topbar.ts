@@ -108,7 +108,7 @@ export class TopBar implements UiComponent {
     this.feedBtn = iconButton(ICONS.feed, tr('Feed de atividade ( ] )'), () => ctx.togglePanel('feed'), 'ui-btn-feed');
     this.timelapseBtn = iconButton(TIMELAPSE_ICONS.timelapse, tr('Timelapse: reproduzir o dia (L)'), () => ctx.toggleTimelapse(), 'ui-btn-timelapse');
     // Qubit Office World: escondido até a janela dele (ui/world/world-dialog.ts) dizer que há servidor do mundo configurado.
-    this.worldBtn = iconButton(ICONS.city, tr('Qubit Office World'), () => ctx.toggleWorld(), 'ui-btn-world');
+    this.worldBtn = iconButton(ICONS.city, tr('Qubit City World'), () => ctx.toggleWorld(), 'ui-btn-world');
     this.worldBtn.setAttribute('aria-haspopup', 'dialog');
     this.worldBtn.hidden = true;
     this.settingsBtn = iconButton(ICONS.settings, tr('Configurações'), () => ctx.toggleSettings());
@@ -192,7 +192,7 @@ export class TopBar implements UiComponent {
         ? tr('Dados simulados no navegador (?mock=1)')
         : conn === 'open'
           ? tr('Recebendo eventos do servidor em tempo real')
-          : tr('Sem conexão com o servidor do Qubit Office'),
+          : tr('Sem conexão com o servidor do Qubit City'),
     );
     setHidden(this.demoBadge, !(conn === 'open' && snap?.meta.demo));
 
