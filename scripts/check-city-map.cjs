@@ -37,7 +37,24 @@ const { chromium } = require('playwright-core');
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         const id = await place.getAttribute('data-place');
-        if (['court', 'football', 'square', 'zoo', 'forest', 'cave', 'cemetery', 'dungeon'].includes(id)) {
+        if (
+          [
+            'beach',
+            'pool',
+            'marina',
+            'park',
+            'garden',
+            'farm',
+            'court',
+            'football',
+            'square',
+            'zoo',
+            'forest',
+            'cave',
+            'cemetery',
+            'dungeon',
+          ].includes(id)
+        ) {
           const stage = d.locator('canvas:visible');
           await stage.waitFor();
           assert.equal(await stage.getAttribute('aria-label'), name);

@@ -1,3 +1,4 @@
+import { avenues, drive } from './avenues';
 import { district, train } from './district';
 import { propSprite, carSprite, CAR_COLOR_COUNT } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
@@ -62,10 +63,6 @@ export function landscape(sheet?: HTMLImageElement) {
   r(1292, 384, 324, 166, '#bab5a9');
   r(1648, 384, 272, 168, '#39314a');
   for (let y = 395; y < 547; y += 9) for (let x = 1295; x < 1615; x += 12) r(x, y, 11, 8, '#c8c0af');
-  for (const x of [1264, 1656, 1912]) {
-    r(x - 17, 177, 34, 583, '#46475a');
-    for (let y = 185; y < 756; y += 17) r(x, y, 2, 9, '#ffecba');
-  }
   for (const [x, y, w, h] of Object.values(lots)) {
     if (y > 180 && y !== 448) {
       r(x - w / 2 - 5, y - h, w + 10, h + 9, '#b3a78a');
@@ -79,16 +76,6 @@ export function landscape(sheet?: HTMLImageElement) {
         r(x * 8 - 11, y * 8 - 10, 23, 21, y < 15 ? '#ba8d5c' : '#d6c6ab');
         r(x * 8 - 10, y * 8 - 9, 7, 8, y < 15 ? '#e7b369' : '#e3d7c0');
       }
-  for (const y of roads) {
-    r(0, y - 30, width, 60, '#767680');
-    r(0, y - 27, width, 54, '#424555');
-    for (let x = 0; x < width; x += 26) r(x, y, 15, 2, '#efe5c3');
-    for (const x of crossings) {
-      for (let j = -24; j < 25; j += 6) r(x - 12, y + j, 24, 3, '#ebeadf');
-      prop('lamp', x - 24, y - 31);
-      prop('lamp', x + 24, y + 31);
-    }
-  }
   for (let x = 0; x < width; x += 26) {
     r(x, 132, 22, 4, '#424e60');
     r(x, 153, 22, 4, '#424e60');
@@ -128,6 +115,12 @@ export function landscape(sheet?: HTMLImageElement) {
     prop('lamp', x, 746);
     prop('parasol', x + 20, 795);
   }
+  avenues(c);
+  for (const x of crossings)
+    for (const y of roads) {
+      prop('lamp', x - 11, y - 26);
+      prop('lamp', x + 11, y + 27);
+    }
   for (const [i, [id, [x, y, w, h]]] of Object.entries(lots).entries()) {
     if (id === 'tower') continue;
     if (x > 1280) {
@@ -245,21 +238,18 @@ export function landscape(sheet?: HTMLImageElement) {
   block(65, 313, 80, 5, '#d5a25e');
   return (out: CanvasRenderingContext2D, seconds: number) => {
     out.drawImage(land, 0, 0);
-    for (const [i, y] of roads.entries())
-      for (let j = 0; j < 18; j++) {
-        const flip = j % 2 === 0,
-          speed = flip ? 44 : 57,
-          dist = Math.floor(seconds * speed),
-          u = (dist + j * 114 + i * 62) % 2052;
-        if (j === 2 || j === 9) {
-          const x = Math.round(flip ? width - u : u),
-            v = y + (flip ? -12 : 14);
-          out.save();
-          out.translate(x, v);
-          out.scale(flip ? -1 : 1, 1);
+    for (const [i, count] of [14, 14, 4, 6].entries())
+      for (let j = 0; j < count; j++) {
+        const { x, y, angle } = drive(i, j, seconds);
+        out.save();
+        out.translate(x, y);
+        const flip = Math.cos(angle) < 0;
+        out.rotate(flip ? angle - Math.PI : angle);
+        if (i < 2 && j === 9) {
+          if (flip) out.scale(-1, 1);
           out.fillStyle = '#202235';
           out.fillRect(-35, -8, 70, 15);
-          out.fillStyle = j === 2 ? '#f0ebdc' : '#343648';
+          out.fillStyle = i === 0 ? '#f0ebdc' : '#343648';
           out.fillRect(-34, -7, 68, 11);
           out.fillStyle = '#172139';
           out.fillRect(-24, -14, 46, 9);
@@ -283,9 +273,10 @@ export function landscape(sheet?: HTMLImageElement) {
           (['taxi', 'sedan', 'suv', 'van', 'hatch', 'bus'] as const)[(i + j) % 6],
           j % CAR_COLOR_COUNT,
           flip,
-          Math.floor(dist / 3) % 4,
+          Math.floor(seconds * 12) % 4,
         );
-        out.drawImage(car.canvas, (flip ? width - u : u) - car.ax, y + (flip ? -12 : 14) - car.ay);
+        out.drawImage(car.canvas, -car.ax, -car.ay);
+        out.restore();
       }
     train(out, seconds);
     out.drawImage(tower, 535, 210);

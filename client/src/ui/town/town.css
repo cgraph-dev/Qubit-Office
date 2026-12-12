@@ -287,3 +287,6 @@
     min-width: 27px;
   }
 }
+.town nav {
+  flex-wrap: wrap;
+}

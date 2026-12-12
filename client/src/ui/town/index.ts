@@ -68,6 +68,12 @@ export function openTown(ctx: UiContext) {
     tr('Castelo assombrado'),
     tr('Cemitério'),
     tr('Masmorra'),
+    tr('Praia'),
+    tr('Piscina'),
+    tr('Marina'),
+    tr('Parque'),
+    tr('Jardins'),
+    tr('Fazenda'),
   ];
   let football = false;
   let index = 0,
@@ -171,7 +177,7 @@ export function openTown(ctx: UiContext) {
     if (
       i >= 0 &&
       !office &&
-      ['court', 'square', 'zoo', 'forest', 'cave', 'cemetery', 'dungeon'].includes(id)
+      (i >= 9 || ['court', 'square', 'zoo', 'forest', 'cave', 'cemetery', 'dungeon'].includes(id))
     ) {
       show(i);
       return;
@@ -188,7 +194,7 @@ export function openTown(ctx: UiContext) {
     stage.height = i === 2 ? 304 : 224;
     mode('activity');
     heading.textContent = pitch ? tr('Campo de futebol') : names[i];
-    offices.hidden = i === 2;
+    offices.hidden = i === 2 || (i >= 9 && i !== 14 && i !== 11);
     index = i;
     start = -Infinity;
     stage.setAttribute('aria-label', heading.textContent);
@@ -202,6 +208,12 @@ export function openTown(ctx: UiContext) {
       tr('Ativar portal'),
       tr('Chamar o fantasma'),
       tr('Abrir a grade'),
+      tr('Sacar a bola'),
+      tr('Nadar'),
+      tr('Navegar'),
+      tr('Passear pelo parque'),
+      tr('Regar flores'),
+      tr('Colher frutas'),
     ][i];
     for (const [j, el] of [...places.children].entries()) {
       el.textContent = pitch && j === 2 ? tr('Campo de futebol') : names[i - (i % 3) + j];
@@ -211,7 +223,7 @@ export function openTown(ctx: UiContext) {
       el.setAttribute('aria-pressed', String(j === Math.floor(i / 3)));
     update();
   }
-  const tabs = [tr('Centro urbano'), tr('Natureza'), tr('Além')].map((s, j) =>
+  const tabs = [tr('Centro urbano'), tr('Natureza'), tr('Além'), tr('Litoral'), tr('Passeios')].map((s, j) =>
     button(nav, s, () => {
       if (!check.checked) trail(tabs[Math.floor(index / 3)], tabs[j]);
       show(j * 3);
