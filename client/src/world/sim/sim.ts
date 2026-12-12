@@ -190,7 +190,8 @@ export class Sim {
       }
       if (a.status === 'offline' || this.forcedOffline.has(a.id) || this.hiddenRooms.has(a.roomId)) continue;
       // subagente que nunca vimos trabalhar e já terminou, ou cujo pai está indo embora: não entra
-      if (a.status === 'done') continue;
+      // A Qubit seat persists after a turn finishes and can receive another turn.
+      if (a.status === 'done' && a.provider !== 'qubit') continue;
       if (a.kind === 'sub' && a.parentId) {
         const parent = this.chars.get(a.parentId);
         if (parent && (parent.leaving || parent.gone)) continue;

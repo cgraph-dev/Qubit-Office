@@ -46,7 +46,7 @@ export class QubitSource implements AgentSource {
     return undefined;
   }
 
-  private async request<T>(path: string, signal?: AbortSignal): Promise<T> {
+  private async fetchBridge(path: string, signal?: AbortSignal, body?: unknown): Promise<Response> {
     const url = new URL(this.address);
     if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
         || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
@@ -56,19 +56,34 @@ export class QubitSource implements AgentSource {
     url.pathname = `/api/office/v1/${path}`;
     url.searchParams.set('profile', this.profile);
     const timeout = AbortSignal.timeout(2500);
-    const response = await fetch(url, {
+    return fetch(url, {
       headers: { 'X-Qubit-Office-Token': this.token },
+      ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
       redirect: 'error',
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
+  }
+
+  private async request<T>(path: string, signal?: AbortSignal): Promise<T> {
+    const response = await this.fetchBridge(path, signal);
     if (!response.ok) throw new Error(`Qubit bridge returned HTTP ${response.status}`);
     return await response.json() as T;
   }
 
-  async history(agentId: string): Promise<Activity[]> {
+  private seatId(agentId: string): string {
     const prefix = `qubit:${this.profile}:`;
     const seat = agentId.startsWith(prefix) ? agentId.slice(prefix.length) : '';
     if (!/^\d+$/.test(seat)) throw new Error('Unknown Qubit seat');
+    return seat;
+  }
+
+  async model(agentId: string, change?: unknown): Promise<{ status: number; data: unknown }> {
+    const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/model`, undefined, change);
+    return { status: response.status, data: await response.json() };
+  }
+
+  async history(agentId: string): Promise<Activity[]> {
+    const seat = this.seatId(agentId);
     const result = await this.request<{ history: { id: string; text: string; at: number }[] }>(`agents/${seat}`);
     return result.history.map((item) => ({
       id: `${agentId}:${item.id}`, kind: 'other', icon: '·', text: item.text, at: item.at,

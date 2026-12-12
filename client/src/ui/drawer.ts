@@ -41,6 +41,7 @@ import {
 import { access } from '../net/access';
 import { PermissionCard } from './permission';
 import { canRenameRoom } from './roomrename';
+import { QubitModelPicker } from './qubit-model';
 import { accountChipLabel, accountProvider, CODEX_LIVE_HINT, codexApprovalLabel, providerOf } from './provider';
 import { ptyControllable } from './ptyapi';
 import { createAgentRow, updateAgentRow } from './rows';
@@ -188,6 +189,7 @@ class AgentView {
   readonly el: HTMLElement;
   private id = '';
   private last: AgentInfo | null = null;
+  private readonly qubitModel = new QubitModelPicker();
   private history: Activity[] = [];
   private historyReq = 0;
   /** Sobe ao trocar ao vivo ↔ replay ou ao retroceder: a resposta da geração anterior não entra. */
@@ -413,6 +415,7 @@ class AgentView {
       statusRow,
       this.termBtn,
       this.termWhy,
+      this.qubitModel.el,
       this.alert,
       this.perm.el,
       this.shellBox,
@@ -435,6 +438,7 @@ class AgentView {
   open(id: string): void {
     if (this.id === id) return;
     this.character.open(id);
+    this.qubitModel.bind(null);
     this.id = id;
     this.last = null;
     this.history = [];
@@ -530,6 +534,7 @@ class AgentView {
     const account = this.ctx.account(a.account);
     const room = this.ctx.store.room(a.roomId);
     const provider = providerOf(a);
+    this.qubitModel.bind(live && provider === 'qubit' && !this.ctx.store.replaying ? a.id : null);
     const codex = provider === 'codex';
 
     updateAvatar(this.avatar, a, 'lg');

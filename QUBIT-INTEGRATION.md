@@ -87,7 +87,9 @@ unset for this setup.
 4. Open Office and look for the Qubit source, its rooms, and its seated and unassigned agents. Select
    an agent to see activity history from Qubit. Each synced seat has an Office ID
    that includes its owning profile. Claude Code and Codex remain available in the
-   same Office.
+   same Office. To choose a model, open a Qubit agent, select **Qubit model**,
+   choose a provider/model pair or **Use profile default**, then choose
+   **Save model** and confirm. The setting applies to that Qubit seat.
 5. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
@@ -98,6 +100,5 @@ cannot be identified, 401 for a wrong token, and 403 for a mismatched profile.
 Check that Qubit is listening and that both service environments contain the same token.
 
 The current connection reads the roster, rooms, activity state, and agent
-history. Qubit agent creation, message and approval actions, per-agent model editing,
-and interactive terminals are pending. The implementation and acceptance checklist
+history. Qubit agent creation, message and approval actions, and interactive terminals are pending. The implementation and acceptance checklist
 live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.
