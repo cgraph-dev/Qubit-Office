@@ -33,6 +33,9 @@ Follow the [source guide](GDD.md#implementation-references) for Habblaud, Sprite
 
 ### Evidence and remaining work
 
+- **a97ad01** restores live Office controls in the overview. **217cfc5** extends the shoreline, draws waves, harbor traffic, cargo and cranes, and enlarges road and rail vehicles. The extended horizon is scenery. Verify seams, lane discipline and transit timing separately.
+- **e07d301** adds [72 staged activities](features/activities/design.md#catalog) and six locations with a shared timing challenge. See `performances.test.ts` for counts and phase timing. Check each venue through `scripts/check-city-map.cjs`. The catalog does not establish free indoor travel, autonomous social schedules or 72 independent animation systems. N4–N6 remain open.
+
 - **17583ac** added full-screen rooms, desk navigation and lounge movement. Run `node scripts/check-city-map.cjs` with CHROMIUM_PATH set, plus the focused routes tests. The browser check visits 41 destinations at three viewport sizes. It does not evaluate art quality or unattended business execution.
 - **cd9fd61** added the code-drawn harbor, enlarged agents, transit, daylight and selectable weather. Road conflict rules and visual comparison at street scale remain open.
 
@@ -51,7 +54,7 @@ Follow the [source guide](GDD.md#implementation-references) for Habblaud, Sprite
 - [x] A4 Use idle character appearance, local visitor fallback and real selection API. Compare the returned agent ID with the displayed mock agent. Exercise Escape and reopening. Test the live preview separately.
 - [x] A5 Attribute the three MIT code adaptations. Test animation timing and ghost loop, typecheck, client production build and translation coverage. These checks cover the preview only.
 
-Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens a continuous street overview. Select any landmark to enter its workrooms. Map in the top bar reopens the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
+Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens a continuous street overview. Select a landmark for its local scene or workroom. Use Offices for desk access. Map in the top bar toggles the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
 
 ## B · Connected downtown
 

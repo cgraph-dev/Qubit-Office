@@ -1,6 +1,6 @@
 # Qubit Office • City design
 
-**Version:** 0.3 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.4 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 [Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Outdoor routes are separate from interior movement. See the [venue and seasonal checklist](CHECKLIST.md#k--venue-art-and-interaction-briefs) for the next builds.
 
@@ -10,7 +10,7 @@ Leave a real project desk, see who is out in town, enter a building and return t
 
 ## City, room and desk navigation
 
-Open the whole map first. Choose a destination to replace the play area with its own scene. No destination carousel. Keep the street camera and stop accepting hidden map input. Inside, select a desk or **Work desks** for business controls. **Back to room** restores the playable view. Escape unwinds one level. **Back to city** exits directly. The tower hands off to the existing Office and its Map button returns to the same district during the session. A subway trip deliberately changes the destination. Reopening after a reload starts at overview.
+Open the whole map first. Keep the live Office header, sidebar and feed available at their normal responsive sizes. Extend scenery around the map to fill the viewing area. The decorative margins hold no destinations. Choose a destination to replace the play area with its own scene. No destination carousel. Keep the street camera and stop accepting hidden map input. Inside, select a desk or **Work desks** for business controls. **Back to room** restores the playable view. Escape unwinds one level. **Back to city** exits directly. The tower hands off to the existing Office and its Map button returns to the same district during the session. A subway trip deliberately changes the destination. Reopening after a reload starts at overview.
 
 ### Implementation references
 
@@ -68,6 +68,8 @@ Each box requires behavior in the installed app. A preview or design alone leave
 | D-003 | 2026-12-13 | Code-rendered open world with larger selectable agents | Flat map artwork as background | Street zoom, real object interactions and consistent Office scale | Rendering, movement and hit testing |
 
 ## Change log
+**0.4 (2026-12-13)** Office controls around the city, animated coast and [local activity catalog](features/activities/design.md#catalog).
+
 **0.3 (2026-12-13)** Full-screen scene navigation, furniture contact, terrain and source guidance.
 
 **0.2 (2026-12-13)** Added Harbor City geography, rendering constraints, transport, indoor activity and business continuity requirements.
