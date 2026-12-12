@@ -403,3 +403,52 @@
     gap: 4px;
   }
 }
+.ui-root:has(> .town.overview[open])::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: #102433;
+  pointer-events: auto;
+}
+.ui-root > .town.overview[open] {
+  position: fixed;
+  inset: var(--free-top) var(--free-right) var(--free-bottom) var(--free-left);
+  width: auto;
+  height: auto;
+  z-index: 10;
+  container-type: inline-size;
+}
+.town.overview:not([open]) {
+  display: none;
+}
+@container (max-width:600px) {
+  .town-tools {
+    right: 3px;
+    gap: 2px;
+    max-width: calc(100% - 6px);
+  }
+  .town-tools button,
+  .town-tools select {
+    min-width: 24px;
+    padding: 4px;
+    font-size: 11px;
+    max-width: 30cqw;
+  }
+  .town-help {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .town-help {
+    display: none;
+  }
+  .town.overview header {
+    padding: 0 6px;
+  }
+  .town.overview button,
+  .town-tools select {
+    padding: 3px;
+    font-size: 11px;
+  }
+}

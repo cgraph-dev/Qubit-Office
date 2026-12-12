@@ -7,7 +7,12 @@ import { cityMap } from './map';
 import { business } from './business';
 
 export function openTown(ctx: UiContext) {
-  if (document.querySelector('dialog.town')) return;
+  const existing = ctx.root.querySelector<HTMLDialogElement>('dialog.town.overview[open]');
+  if (existing) {
+    existing.close();
+    return;
+  }
+  if (ctx.root.querySelector('dialog.town')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'town';
   const title = tr('Cidade Qubit');
@@ -150,6 +155,8 @@ export function openTown(ctx: UiContext) {
   instruction.textContent = tr(
     'Clique no chão para andar. Arraste para explorar. Entre na torre para abrir o Qubit Office.',
   );
+  // The map shares the Office shell. Only entered scenes own the full viewport.
+  let switches = 0;
   function mode(view: 'map' | 'office' | 'activity') {
     clearTimeout(timer);
     work.hide();
@@ -161,6 +168,12 @@ export function openTown(ctx: UiContext) {
     prefs.hidden = view === 'map';
     back.hidden = view === 'map';
     activities.hidden = true;
+    if (dialog.open && dialog.matches(':modal') !== (view !== 'map')) {
+      switches++;
+      dialog.close();
+      if (view === 'map') dialog.show();
+      else dialog.showModal();
+    }
     dialog.scrollTop = 0;
   }
   function overview() {
@@ -240,6 +253,10 @@ export function openTown(ctx: UiContext) {
   stage.onclick = () => action.click();
   dialog.onkeydown = (e) => {
     e.stopPropagation();
+    if (e.key === 'Escape' && !map.hidden) {
+      dialog.close();
+      return;
+    }
     if (e.key === 'Escape' && map.hidden) {
       e.preventDefault();
       if (!work.back()) overview();
@@ -253,11 +270,15 @@ export function openTown(ctx: UiContext) {
   };
   check.onchange = update;
   dialog.onclose = () => {
+    if (switches) {
+      switches--;
+      return;
+    }
     clearTimeout(timer);
     dispose();
     dialog.remove();
   };
   ctx.root.append(dialog);
   overview();
-  dialog.showModal();
+  dialog.show();
 }

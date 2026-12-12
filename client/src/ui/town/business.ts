@@ -384,6 +384,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     composer.render(undefined);
   }
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     hide();
     off.forEach((f) => f());
   });

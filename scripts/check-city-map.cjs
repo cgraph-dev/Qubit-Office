@@ -35,6 +35,17 @@ const { chromium } = require('playwright-core');
         map = d.locator('.town-map'),
         sites = map.locator('button[data-place]');
       await map.waitFor();
+      await p.locator('.ui-topbar').waitFor();
+      const sidebar = p.locator('.ui-btn-sidebar');
+      const opened = await sidebar.getAttribute('aria-pressed');
+      await sidebar.click();
+      await p.waitForFunction(
+        (old) => document.querySelector('.ui-btn-sidebar')?.getAttribute('aria-pressed') !== old,
+        opened,
+      );
+      assert.notEqual(await sidebar.getAttribute('aria-pressed'), opened);
+      await sidebar.click();
+      await p.waitForTimeout(420);
       console.log(width, await map.boundingBox());
       assert.equal(await sites.count(), 41);
       for (let i = 0; i < 41; i++) {
