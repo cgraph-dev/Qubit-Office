@@ -10,6 +10,8 @@
 // Sessão do Codex: selo "Codex" no cabeçalho e um spinner neutro no rodapé (o ✻ é do Claude Code).
 import type { AgentInfo, Provider, RecentSession, TerminalEntry, TerminalInit } from '../../../shared/types';
 import { MessageComposer } from './composer';
+import { QubitTaskPanel } from './qubit-tasks';
+import { access } from '../net/access';
 import type { UiComponent, UiContext } from './context';
 import { copyText, h, iconButton, prefersReducedMotion, setAttr, setHidden, setText, setTitle, setVariant } from './dom';
 import { calendarDayDiff, formatClock, formatDateTime, formatDuration, formatElapsed, relativeTime } from './format';
@@ -594,6 +596,7 @@ export class TerminalPanel implements UiComponent, TerminalControl {
   private session: RecentSession | null = null;
   private last: AgentInfo | null = null;
   private source: EventSource | null = null;
+  private readonly qubitTasks = new QubitTaskPanel();
   private opener: HTMLElement | null = null;
   private conn: ConnState = 'connecting';
   /** Já recebeu um `init` desta conexão (ou de uma anterior, no mesmo agente). */
@@ -755,7 +758,7 @@ export class TerminalPanel implements UiComponent, TerminalControl {
       this.tabs.el,
       tools,
       h('div', { class: 'ui-term__body' }, this.alertEl, this.scroll, this.newBtn),
-      h('div', { class: 'ui-term__foot' }, this.status, this.composer.el),
+      h('div', { class: 'ui-term__foot' }, this.status, this.composer.el, this.qubitTasks.el),
     );
     this.el.addEventListener('keydown', (e) => this.onKey(e));
     // Arrastar pela barra solta a janela (ui/movable.ts).
@@ -787,6 +790,7 @@ export class TerminalPanel implements UiComponent, TerminalControl {
     if (this.id === null) return;
     this.disconnect();
     this.stopSpinner();
+    this.qubitTasks.bind(null);
     this.closeSearch(false);
     const hadFocus = this.el.contains(document.activeElement) || document.activeElement === document.body;
     this.id = null;
@@ -818,6 +822,8 @@ export class TerminalPanel implements UiComponent, TerminalControl {
     if (this.session) this.renderSessionHead(this.session);
     else this.renderAgentHead();
     const live = this.session ? null : (this.ctx.agent(this.id) ?? null);
+    this.qubitTasks.bind(live?.provider === 'qubit' && !live.qubitSession
+      && access().local && !access().remote && !this.ctx.store.replaying ? live.id : null);
     this.actions?.render(live);
     this.tabs.render(live ? live.id : null);
     this.renderFooter();

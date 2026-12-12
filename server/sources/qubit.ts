@@ -148,6 +148,11 @@ export class QubitSource implements AgentSource {
     return { terminalUrl: terminal.href };
   }
 
+  async tasks(agentId: string, change?: unknown): Promise<{ status: number; data: unknown }> {
+    const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/tasks`, undefined, change);
+    return { status: response.status, data: await response.json() };
+  }
+
   async send(agentId: string, change: unknown): Promise<{ status: number; data: unknown }> {
     const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/message`, undefined, change);
     return { status: response.status, data: await response.json() };

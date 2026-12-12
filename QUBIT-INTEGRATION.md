@@ -130,6 +130,11 @@ session. Office worker seats use their own rooms and can receive assignments.
    The worker's terminal composer uses the same task assignment flow as the agent panel.
    **Open in Qubit dashboard** opens the saved session in a separate tab.
    Use **Find Qubit session** to refresh that dashboard link after the first turn.
+   In the Office terminal, expand **Office tasks** and choose **Run task** to process
+   one selected task immediately using Qubit's metered runner. It uses the seat's
+   model, existing consent rules and turn budget. The panel shows the resulting
+   queue or review state. When a CEO task reaches owner review, use **Accept** or
+   **Reject** in the panel. The separate recurring worker is optional.
 4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.

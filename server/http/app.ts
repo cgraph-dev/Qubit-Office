@@ -26,7 +26,7 @@ import { HOST_WAIT_MS } from '../host-wait';
 
 export interface ApiDeps {
   office: Office;
-  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript'>;
+  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks'>;
   hub: Hub;
   accounts: AccountsService;
   sources: () => SourceInfo[];
@@ -413,10 +413,10 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       }
       return true;
     }
-    const qubitAction = /^\/api\/agents\/([^/]+)\/qubit-(model|message|session)$/.exec(path);
+    const qubitAction = /^\/api\/agents\/([^/]+)\/qubit-(model|message|session|tasks)$/.exec(path);
     if (qubitAction) {
       const action = qubitAction[2];
-      const allow = action === 'session' ? 'GET' : action === 'model' ? 'GET, POST' : 'POST';
+      const allow = action === 'session' ? 'GET' : action === 'message' ? 'POST' : 'GET, POST';
       if ((method === 'POST' && action === 'session') || (method !== 'POST' && (!isRead || action === 'message'))) {
         methodNotAllowed(res, allow);
       }
@@ -437,7 +437,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
             sendJson(res, 200, await connector.session(id));
             return;
           }
-          const result = await (action === 'model' ? connector.model(id, body) : connector.send(id, body));
+          const result = await (action === 'tasks' ? connector.tasks(id, body)
+            : action === 'model' ? connector.model(id, body) : connector.send(id, body));
           sendJson(res, result.status, result.data);
         }).catch((error) => fail(res, error));
       }

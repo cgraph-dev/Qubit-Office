@@ -9070,3 +9070,29 @@ html.is-replay #world {
   display: flex;
   gap: 8px;
 }
+
+.ui-qubit-tasks {
+  margin-top: 6px;
+  max-height: min(220px, 33vh);
+  overflow: auto;
+}
+
+.ui-qubit-tasks summary {
+  cursor: pointer;
+}
+
+.ui-qubit-tasks ul {
+  padding: 4px 0;
+}
+
+.ui-qubit-tasks li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.ui-qubit-tasks li span {
+  flex: 1;
+}
