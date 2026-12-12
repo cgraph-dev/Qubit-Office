@@ -710,15 +710,19 @@ class AgentView {
     const kind = !this.id ? '' : router?.interactive(this.id) ? 'interativo' : !readOnly && this.pty.enabled && ptyControllable(this.last) ? 'em outro terminal' : 'ao vivo';
     setText(this.termRo, kind === 'interativo' ? tr('interativo') : kind === 'ao vivo' ? tr('ao vivo') : kind ? tr('em outro terminal') : '');
     // aria-disabled (e não disabled): o botão continua focável e a dica do porquê aparece no hover.
-    const enabled = provider !== 'qubit' && (open || (available && live));
+    const qubit = provider === 'qubit';
+    const qubitAvailable = !!this.ctx.store.snapshot?.meta.terminal && !access().remote && !this.ctx.store.replaying;
+    const enabled = open || (available && live && (!qubit || qubitAvailable));
     if (enabled) setHidden(this.termWhy, true);
     setAttr(this.termBtn, 'aria-disabled', enabled ? null : 'true');
     this.termBtn.classList.toggle('is-disabled', !enabled);
     setAttr(this.termBtn, 'aria-pressed', String(open));
     this.termBtn.classList.toggle('is-on', open);
     setText(this.termLabel, open ? tr('Fechar terminal') : tr('Abrir terminal'));
-    setHidden(this.termBtn, provider === 'qubit');
-    if (provider === 'qubit') setHidden(this.termWhy, true);
+    if (qubit && enabled && !open) {
+      setTitle(this.termBtn, 'Open this Qubit agent’s conversation (T)');
+      return;
+    }
     setTitle(
       this.termBtn,
       open

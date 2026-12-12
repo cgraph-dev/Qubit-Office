@@ -73,8 +73,8 @@ interface PollResult {
 interface ConversationSource {
   readonly intervalMs: number;
   /** Conversa recente, para o `init`. */
-  load(): TerminalInit;
-  poll(): PollResult;
+  load(): TerminalInit | Promise<TerminalInit>;
+  poll(): PollResult | Promise<PollResult>;
 }
 
 /** Passa as linhas pelo parser; uma linha que o faça falhar é pulada sem perder o resto do lote. */
@@ -186,6 +186,7 @@ class DemoSource implements ConversationSource {
 interface Stream {
   res: ServerResponse;
   timer: ReturnType<typeof setInterval> | null;
+  reading: boolean;
 }
 
 export class TerminalStreams {
@@ -232,7 +233,7 @@ export class TerminalStreams {
   attach(req: IncomingMessage, res: ServerResponse, agentId: string): void {
     const source = this.sourceFor(agentId);
     if (typeof source === 'string') return sendJson(res, 404, { error: source });
-    this.serve(req, res, agentId, source);
+    void this.serve(req, res, agentId, source);
   }
 
   /**
@@ -242,20 +243,43 @@ export class TerminalStreams {
    */
   attachSession(req: IncomingMessage, res: ServerResponse, streamId: string, path: string, createParser?: () => TerminalParser): void {
     const o = { transcriptPathOf: () => undefined, createParser: createParser ?? this.createParser, initTailBytes: this.initTailBytes, initEntries: this.initEntries };
-    this.serve(req, res, streamId, new TranscriptSource(streamId, path, o, this.sessionPollMs));
+    void this.serve(req, res, streamId, new TranscriptSource(streamId, path, o, this.sessionPollMs));
+  }
+
+  attachQubit(req: IncomingMessage, res: ServerResponse, id: string, read: () => Promise<TerminalInit>): void {
+    let previous = '';
+    void this.serve(req, res, id, {
+      intervalMs: this.sessionPollMs,
+      async load() {
+        const init = await read();
+        previous = JSON.stringify(init);
+        return init;
+      },
+      async poll() {
+        const init = await read();
+        const current = JSON.stringify(init);
+        if (current === previous) return {};
+        previous = current;
+        return { init };
+      },
+    });
   }
 
   /** Limite de terminais, `init` e o stream SSE de uma fonte já escolhida. */
-  private serve(req: IncomingMessage, res: ServerResponse, id: string, source: ConversationSource): void {
+  private async serve(req: IncomingMessage, res: ServerResponse, id: string, source: ConversationSource): Promise<void> {
     if (this.streams.size >= this.maxStreams) {
       return sendJson(res, 429, { error: tr('terminais abertos demais (máximo de {0}); feche algum e tente de novo', [this.maxStreams]) });
     }
     let init: TerminalInit;
     try {
-      init = source.load();
+      init = await source.load();
     } catch (err) {
       log.warnOnce(`terminal-load:${id}:${errMsg(err)}`, tr('Terminal de {0}: não foi possível ler o transcript ({1}).', [id, errMsg(err)]));
       return sendJson(res, 500, { error: tr('não foi possível ler o transcript') });
+    }
+    if (res.destroyed || res.writableEnded) return;
+    if (this.streams.size >= this.maxStreams) {
+      return sendJson(res, 429, { error: tr('terminais abertos demais (máximo de {0}); feche algum e tente de novo', [this.maxStreams]) });
     }
     req.socket.setTimeout(0);
     req.socket.setNoDelay(true);
@@ -266,10 +290,10 @@ export class TerminalStreams {
       'X-Accel-Buffering': 'no',
     });
     res.write('retry: 2000\n\n');
-    const s: Stream = { res, timer: null };
+    const s: Stream = { res, timer: null, reading: false };
     this.streams.add(s);
     this.write(s, frame('init', init));
-    s.timer = setInterval(() => this.pump(s, source, id), source.intervalMs);
+    s.timer = setInterval(() => void this.pump(s, source, id), source.intervalMs);
     s.timer.unref?.();
     const drop = () => this.drop(s);
     req.on('close', drop);
@@ -301,15 +325,20 @@ export class TerminalStreams {
     return tr('agente não encontrado');
   }
 
-  private pump(s: Stream, source: ConversationSource, agentId: string): void {
+  private async pump(s: Stream, source: ConversationSource, agentId: string): Promise<void> {
+    if (s.reading) return;
+    s.reading = true;
     let r: PollResult;
     try {
-      r = source.poll();
+      r = await source.poll();
     } catch (err) {
       // Ex.: transcript sem permissão de leitura. Tenta de novo no próximo ciclo.
       log.warnOnce(`terminal:${agentId}:${errMsg(err)}`, tr('Terminal de {0}: {1}', [agentId, errMsg(err)]));
       return;
+    } finally {
+      s.reading = false;
     }
+    if (!this.streams.has(s)) return;
     if (r.init) this.write(s, frame('init', r.init));
     if (r.append?.length) this.write(s, frame('append', r.append));
     // O agente sumiu (demo desligado ou sessão simulada encerrada): o stream fica aberto só com pings.

@@ -1,4 +1,5 @@
-import type { Activity, AgentInfo, RoomInfo, SourceInfo } from '../../shared/types';
+import { maskSecrets } from '../../shared/activity';
+import type { Activity, AgentInfo, RoomInfo, SourceInfo, TerminalInit } from '../../shared/types';
 import type { Office } from '../model/office';
 import type { AgentSource } from './source';
 import { requestQubitSocket, type QubitConnection } from './qubit-discovery';
@@ -101,6 +102,28 @@ export class QubitSource implements AgentSource {
       : `agents/${this.seatId(agentId)}/model`;
     const response = await this.fetchBridge(path, undefined, change);
     return { status: response.status, data: await response.json() };
+  }
+
+  async transcript(agentId: string): Promise<TerminalInit> {
+    const chat = this.office.detail(agentId)?.agent;
+    if (!this.connection || chat?.provider !== 'qubit'
+        || !agentId.startsWith(`qubit:${this.connection.profile}:`)) {
+      throw new Error('Unknown Qubit agent');
+    }
+    const path = chat.qubitSession
+      ? `chats/${encodeURIComponent(chat.sessionId)}/transcript`
+      : `agents/${this.seatId(agentId)}/transcript`;
+    const transcript = await this.request<{
+      messages: { id: number; role: 'user' | 'assistant'; timestamp: number; text: string }[];
+      truncated: boolean;
+    }>(path);
+    return {
+      agentId,
+      truncated: transcript.truncated,
+      entries: transcript.messages.map(({ id, role, timestamp, text }) => ({
+        id: String(id), kind: role, at: timestamp * 1000, text: maskSecrets(text),
+      })),
+    };
   }
 
   async session(agentId: string): Promise<{ terminalUrl: string | null }> {

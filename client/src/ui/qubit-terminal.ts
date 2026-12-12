@@ -4,7 +4,7 @@ export class QubitTerminalLink {
   readonly el: HTMLDivElement;
   private readonly status = h('p', { class: 'ui-muted', attrs: { role: 'status' } });
   private readonly link = h('a', {
-    class: 'ui-btn', hidden: true, text: 'Open Qubit terminal',
+    class: 'ui-btn', hidden: true, text: 'Open in Qubit dashboard',
     attrs: { target: '_blank', rel: 'noopener noreferrer' },
   });
   private readonly refresh = h('button', {
@@ -52,7 +52,7 @@ export class QubitTerminalLink {
         this.link.removeAttribute('href');
         setHidden(this.link, true);
         setHidden(this.refresh, false);
-        setText(this.status, 'The terminal is available after this agent starts its first Qubit turn.');
+        setText(this.status, 'The dashboard terminal link appears after this agent starts its first Qubit turn.');
       }
     } catch {
       if (!request.signal.aborted) {

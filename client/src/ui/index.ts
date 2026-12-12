@@ -176,7 +176,8 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi)
     newSession: (cwd, account) => pty.newSession(cwd, account),
     open(id, opener) {
       const readOnly = !!store.snapshot?.meta.terminal && !store.replaying;
-      if (pty.ptyOf(id) || (pty.enabled && !readOnly && ctx.agent(id)?.kind === 'main')) pty.openAgent(id);
+      const agent = ctx.agent(id);
+      if (pty.ptyOf(id) || (pty.enabled && !readOnly && agent?.kind === 'main' && agent.provider !== 'qubit')) pty.openAgent(id);
       else {
         pty.close();
         terminal.open(id, opener);
@@ -401,11 +402,11 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi)
    */
   function toggleTerminal(): void {
     const id = selection?.type === 'agent' ? selection.id : null;
-    if (id !== null && pty.enabled && ctx.agent(id)?.kind === 'main') return router.toggle(id);
+    if (id !== null && pty.enabled && ctx.agent(id)?.kind === 'main' && ctx.agent(id)?.provider !== 'qubit') return router.toggle(id);
     if (id === null && pty.isOpen) return pty.close();
     if (terminal.isOpen && (id === null || terminal.agentId === id)) terminal.close();
     else if (id === null) ctx.announce(tr('Selecione um agente para abrir o terminal.'));
-    else if (!store.snapshot?.meta.terminal || !access().terminal) ctx.announce(`${TERMINAL_UNAVAILABLE_HINT}.`);
+    else if (!store.snapshot?.meta.terminal || !access().terminal || (ctx.agent(id)?.provider === 'qubit' && access().remote)) ctx.announce(`${TERMINAL_UNAVAILABLE_HINT}.`);
     else if (!ctx.agent(id)) ctx.announce(tr('O agente já saiu do escritório.'));
     else terminal.open(id);
   }

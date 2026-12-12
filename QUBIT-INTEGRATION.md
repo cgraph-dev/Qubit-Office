@@ -124,11 +124,11 @@ session. Office worker seats use their own rooms and can receive assignments.
 2. To assign work, type a task in the agent drawer and confirm the send. Office
    reports when Qubit has assigned it to that seat. Check Qubit for execution
    status and any runtime approvals.
-3. After the agent starts its first turn, choose **Find Qubit session** if its
-   terminal link has not appeared yet. **Open Qubit terminal** opens that
-   session in the Qubit dashboard in a separate tab. Existing conversations
-   created before this change remain available under their original session
-   names in Qubit.
+3. Choose **Open terminal** in the agent panel to read that agent's saved conversation
+   inside Office. A new worker has an empty conversation until its first turn.
+   The worker's terminal composer uses the same task assignment flow as the agent panel.
+   **Open in Qubit dashboard** opens the saved session in a separate tab.
+   Use **Find Qubit session** to refresh that dashboard link after the first turn.
 4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
@@ -139,9 +139,9 @@ for a wrong token, and 403 for a mismatched profile. For automatic discovery,
 check that both services are local and see the same private directory.
 
 The current connection reads the roster, rooms, activity state, and agent
-history. It opens the native Qubit terminal in a separate tab. Qubit agent
-creation, an embedded interactive terminal, and in-Office runtime approvals
-remain open. The implementation and acceptance checklist
+history. The Office terminal displays the saved conversation and can assign tasks
+to a worker. Qubit agent creation, immediate interactive turns, and in-Office runtime
+approvals remain open. The implementation and acceptance checklist
 live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.
 
 ## Run assigned tasks while Office is closed

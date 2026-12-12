@@ -26,7 +26,7 @@ import { HOST_WAIT_MS } from '../host-wait';
 
 export interface ApiDeps {
   office: Office;
-  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session'>;
+  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript'>;
   hub: Hub;
   accounts: AccountsService;
   sources: () => SourceInfo[];
@@ -458,7 +458,16 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           sendJson(res, 400, { error: tr('id inválido') });
           return true;
         }
-        terminals.attach(req, res, id);
+        if (office.detail(id)?.agent.provider === 'qubit') {
+          const connector = deps.qubit;
+          if (!connector || isRemote(req) || (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`)) {
+            sendJson(res, 403, { error: 'Local Qubit connection required' });
+          } else {
+            terminals.attachQubit(req, res, id, () => connector.transcript(id));
+          }
+        } else {
+          terminals.attach(req, res, id);
+        }
       }
       return true;
     }
