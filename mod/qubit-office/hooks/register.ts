@@ -295,7 +295,7 @@ async function writeUsage($: EngineInterface, rateLimits: readonly SessionRateLi
 }
 
 /** GET /api/mod/summary com prazo de 2 s; nunca lança. */
-async function askQubit Office($: EngineInterface, port: number, query: string): Promise<Asked> {
+async function askOfficeSummary($: EngineInterface, port: number, query: string): Promise<Asked> {
   let wait: { cancel: () => void } | undefined
   const timeout = new Promise<undefined>((resolve) => {
     wait = $.clock.after(FETCH_TIMEOUT_MS, () => resolve(undefined))
@@ -345,7 +345,7 @@ async function poll($: EngineInterface): Promise<void> {
     const params = new URLSearchParams()
     if (e.accountId) params.set('account', e.accountId)
     params.set('session', await $.session.id())
-    const asked = await askQubit Office($, e.port, `?${params.toString()}`)
+    const asked = await askOfficeSummary($, e.port, `?${params.toString()}`)
     if (asked.kind !== 'ok') {
       setStatus($, undefined)
       schedule($, OFFLINE_POLL_MS)
@@ -364,7 +364,7 @@ async function poll($: EngineInterface): Promise<void> {
 async function qubitOfficeText($: EngineInterface): Promise<string> {
   const e = await readEnv($)
   const url = `http://localhost:${e.port}`
-  const asked = await askQubit Office($, e.port, '')
+  const asked = await askOfficeSummary($, e.port, '')
   if (asked.kind === 'outdated') return outdatedText(url)
   if (asked.kind === 'offline') return offlineText(url)
   return summaryText(asked.summary, url)

@@ -50,7 +50,7 @@ carregar o módulo; nada fora desta lista é chamado):
 ```
 ❯ ./register.ts hooks: session.start, session.measure, command.run{command=qubit-office}
 ❯ ./register.ts answers its own command: command.run{command=qubit-office}
-❯ ./register.ts calls: $.clock.after (via askQubit Office), $.clock.every (via schedule), $.clock.now (via writeUsage), $.command.register, $.env.get (via readEnv), $.fs.write (via writeUsage), $.http.fetch (via askQubit Office), $.session.id (via poll), $.session.surfaces (via poll), $.session.usage, $.ui.status (via setStatus)
+❯ ./register.ts calls: $.clock.after (via askOfficeSummary), $.clock.every (via schedule), $.clock.now (via writeUsage), $.command.register, $.env.get (via readEnv), $.fs.write (via writeUsage), $.http.fetch (via askOfficeSummary), $.session.id (via poll), $.session.surfaces (via poll), $.session.usage, $.ui.status (via setStatus)
 ❯ ./register.ts env writes: nothing
 ❯ ./register.ts env reads: CLAUDE_CONFIG_DIR, QUBIT_OFFICE_LANG, QUBIT_OFFICE_PORT, QUBIT_OFFICE_USAGE_DIR, HOME, USERPROFILE
 ```
