@@ -91,3 +91,71 @@
 .town canvas {
   cursor: pointer;
 }
+.town-work {
+  margin-top: 12px;
+}
+.town-work > div:not(.ui-msg),
+.town-work form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.town-work strong {
+  color: var(--ui-accent);
+}
+.town-work [hidden],
+.town [hidden] {
+  display: none !important;
+}
+.town-work select,
+.town-work > textarea,
+.town-work form input {
+  font: inherit;
+  background: #101722;
+  color: var(--ui-text);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 8px;
+  padding: 8px;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.town-work > textarea {
+  width: 100%;
+  resize: vertical;
+}
+.town-work canvas {
+  height: auto;
+  max-height: none;
+}
+.town-work > div > button {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.town-work > div:last-child > button {
+  background: #ffcf80;
+  color: #181e29;
+}
+.town-work button:disabled {
+  opacity: 0.55;
+}
+.town-work small,
+.town-info {
+  font-size: 13px;
+  color: var(--ui-muted);
+  overflow-wrap: anywhere;
+}
+.town-info {
+  margin: 8px 0;
+}
+.town-work .ui-msg button {
+  min-height: 0;
+  padding: 3px;
+}
+.town-work .town-info ul {
+  max-height: 120px;
+  overflow: auto;
+  line-height: 1.55;
+}

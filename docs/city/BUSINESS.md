@@ -1,0 +1,32 @@
+# Running a business from the city
+
+A room is where a team works on a goal. The desk points to an existing session. A room name is a label, never a grant of access or an instruction to an agent.
+
+## Try it locally
+
+1. Open the map icon. Choose **Hotel** for Reception, Management or Meetings. At any of the nine other locations, choose **Offices**. Create a room such as Customer support or SaaS operations.
+2. Select a desk in the illustration or the row below. Choose a main session. Assigning the same session elsewhere moves its desk. Choose **Free desk** to remove the assignment. A disconnected session stays unavailable until it returns or you replace it.
+3. Write in **Ideas**, **Work plan** or **Reports**. The report lists the current tasks from assigned sessions, including work outside the room. It does not measure sales, revenue or worker receipts.
+4. Choose **Draft message** to put the current note in a message for the selected agent. Review the destination and text before sending. The command keeps any existing draft. Provider support determines whether messaging and terminal controls are available. Qubit work requests may enter a worker queue. Use **Open agent** for details or the terminal for the conversation.
+5. The local browser stores room names, notes and assignments on this origin. Use the same host and browser to return. Demo data is separate. If another tab changed the saved version, copy unsaved notes before refreshing. Avoid credentials and sensitive customer data. Clearing browser storage removes this local record.
+
+## Business roadmap
+
+The operator should be able to ask what happened, inspect the evidence, change the plan and stop future work without searching the map. This track has its own acceptance checks alongside the [city checklist](CHECKLIST.md).
+
+- [x] W1 Create local rooms at each type of venue, assign a session to a desk and show unavailable sessions without substituting a different agent.
+- [x] W2 Separate ideas, plans and reports. Prepare a message with an explicit review step. Show assigned sessions' live task progress.
+- [ ] W3 Give each business a durable server ID, named owner, workspace, access policy and editable departments. Migrate local notes with explicit destination and conflict preview. Verify account separation, export and restore.
+- [ ] W4 Connect stable Qubit worker seats to rooms independently of temporary chat sessions. Show provider, model, supervisor, capabilities and budget. Keep other providers optional.
+- [ ] W5 Add a meeting thread. Invite named agents, capture attributed replies, decisions, dissent and open questions. Separate discussion from executable tasks. Attach sources and save a meeting summary.
+- [ ] W6 Convert an approved plan to a task board with owner, reviewer, dependencies, deadline, acceptance test and spend limit. Link the actual Office task ID and receipt. Keep already queued work unchanged.
+- [ ] W7 Run recurring jobs through the existing worker with the browser closed. Add schedule, time zone, missed-run policy, heartbeat, bounded retries, duplicate prevention and a business-wide pause. Test restart midway and reconciliation after loss of connectivity.
+- [ ] W8 Add a report inbox with time window, sources, measured outcomes, failed jobs, provider charges, unresolved approvals and next decisions. Distinguish stale data and unavailable data from zero.
+- [ ] W9 Pilot SaaS operations with synthetic support tickets. Triage, draft responses, reproduce issues locally and report on unresolved items. Require review before customer contact or deployment.
+- [ ] W10 Pilot a store with a test catalog. Compare inventory and supplier availability, draft listing changes and flag exceptions. Keep purchases, refunds and publication behind explicit permissions.
+- [ ] W11 Pilot a trading research room using paper execution and recorded data. Audit each decision, simulated exposure and stop condition. Live trading is outside this pilot.
+- [ ] W12 Qualify a dedicated business test profile across an overnight window and a restart. Demonstrate no duplicate actions, unrelated queue changes or cross-business data leaks. Record evidence before enabling ongoing operation.
+
+## Example meeting
+
+At the hotel reception, collect recurring customer questions. Upstairs, the operations agent groups them into proposed help articles. The reviewer checks examples against the product and flags unverified claims. The manager approves a draft or sends it back. The next report links the approved text and remaining questions. The first release supports manual handoffs through room notes and the selected agent. Automated handoffs depend on W3–W8.

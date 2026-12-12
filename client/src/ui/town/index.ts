@@ -3,6 +3,7 @@ import type { UiContext } from '../context';
 import { trail } from './effects';
 import { paint, stops } from './scene';
 import './town.css';
+import { business } from './business';
 
 export function openTown(ctx: UiContext) {
   if (document.querySelector('dialog.town')) return;
@@ -48,7 +49,8 @@ export function openTown(ctx: UiContext) {
     update();
   });
   const prefs = group(dialog, 'aside');
-  group(prefs, 'small').textContent = tr('Animação local · sem executar tarefas');
+  const hint = group(prefs, 'small');
+  hint.textContent = tr('Animação local · sem executar tarefas');
   const label = group(prefs, 'label'),
     check = document.createElement('input');
   check.type = 'checkbox';
@@ -84,7 +86,7 @@ export function openTown(ctx: UiContext) {
   }
   function update() {
     clearTimeout(timer);
-    if (!dialog.open) return;
+    if (!dialog.open || local.hidden) return;
     const a = eligible();
     if (agentId !== a?.id) {
       start = -Infinity;
@@ -104,7 +106,35 @@ export function openTown(ctx: UiContext) {
     );
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
+  const work = business(ctx, dialog, check);
+  const local = group(dialog, 'div');
+  dialog.insertBefore(local, stage);
+  local.append(stage, foot);
+  const offices = button(header, tr('Escritórios'), () => {
+    if (local.hidden) {
+      show(index);
+      return;
+    }
+    hint.hidden = true;
+    local.hidden = true;
+    clearTimeout(timer);
+    offices.textContent = tr('Voltar ao local');
+    work.show(stops[index], names[index]);
+  });
+  const hotel = button(header, tr('Hotel'), () => {
+    hint.hidden = true;
+    local.hidden = true;
+    clearTimeout(timer);
+    offices.textContent = tr('Voltar ao local');
+    work.show('hotel', tr('Hotel'));
+    hotel.setAttribute('aria-pressed', 'true');
+  });
   function show(i: number) {
+    work.hide();
+    hint.hidden = false;
+    local.hidden = false;
+    offices.textContent = tr('Escritórios');
+    hotel.setAttribute('aria-pressed', 'false');
     index = i;
     start = -Infinity;
     stage.setAttribute('aria-label', names[i]);

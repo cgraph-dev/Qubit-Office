@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Added local business rooms, hotel reception, assigned desks, planning notes and task summaries to the city preview.
 - Added a local city preview with nine animated scenes, idle agent selection, and reduced motion.
 - Verified Claude Code 2.1.346 messaging, terminal takeover and permission decisions in an isolated setup. Fixed two plugin validation type warnings.
 - Codex messaging is offered only when the installed CLI exposes `codex queue`.

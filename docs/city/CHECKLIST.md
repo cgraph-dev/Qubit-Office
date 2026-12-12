@@ -2,6 +2,8 @@
 
 **Updated 2026-12-12** · [Design](GDD.md) · [Block study](atlas.html)
 
+[Business rooms and continuous operations](BUSINESS.md) · Separate workstream for assigned desks, planning, supervision and worker reliability.
+
 **Next work is B1–B5, then C1–C5.** First make it possible to leave the existing Office, cross a moving street, meet another agent for coffee and return to the same desk. Build one complete walk before filling in more blocks. Each row needs its own evidence. The list is independent of the standalone Office qualification and the main Qubit checklist.
 
 ## A · Starting point

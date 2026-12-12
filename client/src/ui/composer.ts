@@ -54,7 +54,7 @@ import { fileToBase64, formatBytes } from './spawn';
 import { access } from '../net/access';
 import { tr } from '../../../shared/i18n';
 
-export type ComposerVariant = 'drawer' | 'terminal';
+export type ComposerVariant = 'drawer' | 'terminal' | 'town';
 
 export interface ComposerOptions {
   /** Esc dentro da caixa: para onde vai o foco (padrão: só sai da caixa). */
@@ -76,6 +76,7 @@ export class MessageComposer {
   private mode: ComposerMode = { kind: 'off', text: '' };
   /** Rascunho por agente: é ele que manda no conteúdo da caixa. */
   private drafts = new Map<string, string>();
+  private townSessions = new Map<string, string>();
   /** Último envio de cada agente (a linha de situação). */
   private states = new Map<string, SendState>();
   /** Ferramenta de cada agente que recebeu mensagem (o texto da entrega e do prazo muda no Codex). */
@@ -216,6 +217,16 @@ export class MessageComposer {
    */
   render(agent: AgentInfo | undefined, key = agent?.id ?? ''): ComposerMode['kind'] {
     const store = this.ctx.store;
+    if (this.variant === 'town' && agent) {
+      const session = JSON.stringify([agent.provider, agent.account, agent.sessionId]);
+      if (this.townSessions.get(key) !== session) {
+        this.drafts.delete(key);
+        for (const file of this.attachments.get(key) ?? []) this.removeFile(key, file);
+        this.states.delete(key);
+        this.shown = '';
+        this.townSessions.set(key, session);
+      }
+    }
     const mode = composerMode(agent, {
       enabled: store.mock || !!store.snapshot?.meta.messages,
       local: store.mock || access().messages,
@@ -273,6 +284,15 @@ export class MessageComposer {
     this.status.classList.toggle('is-error', state?.phase === 'failed' || state?.phase === 'rejected');
     this.status.classList.toggle('is-ok', state?.phase === 'delivered');
     return mode.kind;
+  }
+
+  /** Prepare a room note for explicit review. Never send or replace an existing draft. */
+  prepareDraft(id: string, text: string): boolean {
+    if (!this.ready || this.agentId !== id || this.box.value || this.fileList.childElementCount || !canSend(text)) return false;
+    this.box.value = text;
+    this.box.dispatchEvent(new Event('input'));
+    this.box.focus();
+    return true;
   }
 
   /**
