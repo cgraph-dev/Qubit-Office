@@ -2,8 +2,11 @@
 
 ## Não lançado
 
+- Group Christmas gifts at decorated trees in reception and the lounge, leaving other plants in place.
+- Add the eastern district, farm and nine illustrated city buildings.
+
 - Explore continuous streets, bridges and the waterfront. The Qubit Office tower leads to the existing live office.
-- Open the full city by default and select any of its 24 landmarks to enter a workroom. The Map button returns to the city from Office.
+- Open the full city by default and select any of its 40 landmarks to enter a workroom. The Map button returns to the city from Office.
 - Added local business rooms, hotel reception, assigned desks, planning notes and task summaries to the city preview.
 - Added a local city preview with nine animated scenes, idle agent selection, and reduced motion.
 - Verified Claude Code 2.1.346 messaging, terminal takeover and permission decisions in an isolated setup. Fixed two plugin validation type warnings.

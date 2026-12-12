@@ -28,8 +28,8 @@ const { chromium } = require('playwright-core');
         sites = map.locator('button[data-place]');
       await map.waitFor();
       console.log(width, await map.boundingBox());
-      assert.equal(await sites.count(), 28);
-      for (let i = 0; i < 28; i++) {
+      assert.equal(await sites.count(), 40);
+      for (let i = 0; i < 40; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
           box = await place.boundingBox();

@@ -1,16 +1,28 @@
 import { WalkGrid, FREE } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 
-export const width = 1280,
+export const width = 1920,
   height = 864,
   step = 8;
 export const roads = [328, 608];
-export const crossings = [280, 512, 768, 1000];
-export const bridges = [280, 768, 1000];
+export const crossings = [280, 512, 768, 1000, 1304, 1632, 1888];
+export const bridges = [280, 768, 1000, 1304, 1632, 1888];
 // Centres at the threshold. Width and height bound the clickable silhouette.
 export const lots: Record<string, [number, number, number, number]> = {
+  exchange: [1400, 544, 142, 154],
+  brokerage: [1544, 544, 128, 134],
+  cabaret: [1720, 544, 122, 142],
+  arcade: [1824, 544, 88, 116],
+  station: [1440, 264, 188, 88],
+  alley: [1760, 264, 174, 90],
+  suburb: [1432, 88, 154, 80],
+  garden: [1768, 88, 158, 80],
+  restaurant: [1416, 736, 138, 76],
+  cinema: [1560, 736, 110, 80],
+  marina: [1760, 736, 196, 76],
   forest: [128, 88, 100, 82],
   zoo: [376, 88, 138, 88],
+  farm: [720, 88, 114, 82],
   cave: [592, 88, 120, 88],
   castle: [888, 88, 146, 88],
   cemetery: [1104, 88, 120, 85],
@@ -41,7 +53,7 @@ export const lots: Record<string, [number, number, number, number]> = {
 export const network = new WalkGrid(width / step, height / step);
 export const sidewalks = [104, 288, 376, 560, 656, 760];
 for (const y of sidewalks) {
-  network.fill(2, y / step, 156, 1, FREE);
+  network.fill(2, y / step, 236, 1, FREE);
   if (y === 288 || y === 376) network.fill(66, y / step, 29, 1, 0);
 }
 for (const x of crossings)

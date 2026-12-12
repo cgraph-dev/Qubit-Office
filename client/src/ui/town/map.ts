@@ -2,8 +2,20 @@ import { tr } from '../../../../shared/i18n';
 
 export const landmarks = () =>
   [
+    ['exchange', tr('Bolsa de valores')],
+    ['brokerage', tr('Rua financeira')],
+    ['cabaret', tr('Cabaré')],
+    ['arcade', tr('Fliperama')],
+    ['station', tr('Estação central')],
+    ['alley', tr('Beco neon')],
+    ['suburb', tr('Subúrbio')],
+    ['garden', tr('Jardins')],
+    ['restaurant', tr('Restaurante')],
+    ['cinema', tr('Cinema')],
+    ['marina', tr('Marina')],
     ['forest', tr('Bosque dos vaga-lumes')],
     ['zoo', tr('Zoológico')],
+    ['farm', tr('Fazenda')],
     ['cave', tr('Caverna de cristal')],
     ['castle', tr('Castelo assombrado')],
     ['cemetery', tr('Cemitério')],
@@ -56,8 +68,13 @@ export function cityMap(
   world.append(canvas);
   const c = canvas.getContext('2d')!;
   c.imageSmoothingEnabled = false;
-  const terrain = landscape(),
-    sites = landmarks();
+  let terrain = landscape();
+  const sheet = new Image();
+  sheet.onload = () => {
+    terrain = landscape(sheet);
+  };
+  sheet.src = '/assets/city/venues.png';
+  const sites = landmarks();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -132,6 +149,30 @@ export function cityMap(
     camera();
   });
   control(tr('Nomes'), () => world.classList.toggle('labels'));
+  const transit = document.createElement('select');
+  transit.setAttribute('aria-label', tr('Metrô'));
+  const stations: [string, number, number][] = [
+    [tr('Centro urbano'), 640, 560],
+    [tr('Estação central'), 1440, 288],
+    [tr('Rua financeira'), 1400, 560],
+    [tr('Beco neon'), 1720, 560],
+    [tr('Subúrbio'), 1432, 104],
+    [tr('Caverna de cristal'), 592, 104],
+    [tr('Praia'), 1192, 760],
+  ];
+  transit.add(new Option('Ⓜ ' + tr('Metrô'), ''));
+  stations.forEach(([name], i) => transit.add(new Option(name, String(i))));
+  transit.onchange = () => {
+    if (!transit.value) return;
+    const [, x, y] = stations[Number(transit.value)];
+    me.x = cx = x;
+    me.y = cy = y;
+    me.route = [];
+    zoom = Math.min(9, Math.max(2, 1.4 / Math.min(map.clientWidth / width, map.clientHeight / height)));
+    camera();
+    transit.selectedIndex = 0;
+  };
+  tools.append(transit);
   const ro = new ResizeObserver(camera);
   ro.observe(map);
   map.onwheel = (e) => {

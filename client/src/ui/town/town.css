@@ -266,3 +266,20 @@
     font-size: 11px;
   }
 }
+.town-tools select {
+  background: #234454;
+  color: #a2eedf;
+  border: 1px solid #639a98;
+  border-radius: 6px;
+  max-width: 31vw;
+  padding: 4px;
+}
+@media (max-width: 500px) {
+  .town-tools {
+    right: 4px;
+    gap: 2px;
+  }
+  .town-tools button {
+    min-width: 27px;
+  }
+}
