@@ -35,6 +35,7 @@ import { MessageRegistry } from './messages/registry';
 import type { CodexLive } from './sources/codex/live';
 import { ClaudeWatcher } from './sources/watcher';
 import { QubitSource } from './sources/qubit';
+import { discoverQubit } from './sources/qubit-discovery';
 import { discoverCodexDirs } from './sources/codex/accounts';
 import { CodexHistory } from './sources/codex/history';
 import { CodexSource } from './sources/codex/source';
@@ -115,9 +116,15 @@ if (codex) agents.add(codex);
 const qubitUrl = process.env.QUBIT_OFFICE_QUBIT_URL?.trim();
 const qubitLocal = isLoopbackBind(config.host) && !config.remote;
 if (qubitUrl && !qubitLocal) log.warn('Qubit bridge requires a loopback-only Office listener');
-const qubit = qubitUrl && qubitLocal ? new QubitSource(
-  office, qubitUrl, process.env.QUBIT_OFFICE_BRIDGE_TOKEN ?? '',
-  process.env.QUBIT_OFFICE_QUBIT_PROFILE?.trim() || 'default',
+const qubitProfile = process.env.QUBIT_OFFICE_QUBIT_PROFILE?.trim();
+const qubitAuto = !config.inDocker && process.env.QUBIT_OFFICE_DISCOVERY !== '0';
+const qubit = qubitLocal && (qubitUrl || qubitAuto) ? new QubitSource(
+  office,
+  qubitUrl ? () => [{
+    address: qubitUrl, token: process.env.QUBIT_OFFICE_BRIDGE_TOKEN ?? '',
+    profile: qubitProfile || 'default',
+  }] : () => discoverQubit(config.home, process.env).filter((candidate) => !qubitProfile || candidate.profile === qubitProfile),
+  Boolean(qubitUrl),
 ) : undefined;
 if (qubit) agents.add(qubit);
 // Eventos dos hooks do Codex (POST /api/codex/events, mod/qubit-office-codex/hook.mjs): vão para a fonte do Codex ao vivo

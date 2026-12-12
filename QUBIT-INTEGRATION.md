@@ -59,11 +59,27 @@ are discovered from local files. Leave the Qubit connection variables unset.
 | --- | --- | --- |
 | Claude Code | Reads `~/.claude*` accounts with session or project data, or `CLAUDE_CONFIG_DIR`. | `npm run mod:install` adds usage, permission handling, and messaging. |
 | Codex | Reads `CODEX_HOME` and `~/.codex*` accounts with session data. | `npm run codex:install`, then approve the hooks in Codex with `/hooks` for live activity and approvals. Docker messaging uses the host bridge. |
-| Qubit | Connects to the configured local Qubit profile API. | Follow the token and URL setup below. |
+| Qubit | Discovers Qubit’s private socket when both apps run locally under the same user. | Set `QUBIT_OFFICE_QUBIT_PROFILE` to choose a profile or use the manual connection. |
 
 See the [README](README.md) for provider-specific options and terminal setup.
 
 ## Connect a local Qubit profile
+
+On Linux or macOS, run the updated Qubit dashboard and start Office with
+`npm start` under the same OS user. Either app can start first. Office discovers
+the listener and reconnects when it comes back. No URL or token setup is needed.
+If several profiles are running, Office prefers `default` for its first connection.
+Set `QUBIT_OFFICE_QUBIT_PROFILE` to restrict discovery to one profile.
+Set `QUBIT_OFFICE_DISCOVERY=0` to turn off automatic discovery.
+
+Both services use `${XDG_RUNTIME_DIR}/qubit-office-bridge`, or
+`${XDG_STATE_HOME}/qubit-office-bridge` and then `~/.local/state/qubit-office-bridge`
+when the earlier variables are unset. Both services must see the same directory.
+Discovery requires a loopback listener and host Node mode. The local socket and
+registration are private to the user. For Docker, Windows, or separate service
+environments, use the manual connection where the Office server can reach Qubit.
+
+### Manual connection
 
 1. Install Qubit separately. Run its dashboard on loopback with the profile you want
    Office to read. The examples below use the `default` profile and port `8890`.
@@ -90,28 +106,30 @@ See the [README](README.md) for provider-specific options and terminal setup.
 
    Keep both listeners on loopback. The Qubit source requires Office's optional remote
    listener to be disabled. Keep the token out of URLs and the repository.
-4. Open Office and look for the Qubit source, its rooms, and its seated and unassigned agents. Select
+### Use Qubit agents in Office
+
+1. Open Office and look for the Qubit source, its rooms, and its seated and unassigned agents. Select
    an agent to see activity history from Qubit. Each synced seat has an Office ID
    that includes its owning profile. Claude Code and Codex remain available in the
    same Office. To choose a model, open a Qubit agent, select **Qubit model**,
    choose a provider/model pair or **Use profile default**, then choose
    **Save model** and confirm. The setting applies to that Qubit seat.
-5. To assign work, type a task in the agent drawer and confirm the send. Office
+2. To assign work, type a task in the agent drawer and confirm the send. Office
    reports when Qubit has assigned it to that seat. Check Qubit for execution
    status and any runtime approvals.
-6. After the agent starts its first turn, choose **Find Qubit session** if its
+3. After the agent starts its first turn, choose **Find Qubit session** if its
    terminal link has not appeared yet. **Open Qubit terminal** opens that
    session in the Qubit dashboard in a separate tab. Existing conversations
    created before this change remain available under their original session
    names in Qubit.
-7. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
+4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
 
 For a connection problem, check Office's local `/api/health` source status. The
-private Qubit bridge returns HTTP 503 when its token is missing or the profile home
-cannot be identified, 401 for a wrong token, and 403 for a mismatched profile.
-Check that Qubit is listening and that both service environments contain the same token.
+manual HTTP bridge returns 503 when its token or profile home is missing, 401
+for a wrong token, and 403 for a mismatched profile. For automatic discovery,
+check that both services are local and see the same private directory.
 
 The current connection reads the roster, rooms, activity state, and agent
 history. It opens the native Qubit terminal in a separate tab. Qubit agent
