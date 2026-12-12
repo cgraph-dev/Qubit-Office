@@ -12,7 +12,7 @@
 // estado da conta (o SQLite em CODEX_HOME): a única escrita em CODEX_HOME que o servidor do Qubit Office provoca, e só quando você
 // manda uma mensagem.
 // Node puro e sem dependências: também é importado pelo auxiliar do host (via tsx).
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { accessSync, constants, statSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { tr } from '../../shared/i18n';
@@ -22,6 +22,10 @@ export const QUEUE_TIMEOUT_MS = 20_000;
 /** Id de thread do Codex (UUID; `codex queue --thread` também aceitaria nomes, mas o Qubit Office só manda ids). */
 export const THREAD_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ERROR_MAX = 300;
+
+export function codexQueueUnsupported(): string {
+  return tr('O Codex instalado não oferece o comando codex queue. Atualize o Codex para enviar mensagens pelo escritório.');
+}
 
 export interface CodexQueueJob {
   /** Pasta CODEX_HOME da conta (caminho do host). */
@@ -60,6 +64,19 @@ export function findCodexBin(env: NodeJS.ProcessEnv, isExecutable: (p: string) =
     if (isExecutable(p)) return p;
   }
   return undefined;
+}
+
+/** Older versions interpret `queue` as a prompt and print general CLI help. */
+export function supportsCodexQueue(bin: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  try {
+    const help = execFileSync(bin, ['queue', '--help'], {
+      env, encoding: 'utf8', timeout: 2_500, maxBuffer: 128 * 1024,
+      windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    return /\bUsage:\s+codex\s+queue(?:\s|$)/i.test(help);
+  } catch {
+    return false;
+  }
 }
 
 /** Argumentos de `codex queue` (com "=": um texto que começa com "-" nunca vira uma opção). */

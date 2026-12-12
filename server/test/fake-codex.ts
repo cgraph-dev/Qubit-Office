@@ -17,6 +17,10 @@ export const FAKE_CODEX_RUNS = process.platform !== 'win32';
 const SCRIPT = `#!${process.execPath}
 const fs = require('node:fs');
 const args = process.argv.slice(2);
+if (args[0] === 'queue' && args[1] === '--help') {
+  process.stdout.write(process.env.FAKE_CODEX_LEGACY ? 'Usage: codex [PROMPT]' : 'Usage: codex queue --thread <THREAD> --message <TEXT>');
+  process.exit(0);
+}
 if (process.env.FAKE_CODEX_LOG) fs.appendFileSync(process.env.FAKE_CODEX_LOG, JSON.stringify({ args, codexHome: process.env.CODEX_HOME }) + '\\n');
 const thread = (args.find((a) => a.startsWith('--thread=')) || '').slice('--thread='.length);
 const message = args.find((a) => a.startsWith('--message='));

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Codex messaging is offered only when the installed CLI exposes `codex queue`.
 - Codex activity hooks use bounded foreground requests so versions without asynchronous hooks can load them.
 - Qubit seat terminals show the current task's tool approval requests and let the operator allow each call once or deny it.
 - Fixed a syntax error that prevented Claude Code from loading the Office mod for usage, status and the `/qubit-office` command.

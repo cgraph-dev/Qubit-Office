@@ -35,7 +35,7 @@ import { createPushService } from './push/service';
 import { PermissionRegistry } from './permissions/registry';
 import { codexAccountOf } from './codex/http';
 import { HOOK_KEY_FILE, loadHookKey } from './codex/key';
-import { createCodexQueueRunner, findCodexBin } from './messages/codex';
+import { codexQueueUnsupported, createCodexQueueRunner, findCodexBin, supportsCodexQueue } from './messages/codex';
 import { createMessageRoutes } from './messages/http';
 import { MessageRegistry } from './messages/registry';
 import { CodexAppServerService } from './sources/codex/appserver/service';
@@ -354,7 +354,10 @@ permissions?.setParallelSink(codexAppServer);
 // seguem a mesma trava (e QUBIT_OFFICE_MENSAGENS=0 desliga só elas). Ao Codex vão por `codex queue` (messages/codex.ts):
 // fora do Docker o próprio servidor roda o comando (QUBIT_OFFICE_CODEX_BIN ou `codex` do PATH); no Docker, o auxiliar do
 // host (npm run codex:bridge).
-const codexBin = config.messages && !config.inDocker ? findCodexBin(process.env) : undefined;
+const codexBin = config.messages && codex && !config.inDocker ? findCodexBin(process.env) : undefined;
+const codexQueue = codexBin && supportsCodexQueue(codexBin, { ...process.env, CODEX_HOME: codexDirs[0] })
+  ? createCodexQueueRunner(codexBin)
+  : undefined;
 // Terminal interativo e Novo agente: os dois rodam o Claude Code neste computador, então pedem a mesma liberação,
 // QUBIT_OFFICE_PTY=1 (aceita os mesmos valores do QUBIT_OFFICE_TERMINAL).
 const ptyFlag = process.env.QUBIT_OFFICE_PTY?.trim();
@@ -393,7 +396,7 @@ const messages = config.messages
       demoAgent: (id) => office.demoAgent(id),
       demoDeliver: (id, text) => office.deliverDemoMessage(id, text),
       codex: {
-        run: codexBin ? createCodexQueueRunner(codexBin) : undefined,
+        run: codexQueue,
         homeOf: (account) => accounts.entriesOf('codex').find((e) => e.id === account)?.detected.configDir,
       },
     })
@@ -681,12 +684,13 @@ server.listen(config.port, config.host, () => {
   );
   if (config.messages) {
     log.info(
-      codexBin
+      codexQueue
         ? tr('   Mensagens ao Codex: pelo codex queue ({0}).', [codexBin])
         : config.inDocker
           ? tr('   Mensagens ao Codex: pelo auxiliar do host (deixe npm run codex:bridge rodando no Mac).')
           : tr('   Mensagens ao Codex: sem o binário do Codex (codex no PATH ou QUBIT_OFFICE_CODEX_BIN); o auxiliar npm run codex:bridge também serve.'),
     );
+    if (codexBin && !codexQueue) log.warn(codexQueueUnsupported());
   }
   if (config.world.warning) log.warn(`   ${config.world.warning}.`);
   log.info(

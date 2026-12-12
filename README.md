@@ -242,6 +242,9 @@ npm run codex:status       # confere
 Then **open Codex and approve the Qubit Office hooks in `/hooks`**: Codex only runs a new hook after you
 approve it (Qubit Office never writes that approval). With Qubit Office in Docker, to send messages to Codex sessions,
 also keep `npm run codex:bridge` running on the Mac (see [Codex](#codex)).
+Sending messages requires a Codex CLI that lists the queue command in `codex queue --help`.
+Qubit Office verified queue delivery with Codex 0.177.3. On older versions without the command,
+session discovery and history are still available.
 
 
 ### 5. Grok Build in the office (optional)

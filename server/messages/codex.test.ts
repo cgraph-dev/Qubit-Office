@@ -11,7 +11,7 @@ import { NameStore } from '../model/names';
 import { Office } from '../model/office';
 import { FAKE_CODEX_RUNS, fakeCodexCalls, writeFakeCodex } from '../test/fake-codex';
 import { tempDir } from '../test/fixtures';
-import { createCodexQueueRunner, findCodexBin, firstLine, queueArgs, type CodexQueueJob, type CodexQueueResult, type CodexQueueRunner } from './codex';
+import { createCodexQueueRunner, findCodexBin, firstLine, queueArgs, supportsCodexQueue, type CodexQueueJob, type CodexQueueResult, type CodexQueueRunner } from './codex';
 import {
   ERR_CODEX_HOME,
   ERR_CODEX_NOT_FETCHED,
@@ -81,6 +81,12 @@ describe('codex queue (binário falso)', () => {
     expect(findCodexBin({ QUBIT_OFFICE_CODEX_BIN: join(tmp.dir, 'nada'), PATH: tmp.dir })).toBeUndefined();
     expect(findCodexBin({ PATH: ['/nao/existe', 'relativo', tmp.dir].join(delimiter) })).toBe(bin);
     expect(findCodexBin({ PATH: '/nao/existe' })).toBeUndefined();
+  });
+
+  it.runIf(FAKE_CODEX_RUNS)('exige o help da fila, mesmo quando o Codex antigo sai com código zero', () => {
+    expect(supportsCodexQueue(bin)).toBe(true);
+    expect(supportsCodexQueue(bin, { ...process.env, FAKE_CODEX_LEGACY: '1' })).toBe(false);
+    expect(supportsCodexQueue(join(tmp.dir, 'ausente'))).toBe(false);
   });
 
   it.runIf(process.platform === 'win32')('findCodexBin no Windows: só o codex.exe; os scripts que o npm põe no PATH não rodam sem shell', () => {

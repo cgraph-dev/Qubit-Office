@@ -20,7 +20,8 @@ import { statSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isClaudeDir } from '../server/accounts/detect';
-import { createCodexQueueRunner, findCodexBin, THREAD_ID, type CodexQueueResult, type CodexQueueRunner } from '../server/messages/codex';
+import { codexQueueUnsupported, createCodexQueueRunner, findCodexBin, supportsCodexQueue, THREAD_ID, type CodexQueueResult, type CodexQueueRunner } from '../server/messages/codex';
+import { discoverCodexDirs } from '../server/sources/codex/accounts';
 import { tr } from '../shared/i18n';
 import { createCliRunner, createOpener, folderProblem, launch, parseSpawn, type CliRunner, type Opener, type SpawnHow } from '../server/spawn/spawn';
 import { runnableClaudeBin } from '../server/claude-bin';
@@ -381,14 +382,18 @@ async function main(): Promise<void> {
     return;
   }
   const bin = findCodexBin(process.env);
-  const run = bin ? createCodexQueueRunner(bin) : undefined;
+  const codexHome = discoverCodexDirs(process.env)[0] ?? process.env.CODEX_HOME;
+  const run = bin && supportsCodexQueue(bin, { ...process.env, CODEX_HOME: codexHome })
+    ? createCodexQueueRunner(bin)
+    : undefined;
   const open = createOpener();
   const claudeBin = runnableClaudeBin(process.env);
   const cli = claudeBin ? createCliRunner(claudeBin) : undefined;
   const post = httpPost(parsed.port);
   const log = (line: string) => console.log(`[codex-bridge] ${line}`);
+  if (bin && !run) log(codexQueueUnsupported());
   log(
-    bin
+    run
       ? tr('Entregando as mensagens do Qubit Office (http://127.0.0.1:{0}) às sessões do Codex com {1}, e começando os agentes novos pedidos no escritório. Ctrl+C para parar.', [parsed.port, bin])
       : tr('Sem o Codex (codex no PATH ou QUBIT_OFFICE_CODEX_BIN): só começo os agentes novos pedidos no Qubit Office (http://127.0.0.1:{0}). Ctrl+C para parar.', [parsed.port]),
   );

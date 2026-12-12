@@ -2,6 +2,7 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "O Codex instalado não oferece o comando codex queue. Atualize o Codex para enviar mensagens pelo escritório.": "La CLI Codex installée ne propose pas la commande codex queue. Mettez Codex à jour pour envoyer des messages depuis Office.",
   // client/src/ui/qubit-tasks.ts
   "A ferramenta precisa de aprovação": "L’outil nécessite une approbation",
   "Permitir uma vez": "Autoriser une fois",
