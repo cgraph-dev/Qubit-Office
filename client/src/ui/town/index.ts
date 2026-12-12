@@ -140,8 +140,10 @@ export function openTown(ctx: UiContext) {
   let focus: HTMLButtonElement | undefined;
   const back = button(header, title, overview);
   const activities = button(header, tr('Atividades'), () => show(index));
-  const offices = button(header, tr('Escritórios'), () => visit(stops[index], names[index], true));
-  const { map, buttons, dispose } = cityMap(dialog, visit, ctx, check);
+  const offices = button(header, tr('Escritórios'), () =>
+    football ? visit('football', tr('Campo de futebol'), true) : visit(stops[index], names[index], true),
+  );
+  let { map, buttons, dispose } = cityMap(dialog, visit, ctx, check);
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(
@@ -164,12 +166,20 @@ export function openTown(ctx: UiContext) {
     focus?.focus({ preventScroll: true });
   }
   function visit(id: string, name: string, office = false) {
+    if (id === 'classic' || id === 'harbor') {
+      dispose();
+      ({ map, buttons, dispose } = cityMap(dialog, visit, ctx, check, id === 'classic'));
+      dialog.insertBefore(map, instruction);
+      focus = undefined;
+      overview();
+      return;
+    }
     if (id === 'tower') {
       dialog.close();
       return;
     }
     focus = buttons.find((b) => b.dataset.place === id);
-    if (id === 'football') {
+    if (id === 'football' && !office) {
       show(2, true);
       return;
     }
@@ -194,7 +204,7 @@ export function openTown(ctx: UiContext) {
     stage.height = i === 2 ? 304 : 224;
     mode('activity');
     heading.textContent = pitch ? tr('Campo de futebol') : names[i];
-    offices.hidden = i === 2 || (i >= 9 && i !== 14 && i !== 11);
+    offices.hidden = false;
     index = i;
     start = -Infinity;
     stage.setAttribute('aria-label', heading.textContent);

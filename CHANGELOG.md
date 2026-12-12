@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Follow Office daylight preferences outdoors and select clear skies, rain or snow in the city controls.
+- Draw Harbor City in code, with larger agents, a street camera, subway travel and live status feedback. Old town is available through the metro menu.
 - Let idle agents or a visitor take local breaks in five venues, with an animated stage, cinema, kitchen and private washroom.
 - Basketball and football now open onto playable courts with passing, shooting and idle agent participation.
 

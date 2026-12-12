@@ -1,0 +1,253 @@
+import { facadeModel, facadeSprites } from '../../world/city/facade';
+import { tr } from '../../../../shared/i18n';
+type C = CanvasRenderingContext2D;
+const ink = '#25233d',
+  cream = '#fff0c8',
+  gold = '#ffd164',
+  blue = '#36628a',
+  teal = '#21726b',
+  red = '#b73440';
+export function building(c: C, id: string, x: number, y: number, w: number, h: number) {
+  c.save();
+  c.translate(x - w / 2, y - h);
+  c.scale(w / 100, h / 100);
+  const r = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  const box = (x: number, y: number, w: number, h: number, color: string) => {
+    r(x, y, w, h, ink);
+    r(x + 1, y + 1, w - 2, h - 2, color);
+    r(x + 1, y + 1, w - 2, 1, '#ffffff8a');
+    r(x + w - 3, y + 1, 2, h - 2, '#24173045');
+    r(x + 1, y + h - 3, w - 2, 2, '#1b163544');
+  };
+  const disc = (x: number, y: number, s: number, color: string) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, s, 0, Math.PI * 2);
+    c.fill();
+  };
+  function banner(label: string, color = ink, v = 68) {
+    const width = Math.min(92, 14 + label.length * 6);
+    box(50 - width / 2, v, width, 12, color);
+    c.fillStyle = cream;
+    c.font = 'bold 8px monospace';
+    c.textAlign = 'center';
+    c.fillText(label, 50, v + 9, width - 4);
+  }
+  function roof(x: number, y: number, w: number, h: number, col: string) {
+    for (let j = 0; j < h; j++) {
+      const d = ((w - 2) * (1 - j / h)) / 2;
+      r(x + d - 1, y + j, w - 2 * d + 2, 2, ink);
+      r(x + d, y + j, w - 2 * d, 1.5, j % 4 ? col : '#ffffff65');
+    }
+    r(x, y + h, w, 2, ink);
+    r(x + 1, y + h, w - 2, 0.8, gold);
+  }
+  function glass(x: number, y: number, w: number, h: number, lit: boolean) {
+    box(x, y, w, h, lit ? '#efa650' : '#396b91');
+    r(x + 1, y + 2, w - 3, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
+    r(x + w / 2, y + 1, 0.8, h - 1, ink);
+    r(x, y + h * 0.52, w, 0.9, ink);
+    r(x - 1, y + h, w + 2, 1.6, cream);
+  }
+  function door() {
+    box(39, 80, 22, 17, ink);
+    for (const d of [40, 50]) {
+      box(d, 81, 10, 16, teal);
+      r(d + 2, 83, 6, 6, '#82c8da');
+      r(d + 6, 91, 1, 2, gold);
+    }
+    for (let i = 0; i < 3; i++) r(38 - i * 2, 96 + i, 24 + 4 * i, 1, i % 2 ? ink : cream);
+  }
+  r(8, 91, 91, 9, '#29243865');
+  const names: Record<string, string> = {
+    market: tr('Mercado'),
+    hotel: tr('Hotel'),
+    theatre: tr('Teatro'),
+    hospital: tr('Hospital'),
+    hall: tr('Prefeitura'),
+    police: tr('Polícia'),
+    cafe: 'CAFÉ',
+    school: tr('Escola'),
+    station: 'Ⓜ METRO',
+    cabaret: tr('Cabaré'),
+    arcade: tr('Fliperama'),
+    cinema: tr('Cinema'),
+    bank: tr('Banco'),
+    restaurant: 'RAMEN',
+    tech: 'LAB',
+    studio: 'TV',
+    exchange: 'QX',
+    brokerage: 'FX',
+    fire: '112',
+  };
+  const civic = ['theatre', 'hall', 'school'].includes(id),
+    retail = id === 'market' || id === 'cafe',
+    night = ['cabaret', 'arcade', 'cinema'].includes(id);
+  if (id === 'tower') {
+    for (const [x, y, w] of [
+      [4, 55, 92],
+      [16, 34, 68],
+      [26, 18, 48],
+      [38, 6, 24],
+    ]) {
+      box(x, y, w, 97 - y, blue);
+      for (let i = x + 3; i < x + w - 5; i += 6)
+        for (let j = y + 4; j < 91; j += 6) {
+          r(i, j, 4, 5, ink);
+          r(i, j, 3.5, 4, (i + j) % 13 < 2 ? gold : '#55b5dd');
+          r(i, j, 3.5, 1, '#bddff6');
+        }
+      for (const dx of [x, x + w - 2]) r(dx, y, 1.5, 96 - y, gold);
+      r(x, y, w, 1.5, cream);
+    }
+    r(49, 0, 2, 9, ink);
+    disc(50, 1, 1.4, red);
+    box(23, 61, 54, 23, ink);
+    banner('QUBIT OFFICE', ink, 66);
+    door();
+  } else if (civic) {
+    box(4, 36, 92, 60, '#d58c60');
+    box(6, 39, 88, 54, '#deb88b');
+    for (let j = 0; j < 20; j++) r(5 + j * 0.35, 36 - j, 90 - j * 0.7, 1, j % 4 ? red : '#87354b');
+    for (const d of [10, 23, 66, 79]) for (const v of [45, 68]) glass(d, v, 10, 17, true);
+    box(32, 27, 36, 68, cream);
+    if (id === 'theatre') {
+      disc(50, 27, 24, ink);
+      disc(50, 27, 22, teal);
+      for (let i = -2; i < 3; i++) {
+        c.strokeStyle = gold;
+        c.lineWidth = 1;
+        c.beginPath();
+        c.ellipse(50, 27, Math.abs(i) * 10 + 1, 22, 0, Math.PI, 2 * Math.PI);
+        c.stroke();
+      }
+      disc(50, 4, 3, gold);
+      box(35, 52, 30, 44, '#841836');
+      for (const d of [37, 40, 59, 62]) r(d, 53, 2, 36, red);
+    } else {
+      box(39, 11, 22, 24, '#c27a50');
+      roof(36, 0, 28, 12, red);
+      disc(50, 23, 9, ink);
+      disc(50, 23, 8, cream);
+      r(50, 17, 1, 6, ink);
+      r(50, 23, 5, 1, ink);
+    }
+    roof(23, 27, 54, 15, '#bf7944');
+    for (const d of [4, 27, 33, 62, 68, 91]) {
+      box(d, 45, 5, 49, cream);
+      box(d - 1, 91, 7, 5, '#c49b71');
+      box(d - 1, 43, 7, 4, gold);
+    }
+    banner(names[id], '#764137', 46);
+    door();
+  } else if (id === 'castle') {
+    box(6, 40, 88, 56, '#66567b');
+    for (const d of [5, 71, 35]) {
+      const v = d === 35 ? 0 : 15;
+      box(d, v + 30, 24, 64 - v, '#746586');
+      roof(d - 3, v, 30, 32, '#633585');
+      for (const y of [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
+    }
+    disc(47, 45, 8, ink);
+    disc(47, 45, 6, '#d377db');
+    door();
+  } else if (retail || id === 'hotel' || id === 'homes') {
+    const hotel = id === 'hotel',
+      home = id === 'homes',
+      color = hotel ? teal : home ? '#94614d' : id === 'market' ? '#407955' : red;
+    box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
+    box(2, 12, 96, 10, color);
+    for (const x of [10, 72, 80]) {
+      box(x, 6, 12, 9, '#858699');
+      for (let j = 0; j < 3; j++) r(x + 3 + j * 2, 8, 1, 4, ink);
+    }
+    for (const y of [26, 47, 72]) {
+      for (const x of [11, 31, 56, 76]) {
+        if (hotel) box(x - 2, y - 2, 17, 22, teal);
+        glass(x, y, 13, 16, (x + y) % 3 !== 0);
+        if (home || retail) {
+          box(x - 1, y + 13, 15, 4, '#34764e');
+          for (let j = 0; j < 4; j++) disc(x + 2 + j * 3, y + 13, 1.2, j % 2 ? '#ff8b89' : cream);
+        }
+      }
+    }
+    if (hotel) {
+      for (const x of [5, 42, 88]) box(x, 8, 6, 86, teal);
+      banner(names[id], teal, 12);
+      for (const x of [27, 68]) {
+        box(x, 86, 7, 10, gold);
+        r(x + 2, 88, 3, 6, '#996443');
+      }
+    }
+    if (retail) {
+      banner(names[id], color, 50);
+      for (let j = 0; j < 14; j++) {
+        r(2 + j * 7, 62, 7, 11, j % 2 ? color : cream);
+        disc(5.5 + j * 7, 73, 3.5, j % 2 ? color : cream);
+      }
+      if (id === 'cafe') {
+        disc(61, 14, 7, ink);
+        disc(61, 14, 5, cream);
+        box(37, 6, 24, 18, cream);
+        r(39, 8, 20, 3, '#713e2d');
+        r(34, 24, 32, 2, cream);
+      }
+    }
+    if (home) {
+      r(46, 27, 28, 1, ink);
+      for (let i = 0; i < 4; i++) r(47 + i * 6, 28, 5, 8, i % 2 ? cream : blue);
+    }
+    door();
+  } else if (id === 'hospital' || id === 'police') {
+    const med = id === 'hospital';
+    box(3, 29, 94, 67, med ? '#dedce1' : '#797b90');
+    box(12, 13, 76, 19, '#595f78');
+    for (const x of [9, 62]) for (const y of [36, 52, 78]) glass(x, y, 29, 12, false);
+    box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
+    disc(50, 46, 12, med ? cream : gold);
+    if (med) {
+      r(47, 36, 6, 20, red);
+      r(40, 43, 20, 6, red);
+      disc(56, 15, 14, gold);
+      disc(56, 15, 12, '#515a73');
+      r(50, 8, 3, 14, cream);
+      r(59, 8, 3, 14, cream);
+      r(50, 14, 10, 3, cream);
+    } else {
+      disc(50, 46, 8, blue);
+      disc(50, 46, 4, gold);
+      box(40, 10, 34, 13, blue);
+      box(62, 11, 10, 9, '#9ccfde');
+      r(18, 12, 28, 5, ink);
+      r(17, 7, 5, 12, blue);
+      r(52, 4, 3, 7, ink);
+      r(27, 4, 55, 1, ink);
+      r(42, 24, 30, 2, ink);
+    }
+    banner(names[id], ink, 60);
+    door();
+  } else {
+    const m = facadeModel(
+      { floors: Math.max(1, Math.min(11, Math.floor(h / 11))), state: 'online', theme: 'none' },
+      'front',
+      x + y,
+    );
+    const s = facadeSprites(m);
+    c.drawImage(s.canvas, 1, 6, 99, 92);
+    if (night) {
+      for (const i of [1, 92]) {
+        box(i, 17, 7, 75, '#40214b');
+        for (let j = 0; j < 7; j++) disc(i + 3.5, 22 + j * 10, 2.4, id === 'arcade' ? '#55e4f2' : '#ff5166');
+      }
+      disc(50, 37, 22, '#461937');
+      disc(50, 37, 19, '#fd5589');
+      disc(50, 37, 16, '#412347');
+      disc(50, 37, 6, gold);
+    }
+    if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
+  }
+  c.restore();
+}

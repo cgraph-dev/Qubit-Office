@@ -25,3 +25,38 @@ export function trail(from: HTMLElement, to: HTMLElement) {
     a.onfinish = a.oncancel = () => mark.remove();
   }
 }
+
+// Share the Sakuga timeline and PixelFX drift across the stage and streets.
+export function cityEffects(c: CanvasRenderingContext2D, t: number, quiet: boolean) {
+  if (quiet) return;
+  c.save();
+  const frame = frameAt(t, 12, 24, true);
+  for (const [x, y] of [
+    [1064, 688],
+    [1232, 1136],
+    [158, 198],
+  ]) {
+    for (let i = 0; i < 8; i++) {
+      const u = ((frame + i * 3) % 24) / 24;
+      c.fillStyle = u < 0.6 ? '#ebffff' : '#85e2ff';
+      c.fillRect(x + Math.cos(i * 3) * u * 24, y - 36 * Math.sin(u * Math.PI), 3, 4);
+    }
+  }
+  for (const [x, y] of [
+    [2280, 662],
+    [2160, 806],
+    [2328, 914],
+  ]) {
+    const d = ghostOffset(t + x / 200);
+    c.fillStyle = '#b9ffff88';
+    c.fillRect(x + d.x - 4, y + d.y - 4, 9, 10);
+    c.fillStyle = '#f0ffff';
+    c.fillRect(x + d.x - 1, y + d.y, 3, 3);
+  }
+  for (const x of [1780, 1860, 1930, 1990]) {
+    const u = (frame + x) % 24;
+    c.fillStyle = u < 12 ? '#ffc38b' : '#e25577';
+    c.fillRect(x, 1044, 4, 5);
+  }
+  c.restore();
+}

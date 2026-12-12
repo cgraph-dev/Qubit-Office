@@ -16,6 +16,11 @@ const { chromium } = require('playwright-core');
         errors.push(e.message);
         console.log(e.message);
       });
+      const png = [];
+      await p.route('**/assets/city/*.png', (r) => {
+        png.push(r.request().url());
+        return r.abort();
+      });
       let writes = 0;
       p.on('request', (r) => {
         if (r.method() === 'POST') writes++;
@@ -23,7 +28,7 @@ const { chromium } = require('playwright-core');
       await p.goto(process.argv[2] || 'http://127.0.0.1:4747/?mock=1&city=1', {
         waitUntil: 'domcontentloaded',
       });
-      let d = p.locator('dialog.town'),
+      let d = p.locator('dialog.town:not(.subway)'),
         map = d.locator('.town-map'),
         sites = map.locator('button[data-place]');
       await map.waitFor();
@@ -37,6 +42,12 @@ const { chromium } = require('playwright-core');
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         const id = await place.getAttribute('data-place');
+        if (id === 'station') {
+          await p.locator('dialog.subway[open]').waitFor();
+          await p.keyboard.press('Escape');
+          await p.locator('dialog.subway[open]').waitFor({ state: 'hidden' });
+          continue;
+        }
         if (
           [
             'beach',
@@ -68,6 +79,24 @@ const { chromium } = require('playwright-core');
         await p.keyboard.press('Escape');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el));
+      }
+      assert.deepEqual(png, []);
+      if (width === 1440) {
+        const transit = map.locator('select').first(),
+          weather = map.locator('select').last();
+        await weather.selectOption('rain');
+        await transit.selectOption('7');
+        await p.locator('dialog.subway[open]').waitFor({ state: 'hidden', timeout: 5500 });
+        await map.locator('[data-place=cave]').click();
+        await d.locator('canvas:visible').waitFor();
+        await p.keyboard.press('Escape');
+        await weather.selectOption('snow');
+        await transit.selectOption('switch');
+        await map.locator('[data-place=hotel]').click();
+        await d.locator('.town-work').waitFor();
+        await p.keyboard.press('Escape');
+        await transit.selectOption('switch');
+        assert.deepEqual(png, []);
       }
       await map.locator('[data-place=tower]').click();
       await d.waitFor({ state: 'detached' });

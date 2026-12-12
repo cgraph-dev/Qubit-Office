@@ -16,3 +16,21 @@ it('connects every entrance to the original office on walkable paths', () => {
       expect(network.walkable(path[i] / 8, path[i + 1] / 8)).toBe(true);
   }
 });
+
+import * as bay from './harbor';
+it('connects each harbor entrance to the tower with no overlapping central click targets', () => {
+  const entries = Object.entries(bay.lots);
+  expect(entries.map(([id]) => id).sort()).toEqual(
+    landmarks()
+      .map(([id]) => id)
+      .sort(),
+  );
+  const [tx, ty] = bay.lots.tower;
+  for (const [id, [x, y, w, h]] of entries) {
+    expect(bay.network.walkable(x / 8, y / 8), id).toBe(true);
+    if (id !== 'tower') expect(bay.directions(x, y, tx, ty).slice(-2), id).toEqual([tx, ty]);
+    for (const [other, [u, v, a, b]] of entries)
+      if (id !== other)
+        expect(Math.abs(x - u) < a / 2 && y - h / 2 < v && y - h / 2 > v - b, id + ' ' + other).toBe(false);
+  }
+});

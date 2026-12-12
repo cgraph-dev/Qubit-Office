@@ -1,3 +1,8 @@
+import { outdoors, outdoorsScene } from './outdoors';
+import { cityLight, weather } from './weather';
+import { idleSitMs } from '../../world/sim/behavior';
+import { cityEffects } from './effects';
+import { metro } from './metro';
 import { tr } from '../../../../shared/i18n';
 
 export const landmarks = () =>
@@ -47,17 +52,22 @@ export const landmarks = () =>
 
 import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
 import type { UiContext } from '../context';
-import { width, height, network, lots, directions } from './streets';
+import * as old from './streets';
+import * as bay from './harbor';
 import { sky } from './sky';
 import { sports } from './sports';
-import { landscape, benches } from './landscape';
+import { landscape, benches as oldBenches } from './landscape';
 
 export function cityMap(
   parent: HTMLDialogElement,
   enter: (id: string, name: string) => void,
   ctx: UiContext,
   quiet: HTMLInputElement,
+  classic = false,
 ) {
+  const { width, height, network, lots, directions } = classic ? old : bay;
+  const benches = classic ? oldBenches : bay.benches;
+  const [homeX, homeY] = lots.tower;
   const map = document.createElement('div');
   map.className = 'town-map';
   parent.append(map);
@@ -70,12 +80,9 @@ export function cityMap(
   world.append(canvas);
   const c = canvas.getContext('2d')!;
   c.imageSmoothingEnabled = false;
-  let terrain = landscape();
-  const sheet = new Image();
-  sheet.onload = () => {
-    terrain = landscape(sheet);
-  };
-  sheet.src = '/assets/city/venues.png';
+  const terrain = classic ? landscape() : bay.harbor();
+  const actorScale = () =>
+    classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(1, 3.8 / scale));
   const sites = landmarks();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
@@ -91,7 +98,7 @@ export function cityMap(
       width: (w * 100) / width + '%',
       height: (h * 100) / height + '%',
     });
-    b.onclick = () => enter(id, name);
+    b.onclick = () => (id === 'station' ? subway.ride() : enter(id, name));
     b.onfocus = () => {
       if (b.matches(':focus-visible') && zoom > 1) {
         cx = lots[id][0];
@@ -120,8 +127,8 @@ export function cityMap(
     oy = 0;
   function camera() {
     const w = map.clientWidth,
-      h = map.clientHeight;
-    if (!w || !h) return;
+      h = map.clientHeight - tools.offsetHeight - 6;
+    if (w <= 0 || h <= 0) return;
     scale = Math.min(w / width, h / height) * zoom;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
     cx = width * scale <= w ? width / 2 : clamp(cx, w / scale, width);
@@ -134,12 +141,31 @@ export function cityMap(
       transform: 'translate(' + ox + 'px,' + oy + 'px)',
     });
     world.classList.toggle('close-up', scale >= 0.78);
+    if (!classic) {
+      // Rasterize only the visible district at street scale.
+      const left = Math.max(0, -ox),
+        top = Math.max(0, -oy);
+      const vw = Math.ceil(Math.min(w, width * scale)),
+        vh = Math.ceil(Math.min(h, height * scale));
+      if (canvas.width !== vw || canvas.height !== vh) {
+        canvas.width = vw;
+        canvas.height = vh;
+      }
+      Object.assign(canvas.style, {
+        position: 'absolute',
+        left: left + 'px',
+        top: top + 'px',
+        width: vw + 'px',
+        height: vh + 'px',
+      });
+      c.setTransform(scale, 0, 0, scale, -left, -top);
+    }
   }
   function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2) {
     const px = (x - ox) / scale,
       py = (y - oy) / scale;
     const old = zoom;
-    zoom = Math.max(1, Math.min(10, zoom * f));
+    zoom = Math.max(1, Math.min(48, zoom * f));
     cx = px + ((cx - px) * old) / zoom;
     cy = py + ((cy - py) * old) / zoom;
     camera();
@@ -150,34 +176,67 @@ export function cityMap(
     zoom = 1;
     camera();
   });
+  function focusAt(x: number, y: number) {
+    cx = x;
+    cy = y;
+    zoom = Math.min(
+      48,
+      Math.max(1, (classic ? 2 : 4) / Math.min(map.clientWidth / width, map.clientHeight / height)),
+    );
+    camera();
+  }
+  control(tr('Nível da rua'), () => focusAt(me.x, me.y));
   control(tr('Nomes'), () => world.classList.toggle('labels'));
   const transit = document.createElement('select');
   transit.setAttribute('aria-label', tr('Metrô'));
   const stations: [string, number, number][] = [
-    [tr('Centro urbano'), 640, 560],
-    [tr('Estação central'), 1440, 288],
-    [tr('Rua financeira'), 1400, 560],
-    [tr('Beco neon'), 1720, 560],
-    [tr('Subúrbio'), 1432, 104],
-    [tr('Caverna de cristal'), 592, 104],
-    [tr('Praia'), 1192, 760],
+    ...[
+      ['tower', tr('Centro urbano')],
+      ['station', tr('Estação central')],
+      ['exchange', tr('Rua financeira')],
+      ['alley', tr('Beco neon')],
+      ['cabaret', tr('Distrito da luz vermelha')],
+      ['depot', tr('Zona industrial')],
+      ['suburb', tr('Subúrbio')],
+      ['cave', tr('Caverna de cristal')],
+      ['dungeon', tr('Masmorra')],
+      ['beach', tr('Praia')],
+    ].map(([id, label]): [string, number, number] => [label, lots[id][0], lots[id][1]]),
   ];
   transit.add(new Option('Ⓜ ' + tr('Metrô'), ''));
   stations.forEach(([name], i) => transit.add(new Option(name, String(i))));
+  transit.add(new Option(classic ? tr('Cidade portuária') : tr('Bairro antigo'), 'switch'));
+  const subway = metro(
+    parent,
+    stations,
+    quiet,
+    () => enter('station', tr('Estação central')),
+    (x, y) => {
+      seat = undefined;
+      me.x = x;
+      me.y = y;
+      me.route = [];
+      focusAt(x, y);
+    },
+  );
   transit.onchange = () => {
+    if (transit.value === 'switch') {
+      enter(classic ? 'harbor' : 'classic', '');
+      return;
+    }
     if (!transit.value) return;
-    const [, x, y] = stations[Number(transit.value)];
-    seat = undefined;
-    me.x = cx = x;
-    me.y = cy = y;
-    me.route = [];
-    zoom = Math.min(9, Math.max(2, 1.4 / Math.min(map.clientWidth / width, map.clientHeight / height)));
-    camera();
+    subway.ride(Number(transit.value));
     transit.selectedIndex = 0;
   };
-  tools.append(transit);
+  const climate = document.createElement('select');
+  climate.setAttribute('aria-label', tr('Clima'));
+  climate.add(new Option(tr('Céu limpo'), ''));
+  climate.add(new Option(tr('Chuva'), 'rain'));
+  climate.add(new Option(tr('Neve'), 'snow'));
+  tools.append(transit, climate);
   const ro = new ResizeObserver(camera);
   ro.observe(map);
+  ro.observe(tools);
   map.onwheel = (e) => {
     e.preventDefault();
     const bounds = map.getBoundingClientRect();
@@ -185,12 +244,35 @@ export function cityMap(
   };
   let drag: { x: number; y: number; cx: number; cy: number } | undefined,
     moved = false;
+  const pointers = new Map<number, [number, number]>();
+  const separation = () => {
+    const [a, b] = Array.from(pointers.values());
+    return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  };
   map.onpointerdown = (e) => {
     moved = false;
     if (tools.contains(e.target as Node)) return;
+    if (e.pointerType === 'touch') {
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size > 1) {
+        drag = undefined;
+        moved = true;
+        return;
+      }
+    }
     drag = { x: e.clientX, y: e.clientY, cx, cy };
   };
   map.onpointermove = (e) => {
+    if (pointers.has(e.pointerId)) {
+      const before = pointers.size === 2 ? separation() : 0;
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (before) {
+        const [a, b] = Array.from(pointers.values()),
+          box = map.getBoundingClientRect();
+        magnify(separation() / before, (a[0] + b[0]) / 2 - box.left, (a[1] + b[1]) / 2 - box.top);
+        return;
+      }
+    }
     if (!drag) return;
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
@@ -202,7 +284,8 @@ export function cityMap(
       camera();
     }
   };
-  map.onpointercancel = map.onpointerup = () => {
+  map.onpointercancel = map.onpointerup = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
     drag = undefined;
   };
   map.addEventListener(
@@ -218,7 +301,7 @@ export function cityMap(
   function walker(x: number, y: number, seed: number) {
     return { x, y, seed, route: [] as number[], dir: 'down' as Dir, pause: 0, walk: false };
   }
-  const me = walker(640, 560, 224),
+  const me = walker(homeX, homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
   let seat: readonly [number, number] | undefined;
   function go(x: number, y: number) {
@@ -230,25 +313,38 @@ export function cityMap(
     const path = directions(a, b, p.x * 8, p.y * 8);
     me.route = [a, b, ...path];
   }
-  canvas.onclick = (e) => {
-    const x = e.offsetX / scale,
-      y = e.offsetY / scale;
-    for (const [id, a] of crowd)
-      if (Math.abs(a.x - x) < 10 && y < a.y && y > a.y - 30 && ctx.agent(id)?.status === 'idle') {
-        parent.close();
-        ctx.select({ type: 'agent', id }, { focus: true });
+  world.addEventListener(
+    'click',
+    (e) => {
+      if (e.target !== canvas && (scale < 1.5 || !e.detail)) return;
+      const bounds = world.getBoundingClientRect();
+      const x = (e.clientX - bounds.left) / scale,
+        y = (e.clientY - bounds.top) / scale;
+      for (const [id, a] of crowd)
+        if (
+          Math.abs(a.x - x) < 11 * actorScale() &&
+          y < a.y &&
+          y > a.y - 30 * actorScale() &&
+          ctx.agent(id)?.status === 'idle'
+        ) {
+          e.stopPropagation();
+          parent.close();
+          ctx.select({ type: 'agent', id }, { focus: true });
+          return;
+        }
+      if (e.target !== canvas) return;
+      const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
+      if (bench) {
+        go(...(bench as readonly [number, number]));
+        seat = bench;
         return;
       }
-    const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
-    if (bench) {
-      go(...(bench as readonly [number, number]));
-      seat = bench;
-      return;
-    }
-    go(x, y);
-  };
+      go(x, y);
+    },
+    true,
+  );
   const key = (e: KeyboardEvent) => {
-    if (map.hidden || e.target === transit) return;
+    if (map.hidden || e.target === transit || e.target === climate) return;
     const delta: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
@@ -275,13 +371,16 @@ export function cityMap(
   field.height = 304;
   const fc = field.getContext('2d')!;
   const playing = new Map<string, { id: string; start: number }>();
+  const activities = classic ? ['court', 'football'] : ['court', 'football', ...outdoors];
   function render(now: number) {
     frame = requestAnimationFrame(render);
     if (map.hidden || document.hidden || now - last < (quiet.checked ? 300 : 33)) return;
     const dt = Math.min(0.09, (now - last) / 1000);
     last = now;
     if (!quiet.checked) clock += dt;
+    if (!classic) c.imageSmoothingEnabled = scale < 1;
     terrain(c, clock);
+
     const agents = ctx.store.replaying
       ? []
       : (ctx.store.snapshot?.agents.filter(
@@ -289,14 +388,14 @@ export function cityMap(
         ) ?? []);
     const idle = new Map(agents.map((a) => [a.id, a]));
     for (const id of crowd.keys()) if (!idle.has(id)) crowd.delete(id);
-    for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(640, 528, a.seed));
-    for (const sport of ['court', 'football']) {
+    for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(homeX, homeY, a.seed));
+    for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
       if (match && (!idle.has(match.id) || clock - match.start >= 6)) {
         playing.delete(sport);
         const leaving = crowd.get(match.id);
-        if (leaving) leaving.route = directions(x, y, 640, 528);
+        if (leaving) leaving.route = directions(x, y, homeX, homeY);
       }
       if (!playing.has(sport)) {
         const arrived = agents.find((a) => {
@@ -306,6 +405,23 @@ export function cityMap(
         if (arrived) playing.set(sport, { id: arrived.id, start: clock });
       }
       const game = playing.get(sport);
+      if (sport !== 'football' && sport !== 'court') {
+        c.save();
+        c.beginPath();
+        c.rect(x - w / 2, y - h, w, h);
+        c.clip();
+        c.translate(x - w / 2, y - h);
+        c.scale(w / 384, h / 224);
+        outdoorsScene(
+          c,
+          sport,
+          clock,
+          game ? clock - game.start : (clock + x) % 8,
+          game ? idle.get(game.id) : undefined,
+        );
+        c.restore();
+        continue;
+      }
       sports(
         fc,
         sport === 'football',
@@ -314,17 +430,24 @@ export function cityMap(
       );
       c.save();
       c.imageSmoothingEnabled = true;
-      c.drawImage(field, x - Math.floor(w / 2), y - h, w, h);
+      if (classic) c.drawImage(field, x - Math.floor(w / 2), y - h, w, h);
+      else c.drawImage(field, 108, 20, 168, 265, x - w * 0.39, y - h * 0.9, w * 0.78, h * 0.86);
       c.restore();
     }
+    if (!classic) cityEffects(c, clock, quiet.checked);
+    cityLight(c, ctx.prefs.daylight, lots);
+    weather(c, climate.value, clock, quiet.checked);
     const destinations = Object.values(lots);
     const residents = Array.from(people.entries());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const]) {
-      if (playing.get('court')?.id === id || playing.get('football')?.id === id) continue;
+      if (activities.some((site) => playing.get(site)?.id === id)) continue;
       if (p !== me && !p.route.length && clock >= p.pause) {
         const [x, y] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
         p.route = directions(p.x, p.y, x, y);
-        p.pause = clock + 2 + p.route.length * 0.12;
+        p.pause =
+          clock +
+          p.route.length * 0.12 +
+          (idle.has(id) ? idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000 : 2);
       }
       p.walk = false;
       if (p.route.length && (!quiet.checked || p === me)) {
@@ -357,10 +480,22 @@ export function cityMap(
       });
       const x = resting?.[0] ?? Math.round(p.x),
         y = resting?.[1] ?? Math.round(p.y);
+      c.save();
+      {
+        const size = a || p === me ? actorScale() : classic ? 1 : Math.max(0.7, Math.min(1.4, 0.53 / scale));
+        c.translate(x, y);
+        c.scale(size, size);
+        c.translate(-x, -y);
+        c.imageSmoothingEnabled = scale < 2;
+      }
       c.fillStyle = '#19234456';
       c.fillRect(x - 7, y - 2, 15, 4);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
       if (a) {
+        const shrink = Math.min(1, 1.25 / (actorScale() * scale));
+        c.translate(x, y - 27);
+        c.scale(shrink, shrink);
+        c.translate(-x, 27 - y);
         c.font = 'bold 11px system-ui';
         c.textAlign = 'center';
         const w = c.measureText(a.name).width + 8;
@@ -373,6 +508,7 @@ export function cityMap(
         c.fillStyle = '#ffcb48';
         for (let j = 0; j < 5; j++) c.fillRect(x - 5 + j, y - 34 + j, 11 - 2 * j, 1);
       }
+      c.restore();
     }
     sky(c, clock);
     if (me.walk && zoom > 1) {
@@ -391,6 +527,8 @@ export function cityMap(
     map,
     buttons,
     dispose: () => {
+      subway.dispose();
+      map.remove();
       cancelAnimationFrame(frame);
       ro.disconnect();
       parent.removeEventListener('keydown', key);

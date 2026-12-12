@@ -5,19 +5,8 @@ import type { ExteriorProp } from '../../world/layout/types';
 import { width, height, network, lots, bridges, crossings, roads } from './streets';
 import { facade } from './facades';
 
-// Source bounds in the 550-unit reference grid of the transparent atlas.
-const art: Record<string, number[]> = {
-  hotel: [11, 0, 166, 177],
-  theatre: [186, 0, 178, 177],
-  castle: [371, 0, 174, 177],
-  hall: [3, 178, 179, 185],
-  hospital: [186, 187, 178, 176],
-  police: [365, 184, 182, 179],
-  cafe: [6, 368, 174, 180],
-  market: [184, 370, 180, 180],
-  homes: [372, 366, 173, 184],
-};
-export function landscape(sheet?: HTMLImageElement) {
+import { building } from './architecture';
+export function landscape() {
   const land = document.createElement('canvas');
   land.width = width;
   land.height = height;
@@ -134,13 +123,10 @@ export function landscape(sheet?: HTMLImageElement) {
     c.translate(Math.round(x - w / 2), y - h);
     if (id === 'court' || id === 'football') {
       // Painted live over the terrain by the street simulation.
-    } else if (sheet && art[id]) {
-      const [u, v, a, b] = art[id],
-        k = sheet.naturalWidth / 550;
-      const dw = Math.min(w, Math.round(((h * a) / b) * 1.14));
-      c.imageSmoothingEnabled = true;
-      c.imageSmoothingQuality = 'high';
-      c.drawImage(sheet, u * k, v * k, a * k, b * k, Math.round((w - dw) / 2), 0, dw, h);
+    } else if (
+      ['hotel', 'theatre', 'castle', 'hall', 'hospital', 'police', 'cafe', 'market', 'homes'].includes(id)
+    ) {
+      building(c, id, w / 2, h, w, h);
     } else if (id === 'farm') {
       const ink = '#493444';
       r(0, 5, 114, 77, '#639956');

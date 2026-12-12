@@ -11894,3 +11894,35 @@ html.is-replay #world {
 }
 .ui-root .ui-btn-town:hover {background:#fff1cd}
 @media(max-width:600px){.ui-root .ui-btn-town{padding:7px 5px;font-size:12px}}
+
+/* Fink Sakuga state silhouettes. Preserve the existing status palette and labels. */
+.ui-status-dot.is-idle {
+  background: transparent;
+  border: 2px solid var(--st);
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.ui-status-dot.is-working { border-radius: 50%; }
+.ui-status-dot.is-done {
+  background: none;
+  border: solid var(--st);
+  border-width: 0 0 3px 3px;
+  height: 6px;
+  box-shadow: none;
+  transform: rotate(-45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-status-dot.is-working { animation: office-charge 440ms ease-out; }
+  .ui-status-dot.is-done { animation: office-check 360ms ease-out; }
+  @keyframes office-charge {
+    0% { transform: scale(1.12,.88); }
+    45% { transform: scale(.92,1.18); box-shadow: 0 0 0 5px color-mix(in srgb,var(--st) 24%,transparent); }
+  }
+  @keyframes office-check {
+    from { transform: rotate(-70deg) scale(.5); }
+    72% { transform: rotate(-40deg) scale(1.16); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-status-dot.is-waiting { animation: none; }
+}
