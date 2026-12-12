@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Qubit seat terminals show the current task's tool approval requests and let the operator allow each call once or deny it.
 - Fixed a syntax error that prevented Claude Code from loading the Office mod for usage, status and the `/qubit-office` command.
 
 ## [1.0.8] — 2026-12-12

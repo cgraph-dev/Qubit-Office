@@ -2,6 +2,13 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const ES: Readonly<Record<string, string>> = {
+  // client/src/ui/qubit-tasks.ts
+  "A ferramenta precisa de aprovação": "La herramienta requiere aprobación",
+  "Permitir uma vez": "Permitir una vez",
+  "Recusar execução": "Denegar",
+  "Ferramenta permitida uma vez.": "Herramienta permitida una vez.",
+  "Execução recusada.": "Ejecución denegada.",
+
   // client/src/main.ts
   "Escritório virtual em pixel art que mostra, em tempo real, o que seus agentes do Claude Code estão fazendo.": "Oficina virtual en pixel art que muestra, en tiempo real, lo que están haciendo tus agentes de Claude Code.",
 

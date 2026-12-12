@@ -9646,6 +9646,21 @@ html.is-replay #world {
 .ui-qubit-tasks li span {
   flex: 1;
 }
+
+.ui-qubit-tool-approval {
+  flex: 1 0 100%;
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.ui-qubit-tool-approval code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ui-qubit-tool-approval button + button {
+  margin-inline-start: 6px;
+}
 /* ------------------------------------------------------------------ Qubit Office World (ui/world/)
    Seção em Configurações (conta, lista de espera, personagem, visibilidade, dispositivos) e o cartão de convite.
    Mesmas cores do resto do painel (tokens do .ui-root); o popover já ocupa a largura do celular com as margens. */

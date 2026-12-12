@@ -1,4 +1,5 @@
 import { h, setHidden, setText } from './dom';
+import { tr } from '../../../shared/i18n';
 
 type Task = {
   id: number;
@@ -14,8 +15,11 @@ type Task = {
 };
 
 type Receipt = { run_id: string; started_at: number; model?: string; agent_name?: string; cap_cents?: number | null };
+type ToolApproval = { task_id: number; request_id: string; description: string; command: string };
+type ToolDecision = 'once' | 'deny';
 type TaskChange = { task_id: number; action: TaskAction; note: string }
-  | { run_id: string; action: 'settle'; cents: number; attested_as: 'entered' | 'limit' };
+  | { run_id: string; action: 'settle'; cents: number; attested_as: 'entered' | 'limit' }
+  | { task_id: number; action: 'tool-approval'; request_id: string; decision: ToolDecision };
 
 type TaskAction = 'run' | 'stop' | 'accept' | 'reject';
 const RUNNABLE = new Set(['open', 'running', 'fixing']);
@@ -80,9 +84,11 @@ export class QubitTaskPanel {
       if (!this.busy) {
         const response = await fetch(this.url(id), { signal, cache: 'no-store' });
         if (!response.ok) throw new Error('Office tasks are unavailable.');
-        const { tasks, receipts = [] } = await response.json() as { tasks: Task[]; receipts?: Receipt[] };
+        const { tasks, receipts = [], tool_approvals = [] } = await response.json() as {
+          tasks: Task[]; receipts?: Receipt[]; tool_approvals?: ToolApproval[];
+        };
         if (signal.aborted || this.busy) return;
-        this.render(tasks, receipts);
+        this.render(tasks, receipts, tool_approvals);
       }
     } catch (error) {
       if (!signal.aborted) setText(this.status, error instanceof Error ? error.message : 'Office tasks are unavailable.');
@@ -91,8 +97,8 @@ export class QubitTaskPanel {
     }
   }
 
-  private render(tasks: Task[], receipts: Receipt[]): void {
-    const revision = JSON.stringify([tasks, receipts]);
+  private render(tasks: Task[], receipts: Receipt[], approvals: ToolApproval[]): void {
+    const revision = JSON.stringify([tasks, receipts, approvals]);
     if (revision === this.revision) return;
     this.revision = revision;
     setText(this.status, tasks.length ? '' : 'No tasks assigned to this agent yet.');
@@ -119,10 +125,28 @@ export class QubitTaskPanel {
       (task.run_result === 'CANCELLED_UNPRICED' || task.recovery === 'interrupted') && task.run_id
         ? h('code', { text: task.run_id, title: 'Run receipt ID' }) : null,
       task.active && !task.stopping && button('Stop task', task, 'stop'),
+      ...approvals.filter((approval) => approval.task_id === task.id).map((approval) =>
+        h('section', { class: 'ui-qubit-tool-approval' },
+          h('strong', { text: tr('A ferramenta precisa de aprovação') }),
+          h('p', { text: approval.description }),
+          approval.command ? h('p', {}, h('code', { text: approval.command })) : null,
+          h('button', { type: 'button', class: 'ui-btn', text: tr('Permitir uma vez'),
+            on: { click: () => void this.decide(approval, 'once') } }),
+          h('button', { type: 'button', class: 'ui-btn', text: tr('Recusar execução'),
+            on: { click: () => void this.decide(approval, 'deny') } }),
+        )),
       !task.active && !task.run_id && !task.turns_used && RUNNABLE.has(task.status) && button('Run task', task, 'run'),
       task.status === 'review' && task.reviewer_id === null && button('Accept', task, 'accept'),
       task.status === 'review' && task.reviewer_id === null && button('Reject', task, 'reject'),
     )));
+  }
+
+  private async decide(approval: ToolApproval, decision: ToolDecision): Promise<void> {
+    const id = this.id;
+    if (!id || this.busy) return;
+    await this.submit(id, {
+      task_id: approval.task_id, request_id: approval.request_id, action: 'tool-approval', decision,
+    }, decision === 'once' ? tr('Ferramenta permitida uma vez.') : tr('Execução recusada.'));
   }
 
   private async act(task: Task, action: TaskAction): Promise<void> {
