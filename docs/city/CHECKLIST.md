@@ -4,7 +4,29 @@
 
 [Business rooms and continuous operations](BUSINESS.md) · Separate workstream for assigned desks, planning, supervision and worker reliability.
 
-**Next work is B1–B5, then C1–C5.** First make it possible to leave the existing Office, cross a moving street, meet another agent for coffee and return to the same desk. Build one complete walk before filling in more blocks. Each row needs its own evidence. The list is independent of the standalone Office qualification and the main Qubit checklist.
+## Current build order · December 13
+
+Start with **M1–M6 below**. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
+
+### M · Harbor City and street scale
+
+- [ ] M1 Replace the full-map bitmap experiment with code-built terrain, paving, road splines, railway, district props, modular façades and moving actors. Use existing Office drawing functions and character appearances. No screenshot background, baked pedestrians or image-wide zoom tricks. Keep uploaded and generated sheets as design references. Check the game still draws with city PNG requests blocked.
+- [ ] M2 Preserve all nine reference signatures in code. Hotel with teal bays and luggage carts, domed opera with masks and curtains, violet castle towers, clock hall and arches, hospital with helipad, police with rooftop helicopter, café cup and red awning, market with green canopy and rooftop apartments with laundry and vines. Match doors to hit targets. Inspect each at street zoom.
+- [ ] M3 Keep the complete harbor visible on entry. Provide one-click street scale, zoom at pointer, drag, pinch, keys, accessible destination search, labels and immediate return to work. Keep real agents larger than residents at overview, legible at street scale and selectable at the drawn size. Prevent marker overlap and toolbar obstruction in portrait and landscape.
+- [ ] M4 Trace curved traffic circuits, diagonals, slip roads, T-junctions and roundabouts. Separate pedestrian paths, kerbs, planted medians, signals, zebra crossings, parking and bus stops. Sample the same geometry for moving vehicles. Test queueing, yielding and no clipping at bridges and tunnel mouths.
+- [ ] M5 Open Central Station onto the platform with gates, stairs, tickets, benches, vending, arrivals and departures. Connect downtown, financial district, industrial zone, neon alley, red-light district, suburbs, caves, dungeon and beach. Test cancellation, reduced motion, route continuation and two agents riding together. Keep the elevated train visible from outside.
+- [ ] M6 Match the reference geography. Northwest waterfall, lake, forest trail and village. North school, sports and farms. Snow peaks and mines in the northeast. Civic institutions and central fountain in the middle. West recreation and homes. Finance, skyline tower and retail downtown. Eastern industrial backstreets and separate neon nightlife. Southern cargo cranes, pier, lighthouse, boats and beach. Link caves and dungeon underground. Verify landmarks without labels.
+- [ ] M7 Make every district traversable at the same character scale. Give benches, vending, transit, stalls, water, sports, stages and other outdoor objects a discoverable action, approach path, reservation, animation and release. A ground click walks. A building click enters the unique interior. A selected agent opens the existing panel. Exercise interruptions by real work.
+- [ ] M8 Preserve W1–W2 through every map change. Verify shared room IDs, no duplicate desk assignments, notes, reports, drafts and terminal links through the tower, reception, station office, courts and another district. Follow W3–W12 separately for durable business operation. A scene action never sends work.
+- [ ] M9 Compare the real map and a walk at street zoom with the reference. Capture the route, entrance, occupied room, exit, camera restoration, Christmas and normal layouts. Test busy, empty, offline and reduced-motion cases. Record known visual defects. Keep partially finished rows open.
+
+### Evidence and remaining work
+
+- **774d28a** added the eastern district, 40 destinations and the original nine-building art study. The old district remains available. The art study is a reference for M2.
+- **8e0c670** added a separate football pitch, two animated sports sequences and live map participation. Check passing and shot paths with sports.test.ts. User-directed positioning, group matchmaking and contested play remain open.
+- **a3e0195** added routed indoor breaks, theatre and cinema animation. The five venue variants still share substantial furniture. They do not close K01–K23.
+- **b729c35** groups Christmas parcels with two surveyed tree placements. A full holiday art and placement review remains open.
+- **d7600f8** introduced curved road circuits and more outdoor actions. Congestion, crossing priorities and end-to-end travel remain open.
 
 ## A · Starting point
 
@@ -93,7 +115,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens 
 
 ## Execution rules
 
-Work in order through C. After that, D and E can progress independently against the same route fixtures. Start F–H once the relevant movement and activity primitives exist. Apply I and J throughout. Prefer extending one working destination over adding empty façades. Each completed row should name the implementation commit and the test, screenshot or observed route that supports it.
+Use M as the current sequence and B–C as the detailed movement requirements. After that, D and E can progress independently against the same route fixtures. Start F–H once the relevant movement and activity primitives exist. Apply I and J throughout. Prefer extending one working destination over adding empty façades. Each completed row should name the implementation commit and the test, screenshot or observed route that supports it.
 
 ## K · Venue art and interaction briefs
 

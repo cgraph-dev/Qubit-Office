@@ -1,12 +1,18 @@
 # Qubit Office • City design
 
-**Version:** 0.1 · **Updated:** 2026-12-12 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.2 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 [Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Outdoor routes are separate from interior movement. See the [venue and seasonal checklist](CHECKLIST.md#k--venue-art-and-interaction-briefs) for the next builds.
 
 ## Summary
 
 Leave a real project desk, see who is out in town, enter a building and return to the same session. A local city works even with no provider account. A visitor can watch the whole day unfold without spending tokens. The [interactive atlas](atlas.html) is the original compact street study. Open the HTML locally. The expansion below adds neighborhoods beyond that sketch.
+
+## Harbor City production direction
+
+The latest coastal reference defines a continuous, dense city. Follow the [current sequence](CHECKLIST.md#current-build-order--december-13) and [venue briefs](CHECKLIST.md#k--venue-art-and-interaction-briefs). Build scenery in code with the Office procedural façade, prop, sprite and path systems. Cache static drawing per district and render moving vehicles, agents, stage action and effects separately. Close views must reveal detail. The full view must keep agents visible. Use the same coordinates for a doorway, its hit area and its walking endpoint.
+
+Start at the whole city. Follow a named idle agent past the plaza, enter the tower, return to that same intersection and board a train for the mines. Travel must never interrupt a provider session. Preserve distinct roles for industrial backstreets, the red-light entertainment district, financial offices, residential blocks and public institutions. The original Office is the tower interior. Every other building gets a bespoke public floor and useful work surfaces. Tie room controls to [the business roadmap](BUSINESS.md) and preserve the operator’s ability to review or stop work outside game mode.
 
 ## Pillars
 
@@ -48,6 +54,9 @@ Each box requires behavior in the installed app. A preview or design alone leave
 |---|---|---|---|---|---|
 | D-001 | 2026-12-12 | Local client scene | Extend online World protocol | Standalone users need access and World data must remain truthful | All districts |
 | D-002 | 2026-12-12 | Reuse existing character renderer and UI selection | Separate avatar identities | Preserve custom looks and session targeting | Activities |
+| D-003 | 2026-12-13 | Code-rendered open world with larger selectable agents | Flat map artwork as background | Street zoom, real object interactions and consistent Office scale | Rendering, movement and hit testing |
 
 ## Change log
+**0.2 (2026-12-13)** Added Harbor City geography, rendering constraints, transport, indoor activity and business continuity requirements.
+
 **0.1 (2026-12-12)** Initial street study and expansion using both sets of reference images.
