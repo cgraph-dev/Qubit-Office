@@ -1,8 +1,8 @@
 # Districts
 
-**Status:** designed · **Updated:** 2026-12-12 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-13 · [GDD](../../GDD.md)
 
-Start at HQ. Walk south to coffee, east to City Hall, or follow the evening lights from the station to the old quarter.
+After the [block review](../../BLOCK.md), start at HQ. Walk south to coffee, east to City Hall, or follow the evening lights from the station to the old quarter.
 
 ## Routes and character
 

@@ -6,7 +6,7 @@ An idle agent can take a break and stay selectable. Ambient residents and animal
 
 ## Local routines in the city
 
-Open a destination. If you land on a court, workroom or other primary scene, choose **Explore**. At the station choose **Offices** first. Select a routine by name. The left and right halves of the stage replay the first and last choices. Use **Offices** to return to work controls. Back to city exits the venue. The tower still opens the original workspace.
+Choose **Harbor city** and open a destination. If you land on a court, workroom or other primary scene, choose **Explore**. At the station choose **Offices** first. Select a routine by name. The left and right halves of the stage replay the first and last choices. Use **Offices** to return to work controls. Back to city exits the venue. The tower still opens the original workspace.
 
 The cast uses up to three eligible idle agents and fills empty roles with local visitors. A roster change restarts the action when the participants change. Each normal sequence approaches, performs, returns and rests before cycling. Reduced motion shows the central pose. No session message, account transfer or real-world event results. The staged theft and bank heist use fictional tokens. The cabaret is a clothed fan dance.
 
@@ -74,4 +74,4 @@ Attach each supplied clip by event, anchor, layer, frame size, timing, loop, ble
 
 **History** · 2026-12-13 · Added the local catalog and timing controls.
 
-2026-12-12 · Added creature, sport and seasonal scenes.
+2026-12-13 · Added creature, sport and seasonal scenes.

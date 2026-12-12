@@ -1,8 +1,8 @@
 # Interiors
 
-**Status:** designed · **Updated:** 2026-12-12 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-13 · [GDD](../../GDD.md)
 
-Selecting a façade opens the interior. Each entry remembers its street position. A breadcrumb, Back and Escape return through the previous room and then the original door.
+Selecting a façade routes the visitor to its entrance and opens its paired interior. Each entry remembers its street position. A breadcrumb, Back and Escape return through the previous room and then the original door.
 
 ## Room grammar
 

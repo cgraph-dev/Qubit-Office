@@ -1,8 +1,10 @@
 # Qubit City • World design
 
-**Version:** 0.5 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.6 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
-[Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Outdoor routes are separate from interior movement. See the [venue and seasonal checklist](CHECKLIST.md#k--venue-art-and-interaction-briefs) for the next builds.
+[Implementation checklist](CHECKLIST.md) · [Block audit and art standard](BLOCK.md) · [Business rooms](BUSINESS.md)
+
+**Current boundary.** Validate the single HQ block before expanding. The street, office floor, office management interface and previous harbor are distinct views. The 41 destinations and 72 activities belong to the harbor. Their counts measure earlier work only.
 
 ## Summary
 
@@ -10,7 +12,9 @@ Leave a real project desk, see who is out in town, enter a building and return t
 
 ## City, room and desk navigation
 
-Open the whole map first. Keep the live Office header, sidebar and feed available at their normal responsive sizes. Extend scenery around the map to fill the viewing area. The decorative margins hold no destinations. Choose a destination to replace the play area with its own scene. No destination carousel. Keep the street camera and stop accepting hidden map input. Inside, select a desk or **Work desks** for business controls. **Back to room** restores the playable view. Escape unwinds one level. **Back to city** exits directly. The tower hands off to the existing Office and its Map button returns to the same district during the session. A subway trip deliberately changes the destination. Reopening after a reload starts at overview.
+Open Map at street scale. Click the building to route through its doorway. Select a meeting chair, bookcase or coffee counter to approach it. Escape or Back to city routes through the paired exit. Click a session or its assigned desk to select the real agent. Return to office opens the management workspace immediately. Use Harbor city for the earlier city, project skyline, business rooms and activities. That switch changes between implementations, outside the game travel system.
+
+Overview, District, Street level and Follow share one character position and one scene. Overview is optional. The follow target is currently the local visitor. A named-agent camera is pending. Keep the application shell reachable from the street. Entered rooms use the full viewport. Preserve existing agent and delivery deep links.
 
 ### Implementation references
 
@@ -19,11 +23,11 @@ Open the whole map first. Keep the live Office header, sidebar and feed availabl
 - Keep Office daylight preferences and `render/daylight.ts` as the clock. [PixelFX](https://github.com/patch-gg/pixelfx) guides ghost motion, rain depth and snow gusts. Extend weather at the terrain boundary with roof masking and wet pavement. Test clear, storm, snow and night with reduced motion.
 - Use [KanaWorks Sakuga](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) for effect timing, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for real agent status cues and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) for selection trails. Keep the exact source records in [city notices](../../client/public/assets/city-notices.txt). Never infer completion of a real task from a visual effect.
 
-## Harbor City production direction
+## Harbor City expansion after the block review
 
 The latest coastal reference defines a continuous, dense city. Follow the [current sequence](CHECKLIST.md#current-build-order--december-13) and [venue briefs](CHECKLIST.md#k--venue-art-and-interaction-briefs). Build scenery in code with the Office procedural façade, prop, sprite and path systems. Cache static drawing per district and render moving vehicles, agents, stage action and effects separately. Close views must reveal detail. The full view must keep agents visible. Use the same coordinates for a doorway, its hit area and its walking endpoint.
 
-Start at the whole city. Follow a named idle agent past the plaza, enter the tower, return to that same intersection and board a train for the mines. Travel must never interrupt a provider session. Preserve distinct roles for industrial backstreets, the red-light entertainment district, financial offices, residential blocks and public institutions. The original Office is the tower interior. Every other building gets a bespoke public floor and useful work surfaces. Tie room controls to [the business roadmap](BUSINESS.md) and preserve the operator’s ability to review or stop work outside game mode.
+Start on the pavement outside HQ. Follow a named idle agent past the plaza, enter the tower, return to that same intersection and board a train for the mines. Travel must never interrupt a provider session. Preserve distinct roles for industrial backstreets, the red-light entertainment district, financial offices, residential blocks and public institutions. The original Office is the tower interior. Every other building gets a bespoke public floor and useful work surfaces. Tie room controls to [the business roadmap](BUSINESS.md) and preserve the operator’s ability to review or stop work outside game mode.
 
 ## Pillars
 
@@ -34,7 +38,7 @@ Start at the whole city. Follow a named idle agent past the plaza, enter the tow
 
 ## Core loop
 
-Find a person or landmark → follow a path or jump to its view → explore a room → trigger a local scene → return to a desk. Keep live work and city play independent. All expansion choices are proposals.
+Find a person or landmark → follow a path or move only the camera → explore a room → trigger a local scene → return to a desk. Keep live work and city play independent. All expansion choices are proposals.
 
 ## Feature index
 
@@ -65,11 +69,15 @@ Each box requires behavior in the installed app. A preview or design alone leave
 |---|---|---|---|---|---|
 | D-001 | 2026-12-12 | Local client scene | Extend online World protocol | Standalone users need access and World data must remain truthful | All districts |
 | D-002 | 2026-12-12 | Reuse existing character renderer and UI selection | Separate avatar identities | Preserve custom looks and session targeting | Activities |
-| D-003 | 2026-12-13 | Code-rendered open world with larger selectable agents | Flat map artwork as background | Street zoom, real object interactions and consistent Office scale | Rendering, movement and hit testing |
+| D-003 | 2026-12-13 | Code-rendered open world with native-scale selectable agents | Flat map artwork as background | Street zoom, real object interactions and consistent Office scale | Rendering, movement and hit testing |
+| D-004 | 2026-12-13 | Street first, one world scale, paired doors | Fit first, rescale actors | Preserve character contact and perspective | Block and all future districts |
+| D-005 | 2026-12-13 | Code-only world components and explicit footprints | Raster scene and landmark imports | Reuse existing Office drawing and depth rules | Art, navigation, interaction |
 
 ## Change log
 
-**0.5 (2026-12-13)** Harbor movement, two-level metro, interactive project skyline, local boss battles and the [RPG backlog](CHECKLIST.md#r--role-playing-systems). The nine landmark sprites use individual source rectangles from the [supplied study](venue-study.png). Roads, creatures, visits, props and weather are independent layers. The package and health identity remain stable for existing launchers.
+**0.6 (2026-12-13)** Introduce the office block. Remove the runtime landmark sheet from the harbor too. The full reference collection guides proportions and materials. Evidence screenshots stay outside the runtime.
+
+**0.5 (2026-12-13)** Harbor movement, two-level metro, interactive project skyline, local boss battles and the [RPG backlog](CHECKLIST.md#r--role-playing-systems). The [supplied study](venue-study.png) is now reference only. Roads, creatures, visits, props and weather are independent layers. The package and health identity remain stable for existing launchers.
 **0.4 (2026-12-13)** Office controls around the city, animated coast and [local activity catalog](features/activities/design.md#catalog).
 
 **0.3 (2026-12-13)** Full-screen scene navigation, furniture contact, terrain and source guidance.

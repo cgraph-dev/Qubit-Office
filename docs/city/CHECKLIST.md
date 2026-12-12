@@ -6,13 +6,30 @@
 
 ## Current build order · December 13
 
-Follow **N1–N6** for every scene while building **M1–M6**. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
+**First validate [the office block](BLOCK.md).** Keep construction inside the block until the ten requirements below have evidence. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
+
+### Ten required capabilities before expansion
+
+See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-gaps). These are the next acceptance checks, separate from the 27 RPG ideas. Partial implementations stay open. Each check must work with a real session where relevant and without an account for local play.
+
+- [ ] P01 **Unbroken travel.** Follow one person from the desk through the door, across the zebra crossing and back. Include stairs, interrupt mid-step, reverse twice and reroute around a blocked exit. No identity swap or instant relocation.
+- [ ] P02 **Space for people.** Reserve a door, corridor and chair by actor ID. Send two agents to the same seat, show one waiting, release it on cancellation or disconnect and prove both can leave.
+- [ ] P03 **Visible actions.** Indicate reachable objects on focus. Support tap and keyboard for sit, read, pour, sip, return cup and stand. Verify contact frames, occupied state and clean cancellation at each stage.
+- [ ] P04 **Meetings.** Invite two available agents to the board, point to a chart, take turns, record an optional local note and disperse. A missing attendee cannot silently become a different agent.
+- [ ] P05 **Return to work.** During a break change the actual session to working or waiting. Reclaim its own desk and preserve draft, selection, model, tools and terminal. Confirm no task starts from an animation.
+- [ ] P06 **Find an agent.** Select someone in the sidebar, follow them across a threshold and detach the camera by dragging. Keep off-screen and overflow sessions reachable beyond the first six desks.
+- [ ] P07 **Street safety.** Drive a code-drawn delivery van to HQ. Yield before a crossing, stop at a bay, unload a parcel, obtain reception acknowledgement and leave. Inspect front, rear, side and turns against the vehicle references.
+- [ ] P08 **Weather and accessibility.** Animate a bank edge, puddles and sheltered waiting using the existing day clock. Respect reduced motion, sound settings, contrast and focus. Test rain, night and seasonal decorations without moving entrances.
+- [ ] P09 **Business continuity.** Carry a project-room assignment from the old UI into the new desk view. Open a report, retain an unsent draft and return to the same project after reload. Prove no new writes to providers, online World or billing.
+- [ ] P10 **Visual and performance review.** Capture desktop, portrait and landscape at street, district, overview, follow and indoor scales. Compare to the reference register. Record three wheel/pan runs and repeated room changes with frame times, memory, focus, clipping and animation cleanup. Resolve all blocking defects before extending the layout.
+
+**Sequence.** P01–P03 establish movement and objects. P04–P06 depend on identity and reservations. P07–P08 add street and environmental behavior within the same block. P09–P10 gate migration. Keep the original management workspace accessible throughout.
 
 ### M · Harbor City and street scale
 
-- [ ] M1 Replace the full-map bitmap experiment with code-built terrain, paving, road splines, railway, district props, modular façades and moving actors. Use existing Office drawing functions and character appearances. No screenshot background, baked pedestrians or image-wide zoom tricks. Use the supplied landmark sheet for nine individually placed sprites with procedural fallbacks. Check the game still draws with city PNG requests blocked.
+- [ ] M1 Replace the full-map bitmap experiment with code-built terrain, paving, road splines, railway, district props, modular façades and moving actors. Use existing Office drawing functions and character appearances. No screenshot background, baked pedestrians or image-wide zoom tricks. Keep the nine-building sheet as a visual reference only. Draw all runtime structures in code. Check the game still draws with city PNG requests blocked.
 - [ ] M2 Preserve all nine reference signatures in code. Hotel with teal bays and luggage carts, domed opera with masks and curtains, violet castle towers, clock hall and arches, hospital with helipad, police with rooftop helicopter, café cup and red awning, market with green canopy and rooftop apartments with laundry and vines. Match doors to hit targets. Inspect each at street zoom.
-- [ ] M3 Keep the complete harbor visible on entry. Provide one-click street scale, zoom at pointer, drag, pinch, keys, accessible destination search, labels and immediate return to work. Keep real agents larger than residents at overview, legible at street scale and selectable at the drawn size. Prevent marker overlap and toolbar obstruction in portrait and landscape.
+- [ ] M3 Start at street level. Fit the whole connected district on explicit Overview. Provide one-click street scale, zoom at pointer, drag, pinch, keys, accessible destination search, labels and immediate return to work. Keep everyone at the same native scale. Use optional selection markers and accessible hit targets. Prevent marker overlap and toolbar obstruction in portrait and landscape.
 - [ ] M4 Trace curved traffic circuits, diagonals, slip roads, T-junctions and roundabouts. Separate pedestrian paths, kerbs, planted medians, signals, zebra crossings, parking and bus stops. Sample the same geometry for moving vehicles. Test queueing, yielding and no clipping at bridges and tunnel mouths.
 - [ ] M5 Open Central Station onto the platform with gates, stairs, tickets, benches, vending, arrivals and departures. Connect downtown, financial district, industrial zone, neon alley, red-light district, suburbs, caves, dungeon and beach. Test cancellation, reduced motion, route continuation and two agents riding together. Keep the elevated train visible from outside.
 - [ ] M6 Match the reference geography. Northwest waterfall, lake, forest trail and village. North school, sports and farms. Snow peaks and mines in the northeast. Civic institutions and central fountain in the middle. West recreation and homes. Finance, skyline tower and retail downtown. Eastern industrial backstreets and separate neon nightlife. Southern cargo cranes, pier, lighthouse, boats and beach. Link caves and dungeon underground. Verify landmarks without labels.
@@ -54,12 +71,12 @@ Follow the [source guide](GDD.md#implementation-references) for Habblaud, Sprite
 - [x] A4 Use idle character appearance, local visitor fallback and real selection API. Compare the returned agent ID with the displayed mock agent. Exercise Escape and reopening. Test the live preview separately.
 - [x] A5 Attribute the three MIT code adaptations. Test animation timing and ghost loop, typecheck, client production build and translation coverage. These checks cover the preview only.
 
-Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens a continuous street overview. Select a landmark for its local scene or workroom. Use Offices for desk access. Map in the top bar toggles the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
+Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe earlier builds. The root page now opens the HQ block. Choose Harbor city to revisit those locations. Use Offices for desk access. Map in the top bar toggles the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
 
 ## B · Connected downtown
 
 - [ ] B1 Add typed place, floor, portal, prop, lane and activity definitions under client/src/world/town. Use stable IDs and migration tests. Report unreachable destinations and duplicate IDs at build time.
-- [ ] B2 Author an HQ block, café, basketball court and fountain square. Mark entrances, side paths, benches, crossings, parking and camera bounds. Make a route back from each.
+- [ ] B2 Review HQ first. After acceptance add the café, basketball court and fountain square in separate steps. Mark entrances, side paths, benches, crossings, parking and camera bounds. Make a route back from each.
 - [ ] B3 Render continuous street tiles, animated shop windows, painted signs, trees, curb shadows and foreground masks with the existing camera. Snap at integral zoom and check seams while panning.
 - [ ] B4 Combine an entrance graph with local WalkGrid routes. Handle full tables, closed doors, an occupied lift and a cut-off path. No walking through walls, water or moving cars.
 - [ ] B5 Add pinch, zoom, drag, click-to-walk, keyboard navigation, minimap, follow and instantly return to work. A map jump changes the camera only.
@@ -118,7 +135,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens 
 - [ ] I1 Compare live Qubit dashboard spacing, typography, focus rings, dark and light palettes with Office. Map shared visual tokens locally so standalone installs have no dashboard dependency.
 - [ ] I2 Add a compact game HUD with clock, weather, location, recent destinations and searchable agent portrait rail. Keep provider usage, alerts, model and terminal controls legible during play.
 - [ ] I3 Replace preview buttons with map hit targets and a collapsible location drawer. Keep text navigation, breadcrumbs and a keyboard shortcut to return. Test narrow phones and screen readers.
-- [ ] I4 Build original art sheets using the reference silhouettes, directional shading, roof lines, paving, tiled wards, wood interiors, shelf clutter and night windows. Compare daytime, dusk and night at native size.
+- [ ] I4 Build original code-drawn components using the reference silhouettes, directional shading, roof lines, paving, tiled wards, wood interiors, shelf clutter and night windows. Compare daytime, dusk and night at native size.
 - [ ] I5 Add an effects manifest and local preview bench. Record source, author, license, credit, frame size, count, rate, pivot, blend, layer, trigger, loop, intensity and quiet alternative. Reject invalid or oversized sheets safely.
 - [ ] I6 Attach owner-provided effects to named events such as cup.steam, ball.rim, water.splash, portal.open and ghost.appear. Review anticipation, contact, recovery and cleanup frame by frame. Keep large flares away from text.
 - [ ] I7 Expand subtle button feedback, ambient sound and optional music. Persist mute, reduced motion and effects density. Honor OS preferences, no forced camera shake or rapid flashes.
@@ -204,4 +221,4 @@ December 13. Keep all game state local and separate from credentials, task queue
 - [ ] R26 Add passing, possession, rebounds and team scoring on courts. Test both ends of each pitch.
 - [ ] R27 Route vehicles through signals with yielding, queue spacing, occupied crossings and detours. Clearance from buildings alone cannot establish safe traffic behavior.
 
-The project district uses the existing project grouping, commit sizes and session windows. Selecting a project applies the actual office room filter. It remains a separate scene accessible from the city header. The landmark sheet supplies individual facades. Verify close-up scale, placement and fallback separately before signing off M1–M6.
+The project district uses the existing project grouping, commit sizes and session windows. Selecting a project applies the actual office room filter. It remains a separate scene accessible from the city header. The landmark sheet guides the code-drawn facades. Verify close-up scale, placement and fallback separately before signing off M1–M6.
