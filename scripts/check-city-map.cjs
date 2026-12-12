@@ -28,18 +28,26 @@ const { chromium } = require('playwright-core');
         sites = map.locator('button[data-place]');
       await map.waitFor();
       console.log(width, await map.boundingBox());
-      assert.equal(await sites.count(), 40);
-      for (let i = 0; i < 40; i++) {
+      assert.equal(await sites.count(), 41);
+      for (let i = 0; i < 41; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
           box = await place.boundingBox();
         assert(box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width);
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
-        await d.locator('.town-work').waitFor();
-        assert.equal(await d.locator('.town-work strong').textContent(), name);
-        if ((await place.getAttribute('data-place')) === 'hotel')
-          assert.equal(await d.locator('.town-work select').first().locator('option').count(), 3);
+        const id = await place.getAttribute('data-place');
+        if (['court', 'football', 'square', 'zoo', 'forest', 'cave', 'cemetery', 'dungeon'].includes(id)) {
+          const stage = d.locator('canvas:visible');
+          await stage.waitFor();
+          assert.equal(await stage.getAttribute('aria-label'), name);
+          await stage.click();
+        } else {
+          await d.locator('.town-work').waitFor();
+          assert.equal(await d.locator('.town-work strong').textContent(), name);
+          if ((await place.getAttribute('data-place')) === 'hotel')
+            assert.equal(await d.locator('.town-work select').first().locator('option').count(), 3);
+        }
         await p.keyboard.press('Escape');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el));

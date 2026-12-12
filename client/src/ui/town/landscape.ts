@@ -139,7 +139,9 @@ export function landscape(sheet?: HTMLImageElement) {
     }
     c.save();
     c.translate(Math.round(x - w / 2), y - h);
-    if (sheet && art[id]) {
+    if (id === 'court' || id === 'football') {
+      // Painted live over the terrain by the street simulation.
+    } else if (sheet && art[id]) {
       const [u, v, a, b] = art[id],
         k = sheet.naturalWidth / 550;
       const dw = Math.min(w, Math.round(((h * a) / b) * 1.14));
@@ -188,17 +190,7 @@ export function landscape(sheet?: HTMLImageElement) {
       prop('flowers', x + Math.floor(w / 2) - 5, y + 2);
     }
   }
-  for (const [x, y] of [
-    [196, 273],
-    [466, 550],
-    [748, 739],
-    [80, 741],
-    [1160, 550],
-    [968, 272],
-    [48, 549],
-    [1340, 548],
-    [1800, 741],
-  ]) {
+  for (const [x, y] of benches) {
     prop('bench', x, y);
     prop('lamp', x + 21, y);
     prop('flowers', x - 24, y);
@@ -303,3 +295,15 @@ export function landscape(sheet?: HTMLImageElement) {
     }
   };
 }
+
+export const benches = [
+  [196, 273],
+  [466, 550],
+  [748, 739],
+  [80, 741],
+  [1160, 550],
+  [968, 272],
+  [48, 549],
+  [1340, 548],
+  [1800, 741],
+] as const;

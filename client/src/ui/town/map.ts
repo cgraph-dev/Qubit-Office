@@ -20,6 +20,7 @@ export const landmarks = () =>
     ['castle', tr('Castelo assombrado')],
     ['cemetery', tr('Cemitério')],
     ['dungeon', tr('Masmorra')],
+    ['football', tr('Campo de futebol')],
     ['court', tr('Quadra de basquete')],
     ['school', tr('Escola')],
     ['hall', tr('Prefeitura')],
@@ -48,7 +49,8 @@ import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
 import type { UiContext } from '../context';
 import { width, height, network, lots, directions } from './streets';
 import { sky } from './sky';
-import { landscape } from './landscape';
+import { sports } from './sports';
+import { landscape, benches } from './landscape';
 
 export function cityMap(
   parent: HTMLDialogElement,
@@ -165,6 +167,7 @@ export function cityMap(
   transit.onchange = () => {
     if (!transit.value) return;
     const [, x, y] = stations[Number(transit.value)];
+    seat = undefined;
     me.x = cx = x;
     me.y = cy = y;
     me.route = [];
@@ -217,12 +220,15 @@ export function cityMap(
   }
   const me = walker(640, 560, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
+  let seat: readonly [number, number] | undefined;
   function go(x: number, y: number) {
+    seat = undefined;
     const p = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), 18);
     if (!p) return;
     const a = me.route[0] ?? me.x,
       b = me.route[1] ?? me.y;
-    me.route = [a, b, ...directions(a, b, p.x * 8, p.y * 8)];
+    const path = directions(a, b, p.x * 8, p.y * 8);
+    me.route = [a, b, ...path];
   }
   canvas.onclick = (e) => {
     const x = e.offsetX / scale,
@@ -233,10 +239,16 @@ export function cityMap(
         ctx.select({ type: 'agent', id }, { focus: true });
         return;
       }
+    const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
+    if (bench) {
+      go(...(bench as readonly [number, number]));
+      seat = bench;
+      return;
+    }
     go(x, y);
   };
   const key = (e: KeyboardEvent) => {
-    if (map.hidden) return;
+    if (map.hidden || e.target === transit) return;
     const delta: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
@@ -258,6 +270,11 @@ export function cityMap(
   let last = 0,
     frame = 0,
     clock = 0;
+  const field = document.createElement('canvas');
+  field.width = 384;
+  field.height = 304;
+  const fc = field.getContext('2d')!;
+  const playing = new Map<string, { id: string; start: number }>();
   function render(now: number) {
     frame = requestAnimationFrame(render);
     if (map.hidden || document.hidden || now - last < (quiet.checked ? 300 : 33)) return;
@@ -273,9 +290,37 @@ export function cityMap(
     const idle = new Map(agents.map((a) => [a.id, a]));
     for (const id of crowd.keys()) if (!idle.has(id)) crowd.delete(id);
     for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(640, 528, a.seed));
+    for (const sport of ['court', 'football']) {
+      const [x, y, w, h] = lots[sport];
+      const match = playing.get(sport);
+      if (match && (!idle.has(match.id) || clock - match.start >= 6)) {
+        playing.delete(sport);
+        const leaving=crowd.get(match.id);
+        if(leaving) leaving.route=directions(x,y,640,528);
+      }
+      if (!playing.has(sport)) {
+        const arrived = agents.find((a) => {
+          const p = crowd.get(a.id);
+          return p && p.x === x && p.y === y && !p.route.length;
+        });
+        if (arrived) playing.set(sport, { id: arrived.id, start: clock });
+      }
+      const game = playing.get(sport);
+      sports(
+        fc,
+        sport === 'football',
+        game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
+        game ? idle.get(game.id) : undefined,
+      );
+      c.save();
+      c.imageSmoothingEnabled = true;
+      c.drawImage(field, x - Math.floor(w / 2), y - h, w, h);
+      c.restore();
+    }
     const destinations = Object.values(lots);
     const residents = Array.from(people.entries());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const]) {
+      if (playing.get('court')?.id === id || playing.get('football')?.id === id) continue;
       if (p !== me && !p.route.length && clock >= p.pause) {
         const [x, y] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
         p.route = directions(p.x, p.y, x, y);
@@ -303,14 +348,15 @@ export function cityMap(
         }
       }
       const a = idle.get(id);
+      const resting = p === me && !p.route.length ? seat : undefined;
       const sprite = characterSprite({
         appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
-        dir: p.dir,
-        pose: p.walk ? 'walk' : 'stand',
+        dir: resting ? 'down' : p.dir,
+        pose: resting ? 'sit' : p.walk ? 'walk' : 'stand',
         frame: Math.floor(clock * (p.walk ? 9 : 2)),
       });
-      const x = Math.round(p.x),
-        y = Math.round(p.y);
+      const x = resting?.[0] ?? Math.round(p.x),
+        y = resting?.[1] ?? Math.round(p.y);
       c.fillStyle = '#19234456';
       c.fillRect(x - 7, y - 2, 15, 4);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);

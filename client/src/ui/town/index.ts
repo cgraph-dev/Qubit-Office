@@ -69,6 +69,7 @@ export function openTown(ctx: UiContext) {
     tr('Cemitério'),
     tr('Masmorra'),
   ];
+  let football = false;
   let index = 0,
     start = -Infinity,
     agentId: string | undefined,
@@ -103,8 +104,26 @@ export function openTown(ctx: UiContext) {
       canvas!,
       stops[index],
       check.checked ? 0 : now / 1000,
-      check.checked ? (elapsed < 2 ? 0.26 : Infinity) : elapsed,
+      index === 2
+        ? check.checked
+          ? elapsed < 2
+            ? 4
+            : 1.6
+          : Number.isFinite(elapsed)
+            ? elapsed
+            : now / 1000
+        : check.checked
+          ? elapsed < 2
+            ? 0.26
+            : Infinity
+          : elapsed,
       a,
+      football,
+      index === 2 && !ctx.store.replaying
+        ? ctx.store.snapshot?.agents.find(
+            (b) => b.id !== a?.id && b.status === 'idle' && !b.background && !ctx.dismissed.has(b.id),
+          )
+        : undefined,
     );
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
@@ -115,7 +134,7 @@ export function openTown(ctx: UiContext) {
   let focus: HTMLButtonElement | undefined;
   const back = button(header, title, overview);
   const activities = button(header, tr('Atividades'), () => show(index));
-  const offices = button(header, tr('Escritórios'), () => visit(stops[index], names[index]));
+  const offices = button(header, tr('Escritórios'), () => visit(stops[index], names[index], true));
   const { map, buttons, dispose } = cityMap(dialog, visit, ctx, check);
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
@@ -138,13 +157,25 @@ export function openTown(ctx: UiContext) {
     heading.textContent = title;
     focus?.focus({ preventScroll: true });
   }
-  function visit(id: string, name: string) {
+  function visit(id: string, name: string, office = false) {
     if (id === 'tower') {
       dialog.close();
       return;
     }
     focus = buttons.find((b) => b.dataset.place === id);
+    if (id === 'football') {
+      show(2, true);
+      return;
+    }
     const i = stops.findIndex((s) => s === id);
+    if (
+      i >= 0 &&
+      !office &&
+      ['court', 'square', 'zoo', 'forest', 'cave', 'cemetery', 'dungeon'].includes(id)
+    ) {
+      show(i);
+      return;
+    }
     if (i >= 0) index = i;
     mode('office');
     heading.textContent = name;
@@ -152,16 +183,19 @@ export function openTown(ctx: UiContext) {
     work.show(id, name);
     back.focus({ preventScroll: true });
   }
-  function show(i: number) {
+  function show(i: number, pitch = false) {
+    football = pitch;
+    stage.height = i === 2 ? 304 : 224;
     mode('activity');
-    heading.textContent = names[i];
+    heading.textContent = pitch ? tr('Campo de futebol') : names[i];
+    offices.hidden = i === 2;
     index = i;
     start = -Infinity;
-    stage.setAttribute('aria-label', names[i]);
+    stage.setAttribute('aria-label', heading.textContent);
     action.textContent = [
       tr('Tomar café'),
       tr('Jogar moeda'),
-      tr('Arremessar'),
+      pitch ? tr('Chutar ao gol') : tr('Arremessar'),
       tr('Alimentar pinguins'),
       tr('Chamar vaga-lumes'),
       tr('Iluminar cristais'),
@@ -170,7 +204,7 @@ export function openTown(ctx: UiContext) {
       tr('Abrir a grade'),
     ][i];
     for (const [j, el] of [...places.children].entries()) {
-      el.textContent = names[i - (i % 3) + j];
+      el.textContent = pitch && j === 2 ? tr('Campo de futebol') : names[i - (i % 3) + j];
       el.setAttribute('aria-pressed', String(j === i % 3));
     }
     for (const [j, el] of [...nav.children].entries())
@@ -183,7 +217,7 @@ export function openTown(ctx: UiContext) {
       show(j * 3);
     }),
   );
-  for (let j = 0; j < 3; j++) button(places, '', () => show(index - (index % 3) + j));
+  for (let j = 0; j < 3; j++) button(places, '', () => show(index - (index % 3) + j, football && j === 2));
   stage.onclick = () => action.click();
   dialog.onkeydown = (e) => {
     e.stopPropagation();

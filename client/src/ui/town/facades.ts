@@ -33,8 +33,8 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
     rect(x + 20, y + 6, 2, 2, cream);
   }
   function landmark(id: string, i: number) {
-    const wild = i < 6,
-      shore = i >= 22,
+    const wild = ['castle', 'cave', 'zoo', 'forest', 'cemetery', 'dungeon'].includes(id),
+      shore = ['beach', 'port', 'marina'].includes(id),
       green = wild || id === 'court';
     const roof = [teal, '#ac4f4b', '#6275a0', '#376987', '#904f6b'][i % 5];
     if (id === 'pool') {
@@ -93,16 +93,6 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
       box(48, 17, 28, 30, '#5e5678');
       box(55, 29, 14, 18, ink);
       for (let j = 0; j < 15; j++) rect(44 + j, 20 - j, 36 - 2 * j, 2, '#393951');
-    } else if (id === 'court') {
-      box(18, 9, 87, 53, '#bf7057');
-      rect(61, 11, 1, 49, cream);
-      for (const x of [21, 86]) {
-        box(x, 25, 15, 20, cream);
-        rect(x + 2, 27, 11, 16, '#bd674d');
-      }
-      for (let a = 0; a < 64; a++)
-        rect(61 + Math.round(9 * Math.cos(a / 10)), 35 + Math.round(9 * Math.sin(a / 10)), 1, 1, cream);
-      box(70, 46, 6, 6, sun);
     } else if (id === 'square' || id === 'zoo') {
       box(22, 16, 78, 43, '#948881');
       box(26, 19, 70, 36, '#54b7ce');

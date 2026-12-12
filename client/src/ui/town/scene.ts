@@ -1,3 +1,4 @@
+import { sports } from './sports';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { frameAt, ghostOffset } from './effects';
@@ -15,7 +16,16 @@ export const stops = [
 ] as const;
 export type Stop = (typeof stops)[number];
 // The stage is 24 × 14 Office tiles. Actors and props share world pixels.
-export function paint(c: CanvasRenderingContext2D, id: Stop, t: number, elapsed: number, agent?: AgentInfo) {
+export function paint(
+  c: CanvasRenderingContext2D,
+  id: Stop,
+  t: number,
+  elapsed: number,
+  agent?: AgentInfo,
+  football = false,
+  partner?: AgentInfo,
+) {
+  if (id === 'court') return sports(c, football, Number.isFinite(elapsed) ? elapsed % 6 : 0, agent, partner);
   const dark = ['castle', 'cemetery', 'dungeon', 'cave'].includes(id);
   const indoor = ['cafe', 'castle', 'dungeon', 'cave'].includes(id);
   const ink = '#283047',
@@ -107,18 +117,6 @@ export function paint(c: CanvasRenderingContext2D, id: Stop, t: number, elapsed:
     box(216, 145, 17, 8, ink);
     for (let j = 0; j < 3; j++)
       r(218 + j * 4 + Math.sin(t * 5 + j) * 2, 135 - ((beat + j * 5) % 16), 2, 5, light);
-  } else if (id === 'court') {
-    box(67, 36, 250, 156, '#bf7154');
-    for (const x of [75, 307, 191]) r(x, 44, 2, 140, light);
-    for (const y of [43, 184]) r(75, y, 234, 2, light);
-    for (let i = 0; i < 100; i++)
-      r(192 + 23 * Math.sin(i * 0.063), 114 + 23 * Math.cos(i * 0.063), 2, 2, light);
-    for (const x of [87, 297]) {
-      box(x - 3, 73, 6, 46, '#535571');
-      box(x - 17, 61, 34, 21, light);
-      box(x - 9, 73, 18, 8, '#d9443c');
-      r(x - 6, 75, 12, 3, ink);
-    }
   } else if (id === 'square' || id === 'zoo') {
     box(100, 58, 184, 55, '#82899b');
     box(106, 63, 172, 43, '#52a9c5');
@@ -207,15 +205,7 @@ export function paint(c: CanvasRenderingContext2D, id: Stop, t: number, elapsed:
       for (const k of [5, 13]) r(x + k, y + 6, 3, 5, ink);
     }
   }
-  const jump =
-    active && id === 'court' ? Math.max(0, Math.sin((p - 0.1) * Math.PI * 5)) * Number(p < 0.3) : 0;
-  const pose: Pose = active
-    ? id === 'cafe'
-      ? 'drink'
-      : id === 'court' && p > 0.6
-        ? 'cheer'
-        : 'raise_hand'
-    : 'stand';
+  const pose: Pose = active ? (id === 'cafe' ? 'drink' : 'raise_hand') : 'stand';
   const appearance = appearanceFromSeed(agent?.seed ?? 41, {
     look: agent?.look,
     sub: agent?.kind === 'sub',
@@ -224,25 +214,13 @@ export function paint(c: CanvasRenderingContext2D, id: Stop, t: number, elapsed:
   const sprite = characterSprite({
     appearance,
     pose,
-    dir: id === 'court' ? 'right' : 'down',
+    dir: 'down',
     frame: Math.floor(((active ? elapsed : t) * 1000) / poseFrameDuration(pose)),
     held: pose === 'drink' ? 'coffee' : 'none',
   });
   r(183, 141, 18, 3, '#19193155');
-  c.drawImage(sprite.canvas, 192 - sprite.ax, 142 - sprite.ay - Math.round(jump * 8));
-  if (id === 'court') {
-    const f = active ? Math.min(1, Math.max(0, (p - 0.2) * 2.5)) : 0;
-    const x = 205 + 92 * f,
-      y =
-        active && p > 0.6
-          ? 77 + Math.abs(Math.sin((p - 0.6) * Math.PI * 2.5)) * 54
-          : 120 - 43 * f - 54 * Math.sin(f * Math.PI);
-    if (!active || p < 0.95) {
-      box(x - 5, y - 5, 11, 11, '#ff9944');
-      r(x, y - 4, 1, 9, ink);
-    }
-  }
-  if (active && id !== 'court')
+  c.drawImage(sprite.canvas, 192 - sprite.ax, 142 - sprite.ay);
+  if (active)
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628 + p;
       spark(192 + Math.cos(a) * p * 61, 121 + Math.sin(a) * p * 40, dark ? blue : gold);
