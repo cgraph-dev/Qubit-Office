@@ -13,6 +13,10 @@ type Task = {
   stopping?: boolean;
 };
 
+type Receipt = { run_id: string; started_at: number; model?: string; agent_name?: string };
+type TaskChange = { task_id: number; action: TaskAction; note: string }
+  | { run_id: string; action: 'settle'; cents: number };
+
 type TaskAction = 'run' | 'stop' | 'accept' | 'reject';
 const RUNNABLE = new Set(['open', 'running', 'fixing']);
 
@@ -33,9 +37,10 @@ function taskStatus(task: Task): string {
 
 export class QubitTaskPanel {
   private readonly list = h('ul');
+  private readonly receipts = h('section', { hidden: true });
   private readonly status = h('p', { class: 'ui-muted', role: 'status' });
   readonly el = h('details', { class: 'ui-qubit-tasks', hidden: true },
-    h('summary', { text: 'Office tasks' }), this.status, this.list);
+    h('summary', { text: 'Office tasks' }), this.status, this.receipts, this.list);
   private id: string | null = null;
   private controller = new AbortController();
   private timer?: ReturnType<typeof setTimeout>;
@@ -60,6 +65,8 @@ export class QubitTaskPanel {
     this.busy = false;
     this.revision = '';
     this.list.replaceChildren();
+    this.receipts.replaceChildren();
+    setHidden(this.receipts, true);
     setText(this.status, '');
     if (this.id && this.el.open) void this.poll(this.id, this.controller.signal);
   }
@@ -73,9 +80,9 @@ export class QubitTaskPanel {
       if (!this.busy) {
         const response = await fetch(this.url(id), { signal, cache: 'no-store' });
         if (!response.ok) throw new Error('Office tasks are unavailable.');
-        const { tasks } = await response.json() as { tasks: Task[] };
+        const { tasks, receipts = [] } = await response.json() as { tasks: Task[]; receipts?: Receipt[] };
         if (signal.aborted || this.busy) return;
-        this.render(tasks);
+        this.render(tasks, receipts);
       }
     } catch (error) {
       if (!signal.aborted) setText(this.status, error instanceof Error ? error.message : 'Office tasks are unavailable.');
@@ -84,11 +91,22 @@ export class QubitTaskPanel {
     }
   }
 
-  private render(tasks: Task[]): void {
-    const revision = JSON.stringify(tasks);
+  private render(tasks: Task[], receipts: Receipt[]): void {
+    const revision = JSON.stringify([tasks, receipts]);
     if (revision === this.revision) return;
     this.revision = revision;
     setText(this.status, tasks.length ? '' : 'No tasks assigned to this agent yet.');
+    setHidden(this.receipts, receipts.length === 0);
+    this.receipts.replaceChildren(
+      h('p', { text: 'Unsettled Office usage blocks new runs.' }),
+      h('ul', {}, ...receipts.map((receipt) => h('li', {},
+        h('span', { text: [receipt.run_id, receipt.agent_name, receipt.model,
+          new Date(receipt.started_at * 1000).toLocaleString()].filter(Boolean).join(' · ') }),
+        h('button', { type: 'button', class: 'ui-btn', text: 'Record charge',
+          attrs: { 'aria-label': `Record charge for ${receipt.run_id}` },
+          on: { click: () => this.settle(receipt.run_id) } }),
+      ))),
+    );
     const button = (label: string, task: Task, action: TaskAction) =>
       h('button', { type: 'button', class: 'ui-btn', text: label, on: { click: () => void this.act(task, action) } });
     this.list.replaceChildren(...tasks.map((task) => h('li', {},
@@ -114,8 +132,27 @@ export class QubitTaskPanel {
       reject: `Reject Qubit task #${task.id} and record your note?`,
     };
     if (!window.confirm(questions[action])) return;
+    const message = action === 'stop' ? 'Stop requested.' : action === 'run' ? 'Task submitted.' : 'Review recorded.';
+    await this.submit(id, { task_id: task.id, action, note: note ?? '' }, message);
+  }
+
+  private settle(runId: string): void {
+    const id = this.id;
+    if (!id || this.busy) return;
+    const amount = window.prompt(`Enter the provider charge for ${runId} in USD (for example 1.25).`)?.trim();
+    if (amount === undefined) return;
+    if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(amount)) {
+      setText(this.status, 'Enter the USD charge with up to two decimal places.');
+      return;
+    }
+    const [dollars, fraction = ''] = amount.split('.');
+    const cents = Number(dollars) * 100 + Number(fraction.padEnd(2, '0'));
+    if (!window.confirm(`Record USD ${(cents / 100).toFixed(2)} for ${runId} as an owner-attested charge?`)) return;
+    void this.submit(id, { run_id: runId, action: 'settle', cents }, 'Charge recorded.');
+  }
+
+  private async submit(id: string, payload: TaskChange, message: string): Promise<void> {
     const signal = this.controller.signal;
-    const payload = { task_id: task.id, action, note };
     const post = (approval?: string) => fetch(this.url(id), {
       method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...payload, confirmation_id: approval }),
@@ -131,10 +168,7 @@ export class QubitTaskPanel {
       const result = await post(approval.confirmation_id);
       const data = await result.json();
       if (!result.ok || !data.ok) throw new Error(data.detail || data.code || data.error || 'Could not submit the task action.');
-      if (!signal.aborted) {
-        const message = action === 'stop' ? 'Stop requested.' : action === 'run' ? 'Task submitted.' : 'Review recorded.';
-        setText(this.status, message);
-      }
+      if (!signal.aborted) setText(this.status, message);
     } catch (error) {
       if (!signal.aborted) setText(this.status, error instanceof Error ? error.message : 'Task action failed.');
     } finally {

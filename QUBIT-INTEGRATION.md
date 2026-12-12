@@ -143,6 +143,9 @@ session. Office worker seats use their own rooms and can receive assignments.
    If the provider has not reported its final charge, the panel shows the run receipt ID and the usage remains open for review.
    After a restart, a task with a saved receipt and no recorded outcome shows **Interrupted**.
    Its receipt stays available for review. Tasks waiting for their first receipt remain queued.
+   **Office tasks** lists unsettled charges across the connected Qubit profile.
+   Use **Record charge** to enter the provider's amount in USD and confirm the exact
+   receipt. Settling the charge preserves the interrupted task and its transcript.
 4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
