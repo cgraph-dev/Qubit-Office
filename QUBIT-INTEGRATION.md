@@ -139,6 +139,8 @@ session. Office worker seats use their own rooms and can receive assignments.
    model, existing consent rules and turn budget. The panel shows the resulting
    queue or review state. When a CEO task reaches owner review, use **Accept** or
    **Reject** in the panel. The separate recurring worker is optional.
+   Choose **Stop task** on an active Office-started task to interrupt its turn.
+   If the provider has not reported its final charge, the panel shows the run receipt ID and the usage remains open for review.
 4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
