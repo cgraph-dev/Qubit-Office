@@ -169,6 +169,9 @@ Open **http://localhost:4747**. For development, use `npm run dev` (server + Vit
 
 Now open Claude Code in any project and watch your agent arrive by elevator. 🎉
 
+Qubit Office can run on its own with Claude Code and Codex. If you also use Qubit,
+follow the [optional Qubit connection tutorial](QUBIT-INTEGRATION.md#connect-a-local-qubit-profile).
+
 ### 3. Install the Qubit Office mod in Claude Code (recommended)
 
 ```bash

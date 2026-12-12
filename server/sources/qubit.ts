@@ -1,0 +1,117 @@
+import type { Activity, AgentInfo, RoomInfo, SourceInfo } from '../../shared/types';
+import type { Office } from '../model/office';
+import type { AgentSource } from './source';
+
+const OFFICE_STATES = new Set(['working', 'waiting', 'idle', 'shell', 'done', 'offline']);
+
+type Roster = { ok: true; profile: string; rooms: RoomInfo[]; agents: AgentInfo[] };
+
+export class QubitSource implements AgentSource {
+  readonly provider = 'qubit' as const;
+  private timer?: ReturnType<typeof setTimeout>;
+  private controller?: AbortController;
+  private count = 0;
+  private connected = false;
+  private error = 'Waiting for Qubit';
+  private previous = '';
+
+  constructor(
+    private readonly office: Office,
+    private readonly address: string,
+    private readonly token: string,
+    readonly profile: string,
+  ) {}
+
+  start(): void {
+    if (this.controller) return;
+    this.controller = new AbortController();
+    void this.poll(this.controller.signal);
+  }
+
+  stop(): void {
+    this.controller?.abort();
+    this.controller = undefined;
+    clearTimeout(this.timer);
+  }
+
+  sources(): SourceInfo[] {
+    return [{
+      label: `Qubit · ${this.profile}`, provider: this.provider, path: '',
+      sessions: this.count, ok: this.connected,
+      ...(this.connected ? {} : { error: this.error }),
+    }];
+  }
+
+  transcriptPathOf(): undefined {
+    return undefined;
+  }
+
+  private async request<T>(path: string, signal?: AbortSignal): Promise<T> {
+    const url = new URL(this.address);
+    if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+        || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+      throw new Error('Qubit bridge requires a loopback HTTP address');
+    }
+    if (this.token.length < 32) throw new Error('Qubit bridge token is missing or invalid');
+    url.pathname = `/api/office/v1/${path}`;
+    url.searchParams.set('profile', this.profile);
+    const timeout = AbortSignal.timeout(2500);
+    const response = await fetch(url, {
+      headers: { 'X-Qubit-Office-Token': this.token },
+      redirect: 'error',
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
+    if (!response.ok) throw new Error(`Qubit bridge returned HTTP ${response.status}`);
+    return await response.json() as T;
+  }
+
+  async history(agentId: string): Promise<Activity[]> {
+    const prefix = `qubit:${this.profile}:`;
+    const seat = agentId.startsWith(prefix) ? agentId.slice(prefix.length) : '';
+    if (!/^\d+$/.test(seat)) throw new Error('Unknown Qubit seat');
+    const result = await this.request<{ history: { id: string; text: string; at: number }[] }>(`agents/${seat}`);
+    return result.history.map((item) => ({
+      id: `${agentId}:${item.id}`, kind: 'other', icon: '·', text: item.text, at: item.at,
+    }));
+  }
+
+  private async poll(signal: AbortSignal): Promise<void> {
+    try {
+      const roster = await this.request<Roster>('snapshot', signal);
+      if (signal.aborted) return;
+      if (roster.ok !== true || roster.profile !== this.profile
+          || !Array.isArray(roster.rooms) || !Array.isArray(roster.agents)) {
+        throw new Error('Unexpected Qubit snapshot');
+      }
+      const prefix = `qubit:${this.profile}:`;
+      const rooms = roster.rooms.map((room) => ({ ...room, id: prefix + room.id }));
+      const agents = roster.agents.map((agent) => ({
+        ...agent,
+        id: prefix + agent.id,
+        roomId: prefix + agent.roomId,
+        account: `Qubit · ${this.profile}`,
+        provider: this.provider,
+        status: OFFICE_STATES.has(agent.status) ? agent.status : 'idle' as const,
+        activity: undefined,
+        canMessage: false,
+      }));
+      const next = JSON.stringify([rooms, agents]);
+      const changed = !this.connected || next !== this.previous;
+      this.connected = true;
+      this.count = agents.length;
+      this.previous = next;
+      if (changed) this.office.setQubitRoster(rooms, agents);
+    } catch (error) {
+      if (signal.aborted) return;
+      const message = error instanceof Error ? error.message : 'Qubit bridge unavailable';
+      const changed = this.connected || this.error !== message;
+      this.connected = false;
+      this.error = message;
+      this.count = 0;
+      this.previous = '';
+      if (changed) this.office.setQubitRoster([], []);
+    } finally {
+      if (!signal.aborted) this.timer = setTimeout(() => void this.poll(signal), 3000);
+    }
+  }
+}

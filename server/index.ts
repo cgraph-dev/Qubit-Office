@@ -6,7 +6,7 @@ import http from 'node:http';
 import { join } from 'node:path';
 import { codexDirsRefused, isDefaultDir } from './accounts/detect';
 import { AccountsService } from './accounts/service';
-import { isTruthy, loadConfig, messagesOffReason, terminalOffReason } from './config';
+import { isLoopbackBind, isTruthy, loadConfig, messagesOffReason, terminalOffReason } from './config';
 import { createApiHandler, sendJson } from './http/app';
 import { createRequestGuard, isLoopbackHost } from './http/guard';
 import { createRemoteGate, isRemoteRequest, loadSecret, RemoteSessions, startRemoteListener, type RemoteListener } from './http/remote';
@@ -34,6 +34,7 @@ import { createMessageRoutes } from './messages/http';
 import { MessageRegistry } from './messages/registry';
 import type { CodexLive } from './sources/codex/live';
 import { ClaudeWatcher } from './sources/watcher';
+import { QubitSource } from './sources/qubit';
 import { discoverCodexDirs } from './sources/codex/accounts';
 import { CodexHistory } from './sources/codex/history';
 import { CodexSource } from './sources/codex/source';
@@ -111,6 +112,14 @@ const agents = new SourceSet([claude]);
 const codexDirs = config.codex ? discoverCodexDirs(process.env, config.home) : [];
 const codex = codexDirs.length ? new CodexSource({ accounts, office, dirs: codexDirs, env: process.env, home: config.home }) : undefined;
 if (codex) agents.add(codex);
+const qubitUrl = process.env.QUBIT_OFFICE_QUBIT_URL?.trim();
+const qubitLocal = isLoopbackBind(config.host) && !config.remote;
+if (qubitUrl && !qubitLocal) log.warn('Qubit bridge requires a loopback-only Office listener');
+const qubit = qubitUrl && qubitLocal ? new QubitSource(
+  office, qubitUrl, process.env.QUBIT_OFFICE_BRIDGE_TOKEN ?? '',
+  process.env.QUBIT_OFFICE_QUBIT_PROFILE?.trim() || 'default',
+) : undefined;
+if (qubit) agents.add(qubit);
 // Eventos dos hooks do Codex (POST /api/codex/events, mod/qubit-office-codex/hook.mjs): vão para a fonte do Codex ao vivo
 // (CodexLive); sem ela (nenhuma pasta do Codex ou QUBIT_OFFICE_CODEX=0) a rota responde {ok: false}.
 const codexLive: CodexLive | undefined = codex;
@@ -275,6 +284,7 @@ const ticker = setInterval(() => {
 }, 250);
 
 const api = createApiHandler({
+  qubit,
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
     if (!path) return undefined;

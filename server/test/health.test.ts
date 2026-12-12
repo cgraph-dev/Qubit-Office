@@ -37,11 +37,10 @@ describe('Qubit Office health', () => {
     const base = await serve();
     const res = await fetch(`${base}/health`);
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({
+    expect(await res.json()).toEqual({
       ok: true,
       name: 'Qubit Office',
       version: '0.11.0',
-      sources: [],
     });
   });
 

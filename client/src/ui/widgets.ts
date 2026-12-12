@@ -33,6 +33,8 @@ export function createProviderTag(extra = ''): HTMLElement {
 
 /** Mostra o selo só para o Codex (e não repete quando o nome da conta já diz "Codex"). */
 export function updateProviderTag(tag: HTMLElement, provider: Provider, accountName = ''): void {
+  setText(tag, provider === 'qubit' ? 'Qubit' : 'Codex');
+  setTitle(tag, provider === 'qubit' ? 'Qubit agent' : tr('Agente do Codex (OpenAI)'));
   setHidden(tag, !showsProviderTag(provider, accountName));
 }
 

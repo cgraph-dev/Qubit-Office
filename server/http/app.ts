@@ -13,6 +13,7 @@ import type { RemoteFeature } from './remote';
 import { handleSessionsRoute } from './sessions';
 import type { Hub } from './sse';
 import { handleStatsRoute } from './stats';
+import type { QubitSource } from '../sources/qubit';
 import type { TerminalStreams } from './terminal';
 import { tr } from '../../shared/i18n';
 import type { SpawnService } from '../spawn/spawn';
@@ -25,6 +26,7 @@ import { HOST_WAIT_MS } from '../host-wait';
 
 export interface ApiDeps {
   office: Office;
+  qubit?: Pick<QubitSource, 'history'>;
   hub: Hub;
   accounts: AccountsService;
   sources: () => SourceInfo[];
@@ -322,12 +324,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     else sendJson(res, 500, { error: tr('erro interno') });
   };
 
-  const health = () => ({
-    ok: true,
-    name: 'Qubit Office',
-    version: deps.version,
-    sources: deps.sources(),
-  });
+  const health = () => ({ ok: true, name: 'Qubit Office', version: deps.version });
 
   return (req, res, url) => {
     const path = url.pathname;
@@ -661,7 +658,12 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         return true;
       }
       const detail = office.detail(id);
-      if (detail) sendJson(res, 200, detail);
+      if (detail?.agent.provider === 'qubit' && deps.qubit) {
+        deps.qubit.history(id).then(
+          (history) => sendJson(res, 200, { ...detail, history }),
+          () => sendJson(res, 503, { error: 'Qubit agent history is unavailable' }),
+        );
+      } else if (detail) sendJson(res, 200, detail);
       else sendJson(res, 404, { error: tr('agente não encontrado') });
       return true;
     }

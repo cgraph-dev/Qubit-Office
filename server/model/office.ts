@@ -204,6 +204,8 @@ export class Office {
   private rev = 0;
   private dirty = true;
   private last: OfficeSnapshot | null = null;
+  private qubitRooms: RoomInfo[] = [];
+  private qubitAgents: AgentInfo[] = [];
   private demo: DemoSimulator | null = null;
   private demoSnap: OfficeSnapshot | null = null;
   private booting = false;
@@ -228,6 +230,12 @@ export class Office {
   markDirty(): void {
     this.dirty = true;
     this.listeners.forEach((cb) => cb());
+  }
+
+  setQubitRoster(rooms: RoomInfo[], agents: AgentInfo[]): void {
+    this.qubitRooms = rooms;
+    this.qubitAgents = agents;
+    this.markDirty();
   }
 
   // ---------------------------------------------------------------- boot
@@ -296,6 +304,8 @@ export class Office {
   detail(id: string): AgentDetail | undefined {
     const rec = this.agents.get(id);
     if (rec) return { agent: cloneAgent(rec.info), history: rec.history.slice() };
+    const qubit = this.qubitAgents.find((a) => a.id === id);
+    if (qubit) return { agent: cloneAgent(qubit), history: qubit.recent.slice() };
     const demo = this.demoSnap?.agents.find((a) => a.id === id);
     return demo ? { agent: cloneAgent(demo), history: demo.recent.slice() } : undefined;
   }
@@ -952,11 +962,12 @@ export class Office {
     const now = this.now();
     const entries = new Map(this.rooms);
     for (const r of this.demoSnap?.rooms ?? []) entries.set(r.id, { path: r.path, createdAt: r.createdAt });
+    for (const r of this.qubitRooms) entries.set(r.id, { path: r.path, createdAt: r.createdAt });
     this.slots.sync(entries.keys(), now);
     const rooms: RoomInfo[] = [...entries]
       .map(([id, r]) => ({
         id,
-        name: this.roomName(id),
+        name: this.qubitRooms.find((r) => r.id === id)?.name ?? this.roomName(id),
         path: r.path,
         slot: this.slots.slotOf(id) ?? 0,
         seed: hash32(id),
@@ -987,7 +998,7 @@ export class Office {
       rev: this.rev,
       serverTime: now,
       rooms,
-      agents: [...real, ...demoAgents].map(trim),
+      agents: [...real, ...this.qubitAgents, ...demoAgents].map(trim),
       accounts: [...this.deps.accounts(sessions), ...(this.demoSnap?.accounts ?? [])],
       ...(ptys ? { ptys: ptys.list } : {}),
       meta: {

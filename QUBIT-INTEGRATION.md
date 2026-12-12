@@ -42,32 +42,62 @@ rebrand. The app is a new standalone product, so there is no compatibility alias
 5. Scope: full Habblaud tree (client, server, mod, Docker). The optional client-only
    Qubit plugin build is deferred.
 
-## Qubit as an additional source (planned)
+## Use Office without Qubit
 
-The Qubit Office server keeps its own snapshot model. A later phase adds a Qubit source
-that reads Qubit's local API server-to-server (versioned contract, loopback default,
-typed errors) and merges it with the Claude/Codex sources. The Qubit backend
-(`voicebridge/office`, `voicebridge/business`) remains the source of truth and is not
-copied into this repository.
+Install dependencies, build, and start Office from this repository.
 
-## Phases
+```sh
+npm ci
+npm run build
+npm start
+```
 
-0. **Scaffold (done):** full upstream baseline, licence, provenance, CI.
-1. **Standalone app (done):** configurable port and `/health`; the Phase 1 Qubit empty
-   shell was removed so the app stays 1:1 with Habblaud.
-2. **Rebrand (done):** product surfaces, identity, package/repo, assets, docs, env prefix,
-   data directory, Docker/remote names, mod names, tests.
-3. **Qubit source (next):** add Qubit as a third source server-to-server; keep
-   Claude/Codex unchanged; typed health and errors.
-4. **Qubit dashboard launcher:** sidebar link health gate; no iframe.
-5. **Packaging and public release:** systemd unit, Docker image, install instructions.
-6. **Verification:** all sources, rebrand, security, restart, docs.
+Open [Qubit Office](http://127.0.0.1:4747/). Existing Claude Code and Codex sessions
+are discovered by their own sources. Follow the [README](README.md) for the optional
+Claude Code mod, Codex hooks, and terminal setup. Leave the Qubit connection variables
+unset for this setup.
 
-The full plan, decisions and acceptance criteria live in the Qubit repository at
-`docs/QUBIT-OFFICE-STANDALONE-PLAN.md`.
+## Connect a local Qubit profile
 
-## What this repository does not do yet
+1. Install Qubit separately. Run its dashboard on loopback with the profile you want
+   Office to read. The examples below use the `default` profile and port `8890`.
+2. Generate a dedicated bridge token in a terminal and start Qubit from that same
+   environment. Use the Qubit Python environment that contains your updated checkout.
 
-- It does not read Qubit's office data. Qubit is a later source.
-- It does not replace the Qubit dashboard's Office page yet.
-- It does not include the Qubit-specific 2Five art, Sakuga controls or theme assets.
+   ```sh
+   export QUBIT_OFFICE_BRIDGE_TOKEN="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+   python -m voicebridge run
+   ```
+
+   If a service manager starts Qubit, put the same token in that service's private
+   environment and restart it. Exporting a variable in a terminal leaves an already
+   running service's environment as it was.
+3. In the Office service's private environment, set the identical token value, then
+   configure the Qubit address and the owning profile.
+
+   ```sh
+   export QUBIT_OFFICE_QUBIT_URL=http://127.0.0.1:8890/
+   export QUBIT_OFFICE_QUBIT_PROFILE=default
+   npm run build
+   npm start
+   ```
+
+   Keep both listeners on loopback. The Qubit source requires Office's optional remote
+   listener to be disabled. Keep the token out of URLs and the repository.
+4. Open Office and look for the Qubit source, its rooms, and its seated and unassigned agents. Select
+   an agent to see activity history from Qubit. Each synced seat has an Office ID
+   that includes its owning profile. Claude Code and Codex remain available in the
+   same Office.
+5. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
+   local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
+   pairs with `QUBIT_OFFICE_PORT=4847`.
+
+For a connection problem, check Office's local `/api/health` source status. The
+private Qubit bridge returns HTTP 503 when its token is missing or the profile home
+cannot be identified, 401 for a wrong token, and 403 for a mismatched profile.
+Check that Qubit is listening and that both service environments contain the same token.
+
+The current connection reads the roster, rooms, activity state, and agent
+history. Qubit agent creation, message and approval actions, per-agent model editing,
+and interactive terminals are pending. The implementation and acceptance checklist
+live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.
