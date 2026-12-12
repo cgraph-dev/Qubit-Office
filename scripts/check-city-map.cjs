@@ -35,7 +35,7 @@ const { chromium } = require('playwright-core');
             p
               .locator('body:has(dialog.town.overview[open]):not(:has(dialog:modal)) .ui-toast__close')
               .first()
-              .click(),
+              .evaluate((button) => button.click()),
           { noWaitAfter: true },
         );
       await p.addLocatorHandler(p.locator('.ui-world-popup[open]'), async () => p.keyboard.press('Escape'));
@@ -156,7 +156,7 @@ const { chromium } = require('playwright-core');
         if (i % 2) await d.locator('[data-city-back]').click();
         else await p.keyboard.press('Escape');
         await map.waitFor();
-        assert(await place.evaluate((el) => document.activeElement === el));
+        assert(await place.evaluate((el) => document.activeElement === el), id);
       }
       assert.equal(played, 72);
       console.log(width, played);
