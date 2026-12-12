@@ -49,6 +49,10 @@
 .town button:is(:hover, :focus-visible) {
   border-color: var(--ui-accent);
 }
+.town .town-actions {
+  position: relative;
+}
+.town .town-actions i,
 .town nav i {
   position: absolute;
   height: 3px;

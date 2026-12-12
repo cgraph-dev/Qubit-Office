@@ -1,0 +1,109 @@
+import { PathFinder } from '../../world/path/astar';
+import { WalkGrid, FREE, BLOCKED } from '../../world/path/grid';
+import { FURNITURE, type FurnitureKind, type Pose, type Dir } from '../../art/api';
+
+export type Point = [number, number];
+export type Fixture = [FurnitureKind, number, number, string?];
+export const fixtures: Fixture[] = [
+  ['fridge', 1, 3],
+  ['counter_sink', 2, 3],
+  ['counter', 3, 3, 'drawers'],
+  ['coffee_machine', 4, 3],
+  ['microwave', 5, 3],
+  ['vending_machine', 6, 3],
+  ['cafe_table', 3, 7],
+  ['cafe_chair', 2, 7, 'right'],
+  ['cafe_chair', 4, 7, 'left'],
+  ['cafe_table', 6, 7],
+  ['cafe_chair', 6, 8, 'up'],
+  ['toilet_stall', 18, 2],
+  ['toilet_stall', 20, 2],
+  ['sink', 22, 3],
+  ['water_cooler', 22, 8],
+  ...[7, 8].flatMap((y) => [10, 11, 13, 14, 15].map((x) => ['armchair', x, y, 'up'] as Fixture)),
+];
+export const floor = new WalkGrid(24, 11);
+floor.fill(1, 0, 22, 10, FREE);
+floor.fill(1, 1, 22, 1, BLOCKED);
+for (const x of [7, 12, 22]) floor.set(x, 1, FREE);
+floor.fill(9, 2, 8, 3, BLOCKED);
+for (const x of [8, 17]) {
+  floor.fill(x, 1, 1, 9, BLOCKED);
+  floor.set(x, 6, FREE);
+}
+for (const [kind, x, y] of fixtures) {
+  const { w, h } = FURNITURE[kind].footprint;
+  floor.fill(x, y, w, h, BLOCKED);
+}
+// The washroom entrance remains clear even when both stalls are occupied.
+floor.set(22, 1, BLOCKED);
+floor.set(12, 1, BLOCKED);
+const path = new PathFinder(floor);
+type Beat = { at: Point; pose: Pose | 'private'; duration: number; dir: Dir };
+export const routines = {
+  coffee: [
+    { at: [4, 4], pose: 'use', duration: 1250, dir: 'up' },
+    { at: [3, 6], pose: 'drink', duration: 1900, dir: 'down' },
+  ],
+  wash: [
+    { at: [19, 4], pose: 'private', duration: 2400, dir: 'up' },
+    { at: [22, 4], pose: 'use', duration: 1600, dir: 'up' },
+  ],
+  show: [{ at: [12, 7], pose: 'stand', duration: 3200, dir: 'up' }],
+  snack: [
+    { at: [6, 4], pose: 'use', duration: 1000, dir: 'up' },
+    { at: [5, 7], pose: 'talk', duration: 1300, dir: 'right' },
+  ],
+  water: [{ at: [22, 7], pose: 'drink', duration: 1600, dir: 'down' }],
+} satisfies Record<string, Beat[]>;
+export type Routine = keyof typeof routines;
+export function route(start: Point, end: Point): Point[] {
+  const pairs: number[] = [];
+  if (!path.find(...start, ...end, pairs)) throw Error('Unreachable floor anchor ' + end);
+  const result: Point[] = [];
+  for (let i = 0; i < pairs.length; i += 2) result.push([pairs[i], pairs[i + 1]]);
+  return result;
+}
+export function journey(home: Point, activity: Routine | Point) {
+  const beats: Beat[] =
+    typeof activity === 'string'
+      ? routines[activity]
+      : [{ at: activity, pose: 'stand', dir: 'down', duration: 800 }];
+  const steps: Beat[] = [];
+  let last = home;
+  function walk(to: Point) {
+    for (const at of route(last, to)) {
+      const dx = at[0] - last[0],
+        dy = at[1] - last[1];
+      steps.push({
+        at,
+        pose: 'walk',
+        dir: dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up',
+        duration: 170,
+      });
+      last = at;
+    }
+  }
+  for (const beat of beats) {
+    walk(beat.at);
+    steps.push(beat);
+  }
+  walk(home);
+  return (time: number) => {
+    let from = home;
+    for (const beat of steps) {
+      if (time < beat.duration) {
+        const f = Math.max(0, time) / beat.duration;
+        return {
+          ...beat,
+          x: from[0] + (beat.at[0] - from[0]) * f,
+          y: from[1] + (beat.at[1] - from[1]) * f,
+          phase: time,
+        };
+      }
+      time -= beat.duration;
+      from = beat.at;
+    }
+    return null;
+  };
+}

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Let idle agents or a visitor take local breaks in five venues, with an animated stage, cinema, kitchen and private washroom.
 - Basketball and football now open onto playable courts with passing, shooting and idle agent participation.
 
 - Group Christmas gifts at decorated trees in reception and the lounge, leaving other plants in place.

@@ -295,8 +295,8 @@ export function cityMap(
       const match = playing.get(sport);
       if (match && (!idle.has(match.id) || clock - match.start >= 6)) {
         playing.delete(sport);
-        const leaving=crowd.get(match.id);
-        if(leaving) leaving.route=directions(x,y,640,528);
+        const leaving = crowd.get(match.id);
+        if (leaving) leaving.route = directions(x, y, 640, 528);
       }
       if (!playing.has(sport)) {
         const arrived = agents.find((a) => {

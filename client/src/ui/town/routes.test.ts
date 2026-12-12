@@ -1,0 +1,28 @@
+import { it, expect } from 'vitest';
+import { floor, route, journey, routines, type Routine, type Point } from './routes';
+it('routes every desk through doors around solid furniture and back', () => {
+  for (const x of [5, 12, 19])
+    for (const beats of Object.values(routines)) {
+      let last: Point = [x, 0];
+      for (const next of [...beats.map((b) => b.at), [x, 0] as Point]) {
+        for (const at of route(last, next)) {
+          expect(floor.walkable(...at)).toBe(true);
+          expect(Math.abs(last[0] - at[0]) + Math.abs(last[1] - at[1])).toBe(1);
+          last = at;
+        }
+        expect(last).toEqual(next);
+      }
+    }
+});
+it('closes the stall before washing hands and always finishes', () => {
+  for (const key of Object.keys(routines) as Routine[]) {
+    const play = journey([5, 0], key);
+    const poses = new Set<string>();
+    for (let t = 0; t < 30000; t += 50) {
+      const s = play(t);
+      if (s) poses.add(s.pose);
+    }
+    if (key === 'wash') expect([...poses]).toEqual(['walk', 'private', 'use']);
+    expect(play(30000)).toBeNull();
+  }
+});

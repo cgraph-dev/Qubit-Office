@@ -1,3 +1,6 @@
+import { lounge, venues } from './lounge';
+import { journey, type Routine } from './routes';
+import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
 import { access } from '../../net/access';
 import { MessageComposer } from '../composer';
@@ -51,6 +54,32 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   stage.width = 384;
   stage.height = 160;
   stage.setAttribute('role', 'img');
+  const actions = line();
+  actions.className = 'town-actions';
+  const player = add('small', actions);
+  const keys: Routine[] = ['coffee', 'snack', 'show', 'wash', 'water'];
+  let trip:
+    | { play: ReturnType<typeof journey>; action: Routine; start: number; desk: number; id: string }
+    | undefined;
+  const choices = [
+    tr('Pausa para café'),
+    tr('Fazer um lanche'),
+    tr('Assistir à ópera'),
+    tr('Ir ao banheiro'),
+    tr('Beber água'),
+  ].map((label, i) =>
+    btn(actions, label, () => {
+      if (trip && !motion.checked) trail(choices[keys.indexOf(trip.action)], choices[i]);
+      trip = {
+        play: journey([[5, 12, 19][selected], 0], keys[i]),
+        action: keys[i],
+        start: performance.now(),
+        desk: selected,
+        id: here().desks[selected],
+      };
+      draw();
+    }),
+  );
   const row = line(),
     buttons = desks.map((_, i) =>
       btn(row, '', () => {
@@ -73,10 +102,12 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     labels = [tr('Ideias'), tr('Plano de trabalho'), tr('Relatórios')];
   const notebook = labels.map((label, j) =>
     btn(tabs, label, () => {
+      if (!motion.checked) trail(notebook[page], notebook[j]);
       page = j;
       loadNote();
     }),
   );
+  tabs.className = 'town-actions';
   const report = add('div');
   const totals = add('p', report),
     tasks = add('ul', report);
@@ -216,15 +247,38 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     const c = stage.getContext('2d');
     if (!c) return;
     const floor = hotel.findIndex((_, i) => list.value === 'hotel:' + i);
+    const roster = live(),
+      agents = here().desks.map((id) => roster.find((a) => session(a) === id));
+    const a = agents[selected],
+      id = here().desks[selected];
+    const available = !id || (a?.status === 'idle' && !a.background);
+    const now = performance.now();
+    if (trip && (!available || trip.desk !== selected || trip.id !== id)) trip = undefined;
+    const step = trip?.play(now - trip.start);
+    if (!step) trip = undefined;
+    if (!actions.hidden) {
+      player.textContent = a?.name ?? (id ? tr('Sessão indisponível') : tr('Visitante local'));
+      choices.forEach((b, j) => {
+        b.disabled = !available;
+        b.setAttribute('aria-pressed', String(trip?.action === keys[j]));
+      });
+    }
+    const t = motion.checked ? 0 : now;
     interior(
       c,
-      here().desks.map((id) => live().find((a) => session(a) === id)),
+      agents.map((a, i) => (trip && i === selected && !motion.checked ? undefined : a)),
       selected,
       floor < 0 ? 3 : floor,
-      motion.checked ? 0 : performance.now(),
+      t,
     );
+    if (!actions.hidden) lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a);
   }
   function enter() {
+    trip = undefined;
+    actions.hidden = !venues.includes(place);
+    choices[2].hidden = place !== 'theatre' && place !== 'cinema';
+    choices[2].textContent = place === 'cinema' ? tr('Cinema') : tr('Assistir à ópera');
+    stage.height = actions.hidden ? 160 : 336;
     selected = 0;
     page = 0;
     signature = '';
@@ -244,7 +298,12 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   };
   stage.onclick = (e) => {
     const x = (e.offsetX * 384) / stage.clientWidth,
-      y = (e.offsetY * 160) / stage.clientHeight;
+      y = (e.offsetY * stage.height) / stage.clientHeight;
+    if (y >= 160) {
+      const i = x < 128 ? (x >= 88 ? 1 : 0) : x < 280 ? 2 : y >= 266 ? 4 : 3;
+      if (!choices[i].hidden) choices[i].click();
+      return;
+    }
     const i = desks.findIndex((d) => x >= d - 12 && x < d + 76);
     if (i >= 0 && y >= 42 && y < 117) buttons[i].click();
   };
@@ -271,11 +330,12 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     clearTimeout(timer);
     if (root.hidden || !dialog.open) return;
     if (!document.hidden) draw();
-    timer = window.setTimeout(tick, motion.checked || document.hidden ? 1000 : 150);
+    timer = window.setTimeout(tick, motion.checked || document.hidden ? 1000 : !actions.hidden ? 50 : 150);
   }
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
     if (root.hidden) return;
+    trip = undefined;
     root.hidden = true;
     clearTimeout(timer);
     composer.render(undefined);
