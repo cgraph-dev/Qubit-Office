@@ -10,12 +10,18 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
   if (kind === 'tree') {
     b.shadow(20, 59, 17, 3, '#252c39', 0.22);
     rect(17, 49, 6, 9, '#80573d');
-    for (let row = 0; row < 4; row++) {
-      const y = 13 + row * 8;
+    // Overlapping spruce boughs, scalloped hems and draped gold ribbon.
+    for (let row = 3; row >= 0; row--) {
+      const y = 10 + row * 8;
       const half = 6 + row * 3;
-      rect(20 - half, y, half * 2 + 1, 9, '#245644');
-      rect(22 - half, y, half * 2 - 4, 6, '#387956');
-      rect(22 - half, y + 1, half - 1, 3, '#4d9361');
+      for (let dx = -half; dx <= half; dx++) {
+        const top = y + Math.floor(11 * Math.abs(dx) / half);
+        const hem = y + 14 + (Math.abs(dx) % 4 === 1 ? 1 : 0);
+        rect(20+dx, top, 1, hem-top+1, '#143e3b');
+        rect(20+dx, top+1, 1, hem-top-1, dx > 4 ? '#20604c' : '#2c8058');
+        if (dx < 3) rect(20+dx, top+1, 1, 2, '#63ae6e');
+        if (Math.abs(dx) < half-1) b.set(20+dx, y+12-Math.round(3*(dx/half)**2), '#ffd582');
+      }
     }
     b.vline(20, 5, 13, '#ffe0a0');
     b.hline(16, 24, 9, '#ffe0a0');
@@ -27,6 +33,11 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     for (const [x, y] of [[21, 17], [15, 26], [23, 30], [15, 38], [26, 42], [11, 47]]) {
       rect(x, y, 2, 2, '#ffe8b2');
     }
+    rect(13, 54, 12, 7, '#324b83');
+    rect(14, 53, 10, 3, '#699ccd');
+    rect(18, 53, 2, 8, '#f4efc6');
+    rect(16, 51, 2, 2, '#ffb657');
+    rect(20, 51, 2, 2, '#ffb657');
     rect(3, 52, 10, 8, '#a82d42');
     rect(6, 51, 2, 9, '#e5c17b');
     rect(3, 54, 10, 1, '#e5c17b');

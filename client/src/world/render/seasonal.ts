@@ -25,15 +25,23 @@ export function seasonalCostume(theme: SeasonalTheme, seed: number): CharacterFr
   return undefined;
 }
 
+// Only use surveyed corners. Tile coordinates are relative to the room.
+export function treeAnchor(area: AreaLayout) {
+  const corner = area.kind === 'reception' ? [14, 4] : area.kind === 'lounge' ? [6, 2] : null;
+  if (!corner) return undefined;
+  return area.furniture.find(f => f.kind === 'plant_tall' &&
+    f.tx - area.rect.x === corner[0] && f.ty - area.rect.y === corner[1]);
+}
+
 /** Reutiliza footprints de plantas: nenhuma nova colisão ou mudança de caminhos. */
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number): Sprite | null {
   if (theme === 'none' || area.kind === 'restroom') return null;
   if (kind === 'plant_tall') {
-    const first = area.furniture.find((f) => f.kind === 'plant_tall');
+    const first = theme === 'christmas' ? treeAnchor(area) : area.furniture.find((f) => f.kind === 'plant_tall');
     if (!first || hash32(first.id) !== seed) return null;
     return prop(theme === 'christmas' ? 'tree' : seed % 3 === 0 ? 'ghost' : 'pumpkin');
   }
-  if (kind === 'plant_small') return prop(theme === 'christmas' ? 'gift' : 'pumpkin');
+  if (kind === 'plant_small' && theme === 'halloween') return prop('pumpkin');
   return null;
 }
 
@@ -83,6 +91,13 @@ export function decorateSeasonalWall(ctx: CanvasRenderingContext2D, theme: Seaso
   const x0 = Math.round(wall.x + 3), end = Math.floor(wall.x + wall.w - 3), y = Math.round(wall.y + 5);
   for (let x = x0; x < end; x++) {
     if (wall.doorways?.some((d) => x >= d.x - 1 && x < d.x + d.w + 1)) continue;
+    if (theme === 'christmas' && (x - x0) % 48 === 0 && x + 5 < end &&
+        !wall.doorways?.some(d => x >= d.x - 6 && x < d.x + d.w + 1)) {
+      ctx.fillStyle = '#9b233c';
+      ctx.fillRect(x, y - 2, 5, 5);
+      ctx.fillStyle = '#f6bd63';
+      ctx.fillRect(x+2, y-1, 1, 3);
+    }
     const sag = Math.round(Math.sin(((x - x0) % 48) / 48 * Math.PI) * 3);
     ctx.fillStyle = theme === 'christmas' ? '#347653' : '#584068';
     ctx.fillRect(x, y + sag, 1, theme === 'christmas' ? 3 : 1);

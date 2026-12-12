@@ -25,3 +25,19 @@ describe('tema do escritório', () => {
     }
   });
 });
+
+import { layoutReception, layoutCafe, layoutRestroom, layoutLounge } from './layout/core';
+import { treeAnchor, seasonalFurniture } from './render/seasonal';
+
+it('keeps parcels at the tree and preserves ordinary plants and paths', () => {
+  for (const room of [layoutReception(), layoutLounge(), layoutCafe(), layoutRestroom()]) {
+    const before = JSON.stringify(room);
+    const anchor = treeAnchor(room);
+    if (room.kind === 'reception' || room.kind === 'lounge') {
+      expect(anchor?.kind).toBe('plant_tall');
+      expect(anchor!.tx - room.rect.x).toBe(room.kind === 'reception' ? 14 : 6);
+    } else expect(anchor).toBeUndefined();
+    expect(seasonalFurniture('christmas', 'plant_small', room, 1)).toBeNull();
+    expect(JSON.stringify(room)).toBe(before);
+  }
+});
