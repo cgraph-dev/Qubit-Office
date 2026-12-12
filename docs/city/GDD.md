@@ -1,6 +1,6 @@
-# Qubit Office • City design
+# Qubit City • World design
 
-**Version:** 0.4 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.5 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 [Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Outdoor routes are separate from interior movement. See the [venue and seasonal checklist](CHECKLIST.md#k--venue-art-and-interaction-briefs) for the next builds.
 
@@ -68,6 +68,8 @@ Each box requires behavior in the installed app. A preview or design alone leave
 | D-003 | 2026-12-13 | Code-rendered open world with larger selectable agents | Flat map artwork as background | Street zoom, real object interactions and consistent Office scale | Rendering, movement and hit testing |
 
 ## Change log
+
+**0.5 (2026-12-13)** Harbor movement, two-level metro, interactive project skyline, local boss battles and the [RPG backlog](CHECKLIST.md#r--role-playing-systems). The nine landmark sprites use individual source rectangles from the [supplied study](venue-study.png). Roads, creatures, visits, props and weather are independent layers. The package and health identity remain stable for existing launchers.
 **0.4 (2026-12-13)** Office controls around the city, animated coast and [local activity catalog](features/activities/design.md#catalog).
 
 **0.3 (2026-12-13)** Full-screen scene navigation, furniture contact, terrain and source guidance.

@@ -1,4 +1,4 @@
-# Qubit Office city • implementation checklist
+# Qubit City • implementation checklist
 
 **Updated 2026-12-13** · [Design](GDD.md) · [Block study](atlas.html)
 
@@ -10,7 +10,7 @@ Follow **N1–N6** for every scene while building **M1–M6**. The map reference
 
 ### M · Harbor City and street scale
 
-- [ ] M1 Replace the full-map bitmap experiment with code-built terrain, paving, road splines, railway, district props, modular façades and moving actors. Use existing Office drawing functions and character appearances. No screenshot background, baked pedestrians or image-wide zoom tricks. Keep uploaded and generated sheets as design references. Check the game still draws with city PNG requests blocked.
+- [ ] M1 Replace the full-map bitmap experiment with code-built terrain, paving, road splines, railway, district props, modular façades and moving actors. Use existing Office drawing functions and character appearances. No screenshot background, baked pedestrians or image-wide zoom tricks. Use the supplied landmark sheet for nine individually placed sprites with procedural fallbacks. Check the game still draws with city PNG requests blocked.
 - [ ] M2 Preserve all nine reference signatures in code. Hotel with teal bays and luggage carts, domed opera with masks and curtains, violet castle towers, clock hall and arches, hospital with helipad, police with rooftop helicopter, café cup and red awning, market with green canopy and rooftop apartments with laundry and vines. Match doors to hit targets. Inspect each at street zoom.
 - [ ] M3 Keep the complete harbor visible on entry. Provide one-click street scale, zoom at pointer, drag, pinch, keys, accessible destination search, labels and immediate return to work. Keep real agents larger than residents at overview, legible at street scale and selectable at the drawn size. Prevent marker overlap and toolbar obstruction in portrait and landscape.
 - [ ] M4 Trace curved traffic circuits, diagonals, slip roads, T-junctions and roundabouts. Separate pedestrian paths, kerbs, planted medians, signals, zebra crossings, parking and bus stops. Sample the same geometry for moving vehicles. Test queueing, yielding and no clipping at bridges and tunnel mouths.
@@ -171,3 +171,37 @@ Each building opens straight into its own furnished space. Keep the shared agent
 - [ ] L02 Give hotel, shops, homes and plaza their own holiday arrangements. Animate soft tree lights, gifts and party reactions. Halloween uses cobweb corners, masks, haunted books, pumpkins, candle clusters and ghosts. Switching themes restores the exact layout with no residue.
 - [ ] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for agent status feedback, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
 - [ ] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.
+
+## R · Role-playing systems
+
+December 13. Keep all game state local and separate from credentials, task queues, permissions and billing. Use the existing four-direction A* grid for approaches. The [Godot navigation overview](https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_introduction_2d.html) provides a useful comparison of grid and continuous movement. Use explicit encounter transitions and keep rendering independent of rewards.
+
+- [x] R01 Connect every door to the tower. Reject walkable cells under venue footprints in streets.test.ts.
+- [x] R02 Check both travel lanes and train clearance against all lots using scripts/check-city-traffic.cjs.
+- [x] R03 Let idle agents visit a destination and show their names during the indoor pause.
+- [x] R04 Use the visiting agent for a venue performance while eligible. Release agents when they return to work.
+- [x] R05 Draw a two-level station with riders, gates and a moving local train. Keep the express destination picker.
+- [x] R06 Place moving gulls, buoy reflections, bats and flickering garden lights in the world.
+- [x] R07 Animate the haunted library with floating spirits, bookshelves and candlelit reading galleries.
+- [x] R08 Run a crystal dragon encounter in the cave and a stone guardian encounter in the dungeon.
+- [x] R09 Preview incoming damage and counter heavy attacks with Guard. Test defeat and victory.
+- [x] R10 Limit healing to one potion per encounter and offer retry after defeat.
+- [x] R11 Award three or five browser-local gems once per victory. Ignore moves after victory.
+- [x] R12 Give moves and loot distinct optional sounds. Keep sounds off by default and suppress motion in quiet mode.
+- [ ] R13 Connect each exterior threshold to an interior spawn and carry the same route through multi-room interiors. Test interrupted visits.
+- [ ] R14 Reserve tables, seats and shelves per visitor. Release reservations on disconnect or return to work.
+- [ ] R15 Add a neighborhood quest journal. Start with a parcel pickup, delivery and return path.
+- [ ] R16 Add friendships from completed shared activities and let companions invite each other.
+- [ ] R17 Assign habitats to foxes, owls and river otters. Use dawn, daylight and night schedules.
+- [ ] R18 Track creature sightings with district, time and a silhouette until discovery.
+- [ ] R19 Unlock a phoenix companion after both bosses. Animate perching, takeoff and landing.
+- [ ] R20 Make dungeon rooms from connected templates. Check every exit, chest and return route by seed.
+- [ ] R21 Add checkpoint lanterns and a safe retreat from every boss room.
+- [ ] R22 Add a second boss phase with clear visual and text cues at half health.
+- [ ] R23 Build a local inventory with stack counts, versioned saves and recovery from invalid saves.
+- [ ] R24 Trade gems for cosmetic gear. Show a preview and require confirmation. Never touch real balances.
+- [ ] R25 Add fishing spots with species by tide and a reduced-motion catch option.
+- [ ] R26 Add passing, possession, rebounds and team scoring on courts. Test both ends of each pitch.
+- [ ] R27 Route vehicles through signals with yielding, queue spacing, occupied crossings and detours. Clearance from buildings alone cannot establish safe traffic behavior.
+
+The project district uses the existing project grouping, commit sizes and session windows. Selecting a project applies the actual office room filter. It remains a separate scene accessible from the city header. The landmark sheet supplies individual facades. Verify close-up scale, placement and fallback separately before signing off M1–M6.
