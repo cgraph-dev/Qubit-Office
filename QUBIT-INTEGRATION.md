@@ -122,8 +122,9 @@ session. Office worker seats use their own rooms and can receive assignments.
    confirm. Worker seats can choose **Use profile default**. Recent Qubit chats show the
    current model and queue the requested selection for the next eligible terminal turn.
 2. To assign work, type a task in the agent drawer and confirm the send. Office
-   reports when Qubit has assigned it to that seat. Check Qubit for execution
-   status and any runtime approvals.
+   reports when Qubit has assigned it to that seat. The Office worker processes
+   the queue. The CEO can receive tasks here. Its reply goes to owner review.
+   Other seats keep their regular supervisor review.
 3. Choose **Open terminal** in the agent panel to read that agent's saved conversation
    inside Office. A new worker has an empty conversation until its first turn.
    The worker's terminal composer uses the same task assignment flow as the agent panel.
