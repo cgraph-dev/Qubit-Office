@@ -2,7 +2,7 @@
 
 **Version:** 0.1 · **Updated:** 2026-12-12 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
-[Implementation checklist](CHECKLIST.md) · First local preview available from the folded map icon. The connected city is in design.
+[Implementation checklist](CHECKLIST.md) · Open Office to see the city map or choose Map in the toolbar. Walking between buildings remains in design.
 
 ## Summary
 

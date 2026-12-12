@@ -65,6 +65,10 @@ function isTypingTarget(t: EventTarget | null): boolean {
 }
 
 export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi, city?: CitySceneHost): void {
+  const params = new URLSearchParams(location.search);
+  const startMap = !params.has('agent') && !params.has('delivery') &&
+    (params.get('city') === '1' || !location.search);
+  let loadingMap = startMap;
   const storage = safeLocalStorage();
   let prefs: UiPrefs = loadPrefs(storage);
   let selection: Selection = world.getSelection();
@@ -268,7 +272,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   const hw = worldSource(store);
   worldDialog = new WorldDialog(ctx, hw, topbar.worldBtn);
   settings = new SettingsPopover(ctx, notifier, sound, worldDialog);
-  const popups = new WorldPopups(ctx, hw, { openWorld: (screen) => worldDialog.show(screen, topbar.worldBtn), panelOpen: () => settings.isOpen || worldDialog.isOpen });
+  const popups = new WorldPopups(ctx, hw, { openWorld: (screen) => worldDialog.show(screen, topbar.worldBtn), panelOpen: () => loadingMap || !!root.querySelector('dialog.town[open]') || settings.isOpen || worldDialog.isOpen });
   // Chip "🏙️ no mundo" / "⏸ pausado" na barra do topo (conta aprovada; nunca pela porta do celular).
   const worldChip = new WorldChip(ctx, hw, () => worldDialog.show('home'), (n) => toasts.push(n));
   topbar.addStatus(worldChip.el);
@@ -336,6 +340,9 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   if (scene) components.push(scene);
   root.append(worldSocial.el);
   components.push(worldSocial);
+  if (startMap) {
+    void import('./town').then(m => m.openTown(ctx)).finally(() => { loadingMap = false; });
+  }
 
   // ---------------------------------------------------------------- renderização agrupada por quadro
   let rafId = 0;

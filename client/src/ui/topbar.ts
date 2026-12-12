@@ -133,7 +133,6 @@ export class TopBar implements UiComponent {
       this.spawnBtn,
       this.timelapseBtn,
       this.feedBtn,
-      iconButton('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>', tr('Cidade local · prévia'), () => void import('./town').then(m => m.openTown(ctx)), 'ui-btn-town'),
       this.worldBtn,
       this.settingsBtn,
       iconButton(ICONS.help, tr('Ajuda (?)'), () => ctx.openHelp()),
@@ -147,6 +146,7 @@ export class TopBar implements UiComponent {
         'div',
         { class: 'ui-topbar__left' },
         this.sidebarBtn,
+        h('button', {class:'ui-btn-town',type:'button',text:tr('Mapa'),title:tr('Mapa da cidade'),attrs:{'aria-haspopup':'dialog'},on:{click:()=>void import('./town').then(m=>m.openTown(ctx))}}),
         h(
           'div',
           { class: 'ui-brand' },

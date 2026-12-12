@@ -11882,3 +11882,15 @@ html.is-replay #world {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.ui-root .ui-btn-town {
+  background: #ffe0a2;
+  color: #242132;
+  border-radius: 7px;
+  padding: 8px 11px;
+  font: 700 14px/1 var(--font-ui);
+  box-shadow: inset 0 -3px #be834d;
+  white-space: nowrap;
+}
+.ui-root .ui-btn-town:hover {background:#fff1cd}
+@media(max-width:600px){.ui-root .ui-btn-town{padding:7px 5px;font-size:12px}}

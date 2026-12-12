@@ -14,7 +14,7 @@
 - [x] A4 Use idle character appearance, local visitor fallback and real selection API. Compare the returned agent ID with the displayed mock agent. Exercise Escape and reopening. Test the live preview separately.
 - [x] A5 Attribute the three MIT code adaptations. Test animation timing and ghost loop, typecheck, client production build and translation coverage. These checks cover the preview only.
 
-Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The preview runs from the folded map icon in the top bar. The large map, deep rooms, artwork and coordinated activities below remain open. No external VFX art is bundled.
+Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. The root page now opens a 24-location overview. Select any landmark to enter its workrooms. Map in the top bar reopens the overview. Continuous walkable streets, deep rooms and coordinated activities remain open. No external VFX art is bundled.
 
 ## B · Connected downtown
 

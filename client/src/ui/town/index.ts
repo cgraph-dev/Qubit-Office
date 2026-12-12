@@ -3,13 +3,14 @@ import type { UiContext } from '../context';
 import { trail } from './effects';
 import { paint, stops } from './scene';
 import './town.css';
+import { cityMap } from './map';
 import { business } from './business';
 
 export function openTown(ctx: UiContext) {
   if (document.querySelector('dialog.town')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'town';
-  const title = tr('Cidade local · prévia');
+  const title = tr('Mapa da cidade');
   dialog.setAttribute('aria-label', title);
   const group = (parent: HTMLElement, tag = 'div') => {
     const el = document.createElement(tag);
@@ -25,7 +26,8 @@ export function openTown(ctx: UiContext) {
     return el;
   };
   const header = group(dialog, 'header');
-  group(header, 'strong').textContent = title;
+  const heading = group(header, 'strong');
+  heading.textContent = title;
   button(header, tr('Voltar ao escritório'), () => dialog.close());
   const nav = group(dialog, 'nav'),
     places = group(dialog, 'section');
@@ -110,31 +112,43 @@ export function openTown(ctx: UiContext) {
   const local = group(dialog, 'div');
   dialog.insertBefore(local, stage);
   local.append(stage, foot);
-  const offices = button(header, tr('Escritórios'), () => {
-    if (local.hidden) {
-      show(index);
-      return;
-    }
-    hint.hidden = true;
-    local.hidden = true;
+  let focus: HTMLButtonElement | undefined;
+  const back = button(header, title, overview);
+  const activities = button(header, tr('Atividades'), () => show(index));
+  const offices = button(header, tr('Escritórios'), () => visit(stops[index], names[index]));
+  const { map, buttons, dispose } = cityMap(dialog, visit);
+  const instruction = group(dialog, 'p');
+  instruction.className = 'town-help';
+  instruction.textContent = tr('Selecione um edifício para abrir os escritórios.');
+  function mode(view: 'map' | 'office' | 'activity') {
     clearTimeout(timer);
-    offices.textContent = tr('Voltar ao local');
-    work.show(stops[index], names[index]);
-  });
-  const hotel = button(header, tr('Hotel'), () => {
-    hint.hidden = true;
-    local.hidden = true;
-    clearTimeout(timer);
-    offices.textContent = tr('Voltar ao local');
-    work.show('hotel', tr('Hotel'));
-    hotel.setAttribute('aria-pressed', 'true');
-  });
-  function show(i: number) {
     work.hide();
-    hint.hidden = false;
-    local.hidden = false;
-    offices.textContent = tr('Escritórios');
-    hotel.setAttribute('aria-pressed', 'false');
+    dialog.classList.toggle('overview', view === 'map');
+    map.hidden = instruction.hidden = view !== 'map';
+    local.hidden = nav.hidden = places.hidden = offices.hidden = hint.hidden = view !== 'activity';
+    prefs.hidden = view === 'map';
+    back.hidden = view === 'map';
+    activities.hidden = view === 'activity';
+    dialog.scrollTop = 0;
+  }
+  function overview() {
+    mode('map');
+    heading.textContent = title;
+    focus?.focus({ preventScroll: true });
+  }
+  function visit(id: string, name: string) {
+    focus = buttons.find((b) => b.dataset.place === id);
+    const i = stops.findIndex((s) => s === id);
+    if (i >= 0) index = i;
+    mode('office');
+    heading.textContent = name;
+    activities.hidden = i < 0;
+    work.show(id, name);
+    back.focus({ preventScroll: true });
+  }
+  function show(i: number) {
+    mode('activity');
+    heading.textContent = names[i];
     index = i;
     start = -Infinity;
     stage.setAttribute('aria-label', names[i]);
@@ -165,13 +179,26 @@ export function openTown(ctx: UiContext) {
   );
   for (let j = 0; j < 3; j++) button(places, '', () => show(index - (index % 3) + j));
   stage.onclick = () => action.click();
-  dialog.onkeydown = (e) => e.stopPropagation();
+  dialog.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape' && map.hidden) {
+      e.preventDefault();
+      overview();
+    }
+  };
+  dialog.oncancel = (e) => {
+    if (map.hidden) {
+      e.preventDefault();
+      overview();
+    }
+  };
   check.onchange = update;
   dialog.onclose = () => {
     clearTimeout(timer);
+    dispose();
     dialog.remove();
   };
   ctx.root.append(dialog);
+  overview();
   dialog.showModal();
-  show(0);
 }
