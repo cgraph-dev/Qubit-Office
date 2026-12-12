@@ -6,8 +6,9 @@ lista o marketplace `qubit-office` com três plugins, um em cada pasta daqui: o 
 escritório). O `npm run mod:install` instala os três; `--sem-permissoes` e `--sem-mensagens` deixam o seu de fora.
 As versões acompanham o `package.json` (o teste `server/test/mod.test.ts` falha se divergirem).
 
-Testado com o **Claude Code 2.1.293** (o `qubit-office-mensagens`, por enquanto só pelo `claude plugin test` do
-2.1.295). Mods (hooks em TypeScript carregados pelo próprio Claude Code) existem a partir da 2.1.287; a API ainda é
+Os três plugins foram verificados com o **Claude Code 2.1.346**, incluindo envio de mensagem, retomada da sessão e
+decisões de permissão no terminal interativo com um provedor local de teste. Mods (hooks em TypeScript carregados
+pelo próprio Claude Code) existem a partir da 2.1.287; a API ainda é
 "early access" e pode mudar entre versões. Em versões anteriores, use os instaladores de sempre
 (`npm run usage:install` e `npm run hooks:install`); mandar mensagens pelo escritório só existe com o mod. A
 instalação está no README principal.

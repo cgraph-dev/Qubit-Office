@@ -80,7 +80,7 @@ function world(on: On, w: World = {}) {
   on('session.surfaces', () => ({ value: w.surfaces ?? ['terminal'] }))
   on('http.fetch', async ($, e) => {
     const body = e.init?.body
-    sent.push({ url: e.url, method: e.init?.method, headers: e.init?.headers, body: body === undefined ? undefined : JSON.parse(body) })
+    sent.push({ url: e.url, method: e.init?.method, headers: e.init?.headers, body: typeof body === 'string' ? JSON.parse(body) : undefined })
     if (e.url.endsWith('/ack')) {
       const a = w.ack ? w.ack() : 'ok'
       if (a === 'offline') return { deny: 'connect ECONNREFUSED 127.0.0.1:4850' }

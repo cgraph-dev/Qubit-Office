@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Verified Claude Code 2.1.346 messaging, terminal takeover and permission decisions in an isolated setup. Fixed two plugin validation type warnings.
 - Codex messaging is offered only when the installed CLI exposes `codex queue`.
 - Codex activity hooks use bounded foreground requests so versions without asynchronous hooks can load them.
 - Qubit seat terminals show the current task's tool approval requests and let the operator allow each call once or deny it.

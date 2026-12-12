@@ -58,7 +58,7 @@ let locale = 'pt'
 
 /** QUBIT_OFFICE_LANG explícito; sem configuração, preserva o português. */
 export function setLanguage(value: string | undefined): void {
-  locale = (value ?? '').trim().toLowerCase().split(/[-_.]/)[0]
+  locale = (value ?? '').trim().toLowerCase().split(/[-_.]/)[0] || 'pt'
 }
 
 export function tr(src: string, args: readonly unknown[] = []): string {
