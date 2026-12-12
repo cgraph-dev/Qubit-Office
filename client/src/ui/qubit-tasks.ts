@@ -7,6 +7,8 @@ type Task = {
   reviewer_id: number | null;
   run_result: string | null;
   run_id?: string;
+  receipt_status?: 'open' | 'settled' | 'halted' | null;
+  recovery?: 'processing' | 'interrupted' | null;
   active: boolean;
   stopping?: boolean;
 };
@@ -16,7 +18,9 @@ const RUNNABLE = new Set(['open', 'running', 'fixing']);
 
 function taskStatus(task: Task): string {
   if (task.stopping) return 'Stopping…';
-  if (task.active) return 'Running work request';
+  if (task.active || task.recovery === 'processing') return 'Running work request';
+  if (task.recovery === 'interrupted') return task.receipt_status === 'open'
+    ? 'Interrupted · usage needs review' : 'Interrupted · receipt retained';
   if (task.run_result === 'CANCELLED_UNPRICED') return 'Stopped · usage needs review';
   if (task.run_result === 'CANCELLED') return 'Stopped';
   if (task.status === 'review') return task.reviewer_id === null ? 'Awaiting your review' : 'Awaiting supervisor review';
@@ -89,10 +93,10 @@ export class QubitTaskPanel {
       h('button', { type: 'button', class: 'ui-btn', text: label, on: { click: () => void this.act(task, action) } });
     this.list.replaceChildren(...tasks.map((task) => h('li', {},
       h('span', { text: `#${task.id} · ${taskStatus(task)}` }),
-      task.run_result === 'CANCELLED_UNPRICED' && task.run_id
+      (task.run_result === 'CANCELLED_UNPRICED' || task.recovery === 'interrupted') && task.run_id
         ? h('code', { text: task.run_id, title: 'Run receipt ID' }) : null,
       task.active && !task.stopping && button('Stop task', task, 'stop'),
-      !task.active && !task.turns_used && RUNNABLE.has(task.status) && button('Run task', task, 'run'),
+      !task.active && !task.run_id && !task.turns_used && RUNNABLE.has(task.status) && button('Run task', task, 'run'),
       task.status === 'review' && task.reviewer_id === null && button('Accept', task, 'accept'),
       task.status === 'review' && task.reviewer_id === null && button('Reject', task, 'reject'),
     )));

@@ -141,6 +141,8 @@ session. Office worker seats use their own rooms and can receive assignments.
    **Reject** in the panel. The separate recurring worker is optional.
    Choose **Stop task** on an active Office-started task to interrupt its turn.
    If the provider has not reported its final charge, the panel shows the run receipt ID and the usage remains open for review.
+   After a restart, a task with a saved receipt and no recorded outcome shows **Interrupted**.
+   Its receipt stays available for review. Tasks waiting for their first receipt remain queued.
 4. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
