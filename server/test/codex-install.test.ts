@@ -57,7 +57,7 @@ const orcaAt = (file: { hooks?: Record<string, unknown[]> }, event: string, i: n
 describe('codex-install.ts (funções puras)', () => {
   it('comando sem opções e handlers fixos: observação em segundo plano, SessionEnd síncrono, PermissionRequest com a espera', () => {
     expect(CMD).toBe('node "/repo/qubit-office/mod/qubit-office-codex/hook.mjs"');
-    expect(handlerFor('PreToolUse', CMD, 25)).toEqual({ type: 'command', command: CMD, async: true, timeout: 5 });
+    expect(handlerFor('PreToolUse', CMD, 25)).toEqual({ type: 'command', command: CMD, timeout: 5 });
     expect(handlerFor('SessionEnd', CMD, 25)).toEqual({ type: 'command', command: CMD, timeout: 1 });
     expect(handlerFor('PermissionRequest', CMD, 25)).toEqual({ type: 'command', command: CMD, timeout: 35, statusMessage: STATUS_MESSAGE });
     expect(STATUS_MESSAGE).toBe('Aguardando resposta no Qubit Office…');

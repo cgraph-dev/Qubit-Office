@@ -51,7 +51,7 @@ export const DEFAULT_PORT = 4747;
 export const DEFAULT_WAIT_S = 25;
 export const MIN_WAIT_S = 5;
 export const MAX_WAIT_S = 120;
-/** Eventos só de observação: em segundo plano (async), sem atrasar a sessão. */
+/** Eventos só de observação: encaminham o evento e retornam com prazo curto. */
 export const OBSERVE_EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStart', 'SubagentStop'] as const;
 /** Todos os eventos em que o Qubit Office entra. */
 export const EVENTS = [...OBSERVE_EVENTS, 'SessionEnd', 'PermissionRequest'] as const;
@@ -215,7 +215,8 @@ export function permissionTimeout(waitS: number): number {
 export function handlerFor(event: string, command: string, waitS: number): Rec {
   if (event === 'PermissionRequest') return { type: 'command', command, timeout: permissionTimeout(waitS), statusMessage: STATUS_MESSAGE };
   if (event === 'SessionEnd') return { type: 'command', command, timeout: SESSION_END_TIMEOUT_S };
-  return { type: 'command', command, async: true, timeout: OBSERVE_TIMEOUT_S };
+  // Installed Codex versions can skip handlers marked async entirely.
+  return { type: 'command', command, timeout: OBSERVE_TIMEOUT_S };
 }
 
 export function isOurHandler(h: unknown): boolean {

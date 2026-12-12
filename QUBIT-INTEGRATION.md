@@ -163,10 +163,10 @@ manual HTTP bridge returns 503 when its token or profile home is missing, 401
 for a wrong token, and 403 for a mismatched profile. For automatic discovery,
 check that both services are local and see the same private directory.
 
-The current connection reads the roster, rooms, activity state, and agent
-history. The Office terminal displays the saved conversation and can assign tasks
-to a worker. Qubit agent creation, immediate interactive turns, and in-Office runtime
-approvals remain open. The implementation and acceptance checklist
+The connection reads the roster, rooms, activity state, and agent history.
+Use **Send and run** in the Office terminal to start a turn for a Qubit seat.
+The task panel shows partial replies, **Stop task**, and pending tool requests with
+**Allow once** and **Deny**. The implementation and acceptance checklist
 live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.
 
 ## Run assigned tasks while Office is closed
@@ -176,7 +176,9 @@ The worker uses the running profile's enabled skills, MCP servers, runtime plugi
 and tools. Provider and tool approvals remain in Qubit. A worker reply moves the
 task to review. Acceptance is a separate step.
 
-Preview only the tasks assigned through the Office composer.
+Preview only the tasks assigned through the Office composer. Use the same
+profile and configuration as the dashboard, and add `--pool` with the seat IDs
+you intend to schedule if you want to limit which seats run.
 
 ```sh
 qubit office dispatch --office-messages-only --rounds 1 --dry-run
@@ -185,7 +187,9 @@ qubit office dispatch --office-messages-only --rounds 1 --dry-run
 For unattended work on Linux, put a oneshot service and timer in
 `~/.config/systemd/user/`. Set the absolute Qubit CLI path and give the service
 the same Qubit profile, configuration, working directory, and provider environment
-as the dashboard. This example uses a metered provider.
+as the dashboard. This example uses a metered provider. First test the service
+with `--dry-run` in place of `--confirm`. Check the journal for a preview, a
+budget or receipt block, or `HALTED` if the emergency stop is active.
 
 ```ini
 # qubit-office-worker.service
@@ -217,3 +221,6 @@ use `systemctl --user daemon-reload` and
 `journalctl --user -u qubit-office-worker.service`. Disable it with
 `systemctl --user disable --now qubit-office-worker.timer`.
 The host and its user service manager must stay available for work to continue.
+An unsettled receipt pauses new runs. The timer can still fire successfully
+while each invocation reports `BLOCKED` with `ran: 0`. Review the receipt in
+**Office tasks** before expecting the queue to move.
