@@ -1,3 +1,4 @@
+import { outskirts } from './waterfront';
 import { outdoors, outdoorsScene } from './outdoors';
 import { cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
@@ -88,6 +89,9 @@ export function cityMap(
   const map = document.createElement('div');
   map.className = 'town-map';
   parent.append(map);
+  const fringe = document.createElement('canvas');
+  fringe.className = 'town-fringe';
+  map.append(fringe);
   const world = document.createElement('div');
   world.className = 'town-terrain';
   map.append(world);
@@ -152,6 +156,11 @@ export function cityMap(
     cy = height * scale <= h ? height / 2 : clamp(cy, h / scale, height);
     ox = w / 2 - cx * scale;
     oy = h / 2 - cy * scale;
+    if (fringe.width !== w) fringe.width = w;
+    if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
+    const outer = fringe.getContext('2d')!;
+    outskirts(outer, ox, oy, width * scale, height * scale);
+    cityLight(outer, ctx.prefs.daylight, {});
     Object.assign(world.style, {
       width: width * scale + 'px',
       height: height * scale + 'px',
@@ -348,7 +357,7 @@ export function cityMap(
           ctx.agent(id)?.status === 'idle'
         ) {
           e.stopPropagation();
-          parent.close();
+
           ctx.select({ type: 'agent', id }, { focus: true });
           return;
         }

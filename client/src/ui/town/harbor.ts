@@ -1,3 +1,4 @@
+import { sea } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
@@ -240,15 +241,17 @@ export function harbor() {
       c.drawImage(s.canvas, x - s.ax, y - s.ay);
     }
     c.scale(2, 2);
+    sea(c, t);
     for (const [i, path] of paths.entries()) {
       if (i >= 4) {
         for (let j = 0; j < 5; j++) {
-          const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 24;
+          const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 34;
           if (!path[u]) continue;
           const { x, y, angle } = path[u];
           c.save();
           c.translate(x, y);
           c.rotate(angle);
+          c.scale(1.43, 1.62);
           c.fillStyle = '#13243c';
           c.fillRect(-12, -7, 24, 10);
           c.fillStyle = '#437bc4';
@@ -257,6 +260,13 @@ export function harbor() {
           c.fillRect(-11, 0, 22, 1);
           c.fillStyle = '#d2f3ff';
           for (let k = 0; k < 5; k++) c.fillRect(-10 + 4 * k, -5, 3, 3);
+          c.fillStyle = '#b9daef';
+          c.fillRect(-11, -9, 22, 2);
+          c.fillStyle = '#566277';
+          c.fillRect(-7, -9, 5, 1);
+          c.fillRect(3, -9, 5, 1);
+          c.fillStyle = '#fff5a2';
+          if (!j) c.fillRect(10, -5, 2, 4);
           c.restore();
         }
         continue;
@@ -267,7 +277,7 @@ export function harbor() {
         const { x, y, angle } = path[reverse ? path.length - 1 - u : u];
         const direction = angle + (reverse ? Math.PI : 0);
         c.save();
-        c.translate(x - Math.sin(direction) * 3, y + Math.cos(direction) * 3);
+        c.translate(x - Math.sin(direction) * 5.6, y + Math.cos(direction) * 5.6);
         const left = Math.cos(direction) < 0;
         c.rotate(left ? direction - Math.PI : direction);
         const s = carSprite(
@@ -276,7 +286,8 @@ export function harbor() {
           left,
           u % 4,
         );
-        c.scale(0.46, 0.46);
+        const k = (i + j) % 6 === 5 ? 0.56 : 0.71;
+        c.scale(k, k);
         c.drawImage(s.canvas, -s.canvas.width / 2, -s.canvas.height / 2);
         c.restore();
       }

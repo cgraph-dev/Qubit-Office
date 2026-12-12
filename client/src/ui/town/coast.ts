@@ -1,3 +1,4 @@
+import { dock, tide } from './waterfront';
 import { building } from './architecture';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
@@ -43,12 +44,23 @@ export function coast(
   const ink = '#242437',
     stone = '#cec1aa',
     cream = '#fff0c8';
-  r(0, 0, 1200, 800, '#1479b1');
+  const depth = c.createLinearGradient(0, 633, 0, 800);
+  depth.addColorStop(0, '#31c8c0');
+  depth.addColorStop(0.42, '#0e99c7');
+  depth.addColorStop(1, '#095caa');
+  c.fillStyle = depth;
+  c.fillRect(0, 0, 1200, 800);
+  c.save();
+  c.translate(0, 630);
+  tide(c, 1200, 170, 0);
+  c.restore();
   for (let i = 0; i < 6800; i++)
     r(rand(1200), 620 + rand(180), 1 + rand(6), 1, rand(3) ? '#348bb4' : '#78cecf');
   const shore = new Path2D(
     'M0 0H1200V748H1000V700Q1000 800 884 748L892 641H832L808 669H760L732 638H420L318 672V773H0Z',
   );
+  line(shore, 30, '#38ddeb55');
+  line(shore, 13, '#b3ffea99');
   c.fillStyle = '#82ad59';
   c.fill(shore);
   line(shore, 8, '#525267');
@@ -100,11 +112,11 @@ export function coast(
       ' M 294 328H442 M480 28V149 M680 30V138 M294 434H164Q144 434 144 399H30 M410 537H287Q266 537 266 580H26 M682 532H810V605 M1029 533V478 Q1030 446 1120 403L1200 370 M954 618H1199',
   );
   for (const [n, col] of [
-    [25, ink],
-    [24, stone],
-    [21, cream],
-    [18, ink],
-    [16, '#484b5d'],
+    [31, ink],
+    [30, stone],
+    [27, cream],
+    [24, ink],
+    [22, '#484b5d'],
   ] as const)
     line(roads, n, col);
   line(roads, 1, '#ffecbc', [6, 5]);
@@ -123,7 +135,7 @@ export function coast(
     [357, 328],
     [735, 138],
   ]) {
-    for (let j = -7; j <= 7; j += 2.5) r(x - 5, y + j, 10, 1.3, cream);
+    for (let j = -10; j <= 10; j += 2.5) r(x - 5, y + j, 10, 1.3, cream);
     prop('lamp', x - 8, y - 10, 0.45);
     prop('lamp', x + 8, y + 12, 0.45);
   }
@@ -179,6 +191,8 @@ export function coast(
       }
     } else if (outdoors.some((o) => o === id)) {
       // Live activity areas are composed after the static terrain.
+    } else if (id === 'port') {
+      dock(c);
     } else if (id === 'square') {
       disc(x, y - 40, 39, '#527041');
       disc(x, y - 40, 34, '#f3d9aa');

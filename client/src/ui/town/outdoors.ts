@@ -1,3 +1,4 @@
+import { tide } from './waterfront';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
@@ -40,7 +41,15 @@ export function outdoorsScene(
     walk = Math.sin(Math.PI * u),
     active = u < 1;
   function waves(y: number) {
-    r(0, y, 384, 224 - y, '#2d99b6');
+    const g = c.createLinearGradient(0, y, 0, 224);
+    g.addColorStop(0, '#2cbdbf');
+    g.addColorStop(1, '#0e99c7');
+    c.fillStyle = g;
+    c.fillRect(0, y, 384, 224 - y);
+    c.save();
+    c.translate(0, y);
+    tide(c, 384, 224 - y, t);
+    c.restore();
     for (let j = 0; j < 180; j++) {
       const x = (j * 71 + Math.floor(t * 8)) % 384;
       r(x, y + ((j * 19) % (224 - y)), (j % 7) + 2, 1, j % 2 ? '#62c6ca' : '#2486ab');

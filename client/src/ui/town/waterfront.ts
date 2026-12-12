@@ -1,0 +1,199 @@
+import { propSprite } from '../../world/render/props';
+type C = CanvasRenderingContext2D;
+const ink = '#192a49',
+  pale = '#fff4d1',
+  sun = '#ffbe49';
+function pen(c: C) {
+  return (x: number, y: number, w: number, h: number, col: string) => {
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  };
+}
+export function tide(c: C, w: number, h: number, t: number) {
+  const r = pen(c);
+  for (let y = 0; y < h; y += 8) {
+    const drift = Math.sin(t * 1.6 + y * 0.15) * 3;
+    for (let x = -15 + (y % 16 ? 8 : 0); x < w; x += 16) {
+      const a = x + drift,
+        b = y + 1.5 * Math.sin(t * 2 + x * 0.14);
+      r(a, b, 8, 1, '#93ffed55');
+      r(a + 7, b + 1, 3, 1, '#93ffed50');
+      r(a + 10, b + 2, 5, 1, '#93ffed45');
+      r(a + 3, b + 3, 8, 2, '#04479024');
+      if (Math.cos(0.4 * x + y + t * 3) > 0.91) r(a, b, 5, 1.3, '#ecffffbf');
+    }
+  }
+}
+export function dock(c: C) {
+  const r = pen(c);
+  for (let i = 0; i < 3; i++) {
+    const x = 42 + i * 77;
+    r(x - 3, 688, 70, 51, ink);
+    r(x, 690, 64, 46, '#9b6148');
+    for (let j = 0; j < 3; j++) {
+      r(x + 4 + j * 20, 700, 17, 32, ink);
+      for (let k = 0; k < 8; k++) r(x + 5 + j * 20, 701 + k * 3, 15, 2, k < 2 ? '#ffcd6a' : '#777f97');
+    }
+    for (let j = 0; j < 21; j++) {
+      r(x - 5 + j * 0.5, 670 + j, 74 - j, 2, ink);
+      r(x - 3 + j * 0.5, 669 + j, 70 - j, 1.4, j % 4 ? '#536381' : '#8fa2b8');
+    }
+    for (let j = 0; j < 5; j++) r(x + 4 + j * 12, 673, 8, 9, ink);
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = 40 + i * 26,
+      y = 742 + (i % 2) * 4;
+    r(x, y, 25, 11, ink);
+    r(x + 1, y + 1, 23, 9, ['#d45033', '#2e8291', '#ffb33a', '#4373b4'][i % 4]);
+    for (let j = 0; j < 7; j++) r(x + 2 + j * 3, y + 1, 1, 9, '#17192c48');
+  }
+  for (const x of [25, 286]) {
+    r(x - 7, 679, 14, 76, ink);
+    r(x - 4, 681, 8, 72, sun);
+    for (let j = 0; j < 12; j++) r(x - 4, 686 + j * 5, 8, 2, '#955031');
+    r(x - 12, 669, 65, 11, ink);
+    r(x - 11, 670, 63, 8, sun);
+    for (let j = 0; j < 10; j++) r(x - 10 + j * 6, 671, 4, 5, '#80543c');
+    r(x + 43, 680, 1, 34, ink);
+    r(x + 39, 712, 9, 5, sun);
+    r(x - 7, 678, 19, 15, ink);
+    r(x - 5, 680, 15, 8, '#8de3e5');
+  }
+}
+export function sea(c: C, t: number) {
+  const r = pen(c);
+  c.save();
+  c.beginPath();
+  c.rect(430, 704, 390, 90);
+  c.rect(326, 770, 871, 30);
+  c.clip();
+  c.translate(320, 703);
+  tide(c, 880, 98, t);
+  c.restore();
+  for (const [x, y, dir, kind] of [
+    [615 + 135 * Math.sin(t * 0.14), 750, Math.cos(t * 0.14), 0],
+    [777 + 165 * Math.sin(t * 0.1), 780, Math.cos(t * 0.1), 1],
+    [472, 699, 1, 1],
+    [774, 695, -1, 0],
+  ]) {
+    c.save();
+    c.translate(x, y + Math.sin(t * 2 + x * 0.03) * 1.5);
+    c.scale(Math.sign(dir), 1);
+    for (let j = 0; j < 12; j++)
+      for (const d of [-1, 1]) r(-18 - j * 2, 4 + d * j * 0.5 + Math.sin(t * 4 + j), 3, 1, '#ddffffb0');
+    for (let j = 0; j < 10; j++)
+      r(-23 + j * 0.5, j, 49 - 1.6 * j, 1.2, j < 2 ? pale : j < 6 ? '#dc5439' : ink);
+    if (kind) {
+      r(-16, -11, 32, 11, ink);
+      r(-15, -10, 30, 9, pale);
+      r(-9, -17, 16, 6, pale);
+      r(-5, -22, 5, 6, ink);
+      for (let j = 0; j < 5; j++) r(-13 + j * 6, -8, 4, 5, '#235689');
+    } else {
+      r(-1, -33, 2, 33, ink);
+      for (let j = 0; j < 25; j++) {
+        r(2, -30 + j, j * 0.71 + 1, 1.2, pale);
+        r(-3 - j * 0.57, -29 + j, j * 0.57, 1.2, j % 9 < 3 ? '#49adcc' : '#ecfbff');
+      }
+    }
+    c.restore();
+  }
+  for (let i = 0; i < 15; i++) {
+    const x = 532 + Math.cos(i * 2.1) * 12,
+      y = 332 + Math.sin(i * 2.1) * 7,
+      f = (t * 1.4 + i / 15) % 1;
+    r(532 + (x - 532) * f, 326 + (y - 326) * f - 17 * Math.sin(f * Math.PI), 2, 3, '#cdffff');
+  }
+  for (let j = 0; j < 42; j++)
+    r(83 + Math.sin(j * 17) * 11, 48 + ((j * 13 + t * 47) % 27), 2, 7, j % 2 ? '#acf8ff' : '#55cbea');
+}
+// Fixed scenery outside the playable city. Paint only on camera changes.
+export function outskirts(c: C, left: number, top: number, w: number, h: number) {
+  const W = c.canvas.width,
+    H = c.canvas.height,
+    r = pen(c);
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1b547d');
+  g.addColorStop(0.68, '#0c86ac');
+  g.addColorStop(1, '#0a5188');
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+  if (left <= 0 && top <= 0) return;
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, W, H);
+  c.rect(left, top, w, h);
+  c.clip('evenodd');
+  tide(c, W, H, 0);
+  const k = w / 1200;
+  c.translate(left, top);
+  c.scale(k, k);
+  const tree = (x: number, y: number, d: number) => {
+    const seed = Math.round(Math.abs(x + y));
+    const p = propSprite({ kind: seed % 4 ? 'pine' : 'tree', x, y, seed: seed % 8 });
+    const size = d * 0.84;
+    c.drawImage(p.canvas, x - p.ax * size, y - p.ay * size, p.canvas.width * size, p.canvas.height * size);
+  };
+  for (const side of [-1, 1]) {
+    c.save();
+    if (side === 1) {
+      c.translate(1200, 0);
+      c.scale(-1, 1);
+    }
+    const ridge = new Path2D(
+      'M0 -75H-185L-192 42Q-105 60 -124 182T-67 347Q-33 392 -137 453T-171 655Q-150 710 -70 691L-32 754H0Z',
+    );
+    for (const [size, col] of [
+      [48, '#45b9bc'],
+      [32, '#8de1cf'],
+      [26, ink],
+      [23, '#785858'],
+      [15, '#af9871'],
+      [9, '#354f38'],
+    ] as const) {
+      c.lineWidth = size;
+      c.strokeStyle = col;
+      c.stroke(ridge);
+    }
+    c.fillStyle = side === 1 ? '#50884c' : '#38734a';
+    c.fill(ridge);
+    for (let y = -55; y < 745; y += 9)
+      for (let x = -189; x < -4; x += 10) {
+        const u = x + 6 * Math.sin(x * 5 + y),
+          v = y + 5 * Math.sin(x + y * 5);
+        if (c.isPointInPath(ridge, left + k * (side === 1 ? 1200 - u : u), top + k * v))
+          tree(u, v, 0.7 + Math.sin(x * y + 1) * 0.26);
+      }
+    const y = side === 1 ? 194 : 308;
+    r(-450, y - 6, 450, 13, ink);
+    r(-450, y - 4, 450, 9, '#868792');
+    r(-450, y - 2, 450, 5, '#383740');
+    for (let i = 0; i < 450; i += 9) r(-i, y - 3, 3, 7, ink);
+    if (side === 1) {
+      r(-500, 358, 510, 25, ink);
+      r(-500, 360, 510, 21, '#45495c');
+      for (let x = -500; x < 0; x += 11) r(x, 370, 6, 1, pale);
+      r(-450, 606, 450, 24, ink);
+      r(-450, 608, 450, 20, '#45495c');
+      for (let x = -450; x < 0; x += 11) r(x, 618, 6, 1, pale);
+    }
+    c.restore();
+  }
+  for (let j = 0; j < 12; j++) {
+    const x = (j * 361) % 1200,
+      y = 826 + ((j * 74) % 280);
+    for (const [s, col] of [
+      [52, '#2287aa'],
+      [46, '#69ccbd'],
+      [42, '#e1bc74'],
+      [36, '#719348'],
+    ] as const) {
+      c.beginPath();
+      c.ellipse(x, y, s, s * 0.57, 0, 0, 7);
+      c.fillStyle = col;
+      c.fill();
+    }
+    for (let v = -25; v <= 25; v += 10) tree(x + v, y + 7 * Math.sin(v), 1);
+  }
+  c.restore();
+}
