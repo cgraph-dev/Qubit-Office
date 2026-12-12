@@ -2,6 +2,8 @@
 
 **Version:** 0.1 · **Updated:** 2026-12-12 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
+[Implementation checklist](CHECKLIST.md) · First local preview available from the folded map icon. The connected city is in design.
+
 ## Summary
 
 Leave a real project desk, see who is out in town, enter a building and return to the same session. A local city works even with no provider account. A visitor can watch the whole day unfold without spending tokens. The [interactive atlas](atlas.html) is the original compact street study. Open the HTML locally. The expansion below adds neighborhoods beyond that sketch.
