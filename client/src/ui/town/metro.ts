@@ -19,7 +19,7 @@ export function metro(
   screen.setAttribute('aria-label', title.textContent);
   const list = document.createElement('section'),
     cancel = document.createElement('button');
-  cancel.textContent = tr('Voltar');
+  cancel.textContent = '← ' + tr('Voltar à cidade');
   cancel.onclick = () => panel.close();
   const desk = document.createElement('button');
   desk.textContent = tr('Escritórios');

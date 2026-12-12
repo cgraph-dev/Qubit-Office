@@ -37,6 +37,7 @@ export function lounge(
         sub: who?.kind === 'sub',
       }),
       pose,
+      seated: pose === 'sit',
       dir,
       frame: Math.floor(time / poseFrameDuration(pose)),
       held: drink ? (activity === 'water' ? 'water' : 'coffee') : 'none',
@@ -86,7 +87,11 @@ export function lounge(
     );
     const { base, front } = furnitureSprites(kind, v, state),
       { w, h } = FURNITURE[kind].footprint;
-    for (const s of [base, front]) if (s) c.drawImage(s.canvas, x * 16 + w * 8 - s.ax, (y + h) * 16 - s.ay);
+    const footX = x * 16 + w * 8,
+      footY = (y + h) * 16;
+    c.drawImage(base.canvas, footX - base.ax, footY - base.ay);
+    if (kind === 'cafe_chair' && x === 2 && step?.pose === 'sit') person(footX, footY, 'sit', 'right', a, 44);
+    if (front) c.drawImage(front.canvas, footX - front.ax, footY - front.ay);
   }
   if (stage) {
     const beat = frameAt(time / 1000, 12, 96, true);
@@ -148,7 +153,7 @@ export function lounge(
       c.drawImage(s.canvas, x - s.ax, 128 - s.ay);
     }
   }
-  if (step && step.pose !== 'private') {
+  if (step && step.pose !== 'private' && step.pose !== 'sit') {
     const x = step.x * 16 + 8,
       y = step.y * 16 + 15;
     person(x, y, step.pose, step.dir, a, 44, step.pose === 'drink');

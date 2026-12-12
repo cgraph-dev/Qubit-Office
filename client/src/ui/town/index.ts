@@ -1,6 +1,6 @@
 import { tr } from '../../../../shared/i18n';
 import type { UiContext } from '../context';
-import { trail } from './effects';
+
 import { paint, stops } from './scene';
 import './town.css';
 import { cityMap } from './map';
@@ -28,9 +28,7 @@ export function openTown(ctx: UiContext) {
   const header = group(dialog, 'header');
   const heading = group(header, 'strong');
   heading.textContent = title;
-  button(header, tr('Voltar ao escritório'), () => dialog.close());
-  const nav = group(dialog, 'nav'),
-    places = group(dialog, 'section');
+  const hq = button(header, tr('Voltar ao escritório'), () => dialog.close());
   const stage = document.createElement('canvas');
   stage.width = 384;
   stage.height = 224;
@@ -135,11 +133,14 @@ export function openTown(ctx: UiContext) {
   }
   const work = business(ctx, dialog, check);
   const local = group(dialog, 'div');
+  local.className = 'town-play';
   dialog.insertBefore(local, stage);
   local.append(stage, foot);
   let focus: HTMLButtonElement | undefined;
-  const back = button(header, title, overview);
-  const activities = button(header, tr('Atividades'), () => show(index));
+  const back = button(header, '← ' + tr('Voltar à cidade'), overview);
+  back.dataset.cityBack = '';
+  header.prepend(back);
+  const activities = button(header, tr('Atividades'), () => show(index, football));
   const offices = button(header, tr('Escritórios'), () =>
     football ? visit('football', tr('Campo de futebol'), true) : visit(stops[index], names[index], true),
   );
@@ -154,16 +155,22 @@ export function openTown(ctx: UiContext) {
     work.hide();
     dialog.classList.toggle('overview', view === 'map');
     map.hidden = instruction.hidden = view !== 'map';
-    local.hidden = nav.hidden = places.hidden = offices.hidden = hint.hidden = view !== 'activity';
+    dialog.classList.toggle('scene', view !== 'map');
+    hq.hidden = view !== 'map';
+    local.hidden = offices.hidden = hint.hidden = view !== 'activity';
     prefs.hidden = view === 'map';
     back.hidden = view === 'map';
-    activities.hidden = view === 'activity';
+    activities.hidden = true;
     dialog.scrollTop = 0;
   }
   function overview() {
     mode('map');
     heading.textContent = title;
-    focus?.focus({ preventScroll: true });
+    if (focus) {
+      focus.dataset.returning = '';
+      focus.focus({ preventScroll: true });
+      delete focus.dataset.returning;
+    }
   }
   function visit(id: string, name: string, office = false) {
     if (id === 'classic' || id === 'harbor') {
@@ -192,10 +199,12 @@ export function openTown(ctx: UiContext) {
       show(i);
       return;
     }
+    football = id === 'football';
     if (i >= 0) index = i;
+    else if (football) index = 2;
     mode('office');
     heading.textContent = name;
-    activities.hidden = i < 0;
+    activities.hidden = i < 0 && !football;
     work.show(id, name);
     back.focus({ preventScroll: true });
   }
@@ -225,33 +234,21 @@ export function openTown(ctx: UiContext) {
       tr('Regar flores'),
       tr('Colher frutas'),
     ][i];
-    for (const [j, el] of [...places.children].entries()) {
-      el.textContent = pitch && j === 2 ? tr('Campo de futebol') : names[i - (i % 3) + j];
-      el.setAttribute('aria-pressed', String(j === i % 3));
-    }
-    for (const [j, el] of [...nav.children].entries())
-      el.setAttribute('aria-pressed', String(j === Math.floor(i / 3)));
+    back.focus({ preventScroll: true });
     update();
   }
-  const tabs = [tr('Centro urbano'), tr('Natureza'), tr('Além'), tr('Litoral'), tr('Passeios')].map((s, j) =>
-    button(nav, s, () => {
-      if (!check.checked) trail(tabs[Math.floor(index / 3)], tabs[j]);
-      show(j * 3);
-    }),
-  );
-  for (let j = 0; j < 3; j++) button(places, '', () => show(index - (index % 3) + j, football && j === 2));
   stage.onclick = () => action.click();
   dialog.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === 'Escape' && map.hidden) {
       e.preventDefault();
-      overview();
+      if (!work.back()) overview();
     }
   };
   dialog.oncancel = (e) => {
     if (map.hidden) {
       e.preventDefault();
-      overview();
+      if (!work.back()) overview();
     }
   };
   check.onchange = update;

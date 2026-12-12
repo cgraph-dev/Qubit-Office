@@ -1,5 +1,5 @@
 import { lounge, venues } from './lounge';
-import { journey, type Routine } from './routes';
+import { journey, floor, type Point, type Routine } from './routes';
 import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
 import { access } from '../../net/access';
@@ -57,9 +57,9 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   const actions = line();
   actions.className = 'town-actions';
   const player = add('small', actions);
-  const keys: Routine[] = ['coffee', 'snack', 'show', 'wash', 'water'];
+  const keys: Routine[] = ['coffee', 'snack', 'show', 'wash', 'water', 'sit'];
   let trip:
-    | { play: ReturnType<typeof journey>; action: Routine; start: number; desk: number; id: string }
+    | { play: ReturnType<typeof journey>; action?: Routine; start: number; desk: number; id: string }
     | undefined;
   const choices = [
     tr('Pausa para café'),
@@ -67,19 +67,24 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     tr('Assistir à ópera'),
     tr('Ir ao banheiro'),
     tr('Beber água'),
+    tr('Sentar-se'),
   ].map((label, i) =>
     btn(actions, label, () => {
-      if (trip && !motion.checked) trail(choices[keys.indexOf(trip.action)], choices[i]);
-      trip = {
-        play: journey([[5, 12, 19][selected], 0], keys[i]),
-        action: keys[i],
-        start: performance.now(),
-        desk: selected,
-        id: here().desks[selected],
-      };
-      draw();
+      if (trip?.action && !motion.checked) trail(choices[keys.indexOf(trip.action)], choices[i]);
+      startTrip(keys[i]);
     }),
   );
+  function startTrip(target: Routine | Point) {
+    if (actions.hidden || choices[0].disabled) return;
+    trip = {
+      play: journey([[5, 12, 19][selected], 0], target),
+      action: typeof target === 'string' ? target : undefined,
+      start: performance.now(),
+      desk: selected,
+      id: here().desks[selected],
+    };
+    draw();
+  }
   const row = line(),
     buttons = desks.map((_, i) =>
       btn(row, '', () => {
@@ -125,6 +130,30 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     if (!composer.prepareDraft(a.id, text))
       saved.textContent = tr('Verifique o rascunho existente ou reduza o texto.');
   });
+  const deskView = document.createElement('div');
+  deskView.className = 'town-desk-ui';
+  deskView.hidden = true;
+  const closeDesk = btn(deskView, '← ' + tr('Voltar à sala'), back);
+  for (const el of [...root.children]) if (el !== stage && el !== actions) deskView.append(el);
+  const scene = add('div');
+  scene.className = 'town-room';
+  scene.append(stage, actions);
+  const toolbar = add('div', scene);
+  toolbar.className = 'town-room-tools';
+  const inspect = btn(toolbar, tr('Mesas de trabalho'), () => {
+    scene.hidden = true;
+    deskView.hidden = false;
+    closeDesk.focus();
+  });
+  toolbar.append(actions);
+  root.append(deskView);
+  function back() {
+    if (deskView.hidden) return false;
+    deskView.hidden = true;
+    scene.hidden = false;
+    inspect.focus({ preventScroll: true });
+    return true;
+  }
   let place = '',
     selected = 0,
     page = 0,
@@ -297,15 +326,27 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     refresh();
   };
   stage.onclick = (e) => {
-    const x = (e.offsetX * 384) / stage.clientWidth,
-      y = (e.offsetY * stage.height) / stage.clientHeight;
+    const scale = Math.min(stage.clientWidth / stage.width, stage.clientHeight / stage.height);
+    const x = (e.offsetX - stage.clientWidth / 2) / scale + stage.width / 2,
+      y = (e.offsetY - stage.clientHeight / 2) / scale + stage.height / 2;
+    if (x < 0 || x >= stage.width || y < 0 || y >= stage.height) return;
     if (y >= 160) {
-      const i = x < 128 ? (x >= 88 ? 1 : 0) : x < 280 ? 2 : y >= 266 ? 4 : 3;
-      if (!choices[i].hidden) choices[i].click();
+      const col = Math.floor(x / 16),
+        row = Math.floor((y - 160) / 16);
+      if (floor.walkable(col, row)) startTrip([col, row]);
+      else if (col === 2 && row === 7) choices[5].click();
+      else if (row === 3 && col === 4) choices[0].click();
+      else if (row === 3 && (col === 5 || col === 6)) choices[1].click();
+      else if (col >= 9 && col <= 16 && row >= 2 && !choices[2].hidden) choices[2].click();
+      else if (col >= 18 && row >= 2 && row <= 3) choices[3].click();
+      else if (col === 22 && row === 8) choices[4].click();
       return;
     }
     const i = desks.findIndex((d) => x >= d - 12 && x < d + 76);
-    if (i >= 0 && y >= 42 && y < 117) buttons[i].click();
+    if (i >= 0 && y >= 42 && y < 117) {
+      buttons[i].click();
+      inspect.click();
+    }
   };
   create.onsubmit = (e) => {
     e.preventDefault();
@@ -337,6 +378,8 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     if (root.hidden) return;
     trip = undefined;
     root.hidden = true;
+    scene.hidden = false;
+    deskView.hidden = true;
     clearTimeout(timer);
     composer.render(undefined);
   }
@@ -346,6 +389,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   });
   return {
     hide,
+    back,
     show(id: string, label: string) {
       place = id;
       title.textContent = label;

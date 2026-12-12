@@ -28,6 +28,9 @@ const { chromium } = require('playwright-core');
       await p.goto(process.argv[2] || 'http://127.0.0.1:4747/?mock=1&city=1', {
         waitUntil: 'domcontentloaded',
       });
+      await p.addLocatorHandler(p.locator('.ui-world-popup[open]'), async () => p.keyboard.press('Escape'));
+      const full = async (scene) =>
+        assert.deepEqual(await scene.boundingBox(), { x: 0, y: 0, width, height });
       let d = p.locator('dialog.town:not(.subway)'),
         map = d.locator('.town-map'),
         sites = map.locator('button[data-place]');
@@ -44,10 +47,13 @@ const { chromium } = require('playwright-core');
         const id = await place.getAttribute('data-place');
         if (id === 'station') {
           await p.locator('dialog.subway[open]').waitFor();
+          await full(p.locator('dialog.subway[open]'));
           await p.keyboard.press('Escape');
           await p.locator('dialog.subway[open]').waitFor({ state: 'hidden' });
           continue;
         }
+        await full(d);
+        assert(!(await map.isVisible()));
         if (
           [
             'beach',
@@ -73,10 +79,38 @@ const { chromium } = require('playwright-core');
         } else {
           await d.locator('.town-work').waitFor();
           assert.equal(await d.locator('.town-work strong').textContent(), name);
-          if ((await place.getAttribute('data-place')) === 'hotel')
+          const desk = d.locator('.town-desk-ui');
+          assert(!(await desk.isVisible()));
+          if (id === 'hotel') {
+            const room = d.locator('.town-room canvas');
+            const r = await room.boundingBox();
+            const k = Math.min(r.width / 384, r.height / 336);
+            const clickAt = (x, y) =>
+              p.mouse.click(r.x + r.width / 2 + (x - 192) * k, r.y + r.height / 2 + (y - 168) * k);
+            await clickAt(40, 280);
+            await d
+              .locator('.town-room-tools .town-actions button')
+              .last()
+              .filter({ visible: true })
+              .waitFor();
+            assert.equal(
+              await d.locator('.town-room-tools .town-actions button').last().getAttribute('aria-pressed'),
+              'true',
+            );
+            await clickAt(187, 84);
+            await desk.waitFor();
+            assert(!(await room.isVisible()));
+            await p.keyboard.press('Escape');
+            await room.waitFor();
+            await d.locator('.town-room-tools > button').click();
+            await desk.locator(':scope > button').first().click();
+            await room.waitFor();
+          }
+          if (id === 'hotel')
             assert.equal(await d.locator('.town-work select').first().locator('option').count(), 3);
         }
-        await p.keyboard.press('Escape');
+        if (i % 2) await d.locator('[data-city-back]').click();
+        else await p.keyboard.press('Escape');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el));
       }
@@ -98,11 +132,18 @@ const { chromium } = require('playwright-core');
         await transit.selectOption('switch');
         assert.deepEqual(png, []);
       }
+      await map.locator('.town-tools button').nth(1).click();
+      await map.locator('select').last().selectOption('snow');
+      const terrain = map.locator('.town-terrain');
+      const camera = await terrain.boundingBox();
       await map.locator('[data-place=tower]').click();
       await d.waitFor({ state: 'detached' });
       if (await p.locator('.ui-world-popup[open]').count()) await p.keyboard.press('Escape');
       await p.locator('.ui-btn-town').click();
       await map.waitFor();
+      await p.waitForFunction(() => document.querySelector('.town-terrain')?.style.transform);
+      assert.deepEqual(await terrain.boundingBox(), camera);
+      assert.equal(await map.locator('select').last().inputValue(), 'snow');
       console.log(width, errors, writes);
       assert(!errors.length && !writes);
       await p.close();

@@ -2,11 +2,14 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "Voltar à cidade": "Retour en ville",
+  "Voltar à sala": "Retour à la salle",
+  "Mesas de trabalho": "Bureaux",
+  "Sentar-se": "S’asseoir",
   "Clima": "Météo",
   "Céu limpo": "Ciel dégagé",
   "Chuva": "Pluie",
   "Neve": "Neige",
-  "Voltar": "Retour",
   "Nível da rua": "Vue de rue",
   "Bairro antigo": "Vieille ville",
   "Cidade portuária": "Ville portuaire",
@@ -18,8 +21,6 @@ export const FR: Readonly<Record<string, string>> = {
   "Regar flores": "Arroser les fleurs",
   "Colher frutas": "Cueillir des fruits",
   "Navegar": "Naviguer",
-  "Litoral": "Côte",
-  "Passeios": "Sorties",
   "Campo de futebol": "Terrain de football",
   "Chutar ao gol": "Tirer au but",
   "Fazenda": "Ferme",
@@ -96,8 +97,6 @@ export const FR: Readonly<Record<string, string>> = {
   "Chamar vaga-lumes": "Attirer les lucioles",
   "Jogar moeda": "Lancer une pièce",
   "Centro urbano": "Centre-ville",
-  "Natureza": "Nature",
-  "Além": "Au-delà",
   "Café da praça": "Café de la place",
   "Praça central": "Place centrale",
   "Quadra de basquete": "Terrain de basket",

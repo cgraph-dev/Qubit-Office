@@ -58,14 +58,31 @@ import { sky } from './sky';
 import { sports } from './sports';
 import { landscape, benches as oldBenches } from './landscape';
 
+// Keep only local camera/visitor state across the live Office handoff.
+const visits = new WeakMap<
+  UiContext,
+  {
+    classic: boolean;
+    zoom: number;
+    cx: number;
+    cy: number;
+    climate: string;
+    labels: boolean;
+    x: number;
+    y: number;
+    dir: Dir;
+    seat?: readonly [number, number];
+  }
+>();
 export function cityMap(
   parent: HTMLDialogElement,
   enter: (id: string, name: string) => void,
   ctx: UiContext,
   quiet: HTMLInputElement,
-  classic = false,
+  classic = visits.get(ctx)?.classic ?? false,
 ) {
   const { width, height, network, lots, directions } = classic ? old : bay;
+  const saved = visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
   const benches = classic ? oldBenches : bay.benches;
   const [homeX, homeY] = lots.tower;
   const map = document.createElement('div');
@@ -100,7 +117,7 @@ export function cityMap(
     });
     b.onclick = () => (id === 'station' ? subway.ride() : enter(id, name));
     b.onfocus = () => {
-      if (b.matches(':focus-visible') && zoom > 1) {
+      if (!b.hasAttribute('data-returning') && b.matches(':focus-visible') && zoom > 1) {
         cx = lots[id][0];
         cy = lots[id][1];
         camera();
@@ -119,10 +136,10 @@ export function cityMap(
     tools.append(b);
     return b;
   }
-  let zoom = 1,
+  let zoom = saved?.zoom ?? 1,
     scale = 1,
-    cx = 640,
-    cy = 432,
+    cx = saved?.cx ?? 640,
+    cy = saved?.cy ?? 432,
     ox = 0,
     oy = 0;
   function camera() {
@@ -233,6 +250,8 @@ export function cityMap(
   climate.add(new Option(tr('Céu limpo'), ''));
   climate.add(new Option(tr('Chuva'), 'rain'));
   climate.add(new Option(tr('Neve'), 'snow'));
+  climate.value = saved?.climate ?? '';
+  world.classList.toggle('labels', !!saved?.labels);
   tools.append(transit, climate);
   const ro = new ResizeObserver(camera);
   ro.observe(map);
@@ -301,9 +320,10 @@ export function cityMap(
   function walker(x: number, y: number, seed: number) {
     return { x, y, seed, route: [] as number[], dir: 'down' as Dir, pause: 0, walk: false };
   }
-  const me = walker(homeX, homeY, 224),
+  const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
-  let seat: readonly [number, number] | undefined;
+  let seat = saved?.seat;
+  if (saved) me.dir = saved.dir;
   function go(x: number, y: number) {
     seat = undefined;
     const p = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), 18);
@@ -527,6 +547,18 @@ export function cityMap(
     map,
     buttons,
     dispose: () => {
+      visits.set(ctx, {
+        classic,
+        zoom,
+        cx,
+        cy,
+        climate: climate.value,
+        labels: world.classList.contains('labels'),
+        x: me.route[0] ?? me.x,
+        y: me.route[1] ?? me.y,
+        dir: me.dir,
+        seat: me.route.length ? undefined : seat,
+      });
       subway.dispose();
       map.remove();
       cancelAnimationFrame(frame);

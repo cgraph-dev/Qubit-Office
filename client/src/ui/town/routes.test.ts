@@ -26,3 +26,12 @@ it('closes the stall before washing hands and always finishes', () => {
     expect(play(30000)).toBeNull();
   }
 });
+it('reaches every clickable floor tile and returns from a seated break', () => {
+  for (let y = 0; y < floor.h; y++)
+    for (let x = 0; x < floor.w; x++) {
+      if (floor.walkable(x, y)) expect(journey([5, 0], [x, y])(60000)).toBeNull();
+    }
+  const play = journey([5, 0], 'sit');
+  expect(play(route([5, 0], [2, 6]).length * 170)).toMatchObject({ pose: 'sit', dir: 'right' });
+  expect(floor.walkable(2, 7)).toBe(false);
+});

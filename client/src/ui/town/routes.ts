@@ -37,10 +37,12 @@ for (const [kind, x, y] of fixtures) {
 }
 // The washroom entrance remains clear even when both stalls are occupied.
 floor.set(22, 1, BLOCKED);
+floor.set(22, 2, BLOCKED); // Sealed corner behind the sink.
 floor.set(12, 1, BLOCKED);
 const path = new PathFinder(floor);
 type Beat = { at: Point; pose: Pose | 'private'; duration: number; dir: Dir };
 export const routines = {
+  sit: [{ at: [2, 6], pose: 'sit', duration: 4200, dir: 'right' }],
   coffee: [
     { at: [4, 4], pose: 'use', duration: 1250, dir: 'up' },
     { at: [3, 6], pose: 'drink', duration: 1900, dir: 'down' },
