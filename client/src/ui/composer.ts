@@ -132,7 +132,7 @@ export class MessageComposer {
     this.mode = mode;
     const ready = mode.kind === 'ready';
     const term = this.variant === 'terminal';
-    this.provider = agent?.provider === 'codex' ? 'codex' : 'claude';
+    this.provider = agent?.provider ?? 'claude';
 
     // Troca de agente (ou a caixa passou a valer/deixou de valer): o conteúdo vem do rascunho guardado.
     const shown = `${key}|${ready}`;
@@ -249,6 +249,7 @@ export class MessageComposer {
     const agentId = this.agentId;
     const raw = this.box.value;
     if (this.mode.kind !== 'ready' || !canSend(raw) || this.states.get(agentId)?.phase === 'sending') return;
+    if (this.provider === 'qubit' && !window.confirm('Assign this task to the selected Qubit agent?')) return;
     this.providers.set(agentId, this.provider);
     this.setState(agentId, { phase: 'sending', at: Date.now() });
     let r: { message: OutboxMessage } | { error: string };

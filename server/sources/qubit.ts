@@ -82,6 +82,11 @@ export class QubitSource implements AgentSource {
     return { status: response.status, data: await response.json() };
   }
 
+  async send(agentId: string, change: unknown): Promise<{ status: number; data: unknown }> {
+    const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/message`, undefined, change);
+    return { status: response.status, data: await response.json() };
+  }
+
   async history(agentId: string): Promise<Activity[]> {
     const seat = this.seatId(agentId);
     const result = await this.request<{ history: { id: string; text: string; at: number }[] }>(`agents/${seat}`);
@@ -108,7 +113,7 @@ export class QubitSource implements AgentSource {
         provider: this.provider,
         status: OFFICE_STATES.has(agent.status) ? agent.status : 'idle' as const,
         activity: undefined,
-        canMessage: false,
+        canMessage: agent.status !== 'offline',
       }));
       const next = JSON.stringify([rooms, agents]);
       const changed = !this.connected || next !== this.previous;

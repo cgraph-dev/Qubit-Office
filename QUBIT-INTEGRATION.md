@@ -90,6 +90,9 @@ unset for this setup.
    same Office. To choose a model, open a Qubit agent, select **Qubit model**,
    choose a provider/model pair or **Use profile default**, then choose
    **Save model** and confirm. The setting applies to that Qubit seat.
+6. To assign work, type a task in the agent drawer and confirm the send. Office
+   reports when Qubit has assigned it to that seat. Check Qubit for execution
+   status and any runtime approvals.
 5. If the dashboard launcher uses a custom port, set Qubit's `office.url` to the same
    local HTTP address as the Office listener. For example, `http://127.0.0.1:4847/`
    pairs with `QUBIT_OFFICE_PORT=4847`.
@@ -100,5 +103,5 @@ cannot be identified, 401 for a wrong token, and 403 for a mismatched profile.
 Check that Qubit is listening and that both service environments contain the same token.
 
 The current connection reads the roster, rooms, activity state, and agent
-history. Qubit agent creation, message and approval actions, and interactive terminals are pending. The implementation and acceptance checklist
+history. Qubit agent creation, interactive terminals, and in-Office runtime approval actions are pending. The implementation and acceptance checklist
 live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.
