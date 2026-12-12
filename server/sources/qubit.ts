@@ -5,7 +5,18 @@ import { requestQubitSocket, type QubitConnection } from './qubit-discovery';
 
 const OFFICE_STATES = new Set(['working', 'waiting', 'idle', 'shell', 'done', 'offline']);
 
-type Roster = { ok: true; profile: string; rooms: RoomInfo[]; agents: AgentInfo[] };
+type ChatSession = {
+  id: string;
+  source: string;
+  model?: string;
+  started_at: number;
+  last_active: number;
+  tool_call_count: number;
+  input_tokens: number;
+  output_tokens: number;
+};
+
+type Roster = { ok: true; profile: string; rooms: RoomInfo[]; agents: AgentInfo[]; sessions?: ChatSession[] };
 
 export class QubitSource implements AgentSource {
   readonly provider = 'qubit' as const;
@@ -89,15 +100,24 @@ export class QubitSource implements AgentSource {
   }
 
   async session(agentId: string): Promise<{ terminalUrl: string | null }> {
-    const result = await this.request<{ profile: string; session_id: string | null }>(
-      `agents/${this.seatId(agentId)}/session`,
-    );
-    if (result.profile !== this.connection?.profile) throw new Error('Unexpected Qubit profile');
-    if (!result.session_id) return { terminalUrl: null };
-    if (!/^office-[a-f0-9]{32}$/.test(result.session_id)) throw new Error('Unexpected Qubit session');
-    const terminal = new URL('/chat', this.connection.address);
-    terminal.searchParams.set('resume', result.session_id);
-    terminal.searchParams.set('profile', result.profile);
+    const connection = this.connection;
+    if (!connection) throw new Error('Qubit bridge unavailable');
+    const chat = this.office.detail(agentId)?.agent;
+    let sessionId: string | null;
+    if (chat?.qubitSession) {
+      sessionId = chat.sessionId;
+    } else {
+      const result = await this.request<{ profile: string; session_id: string | null }>(
+        `agents/${this.seatId(agentId)}/session`,
+      );
+      if (result.profile !== connection.profile) throw new Error('Unexpected Qubit profile');
+      sessionId = result.session_id;
+    }
+    if (!sessionId) return { terminalUrl: null };
+    if (!/^[a-zA-Z0-9._:-]{1,80}$/.test(sessionId)) throw new Error('Unexpected Qubit session');
+    const terminal = new URL('/chat', connection.address);
+    terminal.searchParams.set('resume', sessionId);
+    terminal.searchParams.set('profile', connection.profile);
     return { terminalUrl: terminal.href };
   }
 
@@ -107,6 +127,7 @@ export class QubitSource implements AgentSource {
   }
 
   async history(agentId: string): Promise<Activity[]> {
+    if (this.office.detail(agentId)?.agent.qubitSession) return [];
     const seat = this.seatId(agentId);
     const result = await this.request<{ history: { id: string; text: string; at: number }[] }>(`agents/${seat}`);
     return result.history.map((item) => ({
@@ -143,22 +164,42 @@ export class QubitSource implements AgentSource {
       if (!roster) throw error;
       const prefix = `qubit:${roster.profile}:`;
       const rooms = roster.rooms.map((room) => ({ ...room, id: prefix + room.id }));
-      const agents = roster.agents.map((agent) => ({
+      const accountId = `Qubit · ${roster.profile}`;
+      const agents: AgentInfo[] = roster.agents.map((agent) => ({
         ...agent,
         id: prefix + agent.id,
         roomId: prefix + agent.roomId,
-        account: `Qubit · ${roster.profile}`,
+        account: accountId,
         provider: this.provider,
         status: OFFICE_STATES.has(agent.status) ? agent.status : 'idle' as const,
         activity: undefined,
         canMessage: agent.status !== 'offline',
       }));
+      const chats = (roster.sessions ?? []).filter((row) => /^[a-zA-Z0-9._:-]{1,80}$/.test(row.id));
+      if (chats.length) {
+        const roomId = prefix + 'recent-chats';
+        rooms.push({ id: roomId, name: 'Qubit Chats', path: '', slot: rooms.length, seed: 847, createdAt: 0 });
+        for (const chat of chats) {
+          agents.push({
+            id: prefix + 'chat:' + chat.id, sessionId: chat.id, roomId,
+            provider: 'qubit', qubitSession: true, account: accountId,
+            kind: 'main', name: `Qubit chat · ${chat.id.slice(-8)}`, role: 'Chat session',
+            model: chat.model, look: 'm', status: 'idle', recent: [], tasks: [],
+            startedAt: chat.started_at * 1000, lastEventAt: chat.last_active * 1000,
+            statusSince: chat.last_active * 1000, seed: chat.id.length,
+            stats: { toolCalls: chat.tool_call_count, tokensIn: chat.input_tokens, tokensOut: chat.output_tokens, subagents: 0 },
+          });
+        }
+      }
       const next = JSON.stringify([rooms, agents]);
       const changed = !this.connected || next !== this.previous;
       this.connected = true;
       this.count = agents.length;
       this.previous = next;
-      if (changed) this.office.setQubitRoster(rooms, agents);
+      if (changed) this.office.setQubitRoster(rooms, agents, {
+        id: accountId, provider: 'qubit', short: 'Q', name: 'Qubit',
+        color: '#67d8e6', configDir: roster.profile, sessions: chats.length, usageStatus: 'disabled',
+      });
     } catch (error) {
       if (signal.aborted) return;
       const message = error instanceof Error ? error.message : 'Qubit bridge unavailable';

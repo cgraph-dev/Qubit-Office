@@ -160,6 +160,7 @@ export class HelpDialog {
         ),
         this.usageSection(),
         this.codexSection(),
+        this.qubitSection(),
       ),
     );
     // Clique no fundo (fora do conteúdo) fecha.
@@ -269,6 +270,23 @@ export class HelpDialog {
       h('ul', { class: 'ui-help__list' }, ...CODEX_HELP.map((text) => h('li', {}, ...richText(text)))),
     );
     this.sections.set('codex', el);
+    return el;
+  }
+
+  private qubitSection(): HTMLElement {
+    const el = h('section', { class: 'ui-help__usage', attrs: { 'aria-labelledby': 'ui-help-qubit' } },
+      h('h3', { text: 'Connect Qubit', tabIndex: -1, attrs: { id: 'ui-help-qubit' } }),
+      h('ol', { class: 'ui-help__list' },
+        h('li', {}, h('a', { text: 'Install Qubit',
+          attrs: { href: 'https://github.com/cgraph-dev/Qubit-AIO', target: '_blank', rel: 'noopener noreferrer' } }), ' and start its local dashboard.'),
+        h('li', { text: 'Run Office in Node mode on the same computer and with the same OS user. On Linux and macOS, it finds a newer Qubit dashboard automatically.' }),
+        h('li', { text: 'Send a message from Qubit Chat. Recently active sessions appear in the Qubit Chats room. Office seats appear in their own rooms.' }),
+        h('li', {}, 'For Docker, Windows, or custom profiles, see the ',
+          h('a', { text: 'manual connection instructions',
+            attrs: { href: 'https://github.com/cgraph-dev/Qubit-Office/blob/main/QUBIT-INTEGRATION.md#manual-connection', target: '_blank', rel: 'noopener noreferrer' } }), '.'),
+      ),
+    );
+    this.sections.set('qubit', el);
     return el;
   }
 

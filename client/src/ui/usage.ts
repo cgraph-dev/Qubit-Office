@@ -178,12 +178,14 @@ export function showsUsageAge(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'pr
 export function usageSubtitle(a: Pick<AccountInfo, 'email' | 'plan' | 'configDir' | 'provider'>): string {
   if (a.email) return a.email;
   if (isCodex(a)) return a.plan ? tr('plano {0}', [a.plan]) : 'Codex';
+  if (a.provider === 'qubit') return a.configDir ? `Profile: ${a.configDir}` : '';
   return a.configDir;
 }
 
 /** Mensagem no lugar das barras (estados sem números): [longa, curta]. */
-export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'>): [string, string] {
+export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'provider'> & { configDir?: string }): [string, string] {
   const state = cardState(a);
+  if (a.provider === 'qubit') return a.configDir ? ['Connected to Qubit', 'Connected'] : ['Qubit not connected', 'Not connected'];
   if (state === 'noquota') return [tr('sem cota'), tr('sem cota')];
   if (isCodex(a)) return [tr('sem dados ainda'), tr('sem dados')];
   return [tr('sem dados de uso'), tr('sem dados')];
@@ -201,6 +203,11 @@ export function codexUsageNote(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'p
   return tr('O Codex só grava o uso enquanto alguma sessão roda: estes números são da última leitura ({0}).', [age]);
 }
 
+const QUBIT_SETUP: AccountInfo = {
+  id: 'qubit-setup', short: 'Q', name: 'Qubit', provider: 'qubit',
+  color: '#67d8e6', configDir: '', usageStatus: 'disabled', sessions: 0,
+};
+
 export class UsageCards {
   readonly el: HTMLElement;
   private list: KeyedList<AccountInfo>;
@@ -209,7 +216,7 @@ export class UsageCards {
   constructor(private ctx: UiContext) {
     this.el = h('div', { class: 'ui-usage', role: 'group', attrs: { 'aria-label': tr('Uso por conta') } });
     this.list = new KeyedList<AccountInfo>(this.el, {
-      key: (a) => a.id,
+      key: (a) => a.provider === 'qubit' ? QUBIT_SETUP.id : a.id,
       create: () => this.createCard(),
       update: (el, a) => this.updateCard(el, a),
     });
@@ -218,7 +225,8 @@ export class UsageCards {
   }
 
   render(): void {
-    const accounts = this.ctx.store.snapshot?.accounts ?? [];
+    const observed = this.ctx.store.snapshot?.accounts ?? [];
+    const accounts = observed.some((a) => a.provider === 'qubit') ? observed : [...observed, QUBIT_SETUP];
     this.list.sync(accounts);
     this.el.classList.toggle('is-empty', accounts.length === 0);
     setStyleVar(this.el, '--count', String(accounts.length));
@@ -288,7 +296,10 @@ export class UsageCards {
         class: 'ui-usage-card__how',
         type: 'button',
         title: tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'),
-        on: { click: () => this.ctx.openHelp(howBtn.dataset.help === 'codex' ? 'codex' : 'usage') },
+        on: { click: () => {
+          const section = howBtn.dataset.help;
+          this.ctx.openHelp(section === 'qubit' || section === 'codex' ? section : 'usage');
+        } },
       },
       howLong,
       howShort,
@@ -340,7 +351,7 @@ export class UsageCards {
     updateAccountChip(r.chip, a);
     setStyleVar(card, '--acc', a.color);
     setText(r.name, a.name);
-    updateProviderTag(r.prov, codex ? 'codex' : 'claude', a.name);
+    updateProviderTag(r.prov, a.provider ?? 'claude', a.name);
     setText(r.email, usageSubtitle(a));
     setAttr(card, 'aria-label', tr('{0}{1}: uso do plano', [a.name, codex ? ' (Codex)' : '']));
 
@@ -384,10 +395,11 @@ export class UsageCards {
     setHidden(r.how, state === 'noquota');
     r.msg.classList.toggle('is-noquota', state === 'noquota');
     setTitle(r.msg, state === 'noquota' ? codexUsageNote(a, now) : '');
-    setText(r.howLong, codex ? tr('Como funciona') : tr('Como ativar'));
-    setText(r.howShort, codex ? tr('Saber') : tr('Ativar'));
-    r.how.dataset.help = codex ? 'codex' : 'usage';
-    setTitle(r.how, codex ? tr('Como o uso do Codex chega ao Qubit Office (abre a ajuda em “Codex”)') : tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'));
+    setText(r.howLong, a.provider === 'qubit' ? 'How to connect Qubit' : codex ? tr('Como funciona') : tr('Como ativar'));
+    setText(r.howShort, a.provider === 'qubit' ? 'Connect' : codex ? tr('Saber') : tr('Ativar'));
+    r.how.dataset.help = a.provider === 'qubit' ? 'qubit' : codex ? 'codex' : 'usage';
+    setAttr(r.how, 'aria-label', a.provider === 'qubit' ? 'How to connect Qubit' : null);
+    setTitle(r.how, a.provider === 'qubit' ? 'Open Qubit setup instructions' : codex ? tr('Como o uso do Codex chega ao Qubit Office (abre a ajuda em “Codex”)') : tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'));
     this.updateTip(r, a, state, five, week, now);
   }
 

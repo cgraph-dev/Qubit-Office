@@ -108,6 +108,12 @@ environments, use the manual connection where the Office server can reach Qubit.
    listener to be disabled. Keep the token out of URLs and the repository.
 ### Use Qubit agents in Office
 
+The **Qubit** card in the Office header has a **How to connect Qubit** button,
+including when Qubit is missing or stopped. After connecting, the Qubit account
+also appears in the left sidebar. **Qubit Chats** shows recent interactive
+sessions from the connected profile. Open a chat to return to the original Qubit
+session. Office worker seats use their own rooms and can receive assignments.
+
 1. Open Office and look for the Qubit source, its rooms, and its seated and unassigned agents. Select
    an agent to see activity history from Qubit. Each synced seat has an Office ID
    that includes its owning profile. Claude Code and Codex remain available in the
@@ -136,3 +142,52 @@ history. It opens the native Qubit terminal in a separate tab. Qubit agent
 creation, an embedded interactive terminal, and in-Office runtime approvals
 remain open. The implementation and acceptance checklist
 live in `docs/QUBIT-OFFICE-STANDALONE-PLAN.md` in the Qubit repository.
+
+## Run assigned tasks while Office is closed
+
+Qubit owns the task queue and runs the same native agent as its other entry points.
+The worker uses the running profile's enabled skills, MCP servers, runtime plugins,
+and tools. Provider and tool approvals remain in Qubit. A worker reply moves the
+task to review. Acceptance is a separate step.
+
+Preview only the tasks assigned through the Office composer.
+
+```sh
+qubit office dispatch --office-messages-only --rounds 1 --dry-run
+```
+
+For unattended work on Linux, put a oneshot service and timer in
+`~/.config/systemd/user/`. Set the absolute Qubit CLI path and give the service
+the same Qubit profile, configuration, working directory, and provider environment
+as the dashboard. This example uses a metered provider.
+
+```ini
+# qubit-office-worker.service
+[Unit]
+Description=Process one approved Qubit Office task
+
+[Service]
+Type=oneshot
+ExecStart=/absolute/path/to/qubit office dispatch --office-messages-only --rounds 1 --metered --confirm
+```
+
+```ini
+# qubit-office-worker.timer
+[Unit]
+Description=Check the Qubit Office task queue every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+Unit=qubit-office-worker.service
+
+[Install]
+WantedBy=timers.target
+```
+
+Once you have checked the queue and configured the intended provider and budgets,
+use `systemctl --user daemon-reload` and
+`systemctl --user enable --now qubit-office-worker.timer`. Check runs with
+`journalctl --user -u qubit-office-worker.service`. Disable it with
+`systemctl --user disable --now qubit-office-worker.timer`.
+The host and its user service manager must stay available for work to continue.

@@ -135,6 +135,8 @@ export interface AgentInfo {
   kind: AgentKind;
   /** Ferramenta do agente; ausente = 'claude'. */
   provider?: Provider;
+  /** A discovered interactive Qubit chat, separate from an Office worker seat. */
+  qubitSession?: true;
   /** Para subagentes: id do agente que o disparou. */
   parentId?: string;
   roomId: string;

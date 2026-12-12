@@ -206,6 +206,7 @@ export class Office {
   private last: OfficeSnapshot | null = null;
   private qubitRooms: RoomInfo[] = [];
   private qubitAgents: AgentInfo[] = [];
+  private qubitAccount?: AccountInfo;
   private demo: DemoSimulator | null = null;
   private demoSnap: OfficeSnapshot | null = null;
   private booting = false;
@@ -232,9 +233,10 @@ export class Office {
     this.listeners.forEach((cb) => cb());
   }
 
-  setQubitRoster(rooms: RoomInfo[], agents: AgentInfo[]): void {
+  setQubitRoster(rooms: RoomInfo[], agents: AgentInfo[], account?: AccountInfo): void {
     this.qubitRooms = rooms;
     this.qubitAgents = agents;
+    this.qubitAccount = account;
     this.markDirty();
   }
 
@@ -999,7 +1001,7 @@ export class Office {
       serverTime: now,
       rooms,
       agents: [...real, ...this.qubitAgents, ...demoAgents].map(trim),
-      accounts: [...this.deps.accounts(sessions), ...(this.demoSnap?.accounts ?? [])],
+      accounts: [...this.deps.accounts(sessions), ...(this.qubitAccount ? [this.qubitAccount] : []), ...(this.demoSnap?.accounts ?? [])],
       ...(ptys ? { ptys: ptys.list } : {}),
       meta: {
         demo: this.isDemo(),
