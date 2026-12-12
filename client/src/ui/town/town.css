@@ -1,0 +1,93 @@
+.town {
+  pointer-events: auto;
+  color: var(--ui-text);
+  background: var(--ui-bg-solid);
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 16px;
+  width: min(812px, 96vw);
+  max-height: 94dvh;
+  padding: clamp(10px, 2vw, 20px);
+  font: 500 14px/1.35 system-ui;
+  box-shadow: 0 20px 70px #08091599;
+  overflow: auto;
+}
+.town::backdrop {
+  background: #050812bf;
+}
+.town canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  border-radius: 6px;
+  max-height: 56dvh;
+  object-fit: contain;
+  background: #111522;
+}
+.town :is(header, nav, footer, aside, section) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.town :is(nav, section) {
+  flex-wrap: nowrap;
+}
+.town button {
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  padding: 8px;
+  background: var(--ui-bg-soft);
+  text-align: center;
+  min-height: 36px;
+}
+.town :is(nav, section) button {
+  flex: 1;
+}
+.town button:is(:hover, :focus-visible) {
+  border-color: var(--ui-accent);
+}
+.town nav i {
+  position: absolute;
+  height: 3px;
+  bottom: 0;
+  pointer-events: none;
+}
+.town button[aria-pressed='true'] {
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+}
+.town footer {
+  margin-top: 12px;
+}
+.town footer span {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.town footer button:last-child {
+  background: #ffd082;
+  color: #281f1c;
+  font-weight: 700;
+}
+.town aside {
+  color: var(--ui-muted);
+  margin: 0;
+}
+.town label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 550px) {
+  .town {
+    font-size: 12px;
+  }
+  .town button {
+    padding: 5px;
+  }
+}
+.town canvas {
+  cursor: pointer;
+}
