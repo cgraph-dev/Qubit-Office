@@ -218,6 +218,7 @@ export interface SendState {
   /** Id da mensagem no servidor (depois do 201). */
   id?: string;
   error?: string;
+  runState?: 'scheduled' | 'queued';
   /** Última mudança (epoch ms, relógio da página). */
   at: number;
 }
@@ -244,7 +245,11 @@ export function sendStatusText(s: SendState | undefined, now: number, provider: 
       // Entregue = entrou na sessão ou na fila dela (com o agente ocupado, só entra quando ele terminar o turno). No
       // Codex é sempre a fila: o dono da sessão a consulta a cada ~10 s e só a usa com a sessão ociosa.
       if (now - s.at >= DELIVERED_SHOW_MS) return '';
-      if (provider === 'qubit') return 'Task assigned in Qubit. Waiting for the Office worker.';
+      if (provider === 'qubit') {
+        if (s.runState === 'scheduled') return 'Task sent and submitted to the Office worker.';
+        if (s.runState === 'queued') return 'Task saved in the queue. The Office worker could not start it.';
+        return 'Task assigned in Qubit. Waiting for the Office worker.';
+      }
       return codex
         ? tr('Entregue ✓ na fila da sessão: entra quando o Codex terminar o que está fazendo (até ~10 s)')
         : tr('Entregue ✓ (se o agente estiver ocupado, entra quando ele terminar)');

@@ -813,7 +813,10 @@ export class TerminalPanel implements UiComponent, TerminalControl {
       if (this.tasksEl.open !== this.ctx.prefs.termTasksOpen) this.ctx.updatePrefs({ termTasksOpen: this.tasksEl.open });
     });
     // Esc na caixa devolve o foco à conversa (o próximo fecha o terminal).
-    this.composer = new MessageComposer(ctx, 'terminal', { onEscape: () => this.focusLog() });
+    this.composer = new MessageComposer(ctx, 'terminal', {
+      onEscape: () => this.focusLog(),
+      onRun: (id) => { if (this.id === id) this.qubitTasks.el.open = true; },
+    });
     this.reply = new ReplyCard(() => ctx.invalidate(), this.composer, 'terminal');
 
     this.el = h(

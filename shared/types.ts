@@ -795,6 +795,8 @@ export interface OutboxMessage {
   createdAt: number;
   /** Última mudança de status. */
   updatedAt: number;
+  /** Qubit Office result when the operator also requested execution. */
+  runState?: 'scheduled' | 'queued';
 }
 
 /** Estado do terminal interativo (OfficeSnapshot.meta.pty). */

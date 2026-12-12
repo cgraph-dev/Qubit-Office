@@ -129,6 +129,10 @@ session. Office worker seats use their own rooms and can receive assignments.
    The worker's terminal composer uses the same task assignment flow as the agent panel.
    **Open in Qubit dashboard** opens the saved session in a separate tab.
    Use **Find Qubit session** to refresh that dashboard link after the first turn.
+   Use **Send and run** to send a new prompt and start just that task. The next
+   turn receives the seat's saved conversation. Press Enter to queue it without
+   starting it. If immediate scheduling fails, the delivered task stays in
+   **Office tasks**.
    In the Office terminal, expand **Office tasks** and choose **Run task** to process
    one selected task immediately using Qubit's metered runner. It uses the seat's
    model, existing consent rules and turn budget. The panel shows the resulting

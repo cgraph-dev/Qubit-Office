@@ -59,6 +59,7 @@ export type ComposerVariant = 'drawer' | 'terminal';
 export interface ComposerOptions {
   /** Esc dentro da caixa: para onde vai o foco (padrão: só sai da caixa). */
   onEscape?: () => void;
+  onRun?: (agentId: string) => void;
 }
 
 /** Um anexo esperando o envio: o arquivo, a miniatura (imagem) e a linha dele na lista. */
@@ -87,6 +88,7 @@ export class MessageComposer {
   private row: HTMLElement;
   private box: HTMLTextAreaElement;
   private sendBtn: HTMLButtonElement;
+  private runBtn: HTMLButtonElement;
   private hint: HTMLElement;
   private tip: HTMLElement | null;
   private status: HTMLElement;
@@ -161,6 +163,10 @@ export class MessageComposer {
       },
       term ? '↵' : tr('Enviar'),
     );
+    this.runBtn = h('button', {
+      type: 'button', class: 'ui-btn ui-msg__run', text: 'Send and run', hidden: true,
+      on: { click: () => void this.send(true) },
+    });
     this.dictStatus = h('p', { class: 'ui-msg__status ui-msg__dictation', role: 'status', hidden: true, attrs: { 'aria-live': 'polite' } });
     this.dictate = new DictationButton(
       (t) => this.insertDictated(t.text),
@@ -184,7 +190,7 @@ export class MessageComposer {
     this.tip = term ? null : h('p', { class: 'ui-msg__tip', text: composerTip() });
     // O menu abre para cima, ancorado na linha da caixa.
     const anchor = h('div', { class: 'ui-msg__anchor' }, this.menu, this.row);
-    this.el = h('div', { class: `ui-msg ui-msg--${variant}` }, this.hint, this.fileList, anchor, this.dictStatus, this.status, this.tip);
+    this.el = h('div', { class: `ui-msg ui-msg--${variant}` }, this.hint, this.fileList, anchor, this.runBtn, this.dictStatus, this.status, this.tip);
     // Arrastar para a caixa: só arquivos (um texto arrastado segue o caminho normal do navegador).
     const dragging = (e: DragEvent) => this.mode.kind === 'ready' && !!e.dataTransfer?.types.includes('Files');
     this.el.addEventListener('dragover', (e) => {
@@ -240,6 +246,7 @@ export class MessageComposer {
     setTitle(this.box, ready ? '' : mode.text);
     this.row.classList.toggle('is-disabled', !ready);
     setHidden(this.sendBtn, !ready);
+    setHidden(this.runBtn, !ready || !this.opts.onRun || this.provider !== 'qubit' || store.mock);
     // Consulta em cache (30 s): o Mac pode instalar o Whisper ou parar o auxiliar com a página aberta.
     void dictationAvailable().then((ok) => {
       if (ok === this.canDictate) return;
@@ -485,6 +492,7 @@ export class MessageComposer {
   private syncButton(): void {
     const files = this.attachments.get(this.agentId)?.length ?? 0;
     this.sendBtn.disabled = this.mode.kind !== 'ready' || !canSend(this.box.value, files) || this.states.get(this.agentId)?.phase === 'sending';
+    this.runBtn.disabled = this.sendBtn.disabled;
   }
 
   /** Arquivos colados ou arrastados viram anexos do agente da caixa (os que cabem; o motivo dos outros aparece embaixo). */
@@ -535,12 +543,17 @@ export class MessageComposer {
     this.ctx.invalidate();
   }
 
-  private async send(): Promise<void> {
+  private async send(run = false): Promise<void> {
     const agentId = this.agentId;
     const raw = this.box.value;
     const files = [...(this.attachments.get(agentId) ?? [])];
     if (this.mode.kind !== 'ready' || !canSend(raw, files.length) || this.states.get(agentId)?.phase === 'sending') return;
-    if (this.provider === 'qubit' && !window.confirm('Assign this task to the selected Qubit agent?')) return;
+    if (run && this.runBtn.hidden) return;
+    if (this.provider === 'qubit') {
+      const question = run ? 'Send and run this Qubit task? This can use provider credits.'
+        : 'Assign this task to the selected Qubit agent?';
+      if (!window.confirm(question)) return;
+    }
     this.providers.set(agentId, this.provider);
     this.setState(agentId, { phase: 'sending', at: Date.now() });
     let r: { message: OutboxMessage } | { error: string };
@@ -556,7 +569,7 @@ export class MessageComposer {
         }
         ids.push(up.id);
       }
-      r = failed ? { error: failed } : await this.ctx.store.sendMessage(agentId, messageText(raw), ids);
+      r = failed ? { error: failed } : await this.ctx.store.sendMessage(agentId, messageText(raw), ids, run);
     } catch {
       r = { error: OFFLINE_ERROR };
     }
@@ -576,7 +589,8 @@ export class MessageComposer {
       }
     }
     const m = r.message;
-    this.setState(agentId, { phase: m.status, id: m.id, error: m.error, at: Date.now() });
+    this.setState(agentId, { phase: m.status, id: m.id, error: m.error, runState: m.runState, at: Date.now() });
+    if (run && this.agentId === agentId) this.opts.onRun?.(agentId);
     if (!isSettled(m.status)) this.poll(agentId, m.id, Date.now());
   }
 

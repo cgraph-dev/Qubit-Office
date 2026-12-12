@@ -315,24 +315,26 @@ export class OfficeStore {
    * (agente que não recebe mensagens, fila cheia, acesso que não é local...). Sem conexão com o servidor: lança.
    * No ?mock=1 a entrega é fictícia (o simulador põe a atividade no agente).
    */
-  async sendMessage(agentId: string, text: string, attachments: readonly string[] = []): Promise<{ message: OutboxMessage } | { error: string }> {
+  async sendMessage(agentId: string, text: string, attachments: readonly string[] = [], run = false): Promise<{ message: OutboxMessage } | { error: string }> {
     if (this.mock) return this.mockSend(agentId, text);
     if (this.agent(agentId)?.provider === 'qubit') {
       if (attachments.length) return { error: 'Qubit Office tasks accept text.' };
       const url = `/api/agents/${encodeURIComponent(agentId)}/qubit-message`;
-      const send = (body: { text: string; confirmation_id?: string }) => fetch(url, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      const send = (confirmation_id?: string) => fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, confirmation_id, ...(run ? { run } : {}) }),
       });
-      const stage = await send({ text });
+      const stage = await send();
       const approval = await stage.json().catch(() => ({}));
       if (stage.status !== 409 || typeof approval.confirmation_id !== 'string' || !approval.confirmation_id) {
         return { error: approval.detail || approval.code || 'Qubit could not stage the task' };
       }
-      const result = await send({ text, confirmation_id: approval.confirmation_id });
+      const result = await send(approval.confirmation_id);
       const message = await result.json().catch(() => ({}));
       if (result.status !== 201 || message.ok !== true || message.status !== 'delivered') {
         return { error: message.error || message.detail || message.code || 'Qubit could not assign the task' };
       }
+      if (run && message.runState !== 'scheduled') message.runState = 'queued';
       return { message: { ...message, agentId } };
     }
     const body0 = JSON.stringify({ agentId, text, ...(attachments.length ? { attachments } : {}) });

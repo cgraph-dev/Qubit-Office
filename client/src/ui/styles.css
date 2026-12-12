@@ -11857,3 +11857,7 @@ html.is-replay #world {
   width: 10px;
   height: 10px;
 }
+
+.ui-msg__run {
+  margin-top: 6px;
+}
