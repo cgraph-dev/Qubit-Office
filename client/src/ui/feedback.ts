@@ -193,7 +193,7 @@ export function agentImpact(label: HTMLElement, status: string) {
     });
 }
 
-export function installFeedback(root: HTMLElement) {
+export function installFeedback(root: HTMLElement, play?: (cue: import('../audio/scheduler').InterfaceCue) => void) {
   if (typeof matchMedia === 'undefined' || !root.animate) return;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   function prepare() {
@@ -240,6 +240,7 @@ export function installFeedback(root: HTMLElement) {
     'pointerdown',
     (event) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;
+      if (event.target.matches('select:enabled')) play?.('openList');
       const button = event.target.closest<HTMLElement>('button:not(:disabled):not([data-place]),select:not(:disabled)');
       if (button && !quiet(button)) strike(button, false, true);
     },
@@ -252,7 +253,12 @@ export function installFeedback(root: HTMLElement) {
       const el = event.target.closest<HTMLElement>(
         'button,[role=button],[role=switch],[role=tab],summary,input[type=checkbox],input[type=radio],a[href]',
       );
-      if (!el || quiet(el) || el.matches(':disabled,[aria-disabled=true],[data-place]')) return;
+      if (!el || el.matches(':disabled,[aria-disabled=true],[data-place],[data-cue],[data-challenge]')) {
+        if (el?.matches('[data-cue],[data-challenge]') && !quiet(el)) strike(el);
+        return;
+      }
+      play?.(el.matches('[role=switch],[role=checkbox],input[type=checkbox],.ui-switch,[aria-pressed]') ? 'switch' : 'tap');
+      if (quiet(el)) return;
       prepare();
       strike(el);
       if (el.offsetWidth < 340)
@@ -275,4 +281,13 @@ export function installFeedback(root: HTMLElement) {
     },
     true,
   );
+}
+
+// Screen coordinates keep the hit marker legible at any camera zoom.
+export function cityPulse(surface: HTMLElement, x: number, y: number, success = false) {
+  if (quiet(surface)) return;
+  const fx = effects();
+  fx?.ring(x, y, { rx: success ? 34 : 18, ry: success ? 24 : 9, life: .42, w: 2, col: gold });
+  fx?.kira(x, y - 10, { r: success ? 22 : 10, life: .55, col: '#82f5ed' });
+  if (success) fx?.shards(x, y, { n: 12, speed: 88, dir: -1.57, arc: 3, grav: 120, size: 4, life: .68 });
 }

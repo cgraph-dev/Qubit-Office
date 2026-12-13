@@ -37,7 +37,7 @@ export interface UiContext {
   /** Janela de terminal (definida depois que os painéis existem). */
   terminals?: TerminalRouter;
   readonly world: WorldApi;
-  citySound?(kind: 'door' | 'table' | 'arcade' | 'elevator' | 'keys'): void;
+  citySound?(kind: import('../audio/scheduler').InterfaceCue | 'door' | 'table' | 'arcade' | 'elevator' | 'keys'): void;
   readonly root: HTMLElement;
   readonly prefs: Readonly<UiPrefs>;
   updatePrefs(patch: Partial<UiPrefs>): void;

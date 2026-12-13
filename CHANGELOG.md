@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- Passeio entre o Teatro e a Estação Central, jardins, vaga-lumes no bosque e parque com coreto, lago e patos.
+- Ícones redesenhados, contadores legíveis e ajustes de notificações responsivos.
+- Trilha de caminhada, efeitos de acerto e novos sons para controles, clima e atividades.
 - Partículas de clima menores, sem ampliar gotas e cristais junto com a tela.
 - Menus de destinos e agentes com animação, sem barras de rolagem transitórias nos menus e avisos.
 - Mapa com controles centralizados no celular e nomes espaçados conforme o zoom.

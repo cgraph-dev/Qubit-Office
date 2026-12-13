@@ -56,6 +56,33 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
   }
   const g = o.gain;
   switch (kind) {
+    case 'tap':
+      tone(ac, out, 'triangle', 620, t, 0.075 * g, 0.002, 0.055, 380);
+      return;
+    case 'switch':
+      tone(ac, out, 'sine', 580, t, 0.085 * g, 0.004, 0.095, 870);
+      return;
+    case 'openList':
+      tone(ac, out, 'triangle', 440, t, 0.07 * g, 0.004, 0.08);
+      tone(ac, out, 'sine', 660, t + 0.045, 0.06 * g, 0.003, 0.1);
+      return;
+    case 'waypoint':
+      tone(ac, out, 'sine', 390, t, 0.1 * g, 0.007, 0.15, 620);
+      return;
+    case 'drizzle':
+      for (let i = 0; i < 6; i++)
+        tone(ac, out, 'sine', 880 + 340 * o.rng(), t + i * 0.05, 0.04 * g, 0.002, 0.07, 1520);
+      return;
+    case 'breeze':
+      tone(ac, out, 'sine', 510, t, 0.05 * g, 0.09, 0.32, 695);
+      tone(ac, out, 'sine', 765, t + 0.08, 0.035 * g, 0.07, 0.35, 1040);
+      return;
+    case 'sparkle':
+    case 'reward': {
+      const notes = kind === 'reward' ? [523, 659, 784, 1047] : [1175, 1760];
+      notes.forEach((hz, i) => tone(ac, out, 'sine', hz, t + i * 0.062, 0.075 * g, 0.005, 0.26));
+      return;
+    }
     case 'chime':
       // sino suave: duas parciais e uma terceira nota logo depois, com decaimento longo
       tone(ac, out, 'sine', 880, t, 0.16 * g, 0.012, 1.1);

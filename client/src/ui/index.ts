@@ -331,7 +331,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
 
   root.classList.add('ui-root');
   root.append(topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, projectCity.el, help.el, renamer.el, live, splash.el);
-  installFeedback(root);
+  installFeedback(root, ctx.citySound);
   area = new FreeArea(world, { root, topbar: topbar.el, sidebar: sidebar.el, drawer: drawer.el, feed: feed.el }, () => ({
     sidebar: panels.sidebar,
     feed: panels.feed,

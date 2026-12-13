@@ -5,11 +5,14 @@ import type { SoundCueKind } from '../world/api';
 /** Categorias que o usuário liga/desliga nas configurações. */
 export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social' | 'street';
 /** Sons: o sino de "precisa de você", o estalo de tarefa concluída e os do ambiente. */
-export type SoundKind = 'chime' | 'pop' | SoundCueKind;
+export type InterfaceCue = 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward';
+export type SoundKind = InterfaceCue | 'chime' | 'pop' | SoundCueKind;
 
 export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social', 'street'];
 
 export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
+  tap: 'keys', switch: 'keys', openList: 'keys', waypoint: 'social',
+  sparkle: 'social', drizzle: 'street', breeze: 'street', reward: 'social',
   chime: 'alerts',
   pop: 'alerts',
   keys: 'keys',
@@ -23,6 +26,8 @@ export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
 
 /** Intervalo mínimo (ms) entre dois sons do mesmo canal. */
 export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
+  tap: 100, switch: 130, openList: 160, waypoint: 220,
+  sparkle: 400, drizzle: 500, breeze: 500, reward: 400,
   chime: 1_200,
   pop: 1_200,
   keys: 600,
@@ -36,6 +41,8 @@ export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
 
 /** O sino e o estalo dividem o mesmo canal (um não atropela o outro). */
 const CHANNEL: Readonly<Record<SoundKind, string>> = {
+  tap: 'ui', switch: 'ui', openList: 'menu', waypoint: 'path',
+  sparkle: 'sparkle', drizzle: 'weather', breeze: 'weather', reward: 'reward',
   chime: 'alerts',
   pop: 'alerts',
   keys: 'keys',

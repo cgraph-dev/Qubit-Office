@@ -1,3 +1,4 @@
+import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors, outdoorsScene } from './outdoors';
 import { cityLight, weather } from './weather';
@@ -319,6 +320,10 @@ export function cityMap(
   climate.add(new Option(tr('Neve'), 'snow'));
   climate.add(new Option(tr('Vaga-lumes'), 'fireflies'));
   climate.add(new Option(tr('Folhas de outono'), 'leaves'));
+  climate.onchange = () => {
+    ctx.citySound?.(climate.value === 'rain' ? 'drizzle' : climate.value === 'leaves' ? 'breeze'
+      : climate.value ? 'sparkle' : 'switch');
+  };
   climate.value = saved?.climate ?? '';
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));
@@ -418,9 +423,16 @@ export function cityMap(
     if (!person) return;
     focusAt(person.x, person.y);
     follow.value = id;
+    ctx.citySound?.('sparkle');
+    pulseAt(person.x, person.y);
   };
   let seat = saved?.seat;
   if (saved) me.dir = saved.dir;
+  function pulseAt(x: number, y: number) {
+    if (quiet.checked) return;
+    const rect = world.getBoundingClientRect();
+    cityPulse(canvas, rect.left + x * scale, rect.top + y * scale);
+  }
   function go(x: number, y: number) {
     follow.value = '';
     seat = undefined;
@@ -430,6 +442,10 @@ export function cityMap(
       b = me.route[1] ?? me.y;
     const path = directions(a, b, p.x * 8, p.y * 8);
     me.route = [a, b, ...path];
+    if (path.length) {
+      ctx.citySound?.('waypoint');
+      pulseAt(path[path.length - 2], path[path.length - 1]);
+    }
   }
   world.addEventListener(
     'click',
@@ -505,6 +521,24 @@ export function cityMap(
     }
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, [me, ...people.values(), ...crowd.values()]);
     terrain(c, clock);
+    // Mark only the actual route returned by the pedestrian network.
+    if (me.route.length && !quiet.checked) {
+      c.save();
+      c.beginPath();
+      c.moveTo(me.x, me.y);
+      for (let i = 0; i < me.route.length; i += 2) c.lineTo(me.route[i], me.route[i + 1]);
+      const unit = Math.min(7, 1 / scale);
+      c.lineCap = 'round';
+      c.setLineDash([unit, 7 * unit]);
+      c.lineDashOffset = -((clock * 16) % 8) * unit;
+      c.lineWidth = 4 * unit;
+      c.strokeStyle = '#281335a6';
+      c.stroke();
+      c.lineWidth = 2 * unit;
+      c.strokeStyle = '#ffe381';
+      c.stroke();
+      c.restore();
+    }
 
     const agents = ctx.store.replaying
       ? []

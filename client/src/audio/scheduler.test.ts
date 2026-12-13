@@ -104,3 +104,15 @@ describe('agendador de sons', () => {
     expect(sanitizeSoundSettings({ volume: 9 }).volume).toBe(1);
   });
 });
+
+it('respects muted categories, hidden tabs and shared weather cooldowns', () => {
+  const muted = on({ keys: false, social: false, street: false });
+  for (const cue of ['tap', 'switch', 'openList', 'waypoint', 'sparkle', 'drizzle', 'breeze', 'reward'] as const) {
+    expect(muted.decide(cue, 1000)).toBeNull();
+    expect(on({ street: true }).decide(cue, 1000, { hidden: true })).toBeNull();
+  }
+  const enabled = on({ street: true });
+  expect(enabled.decide('drizzle', 1000)).toBeGreaterThan(0);
+  expect(enabled.decide('breeze', 1100)).toBeNull();
+  expect(enabled.decide('breeze', 1600)).toBeGreaterThan(0);
+});

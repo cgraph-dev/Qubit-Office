@@ -1,3 +1,4 @@
+import { cityPulse } from '../feedback';
 import { officeBlock } from './block';
 import { encounters } from './encounter';
 import { district } from './skyline';
@@ -136,7 +137,13 @@ function openHarbor(ctx: UiContext) {
       lastHit = 0;
     } else if (now - lastHit >= 300) {
       lastHit = now;
-      score = timing((now - challengeStart) / 1000, check.checked).hit ? score + 1 : Math.max(0, score - 1);
+      const hit = timing((now - challengeStart) / 1000, check.checked).hit;
+      score = hit ? score + 1 : Math.max(0, score - 1);
+      ctx.citySound?.(score === 3 ? 'reward' : hit ? 'sparkle' : 'tap');
+      if (hit && !check.checked) {
+        const rect = stage.getBoundingClientRect();
+        cityPulse(stage, rect.left + rect.width / 2, rect.top + rect.height / 2, score === 3);
+      }
     }
     update();
   });
