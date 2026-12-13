@@ -1,5 +1,9 @@
 # Qubit City • implementation checklist
 
+## Regional design
+
+- [ ] Follow the [four-region exterior plan](REGIONS.md). Preserve the current layout and keep the centre connected to all four areas.
+
 ## Outdoor review · December 13
 
 - [x] Project the ground at 0.86 and keep people upright. Draw basketball and football directly at viewport resolution. Check both benches, both baskets and swimmer head clearance at street zoom. Check notification edge clearance on desktop and phone.
