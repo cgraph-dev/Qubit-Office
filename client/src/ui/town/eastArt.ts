@@ -289,9 +289,220 @@ function block(c: C, neon: boolean) {
   }
 }
 
+function estate(c: C) {
+  const { box, panel, shape, glass, entry, roof } = brushes(c);
+  const gold = '#edb954',
+    marble = '#f9ebce',
+    blue = '#214366';
+  // Terrace, swimming pool and private mooring cut into the east side.
+  panel(7, 32, 210, 66, '#c7a275', '#916757');
+  for (let y = 34; y < 97; y += 5)
+    for (let x = 8; x < 215; x += 8) box(x, y, 7.6, 4.6, (x + y) % 3 ? '#e7c89a' : '#f5dbad');
+  panel(17, 63, 69, 29, marble);
+  panel(20, 66, 63, 23, '#26b9be', '#166494');
+  box(22, 70, 59, 17, '#53dfd4');
+  for (const x of [25, 31]) {
+    panel(x, 62, 3, 13, marble);
+    box(x, 62, 3, 2, ivory);
+  }
+  for (const y of [71, 74]) box(27, y, 5, 1, marble);
+  box(144, 64, 76, 30, '#177c9d');
+  box(145, 65, 75, 27, '#199fb5');
+  for (let i = 0; i < 17; i++) {
+    box(144 + i * 4, 59, 3.8, 7, '#ad714c');
+    box(144 + i * 4, 60, 1, 6, '#e5ad6a');
+  }
+  for (const x of [147, 181, 205]) panel(x, 56, 4, 11, '#ffcb83');
+  // Twin galleries, shaded windows and copper-green hipped roofs.
+  for (const x of [33, 137]) {
+    panel(x, 27, 54, 32, '#d79865');
+    roof(x - 4, 9, 62, 17, '#247071');
+    for (let i = 0; i < 3; i++) {
+      const a = x + 4 + i * 16;
+      glass(a, 31, 14, 22, i === 1);
+      panel(a - 2, 30, 4, 28, marble, '#af835c');
+      box(a - 3, 30, 6, 2, ivory);
+      box(a - 3, 55, 6, 2, ivory);
+      box(a + 2, 43, 12, 1, blue);
+    }
+    panel(x - 3, 56, 60, 4, marble);
+  }
+  panel(81, 22, 62, 46, '#bb8058');
+  for (let i = 0; i < 4; i++) glass(84 + i * 14, 28, 14, 27, i === 1 || i === 2);
+  entry(112, 67, '#8a5336');
+  panel(80, 20, 64, 6, gold);
+  shape(ink, 77, 22, 112, 1, 147, 22);
+  shape(marble, 81, 21, 112, 3, 143, 21);
+  shape('#976047', 89, 19, 112, 6, 135, 19);
+  shape(gold, 103, 12, 109, 15, 112, 9, 115, 15, 121, 12, 118, 18, 106, 18);
+  for (const x of [82, 94, 125, 137]) {
+    panel(x, 25, 6, 42, marble, '#8c674e');
+    box(x + 3, 27, 1, 37, '#d6b283');
+    for (const y of [25, 63]) panel(x - 2, y, 10, 5, marble, '#8c674e');
+  }
+  for (let i = 0; i < 4; i++) {
+    box(80 - i * 2, 68 + i * 2, 64 + i * 4, 2, '#94745e');
+    box(80 - i * 2, 68 + i * 2, 64 + i * 4, 1, marble);
+  }
+  for (const x of [90, 129]) {
+    panel(x, 80, 6, 8, '#ce7241');
+    for (let i = 0; i < 3; i++) {
+      panel(x - 3 + i, 75 - i * 4, 12 - i * 2, 8, '#347450', '#194d41');
+      box(x - 1 + i, 76 - i * 4, 6 - i, 2, '#92c451');
+    }
+  }
+  // Oblong driveway remains clear through the wrought iron gate.
+  for (const x of [6, 131]) {
+    panel(x, 91, 87, 9, blue);
+    for (let j = 0; j < 21; j++) box(x + 2 + j * 4, 92, 1, 7, gold);
+    for (const a of [x, x + 82]) {
+      panel(a - 1, 87, 8, 15, marble);
+      panel(a, 83, 6, 6, gold);
+      box(a + 1, 84, 3, 3, ivory);
+    }
+  }
+  panel(99, 76, 26, 30, '#be8860', '#855947');
+  box(101, 77, 22, 28, '#edc28a');
+  for (const y of [81, 87, 93, 99]) box(101, y, 22, 1, '#c79660');
+  for (const x of [18, 206]) {
+    const d = x === 18 ? 1 : -1;
+    shape('#583535', x - 3, 58, x + d * 4 - 2, 25, x + d * 4 + 2, 25, x + 3, 58);
+    for (let i = 0; i < 7; i++) box(x + d * i * 0.6 - 2, 55 - i * 4, 4, 2, '#c98750');
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 3; j++) {
+        const a = x + d * 4,
+          b = 26,
+          distance = side * (15 - 3 * j);
+        shape(
+          '#145747',
+          a,
+          b,
+          a + distance * 0.5,
+          b - 12 + j * 8,
+          a + distance,
+          b - 10 + j * 10,
+          a + distance,
+          b - 3 + j * 10,
+          a + distance * 0.48,
+          b - 6 + j * 8,
+        );
+        shape(
+          j === 1 ? '#5ea841' : '#89c851',
+          a,
+          b,
+          a + distance * 0.5,
+          b - 12 + j * 8,
+          a + distance,
+          b - 10 + j * 10,
+          a + distance * 0.5,
+          b - 9 + j * 8,
+        );
+      }
+    }
+  }
+}
+
+function alley(c: C) {
+  const { box, panel, shape, roof, vent, glass, entry, crate } = brushes(c);
+  const gold = '#ffbe56';
+  panel(4, 26, 128, 62, '#794043');
+  for (let j = 0; j < 14; j++)
+    for (let i = 0; i < 13; i++)
+      box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#9c5050' : '#b05a4a');
+  roof(1, 9, 134, 14, '#5e5967');
+  vent(17, 10);
+  vent(97, 10);
+  panel(119, 1, 6, 15, '#696a78');
+  panel(117, 1, 10, 4, '#afb4bf');
+  for (const x of [9, 28, 91, 110]) glass(x, 29, 15, 16, x === 28);
+  panel(4, 49, 128, 6, '#254056');
+  panel(9, 56, 40, 29, '#253451');
+  for (const x of [13, 25, 37]) {
+    panel(x, 65, 8, 10, '#92518c');
+    box(x + 1, 66, 6, 2, gold);
+  }
+  for (let i = 0; i < 9; i++) box(12 + i * 4, 57, 1, 27, '#817285');
+  panel(8, 78, 42, 7, '#435567');
+  entry(68, 88, '#524260');
+  panel(50, 27, 36, 28, '#181936', '#fc5596');
+  // Three-ball pawnbroker emblem, hung from bright brass branches.
+  box(67, 30, 2, 18, gold);
+  box(57, 34, 22, 2, gold);
+  for (const x of [58, 68, 78]) {
+    const y = x === 68 ? 46 : 41;
+    box(x - 1, 35, 2, y - 35, gold);
+    panel(x - 4, y - 3, 9, 7, '#e19635', gold);
+    box(x - 2, y - 2, 3, 2, ivory);
+  }
+  panel(87, 56, 39, 30, '#404052');
+  for (let i = 0; i < 9; i++) box(88, 58 + i * 3, 37, 1, '#696277');
+  shape(
+    '#28e1c4',
+    89,
+    68,
+    100,
+    61,
+    97,
+    70,
+    110,
+    59,
+    106,
+    67,
+    119,
+    63,
+    108,
+    76,
+    109,
+    70,
+    99,
+    77,
+    99,
+    73,
+    91,
+    76,
+  );
+  shape('#ee4688', 96, 65, 101, 68, 110, 63, 105, 71, 116, 69, 100, 78, 103, 71);
+  for (const x of [89, 92, 112]) box(x, 61 + (x % 6), 2, 2, ivory);
+  crate(107, 80);
+  crate(120, 79);
+  crate(117, 69);
+  panel(2, 73, 21, 15, '#31605b');
+  panel(1, 72, 23, 4, '#608071');
+  for (const x of [5, 11, 17]) box(x, 77, 2, 9, '#27424c');
+  for (const x of [31, 36, 90, 95]) box(x, 88 + (x % 3), 4, 2, '#c9b698');
+}
+
+function yacht(c: C, t: number) {
+  const { box, shape } = brushes(c);
+  for (let i = 0; i < 12; i++) {
+    const x = 27 + ((i * 17) % 47) + Math.sin(t * 2 + i) * 3;
+    box(x, 69 + ((i * 7) % 17), 4 + (i % 3), 1, '#ecffffab');
+    box(x + 126, 87 + (i % 5), 5, 1, '#ccfff7bb');
+  }
+  c.save();
+  c.translate(181, 81 + Math.sin(2 * t));
+  shape('#165578', -28, 0, 31, 0, 18, 9, -23, 9);
+  shape('#fffcdf', -26, -1, 30, -1, 18, 6, -23, 6);
+  shape('#f6f7ee', -20, -1, -16, -11, 5, -11, 17, -1);
+  shape('#214366', -16, -9, 4, -9, 12, -3, -18, -3);
+  for (const x of [-14, -6, 2]) box(x, -9, 1, 6, ivory);
+  for (let i = 0; i < 6; i++) box(-16 + i * 6, 1, 3, 2, '#214366');
+  box(-19, -12, 27, 2, '#f5eecc');
+  box(-7, -17, 1, 6, ink);
+  box(-12, -17, 6, 2, '#ff6441');
+  c.restore();
+}
+
 function motion(c: C, id: string, t: number) {
   const { box, panel, shape } = brushes(c);
-  if (id === 'airport') {
+  if (id === 'island') {
+    yacht(c, t);
+  } else if (id === 'vice') {
+    const glow = Math.cos(t * 3) > 0.91 ? '#643a63' : '#ff699f';
+    box(6, 51, 43, 1, glow);
+    box(87, 51, 43, 1, glow);
+    for (let i = 0; i < 10; i++) box(53 + i * 3, 54, 2, 1, (i + Math.floor(t * 4)) % 3 ? '#ff8b67' : ivory);
+  } else if (id === 'airport') {
     for (let i = 0; i < 22; i++)
       box(11 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     c.save();
@@ -339,8 +550,17 @@ function motion(c: C, id: string, t: number) {
 }
 
 export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number) {
-  const width = id === 'airport' ? 340 : 148;
-  const height = id === 'airport' ? 122 : id === 'base' || id === 'trailers' ? 128 : 150;
+  const width = id === 'island' ? 224 : id === 'vice' ? 136 : id === 'airport' ? 340 : 148;
+  const height =
+    id === 'island'
+      ? 108
+      : id === 'vice'
+        ? 94
+        : id === 'airport'
+          ? 122
+          : id === 'base' || id === 'trailers'
+            ? 128
+            : 150;
   let sprite = walls.get(id);
   if (!sprite) {
     sprite = document.createElement('canvas');
@@ -349,6 +569,12 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     const g = sprite.getContext('2d')!;
     g.scale(3, 3);
     switch (id) {
+      case 'island':
+        estate(g);
+        break;
+      case 'vice':
+        alley(g);
+        break;
       case 'airport':
         terminal(g);
         break;
@@ -375,5 +601,5 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.restore();
 }
 
-const easternSites = new Set(['airport', 'base', 'trailers', 'borough', 'redstreet']);
+const easternSites = new Set(['airport', 'base', 'trailers', 'borough', 'redstreet', 'island', 'vice']);
 export const isEast = (id: string) => easternSites.has(id);
