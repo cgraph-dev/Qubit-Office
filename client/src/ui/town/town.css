@@ -491,16 +491,13 @@
   background: #ffd47d;
   color: #232636;
 }
-/* Use the space alongside the activity feed before covering a city lot. */
+/* The desktop feed can be much taller than the free corner alongside
+   it. Measure from the city edge so a stack never straddles the toolbar. */
 .ui-root:has(> .town.overview[open]) .ui-toasts {
-  bottom: calc(var(--toast-bottom, var(--free-bottom)) + 74px);
-  max-height: min(392px, 49dvh);
-  overflow: auto;
-}
-@media (max-width:600px) {
-  .ui-root:has(> .town.overview[open]) .ui-toasts {
-    bottom: calc(var(--toast-bottom, var(--free-bottom)) + 112px);
-  }
+  --town-clearance: calc(var(--free-bottom) + var(--town-tools-height, 96px) + 22px);
+  bottom: var(--town-clearance);
+  max-width: calc(100vw - 16px);
+  max-height: min(392px, max(124px, 100dvh - var(--town-clearance) - var(--free-top)));
 }
 .town-terrain canvas {
   background: transparent;

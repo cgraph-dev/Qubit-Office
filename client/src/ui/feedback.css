@@ -602,7 +602,6 @@ body .city-flare {
 }
 .ui-root .ui-toast__text { overflow-wrap:anywhere }
 .ui-root .ui-toast__answer, .ui-root .ui-toast__close { flex:none }
-.ui-root:has(> .town.overview[open]) .ui-toasts { max-height: min(392px, 49dvh); max-width:calc(100vw - 16px) }
 @media (prefers-reduced-motion: no-preference) {
   .ui-root .ui-toast:not(.is-bump) { animation-name: notice-entry }
   .ui-root .ui-toast--alert:not(.is-bump) { animation-name: notice-entry, ui-toast-alert }

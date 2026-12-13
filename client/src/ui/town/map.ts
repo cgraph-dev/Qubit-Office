@@ -512,7 +512,12 @@ export function cityMap(
       );
       camera();
     }).dataset.ridge = '';
-  const ro = new ResizeObserver(camera);
+  const ro = new ResizeObserver(() => {
+    // The toolbar wraps independently of the viewport when the drawer opens.
+    if (tools.offsetHeight)
+      parent.closest<HTMLElement>('.ui-root')?.style.setProperty('--town-tools-height', tools.offsetHeight + 'px');
+    camera();
+  });
   ro.observe(map);
   ro.observe(tools);
   map.onwheel = (e) => {
@@ -1560,6 +1565,7 @@ export function cityMap(
       cancelAnimationFrame(wheel);
       cancelAnimationFrame(captionFrame);
       ro.disconnect();
+      parent.closest<HTMLElement>('.ui-root')?.style.removeProperty('--town-tools-height');
       parent.removeEventListener('keydown', key);
     },
   };
