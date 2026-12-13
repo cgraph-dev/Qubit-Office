@@ -51,6 +51,7 @@ export const routines = {
     { at: [19, 4], pose: 'private', duration: 2400, dir: 'up' },
     { at: [22, 4], pose: 'use', duration: 1600, dir: 'up' },
   ],
+  service: [{ at: [12, 5], pose: 'use', duration: 4000, dir: 'up' }],
   show: [{ at: [12, 7], pose: 'stand', duration: 3200, dir: 'up' }],
   snack: [
     { at: [6, 4], pose: 'use', duration: 1000, dir: 'up' },

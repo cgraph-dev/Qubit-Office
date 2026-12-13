@@ -1,3 +1,4 @@
+import { serviceCue } from './serviceBay';
 import type { AgentInfo } from '../../../../shared/types';
 import { roomView } from './roomView';
 import { lounge } from './lounge';
@@ -328,7 +329,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     );
     if (!actions.hidden) {
       const guests = visitors().filter((guest) => !agents.some((desk) => desk?.id === guest.id));
-      lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a, theme, guests);
+      lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a, theme, guests, keys[2] === 'service');
     }
   }
   function enter() {
@@ -337,7 +338,9 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     if (site) theme = site;
     actions.hidden = !site;
     choices[2].hidden = ['hotel', 'restaurant', 'cafe'].includes(place);
-    choices[2].textContent =
+    const service = list.value === place + ':0' ? serviceCue(place, catalog) : undefined;
+    keys[2] = service ? 'service' : 'show';
+    choices[2].textContent = service ? service[5] :
       place === 'cinema'
         ? tr('Cinema')
         : place === 'theatre'
@@ -370,7 +373,8 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     if (y >= 160) {
       const col = Math.floor(x / 16),
         row = Math.floor((y - 160) / 16);
-      if (floor.walkable(col, row)) startTrip([col, row]);
+      if (keys[2] === 'service' && col >= 9 && col <= 16 && y >= 180 && y < 240) choices[2].click();
+      else if (floor.walkable(col, row)) startTrip([col, row]);
       else if (col === 2 && row === 7) choices[5].click();
       else if (row === 3 && col === 4) choices[0].click();
       else if (row === 3 && (col === 5 || col === 6)) choices[1].click();

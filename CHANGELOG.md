@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Hospital, mercado, escola, aeroporto e estúdio abrem no local de trabalho. Clique no equipamento central para executar a atividade e voltar à mesa. As outras opções ficam em Explorar.
 - Trilha da serra com dois acessos à cidade, ponte de madeira, fogueira animada e quatro bancos para conversas. Agentes em fila mantêm distância nas curvas.
 - Rotas a pé respeitam o desenho das pistas e curvas. Quatro travessias, trilha costeira dos jardins e três bancos. Câmera mais próxima, janelas floridas, pisos por ambiente e diálogos locais.
 - Painel local de visitantes e mesas. As atividades deixam de convocar agentes de outros locais. Simulações opcionais de consentimento e apoio na seção Vida social.

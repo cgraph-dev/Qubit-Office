@@ -1,3 +1,4 @@
+import { isService } from './serviceBay';
 import { exchange } from './dialogue';
 import { roomRoster, visitors } from './presence';
 import { roomView } from './roomView';
@@ -441,7 +442,7 @@ function openHarbor(ctx: UiContext) {
     football = id === 'football';
     if (i >= 0) index = i;
     else if (football) index = 2;
-    if (!office && !['hotel', 'restaurant', 'cinema', 'theatre', 'cafe', 'station'].includes(id)) {
+    if (!office && !isService(id) && !['hotel', 'restaurant', 'cinema', 'theatre', 'cafe', 'station'].includes(id)) {
       playVenue();
       return;
     }

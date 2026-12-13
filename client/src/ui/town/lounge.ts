@@ -1,3 +1,4 @@
+import { isService, serviceBay, servicePose } from './serviceBay';
 import {
   FURNITURE,
   drawFloor,
@@ -24,6 +25,7 @@ export function lounge(
   a: AgentInfo | undefined,
   theme: Cue,
   guests: AgentInfo[] = [],
+  service = false,
 ) {
   const theatre = place === 'theatre',
     cinema = place === 'cinema';
@@ -132,6 +134,8 @@ export function lounge(
     }
     for (let j = 0; j < 11; j++) r(148 + j * 11, 74, 3, 2, gold);
     if (!guests.length) for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
+  } else if (service && isService(place)) {
+    serviceBay(c, place, time, step?.pose === 'use' && activity === 'service' ? step.phase : undefined);
   } else if (presentation) {
     // Props sit in the blocked recess. Leave the cross aisle and centre seat clear.
     r(144, 20, 128, 60, wall);
@@ -198,8 +202,10 @@ export function lounge(
   if (step && step.pose !== 'private' && step.pose !== 'sit') {
     const x = step.x * 16 + 8,
       y = step.y * 16 + 15;
-    person(x, y, step.pose, step.dir, a, 44, step.pose === 'drink');
-    if (step.pose === 'use') {
+    const working = step.pose === 'use' && activity === 'service';
+    const pose = working ? servicePose(place) : step.pose;
+    person(x, y, pose, working && pose !== 'use' ? 'down' : step.dir, a, 44, step.pose === 'drink');
+    if (!working && step.pose === 'use') {
       const q = frameAt(step.phase / 1000, 14, 12, true);
       for (let i = 0; i < 4; i++) {
         const f = (q + i * 3) % 12;

@@ -35,3 +35,25 @@ it('reaches every clickable floor tile and returns from a seated break', () => {
   expect(play(route([5, 0], [2, 6]).length * 170)).toMatchObject({ pose: 'sit', dir: 'right' });
   expect(floor.walkable(2, 7)).toBe(false);
 });
+
+import { serviceCue } from './serviceBay';
+import { repertoire } from './repertoire';
+it('uses a local activity at each service counter and returns to the selected desk', () => {
+  for (const [site, cue] of Object.entries({
+    school: 'teach',
+    market: 'stock',
+    studio: 'cast',
+    airport: 'meet',
+    hospital: 'check',
+  }))
+    expect(serviceCue(site, repertoire())?.[4]).toBe(cue);
+  expect(serviceCue('hotel', repertoire())).toBeUndefined();
+  for (const x of [5, 12, 19]) {
+    const play = journey([x, 0], 'service');
+    const arrival = route([x, 0], [12, 5]).length * 170;
+    expect(play(arrival)).toMatchObject({ pose: 'use', x: 12, y: 5, phase: 0 });
+    expect(play(arrival + 3999)?.pose).toBe('use');
+    expect(play(arrival + 4000)?.pose).toBe('walk');
+    expect(play(arrival * 2 + 4000)).toBeNull();
+  }
+});
