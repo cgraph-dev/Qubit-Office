@@ -8,6 +8,14 @@
 
 **Start with the [full city review](STREETS.md) and use the [office block](BLOCK.md) as the quality reference.** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
 
+### Eastern trail and traffic follow-up
+
+- [x] Connect three eastern rest stops, move the hotel crossing to a straight section and test the route from the hotel to the exchange.
+- [x] Test both directions against three classic roundabout islands and capture [all 41 street views](streets/sites.jpg).
+- [x] Build activity-based project floors at Technology and Hotel. Preserve manual desk assignments. See [business rooms](BUSINESS.md).
+- [ ] Reroute pedestrians off the police approach and check every other segment for unmarked crossings. Add yielding and queueing.
+- [ ] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
+
 ### Ten required capabilities before expansion
 
 See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-gaps). These are the next acceptance checks, separate from the 27 RPG ideas. Partial implementations stay open. Each check must work with a real session where relevant and without an account for local play.

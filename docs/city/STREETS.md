@@ -1,6 +1,6 @@
 # Full city review · 13 December 2026
 
-[Overview](streets/wholemap.png) · [Waterfront](streets/marinazm.png) · [Station](streets/stationzm.png) · [Police](streets/policezm.png) · [Pitch](streets/footballzm.png) · [Court](streets/courtzm.png) · [Farm](streets/farmzm.png)
+[Overview](streets/wholemap.png) · [All 41 street views](streets/sites.jpg) · [Waterfront](streets/marinazm.png) · [Station](streets/stationzm.png) · [Police](streets/policezm.png) · [Pitch](streets/footballzm.png) · [Court](streets/courtzm.png) · [Farm](streets/farmzm.png)
 
 These are demo captures from Chromium. Art and motion come from the client code. The client never loads these captures. Open the root page or Map for the full overview. Select any destination directly, or use Destinations. HQ street opens the detailed block. Full map goes back. The tower still opens the management workspace.
 
@@ -23,17 +23,25 @@ These are demo captures from Chromium. Art and motion come from the client code.
 
 Run the following from the standalone checkout with CHROMIUM_PATH pointing to Chromium and the built client on port 4747.
 
-- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,621 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
+- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,871 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
 - `node scripts/check-city-traffic.cjs` checked six swept vehicle and rail routes against the lots. It also checked the actual cached vehicle centers against the road surface and compared 28 × 10 body envelopes at discrete lane samples. This excludes shadows, pedestrians, trains and the separate HQ block from pairwise checks.
-- `node_modules/.bin/vitest run client/src/ui/town/` passed 21 tests in eight files.
-- `node scripts/check-city-map.cjs` exercised the demo at 1440 × 900, 390 × 844 and 844 × 390. Each pass reached 41 destinations and 72 activities with zero page errors and zero POST requests. Repeated after the turning bay and pier changes, with a fresh marina capture.
+- `node_modules/.bin/vitest run client/src/ui/town/` passed 24 tests in eight files.
+- `node scripts/check-city-map.cjs` exercised the demo at 1440 × 900, 390 × 844 and 844 × 390. Each pass reached 41 destinations and 72 activities with zero page errors and zero POST requests. Repeated after the eastern extension and reception fix. The last façade changes were checked with a separate 41-site capture.
 - `node scripts/check-office-block.cjs` exercised the separate HQ street and its return to the city.
-- Three headless 1440 × 940 runs of 60 synthetic wheel events each measured 0.1 ms p95 dispatch and 33.4 ms p95 frame interval. Worst interval was 83.4 ms. Profile scene painting and the long frame before claiming smooth scrolling.
+- Before the expansion, three headless 1440 × 940 runs of 60 synthetic wheel events each measured 0.1 ms p95 dispatch and 33.4 ms p95 frame interval. Worst interval was 83.4 ms. Profile scene painting and the long frame before claiming smooth scrolling.
+
+## Eastern expansion and visual review
+
+The playable map grew from 2,400 to 2,760 world units wide. The three eastern rest stops are part of the walking graph. Foliage, snow, fish, waterfalls and harbor vessels use the scene clock. The surrounding ocean is scenery. Classic mode retains a separate backdrop.
+
+The street views exposed repeated signs and façades. Give the three nightlife buildings separate signs, and distinguish the station, depot, prison and fire station. The main walking sprites now share a scale. The smaller background performers in activity scenes still use local proportions.
+
+The traffic check now also tests the classic neighborhood against all three central islands with the largest rendered vehicle rectangle in both directions. It does not test collisions between classic vehicles. The hotel route test checks the straight crossing to the exchange. A pedestrian is still visible on the police approach in the capture. Audit the rest of the walking graph against marked crossings before claiming lane separation.
 
 ## Next acceptance work
 
 - [ ] Give each venue a distinct walkable floor plan. Compare [hospital](streets/roomhospital.png) and [cave](streets/roomcave.png). Both have working break areas, different furnishings and local presentations. They still share the same circulation and three-desk arrangement.
 - [ ] Carry agent identity across the street, door, room and return journey. Preserve projects and drafts. Add door, seat and interaction reservations.
 - [ ] Validate live crosswalk yielding, curb contact, pedestrian routes and the exact positions of rail platforms. Test all seasons and camera scales.
-- [ ] Extend the wind treatment to distant scenery and the sports backdrop. Check boat wakes, shoreline seams, canopy clearance, sound levels, muted categories and reduced motion on real devices.
+- [ ] Review remaining static scenery in the old neighborhood and the sports actors at overview scale. Check boat wakes, shoreline seams, canopy clearance, sound levels, muted categories and reduced motion on real devices.
 - [ ] Replace repeated generic building silhouettes with individual street elevations, room lighting and entrance animations. Keep structure and path anchors fixed.
