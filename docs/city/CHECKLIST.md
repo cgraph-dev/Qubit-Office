@@ -7,12 +7,14 @@
 - [x] Offer the original Office room builder inside venues. In the seeded browser demo, follow the trailer park visitor through entry, automatic project creation and departure without leaving the interior.
 - [x] Exercise the 48 venue entries, the 91 activity buttons and the three adult advisories in the browser. The simulation requires an explicit visit for those locations.
 - [x] Run `CITY_LIVE=1 node scripts/check-city-tabs.cjs` with a populated local server. Two independent contexts showed matching Office rosters for 30 of 30 samples across a minute. Two same-profile demo tabs shared a new room and notes in both directions.
-- [ ] Verify sustained venue visits and return to work across live provider status changes. Animation clocks are local to each tab. Room reservations stay within the browser profile and origin.
+- [x] Watch the tech office with two independent local clients for 145 one-second samples. Each showed one visitor and a second room followed by departure and release. No working or shell session appeared in the city follow menu during sampling. The two visits ended one sample apart.
+- [ ] Observe a live visitor interrupted by new provider work mid-visit. The simulated transition is tested. No visiting session started work during the live sample. Animation clocks are local to each tab. Room reservations stay within the browser profile and origin.
 
 ## Regional design
 
 - [x] Check the first regional samples in Chromium in daylight and after dark with rain or snow. Run the town tests (68 passed), type check, client build, geometry (49 sites, 5,356 walking cells and 19 paths), zoom and city tour checks.
-- [ ] Extend the [four-region exterior plan](REGIONS.md). Preserve the current layout and keep the centre connected to all four areas.
+- [x] Extend the [four-region exterior plan](REGIONS.md) to the terrain boundaries and nine more facades. Check the spring, adjacent door clearance, day and night views, weather and frame intervals. The focused run passed 222 tests in 30 files, type checking, translations, client build, geometry and traffic.
+- [ ] Finish the special building, courtyard and crowd checks in the regional plan.
 
 ## Outdoor review · December 13
 

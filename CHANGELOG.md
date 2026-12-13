@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A nascente ao lado do castelo agora corre entre rochas cobertas de musgo e forma ondas no lago. As cascatas e a neve da serra deixam de ser desenhadas fora da tela.
 - Escola com telhados curvos e lanternas, entalhes no subúrbio, sacadas de ferro no café e no mercado e novos telhados no leste. A altura das fachadas respeita as entradas vizinhas.
 - O degelo, o início das dunas e as árvores seguem o mesmo relevo dentro e fora da cidade. Bordos, bétulas e palmeiras acompanham o vento. A pedra das calçadas muda gradualmente entre os bairros.
 - Salas criadas, reservas de mesas e notas salvas aparecem nas outras abas do mesmo perfil. Uma edição que não foi salva fica protegida contra atualizações de outra aba.

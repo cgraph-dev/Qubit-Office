@@ -189,25 +189,57 @@ export function spring(c: Context) {
     c.fillStyle = '#fff5ca';
     c.fillRect(x - 1, y - 4, 1, 2);
   }
-  for (let j = 0; j < 8; j++) {
-    const x = 1278 + j * 6,
-      y = 439 - Math.sin(j * 0.48) * 13;
-    c.fillStyle = '#49475b';
-    c.fillRect(x, y, 7, 453 - y);
-    c.fillStyle = '#807573';
-    c.fillRect(x + 1, y + 1, 5, 446 - y);
-    c.fillStyle = '#9bcd59';
-    c.fillRect(x - 1, y, 7, 3);
+  // The head pool sits in a cleft in the rock, above the waterline.
+  // Cache the rock faces with the bank so only the water needs repainting.
+  function stone(x: number, y: number, w: number, h: number) {
+    for (let i = 0; i < h; i++) {
+      const taper = Math.max(0, 3 - i, i - h + 3);
+      const left = x + taper + Math.floor(Math.sin(i / 4));
+      c.fillStyle = '#373346';
+      c.fillRect(left, y + i, w - taper * 2, 1);
+      if (i < 1 || i >= h - 2) continue;
+      c.fillStyle = i < 4 ? '#b7ac8e' : '#746a66';
+      c.fillRect(left + 1, y + i, w - taper * 2 - 2, 1);
+      c.fillStyle = i < 4 ? '#dfcc95' : '#a69074';
+      c.fillRect(left + 1, y + i, Math.floor(w * 0.35), 1);
+      if (i < 5) continue;
+      c.fillStyle = '#4d4756';
+      c.fillRect(left + Math.round(w * 0.6 + Math.sin(i / 3)), y + i, 1, 1);
+    }
+    for (let i = 1; i < w - 1; i += 3) {
+      c.fillStyle = '#496142';
+      c.fillRect(x + i, y, 3, 3 + (i % 5));
+      c.fillStyle = '#99c050';
+      c.fillRect(x + i, y - 1, 3, 2);
+    }
+  }
+  stone(1285, 414, 27, 24);
+  stone(1279, 421, 12, 31);
+  stone(1308, 419, 14, 33);
+  stone(1273, 433, 14, 20);
+  stone(1316, 436, 11, 18);
+  stone(1281, 444, 12, 12);
+  stone(1307, 443, 13, 14);
+  for (const [radius, color] of [[11, '#292e41'], [9, '#1c6a80'], [7, '#63e5d7']] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(1300, 428, radius, radius * 0.5, 0, 0, Math.PI * 2);
+    c.fill();
   }
   c.restore();
 }
 
 export function cascade(c: Context, t: number) {
   atSpring(c);
-  c.fillStyle = '#289eba';
-  c.fillRect(1293, 428, 15, 33);
+  for (let j = 0; j < 34; j++) {
+    const half = 6 + 3 * (j / 34) ** 2 + Math.cos(j * 0.3 + t * 2) * 0.65;
+    c.fillStyle = j < 3 ? '#d2fffb' : '#237f9f';
+    c.fillRect(1300 - half, 428 + j, half * 2, 1.1);
+    c.fillStyle = j < 4 ? '#bafff8' : '#32c4cf';
+    c.fillRect(1301 - half, 428 + j, half * 1.6, 1.1);
+  }
   for (let j = 0; j < 25; j++) {
-    const x = 1293 + ((j * 7) % 14),
+    const x = 1294 + ((j * 5) % 12),
       y = 429 + ((j * 13 + t * 38) % 29);
     c.fillStyle = j % 3 ? '#65dedf' : '#c4f8ff';
     c.fillRect(x, y, 1.8, 6);
@@ -216,6 +248,14 @@ export function cascade(c: Context, t: number) {
     c.fillRect(1284 + ((j * 11) % 31), 468 + ((j * 7) % 37) + Math.sin(t + j), 4, 0.8);
   }
   for (let j = 0; j < 3; j++) {
+    const f = (j / 3 + t * 0.55) % 1;
+    c.strokeStyle = '#d7ffff';
+    c.globalAlpha = 1 - f;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.ellipse(1300, 462 + f * 3, 6 + f * 13, 1.8 + f * 4, 0, 0.1, Math.PI - 0.1);
+    c.stroke();
+    c.globalAlpha = 1;
     const x = 1300 + Math.sin(t * 0.65 + 2 * j) * 13;
     const y = 476 + 9 * j + Math.sin(t + j) * 4;
     c.fillStyle = '#ffc662';

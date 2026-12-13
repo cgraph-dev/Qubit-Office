@@ -245,11 +245,11 @@ function quayLife(c: C, t: number) {
 }
 export function sea(c: C, t: number) {
   const r = pen(c);
-  if (c.getTransform().f + c.getTransform().d * 630 < c.canvas.height) {
+  const view = c.getTransform();
+  if (view.f + view.d * 630 < c.canvas.height) {
     crossing(c, t);
     quayLife(c, t);
     // Keep the entire silhouette clear of the boardwalks, even at peak bob.
-    const view = c.getTransform();
     for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
       ['tug', 173, 95, 884, 0.091, 1, 0.95, '#bd3738'],
       ['sloop', 920, 294, 918, 0.062, 0, 1, '#f4b655'],
@@ -378,6 +378,10 @@ export function sea(c: C, t: number) {
   }
   for (let j = 0; j < 9; j++)
     r(40 + ((j * 7) % 21), 215 + ((j * 9) % 25) + 2 * Math.sin(t * 2 + j), 5, 1, '#96e9f4');
+  // The two falling ribbons alone make hundreds of draws per frame. Use
+  // their full spray bounds and keep the fountain above on its own clock.
+  if (view.e + 116 * view.a < 0 || view.e + 36 * view.a > c.canvas.width ||
+      view.f + 96 * view.d < 0 || view.f + 34 * view.d > c.canvas.height) return;
   // The headrace follows the bend of the stream, then pours over two
   // rock shelves. Each moving ribbon starts at the lip and ends in foam.
   for (const [cx, cy] of [

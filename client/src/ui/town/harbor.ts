@@ -485,7 +485,12 @@ export function harbor() {
     c.save();
     c.scale(2, 2);
     drawTrees(c, t);
-    flurries(c, t);
+    // Bounds are in half-scale art coordinates. Cull only entire effects
+    // including the widest drift, keeping the global phase on re-entry.
+    const visible = (x: number, y: number, right: number, bottom: number) =>
+      view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
+      view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
+    if (visible(1022, -180, 1616, 124)) flurries(c, t);
     c.restore();
     if (view.f > 0) {
       c.save();
@@ -499,7 +504,7 @@ export function harbor() {
     c.scale(2, 2);
 
     sea(c, t);
-    cascade(c, t);
+    if (visible(1270, 218, 1306, 276)) cascade(c, t);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;
       c.fillStyle = '#ffae4180';
