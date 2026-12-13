@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { assign, restore, room, session } from './desks';
+import { syncProjects, localRooms, assign, restore, room, session } from './desks';
 it('moves one assignment without losing either room notebook', () => {
   const rooms = new Map([
     ['a', room('hotel')],
@@ -20,4 +20,27 @@ it('does not retarget a recycled process ID or another account', () => {
   expect(session(a)).not.toBe(session({ ...a, sessionId: 'new' }));
   expect(session(a)).not.toBe(session({ ...a, account: 'two' }));
   expect(() => restore('[["a",{}]]')).toThrow();
+});
+
+it('mirrors project activity without saving live assignments or moving pinned seats', () => {
+  const members = Array.from({ length: 5 }, (_, i) => ({
+    roomId: 'repo:client', status: 'working' as const, id: String(i), account: 'a', sessionId: String(i),
+  }));
+  const names = new Map([['repo:client', 'Client']]);
+  const rooms = new Map([['manual', room('cafe')]]);
+  assign(rooms, 'manual', 0, session(members[0]));
+  syncProjects(rooms, 'tech', members, names);
+  const a = rooms.get('live:tech/1:repo:client')!;
+  expect(a.desks).toEqual(members.slice(1, 4).map(session));
+  expect(rooms.get('live:tech/2:repo:client')!.desks[0]).toBe(session(members[4]));
+  a.notes[0] = 'Review';
+  syncProjects(rooms, 'tech', members.slice(2).reverse(), names);
+  expect(a.desks).toEqual(['', session(members[2]), session(members[3])]);
+  syncProjects(rooms, 'hotel', [{ ...members[1], status: 'waiting' }], names);
+  expect(rooms.get('live:hotel/1:repo:client')!.desks[0]).toBe(session(members[1]));
+  const saved = restore(JSON.stringify(localRooms(rooms)));
+  expect(saved.size).toBe(2);
+  expect(saved.get('live:tech/1:repo:client')!.notes[0]).toBe('Review');
+  expect(saved.get('live:tech/1:repo:client')!.desks).toEqual(['', '', '']);
+  expect(saved.get('manual')!.desks[0]).toBe(session(members[0]));
 });

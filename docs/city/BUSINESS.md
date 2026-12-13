@@ -38,3 +38,9 @@ The operator should be able to ask what happened, inspect the evidence, change t
 ## Example meeting
 
 At the hotel reception, collect recurring customer questions. Upstairs, the operations agent groups them into proposed help articles. The reviewer checks examples against the product and flags unverified claims. The manager approves a draft or sends it back. The next report links the approved text and remaining questions. The first release supports manual handoffs through room notes and the selected agent. Automated handoffs depend on W3–W8.
+
+### Live project floors
+
+Open the workroom in Tech or Hotel. The project floors marked ● follow the same project IDs as the Office sidebar. Tech groups working and shell sessions. Hotel groups waiting, idle and finished sessions. Each floor has three desks, with overflow on additional floors. A manually assigned session keeps its chosen desk and stays out of these automatic groups. Choose a regular room to change assignments.
+
+The desk list uses visible connected main sessions. A replay or disconnect clears live occupancy. Project notebooks can persist locally, but automatic desk assignments are rebuilt from the snapshot. Changing place never starts or transfers work.

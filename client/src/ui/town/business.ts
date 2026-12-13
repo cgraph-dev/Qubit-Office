@@ -9,7 +9,7 @@ import { MessageComposer } from '../composer';
 import type { UiContext } from '../context';
 import { aggregateTasks, statusLabel } from '../model';
 import { safeLocalStorage } from '../prefs';
-import { assign, restore, room, session, type Rooms } from './desks';
+import { localRooms, syncProjects, assign, restore, room, session, type Rooms } from './desks';
 import { desks, interior } from './interior';
 
 const composers = new WeakMap<UiContext, MessageComposer>();
@@ -193,7 +193,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   function save() {
     try {
       if (!storage || damaged || storage.getItem(key) !== raw) throw Error();
-      const next = JSON.stringify([...rooms]);
+      const next = JSON.stringify(localRooms(rooms));
       storage.setItem(key, next);
       raw = next;
       saved.textContent = tr('Salvo neste navegador');
@@ -219,8 +219,26 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     draft.disabled = !notes.value.trim();
     save();
   };
+  function projectFloors() {
+    if (place !== 'tech' && place !== 'hotel') return;
+    const names = new Map((ctx.store.snapshot?.rooms ?? []).map((r) => [r.id, r.name]));
+    syncProjects(rooms, place, live(), names);
+    const prefix = 'live:' + place + '/';
+    const options = new Map(Array.from(list.options, (o) => [o.value, o]));
+    for (const [k, r] of rooms) {
+      if (!k.startsWith(prefix)) continue;
+      if (r.desks.some(Boolean) || r.notes.some(Boolean) || list.value === k) {
+        if (!options.has(k)) list.add(new Option('● ' + r.title, k));
+      } else {
+        options.get(k)?.remove();
+        rooms.delete(k);
+      }
+    }
+  }
   function refresh() {
     if (root.hidden || !dialog.open) return;
+    projectFloors();
+    pick.disabled = list.value.startsWith('live:');
     const roster = live(),
       agents = here().desks.map((id) => roster.find((a) => session(a) === id));
     const newSig = JSON.stringify(roster.map((a) => [session(a), a.name, a.roomId]).concat([here().desks]));
@@ -330,6 +348,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   }
   list.onchange = enter;
   pick.onchange = () => {
+    if (pick.disabled) return;
     if (pick.value && !live().some((a) => session(a) === pick.value)) {
       refresh();
       return;
@@ -417,7 +436,11 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
         if (!rooms.has(k)) rooms.set(k, room(place));
         list.add(new Option(name, k));
       });
-      for (const [k, r] of rooms) if (r.place === place && r.title) list.add(new Option(r.title, k));
+      for (const [k, r] of rooms) if (r.place === place && r.title && !k.startsWith('live:')) list.add(new Option(r.title, k));
+      projectFloors();
+      const firstLive = Array.from(list.options).find((o) =>
+        o.value.startsWith('live:') && rooms.get(o.value)?.desks.some(Boolean));
+      if (firstLive) list.value = firstLive.value;
       enter();
       tick();
     },

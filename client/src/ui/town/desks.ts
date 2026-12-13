@@ -39,3 +39,55 @@ export function restore(raw: string | null): Rooms {
   }
   return result;
 }
+
+// A live floor mirrors a project in the Office snapshot. Only its notes persist.
+// Keep occupied seats stable when another process joins or the snapshot reorders.
+export function syncProjects(
+  rooms: Rooms,
+  place: string,
+  agents: Pick<AgentInfo, 'provider' | 'account' | 'id' | 'sessionId' | 'roomId' | 'status'>[],
+  names: Map<string, string>,
+) {
+  const pinned = new Set<string>();
+  for (const [key, r] of rooms)
+    if (!key.startsWith('live:')) for (const desk of r.desks) if (desk) pinned.add(desk);
+  const projects = new Map<string, Set<string>>();
+  for (const a of agents) {
+    const target = a.status === 'working' || a.status === 'shell' ? 'tech' : 'hotel';
+    if (place !== target || !names.has(a.roomId) || a.status === 'offline') continue;
+    const token = session(a);
+    if (pinned.has(token)) continue;
+    const members = projects.get(a.roomId) ?? new Set<string>();
+    members.add(token);
+    projects.set(a.roomId, members);
+  }
+  for (const [key, r] of rooms) {
+    if (!key.startsWith('live:') || r.place !== place) continue;
+    const project = key.slice(key.indexOf(':', 5) + 1);
+    const members = projects.get(project);
+    r.desks = r.desks.map((v) => members?.delete(v) ? v : '');
+  }
+  for (const [project, members] of projects) {
+    let floor = 1;
+    for (const token of members) {
+      for (;;) {
+        const key = 'live:' + place + '/' + floor + ':' + project;
+        const r = rooms.get(key) ?? room(place, names.get(project) + ' · ' + floor);
+        const seat = r.desks.indexOf('');
+        if (seat >= 0) {
+          r.desks[seat] = token;
+          rooms.set(key, r);
+          break;
+        }
+        floor++;
+      }
+    }
+  }
+}
+
+export function localRooms(rooms: Rooms) {
+  return [...rooms].flatMap(([key, r]) => {
+    if (!key.startsWith('live:')) return [[key, r]];
+    return r.notes.some(Boolean) ? [[key, { ...r, desks: ['', '', ''] }]] : [];
+  });
+}
