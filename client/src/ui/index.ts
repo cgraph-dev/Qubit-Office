@@ -103,6 +103,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     store,
     world,
     root,
+    citySound: kind => sound.board.play(kind, { gain: 0.55 }),
     get prefs() {
       return prefs;
     },

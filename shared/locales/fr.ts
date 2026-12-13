@@ -194,6 +194,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Bairro antigo": "Vieille ville",
   "Mapa completo": "Carte complète",
   "Rua da sede": "Rue du siège",
+  "Ver a apresentação": "Voir la présentation",
   "Destinos": "Destinations",
   "Cidade portuária": "Ville portuaire",
   "Distrito da luz vermelha": "Quartier rouge",

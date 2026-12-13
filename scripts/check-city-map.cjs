@@ -131,6 +131,12 @@ const { chromium } = require('playwright-core');
           assert.equal(await d.locator('.town-work strong').textContent(), name);
           const desk = d.locator('.town-desk-ui');
           assert(!(await desk.isVisible()));
+          assert.equal(await d.locator('.town-room canvas').getAttribute('height'), '336', id);
+          if (id === 'hospital') {
+            const watch = d.locator('.town-actions button').nth(2);
+            await watch.click();
+            assert.equal(await watch.getAttribute('aria-pressed'), 'true');
+          }
           if (id === 'hotel') {
             const room = d.locator('.town-room canvas');
             const r = await room.boundingBox();
@@ -186,7 +192,7 @@ const { chromium } = require('playwright-core');
       }
       await map.locator('.town-tools button').nth(1).click();
       await p.keyboard.press('Tab');
-      for (const place of ['football', 'court', 'marina', 'cave', 'farm']) {
+      for (const place of ['football', 'court', 'marina', 'cave', 'farm', 'tower']) {
         await map.locator('[data-place=' + place + ']').focus();
         assert.deepEqual(await map.evaluate((el) => [el.scrollLeft, el.scrollTop]), [0, 0]);
       }

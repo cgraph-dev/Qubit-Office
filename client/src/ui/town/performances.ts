@@ -11,7 +11,7 @@ const ink = '#201d37',
   gold = '#ffcb54',
   mint = '#6bffdf',
   pink = '#ff6293';
-const palettes: Record<string, string[]> = {
+export const palettes: Record<string, string[]> = {
   crystal: ['#202444', '#3f4466', '#36cae5'],
   crypt: ['#291b3d', '#523659', '#cc85f3'],
   vault: ['#261d2d', '#664559', '#ffac54'],

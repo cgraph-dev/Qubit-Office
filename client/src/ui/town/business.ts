@@ -1,4 +1,6 @@
-import { lounge, venues } from './lounge';
+import { lounge } from './lounge';
+import { repertoire } from './repertoire';
+import { palettes } from './performances';
 import { journey, floor, type Point, type Routine } from './routes';
 import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
@@ -23,6 +25,8 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   } catch {
     damaged = true;
   }
+  const catalog = repertoire();
+  let theme: (typeof catalog)[number] = catalog[0];
   const root = document.createElement('div');
   root.className = 'town-work';
   root.hidden = true;
@@ -76,6 +80,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   );
   function startTrip(target: Routine | Point) {
     if (actions.hidden || choices[0].disabled) return;
+    if (typeof target === 'string') ctx.citySound?.(target === 'show' ? 'arcade' : 'table');
     trip = {
       play: journey([[5, 12, 19][selected], 0], target),
       action: typeof target === 'string' ? target : undefined,
@@ -299,14 +304,22 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
       selected,
       floor < 0 ? 3 : floor,
       t,
+      floor < 0 ? palettes[theme[1]] : undefined,
     );
-    if (!actions.hidden) lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a);
+    if (!actions.hidden) lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a, theme);
   }
   function enter() {
     trip = undefined;
-    actions.hidden = !venues.includes(place);
-    choices[2].hidden = place !== 'theatre' && place !== 'cinema';
-    choices[2].textContent = place === 'cinema' ? tr('Cinema') : tr('Assistir à ópera');
+    const site = catalog.find((cue) => cue[0] === place);
+    if (site) theme = site;
+    actions.hidden = !site;
+    choices[2].hidden = ['hotel', 'restaurant', 'cafe'].includes(place);
+    choices[2].textContent =
+      place === 'cinema'
+        ? tr('Cinema')
+        : place === 'theatre'
+          ? tr('Assistir à ópera')
+          : tr('Ver a apresentação');
     stage.height = actions.hidden ? 160 : 336;
     selected = 0;
     page = 0;

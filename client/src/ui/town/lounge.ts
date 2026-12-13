@@ -11,18 +11,22 @@ import type { AgentInfo } from '../../../../shared/types';
 import { fixtures, journey, type Routine } from './routes';
 import { frameAt, ghostOffset } from './effects';
 
-export const venues = ['theatre', 'cinema', 'cafe', 'restaurant', 'hotel'];
+import { palettes, perform } from './performances';
+import type { Cue } from './repertoire';
 export function lounge(
   c: CanvasRenderingContext2D,
   place: string,
   time: number,
   step: ReturnType<ReturnType<typeof journey>>,
   activity: Routine | undefined,
-  a?: AgentInfo,
+  a: AgentInfo | undefined,
+  theme: Cue,
 ) {
   const theatre = place === 'theatre',
     cinema = place === 'cinema';
   const stage = theatre || cinema;
+  const presentation = !stage && !['restaurant', 'cafe', 'hotel'].includes(place);
+  const [wall, ground, accent] = palettes[theme[1]];
   const ink = '#282338',
     gold = '#ffd77d';
   const r = (x: number, y: number, w: number, h: number, color: string) => {
@@ -55,13 +59,15 @@ export function lounge(
           ? '#a2bfcb'
           : x <= 7
             ? '#d9b786'
-            : stage
-              ? '#713446'
-              : place === 'restaurant'
-                ? '#966450'
-                : place === 'hotel'
-                  ? '#916f4c'
-                  : '#978566';
+            : presentation
+              ? ground
+              : stage
+                ? '#713446'
+                : place === 'restaurant'
+                  ? '#966450'
+                  : place === 'hotel'
+                    ? '#916f4c'
+                    : '#978566';
       r(x * 16, y * 16, 16, 16, tile);
       r(x * 16, y * 16, 15, 15, (x + y) % 2 ? '#ffffff19' : '#ffffff09');
     }
@@ -80,7 +86,7 @@ export function lounge(
     r(x + 1, 18, w - 2, 2, '#e3cfaf');
   }
   for (const [kind, x, y, v] of fixtures) {
-    if (kind === 'armchair' && !stage) continue;
+    if (kind === 'armchair' && !stage && !presentation) continue;
     const state = Number(
       (kind === 'toilet_stall' && x === 18 && step?.pose === 'private') ||
         (kind === 'coffee_machine' && step?.pose === 'use' && activity === 'coffee'),
@@ -134,6 +140,43 @@ export function lounge(
     }
     for (let j = 0; j < 11; j++) r(148 + j * 11, 74, 3, 2, gold);
     for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
+  } else if (presentation) {
+    // Props sit in the blocked recess. Leave the cross aisle and centre seat clear.
+    r(144, 20, 128, 60, wall);
+    const watching = step?.pose === 'stand' && activity === 'show';
+    const width = watching ? 96 : 74,
+      height = Math.round((width * 224) / 384);
+    const x = 208 - width / 2,
+      y = 49 - height / 2;
+    r(x - 3, y - 3, width + 6, height + 6, ink);
+    r(x - 2, y - 2, width + 4, height + 4, accent);
+    c.save();
+    c.beginPath();
+    c.rect(x, y, width, height);
+    c.clip();
+    c.translate(x, y);
+    c.scale(width / 384, height / 224);
+    perform(
+      c,
+      theme,
+      time / 1000,
+      time === 0 ? 4 : watching ? 1.5 + step.phase / 640 : (time / 1000) % 9,
+      [],
+    );
+    c.restore();
+    for (const [kind, u] of [
+      [theme[2], 155],
+      [theme[3], 261],
+    ] as const) {
+      const { base, front } = furnitureSprites(kind);
+      for (const s of [base, front]) if (s) c.drawImage(s.canvas, u - s.ax, 79 - s.ay);
+    }
+    for (const side of [-1, 1]) {
+      const x = 208 + side * 58;
+      r(x, 24, 3, 11, ink);
+      for (let j = 0; j < 3; j++)
+        r(x, 24 + j * 4, 3, 2, (Math.floor(time / 250) + j) % 3 ? accent : '#fff1bc');
+    }
   } else {
     const tables = place === 'restaurant' ? [166, 238] : place === 'hotel' ? [207] : [174, 230];
     for (const x of tables) {

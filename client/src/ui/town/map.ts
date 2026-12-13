@@ -256,6 +256,7 @@ export function cityMap(
       return;
     }
     if (!transit.value) return;
+    ctx.citySound?.('elevator');
     subway.ride(Number(transit.value));
     transit.selectedIndex = 0;
   };

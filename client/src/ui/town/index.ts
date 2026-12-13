@@ -251,6 +251,7 @@ function openHarbor(ctx: UiContext) {
     for (const choice of choices) {
       const b = button(options, choice[5], () => {
         score = -1;
+        ctx.citySound?.('arcade');
         cue = choice;
         start = performance.now();
         update();
@@ -268,7 +269,7 @@ function openHarbor(ctx: UiContext) {
     destinations.add(new Option(site.textContent!, site.dataset.place));
   }
   destinations.onchange = () => {
-    const site = buttons.find(b => b.dataset.place === destinations.value);
+    const site = buttons.find((b) => b.dataset.place === destinations.value);
     destinations.value = '';
     site?.click();
   };
@@ -337,6 +338,7 @@ function openHarbor(ctx: UiContext) {
       dialog.close();
       return;
     }
+    ctx.citySound?.('door');
     agentId = occupant(id);
     venue = id;
     venueTitle = name;

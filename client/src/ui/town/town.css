@@ -486,13 +486,11 @@
   background: #ffd47d;
   color: #232636;
 }
+/* Use the space alongside the activity feed before covering a city lot. */
 .ui-root:has(> .town.overview[open]) .ui-toasts {
-  bottom: calc(var(--free-bottom) + 108px);
-}
-@media (max-height: 500px) {
-  .ui-root:has(> .town.overview[open]) .ui-toasts {
-    bottom: calc(var(--free-bottom) + 48px);
-  }
+  bottom: var(--toast-bottom, var(--free-bottom));
+  max-height: min(120px, 22dvh);
+  overflow: auto;
 }
 .town-terrain canvas {
   background: transparent;

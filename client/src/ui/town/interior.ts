@@ -7,12 +7,13 @@ export function interior(
   selected: number,
   layout: number,
   time: number,
+  palette?: string[],
 ) {
   const ink = '#24253b',
     gold = '#ffd589',
     wood = '#a35842',
     trim = '#663b3b';
-  const accent = ['#247573', '#426996', '#995576', '#426c58'][layout];
+  const accent = palette?.[0] ?? ['#247573', '#426996', '#995576', '#426c58'][layout];
   function r(x: number, y: number, w: number, h: number, color: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
@@ -31,7 +32,14 @@ export function interior(
   r(0, 0, 384, 160, ink);
   for (let y = 40; y < 160; y += 12)
     for (let x = 0; x < 384; x += 24)
-      r(x, y, 23, 11, layout === 0 ? ((x / 24 + (y - 40) / 12) % 2 ? '#d8bc91' : '#dfc99e') : '#b48368');
+      r(
+        x,
+        y,
+        23,
+        11,
+        layout === 0 ? ((x / 24 + (y - 40) / 12) % 2 ? '#d8bc91' : '#dfc99e') : (palette?.[1] ?? '#b48368'),
+      );
+  if (palette) for (let j = 0; j < 10; j++) r(0, 40 + j * 12, 384, 1, '#ffffff28');
   box(0, 0, 384, 43, accent);
   for (const x of [18, 314]) {
     box(x, 4, 52, 35, trim);
