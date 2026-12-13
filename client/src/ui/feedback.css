@@ -549,3 +549,18 @@ body .city-flare {
   color:#ffe495;
   text-shadow:0 3px #ce623f,3px 6px var(--ink);
 }
+.ui-root .ui-splash__bar.arcade-charging {opacity:0}
+.ui-root :is(.ui-set__text,.ui-agent__main,.ui-hero__text,.ui-toast__body,.ui-spawn__folder,.ui-room__line) {min-width:0}
+.ui-root :is(.ui-set__label,.ui-set__hint,.ui-toast__text,.ui-dialog__body p,.ui-hero__title,.ui-status__text,.ui-sec__title) {
+  overflow-wrap:anywhere;line-height:1.45
+}
+.ui-root .ui-set__hint {color:#dfd3ed}
+.ui-root .ui-seg {display:flex;flex-wrap:wrap;row-gap:4px}
+.ui-root .ui-seg__opt {white-space:normal;overflow-wrap:anywhere;min-height:28px}
+.ui-root :is(.ui-search:focus-within,.ui-spawn__prompt:focus,.ui-rename__input:focus) {
+  border-color:#ffa4cc;box-shadow:0 0 0 2px #79224b;
+}
+.ui-root :is(.ui-btn:disabled,.ui-icon-btn:disabled){opacity:.72}
+.ui-root :is(.ui-topbar,.ui-dialog,.ui-popover,.ui-drawer) :is(button,input,textarea,select):focus-visible {
+  outline:2px solid #fff4ad;outline-offset:1px;
+}
