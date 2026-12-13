@@ -66,8 +66,8 @@ export function sea(c: C, t: number) {
     // Keep the entire silhouette clear of the boardwalks, even at peak bob.
     const view = c.getTransform();
     for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
-      ['tug', 614, 125, 744, 0.102, 0.6, 0.76, '#e95839'],
-      ['sloop', 625, 118, 785, 0.077, 3.8, 0.77, '#135b79'],
+      ['tug', 596, 102, 744, 0.102, 0.6, 0.76, '#e95839'],
+      ['sloop', 604, 94, 785, 0.077, 3.8, 0.77, '#135b79'],
       ['ferry', 1472, 69, 722, 0.083, -1, 1, '#218b96'],
       ['launch', 1425, 116, 780, 0.24, 1.8, 0.88, '#f1882b'],
       ['sloop', 1130, 100, 787, 0.095, 0.2, 0.68, '#a5364b'],
@@ -173,7 +173,7 @@ export function sea(c: C, t: number) {
           r(x + side * i, y - Math.sin(i * 0.48) * 2 + i * Math.sin(t * 5 + j) * 0.58, 1.4, 1.8, pale);
       r(x, y, 3, 1, sun);
     }
-    for (const x of [440, 964, 1268, 1580, 1964]) {
+    for (const x of [440, 993, 1268, 1560, 2034]) {
       const y = 764 + 2 * Math.sin(t * 2 + x);
       r(x - 7, y + 3, 14, 2, '#8de1e0');
       r(x - 4, y - 4, 8, 7, ink);

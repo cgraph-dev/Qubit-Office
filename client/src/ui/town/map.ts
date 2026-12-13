@@ -5,7 +5,7 @@ import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors, outdoorsScene } from './outdoors';
-import { cityLight, weather } from './weather';
+import { cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
@@ -865,6 +865,7 @@ export function cityMap(
       }
       c.restore();
     }
+    const ambient = cityAmbient(ctx.prefs.daylight);
     const openings = new Map<string, number>();
     for (const p of [...people.values(), ...crowd.values()]) {
       const door = p.inside || p.destination;
@@ -886,7 +887,7 @@ export function cityMap(
             oy + (layer.y - 100) * scale > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings);
+        layer.paint(c, clock, openings, ambient.night);
       }
     }
     const present = new Set([...crowd.values()].map((w) => w.inside));
@@ -1083,7 +1084,7 @@ export function cityMap(
     foreground(Infinity);
     if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock);
-    cityLight(c, ctx.prefs.daylight, lots);
+    cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
     c.restore();
     if (rosterChanged) camera();

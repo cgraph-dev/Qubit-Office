@@ -73,17 +73,25 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
       for (let j = 0; j < 4; j++) rect(54, 56 + j * 3, 14, 2, cream);
     } else if (id === 'cave' || id === 'dungeon') {
       const frozen = id === 'cave';
-      for (let row = 0; row < 6; row++) {
-        const start = 10 + Math.abs(row - 5) * 6;
-        for (let x = start; x < 122 - start; x += 12) {
-          const y = 6 + row * 9 + Math.round(2 * Math.sin(x + row));
-          const tone = (x + row) % 5;
-          box(x, y, 14, 12, frozen ? ['#596183', '#737e99', '#475876', '#8993ac', '#79879e'][tone]
-            : ['#594460', '#584462', '#775372', '#73506a', '#8a6e79'][tone]);
-          if (frozen && (row < 2 || tone === 2)) {
-            rect(x, y, 13, 2, '#c5dafa');
-            rect(x + 2, y + 1, 2, 4, '#e8ffff');
-          }
+      // Stagger the strata and split the lit facets along the ridge.
+      for (let row=0; row<6; row++) {
+        const start=32-row*5;
+        for(let x=start;x<111-start;x+=11) {
+          const y=5+row*9+2*Math.sin(x*3+row);
+          const peak=3+(x*7+row)%8;
+          const face=(color:string,...points:number[])=>{
+            c.fillStyle=color;
+            c.beginPath();
+            for(let k=0;k<points.length;k+=2)c.lineTo(x+points[k],y+points[k+1]);
+            c.closePath();
+            c.fill();
+          };
+          face(ink,-2,7,peak,-3,13,1,16,12,-2,12);
+          face(frozen?'#637898':'#704e64',-1,7,peak,-2,12,2,14,11,0,11);
+          face(frozen?'#3e4f71':'#432f49',peak,-2,12,2,14,11,8,11);
+          face(frozen?'#a1bbd2':'#ac7778',-1,7,peak,-2,8,4,3,7);
+          if(frozen && (row<2 || peak<6))face('#e1faff',0,5,peak,-2,13,2,10,2,9,6,6,1);
+          if(!frozen && peak<6)face('#a9a05d',0,6,peak,-2,10,1,5,2,3,5);
         }
       }
       for (const [radius, color] of [[21, ink], [19, frozen ? '#a7c3d6' : '#bb9475'], [15, '#161b33']] as const) {

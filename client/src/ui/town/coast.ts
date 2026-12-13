@@ -3,7 +3,7 @@ import { plaza } from './plaza';
 import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
-import { bed, turf } from './horticulture';
+import { turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
@@ -344,13 +344,29 @@ export function coast(
       prop('tree', u, 582, 0.56);
       prop('flowers', u, 597, 0.57);
     }
-    for (let j = 0; j < 3; j++) {
-      c.save();
-      c.translate(x + w / 2 - 6, 575 + 10 * j);
-      c.scale(0.48, 0.48);
-      bed(c, 0, 0, 25, j);
-      c.restore();
+    // Two winding perennial borders around a stone birdbath.
+    const mid=x+w/2;
+    for(let i=0;i<42;i++){
+      const a=i*2.4, radius=6+i%6;
+      const u=mid+Math.cos(a)*radius*(w/52),v=583+Math.sin(a)*radius*1.25;
+      disc(u,v,2.1,'#294842');
+      disc(u,v-0.8,1.8,i%2?'#79aa45':'#49824f');
+      if(i%3){
+        disc(u,v-1.6,1.1,(w>50?['#ffb550','#f6697a','#fff2c0']:['#bcbaff','#7f6ccd','#fff3cb'])[i%3]);
+        disc(u,v-1.9,0.42,'#fff5b4');
+      }
     }
+    disc(mid,584,4,'#405154');
+    disc(mid,583,3.8,'#efd5ae');
+    disc(mid,582.7,2.8,'#44a8ae');
+    disc(mid-1,581.8,1,'#bdffef');
+    layers.push({x:mid*2,y:1166,paint(ctx,t){
+      for(const d of [-1,1]){
+        const u=mid*2+d*14*Math.sin(t*0.7+mid),v=1151+Math.cos(t*1.7+d)*7;
+        ctx.fillStyle=d===1?'#ffe784':'#ffd1f4';
+        for(const side of [-1,1])ctx.fillRect(u,v,side*(1.6+Math.sin(14*t)),2);
+      }
+    }});
   }
   for (const x of [824, 894, 916, 970]) prop('lamp', x, 594, 0.48);
   // The waterfront services share one paved square with a pedestrian median.
@@ -477,8 +493,12 @@ export function coast(
         });
       layers.push(frontage(id, x, y, w, h));
       // Ground shadows stay behind pedestrians even when the facade is in front.
-      r(x - w / 2 + 3, y - h + 8, w + 2, h - 5, '#251c3744');
-      r(x - w / 2, y - 3, w, 4, '#32294363');
+      for (let i=0;i<4;i++){
+        c.fillStyle='#221d3826';
+        c.beginPath();
+        c.ellipse(x+2, y-1, w*(0.54-i*0.035), 5-i,0,0,Math.PI*2);
+        c.fill();
+      }
       for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);
         prop('flowers', x + dx * w + 4, y + 3, 0.43);
