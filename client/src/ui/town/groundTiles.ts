@@ -3,7 +3,7 @@
 export function groundTiles(source: HTMLCanvasElement) {
   const size = 1536;
   const src = source.getContext('2d')!;
-  const tiles = [];
+  const tiles: { tile: HTMLCanvasElement; x: number; y: number }[] = [];
   for (let y = 0; y < source.height; y += size) {
     for (let x = 0; x < source.width; x += size) {
       const tile = document.createElement('canvas');
