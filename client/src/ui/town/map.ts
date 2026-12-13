@@ -151,7 +151,7 @@ export function cityMap(
   } = classic ? { ground: landscape(), layers: [], vehicles: undefined } : bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
-  const streetScale = classic ? 1 : 0.78;
+  const streetScale = 1;
   const follow = document.createElement('select');
   follow.className = 'town-follow';
   follow.setAttribute('aria-label', tr('Seguir'));

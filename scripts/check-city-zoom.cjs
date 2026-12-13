@@ -63,7 +63,7 @@ const assert = require('node:assert/strict');
         }));
         for (const [a, d] of data.draws)
           assert(
-            Math.abs(a / data.scale - 0.78) < 0.001 && Math.abs(d / data.scale - 0.78) < 0.001,
+            Math.abs(a / data.scale - 1) < 0.001 && Math.abs(d / data.scale - 1) < 0.001,
             JSON.stringify([width, a, d, data.scale]),
           );
         const current = await map.locator('.town-terrain').evaluate((el) => parseFloat(el.style.width));

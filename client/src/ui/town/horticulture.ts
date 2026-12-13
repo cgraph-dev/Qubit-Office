@@ -1,3 +1,4 @@
+import { mulberry32 } from '../../../../shared/hash';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
 type C = CanvasRenderingContext2D;
 function brush(c: C) {
@@ -387,9 +388,12 @@ export function foliage(base: HTMLCanvasElement, kind: Foliage) {
       c.fillStyle = rose;
       c.fillRect(0, 0, tile.width, 31);
     }
-    for (let i = 0; i < 43; i++) {
-      const x = 6 + ((i * 7) % 24);
-      const y = 6 + ((i * 19 + Math.floor(i / 5) * 7) % 22);
+    // Separate deterministic noise from the road and plot placement stream.
+    const rng = mulberry32(kind === 'leaf' ? 341 : kind === 'orchard' ? 627 : 152);
+    for (let i = 0; i < 34; i++) {
+      const x = Math.floor(tile.width * (0.17 + rng() * 0.66));
+      const y = 5 + Math.floor(rng() * 22);
+      c.globalAlpha = 1 - 0.38 * y / 27;
       const fruit = kind === 'orchard' && i % 5 === 0;
       const pink = kind === 'blossom';
       r(x - 1, y + 1, 3, 2, pink ? '#94345a84' : '#10373495');
