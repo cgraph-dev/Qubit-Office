@@ -591,3 +591,7 @@ body .city-flare {
   .ui-root .ui-feed__head {background:var(--dots),#812144}
   .ui-root .ui-feed__title {gap:5px;padding-inline:4px}
 }
+/* The city shortcut adds a third header row on compact phones. */
+@media (max-width: 370px) {
+  .ui-root:has(.ui-topbar .ui-btn-town) { --top-h: 158px }
+}

@@ -162,7 +162,41 @@ export function cityMap(
     wheel = 0,
     factor = 1,
     dirty = true;
+  // Only cull captions. Every lot stays clickable and keyboard accessible.
+  let captionFrame = 0;
+  function arrangeCaptions() {
+    captionFrame = 0;
+    if (!world.classList.contains('labels')) return;
+    const bounds = map.getBoundingClientRect();
+    const bottom = tools.getBoundingClientRect().top;
+    const accepted: DOMRect[] = [];
+    const captions = buttons.map((b) => ({
+      b,
+      rect: b.firstElementChild!.getBoundingClientRect(),
+      priority: b.matches(':hover,:focus-visible') ? 2 : b.dataset.place === 'tower' ? 1 : 0,
+    }));
+    captions.sort((a, b) => b.priority - a.priority);
+    for (const { b, rect, priority } of captions) {
+      const clipped = rect.left < bounds.left || rect.top < bounds.top ||
+        rect.right > bounds.right || rect.bottom > bottom;
+      const overlaps = accepted.some((r) =>
+        rect.right + 4 > r.left && rect.left < r.right + 4 &&
+        rect.bottom + 3 > r.top && rect.top < r.bottom + 3);
+      const hide = priority < 2 && (clipped || overlaps);
+      b.classList.toggle('caption-hidden', hide);
+      if (!hide) accepted.push(rect);
+    }
+  }
+  function queueCaptions() {
+    if (!captionFrame && world.classList.contains('labels')) {
+      captionFrame = requestAnimationFrame(arrangeCaptions);
+    }
+  }
+  for (const event of ['pointerover','pointerout','focusin','focusout']) {
+    world.addEventListener(event, queueCaptions);
+  }
   function camera() {
+    queueCaptions();
     dirty = true;
     const w = map.clientWidth,
       h = map.clientHeight - tools.offsetHeight - 6;
@@ -232,9 +266,10 @@ export function cityMap(
     camera();
   }
   control(tr('Nível da rua'), () => focusAt(me.x, me.y));
-  const labels = control(tr('Nomes'), () =>
-    labels.setAttribute('aria-pressed', String(world.classList.toggle('labels'))),
-  );
+  const labels = control(tr('Nomes'), () => {
+    labels.setAttribute('aria-pressed', String(world.classList.toggle('labels')));
+    queueCaptions();
+  });
   const transit = document.createElement('select');
   transit.setAttribute('aria-label', tr('Metrô'));
   const stations: [string, number, number][] = [
@@ -763,6 +798,7 @@ export function cityMap(
       map.remove();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(wheel);
+      cancelAnimationFrame(captionFrame);
       ro.disconnect();
       parent.removeEventListener('keydown', key);
     },

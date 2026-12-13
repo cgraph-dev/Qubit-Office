@@ -424,7 +424,7 @@
 }
 @container (max-width:600px) {
   .town-tools {
-    right: 3px;
+    right: 50%;
     gap: 2px;
     max-width: calc(100% - 6px);
   }
@@ -690,3 +690,6 @@
   border-color:#4f9e96;
 }
 .town-tools .town-follow[hidden] {display:none;}
+.town-terrain.labels button.caption-hidden:not(:hover,:focus-visible) span {
+  opacity:0;
+}
