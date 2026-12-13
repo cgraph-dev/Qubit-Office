@@ -72,10 +72,33 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
       box(55, 39, 12, 16, ink);
       for (let j = 0; j < 4; j++) rect(54, 56 + j * 3, 14, 2, cream);
     } else if (id === 'cave' || id === 'dungeon') {
-      for (let j = 0; j < 6; j++)
-        box(15 + j * 6, 49 - j * 7, 92 - 12 * j, 14, id === 'cave' ? '#757990' : '#664e73');
-      box(46, 33, 30, 30, ink);
-      box(51, 26, 20, 13, ink);
+      const frozen = id === 'cave';
+      for (let row = 0; row < 6; row++) {
+        const start = 10 + Math.abs(row - 5) * 6;
+        for (let x = start; x < 122 - start; x += 12) {
+          const y = 6 + row * 9 + Math.round(2 * Math.sin(x + row));
+          const tone = (x + row) % 5;
+          box(x, y, 14, 12, frozen ? ['#596183', '#737e99', '#475876', '#8993ac', '#79879e'][tone]
+            : ['#594460', '#584462', '#775372', '#73506a', '#8a6e79'][tone]);
+          if (frozen && (row < 2 || tone === 2)) {
+            rect(x, y, 13, 2, '#c5dafa');
+            rect(x + 2, y + 1, 2, 4, '#e8ffff');
+          }
+        }
+      }
+      for (const [radius, color] of [[21, ink], [19, frozen ? '#a7c3d6' : '#bb9475'], [15, '#161b33']] as const) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(61, 43, radius, Math.PI, 2 * Math.PI);
+        c.lineTo(61 + radius, 63);
+        c.lineTo(61 - radius, 63);
+        c.fill();
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI / 8;
+        rect(60 + Math.cos(a) * 18, 42 - Math.sin(a) * 18, 2, 2, ink);
+      }
+      for (let i = 0; i < 4; i++) rect(47 - i, 57 + 2 * i, 28 + 2 * i, 1.5, '#797686');
       if (id === 'dungeon') {
         for (let x = 49; x < 75; x += 6) rect(x, 32, 2, 29, '#c29b75');
         for (const x of [37, 81]) box(x, 40, 5, 12, sun);

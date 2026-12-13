@@ -1,13 +1,14 @@
+import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
-import { fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
+import { cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { carSprite, CAR_COLOR_COUNT, propSprite } from '../../world/render/props';
 
-// Art coordinates are authored against a 1200 x 800 proof, doubled for Office sprites.
-export const width = 2400,
+// Art coordinates are authored against a 1380 x 800 proof, doubled for Office sprites.
+export const width = cityWidth * 2,
   height = 1600;
 const doors: Record<string, [number, number, number, number]> = {
   tower: [736, 596, 116, 150],
@@ -61,8 +62,11 @@ export const benches = [
   [1144, 768],
   [1600, 568],
   [1280, 1200],
+  [2560, 256],
+  [2432, 832],
+  [2424, 1304],
 ] as const;
-export const network = new WalkGrid(300, 200);
+export const network = new WalkGrid(width / 8, height / 8);
 function street(...points: number[]) {
   let x = points[0] / 4,
     y = points[1] / 4;
@@ -103,9 +107,13 @@ street(
   276,
   620,
   288,
-  720,
+  700,
   288,
-  744,
+  700,
+  272,
+  760,
+  272,
+  760,
   284,
   888,
   284,
@@ -166,7 +174,14 @@ street(
   532,
   304,
 );
-street(656, 264, 656, 288);
+// Connect the mountain trail and east promenade to the main walking network.
+street(1124, 108, 1124, 128, 1280, 128);
+street(1224, 128, 1224, 216, 1256, 248, 1256, 304, 1216, 344, 1216, 416);
+street(1160, 356, 1216, 356);
+street(1216, 416, 1216, 528, 1184, 560, 1184, 652, 1212, 652);
+street(1164, 468, 1216, 468);
+street(1120, 736, 1184, 736, 1184, 652);
+street(652, 260, 652, 288, 656, 288, 656, 324, 756, 324);
 street(824, 268, 824, 284);
 street(1000, 272, 1000, 304);
 street(108, 292, 108, 336, 304, 336, 304, 416, 304, 448, 400, 524, 516, 524, 532, 524, 532, 384);
@@ -177,7 +192,7 @@ street(240, 376, 240, 408);
 street(372, 448, 304, 448);
 street(424, 416, 424, 444, 468, 444, 516, 444, 516, 524);
 street(468, 496, 468, 524);
-street(592, 304, 756, 304, 756, 416, 584, 416, 548, 408, 532, 408);
+street(592, 304, 604, 304, 604, 324, 756, 324, 756, 416, 584, 416, 548, 408, 532, 408);
 street(652, 408, 652, 416);
 street(716, 412, 716, 416);
 street(756, 416, 796, 416, 824, 416, 824, 320, 756, 320);
@@ -213,6 +228,9 @@ function connect() {
     if (!plan.cells[i]) network.cells[i] = BLOCKED;
     else if (network.cells[i]) plan.cells[i] = FREE;
   }
+  // Reserve the lane beneath the hotel except for marked crossings.
+  for (let x = 624; x <= 876; x += 4)
+    if (x !== 656 && x !== 824) plan.fill(x / 4, 75, 1, 5, BLOCKED);
   const routing = new PathFinder(plan);
   const path: number[] = [];
   for (const [x, y] of [...Object.values(doors), ...benches.map(([x, y]) => [x / 2, y / 2])]) {
@@ -274,10 +292,15 @@ export function harbor() {
     c.scale(2, 2);
     water(c, t);
     c.restore();
+    c.beginPath();
+    c.rect(0, 0, width, height);
+    c.clip();
     c.drawImage(image, 0, 0, width, height);
     c.scale(2, 2);
 
     sea(c, t);
+    flurries(c, t);
+    cascade(c, t);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;
       c.fillStyle = '#ffae4180';
@@ -334,7 +357,7 @@ export function harbor() {
       c.save();
       if (i === 3) {
         c.beginPath();
-        c.rect(10, 0, 1180, 200);
+        c.rect(10, 0, cityWidth - 20, 200);
         c.clip();
       }
       const count = fleetSizes[i];

@@ -72,6 +72,30 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         c.lineTo(-half * 1.6, 6);
         c.fill();
       }
+      if (built) {
+        // Warm entrance sconces pulse independently of the door animation.
+        for (const side of [-1, 1]) {
+          const u = side * w * 0.32;
+          const v = -h * 0.32;
+          const radius = 5 + Math.sin(t * 2 + x + side) * 0.8;
+          const light = c.createRadialGradient(u, v, 0, u, v, radius);
+          light.addColorStop(0, '#fff5a8b0');
+          light.addColorStop(1, '#ffab3d00');
+          c.fillStyle = light;
+          c.fillRect(u - radius, v - radius, radius * 2, radius * 2);
+        }
+      }
+      if (id === 'police') {
+        c.fillStyle = '#22213b';
+        const length = Math.cos(t * 9) * w * 0.53;
+        c.fillRect(w * 0.07 - length, -h * 1.92, 2 * length, 1.8);
+      }
+      if (id === 'fire' || id === 'hospital') {
+        for (const d of [-1, 1]) {
+          c.fillStyle = Math.sin(t * 5) * d > 0 ? '#fff6db' : '#f85243';
+          c.fillRect(d * w * 0.65 - 2, -h * 1.63, 4, 2);
+        }
+      }
       if (neon) {
         for (let j = -4; j <= 4; j++) {
           c.fillStyle = (Math.floor(t * 6) + j + 4) % 4 ? '#ff7b99' : '#fff3a7';

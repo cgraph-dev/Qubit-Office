@@ -1,4 +1,6 @@
+import { highlands, spring } from './highlands';
 import {
+  cityWidth,
   shoreline,
   river,
   roads as centerlines,
@@ -23,7 +25,7 @@ export function coast(
 ) {
   const layers: StreetLayer[] = [];
   const tile = document.createElement('canvas');
-  tile.width = 3600;
+  tile.width = cityWidth * 3;
   tile.height = 2400;
   const c = tile.getContext('2d')!;
   c.scale(3, 3);
@@ -52,7 +54,10 @@ export function coast(
   }
   function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55, island = false) {
     const s = propSprite({ kind, x, y, seed: rand(100) });
-    if (kind === 'tree' || kind === 'pine') {
+    if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
+      const clearance = 32 + k * s.canvas.width;
+      if ([0, 0.5, 1].some((f) => near(roads, x, y - f * s.ay * k, clearance) ||
+          near(rail, x, y - f * s.ay * k, clearance - 12))) return;
       if (
         near(roads, x, y, 40) ||
         near(roads, x, y - s.ay * k, 32) ||
@@ -104,7 +109,7 @@ export function coast(
   c.clip(shore);
   for (const [x, y, w, h, color] of [
     [0, 0, 170, 306, '#376d4b'],
-    [830, 0, 370, 158, '#c7e4f6'],
+    [830, 0, cityWidth - 830, 158, '#c7e4f6'],
     [290, 149, 744, 474, '#bdb39b'],
     [836, 389, 192, 153, '#54445d'],
     [0, 505, 312, 258, '#7f7976'],
@@ -114,11 +119,15 @@ export function coast(
     for (let j = 0; j < h; j += 6)
       for (let k = 0; k < w; k += 9) r(x + k, y + j, 8, 5, rand(2) ? '#fffcd71c' : '#3126330e');
   }
-  for (let i = 0; i < 16000; i++) r(rand(1200), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
-  for (let y = 0; y < 780; y += 11)
-    for (let x = rand(14); x < 1200; x += 14) {
+  for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
+  highlands(c);
+  spring(c);
+  for (let row = 0; row < 780; row += 11)
+    for (let col = rand(14); col < cityWidth; col += 14) {
+      const x = col + rand(9) - 4, y = row + rand(7) - 3;
+      if (x > 1265 && x < 1342 && y > 420 && y < 536) continue;
       if (
-        rand(4) === 1 ||
+        (x > 980 && y < 100) || rand(4) === 1 ||
         Object.values(doors).some(
           ([a, b, w, h]) => Math.abs(a - x) < w / 2 + 3 && y > b - h - 3 && y < b + 13,
         )
@@ -126,7 +135,7 @@ export function coast(
         continue;
       if (network.nearestWalkable(Math.round(x / 4), Math.round(y / 4), 2)) continue;
       if (x < 165 || y < 130 || x > 1040 || rand(3) === 0)
-        prop(y < 160 || x > 1020 ? 'pine' : 'tree', x, y, 0.4 + rand(30) / 100);
+        prop(y < 160 || (x > 1020 && rand(4)) ? 'pine' : 'tree', x, y, 0.4 + rand(30) / 100);
       else prop(rand(2) ? 'flowers' : 'bush', x, y);
     }
   c.restore();
@@ -176,8 +185,7 @@ export function coast(
   // Road cuts at the edge end under a retaining wall, never in the ocean.
   for (const [x, y, side] of [
     [0, 16, 1],
-    [1200, 165, -1],
-    [1200, 605, -1],
+    [cityWidth, 165, -1],
   ]) {
     c.save();
     c.translate(x, y);

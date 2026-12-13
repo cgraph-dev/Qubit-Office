@@ -165,7 +165,7 @@ export function cityMap(
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
     // Paint the outer islands once per viewport. The zoomed town covers this layer.
     const key = [w, h, map.clientHeight, ctx.prefs.daylight].join('/');
-    if (key !== backdrop) {
+    if (classic && key !== backdrop) {
       backdrop = key;
       const fit = Math.min(w / width, h / height);
       const outer = fringe.getContext('2d')!;
@@ -437,9 +437,6 @@ export function cityMap(
     c.save();
     if (!classic) {
       c.clearRect(-ox / scale, -oy / scale, canvas.width / scale, canvas.height / scale);
-      c.beginPath();
-      c.rect(0, 0, width, height);
-      c.clip();
     }
     terrain(c, clock);
 
@@ -513,6 +510,8 @@ export function cityMap(
       c.restore();
     }
     const destinations = Object.entries(lots);
+    if (!classic)
+      for (const [x, y] of benches.slice(-3)) destinations.push(['', [x, y, 0, 0]]);
     const openings = new Map<string, number>();
     for (const p of [...people.values(), ...crowd.values()]) {
       const door = p.inside || p.destination;
@@ -610,7 +609,7 @@ export function cityMap(
       c.save();
       c.globalAlpha = 1 - entry;
       {
-        const size = a || p === me ? actorScale() : classic ? 1 : Math.max(0.7, Math.min(1.4, 0.53 / scale));
+        const size = actorScale();
         c.translate(x, y);
         c.scale(size, size);
         c.translate(-x, -y);

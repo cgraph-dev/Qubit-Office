@@ -55,6 +55,20 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     box(x, y, w, h, light);
     r(x + 1, y + 2, w - 3, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
     r(x + w / 2, y + 1, 0.8, h - 1, ink);
+    c.save();
+    c.beginPath();
+    c.rect(x + 1, y + 1, w - 2, h - 2);
+    c.clip();
+    for (const dx of [0.24, 0.51]) {
+      c.beginPath();
+      c.moveTo(x + w * dx, y);
+      c.lineTo(x + w * dx + 1.6, y);
+      c.lineTo(x + w * dx - 4, y + h);
+      c.lineTo(x + w * dx - 5.6, y + h);
+      c.fillStyle = '#ffffff44';
+      c.fill();
+    }
+    c.restore();
     r(x, y + h * 0.52, w, 0.9, ink);
     r(x - 1, y + h, w + 2, 1.6, cream);
   }
@@ -207,11 +221,31 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       }
     }
     if (hotel) {
-      for (const x of [5, 42, 88]) box(x, 8, 6, 86, teal);
+      // Stone banding, copper crown, gilded lamps and luggage carts.
+      for (const x of [5, 44, 88]) {
+        box(x, 8, x === 44 ? 12 : 7, 86, teal);
+        for (const y of [26, 47, 68]) {
+          r(x, y, x === 44 ? 12 : 7, 1, '#174149');
+          disc(x === 44 ? 50 : x + 3, y + 6, 2.2, ink);
+          disc(x === 44 ? 50 : x + 3, y + 5.7, 1.65, gold);
+          disc(x === 44 ? 49.5 : x + 2.5, y + 5, 0.8, cream);
+        }
+      }
+      box(31, 4, 38, 9, teal);
+      box(40, 0, 20, 7, teal);
+      for (const x of [12, 72]) {
+        r(x, 14, 16, 1, gold);
+        r(x, 16, 16, 1, '#1b3d42');
+      }
       banner(names[id], teal, 12);
       for (const x of [27, 68]) {
-        box(x, 86, 7, 10, gold);
-        r(x + 2, 88, 3, 6, '#996443');
+        for (const [radius, col] of [[4, ink], [3.3, gold], [2.5, '#663e30']] as const)
+          disc(x + 3, 89, radius, col);
+        box(x - 1, 89, 8, 7, '#ac5f2f');
+        for (const dx of [0, 5]) {
+          r(x + dx, 90, 1, 5, gold);
+          disc(x + dx, 96, 1, ink);
+        }
       }
     }
     if (retail) {
@@ -226,6 +260,17 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
         box(37, 6, 24, 18, cream);
         r(39, 8, 20, 3, '#713e2d');
         r(34, 24, 32, 2, cream);
+      }
+    }
+    if (retail) {
+      for (const x of [9, 70]) {
+        box(x, 78, 20, 11, '#64342a');
+        for (let j = 0; j < 5; j++) {
+          const u = x + j * 3.5 + 2;
+          disc(u, 82, 1.7, id === 'market' ? '#f5ae47' : '#f5d6a5');
+          disc(u, 86, 1.5, j % 2 ? '#ee6244' : '#86ae51');
+        }
+        r(x, 84, 20, 1, '#ffb95e');
       }
     }
     if (home) {
@@ -264,10 +309,38 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       r(18, 12, 28, 5, ink);
       r(17, 7, 5, 12, blue);
       r(52, 4, 3, 7, ink);
-      r(27, 4, 55, 1, ink);
       r(42, 24, 30, 2, ink);
     }
     banner(names[id], ink, 60);
+    door();
+  } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
+    const fire = id === 'fire', station = id === 'station', secure = id === 'prison';
+    const trim = fire ? '#bc3934' : station ? '#168a91' : secure ? '#575967' : '#9d6242';
+    box(4, 17, 92, 80, trim);
+    box(2, 8, 96, 17, '#505365');
+    for (let i = 5; i < 96; i += 4) r(i, 11, 1, 12, '#8993a2');
+    for (const x of [6, 73]) {
+      box(x, 6, 21, 12, '#949fae');
+      for (let j = 0; j < 4; j++) r(x + 3 + j * 4, 8, 2, 7, ink);
+      box(x, 47, 21, 46, ink);
+      if (station || secure) {
+        glass(x + 2, 49, 17, 40, station);
+        if (secure) for (let j = 3; j < 20; j += 4) r(x + j, 48, 1.5, 43, ink);
+      } else {
+        for (let j = 0; j < 8; j++) box(x, 47 + j * 5, 21, 6, '#a3a2a3');
+        r(x, 87, 21, 2, gold);
+      }
+    }
+    for (let j = 0; j < 6; j++) glass(7 + j * 15, 28, 12, 12, j % 3 === 0);
+    box(30, 45, 40, 50, station ? '#124763' : '#806957');
+    box(28, 42, 44, 8, cream);
+    if (station || fire) banner(names[id], station ? blue : red, 53);
+    else for (let i = 0; i < 5; i++) r(34 + i * 7, 54, 4, 9, i % 2 ? gold : ink);
+    if (secure) for (const x of [2, 80]) {
+      box(x, 0, 18, 19, '#736869');
+      glass(x + 2, 4, 14, 9, true);
+      box(x - 1, 0, 20, 4, ink);
+    }
     door();
   } else {
     const m = facadeModel(
@@ -285,7 +358,23 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       disc(50, 37, 22, '#461937');
       disc(50, 37, 19, '#fd5589');
       disc(50, 37, 16, '#412347');
-      disc(50, 37, 6, gold);
+      if (id === 'cinema') {
+        disc(50, 37, 15, cream);
+        disc(50, 37, 3, ink);
+        for (let i = 0; i < 5; i++) disc(50 + Math.sin(i * 1.257) * 9, 37 + Math.cos(i * 1.257) * 9, 3.8, ink);
+      } else if (id === 'arcade') {
+        box(36, 31, 28, 13, '#50e9ee');
+        r(40, 36, 9, 3, ink);
+        r(43, 33, 3, 9, ink);
+        disc(55, 39, 2.2, red);
+        disc(60, 35, 2.2, gold);
+      } else {
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.4 - 1.2;
+          disc(50 + Math.sin(a) * 11, 44 - Math.cos(a) * 13, 4.5, i % 2 ? gold : '#ff659a');
+        }
+        disc(50, 44, 4, cream);
+      }
     }
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
   }

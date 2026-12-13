@@ -1,4 +1,4 @@
-import { avenues, drive } from './avenues';
+import { avenues, drive, carBounds, fleets, islands, streetSurface } from './avenues';
 import { district, train } from './district';
 import { propSprite, carSprite, CAR_COLOR_COUNT } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
@@ -16,8 +16,23 @@ export function landscape() {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
+  const plants: ((out: CanvasRenderingContext2D, t: number) => void)[] = [];
+  const pavement = streetSurface();
   const prop = (kind: ExteriorProp['kind'], x: number, y: number) => {
     const s = propSprite({ kind, x, y, seed: x + y });
+    if (kind === 'pine' || kind === 'tree' || kind === 'flowers' || kind === 'bush') {
+      c.lineWidth = 54 + s.canvas.width;
+      if (islands.some(([a, b]) => Math.hypot(x - a, y - b) < 63) ||
+          [0, 0.5, 1].some((f) => c.isPointInStroke(pavement, x, y - s.ay * f))) return;
+      plants.push((out, t) => {
+        out.save();
+        out.translate(x, y);
+        out.transform(1, 0, Math.sin(t * 1.7 + x * 0.07 + y * 0.04) * 0.045, 1, 0, 0);
+        out.drawImage(s.canvas, -s.ax, -s.ay);
+        out.restore();
+      });
+      return;
+    }
     c.drawImage(s.canvas, x - s.ax, y - s.ay);
   };
   let seed = 683;
@@ -224,15 +239,18 @@ export function landscape() {
   block(65, 313, 80, 5, '#d5a25e');
   return (out: CanvasRenderingContext2D, seconds: number) => {
     out.drawImage(land, 0, 0);
-    for (const [i, count] of [14, 14, 4, 6].entries())
+    for (const plant of plants) plant(out, seconds);
+    for (const [i, count] of fleets.entries())
       for (let j = 0; j < count; j++) {
         const { x, y, angle } = drive(i, j, seconds);
         out.save();
         out.translate(x, y);
+
         const flip = Math.cos(angle) < 0;
         out.rotate(flip ? angle - Math.PI : angle);
         if (i < 2 && j === 9) {
-          if (flip) out.scale(-1, 1);
+          out.scale((flip ? -1 : 1) * carBounds.width / 70, carBounds.height / 25);
+          out.translate(0, 1.5);
           out.fillStyle = '#202235';
           out.fillRect(-35, -8, 70, 15);
           out.fillStyle = i === 0 ? '#f0ebdc' : '#343648';
@@ -261,7 +279,9 @@ export function landscape() {
           flip,
           Math.floor(seconds * 12) % 4,
         );
-        out.drawImage(car.canvas, -car.ax, -car.ay);
+        const k = Math.min(0.8, carBounds.width / car.canvas.width, carBounds.height / car.canvas.height);
+        out.scale(k, k);
+        out.drawImage(car.canvas, -car.canvas.width / 2, -car.canvas.height / 2);
         out.restore();
       }
     train(out, seconds);

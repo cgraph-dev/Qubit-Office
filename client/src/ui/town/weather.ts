@@ -13,7 +13,8 @@ export function cityLight(c: CanvasRenderingContext2D, mode: DaylightMode, lots:
   c.globalCompositeOperation = 'multiply';
   c.fillStyle = rgbCss(a.outside);
   c.globalAlpha = 0.37;
-  c.fillRect(0, 0, 2400, 1600);
+  const view = c.getTransform();
+  c.fillRect(-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d);
   if (a.night > 0.01) {
     c.globalCompositeOperation = 'screen';
     c.globalAlpha = 0.73 * a.night;

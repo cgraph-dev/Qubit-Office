@@ -9,7 +9,7 @@ for (let j = 0; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, shoreline, river, roads, turningBays, crossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, cityWidth, shoreline, river, roads, turningBays, crossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -71,7 +71,7 @@ for (let j = 0; j < network.h; j++)
           c.lineWidth = 24;
           for (let k = 0; k < line.getTotalLength(); k += 2) {
             const { x, y } = line.getPointAtLength(k);
-            if (x < 0 || x >= 1200) continue;
+            if (x < 0 || x >= cityWidth) continue;
             if (!c.isPointInPath(coast, x, y)) issue(i + ' sea', x, y);
             if (
               c.isPointInStroke(stream, x, y) &&

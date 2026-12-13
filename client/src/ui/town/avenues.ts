@@ -1,7 +1,10 @@
 import { crossings, roads } from './streets';
 
 // Keep kerbs, centre markings and traffic on the same centre lines.
-const circuits = [
+export const islands = [[972, 328], [972, 601], [1278, 328]] as const;
+export const carBounds = { width: 42, height: 20 };
+export const fleets = [14, 14] as const;
+export const circuits = [
   'M 95 328 H 885 Q 972 328 972 409 V 544 Q 972 608 908 608 H 550 C 484 608 488 620 422 620 H 130 Q 29 620 29 555 V 434 Q 29 328 95 328 Z',
   'M 1040 328 H 1288 C 1360 328 1340 317 1424 317 H 1828 Q 1895 317 1895 388 V 550 Q 1895 608 1837 608 H 1720 C 1600 608 1620 592 1500 592 H 1040 Q 972 592 972 525 V 396 Q 972 328 1040 328 Z',
   'M 356 328 H 420 Q 484 328 484 395 V 534 Q 484 620 420 620 H 365 Q 306 620 306 548 V 390 Q 306 328 356 328 Z',
@@ -27,19 +30,50 @@ function samples(d: string) {
     return { x: p.x, y: p.y, angle };
   });
 }
-let routes: ReturnType<typeof samples>[] | undefined;
+// Keep the secondary streets for local access. Sending a second fleet along
+// those loops used to duplicate vehicles on both through avenues.
+export function trafficLine(d: string, reverse: boolean) {
+  const path = samples(d);
+  if (reverse) path.reverse();
+  const lane = path.map((p) => {
+    const heading = p.angle + (reverse ? Math.PI : 0);
+    let x = p.x - 9 * Math.sin(heading), y = p.y + 9 * Math.cos(heading);
+    for (const [cx, cy] of islands) {
+      const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy);
+      if (dist >= 58) continue;
+      // Smoothly join the circular lane and keep the vehicle's side clear.
+      const radius = 38 + 20 * (dist / 58) ** 3;
+      x = cx + radius * dx / dist;
+      y = cy + radius * dy / dist;
+    }
+    return { x, y };
+  });
+  const result: { x: number; y: number }[] = [];
+  let distance = 0;
+  for (let k = 0; k < lane.length; k++) {
+    const a = lane[k], b = lane[(k + 1) % lane.length];
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    for (; distance < length; distance++)
+      result.push({ x: a.x + dx * distance / length, y: a.y + dy * distance / length });
+    distance -= length;
+  }
+  return result.map(({ x, y }, i) => {
+    const a = result[(i + result.length - 4) % result.length], b = result[(i + 4) % result.length];
+    return { x, y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+  });
+}
+let routes: ReturnType<typeof trafficLine>[][] | undefined;
 export function drive(i: number, j: number, time: number) {
-  routes ??= circuits.map(samples);
-  const line = routes[i],
-    reverse = j % 2 === 0;
-  const d = Math.floor((j / [14, 14, 4, 6][i]) * line.length + time * (reverse ? 44 : 49)) % line.length;
-  const p = line[reverse ? line.length - 1 - d : d];
-  const angle = reverse ? p.angle + Math.PI : p.angle;
-  return { x: Math.round(p.x - 9 * Math.sin(angle)), y: Math.round(p.y + 9 * Math.cos(angle)), angle };
+  routes ??= fleets.map((_, n) => [trafficLine(circuits[n], true), trafficLine(circuits[n], false)]);
+  const line = routes[i][j % 2];
+  return line[Math.floor((j / fleets[i]) * line.length + time * 44) % line.length];
+}
+export function streetSurface() {
+  return new Path2D([...circuits, ...links].join(' '));
 }
 export function avenues(c: CanvasRenderingContext2D) {
   c.save();
-  const all = new Path2D([...circuits, ...links].join(' '));
+  const all = streetSurface();
   c.lineJoin = 'round';
   for (const [w, color] of [
     [53, '#564e51'],
@@ -70,16 +104,12 @@ export function avenues(c: CanvasRenderingContext2D) {
       if ((x === 306 && y === 288) || (x === 484 && y === 656)) continue;
       for (let j = -15; j <= 16; j += 5) c.fillRect(x + j, y - 6, 2, 12);
     }
-  for (const [x, y] of [
-    [972, 328],
-    [972, 601],
-    [1278, 328],
-  ]) {
+  for (const [x, y] of islands) {
     for (const [radius, color] of [
-      [37, '#262938'],
-      [35, '#555767'],
-      [20, '#ede4ca'],
-      [18, '#62785a'],
+      [48, '#262938'],
+      [46, '#46485a'],
+      [17, '#ede4ca'],
+      [16, '#62785a'],
       [15, '#40946b'],
       [10, '#b9af91'],
       [8, '#62bdd4'],

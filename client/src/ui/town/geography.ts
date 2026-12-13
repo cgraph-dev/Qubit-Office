@@ -1,6 +1,7 @@
 // Authored in harbor units. The renderer and Chromium geometry audit consume the same paths.
+export const cityWidth = 1380;
 export const shoreline =
-  'M0 0H1200V748H1000Q952 736 884 738L892 641H832L808 669H760L732 638H420L318 672V773H0Z';
+  'M0 0H1380V224Q1340 288 1370 374L1350 512Q1348 630 1304 692L1200 748H1000Q952 736 884 738L892 641H832L808 669H760L732 638H420L318 672V773H0Z';
 export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
 export const boardwalks = [
   [716, 635, 716, 712],
@@ -61,7 +62,7 @@ const civic =
   'M862 308 H638 C615 308 615 288 573 288 H478 Q442 288 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
 const precinct =
   'M911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
-const north = 'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1064 153 Q1080 165 1100 165 H1240';
+const north = 'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1064 153 Q1080 165 1100 165 H1420';
 
 export const roads = [
   west,
@@ -73,7 +74,7 @@ export const roads = [
   'M734 284V308 M862 308H911 M911 275V308',
   'M496 16V138',
   'M1030 535H1136V605',
-  'M976 605H1200',
+  'M976 605H1220 Q1260 605 1260 565 V410 Q1260 380 1284 356 L1312 328 Q1324 316 1324 286 V165',
 ];
 // Eleven evenly spaced cars keep the two passes through the civic junction out of phase.
 export const fleetSizes = [10, 11, 10, 10] as const;
@@ -98,7 +99,10 @@ export const junctions = [
   [911, 308],
 ] as const;
 export const crossings = [
-  [530, 288],
+  [532, 288],
+  [656, 308],
+  [1224, 165],
+  [1184, 605],
   [824, 308],
   [128, 491],
   [185, 491],

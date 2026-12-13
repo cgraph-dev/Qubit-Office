@@ -48,11 +48,6 @@ function grounds(soccer: boolean) {
     r = rect.bind(null, c);
   r(0, 0, 384, 304, '#559b5e');
   for (let j = 0; j < 1800; j++) r((j * 173) % 384, (j * j * 13) % 307, 2, 1, j % 2 ? '#7aba67' : '#438858');
-  for (const x of [30, 76, 308, 354])
-    for (let y = 12; y <= 340; y += 31) {
-      const tree = propSprite({ kind: x === 30 || x === 354 ? 'pine' : 'tree', x, y, seed: x + y });
-      c.drawImage(tree.canvas, x - tree.ax, y - tree.ay);
-    }
   for (const x of [85, 298]) {
     for (let y = 26; y < 282; y += 4) r(x, y, 3, 3, ink);
     for (const y of [63, 121, 191]) {
@@ -146,6 +141,16 @@ export function sports(
   onMap = false,
 ) {
   c.drawImage(grounds(football), 0, 0);
+  // Keep the seat rows and court clear as the tree crowns sway.
+  for (const x of [24, 55, 329, 360])
+    for (let y = 12; y <= 340; y += 31) {
+      const tree = propSprite({ kind: x === 24 || x === 360 ? 'pine' : 'tree', x, y, seed: x + y });
+      c.save();
+      c.translate(x, y);
+      c.transform(1, 0, Math.sin(t * 1.7 + x * 0.07 + y * 0.04) * 0.045, 1, 0, 0);
+      c.drawImage(tree.canvas, -tree.ax, -tree.ay);
+      c.restore();
+    }
   const r = rect.bind(null, c),
     { x, y, bx, by, jump } = playAt(t, football);
   function actor(a: AgentInfo | undefined, seed: number, x: number, y: number, pose: Pose, dir: Dir, j = 0) {

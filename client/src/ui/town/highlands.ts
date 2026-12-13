@@ -1,0 +1,86 @@
+type Context = CanvasRenderingContext2D;
+
+// Carved snow faces on the northern ridge. Keep the trail at y=128 open.
+export function highlands(c: Context) {
+  function face(color: string, ...points: number[]) {
+    c.fillStyle = color;
+    c.beginPath();
+    for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
+    c.closePath();
+    c.fill();
+  }
+  for (const [x, y, scale] of [
+    [1037, 86, 0.79], [1171, 84, 0.76], [1246, 98, 1], [1335, 85, 0.88],
+    [1206, 111, 0.63], [1293, 110, 0.7], [1360, 115, 0.5],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    face('#344461', -60, 0, -37, -54, -27, -58, -4, -93, 16, -69, 24, -45, 37, -40, 59, 0);
+    face('#7d91b4', -57, -1, -35, -51, -25, -56, -4, -90, 8, -49, -10, -2);
+    face('#526587', -4, -90, 14, -66, 22, -43, 36, -37, 55, -1, 26, -8, 4, -45);
+    face('#e2f5ff', -37, -46, -26, -56, -4, -91, 14, -67, 24, -40, 9, -53, 5, -41, -7, -61, -19, -43, -19, -54);
+    face('#a6c8ea', -4, -89, 14, -67, 23, -43, 8, -55, 5, -45);
+    face('#f4fbff', -57, 0, -41, -16, -32, -10, -19, -26, -13, -9, 3, -17, 15, -7, 42, -12, 59, 1);
+    for (let j = 0; j < 11; j++) {
+      const u = -39 + j * 7, v = -18 - 18 * Math.sin(j * 3.8) ** 2;
+      face('#d2f2ff79', u, v, u + 4, v - 10, u + 5, v - 3);
+    }
+    c.restore();
+  }
+}
+
+export function flurries(c: Context, t: number) {
+  c.fillStyle = '#ffffffdf';
+  for (let i = 0; i < 72; i++) {
+    const x = 1028 + (i * 43) % 342 + 4 * Math.sin(t + i);
+    const y = (i * 31 + t * (8 + i % 6)) % 119;
+    c.fillRect(x, y, i % 3 ? 1 : 2, 1.4);
+  }
+}
+
+// A sheltered spring between the forest footpath and the eastern ridge road.
+export function spring(c: Context) {
+  const edge = new Path2D('M1280 453 Q1308 439 1320 458 Q1341 483 1317 508 Q1289 532 1279 500 Q1271 477 1280 453Z');
+  c.save();
+  for (const [width, color] of [[12, '#587742'], [8, '#b7ad83'], [5, '#98ecd2']] as const) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke(edge);
+  }
+  const g = c.createLinearGradient(1280, 450, 1320, 513);
+  g.addColorStop(0, '#32d0b9');
+  g.addColorStop(1, '#146691');
+  c.fillStyle = g;
+  c.fill(edge);
+  for (let j = 0; j < 8; j++) {
+    const x = 1278 + j * 6, y = 439 - Math.sin(j * 0.48) * 13;
+    c.fillStyle = '#49475b';
+    c.fillRect(x, y, 7, 453 - y);
+    c.fillStyle = '#807573';
+    c.fillRect(x + 1, y + 1, 5, 446 - y);
+    c.fillStyle = '#9bcd59';
+    c.fillRect(x - 1, y, 7, 3);
+  }
+  c.restore();
+}
+
+export function cascade(c: Context, t: number) {
+  c.fillStyle = '#289eba';
+  c.fillRect(1293, 428, 15, 33);
+  for (let j = 0; j < 25; j++) {
+    const x = 1293 + j * 7 % 14, y = 429 + (j * 13 + t * 38) % 29;
+    c.fillStyle = j % 3 ? '#65dedf' : '#c4f8ff';
+    c.fillRect(x, y, 1.8, 6);
+    c.fillStyle = '#c9ffffb8';
+    c.fillRect(1289 + j, 461 + Math.sin(j + 5 * t) * 1.8, 2, 2);
+    c.fillRect(1284 + j * 11 % 31, 468 + j * 7 % 37 + Math.sin(t + j), 4, 0.8);
+  }
+  for (let j = 0; j < 3; j++) {
+    const x = 1300 + Math.sin(t * 0.65 + 2 * j) * 13;
+    const y = 476 + 9 * j + Math.sin(t + j) * 4;
+    c.fillStyle = '#ffc662';
+    c.fillRect(x, y, 5, 2);
+    c.fillRect(x + (Math.cos(t * 0.65 + 2 * j) > 0 ? -2 : 5), y + Math.sin(t * 6), 2, 2);
+  }
+}

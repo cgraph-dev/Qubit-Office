@@ -91,6 +91,35 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
       { lots, lanes, fleetSizes, roads, turningBays },
     );
     require('node:assert/strict').deepEqual(hits, []);
+    const classic = require('esbuild').buildSync({
+      entryPoints: [require.resolve('../client/src/ui/town/avenues.ts')],
+      bundle: true, write: false, globalName: 'avenues',
+    });
+    await p.addScriptTag({ content: classic.outputFiles[0].text });
+    const violations = await p.evaluate(() => {
+      const bad = new Set();
+      const surface = avenues.streetSurface();
+      const c = document.createElement('canvas').getContext('2d');
+      c.lineWidth = 37;
+      for (const i of avenues.fleets.keys()) {
+        for (const reverse of [true, false]) {
+          for (const { x, y, angle } of avenues.trafficLine(avenues.circuits[i], reverse)) {
+            let onRoad = c.isPointInStroke(surface, x, y);
+            for (const [u, v] of avenues.islands) {
+              if (Math.hypot(u-x, v-y) <= 46) onRoad = true;
+              const dx = Math.abs((u-x)*Math.cos(angle) + (v-y)*Math.sin(angle));
+              const dy = Math.abs((v-y)*Math.cos(angle) - (u-x)*Math.sin(angle));
+              if (Math.hypot(Math.max(0, dx - avenues.carBounds.width / 2), Math.max(0, dy - avenues.carBounds.height / 2)) < 17)
+                bad.add('island ' + u + ',' + v + ' route ' + i);
+            }
+            if (!onRoad) bad.add('off avenue ' + Math.round(x) + ',' + Math.round(y));
+          }
+        }
+      }
+      return [...bad];
+    });
+    require('node:assert/strict').deepEqual(violations, []);
+    console.log('Both directions clear all three classic roundabouts');
     console.log(lanes.length, 'clear road and rail paths');
   } finally {
     await browser.close();

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Extend the playable eastern trails, add mountain weather and yachts, animate vegetation and keep classic traffic clear of roundabout islands.
 - Group visible main sessions into automatic project floors at Tech and Hotel while preserving manual assignments.
 - Round marina and civic turns, separate opposing vehicles, connect benches to sidewalks and add a marked crossing from HQ to the pier.
 - Add local walkable lounges, animated venue presentations, themed furnishings and sound cues using the existing volume and category settings.

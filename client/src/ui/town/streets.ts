@@ -5,7 +5,7 @@ export const width = 1920,
   height = 864,
   step = 8;
 export const roads = [328, 608];
-export const crossings = [280, 512, 768, 1000, 1304, 1632, 1888];
+export const crossings = [280, 512, 768, 1040, 1344, 1672, 1816];
 export const bridges = [280, 768, 1000, 1304, 1632, 1888];
 // Centres at the threshold. Width and height bound the clickable silhouette.
 export const lots: Record<string, [number, number, number, number]> = {
@@ -57,8 +57,17 @@ for (const y of sidewalks) {
   network.fill(2, y / step, 236, 1, FREE);
   if (y === 288 || y === 376) network.fill(66, y / step, 29, 1, 0);
 }
-for (const x of crossings)
-  network.fill(x / step, bridges.includes(x) ? 13 : 36, 1, bridges.includes(x) ? 83 : 60, FREE);
+// Bridge approaches and the gaps between blocks use different alignments
+// from zebra crossings. Join them along the sidewalks instead of through lots.
+for (const x of bridges) {
+  network.fill(x / step, 13, 1, 24, FREE);
+  network.fill(x / step, 82, 1, 14, FREE);
+}
+for (const x of [...bridges, 512]) network.fill(x / step, 47, 1, 24, FREE);
+for (const x of crossings) {
+  network.fill(x / step, 36, 1, 12, FREE);
+  network.fill(x / step, 70, 1, 13, FREE);
+}
 for (const [x, y] of Object.values(lots)) {
   if (y === 448) {
     const side = x < 280 ? 280 : x < 512 ? 512 : 1000;

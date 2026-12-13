@@ -64,3 +64,17 @@ it('routes from HQ to every bench and over the marina pier', () => {
     if (v > 636 && v < 712) expect(u).toBe(716);
   }
 });
+
+it('crosses below Hotel on the straight and connects the new eastern trails', () => {
+  const [x, y] = bay.lots.hotel;
+  const [u, v] = bay.lots.exchange;
+  const route = bay.directions(x, y, u, v);
+  const crossing = [];
+  for (let i = 0; i < route.length; i += 2)
+    if (route[i + 1] === 616) crossing.push(route[i]);
+  expect(crossing).toEqual([1312]);
+  const lookouts = bay.benches.filter(([a]) => a > 2400);
+  expect(lookouts).toHaveLength(3);
+  for (const [a, b] of lookouts)
+    expect(bay.directions(x, y, a, b).slice(-2)).toEqual([a, b]);
+});

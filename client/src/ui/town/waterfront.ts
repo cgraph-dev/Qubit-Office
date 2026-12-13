@@ -64,10 +64,11 @@ export function sea(c: C, t: number) {
   const r = pen(c);
   if (c.getTransform().f + c.getTransform().d * 630 < c.canvas.height) {
     for (const [x, y, dir, kind] of [
-      [615 + 135 * Math.sin(t * 0.14), 750, Math.cos(t * 0.14), 0],
-      [777 + 165 * Math.sin(t * 0.1), 780, Math.cos(t * 0.1), 1],
+      [581 + 104 * Math.sin(t * 0.14), 746, Math.cos(t * 0.14), 2],
+      [675 + 140 * Math.sin(t * 0.1), 787, Math.cos(t * 0.1), 1],
       [472, 699, 1, 1],
       [794, 704, -1, 0],
+      [1310, 755, -1, 2],
     ]) {
       c.save();
       c.translate(x, y + Math.sin(t * 2 + x * 0.03) * 1.5);
@@ -76,13 +77,30 @@ export function sea(c: C, t: number) {
         for (const d of [-1, 1]) r(-18 - j * 2, 4 + d * j * 0.5 + Math.sin(t * 4 + j), 3, 1, '#ddffffb0');
       for (let j = 0; j < 10; j++)
         r(-23 + j * 0.5, j, 49 - 1.6 * j, 1.2, j < 2 ? pale : j < 6 ? '#dc5439' : ink);
-      if (kind) {
+      if (kind === 2) {
+        // Stepped flybridge, teak deck, radar, pennant and reflected running lights.
+        for (let i = 0; i < 8; i++) {
+          r(-27 + i, i, 57 - 2 * i, 1.1, i < 5 ? '#f5f6ea' : '#1d4568');
+          r(-20 + i * 5, 12 + Math.sin(i + t * 3), 4, 1, '#eafcff88');
+        }
+        r(-26, -2, 53, 2, '#c58a56');
+        r(-17, -10, 31, 8, '#ebf8ff');
+        r(-10, -15, 17, 6, '#d4efff');
+        for (let i = 0; i < 7; i++) r(-14 + i * 4, -9, 3, 5, '#244465');
+        for (let i = 0; i < 5; i++) r(-15 + i * 7, 2, 3, 2, '#396283');
+        r(-11, -16, 20, 2, pale);
+        r(-4, -23, 1, 8, ink);
+        r(-7, -23, 7, 2, pale);
+        r(-22, -12, 1, 10, ink);
+        r(-29, -12 + Math.sin(t * 4), 7, 4, '#fa6656');
+      } else if (kind) {
         r(-16, -11, 32, 11, ink);
         r(-15, -10, 30, 9, pale);
         r(-9, -17, 16, 6, pale);
         r(-5, -22, 5, 6, ink);
         for (let j = 0; j < 5; j++) r(-13 + j * 6, -8, 4, 5, '#235689');
       } else {
+        r(-9, -35 + Math.sin(t * 4), 9, 3, '#ffb444');
         r(-1, -33, 2, 33, ink);
         for (let j = 0; j < 25; j++) {
           r(2, -30 + j, j * 0.71 + 1, 1.2, pale);
@@ -233,9 +251,11 @@ export function ocean() {
     g.addColorStop(0.42, '#0e99c7');
     g.addColorStop(1, '#095caa');
     c.fillStyle = g;
-    c.fillRect(0, 0, 1200, 800);
+    const view = c.getTransform();
+    const bounds = [-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d] as const;
+    c.fillRect(...bounds);
     c.fillStyle = patterns[f] ??= c.createPattern(tiles[f], 'repeat')!;
-    c.fillRect(0, 0, 1200, 800);
+    c.fillRect(...bounds);
   };
 }
 
