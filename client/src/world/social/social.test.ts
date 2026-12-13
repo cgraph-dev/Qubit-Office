@@ -252,3 +252,15 @@ it('traduz a companhia nas descrições da vida social', () => {
     setLocale('pt-BR');
   }
 });
+
+it.each(['tv', 'videogame'] as const)('uses the lounge screen for %s at Christmas', (kind) => {
+  const sim = new Sim(art, () => ({ ...DEFAULT_WORLD_OPTIONS, theme: 'christmas', liveliness: 'lively' }));
+  const clock = { now: T0 };
+  const ids = ['ana', 'caio'];
+  sim.applySnapshot(snap(ROOMS, ids.map(id => agent(id, '/a', 'idle'))), clock.now);
+  run(sim, clock, 0.3);
+  expect(sim.social.tvScreen()).toBeNull();
+  expect(sim.social.force(kind, clock.now, ids)).toHaveLength(2);
+  run(sim, clock, 60, () => sim.social.tvScreen() !== null);
+  expect(sim.social.tvScreen()?.mode).toBe(kind === 'tv' ? 'show' : 'game');
+});
