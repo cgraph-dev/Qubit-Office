@@ -58,10 +58,10 @@ const west =
 const east =
   'M558 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V352 Q836 325 883 351 L1009 422 Q1034 441 1034 479 V519 Q1034 544 1018 560 L976 605 Q963 618 944 618 H558';
 const civic =
-  'M862 308 H615 Q615 288 573 288 H478 Q442 288 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
+  'M862 308 H638 C615 308 615 288 573 288 H478 Q442 288 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
 const precinct =
   'M911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
-const north = 'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1080 165 H1240';
+const north = 'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1064 153 Q1080 165 1100 165 H1240';
 
 export const roads = [
   west,
@@ -75,6 +75,8 @@ export const roads = [
   'M1030 535H1136V605',
   'M976 605H1200',
 ];
+// Eleven evenly spaced cars keep the two passes through the civic junction out of phase.
+export const fleetSizes = [10, 11, 10, 10] as const;
 export const vehicleRoutes = [
   west + ' Q534 537 534 561 V594 Q534 618 510 618 Z',
   'M870 308 H862 ' +
@@ -101,11 +103,19 @@ export const crossings = [
   [128, 491],
   [185, 491],
   [454, 537],
-  [618, 618],
-  [499, 618],
+  [616, 618],
+  [736, 618],
+  [500, 618],
   [595, 16],
   [915, 618],
   [245, 328],
   [646, 138],
-  [567, 537],
+  [568, 537],
 ] as const;
+
+// Round the inside kerbs without drawing extra centre lines at the turning bays.
+export const turningBays = [
+  'M496 537 Q534 537 534 575 M572 537 Q534 537 534 575',
+  'M496 618 Q534 618 534 580 M572 618 Q534 618 534 580',
+  'M911 280 Q911 308 883 308 M734 280 Q734 308 762 308',
+];

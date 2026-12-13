@@ -1,4 +1,5 @@
-import { tunnel, portals, vehicleRoutes } from './geography';
+import { drivingLine } from './driving';
+import { fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -55,11 +56,11 @@ export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
 );
 export const benches = [
-  [340, 552],
-  [560, 784],
+  [344, 552],
+  [528, 816],
   [1144, 768],
   [1600, 568],
-  [1280, 1256],
+  [1280, 1200],
 ] as const;
 export const network = new WalkGrid(300, 200);
 function street(...points: number[]) {
@@ -188,13 +189,14 @@ street(856, 532, 856, 540);
 street(1080, 304, 1140, 356, 1076, 424, 1016, 452);
 street(1076, 424, 1104, 472, 1164, 468);
 street(532, 524, 656, 524, 656, 504);
-street(532, 524, 532, 608, 736, 608, 800, 608, 824, 576, 824, 540);
-street(736, 604, 736, 608);
-street(616, 608, 616, 584);
+// Use the east sidewalk of the marina junction. Cross at the zebra stripes.
+street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 824, 576, 824, 540);
+street(736, 596, 736, 632);
+street(616, 600, 616, 632);
 street(128, 484, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
-street(296, 624, 328, 624, 352, 584, 424, 608, 532, 608);
-street(532, 608, 532, 636, 632, 636, 632, 704);
-street(632, 636, 768, 636, 820, 628, 956, 628, 1016, 576, 1016, 540);
+street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
+street(500, 632, 716, 632, 716, 712, 632, 712);
+street(716, 632, 768, 632, 820, 632, 956, 632, 1016, 576, 1016, 540);
 street(956, 628, 988, 648, 988, 716, 940, 756);
 street(1016, 576, 1100, 576, 1100, 472, 1104, 472);
 street(1100, 576, 1100, 620, 1024, 620, 1024, 692, 1068, 692, 1120, 692, 1120, 736);
@@ -247,6 +249,7 @@ function track(d: string) {
   });
 }
 export const lanes = [...vehicleRoutes, 'M 10 308 H390 Q417 308 417 281 V243', 'M 765 135 H989'];
+let reverseNorth: ReturnType<typeof track> | undefined;
 let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
   const { tile: image, layers } = coast(doors, lanes, network);
@@ -256,7 +259,12 @@ export function harbor() {
     layers.push({ y, paint: (c) => c.drawImage(s.canvas, x - s.ax, y - s.ay) });
   }
   layers.sort((a, b) => a.y - b.y);
-  tracks ??= lanes.map(track);
+  tracks ??= lanes.map((d, i) => {
+    const path = track(d);
+    if (i === 3) reverseNorth = drivingLine(path, i, true);
+    return i < fleetSizes.length ? drivingLine(path, i) : path;
+  });
+  const northbound = reverseNorth!;
   const paths = tracks;
   const water = ocean();
   const ground = (c: CanvasRenderingContext2D, t: number) => {
@@ -329,15 +337,15 @@ export function harbor() {
         c.rect(10, 0, 1180, 200);
         c.clip();
       }
-      for (let j = 0; j < 10; j++) {
-        const u = Math.floor((t * 24 + (j * path.length) / 10) % path.length);
+      const count = fleetSizes[i];
+      for (let j = 0; j < count; j++) {
+        const u = Math.floor((t * 24 + (j * path.length) / count) % path.length);
         // Adjacent circuits already traverse the shared waterfront in opposite
         // directions. Reversing half of each fleet duplicates the same lane.
         const reverse = i === 3 && j % 2 === 1;
-        const { x, y, angle } = path[reverse ? path.length - 1 - u : u];
-        const direction = angle + (reverse ? Math.PI : 0);
+        const { x, y, angle: direction } = reverse ? northbound[path.length - 1 - u] : path[u];
         c.save();
-        c.translate(x - Math.sin(direction) * 5.6, y + Math.cos(direction) * 5.6);
+        c.translate(x, y);
         const left = Math.cos(direction) < 0;
         const tilt = Math.atan(Math.tan(direction));
         if (Math.abs(tilt) > Math.PI / 4) {
@@ -348,7 +356,7 @@ export function harbor() {
         }
         c.rotate(tilt);
         if ((i + j) % 6 === 3) {
-          c.scale(left ? -1 : 1, 1);
+          c.scale(left ? -1 : 1, 0.62);
           c.fillStyle = '#1c2442';
           c.fillRect(-13, -7, 19, 14);
           c.fillRect(6, -4, 6, 11);
@@ -377,7 +385,7 @@ export function harbor() {
           left,
           u % 4,
         );
-        const k = (i + j) % 6 === 5 ? 0.37 : 0.55;
+        const k = Math.min(0.55, 28 / s.canvas.width, 10 / s.canvas.height);
         c.scale(k, k);
         c.drawImage(s.canvas, -s.canvas.width / 2, -s.canvas.height / 2);
         c.restore();

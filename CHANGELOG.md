@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Round marina and civic turns, separate opposing vehicles, connect benches to sidewalks and add a marked crossing from HQ to the pier.
 - Add local walkable lounges, animated venue presentations, themed furnishings and sound cues using the existing volume and category settings.
 - Separate road surfaces from traffic loops, align crossings and rail portals, animate the harbor and trees, and keep both goals in view.
 - Restore the full city overview on launch and Map. Enter any of the 41 sites directly or use Destinations. HQ street now has its own shortcut and a Full map return.

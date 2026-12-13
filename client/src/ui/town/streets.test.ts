@@ -51,3 +51,16 @@ it('keeps the complete harbor lot rectangles separated, including corners', () =
         id + ' / ' + other,
       ).toBe(true);
 });
+
+it('routes from HQ to every bench and over the marina pier', () => {
+  const [x, y] = bay.lots.tower;
+  for (const [u, v] of [...bay.benches, bay.lots.marina]) {
+    expect(bay.directions(x, y, u, v).slice(-2)).toEqual([u, v]);
+  }
+  const route = bay.directions(x, y, bay.lots.marina[0], bay.lots.marina[1]);
+  for (let i = 0; i < route.length; i += 2) {
+    const u = route[i] / 2, v = route[i + 1] / 2;
+    if (v > 606 && v < 630) expect(u).toBe(736);
+    if (v > 636 && v < 712) expect(u).toBe(716);
+  }
+});

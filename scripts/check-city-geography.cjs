@@ -1,6 +1,6 @@
 const { chromium } = require('playwright-core');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
-const { lanes, lots, network } = load('harbor');
+const { lanes, lots, network, benches } = load('harbor');
 const routes = [];
 for (let j = 0; j < network.h; j++)
   for (let i = 0; i < network.w; i++) if (network.walkable(i, j)) routes.push([4 * i, 4 * j]);
@@ -9,7 +9,7 @@ for (let j = 0; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, routes, shoreline, river, roads, crossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, shoreline, river, roads, turningBays, crossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -18,7 +18,7 @@ for (let j = 0; j < network.h; j++)
           if (!issues.has(id)) issues.set(id, [Math.round(x), Math.round(y), 0]);
           issues.get(id)[2]++;
         }
-        const paths = [...roads, ...lanes.slice(4)];
+        const paths = [...roads, ...turningBays, ...lanes.slice(4)];
         // Compare asphalt on either side of one another, including folds of the
         // same curve. Shared nodes intersect at an angle. Parallel runs must not.
         const samples = [];
@@ -54,23 +54,13 @@ for (let j = 0; j < network.h; j++)
         for (const [x, y] of crossings)
           for (let j = -10; j <= 10; j++)
             if (!c.isPointInStroke(surface, x, y + j)) issue('crossing outside asphalt', x, y);
-        for (const [route, d] of lanes.slice(0, 4).entries()) {
-          const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          line.setAttribute('d', d);
-          for (let i = 0; i < line.getTotalLength(); i++) {
-            const { x, y } = line.getPointAtLength(i);
-            const next = line.getPointAtLength(i + 1);
-            const theta = Math.atan2(next.y - y, next.x - x);
-            for (const sign of route === 3 ? [1, -1] : [1]) {
-              const u = x - sign * 5.6 * Math.sin(theta),
-                v = y + sign * 5.6 * Math.cos(theta);
-              if (!c.isPointInStroke(surface, u, v)) issue('traffic off road ' + route, u, v);
-            }
-          }
-        }
+        // Moving vehicles use the actual driving lines in check-city-traffic.
+        c.lineWidth = 31;
+        for (const [x, y] of benches)
+          if (c.isPointInStroke(surface, x / 2, y / 2)) issue('bench in road', x / 2, y / 2);
         for (const [i, d] of paths.entries()) {
           const path = new Path2D(d);
-          c.lineWidth = i >= roads.length ? 12 : 30;
+          c.lineWidth = i >= roads.length + turningBays.length ? 12 : 30;
           for (const [id, [x, y, w, h]] of Object.entries(lots)) {
             for (let a = (x - w / 2) / 2; a <= (x + w / 2) / 2; a += 2)
               for (let v = (y - h) / 2; v < y / 2; v += 2)
@@ -104,10 +94,10 @@ for (let j = 0; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots, routes, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots, benches, routes, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
-      lanes.length - 4 + load('geography').roads.length,
+      lanes.length - 4 + load('geography').roads.length + load('geography').turningBays.length,
       'paths,',
       routes.length,
       'walking cells,',

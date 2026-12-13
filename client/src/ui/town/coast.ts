@@ -2,6 +2,7 @@ import {
   shoreline,
   river,
   roads as centerlines,
+  turningBays,
   junctions,
   crossings,
   boardwalks,
@@ -41,7 +42,8 @@ export function coast(
     c.arc(x, y, s, 0, Math.PI * 2);
     c.fill();
   };
-  const roads = new Path2D(centerlines.join(' '));
+  const markings = new Path2D(centerlines.join(' '));
+  const roads = new Path2D([...centerlines, ...turningBays].join(' '));
   const rail = new Path2D(lanes.slice(4).join(' '));
   const water = new Path2D(river);
   function near(path: Path2D, x: number, y: number, width: number) {
@@ -152,7 +154,7 @@ export function coast(
     [22, '#484b5d'],
   ] as const)
     line(roads, n, col);
-  line(roads, 1, '#ffecbc', [6, 5]);
+  line(markings, 1, '#ffecbc', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {
     r(west, v, east - west, 3, ink);

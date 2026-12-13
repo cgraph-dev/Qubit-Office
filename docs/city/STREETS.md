@@ -9,6 +9,8 @@ These are demo captures from Chromium. Art and motion come from the client code.
 | Observation | Cause and change | Regression check |
 | --- | --- | --- |
 | Two bends and a crossing occupied the same waterfront junction | The western and eastern vehicle circuits both painted their turns. Draw each shared street once. Put crossings on the straight approaches and keep opposing fleets on different sides. | Compare nearby parallel centerlines and sample lane-offset car positions against asphalt. |
+| Oncoming traffic clipped on turns | Cache the bearing between two points along each offset lane. Round six inside corners without adding center stripes. Space eleven cars around the civic route to stagger its two passes through the junction. | Compare oriented vehicle bodies across shared streets and over each fleet cycle. |
+| Benches in the marina lane and near the pool curb | Move both onto the sidewalk. Snap a third bench to the walking grid. Connect the tower entrance to the pier via a zebra crossing. | Test routes to all benches and the marina. Check bench anchors against the curb width. |
 | Extra roads cut through the studio, farm, football field, pool and prison | The former test covered traffic routes alone. Reposition or remove side streets, align lot sizes and include connectors in the audit. | Sample road and rail strokes across every lot. |
 | Precinct bend ran into the nightlife approach | Rework the police junction and give Neon Alley more clearance. | Check parallel pavement, including bends in the same path. |
 | Adjacent buildings shared edges of their art | Center checks missed four overlaps involving the cabaret, cinema, arcade, bank, square, castle and cemetery. | Compare every pair of full footprint rectangles. |
@@ -21,8 +23,8 @@ These are demo captures from Chromium. Art and motion come from the client code.
 
 Run the following from the standalone checkout with CHROMIUM_PATH pointing to Chromium and the built client on port 4747.
 
-- `node scripts/check-city-geography.cjs` sampled ten road paths and two railway paths, 2,599 walking cells and 41 locations. It also checked the crossings and road traffic offsets. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
-- `node scripts/check-city-traffic.cjs` checked six swept vehicle and rail routes against the lots.
+- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,621 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
+- `node scripts/check-city-traffic.cjs` checked six swept vehicle and rail routes against the lots. It also checked the actual cached vehicle centers against the road surface and compared 28 × 10 body envelopes at discrete lane samples. This excludes shadows, pedestrians, trains and the separate HQ block from pairwise checks.
 - `node_modules/.bin/vitest run client/src/ui/town/` passed 21 tests in eight files.
 - `node scripts/check-city-map.cjs` exercised the demo at 1440 × 900, 390 × 844 and 844 × 390. Each pass reached 41 destinations and 72 activities with zero page errors and zero POST requests. This run preceded the final traffic direction adjustment. The later check covered lane offsets and a fresh browser capture.
 - `node scripts/check-office-block.cjs` exercised the separate HQ street and its return to the city.
@@ -32,6 +34,6 @@ Run the following from the standalone checkout with CHROMIUM_PATH pointing to Ch
 
 - [ ] Give each venue a distinct walkable floor plan. Compare [hospital](streets/roomhospital.png) and [cave](streets/roomcave.png). Both have working break areas, different furnishings and local presentations. They still share the same circulation and three-desk arrangement.
 - [ ] Carry agent identity across the street, door, room and return journey. Preserve projects and drafts. Add door, seat and interaction reservations.
-- [ ] Validate vehicle spacing over time, crosswalk yielding, curb contact, pedestrian routes and the exact positions of rail platforms. Test all seasons and camera scales.
+- [ ] Validate live crosswalk yielding, curb contact, pedestrian routes and the exact positions of rail platforms. Test all seasons and camera scales.
 - [ ] Extend the wind treatment to distant scenery and the sports backdrop. Check boat wakes, shoreline seams, canopy clearance, sound levels, muted categories and reduced motion on real devices.
 - [ ] Replace repeated generic building silhouettes with individual street elevations, room lighting and entrance animations. Keep structure and path anchors fixed.
