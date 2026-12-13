@@ -8,6 +8,19 @@
 
 **Start with the [full city review](STREETS.md) and use the [office block](BLOCK.md) as the quality reference.** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
 
+### Harbor agent outings and scale review
+
+Use **Follow** to select an idle colleague. Open **Transport** and choose an option under the colleague’s name. **Sit down** requests a shared seat. Choosing a place sends the colleague there on foot. A vehicle schedules an eastern trip with a predefined destination. The separate simulated travel group moves the viewer. No dispatch, payment or model call occurs.
+
+- [x] Connect 49 places and 91 local activity choices. Include airport, base, Iron Borough, trailers, island, ping-pong and opt-in adult streets. Keep adult venues out of automatic visits.
+- [x] Share Office poses, table tennis, TV, solo rest and paired bench conversations. Release a busy agent from the idle roster and passenger list.
+- [x] Connect five shelters. On the two eastern routes a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
+- [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 544 × 132 and beach to 216 × 128 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
+- [x] Check geometry with `node scripts/check-city-geography.cjs` across 16 paths, 3,862 walkable cells and 49 sites. Check 46 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
+- [ ] Give the pool a larger recreation block. The current west curve limits its width. Move the road before expanding the deck.
+- [ ] Replan the bank (34 wide), studio (37), technology (46) and brokerage (47) as a block with wider entrances. The cinema and Striptease each have only 54 units of frontage.
+- [ ] Extend agent transit beyond two east lines, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
+
 ### Eastern trail and traffic follow-up
 
 - [x] Connect three eastern rest stops, move the hotel crossing to a straight section and test the route from the hotel to the exchange.
@@ -186,7 +199,7 @@ Each building opens straight into its own furnished space. Keep the shared agent
 - [ ] K12 Finance Street. Exchange ticker floor, brokerage chart wall, bank teller lanes and private analyst rooms. Bring a draft report to a review desk. Keep trading simulations separate from real financial actions.
 - [ ] K13 Tech, creative and logistics. Server aisles, design boards, dispatch racks, port cranes and marina office. Trace a SaaS incident, storyboard content or plan a shipment. Follow BUSINESS.md for actual agent access, audit and approvals.
 - [ ] K14 Central station. Street entrances, escalators, ticket machines, gates, vending, musicians, graffiti, lit platforms and express/local tracks. Queue, board, ride and exit at a different district with the same agent.
-- [ ] K15 Downtown and nightlife. Tokyo-inspired side lanes, dense bakery and pizza signs, roof vents, cables, crossings, buses and loading bays. Neon alley, arcade, adult cabaret with non-explicit stage acts and night patrols. Script fictional conflict, bystander intervention and harassment prevention as optional training with skip and debrief.
+- [ ] K15 Downtown and nightlife. Tokyo-inspired side lanes, dense bakery and pizza signs, roof vents, cables, crossings, buses and loading bays. Neon alley, arcade, 18+ Striptease venue and night patrols. Script fictional conflict, bystander intervention and harassment prevention as optional training with skip and debrief.
 - [ ] K16 Park, courts and pool. Fountain, hedge garden, benches, lit basketball, football, beach volleyball, changing room and pool lanes. Reserve a court, dribble, pass, shoot, rebound and rotate partners.
 - [ ] K17 Farm and village. Gabled barns, cross-braced doors, hay loft, tractor shed, chicken coop, paddock, orchard, irrigation rows and striped produce stalls. Pick, crate, sell and return via a winding track to the coastal palms.
 - [ ] K18 Beach and wetlands. Scalloped surf, shallows, rocks, gulls, buoy, parasols, sandcastles, lifeguard chair, hut and boardwalk. Paddle, serve a ball and visit a waterfall via reeds, culverts and footbridges.

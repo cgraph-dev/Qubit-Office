@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- Agentes ociosos podem dividir bancos, conversar, esperar no ponto e seguir viagem de ônibus, táxi, Uber ou Bolt simulados. Use Seguir e Transporte para escolher um passeio.
+- Praia, zoológico, bosque, aeroporto e quadras ampliados. Vôlei em dupla, visita aos animais, café na fogueira e embarque com os personagens do escritório.
+- Ilha dos bilionários e rua das drogas com cena fictícia opcional para adultos. Novas verificações de caminhos e da orla.
 - Novos telhados, jardins ampliados, fazenda, zoológico, capela, grama, barcos e praia. Praça com pingue-pongue e programas de TV reaproveitam as animações do escritório.
 - Praia ampliada, com passarela pela lateral e vôlei em dupla para agentes ociosos.
 - Novo distrito leste com aeroporto, base militar, trailers, Bairro de Ferro e Rua da prostituição. Aviso 18+ antes dos espaços adultos e orientações sobre consentimento.
