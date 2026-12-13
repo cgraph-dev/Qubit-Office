@@ -68,9 +68,9 @@ export function sea(c: C, t: number) {
     for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
       ['tug', 636, 155, 744, 0.102, 0.6, 0.76, '#e95839'],
       ['sloop', 635, 145, 785, 0.077, 3.8, 0.77, '#135b79'],
-      ['ferry', 1620, 266, 733, 0.083, -1, 1, '#218b96'],
+      ['ferry', 1472, 69, 722, 0.083, -1, 1, '#218b96'],
       ['launch', 1425, 116, 780, 0.24, 1.8, 0.88, '#f1882b'],
-      ['sloop', 1780, 140, 783, 0.095, 0.2, 0.93, '#a5364b'],
+      ['sloop', 1130, 100, 787, 0.095, 0.2, 0.68, '#a5364b'],
     ] as const) {
       const angle = t * rate + phase;
       const x = cx + travel * Math.sin(angle);

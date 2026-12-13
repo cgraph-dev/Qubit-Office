@@ -57,15 +57,15 @@ const { chromium } = require('playwright-core');
       await sidebar.click();
       await p.waitForTimeout(420);
       console.log(width, await map.boundingBox());
-      assert.equal(await sites.count(), 47);
+      assert.equal(await sites.count(), 49);
       const directory = d.locator('.town-destinations');
-      assert.equal(await directory.locator('option').count(), 48);
+      assert.equal(await directory.locator('option').count(), 50);
       await directory.selectOption('cave');
       await full(d);
       await p.keyboard.press('Escape');
       await map.waitFor();
       let played = 0;
-      for (let i = 0; i < 47; i++) {
+      for (let i = 0; i < 49; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
           box = await place.boundingBox();
@@ -73,7 +73,7 @@ const { chromium } = require('playwright-core');
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         const id = await place.getAttribute('data-place');
-        if (id === 'cabaret' || id === 'redstreet') {
+        if (id === 'cabaret' || id === 'redstreet' || id === 'vice') {
           const notice = p.locator('.town-advisory[open]');
           await notice.waitFor();
           await p.keyboard.press('Escape');
@@ -108,7 +108,7 @@ const { chromium } = require('playwright-core');
             'dungeon',
           ].includes(id)
         ) {
-          const stage = d.locator('canvas:visible');
+          const stage = d.locator('canvas[role=img]:visible');
           await stage.waitFor();
           assert.equal(await stage.getAttribute('aria-label'), name);
           await stage.click();
@@ -179,7 +179,7 @@ const { chromium } = require('playwright-core');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el), id);
       }
-      assert.equal(played, 87);
+      assert.equal(played, 91);
       console.log(width, played);
       assert.deepEqual(png, []);
       if (width === 1440) {
@@ -189,7 +189,7 @@ const { chromium } = require('playwright-core');
         await transit.selectOption('7');
         await p.locator('dialog.subway[open]').waitFor({ state: 'hidden', timeout: 5500 });
         await map.locator('[data-place=cave]').click();
-        await d.locator('canvas:visible').waitFor();
+        await d.locator('canvas[role=img]:visible').waitFor();
         await p.keyboard.press('Escape');
         await weather.selectOption('snow');
         await transit.selectOption('switch');

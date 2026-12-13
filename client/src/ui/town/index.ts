@@ -176,11 +176,11 @@ function openHarbor(ctx: UiContext) {
       const cast = a ? [a, ...team] : [];
       const dt = (now - start) / 1000;
       const choices = catalog.filter((item) => item[0] === venue);
-      if (dt >= 10 && !check.checked && score === -1) {
+      if (dt >= 10 && venue!=='vice' && !check.checked && score === -1) {
         cue = choices[(choices.indexOf(cue) + 1) % choices.length];
         start = now;
       }
-      const message =
+      const message = venue==='vice'?(cue[4]==='deal'?tr('Transação simulada. Você não sabe o que há no pacote.'):tr('Você recusou a oferta e saiu com um amigo.')):
         venue === 'cabaret'
           ? cue[4] === 'dance'
             ? tr('O ingresso paga pelo show. Não toque na artista nem a filme sem permissão.')
@@ -258,7 +258,7 @@ function openHarbor(ctx: UiContext) {
   const topic = group(notice, 'strong');
   topic.id = 'town-age-title';
   notice.setAttribute('aria-labelledby', topic.id);
-  group(notice, 'p').textContent = tr(
+  const warning=group(notice,'p'); const adultNotice = tr(
     'Apenas para adultos. Estas cenas abordam striptease, prostituição, assédio e exploração sexual.',
   );
   const leave = button(notice, tr('Voltar'), () => notice.close());
@@ -295,7 +295,7 @@ function openHarbor(ctx: UiContext) {
       });
       b.dataset.cue = choice[4];
     }
-    cue = choices[0];
+    cue = venue==='vice'?choices[1]:choices[0];
     start = performance.now();
     back.focus({ preventScroll: true });
     update();
@@ -365,7 +365,8 @@ function openHarbor(ctx: UiContext) {
     }
   }
   function visit(id: string, name: string, office = false) {
-    if ((id === 'cabaret' || id === 'redstreet') && !(office && venue === id && !local.hidden)) {
+    if ((id === 'cabaret' || id === 'redstreet'||id==='vice') && !(office && venue === id && !local.hidden)) {
+      warning.textContent=id==='vice'?tr('Apenas para adultos. Mercado fictício de drogas. Nenhuma compra real.'):adultNotice
       topic.textContent = name;
       confirmAge.onclick = () => {
         notice.close();

@@ -1,7 +1,7 @@
 import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
-import { turf } from './horticulture';
+import { bed,turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
@@ -142,6 +142,11 @@ export function coast(
       for (let k = 0; k < w; k += 9) r(x + k, y + j, 8, 5, rand(2) ? '#fffcd71c' : '#3126330e');
   }
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
+  // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
+  r(1580,621,172,131,'#726879')
+  for(let y=622;y<752;y+=6)for(let x=1580;x<1752;x+=12)r(x,y,11.5,5.5,'#8e8491')
+  r(1764,658,248,140,'#f9d694')
+  c.fillStyle='#729954';c.beginPath();c.roundRect(1770,668,232,114,28);c.fill()
   promenadeGround(c);
   highlands(c);
   spring(c);
@@ -149,6 +154,7 @@ export function coast(
     for (let col = rand(14); col < cityWidth; col += 14) {
       const x = col + rand(9) - 4,
         y = row + rand(7) - 3;
+      if((x>1560&&y>=626)||(x>812&&x<1008&&y>=541&&y<618))continue;
       if ((x > 870 && x < 1285 && y >= 620) || (x > 660 && x < 813 && y > 533)) continue;
       if (x >= 148 && x < 434 && y >= 128 && y <= 301) continue;
       if (x >= 90 && x < 150 && y >= 157 && y <= 235 && (row / 11 + col) % 3) continue;
@@ -253,6 +259,14 @@ export function coast(
     for (const j of [-16, 12]) r(9, j, 8, 4, stone);
     c.restore();
   }
+  // Terraced pocket garden east of the tower, divided by a through path.
+  for(const [x,w] of [[830,58],[922,42]]){
+   r(x-1,565,w+2,37,'#826449');r(x,566,w,34,'#ead2a3');r(x+1,567,w-2,32,'#64954b')
+   turf(c,x+1,567,w-2,32)
+   for(const u of [x+8,x+w-8]){prop('tree',u,582,.56);prop('flowers',u,597,.57)}
+   for(let j=0;j<3;j++){c.save();c.translate(x+w/2-6,575+10*j);c.scale(.48,.48);bed(c,0,0,25,j);c.restore()}
+  }
+  for(const x of [824,894,916,970])prop('lamp',x,594,.48)
   // The waterfront services share one paved square with a pedestrian median.
   for (const x of [1010, 1154, 1277]) for (let y = 640; y < 730; y += 21) prop('lamp', x, y, 0.45);
   for (const x of [1024, 1046, 1090, 1112, 1174, 1196, 1240, 1262]) {

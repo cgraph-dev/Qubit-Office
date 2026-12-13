@@ -13,6 +13,7 @@ export const landmarks = () =>
   [
     ['exchange', tr('Bolsa de valores')],
     ['brokerage', tr('Rua financeira')],
+    ['vice',tr('Rua das drogas · 18+')],['island',tr('Ilha dos bilionários')],
     ['airport', tr('Aeroporto')],
     ['base', tr('Base militar')],
     ['trailers', tr('Parque de trailers')],

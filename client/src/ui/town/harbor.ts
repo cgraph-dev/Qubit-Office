@@ -27,6 +27,7 @@ const doors: Record<string, [number, number, number, number]> = {
   football: [636, 116, 64, 76],
   school: [556, 108, 74, 74],
   cinema: [856, 532, 54, 77],
+  vice:[1664,732,136,94],island:[1880,780,224,108],
   airport: [1812, 140, 340, 122],
   base: [1904, 332, 148, 128],
   trailers: [1712, 332, 148, 128],
@@ -239,7 +240,7 @@ street(1076, 424, 1104, 472, 1164, 468);
 street(532, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
 street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
-street(736, 596, 736, 632);
+street(736, 596, 736, 632);street(904,556,904,592,816,592);
 street(616, 600, 616, 632);
 street(608, 596, 608, 600);
 street(1144, 624, 1144, 728);
@@ -258,6 +259,7 @@ street(1628, 236, 1628, 344, 1904, 344, 1904, 332);
 street(1712, 332, 1712, 344);
 street(1824, 344, 1824, 576);
 street(1712, 552, 1712, 576, 1904, 576, 1904, 552);
+street(1752,576,1752,780,1880,780);street(1752,740,1664,740,1664,732);
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
@@ -287,7 +289,7 @@ function connect() {
     // A second shortest-path bridge here cuts straight through the hairpin.
     if (
       [
-        [1464, 372],
+        [1664,732],[1880,780],[1464, 372],
         [1448, 588],
         [940, 756],
         [1072, 712],
