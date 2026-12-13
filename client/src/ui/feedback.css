@@ -341,14 +341,6 @@ body .city-flare {
   margin: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ui-toast::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(112deg, transparent 38%, #fff5 49%, transparent 52%);
-    animation: hud-sweep 0.54s ease-out both;
-  }
   .ui-root :is(.ui-dialog[open], .ui-world-dialog[open], .ui-msg__menu:not([hidden]), .ui-deliv-modal[open]) {
     animation: hud-entry 0.29s ease-out;
   }
@@ -603,8 +595,14 @@ body .city-flare {
   overscroll-behavior: contain;
 }
 .ui-root .ui-toasts::-webkit-scrollbar { display:none }
-.ui-root .ui-toast { flex-shrink:0; transform-origin: center }
-.ui-root:has(> .town.overview[open]) .ui-toasts { max-height: min(164px, 30dvh) }
+.ui-root .ui-toast {
+  flex-shrink:0;
+  transform-origin:center;
+  isolation:isolate;
+}
+.ui-root .ui-toast__text { overflow-wrap:anywhere }
+.ui-root .ui-toast__answer, .ui-root .ui-toast__close { flex:none }
+.ui-root:has(> .town.overview[open]) .ui-toasts { max-height: min(392px, 49dvh); max-width:calc(100vw - 16px) }
 @media (prefers-reduced-motion: no-preference) {
   .ui-root .ui-toast:not(.is-bump) { animation-name: notice-entry }
   .ui-root .ui-toast--alert:not(.is-bump) { animation-name: notice-entry, ui-toast-alert }

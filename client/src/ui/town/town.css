@@ -494,7 +494,7 @@
 /* Use the space alongside the activity feed before covering a city lot. */
 .ui-root:has(> .town.overview[open]) .ui-toasts {
   bottom: calc(var(--toast-bottom, var(--free-bottom)) + 74px);
-  max-height: min(120px, 22dvh);
+  max-height: min(392px, 49dvh);
   overflow: auto;
 }
 @media (max-width:600px) {

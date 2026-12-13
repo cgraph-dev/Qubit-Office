@@ -48,46 +48,10 @@ function stage(host: HTMLElement, x: number, y: number) {
   return aura!;
 }
 
-export function noticeImpact(el: HTMLElement) {
-  if (quiet(el)) return;
-  requestAnimationFrame(() => {
-    if (!el.isConnected || !el.offsetWidth || quiet(el)) return;
-    // Measure the stack instead of the translating card. Keep the entire
-    // effect surface in the viewport, including on narrow touch screens.
-    const { top, height } = el.getBoundingClientRect();
-    const stack = el.parentElement!.getBoundingClientRect();
-    const anchor = Math.max(cx, Math.min(innerWidth - cx, stack.left + el.offsetLeft + 30));
-    const y = Math.max(cy, Math.min(innerHeight - cy, top + height / 2));
-    const left = anchor - 30;
-    const local = stage(document.body, anchor, y);
-    local.speedLines(305, cy, 100, cy, { n: 10, color: rose, dur: 360 });
-    local.glint(cx, cy, { r: 30, dur: 420, color: gold });
-    const fx = effects();
-    fx?.sfx('zuza', left + 64, y - 36, { size: 96, life: 0.74, dots: true, col: gold, edge: '#170e29' });
-    fx?.puff(left + 14, y + height / 2, { n: 5, size: 10, life: 0.45 });
-    fx?.slash(left + 14, y, {
-      len: 76,
-      ang: -0.92,
-      life: 0.42,
-      thick: 8,
-      col: rose,
-    });
-    fx?.shards(left + 12, y, {
-      n: 9,
-      speed: 94,
-      dir: Math.PI,
-      arc: 2.6,
-      life: 0.54,
-      size: 4,
-      grav: 85,
-    });
-    fx?.kira(left + 10, y, { r: 14, life: 0.48, col: gold });
-  });
-}
-
 // Native dialogs and popovers paint above body canvases. Put their local
 // effects inside the top layer, with no change to layout or input handling.
 function strike(el: HTMLElement, panel = false, charge = false) {
+  if (el.closest('.ui-toast')) return;
   const host = el.closest<HTMLElement>('dialog[open],:popover-open') ?? document.body;
   const box = el.getBoundingClientRect();
   if (!box.width || !box.height) return;
