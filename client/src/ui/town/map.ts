@@ -788,10 +788,18 @@ export function cityMap(
           });
       }
       const game = playing.get(sport);
-      if (game && (seating || sport === 'beach') && !game.partner && clock - game.start < 5) {
-        game.partner = agents.find(
-          (a) => a.id !== game.id && crowd.get(a.id)?.destination === sport && !crowd.get(a.id)?.route.length,
-        )?.id;
+      // Crosswalk timing can split a pair. Admit the second walker only
+      // at this door and leave time for both lines before the activity ends.
+      if (
+        game &&
+        !game.partner &&
+        (seating || stands || sport === 'beach' || sport === 'pingpong') &&
+        clock - game.start < (seating || stands ? 5 : 0.75)
+      ) {
+        game.partner = agents.find((a) => {
+          const p = crowd.get(a.id);
+          return a.id !== game.id && p?.destination === sport && !p.route.length && p.x === x && p.y === y;
+        })?.id;
       }
       const rest =
         game && game.bench !== undefined && clock - game.start >= 6

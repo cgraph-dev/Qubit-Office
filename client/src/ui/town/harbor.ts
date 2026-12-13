@@ -15,7 +15,7 @@ export const width = cityWidth * 2,
   height = 1600;
 const doors: Record<string, [number, number, number, number]> = {
   tower: [736, 596, 120, 150],
-  market: [600, 504, 86, 78],
+  market: [600, 504, 80, 74],
   hall: [532, 260, 110, 101],
   hotel: [652, 260, 110, 105],
   police: [996, 276, 130, 66],
@@ -53,7 +53,7 @@ const doors: Record<string, [number, number, number, number]> = {
   zoo: [120, 460, 124, 92],
   forest: [92, 196, 136, 158],
   farm: [1464, 372, 206, 132],
-  castle: [1160, 356, 88, 98],
+  castle: [1160, 356, 84, 98],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 468, 84, 76],
   cave: [1124, 108, 132, 98],

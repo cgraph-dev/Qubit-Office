@@ -12,8 +12,16 @@ export function entranceScale(w: number, h: number) {
   return { sx: Math.max(0.52, Math.min(1.35, 91 / w)), sy: Math.max(0.7, Math.min(1.35, 86 / h)) };
 }
 
-export type Sign = {label:string,width:number,v:number,size:number, span:number};
-export function building(c: C, id: string, x: number, y: number, w: number, h: number, sign?: (data: Sign)=>void) {
+export type Sign = { label: string; width: number; v: number; size: number; span: number };
+export function building(
+  c: C,
+  id: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  sign?: (data: Sign) => void,
+) {
   c.save();
   c.translate(x - w / 2, y - h);
   c.scale(w / 100, h / 100);
@@ -35,7 +43,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     c.fill();
   };
   function banner(label: string, color = ink, v = 68) {
-    const width = Math.min(92, Math.max(30, 12 + label.length * 6 * h / w));
+    const width = Math.min(92, Math.max(30, 12 + (label.length * 6 * h) / w));
     r(51 - width / 2, v + 3, width, 11, '#1b142c77');
     box(50 - width / 2, v, width, 12, color);
     for (const x of [52 - width / 2, 47 + width / 2]) r(x, v + 5, 1, 2, gold);
@@ -43,9 +51,9 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     const size = Math.min(8, ((width - 8) * w) / (0.62 * label.length * h));
     c.font = `bold ${size}px monospace`;
     c.textAlign = 'center';
-    const span = Math.min(width - 8, label.length * 5.2 * h / w);
+    const span = Math.min(width - 8, (label.length * 5.2 * h) / w);
     c.fillText(label, 50, v + 6 + size * 0.36, span);
-    sign?.({label,width,v,size,span});
+    sign?.({ label, width, v, size, span });
   }
   function roof(x: number, y: number, w: number, h: number, col: string) {
     for (let j = 0; j < h; j++) {
@@ -89,13 +97,13 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     r(x, y + h * 0.52, w, 0.9, ink);
     r(x - 1, y + h, w + 2, 1.6, cream);
     r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
-    if(w>=9 && h>=10){
-      for(const u of [x+0.6,x+w-2]){
-        r(u,y+h+1,1.5,2.4,'#423047');
-        r(u,y+h+1,0.7,1.7,'#ffd991');
+    if (w >= 9 && h >= 10) {
+      for (const u of [x + 0.6, x + w - 2]) {
+        r(u, y + h + 1, 1.5, 2.4, '#423047');
+        r(u, y + h + 1, 0.7, 1.7, '#ffd991');
       }
-      r(x-1,y+h,w+2,0.6,'#fff9e6');
-      r(x+1,y+1,0.6,h-2,'#fff9ec88');
+      r(x - 1, y + h, w + 2, 0.6, '#fff9e6');
+      r(x + 1, y + 1, 0.6, h - 2, '#fff9ec88');
     }
   }
   function awning(x: number, y: number, span: number, n: number, color: string) {
@@ -156,7 +164,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     c.restore();
     for (let i = 0; i < 3; i++) r(38 - i * 2, 96 + i, 24 + 4 * i, 1, i % 2 ? ink : cream);
   }
-  
+
   const names: Record<string, string> = {
     market: tr('Mercado'),
     hotel: tr('Hotel'),

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- Fachadas com relevo e letreiros de neon ao anoitecer. Praia ampliada, passarela reposicionada, jardins com borboletas e entradas de pedra sem sombras retangulares.
+- Seis tipos de veículos com curvas em 64 ângulos. O avião sobrevoa a cidade, toca a pista e volta a decolar.
+- Agentes ociosos conversam em duplas nos bancos, nos pontos e durante as atividades. As falas são roteirizadas e respeitam a preferência de balões.
 - Cidade portuária ampliada com circuito viário a leste, novas travessias e praça maior. Jardins integrados ao terreno e agentes com escala proporcional ao mapa durante o zoom.
 - Agentes ociosos podem dividir bancos, conversar, esperar no ponto e seguir viagem de ônibus, táxi, Uber ou Bolt simulados. Use Seguir e Transporte para escolher um passeio.
 - Praia, zoológico, bosque, aeroporto e quadras ampliados. Vôlei em dupla, visita aos animais, café na fogueira e embarque com os personagens do escritório.

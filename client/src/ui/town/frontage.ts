@@ -21,29 +21,31 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   g.translate(pad, pad);
   const cavern = id === 'cave' || id === 'dungeon';
   const built = !cavern && id !== 'zoo';
-  let lamp:ReturnType<typeof neonSign>|undefined;
+  let lamp: ReturnType<typeof neonSign> | undefined;
   if (!built) {
     g.scale(w / 122, h / 65);
     facade(g, id, 2);
   } else {
-    building(g, id, w / 2, h, w, h, sign=>{lamp=neonSign(id,w,h,sign)});
+    building(g, id, w / 2, h, w, h, (sign) => {
+      lamp = neonSign(id, w, h, sign);
+    });
     // Project the actual roof contour back into the lot, retaining transparent corners.
-    const relief=document.createElement('canvas');
-    relief.width=sprite.width;
-    relief.height=sprite.height;
-    const back=relief.getContext('2d')!;
-    back.drawImage(sprite,0,0);
-    back.globalCompositeOperation='source-in';
-    const side=back.createLinearGradient(0,0,0,relief.height);
-    side.addColorStop(0,'#444562');
-    side.addColorStop(0.35,'#65546a');
-    side.addColorStop(1,'#302638');
-    back.fillStyle=side;
-    back.fillRect(0,0,relief.width,relief.height);
+    const relief = document.createElement('canvas');
+    relief.width = sprite.width;
+    relief.height = sprite.height;
+    const back = relief.getContext('2d')!;
+    back.drawImage(sprite, 0, 0);
+    back.globalCompositeOperation = 'source-in';
+    const side = back.createLinearGradient(0, 0, 0, relief.height);
+    side.addColorStop(0, '#444562');
+    side.addColorStop(0.35, '#65546a');
+    side.addColorStop(1, '#302638');
+    back.fillStyle = side;
+    back.fillRect(0, 0, relief.width, relief.height);
     g.save();
     g.resetTransform();
-    g.globalCompositeOperation='destination-over';
-    for(let i=1;i<=12;i++)g.drawImage(relief,i,-i);
+    g.globalCompositeOperation = 'destination-over';
+    for (let i = 1; i <= 12; i++) g.drawImage(relief, i, -i);
     g.restore();
     // Recessed plinth, top-lit stairs and threshold at the physical path endpoint.
     for (let i = 0; i < 3; i++) {
@@ -64,7 +66,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
-    paint(c, t, openings, night=0) {
+    paint(c, t, openings, night = 0) {
       const m = c.getTransform();
       if (
         left * m.a + m.e > c.canvas.width ||
@@ -77,11 +79,11 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.imageSmoothingEnabled = m.a < 1.5;
       c.drawImage(sprite, left, top, width, height);
       c.translate(x, y);
-      if(lamp && night>0.01){
+      if (lamp && night > 0.01) {
         c.save();
-        c.globalAlpha=night*(0.95+0.05*Math.sin(t*1.6+x));
-        c.globalCompositeOperation='screen';
-        c.drawImage(lamp.canvas,-lamp.width/2,lamp.top,lamp.width,lamp.height);
+        c.globalAlpha = night * (0.95 + 0.05 * Math.sin(t * 1.6 + x));
+        c.globalCompositeOperation = 'screen';
+        c.drawImage(lamp.canvas, -lamp.width / 2, lamp.top, lamp.width, lamp.height);
         c.restore();
       }
       const open = openings.get(id) ?? 0;
@@ -139,7 +141,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
       }
       if (cavern) {
-        gateway(c,t,h);
+        gateway(c, t, h);
         for (let j = 0; j < 12; j++) {
           const u = (t * 0.3 + j / 12) % 1;
           c.globalAlpha = Math.sin(Math.PI * u);
@@ -154,28 +156,37 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
 
 // Cache only the luminous tubing around the original lettering. The sprite
 // remains depth sorted with the building, including during dusk transitions.
-function neonSign(id:string,w:number,h:number,sign:Sign){
- const {label,width,v,size,span}=sign;
- const canvas=document.createElement('canvas');
- const sx=w*0.03,sy=h*0.03;
- canvas.width=Math.ceil(width*sx+48);
- canvas.height=Math.ceil(12*sy+48);
- const g=canvas.getContext('2d')!;
- g.translate(canvas.width/2,24);
- g.scale(sx,sy);
- const tint=['arcade','alley','cabaret','cinema'].includes(id)?'#ff207d':
- ['hotel','tower','police','tech','market'].includes(id)?'#14edff':'#ff9229';
- g.shadowColor=tint;
- g.shadowBlur=10;
- g.strokeStyle=tint;
- g.lineWidth=0.8;
- g.strokeRect(-width/2+1,1,width-2,10);
- g.font='bold '+size+'px monospace';
- g.textAlign='center';
- for(const blur of [14,6,2]){
- g.shadowBlur=blur;
- g.fillStyle=blur===2?'#fffdea':tint;
- g.fillText(label,0,6+size*0.36,span);
- }
- return {canvas,width:canvas.width*2/3,height:canvas.height*2/3,top:(v-100)*h/50-16};
+function neonSign(id: string, w: number, h: number, sign: Sign) {
+  const { label, width, v, size, span } = sign;
+  const canvas = document.createElement('canvas');
+  const sx = w * 0.03,
+    sy = h * 0.03;
+  canvas.width = Math.ceil(width * sx + 48);
+  canvas.height = Math.ceil(12 * sy + 48);
+  const g = canvas.getContext('2d')!;
+  g.translate(canvas.width / 2, 24);
+  g.scale(sx, sy);
+  const tint = ['arcade', 'alley', 'cabaret', 'cinema'].includes(id)
+    ? '#ff207d'
+    : ['hotel', 'tower', 'police', 'tech', 'market'].includes(id)
+      ? '#14edff'
+      : '#ff9229';
+  g.shadowColor = tint;
+  g.shadowBlur = 10;
+  g.strokeStyle = tint;
+  g.lineWidth = 0.8;
+  g.strokeRect(-width / 2 + 1, 1, width - 2, 10);
+  g.font = 'bold ' + size + 'px monospace';
+  g.textAlign = 'center';
+  for (const blur of [14, 6, 2]) {
+    g.shadowBlur = blur;
+    g.fillStyle = blur === 2 ? '#fffdea' : tint;
+    g.fillText(label, 0, 6 + size * 0.36, span);
+  }
+  return {
+    canvas,
+    width: (canvas.width * 2) / 3,
+    height: (canvas.height * 2) / 3,
+    top: ((v - 100) * h) / 50 - 16,
+  };
 }

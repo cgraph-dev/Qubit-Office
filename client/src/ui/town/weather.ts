@@ -7,10 +7,15 @@ import {
 } from '../../world/render/daylight';
 import { pixelClip } from './pixel';
 const override = parseHourParam(typeof location === 'undefined' ? null : location.search);
-export function cityAmbient(mode:DaylightMode){
+export function cityAmbient(mode: DaylightMode) {
   return ambientAt(effectiveHour(mode, override, new Date()));
 }
-export function cityLight(c: CanvasRenderingContext2D, mode: DaylightMode, lots: Record<string, number[]>, a=cityAmbient(mode)) {
+export function cityLight(
+  c: CanvasRenderingContext2D,
+  mode: DaylightMode,
+  lots: Record<string, number[]>,
+  a = cityAmbient(mode),
+) {
   c.save();
   c.globalCompositeOperation = 'multiply';
   c.fillStyle = rgbCss(a.outside);
