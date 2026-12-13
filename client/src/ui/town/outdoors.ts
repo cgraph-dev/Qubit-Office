@@ -286,6 +286,154 @@ function landscape(id: string) {
   return sprite;
 }
 
+let dunes: HTMLCanvasElement | undefined;
+function beachSand() {
+  if (dunes) return dunes;
+  dunes = document.createElement('canvas');
+  dunes.width = 384;
+  dunes.height = 168;
+  const g = dunes.getContext('2d')!;
+  const { box, oval, stroke } = tools(g);
+  const sand = g.createLinearGradient(0, 0, 0, 168);
+  sand.addColorStop(0, '#deb977');
+  sand.addColorStop(0.58, '#ffdb93');
+  sand.addColorStop(1, '#eebe70');
+  g.fillStyle = sand;
+  g.fillRect(0, 0, 384, 168);
+  for (let i = 0; i < 470; i++) {
+    const x = (i * 53) % 382,
+      y = (i * 31) % 167;
+    box(x, y, 2, 1, i % 3 ? '#ffe9ac' : '#c89158');
+    if (i % 11 === 0) box(x - 1, y + 1, 5, 1, '#dc9f5a');
+  }
+  for (const [x, y] of [
+    [22, 125],
+    [296, 159],
+    [108, 160],
+    [364, 105],
+    [208, 109],
+    [253, 158],
+  ]) {
+    oval(x, y + 1, 4, 2, '#c38b54');
+    oval(x, y, 4, 2, '#f8aa85');
+    box(x - 1, y - 2, 2, 3, '#ffedcd');
+  }
+  // Timber edging and low dune grass at the transition to the promenade.
+  for (const [a, b] of [
+    [11, 149],
+    [221, 381],
+  ]) {
+    box(a, 8, b - a, 4, '#714631');
+    box(a, 8, b - a, 1, '#efbd76');
+    for (let i = a; i < b; i += 12) {
+      box(i, 4, 4, 11, '#724931');
+      box(i, 4, 4, 2, '#ffe19f');
+      if (i % 3 === 0) continue;
+      oval(i + 5, 14, 5, 2, '#a18149');
+      stroke('M' + i + ' 11l5 3 3 -5', 2, '#739545');
+      box(i + 4, 9, 2, 5, '#9cc155');
+    }
+  }
+  // A coral starfish, a striped buoy ring and two towels.
+  stroke('M54 157l7 6 -2 -8 -4 7 9 -3Z', 2, '#ea7951');
+  for (const x of [220, 321]) {
+    box(x, 143, 26, 15, '#af8054');
+    box(x, 142, 24, 14, x === 220 ? '#dc6072' : '#208cad');
+    for (const i of [3, 6, 16, 19]) box(x + i, 142, 1, 14, '#fff0c8');
+  }
+  oval(278, 134, 13, 9, '#be9154');
+  oval(278, 132, 13, 9, '#ed5a42');
+  box(275, 123, 6, 18, '#fff2dc');
+  box(265, 130, 26, 4, '#fff2dc');
+  oval(278, 132, 6, 4, '#bd914e');
+  oval(278, 133, 5, 3, '#ffdb93');
+  g.globalCompositeOperation = 'destination-in';
+  const rim = g.createLinearGradient(0, 0, 384, 0);
+  rim.addColorStop(0, 'transparent');
+  rim.addColorStop(0.08, 'white');
+  rim.addColorStop(0.92, 'white');
+  rim.addColorStop(1, 'transparent');
+  g.fillStyle = rim;
+  g.fillRect(0, 0, 384, 168);
+  const rimTop = g.createLinearGradient(0, 0, 0, 10);
+  rimTop.addColorStop(0, 'transparent');
+  rimTop.addColorStop(1, 'white');
+  g.fillStyle = rimTop;
+  g.fillRect(0, 0, 384, 168);
+  return dunes;
+}
+
+function surf(c: CanvasRenderingContext2D, t: number) {
+  // The straight seawall at harbor y=730 lies 165.76 scene units down.
+  // Keep the surge on its seaward side, away from both perimeter piers.
+  c.save();
+  for (let x = 6; x < 378; x += 3) {
+    const edge = Math.min(1, (x - 6) / 28, (378 - x) / 28);
+    const y = 166 + edge * (14 + 5 * Math.sin(x / 35 + t * 0.8) + 3 * Math.cos(x / 12 - t * 0.65));
+    c.globalAlpha = edge;
+    c.fillStyle = '#edbd70';
+    c.fillRect(x, 166, 3, y - 165);
+    c.fillStyle = '#dca365';
+    c.fillRect(x, y - 4, 3, 5);
+    c.fillStyle = '#80ecd887';
+    c.fillRect(x, y, 3, 6 + 3 * Math.sin(t * 2 + x / 8));
+    c.fillStyle = '#fff9dc';
+    c.fillRect(x, y, 3, 2 + Math.sin(x * 0.45));
+    if (x % 15 === 0) c.fillRect(x, y + 5 + Math.sin(x + t) * 2, 2, 1);
+  }
+  c.restore();
+}
+
+let landing: HTMLCanvasElement | undefined;
+function jetty() {
+  if (landing) return landing;
+  landing = document.createElement('canvas');
+  landing.width = 384;
+  landing.height = 104;
+  const c = landing.getContext('2d')!;
+  const { box, oval, stroke } = tools(c);
+  const navy = '#233148',
+    cream = '#fff0c8';
+  // Fingers meet the promenade above, leaving the central sailing lane clear.
+  for (const [x, h] of [
+    [23, 92],
+    [128, 61],
+    [282, 50],
+  ]) {
+    box(x + 3, 0, 35, h + 6, '#153f6466');
+    box(x, 0, 34, h, navy);
+    for (let i = 0; i < h - 4; i += 5) {
+      box(x + 2, i, 30, 4, i % 2 ? '#b77247' : '#c48854');
+      box(x + 2, i, 30, 1, '#efbd76');
+      for (const a of [4, 28]) box(x + a, i + 2, 1, 1, '#523d38');
+    }
+    for (const a of [x, x + 30])
+      for (const y of [10, h - 6]) {
+        box(a - 2, y - 2, 7, 10, navy);
+        box(a - 1, y - 2, 5, 8, '#87543d');
+        box(a - 1, y - 2, 5, 3, cream);
+      }
+    oval(x + 15, h - 12, 9, 7, '#994632');
+    oval(x + 15, h - 13, 9, 7, '#ff7651');
+    box(x + 13, h - 20, 4, 14, cream);
+    box(x + 6, h - 15, 18, 4, cream);
+    oval(x + 15, h - 13, 5, 3, '#774732');
+  }
+  for (const [x, shade] of [
+    [80, '#f15f46'],
+    [184, '#238496'],
+  ] as const) {
+    stroke('M' + (x - 22) + ' 14l22 10 -22 27', 1, '#faf1ce');
+    oval(x + 2, 43, 14, 26, '#12496b88');
+    oval(x, 40, 13, 26, navy);
+    oval(x, 39, 12, 25, cream);
+    oval(x, 39, 10, 23, shade);
+    oval(x, 39, 8, 19, '#673c32');
+    for (const y of [29, 41, 50]) box(x - 8, y, 16, 4, '#e5a667');
+  }
+  return landing;
+}
+
 export const outdoors = ['beach', 'pool', 'marina', 'park', 'garden', 'farm'] as const;
 export function outdoorsScene(
   c: CanvasRenderingContext2D,
@@ -366,15 +514,12 @@ export function outdoorsScene(
         }
   }
   if (id === 'beach') {
-    r(0, 0, 384, onMap ? 167 : 224, '#edbb73');
-    if (!onMap) waves(167);
-    for (let x = 0; x < 384; x += 3) {
-      const y = 178 + 9 * Math.sin(x / 38 + t * 0.7) + 4 * Math.cos(x / 12);
-      r(x, 167, 3, Math.max(1, Math.round(y - 162)), '#efbd76');
-      r(x, y, 3, 4, cream);
-      r(x, y + 4, 3, 6, '#7fdbd3');
+    if (!onMap) {
+      r(0, 0, 384, 167, '#edbb73');
+      waves(167);
     }
-    for (let j = 0; j < 260; j++) r((j * 53) % 384, (j * 31) % 166, 3, 1, j % 2 ? '#ffd88e' : '#d99b61');
+    c.drawImage(beachSand(), 0, 0);
+    surf(c, t);
     for (const x of [44, 178]) r(x, 31, 2, 113, '#ea7951');
     for (const y of [31, 143]) r(44, y, 136, 2, '#ea7951');
     for (const x of [34, 189]) r(x, 58, 4, 37, ink);
@@ -397,10 +542,6 @@ export function outdoorsScene(
     }
     prop('parasol', 235, 150);
     prop('parasol', 336, 147);
-    for (const x of [220, 321]) {
-      r(x, 142, 24, 14, '#dc6072');
-      r(x + 4, 142, 3, 14, cream);
-    }
     const f = active ? Math.min(1, elapsed / 2.5) : 0;
     const h = Math.sin(f * Math.PI);
     actor(99, 138, f < 0.14 && active ? 'cheer' : 'stand', 'up');
@@ -439,18 +580,42 @@ export function outdoorsScene(
     for (let j = 0; j < 9; j++) r(x - 13 + j * 3, 111 + Math.sin(j + t * 8) * 2, 4, 2, cream);
   } else if (id === 'marina') {
     if (!onMap) waves(0);
-    for (let j = 0; j < 13; j++) {
-      r(0, j * 7, 143, 6, '#b5794e');
-      r(2, j * 7, 135, 1, '#e1a868');
-    }
-    for (const x of [11, 66, 120]) r(x, 74, 9, 24, ink);
+    c.drawImage(jetty(), 0, 0);
     const x = 107 + 210 * walk,
-      y = 130 + ghostOffset(t).y;
-    r(x, y - 62, 3, 63, ink);
-    for (let i = 0; i < 36; i++) r(x + 4, y - 57 + i, 1 + i, 1, cream);
-    actor(x - 11, y, 'stand', u < 0.5 ? 'right' : 'left');
-    for (let j = 0; j < 9; j++) r(x - 36 + j, y + j, 80 - j * 2, 1, j < 3 ? '#eb8064' : ink);
-    for (let j = 0; j < 4; j++) prop('rock', 42 + j * 85, 193 + (j % 2) * 13);
+      y = 134 + ghostOffset(t).y,
+      facing = u < 0.5 ? 1 : -1;
+    const { oval, stroke } = tools(c);
+    // Wake follows travel direction. Keep the mast upright on the return leg.
+    oval(x, y + 9, 41, 5, '#16426788');
+    for (let i = 0; i < 9; i++) {
+      const drift = (t * 25 + i * 5) % 45;
+      for (const side of [-1, 1])
+        r(x - facing * (34 + drift), y + 9 + side * (drift * 0.15 + Math.sin(i + t * 3)), 5, 1, '#cffcf5bb');
+    }
+    c.save();
+    c.translate(x, y);
+    c.scale(facing, 1);
+    stroke('M-34 0L0 -66 41 0', 1, '#252c4d');
+    r(-1, -68, 3, 68, ink);
+    for (let i = 0; i < 45; i++) {
+      r(3, -58 + i, 1 + i * 0.7, 1, i > 30 && i < 37 ? '#2d8ab4' : cream);
+      r(-4 - i * 0.49, -58 + i, 1 + i * 0.49, 1, i > 30 && i < 37 ? '#d45646' : '#e6d6ad');
+    }
+    r(-26, -13, 62, 2, '#804732');
+    for (let i = 0; i < 13; i++) r(-i, -68 + Math.sin(i / 3 + t * 4), 1, 7 - i * 0.48, '#ec4f38');
+    c.restore();
+    actor(x - 11 * facing, y, 'stand', facing > 0 ? 'right' : 'left');
+    for (let j = 0; j < 11; j++)
+      r(x - 39 + j, y + j, 80 - j * 2, 1, j < 2 ? '#ffd18d' : j < 5 ? '#eb6750' : j < 8 ? cream : ink);
+    for (let j = 0; j < 3; j++) {
+      const bx = 38 + j * 51,
+        by = 170 + Math.sin(t * 2 + j) * 2;
+      oval(bx, by + 2, 8, 3, '#a2f9ed88');
+      r(bx - 4, by - 5, 8, 7, '#e55241');
+      r(bx - 4, by - 3, 8, 2, cream);
+      r(bx - 1, by - 10, 2, 5, ink);
+    }
+    for (let j = 0; j < 4; j++) prop('rock', 35 + j * 42, 198 + (j % 2) * 8);
   } else {
     grounds(c, id);
     for (let x = 11; x < 384; x += 33) {
