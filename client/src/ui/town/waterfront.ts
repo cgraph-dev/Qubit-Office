@@ -1,3 +1,5 @@
+import { crossing } from './yacht';
+import { cityHeight } from './geography';
 import { propSprite } from '../../world/render/props';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
@@ -26,46 +28,181 @@ export function tide(c: C, w: number, h: number, t: number) {
 }
 export function dock(c: C) {
   const r = pen(c);
-  for (let i = 0; i < 3; i++) {
-    const x = 42 + i * 77;
-    r(x - 3, 688, 70, 51, ink);
-    r(x, 690, 64, 46, '#9b6148');
-    for (let j = 0; j < 3; j++) {
-      r(x + 4 + j * 20, 700, 17, 32, ink);
-      for (let k = 0; k < 8; k++) r(x + 5 + j * 20, 701 + k * 3, 15, 2, k < 2 ? '#ffcd6a' : '#777f97');
+  // The receiving yard opens onto a continuous timber apron. Keep the centre
+  // gate and the three finger piers clear for the walking network.
+  r(4, 659, 308, 113, '#544959');
+  for (let y = 660; y < 769; y += 7)
+    for (let x = 5; x < 306; x += 14) r(x, y, 13.7, 6.6, (x + y) % 3 ? '#a69988' : '#b2a593');
+  for (const x of [72, 148, 240]) {
+    r(x - 37, 691, 76, 45, '#46304255');
+    r(x - 36, 683, 72, 48, ink);
+    r(x - 35, 685, 70, 44, '#985449');
+    for (let i = 0; i < 10; i++) {
+      r(x - 34, 689 + 4 * i, 68, 0.65, '#582f42');
+      for (let j = 0; j < 6; j++) r(x - 33 + j * 11 + (i % 2) * 4, 690 + 4 * i, 0.7, 3, '#562d3e99');
     }
-    for (let j = 0; j < 21; j++) {
-      r(x - 5 + j * 0.5, 670 + j, 74 - j, 2, ink);
-      r(x - 3 + j * 0.5, 669 + j, 70 - j, 1.4, j % 4 ? '#536381' : '#8fa2b8');
+    for (const d of [-1, 1]) {
+      const u = x + d * 23;
+      r(u - 7, 704, 14, 13, ink);
+      for (let j = 0; j < 3; j++)
+        for (let k = 0; k < 2; k++) r(u - 6 + j * 4, 705 + k * 6, 3, 5, k ? '#6da4b1' : '#bad7d4');
+      r(u - 8, 717, 16, 2, '#d7ab7b');
     }
-    for (let j = 0; j < 5; j++) r(x + 4 + j * 12, 673, 8, 9, ink);
+    r(x - 13, 703, 26, 27, ink);
+    for (let j = 0; j < (x === 148 ? 3 : 8); j++) {
+      r(x - 11, 704 + j * 3, 22, 2.7, '#667590');
+      r(x - 11, 704 + j * 3, 22, 0.8, '#b3c5cd');
+    }
+    r(x - 13, 729, 26, 2, '#5d5059');
+    r(x - 35, 690, 70, 9, '#301e3699');
+    r(x - 37, 665, 74, 28, ink);
+    r(x - 36, 666, 72, 24, '#354362');
+    for (let i = -35; i < 36; i += 4) {
+      r(x + i, 667, 3.5, 23, x === 148 ? '#53698a' : '#506077');
+      r(x + i, 667, 0.8, 23, '#94aec4');
+    }
+    r(x - 37, 665, 74, 2, '#adc2cc');
+    r(x - 36, 690, 72, 1.3, '#bacbd3');
+    for (const dx of [-20, 8]) {
+      r(x + dx + 2, 675, 14, 9, '#17243a88');
+      r(x + dx, 672, 12, 9, ink);
+      for (let j = 0; j < 3; j++) r(x + dx + 1 + j * 3.5, 673, 3, 6, '#95c5d6');
+    }
+    r(x - 12, 695, 24, 7, ink);
+    for (let i = 0; i < 3; i++) r(x - 10 + i * 7, 696, 6, 4, i === 1 ? '#fff5b4' : sun);
   }
-  for (let i = 0; i < 9; i++) {
-    const x = 40 + i * 26,
-      y = 742 + (i % 2) * 4;
-    r(x, y, 25, 11, ink);
-    r(x + 1, y + 1, 23, 9, ['#d45033', '#2e8291', '#ffb33a', '#4373b4'][i % 4]);
-    for (let j = 0; j < 7; j++) r(x + 2 + j * 3, y + 1, 1, 9, '#17192c48');
+  for (const [x, y, i] of [
+    [15, 738, 1],
+    [43, 740, 2],
+    [92, 736, 0],
+    [179, 737, 1],
+    [205, 738, 2],
+    [258, 739, 0],
+    [16, 750, 3],
+    [94, 748, 2],
+    [181, 749, 3],
+    [259, 751, 1],
+  ]) {
+    r(x + 2, y + 3, 26, 13, '#442e4077');
+    r(x, y, 26, 14, ink);
+    r(x + 1, y + 1, 24, 12, ['#c65037', '#177b7d', '#dc8b37', '#37628c'][i]);
+    for (let j = 0; j < 8; j++) r(x + 1 + j * 3, y + 1, 1, 11, '#21152f66');
+    r(x + 1, y + 1, 24, 4, '#ffe9c555');
+    r(x + 1, y + 5, 24, 1, ink);
   }
-  for (const x of [25, 286]) {
-    r(x - 7, 679, 14, 76, ink);
-    r(x - 4, 681, 8, 72, sun);
-    for (let j = 0; j < 12; j++) r(x - 4, 686 + j * 5, 8, 2, '#955031');
-    r(x - 12, 669, 65, 11, ink);
-    r(x - 11, 670, 63, 8, sun);
-    for (let j = 0; j < 10; j++) r(x - 10 + j * 6, 671, 4, 5, '#80543c');
-    r(x + 43, 680, 1, 34, ink);
-    r(x + 39, 712, 9, 5, sun);
-    r(x - 7, 678, 19, 15, ink);
-    r(x - 5, 680, 15, 8, '#8de3e5');
+  pier(c, 14, 767, 302, 767);
+  // Mooring barrels, tied rope and a pallet of fish boxes along the wharf.
+  for (const [x, y] of [
+    [85, 778],
+    [131, 819],
+    [227, 783],
+  ]) {
+    const end = x === 85 ? 72 : x === 131 ? 148 : 240;
+    r(Math.min(x - 8, end), y - 6, Math.abs(end - x) + 8, 13, ink);
+    for (let i = 0; i < 6; i++)
+      r(Math.min(x - 7, end), y - 5 + 2 * i, Math.abs(end - x) + 7, 1.8, i % 2 ? '#ad663c' : '#d18b52');
+    r(x - 6, y - 5, 12, 10, ink);
+    for (let j = 0; j < 4; j++) r(x - 5, y - 4 + j * 2, 10, 1.6, j % 2 ? '#cc8c53' : '#edad70');
+    for (const d of [-1, 1]) {
+      r(x + d * 4, y - 4, 1, 8, '#623d37');
+      r(x + d * 4, y - 4, 1, 0.8, pale);
+    }
+    for (const u of [x - 6, x + 1]) {
+      r(u, y - 11, 6, 9, ink);
+      r(u + 1, y - 10, 4, 7, '#a3623a');
+      r(u + 1, y - 10, 4, 2, '#fcc77b');
+      r(u + 1, y - 6, 4, 1, ink);
+    }
+  }
+  for (const [x, y] of [
+    [72, 787],
+    [148, 797],
+    [240, 814],
+  ]) {
+    c.strokeStyle = '#ffdc96';
+    c.lineWidth = 0.85;
+    c.beginPath();
+    c.moveTo(x + 6, y - 16);
+    c.quadraticCurveTo(x + 11, y - 9, x + 6, y);
+    c.stroke();
+  }
+  // Braced crane legs and elevated operator cabins, mirrored away from the access path.
+  for (const [x, d] of [
+    [14, 1],
+    [300, -1],
+  ]) {
+    c.save();
+    c.translate(x, 711);
+    c.scale(d, 1);
+    r(-7, -27, 14, 78, ink);
+    r(-5, -25, 10, 74, '#b46937');
+    for (let j = 0; j < 11; j++) {
+      r(-5, -24 + j * 6, 10, 1.5, sun);
+      for (let k = 0; k < 5; k++) r(-5 + 2 * k, -23 + j * 6 + (j % 2 ? k : 4 - k), 2, 1.5, sun);
+    }
+    r(-10, -36, 65, 11, ink);
+    r(-9, -35, 63, 8, sun);
+    for (let j = 0; j < 10; j++) r(-8 + j * 6, -34, 4, 5, '#80543c');
+    r(-8, -27, 18, 16, ink);
+    r(-7, -26, 16, 14, sun);
+    r(-6, -25, 14, 8, '#428199');
+    r(-6, -25, 14, 2, '#b2eeed');
+    c.restore();
+  }
+}
+function quayLife(c: C, t: number) {
+  const r = pen(c);
+  for (const [x, d] of [
+    [14, 1],
+    [300, -1],
+  ]) {
+    const cycle = t * 0.62 + d;
+    const u = x + d * (33 + 16 * Math.sin(cycle)),
+      y = 709 + 16 * Math.cos(cycle * 2);
+    r(u - 3, 684, 6, 5, ink);
+    for (const a of [-2, 2]) r(u + a, 688, 0.85, y - 688, ink);
+    r(u - 4, y, 8, 4, sun);
+    r(u - 1, y + 4, 2, 3, ink);
+    r(u - 7, y + 6, 14, 11, ink);
+    r(u - 6, y + 7, 12, 9, '#955134');
+    r(u - 6, y + 7, 12, 3, '#e4ab62');
+    for (const a of [-5, 3]) r(u + a, y + 7, 1.5, 9, '#ffda82');
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = 155 + Math.cos(t * 0.32 + i * 0.42) * 73 + i * 9;
+    const y = 846 + Math.sin(t * 0.72 + i) * 7 + i * 4;
+    r(x - 3, y + 6, 7, 1, '#103a5b88');
+    r(x - 2, y, 4, 2, pale);
+    for (const d of [-1, 1])
+      for (let j = 1; j <= 4; j++) r(x + d * j, y - Math.sin(i + t * 6) * j * 0.74, 1.4, 1.5, '#fff7dd');
+  }
+  for (const [x, y] of [
+    [89, 806],
+    [222, 788],
+    [522, 674],
+    [1797, 662],
+    [2130, 758],
+  ]) {
+    const v = y + Math.sin(x + t * 2);
+    r(x - 7, v + 1, 15, 3, '#07265255');
+    r(x - 6, v, 12, 2, '#f9ffff');
+    r(x - 4, v - 3, 8, 4, '#ae3541');
+    r(x - 3, v - 2, 6, 1, pale);
+    r(x - 1, v - 7, 2, 5, ink);
+    r(x - 1, v - 8, 2, 2, Math.sin(t * 4 + x) > 0 ? sun : pale);
   }
 }
 export function sea(c: C, t: number) {
   const r = pen(c);
   if (c.getTransform().f + c.getTransform().d * 630 < c.canvas.height) {
+    crossing(c, t);
+    quayLife(c, t);
     // Keep the entire silhouette clear of the boardwalks, even at peak bob.
     const view = c.getTransform();
     for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
+      ['tug', 173, 95, 884, 0.091, 1, 0.95, '#bd3738'],
+      ['sloop', 920, 294, 918, 0.062, 0, 1, '#f4b655'],
+      ['ferry', 1212, 388, 869, 0.073, 2, 1.15, '#218b96'],
       ['tug', 596, 102, 744, 0.102, 0.6, 0.76, '#e95839'],
       ['sloop', 604, 94, 785, 0.077, 3.8, 0.77, '#135b79'],
       ['ferry', 1472, 69, 722, 0.083, -1, 1, '#218b96'],
@@ -173,7 +310,7 @@ export function sea(c: C, t: number) {
           r(x + side * i, y - Math.sin(i * 0.48) * 2 + i * Math.sin(t * 5 + j) * 0.58, 1.4, 1.8, pale);
       r(x, y, 3, 1, sun);
     }
-    for (const x of [440, 993, 1268, 1560, 2034]) {
+    for (const x of [440, 993, 1268, 1560, 2228]) {
       const y = 764 + 2 * Math.sin(t * 2 + x);
       r(x - 7, y + 3, 14, 2, '#8de1e0');
       r(x - 4, y - 4, 8, 7, ink);
@@ -274,27 +411,43 @@ export function outskirts(c: C, left: number, top: number, w: number, h: number)
 export function ocean() {
   const tiles = Array.from({ length: 16 }, (_, frame) => {
     const tile = document.createElement('canvas');
-    tile.width = 128;
-    tile.height = 64;
+    // Periodic nodes keep adjoining tiles seamless. Draw each shared edge
+    // once, then cache the phase rather than running per-pixel work at zoom.
+    tile.width = 192;
+    tile.height = 112;
     const g = tile.getContext('2d')!;
     const phase = (frame * Math.PI) / 8;
-    for (let j = -1; j <= 8; j++)
-      for (let i = -1; i <= 8; i++) {
-        const x = i * 16 + (j % 2 ? 8 : 0) + 2 * Math.sin(phase + (j * Math.PI) / 4);
-        const y = j * 8 + Math.sin(phase + (i * Math.PI) / 2);
-        const bright = Math.cos(phase + ((i + j * 3) * Math.PI) / 4);
-        g.fillStyle = '#0759a232';
-        g.fillRect(x, y + 1, 11, 4);
-        g.strokeStyle = bright > 0.9 ? '#b7fff8b0' : '#89f7ef57';
+    const tau = 2 * Math.PI;
+    function node(i: number, j: number) {
+      const u = (i * tau) / 12,
+        v = (j * tau) / 14;
+      return [
+        i * 16 + (j % 2 ? 8 : 0) + 2.5 * Math.sin(phase + 2 * v + 3 * u) + 1.4 * Math.cos(2 * phase + 3 * v),
+        j * 8 + 1.65 * Math.cos(phase + u * 5 + v) + Math.sin(2 * phase - v * 2 + u),
+      ] as const;
+    }
+    for (let j = -1; j <= 14; j++)
+      for (let i = -1; i <= 12; i++) {
+        const [x, y] = node(i, j);
+        const flash =
+          Math.sin(phase + tau * (i / 12 + (j * 3) / 14)) * Math.cos(phase + tau * ((i * 5) / 12 - j / 14));
+        g.fillStyle = flash > 0 ? '#0068a01c' : '#064c8617';
         g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x + 5, y - 2);
-        g.lineTo(x + 11, y);
-        g.lineTo(x + 13, y + 3);
+        g.ellipse(x, y, 5 + flash, 3.8, flash * 0.4, 0, tau);
+        g.fill();
+        g.beginPath();
+        const [left, ly] = node(i - Number(j % 2 === 0), j + 1);
+        const [right, ry] = node(i + Number(j % 2 !== 0), j + 1);
+        g.moveTo(left, ly);
+        g.bezierCurveTo(left + 1, ly - 3, x - 4, y, x, y);
+        g.bezierCurveTo(x + 4, y, right - 2, ry - 2, right, ry);
+        g.strokeStyle = flash > 0.55 ? '#9cf8f442' : '#7ef4ea24';
+        g.lineWidth = 1.4 + flash * 0.42;
         g.stroke();
-        if (bright > 0.5) {
-          g.fillStyle = '#ebffff90';
-          g.fillRect(x + 2, y - 2, 4, 1);
+        if (flash > 0.63) {
+          g.fillStyle = '#edffffbb';
+          g.fillRect(x - 1, y, 4.2, 1.1);
+          g.fillRect(x - 3, y + 1, 1.9, 0.8);
         }
       }
     return tile;
@@ -302,7 +455,7 @@ export function ocean() {
   const patterns: CanvasPattern[] = [];
   return (c: C, t: number) => {
     const f = Math.floor(t * 7) % tiles.length;
-    const g = c.createLinearGradient(0, 633, 0, 800);
+    const g = c.createLinearGradient(0, 633, 0, cityHeight);
     g.addColorStop(0, '#31c8c0');
     g.addColorStop(0.42, '#0e99c7');
     g.addColorStop(1, '#095caa');
@@ -335,8 +488,17 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   }
   for (let i = 0; i <= len; i += 16)
     for (const k of [-6, 6]) {
-      r(i - 1.5, k - 1.5, 3, 3, ink);
-      r(i - 1, k - 1, 2, 2, '#ffd891');
+      r(i - 2, k - 2, 4.2, 4.2, ink);
+      r(i - 1.6, k - 1.6, 3.1, 3.1, '#945535');
+      r(i - 1.6, k - 1.6, 3.1, 1.3, '#ffd891');
+      if (i % 64 === 32 && k === 6) {
+        c.beginPath();
+        c.arc(i, k, 2.8, 0, Math.PI * 2);
+        c.strokeStyle = '#e65d42';
+        c.lineWidth = 1.6;
+        c.stroke();
+        for (const d of [-1, 1]) r(i + d * 2.7 - 0.85, k - 0.9, 1.7, 1.8, pale);
+      }
     }
   c.restore();
 }

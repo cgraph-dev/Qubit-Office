@@ -1,6 +1,11 @@
 const { chromium } = require('playwright-core');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
 const { lanes, lots, network, walking, northRows, benches } = load('harbor');
+const { shuttle, project, hull } = load('yacht');
+// One full voyage including both turns, sampled ten times a second.
+const voyage = Array.from({length: 320}, (_, i) =>
+  hull.map(([u, v]) => project(shuttle(i / 10), u, v)),
+);
 const routes = [];
 for (let j = -northRows; j < network.h; j++)
   for (let i = 0; i < network.w; i++) if (walking.walkable(i, j)) routes.push([4 * i, 4 * j]);
@@ -9,7 +14,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, voyage, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -17,6 +22,15 @@ for (let j = -northRows; j < network.h; j++)
         function issue(id, x, y) {
           if (!issues.has(id)) issues.set(id, [Math.round(x), Math.round(y), 0]);
           issues.get(id)[2]++;
+        }
+        for (const frame of voyage) {
+          for (const [x, y] of frame) {
+            if (c.isPointInPath(coast, x, y)) issue('yacht over shore', x, y);
+            for (const [a, b, u, v] of boardwalks)
+              if (x >= Math.min(a, u) - 8 && x <= Math.max(a, u) + 8 &&
+                  y >= Math.min(b, v) - 8 && y <= Math.max(b, v) + 8)
+                issue('yacht over pier', x, y);
+          }
         }
         // Only these two activity canvases deliberately straddle water.
         for (const [id, [x, y, w, h]] of Object.entries(lots)) {
@@ -119,7 +133,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots, benches, routes, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots, benches, routes, voyage, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,

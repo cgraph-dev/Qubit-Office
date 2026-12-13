@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Ilha dos bilionários mais afastada da costa, com jardim, piscina, fonte e iate animado entre dois atracadouros. Pedestres usam a passarela. Novo cais de carga com guindastes, armazéns e píeres acessíveis.
+- Árvores da serra e do litoral acompanham o vento da cidade. Telhados, fachadas e entradas ganharam profundidade, com nova casa no subúrbio e enquadramento ampliado da ilha e do porto.
 - Novas áreas de descanso no hospital, mercado e delegacia com bancos para dois, pardais e conversas. Ajustes de escala e acesso em seis prédios. O foco pelo teclado enquadra a fachada e a calçada.
 - Hospital, mercado, escola, aeroporto e estúdio abrem no local de trabalho. Clique no equipamento central para executar a atividade e voltar à mesa. As outras opções ficam em Explorar.
 - Trilha da serra com dois acessos à cidade, ponte de madeira, fogueira animada e quatro bancos para conversas. Agentes em fila mantêm distância nas curvas.

@@ -7,7 +7,7 @@ import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
-import { cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
+import { boardwalks, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -16,7 +16,7 @@ import { propSprite } from '../../world/render/props';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = cityWidth * 2,
-  height = 1600;
+  height = cityHeight * 2;
 const doors: Record<string, [number, number, number, number]> = {
   tower: [736, 596, 120, 150],
   market: [600, 504, 88, 72],
@@ -32,7 +32,7 @@ const doors: Record<string, [number, number, number, number]> = {
   school: [556, 108, 74, 74],
   cinema: [2216, 324, 104, 132],
   vice: [1664, 732, 136, 94],
-  island: [1880, 780, 224, 108],
+  island: [2016, 944, 280, 144],
   airport: [1732, 136, 544, 132],
   base: [1904, 332, 148, 128],
   trailers: [1712, 332, 148, 128],
@@ -104,6 +104,8 @@ export const benches = [
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
 function trace(grid: WalkGrid, offset: number, points: readonly number[]) {
+  if (points.some((n) => !Number.isInteger(n / 4)))
+    throw new RangeError('Walk paths must follow the four-unit grid');
   let x = points[0] / 4,
     y = points[1] / 4 + offset;
   grid.set(x, y, FREE);
@@ -289,9 +291,9 @@ street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
 street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
-street(500, 632, 716, 632, 716, 712, 632, 712);
+street(500, 632, 716, 632);
 street(716, 632, 768, 632, 820, 632, 956, 632, 1016, 576, 1016, 540);
-street(736, 632, 736, 784, 872, 784);
+
 street(1016, 576, 1100, 576, 1100, 472, 1104, 472);
 street(1100, 576, 1100, 624, 1184, 624);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
@@ -303,10 +305,13 @@ street(1904, 332, 1904, 344);
 street(1712, 332, 1712, 344);
 street(1824, 344, 1824, 576);
 street(1712, 552, 1712, 576, 1904, 576, 1904, 552);
-street(1752, 576, 1752, 780, 1880, 780);
+street(1752, 576, 1752, 728);
+for (const points of boardwalks) street(...points);
 // Shore promenade connects the island footbridge to the eastern nightlife district.
 street(1752, 628, 1784, 628, 1800, 632, 1864, 632, 1900, 628, 1984, 628, 2024, 632, 2184, 632, 2224, 624);
 street(2096, 576, 2096, 632);
+// A promenade connects the private landing to the front gate around the east wing.
+street(2112, 788, 2168, 788, 2168, 944, 2016, 944, 1844, 944);
 street(1752, 740, 1664, 740, 1664, 732);
 // Both sides of the boulevard have a continuous walk, with marked crossings at the ends.
 street(1932, 344, 2260, 344, 2260, 576, 1904, 576);
@@ -430,7 +435,7 @@ export function harbor() {
   const paths = tracks;
   const vehicles = traffic(paths, fleetSizes, northbound);
   const water = ocean();
-  const rim = headlands();
+  const { tile: rim, drawTrees } = headlands();
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2, rim.height * 2);
     ctx.drawImage(image, 0, 0, width, height);
@@ -469,6 +474,11 @@ export function harbor() {
       c.drawImage(coastView, 0, 0);
       c.restore();
     } else paintLand(c);
+    c.save();
+    c.scale(2, 2);
+    drawTrees(c, t);
+    flurries(c, t);
+    c.restore();
     if (view.f > 0) {
       c.save();
       c.scale(2, 2);
@@ -481,7 +491,6 @@ export function harbor() {
     c.scale(2, 2);
 
     sea(c, t);
-    flurries(c, t);
     cascade(c, t);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;
@@ -558,10 +567,6 @@ export function harbor() {
       c.restore();
     }
     tunnel(c, true);
-    for (let i = 0; i < 60; i++) {
-      c.fillStyle = '#acffffa0';
-      c.fillRect((i * 93 + t * 3) % 1190, 788 + Math.sin(i) * 10, 5, 1);
-    }
     c.restore();
   };
   return { ground, layers, vehicles };

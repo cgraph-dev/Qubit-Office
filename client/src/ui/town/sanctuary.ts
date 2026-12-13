@@ -102,11 +102,15 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       r(x - 1, y - 13, 2, 13, '#bd7544');
       for (const k of [-5, 5, 0]) {
         const top = y - (k ? 14 : 19);
+        const offset = Math.sin(t * 1.6 + x * 0.07 + k * 0.04);
+        c.save();
+        c.translate(offset, 0);
         oval(x + k, top, 7, 6, '#235546');
         oval(x + k - 1, top - 2, 6, 5, '#429146');
         oval(x + k - 2, top - 4, 4, 3, '#90bd40');
         r(x + k - 3, top - 6, 3, 1, '#d7df60');
         r(x + k + 2, top, 2, 2, '#ffab3a');
+        c.restore();
       }
     }
     oval(24, 28, 21, 12, '#a67b45');

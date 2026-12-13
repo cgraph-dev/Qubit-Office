@@ -181,14 +181,21 @@ export function cityMap(
     b.onfocus = () => {
       if (!b.hasAttribute('data-returning') && b.matches(':focus-visible') && zoom > 1) {
         follow.value = '';
-        // Fit the whole lot plus the approach when tabbing at street level.
+        // Waterfront destinations include the working apron and approaches.
+        // Leave the actual button bounds and the agent's destination untouched.
+        const arrival =
+          !classic && id === 'island'
+            ? { x: 3940, y: 1610, w: 1024, h: 732 }
+            : !classic && id === 'port'
+              ? { x: 314, y: 1516, w: 650, h: 438 }
+              : { x, y: y - h / 2, w: w + 96, h: h + 96 };
         const viewH = map.clientHeight - tools.offsetHeight - 6;
         if (viewH > 0 && map.clientWidth > 0) {
           const fit = Math.min(map.clientWidth / extentW, viewH / extentH);
-          zoom = Math.max(1, Math.min(zoom, map.clientWidth / (w + 96) / fit, viewH / (h + 96) / fit));
+          zoom = Math.max(1, Math.min(zoom, map.clientWidth / arrival.w / fit, viewH / arrival.h / fit));
         }
-        cx = lots[id][0];
-        cy = lots[id][1] - lots[id][3] / 2;
+        cx = arrival.x;
+        cy = arrival.y;
         camera();
       }
     };

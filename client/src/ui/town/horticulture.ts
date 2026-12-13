@@ -393,7 +393,7 @@ export function foliage(base: HTMLCanvasElement, kind: Foliage) {
     for (let i = 0; i < 34; i++) {
       const x = Math.floor(tile.width * (0.17 + rng() * 0.66));
       const y = 5 + Math.floor(rng() * 22);
-      c.globalAlpha = 1 - 0.38 * y / 27;
+      c.globalAlpha = 1 - (0.38 * y) / 27;
       const fruit = kind === 'orchard' && i % 5 === 0;
       const pink = kind === 'blossom';
       r(x - 1, y + 1, 3, 2, pink ? '#94345a84' : '#10373495');
@@ -405,4 +405,8 @@ export function foliage(base: HTMLCanvasElement, kind: Foliage) {
   variants[kind] = tile;
   foliageCache.set(base, variants);
   return tile;
+}
+
+export function wind(x: number, y: number, t: number) {
+  return Math.sin(t * 1.6 + x * 0.07 + y * 0.04) * 0.044;
 }

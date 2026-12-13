@@ -1,0 +1,98 @@
+// Orthographic projection shared by the hull, deck fittings, wake and route audit.
+export const berths = [
+  [1816, 698],
+  [2112, 735],
+] as const;
+export const hull = [
+  [-26, -8],
+  [9, -8],
+  [21, -5],
+  [30, 0],
+  [21, 5],
+  [9, 8],
+  [-26, 8],
+] as const;
+export function shuttle(t: number) {
+  const phase = ((t % 32) + 32) % 32;
+  const back = phase >= 16;
+  const leg = phase % 16;
+  const s = Math.min(1, leg / 12);
+  const u = (1 - Math.cos(Math.PI * s)) / 2;
+  const f = back ? 1 - u : u;
+  const [[x, y], [a, b]] = berths;
+  const angle =
+    Math.atan2((b - y) / 0.55, a - x) +
+    (back ? Math.PI : 0) +
+    Math.PI * Math.min(1, Math.max(0, (leg - 13) / 2));
+  return { x: x + (a - x) * f, y: y + (b - y) * f, angle, speed: Math.sin(Math.PI * s) };
+}
+export function project(p: ReturnType<typeof shuttle>, u: number, v: number, z = 0) {
+  const c = Math.cos(p.angle),
+    s = Math.sin(p.angle);
+  return [p.x + u * c - v * s, p.y + (u * s + v * c) * 0.55 - z] as const;
+}
+
+export function crossing(c: CanvasRenderingContext2D, t: number) {
+  const p = shuttle(t);
+  const view = c.getTransform();
+  if ((p.x + 90) * view.a + view.e < 0 || (p.x - 90) * view.a + view.e > c.canvas.width) return;
+  c.save();
+  c.translate(0, Math.sin(t * 2.7) * 0.55);
+  const at = (u: number, v: number, z = 0) => project(p, u, v, z);
+  function face(col: string, z: number, points: readonly (readonly [number, number])[]) {
+    c.fillStyle = col;
+    c.beginPath();
+    for (const [u, v] of points) c.lineTo(...at(u, v, z));
+    c.closePath();
+    c.fill();
+  }
+  for (let i = 0; i < 32; i++) {
+    const f = (t * 1.25 + i / 32) % 1;
+    c.globalAlpha = (1 - f) * p.speed;
+    for (const d of [-1, 1]) {
+      const [x, y] = at(-24 - 49 * f, d * (6 + f * 10 + Math.sin(i * 9)));
+      c.fillStyle = i % 3 ? '#98f8ec' : '#fff';
+      c.fillRect(x, y, 4, 1.3);
+    }
+  }
+  c.globalAlpha = 1;
+  face('#0e466f88', -3, hull);
+  for (let i = 0; i <= 7; i++)
+    face(
+      ['#112d4e', '#d95037', '#163759', '#294965', '#213859', '#ffedc8', '#63463b', '#e6ac6c'][i],
+      i,
+      hull,
+    );
+  function tier(u: number, w: number, b: number, z: number, h: number, side: string, top: string) {
+    const deck = [
+      [u, -b],
+      [u + w - 3, -b],
+      [u + w, -b * 0.55],
+      [u + w, b * 0.55],
+      [u + w - 3, b],
+      [u, b],
+    ] as const;
+    for (let i = 0; i < h; i++) face(side, z + i, deck);
+    face(top, z + h, deck);
+  }
+  tier(-18, 33, 7, 8, 2, '#777889', '#fff2ce');
+  tier(-15, 26, 6, 10, 5, '#183959', '#6ebdd0');
+  for (const d of [-1, 1])
+    for (const u of [-14, -8, -2, 4]) {
+      const [x, y] = at(u, d * 6, 15);
+      c.fillStyle = '#fffbec';
+      c.fillRect(x, y, 1, 6);
+      c.fillStyle = '#72cbdf';
+      c.fillRect(x + 1, y + 1, 1, 3);
+    }
+  tier(-17, 29, 7, 16, 1, '#768290', '#fff9df');
+  tier(-11, 14, 4, 17, 3, '#2d5477', '#fff');
+  const [x, y] = at(-6, 0, 29);
+  c.fillStyle = '#253456';
+  c.fillRect(x, y, 1.2, 10);
+  c.fillStyle = '#ff6148';
+  c.fillRect(x - 6, y + Math.sin(t * 6), 6, 3);
+  c.fillStyle = '#fff';
+  c.fillRect(x - 2, y + 5, 6, 1.4);
+  c.restore();
+}

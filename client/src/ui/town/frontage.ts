@@ -29,23 +29,16 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
     });
-    // Project the actual roof contour back into the lot, retaining transparent corners.
-    const relief = document.createElement('canvas');
-    relief.width = sprite.width;
-    relief.height = sprite.height;
-    const back = relief.getContext('2d')!;
-    back.drawImage(sprite, 0, 0);
-    back.globalCompositeOperation = 'source-in';
-    const side = back.createLinearGradient(0, 0, 0, relief.height);
-    side.addColorStop(0, '#444562');
-    side.addColorStop(0.35, '#65546a');
-    side.addColorStop(1, '#302638');
-    back.fillStyle = side;
-    back.fillRect(0, 0, relief.width, relief.height);
+    // Upper-left light, straight vertical walls. Cast shade on the actual
+    // facade rather than duplicating the silhouette behind its roofline.
     g.save();
-    g.resetTransform();
-    g.globalCompositeOperation = 'destination-over';
-    for (let i = 1; i <= 12; i++) g.drawImage(relief, i, -i);
+    g.globalCompositeOperation = 'source-atop';
+    const sun = g.createLinearGradient(0, 0, w, h * 0.3);
+    sun.addColorStop(0, '#ffecbc28');
+    sun.addColorStop(0.46, '#ffecbc00');
+    sun.addColorStop(1, '#29143628');
+    g.fillStyle = sun;
+    g.fillRect(0, 0, w, h);
     g.restore();
     // Recessed plinth, top-lit stairs and threshold at the physical path endpoint.
     for (let i = 0; i < 3; i++) {

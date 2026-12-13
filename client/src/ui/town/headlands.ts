@@ -1,3 +1,4 @@
+import { foliage, wind } from './horticulture';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth } from './geography';
 import { highlands } from './highlands';
@@ -34,10 +35,10 @@ export function headlands() {
   stroke(land, 9, '#35475a');
   stroke(land, 5, '#ab9264');
   c.clip(land);
-  c.fillStyle = '#739d52';
+  c.fillStyle = '#82ad59';
   c.fill(land);
   const snow = new Path2D('M806 6 Q888 -95 794 -264 L1540 -310 Q1740 -142 2015 6Z');
-  c.fillStyle = '#c9e2f1';
+  c.fillStyle = '#c7e4f6';
   c.fill(snow);
   const river = new Path2D(ridgeRiver);
   const trail = new Path2D();
@@ -102,6 +103,27 @@ export function headlands() {
     c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
     c.fillRect(x, y - 2, 1.1, 1.1);
   }
+  const peaks: [number, number, number][] = [
+    [1030, -104, 1.24],
+    [1342, -92, 1.16],
+    [1440, -88, 1.04],
+    [973, -74, 0.9],
+    [1120, -68, 1.37],
+    [1270, -66, 1.28],
+    [1507, -56, 1.15],
+    [1218, -51, 0.85],
+    [1360, -46, 1.54],
+    [913, -32, 0.77],
+    [1030, -30, 0.97],
+    [1589, -28, 0.86],
+    [1150, -20, 0.73],
+    [1449, -19, 1.04],
+    [1266, -14, 0.69],
+    [1374, -11, 0.57],
+    [990, -8, 0.58],
+    [1540, -6, 0.62],
+  ];
+  const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   const trees = Array.from({ length: 10 }, (_, i) =>
     propSprite({ kind: i < 7 ? 'pine' : 'tree', x: 0, y: 0, seed: i }),
   );
@@ -125,32 +147,24 @@ export function headlands() {
       // A trunk can clear the path while its crown still hides the walker.
       c.lineWidth = 15 + k * s.canvas.width;
       if (c.isPointInStroke(trail, px, py - s.ay * k * 0.6)) continue;
-      c.globalAlpha = frost ? 0.53 : 1;
-      c.drawImage(s.canvas, a - s.ax * k, b - s.ay * k, s.canvas.width * k, s.canvas.height * k);
+      if (
+        peaks.some(
+          ([x, y, size]) =>
+            b > y - 96 * size && b < y + 5 * size && Math.abs(a - x) < 66 * size + (b - y) * 0.63,
+        )
+      )
+        continue;
+      const canvas = frost
+        ? foliage(s.canvas, 'snow')
+        : trees.indexOf(s) < 7
+          ? s.canvas
+          : foliage(s.canvas, (x + y) % 5 === 0 ? 'blossom' : 'leaf');
+      forest.push({ x: a, y: b, k, ax: s.ax, ay: s.ay, canvas });
     }
   }
   c.globalAlpha = 1;
   // Back to front so the snowfields meet the foothills below each summit.
-  highlands(c, [
-    [1030, -104, 1.24],
-    [1342, -92, 1.16],
-    [1440, -88, 1.04],
-    [973, -74, 0.9],
-    [1120, -68, 1.37],
-    [1270, -66, 1.28],
-    [1507, -56, 1.15],
-    [1218, -51, 0.85],
-    [1360, -46, 1.54],
-    [913, -32, 0.77],
-    [1030, -30, 0.97],
-    [1589, -28, 0.86],
-    [1150, -20, 0.73],
-    [1449, -19, 1.04],
-    [1266, -14, 0.69],
-    [1374, -11, 0.57],
-    [990, -8, 0.58],
-    [1540, -6, 0.62],
-  ]);
+  highlands(c, peaks);
   c.translate(536, -174);
   c.fillStyle = '#907349';
   c.beginPath();
@@ -164,7 +178,26 @@ export function headlands() {
     c.fillStyle = '#b8ae98';
     c.fillRect(x - 2, y - 1, 3, 1.5);
   }
-  return tile;
+  // The ground can be cached across frames. Draw only the visible rows of
+  // canopy, rooted to the same wind field as the trees inside the city.
+  forest.sort((a, b) => a.y - b.y);
+  function drawTrees(ctx: CanvasRenderingContext2D, t: number) {
+    const m = ctx.getTransform(),
+      x0 = -m.e / m.a - 24,
+      x1 = (ctx.canvas.width - m.e) / m.a + 24;
+    const y0 = -m.f / m.d - 6,
+      y1 = (ctx.canvas.height - m.f) / m.d + 48;
+    if (x0 > 20 && x1 < 2310 && y0 > 14) return;
+    ctx.save();
+    for (const { x, y, k, ax, ay, canvas } of forest) {
+      if (y > y1) break;
+      if (y < y0 || x < x0 || x > x1) continue;
+      ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.d * k, m.e + x * m.a, m.f + y * m.d);
+      ctx.drawImage(canvas, -ax, -ay);
+    }
+    ctx.restore();
+  }
+  return { tile, drawTrees };
 }
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number) {

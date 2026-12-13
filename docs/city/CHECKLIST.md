@@ -1,5 +1,11 @@
 # Qubit City • implementation checklist
 
+- [x] Animate the outer forest at the trunk and share wind and snow with the inner streets. A Chromium overview sample observed changing wind transforms at all 3,237 sampled headland anchors.
+- [x] Separate Billionaire Island from the shore. Connect the mansion gate, both yacht landings and the cargo piers to HQ on the walking grid. Check the hull around both turns over a 32-second cycle in `node scripts/check-city-geography.cjs`.
+- [x] Replace diagonal silhouette extrusion with roof planes, trim, cast shade and aligned steps. Rework the suburban house, estate, port and waterfront camera framing. The geography check covers 49 sites and 5,048 walkable cells.
+- [ ] Review the remaining special buildings individually at street zoom. Check roof proportions, lot edges and foreground occlusion against the residential and civic references.
+- [ ] Add timed boarding and disembarkation if yacht passenger service is enabled. The yacht currently travels independently. Agents use the bridge.
+
 - [x] Route pedestrians around asphalt and turning bays. Test every walking cell against the browser road paths, plus all crossings and entrances.
 - [x] List visitors and current-room desks separately. Keep idle agents from other venues out of the cast.
 - [x] Add an optional fictional adult dialogue exercise in Office social panels.

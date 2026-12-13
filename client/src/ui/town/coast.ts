@@ -4,12 +4,14 @@ import { plaza } from './plaza';
 import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
-import { foliage, turf } from './horticulture';
+import { wind, foliage, turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
   precinct,
   fleetSizes,
+  cityHeight,
+  estateShore,
   shoreline,
   river,
   roads as centerlines,
@@ -36,7 +38,7 @@ export function coast(
   const layers: StreetLayer[] = [];
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
-  tile.height = 2400;
+  tile.height = cityHeight * 3;
   const c = tile.getContext('2d')!;
   c.scale(3, 3);
   let seed = 762;
@@ -96,7 +98,7 @@ export function coast(
         x: X,
         y: Y,
         paint(ctx, t) {
-          const drift = Math.sin(t * 1.6 + x * 0.07 + y * 0.04) * 0.044;
+          const drift = wind(x, y, t);
           ctx.save();
           ctx.transform(K, 0, K * drift, K, X, Y);
           ctx.drawImage(crown, -s.ax, -s.ay);
@@ -123,7 +125,7 @@ export function coast(
   // Reserve masonry and surf for the exposed southern coastline.
   c.save();
   c.beginPath();
-  c.rect(0, 598, cityWidth, 202);
+  c.rect(0, 598, cityWidth, cityHeight - 598);
   c.clip();
   line(shore, 30, '#38ddeb55');
   line(shore, 13, '#b3ffea99');
@@ -197,6 +199,12 @@ export function coast(
     }
     c.restore();
   }
+  // Continue the snow field through the join with the upper foothills.
+  r(837, 0, 1164, 9, '#c7e4f6');
+  for (let i = 0; i < 96; i++) {
+    const x = 844 + ((i * 101) % 1154);
+    disc(x, 1, 2 + ((i * 13) % 6), i % 2 ? '#e4f4fc88' : '#9db7d333');
+  }
   // The civic paving used to end halfway through the police station.
   // Close the street centreline beneath the asphalt to meet its curved kerb.
   c.save();
@@ -224,11 +232,18 @@ export function coast(
   // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
   r(1580, 621, 172, 131, '#726879');
   for (let y = 622; y < 752; y += 6) for (let x = 1580; x < 1752; x += 12) r(x, y, 11.5, 5.5, '#8e8491');
-  r(1764, 658, 248, 140, '#f9d694');
-  c.fillStyle = '#729954';
-  c.beginPath();
-  c.roundRect(1770, 668, 232, 114, 28);
-  c.fill();
+  const island = new Path2D(estateShore);
+  line(island, 14, '#acebdb');
+  line(island, 11, '#fff0bd');
+  line(island, 8, '#eab571');
+  c.fillStyle = '#81b15d';
+  c.fill(island);
+  line(island, 2, '#c7ce79');
+  for (let j = 0; j < 3100; j++) {
+    const x = 1810 + ((j * 47) % 414),
+      y = 766 + ((j * 103 + Math.floor(j / 13) * 29) % 224);
+    if (c.isPointInPath(island, x * 3, y * 3)) r(x, y, 1.7, 0.85, j % 2 ? '#3b833c75' : '#e6f69775');
+  }
   // Airport arrivals court. The forecourt meets the north sidewalk,
   // with two drop-off lanes and pedestrian islands between the bays.
   c.save();
@@ -270,6 +285,7 @@ export function coast(
     for (let col = rand(14); col < cityWidth; col += 14) {
       const x = col + rand(9) - 4,
         y = row + rand(7) - 3;
+      if (x < 317 && y > 657) continue;
       if (x >= 2010 && x <= 2276 && y < 153) continue;
       if ((x > 1560 && y >= 626) || (x > 812 && x < 1008 && y >= 541 && y < 618)) continue;
       if ((x > 870 && x < 1285 && y >= 620) || (x > 660 && x < 813 && y > 533)) continue;
@@ -370,6 +386,12 @@ export function coast(
   line(roads, 20, '#414859');
   line(roads, 17, '#505566');
   line(roads, 9, '#474c60');
+  // Break the uniform bands with fine aggregate within the carriageway.
+  // Local seed keeps the surrounding garden and prop layout unchanged.
+  for (const n of [4, 8, 11, 14, 17]) {
+    line(roads, n, '#352f492a', [0.6, 11 + n, 0.8, 4 + n, 0.4, 3]);
+    line(roads, n - 0.6, '#efdcba12', [0.8, 14 + n, 0.6, 3, 0.4, 8 + n]);
+  }
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {
@@ -549,12 +571,65 @@ export function coast(
     r(x, 715, 1, 8, cream);
     r(x, 723, 8, 1, cream);
   }
+  // The paths stay open between clusters. South-facing plants use the same
+  // animated canopy and shadows as gardens on the mainland.
+  for (const [x, y, k] of [
+    [1848, 838, 0.82],
+    [1861, 856, 0.58],
+    [1838, 873, 0.67],
+    [1849, 895, 0.76],
+    [1866, 920, 0.58],
+    [1851, 924, 0.41],
+    [1891, 811, 0.59],
+    [1912, 803, 0.55],
+    [1974, 796, 0.62],
+    [2047, 796, 0.51],
+    [2072, 804, 0.62],
+    [2187, 833, 0.74],
+    [2194, 854, 0.59],
+    [2184, 873, 0.48],
+    [2190, 906, 0.81],
+    [2185, 926, 0.55],
+  ])
+    prop('tree', x, y, k);
+  for (let i = 0; i < 60; i++) {
+    const x = 1875 + i * 4.85,
+      y = 964 + 5 * Math.sin(i * 0.32);
+    disc(x, y, 3.8, '#41693b');
+    disc(x, y - 1, 3.4, i % 3 ? '#689e46' : '#8baa42');
+    for (let j = 0; j < 3; j++)
+      disc(x + j * 1.6 - 2, y - 2 + Math.cos(i + j), 0.88, (i + j) % 3 ? '#f58e8c' : '#fff79d');
+  }
+  for (const [x, y] of [
+    [2123, 783],
+    [2177, 815],
+    [2177, 937],
+    [2080, 953],
+    [1974, 953],
+    [1874, 953],
+  ])
+    prop('lamp', x, y, 0.6);
+  // Slatted front fences break at the door walk and any through path.
+  for (const id of ['suburb', 'homes', 'school', 'hall']) {
+    const [x, y, w] = doors[id];
+    for (let a = Math.ceil(x - w * 0.48); a < x + w * 0.48; a += 2) {
+      if (
+        Math.abs(x - a) < 16 ||
+        near(roads, a, y + 6, 32) ||
+        network.nearestWalkable(Math.round(a / 4), Math.round((y + 6) / 4), 1)
+      )
+        continue;
+      r(a, y + 2, 1.4, 5, ink);
+      r(a + 0.3, y + 1.6, 0.7, 4.7, '#a08d7e');
+      r(a, y + 3, 2, 1, '#655765');
+      r(a, y + 6, 2, 1.5, '#493f4a');
+      r(a, y + 6, 2, 0.6, '#d4bea6');
+    }
+  }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
-  for (const x of [503, 532, 744]) {
-    r(x, 632, 13, 71, ink);
-    for (let j = 0; j < 14; j++) r(x + 1, 633 + j * 5, 11, 4, '#b78150');
-  }
+  for (const x of [509, 538]) pier(c, x, 636, x, 700);
+  pier(c, 509, 700, 538, 700);
   for (const [x, y] of [[399, 735]]) {
     disc(x, y, 28, '#62bfc6');
     disc(x, y, 24, '#665851');
@@ -666,12 +741,25 @@ export function coast(
           },
         });
       layers.push(frontage(id, x, y, w, h));
-      // Ground shadows stay behind pedestrians even when the facade is in front.
-      for (let i = 0; i < 4; i++) {
-        c.fillStyle = '#221d3826';
-        c.beginPath();
-        c.ellipse(x + 2, y - 1, w * (0.54 - i * 0.035), 5 - i, 0, 0, Math.PI * 2);
-        c.fill();
+      // Buildings shade a rectangular footprint, with a short cast shadow
+      // on the east edge. Keep steps and the pedestrian approach centred.
+      if (!['cave', 'dungeon', 'zoo'].includes(id)) {
+        const half = w * 0.457;
+        const shade = c.createLinearGradient(x + half - 2, 0, x + half + 5, 0);
+        shade.addColorStop(0, '#24183155');
+        shade.addColorStop(1, '#24183100');
+        c.fillStyle = shade;
+        c.fillRect(x + half, y - h * 0.69, 7, h * 0.69);
+        r(x - half, y - 3, half * 2 + 3, 4, '#34243655');
+        r(x - half + 1, y + 1, half * 2 + 3, 1, '#34243633');
+        for (let j = 0; j < 3; j++) {
+          const v = y + 1 + j * 1.6;
+          if (near(roads, x, v, 34) || near(rail, x, v, 23)) break;
+          const span = Math.min(13, w * 0.13) + j * 0.6;
+          r(x - span, v, span * 2, 1.7, '#956f59');
+          r(x - span, v, span * 2, 0.95, '#e5cbaa');
+          for (const d of [-1, 1]) r(x + d * (span - 1), v, 1, 1.2, cream);
+        }
       }
       for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);

@@ -30,6 +30,11 @@ function brushes(c: C) {
   function roof(x: number, y: number, w: number, h: number, color: string) {
     shape(ink, x, y + h, x + 6, y, x + w - 6, y, x + w, y + h);
     shape(color, x + 2, y + h - 1, x + 7, y + 1, x + w - 7, y + 1, x + w - 2, y + h - 1);
+    for (let j = 4; j < h - 1; j += 3) {
+      const inset = 7 - (j * 5) / h;
+      box(x + inset, y + j, w - 2 * inset, 0.7, '#18273c77');
+      box(x + inset, y + j + 0.7, w - 2 * inset, 0.45, '#fff8cd66');
+    }
     box(x + 7, y + 1, w - 14, 1, '#ffffff77');
     panel(x, y + h - 1, w, 5, color);
     box(x + 1, y + h, w - 2, 1, '#ffffff99');
@@ -344,29 +349,56 @@ function estate(c: C) {
   const gold = '#edb954',
     marble = '#f9ebce',
     blue = '#214366';
-  // Terrace, swimming pool and private mooring cut into the east side.
+  // Pool west of the entry walk, fountain garden to the east.
   panel(7, 32, 210, 66, '#c7a275', '#916757');
   for (let y = 34; y < 97; y += 5)
     for (let x = 8; x < 215; x += 8) box(x, y, 7.6, 4.6, (x + y) % 3 ? '#e7c89a' : '#f5dbad');
-  panel(17, 63, 69, 29, marble);
-  panel(20, 66, 63, 23, '#26b9be', '#166494');
-  box(22, 70, 59, 17, '#53dfd4');
+  panel(17, 63, 54, 29, marble);
+  panel(20, 66, 48, 23, '#26b9be', '#166494');
+  box(22, 70, 44, 17, '#53dfd4');
   for (const x of [25, 31]) {
     panel(x, 62, 3, 13, marble);
     box(x, 62, 3, 2, ivory);
   }
   for (const y of [71, 74]) box(27, y, 5, 1, marble);
-  box(144, 64, 76, 30, '#177c9d');
-  box(145, 65, 75, 27, '#199fb5');
-  for (let i = 0; i < 17; i++) {
-    box(144 + i * 4, 59, 3.8, 7, '#ad714c');
-    box(144 + i * 4, 60, 1, 6, '#e5ad6a');
+  for (const x of [73, 80]) {
+    panel(x, 79, 6, 11, ivory, '#986644');
+    box(x + 1, 81, 4, 6, '#43a3b2');
+    box(x + 1, 80, 4, 2, '#fff6dd');
   }
-  for (const x of [147, 181, 205]) panel(x, 56, 4, 11, '#ffcb83');
+  panel(142, 62, 64, 28, '#588445', '#57704a');
+  for (const a of [146, 193])
+    for (const b of [64, 78]) {
+      panel(a, b, 10, 9, '#3c6437');
+      box(a + 1, b + 1, 8, 3, '#a6bf57');
+      for (let i = 0; i < 3; i++) box(a + 1 + 3 * i, b + 2 + (i % 2), 2, 2, '#ffb4a1');
+    }
+  for (const [radius, col] of [
+    [17, blue],
+    [16, marble],
+    [14, '#287d9e'],
+    [12, '#43cfc7'],
+    [5, marble],
+  ] as const) {
+    c.beginPath();
+    c.ellipse(173, 75, radius, radius * 0.66, 0, 0, Math.PI * 2);
+    c.fillStyle = col;
+    c.fill();
+  }
+  box(171, 69, 4, 7, marble);
+  box(169, 68, 8, 2, gold);
+  box(36, 55, 160, 7, '#25153442');
   // Twin galleries, shaded windows and copper-green hipped roofs.
   for (const x of [33, 137]) {
     panel(x, 27, 54, 32, '#d79865');
-    roof(x - 4, 9, 62, 17, '#247071');
+    roof(x - 4, 4, 62, 22, '#247071');
+    for (const u of [x + 6, x + 35]) {
+      panel(u, 12, 13, 11, marble);
+      glass(u + 2, 13, 9, 8, true);
+      shape(ink, u - 2, 14, u + 6, 6, u + 15, 14);
+      shape(gold, u + 1, 13, u + 6, 8, u + 12, 13);
+    }
+    box(x, 30, 54, 4, '#381b3166');
     for (let i = 0; i < 3; i++) {
       const a = x + 4 + i * 16;
       glass(a, 31, 14, 22, i === 1);
@@ -377,6 +409,7 @@ function estate(c: C) {
     }
     panel(x - 3, 56, 60, 4, marble);
   }
+  roof(74, 1, 76, 17, '#296760');
   panel(81, 22, 62, 46, '#bb8058');
   for (let i = 0; i < 4; i++) glass(84 + i * 14, 28, 14, 27, i === 1 || i === 2);
   entry(112, 67, '#8a5336');
@@ -418,37 +451,6 @@ function estate(c: C) {
     const d = x === 18 ? 1 : -1;
     shape('#583535', x - 3, 58, x + d * 4 - 2, 25, x + d * 4 + 2, 25, x + 3, 58);
     for (let i = 0; i < 7; i++) box(x + d * i * 0.6 - 2, 55 - i * 4, 4, 2, '#c98750');
-    for (const side of [-1, 1]) {
-      for (let j = 0; j < 3; j++) {
-        const a = x + d * 4,
-          b = 26,
-          distance = side * (15 - 3 * j);
-        shape(
-          '#145747',
-          a,
-          b,
-          a + distance * 0.5,
-          b - 12 + j * 8,
-          a + distance,
-          b - 10 + j * 10,
-          a + distance,
-          b - 3 + j * 10,
-          a + distance * 0.48,
-          b - 6 + j * 8,
-        );
-        shape(
-          j === 1 ? '#5ea841' : '#89c851',
-          a,
-          b,
-          a + distance * 0.5,
-          b - 12 + j * 8,
-          a + distance,
-          b - 10 + j * 10,
-          a + distance * 0.5,
-          b - 9 + j * 8,
-        );
-      }
-    }
   }
 }
 
@@ -522,31 +524,58 @@ function alley(c: C) {
   for (const x of [31, 36, 90, 95]) box(x, 88 + (x % 3), 4, 2, '#c9b698');
 }
 
-function yacht(c: C, t: number) {
-  const { box, shape } = brushes(c);
-  for (let i = 0; i < 12; i++) {
-    const x = 27 + ((i * 17) % 47) + Math.sin(t * 2 + i) * 3;
-    box(x, 69 + ((i * 7) % 17), 4 + (i % 3), 1, '#ecffffab');
-    box(x + 126, 87 + (i % 5), 5, 1, '#ccfff7bb');
-  }
-  c.save();
-  c.translate(181, 81 + Math.sin(2 * t));
-  shape('#165578', -28, 0, 31, 0, 18, 9, -23, 9);
-  shape('#fffcdf', -26, -1, 30, -1, 18, 6, -23, 6);
-  shape('#f6f7ee', -20, -1, -16, -11, 5, -11, 17, -1);
-  shape('#214366', -16, -9, 4, -9, 12, -3, -18, -3);
-  for (const x of [-14, -6, 2]) box(x, -9, 1, 6, ivory);
-  for (let i = 0; i < 6; i++) box(-16 + i * 6, 1, 3, 2, '#214366');
-  box(-19, -12, 27, 2, '#f5eecc');
-  box(-7, -17, 1, 6, ink);
-  box(-12, -17, 6, 2, '#ff6441');
-  c.restore();
-}
-
 function motion(c: C, id: string, t: number) {
   const { box, panel } = brushes(c);
   if (id === 'island') {
-    yacht(c, t);
+    const { shape } = brushes(c);
+    for (const x of [18, 206]) {
+      const d = x === 18 ? 1 : -1;
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          const a = x + d * 4,
+            b = 26 + Math.sin(t * 2 + x + side + j) * 1.3,
+            distance = side * (15 - 3 * j);
+          shape(
+            '#145747',
+            a,
+            b,
+            a + distance * 0.5,
+            b - 12 + j * 8,
+            a + distance,
+            b - 10 + j * 10,
+            a + distance,
+            b - 3 + j * 10,
+            a + distance * 0.48,
+            b - 6 + j * 8,
+          );
+          shape(
+            j === 1 ? '#5ea841' : '#89c851',
+            a,
+            b,
+            a + distance * 0.5,
+            b - 12 + j * 8,
+            a + distance,
+            b - 10 + j * 10,
+            a + distance * 0.5,
+            b - 9 + j * 8,
+          );
+        }
+      }
+    }
+    for (let i = 0; i < 13; i++) {
+      const u = 24 + ((i * 19 + t * 6) % 36);
+      box(u, 71 + ((i * 7) % 15) + Math.sin(t * 2 + i), 5, 0.85, '#d9fff2bc');
+    }
+    for (let i = 0; i < 18; i++) {
+      const f = (t * 1.1 + i / 18) % 1;
+      box(
+        173 + Math.cos(i * 4) * 10 * f,
+        74 + Math.sin(i * 4) * 4 * f - 10 * Math.sin(f * Math.PI),
+        1.2,
+        1.6,
+        '#d6ffff',
+      );
+    }
   } else if (id === 'vice') {
     const glow = Math.cos(t * 3) > 0.91 ? '#643a63' : '#ff699f';
     box(6, 51, 43, 1, glow);

@@ -250,7 +250,10 @@ export function building(
     ]) {
       if (y === 55) roofDeck(c, id);
       else {
-        for (let j = 0; j < 5; j++) r(x + 5 - j, y - 5 + j, w - 10 + 2 * j, 1.3, j === 0 ? cream : '#1d5569');
+        for (let j = 0; j < 6; j++) {
+          r(x + 3 - j * 0.5, y - 6 + j, w - 6 + j, 1.2, j === 0 ? cream : j === 5 ? ink : '#1d5569');
+          if (j > 0 && j < 5) for (let k = 6; k < w - 2; k += 5) r(x + k, y - 6 + j, 0.6, 1.2, '#72939d');
+        }
       }
       box(x, y, w, 97 - y, blue);
       for (let i = x + 3; i < x + w - 5; i += 6)
@@ -383,6 +386,55 @@ export function building(
       for (const y of [51, 65]) glass(x + 2, y, 5, 10, true);
     }
     door();
+  } else if (id === 'suburb') {
+    // Seen from the south. The ridge runs north/south, so the two roof
+    // planes extend behind the gable while the porch projects towards us.
+    box(7, 38, 86, 56, '#b8885c');
+    for (let j = 40; j < 93; j += 3) {
+      r(8, j, 84, 1, '#6a433d');
+      r(8, j + 1, 84, 0.8, '#edc688');
+    }
+    for (let u = 0; u <= 94; u++) {
+      const v = Math.abs(u - 47) * 0.44;
+      r(3 + u, v, 1.1, 27, ink);
+      r(3 + u, v + 1, 1.1, 24, u < 47 ? '#4095ae' : '#2e5a84');
+      if (u % 5 === 0) {
+        r(3 + u, v, 1, 25, '#173657');
+        r(4 + u, v + 1, 0.8, 24, '#c7fcff88');
+      }
+      r(3 + u, v + 25, 1.1, 3, ink);
+      r(3 + u, v + 26, 1.1, 1.1, cream);
+      if (u > 4 && u < 90) {
+        r(3 + u, v + 28, 1.2, 46 - v - 25, '#e1b580');
+        r(3 + u, v + 28, 1.1, 2.4, '#592e4244');
+      }
+    }
+    box(48, 0, 4, 26, '#d7c68b');
+    box(19, 5, 9, 13, '#935849');
+    box(17, 4, 13, 5, '#c18a65');
+    r(19, 5, 9, 2, ink);
+    for (let j = 0; j < 12; j++) {
+      const y = 9 + j * 0.44;
+      r(64 + j, y, 1.1, 12, ink);
+      r(64 + j, y + 1, 0.8, 10, j % 4 ? '#5a84bb' : '#afcfff');
+      r(64 + j, y + 6, 1.1, 0.7, '#c4e6f8');
+    }
+    crest(50, 37, 6, teal);
+    for (const x of [13, 66]) {
+      glass(x, 48, 21, 14, x < 50);
+      glass(x, 76, 21, 13, x > 50);
+    }
+    glass(42, 47, 16, 15, false);
+    box(5, 65, 90, 6, '#885147');
+    r(6, 71, 88, 4, '#1b142c66');
+    for (const x of [7, 36, 61, 90]) box(x, 68, 4, 26, '#e2b581');
+    for (const x of [8, 63]) {
+      box(x, 89, 29, 6, '#ac6b45');
+      for (let j = 0; j < 7; j++) r(x + 1 + j * 4, 85, 1.4, 8, '#492e3b');
+      r(x, 84, 29, 2, '#e6bb7c');
+    }
+    door();
+    roof(34, 56, 32, 14, '#34718d');
   } else if (retail || id === 'hotel' || id === 'homes') {
     const hotel = id === 'hotel',
       home = id === 'homes',
@@ -473,8 +525,8 @@ export function building(
     c.save();
     // The emblem is enamel set into the facade, independent of the lot aspect ratio.
     c.translate(50, 46);
-    c.scale(Math.min(1,h/w),Math.min(1,w/h));
-    c.translate(-50,-46);
+    c.scale(Math.min(1, h / w), Math.min(1, w / h));
+    c.translate(-50, -46);
     disc(50, 46, 12, med ? cream : gold);
     if (med) {
       r(47, 36, 6, 20, red);
@@ -540,42 +592,22 @@ export function building(
   } else {
     const finance = ['bank', 'exchange', 'brokerage'].includes(id);
     const dining = id === 'restaurant';
-    const residential = id === 'suburb';
-    const wall = night
-      ? '#523350'
-      : finance
-        ? '#405977'
-        : dining
-          ? '#854036'
-          : residential
-            ? '#e1aa76'
-            : '#456d7d';
-    const trim = night
-      ? '#cd668d'
-      : finance
-        ? gold
-        : dining
-          ? '#ff8b57'
-          : residential
-            ? '#387266'
-            : '#7fdad7';
+    const wall = night ? '#523350' : finance ? '#405977' : dining ? '#854036' : '#456d7d';
+    const trim = night ? '#cd668d' : finance ? gold : dining ? '#ff8b57' : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
     roofDeck(c, id);
-    if (residential) {
-      box(41, 10, 18, 14, cream);
-      glass(44, 12, 12, 10, true);
-    } else {
-      if (id === 'studio' || id === 'tech') {
-        r(70, 0, 2, 17, ink);
-        disc(71, 2, 2, red);
-        r(61, 6, 20, 1, cream);
-      }
+    if (id === 'studio' || id === 'tech') {
+      r(70, 0, 2, 17, ink);
+      disc(71, 2, 2, red);
+      r(61, 6, 20, 1, cream);
     }
     const floors = h > 70 ? 3 : 2;
     const bays = w < 55 ? 3 : 5;
     for (let j = 0; j < floors; j++) {
       const v = 27 + (j * 34) / floors;
+      r(12, v - 2, 76, 1, trim);
+      r(12, v - 1, 76, 2, '#15193188');
       for (let b = 0; b < bays; b++)
         glass(10 + (82 * b) / bays, v, 82 / bays - 3, 34 / floors - 4, (b + j) % 3 === 1);
     }
@@ -675,7 +707,7 @@ export function building(
       }
   }
   // Corner returns and contact shade give the front a recessed center.
-  if (id !== 'tower' && id !== 'castle') {
+  if (id !== 'tower' && id !== 'castle' && id !== 'suburb') {
     const a = civic ? 41 : 26;
     for (let i = 0; i < 5; i++) {
       r(4 + i, a, 1, 96 - a, '#ffe7b224');

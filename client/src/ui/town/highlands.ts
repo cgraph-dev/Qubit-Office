@@ -95,9 +95,9 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
 
 export function flurries(c: Context, t: number) {
   c.fillStyle = '#ffffffdf';
-  for (let i = 0; i < 72; i++) {
+  for (let i = 0; i < 184; i++) {
     const x = 1028 + ((i * 43) % 580) + 4 * Math.sin(t + i);
-    const y = (i * 31 + t * (8 + (i % 6))) % 119;
+    const y = ((i * 31 + t * (8 + (i % 6))) % 296) - 177;
     c.fillRect(x, y, i % 3 ? 1 : 2, 1.4);
   }
 }

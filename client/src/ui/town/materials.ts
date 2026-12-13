@@ -35,25 +35,15 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
 export function roofDeck(c: C, id: string) {
   const ink = '#212239',
     trim = '#e5cb9a';
-  const hip = ['school', 'hall', 'theatre', 'homes', 'restaurant', 'suburb'].includes(id);
+  const hip = ['school', 'hall', 'theatre', 'homes', 'restaurant'].includes(id);
   const hospital = id === 'hospital' || id === 'police';
   const ridge = id === 'tower';
-  const eave = hip
-    ? id === 'homes'
-      ? 22
-      : id === 'restaurant' || id === 'suburb'
-        ? 24
-        : 36
-    : hospital
-      ? 30
-      : ridge
-        ? 55
-        : 18;
+  const eave = hip ? (id === 'homes' ? 22 : id === 'restaurant' ? 24 : 36) : hospital ? 30 : ridge ? 55 : 21;
   const l = 2,
     r = 98,
-    depth = hip ? eave - 2 : hospital ? 23 : ridge ? 13 : 16;
+    depth = hip ? eave - 2 : hospital ? 28 : ridge ? 16 : 20;
   const v = eave - depth,
-    inset = hip ? 15 : 6;
+    inset = hip ? 10 : 3;
   const poly = (color: string, ...points: number[]) => {
     c.fillStyle = color;
     c.beginPath();
@@ -85,6 +75,10 @@ export function roofDeck(c: C, id: string) {
   poly(ink, l - 1, eave + 3, l + inset - 1, v - 1, r - inset + 1, v - 1, r + 1, eave + 3);
   poly(face, l, eave, l + inset, v, r - inset, v, r, eave);
   if (hip) {
+    // Sun-facing ridge tiles, with the far pitch in shade.
+    bar(l + inset, v + 1, 96 - inset * 2, 2, shadow);
+    bar(l + inset, v + 3, 96 - inset * 2, 0.8, '#ffd89d');
+
     for (let j = 2; j < depth; j += 3) {
       const x = l + inset * (1 - j / depth);
       bar(x, v + j, 100 - 2 * x, 0.8, '#23192988');
@@ -128,6 +122,22 @@ export function roofDeck(c: C, id: string) {
       poly('#c7e9ef33', x, v + 3, x + 0.7, v + 3, x + (x - 50) * 0.1 + 0.7, eave, x + (x - 50) * 0.1, eave);
     }
     for (let j = v + 5; j < eave; j += 4) bar(7, j, 86, 0.5, '#18274255');
+    // Deep back parapet, with a continuous cap and a shadow inside the tray.
+    bar(l + inset, v + 1, 96 - 2 * inset, 2, shadow);
+    bar(l + inset, v + 3, 96 - 2 * inset, 2, '#1213294d');
+    if (!hospital && !ridge && !industry && !financial && id !== 'tech' && id !== 'hotel') {
+      // Recessed skylights sit on raised flashing, clear of the main sign.
+      for (const x of [10, 72]) {
+        bar(x + 2, v + 9, 19, 9, '#17192e77');
+        bar(x, v + 6, 18, 10, ink);
+        bar(x + 1, v + 7, 16, 8, '#a8b0af');
+        for (let i = 0; i < 4; i++) {
+          bar(x + 1.5 + i * 4, v + 7, 3, 6, '#345675');
+          bar(x + 1.5 + i * 4, v + 7, 3, 2, '#78acc5');
+          bar(x + 1.5 + i * 4, v + 13, 3, 1, '#172841');
+        }
+      }
+    }
     // Raised parapet with a shaded inner wall and sunlit coping.
     for (const edge of [l, r]) {
       const d = edge === l ? 1 : -1;
