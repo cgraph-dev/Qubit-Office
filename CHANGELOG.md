@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Menus de destinos e agentes com animação, sem barras de rolagem transitórias nos menus e avisos.
 - Mapa com controles centralizados no celular e nomes espaçados conforme o zoom.
 
 - Clima com folhas e vaga-lumes, fauna animada nos ambientes e efeitos de combate do PixelFX.

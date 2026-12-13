@@ -595,3 +595,15 @@ body .city-flare {
 @media (max-width: 370px) {
   .ui-root:has(.ui-topbar .ui-btn-town) { --top-h: 158px }
 }
+
+/* Motion must never create a second scrolling axis or expose transient tracks. */
+.ui-root .ui-toasts,
+.ui-root:has(> .town.overview[open]) .ui-toasts {
+  overflow-x: clip;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.ui-root .ui-toasts::-webkit-scrollbar { display:none }
+.ui-root .ui-toast { flex-shrink:0 }
+.ui-root .town-tools, .ui-root .town header { overflow:visible }

@@ -240,7 +240,7 @@ export function installFeedback(root: HTMLElement) {
     'pointerdown',
     (event) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;
-      const button = event.target.closest<HTMLElement>('button:not(:disabled):not([data-place])');
+      const button = event.target.closest<HTMLElement>('button:not(:disabled):not([data-place]),select:not(:disabled)');
       if (button && !quiet(button)) strike(button, false, true);
     },
     true,

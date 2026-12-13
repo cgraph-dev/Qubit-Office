@@ -219,7 +219,7 @@ motion.addEventListener('change', () => {
 });
 scan(document.body);
 
-// Use the gallery listbox on short, single-choice desktop menus. Retain the
+// Use the gallery listbox on single-choice desktop menus. Retain the
 // platform picker for touch, complex lists, disabled choices and keyboard entry.
 let dismiss;
 document.addEventListener(
@@ -236,7 +236,7 @@ document.addEventListener(
       field.multiple ||
       field.disabled ||
       field.size > 1 ||
-      field.options.length > 12 ||
+      (field.options.length > 12 && !field.matches('.town-follow,.town-destinations')) ||
       !field.options.length ||
       field.querySelector('optgroup,option:disabled')
     )
@@ -245,7 +245,8 @@ document.addEventListener(
     const menu = document.createElement('sakuga-select');
     menu.dataset.arcadeFx = '';
     if (typeof menu.openMenu !== 'function') return;
-    for (const option of field.options) menu.append(new Option(option.text, String(option.index)));
+    const choices = Array.from(field.options);
+    for (const option of choices) menu.append(new Option(option.text, String(option.index)));
     menu.setAttribute('value', String(field.selectedIndex));
     const up = rect.top > innerHeight - rect.bottom;
     const width = Math.min(innerWidth - 16, Math.max(rect.width, 190));
@@ -269,9 +270,9 @@ document.addEventListener(
       rect.height +
       'px;padding:2px 9px;border-radius:4px;font-size:13px}.menu{position:absolute;width:100%;margin:0;' +
       (up ? 'bottom' : 'top') +
-      ':100%;overflow:auto;max-height:' +
+      ':100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;max-height:' +
       Math.max(60, (up ? rect.top : innerHeight - rect.bottom) - 12) +
-      'px}.opt{padding:9px;font-size:13px;overflow-wrap:anywhere;white-space:normal}';
+      'px}.menu::-webkit-scrollbar{display:none}.lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt{padding:9px;font-size:13px;overflow-wrap:anywhere;white-space:normal}';
     menu.shadowRoot.append(style);
     menu.trig.setAttribute(
       'aria-label',
@@ -295,7 +296,10 @@ document.addEventListener(
       }
     };
     menu.addEventListener('change', () => {
-      field.selectedIndex = Number(menu.value);
+      // Agent membership can change while the menu is open.
+      const option = choices[Number(menu.value)];
+      if (!field.isConnected || option?.parentElement !== field) return clean();
+      field.selectedIndex = option.index;
       clean();
       field.dispatchEvent(new Event('input', { bubbles: true }));
       field.dispatchEvent(new Event('change', { bubbles: true }));
