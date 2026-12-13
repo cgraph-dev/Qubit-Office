@@ -352,3 +352,53 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
   }
   c.drawImage(sheet, 0, 0);
 }
+
+// Keep Office sprites immutable. Tint and detail each unique silhouette once,
+// so public gardens can bloom while the northern pines carry snow.
+type Foliage = 'snow' | 'blossom' | 'orchard' | 'leaf';
+const foliageCache = new WeakMap<HTMLCanvasElement, Partial<Record<Foliage, HTMLCanvasElement>>>();
+export function foliage(base: HTMLCanvasElement, kind: Foliage) {
+  const variants = foliageCache.get(base) ?? {};
+  const cached = variants[kind];
+  if (cached) return cached;
+  const tile = document.createElement('canvas');
+  tile.width = base.width;
+  tile.height = base.height;
+  const c = tile.getContext('2d')!;
+  c.drawImage(base, 0, 0);
+  c.globalCompositeOperation = 'source-atop';
+  const r = brush(c);
+  if (kind === 'snow') {
+    for (let i = 0; i < 4; i++) {
+      const radius = 4 + i * 2;
+      for (let x = -radius; x <= radius; x++) {
+        const y = 5 + 8 * i + Math.floor((Math.abs(x) * 11) / radius);
+        const drop = ((x + radius) * 7 + i) % 3;
+        r(14 + x, y, 1, 4 + drop, '#8faacf');
+        r(14 + x, y, 1, 2 + drop, x > 0 ? '#cee8ff' : '#fffefa');
+      }
+    }
+  } else {
+    if (kind === 'blossom') {
+      const rose = c.createLinearGradient(10, 4, 22, 32);
+      rose.addColorStop(0, '#ffbfcfe8');
+      rose.addColorStop(0.55, '#ee7999be');
+      rose.addColorStop(1, '#682853b0');
+      c.fillStyle = rose;
+      c.fillRect(0, 0, tile.width, 31);
+    }
+    for (let i = 0; i < 43; i++) {
+      const x = 6 + ((i * 7) % 24);
+      const y = 6 + ((i * 19 + Math.floor(i / 5) * 7) % 22);
+      const fruit = kind === 'orchard' && i % 5 === 0;
+      const pink = kind === 'blossom';
+      r(x - 1, y + 1, 3, 2, pink ? '#94345a84' : '#10373495');
+      r(x - 1, y, 3, 2, pink ? '#f68daa' : fruit ? '#ec5037' : '#6aa444');
+      r(x, y - 1, 2, 2, pink ? '#ffd3e0' : fruit ? '#ff8b38' : '#93bf51');
+      r(x, y - 1, 1, 1, pink ? '#fffeee' : fruit ? '#ffe386' : '#cfe87e');
+    }
+  }
+  variants[kind] = tile;
+  foliageCache.set(base, variants);
+  return tile;
+}

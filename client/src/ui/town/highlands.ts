@@ -24,6 +24,13 @@ export function highlands(c: Context) {
     c.save();
     c.translate(x, y);
     c.scale(scale, scale);
+    // Wind-scoured snow banks pick up the blue shadow of each ridge.
+    for (let i = 0; i < 5; i++) {
+      c.fillStyle = '#455f7b19';
+      c.beginPath();
+      c.ellipse(4, -1, 66 - i * 4, 10 - i * 1.6, 0, 0, Math.PI * 2);
+      c.fill();
+    }
     face('#344461', -60, 0, -37, -54, -27, -58, -4, -93, 16, -69, 24, -45, 37, -40, 59, 0);
     face('#7d91b4', -57, -1, -35, -51, -25, -56, -4, -90, 8, -49, -10, -2);
     face('#526587', -4, -90, 14, -66, 22, -43, 36, -37, 55, -1, 26, -8, 4, -45);
@@ -116,11 +123,61 @@ export function spring(c: Context) {
     c.strokeStyle = color;
     c.stroke(edge);
   }
+  // Mossy stones and reed beds follow both banks. Keep the stream open.
+  for (const [x, y] of [
+    [1276, 463],
+    [1273, 477],
+    [1276, 493],
+    [1329, 480],
+    [1324, 499],
+    [1306, 516],
+  ]) {
+    for (let i = 0; i < 4; i++) {
+      const u = x + i * 2 - 4,
+        v = y + (i % 2) * 2;
+      c.fillStyle = '#494857';
+      c.fillRect(u - 1, v, 5, 4);
+      c.fillStyle = '#998b78';
+      c.fillRect(u, v - 1, 4, 4);
+      c.fillStyle = '#c1ce78';
+      c.fillRect(u, v - 1, 3, 1);
+      const h = 5 + ((i * 3 + x) % 7);
+      c.fillStyle = '#537443';
+      c.fillRect(u, v - h, 1.8, h + 1);
+      c.fillStyle = '#bdd755';
+      c.fillRect(u, v - h, 0.8, h - 1);
+      if (i % 2) {
+        c.fillStyle = '#853d2d';
+        c.fillRect(u, v - h - 3, 2, 4);
+        c.fillStyle = '#ffd692';
+        c.fillRect(u, v - h - 3, 1, 1);
+      }
+    }
+  }
   const g = c.createLinearGradient(1280, 450, 1320, 513);
   g.addColorStop(0, '#32d0b9');
   g.addColorStop(1, '#146691');
   c.fillStyle = g;
   c.fill(edge);
+  for (const [x, y] of [
+    [1283, 481],
+    [1287, 485],
+    [1292, 506],
+    [1300, 509],
+    [1319, 472],
+  ]) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.ellipse(x, y, 4.2, 2.8, 0, 0.3, Math.PI * 1.9);
+    c.fillStyle = '#255f58';
+    c.fill();
+    c.fillStyle = '#86c956';
+    c.fillRect(x - 2, y - 2, 4, 3);
+    c.fillStyle = '#ffafcc';
+    c.fillRect(x - 2, y - 3, 3, 2);
+    c.fillStyle = '#fff5ca';
+    c.fillRect(x - 1, y - 4, 1, 2);
+  }
   for (let j = 0; j < 8; j++) {
     const x = 1278 + j * 6,
       y = 439 - Math.sin(j * 0.48) * 13;

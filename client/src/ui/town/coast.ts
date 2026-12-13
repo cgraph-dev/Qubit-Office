@@ -3,7 +3,7 @@ import { plaza } from './plaza';
 import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
-import { turf } from './horticulture';
+import { foliage, turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
@@ -81,6 +81,12 @@ export function coast(
       )
         return;
       if (!island && ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y))) return;
+      const crown =
+        kind === 'pine' && x > 830 && y < 158
+          ? foliage(s.canvas, 'snow')
+          : kind === 'tree'
+            ? foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : (x + y) % 5 < 1.6 ? 'blossom' : 'leaf')
+            : s.canvas;
       const X = 2 * x,
         Y = 2 * y,
         K = 2 * k;
@@ -91,7 +97,7 @@ export function coast(
           const drift = Math.sin(t * 1.6 + x * 0.07 + y * 0.04) * 0.044;
           ctx.save();
           ctx.transform(K, 0, K * drift, K, X, Y);
-          ctx.drawImage(s.canvas, -s.ax, -s.ay);
+          ctx.drawImage(crown, -s.ax, -s.ay);
           ctx.restore();
         },
       });
@@ -144,10 +150,39 @@ export function coast(
     c.save();
     c.beginPath();
     c.roundRect(x, y, w, h, Math.min(24, h / 4));
+    // A dressed edge on paving and a feathered drift at the edge of snow.
+    c.strokeStyle = y === 0 ? '#deedf888' : '#554f4944';
+    c.lineWidth = y === 0 ? 13 : 3;
+    c.stroke();
+    c.strokeStyle = y === 0 ? '#eafaffb0' : '#ffecc0b0';
+    c.lineWidth = y === 0 ? 6 : 1.4;
+    c.stroke();
     c.clip();
     r(x, y, w, h, color);
     for (let j = 0; j < h; j += 6)
-      for (let k = 0; k < w; k += 9) r(x + k, y + j, 8, 5, rand(2) ? '#fffcd71c' : '#3126330e');
+      for (let k = 0; k < w + 4; k += 9) {
+        const light = k < w ? rand(2) : 1;
+        // Keep the placement RNG in sync even where paving gives way to drifts.
+        if (y === 0) continue;
+        const u = x + k - ((j / 6) % 2) * 4;
+        r(u, y + j, 8.7, 5.7, light ? '#fffcd729' : '#31263312');
+        r(u, y + j, 8.7, 0.5, '#fff6dd40');
+        r(u, y + j + 5.4, 8.7, 0.5, '#32284034');
+      }
+    if (y === 0) {
+      for (let i = 0; i < 380; i++) {
+        const a = x + ((i * 133) % w),
+          b = (i * 47) % h;
+        c.fillStyle = '#82a3c033';
+        c.beginPath();
+        c.ellipse(a, b, 5 + (i % 13), 2 + (i % 4), 0, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#f6fcff9c';
+        c.beginPath();
+        c.ellipse(a - 1, b - 1, 5 + (i % 13), 2 + (i % 4), 0, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
     c.restore();
   }
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
@@ -228,11 +263,26 @@ export function coast(
   line(water, 24, '#308dbc');
   c.save();
   c.clip(shore);
+  // Paint every path border before the paving, otherwise every new grid
+  // cell cuts a dark seam across the previous one, especially on bends.
+  for (const [radius, color] of [
+    [4.5, '#937f67'],
+    [3.5, '#e7d4b0'],
+  ] as const) {
+    c.fillStyle = color;
+    for (let y = 0; y < network.h; y++)
+      for (let x = 0; x < network.w; x++)
+        if (network.walkable(x, y)) c.fillRect(4 * x - radius, 4 * y - radius, 2 * radius, 2 * radius);
+  }
   for (let y = 0; y < network.h; y++)
     for (let x = 0; x < network.w; x++)
       if (network.walkable(x, y)) {
-        r(x * 4 - 4, y * 4 - 4, 9, 9, '#b1a08a');
-        r(x * 4 - 3.5, y * 4 - 3.5, 8, 8, '#e1cfad');
+        const u = x * 4 - 2,
+          v = y * 4 - 2;
+        r(u, v, 4, 4, (x + y) % 3 ? '#c2987314' : '#fff7dd3c');
+        r(u, v, 4, 0.4, '#75543644');
+        r(u, v, 0.4, 4, '#75543644');
+        r(u + 0.5, v + 0.5, 3.5, 0.4, '#fffbdd99');
       }
   c.restore();
   c.lineJoin = 'round';
