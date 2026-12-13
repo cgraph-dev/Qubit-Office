@@ -23,7 +23,7 @@ These are demo captures from Chromium. Art and motion come from the client code.
 
 Run the following from the standalone checkout with CHROMIUM_PATH pointing to Chromium and the built client on port 4747.
 
-- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,913 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
+- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,918 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
 - `node scripts/check-city-traffic.cjs` checked six swept vehicle and rail routes against the lots. It also checked the actual cached vehicle centers against the road surface and compared 28 × 10 body envelopes at discrete lane samples. This excludes shadows, pedestrians, trains and the separate HQ block from pairwise checks.
 - `node_modules/.bin/vitest run client/src/ui/town/` passed 24 tests in eight files.
 - `node scripts/check-city-map.cjs` exercised the demo at 1440 × 900, 390 × 844 and 844 × 390. Each pass reached 41 destinations and 72 activities with zero page errors and zero POST requests. Repeated after the eastern extension and reception fix. The last façade changes were checked with a separate 41-site capture.

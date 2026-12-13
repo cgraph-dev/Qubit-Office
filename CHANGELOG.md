@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+
+- Cidade • faixas ligadas às calçadas e veículos que cedem passagem aos pedestres.
 - Extend the playable eastern trails, add mountain weather and yachts, animate vegetation and keep classic traffic clear of roundabout islands.
 - Group visible main sessions into automatic project floors at Tech and Hotel while preserving manual assignments.
 - Round marina and civic turns, separate opposing vehicles, connect benches to sidewalks and add a marked crossing from HQ to the pier.

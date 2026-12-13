@@ -1,3 +1,4 @@
+import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
 import { cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
@@ -145,10 +146,10 @@ street(92, 148, 152, 200);
 street(264, 132, 264, 160);
 street(412, 112, 412, 120);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
-street(480, 120, 572, 120, 640, 120, 684, 120, 684, 144, 712, 144, 712, 272);
+street(480, 120, 572, 120, 640, 120, 684, 120, 684, 156, 712, 156, 712, 272);
 street(556, 108, 556, 120);
 street(640, 112, 640, 120);
-street(712, 144, 864, 144, 888, 180, 1024, 180);
+street(712, 156, 864, 156, 888, 180, 1024, 180);
 street(256, 252, 256, 276);
 street(
   532,
@@ -184,20 +185,20 @@ street(1120, 736, 1184, 736, 1184, 652);
 street(652, 260, 652, 288, 656, 288, 656, 324, 756, 324);
 street(824, 268, 824, 284);
 street(1000, 272, 1000, 304);
-street(108, 292, 108, 336, 304, 336, 304, 416, 304, 448, 400, 524, 516, 524, 532, 524, 532, 384);
-street(304, 336, 424, 336, 424, 276);
-street(108, 416, 108, 388, 168, 388, 188, 408, 280, 408, 304, 416);
-street(128, 472, 128, 484, 236, 484, 280, 484, 280, 408);
+street(108, 292, 108, 344, 268, 344, 268, 416, 312, 416, 312, 448, 400, 524, 516, 524, 532, 524, 532, 384);
+street(312, 416, 312, 344, 424, 344, 424, 276);
+street(108, 416, 108, 388, 168, 388, 188, 408, 276, 408, 276, 416);
+street(128, 472, 276, 472, 276, 408);
 street(240, 376, 240, 408);
-street(372, 448, 304, 448);
+street(372, 448, 312, 448);
 street(424, 416, 424, 444, 468, 444, 516, 444, 516, 524);
 street(468, 496, 468, 524);
-street(592, 304, 604, 304, 604, 324, 756, 324, 756, 416, 584, 416, 548, 408, 532, 408);
+street(592, 304, 604, 304, 604, 324, 756, 324, 756, 412, 584, 412, 548, 408, 532, 408);
 street(652, 408, 652, 416);
 street(716, 412, 716, 416);
-street(756, 416, 796, 416, 824, 416, 824, 320, 756, 320);
+street(756, 412, 796, 412, 820, 412, 824, 320, 756, 320);
 street(796, 412, 796, 416);
-street(824, 416, 824, 540, 1016, 540, 1016, 452, 924, 452, 848, 452, 824, 452);
+street(756, 412, 756, 444, 816, 444, 816, 556, 1016, 556, 1016, 452, 924, 452, 848, 452, 824, 452);
 street(912, 532, 912, 540);
 street(980, 532, 980, 540);
 street(856, 532, 856, 540);
@@ -205,10 +206,10 @@ street(1120, 248, 1120, 288, 1120, 424, 1076, 424, 1016, 452);
 street(1076, 424, 1104, 472, 1164, 468);
 street(532, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
-street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 824, 576, 824, 540);
+street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
 street(736, 596, 736, 632);
 street(616, 600, 616, 632);
-street(128, 484, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
+street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
 street(500, 632, 716, 632, 716, 712, 632, 712);
 street(716, 632, 768, 632, 820, 632, 956, 632, 1016, 576, 1016, 540);
@@ -288,6 +289,7 @@ export function harbor() {
   });
   const northbound = reverseNorth!;
   const paths = tracks;
+  const vehicles = traffic(paths, fleetSizes, northbound);
   const water = ocean();
   const ground = (c: CanvasRenderingContext2D, t: number) => {
     c.save();
@@ -366,7 +368,7 @@ export function harbor() {
       }
       const count = fleetSizes[i];
       for (let j = 0; j < count; j++) {
-        const u = Math.floor((t * 24 + (j * path.length) / count) % path.length);
+        const u = Math.floor(vehicles.fleets[i][j].position);
         // Adjacent circuits already traverse the shared waterfront in opposite
         // directions. Reversing half of each fleet duplicates the same lane.
         const reverse = i === 3 && j % 2 === 1;
@@ -426,7 +428,7 @@ export function harbor() {
     }
     c.restore();
   };
-  return { ground, layers };
+  return { ground, layers, vehicles };
 }
 
 // Roof, windscreen and visible end are separate surfaces. Northbound shows the tail.

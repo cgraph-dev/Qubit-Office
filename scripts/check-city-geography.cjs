@@ -59,7 +59,7 @@ for (let j = 0; j < network.h; j++)
             if (!c.isPointInStroke(surface, x + j, y)) issue('vertical crossing outside asphalt', x, y);
         for (const [x, y] of routes)
           for (const [u, v] of verticalCrossings)
-            if (Math.abs(x - u) <= 11 && y >= 224 && y <= 288 && y !== v)
+            if (Math.abs(x - u) <= 11 && (v === 416 ? Math.abs(y-v) <= 24 : y >= 224 && y <= 288) && y !== v)
               issue('walking in civic lane', x, y);
         // Moving vehicles use the actual driving lines in check-city-traffic.
         c.lineWidth = 31;

@@ -101,7 +101,7 @@ export function cityMap(
   world.append(canvas);
   const c = canvas.getContext('2d')!;
   c.imageSmoothingEnabled = false;
-  const { ground: terrain, layers } = classic ? { ground: landscape(), layers: [] } : bay.harbor();
+  const { ground: terrain, layers, vehicles } = classic ? { ground: landscape(), layers: [], vehicles: undefined } : bay.harbor();
   const actorScale = () =>
     classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(1, 3.8 / scale));
   const sites = landmarks();
@@ -438,6 +438,7 @@ export function cityMap(
     if (!classic) {
       c.clearRect(-ox / scale, -oy / scale, canvas.width / scale, canvas.height / scale);
     }
+    const waiting = vehicles?.advance(quiet.checked ? 0 : dt, [me, ...people.values(), ...crowd.values()]);
     terrain(c, clock);
 
     const agents = ctx.store.replaying
@@ -576,7 +577,7 @@ export function cityMap(
           (idle.has(id) ? idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000 : 2);
       }
       p.walk = false;
-      if (p.route.length && (!quiet.checked || p === me)) {
+      if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p))) {
         if (quiet.checked) {
           p.x = p.route.at(-2)!;
           p.y = p.route.at(-1)!;
