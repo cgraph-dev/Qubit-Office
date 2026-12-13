@@ -31,7 +31,7 @@ export const portals = [
   [784, 135, 0],
   [970, 135, Math.PI],
 ] as const;
-export function tunnel(c: CanvasRenderingContext2D, front: boolean) {
+export function tunnel(c: CanvasRenderingContext2D, front: boolean, t = 0) {
   for (const [x, y, angle] of portals) {
     c.save();
     c.translate(x, y);
@@ -41,24 +41,39 @@ export function tunnel(c: CanvasRenderingContext2D, front: boolean) {
       c.fillRect(x, y, w, h);
     };
     if (!front) {
-      r(-16, -17, 24, 33, '#202235');
-      r(-8, -14, 18, 24, '#0e1221');
-      for (const i of [-5, 5]) r(-7, i, 20, 1, '#737691');
+      r(-16, -18, 28, 36, '#1b2136');
+      r(-7, -16, 18, 31, '#0e1221');
+      for (const i of [-4, 4]) r(-7, i, 20, 1, '#919fb3');
+      for (let j = 0; j < 10; j++) r(j, -14, 1, 27, 'rgba(9,12,25,' + (10 - j) * 0.07 + ')');
     } else {
-      r(-19, -18, 20, 35, '#292438');
-      r(-18, -17, 16, 33, '#666376');
+      // Retaining blocks wrap the bore. The projecting cap obscures
+      // the roof as the train enters and the rails remain visible.
+      r(-20, -19, 21, 38, '#262838');
       for (let j = 0; j < 6; j++) {
-        r(-18, -16 + j * 5.4, 15, 4.7, j % 2 ? '#aba596' : '#938b81');
-        r(-17, -16 + j * 5.4, 14, 1, '#d7cdb5');
+        const y = -18 + j * 6;
+        r(-19, y, 16, 5.6, j % 2 ? '#817a77' : '#a79c8a');
+        r(-19, y, 16, 1, '#d7cdb5');
+        r(-15 + (j % 2) * 6, y, 1, 5.6, '#504f60');
       }
-      r(-4, -18, 5, 35, '#43435a');
-      r(-2, -18, 2, 35, '#c7bfaf');
-      for (const j of [-18, 10]) {
-        r(0, j, 11, 7, '#292438');
-        r(0, j + 1, 10, 5, '#827e7e');
-        r(7, j + 1, 2, 4, '#ffcb64');
-        r(2, j + 1, 2, 4, '#ffcb64');
+      r(-8, -19, 10, 38, '#414057');
+      r(-7, -19, 4, 38, '#b5b4b1');
+      r(-7, -19, 1, 38, '#ede5d3');
+      r(-2, -18, 2, 36, '#726e74');
+      for (const d of [-1, 1]) {
+        c.save();
+        c.scale(1, d);
+        r(-4, 10, 17, 9, '#292438');
+        r(-3, 11, 15, 7, '#837f81');
+        r(-3, 11, 15, 2, '#c4c0b5');
+        r(-1, 13, 11, 4, '#424257');
+        for (let i = 0; i < 3; i++) r(i * 4, 13, 2, 4, '#ffbf57');
+        for (let i = 0; i < 4; i++) r(1 + i, 6 + i, 1, 5, '#5d6072');
+        c.restore();
       }
+      r(-7, -6, 6, 12, '#29384e');
+      r(-6, -5, 4, 10, '#418bc0');
+      r(8, 11, 5, 6, '#171b2e');
+      r(9, 12, 3, 3, Math.sin(t * 3 + x) > 0.55 ? '#89ffd5' : '#3da686');
     }
     c.restore();
   }

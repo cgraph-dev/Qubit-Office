@@ -83,7 +83,15 @@ export function metro(
       r(x, 42, 82, 32, ink);
       r(x + 1, 43, 80, 28, '#767f98');
       r(x + 1, 44, 80, 5, '#cbd1de');
-      r(x + 1, 66, 80, 4, '#ce527d');
+      r(x + 1, 66, 80, 4, '#356dc0');
+      r(x + 1, 65, 80, 1, gold);
+      for (const vent of [12, 52]) {
+        r(x + vent, 42, 18, 6, ink);
+        r(x + vent + 1, 42, 16, 5, '#a8bcd0');
+        for (let k = 2; k < 16; k += 3) r(x + vent + k, 43, 1, 3, '#637090');
+      }
+      for (const bogie of [8, 62]) r(x + bogie, 71, 12, 2, '#464a58');
+      if (j === 3) r(x + 1, 61, 3, 4, '#fff6b8');
       for (let n = 0; n < 4; n++) {
         const u = x + 5 + n * 19;
         r(u, 51, 15, 13, ink);
@@ -91,6 +99,8 @@ export function metro(
         r(u + 4, 55, 6, 6, '#ebbc98');
         r(u + 4, 54, 6, 3, ink);
         r(u + 3, 60, 8, 3, teal);
+        r(u + 2, 52, 2, 9, '#e0f6ff99');
+        r(u + 1, 52, 13, 1, '#fff5cf');
       }
     }
     r(0, 75, 384, 8, '#626781');
@@ -138,11 +148,31 @@ export function metro(
       r(x, 83, 104, 50, '#c7d7e1');
       r(x, 86, 104, 3, '#f8f2d5');
       r(x, 118, 104, 8, teal);
-      for (let j = 0; j < 4; j++) r(x + j * 24 + 5, 94, 17, 18, '#39465f');
-      const gap = seconds < 0.85 ? 9 : 0;
+      r(x + 1, 126, 102, 3, '#485575');
+      for (const u of [9, 74]) {
+        r(x + u, 80, 22, 6, ink);
+        r(x + u + 1, 80, 20, 4, '#93a5b7');
+        for (let j = 3; j < 20; j += 3) r(x + u + j, 81, 1, 3, '#52617d');
+        r(x + u, 130, 21, 5, ink);
+        r(x + u + 4, 131, 12, 2, '#707e99');
+      }
+      for (let j = 0; j < 4; j++) {
+        const u = x + j * 24 + 5;
+        r(u, 94, 17, 18, '#39465f');
+        r(u + 1, 95, 15, 15, '#5b87a4');
+        r(u + 3, 95, 3, 14, '#87bbc6');
+        r(u + 1, 95, 15, 2, '#d2f3fc');
+        r(u + 1, 108, 15, 2, '#364c6a');
+      }
+      const gap = Math.round(9 * Math.max(0, Math.min(1, (1.08 - seconds) / 0.28)));
       r(x + 29, 93, 23, 37, ink);
       r(x + 30 - gap, 94, 10, 35, '#687891');
       r(x + 41 + gap, 94, 10, 35, '#687891');
+      for (const u of [x + 30 - gap, x + 41 + gap]) {
+        r(u + 1, 97, 8, 14, ink);
+        r(u + 2, 98, 6, 11, '#8dc6dd');
+        r(u + 1, 116, 8, 2, gold);
+      }
     }
     r(0, 136, 384, 44, '#c6c1cb');
     r(0, 138, 384, 4, gold);

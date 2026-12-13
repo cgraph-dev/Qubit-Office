@@ -1,3 +1,4 @@
+import { railCar } from './rollingStock';
 import { frontageStop } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
@@ -527,27 +528,7 @@ export function harbor() {
         for (let j = 0; j < 5; j++) {
           const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 34;
           if (!path[u]) continue;
-          const { x, y, angle } = path[u];
-          c.save();
-          c.translate(x, y);
-          c.rotate(angle);
-          c.scale(1.43, 1.62);
-          c.fillStyle = '#13243c';
-          c.fillRect(-12, -7, 24, 10);
-          c.fillStyle = '#437bc4';
-          c.fillRect(-11, -6, 22, 8);
-          c.fillStyle = '#ffc969';
-          c.fillRect(-11, 0, 22, 1);
-          c.fillStyle = '#d2f3ff';
-          for (let k = 0; k < 5; k++) c.fillRect(-10 + 4 * k, -5, 3, 3);
-          c.fillStyle = '#b9daef';
-          c.fillRect(-11, -9, 22, 2);
-          c.fillStyle = '#566277';
-          c.fillRect(-7, -9, 5, 1);
-          c.fillRect(3, -9, 5, 1);
-          c.fillStyle = '#fff5a2';
-          if (!j) c.fillRect(10, -5, 2, 4);
-          c.restore();
+          railCar(c, path, u, j, ay === by);
         }
         c.restore();
         continue;
@@ -573,7 +554,7 @@ export function harbor() {
       }
       c.restore();
     }
-    tunnel(c, true);
+    tunnel(c, true, t);
     c.restore();
   };
   return { ground, layers, vehicles };
