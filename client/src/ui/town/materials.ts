@@ -70,7 +70,17 @@ export function roofDeck(c: C, id: string) {
   const industry = ['fire', 'station', 'depot', 'prison'].includes(id);
   const financial = ['bank', 'exchange', 'brokerage'].includes(id);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
-  const face = hip ? (slate ? '#405979' : '#bd5041') : metal ? '#287777' : neon ? '#763657' : financial ? '#396381' : '#59657e';
+  const face = hip
+    ? slate
+      ? '#405979'
+      : '#bd5041'
+    : metal
+      ? '#287777'
+      : neon
+        ? '#763657'
+        : financial
+          ? '#396381'
+          : '#59657e';
   const shadow = hip ? (slate ? '#2a3756' : '#772f37') : metal ? '#17404c' : '#343955';
   poly(ink, l - 1, eave + 3, l + inset - 1, v - 1, r - inset + 1, v - 1, r + 1, eave + 3);
   poly(face, l, eave, l + inset, v, r - inset, v, r, eave);
@@ -125,6 +135,21 @@ export function roofDeck(c: C, id: string) {
       poly(ink, edge, eave, back, v, back + d * 3, v, edge + d * 4, eave);
       poly(trim, edge, eave, back, v, back + d * 2, v, edge + d * 2, eave);
     }
+    if (hospital || id === 'hotel') {
+      for (const x of [13, 77]) {
+        // Service housings have a sun-facing top and a recessed grille.
+        const y = v + 4;
+        poly('#19182e66', x, y + 8, x + 9, y + 8, x + 14, y + 11, x + 3, y + 11);
+        bar(x, y, 10, 9, ink);
+        bar(x + 1, y + 1, 8, 7, '#8e9ba8');
+        bar(x + 1, y + 1, 8, 2, '#dde3dd');
+        for (let i = 0; i < 3; i++) bar(x + 2, y + 3 + i * 1.6, 6, 0.9, '#354560');
+        if (hospital) {
+          bar(x + 3, y + 10, 4, 5, ink);
+          bar(x + 4, y + 11, 2, 3, '#ff9346');
+        }
+      }
+    }
     if (industry || financial || id === 'tech') {
       // North-light glazing. The base sits in front of the angled panes.
       const x = industry ? 28 : 15;
@@ -146,6 +171,17 @@ export function roofDeck(c: C, id: string) {
       }
     }
   }
+  const sheen = c.createLinearGradient(3, v, 97, eave);
+  sheen.addColorStop(0, '#ffdea63d');
+  sheen.addColorStop(0.42, '#ffe9b300');
+  sheen.addColorStop(1, '#0e122c55');
+  c.fillStyle = sheen;
+  c.beginPath();
+  c.moveTo(l, eave);
+  c.lineTo(l + inset, v);
+  c.lineTo(r - inset, v);
+  c.lineTo(r, eave);
+  c.fill();
   bar(l + inset, v, 96 - 2 * inset, 1.3, trim);
   bar(l, eave, 96, 3, ink);
   bar(l, eave, 96, 1, trim);

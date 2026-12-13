@@ -33,7 +33,24 @@ function brushes(c: C) {
     box(x + 7, y + 1, w - 14, 1, '#ffffff77');
     panel(x, y + h - 1, w, 5, color);
     box(x + 1, y + h, w - 2, 1, '#ffffff99');
-    for (let i = 10; i < w - 9; i += 9) box(x + i, y + 3, 1, h - 5, '#14183055');
+    shape('#fff2c342', x + 2, y + h - 1, x + 7, y + 1, x + 11, y + 1, x + 7, y + h - 1);
+    shape('#25182c66', x + w - 7, y + 1, x + w - 2, y + h - 1, x + w - 9, y + h - 1, x + w - 12, y + 1);
+    for (let i = 12; i < w - 10; i += 8) {
+      const offset = 5 * (i / w - 0.5);
+      shape(
+        '#17193080',
+        x + i,
+        y + 2,
+        x + i + 1,
+        y + 2,
+        x + i + 1 + offset,
+        y + h - 1,
+        x + i + offset,
+        y + h - 1,
+      );
+      box(x + i, y + h, 2, 1.5, ivory);
+    }
+    box(x + 1, y + h + 2, w - 2, 1, '#15193166');
   }
   function vent(x: number, y: number) {
     box(x + 2, y + 2, 15, 10, '#161b3444');
@@ -47,6 +64,8 @@ function brushes(c: C) {
     shape('#fff8dd66', x + 2, y + h - 3, x + w - 3, y + 2, x + w - 6, y + 2, x + 2, y + h - 6);
     box(x + w / 2, y + 1, 1, h - 2, ink);
     box(x - 1, y + h, w + 2, 1, '#e0c596');
+    box(x, y + h + 1, w + 2, 1, '#1b173755');
+    if (h > 9) box(x + 1, y + 3, w - 2, 1, '#17193088');
   }
   function entry(x: number, y: number, color: string) {
     panel(x - 12, y - 27, 24, 27, color);

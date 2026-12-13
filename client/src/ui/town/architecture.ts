@@ -42,6 +42,28 @@ export function building(
     c.arc(x, y, s, 0, Math.PI * 2);
     c.fill();
   };
+  function oval(x: number, y: number, rx: number, ry: number, col: string) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  function crest(x: number, y: number, radius: number, color: string) {
+    disc(x, y, radius, ink);
+    disc(x, y, radius - 0.8, gold);
+    disc(x, y, radius - 1.6, ink);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      disc(
+        x + Math.cos(a) * radius * 0.5,
+        y + Math.sin(a) * radius * 0.5,
+        radius * 0.17,
+        i % 2 ? cream : color,
+      );
+    }
+    disc(x, y, radius * 0.27, color);
+    disc(x - 0.5, y - 0.5, radius * 0.11, cream);
+  }
   function banner(label: string, color = ink, v = 68) {
     const width = Math.min(92, Math.max(30, 12 + (label.length * 6 * h) / w));
     r(51 - width / 2, v + 3, width, 11, '#1b142c77');
@@ -60,6 +82,15 @@ export function building(
       const d = ((w - 2) * (1 - j / h)) / 2;
       r(x + d - 1, y + j, w - 2 * d + 2, 2, ink);
       r(x + d, y + j, w - 2 * d, 1.5, j % 4 ? col : '#ffffff65');
+    }
+    // Split the pitch at its ridge and stagger the individual shingle joints.
+    for (let j = 2; j < h; j++) {
+      const half = ((w - 2) * j) / (2 * h),
+        mid = x + w / 2;
+      r(mid - half, y + j, half * 0.48, 1, '#ffd99141');
+      r(mid + half * 0.35, y + j, half * 0.65, 1, '#25163666');
+      if (j % 4 === 2)
+        for (let u = mid - half + 1; u < mid + half - 1; u += 4) r(u, y + j, 0.5, 1.8, '#26193475');
     }
     r(x, y + h, w, 2, ink);
     r(x, y + h + 2, w, 2, '#24173840');
@@ -156,9 +187,18 @@ export function building(
     }
     box(39, 80, 22, 17, ink);
     for (const d of [40, 50]) {
-      box(d, 81, 10, 16, teal);
+      const frame = ['castle', 'hall', 'theatre', 'cafe', 'restaurant'].includes(id)
+        ? '#9a482f'
+        : id === 'tower' || id === 'hospital' || id === 'police'
+          ? '#235579'
+          : teal;
+      box(d, 81, 10, 16, frame);
       r(d + 2, 83, 6, 6, '#82c8da');
-      r(d + 2, 90, 6, 4, '#144852');
+      r(d + 2, 83, 6, 1, '#fff7c0');
+      r(d + 3, 84, 1, 5, '#ffffff8c');
+      r(d + 1, 89, 8, 0.75, gold);
+      r(d + 2, 90, 6, 4, '#150c2c66');
+      r(d + 2, 94, 6, 0.6, '#ffe8ba99');
       r(d + (d === 40 ? 7 : 2), 90, 1, 3, gold);
     }
     c.restore();
@@ -210,10 +250,27 @@ export function building(
         }
       for (const dx of [x, x + w - 2]) r(dx, y, 1.5, 96 - y, gold);
       r(x, y, w, 1.5, cream);
+      for (const u of [x + 2, x + w - 3]) r(u, y + 2, 1, 94 - y, '#9bdeff');
+      for (let v = y + 9; v < 91; v += 12) {
+        r(x + 2, v, w - 4, 1, '#142d54');
+        r(x + 2, v + 1, w - 4, 0.6, '#fff4c285');
+      }
     }
     r(49, 0, 2, 9, ink);
     disc(50, 1, 1.4, red);
-    box(23, 61, 54, 23, ink);
+    for (const x of [6, 77]) {
+      box(x, 80, 17, 15, '#18476a');
+      glass(x + 2, 82, 13, 11, false);
+      box(x - 1, 77, 19, 4, gold);
+    }
+    box(23, 61, 54, 19, ink);
+    for (const x of [24, 71]) {
+      box(x, 62, 5, 34, gold);
+      r(x + 1.5, 63, 1.5, 30, '#915623');
+      disc(x + 2.5, 66, 1.4, cream);
+    }
+    r(28, 63, 44, 1, gold);
+    r(28, 78, 44, 1, gold);
     banner('QUBIT HQ', ink, 66);
     door();
   } else if (civic) {
@@ -225,7 +282,14 @@ export function building(
     box(32, 27, 36, 68, cream);
     if (id === 'theatre') {
       disc(50, 27, 24, ink);
-      disc(50, 27, 22, teal);
+      const dome = c.createRadialGradient(41, 15, 2, 50, 27, 23);
+      dome.addColorStop(0, '#89e2be');
+      dome.addColorStop(0.6, '#228079');
+      dome.addColorStop(1, '#133b4b');
+      c.fillStyle = dome;
+      c.beginPath();
+      c.arc(50, 27, 22, 0, Math.PI * 2);
+      c.fill();
       for (let i = -2; i < 3; i++) {
         c.strokeStyle = gold;
         c.lineWidth = 1;
@@ -241,12 +305,40 @@ export function building(
       roof(36, 0, 28, 12, red);
       disc(50, 23, 9, ink);
       disc(50, 23, 8, cream);
+      for (let j = 0; j < 12; j++) {
+        const a = (j * Math.PI) / 6;
+        disc(50 + 6.6 * Math.cos(a), 23 + 6.6 * Math.sin(a), j % 3 ? 0.45 : 0.76, '#874230');
+      }
       r(50, 17, 1, 6, ink);
       r(50, 23, 5, 1, ink);
     }
     roof(23, 27, 54, 15, '#bf7944');
+    crest(50, 36, 5.4, '#ad3c32');
+    if (id !== 'school') {
+      // Fanlight and carved archivolt below the marquee.
+      for (const [radius, col] of [
+        [14, ink],
+        [13, cream],
+        [11.5, '#9b552c'],
+        [10, gold],
+      ] as const)
+        disc(50, 70, radius, col);
+      for (let i = 1; i < 8; i++) {
+        c.strokeStyle = ink;
+        c.lineWidth = 0.85;
+        c.beginPath();
+        c.moveTo(50, 70);
+        c.lineTo(50 + 10 * Math.cos((i * Math.PI) / 8), 70 - 10 * Math.sin((i * Math.PI) / 8));
+        c.stroke();
+      }
+      box(39, 70, 22, 6, id === 'theatre' ? '#922540' : '#68402d');
+      for (let j = 0; j < 5; j++) disc(42 + 4 * j, 73, 0.8, gold);
+    }
     for (const d of [4, 27, 33, 62, 68, 91]) {
       box(d, 45, 5, 49, cream);
+      r(d + 1, 49, 1, 40, '#ffffffa6');
+      r(d + 3, 49, 1, 40, '#ab7e5b');
+      r(d, 89, 5, 1, '#8e624e');
       box(d - 1, 91, 7, 5, '#c49b71');
       box(d - 1, 43, 7, 4, gold);
     }
@@ -273,8 +365,12 @@ export function building(
       roof(d - 3, v, 30, 32, '#633585');
       for (const y of [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
     }
-    disc(47, 45, 8, ink);
-    disc(47, 45, 6, '#d377db');
+    crest(47, 45, 9, '#e769bb');
+    for (const x of [28, 59]) {
+      box(x, 43, 9, 47, '#473356');
+      roof(x - 1, 28, 11, 16, '#4c2863');
+      for (const y of [51, 65]) glass(x + 2, y, 5, 10, true);
+    }
     door();
   } else if (retail || id === 'hotel' || id === 'homes') {
     const hotel = id === 'hotel',
@@ -331,9 +427,14 @@ export function building(
       if (id === 'cafe') {
         disc(61, 14, 7, ink);
         disc(61, 14, 5, cream);
-        box(37, 6, 24, 18, cream);
-        r(39, 8, 20, 3, '#713e2d');
-        r(34, 24, 32, 2, cream);
+        oval(49, 23, 18, 4, ink);
+        oval(49, 22, 16, 3, cream);
+        oval(49, 13, 13, 11, ink);
+        oval(49, 13, 12, 10, '#e4b587');
+        oval(47, 13, 10, 9, cream);
+        oval(49, 9, 13, 4, ink);
+        oval(49, 9, 12, 3, cream);
+        oval(49, 9, 10, 2, '#763720');
       }
     }
     if (retail) {
@@ -362,8 +463,9 @@ export function building(
     if (med) {
       r(47, 36, 6, 20, red);
       r(40, 43, 20, 6, red);
-      disc(56, 15, 14, gold);
-      disc(56, 15, 12, '#515a73');
+      oval(56, 17, 17, 12, ink);
+      oval(56, 15, 17, 12, gold);
+      oval(56, 15, 15, 10, '#515a73');
       r(50, 8, 3, 14, cream);
       r(59, 8, 3, 14, cream);
       r(50, 14, 10, 3, cream);
@@ -378,12 +480,18 @@ export function building(
       c.closePath();
       c.fillStyle = gold;
       c.fill();
+      oval(52, 23, 26, 4, '#17243c77');
       box(40, 10, 34, 13, blue);
       box(62, 11, 10, 9, '#9ccfde');
       r(18, 12, 28, 5, ink);
       r(17, 7, 5, 12, blue);
       r(52, 4, 3, 7, ink);
       r(42, 24, 30, 2, ink);
+      glass(55, 11, 7, 9, false);
+      r(44, 14, 9, 1, cream);
+      r(48, 11, 1, 8, cream);
+      r(19, 9, 3, 2, gold);
+      disc(52, 5, 2, ink);
     }
     banner(names[id], ink, 60);
     door();
