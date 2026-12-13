@@ -11,6 +11,6 @@ Keep the current map. Change what people see on the walk, with the same camera p
 
 ## Small rollout
 
-- [ ] Draw one street per region in code. Compare all four from overview and street level before extending the look.
+- [x] Compare four coded samples at overview and street level. The station and theatre, airport terminal, eastern awnings and palms, harbour gables and zoo are in place. The paths, lot bounds and interiors are unchanged.
 - [ ] Blend along landmarks, never straight quadrant borders. Thin the forest into birch, fade grass to scrub before sand and carry stone paving into downtown. Keep the same shadows and agent-sized details everywhere.
 - [ ] Review daylight, night and weather at each border. Check every door, path, vehicle lane, seat and activity against the original map. Compare frame times and keep all current effects.

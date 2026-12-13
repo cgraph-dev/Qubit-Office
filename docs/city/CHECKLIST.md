@@ -2,7 +2,8 @@
 
 ## Regional design
 
-- [ ] Follow the [four-region exterior plan](REGIONS.md). Preserve the current layout and keep the centre connected to all four areas.
+- [x] Check the first regional samples in Chromium in daylight and after dark with rain or snow. Run the town tests (68 passed), type check, client build, geometry (49 sites, 5,356 walking cells and 19 paths), zoom and city tour checks.
+- [ ] Extend the [four-region exterior plan](REGIONS.md). Preserve the current layout and keep the centre connected to all four areas.
 
 ## Outdoor review · December 13
 
