@@ -27,7 +27,8 @@ describe('tema do escritório', () => {
 });
 
 import { layoutReception, layoutCafe, layoutRestroom, layoutLounge } from './layout/core';
-import { treeAnchor, seasonalFurniture } from './render/seasonal';
+import { hash32 } from '../../../shared/hash';
+import { toyGuard, treeAnchor, seasonalFurniture } from './render/seasonal';
 
 it('keeps parcels at the tree and preserves ordinary plants and paths', () => {
   for (const room of [layoutReception(), layoutLounge(), layoutCafe(), layoutRestroom()]) {
@@ -39,5 +40,16 @@ it('keeps parcels at the tree and preserves ordinary plants and paths', () => {
     } else expect(anchor).toBeUndefined();
     expect(seasonalFurniture('christmas', 'plant_small', room, 1)).toBeNull();
     expect(JSON.stringify(room)).toBe(before);
+  }
+});
+
+it('reserves one existing corner plant for a toy guard, apart from the tree', () => {
+  for (const room of [layoutReception(), layoutLounge(), layoutCafe(), layoutRestroom()]) {
+    const guards = room.furniture.filter(f => toyGuard(room, hash32(f.id)));
+    expect(guards).toHaveLength(room.kind === 'reception' || room.kind === 'lounge' ? 1 : 0);
+    for (const guard of guards) {
+      expect(guard.kind).toBe('plant_tall');
+      expect(guard.id).not.toBe(treeAnchor(room)?.id);
+    }
   }
 });

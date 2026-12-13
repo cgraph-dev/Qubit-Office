@@ -26,7 +26,7 @@ import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
 import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
-import { decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
+import { holidayHearth, decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
 
 const enum K {
@@ -645,7 +645,7 @@ export class Renderer {
       for (const vis of this.areas.values()) {
         if (vis.room && vis.room.phase !== 'ready') continue;
         if (!visible(vis.px.x, vis.px.y, vis.px.w, vis.px.h)) continue;
-        drawSeasonalLights(ctx, this.theme, vis.layout, vis.room ? vis.room.light(now) : 1);
+        drawSeasonalLights(ctx, this.theme, vis.layout, vis.room ? vis.room.light(now) : 1, now);
       }
     }
     // giroflex e balão "!" do alarme de CI (brilham também no escuro)
@@ -776,6 +776,10 @@ export class Renderer {
         const r = s.base.rects?.tv;
         // roda na TV do lounge: o programa escolhido (futebol, novela, desenho) ou o videogame
         const live = this.sim.social.tvScreen();
+        if (r && !live && this.theme === 'christmas' && vis.layout.kind === 'lounge') {
+          holidayHearth(ctx, o.x + r.x, o.y + rise + r.y, now);
+          return;
+        }
         const mode = live ? live.mode : TV_MODES[Math.floor(now / 9000) % TV_MODES.length];
         const seed = live ? live.seed : w.seed;
         if (r) this.safe(() => this.art.drawScreen(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, mode, now, seed));
@@ -942,7 +946,7 @@ export class Renderer {
       }
       const fs = furnitureSprites(this.art, f, state);
       if (!fs) continue;
-      const sp = seasonalFurniture(this.theme, f.kind, vis.layout, f.seed) ?? fs.base;
+      const sp = seasonalFurniture(this.theme, f.kind, vis.layout, f.seed, fs.base) ?? fs.base;
       if (!sp) continue;
       const it: LayerItem = { f, vis, ay: f.ay, x: Math.round(f.ax - sp.ax), y: Math.round(f.ay - sp.ay), w: sp.canvas.width, h: sp.canvas.height };
       items.push(it);
@@ -1001,7 +1005,7 @@ export class Renderer {
     const state = this.furnState(f, now);
     const fs = furnitureSprites(this.art, f, state);
     if (!fs) return;
-    const s = front ? fs.front : seasonalFurniture(this.theme, f.kind, area.layout, f.seed) ?? fs.base;
+    const s = front ? fs.front : seasonalFurniture(this.theme, f.kind, area.layout, f.seed, fs.base) ?? fs.base;
     if (!s) return;
     const dx = Math.round(f.ax - s.ax);
     const dy = Math.round(f.ay - s.ay);

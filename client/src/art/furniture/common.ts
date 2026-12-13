@@ -522,6 +522,17 @@ export function pingpongTable(): BufFurniture {
   b.rect(22, 22, 4, 7, '#3a3f4b');
   // Tampo.
   b.rect(0, -4, 48, 25, t.lt);
+  // Court reflections and the narrow cast shadow of the net.
+  for (let y = -3; y < 19; y++) {
+    b.hline(1, 46, y, mix(t.lt, t.base, (y + 3) / 24));
+    b.hline(25, 27, y, t.base);
+    if (y < 7) b.hline(12 - y, 14 - y, y, mix(t.lt, t.hi, 0.24));
+  }
+  for (const x of [4, 42]) {
+    b.line(x + 1, 29, x < 20 ? 13 : 34, 22, '#647082');
+    b.rect(x - 1, 29, 4, 2, '#26293a');
+    b.set(x, 29, '#a3abbb');
+  }
   b.hline(0, 47, 20, t.dk);
   b.hline(0, 47, 21, t.dd);
   b.rect(0, 22, 48, 1, '#2a2e38');
@@ -704,9 +715,22 @@ export function receptionDesk(seed: number): BufFurniture {
   // Balcão frontal com faixa de acento.
   frontFace(b, 0, -2, 48, 18, wood);
   woodGrain(b, 1, -1, 46, 14, wood, seed, true);
+  // Recessed walnut panels and brass corner rails under the stone top.
+  for (const x of [1, 17, 33]) {
+    b.rect(x, 0, 14, 14, wood.dk);
+    b.rect(x + 1, 1, 12, 12, wood.lt);
+    b.rect(x + 2, 2, 10, 10, wood.base);
+    b.hline(x + 2, x + 11, 2, wood.dk);
+  }
+  b.hline(0, 47, -1, wood.dd);
   b.rect(0, 5, 48, 3, '#3f7fd8');
   b.hline(0, 47, 5, '#6aa0ec');
   b.hline(0, 47, 7, '#2d62b3');
+  for (const x of [0, 15, 31, 46]) {
+    b.vline(x, 0, 13, '#f2ce82');
+    b.vline(x + 1, 0, 13, '#875435');
+    b.set(x, 5, '#fff3bf');
+  }
   b.rect(0, 14, 48, 2, wood.dd);
   // Tampo (prateleira de atendimento).
   topFace(b, -1, -6, 50, 5, stone);

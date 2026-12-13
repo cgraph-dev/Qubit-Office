@@ -2,7 +2,7 @@
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 
-export type SeasonalProp = 'tree' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
+export type SeasonalProp = 'tree' | 'soldier' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
 
 export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
   const b = new PixelBuf(40, 64);
@@ -12,7 +12,7 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     rect(17, 49, 6, 9, '#80573d');
     // Overlapping spruce boughs, scalloped hems and draped gold ribbon.
     for (let row = 3; row >= 0; row--) {
-      const y = 10 + row * 8;
+      const y = 14 + row * 7;
       const half = 6 + row * 3;
       for (let dx = -half; dx <= half; dx++) {
         const top = y + Math.floor(11 * Math.abs(dx) / half);
@@ -23,27 +23,66 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
         if (Math.abs(dx) < half-1) b.set(20+dx, y+12-Math.round(3*(dx/half)**2), '#ffd582');
       }
     }
-    b.vline(20, 5, 13, '#ffe0a0');
-    b.hline(16, 24, 9, '#ffe0a0');
-    rect(18, 7, 5, 5, '#ffc45d');
-    for (const [x, y] of [[16, 20], [24, 24], [13, 31], [25, 36], [9, 42], [20, 43], [31, 44]]) {
-      rect(x, y, 3, 3, '#e05250');
-      b.set(x, y, '#ffb27b');
+    // A cut-glass star and alternating baubles, with a bright upper-left facet.
+    for (let d = -5; d <= 5; d++) {
+      const n = [5, 3, 2, 1, 0, 0][Math.abs(d)];
+      rect(20 + d, 13 - n, 1, 2 * n + 1, d > 0 ? '#3d92d6' : '#81e7ff');
     }
-    for (const [x, y] of [[21, 17], [15, 26], [23, 30], [15, 38], [26, 42], [11, 47]]) {
-      rect(x, y, 2, 2, '#ffe8b2');
+    rect(19, 11, 2, 5, '#fffde6');
+    rect(18, 13, 5, 1, '#fffde6');
+    const beads = [[18,22],[23,24],[16,26],[25,29],[12,33],[21,35],[29,38],[10,43],[18,44],[26,45]];
+    for (const [i, [x, y]] of beads.entries()) {
+      rect(x - 1, y - 1, 4, 4, '#163445');
+      rect(x - 1, y - 1, 3, 3, ['#ef485b', '#f9b53a', '#559aef'][i % 3]);
+      b.set(x - 1, y - 1, '#fff7be');
     }
-    rect(13, 54, 12, 7, '#324b83');
-    rect(14, 53, 10, 3, '#699ccd');
-    rect(18, 53, 2, 8, '#f4efc6');
-    rect(16, 51, 2, 2, '#ffb657');
-    rect(20, 51, 2, 2, '#ffb657');
-    rect(3, 52, 10, 8, '#a82d42');
-    rect(6, 51, 2, 9, '#e5c17b');
-    rect(3, 54, 10, 1, '#e5c17b');
-    rect(26, 51, 10, 9, '#e6b357');
-    rect(30, 50, 2, 10, '#b33549');
-    rect(26, 54, 10, 1, '#b33549');
+    for (const [x, y] of [[21,20],[20,27],[16,37],[24,40],[30,46],[9,39]]) {
+      rect(x, y, 2, 2, '#fff2ac');
+    }
+    function parcel(x:number, y:number, w:number, h:number, wrap:string, ribbon:string) {
+      const mid=x+Math.floor(w/2);
+      rect(x,y,w,h,'#442e40');
+      rect(x+1,y+1,w-2,h-2,wrap);
+      rect(x,y+1,w,2,wrap);
+      rect(x+1,y+4,w-2,1,ribbon);
+      rect(mid-1,y,2,h-1,ribbon);
+      rect(mid-3,y-2,2,2,ribbon);
+      rect(mid+1,y-2,2,2,ribbon);
+      b.set(mid,y-1,'#fff3ca');
+    }
+    parcel(5,49,10,10,'#c53050','#ffdd8d');
+    parcel(24,48,11,11,'#327ccc','#ffbf48');
+    parcel(13,52,13,9,'#28836d','#ffecbc');
+    parcel(28,54,9,7,'#ebaa48','#dc3441');
+  } else if (kind === 'soldier') {
+    // Toy guard, sized to a single plant tile.
+    b.shadow(20,59,8,2,'#242333',0.26);
+    rect(13,57,14,3,'#893544');
+    rect(13,57,14,1,'#f9c167');
+    for(const x of [16,21]){
+      rect(x,47,3,7,'#f5e8ce');
+      rect(x,52,3,5,'#26283d');
+      rect(x,52,3,1,'#b18c52');
+    }
+    rect(14,37,12,11,'#972543');
+    rect(16,37,8,11,'#d33e42');
+    for(const x of [13,24]){
+      rect(x,37,3,2,'#ffcc6d');
+      rect(x,45,3,3,'#fff2cd');
+    }
+    for(const y of [39,42]) rect(17,y,6,1,'#ffd77b');
+    rect(16,45,8,2,'#24233b');
+    rect(19,45,2,2,'#ffbc5f');
+    rect(15,29,10,8,'#efb081');
+    for(const x of [17,22]) rect(x,31,1,2,'#292040');
+    rect(17,34,6,1,'#553240');
+    rect(18,35,4,2,'#fff3de');
+    rect(14,20,12,10,'#26334a');
+    rect(15,20,10,1,'#697d9a');
+    rect(13,28,14,1,'#e6aa49');
+    rect(18,23,4,3,'#ffc460');
+    rect(19,22,2,5,'#ffdf87');
+    rect(21,16,2,5,'#e94842');
   } else if (kind === 'gift') {
     b.shadow(20, 59, 9, 2, '#252c39', 0.2);
     rect(11, 49, 17, 11, '#bf3849');
