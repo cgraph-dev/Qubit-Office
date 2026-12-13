@@ -1,4 +1,4 @@
-import { bed, seat, turf, tools } from './horticulture';
+import { bed, turf, tools } from './horticulture';
 type C = CanvasRenderingContext2D;
 
 // One continuous promenade between the station and the theatre. Boundaries
@@ -61,13 +61,6 @@ export function promenadeGround(c: C) {
     [4, '#ffecb6'],
   ] as const)
     oval(382, 252, radius, radius * 0.79, color);
-  for (const x of [181, 234, 289, 342]) {
-    c.save();
-    c.translate(x, 291);
-    c.scale(0.55, 0.55);
-    seat(c, 0, 0);
-    c.restore();
-  }
   stroke('M48 297H405', 2, '#766755');
   stroke('M48 296H405', 1, '#fff3d4');
   c.restore();

@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { lots, network, directions } from './streets';
-import { landmarks } from './map';
+import { chooseBench, landmarks } from './map';
 it('connects every entrance to the original office on walkable paths', () => {
   expect(
     landmarks()
@@ -87,4 +87,28 @@ it('walks to the coastal farm via the mountain zebra, reaching the gate from the
   for (let i = 0; i < route.length; i += 2)
     if (route[i] > 2648 && Math.abs(route[i + 1] - 330) < 22) lane.push(route[i]);
   expect([...new Set(lane)]).toEqual([2728]);
+});
+
+it('keeps greenway and plaza bench fronts outside venue click targets', () => {
+  expect(bay.benches.filter(([, y]) => y === 584)).toHaveLength(4);
+  expect(bay.benches.filter(([, y]) => y === 1208)).toHaveLength(4);
+  for (const [x, y] of bay.benches)
+    for (const [site, [u, v, w, h]] of Object.entries(bay.lots))
+      expect(Math.abs(x - u) >= w / 2 + 15 || y <= v - h || y - 16 >= v, site + ' / ' + [x, y]).toBe(true);
+});
+
+it('pairs idle walkers on opposite seats and releases a spot when a walker leaves', () => {
+  const benches = [
+    [80, 80],
+    [160, 80],
+    [240, 80],
+  ] as const;
+  const first = chooseBench(benches, [], benches[0], 0)!;
+  expect(first).toEqual({ bench: benches[1], side: -1 });
+  const second = chooseBench(benches, [first], benches[0], 2)!;
+  expect(second).toEqual({ bench: first.bench, side: 1 });
+  const third = chooseBench(benches, [first, second], benches[0], 0)!;
+  expect(third.bench).toBe(benches[2]);
+  expect(chooseBench(benches, [second, third], benches[0], 1)).toEqual(first);
+  expect(chooseBench([first.bench], [first, second], undefined, 0)).toBeUndefined();
 });

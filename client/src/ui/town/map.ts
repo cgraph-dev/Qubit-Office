@@ -70,6 +70,34 @@ import { sky } from './sky';
 import { sports } from './sports';
 import { landscape, benches as oldBenches } from './landscape';
 
+type Bench = readonly [number, number];
+type Reservation = { bench: Bench; side: number };
+const classicPlaza = [
+  [2048, 104],
+  [2080, 104],
+  [2128, 104],
+  [2160, 104],
+] as const;
+
+// Reserve during the walk, so a third arrival cannot displace a seated pair.
+// Reservations live on walkers and disappear as soon as the agent gets busy.
+export function chooseBench(
+  benches: readonly Bench[],
+  reserved: readonly Reservation[],
+  visitor: Bench | undefined,
+  start: number,
+): Reservation | undefined {
+  let vacant: Reservation | undefined;
+  for (let i = 0; i < benches.length; i++) {
+    const bench = benches[(start + i) % benches.length];
+    if (bench === visitor) continue;
+    const here = reserved.filter((r) => r.bench === bench);
+    if (here.length === 1) return { bench, side: -here[0].side };
+    if (!here.length) vacant ??= { bench, side: -1 };
+  }
+  return vacant;
+}
+
 // Keep only local camera/visitor state across the live Office handoff.
 const visits = new WeakMap<
   UiContext,
@@ -95,7 +123,7 @@ export function cityMap(
 ) {
   const { width, height, network, lots, directions } = classic ? old : bay;
   const saved = visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
-  const benches = classic ? oldBenches : bay.benches;
+  const benches = classic ? [...oldBenches, ...classicPlaza] : bay.benches;
   const [homeX, homeY] = lots.tower;
   const map = document.createElement('div');
   map.className = 'town-map';
@@ -450,6 +478,8 @@ export function cityMap(
       inside: '',
       entered: 0,
       visits: 0,
+      reservation: undefined as Reservation | undefined,
+      seated: false,
     };
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
@@ -491,12 +521,15 @@ export function cityMap(
       const bounds = world.getBoundingClientRect();
       const x = (e.clientX - bounds.left) / scale,
         y = (e.clientY - bounds.top) / scale;
-      for (const [id, a] of crowd)
+      for (const [id, a] of crowd) {
+        const spot = a.seated ? a.reservation : undefined;
+        const u = spot ? spot.bench[0] + spot.side * 8 : a.x,
+          v = spot?.bench[1] ?? a.y;
         if (
           !a.inside &&
-          Math.abs(a.x - x) < 11 * actorScale() &&
-          y < a.y &&
-          y > a.y - 30 * actorScale() &&
+          Math.abs(u - x) < (spot ? 8 : 11 * actorScale()) &&
+          y < v &&
+          y > v - (spot ? 24 : 30 * actorScale()) &&
           ctx.agent(id)?.status === 'idle'
         ) {
           e.stopPropagation();
@@ -504,9 +537,11 @@ export function cityMap(
           ctx.select({ type: 'agent', id }, { focus: true });
           return;
         }
+      }
       if (e.target !== canvas) return;
       const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
       if (bench) {
+        if (Array.from(crowd.values()).some((p) => p.reservation?.bench === bench)) return;
         go(...(bench as readonly [number, number]));
         seat = bench;
         return;
@@ -545,7 +580,22 @@ export function cityMap(
   const playing = new Map<string, { id: string; partner?: string; start: number }>();
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   const destinations = Object.entries(lots);
-  if (!classic) for (const [x, y] of benches.slice(-3)) destinations.push(['', [x, y, 0, 0]]);
+  function reserve(p: ReturnType<typeof walker>) {
+    const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
+    const spot = chooseBench(benches, reserved, seat, (p.seed + p.visits) >>> 0);
+    if (!spot) return false;
+    const [x, y] = spot.bench;
+    const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8));
+    if (!stop) return false;
+    const path = directions(p.x, p.y, stop.x * 8, stop.y * 8);
+    if (!path.length && (p.x !== stop.x * 8 || p.y !== stop.y * 8)) return false;
+    p.reservation = spot;
+    p.route = path;
+    p.destination = '';
+    p.visits++;
+    return true;
+  }
+
   function render(now: number) {
     frame = requestAnimationFrame(render);
     if (map.hidden || document.hidden || (!dirty && now - last < (quiet.checked ? 300 : 33))) return;
@@ -650,10 +700,6 @@ export function cityMap(
               Math.min(h - row - 1, 7.6),
             );
           }
-        for (const d of [-1, 1]) {
-          plazaSeat(c, d * w * 0.34, 5);
-          plazaSeat(c, d * w * 0.34, -h * 0.23);
-        }
         const k = classic ? 1 : streetScale;
         c.scale(k, k);
         rally(
@@ -711,6 +757,7 @@ export function cityMap(
       const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
+    if (classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
     let depth = 0;
     function foreground(y: number) {
       while (depth < layers.length && layers[depth].y <= y) {
@@ -763,7 +810,26 @@ export function cityMap(
         }
       } else p.inside = '';
       foreground(p.y);
-      if (p !== me && !p.route.length && clock >= p.pause) {
+      if (p.reservation && !p.route.length) {
+        if (!p.seated) {
+          p.seated = true;
+          p.pause = clock + idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000;
+          for (const other of crowd.values()) {
+            if (other !== p && other.seated && other.reservation?.bench === p.reservation.bench) {
+              other.pause = p.pause = Math.max(other.pause, p.pause);
+            }
+          }
+        } else if (clock >= p.pause) {
+          p.reservation = undefined;
+          p.seated = false;
+        }
+      }
+      if (
+        p !== me &&
+        !p.route.length &&
+        clock >= p.pause &&
+        !(p.visits % 3 === 1 && idle.has(id) && reserve(p))
+      ) {
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
         const index = agents.findIndex((a) => a.id === id);
@@ -803,19 +869,27 @@ export function cityMap(
         }
       }
       const a = idle.get(id);
-      const resting = p === me && !p.route.length ? seat : undefined;
+      const spot = p.seated ? p.reservation : undefined;
+      const resting = p === me && !p.route.length ? seat : spot?.bench;
+      const chatting =
+        spot &&
+        Array.from(crowd.values()).some(
+          (other) => other !== p && other.seated && other.reservation?.bench === spot.bench,
+        );
+      const speaking = chatting && spot.side === (Math.floor(clock / 1.6) % 2 ? 1 : -1);
       const sprite = characterSprite({
         appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
-        dir: resting ? 'down' : p.dir,
-        pose: resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand',
+        dir: chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir,
+        seated: !!resting,
+        pose: speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand',
         frame: Math.floor(clock * (p.walk ? 9 : 2)),
       });
-      const x = resting?.[0] ?? Math.round(p.x),
+      const x = resting ? resting[0] + (spot?.side ?? 0) * 8 : Math.round(p.x),
         y = resting?.[1] ?? Math.round(p.y - entry * 10);
       c.save();
       c.globalAlpha = 1 - entry;
       {
-        const size = actorScale();
+        const size = resting ? Math.min(actorScale(), classic ? 1 : streetScale) : actorScale();
         c.translate(x, y);
         c.scale(size, size);
         c.translate(-x, -y);
@@ -826,15 +900,24 @@ export function cityMap(
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
       if (a) {
         const shrink = Math.min(1, 1.25 / (actorScale() * scale));
+        if (speaking) {
+          c.fillStyle = '#fff2c6';
+          c.fillRect(x - 7, y - 50, 14, 8);
+          c.fillRect(x - 3, y - 42, 3, 2);
+          c.fillStyle = '#30354e';
+          for (let i = 0; i < 3; i++)
+            c.fillRect(x - 5 + i * 4, y - 46 - (Math.floor(clock * 6) % 3 === i ? 1 : 0), 2, 2);
+        }
         c.translate(x, y - 27);
         c.scale(shrink, shrink);
         c.translate(-x, 27 - y);
         c.font = 'bold 11px system-ui';
         c.textAlign = 'center';
         const w = c.measureText(a.name).width + 8;
+        if (chatting) c.translate(spot.side * Math.max(0, w / 2 - 7), 0);
         c.fillStyle = '#16253f';
         c.fillRect(x - w / 2, y - 39, w, 14);
-        c.fillStyle = '#8cffe7';
+        c.fillStyle = speaking ? '#ffd777' : '#8cffe7';
         c.fillText(a.name, x, y - 28);
       }
       if (p === me) {
