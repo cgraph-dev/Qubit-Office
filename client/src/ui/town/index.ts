@@ -14,11 +14,13 @@ import { business } from './business';
 export function openTown(ctx: UiContext) {
   const existing = ctx.root.querySelector<HTMLDialogElement>('dialog.town.overview[open]');
   if (existing) {
-    existing.close();
+    const returnMap = existing.querySelector<HTMLButtonElement>('[data-harbor]');
+    if (returnMap) returnMap.click();
+    else existing.close();
     return;
   }
   if (ctx.root.querySelector('dialog.town')) return;
-  officeBlock(ctx, () => openHarbor(ctx));
+  openHarbor(ctx);
 }
 function openHarbor(ctx: UiContext) {
   const dialog = document.createElement('dialog');
@@ -41,6 +43,17 @@ function openHarbor(ctx: UiContext) {
   const header = group(dialog, 'header');
   const heading = group(header, 'strong');
   heading.textContent = title;
+  let enteringBlock = false;
+  const destinations = document.createElement('select');
+  destinations.className = 'town-destinations';
+  destinations.setAttribute('aria-label', tr('Destinos'));
+  destinations.add(new Option(tr('Destinos'), ''));
+  header.append(destinations);
+  const street = button(header, tr('Rua da sede'), () => {
+    enteringBlock = true;
+    dialog.close();
+  });
+  street.dataset.hqStreet = '';
   const hq = button(header, tr('Voltar ao escritório'), () => dialog.close());
   const stage = document.createElement('canvas');
   stage.width = 384;
@@ -250,6 +263,15 @@ function openHarbor(ctx: UiContext) {
     update();
   }
   let { map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check);
+  // Resolve the current button at selection time, including after switching maps.
+  for (const site of [...buttons].sort((a, b) => a.textContent!.localeCompare(b.textContent!))) {
+    destinations.add(new Option(site.textContent!, site.dataset.place));
+  }
+  destinations.onchange = () => {
+    const site = buttons.find(b => b.dataset.place === destinations.value);
+    destinations.value = '';
+    site?.click();
+  };
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(
@@ -268,7 +290,7 @@ function openHarbor(ctx: UiContext) {
   function mode(view: 'map' | 'office' | 'activity' | 'district') {
     battle.hide();
     skyline.hide();
-    projects.hidden = view !== 'map';
+    destinations.hidden = street.hidden = projects.hidden = view !== 'map';
     clearTimeout(timer);
     work.hide();
     score = -1;
@@ -422,6 +444,7 @@ function openHarbor(ctx: UiContext) {
     skyline.hide();
     battle.dispose();
     dialog.remove();
+    if (enteringBlock) officeBlock(ctx, () => openHarbor(ctx));
   };
   ctx.root.append(dialog);
   overview();

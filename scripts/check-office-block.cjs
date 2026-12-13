@@ -12,6 +12,8 @@ const fs = require('node:fs');
     const url = new URL(process.argv[2] || 'http://127.0.0.1:4747');
     url.search = '?mock=1&city=1';
     await page.goto(url.href);
+    await page.locator('.town-map').waitFor();
+    await page.locator('[data-hq-street]').click();
     const canvas = page.locator('.office-block canvas');
     const tile = async (x, y) =>
       page.locator('.office-block canvas[data-tile="' + x + ',' + y + '"]').waitFor();

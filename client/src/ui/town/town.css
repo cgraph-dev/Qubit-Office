@@ -610,3 +610,25 @@
     padding: 3px 6px;
   }
 }
+
+.town-destinations {
+  color: #e5f4ff;
+  background: #234454;
+  border: 1px solid #56859c;
+  border-radius: 6px;
+  padding: 5px;
+  width: 9em;
+  font: inherit;
+}
+@container (max-width: 760px) {
+  .town.overview:not(.office-block) header strong { display: none; }
+  .town.overview:not(.office-block) header {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  .town.overview:not(.office-block) header :is(button, select) {
+    font-size: 11px;
+    padding: 4px;
+  }
+}

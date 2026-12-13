@@ -94,7 +94,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     d.remove();
   }
   header.append(title);
-  button(header, tr('Cidade portuária'), () => {
+  button(header, tr('Mapa completo'), () => {
     close();
     harbor();
   }).dataset.harbor = '';

@@ -1,6 +1,6 @@
 # Qubit City · Office block production test
 
-December 13, 2026. This test takes priority over expanding the harbor. Keep the existing harbor available separately while evaluating the block.
+December 13, 2026. The full map is the entry point. Use this block as the citywide design reference.
 
 ## Audit before construction
 
@@ -59,7 +59,7 @@ In headless Chromium at 1440 × 940 on the local demo, dispatch one synthetic wh
 
 ## Plan review and safeguards
 
-- Defaulting to a distant overview conflicted with the intended game camera. Enter at street level. Frame changes must preserve position and never trigger a journey.
+- Start with the full map. Enter HQ street at street level. Frame changes must preserve position and never trigger a journey.
 - Runtime sheet imports and individual sprite scaling contradicted the art direction. The block and harbor no longer load the landmark study. Preserve code-generated sprites, native contact points and a single transform. Keep the [full venue register](CHECKLIST.md#k--venue-art-and-interaction-briefs) with the seasonal and VFX briefs. Future sprites need matching drawing code and collision data.
 - The old checklist mixed earlier harbor results with proposed world behavior. Keep the evidence scopes separate. No counts transfer automatically.
 - The floor test exposed an isolated tile near the shelves. Move the plant into the dead corner and retain the exhaustive reachability check. Reject a map when one accessible cell cannot reach its portal.
@@ -68,4 +68,4 @@ In headless Chromium at 1440 × 940 on the local demo, dispatch one synthetic wh
 - Desk visuals and room assignments have different lifetimes. Keep the six display positions separate from persistent business ownership. Disconnected and replay sessions must never be replaced with fictional staff.
 - The named agent follow mode, agent-to-agent reservations, room migrations, animated turns, touch zoom, extended pan, memory and long-session measurements and full visual review remain open under [P01–P10](CHECKLIST.md#ten-required-capabilities-before-expansion).
 
-Do not replicate the block across the city yet. Bring a crossing, the garden, an indoor meeting and a return to work through the above review before starting a second building.
+Apply the block approach across the city. Test a crossing, garden, indoor meeting and return to work for each applicable district.

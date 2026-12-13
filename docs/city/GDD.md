@@ -4,7 +4,7 @@
 
 [Implementation checklist](CHECKLIST.md) · [Block audit and art standard](BLOCK.md) · [Business rooms](BUSINESS.md)
 
-**Current boundary.** Validate the single HQ block before expanding. The street, office floor, office management interface and previous harbor are distinct views. The 41 destinations and 72 activities belong to the harbor. Their counts measure earlier work only.
+**Current boundary.** Use the HQ block as the reference for each city upgrade. The street, office floor, office management interface and previous harbor are distinct views. The 41 destinations and 72 activities belong to the harbor. Their counts measure earlier work only.
 
 ## Summary
 
@@ -12,7 +12,7 @@ Leave a real project desk, see who is out in town, enter a building and return t
 
 ## City, room and desk navigation
 
-Open Map at street scale. Click the building to route through its doorway. Select a meeting chair, bookcase or coffee counter to approach it. Escape or Back to city routes through the paired exit. Click a session or its assigned desk to select the real agent. Return to office opens the management workspace immediately. Use Harbor city for the earlier city, project skyline, business rooms and activities. That switch changes between implementations, outside the game travel system.
+Open Map for the full city. Select a site directly or via Destinations. Choose HQ street for the detailed block. Click the building to route through its doorway. Select a meeting chair, bookcase or coffee counter to approach it. Escape or Back to city routes through the paired exit. Click a session or its assigned desk to select the real agent. Return to office opens the management workspace immediately. Use Full map to return to the city, project skyline, business rooms and activities. That switch changes between implementations, outside the game travel system.
 
 Overview, District, Street level and Follow share one character position and one scene. Overview is optional. The follow target is currently the local visitor. A named-agent camera is pending. Keep the application shell reachable from the street. Entered rooms use the full viewport. Preserve existing agent and delivery deep links.
 
@@ -23,7 +23,7 @@ Overview, District, Street level and Follow share one character position and one
 - Keep Office daylight preferences and `render/daylight.ts` as the clock. [PixelFX](https://github.com/patch-gg/pixelfx) guides ghost motion, rain depth and snow gusts. Extend weather at the terrain boundary with roof masking and wet pavement. Test clear, storm, snow and night with reduced motion.
 - Use [KanaWorks Sakuga](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) for effect timing, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for real agent status cues and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) for selection trails. Keep the exact source records in [city notices](../../client/public/assets/city-notices.txt). Never infer completion of a real task from a visual effect.
 
-## Harbor City expansion after the block review
+## Harbor City expansion
 
 The latest coastal reference defines a continuous, dense city. Follow the [current sequence](CHECKLIST.md#current-build-order--december-13) and [venue briefs](CHECKLIST.md#k--venue-art-and-interaction-briefs). Build scenery in code with the Office procedural façade, prop, sprite and path systems. Cache static drawing per district and render moving vehicles, agents, stage action and effects separately. Close views must reveal detail. The full view must keep agents visible. Use the same coordinates for a doorway, its hit area and its walking endpoint.
 

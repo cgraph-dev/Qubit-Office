@@ -397,7 +397,7 @@ export function cityMap(
     true,
   );
   const key = (e: KeyboardEvent) => {
-    if (map.hidden || e.target === transit || e.target === climate) return;
+    if (map.hidden || e.target instanceof HTMLSelectElement) return;
     const delta: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],

@@ -2,7 +2,7 @@
 
 **Status:** designed · **Updated:** 2026-12-13 · [GDD](../../GDD.md)
 
-After the [block review](../../BLOCK.md), start at HQ. Walk south to coffee, east to City Hall, or follow the evening lights from the station to the old quarter.
+Open the full map and locate HQ. See the [block review](../../BLOCK.md). Walk south to coffee, east to City Hall, or follow the evening lights from the station to the old quarter.
 
 ## Routes and character
 
