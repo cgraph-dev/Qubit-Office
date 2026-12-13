@@ -37,12 +37,18 @@
       #world[hidden], #city[hidden], #visit[hidden] { display: none; }
       #ui { position: fixed; inset: 0; pointer-events: none; }
       #ui > * { pointer-events: auto; }
+      #city-boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+        background: #281b38; color: #ffe495; font: bold 28px/1.1 system-ui,sans-serif; }
     </style>
+    <script type="module" src="/assets/arcade/controls.js" vite-ignore></script>
   </head>
   <body>
     <canvas id="world"></canvas>
+    <div id="city-boot" role="status">
+      Qubit City
+      <div data-arcade-loading style="width:min(440px,80vw)"></div>
+    </div>
     <div id="ui"></div>
     <script type="module" src="/src/main.ts"></script>
-    <script type="module" src="/assets/arcade/controls.js" vite-ignore></script>
   </body>
 </html>

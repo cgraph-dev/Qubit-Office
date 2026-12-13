@@ -1,0 +1,99 @@
+// Exercise the actual Map button and gallery components without sending any tasks.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const { readFileSync } = require('node:fs');
+const pins = {
+  'aura.js': 'ab395ecf30b1b9d81b515c1366cb8a02b2ee605c5334c1953220bc439265a60f',
+  'button/button.js': '7c04a91cc3aebc5a5888e5e37390796a9d5a163eb46f265cb83f368ee18025e0',
+  'select/select.js': '0661e4d6001735bdaa6176727278224fea3999ec83b3be9bca4c61c55e8c0dc3',
+};
+for (const [path, hash] of Object.entries(pins)) {
+  assert.equal(
+    createHash('sha256')
+      .update(readFileSync('client/public/assets/arcade/' + path))
+      .digest('hex'),
+    hash,
+  );
+}
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    for (const width of [1182, 390]) {
+      const p = await b.newPage({
+        viewport: { width, height: width === 390 ? 844 : 601 },
+        hasTouch: width === 390,
+      });
+      const errors = [];
+      p.on('pageerror', (e) => errors.push(e.message));
+      let done;
+      const gate = new Promise((resolve) => (done = resolve));
+      await p.route('**/bundle/main-*.js', async (r) => {
+        await gate;
+        await r.continue();
+      });
+      await p.goto(
+        (process.env.CITY_URL || 'http://127.0.0.1:4747/') + '?mock=1&sessions=6&seed=2&speed=0.01',
+        { waitUntil: 'commit' },
+      );
+      await p.waitForFunction(() => document.querySelector('#city-boot aura-meter')?.value > 1);
+      const pill = await p.locator('#city-boot aura-meter .pill').boundingBox();
+      assert(pill.width > 200 && pill.x > 0 && pill.x + pill.width < width);
+      done();
+      await p.locator('.ui-btn-town').waitFor();
+      await p.locator('.ui-splash').waitFor({ state: 'detached' });
+      await p.evaluate(() => {
+        window.hits = [];
+        window.charged = false;
+        new MutationObserver(() => {
+          if (document.querySelector('.ui-town-loading aura-meter')) window.charged = true;
+        }).observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('city-map-ready', () => {
+          const node = document.querySelector('aura-button');
+          const start = performance.now();
+          function frame() {
+            if (!node.isConnected) return;
+            const parts = Array.from(node.shadowRoot.querySelectorAll('.stage, canvas, .sfx-pop'), (el) => {
+              const r = el.getBoundingClientRect();
+              return [el.className, r.left, r.top, innerWidth - r.right, innerHeight - r.bottom];
+            });
+            window.hits.push(parts);
+            if (performance.now() - start < 850) requestAnimationFrame(frame);
+          }
+          frame();
+        });
+      });
+      const map = p.locator('.ui-btn-town').first();
+      if (width === 390) await map.tap();
+      else await map.click();
+      await p.locator('dialog.town[open]').waitFor();
+      await p.waitForFunction(() => window.hits.some((f) => f.some(([name]) => name === 'sfx-pop')));
+      if (process.env.CITY_SHOTS)
+        await p.screenshot({
+          path: process.env.CITY_SHOTS + '/map-' + width + '.png',
+          clip: { x: 0, y: 0, width: 350, height: 190 },
+        });
+      await p.locator('aura-button').waitFor({ state: 'detached' });
+      const { hits, charged } = await p.evaluate(() => ({ hits: window.hits, charged: window.charged }));
+      assert(charged);
+      for (const parts of hits)
+        for (const [name, ...edges] of parts)
+          assert(Math.min(...edges) >= -0.1, JSON.stringify({ name, edges }));
+      assert.equal(await p.locator('aura-meter').count(), 0);
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await map.press('Enter');
+      await p.locator('dialog.town[open]').waitFor({ state: 'hidden' });
+      assert.equal(await p.locator('aura-button').count(), 0);
+      assert.deepEqual(errors, []);
+      console.log(
+        width,
+        'boot, transition, first Map burst, keyboard close and reduced motion passed',
+        hits.length,
+        'frames',
+      );
+      await p.close();
+    }
+  } finally {
+    await b.close();
+  }
+})();

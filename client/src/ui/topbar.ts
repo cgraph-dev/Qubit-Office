@@ -54,6 +54,37 @@ export class TopBar implements UiComponent {
   /** Grupo dos botões de painéis (feed, Qubit Office World, configurações, ajuda); o histórico entra aqui (ui/index.ts). */
   readonly panelGroup: HTMLElement;
 
+  private async toggleMap(button: HTMLButtonElement) {
+    if (button.hasAttribute('aria-busy')) return;
+    if (this.ctx.root.querySelector('dialog.town')) {
+      (await import('./town')).openTown(this.ctx);
+      return;
+    }
+    const loading = h('div', { class: 'ui-town-loading', role: 'status' },
+      h('strong', { text: tr('Mapa da cidade') }),
+      h('div', { attrs: { 'data-arcade-loading': '' } }),
+    );
+    button.setAttribute('aria-busy', 'true');
+    this.ctx.root.append(loading);
+    try {
+      // Paint the meter before the first synchronous terrain pass.
+      const [town] = await Promise.all([
+        import('./town'),
+        new Promise<void>((ready) => requestAnimationFrame(() => requestAnimationFrame(() => ready()))),
+      ]);
+      if (!button.isConnected) return;
+      town.openTown(this.ctx);
+      // The first city draw is the expensive one. Play the burst once it has painted.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (button.isConnected && this.ctx.root.querySelector('dialog.town[open]'))
+          button.dispatchEvent(new Event('city-map-ready', { bubbles: true }));
+      }));
+    } finally {
+      loading.remove();
+      button.removeAttribute('aria-busy');
+    }
+  }
+
   constructor(private ctx: UiContext) {
     // Marca: usa o logo do projeto se existir; senão, o prédio em pixels.
     const mark = h('span', { class: 'ui-brand__mark' });
@@ -146,7 +177,11 @@ export class TopBar implements UiComponent {
         'div',
         { class: 'ui-topbar__left' },
         this.sidebarBtn,
-        h('button', {class:'ui-btn-town',type:'button',text:tr('Mapa'),title:tr('Mapa da cidade'),attrs:{'aria-haspopup':'dialog'},on:{click:()=>void import('./town').then(m=>m.openTown(ctx))}}),
+        h('button', {
+          class: 'ui-btn-town', type: 'button', text: tr('Mapa'), title: tr('Mapa da cidade'),
+          attrs: { 'aria-haspopup': 'dialog' },
+          on: { click: (ev) => void this.toggleMap(ev.currentTarget as HTMLButtonElement) },
+        }),
         h(
           'div',
           { class: 'ui-brand' },

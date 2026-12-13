@@ -293,28 +293,6 @@
   padding: 38px 24px;
   max-width: 92vw;
 }
-.ui-splash__inner .ui-brand__mark {
-  position: relative;
-}
-.ui-splash__inner .ui-brand__mark::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-  border: 4px solid #ffd45d;
-  border-inline-color: transparent;
-  border-radius: 50%;
-}
-.ui-root .ui-splash__bar {
-  width: 216px;
-  height: 15px;
-  transform: skewX(-12deg);
-  border: 2px solid #100c21;
-  background: #4f3455;
-}
-.ui-root .ui-splash__bar::after {
-  width: 88px;
-  background: repeating-linear-gradient(90deg, #ffcf50 0 9px, #722d51 9px 12px);
-}
 .ui-city-loading {
   background: #311832;
   color: #ffdd99;
@@ -355,12 +333,6 @@ body .city-flare {
       transform 0.28s cubic-bezier(0.15, 1.65, 0.4, 1),
       box-shadow 0.3s;
   }
-  .ui-splash__inner .ui-brand__mark::before {
-    animation: hud-orbit 1.5s linear infinite;
-  }
-  .ui-root .ui-splash__bar::after {
-    animation: hud-charge 1.25s infinite;
-  }
   .ui-root
     :is(
       .city-busy,
@@ -379,9 +351,6 @@ body .city-flare {
     display: none;
   }
   .ui-root :is(.ui-toast, .ui-toast.is-bump) {
-    animation: none;
-  }
-  .ui-root .ui-splash__bar::after {
     animation: none;
   }
 }
@@ -415,25 +384,6 @@ body .city-flare {
   }
   to {
     translate: 100%;
-  }
-}
-@keyframes hud-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes hud-charge {
-  from {
-    translate: -90px;
-  }
-  40% {
-    translate: 36px;
-  }
-  62% {
-    translate: 68px;
-  }
-  to {
-    translate: 220px;
   }
 }
 @keyframes hud-busy {
@@ -535,7 +485,12 @@ body .city-flare {
   color:#ffe495;
   text-shadow:0 3px #ce623f,3px 6px var(--ink);
 }
-.ui-root .ui-splash__bar.arcade-charging {opacity:0}
+.ui-root .ui-splash__inner {
+  width: min(540px, 92vw);
+  box-sizing: border-box;
+  padding: clamp(18px, 5vh, 38px) 24px;
+}
+.ui-splash__meter { width: 100%; }
 .ui-root :is(.ui-set__text,.ui-agent__main,.ui-hero__text,.ui-toast__body,.ui-spawn__folder,.ui-room__line) {min-width:0}
 .ui-root :is(.ui-set__label,.ui-set__hint,.ui-toast__text,.ui-dialog__body p,.ui-hero__title,.ui-status__text,.ui-sec__title) {
   overflow-wrap:anywhere;line-height:1.45
@@ -612,3 +567,17 @@ body .city-flare {
   to { translate:0; scale:1 }
 }
 .ui-root .town-tools, .ui-root .town header { overflow:visible }
+
+.ui-town-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #10091bdc;
+  color: #ffe495;
+  font: 700 clamp(20px, 5vw, 36px)/1.2 var(--font-px);
+}
+.ui-town-loading [data-arcade-loading] { width: min(440px, 80vw); }

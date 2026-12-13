@@ -51,6 +51,8 @@ function stage(host: HTMLElement, x: number, y: number) {
 // Native dialogs and popovers paint above body canvases. Put their local
 // effects inside the top layer, with no change to layout or input handling.
 function strike(el: HTMLElement, panel = false, charge = false) {
+  // A single Aura impact already handles the primary controls, including Map.
+  if (customElements.get('aura-button') && el.matches('.ui-btn-town,.ui-spawn__go,.ui-btn--primary')) return;
   if (el.closest('.ui-toast')) return;
   const host = el.closest<HTMLElement>('dialog[open],:popover-open') ?? document.body;
   const box = el.getBoundingClientRect();

@@ -1,24 +1,11 @@
 // Camadas de estado: splash de carregamento, escritório vazio e aviso de conexão perdida.
 import type { UiComponent, UiContext } from './context';
 import { h, prefersReducedMotion, setHidden, setText } from './dom';
-import { FALLBACK_MARK } from './icons';
 import { emptyOfficeHint } from './provider';
 import { tr } from '../../../shared/i18n';
 
 /** Depois de quanto tempo sem conexão o aviso aparece. */
 const DISCONNECTED_BANNER_MS = 8_000;
-
-function brandMark(size: number): HTMLElement {
-  const mark = h('span', { class: 'ui-brand__mark' });
-  const img = h('img', { attrs: { src: '/assets/brand/logo-mark@4x.png', alt: '', width: size, height: size, draggable: 'false' } });
-  img.addEventListener('error', () => {
-    mark.innerHTML = FALLBACK_MARK;
-  });
-  // Logo customizada (maior que o 4x da marca em pixels): desenho liso, sem serrilhar.
-  img.addEventListener('load', () => img.classList.toggle('is-smooth', img.naturalWidth > 128));
-  mark.append(img);
-  return mark;
-}
 
 export class Splash implements UiComponent {
   readonly el: HTMLElement;
@@ -28,11 +15,12 @@ export class Splash implements UiComponent {
   private tick: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private ctx: UiContext) {
+    document.getElementById('city-boot')?.remove();
     this.text = h('p', { class: 'ui-splash__text', text: tr('Conectando ao escritório…') });
     this.el = h(
       'div',
       { class: 'ui-splash', role: 'status', attrs: { 'aria-live': 'polite' } },
-      h('div', { class: 'ui-splash__inner' }, brandMark(64), h('strong', { class: 'ui-splash__name', text: 'Qubit City' }), this.text, h('span', { class: 'ui-splash__bar' })),
+      h('div', { class: 'ui-splash__inner' }, h('strong', { class: 'ui-splash__name', text: 'Qubit City' }), this.text, h('div', { class: 'ui-splash__meter', attrs: { 'data-arcade-loading': '' } })),
     );
   }
 

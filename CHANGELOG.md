@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O carregamento usa o medidor original do Aura Clash. A primeira abertura do mapa exibe o efeito depois de desenhar a cidade, com espaço para o texto e as faíscas nas bordas. Os botões secundários e os menus usam os arquivos originais do Sakuga.
 - Visitantes aguardam a vez antes de entrar em pátios ocupados. A trilha da ilha passa entre as espreguiçadeiras e os vasos, e o caminho do camping liga a mesa à fogueira.
 - As notificações mostram o efeito Aura numa faixa acima da mensagem. Responder e fechar continuam acessíveis durante a animação.
 - Terreno dividido em blocos menores para o Chromium. Carros maiores nas avenidas sem mudar o tamanho dos pedestres ou as rotas dos veículos.
