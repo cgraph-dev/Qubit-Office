@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Separate road surfaces from traffic loops, align crossings and rail portals, animate the harbor and trees, and keep both goals in view.
 - Restore the full city overview on launch and Map. Enter any of the 41 sites directly or use Destinations. HQ street now has its own shortcut and a Full map return.
 - Open the new code-drawn office block at street level. Walk across the street, enter HQ, visit desks, read, drink coffee and sit at a meeting. Harbor City remains available in the header.
 - Rename the web client to Qubit City. Open Project City from the map, battle two guardians and collect local gems with optional sound.

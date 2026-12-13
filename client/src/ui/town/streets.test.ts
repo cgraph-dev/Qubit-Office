@@ -41,3 +41,13 @@ it('keeps the entire pedestrian graph outside venue footprints', () => {
         if (bay.network.walkable(u, v)) throw new Error(id + ' overlaps pavement at ' + u + ',' + v);
   }
 });
+
+it('keeps the complete harbor lot rectangles separated, including corners', () => {
+  const entries = Object.entries(bay.lots);
+  for (const [i, [id, [x, y, w, h]]] of entries.entries())
+    for (const [other, [u, v, a, b]] of entries.slice(i + 1))
+      expect(
+        Math.abs(x - u) >= (w + a) / 2 || Math.min(y, v) <= Math.max(y - h, v - b),
+        id + ' / ' + other,
+      ).toBe(true);
+});

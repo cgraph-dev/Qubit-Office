@@ -12,6 +12,7 @@ export function outdoorsScene(
   t: number,
   elapsed: number,
   a?: AgentInfo,
+  onMap = false,
 ) {
   const ink = '#393246',
     cream = '#fff0c8',
@@ -22,7 +23,11 @@ export function outdoorsScene(
   };
   function prop(kind: ExteriorProp['kind'], x: number, y: number) {
     const s = propSprite({ kind, x, y, seed: x + y });
-    c.drawImage(s.canvas, x - s.ax, y - s.ay);
+    c.save();
+    c.translate(x, y);
+    if (kind === 'tree' || kind === 'pine') c.transform(1, 0, 0.045 * Math.sin(x + t * 1.7), 1, 0, 0);
+    c.drawImage(s.canvas, -s.ax, -s.ay);
+    c.restore();
   }
   function actor(x: number, y: number, pose: Pose, dir: Dir, who = a) {
     const s = characterSprite({
@@ -35,7 +40,11 @@ export function outdoorsScene(
       dir,
       frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
     });
-    c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    if (onMap && id === 'farm') c.scale(1.62, 1.56);
+    c.drawImage(s.canvas, -s.ax, -s.ay);
+    c.restore();
   }
   const u = Math.min(1, elapsed / 5),
     walk = Math.sin(Math.PI * u),
@@ -64,13 +73,19 @@ export function outdoorsScene(
       for (let l = 0; l < 3; l++)
         for (let j = 0; j < 24; j++) {
           const h = y - 36 - Math.sin(j * 0.13) * (8 + l * 4) + j * (0.43 - l * 0.48);
-          r(x + 6 + d * j, h, 2, 6, '#336049');
-          r(x + 6 + d * j, h, 2, j % 4 ? 4 : 2, l % 2 ? '#7db745' : '#56a052');
+          r(x + 6 + d * j, h + j * 0.1 * Math.sin(t * 2 + x), 2, 6, '#336049');
+          r(
+            x + 6 + d * j,
+            h + j * 0.1 * Math.sin(t * 2 + x),
+            2,
+            j % 4 ? 4 : 2,
+            l % 2 ? '#7db745' : '#56a052',
+          );
         }
   }
   if (id === 'beach') {
-    r(0, 0, 384, 224, '#edbb73');
-    waves(167);
+    r(0, 0, 384, onMap ? 167 : 224, '#edbb73');
+    if (!onMap) waves(167);
     for (let x = 0; x < 384; x += 3) {
       const y = 178 + 9 * Math.sin(x / 38 + t * 0.7) + 4 * Math.cos(x / 12);
       r(x, 167, 3, Math.max(1, Math.round(y - 162)), '#efbd76');
@@ -141,7 +156,7 @@ export function outdoorsScene(
     c.restore();
     for (let j = 0; j < 9; j++) r(x - 13 + j * 3, 111 + Math.sin(j + t * 8) * 2, 4, 2, cream);
   } else if (id === 'marina') {
-    waves(0);
+    if (!onMap) waves(0);
     for (let j = 0; j < 13; j++) {
       r(0, j * 7, 143, 6, '#b5794e');
       r(2, j * 7, 135, 1, '#e1a868');

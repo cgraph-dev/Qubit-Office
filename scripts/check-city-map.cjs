@@ -185,6 +185,11 @@ const { chromium } = require('playwright-core');
         assert.deepEqual(png, []);
       }
       await map.locator('.town-tools button').nth(1).click();
+      await p.keyboard.press('Tab');
+      for (const place of ['football', 'court', 'marina', 'cave', 'farm']) {
+        await map.locator('[data-place=' + place + ']').focus();
+        assert.deepEqual(await map.evaluate((el) => [el.scrollLeft, el.scrollTop]), [0, 0]);
+      }
       await map.locator('select').last().selectOption('snow');
       const terrain = map.locator('.town-terrain');
       const camera = await terrain.boundingBox();

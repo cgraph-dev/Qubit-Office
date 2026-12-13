@@ -101,7 +101,7 @@ export function cityMap(
   world.append(canvas);
   const c = canvas.getContext('2d')!;
   c.imageSmoothingEnabled = false;
-  const terrain = classic ? landscape() : bay.harbor();
+  const { ground: terrain, layers } = classic ? { ground: landscape(), layers: [] } : bay.harbor();
   const actorScale = () =>
     classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(1, 3.8 / scale));
   const sites = landmarks();
@@ -123,7 +123,7 @@ export function cityMap(
     b.onfocus = () => {
       if (!b.hasAttribute('data-returning') && b.matches(':focus-visible') && zoom > 1) {
         cx = lots[id][0];
-        cy = lots[id][1];
+        cy = lots[id][1] - lots[id][3] / 2;
         camera();
       }
     };
@@ -487,6 +487,7 @@ export function cityMap(
           clock,
           game ? clock - game.start : (clock + x) % 8,
           game ? idle.get(game.id) : undefined,
+          !classic,
         );
         c.restore();
         continue;
@@ -496,22 +497,42 @@ export function cityMap(
         sport === 'football',
         game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
         game ? idle.get(game.id) : undefined,
+        undefined,
+        !classic,
       );
       c.save();
       c.imageSmoothingEnabled = true;
       if (classic) c.drawImage(field, x - Math.floor(w / 2), y - h, w, h);
-      else c.drawImage(field, 108, 20, 168, 265, x - w / 2, y - h, w, h);
+      else {
+        // Keep both goal frames, the full run-up and the circular centre marking.
+        const k = h / field.height;
+        const crop = Math.min(field.width, w / k);
+        c.drawImage(field, (field.width - crop) / 2, 0, crop, field.height, x - w / 2, y - h, w, h);
+      }
       c.restore();
     }
-    if (!classic) cityEffects(c, clock, quiet.checked);
-    cityLight(c, ctx.prefs.daylight, lots);
-    weather(c, climate.value, clock, quiet.checked);
     const destinations = Object.entries(lots);
-    const trees = classic ? [] : bay.promenade.slice().sort((a, b) => a.y - b.y);
+    const openings = new Map<string, number>();
+    for (const p of [...people.values(), ...crowd.values()]) {
+      const door = p.inside || p.destination;
+      if (!door || p.route.length) continue;
+      const dt = p.inside ? Math.min(clock - p.entered, p.pause - clock) : 0;
+      const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
+      openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
+    }
+    let depth = 0;
     function foreground(y: number) {
-      while (trees.length && trees[0].y <= y) {
-        const tree = trees.shift()!;
-        bay.canopy(c, tree.x, tree.y, clock);
+      while (depth < layers.length && layers[depth].y <= y) {
+        const layer = layers[depth++];
+        if (
+          layer.x !== undefined &&
+          (ox + (layer.x + 60) * scale < 0 ||
+            ox + (layer.x - 60) * scale > canvas.width ||
+            oy + (layer.y + 20) * scale < 0 ||
+            oy + (layer.y - 100) * scale > canvas.height)
+        )
+          continue;
+        layer.paint(c, clock, openings);
       }
     }
     const present = new Set([...crowd.values()].map((w) => w.inside));
@@ -530,6 +551,7 @@ export function cityMap(
       if (p.inside && clock < p.pause) {
         entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
         p.dir = clock - p.entered < 0.5 ? 'up' : 'down';
+        foreground(p.y);
         c.fillStyle = '#ffe18c';
         c.fillRect(p.x - 5, p.y - 14, 10, 14);
         c.fillStyle = '#fff9ce88';
@@ -616,7 +638,10 @@ export function cityMap(
       c.restore();
     }
     foreground(Infinity);
+    if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock);
+    cityLight(c, ctx.prefs.daylight, lots);
+    weather(c, climate.value, clock, quiet.checked);
     c.restore();
     if (me.walk && zoom > 1) {
       const blend = 1 - Math.exp(-9 * dt);

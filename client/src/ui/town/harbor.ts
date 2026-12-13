@@ -1,4 +1,5 @@
-import { sea } from './waterfront';
+import { tunnel, portals, vehicleRoutes } from './geography';
+import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
@@ -17,30 +18,30 @@ const doors: Record<string, [number, number, number, number]> = {
   theatre: [256, 252, 131, 92],
   station: [108, 292, 76, 45],
   cafe: [372, 448, 65, 84],
-  court: [200, 472, 81, 57],
-  football: [636, 116, 63, 65],
-  school: [572, 108, 61, 58],
+  court: [200, 472, 75, 64],
+  football: [636, 116, 76, 80],
+  school: [556, 108, 67, 68],
   cinema: [856, 532, 49, 59],
-  cabaret: [912, 532, 66, 79],
-  arcade: [972, 532, 68, 72],
+  cabaret: [912, 532, 54, 79],
+  arcade: [976, 532, 60, 72],
   alley: [904, 448, 96, 42],
   exchange: [648, 404, 84, 76],
   brokerage: [716, 404, 39, 76],
-  bank: [464, 444, 40, 104],
+  bank: [464, 444, 34, 104],
   tech: [788, 400, 46, 59],
   studio: [424, 416, 37, 82],
   restaurant: [468, 496, 82, 46],
-  square: [532, 384, 100, 79],
+  square: [532, 384, 94, 79],
   garden: [592, 596, 72, 39],
   suburb: [732, 116, 70, 67],
-  homes: [84, 472, 86, 46],
+  homes: [88, 468, 78, 42],
   park: [264, 132, 161, 87],
   pool: [224, 400, 90, 50],
   zoo: [116, 408, 98, 56],
   forest: [92, 144, 136, 94],
-  farm: [432, 104, 78, 56],
+  farm: [412, 112, 122, 74],
   castle: [1160, 356, 76, 72],
-  cemetery: [1080, 424, 89, 80],
+  cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 468, 68, 62],
   cave: [1124, 108, 106, 82],
   beach: [940, 756, 121, 102],
@@ -133,10 +134,10 @@ street(
 street(152, 276, 152, 200, 196, 160, 332, 160, 364, 132, 396, 120, 468, 120, 468, 276);
 street(92, 148, 152, 200);
 street(264, 132, 264, 160);
-street(432, 100, 432, 120);
+street(412, 112, 412, 120);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
 street(480, 120, 572, 120, 640, 120, 684, 120, 684, 144, 728, 144, 728, 284);
-street(572, 104, 572, 120);
+street(556, 108, 556, 120);
 street(640, 112, 640, 120);
 street(728, 144, 864, 144, 888, 180, 1024, 180);
 street(256, 252, 256, 276);
@@ -184,8 +185,8 @@ street(824, 416, 824, 540, 1016, 540, 1016, 452, 924, 452, 848, 452, 824, 452);
 street(912, 532, 912, 540);
 street(980, 532, 980, 540);
 street(856, 532, 856, 540);
-street(1080, 304, 1140, 356, 1080, 424, 1016, 452);
-street(1080, 424, 1104, 472, 1164, 468);
+street(1080, 304, 1140, 356, 1076, 424, 1016, 452);
+street(1076, 424, 1104, 472, 1164, 468);
 street(532, 524, 656, 524, 656, 504);
 street(532, 524, 532, 608, 736, 608, 800, 608, 824, 576, 824, 540);
 street(736, 604, 736, 608);
@@ -245,30 +246,30 @@ function track(d: string) {
     return { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
   });
 }
-export const lanes = [
-  'M 62 491 Q 10 491 10 448 V399 Q10 366 74 328 H268 Q294 328 294 356 V441 Q294 457 314 472 L392 529 Q400 537 426 537 H503 Q534 537 534 566 V595 Q534 620 505 620 H448 Q415 620 396 606 L264 500 Q253 491 230 491 Z',
-  'M478 288 H573 Q615 288 615 308 H862 Q911 308 911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 912 314 L867 308 H750 Q734 308 734 284 V165 Q734 138 690 138 H504 Q442 138 442 203 V265 Q442 288 478 288 Z',
-  'M 566 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V342 Q836 297 883 340 L1009 422 Q1034 441 1034 479 V538 Q1029 560 991 594 Q968 618 944 618 H564 Q535 618 535 581 Q535 537 566 537 Z',
-  'M -40 29 H784 Q822 29 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1080 165 H1240',
-  'M -120 308 H390 Q417 308 417 281 V247',
-  'M 743 135 H1040 Q1108 135 1149 171 Q1174 194 1250 194',
-];
+export const lanes = [...vehicleRoutes, 'M 10 308 H390 Q417 308 417 281 V243', 'M 765 135 H989'];
 let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
-  const image = coast(doors, lanes, network);
+  const { tile: image, layers } = coast(doors, lanes, network);
+  for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
+  for (const [x, y] of benches) {
+    const s = propSprite({ kind: 'bench', x, y, seed: x });
+    layers.push({ y, paint: (c) => c.drawImage(s.canvas, x - s.ax, y - s.ay) });
+  }
+  layers.sort((a, b) => a.y - b.y);
   tracks ??= lanes.map(track);
   const paths = tracks;
-  return (c: CanvasRenderingContext2D, t: number) => {
+  const water = ocean();
+  const ground = (c: CanvasRenderingContext2D, t: number) => {
     c.save();
     c.imageSmoothingEnabled = c.getTransform().a < 1.5;
-    c.drawImage(image, 0, 0, width, height);
-    for (const [x, y] of benches) {
-      const s = propSprite({ kind: 'bench', x, y, seed: x });
-      c.drawImage(s.canvas, x - s.ax, y - s.ay);
-    }
+    c.save();
     c.scale(2, 2);
-    const view = c.getTransform();
-    if (view.f + view.d * 680 < c.canvas.height) sea(c, t);
+    water(c, t);
+    c.restore();
+    c.drawImage(image, 0, 0, width, height);
+    c.scale(2, 2);
+
+    sea(c, t);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;
       c.fillStyle = '#ffae4180';
@@ -287,6 +288,13 @@ export function harbor() {
       }
     for (const [i, path] of paths.entries()) {
       if (i >= 4) {
+        c.save();
+        c.beginPath();
+        const [ax, ay] = portals[(i - 4) * 2],
+          [bx, by] = portals[(i - 4) * 2 + 1];
+        if (ay === by) c.rect(ax, ay - 18, bx - ax, 36);
+        else c.rect(ax, by, bx - ax + 18, ay - by + 18);
+        c.clip();
         for (let j = 0; j < 5; j++) {
           const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 34;
           if (!path[u]) continue;
@@ -312,7 +320,14 @@ export function harbor() {
           if (!j) c.fillRect(10, -5, 2, 4);
           c.restore();
         }
+        c.restore();
         continue;
+      }
+      c.save();
+      if (i === 3) {
+        c.beginPath();
+        c.rect(10, 0, 1180, 200);
+        c.clip();
       }
       for (let j = 0; j < 10; j++) {
         const u = Math.floor((t * 24 + (j * path.length) / 10) % path.length);
@@ -365,13 +380,16 @@ export function harbor() {
         c.drawImage(s.canvas, -s.canvas.width / 2, -s.canvas.height / 2);
         c.restore();
       }
+      c.restore();
     }
+    tunnel(c, true);
     for (let i = 0; i < 60; i++) {
       c.fillStyle = '#acffffa0';
       c.fillRect((i * 93 + t * 3) % 1190, 788 + Math.sin(i) * 10, 5, 1);
     }
     c.restore();
   };
+  return { ground, layers };
 }
 
 // Roof, windscreen and visible end are separate surfaces. Northbound shows the tail.

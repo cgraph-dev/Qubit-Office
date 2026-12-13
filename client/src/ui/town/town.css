@@ -193,7 +193,7 @@
 }
 .town-map {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   touch-action: none;
   user-select: none;
   background: #142f38;
@@ -631,4 +631,9 @@
     font-size: 11px;
     padding: 4px;
   }
+}
+
+.town-terrain.close-up button:is([data-place='football'],[data-place='court'],[data-place='farm']) span {
+  position: absolute;
+  bottom: calc(100% + 2px);
 }

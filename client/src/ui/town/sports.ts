@@ -137,7 +137,14 @@ export function playAt(s: number, football: boolean) {
   }
   return { x, y, jump, bx, by };
 }
-export function sports(c: C, football: boolean, t: number, agent?: AgentInfo, partner?: AgentInfo) {
+export function sports(
+  c: C,
+  football: boolean,
+  t: number,
+  agent?: AgentInfo,
+  partner?: AgentInfo,
+  onMap = false,
+) {
   c.drawImage(grounds(football), 0, 0);
   const r = rect.bind(null, c),
     { x, y, bx, by, jump } = playAt(t, football);
@@ -153,7 +160,11 @@ export function sports(c: C, football: boolean, t: number, agent?: AgentInfo, pa
       frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
     });
     r(x - 7, y - 2, 15, 4, '#21233b52');
-    c.drawImage(s.canvas, Math.round(x - s.ax), Math.round(y - j - s.ay));
+    c.save();
+    c.translate(Math.round(x), Math.round(y - j));
+    if (onMap && pose !== 'sit') c.scale(1.38, 1.38);
+    c.drawImage(s.canvas, -s.ax, -s.ay);
+    c.restore();
   }
   const cheer = t > 4 && t < 4.6;
   for (const x of [85, 298])

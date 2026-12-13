@@ -1,0 +1,111 @@
+// Authored in harbor units. The renderer and Chromium geometry audit consume the same paths.
+export const shoreline =
+  'M0 0H1200V748H1000Q952 736 884 738L892 641H832L808 669H760L732 638H420L318 672V773H0Z';
+export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
+export const boardwalks = [
+  [716, 635, 716, 712],
+  [716, 712, 632, 712],
+  [876, 639, 876, 756],
+  [876, 756, 940, 756],
+] as const;
+export const riverBridge = [40, 16, 90, 16] as const;
+
+// A portal faces the track. Draw the recessed mouth below the train and the
+// retaining wall above it. Clip cars at the lip, including the last carriage.
+export const portals = [
+  [29, 308, 0],
+  [417, 262, Math.PI / 2],
+  [784, 135, 0],
+  [970, 135, Math.PI],
+] as const;
+export function tunnel(c: CanvasRenderingContext2D, front: boolean) {
+  for (const [x, y, angle] of portals) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(angle);
+    const r = (x: number, y: number, w: number, h: number, col: string) => {
+      c.fillStyle = col;
+      c.fillRect(x, y, w, h);
+    };
+    if (!front) {
+      r(-16, -17, 24, 33, '#202235');
+      r(-8, -14, 18, 24, '#0e1221');
+      for (const i of [-5, 5]) r(-7, i, 20, 1, '#737691');
+    } else {
+      r(-19, -18, 20, 35, '#292438');
+      r(-18, -17, 16, 33, '#666376');
+      for (let j = 0; j < 6; j++) {
+        r(-18, -16 + j * 5.4, 15, 4.7, j % 2 ? '#aba596' : '#938b81');
+        r(-17, -16 + j * 5.4, 14, 1, '#d7cdb5');
+      }
+      r(-4, -18, 5, 35, '#43435a');
+      r(-2, -18, 2, 35, '#c7bfaf');
+      for (const j of [-18, 10]) {
+        r(0, j, 11, 7, '#292438');
+        r(0, j + 1, 10, 5, '#827e7e');
+        r(7, j + 1, 2, 4, '#ffcb64');
+        r(2, j + 1, 2, 4, '#ffcb64');
+      }
+    }
+    c.restore();
+  }
+}
+
+// A shared street is drawn once even when several lines of traffic use it.
+// Paths start/end at junction centres. Vehicle-only turns stay inside these nodes.
+const west =
+  'M510 618 H448 Q415 618 396 606 L264 500 Q253 491 230 491 H62 Q18 491 18 448 V399 Q18 366 74 328 H268 Q294 328 294 356 V441 Q294 457 314 472 L392 529 Q400 537 426 537 H510';
+const east =
+  'M558 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V352 Q836 310 883 340 L1009 422 Q1034 441 1034 479 V519 Q1034 544 1018 560 L976 605 Q963 618 944 618 H558';
+const civic =
+  'M862 308 H615 Q615 288 573 288 H478 Q442 288 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
+const precinct =
+  'M911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 912 314 L870 308';
+const north = 'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1080 165 H1240';
+
+export const roads = [
+  west,
+  east,
+  civic,
+  precinct,
+  north,
+  'M510 537H558 M510 618H558 M534 537V618',
+  'M734 284V308 M862 308H870 M911 275Q911 308 870 308',
+  'M496 16V138',
+  'M1030 535H1136V605',
+  'M976 605H1200',
+];
+export const vehicleRoutes = [
+  west + ' Q534 537 534 561 V594 Q534 618 510 618 Z',
+  'M870 308 H862 ' +
+    civic.slice('M862 308 '.length) +
+    ' Q734 308 758 308 H870 ' +
+    'L912 314 Q942 326 974 326 H1035 Q1100 326 1100 253 Q1100 192 1040 192 H942 Q911 192 911 217 V275 Q911 308 870 308 Z',
+  east + ' Q534 618 534 594 V561 Q534 537 558 537 Z',
+  north,
+];
+export const junctions = [
+  [534, 537],
+  [534, 618],
+  [734, 308],
+  [496, 16],
+  [496, 138],
+  [1031, 535],
+  [1136, 605],
+  [976, 605],
+  [870, 308],
+] as const;
+export const crossings = [
+  [530, 288],
+  [824, 308],
+  [128, 491],
+  [185, 491],
+  [454, 537],
+  [618, 618],
+  [499, 618],
+  [595, 16],
+  [915, 618],
+  [245, 328],
+  [646, 138],
+  [567, 537],
+] as const;

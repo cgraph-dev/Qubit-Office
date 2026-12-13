@@ -1,15 +1,26 @@
-import { dock, tide } from './waterfront';
-import { building } from './architecture';
+import {
+  shoreline,
+  river,
+  roads as centerlines,
+  junctions,
+  crossings,
+  boardwalks,
+  riverBridge,
+  tunnel,
+} from './geography';
+import { dock, pier } from './waterfront';
+import { frontage, type StreetLayer } from './frontage';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
 import { outdoors } from './outdoors';
-import { facade } from './facades';
+
 import type { WalkGrid } from '../../world/path/grid';
 export function coast(
   doors: Record<string, [number, number, number, number]>,
   lanes: string[],
   network: WalkGrid,
 ) {
+  const layers: StreetLayer[] = [];
   const tile = document.createElement('canvas');
   tile.width = 3600;
   tile.height = 2400;
@@ -30,8 +41,43 @@ export function coast(
     c.arc(x, y, s, 0, Math.PI * 2);
     c.fill();
   };
-  function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55) {
+  const roads = new Path2D(centerlines.join(' '));
+  const rail = new Path2D(lanes.slice(4).join(' '));
+  const water = new Path2D(river);
+  function near(path: Path2D, x: number, y: number, width: number) {
+    c.lineWidth = width;
+    return c.isPointInStroke(path, x * 3, y * 3);
+  }
+  function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55, island = false) {
     const s = propSprite({ kind, x, y, seed: rand(100) });
+    if (kind === 'tree' || kind === 'pine') {
+      if (
+        near(roads, x, y, 40) ||
+        near(roads, x, y - s.ay * k, 32) ||
+        near(roads, x, y - (s.ay * k) / 2, 36) ||
+        near(rail, x, y, 37) ||
+        near(rail, x, y - s.ay * k, 28) ||
+        near(water, x, y, 34)
+      )
+        return;
+      if (!island && ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y))) return;
+      const X = 2 * x,
+        Y = 2 * y,
+        K = 2 * k;
+      layers.push({
+        x: X,
+        y: Y,
+        paint(ctx, t) {
+          const drift = Math.sin(t * 1.6 + x * 0.07 + y * 0.04) * 0.044;
+          ctx.save();
+          ctx.transform(K, 0, K * drift, K, X, Y);
+          ctx.drawImage(s.canvas, -s.ax, -s.ay);
+          ctx.restore();
+        },
+      });
+      return;
+    }
+    if (kind !== 'lamp' && near(roads, x, y, 26)) return;
     c.drawImage(s.canvas, x - s.ax * k, y - s.ay * k, s.canvas.width * k, s.canvas.height * k);
   }
   function line(path: Path2D, width: number, color: string, dash: number[] = []) {
@@ -44,21 +90,7 @@ export function coast(
   const ink = '#242437',
     stone = '#cec1aa',
     cream = '#fff0c8';
-  const depth = c.createLinearGradient(0, 633, 0, 800);
-  depth.addColorStop(0, '#31c8c0');
-  depth.addColorStop(0.42, '#0e99c7');
-  depth.addColorStop(1, '#095caa');
-  c.fillStyle = depth;
-  c.fillRect(0, 0, 1200, 800);
-  c.save();
-  c.translate(0, 630);
-  tide(c, 1200, 170, 0);
-  c.restore();
-  for (let i = 0; i < 6800; i++)
-    r(rand(1200), 620 + rand(180), 1 + rand(6), 1, rand(3) ? '#348bb4' : '#78cecf');
-  const shore = new Path2D(
-    'M0 0H1200V748H1000V700Q1000 800 884 748L892 641H832L808 669H760L732 638H420L318 672V773H0Z',
-  );
+  const shore = new Path2D(shoreline);
   line(shore, 30, '#38ddeb55');
   line(shore, 13, '#b3ffea99');
   c.fillStyle = '#82ad59';
@@ -96,21 +128,22 @@ export function coast(
       else prop(rand(2) ? 'flowers' : 'bush', x, y);
     }
   c.restore();
-  const water = new Path2D('M78 -20 Q43 52 98 77 T64 178 Q-10 230 20 323');
+  disc(51, 228, 27, '#527954');
+  disc(51, 228, 24, '#80e1d3');
+  disc(51, 228, 21, '#308dbc');
   line(water, 35, '#527954');
   line(water, 29, '#80e1d3');
   line(water, 24, '#308dbc');
+  c.save();
+  c.clip(shore);
   for (let y = 0; y < network.h; y++)
     for (let x = 0; x < network.w; x++)
       if (network.walkable(x, y)) {
         r(x * 4 - 4, y * 4 - 4, 9, 9, '#b1a08a');
         r(x * 4 - 3.5, y * 4 - 3.5, 8, 8, '#e1cfad');
       }
+  c.restore();
   c.lineJoin = 'round';
-  const roads = new Path2D(
-    lanes.slice(0, 4).join(' ') +
-      ' M 294 328H442 M480 28V149 M674 30V138 M294 434H266V328 M410 537H290Q270 537 270 568V625 M1029 533H1170 M954 618H1199',
-  );
   for (const [n, col] of [
     [31, ink],
     [30, stone],
@@ -120,48 +153,44 @@ export function coast(
   ] as const)
     line(roads, n, col);
   line(roads, 1, '#ffecbc', [6, 5]);
-  for (const [x, y] of [
-    [530, 288],
-    [614, 306],
-    [824, 308],
-    [128, 491],
-    [185, 491],
-    [454, 537],
-    [292, 329],
-    [618, 618],
-    [535, 618],
-    [595, 29],
-    [947, 618],
-    [357, 328],
-    [735, 138],
-  ]) {
+  const [west, mid, east] = riverBridge;
+  for (const v of [mid - 14, mid + 12]) {
+    r(west, v, east - west, 3, ink);
+    for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
+  }
+  for (const [x, y] of junctions) disc(x, y, 10.8, '#484b5d');
+  for (const [x, y] of crossings) {
     for (let j = -10; j <= 10; j += 2.5) r(x - 5, y + j, 10, 1.3, cream);
-    prop('lamp', x - 8, y - 10, 0.45);
-    prop('lamp', x + 8, y + 12, 0.45);
+    prop('lamp', x - 8, y - 13, 0.45);
+    prop('lamp', x + 8, y + 14, 0.45);
   }
-  for (const [x, y] of [
-    [534, 537],
-    [748, 308],
-    [1029, 470],
-  ]) {
-    for (const [s, k] of [
-      [16, ink],
-      [15, stone],
-      [14, '#47485b'],
-      [7, cream],
-      [6, '#417853'],
-      [3, '#83ccd3'],
-    ] as const)
-      disc(x, y, s, k);
-  }
-  const rail = new Path2D(lanes.slice(4).join(' '));
   line(rail, 16, '#211d3644');
   line(rail, 12, ink);
   line(rail, 10, '#78747b');
   line(rail, 9, '#373542', [2, 2]);
   line(rail, 6, '#b0a998');
   line(rail, 4, '#353441');
-  for (const x of [499, 531, 580, 655, 692, 743]) {
+  tunnel(c, false);
+  // Road cuts at the edge end under a retaining wall, never in the ocean.
+  for (const [x, y, side] of [
+    [0, 16, 1],
+    [1200, 165, -1],
+    [1200, 605, -1],
+  ]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(side, 1);
+    r(0, -16, 10, 32, ink);
+    for (let i = 0; i < 8; i++) {
+      r(0, -15 + i * 4, 7, 3, i % 2 ? '#73695a' : '#948975');
+      r(8, -16 + i * 4, 1, 3, i % 2 ? '#ffc653' : ink);
+    }
+    for (const j of [-16, 12]) r(9, j, 8, 4, stone);
+    c.restore();
+  }
+  // WalkGrid turns at these same points. Keep the deck beneath the feet.
+  for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
+  for (const x of [503, 532, 744]) {
     r(x, 632, 13, 71, ink);
     for (let j = 0; j < 14; j++) r(x + 1, 633 + j * 5, 11, 4, '#b78150');
   }
@@ -174,7 +203,7 @@ export function coast(
     disc(x, y, 24, '#665851');
     disc(x, y, 20, '#76a453');
     for (let i = 0; i < 12; i++) prop('rock', x + 21 * Math.cos(i * 0.52), y + 22 * Math.sin(i * 0.52), 0.5);
-    prop('tree', x + 12, y);
+    prop('tree', x + 12, y, 0.55, true);
     if (x === 399) {
       for (let j = 0; j < 38; j++) r(x - 8 + j / 10, y - j, 16 - j / 5, 1, j % 14 < 7 ? '#bf3e37' : cream);
       r(x - 7, y - 42, 14, 9, ink);
@@ -231,13 +260,11 @@ export function coast(
           }
         prop('pine', x + k * 37, y - 40, 0.6);
       }
-    } else if (['cave', 'dungeon', 'zoo', 'port'].includes(id)) {
-      c.translate(x - w / 2, y - h);
-      c.scale(w / 122, h / 65);
-      facade(c, id, 2);
     } else if (id !== 'court' && id !== 'football') {
-      r(x - w / 2 - 2, y - h + 5, w + 4, h - 1, stone);
-      building(c, id, x, y, w, h);
+      layers.push(frontage(id, x, y, w, h));
+      // Ground shadows stay behind pedestrians even when the facade is in front.
+      r(x - w / 2 + 3, y - h + 8, w + 2, h - 5, '#251c3744');
+      r(x - w / 2, y - 3, w, 4, '#32294363');
       for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);
         prop('flowers', x + dx * w + 4, y + 3, 0.43);
@@ -245,5 +272,5 @@ export function coast(
     }
     c.restore();
   }
-  return tile;
+  return { tile, layers };
 }
