@@ -11,7 +11,12 @@ export const landmarks = () =>
   [
     ['exchange', tr('Bolsa de valores')],
     ['brokerage', tr('Rua financeira')],
-    ['cabaret', tr('Cabaré')],
+    ['airport', tr('Aeroporto')],
+    ['base', tr('Base militar')],
+    ['trailers', tr('Parque de trailers')],
+    ['borough', tr('Bairro de Ferro')],
+    ['redstreet', tr('Rua da prostituição · 18+')],
+    ['cabaret', tr('Striptease · 18+')],
     ['arcade', tr('Fliperama')],
     ['station', tr('Estação central')],
     ['alley', tr('Beco neon')],
@@ -178,11 +183,15 @@ export function cityMap(
     }));
     captions.sort((a, b) => b.priority - a.priority);
     for (const { b, rect, priority } of captions) {
-      const clipped = rect.left < bounds.left || rect.top < bounds.top ||
-        rect.right > bounds.right || rect.bottom > bottom;
-      const overlaps = accepted.some((r) =>
-        rect.right + 4 > r.left && rect.left < r.right + 4 &&
-        rect.bottom + 3 > r.top && rect.top < r.bottom + 3);
+      const clipped =
+        rect.left < bounds.left || rect.top < bounds.top || rect.right > bounds.right || rect.bottom > bottom;
+      const overlaps = accepted.some(
+        (r) =>
+          rect.right + 4 > r.left &&
+          rect.left < r.right + 4 &&
+          rect.bottom + 3 > r.top &&
+          rect.top < r.bottom + 3,
+      );
       const hide = priority < 2 && (clipped || overlaps);
       b.classList.toggle('caption-hidden', hide);
       if (!hide) accepted.push(rect);
@@ -193,7 +202,7 @@ export function cityMap(
       captionFrame = requestAnimationFrame(arrangeCaptions);
     }
   }
-  for (const event of ['pointerover','pointerout','focusin','focusout']) {
+  for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
     world.addEventListener(event, queueCaptions);
   }
   function camera() {
@@ -321,8 +330,15 @@ export function cityMap(
   climate.add(new Option(tr('Vaga-lumes'), 'fireflies'));
   climate.add(new Option(tr('Folhas de outono'), 'leaves'));
   climate.onchange = () => {
-    ctx.citySound?.(climate.value === 'rain' ? 'drizzle' : climate.value === 'leaves' ? 'breeze'
-      : climate.value ? 'sparkle' : 'switch');
+    ctx.citySound?.(
+      climate.value === 'rain'
+        ? 'drizzle'
+        : climate.value === 'leaves'
+          ? 'breeze'
+          : climate.value
+            ? 'sparkle'
+            : 'switch',
+    );
   };
   climate.value = saved?.climate ?? '';
   world.classList.toggle('labels', !!saved?.labels);

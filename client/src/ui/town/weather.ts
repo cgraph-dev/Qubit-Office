@@ -37,7 +37,7 @@ export function cityLight(c: CanvasRenderingContext2D, mode: DaylightMode, lots:
       )
         continue;
       const glow = c.createRadialGradient(x, y - 8, 2, x, y - 8, w * 0.29);
-      glow.addColorStop(0, ['cabaret', 'arcade', 'alley'].includes(id) ? '#ff3382' : '#ffa544');
+      glow.addColorStop(0, ['redstreet', 'cabaret', 'arcade', 'alley'].includes(id) ? '#ff3382' : '#ffa544');
       glow.addColorStop(1, '#ffb45100');
       c.fillStyle = glow;
       c.fillRect(x - w * 0.3, y - w * 0.3 - 8, w * 0.6, w * 0.6);

@@ -75,7 +75,7 @@ export function district(
     r(3, h - 29, w - 6, 1, accent);
     const names: Record<string, string> = {
       alley: 'N E O N',
-      cabaret: 'CABARET',
+      cabaret: 'STRIPTEASE',
       arcade: 'ARCADE',
       cinema: tr('Cinema'),
       station: 'Ⓜ ' + tr('Estação central'),

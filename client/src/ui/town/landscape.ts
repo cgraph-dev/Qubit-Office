@@ -1,3 +1,4 @@
+import { eastArt, isEast } from './eastArt';
 import { avenues, drive, carBounds, fleets, islands, streetSurface } from './avenues';
 import { district, train } from './district';
 import { propSprite, carSprite, CAR_COLOR_COUNT } from '../../world/render/props';
@@ -22,8 +23,11 @@ export function landscape() {
     const s = propSprite({ kind, x, y, seed: x + y });
     if (kind === 'pine' || kind === 'tree' || kind === 'flowers' || kind === 'bush') {
       c.lineWidth = 54 + s.canvas.width;
-      if (islands.some(([a, b]) => Math.hypot(x - a, y - b) < 63) ||
-          [0, 0.5, 1].some((f) => c.isPointInStroke(pavement, x, y - s.ay * f))) return;
+      if (
+        islands.some(([a, b]) => Math.hypot(x - a, y - b) < 63) ||
+        [0, 0.5, 1].some((f) => c.isPointInStroke(pavement, x, y - s.ay * f))
+      )
+        return;
       plants.push((out, t) => {
         out.save();
         out.translate(x, y);
@@ -126,6 +130,7 @@ export function landscape() {
       prop('lamp', x + 11, y + 27);
     }
   for (const [i, [id, [x, y, w, h]]] of Object.entries(lots).entries()) {
+    if (isEast(id)) continue;
     if (id === 'tower') continue;
     if (x > 1280) {
       district(c, id, x, y, w, h);
@@ -237,8 +242,10 @@ export function landscape() {
   for (const x of [80, 104]) block(x, 276, 22, 36, '#91dbe3');
   block(66, 270, 78, 6, gold);
   block(65, 313, 80, 5, '#d5a25e');
+  const extension = Object.entries(lots).filter(([id]) => isEast(id));
   return (out: CanvasRenderingContext2D, seconds: number) => {
     out.drawImage(land, 0, 0);
+    for (const [id, [x, y, w, h]] of extension) eastArt(out, id, x, y, w, h, seconds);
     for (const plant of plants) plant(out, seconds);
     for (const [i, count] of fleets.entries())
       for (let j = 0; j < count; j++) {
@@ -249,7 +256,7 @@ export function landscape() {
         const flip = Math.cos(angle) < 0;
         out.rotate(flip ? angle - Math.PI : angle);
         if (i < 2 && j === 9) {
-          out.scale((flip ? -1 : 1) * carBounds.width / 70, carBounds.height / 25);
+          out.scale(((flip ? -1 : 1) * carBounds.width) / 70, carBounds.height / 25);
           out.translate(0, 1.5);
           out.fillStyle = '#202235';
           out.fillRect(-35, -8, 70, 15);

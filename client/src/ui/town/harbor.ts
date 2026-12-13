@@ -27,6 +27,11 @@ const doors: Record<string, [number, number, number, number]> = {
   football: [636, 116, 76, 80],
   school: [556, 108, 74, 74],
   cinema: [856, 532, 54, 77],
+  airport: [1812, 140, 340, 122],
+  base: [1904, 332, 148, 128],
+  trailers: [1712, 332, 148, 128],
+  borough: [1712, 552, 148, 150],
+  redstreet: [1904, 552, 148, 150],
   cabaret: [912, 532, 54, 79],
   arcade: [976, 532, 67, 77],
   alley: [904, 448, 76, 40],
@@ -242,6 +247,13 @@ street(956, 628, 988, 648, 988, 716, 940, 756);
 street(1016, 576, 1100, 576, 1100, 472, 1104, 472);
 street(1100, 576, 1100, 620, 1024, 620, 1024, 692, 1068, 692, 1120, 692, 1120, 736);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
+// East bank. Keep the two sidewalks separate except at marked crossings.
+street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
+street(1712, 188, 1712, 140, 1812, 140);
+street(1628, 236, 1628, 344, 1904, 344, 1904, 332);
+street(1712, 332, 1712, 344);
+street(1824, 344, 1824, 576);
+street(1712, 552, 1712, 576, 1904, 576, 1904, 552);
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
@@ -324,7 +336,8 @@ export function harbor() {
   // its transparent shoreline and all animated layers on their original clocks.
   const coastView = document.createElement('canvas');
   const g = coastView.getContext('2d')!;
-  let previous = '', cached = '';
+  let previous = '',
+    cached = '';
   const ground = (c: CanvasRenderingContext2D, t: number) => {
     c.save();
     c.imageSmoothingEnabled = c.getTransform().a < 1.5;
@@ -336,7 +349,8 @@ export function harbor() {
     c.rect(0, 0, width, height);
     c.clip();
     const view = c.getTransform();
-    const w = c.canvas.width, h = c.canvas.height;
+    const w = c.canvas.width,
+      h = c.canvas.height;
     const key = [w, h, view.a, view.d, view.e, view.f].join('/');
     if (key === previous && cached !== key) {
       if (coastView.width !== w) coastView.width = w;

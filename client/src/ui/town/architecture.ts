@@ -120,7 +120,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     cafe: 'CAFÉ',
     school: tr('Escola'),
     station: 'Ⓜ METRO',
-    cabaret: tr('Cabaré'),
+    cabaret: tr('Striptease'),
     arcade: tr('Fliperama'),
     cinema: tr('Cinema'),
     bank: tr('Banco'),

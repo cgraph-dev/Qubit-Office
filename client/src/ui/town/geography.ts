@@ -1,7 +1,7 @@
 // Authored in harbor units. The renderer and Chromium geometry audit consume the same paths.
-export const cityWidth = 1620;
+export const cityWidth = 2020;
 export const shoreline =
-  'M0 0H1620V224Q1570 288 1600 374L1580 512Q1550 628 1304 692L1200 748H1000Q952 736 884 738L892 641H832L808 669H760L732 638H420L318 672V773H0Z';
+  'M0 0H2020V588Q2020 650 1950 650H1610Q1540 650 1304 692L1200 748H1000Q952 736 884 738L892 641H832L808 669H760L732 638H420L318 672V773H0Z';
 export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
 export const boardwalks = [
   [716, 635, 716, 712],
@@ -62,7 +62,8 @@ const civic =
   'M862 308 H638 C615 308 615 288 573 288 H478 Q442 288 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
 const precinct =
   'M911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
-const north = 'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1064 153 Q1080 165 1100 165 H1660';
+const north =
+  'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1064 153 Q1080 165 1100 165 H2060';
 
 export const roads = [
   west,
@@ -70,6 +71,7 @@ export const roads = [
   civic,
   precinct,
   north,
+  'M1808 165V600 M1608 165V560Q1608 600 1648 600H1964Q2000 600 2000 564V165 M1608 368H2000',
   'M510 537H558 M510 618H558 M534 537V618',
   'M734 284V308 M862 308H911 M911 275V308',
   'M496 16V138',
@@ -88,6 +90,11 @@ export const vehicleRoutes = [
   north,
 ];
 export const junctions = [
+  ...[1608, 1808, 2000].flatMap((x) => [
+    [x, 165],
+    [x, 368],
+  ]),
+  [1808, 600],
   [534, 537],
   [534, 618],
   [734, 308],
@@ -98,8 +105,19 @@ export const junctions = [
   [976, 605],
   [911, 308],
 ] as const;
-export const verticalCrossings = [[911, 264], [1100, 248], [734, 272], [294, 416]] as const;
+export const verticalCrossings = [
+  [1608, 236],
+  [1808, 344],
+  [1808, 576],
+  [911, 264],
+  [1100, 248],
+  [734, 272],
+  [294, 416],
+] as const;
 export const crossings = [
+  [1712, 165],
+  [1792, 368],
+  [1824, 368],
   [532, 288],
   [656, 308],
   [1224, 165],

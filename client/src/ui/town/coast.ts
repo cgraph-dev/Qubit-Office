@@ -1,3 +1,4 @@
+import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
 import { turf } from './horticulture';
 import { highlands, spring } from './highlands';
@@ -274,6 +275,26 @@ export function coast(
     }
   }
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
+    if (isEast(id)) {
+      layers.push({
+        y: 2 * y,
+        paint(ctx, t) {
+          const m = ctx.getTransform();
+          if (
+            (2 * x + w) * m.a + m.e < 0 ||
+            (2 * x - w) * m.a + m.e > ctx.canvas.width ||
+            2 * y * m.d + m.f < 0 ||
+            2 * (y - h) * m.d + m.f > ctx.canvas.height
+          )
+            return;
+          ctx.save();
+          ctx.scale(2, 2);
+          eastArt(ctx, id, x, y, w, h, t);
+          ctx.restore();
+        },
+      });
+      continue;
+    }
     c.save();
     if (id === 'forest') {
       for (let j = 0; j < 7; j++) {

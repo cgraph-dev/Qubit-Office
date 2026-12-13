@@ -150,7 +150,93 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     prop(item, x, y);
     if (!nature && !stone) prop(x === 62 ? 'floor_lamp' : 'plant_small', x + 27, y);
   }
-  if (theme === 'pier' || act === 'relay') {
+  if (id === 'airport') {
+    box(99, 5, 186, 67, '#6caccc');
+    r(101, 52, 182, 17, '#414858');
+    for (let j = 0; j < 10; j++) r(103 + 18 * j, 61, 9, 2, cream);
+    const plane = 140 + ((t * 18) % 100);
+    r(plane - 27, 39, 58, 8, cream);
+    disc(plane + 30, 43, 4, cream);
+    for (let j = 0; j < 9; j++) r(plane - 20 + j * 5, 41, 3, 2, ink);
+    line(plane - 23, 42, plane - 30, 29, pink, 6);
+    line(plane + 5, 45, plane - 12, 54, cream, 6);
+    for (let j = 0; j < 5; j++) r(110 + 40 * j, 6, 3, 63, ink);
+    box(100, 77, 184, 27, ink);
+    for (let j = 0; j < 28; j++) r(102 + j * 6, 80, 4, 19, '#63718b');
+    for (let j = 0; j < 4; j++) {
+      const u = 105 + ((j * 40 + t * 23) % 157);
+      box(u + 6, 76, 8, 8, ink);
+      box(u, 80, 20, 16, [pink, gold, mint, cream][j]);
+      r(u + 6, 81, 3, 14, ink);
+    }
+  } else if (id === 'base') {
+    box(107, 7, 170, 62, '#284744');
+    for (let j = 0; j < 13; j++) r(114 + j * 13, 10, 1, 55, '#44605b');
+    for (let j = 0; j < 6; j++) r(110, 12 + j * 10, 163, 1, '#44605b');
+    for (let j = 0; j < 7; j++) {
+      const x = 120 + 23 * j,
+        y = 38 + 15 * Math.sin(j * 3);
+      if (j) line(x - 23, 38 + 15 * Math.sin((j - 1) * 3), x, y, mint, 2);
+      disc(x, y, 3, Math.floor(t * 2) % 7 === j ? gold : cream);
+    }
+    for (let j = 0; j < 6; j++) {
+      const u = 111 + j * 28;
+      box(u, 78, 26, 24, '#97673f');
+      line(u + 3, 81, u + 22, 98, gold, 2);
+      line(u + 22, 81, u + 3, 98, gold, 2);
+    }
+  } else if (id === 'trailers') {
+    box(100, 5, 184, 68, '#f9b576');
+    disc(173, 32, 14, cream);
+    for (let j = 0; j < 26; j++) {
+      const u = 108 + j * 6,
+        v = 51 + 9 * Math.sin(j * 0.7);
+      r(u, v, 4, 70 - v, ink);
+      disc(u, v, 7, '#387568');
+    }
+    for (let j = 0; j < 10; j++) {
+      const u = 107 + j * 19,
+        v = 14 + Math.sin(j * 0.36) * 15;
+      line(u, v, u + 18, 14 + Math.sin((j + 1) * 0.36) * 15, ink);
+      disc(u, v, 3, Math.sin(t + j) > 0 ? gold : cream);
+    }
+    prop('coffee_table', 192, 102);
+    for (const x of [180, 202]) {
+      box(x, 82, 8, 10, cream);
+      for (let j = 0; j < 4; j++) disc(x + 4 + Math.sin(t * 3 + j), 80 - j * 3, 1.5, '#fffa');
+    }
+  } else if (id === 'borough' || id === 'redstreet') {
+    box(102, 6, 180, 102, '#221b40');
+    for (let j = 0; j < 11; j++) {
+      const u = 106 + 15 * j,
+        v = 22 + ((17 * j) % 35);
+      r(u, v, 14, 76 - v, '#53335a');
+      for (let k = v + 3; k < 70; k += 7) r(u + 4, k, 6, 3, (j + k) % 3 ? gold : pink);
+    }
+    if (id === 'borough') {
+      box(124, 67, 136, 35, ink);
+      for (const x of [151, 232]) {
+        disc(x, 84, 15, '#486478');
+        disc(x, 84, 6, gold);
+        disc(x + 10 * Math.cos(t * 4), 84 + 10 * Math.sin(t * 4), 2, cream);
+      }
+      for (let j = 0; j < 8; j++) {
+        const h = 11 + 10 * Math.sin(t * 5 + j);
+        r(174 + j * 5, 95 - h, 3, h, j % 2 ? mint : pink);
+      }
+    } else {
+      box(113, 64, 158, 36, '#733759');
+      for (let j = 0; j < 8; j++) box(123 + j * 18, 72, 13, 22, j % 2 ? cream : mint);
+      disc(192, 35, 23, ink);
+      disc(192, 35, 21, pink);
+      disc(192, 35, 19, ink);
+      c.fillStyle = cream;
+      c.font = 'bold 15px monospace';
+      c.textAlign = 'center';
+      c.fillText('18+', 192, 40);
+      for (let j = 0; j < 14; j++) disc(114 + j * 12, 12, 2, Math.sin(t * 3 + j) > 0 ? pink : gold);
+    }
+  } else if (theme === 'pier' || act === 'relay') {
     r(0, 0, 384, 122, '#148bb1');
     tide(c, 384, 122, t);
     if (act !== 'relay') pixelClip(c, 'fish', 66, 66, t, 0.8);
@@ -182,7 +268,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         i % 3 ? gold : '#ff6739',
       );
     if (active) person(2, 192, 95, act === 'story' ? 'talk' : 'cheer');
-    if (active && act !== 'story') impact(c,192,60,t%2,.6);
+    if (active && act !== 'story') impact(c, 192, 60, t % 2, 0.6);
   } else if (stone) {
     pixelClip(c, 'bat', 55, 37, t, 0.8);
     pixelClip(c, 'slime', 312, 124, t, 0.75);
@@ -240,23 +326,40 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           r(192 + d * (64 - i * 0.75) - i * 0.35, 14 + i, 2 + i * 0.7, 1, '#ffec992b');
       for (let j = 0; j < 19; j++) disc(102 + j * 10, 102, 2, j % 2 ? gold : cream);
       const x = 192 + (active ? 25 * Math.sin(t * 3) : 0);
-      person(
-        2,
-        x,
-        89 + (active ? Math.sin(t * 6) * 3 : 0),
-        active ? (['stretch', 'raise_hand', 'cheer', 'talk'] as const)[Math.floor(t * 3) % 4] : 'stand',
-      );
-      if (id === 'cabaret')
-        for (const d of [-1, 1])
-          for (let j = 0; j < 6; j++)
-            line(
-              x + d * 5,
-              78,
-              x + d * (10 + j * 2),
-              66 + j * 3 + (active ? Math.sin(t * 7) * 6 : 0),
-              j % 2 ? pink : gold,
-              3,
-            );
+      if (id === 'cabaret') {
+        // Adult stage silhouette with long gloves, a removable evening gown and fan choreography.
+        const sway = active ? Math.sin(t * 4) : 0,
+          hip = x + sway * 5;
+        const skin = '#e4a080';
+        disc(x - 3, 35, 9, ink);
+        disc(x, 34, 5, skin);
+        line(x, 38, x, 46, skin, 4);
+        for (const d of [-1, 1]) {
+          const ankle = hip + d * 9 + sway * 5,
+            knee = hip + d * 5 - sway * 3;
+          line(hip + d * 3, 64, knee, 78, skin, 6);
+          line(knee, 78, ankle, 96, skin, 4);
+          line(ankle, 96, ankle + d * 5, 97, ink, 3);
+          const hand = x + d * 21,
+            high = 40 + d * 15 * sway;
+          line(x + d * 5, 44, x + d * 14, 55, skin, 4);
+          line(x + d * 14, 55, hand, high, ink, 4);
+          for (let j = 0; j < 10; j++)
+            line(hand, high, hand + d * (5 + j * 1.6), high - 17 + j * 2, j % 2 ? pink : gold, 2);
+        }
+        line(x, 45, hip, 65, skin, 10);
+        line(x - 7, 46, x + 7, 46, ink, 6);
+        line(hip - 6, 64, hip + 6, 64, ink, 6);
+        const hem = active ? Math.max(0, 1 - p * 2) : 1;
+        for (let j = 0; j < 28 * hem; j++)
+          r(hip - 8 - j * 0.35, 65 + j, 16 + j * 0.7, 1, j % 5 ? pink : '#b22b58');
+      } else
+        person(
+          2,
+          x,
+          89 + (active ? Math.sin(t * 6) * 3 : 0),
+          active ? (['stretch', 'raise_hand', 'cheer', 'talk'] as const)[Math.floor(t * 3) % 4] : 'stand',
+        );
     }
   } else if (theme === 'safe') {
     box(132, 9, 120, 94, '#64728d');

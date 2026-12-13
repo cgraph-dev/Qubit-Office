@@ -180,6 +180,20 @@ function openHarbor(ctx: UiContext) {
         cue = choices[(choices.indexOf(cue) + 1) % choices.length];
         start = now;
       }
+      const message =
+        venue === 'cabaret'
+          ? cue[4] === 'dance'
+            ? tr('O ingresso paga pelo show. Não toque na artista nem a filme sem permissão.')
+            : tr('Insistir em sexo depois de uma recusa é assédio. Respeite o não e dê espaço.')
+          : venue === 'redstreet'
+            ? cue[4] === 'talk'
+              ? tr('Pagar por sexo não compra consentimento. Qualquer pessoa pode parar a qualquer momento.')
+              : tr(
+                  'Alguém retém seus documentos ou ameaça você para obrigar você a fazer sexo? Procure apoio em segurança.',
+                )
+            : '';
+      if (insight.textContent !== message) insight.textContent = message;
+      insight.hidden = !message;
       for (const b of options.children) b.setAttribute('aria-pressed', String(b.textContent === cue[5]));
       challenge.hidden = !['cave', 'dungeon', 'pool', 'marina', 'beach', 'arcade'].includes(venue);
       const seconds = (now - challengeStart) / 1000;
@@ -236,7 +250,23 @@ function openHarbor(ctx: UiContext) {
   const local = group(dialog, 'div');
   local.className = 'town-play';
   dialog.insertBefore(local, stage);
-  local.append(stage, foot);
+  const insight = group(local, 'p');
+  insight.className = 'town-awareness';
+  local.append(stage, insight, foot);
+  const notice = document.createElement('dialog');
+  notice.className = 'town-advisory';
+  const topic = group(notice, 'strong');
+  topic.id = 'town-age-title';
+  notice.setAttribute('aria-labelledby', topic.id);
+  group(notice, 'p').textContent = tr(
+    'Apenas para adultos. Estas cenas abordam striptease, prostituição, assédio e exploração sexual.',
+  );
+  const leave = button(notice, tr('Voltar'), () => notice.close());
+  leave.autofocus = true;
+  const confirmAge = button(notice, tr('Tenho 18 anos ou mais'), () => {});
+  notice.onkeydown = (e) => e.stopPropagation();
+  ctx.root.append(notice);
+
   let focus: HTMLButtonElement | undefined;
   const back = button(header, '← ' + tr('Voltar à cidade'), overview);
   back.dataset.cityBack = '';
@@ -303,6 +333,7 @@ function openHarbor(ctx: UiContext) {
     work.hide();
     score = -1;
     challenge.hidden = true;
+    insight.hidden = true;
     cue = undefined;
     options.hidden = true;
     action.hidden = false;
@@ -334,6 +365,18 @@ function openHarbor(ctx: UiContext) {
     }
   }
   function visit(id: string, name: string, office = false) {
+    if ((id === 'cabaret' || id === 'redstreet') && !(office && venue === id && !local.hidden)) {
+      topic.textContent = name;
+      confirmAge.onclick = () => {
+        notice.close();
+        enterSite(id, name, office);
+      };
+      notice.showModal();
+      return;
+    }
+    enterSite(id, name, office);
+  }
+  function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
       ({ map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check, id === 'classic'));
@@ -454,6 +497,7 @@ function openHarbor(ctx: UiContext) {
     dispose();
     skyline.hide();
     battle.dispose();
+    notice.remove();
     dialog.remove();
     if (enteringBlock) officeBlock(ctx, () => openHarbor(ctx));
   };

@@ -374,3 +374,6 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   motion(c, id, t);
   c.restore();
 }
+
+const easternSites = new Set(['airport', 'base', 'trailers', 'borough', 'redstreet']);
+export const isEast = (id: string) => easternSites.has(id);
