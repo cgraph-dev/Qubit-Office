@@ -1,3 +1,5 @@
+import { excursion } from './excursions';
+import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
 import { rally } from './rally';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -352,6 +354,17 @@ export function cityMap(
   ];
   const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
   if (!classic) rides.stops(world, layers, width, height);
+  const outings = document.createElement('optgroup');
+  outings.hidden = true;
+  if (!classic) {
+    outings.append(new Option(tr('Sentar-se'), 'agent/sit'));
+    for (const [kind, label] of rides.modes) outings.append(new Option(label, 'agent/' + kind));
+    for (const [id, label] of landmarks()) {
+      if (!['tower', 'redstreet', 'cabaret', 'vice'].includes(id))
+        outings.append(new Option(label, 'visit/' + id));
+    }
+    transit.insertBefore(outings, transit.querySelector('optgroup'));
+  }
   const rail = document.createElement('optgroup');
   rail.label = tr('Metrô');
   transit.append(rail);
@@ -365,7 +378,41 @@ export function cityMap(
     }
     if (!transit.value) return;
     ctx.citySound?.('elevator');
-    if (!rides.choose(transit.value)) subway.ride(Number(transit.value));
+    if (transit.value.includes('/')) {
+      const [action, value] = transit.value.split('/');
+      const p = crowd.get(follow.value);
+      if (p) {
+        const service = services.find((kind) => kind === value);
+        const plan = action === 'agent' && service ? planRide(p, service) : undefined;
+        const target = plan?.destination ?? value;
+        if ((lots[target] || value === 'sit') && !rides.passengers.has(follow.value)) {
+          for (const [site, game] of playing) {
+            if (game.partner === follow.value) game.partner = undefined;
+            if (game.id === follow.value) {
+              if (game.partner) {
+                game.id = game.partner;
+                game.partner = undefined;
+              } else playing.delete(site);
+            }
+          }
+          p.inside = '';
+          p.reservation = undefined;
+          p.seated = false;
+          if (value === 'sit') {
+            p.pause = clock;
+            reserve(p);
+          } else {
+            const [x, y] = plan ? platform(plan) : lots[target];
+            const ax = p.route[0] ?? p.x,
+              ay = p.route[1] ?? p.y;
+            p.route = [ax, ay, ...directions(ax, ay, x, y)];
+            p.pause = clock;
+            p.destination = plan ? '' : target;
+            if (plan) rides.passengers.set(follow.value, plan);
+          }
+        }
+      }
+    } else if (!rides.choose(transit.value)) subway.ride(Number(transit.value));
     transit.selectedIndex = 0;
   };
   const climate = document.createElement('select');
@@ -475,6 +522,7 @@ export function cityMap(
       inside: '',
       entered: 0,
       visits: 0,
+      rides: 0,
       reservation: undefined as Reservation | undefined,
       seated: false,
     };
@@ -579,6 +627,16 @@ export function cityMap(
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   // Never send an idle colleague to an adult situation without an explicit visit.
   const destinations = Object.entries(lots).filter(([id]) => !['redstreet', 'cabaret', 'vice'].includes(id));
+  function planRide(p: ReturnType<typeof walker>, service: Journey['service']): Journey {
+    const line = p.rides++ % 2;
+    const reverse = p.x > 3616;
+    return {
+      service,
+      line,
+      reverse,
+      destination: line ? (reverse ? 'borough' : 'island') : reverse ? 'airport' : 'base',
+    };
+  }
   function reserve(p: ReturnType<typeof walker>) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
     const spot = chooseBench(benches, reserved, seat, (p.seed + p.visits) >>> 0);
@@ -586,10 +644,12 @@ export function cityMap(
     const [x, y] = spot.bench;
     const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8));
     if (!stop) return false;
-    const path = directions(p.x, p.y, stop.x * 8, stop.y * 8);
-    if (!path.length && (p.x !== stop.x * 8 || p.y !== stop.y * 8)) return false;
+    const ax = p.route[0] ?? p.x,
+      ay = p.route[1] ?? p.y;
+    const path = directions(ax, ay, stop.x * 8, stop.y * 8);
+    if (!path.length && (ax !== stop.x * 8 || ay !== stop.y * 8)) return false;
     p.reservation = spot;
-    p.route = path;
+    p.route = p.route.length ? [ax, ay, ...path] : path;
     p.destination = '';
     p.visits++;
     return true;
@@ -634,7 +694,11 @@ export function cityMap(
           (a) => a.status === 'idle' && !a.background && !ctx.dismissed.has(a.id),
         ) ?? []);
     const idle = new Map(agents.map((a) => [a.id, a]));
-    for (const id of crowd.keys()) if (!idle.has(id)) crowd.delete(id);
+    for (const id of crowd.keys())
+      if (!idle.has(id)) {
+        crowd.delete(id);
+        rides.passengers.delete(id);
+      }
     for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(homeX, homeY, a.seed));
     const rosterChanged =
       follow.options.length !== agents.length + 1 ||
@@ -647,6 +711,38 @@ export function cityMap(
       for (const a of agents) follow.add(new Option(a.name, a.id));
       follow.value = idle.has(selected) ? selected : '';
       follow.hidden = !agents.length;
+    }
+    const followed = idle.get(follow.value);
+    if (outings.hidden === !!followed) outings.hidden = !followed;
+    if (followed && outings.label !== followed.name) outings.label = followed.name;
+    const underway = rides.passengers.has(follow.value);
+    if (outings.disabled !== underway) outings.disabled = underway;
+    for (const [id, j] of rides.passengers) {
+      const p = crowd.get(id)!;
+      if (p.route.length) continue;
+      if (j.departure === undefined) {
+        reserveDeparture(j, clock, rides.passengers.values());
+        const platformSeat = stopBenches.find(([x, y]) => x + 6 === p.x && y === p.y);
+        if (platformSeat) {
+          const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
+          p.reservation = chooseBench([platformSeat], reserved, seat, 0);
+          p.seated = !!p.reservation;
+        }
+      }
+      const phase = journeyPhase(j, clock);
+      if (phase === 'riding') {
+        p.reservation = undefined;
+        p.seated = false;
+        const vehicle = vehicleAt(j.line, clock);
+        p.x = vehicle.x;
+        p.y = vehicle.y;
+      } else if (phase === 'arrived') {
+        [p.x, p.y] = platform(j, true);
+        const [tx, ty] = lots[j.destination];
+        p.route = directions(p.x, p.y, tx, ty);
+        p.destination = j.destination;
+        rides.passengers.delete(id);
+      }
     }
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
@@ -673,7 +769,8 @@ export function cityMap(
         if (arrived.length)
           playing.set(sport, {
             id: arrived[0].id,
-            partner: stands || seating || sport === 'beach' || sport === 'pingpong' ? arrived[1]?.id : undefined,
+            partner:
+              stands || seating || sport === 'beach' || sport === 'pingpong' ? arrived[1]?.id : undefined,
             bench: seating || stands ? nextSeat++ : undefined,
             start: clock,
           });
@@ -803,32 +900,56 @@ export function cityMap(
         })
       )
         continue;
+      const trip = rides.passengers.get(id);
+      const phase = trip && journeyPhase(trip, clock);
+      const mode = trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
+      if (phase === 'riding') {
+        foreground(p.y);
+        const label = idle.get(id)!.name + ' · ' + mode;
+        c.save();
+        c.font = 'bold 11px system-ui';
+        c.textAlign = 'center';
+        const w = c.measureText(label).width + 10;
+        c.fillStyle = '#132741';
+        c.fillRect(p.x - w / 2, p.y - 41, w, 16);
+        c.fillStyle = '#ffdc85';
+        c.fillText(label, p.x, p.y - 29);
+        c.restore();
+        continue;
+      }
       if (!p.route.length && p.destination && !activities.includes(p.destination)) {
         p.entered = clock;
         p.inside = p.destination;
         p.destination = '';
         p.pause = clock + 8 + ((p.seed >>> 0) % 6);
       }
+      const outing =
+        !classic && p.inside && idle.has(id) && clock < p.pause
+          ? excursion(p.inside, clock - p.entered, p.pause - clock)
+          : undefined;
       let entry = 0;
       if (p.inside && clock < p.pause) {
         entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
         p.dir = clock - p.entered < 0.5 ? 'up' : 'down';
         foreground(p.y);
-        c.fillStyle = '#ffe18c';
-        c.fillRect(p.x - 5, p.y - 14, 10, 14);
-        c.fillStyle = '#fff9ce88';
-        c.fillRect(p.x - 7, p.y, 14, 2 + Math.sin(clock * 4));
+        if (!outing) {
+          c.fillStyle = '#ffe18c';
+          c.fillRect(p.x - 5, p.y - 14, 10, 14);
+          c.fillStyle = '#fff9ce88';
+          c.fillRect(p.x - 7, p.y, 14, 2 + Math.sin(clock * 4));
+        }
         if (entry >= 1) {
           const visitor = idle.get(id);
           if (visitor) {
             const b = buttons.find((b) => b.dataset.place === p.inside);
             if (b && b.dataset.visitor !== visitor.name) b.dataset.visitor = visitor.name;
           }
-          continue;
+          if (!outing) continue;
         }
+        if (outing) entry = 0;
       } else p.inside = '';
       foreground(p.y);
-      if (p.reservation && !p.route.length) {
+      if (!trip && p.reservation && !p.route.length) {
         if (!p.seated) {
           p.seated = true;
           p.pause = clock + idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000;
@@ -844,6 +965,7 @@ export function cityMap(
       }
       if (
         p !== me &&
+        !trip &&
         !p.route.length &&
         clock >= p.pause &&
         !(p.visits % 3 === 1 && idle.has(id) && reserve(p))
@@ -857,13 +979,22 @@ export function cityMap(
         const [target, [x, y]] = first
           ? ([outing, lots[outing]] as const)
           : destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
-        p.visits++;
-        p.route = directions(p.x, p.y, x, y);
-        p.destination = p.route.length && target !== 'tower' ? target : '';
-        p.pause =
-          clock +
-          p.route.length * 0.12 +
-          (idle.has(id) ? idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000 : 2);
+        if (!classic && index >= 0 && p.visits % 3 === 2) {
+          const j = planRide(p, services[((p.seed >>> 0) + p.rides) % services.length]);
+          rides.passengers.set(id, j);
+          p.route = directions(p.x, p.y, ...platform(j));
+          p.destination = '';
+          p.visits++;
+          p.pause = clock;
+        } else {
+          p.visits++;
+          p.route = directions(p.x, p.y, x, y);
+          p.destination = p.route.length && target !== 'tower' ? target : '';
+          p.pause =
+            clock +
+            p.route.length * 0.12 +
+            (idle.has(id) ? idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000 : 2);
+        }
       }
       p.walk = false;
       if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p))) {
@@ -897,17 +1028,20 @@ export function cityMap(
       const speaking = chatting && spot.side === (Math.floor(clock / 1.6) % 2 ? 1 : -1);
       const sprite = characterSprite({
         appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
-        dir: chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir,
+        held: outing?.held,
+        dir: outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting,
-        pose: speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand',
+        pose: outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: Math.floor(clock * (p.walk ? 9 : 2)),
       });
-      const x = resting ? resting[0] + (spot?.side ?? 0) * 8 : Math.round(p.x),
-        y = resting?.[1] ?? Math.round(p.y - entry * 10);
+      const x = resting
+          ? resting[0] + (spot?.side ?? 0) * 8
+          : Math.round(p.x + (outing?.x ?? 0) + (phase === 'waiting' ? 19 : 0)),
+        y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? 0) - entry * 10);
       c.save();
       c.globalAlpha = 1 - entry;
       {
-        const size = resting ? Math.min(actorScale(), classic ? 1 : streetScale) : actorScale();
+        const size = resting || outing ? Math.min(actorScale(), classic ? 1 : streetScale) : actorScale();
         c.translate(x, y);
         c.scale(size, size);
         c.translate(-x, -y);
@@ -931,12 +1065,13 @@ export function cityMap(
         c.translate(-x, 27 - y);
         c.font = 'bold 11px system-ui';
         c.textAlign = 'center';
-        const w = c.measureText(a.name).width + 8;
+        const label = mode ? a.name + ' · ' + mode : a.name;
+        const w = c.measureText(label).width + 8;
         if (chatting) c.translate(spot.side * Math.max(0, w / 2 - 7), 0);
         c.fillStyle = '#16253f';
         c.fillRect(x - w / 2, y - 39, w, 14);
         c.fillStyle = speaking ? '#ffd777' : '#8cffe7';
-        c.fillText(a.name, x, y - 28);
+        c.fillText(label, x, y - 28);
       }
       if (p === me) {
         c.fillStyle = '#ffcb48';

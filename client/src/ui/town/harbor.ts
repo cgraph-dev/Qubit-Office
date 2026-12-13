@@ -23,8 +23,8 @@ const doors: Record<string, [number, number, number, number]> = {
   theatre: [256, 252, 183, 101],
   station: [108, 292, 100, 55],
   cafe: [372, 448, 65, 98],
-  court: [224, 472, 75, 64],
-  football: [636, 116, 64, 76],
+  court: [224, 472, 80, 64],
+  football: [636, 116, 86, 76],
   school: [556, 108, 74, 74],
   cinema: [856, 532, 54, 77],
   vice: [1664, 732, 136, 94],
@@ -69,7 +69,7 @@ export const lots: typeof doors = Object.fromEntries(
 );
 export const benches = [
   [344, 552],
-  [528, 816],
+  [536, 816],
   [1144, 808],
   [1600, 568],
   [1336, 1200],

@@ -1,3 +1,4 @@
+import { lines, vehicleAt, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
 import { carSprite } from '../../world/render/props';
 import type { StreetLayer } from './frontage';
@@ -7,7 +8,7 @@ type C = CanvasRenderingContext2D;
 
 // Shelter seats share their anchors with the pedestrian reservation system.
 const shelters = [
-  [1752, 148],
+  [1720, 148],
   [1680, 344],
   [1932, 344],
   [1728, 576],
@@ -155,6 +156,7 @@ export function roadTransit(
     return true;
   }
 
+  const passengers = new Map<string, Journey>();
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     // Airport, trailer park, east precinct and the southern boulevard.
     for (const [x, y] of shelters) {
@@ -171,23 +173,21 @@ export function roadTransit(
       stop.onclick = () => choose('bus');
       world.append(stop);
     }
-    for (const [from, to, y] of [
-      [1680, 1932, 368],
-      [1728, 1868, 600],
-    ]) {
+    lines.forEach(({ road }, line) => {
       layers.push({
-        y: y * 2,
+        y: road * 2,
         paint(c, t) {
-          const cycle = (t + y) % 20;
-          const leg = cycle % 10;
-          const u = (1 - Math.cos(Math.min(1, leg / 8) * Math.PI)) / 2;
-          const x = Math.round(2 * (from + (to - from) * (cycle < 10 ? u : 1 - u)));
-          const sprite = carSprite('bus', 3, cycle >= 10, Math.floor(x / 3));
-          c.drawImage(sprite.canvas, x - sprite.ax, y * 2 - sprite.ay + 6);
+          const { x, y, reverse, departure } = vehicleAt(line, t);
+          let kind: Journey['service'] = 'bus';
+          for (const j of passengers.values()) {
+            if (j.line === line && j.departure === departure) kind = j.service;
+          }
+          const sprite = carSprite(kind, modes.find((m) => m[0] === kind)![2], reverse, Math.floor(x / 3));
+          c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay + 6);
         },
       });
-    }
+    });
     layers.sort((a, b) => a.y - b.y);
   }
-  return { choose, stops };
+  return { choose, stops, passengers, modes };
 }
