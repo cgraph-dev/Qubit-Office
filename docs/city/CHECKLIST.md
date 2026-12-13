@@ -1,5 +1,11 @@
 # Qubit City • implementation checklist
 
+- [x] Give all 49 harbor sites an outdoor action. Forty use local routes or frontage stops, nine use the existing sports and recreation scenes. Test every pavement stop and both directions of the six recessed approaches in `client/src/ui/town/excursions.test.ts`.
+- [x] Separate yard visits, room occupancy and departure. Keep ambient pedestrians separate from agent rosters. Exercise one mock agent from arrival through the trailer park, room and exit in `node scripts/check-city-tour.cjs`. Check the adult advisory and return to HQ.
+- [x] Add an eleven-stop camera tour to the browser demo and a manual tour control to Settings demo mode. Keep it off in live-only mode and under reduced motion.
+- [x] Enlarge 21 footprints, extend front walks and check 5,352 walking cells across 19 paths in `node scripts/check-city-geography.cjs`. Review the harbor at overview and street zoom. Differentiate the bank, exchange, brokerage, station, prison, fire station and depot.
+- [ ] Check simultaneous visitors, manual redirects and busy-agent interruptions at every yard. The six private approaches use authored waypoints. Arbitrary movement on private ground and reservations for every fixture remain open.
+
 - [x] Animate the outer forest at the trunk and share wind and snow with the inner streets. A Chromium overview sample observed changing wind transforms at all 3,237 sampled headland anchors.
 - [x] Separate Billionaire Island from the shore. Connect the mansion gate, both yacht landings and the cargo piers to HQ on the walking grid. Check the hull around both turns over a 32-second cycle in `node scripts/check-city-geography.cjs`.
 - [x] Replace diagonal silhouette extrusion with roof planes, trim, cast shade and aligned steps. Rework the suburban house, estate, port and waterfront camera framing. The geography check covers 49 sites and 5,048 walkable cells.

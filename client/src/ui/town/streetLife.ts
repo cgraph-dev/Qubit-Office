@@ -1,0 +1,128 @@
+import { frontageStop } from './excursions';
+
+// Coordinates in doubled city units, origin at the step. Keep fixtures to
+// the side of the errand stop, leaving the full centre of the pavement free.
+export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w: number, h: number) {
+  const dx = frontageStop(id);
+  if (!dx) return;
+  const ink = '#282638',
+    gold = '#ffd483',
+    white = '#ffefc4';
+  const r = (x: number, y: number, a: number, b: number, col: string) => {
+    c.fillStyle = col;
+    c.fillRect(x, y, a, b);
+  };
+  const rect = (x: number, y: number, a: number, b: number, col: string) => {
+    r(x, y, a, b, ink);
+    r(x + 1, y + 1, a - 2, b - 2, col);
+    r(x + 1, y + 1, a - 2, 1, '#ffffff82');
+  };
+  c.save();
+  c.translate(dx + Math.sign(dx) * Math.min(14, w - 45), -1);
+  r(-7, -3, 17, 3, '#21152f66');
+  if (['cafe', 'market', 'restaurant', 'cinema'].includes(id)) {
+    const col = id === 'market' ? '#338165' : '#c2463e';
+    rect(-9, -12, 18, 10, col);
+    for (const a of [-7, 5]) {
+      rect(a, -5, 4, 5, '#988478');
+      r(a, -25, 2, 14, ink);
+    }
+    for (let j = 0; j < 7; j++) {
+      r(-10.5 + j * 3, -25, 3, 7, j % 2 ? white : col);
+      r(-10.5 + j * 3, -24, 3, 2, '#ffecb24d');
+    }
+    r(-10, -13, 20, 2, '#dda15f');
+    for (let i = 0; i < 4; i++) r(-6 + i * 3, -16 + (i % 2), 3, 3, i % 2 ? gold : white);
+    if (id !== 'market')
+      for (let i = 0; i < 3; i++) {
+        const a = (t + i / 3) % 1;
+        r(1 + Math.sin(a * 7) * 2, -16 - a * 7, 2, 2, '#fffeedbe');
+      }
+  } else if (['bank', 'exchange', 'tech', 'brokerage', 'arcade', 'studio', 'station', 'tower'].includes(id)) {
+    rect(-8, -22, 16, 21, '#495976');
+    rect(-7, -20, 14, 10, '#14283e');
+    for (let j = 0; j < 5; j++) {
+      const a = 2 + Math.floor(2 + 2 * Math.sin(t * 2 + j * 4));
+      r(-5 + 2 * j, -12 - a, 1.5, a, j % 3 ? '#5df6cb' : '#ffb070');
+    }
+    r(-4, -8, 8, 2, white);
+    r(3, -5, 2, 1, Math.sin(t * 6) > 0 ? '#84ffd5' : ink);
+  } else if (['castle', 'dungeon', 'cave'].includes(id)) {
+    rect(-5, -6, 10, 6, '#846289');
+    rect(-3, -16, 6, 12, '#78688b');
+    rect(-6, -18, 12, 4, '#aea5b2');
+    for (let i = 0; i < 5; i++) {
+      const p = (t * 1.25 + i / 5) % 1;
+      r(-2 + Math.sin(p * 6) * 2, -19 - p * 9, 4 - p * 3, 5 - 3 * p, p < 0.6 ? '#8a6bfd' : '#bcfff5');
+    }
+  } else if (['hotel', 'depot', 'suburb'].includes(id)) {
+    for (const x of [-9, 3]) rect(x, -10, 10, 10, '#ba814e');
+    rect(-5, -19, 11, 10, '#ecbc79');
+    r(-1, -18, 3, 8, white);
+  } else {
+    r(-6, -17, 2, 17, ink);
+    r(4, -17, 2, 17, ink);
+    rect(-8, -21, 16, 16, '#ab6c42');
+    r(-6, -19, 12, 12, white);
+    for (let j = 0; j < 3; j++) r(-4, -16 + j * 3, 8 - j, 1, j ? '#656075' : '#ae4143');
+    r(-9, -22, 18, 3, '#3a5265');
+  }
+  c.restore();
+  if (id === 'fire' || id === 'depot') {
+    c.save();
+    c.translate(-w, -h * 2);
+    c.scale(w / 50, h / 50);
+    const fire = id === 'fire';
+    for (const x of [7, 74]) {
+      const phase = t * 0.63 + (x === 7 ? 0 : Math.PI);
+      const lift = Math.max(0, Math.min(1, 1.5 * Math.cos(phase) + 0.35));
+      if (!lift) continue;
+      c.save();
+      c.beginPath();
+      c.rect(x, 48, 19, 42);
+      c.clip();
+      r(x, 48, 19, 42, '#222038');
+      for (let j = 0; j < 3; j++) r(x + 3 + j * 5, 51, 3, 0.9, white);
+      const y = 68 + lift * 3;
+      for (const k of [1, 14]) rect(x + k, y + 12, 4, 8, '#3b3e50');
+      rect(x + 1, y, 17, 17, fire ? '#cf4139' : '#328d99');
+      rect(x + 2, y + 2, 15, 7, '#4279a2');
+      r(x + 3, y + 3, 13, 1.5, '#a4e0ff');
+      r(x + 9, y + 3, 1, 5, ink);
+      r(x + 6, y + 11, 7, 3, ink);
+      rect(x, y + 15, 19, 3, '#aca8b6');
+      for (const k of [2, 14]) {
+        r(x + k, y + 11, 3, 2, white);
+        if (fire) rect(x + k, y - 3, 4, 4, Math.sin(t * 5 + k) > 0 ? gold : '#f55543');
+      }
+      const bottom = 89 - 36 * lift;
+      r(x, 47, 19, bottom - 47, '#646775');
+      for (let j = bottom - 5; j > 44; j -= 5) rect(x, j, 19, 5, '#a29fa6');
+      r(x, bottom - 1, 19, 1, gold);
+      c.restore();
+    }
+    c.restore();
+  }
+  if (id === 'castle') {
+    // Bats leave the belfry and wheel around the two outer turrets.
+    for (let i = 0; i < 3; i++) {
+      const u = t * 1.3 + i * 2,
+        x = Math.sin(u) * w * 0.73,
+        y = -1.63 * h + Math.sin(u * 2) * h * 0.19;
+      r(x - 2, y - 2, 5, 4, ink);
+      for (const d of [-1, 1])
+        for (let j = 0; j < 6; j++)
+          r(x + d * (2 + j), y - 2 + j * Math.sin(u * 8) * 0.8, 2, 3 - j * 0.26, ink);
+    }
+  } else if (['hall', 'school', 'hotel', 'police', 'theatre', 'tower', 'fire', 'hospital'].includes(id)) {
+    // Cloth follows the wind from the wall bracket, with a fixed hoist.
+    const pole = w * 0.79;
+    r(pole, -h * 1.45, 2, h * 0.54, ink);
+    r(pole - 1, -h * 1.45, 4, 4, gold);
+    for (let j = 0; j < 13; j++) {
+      const y = -h * 1.45 + 5 + Math.sin(t * 3 - j * 0.44 + w) * j * 0.2;
+      r(pole + 2 + j, y, 1, 21, id === 'hospital' || id === 'fire' ? '#ad3945' : '#214576');
+      r(pole + 2 + j, y + 16, 1, 3, gold);
+    }
+  }
+}

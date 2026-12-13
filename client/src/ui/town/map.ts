@@ -3,7 +3,7 @@ import { queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
-import { excursion } from './excursions';
+import { approach, approachTime, localVisit, outdoorDuration, hasExcursion } from './excursions';
 import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
 import { rally } from './rally';
 import { seat as plazaSeat } from './horticulture';
@@ -394,8 +394,7 @@ export function cityMap(
     outings.append(ridgeOption, birdsOption);
     for (const [kind, label] of rides.modes) outings.append(new Option(label, 'agent/' + kind));
     for (const [id, label] of landmarks()) {
-      if (!['tower', 'redstreet', 'cabaret', 'vice'].includes(id))
-        outings.append(new Option(label, 'visit/' + id));
+      if (!['redstreet', 'cabaret', 'vice'].includes(id)) outings.append(new Option(label, 'visit/' + id));
     }
     transit.insertBefore(outings, transit.querySelector('optgroup'));
   }
@@ -437,6 +436,8 @@ export function cityMap(
             }
           }
           p.inside = '';
+          p.outside = '';
+          p.exiting = false;
           p.reservation = undefined;
           p.seated = false;
           if (value === 'sit' || reservedSeats) {
@@ -570,6 +571,8 @@ export function cityMap(
       pause: 0,
       walk: false,
       destination: '',
+      outside: '',
+      exiting: false,
       inside: '',
       entered: 0,
       visits: 0,
@@ -579,6 +582,12 @@ export function cityMap(
       seated: false,
       satAt: 0,
     };
+  }
+  function localPosition(p: ReturnType<typeof walker>) {
+    if (!p.outside) return;
+    const elapsed = clock - p.entered;
+    if (p.exiting) return approach(p.outside, elapsed, true);
+    return localVisit(p.outside, elapsed);
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
@@ -621,8 +630,9 @@ export function cityMap(
         y = (e.clientY - bounds.top) / scale;
       for (const [id, a] of crowd) {
         const spot = a.seated ? a.reservation : undefined;
-        const u = spot ? spot.bench[0] + spot.side * 8 : a.x,
-          v = spot?.bench[1] ?? a.y;
+        const local = localPosition(a);
+        const u = spot ? spot.bench[0] + spot.side * 8 : a.x + (local ? local.x : 0),
+          v = spot?.bench[1] ?? a.y + (local ? local.y : 0);
         if (
           !a.inside &&
           Math.abs(u - x) < (spot ? 8 : 11 * streetScale) &&
@@ -680,6 +690,67 @@ export function cityMap(
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   // Never send an idle colleague to an adult situation without an explicit visit.
   const destinations = Object.entries(lots).filter(([id]) => !['redstreet', 'cabaret', 'vice'].includes(id));
+  // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
+  const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
+  const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
+  const demo = demoEnabled();
+  const autoStart =
+    demo &&
+    ctx.store.mock &&
+    !saved &&
+    (location.search === '?mock=1' || new URLSearchParams(location.search).get('city') === 'demo');
+  let touring = autoStart && !quiet.checked;
+  let demoArrivals = 0;
+  let nextStop = 0,
+    stopIndex = 0;
+  const circuit = [
+    'square',
+    'trailers',
+    'base',
+    'castle',
+    'cemetery',
+    'island',
+    'market',
+    'hall',
+    'airport',
+    'forest',
+    'tower',
+  ];
+  const tour = !classic
+    ? control(tr('Passeio pela cidade'), () => {
+        touring = !touring;
+        if (touring) {
+          follow.value = '';
+          nextStop = 0;
+        }
+        tour?.setAttribute('aria-pressed', String(touring));
+      })
+    : undefined;
+  if (tour) {
+    tour.dataset.cityTour = '';
+    tour.hidden = !demo;
+    tour.disabled = quiet.checked;
+    tour.setAttribute('aria-pressed', String(touring));
+    const interrupt = (e: Event) => {
+      if (!touring || e.target === tour) return;
+      touring = false;
+      tour.setAttribute('aria-pressed', 'false');
+    };
+    for (const event of ['pointerdown', 'wheel', 'keydown', 'change', 'click'])
+      map.addEventListener(event, interrupt, true);
+  }
+  function showDistrict(id: string) {
+    const [x, y, w, h] = lots[id];
+    const a = map.clientWidth,
+      b = map.clientHeight - tools.offsetHeight - 6;
+    if (a <= 0 || b <= 0) return;
+    frameTower = false;
+    const fit = Math.min(a / extentW, b / extentH);
+    zoom = Math.max(1, Math.min(48, a / (w + 120) / fit, b / (h + 104) / fit, 3.8 / fit));
+    cx = x;
+    cy = y - h / 2 + 12;
+    camera();
+  }
   function planRide(p: ReturnType<typeof walker>, service: Journey['service']): Journey {
     const line = p.rides++ % 2;
     const reverse = p.x > 3616;
@@ -714,6 +785,28 @@ export function cityMap(
     const dt = Math.min(0.09, (now - last) / 1000);
     last = now;
     if (!quiet.checked) clock += dt;
+    if (tour) {
+      const enabled = demoEnabled();
+      const disabled = quiet.checked || !enabled;
+      if (tour.hidden === enabled) tour.hidden = !enabled;
+      if (tour.disabled !== disabled) tour.disabled = disabled;
+      if (disabled && touring) {
+        touring = false;
+        tour.setAttribute('aria-pressed', 'false');
+      }
+    }
+    if (touring && clock >= nextStop) {
+      // After the opening circuit, prefer an actual outing over an empty stop.
+      const planned = circuit[stopIndex % circuit.length];
+      const active = [...crowd.values(), ...people.values()].filter(
+        (p) => p.outside && !p.exiting && !['vice', 'redstreet', 'cabaret'].includes(p.outside),
+      );
+      const site =
+        stopIndex < circuit.length || !active.length ? planned : active[stopIndex % active.length].outside;
+      showDistrict(site);
+      stopIndex++;
+      nextStop = clock + 10;
+    }
     if (!classic) c.imageSmoothingEnabled = scale < 1;
     dirty = false;
     c.save();
@@ -757,7 +850,10 @@ export function cityMap(
     let slot = 0;
     for (const a of agents)
       if (!crowd.has(a.id)) {
-        const entrant = walker(homeX, homeY, a.seed);
+        const site = autoStart && clock < 3 && !quiet.checked ? (circuit[demoArrivals++] ?? '') : '';
+        const [x, y] = site ? lots[site] : [homeX, homeY];
+        const entrant = walker(x, y, a.seed);
+        entrant.destination = site;
         entrant.leaveAt = quiet.checked ? clock : clock + slot++ * 0.48;
         crowd.set(a.id, entrant);
       }
@@ -967,9 +1063,9 @@ export function cityMap(
     const ambient = cityAmbient(ctx.prefs.daylight);
     const openings = new Map<string, number>();
     for (const p of [...people.values(), ...crowd.values()]) {
-      const door = p.inside || p.destination;
+      const door = p.inside;
       if (!door || p.route.length) continue;
-      const dt = p.inside ? Math.min(clock - p.entered, p.pause - clock) : 0;
+      const dt = Math.min(clock - p.entered, p.pause - clock);
       const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
@@ -990,8 +1086,16 @@ export function cityMap(
       }
     }
     const present = new Set([...crowd.values()].map((w) => w.inside));
-    for (const b of buttons)
+    const outside = new Map<string, string>();
+    for (const [id, w] of crowd) if (w.outside) outside.set(w.outside, idle.get(id)!.name);
+    for (const b of buttons) {
       if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
+      const guest = outside.get(b.dataset.place!);
+      if (guest !== b.dataset.outside) {
+        if (guest) b.dataset.outside = guest;
+        else delete b.dataset.outside;
+      }
+    }
     const captions: {
       x: number;
       y: number;
@@ -1029,25 +1133,51 @@ export function cityMap(
         continue;
       }
       if (!p.route.length && p.destination && !activities.includes(p.destination)) {
-        p.entered = clock;
-        p.inside = p.destination;
+        // A foreground agent gets the fixture first. A local resident can
+        // stay offstage until it is clear rather than stacking two sprites.
+        if (people.has(id) && outside.has(p.destination)) continue;
+        const site = p.destination;
         p.destination = '';
-        p.pause = clock + 8 + ((p.seed >>> 0) % 6);
+        p.entered = clock;
+        if (!classic && hasExcursion(site)) {
+          p.outside = site;
+          p.pause = clock + outdoorDuration(site);
+        } else {
+          p.inside = site;
+          p.pause = clock + 8 + ((p.seed >>> 0) % 6);
+        }
       }
-      const outing =
-        !classic && p.inside && idle.has(id) && clock < p.pause
-          ? excursion(p.inside, clock - p.entered, p.pause - clock)
-          : undefined;
+      if (p.inside && clock >= p.pause && !classic && approachTime(p.inside)) {
+        p.outside = p.inside;
+        p.inside = '';
+        p.exiting = true;
+        p.entered = clock;
+        p.pause = clock + approachTime(p.outside);
+      }
+      if (p.outside && clock >= p.pause) {
+        if (!p.exiting) {
+          p.inside = p.outside;
+          p.entered = clock;
+          p.pause = clock + 8 + ((p.seed >>> 0) % 6);
+        }
+        p.outside = '';
+        p.exiting = false;
+      }
+      const outing = localPosition(p);
+      const doorstep = p.inside && !classic ? approach(p.inside, 0, true) : undefined;
       let entry = 0;
       if (p.inside && clock < p.pause) {
         entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
         p.dir = clock - p.entered < 0.5 ? 'up' : 'down';
         foreground(p.y);
-        if (!outing) {
+        if (entry < 1) {
+          c.save();
+          c.translate(doorstep?.x ?? 0, doorstep?.y ?? 0);
           c.fillStyle = '#ffe18c';
           c.fillRect(p.x - 5, p.y - 14, 10, 14);
           c.fillStyle = '#fff9ce88';
           c.fillRect(p.x - 7, p.y, 14, 2 + Math.sin(clock * 4));
+          c.restore();
         }
         if (entry >= 1) {
           const visitor = idle.get(id);
@@ -1055,9 +1185,8 @@ export function cityMap(
             const b = buttons.find((b) => b.dataset.place === p.inside);
             if (b && b.dataset.visitor !== visitor.name) b.dataset.visitor = visitor.name;
           }
-          if (!outing) continue;
+          continue;
         }
-        if (outing) entry = 0;
       } else p.inside = '';
       foreground(p.y);
       if (!trip && p.reservation && !p.route.length) {
@@ -1088,9 +1217,10 @@ export function cityMap(
         const first = index >= 0 && !classic && p.visits === 0;
         const pair = first && (index % 2 === 1 || index + 1 < agents.length);
         const outing = pair ? ['court', 'football', 'pingpong'][Math.floor(index / 2) % 3] : 'garden';
+        const choices = index < 0 ? neighbors : destinations;
         const [target, [x, y]] = first
           ? ([outing, lots[outing]] as const)
-          : destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
+          : choices[((p.seed + Math.floor(clock * 3)) >>> 0) % choices.length];
         if (!classic && index >= 0 && p.visits % 3 === 2) {
           const j = planRide(p, services[((p.seed >>> 0) + p.rides) % services.length]);
           rides.passengers.set(id, j);
@@ -1154,12 +1284,12 @@ export function cityMap(
         dir: outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting,
         pose: outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-        frame: Math.floor(clock * (p.walk ? 9 : 2)),
+        frame: Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
-          : Math.round(p.x + (outing?.x ?? 0) + (phase === 'waiting' ? 19 : 0)),
-        y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? 0) - entry * 10);
+          : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' ? 19 : 0)),
+        y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? doorstep?.y ?? 0) - entry * 10);
       c.save();
       c.globalAlpha = 1 - entry;
       {
@@ -1172,6 +1302,8 @@ export function cityMap(
       c.fillStyle = '#19234456';
       c.fillRect(x - 7, y - 2, 15, 4);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if (outing && !p.exiting && clock - p.entered >= 3 && clock - p.entered < 5.8)
+        dialogue.say(p.outside, -1, x, y - (a ? 42 : 29));
       if (a) {
         const shrink = Math.min(1, 1.25 / (streetScale * scale));
         if (speaking) {
@@ -1240,12 +1372,14 @@ export function cityMap(
     c.restore();
     if (rosterChanged) camera();
     const tracked = crowd.get(follow.value);
-    if (tracked && zoom > 1) {
+    if (tracked && zoom > 1 && !touring) {
       const site =
         activities.find((id) => {
           const match = playing.get(id);
           return match?.id === follow.value || match?.partner === follow.value;
-        }) || tracked.inside;
+        }) ||
+        tracked.outside ||
+        tracked.inside;
       const tx = site ? lots[site][0] : tracked.x;
       const ty = site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
       const blend = 1 - Math.exp(-7 * dt);
@@ -1254,7 +1388,7 @@ export function cityMap(
         cy += (ty - cy) * blend;
         camera();
       }
-    } else if (me.walk && zoom > 1) {
+    } else if (me.walk && zoom > 1 && !touring) {
       const blend = 1 - Math.exp(-9 * dt);
       cx += (me.x - cx) * blend;
       cy += (me.y - cy) * blend;
@@ -1262,14 +1396,30 @@ export function cityMap(
     }
   }
   const people = new Map(
-    Object.values(lots)
-      .filter((_, i) => i % 2 === 0)
-      .map(([x, y], j) => ['@' + j, walker(x, y, j * 7 + 2)]),
+    neighbors
+      .filter((_, i) => demo || i % 2 === 0)
+      .map(([id, [x, y]], j) => {
+        const resident = walker(x, y, j * 7 + 2);
+        if (!classic) {
+          resident.destination = id;
+          // Space out the arrivals so a tour doesn't find every door empty at once.
+          const stop = circuit.indexOf(id);
+          resident.leaveAt = autoStart && stop >= 0 ? (stop === 0 ? 11 : stop * 10) : (j * 7) % 14;
+        }
+        return ['@' + j, resident] as const;
+      }),
   );
   frame = requestAnimationFrame(render);
   return {
     map,
     buttons,
+    allowVisit(site: string, name: string) {
+      if (
+        !classic &&
+        !Array.from(outings.children).some((o) => (o as HTMLOptionElement).value === 'visit/' + site)
+      )
+        outings.append(new Option(name, 'visit/' + site));
+    },
     occupants(site: string) {
       const ids = new Set<string>();
       const match = playing.get(site);

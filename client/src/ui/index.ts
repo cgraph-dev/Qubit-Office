@@ -69,7 +69,8 @@ function isTypingTarget(t: EventTarget | null): boolean {
 export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi, city?: CitySceneHost): void {
   const params = new URLSearchParams(location.search);
   const startMap = !params.has('agent') && !params.has('delivery') &&
-    (params.get('city') === '1' || !location.search);
+    (params.get('city') === '1' || !location.search ||
+      (store.mock && (params.get('city') === 'demo' || location.search === '?mock=1')));
   let loadingMap = startMap;
   const storage = safeLocalStorage();
   let prefs: UiPrefs = loadPrefs(storage);

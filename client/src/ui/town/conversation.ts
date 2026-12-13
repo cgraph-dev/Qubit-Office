@@ -16,6 +16,34 @@ const chats: Record<string, () => string[]> = {
   beach: () => [tr('Saque de novo?'), tr('Manda pra cá!')],
 };
 
+// Short lines during a visible outdoor task. Never written to the chat log.
+const remarks: [string[], () => string][] = [
+  [['square', 'hall'], () => tr('Vejo vocês na fonte!')],
+  [['trailers'], () => tr('O café está pronto!')],
+  [['base', 'airport'], () => tr('Vamos conferir a lista.')],
+  [['vice'], () => tr('Vamos sair daqui juntos.')],
+  [['redstreet', 'cabaret'], () => tr('Vou esperar meus amigos.')],
+  [['cemetery'], () => tr('Deixei flores aqui.')],
+  [['castle'], () => tr('Uma sombra na torre!')],
+  [['island'], () => tr('A brisa está ótima!')],
+  [['cave', 'dungeon'], () => tr('Ouvi um eco!')],
+  [['market', 'depot', 'port', 'suburb'], () => tr('Onde deixo a caixa?')],
+  [['hotel'], () => tr('A mala chegou!')],
+  [['arcade', 'alley', 'borough'], () => tr('Mais uma rodada?')],
+  [['cinema', 'theatre'], () => tr('Vai começar!')],
+  [['forest', 'zoo'], () => tr('Olha ali na trilha!')],
+  [['cafe', 'restaurant'], () => tr('Uma mesa lá fora?')],
+  [['bank', 'exchange', 'brokerage', 'tech'], () => tr('Os números mudaram!')],
+  [['tower', 'studio'], () => tr('Vamos entrar?')],
+  [['station'], () => tr('Cheguei a tempo!')],
+  [['homes', 'school'], () => tr('Só mais uma página.')],
+  [['hospital', 'fire'], () => tr('Pausa para água.')],
+  [['police', 'prison'], () => tr('É por aqui.')],
+];
+for (const [group, line] of remarks) {
+  for (const site of group) chats[site] = () => [line()];
+}
+
 // Alternate speakers, with a pause between lines and a longer quiet beat after the reply.
 export function speaker(elapsed: number, beat = 2.6) {
   if (elapsed < 0 || elapsed >= beat * 2 || elapsed % beat > beat - 0.13) return 0;
@@ -37,7 +65,8 @@ export function conversations(
   function say(site: string, side: number, x: number, y: number) {
     if (!enabled || !side || scale < 0.65 || !chats[site]) return;
     if (x * scale + ox < 0 || x * scale + ox > width || y * scale + oy < 0 || y * scale + oy > height) return;
-    bubbles.push({ x, y, text: chats[site]()[side < 0 ? 0 : 1] });
+    const lines = chats[site]();
+    bubbles.push({ x, y, text: lines[side < 0 ? 0 : 1] ?? lines[0] });
   }
   function paint() {
     if (!bubbles.length) return;

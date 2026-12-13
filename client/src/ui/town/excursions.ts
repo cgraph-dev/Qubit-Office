@@ -25,11 +25,116 @@ const trails: Record<string, [number, number][]> = {
     [0, -12],
     [24, -12],
   ],
+  // Private paths use the same local coordinates as each painted courtyard.
+  trailers: [
+    [0, 0],
+    [0, -43],
+    [33, -64],
+  ],
+  base: [
+    [0, 0],
+    [0, -34],
+    [-53, -34],
+  ],
+  vice: [
+    [0, 0],
+    [0, -18],
+    [44, -18],
+  ],
+  island: [
+    [0, 0],
+    [0, -51],
+    [55, -51],
+    [76, -88],
+  ],
+  cemetery: [
+    [0, 0],
+    [0, -62],
+    [-37, -62],
+  ],
+  port: [
+    [0, 0],
+    [0, -14],
+    [24, -14],
+  ],
 };
+
+type Routine = [Pose, HeldItem, Pose];
+const routines: Record<string, Routine> = {
+  tower: ['read', 'papers', 'raise_hand'],
+  market: ['use', 'box', 'talk'],
+  hall: ['read', 'papers', 'talk'],
+  hotel: ['raise_hand', 'box', 'use'],
+  police: ['talk', 'papers', 'read'],
+  hospital: ['drink', 'water', 'stand'],
+  theatre: ['raise_hand', 'papers', 'cheer'],
+  station: ['read', 'papers', 'raise_hand'],
+  cafe: ['drink', 'coffee', 'talk'],
+  school: ['read', 'book', 'talk'],
+  cinema: ['talk', 'popcorn', 'cheer'],
+  vice: ['read', 'papers', 'talk'],
+  island: ['drink', 'water', 'stretch'],
+  base: ['read', 'papers', 'raise_hand'],
+  trailers: ['drink', 'coffee', 'talk'],
+  borough: ['talk', 'water', 'cheer'],
+  redstreet: ['read', 'papers', 'stand'],
+  cabaret: ['raise_hand', 'none', 'talk'],
+  arcade: ['use', 'none', 'cheer'],
+  alley: ['drink', 'water', 'talk'],
+  exchange: ['read', 'laptop', 'raise_hand'],
+  brokerage: ['read', 'papers', 'use'],
+  bank: ['use', 'none', 'read'],
+  tech: ['use', 'laptop', 'talk'],
+  studio: ['raise_hand', 'none', 'talk'],
+  restaurant: ['drink', 'coffee', 'talk'],
+  suburb: ['use', 'box', 'raise_hand'],
+  homes: ['read', 'book', 'stand'],
+  castle: ['raise_hand', 'book', 'read'],
+  cemetery: ['stand', 'book', 'read'],
+  dungeon: ['read', 'book', 'raise_hand'],
+  cave: ['stretch', 'none', 'raise_hand'],
+  depot: ['use', 'box', 'stand'],
+  prison: ['read', 'papers', 'stand'],
+  fire: ['stretch', 'water', 'drink'],
+  port: ['use', 'box', 'raise_hand'],
+};
+// Public errands stay on connected pavement. The offset is also used to
+// place the actual street furniture so the actor and prop stay together.
+const privatePaths = new Set(Object.keys(trails));
+export function frontageStop(site: string) {
+  if (!routines[site] || privatePaths.has(site)) return 0;
+  return [
+    'cafe',
+    'station',
+    'tower',
+    'theatre',
+    'tech',
+    'exchange',
+    'alley',
+    'school',
+    'police',
+    'hall',
+    'fire',
+    'castle',
+  ].includes(site)
+    ? -32
+    : 32;
+}
+for (const site of Object.keys(routines)) {
+  const dx = frontageStop(site);
+  if (dx)
+    trails[site] = [
+      [0, 0],
+      [dx, 0],
+    ];
+}
+export function hasExcursion(site: string) {
+  return !!trails[site];
+}
 export function excursion(site: string, elapsed: number, remaining: number) {
   const path = trails[site];
   if (!path) return;
-  const progress = Math.min(1, Math.min(elapsed, remaining) / 2.8) * (path.length - 1);
+  const progress = Math.min(1, Math.max(0, Math.min(elapsed, remaining)) / 2.8) * (path.length - 1);
   const index = Math.min(path.length - 2, Math.floor(progress));
   const [x, y] = path[index],
     [tx, ty] = path[index + 1];
@@ -44,7 +149,19 @@ export function excursion(site: string, elapsed: number, remaining: number) {
   if (!moving) {
     dir = site === 'forest' ? 'right' : 'up';
     const beat = Math.floor(elapsed * 1.25) % 4;
-    if (site === 'square') {
+    const task = routines[site];
+    if (task) {
+      pose = beat < 3 ? task[0] : task[2];
+      held = task[1];
+      dir =
+        site === 'island' || site === 'trailers'
+          ? 'right'
+          : site === 'base' || site === 'cemetery'
+            ? 'left'
+            : pose === 'use'
+              ? 'up'
+              : 'down';
+    } else if (site === 'square') {
       pose = beat < 2 ? 'raise_hand' : 'stand';
     } else if (site === 'forest') {
       pose = beat < 2 ? 'drink' : 'stand';
@@ -55,4 +172,98 @@ export function excursion(site: string, elapsed: number, remaining: number) {
     } else pose = beat < 2 ? 'raise_hand' : 'cheer';
   }
   return { x: x + dx * (progress - index), y: y + dy * (progress - index), pose, held, dir };
+}
+
+// On large lots the street gate is not the building door. Walk the private
+// drive in both directions. The Office roster only owns the time between them.
+type Point = [number, number];
+const approaches: Record<string, Point[]> = {
+  island: [
+    [0, 0],
+    [0, -108],
+  ],
+  trailers: [
+    [0, 0],
+    [0, -104],
+    [68, -104],
+    [68, -129],
+  ],
+  base: [
+    [0, 0],
+    [0, -68],
+  ],
+  vice: [
+    [0, 0],
+    [0, -49],
+  ],
+  cemetery: [
+    [0, 0],
+    [0, -77],
+  ],
+  port: [
+    [0, 0],
+    [0, -56],
+  ],
+};
+// From the activity, turn toward the door without retracing the entire
+// walk to the kerb. On departure take the direct route back to the gate.
+const turns: Record<string, Point[]> = {
+  island: [
+    [69, -51],
+    [0, -51],
+  ],
+  trailers: [
+    [0, -43],
+    [0, -104],
+    [68, -104],
+  ],
+  base: [[0, -34]],
+  vice: [[0, -18]],
+  cemetery: [[0, -62]],
+  port: [[0, -14]],
+};
+function drivePath(path: Point[]) {
+  let length = 0;
+  const segments = path.slice(1).map(([x, y], i) => {
+    const [u, v] = path[i];
+    const distance = Math.hypot(x - u, y - v);
+    length += distance;
+    const dir: Dir = x > u ? 'right' : x < u ? 'left' : 'up';
+    return { x: u, y: v, dx: x - u, dy: y - v, dir, distance, end: length };
+  });
+  return { segments, length };
+}
+const drives = new Map(Object.entries(approaches).map(([site, path]) => [site, drivePath(path)]));
+const entrances = new Map(
+  Object.entries(approaches).map(([site, path]) => [
+    site,
+    drivePath([trails[site].at(-1)!, ...turns[site], path.at(-1)!]),
+  ]),
+);
+const walkingSpeed = 43;
+export function outdoorDuration(site: string) {
+  const turn = entrances.get(site);
+  return turn ? 6.2 + turn.length / walkingSpeed : 9;
+}
+export function localVisit(site: string, elapsed: number) {
+  const turn = entrances.get(site);
+  if (!turn) return excursion(site, elapsed, 9 - elapsed);
+  if (elapsed < 6.2) return excursion(site, elapsed, 3);
+  return position(turn, elapsed - 6.2, false);
+}
+export function approachTime(site: string) {
+  return (drives.get(site)?.length ?? 0) / walkingSpeed;
+}
+export function approach(site: string, elapsed: number, reverse = false) {
+  const drive = drives.get(site);
+  if (!drive) return;
+  return position(drive, elapsed, reverse);
+}
+function position(drive: ReturnType<typeof drivePath>, elapsed: number, reverse: boolean) {
+  const distance = elapsed * walkingSpeed;
+  const at = Math.min(drive.length, Math.max(0, reverse ? drive.length - distance : distance));
+  const seg = drive.segments.find((s) => s.end >= at)!;
+  const f = 1 - (seg.end - at) / seg.distance;
+  const dir: Dir = reverse ? (seg.dir === 'right' ? 'left' : seg.dir === 'left' ? 'right' : 'down') : seg.dir;
+  return { x: seg.x + seg.dx * f, y: seg.y + seg.dy * f, pose: 'walk' as const, held: 'none' as const, dir };
 }

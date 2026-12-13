@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Passeio pela cidade no modo demonstração, com onze paradas e controle manual. Os agentes fazem atividades ao ar livre, comentam o que veem e percorrem os pátios até a entrada. O painel da sala só inclui os visitantes que já entraram.
+- Ampliação de 21 lotes, novas fachadas e calçadas, trailers com fogueira, pátios da base e do casarão, árvores ao vento, fantasmas no cemitério e portões animados na garagem e nos bombeiros.
 - Ilha dos bilionários mais afastada da costa, com jardim, piscina, fonte e iate animado entre dois atracadouros. Pedestres usam a passarela. Novo cais de carga com guindastes, armazéns e píeres acessíveis.
 - Árvores da serra e do litoral acompanham o vento da cidade. Telhados, fachadas e entradas ganharam profundidade, com nova casa no subúrbio e enquadramento ampliado da ilha e do porto.
 - Novas áreas de descanso no hospital, mercado e delegacia com bancos para dois, pardais e conversas. Ajustes de escala e acesso em seis prédios. O foco pelo teclado enquadra a fachada e a calçada.

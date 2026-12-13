@@ -1,3 +1,4 @@
+import { propSprite } from '../../world/render/props';
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
 type C = CanvasRenderingContext2D;
@@ -200,9 +201,17 @@ function terminal(c: C) {
 
 function depot(c: C) {
   const { box, panel, shape, sign, roof, vent, glass, entry, crate } = brushes(c);
+  // The roof extends toward the back fence, with two recessed skylights.
   panel(7, 54, 134, 67, '#7c8266');
   for (let i = 0; i < 21; i++) box(10 + i * 6, 55, 2, 65, '#565d52');
   roof(4, 27, 140, 30, '#596860');
+  for (const u of [38, 88]) {
+    panel(u, 31, 22, 10, '#45627a');
+    for (let i = 0; i < 5; i++) {
+      box(u + 1 + i * 4, 32, 3, 7, '#89b6be');
+      box(u + 1 + i * 4, 33, 3, 2, '#d7e5d8');
+    }
+  }
   vent(19, 39);
   vent(111, 39);
   for (const x of [11, 99]) {
@@ -245,21 +254,73 @@ function park(c: C) {
     glass(x + 26, 41, 10, 11);
     vent(x + 9, 20);
   }
-  for (const x of [4, 125]) {
-    box(x + 8, 85, 4, 28, '#774931');
-    for (let i = 0; i < 3; i++)
-      shape(['#275349', '#317450', '#78a74b'][i], x + 10, 66 - i * 8, x, 99 - i * 9, x + 20, 99 - i * 9);
+  // The paths meet the gate, both caravan steps and the shared campsite.
+  for (const [x, y, w, h] of [
+    [65, 83, 18, 45],
+    [34, 75, 78, 11],
+    [32, 69, 16, 12],
+    [99, 69, 16, 12],
+    [78, 83, 23, 20],
+  ]) {
+    box(x, y, w, h, '#ceb47c');
+    for (let i = 0; i < 24; i++)
+      box(x + ((i * 29) % w), y + ((i * 7) % h), 1.4, 1, i % 2 ? '#e4ca94' : '#b18c60');
   }
-  panel(30, 77, 88, 39, '#ebd7af');
-  roof(27, 65, 94, 15, '#71a9ae');
-  box(31, 103, 86, 7, '#368c86');
-  for (const x of [35, 94]) {
-    glass(x, 87, 19, 14, true);
-    for (let i = 0; i < 6; i++) box(x - 2 + i * 4, 84, 4, 5, i % 2 ? '#d15850' : ivory);
-    panel(x, 115, 17, 6, '#37323a');
+  for (const x of [10, 76]) {
+    for (let i = 0; i < 3; i++) panel(x + 21 - i, 66 + i * 2, 18 + i * 2, 3, '#c69965');
+    for (let i = 0; i < 5; i++) panel(x + 3 + i * 4, 36, 5, 4, i % 2 ? ivory : '#bf4345');
+    panel(x + 37, 19, 10, 5, '#4e5867');
+    box(x + 38, 19, 8, 2, '#accccf');
+    for (const a of [10, 41]) {
+      panel(x + a, 68, 6, 6, '#33273b');
+      box(x + a + 2, 70, 2, 2, '#bfbbc1');
+    }
   }
-  entry(74, 122, '#ad5340');
-  vent(44, 66);
+  for (const x of [8, 139]) {
+    panel(x, 65, 3, 26, '#965c39');
+    box(x, 65, 3, 2, ivory);
+  }
+  for (let i = 0; i < 132; i++) box(9 + i, 66 + Math.sin((i / 132) * Math.PI) * 9, 1, 1, ink);
+  for (const x of [5, 86]) {
+    for (let i = 0; i < 10; i++) panel(x + i * 5, 112, 5, 9, '#b77a48');
+    box(x, 116, 50, 2, '#764236');
+  }
+  // Fire ring, picnic bench, enamel mugs and cooler.
+  for (let i = 0; i < 12; i++)
+    panel(40 + 11 * Math.cos(i * 0.524), 98 + 6 * Math.sin(i * 0.524), 5, 4, i % 2 ? '#ab9b88' : '#82767c');
+  for (const y of [86, 102]) panel(100, y, 23, 4, '#a46741');
+  for (let i = 0; i < 3; i++) panel(98, 90 + 4 * i, 27, 5, '#e3a65b');
+  panel(105, 89, 4, 5, ivory);
+  panel(114, 95, 4, 5, '#bc4538');
+  panel(53, 86, 9, 7, '#3f90b8');
+  box(54, 86, 7, 2, ivory);
+}
+
+function courtyard(c: C, id: string) {
+  const { panel, box, crate } = brushes(c);
+  const base = id === 'base',
+    w = base ? 148 : 136,
+    h = base ? 128 : 94;
+  box(2, h - 34, w - 4, 33, base ? '#888984' : '#756771');
+  for (let i = 3; i < w - 9; i += 10)
+    for (let y = h - 30; y < h - 5; y += 6) box(i, y, 9.5, 5.5, (i + y) % 3 ? '#ffffff14' : '#2f223323');
+  for (const x of [4, w - 38]) {
+    panel(x, h - 9, 34, 8, '#56535a');
+    for (let i = 0; i < 8; i++) box(x + 1 + i * 4, h - 8, 1, 6, '#c2b9a2');
+    panel(x + 1, h - 12, 4, 12, '#8b8390');
+    panel(x + 29, h - 12, 4, 12, '#8b8390');
+  }
+  if (base) {
+    for (const x of [11, 25, 119]) crate(x, 99);
+    for (const x of [59, 88]) for (let i = 0; i < 6; i++) box(x, 103 + i * 4, 1.5, 3, '#f8cb6a');
+    panel(35, 91, 16, 14, '#38404c');
+    box(36, 92, 14, 2, '#ffb860');
+    for (let k = 0; k < 3; k++) box(37, 96 + 2 * k, 7 + k * 2, 1, ivory);
+  } else {
+    for (let i = 0; i < 6; i++) panel(10 + i * 5, 66, 6, 8, i % 2 ? '#cb555f' : ivory);
+    panel(81, 66, 16, 13, '#41647b');
+    for (let i = 0; i < 3; i++) box(84, 69 + i * 3, 9 - i * 2, 1, ivory);
+  }
 }
 
 function block(c: C, neon: boolean) {
@@ -578,9 +639,9 @@ function motion(c: C, id: string, t: number) {
     }
   } else if (id === 'vice') {
     const glow = Math.cos(t * 3) > 0.91 ? '#643a63' : '#ff699f';
-    box(6, 51, 43, 1, glow);
-    box(87, 51, 43, 1, glow);
-    for (let i = 0; i < 10; i++) box(53 + i * 3, 54, 2, 1, (i + Math.floor(t * 4)) % 3 ? '#ff8b67' : ivory);
+    box(6, 41, 43, 1, glow);
+    box(87, 41, 43, 1, glow);
+    for (let i = 0; i < 10; i++) box(53 + i * 3, 43, 2, 1, (i + Math.floor(t * 4)) % 3 ? '#ff8b67' : ivory);
   } else if (id === 'airport') {
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
@@ -596,11 +657,29 @@ function motion(c: C, id: string, t: number) {
       box(76 + i, y, 1, 13, '#334f55');
       box(76 + i, y + 5, 1, 3, '#ffd678');
     }
+    const cart = 106 + 15 * Math.cos(t * 1.1);
+    panel(cart - 9, 107, 20, 7, '#c69449');
+    panel(cart - 7, 102, 7, 7, '#578da2');
+    for (const x of [cart - 6, cart + 4]) panel(x, 113, 4, 4, ink);
+    box(cart - 5, 100, 2, 2, Math.sin(t * 7) > 0 ? ivory : '#ff952c');
   } else if (id === 'trailers') {
+    for (const x of [12, 135]) {
+      const tree = propSprite({ kind: 'tree', x, y: 102, seed: x });
+      c.save();
+      c.translate(x, 106);
+      c.transform(0.88, 0, 0.065 * Math.sin(t * 1.9 + x), 0.93, 0, 0);
+      c.drawImage(tree.canvas, -tree.ax, -tree.ay);
+      c.restore();
+    }
+    for (let i = 0; i < 7; i++) {
+      const u = (i / 7 + t * 0.85) % 1;
+      box(40 + Math.sin(7 * u + i) * 3, 99 - u * 13, 5 - u * 4, 6 - 4 * u, u < 0.46 ? '#fa6431' : '#ffe987');
+      box(42 + 4 * Math.sin(i + u * 5), 86 - 9 * u, 1, 1, '#ffcb62');
+    }
     for (let i = 0; i < 26; i++)
       box(
         9 + i * 5,
-        75 + Math.round(4 * Math.sin(i / 8)),
+        67 + Math.round(9 * Math.sin(((i * 5) / 132) * Math.PI)),
         2,
         2,
         ['#ff6756', ivory, '#71fced'][(i + Math.floor(t * 2)) % 3],
@@ -619,7 +698,13 @@ function motion(c: C, id: string, t: number) {
   }
 }
 
-export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number) {
+const thresholds: Record<string, [number, number, number, number]> = {
+  island: [112, 67, 10, 22],
+  base: [74, 95, 10, 17],
+  vice: [68, 70, 10, 16],
+  trailers: [106, 66, 6, 23],
+};
+export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0) {
   const width = id === 'island' ? 224 : id === 'vice' ? 136 : id === 'airport' ? 544 : 148;
   const height =
     id === 'island'
@@ -638,6 +723,10 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     sprite.height = height * 3;
     const g = sprite.getContext('2d')!;
     g.scale(3, 3);
+    if (id === 'base' || id === 'vice') {
+      courtyard(g, id);
+      g.scale(1, id === 'base' ? 0.78 : 0.8);
+    }
     switch (id) {
       case 'island':
         estate(g);
@@ -668,6 +757,25 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.scale(w / width, h / height);
   c.drawImage(sprite, 0, 0, width, height);
   motion(c, id, t);
+  const doorway = thresholds[id];
+  if (open > 0 && doorway) {
+    const [u, v, span, high] = doorway;
+    c.globalAlpha = 1;
+    const { box, shape } = brushes(c);
+    box(u - span * open, v - high, 2 * span * open, high, '#34253d');
+    box(u - span * open, v - high, 1, high, ivory);
+    shape(
+      '#ffcb6a92',
+      u - span * open,
+      v,
+      u + span * open,
+      v,
+      u + span * 1.6 * open,
+      v + 5,
+      u - span * 1.6 * open,
+      v + 5,
+    );
+  }
   c.restore();
 }
 

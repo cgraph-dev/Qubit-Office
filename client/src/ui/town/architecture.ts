@@ -367,7 +367,14 @@ export function building(
     banner(names[id], '#764137', 46);
     door();
   } else if (id === 'castle') {
-    box(6, 40, 88, 56, '#66567b');
+    box(4, 33, 92, 63, '#574361');
+    roof(2, 18, 96, 23, '#4d386c');
+    for (const x of [6, 17, 78, 89]) {
+      box(x, 23, 5, 14, '#897987');
+      box(x - 1, 21, 7, 5, '#b3a5a2');
+      r(x + 2, 14, 1, 7, ink);
+      disc(x + 2.5, 14, 1.5, gold);
+    }
     for (const d of [5, 71, 35]) {
       const v = d === 35 ? 0 : 15;
       box(d, v + 30, 24, 64 - v, '#746586');
@@ -379,7 +386,14 @@ export function building(
       roof(d - 3, v, 30, 32, '#633585');
       for (const y of [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
     }
-    crest(47, 45, 9, '#e769bb');
+    disc(47, 45, 11, ink);
+    disc(47, 45, 10, gold);
+    disc(47, 45, 9, '#522869');
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      disc(47 + Math.cos(a) * 6, 45 + Math.sin(a) * 6, 1.9, i % 2 ? '#ff8b79' : '#d18bff');
+    }
+    crest(47, 45, 4, cream);
     for (const x of [28, 59]) {
       box(x, 43, 9, 47, '#473356');
       roof(x - 1, 28, 11, 16, '#4c2863');
@@ -582,12 +596,75 @@ export function building(
     box(28, 42, 44, 8, cream);
     if (station || fire) banner(names[id], station ? blue : red, 53);
     else for (let i = 0; i < 5; i++) r(34 + i * 7, 54, 4, 9, i % 2 ? gold : ink);
-    if (secure)
-      for (const x of [2, 80]) {
-        box(x, 0, 18, 19, '#736869');
-        glass(x + 2, 4, 14, 9, true);
-        box(x - 1, 0, 20, 4, ink);
+    if (secure) {
+      // Towers project forward of the lower limestone curtain wall.
+      for (const x of [2, 78]) {
+        box(x, 8, 20, 87, '#796978');
+        masonry(c, x + 1, 19, 18, 74, 5);
+        for (const y of [26, 48, 70]) {
+          box(x + 3, y, 14, 16, '#3b4660');
+          for (let k = 0; k < 4; k++) r(x + 5 + k * 3, y + 1, 1, 13, '#c7b9a2');
+          box(x + 1, y + 15, 18, 3, '#b4a195');
+        }
+        box(x - 1, 4, 22, 17, '#916656');
+        glass(x + 2, 7, 16, 10, true);
+        box(x - 2, 1, 24, 5, ink);
+        for (const v of [0, 7, 14]) box(x + v, 0, 6, 5, '#716477');
+        box(x - 1, 18, 22, 5, '#b9aa9f');
       }
+      box(30, 46, 40, 30, '#444a61');
+      masonry(c, 31, 47, 38, 28, 5);
+      oval(50, 62, 7, 10, ink);
+      oval(50, 62, 6, 9, gold);
+      r(47, 61, 6, 5, ink);
+      r(48, 57, 4, 6, ink);
+      r(49, 58, 2, 3, gold);
+    } else if (station) {
+      // Glazed barrel vault, clock and iron concourse posts.
+      oval(50, 23, 26, 22, ink);
+      oval(50, 23, 24, 20, '#47677f');
+      for (let j = 0; j < 7; j++) {
+        const a = (j * Math.PI) / 6;
+        c.strokeStyle = cream;
+        c.lineWidth = 0.85;
+        c.beginPath();
+        c.moveTo(50, 23);
+        c.lineTo(50 + 24 * Math.cos(a), 23 - 19 * Math.sin(a));
+        c.stroke();
+      }
+      oval(50, 24, 10, 14, ink);
+      oval(50, 24, 9, 13, cream);
+      r(49.5, 15, 1, 10, ink);
+      r(50, 23, 6, 1.5, ink);
+      for (const x of [5, 24, 73, 92]) box(x, 44, 3, 52, '#36a297');
+      for (let i = 0; i < 7; i++) r(6 - i * 0.65, 38 + i, 88 + i * 1.3, 1.3, i % 2 ? '#3cafa8' : '#216e79');
+      box(1, 45, 98, 4, '#22576a');
+      r(3, 49, 94, 5, '#17173277');
+    } else if (fire) {
+      box(35, 12, 30, 39, '#9b3b38');
+      roof(31, 1, 38, 17, '#82413a');
+      oval(50, 33, 10, 13, ink);
+      oval(50, 33, 9, 12, gold);
+      oval(50, 33, 7, 10, red);
+      crest(50, 33, 6, gold);
+      for (const x of [5, 73]) {
+        box(x, 41, 22, 6, cream);
+        for (let j = 0; j < 6; j++) r(x + 2 + j * 3, 43, 1, 2, red);
+      }
+    } else {
+      for (const x of [3, 65]) {
+        roof(x, 0, 32, 20, '#445970');
+        box(x + 11, 11, 10, 7, '#8dc6c7');
+        box(x + 1, 44, 30, 5, '#e1aa56');
+      }
+      box(34, 50, 32, 23, '#334655');
+      for (let j = 0; j < 8; j++) {
+        const a = (j * Math.PI) / 4;
+        r(49 + Math.cos(a) * 5, 59 + Math.sin(a) * 8, 2, 4, gold);
+      }
+      oval(50, 61, 5, 8, gold);
+      oval(50, 61, 3, 5, ink);
+    }
     door();
   } else {
     const finance = ['bank', 'exchange', 'brokerage'].includes(id);
@@ -617,6 +694,51 @@ export function building(
     }
     for (const u of [16, 65]) glass(u, 78, 18, 14, true);
     if (dining) awning(9, 73, 82, 12, red);
+    if (id === 'bank') {
+      // Deep classical portico and inset tympanum.
+      for (let j = 0; j < 22; j++) {
+        const d = 1.98 * j;
+        r(50 - d, 4 + j, d * 2, 1.25, ink);
+        if (j > 2) r(53 - d, 5 + j, d * 2 - 6, 1.2, cream);
+        if (j > 5) r(58 - d, 6 + j, d * 2 - 16, 1.2, '#866145');
+      }
+      box(5, 25, 90, 4, cream);
+      disc(50, 19, 6, ink);
+      disc(50, 19, 5, gold);
+      crest(50, 19, 4, cream);
+      for (const x of [10, 29, 66, 85]) {
+        box(x, 29, 6, 31, cream);
+        r(x + 2, 31, 1, 26, '#d7ad75');
+        box(x - 2, 28, 10, 4, gold);
+        box(x - 2, 57, 10, 4, cream);
+      }
+    } else if (id === 'exchange') {
+      box(11, 30, 78, 24, '#1c344b');
+      for (let j = 0; j < 23; j++) {
+        const n = Math.sin(0.94 * j) * 3 + j * 0.46;
+        r(15 + j * 3, 44 - n, 1, 7, '#adbec7');
+        r(14 + j * 3, 46 - n, 2.4, 4, j % 3 ? '#66d8b8' : '#ff9166');
+      }
+      box(9, 53, 82, 4, gold);
+    } else if (id === 'brokerage') {
+      for (const x of [12, 69]) {
+        box(x, 13, 19, 44, '#1e404e');
+        for (let i = 0; i < 5; i++) glass(x + 3, 16 + i * 8, 13, 6, i === 2);
+        roof(x - 2, 3, 23, 10, '#286659');
+      }
+    } else if (id === 'studio' || id === 'tech') {
+      const color = id === 'tech' ? '#6499ba' : '#ca7768';
+      for (const x of [10, 70]) {
+        box(x, 19, 20, 40, '#1c354e');
+        for (let i = 0; i < 4; i++) glass(x + 2, 21 + i * 9, 16, 7, i % 3 === 0);
+        r(x, 18, 20, 3, color);
+      }
+      disc(50, 39, 14, ink);
+      disc(50, 39, 12, color);
+      disc(50, 39, 9, '#203148');
+      disc(50, 39, 6, '#5994aa');
+      disc(48, 36, 2, cream);
+    }
     if (finance) {
       for (const x of [13, 36, 61, 84]) {
         box(x - 1, 73, 4, 22, cream);

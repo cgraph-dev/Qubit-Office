@@ -301,7 +301,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants } = cityMap(dialog, visit, ctx, check);
+  let { map, buttons, dispose, occupants, allowVisit } = cityMap(dialog, visit, ctx, check);
   // Resolve the current button at selection time, including after switching maps.
   const districts: [string, string][] = [
     [tr('Centro e finanças'), 'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade'],
@@ -401,6 +401,7 @@ function openHarbor(ctx: UiContext) {
       topic.textContent = name;
       confirmAge.onclick = () => {
         notice.close();
+        allowVisit(id, name);
         enterSite(id, name, office);
       };
       notice.showModal();
@@ -411,7 +412,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants } = cityMap(dialog, visit, ctx, check, id === 'classic'));
+      ({ map, buttons, dispose, occupants, allowVisit } = cityMap(dialog, visit, ctx, check, id === 'classic'));
       dialog.insertBefore(map, instruction);
       focus = undefined;
       overview();

@@ -205,10 +205,15 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   function cypress(x: number, y: number, size: number) {
     oval(x, y, 5, 2, '#305250');
     r(x - 1, y - size, 3, size, '#493441');
+    c.save();
+    c.translate(x, y);
+    c.transform(1, 0, Math.sin(t * 1.65 + x * 0.4) * 0.068, 1, 0, 0);
+    c.translate(-x, -y);
     oval(x, y - size - 2, 5, size, '#203749');
     oval(x - 1, y - size - 4, 4, size - 1, '#295858');
     oval(x - 2, y - size - 6, 2, size - 3, '#4e8980');
     r(x - 2, y - size - 9, 1, 4, '#93ac7b');
+    c.restore();
   }
   for (const s of [-1, 1]) {
     cypress(mid + s * 33, 32, 13);
@@ -291,6 +296,15 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   for (let i = 0; i < 3; i++) {
     r(34 - i, 39 + 2 * i, 13 + 2 * i, 2, slate);
     r(34 - i, 39 + 2 * i, 13 + 2 * i, 1, trim);
+  }
+  for (const side of [-1, 1]) {
+    const x = mid + side * 25 + Math.sin(t * 0.92) * 5,
+      y = 49 + Math.sin(t * 2 + side) * 2;
+    oval(x, y + 3, 6, 2, '#34334b88');
+    oval(x, y - 5, 4, 5, '#d7fafdce');
+    r(x - 4, y - 5, 8, 6, '#d7fafdbe');
+    for (const u of [-2, 1]) r(x + u, y - 6, 1, 2, ink);
+    for (const u of [-4, -1, 2]) r(x + u, y + 1, 2, 1 + Math.sin(t * 3 + u), '#b2ddec');
   }
   for (let i = 0; i < 13; i++) {
     const x = 6 + ((i * 23) % 69) + Math.sin(i + t) * 3,

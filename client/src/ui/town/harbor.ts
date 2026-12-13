@@ -1,3 +1,4 @@
+import { frontageStop } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
@@ -19,38 +20,38 @@ export const width = cityWidth * 2,
   height = cityHeight * 2;
 const doors: Record<string, [number, number, number, number]> = {
   tower: [736, 596, 120, 150],
-  market: [600, 504, 88, 72],
-  hall: [532, 260, 110, 101],
+  market: [600, 504, 88, 74],
+  hall: [532, 260, 112, 101],
   hotel: [652, 260, 110, 105],
-  police: [996, 284, 112, 73],
-  hospital: [824, 268, 138, 110],
+  police: [996, 284, 120, 75],
+  hospital: [824, 268, 140, 122],
   theatre: [256, 252, 183, 101],
-  station: [108, 292, 98, 65],
+  station: [108, 292, 100, 65],
   cafe: [372, 448, 65, 98],
   court: [224, 472, 80, 64],
   football: [636, 116, 86, 76],
   school: [556, 108, 74, 74],
-  cinema: [2216, 324, 104, 132],
-  vice: [1664, 732, 136, 94],
-  island: [2016, 944, 280, 144],
+  cinema: [2216, 324, 104, 134],
+  vice: [1664, 732, 152, 110],
+  island: [2016, 944, 288, 150],
   airport: [1732, 136, 544, 132],
-  base: [1904, 332, 148, 128],
-  trailers: [1712, 332, 148, 128],
-  borough: [1712, 552, 148, 150],
-  redstreet: [1904, 552, 148, 150],
-  cabaret: [2076, 544, 110, 132],
+  base: [1904, 332, 158, 146],
+  trailers: [1712, 332, 156, 142],
+  borough: [1712, 552, 156, 164],
+  redstreet: [1904, 552, 154, 164],
+  cabaret: [2076, 544, 112, 134],
   arcade: [972, 536, 68, 90],
   alley: [2216, 536, 104, 122],
-  exchange: [648, 404, 88, 76],
-  brokerage: [736, 404, 66, 74],
+  exchange: [648, 404, 90, 78],
+  brokerage: [736, 404, 68, 78],
   bank: [440, 432, 70, 96],
   tech: [888, 520, 94, 94],
   studio: [2076, 320, 110, 130],
-  restaurant: [468, 504, 91, 56],
+  restaurant: [468, 504, 93, 58],
   square: [540, 420, 112, 112],
   garden: [1448, 588, 288, 168],
   pingpong: [608, 592, 96, 35],
-  suburb: [732, 116, 88, 81],
+  suburb: [732, 116, 90, 83],
   homes: [1168, 252, 94, 70],
   park: [308, 132, 270, 92],
   pool: [232, 396, 90, 50],
@@ -60,13 +61,13 @@ const doors: Record<string, [number, number, number, number]> = {
   castle: [1160, 356, 84, 98],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 468, 84, 76],
-  cave: [1124, 108, 132, 98],
+  cave: [1124, 108, 150, 106],
   beach: [872, 784, 256, 136],
   marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
-  depot: [148, 620, 204, 100],
-  prison: [1072, 712, 112, 78],
-  fire: [1216, 712, 112, 78],
+  depot: [148, 620, 222, 102],
+  prison: [1072, 712, 128, 84],
+  fire: [1216, 712, 128, 84],
 };
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
@@ -332,6 +333,12 @@ street(480, 112, 512, 112, 512, 120);
 street(424, 276, 424, 252, 460, 252, 460, 276);
 street(904, 556, 940, 556, 940, 632);
 street(1016, 480, 1052, 480, 1100, 480);
+// Connect each shopfront before pruning road crossings and blocked parcels.
+for (const [id, [x, y, w]] of Object.entries(doors)) {
+  if (!frontageStop(id)) continue;
+  const r = Math.min(24, Math.floor(w / 12) * 4);
+  street(x - r, y, x + r, y);
+}
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);

@@ -1,3 +1,4 @@
+import { streetLife } from './streetLife';
 import { gateway } from './clips';
 import { building, entranceScale, type Sign } from './architecture';
 import { facade } from './facades';
@@ -12,6 +13,9 @@ export type StreetLayer = {
 // Authored coordinates are half world units. Cache each silhouette separately so
 // a roof can hide a passerby and the same passerby can walk in front of the steps.
 export function frontage(id: string, cx: number, base: number, w: number, h: number): StreetLayer {
+  // The footprint controls collisions. The parapet projects above its back
+  // edge, while the entry, door animation and sign retain one ground anchor.
+  if (!['cave', 'dungeon'].includes(id)) h += Math.min(8, Math.round(h * 0.1));
   const sprite = document.createElement('canvas');
   const pad = 10;
   sprite.width = (w + 2 * pad) * 3;
@@ -72,6 +76,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.imageSmoothingEnabled = m.a < 1.5;
       c.drawImage(sprite, left, top, width, height);
       c.translate(x, y);
+      streetLife(c, id, t, w, h);
       if (lamp && night > 0.01) {
         c.save();
         c.globalAlpha = night * (0.95 + 0.05 * Math.sin(t * 1.6 + x));

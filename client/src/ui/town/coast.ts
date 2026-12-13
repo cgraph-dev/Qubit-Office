@@ -647,7 +647,7 @@ export function coast(
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
         y: 2 * y,
-        paint(ctx, t) {
+        paint(ctx, t, openings) {
           const m = ctx.getTransform();
           if (
             (2 * x + w) * m.a + m.e < 0 ||
@@ -658,7 +658,8 @@ export function coast(
             return;
           ctx.save();
           ctx.scale(2, 2);
-          (isEast(id) ? eastArt : sanctuary)(ctx, id, x, y, w, h, t);
+          if (isEast(id)) eastArt(ctx, id, x, y, w, h, t, openings.get(id) ?? 0);
+          else sanctuary(ctx, id, x, y, w, h, t);
           ctx.restore();
         },
       });

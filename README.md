@@ -861,6 +861,14 @@ Want to see the office full without having any sessions open?
   mode** — which puts made-up agents alongside the real ones. With `npm run demo` (or `QUBIT_OFFICE_DEMO=1` in the
   Docker `.env`), this mode starts already on.
 
+### City tour
+
+Open [the outdoor demo](http://127.0.0.1:4747/?mock=1&city=demo) to start by the fountain. The camera visits eleven landmarks, then looks for current outdoor activities. Pan, zoom or select a building to take over. **City tour** resumes the camera. Reduced motion pauses the simulation and disables automatic camera changes. To start at your desk instead, use [the Office demo](http://127.0.0.1:4747/?mock=1&city=0).
+
+With Demo enabled in Settings, open **Map** and select **City tour**. Choose an idle colleague in **Follow**, then pick a destination under their name in **Transport**. Watch them use the grounds and wait for the visitor badge before opening a building to see them inside. At the tower you return to the original office. Adult venues require confirming the notice first and are excluded from automatic agent visits.
+
+The map shows local animation. Street residents never enter the session roster. Visits do not send prompts or start paid work.
+
 ## Accounts and usage (5-hour and weekly)
 
 > **Codex** accounts come in on their own (each `~/.codex*` folder or `CODEX_HOME` is an account; the letter comes from an
