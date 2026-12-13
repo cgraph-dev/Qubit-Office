@@ -18,6 +18,8 @@
 - [ ] Audit unmarked segments and simultaneous crossings on the shared civic loop.
 - [x] Expand the eastern coast and test the farm gate approach from HQ. Share the bench, planting, grass and masonry routines between HQ and town.
 - [x] Use the same vehicle paint through turns. Rebuild the six side views with recessed windows, wheels and brake lights.
+- [x] Add Follow for idle agents, pitch and court pairing, roof planes, dashboard panel styling and control feedback.
+- [ ] Validate paired visits across reconnects and simultaneous arrivals. Check each venue at street scale before approving its appearance.
 - [ ] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
 
 ### Ten required capabilities before expansion

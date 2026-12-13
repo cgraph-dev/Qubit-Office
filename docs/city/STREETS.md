@@ -1,5 +1,9 @@
 # Full city review · 13 December 2026
 
+[City controls and panels](streets/dashboard.jpg) · [Follow an idle agent](streets/follow.jpg)
+
+In the harbor view, Follow lists idle foreground sessions. Choose a name to track the agent. Overview, manual panning and street navigation release the camera. The list clears when agents resume work. The first pair leaving together can share a court and the next pair a pitch. These are local visual activities and do not schedule tasks or change provider state. Roof planes use the existing Canvas renderer. Roads and entrances constrain lot sizes.
+
 [Expanded coast](streets/coast.jpg) · [Gardens](streets/gardens.jpg) · [Farm](streets/eastfarm.jpg) · [HQ street](streets/hq.jpg)
 
 The captures below predate the eastern farm move. The street study and city share drawing functions. They still have separate scene controllers. The farm route uses both mountain crossings. Avoid adding an automatic shortcut through the hairpin.
@@ -27,7 +31,7 @@ These are demo captures from Chromium. Art and motion come from the client code.
 
 Run the following from the standalone checkout with CHROMIUM_PATH pointing to Chromium and the built client on port 4747.
 
-- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 3,263 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
+- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 3,229 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
 - `node scripts/check-city-traffic.cjs` checked six swept vehicle and rail routes against the lots. It also checked the actual cached vehicle centers against the road surface and compared 28 × 10 body envelopes at discrete lane samples. This excludes shadows, pedestrians, trains and the separate HQ block from pairwise checks.
 - `node_modules/.bin/vitest run client/src/ui/town/` passed 24 tests in eight files.
 - `node scripts/check-city-map.cjs` exercised the demo at 1440 × 900, 390 × 844 and 844 × 390. Each pass reached 41 destinations and 72 activities with zero page errors and zero POST requests. Repeated after the eastern extension and reception fix. The last façade changes were checked with a separate 41-site capture.

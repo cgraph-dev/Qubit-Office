@@ -684,3 +684,9 @@
   border-radius:4px;
   box-shadow:0 0 6px #aeeaff88;
 }
+.town-tools .town-follow {
+  max-width:9em;
+  color:#b5ffe7;
+  border-color:#4f9e96;
+}
+.town-tools .town-follow[hidden] {display:none;}

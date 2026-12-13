@@ -109,6 +109,11 @@ export function cityMap(
   const streetScale = 0.78;
   const actorScale = () =>
     classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(streetScale, 4 / scale));
+  const follow = document.createElement('select');
+  follow.className = 'town-follow';
+  follow.setAttribute('aria-label', tr('Seguir'));
+  follow.add(new Option(tr('Seguir'), ''));
+  follow.hidden = true;
   const sites = landmarks();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
@@ -127,6 +132,7 @@ export function cityMap(
     b.onclick = () => (id === 'station' ? subway.ride() : enter(id, name));
     b.onfocus = () => {
       if (!b.hasAttribute('data-returning') && b.matches(':focus-visible') && zoom > 1) {
+        follow.value = '';
         cx = lots[id][0];
         cy = lots[id][1] - lots[id][3] / 2;
         camera();
@@ -202,6 +208,7 @@ export function cityMap(
     const px = (x - ox) / scale,
       py = (y - oy) / scale;
     const old = zoom;
+    if (zoom * f <= 1) follow.value = '';
     zoom = Math.max(1, Math.min(48, zoom * f));
     cx = px + ((cx - px) * old) / zoom;
     cy = py + ((cy - py) * old) / zoom;
@@ -210,10 +217,12 @@ export function cityMap(
   control('−', () => magnify(1 / 1.5));
   control('+', () => magnify(1.5));
   control(tr('Visão geral'), () => {
+    follow.value = '';
     zoom = 1;
     camera();
   });
   function focusAt(x: number, y: number) {
+    follow.value = '';
     cx = x;
     cy = y;
     zoom = Math.min(
@@ -276,7 +285,7 @@ export function cityMap(
   climate.value = saved?.climate ?? '';
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));
-  tools.append(transit, climate);
+  tools.append(transit, follow, climate);
   const ro = new ResizeObserver(camera);
   ro.observe(map);
   ro.observe(tools);
@@ -328,6 +337,7 @@ export function cityMap(
       dy = e.clientY - drag.y;
     if (Math.hypot(dx, dy) > 5) {
       moved = true;
+      follow.value = '';
       map.setPointerCapture(e.pointerId);
       cx = drag.cx - dx / scale;
       cy = drag.cy - dy / scale;
@@ -365,9 +375,17 @@ export function cityMap(
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
+  follow.onchange = () => {
+    const id = follow.value;
+    const person = crowd.get(id);
+    if (!person) return;
+    focusAt(person.x, person.y);
+    follow.value = id;
+  };
   let seat = saved?.seat;
   if (saved) me.dir = saved.dir;
   function go(x: number, y: number) {
+    follow.value = '';
     seat = undefined;
     const p = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), 18);
     if (!p) return;
@@ -459,9 +477,22 @@ export function cityMap(
     const idle = new Map(agents.map((a) => [a.id, a]));
     for (const id of crowd.keys()) if (!idle.has(id)) crowd.delete(id);
     for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(homeX, homeY, a.seed));
+    const rosterChanged =
+      follow.options.length !== agents.length + 1 ||
+      agents.some(
+        (a, i) => follow.options[i + 1].value !== a.id || follow.options[i + 1].textContent !== a.name,
+      );
+    if (rosterChanged) {
+      const selected = follow.value;
+      follow.options.length = 1;
+      for (const a of agents) follow.add(new Option(a.name, a.id));
+      follow.value = idle.has(selected) ? selected : '';
+      follow.hidden = !agents.length;
+    }
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
+      if (match?.partner && !idle.has(match.partner)) match.partner = undefined;
       if (match && (!idle.has(match.id) || clock - match.start >= 6)) {
         playing.delete(sport);
         for (const id of [match.id, match.partner]) {
@@ -679,7 +710,23 @@ export function cityMap(
     cityLight(c, ctx.prefs.daylight, lots);
     weather(c, climate.value, clock, quiet.checked);
     c.restore();
-    if (me.walk && zoom > 1) {
+    if (rosterChanged) camera();
+    const tracked = crowd.get(follow.value);
+    if (tracked && zoom > 1) {
+      const site =
+        activities.find((id) => {
+          const match = playing.get(id);
+          return match?.id === follow.value || match?.partner === follow.value;
+        }) || tracked.inside;
+      const tx = site ? lots[site][0] : tracked.x;
+      const ty = site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
+      const blend = 1 - Math.exp(-7 * dt);
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2) {
+        cx += (tx - cx) * blend;
+        cy += (ty - cy) * blend;
+        camera();
+      }
+    } else if (me.walk && zoom > 1) {
       const blend = 1 - Math.exp(-9 * dt);
       cx += (me.x - cx) * blend;
       cy += (me.y - cy) * blend;
