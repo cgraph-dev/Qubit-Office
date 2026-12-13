@@ -2,7 +2,7 @@ import { arrivalSlots, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
-import { queueWalkers } from './yielding';
+import { queueEntrances, queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
@@ -1156,6 +1156,7 @@ export function cityMap(
     // One visitor at a time at single-use fixtures. Residents yield to staff.
     const busy = new Set(outside.keys());
     for (const w of people.values()) if (w.outside && !busy.has(w.outside)) busy.add(w.outside);
+    if (!classic) queueEntrances([...crowd.values(), ...people.values()], busy, activities, queued);
     const claimed = new Set<string>();
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (

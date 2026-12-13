@@ -347,7 +347,7 @@ function park(c: C) {
     [34, 75, 78, 11],
     [32, 69, 16, 12],
     [99, 69, 16, 12],
-    [78, 83, 23, 20],
+    [54, 95, 46, 9],
   ]) {
     box(x, y, w, h, '#ceb47c');
     for (let i = 0; i < 24; i++)
@@ -371,6 +371,13 @@ function park(c: C) {
   for (const x of [5, 86]) {
     for (let i = 0; i < 10; i++) panel(x + i * 5, 112, 5, 9, '#b77a48');
     box(x, 116, 50, 2, '#764236');
+  }
+  // Weathered stepping stones from the table to the fire ring.
+  for (let i = 0; i < 7; i++) {
+    const x = 55 + i * 6;
+    const y = 97 + (i % 2);
+    box(x, y, 5, 3, '#ad8669');
+    box(x, y, 5, 2, '#eed7a9');
   }
   // Fire ring, picnic bench, enamel mugs and cooler.
   for (let i = 0; i < 12; i++)
@@ -612,6 +619,11 @@ function estate(c: C) {
   for (let i = 0; i < 4; i++) {
     box(80 - i * 2, 68 + i * 2, 64 + i * 4, 2, '#94745e');
     box(80 - i * 2, 68 + i * 2, 64 + i * 4, 1, marble);
+  }
+  // The garden path crosses behind the front rail, clear of the urns.
+  for (let x = 86; x < 142; x += 4) {
+    box(x, 88, 3.6, 3, blue);
+    box(x + 1, 88.5, 1.5, 1.5, '#72cec8');
   }
   for (const x of [90, 129]) {
     panel(x, 80, 6, 8, '#ce7241');

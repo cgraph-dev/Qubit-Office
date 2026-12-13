@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Visitantes aguardam a vez antes de entrar em pátios ocupados. A trilha da ilha passa entre as espreguiçadeiras e os vasos, e o caminho do camping liga a mesa à fogueira.
 - As notificações mostram o efeito Aura numa faixa acima da mensagem. Responder e fechar continuam acessíveis durante a animação.
 - Terreno dividido em blocos menores para o Chromium. Carros maiores nas avenidas sem mudar o tamanho dos pedestres ou as rotas dos veículos.
 - Os bombeiros alternam entre um motor com fumaça e um hidrante com vazamento. O caminhão estaciona depois da faixa, e a equipe volta ao veículo após o atendimento.

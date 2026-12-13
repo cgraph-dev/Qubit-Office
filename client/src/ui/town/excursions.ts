@@ -28,8 +28,8 @@ const trails: Record<string, [number, number][]> = {
   // Private paths use the same local coordinates as each painted courtyard.
   trailers: [
     [0, 0],
-    [0, -43],
-    [33, -64],
+    [0, -64],
+    [38, -64],
   ],
   base: [
     [0, 0],
@@ -44,8 +44,8 @@ const trails: Record<string, [number, number][]> = {
   island: [
     [0, 0],
     [0, -51],
-    [55, -51],
-    [76, -88],
+    [68, -51],
+    [68, -88],
   ],
   cemetery: [
     [0, 0],
@@ -132,16 +132,16 @@ export function hasExcursion(site: string) {
   return !!trails[site];
 }
 export function excursion(site: string, elapsed: number, remaining: number) {
-  const path = trails[site];
+  const path = walks.get(site);
   if (!path) return;
-  const progress = Math.min(1, Math.max(0, Math.min(elapsed, remaining)) / 2.8) * (path.length - 1);
-  const index = Math.min(path.length - 2, Math.floor(progress));
-  const [x, y] = path[index],
-    [tx, ty] = path[index + 1];
-  const dx = tx - x,
-    dy = ty - y;
+  // Share the 2.8 second approach across segments by distance, so adding
+  // a bend around a planter never accelerates the long part of a path.
+  const fraction = Math.min(1, Math.max(0, Math.min(elapsed, remaining)) / 2.8);
+  const at = fraction * path.length;
+  const { x, y, dx, dy, end, distance } = path.segments.find(seg => seg.end >= at)!;
+  const progress = 1 - (end - at) / distance;
   const back = remaining < elapsed;
-  const moving = progress < path.length - 1;
+  const moving = fraction < 1;
   let dir: Dir =
     Math.abs(dx) > Math.abs(dy) ? (dx > 0 !== back ? 'right' : 'left') : dy > 0 !== back ? 'down' : 'up';
   let pose: Pose = 'walk',
@@ -173,7 +173,7 @@ export function excursion(site: string, elapsed: number, remaining: number) {
       held = 'papers';
     } else pose = beat < 2 ? 'raise_hand' : 'cheer';
   }
-  return { x: x + dx * (progress - index), y: y + dy * (progress - index), pose, held, dir };
+  return { x: x + dx * progress, y: y + dy * progress, pose, held, dir };
 }
 
 // On large lots the street gate is not the building door. Walk the private
@@ -211,11 +211,11 @@ const approaches: Record<string, Point[]> = {
 // walk to the kerb. On departure take the direct route back to the gate.
 const turns: Record<string, Point[]> = {
   island: [
-    [69, -51],
+    [68, -51],
     [0, -51],
   ],
   trailers: [
-    [0, -43],
+    [0, -64],
     [0, -104],
     [68, -104],
   ],
@@ -235,6 +235,7 @@ function drivePath(path: Point[]) {
   });
   return { segments, length };
 }
+const walks = new Map(Object.entries(trails).map(([site, path]) => [site, drivePath(path)]));
 const drives = new Map(Object.entries(approaches).map(([site, path]) => [site, drivePath(path)]));
 const entrances = new Map(
   Object.entries(approaches).map(([site, path]) => [
@@ -285,9 +286,9 @@ const yards: Record<string, Pause> = {
   cemetery: { via: [[39, -62]], pose: 'raise_hand', held: 'none', seconds: 5 },
   island: {
     via: [
-      [69, -51],
-      [-68, -51],
-      [-76, -88],
+      [68, -51],
+      [-63, -51],
+      [-63, -82],
     ],
     pose: 'drink',
     held: 'water',
@@ -304,9 +305,8 @@ const yards: Record<string, Pause> = {
   },
   trailers: {
     via: [
-      [0, -43],
-      [0, -104],
-      [-64, -104],
+      [0, -64],
+      [-38, -64],
     ],
     pose: 'raise_hand',
     held: 'coffee',
@@ -366,6 +366,7 @@ export function gardenVisit(site: string, elapsed: number) {
   if (t < path.walk) return position(path.drive, t, false);
   if (t > path.walk + path.seconds) return position(path.drive, t - path.walk - path.seconds, true);
   const [x, y] = path.via.at(-1)!;
-  const dir: Dir = site === 'cemetery' || site === 'zoo' ? 'up' : site === 'island' ? 'left' : 'down';
+  const dir: Dir =
+    site === 'cemetery' || site === 'zoo' ? 'up' : site === 'island' || site === 'trailers' ? 'left' : 'down';
   return { x, y, dir, pose: path.pose, held: path.held };
 }

@@ -120,3 +120,33 @@ export function queueWalkers<T extends Pedestrian>(walkers: Iterable<T>) {
   }
   return held;
 }
+
+// Reserve the last stretch of a single-user path before walkers reach
+// its gate. Recompute from the current roster, so cancelled trips and
+// agents recalled to work release their place on the next frame.
+export function queueEntrances<T extends Pedestrian & { destination: string }>(
+  walkers: Iterable<T>,
+  occupied: ReadonlySet<string>,
+  shared: readonly string[],
+  held: Set<T>,
+) {
+  const arrivals = new Map<string, { person: T; distance: number }[]>();
+  for (const person of walkers) {
+    const { destination, route, x, y } = person;
+    if (!destination || shared.includes(destination) || route.length > 12) continue;
+    const distance = route.length ? Math.hypot(route[0] - x, route[1] - y) + 4 * (route.length - 2) : 0;
+    const group = arrivals.get(destination) ?? [];
+    group.push({ person, distance });
+    arrivals.set(destination, group);
+  }
+  for (const [site, group] of arrivals) {
+    group.sort((a, b) => a.distance - b.distance);
+    let reserved = occupied.has(site);
+    for (const { person, distance } of group) {
+      // Keep the crossing clear even if a queue forms on the far side.
+      if (reserved && distance > 0 && distance <= 24 && !zebras.some((z) => occupies(z, person.x, person.y)))
+        held.add(person);
+      reserved = true;
+    }
+  }
+}

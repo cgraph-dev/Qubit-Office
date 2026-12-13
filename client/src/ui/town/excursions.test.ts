@@ -90,3 +90,24 @@ it('takes a zoo photo at the pond and feeds the animals from the opposite path',
   expect(gardenVisit('zoo', 10)).toMatchObject({ pose: 'raise_hand', dir: 'up', x: -62, y: -55 });
   expect(gardenVisit('zoo', visitLength('zoo'))).toMatchObject({ x: 0, y: 0 });
 });
+
+it('keeps the island visitor out of the planters and water, and the camper clear of the fire', () => {
+  for (const id of ['island', 'trailers']) {
+    const [, , w, h] = lots[id];
+    for (let tick = 0; tick <= 500; tick++) {
+      const pt = gardenVisit(id, (visitLength(id) * tick) / 500)!;
+      // Reverse the exterior art projection to compare feet with fixture bounds.
+      const island = id === 'island';
+      const x = (pt.x / w + 0.5) * (island ? 224 : 148);
+      const y = (pt.y / h + 1) * (island ? 108 : 128);
+      if (island) {
+        expect(x >= 86 && x < 142).toBe(true);
+        for (const u of [90, 129]) expect(x >= u && x < u + 6 && y >= 80 && y < 88).toBe(false);
+      } else {
+        expect((x > 53 && x < 98) || y < 86).toBe(true);
+      }
+    }
+  }
+  expect(gardenVisit('trailers', 9)).toMatchObject({ dir: 'left', pose: 'raise_hand', held: 'coffee' });
+  expect(gardenVisit('island', 12)).toMatchObject({ dir: 'left', pose: 'drink', held: 'water' });
+});

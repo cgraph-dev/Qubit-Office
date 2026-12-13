@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { queueWalkers } from './yielding';
+import { queueEntrances, queueWalkers } from './yielding';
 import { lots, network, directions } from './streets';
 import { chooseBench, landmarks } from './map';
 it('connects every entrance to the original office on walkable paths', () => {
@@ -196,4 +196,27 @@ it('sets seats back from the entrance and connects both sides of each courtyard'
   const second = chooseBench(birdSeats, [first], undefined, 2)!;
   expect(second.bench).toBe(first.bench);
   expect(second.side).toBe(-first.side);
+});
+
+it('reserves private gates before arrival and releases them on recall without blocking doubles', () => {
+  const walker = (x: number, destination = 'island') => ({ x, y: 0, route: [8, 0, 16, 0], destination });
+  const a = walker(6),
+    b = walker(0),
+    c = walker(2);
+  const group = [b, a, c, walker(2, 'court'), walker(3, 'court'), walker(0, 'castle')];
+  const held = new Set<typeof a>();
+  queueEntrances(group, new Set(['island']), ['court'], held);
+  expect([...held]).toEqual([a, c, b]);
+  held.clear();
+  queueEntrances(group, new Set(), ['court'], held);
+  expect([...held]).toEqual([c, b]);
+  held.clear();
+  c.destination = 'trailers';
+  queueEntrances(
+    group.filter((p) => p !== a),
+    new Set(),
+    ['court'],
+    held,
+  );
+  expect(held.size).toBe(0);
 });
