@@ -488,9 +488,14 @@
 }
 /* Use the space alongside the activity feed before covering a city lot. */
 .ui-root:has(> .town.overview[open]) .ui-toasts {
-  bottom: var(--toast-bottom, var(--free-bottom));
+  bottom: calc(var(--toast-bottom, var(--free-bottom)) + 74px);
   max-height: min(120px, 22dvh);
   overflow: auto;
+}
+@media (max-width:600px) {
+  .ui-root:has(> .town.overview[open]) .ui-toasts {
+    bottom: calc(var(--toast-bottom, var(--free-bottom)) + 112px);
+  }
 }
 .town-terrain canvas {
   background: transparent;
@@ -636,11 +641,11 @@
   bottom: calc(100% + 2px);
 }
 
-/* City command rail. Keep the native selectors and keyboard navigation. */
-.town:is(.overview,.scene) header {
-  background: linear-gradient(110deg,#102c39,#101c31 52%,#1d2241);
-  border-bottom: 1px solid #477489;
-  box-shadow: inset 0 2px #70e7cd30,0 3px 12px #070d2080;
+/* Keep the city and the office on the same inked toolbar. */
+.ui-root .town:is(.overview,.scene) header {
+  background:var(--dots),#482543;
+  border-bottom:2px solid #130f20;
+  box-shadow:inset 0 2px #c65589;
 }
 .town.overview header strong {
   color: #ffe0a2;
@@ -653,28 +658,22 @@
   width: 14px;
   height: 15px;
   margin-right: 8px;
-  background: linear-gradient(#b1ffe2,#39afbb);
+  background: #ffd159;
   clip-path:polygon(0 100%,0 40%,24% 40%,24% 69%,35% 69%,35% 13%,50% 0,65% 13%,65% 54%,76% 54%,76% 29%,100% 29%,100% 100%);
 }
-.town.overview .town-tools {
-  background: linear-gradient(165deg,#193244f7,#0b1428fa);
-  border:1px solid #6894a7;
-  box-shadow: inset 0 0 0 2px #101b2c, 0 3px 0 #070f1e,0 6px 16px #07152566;
+.ui-root .town.overview .town-tools {
+  background:#281b38;
+  border:2px solid var(--ink);
+  box-shadow:var(--frame);
+  border-radius:4px;
   padding:5px;
 }
-.town:is(.overview,.scene) :is(header,.town-tools,footer) :is(button,select) {
-  color:#e4effa;
-  border:1px solid #486279;
-  background:linear-gradient(#263d53,#18273c);
-  border-radius:6px;
-  box-shadow:inset 0 1px #e7faff14,0 2px #080f1c;
-  font-weight:600;
+.ui-root .town:is(.overview,.scene) :is(header,.town-tools,footer) :is(button,select) {
+  color:#fff6e2;border:2px solid var(--ink);background:#55426d;
+  border-radius:4px;box-shadow:var(--bevel);font-weight:600;
 }
-.town:is(.overview,.scene) :is(header,.town-tools,footer) :is(button,select):is(:hover,:focus-visible,[aria-pressed=true]),
-.town.overview .town-destinations {
-  color:#baffea;
-  background:linear-gradient(#18505a,#133442);
-  border-color:#64dbc5;
+.ui-root .town:is(.overview,.scene) :is(header,.town-tools,footer) :is(button,select):is(:hover,:focus-visible,[aria-pressed=true],.town-destinations) {
+  color:#2e1327;background:#ffc34f;
 }
 .town-tools > i {
   position:absolute;

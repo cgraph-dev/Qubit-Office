@@ -1,3 +1,4 @@
+import { agentImpact } from './feedback';
 // Gaveta de detalhes (direita): agente ou sala selecionados. "Dispensar" tira o personagem do escritório desta
 // página até a sessão fazer algo novo (ui/dismiss.ts). Agente do Codex: selo "Codex", textos dele (onde
 // responder, o terminal, a aprovação no lugar do modo de permissão, sem custo) e a dica dos hooks do Codex.
@@ -589,6 +590,7 @@ class AgentView {
     const status = wait ? 'shell' : a.status;
     updateStatusDot(this.dot, status);
     setText(this.statusText, statusLabel(status));
+    agentImpact(this.statusText, status);
     // Parado num comando longo: o "desde" é o início do comando (o status do servidor continua 'working').
     const since = wait?.foreground ? wait.since : a.statusSince;
     setText(this.statusSince, relativeTime(since, now));

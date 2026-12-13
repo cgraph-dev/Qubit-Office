@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Interface • painéis opacos de jogo, barras em estilo mangá, cidade na abertura e efeitos ligados ao estado real dos agentes.
+
 - Interface • impactos Aura Clash e Sakuga nos controles, painéis e avisos, transições de carregamento e suporte a movimento reduzido.
 
 - Cidade • portais PixelFX nas cavernas e efeitos de comemoração com o player KanaWorks nos esportes e no acampamento.

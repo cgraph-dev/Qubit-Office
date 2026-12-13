@@ -3,7 +3,6 @@ import type { UiComponent, UiContext } from './context';
 import { h, prefersReducedMotion, setHidden, setText } from './dom';
 import { FALLBACK_MARK } from './icons';
 import { emptyOfficeHint } from './provider';
-import { wordmark } from './widgets';
 import { tr } from '../../../shared/i18n';
 
 /** Depois de quanto tempo sem conexão o aviso aparece. */
@@ -33,7 +32,7 @@ export class Splash implements UiComponent {
     this.el = h(
       'div',
       { class: 'ui-splash', role: 'status', attrs: { 'aria-live': 'polite' } },
-      h('div', { class: 'ui-splash__inner' }, brandMark(64), wordmark('ui-splash__name'), this.text, h('span', { class: 'ui-splash__bar' })),
+      h('div', { class: 'ui-splash__inner' }, brandMark(64), h('strong', { class: 'ui-splash__name', text: 'Qubit City' }), this.text, h('span', { class: 'ui-splash__bar' })),
     );
   }
 

@@ -2,9 +2,12 @@ import { VfxCanvas } from '../vendor/vfx-engine';
 import { prefersReducedMotion } from './dom';
 
 type Stroke = (x: number, y: number, options: Record<string, string | number>) => void;
-type Effects = Record<'ticks' | 'ring' | 'shards' | 'kira' | 'slash', Stroke>;
+type Effects = Record<'ticks' | 'ring' | 'shards' | 'kira' | 'slash' | 'puff' | 'lines', Stroke> & {
+  sfx(name: string, x: number, y: number, options: Record<string, string | number | boolean>): void;
+  animeBolt(x: number, y: number, x1: number, y1: number, options: Record<string, string | number>): void;
+};
 const effects = () => (window as Window & { SakugaFX?: Effects }).SakugaFX;
-const cyan = '#65edff',
+const rose = '#ff659f',
   gold = '#ffd276';
 
 function quiet(el: Element) {
@@ -51,16 +54,18 @@ export function noticeImpact(el: HTMLElement) {
     if (!el.isConnected || !el.offsetWidth || quiet(el)) return;
     const { left, top, height } = el.getBoundingClientRect();
     const local = stage(document.body, left + 30, top + height / 2);
-    local.speedLines(305, cy, 100, cy, { n: 10, color: cyan, dur: 360 });
+    local.speedLines(305, cy, 100, cy, { n: 10, color: rose, dur: 360 });
     local.glint(cx, cy, { r: 30, dur: 420, color: gold });
     const fx = effects(),
       y = top + height / 2;
+    fx?.sfx('zuza', left + 64, top - 16, { size: 96, life: 0.74, dots: true, col: gold, edge: '#170e29' });
+    fx?.puff(left + 14, top + height, { n: 5, size: 10, life: 0.45 });
     fx?.slash(left + 14, y, {
       len: 76,
       ang: -0.92,
       life: 0.42,
       thick: 8,
-      col: cyan,
+      col: rose,
     });
     fx?.shards(left + 12, y, {
       n: 9,
@@ -90,7 +95,7 @@ function strike(el: HTMLElement, panel = false, charge = false) {
       hw: reach,
       hh: 18,
       dur: 320,
-      pri: cyan,
+      pri: rose,
       sec: gold,
     });
     return;
@@ -99,13 +104,13 @@ function strike(el: HTMLElement, panel = false, charge = false) {
     fxCanvas.speedLines(cx + reach, cy, cx - reach, cy, {
       n: 7,
       dur: 240,
-      color: cyan,
+      color: rose,
     });
     fxCanvas.slash(cx - reach, cy + 10, cx + reach, cy - 10, {
       width: 7,
       bend: -10,
       dur: 350,
-      color: cyan,
+      color: rose,
       midColor: gold,
     });
   } else if (el.matches('.ui-btn-town,.ui-spawn__go,.ui-btn--primary')) {
@@ -119,7 +124,7 @@ function strike(el: HTMLElement, panel = false, charge = false) {
       tilt: -0.26,
       width: 4,
       color: gold,
-      outerColor: cyan,
+      outerColor: rose,
       dur: 360,
     });
   }
@@ -128,18 +133,26 @@ function strike(el: HTMLElement, panel = false, charge = false) {
     dur: 470,
     speed: 122,
     size: 3,
-    colors: [cyan, gold, '#fff', '#ae94ff'],
+    colors: [rose, gold, '#fff', '#ae94ff'],
   });
   fxCanvas.glint(cx + reach * 0.65, cy - 10, { r: 14, dur: 350, color: gold });
   if (host !== document.body) return;
   const fx = effects();
+  if (el.matches('.ui-btn-town,.ui-spawn__go,.ui-btn--primary,.ui-topbar .ui-icon-btn')) {
+    fx?.sfx(
+      'don',
+      Math.max(55, Math.min(window.innerWidth - 55, x)),
+      y < 90 ? box.bottom + 28 : box.top - 22,
+      { size: 84, life: 0.62, col: gold, edge: '#1a0b27' },
+    );
+  }
   fx?.ring(x, y, {
     rx: Math.min(62, box.width * 0.64),
     ry: 17,
     rot: -0.22,
     life: 0.38,
     w: 3,
-    col: cyan,
+    col: rose,
   });
   fx?.ticks(box.right - 5, box.top + 4, {
     n: 4,
@@ -154,7 +167,29 @@ function strike(el: HTMLElement, panel = false, charge = false) {
       ang: -0.24,
       life: 0.34,
       thick: 6,
-      col: cyan,
+      col: rose,
+    });
+}
+
+// Use real activity changes only. The gallery's simulated Run Turn never runs here.
+export function agentImpact(label: HTMLElement, status: string) {
+  const before = label.dataset.phase;
+  if (before === status) return;
+  label.dataset.phase = status;
+  if (!before || quiet(label) || !label.isConnected || !label.closest('.ui-drawer.is-open')) return;
+  const { left, top, width, height } = label.getBoundingClientRect();
+  if (!width || !height) return;
+  const fx = effects();
+  if (status === 'shell') fx?.animeBolt(left, top, left + width, top + height, { width: 6, life: 0.38 });
+  if (status === 'working')
+    fx?.lines(left + width, top + height / 2, { n: 8, len: 44, life: 0.34, col: rose });
+  if (status === 'done') fx?.kira(left + width, top, { r: 25, life: 0.64, col: gold });
+  if (status === 'working' || status === 'shell' || status === 'done')
+    fx?.sfx(status === 'done' ? 'kira' : status === 'shell' ? 'bachi' : 'gogo', left + width / 2, top - 16, {
+      size: 74,
+      life: 0.6,
+      col: gold,
+      edge: '#150d20',
     });
 }
 
@@ -182,7 +217,7 @@ export function installFeedback(root: HTMLElement) {
       if (!box.width || !box.height) return;
       const host = el.closest<HTMLElement>('dialog[open],:popover-open') ?? document.body;
       const fx = stage(host, box.left + box.width / 2, box.top + box.height / 2);
-      fx.speedLines(cx - 100, cy, cx + 100, cy, { color: cyan, dur: 420, n: 9, spreadY: 8 });
+      fx.speedLines(cx - 100, cy, cx + 100, cy, { color: rose, dur: 420, n: 9, spreadY: 8 });
       fx.glint(cx + 90, cy, { r: 16, dur: 340, color: gold, delay: 260 });
     }
     if (event.animationName === 'hud-edge' && el.matches('.ui-sidebar,.ui-feed,.ui-drawer')) {
