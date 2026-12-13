@@ -52,14 +52,19 @@ export function noticeImpact(el: HTMLElement) {
   if (quiet(el)) return;
   requestAnimationFrame(() => {
     if (!el.isConnected || !el.offsetWidth || quiet(el)) return;
-    const { left, top, height } = el.getBoundingClientRect();
-    const local = stage(document.body, left + 30, top + height / 2);
+    // Measure the stack instead of the translating card. Keep the entire
+    // effect surface in the viewport, including on narrow touch screens.
+    const { top, height } = el.getBoundingClientRect();
+    const stack = el.parentElement!.getBoundingClientRect();
+    const anchor = Math.max(cx, Math.min(innerWidth - cx, stack.left + el.offsetLeft + 30));
+    const y = Math.max(cy, Math.min(innerHeight - cy, top + height / 2));
+    const left = anchor - 30;
+    const local = stage(document.body, anchor, y);
     local.speedLines(305, cy, 100, cy, { n: 10, color: rose, dur: 360 });
     local.glint(cx, cy, { r: 30, dur: 420, color: gold });
-    const fx = effects(),
-      y = top + height / 2;
-    fx?.sfx('zuza', left + 64, top - 16, { size: 96, life: 0.74, dots: true, col: gold, edge: '#170e29' });
-    fx?.puff(left + 14, top + height, { n: 5, size: 10, life: 0.45 });
+    const fx = effects();
+    fx?.sfx('zuza', left + 64, y - 36, { size: 96, life: 0.74, dots: true, col: gold, edge: '#170e29' });
+    fx?.puff(left + 14, y + height / 2, { n: 5, size: 10, life: 0.45 });
     fx?.slash(left + 14, y, {
       len: 76,
       ang: -0.92,

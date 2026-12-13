@@ -188,7 +188,17 @@ function announce(target) {
   if (!canPlay(target)) return;
   const width = Math.min(440, target.offsetWidth);
   if (!width) return;
-  const node = mount('aura-toast', target, 440, 170, width / 440, 0, 1250);
+  // The cut-in extends 18% on both sides and rotates by seven degrees.
+  // Reserve its visible envelope. Ignore the card's transient entry transform.
+  const rect = target.getBoundingClientRect();
+  const stack = target.closest('.ui-toasts');
+  const bounds = stack?.getBoundingClientRect();
+  const center = bounds ? bounds.left + bounds.width / 2 : rect.left + rect.width / 2;
+  const scale = Math.min(width / 440, innerWidth / 660, innerHeight / 220);
+  const x = Math.max(330 * scale, Math.min(innerWidth - 330 * scale, center));
+  const y = Math.max(110 * scale, Math.min(innerHeight - 110 * scale, rect.top + rect.height / 2));
+  const node = mount('aura-toast', target, 440, 170, scale, 0, 1250,
+    new DOMRect(x - width / 2, y - rect.height / 2, width, rect.height));
   node?.arrive('');
 }
 function scan(el) {
