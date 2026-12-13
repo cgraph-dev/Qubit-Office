@@ -72,6 +72,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/agent-status/agent-status.js
+https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457139da6680/core.js
+Unmodified local core for city control ticks and highlights. Aura Clash tab trails also used in the camera controls.
 Adapted state-to-shape feedback and squash/recovery for live status dots and desk buttons with local CSS. No simulated agent cycle, audio or external art.
 MIT License
 

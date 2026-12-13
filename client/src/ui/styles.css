@@ -11926,3 +11926,75 @@ html.is-replay #world {
 @media (prefers-reduced-motion: reduce) {
   .ui-status-dot.is-waiting { animation: none; }
 }
+
+/* Qubit City chrome, shared by the office and the street view. */
+.ui-root {
+  --ui-bg: #0c1929ef;
+  --ui-bg-solid: #0e1c2d;
+  --ui-line: #91b9d332;
+  --ui-line-strong: #91b9d35c;
+  --ui-muted: #a9bdd3;
+  --ui-faint: #91a7be;
+  --ui-accent: #74e6d1;
+  --ui-accent-soft: #46ddc51a;
+}
+.ui-root :is(.ui-panel,.ui-topbar,.ui-popover,.ui-dialog,.ui-world-dialog,.ui-world-popup,.ui-usage-tip,.ui-rename,.ui-msg__menu,.ui-deliv-modal) {
+  background: linear-gradient(140deg,#142c40f7,#0b1729fa 50%,#101930fa);
+  border-color:#3a566e;
+  box-shadow:inset 0 1px #98dcfa1a,0 2px 0 #070f1c,0 10px 24px #02081450;
+}
+.ui-root :is(.ui-popover__head,.ui-dialog__head,.ui-side__head,.ui-world-dialog__head,.ui-feed__head) {
+  background: linear-gradient(110deg,#143342,#15203a);
+  border-bottom-color:#446476;
+}
+.ui-root :is(.ui-side__title,.ui-popover__head,.ui-dialog__head,.ui-feed__title) h2 {
+  color:#ffe3a2;
+  letter-spacing:.045em;
+}
+.ui-root :is(.ui-usage-card,.ui-room,.ui-set-group,.ui-deliv-card,.ui-spawn__folder,.ui-pcity__card) {
+  background:linear-gradient(115deg,#20374c8a,#101e3390);
+  box-shadow:inset 0 0 0 1px #638dad40,inset 0 2px #cdecff08;
+  border-radius:9px;
+}
+.ui-root .ui-room__head { background:#29425f47; }
+.ui-root .ui-room__name { color:#e4f3ff; }
+.ui-root .ui-room__count { background:#122337; color:#8ce4d9; }
+.ui-root :is(.ui-search,.ui-rename__input,.ui-spawn__prompt,.ui-spawn__path) {
+  background:#091625;
+  border-color:#405977;
+  box-shadow:inset 0 2px 4px #07111c80;
+}
+.ui-root :is(.ui-acc-filter,.ui-btn-group) {
+  background:#0a1828a6;
+  border-color:#415974;
+}
+.ui-root :is(.ui-agent.is-selected,.ui-spawn__folder.is-on,.ui-acc-filter[aria-pressed=true],.ui-icon-btn[aria-pressed=true]) {
+  color:#befff2;
+  background:linear-gradient(105deg,#17505a,#183045);
+  box-shadow:inset 2px 0 #68dfc7,inset 0 0 0 1px #6ed6c75c;
+}
+.ui-root :is(.ui-agent,.ui-room__head,.ui-icon-btn,.ui-spawn__folder,.ui-usage-card):hover {
+  background-color:#35506a80;
+  box-shadow:inset 0 0 0 1px #6fd8d890;
+}
+.ui-root .ui-btn-town,.ui-root .ui-spawn__go:not(:disabled) {
+  background:linear-gradient(#ffe49f,#f4b967);
+  color:#292133;
+  border-color:#ffe6ad;
+  box-shadow:inset 0 -2px #bb723d,0 2px 3px #040d19;
+}
+.ui-root :is(.ui-topbar,.ui-panel,.ui-popover,.ui-dialog) :is(button,input,textarea,select):focus-visible {
+  outline:2px solid #86f5da;
+  outline-offset:-2px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ui-root .ui-popover:is(:popover-open,.is-open) {
+    animation: city-panel-in .21s ease-out;
+  }
+  .ui-root :is(.ui-icon-btn,.ui-acc-filter,.ui-spawn__folder,.ui-btn-town):active { scale:.96; }
+  @keyframes city-panel-in {
+    from {opacity:.5;translate:0 -4px}
+    70% {opacity:1;translate:0 1px}
+    to {translate:0 0}
+  }
+}

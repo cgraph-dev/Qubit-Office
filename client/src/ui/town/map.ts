@@ -2,7 +2,7 @@ import { outskirts } from './waterfront';
 import { outdoors, outdoorsScene } from './outdoors';
 import { cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
-import { cityEffects } from './effects';
+import { cityEffects, cityControls } from './effects';
 import { metro } from './metro';
 import { tr } from '../../../../shared/i18n';
 
@@ -138,6 +138,7 @@ export function cityMap(
   const tools = document.createElement('div');
   tools.className = 'town-tools';
   map.append(tools);
+  cityControls(tools, quiet);
   function control(label: string, run: () => void) {
     const b = document.createElement('button');
     b.textContent = label;
@@ -222,7 +223,9 @@ export function cityMap(
     camera();
   }
   control(tr('Nível da rua'), () => focusAt(me.x, me.y));
-  control(tr('Nomes'), () => world.classList.toggle('labels'));
+  const labels = control(tr('Nomes'), () =>
+    labels.setAttribute('aria-pressed', String(world.classList.toggle('labels'))),
+  );
   const transit = document.createElement('select');
   transit.setAttribute('aria-label', tr('Metrô'));
   const stations: [string, number, number][] = [
@@ -272,6 +275,7 @@ export function cityMap(
   climate.add(new Option(tr('Neve'), 'snow'));
   climate.value = saved?.climate ?? '';
   world.classList.toggle('labels', !!saved?.labels);
+  labels.setAttribute('aria-pressed', String(!!saved?.labels));
   tools.append(transit, climate);
   const ro = new ResizeObserver(camera);
   ro.observe(map);
@@ -356,6 +360,7 @@ export function cityMap(
       destination: '',
       inside: '',
       entered: 0,
+      visits: 0,
     };
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
@@ -429,7 +434,7 @@ export function cityMap(
   field.width = 384;
   field.height = 304;
   const fc = field.getContext('2d')!;
-  const playing = new Map<string, { id: string; start: number }>();
+  const playing = new Map<string, { id: string; partner?: string; start: number }>();
   const activities = classic ? ['court', 'football'] : ['court', 'football', ...outdoors];
   function render(now: number) {
     frame = requestAnimationFrame(render);
@@ -459,15 +464,25 @@ export function cityMap(
       const match = playing.get(sport);
       if (match && (!idle.has(match.id) || clock - match.start >= 6)) {
         playing.delete(sport);
-        const leaving = crowd.get(match.id);
-        if (leaving) leaving.route = directions(x, y, homeX, homeY);
+        for (const id of [match.id, match.partner]) {
+          const leaving = id && crowd.get(id);
+          if (leaving) {
+            leaving.route = directions(x, y, homeX, homeY);
+            leaving.destination = '';
+          }
+        }
       }
       if (!playing.has(sport)) {
-        const arrived = agents.find((a) => {
+        const arrived = agents.filter((a) => {
           const p = crowd.get(a.id);
-          return p && p.x === x && p.y === y && !p.route.length;
+          return p?.destination === sport && p.x === x && p.y === y && !p.route.length;
         });
-        if (arrived) playing.set(sport, { id: arrived.id, start: clock });
+        if (arrived.length)
+          playing.set(sport, {
+            id: arrived[0].id,
+            partner: sport === 'football' || sport === 'court' ? arrived[1]?.id : undefined,
+            start: clock,
+          });
       }
       const game = playing.get(sport);
       if (
@@ -502,7 +517,7 @@ export function cityMap(
         sport === 'football',
         game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
         game ? idle.get(game.id) : undefined,
-        undefined,
+        game?.partner ? idle.get(game.partner) : undefined,
         classic ? 1 : (streetScale * field.height) / h,
       );
       c.save();
@@ -546,7 +561,13 @@ export function cityMap(
       if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
     const residents = Array.from(people.entries());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
-      if (activities.some((site) => playing.get(site)?.id === id)) continue;
+      if (
+        activities.some((site) => {
+          const match = playing.get(site);
+          return match?.id === id || match?.partner === id;
+        })
+      )
+        continue;
       if (!p.route.length && p.destination && !activities.includes(p.destination)) {
         p.entered = clock;
         p.inside = p.destination;
@@ -573,7 +594,16 @@ export function cityMap(
       } else p.inside = '';
       foreground(p.y);
       if (p !== me && !p.route.length && clock >= p.pause) {
-        const [target, [x, y]] = destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
+        // Idle colleagues departing HQ together share a first outing. No work
+        // is started and a session becoming busy immediately leaves the outing.
+        const index = agents.findIndex((a) => a.id === id);
+        const first = index >= 0 && !classic && p.visits === 0;
+        const pair = first && (index % 2 === 1 || index + 1 < agents.length);
+        const outing = pair ? (Math.floor(index / 2) % 2 ? 'football' : 'court') : 'garden';
+        const [target, [x, y]] = first
+          ? ([outing, lots[outing]] as const)
+          : destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];
+        p.visits++;
         p.route = directions(p.x, p.y, x, y);
         p.destination = p.route.length && target !== 'tower' ? target : '';
         p.pause =

@@ -59,3 +59,45 @@ export function cityEffects(c: CanvasRenderingContext2D, t: number, quiet: boole
   }
   c.restore();
 }
+
+// Load once, only when someone actually opens the city with motion enabled.
+export function cityControls(tools: HTMLElement, quiet: HTMLInputElement) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function prepare() {
+    if (reduced.matches || quiet.checked || document.querySelector('script[data-city-fx]')) return;
+    const script = document.createElement('script');
+    script.src = '/assets/sakuga-core.js';
+    script.dataset.cityFx = '';
+    script.onerror = () => script.remove();
+    document.head.append(script);
+  }
+  prepare();
+  let last: HTMLElement | undefined;
+  tools.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('button');
+    if (!button || reduced.matches || quiet.checked) return;
+    prepare();
+    if (last) trail(last, button);
+    last = button;
+    button.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.05,.88)', offset: 0.15 },
+        { transform: 'scale(.98,1.08)', offset: 0.42 },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 270, easing: 'ease-out' },
+    );
+    const fx = (
+      window as Window & {
+        SakugaFX?: {
+          ticks(x: number, y: number, options: Record<string, string | number>): void;
+          kira(x: number, y: number, options: Record<string, string | number>): void;
+        };
+      }
+    ).SakugaFX;
+    const { right, top } = button.getBoundingClientRect();
+    fx?.ticks(right - 4, top, { n: 3, r: 6, len: 7, life: 0.32, col: '#6dead9' });
+    fx?.kira(right - 7, top - 5, { r: 6, life: 0.4, col: '#ffd28a' });
+  });
+}
