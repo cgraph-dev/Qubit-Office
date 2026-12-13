@@ -1,3 +1,4 @@
+import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
 import { sanctuary } from './sanctuary';
@@ -7,6 +8,7 @@ import { foliage, turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
+  precinct,
   fleetSizes,
   shoreline,
   river,
@@ -195,6 +197,29 @@ export function coast(
     }
     c.restore();
   }
+  // The civic paving used to end halfway through the police station.
+  // Close the street centreline beneath the asphalt to meet its curved kerb.
+  c.save();
+  c.clip(new Path2D(precinct + ' Z'));
+  r(910, 190, 192, 138, '#998f84');
+  for (let j = 0; j < 23; j++)
+    for (let i = 0; i < 23; i++) {
+      const x = 907 + 9 * i - (j % 2) * 4,
+        y = 191 + j * 6;
+      r(x, y, 8.7, 5.7, (i + j * 5) % 7 ? '#cabea9' : '#d6cbb9');
+      r(x, y, 8.7, 0.6, '#fff6dd55');
+    }
+  for (const x of [940, 1052]) {
+    const strip = new Path2D('M' + x + ' 222v53');
+    line(strip, 10, '#7b6858');
+    line(strip, 8, '#5b8847');
+    for (let i = 0; i < 16; i++) {
+      const y = 222 + i * 3.5;
+      disc(x + Math.sin(i) * 1.5, y, 2, '#83ad53');
+      disc(x + Math.cos(i) * 2, y, 0.9, i % 2 ? '#ffe695' : '#ffc4c5');
+    }
+  }
+  c.restore();
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
   // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
   r(1580, 621, 172, 131, '#726879');
@@ -277,6 +302,35 @@ export function coast(
   line(water, 24, '#308dbc');
   c.save();
   c.clip(shore);
+  // Inset stone pads and paired planting pockets frame the seating area.
+  // Pave the access spurs over these pads so they meet the sidewalk seamlessly.
+  for (const {
+    seat: [u, v],
+  } of courtyards) {
+    const x = u / 2,
+      y = v / 2;
+    for (const [inset, tone] of [
+      [0, '#796653'],
+      [1, '#e6cc98'],
+      [2, '#b49e83'],
+    ] as const) {
+      c.beginPath();
+      c.roundRect(x - 19 + inset, y - 6 + inset, 38 - 2 * inset, 12 - 2 * inset, 6 - inset);
+      c.fillStyle = tone;
+      c.fill();
+    }
+    for (let j = -2; j <= 2; j++) {
+      r(x + j * 4 - 1.8, y - 4, 3.6, 8, '#eddaba');
+      r(x + j * 4 - 1.8, y, 3.6, 0.5, '#c2af8d');
+    }
+    for (const sign of [-1, 1]) {
+      const a = x + 14 * sign;
+      disc(a, y, 4, '#405841');
+      disc(a, y - 1, 3.5, '#6e9e45');
+      for (let j = 0; j < 7; j++)
+        disc(a + Math.cos(j * 2.4) * 2, y - 1 + Math.sin(j * 2.4) * 2, 0.7, j % 2 ? '#ffe19a' : '#fa858e');
+    }
+  }
   // Paint every path border before the paving, otherwise every new grid
   // cell cuts a dark seam across the previous one, especially on bends.
   for (const [radius, color] of [

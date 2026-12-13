@@ -470,10 +470,16 @@ export function building(
     roofDeck(c, id);
     for (const x of [9, 62]) for (const y of [36, 52, 78]) glass(x, y, 29, 12, false);
     box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
+    c.save();
+    // The emblem is enamel set into the facade, independent of the lot aspect ratio.
+    c.translate(50, 46);
+    c.scale(Math.min(1,h/w),Math.min(1,w/h));
+    c.translate(-50,-46);
     disc(50, 46, 12, med ? cream : gold);
     if (med) {
       r(47, 36, 6, 20, red);
       r(40, 43, 20, 6, red);
+      c.restore();
       oval(56, 17, 17, 12, ink);
       oval(56, 15, 17, 12, gold);
       oval(56, 15, 15, 10, '#515a73');
@@ -491,18 +497,10 @@ export function building(
       c.closePath();
       c.fillStyle = gold;
       c.fill();
-      oval(52, 23, 26, 4, '#17243c77');
-      box(40, 10, 34, 13, blue);
-      box(62, 11, 10, 9, '#9ccfde');
-      r(18, 12, 28, 5, ink);
-      r(17, 7, 5, 12, blue);
-      r(52, 4, 3, 7, ink);
-      r(42, 24, 30, 2, ink);
-      glass(55, 11, 7, 9, false);
-      r(44, 14, 9, 1, cream);
-      r(48, 11, 1, 8, cream);
-      r(19, 9, 3, 2, gold);
-      disc(52, 5, 2, ink);
+      c.restore();
+      oval(52, 21, 28, 6, '#17243c77');
+      oval(52, 20, 23, 5, '#d4bd73');
+      oval(52, 20, 21, 4, '#435073');
     }
     banner(names[id], ink, 60);
     door();

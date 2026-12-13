@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Novas áreas de descanso no hospital, mercado e delegacia com bancos para dois, pardais e conversas. Ajustes de escala e acesso em seis prédios. O foco pelo teclado enquadra a fachada e a calçada.
 - Hospital, mercado, escola, aeroporto e estúdio abrem no local de trabalho. Clique no equipamento central para executar a atividade e voltar à mesa. As outras opções ficam em Explorar.
 - Trilha da serra com dois acessos à cidade, ponte de madeira, fogueira animada e quatro bancos para conversas. Agentes em fila mantêm distância nas curvas.
 - Rotas a pé respeitam o desenho das pistas e curvas. Quatro travessias, trilha costeira dos jardins e três bancos. Câmera mais próxima, janelas floridas, pisos por ambiente e diálogos locais.

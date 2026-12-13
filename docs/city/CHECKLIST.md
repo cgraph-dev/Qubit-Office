@@ -24,13 +24,17 @@
 
 ### Harbor agent outings and scale review
 
+- [x] Align the police courtyard pavement to the street curve, restore round civic emblems and resize six lots. Fit keyboard navigation to each lot at high zoom.
+- [x] Connect four birdwatching benches at the hospital, police station and market. Follow two simulated agents to a bench, observe dialogue and check their return to the street.
+- [x] Open the hospital, studio, school, airport and market on the work floor. Check each local activity and the Explore route in Chromium.
+
 Use **Follow** to select an idle colleague. Open **Transport** and choose an option under the colleague’s name. **Sit down** requests a shared seat. **Ridge trail** in Transport sends the agent to a ridge bench. The map toolbar button only moves the camera. Choosing a place sends the colleague there on foot. A vehicle schedules an eastern trip with a predefined destination. The separate simulated travel group moves the viewer. No dispatch, payment or model call occurs.
 
 - [x] Connect 49 places and 91 local activity choices. Include airport, base, Iron Borough, trailers, island, ping-pong and opt-in adult streets. Keep adult venues out of automatic visits.
 - [x] Share Office poses, table tennis, TV, solo rest and paired bench conversations. Release a busy agent from the idle roster and passenger list.
 - [x] Connect five shelters. On the two eastern routes a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
 - [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 544 × 132 and beach to 256 × 136 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
-- [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,762 walkable cells and 49 sites. Check 55 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
+- [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,794 walkable cells and 49 sites. Check 57 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
 - [x] Cache dusk lettering with each signed facade. Keep cast shadows at ground level, carve both rock portals and replace the HQ pocket planters with flower beds and birdbaths. Compare day and night views of ten sites.
 - [x] Route six vehicle styles along the harbor lanes with 64 headings. Align the passing aircraft with the runway on both maps for a rolling touch-and-go.
 - [x] Give paired outings localized scripted dialogue, speaker pauses, overlap checks and a quiet mode. Keep work sessions separate from simulated conversations.

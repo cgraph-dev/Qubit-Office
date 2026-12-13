@@ -1,3 +1,4 @@
+import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
 import { headlands, margin, ridgeLife } from './headlands';
@@ -18,13 +19,13 @@ export const width = cityWidth * 2,
   height = 1600;
 const doors: Record<string, [number, number, number, number]> = {
   tower: [736, 596, 120, 150],
-  market: [600, 504, 80, 74],
+  market: [600, 504, 88, 72],
   hall: [532, 260, 110, 101],
   hotel: [652, 260, 110, 105],
-  police: [996, 276, 130, 66],
+  police: [996, 284, 112, 73],
   hospital: [824, 268, 138, 110],
   theatre: [256, 252, 183, 101],
-  station: [108, 292, 100, 55],
+  station: [108, 292, 98, 65],
   cafe: [372, 448, 65, 98],
   court: [224, 472, 80, 64],
   football: [636, 116, 86, 76],
@@ -38,19 +39,19 @@ const doors: Record<string, [number, number, number, number]> = {
   borough: [1712, 552, 148, 150],
   redstreet: [1904, 552, 148, 150],
   cabaret: [2076, 544, 110, 132],
-  arcade: [972, 532, 66, 92],
+  arcade: [972, 536, 68, 90],
   alley: [2216, 536, 104, 122],
   exchange: [648, 404, 88, 76],
   brokerage: [736, 404, 66, 74],
   bank: [440, 432, 70, 96],
   tech: [888, 520, 94, 94],
   studio: [2076, 320, 110, 130],
-  restaurant: [468, 496, 95, 50],
+  restaurant: [468, 504, 91, 56],
   square: [540, 420, 112, 112],
   garden: [1448, 588, 288, 168],
   pingpong: [608, 592, 96, 35],
   suburb: [732, 116, 88, 81],
-  homes: [1168, 252, 100, 68],
+  homes: [1168, 252, 94, 70],
   park: [308, 132, 270, 92],
   pool: [232, 396, 90, 50],
   zoo: [120, 460, 124, 92],
@@ -77,6 +78,7 @@ const gardenSeats = [
 ] as const;
 export const benches = [
   ...ridgeBenches,
+  ...birdSeats,
   [344, 552],
   [536, 816],
   [1144, 856],
@@ -250,7 +252,12 @@ street(1164, 468, 1216, 468);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
 street(652, 260, 652, 288, 656, 288, 656, 324, 756, 324);
 street(824, 268, 824, 284);
-street(1000, 272, 1000, 304);
+street(996, 284, 996, 304);
+for (const {
+  seat: [x, y],
+  walk,
+} of courtyards)
+  street(x / 2, y / 2, x / 2, walk);
 street(108, 292, 108, 344, 268, 344, 268, 416, 312, 416, 312, 448, 400, 524, 516, 524, 532, 524, 532, 420);
 street(312, 416, 312, 344, 424, 344, 424, 276);
 street(120, 460, 120, 472, 128, 472);
@@ -260,7 +267,7 @@ street(128, 472, 276, 472, 276, 408);
 street(232, 396, 232, 404);
 street(372, 448, 312, 448);
 street(440, 432, 440, 440, 480, 440, 516, 444, 516, 524);
-street(468, 496, 468, 524);
+street(468, 504, 468, 524);
 street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
 street(652, 408, 652, 416);
 street(736, 404, 736, 412);
@@ -268,7 +275,7 @@ street(756, 412, 796, 412, 820, 412, 824, 320, 756, 320);
 street(796, 412, 796, 416);
 street(756, 412, 756, 444, 816, 444, 816, 556, 1016, 556, 1016, 448, 944, 432, 944, 412, 836, 412);
 street(888, 520, 888, 556);
-street(972, 532, 972, 556);
+street(972, 536, 972, 556);
 
 street(1120, 248, 1120, 288, 1120, 424, 1076, 424, 1016, 452);
 street(1076, 424, 1104, 472, 1164, 468);

@@ -1,3 +1,4 @@
+import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
@@ -180,6 +181,12 @@ export function cityMap(
     b.onfocus = () => {
       if (!b.hasAttribute('data-returning') && b.matches(':focus-visible') && zoom > 1) {
         follow.value = '';
+        // Fit the whole lot plus the approach when tabbing at street level.
+        const viewH = map.clientHeight - tools.offsetHeight - 6;
+        if (viewH > 0 && map.clientWidth > 0) {
+          const fit = Math.min(map.clientWidth / extentW, viewH / extentH);
+          zoom = Math.max(1, Math.min(zoom, map.clientWidth / (w + 96) / fit, viewH / (h + 96) / fit));
+        }
         cx = lots[id][0];
         cy = lots[id][1] - lots[id][3] / 2;
         camera();
@@ -371,12 +378,13 @@ export function cityMap(
   ];
   const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
   if (!classic) rides.stops(world, layers, width, height);
+  const birdsOption = new Option(tr('Observar pássaros'), 'agent/birds');
   const ridgeOption = new Option(tr('Trilha da serra'), 'agent/ridge');
   const outings = document.createElement('optgroup');
   outings.hidden = true;
   if (!classic) {
     outings.append(new Option(tr('Sentar-se'), 'agent/sit'));
-    outings.append(ridgeOption);
+    outings.append(ridgeOption, birdsOption);
     for (const [kind, label] of rides.modes) outings.append(new Option(label, 'agent/' + kind));
     for (const [id, label] of landmarks()) {
       if (!['tower', 'redstreet', 'cabaret', 'vice'].includes(id))
@@ -404,8 +412,14 @@ export function cityMap(
         const service = services.find((kind) => kind === value);
         const plan = action === 'agent' && service ? planRide(p, service) : undefined;
         const target = plan?.destination ?? value;
-        const ridge = !classic && value === 'ridge';
-        if ((lots[target] || value === 'sit' || ridge) && !rides.passengers.has(follow.value)) {
+        const reservedSeats = classic
+          ? undefined
+          : value === 'ridge'
+            ? ridgeBenches
+            : value === 'birds'
+              ? birdSeats
+              : undefined;
+        if ((lots[target] || value === 'sit' || reservedSeats) && !rides.passengers.has(follow.value)) {
           for (const [site, game] of playing) {
             if (game.partner === follow.value) game.partner = undefined;
             if (game.id === follow.value) {
@@ -418,9 +432,9 @@ export function cityMap(
           p.inside = '';
           p.reservation = undefined;
           p.seated = false;
-          if (value === 'sit' || ridge) {
+          if (value === 'sit' || reservedSeats) {
             p.pause = clock;
-            reserve(p, ridge ? ridgeBenches : benches);
+            reserve(p, reservedSeats);
           } else {
             const [x, y] = plan ? platform(plan) : lots[target];
             const ax = p.route[0] ?? p.x,
@@ -759,6 +773,8 @@ export function cityMap(
       const occupied = Array.from(crowd.values()).flatMap((w) =>
         w === crowd.get(follow.value) ? [] : (w.reservation ?? []),
       );
+      const birdsFull = !chooseBench(birdSeats, occupied, seat, 0);
+      if (birdsOption.disabled !== birdsFull) birdsOption.disabled = birdsFull;
       const full = !chooseBench(ridgeBenches, occupied, seat, 0);
       if (ridgeOption.disabled !== full) ridgeOption.disabled = full;
     }
@@ -1115,6 +1131,14 @@ export function cityMap(
         Array.from(crowd.values()).find(
           (other) => other !== p && other.seated && other.reservation?.bench === spot.bench,
         );
+      const watching = resting && birdSeat(resting);
+      if (watching && (!chatting || spot.side < 0))
+        sparrows(
+          c,
+          resting === seat ? clock : clock - Math.min(p.satAt, chatting ? chatting.satAt : p.satAt),
+          resting[0],
+          resting[1],
+        );
       const elapsed = chatting ? clock - Math.max(p.satAt, chatting.satAt) : 0;
       const speaking = chatting && spot.side === speaker(elapsed % 10);
       const sprite = characterSprite({
@@ -1144,8 +1168,9 @@ export function cityMap(
       if (a) {
         const shrink = Math.min(1, 1.25 / (streetScale * scale));
         if (speaking) {
-          const site =
-            spot.bench[1] < 0
+          const site = watching
+            ? 'birds'
+            : spot.bench[1] < 0
               ? 'ridge'
               : stopBenches.includes(spot.bench)
                 ? 'stop'

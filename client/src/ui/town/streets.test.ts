@@ -178,3 +178,22 @@ it('spaces agents through bends without blocking opposite traffic or the last se
   b.route = [8, 24];
   expect(queueWalkers([a, b]).size).toBe(0);
 });
+
+import { birdSeats, courtyards } from './courtyards';
+it('sets seats back from the entrance and connects both sides of each courtyard', () => {
+  for (const {
+    site,
+    seat: [x, y],
+    walk,
+  } of courtyards) {
+    const [door, base] = bay.lots[site];
+    expect(y - 16).toBeGreaterThanOrEqual(base);
+    expect(Math.abs(x - door)).toBeGreaterThan(24);
+    for (let j = y; j <= 2 * walk; j += 8) expect(bay.walking.walkable(x / 8, j / 8)).toBe(true);
+    expect(bay.directions(x, y, door, base).slice(-2)).toEqual([door, base]);
+  }
+  const first = chooseBench(birdSeats, [], undefined, 0)!;
+  const second = chooseBench(birdSeats, [first], undefined, 2)!;
+  expect(second.bench).toBe(first.bench);
+  expect(second.side).toBe(-first.side);
+});
