@@ -6,6 +6,7 @@ import { outdoors, outdoorsScene } from './outdoors';
 import { cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cityEffects, cityControls } from './effects';
+import { roadTransit } from './transit';
 import { metro } from './metro';
 import { tr } from '../../../../shared/i18n';
 
@@ -285,7 +286,7 @@ export function cityMap(
     queueCaptions();
   });
   const transit = document.createElement('select');
-  transit.setAttribute('aria-label', tr('Metrô'));
+  transit.setAttribute('aria-label', tr('Transporte'));
   const stations: [string, number, number][] = [
     ...[
       ['tower', tr('Centro urbano')],
@@ -303,21 +304,34 @@ export function cityMap(
       ['beach', tr('Praia')],
     ].map(([id, label]): [string, number, number] => [label, lots[id][0], lots[id][1]]),
   ];
-  transit.add(new Option('Ⓜ ' + tr('Metrô'), ''));
-  stations.forEach(([name], i) => transit.add(new Option(name, String(i))));
+  transit.add(new Option('Ⓜ ' + tr('Transporte'), ''));
+  function arrive(x: number, y: number) {
+    seat = undefined;
+    me.x = x;
+    me.y = y;
+    me.route = [];
+    focusAt(x, y);
+  }
+  const roadStops: [string, number, number][] = [
+    ...stations,
+    [tr('Parque de trailers'), lots.trailers[0], lots.trailers[1]],
+    [tr('Base militar'), lots.base[0], lots.base[1]],
+    [tr('Hospital'), lots.hospital[0], lots.hospital[1]],
+    [tr('Hotel'), lots.hotel[0], lots.hotel[1]],
+  ];
+  const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
+  if (!classic) rides.stops(world, layers, width, height);
+  const rail = document.createElement('optgroup');
+  rail.label = tr('Metrô');
+  transit.append(rail);
+  stations.forEach(([name], i) => rail.append(new Option(name, String(i))));
   transit.add(new Option(classic ? tr('Cidade portuária') : tr('Bairro antigo'), 'switch'));
   const subway = metro(
     parent,
     stations,
     quiet,
     () => enter('station', tr('Estação central')),
-    (x, y) => {
-      seat = undefined;
-      me.x = x;
-      me.y = y;
-      me.route = [];
-      focusAt(x, y);
-    },
+    arrive,
   );
   transit.onchange = () => {
     if (transit.value === 'switch') {
@@ -326,7 +340,7 @@ export function cityMap(
     }
     if (!transit.value) return;
     ctx.citySound?.('elevator');
-    subway.ride(Number(transit.value));
+    if (!rides.choose(transit.value)) subway.ride(Number(transit.value));
     transit.selectedIndex = 0;
   };
   const climate = document.createElement('select');
