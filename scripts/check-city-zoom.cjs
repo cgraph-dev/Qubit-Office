@@ -5,7 +5,9 @@ const assert = require('node:assert/strict');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ serviceWorkers: 'block' });
+    // M1. Exercise the real map and scale changes without network artwork.
+    await page.route(/\.(png|webp|jpe?g|avif)(?:\?|$)/i, (route) => route.abort());
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
     await page.addInitScript(() => {
@@ -34,6 +36,24 @@ const assert = require('node:assert/strict');
     ]) {
       await page.setViewportSize({ width, height });
       await map.locator('.town-tools button').nth(2).click();
+      // A canvas with a working overlay but no terrain must fail too. Sample
+      // the actual overview, after its first paint, at all three viewport sizes.
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('.town-terrain > canvas');
+        if (!canvas || !canvas.width || !canvas.height) return false;
+        const sample = document.createElement('canvas');
+        sample.width = 64;
+        sample.height = 40;
+        const c = sample.getContext('2d');
+        c.drawImage(canvas, 0, 0, 64, 40);
+        const pixels = c.getImageData(0, 0, 64, 40).data;
+        const colors = new Set();
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] > 200)
+            colors.add((pixels[i] >> 4) * 256 + (pixels[i + 1] >> 4) * 16 + (pixels[i + 2] >> 4));
+        }
+        return colors.size >= 64;
+      }, null, { timeout: 5000 });
       const garden = map.locator('[data-place=garden]');
       await garden.hover();
       const css = await garden.evaluate((e) => {
