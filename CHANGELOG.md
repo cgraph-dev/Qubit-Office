@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Interface • impactos Aura Clash e Sakuga nos controles, painéis e avisos, transições de carregamento e suporte a movimento reduzido.
+
 - Cidade • portais PixelFX nas cavernas e efeitos de comemoração com o player KanaWorks nos esportes e no acampamento.
 
 - Cidade • telhados em perspectiva, mais espaço para edifícios, relevo e vias sombreadas. Painéis e barras atualizados, efeitos Sakuga e Aura nos controles, câmera para seguir agentes ociosos e esportes em dupla.

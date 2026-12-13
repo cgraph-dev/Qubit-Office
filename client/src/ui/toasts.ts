@@ -1,3 +1,4 @@
+import { noticeImpact } from './feedback';
 // Avisos rápidos (toasts) no canto inferior direito da área livre (acima do feed, à esquerda da gaveta).
 import type { Notice, NoticeLevel } from '../../../shared/types';
 import { createAvatar } from './avatar';
@@ -52,6 +53,7 @@ export class Toasts implements UiComponent {
       dup.el.classList.remove('is-bump');
       void dup.el.offsetWidth;
       dup.el.classList.add('is-bump');
+      noticeImpact(dup.el);
       this.arm(dup, LIFETIME[n.level]);
       return;
     }
@@ -61,6 +63,7 @@ export class Toasts implements UiComponent {
     const toast = this.create(n, key);
     this.toasts.push(toast);
     this.el.prepend(toast.el);
+    noticeImpact(toast.el);
     this.arm(toast, LIFETIME[n.level]);
     while (this.toasts.length > MAX_VISIBLE) {
       const victim = this.toasts.find((t) => t.notice.level !== 'alert') ?? this.toasts[0];

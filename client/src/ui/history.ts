@@ -265,6 +265,7 @@ export class HistoryPopover implements UiComponent {
     else if (!total) stateText = tr('Nenhuma sessão nos últimos 7 dias.');
     else if (!shownCount) stateText = tr('Nenhuma sessão encontrada para “{0}”.', [q]);
     setText(this.stateText, stateText);
+    this.stateEl.classList.toggle('city-busy', loading);
     setHidden(this.stateEl, !stateText);
     setHidden(this.retryBtn, this.state !== 'error');
     setText(this.footEl, total ? (q ? tr('{0} de {1}', [shownCount, plural(total, tr('sessão'), tr('sessões'))]) : plural(total, tr('sessão'), tr('sessões'))) : '');

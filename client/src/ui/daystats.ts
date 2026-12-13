@@ -293,6 +293,7 @@ export class DayPanel implements UiComponent {
   // ---------------------------------------------------------------- montagem
 
   private renderStatus(): void {
+    this.statusText.classList.toggle('city-busy', this.loading && !this.data);
     this.el.classList.toggle('is-loading', this.loading && !!this.data);
     setHidden(this.retry, !this.error);
     if (this.error) setText(this.statusText, tr('Não foi possível carregar as estatísticas ({0}).', [this.error]));

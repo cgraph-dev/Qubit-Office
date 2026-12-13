@@ -1,0 +1,278 @@
+/* Midnight HUD. Keep real session colors and state indicators visible. */
+.ui-root .ui-topbar {
+  background: linear-gradient(110deg, #133852 0%, #101e38 35%, #211e43 79%, #152e40);
+  box-shadow:
+    inset 0 1px #8cd6ff57,
+    inset 0 -2px #4cdac871,
+    0 5px 16px #02061c88;
+}
+.ui-root
+  :is(
+    .ui-side__head,
+    .ui-feed__head,
+    .ui-drawer__bar,
+    .ui-dialog__head,
+    .ui-popover__head,
+    .ui-world-dialog__head
+  ) {
+  background:
+    linear-gradient(
+      112deg,
+      transparent 58%,
+      #69eeff13 58% 61%,
+      transparent 61% 62%,
+      #8a9bff16 62% 69%,
+      transparent 69%
+    ),
+    linear-gradient(105deg, #18415a, #232144);
+  box-shadow:
+    inset 0 1px #bdefff24,
+    inset 0 -1px #71dcff59;
+}
+.ui-root :is(.ui-room, .ui-set-group, .ui-deliv-card, .ui-spawn__folder, .ui-pcity__card) {
+  background: linear-gradient(110deg, #1c354c, #141e35 75%);
+  box-shadow:
+    inset 0 1px #b4e8ff40,
+    inset 0 0 0 1px #74cbff33,
+    0 3px 6px #050c1b67;
+}
+.ui-root :is(.ui-set-group h3, .ui-room__count, .ui-counter__value) {
+  color: #95f5ed;
+  text-shadow: 0 0 10px #43ffef4a;
+}
+.ui-root .ui-agent.is-selected {
+  background: linear-gradient(112deg, #205663 0%, #192e50 76%, #443775);
+  box-shadow:
+    inset 3px 0 #80fff4,
+    inset 0 0 0 1px #6ddce49c;
+}
+.ui-root :is(.ui-btn, .ui-icon-btn, .ui-acc-filter, .ui-btn-group) {
+  border-color: #60819e;
+  background: linear-gradient(#2c405b, #172339);
+  color: #def1ff;
+  box-shadow:
+    inset 0 1px #b9dcff29,
+    inset 0 -2px #090f23a6;
+}
+.ui-root
+  :is(
+    .ui-btn--primary,
+    .ui-btn.is-on,
+    .ui-icon-btn[aria-pressed='true'],
+    .ui-acc-filter[aria-pressed='true']
+  ) {
+  background: linear-gradient(#216273, #123c55);
+  color: #abfff2;
+  box-shadow:
+    inset 0 0 0 1px #6eeae2a6,
+    inset 0 -2px #49ccc975,
+    0 0 10px #31edfb22;
+}
+.ui-root
+  :is(
+    .ui-btn,
+    .ui-icon-btn,
+    .ui-acc-filter,
+    .ui-agent,
+    .ui-room__head,
+    .ui-spawn__folder,
+    .ui-msg__menu button
+  ):enabled:hover {
+  color: #fff6d4;
+  box-shadow:
+    inset 0 0 0 1px #ffe0a6,
+    inset 0 -3px #f8b86459,
+    0 0 10px #f6b14b26;
+}
+.ui-root .ui-switch[aria-checked='true'] {
+  background: linear-gradient(105deg, #175b73, #227f91);
+  box-shadow: 0 0 9px #5effff33;
+  border-color: #55ebec;
+}
+.ui-root .ui-switch[aria-checked='true'] .ui-switch__knob {
+  background: #dffff5;
+  box-shadow:
+    0 0 7px #94fff8,
+    -5px 0 #92fff260,
+    -10px 0 #a883ff66;
+}
+body .city-flare {
+  display: block;
+  position: fixed;
+  z-index: 2147483646;
+  pointer-events: none;
+  width: 320px;
+  height: 160px;
+  padding: 0;
+  margin: 0;
+}
+.ui-root .ui-seg {
+  background: #080f23;
+  box-shadow: inset 0 1px 5px #0008;
+}
+.ui-root .ui-seg__opt[aria-checked='true'] {
+  background: linear-gradient(112deg, #24436d, #145963);
+  color: #affff6;
+  box-shadow:
+    inset 0 0 0 1px #6bfff791,
+    inset 0 -2px #4bd1ea8a;
+}
+.ui-root .ui-toast {
+  position: relative;
+  border-color: color-mix(in srgb, var(--lvl) 60%, #273459);
+  background: linear-gradient(105deg, color-mix(in srgb, var(--lvl) 22%, #101d33), #101d33 54%, #22203e);
+  box-shadow:
+    inset 4px 0 var(--lvl),
+    0 6px 20px #0009;
+}
+.ui-root .ui-splash {
+  background:
+    radial-gradient(ellipse at 50% 45%, #23567470, transparent 50%),
+    repeating-linear-gradient(115deg, #89dcff06 0 1px, transparent 1px 24px), #090e22;
+}
+.ui-splash__inner .ui-brand__mark {
+  position: relative;
+  filter: drop-shadow(0 0 14px #64dfed66);
+}
+.ui-splash__inner .ui-brand__mark::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 2px solid #71ebf9;
+  border-inline-color: transparent;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #49ccfa66;
+}
+.ui-root .ui-splash__bar {
+  width: 216px;
+  height: 7px;
+  transform: skewX(-18deg);
+}
+.ui-root .ui-splash__bar::after {
+  width: 88px;
+  background: linear-gradient(90deg, transparent, #50d0ec, #fff6c1);
+}
+.ui-city-loading {
+  background: #10233c;
+  border: 1px solid #74d9f3;
+  color: #ffdd99;
+  box-shadow: 0 0 32px #4dacff45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-root .ui-toast:not(.is-bump) {
+    animation-name: hud-entry;
+  }
+  .ui-root .ui-toast--alert:not(.is-bump) {
+    animation-name: hud-entry, ui-toast-alert;
+  }
+  .ui-toast::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 38%, #fff5 49%, transparent 52%);
+    animation: hud-sweep 0.54s ease-out both;
+  }
+  .ui-root :is(.ui-dialog[open], .ui-world-dialog[open], .ui-msg__menu:not([hidden]), .ui-deliv-modal[open]) {
+    animation: hud-entry 0.29s ease-out;
+  }
+  .ui-root.has-sidebar .ui-sidebar,
+  .ui-root.has-feed .ui-feed,
+  .ui-root .ui-drawer.is-open,
+  .ui-root .ui-popover:is(:popover-open, .is-open) {
+    animation: hud-edge 0.53s ease-out;
+  }
+  .ui-root .ui-switch__knob {
+    transition:
+      transform 0.28s cubic-bezier(0.15, 1.65, 0.4, 1),
+      box-shadow 0.3s;
+  }
+  .ui-splash__inner .ui-brand__mark::before {
+    animation: hud-orbit 1.5s linear infinite;
+  }
+  .ui-root .ui-splash__bar::after {
+    animation: hud-charge 1.25s infinite;
+  }
+  .ui-root
+    :is(
+      .city-busy,
+      .ui-day.is-loading .ui-day__content,
+      .ui-lapse.is-loading .ui-lapse__track,
+      [aria-busy='true']
+    ),
+  .ui-city-loading {
+    background-image: linear-gradient(110deg, transparent 32%, #6addff48 46%, #fff7cd88 50%, transparent 54%);
+    background-size: 300% 100%;
+    animation: hud-busy 1.3s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .city-flare {
+    display: none;
+  }
+  .ui-root :is(.ui-toast, .ui-toast.is-bump) {
+    animation: none;
+  }
+  .ui-root .ui-splash__bar::after {
+    animation: none;
+  }
+}
+@keyframes hud-entry {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+    scale: 0.96 1.06;
+  }
+  64% {
+    opacity: 1;
+    translate: -5px 0;
+    scale: 1.02 0.98;
+  }
+  to {
+    translate: 0;
+    scale: 1;
+  }
+}
+@keyframes hud-edge {
+  28% {
+    box-shadow:
+      inset 3px 0 #fff2bb,
+      inset 0 0 21px #59ebff50,
+      0 0 13px #51dfff69;
+  }
+}
+@keyframes hud-sweep {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100%;
+  }
+}
+@keyframes hud-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hud-charge {
+  from {
+    translate: -90px;
+  }
+  40% {
+    translate: 36px;
+  }
+  62% {
+    translate: 68px;
+  }
+  to {
+    translate: 220px;
+  }
+}
+@keyframes hud-busy {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}

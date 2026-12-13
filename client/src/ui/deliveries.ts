@@ -294,6 +294,7 @@ export class Deliveries implements UiComponent {
   private renderList(highlightAfter = this.seenAt): void {
     const now = Date.now();
     setHidden(this.empty, this.list.length > 0);
+    this.empty.classList.toggle('city-busy', !this.error && !this.loaded);
     setText(this.empty, this.error ? tr('Não deu para carregar: {0}', [this.error]) : this.loaded ? tr('Nenhuma entrega nos últimos 7 dias.') : tr('Carregando as entregas…'));
     this.listEl.replaceChildren(...this.list.map((d) => h('li', {}, this.card(d, now, d.finishedAt > highlightAfter))));
   }
