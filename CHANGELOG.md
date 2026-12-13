@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Passeios com duas paradas nos jardins, pesca na marina e encontros com criaturas. A demonstração inclui um meteoro e a reconstrução da garagem.
 - A cidade ganhou perspectiva no solo, quadra com tabelas em dois planos, letreiros iluminados, encostas com neve e um aeroporto ampliado.
 - Os avisos reservam espaço para o brilho e a faixa animada nas bordas da tela, inclusive no celular.
 - Passeio pela cidade no modo demonstração, com onze paradas e controle manual. Os agentes fazem atividades ao ar livre, comentam o que veem e percorrem os pátios até a entrada. O painel da sala só inclui os visitantes que já entraram.

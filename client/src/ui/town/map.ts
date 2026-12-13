@@ -1,10 +1,11 @@
+import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
-import { approach, approachTime, localVisit, outdoorDuration, hasExcursion } from './excursions';
+import { approach, approachTime, gardenVisit, visitLength, staysOutside, hasExcursion } from './excursions';
 import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
 import { rally } from './rally';
 import { seat as plazaSeat } from './horticulture';
@@ -602,7 +603,7 @@ export function cityMap(
     if (!p.outside) return;
     const elapsed = clock - p.entered;
     if (p.exiting) return approach(p.outside, elapsed, true);
-    return localVisit(p.outside, elapsed);
+    return gardenVisit(p.outside, elapsed);
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
@@ -730,6 +731,10 @@ export function cityMap(
     'airport',
     'forest',
     'tower',
+    'dungeon',
+    'depot',
+    'marina',
+    'court',
   ];
   const tour = !classic
     ? control(tr('Passeio pela cidade'), () => {
@@ -941,7 +946,7 @@ export function cityMap(
       const match = playing.get(sport);
       const seating = sport === 'park' || sport === 'garden' || sport === 'farm';
       const stands = sport === 'football' || sport === 'court';
-      const duration = seating || stands ? 12 : 6;
+      const duration = seating || stands || sport === 'marina' ? 12 : 6;
       if (match?.partner && !idle.has(match.partner)) match.partner = undefined;
       if (match && (!idle.has(match.id) || clock - match.start >= duration)) {
         playing.delete(sport);
@@ -1038,7 +1043,7 @@ export function cityMap(
           c,
           sport,
           clock,
-          game ? clock - game.start : (clock + x) % 8,
+          game ? clock - game.start : (clock + x) % (sport === 'marina' ? 12 : 8),
           game ? idle.get(game.id) : undefined,
           !classic,
           [(streetScale * 384) / w, (streetScale * 224) / (h * pitch)],
@@ -1086,6 +1091,16 @@ export function cityMap(
       const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
+    let drill = -1;
+    if (!classic && !quiet.checked && demoEnabled()) {
+      c.save();
+      c.scale(2, 2);
+      parkingIncident(c, clock);
+      c.restore();
+      for (const p of [...people.values(), ...crowd.values()]) {
+        if (p.outside === 'depot' && !p.exiting) drill = clock - p.entered;
+      }
+    }
     if (classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
     let depth = 0;
     function foreground(y: number) {
@@ -1099,7 +1114,7 @@ export function cityMap(
             oy + (layer.y - 100) * groundY > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings, ambient.night);
+        layer.paint(c, clock, openings, ambient.night, drill);
       }
     }
     const present = new Set([...crowd.values()].map((w) => w.inside));
@@ -1158,7 +1173,7 @@ export function cityMap(
         p.entered = clock;
         if (!classic && hasExcursion(site)) {
           p.outside = site;
-          p.pause = clock + outdoorDuration(site);
+          p.pause = clock + visitLength(site);
         } else {
           p.inside = site;
           p.pause = clock + 8 + ((p.seed >>> 0) % 6);
@@ -1172,7 +1187,7 @@ export function cityMap(
         p.pause = clock + approachTime(p.outside);
       }
       if (p.outside && clock >= p.pause) {
-        if (!p.exiting) {
+        if (!p.exiting && !staysOutside(p.outside)) {
           p.inside = p.outside;
           p.entered = clock;
           p.pause = clock + 8 + ((p.seed >>> 0) % 6);
@@ -1295,11 +1310,23 @@ export function cityMap(
         );
       const elapsed = chatting ? clock - Math.max(p.satAt, chatting.satAt) : 0;
       const speaking = chatting && spot.side === speaker(elapsed % 10);
+      const age = clock - p.entered;
+      if (outing && !quiet.checked && !p.exiting && guardianSite(p.outside) && age >= 1.6 && age <= 6.2) {
+        if (age >= 2.8) {
+          outing.pose = guardPose(age);
+          outing.dir = outing.x < 0 ? 'right' : 'left';
+          outing.held = 'none';
+        }
+        c.save();
+        c.translate(p.x, p.y);
+        guardian(c, p.outside, age, Math.sign(outing.x) * 32);
+        c.restore();
+      }
       const sprite = characterSprite({
         appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: outing?.held,
         dir: outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
-        seated: !!resting,
+        seated: !!resting || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
@@ -1318,9 +1345,21 @@ export function cityMap(
       }
       c.fillStyle = '#19234456';
       c.fillRect(x - 7, y - 2, 15, 4);
+      if (outing?.pose === 'wait' && p.outside === 'forest') {
+        c.fillStyle = '#ffdeaa';
+        c.fillRect(x - 15, y - 4, 30, 9);
+        c.fillStyle = '#c13e50';
+        for (let i = 0; i < 10; i++)
+          for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(x - 15 + i * 3, y - 4 + j * 3, 3, 3);
+      }
+      if (p.outside === 'cemetery' && outing?.pose === 'raise_hand') {
+        for (let i = 0; i < 6; i++) {
+          c.fillStyle = i % 2 ? '#ffcd72' : '#fff5dc';
+          c.fillRect(x + 6 + i, y - 4 - (i % 3) * 1.5, 2, 2);
+        }
+      }
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
-      if (outing && !p.exiting && clock - p.entered >= 3 && clock - p.entered < 5.8)
-        dialogue.say(p.outside, -1, x, y - (a ? 42 : 29));
+      if (outing && !p.exiting && age >= 3 && age < 5.8) dialogue.say(p.outside, -1, x, y - (a ? 42 : 29));
       if (a) {
         const shrink = Math.min(1, 1.25 / (streetScale * scale));
         if (speaking) {
@@ -1397,8 +1436,9 @@ export function cityMap(
         }) ||
         tracked.outside ||
         tracked.inside;
-      const tx = site ? lots[site][0] : tracked.x;
-      const ty = site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
+      const offset = localPosition(tracked);
+      const tx = offset ? tracked.x + offset.x : site ? lots[site][0] : tracked.x;
+      const ty = offset ? tracked.y + offset.y - 20 : site ? lots[site][1] - lots[site][3] / 2 : tracked.y;
       const blend = 1 - Math.exp(-7 * dt);
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.2) {
         cx += (tx - cx) * blend;

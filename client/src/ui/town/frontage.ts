@@ -1,3 +1,4 @@
+import { collapse, meteor } from './incidents';
 import { streetLife } from './streetLife';
 import { gateway } from './clips';
 import { building, entranceScale, type Sign } from './architecture';
@@ -7,7 +8,7 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   x?: number;
   y: number;
-  paint: (c: C, time: number, openings: Map<string, number>, night?: number) => void;
+  paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number) => void;
 };
 
 // Authored coordinates are half world units. Cache each silhouette separately so
@@ -82,7 +83,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
-    paint(c, t, openings, night = 0) {
+    paint(c, t, openings, night = 0, drill = -1) {
       const m = c.getTransform();
       if (
         left * m.a + m.e > c.canvas.width ||
@@ -96,7 +97,32 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);
+      if (id === 'depot' && drill >= 0 && drill <= 8.5) {
+        const f = collapse(drill);
+        if (f > 0) {
+          for (let j = 0; j < 16; j++) {
+            const start = Math.round((sprite.width * j) / 16),
+              stop = Math.round((sprite.width * (j + 1)) / 16);
+            const k = 1 - f * (0.7 + 0.17 * Math.sin(j * 23) ** 2);
+            c.drawImage(
+              sprite,
+              start,
+              0,
+              stop - start,
+              sprite.height,
+              left - x + (start * 2) / 3,
+              (top - y) * k,
+              ((stop - start) * 2) / 3 + 0.25,
+              height * k,
+            );
+          }
+          meteor(c, drill, h * 1.72);
+          c.restore();
+          return;
+        }
+      }
       c.drawImage(sprite, left - x, top - y, width, height);
+      if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       streetLife(c, id, t, w, h);
       if (lamp) {
         c.save();

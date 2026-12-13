@@ -1,3 +1,4 @@
+import { pixelClip } from './pixel';
 import { speaker } from './conversation';
 import { seat, grounds, tools } from './horticulture';
 import { tide } from './waterfront';
@@ -611,6 +612,9 @@ export function outdoorsScene(
   } else if (id === 'marina') {
     if (!onMap) waves(0);
     c.drawImage(jetty(), 0, 0);
+    // Step off the returned boat onto the western pier before casting.
+    // The angler uses the same appearance and clock as the sailing visitor.
+    const fishing = onMap && elapsed >= 5;
     const x = 107 + 210 * walk,
       y = 134 + ghostOffset(t).y,
       facing = u < 0.5 ? 1 : -1;
@@ -634,7 +638,28 @@ export function outdoorsScene(
     r(-26, -13, 62, 2, '#804732');
     for (let i = 0; i < 13; i++) r(-i, -68 + Math.sin(i / 3 + t * 4), 1, 7 - i * 0.48, '#ec4f38');
     c.restore();
-    actor(x - 11 * facing, y, 'stand', facing > 0 ? 'right' : 'left');
+    if (!fishing) actor(x - 11 * facing, y, 'stand', facing > 0 ? 'right' : 'left');
+    else {
+      const ft = elapsed - 5,
+        f = Math.min(1, ft / 1.2, (7 - ft) / 1.2);
+      const px = 118 - 77 * f,
+        py = y + (81 - y) * f;
+      if (f < 1) {
+        // A tender carries the sailor across the gap between boat and jetty.
+        oval(px, py + 4, 17, 5, '#402e3c');
+        oval(px, py + 2, 15, 4, '#cc8750');
+        actor(px, py, 'sit', ft < 2 ? 'left' : 'right');
+      } else {
+        const pull = Math.min(1, Math.max(0, (ft - 4.3) / 0.65));
+        const bob = 148 - 57 * pull + Math.sin(7 * ft) * 2;
+        actor(px, py, pull ? 'raise_hand' : 'use', 'down');
+        stroke('M46 69L64 51', 2, '#633d43');
+        stroke('M64 51Q77 75 63 ' + bob, 1, cream);
+        r(61, bob - 3, 5, 4, '#e54935');
+        if (!pull) oval(63, bob + 2, 7 + 2 * Math.sin(ft * 4), 1, '#beffffa8');
+        pixelClip(c, 'fish', 63, bob + 8, ft, 0.54);
+      }
+    }
     for (let j = 0; j < 11; j++)
       r(x - 39 + j, y + j, 80 - j * 2, 1, j < 2 ? '#ffd18d' : j < 5 ? '#eb6750' : j < 8 ? cream : ink);
     for (let j = 0; j < 3; j++) {

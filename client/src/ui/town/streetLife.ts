@@ -17,6 +17,15 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     r(x + 1, y + 1, a - 2, b - 2, col);
     r(x + 1, y + 1, a - 2, 1, '#ffffff82');
   };
+  // The return stop sits on the pavement opposite the shop's fixture.
+  // Leave the doorway and step between them clear.
+  c.save();
+  c.translate(-dx, 0);
+  r(-10, -2, 23, 4, '#1b243c60');
+  for (const u of [-8, 6]) rect(u, -10, 3, 11, '#648094');
+  for (let i = 0; i < 3; i++) rect(-10, -11 + i * 3, 20, 3, i === 2 ? '#ebb36c' : '#b87855');
+  r(-10, -5, 20, 2, '#fcc987');
+  c.restore();
   c.save();
   c.translate(dx + Math.sign(dx) * Math.min(14, w - 45), -1);
   r(-7, -3, 17, 3, '#21152f66');

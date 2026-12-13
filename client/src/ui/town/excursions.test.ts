@@ -57,3 +57,30 @@ it('walks both ways between the public gate and the recessed building entrance',
     }
   }
 });
+
+import { gardenVisit, staysOutside, visitLength } from './excursions';
+import { collapse, guardPose } from './incidents';
+
+it('keeps walkers on both sides of each frontage and returns open air visitors without hiding', () => {
+  for (const [id, [x, y, w, h]] of Object.entries(lots)) {
+    if (!hasExcursion(id)) continue;
+    const len = visitLength(id);
+    let prev = gardenVisit(id, 0)!;
+    for (let i = 1; i <= 200; i++) {
+      const pt = gardenVisit(id, (len * i) / 200)!;
+      expect(Math.hypot(pt.x - prev.x, pt.y - prev.y), id).toBeLessThan(10);
+      expect(Math.abs(pt.x) <= w / 2 && pt.y <= 0 && pt.y >= -h, id).toBe(true);
+      if (frontageStop(id)) expect(network.walkable(Math.round((x + pt.x) / 8), y / 8), id).toBe(true);
+      prev = pt;
+    }
+    const stop = staysOutside(id) ? undefined : approach(id, 0, true);
+    expect(prev.x, id).toBeCloseTo(stop?.x ?? 0);
+    expect(prev.y, id).toBeCloseTo(stop?.y ?? 0);
+  }
+  expect(staysOutside('cemetery')).toBe(true);
+  expect(gardenVisit('cemetery', 10)).toMatchObject({ pose: 'raise_hand', x: 39 });
+});
+it('times the recovery and skills to the encounter', () => {
+  expect([0, 2.5, 4, 6, 8.5, 12].map(collapse)).toEqual([0, 0, 1, 1, 0, 0]);
+  expect([3, 4, 4.7, 5.6].map(guardPose)).toEqual(['raise_hand', 'use', 'raise_hand', 'cheer']);
+});

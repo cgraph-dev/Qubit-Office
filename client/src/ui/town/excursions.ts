@@ -228,7 +228,7 @@ function drivePath(path: Point[]) {
     const [u, v] = path[i];
     const distance = Math.hypot(x - u, y - v);
     length += distance;
-    const dir: Dir = x > u ? 'right' : x < u ? 'left' : 'up';
+    const dir: Dir = x > u ? 'right' : x < u ? 'left' : y > v ? 'down' : 'up';
     return { x: u, y: v, dx: x - u, dy: y - v, dir, distance, end: length };
   });
   return { segments, length };
@@ -264,6 +264,106 @@ function position(drive: ReturnType<typeof drivePath>, elapsed: number, reverse:
   const at = Math.min(drive.length, Math.max(0, reverse ? drive.length - distance : distance));
   const seg = drive.segments.find((s) => s.end >= at)!;
   const f = 1 - (seg.end - at) / seg.distance;
-  const dir: Dir = reverse ? (seg.dir === 'right' ? 'left' : seg.dir === 'left' ? 'right' : 'down') : seg.dir;
+  const dir: Dir = reverse
+    ? seg.dir === 'right'
+      ? 'left'
+      : seg.dir === 'left'
+        ? 'right'
+        : seg.dir === 'down'
+          ? 'up'
+          : 'down'
+    : seg.dir;
   return { x: seg.x + seg.dx * f, y: seg.y + seg.dy * f, pose: 'walk' as const, held: 'none' as const, dir };
+}
+
+// A second stop after the errand, before the door. The detour always starts
+// and ends on the same path, so the room and return routes remain reversible.
+type Pause = { via: Point[]; pose: Pose; held: HeldItem; seconds: number };
+const yards: Record<string, Pause> = {
+  cemetery: { via: [[39, -62]], pose: 'raise_hand', held: 'none', seconds: 5 },
+  island: {
+    via: [
+      [69, -51],
+      [-68, -51],
+      [-76, -88],
+    ],
+    pose: 'drink',
+    held: 'water',
+    seconds: 4,
+  },
+  base: {
+    via: [
+      [0, -34],
+      [38, -34],
+    ],
+    pose: 'stretch',
+    held: 'none',
+    seconds: 3,
+  },
+  trailers: {
+    via: [
+      [0, -43],
+      [0, -104],
+      [-64, -104],
+    ],
+    pose: 'raise_hand',
+    held: 'coffee',
+    seconds: 3,
+  },
+  vice: { via: [[-40, -18]], pose: 'talk', held: 'none', seconds: 3 },
+  airport: { via: [[-44, -12]], pose: 'read', held: 'papers', seconds: 4 },
+  port: { via: [[-43, -14]], pose: 'use', held: 'box', seconds: 3 },
+  square: {
+    via: [
+      [0, -22],
+      [46, -22],
+    ],
+    pose: 'talk',
+    held: 'coffee',
+    seconds: 4,
+  },
+  zoo: { via: [[-40, -55]], pose: 'raise_hand', held: 'none', seconds: 4 },
+  forest: {
+    via: [
+      [43, -73],
+      [42, -43],
+      [29, -12],
+    ],
+    pose: 'wait',
+    held: 'popcorn',
+    seconds: 5,
+  },
+};
+const promenades = new Map(
+  Object.keys(trails).map((site) => {
+    const task: Pause = yards[site] ?? {
+      via: [[-frontageStop(site), 0]],
+      pose: 'sit',
+      held: routines[site][1],
+      seconds: 3.4,
+    };
+    const drive = drivePath([trails[site].at(-1)!, ...task.via]);
+    const walk = drive.length / walkingSpeed;
+    return [site, { ...task, drive, walk, duration: walk * 2 + task.seconds }];
+  }),
+);
+const openAir = new Set(['square', 'forest', 'zoo', 'cemetery']);
+export function staysOutside(site: string) {
+  return openAir.has(site);
+}
+export function visitLength(site: string) {
+  return (openAir.has(site) ? 9 : outdoorDuration(site)) + (promenades.get(site)?.duration ?? 0);
+}
+export function gardenVisit(site: string, elapsed: number) {
+  const path = promenades.get(site);
+  const local = (time: number) =>
+    openAir.has(site) ? excursion(site, time, 9 - time) : localVisit(site, time);
+  if (!path || elapsed < 6.2) return local(elapsed);
+  const t = elapsed - 6.2;
+  if (t >= path.duration) return local(elapsed - path.duration);
+  if (t < path.walk) return position(path.drive, t, false);
+  if (t > path.walk + path.seconds) return position(path.drive, t - path.walk - path.seconds, true);
+  const [x, y] = path.via.at(-1)!;
+  const dir: Dir = site === 'cemetery' ? 'up' : site === 'zoo' || site === 'island' ? 'left' : 'down';
+  return { x, y, dir, pose: path.pose, held: path.held };
 }
