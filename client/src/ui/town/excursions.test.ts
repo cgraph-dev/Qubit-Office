@@ -84,3 +84,9 @@ it('times the recovery and skills to the encounter', () => {
   expect([0, 2.5, 4, 6, 8.5, 12].map(collapse)).toEqual([0, 0, 1, 1, 0, 0]);
   expect([3, 4, 4.7, 5.6].map(guardPose)).toEqual(['raise_hand', 'use', 'raise_hand', 'cheer']);
 });
+
+it('takes a zoo photo at the pond and feeds the animals from the opposite path', () => {
+  expect(gardenVisit('zoo', 4)).toMatchObject({ pose: 'use', dir: 'up', x: 53, y: -55 });
+  expect(gardenVisit('zoo', 10)).toMatchObject({ pose: 'raise_hand', dir: 'up', x: -62, y: -55 });
+  expect(gardenVisit('zoo', visitLength('zoo'))).toMatchObject({ x: 0, y: 0 });
+});

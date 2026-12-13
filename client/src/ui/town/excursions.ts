@@ -11,7 +11,7 @@ const trails: Record<string, [number, number][]> = {
   zoo: [
     [0, 0],
     [0, -55],
-    [38, -55],
+    [53, -55],
   ],
   forest: [
     [0, 0],
@@ -161,6 +161,8 @@ export function excursion(site: string, elapsed: number, remaining: number) {
             : pose === 'use'
               ? 'up'
               : 'down';
+    } else if (site === 'zoo') {
+      pose = 'use';
     } else if (site === 'square') {
       pose = beat < 2 ? 'raise_hand' : 'stand';
     } else if (site === 'forest') {
@@ -322,7 +324,7 @@ const yards: Record<string, Pause> = {
     held: 'coffee',
     seconds: 4,
   },
-  zoo: { via: [[-40, -55]], pose: 'raise_hand', held: 'none', seconds: 4 },
+  zoo: { via: [[-62, -55]], pose: 'raise_hand', held: 'none', seconds: 4 },
   forest: {
     via: [
       [43, -73],
@@ -364,6 +366,6 @@ export function gardenVisit(site: string, elapsed: number) {
   if (t < path.walk) return position(path.drive, t, false);
   if (t > path.walk + path.seconds) return position(path.drive, t - path.walk - path.seconds, true);
   const [x, y] = path.via.at(-1)!;
-  const dir: Dir = site === 'cemetery' ? 'up' : site === 'zoo' || site === 'island' ? 'left' : 'down';
+  const dir: Dir = site === 'cemetery' || site === 'zoo' ? 'up' : site === 'island' ? 'left' : 'down';
   return { x, y, dir, pose: path.pose, held: path.held };
 }

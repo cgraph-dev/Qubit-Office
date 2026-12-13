@@ -1,3 +1,4 @@
+import { propSprite } from '../../world/render/props';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
 
@@ -16,8 +17,9 @@ export function sanctuary(
   let plot = plots.get(id);
   if (!plot) {
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
+    canvas.width = width * 3;
+    canvas.height = height * 3;
+    canvas.getContext('2d')!.scale(3, 3);
     plot = { canvas, frame: -1 };
     plots.set(id, plot);
   }
@@ -55,6 +57,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       r(x + k, top, 1, 1, '#fff0d6');
     }
   }
+  c.clearRect(0, 0, w, h);
   const grass = zoo ? '#88b449' : '#48786a';
   c.fillStyle = grass;
   c.beginPath();
@@ -97,21 +100,20 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
 
   if (zoo) {
     function tree(x: number, y: number) {
-      oval(x, y, 8, 2, '#4e793b');
-      r(x - 2, y - 16, 5, 17, '#643941');
-      r(x - 1, y - 13, 2, 13, '#bd7544');
-      for (const k of [-5, 5, 0]) {
-        const top = y - (k ? 14 : 19);
-        const offset = Math.sin(t * 1.6 + x * 0.07 + k * 0.04);
-        c.save();
-        c.translate(offset, 0);
-        oval(x + k, top, 7, 6, '#235546');
-        oval(x + k - 1, top - 2, 6, 5, '#429146');
-        oval(x + k - 2, top - 4, 4, 3, '#90bd40');
-        r(x + k - 3, top - 6, 3, 1, '#d7df60');
-        r(x + k + 2, top, 2, 2, '#ffab3a');
-        c.restore();
-      }
+      const tree = propSprite({ kind: 'tree', x, y, seed: x * 47 });
+      c.save();
+      c.translate(x, y);
+      c.transform(0.55, 0, 0.026 * Math.sin(t * 1.6 + x), 0.55, 0, 0);
+      c.drawImage(tree.canvas, -tree.ax, -tree.ay);
+      c.restore();
+    }
+    for (let i = 0; i < 220; i++) {
+      const x = 2 + ((i * 19.7) % 100),
+        y = 8 + ((i * 13.8) % 50);
+      if (Math.abs(x - mid) < 6 || Math.abs(y - cross) < 5) continue;
+      c.fillStyle = i % 3 ? '#388242' : '#def274';
+      c.fillRect(x, y, 0.5, 1.3);
+      c.fillRect(x + 0.6, y + 0.5, 0.4, 0.7);
     }
     oval(24, 28, 21, 12, '#a67b45');
     oval(24, 27, 21, 12, '#ffcf77');
@@ -179,6 +181,41 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     for (const x of [19, 86]) {
       oval(x, 57, 10, 2, '#658939');
       for (let i = -7; i <= 7; i += 4) flowers(x + i, 57 + (i % 3));
+    }
+    // A tortoise patrols the feeding fence, with a second at the pond.
+    for (const [x, y] of [
+      [24 + Math.sin(t * 0.72) * 7, 34],
+      [73 + Math.cos(t * 0.56) * 8, 37],
+    ]) {
+      const facing = y === 34 ? Math.cos(t * 0.72) : -Math.sin(t * 0.56);
+      oval(x, y, 6, 1, '#405534');
+      for (const d of [-1, 1]) r(x + d * 3, y - 1 + Math.sin(t * 5) * d, 2, 2, ink);
+      oval(x + Math.sign(facing) * 5, y - 2, 2, 2, '#accc5b');
+      oval(x, y - 2, 5, 3, '#334431');
+      oval(x, y - 3, 4, 2, '#79983e');
+      r(x - 2, y - 4, 2, 1, '#e1c363');
+      r(x + 1, y - 3, 2, 1, '#c7c75d');
+    }
+    // Hopping rabbits stay on the lawn below the visitors' crosswalk.
+    for (const side of [-1, 1]) {
+      const phase = t * 2 + side;
+      const x = 53 + side * (26 + 8 * Math.sin(phase * 0.4));
+      const y = 56 - Math.max(0, Math.sin(phase * 3)) * 3;
+      oval(x, 57, 5, 1, '#35432785');
+      oval(x, y - 1, 4, 2, ink);
+      oval(x, y - 2, 4, 2, side > 0 ? '#ead4ad' : '#f3f5dc');
+      oval(x + side * 3, y - 3, 3, 2, '#fff8e2');
+      r(x + side * 4, y - 4, 1, 1, ink);
+      for (const ear of [1, 4]) r(x + side * ear, y - 8, 1, 4, '#ffe9db');
+      r(x - side * 5, y - 3, 2, 2, '#fff9de');
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = (i % 2 ? 15 : 86) + 7 * Math.sin(t + i * 4),
+        y = 49 + 4 * Math.cos(t * 1.3 + i);
+      c.fillStyle = i % 2 ? '#ff8b38' : '#9af2ff';
+      for (const d of [-1, 1]) c.fillRect(x + d * (0.9 + 0.5 * Math.sin(t * 9)), y, 1, 1.6);
+      c.fillStyle = ink;
+      c.fillRect(x + 0.3, y + 0.5, 0.6, 1.5);
     }
     // Painted timber gate with a paw crest.
     for (const x of [42, 60]) {

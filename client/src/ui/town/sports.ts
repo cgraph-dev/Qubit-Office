@@ -87,19 +87,54 @@ function grounds(soccer: boolean) {
   r(0, 0, 384, 304, '#559b5e');
   for (let j = 0; j < 1800; j++) r((j * 173) % 384, (j * j * 13) % 307, 2, 1, j % 2 ? '#7aba67' : '#438858');
   for (const x of [66, 318]) {
-    for (let y = 26; y < 282; y += 4) r(x, y, 3, 3, ink);
+    const side = x < 192 ? 1 : -1;
+    c.save();
+    c.translate(x, 0);
+    c.scale(side, 1);
+    // Outer back rails stand above the inward-facing seats. The steel
+    // feet extend below each plank and cast onto the verge.
+    r(-17, 42, 2, 222, ink);
+    for (let i = 44; i < 263; i += 6) r(-16, i, 1, 3, '#9babb0');
     for (const y of [63, 121, 191]) {
-      r(x - 10, y, 22, 47, ink);
-      for (let j = 0; j < 4; j++) r(x - 9 + j * 5, y + 2, 4, 43, j % 2 ? '#c48055' : '#f3b573');
-      for (const k of [6, 37]) r(x - 10, y + k, 22, 3, '#664354');
+      r(-12, y + 6, 25, 48, '#24413e80');
+      for (const k of [3, 23, 42]) {
+        r(-11, y + k - 6, 5, 14, ink);
+        r(4, y + k, 5, 8, ink);
+        r(5, y + k + 1, 2, 5, '#99a4ac');
+      }
+      r(-10, y, 21, 47, ink);
+      for (let j = 0; j < 3; j++) {
+        const u = -6 + j * 5;
+        r(u, y + 1, 4, 44, '#be6c44');
+        r(u, y + 1, 1, 44, '#ffcb82');
+        r(u, y + 45, 4, 2, '#763d36');
+      }
+      r(-13, y - 8, 7, 48, ink);
+      r(-12, y - 7, 5, 45, '#9e5739');
+      r(-12, y - 7, 2, 45, '#ffbf6f');
+      for (const k of [0, 22, 43]) {
+        r(-14, y + k - 7, 8, 4, ink);
+        r(-13, y + k - 6, 6, 2, '#8e98ac');
+        r(-7, y + k, 17, 3, '#504054');
+        r(-6, y + k, 15, 1, '#c6c1af');
+      }
     }
     for (const y of [43, 283]) {
-      r(x - 2, y - 31, 5, 32, ink);
-      r(x - 14, y - 34, 29, 14, ink);
-      for (let i = 0; i < 8; i++) r(x - 12 + (i % 4) * 7, y - 32 + Math.floor(i / 4) * 6, 4, 4, white);
+      r(-5, y - 3, 11, 5, ink);
+      r(-3, y - 31, 6, 32, ink);
+      r(-2, y - 31, 2, 30, '#8997ad');
+      r(-13, y - 40, 26, 20, ink);
+      for (let i = 0; i < 6; i++) {
+        const u = -8 + (i % 3) * 8,
+          v = y - 35 + Math.floor(i / 3) * 8;
+        r(u - 3, v - 2, 6, 5, '#9ba6bc');
+        r(u - 2, v - 3, 4, 7, '#afb9c5');
+        r(u - 2, v - 2, 4, 4, white);
+      }
     }
+    c.restore();
   }
-  const edge = soccer ? 112 : 91,
+  const edge = soccer ? 112 : 89,
     span = 384 - 2 * edge;
   r(edge - 9, 22, span + 18, 265, '#36544c');
   r(edge - 8, 21, span + 16, 262, soccer ? '#58a147' : '#856f69');
@@ -124,7 +159,7 @@ function grounds(soccer: boolean) {
   c.strokeRect(edge, 31, span, 242);
   r(edge - 1, 151, span + 2, 2, white);
   c.beginPath();
-  c.ellipse(192, 152, 28, 22, 0, 0, 2 * Math.PI);
+  c.ellipse(192, 152, 26, 26, 0, 0, 2 * Math.PI);
   c.stroke();
   for (const end of [0, 1]) {
     c.save();
@@ -138,10 +173,10 @@ function grounds(soccer: boolean) {
       r(-27, 1, 54, 53, '#977c73');
       c.strokeRect(-27, 0, 54, 54);
       c.beginPath();
-      c.ellipse(0, 54, 27, 19, 0, 0, Math.PI * 2);
+      c.ellipse(0, 54, 27, 26, 0, 0, Math.PI * 2);
       c.stroke();
       c.beginPath();
-      c.ellipse(0, 0, 85, 90, 0, 0, Math.PI);
+      c.ellipse(0, 0, 85, 96, 0, 0, Math.PI);
       c.stroke();
     }
     c.restore();
@@ -195,8 +230,9 @@ export function sports(
   rest?: { seat: number; time: number; friend?: AgentInfo },
   say?: (side: number, x: number, y: number) => void,
   pitch = 1,
+  onMap = false,
 ) {
-  c.clearRect(0, 0, 384, 304);
+  if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
   c.beginPath();
   c.roundRect(0, 0, 384, 304, 28);
@@ -230,6 +266,7 @@ export function sports(
     r(x - 7, y - 2, 15, 4, '#21233b52');
     c.save();
     c.translate(Math.round(x), Math.round(y - j));
+    c.imageSmoothingEnabled = false;
     c.scale(actorSize, actorSize / pitch);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
@@ -257,7 +294,7 @@ export function sports(
   }
   const cheer = t > 4 && t < 4.6;
   for (const x of [66, 318])
-    for (const y of [90, 215])
+    for (const y of [x === 66 ? 147 : 215])
       actor(undefined, x + y, x, y, cheer ? 'cheer' : 'sit', x < 192 ? 'right' : 'left');
   if (football)
     actor(

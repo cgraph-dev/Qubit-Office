@@ -478,6 +478,7 @@ export function outdoorsScene(
     });
     c.save();
     c.translate(Math.round(x), Math.round(y));
+    c.imageSmoothingEnabled = false;
     if (size) c.scale(size[0], size[1]);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
@@ -604,9 +605,9 @@ export function outdoorsScene(
     const x = 55 + 270 * walk;
     c.save();
     c.beginPath();
-    c.rect(30, 80, 324, 31);
+    c.rect(30, 0, 324, 111);
     c.clip();
-    actor(x, 128, 'stand', u < 0.5 ? 'right' : 'left');
+    actor(x, 110 + 13 * (size?.[1] ?? 1) + Math.sin(t * 5), 'stand', u < 0.5 ? 'right' : 'left');
     c.restore();
     for (let j = 0; j < 9; j++) r(x - 13 + j * 3, 111 + Math.sin(j + t * 8) * 2, 4, 2, cream);
   } else if (id === 'marina') {

@@ -327,8 +327,34 @@ export function sea(c: C, t: number) {
   }
   for (let j = 0; j < 9; j++)
     r(40 + ((j * 7) % 21), 215 + ((j * 9) % 25) + 2 * Math.sin(t * 2 + j), 5, 1, '#96e9f4');
-  for (let j = 0; j < 42; j++)
-    r(83 + Math.sin(j * 17) * 11, 48 + ((j * 13 + t * 47) % 27), 2, 7, j % 2 ? '#acf8ff' : '#55cbea');
+  // The headrace follows the bend of the stream, then pours over two
+  // rock shelves. Each moving ribbon starts at the lip and ends in foam.
+  for (const [cx, cy] of [
+    [67, 42],
+    [78, 59],
+  ]) {
+    for (const d of [-1, 1])
+      for (let i = 0; i < 5; i++) {
+        const x = cx + i * 2 + d * (12 + (i % 2) * 4) - 5,
+          y = cy + i * 4 - 4;
+        r(x, y, 11, 11, '#484056');
+        r(x + 1, y, 9, 8, '#776052');
+        r(x + 1, y, 4, 7, '#967963');
+        r(x, y - 2, 11, 4, '#496343');
+        r(x + 1, y - 2, 8, 2, '#92ba57');
+      }
+    for (let i = 0; i < 19; i++) {
+      const x = cx + i * 0.55;
+      r(x - 10, cy + i, 21, 2, '#137ea3');
+      r(x - 8, cy + i, 18, 2, '#35bdd6');
+      for (let j = 0; j < 6; j++) {
+        const f = (t * 25 + j * 13) % 19;
+        r(x - 8 + j * 3, cy + i, 2, 2, i < 2 || Math.abs(i - f) < 3 ? '#d8fcff' : '#76dcee');
+      }
+    }
+    for (let i = 0; i < 16; i++)
+      r(cx - 2 + i * 1.5, cy + 18 + Math.sin(t * 4 + i) * 2, 4, 2, i % 2 ? '#eeffff' : '#9ae6ea');
+  }
 }
 // Fixed scenery outside the playable city. Paint only on camera changes.
 export function outskirts(c: C, left: number, top: number, w: number, h: number) {

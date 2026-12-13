@@ -33,7 +33,7 @@ export function cityEffects(c: CanvasRenderingContext2D, t: number, quiet: boole
   const frame = frameAt(t, 12, 24, true);
   for (const [x, y] of [
     [1064, 688],
-    [158, 198],
+    [176, 154],
   ]) {
     for (let i = 0; i < 8; i++) {
       const u = ((frame + i * 3) % 24) / 24;

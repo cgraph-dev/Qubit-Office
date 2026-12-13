@@ -208,6 +208,9 @@
   cursor: crosshair;
   image-rendering: auto;
 }
+.town-terrain.close-up canvas {
+  image-rendering: pixelated;
+}
 .town-terrain button {
   position: absolute;
   background: transparent;

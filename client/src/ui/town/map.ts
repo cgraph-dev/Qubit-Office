@@ -697,10 +697,7 @@ export function cityMap(
   let last = 0,
     frame = 0,
     clock = 0;
-  const field = document.createElement('canvas');
-  field.width = 384;
-  field.height = 304;
-  const fc = field.getContext('2d')!;
+
   const playing = new Map<string, { id: string; partner?: string; start: number; bench?: number }>();
   let nextSeat = 0;
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
@@ -1055,31 +1052,28 @@ export function cityMap(
         c.restore();
         continue;
       }
+      // Project directly into the viewport. An intermediate field texture
+      // used to resample sprites twice, especially at street zoom.
+      c.save();
+      c.beginPath();
+      c.rect(x - w / 2, y - h, w, h);
+      c.clip();
+      c.translate(x, y - h);
+      c.scale(h / 304, h / 304);
+      c.translate(-192, 0);
       sports(
-        fc,
+        c,
         sport === 'football',
         game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
         game ? idle.get(game.id) : undefined,
         game?.partner ? idle.get(game.partner) : undefined,
-        (streetScale * field.height) / h,
+        (streetScale * 304) / h,
         rest,
         (side, u, v) =>
-          dialogue.say(
-            sport,
-            side,
-            x + ((u - 192) * h) / field.height,
-            y - h + (v * h) / field.height - 29 * streetScale,
-          ),
+          dialogue.say(sport, side, x + ((u - 192) * h) / 304, y - h + (v * h) / 304 - 29 * streetScale),
         pitch,
+        true,
       );
-      c.save();
-      c.imageSmoothingEnabled = true;
-      {
-        // Keep both goal frames, the full run-up and the circular centre marking.
-        const k = h / field.height;
-        const crop = Math.min(field.width, w / k);
-        c.drawImage(field, (field.width - crop) / 2, 0, crop, field.height, x - w / 2, y - h, w, h);
-      }
       c.restore();
     }
     const ambient = cityAmbient(ctx.prefs.daylight);
@@ -1341,7 +1335,7 @@ export function cityMap(
         c.translate(x, y);
         c.scale(size, size / pitch);
         c.translate(-x, -y);
-        c.imageSmoothingEnabled = scale < 2;
+        c.imageSmoothingEnabled = scale < 1;
       }
       c.fillStyle = '#19234456';
       c.fillRect(x - 7, y - 2, 15, 4);
@@ -1359,6 +1353,25 @@ export function cityMap(
         }
       }
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if (outing && p.outside === 'zoo' && !p.exiting) {
+        if (outing.pose === 'use') {
+          c.fillStyle = '#283047';
+          c.fillRect(x + 6, y - 19, 9, 7);
+          c.fillStyle = '#85ecff';
+          c.fillRect(x + 8, y - 18, 4, 4);
+          if (!quiet.checked && age > 4 && age < 4.24) {
+            c.fillStyle = '#fffabc';
+            c.fillRect(x + 5, y - 23, 13, 2);
+            c.fillRect(x + 10, y - 28, 2, 12);
+          }
+        } else if (outing.pose === 'raise_hand') {
+          for (let j = 0; j < 3; j++) {
+            const f = (age * 0.8 + j / 3) % 1;
+            c.fillStyle = j % 2 ? '#f9913a' : '#ffe679';
+            c.fillRect(x + 7 * (1 - f) + (j - 1) * f * 5, y - 14 - f * 22 - 10 * Math.sin(f * Math.PI), 3, 3);
+          }
+        }
+      }
       if (outing && !p.exiting && age >= 3 && age < 5.8) dialogue.say(p.outside, -1, x, y - (a ? 42 : 29));
       if (a) {
         const shrink = Math.min(1, 1.25 / (streetScale * scale));
@@ -1454,7 +1467,9 @@ export function cityMap(
   }
   const people = new Map(
     neighbors
-      .filter((_, i) => demo || i % 2 === 0)
+      .filter(
+        ([site], i) => demo || i % 2 === 0 || ['port', 'vice', 'redstreet', 'zoo', 'cemetery'].includes(site),
+      )
       .map(([id, [x, y]], j) => {
         const resident = walker(x, y, j * 7 + 2);
         if (!classic) {
