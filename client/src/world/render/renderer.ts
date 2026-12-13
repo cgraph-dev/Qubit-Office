@@ -26,7 +26,7 @@ import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
 import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
-import { holidayHearth, decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
+import { decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
 
 const enum K {
@@ -776,10 +776,6 @@ export class Renderer {
         const r = s.base.rects?.tv;
         // roda na TV do lounge: o programa escolhido (futebol, novela, desenho) ou o videogame
         const live = this.sim.social.tvScreen();
-        if (r && !live && this.theme === 'christmas' && vis.layout.kind === 'lounge') {
-          holidayHearth(ctx, o.x + r.x, o.y + rise + r.y, now);
-          return;
-        }
         const mode = live ? live.mode : TV_MODES[Math.floor(now / 9000) % TV_MODES.length];
         const seed = live ? live.seed : w.seed;
         if (r) this.safe(() => this.art.drawScreen(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, mode, now, seed));

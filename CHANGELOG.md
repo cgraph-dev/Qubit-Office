@@ -2,7 +2,7 @@
 
 ## Não lançado
 - Agentes da cidade portuária agora têm a escala do escritório. Novos telhados, entradas, calçadas, copas floridas, lagoas e neve nas montanhas.
-- Balcão e mesa de pingue-pongue mais detalhados. No Natal, soldadinhos, presentes, guirlanda no balcão e lareira animada na TV livre do lounge. Os indicadores dos elevadores ficam visíveis.
+- Balcão e mesa de pingue-pongue mais detalhados. No Natal, soldadinhos, presentes, guirlanda no balcão e programação original da TV, inclusive jogos. Os indicadores dos elevadores ficam visíveis.
 - Fachadas com relevo e letreiros de neon ao anoitecer. Praia ampliada, passarela reposicionada, jardins com borboletas e entradas de pedra sem sombras retangulares.
 - Seis tipos de veículos com curvas em 64 ângulos. O avião sobrevoa a cidade, toca a pista e volta a decolar.
 - Agentes ociosos conversam em duplas nos bancos, nos pontos e durante as atividades. As falas são roteirizadas e respeitam a preferência de balões.
