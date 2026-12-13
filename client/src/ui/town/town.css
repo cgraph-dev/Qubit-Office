@@ -475,6 +475,7 @@
 }
 .town-terrain button span {
   white-space: nowrap;
+  flex: none;
 }
 .town-cues {
   display: flex;

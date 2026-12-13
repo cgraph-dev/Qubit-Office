@@ -23,6 +23,7 @@ const common = `
  .parry-row .box{flex:none!important}
  .toast-slot{top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:100%!important}
  .nm .toast{visibility:hidden!important}
+ :host(aura-meter){clip-path:inset(104px -14px 0);overflow:hidden!important}
  .meter{height:220px!important}
  .meter .pill{height:32px!important}
 `;
