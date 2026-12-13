@@ -1,5 +1,20 @@
 # Qubit City • implementation checklist
 
+## December 14 review
+
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 74 of 200 boxes checked and 126 open. The numbered requirements account for 21 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 37% figure measures checked boxes only.
+
+| Plan | Checked | Still open |
+| --- | --- | --- |
+| [Regions](REGIONS.md) | 6 of 7 | Finish special venues, private paths, concurrent use and longer traffic traces |
+| [Business](BUSINESS.md) | 2 of 12 | W3–W12 cover durable operations beyond the local rooms |
+| [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
+| [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
+
+The next checks are competing visitors in other yards, interruptions and handoff to HQ, then the remaining distinct street elevations and room layouts. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
+
+**Latest local evidence.** The client build, type check, three translations and 226 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
+
 ## Presence and project rooms
 
 - [x] Run 219 focused tests, type checking, client build and localization checks. Exercise navigation at 1440×900, 390×844 and 844×390. Check separate desks and final room cleanup in simulation and custom room isolation in the browser.
@@ -23,7 +38,7 @@
 - [x] Connect the right garage bay to the receiving yard and the right fire bay to the avenue. Check vehicle motion, crossing holds, the response stop, both returns and all sampled hull corners against the shore and unrelated lots. Staff the loading ramp, piers and night streets with local characters. Keep idle work agents out of automatic adult visits.
 - [x] Project the trains from paired track samples. Check the portal, boarding, closing doors, departure and arrival in the browser. Add the zoo, fire station, harbor and station to the tour.
 - [x] Run the focused town tests, type check, locale check, client build, geometry and zoom checks. The browser geography run covers 49 sites, 5,356 walking cells, 19 paths and separate service runs. The tour checks one mock visitor through the trailer park, the adult advisory and HQ.
-- [ ] Extend the scheduled service runs to multiple incident sites with dynamic dispatch. Check mixed vehicle and pedestrian traffic at peak times. Verify each fixture with simultaneous visitors. The current routines use authored paths, and the staff and rescue calls are local animations.
+- [ ] Replace the two alternating scheduled fire calls with dynamic dispatch. Check mixed vehicle and pedestrian traffic at peak times. Verify each fixture with simultaneous visitors. The current routines use authored paths, and the staff and rescue calls are local animations.
 
 ## Prior outdoor work
 
@@ -53,11 +68,11 @@
 
 - [x] Open Office closer and frame HQ on first harbor visit. Keep manual overview and add zoom to business rooms, activities and metro.
 
-**Updated 2026-12-13** · [Design](GDD.md) · [Block study](atlas.html)
+**Updated 2026-12-14** · [Design](GDD.md) · [Block study](atlas.html)
 
 [Business rooms and continuous operations](BUSINESS.md) · Separate workstream for assigned desks, planning, supervision and worker reliability.
 
-## Current build order · December 13
+## Current build order · December 14
 
 **Start with the [full city review](STREETS.md) and use the [office block](BLOCK.md) as the quality reference.** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
 

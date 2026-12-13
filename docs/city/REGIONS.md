@@ -18,3 +18,9 @@ Keep the current map. Change what people see on the walk, with the same camera p
 - [x] Add regional details to the school, suburb, Homes, café, market, studio, cinema, Striptease and Neon Alley. Limit projected roofs by the next entrance to the north. Keep signs, thresholds and lot bounds in place.
 - [x] Review the forest, mountain approaches, eastern blocks and harbour in daylight and night snow, and inspect the new facades in night rain. Run the door-pair, geography and traffic checks. The final Chromium sample at 1440 × 910 measured 17 ms median and 33 ms at the 57th of 60 sorted animation frame intervals for the suburb, forest, eastern nightlife street and port, matching the prior daylight sample. These short samples do not measure performance under sustained load.
 - [ ] Review the remaining special buildings and private courtyards, agent scale and shadows at street zoom. Check every seat and activity under simultaneous arrivals and compare longer frame traces while scrolling through dense traffic.
+
+## December 14 sample
+
+Reviewed the garage, fire station, castle, cemetery, base, trailer park, island, market on the eastern pier, cargo port and airport at street zoom. The two service buildings now size shutters around their vehicles. The island and campsite have revised walkway turns and activity positions. The path tests sample 501 positions per site against the painted fixture coordinates.
+
+In `node scripts/check-city-crowd.cjs`, 38 idle sessions were eligible in a seeded 60-session demo. Four named visitors sent to the same tech building appeared at 21, 37, 53 and 69 seconds. Across 80 wheel inputs the browser recorded 947 animation frame intervals with a 16.7 ms median, 33.3 ms 95th percentile and 50 ms maximum. These measure browser callbacks, including time between city paints. This sample covers one doorway. Paired seating, simultaneous exits and all-site performance still need review.

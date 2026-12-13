@@ -1,0 +1,77 @@
+// Run against the seeded local mock only. Frame intervals are measurements, not thresholds.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 910 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=60&seed=2&hora=13');
+    await page.waitForFunction(() => document.querySelector('.town-follow')?.options.length > 5);
+    const follow = page.locator('.town-follow');
+    const visit = page.locator('select:has(option[value="visit/tech"])');
+    const ids = await follow.evaluate((el) =>
+      Array.from(el.options)
+        .slice(1, 5)
+        .map((o) => [o.value, o.textContent]),
+    );
+    console.log('idle candidates', (await follow.locator('option').count()) - 1);
+    for (const [id] of ids) {
+      await follow.selectOption(id);
+      await visit.selectOption('visit/tech');
+    }
+    await follow.selectOption('');
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-place=tech]');
+      el.focus({ preventScroll: true });
+      window.events = [];
+      new MutationObserver(() => {
+        const v = el.dataset.outside;
+        if (v) window.events.push([v, Math.round(performance.now() / 1000)]);
+      }).observe(el, { attributes: true, attributeFilter: ['data-outside'] });
+    });
+    const map = page.locator('.town-map').first();
+    const bounds = await map.boundingBox();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.evaluate(() => {
+      let last = performance.now();
+      window.intervals = [];
+      function frame(ts) {
+        window.intervals.push(ts - last);
+        last = ts;
+        if (window.intervals.length < 2400) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+    for (let i = 0; i < 80; i++) {
+      await page.mouse.wheel(0, i % 8 < 4 ? 90 : -90);
+      await page.waitForTimeout(170);
+    }
+    console.log(
+      'intervals',
+      await page.evaluate(() => {
+        let a = window.intervals.sort((a, b) => a - b);
+        return [a.length, a[Math.floor(0.5 * a.length)], a[Math.floor(0.95 * a.length)], a.at(-1)];
+      }),
+    );
+    const names = ids.map(([, name]) => name);
+    assert.equal(new Set(names).size, 4);
+    await page.waitForFunction(
+      (names) => names.every((name) => window.events.some(([v]) => v === name)),
+      names,
+      { timeout: 145000 },
+    );
+    const events = await page.evaluate(() => window.events);
+    console.log(
+      'visitor count, arrival seconds',
+      new Set(events.map(([v]) => v)).size,
+      events.map(([, sec]) => sec),
+      errors,
+    );
+    assert.ok(new Set(events.map(([v]) => v)).size >= 4);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+})();
