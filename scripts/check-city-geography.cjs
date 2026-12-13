@@ -19,6 +19,36 @@ for (let j = 0; j < network.h; j++)
           issues.get(id)[2]++;
         }
         const paths = [...roads, ...lanes.slice(4)];
+        // Compare asphalt on either side of one another, including folds of the
+        // same curve. Shared nodes intersect at an angle. Parallel runs must not.
+        const samples = [];
+        for (const [id, d] of roads.entries()) {
+          for (const segment of d.split('M').filter(Boolean)) {
+            const edge = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            edge.setAttribute('d', 'M' + segment);
+            const length = edge.getTotalLength();
+            for (let u = 0; u < length - 1; u += 2) {
+              const { x, y } = edge.getPointAtLength(u);
+              const b = edge.getPointAtLength(u + 1);
+              for (const p of samples) {
+                if (p.edge === edge && u - p.u < 32) continue;
+                if (Math.abs(x - p.x) > 22 || Math.abs(y - p.y) > 22) continue;
+                const dx = b.x - x,
+                  dy = b.y - y,
+                  rx = p.x - x,
+                  ry = p.y - y;
+                if (Math.abs(dx * p.dx + dy * p.dy) < 0.94) continue;
+                if (Math.abs(rx * dx + ry * dy) > 1.1) continue;
+                if (
+                  Math.hypot(rx, ry) < 22 &&
+                  !(p.edge !== edge && Math.hypot(rx, ry) < 1.2 && (u === 0 || p.u === 0))
+                )
+                  issue('parallel asphalt ' + p.id + ' / ' + id, x, y);
+              }
+              samples.push({ x, y, id, edge, u, dx: b.x - x, dy: b.y - y });
+            }
+          }
+        }
         const surface = new Path2D(roads.join(' '));
         c.lineWidth = 22;
         for (const [x, y] of crossings)

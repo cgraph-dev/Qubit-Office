@@ -24,7 +24,7 @@ const doors: Record<string, [number, number, number, number]> = {
   cinema: [856, 532, 49, 59],
   cabaret: [912, 532, 54, 79],
   arcade: [976, 532, 60, 72],
-  alley: [904, 448, 96, 42],
+  alley: [904, 448, 76, 40],
   exchange: [648, 404, 84, 76],
   brokerage: [716, 404, 39, 76],
   bank: [464, 444, 34, 104],
