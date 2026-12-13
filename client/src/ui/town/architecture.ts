@@ -1,4 +1,4 @@
-import { masonry } from './materials';
+import { roofDeck, masonry } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
 const ink = '#25233d',
@@ -141,6 +141,10 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       [26, 18, 48],
       [38, 6, 24],
     ]) {
+      if (y === 55) roofDeck(c, id);
+      else {
+        for (let j = 0; j < 5; j++) r(x + 5 - j, y - 5 + j, w - 10 + 2 * j, 1.3, j === 0 ? cream : '#1d5569');
+      }
       box(x, y, w, 97 - y, blue);
       for (let i = x + 3; i < x + w - 5; i += 6)
         for (let j = y + 4; j < 91; j += 6) {
@@ -160,7 +164,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     box(4, 36, 92, 60, '#d58c60');
     box(6, 39, 88, 54, '#deb88b');
     masonry(c, 7, 40, 86, 52, 3);
-    for (let j = 0; j < 20; j++) r(5 + j * 0.35, 36 - j, 90 - j * 0.7, 1, j % 4 ? red : '#87354b');
+    roofDeck(c, id);
     for (const d of [10, 23, 66, 79]) for (const v of [45, 68]) glass(d, v, 10, 17, true);
     box(32, 27, 36, 68, cream);
     if (id === 'theatre') {
@@ -209,11 +213,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       color = hotel ? teal : home ? '#94614d' : id === 'market' ? '#407955' : red;
     box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
     masonry(c, 5, 17, 90, 78, hotel ? 5 : 3);
-    box(2, 12, 96, 10, color);
-    for (const x of [10, 72, 80]) {
-      box(x, 6, 12, 9, '#858699');
-      for (let j = 0; j < 3; j++) r(x + 3 + j * 2, 8, 1, 4, ink);
-    }
+    roofDeck(c, id);
     for (const y of [26, 47, 72]) {
       for (const x of [11, 31, 56, 76]) {
         if (hotel) box(x - 2, y - 2, 17, 22, teal);
@@ -289,7 +289,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
   } else if (id === 'hospital' || id === 'police') {
     const med = id === 'hospital';
     box(3, 29, 94, 67, med ? '#dedce1' : '#797b90');
-    box(12, 13, 76, 19, '#595f78');
+    roofDeck(c, id);
     for (const x of [9, 62]) for (const y of [36, 52, 78]) glass(x, y, 29, 12, false);
     box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
     disc(50, 46, 12, med ? cream : gold);
@@ -327,8 +327,8 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       secure = id === 'prison';
     const trim = fire ? '#bc3934' : station ? '#168a91' : secure ? '#575967' : '#9d6242';
     box(4, 17, 92, 80, trim);
-    box(2, 8, 96, 17, '#505365');
-    for (let i = 5; i < 96; i += 4) r(i, 11, 1, 12, '#8993a2');
+    roofDeck(c, id);
+
     for (const x of [6, 73]) {
       box(x, 6, 21, 12, '#949fae');
       for (let j = 0; j < 4; j++) r(x + 3 + j * 4, 8, 2, 7, ink);
@@ -377,20 +377,11 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
             : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
-    if (residential || dining) {
-      roof(0, 0, 100, 24, dining ? '#543856' : '#a9453a');
-      if (residential) {
-        box(41, 10, 18, 14, cream);
-        glass(44, 12, 12, 10, true);
-      }
+    roofDeck(c, id);
+    if (residential) {
+      box(41, 10, 18, 14, cream);
+      glass(44, 12, 12, 10, true);
     } else {
-      box(6, 6, 88, 14, '#5e6578');
-      for (const u of [12, 33]) {
-        box(u, 2, 17, 12, '#9394a2');
-        for (let j = 0; j < 5; j++) r(u + 3 + j * 2.5, 5, 1, 6, ink);
-      }
-      box(1, 16, 98, 6, trim);
-      r(4, 22, 92, 3, '#17163188');
       if (id === 'studio' || id === 'tech') {
         r(70, 0, 2, 17, ink);
         disc(71, 2, 2, red);
@@ -493,6 +484,15 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
         r(x, x === 47 ? 0 : 8, 1, 8, gold);
         disc(x + 0.5, x === 47 ? 1 : 8, 1.6, gold);
       }
+  }
+  // Corner returns and contact shade give the front a recessed center.
+  if (id !== 'tower' && id !== 'castle') {
+    const a = civic ? 41 : 26;
+    for (let i = 0; i < 5; i++) {
+      r(4 + i, a, 1, 96 - a, '#ffe7b224');
+      r(91 + i, a, 1, 96 - a, '#19152c55');
+    }
+    r(4, 96, 92, 1.3, '#16112680');
   }
   c.restore();
 }

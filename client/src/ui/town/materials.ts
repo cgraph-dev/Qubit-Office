@@ -23,3 +23,92 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
   c.fillRect(x, y, w, h);
   c.restore();
 }
+
+// Oblique roof planes stay inside the lot. The facade and the front step share
+// the same baseline even on short shop lots.
+export function roofDeck(c: C, id: string) {
+  const ink = '#212239',
+    trim = '#e5cb9a';
+  const hip = ['school', 'hall', 'theatre', 'homes', 'restaurant', 'suburb'].includes(id);
+  const hospital = id === 'hospital' || id === 'police';
+  const ridge = id === 'tower';
+  const eave = hip
+    ? id === 'homes'
+      ? 22
+      : id === 'restaurant' || id === 'suburb'
+        ? 24
+        : 36
+    : hospital
+      ? 30
+      : ridge
+        ? 55
+        : 18;
+  const l = 2,
+    r = 98,
+    depth = hip ? eave - 2 : hospital ? 23 : ridge ? 13 : 16;
+  const v = eave - depth,
+    inset = hip ? 15 : 6;
+  const poly = (color: string, ...points: number[]) => {
+    c.fillStyle = color;
+    c.beginPath();
+    for (let j = 0; j < points.length; j += 2) c.lineTo(points[j], points[j + 1]);
+    c.closePath();
+    c.fill();
+  };
+  const bar = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  const slate = id === 'restaurant' || id === 'homes';
+  const metal = id === 'hotel' || id === 'market' || ridge;
+  const face = hip ? (slate ? '#405979' : '#bd5041') : metal ? '#287777' : '#59657e';
+  const shadow = hip ? (slate ? '#2a3756' : '#772f37') : metal ? '#17404c' : '#343955';
+  poly(ink, l - 1, eave + 3, l + inset - 1, v - 1, r - inset + 1, v - 1, r + 1, eave + 3);
+  poly(face, l, eave, l + inset, v, r - inset, v, r, eave);
+  if (hip) {
+    for (let j = 1; j < depth; j += 3) {
+      const x = l + inset * (1 - j / depth);
+      bar(x, v + j, 100 - 2 * x, 0.8, '#23192988');
+      bar(x, v + j + 0.8, 100 - 2 * x, 0.55, '#ffd79d66');
+      for (let a = x + 1; a < 99 - x; a += 5) bar(a, v + j - 1.6, 0.6, 1.8, '#27143166');
+    }
+    poly(shadow, r - inset, v, r, eave, r - 26, eave);
+    poly('#ffb97955', l + inset, v, l + 26, eave, l, eave);
+    for (const x of [l + inset, r - inset])
+      poly(trim, x, v, x + 1, v, x + (x < 50 ? 12 : -9), eave, x + (x < 50 ? 11 : -10), eave);
+  } else {
+    poly(
+      shadow,
+      l,
+      eave,
+      l + inset,
+      v,
+      r - inset,
+      v,
+      r - inset + 1,
+      v + 3,
+      l + inset + 3,
+      v + 3,
+      l + 5,
+      eave,
+    );
+    for (let j = 0; j < 10; j++) {
+      const x = 9 + j * 9;
+      poly('#c7e9ef33', x, v + 3, x + 0.7, v + 3, x + (x - 50) * 0.1 + 0.7, eave, x + (x - 50) * 0.1, eave);
+    }
+    for (let j = v + 5; j < eave; j += 4) bar(7, j, 86, 0.5, '#18274255');
+    if (!hospital && !ridge) {
+      for (const x of [16, 72]) {
+        bar(x + 2, v + 6, 15, 7, '#10203888');
+        bar(x, v + 4, 13, 8, ink);
+        bar(x + 1, v + 4, 11, 5, '#c7cbd0');
+        bar(x + 1, v + 9, 11, 2, '#798398');
+        for (let j = 2; j < 12; j += 2) bar(x + j, v + 5, 1, 3, '#485870');
+      }
+    }
+  }
+  bar(l + inset, v, 96 - 2 * inset, 1.3, trim);
+  bar(l, eave, 96, 3, ink);
+  bar(l, eave, 96, 1, trim);
+  bar(4, eave + 3, 92, 2, '#15152b66');
+}

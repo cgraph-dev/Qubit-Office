@@ -114,6 +114,18 @@ export function coast(
   line(shore, 5, '#837562', [1, 6]);
   c.save();
   c.clip(shore);
+  // Soft, irregular meadow patches beneath the tufts, cached with the ground.
+  for (let n = 0; n < 860; n++) {
+    const x = (n * 1039) % cityWidth,
+      y = (n * 293) % 750;
+    for (let i = 0; i < 5; i++)
+      disc(
+        x + Math.sin(i + n) * 10,
+        y + Math.cos(i * 3 + n) * 7,
+        5 + ((i * n) % 12),
+        n % 3 ? '#285b4612' : '#f1da6615',
+      );
+  }
   turf(c, 0, 0, cityWidth, 763);
   for (const [x, y, w, h, color] of [
     [0, 0, 170, 306, '#376d4b'],
@@ -173,6 +185,18 @@ export function coast(
     [22, '#484b5d'],
   ] as const)
     line(roads, n, col);
+  // Pavement joints, gutters and aggregate are part of the ground, never over traffic.
+  line(roads, 21, '#293249');
+  line(roads, 19, '#44495a');
+
+  c.lineWidth = 19;
+  c.strokeStyle = '#e2d6af60';
+  c.setLineDash([0.4, 8]);
+  c.stroke(roads);
+  c.setLineDash([]);
+  line(roads, 18, '#45495b');
+  line(roads, 14, '#4e5262');
+  line(roads, 9, '#474c60');
   line(markings, 1, '#ffecbc', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {

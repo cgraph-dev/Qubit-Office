@@ -10,8 +10,17 @@ export function highlands(c: Context) {
     c.fill();
   }
   for (const [x, y, scale] of [
-    [1037, 86, 0.79], [1171, 84, 0.76], [1246, 98, 1], [1335, 85, 0.88],
-    [1206, 111, 0.63], [1293, 110, 0.7], [1360, 115, 0.5], [1414, 96, 0.92], [1468, 104, 0.7], [1530, 104, 1.06], [1592, 90, 0.8],
+    [1037, 86, 0.79],
+    [1171, 84, 0.76],
+    [1246, 98, 1],
+    [1335, 85, 0.88],
+    [1206, 111, 0.63],
+    [1293, 110, 0.7],
+    [1360, 115, 0.5],
+    [1414, 96, 0.92],
+    [1468, 104, 0.7],
+    [1530, 104, 1.06],
+    [1592, 90, 0.8],
   ]) {
     c.save();
     c.translate(x, y);
@@ -19,11 +28,59 @@ export function highlands(c: Context) {
     face('#344461', -60, 0, -37, -54, -27, -58, -4, -93, 16, -69, 24, -45, 37, -40, 59, 0);
     face('#7d91b4', -57, -1, -35, -51, -25, -56, -4, -90, 8, -49, -10, -2);
     face('#526587', -4, -90, 14, -66, 22, -43, 36, -37, 55, -1, 26, -8, 4, -45);
-    face('#e2f5ff', -37, -46, -26, -56, -4, -91, 14, -67, 24, -40, 9, -53, 5, -41, -7, -61, -19, -43, -19, -54);
+    face(
+      '#e2f5ff',
+      -37,
+      -46,
+      -26,
+      -56,
+      -4,
+      -91,
+      14,
+      -67,
+      24,
+      -40,
+      9,
+      -53,
+      5,
+      -41,
+      -7,
+      -61,
+      -19,
+      -43,
+      -19,
+      -54,
+    );
     face('#a6c8ea', -4, -89, 14, -67, 23, -43, 8, -55, 5, -45);
+    // Broken strata follow the slope. The shaded face carries the longest seams.
+    for (let i = 0; i < 32; i++) {
+      const side = i % 2 ? 1 : -1,
+        level = 10 + ((i * 19) % 53);
+      const a = -4 + side * (4 + ((i * 23) % Math.max(5, Math.floor(level * 0.34))));
+      const b = -82 + level;
+      const run = side * (2 + (i % 4));
+      face(
+        side > 0 ? '#22385867' : '#cee5fc62',
+        a,
+        b,
+        a + run,
+        b + 9,
+        a + run * 0.45,
+        b + 7,
+        a - run * 0.35,
+        b + 12,
+      );
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = -48 + i * 8,
+        b = -4 - ((i * 17) % 10);
+      face('#374e6d', a, b, a + 5, b - 7, a + 10, b, a + 7, b + 4, a, b + 3);
+      face('#9bb5cc', a, b, a + 5, b - 7, a + 4, b + 1);
+    }
     face('#f4fbff', -57, 0, -41, -16, -32, -10, -19, -26, -13, -9, 3, -17, 15, -7, 42, -12, 59, 1);
     for (let j = 0; j < 11; j++) {
-      const u = -39 + j * 7, v = -18 - 18 * Math.sin(j * 3.8) ** 2;
+      const u = -39 + j * 7,
+        v = -18 - 18 * Math.sin(j * 3.8) ** 2;
       face('#d2f2ff79', u, v, u + 4, v - 10, u + 5, v - 3);
     }
     c.restore();
@@ -33,17 +90,23 @@ export function highlands(c: Context) {
 export function flurries(c: Context, t: number) {
   c.fillStyle = '#ffffffdf';
   for (let i = 0; i < 72; i++) {
-    const x = 1028 + (i * 43) % 580 + 4 * Math.sin(t + i);
-    const y = (i * 31 + t * (8 + i % 6)) % 119;
+    const x = 1028 + ((i * 43) % 580) + 4 * Math.sin(t + i);
+    const y = (i * 31 + t * (8 + (i % 6))) % 119;
     c.fillRect(x, y, i % 3 ? 1 : 2, 1.4);
   }
 }
 
 // A sheltered spring between the forest footpath and the eastern ridge road.
 export function spring(c: Context) {
-  const edge = new Path2D('M1280 453 Q1308 439 1320 458 Q1341 483 1317 508 Q1289 532 1279 500 Q1271 477 1280 453Z');
+  const edge = new Path2D(
+    'M1280 453 Q1308 439 1320 458 Q1341 483 1317 508 Q1289 532 1279 500 Q1271 477 1280 453Z',
+  );
   c.save();
-  for (const [width, color] of [[12, '#587742'], [8, '#b7ad83'], [5, '#98ecd2']] as const) {
+  for (const [width, color] of [
+    [12, '#587742'],
+    [8, '#b7ad83'],
+    [5, '#98ecd2'],
+  ] as const) {
     c.lineWidth = width;
     c.strokeStyle = color;
     c.stroke(edge);
@@ -54,7 +117,8 @@ export function spring(c: Context) {
   c.fillStyle = g;
   c.fill(edge);
   for (let j = 0; j < 8; j++) {
-    const x = 1278 + j * 6, y = 439 - Math.sin(j * 0.48) * 13;
+    const x = 1278 + j * 6,
+      y = 439 - Math.sin(j * 0.48) * 13;
     c.fillStyle = '#49475b';
     c.fillRect(x, y, 7, 453 - y);
     c.fillStyle = '#807573';
@@ -69,12 +133,13 @@ export function cascade(c: Context, t: number) {
   c.fillStyle = '#289eba';
   c.fillRect(1293, 428, 15, 33);
   for (let j = 0; j < 25; j++) {
-    const x = 1293 + j * 7 % 14, y = 429 + (j * 13 + t * 38) % 29;
+    const x = 1293 + ((j * 7) % 14),
+      y = 429 + ((j * 13 + t * 38) % 29);
     c.fillStyle = j % 3 ? '#65dedf' : '#c4f8ff';
     c.fillRect(x, y, 1.8, 6);
     c.fillStyle = '#c9ffffb8';
     c.fillRect(1289 + j, 461 + Math.sin(j + 5 * t) * 1.8, 2, 2);
-    c.fillRect(1284 + j * 11 % 31, 468 + j * 7 % 37 + Math.sin(t + j), 4, 0.8);
+    c.fillRect(1284 + ((j * 11) % 31), 468 + ((j * 7) % 37) + Math.sin(t + j), 4, 0.8);
   }
   for (let j = 0; j < 3; j++) {
     const x = 1300 + Math.sin(t * 0.65 + 2 * j) * 13;
