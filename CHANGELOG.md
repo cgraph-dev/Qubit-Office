@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade portuária ampliada com circuito viário a leste, novas travessias e praça maior. Jardins integrados ao terreno e agentes com escala proporcional ao mapa durante o zoom.
 - Agentes ociosos podem dividir bancos, conversar, esperar no ponto e seguir viagem de ônibus, táxi, Uber ou Bolt simulados. Use Seguir e Transporte para escolher um passeio.
 - Praia, zoológico, bosque, aeroporto e quadras ampliados. Vôlei em dupla, visita aos animais, café na fogueira e embarque com os personagens do escritório.
 - Ilha dos bilionários e rua das drogas com cena fictícia opcional para adultos. Novas verificações de caminhos e da orla.

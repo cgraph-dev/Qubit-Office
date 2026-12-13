@@ -576,9 +576,14 @@ export function outdoorsScene(
     r(x - 4, y - 3, 8, 7, cream);
     r(x - 2, y - 3, 3, 7, '#ef7043');
   } else if (id === 'pool') {
+    c.save();
+    c.beginPath();
+    c.roundRect(0, 0, 384, 224, 18);
+    c.clip();
     r(0, 0, 384, 224, '#deccad');
     for (let i = 0; i < 16; i++) r(i * 24, 0, 1, 224, '#b29b8d');
     for (const x of [46, 125, 236, 319]) prop('parasol', x, 43);
+    c.restore();
     r(22, 51, 340, 154, ink);
     r(24, 53, 336, 150, cream);
     r(30, 59, 324, 138, '#42b5ce');
@@ -635,7 +640,7 @@ export function outdoorsScene(
     }
     for (let j = 0; j < 4; j++) prop('rock', 35 + j * 42, 198 + (j % 2) * 8);
   } else {
-    grounds(c, id);
+    grounds(c, id, onMap);
     for (let x = 11; x < 384; x += 33) {
       if (id !== 'park' && (x < 159 || x > 222)) prop('tree', x, 41);
       if (x < 159 || x > 222) prop('pine', x, 224);

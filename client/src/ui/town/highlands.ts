@@ -95,12 +95,18 @@ export function flurries(c: Context, t: number) {
   }
 }
 
+function atSpring(c: Context) {
+  c.save();
+  c.translate(1288, 251);
+  c.scale(0.58, 0.58);
+  c.translate(-1300, -475);
+}
 // A sheltered spring between the forest footpath and the eastern ridge road.
 export function spring(c: Context) {
+  atSpring(c);
   const edge = new Path2D(
     'M1280 453 Q1308 439 1320 458 Q1341 483 1317 508 Q1289 532 1279 500 Q1271 477 1280 453Z',
   );
-  c.save();
   for (const [width, color] of [
     [12, '#587742'],
     [8, '#b7ad83'],
@@ -129,6 +135,7 @@ export function spring(c: Context) {
 }
 
 export function cascade(c: Context, t: number) {
+  atSpring(c);
   c.fillStyle = '#289eba';
   c.fillRect(1293, 428, 15, 33);
   for (let j = 0; j < 25; j++) {
@@ -147,4 +154,5 @@ export function cascade(c: Context, t: number) {
     c.fillRect(x, y, 5, 2);
     c.fillRect(x + (Math.cos(t * 0.65 + 2 * j) > 0 ? -2 : 5), y + Math.sin(t * 6), 2, 2);
   }
+  c.restore();
 }

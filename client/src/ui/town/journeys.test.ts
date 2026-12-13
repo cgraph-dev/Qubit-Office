@@ -44,7 +44,7 @@ it('keeps scheduled riders aboard the same vehicle until the opposite stop', () 
       }
 });
 it('returns from a campsite, zoo fence and check-in to the same grid entrance', () => {
-  for (const id of ['forest', 'zoo', 'airport']) {
+  for (const id of ['forest', 'zoo', 'airport', 'square']) {
     expect(excursion(id, 0, 9)).toMatchObject({ x: 0, y: 0, pose: 'walk' });
     expect(excursion(id, 4, 5)?.pose).not.toBe('walk');
     expect(excursion(id, 9, 0)).toMatchObject({ x: 0, y: 0, pose: 'walk' });

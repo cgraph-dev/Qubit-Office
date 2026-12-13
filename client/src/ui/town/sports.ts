@@ -141,7 +141,13 @@ export function sports(
   actorSize = 1,
   rest?: { seat: number; time: number; friend?: AgentInfo },
 ) {
+  c.clearRect(0, 0, 384, 304);
+  c.save();
+  c.beginPath();
+  c.roundRect(0, 0, 384, 304, 28);
+  c.clip();
   c.drawImage(grounds(football), 0, 0);
+  c.restore();
   // Keep the seat rows and court clear as the tree crowns sway.
   for (const x of [24, 55, 329, 360])
     for (let y = 12; y <= 340; y += 31) {

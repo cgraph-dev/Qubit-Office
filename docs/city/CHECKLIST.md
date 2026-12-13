@@ -16,9 +16,12 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Share Office poses, table tennis, TV, solo rest and paired bench conversations. Release a busy agent from the idle roster and passenger list.
 - [x] Connect five shelters. On the two eastern routes a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
 - [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 544 × 132 and beach to 216 × 128 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
-- [x] Check geometry with `node scripts/check-city-geography.cjs` across 16 paths, 3,862 walkable cells and 49 sites. Check 46 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
+- [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,357 walkable cells and 49 sites. Check 47 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
 - [ ] Give the pool a larger recreation block. The current west curve limits its width. Move the road before expanding the deck.
-- [ ] Replan the bank (34 wide), studio (37), technology (46) and brokerage (47) as a block with wider entrances. The cinema and Striptease each have only 54 units of frontage.
+- [x] Widen the harbor to 4,648 units. Group finance around the square, tech near HQ, film and TV near the airport and nightlife along the eastern loop. Keep the 49 destination IDs. The bank, studio, tech, brokerage, cinema and Striptease now span 70, 106, 94, 66, 104 and 100 units respectively.
+- [x] Give the square a 112 × 112 footprint, fountain jets and a perimeter walk. Blend garden, park and farm edges into shared grass. Separate the waterfall from the garden path. Review street screenshots at all 49 sites.
+- [x] Run `node scripts/check-city-zoom.cjs` against the local mock city. Check garden hover, hit testing at all 49 site centers and fixed agent scale relative to terrain over six wheel steps at each of three viewport sizes. This checks targeting, not the interior of every venue.
+- [ ] Stress-test the eastern loop with sustained traffic and check every junction at night and in rain.
 - [ ] Extend agent transit beyond two east lines, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
 
 ### Eastern trail and traffic follow-up

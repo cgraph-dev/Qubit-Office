@@ -3,6 +3,11 @@ import type { Dir, Pose, HeldItem } from '../../art';
 // Local waypoints in doubled map coordinates, relative to each entrance.
 // Both directions use the same path so returning visitors meet the street grid.
 const trails: Record<string, [number, number][]> = {
+  square: [
+    [0, 0],
+    [0, -25],
+    [0, -52],
+  ],
   zoo: [
     [0, 0],
     [0, -55],
@@ -39,7 +44,9 @@ export function excursion(site: string, elapsed: number, remaining: number) {
   if (!moving) {
     dir = site === 'forest' ? 'right' : 'up';
     const beat = Math.floor(elapsed * 1.25) % 4;
-    if (site === 'forest') {
+    if (site === 'square') {
+      pose = beat < 2 ? 'raise_hand' : 'stand';
+    } else if (site === 'forest') {
       pose = beat < 2 ? 'drink' : 'stand';
       held = 'coffee';
     } else if (site === 'airport') {

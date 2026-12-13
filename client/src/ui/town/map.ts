@@ -148,9 +148,9 @@ export function cityMap(
     layers,
     vehicles,
   } = classic ? { ground: landscape(), layers: [], vehicles: undefined } : bay.harbor();
-  const streetScale = 0.78;
-  const actorScale = () =>
-    classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(streetScale, 4 / scale));
+  // The camera is the only zoom transform. A seated or moving agent
+  // occupies the same world units as an actor in the activity layers.
+  const streetScale = classic ? 1 : 0.78;
   const follow = document.createElement('select');
   follow.className = 'town-follow';
   follow.setAttribute('aria-label', tr('Seguir'));
@@ -572,9 +572,9 @@ export function cityMap(
           v = spot?.bench[1] ?? a.y;
         if (
           !a.inside &&
-          Math.abs(u - x) < (spot ? 8 : 11 * actorScale()) &&
+          Math.abs(u - x) < (spot ? 8 : 11 * streetScale) &&
           y < v &&
-          y > v - (spot ? 24 : 30 * actorScale()) &&
+          y > v - (spot ? 24 : 30 * streetScale) &&
           ctx.agent(id)?.status === 'idle'
         ) {
           e.stopPropagation();
@@ -800,6 +800,9 @@ export function cityMap(
       if (sport === 'pingpong') {
         c.save();
         c.translate(x, y - h / 2);
+        c.beginPath();
+        c.roundRect(-w / 2, -h / 2, w, h, 10);
+        c.clip();
         c.fillStyle = '#594b49';
         c.fillRect(-w / 2, -h / 2, w, h);
         for (let row = 0; row < h - 2; row += 8)
@@ -812,8 +815,7 @@ export function cityMap(
               Math.min(h - row - 1, 7.6),
             );
           }
-        const k = classic ? 1 : streetScale;
-        c.scale(k, k);
+        c.scale(streetScale, streetScale);
         rally(
           c,
           clock * 1000,
@@ -837,7 +839,7 @@ export function cityMap(
           game ? clock - game.start : (clock + x) % 8,
           game ? idle.get(game.id) : undefined,
           !classic,
-          classic ? undefined : [(streetScale * 384) / w, (streetScale * 224) / h],
+          [(streetScale * 384) / w, (streetScale * 224) / h],
           rest,
           game?.partner ? idle.get(game.partner) : undefined,
         );
@@ -850,13 +852,12 @@ export function cityMap(
         game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
         game ? idle.get(game.id) : undefined,
         game?.partner ? idle.get(game.partner) : undefined,
-        classic ? 1 : (streetScale * field.height) / h,
+        (streetScale * field.height) / h,
         rest,
       );
       c.save();
       c.imageSmoothingEnabled = true;
-      if (classic) c.drawImage(field, x - Math.floor(w / 2), y - h, w, h);
-      else {
+      {
         // Keep both goal frames, the full run-up and the circular centre marking.
         const k = h / field.height;
         const crop = Math.min(field.width, w / k);
@@ -1041,7 +1042,7 @@ export function cityMap(
       c.save();
       c.globalAlpha = 1 - entry;
       {
-        const size = resting || outing ? Math.min(actorScale(), classic ? 1 : streetScale) : actorScale();
+        const size = streetScale;
         c.translate(x, y);
         c.scale(size, size);
         c.translate(-x, -y);
@@ -1051,7 +1052,7 @@ export function cityMap(
       c.fillRect(x - 7, y - 2, 15, 4);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
       if (a) {
-        const shrink = Math.min(1, 1.25 / (actorScale() * scale));
+        const shrink = Math.min(1, 1.25 / (streetScale * scale));
         if (speaking) {
           c.fillStyle = '#fff2c6';
           c.fillRect(x - 7, y - 50, 14, 8);

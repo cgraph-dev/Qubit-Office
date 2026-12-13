@@ -124,3 +124,29 @@ it('connects each transit shelter to the pedestrian network without crossing a b
     }
   }
 });
+
+it('reserves the plaza perimeter and the new boulevard crossings for pedestrians', () => {
+  const [, , w, h] = bay.lots.square;
+  expect(w * h).toBeGreaterThan(94 * 79 * 4 * 1.6);
+  for (const [u, v] of [
+    [480, 420],
+    [600, 420],
+    [600, 304],
+    [532, 304],
+    [480, 304],
+    [540, 420],
+    [2020, 165],
+    [2260, 165],
+    [2148, 344],
+    [2148, 576],
+    [2032, 368],
+    [2260, 368],
+    [1352, 396],
+    [1464, 396],
+    [1576, 396],
+  ]) {
+    expect(bay.network.walkable(Math.round(u / 4), Math.round(v / 4)), u + ',' + v).toBe(true);
+  }
+  expect(bay.lots.cinema[0]).toBeGreaterThan(bay.lots.airport[0]);
+  expect(bay.lots.cabaret[0]).toBeGreaterThan(bay.lots.redstreet[0]);
+});

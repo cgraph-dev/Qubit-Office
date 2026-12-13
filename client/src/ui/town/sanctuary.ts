@@ -56,7 +56,10 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     }
   }
   const grass = zoo ? '#88b449' : '#48786a';
-  r(0, 0, w, h, grass);
+  c.fillStyle = grass;
+  c.beginPath();
+  c.roundRect(0, 0, w, h, 7);
+  c.fill();
   for (let j = 0; j < 165; j++) {
     const x = (j * 73 + j * j * 7) % w,
       y = (j * 41 + Math.floor(j / 5)) % h;

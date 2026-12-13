@@ -285,16 +285,19 @@ export function parkGround(c: C) {
 }
 
 const cache = new Map<string, HTMLCanvasElement>();
-export function grounds(c: C, id: string) {
-  let sheet = cache.get(id);
+export function grounds(c: C, id: string, sharedTerrain = false) {
+  const key = sharedTerrain ? id + '-outside' : id;
+  let sheet = cache.get(key);
   if (!sheet) {
     sheet = document.createElement('canvas');
     sheet.width = 384;
     sheet.height = 224;
     const g = sheet.getContext('2d')!,
       r = brush(g);
-    r(0, 0, 384, 224, id === 'park' ? '#82ad59' : '#63aa58');
-    turf(g, 0, 0, 384, 224);
+    if (!sharedTerrain) {
+      r(0, 0, 384, 224, id === 'park' ? '#82ad59' : '#63aa58');
+      turf(g, 0, 0, 384, 224);
+    }
     const path = (x: number, y: number, w: number, h: number) => {
       r(x - 2, y - 2, w + 4, h + 4, '#497441');
       r(x - 1, y - 1, w + 2, h + 2, '#af8054');
@@ -345,7 +348,7 @@ export function grounds(c: C, id: string) {
       for (const x of [224, 352]) for (const y of [59, 83, 107]) bed(g, x, y, 17, 2);
       for (const x of [115, 227]) bed(g, x, 192, 37, 0);
     }
-    cache.set(id, sheet);
+    cache.set(key, sheet);
   }
   c.drawImage(sheet, 0, 0);
 }

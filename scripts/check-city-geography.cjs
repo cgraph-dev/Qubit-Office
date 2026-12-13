@@ -9,7 +9,7 @@ for (let j = 0; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -25,7 +25,7 @@ for (let j = 0; j < network.h; j++)
             for (const v of [(y - h) / 2, y / 2])
               if (!c.isPointInPath(coast, u, v)) issue(id + ' off land', u, v);
         }
-        const paths = [...roads, ...turningBays, ...lanes.slice(4)];
+        const paths = [...roads, ...turningBays, ...lanes.slice(fleetSizes.length)];
         // Compare asphalt on either side of one another, including folds of the
         // same curve. Shared nodes intersect at an angle. Parallel runs must not.
         const samples = [];
@@ -111,7 +111,7 @@ for (let j = 0; j < network.h; j++)
       { lanes, lots, benches, routes, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
-      lanes.length - 4 + load('geography').roads.length + load('geography').turningBays.length,
+      lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,
       'paths,',
       routes.length,
       'walking cells,',

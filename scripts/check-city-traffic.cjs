@@ -42,8 +42,8 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
               sin = Math.sin(theta);
             samples.push({ x: a.x, y: a.y, angle: theta });
             // Swept half-width includes both travel directions and lane offsets.
-            const L = i >= 4 ? 17.2 : 15,
-              W = i >= 4 ? 14.6 : 14.1;
+            const L = i >= fleetSizes.length ? 17.2 : 15,
+              W = i >= fleetSizes.length ? 14.6 : 14.1;
             for (const [id, [x, y, w, h]] of Object.entries(lots)) {
               const u = x / 2 - a.x,
                 v = y / 2 - h / 4 - a.y;

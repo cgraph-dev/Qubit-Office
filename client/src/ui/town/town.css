@@ -238,9 +238,10 @@
   opacity: 1;
 }
 .town-terrain button:is(:hover, :focus-visible) {
-  outline: 2px solid #ffdb83;
-  outline-offset: -2px;
-  background: #ffe29119;
+  /* The caption carries focus. A lot rectangle is only a hit target. */
+  outline: none;
+  background: transparent;
+  box-shadow: none;
   z-index: 2;
 }
 .town-terrain button:is(:hover, :focus-visible) span,
@@ -734,3 +735,8 @@
   scrollbar-color: #efb75c #1a1529;
 }
 .town-advisory > strong { display: block; text-align: center; color: #ffda8b; }
+
+.town-terrain button:focus-visible span {
+  outline: 2px solid #fff4bf;
+  outline-offset: 2px;
+}

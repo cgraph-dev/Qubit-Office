@@ -158,6 +158,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     station: 'Ⓜ METRO',
     cabaret: tr('Striptease'),
     arcade: tr('Fliperama'),
+    alley: tr('Beco neon'),
     cinema: tr('Cinema'),
     bank: tr('Banco'),
     restaurant: 'RAMEN',

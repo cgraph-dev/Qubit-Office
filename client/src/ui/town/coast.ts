@@ -1,3 +1,5 @@
+import { sideCar } from './vehicles';
+import { plaza } from './plaza';
 import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
@@ -5,6 +7,7 @@ import { bed, turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
+  fleetSizes,
   shoreline,
   river,
   roads as centerlines,
@@ -51,7 +54,7 @@ export function coast(
   };
   const markings = new Path2D(centerlines.join(' '));
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
-  const rail = new Path2D(lanes.slice(4).join(' '));
+  const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
   const water = new Path2D(river);
   function near(path: Path2D, x: number, y: number, width: number) {
     c.lineWidth = width;
@@ -131,15 +134,21 @@ export function coast(
   }
   turf(c, 0, 0, cityWidth, 763);
   for (const [x, y, w, h, color] of [
-    [830, 0, cityWidth - 830, 158, '#c7e4f6'],
+    [830, 0, 1184, 158, '#c7e4f6'],
     [290, 149, 744, 474, '#bdb39b'],
-    [836, 389, 192, 153, '#54445d'],
+    [2016, 181, 252, 171, '#b2aaa1'],
+    [2016, 384, 252, 200, '#54445d'],
     [0, 505, 312, 258, '#7f7976'],
     [1008, 620, 270, 117, '#848388'],
   ] as const) {
+    c.save();
+    c.beginPath();
+    c.roundRect(x, y, w, h, Math.min(24, h / 4));
+    c.clip();
     r(x, y, w, h, color);
     for (let j = 0; j < h; j += 6)
       for (let k = 0; k < w; k += 9) r(x + k, y + j, 8, 5, rand(2) ? '#fffcd71c' : '#3126330e');
+    c.restore();
   }
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
   // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
@@ -150,6 +159,36 @@ export function coast(
   c.beginPath();
   c.roundRect(1770, 668, 232, 114, 28);
   c.fill();
+  // Airport arrivals court. The forecourt meets the north sidewalk,
+  // with two drop-off lanes and pedestrian islands between the bays.
+  c.save();
+  c.beginPath();
+  c.roundRect(2020, 28, 246, 112, 18);
+  c.clip();
+  r(2020, 28, 246, 112, '#beb9a4');
+  r(2024, 32, 238, 104, '#535363');
+  for (const row of [44, 118]) {
+    for (let i = 0; i < 8; i++) {
+      const u = 2030 + 28 * i;
+      r(u, row - 8, 1, 16, cream);
+      r(u, row + 8, 28, 1, cream);
+      if ((i + row) % 3 === 0) continue;
+      c.save();
+      c.translate(u + 14, row);
+      sideCar(c, (i + row) % 5, row === 44, 0, false);
+      c.restore();
+    }
+  }
+  for (const lane of [65, 98]) {
+    for (let i = 0; i < 14; i++) r(2036 + i * 16, lane, 7, 1, '#ffecbc');
+  }
+  for (const u of [2042, 2160]) {
+    r(u, 75, 84, 14, '#dbc79b');
+    r(u + 2, 77, 80, 10, '#699847');
+    for (let a = 0; a < 4; a++) prop('tree', u + 10 + a * 21, 84, 0.5);
+  }
+  c.restore();
+  for (const u of [2076, 2216]) r(u - 8, 128, 16, 23, '#535363');
   promenadeGround(c);
   highlands(c);
   spring(c);
@@ -157,11 +196,12 @@ export function coast(
     for (let col = rand(14); col < cityWidth; col += 14) {
       const x = col + rand(9) - 4,
         y = row + rand(7) - 3;
+      if (x >= 2010 && x <= 2276 && y < 153) continue;
       if ((x > 1560 && y >= 626) || (x > 812 && x < 1008 && y >= 541 && y < 618)) continue;
       if ((x > 870 && x < 1285 && y >= 620) || (x > 660 && x < 813 && y > 533)) continue;
       if (x >= 148 && x < 434 && y >= 128 && y <= 301) continue;
       if (x >= 90 && x < 150 && y >= 157 && y <= 235 && (row / 11 + col) % 3) continue;
-      if (x > 1265 && x < 1342 && y > 420 && y < 536) continue;
+      if (x > 1260 && x < 1320 && y > 206 && y < 310) continue;
       if (
         (x > 980 && y < 100) ||
         rand(4) === 1 ||
@@ -262,6 +302,35 @@ export function coast(
     for (const j of [-16, 12]) r(9, j, 8, 4, stone);
     c.restore();
   }
+  // Path aprons taper from the matching local garden paths to the sidewalks.
+  for (const id of ['garden', 'farm']) {
+    const [x, y, , h] = doors[id];
+    const left = id === 'garden' ? 1292 : 1352,
+      right = id === 'garden' ? 1592 : 1576;
+    const row = y - (h * 76) / 224;
+    for (const [weight, color] of [
+      [11, '#aa845d'],
+      [9, '#e9c38b'],
+    ] as const) {
+      line(new Path2D('M' + left + ' ' + row + 'H' + right), weight, color);
+      line(
+        new Path2D('M' + x + ' ' + (id === 'garden' ? 416 : 208) + 'V' + (id === 'garden' ? 608 : y)),
+        weight,
+        color,
+      );
+    }
+  }
+  // Two planted strips separate the music venues from the main road.
+  for (const x of [2038, 2174]) {
+    for (const y of [398, 562]) {
+      for (let j = 0; j < 2; j++) {
+        const left = x + j * 52;
+        r(left, y, 29, 9, '#714b49');
+        r(left + 1, y + 1, 27, 7, '#569153');
+        for (let i = 0; i < 5; i++) prop('flowers', left + 3 + i * 5, y + 6, 0.46);
+      }
+    }
+  }
   // Terraced pocket garden east of the tower, divided by a through path.
   for (const [x, w] of [
     [830, 58],
@@ -339,7 +408,7 @@ export function coast(
       disc(133, 146, 19, '#707e3f');
       disc(133, 146, 17, '#dbb476');
       for (let j = 0; j < 12; j++) {
-        const a = j * Math.PI / 6;
+        const a = (j * Math.PI) / 6;
         disc(133 + Math.cos(a) * 7, 146 + Math.sin(a) * 4, 2, '#4d4045');
         disc(133 + Math.cos(a) * 7, 145 + Math.sin(a) * 4, 1.6, '#a69383');
       }
@@ -387,21 +456,12 @@ export function coast(
     } else if (id === 'port') {
       dock(c);
     } else if (id === 'square') {
-      disc(x, y - 40, 39, '#527041');
-      disc(x, y - 40, 34, '#f3d9aa');
-      for (let j = 0; j < 12; j++)
-        prop('flowers', x + 34 * Math.cos(j * 0.524), y - 37 + 35 * Math.sin(j * 0.524));
-      for (const [radius, col] of [
-        [19, ink],
-        [18, cream],
-        [16, '#4699c5'],
-        [13, '#6ed3e0'],
-        [7, '#ede2c5'],
-        [4, '#549fd6'],
-      ] as const)
-        disc(x, y - 40, radius, col);
-      r(x - 2, y - 58, 4, 18, cream);
-      disc(x, y - 58, 5, '#fec754');
+      layers.push(plaza(c, x, y, w, h));
+      for (const dx of [-39, 39])
+        for (const dy of [-16, -94]) {
+          prop('tree', x + dx, y + dy, 0.5);
+          prop('lamp', x + dx * 0.62, y + dy + 6, 0.44);
+        }
     } else if (id !== 'court' && id !== 'football' && id !== 'pingpong') {
       if (id === 'theatre')
         layers.push({
