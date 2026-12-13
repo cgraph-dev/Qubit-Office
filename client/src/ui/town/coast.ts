@@ -25,6 +25,7 @@ import {
   tunnel,
 } from './geography';
 import { dock, pier } from './waterfront';
+import { accessLanes, serviceRoads } from './dispatch';
 import { frontage, type StreetLayer } from './frontage';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
@@ -60,6 +61,7 @@ export function coast(
   const markings = new Path2D(centerlines.join(' '));
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
+  const driveways = accessLanes();
   const water = new Path2D(river);
   function near(path: Path2D, x: number, y: number, width: number) {
     c.lineWidth = width;
@@ -67,6 +69,7 @@ export function coast(
   }
   function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55, island = false) {
     const s = propSprite({ kind, x, y, seed: rand(100) });
+    if (near(driveways, x, y, 32)) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       const clearance = 32 + k * s.canvas.width;
       if (
@@ -681,6 +684,7 @@ export function coast(
       disc(x, y - 44, 5, '#9b3028');
     }
   }
+  serviceRoads(c, driveways);
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({

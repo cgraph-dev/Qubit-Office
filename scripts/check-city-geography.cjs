@@ -3,6 +3,11 @@ const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' +
 const { lanes, lots, network, walking, northRows, benches } = load('harbor');
 const { shuttle, project, hull } = load('yacht');
 // One full voyage including both turns, sampled ten times a second.
+const { dispatchAt } = load('dispatch');
+const calls = ['fire','depot'].flatMap(id => Array.from({length: 640}, (_, i) => {
+  const { x, y, angle } = dispatchAt(id, i / 20);
+  return [id,x,y,angle];
+}));
 const voyage = Array.from({length: 320}, (_, i) =>
   hull.map(([u, v]) => project(shuttle(i / 10), u, v)),
 );
@@ -14,7 +19,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, voyage, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, calls, voyage, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -22,6 +27,16 @@ for (let j = -northRows; j < network.h; j++)
         function issue(id, x, y) {
           if (!issues.has(id)) issues.set(id, [Math.round(x), Math.round(y), 0]);
           issues.get(id)[2]++;
+        }
+        for (const [site,x,y,angle] of calls) {
+          for (const u of [-12, 12]) for (const v of [-4, 4]) {
+            const a = x + u * Math.cos(angle) - v * Math.sin(angle);
+            const b = y + u * Math.sin(angle) + v * Math.cos(angle);
+            if (!c.isPointInPath(coast, a, b)) issue(site + ' vehicle off land', a, b);
+            for (const [id, [cx, cy, w, h]] of Object.entries(lots))
+              if (id !== site && id !== 'port' && Math.abs(2*a - cx) < w/2 && 2*b > cy-h && 2*b < cy)
+                issue(site + ' vehicle in ' + id, a, b);
+          }
         }
         for (const frame of voyage) {
           for (const [x, y] of frame) {
@@ -133,7 +148,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots, benches, routes, voyage, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots, benches, routes, calls, voyage, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,

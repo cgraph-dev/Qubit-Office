@@ -1,3 +1,4 @@
+import { worker, dispatchAt } from './dispatch';
 import { crossing } from './yacht';
 import { cityHeight } from './geography';
 import { propSprite } from '../../world/render/props';
@@ -151,6 +152,38 @@ export function dock(c: C) {
   }
 }
 function quayLife(c: C, t: number) {
+  // A porter meets the van at the loading ramp and carries its parcel
+  // to the warehouse. On the dock the two other crews relay crates.
+  const call = dispatchAt('depot', t).stop;
+  const pickup = Math.max(0, 1 - Math.abs(call - 2) / 4);
+  worker(
+    c,
+    t,
+    192,
+    224 + pickup * 39,
+    659,
+    call < 2 ? 'right' : 'left',
+    pickup ? 'walk' : 'stand',
+    call >= 2 && pickup ? 'box' : 'none',
+  );
+  for (const [lane, seed] of [
+    [72, 189],
+    [240, 231],
+  ]) {
+    const cycle = (t + seed) % 14;
+    const f = Math.max(0, Math.min(1, (cycle - 1) / 5, (13 - cycle) / 5));
+    const waiting = f === 1 || f === 0;
+    worker(
+      c,
+      t,
+      seed,
+      lane,
+      734 + f * 72,
+      cycle < 7 ? 'down' : 'up',
+      waiting ? 'use' : 'walk',
+      cycle < 7 ? 'box' : 'none',
+    );
+  }
   const r = pen(c);
   for (const [x, d] of [
     [14, 1],

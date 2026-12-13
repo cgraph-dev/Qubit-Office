@@ -14,6 +14,7 @@ import { outskirts } from './waterfront';
 import { outdoors, outdoorsScene } from './outdoors';
 import { cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
+import { dispatch, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
@@ -732,6 +733,10 @@ export function cityMap(
     'depot',
     'marina',
     'court',
+    'zoo',
+    'fire',
+    'port',
+    'station',
   ];
   const tour = !classic
     ? control(tr('Passeio pela cidade'), () => {
@@ -1131,6 +1136,7 @@ export function cityMap(
       alpha: number;
     }[] = [];
     const residents = Array.from(people.entries());
+    const hold = classic ? undefined : serviceTraffic(clock);
     const queued = queueWalkers(crowd.values());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (
@@ -1265,7 +1271,7 @@ export function cityMap(
         }
       }
       p.walk = false;
-      if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p) && !queued.has(p))) {
+      if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p) && !queued.has(p) && !hold?.(p))) {
         if (quiet.checked) {
           p.x = p.route.at(-2)!;
           p.y = p.route.at(-1)!;
@@ -1419,6 +1425,7 @@ export function cityMap(
       c.restore();
     }
     foreground(Infinity);
+    if (!classic) dispatch(c, clock);
     if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock, lots.airport, width);
     cityLight(c, ctx.prefs.daylight, lots, ambient);

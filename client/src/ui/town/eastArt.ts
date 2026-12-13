@@ -1,3 +1,4 @@
+import { worker } from './dispatch';
 import { propSprite } from '../../world/render/props';
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -638,6 +639,29 @@ function alley(c: C) {
   for (const x of [31, 36, 90, 95]) box(x, 88 + (x % 3), 4, 2, '#c9b698');
 }
 
+function streetShift(c: C, t: number, market: boolean) {
+  // Staff offer information at the frontage. The visitor approaches,
+  // listens, takes a leaflet and walks back along the same pavement.
+  const u = t % 14;
+  const f = Math.min(1, u / 4, (14 - u) / 4);
+  const x = market ? 40 : 32,
+    y = market ? 78 : 147;
+  worker(c, t, market ? 91 : 157, x, y, 'right', f === 1 ? 'talk' : 'stand', 'papers');
+  worker(
+    c,
+    t,
+    market ? 211 : 64,
+    x + 13 + 56 * (1 - f),
+    y,
+    u > 10 ? 'right' : 'left',
+    f === 1 ? (u > 7 ? 'read' : 'stand') : 'walk',
+    u > 7 ? 'papers' : 'none',
+  );
+  if (f === 1) {
+    c.fillStyle = '#ffefcb';
+    for (let j = 0; j < 3; j++) c.fillRect(x + 4 + j * 2, y - 17 + Math.sin(j + t * 4), 1.5, 1.5);
+  }
+}
 function motion(c: C, id: string, t: number) {
   const { box, panel } = brushes(c);
   if (id === 'island') {
@@ -691,6 +715,7 @@ function motion(c: C, id: string, t: number) {
       );
     }
   } else if (id === 'vice') {
+    streetShift(c, t, true);
     const glow = Math.cos(t * 3) > 0.91 ? '#643a63' : '#ff699f';
     box(6, 41, 43, 1, glow);
     box(87, 41, 43, 1, glow);
@@ -756,6 +781,7 @@ function motion(c: C, id: string, t: number) {
       box(20 + Math.sin(y * 0.44) * 2, 14 - y, 4 + y * 0.3, 3, '#ece8db');
     }
   } else if (id === 'redstreet') {
+    streetShift(c, t, false);
     for (let i = 0; i < 14; i++)
       box(9 + i * 10, 110, 3, 2, (i + Math.floor(t * 5)) % 3 === 0 ? ivory : '#ff87c3');
     c.globalAlpha = 0.6 + 0.35 * Math.sin(t * 3);

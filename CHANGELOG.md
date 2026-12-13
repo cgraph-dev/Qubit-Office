@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Rotas de serviço entre garagem e porto e entre bombeiros e avenida, com atendimento na rua, entregas e travessias. Equipes nas docas e nas duas ruas de acesso adulto.
 - Quadras desenhadas diretamente na tela, bancos laterais com encosto, natação na linha da água, passeio fotográfico e alimentação no zoológico e uma cascata no bosque.
 - Passeios com duas paradas nos jardins, pesca na marina e encontros com criaturas. A demonstração inclui um meteoro e a reconstrução da garagem.
 - A cidade ganhou perspectiva no solo, quadra com tabelas em dois planos, letreiros iluminados, encostas com neve e um aeroporto ampliado.

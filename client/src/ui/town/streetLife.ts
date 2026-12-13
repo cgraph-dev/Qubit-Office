@@ -1,3 +1,4 @@
+import { dispatchAt } from './dispatch';
 import { frontageStop } from './excursions';
 
 // Coordinates in doubled city units, origin at the step. Keep fixtures to
@@ -84,7 +85,7 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     const fire = id === 'fire';
     for (const x of [7, 74]) {
       const phase = t * 0.63 + (x === 7 ? 0 : Math.PI);
-      const lift = Math.max(0, Math.min(1, 1.5 * Math.cos(phase) + 0.35));
+      const lift = x === 74 ? dispatchAt(id, t).lift : Math.max(0, Math.min(1, 1.5 * Math.cos(phase) + 0.35));
       if (!lift) continue;
       c.save();
       c.beginPath();
@@ -92,17 +93,19 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
       c.clip();
       r(x, 48, 19, 42, '#222038');
       for (let j = 0; j < 3; j++) r(x + 3 + j * 5, 51, 3, 0.9, white);
-      const y = 68 + lift * 3;
-      for (const k of [1, 14]) rect(x + k, y + 12, 4, 8, '#3b3e50');
-      rect(x + 1, y, 17, 17, fire ? '#cf4139' : '#328d99');
-      rect(x + 2, y + 2, 15, 7, '#4279a2');
-      r(x + 3, y + 3, 13, 1.5, '#a4e0ff');
-      r(x + 9, y + 3, 1, 5, ink);
-      r(x + 6, y + 11, 7, 3, ink);
-      rect(x, y + 15, 19, 3, '#aca8b6');
-      for (const k of [2, 14]) {
-        r(x + k, y + 11, 3, 2, white);
-        if (fire) rect(x + k, y - 3, 4, 4, Math.sin(t * 5 + k) > 0 ? gold : '#f55543');
+      if (x === 7) {
+        const y = 68 + lift * 3;
+        for (const k of [1, 14]) rect(x + k, y + 12, 4, 8, '#3b3e50');
+        rect(x + 1, y, 17, 17, fire ? '#cf4139' : '#328d99');
+        rect(x + 2, y + 2, 15, 7, '#4279a2');
+        r(x + 3, y + 3, 13, 1.5, '#a4e0ff');
+        r(x + 9, y + 3, 1, 5, ink);
+        r(x + 6, y + 11, 7, 3, ink);
+        rect(x, y + 15, 19, 3, '#aca8b6');
+        for (const k of [2, 14]) {
+          r(x + k, y + 11, 3, 2, white);
+          if (fire) rect(x + k, y - 3, 4, 4, Math.sin(t * 5 + k) > 0 ? gold : '#f55543');
+        }
       }
       const bottom = 89 - 36 * lift;
       r(x, 47, 19, bottom - 47, '#646775');

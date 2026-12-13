@@ -1,6 +1,6 @@
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
-const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc'];
+const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738'];
 const ink = '#162036',
   chrome = '#d6e5f1';
 const bearings = 16;
@@ -38,7 +38,7 @@ function render(k: number, step: number, brake: boolean) {
     poly(color, [p(x, y, z), p(end, y, z), p(end, far, z), p(x, far, z)]);
   }
   const bus = k === 5,
-    van = k === 3,
+    van = k === 3 || k === 6,
     taxi = k === 0;
   const a = bus ? 55 : van ? 48 : k === 4 ? 33 : 39;
   const b = bus ? 18 : van ? 17 : 16;
@@ -132,8 +132,8 @@ function render(k: number, step: number, brake: boolean) {
   }
   if (van) {
     side(3 - a, 7, 5, height, body);
-    side(3 - a, 7, 9, 13, '#337acc');
-    poly('#518cc7', [p(-31, b, 25), p(-9, b, 25), p(-20, b, 16)]);
+    side(3 - a, 7, 9, 13, k === 6 ? chrome : '#337acc');
+    if (k !== 6) poly('#518cc7', [p(-31, b, 25), p(-9, b, 25), p(-20, b, 16)]);
   }
   poly(
     body,
@@ -146,6 +146,14 @@ function render(k: number, step: number, brake: boolean) {
     top(-7, 4, -8, 8, height + 1, ink);
     top(-6, 3, -7, 7, height + 4, '#fff5b4');
     for (let i = -9; i < 9; i += 4) side(i, i + 2, 7, 10, ink);
+  } else if (k === 6) {
+    for (let i = -38; i < 2; i += 10) side(i, i + 8, 15, 30, '#afc4ce');
+    top(-40, 16, -10, 10, height + 1, ink);
+    for (const i of [-9, 7]) top(-40, 16, i, i + 2, height + 2, chrome);
+    for (let i = -39; i <= 14; i += 6) top(i, i + 2, -8, 8, height + 2, chrome);
+    top(18, 25, -12, 12, height + 1, ink);
+    top(19, 24, -11, -1, height + 2, '#44dcff');
+    top(19, 24, 1, 11, height + 2, '#ffb926');
   } else if (bus || van) {
     for (const x of bus ? [-32, 14] : [-35]) {
       top(x, x + 18, -8, 8, height + 1, chrome);
