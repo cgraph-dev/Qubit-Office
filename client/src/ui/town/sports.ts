@@ -186,7 +186,7 @@ function grounds(soccer: boolean) {
   return tile;
 }
 // Time is in seconds. Use one ball for the carry, pass, return, shot and recovery.
-export function playAt(s: number, football: boolean) {
+export function playAt(s: number, football: boolean, size = 1, pitch = 1) {
   const t = clamp(s / 6) * 6,
     run = clamp(t / 1.6),
     back = clamp((t - 4.6) / 1.4);
@@ -196,27 +196,31 @@ export function playAt(s: number, football: boolean) {
     jump = football || t >= 3.4 ? 0 : Math.sin(Math.PI * clamp((t - 2.8) / 0.6)) * 10;
   const rimX = football ? 212 : 192,
     rimY = football ? 25 : 29;
-  const hand = football ? 4 : 14;
-  let bx = x + 8,
-    by = y - hand + (football ? 0 : Math.abs(Math.sin(t * Math.PI * 5)) * 10);
+  // Feet stay at the path anchor. Carry, catch and release use the
+  // character's projected hand height, while the rim stays on the board.
+  const hand = ((football ? 4 : 14) * size) / pitch;
+  const reach = 8 * size;
+  const lift = football ? 0 : Math.min(30, 20 * size);
+  const release = 118 - hand - lift;
+  const bounce = t < 1.6 ? run * 4 : back * 3;
+  const dribble = football || t === 6 ? 0 : Math.abs(Math.sin(bounce * Math.PI)) * Math.max(0, hand - 5);
+  let bx = x + reach,
+    by = y - hand + dribble;
   if (t >= 1.6 && t < 2.8) {
     const pass = 1 - Math.abs(t - 2.2) / 0.6;
-    bx = blend(158, 236, pass);
+    bx = blend(150 + reach, 244 - reach, pass);
     by = blend(118, 166, pass) - hand - (football ? 0 : Math.sin(pass * Math.PI) * 14);
   } else if (t >= 2.8 && t < 3.1) {
-    by = 118 - hand - (football ? 0 : clamp((t - 2.8) / 0.3) * 20);
-  } else if (t >= 3.1) {
-    bx = blend(158, rimX, flight);
-    by = blend(football ? 114 : 84, rimY, flight) - Math.sin(Math.PI * flight) * (football ? 9 : 35);
-    if (t > 4) {
-      const f = clamp((t - 4) / 0.6);
-      bx = blend(rimX, 158, f);
-      by = blend(rimY, 118 - hand, f) - (football ? 0 : Math.abs(Math.sin(f * Math.PI * 2)) * 13);
-    }
-    if (t >= 4.6) {
-      bx = x + 8;
-      by = y - hand;
-    }
+    by = 118 - hand - clamp((t - 2.8) / 0.3) * lift;
+  } else if (t >= 3.1 && t < 4) {
+    bx = blend(150 + reach, rimX, flight);
+    by =
+      blend(release, rimY, flight) -
+      Math.sin(Math.PI * flight) * (football ? 9 : Math.min(35, (release + rimY) / 2 - 12));
+  } else if (t >= 4 && t < 4.6) {
+    const f = clamp((t - 4) / 0.6);
+    bx = blend(rimX, 150 + reach, f);
+    by = blend(rimY, 118 - hand, f) - (football ? 0 : Math.abs(Math.sin(f * Math.PI * 2)) * 13);
   }
   return { x, y, jump, bx, by };
 }
@@ -250,7 +254,7 @@ export function sports(
       c.restore();
     }
   const r = rect.bind(null, c),
-    { x, y, bx, by, jump } = playAt(t, football);
+    { x, y, bx, by, jump } = playAt(t, football, actorSize, pitch);
   function actor(a: AgentInfo | undefined, seed: number, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
     const s = characterSprite({
       appearance: appearanceFromSeed(a?.seed ?? seed, {
@@ -263,7 +267,10 @@ export function sports(
       seated: pose === 'talk' || pose === 'sit',
       frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
     });
-    r(x - 7, y - 2, 15, 4, '#21233b52');
+    c.fillStyle = '#21233b52';
+    c.beginPath();
+    c.ellipse(x, y, 7 * actorSize, 2 * actorSize, 0, 0, Math.PI * 2);
+    c.fill();
     c.save();
     c.translate(Math.round(x), Math.round(y - j));
     c.imageSmoothingEnabled = false;
@@ -292,10 +299,12 @@ export function sports(
     hoop(c, 1, football);
     return;
   }
-  const cheer = t > 4 && t < 4.6;
-  for (const x of [66, 318])
-    for (const y of [x === 66 ? 147 : 215])
-      actor(undefined, x + y, x, y, cheer ? 'cheer' : 'sit', x < 192 ? 'right' : 'left');
+  const cheer = t >= 4 && t < 4.6;
+  for (const [x, y] of [
+    [66, 147],
+    [318, 215],
+  ])
+    actor(undefined, x + y, x, y, cheer ? 'cheer' : 'sit', x < 192 ? 'right' : 'left');
   if (football)
     actor(
       undefined,
@@ -317,13 +326,23 @@ export function sports(
   );
   if (!football) {
     const progress = clamp((t - 3.1) / 0.9);
-    const ground = t >= 3.1 && t < 4.6 ? blend(118, 43, t > 4 ? (4.6 - t) / 0.6 : progress) : by + 14;
+    const ground =
+      t >= 3.1 && t < 4.6
+        ? blend(118, 43, t > 4 ? (4.6 - t) / 0.6 : progress)
+        : t >= 1.6 && t < 2.8
+          ? blend(118, 166, 1 - Math.abs(t - 2.2) / 0.6)
+          : y;
     c.fillStyle = '#30213e62';
     c.beginPath();
     c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
     c.fill();
   }
   c.beginPath();
+  c.save();
+  c.translate(bx, by);
+  const ballSize = Math.min(1.35, actorSize);
+  c.scale(ballSize, ballSize / pitch);
+  c.translate(-bx, -by);
   c.arc(bx, by, 5, 0, 7);
   c.fillStyle = football ? white : '#ff9236';
   c.fill();
@@ -336,8 +355,9 @@ export function sports(
   } else {
     r(bx - 4, by, 9, 1, ink);
     r(bx, by - 4, 1, 9, ink);
-    if (t >= 4 && t < 4.09) r(183, 28, 19, 2, '#ee5039');
   }
+  c.restore();
+  if (!football && t >= 4 && t < 4.09) r(183, 28, 19, 2, '#ee5039');
   impact(c, football ? 212 : 192, football ? 25 : 29, t - 4);
   impact(c, 244, 134, t - 4.1, 0.48);
   hoop(c, 1, football);

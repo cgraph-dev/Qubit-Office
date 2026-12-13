@@ -14,3 +14,16 @@ it('passes, receives, reaches the rim or goal, and brings one ball back to the e
     }
   }
 });
+it('aligns the ball with street-scale hands without moving the basket', () => {
+  const size = 304 / 128;
+  const pitch = 0.86;
+  expect(playAt(2.2, false, size, pitch)).toMatchObject({
+    bx: 244 - 8 * size,
+    by: 166 - (14 * size) / pitch,
+  });
+  expect(playAt(4, false, size, pitch)).toMatchObject({ bx: 192, by: 29 });
+  for (let i = 0; i < 360; i++) {
+    const { by } = playAt(i / 60, false, size, pitch);
+    expect(by).toBeGreaterThan(7);
+  }
+});

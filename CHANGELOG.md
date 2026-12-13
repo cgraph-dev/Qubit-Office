@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A bola acompanha as mãos e os pés na escala da rua durante o drible, a troca de passes e o arremesso.
 - Ajustes de escala e profundidade nas equipes das ruas e no atendimento dos bombeiros. Os visitantes comentam as fotos e a alimentação dos animais.
 - Os vagões seguem as curvas pelos dois engates e entram em túneis de alvenaria. Na estação, as portas deslizam antes da partida.
 - Rotas de serviço entre garagem e porto e entre bombeiros e avenida, com atendimento na rua, entregas e travessias. Equipes nas docas e nas duas ruas de acesso adulto.
