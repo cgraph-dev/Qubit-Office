@@ -6,7 +6,8 @@
 - [x] Check every pair of doors in both walking grids, reserve separate arrival positions and exclude people already working or socializing at HQ.
 - [x] Offer the original Office room builder inside venues. In the seeded browser demo, follow the trailer park visitor through entry, automatic project creation and departure without leaving the interior.
 - [x] Exercise the 48 venue entries, the 91 activity buttons and the three adult advisories in the browser. The simulation requires an explicit visit for those locations.
-- [ ] Check simultaneous independent browser sessions and sustained visits against live providers. Activity animations and reservations are local to the browser.
+- [x] Run `CITY_LIVE=1 node scripts/check-city-tabs.cjs` with a populated local server. Two independent contexts showed matching Office rosters for 30 of 30 samples across a minute. Two same-profile demo tabs shared a new room and notes in both directions.
+- [ ] Verify sustained venue visits and return to work across live provider status changes. Animation clocks are local to each tab. Room reservations stay within the browser profile and origin.
 
 ## Regional design
 

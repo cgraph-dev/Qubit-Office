@@ -14,7 +14,7 @@ export function venueWorld(
   rooms: Rooms,
 ) {
   let active: ReturnType<typeof createWorld> | undefined;
-  let timer = 0;
+  let timer = 0, layoutRevision = 0;
   function hide() {
     window.clearInterval(timer);
     active?.destroy();
@@ -30,7 +30,7 @@ export function venueWorld(
     function refresh() {
       const snap = ctx.store.snapshot;
       const here = guests();
-      const key = JSON.stringify([snap?.rev, here.map(session)]);
+      const key = JSON.stringify([snap?.rev, here.map(session), layoutRevision]);
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
@@ -48,5 +48,5 @@ export function venueWorld(
     });
     timer = window.setInterval(refresh, 200);
   }
-  return { hide, show };
+  return { hide, show, invalidate: () => layoutRevision++ };
 }

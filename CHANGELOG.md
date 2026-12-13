@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Salas criadas, reservas de mesas e notas salvas aparecem nas outras abas do mesmo perfil. Uma edição que não foi salva fica protegida contra atualizações de outra aba.
 - Farol sobre rochas com facho giratório e espuma, portão com lanternas no bosque, refúgio de montanha e mosaicos na ilha. Na garagem, o impacto da demonstração não deforma mais o telhado nem as portas.
 - O mercado deixa espaço para os veículos na curva e a cobertura do hospital respeita a passagem do trem.
 - Os espaços de trabalho na cidade usam a simulação original do escritório. As salas por projeto acompanham as visitas, sem duplicar pessoas ocupadas ou confundir uma reserva de mesa com presença física.

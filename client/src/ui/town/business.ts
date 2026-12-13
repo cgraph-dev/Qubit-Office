@@ -204,14 +204,17 @@ export function business(
     ctx.select({ type: 'agent', id: a.id }, { focus: true });
     if (terminal) ctx.terminals?.open(a.id);
   }
+  let unsaved = false;
   function save() {
     try {
       if (!storage || damaged || storage.getItem(key) !== raw) throw Error();
       const next = JSON.stringify(localRooms(rooms));
       storage.setItem(key, next);
       raw = next;
+      unsaved = false;
       saved.textContent = tr('Salvo neste navegador');
     } catch {
+      unsaved = true;
       saved.textContent = tr('Não foi possível salvar. Copie suas notas antes de sair.');
     }
   }
@@ -475,6 +478,49 @@ export function business(
     }
     timer = window.setTimeout(tick, motion.checked || document.hidden ? 1000 : !actions.hidden ? 50 : 150);
   }
+  // Other tabs on this origin can create rooms and move reservations. Keep
+  // this tab's visitors and active project seats, never replace an unsaved draft.
+  function receive(event: StorageEvent) {
+    if (!storage || event.storageArea !== storage || (event.key !== key && event.key !== null)) return;
+    if (unsaved || damaged) return;
+    try {
+      // Read the latest value, as a second write may have overtaken the event.
+      const current = storage.getItem(key);
+      if (current === raw) return;
+      const incoming = restore(current);
+      for (const [k, r] of rooms) {
+        if (k.startsWith('live:')) {
+          const updated = incoming.get(k);
+          if (updated) updated.desks = r.desks;
+          else if (r.desks.some(Boolean) || list.value === k) {
+            incoming.set(k, { ...r, notes: ['', '', ''] });
+          }
+        } else if (!r.title && !incoming.has(k)) incoming.set(k, room(r.place));
+      }
+      rooms.clear();
+      for (const [k, r] of incoming) rooms.set(k, r);
+      raw = current;
+      office.invalidate();
+      if (root.hidden || !list.options.length) return;
+      const previous = list.value;
+      for (const option of [...list.options]) if (!rooms.has(option.value)) option.remove();
+      const keys = new Set([...list.options].map((o) => o.value));
+      for (const [k, r] of rooms) {
+        if (r.place === place && r.title && !k.startsWith('live:') && !keys.has(k))
+          list.add(new Option(r.title, k));
+      }
+      if (list.value !== previous) enter();
+      else {
+        if (notes.value !== here().notes[page]) loadNote();
+        refresh();
+      }
+      saved.textContent = tr('Notas e mesas locais · sem envio automático');
+    } catch {
+      damaged = true;
+      saved.textContent = tr('Não foi possível salvar. Copie suas notas antes de sair.');
+    }
+  }
+  if (storage) window.addEventListener('storage', receive);
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
     office.hide();
@@ -489,6 +535,7 @@ export function business(
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     hide();
+    window.removeEventListener('storage', receive);
     off.forEach((f) => f());
   });
   return {
@@ -504,7 +551,7 @@ export function business(
       place = id;
       title.textContent = label;
       root.hidden = false;
-      saved.textContent = damaged
+      saved.textContent = damaged || unsaved
         ? tr('Não foi possível salvar. Copie suas notas antes de sair.')
         : tr('Notas e mesas locais · sem envio automático');
       list.replaceChildren();
