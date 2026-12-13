@@ -29,7 +29,7 @@ const doors: Record<string, [number, number, number, number]> = {
   cinema: [856, 532, 54, 77],
   vice: [1664, 732, 136, 94],
   island: [1880, 780, 224, 108],
-  airport: [1812, 136, 340, 122],
+  airport: [1732, 136, 544, 132],
   base: [1904, 332, 148, 128],
   trailers: [1712, 332, 148, 128],
   borough: [1712, 552, 148, 150],
@@ -265,7 +265,7 @@ street(1100, 576, 1100, 624, 1184, 624);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
 // East bank. Keep the two sidewalks separate except at marked crossings.
 street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
-street(1712, 188, 1712, 148, 1812, 148, 1812, 136);
+street(1712, 188, 1712, 148, 1732, 148, 1732, 136);
 street(1628, 236, 1628, 344, 1932, 344);
 street(1904, 332, 1904, 344);
 street(1712, 332, 1712, 344);

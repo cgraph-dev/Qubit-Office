@@ -17,10 +17,9 @@ export function highlands(c: Context) {
     [1206, 111, 0.63],
     [1293, 110, 0.7],
     [1360, 115, 0.5],
-    [1414, 96, 0.92],
-    [1468, 104, 0.7],
-    [1530, 104, 1.06],
-    [1592, 90, 0.8],
+    // Step down to the western airport apron at x=1460.
+    [1400, 96, 0.92],
+    [1428, 113, 0.48],
   ]) {
     c.save();
     c.translate(x, y);

@@ -73,12 +73,42 @@ function brushes(c: C) {
 
 function terminal(c: C) {
   const { box, panel, shape, sign, roof, vent, glass, entry, crate } = brushes(c);
-  panel(1, 7, 338, 42, '#54596c');
-  for (const y of [10, 45]) box(4, y, 332, 1, ivory);
-  for (let i = 45; i < 295; i += 18) box(i, 27, 10, 2, ivory);
-  for (let i = 0; i < 6; i++) for (const x of [8, 323]) box(x, 14 + i * 5, 9, 3, ivory);
+  // Long runway and two apron extensions. Keep the existing terminal at
+  // its architectural scale with the front steps centred on the street.
+  panel(1, 7, 542, 42, '#54596c');
+  for (const y of [10, 45]) box(4, y, 536, 1, ivory);
+  for (let i = 50; i < 492; i += 18) box(i, 27, 10, 2, ivory);
+  for (let i = 0; i < 6; i++) for (const x of [8, 527]) box(x, 14 + i * 5, 9, 3, ivory);
   sign(29, 32, '09', 11);
-  sign(309, 32, '27', 11);
+  sign(513, 32, '27', 11);
+  panel(2, 49, 540, 81, '#99a8af', '#718392');
+  for (let i = 8; i < 540; i += 12) box(i, 50, 1, 79, '#72869a55');
+  for (let i = 61; i < 129; i += 12) box(3, i, 537, 1, '#72869a55');
+  for (const x of [45, 490]) {
+    box(x - 9, 48, 19, 26, '#686d79');
+    box(x, 48, 1, 26, '#feda70');
+  }
+  // Freight bays with retracting doors and a marked baggage tractor lane.
+  for (const x of [7, 54]) {
+    panel(x, 86, 43, 29, '#b7c8ce');
+    roof(x - 2, 68, 47, 19, '#456382');
+    panel(x + 4, 93, 35, 22, '#344858');
+    for (let i = 0; i < 3; i++) box(x + 5, 94 + i * 3, 33, 2, '#8aabb7');
+    crate(x + 6, 104);
+    crate(x + 20, 104);
+  }
+  for (let x = 6; x < 128; x += 8) box(x, 127, 5, 1, ivory);
+  // Eastern departure lounge with a glazed gallery and rooftop solar panels.
+  panel(446, 89, 90, 34, '#d6d9d3');
+  roof(444, 68, 94, 21, '#6085a4');
+  for (let i = 0; i < 7; i++) {
+    glass(449 + i * 12, 96, 11, 18, i === 3 || i === 6);
+    panel(451 + i * 11, 72, 10, 12, '#324a70');
+    box(452 + i * 11, 78, 8, 1, '#889bc5');
+  }
+  panel(445, 116, 92, 5, '#37719c');
+  c.save();
+  c.translate(102, 10);
   for (const x of [69, 209]) {
     panel(x, 76, 62, 36, '#849baf');
     roof(x - 2, 60, 66, 17, '#b3c5cd');
@@ -141,6 +171,7 @@ function terminal(c: C) {
     73,
   );
   panel(144, 85, 52, 5, '#cf504b');
+  c.restore();
 }
 
 function depot(c: C) {
@@ -503,13 +534,13 @@ function motion(c: C, id: string, t: number) {
     box(87, 51, 43, 1, glow);
     for (let i = 0; i < 10; i++) box(53 + i * 3, 54, 2, 1, (i + Math.floor(t * 4)) % 3 ? '#ff8b67' : ivory);
   } else if (id === 'airport') {
-    for (let i = 0; i < 22; i++)
-      box(11 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
+    for (let i = 0; i < 35; i++)
+      box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     c.save();
     c.beginPath();
-    c.rect(2, 9, 336, 37);
+    c.rect(2, 9, 540, 37);
     c.clip();
-    c.translate(((t * 39) % 412) - 36, 27);
+    c.translate(((t * 50) % 616) - 36, 27);
     shape('#28345888', -31, 0, 24, 0, 32, 5, 20, 9, -30, 8);
     shape('#34648e', -15, 0, -24, -17, -17, -17, 9, 0, -17, 17, -24, 17);
     shape('#d2dee6', -13, 0, -22, -16, -18, -16, 10, 0, -18, 16, -22, 16);
@@ -520,6 +551,10 @@ function motion(c: C, id: string, t: number) {
     box(21, -2, 3, 5, '#2a3f64');
     shape('#cd434a', -32, 0, -35, -10, -31, -10, -21, 0, -31, 10, -35, 10);
     c.restore();
+    const tug = 60 - 43 * Math.cos(t * 0.55);
+    panel(tug - 7, 118, 14, 6, '#fec664');
+    panel(tug - 4, 115, 8, 5, '#65b4ce');
+    for (const dx of [-5, 2]) box(tug + dx, 123, 3, 2, ink);
   } else if (id === 'base') {
     for (let i = 0; i < 26; i++) {
       const y = 6 + (Math.sin(t * 4 - i / 5) * i) / 10;
@@ -550,14 +585,14 @@ function motion(c: C, id: string, t: number) {
 }
 
 export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number) {
-  const width = id === 'island' ? 224 : id === 'vice' ? 136 : id === 'airport' ? 340 : 148;
+  const width = id === 'island' ? 224 : id === 'vice' ? 136 : id === 'airport' ? 544 : 148;
   const height =
     id === 'island'
       ? 108
       : id === 'vice'
         ? 94
         : id === 'airport'
-          ? 122
+          ? 132
           : id === 'base' || id === 'trailers'
             ? 128
             : 150;
