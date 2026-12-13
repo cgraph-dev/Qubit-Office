@@ -740,3 +740,30 @@
   outline: 2px solid #fff4bf;
   outline-offset: 2px;
 }
+
+.room-view {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.room-scroll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.town .room-view .room-scroll canvas {
+  flex: none;
+  margin: auto;
+  max-width: none;
+  max-height: none;
+}
+.room-zoom {
+  display: flex;
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  gap: 4px;
+}

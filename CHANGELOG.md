@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Escritório e cidade abrem mais perto, com visão geral sob demanda. Salas, atividades e metrô ganham controles de zoom e rolagem.
 - Agentes da cidade portuária agora têm a escala do escritório. Novos telhados, entradas, calçadas, copas floridas, lagoas e neve nas montanhas.
 - Balcão e mesa de pingue-pongue mais detalhados. No Natal, soldadinhos, presentes, guirlanda no balcão e programação original da TV, inclusive jogos. Os indicadores dos elevadores ficam visíveis.
 - Fachadas com relevo e letreiros de neon ao anoitecer. Praia ampliada, passarela reposicionada, jardins com borboletas e entradas de pedra sem sombras retangulares.

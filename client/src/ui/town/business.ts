@@ -1,3 +1,4 @@
+import { roomView } from './roomView';
 import { lounge } from './lounge';
 import { repertoire } from './repertoire';
 import { palettes } from './performances';
@@ -142,7 +143,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   for (const el of [...root.children]) if (el !== stage && el !== actions) deskView.append(el);
   const scene = add('div');
   scene.className = 'town-room';
-  scene.append(stage, actions);
+  scene.append(roomView(stage), actions);
   const toolbar = add('div', scene);
   toolbar.className = 'town-room-tools';
   const inspect = btn(toolbar, tr('Mesas de trabalho'), () => {

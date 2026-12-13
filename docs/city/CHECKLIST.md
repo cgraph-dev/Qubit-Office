@@ -1,5 +1,7 @@
 # Qubit City • implementation checklist
 
+- [x] Open Office closer and frame HQ on first harbor visit. Keep manual overview and add zoom to business rooms, activities and metro.
+
 **Updated 2026-12-13** · [Design](GDD.md) · [Block study](atlas.html)
 
 [Business rooms and continuous operations](BUSINESS.md) · Separate workstream for assigned desks, planning, supervision and worker reliability.

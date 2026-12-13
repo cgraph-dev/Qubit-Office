@@ -1,3 +1,4 @@
+import { roomView } from './roomView';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { tr } from '../../../../shared/i18n';
 type Station = [string, number, number];
@@ -27,7 +28,7 @@ export function metro(
     panel.close();
     office();
   };
-  panel.append(title, screen, list, desk, cancel);
+  panel.append(title, roomView(screen), list, desk, cancel);
   parent.append(panel);
   let frame = 0,
     departure = 0,

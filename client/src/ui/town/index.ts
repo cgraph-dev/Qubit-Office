@@ -1,3 +1,4 @@
+import { roomView } from './roomView';
 import { cityPulse } from '../feedback';
 import { officeBlock } from './block';
 import { encounters } from './encounter';
@@ -258,7 +259,7 @@ function openHarbor(ctx: UiContext) {
   dialog.insertBefore(local, stage);
   const insight = group(local, 'p');
   insight.className = 'town-awareness';
-  local.append(stage, insight, foot);
+  local.append(roomView(stage), insight, foot);
   const notice = document.createElement('dialog');
   notice.className = 'town-advisory';
   const topic = group(notice, 'strong');

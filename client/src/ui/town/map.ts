@@ -242,13 +242,21 @@ export function cityMap(
   for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
     world.addEventListener(event, queueCaptions);
   }
+  let frameTower = !classic && !saved;
   function camera() {
     queueCaptions();
     dirty = true;
     const w = map.clientWidth,
       h = map.clientHeight - tools.offsetHeight - 6;
     if (w <= 0 || h <= 0) return;
-    scale = Math.min(w / width, h / height) * zoom;
+    const fitScale = Math.min(w / width, h / height);
+    if (frameTower) {
+      frameTower = false;
+      zoom = Math.min(48, Math.max(1, 2 / fitScale));
+      cx = homeX;
+      cy = homeY - lots.tower[3] / 3;
+    }
+    scale = fitScale * zoom;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
     cx = width * scale <= w ? width / 2 : clamp(cx, w / scale, width);
     cy = height * scale <= h ? height / 2 : clamp(cy, h / scale, height);

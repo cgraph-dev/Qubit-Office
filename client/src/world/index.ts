@@ -139,12 +139,13 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     camera.clamp();
   };
 
+  let fitWholeOffice = false;
   const overviewTarget = () => {
     const f = overviewFrame(buildingRect(), camera.viewW, camera.viewH, camera.insets);
     const fit = Math.max(camera.minZoom, f.zoom);
     const snapped = camera.snapZoom(fit, 'down');
     const zoom = snapped >= fit * 0.82 ? snapped : fit;
-    const z = Math.min(zoom, 4);
+    const z = Math.min(4, fitWholeOffice ? zoom : Math.max(2.5, zoom * 1.3));
     const c = camera.centerFor(f.cx, f.cy, z);
     // as margens de tela (pílulas acima, meio-fio abaixo) não são simétricas
     return { x: c.x, y: c.y - f.dy / z, zoom: z };
@@ -271,7 +272,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       camera.follow = null;
       camera.stop();
     },
-    overview: () => overview(true),
+    overview: () => {
+      fitWholeOffice = true;
+      overview(true);
+    },
     zoomStep,
     active: () => !suspended,
     keys: () => !visitMode,
@@ -483,6 +487,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     focusRoom,
     overview: () => {
       userMoved = false;
+      fitWholeOffice = true;
       overview(true);
     },
     zoomBy: (factor) => {
