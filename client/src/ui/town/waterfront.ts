@@ -63,48 +63,104 @@ export function dock(c: C) {
 export function sea(c: C, t: number) {
   const r = pen(c);
   if (c.getTransform().f + c.getTransform().d * 630 < c.canvas.height) {
-    for (const [x, y, dir, kind] of [
-      [581 + 104 * Math.sin(t * 0.14), 746, Math.cos(t * 0.14), 2],
-      [675 + 140 * Math.sin(t * 0.1), 787, Math.cos(t * 0.1), 1],
-      [472, 699, 1, 1],
-      [794, 704, -1, 0],
-      [1310, 755, -1, 2],
-    ]) {
+    // Keep the entire silhouette clear of the boardwalks, even at peak bob.
+    const view = c.getTransform();
+    for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
+      ['tug', 636, 155, 744, 0.102, 0.6, 0.76, '#e95839'],
+      ['sloop', 635, 145, 785, 0.077, 3.8, 0.77, '#135b79'],
+      ['ferry', 1620, 266, 733, 0.083, -1, 1, '#218b96'],
+      ['launch', 1425, 116, 780, 0.24, 1.8, 0.88, '#f1882b'],
+      ['sloop', 1780, 140, 783, 0.095, 0.2, 0.93, '#a5364b'],
+    ] as const) {
+      const angle = t * rate + phase;
+      const x = cx + travel * Math.sin(angle);
+      if ((x + 80) * view.a + view.e < 0 || (x - 80) * view.a + view.e > c.canvas.width) continue;
+      const speed = Math.abs(Math.cos(angle));
+      const swell = Math.sin(t * 2.4 + phase);
       c.save();
-      c.translate(x, y + Math.sin(t * 2 + x * 0.03) * 1.5);
-      c.scale(Math.sign(dir), 1);
-      for (let j = 0; j < 12; j++)
-        for (const d of [-1, 1]) r(-18 - j * 2, 4 + d * j * 0.5 + Math.sin(t * 4 + j), 3, 1, '#ddffffb0');
-      for (let j = 0; j < 10; j++)
-        r(-23 + j * 0.5, j, 49 - 1.6 * j, 1.2, j < 2 ? pale : j < 6 ? '#dc5439' : ink);
-      if (kind === 2) {
-        // Stepped flybridge, teak deck, radar, pennant and reflected running lights.
-        for (let i = 0; i < 8; i++) {
-          r(-27 + i, i, 57 - 2 * i, 1.1, i < 5 ? '#f5f6ea' : '#1d4568');
-          r(-20 + i * 5, 12 + Math.sin(i + t * 3), 4, 1, '#eafcff88');
+      c.translate(x, y + swell * 1.2);
+      c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
+      // Scattered foam recedes toward the stern as each vessel slows to turn.
+      const trail = kind === 'launch' ? 45 : kind === 'sloop' ? 23 : 32;
+      for (let j = 0; j < 14; j++) {
+        const age = (t * 0.96 + j / 14) % 1;
+        const u = -17 - trail * speed * age;
+        c.globalAlpha = speed * (1 - age);
+        for (const d of [-1, 1]) {
+          const v = 7 + d * (2 + 6 * age) + Math.sin(j * 3 + t * 5);
+          r(u, v, 6, 1.6, '#77dedb');
+          r(u, v, 3, 0.8, '#fffefa');
         }
-        r(-26, -2, 53, 2, '#c58a56');
-        r(-17, -10, 31, 8, '#ebf8ff');
-        r(-10, -15, 17, 6, '#d4efff');
-        for (let i = 0; i < 7; i++) r(-14 + i * 4, -9, 3, 5, '#244465');
-        for (let i = 0; i < 5; i++) r(-15 + i * 7, 2, 3, 2, '#396283');
-        r(-11, -16, 20, 2, pale);
-        r(-4, -23, 1, 8, ink);
-        r(-7, -23, 7, 2, pale);
-        r(-22, -12, 1, 10, ink);
-        r(-29, -12 + Math.sin(t * 4), 7, 4, '#fa6656');
-      } else if (kind) {
-        r(-16, -11, 32, 11, ink);
-        r(-15, -10, 30, 9, pale);
-        r(-9, -17, 16, 6, pale);
-        r(-5, -22, 5, 6, ink);
-        for (let j = 0; j < 5; j++) r(-13 + j * 6, -8, 4, 5, '#235689');
-      } else {
-        r(-9, -35 + Math.sin(t * 4), 9, 3, '#ffb444');
-        r(-1, -33, 2, 33, ink);
+        if (kind !== 'sloop') r(u - 6, 7 + Math.sin(j * 2 + t * 7), 5, 1.4, '#aef6ef');
+      }
+      c.globalAlpha = 1;
+      r(-21, 7, 42, 4, '#07375888');
+      for (let j = 0; j < 9; j++)
+        r(-20 + j * 4.5, 11 + Math.sin(j * 2 + t * 4), 4, 1, j % 3 ? '#d5fffa77' : '#19416699');
+      // Raked bow, painted strake and dark keel.
+      for (let j = 0; j < 10; j++) {
+        const u = -24 + Math.floor(j / 2);
+        const w = 51 - Math.floor(j * 1.2) - Math.floor(j / 2);
+        r(u, j, w, 1.1, ink);
+        if (j < 8) r(u + 1, j, w - 2, 1.1, j < 2 ? pale : j === 6 ? sun : paint);
+      }
+      r(-24, -2, 51, 2, ink);
+      r(-23, -2, 48, 1, '#e59b56');
+      r(18, 7, 6 * speed, 1, '#cefbff');
+      r(20, 5 + swell, 3 * speed, 1, '#fff');
+      const cabin = (x: number, y: number, bays: number) => {
+        const width = 4 + bays * 5;
+        r(x, y, width, 9, ink);
+        r(x + 1, y + 1, width - 2, 8, pale);
+        r(x - 1, y - 1, width + 2, 2, ink);
+        r(x, y - 1, width, 1, '#ffffff');
+        for (let i = 0; i < bays; i++) {
+          r(x + 3 + i * 5, y + 2, 3, 5, '#183d60');
+          r(x + 3 + i * 5, y + 3, 3, 2, '#60c7dd');
+        }
+      };
+      if (kind === 'sloop') {
+        r(-2, -33, 2, 31, ink);
+        r(-16, -5, 33, 2, '#874431');
         for (let j = 0; j < 25; j++) {
-          r(2, -30 + j, j * 0.71 + 1, 1.2, pale);
-          r(-3 - j * 0.57, -29 + j, j * 0.57, 1.2, j % 9 < 3 ? '#49adcc' : '#ecfbff');
+          const w = Math.round(j * 0.74 + Math.sin(j / 8) * (2 + swell));
+          r(1, -30 + j, w + 1, 1.1, '#fff9df');
+          r(w, -30 + j, 2, 1.1, '#f5bd77');
+          r(-4 - w * 0.8, -30 + j, w * 0.8 + 1, 1.1, j % 10 < 4 ? paint : '#a9e3eb');
+        }
+        for (let j = 0; j < 8; j++) r(-3 - j, -33 + Math.sin(t * 5 - j * 0.6), 1.1, 4 - j * 0.4, sun);
+      } else if (kind === 'launch') {
+        r(-27, -3, 5, 10, ink);
+        r(-26, -2, 3, 2, '#b9c9d6');
+        r(-13, -5, 11, 3, '#d26c34');
+        r(-7, -11, 5, 5, '#f6bc80');
+        r(-8, -12, 8, 2, ink);
+        for (let j = 0; j < 7; j++) {
+          r(1 + j, -9 + j, 4, 1, ink);
+          r(1 + j, -9 + j, 2, 1, '#80e5ee');
+        }
+        r(5, -4, 18, 2, pale);
+      } else {
+        const tug = kind === 'tug';
+        cabin(tug ? -7 : -19, -11, tug ? 4 : 7);
+        if (tug) {
+          r(-18, -18, 7, 16, ink);
+          r(-17, -15, 5, 10, paint);
+          r(-19, -19, 9, 3, ink);
+          for (const u of [-15, 0, 14]) {
+            r(u, -1, 6, 7, ink);
+            r(u + 2, 1, 2, 3, paint);
+          }
+          r(1, -19, 2, 7, ink);
+          r(-2, -18, 8, 2, pale);
+          r(1, -22, 2, 3, sun);
+        } else {
+          cabin(-8, -20, 3);
+          r(-1, -26, 2, 6, ink);
+          r(-5, -26, 10, 2, pale);
+          r(-16, -19, 5, 7, '#c53f32');
+          r(-17, -20, 7, 2, ink);
+          for (let j = 0; j < 7; j++) r(-17 + j * 5, 3, 2, 2, ink);
         }
       }
       c.restore();
@@ -117,7 +173,7 @@ export function sea(c: C, t: number) {
           r(x + side * i, y - Math.sin(i * 0.48) * 2 + i * Math.sin(t * 5 + j) * 0.58, 1.4, 1.8, pale);
       r(x, y, 3, 1, sun);
     }
-    for (const x of [338, 566, 741, 835]) {
+    for (const x of [440, 838, 1268, 1580, 1964]) {
       const y = 764 + 2 * Math.sin(t * 2 + x);
       r(x - 7, y + 3, 14, 2, '#8de1e0');
       r(x - 4, y - 4, 8, 7, ink);
