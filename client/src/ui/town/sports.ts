@@ -1,3 +1,4 @@
+import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
@@ -140,6 +141,7 @@ export function sports(
   partner?: AgentInfo,
   actorSize = 1,
   rest?: { seat: number; time: number; friend?: AgentInfo },
+  say?: (side: number, x: number, y: number) => void,
 ) {
   c.clearRect(0, 0, 384, 304);
   c.save();
@@ -186,7 +188,8 @@ export function sports(
     const facing = col === 85 ? 'right' : 'left';
     for (const d of [-1, 1]) {
       if (d === 1 && !partner) break;
-      const talking = partner && d === (Math.floor(rest.time * 1.5) % 2 ? 1 : -1);
+      const talking = partner && d === speaker(rest.time - 1.5, 1.5);
+      if (talking && f === 1) say?.(d, col, row + d * 14);
       actor(
         d === 1 ? partner : agent,
         55 + d,

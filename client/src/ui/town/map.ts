@@ -1,3 +1,4 @@
+import { conversations, speaker } from './conversation';
 import { excursion } from './excursions';
 import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
 import { rally } from './rally';
@@ -525,6 +526,7 @@ export function cityMap(
       rides: 0,
       reservation: undefined as Reservation | undefined,
       seated: false,
+      satAt: 0,
     };
   }
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
@@ -727,6 +729,7 @@ export function cityMap(
           const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
           p.reservation = chooseBench([platformSeat], reserved, seat, 0);
           p.seated = !!p.reservation;
+          p.satAt = clock;
         }
       }
       const phase = journeyPhase(j, clock);
@@ -744,6 +747,15 @@ export function cityMap(
         rides.passengers.delete(id);
       }
     }
+    const dialogue = conversations(
+      c,
+      scale,
+      ox,
+      oy,
+      classic ? map.clientWidth : canvas.width,
+      classic ? map.clientHeight : canvas.height,
+      ctx.prefs.bubbles !== 'none' && !quiet.checked,
+    );
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
@@ -797,7 +809,9 @@ export function cityMap(
           oy + (y - h) * scale > canvas.height)
       )
         continue;
+      const turn = game?.partner ? speaker(clock - game.start) : 0;
       if (sport === 'pingpong') {
+        dialogue.say(sport, turn, x + turn * 32 * streetScale, y - h / 2 - 24 * streetScale);
         c.save();
         c.translate(x, y - h / 2);
         c.beginPath();
@@ -842,6 +856,8 @@ export function cityMap(
           [(streetScale * 384) / w, (streetScale * 224) / h],
           rest,
           game?.partner ? idle.get(game.partner) : undefined,
+          (side, u, v) =>
+            dialogue.say(sport, side, x - w / 2 + (u * w) / 384, y - h + (v * h) / 224 - 29 * streetScale),
         );
         c.restore();
         continue;
@@ -854,6 +870,13 @@ export function cityMap(
         game?.partner ? idle.get(game.partner) : undefined,
         (streetScale * field.height) / h,
         rest,
+        (side, u, v) =>
+          dialogue.say(
+            sport,
+            side,
+            x + ((u - 192) * h) / field.height,
+            y - h + (v * h) / field.height - 29 * streetScale,
+          ),
       );
       c.save();
       c.imageSmoothingEnabled = true;
@@ -954,6 +977,7 @@ export function cityMap(
       if (!trip && p.reservation && !p.route.length) {
         if (!p.seated) {
           p.seated = true;
+          p.satAt = clock;
           p.pause = clock + idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000;
           for (const other of crowd.values()) {
             if (other !== p && other.seated && other.reservation?.bench === p.reservation.bench) {
@@ -1024,10 +1048,11 @@ export function cityMap(
       const resting = p === me && !p.route.length ? seat : spot?.bench;
       const chatting =
         spot &&
-        Array.from(crowd.values()).some(
+        Array.from(crowd.values()).find(
           (other) => other !== p && other.seated && other.reservation?.bench === spot.bench,
         );
-      const speaking = chatting && spot.side === (Math.floor(clock / 1.6) % 2 ? 1 : -1);
+      const elapsed = chatting ? clock - Math.max(p.satAt, chatting.satAt) : 0;
+      const speaking = chatting && spot.side === speaker(elapsed % 10);
       const sprite = characterSprite({
         appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: outing?.held,
@@ -1055,12 +1080,20 @@ export function cityMap(
       if (a) {
         const shrink = Math.min(1, 1.25 / (streetScale * scale));
         if (speaking) {
-          c.fillStyle = '#fff2c6';
-          c.fillRect(x - 7, y - 50, 14, 8);
-          c.fillRect(x - 3, y - 42, 3, 2);
-          c.fillStyle = '#30354e';
-          for (let i = 0; i < 3; i++)
-            c.fillRect(x - 5 + i * 4, y - 46 - (Math.floor(clock * 6) % 3 === i ? 1 : 0), 2, 2);
+          const site = stopBenches.includes(spot.bench)
+            ? 'stop'
+            : Math.floor(elapsed / 10) % 2
+              ? 'break'
+              : 'bench';
+          dialogue.say(site, spot.side, x, y - (28 + 13 * shrink) * streetScale);
+          if (scale < 0.65 && ctx.prefs.bubbles !== 'none') {
+            c.fillStyle = '#fff2c6';
+            c.fillRect(x - 7, y - 50, 14, 8);
+            c.fillRect(x - 3, y - 42, 3, 2);
+            c.fillStyle = '#30354e';
+            for (let i = 0; i < 3; i++)
+              c.fillRect(x - 5 + i * 4, y - 46 - (Math.floor(clock * 6) % 3 === i ? 1 : 0), 2, 2);
+          }
         }
         c.translate(x, y - 27);
         c.scale(shrink, shrink);
@@ -1086,6 +1119,7 @@ export function cityMap(
     sky(c, clock, lots.airport, width);
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
+    dialogue.paint();
     c.restore();
     if (rosterChanged) camera();
     const tracked = crowd.get(follow.value);

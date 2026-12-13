@@ -1,3 +1,4 @@
+import { speaker } from './conversation';
 import { seat, grounds, tools } from './horticulture';
 import { tide } from './waterfront';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
@@ -445,6 +446,7 @@ export function outdoorsScene(
   size?: readonly [number, number],
   rest?: { seat: number; time: number; friend?: AgentInfo },
   partner?: AgentInfo,
+  say?: (side: number, x: number, y: number) => void,
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -487,7 +489,8 @@ export function outdoorsScene(
       y = 208 - 22 * f;
     for (const d of [-1, 1]) {
       if (d === 1 && !rest.friend) break;
-      const talking = rest.friend && d === (Math.floor(rest.time * 1.6) % 2 ? 1 : -1);
+      const talking = rest.friend && d === speaker(rest.time - 1.6, 1.4);
+      if (talking && f === 1) say?.(d, x + d * 7, y);
       const dir = d === -1 ? 'right' : 'left';
       actor(
         x + (rest.friend ? d * 7 : 0),
@@ -568,6 +571,10 @@ export function outdoorsScene(
     const beat = active ? (elapsed / 1.25) % 2 : 0;
     const flight = 1 - Math.abs(1 - beat);
     const reach = 4 * flight * (1 - flight);
+    if (partner && a) {
+      const turn = speaker(elapsed);
+      if (turn) say?.(turn, turn < 0 ? 99 + 7 * reach : 141 - 7 * reach, turn < 0 ? 138 : 49);
+    }
     actor(99 + 7 * reach, 138, flight < 0.14 && active ? 'cheer' : 'stand', 'up');
     actor(141 - 7 * reach, 49, flight > 0.86 ? 'cheer' : 'stand', 'down', partner ?? null);
     const x = 106 + 31 * flight,
