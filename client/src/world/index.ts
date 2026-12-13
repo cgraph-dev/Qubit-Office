@@ -88,6 +88,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let hiddenAt = 0;
   /** Escritório fora da tela (cidade aberta): sem laço de desenho nem teclado da câmera. */
   let suspended = false;
+  let covered = false;
   let suspendedAt = 0;
   /** Limite pedido pela interface (0 = nenhum); o laço ainda aplica o ritmo de escritório parado (pacing.ts). */
   let frameCap = 0;
@@ -379,14 +380,16 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       camera.update(real, followCh ? camera.centerFor(followCh.x, followCh.y - 12, camera.zoom) : null, realDt);
       // seguir alguém andando ou a câmera deslizando: 30 qps aí viraria tranco
       cameraMoved = Math.abs(camera.x - cx) + Math.abs(camera.y - cy) > 0.01 || Math.abs(camera.zoom - cz) > 1e-4;
-      renderer.frame(now, dt, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover });
-      if (scene) {
-        // economia: o mundo (1×) é ampliado sem suavizar; os textos vêm depois, na densidade da tela
-        view.setTransform(1, 0, 0, 1, 0, 0);
-        view.imageSmoothingEnabled = false;
-        view.drawImage(scene, 0, 0, canvas.width, canvas.height);
+      if (!covered) {
+        renderer.frame(now, dt, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover });
+        if (scene) {
+          // economia: o mundo (1×) é ampliado sem suavizar; os textos vêm depois, na densidade da tela
+          view.setTransform(1, 0, 0, 1, 0, 0);
+          view.imageSmoothingEnabled = false;
+          view.drawImage(scene, 0, 0, canvas.width, canvas.height);
+        }
+        overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover }, viewDpr);
       }
-      overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover }, viewDpr);
       renderer.pruneHeads();
       // No timelapse o mundo fica mudo: o teclado e o elevador em alta velocidade só fariam barulho.
       if (soundCbs.size && !playback) cues.update(now, (c) => soundCbs.forEach((cb) => cb(c)));
@@ -546,6 +549,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       soundCbs.add(cb);
       return () => void soundCbs.delete(cb);
     },
+    setCovered: (on) => { covered = on; },
     setSuspended: (on) => {
       if (on === suspended) return;
       suspended = on;

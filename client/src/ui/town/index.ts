@@ -321,6 +321,7 @@ function openHarbor(ctx: UiContext) {
       if (view === 'map') dialog.show();
       else dialog.showModal();
     }
+    ctx.world.setCovered?.(view === 'map');
     dialog.scrollTop = 0;
   }
   function overview() {
@@ -449,6 +450,7 @@ function openHarbor(ctx: UiContext) {
       return;
     }
     clearTimeout(timer);
+    ctx.world.setCovered?.(false);
     dispose();
     skyline.hide();
     battle.dispose();

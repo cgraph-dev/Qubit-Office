@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Reuso da costa na câmera parada e do motor Sakuga nos menus. A simulação continua quando o mapa cobre o escritório.
 - Passeio entre o Teatro e a Estação Central, jardins, vaga-lumes no bosque e parque com coreto, lago e patos.
 - Ícones redesenhados, contadores legíveis e ajustes de notificações responsivos.
 - Trilha de caminhada, efeitos de acerto e novos sons para controles, clima e atividades.

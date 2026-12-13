@@ -320,6 +320,11 @@ export function harbor() {
   const paths = tracks;
   const vehicles = traffic(paths, fleetSizes, northbound);
   const water = ocean();
+  // Resample the large coast once per settled camera. Keep the water behind
+  // its transparent shoreline and all animated layers on their original clocks.
+  const coastView = document.createElement('canvas');
+  const g = coastView.getContext('2d')!;
+  let previous = '', cached = '';
   const ground = (c: CanvasRenderingContext2D, t: number) => {
     c.save();
     c.imageSmoothingEnabled = c.getTransform().a < 1.5;
@@ -330,7 +335,26 @@ export function harbor() {
     c.beginPath();
     c.rect(0, 0, width, height);
     c.clip();
-    c.drawImage(image, 0, 0, width, height);
+    const view = c.getTransform();
+    const w = c.canvas.width, h = c.canvas.height;
+    const key = [w, h, view.a, view.d, view.e, view.f].join('/');
+    if (key === previous && cached !== key) {
+      if (coastView.width !== w) coastView.width = w;
+      if (coastView.height !== h) coastView.height = h;
+      g.resetTransform();
+      g.clearRect(0, 0, w, h);
+      g.setTransform(view);
+      g.imageSmoothingEnabled = c.imageSmoothingEnabled;
+      g.drawImage(image, 0, 0, width, height);
+      cached = key;
+    }
+    previous = key;
+    if (cached === key) {
+      c.save();
+      c.resetTransform();
+      c.drawImage(coastView, 0, 0);
+      c.restore();
+    } else c.drawImage(image, 0, 0, width, height);
     c.scale(2, 2);
 
     sea(c, t);
