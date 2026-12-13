@@ -34,8 +34,8 @@ const { chromium } = require('playwright-core');
           async () =>
             p
               .locator('body:has(dialog.town.overview[open]):not(:has(dialog:modal)) .ui-toast__close')
-              .first()
-              .evaluate((button) => button.click()),
+              // A notification can expire between handler dispatch and this lookup.
+              .evaluateAll(([button]) => button?.click()),
           { noWaitAfter: true },
         );
       await p.addLocatorHandler(p.locator('.ui-world-popup[open]'), async () => p.keyboard.press('Escape'));
