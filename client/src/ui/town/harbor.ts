@@ -1,4 +1,4 @@
-import { paint, sideCar } from './vehicles';
+import { roadVehicle } from './vehicles';
 import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
@@ -458,17 +458,8 @@ export function harbor() {
         const { x, y, angle: direction } = reverse ? northbound[path.length - 1 - u] : path[u];
         c.save();
         c.translate(x, y);
-        const left = Math.cos(direction) < 0;
-        const tilt = Math.atan(Math.tan(direction));
-        if (Math.abs(tilt) > Math.PI / 4) {
-          c.rotate(tilt - (Math.sign(tilt) * Math.PI) / 2);
-          verticalCar(c, (i + j) % 6, Math.sin(direction) > 0);
-          c.restore();
-          continue;
-        }
-        c.rotate(tilt);
         const car = vehicles.fleets[i][j];
-        sideCar(c, (i + j) % 6, left, car.position / 2, car.speed < 23);
+        roadVehicle(c, (i + j) % 6, direction, car.position / 2, car.speed < 23);
         c.restore();
       }
       c.restore();
@@ -481,28 +472,6 @@ export function harbor() {
     c.restore();
   };
   return { ground, layers, vehicles };
-}
-
-// Roof, windscreen and visible end are separate surfaces. Northbound shows the tail.
-function verticalCar(c: CanvasRenderingContext2D, k: number, south: boolean) {
-  const color = paint[k];
-  const box = (x: number, y: number, w: number, h: number, col: string) => {
-    c.fillStyle = col;
-    c.fillRect(x, y, w, h);
-  };
-  const a = k === 5 ? 14 : k === 3 ? 12 : 9;
-  box(-5, -a + 2, 11, 2 * a + 1, '#17204377');
-  box(-5, -a, 10, 2 * a + 1, '#17223b');
-  box(-4, 1 - a, 8, 2 * a - 2, color);
-  box(-4, -a + 2, 8, 2 * a - 5, '#294361');
-  box(-3, south ? -a + 4 : -a + 6, 6, 2 * a - 10, color);
-  box(-3, south ? a - 6 : 2 - a, 6, 1, '#a5e3fc');
-  box(-3, 4 - a, 6, 1, '#ffffffaa');
-  box(-4, a - 3, 8, 2, color);
-  for (const x of [-4, 2]) box(x, a - 2, 2, 1, south ? '#fffac9' : '#ff4141');
-  box(-3, a, 6, 1, '#adbbd0');
-  if (k === 0) box(-2, -1, 4, 2, '#ffffcd');
-  if (k === 3 || k === 5) box(-3, -a + 6, 6, 2 * a - 12, '#efeffa');
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.

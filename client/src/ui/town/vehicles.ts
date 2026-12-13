@@ -1,78 +1,192 @@
-// Both headings use the same fleet index, paint and axle length.
-export const paint = ['#ffc542', '#62bcc7', '#ea674f', '#dce9ff', '#a185db', '#479cdc'];
-export function sideCar(
-  c: CanvasRenderingContext2D,
-  k: number,
-  left: boolean,
-  phase: number,
-  braking: boolean,
-) {
+type C = CanvasRenderingContext2D;
+type Point = [number, number];
+const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc'];
+const ink = '#162036',
+  chrome = '#d6e5f1';
+const bearings = 16;
+const sprites = new Map<number, { sprite: HTMLCanvasElement; hubs: Point[] }>();
+
+// Project longitudinal, transverse and height coordinates separately. A turning
+// vehicle keeps its roof above the tyres even as it crosses a diagonal lane.
+function render(k: number, step: number, brake: boolean) {
+  const sprite = document.createElement('canvas');
+  sprite.width = 136;
+  sprite.height = 144;
+  const c = sprite.getContext('2d')!;
+  c.translate(68, 80);
+  const theta = (step * Math.PI) / (2 * bearings);
+  const dx = Math.cos(theta),
+    dy = Math.sin(theta);
+  const p = (x: number, y: number, z: number): Point => [
+    x * dx - y * dy,
+    (x * dy + y * dx) * 0.86 - z * 0.68,
+  ];
+  function poly(color: string, points: Point[], stroke = '') {
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+    if (stroke) {
+      c.lineJoin = 'round';
+      c.strokeStyle = stroke;
+      c.lineWidth = 1.4;
+      c.stroke();
+    }
+  }
+  function top(x: number, end: number, y: number, far: number, z: number, color: string) {
+    poly(color, [p(x, y, z), p(end, y, z), p(end, far, z), p(x, far, z)]);
+  }
   const bus = k === 5,
     van = k === 3,
-    tall = bus || van,
     taxi = k === 0;
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
-  const dark = '#17223b',
-    body = paint[k],
-    silver = '#ccdbeb';
-  c.save();
-  c.scale(left ? -0.25 : 0.25, 0.25);
   const a = bus ? 55 : van ? 48 : k === 4 ? 33 : 39;
-  const rear = tall ? -a + 2 : -a + (k === 2 || k === 4 ? 5 : 12);
-  const front = bus ? a - 2 : van ? a - 15 : a - 12;
-  const roof = tall ? -20 : k === 2 ? -18 : -15;
-  r(-a + 2, 10, a * 2 - 2, 7, '#19233c70');
-  r(-a, -4, 2 * a, 15, dark);
-  r(1 - a, -6, a * 2 - 4, 17, dark);
-  r(2 - a, -4, 2 * a - 6, 13, body);
-  r(2 - a, 6, 2 * a - 5, 3, '#24274c5c');
-  r(3 - a, -4, 2 * a - 6, 2, '#ffffffaa');
-  for (let y = roof; y < 0; y++) {
-    const u = rear + Math.round((tall ? 0.12 : 0.42) * -y),
-      v = front - Math.round((bus ? 0.15 : 0.6) * -y);
-    r(u, y, v - u, 1, dark);
-    if (y >= roof + 2) r(u + 2, y, v - u - 4, 1, y < roof + 6 ? body : '#365272');
-    if (y === roof + 2 || y === roof + 7) r(u + 3, y, v - u - 6, 1, y === roof + 2 ? '#ffffffba' : '#83c8e5');
-    if (y >= roof + 7) r(v - 6, y, 3, 1, '#93cbe1');
+  const b = bus ? 18 : van ? 17 : 16;
+  const body = paints[k];
+  const front = step > 0;
+  const e = front ? 1 : -1;
+  const height = bus ? 37 : van ? 34 : k === 2 ? 28 : 25;
+  const rear = bus || van ? 2 - a : k === 2 || k === 4 ? 5 - a : 12 - a;
+  const nose = bus ? a - 1 : a - 11;
+  const roofStart = rear + (van || bus ? 0 : 6);
+  const roofEnd = nose - (bus ? 1 : van ? 5 : 10);
+  function side(x: number, end: number, z: number, high: number, color: string) {
+    poly(color, [p(x, b, z), p(end, b, z), p(end, b, high), p(x, b, high)]);
+  }
+  function face(y: number, far: number, z: number, high: number, color: string) {
+    poly(color, [p(e * a, y, z), p(e * a, far, z), p(e * a, far, high), p(e * a, y, high)]);
+  }
+  top(-a + 1, a + 2, -b + 2, b + 3, 0, '#0e122955');
+  top(4 - a, a - 2, 1 - b, b, 0, '#12162e99');
+  for (const x of [11 - a, a - 11]) top(x - 5, x + 5, -b, b, 1, ink);
+  const rim = (z: number) => [
+    p(-a, -b + 4, z),
+    p(4 - a, -b, z),
+    p(a - 4, -b, z),
+    p(a, 4 - b, z),
+    p(a, b - 4, z),
+    p(a - 4, b, z),
+    p(4 - a, b, z),
+    p(-a, b - 4, z),
+  ];
+  const bottom = rim(3),
+    belt = rim(14);
+  for (const i of front ? [2, 3, 4, 5] : [7, 6, 5, 4]) {
+    const j = (i + 1) % 8;
+    const points = [bottom[i], bottom[j], belt[j], belt[i]];
+    poly(body, points, ink);
+    poly(i === 5 ? '#18254333' : '#18254355', points);
+  }
+  poly(body, belt, ink);
+  side(4 - a, a - 4, 12, 14, '#ffffffaa');
+  side(4 - a, a - 4, 3, 5, ink);
+  face(4 - b, b - 4, 3, 5, chrome);
+  face(-7, 7, 6, 12, ink);
+  face(-4, 4, 6, 9, chrome);
+  for (const s of [-1, 1]) {
+    face(s * 7, s * (b - 3), 8, 13, front ? '#fffbd1' : brake ? '#ff6953' : '#ca2439');
+    top(a - 9, a - 3, s * (b - 5), s * (b - 7), 14, '#ffffff88');
+  }
+  side(a - 8, a - 4, 8, 12, '#fff3b7');
+  side(4 - a, 8 - a, 8, 13, brake ? '#ff7b55' : '#c32244');
+  const r = b - 3;
+  // The far windscreen remains visible from above when the slope is
+  // longer than the projected cabin height.
+  const hidden = front ? rear : nose;
+  const farRoof = front ? roofStart : roofEnd;
+  if (Math.abs(hidden - farRoof) * Math.abs(dy) * 0.86 > (height - 14) * 0.68) {
+    poly(
+      '#385478',
+      [p(hidden, -b, 14), p(hidden, b, 14), p(farRoof, r, height), p(farRoof, -r, height)],
+      ink,
+    );
+    poly('#7197b5', [
+      p(hidden, -r, 14),
+      p(hidden, -r + 6, 14),
+      p(farRoof, 2, height),
+      p(farRoof, -3, height),
+    ]);
+  }
+  poly('#284364', [p(rear, b, 14), p(nose, b, 14), p(roofEnd, r, height), p(roofStart, r, height)], ink);
+  const end = front ? nose : rear;
+  const slope = front ? roofEnd : roofStart;
+  poly('#33547a', [p(end, -b, 14), p(end, b, 14), p(slope, r, height), p(slope, -r, height)], ink);
+  poly('#8dc5db', [p(end, -r + 1, 15), p(end, -r + 6, 15), p(slope, 0, height), p(slope, -r + 7, height)]);
+  poly('#ffffff66', [
+    p(roofStart, r, height - 2),
+    p(roofEnd, r, height - 2),
+    p(roofEnd, r, height - 5),
+    p(roofStart, r, height - 5),
+  ]);
+  for (let x = roofStart + 9; x < roofEnd - 3; x += bus ? 13 : 16) {
+    poly(ink, [p(x, b, 14), p(x + 2, b, 14), p(x + 2, r, height), p(x, r, height)]);
+    side(x - 6, x - 2, 10, 12, chrome);
+  }
+  if (bus) {
+    side(4 - a, a - 4, 6, 10, '#ffc347');
+    side(a - 22, a - 10, 4, 13, ink);
+  }
+  if (van && !front) {
+    poly(body, [p(rear, -b, 14), p(rear, b, 14), p(roofStart, r, height), p(roofStart, -r, height)], ink);
+    poly('#737e92', [p(rear, -1, 14), p(rear, 1, 14), p(rear, 1, height), p(rear, -1, height)]);
   }
   if (van) {
-    r(rear, roof, 57, 29, dark);
-    r(rear + 2, roof + 2, 53, 24, '#edf4ff');
-    r(rear + 2, roof + 3, 53, 4, '#c6daea');
-    r(rear + 2, 0, 53, 4, '#498ac6');
-    for (let i = 0; i < 6; i++) r(rear + 21 + i, -11 + i, 18 - i * 2, 1, '#507aa4');
-  } else {
-    for (let x = rear + 14; x < front - 7; x += bus ? 14 : 18) {
-      r(x, roof + 5, 2, -roof - 5, dark);
-      r(x - 4, 2, 4, 1, dark);
-      r(x - 7, roof + 8, 2, 3, '#c6efff88');
-    }
-    if (bus) r(2 - a, 3, 2 * a - 5, 3, '#ffb93d');
-    if (taxi) {
-      r(-7, -20, 14, 6, dark);
-      r(-5, -19, 10, 4, '#fff6b8');
-      for (let x = -10; x < 10; x += 4) r(x, 2, 2, 2, dark);
-    }
+    side(3 - a, 7, 5, height, body);
+    side(3 - a, 7, 9, 13, '#337acc');
+    poly('#518cc7', [p(-31, b, 25), p(-9, b, 25), p(-20, b, 16)]);
   }
-  r(-a, 7, 7, 3, silver);
-  r(a - 7, 7, 7, 3, silver);
-  r(-a, 0, 5, 4, braking ? '#ff382e' : '#c53c46');
-  r(a - 6, -2, 5, 4, '#fff5b4');
-  for (const x of [10 - a, a - 12]) {
-    for (const [radius, col] of [
-      [8, dark],
-      [5, silver],
-      [3, '#526686'],
+  poly(
+    body,
+    [p(roofStart, -r, height), p(roofEnd, -r, height), p(roofEnd, r, height), p(roofStart, r, height)],
+    ink,
+  );
+  top(roofStart + 1, roofEnd - 1, 1 - r, 3 - r, height, '#ffffffca');
+  top(roofStart + 2, roofEnd - 1, r - 3, r, height, '#26345344');
+  if (taxi) {
+    top(-7, 4, -8, 8, height + 1, ink);
+    top(-6, 3, -7, 7, height + 4, '#fff5b4');
+    for (let i = -9; i < 9; i += 4) side(i, i + 2, 7, 10, ink);
+  } else if (bus || van) {
+    for (const x of bus ? [-32, 14] : [-35]) {
+      top(x, x + 18, -8, 8, height + 1, chrome);
+      for (let j = 2; j < 16; j += 3) top(x + j, x + j + 1, -6, 6, height + 1, '#768ba9');
+    }
+  } else if (k === 4) top(roofStart + 4, roofEnd - 4, -9, 9, height, '#304867');
+  const hubs: Point[] = [];
+  for (const x of [11 - a, a - 11]) {
+    const [u, v] = p(x, b, 6);
+    if (dx > 0.55) hubs.push([u, v]);
+    for (const [size, col] of [
+      [7, ink],
+      [4.5, chrome],
+      [2.5, '#4e617b'],
     ] as const) {
-      c.fillStyle = col;
       c.beginPath();
-      c.arc(x, 10, radius, 0, Math.PI * 2);
+      c.ellipse(u, v, size * dx, size * 0.86, theta, 0, Math.PI * 2);
+      c.fillStyle = col;
       c.fill();
     }
-    r(x + Math.round(2 * Math.cos(phase)) - 1, 9 + Math.round(2 * Math.sin(phase)), 2, 2, '#ffffff');
   }
+  return { sprite, hubs };
+}
+
+export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean) {
+  const step = Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
+  const key = (k * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
+  let sprite = sprites.get(key);
+  if (!sprite) {
+    sprite = render(k, step, braking);
+    sprites.set(key, sprite);
+  }
+  c.save();
+  c.scale(Math.cos(angle) < 0 ? -0.25 : 0.25, 0.25);
+  c.drawImage(sprite.sprite, -68, -80);
+  c.fillStyle = '#f8feff';
+  for (const [x, y] of sprite.hubs)
+    c.fillRect(x + Math.cos(phase) * 1.7 - 1, y + Math.sin(phase) * 1.7 - 1, 2, 2);
   c.restore();
+}
+
+export function sideCar(c: C, k: number, left: boolean, phase: number, braking: boolean) {
+  roadVehicle(c, k, left ? Math.PI : 0, phase, braking);
 }
