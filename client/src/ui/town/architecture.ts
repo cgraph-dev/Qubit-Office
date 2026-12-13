@@ -1,4 +1,4 @@
-import { theatreWings, timberStation } from './regional';
+import { theatreWings, timberStation, coachHouse } from './regional';
 import { roofDeck, masonry } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
@@ -781,6 +781,7 @@ export function building(
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
   }
 
+  if (id === 'depot') coachHouse(c);
   if (id === 'station') timberStation(c);
   if (id === 'theatre') theatreWings(c);
   if (['hotel', 'market', 'cafe', 'homes', 'theatre', 'castle', 'police', 'hospital', 'hall'].includes(id)) {

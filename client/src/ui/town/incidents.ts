@@ -47,8 +47,7 @@ export function guardian(c: C, id: string, age: number, actorX: number) {
   }
 }
 
-// Visual drill in the demo depot. Use strips of the actual cached facade
-// and rebuild from the plinth. The simulation owns no project/session data.
+// The demo meteor only raises dust. The garage stays fixed to its foundations.
 export function collapse(age: number) {
   return Math.min(unit((age - 2.5) / 1.35) ** 2, unit((8.5 - age) / 2.5));
 }

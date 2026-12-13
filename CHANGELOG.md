@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Farol sobre rochas com facho giratório e espuma, portão com lanternas no bosque, refúgio de montanha e mosaicos na ilha. Na garagem, o impacto da demonstração não deforma mais o telhado nem as portas.
+- O mercado deixa espaço para os veículos na curva e a cobertura do hospital respeita a passagem do trem.
 - Os espaços de trabalho na cidade usam a simulação original do escritório. As salas por projeto acompanham as visitas, sem duplicar pessoas ocupadas ou confundir uma reserva de mesa com presença física.
 - Entradas espaçadas na calçada, atividades espontâneas e falas ligadas ao local. A cidade continua em movimento durante as visitas.
 - O zoológico agora usa a grama e as árvores da cidade, com lago de pedra, trilha de visitação e animais em movimento. O jardim do cemitério se mistura à vegetação ao redor.

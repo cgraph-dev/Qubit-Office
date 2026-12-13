@@ -21,11 +21,11 @@ export const width = cityWidth * 2,
   height = cityHeight * 2;
 const doors: Record<string, [number, number, number, number]> = {
   tower: [736, 596, 120, 150],
-  market: [600, 504, 88, 74],
+  market: [600, 504, 80, 74],
   hall: [532, 260, 112, 101],
   hotel: [652, 260, 110, 105],
   police: [996, 284, 120, 75],
-  hospital: [824, 268, 140, 126],
+  hospital: [824, 268, 140, 108],
   theatre: [256, 252, 183, 101],
   station: [108, 292, 100, 65],
   cafe: [372, 448, 65, 98],

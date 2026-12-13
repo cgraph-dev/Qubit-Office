@@ -188,3 +188,83 @@ export function datePalm(sprite: { canvas: HTMLCanvasElement; ax: number; ay: nu
   palms.set(key, crown);
   return crown;
 }
+
+// A small trail gate at the bend in the forest path. The path remains
+// visible through the posts, with the lanterns mounted on their outer faces.
+export function trailGate(c: C, t: number, night: number) {
+  const block = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  c.save();
+  c.scale(2, 2);
+  c.translate(111, 179);
+  for (const x of [-10, 10]) {
+    block(x - 2, -18, 4, 19, '#452735');
+    block(x - 1.5, -17, 2, 16, '#bd4935');
+    block(x - 1.5, -15, 0.8, 13, '#ed8047');
+    block(x - 3, -3, 6, 5, '#414057');
+    block(x - 2, -3, 4, 3, '#999890');
+    block(x - 2, -3, 4, 0.8, '#ebe1be');
+  }
+  block(-16, -19, 32, 3, '#542735');
+  block(-16, -19, 32, 1, '#ed6244');
+  block(-13, -14, 26, 2, '#aa4030');
+  block(-2, -18, 4, 6, '#653334');
+  block(-1, -18, 2, 5, '#ecb354');
+  eaves(c, -19, -25, 38, 6, 3);
+  for (const sign of [-1, 1]) {
+    c.save();
+    c.translate(sign * 14, -18);
+    c.rotate(0.13 * Math.sin(t * 1.6 + sign));
+    block(-0.4, 0, 0.8, 11, '#4e2837');
+    block(-2, 3, 4, 6, '#442838');
+    block(-2.6, 4, 5.2, 4, '#c73b32');
+    block(-1.5, 4, 3, 4, '#ffb043');
+    block(-0.5, 4, 1, 4, '#ffec93');
+    if (night > 0) {
+      const light = c.createRadialGradient(0, 6, 1, 0, 6, 9);
+      light.addColorStop(0, '#ffba47bb');
+      light.addColorStop(1, '#ffb63200');
+      c.globalAlpha = night;
+      c.fillStyle = light;
+      c.fillRect(-9, -3, 18, 18);
+    }
+    c.restore();
+  }
+  c.restore();
+}
+
+// Folded slate and glass clerestories above the repair bays.
+export function coachHouse(c: C) {
+  const r = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  for (const x of [6, 73]) {
+    for (let j = 0; j < 20; j++) {
+      const width = 3 + j * 0.49;
+      r(x + 10.5 - width, j + 2, width * 2, 1.3, j % 4 === 0 ? '#263146' : '#53647b');
+      r(x + 10.5 - width, j + 2, 1, 1.2, '#d7c6a9');
+      r(x + 9.5 + width, j + 2, 1, 1.2, '#242a3c');
+    }
+    r(x + 4, 10, 13, 9, '#292e45');
+    for (let i = 0; i < 4; i++) {
+      r(x + 5 + i * 3, 11, 2, 7, '#79aec2');
+      r(x + 5 + i * 3, 11, 2, 2, '#cae9dc');
+    }
+    r(x - 1, 21, 23, 2, '#362f41');
+    r(x - 1, 21, 23, 0.8, '#d98d58');
+    r(x - 1, 43, 23, 4, '#3b3040');
+    for (let j = 0; j < 11; j++) {
+      r(x - 0.5 + 2 * j, 43, 2, 3, j % 2 ? '#f2dfb6' : '#b54a3d');
+      r(x - 0.5 + 2 * j, 46, 2, 1, j % 2 ? '#99836b' : '#73323a');
+    }
+    for (const u of [x - 2, x + 22]) {
+      r(u - 1, 52, 2, 40, '#8c5440');
+      for (let j = 0; j < 10; j++) r(u - 1, 52 + j * 4, 2, 1, '#d29163');
+      r(u - 1.5, 54, 3, 7, '#293040');
+      r(u - 1, 55, 2, 4, '#ffca65');
+    }
+  }
+}

@@ -224,3 +224,70 @@ export function cascade(c: Context, t: number) {
   }
   c.restore();
 }
+
+// A timber rest stop sits below the west scree, just off the ridge trail.
+export function refuge(c: Context, x: number, y: number, t: number, night: number) {
+  c.save();
+  c.scale(2, 2);
+  c.translate(x, y);
+  const wood = '#593945';
+  const r = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  const path = (color: string, ...points: number[]) => {
+    c.fillStyle = color;
+    c.beginPath();
+    for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
+    c.closePath();
+    c.fill();
+  };
+  path('#8096bd88', -22, 0, -12, -12, 21, -10, 28, 2, 17, 5, -12, 4);
+  r(10, -36, 5, 16, wood);
+  r(11, -36, 2, 16, '#bf7055');
+  r(9, -37, 7, 2, '#f4fcfe');
+  r(-20, -20, 40, 22, wood);
+  for (let i = 0; i < 7; i++) {
+    r(-20, -20 + i * 3, 40, 2, '#ab6544');
+    r(-20, -20 + i * 3, 36, 0.8, '#e99854');
+    for (const a of [-20, 18]) r(a, -20 + i * 3, 2, 2, '#dfa965');
+  }
+  path('#2d3b59', -24, -16, -13, -33, 13, -33, 24, -16);
+  path('#9bbad5', -23, -18, -13, -32, 13, -32, 22, -18);
+  path('#ebfaff', -22, -19, -13, -32, 12, -32, 19, -22);
+  path(wood, -15, -16, 0, -36, 15, -16);
+  path('#bd754b', -10, -17, 0, -32, 10, -17);
+  for (let i = 0; i < 16; i++) {
+    for (const d of [-1, 1]) {
+      r(d * i - 1, -37 + i * 1.25, 2.4, 4, '#325065');
+      r(d * i - 1, -37 + i * 1.25, 2.4, 2.2, '#fffefa');
+      if (i % 3 === 0) r(d * i, -35 + i * 1.25, 0.8, 4, '#a5e3ed');
+    }
+  }
+  for (const a of [-12, 0, 12]) {
+    const v = a === 0 ? -25 : -13;
+    r(a - 4, v, 8, 10, '#235470');
+    r(a - 5, v - 1, 10, 2, '#dafff4');
+    r(a - 3, v + 1, 6, 7, '#753f42');
+    r(a - 4, v + 9, 8, 1, '#d7fff8');
+    for (const j of [0, 3])
+      for (const k of [0, 4]) r(a - 2.5 + j, v + 1 + k, 2, 3, night > 0.3 ? '#ffe784' : '#ffc45c');
+  }
+  r(-5, -12, 10, 14, '#2f3448');
+  r(-3, -11, 6, 12, '#834739');
+  r(-5, -13, 10, 2, '#e0fffb');
+  r(1, -5, 1.5, 1.5, '#ffd658');
+  for (let i = 0; i < 3; i++) {
+    r(-5 - i, 1 + i * 2, 10 + 2 * i, 2, wood);
+    r(-5 - i, 1 + i * 2, 10 + 2 * i, 1, '#c9e6f4');
+  }
+  for (let i = 0; i < 6; i++) {
+    const u = (t * 0.33 + i / 6) % 1;
+    c.globalAlpha = 0.65 * (1 - u);
+    c.fillStyle = '#fffbf2';
+    c.beginPath();
+    c.arc(12 + u * 9 + Math.sin(t * 1.4 - i) * u * 3, -37 - u * 23, 1.2 + 4 * u, 0, 2 * Math.PI);
+    c.fill();
+  }
+  c.restore();
+}

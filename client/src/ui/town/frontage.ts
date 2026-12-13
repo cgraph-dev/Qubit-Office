@@ -1,5 +1,5 @@
 import { lanterns } from './regional';
-import { collapse, meteor } from './incidents';
+import { meteor } from './incidents';
 import { streetLife } from './streetLife';
 import { gateway } from './clips';
 import { building, entranceScale, type Sign } from './architecture';
@@ -17,7 +17,7 @@ export type StreetLayer = {
 export function frontage(id: string, cx: number, base: number, w: number, h: number): StreetLayer {
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
-  if (!['cave', 'dungeon'].includes(id)) h += Math.min(8, Math.round(h * 0.1));
+  if (!['cave', 'dungeon', 'hospital'].includes(id)) h += Math.min(8, Math.round(h * 0.1));
   const sprite = document.createElement('canvas');
   const pad = 10;
   sprite.width = (w + 2 * pad) * 3;
@@ -98,30 +98,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);
-      if (id === 'depot' && drill >= 0 && drill <= 8.5) {
-        const f = collapse(drill);
-        if (f > 0) {
-          for (let j = 0; j < 16; j++) {
-            const start = Math.round((sprite.width * j) / 16),
-              stop = Math.round((sprite.width * (j + 1)) / 16);
-            const k = 1 - f * (0.7 + 0.17 * Math.sin(j * 23) ** 2);
-            c.drawImage(
-              sprite,
-              start,
-              0,
-              stop - start,
-              sprite.height,
-              left - x + (start * 2) / 3,
-              (top - y) * k,
-              ((stop - start) * 2) / 3 + 0.25,
-              height * k,
-            );
-          }
-          meteor(c, drill, h * 1.72);
-          c.restore();
-          return;
-        }
-      }
       c.drawImage(sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre') lanterns(c, id, t, night, w, h);

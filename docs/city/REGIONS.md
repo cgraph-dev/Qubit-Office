@@ -12,5 +12,7 @@ Keep the current map. Change what people see on the walk, with the same camera p
 ## Small rollout
 
 - [x] Compare four coded samples at overview and street level. The station and theatre, airport terminal, eastern awnings and palms, harbour gables and zoo are in place. The paths, lot bounds and interiors are unchanged.
+- [x] Add a lantern gate across the Firefly Woods trail, a timber refuge west of Crystal Cave, patterned stone arches on the island, and slate skylights at the garage. Inspect the shore beacon and these landmarks in daylight and after dark. The refuge and beacon are landmarks only.
+- [x] Keep the garage fixed through meteor drills. Narrow the market frontage by eight map units and lower the hospital roof to clear the traffic envelopes, retaining both entrance positions.
 - [ ] Blend along landmarks, never straight quadrant borders. Thin the forest into birch, fade grass to scrub before sand and carry stone paving into downtown. Keep the same shadows and agent-sized details everywhere.
 - [ ] Review daylight, night and weather at each border. Check every door, path, vehicle lane, seat and activity against the original map. Compare frame times and keep all current effects.

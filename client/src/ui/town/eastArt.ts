@@ -578,7 +578,22 @@ function estate(c: C) {
       box(a - 3, 55, 6, 2, ivory);
       box(a + 2, 43, 12, 1, blue);
     }
+    // Azure tile band and scalloped stone reveals above the shaded loggia.
     panel(x - 3, 56, 60, 4, marble);
+    panel(x - 2, 26, 58, 5, blue);
+    for (let i = 0; i < 14; i++) {
+      const left = x - 1 + i * 4;
+      box(left, 27, 3, 3, i % 2 ? '#1f9096' : '#315c95');
+      box(left + 1, 28, 1, 1, i % 2 ? marble : gold);
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = x + 6 + i * 16;
+      for (let j = 0; j < 12; j++) {
+        const inset = 1 + Math.pow(Math.abs(j - 5.5) / 5.5, 2) * 7;
+        box(a + j, 31, 1.1, inset + 1, '#482b3977');
+        box(a + j, 31, 1.1, inset, marble);
+      }
+    }
   }
   roof(74, 1, 76, 17, '#296760');
   panel(81, 22, 62, 46, '#bb8058');

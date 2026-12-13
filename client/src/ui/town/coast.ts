@@ -1,4 +1,5 @@
-import { datePalm, dryCoast } from './regional';
+import { beacon } from './beacon';
+import { datePalm, dryCoast, trailGate } from './regional';
 import { groundPitch } from './projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
@@ -7,7 +8,7 @@ import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
 import { wind, foliage, turf } from './horticulture';
-import { highlands, spring } from './highlands';
+import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
   precinct,
@@ -68,9 +69,10 @@ export function coast(
     c.lineWidth = width;
     return c.isPointInStroke(path, x * 3, y * 3);
   }
-  function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55, island = false) {
+  function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55) {
     const s = propSprite({ kind, x, y, seed: rand(100) });
     if (near(driveways, x, y, 32)) return;
+    if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       const clearance = 32 + k * s.canvas.width;
       if (
@@ -90,7 +92,7 @@ export function coast(
         near(water, x, y, 34)
       )
         return;
-      if (!island && ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y))) return;
+      if ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y)) return;
       const crown =
         (kind === 'pine' || kind === 'tree') && x > 1620 && y > 420 + Math.sin(x / 73) * 42
           ? datePalm(s, Math.floor(x) % 2 ? 1 : -1)
@@ -317,6 +319,21 @@ export function coast(
     prop('flowers', x + 12, 640, 0.42);
   }
   highlands(c);
+  line(new Path2D('M1010 62 Q1010 78 1027 84 Q1046 90 1060 128'), 7, '#c2b9ae');
+  layers.push({
+    x: 2020,
+    y: 124,
+    paint(ctx, t, _, night = 0) {
+      refuge(ctx, 1010, 62, t, night);
+    },
+  });
+  layers.push({
+    x: 222,
+    y: 358,
+    paint(ctx, t, _, night = 0) {
+      trailGate(ctx, t, night);
+    },
+  });
   // Clumps on the scree, with a clear band along the hiking trail.
   for (const centre of [1007, 1218, 1294, 1342]) {
     for (let k = 0; k < 8; k++) {
@@ -675,19 +692,7 @@ export function coast(
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
   for (const x of [509, 538]) pier(c, x, 636, x, 700);
   pier(c, 509, 700, 538, 700);
-  for (const [x, y] of [[399, 735]]) {
-    disc(x, y, 28, '#62bfc6');
-    disc(x, y, 24, '#665851');
-    disc(x, y, 20, '#76a453');
-    for (let i = 0; i < 12; i++) prop('rock', x + 21 * Math.cos(i * 0.52), y + 22 * Math.sin(i * 0.52), 0.5);
-    prop('tree', x + 12, y, 0.55, true);
-    if (x === 399) {
-      for (let j = 0; j < 38; j++) r(x - 8 + j / 10, y - j, 16 - j / 5, 1, j % 14 < 7 ? '#bf3e37' : cream);
-      r(x - 7, y - 42, 14, 9, ink);
-      r(x - 5, y - 40, 10, 5, '#ffd250');
-      disc(x, y - 44, 5, '#9b3028');
-    }
-  }
+  layers.push(beacon(399, 735));
   serviceRoads(c, driveways);
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
