@@ -1,3 +1,4 @@
+import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
 import { dryCoast, regionalTree, snowfield, paving } from './biomes';
@@ -70,9 +71,17 @@ export function coast(
     c.lineWidth = width;
     return c.isPointInStroke(path, x * 3, y * 3);
   }
+  const aprons = (['depot', 'fire'] as const).map((id) => {
+    const [x, y] = serviceLots[id];
+    return { x, y, ...bays[id] };
+  });
   function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55) {
     const s = propSprite({ kind, x, y, seed: rand(100) });
     if (near(driveways, x, y, 32)) return;
+    if (aprons.some((site) =>
+      y >= site.y && y - site.y <= s.ay * k / groundPitch + 3 &&
+      Math.abs(Math.abs(x - site.x) - site.offset) < (site.width + k * s.canvas.width) / 2 + 2
+    )) return;
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       const clearance = 32 + k * s.canvas.width;
@@ -640,6 +649,14 @@ export function coast(
   pier(c, 509, 700, 538, 700);
   layers.push(beacon(399, 735));
   serviceRoads(c, driveways);
+  for (const { x, y, offset, width } of aprons) {
+    // Maintenance pad at the left stall. Only the right stall has a through lane.
+    const left = x - offset - width / 2;
+    r(left - 1, y - 2, width + 2, 13, '#68616a');
+    r(left, y, width, 10, '#827c7c');
+    for (const u of [left, left + width - 0.75]) r(u, y, 0.75, 10, cream);
+    for (let j = 0; j < width; j += 2) r(left + j, y + 9, 1, 1, '#e4bb69');
+  }
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({

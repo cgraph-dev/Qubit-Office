@@ -1,3 +1,4 @@
+import { serviceDoors } from './serviceDoors';
 import { dispatchAt } from './dispatch';
 import { frontageStop } from './excursions';
 
@@ -78,43 +79,7 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     r(-9, -22, 18, 3, '#3a5265');
   }
   c.restore();
-  if (id === 'fire' || id === 'depot') {
-    c.save();
-    c.translate(-w, -h * 2);
-    c.scale(w / 50, h / 50);
-    const fire = id === 'fire';
-    for (const x of [7, 74]) {
-      const phase = t * 0.63 + (x === 7 ? 0 : Math.PI);
-      const lift = x === 74 ? dispatchAt(id, t).lift : Math.max(0, Math.min(1, 1.5 * Math.cos(phase) + 0.35));
-      if (!lift) continue;
-      c.save();
-      c.beginPath();
-      c.rect(x, 48, 19, 42);
-      c.clip();
-      r(x, 48, 19, 42, '#222038');
-      for (let j = 0; j < 3; j++) r(x + 3 + j * 5, 51, 3, 0.9, white);
-      if (x === 7) {
-        const y = 68 + lift * 3;
-        for (const k of [1, 14]) rect(x + k, y + 12, 4, 8, '#3b3e50');
-        rect(x + 1, y, 17, 17, fire ? '#cf4139' : '#328d99');
-        rect(x + 2, y + 2, 15, 7, '#4279a2');
-        r(x + 3, y + 3, 13, 1.5, '#a4e0ff');
-        r(x + 9, y + 3, 1, 5, ink);
-        r(x + 6, y + 11, 7, 3, ink);
-        rect(x, y + 15, 19, 3, '#aca8b6');
-        for (const k of [2, 14]) {
-          r(x + k, y + 11, 3, 2, white);
-          if (fire) rect(x + k, y - 3, 4, 4, Math.sin(t * 5 + k) > 0 ? gold : '#f55543');
-        }
-      }
-      const bottom = 89 - 36 * lift;
-      r(x, 47, 19, bottom - 47, '#646775');
-      for (let j = bottom - 5; j > 44; j -= 5) rect(x, j, 19, 5, '#a29fa6');
-      r(x, bottom - 1, 19, 1, gold);
-      c.restore();
-    }
-    c.restore();
-  }
+  if (id === 'fire' || id === 'depot') serviceDoors(c, id, t, dispatchAt(id, t).lift);
   if (id === 'castle') {
     // Bats leave the belfry and wheel around the two outer turrets.
     for (let i = 0; i < 3; i++) {

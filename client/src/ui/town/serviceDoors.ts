@@ -1,0 +1,86 @@
+import { groundPitch } from './projection';
+import { roadVehicle } from './vehicles';
+
+type C = CanvasRenderingContext2D;
+export type ServiceSite = 'depot' | 'fire';
+
+// Harbor units, independent of the facade's normalized 100 × 100 drawing.
+// Both vehicles are 8.5 wide and 24 long. Allow for the visible roof behind
+// the cab when parked nose to sill, including the fire engine's ladder.
+export const serviceLots: Record<ServiceSite, [number, number, number, number]> = {
+  depot: [148, 620, 222, 102],
+  fire: [1216, 712, 136, 86],
+};
+export const bays = {
+  depot: { offset: 74, width: 14, height: 27, vehicle: 3 },
+  fire: { offset: 46, width: 16, height: 29, vehicle: 6 },
+};
+export const parkedDepth = 12;
+
+// Draw in local harbor coordinates, with the origin on the building's step.
+export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
+  const { offset, width, height, vehicle } = bays[id];
+  const ink = '#292739',
+    trim = id === 'fire' ? '#ba3e38' : '#327886';
+  const fill = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  c.save();
+  c.scale(2, 2);
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(offset * side - width / 2, -height);
+    // Opposite the driveway is a maintenance stall, never a second exit.
+    const open = side === 1 ? lift : Math.max(0, Math.min(1, 1.5 * Math.cos(t * 0.63) + 0.35));
+    fill(-2, -3, width + 4, height + 3, ink);
+    fill(-2, -3, width + 4, 1, '#ffe2ab');
+    fill(-1.5, -2, width + 3, 1, trim);
+    for (const x of [-1.5, width + 0.5]) {
+      fill(x, 0, 1, height, '#bead99');
+      for (let j = 0; j < 4; j++) fill(x, height - 8 + j * 2, 1, 1.2, j % 2 ? ink : '#ffc25e');
+    }
+    fill(0, 0, width, height, '#24233a');
+    fill(1, 2, width - 2, height - 4, '#32334a');
+    fill(1, height - 6, width - 2, 6, '#56546a');
+    fill(2, 1.5, width - 4, 0.65, '#ffedbc');
+    if (side === 1) {
+      fill(width / 2 - 2, -2.6, 4, 1.6, ink);
+      fill(
+        width / 2 - 1.5,
+        -2.4,
+        3,
+        1.1,
+        open === 1 ? '#83f8bc' : open && Math.sin(t * 14) > 0 ? '#ffca50' : '#ed5347',
+      );
+    }
+    c.beginPath();
+    c.rect(0, 0, width, height);
+    c.clip();
+    if (side === -1 && open > 0) {
+      c.save();
+      c.translate(width / 2, height - parkedDepth * groundPitch);
+      c.scale(1, groundPitch);
+      roadVehicle(c, vehicle, Math.PI / 2, 0, false);
+      c.restore();
+    }
+    // Move the entire slatted curtain past the lintel without squashing it.
+    c.translate(0, -height * open);
+    fill(0, 0, width, height, '#7b8290');
+    for (let j = 0; j < 7; j++) {
+      const y = (j * height) / 7;
+      fill(0.5, y, width - 1, height / 7 - 0.55, '#aeb0b6');
+      fill(0.5, y, width - 1, 0.5, '#ebe3d5');
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = 1 + (i * (width - 1)) / 3;
+      fill(x, height * 0.31, (width - 4) / 3, 2.5, ink);
+      fill(x + 0.4, height * 0.31 + 0.4, (width - 4) / 3 - 0.8, 1.1, '#8fc2d6');
+    }
+    fill(0, height - 4, width, 3, trim);
+    fill(0, height - 1, width, 1, ink);
+    fill(width / 2 - 1.5, height - 3, 3, 0.8, '#ffe6ad');
+    c.restore();
+  }
+  c.restore();
+}

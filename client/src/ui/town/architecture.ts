@@ -583,13 +583,24 @@ export function building(
     for (const x of [6, 73]) {
       box(x, 6, 21, 12, '#949fae');
       for (let j = 0; j < 4; j++) r(x + 3 + j * 4, 8, 2, 7, ink);
-      box(x, 47, 21, 46, ink);
       if (station || secure) {
+        box(x, 47, 21, 46, ink);
         glass(x + 2, 49, 17, 40, station);
         if (secure) for (let j = 3; j < 20; j += 4) r(x + j, 48, 1.5, 43, ink);
       } else {
-        for (let j = 0; j < 8; j++) box(x, 47 + j * 5, 21, 6, '#a3a2a3');
-        r(x, 87, 21, 2, gold);
+        // Clerestory and brick returns above the vehicle-sized shutter.
+        const top = fire ? 62 : 68;
+        const span = fire ? 16 : 12;
+        glass(x + 10.5 - span / 2, 50, span, top - 52, fire);
+        box(x + 9.5 - span / 2, top - 2, span + 2, 2.5, cream);
+        for (const u of [x + 0.5, x + 18.5]) {
+          r(u, top, 2, 96 - top, '#402b3b99');
+          for (let j = top; j < 94; j += 4) r(u, j, 1.6, 3.2, fire ? '#e57550' : '#d39463');
+        }
+        if (!fire) for (const u of [x + 4, x + 14]) {
+          glass(u, 73, 3, 13, false);
+          box(u - 0.5, 86, 4, 2, cream);
+        }
       }
     }
     for (let j = 0; j < 6; j++) glass(7 + j * 15, 28, 12, 12, j % 3 === 0);

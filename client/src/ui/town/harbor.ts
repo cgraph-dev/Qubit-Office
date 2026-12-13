@@ -1,3 +1,4 @@
+import { serviceLots } from './serviceDoors';
 import { railCar } from './rollingStock';
 import { frontageStop } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
@@ -66,9 +67,9 @@ const doors: Record<string, [number, number, number, number]> = {
   beach: [872, 784, 256, 136],
   marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
-  depot: [148, 620, 222, 102],
+  depot: serviceLots.depot,
   prison: [1072, 712, 136, 86],
-  fire: [1216, 712, 136, 86],
+  fire: serviceLots.fire,
 };
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),

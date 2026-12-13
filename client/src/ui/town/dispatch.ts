@@ -1,3 +1,4 @@
+import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
 import { groundPitch } from './projection';
 import { roadVehicle } from './vehicles';
 import {
@@ -11,18 +12,22 @@ import {
 
 type C = CanvasRenderingContext2D;
 type Point = readonly [number, number];
-type Site = 'fire' | 'depot';
+function parked(id: Site): Point {
+  const [x, y] = serviceLots[id];
+  return [x + bays[id].offset, y - parkedDepth];
+}
 // Harbor units. Leave the right-hand shutter, turn on the apron and
 // join the service lane. Only the fire run uses the public avenue.
 const drives: Record<Site, Point[]> = {
   fire: [
-    [1262, 703],
-    [1262, 716],
-    [1264, 720],
-    [1268, 722],
-    [1287, 722],
-    [1292, 720],
-    [1295, 715],
+    parked('fire'),
+    [1262, 724],
+    [1263, 726],
+    [1266, 727],
+    [1272, 727],
+    [1280, 727],
+    [1289, 722],
+    [1295, 712],
     [1295, 619],
     [1293, 612],
     [1287, 606],
@@ -31,12 +36,12 @@ const drives: Record<Site, Point[]> = {
     [1220, 605],
   ],
   depot: [
-    [222, 611],
-    [222, 626],
-    [224, 631],
-    [229, 634],
-    [265, 634],
-    [271, 636],
+    parked('depot'),
+    [222, 633],
+    [224, 635],
+    [229, 636],
+    [265, 636],
+    [271, 637],
     [275, 641],
     [275, 654],
   ],
@@ -95,7 +100,7 @@ export function serviceTraffic(t: number) {
   const closed = crossings.filter(([site, x, y]) => {
     for (const lead of [0, 0.5, 1, 1.5]) {
       const car = dispatchAt(site, t + lead);
-      if (car.lift > 0 && Math.hypot(car.x - x, car.y - y) < 14) return true;
+      if ((car.progress > 0 || car.lift > 0) && Math.hypot(car.x - x, car.y - y) < 14) return true;
     }
     return false;
   });
@@ -114,6 +119,15 @@ const dwell = 6;
 const lengths = (id: Site) =>
   routes[id].slice(1).map(([x, y], i) => Math.hypot(x - routes[id][i][0], y - routes[id][i][1]));
 const segments = { fire: lengths('fire'), depot: lengths('depot') };
+function onDrive(id: Site, distance: number): Point {
+  const path = routes[id],
+    lengths = segments[id];
+  let i = 0;
+  while (i < lengths.length - 1 && distance > lengths[i]) distance -= lengths[i++];
+  const [x, y] = path[i],
+    f = clamp(distance / lengths[i]);
+  return [x + f * (path[i + 1][0] - x), y + f * (path[i + 1][1] - y)];
+}
 export function dispatchAt(id: Site, t: number) {
   const run = travel[id],
     end = 2 + 2 * run + dwell;
@@ -121,22 +135,25 @@ export function dispatchAt(id: Site, t: number) {
   const out = phase - 1,
     back = phase - 1 - run - dwell;
   const progress = clamp(Math.min(out, run - back) / run);
-  const lift = clamp(Math.min(phase, end - phase));
-  const path = routes[id],
-    lengths = segments[id];
-  let left = progress * lengths.reduce((a, b) => a + b, 0);
-  let i = 0;
-  while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
-  const [x, y] = path[i],
-    dx = path[i + 1][0] - x,
-    dy = path[i + 1][1] - y;
-  const f = left / lengths[i];
+  const length = segments[id].reduce((a, b) => a + b, 0);
+  const left = progress * length;
+  // Close behind the departing truck, then open a second ahead of its return.
+  const clearance = 2 * parkedDepth + 6;
+  const lift = clamp(Math.min(phase, end - phase, 1 + ((clearance - left) * run) / length));
+  // Steer along the chord through the axle positions instead of snapping
+  // the full body to the next segment at each vertex.
+  const [x, y] = onDrive(id, left);
+  const [rx, ry] = onDrive(id, left - 5);
+  const [fx, fy] = onDrive(id, left + 5);
+  // Keep the rear corners tracking straight until they pass the jambs.
+  const turn = clamp((left - 2 * parkedDepth + 1) / 5);
+  const heading = Math.PI / 2 + turn * (Math.atan2(fy - ry, fx - rx) - Math.PI / 2);
   return {
-    x: x + f * dx,
-    y: y + f * dy,
+    x,
+    y,
     lift,
     progress,
-    angle: Math.atan2(dy, dx) + (id === 'fire' ? Math.PI * clamp((back + 1) * 1.5) : 0),
+    angle: heading + (id === 'fire' ? Math.PI * clamp((back + 1) * 1.5) : 0),
     stop: out - run,
     returning: back > 0,
   };
@@ -207,16 +224,24 @@ export function dispatch(c: C, t: number, foreground: boolean) {
     // Keep the avenue behind the firehouse roof. The driveway is open
     // beside the facade, so switch layers there before reaching the door.
     if ((id === 'depot' || y > 664) !== foreground) continue;
-    if (!lift) continue;
+    if (!lift && !progress) continue;
     c.save();
-    // Reveal the parked cab under the raising shutter.
-    if (lift < 1) {
+    // The street has a foreshortened Y axis. Project the moving sill back
+    // onto that axis so the vehicle never paints over the closed curtain.
+    const bay = bays[id];
+    if (!progress) {
+      const [cx, base] = serviceLots[id];
       c.beginPath();
-      c.rect(x - 13, y + 10 - 28 * lift, 26, 40);
+      c.rect(
+        cx + bay.offset - bay.width / 2,
+        base - (bay.height * lift) / groundPitch,
+        bay.width,
+        (bay.height * lift) / groundPitch,
+      );
       c.clip();
     }
     c.translate(x, y);
-    roadVehicle(c, id === 'fire' ? 6 : 3, angle, progress * 110, progress === 1 || returning);
+    roadVehicle(c, bay.vehicle, angle, progress * 110, progress === 1 || returning);
     if (id === 'fire') {
       c.fillStyle = Math.sin(t * 17) > 0 ? '#90e3ff' : '#fff79c';
       c.fillRect(-2, -9, 4, 2);
