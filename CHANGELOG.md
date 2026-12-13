@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A cidade ganhou perspectiva no solo, quadra com tabelas em dois planos, letreiros iluminados, encostas com neve e um aeroporto ampliado.
 - Os avisos reservam espaço para o brilho e a faixa animada nas bordas da tela, inclusive no celular.
 - Passeio pela cidade no modo demonstração, com onze paradas e controle manual. Os agentes fazem atividades ao ar livre, comentam o que veem e percorrem os pátios até a entrada. O painel da sala só inclui os visitantes que já entraram.
 - Ampliação de 21 lotes, novas fachadas e calçadas, trailers com fogueira, pátios da base e do casarão, árvores ao vento, fantasmas no cemitério e portões animados na garagem e nos bombeiros.

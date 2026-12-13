@@ -33,6 +33,25 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
     });
+    // A recessed return wall behind the street elevation. Its joints run
+    // towards the back of the lot and meet the base of each pier.
+    if (!['tower', 'castle', 'theatre'].includes(id)) {
+      g.save();
+      g.globalCompositeOperation = 'destination-over';
+      g.translate(w * 0.95, h * 0.97);
+      g.transform(1, -1.45, 0, 1, 0, 0);
+      const depth = w * 0.048,
+        rise = h * 0.72;
+      for (let j = 7; j >= 1; j--) {
+        g.fillStyle = '#21193b88';
+        g.fillRect(0, (-rise * j) / 8, depth, 0.65);
+      }
+      g.fillStyle = '#ffcb8866';
+      g.fillRect(depth - 1, -rise, 0.5, rise);
+      g.fillStyle = '#484156';
+      g.fillRect(0, -rise, depth, rise);
+      g.restore();
+    }
     // Upper-left light, straight vertical walls. Cast shade on the actual
     // facade rather than duplicating the silhouette behind its roofline.
     g.save();
@@ -68,20 +87,35 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (
         left * m.a + m.e > c.canvas.width ||
         (left + width) * m.a + m.e < 0 ||
-        top * m.d + m.f > c.canvas.height ||
+        y * m.d + (top - y) * m.a + m.f > c.canvas.height ||
         (top + height) * m.d + m.f < 0
       )
         return;
       c.save();
       c.imageSmoothingEnabled = m.a < 1.5;
-      c.drawImage(sprite, left, top, width, height);
+      // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
+      c.scale(1, m.a / m.d);
+      c.drawImage(sprite, left - x, top - y, width, height);
       streetLife(c, id, t, w, h);
-      if (lamp && night > 0.01) {
+      if (lamp) {
         c.save();
-        c.globalAlpha = night * (0.95 + 0.05 * Math.sin(t * 1.6 + x));
+        const phase = (t / 5 + cx * 0.037) % 1;
+        c.globalAlpha = 0.08 + night * (0.82 + 0.09 * Math.sin(t * 1.6 + x));
         c.globalCompositeOperation = 'screen';
         c.drawImage(lamp.canvas, -lamp.width / 2, lamp.top, lamp.width, lamp.height);
+        // Brief reflected sweep through the actual neon glyphs, not the wall.
+        if (phase < 0.28 && m.a > 0.5) {
+          const u = (phase / 0.28 - 0.5) * lamp.width;
+          c.beginPath();
+          c.moveTo(u, lamp.top);
+          c.lineTo(u + 14, lamp.top);
+          c.lineTo(u - 4, lamp.top + lamp.height);
+          c.lineTo(u - 18, lamp.top + lamp.height);
+          c.clip();
+          c.globalAlpha = 0.62;
+          c.drawImage(lamp.canvas, -lamp.width / 2, lamp.top, lamp.width, lamp.height);
+        }
         c.restore();
       }
       const open = openings.get(id) ?? 0;
@@ -112,6 +146,14 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
           c.fillStyle = light;
           c.fillRect(u - radius, v - radius, radius * 2, radius * 2);
         }
+      }
+      if (built && m.a > 0.55) {
+        const flare = Math.max(0, Math.sin(t * 1.6 + cx)) ** 12;
+        const u = Math.min(w, h) * 0.12;
+        const v = (id === 'hospital' || id === 'police' ? -1.19 : -1.55) * h;
+        c.fillStyle = 'rgba(255,244,183,' + flare + ')';
+        c.fillRect(u - 5 * flare, v, 10 * flare, 1.4);
+        c.fillRect(u - 0.7, v - 6 * flare, 1.4, 12 * flare);
       }
       if (id === 'police') {
         c.save();

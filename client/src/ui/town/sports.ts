@@ -24,16 +24,53 @@ function hoop(c: C, end: number, soccer: boolean) {
     for (const x of [-32, 30]) r(x, -14, 3, 18, white);
     r(-32, -15, 65, 3, white);
   } else {
-    r(-3, -8, 6, 16, ink);
-    r(-1, -6, 2, 13, '#8894ab');
-    r(-19, -20, 38, 19, ink);
-    r(-17, -18, 34, 15, end ? '#768696' : '#dce4da');
-    r(-9, -12, 18, 9, ink);
-    r(-7, -10, 14, 7, '#8eb3b9');
+    // A ground socket and cantilever support two different faces of the board.
+    const base = end ? 20 : 2;
+    const board = end ? -22 : -13;
+    c.fillStyle = '#24223d55';
+    c.beginPath();
+    c.ellipse(6, base, 15, 4, -0.12, 0, Math.PI * 2);
+    c.fill();
+    r(-6, base - 3, 13, 6, ink);
+    r(-5, base - 2, 10, 2, '#84899e');
+    r(-4, board, 9, base - board, ink);
+    r(-2, board, 3, base - board - 1, '#76809a');
+    r(-21, board - 11, 42, 24, ink);
+    r(-19, board - 9, 38, 19, end ? '#60677b' : '#aac1cc');
+    r(-18, board - 8, 36, 2, white);
     if (!end) {
-      for (let i = -6; i <= 6; i += 3) r(i, -1, 1, 9, white);
-      r(-6, 6, 13, 1, white);
-      r(-9, -3, 19, 3, '#da4835');
+      r(-11, -17, 22, 12, white);
+      r(-9, -15, 18, 8, '#718a9a');
+      for (let i = -7; i <= 7; i += 3)
+        for (let j = 0; j <= 10; j++) {
+          const k = i * (1 - j / 28);
+          r(k + (j % 4) / 2, j, 1.3, 1, white);
+          r(k - (j % 4) / 2, j, 1, 1, '#cfdefa');
+        }
+      r(-5, 10, 11, 1, white);
+      c.beginPath();
+      c.ellipse(0, -2, 9, 4, 0, 0, Math.PI * 2);
+      c.lineWidth = 4;
+      c.strokeStyle = '#642937';
+      c.stroke();
+      c.lineWidth = 2;
+      c.strokeStyle = '#ff5832';
+      c.stroke();
+    } else {
+      for (const side of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(side * 17, board - 6);
+        c.lineTo(0, board + 9);
+        c.strokeStyle = ink;
+        c.lineWidth = 4;
+        c.stroke();
+        c.strokeStyle = '#a1aabe';
+        c.lineWidth = 1;
+        c.stroke();
+        r(side * 15 - 1, board + 6, 3, 2, '#ccd5de');
+      }
+      r(-5, board - 4, 10, 22, ink);
+      r(-3, board - 3, 5, 21, '#838da4');
     }
   }
   c.restore();
@@ -49,7 +86,7 @@ function grounds(soccer: boolean) {
     r = rect.bind(null, c);
   r(0, 0, 384, 304, '#559b5e');
   for (let j = 0; j < 1800; j++) r((j * 173) % 384, (j * j * 13) % 307, 2, 1, j % 2 ? '#7aba67' : '#438858');
-  for (const x of [85, 298]) {
+  for (const x of [66, 318]) {
     for (let y = 26; y < 282; y += 4) r(x, y, 3, 3, ink);
     for (const y of [63, 121, 191]) {
       r(x - 10, y, 22, 47, ink);
@@ -62,16 +99,32 @@ function grounds(soccer: boolean) {
       for (let i = 0; i < 8; i++) r(x - 12 + (i % 4) * 7, y - 32 + Math.floor(i / 4) * 6, 4, 4, white);
     }
   }
-  r(103, 21, 178, 262, ink);
-  r(105, 23, 174, 258, soccer ? '#58a147' : '#b96c57');
+  const edge = soccer ? 112 : 91,
+    span = 384 - 2 * edge;
+  r(edge - 9, 22, span + 18, 265, '#36544c');
+  r(edge - 8, 21, span + 16, 262, soccer ? '#58a147' : '#856f69');
   for (let j = 0; j < 12; j++)
-    r(107, 26 + j * 21, 170, 21, j % 2 ? (soccer ? '#81bd52' : '#c37c5f') : soccer ? '#71ad4e' : '#c87f60');
+    r(edge - 6, 26 + j * 21, span + 12, 21, soccer ? (j % 2 ? '#81bd52' : '#71ad4e') : '#a08b83');
+  if (!soccer) {
+    for (let i = 0; i < 1100; i++)
+      r(87 + ((i * 71) % 210), 26 + ((i * 1237) % 252), 1 + (i % 3), 1, i % 3 ? '#61455121' : '#f9dcb02b');
+    for (const x of [112, 272])
+      for (const y of [6, 287]) {
+        r(x - 2, y, 4, 11, ink);
+        r(x - 13, y - 3, 26, 8, ink);
+        for (let j = 0; j < 5; j++) r(x - 11 + j * 5, y - 2, 3, 5, '#be814d');
+      }
+    for (const x of [82, 301])
+      for (const y of [45, 119, 216, 279]) {
+        for (let i = 0; i < 5; i++) r(x + i * 2 - 4, y - (i % 3), 2, 3 + (i % 3), '#54774b');
+      }
+  }
   c.strokeStyle = white;
   c.lineWidth = 2;
-  c.strokeRect(112, 31, 160, 242);
-  r(111, 151, 162, 2, white);
+  c.strokeRect(edge, 31, span, 242);
+  r(edge - 1, 151, span + 2, 2, white);
   c.beginPath();
-  c.arc(192, 152, 23, 0, 2 * Math.PI);
+  c.ellipse(192, 152, 28, 22, 0, 0, 2 * Math.PI);
   c.stroke();
   for (const end of [0, 1]) {
     c.save();
@@ -82,15 +135,14 @@ function grounds(soccer: boolean) {
       c.strokeRect(-34, 0, 68, 16);
       r(-1, 30, 3, 3, white);
     } else {
-      r(-25, 1, 50, 53, '#698d91');
-      c.strokeRect(-25, 0, 50, 54);
+      r(-27, 1, 54, 53, '#977c73');
+      c.strokeRect(-27, 0, 54, 54);
       c.beginPath();
-      c.arc(0, 54, 18, 0, Math.PI * 2);
+      c.ellipse(0, 54, 27, 19, 0, 0, Math.PI * 2);
       c.stroke();
       c.beginPath();
-      c.arc(0, 18, 68, 0, Math.PI);
+      c.ellipse(0, 0, 85, 90, 0, 0, Math.PI);
       c.stroke();
-      for (const x of [-68, 68]) r(x - 1, 1, 2, 18, white);
     }
     c.restore();
   }
@@ -142,6 +194,7 @@ export function sports(
   actorSize = 1,
   rest?: { seat: number; time: number; friend?: AgentInfo },
   say?: (side: number, x: number, y: number) => void,
+  pitch = 1,
 ) {
   c.clearRect(0, 0, 384, 304);
   c.save();
@@ -151,9 +204,9 @@ export function sports(
   c.drawImage(grounds(football), 0, 0);
   c.restore();
   // Keep the seat rows and court clear as the tree crowns sway.
-  for (const x of [24, 55, 329, 360])
+  for (const x of [16, 36, 349, 369])
     for (let y = 12; y <= 340; y += 31) {
-      const tree = propSprite({ kind: x === 24 || x === 360 ? 'pine' : 'tree', x, y, seed: x + y });
+      const tree = propSprite({ kind: x === 16 || x === 369 ? 'pine' : 'tree', x, y, seed: x + y });
       c.save();
       c.translate(x, y);
       c.transform(1, 0, Math.sin(t * 1.7 + x * 0.07 + y * 0.04) * 0.045, 1, 0, 0);
@@ -177,15 +230,15 @@ export function sports(
     r(x - 7, y - 2, 15, 4, '#21233b52');
     c.save();
     c.translate(Math.round(x), Math.round(y - j));
-    c.scale(actorSize, actorSize);
+    c.scale(actorSize, actorSize / pitch);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
   if (rest) {
-    const col = rest.seat % 2 ? 85 : 298,
+    const col = rest.seat % 2 ? 66 : 318,
       row = [89, 147, 217][Math.floor(rest.seat / 2) % 3];
     const f = Math.min(1, rest.time / 1.5, (6 - rest.time) / 1.5);
-    const facing = col === 85 ? 'right' : 'left';
+    const facing = col === 66 ? 'right' : 'left';
     for (const d of [-1, 1]) {
       if (d === 1 && !partner) break;
       const talking = partner && d === speaker(rest.time - 1.5, 1.5);
@@ -196,14 +249,14 @@ export function sports(
         192 + (col - 192) * f,
         282 + (row - 282) * f + (partner ? d * 14 : 0),
         f < 1 ? 'walk' : talking ? 'talk' : 'sit',
-        f < 1 ? ((col === 85) === rest.time < 3 ? 'left' : 'right') : facing,
+        f < 1 ? ((col === 66) === rest.time < 3 ? 'left' : 'right') : facing,
       );
     }
-    r(190, 149, 5, 5, white);
+    hoop(c, 1, football);
     return;
   }
   const cheer = t > 4 && t < 4.6;
-  for (const x of [85, 298])
+  for (const x of [66, 318])
     for (const y of [90, 215])
       actor(undefined, x + y, x, y, cheer ? 'cheer' : 'sit', x < 192 ? 'right' : 'left');
   if (football)
@@ -225,6 +278,14 @@ export function sports(
     t > 4.6 ? 'down' : t > 1.6 && t < 2.8 ? 'right' : 'up',
     jump,
   );
+  if (!football) {
+    const progress = clamp((t - 3.1) / 0.9);
+    const ground = t >= 3.1 && t < 4.6 ? blend(118, 43, t > 4 ? (4.6 - t) / 0.6 : progress) : by + 14;
+    c.fillStyle = '#30213e62';
+    c.beginPath();
+    c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
+    c.fill();
+  }
   c.beginPath();
   c.arc(bx, by, 5, 0, 7);
   c.fillStyle = football ? white : '#ff9236';

@@ -60,25 +60,27 @@ export function conversations(
   width: number,
   height: number,
   enabled: boolean,
+  groundY = scale,
 ) {
   const bubbles: { x: number; y: number; text: string }[] = [];
   function say(site: string, side: number, x: number, y: number) {
     if (!enabled || !side || scale < 0.65 || !chats[site]) return;
-    if (x * scale + ox < 0 || x * scale + ox > width || y * scale + oy < 0 || y * scale + oy > height) return;
+    if (x * scale + ox < 0 || x * scale + ox > width || y * groundY + oy < 0 || y * groundY + oy > height)
+      return;
     const lines = chats[site]();
     bubbles.push({ x, y, text: lines[side < 0 ? 0 : 1] ?? lines[0] });
   }
   function paint() {
     if (!bubbles.length) return;
     c.save();
-    c.scale(1 / scale, 1 / scale);
+    c.scale(1 / scale, 1 / groundY);
     c.font = 'bold 12px system-ui';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const used: { left: number; top: number; right: number }[] = [];
     for (const bubble of bubbles) {
       const x = Math.round(bubble.x * scale),
-        top = Math.round(bubble.y * scale) - 33;
+        top = Math.round(bubble.y * groundY) - 33;
       const w = Math.min(width - 8, Math.ceil(c.measureText(bubble.text).width) + 20);
       if (w < 40 || top + oy < 2) continue;
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));

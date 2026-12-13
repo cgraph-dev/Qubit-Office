@@ -1,3 +1,4 @@
+import { groundPitch } from './projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
@@ -71,7 +72,8 @@ export function coast(
       if (
         [0, 0.5, 1].some(
           (f) =>
-            near(roads, x, y - f * s.ay * k, clearance) || near(rail, x, y - f * s.ay * k, clearance - 12),
+            near(roads, x, y - (f * s.ay * k) / groundPitch, clearance) ||
+            near(rail, x, y - (f * s.ay * k) / groundPitch, clearance - 12),
         )
       )
         return;
@@ -100,7 +102,7 @@ export function coast(
         paint(ctx, t) {
           const drift = wind(x, y, t);
           ctx.save();
-          ctx.transform(K, 0, K * drift, K, X, Y);
+          ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
           ctx.drawImage(crown, -s.ax, -s.ay);
           ctx.restore();
         },
@@ -199,6 +201,34 @@ export function coast(
     }
     c.restore();
   }
+  // Scalloped snowmelt, deepest in the gullies. Draw before streets
+  // and paths so a drift can never obscure a crossing.
+  c.save();
+  for (let i = 830; i < 2014; i += 2) {
+    const y = 145 + Math.cos(i / 25) * 7 + Math.sin(i / 9) * 3;
+    const wash = c.createLinearGradient(0, y - 18, 0, y + 33);
+    wash.addColorStop(0, '#bfdbef00');
+    wash.addColorStop(0.38, '#b4d7e5');
+    wash.addColorStop(0.65, '#8fb9a6');
+    wash.addColorStop(1, '#93b77300');
+    c.fillStyle = wash;
+    c.fillRect(i, y - 18, 2, 51);
+    disc(i, y - 3, 3 + Math.sin(i) * 2, '#d9f0fd88');
+    disc(i, y + 10, 1 + (i % 5), '#d0e6da66');
+  }
+  for (const [x, dir] of [
+    [830, 1],
+    [2014, -1],
+  ]) {
+    const fade = c.createLinearGradient(x - 36 * dir, 0, x + 40 * dir, 0);
+    fade.addColorStop(0, '#77a65d00');
+    fade.addColorStop(0.42, '#8db694');
+    fade.addColorStop(0.58, '#b0cfc3');
+    fade.addColorStop(1, '#d1e8fa00');
+    c.fillStyle = fade;
+    c.fillRect(x - 36 * dir, 0, 76 * dir, 149);
+  }
+  c.restore();
   // Continue the snow field through the join with the upper foothills.
   r(837, 0, 1164, 9, '#c7e4f6');
   for (let i = 0; i < 96; i++) {
@@ -280,6 +310,14 @@ export function coast(
     prop('flowers', x + 12, 640, 0.42);
   }
   highlands(c);
+  // Clumps on the scree, with a clear band along the hiking trail.
+  for (const centre of [1007, 1218, 1294, 1342]) {
+    for (let k = 0; k < 8; k++) {
+      const x = centre + ((k * 17) % 47) - 22,
+        y = 103 + ((k * 11) % 16);
+      if (x < 1043 || x > 1203) prop('pine', x, y, 0.38 + (k % 4) * 0.08);
+    }
+  }
   spring(c);
   for (let row = 0; row < 780; row += 11)
     for (let col = rand(14); col < cityWidth; col += 14) {

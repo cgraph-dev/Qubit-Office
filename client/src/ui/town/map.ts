@@ -1,3 +1,4 @@
+import { groundPitch } from './projection';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
@@ -157,6 +158,10 @@ export function cityMap(
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = 1;
+  // Parallel projection: foreshorten north/south ground distances only.
+  // Keep the feet on their map cell and vertical sprites at full height.
+  const pitch = classic ? 1 : groundPitch;
+  let groundY = 1;
   const follow = document.createElement('select');
   follow.className = 'town-follow';
   follow.setAttribute('aria-label', tr('Seguir'));
@@ -188,11 +193,14 @@ export function cityMap(
             ? { x: 3940, y: 1610, w: 1024, h: 732 }
             : !classic && id === 'port'
               ? { x: 314, y: 1516, w: 650, h: 438 }
-              : { x, y: y - h / 2, w: w + 96, h: h + 96 };
+              : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 };
         const viewH = map.clientHeight - tools.offsetHeight - 6;
         if (viewH > 0 && map.clientWidth > 0) {
-          const fit = Math.min(map.clientWidth / extentW, viewH / extentH);
-          zoom = Math.max(1, Math.min(zoom, map.clientWidth / arrival.w / fit, viewH / arrival.h / fit));
+          const fit = Math.min(map.clientWidth / extentW, viewH / (extentH * pitch));
+          zoom = Math.max(
+            1,
+            Math.min(zoom, map.clientWidth / arrival.w / fit, viewH / (arrival.h * pitch) / fit),
+          );
         }
         cx = arrival.x;
         cy = arrival.y;
@@ -271,7 +279,7 @@ export function cityMap(
     const w = map.clientWidth,
       h = map.clientHeight - tools.offsetHeight - 6;
     if (w <= 0 || h <= 0) return;
-    const fitScale = Math.min(w / extentW, h / extentH);
+    const fitScale = Math.min(w / extentW, h / (extentH * pitch));
     if (frameTower) {
       frameTower = false;
       zoom = Math.min(48, Math.max(1, 2.4 / fitScale));
@@ -279,11 +287,12 @@ export function cityMap(
       cy = homeY - Math.min(lots.tower[3] / 4, h / (6 * zoom * fitScale));
     }
     scale = fitScale * zoom;
+    groundY = scale * pitch;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
     cx = (extentW * scale <= w ? extentW / 2 : clamp(cx + left, w / scale, extentW)) - left;
-    cy = (extentH * scale <= h ? extentH / 2 : clamp(cy + top, h / scale, extentH)) - top;
+    cy = (extentH * groundY <= h ? extentH / 2 : clamp(cy + top, h / groundY, extentH)) - top;
     ox = w / 2 - cx * scale;
-    oy = h / 2 - cy * scale;
+    oy = h / 2 - cy * groundY;
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
     // Paint the outer islands once per viewport. The zoomed town covers this layer.
@@ -297,7 +306,7 @@ export function cityMap(
     }
     Object.assign(world.style, {
       width: width * scale + 'px',
-      height: height * scale + 'px',
+      height: height * groundY + 'px',
       transform: 'translate(' + ox + 'px,' + oy + 'px)',
     });
     world.classList.toggle('close-up', scale >= 0.78);
@@ -312,12 +321,12 @@ export function cityMap(
         width: w + 'px',
         height: h + 'px',
       });
-      c.setTransform(scale, 0, 0, scale, ox, oy);
+      c.setTransform(scale, 0, 0, groundY, ox, oy);
     }
   }
   function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2) {
     const px = (x - ox) / scale,
-      py = (y - oy) / scale;
+      py = (y - oy) / groundY;
     const old = zoom;
     if (zoom * f <= 1) follow.value = '';
     zoom = Math.max(1, Math.min(48, zoom * f));
@@ -338,7 +347,10 @@ export function cityMap(
     cy = y;
     zoom = Math.min(
       48,
-      Math.max(1, (classic ? 2 : 5.2) / Math.min(map.clientWidth / extentW, map.clientHeight / extentH)),
+      Math.max(
+        1,
+        (classic ? 2 : 5.2) / Math.min(map.clientWidth / extentW, map.clientHeight / (extentH * pitch)),
+      ),
     );
     camera();
   }
@@ -486,7 +498,10 @@ export function cityMap(
       const w = map.clientWidth,
         h = map.clientHeight - tools.offsetHeight - 6;
       if (w <= 0 || h <= 0) return;
-      zoom = Math.min(48, Math.max(1, Math.min(w / 550, h / 340) / Math.min(w / extentW, h / extentH)));
+      zoom = Math.min(
+        48,
+        Math.max(1, Math.min(w / 550, h / 340) / Math.min(w / extentW, h / (extentH * pitch))),
+      );
       camera();
     }).dataset.ridge = '';
   const ro = new ResizeObserver(camera);
@@ -543,7 +558,7 @@ export function cityMap(
       follow.value = '';
       map.setPointerCapture(e.pointerId);
       cx = drag.cx - dx / scale;
-      cy = drag.cy - dy / scale;
+      cy = drag.cy - dy / groundY;
       camera();
     }
   };
@@ -605,7 +620,7 @@ export function cityMap(
   function pulseAt(x: number, y: number) {
     if (quiet.checked) return;
     const rect = world.getBoundingClientRect();
-    cityPulse(canvas, rect.left + x * scale, rect.top + y * scale);
+    cityPulse(canvas, rect.left + x * scale, rect.top + y * groundY);
   }
   function go(x: number, y: number) {
     follow.value = '';
@@ -627,7 +642,7 @@ export function cityMap(
       if (e.target !== canvas && (scale < 1.5 || !e.detail)) return;
       const bounds = world.getBoundingClientRect();
       const x = (e.clientX - bounds.left) / scale,
-        y = (e.clientY - bounds.top) / scale;
+        y = (e.clientY - bounds.top) / groundY;
       for (const [id, a] of crowd) {
         const spot = a.seated ? a.reservation : undefined;
         const local = localPosition(a);
@@ -637,7 +652,7 @@ export function cityMap(
           !a.inside &&
           Math.abs(u - x) < (spot ? 8 : 11 * streetScale) &&
           y < v &&
-          y > v - (spot ? 24 : 30 * streetScale) &&
+          y > v - (spot ? 24 : 30 * streetScale) / pitch &&
           ctx.agent(id)?.status === 'idle'
         ) {
           e.stopPropagation();
@@ -745,10 +760,10 @@ export function cityMap(
       b = map.clientHeight - tools.offsetHeight - 6;
     if (a <= 0 || b <= 0) return;
     frameTower = false;
-    const fit = Math.min(a / extentW, b / extentH);
+    const fit = Math.min(a / extentW, b / (extentH * pitch));
     zoom = Math.max(1, Math.min(48, a / (w + 120) / fit, b / (h + 104) / fit, 3.8 / fit));
     cx = x;
-    cy = y - h / 2 + 12;
+    cy = y - h / (2 * pitch) + 10;
     camera();
   }
   function planRide(p: ReturnType<typeof walker>, service: Journey['service']): Journey {
@@ -811,7 +826,7 @@ export function cityMap(
     dirty = false;
     c.save();
     if (!classic) {
-      c.clearRect(-ox / scale, -oy / scale, canvas.width / scale, canvas.height / scale);
+      c.clearRect(-ox / scale, -oy / groundY, canvas.width / scale, canvas.height / groundY);
     }
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, [me, ...people.values(), ...crowd.values()]);
     terrain(c, clock);
@@ -919,6 +934,7 @@ export function cityMap(
       classic ? map.clientWidth : canvas.width,
       classic ? map.clientHeight : canvas.height,
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
+      groundY,
     );
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
@@ -977,8 +993,8 @@ export function cityMap(
         !classic &&
         (ox + (x + w / 2) * scale < 0 ||
           ox + (x - w / 2) * scale > canvas.width ||
-          oy + y * scale < 0 ||
-          oy + (y - h) * scale > canvas.height)
+          oy + y * groundY < 0 ||
+          oy + (y - h) * groundY > canvas.height)
       )
         continue;
       const turn = game?.partner ? speaker(clock - game.start) : 0;
@@ -1001,7 +1017,7 @@ export function cityMap(
               Math.min(h - row - 1, 7.6),
             );
           }
-        c.scale(streetScale, streetScale);
+        c.scale(streetScale, streetScale / pitch);
         rally(
           c,
           clock * 1000,
@@ -1025,7 +1041,7 @@ export function cityMap(
           game ? clock - game.start : (clock + x) % 8,
           game ? idle.get(game.id) : undefined,
           !classic,
-          [(streetScale * 384) / w, (streetScale * 224) / h],
+          [(streetScale * 384) / w, (streetScale * 224) / (h * pitch)],
           rest,
           game?.partner ? idle.get(game.partner) : undefined,
           (side, u, v) =>
@@ -1049,6 +1065,7 @@ export function cityMap(
             x + ((u - 192) * h) / field.height,
             y - h + (v * h) / field.height - 29 * streetScale,
           ),
+        pitch,
       );
       c.save();
       c.imageSmoothingEnabled = true;
@@ -1078,8 +1095,8 @@ export function cityMap(
           layer.x !== undefined &&
           (ox + (layer.x + 60) * scale < 0 ||
             ox + (layer.x - 60) * scale > canvas.width ||
-            oy + (layer.y + 20) * scale < 0 ||
-            oy + (layer.y - 100) * scale > canvas.height)
+            oy + (layer.y + 20) * groundY < 0 ||
+            oy + (layer.y - 100) * groundY > canvas.height)
         )
           continue;
         layer.paint(c, clock, openings, ambient.night);
@@ -1295,7 +1312,7 @@ export function cityMap(
       {
         const size = streetScale;
         c.translate(x, y);
-        c.scale(size, size);
+        c.scale(size, size / pitch);
         c.translate(-x, -y);
         c.imageSmoothingEnabled = scale < 2;
       }
@@ -1330,7 +1347,7 @@ export function cityMap(
         const text = mode ? a.name + ' · ' + mode : a.name;
         const width = Math.min(160, c.measureText(text).width + 8);
         const labelX = x / shrink + (chatting ? spot.side * Math.max(0, width / 2 - 7) : 0);
-        const anchor = (y - 27) / shrink - 12;
+        const anchor = (y * pitch - 27) / shrink - 12;
         let labelY = anchor;
         while (
           labelY > anchor - 64 &&
@@ -1357,7 +1374,7 @@ export function cityMap(
     // Names sit above foreground props and stack when walkers meet at a doorway.
     c.save();
     const labelScale = Math.min(1, 1.25 / (streetScale * scale));
-    c.scale(labelScale, labelScale);
+    c.scale(labelScale, labelScale / pitch);
     c.font = 'bold 11px system-ui';
     c.textAlign = 'center';
     for (const box of captions) {

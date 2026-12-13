@@ -24,7 +24,7 @@ const doors: Record<string, [number, number, number, number]> = {
   hall: [532, 260, 112, 101],
   hotel: [652, 260, 110, 105],
   police: [996, 284, 120, 75],
-  hospital: [824, 268, 140, 122],
+  hospital: [824, 268, 140, 126],
   theatre: [256, 252, 183, 101],
   station: [108, 292, 100, 65],
   cafe: [372, 448, 65, 98],
@@ -32,9 +32,9 @@ const doors: Record<string, [number, number, number, number]> = {
   football: [636, 116, 86, 76],
   school: [556, 108, 74, 74],
   cinema: [2216, 324, 104, 134],
-  vice: [1664, 732, 152, 110],
+  vice: [1664, 732, 162, 116],
   island: [2016, 944, 288, 150],
-  airport: [1732, 136, 544, 132],
+  airport: [1696, 136, 632, 134],
   base: [1904, 332, 158, 146],
   trailers: [1712, 332, 156, 142],
   borough: [1712, 552, 156, 164],
@@ -57,7 +57,7 @@ const doors: Record<string, [number, number, number, number]> = {
   pool: [232, 396, 90, 50],
   zoo: [120, 460, 124, 92],
   forest: [92, 196, 136, 158],
-  farm: [1464, 372, 206, 132],
+  farm: [1464, 372, 212, 140],
   castle: [1160, 356, 84, 98],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 468, 84, 76],
@@ -66,8 +66,8 @@ const doors: Record<string, [number, number, number, number]> = {
   marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
   depot: [148, 620, 222, 102],
-  prison: [1072, 712, 128, 84],
-  fire: [1216, 712, 128, 84],
+  prison: [1072, 712, 136, 86],
+  fire: [1216, 712, 136, 86],
 };
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
@@ -300,7 +300,7 @@ street(1100, 576, 1100, 624, 1184, 624);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
 // East bank. Keep the two sidewalks separate except at marked crossings.
 street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
-street(1712, 188, 1712, 148, 1732, 148, 1732, 136);
+street(1712, 188, 1712, 148, 1696, 148, 1696, 136);
 street(1628, 236, 1628, 344, 1932, 344);
 street(1904, 332, 1904, 344);
 street(1712, 332, 1712, 344);
@@ -317,7 +317,7 @@ street(1752, 740, 1664, 740, 1664, 732);
 // Both sides of the boulevard have a continuous walk, with marked crossings at the ends.
 street(1932, 344, 2260, 344, 2260, 576, 1904, 576);
 street(1752, 148, 2016, 148, 2148, 148, 2260, 148);
-street(1732, 148, 1752, 148);
+street(1712, 148, 1752, 148);
 street(2032, 344, 2020, 344, 2020, 148);
 street(2260, 344, 2260, 148);
 

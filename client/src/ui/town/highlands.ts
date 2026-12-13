@@ -13,13 +13,10 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
     [1037, 86, 0.79],
     [1171, 84, 0.76],
     [1246, 98, 1],
-    [1335, 85, 0.88],
+    [1318, 85, 0.95],
     [1206, 111, 0.63],
     [1293, 110, 0.7],
-    [1360, 115, 0.5],
-    // Step down to the western airport apron at x=1460.
-    [1400, 96, 0.92],
-    [1428, 113, 0.48],
+    [1346, 113, 0.5],
   ]) {
     c.save();
     c.translate(x, y);
@@ -31,6 +28,9 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
       c.ellipse(4, -1, 66 - i * 4, 10 - i * 1.6, 0, 0, Math.PI * 2);
       c.fill();
     }
+    // A long cold shadow, split ridge and scattered snow shelves give
+    // adjacent peaks different profiles even under the same lighting.
+    face('#47609036', -37, -6, 9, -33, 81, 3, 47, 9, -16, 6);
     face('#344461', -60, 0, -37, -54, -27, -58, -4, -93, 16, -69, 24, -45, 37, -40, 59, 0);
     face('#7d91b4', -57, -1, -35, -51, -25, -56, -4, -90, 8, -49, -10, -2);
     face('#526587', -4, -90, 14, -66, 22, -43, 36, -37, 55, -1, 26, -8, 4, -45);
@@ -58,6 +58,12 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
       -54,
     );
     face('#a6c8ea', -4, -89, 14, -67, 23, -43, 8, -55, 5, -45);
+    face('#a6b9d1', -53, -4, -27, -51, -20, -41, -30, -24, -34, -9);
+    face('#556b8c', -28, -48, -19, -42, -16, -31, -32, -17, -24, -29);
+    face('#364967', 3, -46, 24, -28, 30, -15, 43, -9, 12, -9);
+    face('#bccfe0', -14, -32, -8, -51, -2, -44, -6, -37, -2, -19, -8, -22, -12, -12);
+    face('#90afcc', 22, -37, 32, -32, 45, -14, 31, -24, 24, -22);
+    face('#fffcdf', -26, -57, -4, -91, -9, -69, -12, -73, -17, -60, -20, -62, -25, -51);
     // Broken strata follow the slope. The shaded face carries the longest seams.
     for (let i = 0; i < 32; i++) {
       const side = i % 2 ? 1 : -1,
@@ -88,6 +94,11 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
       const u = -39 + j * 7,
         v = -18 - 18 * Math.sin(j * 3.8) ** 2;
       face('#d2f2ff79', u, v, u + 4, v - 10, u + 5, v - 3);
+    }
+    for (let i = 0; i < 26; i++) {
+      const u = -46 + i * 3.6;
+      const v = -3 - Math.sin(i * 5 + x) * 3;
+      face('#8db6ce77', u, v, u + 4, v - 1, u + 9, v + 0.5, u + 2, v + 0.5);
     }
     c.restore();
   }

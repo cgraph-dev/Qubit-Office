@@ -113,6 +113,59 @@ function terminal(c: C) {
     box(x - 9, 48, 19, 26, '#686d79');
     box(x, 48, 1, 26, '#feda70');
   }
+  // Three stands face the runway, connected by a striped service lane.
+  for (let i = 0; i < 3; i++) {
+    const u = 213 + 98 * i;
+    box(u - 31, 52, 62, 1, '#e6d695');
+    for (const d of [-1, 1]) box(u + 31 * d, 52, 1, 13, '#e6d695');
+    box(u - 1, 49, 2, 13, '#e6d695');
+    panel(u - 30, 55, 12, 8, ink);
+    sign(u - 24, 61, String(i + 1).padStart(2, '0'), 5);
+    if (i === 1) continue;
+    c.save();
+    c.translate(u, 60);
+    shape('#53627988', -14, 4, 0, -6, 17, 5, 4, 5, 5, 9, -2, 9, -2, 4);
+    shape(
+      '#e6eef0',
+      -16,
+      2,
+      -2,
+      -4,
+      -1,
+      -10,
+      1,
+      -11,
+      2,
+      -9,
+      2,
+      -4,
+      16,
+      2,
+      16,
+      4,
+      2,
+      1,
+      1,
+      6,
+      6,
+      8,
+      6,
+      9,
+      -6,
+      9,
+      -6,
+      8,
+      -1,
+      6,
+      -2,
+      1,
+      -16,
+      4,
+    );
+    box(-1, -8, 3, 2, '#365675');
+    box(-1, 4, 2, 5, i ? '#277e9e' : '#d64c4c');
+    c.restore();
+  }
   // Freight bays with retracting doors and a marked baggage tractor lane.
   for (const x of [7, 54]) {
     panel(x, 86, 43, 29, '#b7c8ce');
@@ -647,6 +700,18 @@ function motion(c: C, id: string, t: number) {
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 46, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
+    const shuttle = 254 + 56 * Math.sin(t * 0.55);
+    panel(shuttle - 7, 57, 15, 7, '#f3d37e');
+    box(shuttle - 5, 58, 11, 2, '#377995');
+    for (const d of [-5, 4]) box(shuttle + d, 63, 3, 2, ink);
+    // Sweeping radar arm and a flexible windsock above the observation deck.
+    const tip = 144 + Math.sin(t * 2.7) * 11;
+    box(144, 51, 1, 6, ink);
+    box(144, 51, tip - 144, 2, '#f9fcff');
+    box(tip, 50, 2, 2, Math.cos(t * 2.7) > 0 ? '#ff7850' : '#ffc992');
+    box(509, 51, 1, 17, ink);
+    for (let j = 0; j < 12; j++)
+      box(510 + j, 51 + j * 0.25 + Math.sin(t * 3 + j * 0.37), 1, 5 - j * 0.2, j % 6 < 3 ? ivory : '#ed6234');
     const tug = 60 - 43 * Math.cos(t * 0.55);
     panel(tug - 7, 118, 14, 6, '#fec664');
     panel(tug - 4, 115, 8, 5, '#65b4ce');

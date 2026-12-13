@@ -803,3 +803,25 @@
   width: 100%;
   margin: 4px 0;
 }
+
+/* The marker is separate from the text so glints never move hit targets. */
+.town-terrain button[data-place] span::before {
+  content: '';
+  display: inline-block;
+  margin-right: .55em;
+  width: .44em;
+  height: .44em;
+  vertical-align: .13em;
+  rotate: 45deg;
+  background: #ffe295;
+  border: 1px solid #553440;
+  box-shadow: inset 1px 1px #fff8cc, 1px 1px #382037;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .town:not(:has(.town-reduce:checked)) .town-terrain button[data-place]:is(:hover,:focus-visible,[data-outside],[data-visitor]) span::before {
+    animation: town-beacon 2.2s ease-in-out infinite;
+  }
+}
+@keyframes town-beacon {
+  50% { translate: 0 -2px; background: #70f4da; box-shadow: 0 0 5px #46dbc1; }
+}
