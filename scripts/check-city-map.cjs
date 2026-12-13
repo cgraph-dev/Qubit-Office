@@ -9,6 +9,7 @@ const { chromium } = require('playwright-core');
       [390, 844],
       [844, 390],
     ]) {
+      if (process.env.CITY_WIDTH && Number(process.env.CITY_WIDTH) !== width) continue;
       const p = await b.newPage({ viewport: { width, height } });
       p.setDefaultTimeout(6500);
       const errors = [];
@@ -58,6 +59,8 @@ const { chromium } = require('playwright-core');
       await p.waitForTimeout(420);
       console.log(width, await map.boundingBox());
       assert.equal(await sites.count(), 49);
+      // The first frame centres HQ. Fit all lots before checking click targets.
+      await map.locator('.town-tools button').nth(2).click();
       const directory = d.locator('.town-destinations');
       assert.equal(await directory.locator('option').count(), 50);
       await directory.selectOption('cave');
@@ -69,7 +72,7 @@ const { chromium } = require('playwright-core');
         let place = sites.nth(i),
           name = await place.textContent(),
           box = await place.boundingBox();
-        assert(box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width);
+        assert(box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width, name + JSON.stringify(box));
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         const id = await place.getAttribute('data-place');
@@ -136,6 +139,13 @@ const { chromium } = require('playwright-core');
         await quiet.uncheck();
         await d.locator('[data-offices]').click();
         {
+          const native = d.locator('canvas.town-native');
+          await native.waitFor();
+          assert.equal(await native.getAttribute('aria-label'), name);
+          assert(Number(await native.getAttribute('data-rooms')) > 0);
+          await d.locator('[data-desks]').click();
+          await d.locator('.town-desk-ui').waitFor();
+          await d.locator('.town-desk-ui > button').first().click();
           await d.locator('.town-work').waitFor();
           assert.equal(await d.locator('.town-work strong').textContent(), name);
           const desk = d.locator('.town-desk-ui');
@@ -148,6 +158,8 @@ const { chromium } = require('playwright-core');
           }
           if (id === 'hotel') {
             const room = d.locator('.town-room canvas');
+            // Default street scale deliberately overflows a phone. Fit before aiming at the far chair.
+            await d.locator('.town-room .room-zoom button').last().click();
             const r = await room.boundingBox();
             const k = Math.min(r.width / 384, r.height / 336);
             const clickAt = (x, y) =>

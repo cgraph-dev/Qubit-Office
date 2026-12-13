@@ -97,6 +97,34 @@ function newSim(): Sim {
 }
 
 describe('simulação do escritório', () => {
+  it('builds a venue project on arrival, seats both guests and dismantles it after the last departure', () => {
+    const sim = new Sim(art, () => ({ ...DEFAULT_WORLD_OPTIONS, liveliness: 'calm' }), null,
+      { visit: true, venue: true, cars: false });
+    const clock = { now: T0 };
+    const reception = room('venue/cafe', 0);
+    const offices = [reception, room('/client', 1)];
+    const visitors = [agent('first', '/client', 'idle'), agent('second', '/client', 'idle')];
+    sim.applySnapshot(snap([reception], []), clock.now);
+    sim.applySnapshot(snap(offices, visitors, 2), clock.now);
+    expect(sim.rooms.get('/client')?.phase).toBe('building');
+    const seated = new Set<string>();
+    run(sim, clock, 24, () => {
+      for (const guest of sim.people()) {
+        if (guest.homeSpot && guest.atSpot === guest.homeSpot) seated.add(guest.homeSpot);
+      }
+      return seated.size === 2;
+    });
+    expect(sim.rooms.get('/client')?.phase).toBe('ready');
+    expect(seated.size).toBe(2);
+    sim.applySnapshot(snap(offices, visitors.slice(1), 3), clock.now);
+    expect([...sim.people()].map(c => c.id)).toEqual(['second']);
+    expect(sim.rooms.get('/client')?.listed).toBe(true);
+    sim.applySnapshot(snap([reception], [], 4), clock.now);
+    expect([...sim.people()]).toHaveLength(0);
+    run(sim, clock, 80, () => !sim.rooms.has('/client'));
+    expect([...sim.rooms.keys()]).toEqual(['venue/cafe']);
+  });
+
   it('reserves one place per visitor and releases the desk on return to work', () => {
     const sim = newSim();
     const clock = { now: T0 };
@@ -104,18 +132,18 @@ describe('simulação do escritório', () => {
     sim.applySnapshot(snap([room('/a', 0)], people), T0);
     run(sim, clock, 0.6);
     const b = sim.chars.get('b')!;
-    b.queue.push({t:'act', pose:'sit', held:'none', ms:2000});
-    const ids = new Set(people.map(a => a.id));
+    b.queue.push({ t: 'act', pose: 'sit', held: 'none', ms: 2000 });
+    const ids = new Set(people.map((a) => a.id));
     expect([...sim.townVisitors(ids)]).toEqual(['a']);
     expect([...sim.people()].map(c => c.id)).not.toContain('a');
     expect(sim.social.canJoin(sim.chars.get('a')!, clock.now)).toBe(false);
     run(sim, clock, 0.8);
     expect(sim.person('a')).toBeUndefined();
-    sim.applySnapshot(snap([room('/a', 0)], [agent('a','/a','working'), ...people.slice(1)],2),clock.now);
-    run(sim,clock,0.5);
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'working'), ...people.slice(1)], 2), clock.now);
+    run(sim, clock, 0.5);
     expect(sim.person('a')?.pose).toBe('type');
     expect(sim.townVisitors(ids).size).toBe(0);
-    run(sim,clock,2);
+    run(sim, clock, 2);
     expect(sim.townVisitors(ids).has('b')).toBe(true);
     sim.townVisitors(new Set());
     expect(sim.person('b')).toBe(b);

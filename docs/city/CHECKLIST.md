@@ -2,6 +2,7 @@
 
 ## Presence and project rooms
 
+- [x] Run 219 focused tests, type checking, client build and localization checks. Exercise navigation at 1440×900, 390×844 and 844×390. Check separate desks and final room cleanup in simulation and custom room isolation in the browser.
 - [x] Check every pair of doors in both walking grids, reserve separate arrival positions and exclude people already working or socializing at HQ.
 - [x] Offer the original Office room builder inside venues. In the seeded browser demo, follow the trailer park visitor through entry, automatic project creation and departure without leaving the interior.
 - [x] Exercise the 48 venue entries, the 91 activity buttons and the three adult advisories in the browser. The simulation requires an explicit visit for those locations.
