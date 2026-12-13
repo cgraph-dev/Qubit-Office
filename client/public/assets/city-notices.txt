@@ -136,7 +136,7 @@ https://github.com/finktheartist/sakuga-vfx/blob/7528b254aad27dbb60273ad37961457
 MIT. Adapted dust and word accents to the stack of localized Office notices.
 
 PixelFX (MIT, revision 5294518ce7c72e48b6100a744596e0acf57f2826 above)
-Bundled unchanged with core into vendor/portal.js for local canvas playback:
+Bundled with core into vendor/portal.js for local canvas playback. Weather adapted for city scale, removing demo backgrounds and reducing particle counts and sizes.
 src/fx/weather/{rain,snow,fireflies,falling-leaves}.js
 src/fx/critters/{bat,slime,butterfly,fish-school}.js
 src/fx/impacts/{hit-spark,shield-block}.js and src/fx/holy/heal.js

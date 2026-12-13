@@ -1794,121 +1794,6 @@ function glow(q, B2, x, y, r, c, k) {
     }
   }
 }
-var OUT2 = { c: 0, a: 1, b: 0, l: 0, k: 0 };
-function pass(p, meta13, y0, y1, fn) {
-  const B2 = box(meta13), o = OUT2;
-  y0 = Math.max(B2.y0, Math.floor(y0));
-  y1 = Math.min(B2.y1 - 1, Math.ceil(y1));
-  if (y0 > y1) return;
-  if (p.sn !== 0) {
-    const q = clip(p, meta13);
-    for (let y = y0; y <= y1; y++)
-      for (let x = B2.x0; x < B2.x1; x++) {
-        o.c = 0;
-        o.a = 1;
-        o.b = 0;
-        o.l = 0;
-        o.k = 0;
-        fn(x + 0.5, y + 0.5, o);
-        if (o.c) o.b ? q.blend(x, y, o.c, o.a) : q.dot(x, y, o.c, o.a);
-        if (o.k > 0) q.light(x, y, o.l || o.c, o.k);
-      }
-    return;
-  }
-  const C = p.C, L = p.L, W = p.w, fade = p.fade, lk = p.lightK * fade, fx = p.fx, tx = p.tx;
-  for (let y = y0; y <= y1; y++) {
-    const sy = Math.floor(p.ty + y + 0.5), ry = sy - p.oy;
-    if (ry < 0 || ry >= p.h) continue;
-    const row = ry * W, by = (sy & 3) << 2;
-    let sxf = tx + (B2.x0 + 0.5) * fx;
-    for (let x = B2.x0; x < B2.x1; x++, sxf += fx) {
-      const sx = Math.floor(sxf), rx = sx - p.ox;
-      if (rx < 0 || rx >= W) continue;
-      o.c = 0;
-      o.a = 1;
-      o.b = 0;
-      o.l = 0;
-      o.k = 0;
-      fn(x + 0.5, y + 0.5, o);
-      const i = row + rx;
-      if (o.c) {
-        const a = o.a * fade;
-        if (o.b) {
-          if (a > 4e-3) {
-            const d = C[i], da = (d >>> 24) / 255, oa = a + da * (1 - a), k = a / oa, j = 1 - k, c = o.c;
-            const r = (c & 255) * k + (d & 255) * j & 255, g = (c >>> 8 & 255) * k + (d >>> 8 & 255) * j & 255;
-            const b = (c >>> 16 & 255) * k + (d >>> 16 & 255) * j & 255;
-            C[i] = (oa * 255 & 255) << 24 | b << 16 | g << 8 | r;
-          }
-        } else if (a >= 1 || a > BAYER3[by | sx & 3]) C[i] = o.c;
-      }
-      if (o.k > 0) {
-        const k = o.k * lk;
-        if (k > 4e-3) {
-          const c = o.l || o.c, d = L[i];
-          const r = Math.min(255, (d & 255) + (c & 255) * k) | 0, g = Math.min(255, (d >>> 8 & 255) + (c >>> 8 & 255) * k) | 0;
-          const b = Math.min(255, (d >>> 16 & 255) + (c >>> 16 & 255) * k) | 0;
-          L[i] = 255 << 24 | b << 16 | g << 8 | r;
-        }
-      }
-    }
-  }
-}
-var ROW = { w: 0, c: null, a: null, b: null, l: null, k: null };
-function rows(p, meta13, y0, y1, fn) {
-  const B2 = box(meta13), w = B2.w, R = ROW;
-  if (R.w !== w) Object.assign(R, { w, c: new Uint32Array(w), a: new Float32Array(w), b: new Uint8Array(w), l: new Uint32Array(w), k: new Float32Array(w) });
-  y0 = Math.max(B2.y0, Math.floor(y0));
-  y1 = Math.min(B2.y1 - 1, Math.ceil(y1));
-  const rot = p.sn !== 0, q = rot ? clip(p, meta13) : null;
-  const C = p.C, L = p.L, W = p.w, fade = p.fade, lk = p.lightK * fade, fx = p.fx;
-  for (let y = y0; y <= y1; y++) {
-    R.c.fill(0);
-    R.k.fill(0);
-    R.a.fill(1);
-    R.b.fill(0);
-    fn(y + 0.5, R);
-    if (rot) {
-      for (let i = 0; i < w; i++) {
-        if (R.c[i]) R.b[i] ? q.blend(B2.x0 + i, y, R.c[i], R.a[i]) : q.dot(B2.x0 + i, y, R.c[i], R.a[i]);
-        if (R.k[i] > 0) q.light(B2.x0 + i, y, R.l[i] || R.c[i], R.k[i]);
-      }
-      continue;
-    }
-    const sy = Math.floor(p.ty + y + 0.5), ry = sy - p.oy;
-    if (ry < 0 || ry >= p.h) continue;
-    const row = ry * W, by = (sy & 3) << 2;
-    let sxf = p.tx + (B2.x0 + 0.5) * fx;
-    for (let i = 0; i < w; i++, sxf += fx) {
-      const c = R.c[i], kk = R.k[i];
-      if (!c && !(kk > 0)) continue;
-      const sx = Math.floor(sxf), rx = sx - p.ox;
-      if (rx < 0 || rx >= W) continue;
-      const j = row + rx;
-      if (c) {
-        const a = R.a[i] * fade;
-        if (R.b[i]) {
-          if (a > 4e-3) {
-            const d = C[j], da = (d >>> 24) / 255, oa = a + da * (1 - a), k = a / oa, m = 1 - k;
-            const r = (c & 255) * k + (d & 255) * m & 255, g = (c >>> 8 & 255) * k + (d >>> 8 & 255) * m & 255;
-            const b = (c >>> 16 & 255) * k + (d >>> 16 & 255) * m & 255;
-            C[j] = (oa * 255 & 255) << 24 | b << 16 | g << 8 | r;
-          }
-        } else if (a >= 1 || a > BAYER3[by | sx & 3]) C[j] = c;
-      }
-      if (kk > 0) {
-        const k = kk * lk;
-        if (k > 4e-3) {
-          const lc = R.l[i] || c, d = L[j];
-          const r = Math.min(255, (d & 255) + (lc & 255) * k) | 0, g = Math.min(255, (d >>> 8 & 255) + (lc >>> 8 & 255) * k) | 0;
-          const b = Math.min(255, (d >>> 16 & 255) + (lc >>> 16 & 255) * k) | 0;
-          L[j] = 255 << 24 | b << 16 | g << 8 | r;
-        }
-      }
-    }
-  }
-}
-var bayer2 = (x, y) => BAYER3[(Math.floor(y) & 3) << 2 | Math.floor(x) & 3];
 var FIELDS = /* @__PURE__ */ new Map();
 function field(seed, w = 256, h = 128, cells = [4, 8, 16, 32]) {
   const key = `${seed}|${w}|${h}|${cells}`;
@@ -1978,7 +1863,7 @@ var meta2 = {
   bg: "sky",
   options: {
     palette: ["#0e1322", "#1a2440", "#283a5e", "#3a5482", "#5674a8", "#84a6d6", "#c0dcf8", "#f2f8ff"],
-    density: 1,
+    density: 0.18,
     seed: 4
   }
 };
@@ -2002,20 +1887,9 @@ var poolAt = (P2, x, y) => P2.find((p) => x >= p.x0 + 2 && x <= p.x1 - 2 && Math
 function drawBack2(p, t, o) {
   t = Math.round(t * 3e4) / 3e4;
   const q = clip(p, meta2), S = o.seed, C = fit(o.palette, 8), P2 = pools(S);
-  const haze = mix(C[0], C[1], 0.6);
-  pass(p, meta2, -170, -0.5, (x, y, out) => {
-    out.c = haze;
-    out.a = 0.3 + 0.26 * smooth(-170, 0, y);
-    out.b = 1;
-  });
-  floor2(q, t, S, C, P2);
   for (let L = 0; L < 3; L++) layer(q, t, S, C, P2, L, o.density);
-  mist(p, t, S, C);
 }
-function draw2(p, t, o) {
-  t = Math.round(t * 3e4) / 3e4;
-  const q = clip(p, meta2), S = o.seed, C = fit(o.palette, 8), P2 = pools(S);
-  layer(q, t, S, C, P2, 3, o.density);
+function draw2() {
 }
 function layer(q, t, S, C, P2, L, density) {
   const Ly = LAYERS[L], sd = S * 11 + L, [c0, c1, c2] = Ly.col.map((i) => C[i]), len2 = Ly.len;
@@ -2060,46 +1934,6 @@ function rings(q, x, pool, age, C) {
       }
   }
 }
-function floor2(q, t, S, C, P2) {
-  pass(q, meta2, 0, 9.5, (x, y, out) => {
-    if (y < 1) return void (out.c = C[4], out.l = C[5], out.k = 0.08);
-    if (y < 2) return void (out.c = C[1]);
-    out.c = C[0];
-    out.a = 0.55;
-    out.b = 1;
-    for (const p of P2)
-      if (x >= p.x0 && x < p.x1 && Math.floor(y) === p.y) {
-        const edge = x < p.x0 + 2 || x >= p.x1 - 2;
-        out.c = edge ? C[3] : C[4];
-        out.a = 1;
-        out.b = 0;
-        out.l = C[5];
-        out.k = 0.06;
-      }
-  });
-  P2.forEach((p, i) => {
-    const gx = Math.round(p.x0 + 3 + (p.x1 - p.x0 - 6) * (0.5 + 0.5 * Math.sin(Math.PI * 2 * t / D2 + i * 1.9)));
-    q.px(gx, p.y, C[6]);
-    q.glow(gx, p.y, 4, C[5], 0.2);
-  });
-}
-function mist(p, t, S, C) {
-  const M2 = field(S + 9, 256, 128, [4, 8, 16, 32]), drift2 = 256 * t / D2, crest = mix(C[4], C[5], 0.5);
-  const dens = (x, y) => {
-    const prof = smooth(-22, -4, y) * (1 - smooth(7, 10, y));
-    return prof * (0.62 + (sample(M2, x * 0.45 + drift2, y * 4 + 30) - 0.5) * 2);
-  };
-  pass(p, meta2, -20, 9, (x, y, out) => {
-    const d = dens(x, y);
-    if (d < 0.28) return;
-    const th = bayer2(x, y) * 0.06;
-    out.b = 1;
-    if (d > 0.46 + th && dens(x, y - 1) < 0.43) out.c = crest, out.a = 0.5;
-    else out.c = d > 0.58 + th ? C[4] : C[3], out.a = clamp((d - 0.28) * 1.6) * 0.5;
-    out.l = C[4];
-    out.k = (d - 0.3) * 0.1;
-  });
-}
 
 // src/fx/weather/snow.js
 var snow_exports = {};
@@ -2127,25 +1961,16 @@ var D3 = 12;
 var bank = (x) => -3 + 1.6 * Math.sin(x * 0.045 + 1.3) + 1.1 * Math.sin(x * 0.12 + 0.4) + 0.6 * Math.sin(x * 0.31 + 2);
 var gust = (t) => 10 * Math.sin(TAU * t / D3 + 0.6) + 4 * Math.sin(TAU * 2 * t / D3 + 2.1);
 var LAYERS2 = [
-  { n: 230, m: [1, 2], air: 1, sway: [1, 3], wind: 3, gust: 0.4 },
-  { n: 140, m: [2, 3], air: 0.8, sway: [3, 7], wind: 6, gust: 0.7 },
+  { n: 28, m: [1, 2], air: 1, sway: [1, 3], wind: 3, gust: 0.4 },
+  { n: 19, m: [2, 3], air: 0.8, sway: [3, 7], wind: 6, gust: 0.7 },
   { n: 24, m: [2, 3], air: 0.74, sway: [8, 15], wind: 9, gust: 1 }
 ];
 function drawBack3(p, t, o) {
   const q = clip(p, meta3), S = o.seed, C = fit(o.palette, 8);
-  const haze = mix(C[1], C[2], 0.4);
-  pass(p, meta3, -170, 9, (x, y, out) => {
-    out.c = haze;
-    out.a = 0.26 + 0.22 * smooth(-170, 0, y);
-    out.b = 1;
-  });
   layer2(q, t, S, C, 0);
-  drift(q, t, S, C);
   layer2(q, t, S, C, 1);
 }
-function draw3(p, t, o) {
-  const q = clip(p, meta3), S = o.seed, C = fit(o.palette, 8);
-  layer2(q, t, S, C, 2);
+function draw3() {
 }
 function layer2(q, t, S, C, L) {
   const Ly = LAYERS2[L], sd = S * 13 + L;
@@ -2198,22 +2023,6 @@ function crystal2(q, x, y, r, turn, C) {
   q.glow(X + 0.5, Y + 0.5, r * 2.5 + 5, C[5], 0.13);
   q.light(X, Y, C[6], 0.4);
 }
-function drift(q, t, S, C) {
-  pass(q, meta3, -7, 9, (x, y, out) => {
-    const top = bank(x), d = y - top;
-    if (d < 0) return;
-    out.c = d < 1 ? WHITE : d < 2 ? C[7] : d < 3.5 ? C[6] : d < 6 ? C[5] : C[4];
-    if (d < 1) out.l = C[6], out.k = 0.12;
-  });
-  for (let i = 0; i < 18; i++) {
-    const x = -156 + rand(S, i, 81) * 312, c = 1 + Math.floor(rand(S, i, 82) * 3), tw = Math.sin(TAU * c * t / D3 + rand(S, i, 83) * TAU);
-    if (tw < 0.55) continue;
-    const y = Math.ceil(bank(x)) + Math.floor(rand(S, i, 84) * 3), k = (tw - 0.55) / 0.45;
-    q.px(x, y, WHITE);
-    if (k > 0.5) for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1]]) q.px(x + dx, y + dy, C[6]);
-    q.glow(x + 0.5, y + 0.5, 6, C[6], 0.35 * k);
-  }
-}
 
 // src/fx/weather/falling-leaves.js
 var falling_leaves_exports = {};
@@ -2258,22 +2067,13 @@ var SHAPES = [
 ];
 function drawBack4(p, t, o) {
   const q = clip(p, meta4), S = o.seed, R3 = ramps(o), C = R3[0];
-  const top = hex("#0e0a12"), low = mix(hex("#140c14"), C[0], 0.3);
-  rows(p, meta4, -170, 9, (y, R) => {
-    const k = (y + 170) / 180, c = mix(top, low, k * k);
-    R.c.fill(c);
-    R.a.fill(0.32 + 0.1 * k);
-    R.b.fill(1);
-  });
-  litter(q, S, R3);
   leaves(q, t, S, R3, false);
 }
-function draw4(p, t, o) {
-  leaves(clip(p, meta4), t, o.seed, ramps(o), true);
+function draw4() {
 }
 var ramps = (o) => [fit(o.palette, 6), fit(o.reds, 6), fit(o.golds, 6)];
 function leaves(q, t, S, R3, front) {
-  trips(t, D4, 62, S * 19, 2, 3, (u, k, m, i) => {
+  trips(t, D4, 12, S * 19, 2, 3, (u, k, m, i) => {
     const j = wrap(k, m), R = (n) => rand(S * 19, i, j, n), near = R(1) < 0.35;
     if (near !== front) return;
     const dur = D4 / m, air = 0.72, tf = dur * air, a = Math.min(u * dur, tf), rest = u * dur - tf;
@@ -2312,32 +2112,6 @@ function leaf(q, x, y, size, ang, flip, shape, col, a) {
     else if (Math.abs(lv * Wd * fs) < 0.45 && lu > -0.9 && lu < 0.75) out.c = vein;
     else out.c = lv < -0.15 ? face2[2] : lv < 0.35 ? face2[1] : face2[0];
   });
-}
-var LITTER = /* @__PURE__ */ new Map();
-function litter(q, S, R3) {
-  const key = S + R3.flat().join();
-  let px = LITTER.get(key);
-  if (!px) {
-    px = [];
-    const rec = {
-      shade(x0, y0, x1, y1, fn) {
-        const o = { c: 0, a: 1 };
-        for (let y = Math.floor(y0); y <= Math.ceil(y1); y++)
-          for (let x = Math.floor(x0); x <= Math.ceil(x1); x++) {
-            o.c = 0;
-            o.a = 1;
-            const c = fn(x + 0.5, y + 0.5, o) || o.c;
-            if (c) px.push(x + 0.5, y + 0.5, c, o.a);
-          }
-      }
-    };
-    for (let i = 0; i < 64; i++) {
-      const x = -164 + rand(S, i, 91) * 328, y = FLOOR2 - 2 + Math.floor(rand(S, i, 92) * 4) * 2, col = R3[Math.floor(rand(S, i, 93) * 3)];
-      leaf(rec, x, y, 3.6 + rand(S, i, 94) * 1.8, (rand(S, i, 95) - 0.5) * 0.7, 0.45 + rand(S, i, 96) * 0.25, Math.floor(rand(S, i, 97) * 3), col.map((c) => mix(c, col[0], 0.12)), 1);
-    }
-    LITTER.set(key, px);
-  }
-  for (let i = 0; i < px.length; i += 4) q.dot(px[i], px[i + 1], px[i + 2], px[i + 3]);
 }
 
 // src/fx/weather/fireflies.js
@@ -2380,21 +2154,9 @@ function fly(S, i, t) {
 }
 function drawBack5(p, t, o) {
   const q = clip(p, meta5), S = o.seed, C = fit(o.palette, 6), G2 = fit(o.grass, 6);
-  rows(p, meta5, -170, 9, (y, R) => {
-    const k = (y + 170) / 180;
-    R.c.fill(mix(G2[0], G2[1], k));
-    R.a.fill(0.48 + 0.14 * k);
-    R.b.fill(1);
-  });
-  const flies = Array.from({ length: 32 }, (_, i) => fly(S, i, t));
-  grass(q, t, S, G2, C, flies, false);
-  for (const f of flies) if (f.depth < 2) firefly(q, t, f, C);
+  for (let i = 0; i < 6; i++) firefly(q, t, fly(S, i, t), C);
 }
-function draw5(p, t, o) {
-  const q = clip(p, meta5), S = o.seed, C = fit(o.palette, 6), G2 = fit(o.grass, 6);
-  const flies = Array.from({ length: 32 }, (_, i) => fly(S, i, t));
-  grass(q, t, S, G2, C, flies, true);
-  for (const f of flies) if (f.depth === 2) firefly(q, t, f, C);
+function draw5() {
 }
 function firefly(q, t, f, C) {
   const [x, y] = f.pos(t), g = f.glow, X = Math.round(x), Y = Math.round(y);
@@ -2429,30 +2191,6 @@ function firefly(q, t, f, C) {
   q.glow(x, y, 10, C[4], 0.5 * g);
   q.glow(x, y, 4, C[5], 0.5 * g);
 }
-function grass(q, t, S, G2, C, flies, front) {
-  const lit = flies.filter((f) => f.glow > 0.25 && f.depth > 0).map((f) => [...f.pos(t), f.glow]);
-  const n = front ? 150 : 230;
-  for (let i = 0; i < n; i++) {
-    const R = (k) => rand(S * 3 + (front ? 1 : 0), i, k), x = -162 + (i + R(1)) * (324 / n), h = (front ? 4 : 5) + R(2) * (front ? 8 : 11) + (R(3) < 0.1 ? 6 : 0);
-    const base = (front ? 9 : 2) - R(4) * 3, sway = (1.2 + R(5)) * Math.sin(cyc(t, 2, -x * 0.03) + R(6)) + 0.6 * Math.sin(cyc(t, 5, x * 0.07));
-    const tone2 = front ? 1 + Math.floor(R(7) * 3) : 1 + Math.floor(R(7) * 2);
-    let tipLight = 0;
-    for (const [fx, fy, g] of lit) {
-      const d = Math.hypot(fx - (x + sway), fy - (base - h));
-      if (d < 28) tipLight = Math.max(tipLight, g * (1 - d / 28));
-    }
-    for (let r = 0; r < h; r++) {
-      const u = r / h, c = u > 0.8 && tipLight > 0.2 ? tipLight > 0.55 && u > 0.9 ? C[3] : C[2] : u > 0.7 ? G2[Math.min(5, tone2 + 1)] : G2[tone2];
-      q.px(x + sway * u * u, base - r, c);
-    }
-    if (R(8) < 0.07) {
-      const sx = x + sway, sy = base - h;
-      q.px(sx, sy - 1, tipLight > 0.2 ? C[3] : G2[5]);
-      q.px(sx - 1, sy, G2[4]);
-      q.px(sx + 1, sy, G2[4]);
-    }
-  }
-}
 
 // src/fx/critters/bat.js
 var bat_exports = {};
@@ -2476,10 +2214,10 @@ function curve(x, list) {
 }
 var lnoise = (t, D10, F, off = 0, seed = 0) => tileNoise(t / D10 * F + off, 0.5, F, 0, seed);
 var spring = (age, hz, damp) => age < 0 ? 0 : Math.exp(-age * damp) * Math.cos(age * hz * TAU);
-function toss(x, y, vx, vy, age, g, floor3 = 0) {
-  const tl = g > 0 ? (-vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * (floor3 - y)))) / g : Infinity;
+function toss(x, y, vx, vy, age, g, floor2 = 0) {
+  const tl = g > 0 ? (-vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * (floor2 - y)))) / g : Infinity;
   if (age < tl) return { x: x + vx * age, y: y + vy * age + 0.5 * g * age * age, vx, vy: vy + g * age, landed: false, at: tl, lx: x + vx * tl };
-  return { x: x + vx * tl, y: floor3, vx: 0, vy: 0, landed: true, at: tl, lx: x + vx * tl };
+  return { x: x + vx * tl, y: floor2, vx: 0, vy: 0, landed: true, at: tl, lx: x + vx * tl };
 }
 var Grid = class {
   constructor(x0, y0, w, h) {
@@ -3331,8 +3069,8 @@ function diamond(p, x, y, r, C) {
     }
 }
 function create(o) {
-  const C = fit(o.palette, 7), R = new Rng(o.seed), X = 0, Y = -o.height, A = o.aim, floor3 = () => 0;
-  const ps = new Particles({ rng: R, ground: floor3, sparks: [C[6], C[5], C[4], C[2]] });
+  const C = fit(o.palette, 7), R = new Rng(o.seed), X = 0, Y = -o.height, A = o.aim, floor2 = () => 0;
+  const ps = new Particles({ rng: R, ground: floor2, sparks: [C[6], C[5], C[4], C[2]] });
   const lights = new Lights();
   const tilt = R.range(-0.08, 0.08);
   const rays = [
@@ -3458,8 +3196,8 @@ var HIT = { lon: 1.18, lat: 0.5 };
 var GONE = 0.5;
 var onDome = (lon, lat) => [CX + RX * Math.cos(lat) * Math.sin(lon), -RY * Math.sin(lat)];
 function create2(o) {
-  const C = fit(o.palette, 8), S = fit(o.sparks, 4), R = new Rng(o.seed), floor3 = () => 0;
-  const ps = new Particles({ rng: R, ground: floor3, sparks: S });
+  const C = fit(o.palette, 8), S = fit(o.sparks, 4), R = new Rng(o.seed), floor2 = () => 0;
+  const ps = new Particles({ rng: R, ground: floor2, sparks: S });
   const lights = new Lights();
   const [hx, hy] = onDome(HIT.lon, HIT.lat), sp = spikes(R, 8, 0.2, { len: [5, 8], w: [1.4, 1.9], fwd: 1.2, back: 0.3 });
   lights.add(hx, hy, 40, S[1], 0.7, 0.2);

@@ -55,8 +55,15 @@ export function weather(c: CanvasRenderingContext2D, mode: string, clock: number
     c.fillStyle = mode === 'snow' ? '#bbdcff20' : '#18375a39';
     c.fillRect(0, 0, w, h);
   }
+  // Weather lives in screen pixels. Offset each band to avoid vertical columns.
   c.imageSmoothingEnabled = false;
-  c.globalAlpha = 0.76;
-  pixelClip(c, mode, w / 2, (h * 170) / 180, quiet ? 0 : clock, w / 320, h / 180);
+  c.globalAlpha = mode === 'rain' ? 0.62 : 0.8;
+  const scale = mode === 'rain' ? 0.75 : 1;
+  for (let row = 0; row * 180 * scale < h; row++) {
+    const shift = (row * 124) % 320;
+    for (let x = -shift; x * scale < w; x += 320) {
+      pixelClip(c, mode, (x + 160) * scale, (row * 180 + 170) * scale, quiet ? 0 : clock, scale);
+    }
+  }
   c.restore();
 }
