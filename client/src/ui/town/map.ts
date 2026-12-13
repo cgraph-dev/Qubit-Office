@@ -1083,7 +1083,7 @@ export function cityMap(
     }
     foreground(Infinity);
     if (!classic) cityEffects(c, clock, quiet.checked);
-    sky(c, clock);
+    sky(c, clock, lots.airport, width);
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
     c.restore();

@@ -1,3 +1,4 @@
+import { fly } from './flight';
 import { ghostOffset } from './effects';
 export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: number, size = 1) {
   c.save();
@@ -47,7 +48,7 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
   c.fillRect(21, -8, 2, 4);
   c.restore();
 }
-export function sky(c: CanvasRenderingContext2D, t: number) {
+export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number) {
   const a = ghostOffset(t);
   dragon(c, Math.round((t * 32 + 815) % 1400) - 60, 66 + a.y, t);
   for (let i = 0; i < 8; i++) {
@@ -61,42 +62,5 @@ export function sky(c: CanvasRenderingContext2D, t: number) {
     c.lineWidth = 2;
     c.stroke();
   }
-  const p = ((t * 94 + 215) % 2400) - 100;
-  if (p < 1400) {
-    c.save();
-    c.translate(Math.round(p), Math.round(177 - p * 0.065));
-    c.rotate(-0.07);
-    c.beginPath();
-    for (const [x, y] of [
-      [-36, -1],
-      [-32, -11],
-      [-28, -11],
-      [-24, -4],
-      [-7, -4],
-      [-18, -26],
-      [-11, -26],
-      [7, -4],
-      [29, -4],
-      [36, 0],
-      [29, 4],
-      [7, 4],
-      [-11, 26],
-      [-18, 26],
-      [-7, 4],
-      [-24, 4],
-      [-28, 11],
-      [-32, 11],
-    ])
-      c.lineTo(x, y);
-    c.closePath();
-    c.fillStyle = '#fff9de';
-    c.fill();
-    c.strokeStyle = '#475478';
-    c.stroke();
-    c.fillStyle = '#dc6049';
-    c.fillRect(-28, -2, 43, 4);
-    c.fillStyle = '#316086';
-    c.fillRect(24, -3, 4, 6);
-    c.restore();
-  }
+  fly(c, t, airport, width);
 }

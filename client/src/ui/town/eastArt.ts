@@ -525,7 +525,7 @@ function yacht(c: C, t: number) {
 }
 
 function motion(c: C, id: string, t: number) {
-  const { box, panel, shape } = brushes(c);
+  const { box, panel } = brushes(c);
   if (id === 'island') {
     yacht(c, t);
   } else if (id === 'vice') {
@@ -536,21 +536,8 @@ function motion(c: C, id: string, t: number) {
   } else if (id === 'airport') {
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
-    c.save();
-    c.beginPath();
-    c.rect(2, 9, 540, 37);
-    c.clip();
-    c.translate(((t * 50) % 616) - 36, 27);
-    shape('#28345888', -31, 0, 24, 0, 32, 5, 20, 9, -30, 8);
-    shape('#34648e', -15, 0, -24, -17, -17, -17, 9, 0, -17, 17, -24, 17);
-    shape('#d2dee6', -13, 0, -22, -16, -18, -16, 10, 0, -18, 16, -22, 16);
-    for (const y of [-12, 8]) panel(-10, y, 10, 5, '#3a92bb');
-    shape(ink, -32, -4, 20, -5, 29, -2, 32, 1, 25, 5, -32, 5);
-    shape('#f3f5ea', -31, -3, 20, -4, 28, -1, 30, 1, 24, 4, -31, 4);
-    for (let i = 0; i < 9; i++) box(-16 + i * 4, -1, 2, 2, '#336380');
-    box(21, -2, 3, 5, '#2a3f64');
-    shape('#cd434a', -32, 0, -35, -10, -31, -10, -21, 0, -31, 10, -35, 10);
-    c.restore();
+    for (let i = 0; i < 35; i++)
+      box(16 + i * 15, 46, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     const tug = 60 - 43 * Math.cos(t * 0.55);
     panel(tug - 7, 118, 14, 6, '#fec664');
     panel(tug - 4, 115, 8, 5, '#65b4ce');
