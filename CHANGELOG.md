@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O zoológico agora usa a grama e as árvores da cidade, com lago de pedra, trilha de visitação e animais em movimento. O jardim do cemitério se mistura à vegetação ao redor.
 - Novos detalhes regionais no exterior da estação, do teatro, do aeroporto, das docas e dos quarteirões a sudeste. A planta da cidade permanece igual.
 - A bola acompanha as mãos e os pés na escala da rua durante o drible, a troca de passes e o arremesso.
 - Ajustes de escala e profundidade nas equipes das ruas e no atendimento dos bombeiros. Os visitantes comentam as fotos e a alimentação dos animais.

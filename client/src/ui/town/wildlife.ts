@@ -1,0 +1,238 @@
+import { propSprite } from '../../world/render/props';
+import { groundPitch } from './projection';
+
+type C = CanvasRenderingContext2D;
+const ink = '#362939',
+  sand = '#e7c283';
+function brush(c: C) {
+  const box = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  const oval = (x: number, y: number, w: number, h: number, color: string, edge = '') => {
+    c.beginPath();
+    c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    c.fillStyle = color;
+    c.fill();
+    if (edge) {
+      c.lineWidth = 0.65;
+      c.strokeStyle = edge;
+      c.stroke();
+    }
+  };
+  const line = (path: Path2D, width: number, color: string) => {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke(path);
+  };
+  return { box, oval, line };
+}
+
+// The viewing walk meets the same two stops used by excursions. Let the city's
+// grass show through outside the habitats. Bake the stonework only once.
+let landscape: HTMLCanvasElement | undefined;
+function grounds() {
+  if (landscape) return landscape;
+  const tile = document.createElement('canvas');
+  tile.width = 372;
+  tile.height = 276;
+  const c = tile.getContext('2d')!;
+  c.scale(3, 3);
+  const { box, oval, line } = brush(c);
+  c.lineCap = 'round';
+  const yard = new Path2D('M8 43 Q4 13 27 13 C54 5 61 24 55 46 Q50 55 31 54 Q11 56 8 43Z');
+  line(yard, 5, '#527447');
+  line(yard, 2, '#ac994f');
+  c.fillStyle = sand;
+  c.fill(yard);
+  for (let i = 0; i < 111; i++) {
+    const x = 10 + ((i * 31) % 44),
+      y = 14 + ((i * 23) % 39);
+    if (c.isPointInPath(yard, 3 * x, 3 * y)) box(x, y, 1 + (i % 3), 0.6, i % 2 ? '#be895d' : '#fff4ba');
+  }
+  const pond = new Path2D('M68 35 Q67 17 89 17 Q109 11 115 33 Q123 50 99 53 C78 58 65 47 68 35Z');
+  line(pond, 7, '#506b46');
+  line(pond, 4, '#a4a085');
+  line(pond, 2, '#dbe2b8');
+  const water = c.createLinearGradient(0, 20, 0, 53);
+  water.addColorStop(0, '#1f627c');
+  water.addColorStop(0.65, '#389eb0');
+  water.addColorStop(1, '#58ccba');
+  c.fillStyle = water;
+  c.fill(pond);
+  for (const [x, y] of [
+    [74, 24],
+    [86, 18],
+    [107, 45],
+    [104, 47],
+    [77, 39],
+    [84, 45],
+  ]) {
+    oval(x, y, 2, 1, '#1c6971');
+    oval(x, y - 0.7, 2, 1, '#8dc05a');
+    if (x % 2) oval(x, y - 1.6, 0.9, 0.7, '#ffb0bb');
+  }
+  for (const [x, y] of [
+    [8, 36],
+    [50, 29],
+    [46, 30],
+    [69, 32],
+    [77, 21],
+    [114, 38],
+    [113, 43],
+    [85, 52],
+  ]) {
+    oval(x, y, 4, 2, '#35344488');
+    oval(x, y - 2, 3.2, 2.4, '#78747b', ink);
+    oval(x - 0.6, y - 3, 2.2, 1.2, '#bfada0');
+    for (let i = 0; i < 4; i++)
+      box(x + 1 + i, y - 5 - (i % 3), 0.8, 4 + (i % 3), i % 2 ? '#426135' : '#86a646');
+  }
+  const path = new Path2D('M62 96V38 M13 64.5H111');
+  line(path, 14, '#897451');
+  line(path, 12, '#fcdfa7');
+  line(path, 10, '#c7ae8d');
+  for (let i = 0; i < 27; i++) {
+    const x = 9 + 4 * i;
+    box(x, 59.5, 0.4, 10, '#97816c');
+    box(x + 0.4, 60, 0.4, 9, '#edd3a9');
+  }
+  for (let y = 70; y < 92; y += 3) {
+    box(57, y, 10, 0.5, '#93705c');
+    box(57, y + 0.5, 10, 0.4, '#ffe7bb');
+  }
+  for (const x of [3, 70]) {
+    for (const y of [10, 56, 89]) {
+      const len = y === 10 ? 51 : 50;
+      box(x, y, len, 2, '#19252c55');
+      box(x, y - 4, len, 4, '#534553');
+      box(x, y - 3, len, 2, '#9b8679');
+      box(x, y - 4, len, 0.8, '#efd5ae');
+      for (let j = 1; j < len; j += 3) {
+        box(x + j, y - 8, 0.7, 4, ink);
+        box(x + j, y - 8.6, 0.8, 0.9, '#ebc173');
+      }
+      box(x, y - 7, len, 0.8, ink);
+      for (let j = 0; j <= len; j += 12) {
+        box(x + j, y - 9, 3, 9, ink);
+        box(x + j + 0.5, y - 8, 2, 7, '#a96846');
+        box(x + j - 0.3, y - 9, 3.6, 1.3, '#f9d496');
+      }
+    }
+    for (let j = 0; j < 20; j++) {
+      const u = x + 2 + j * 2.35,
+        v = 83 + Math.sin(j) * 1.5;
+      oval(u, v, 2, 1.8, '#38543b');
+      oval(u, v - 1, 1.7, 1.4, '#629348');
+      oval(u - 0.2, v - 1.8, 0.8, 0.7, j % 2 ? '#f78773' : '#ffeeb9');
+    }
+  }
+  // Twin brick piers and warm lamps frame the unobstructed central approach.
+  for (const x of [53, 71]) {
+    box(x - 2.5, 77, 5, 14, ink);
+    for (let i = 0; i < 4; i++) box(x - 2, 78 + 3 * i, 4, 2.5, i % 2 ? '#b56846' : '#934636');
+    box(x - 3, 76, 6, 2, '#f6d5aa');
+    box(x - 1.5, 71, 3, 5, ink);
+    box(x - 1, 72, 2, 3, '#ffe585');
+    box(x - 2, 71, 4, 1, ink);
+  }
+  landscape = tile;
+  return tile;
+}
+
+export function wildlife(c: C, t: number) {
+  const { box, oval, line } = brush(c);
+  c.drawImage(grounds(), 0, 0, 124, 92);
+  for (const [x, y, k] of [
+    [12, 28, 0.55],
+    [25, 19, 0.44],
+    [55, 28, 0.62],
+    [71, 22, 0.45],
+    [110, 26, 0.55],
+    [118, 42, 0.37],
+  ]) {
+    const tree = propSprite({ kind: 'tree', x, y, seed: x * 47 });
+    c.save();
+    c.translate(x, y);
+    c.transform(k, 0, 0.026 * Math.sin(t * 1.6 + x), k / groundPitch, 0, 0);
+    c.drawImage(tree.canvas, -tree.ax, -tree.ay);
+    c.restore();
+  }
+  const spot = '#84412b',
+    gold = '#efa846';
+  // The head and neck share one pivot. Alternate the far and near legs.
+  oval(30, 40, 11, 2.4, '#6d473759');
+  c.save();
+  c.translate(30, 40);
+  c.scale(1, 1 / groundPitch);
+  c.lineCap = 'round';
+  for (const x of [-6, -3, 4, 6]) {
+    box(x - 1, -10, 2, 10, spot);
+    box(x - 0.6, -9, 1, 8, Math.abs(x) === 6 ? gold : '#bd6a35');
+    box(x - 0.9, -1, 2.4, 1.3, ink);
+  }
+  line(new Path2D('M-6 -13 Q-10 -10 -10 -6'), 0.8, spot);
+  oval(-10 + 0.4 * Math.sin(t * 5), -5, 0.9, 1.6, ink);
+  oval(0, -12, 7.8, 4.4, gold, ink);
+  oval(-1, -10, 5.6, 1.9, '#ffe6a5');
+  for (const x of [-5, -2, 1, 4]) oval(x, -13 + Math.sin(x), 1.2, 1.35, spot);
+  c.translate(5, -13);
+  c.rotate(0.22 + 0.16 * Math.sin(t * 1.6));
+  box(-2.2, -14, 4, 14, spot);
+  box(-1.3, -14, 3.2, 15, gold);
+  for (let j = 0; j < 4; j++) oval((j % 2) - 1, -2 - j * 3, 1, 1.2, spot);
+  for (const x of [-1, 1.6]) {
+    box(x, -19, 0.7, 5, spot);
+    oval(x + 0.3, -19, 0.8, 0.8, spot);
+  }
+  oval(-3, -16, 1.9, 1, gold, spot);
+  oval(0.7, -15, 3.1, 3, gold, ink);
+  oval(3.2, -13, 2.7, 1.6, '#ffe0a0', spot);
+  oval(2, -16, 0.6, 0.85, ink);
+  oval(4.5, -13.6, 0.35, 0.4, ink);
+  c.restore();
+  for (let i = 0; i < 12; i++) box(73 + i * 3 + Math.sin(t * 2 + i), 29 + ((i * 7) % 16), 3, 0.6, '#b8f4e3');
+  for (const [j, color] of ['#fff8dc', '#ffd258', '#ffe486'].entries()) {
+    const phase = t * 0.7 - j * 0.8,
+      dir = Math.cos(phase) > 0 ? 1 : -1,
+      k = j === 0 ? 1 : 0.64;
+    c.save();
+    c.translate(92 + 10 * Math.sin(phase), 32 + j * 5 + Math.cos(phase));
+    c.scale(dir * k, k);
+    oval(0, 1, 5, 1.3, '#277089', '#94dcdd');
+    oval(0, -1, 4, 2.3, color, '#6e5946');
+    oval(2.6, -4, 2.2, 2.2, color, '#6e5946');
+    oval(3.3, -4.5, 0.45, 0.5, ink);
+    box(4.6, -4, 2.1, 1, '#ff8b38');
+    oval(-0.6, -1.2, 2, 1, '#ba773646');
+    c.restore();
+  }
+  for (const [x, y, d] of [
+    [31 + 6 * Math.sin(t), 48, Math.cos(t)],
+    [95 + 5 * Math.cos(t), 50, -Math.sin(t)],
+  ]) {
+    oval(x, y, 5, 1, '#392c3f88');
+    for (const k of [-1, 1]) box(x + k * 2, y - 1 + 0.5 * k * Math.sin(6 * t), 1.5, 1.5, ink);
+    oval(x + Math.sign(d) * 4, y - 2, 1.6, 1.4, '#accc5b', ink);
+    oval(x, y - 2, 3.6, 2.4, '#678348', ink);
+    for (const k of [-2, 0, 2]) oval(x + k, y - 2.5, 0.8, 0.9, '#bfbc57');
+  }
+  for (const d of [-1, 1]) {
+    const f = t * 1.8 + d,
+      x = 62 + d * (33 + 10 * Math.sin(f * 0.45)),
+      y = 78 - 3 * Math.max(0, Math.sin(f * 3));
+    oval(x, 78, 4, 1, '#24373199');
+    oval(x, y - 1.6, 3.6, 2.3, d > 0 ? '#d8b48e' : '#f6f2e7', ink);
+    for (const u of [2, 4]) oval(x + d * u, y - 6, 0.8, 2.5, '#ffd9b5', ink);
+    oval(x + d * 3, y - 3, 2.1, 2, '#fff6df', ink);
+    oval(x + d * 3.6, y - 3.3, 0.45, 0.5, ink);
+    oval(x - d * 3, y - 2, 1.2, 1.2, '#fff6dd');
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = (i % 2 ? 14 : 108) + 6 * Math.sin(t + i * 4),
+      y = 67 + 4 * Math.cos(t * 1.3 + i);
+    for (const d of [-1, 1])
+      oval(x + d * (0.9 + 0.5 * Math.sin(t * 9)), y, 0.7, 0.85, i % 2 ? '#ff8b38' : '#9af2ff');
+    box(x, y - 0.7, 0.45, 1.6, ink);
+  }
+}

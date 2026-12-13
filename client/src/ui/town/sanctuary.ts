@@ -1,4 +1,4 @@
-import { propSprite } from '../../world/render/props';
+import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
 
@@ -12,8 +12,8 @@ export function sanctuary(
   t: number,
 ) {
   const zoo = id === 'zoo',
-    width = zoo ? 106 : 81,
-    height = zoo ? 66 : 80;
+    width = zoo ? 124 : 81,
+    height = zoo ? 92 : 80;
   let plot = plots.get(id);
   if (!plot) {
     const canvas = document.createElement('canvas');
@@ -53,12 +53,16 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     for (const k of [-2, 0, 2]) {
       const top = y - (k ? 2 : 4);
       r(x + k, top, 1, y - top, '#97bc55');
-      r(x + k, top, 2, 2, k === 0 ? '#ffee94' : zoo ? '#ed734b' : '#ce6897');
+      r(x + k, top, 2, 2, k === 0 ? '#ffee94' : '#ce6897');
       r(x + k, top, 1, 1, '#fff0d6');
     }
   }
   c.clearRect(0, 0, w, h);
-  const grass = zoo ? '#88b449' : '#48786a';
+  if (zoo) return wildlife(c, t);
+  const grass = c.createRadialGradient(mid, 39, 20, mid, 39, 50);
+  grass.addColorStop(0, '#42695e');
+  grass.addColorStop(0.75, '#416c55dd');
+  grass.addColorStop(1, '#49704e00');
   c.fillStyle = grass;
   c.beginPath();
   c.roundRect(0, 0, w, h, 7);
@@ -69,167 +73,30 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(x, y, 2, 1, j % 3 ? '#12293624' : '#ffff942f');
   }
   // Stagger the joints of the branching walk.
-  const cross = zoo ? 46 : 47;
+  const cross = 47;
   for (let j = 24; j < h; j += 3) {
     const half = Math.abs(j - cross) <= 4 ? mid - 7 : 5;
-    r(mid - half, j, half * 2 + 1, 3, zoo ? '#bd895a' : '#756777');
+    r(mid - half, j, half * 2 + 1, 3, '#756777');
     for (let i = mid - half - (j % 2) * 3; i <= mid + half; i += 7) {
       const start = Math.max(i, mid - half);
       const end = Math.min(i + 6, mid + half + 1);
-      r(start, j, end - start, 2, (i + j) % 3 ? (zoo ? '#efc77d' : '#b4a195') : zoo ? '#ffda89' : '#cbb7a4');
+      r(start, j, end - start, 2, (i + j) % 3 ? '#b4a195' : '#cbb7a4');
     }
   }
   for (const side of [-1, 1]) {
     const left = side < 0 ? 0 : mid + 6;
     for (const y of [5, h - 3]) {
       r(left, y - 2, mid - 5, 4, ink);
-      r(left, y - 1, mid - 5, 1, zoo ? '#cf8151' : '#81778a');
-      for (let x = left + 1; x < left + mid - 5; x += zoo ? 7 : 3) {
-        r(x, y - 4, zoo ? 4 : 1, 7, ink);
-        if (zoo) {
-          r(x + 1, y - 3, 2, 6, '#915039');
-          r(x + 1, y - 3, 2, 1, '#ffdb8d');
-        } else r(x, y - 5, 1, 1, '#e1ae62');
+      r(left, y - 1, mid - 5, 1, '#81778a');
+      for (let x = left + 1; x < left + mid - 5; x += 3) {
+        r(x, y - 4, 1, 7, ink);
+        r(x, y - 5, 1, 1, '#e1ae62');
       }
     }
     for (const x of [mid + side * 13, mid + side * (mid - 7)]) {
       flowers(x, h - 7);
       flowers(x + 2, cross - 6);
     }
-  }
-
-  if (zoo) {
-    function tree(x: number, y: number) {
-      const tree = propSprite({ kind: 'tree', x, y, seed: x * 47 });
-      c.save();
-      c.translate(x, y);
-      c.transform(0.55, 0, 0.026 * Math.sin(t * 1.6 + x), 0.55, 0, 0);
-      c.drawImage(tree.canvas, -tree.ax, -tree.ay);
-      c.restore();
-    }
-    for (let i = 0; i < 220; i++) {
-      const x = 2 + ((i * 19.7) % 100),
-        y = 8 + ((i * 13.8) % 50);
-      if (Math.abs(x - mid) < 6 || Math.abs(y - cross) < 5) continue;
-      c.fillStyle = i % 3 ? '#388242' : '#def274';
-      c.fillRect(x, y, 0.5, 1.3);
-      c.fillRect(x + 0.6, y + 0.5, 0.4, 0.7);
-    }
-    oval(24, 28, 21, 12, '#a67b45');
-    oval(24, 27, 21, 12, '#ffcf77');
-    oval(78, 28, 23, 12, '#427448');
-    oval(78, 27, 22, 12, '#ffe49a');
-    oval(78, 27, 21, 11, '#66decb');
-    oval(78, 25, 20, 10, '#328aaa');
-    oval(78, 26, 19, 9, '#4eb8cb');
-    tree(10, 28);
-    tree(52, 26);
-    tree(97, 30);
-    for (let i = 0; i < 10; i++)
-      r(62 + ((i * 7) % 30) + Math.sin(t * 3 + i), 24 + ((i * 5) % 12), 3, 1, '#a8f6df');
-
-    function duck(x: number, y: number, dir: number, color: string) {
-      oval(x, y + 1, 6, 1, '#297b9d');
-      r(x - 3, y + 2, 6, 1, '#cefff3');
-      oval(x, y - 1, 4, 2, color);
-      r(x - dir * 4, y - 3, 2, 2, color);
-      oval(x + dir * 3, y - 4, 2, 2, color);
-      r(x + dir * 3, y - 5, 1, 1, ink);
-      r(x + dir * 5 - 1, y - 4, 3, 1, '#fc853a');
-      r(x - 2, y - 1, 4, 1, '#e2af62');
-    }
-    duck(77 + Math.sin(t) * 9, 25 + Math.cos(t) * 2, Math.cos(t) > 0 ? 1 : -1, '#fff6db');
-    duck(80 + Math.sin(t - 0.8) * 9, 32 + Math.cos(t - 0.8), Math.cos(t - 0.8) > 0 ? 1 : -1, '#ffd04e');
-
-    // Giraffe browses the canopy. Its neck bends with the head.
-    oval(25, 31, 9, 2, '#cc8b4e');
-    const gold = '#ffa735',
-      spot = '#914230';
-    for (const x of [20, 23, 28, 31]) {
-      r(x, 23, 2, 8, spot);
-      r(x, 24, 1, 5, gold);
-      r(x, 30, 2, 2, ink);
-    }
-    oval(26, 21, 7, 4, spot);
-    oval(26, 20, 7, 4, gold);
-    const bend = Math.round(2 * Math.sin(t * 1.6));
-    for (let i = 0; i < 14; i++) {
-      const x = 28 + ((3 + bend) * i) / 13;
-      r(x, 20 - i, 5, 1, spot);
-      r(x + 1, 20 - i, i % 4 < 2 ? 2 : 4, 1, gold);
-    }
-    for (const x of [21, 25, 28]) r(x, 18 + (x % 3) * 2, 2, 2, spot);
-    const head = 33 + bend;
-    for (const k of [-2, 1]) r(head + k, 2, 1, 5, spot);
-    r(head - 5, 5, 4, 2, spot);
-    oval(head, 7, 3, 3, gold);
-    oval(head + 3, 9, 3, 2, '#ffde8e');
-    r(head + 1, 6, 1, 2, ink);
-    r(head + 5, 8, 1, 1, spot);
-    r(19, 20, 1, 5, spot);
-    r(18 + Math.sin(t * 5), 24, 2, 3, ink);
-
-    for (const x of [3, 58]) {
-      r(x, 37, 45, 3, '#60373a');
-      r(x, 37, 45, 1, '#fec474');
-      for (let i = 0; i <= 40; i += 10) {
-        r(x + i, 34, 4, 8, '#67393a');
-        r(x + i + 1, 35, 2, 6, '#bf7041');
-        r(x + i, 34, 4, 1, '#ffe6ad');
-      }
-    }
-    for (const x of [19, 86]) {
-      oval(x, 57, 10, 2, '#658939');
-      for (let i = -7; i <= 7; i += 4) flowers(x + i, 57 + (i % 3));
-    }
-    // A tortoise patrols the feeding fence, with a second at the pond.
-    for (const [x, y] of [
-      [24 + Math.sin(t * 0.72) * 7, 34],
-      [73 + Math.cos(t * 0.56) * 8, 37],
-    ]) {
-      const facing = y === 34 ? Math.cos(t * 0.72) : -Math.sin(t * 0.56);
-      oval(x, y, 6, 1, '#405534');
-      for (const d of [-1, 1]) r(x + d * 3, y - 1 + Math.sin(t * 5) * d, 2, 2, ink);
-      oval(x + Math.sign(facing) * 5, y - 2, 2, 2, '#accc5b');
-      oval(x, y - 2, 5, 3, '#334431');
-      oval(x, y - 3, 4, 2, '#79983e');
-      r(x - 2, y - 4, 2, 1, '#e1c363');
-      r(x + 1, y - 3, 2, 1, '#c7c75d');
-    }
-    // Hopping rabbits stay on the lawn below the visitors' crosswalk.
-    for (const side of [-1, 1]) {
-      const phase = t * 2 + side;
-      const x = 53 + side * (26 + 8 * Math.sin(phase * 0.4));
-      const y = 56 - Math.max(0, Math.sin(phase * 3)) * 3;
-      oval(x, 57, 5, 1, '#35432785');
-      oval(x, y - 1, 4, 2, ink);
-      oval(x, y - 2, 4, 2, side > 0 ? '#ead4ad' : '#f3f5dc');
-      oval(x + side * 3, y - 3, 3, 2, '#fff8e2');
-      r(x + side * 4, y - 4, 1, 1, ink);
-      for (const ear of [1, 4]) r(x + side * ear, y - 8, 1, 4, '#ffe9db');
-      r(x - side * 5, y - 3, 2, 2, '#fff9de');
-    }
-    for (let i = 0; i < 5; i++) {
-      const x = (i % 2 ? 15 : 86) + 7 * Math.sin(t + i * 4),
-        y = 49 + 4 * Math.cos(t * 1.3 + i);
-      c.fillStyle = i % 2 ? '#ff8b38' : '#9af2ff';
-      for (const d of [-1, 1]) c.fillRect(x + d * (0.9 + 0.5 * Math.sin(t * 9)), y, 1, 1.6);
-      c.fillStyle = ink;
-      c.fillRect(x + 0.3, y + 0.5, 0.6, 1.5);
-    }
-    // Painted timber gate with a paw crest.
-    for (const x of [42, 60]) {
-      r(x, 50, 5, 15, ink);
-      r(x + 1, 51, 3, 13, '#ac5c38');
-      r(x + 1, 52, 1, 10, '#ffba5d');
-    }
-    r(39, 48, 29, 6, ink);
-    r(40, 48, 27, 4, '#b75332');
-    r(41, 47, 25, 2, '#ff9d38');
-    oval(53, 49, 6, 5, '#6c3435');
-    oval(53, 51, 2, 1, sun);
-    for (const x of [50, 53, 56]) r(x - 1, x === 53 ? 45 : 47, 2, 2, sun);
-    return;
   }
 
   const slate = '#51476b',
