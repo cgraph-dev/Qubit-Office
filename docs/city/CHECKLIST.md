@@ -1,5 +1,11 @@
 # Qubit City • implementation checklist
 
+- [x] Route pedestrians around asphalt and turning bays. Test every walking cell against the browser road paths, plus all crossings and entrances.
+- [x] List visitors and current-room desks separately. Keep idle agents from other venues out of the cast.
+- [x] Add an optional fictional adult dialogue exercise in Office social panels.
+- [ ] Review each venue animation over its full duration and check simultaneous arrivals during heavy traffic.
+- [ ] Expand playable boundaries beyond the garden loop and continue venue-specific layouts.
+
 - [x] Group 49 destinations in seven districts. Frame the wooded headlands in Overview and connect the east promenade to the island approach and Neon Boulevard.
 - [ ] Extend the pedestrian network into the scenic northern ridge and connect the forest trail to town.
 

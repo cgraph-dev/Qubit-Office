@@ -55,25 +55,8 @@ export function lounge(
   c.save();
   c.translate(0, 160);
   r(0, 0, 384, 176, ink);
-  for (let y = 0; y < 10; y++)
-    for (let x = 1; x < 23; x++) {
-      const tile =
-        x >= 18
-          ? '#a2bfcb'
-          : x <= 7
-            ? '#d9b786'
-            : presentation
-              ? ground
-              : stage
-                ? '#713446'
-                : place === 'restaurant'
-                  ? '#966450'
-                  : place === 'hotel'
-                    ? '#916f4c'
-                    : '#978566';
-      r(x * 16, y * 16, 16, 16, tile);
-      r(x * 16, y * 16, 15, 15, (x + y) % 2 ? '#ffffff19' : '#ffffff09');
-    }
+  // Continue the four door openings through the partition at floor level.
+  r(128, 0, 160, 160, ground);
   // Surface changes follow the same tile boundaries as the collision grid.
   drawFloor(c, 'tile_check', 16, 0, 112, 160, { seed: 8 });
   drawFloor(c, 'marble', 288, 0, 80, 160, { seed: 7 });

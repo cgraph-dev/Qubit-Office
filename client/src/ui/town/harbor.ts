@@ -1,3 +1,4 @@
+import { excludeTraffic } from './pavement';
 import { headlands, margin } from './headlands';
 import { roadVehicle } from './vehicles';
 import { seat } from './horticulture';
@@ -68,6 +69,11 @@ const doors: Record<string, [number, number, number, number]> = {
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
 );
+const gardenSeats = [
+  [2704, 1336],
+  [2912, 1280],
+  [3072, 1264],
+] as const;
 export const benches = [
   [344, 552],
   [536, 816],
@@ -90,6 +96,7 @@ export const benches = [
   [3840, 1256],
   [4096, 1264],
   [4368, 1264],
+  ...gardenSeats,
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
 function street(...points: number[]) {
@@ -175,7 +182,7 @@ street(640, 112, 640, 120);
 street(712, 156, 864, 156, 888, 180, 1024, 180);
 street(256, 252, 256, 276);
 // A continuous perimeter walk leaves the fountain and four garden beds clear.
-street(532, 260, 532, 304, 480, 304, 480, 420, 600, 420, 600, 304, 532, 304);
+street(532, 260, 532, 304, 480, 304, 480, 420, 600, 420, 600, 316, 580, 316, 580, 304, 532, 304);
 street(540, 420, 532, 420, 532, 444);
 // Connect the mountain trail and east promenade to the main walking network.
 street(1124, 108, 1124, 128, 1280, 128);
@@ -205,6 +212,10 @@ street(1364, 208, 1352, 220, 1352, 416, 1464, 416);
 street(1448, 416, 1448, 420);
 street(1352, 416, 1292, 416, 1292, 584, 1312, 608, 1448, 608, 1448, 588);
 street(1448, 608, 1576, 608, 1592, 592, 1592, 416, 1544, 416);
+// South garden loop follows the sheltered cove without crossing the quay.
+street(1312, 608, 1312, 648, 1332, 668, 1368, 668, 1392, 656, 1424, 656,
+  1440, 640, 1488, 640, 1504, 632, 1552, 632, 1576, 608);
+street(1448, 608, 1448, 640);
 street(1224, 128, 1224, 216, 1256, 248, 1256, 304, 1216, 344, 1216, 416);
 street(1160, 356, 1216, 356);
 street(1216, 416, 1216, 528, 1184, 560, 1184, 624, 1212, 624);
@@ -223,7 +234,7 @@ street(232, 396, 232, 404);
 street(372, 448, 312, 448);
 street(440, 432, 440, 440, 480, 440, 516, 444, 516, 524);
 street(468, 496, 468, 524);
-street(592, 304, 604, 304, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
+street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
 street(652, 408, 652, 416);
 street(736, 404, 736, 412);
 street(756, 412, 796, 412, 820, 412, 824, 320, 756, 320);
@@ -277,6 +288,11 @@ street(2076, 320, 2076, 344);
 street(2216, 324, 2216, 344);
 street(2076, 544, 2076, 576);
 street(2216, 536, 2216, 576);
+// Tie both sidewalks of each new crossing to a through route.
+street(480, 112, 512, 112, 512, 120);
+street(424, 276, 424, 252, 460, 252, 460, 276);
+street(904, 556, 940, 556, 940, 632);
+street(1016, 480, 1052, 480, 1100, 480);
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
@@ -298,6 +314,7 @@ function connect() {
   ]) {
     for (let y = 224; y <= 288; y += 4) if (y !== cy) plan.fill(cx / 4 - 3, y / 4, 7, 1, BLOCKED);
   }
+  excludeTraffic(plan);
   const routed = [doors.vice, doors.island, doors.farm, doors.garden, doors.beach, doors.prison, doors.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
@@ -305,7 +322,7 @@ function connect() {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
     // These sites have continuous authored paths around the mountain road
     // and over the two bridges. A second connection can cut across water.
-    if (routed.some(([u, v]) => x === u && y === v)) continue;
+    if (gardenSeats.some(([u, v]) => x * 2 === u && y * 2 === v) || routed.some(([u, v]) => x === u && y === v)) continue;
     routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
     for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
   }

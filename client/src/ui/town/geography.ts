@@ -120,6 +120,9 @@ export const junctions = [
   [911, 308],
 ] as const;
 export const verticalCrossings = [
+  [496, 112],
+  [442, 252],
+  [1034, 480],
   [2000, 344],
   [2000, 576],
   [2148, 344],
@@ -133,6 +136,7 @@ export const verticalCrossings = [
   [294, 416],
 ] as const;
 export const crossings = [
+  [940, 618],
   [2020, 165],
   [2260, 165],
   [1352, 396],

@@ -64,10 +64,6 @@ for (let j = 0; j < network.h; j++)
         for (const [x, y] of verticalCrossings)
           for (let j = -10; j <= 10; j++)
             if (!c.isPointInStroke(surface, x + j, y)) issue('vertical crossing outside asphalt', x, y);
-        for (const [x, y] of routes)
-          for (const [u, v] of verticalCrossings)
-            if (Math.abs(x - u) <= 11 && (v === 416 ? Math.abs(y-v) <= 24 : y >= 224 && y <= 288) && y !== v)
-              issue('walking in civic lane', x, y);
         // Moving vehicles use the actual driving lines in check-city-traffic.
         c.lineWidth = 31;
         for (const [x, y] of benches)
@@ -105,6 +101,14 @@ for (let j = 0; j < network.h; j++)
           );
           if (!deck && !c.isPointInPath(coast, x, y)) issue('walk over sea', x, y);
           if (!deck && c.isPointInStroke(stream, x, y)) issue('walk over river', x, y);
+        }
+        c.lineWidth = 22;
+        const traffic = new Path2D([...roads, ...turningBays].join(" "));
+        for (const [x, y] of routes) {
+          if (!c.isPointInStroke(traffic, x, y)) continue;
+          if (crossings.some(([a,b]) => a === x && Math.abs(b-y) <= 14)) continue;
+          if (verticalCrossings.some(([a,b]) => b === y && Math.abs(a-x) <= 14)) continue;
+          issue("unmarked crossing", x, y);
         }
         return Object.fromEntries(issues);
       },

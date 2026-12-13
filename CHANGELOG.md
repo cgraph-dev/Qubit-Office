@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Rotas a pé respeitam o desenho das pistas e curvas. Quatro travessias, trilha costeira dos jardins e três bancos. Câmera mais próxima, janelas floridas, pisos por ambiente e diálogos locais.
 - Painel local de visitantes e mesas. As atividades deixam de convocar agentes de outros locais. Simulações opcionais de consentimento e apoio na seção Vida social.
 - Nova silhueta da cidade portuária com serra, rio e mata. Destinos agrupados em sete regiões e calçadão leste com travessia e quatro bancos.
 - Salas comerciais usam os móveis, paredes, plantas e pisos do escritório. Prédios maiores oferecem andares de administração e reuniões.

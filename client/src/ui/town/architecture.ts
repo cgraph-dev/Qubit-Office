@@ -128,6 +128,17 @@ export function building(
     r(x, y + h * 0.52, w, 0.9, ink);
     r(x - 1, y + h, w + 2, 1.6, cream);
     r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
+    // Recessed windows with projecting flower boxes on residential floors.
+    if (w >= 8 && h >= 8 && ['hotel', 'homes', 'suburb', 'cafe', 'restaurant'].includes(id)) {
+      r(x, y + h, w, 2.4, '#633e42');
+      r(x + 0.5, y + h + 0.35, w - 1, 1, '#cf8055');
+      for (let j = 1; j < w - 0.7; j += 1.4) {
+        const lift = Math.sin(j * 3 + x) * 0.6;
+        r(x + j - 0.7, y + h - 1.3 + lift, 1.6, 1.8, '#285a42');
+        r(x + j - 0.5, y + h - 1.8 + lift, 1.1, 1.2, '#80b640');
+        if (j % 4 < 2) r(x + j, y + h - 2.2 + lift, 0.9, 0.9, j % 3 < 1 ? '#fff1aa' : '#ff7596');
+      }
+    }
     if (w >= 9 && h >= 10) {
       for (const u of [x + 0.6, x + w - 2]) {
         r(u, y + h + 1, 1.5, 2.4, '#423047');

@@ -716,6 +716,7 @@
 }
 .town-advisory button:last-child { background: #ffce81; color: #25172e; }
 .town .town-awareness:not([hidden]) {
+  min-height: 1.4em;
   color: #ffe7b0;
   background: #291c35;
   padding: .7rem;

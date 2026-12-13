@@ -1,5 +1,5 @@
 import { rally } from './rally';
-import { drawScreen } from '../../art';
+import { drawScreen, drawFloor, drawWallFace } from '../../art';
 import { pixelClip } from './pixel';
 import { impact } from './clips';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
@@ -115,6 +115,13 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       r(x, y, 23, 11, (x / 24 + y / 12 + seed) % 3 ? '#ffffff0c' : '#21183512');
       if (nature || stone) r(x + ((y * 3 + x * 11) % 19), y + (x % 10), 3, 1, '#ffee9977');
     }
+  if (!nature && !stone) {
+    const surface = ['ward', 'lab', 'lobby', 'civic'].includes(theme) ? 'marble'
+      : ['kitchen', 'shop', 'garage', 'rail', 'locker'].includes(theme) ? 'tile_check'
+      : ['house', 'class', 'freight', 'pier'].includes(theme) ? 'wood' : 'carpet';
+    drawFloor(c, surface, 0, 48, 384, 176, { seed, tint: floor });
+    drawWallFace(c, 0, 16, 384, { base: wall, trim: accent, pattern: 'wood_panel' });
+  }
   if (nature) {
     r(0, 0, 384, 66, floor);
     for (let j = 0; j < 320; j++) r((j * 79) % 384, (j * 37) % 224, 2, 1, j % 2 ? '#ffffff35' : '#23233844');

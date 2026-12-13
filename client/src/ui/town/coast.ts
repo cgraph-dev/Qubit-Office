@@ -309,24 +309,33 @@ export function coast(
   ] as const)
     line(roads, n, col);
   // Pavement joints, gutters and aggregate are part of the ground, never over traffic.
-  line(roads, 21, '#293249');
-  line(roads, 19, '#44495a');
-
-  c.lineWidth = 19;
-  c.strokeStyle = '#e2d6af60';
-  c.setLineDash([0.4, 8]);
-  c.stroke(roads);
-  c.setLineDash([]);
-  line(roads, 18, '#45495b');
-  line(roads, 14, '#4e5262');
+  // Broken kerb stones and inset edge paint follow the road curves.
+  line(roads, 28, '#796f6977', [0.55, 7.5]);
+  line(roads, 23, '#232d41');
+  line(roads, 21, '#d6d3bc');
+  line(roads, 20, '#414859');
+  line(roads, 17, '#505566');
   line(roads, 9, '#474c60');
-  line(markings, 1, '#ffecbc', [6, 5]);
+  line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {
     r(west, v, east - west, 3, ink);
     for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
   }
   for (const [x, y] of junctions) disc(x, y, 10.8, '#484b5d');
+  for (const [x, y] of [...verticalCrossings, ...crossings]) {
+    const vertical = verticalCrossings.some(([u, v]) => u === x && v === y);
+    c.save();
+    c.translate(x, y);
+    if (vertical) c.rotate(Math.PI / 2);
+    r(-6, -10.5, 12, 21, '#424654');
+    for (const side of [-1, 1]) {
+      r(-5, 12.5 * side - 1, 10, 2, '#d8a85f');
+      for (let j = -4; j <= 4; j += 2) r(j, 12.5 * side - 0.5, 1, 1, '#ffe094');
+      r(8 * side, side > 0 ? -9 : 1, 1, 8, cream);
+    }
+    c.restore();
+  }
   for (const [x, y] of verticalCrossings)
     for (let j = -10; j <= 10; j += 2.5) r(x + j, y - 5, 1.3, 10, cream);
   for (const [x, y] of crossings) {

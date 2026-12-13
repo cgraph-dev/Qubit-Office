@@ -2,6 +2,14 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "A azul? Acabou de chegar.": "La bleue ? Elle vient d’arriver.",
+  "Você viu a minha mala?": "Tu as vu ma valise ?",
+  "Lá vem a orquestra!": "Voilà l’orchestre !",
+  "As luzes estão baixando.": "Les lumières baissent.",
+  "Cheguei com a pipoca!": "J’ai pris du pop-corn !",
+  "Guardei dois lugares no meio.": "J’ai gardé deux places au milieu.",
+  "Só se eu puder sacar!": "Si je peux servir !",
+  "Uma partida antes do jantar?": "Une partie avant le dîner ?",
   "Apoiar um colega": "Soutenir un collègue",
   "Convite para o cinema": "Invitation au cinéma",
   "Sim. Vamos anotar o que aconteceu e quando.": "Oui. Notons les faits et la date.",

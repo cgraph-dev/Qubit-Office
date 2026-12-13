@@ -1,3 +1,4 @@
+import { exchange } from './dialogue';
 import { roomRoster, visitors } from './presence';
 import { roomView } from './roomView';
 import { cityPulse } from '../feedback';
@@ -190,9 +191,12 @@ function openHarbor(ctx: UiContext) {
                 : tr(
                     'Alguém retém seus documentos ou ameaça você para obrigar você a fazer sexo? Procure apoio em segurança.',
                   )
-              : '';
+              : ctx.prefs.bubbles === 'none' || check.checked ? '' : exchange(venue, dt);
       if (insight.textContent !== message) insight.textContent = message;
-      insight.hidden = !message;
+      // Keep space for the pause after a line so the camera never jumps.
+      const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0);
+      insight.hidden = !message && !scripted;
+      insight.style.visibility = scripted && !message ? 'hidden' : '';
       for (const b of options.children) b.setAttribute('aria-pressed', String(b.textContent === cue[5]));
       challenge.hidden = !['cave', 'dungeon', 'pool', 'marina', 'beach', 'arcade'].includes(venue);
       const seconds = (now - challengeStart) / 1000;
@@ -353,6 +357,7 @@ function openHarbor(ctx: UiContext) {
     score = -1;
     challenge.hidden = true;
     insight.hidden = true;
+    insight.style.visibility = '';
     cue = undefined;
     options.hidden = true;
     action.hidden = false;

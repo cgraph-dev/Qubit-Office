@@ -257,9 +257,9 @@ export function cityMap(
     const fitScale = Math.min(w / extentW, h / extentH);
     if (frameTower) {
       frameTower = false;
-      zoom = Math.min(48, Math.max(1, 2 / fitScale));
+      zoom = Math.min(48, Math.max(1, 2.4 / fitScale));
       cx = homeX;
-      cy = homeY - lots.tower[3] / 3;
+      cy = homeY - Math.min(lots.tower[3] / 4, h / (6 * zoom * fitScale));
     }
     scale = fitScale * zoom;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
@@ -536,6 +536,7 @@ export function cityMap(
       inside: '',
       entered: 0,
       visits: 0,
+      leaveAt: 0,
       rides: 0,
       reservation: undefined as Reservation | undefined,
       seated: false,
@@ -714,7 +715,14 @@ export function cityMap(
         crowd.delete(id);
         rides.passengers.delete(id);
       }
-    for (const a of agents) if (!crowd.has(a.id)) crowd.set(a.id, walker(homeX, homeY, a.seed));
+    // Give each new arrival a doorway slot. Pairs still reach their game
+    // within its admission window without walking on top of each other.
+    let slot = 0;
+    for (const a of agents) if (!crowd.has(a.id)) {
+      const entrant = walker(homeX, homeY, a.seed);
+      entrant.leaveAt = quiet.checked ? clock : clock + slot++ * 0.48;
+      crowd.set(a.id, entrant);
+    }
     const rosterChanged =
       follow.options.length !== agents.length + 1 ||
       agents.some(
@@ -937,6 +945,7 @@ export function cityMap(
     const present = new Set([...crowd.values()].map((w) => w.inside));
     for (const b of buttons)
       if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
+    const captions: { x: number; y: number; width: number; text: string; speaking: boolean; alpha: number }[] = [];
     const residents = Array.from(people.entries());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (
@@ -946,6 +955,7 @@ export function cityMap(
         })
       )
         continue;
+      if (clock < p.leaveAt && !quiet.checked && !p.route.length) continue;
       const trip = rides.passengers.get(id);
       const phase = trip && journeyPhase(trip, clock);
       const mode = trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
@@ -1053,12 +1063,13 @@ export function cityMap(
           const dx = p.route[0] - p.x,
             dy = p.route[1] - p.y;
           const speed = dt * (p === me ? 96 : 39);
-          if (Math.abs(dx) + Math.abs(dy) <= speed) {
+          const distance = Math.hypot(dx, dy);
+          if (distance <= speed) {
             p.x = p.route.shift()!;
             p.y = p.route.shift()!;
           } else {
-            p.x += Math.sign(dx) * speed;
-            p.y += Math.sign(dy) * speed;
+            p.x += dx * speed / distance;
+            p.y += dy * speed / distance;
           }
           p.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
           p.walk = true;
@@ -1116,18 +1127,18 @@ export function cityMap(
               c.fillRect(x - 5 + i * 4, y - 46 - (Math.floor(clock * 6) % 3 === i ? 1 : 0), 2, 2);
           }
         }
-        c.translate(x, y - 27);
-        c.scale(shrink, shrink);
-        c.translate(-x, 27 - y);
         c.font = 'bold 11px system-ui';
-        c.textAlign = 'center';
-        const label = mode ? a.name + ' · ' + mode : a.name;
-        const w = c.measureText(label).width + 8;
-        if (chatting) c.translate(spot.side * Math.max(0, w / 2 - 7), 0);
-        c.fillStyle = '#16253f';
-        c.fillRect(x - w / 2, y - 39, w, 14);
-        c.fillStyle = speaking ? '#ffd777' : '#8cffe7';
-        c.fillText(label, x, y - 28);
+        const text = mode ? a.name + ' · ' + mode : a.name;
+        const width = Math.min(160, c.measureText(text).width + 8);
+        const labelX = x / shrink + (chatting ? spot.side * Math.max(0, width / 2 - 7) : 0);
+        const anchor = (y - 27) / shrink - 12;
+        let labelY = anchor;
+        while (labelY > anchor - 64 && captions.some((box) =>
+          Math.abs(box.x - labelX) < (box.width + width) / 2 + 2 && Math.abs(box.y - labelY) < 15)) {
+          labelY -= 16;
+        }
+        if (labelY > anchor - 64)
+          captions.push({ x: labelX, y: labelY, width, text, speaking: !!speaking, alpha: 1 - entry });
       }
       if (p === me) {
         c.fillStyle = '#ffcb48';
@@ -1140,6 +1151,20 @@ export function cityMap(
     sky(c, clock, lots.airport, width);
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
+    // Names sit above foreground props and stack when walkers meet at a doorway.
+    c.save();
+    const labelScale = Math.min(1, 1.25 / (streetScale * scale));
+    c.scale(labelScale, labelScale);
+    c.font = 'bold 11px system-ui';
+    c.textAlign = 'center';
+    for (const box of captions) {
+      c.globalAlpha = box.alpha;
+      c.fillStyle = '#16253f';
+      c.fillRect(box.x - box.width / 2, box.y, box.width, 14);
+      c.fillStyle = box.speaking ? '#ffd777' : '#8cffe7';
+      c.fillText(box.text, box.x, box.y + 11, box.width - 8);
+    }
+    c.restore();
     dialogue.paint();
     c.restore();
     if (rosterChanged) camera();
