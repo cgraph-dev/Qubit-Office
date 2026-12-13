@@ -72,6 +72,114 @@ export function bed(c: C, x: number, y: number, w: number, kind = 0) {
   }
 }
 
+export function tools(c: C) {
+  function box(x: number, y: number, w: number, h: number, col: string) {
+    c.fillStyle = col;
+    c.fillRect(x, y, w, h);
+  }
+  function oval(x: number, y: number, w: number, h: number, col: string) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  function stroke(path: string, width: number, col: string) {
+    c.strokeStyle = col;
+    c.lineWidth = width;
+    c.stroke(new Path2D(path));
+  }
+  return { box, oval, stroke };
+}
+
+// Painted once into the park cache. Keep the entrance centred on the
+// north-south pedestrian route and the activity path clear at y=149.
+export function parkGround(c: C) {
+  const { box, oval, stroke } = tools(c);
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const trails =
+    'M190 224V149H45Q14 149 14 112Q14 50 80 50H268Q368 50 368 99Q368 149 322 149H190 M190 149V50 M288 149V112';
+  for (const [w, color] of [
+    [23, '#497241'],
+    [20, '#b98754'],
+    [17, '#e6bf83'],
+  ] as const)
+    stroke(trails, w, color);
+  c.setLineDash([2, 10]);
+  stroke(trails, 2, '#fff1c088');
+  c.setLineDash([]);
+  const pond = new Path2D('M38 92Q46 60 92 70C138 54 175 76 160 105Q151 136 100 123C72 137 22 125 38 92Z');
+  for (const [w, col] of [
+    [10, '#4e8340'],
+    [7, '#817957'],
+    [4, '#8ee4bf'],
+  ] as const) {
+    c.lineWidth = w;
+    c.strokeStyle = col;
+    c.stroke(pond);
+  }
+  const water = c.createLinearGradient(0, 70, 0, 129);
+  water.addColorStop(0, '#247da3');
+  water.addColorStop(1, '#48cac5');
+  c.fillStyle = water;
+  c.fill(pond);
+  for (const [x, y] of [
+    [51, 91],
+    [59, 84],
+    [129, 104],
+    [115, 116],
+    [72, 113],
+  ]) {
+    oval(x, y, 6, 3, '#1a6753');
+    oval(x, y - 1, 5, 2, '#a4d340');
+    box(x, y - 4, 4, 3, '#ff97c3');
+    box(x + 1, y - 5, 2, 2, '#fffde4');
+  }
+  // Timber footbridge and lantern caps.
+  for (let i = 0; i < 16; i++) {
+    const y = 57 + i * 5;
+    box(84, y, 22, 5, '#673e31');
+    box(85, y, 20, 4, '#cd8c4c');
+    box(85, y, 20, 1, '#ffd989');
+  }
+  for (const x of [81, 105]) {
+    box(x, 51, 3, 83, '#503746');
+    box(x, 51, 1, 81, '#fcaf61');
+    for (const y of [53, 79, 106, 133]) {
+      box(x - 1, y - 5, 5, 10, '#463044');
+      box(x, y - 4, 3, 4, '#ffdd72');
+      box(x - 1, y - 6, 5, 1, '#d58d55');
+    }
+  }
+  // Octagonal bandstand with warm timber columns and a stepped copper roof.
+  oval(286, 111, 51, 14, '#22364555');
+  for (let i = 0; i < 4; i++) {
+    box(250 + i * 2, 118 - i * 4, 72 - i * 4, 4, '#693e33');
+    box(250 + i * 2, 118 - i * 4, 72 - i * 4, 1, '#eab16d');
+  }
+  box(257, 76, 58, 31, '#643941');
+  for (let x = 258; x < 314; x += 4) box(x, 80, 3, 26, '#9b5335');
+  for (const x of [255, 272, 298, 315]) {
+    box(x, 76, 5, 35, '#51313f');
+    box(x + 1, 76, 3, 33, '#faca7b');
+    box(x + 1, 76, 1, 30, '#ffefbf');
+  }
+  for (let i = 0; i < 34; i++) {
+    const w = 4 + Math.floor(i * 1.12);
+    box(287 - w, 51 + i, w * 2, 1, i % 6 === 0 ? '#132c41' : '#175765');
+    box(287 - w + 3, 51 + i, w - 3, 1, i % 6 === 0 ? '#145061' : '#339694');
+    box(287 - w / 2, 51 + i, 2, 1, '#8bccc0');
+  }
+  box(245, 85, 84, 3, '#492d3f');
+  box(247, 85, 80, 1, '#ffce78');
+  oval(287, 49, 4, 5, '#ffd963');
+  for (const x of [216, 329]) bed(c, x, 128, 26, 1);
+  for (const x of [20, 90, 226, 311]) bed(c, x, 28, 44, 2);
+  for (const x of [115, 222]) bed(c, x, 187, 39, 1);
+  c.restore();
+}
+
 const cache = new Map<string, HTMLCanvasElement>();
 export function grounds(c: C, id: string) {
   let sheet = cache.get(id);
@@ -81,7 +189,7 @@ export function grounds(c: C, id: string) {
     sheet.height = 224;
     const g = sheet.getContext('2d')!,
       r = brush(g);
-    r(0, 0, 384, 224, '#63aa58');
+    r(0, 0, 384, 224, id === 'park' ? '#82ad59' : '#63aa58');
     turf(g, 0, 0, 384, 224);
     const path = (x: number, y: number, w: number, h: number) => {
       r(x - 2, y - 2, w + 4, h + 4, '#497441');
@@ -92,9 +200,12 @@ export function grounds(c: C, id: string) {
           r(x + i, y + j, Math.min(w - i, 8), Math.min(h - j, 5), (i + j) % 4 ? '#efc88b' : '#eec18a');
         }
     };
-    path(168, 0, 42, 224);
-    path(0, 132, 384, 32);
-    r(168, 130, 42, 36, '#efc88b');
+    if (id === 'park') parkGround(g);
+    else {
+      path(168, 0, 42, 224);
+      path(0, 132, 384, 32);
+      r(168, 130, 42, 36, '#efc88b');
+    }
     if (id === 'garden') {
       path(15, 35, 136, 9);
       path(15, 43, 9, 90);

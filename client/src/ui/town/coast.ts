@@ -1,3 +1,4 @@
+import { promenadeGround } from './greenway';
 import { turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
@@ -128,7 +129,6 @@ export function coast(
   }
   turf(c, 0, 0, cityWidth, 763);
   for (const [x, y, w, h, color] of [
-    [0, 0, 170, 306, '#376d4b'],
     [830, 0, cityWidth - 830, 158, '#c7e4f6'],
     [290, 149, 744, 474, '#bdb39b'],
     [836, 389, 192, 153, '#54445d'],
@@ -140,12 +140,15 @@ export function coast(
       for (let k = 0; k < w; k += 9) r(x + k, y + j, 8, 5, rand(2) ? '#fffcd71c' : '#3126330e');
   }
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
+  promenadeGround(c);
   highlands(c);
   spring(c);
   for (let row = 0; row < 780; row += 11)
     for (let col = rand(14); col < cityWidth; col += 14) {
       const x = col + rand(9) - 4,
         y = row + rand(7) - 3;
+      if (x >= 148 && x < 434 && y >= 128 && y <= 301) continue;
+      if (x >= 90 && x < 150 && y >= 157 && y <= 235 && (row / 11 + col) % 3) continue;
       if (x > 1265 && x < 1342 && y > 420 && y < 536) continue;
       if (
         (x > 980 && y < 100) ||
@@ -160,6 +163,10 @@ export function coast(
         prop(y < 160 || (x > 1020 && rand(4)) ? 'pine' : 'tree', x, y, 0.4 + rand(30) / 100);
       else prop(rand(2) ? 'flowers' : 'bush', x, y);
     }
+  for (const x of [368, 412]) {
+    for (const y of [168, 194, 220]) prop('tree', x, y, 0.63);
+    prop('lamp', x, 256, 0.56);
+  }
   c.restore();
   disc(51, 228, 27, '#527954');
   disc(51, 228, 24, '#80e1d3');
@@ -269,10 +276,33 @@ export function coast(
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
     c.save();
     if (id === 'forest') {
-      for (let j = 0; j < 80; j++) {
-        const u = x - w / 2 + rand(w);
-        if (Math.abs(u - 78) > 22) prop('pine', u, y - h + rand(h), 0.67);
+      for (let j = 0; j < 7; j++) {
+        for (let i = 0; i < 10; i++) {
+          const u = x - w / 2 + i * 14 + rand(6),
+            v = y - h + j * 14 + rand(7);
+          if (near(water, u, v, 42) || network.nearestWalkable(Math.round(u / 4), Math.round(v / 4), 2))
+            continue;
+          prop((i + j) % 4 ? 'pine' : 'tree', u, v, 0.48 + rand(25) / 100);
+        }
       }
+      layers.push({
+        x: 184,
+        y: 294,
+        paint(ctx, t) {
+          ctx.save();
+          ctx.scale(2, 2);
+          for (let i = 0; i < 24; i++) {
+            const a = (i % 2 ? 34 : 133) + Math.sin(i * 3 + t * 0.8) * 17,
+              b = 72 + i * 3 + Math.cos(i + t) * 6;
+            ctx.globalAlpha = 0.55 + 0.4 * Math.sin(i + t * 2);
+            ctx.fillStyle = '#ffec6055';
+            ctx.fillRect(a - 1, b - 1, 3, 3);
+            ctx.fillStyle = '#fffa8a';
+            ctx.fillRect(a, b, 1.3, 1.3);
+          }
+          ctx.restore();
+        },
+      });
     } else if (outdoors.some((o) => o === id)) {
       // Live activity areas are composed after the static terrain.
     } else if (id === 'port') {
@@ -316,6 +346,18 @@ export function coast(
         prop('pine', x + k * 37, y - 40, 0.6);
       }
     } else if (id !== 'court' && id !== 'football') {
+      if (id === 'theatre')
+        layers.push({
+          x: 764,
+          y: 504,
+          paint(ctx, t) {
+            ctx.fillStyle = '#cfffff';
+            for (let i = 0; i < 12; i++) {
+              const f = (t * 1.1 + i / 12) % 1;
+              ctx.fillRect(764 + (i % 2 ? 1 : -1) * 16 * f, 498 + 6 * f - 16 * Math.sin(f * Math.PI), 2, 3);
+            }
+          },
+        });
       layers.push(frontage(id, x, y, w, h));
       // Ground shadows stay behind pedestrians even when the facade is in front.
       r(x - w / 2 + 3, y - h + 8, w + 2, h - 5, '#251c3744');

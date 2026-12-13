@@ -4,7 +4,8 @@ import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
-import { frameAt, ghostOffset } from './effects';
+import { parkLife } from './greenway';
+import { ghostOffset } from './effects';
 
 export const outdoors = ['beach', 'pool', 'marina', 'park', 'garden', 'farm'] as const;
 export function outdoorsScene(
@@ -173,7 +174,7 @@ export function outdoorsScene(
   } else {
     grounds(c, id);
     for (let x = 11; x < 384; x += 33) {
-      if (x < 159 || x > 222) prop('tree', x, 41);
+      if (id !== 'park' && (x < 159 || x > 222)) prop('tree', x, 41);
       if (x < 159 || x > 222) prop('pine', x, 224);
     }
     for (const x of [26, 76, 293, 352]) {
@@ -299,23 +300,24 @@ export function outdoorsScene(
         r(a, b, 1, 3, ink);
       }
     } else {
-      for (let j = 0; j < 4; j++)
-        for (let i = 0; i < 6; i++) prop(j % 2 ? 'bush' : 'flowers', 26 + i * 22, 55 + j * 21);
-      for (const x of [244, 332]) prop('tree', x, 97);
-      for (let j = 0; j < 3; j++) {
-        r(231 + j * 10, 90 + j * 7, 114 - 20 * j, 17, '#867d80');
-        r(234 + j * 10, 91 + j * 7, 108 - j * 20, 13, '#6dc8cf');
-      }
-      for (let j = 0; j < 13; j++) {
-        const f = (frameAt(t, 16, 24, true) + j) % 24;
-        r(287 + Math.sin(j) * f, 94 - 34 * Math.sin(f / 8), 2, 3, cream);
-      }
+      for (const x of [20, 84, 125, 163, 223, 266, 337, 366]) prop('tree', x, 45);
+      parkLife(c, t);
+      // Enter at the actual park gate, walk to mid-bridge, pause to watch
+      // the ducklings, then retrace the same paths to the street.
+      const distance = Math.min(1, Math.min(u, 1-u) / 0.41) * 209;
+      const x = 190 - Math.min(95, Math.max(0, distance - 60));
+      const y = 209 - Math.min(distance, 60) - Math.max(0, distance - 155);
+      const watching = distance >= 209;
+      const horizontal = distance > 60 && distance < 155;
+      const dir = horizontal ? (u < 0.5 ? 'left' : 'right') : (u < 0.5 ? 'up' : 'down');
+      actor(x, y, watching || !active ? 'stand' : 'walk', watching ? 'right' : dir);
+      return;
     }
     const x = 189 - 84 * walk;
     actor(
       x,
       149,
-      walk > 0.94 && id !== 'park' ? 'use' : active ? 'walk' : 'stand',
+      walk > 0.94 ? 'use' : active ? 'walk' : 'stand',
       walk > 0.94 ? 'up' : u < 0.5 ? 'left' : 'right',
     );
     if (walk > 0.94 && id === 'garden')
