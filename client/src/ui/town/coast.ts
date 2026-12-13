@@ -1,5 +1,6 @@
 import { beacon } from './beacon';
-import { datePalm, dryCoast, trailGate } from './regional';
+import { trailGate } from './regional';
+import { dryCoast, regionalTree, snowfield, paving } from './biomes';
 import { groundPitch } from './projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
@@ -7,7 +8,7 @@ import { plaza } from './plaza';
 import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
-import { wind, foliage, turf } from './horticulture';
+import { wind, turf } from './horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
@@ -93,14 +94,7 @@ export function coast(
       )
         return;
       if ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y)) return;
-      const crown =
-        (kind === 'pine' || kind === 'tree') && x > 1620 && y > 420 + Math.sin(x / 73) * 42
-          ? datePalm(s, Math.floor(x) % 2 ? 1 : -1)
-          : kind === 'pine' && x > 830 && y < 158
-            ? foliage(s.canvas, 'snow')
-            : kind === 'tree'
-              ? foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : (x + y) % 5 < 1.6 ? 'blossom' : 'leaf')
-              : s.canvas;
+      const crown = kind === 'pine' || kind === 'tree' ? regionalTree(s, kind === 'pine', x, y) : s.canvas;
       const X = 2 * x,
         Y = 2 * y,
         K = 2 * k;
@@ -163,9 +157,11 @@ export function coast(
       );
   }
   turf(c, 0, 0, cityWidth, 763);
-  dryCoast(c, shore);
+  dryCoast(c);
+  snowfield(c, false);
+  // Preserve the prop generator's sequence from the former snow tile grid.
+  for (let j = 0; j < 158; j += 6) for (let i = 0; i < 1184; i += 9) rand(2);
   for (const [x, y, w, h, color] of [
-    [830, 0, 1184, 158, '#c7e4f6'],
     [290, 149, 744, 474, '#bdb39b'],
     [2016, 181, 252, 171, '#b2aaa1'],
     [2016, 384, 252, 200, '#a97d68'],
@@ -175,74 +171,24 @@ export function coast(
     c.save();
     c.beginPath();
     c.roundRect(x, y, w, h, Math.min(24, h / 4));
-    // A dressed edge on paving and a feathered drift at the edge of snow.
-    c.strokeStyle = y === 0 ? '#deedf888' : '#554f4944';
-    c.lineWidth = y === 0 ? 13 : 3;
+    // Recessed mortar and the sunlit outer lip of each block.
+    c.strokeStyle = '#554f4944';
+    c.lineWidth = 3;
     c.stroke();
-    c.strokeStyle = y === 0 ? '#eafaffb0' : '#ffecc0b0';
-    c.lineWidth = y === 0 ? 6 : 1.4;
+    c.strokeStyle = '#ffecc0b0';
+    c.lineWidth = 1.4;
     c.stroke();
     c.clip();
     r(x, y, w, h, color);
     for (let j = 0; j < h; j += 6)
       for (let k = 0; k < w + 4; k += 9) {
         const light = k < w ? rand(2) : 1;
-        // Keep the placement RNG in sync even where paving gives way to drifts.
-        if (y === 0) continue;
         const u = x + k - ((j / 6) % 2) * 4;
         r(u, y + j, 8.7, 5.7, light ? '#fffcd729' : '#31263312');
         r(u, y + j, 8.7, 0.5, '#fff6dd40');
         r(u, y + j + 5.4, 8.7, 0.5, '#32284034');
       }
-    if (y === 0) {
-      for (let i = 0; i < 380; i++) {
-        const a = x + ((i * 133) % w),
-          b = (i * 47) % h;
-        c.fillStyle = '#82a3c033';
-        c.beginPath();
-        c.ellipse(a, b, 5 + (i % 13), 2 + (i % 4), 0, 0, Math.PI * 2);
-        c.fill();
-        c.fillStyle = '#f6fcff9c';
-        c.beginPath();
-        c.ellipse(a - 1, b - 1, 5 + (i % 13), 2 + (i % 4), 0, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
     c.restore();
-  }
-  // Scalloped snowmelt, deepest in the gullies. Draw before streets
-  // and paths so a drift can never obscure a crossing.
-  c.save();
-  for (let i = 830; i < 2014; i += 2) {
-    const y = 145 + Math.cos(i / 25) * 7 + Math.sin(i / 9) * 3;
-    const wash = c.createLinearGradient(0, y - 18, 0, y + 33);
-    wash.addColorStop(0, '#bfdbef00');
-    wash.addColorStop(0.38, '#b4d7e5');
-    wash.addColorStop(0.65, '#8fb9a6');
-    wash.addColorStop(1, '#93b77300');
-    c.fillStyle = wash;
-    c.fillRect(i, y - 18, 2, 51);
-    disc(i, y - 3, 3 + Math.sin(i) * 2, '#d9f0fd88');
-    disc(i, y + 10, 1 + (i % 5), '#d0e6da66');
-  }
-  for (const [x, dir] of [
-    [830, 1],
-    [2014, -1],
-  ]) {
-    const fade = c.createLinearGradient(x - 36 * dir, 0, x + 40 * dir, 0);
-    fade.addColorStop(0, '#77a65d00');
-    fade.addColorStop(0.42, '#8db694');
-    fade.addColorStop(0.58, '#b0cfc3');
-    fade.addColorStop(1, '#d1e8fa00');
-    c.fillStyle = fade;
-    c.fillRect(x - 36 * dir, 0, 76 * dir, 149);
-  }
-  c.restore();
-  // Continue the snow field through the join with the upper foothills.
-  r(837, 0, 1164, 9, '#c7e4f6');
-  for (let i = 0; i < 96; i++) {
-    const x = 844 + ((i * 101) % 1154);
-    disc(x, 1, 2 + ((i * 13) % 6), i % 2 ? '#e4f4fc88' : '#9db7d333');
   }
   // The civic paving used to end halfway through the police station.
   // Close the street centreline beneath the asphalt to meet its curved kerb.
@@ -425,7 +371,7 @@ export function coast(
       if (network.walkable(x, y)) {
         const u = x * 4 - 2,
           v = y * 4 - 2;
-        r(u, v, 4, 4, (x + y) % 3 ? '#c2987314' : '#fff7dd3c');
+        r(u, v, 4, 4, paving(u, v));
         r(u, v, 4, 0.4, '#75543644');
         r(u, v, 0.4, 4, '#75543644');
         r(u + 0.5, v + 0.5, 3.5, 0.4, '#fffbdd99');

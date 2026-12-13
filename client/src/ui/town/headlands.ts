@@ -1,4 +1,5 @@
-import { foliage, wind } from './horticulture';
+import { turf, wind } from './horticulture';
+import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth } from './geography';
 import { highlands } from './highlands';
@@ -37,9 +38,9 @@ export function headlands() {
   c.clip(land);
   c.fillStyle = '#82ad59';
   c.fill(land);
-  const snow = new Path2D('M806 6 Q888 -95 794 -264 L1540 -310 Q1740 -142 2015 6Z');
-  c.fillStyle = '#c7e4f6';
-  c.fill(snow);
+  turf(c, -margin.side, -margin.north, tile.width, tile.height);
+  snowfield(c, true);
+  dryCoast(c);
   const river = new Path2D(ridgeRiver);
   const trail = new Path2D();
   for (const [x, y, ...rest] of ridgePaths) {
@@ -88,7 +89,7 @@ export function headlands() {
     const px = x + margin.side,
       py = y + margin.north;
     c.lineWidth = 35;
-    if (c.isPointInStroke(river, px, py) || c.isPointInPath(snow, px, py)) continue;
+    if (c.isPointInStroke(river, px, py) || snowDepth(x, y) > 0) continue;
     c.lineWidth = 12;
     if (c.isPointInStroke(trail, px, py)) {
       if (i % 4 === 0) {
@@ -140,7 +141,7 @@ export function headlands() {
       c.lineWidth = 27;
       if (c.isPointInStroke(trail, px, py)) continue;
       if (Math.hypot(a - 536, b + 174) < 23) continue;
-      const frost = c.isPointInPath(snow, px, py);
+      const frost = snowDepth(a, b) > 0;
       if (frost && rand() < 0.74) continue;
       const s = trees[Math.floor(rand() * (frost ? 7 : 10))];
       const k = 0.35 + rand() * 0.44;
@@ -154,11 +155,11 @@ export function headlands() {
         )
       )
         continue;
-      const canvas = frost
-        ? foliage(s.canvas, 'snow')
-        : trees.indexOf(s) < 7
-          ? s.canvas
-          : foliage(s.canvas, (x + y) % 5 === 0 ? 'blossom' : 'leaf');
+      // Open gaps among the palms as the coastal forest gives way to scrub.
+      const clearing = Math.sin(a / 26 + b / 31) * 0.13 + Math.cos(a / 14 - b / 42) * 0.11;
+      const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
+      if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
+      const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
       forest.push({ x: a, y: b, k, ax: s.ax, ay: s.ay, canvas });
     }
   }
@@ -192,7 +193,7 @@ export function headlands() {
     for (const { x, y, k, ax, ay, canvas } of forest) {
       if (y > y1) break;
       if (y < y0 || x < x0 || x > x1) continue;
-      ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.d * k, m.e + x * m.a, m.f + y * m.d);
+      ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.a * k, m.e + x * m.a, m.f + y * m.d);
       ctx.drawImage(canvas, -ax, -ay);
     }
     ctx.restore();

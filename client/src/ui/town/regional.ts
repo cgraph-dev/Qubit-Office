@@ -107,37 +107,6 @@ export function lanterns(c: C, id: string, t: number, night: number, w: number, 
   c.restore();
 }
 
-// Keep the terrain variation deterministic and independent of prop placement.
-export function dryCoast(c: C, coast: Path2D) {
-  c.save();
-  c.clip(coast);
-  const sand = c.createRadialGradient(2000, 720, 130, 2000, 720, 530);
-  sand.addColorStop(0, '#e4b575');
-  sand.addColorStop(0.47, '#e4bf81ee');
-  sand.addColorStop(0.71, '#cbb071a0');
-  sand.addColorStop(1, '#e8c38000');
-  c.fillStyle = sand;
-  c.fillRect(1470, 190, 1060, 670);
-  for (let i = 0; i < 1750; i++) {
-    const x = 1500 + ((i * 617) % 912),
-      y = 220 + ((i * 71 + i * i * 3) % 491);
-    const strength = 1 - Math.hypot(2000 - x, 720 - y) / 520;
-    if (strength < 0.04) continue;
-    c.globalAlpha = strength * 0.66;
-    c.fillStyle = i % 4 ? '#935b42' : '#996748';
-    c.fillRect(x, y, 2 + (i % 4), 0.65);
-    c.fillStyle = '#ffedb9';
-    c.fillRect(x, y + 0.7, 2 + (i % 4), 0.7);
-    if (i % 11 === 0) {
-      for (let j = -2; j <= 2; j++) {
-        c.fillStyle = j % 2 ? '#827645' : '#b7aa52';
-        c.fillRect(x + j, y - 3 + Math.abs(j), 1, 3 - Math.abs(j));
-      }
-    }
-  }
-  c.restore();
-}
-
 // Reuse the host tree's checked footprint, wind pivot and shadow position.
 const palms = new Map<string, HTMLCanvasElement>();
 export function datePalm(sprite: { canvas: HTMLCanvasElement; ax: number; ay: number }, lean: number) {
