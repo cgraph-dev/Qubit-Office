@@ -27,6 +27,7 @@ export class PushSettingsGroup {
   private readonly push = new PushClient();
   private readonly enableBtn: HTMLButtonElement;
   private readonly testBtn: HTMLButtonElement;
+  private readonly testRow: HTMLElement;
   private readonly statusText: HTMLElement;
   private readonly diagText: HTMLElement;
   private readonly typeList: HTMLElement;
@@ -38,19 +39,32 @@ export class PushSettingsGroup {
 
   constructor(private ctx: UiContext) {
     this.enableBtn = h('button', { class: 'ui-btn', type: 'button', text: tr('Ligar notificações neste aparelho'), on: { click: () => void this.toggle() } }) as HTMLButtonElement;
-    this.testBtn = h('button', { class: 'ui-btn', type: 'button', text: tr('Enviar teste'), hidden: true, on: { click: () => void this.test() } }) as HTMLButtonElement;
-    this.statusText = h('span', { class: 'ui-set__hint', text: '' });
+    this.testBtn = h('button', { class: 'ui-btn', type: 'button', text: tr('Enviar teste'), on: { click: () => void this.test() } }) as HTMLButtonElement;
+    this.statusText = h('span', { class: 'ui-set__hint', attrs: { id: 'ui-push-status' } });
+    this.enableBtn.setAttribute('aria-describedby', 'ui-push-status');
     // Linha técnica, para quem está a resolver o problema ler ou ditar. Não fala de nada do escritório.
     this.diagText = h('span', { class: 'ui-set__hint', text: '', hidden: true });
     this.typeList = h('div', { hidden: true });
+    this.testRow = h(
+      'div',
+      { class: 'ui-set ui-set--stack', hidden: true },
+      h('span', { class: 'ui-set__hint', text: tr('Manda uma notificação agora, só para este aparelho.') }),
+      this.testBtn,
+    );
     this.el = h(
       'div',
-      { class: 'ui-set-group', hidden: true },
+      { class: 'ui-set-group ui-push', hidden: true },
       h('h3', { text: tr('Notificações no aparelho') }),
-      h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, h('span', { class: 'ui-set__label', text: tr('Avisos com o Qubit City fechado') }), this.statusText), this.enableBtn),
-      h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, this.diagText)),
+      h(
+        'div',
+        { class: 'ui-set ui-set--stack' },
+        h('span', { class: 'ui-set__label', text: tr('Avisos com o Qubit City fechado') }),
+        this.statusText,
+        this.enableBtn,
+        this.diagText,
+      ),
       this.typeList,
-      h('div', { class: 'ui-set' }, h('div', { class: 'ui-set__text' }, h('span', { class: 'ui-set__hint', text: tr('Manda uma notificação agora, só para este aparelho.') })), this.testBtn),
+      this.testRow,
     );
   }
 
@@ -92,7 +106,7 @@ export class PushSettingsGroup {
     // O diagnóstico só aparece quando há algo a diagnosticar: com tudo ligado, a seção fica limpa.
     setHidden(this.diagText, on || !this.diag);
     if (this.diag) setText(this.diagText, describePushDiagnosis(this.diag));
-    setHidden(this.testBtn, !on);
+    setHidden(this.testRow, !on);
     this.testBtn.disabled = this.busy;
     this.renderTypes(on);
   }

@@ -6,12 +6,23 @@ import { groupProjects, sameRoot, type ProjectSize } from '../../../shared/proje
 import { plural } from './format';
 import type { UiComponent, UiContext } from './context';
 import { h, iconButton, prefersReducedMotion, setAttr, setHidden, setText } from './dom';
-import { ICONS, pixelIcon } from './icons';
+import { ICONS, hudIcon } from './icons';
 import { drawStreet, STREET_H, streetBuildings, streetWidth, type StreetBuilding, type StreetHit } from '../world/projects/street';
 import { tr } from '../../../shared/i18n';
 
 /** Prédios lado a lado, de alturas diferentes. */
-const STREET_ICON = pixelIcon(['.......##.', '.##....##.', '.##.#####.', '.##.#.#.#.', '####.....#', '#..##.#.##', '####.....#', '#..##.#.##', '##########']);
+const STREET_ICON = hudIcon([
+  '......ww..',
+  '......bk..',
+  '.ww..bbbb.',
+  '.ak..bkwb.',
+  'aaaa.bbbb.',
+  'akwattttb.',
+  'aaaatkwtb.',
+  'akwattttb.',
+  'ooookkkvv.',
+  'kkkkkkkkkk',
+]);
 const SIZES_URL = '/api/projects';
 const SIZES_TTL_MS = 60_000;
 const DISTRICT_COLORS: Record<string, string> = { 'C:': '#5fb3ff', 'D:': '#7be0a4', '/': '#7be0a4' };
