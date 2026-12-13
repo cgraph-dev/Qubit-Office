@@ -1,5 +1,7 @@
 # Qubit City • implementation checklist
 
+- [x] Reuse Office furniture and floor art at the three selectable desks. Add administration and meeting floors at larger venues.
+
 - [x] Open Office closer and frame HQ on first harbor visit. Keep manual overview and add zoom to business rooms, activities and metro.
 
 **Updated 2026-12-13** · [Design](GDD.md) · [Block study](atlas.html)

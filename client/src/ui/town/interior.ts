@@ -1,4 +1,4 @@
-import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
+import { drawFloor, drawRug, drawWallFace, furnitureSprites, type FurnitureKind, appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 export const desks = [54, 160, 266];
 export function interior(
@@ -11,7 +11,6 @@ export function interior(
 ) {
   const ink = '#24253b',
     gold = '#ffd589',
-    wood = '#a35842',
     trim = '#663b3b';
   const accent = palette?.[0] ?? ['#247573', '#426996', '#995576', '#426c58'][layout];
   function r(x: number, y: number, w: number, h: number, color: string) {
@@ -24,29 +23,16 @@ export function interior(
     r(x + 2, y + 1, w - 4, 2, '#ffffff40');
     r(x + 1, y + h - 4, w - 2, 3, '#15193140');
   }
-  function plant(x: number, y: number) {
-    box(x, y, 16, 14, '#dc8054');
-    for (let j = 0; j < 5; j++)
-      box(x - 6 + j * 5, y - 10 - (j % 2) * 8, 9, 14, j % 2 ? '#488b65' : '#86b965');
+  function fixture(kind: FurnitureKind, x: number, y: number, variant?: string) {
+    const { base, front } = furnitureSprites(kind, variant);
+    c.drawImage(base.canvas, x - base.ax, y - base.ay);
+    if (front) c.drawImage(front.canvas, x - front.ax, y - front.ay);
   }
-  r(0, 0, 384, 160, ink);
-  for (let y = 40; y < 160; y += 12)
-    for (let x = 0; x < 384; x += 24)
-      r(
-        x,
-        y,
-        23,
-        11,
-        layout === 0 ? ((x / 24 + (y - 40) / 12) % 2 ? '#d8bc91' : '#dfc99e') : (palette?.[1] ?? '#b48368'),
-      );
-  if (palette) for (let j = 0; j < 10; j++) r(0, 40 + j * 12, 384, 1, '#ffffff28');
-  box(0, 0, 384, 43, accent);
-  for (const x of [18, 314]) {
-    box(x, 4, 52, 35, trim);
-    for (let j = 0; j < 2; j++)
-      for (let k = 0; k < 8; k++)
-        box(x + 3 + k * 6, 7 + j * 15, 6, 13, ['#dc936b', '#729ab5', '#e8be77', '#a2626a'][(j + k) % 4]);
-  }
+  drawFloor(c, layout === 0 ? 'marble' : layout === 1 ? 'carpet' : 'wood', 0, 32, 384, 128, {
+    seed: layout + 1, tint: palette?.[1],
+  });
+  drawWallFace(c, 0, 0, 384, { base: '#efe5d6', trim: accent, pattern: 'wood_panel' });
+  for (const x of [44, 340]) fixture('bookshelf', x, 49);
   for (const x of [88, 246]) {
     box(x, 3, 50, 37, '#e6cc98');
     box(x + 4, 6, 42, 29, '#80c6d9');
@@ -67,17 +53,15 @@ export function interior(
     box(147, 4, 90, 31, '#ebe6cd');
     for (let j = 0; j < 6; j++) r(156 + 12 * j, 28 - j * 3, 8, 2 + j * 3, accent);
   }
-  for (const x of [12, 356]) {
-    plant(x, 60);
-    plant(x, 126);
+  for (const x of [20, 364]) {
+    fixture('plant_tall', x, 83, 'palm');
+    fixture('plant_tall', x, 144, 'monstera');
   }
-  box(49, 113, 286, 43, accent);
-  r(54, 118, 276, 1, gold);
-  r(54, 150, 276, 1, gold);
-  if (layout === 0) box(38, 89, 308, 27, wood);
+  drawRug(c, 48, 112, 288, 44, accent, layout + 1);
+  for (const x of [139, 245]) fixture(layout === 0 ? 'plant_tall' : 'filing_cabinet', x, 62);
   for (const [i, x] of desks.entries()) {
     const a = agents[i];
-    box(x + 19, 61, 26, 34, '#593e50');
+    fixture('office_chair_front', x + 32, 80);
     if (a) {
       const pose: Pose =
         a.status === 'waiting'
@@ -94,15 +78,14 @@ export function interior(
         seated: true,
         frame: Math.floor(time / poseFrameDuration(pose)),
       });
-      c.drawImage(s.canvas, x + 32 - s.ax, 90 - s.ay);
+      c.drawImage(s.canvas, x + 32 - s.ax, 80 - s.ay);
     }
-    box(x - 8, 86, 80, 25, wood);
-    box(x - 9, 85, 82, 13, '#dc9e69');
-    box(x, 75, 24, 16, ink);
-    r(x + 3, 78, 18, 9, a ? '#69bce2' : '#59617a');
-    r(x + 9, 90, 6, 3, ink);
-    box(x + 38, 89, 16, 7, '#eee3ce');
-    box(x + 57, 82, 8, 10, gold);
+    if (layout === 0) fixture('reception_desk', x + 32, 106);
+    else if (layout === 2) fixture('cafe_table', x + 32, 104);
+    else {
+      fixture('desk_back', x + 32, 96);
+      fixture('filing_cabinet', x + 58, 96);
+    }
     if (i === selected) {
       r(x - 8, 111, 80, 3, gold);
       for (let k = 0; k < 4; k++) r(x + 28 + k, 46 + k, 9 - 2 * k, 1, gold);

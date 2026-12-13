@@ -299,7 +299,7 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
-    const floor = hotel.findIndex((_, i) => list.value === 'hotel:' + i);
+    const floor = hotel.findIndex((_, i) => (i > 0 || place === 'hotel') && list.value === place + ':' + i);
     const roster = live(),
       agents = here().desks.map((id) => roster.find((a) => session(a) === id));
     const a = agents[selected],
@@ -432,7 +432,9 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
         ? tr('Não foi possível salvar. Copie suas notas antes de sair.')
         : tr('Notas e mesas locais · sem envio automático');
       list.replaceChildren();
-      (place === 'hotel' ? hotel : [tr('Escritório')]).forEach((name, j) => {
+      const floors = ['tech', 'hall', 'hospital', 'studio', 'bank', 'exchange', 'brokerage', 'school', 'police', 'airport'];
+      const names = place === 'hotel' ? hotel : [tr('Escritório'), ...(floors.includes(place) ? hotel.slice(1) : [])];
+      names.forEach((name, j) => {
         const k = place + ':' + j;
         if (!rooms.has(k)) rooms.set(k, room(place));
         list.add(new Option(name, k));
