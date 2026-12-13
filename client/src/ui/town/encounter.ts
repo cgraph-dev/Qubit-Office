@@ -1,3 +1,4 @@
+import { pixelClip } from './pixel';
 import { tr } from '../../../../shared/i18n';
 type Move = 'strike' | 'guard' | 'potion';
 export const begin = (dragon: boolean) => ({ hp: 16, boss: dragon ? 24 : 30, turn: 0, potion: true, dragon });
@@ -52,10 +53,12 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement, update: (
     o.start();
     o.stop(t + 0.34);
   }
+  let lastMove: Move = 'strike';
   function move(m: Move) {
     const next = turn(s, m);
     if (next === s) return;
     s = next;
+    lastMove = m;
     hit = performance.now();
     if (!s.boss) {
       loot += s.dragon ? 3 : 5;
@@ -176,6 +179,7 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement, update: (
         for (let i = 0; i < 18; i++)
           r(Math.sin(i * 2.4) * p * 45, -20 + Math.cos(i * 2.4) * p * 36, 3, 3, i % 2 ? gold : lit);
       c.restore();
+      if (!quiet.checked) pixelClip(c, lastMove, lastMove === 'strike' ? 192 : 120, 90, (now - hit) / 1000, 0.8);
     },
   };
 }

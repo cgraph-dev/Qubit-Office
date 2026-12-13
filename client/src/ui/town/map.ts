@@ -282,6 +282,8 @@ export function cityMap(
   climate.add(new Option(tr('Céu limpo'), ''));
   climate.add(new Option(tr('Chuva'), 'rain'));
   climate.add(new Option(tr('Neve'), 'snow'));
+  climate.add(new Option(tr('Vaga-lumes'), 'fireflies'));
+  climate.add(new Option(tr('Folhas de outono'), 'leaves'));
   climate.value = saved?.climate ?? '';
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));

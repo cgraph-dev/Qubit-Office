@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Clima com folhas e vaga-lumes, fauna animada nos ambientes e efeitos de combate do PixelFX.
+
 - Controles Aura e Sakuga para pesquisa, digitação, ações, menus, carregamento e avisos. Melhora do foco e da leitura em painéis estreitos.
 
 - Interface • painéis opacos de jogo, barras em estilo mangá, cidade na abertura e efeitos ligados ao estado real dos agentes.

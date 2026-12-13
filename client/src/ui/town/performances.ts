@@ -1,3 +1,4 @@
+import { pixelClip } from './pixel';
 import { impact } from './clips';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
 import type { Pose, Dir, HeldItem } from '../../art/api';
@@ -152,6 +153,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   if (theme === 'pier' || act === 'relay') {
     r(0, 0, 384, 122, '#148bb1');
     tide(c, 384, 122, t);
+    if (act !== 'relay') pixelClip(c, 'fish', 66, 66, t, 0.8);
     if (act === 'relay') {
       for (let i = 0; i < 384; i += 8) for (const y of [20, 64, 108]) r(i, y, 7, 3, i % 16 ? cream : pink);
     } else {
@@ -182,6 +184,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     if (active) person(2, 192, 95, act === 'story' ? 'talk' : 'cheer');
     if (active && act !== 'story') impact(c,192,60,t%2,.6);
   } else if (stone) {
+    pixelClip(c, 'bat', 55, 37, t, 0.8);
+    pixelClip(c, 'slime', 312, 124, t, 0.75);
     for (const x of [24, 100, 284, 360]) for (let y = 42; y < 85; y += 12) box(x - 11, y, 22, 13, '#767084');
     if (theme === 'crystal') {
       for (const x of [126, 157, 191, 224, 256]) {
@@ -277,6 +281,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     r(183, 5, 16, 39, pink);
     r(171, 16, 40, 15, pink);
   } else if (theme === 'grove') {
+    pixelClip(c, 'butterfly', 130, 46, t, 0.9);
     for (let j = 0; j < 12; j++) {
       const x = 110 + j * 14,
         y = 80 + (j % 3) * 9;

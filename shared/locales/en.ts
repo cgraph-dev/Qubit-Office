@@ -190,6 +190,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Céu limpo": "Clear skies",
   "Chuva": "Rain",
   "Neve": "Snow",
+  "Vaga-lumes": "Fireflies",
+  "Folhas de outono": "Autumn leaves",
   "Nível da rua": "Street level",
   "Bairro antigo": "Old town",
   "Mapa completo": "Full map",
