@@ -8,7 +8,7 @@ const sprites = new Map<number, { sprite: HTMLCanvasElement; hubs: Point[] }>();
 
 // Project longitudinal, transverse and height coordinates separately. A turning
 // vehicle keeps its roof above the tyres even as it crosses a diagonal lane.
-function render(k: number, step: number, brake: boolean) {
+function render(k: number, step: number, brake: boolean, city: boolean) {
   const sprite = document.createElement('canvas');
   sprite.width = 136;
   sprite.height = 144;
@@ -40,12 +40,14 @@ function render(k: number, step: number, brake: boolean) {
   const bus = k === 5,
     van = k === 3 || k === 6,
     taxi = k === 0;
-  const a = bus ? 55 : van ? 48 : k === 4 ? 33 : 39;
-  const b = bus ? 18 : van ? 17 : 16;
+  // Use the available lane envelope (14 × 5 half-extents after projection).
+  // Keep the smaller parked and service vehicles aligned to their own bays.
+  const a = bus ? 55 : city ? (van ? 52 : k === 4 ? 43 : 49) : van ? 48 : k === 4 ? 33 : 39;
+  const b = city ? (bus || van ? 20 : 19) : bus ? 18 : van ? 17 : 16;
   const body = paints[k];
   const front = step > 0;
   const e = front ? 1 : -1;
-  const height = bus ? 37 : van ? 34 : k === 2 ? 28 : 25;
+  const height = (bus ? 37 : van ? 34 : k === 2 ? 28 : 25) + (city ? 7 : 0);
   const rear = bus || van ? 2 - a : k === 2 || k === 4 ? 5 - a : 12 - a;
   const nose = bus ? a - 1 : a - 11;
   const roofStart = rear + (van || bus ? 0 : 6);
@@ -178,12 +180,12 @@ function render(k: number, step: number, brake: boolean) {
   return { sprite, hubs };
 }
 
-export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean) {
+export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false) {
   const step = Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
-  const key = (k * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
+  const key = (k * 4 + Number(city) * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
   let sprite = sprites.get(key);
   if (!sprite) {
-    sprite = render(k, step, braking);
+    sprite = render(k, step, braking, city);
     sprites.set(key, sprite);
   }
   c.save();
@@ -195,6 +197,6 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
   c.restore();
 }
 
-export function sideCar(c: C, k: number, left: boolean, phase: number, braking: boolean) {
+export function sideCar(c: C, k: number, left: boolean, phase: number, braking: boolean, city = false) {
   roadVehicle(c, k, left ? Math.PI : 0, phase, braking);
 }

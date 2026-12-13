@@ -1,3 +1,4 @@
+import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
 import { railCar } from './rollingStock';
 import { frontageStop } from './excursions';
@@ -429,7 +430,8 @@ export const lanes = [...vehicleRoutes, 'M 10 308 H390 Q417 308 417 281 V243', '
 let reverseNorth: ReturnType<typeof track> | undefined;
 let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
-  const { tile: image, layers } = coast(doors, lanes, network);
+  const { tile, layers } = coast(doors, lanes, network);
+  const paintCoast = groundTiles(tile);
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
   for (const [x, y] of benches) {
     layers.push({ y, paint: (c) => seat(c, x, y) });
@@ -447,7 +449,7 @@ export function harbor() {
   const { tile: rim, drawTrees } = headlands();
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2, rim.height * 2);
-    ctx.drawImage(image, 0, 0, width, height);
+    paintCoast(ctx);
   }
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
@@ -455,6 +457,7 @@ export function harbor() {
   const g = coastView.getContext('2d')!;
   let previous = '',
     cached = '';
+  coastView.addEventListener('contextrestored', () => { cached = ''; });
   const ground = (c: CanvasRenderingContext2D, t: number) => {
     c.save();
     c.imageSmoothingEnabled = c.getTransform().a < 1.5;
@@ -466,7 +469,8 @@ export function harbor() {
     const w = c.canvas.width,
       h = c.canvas.height;
     const key = [w, h, view.a, view.d, view.e, view.f].join('/');
-    if (key === previous && cached !== key) {
+    const available = !g.isContextLost?.();
+    if (available && key === previous && cached !== key) {
       if (coastView.width !== w) coastView.width = w;
       if (coastView.height !== h) coastView.height = h;
       g.resetTransform();
@@ -477,7 +481,7 @@ export function harbor() {
       cached = key;
     }
     previous = key;
-    if (cached === key) {
+    if (available && cached === key) {
       c.save();
       c.resetTransform();
       c.drawImage(coastView, 0, 0);
@@ -555,7 +559,7 @@ export function harbor() {
         c.save();
         c.translate(x, y);
         const car = vehicles.fleets[i][j];
-        roadVehicle(c, (i + j) % 6, direction, car.position / 2, car.speed < 23);
+        roadVehicle(c, (i + j) % 6, direction, car.position / 2, car.speed < 23, true);
         c.restore();
       }
       c.restore();

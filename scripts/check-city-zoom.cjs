@@ -12,8 +12,10 @@ const assert = require('node:assert/strict');
     page.on('pageerror', (err) => errors.push(err.message));
     await page.addInitScript(() => {
       const draw = CanvasRenderingContext2D.prototype.drawImage;
+      window.oversizedDraws = 0;
       window.samples = [];
       CanvasRenderingContext2D.prototype.drawImage = function (sprite, ...args) {
+        if (sprite.width > 4096 || sprite.height > 4096) { window.oversizedDraws++; return; }
         if (sprite.width === 24 && sprite.height === 34 && this.canvas.matches('.town-terrain > canvas')) {
           const { a, d } = this.getTransform();
           window.samples.push([Math.abs(a), Math.abs(d)]);
@@ -97,6 +99,7 @@ const assert = require('node:assert/strict');
         console.log(width, deltaY, data.scale, data.draws.length);
       }
     }
+    assert.equal(await page.evaluate(() => window.oversizedDraws), 0);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

@@ -22,7 +22,7 @@ export function headlands() {
   const tile = document.createElement('canvas');
   tile.width = cityWidth + 2 * margin.side;
   tile.height = margin.north + 800;
-  const c = tile.getContext('2d')!;
+  const c = tile.getContext('2d', { willReadFrequently: true })!;
   c.translate(margin.side, margin.north);
   const land = new Path2D(ridgeLand);
   function stroke(path: Path2D, width: number, color: string) {

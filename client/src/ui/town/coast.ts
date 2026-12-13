@@ -45,7 +45,7 @@ export function coast(
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
   tile.height = cityHeight * 3;
-  const c = tile.getContext('2d')!;
+  const c = tile.getContext('2d', { willReadFrequently: true })!;
   c.scale(3, 3);
   let seed = 762;
   function rand(n: number) {
