@@ -101,9 +101,14 @@ export function cityMap(
   world.append(canvas);
   const c = canvas.getContext('2d')!;
   c.imageSmoothingEnabled = false;
-  const { ground: terrain, layers, vehicles } = classic ? { ground: landscape(), layers: [], vehicles: undefined } : bay.harbor();
+  const {
+    ground: terrain,
+    layers,
+    vehicles,
+  } = classic ? { ground: landscape(), layers: [], vehicles: undefined } : bay.harbor();
+  const streetScale = 0.78;
   const actorScale = () =>
-    classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(1, 3.8 / scale));
+    classic ? Math.max(1, 1.15 / scale) : Math.max(1.25 / scale, Math.min(streetScale, 4 / scale));
   const sites = landmarks();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
@@ -212,7 +217,7 @@ export function cityMap(
     cy = y;
     zoom = Math.min(
       48,
-      Math.max(1, (classic ? 2 : 4) / Math.min(map.clientWidth / width, map.clientHeight / height)),
+      Math.max(1, (classic ? 2 : 5.2) / Math.min(map.clientWidth / width, map.clientHeight / height)),
     );
     camera();
   }
@@ -487,6 +492,7 @@ export function cityMap(
           game ? clock - game.start : (clock + x) % 8,
           game ? idle.get(game.id) : undefined,
           !classic,
+          classic ? undefined : [(streetScale * 384) / w, (streetScale * 224) / h],
         );
         c.restore();
         continue;
@@ -497,7 +503,7 @@ export function cityMap(
         game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
         game ? idle.get(game.id) : undefined,
         undefined,
-        !classic,
+        classic ? 1 : (streetScale * field.height) / h,
       );
       c.save();
       c.imageSmoothingEnabled = true;
@@ -511,8 +517,7 @@ export function cityMap(
       c.restore();
     }
     const destinations = Object.entries(lots);
-    if (!classic)
-      for (const [x, y] of benches.slice(-3)) destinations.push(['', [x, y, 0, 0]]);
+    if (!classic) for (const [x, y] of benches.slice(-3)) destinations.push(['', [x, y, 0, 0]]);
     const openings = new Map<string, number>();
     for (const p of [...people.values(), ...crowd.values()]) {
       const door = p.inside || p.destination;

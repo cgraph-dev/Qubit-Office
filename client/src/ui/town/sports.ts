@@ -138,7 +138,7 @@ export function sports(
   t: number,
   agent?: AgentInfo,
   partner?: AgentInfo,
-  onMap = false,
+  actorSize = 1,
 ) {
   c.drawImage(grounds(football), 0, 0);
   // Keep the seat rows and court clear as the tree crowns sway.
@@ -167,7 +167,7 @@ export function sports(
     r(x - 7, y - 2, 15, 4, '#21233b52');
     c.save();
     c.translate(Math.round(x), Math.round(y - j));
-    if (onMap && pose !== 'sit') c.scale(1.38, 1.38);
+    c.scale(actorSize, actorSize);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }

@@ -1,3 +1,5 @@
+import { masonry } from '../materials';
+import { seat, bed, turf } from '../horticulture';
 import { drawFloor, furnitureSprites } from '../../../art';
 import { propSprite } from '../../../world/render/props';
 import { maps, T, type Scene, type ObjectAt } from './world';
@@ -97,12 +99,7 @@ export function ground(scene: Scene) {
       return;
     }
     r(x, y, 16, 16, j < 2 ? '#376646' : '#70a65c');
-    for (let k = 0; k < 3; k++) {
-      const a = x + ((j * 13 + u * 5 + 5 * k) % 14),
-        b = y + ((j * 7 + u * 11 + k * 5) % 14);
-      r(a, b, 2, 1, k ? '#5c9754' : '#9ec768');
-      if (!k) r(a + 2, b - 1, 1, 1, '#b6d681');
-    }
+    turf(c, x, y, 16, 16);
   });
   // Retaining stones, rushes and lilies share the bank tiles.
   for (const [x, y] of [
@@ -148,12 +145,7 @@ function office(c: C, open: number) {
   // Local origin is the NW ground corner. Floors rise north above the footprint.
   r(4, 86, 272, 14, shade);
   panel(0, -39, 272, 135, brick);
-  for (let y = -36; y < 89; y += 5)
-    for (let x = 1 + (y % 2 ? 7 : 0); x < 261; x += 14) {
-      r(x, y, 13, 1, '#934b49');
-      r(x, y + 1, 1, 4, '#954744');
-      r(x + 1, y + 1, 9, 1, '#c16b58');
-    }
+  masonry(c, 1, -37, 270, 130, 5);
   function windowBay(x: number, y: number, w: number) {
     panel(x - 2, y - 2, w + 4, 36, cream);
     panel(x, y, w, 31, teal, '#58a1a0');
@@ -238,10 +230,13 @@ export function paintObject(c: C, o: ObjectAt, open: number, t: number, active =
   c.save();
   c.translate(o.x * T, o.y * T);
   if (k === 'hq') office(c, open);
-  else if (k === 'tree' || k === 'lamp' || k === 'bench' || k === 'flowers' || k === 'hedge') {
-    for (let i = 0; i < w; i += k === 'bench' ? 32 : 16) {
+  else if (k === 'bench') seat(c, w / 2, 14);
+  else if (k === 'flowers') bed(c, 0, 14, w, o.x % 3);
+  else if (k === 'tree' || k === 'lamp' || k === 'hedge') {
+    if (k === 'tree') c.transform(1, 0, Math.sin(t * 1.6 + o.x) * 0.04, 1, 0, 0);
+    for (let i = 0; i < w; i += 16) {
       const s = propSprite({ kind: k === 'hedge' ? 'bush' : k, x: o.x, y: o.y, seed: (i + o.x) % 7 });
-      c.drawImage(s.canvas, i + (k === 'bench' ? 16 : 8) - s.ax, 14 - s.ay);
+      c.drawImage(s.canvas, i + 8 - s.ax, 14 - s.ay);
     }
   } else if (k === 'bookshelf' || k === 'plant_tall' || k === 'printer' || k === 'filing_cabinet') {
     const { base: s } = furnitureSprites(k);

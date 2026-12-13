@@ -1,3 +1,5 @@
+import { paint, sideCar } from './vehicles';
+import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
@@ -6,7 +8,7 @@ import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
-import { carSprite, CAR_COLOR_COUNT, propSprite } from '../../world/render/props';
+import { propSprite } from '../../world/render/props';
 
 // Art coordinates are authored against a 1380 x 800 proof, doubled for Office sprites.
 export const width = cityWidth * 2,
@@ -16,8 +18,8 @@ const doors: Record<string, [number, number, number, number]> = {
   market: [600, 504, 80, 72],
   hall: [532, 260, 108, 101],
   hotel: [652, 260, 100, 103],
-  police: [996, 276, 102, 67],
-  hospital: [824, 268, 114, 102],
+  police: [996, 276, 124, 66],
+  hospital: [824, 268, 126, 106],
   theatre: [256, 252, 131, 92],
   station: [108, 292, 76, 45],
   cafe: [372, 448, 65, 84],
@@ -35,18 +37,18 @@ const doors: Record<string, [number, number, number, number]> = {
   studio: [424, 416, 37, 82],
   restaurant: [468, 496, 82, 46],
   square: [532, 384, 94, 79],
-  garden: [592, 596, 72, 39],
+  garden: [612, 596, 96, 40],
   suburb: [732, 116, 70, 67],
   homes: [88, 468, 78, 42],
-  park: [264, 132, 161, 87],
+  park: [264, 132, 166, 92],
   pool: [224, 400, 90, 50],
   zoo: [116, 408, 98, 56],
   forest: [92, 144, 136, 94],
-  farm: [412, 112, 122, 74],
-  castle: [1160, 356, 76, 72],
+  farm: [412, 112, 126, 76],
+  castle: [1160, 356, 78, 89],
   cemetery: [1076, 424, 81, 80],
-  dungeon: [1164, 468, 68, 62],
-  cave: [1124, 108, 106, 82],
+  dungeon: [1164, 468, 84, 76],
+  cave: [1124, 108, 132, 98],
   beach: [940, 756, 121, 102],
   marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
@@ -62,7 +64,7 @@ export const benches = [
   [528, 816],
   [1144, 768],
   [1600, 568],
-  [1280, 1200],
+  [1336, 1200],
   [2560, 256],
   [2432, 832],
   [2424, 1304],
@@ -230,11 +232,13 @@ function connect() {
     else if (network.cells[i]) plan.cells[i] = FREE;
   }
   // Reserve the lane beneath the hotel except for marked crossings.
-  for (let x = 624; x <= 876; x += 4)
-    if (x !== 656 && x !== 824) plan.fill(x / 4, 75, 1, 5, BLOCKED);
-  for (const [cx, cy] of [[912, 264], [1100, 248], [736, 272]]) {
-    for (let y = 224; y <= 288; y += 4)
-      if (y !== cy) plan.fill(cx / 4 - 3, y / 4, 7, 1, BLOCKED);
+  for (let x = 624; x <= 876; x += 4) if (x !== 656 && x !== 824) plan.fill(x / 4, 75, 1, 5, BLOCKED);
+  for (const [cx, cy] of [
+    [912, 264],
+    [1100, 248],
+    [736, 272],
+  ]) {
+    for (let y = 224; y <= 288; y += 4) if (y !== cy) plan.fill(cx / 4 - 3, y / 4, 7, 1, BLOCKED);
   }
   const routing = new PathFinder(plan);
   const path: number[] = [];
@@ -278,8 +282,7 @@ export function harbor() {
   const { tile: image, layers } = coast(doors, lanes, network);
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
   for (const [x, y] of benches) {
-    const s = propSprite({ kind: 'bench', x, y, seed: x });
-    layers.push({ y, paint: (c) => c.drawImage(s.canvas, x - s.ax, y - s.ay) });
+    layers.push({ y, paint: (c) => seat(c, x, y) });
   }
   layers.sort((a, b) => a.y - b.y);
   tracks ??= lanes.map((d, i) => {
@@ -384,39 +387,8 @@ export function harbor() {
           continue;
         }
         c.rotate(tilt);
-        if ((i + j) % 6 === 3) {
-          c.scale(left ? -1 : 1, 0.62);
-          c.fillStyle = '#1c2442';
-          c.fillRect(-13, -7, 19, 14);
-          c.fillRect(6, -4, 6, 11);
-          c.fillStyle = '#eeeafa';
-          c.fillRect(-12, -6, 17, 11);
-          c.fillRect(6, 0, 6, 5);
-          c.fillStyle = '#a5b8d2';
-          c.fillRect(-12, -2, 17, 1);
-          c.fillRect(6, -3, 4, 3);
-          c.fillStyle = '#477acc';
-          c.fillRect(-9, 0, 7, 2);
-          for (const dx of [-9, 7]) {
-            c.beginPath();
-            c.arc(dx, 6, 2.4, 0, Math.PI * 2);
-            c.fillStyle = '#202339';
-            c.fill();
-            c.fillStyle = '#ced4df';
-            c.fillRect(dx - 1, 5, 2, 2);
-          }
-          c.restore();
-          continue;
-        }
-        const s = carSprite(
-          (['taxi', 'sedan', 'suv', 'van', 'hatch', 'bus'] as const)[(i + j) % 6],
-          j % CAR_COLOR_COUNT,
-          left,
-          u % 4,
-        );
-        const k = Math.min(0.55, 28 / s.canvas.width, 10 / s.canvas.height);
-        c.scale(k, k);
-        c.drawImage(s.canvas, -s.canvas.width / 2, -s.canvas.height / 2);
+        const car = vehicles.fleets[i][j];
+        sideCar(c, (i + j) % 6, left, car.position / 2, car.speed < 23);
         c.restore();
       }
       c.restore();
@@ -433,7 +405,7 @@ export function harbor() {
 
 // Roof, windscreen and visible end are separate surfaces. Northbound shows the tail.
 function verticalCar(c: CanvasRenderingContext2D, k: number, south: boolean) {
-  const paint = ['#ffc542', '#62bcc7', '#ea674f', '#dce9ff', '#a185db', '#479cdc'][k];
+  const color = paint[k];
   const box = (x: number, y: number, w: number, h: number, col: string) => {
     c.fillStyle = col;
     c.fillRect(x, y, w, h);
@@ -441,12 +413,12 @@ function verticalCar(c: CanvasRenderingContext2D, k: number, south: boolean) {
   const a = k === 5 ? 14 : k === 3 ? 12 : 9;
   box(-5, -a + 2, 11, 2 * a + 1, '#17204377');
   box(-5, -a, 10, 2 * a + 1, '#17223b');
-  box(-4, 1 - a, 8, 2 * a - 2, paint);
+  box(-4, 1 - a, 8, 2 * a - 2, color);
   box(-4, -a + 2, 8, 2 * a - 5, '#294361');
-  box(-3, south ? -a + 4 : -a + 6, 6, 2 * a - 10, paint);
+  box(-3, south ? -a + 4 : -a + 6, 6, 2 * a - 10, color);
   box(-3, south ? a - 6 : 2 - a, 6, 1, '#a5e3fc');
   box(-3, 4 - a, 6, 1, '#ffffffaa');
-  box(-4, a - 3, 8, 2, paint);
+  box(-4, a - 3, 8, 2, color);
   for (const x of [-4, 2]) box(x, a - 2, 2, 1, south ? '#fffac9' : '#ff4141');
   box(-3, a, 6, 1, '#adbbd0');
   if (k === 0) box(-2, -1, 4, 2, '#ffffcd');

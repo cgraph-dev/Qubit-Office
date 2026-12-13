@@ -1,4 +1,4 @@
-import { facadeModel, facadeSprites } from '../../world/city/facade';
+import { masonry } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
 const ink = '#25233d',
@@ -43,6 +43,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       r(x + d, y + j, w - 2 * d, 1.5, j % 4 ? col : '#ffffff65');
     }
     r(x, y + h, w, 2, ink);
+    r(x, y + h + 2, w, 2, '#24173840');
     r(x + 1, y + h, w - 2, 0.8, gold);
   }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
@@ -71,6 +72,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     c.restore();
     r(x, y + h * 0.52, w, 0.9, ink);
     r(x - 1, y + h, w + 2, 1.6, cream);
+    r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
   }
   function door() {
     if (['hotel', 'hall', 'theatre', 'castle'].includes(id)) {
@@ -157,6 +159,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
   } else if (civic) {
     box(4, 36, 92, 60, '#d58c60');
     box(6, 39, 88, 54, '#deb88b');
+    masonry(c, 7, 40, 86, 52, 3);
     for (let j = 0; j < 20; j++) r(5 + j * 0.35, 36 - j, 90 - j * 0.7, 1, j % 4 ? red : '#87354b');
     for (const d of [10, 23, 66, 79]) for (const v of [45, 68]) glass(d, v, 10, 17, true);
     box(32, 27, 36, 68, cream);
@@ -205,6 +208,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       home = id === 'homes',
       color = hotel ? teal : home ? '#94614d' : id === 'market' ? '#407955' : red;
     box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
+    masonry(c, 5, 17, 90, 78, hotel ? 5 : 3);
     box(2, 12, 96, 10, color);
     for (const x of [10, 72, 80]) {
       box(x, 6, 12, 9, '#858699');
@@ -239,7 +243,11 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       }
       banner(names[id], teal, 12);
       for (const x of [27, 68]) {
-        for (const [radius, col] of [[4, ink], [3.3, gold], [2.5, '#663e30']] as const)
+        for (const [radius, col] of [
+          [4, ink],
+          [3.3, gold],
+          [2.5, '#663e30'],
+        ] as const)
           disc(x + 3, 89, radius, col);
         box(x - 1, 89, 8, 7, '#ac5f2f');
         for (const dx of [0, 5]) {
@@ -314,7 +322,9 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     banner(names[id], ink, 60);
     door();
   } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
-    const fire = id === 'fire', station = id === 'station', secure = id === 'prison';
+    const fire = id === 'fire',
+      station = id === 'station',
+      secure = id === 'prison';
     const trim = fire ? '#bc3934' : station ? '#168a91' : secure ? '#575967' : '#9d6242';
     box(4, 17, 92, 80, trim);
     box(2, 8, 96, 17, '#505365');
@@ -336,20 +346,76 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     box(28, 42, 44, 8, cream);
     if (station || fire) banner(names[id], station ? blue : red, 53);
     else for (let i = 0; i < 5; i++) r(34 + i * 7, 54, 4, 9, i % 2 ? gold : ink);
-    if (secure) for (const x of [2, 80]) {
-      box(x, 0, 18, 19, '#736869');
-      glass(x + 2, 4, 14, 9, true);
-      box(x - 1, 0, 20, 4, ink);
-    }
+    if (secure)
+      for (const x of [2, 80]) {
+        box(x, 0, 18, 19, '#736869');
+        glass(x + 2, 4, 14, 9, true);
+        box(x - 1, 0, 20, 4, ink);
+      }
     door();
   } else {
-    const m = facadeModel(
-      { floors: Math.max(1, Math.min(11, Math.floor(h / 11))), state: 'online', theme: 'none' },
-      'front',
-      x + y,
-    );
-    const s = facadeSprites(m);
-    c.drawImage(s.canvas, 1, 6, 99, 92);
+    const finance = ['bank', 'exchange', 'brokerage'].includes(id);
+    const dining = id === 'restaurant';
+    const residential = id === 'suburb';
+    const wall = night
+      ? '#523350'
+      : finance
+        ? '#405977'
+        : dining
+          ? '#854036'
+          : residential
+            ? '#e1aa76'
+            : '#456d7d';
+    const trim = night
+      ? '#cd668d'
+      : finance
+        ? gold
+        : dining
+          ? '#ff8b57'
+          : residential
+            ? '#387266'
+            : '#7fdad7';
+    box(4, 17, 92, 80, wall);
+    masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
+    if (residential || dining) {
+      roof(0, 0, 100, 24, dining ? '#543856' : '#a9453a');
+      if (residential) {
+        box(41, 10, 18, 14, cream);
+        glass(44, 12, 12, 10, true);
+      }
+    } else {
+      box(6, 6, 88, 14, '#5e6578');
+      for (const u of [12, 33]) {
+        box(u, 2, 17, 12, '#9394a2');
+        for (let j = 0; j < 5; j++) r(u + 3 + j * 2.5, 5, 1, 6, ink);
+      }
+      box(1, 16, 98, 6, trim);
+      r(4, 22, 92, 3, '#17163188');
+      if (id === 'studio' || id === 'tech') {
+        r(70, 0, 2, 17, ink);
+        disc(71, 2, 2, red);
+        r(61, 6, 20, 1, cream);
+      }
+    }
+    const floors = h > 70 ? 3 : 2;
+    const bays = w < 55 ? 3 : 5;
+    for (let j = 0; j < floors; j++) {
+      const v = 27 + (j * 34) / floors;
+      for (let b = 0; b < bays; b++)
+        glass(10 + (82 * b) / bays, v, 82 / bays - 3, 34 / floors - 4, (b + j) % 3 === 1);
+    }
+    for (const u of [6, 88]) {
+      box(u, 24, 6, 72, finance ? cream : trim);
+      for (const v of [25, 58, 90]) box(u - 2, v, 10, 4, trim);
+    }
+    for (const u of [16, 65]) glass(u, 78, 18, 14, true);
+    if (dining)
+      for (let j = 0; j < 11; j++) {
+        const x = 10 + j * 7.4;
+        r(x, 73, 7.4, 6, j % 2 ? red : cream);
+        disc(x + 3.7, 79, 3.7, j % 2 ? red : cream);
+      }
+    door();
     if (night) {
       for (const i of [1, 92]) {
         box(i, 17, 7, 75, '#40214b');
@@ -361,7 +427,8 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       if (id === 'cinema') {
         disc(50, 37, 15, cream);
         disc(50, 37, 3, ink);
-        for (let i = 0; i < 5; i++) disc(50 + Math.sin(i * 1.257) * 9, 37 + Math.cos(i * 1.257) * 9, 3.8, ink);
+        for (let i = 0; i < 5; i++)
+          disc(50 + Math.sin(i * 1.257) * 9, 37 + Math.cos(i * 1.257) * 9, 3.8, ink);
       } else if (id === 'arcade') {
         box(36, 31, 28, 13, '#50e9ee');
         r(40, 36, 9, 3, ink);

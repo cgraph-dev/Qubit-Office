@@ -1,3 +1,4 @@
+import { seat, grounds } from './horticulture';
 import { tide } from './waterfront';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -13,10 +14,10 @@ export function outdoorsScene(
   elapsed: number,
   a?: AgentInfo,
   onMap = false,
+  size?: readonly [number, number],
 ) {
   const ink = '#393246',
-    cream = '#fff0c8',
-    grass = '#66aa63';
+    cream = '#fff0c8';
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
@@ -42,7 +43,7 @@ export function outdoorsScene(
     });
     c.save();
     c.translate(Math.round(x), Math.round(y));
-    if (onMap && id === 'farm') c.scale(1.62, 1.56);
+    if (size) c.scale(size[0], size[1]);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
@@ -170,16 +171,13 @@ export function outdoorsScene(
     for (let j = 0; j < 9; j++) r(x - 36 + j, y + j, 80 - j * 2, 1, j < 3 ? '#eb8064' : ink);
     for (let j = 0; j < 4; j++) prop('rock', 42 + j * 85, 193 + (j % 2) * 13);
   } else {
-    r(0, 0, 384, 224, grass);
-    r(0, 132, 384, 33, '#cda369');
-    r(166, 0, 45, 224, '#cda369');
-    for (let j = 0; j < 350; j++) r((j * 71) % 384, (j * 17) % 224, 2, 1, '#e4d885');
+    grounds(c, id);
     for (let x = 11; x < 384; x += 33) {
-      prop('tree', x, 34);
+      if (x < 159 || x > 222) prop('tree', x, 34);
       if (x < 159 || x > 222) prop('pine', x, 232);
     }
     for (const x of [26, 76, 293, 352]) {
-      prop('bench', x, 186);
+      seat(c, x, 186);
       prop('lamp', x + 16, 186);
     }
     if (id === 'farm') {
@@ -195,18 +193,51 @@ export function outdoorsScene(
         r(308 - k, 71 + k, 2, 2, cream);
       }
       for (let j = 0; j < 4; j++) {
-        r(18, 45 + 20 * j, 128, 17, '#905938');
+        const row = 45 + 20 * j;
+        r(16, row, 132, 18, '#523c3d');
+        r(17, row + 1, 130, 16, '#a55d3c');
+        r(17, row + 1, 130, 2, '#dc9b56');
+        r(19, row + 3, 126, 11, '#754633');
+        r(18, row + 14, 128, 1, '#eca567');
+        for (let i = 0; i < 42; i++) r(20 + ((i * 43) % 122), row + 4 + ((i * 7) % 9), 2, 1, '#a67045');
         for (let i = 0; i < 8; i++) {
           const x = 26 + i * 15,
             y = 50 + j * 20;
-          r(x, y, 8, 6, '#426e35');
-          if (i !== 5 || j !== 3 || walk < 0.8) r(x + 2, y, 4, 4, '#ffb441');
+          r(x - 1, y + 4, 11, 3, '#493538');
+          for (const d of [-1, 1]) {
+            r(x + 2 + d * 4, y - 1, 5, 6, '#275738');
+            r(x + 3 + d * 4, y - 2, 3, 5, '#72b743');
+            r(x + 3 + d * 4, y - 2, 2, 2, '#c7e765');
+          }
+          if (i !== 5 || j !== 3 || walk < 0.8) {
+            r(x + 1, y, 7, 5, ['#bc352e', '#90478b', '#d7d88d', '#df6625'][j]);
+            r(x + 2, y - 1, 5, 5, ['#ec5943', '#b76ab3', '#effab0', '#ffb441'][j]);
+            r(x + 3, y, 2, 1, cream);
+          }
         }
+      }
+    } else if (id === 'garden') {
+      for (let j = 0; j < 14; j++) {
+        const a = t * 1.6 + j * 2.4;
+        r(287 + Math.cos(a) * 20, 80 + Math.sin(j * 8) * 14, 4, 1, '#b4ffff');
+      }
+      r(285, 74, 9, 8, '#446a75');
+      r(286, 73, 6, 7, '#e1cea8');
+      r(282, 71, 14, 3, cream);
+      for (let i = 0; i < 10; i++) {
+        const f = (t * 1.3 + i / 10) % 1;
+        r(288 + (i % 2 ? 1 : -1) * 15 * f, 70 + 12 * f - 16 * Math.sin(f * Math.PI), 2, 3, '#daffff');
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = 40 + i * 19 + Math.sin(t + i) * 11,
+          b = 54 + i * 13 + Math.cos(t * 2 + i) * 6;
+        const wing = 1 + Math.round(Math.abs(Math.cos(t * 9 + i)) * 2);
+        r(a - wing, b, wing * 2 + 1, 2, i % 2 ? '#fffad1' : '#ffa467');
+        r(a, b, 1, 3, ink);
       }
     } else {
       for (let j = 0; j < 4; j++)
-        for (let i = 0; i < 6; i++)
-          prop(id === 'garden' ? 'flowers' : j % 2 ? 'bush' : 'flowers', 26 + i * 22, 55 + j * 21);
+        for (let i = 0; i < 6; i++) prop(j % 2 ? 'bush' : 'flowers', 26 + i * 22, 55 + j * 21);
       for (const x of [244, 332]) prop('tree', x, 97);
       for (let j = 0; j < 3; j++) {
         r(231 + j * 10, 90 + j * 7, 114 - 20 * j, 17, '#867d80');

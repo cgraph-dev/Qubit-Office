@@ -1,3 +1,4 @@
+import { turf } from './horticulture';
 import { highlands, spring } from './highlands';
 import {
   cityWidth,
@@ -57,8 +58,13 @@ export function coast(
     const s = propSprite({ kind, x, y, seed: rand(100) });
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       const clearance = 32 + k * s.canvas.width;
-      if ([0, 0.5, 1].some((f) => near(roads, x, y - f * s.ay * k, clearance) ||
-          near(rail, x, y - f * s.ay * k, clearance - 12))) return;
+      if (
+        [0, 0.5, 1].some(
+          (f) =>
+            near(roads, x, y - f * s.ay * k, clearance) || near(rail, x, y - f * s.ay * k, clearance - 12),
+        )
+      )
+        return;
       if (
         near(roads, x, y, 40) ||
         near(roads, x, y - s.ay * k, 32) ||
@@ -108,6 +114,7 @@ export function coast(
   line(shore, 5, '#837562', [1, 6]);
   c.save();
   c.clip(shore);
+  turf(c, 0, 0, cityWidth, 763);
   for (const [x, y, w, h, color] of [
     [0, 0, 170, 306, '#376d4b'],
     [830, 0, cityWidth - 830, 158, '#c7e4f6'],
@@ -125,10 +132,12 @@ export function coast(
   spring(c);
   for (let row = 0; row < 780; row += 11)
     for (let col = rand(14); col < cityWidth; col += 14) {
-      const x = col + rand(9) - 4, y = row + rand(7) - 3;
+      const x = col + rand(9) - 4,
+        y = row + rand(7) - 3;
       if (x > 1265 && x < 1342 && y > 420 && y < 536) continue;
       if (
-        (x > 980 && y < 100) || rand(4) === 1 ||
+        (x > 980 && y < 100) ||
+        rand(4) === 1 ||
         Object.values(doors).some(
           ([a, b, w, h]) => Math.abs(a - x) < w / 2 + 3 && y > b - h - 3 && y < b + 13,
         )
@@ -175,8 +184,17 @@ export function coast(
     for (let j = -10; j <= 10; j += 2.5) r(x + j, y - 5, 1.3, 10, cream);
   for (const [x, y] of crossings) {
     for (let j = -10; j <= 10; j += 2.5) r(x - 5, y + j, 10, 1.3, cream);
-    prop('lamp', x - 8, y - 13, 0.45);
-    prop('lamp', x + 8, y + 14, 0.45);
+    for (const side of [-1, 1]) {
+      const row = y + (side < 0 ? -13 : 14);
+      for (const offset of [8, -8, 14, -14]) {
+        const col = x + side * offset;
+        if (near(roads, col, row, 24) || near(rail, col, row, 16)) continue;
+        if (Object.values(doors).some(([a, b]) => Math.abs(col - a) < 10 && Math.abs(row - b) < 15)) continue;
+        if (network.walkable(Math.round(col / 4), Math.round(row / 4))) continue;
+        prop('lamp', col, row, 0.45);
+        break;
+      }
+    }
   }
   line(rail, 16, '#211d3644');
   line(rail, 12, ink);
