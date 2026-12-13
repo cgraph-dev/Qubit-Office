@@ -22,6 +22,11 @@ const assert = require('node:assert/strict');
     await page.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=10&seed=2');
     const map = page.locator('.town-map');
     await map.waitFor();
+    const grouped = page.locator(".town-destinations optgroup");
+    assert.equal(await grouped.count(), 7);
+    const ids = await grouped.locator("option").evaluateAll((opts) => opts.map((o) => o.value));
+    assert.equal(ids.length, 49);
+    assert.deepEqual(ids.sort(), await map.locator("button[data-place]").evaluateAll((els) => els.map((el) => el.dataset.place).sort()));
     for (const [width, height] of [
       [1440, 900],
       [390, 844],

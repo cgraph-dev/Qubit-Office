@@ -1,3 +1,4 @@
+import { headlands, margin } from './headlands';
 import { roadVehicle } from './vehicles';
 import { seat } from './horticulture';
 import { traffic } from './yielding';
@@ -85,6 +86,10 @@ export const benches = [
   [2560, 256],
   [2432, 832],
   [2424, 1248],
+  [3632, 1264],
+  [3840, 1256],
+  [4096, 1264],
+  [4368, 1264],
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
 function street(...points: number[]) {
@@ -254,6 +259,9 @@ street(1712, 332, 1712, 344);
 street(1824, 344, 1824, 576);
 street(1712, 552, 1712, 576, 1904, 576, 1904, 552);
 street(1752, 576, 1752, 780, 1880, 780);
+// Shore promenade connects the island footbridge to the eastern nightlife district.
+street(1752, 628, 1784, 628, 1800, 632, 1864, 632, 1900, 628, 1984, 628, 2024, 632, 2184, 632, 2224, 624);
+street(2096, 576, 2096, 632);
 street(1752, 740, 1664, 740, 1664, 732);
 // Both sides of the boulevard have a continuous walk, with marked crossings at the ends.
 street(1932, 344, 2260, 344, 2260, 576, 1904, 576);
@@ -348,6 +356,11 @@ export function harbor() {
   const paths = tracks;
   const vehicles = traffic(paths, fleetSizes, northbound);
   const water = ocean();
+  const rim = headlands();
+  function paintLand(ctx: CanvasRenderingContext2D) {
+    ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2, rim.height * 2);
+    ctx.drawImage(image, 0, 0, width, height);
+  }
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
   const coastView = document.createElement('canvas');
@@ -361,9 +374,6 @@ export function harbor() {
     c.scale(2, 2);
     water(c, t);
     c.restore();
-    c.beginPath();
-    c.rect(0, 0, width, height);
-    c.clip();
     const view = c.getTransform();
     const w = c.canvas.width,
       h = c.canvas.height;
@@ -375,7 +385,7 @@ export function harbor() {
       g.clearRect(0, 0, w, h);
       g.setTransform(view);
       g.imageSmoothingEnabled = c.imageSmoothingEnabled;
-      g.drawImage(image, 0, 0, width, height);
+      paintLand(g);
       cached = key;
     }
     previous = key;
@@ -384,7 +394,10 @@ export function harbor() {
       c.resetTransform();
       c.drawImage(coastView, 0, 0);
       c.restore();
-    } else c.drawImage(image, 0, 0, width, height);
+    } else paintLand(c);
+    c.beginPath();
+    c.rect(0, 0, width, height);
+    c.clip();
     c.scale(2, 2);
 
     sea(c, t);

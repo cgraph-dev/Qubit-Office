@@ -1,7 +1,7 @@
 type Context = CanvasRenderingContext2D;
 
 // Carved snow faces on the northern ridge. Keep the trail at y=128 open.
-export function highlands(c: Context) {
+export function highlands(c: Context, peaks?: readonly [number, number, number][]) {
   function face(color: string, ...points: number[]) {
     c.fillStyle = color;
     c.beginPath();
@@ -9,7 +9,7 @@ export function highlands(c: Context) {
     c.closePath();
     c.fill();
   }
-  for (const [x, y, scale] of [
+  for (const [x, y, scale] of peaks ?? [
     [1037, 86, 0.79],
     [1171, 84, 0.76],
     [1246, 98, 1],

@@ -310,9 +310,27 @@ function openHarbor(ctx: UiContext) {
   }
   let { map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check);
   // Resolve the current button at selection time, including after switching maps.
-  for (const site of [...buttons].sort((a, b) => a.textContent!.localeCompare(b.textContent!))) {
-    destinations.add(new Option(site.textContent!, site.dataset.place));
+  const districts: [string, string][] = [
+    [tr('Centro e finanças'), 'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade'],
+    [tr('Distrito cívico'), 'hall hotel hospital police school football suburb'],
+    [tr('Parque oeste'), 'forest park zoo pool court station theatre'],
+    [tr('Serra e vale'), 'cave homes castle dungeon cemetery garden farm'],
+    [tr('Orla sul'), 'port marina beach prison fire depot'],
+    [tr('Bairros do aeroporto'), 'airport trailers base borough'],
+    [tr('Avenida neon e ilhas'), 'cinema studio alley cabaret redstreet vice island'],
+  ];
+  const remaining = new Map(buttons.map((b) => [b.dataset.place!, b.textContent!]));
+  for (const [name, ids] of districts) {
+    const group = document.createElement('optgroup');
+    group.label = name;
+    for (const id of ids.split(' ').filter((id) => remaining.has(id))
+      .sort((a, b) => remaining.get(a)!.localeCompare(remaining.get(b)!))) {
+      group.append(new Option(remaining.get(id)!, id));
+      remaining.delete(id);
+    }
+    if (group.childElementCount) destinations.append(group);
   }
+  for (const [id, label] of remaining) destinations.add(new Option(label, id));
   destinations.onchange = () => {
     const site = buttons.find((b) => b.dataset.place === destinations.value);
     destinations.value = '';

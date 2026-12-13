@@ -1,3 +1,4 @@
+import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
 import { excursion } from './excursions';
 import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
@@ -242,6 +243,10 @@ export function cityMap(
   for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
     world.addEventListener(event, queueCaptions);
   }
+  const left = classic ? 0 : margin.side * 2;
+  const top = classic ? 0 : margin.north * 2;
+  const extentW = width + left * 2;
+  const extentH = height + top + (classic ? 0 : margin.south * 2);
   let frameTower = !classic && !saved;
   function camera() {
     queueCaptions();
@@ -249,7 +254,7 @@ export function cityMap(
     const w = map.clientWidth,
       h = map.clientHeight - tools.offsetHeight - 6;
     if (w <= 0 || h <= 0) return;
-    const fitScale = Math.min(w / width, h / height);
+    const fitScale = Math.min(w / extentW, h / extentH);
     if (frameTower) {
       frameTower = false;
       zoom = Math.min(48, Math.max(1, 2 / fitScale));
@@ -258,8 +263,8 @@ export function cityMap(
     }
     scale = fitScale * zoom;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
-    cx = width * scale <= w ? width / 2 : clamp(cx, w / scale, width);
-    cy = height * scale <= h ? height / 2 : clamp(cy, h / scale, height);
+    cx = (extentW * scale <= w ? extentW / 2 : clamp(cx + left, w / scale, extentW)) - left;
+    cy = (extentH * scale <= h ? extentH / 2 : clamp(cy + top, h / scale, extentH)) - top;
     ox = w / 2 - cx * scale;
     oy = h / 2 - cy * scale;
     if (fringe.width !== w) fringe.width = w;
@@ -316,7 +321,7 @@ export function cityMap(
     cy = y;
     zoom = Math.min(
       48,
-      Math.max(1, (classic ? 2 : 5.2) / Math.min(map.clientWidth / width, map.clientHeight / height)),
+      Math.max(1, (classic ? 2 : 5.2) / Math.min(map.clientWidth / extentW, map.clientHeight / extentH)),
     );
     camera();
   }

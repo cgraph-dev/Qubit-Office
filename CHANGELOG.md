@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Nova silhueta da cidade portuária com serra, rio e mata. Destinos agrupados em sete regiões e calçadão leste com travessia e quatro bancos.
 - Salas comerciais usam os móveis, paredes, plantas e pisos do escritório. Prédios maiores oferecem andares de administração e reuniões.
 - Escritório e cidade abrem mais perto, com visão geral sob demanda. Salas, atividades e metrô ganham controles de zoom e rolagem.
 - Agentes da cidade portuária agora têm a escala do escritório. Novos telhados, entradas, calçadas, copas floridas, lagoas e neve nas montanhas.

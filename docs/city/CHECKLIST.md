@@ -1,5 +1,8 @@
 # Qubit City • implementation checklist
 
+- [x] Group 49 destinations in seven districts. Frame the wooded headlands in Overview and connect the east promenade to the island approach and Neon Boulevard.
+- [ ] Extend the pedestrian network into the scenic northern ridge and connect the forest trail to town.
+
 - [x] Reuse Office furniture and floor art at the three selectable desks. Add administration and meeting floors at larger venues.
 
 - [x] Open Office closer and frame HQ on first harbor visit. Keep manual overview and add zoom to business rooms, activities and metro.

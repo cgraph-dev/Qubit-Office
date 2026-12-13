@@ -117,13 +117,23 @@ export function coast(
     stone = '#cec1aa',
     cream = '#fff0c8';
   const shore = new Path2D(shoreline);
+  // The northern ridge and both wooded headlands continue beyond this tile.
+  // Reserve masonry and surf for the exposed southern coastline.
+  c.save();
+  c.beginPath();
+  c.rect(0, 598, cityWidth, 202);
+  c.clip();
   line(shore, 30, '#38ddeb55');
   line(shore, 13, '#b3ffea99');
+  c.restore();
   c.fillStyle = '#82ad59';
   c.fill(shore);
+  c.save();
+  c.clip();
   line(shore, 8, '#525267');
   line(shore, 6, stone);
   line(shore, 5, '#837562', [1, 6]);
+  c.restore();
   c.save();
   c.clip(shore);
   // Soft, irregular meadow patches beneath the tufts, cached with the ground.
@@ -225,6 +235,10 @@ export function coast(
   c.restore();
   for (const u of [2076, 2216]) r(u - 8, 128, 16, 23, '#535363');
   promenadeGround(c);
+  for (const x of [1780, 1856, 1948, 2020, 2120, 2212]) {
+    prop('lamp', x, 639, 0.55);
+    prop('flowers', x + 12, 640, 0.42);
+  }
   highlands(c);
   spring(c);
   for (let row = 0; row < 780; row += 11)

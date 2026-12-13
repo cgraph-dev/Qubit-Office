@@ -74,7 +74,8 @@ it('crosses below Hotel on the straight and connects the new eastern trails', ()
   for (let i = 0; i < route.length; i += 2) if (route[i + 1] === 616) crossing.push(route[i]);
   expect(crossing).toEqual([1312]);
   const lookouts = bay.benches.filter(([a]) => a > 2400);
-  expect(lookouts).toHaveLength(3);
+  expect(lookouts.filter(([a]) => a < 3500)).toHaveLength(3);
+  expect(lookouts.filter(([a]) => a >= 3500)).toHaveLength(4);
   for (const [a, b] of lookouts) expect(bay.directions(x, y, a, b).slice(-2)).toEqual([a, b]);
 });
 
