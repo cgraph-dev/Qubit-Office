@@ -1,7 +1,7 @@
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
-import { frameAt } from './effects';
+import { impact } from './clips';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const blend = (a: number, b: number, t: number) => a + (b - a) * clamp(t);
@@ -209,17 +209,7 @@ export function sports(
     r(bx, by - 4, 1, 9, ink);
     if (t >= 4 && t < 4.09) r(183, 28, 19, 2, '#ee5039');
   }
-  const f = frameAt(t - 4, 24, 12, false);
-  if (f >= 0 && f < 12)
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      r(
-        (football ? 212 : 192) + Math.cos(a) * (8 + f),
-        29 + Math.sin(a) * (8 + f),
-        2,
-        2,
-        f < 6 ? '#ffe285' : white,
-      );
-    }
+  impact(c,football ? 212 : 192,football ? 25 : 29,t-4);
+  impact(c,244,134,t-4.1,.48);
   hoop(c, 1, football);
 }

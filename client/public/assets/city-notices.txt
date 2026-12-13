@@ -122,3 +122,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+https://github.com/finktheartist/aura-clash-ui/blob/5097316240b75a64fe9958ef4700c2f141d59bc3/aura-clash.js
+Unmodified MIT runtime for the map action, localized and sized by the host. Justin Finkelman notice above.
+https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx/blob/7cfc9e6bd6ecc0239f3c141e9c5c42cbdc8bb365/web/sakuga-player.js
+Unmodified MIT player for locally painted interaction clips. No third-party sheets.
+https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/src/fx/arcane/portal.js
+Bundled by esbuild with src/fx/arcane/_lib.js and src/core/index.js dependencies, without source changes.
+Includes Sprite Fusion black-hole and energy adaptations by Hugo Duprez. MIT Patch and Hugo Duprez notice above.

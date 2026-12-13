@@ -1,9 +1,6 @@
 // MIT adaptations and pinned sources in client/public/assets/city-notices.txt.
-export function frameAt(t: number, fps: number, frames: number, loop: boolean) {
-  if (frames < 1 || t < 0) return -1;
-  const f = Math.floor(t * fps + 1e-4);
-  return loop ? f % frames : Math.min(f, frames);
-}
+export { frameAt } from '../../vendor/sakuga-player';
+import { frameAt } from '../../vendor/sakuga-player';
 export function ghostOffset(t: number) {
   const a = ((t % 2.4) / 2.4) * Math.PI * 2;
   return { x: Math.round(4 * Math.sin(a)), y: Math.round(-14 - 3 * Math.sin(2 * a + 0.8)) };

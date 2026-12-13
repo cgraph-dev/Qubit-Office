@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade • portais PixelFX nas cavernas e efeitos de comemoração com o player KanaWorks nos esportes e no acampamento.
+
 - Cidade • telhados em perspectiva, mais espaço para edifícios, relevo e vias sombreadas. Painéis e barras atualizados, efeitos Sakuga e Aura nos controles, câmera para seguir agentes ociosos e esportes em dupla.
 
 - Cidade • litoral leste ampliado, fazenda com trilha e travessia, jardins com lago, novos bancos, fachadas e veículos com cores consistentes nas curvas.

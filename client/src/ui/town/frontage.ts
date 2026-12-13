@@ -1,3 +1,4 @@
+import { gateway } from './clips';
 import { building } from './architecture';
 import { facade } from './facades';
 
@@ -111,6 +112,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
       }
       if (cavern) {
+        gateway(c,t,h);
         for (let j = 0; j < 12; j++) {
           const u = (t * 0.3 + j / 12) % 1;
           c.globalAlpha = Math.sin(Math.PI * u);

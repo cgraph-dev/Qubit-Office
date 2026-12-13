@@ -1,3 +1,4 @@
+import { impact } from './clips';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
 import type { Pose, Dir, HeldItem } from '../../art/api';
 import type { AgentInfo } from '../../../../shared/types';
@@ -179,6 +180,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         i % 3 ? gold : '#ff6739',
       );
     if (active) person(2, 192, 95, act === 'story' ? 'talk' : 'cheer');
+    if (active && act !== 'story') impact(c,192,60,t%2,.6);
   } else if (stone) {
     for (const x of [24, 100, 284, 360]) for (let y = 42; y < 85; y += 12) box(x - 11, y, 22, 13, '#767084');
     if (theme === 'crystal') {
