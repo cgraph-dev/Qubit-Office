@@ -23,7 +23,7 @@ These are demo captures from Chromium. Art and motion come from the client code.
 
 Run the following from the standalone checkout with CHROMIUM_PATH pointing to Chromium and the built client on port 4747.
 
-- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,871 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
+- `node scripts/check-city-geography.cjs` sampled ten road paths, three sets of turning bays and two railway paths, 2,913 walking cells and 41 locations. It also checked the crossings and bench anchors. No sampled conflicts remained. Sampling cannot prove every vehicle pair is separated at every instant.
 - `node scripts/check-city-traffic.cjs` checked six swept vehicle and rail routes against the lots. It also checked the actual cached vehicle centers against the road surface and compared 28 × 10 body envelopes at discrete lane samples. This excludes shadows, pedestrians, trains and the separate HQ block from pairwise checks.
 - `node_modules/.bin/vitest run client/src/ui/town/` passed 24 tests in eight files.
 - `node scripts/check-city-map.cjs` exercised the demo at 1440 × 900, 390 × 844 and 844 × 390. Each pass reached 41 destinations and 72 activities with zero page errors and zero POST requests. Repeated after the eastern extension and reception fix. The last façade changes were checked with a separate 41-site capture.
@@ -36,7 +36,7 @@ The playable map grew from 2,400 to 2,760 world units wide. The three eastern re
 
 The street views exposed repeated signs and façades. Give the three nightlife buildings separate signs, and distinguish the station, depot, prison and fire station. The main walking sprites now share a scale. The smaller background performers in activity scenes still use local proportions.
 
-The traffic check now also tests the classic neighborhood against all three central islands with the largest rendered vehicle rectangle in both directions. It does not test collisions between classic vehicles. The hotel route test checks the straight crossing to the exchange. A pedestrian is still visible on the police approach in the capture. Audit the rest of the walking graph against marked crossings before claiming lane separation.
+The traffic check now also tests the classic neighborhood against all three central islands with the largest rendered vehicle rectangle in both directions. It does not test collisions between classic vehicles. The hotel route test checks the straight crossing to the exchange. The initial street review found pedestrians on the police approach. The revised path follows the sidewalk with three transverse crossings. The geometry check rejects lane walking on those approaches between y=224 and y=288. Check the rest of the pedestrian network before claiming lane separation.
 
 ## Next acceptance work
 

@@ -7,6 +7,7 @@ import {
   turningBays,
   junctions,
   crossings,
+  verticalCrossings,
   boardwalks,
   riverBridge,
   tunnel,
@@ -170,6 +171,8 @@ export function coast(
     for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
   }
   for (const [x, y] of junctions) disc(x, y, 10.8, '#484b5d');
+  for (const [x, y] of verticalCrossings)
+    for (let j = -10; j <= 10; j += 2.5) r(x + j, y - 5, 1.3, 10, cream);
   for (const [x, y] of crossings) {
     for (let j = -10; j <= 10; j += 2.5) r(x - 5, y + j, 10, 1.3, cream);
     prop('lamp', x - 8, y - 13, 0.45);

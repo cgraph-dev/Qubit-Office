@@ -9,7 +9,7 @@ for (let j = 0; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, cityWidth, shoreline, river, roads, turningBays, crossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -54,6 +54,13 @@ for (let j = 0; j < network.h; j++)
         for (const [x, y] of crossings)
           for (let j = -10; j <= 10; j++)
             if (!c.isPointInStroke(surface, x, y + j)) issue('crossing outside asphalt', x, y);
+        for (const [x, y] of verticalCrossings)
+          for (let j = -10; j <= 10; j++)
+            if (!c.isPointInStroke(surface, x + j, y)) issue('vertical crossing outside asphalt', x, y);
+        for (const [x, y] of routes)
+          for (const [u, v] of verticalCrossings)
+            if (Math.abs(x - u) <= 11 && y >= 224 && y <= 288 && y !== v)
+              issue('walking in civic lane', x, y);
         // Moving vehicles use the actual driving lines in check-city-traffic.
         c.lineWidth = 31;
         for (const [x, y] of benches)

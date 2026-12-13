@@ -13,7 +13,8 @@
 - [x] Connect three eastern rest stops, move the hotel crossing to a straight section and test the route from the hotel to the exchange.
 - [x] Test both directions against three classic roundabout islands and capture [all 41 street views](streets/sites.jpg).
 - [x] Build activity-based project floors at Technology and Hotel. Preserve manual desk assignments. See [business rooms](BUSINESS.md).
-- [ ] Reroute pedestrians off the police approach and check every other segment for unmarked crossings. Add yielding and queueing.
+- [x] Reroute the police approach and test lane clearance along three civic crossings.
+- [ ] Check the remaining segments for unmarked crossings. Add yielding and queueing.
 - [ ] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
 
 ### Ten required capabilities before expansion
