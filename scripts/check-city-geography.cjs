@@ -3,9 +3,9 @@ const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' +
 const { lanes, lots, network, walking, northRows, benches } = load('harbor');
 const { shuttle, project, hull } = load('yacht');
 // One full voyage including both turns, sampled ten times a second.
-const { dispatchAt } = load('dispatch');
-const calls = ['fire','depot'].flatMap(id => Array.from({length: 640}, (_, i) => {
-  const { x, y, angle } = dispatchAt(id, i / 20);
+const { dispatchAt, servicePeriod } = load('dispatch');
+const calls = ['fire','depot'].flatMap(id => Array.from({length: servicePeriod[id] * 60}, (_, i) => {
+  const { x, y, angle } = dispatchAt(id, i / 60);
   return [id,x,y,angle];
 }));
 const voyage = Array.from({length: 320}, (_, i) =>
@@ -29,7 +29,7 @@ for (let j = -northRows; j < network.h; j++)
           issues.get(id)[2]++;
         }
         for (const [site,x,y,angle] of calls) {
-          for (const u of [-12, 12]) for (const v of [-4, 4]) {
+          for (const u of [-12, 12]) for (const v of [-4.25, 4.25]) {
             const a = x + u * Math.cos(angle) - v * Math.sin(angle);
             const b = y + u * Math.sin(angle) + v * Math.cos(angle);
             if (!c.isPointInPath(coast, a, b)) issue(site + ' vehicle off land', a, b);

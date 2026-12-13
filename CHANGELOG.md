@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os bombeiros alternam entre um motor com fumaça e um hidrante com vazamento. O caminhão estaciona depois da faixa, e a equipe volta ao veículo após o atendimento.
 - Portões da garagem e dos bombeiros na escala dos veículos, com luz de saída e janelas. A porta fecha após a saída e reabre antes do retorno. As curvas e os canteiros deixam a passagem livre.
 - A nascente ao lado do castelo agora corre entre rochas cobertas de musgo e forma ondas no lago. As cascatas e a neve da serra deixam de ser desenhadas fora da tela.
 - Escola com telhados curvos e lanternas, entalhes no subúrbio, sacadas de ferro no café e no mercado e novos telhados no leste. A altura das fachadas respeita as entradas vizinhas.

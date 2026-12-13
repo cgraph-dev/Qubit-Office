@@ -1,12 +1,12 @@
 import { bays, parkedDepth, serviceLots } from './serviceDoors';
 import { groundPitch } from './projection';
 import { it, expect } from 'vitest';
-import { dispatchAt, serviceTraffic } from './dispatch';
+import { dispatchAt, servicePeriod, serviceTraffic } from './dispatch';
 
 it('opens each shutter, drives continuously, stays to work and returns before closing', () => {
   for (const site of ['fire', 'depot'] as const) {
     const parked = dispatchAt(site, 0);
-    const duration = site === 'fire' ? 32 : 22;
+    const duration = servicePeriod[site];
     let prev = parked;
     let stops = 0;
     for (let i = 1; i <= duration * 30; i++) {
@@ -20,7 +20,8 @@ it('opens each shutter, drives continuously, stays to work and returns before cl
     expect(stops).toBeGreaterThanOrEqual(180);
     expect(prev).toEqual(parked);
   }
-  expect(dispatchAt('fire', 13)).toMatchObject({ x: 1174, y: 605 });
+  expect(dispatchAt('fire', 13)).toMatchObject({ x: 1165, y: 605, call: 'motor' });
+  expect(dispatchAt('fire', 49)).toMatchObject({ x: 1078, y: 605, call: 'hydrant' });
   expect(dispatchAt('depot', 9)).toMatchObject({ x: 275, y: 654 });
 });
 it('holds walkers at the service crossing only while it is occupied', () => {
@@ -40,7 +41,7 @@ it('fits each truck under the lintel and clears both jambs on the way out and ba
     expect(height).toBeGreaterThan((parkedDepth + (48 * 0.86 + 36 * 0.68) / 4) * groundPitch);
     expect(height).toBeLessThanOrEqual(30);
     expect(dispatchAt(id, 0)).toMatchObject({ x: lane, y: y - parkedDepth, lift: 0 });
-    for (let frame = 0; frame < 32 * 60; frame++) {
+    for (let frame = 0; frame < servicePeriod[id] * 60; frame++) {
       const p = dispatchAt(id, frame / 60);
       if (p.y > y + 14 || p.y < y - h - 14) continue;
       for (const u of [-12, 12])
@@ -51,5 +52,18 @@ it('fits each truck under the lintel and clears both jambs on the way out and ba
             expect(Math.abs(a - lane), id).toBeLessThan(width / 2);
         }
     }
+  }
+});
+
+it('keeps both crosswalks clear during service and holds new arrivals on the approach', () => {
+  for (const [x, stop] of [
+    [1184, 13],
+    [1100, 49],
+  ]) {
+    const waiting = { x: x * 2, y: 1184, route: [x * 2, 1192] };
+    expect(serviceTraffic(stop - 3)(waiting)).toBe(true);
+    expect(serviceTraffic(stop - 3)({ ...waiting, y: 1192 })).toBe(false);
+    expect(serviceTraffic(stop)(waiting)).toBe(false);
+    expect(Math.abs(dispatchAt('fire', stop).x - x)).toBeGreaterThan(12 + 6);
   }
 });

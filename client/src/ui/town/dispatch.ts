@@ -50,7 +50,7 @@ const link: Point[] = [
   [275, 641],
   [275, 510],
 ];
-const routes = { fire: [...drives.fire, [1174, 605] as Point], depot: drives.depot };
+
 const roadLines = [...Object.values(drives), link];
 export function accessLanes() {
   const path = new Path2D();
@@ -95,15 +95,22 @@ const crossings: [Site, number, number][] = [
   ['depot', 222, 624],
   ['depot', 275, 624],
   ['fire', 1184, 605],
+  ['fire', 1100, 605],
 ];
 export function serviceTraffic(t: number) {
-  const closed = crossings.filter(([site, x, y]) => {
+  // Each pair of crossings shares a vehicle. Sample its approach once.
+  const closed: typeof crossings = [];
+  for (const site of ['fire', 'depot'] as const) {
     for (const lead of [0, 0.5, 1, 1.5]) {
       const car = dispatchAt(site, t + lead);
-      if ((car.progress > 0 || car.lift > 0) && Math.hypot(car.x - x, car.y - y) < 14) return true;
+      if (!car.progress && !car.lift) continue;
+      for (const crossing of crossings) {
+        const [id, x, y] = crossing;
+        if (site === id && Math.hypot(car.x - x, car.y - y) < 14 && !closed.includes(crossing))
+          closed.push(crossing);
+      }
     }
-    return false;
-  });
+  }
   return (p: { x: number; y: number; route: number[] }) =>
     closed.some(([id, x, y]) => {
       const horizontal = id === 'depot';
@@ -114,14 +121,20 @@ export function serviceTraffic(t: number) {
     });
 }
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const travel = { fire: 10, depot: 5 };
 const dwell = 6;
-const lengths = (id: Site) =>
-  routes[id].slice(1).map(([x, y], i) => Math.hypot(x - routes[id][i][0], y - routes[id][i][1]));
-const segments = { fire: lengths('fire'), depot: lengths('depot') };
-function onDrive(id: Site, distance: number): Point {
-  const path = routes[id],
-    lengths = segments[id];
+function trip(path: Point[], run: number, call: 'motor' | 'hydrant' | 'cargo') {
+  const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]));
+  const end = 2 + 2 * run + dwell;
+  return { path, lengths, run, end, cycle: end + 4, call, length: lengths.reduce((a, b) => a + b, 0) };
+}
+// Stage the engine beyond each zebra crossing. Allow a full body length
+// between the firefighter and the truck's turnaround at the end of the call.
+const motor = trip([...drives.fire, [1165, 605]], 10, 'motor');
+const hydrant = trip([...drives.fire, [1078, 605]], 14, 'hydrant');
+const cargo = trip(drives.depot, 5, 'cargo');
+export const servicePeriod = { fire: motor.cycle + hydrant.cycle, depot: cargo.cycle };
+function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
+  const { path, lengths } = route;
   let i = 0;
   while (i < lengths.length - 1 && distance > lengths[i]) distance -= lengths[i++];
   const [x, y] = path[i],
@@ -129,22 +142,22 @@ function onDrive(id: Site, distance: number): Point {
   return [x + f * (path[i + 1][0] - x), y + f * (path[i + 1][1] - y)];
 }
 export function dispatchAt(id: Site, t: number) {
-  const run = travel[id],
-    end = 2 + 2 * run + dwell;
-  const phase = t % (end + 4);
+  const time = t % servicePeriod[id];
+  const route = id === 'depot' ? cargo : time < motor.cycle ? motor : hydrant;
+  const { run, length, end, call } = route;
+  const phase = route === hydrant ? time - motor.cycle : time;
   const out = phase - 1,
     back = phase - 1 - run - dwell;
   const progress = clamp(Math.min(out, run - back) / run);
-  const length = segments[id].reduce((a, b) => a + b, 0);
   const left = progress * length;
   // Close behind the departing truck, then open a second ahead of its return.
   const clearance = 2 * parkedDepth + 6;
   const lift = clamp(Math.min(phase, end - phase, 1 + ((clearance - left) * run) / length));
   // Steer along the chord through the axle positions instead of snapping
   // the full body to the next segment at each vertex.
-  const [x, y] = onDrive(id, left);
-  const [rx, ry] = onDrive(id, left - 5);
-  const [fx, fy] = onDrive(id, left + 5);
+  const [x, y] = onDrive(route, left);
+  const [rx, ry] = onDrive(route, left - 5);
+  const [fx, fy] = onDrive(route, left + 5);
   // Keep the rear corners tracking straight until they pass the jambs.
   const turn = clamp((left - 2 * parkedDepth + 1) / 5);
   const heading = Math.PI / 2 + turn * (Math.atan2(fy - ry, fx - rx) - Math.PI / 2);
@@ -154,6 +167,7 @@ export function dispatchAt(id: Site, t: number) {
     lift,
     progress,
     angle: heading + (id === 'fire' ? Math.PI * clamp((back + 1) * 1.5) : 0),
+    call,
     stop: out - run,
     returning: back > 0,
   };
@@ -187,13 +201,46 @@ export function worker(
   c.restore();
 }
 
-function response(c: C, t: number, stop: number) {
-  // A smoking motor at the curb. The crew stays on scene until the
-  // smoke clears, then rolls up the line and returns to the station.
-  if (stop < -10 || stop > dwell) return;
+function response(c: C, t: number, stop: number, leak: boolean) {
+  const [hx, hy] = hydrant.path[hydrant.path.length - 1];
   c.save();
-  c.translate(1148 - Math.max(0, stop - 4) ** 2 * 28, 596);
-  c.globalAlpha = clamp(Math.min(stop + 10, dwell - stop));
+  c.translate(hx - 26, hy - 15);
+  c.fillStyle = '#472b43';
+  c.fillRect(-3, -8, 6, 9);
+  c.fillStyle = '#e74837';
+  c.fillRect(-2, -9, 4, 9);
+  c.fillRect(-4, -6, 8, 2);
+  c.fillStyle = '#ffcb68';
+  c.fillRect(-2, -8, 4, 1);
+  c.restore();
+  const route = leak ? hydrant : motor;
+  if (stop < -route.run || stop > dwell) return;
+  const [x, y] = route.path[route.path.length - 1];
+  c.save();
+  c.translate(x - 26, y - (leak ? 15 : 9));
+  c.globalAlpha = clamp(Math.min(stop + route.run, dwell - stop));
+  if (leak) {
+    // The fountain dwindles as the crew closes the valve. Keep the service
+    // worker visible all the way from the engine to the hydrant and back.
+    const pressure = 1 - clamp((stop - 1) / 2);
+    c.fillStyle = '#55b6cf80';
+    c.beginPath();
+    c.ellipse(0, 0, 8 + pressure * 5, 3, 0, 0, 2 * Math.PI);
+    c.fill();
+    for (let i = 0; i < 24 * pressure; i++) {
+      const u = (t * 1.75 + i / 24) % 1;
+      c.fillStyle = i % 2 ? '#94dafc' : '#f1fffe';
+      c.fillRect((i % 3 ? 1 : -1) * u * 13, -9 * (1 - u) - pressure * 62 * u * (1 - u), 1.4, 2);
+    }
+    if (stop >= 0 && stop < 4) {
+      const f = clamp(Math.min(stop, 4 - stop));
+      worker(c, t, 114, 26 - f * 19, 14 - f * 13, stop > 3 ? 'right' : 'left', f < 1 ? 'walk' : 'use');
+    }
+    c.restore();
+    return;
+  }
+  // Fade the recovered car at the curb before the next crosswalk.
+  c.translate(-5 * Math.max(0, stop - 4) ** 2, 0);
   roadVehicle(c, 2, Math.PI, 0, true);
   const heat = 1 - clamp((stop - 1) / 3);
   for (let i = 0; i < 7; i++) {
@@ -205,7 +252,7 @@ function response(c: C, t: number, stop: number) {
   }
   if (stop >= 0 && stop < 4) {
     const f = clamp(Math.min(stop, 4 - stop));
-    worker(c, t, 114, 26 - f * 11, 8 - f * 7, 'left', f < 1 ? 'walk' : 'use');
+    worker(c, t, 114, 26 - f * 11, 8 - f * 7, stop > 3 ? 'right' : 'left', f < 1 ? 'walk' : 'use');
     if (f === 1)
       for (let i = 0; i < 12; i++) {
         const u = ((i + t * 8) % 12) / 12;
@@ -219,8 +266,8 @@ export function dispatch(c: C, t: number, foreground: boolean) {
   c.save();
   c.scale(2, 2);
   for (const id of ['fire', 'depot'] as const) {
-    const { x, y, lift, angle, progress, stop, returning } = dispatchAt(id, t);
-    if (id === 'fire' && !foreground) response(c, t, stop);
+    const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t);
+    if (id === 'fire' && !foreground) response(c, t, stop, call === 'hydrant');
     // Keep the avenue behind the firehouse roof. The driveway is open
     // beside the facade, so switch layers there before reaching the door.
     if ((id === 'depot' || y > 664) !== foreground) continue;
