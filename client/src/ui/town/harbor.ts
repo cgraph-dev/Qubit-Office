@@ -24,7 +24,7 @@ const doors: Record<string, [number, number, number, number]> = {
   station: [108, 292, 100, 55],
   cafe: [372, 448, 65, 98],
   court: [200, 472, 75, 64],
-  football: [636, 116, 76, 80],
+  football: [636, 116, 64, 76],
   school: [556, 108, 74, 74],
   cinema: [856, 532, 54, 77],
   airport: [1812, 140, 340, 122],
@@ -42,24 +42,25 @@ const doors: Record<string, [number, number, number, number]> = {
   studio: [424, 416, 37, 82],
   restaurant: [468, 496, 95, 50],
   square: [532, 384, 94, 79],
-  garden: [612, 596, 96, 40],
+  garden: [1448, 588, 288, 168],
+  pingpong: [608, 596, 96, 39],
   suburb: [732, 116, 88, 81],
   homes: [88, 468, 95, 57],
   park: [308, 132, 270, 92],
   pool: [224, 400, 90, 50],
-  zoo: [116, 408, 98, 56],
+  zoo: [120, 408, 100, 58],
   forest: [92, 144, 136, 94],
   farm: [1464, 372, 206, 132],
   castle: [1160, 356, 78, 89],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 468, 84, 76],
   cave: [1124, 108, 132, 98],
-  beach: [940, 756, 121, 102],
+  beach: [940, 756, 120, 100],
   marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
   depot: [148, 620, 204, 100],
-  prison: [1068, 692, 124, 70],
-  fire: [1120, 736, 116, 43],
+  prison: [1072, 712, 112, 78],
+  fire: [1216, 712, 112, 78],
 };
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
@@ -72,7 +73,7 @@ export const benches = [
   [1336, 1200],
   [2560, 256],
   [2432, 832],
-  [2424, 1304],
+  [2424, 1248],
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
 function street(...points: number[]) {
@@ -206,12 +207,13 @@ street(
   372,
 );
 street(1364, 208, 1352, 220, 1352, 376, 1384, 408, 1464, 408);
-street(1384, 408, 1384, 512, 1416, 544, 1484, 544, 1520, 508, 1520, 408);
+street(1384, 408, 1292, 408, 1292, 584, 1312, 608, 1448, 608, 1448, 588);
+street(1448, 608, 1576, 608, 1592, 592, 1592, 408, 1544, 408);
 street(1224, 128, 1224, 216, 1256, 248, 1256, 304, 1216, 344, 1216, 416);
 street(1160, 356, 1216, 356);
-street(1216, 416, 1216, 528, 1184, 560, 1184, 652, 1212, 652);
+street(1216, 416, 1216, 528, 1184, 560, 1184, 624, 1212, 624);
 street(1164, 468, 1216, 468);
-street(1120, 736, 1184, 736, 1184, 652);
+street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
 street(652, 260, 652, 288, 656, 288, 656, 324, 756, 324);
 street(824, 268, 824, 284);
 street(1000, 272, 1000, 304);
@@ -239,13 +241,15 @@ street(532, 524, 656, 524, 656, 504);
 street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
 street(736, 596, 736, 632);
 street(616, 600, 616, 632);
+street(608, 596, 608, 600);
+street(1144, 624, 1144, 728);
 street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
 street(500, 632, 716, 632, 716, 712, 632, 712);
 street(716, 632, 768, 632, 820, 632, 956, 632, 1016, 576, 1016, 540);
-street(956, 628, 988, 648, 988, 716, 940, 756);
+street(956, 632, 876, 632, 876, 756, 940, 756);
 street(1016, 576, 1100, 576, 1100, 472, 1104, 472);
-street(1100, 576, 1100, 620, 1024, 620, 1024, 692, 1068, 692, 1120, 692, 1120, 736);
+street(1100, 576, 1100, 624, 1184, 624);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
 // East bank. Keep the two sidewalks separate except at marked crossings.
 street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
@@ -281,7 +285,16 @@ function connect() {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
     // The farm has a continuous authored route via both mountain crossings.
     // A second shortest-path bridge here cuts straight through the hairpin.
-    if (x === doors.farm[0] && y === doors.farm[1]) continue;
+    if (
+      [
+        [1464, 372],
+        [1448, 588],
+        [940, 756],
+        [1072, 712],
+        [1216, 712],
+      ].some(([u, v]) => x === u && y === v)
+    )
+      continue;
     routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
     for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
   }

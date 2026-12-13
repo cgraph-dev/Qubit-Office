@@ -11,6 +11,7 @@ export const bridges = [280, 768, 1000, 1304, 1632, 1888];
 export const lots: Record<string, [number, number, number, number]> = {
   exchange: [1400, 544, 142, 154],
   brokerage: [1544, 544, 128, 134],
+  pingpong: [2104, 88, 148, 80],
   airport: [2120, 264, 344, 88],
   base: [2224, 536, 148, 134],
   trailers: [2032, 536, 148, 134],

@@ -1,3 +1,4 @@
+import { drawRallyBall } from './rallyBall';
 // Desenho do mundo por frame: camada externa -> pisos -> paredes/itens de parede -> entidades
 // ordenadas por profundidade -> luz/escuridão -> ícones. A passada em espaço de tela (texto
 // nítido) fica em overlay.ts.
@@ -1411,16 +1412,7 @@ export class Renderer {
       this.motion = true;
       const left = a.x < b.x ? a : b;
       const right = a.x < b.x ? b : a;
-      const period = 1100;
-      const ph = ((now - g.startAt) % (period * 2)) / period;
-      const u = ph < 1 ? ph : 2 - ph;
-      const x = left.x + 9 + (right.x - left.x - 18) * u;
-      const baseY = (left.y + right.y) / 2 - 9;
-      const arc = Math.sin(Math.PI * ((u * 2) % 1)) * 6;
-      ctx.fillStyle = 'rgba(30,40,60,0.35)';
-      ctx.fillRect(Math.round(x) - 1, Math.round(baseY) + 1, 2, 1);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(Math.round(x) - 1, Math.round(baseY - arc) - 1, 2, 2);
+      drawRallyBall(ctx, left.x, right.x, (left.y + right.y) / 2, now - g.startAt);
     }
   }
 

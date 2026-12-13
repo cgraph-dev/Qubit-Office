@@ -57,15 +57,15 @@ const { chromium } = require('playwright-core');
       await sidebar.click();
       await p.waitForTimeout(420);
       console.log(width, await map.boundingBox());
-      assert.equal(await sites.count(), 41);
+      assert.equal(await sites.count(), 47);
       const directory = d.locator('.town-destinations');
-      assert.equal(await directory.locator('option').count(), 42);
+      assert.equal(await directory.locator('option').count(), 48);
       await directory.selectOption('cave');
       await full(d);
       await p.keyboard.press('Escape');
       await map.waitFor();
       let played = 0;
-      for (let i = 0; i < 41; i++) {
+      for (let i = 0; i < 47; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
           box = await place.boundingBox();
@@ -73,6 +73,15 @@ const { chromium } = require('playwright-core');
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         const id = await place.getAttribute('data-place');
+        if (id === 'cabaret' || id === 'redstreet') {
+          const notice = p.locator('.town-advisory[open]');
+          await notice.waitFor();
+          await p.keyboard.press('Escape');
+          await notice.waitFor({ state: 'hidden' });
+          assert(await map.isVisible());
+          await place.click();
+          await notice.locator('button').last().click();
+        }
         if (id === 'station') {
           await p.locator('dialog.subway[open]').waitFor();
           await full(p.locator('dialog.subway[open]'));
@@ -170,7 +179,7 @@ const { chromium } = require('playwright-core');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el), id);
       }
-      assert.equal(played, 72);
+      assert.equal(played, 87);
       console.log(width, played);
       assert.deepEqual(png, []);
       if (width === 1440) {

@@ -1,3 +1,5 @@
+import { rally } from './rally';
+import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors, outdoorsScene } from './outdoors';
@@ -21,6 +23,7 @@ export const landmarks = () =>
     ['station', tr('Estação central')],
     ['alley', tr('Beco neon')],
     ['suburb', tr('Subúrbio')],
+    ['pingpong', tr('Praça de pingue-pongue')],
     ['garden', tr('Jardins')],
     ['restaurant', tr('Restaurante')],
     ['cinema', tr('Cinema')],
@@ -293,6 +296,9 @@ export function cityMap(
       ['suburb', tr('Subúrbio')],
       ['cave', tr('Caverna de cristal')],
       ['dungeon', tr('Masmorra')],
+      ['airport', tr('Aeroporto')],
+      ['garden', tr('Jardins')],
+      ['borough', tr('Bairro de Ferro')],
       ['beach', tr('Praia')],
     ].map(([id, label]): [string, number, number] => [label, lots[id][0], lots[id][1]]),
   ];
@@ -522,7 +528,9 @@ export function cityMap(
   field.height = 304;
   const fc = field.getContext('2d')!;
   const playing = new Map<string, { id: string; partner?: string; start: number }>();
-  const activities = classic ? ['court', 'football'] : ['court', 'football', ...outdoors];
+  const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
+  const destinations = Object.entries(lots);
+  if (!classic) for (const [x, y] of benches.slice(-3)) destinations.push(['', [x, y, 0, 0]]);
   function render(now: number) {
     frame = requestAnimationFrame(render);
     if (map.hidden || document.hidden || (!dirty && now - last < (quiet.checked ? 300 : 33))) return;
@@ -598,7 +606,8 @@ export function cityMap(
         if (arrived.length)
           playing.set(sport, {
             id: arrived[0].id,
-            partner: sport === 'football' || sport === 'court' ? arrived[1]?.id : undefined,
+            partner:
+              sport === 'football' || sport === 'court' || sport === 'pingpong' ? arrived[1]?.id : undefined,
             start: clock,
           });
       }
@@ -611,6 +620,36 @@ export function cityMap(
           oy + (y - h) * scale > canvas.height)
       )
         continue;
+      if (sport === 'pingpong') {
+        c.save();
+        c.translate(x, y - h / 2);
+        c.fillStyle = '#594b49';
+        c.fillRect(-w / 2, -h / 2, w, h);
+        for (let row = 0; row < h - 2; row += 8)
+          for (let col = 0; col < w - 2; col += 12) {
+            c.fillStyle = (row / 8 + col / 12) % 2 ? '#e1bd8c' : '#d9b686';
+            c.fillRect(
+              col + 1 - w / 2,
+              row + 1 - h / 2,
+              Math.min(w - col - 1, 11.6),
+              Math.min(h - row - 1, 7.6),
+            );
+          }
+        for (const d of [-1, 1]) {
+          plazaSeat(c, d * w * 0.34, 5);
+          plazaSeat(c, d * w * 0.34, -h * 0.23);
+        }
+        const k = classic ? 1 : streetScale;
+        c.scale(k, k);
+        rally(
+          c,
+          clock * 1000,
+          game ? idle.get(game.id) : undefined,
+          game?.partner ? idle.get(game.partner) : undefined,
+        );
+        c.restore();
+        continue;
+      }
       if (sport !== 'football' && sport !== 'court') {
         c.save();
         c.beginPath();
@@ -649,8 +688,6 @@ export function cityMap(
       }
       c.restore();
     }
-    const destinations = Object.entries(lots);
-    if (!classic) for (const [x, y] of benches.slice(-3)) destinations.push(['', [x, y, 0, 0]]);
     const openings = new Map<string, number>();
     for (const p of [...people.values(), ...crowd.values()]) {
       const door = p.inside || p.destination;
@@ -717,7 +754,7 @@ export function cityMap(
         const index = agents.findIndex((a) => a.id === id);
         const first = index >= 0 && !classic && p.visits === 0;
         const pair = first && (index % 2 === 1 || index + 1 < agents.length);
-        const outing = pair ? (Math.floor(index / 2) % 2 ? 'football' : 'court') : 'garden';
+        const outing = pair ? ['court', 'football', 'pingpong'][Math.floor(index / 2) % 3] : 'garden';
         const [target, [x, y]] = first
           ? ([outing, lots[outing]] as const)
           : destinations[((p.seed + Math.floor(clock * 3)) >>> 0) % destinations.length];

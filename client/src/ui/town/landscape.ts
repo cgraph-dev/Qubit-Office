@@ -130,7 +130,7 @@ export function landscape() {
       prop('lamp', x + 11, y + 27);
     }
   for (const [i, [id, [x, y, w, h]]] of Object.entries(lots).entries()) {
-    if (isEast(id)) continue;
+    if (isEast(id) || id === 'pingpong') continue;
     if (id === 'tower') continue;
     if (x > 1280) {
       district(c, id, x, y, w, h);

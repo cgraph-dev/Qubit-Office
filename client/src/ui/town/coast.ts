@@ -1,3 +1,4 @@
+import { sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
 import { turf } from './horticulture';
@@ -134,7 +135,7 @@ export function coast(
     [290, 149, 744, 474, '#bdb39b'],
     [836, 389, 192, 153, '#54445d'],
     [0, 505, 312, 258, '#7f7976'],
-    [1010, 616, 190, 124, '#848388'],
+    [1008, 620, 270, 117, '#848388'],
   ] as const) {
     r(x, y, w, h, color);
     for (let j = 0; j < h; j += 6)
@@ -148,6 +149,7 @@ export function coast(
     for (let col = rand(14); col < cityWidth; col += 14) {
       const x = col + rand(9) - 4,
         y = row + rand(7) - 3;
+      if ((x > 870 && x < 1285 && y >= 620) || (x > 660 && x < 813 && y > 533)) continue;
       if (x >= 148 && x < 434 && y >= 128 && y <= 301) continue;
       if (x >= 90 && x < 150 && y >= 157 && y <= 235 && (row / 11 + col) % 3) continue;
       if (x > 1265 && x < 1342 && y > 420 && y < 536) continue;
@@ -251,17 +253,19 @@ export function coast(
     for (const j of [-16, 12]) r(9, j, 8, 4, stone);
     c.restore();
   }
+  // The waterfront services share one paved square with a pedestrian median.
+  for (const x of [1010, 1154, 1277]) for (let y = 640; y < 730; y += 21) prop('lamp', x, y, 0.45);
+  for (const x of [1024, 1046, 1090, 1112, 1174, 1196, 1240, 1262]) {
+    r(x, 715, 1, 8, cream);
+    r(x, 723, 8, 1, cream);
+  }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
   for (const x of [503, 532, 744]) {
     r(x, 632, 13, 71, ink);
     for (let j = 0; j < 14; j++) r(x + 1, 633 + j * 5, 11, 4, '#b78150');
   }
-  for (const [x, y] of [
-    [399, 735],
-    [850, 732],
-    [343, 713],
-  ]) {
+  for (const [x, y] of [[399, 735]]) {
     disc(x, y, 28, '#62bfc6');
     disc(x, y, 24, '#665851');
     disc(x, y, 20, '#76a453');
@@ -275,7 +279,7 @@ export function coast(
     }
   }
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
-    if (isEast(id)) {
+    if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
         y: 2 * y,
         paint(ctx, t) {
@@ -289,7 +293,7 @@ export function coast(
             return;
           ctx.save();
           ctx.scale(2, 2);
-          eastArt(ctx, id, x, y, w, h, t);
+          (isEast(id) ? eastArt : sanctuary)(ctx, id, x, y, w, h, t);
           ctx.restore();
         },
       });
@@ -344,29 +348,7 @@ export function coast(
         disc(x, y - 40, radius, col);
       r(x - 2, y - 58, 4, 18, cream);
       disc(x, y - 58, 5, '#fec754');
-    } else if (id === 'cemetery') {
-      const l = x - w / 2;
-      r(l, y - h, w, h, '#4e674f');
-      r(x - 4, y - h + 10, 8, h - 10, '#b19b7c');
-      r(l + 6, y - 33, w - 12, 7, '#b19b7c');
-      for (const k of [-1, 1]) {
-        for (let i = 0; i < 32; i++) {
-          r(x + k * (6 + i * 1.2), y - 6, 0.65, 6, ink);
-          r(x + k * (6 + i * 1.2), y - h, 0.65, 6, ink);
-        }
-        for (const y0 of [y - 49, y - 16])
-          for (const dx of [15, 29]) {
-            const u = x + k * dx;
-            r(u - 4, y0 - 7, 8, 11, ink);
-            r(u - 3, y0 - 7, 6, 10, '#938c9e');
-            disc(u, y0 - 7, 3, '#b8b2bc');
-            r(u - 1, y0 - 6, 2, 4, ink);
-            r(u - 2, y0 - 5, 4, 1, ink);
-            prop('flowers', u + 3, y0 + 5, 0.37);
-          }
-        prop('pine', x + k * 37, y - 40, 0.6);
-      }
-    } else if (id !== 'court' && id !== 'football') {
+    } else if (id !== 'court' && id !== 'football' && id !== 'pingpong') {
       if (id === 'theatre')
         layers.push({
           x: 764,

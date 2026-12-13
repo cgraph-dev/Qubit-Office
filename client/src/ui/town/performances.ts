@@ -1,3 +1,5 @@
+import { rally } from './rally';
+import { drawScreen } from '../../art';
 import { pixelClip } from './pixel';
 import { impact } from './clips';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, furnitureSprites } from '../../art';
@@ -307,7 +309,10 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   } else if (theme === 'velvet' || theme === 'screen') {
     box(85, 6, 214, 105, ink);
     for (let i = 0; i < 17; i++) r(92 + 12 * i, 10, 12, 90, i % 2 ? '#701b42' : '#a73145');
-    if (theme === 'screen') {
+    if (act === 'show' || act === 'movie') {
+      box(113, 12, 158, 80, ink);
+      drawScreen(c, { x: 116, y: 15, w: 152, h: 74 }, 'show', time * 1000, act === 'movie' ? 2 : 0);
+    } else if (theme === 'screen') {
       box(113, 12, 158, 73, '#3765ab');
       disc(230, 33, 12, gold);
       for (let x = 116; x < 268; x++) {
@@ -600,7 +605,28 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   renderAction();
   c.restore();
   function renderAction() {
-    const pair = is('date', 'pop', 'dance', 'sing', 'bow', 'cast', 'story', 'music', 'ghost', 'camp');
+    if (act === 'rally') {
+      c.save();
+      c.translate(192, 146);
+      c.scale(1.6, 1.6);
+      rally(c, time * 1000, cast[0], cast[1]);
+      c.restore();
+      return;
+    }
+    const pair = is(
+      'date',
+      'movie',
+      'show',
+      'pop',
+      'dance',
+      'sing',
+      'bow',
+      'cast',
+      'story',
+      'music',
+      'ghost',
+      'camp',
+    );
     const talk = is(
       'talk',
       'pitch',
@@ -637,7 +663,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     const fish = is('fish', 'release');
     const jump = is('exercise', 'stretch', 'drill', 'ghost');
     const drink = is('tea', 'brew', 'picnic');
-    const watch = is('dance', 'date', 'pop', 'watch');
+    const watch = is('dance', 'date', 'pop', 'watch', 'movie', 'show');
     const x = 124 + approach * 44,
       y = 207 - approach * 57;
     const beat = frame % 8 < 4;
