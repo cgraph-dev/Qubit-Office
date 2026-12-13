@@ -722,3 +722,15 @@
   text-align: center;
   line-height: 1.4;
 }
+.town.subway[open] > strong {
+  display: block;
+  text-align: center;
+  color: #ffda8b;
+  padding-inline: min(12vw, 8rem);
+  overflow-wrap: anywhere;
+}
+.town.subway[open] > section {
+  scrollbar-width: thin;
+  scrollbar-color: #efb75c #1a1529;
+}
+.town-advisory > strong { display: block; text-align: center; color: #ffda8b; }

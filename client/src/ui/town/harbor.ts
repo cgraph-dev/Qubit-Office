@@ -27,8 +27,9 @@ const doors: Record<string, [number, number, number, number]> = {
   football: [636, 116, 64, 76],
   school: [556, 108, 74, 74],
   cinema: [856, 532, 54, 77],
-  vice:[1664,732,136,94],island:[1880,780,224,108],
-  airport: [1812, 140, 340, 122],
+  vice: [1664, 732, 136, 94],
+  island: [1880, 780, 224, 108],
+  airport: [1812, 136, 340, 122],
   base: [1904, 332, 148, 128],
   trailers: [1712, 332, 148, 128],
   borough: [1712, 552, 148, 150],
@@ -44,7 +45,7 @@ const doors: Record<string, [number, number, number, number]> = {
   restaurant: [468, 496, 95, 50],
   square: [532, 384, 94, 79],
   garden: [1448, 588, 288, 168],
-  pingpong: [608, 596, 96, 39],
+  pingpong: [608, 592, 96, 35],
   suburb: [732, 116, 88, 81],
   homes: [88, 468, 95, 57],
   park: [308, 132, 270, 92],
@@ -77,10 +78,10 @@ export const benches = [
   [464, 584],
   [576, 584],
   [688, 584],
-  [1152, 1208],
-  [1200, 1208],
-  [1248, 1208],
-  [1296, 1208],
+  [1152, 1200],
+  [1200, 1200],
+  [1248, 1200],
+  [1296, 1200],
   [2560, 256],
   [2432, 832],
   [2424, 1248],
@@ -249,9 +250,10 @@ street(1076, 424, 1104, 472, 1164, 468);
 street(532, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
 street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
-street(736, 596, 736, 632);street(904,556,904,592,816,592);
+street(736, 596, 736, 632);
+street(904, 556, 904, 592, 816, 592);
 street(616, 600, 616, 632);
-street(608, 596, 608, 600);
+street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
 street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
@@ -263,12 +265,14 @@ street(1100, 576, 1100, 624, 1184, 624);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
 // East bank. Keep the two sidewalks separate except at marked crossings.
 street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
-street(1712, 188, 1712, 140, 1812, 140);
-street(1628, 236, 1628, 344, 1904, 344, 1904, 332);
+street(1712, 188, 1712, 148, 1812, 148, 1812, 136);
+street(1628, 236, 1628, 344, 1932, 344);
+street(1904, 332, 1904, 344);
 street(1712, 332, 1712, 344);
 street(1824, 344, 1824, 576);
 street(1712, 552, 1712, 576, 1904, 576, 1904, 552);
-street(1752,576,1752,780,1880,780);street(1752,740,1664,740,1664,732);
+street(1752, 576, 1752, 780, 1880, 780);
+street(1752, 740, 1664, 740, 1664, 732);
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
@@ -290,22 +294,14 @@ function connect() {
   ]) {
     for (let y = 224; y <= 288; y += 4) if (y !== cy) plan.fill(cx / 4 - 3, y / 4, 7, 1, BLOCKED);
   }
+  const routed = [doors.vice, doors.island, doors.farm, doors.garden, doors.beach, doors.prison, doors.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
   for (const [x, y] of [...Object.values(doors), ...benches.map(([x, y]) => [x / 2, y / 2])]) {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
-    // The farm has a continuous authored route via both mountain crossings.
-    // A second shortest-path bridge here cuts straight through the hairpin.
-    if (
-      [
-        [1664,732],[1880,780],[1464, 372],
-        [1448, 588],
-        [940, 756],
-        [1072, 712],
-        [1216, 712],
-      ].some(([u, v]) => x === u && y === v)
-    )
-      continue;
+    // These sites have continuous authored paths around the mountain road
+    // and over the two bridges. A second connection can cut across water.
+    if (routed.some(([u, v]) => x === u && y === v)) continue;
     routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
     for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
   }

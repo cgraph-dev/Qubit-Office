@@ -308,7 +308,12 @@ export function ocean() {
     g.addColorStop(1, '#095caa');
     c.fillStyle = g;
     const view = c.getTransform();
-    const bounds = [-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d] as const;
+    const bounds = [
+      -view.e / view.a,
+      -view.f / view.d,
+      c.canvas.width / view.a,
+      c.canvas.height / view.d,
+    ] as const;
     c.fillRect(...bounds);
     c.fillStyle = patterns[f] ??= c.createPattern(tiles[f], 'repeat')!;
     c.fillRect(...bounds);

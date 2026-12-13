@@ -6,7 +6,7 @@ import { outdoors, outdoorsScene } from './outdoors';
 import { cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { cityEffects, cityControls } from './effects';
-import { roadTransit } from './transit';
+import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
 import { tr } from '../../../../shared/i18n';
 
@@ -14,7 +14,8 @@ export const landmarks = () =>
   [
     ['exchange', tr('Bolsa de valores')],
     ['brokerage', tr('Rua financeira')],
-    ['vice',tr('Rua das drogas · 18+')],['island',tr('Ilha dos bilionários')],
+    ['vice', tr('Rua das drogas · 18+')],
+    ['island', tr('Ilha dos bilionários')],
     ['airport', tr('Aeroporto')],
     ['base', tr('Base militar')],
     ['trailers', tr('Parque de trailers')],
@@ -123,7 +124,7 @@ export function cityMap(
 ) {
   const { width, height, network, lots, directions } = classic ? old : bay;
   const saved = visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
-  const benches = classic ? [...oldBenches, ...classicPlaza] : bay.benches;
+  const benches = classic ? [...oldBenches, ...classicPlaza] : [...bay.benches, ...stopBenches];
   const [homeX, homeY] = lots.tower;
   const map = document.createElement('div');
   map.className = 'town-map';
@@ -346,6 +347,8 @@ export function cityMap(
     [tr('Base militar'), lots.base[0], lots.base[1]],
     [tr('Hospital'), lots.hospital[0], lots.hospital[1]],
     [tr('Hotel'), lots.hotel[0], lots.hotel[1]],
+    [tr('Ilha dos bilionários'), lots.island[0], lots.island[1]],
+    [tr('Rua da prostituição · 18+'), lots.redstreet[0], lots.redstreet[1]],
   ];
   const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
   if (!classic) rides.stops(world, layers, width, height);
@@ -354,13 +357,7 @@ export function cityMap(
   transit.append(rail);
   stations.forEach(([name], i) => rail.append(new Option(name, String(i))));
   transit.add(new Option(classic ? tr('Cidade portuária') : tr('Bairro antigo'), 'switch'));
-  const subway = metro(
-    parent,
-    stations,
-    quiet,
-    () => enter('station', tr('Estação central')),
-    arrive,
-  );
+  const subway = metro(parent, stations, quiet, () => enter('station', tr('Estação central')), arrive);
   transit.onchange = () => {
     if (transit.value === 'switch') {
       enter(classic ? 'harbor' : 'classic', '');
@@ -577,9 +574,11 @@ export function cityMap(
   field.width = 384;
   field.height = 304;
   const fc = field.getContext('2d')!;
-  const playing = new Map<string, { id: string; partner?: string; start: number }>();
+  const playing = new Map<string, { id: string; partner?: string; start: number; bench?: number }>();
+  let nextSeat = 0;
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
-  const destinations = Object.entries(lots);
+  // Never send an idle colleague to an adult situation without an explicit visit.
+  const destinations = Object.entries(lots).filter(([id]) => !['redstreet', 'cabaret', 'vice'].includes(id));
   function reserve(p: ReturnType<typeof walker>) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
     const spot = chooseBench(benches, reserved, seat, (p.seed + p.visits) >>> 0);
@@ -652,8 +651,11 @@ export function cityMap(
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
+      const seating = sport === 'park' || sport === 'garden' || sport === 'farm';
+      const stands = sport === 'football' || sport === 'court';
+      const duration = seating || stands ? 12 : 6;
       if (match?.partner && !idle.has(match.partner)) match.partner = undefined;
-      if (match && (!idle.has(match.id) || clock - match.start >= 6)) {
+      if (match && (!idle.has(match.id) || clock - match.start >= duration)) {
         playing.delete(sport);
         for (const id of [match.id, match.partner]) {
           const leaving = id && crowd.get(id);
@@ -671,12 +673,25 @@ export function cityMap(
         if (arrived.length)
           playing.set(sport, {
             id: arrived[0].id,
-            partner:
-              sport === 'football' || sport === 'court' || sport === 'pingpong' ? arrived[1]?.id : undefined,
+            partner: stands || seating || sport === 'pingpong' ? arrived[1]?.id : undefined,
+            bench: seating || stands ? nextSeat++ : undefined,
             start: clock,
           });
       }
       const game = playing.get(sport);
+      if (game && seating && !game.partner && clock - game.start < 5) {
+        game.partner = agents.find(
+          (a) => a.id !== game.id && crowd.get(a.id)?.destination === sport && !crowd.get(a.id)?.route.length,
+        )?.id;
+      }
+      const rest =
+        game && game.bench !== undefined && clock - game.start >= 6
+          ? {
+              seat: game.bench,
+              time: clock - game.start - 6,
+              friend: game.partner ? idle.get(game.partner) : undefined,
+            }
+          : undefined;
       if (
         !classic &&
         (ox + (x + w / 2) * scale < 0 ||
@@ -726,6 +741,7 @@ export function cityMap(
           game ? idle.get(game.id) : undefined,
           !classic,
           classic ? undefined : [(streetScale * 384) / w, (streetScale * 224) / h],
+          rest,
         );
         c.restore();
         continue;
@@ -737,6 +753,7 @@ export function cityMap(
         game ? idle.get(game.id) : undefined,
         game?.partner ? idle.get(game.partner) : undefined,
         classic ? 1 : (streetScale * field.height) / h,
+        rest,
       );
       c.save();
       c.imageSmoothingEnabled = true;

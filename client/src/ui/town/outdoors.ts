@@ -443,6 +443,7 @@ export function outdoorsScene(
   a?: AgentInfo,
   onMap = false,
   size?: readonly [number, number],
+  rest?: { seat: number; time: number; friend?: AgentInfo },
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -468,6 +469,7 @@ export function outdoorsScene(
       }),
       pose,
       dir,
+      seated: pose === 'sit' || pose === 'talk',
       frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
     });
     c.save();
@@ -475,6 +477,25 @@ export function outdoorsScene(
     if (size) c.scale(size[0], size[1]);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
+  }
+  function restAtBench() {
+    if (!rest) return;
+    const dest = [26, 76, 293, 352][rest.seat % 4];
+    const f = Math.min(1, rest.time / 1.6, (6 - rest.time) / 1.6);
+    const x = 192 + (dest - 192) * f,
+      y = 208 - 22 * f;
+    for (const d of [-1, 1]) {
+      if (d === 1 && !rest.friend) break;
+      const talking = rest.friend && d === (Math.floor(rest.time * 1.6) % 2 ? 1 : -1);
+      const dir = d === -1 ? 'right' : 'left';
+      actor(
+        x + (rest.friend ? d * 7 : 0),
+        y,
+        f < 1 ? 'walk' : talking ? 'talk' : 'sit',
+        f < 1 ? (dest < 192 === rest.time < 3 ? 'left' : 'right') : rest.friend ? dir : 'down',
+        d === -1 ? a : rest.friend,
+      );
+    }
   }
   const u = Math.min(1, elapsed / 5),
     walk = Math.sin(Math.PI * u),
@@ -690,6 +711,10 @@ export function outdoorsScene(
           y = 78 + Math.sin(i + t * 2) * 4;
         r(x, y, 2, 2, '#fff291');
       }
+      if (rest) {
+        restAtBench();
+        return;
+      }
       // Enter at the actual park gate, walk to mid-bridge, pause to watch
       // the ducklings, then retrace the same paths to the street.
       const distance = Math.min(1, Math.min(u, 1 - u) / 0.41) * 209;
@@ -699,6 +724,10 @@ export function outdoorsScene(
       const horizontal = distance > 60 && distance < 155;
       const dir = horizontal ? (u < 0.5 ? 'left' : 'right') : u < 0.5 ? 'up' : 'down';
       actor(x, y, watching || !active ? 'stand' : 'walk', watching ? 'right' : dir);
+      return;
+    }
+    if (rest) {
+      restAtBench();
       return;
     }
     const x = 189 - 84 * walk;

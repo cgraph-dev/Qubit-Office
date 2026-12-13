@@ -176,22 +176,28 @@ function openHarbor(ctx: UiContext) {
       const cast = a ? [a, ...team] : [];
       const dt = (now - start) / 1000;
       const choices = catalog.filter((item) => item[0] === venue);
-      if (dt >= 10 && venue!=='vice' && !check.checked && score === -1) {
+      if (dt >= 10 && venue !== 'vice' && !check.checked && score === -1) {
         cue = choices[(choices.indexOf(cue) + 1) % choices.length];
         start = now;
       }
-      const message = venue==='vice'?(cue[4]==='deal'?tr('Transação simulada. Você não sabe o que há no pacote.'):tr('Você recusou a oferta e saiu com um amigo.')):
-        venue === 'cabaret'
-          ? cue[4] === 'dance'
-            ? tr('O ingresso paga pelo show. Não toque na artista nem a filme sem permissão.')
-            : tr('Insistir em sexo depois de uma recusa é assédio. Respeite o não e dê espaço.')
-          : venue === 'redstreet'
-            ? cue[4] === 'talk'
-              ? tr('Pagar por sexo não compra consentimento. Qualquer pessoa pode parar a qualquer momento.')
-              : tr(
-                  'Alguém retém seus documentos ou ameaça você para obrigar você a fazer sexo? Procure apoio em segurança.',
-                )
-            : '';
+      const message =
+        venue === 'vice'
+          ? cue[4] === 'deal'
+            ? tr('Transação simulada. Você não sabe o que há no pacote.')
+            : tr('Você recusou a oferta e saiu com um amigo.')
+          : venue === 'cabaret'
+            ? cue[4] === 'dance'
+              ? tr('O ingresso paga pelo show. Não toque na artista nem a filme sem permissão.')
+              : tr('Insistir em sexo depois de uma recusa é assédio. Respeite o não e dê espaço.')
+            : venue === 'redstreet'
+              ? cue[4] === 'talk'
+                ? tr(
+                    'Pagar por sexo não compra consentimento. Qualquer pessoa pode parar a qualquer momento.',
+                  )
+                : tr(
+                    'Alguém retém seus documentos ou ameaça você para obrigar você a fazer sexo? Procure apoio em segurança.',
+                  )
+              : '';
       if (insight.textContent !== message) insight.textContent = message;
       insight.hidden = !message;
       for (const b of options.children) b.setAttribute('aria-pressed', String(b.textContent === cue[5]));
@@ -258,7 +264,8 @@ function openHarbor(ctx: UiContext) {
   const topic = group(notice, 'strong');
   topic.id = 'town-age-title';
   notice.setAttribute('aria-labelledby', topic.id);
-  const warning=group(notice,'p'); const adultNotice = tr(
+  const warning = group(notice, 'p');
+  const adultNotice = tr(
     'Apenas para adultos. Estas cenas abordam striptease, prostituição, assédio e exploração sexual.',
   );
   const leave = button(notice, tr('Voltar'), () => notice.close());
@@ -295,7 +302,7 @@ function openHarbor(ctx: UiContext) {
       });
       b.dataset.cue = choice[4];
     }
-    cue = venue==='vice'?choices[1]:choices[0];
+    cue = venue === 'vice' ? choices[1] : choices[0];
     start = performance.now();
     back.focus({ preventScroll: true });
     update();
@@ -365,8 +372,14 @@ function openHarbor(ctx: UiContext) {
     }
   }
   function visit(id: string, name: string, office = false) {
-    if ((id === 'cabaret' || id === 'redstreet'||id==='vice') && !(office && venue === id && !local.hidden)) {
-      warning.textContent=id==='vice'?tr('Apenas para adultos. Mercado fictício de drogas. Nenhuma compra real.'):adultNotice
+    if (
+      (id === 'cabaret' || id === 'redstreet' || id === 'vice') &&
+      !(office && venue === id && !local.hidden)
+    ) {
+      warning.textContent =
+        id === 'vice'
+          ? tr('Apenas para adultos. Mercado fictício de drogas. Nenhuma compra real.')
+          : adultNotice;
       topic.textContent = name;
       confirmAge.onclick = () => {
         notice.close();

@@ -139,6 +139,7 @@ export function sports(
   agent?: AgentInfo,
   partner?: AgentInfo,
   actorSize = 1,
+  rest?: { seat: number; time: number; friend?: AgentInfo },
 ) {
   c.drawImage(grounds(football), 0, 0);
   // Keep the seat rows and court clear as the tree crowns sway.
@@ -162,6 +163,7 @@ export function sports(
       }),
       pose,
       dir,
+      seated: pose === 'talk' || pose === 'sit',
       frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
     });
     r(x - 7, y - 2, 15, 4, '#21233b52');
@@ -170,6 +172,26 @@ export function sports(
     c.scale(actorSize, actorSize);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
+  }
+  if (rest) {
+    const col = rest.seat % 2 ? 85 : 298,
+      row = [89, 147, 217][Math.floor(rest.seat / 2) % 3];
+    const f = Math.min(1, rest.time / 1.5, (6 - rest.time) / 1.5);
+    const facing = col === 85 ? 'right' : 'left';
+    for (const d of [-1, 1]) {
+      if (d === 1 && !partner) break;
+      const talking = partner && d === (Math.floor(rest.time * 1.5) % 2 ? 1 : -1);
+      actor(
+        d === 1 ? partner : agent,
+        55 + d,
+        192 + (col - 192) * f,
+        282 + (row - 282) * f + (partner ? d * 14 : 0),
+        f < 1 ? 'walk' : talking ? 'talk' : 'sit',
+        f < 1 ? ((col === 85) === rest.time < 3 ? 'left' : 'right') : facing,
+      );
+    }
+    r(190, 149, 5, 5, white);
+    return;
   }
   const cheer = t > 4 && t < 4.6;
   for (const x of [85, 298])
@@ -209,7 +231,7 @@ export function sports(
     r(bx, by - 4, 1, 9, ink);
     if (t >= 4 && t < 4.09) r(183, 28, 19, 2, '#ee5039');
   }
-  impact(c,football ? 212 : 192,football ? 25 : 29,t-4);
-  impact(c,244,134,t-4.1,.48);
+  impact(c, football ? 212 : 192, football ? 25 : 29, t - 4);
+  impact(c, 244, 134, t - 4.1, 0.48);
   hoop(c, 1, football);
 }

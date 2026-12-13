@@ -152,20 +152,27 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     prop(item, x, y);
     if (!nature && !stone) prop(x === 62 ? 'floor_lamp' : 'plant_small', x + 27, y);
   }
-  if(id==='island'){
- box(99,5,186,98,ink)
- r(102,8,180,51,'#f5a589');disc(218,37,18,gold)
- r(102,58,180,42,'#2283a1')
- for(let j=0;j<41;j++)r(104+(j*27)%167+Math.sin(j+t)*2,60+j%37,9,1,cream)
- for(const x of [119,176,234,264])r(x,7,3,95,ink)
- prop('cafe_table',192,97)
- }else if(id==='vice'){
- box(104,9,176,95,'#3a2f4d')
- for(let j=0;j<10;j++)for(let i=0;i<8;i++)r(107+i*20+j%2*8,13+j*8,19,7,(i+j)%3?'#5c485c':'#725468')
- box(138,19,108,76,ink);for(let j=0;j<9;j++)r(142,23+5*j,100,4,'#596174')
- r(138,18,108,3,Math.sin(t*7)>.9?cream:pink)
- if(active&&act==='deal'){box(197-25*p,76,16,13,'#cd995d');r(204-25*p,77,3,11,cream)}
- }else if (id === 'airport') {
+  if (id === 'island') {
+    box(99, 5, 186, 98, ink);
+    r(102, 8, 180, 51, '#f5a589');
+    disc(218, 37, 18, gold);
+    r(102, 58, 180, 42, '#2283a1');
+    for (let j = 0; j < 41; j++) r(104 + ((j * 27) % 167) + Math.sin(j + t) * 2, 60 + (j % 37), 9, 1, cream);
+    for (const x of [119, 176, 234, 264]) r(x, 7, 3, 95, ink);
+    prop('cafe_table', 192, 97);
+  } else if (id === 'vice') {
+    box(104, 9, 176, 95, '#3a2f4d');
+    for (let j = 0; j < 10; j++)
+      for (let i = 0; i < 8; i++)
+        r(107 + i * 20 + (j % 2) * 8, 13 + j * 8, 19, 7, (i + j) % 3 ? '#5c485c' : '#725468');
+    box(138, 19, 108, 76, ink);
+    for (let j = 0; j < 9; j++) r(142, 23 + 5 * j, 100, 4, '#596174');
+    r(138, 18, 108, 3, Math.sin(t * 7) > 0.9 ? cream : pink);
+    if (active && act === 'deal') {
+      box(197 - 25 * p, 76, 16, 13, '#cd995d');
+      r(204 - 25 * p, 77, 3, 11, cream);
+    }
+  } else if (id === 'airport') {
     box(99, 5, 186, 67, '#6caccc');
     r(101, 52, 182, 17, '#414858');
     for (let j = 0; j < 10; j++) r(103 + 18 * j, 61, 9, 2, cream);

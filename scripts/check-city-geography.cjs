@@ -18,6 +18,13 @@ for (let j = 0; j < network.h; j++)
           if (!issues.has(id)) issues.set(id, [Math.round(x), Math.round(y), 0]);
           issues.get(id)[2]++;
         }
+        // Only these two activity canvases deliberately straddle water.
+        for (const [id, [x, y, w, h]] of Object.entries(lots)) {
+          if (id === 'marina' || id === 'beach') continue;
+          for (let u = (x - w / 2) / 2; u <= (x + w / 2) / 2; u += 2)
+            for (const v of [(y - h) / 2, y / 2])
+              if (!c.isPointInPath(coast, u, v)) issue(id + ' off land', u, v);
+        }
         const paths = [...roads, ...turningBays, ...lanes.slice(4)];
         // Compare asphalt on either side of one another, including folds of the
         // same curve. Shared nodes intersect at an angle. Parallel runs must not.

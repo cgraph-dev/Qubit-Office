@@ -5,6 +5,15 @@ import type { StreetLayer } from './frontage';
 type Station = [string, number, number];
 type C = CanvasRenderingContext2D;
 
+// Shelter seats share their anchors with the pedestrian reservation system.
+const shelters = [
+  [1752, 148],
+  [1680, 344],
+  [1932, 344],
+  [1728, 576],
+  [1868, 576],
+] as const;
+export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
 function shelter(c: C, x: number, y: number) {
   const ink = '#182a42';
   const r = (u: number, v: number, w: number, h: number, color: string) => {
@@ -83,13 +92,34 @@ export function roadTransit(
       r(0, 0, 384, 192, '#91d7ef');
       for (let i = 0; i < 13; i++) {
         const x = i * 40 - distance * 0.21;
-        const y = 16 + (i * 43) % 70;
+        const y = 16 + ((i * 43) % 70);
         r(x, y, 39, 130, i % 2 ? '#447d9b' : '#557293');
         for (let j = 0; j < 5; j++)
           for (let k = 0; k < 4; k++)
             r(x + 4 + k * 9, y + j * 13 + 5, 5, 8, (i + j + k) % 4 ? '#abd6df' : '#ffe5a0');
       }
+      for (let j = 0; j < 12; j++) {
+        const x = j * 52 - ((distance * 0.45) % 52);
+        r(x, 84, 48, 30, '#202940');
+        r(x + 1, 85, 46, 3, '#fbd08a');
+        for (let k = 0; k < 4; k++) {
+          r(x + 2 + k * 11, 89, 10, 24, k === 1 ? '#465576' : '#779aac');
+          r(x + 2 + k * 11, 90, 9, 2, '#b2dae9');
+        }
+        const color = j % 2 ? '#b65046' : '#397374';
+        for (let k = 0; k < 8; k++) r(x + 6 * k, 91, 6, 6, k % 2 ? color : '#f9edc9');
+      }
       r(0, 114, 384, 20, '#d6c6ab');
+      for (let j = 0; j < 40; j++) r(j * 14 - (distance % 14), 115, 1, 18, '#aa9480');
+      for (let j = 0; j < 9; j++) {
+        const u = j * 70 - ((distance * 0.8) % 70);
+        r(u, 70, 2, 58, '#27324a');
+        r(u - 1, 65, 4, 9, '#292438');
+        r(u, 65, 2, 7, '#ffe7a4');
+        r(u + 5, 118, 20, 10, '#785044');
+        r(u + 6, 115, 18, 6, '#387055');
+        for (let k = 0; k < 6; k++) r(u + 7 + k * 3, 115 + (k % 2), 2, 2, k % 2 ? '#ff9792' : '#ffce60');
+      }
       r(0, 134, 384, 58, '#394359');
       r(0, 134, 384, 3, '#202e44');
       for (let j = 0; j < 20; j++) r(j * 56 - distance, 180, 33, 3, '#ffe4a0');
@@ -127,7 +157,7 @@ export function roadTransit(
 
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     // Airport, trailer park, east precinct and the southern boulevard.
-    for (const [x, y] of [[1754, 145], [1680, 349], [1930, 349], [1750, 581], [1866, 581]]) {
+    for (const [x, y] of shelters) {
       layers.push({ x: x * 2, y: y * 2, paint: (c) => shelter(c, x * 2, y * 2) });
       const stop = document.createElement('button');
       stop.type = 'button';
@@ -141,7 +171,10 @@ export function roadTransit(
       stop.onclick = () => choose('bus');
       world.append(stop);
     }
-    for (const [from, to, y] of [[1680, 1930, 368], [1750, 1866, 600]]) {
+    for (const [from, to, y] of [
+      [1680, 1932, 368],
+      [1728, 1868, 600],
+    ]) {
       layers.push({
         y: y * 2,
         paint(c, t) {

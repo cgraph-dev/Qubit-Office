@@ -91,7 +91,7 @@ it('walks to the coastal farm via the mountain zebra, reaching the gate from the
 
 it('keeps greenway and plaza bench fronts outside venue click targets', () => {
   expect(bay.benches.filter(([, y]) => y === 584)).toHaveLength(4);
-  expect(bay.benches.filter(([, y]) => y === 1208)).toHaveLength(4);
+  expect(bay.benches.filter(([x, y]) => y === 1200 && x >= 1152 && x <= 1296)).toHaveLength(4);
   for (const [x, y] of bay.benches)
     for (const [site, [u, v, w, h]] of Object.entries(bay.lots))
       expect(Math.abs(x - u) >= w / 2 + 15 || y <= v - h || y - 16 >= v, site + ' / ' + [x, y]).toBe(true);
@@ -111,4 +111,16 @@ it('pairs idle walkers on opposite seats and releases a spot when a walker leave
   expect(third.bench).toBe(benches[2]);
   expect(chooseBench(benches, [second, third], benches[0], 1)).toEqual(first);
   expect(chooseBench([first.bench], [first, second], undefined, 0)).toBeUndefined();
+});
+
+import { stopBenches } from './transit';
+it('connects each transit shelter to the pedestrian network without crossing a building', () => {
+  const [tx, ty] = bay.lots.tower;
+  for (const [x, y] of stopBenches) {
+    const u = Math.round(x / 8) * 8;
+    expect(bay.directions(tx, ty, u, y).slice(-2)).toEqual([u, y]);
+    for (const [id, [a, b, w, h]] of Object.entries(bay.lots)) {
+      expect(Math.abs(x - a) > w / 2 + 21 || y < b - h || y - 24 >= b, id).toBe(true);
+    }
+  }
 });
