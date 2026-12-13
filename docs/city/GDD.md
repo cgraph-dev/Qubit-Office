@@ -1,6 +1,6 @@
 # Qubit City • World design
 
-**Version:** 0.6 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.7 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 [Implementation checklist](CHECKLIST.md) · [Block audit and art standard](BLOCK.md) · [Business rooms](BUSINESS.md)
 
@@ -27,7 +27,7 @@ Overview, District, Street level and Follow share one character position and one
 
 The latest coastal reference defines a continuous, dense city. Follow the [current sequence](CHECKLIST.md#current-build-order--december-13) and [venue briefs](CHECKLIST.md#k--venue-art-and-interaction-briefs). Build scenery in code with the Office procedural façade, prop, sprite and path systems. Cache static drawing per district and render moving vehicles, agents, stage action and effects separately. Close views must reveal detail. The full view must keep agents visible. Use the same coordinates for a doorway, its hit area and its walking endpoint.
 
-Start on the pavement outside HQ. Follow a named idle agent past the plaza, enter the tower, return to that same intersection and board a train for the mines. Travel must never interrupt a provider session. Preserve distinct roles for industrial backstreets, the red-light entertainment district, financial offices, residential blocks and public institutions. The original Office is the tower interior. Every other building gets a bespoke public floor and useful work surfaces. Tie room controls to [the business roadmap](BUSINESS.md) and preserve the operator’s ability to review or stop work outside game mode.
+From the full map, choose HQ street to start on the pavement outside HQ. Follow a named idle agent past the plaza, enter the tower, return to that same intersection and board a train for the mines. Travel must never interrupt a provider session. Preserve distinct roles for industrial backstreets, the red-light entertainment district, financial offices, residential blocks and public institutions. The original Office is the tower interior. Every other building gets a bespoke public floor and useful work surfaces. Tie room controls to [the business roadmap](BUSINESS.md) and preserve the operator’s ability to review or stop work outside game mode.
 
 ## Pillars
 
@@ -74,6 +74,8 @@ Each box requires behavior in the installed app. A preview or design alone leave
 | D-005 | 2026-12-13 | Code-only world components and explicit footprints | Raster scene and landmark imports | Reuse existing Office drawing and depth rules | Art, navigation, interaction |
 
 ## Change log
+
+**0.7 (2026-12-13)** Restore full-map entry, separate traffic from road geometry, add wind and continuous harbor water, and extend break rooms. See the [full city review](STREETS.md).
 
 **0.6 (2026-12-13)** Introduce the office block. Remove the runtime landmark sheet from the harbor too. The full reference collection guides proportions and materials. Evidence screenshots stay outside the runtime.
 

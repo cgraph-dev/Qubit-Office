@@ -6,7 +6,7 @@
 
 ## Current build order · December 13
 
-**First validate [the office block](BLOCK.md).** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
+**Start with the [full city review](STREETS.md) and use the [office block](BLOCK.md) as the quality reference.** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
 
 ### Ten required capabilities before expansion
 
@@ -23,7 +23,7 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
 - [ ] P09 **Business continuity.** Carry a project-room assignment from the old UI into the new desk view. Open a report, retain an unsent draft and return to the same project after reload. Prove no new writes to providers, online World or billing.
 - [ ] P10 **Visual and performance review.** Capture desktop, portrait and landscape at street, district, overview, follow and indoor scales. Compare to the reference register. Record three wheel/pan runs and repeated room changes with frame times, memory, focus, clipping and animation cleanup. Resolve all blocking defects before extending the layout.
 
-**Sequence.** P01–P03 establish movement and objects. P04–P06 depend on identity and reservations. P07–P08 add street and environmental behavior within the same block. P09–P10 gate migration. Keep the original management workspace accessible throughout.
+**Sequence.** P01–P03 establish movement and objects. P04–P06 depend on identity and reservations. P07–P08 add street and environmental behavior across districts. P09–P10 gate acceptance for each migration. Keep the original management workspace accessible throughout.
 
 ### M · Harbor City and street scale
 
