@@ -54,12 +54,18 @@ for (let j = 0; j < network.h; j++)
         for (const [x, y] of crossings)
           for (let j = -10; j <= 10; j++)
             if (!c.isPointInStroke(surface, x, y + j)) issue('crossing outside asphalt', x, y);
-        for (const d of lanes.slice(0, 4)) {
+        for (const [route, d] of lanes.slice(0, 4).entries()) {
           const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           line.setAttribute('d', d);
           for (let i = 0; i < line.getTotalLength(); i++) {
             const { x, y } = line.getPointAtLength(i);
-            if (!c.isPointInStroke(surface, x, y)) issue('traffic off road', x, y);
+            const next = line.getPointAtLength(i + 1);
+            const theta = Math.atan2(next.y - y, next.x - x);
+            for (const sign of route === 3 ? [1, -1] : [1]) {
+              const u = x - sign * 5.6 * Math.sin(theta),
+                v = y + sign * 5.6 * Math.cos(theta);
+              if (!c.isPointInStroke(surface, u, v)) issue('traffic off road ' + route, u, v);
+            }
           }
         }
         for (const [i, d] of paths.entries()) {

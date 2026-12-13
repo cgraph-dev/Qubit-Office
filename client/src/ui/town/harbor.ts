@@ -331,7 +331,9 @@ export function harbor() {
       }
       for (let j = 0; j < 10; j++) {
         const u = Math.floor((t * 24 + (j * path.length) / 10) % path.length);
-        const reverse = j % 2 === 1;
+        // Adjacent circuits already traverse the shared waterfront in opposite
+        // directions. Reversing half of each fleet duplicates the same lane.
+        const reverse = i === 3 && j % 2 === 1;
         const { x, y, angle } = path[reverse ? path.length - 1 - u : u];
         const direction = angle + (reverse ? Math.PI : 0);
         c.save();
