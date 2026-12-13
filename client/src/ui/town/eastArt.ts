@@ -1,3 +1,4 @@
+import { eastLots, yardCart } from './eastLots';
 import { worker } from './dispatch';
 import { propSprite } from '../../world/render/props';
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
@@ -405,7 +406,7 @@ function courtyard(c: C, id: string) {
     panel(x + 29, h - 12, 4, 12, '#8b8390');
   }
   if (base) {
-    for (const x of [11, 25, 119]) crate(x, 99);
+    for (const x of [11, 25, 131]) crate(x, 99);
     for (const x of [59, 88]) for (let i = 0; i < 6; i++) box(x, 103 + i * 4, 1.5, 3, '#f8cb6a');
     panel(35, 91, 16, 14, '#38404c');
     box(36, 92, 14, 2, '#ffb860');
@@ -844,7 +845,7 @@ function motion(c: C, id: string, t: number) {
       box(76 + i, y, 1, 13, '#334f55');
       box(76 + i, y + 5, 1, 3, '#ffd678');
     }
-    const cart = 106 + 15 * Math.cos(t * 1.1);
+    const cart = yardCart(t);
     panel(cart - 9, 107, 20, 7, '#c69449');
     panel(cart - 7, 102, 7, 7, '#578da2');
     for (const x of [cart - 6, cart + 4]) panel(x, 113, 4, 4, ink);
@@ -885,24 +886,8 @@ function motion(c: C, id: string, t: number) {
   }
 }
 
-const thresholds: Record<string, [number, number, number, number]> = {
-  island: [112, 67, 10, 22],
-  base: [74, 95, 10, 17],
-  vice: [68, 70, 10, 16],
-  trailers: [106, 66, 6, 23],
-};
 export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0) {
-  const width = id === 'island' ? 224 : id === 'vice' ? 136 : id === 'airport' ? 544 : 148;
-  const height =
-    id === 'island'
-      ? 108
-      : id === 'vice'
-        ? 94
-        : id === 'airport'
-          ? 132
-          : id === 'base' || id === 'trailers'
-            ? 128
-            : 150;
+  const { art: [width, height], door: doorway } = eastLots[id];
   let sprite = walls.get(id);
   if (!sprite) {
     sprite = document.createElement('canvas');
@@ -944,8 +929,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.scale(w / width, h / height);
   c.drawImage(sprite, 0, 0, width, height);
   motion(c, id, t);
-  const doorway = thresholds[id];
-  if (open > 0 && doorway) {
+  if (open > 0) {
     const [u, v, span, high] = doorway;
     c.globalAlpha = 1;
     const { box, shape } = brushes(c);
@@ -974,5 +958,4 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   }
 }
 
-const easternSites = new Set(['airport', 'base', 'trailers', 'borough', 'redstreet', 'island', 'vice']);
-export const isEast = (id: string) => easternSites.has(id);
+export const isEast = (id: string) => Object.hasOwn(eastLots, id);

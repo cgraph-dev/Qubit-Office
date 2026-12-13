@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As rotas de sete terrenos do leste terminam nas portas desenhadas. O carrinho da base evita a área de alongamento e as caixas. Visitantes formam fila com espaço entre eles e liberam a entrada quando voltam ao trabalho.
 - O carregamento usa o medidor original do Aura Clash. A primeira abertura do mapa exibe o efeito depois de desenhar a cidade, com espaço para o texto e as faíscas nas bordas. Os botões secundários e os menus usam os arquivos originais do Sakuga.
 - Visitantes aguardam a vez antes de entrar em pátios ocupados. A trilha da ilha passa entre as espreguiçadeiras e os vasos, e o caminho do camping liga a mesa à fogueira.
 - As notificações mostram o efeito Aura numa faixa acima da mensagem. Responder e fechar continuam acessíveis durante a animação.

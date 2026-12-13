@@ -111,3 +111,36 @@ it('keeps the island visitor out of the planters and water, and the camper clear
   expect(gardenVisit('trailers', 9)).toMatchObject({ dir: 'left', pose: 'raise_hand', held: 'coffee' });
   expect(gardenVisit('island', 12)).toMatchObject({ dir: 'left', pose: 'drink', held: 'water' });
 });
+
+import { eastLots, yardCart } from './eastLots';
+
+it('matches entry and exit feet to all seven painted eastern thresholds', () => {
+  for (const [
+    site,
+    {
+      art: [width, height],
+      door: [u, v],
+    },
+  ] of Object.entries(eastLots)) {
+    const [, , w, h] = lots[site];
+    const enter = gardenVisit(site, visitLength(site))!;
+    const exit = approach(site, 0, true)!;
+    for (const point of [enter, exit]) {
+      expect((point.x / w + 0.5) * width, site).toBeCloseTo(u);
+      expect((point.y / h + 1) * height, site).toBeCloseTo(v);
+    }
+    expect(approach(site, approachTime(site), true)).toMatchObject({ x: 0, y: 0 });
+  }
+});
+
+it('keeps the moving yard cart clear of the second garden stop', () => {
+  const {
+    art: [width],
+  } = eastLots.base;
+  const [, , w] = lots.base;
+  const feet = gardenVisit('base', 9)!;
+  for (let i = 0; i <= 360; i++) {
+    expect(yardCart(i / 60) - 9).toBeGreaterThan((feet.x / w + 0.5) * width + 6);
+    expect(yardCart(i / 60) + 11).toBeLessThan(131); // First crate on the east edge
+  }
+});

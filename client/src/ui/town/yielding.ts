@@ -133,7 +133,7 @@ export function queueEntrances<T extends Pedestrian & { destination: string }>(
   const arrivals = new Map<string, { person: T; distance: number }[]>();
   for (const person of walkers) {
     const { destination, route, x, y } = person;
-    if (!destination || shared.includes(destination) || route.length > 12) continue;
+    if (!destination || shared.includes(destination) || route.length > 24) continue;
     const distance = route.length ? Math.hypot(route[0] - x, route[1] - y) + 4 * (route.length - 2) : 0;
     const group = arrivals.get(destination) ?? [];
     group.push({ person, distance });
@@ -141,12 +141,14 @@ export function queueEntrances<T extends Pedestrian & { destination: string }>(
   }
   for (const [site, group] of arrivals) {
     group.sort((a, b) => a.distance - b.distance);
-    let reserved = occupied.has(site);
+    // A gate has room for a single visitor. Form a line on its approach,
+    // leaving a full sprite between neighbours, also when two routes merge.
+    let stop = occupied.has(site) ? 24 : 0;
     for (const { person, distance } of group) {
       // Keep the crossing clear even if a queue forms on the far side.
-      if (reserved && distance > 0 && distance <= 24 && !zebras.some((z) => occupies(z, person.x, person.y)))
+      if (distance > 0 && distance <= stop && !zebras.some((z) => occupies(z, person.x, person.y)))
         held.add(person);
-      reserved = true;
+      stop = Math.max(24, Math.min(distance, stop) + 22);
     }
   }
 }

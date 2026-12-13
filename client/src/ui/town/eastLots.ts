@@ -1,0 +1,29 @@
+// The artist works on a local canvas. Walkers use twice the street coordinates.
+// Keep the painted opening and the last step of a visit on the same threshold.
+type Plot = {
+  lot: [number, number, number, number];
+  art: [number, number];
+  door: [number, number, number, number];
+};
+export const eastLots: Record<string, Plot> = {
+  vice: { lot: [1664, 732, 162, 116], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
+  island: { lot: [2016, 944, 288, 150], art: [224, 108], door: [112, 67, 10, 22] },
+  airport: { lot: [1696, 136, 632, 134], art: [544, 132], door: [272, 126, 10, 22] },
+  base: { lot: [1904, 332, 158, 146], art: [148, 128], door: [74, 122 * 0.78, 10, 17] },
+  trailers: { lot: [1712, 332, 156, 142], art: [148, 128], door: [107, 68, 6, 23] },
+  borough: { lot: [1712, 552, 156, 164], art: [148, 150], door: [74, 144, 10, 22] },
+  redstreet: { lot: [1904, 552, 154, 164], art: [148, 150], door: [74, 144, 10, 22] },
+};
+export function eastThreshold(site: string): [number, number] {
+  const {
+    lot: [, , w, h],
+    art: [width, height],
+    door: [x, y],
+  } = eastLots[site];
+  return [(x / width - 0.5) * w * 2, (y / height - 1) * h * 2];
+}
+
+// Keep the full 20-unit baggage cart to the right of the training yard path.
+export function yardCart(t: number) {
+  return 111 + 7 * Math.cos(t * 1.1);
+}

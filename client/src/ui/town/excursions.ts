@@ -1,3 +1,4 @@
+import { eastThreshold } from './eastLots';
 import type { Dir, Pose, HeldItem } from '../../art';
 
 // Local waypoints in doubled map coordinates, relative to each entrance.
@@ -180,24 +181,18 @@ export function excursion(site: string, elapsed: number, remaining: number) {
 // drive in both directions. The Office roster only owns the time between them.
 type Point = [number, number];
 const approaches: Record<string, Point[]> = {
-  island: [
-    [0, 0],
-    [0, -108],
-  ],
+  island: [[0, 0], eastThreshold('island')],
+  airport: [[0, 0], eastThreshold('airport')],
+  borough: [[0, 0], eastThreshold('borough')],
+  redstreet: [[0, 0], eastThreshold('redstreet')],
   trailers: [
     [0, 0],
     [0, -104],
-    [68, -104],
-    [68, -129],
+    [eastThreshold('trailers')[0], -104],
+    eastThreshold('trailers'),
   ],
-  base: [
-    [0, 0],
-    [0, -68],
-  ],
-  vice: [
-    [0, 0],
-    [0, -49],
-  ],
+  base: [[0, 0], eastThreshold('base')],
+  vice: [[0, 0], eastThreshold('vice')],
   cemetery: [
     [0, 0],
     [0, -77],
@@ -214,10 +209,13 @@ const turns: Record<string, Point[]> = {
     [68, -51],
     [0, -51],
   ],
+  airport: [[0, -12]],
+  borough: [[0, 0]],
+  redstreet: [[0, 0]],
   trailers: [
     [0, -64],
     [0, -104],
-    [68, -104],
+    [eastThreshold('trailers')[0], -104],
   ],
   base: [[0, -34]],
   vice: [[0, -18]],
@@ -297,7 +295,7 @@ const yards: Record<string, Pause> = {
   base: {
     via: [
       [0, -34],
-      [38, -34],
+      [22, -34],
     ],
     pose: 'stretch',
     held: 'none',

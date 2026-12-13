@@ -220,3 +220,39 @@ it('reserves private gates before arrival and releases them on recall without bl
   );
   expect(held.size).toBe(0);
 });
+
+it('stacks separate waiting positions at every single-user entrance and advances after recall', () => {
+  for (const site of Object.keys(bay.lots)) {
+    const line = [24, 46, 68, 90].map((distance) => ({
+      destination: site,
+      x: -distance,
+      y: 0,
+      route: Array.from({ length: Math.ceil(distance / 8) }, (_, i) => [
+        -8 * (Math.ceil(distance / 8) - i - 1),
+        0,
+      ]).flat(),
+    }));
+    const held = new Set<(typeof line)[number]>();
+    queueEntrances([...line].reverse(), new Set([site]), [], held);
+    expect([...held], site).toEqual(line);
+    held.clear();
+    queueEntrances(line.slice(1), new Set([site]), [], held);
+    expect(held.size, site).toBe(0);
+    queueEntrances(line, new Set([site]), [site], held);
+    expect(held.size, site).toBe(0);
+  }
+});
+
+it('keeps both seats usable on all city benches without double booking', () => {
+  const all = [...bay.benches, ...stopBenches];
+  const occupied: NonNullable<ReturnType<typeof chooseBench>>[] = [];
+  for (let i = 0; i < all.length * 2; i++) {
+    const seat = chooseBench(all, occupied, undefined, i)!;
+    expect(seat).toBeDefined();
+    expect(occupied).not.toContainEqual(seat);
+    occupied.push(seat);
+  }
+  expect(chooseBench(all, occupied, undefined, 0)).toBeUndefined();
+  const free = occupied.splice(3, 1)[0];
+  expect(chooseBench(all, occupied, undefined, 0)).toEqual(free);
+});

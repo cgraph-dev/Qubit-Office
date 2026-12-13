@@ -1,3 +1,4 @@
+import { eastLots } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
 import { railCar } from './rollingStock';
@@ -35,13 +36,7 @@ const doors: Record<string, [number, number, number, number]> = {
   football: [636, 116, 86, 76],
   school: [556, 108, 74, 74],
   cinema: [2216, 324, 104, 134],
-  vice: [1664, 732, 162, 116],
-  island: [2016, 944, 288, 150],
-  airport: [1696, 136, 632, 134],
-  base: [1904, 332, 158, 146],
-  trailers: [1712, 332, 156, 142],
-  borough: [1712, 552, 156, 164],
-  redstreet: [1904, 552, 154, 164],
+  ...Object.fromEntries(Object.entries(eastLots).map(([id, plot]) => [id, plot.lot])),
   cabaret: [2076, 544, 112, 134],
   arcade: [972, 536, 68, 90],
   alley: [2216, 536, 104, 122],
