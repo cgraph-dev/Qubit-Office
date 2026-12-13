@@ -364,7 +364,7 @@ function beachSand() {
 }
 
 function surf(c: CanvasRenderingContext2D, t: number) {
-  // The straight seawall at harbor y=730 lies 165.76 scene units down.
+  // The straight seawall at harbor y=743 lies 166.25 scene units down.
   // Keep the surge on its seaward side, away from both perimeter piers.
   c.save();
   for (let x = 6; x < 378; x += 3) {
@@ -444,6 +444,7 @@ export function outdoorsScene(
   onMap = false,
   size?: readonly [number, number],
   rest?: { seat: number; time: number; friend?: AgentInfo },
+  partner?: AgentInfo,
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -460,9 +461,9 @@ export function outdoorsScene(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  function actor(x: number, y: number, pose: Pose, dir: Dir, who = a) {
+  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | null | undefined = a) {
     const s = characterSprite({
-      appearance: appearanceFromSeed(who?.seed ?? 44, {
+      appearance: appearanceFromSeed(who?.seed ?? (who === null ? 902 : 44), {
         look: who?.look,
         parts: who?.parts,
         sub: who?.kind === 'sub',
@@ -563,18 +564,14 @@ export function outdoorsScene(
     }
     prop('parasol', 235, 150);
     prop('parasol', 336, 147);
-    const f = active ? Math.min(1, elapsed / 2.5) : 0;
-    const h = Math.sin(f * Math.PI);
-    actor(99, 138, f < 0.14 && active ? 'cheer' : 'stand', 'up');
-    const other = characterSprite({
-      appearance: appearanceFromSeed(902),
-      pose: active && f > 0.43 && f < 0.6 ? 'cheer' : 'stand',
-      dir: 'down',
-      frame: 0,
-    });
-    c.drawImage(other.canvas, 141 - other.ax, 49 - other.ay);
-    const x = 106 + 31 * h,
-      y = 121 - 93 * h - 34 * Math.abs(Math.sin(2 * Math.PI * f));
+    // Two full volleys. Keep the second player's appearance and scale when a colleague joins.
+    const beat = active ? (elapsed / 1.25) % 2 : 0;
+    const flight = 1 - Math.abs(1 - beat);
+    const reach = 4 * flight * (1 - flight);
+    actor(99 + 7 * reach, 138, flight < 0.14 && active ? 'cheer' : 'stand', 'up');
+    actor(141 - 7 * reach, 49, flight > 0.86 ? 'cheer' : 'stand', 'down', partner ?? null);
+    const x = 106 + 31 * flight,
+      y = 121 - 93 * flight - 38 * reach;
     r(x - 5, y - 4, 10, 9, ink);
     r(x - 4, y - 3, 8, 7, cream);
     r(x - 2, y - 3, 3, 7, '#ef7043');

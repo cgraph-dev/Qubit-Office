@@ -673,13 +673,13 @@ export function cityMap(
         if (arrived.length)
           playing.set(sport, {
             id: arrived[0].id,
-            partner: stands || seating || sport === 'pingpong' ? arrived[1]?.id : undefined,
+            partner: stands || seating || sport === 'beach' || sport === 'pingpong' ? arrived[1]?.id : undefined,
             bench: seating || stands ? nextSeat++ : undefined,
             start: clock,
           });
       }
       const game = playing.get(sport);
-      if (game && seating && !game.partner && clock - game.start < 5) {
+      if (game && (seating || sport === 'beach') && !game.partner && clock - game.start < 5) {
         game.partner = agents.find(
           (a) => a.id !== game.id && crowd.get(a.id)?.destination === sport && !crowd.get(a.id)?.route.length,
         )?.id;
@@ -742,6 +742,7 @@ export function cityMap(
           !classic,
           classic ? undefined : [(streetScale * 384) / w, (streetScale * 224) / h],
           rest,
+          game?.partner ? idle.get(game.partner) : undefined,
         );
         c.restore();
         continue;
