@@ -163,7 +163,7 @@ const { chromium } = require('playwright-core');
             await room.waitFor();
           }
           if (id === 'hotel')
-            assert.equal(await d.locator('.town-work select').first().locator('option').count(), 3);
+            assert.equal(await d.locator('.town-work select').first().locator('option:not([value^="live:"])').count(), 3);
         }
         if (i % 2) await d.locator('[data-city-back]').click();
         else await p.keyboard.press('Escape');

@@ -440,7 +440,9 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
       projectFloors();
       const firstLive = Array.from(list.options).find((o) =>
         o.value.startsWith('live:') && rooms.get(o.value)?.desks.some(Boolean));
-      if (firstLive) list.value = firstLive.value;
+      // Hotel always opens at reception. A live guest may be waiting for
+      // operator input and cannot participate in local lounge actions.
+      if (firstLive && place === 'tech') list.value = firstLive.value;
       enter();
       tick();
     },
