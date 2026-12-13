@@ -69,6 +69,24 @@ export function dock(c: C) {
       r(x + dx, 672, 12, 9, ink);
       for (let j = 0; j < 3; j++) r(x + dx + 1 + j * 3.5, 673, 3, 6, '#95c5d6');
     }
+    // Stepped brick gables let the hoist beam project over the loading door.
+    const tiers = x===148 ? 7 : 5;
+    for(let i=0;i<tiers;i++){
+      const u=x-17+i*2, y=694-i*4, w=34-i*4;
+      r(u+3,y+1,w,5,'#11143355');
+      r(u,y-5,w,6,ink);
+      r(u+1,y-4,w-2,6,i%2?'#a45040':'#b55e43');
+      r(u,y-5,w,1.3,'#f3ce92');
+      r(u+2,y-2,w-4,.65,'#663743');
+    }
+    for (const u of [x-8,x+4]){
+      r(u,683,5,9,ink);
+      r(u+1,684,3,7,'#f5bc77');
+      r(u+1,686,3,1,'#665050');
+    }
+    r(x-1,676,3,9,ink);
+    r(x-1,677,2,5,'#d99956');
+    r(x-2,682,5,2,ink);
     r(x - 12, 695, 24, 7, ink);
     for (let i = 0; i < 3; i++) r(x - 10 + i * 7, 696, 6, 4, i === 1 ? '#fff5b4' : sun);
   }

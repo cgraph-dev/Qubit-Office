@@ -1,3 +1,4 @@
+import { datePalm, dryCoast } from './regional';
 import { groundPitch } from './projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
@@ -91,11 +92,13 @@ export function coast(
         return;
       if (!island && ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y))) return;
       const crown =
-        kind === 'pine' && x > 830 && y < 158
-          ? foliage(s.canvas, 'snow')
-          : kind === 'tree'
-            ? foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : (x + y) % 5 < 1.6 ? 'blossom' : 'leaf')
-            : s.canvas;
+        (kind === 'pine' || kind === 'tree') && x > 1620 && y > 420 + Math.sin(x / 73) * 42
+          ? datePalm(s, Math.floor(x) % 2 ? 1 : -1)
+          : kind === 'pine' && x > 830 && y < 158
+            ? foliage(s.canvas, 'snow')
+            : kind === 'tree'
+              ? foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : (x + y) % 5 < 1.6 ? 'blossom' : 'leaf')
+              : s.canvas;
       const X = 2 * x,
         Y = 2 * y,
         K = 2 * k;
@@ -158,11 +161,12 @@ export function coast(
       );
   }
   turf(c, 0, 0, cityWidth, 763);
+  dryCoast(c, shore);
   for (const [x, y, w, h, color] of [
     [830, 0, 1184, 158, '#c7e4f6'],
     [290, 149, 744, 474, '#bdb39b'],
     [2016, 181, 252, 171, '#b2aaa1'],
-    [2016, 384, 252, 200, '#54445d'],
+    [2016, 384, 252, 200, '#a97d68'],
     [0, 505, 312, 258, '#7f7976'],
     [1008, 620, 270, 117, '#848388'],
   ] as const) {
@@ -263,8 +267,8 @@ export function coast(
   c.restore();
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
   // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
-  r(1580, 621, 172, 131, '#726879');
-  for (let y = 622; y < 752; y += 6) for (let x = 1580; x < 1752; x += 12) r(x, y, 11.5, 5.5, '#8e8491');
+  r(1580, 621, 172, 131, '#936a5f');
+  for (let y = 622; y < 752; y += 6) for (let x = 1580; x < 1752; x += 12) r(x, y, 11.5, 5.5, '#bf9479');
   const island = new Path2D(estateShore);
   line(island, 14, '#acebdb');
   line(island, 11, '#fff0bd');

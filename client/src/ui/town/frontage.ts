@@ -1,3 +1,4 @@
+import { lanterns } from './regional';
 import { collapse, meteor } from './incidents';
 import { streetLife } from './streetLife';
 import { gateway } from './clips';
@@ -123,6 +124,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       }
       c.drawImage(sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
+      if (id === 'station' || id === 'theatre') lanterns(c, id, t, night, w, h);
       streetLife(c, id, t, w, h);
       if (lamp) {
         c.save();

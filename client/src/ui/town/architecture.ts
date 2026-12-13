@@ -1,3 +1,4 @@
+import { theatreWings, timberStation } from './regional';
 import { roofDeck, masonry } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
@@ -632,10 +633,10 @@ export function building(
         c.lineTo(50 + 24 * Math.cos(a), 23 - 19 * Math.sin(a));
         c.stroke();
       }
-      oval(50, 24, 10, 14, ink);
-      oval(50, 24, 9, 13, cream);
-      r(49.5, 15, 1, 10, ink);
-      r(50, 23, 6, 1.5, ink);
+      oval(50, 21, 10, 14, ink);
+      oval(50, 21, 9, 13, cream);
+      r(49.5, 12, 1, 10, ink);
+      r(50, 20, 6, 1.5, ink);
       for (const x of [5, 24, 73, 92]) box(x, 44, 3, 52, '#36a297');
       for (let i = 0; i < 7; i++) r(6 - i * 0.65, 38 + i, 88 + i * 1.3, 1.3, i % 2 ? '#3cafa8' : '#216e79');
       box(1, 45, 98, 4, '#22576a');
@@ -780,6 +781,8 @@ export function building(
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
   }
 
+  if (id === 'station') timberStation(c);
+  if (id === 'theatre') theatreWings(c);
   if (['hotel', 'market', 'cafe', 'homes', 'theatre', 'castle', 'police', 'hospital', 'hall'].includes(id)) {
     const marble = c.createLinearGradient(4, 0, 96, 0);
     marble.addColorStop(0, '#ffd9a52a');

@@ -217,6 +217,36 @@ function terminal(c: C) {
   roof(120, 54, 100, 21, '#537591');
   for (const x of [129, 141, 188, 200]) glass(x, 84, 11, 20);
   entry(170, 116, '#254364');
+  // The central hall has a carved timber gable. The wings retain their
+  // roof glazing and keep the runway and baggage lanes visible.
+  for (const x of [126, 154, 183, 211]) {
+    panel(x, 76, 4, 38, '#9b5039');
+    box(x + 1, 79, 1, 29, '#f3bf80');
+    for (const y of [81, 109]) box(x, y, 4, 2, ivory);
+  }
+  for (const x of [129, 141, 188, 200]) {
+    panel(x - 1, 81, 13, 4, '#a64930');
+    for (let d = 0; d < 3; d++) box(x + 1 + d * 3, 84, 1, 2, ivory);
+    box(x, 103, 10, 2, '#fbdf9b');
+  }
+  shape(ink, 136, 77, 170, 50, 204, 77);
+  shape('#883e30', 140, 76, 170, 53, 200, 76);
+  for (let i = 0; i < 5; i++) {
+    box(170 - i * 4, 56 + i * 3, 1 + i * 8, 1, '#da8853');
+  }
+  for (let i = 0; i < 31; i++) {
+    const y = 50 + Math.floor(i * 0.78);
+    for (const d of [-1, 1]) {
+      const x = 170 + d * i;
+      box(x, y, 1, 3, '#cfeaff');
+      box(x, y, 1, 1, ivory);
+      if (i % 4 === 0) box(x, y + 3, 1, 2, '#fbd08a');
+    }
+  }
+  for (const x of [122, 197]) {
+    shape('#e3f4ff', x, 74, x + 4, 68, x + 10, 71, x + 18, 69, x + 20, 74);
+    for (let j = 2; j < 19; j += 4) box(x + j, 74, 1, 2 + (j % 3), '#c6e1ff');
+  }
   panel(149, 66, 42, 19, '#234673');
   shape(
     ivory,
@@ -249,7 +279,10 @@ function terminal(c: C) {
     168,
     73,
   );
-  panel(144, 85, 52, 5, '#cf504b');
+  panel(144, 85, 52, 5, '#a84736');
+  for (let i = 0; i < 12; i++) box(147 + 4 * i, 86, 2, 2, i % 2 ? ivory : '#67b3ca');
+  // Mast on the control tower.
+  box(42, 36, 1, 10, ink);
   c.restore();
 }
 
@@ -379,16 +412,16 @@ function courtyard(c: C, id: string) {
 
 function block(c: C, neon: boolean) {
   const { box, panel, shape, sign, roof, vent, glass, entry } = brushes(c);
-  const color = neon ? '#5c335c' : '#a44f41';
+  const color = neon ? '#893e55' : '#c47948';
   for (const x of [6, 92]) {
     panel(x + 9, 9, 12, 32, color);
     panel(x + 7, 7, 16, 5, '#725366');
     panel(x, 39, 50, 105, color);
-    roof(x - 2, 20, 54, 21, '#625262');
+    roof(x - 2, 20, 54, 21, neon ? '#865062' : '#a2543e');
     vent(x + 27, 28);
   }
-  panel(47, 26, 54, 118, neon ? '#402845' : '#bb6550');
-  roof(45, 5, 58, 21, '#756575');
+  panel(47, 26, 54, 118, neon ? '#69334d' : '#da9658');
+  roof(45, 5, 58, 21, neon ? '#7b4154' : '#ae6546');
   vent(55, 10);
   for (let i = 0; i < 26; i++) {
     const y = 43 + i * 4;
@@ -403,6 +436,29 @@ function block(c: C, neon: boolean) {
       box(x, y + 5, 12, 1, ink);
       panel(x - 1, y - 2, 14, 4, neon ? '#a2578e' : '#d7a278');
     }
+  // Deep shade above paired windows and glazed tile along the parapets.
+  for (const x of [6, 92]) {
+    panel(x, 39, 50, 5, '#e1ac6b');
+    for (let i = 0; i < 11; i++) box(x + 3 + i * 4, 40, 2, 3, i % 2 ? '#307989' : ivory);
+    for (const y of [46, 67, 88]) {
+      shape('#46233670', x + 5, y + 2, x + 44, y + 2, x + 40, y + 8, x + 6, y + 8);
+      for (let j = 0; j < 9; j++) {
+        const a = x + 5 + j * 4;
+        shape(
+          j % 2 ? '#efc084' : neon ? '#a34457' : '#328582',
+          a + 1,
+          y - 2,
+          a + 5,
+          y - 2,
+          a + 4,
+          y + 2,
+          a,
+          y + 2,
+        );
+        box(a, y + 2, 4, 1, ink);
+      }
+    }
+  }
   panel(5, 108, 138, 6, neon ? '#d52678' : '#75504b');
   entry(74, 144, neon ? '#9e295c' : '#593434');
   for (const x of [12, 97]) {
@@ -572,17 +628,26 @@ function estate(c: C) {
 function alley(c: C) {
   const { box, panel, shape, roof, vent, glass, entry, crate } = brushes(c);
   const gold = '#ffbe56';
-  panel(4, 26, 128, 62, '#794043');
+  panel(4, 26, 128, 62, '#a3684e');
   for (let j = 0; j < 14; j++)
     for (let i = 0; i < 13; i++)
-      box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#9c5050' : '#b05a4a');
-  roof(1, 9, 134, 14, '#5e5967');
+      box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
+  roof(1, 9, 134, 14, '#a95442');
   vent(17, 10);
   vent(97, 10);
   panel(119, 1, 6, 15, '#696a78');
   panel(117, 1, 10, 4, '#afb4bf');
   for (const x of [9, 28, 91, 110]) glass(x, 29, 15, 16, x === 28);
+  for (let j = 0; j < 21; j++) box(8 + j * 6, 24, 3, 2, j % 2 ? '#267786' : ivory);
   panel(4, 49, 128, 6, '#254056');
+  for (const x of [7, 87]) {
+    box(x + 1, 55, 43, 9, '#23183366');
+    for (let j = 0; j < 10; j++) {
+      const u = x + j * 4;
+      shape(j % 2 ? '#2a8080' : '#ffe6b4', u + 2, 50, u + 6, 50, u + 4, 58, u, 58);
+      box(u, 58, 4, 2, j % 2 ? '#12444a' : '#d69d64');
+    }
+  }
   panel(9, 56, 40, 29, '#253451');
   for (const x of [13, 25, 37]) {
     panel(x, 65, 8, 10, '#92518c');
@@ -724,6 +789,12 @@ function motion(c: C, id: string, t: number) {
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 46, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
+    const wind = Math.sin(t * 1.25);
+    for (let i = 0; i < 14; i++) {
+      const y = 46 + 0.24 * i + Math.sin(t * 3 - i * 0.36) * i * 0.12 + wind;
+      box(145 + i, y, 1.1, 5 - i * 0.22, i % 6 < 3 ? '#da4531' : ivory);
+    }
+    box(144, 45, 2, 2, Math.cos(t * 4) > 0 ? '#ffcd72' : '#c44c45');
     const shuttle = 254 + 56 * Math.sin(t * 0.55);
     panel(shuttle - 7, 57, 15, 7, '#f3d37e');
     box(shuttle - 5, 58, 11, 2, '#377995');
