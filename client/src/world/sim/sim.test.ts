@@ -97,6 +97,30 @@ function newSim(): Sim {
 }
 
 describe('simulação do escritório', () => {
+  it('reserves one place per visitor and releases the desk on return to work', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    const people = [agent('a', '/a', 'idle'), agent('b', '/a', 'idle'), agent('c', '/a', 'working'), agent('d', '/a', 'waiting')];
+    sim.applySnapshot(snap([room('/a', 0)], people), T0);
+    run(sim, clock, 0.6);
+    const b = sim.chars.get('b')!;
+    b.queue.push({t:'act', pose:'sit', held:'none', ms:2000});
+    const ids = new Set(people.map(a => a.id));
+    expect([...sim.townVisitors(ids)]).toEqual(['a']);
+    expect([...sim.people()].map(c => c.id)).not.toContain('a');
+    expect(sim.social.canJoin(sim.chars.get('a')!, clock.now)).toBe(false);
+    run(sim, clock, 0.8);
+    expect(sim.person('a')).toBeUndefined();
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a','/a','working'), ...people.slice(1)],2),clock.now);
+    run(sim,clock,0.5);
+    expect(sim.person('a')?.pose).toBe('type');
+    expect(sim.townVisitors(ids).size).toBe(0);
+    run(sim,clock,2);
+    expect(sim.townVisitors(ids).has('b')).toBe(true);
+    sim.townVisitors(new Set());
+    expect(sim.person('b')).toBe(b);
+  });
+
   it('carga inicial: quem trabalha já está sentado digitando, sala acesa', () => {
     const sim = newSim();
     const clock = { now: T0 };

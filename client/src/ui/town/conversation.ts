@@ -45,6 +45,10 @@ for (const [group, line] of remarks) {
   for (const site of group) chats[site] = () => [line()];
 }
 
+export function sceneLines(venue:string) {
+  return chats[venue]?.();
+}
+
 // Alternate speakers, with a pause between lines and a longer quiet beat after the reply.
 export function speaker(elapsed: number, beat = 2.6) {
   if (elapsed < 0 || elapsed >= beat * 2 || elapsed % beat > beat - 0.13) return 0;

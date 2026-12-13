@@ -2,12 +2,16 @@ import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
 
 export function visitors(
-  agents: readonly AgentInfo[], ids: ReadonlySet<string>, dismissed: ReadonlySet<string>,
+  agents: readonly AgentInfo[],
+  ids: ReadonlySet<string>,
+  dismissed: ReadonlySet<string>,
 ) {
-  return agents.filter((a) => ids.has(a.id) && a.status === 'idle' && !a.background && !dismissed.has(a.id));
+  return agents.filter(
+    (a) => ids.has(a.id) && a.status === 'idle' && !a.background && !a.shells?.length && !dismissed.has(a.id),
+  );
 }
 
-// The city clock pauses in an interior. Resolve names against the live snapshot
+// The city keeps running in an interior. Resolve names against the live snapshot
 // so a disconnected session never stays on the roster or becomes a participant.
 export function roomRoster(
   dialog: HTMLDialogElement,
@@ -44,7 +48,9 @@ export function roomRoster(
   let signature = '';
   let timer = 0;
   function refresh() {
-    const guests = present(), desks = assigned();
+    const desks = assigned(),
+      seated = new Set(desks.map((a) => a.id));
+    const guests = present().filter((a) => !seated.has(a.id));
     const key = JSON.stringify([guests, desks].map((group) => group.map((a) => [a.id, a.name])));
     if (key === signature) return;
     signature = key;
@@ -77,9 +83,12 @@ export function roomRoster(
       timer = window.setInterval(refresh, 600);
     }
   }
-  return { show, back() {
-    if (panel.hidden) return false;
-    expand(false);
-    return true;
-  } };
+  return {
+    show,
+    back() {
+      if (panel.hidden) return false;
+      expand(false);
+      return true;
+    },
+  };
 }

@@ -6,6 +6,12 @@ A room is where a team works on a goal. The desk points to an existing session. 
 
 The new HQ floor shows up to six current sessions. Seats here are temporary visual placements. The assigned workrooms, room notes, reports and draft controls still live in the harbor. W1 and W2 apply there. Keep stable room and session IDs when connecting the two. A rendered desk, local interaction or game reward confers no authority to send, spend or start work.
 
+## Who is in the building
+
+The tech office, studio, city hall and financial buildings open on the Office floor. Other venues keep their own entrance scene. Choose **Offices** there to see the same floor system. The floor includes shared facilities, a room for the venue, custom rooms and the projects of current visitors. Selecting a project or a visitor zooms in. Use **Explore** for the venue activity and **Work desks** for assignments and notes.
+
+A reservation can point to a session working at HQ. That session stays visible in the desk controls but cannot appear in the local cast. A visitor returning to work leaves the cast and the venue stops requesting their project room when its last visitor leaves. The local room view runs only while open. Its animations and dialogue never publish work, tasks or balances.
+
 ## Try it locally
 
 1. Open Map or select **Full map** from HQ street. Choose **Hotel** for Reception, Management or Meetings. Use **Offices** at an activity or station to reach its workrooms. The harbor HQ tower opens the original live workspace. Choose **Work desks** or click a desk inside the room. Select a floor or create a room such as Customer support or SaaS operations. **Back to room** leaves the controls. **Back to city** returns to the map.

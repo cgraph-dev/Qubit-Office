@@ -828,3 +828,11 @@
 @keyframes town-beacon {
   50% { translate: 0 -2px; background: #70f4da; box-shadow: 0 0 5px #46dbc1; }
 }
+
+.town.scene canvas.town-native {
+  width: 100%;
+  max-width: none;
+  flex: 1 1 0;
+  touch-action: none;
+  image-rendering: pixelated;
+}

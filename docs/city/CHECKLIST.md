@@ -1,5 +1,12 @@
 # Qubit City • implementation checklist
 
+## Presence and project rooms
+
+- [x] Check every pair of doors in both walking grids, reserve separate arrival positions and exclude people already working or socializing at HQ.
+- [x] Offer the original Office room builder inside venues. In the seeded browser demo, follow the trailer park visitor through entry, automatic project creation and departure without leaving the interior.
+- [x] Exercise the 48 venue entries, the 91 activity buttons and the three adult advisories in the browser. The simulation requires an explicit visit for those locations.
+- [ ] Check simultaneous independent browser sessions and sustained visits against live providers. Activity animations and reservations are local to the browser.
+
 ## Regional design
 
 - [x] Check the first regional samples in Chromium in daylight and after dark with rain or snow. Run the town tests (68 passed), type check, client build, geometry (49 sites, 5,356 walking cells and 19 paths), zoom and city tour checks.

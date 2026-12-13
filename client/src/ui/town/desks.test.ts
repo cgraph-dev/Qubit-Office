@@ -27,7 +27,7 @@ it('mirrors project activity without saving live assignments or moving pinned se
     roomId: 'repo:client', status: 'working' as const, id: String(i), account: 'a', sessionId: String(i),
   }));
   const names = new Map([['repo:client', 'Client']]);
-  const rooms = new Map([['manual', room('cafe')]]);
+  const rooms = new Map([['manual', room('tech')]]);
   assign(rooms, 'manual', 0, session(members[0]));
   syncProjects(rooms, 'tech', members, names);
   const a = rooms.get('live:tech/1:repo:client')!;

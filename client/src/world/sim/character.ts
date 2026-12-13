@@ -48,6 +48,8 @@ export class Character {
   leaving = false;
   gone = false;
   arriving = false;
+  /** Outside on a city visit. The home desk stays reserved until the session ends. */
+  inTown = false;
   missingSince: number | null = null;
   /** Próximo passeio do ocioso (ms epoch). */
   nextOutingAt = 0;

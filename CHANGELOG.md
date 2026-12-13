@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Os espaços de trabalho na cidade usam a simulação original do escritório. As salas por projeto acompanham as visitas, sem duplicar pessoas ocupadas ou confundir uma reserva de mesa com presença física.
+- Entradas espaçadas na calçada, atividades espontâneas e falas ligadas ao local. A cidade continua em movimento durante as visitas.
 - O zoológico agora usa a grama e as árvores da cidade, com lago de pedra, trilha de visitação e animais em movimento. O jardim do cemitério se mistura à vegetação ao redor.
 - Novos detalhes regionais no exterior da estação, do teatro, do aeroporto, das docas e dos quarteirões a sudeste. A planta da cidade permanece igual.
 - A bola acompanha as mãos e os pés na escala da rua durante o drible, a troca de passes e o arremesso.

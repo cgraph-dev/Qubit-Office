@@ -55,6 +55,7 @@ export { SHELL_DONE_TOOL } from './shell';
 
 /** Como o `Sim` roda (fixo na criação). */
 export interface SimMode {
+  venue?: boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): nenhum tempo desce do mundo (os `statusSince` são "agora", na entrada),
    * então nada que dependa de há quanto tempo (pipoca, giros, teia, bocejos e cochilo de quem espera um shell, cochilo
@@ -154,6 +155,7 @@ export class Sim {
   private nextHousekeeping = 0;
   /** Visita a um prédio do mundo (SimMode.visit). */
   readonly visit: boolean;
+  private readonly venue: boolean;
   /** Visita: o meu personagem (fora de `chars`: nem snapshot, nem vida social, nem lugar reservado). */
   visitor: Character | null = null;
   /** Visita: para onde o teclado manda o visitante. */
@@ -169,6 +171,7 @@ export class Sim {
     mode: SimMode = {},
   ) {
     this.visit = !!mode.visit;
+    this.venue = !!mode.venue;
     this.carsOn = !!mode.cars;
     this.street = mode.street ?? new Street(Math.random, this.carsOn);
     this.social = new Social(this, storage);
@@ -176,6 +179,25 @@ export class Sim {
     this.finder = new PathFinder(this.building.grid);
     this.spots.setSpots(this.building.spots);
     for (const s of this.spots.ofKind('elevator')) this.elevators.push(new Elevator(this.elevators.length, s.id));
+  }
+
+  // Only release a seated, unoccupied character. An idle transcript alone
+  // says nothing about a shell, a trip to the kitchen or a social activity.
+  private canStayInTown(ch: Character): boolean {
+    return ch.info.status === 'idle' && ch.mode === 'idle' && !ch.info.background &&
+      !countShells(ch.info.shells, false) && !ch.gone && !ch.leaving && !ch.arriving &&
+      !ch.inside && !ch.gathering && !ch.step && !ch.queue.length && !ch.tempSpots.length &&
+      ch.missingSince === null && !this.away(ch.id) && ch.atSpot === ch.homeSpot &&
+      !!(ch.homeSpot || ch.standTile) && this.now >= ch.reactUntil;
+  }
+
+  townVisitors(requested: ReadonlySet<string>): Set<string> {
+    const accepted = new Set<string>();
+    for (const ch of this.chars.values()) {
+      ch.inTown = requested.has(ch.id) && this.canStayInTown(ch);
+      if (ch.inTown) accepted.add(ch.id);
+    }
+    return accepted;
   }
 
   // =================================================================== dispensados
@@ -657,6 +679,10 @@ export class Sim {
     if (this.roomFx.active.size) this.roomFx.update(this, now);
     for (const ch of this.chars.values()) {
       if (ch.missingSince !== null && !ch.leaving && now - ch.missingSince >= MISSING_DEBOUNCE_MS) this.refreshMode(ch);
+      if (ch.inTown) {
+        if (this.canStayInTown(ch)) continue;
+        ch.inTown = false;
+      }
       this.runCharacter(ch, dt, now);
     }
     if (this.visitor) this.runVisitor(this.visitor, dt, now);
@@ -1904,12 +1930,14 @@ export class Sim {
 
   /** Os personagens desenhados: os agentes e, na visita, o visitante (por último). */
   *people(): IterableIterator<Character> {
-    yield* this.chars.values();
+    for (const ch of this.chars.values()) if (!ch.inTown && !(this.venue && ch.missingSince !== null)) yield ch;
     if (this.visitor && !this.visitor.gone) yield this.visitor;
   }
 
   /** Um personagem desenhado pelo id (agente ou o visitante). */
   person(id: string): Character | undefined {
+    const ch = this.chars.get(id);
+    if (ch?.inTown || (this.venue && ch?.missingSince != null)) return undefined;
     return this.chars.get(id) ?? (this.visitor?.id === id ? this.visitor : undefined);
   }
 

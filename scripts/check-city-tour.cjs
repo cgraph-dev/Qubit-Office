@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
     assert.equal(await tour.getAttribute('aria-pressed'), 'false');
     assert.equal(await d.locator('footer span').first().textContent(), guest);
     await d.locator('[data-city-back]').click();
-    await d.locator('[data-place=trailers][data-visitor]').waitFor({ state: 'detached' });
+    await d.locator('[data-place=trailers][data-visitor]').waitFor({ state: 'detached', timeout: 45000 });
     assert.equal(await site.getAttribute('data-outside'), guest);
     await tour.click();
     assert.equal(await tour.getAttribute('aria-pressed'), 'true');

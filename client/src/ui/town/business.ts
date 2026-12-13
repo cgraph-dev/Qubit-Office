@@ -1,3 +1,4 @@
+import { venueWorld } from './venueWorld';
 import { serviceCue } from './serviceBay';
 import type { AgentInfo } from '../../../../shared/types';
 import { roomView } from './roomView';
@@ -16,7 +17,12 @@ import { localRooms, syncProjects, assign, restore, room, session, type Rooms } 
 import { desks, interior } from './interior';
 
 const composers = new WeakMap<UiContext, MessageComposer>();
-export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTMLInputElement, visitors: () => AgentInfo[]) {
+export function business(
+  ctx: UiContext,
+  dialog: HTMLDialogElement,
+  motion: HTMLInputElement,
+  visitors: () => AgentInfo[],
+) {
   const storage = access().remote ? null : safeLocalStorage(),
     key = 'qubit-office:workrooms:v1' + (ctx.store.mock ? ':demo' : '');
   let rooms: Rooms = new Map(),
@@ -28,6 +34,11 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   } catch {
     damaged = true;
   }
+  const native = document.createElement('canvas');
+  native.hidden = true;
+  native.className = 'town-native';
+  dialog.append(native);
+  const office = venueWorld(ctx, native, visitors, rooms);
   const catalog = repertoire();
   let theme: (typeof catalog)[number] = catalog[0];
   const root = document.createElement('div');
@@ -223,9 +234,10 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     save();
   };
   function projectFloors() {
-    if (place !== 'tech' && place !== 'hotel') return;
+    const present = visitors();
+    guestKey = JSON.stringify(present.map(session));
     const names = new Map((ctx.store.snapshot?.rooms ?? []).map((r) => [r.id, r.name]));
-    syncProjects(rooms, place, live(), names);
+    syncProjects(rooms, place, present, names);
     const prefix = 'live:' + place + '/';
     const options = new Map(Array.from(list.options, (o) => [o.value, o]));
     for (const [k, r] of rooms) {
@@ -298,21 +310,52 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     }
     draw();
   }
+  let guestKey = '';
+  let automatic: { play: ReturnType<typeof journey>; action: Routine; start: number; id: string } | undefined;
+  let turn = 0;
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
     const floor = hotel.findIndex((_, i) => (i > 0 || place === 'hotel') && list.value === place + ':' + i);
-    const roster = live(),
+    const roster = visitors(),
       agents = here().desks.map((id) => roster.find((a) => session(a) === id));
     const a = agents[selected],
       id = here().desks[selected];
     const available = !id || (a?.status === 'idle' && !a.background);
     const now = performance.now();
     if (trip && (!available || trip.desk !== selected || trip.id !== id)) trip = undefined;
-    const step = trip?.play(now - trip.start);
-    if (!step) trip = undefined;
+    if (trip || motion.checked || actions.hidden) automatic = undefined;
+    if (trip && !trip.play(now - trip.start)) trip = undefined;
+    const onFloor = list.value === place + ':0' ? roster : agents.filter((v): v is AgentInfo => !!v);
+    if (
+      automatic &&
+      (!onFloor.some((g) => g.id === automatic?.id) || !automatic.play(now - automatic.start))
+    ) {
+      automatic = undefined;
+      turn++;
+    }
+    if (!automatic && !trip && !motion.checked && !actions.hidden && onFloor.length) {
+      const guest = onFloor[turn % onFloor.length];
+      const desk = agents.findIndex((g) => g?.id === guest.id);
+      const routine = choices[2].hidden
+        ? (['snack', 'coffee', 'sit'] as const)
+        : ([keys[2], 'water', 'sit'] as const);
+      const action = routine[turn % routine.length];
+      automatic = {
+        id: guest.id,
+        action,
+        start: now,
+        play: journey([desk < 0 ? 12 : [5, 12, 19][desk], 0], action),
+      };
+    }
+    const actor = automatic ? onFloor.find((g) => g.id === automatic?.id) : a;
+    const active = trip ?? automatic;
+    const step = active?.play(now - active.start);
     if (!actions.hidden) {
-      player.textContent = a?.name ?? (id ? tr('Sessão indisponível') : tr('Visitante local'));
+      player.textContent =
+        automatic && actor
+          ? actor.name + ' · ' + choices[keys.indexOf(automatic.action)].textContent
+          : (a?.name ?? (id ? tr('Sessão indisponível') : tr('Visitante local')));
       choices.forEach((b, j) => {
         b.disabled = !available;
         b.setAttribute('aria-pressed', String(trip?.action === keys[j]));
@@ -321,18 +364,32 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     const t = motion.checked ? 0 : now;
     interior(
       c,
-      agents.map((a, i) => (trip && i === selected && !motion.checked ? undefined : a)),
+      agents.map((a) => (active && a && a.id === actor?.id && !motion.checked ? undefined : a)),
       selected,
       floor < 0 ? 3 : floor,
       t,
       floor < 0 ? palettes[theme[1]] : undefined,
     );
     if (!actions.hidden) {
-      const guests = visitors().filter((guest) => !agents.some((desk) => desk?.id === guest.id));
-      lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a, theme, guests, keys[2] === 'service');
+      const guests = onFloor.filter(
+        (guest) => !(active && guest.id === actor?.id) && !agents.some((desk) => desk?.id === guest.id),
+      );
+      lounge(
+        c,
+        place,
+        t,
+        motion.checked ? null : (step ?? null),
+        active?.action,
+        actor,
+        theme,
+        guests,
+        keys[2] === 'service',
+      );
     }
   }
   function enter() {
+    automatic = undefined;
+    turn = 0;
     trip = undefined;
     const site = catalog.find((cue) => cue[0] === place);
     if (site) theme = site;
@@ -340,8 +397,9 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
     choices[2].hidden = ['hotel', 'restaurant', 'cafe'].includes(place);
     const service = list.value === place + ':0' ? serviceCue(place, catalog) : undefined;
     keys[2] = service ? 'service' : 'show';
-    choices[2].textContent = service ? service[5] :
-      place === 'cinema'
+    choices[2].textContent = service
+      ? service[5]
+      : place === 'cinema'
         ? tr('Cinema')
         : place === 'theatre'
           ? tr('Assistir à ópera')
@@ -411,11 +469,15 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   function tick() {
     clearTimeout(timer);
     if (root.hidden || !dialog.open) return;
-    if (!document.hidden) draw();
+    if (!document.hidden) {
+      if (JSON.stringify(visitors().map(session)) !== guestKey) refresh();
+      else draw();
+    }
     timer = window.setTimeout(tick, motion.checked || document.hidden ? 1000 : !actions.hidden ? 50 : 150);
   }
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
+    office.hide();
     if (root.hidden) return;
     trip = undefined;
     root.hidden = true;
@@ -432,9 +494,11 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   return {
     hide,
     back,
+    native: office.show,
+    inspect: () => inspect.click(),
     assigned() {
       if (root.hidden || !list.value) return [];
-      return live().filter((a) => here().desks.includes(session(a)));
+      return visitors().filter((a) => here().desks.includes(session(a)));
     },
     show(id: string, label: string) {
       place = id;
@@ -444,19 +508,32 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
         ? tr('Não foi possível salvar. Copie suas notas antes de sair.')
         : tr('Notas e mesas locais · sem envio automático');
       list.replaceChildren();
-      const floors = ['tech', 'hall', 'hospital', 'studio', 'bank', 'exchange', 'brokerage', 'school', 'police', 'airport'];
-      const names = place === 'hotel' ? hotel : [tr('Escritório'), ...(floors.includes(place) ? hotel.slice(1) : [])];
+      const floors = [
+        'tech',
+        'hall',
+        'hospital',
+        'studio',
+        'bank',
+        'exchange',
+        'brokerage',
+        'school',
+        'police',
+        'airport',
+      ];
+      const names =
+        place === 'hotel' ? hotel : [tr('Escritório'), ...(floors.includes(place) ? hotel.slice(1) : [])];
       names.forEach((name, j) => {
         const k = place + ':' + j;
         if (!rooms.has(k)) rooms.set(k, room(place));
         list.add(new Option(name, k));
       });
-      for (const [k, r] of rooms) if (r.place === place && r.title && !k.startsWith('live:')) list.add(new Option(r.title, k));
+      for (const [k, r] of rooms)
+        if (r.place === place && r.title && !k.startsWith('live:')) list.add(new Option(r.title, k));
       projectFloors();
-      const firstLive = Array.from(list.options).find((o) =>
-        o.value.startsWith('live:') && rooms.get(o.value)?.desks.some(Boolean));
-      // Hotel always opens at reception. A live guest may be waiting for
-      // operator input and cannot participate in local lounge actions.
+      const firstLive = Array.from(list.options).find(
+        (o) => o.value.startsWith('live:') && rooms.get(o.value)?.desks.some(Boolean),
+      );
+      // Hotel always opens at reception. Tech follows its first visiting team.
       if (firstLive && place === 'tech') list.value = firstLive.value;
       enter();
       tick();

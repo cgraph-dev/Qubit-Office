@@ -105,7 +105,7 @@ export class Social {
    * própria mesa, sem nada planejado. Quem cochila de tão ocioso pode ser acordado por um convite.
    */
   canJoin(c: Character, now: number): boolean {
-    if (c.gone || c.leaving || c.arriving || c.inside || c.gathering) return false;
+    if (c.inTown || c.gone || c.leaving || c.arriving || c.inside || c.gathering) return false;
     if (c.mode !== 'idle' && c.mode !== 'shell') return false;
     if (c.step || c.queue.length) return false;
     if (!c.homeSpot || c.atSpot !== c.homeSpot) return false;
@@ -168,7 +168,7 @@ export class Social {
       // depuração: levanta quem estiver passeando e põe na mesa na hora
       if ((c.mode === 'idle' || c.mode === 'shell') && !c.leaving && (c.step || c.queue.length)) this.sim.clearPlan(c);
     }
-    const free = pool.filter((c) => !c.leaving && !c.gone && (c.mode === 'idle' || c.mode === 'shell') && c.homeSpot && c.atSpot === c.homeSpot && !c.step && !c.queue.length);
+    const free = pool.filter((c) => !c.inTown && !c.leaving && !c.gone && (c.mode === 'idle' || c.mode === 'shell') && c.homeSpot && c.atSpot === c.homeSpot && !c.step && !c.queue.length);
     if (!free.length) return null;
     const [host, ...rest] = free;
     const extra = kind === 'mirror' ? Math.min(1, rest.length) : Math.min(rest.length, KINDS[kind].max - 1);

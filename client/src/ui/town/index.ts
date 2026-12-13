@@ -152,7 +152,7 @@ function openHarbor(ctx: UiContext) {
     if (!dialog.open || local.hidden) return;
     const a = eligible();
     if (agentId !== a?.id) {
-      start = -Infinity;
+      start = a ? performance.now() : -Infinity;
       agentId = a?.id;
     }
     const text = a?.name ?? tr('Visitante local');
@@ -160,8 +160,11 @@ function openHarbor(ctx: UiContext) {
     open.hidden = !a;
     const now = performance.now(),
       elapsed = (now - start) / 1000;
+    if (!cue && !check.checked && elapsed >= 9) start = now;
     if (cue) {
-      const team = present().filter((b) => b.id !== a?.id).slice(0, 2);
+      const team = present()
+        .filter((b) => b.id !== a?.id)
+        .slice(0, 2);
       const key = [a?.id, ...team.map((b) => b.id)].join('|');
       if (key !== partners) {
         partners = key;
@@ -169,11 +172,12 @@ function openHarbor(ctx: UiContext) {
         start = now;
       }
       const cast = a ? [a, ...team] : [];
-      const dt = (now - start) / 1000;
+      let dt = (now - start) / 1000;
       const choices = catalog.filter((item) => item[0] === venue);
       if (dt >= 10 && venue !== 'vice' && !check.checked && score === -1) {
         cue = choices[(choices.indexOf(cue) + 1) % choices.length];
         start = now;
+        dt = 0;
       }
       const message =
         venue === 'vice'
@@ -192,10 +196,12 @@ function openHarbor(ctx: UiContext) {
                 : tr(
                     'Alguém retém seus documentos ou ameaça você para obrigar você a fazer sexo? Procure apoio em segurança.',
                   )
-              : ctx.prefs.bubbles === 'none' || check.checked ? '' : exchange(venue, dt);
+              : ctx.prefs.bubbles === 'none' || check.checked
+                ? ''
+                : exchange(venue, dt, cue[4]);
       if (insight.textContent !== message) insight.textContent = message;
       // Keep space for the pause after a line so the camera never jumps.
-      const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0);
+      const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0, cue[4]);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
       for (const b of options.children) b.setAttribute('aria-pressed', String(b.textContent === cue[5]));
@@ -221,7 +227,12 @@ function openHarbor(ctx: UiContext) {
           canvas!.fillRect(110 + 160 * position, 186, 4, 18);
         }
       }
-    } else
+    } else {
+      const speak = ctx.prefs.bubbles !== 'none' && !check.checked;
+      const line = speak ? exchange(venue, elapsed) : '';
+      insight.hidden = !speak || !exchange(venue, 0);
+      insight.style.visibility = line ? '' : 'hidden';
+      if (insight.textContent !== line) insight.textContent = line;
       paint(
         canvas!,
         stops[index],
@@ -238,11 +249,14 @@ function openHarbor(ctx: UiContext) {
             ? elapsed < 2
               ? 0.26
               : Infinity
-            : elapsed,
+            : Number.isFinite(elapsed)
+              ? elapsed
+              : (now / 1000) % 9,
         a,
         football,
         index === 2 ? present().find((b) => b.id !== a?.id) : undefined,
       );
+    }
     battle.draw(canvas!, now);
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
@@ -273,7 +287,18 @@ function openHarbor(ctx: UiContext) {
   back.dataset.cityBack = '';
   header.prepend(back);
   const activities = button(header, tr('Atividades'), () => show(index, football));
-  const offices = button(header, tr('Escritórios'), () => visit(venue, venueTitle, true));
+  const offices = button(header, tr('Escritórios'), openOffice);
+  function openOffice() {
+    mode('native');
+    heading.textContent = venueTitle;
+    work.native(venue, venueTitle);
+    back.focus({ preventScroll: true });
+  }
+  const desks = button(header, tr('Mesas de trabalho'), () => {
+    enterSite(venue, venueTitle, true);
+    work.inspect();
+  });
+  desks.dataset.desks = '';
   offices.dataset.offices = '';
   const explore = button(header, tr('Explorar'), playVenue);
   explore.dataset.explore = '';
@@ -304,7 +329,10 @@ function openHarbor(ctx: UiContext) {
   let { map, buttons, dispose, occupants, allowVisit } = cityMap(dialog, visit, ctx, check);
   // Resolve the current button at selection time, including after switching maps.
   const districts: [string, string][] = [
-    [tr('Centro e finanças'), 'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade'],
+    [
+      tr('Centro e finanças'),
+      'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade',
+    ],
     [tr('Distrito cívico'), 'hall hotel hospital police school football suburb'],
     [tr('Parque oeste'), 'forest park zoo pool court station theatre'],
     [tr('Serra e vale'), 'cave homes castle dungeon cemetery garden farm'],
@@ -316,7 +344,9 @@ function openHarbor(ctx: UiContext) {
   for (const [name, ids] of districts) {
     const group = document.createElement('optgroup');
     group.label = name;
-    for (const id of ids.split(' ').filter((id) => remaining.has(id))
+    for (const id of ids
+      .split(' ')
+      .filter((id) => remaining.has(id))
       .sort((a, b) => remaining.get(a)!.localeCompare(remaining.get(b)!))) {
       group.append(new Option(remaining.get(id)!, id));
       remaining.delete(id);
@@ -348,13 +378,13 @@ function openHarbor(ctx: UiContext) {
     ctx.select({ type: 'agent', id }, { focus: true });
   });
   let switches = 0;
-  function mode(view: 'map' | 'office' | 'activity' | 'district') {
+  function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
     battle.hide();
     skyline.hide();
     destinations.hidden = street.hidden = projects.hidden = view !== 'map';
     clearTimeout(timer);
     work.hide();
-    roster.show(view === 'activity');
+    roster.show(view === 'activity' || view === 'native');
     score = -1;
     challenge.hidden = true;
     insight.hidden = true;
@@ -367,7 +397,9 @@ function openHarbor(ctx: UiContext) {
     map.hidden = instruction.hidden = view !== 'map';
     dialog.classList.toggle('scene', view !== 'map');
     hq.hidden = view !== 'map';
-    local.hidden = offices.hidden = hint.hidden = view !== 'activity';
+    local.hidden = hint.hidden = view !== 'activity';
+    offices.hidden = view !== 'activity' && view !== 'office';
+    desks.hidden = view !== 'native' && view !== 'activity';
     prefs.hidden = view === 'map';
     back.hidden = view === 'map';
     activities.hidden = true;
@@ -377,7 +409,7 @@ function openHarbor(ctx: UiContext) {
       if (view === 'map') dialog.show();
       else dialog.showModal();
     }
-    ctx.world.setCovered?.(view === 'map');
+    ctx.world.setCovered?.(true);
     dialog.scrollTop = 0;
   }
   function overview() {
@@ -412,7 +444,13 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, allowVisit } = cityMap(dialog, visit, ctx, check, id === 'classic'));
+      ({ map, buttons, dispose, occupants, allowVisit } = cityMap(
+        dialog,
+        visit,
+        ctx,
+        check,
+        id === 'classic',
+      ));
       dialog.insertBefore(map, instruction);
       focus = undefined;
       overview();
@@ -427,6 +465,10 @@ function openHarbor(ctx: UiContext) {
     venue = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
+    if (!office && ['tech', 'studio', 'hall', 'bank', 'exchange', 'brokerage'].includes(id)) {
+      openOffice();
+      return;
+    }
     if (id === 'football' && !office) {
       show(2, true);
       return;
@@ -443,7 +485,11 @@ function openHarbor(ctx: UiContext) {
     football = id === 'football';
     if (i >= 0) index = i;
     else if (football) index = 2;
-    if (!office && !isService(id) && !['hotel', 'restaurant', 'cinema', 'theatre', 'cafe', 'station'].includes(id)) {
+    if (
+      !office &&
+      !isService(id) &&
+      !['hotel', 'restaurant', 'cinema', 'theatre', 'cafe', 'station'].includes(id)
+    ) {
       playVenue();
       return;
     }
@@ -462,7 +508,7 @@ function openHarbor(ctx: UiContext) {
     heading.textContent = pitch ? tr('Campo de futebol') : names[i];
     offices.hidden = false;
     index = i;
-    start = -Infinity;
+    start = performance.now();
     stage.setAttribute('aria-label', heading.textContent);
     action.textContent = [
       tr('Tomar café'),
@@ -527,6 +573,7 @@ function openHarbor(ctx: UiContext) {
       return;
     }
     clearTimeout(timer);
+    work.hide();
     ctx.world.setCovered?.(false);
     roster.show(false);
     dispose();

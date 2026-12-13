@@ -50,11 +50,10 @@ export function syncProjects(
 ) {
   const pinned = new Set<string>();
   for (const [key, r] of rooms)
-    if (!key.startsWith('live:')) for (const desk of r.desks) if (desk) pinned.add(desk);
+    if (r.place === place && !key.startsWith('live:')) for (const desk of r.desks) if (desk) pinned.add(desk);
   const projects = new Map<string, Set<string>>();
   for (const a of agents) {
-    const target = a.status === 'working' || a.status === 'shell' ? 'tech' : 'hotel';
-    if (place !== target || !names.has(a.roomId) || a.status === 'offline') continue;
+    if (!names.has(a.roomId) || a.status === 'offline') continue;
     const token = session(a);
     if (pinned.has(token)) continue;
     const members = projects.get(a.roomId) ?? new Set<string>();

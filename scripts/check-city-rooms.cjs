@@ -34,6 +34,9 @@ const assert = require('node:assert/strict');
         for (const el of els) el.click();
         return els.length;
       });
+      await d.locator("[data-offices]").click();
+      await d.locator("canvas.town-native").waitFor();
+      assert(Number(await d.locator("canvas.town-native").getAttribute("data-rooms")) >= 1, id);
       await d.locator('[data-city-back]').click();
       assert.deepEqual(errors, [], id + ': ' + errors.join(', '));
     }

@@ -45,6 +45,8 @@ export interface VisitWorld {
 }
 
 export interface CreateWorldOptions {
+  /** A local city room never uses the real Office wallet or street. */
+  venue?: boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): `Sim` sem nada que dependa do tempo do status (SimMode.visit), o
    * visitante andando com o teclado e o clique (a câmera o segue) e as carteiras da vida social na chave `world:`.
@@ -57,7 +59,9 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const visitMode = !!o.visit;
   const camera = new Camera();
   // Simulação e desenho são recriados quando o timelapse entra, pula ou sai (rebuild).
-  let sim = new Sim(art, () => options, undefined, { visit: visitMode, cars: !visitMode });
+  let sim = new Sim(art, () => options, o.venue ? null : undefined, {
+    visit: visitMode || o.venue, cars: !visitMode && !o.venue, venue: o.venue,
+  });
   let renderer = new Renderer(canvas, art, sim, camera);
   /** Canvas da tela: sempre na densidade real (textos nítidos). */
   const view = renderer.ctx;
@@ -139,7 +143,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     camera.clamp();
   };
 
-  let fitWholeOffice = false;
+  let fitWholeOffice = !!o.venue;
   const overviewTarget = () => {
     const f = overviewFrame(buildingRect(), camera.viewW, camera.viewH, camera.insets);
     const fit = Math.max(camera.minZoom, f.zoom);
@@ -278,7 +282,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     },
     zoomStep,
     active: () => !suspended,
-    keys: () => !visitMode,
+    keys: () => !visitMode && !o.venue && !covered,
   });
 
   // Arrasto, pinça e hover não passam por interact() a cada movimento: o laço fica a 60 qps enquanto houver entrada.
@@ -555,6 +559,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       return () => void soundCbs.delete(cb);
     },
     setCovered: (on) => { covered = on; },
+    townVisitors: (ids) => sim.townVisitors(ids),
     setSuspended: (on) => {
       if (on === suspended) return;
       suspended = on;
