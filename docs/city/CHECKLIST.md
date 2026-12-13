@@ -1,8 +1,19 @@
 # Qubit City • implementation checklist
 
+## Outdoor review · December 13
+
+- [x] Project the ground at 0.86 and keep people upright. Draw basketball and football directly at viewport resolution. Check both benches, both baskets and swimmer head clearance at street zoom. Check notification edge clearance on desktop and phone.
+- [x] Keep visitors visible on the zoo, cemetery, forest and square paths. At the zoo, stop by the pond for a photo, walk past the gate to feed the tortoise and return to the entrance. Add a two-tier cascade at the river bend.
+- [x] Connect the right garage bay to the receiving yard and the right fire bay to the avenue. Check vehicle motion, crossing holds, the response stop, both returns and all sampled hull corners against the shore and unrelated lots. Staff the loading ramp, piers and night streets with local characters. Keep idle work agents out of automatic adult visits.
+- [x] Project the trains from paired track samples. Check the portal, boarding, closing doors, departure and arrival in the browser. Add the zoo, fire station, harbor and station to the tour.
+- [x] Run the focused town tests, type check, locale check, client build, geometry and zoom checks. The browser geography run covers 49 sites, 5,356 walking cells, 19 paths and separate service runs. The tour checks one mock visitor through the trailer park, the adult advisory and HQ.
+- [ ] Extend the scheduled service runs to multiple incident sites with dynamic dispatch. Check mixed vehicle and pedestrian traffic at peak times. Verify each fixture with simultaneous visitors. The current routines use authored paths, and the staff and rescue calls are local animations.
+
+## Prior outdoor work
+
 - [x] Give all 49 harbor sites an outdoor action. Forty use local routes or frontage stops, nine use the existing sports and recreation scenes. Test every pavement stop and both directions of the six recessed approaches in `client/src/ui/town/excursions.test.ts`.
 - [x] Separate yard visits, room occupancy and departure. Keep ambient pedestrians separate from agent rosters. Exercise one mock agent from arrival through the trailer park, room and exit in `node scripts/check-city-tour.cjs`. Check the adult advisory and return to HQ.
-- [x] Add an eleven-stop camera tour to the browser demo and a manual tour control to Settings demo mode. Keep it off in live-only mode and under reduced motion.
+- [x] Add a nineteen-stop camera tour to the browser demo and a manual tour control to Settings demo mode. Keep it off in live-only mode and under reduced motion.
 - [x] Enlarge 21 footprints, extend front walks and check 5,352 walking cells across 19 paths in `node scripts/check-city-geography.cjs`. Review the harbor at overview and street zoom. Differentiate the bank, exchange, brokerage, station, prison, fire station and depot.
 - [ ] Check simultaneous visitors, manual redirects and busy-agent interruptions at every yard. The six private approaches use authored waypoints. Arbitrary movement on private ground and reservations for every fixture remain open.
 
@@ -45,7 +56,7 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Connect 49 places and 91 local activity choices. Include airport, base, Iron Borough, trailers, island, ping-pong and opt-in adult streets. Keep adult venues out of automatic visits.
 - [x] Share Office poses, table tennis, TV, solo rest and paired bench conversations. Release a busy agent from the idle roster and passenger list.
 - [x] Connect five shelters. On the two eastern routes a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
-- [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 544 × 132 and beach to 256 × 136 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
+- [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 632 × 134 and beach to 256 × 136 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
 - [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,794 walkable cells and 49 sites. Check 57 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
 - [x] Cache dusk lettering with each signed facade. Keep cast shadows at ground level, carve both rock portals and replace the HQ pocket planters with flower beds and birdbaths. Compare day and night views of ten sites.
 - [x] Route six vehicle styles along the harbor lanes with 64 headings. Align the passing aircraft with the runway on both maps for a rolling touch-and-go.
