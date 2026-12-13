@@ -1,3 +1,4 @@
+import { groundPitch } from './projection';
 import { roadVehicle } from './vehicles';
 import {
   appearanceFromSeed,
@@ -163,7 +164,7 @@ export function worker(
   c.translate(x, y);
   c.fillStyle = '#27223860';
   c.fillRect(-4, -1, 8, 2);
-  c.scale(0.5, 0.58);
+  c.scale(0.5, 0.5 / groundPitch);
   c.imageSmoothingEnabled = false;
   c.drawImage(s.canvas, -s.ax, -s.ay);
   c.restore();
@@ -197,12 +198,15 @@ function response(c: C, t: number, stop: number) {
   }
   c.restore();
 }
-export function dispatch(c: C, t: number) {
+export function dispatch(c: C, t: number, foreground: boolean) {
   c.save();
   c.scale(2, 2);
   for (const id of ['fire', 'depot'] as const) {
     const { x, y, lift, angle, progress, stop, returning } = dispatchAt(id, t);
-    if (id === 'fire') response(c, t, stop);
+    if (id === 'fire' && !foreground) response(c, t, stop);
+    // Keep the avenue behind the firehouse roof. The driveway is open
+    // beside the facade, so switch layers there before reaching the door.
+    if ((id === 'depot' || y > 664) !== foreground) continue;
     if (!lift) continue;
     c.save();
     // Reveal the parked cab under the raising shutter.

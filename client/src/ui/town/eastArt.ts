@@ -644,8 +644,8 @@ function streetShift(c: C, t: number, market: boolean) {
   // listens, takes a leaflet and walks back along the same pavement.
   const u = t % 14;
   const f = Math.min(1, u / 4, (14 - u) / 4);
-  const x = market ? 40 : 32,
-    y = market ? 78 : 147;
+  const x = market ? -38 : -48,
+    y = market ? -18 : -3;
   worker(c, t, market ? 91 : 157, x, y, 'right', f === 1 ? 'talk' : 'stand', 'papers');
   worker(
     c,
@@ -715,7 +715,6 @@ function motion(c: C, id: string, t: number) {
       );
     }
   } else if (id === 'vice') {
-    streetShift(c, t, true);
     const glow = Math.cos(t * 3) > 0.91 ? '#643a63' : '#ff699f';
     box(6, 41, 43, 1, glow);
     box(87, 41, 43, 1, glow);
@@ -781,7 +780,6 @@ function motion(c: C, id: string, t: number) {
       box(20 + Math.sin(y * 0.44) * 2, 14 - y, 4 + y * 0.3, 3, '#ece8db');
     }
   } else if (id === 'redstreet') {
-    streetShift(c, t, false);
     for (let i = 0; i < 14; i++)
       box(9 + i * 10, 110, 3, 2, (i + Math.floor(t * 5)) % 3 === 0 ? ivory : '#ff87c3');
     c.globalAlpha = 0.6 + 0.35 * Math.sin(t * 3);
@@ -868,6 +866,14 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     );
   }
   c.restore();
+  // Staff share the public pavement and the agent projection, independent
+  // of the size and aspect ratio of the individual facade.
+  if (id === 'vice' || id === 'redstreet') {
+    c.save();
+    c.translate(x, y);
+    streetShift(c, t, id === 'vice');
+    c.restore();
+  }
 }
 
 const easternSites = new Set(['airport', 'base', 'trailers', 'borough', 'redstreet', 'island', 'vice']);

@@ -195,7 +195,11 @@ export function cityMap(
             ? { x: 3940, y: 1610, w: 1024, h: 732 }
             : !classic && id === 'port'
               ? { x: 314, y: 1516, w: 650, h: 438 }
-              : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 };
+              : !classic && id === 'fire'
+                ? { x: 2416, y: 1290, w: 458, h: 388 }
+                : !classic && id === 'depot'
+                  ? { x: 320, y: 1150, w: 636, h: 432 }
+                  : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 };
         const viewH = map.clientHeight - tools.offsetHeight - 6;
         if (viewH > 0 && map.clientWidth > 0) {
           const fit = Math.min(map.clientWidth / extentW, viewH / (extentH * pitch));
@@ -837,6 +841,7 @@ export function cityMap(
     }
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, [me, ...people.values(), ...crowd.values()]);
     terrain(c, clock);
+    if (!classic) dispatch(c, clock, false);
     // Mark only the actual route returned by the pedestrian network.
     if (me.route.length && !quiet.checked) {
       c.save();
@@ -1371,6 +1376,7 @@ export function cityMap(
             c.fillRect(x + 10, y - 28, 2, 12);
           }
         } else if (outing.pose === 'raise_hand') {
+          dialogue.say('zoo', 1, x, y - (a ? 42 : 29));
           for (let j = 0; j < 3; j++) {
             const f = (age * 0.8 + j / 3) % 1;
             c.fillStyle = j % 2 ? '#f9913a' : '#ffe679';
@@ -1425,7 +1431,7 @@ export function cityMap(
       c.restore();
     }
     foreground(Infinity);
-    if (!classic) dispatch(c, clock);
+    if (!classic) dispatch(c, clock, true);
     if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock, lots.airport, width);
     cityLight(c, ctx.prefs.daylight, lots, ambient);

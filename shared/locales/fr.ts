@@ -18,6 +18,8 @@ export const FR: Readonly<Record<string, string>> = {
   "A mala chegou!": "La valise est là !",
   "Mais uma rodada?": "Encore une partie ?",
   "Vai começar!": "Ça commence !",
+  "Consegui uma foto dos patos!": "J’ai pris les canards en photo !",
+  "Hora de alimentar a tartaruga!": "C’est l’heure de nourrir la tortue !",
   "Olha ali na trilha!": "Regarde le sentier !",
   "Uma mesa lá fora?": "Une table en terrasse ?",
   "Os números mudaram!": "Les chiffres ont changé !",

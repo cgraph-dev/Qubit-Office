@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ajustes de escala e profundidade nas equipes das ruas e no atendimento dos bombeiros. Os visitantes comentam as fotos e a alimentação dos animais.
 - Os vagões seguem as curvas pelos dois engates e entram em túneis de alvenaria. Na estação, as portas deslizam antes da partida.
 - Rotas de serviço entre garagem e porto e entre bombeiros e avenida, com atendimento na rua, entregas e travessias. Equipes nas docas e nas duas ruas de acesso adulto.
 - Quadras desenhadas diretamente na tela, bancos laterais com encosto, natação na linha da água, passeio fotográfico e alimentação no zoológico e uma cascata no bosque.
