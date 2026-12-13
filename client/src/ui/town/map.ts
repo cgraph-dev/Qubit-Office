@@ -1,3 +1,5 @@
+import { queueWalkers } from './yielding';
+import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
 import { excursion } from './excursions';
@@ -126,7 +128,8 @@ export function cityMap(
   quiet: HTMLInputElement,
   classic = visits.get(ctx)?.classic ?? false,
 ) {
-  const { width, height, network, lots, directions } = classic ? old : bay;
+  const { width, height, lots, directions } = classic ? old : bay;
+  const network = classic ? old.network : bay.walking;
   const saved = visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
   const benches = classic ? [...oldBenches, ...classicPlaza] : [...bay.benches, ...stopBenches];
   const [homeX, homeY] = lots.tower;
@@ -368,10 +371,12 @@ export function cityMap(
   ];
   const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
   if (!classic) rides.stops(world, layers, width, height);
+  const ridgeOption = new Option(tr('Trilha da serra'), 'agent/ridge');
   const outings = document.createElement('optgroup');
   outings.hidden = true;
   if (!classic) {
     outings.append(new Option(tr('Sentar-se'), 'agent/sit'));
+    outings.append(ridgeOption);
     for (const [kind, label] of rides.modes) outings.append(new Option(label, 'agent/' + kind));
     for (const [id, label] of landmarks()) {
       if (!['tower', 'redstreet', 'cabaret', 'vice'].includes(id))
@@ -399,7 +404,8 @@ export function cityMap(
         const service = services.find((kind) => kind === value);
         const plan = action === 'agent' && service ? planRide(p, service) : undefined;
         const target = plan?.destination ?? value;
-        if ((lots[target] || value === 'sit') && !rides.passengers.has(follow.value)) {
+        const ridge = !classic && value === 'ridge';
+        if ((lots[target] || value === 'sit' || ridge) && !rides.passengers.has(follow.value)) {
           for (const [site, game] of playing) {
             if (game.partner === follow.value) game.partner = undefined;
             if (game.id === follow.value) {
@@ -412,9 +418,9 @@ export function cityMap(
           p.inside = '';
           p.reservation = undefined;
           p.seated = false;
-          if (value === 'sit') {
+          if (value === 'sit' || ridge) {
             p.pause = clock;
-            reserve(p);
+            reserve(p, ridge ? ridgeBenches : benches);
           } else {
             const [x, y] = plan ? platform(plan) : lots[target];
             const ax = p.route[0] ?? p.x,
@@ -451,6 +457,16 @@ export function cityMap(
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));
   tools.append(transit, follow, climate);
+  if (!classic)
+    control(tr('Trilha da serra'), () => {
+      follow.value = '';
+      [cx, cy] = ridgeBenches[1];
+      const w = map.clientWidth,
+        h = map.clientHeight - tools.offsetHeight - 6;
+      if (w <= 0 || h <= 0) return;
+      zoom = Math.min(48, Math.max(1, Math.min(w / 550, h / 340) / Math.min(w / extentW, h / extentH)));
+      camera();
+    }).dataset.ridge = '';
   const ro = new ResizeObserver(camera);
   ro.observe(map);
   ro.observe(tools);
@@ -653,9 +669,9 @@ export function cityMap(
       destination: line ? (reverse ? 'borough' : 'island') : reverse ? 'airport' : 'base',
     };
   }
-  function reserve(p: ReturnType<typeof walker>) {
+  function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
-    const spot = chooseBench(benches, reserved, seat, (p.seed + p.visits) >>> 0);
+    const spot = chooseBench(seats, reserved, seat, (p.seed + p.visits) >>> 0);
     if (!spot) return false;
     const [x, y] = spot.bench;
     const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8));
@@ -718,11 +734,12 @@ export function cityMap(
     // Give each new arrival a doorway slot. Pairs still reach their game
     // within its admission window without walking on top of each other.
     let slot = 0;
-    for (const a of agents) if (!crowd.has(a.id)) {
-      const entrant = walker(homeX, homeY, a.seed);
-      entrant.leaveAt = quiet.checked ? clock : clock + slot++ * 0.48;
-      crowd.set(a.id, entrant);
-    }
+    for (const a of agents)
+      if (!crowd.has(a.id)) {
+        const entrant = walker(homeX, homeY, a.seed);
+        entrant.leaveAt = quiet.checked ? clock : clock + slot++ * 0.48;
+        crowd.set(a.id, entrant);
+      }
     const rosterChanged =
       follow.options.length !== agents.length + 1 ||
       agents.some(
@@ -738,6 +755,13 @@ export function cityMap(
     const followed = idle.get(follow.value);
     if (outings.hidden === !!followed) outings.hidden = !followed;
     if (followed && outings.label !== followed.name) outings.label = followed.name;
+    if (followed && !classic) {
+      const occupied = Array.from(crowd.values()).flatMap((w) =>
+        w === crowd.get(follow.value) ? [] : (w.reservation ?? []),
+      );
+      const full = !chooseBench(ridgeBenches, occupied, seat, 0);
+      if (ridgeOption.disabled !== full) ridgeOption.disabled = full;
+    }
     const underway = rides.passengers.has(follow.value);
     if (outings.disabled !== underway) outings.disabled = underway;
     for (const [id, j] of rides.passengers) {
@@ -945,8 +969,16 @@ export function cityMap(
     const present = new Set([...crowd.values()].map((w) => w.inside));
     for (const b of buttons)
       if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
-    const captions: { x: number; y: number; width: number; text: string; speaking: boolean; alpha: number }[] = [];
+    const captions: {
+      x: number;
+      y: number;
+      width: number;
+      text: string;
+      speaking: boolean;
+      alpha: number;
+    }[] = [];
     const residents = Array.from(people.entries());
+    const queued = queueWalkers(crowd.values());
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (
         activities.some((site) => {
@@ -1054,7 +1086,7 @@ export function cityMap(
         }
       }
       p.walk = false;
-      if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p))) {
+      if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p) && !queued.has(p))) {
         if (quiet.checked) {
           p.x = p.route.at(-2)!;
           p.y = p.route.at(-1)!;
@@ -1068,8 +1100,8 @@ export function cityMap(
             p.x = p.route.shift()!;
             p.y = p.route.shift()!;
           } else {
-            p.x += dx * speed / distance;
-            p.y += dy * speed / distance;
+            p.x += (dx * speed) / distance;
+            p.y += (dy * speed) / distance;
           }
           p.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
           p.walk = true;
@@ -1112,11 +1144,14 @@ export function cityMap(
       if (a) {
         const shrink = Math.min(1, 1.25 / (streetScale * scale));
         if (speaking) {
-          const site = stopBenches.includes(spot.bench)
-            ? 'stop'
-            : Math.floor(elapsed / 10) % 2
-              ? 'break'
-              : 'bench';
+          const site =
+            spot.bench[1] < 0
+              ? 'ridge'
+              : stopBenches.includes(spot.bench)
+                ? 'stop'
+                : Math.floor(elapsed / 10) % 2
+                  ? 'break'
+                  : 'bench';
           dialogue.say(site, spot.side, x, y - (28 + 13 * shrink) * streetScale);
           if (scale < 0.65 && ctx.prefs.bubbles !== 'none') {
             c.fillStyle = '#fff2c6';
@@ -1133,8 +1168,12 @@ export function cityMap(
         const labelX = x / shrink + (chatting ? spot.side * Math.max(0, width / 2 - 7) : 0);
         const anchor = (y - 27) / shrink - 12;
         let labelY = anchor;
-        while (labelY > anchor - 64 && captions.some((box) =>
-          Math.abs(box.x - labelX) < (box.width + width) / 2 + 2 && Math.abs(box.y - labelY) < 15)) {
+        while (
+          labelY > anchor - 64 &&
+          captions.some(
+            (box) => Math.abs(box.x - labelX) < (box.width + width) / 2 + 2 && Math.abs(box.y - labelY) < 15,
+          )
+        ) {
           labelY -= 16;
         }
         if (labelY > anchor - 64)

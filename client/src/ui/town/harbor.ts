@@ -1,5 +1,6 @@
+import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
-import { headlands, margin } from './headlands';
+import { headlands, margin, ridgeLife } from './headlands';
 import { roadVehicle } from './vehicles';
 import { seat } from './horticulture';
 import { traffic } from './yielding';
@@ -75,6 +76,7 @@ const gardenSeats = [
   [3072, 1264],
 ] as const;
 export const benches = [
+  ...ridgeBenches,
   [344, 552],
   [536, 816],
   [1144, 856],
@@ -99,13 +101,13 @@ export const benches = [
   ...gardenSeats,
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
-function street(...points: number[]) {
+function trace(grid: WalkGrid, offset: number, points: readonly number[]) {
   let x = points[0] / 4,
-    y = points[1] / 4;
-  network.set(x, y, FREE);
+    y = points[1] / 4 + offset;
+  grid.set(x, y, FREE);
   for (let i = 2; i < points.length; i += 2) {
     const u = points[i] / 4,
-      v = points[i + 1] / 4,
+      v = points[i + 1] / 4 + offset,
       dx = Math.abs(u - x),
       dy = Math.abs(v - y);
     let error = dx - dy;
@@ -114,15 +116,18 @@ function street(...points: number[]) {
       if (e > -dy) {
         x += Math.sign(u - x);
         error -= dy;
-        network.set(x, y, FREE);
+        grid.set(x, y, FREE);
       }
       if (e < dx) {
         y += Math.sign(v - y);
         error += dx;
-        network.set(x, y, FREE);
+        grid.set(x, y, FREE);
       }
     }
   }
+}
+function street(...points: number[]) {
+  trace(network, 0, points);
 }
 street(
   108,
@@ -213,8 +218,30 @@ street(1448, 416, 1448, 420);
 street(1352, 416, 1292, 416, 1292, 584, 1312, 608, 1448, 608, 1448, 588);
 street(1448, 608, 1576, 608, 1592, 592, 1592, 416, 1544, 416);
 // South garden loop follows the sheltered cove without crossing the quay.
-street(1312, 608, 1312, 648, 1332, 668, 1368, 668, 1392, 656, 1424, 656,
-  1440, 640, 1488, 640, 1504, 632, 1552, 632, 1576, 608);
+street(
+  1312,
+  608,
+  1312,
+  648,
+  1332,
+  668,
+  1368,
+  668,
+  1392,
+  656,
+  1424,
+  656,
+  1440,
+  640,
+  1488,
+  640,
+  1504,
+  632,
+  1552,
+  632,
+  1576,
+  608,
+);
 street(1448, 608, 1448, 640);
 street(1224, 128, 1224, 216, 1256, 248, 1256, 304, 1216, 344, 1216, 416);
 street(1160, 356, 1216, 356);
@@ -318,11 +345,18 @@ function connect() {
   const routed = [doors.vice, doors.island, doors.farm, doors.garden, doors.beach, doors.prison, doors.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
-  for (const [x, y] of [...Object.values(doors), ...benches.map(([x, y]) => [x / 2, y / 2])]) {
+  for (const [x, y] of [
+    ...Object.values(doors),
+    ...benches.filter(([, y]) => y >= 0).map(([x, y]) => [x / 2, y / 2]),
+  ]) {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
     // These sites have continuous authored paths around the mountain road
     // and over the two bridges. A second connection can cut across water.
-    if (gardenSeats.some(([u, v]) => x * 2 === u && y * 2 === v) || routed.some(([u, v]) => x === u && y === v)) continue;
+    if (
+      gardenSeats.some(([u, v]) => x * 2 === u && y * 2 === v) ||
+      routed.some(([u, v]) => x === u && y === v)
+    )
+      continue;
     routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
     for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
   }
@@ -336,12 +370,28 @@ function connect() {
     queue.push(x - 1, y, x + 1, y, x, y - 1, x, y + 1);
   }
 }
+street(464, 0, 464, 36, 480, 36);
+street(684, 0, 684, 36);
 connect();
-const finder = new PathFinder(network);
+// Preserve saved city coordinates and the original coastline mesh.
+export const northRows = Math.ceil(margin.north / 4);
+const routes = new WalkGrid(network.w, network.h + northRows);
+routes.cells.set(network.cells, northRows * network.w);
+for (const points of ridgePaths) trace(routes, northRows, points);
+export const walking = {
+  walkable(x: number, y: number) {
+    return routes.walkable(x, y + northRows);
+  },
+  nearestWalkable(x: number, y: number, maxR = 12) {
+    const p = routes.nearestWalkable(x, y + northRows, maxR);
+    return p && { x: p.x, y: p.y - northRows };
+  },
+};
+const finder = new PathFinder(routes);
 export function directions(x: number, y: number, tx: number, ty: number) {
   const result: number[] = [];
-  finder.find(x / 8, y / 8, tx / 8, ty / 8, result);
-  return result.map((v) => v * 8);
+  finder.find(x / 8, y / 8 + northRows, tx / 8, ty / 8 + northRows, result);
+  return result.map((v, i) => (v - (i % 2 ? northRows : 0)) * 8);
 }
 
 function track(d: string) {
@@ -412,6 +462,12 @@ export function harbor() {
       c.drawImage(coastView, 0, 0);
       c.restore();
     } else paintLand(c);
+    if (view.f > 0) {
+      c.save();
+      c.scale(2, 2);
+      ridgeLife(c, t);
+      c.restore();
+    }
     c.beginPath();
     c.rect(0, 0, width, height);
     c.clip();

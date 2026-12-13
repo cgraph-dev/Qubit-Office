@@ -2,6 +2,9 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const EN: Readonly<Record<string, string>> = {
+  "Trilha da serra": "Ridge trail",
+  "Ouviu a coruja?": "Hear that owl?",
+  "Lá nos pinheiros!": "In the pines!",
   "A azul? Acabou de chegar.": "The blue one? It just came through.",
   "Você viu a minha mala?": "Have you seen my suitcase?",
   "Lá vem a orquestra!": "Here comes the orchestra!",

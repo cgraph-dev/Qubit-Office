@@ -7,7 +7,8 @@
 - [ ] Expand playable boundaries beyond the garden loop and continue venue-specific layouts.
 
 - [x] Group 49 destinations in seven districts. Frame the wooded headlands in Overview and connect the east promenade to the island approach and Neon Boulevard.
-- [ ] Extend the pedestrian network into the scenic northern ridge and connect the forest trail to town.
+- [x] Connect the northern ridge to town at two crossings. Share the path geometry with the renderer, cross the river on a timber bridge and offer four paired benches.
+- [x] Check two mock colleagues walking to the ridge and exchanging dialogue in Chromium. Space walkers on shared directed steps.
 
 - [x] Reuse Office furniture and floor art at the three selectable desks. Add administration and meeting floors at larger venues.
 
@@ -23,13 +24,13 @@
 
 ### Harbor agent outings and scale review
 
-Use **Follow** to select an idle colleague. Open **Transport** and choose an option under the colleague’s name. **Sit down** requests a shared seat. Choosing a place sends the colleague there on foot. A vehicle schedules an eastern trip with a predefined destination. The separate simulated travel group moves the viewer. No dispatch, payment or model call occurs.
+Use **Follow** to select an idle colleague. Open **Transport** and choose an option under the colleague’s name. **Sit down** requests a shared seat. **Ridge trail** in Transport sends the agent to a ridge bench. The map toolbar button only moves the camera. Choosing a place sends the colleague there on foot. A vehicle schedules an eastern trip with a predefined destination. The separate simulated travel group moves the viewer. No dispatch, payment or model call occurs.
 
 - [x] Connect 49 places and 91 local activity choices. Include airport, base, Iron Borough, trailers, island, ping-pong and opt-in adult streets. Keep adult venues out of automatic visits.
 - [x] Share Office poses, table tennis, TV, solo rest and paired bench conversations. Release a busy agent from the idle roster and passenger list.
 - [x] Connect five shelters. On the two eastern routes a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
 - [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 544 × 132 and beach to 256 × 136 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
-- [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,275 walkable cells and 49 sites. Check 51 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
+- [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,762 walkable cells and 49 sites. Check 55 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
 - [x] Cache dusk lettering with each signed facade. Keep cast shadows at ground level, carve both rock portals and replace the HQ pocket planters with flower beds and birdbaths. Compare day and night views of ten sites.
 - [x] Route six vehicle styles along the harbor lanes with 64 headings. Align the passing aircraft with the runway on both maps for a rolling touch-and-go.
 - [x] Give paired outings localized scripted dialogue, speaker pauses, overlap checks and a quiet mode. Keep work sessions separate from simulated conversations.

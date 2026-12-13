@@ -1,4 +1,5 @@
 import { it, expect } from 'vitest';
+import { queueWalkers } from './yielding';
 import { lots, network, directions } from './streets';
 import { chooseBench, landmarks } from './map';
 it('connects every entrance to the original office on walkable paths', () => {
@@ -151,4 +152,29 @@ it('reserves the plaza perimeter and the new boulevard crossings for pedestrians
   }
   expect(bay.lots.cinema[0]).toBeGreaterThan(bay.lots.airport[0]);
   expect(bay.lots.cabaret[0]).toBeGreaterThan(bay.lots.redstreet[0]);
+});
+
+it('allows a return walk from every ridge seat and keeps walkers on the bridge', () => {
+  const [x, y] = bay.lots.tower;
+  for (const [u, v] of bay.benches.filter(([, v]) => v < 0)) {
+    expect(bay.walking.nearestWalkable(u / 8, v / 8)).toEqual({ x: u / 8, y: v / 8 });
+    const route = bay.directions(u, v, x, y);
+    expect(route.slice(-2)).toEqual([x, y]);
+    for (let i = 0; i < route.length; i += 2)
+      expect(bay.walking.walkable(route[i] / 8, route[i + 1] / 8)).toBe(true);
+  }
+  expect(bay.walking.walkable(16, -11)).toBe(true);
+  expect(bay.walking.walkable(16, -10)).toBe(false);
+});
+
+it('spaces agents through bends without blocking opposite traffic or the last seat', () => {
+  const a = { x: 0, y: 0, route: [8, 0, 8, 8, 8, 16, 8, 24] };
+  const b = { ...a };
+  const toward = { x: 8, y: 24, route: [8, 16, 8, 8, 8, 0, 0, 0] };
+  expect([...queueWalkers([a, b, toward])]).toEqual([b]);
+  b.x = 8;
+  b.route = [8, 8, 8, 16, 8, 24];
+  expect([...queueWalkers([a, b])]).toEqual([a]);
+  b.route = [8, 24];
+  expect(queueWalkers([a, b]).size).toBe(0);
 });

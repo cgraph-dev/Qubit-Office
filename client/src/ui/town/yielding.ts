@@ -96,3 +96,27 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
   }
   return { advance, fleets };
 }
+
+// Reserve the next few directed steps, including bends. Opposing walkers
+// can pass, and identical departures use stable roster order to break ties.
+export function queueWalkers<T extends Pedestrian>(walkers: Iterable<T>) {
+  const held = new Set<T>();
+  const steps = new Map<string, { walker: T; distance: number }>();
+  for (const walker of walkers) {
+    const { route, x, y } = walker;
+    if (!route.length) continue;
+    let distance = Math.hypot(route[0] - x, route[1] - y);
+    for (let i = 0; i + 3 < route.length && distance < 32; i += 2) {
+      const key = route[i] + ',' + route[i + 1] + '>' + route[i + 2] + ',' + route[i + 3];
+      const first = steps.get(key);
+      if (first && first.distance <= distance) {
+        held.add(walker);
+        break;
+      }
+      if (first) held.add(first.walker);
+      steps.set(key, { walker, distance });
+      distance += Math.hypot(route[i + 2] - route[i], route[i + 3] - route[i + 1]);
+    }
+  }
+  return held;
+}

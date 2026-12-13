@@ -1,15 +1,15 @@
 const { chromium } = require('playwright-core');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
-const { lanes, lots, network, benches } = load('harbor');
+const { lanes, lots, network, walking, northRows, benches } = load('harbor');
 const routes = [];
-for (let j = 0; j < network.h; j++)
-  for (let i = 0; i < network.w; i++) if (network.walkable(i, j)) routes.push([4 * i, 4 * j]);
+for (let j = -northRows; j < network.h; j++)
+  for (let i = 0; i < network.w; i++) if (walking.walkable(i, j)) routes.push([4 * i, 4 * j]);
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -90,8 +90,15 @@ for (let j = 0; j < network.h; j++)
               issue(i + ' river', x, y);
           }
         }
+        const hills = new Path2D(ridgeLand), creek = new Path2D(ridgeRiver);
         c.lineWidth = 24;
         for (const [x, y] of routes) {
+          if (y < 0) {
+            if (!c.isPointInPath(hills, x, y)) issue('trail over sea', x, y);
+            if (c.isPointInStroke(creek, x, y) && !(y === -44 && x >= 32 && x <= 100))
+              issue('trail off bridge', x, y);
+            continue;
+          }
           const deck = boardwalks.some(
             ([a, b, u, v]) =>
               x >= Math.min(a, u) - 5 &&
@@ -112,7 +119,7 @@ for (let j = 0; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots, benches, routes, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots, benches, routes, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,

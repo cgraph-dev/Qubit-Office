@@ -2,6 +2,7 @@ import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
 const chats: Record<string, () => string[]> = {
+  ridge: () => [tr('Ouviu a coruja?'), tr('Lá nos pinheiros!')],
   bench: () => [tr('Café depois?'), tr('Com pão de queijo!')],
   break: () => [tr('Uma volta na praça?'), tr('Vamos pela fonte!')],
   stop: () => [tr('Esse é o nosso ônibus?'), tr('É o próximo!')],

@@ -1,3 +1,4 @@
+import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth } from './geography';
 import { highlands } from './highlands';
 import { propSprite } from '../../world/render/props';
@@ -6,21 +7,22 @@ import { propSprite } from '../../world/render/props';
 // The contour returns along the inside edge, leaving the town and docks clear.
 export const margin = { side: 156, north: 306, south: 48 };
 
+export const ridgeLand =
+  'M3 773 Q-38 767 -34 680 C-29 586 -152 592 -120 480 S-42 378 -78 310 ' +
+  'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
+  'C174 -215 237 -113 358 -158 S538 -289 728 -209 Q821 -156 922 -233 ' +
+  'C1080 -326 1232 -188 1330 -232 Q1472 -281 1588 -168 ' +
+  'C1688 -93 1740 -195 1900 -126 S2098 -40 2208 -76 ' +
+  'C2360 -132 2474 12 2410 106 Q2380 154 2448 244 C2482 332 2376 349 2394 427 ' +
+  'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
+export const ridgeRiver = 'M426 -230 C380 -102 148 -175 90 -85 Q55 -52 69 5';
 export function headlands() {
   const tile = document.createElement('canvas');
   tile.width = cityWidth + 2 * margin.side;
   tile.height = margin.north + 800;
   const c = tile.getContext('2d')!;
   c.translate(margin.side, margin.north);
-  const land = new Path2D(
-    'M3 773 Q-38 767 -34 680 C-29 586 -152 592 -120 480 S-42 378 -78 310 ' +
-    'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
-    'C174 -215 237 -113 358 -158 S538 -289 728 -209 Q821 -156 922 -233 ' +
-    'C1080 -326 1232 -188 1330 -232 Q1472 -281 1588 -168 ' +
-    'C1688 -93 1740 -195 1900 -126 S2098 -40 2208 -76 ' +
-    'C2360 -132 2474 12 2410 106 Q2380 154 2448 244 C2482 332 2376 349 2394 427 ' +
-    'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z',
-  );
+  const land = new Path2D(ridgeLand);
   function stroke(path: Path2D, width: number, color: string) {
     c.strokeStyle = color;
     c.lineWidth = width;
@@ -37,35 +39,92 @@ export function headlands() {
   const snow = new Path2D('M806 6 Q888 -95 794 -264 L1540 -310 Q1740 -142 2015 6Z');
   c.fillStyle = '#c9e2f1';
   c.fill(snow);
-  const river = new Path2D('M426 -230 C380 -102 148 -175 90 -85 Q55 -52 69 5');
-  const trail = new Path2D('M-34 25 Q-25 -45 112 -44 C350 -38 372 -159 531 -154 S673 -59 825 -84 Q886 -100 858 -192');
+  const river = new Path2D(ridgeRiver);
+  const trail = new Path2D();
+  for (const [x, y, ...rest] of ridgePaths) {
+    trail.moveTo(x, y);
+    for (let i = 0; i < rest.length; i += 2) trail.lineTo(rest[i], rest[i + 1]);
+  }
   stroke(river, 32, '#476958');
   stroke(river, 26, '#96dad1');
   stroke(river, 21, '#3089ac');
-  stroke(trail, 10, '#766c4a');
-  stroke(trail, 7, '#c5ad70');
-  for (let x = 45; x <= 84; x += 3) {
+  c.lineCap = 'round';
+  stroke(trail, 13, '#766c4a');
+  stroke(trail, 11, '#c5ad70');
+  stroke(trail, 8, '#dbc587');
+  for (const [x, y] of ridgeBenches) {
+    c.fillStyle = '#dbc587';
+    c.beginPath();
+    c.ellipse(x / 2, y / 2, 14, 9, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = '#24324688';
+  c.fillRect(32, -51, 69, 18);
+  for (let x = 32; x <= 98; x += 3) {
     c.fillStyle = x % 2 ? '#915c39' : '#c08e52';
-    c.fillRect(x, -49, 3, 12);
+    c.fillRect(x, -52, 3, 16);
+    c.fillStyle = '#ffda91';
+    c.fillRect(x, -51, 0.6, 14);
+  }
+  for (const y of [-53, -37]) {
+    c.fillStyle = '#533836';
+    c.fillRect(32, y, 69, 1.5);
+    for (let x = 32; x <= 98; x += 11) {
+      c.fillStyle = '#503530';
+      c.fillRect(x, y - 2, 3, 5);
+      c.fillStyle = '#e7b671';
+      c.fillRect(x, y - 2, 3, 1.5);
+    }
   }
   let seed = 937;
-  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // Small clumps along the verge. Use a separate seed to keep tree positions stable.
+  let grass = 251;
+  const jitter = () => (grass = (grass * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 6200; i++) {
+    const x = jitter() * 868,
+      y = -jitter() * 220;
+    const px = x + margin.side,
+      py = y + margin.north;
+    c.lineWidth = 35;
+    if (c.isPointInStroke(river, px, py) || c.isPointInPath(snow, px, py)) continue;
+    c.lineWidth = 12;
+    if (c.isPointInStroke(trail, px, py)) {
+      if (i % 4 === 0) {
+        c.fillStyle = '#ab834766';
+        c.fillRect(x, y, 1.3, 0.65);
+      }
+      continue;
+    }
+    c.fillStyle = '#486e34';
+    c.fillRect(x - 1, y, 2, 0.8);
+    c.fillRect(x - 0.6, y - 1.6, 0.7, 2);
+    c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
+    c.fillRect(x, y - 2, 1.1, 1.1);
+  }
   const trees = Array.from({ length: 10 }, (_, i) =>
-    propSprite({ kind: i < 7 ? 'pine' : 'tree', x: 0, y: 0, seed: i }));
+    propSprite({ kind: i < 7 ? 'pine' : 'tree', x: 0, y: 0, seed: i }),
+  );
   for (let y = -286; y < 770; y += 9) {
     for (let x = -140; x < 2460; x += 10) {
       if (y > 5 && x > 10 && x < 2310) continue;
-      const a = x + rand() * 9, b = y + rand() * 8;
-      const px = a + margin.side, py = b + margin.north;
+      const a = x + rand() * 9,
+        b = y + rand() * 8;
+      const px = a + margin.side,
+        py = b + margin.north;
       if (!c.isPointInPath(land, px, py)) continue;
       c.lineWidth = 45;
       if (c.isPointInStroke(river, px, py)) continue;
       c.lineWidth = 27;
       if (c.isPointInStroke(trail, px, py)) continue;
+      if (Math.hypot(a - 536, b + 174) < 23) continue;
       const frost = c.isPointInPath(snow, px, py);
       if (frost && rand() < 0.74) continue;
       const s = trees[Math.floor(rand() * (frost ? 7 : 10))];
       const k = 0.35 + rand() * 0.44;
+      // A trunk can clear the path while its crown still hides the walker.
+      c.lineWidth = 15 + k * s.canvas.width;
+      if (c.isPointInStroke(trail, px, py - s.ay * k * 0.6)) continue;
       c.globalAlpha = frost ? 0.53 : 1;
       c.drawImage(s.canvas, a - s.ax * k, b - s.ay * k, s.canvas.width * k, s.canvas.height * k);
     }
@@ -73,12 +132,60 @@ export function headlands() {
   c.globalAlpha = 1;
   // Back to front so the snowfields meet the foothills below each summit.
   highlands(c, [
-    [1030, -104, 1.24], [1342, -92, 1.16], [1440, -88, 1.04],
-    [973, -74, 0.9], [1120, -68, 1.37], [1270, -66, 1.28],
-    [1507, -56, 1.15], [1218, -51, 0.85], [1360, -46, 1.54],
-    [913, -32, 0.77], [1030, -30, 0.97], [1589, -28, 0.86],
-    [1150, -20, 0.73], [1449, -19, 1.04], [1266, -14, 0.69],
-    [1374, -11, 0.57], [990, -8, 0.58], [1540, -6, 0.62],
+    [1030, -104, 1.24],
+    [1342, -92, 1.16],
+    [1440, -88, 1.04],
+    [973, -74, 0.9],
+    [1120, -68, 1.37],
+    [1270, -66, 1.28],
+    [1507, -56, 1.15],
+    [1218, -51, 0.85],
+    [1360, -46, 1.54],
+    [913, -32, 0.77],
+    [1030, -30, 0.97],
+    [1589, -28, 0.86],
+    [1150, -20, 0.73],
+    [1449, -19, 1.04],
+    [1266, -14, 0.69],
+    [1374, -11, 0.57],
+    [990, -8, 0.58],
+    [1540, -6, 0.62],
   ]);
+  c.translate(536, -174);
+  c.fillStyle = '#907349';
+  c.beginPath();
+  c.ellipse(0, 0, 14, 8, 0, 0, Math.PI * 2);
+  c.fill();
+  for (let i = 0; i < 14; i++) {
+    const x = 8 * Math.cos((i * Math.PI) / 7),
+      y = 4 * Math.sin((i * Math.PI) / 7);
+    c.fillStyle = '#474255';
+    c.fillRect(x - 2, y - 1, 4, 3);
+    c.fillStyle = '#b8ae98';
+    c.fillRect(x - 2, y - 1, 3, 1.5);
+  }
   return tile;
+}
+
+export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
+  c.fillStyle = '#c0f9f8';
+  for (let i = 0; i < 14; i++) {
+    const y = (i * 17 + t * 7) % 29;
+    c.fillRect(57 + (i % 5) * 3 + Math.sin(y / 7), -32 + y, 2, 0.6);
+  }
+  c.translate(536, -174);
+  const light = c.createRadialGradient(0, -3, 1, 0, -3, 17 + Math.sin(t * 7));
+  light.addColorStop(0, '#ffb329aa');
+  light.addColorStop(1, '#ff942400');
+  c.fillStyle = light;
+  c.fillRect(-19, -22, 38, 38);
+  for (let i = -2; i <= 2; i++) {
+    const h = 10 - 2 * Math.abs(i) + 2 * Math.sin(t * 11 + i * 2);
+    c.fillStyle = '#e4431b';
+    c.fillRect(i * 2 - 1, -h, 2, h);
+    c.fillStyle = '#ffda56';
+    c.fillRect(i * 2 - 1, -h * 0.65, 2, h * 0.65);
+    c.fillStyle = '#fff492';
+    c.fillRect(i * 2 + Math.sin(i + t * 2) * 2, -7 - ((t * 8 + i * 7 + 14) % 13), 0.8, 1);
+  }
 }
