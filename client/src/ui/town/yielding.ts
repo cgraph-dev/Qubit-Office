@@ -8,8 +8,9 @@ export const zebras = [
 ];
 
 // Coordinates in the street simulation are half the walking sprite coordinates.
-function occupies(z: typeof zebras[number], x: number, y: number) {
-  const dx = Math.abs(x / 2 - z.x), dy = Math.abs(y / 2 - z.y);
+function occupies(z: (typeof zebras)[number], x: number, y: number) {
+  const dx = Math.abs(x / 2 - z.x),
+    dy = Math.abs(y / 2 - z.y);
   return z.verticalRoad ? dx <= 13 && dy <= 5 : dx <= 5 && dy <= 13;
 }
 
@@ -23,11 +24,12 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
   function lane(points: Point[], reverse: boolean) {
     const stops: { index: number; zebra: number }[] = [];
     for (let k = 0; k < points.length; k++) {
-      const p = points[k], q = points[(k + 1) % points.length];
+      const p = points[k],
+        q = points[(k + 1) % points.length];
       for (const [zebra, z] of zebras.entries()) {
         const a = z.verticalRoad ? p.y - z.y : p.x - z.x;
         const b = z.verticalRoad ? q.y - z.y : q.x - z.x;
-        if (Math.abs(a) > 2 || (a < 0) === (b < 0)) continue;
+        if (Math.abs(a) > 2 || a < 0 === b < 0) continue;
         if (Math.abs(z.verticalRoad ? p.x - z.x : p.y - z.y) > 12) continue;
         stops.push({ index: reverse ? points.length - 1 - k : k, zebra });
       }
@@ -39,12 +41,13 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
     const reverse = i === 3 ? lane(reverseNorth, true) : forward;
     return Array.from({ length: count }, (_, j) => ({
       lane: j % 2 ? reverse : forward,
-      position: forward.length * j / count,
+      position: (forward.length * j) / count,
       speed: cruise,
       target: cruise,
     }));
   });
-  const requests = new Set<number>(), clearing = new Set<number>();
+  const requests = new Set<number>(),
+    clearing = new Set<number>();
   const waiting = new Set<Pedestrian>();
   function advance(dt: number, walkers: Pedestrian[]) {
     requests.clear();
@@ -53,8 +56,7 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
     for (const p of walkers) {
       for (let i = 0; i < zebras.length; i++) {
         const z = zebras[i];
-        if (occupies(z, p.x, p.y) || (p.route.length && occupies(z, p.route[0], p.route[1])))
-          requests.add(i);
+        if (occupies(z, p.x, p.y) || (p.route.length && occupies(z, p.route[0], p.route[1]))) requests.add(i);
       }
     }
     for (const [i, cars] of fleets.entries()) {
