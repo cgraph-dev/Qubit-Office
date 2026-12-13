@@ -1,5 +1,5 @@
 import { gateway } from './clips';
-import { building } from './architecture';
+import { building, entranceScale } from './architecture';
 import { facade } from './facades';
 
 type C = CanvasRenderingContext2D;
@@ -41,6 +41,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     top = y - 2 * (h + pad);
   const width = (sprite.width * 2) / 3,
     height = (sprite.height * 2) / 3;
+  const { sx, sy } = entranceScale(w, h);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
@@ -59,8 +60,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.translate(x, y);
       const open = openings.get(id) ?? 0;
       if (built && open > 0) {
-        const half = Math.min(w * 0.18, 14) * open,
-          high = Math.min(32, h * 0.31);
+        const half = w * sx * 0.18 * open,
+          high = h * sy * 0.31;
         c.fillStyle = '#241f34';
         c.fillRect(-half, -high - 4, half * 2, high);
         c.fillStyle = '#ffcb75';
@@ -76,8 +77,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (built) {
         // Warm entrance sconces pulse independently of the door animation.
         for (const side of [-1, 1]) {
-          const u = side * w * 0.32;
-          const v = -h * 0.32;
+          const u = side * w * sx * 0.32;
+          const v = -h * (0.06 + sy * 0.26);
           const radius = 5 + Math.sin(t * 2 + x + side) * 0.8;
           const light = c.createRadialGradient(u, v, 0, u, v, radius);
           light.addColorStop(0, '#fff5a8b0');

@@ -8,6 +8,12 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
   for (let row = 0; row * unit < h; row++) {
     const v = y + row * unit;
     for (let u = x - (row % 2) * unit * 1.35; u < x + w; u += unit * 2.7) {
+      // A few fired bricks stand out. Keep the pattern stable when the map pans.
+      const tone = (row * 17 + Math.round((u - x) / unit) * 7) % 13;
+      if (tone < 4) {
+        c.fillStyle = tone < 2 ? '#f5bc7426' : '#36163724';
+        c.fillRect(u, v, unit * 2.7, unit);
+      }
       c.fillStyle = '#45283c44';
       c.fillRect(u, v, unit * 2.7, unit * 0.16);
       c.fillRect(u, v, unit * 0.15, unit);
@@ -61,21 +67,36 @@ export function roofDeck(c: C, id: string) {
   };
   const slate = id === 'restaurant' || id === 'homes';
   const metal = id === 'hotel' || id === 'market' || ridge;
-  const face = hip ? (slate ? '#405979' : '#bd5041') : metal ? '#287777' : '#59657e';
+  const industry = ['fire', 'station', 'depot', 'prison'].includes(id);
+  const financial = ['bank', 'exchange', 'brokerage'].includes(id);
+  const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
+  const face = hip ? (slate ? '#405979' : '#bd5041') : metal ? '#287777' : neon ? '#763657' : financial ? '#396381' : '#59657e';
   const shadow = hip ? (slate ? '#2a3756' : '#772f37') : metal ? '#17404c' : '#343955';
   poly(ink, l - 1, eave + 3, l + inset - 1, v - 1, r - inset + 1, v - 1, r + 1, eave + 3);
   poly(face, l, eave, l + inset, v, r - inset, v, r, eave);
   if (hip) {
-    for (let j = 1; j < depth; j += 3) {
+    for (let j = 2; j < depth; j += 3) {
       const x = l + inset * (1 - j / depth);
       bar(x, v + j, 100 - 2 * x, 0.8, '#23192988');
       bar(x, v + j + 0.8, 100 - 2 * x, 0.55, '#ffd79d66');
-      for (let a = x + 1; a < 99 - x; a += 5) bar(a, v + j - 1.6, 0.6, 1.8, '#27143166');
+      for (let a = x + (j % 2 ? 3 : 1); a < 99 - x; a += 5) bar(a, v + j - 1.6, 0.6, 1.8, '#27143166');
     }
     poly(shadow, r - inset, v, r, eave, r - 26, eave);
     poly('#ffb97955', l + inset, v, l + 26, eave, l, eave);
     for (const x of [l + inset, r - inset])
       poly(trim, x, v, x + 1, v, x + (x < 50 ? 12 : -9), eave, x + (x < 50 ? 11 : -10), eave);
+    // Paired attic vents with cast shadows on the tile courses.
+    if (id !== 'homes') {
+      for (const x of [29, 71]) {
+        const y = eave - (depth > 25 ? 13 : 7);
+        poly('#251b3466', x - 5, y + 3, x + 5, y - 4, x + 12, y + 4, x + 2, y + 4);
+        bar(x - 5, y - 4, 10, 7, ink);
+        bar(x - 4, y - 4, 8, 6, trim);
+        for (let i = 0; i < 3; i++) bar(x - 3, y - 3 + i * 1.5, 6, 1, shadow);
+        poly(ink, x - 7, y - 3, x, y - 10, x + 7, y - 3);
+        poly(trim, x - 5, y - 4, x, y - 8, x + 5, y - 4);
+      }
+    }
   } else {
     poly(
       shadow,
@@ -97,18 +118,43 @@ export function roofDeck(c: C, id: string) {
       poly('#c7e9ef33', x, v + 3, x + 0.7, v + 3, x + (x - 50) * 0.1 + 0.7, eave, x + (x - 50) * 0.1, eave);
     }
     for (let j = v + 5; j < eave; j += 4) bar(7, j, 86, 0.5, '#18274255');
-    if (!hospital && !ridge) {
-      for (const x of [16, 72]) {
-        bar(x + 2, v + 6, 15, 7, '#10203888');
-        bar(x, v + 4, 13, 8, ink);
-        bar(x + 1, v + 4, 11, 5, '#c7cbd0');
-        bar(x + 1, v + 9, 11, 2, '#798398');
+    // Raised parapet with a shaded inner wall and sunlit coping.
+    for (const edge of [l, r]) {
+      const d = edge === l ? 1 : -1;
+      const back = edge + d * inset;
+      poly(ink, edge, eave, back, v, back + d * 3, v, edge + d * 4, eave);
+      poly(trim, edge, eave, back, v, back + d * 2, v, edge + d * 2, eave);
+    }
+    if (industry || financial || id === 'tech') {
+      // North-light glazing. The base sits in front of the angled panes.
+      const x = industry ? 28 : 15;
+      const w = 100 - 2 * x;
+      bar(x + 3, v + 6, w + 3, 9, '#161b3588');
+      bar(x, v + 4, w, 9, ink);
+      bar(x + 1, v + 5, w - 2, 5, '#5294a7');
+      bar(x + 1, v + 5, w - 2, 2, '#afe5e3');
+      bar(x + 1, v + 11, w - 2, 1, trim);
+      for (let j = x + 7; j < x + w - 1; j += 7) bar(j, v + 5, 1.3, 5, ink);
+    } else if (!hospital && !ridge && id !== 'hotel') {
+      for (const x of [14, 72]) {
+        bar(x + 3, v + 6, 16, 8, '#10203888');
+        bar(x, v + 3, 14, 9, ink);
+        bar(x + 1, v + 4, 12, 4, '#c7cbd0');
+        bar(x + 1, v + 8, 12, 3, '#798398');
         for (let j = 2; j < 12; j += 2) bar(x + j, v + 5, 1, 3, '#485870');
+        bar(x + 2, v + 9, 10, 1, ink);
       }
     }
   }
   bar(l + inset, v, 96 - 2 * inset, 1.3, trim);
   bar(l, eave, 96, 3, ink);
   bar(l, eave, 96, 1, trim);
-  bar(4, eave + 3, 92, 2, '#15152b66');
+  bar(3, eave + 1, 94, 1, '#97634b');
+  bar(4, eave + 3, 92, 3, '#15152b66');
+  if (hip || financial || metal) {
+    for (let x = 5; x < 95; x += 6) {
+      bar(x, eave + 2, 3, 2.5, ink);
+      bar(x, eave + 2, 2, 1.5, trim);
+    }
+  }
 }

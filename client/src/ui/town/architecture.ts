@@ -7,6 +7,11 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
+export function entranceScale(w: number, h: number) {
+  // Keep the doorway close to pedestrian scale on both sheds and thin towers.
+  return { sx: Math.max(0.52, Math.min(1.35, 91 / w)), sy: Math.max(0.7, Math.min(1.35, 86 / h)) };
+}
+
 export function building(c: C, id: string, x: number, y: number, w: number, h: number) {
   c.save();
   c.translate(x - w / 2, y - h);
@@ -29,12 +34,15 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     c.fill();
   };
   function banner(label: string, color = ink, v = 68) {
-    const width = Math.min(92, 14 + label.length * 6);
+    const width = Math.min(92, Math.max(30, 12 + label.length * 6 * h / w));
+    r(51 - width / 2, v + 3, width, 11, '#1b142c77');
     box(50 - width / 2, v, width, 12, color);
+    for (const x of [52 - width / 2, 47 + width / 2]) r(x, v + 5, 1, 2, gold);
     c.fillStyle = cream;
-    c.font = 'bold 8px monospace';
+    const size = Math.min(8, ((width - 8) * w) / (0.62 * label.length * h));
+    c.font = `bold ${size}px monospace`;
     c.textAlign = 'center';
-    c.fillText(label, 50, v + 9, width - 4);
+    c.fillText(label, 50, v + 6 + size * 0.36, Math.min(width - 8, label.length * 5.2 * h / w));
   }
   function roof(x: number, y: number, w: number, h: number, col: string) {
     for (let j = 0; j < h; j++) {
@@ -48,6 +56,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
   }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
     const light = lit ? '#efa650' : '#396b91';
+    r(x + 1, y + 1, w + 1, h + 1, '#23162d55');
     if (['hotel', 'hall', 'theatre', 'castle'].includes(id)) {
       disc(x + w / 2, y + 1, w / 2 + 1, ink);
       disc(x + w / 2, y + 1, w / 2 - 0.4, light);
@@ -55,6 +64,10 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     }
     box(x, y, w, h, light);
     r(x + 1, y + 2, w - 3, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
+    r(x + 1, y + 1, w - 2, 1.5, '#141d3f66');
+    if (w > 20) {
+      for (const f of [0.25, 0.75]) r(x + w * f, y + 1, 0.8, h - 1, ink);
+    }
     r(x + w / 2, y + 1, 0.8, h - 1, ink);
     c.save();
     c.beginPath();
@@ -74,7 +87,28 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     r(x - 1, y + h, w + 2, 1.6, cream);
     r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
   }
+  function awning(x: number, y: number, span: number, n: number, color: string) {
+    const stripe = span / n;
+    r(x, y, span, 12, '#251c3644');
+    for (let j = 0; j < n; j++) {
+      const col = j % 2 ? color : cream;
+      const u = x + j * stripe;
+      for (let k = 0; k < 6; k++) {
+        const taper = 0.1 * (1 - k / 5);
+        r(u + (50 - u) * taper, y + k, stripe * (1 - taper) + 0.2, 1.1, col);
+      }
+      disc(u + stripe / 2, y + 6, stripe / 2, col);
+    }
+    r(x + 4, y, span - 8, 1, '#fff3d4a0');
+    r(x, y + 5, span, 2, '#4d28465c');
+  }
   function door() {
+    const { sx, sy } = entranceScale(w, h);
+    c.save();
+    c.translate(50, 97);
+    c.scale(sx, sy);
+    c.translate(-50, -97);
+    r(37, 79, 26, 18, '#15133077');
     if (['hotel', 'hall', 'theatre', 'castle'].includes(id)) {
       for (const [size, col] of [
         [13, ink],
@@ -105,8 +139,10 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     for (const d of [40, 50]) {
       box(d, 81, 10, 16, teal);
       r(d + 2, 83, 6, 6, '#82c8da');
-      r(d + 6, 91, 1, 2, gold);
+      r(d + 2, 90, 6, 4, '#144852');
+      r(d + (d === 40 ? 7 : 2), 90, 1, 3, gold);
     }
+    c.restore();
     for (let i = 0; i < 3; i++) r(38 - i * 2, 96 + i, 24 + 4 * i, 1, i % 2 ? ink : cream);
   }
   r(8, 91, 91, 9, '#29243865');
@@ -194,6 +230,14 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       box(d - 1, 91, 7, 5, '#c49b71');
       box(d - 1, 43, 7, 4, gold);
     }
+    if (id === 'school') {
+      box(39, 61, 22, 12, '#5e4035');
+      for (let j = 0; j < 2; j++) {
+        const x = 41 + j * 9;
+        r(x, 63, 8, 7, cream);
+        for (const y of [65, 67]) r(x + 1, y, 6, 0.7, '#ac7657');
+      }
+    }
     banner(names[id], '#764137', 46);
     door();
   } else if (id === 'castle') {
@@ -201,6 +245,11 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     for (const d of [5, 71, 35]) {
       const v = d === 35 ? 0 : 15;
       box(d, v + 30, 24, 64 - v, '#746586');
+      masonry(c, d + 1, v + 31, 22, 61 - v, 4);
+      for (const u of [d + 1, d + 19]) {
+        r(u, v + 32, 4, 61 - v, u < d + 10 ? '#ffd4b53b' : '#27163865');
+        box(u - 1, 86, 6, 9, '#918596');
+      }
       roof(d - 3, v, 30, 32, '#633585');
       for (const y of [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
     }
@@ -258,10 +307,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
     }
     if (retail) {
       banner(names[id], color, 50);
-      for (let j = 0; j < 14; j++) {
-        r(2 + j * 7, 62, 7, 11, j % 2 ? color : cream);
-        disc(5.5 + j * 7, 73, 3.5, j % 2 ? color : cream);
-      }
+      awning(2, 62, 96, 14, color);
       if (id === 'cafe') {
         disc(61, 14, 7, ink);
         disc(61, 14, 5, cream);
@@ -327,6 +373,7 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       secure = id === 'prison';
     const trim = fire ? '#bc3934' : station ? '#168a91' : secure ? '#575967' : '#9d6242';
     box(4, 17, 92, 80, trim);
+    masonry(c, 5, 18, 90, 77, 4);
     roofDeck(c, id);
 
     for (const x of [6, 73]) {
@@ -400,14 +447,19 @@ export function building(c: C, id: string, x: number, y: number, w: number, h: n
       for (const v of [25, 58, 90]) box(u - 2, v, 10, 4, trim);
     }
     for (const u of [16, 65]) glass(u, 78, 18, 14, true);
-    if (dining)
-      for (let j = 0; j < 11; j++) {
-        const x = 10 + j * 7.4;
-        r(x, 73, 7.4, 6, j % 2 ? red : cream);
-        disc(x + 3.7, 79, 3.7, j % 2 ? red : cream);
+    if (dining) awning(9, 73, 82, 12, red);
+    if (finance) {
+      for (const x of [13, 36, 61, 84]) {
+        box(x - 1, 73, 4, 22, cream);
+        box(x - 2, 73, 6, 3, gold);
+        box(x - 2, 92, 6, 4, '#c69a66');
       }
+      box(9, 59, 82, 3, gold);
+    }
     door();
     if (night) {
+      box(6, 73, 88, 6, '#712456');
+      r(7, 73, 86, 1, '#ffbb8b');
       for (const i of [1, 92]) {
         box(i, 17, 7, 75, '#40214b');
         for (let j = 0; j < 7; j++) disc(i + 3.5, 22 + j * 10, 2.4, id === 'arcade' ? '#55e4f2' : '#ff5166');
