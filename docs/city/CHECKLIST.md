@@ -14,8 +14,10 @@
 - [x] Test both directions against three classic roundabout islands and capture [all 41 street views](streets/sites.jpg).
 - [x] Build activity-based project floors at Technology and Hotel. Preserve manual desk assignments. See [business rooms](BUSINESS.md).
 - [x] Reroute the police approach and test lane clearance along three civic crossings.
-- [x] Connect all 18 marked crossings on the harbor map and test yielding, queueing and reverse traffic.
+- [x] Connect all 19 marked crossings on the harbor map and test yielding, queueing and reverse traffic.
 - [ ] Audit unmarked segments and simultaneous crossings on the shared civic loop.
+- [x] Expand the eastern coast and test the farm gate approach from HQ. Share the bench, planting, grass and masonry routines between HQ and town.
+- [x] Use the same vehicle paint through turns. Rebuild the six side views with recessed windows, wheels and brake lights.
 - [ ] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
 
 ### Ten required capabilities before expansion

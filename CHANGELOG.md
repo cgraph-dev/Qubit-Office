@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade • litoral leste ampliado, fazenda com trilha e travessia, jardins com lago, novos bancos, fachadas e veículos com cores consistentes nas curvas.
+
 - Cidade • faixas ligadas às calçadas e veículos que cedem passagem aos pedestres.
 - Extend the playable eastern trails, add mountain weather and yachts, animate vegetation and keep classic traffic clear of roundabout islands.
 - Group visible main sessions into automatic project floors at Tech and Hotel while preserving manual assignments.

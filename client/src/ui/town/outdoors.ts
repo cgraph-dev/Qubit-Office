@@ -173,8 +173,8 @@ export function outdoorsScene(
   } else {
     grounds(c, id);
     for (let x = 11; x < 384; x += 33) {
-      if (x < 159 || x > 222) prop('tree', x, 34);
-      if (x < 159 || x > 222) prop('pine', x, 232);
+      if (x < 159 || x > 222) prop('tree', x, 41);
+      if (x < 159 || x > 222) prop('pine', x, 224);
     }
     for (const x of [26, 76, 293, 352]) {
       seat(c, x, 186);
@@ -186,33 +186,96 @@ export function outdoorsScene(
       for (let i = 0; i < 22; i++) r(226 + i * 6, 49, 1, 68, '#732e35');
       for (let j = 0; j < 40; j++)
         r(226 - j / 4, 18 + j, 124 + Math.floor(j / 2), 1, j % 6 === 0 ? ink : '#445262');
+      // A slatted loft vent, glazed stalls and sill shadows break up the barn wall.
+      for (const x of [234, 320]) {
+        r(x - 2, 72, 23, 26, ink);
+        r(x, 73, 19, 21, cream);
+        r(x + 2, 75, 15, 16, '#54859a');
+        r(x + 2, 75, 15, 5, '#335069');
+        r(x + 9, 75, 1, 16, cream);
+        r(x + 2, 83, 15, 1, cream);
+        r(x - 3, 93, 25, 3, '#e4b47d');
+      }
+      r(272, 27, 30, 31, ink);
+      r(274, 29, 26, 27, '#c24f39');
+      for (let j = 0; j < 5; j++) r(277, 32 + j * 4, 20, 2, '#613c39');
+      r(269, 55, 36, 3, cream);
+      for (const x of [224, 348]) r(x, 58, 3, 59, cream);
       r(263, 68, 49, 51, cream);
       r(266, 71, 43, 45, '#723937');
       for (let k = 0; k < 43; k++) {
         r(266 + k, 71 + k, 2, 2, cream);
         r(308 - k, 71 + k, 2, 2, cream);
       }
+      // Hens peck at the grassy strip between the barn and the lane.
+      for (let j = 0; j < 3; j++) {
+        const a = t * 0.7 + j * 2,
+          x = 237 + 42 * j + 12 * Math.sin(a),
+          y = 126 + 3 * Math.sin(a * 2);
+        const d = Math.cos(a) > 0 ? 1 : -1,
+          head = y - (Math.cos(3 * a) > 0.65 ? 2 : 9);
+        r(x - 6, y, 13, 2, '#40354566');
+        r(x - 3, y - 3, 1, 3, '#c27934');
+        r(x + 2, y - 3, 1, 3, '#c27934');
+        r(x - 5, y - 7, 10, 6, '#ab7447');
+        r(x - 4, y - 8, 8, 6, cream);
+        r(x - 6 * d - 1, y - 9, 3, 5, '#efe6cb');
+        r(x + 4 * d - 2, head - 3, 5, 6, cream);
+        r(x + 4 * d - 1, head - 4, 3, 2, '#bc3b41');
+        r(x + 5 * d, head - 1, 1, 1, ink);
+        r(x + 7 * d - 1, head + 1, 2, 1, '#ffb63e');
+      }
+      for (const x of [10, 151]) {
+        r(x, 39, 4, 85, '#584134');
+        for (let y = 37; y < 128; y += 14) {
+          r(x - 1, y, 6, 9, ink);
+          r(x, y, 4, 7, '#a86641');
+          r(x, y, 4, 2, '#ffd18a');
+        }
+      }
       for (let j = 0; j < 4; j++) {
-        const row = 45 + 20 * j;
-        r(16, row, 132, 18, '#523c3d');
-        r(17, row + 1, 130, 16, '#a55d3c');
-        r(17, row + 1, 130, 2, '#dc9b56');
-        r(19, row + 3, 126, 11, '#754633');
-        r(18, row + 14, 128, 1, '#eca567');
-        for (let i = 0; i < 42; i++) r(20 + ((i * 43) % 122), row + 4 + ((i * 7) % 9), 2, 1, '#a67045');
+        const row = 44 + 20 * j;
+        for (let a = 0; a < 32; a++) {
+          const v = row + ((a * 7 + j) % 3);
+          r(18 + a * 4, v, 4, 17, '#73442d');
+          r(18 + a * 4, v, 4, 2, '#c38d51');
+          r(18 + a * 4, v + 4, 4, 9, '#985f38');
+          r(18 + a * 4, v + 14, 4, 1, '#b67b45');
+          r(18 + a * 4, v + ((a * 7) % 12), 2, 1, '#e1a868');
+        }
         for (let i = 0; i < 8; i++) {
-          const x = 26 + i * 15,
-            y = 50 + j * 20;
-          r(x - 1, y + 4, 11, 3, '#493538');
+          const x = 28 + i * 15 + ((i * j) % 3),
+            y = row + 10 + ((i * 5 + j) % 3);
+          r(x - 5, y + 2, 11, 2, '#583728');
           for (const d of [-1, 1]) {
-            r(x + 2 + d * 4, y - 1, 5, 6, '#275738');
-            r(x + 3 + d * 4, y - 2, 3, 5, '#72b743');
-            r(x + 3 + d * 4, y - 2, 2, 2, '#c7e765');
+            for (let k = 0; k < 5; k++) {
+              const u = x + d * k;
+              r(u, y - k, 2, 4, '#255739');
+              r(u, y - k, 1, 2, '#90cc39');
+              r(u + d, y - k - 5, 2, 3, '#36783c');
+              r(u, y - k - 6, 1, 2, '#b3da44');
+            }
           }
-          if (i !== 5 || j !== 3 || walk < 0.8) {
-            r(x + 1, y, 7, 5, ['#bc352e', '#90478b', '#d7d88d', '#df6625'][j]);
-            r(x + 2, y - 1, 5, 5, ['#ec5943', '#b76ab3', '#effab0', '#ffb441'][j]);
-            r(x + 3, y, 2, 1, cream);
+          if (i === 5 && j === 3 && walk >= 0.8) continue;
+          if (j === 0) {
+            for (const a of [-3, 2]) {
+              r(x + a - 1, y - 4 + a / 3, 4, 4, '#a42d26');
+              r(x + a - 1, y - 4 + a / 3, 3, 3, '#ff5537');
+              r(x + a, y - 4 + a / 3, 1, 1, cream);
+            }
+          } else if (j === 1) {
+            for (let k = 0; k < 6; k++) r(x - 3 + k / 2, y - k, 5 - k * 0.4, 1, '#702664');
+            r(x - 1, y - 4, 2, 4, '#c060bc');
+            r(x, y - 5, 3, 2, '#72b240');
+          } else if (j === 2) {
+            for (let k = -3; k <= 3; k++) {
+              const width = 9 - Math.abs(k) * 2;
+              r(x - width / 2, y - 2 + k, width, 1, k < 0 ? '#d7ef81' : '#7ec450');
+            }
+            r(x - 1, y - 4, 1, 4, '#549544');
+          } else {
+            for (let k = 0; k < 6; k++) r(x - 3 + k / 2, y - 3 + k, 7 - k, 1, k < 3 ? '#ffb03f' : '#fc7331');
+            r(x - 1, y - 9, 2, 6, '#80c84e');
           }
         }
       }

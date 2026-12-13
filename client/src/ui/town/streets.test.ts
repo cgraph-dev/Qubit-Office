@@ -59,7 +59,8 @@ it('routes from HQ to every bench and over the marina pier', () => {
   }
   const route = bay.directions(x, y, bay.lots.marina[0], bay.lots.marina[1]);
   for (let i = 0; i < route.length; i += 2) {
-    const u = route[i] / 2, v = route[i + 1] / 2;
+    const u = route[i] / 2,
+      v = route[i + 1] / 2;
     if (v > 606 && v < 630) expect(u).toBe(736);
     if (v > 636 && v < 712) expect(u).toBe(716);
   }
@@ -70,11 +71,20 @@ it('crosses below Hotel on the straight and connects the new eastern trails', ()
   const [u, v] = bay.lots.exchange;
   const route = bay.directions(x, y, u, v);
   const crossing = [];
-  for (let i = 0; i < route.length; i += 2)
-    if (route[i + 1] === 616) crossing.push(route[i]);
+  for (let i = 0; i < route.length; i += 2) if (route[i + 1] === 616) crossing.push(route[i]);
   expect(crossing).toEqual([1312]);
   const lookouts = bay.benches.filter(([a]) => a > 2400);
   expect(lookouts).toHaveLength(3);
-  for (const [a, b] of lookouts)
-    expect(bay.directions(x, y, a, b).slice(-2)).toEqual([a, b]);
+  for (const [a, b] of lookouts) expect(bay.directions(x, y, a, b).slice(-2)).toEqual([a, b]);
+});
+
+it('walks to the coastal farm via the mountain zebra, reaching the gate from the south', () => {
+  const [x, y] = bay.lots.tower;
+  const [u, v] = bay.lots.farm;
+  const route = bay.directions(x, y, u, v);
+  expect(route.slice(-4)).toEqual([u, v + 8, u, v]);
+  const lane: number[] = [];
+  for (let i = 0; i < route.length; i += 2)
+    if (route[i] > 2648 && Math.abs(route[i + 1] - 330) < 22) lane.push(route[i]);
+  expect([...new Set(lane)]).toEqual([2728]);
 });

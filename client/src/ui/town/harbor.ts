@@ -10,7 +10,7 @@ import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { propSprite } from '../../world/render/props';
 
-// Art coordinates are authored against a 1380 x 800 proof, doubled for Office sprites.
+// Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = cityWidth * 2,
   height = 1600;
 const doors: Record<string, [number, number, number, number]> = {
@@ -40,11 +40,11 @@ const doors: Record<string, [number, number, number, number]> = {
   garden: [612, 596, 96, 40],
   suburb: [732, 116, 70, 67],
   homes: [88, 468, 78, 42],
-  park: [264, 132, 166, 92],
+  park: [308, 132, 270, 92],
   pool: [224, 400, 90, 50],
   zoo: [116, 408, 98, 56],
   forest: [92, 144, 136, 94],
-  farm: [412, 112, 126, 76],
+  farm: [1464, 372, 206, 132],
   castle: [1160, 356, 78, 89],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 468, 84, 76],
@@ -145,8 +145,7 @@ street(
 );
 street(152, 276, 152, 200, 196, 160, 332, 160, 364, 132, 396, 120, 468, 120, 468, 276);
 street(92, 148, 152, 200);
-street(264, 132, 264, 160);
-street(412, 112, 412, 120);
+street(308, 132, 308, 160);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
 street(480, 120, 572, 120, 640, 120, 684, 120, 684, 156, 712, 156, 712, 272);
 street(556, 108, 556, 120);
@@ -179,6 +178,30 @@ street(
 );
 // Connect the mountain trail and east promenade to the main walking network.
 street(1124, 108, 1124, 128, 1280, 128);
+street(
+  1280,
+  128,
+  1364,
+  128,
+  1364,
+  208,
+  1464,
+  208,
+  1548,
+  208,
+  1576,
+  236,
+  1576,
+  376,
+  1544,
+  408,
+  1464,
+  408,
+  1464,
+  372,
+);
+street(1364, 208, 1352, 220, 1352, 376, 1384, 408, 1464, 408);
+street(1384, 408, 1384, 512, 1416, 544, 1484, 544, 1520, 508, 1520, 408);
 street(1224, 128, 1224, 216, 1256, 248, 1256, 304, 1216, 344, 1216, 416);
 street(1160, 356, 1216, 356);
 street(1216, 416, 1216, 528, 1184, 560, 1184, 652, 1212, 652);
@@ -244,6 +267,9 @@ function connect() {
   const path: number[] = [];
   for (const [x, y] of [...Object.values(doors), ...benches.map(([x, y]) => [x / 2, y / 2])]) {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
+    // The farm has a continuous authored route via both mountain crossings.
+    // A second shortest-path bridge here cuts straight through the hairpin.
+    if (x === doors.farm[0] && y === doors.farm[1]) continue;
     routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
     for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
   }

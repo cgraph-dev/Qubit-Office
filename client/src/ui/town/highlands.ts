@@ -11,7 +11,7 @@ export function highlands(c: Context) {
   }
   for (const [x, y, scale] of [
     [1037, 86, 0.79], [1171, 84, 0.76], [1246, 98, 1], [1335, 85, 0.88],
-    [1206, 111, 0.63], [1293, 110, 0.7], [1360, 115, 0.5],
+    [1206, 111, 0.63], [1293, 110, 0.7], [1360, 115, 0.5], [1414, 96, 0.92], [1468, 104, 0.7], [1530, 104, 1.06], [1592, 90, 0.8],
   ]) {
     c.save();
     c.translate(x, y);
@@ -33,7 +33,7 @@ export function highlands(c: Context) {
 export function flurries(c: Context, t: number) {
   c.fillStyle = '#ffffffdf';
   for (let i = 0; i < 72; i++) {
-    const x = 1028 + (i * 43) % 342 + 4 * Math.sin(t + i);
+    const x = 1028 + (i * 43) % 580 + 4 * Math.sin(t + i);
     const y = (i * 31 + t * (8 + i % 6)) % 119;
     c.fillRect(x, y, i % 3 ? 1 : 2, 1.4);
   }
