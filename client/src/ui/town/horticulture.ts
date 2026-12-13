@@ -6,22 +6,71 @@ function brush(c: C) {
     c.fillRect(x, y, w, h);
   };
 }
-export function turf(c: C, x: number, y: number, w: number, h: number) {
-  const r = brush(c);
-  let seed = 1 + Math.abs(x * 127 + y * 43 + w * 331 + h);
+// Paint a seamless transparent meadow once. Tile-sized calls at HQ sample the
+// same world coordinates as their neighbours, so the tufts cross tile seams.
+let meadow: CanvasPattern | null = null;
+function meadowPattern() {
+  const size = 256;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = size;
+  const g = tile.getContext('2d')!;
+  let seed = 227;
   const next = (n: number) => Math.floor(((seed = (seed * 16807) % 2147483647) / 2147483647) * n);
-  for (let i = 0; i < (w * h) / 32; i++) {
-    const a = x + next(w - 5),
-      b = y + next(h - 4);
-    r(a, b + 2, 5, 1, '#224e4730');
-    r(a + 1, b + 1, 1, 2, '#478545');
-    r(a + 2, b + next(2), 1, 2, '#add970');
-    r(a + 3, b + 1, 1, 1, '#8dc659');
-    if (!next(10)) {
-      r(a + 1, b, 3, 1, '#fff5ce');
-      r(a + 2, b, 1, 1, '#fda33e');
+  function r(x: number, y: number, w: number, h: number, color: string) {
+    g.fillStyle = color;
+    const a = (x + size) % size,
+      b = (y + size) % size;
+    g.fillRect(a, b, w, h);
+    if (a + w > size) g.fillRect(a - size, b, w, h);
+    if (b + h > size) g.fillRect(a, b - size, w, h);
+    if (a + w > size && b + h > size) g.fillRect(a - size, b - size, w, h);
+  }
+  // Step the contours of shaded hollows and sunlit patches.
+  for (let i = 0; i < 145; i++) {
+    const x = next(size),
+      y = next(size),
+      span = 5 + next(17);
+    const color = next(2) ? '#1b614b23' : '#f8db5a21';
+    for (let j = -2; j <= 2; j++) {
+      const width = Math.floor(span * (1 - 0.13 * j * j));
+      r(x - width + next(4), y + j * 3, 2 * width, 3, color);
     }
   }
+  for (let i = 0; i < 1760; i++) {
+    const a = next(size),
+      b = next(size);
+    if (next(3)) {
+      r(a, b, 2 + next(3), 1, next(2) ? '#163d4338' : '#dcf78d60');
+      if (!next(3)) r(a + 3, b - 2, 1, 1, '#e7f57d9c');
+      continue;
+    }
+    const tip = next(2) ? '#add970' : '#91c55c';
+    r(a - 1, b + 2, 6, 1, '#224e4745');
+    r(a, b, 1, 2, '#417946');
+    r(a + 1, b + 1, 3, 2, '#4d8c49');
+    r(a + 2, b - next(2), 1, 2, tip);
+    r(a + 4, b, 1, 1, tip);
+  }
+  for (let i = 0; i < 37; i++) {
+    const x = next(size),
+      y = next(size);
+    const petals = ['#fff8de', '#ffe363', '#f4adc2', '#d2bcfe'][next(4)];
+    for (let j = 0; j < 3; j++) {
+      const a = x + j * 4,
+        b = y + next(5);
+      r(a - 1, b + 2, 3, 1, '#39764b');
+      r(a, b - 1, 1, 3, petals);
+      r(a - 1, b, 3, 1, petals);
+      r(a, b, 1, 1, '#f99945');
+    }
+  }
+  return g.createPattern(tile, 'repeat')!;
+}
+
+export function turf(c: C, x: number, y: number, w: number, h: number) {
+  meadow ??= meadowPattern();
+  c.fillStyle = meadow;
+  c.fillRect(x, y, w, h);
 }
 export function seat(c: C, x: number, y: number) {
   const r = brush(c);
@@ -41,34 +90,89 @@ export function seat(c: C, x: number, y: number) {
     r(a, y - 9, 3, 1, '#a4a8ae');
   }
 }
+// These boxes also sit in the moving depth queue in front of HQ.
+const planters = new Map<string, HTMLCanvasElement>();
 export function bed(c: C, x: number, y: number, w: number, kind = 0) {
-  const r = brush(c);
-  r(x + 2, y - 3, w, 4, '#30203750');
-  r(x, y - 11, w, 11, '#443440');
-  r(x + 1, y - 10, w - 2, 9, '#b56345');
-  r(x + 1, y - 10, w - 2, 5, '#583829');
-  r(x, y - 6, w, 2, '#f0ad70');
-  for (let a = x + 2; a < x + w - 2; a += 10) {
-    r(a, y - 4, 1, 3, '#753c38');
-    r(a + 1, y - 3, 1, 1, '#ffc789');
+  const key = w + '/' + kind;
+  let tile = planters.get(key);
+  if (!tile) {
+    tile = document.createElement('canvas');
+    tile.width = w;
+    tile.height = 18;
+    plant(tile.getContext('2d')!, w, kind);
+    planters.set(key, tile);
   }
-  const colors = ['#ff6875', '#ffbd36', '#b790ff', '#fffde3'];
-  for (let i = 0; i < Math.floor((w - 2) / 6); i++) {
-    const a = x + 4 + i * 6,
-      b = y - 8;
-    for (const d of [-1, 1]) {
-      r(a + d * 2 - 2, b - 3, 4, 4, '#235845');
-      r(a + d * 2 - 1, b - 4, 3, 3, '#519639');
-      r(a + d * 2 - 1, b - 4, 2, 1, '#a2d755');
+  c.drawImage(tile, x, y - 18);
+}
+
+function plant(c: C, w: number, kind: number) {
+  const r = brush(c);
+  const dark = '#203f3c';
+  // Recessed soil, copper corners, tongue-and-groove boards and a bevelled lip.
+  r(0, 7, w, 11, '#453040');
+  r(1, 8, w - 2, 4, '#744236');
+  r(1, 13, w - 2, 4, '#983f33');
+  for (let a = 1; a < w - 2; a += 8) {
+    r(a, 14, Math.min(7, w - 1 - a), 3, '#c56c42');
+    r(a, 14, Math.min(7, w - 1 - a), 1, '#eb9655');
+    r(a + 1, 16, Math.min(3, w - 2 - a), 1, '#a3513c');
+  }
+  r(0, 12, w, 1, '#ffce80');
+  for (const x of [1, w - 4]) {
+    r(x, 12, 3, 5, '#753936');
+    r(x, 12, 2, 4, '#db8642');
+    r(x, 13, 1, 1, '#fff0a0');
+  }
+  const topiary = w >= 48;
+  if (topiary) {
+    // Paired clipped bay trees flank the long boxes.
+    for (const x of [6, w - 7]) {
+      r(x - 1, 5, 3, 7, '#573534');
+      r(x, 6, 1, 5, '#d99454');
+      r(x - 4, 1, 9, 7, dark);
+      r(x - 5, 3, 11, 4, dark);
+      r(x - 2, 0, 5, 9, dark);
+      r(x - 4, 3, 8, 4, '#277448');
+      r(x - 3, 1, 6, 4, '#5da840');
+      r(x - 4, 3, 4, 2, '#83bd3e');
+      r(x - 2, 1, 3, 1, '#cbe063');
+      r(x + 1, 4, 2, 1, '#a4d758');
+      r(x - 2, 6, 1, 1, '#8dc44d');
     }
-    const top = b - 4 - ((i * 7 + kind) % 4);
-    r(a, top, 1, b - top, '#34753c');
-    const col = colors[(kind + (i % 4 === 0 ? 3 : 0)) % 4];
-    r(a - 2, top - 1, 5, 3, '#6a394a');
-    r(a - 2, top - 2, 5, 3, col);
-    r(a - 1, top - 3, 3, 5, col);
-    r(a - 1, top - 3, 2, 1, '#fff2e3');
-    r(a, top - 1, 1, 2, '#ffec73');
+  }
+  const margin = topiary ? 10 : 1;
+  const colors = [
+    ['#bf3556', '#ff6671', '#ffb0ac'],
+    ['#d3682f', '#ffb32a', '#fff2a1'],
+    ['#78498f', '#bb81fa', '#edbeff'],
+    ['#cc9991', '#ffeac5', '#ffffff'],
+  ];
+  const count = Math.floor((w - margin * 2) / 6);
+  for (let i = 0; i < count; i++) {
+    const x = margin + Math.floor(((i + 0.5) * (w - margin * 2)) / count);
+    const y = 4 + ((i * 7 + kind) % 4);
+    r(x - 3, 8, 7, 4, dark);
+    r(x, y, 1, 11 - y, '#54983d');
+    for (const dir of [-1, 1]) {
+      const a = x + dir * 2;
+      const b = 8 + ((i + dir + 1) % 3);
+      r(a - 1, b - 1, 3, 2, '#348646');
+      r(a - 1, b - 1, 2, 1, '#a6d74f');
+      r(a - dir, b, 1, 1, '#68bd43');
+    }
+    const [shade, petal, light] = colors[(kind + (i % 3 === 1 ? 1 : 0)) % 4];
+    r(x - 2, y, 5, 2, shade);
+    r(x - 1, y + 2, 3, 1, shade);
+    r(x - 2, y - 1, 5, 2, petal);
+    r(x - 1, y - 2, 3, 4, petal);
+    r(x - 1, y - 2, 2, 1, light);
+    r(x - 2, y - 1, 1, 1, light);
+    r(x, y, 1, 1, '#ffe85e');
+    if (i % 2) {
+      r(x + 2, 10, 1, 4, dark);
+      r(x + 2, 11, 2, 1, '#6fba46');
+      r(x + 1, 13, 2, 1, '#71a347');
+    }
   }
 }
 
