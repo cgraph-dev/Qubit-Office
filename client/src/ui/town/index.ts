@@ -1,3 +1,4 @@
+import { roomRoster, visitors } from './presence';
 import { roomView } from './roomView';
 import { cityPulse } from '../feedback';
 import { officeBlock } from './block';
@@ -107,18 +108,13 @@ function openHarbor(ctx: UiContext) {
     start = -Infinity,
     agentId: string | undefined,
     timer = 0;
+  function present() {
+    if (ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open')) return [];
+    return visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
+  }
   function eligible() {
-    if (ctx.store.replaying) return undefined;
-    const agents =
-      ctx.store.snapshot?.agents.filter(
-        (a) => a.status === 'idle' && !ctx.dismissed.has(a.id) && !a.background,
-      ) ?? [];
-    const selected = ctx.selection();
-    return (
-      agents.find((a) => a.id === agentId) ??
-      agents.find((a) => selected?.type === 'agent' && a.id === selected.id) ??
-      agents[0]
-    );
+    const agents = present();
+    return agents.find((a) => a.id === agentId) ?? agents[0];
   }
   const catalog = repertoire();
   let venue = '',
@@ -163,11 +159,7 @@ function openHarbor(ctx: UiContext) {
     const now = performance.now(),
       elapsed = (now - start) / 1000;
     if (cue) {
-      const team = ctx.store.replaying
-        ? []
-        : (ctx.store.snapshot?.agents ?? [])
-            .filter((b) => b.id !== a?.id && b.status === 'idle' && !b.background && !ctx.dismissed.has(b.id))
-            .slice(0, 2);
+      const team = present().filter((b) => b.id !== a?.id).slice(0, 2);
       const key = [a?.id, ...team.map((b) => b.id)].join('|');
       if (key !== partners) {
         partners = key;
@@ -244,16 +236,12 @@ function openHarbor(ctx: UiContext) {
             : elapsed,
         a,
         football,
-        index === 2 && !ctx.store.replaying
-          ? ctx.store.snapshot?.agents.find(
-              (b) => b.id !== a?.id && b.status === 'idle' && !b.background && !ctx.dismissed.has(b.id),
-            )
-          : undefined,
+        index === 2 ? present().find((b) => b.id !== a?.id) : undefined,
       );
     battle.draw(canvas!, now);
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
-  const work = business(ctx, dialog, check);
+  const work = business(ctx, dialog, check, present);
   const local = group(dialog, 'div');
   local.className = 'town-play';
   dialog.insertBefore(local, stage);
@@ -308,7 +296,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check);
+  let { map, buttons, dispose, occupants } = cityMap(dialog, visit, ctx, check);
   // Resolve the current button at selection time, including after switching maps.
   const districts: [string, string][] = [
     [tr('Centro e finanças'), 'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade'],
@@ -350,6 +338,10 @@ function openHarbor(ctx: UiContext) {
     back.focus();
   });
   projects.dataset.projects = '';
+  const roster = roomRoster(dialog, header, present, work.assigned, (id) => {
+    dialog.close();
+    ctx.select({ type: 'agent', id }, { focus: true });
+  });
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district') {
     battle.hide();
@@ -357,6 +349,7 @@ function openHarbor(ctx: UiContext) {
     destinations.hidden = street.hidden = projects.hidden = view !== 'map';
     clearTimeout(timer);
     work.hide();
+    roster.show(view === 'activity');
     score = -1;
     challenge.hidden = true;
     insight.hidden = true;
@@ -412,7 +405,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupant } = cityMap(dialog, visit, ctx, check, id === 'classic'));
+      ({ map, buttons, dispose, occupants } = cityMap(dialog, visit, ctx, check, id === 'classic'));
       dialog.insertBefore(map, instruction);
       focus = undefined;
       overview();
@@ -423,7 +416,7 @@ function openHarbor(ctx: UiContext) {
       return;
     }
     ctx.citySound?.('door');
-    agentId = occupant(id);
+    agentId = occupants(id).values().next().value;
     venue = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
@@ -451,6 +444,7 @@ function openHarbor(ctx: UiContext) {
     heading.textContent = name;
     activities.hidden = i < 0 && !football;
     work.show(id, name);
+    roster.show(true);
     back.focus({ preventScroll: true });
   }
   function show(i: number, pitch = false) {
@@ -510,13 +504,13 @@ function openHarbor(ctx: UiContext) {
     }
     if (e.key === 'Escape' && map.hidden) {
       e.preventDefault();
-      if (!work.back()) overview();
+      if (!roster.back() && !work.back()) overview();
     }
   };
   dialog.oncancel = (e) => {
     if (map.hidden) {
       e.preventDefault();
-      if (!work.back()) overview();
+      if (!roster.back() && !work.back()) overview();
     }
   };
   check.onchange = update;
@@ -527,6 +521,7 @@ function openHarbor(ctx: UiContext) {
     }
     clearTimeout(timer);
     ctx.world.setCovered?.(false);
+    roster.show(false);
     dispose();
     skyline.hide();
     battle.dispose();

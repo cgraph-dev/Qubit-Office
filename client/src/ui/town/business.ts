@@ -1,3 +1,4 @@
+import type { AgentInfo } from '../../../../shared/types';
 import { roomView } from './roomView';
 import { lounge } from './lounge';
 import { repertoire } from './repertoire';
@@ -14,7 +15,7 @@ import { localRooms, syncProjects, assign, restore, room, session, type Rooms } 
 import { desks, interior } from './interior';
 
 const composers = new WeakMap<UiContext, MessageComposer>();
-export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTMLInputElement) {
+export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTMLInputElement, visitors: () => AgentInfo[]) {
   const storage = access().remote ? null : safeLocalStorage(),
     key = 'qubit-office:workrooms:v1' + (ctx.store.mock ? ':demo' : '');
   let rooms: Rooms = new Map(),
@@ -325,7 +326,10 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
       t,
       floor < 0 ? palettes[theme[1]] : undefined,
     );
-    if (!actions.hidden) lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a, theme);
+    if (!actions.hidden) {
+      const guests = visitors().filter((guest) => !agents.some((desk) => desk?.id === guest.id));
+      lounge(c, place, t, motion.checked ? null : (step ?? null), trip?.action, a, theme, guests);
+    }
   }
   function enter() {
     trip = undefined;
@@ -424,6 +428,10 @@ export function business(ctx: UiContext, dialog: HTMLDialogElement, motion: HTML
   return {
     hide,
     back,
+    assigned() {
+      if (root.hidden || !list.value) return [];
+      return live().filter((a) => here().desks.includes(session(a)));
+    },
     show(id: string, label: string) {
       place = id;
       title.textContent = label;

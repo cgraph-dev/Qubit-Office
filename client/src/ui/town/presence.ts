@@ -1,0 +1,85 @@
+import type { AgentInfo } from '../../../../shared/types';
+import { tr } from '../../../../shared/i18n';
+
+export function visitors(
+  agents: readonly AgentInfo[], ids: ReadonlySet<string>, dismissed: ReadonlySet<string>,
+) {
+  return agents.filter((a) => ids.has(a.id) && a.status === 'idle' && !a.background && !dismissed.has(a.id));
+}
+
+// The city clock pauses in an interior. Resolve names against the live snapshot
+// so a disconnected session never stays on the roster or becomes a participant.
+export function roomRoster(
+  dialog: HTMLDialogElement,
+  header: HTMLElement,
+  present: () => AgentInfo[],
+  assigned: () => AgentInfo[],
+  inspect: (id: string) => void,
+) {
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.dataset.roster = '';
+  header.append(toggle);
+  const panel = document.createElement('div');
+  panel.className = 'town-roster';
+  panel.id = 'town-roster';
+  panel.hidden = true;
+  toggle.setAttribute('aria-controls', panel.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  dialog.append(panel);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label', tr('Fechar'));
+  const content = document.createElement('div');
+  panel.append(close, content);
+  function expand(on: boolean) {
+    panel.hidden = !on;
+    toggle.setAttribute('aria-expanded', String(on));
+    if (on) close.focus();
+    else toggle.focus({ preventScroll: true });
+  }
+  toggle.onclick = () => expand(!!panel.hidden);
+  close.onclick = () => expand(false);
+  let signature = '';
+  let timer = 0;
+  function refresh() {
+    const guests = present(), desks = assigned();
+    const key = JSON.stringify([guests, desks].map((group) => group.map((a) => [a.id, a.name])));
+    if (key === signature) return;
+    signature = key;
+    toggle.textContent = tr('Nesta sala') + ' · ' + new Set([...guests, ...desks].map((a) => a.id)).size;
+    content.replaceChildren();
+    function section(label: string, agents: AgentInfo[]) {
+      const title = document.createElement('strong');
+      title.textContent = label + ' · ' + agents.length;
+      content.append(title);
+      for (const agent of agents) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = agent.name;
+        b.onclick = () => {
+          if ([...present(), ...assigned()].some((a) => a.id === agent.id)) inspect(agent.id);
+        };
+        content.append(b);
+      }
+    }
+    section(tr('Visitantes'), guests);
+    if (desks.length) section(tr('Mesas de trabalho'), desks);
+  }
+  function show(visible: boolean) {
+    clearInterval(timer);
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.hidden = !visible;
+    if (visible) {
+      refresh();
+      timer = window.setInterval(refresh, 600);
+    }
+  }
+  return { show, back() {
+    if (panel.hidden) return false;
+    expand(false);
+    return true;
+  } };
+}

@@ -767,3 +767,38 @@
   right: 16px;
   gap: 4px;
 }
+
+.town.scene header strong {
+  min-width: 6rem;
+  overflow-wrap: anywhere;
+}
+.town-roster {
+  position: absolute;
+  z-index: 20;
+  top: 10px;
+  right: 10px;
+  width: min(280px, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  box-sizing: border-box;
+  background: #192339;
+  border: 2px solid #eabb74;
+  border-radius: 8px;
+  box-shadow: 0 5px #090f20, 0 12px 30px #04081788;
+  padding: 12px;
+}
+.town-roster > button {
+  float: right;
+}
+.town-roster strong {
+  display: block;
+  padding: 10px 0;
+  color: #ffda8b;
+}
+.town-roster div button {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: 100%;
+  margin: 4px 0;
+}

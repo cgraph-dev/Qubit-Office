@@ -1,5 +1,7 @@
 import {
   FURNITURE,
+  drawFloor,
+  drawRug,
   furnitureSprites,
   appearanceFromSeed,
   characterSprite,
@@ -21,6 +23,7 @@ export function lounge(
   activity: Routine | undefined,
   a: AgentInfo | undefined,
   theme: Cue,
+  guests: AgentInfo[] = [],
 ) {
   const theatre = place === 'theatre',
     cinema = place === 'cinema';
@@ -71,6 +74,12 @@ export function lounge(
       r(x * 16, y * 16, 16, 16, tile);
       r(x * 16, y * 16, 15, 15, (x + y) % 2 ? '#ffffff19' : '#ffffff09');
     }
+  // Surface changes follow the same tile boundaries as the collision grid.
+  drawFloor(c, 'tile_check', 16, 0, 112, 160, { seed: 8 });
+  drawFloor(c, 'marble', 288, 0, 80, 160, { seed: 7 });
+  drawFloor(c, stage ? 'carpet' : place === 'hotel' ? 'marble' : 'wood', 144, 0, 128, 160,
+    { seed: 3, tint: stage ? '#773a51' : ground });
+  if (stage || place === 'hotel') drawRug(c, 194, 80, 28, 80, stage ? '#a92f47' : '#9a503b', 5);
   for (const x of [128, 272]) {
     r(x, 16, 16, 80, ink);
     r(x, 112, 16, 48, ink);
@@ -139,7 +148,7 @@ export function lounge(
       r(x + 2, 35, 3, 7, white);
     }
     for (let j = 0; j < 11; j++) r(148 + j * 11, 74, 3, 2, gold);
-    for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
+    if (!guests.length) for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
   } else if (presentation) {
     // Props sit in the blocked recess. Leave the cross aisle and centre seat clear.
     r(144, 20, 128, 60, wall);
@@ -196,6 +205,13 @@ export function lounge(
       c.drawImage(s.canvas, x - s.ax, 128 - s.ay);
     }
   }
+  // Only use blocked furniture cells for visitors so the cross aisle stays free.
+  const seats = stage || presentation ? [168, 232, 248, 184, 216] : [168, 232];
+  guests.slice(0, seats.length).forEach((guest, i) => {
+    const watching = stage || presentation;
+    const speaking = !watching && guests.length > 1 && Math.floor(time / 2300) % 2 === i;
+    person(seats[i], 124, speaking ? 'talk' : 'sit', watching ? 'up' : i ? 'left' : 'right', guest);
+  });
   if (step && step.pose !== 'private' && step.pose !== 'sit') {
     const x = step.x * 16 + 8,
       y = step.y * 16 + 15;

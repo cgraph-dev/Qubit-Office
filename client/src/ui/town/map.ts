@@ -1174,8 +1174,14 @@ export function cityMap(
   return {
     map,
     buttons,
-    occupant: (site: string) =>
-      playing.get(site)?.id ?? Array.from(crowd).find(([, w]) => w.inside === site)?.[0],
+    occupants(site: string) {
+      const ids = new Set<string>();
+      const match = playing.get(site);
+      if (match?.id) ids.add(match.id);
+      if (match?.partner) ids.add(match.partner);
+      for (const [id, w] of crowd) if (w.inside === site) ids.add(id);
+      return ids;
+    },
     dispose: () => {
       visits.set(ctx, {
         classic,
