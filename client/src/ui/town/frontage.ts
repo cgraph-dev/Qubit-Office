@@ -1,4 +1,4 @@
-import { lanterns } from './regional';
+import { lanterns, roofLife } from './regional';
 import { meteor } from './incidents';
 import { streetLife } from './streetLife';
 import { gateway } from './clips';
@@ -17,7 +17,6 @@ export type StreetLayer = {
 export function frontage(id: string, cx: number, base: number, w: number, h: number): StreetLayer {
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
-  if (!['cave', 'dungeon', 'hospital'].includes(id)) h += Math.min(8, Math.round(h * 0.1));
   const sprite = document.createElement('canvas');
   const pad = 10;
   sprite.width = (w + 2 * pad) * 3;
@@ -100,7 +99,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.scale(1, m.a / m.d);
       c.drawImage(sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
-      if (id === 'station' || id === 'theatre') lanterns(c, id, t, night, w, h);
+      if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
+      roofLife(c, id, w, h, t);
       streetLife(c, id, t, w, h);
       if (lamp) {
         c.save();

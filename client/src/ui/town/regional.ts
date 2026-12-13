@@ -237,3 +237,136 @@ export function coachHouse(c: C) {
     }
   }
 }
+
+// Secondary streets share the landmarks' roof materials. Leave the centre
+// clear for the original clock, shop signs, moving doors and direction lights.
+export function neighbourhood(c: C, id: string) {
+  const ink = '#29243b', cream = '#fff0bd';
+  const bar = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  if (id === 'school') {
+    // Swept tile wings around the school bell and a vermilion timber gallery.
+    for (const x of [1, 69]) {
+      eaves(c, x, 12, 30, 24, 5);
+      bar(x + 2, 37, 26, 5, '#713443');
+      for (let j = 0; j < 6; j++) bar(x + 4 + 4 * j, 38, 2, 3, '#eab076');
+      for (const a of [x + 4, x + 26]) {
+        bar(a, 42, 3, 48, '#812e38');
+        bar(a, 42, 1, 45, '#ec6941');
+        bar(a, 86, 3, 3, '#d4a84e');
+      }
+      eaves(c, x + 1, 60, 28, 6, 2);
+    }
+    eaves(c, 34, 1, 32, 10, 4);
+  } else if (id === 'suburb' || id === 'homes') {
+    // Carved bargeboards and paired shutters. The gable follows the actual
+    // pitch of the two blue roof planes, with a second shadow below the trim.
+    if (id === 'suburb') {
+      for (let j = -44; j <= 44; j++) {
+        const y = 27 + Math.abs(j) * 0.44;
+        bar(50 + j, y, 1.15, 3.6, '#773b32');
+        bar(50 + j, y, 1.15, 1.4, cream);
+        if (j % 4 === 0) bar(50 + j, y + 1, 1.5, 2.4, '#eab969');
+      }
+      for (const x of [13, 66]) {
+        for (const u of [x - 3, x + 21]) {
+          bar(u, 48, 3, 14, '#27525b');
+          for (let j = 0; j < 5; j++) bar(u, 49 + j * 2.5, 2, 1, '#60bcb1');
+        }
+        bar(x - 4, 45, 29, 3, '#734333');
+        bar(x - 4, 45, 29, 1, cream);
+        for (let j = 0; j < 6; j++) bar(x - 1 + j * 4, 46, 2, 1.7, '#ecad6c');
+      }
+    } else {
+      for (const y of [24, 45, 66]) {
+        bar(5, y - 1, 90, 2.5, '#693637');
+        for (let i = 0; i < 22; i++) bar(7 + 4 * i, y, 2, 1.5, i % 2 ? '#f5cb88' : '#59ab9d');
+      }
+    }
+  } else if (id === 'cafe' || id === 'market') {
+    // Mansard dormers flank the cup. Iron scrollwork casts a shadow below
+    // the flower boxes and above the painted sign.
+    for (const x of [18, 82]) {
+      bar(x - 6, 10, 14, 11, '#1e193956');
+      bar(x - 6, 9, 12, 11, ink);
+      bar(x - 5, 10, 10, 9, '#e4b47d');
+      bar(x - 4, 10, 8, 8, '#364e63');
+      bar(x - 3, 11, 6, 5, '#a3c6d2');
+      bar(x, 11, 1, 6, ink);
+      for (let j = 0; j <= 7; j++) {
+        bar(x - j, 3 + j, 2 * j + 1, 1, ink);
+        if (j > 2) bar(x - j + 2, 3 + j, 2 * j - 3, 1, j % 2 ? '#53748a' : '#425470');
+      }
+      const left = x < 50 ? 8 : 54;
+      bar(left, 42, 37, 4, '#301b3977');
+      bar(left, 42, 37, 2, ink);
+      bar(left, 37, 37, 1, ink);
+      for (let j = 0; j < 10; j++) {
+        bar(left + 4 * j, 37, 1, 6, ink);
+        bar(left + 4 * j, 36, 1, 1, '#ffc264');
+        if (j < 9) bar(left + 1 + j * 4, 39, 3, 1, '#362e40');
+      }
+    }
+  } else if (['studio', 'cinema', 'cabaret', 'alley'].includes(id)) {
+    // Sandstone wind catchers with shaded vents and glazed turquoise cornices.
+    const tile = id === 'cabaret' ? '#933c79' : '#297886';
+    if (id === 'cinema') {
+      // A low copper half dome above the reel, clear of the marquee.
+      for (let j = 0; j < 17; j++) {
+        const half = Math.floor(Math.sqrt(1 - ((16 - j) / 16) ** 2) * 31);
+        bar(50 - half, 1 + j, half * 2, 1.15, ink);
+        if (half < 2) continue;
+        bar(51 - half, 1 + j, 2 * half - 2, 1.15, '#a4504a');
+        bar(51 - half, 1 + j, half, 1.15, '#db8156');
+        for (const f of [-0.75, -0.43, 0, 0.43, 0.75]) bar(50 + half * f, 1 + j, 1, 1.3, '#ffe397');
+      }
+      bar(16, 17, 68, 3, '#82454d');
+      bar(16, 17, 68, 1, '#ffc978');
+    }
+    if (id === 'alley') {
+      // An open shade pergola casts alternating strips across the terrace.
+      for (let i = 0; i < 10; i++) {
+        const u = 8 + i * 6;
+        bar(u + 3, 5, 3, 16, '#24183570');
+        bar(u, 3, 3, 16, '#7b3d3a');
+        bar(u, 3, 1, 16, '#ffc889');
+      }
+      for (const v of [3, 16]) bar(6, v, 59, 2, '#c16e46');
+    }
+    const towers = id === 'alley' ? [76] : id === 'studio' ? [8] : [8, 76];
+    for (const x of towers) {
+      bar(x + 3, 8, 17, 15, '#1f132c88');
+      bar(x, 3, 16, 20, ink);
+      bar(x + 1, 4, 14, 17, '#e29762');
+      bar(x + 10, 4, 5, 17, '#99543f');
+      for (const u of [2, 5, 8, 12]) {
+        bar(x + u, 8, 2, 9, ink);
+        bar(x + u, 9, 0.7, 8, '#816352');
+      }
+      for (const y of [3, 18]) {
+        bar(x - 1, y - 1, 18, 4, ink);
+        bar(x - 1, y - 1, 18, 1, '#ffe29c');
+        for (let j = 0; j < 8; j++) bar(x + j * 2, y, 2, 2, j % 2 ? tile : cream);
+      }
+    }
+  }
+}
+
+export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if (id !== 'suburb' && id !== 'cafe') return;
+  c.save();
+  c.scale(w / 50, h / 50);
+  c.translate(id === 'cafe' ? -1 : -27, -96);
+  for (let i = 0; i < 6; i++) {
+    const age = (t / 2.5 + i / 6) % 1;
+    const dx = (id === 'cafe' ? (i % 3 - 1) * 4 : 0) + Math.sin(age * 7 + t) * 1.5 + age * 4;
+    c.fillStyle = id === 'cafe' ? '#fff4d8' : '#dfe9ff';
+    c.globalAlpha = (1 - age) * 0.64;
+    c.beginPath();
+    c.ellipse(dx, -13 * age, 1 + age * 2.6, 1.7 + age * 1.3, 0, 0, 2 * Math.PI);
+    c.fill();
+  }
+  c.restore();
+}

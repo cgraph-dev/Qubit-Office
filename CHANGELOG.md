@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Escola com telhados curvos e lanternas, entalhes no subúrbio, sacadas de ferro no café e no mercado e novos telhados no leste. A altura das fachadas respeita as entradas vizinhas.
 - O degelo, o início das dunas e as árvores seguem o mesmo relevo dentro e fora da cidade. Bordos, bétulas e palmeiras acompanham o vento. A pedra das calçadas muda gradualmente entre os bairros.
 - Salas criadas, reservas de mesas e notas salvas aparecem nas outras abas do mesmo perfil. Uma edição que não foi salva fica protegida contra atualizações de outra aba.
 - Farol sobre rochas com facho giratório e espuma, portão com lanternas no bosque, refúgio de montanha e mosaicos na ilha. Na garagem, o impacto da demonstração não deforma mais o telhado nem as portas.

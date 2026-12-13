@@ -1,7 +1,7 @@
 import { beacon } from './beacon';
 import { trailGate } from './regional';
 import { dryCoast, regionalTree, snowfield, paving } from './biomes';
-import { groundPitch } from './projection';
+import { facadeHeight, groundPitch } from './projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
@@ -738,7 +738,7 @@ export function coast(
             }
           },
         });
-      layers.push(frontage(id, x, y, w, h));
+      layers.push(frontage(id, x, y, w, facadeHeight(id, doors)));
       // Buildings shade a rectangular footprint, with a short cast shadow
       // on the east edge. Keep steps and the pedestrian approach centred.
       if (!['cave', 'dungeon', 'zoo'].includes(id)) {
