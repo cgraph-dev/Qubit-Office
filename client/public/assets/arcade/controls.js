@@ -234,14 +234,14 @@ function charge(target) {
   }, 1000);
 }
 const notices = '.ui-toast,[data-sonner-toast],[data-radix-toast-root],[role=alert].toast';
-// Gallery cut-ins keep their own animation callbacks. Reuse a stage once
-// the previous arrival has landed, including after an early dismissal.
+// The gallery owns the cut-in, lightning and idle sparks. Its animation
+// callbacks survive disconnection, so reuse stages across notifications.
 const freeCutIns = [];
+let stageCount = 0;
 const activeNotices = new Map();
 function finishNotice(card) {
   const active = activeNotices.get(card);
   if (!active) return;
-  clearTimeout(active.timer);
   active.band.remove();
   const recycle = () => {
     active.node.remove();
@@ -249,51 +249,51 @@ function finishNotice(card) {
   };
   if (active.node.open) recycle();
   else setTimeout(recycle, 700);
-  card.style.paddingTop = active.padding;
   card.style.position = active.position;
   activeNotices.delete(card);
 }
-function announce(target) {
-  if (!canPlay(target)) return;
-  // The host can slide, resize or be displaced by a second notification.
-  // Keep the upstream cut-in attached to the *moving* card, with its own
-  // space above the live message. Nothing here duplicates the accessible text.
-  const sakuga = target.localName === 'sakuga-toast';
-  const card = sakuga ? target.shadowRoot?.querySelector('.toast') : target;
-  if (!card || !card.offsetWidth) return;
-  finishNotice(card);
-  const position = card.style.position, padding = card.style.paddingTop;
-  const css = getComputedStyle(card);
-  if (css.position === 'static') card.style.position = 'relative';
-  card.style.paddingTop = (parseFloat(css.paddingTop) + 42) + 'px';
+function announce(card) {
+  if (!canPlay(card) || !card.offsetWidth || !customElements.get('aura-toast')) return;
+  const current = activeNotices.get(card);
+  if (current) {
+    if (current.node.open) current.node.arrive('');
+    return;
+  }
+  // The upstream frame loop retains created instances even after removal.
+  // Never accumulate stages during a flood of short-lived notifications.
+  if (!freeCutIns.length && stageCount >= 8) return;
+  if (!freeCutIns.length) stageCount++;
+  const position = card.style.position;
+  if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
   const band = document.createElement('span');
   band.dataset.arcadeFx = '';
   band.setAttribute('aria-hidden', 'true');
   band.inert = true;
-  band.style.cssText = 'position:absolute;inset:0 0 auto;height:42px;display:block;overflow:hidden;pointer-events:none;contain:strict;background:linear-gradient(105deg,#231737,#6b3564)';
+  band.style.cssText = 'position:absolute;inset:0;display:block;border-radius:inherit;overflow:clip;overflow-clip-margin:4px;pointer-events:none;z-index:0';
   const node = freeCutIns.pop() ?? document.createElement('aura-toast');
   node.dataset.arcadeFx = '';
   band.append(node);
   card.append(band);
-  activeNotices.set(card, { band, node, padding, position, timer: setTimeout(() => finishNotice(card), 1100) });
-  if (!node.shadowRoot) return;
-  if (node.shadowRoot.querySelector('[data-fit]')) {
-    node._layout?.();
-    node.arrive('');
-    return;
+  activeNotices.set(card, { band, node, position });
+  if (!node.shadowRoot.querySelector('[data-fit]')) {
+    // Leave room inside the FX canvas for bolts above the top edge.
+    // The accessible card and its buttons retain their original bounds.
+    const style = document.createElement('style');
+    style.dataset.fit = '';
+    style.textContent = common + `
+      :host(aura-toast){position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+      .nm{top:-10px;height:calc(100% + 10px)!important}
+      /* The gallery flame bar paints a solid white seam on a compact card.
+         Hide only its own layer. The separate bolt canvas stays live. */
+      .nm > canvas:first-of-type{display:none!important}
+      .nm .cutin{top:calc(50% - 33px)!important;border:0!important}
+      /* The bolt anchors are 6px from opposite corners of the gallery slot.
+         A 12px slot makes them meet along the card's upper edge. */
+      .nm .toast-slot{top:12px!important;left:0!important;height:12px!important;transform:none!important}
+      .nm .toast{box-sizing:border-box;width:100%;height:100%;min-height:0!important;padding:0!important;border:0!important}
+    `;
+    node.shadowRoot.append(style);
   }
-  const style = document.createElement('style');
-  style.dataset.fit = '';
-  style.textContent = common + `
-    :host(aura-toast){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important}
-    .nm .cutin{inset:0 -4%!important;height:100%!important;box-sizing:border-box;rotate:7deg}
-    /* The upstream lettering has a 70px stage. Centre its origin even
-       while its translation and squash keyframes are active. */
-    .nm .sfx-pop{scale:.39;top:50%!important;left:74%!important;transform-origin:center!important}
-    .nm .cutin svg{width:100%!important;height:100%!important}
-    .nm .toast-slot{top:0!important;transform:translateX(-50%)!important}
-  `;
-  node.shadowRoot.append(style);
   node._layout?.();
   node.arrive('');
 }
@@ -308,6 +308,11 @@ function scan(el) {
 }
 new MutationObserver((records) => {
   if (loading && !slot.isConnected) stopLoading();
+  if (activeNotices.size && records.some((item) => item.removedNodes.length)) {
+    for (const [card, { band }] of activeNotices) {
+      if (!band.isConnected) finishNotice(card);
+    }
+  }
   for (const item of records) {
     const nodes = item.addedNodes;
     for (let i = 0; i < nodes.length; i++) scan(nodes[i]);

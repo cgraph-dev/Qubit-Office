@@ -1201,7 +1201,6 @@ export const FR: Readonly<Record<string, string>> = {
   // client/src/ui/toasts.ts
   "Mostrar no escritório": "Afficher dans le bureau",
   "Responder": "Répondre",
-  "Responder pelo escritório (aprovar, recusar ou responder a pergunta)": "Répondre depuis le bureau (valider, refuser ou répondre à la question)",
   "Fechar aviso": "Fermer l'alerte",
 
   // client/src/ui/topbar.ts

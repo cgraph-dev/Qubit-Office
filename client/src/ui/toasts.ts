@@ -4,7 +4,7 @@ import { createAvatar } from './avatar';
 import type { UiComponent, UiContext } from './context';
 import { h, iconButton, prefersReducedMotion, setHidden, setText } from './dom';
 import { ICONS } from './icons';
-import { focusPermission } from './permission';
+import { codexHookExpired, focusPermission } from './permission';
 import { tr } from '../../../shared/i18n';
 
 const MAX_VISIBLE = 4;
@@ -17,8 +17,6 @@ interface Toast {
   notice: Notice;
   el: HTMLElement;
   count: HTMLElement;
-  /** "Responder" (alertas de quem tem pedido de permissão para responder pelo escritório). */
-  answer?: HTMLButtonElement;
   repeats: number;
   timer: ReturnType<typeof setTimeout> | null;
   remaining: number;
@@ -76,8 +74,6 @@ export class Toasts implements UiComponent {
       if (t.notice.level !== 'alert' || !t.notice.agentId) continue;
       const a = this.ctx.agent(t.notice.agentId);
       if (!a || a.status !== 'waiting') this.dismiss(t);
-      // O pedido pode chegar (pelo hook) depois do aviso: o atalho aparece quando ele existe.
-      else if (t.answer) setHidden(t.answer, !a.permission);
     }
   }
 
@@ -99,8 +95,23 @@ export class Toasts implements UiComponent {
     const toast: Toast = { key, notice: n, el, count, repeats: 1, timer: null, remaining: 0, startedAt: 0 };
     if (n.level === 'alert' && n.agentId) {
       const id = n.agentId;
-      toast.answer = h('button', { class: 'ui-toast__answer', type: 'button', text: tr('Responder'), title: tr('Responder pelo escritório (aprovar, recusar ou responder a pergunta)'), hidden: !agent?.permission, on: { click: () => focusPermission(this.ctx, id) } });
-      el.append(toast.answer);
+      // O hook pode chegar depois do alerta ou devolver a decisão ao terminal.
+      // Mantenha a ação e o texto estáveis. Consulte o pedido atual só no clique.
+      el.append(h('button', {
+        class: 'ui-toast__answer',
+        type: 'button',
+        text: tr('Abrir'),
+        title: tr('Abrir agente'),
+        on: { click: () => {
+          const current = this.ctx.agent(id);
+          if (current?.status !== 'waiting') return this.dismiss(toast);
+          if (current.permission && !codexHookExpired(current.permission, this.ctx.now())) {
+            focusPermission(this.ctx, id);
+          } else {
+            this.ctx.select({ type: 'agent', id }, { focus: true });
+          }
+        } },
+      }));
     }
     el.append(iconButton(ICONS.close, tr('Fechar aviso'), () => this.dismiss(toast), 'ui-icon-btn--sm ui-toast__close'));
     // Pausa o tempo de vida com o mouse em cima.

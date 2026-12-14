@@ -552,8 +552,15 @@ body .city-flare {
 .ui-root .ui-toasts::-webkit-scrollbar { display:none }
 .ui-root .ui-toast {
   flex-shrink:0;
+  overflow:visible;
   transform-origin:center;
   isolation:isolate;
+}
+/* Keep the message and actions above the gallery animation. */
+.ui-root .ui-toast > button {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px #10071e, 0 0 4px #10071e;
 }
 .ui-root .ui-toast__text { overflow-wrap:anywhere }
 .ui-root .ui-toast__answer, .ui-root .ui-toast__close { flex:none }
