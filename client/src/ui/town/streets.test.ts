@@ -292,3 +292,12 @@ it('separates the plaza entrance, crossing and bench seats from the through walk
       if (path[i] > 1120 && path[i] < 1368) expect(path[i + 1]).toBe(1208);
   }
 });
+
+it('reserves only the occupied half of the observer bench and leaves the other side for a guest', () => {
+  const bench = [80, 120] as const;
+  const observer = {bench, side: 1};
+  const guest = chooseBench([bench], [], observer, 0)!;
+  expect(guest).toEqual({bench, side: -1});
+  expect(chooseBench([bench], [guest], observer, 0)).toBeUndefined();
+  expect(chooseBench([bench], [guest], undefined, 0)).toEqual(observer);
+});

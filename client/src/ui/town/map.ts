@@ -135,7 +135,7 @@ const classicPlaza = [
 export function chooseBench(
   benches: readonly Bench[],
   reserved: readonly Reservation[],
-  visitor: Bench | undefined,
+  visitor: Bench | Reservation | undefined,
   start: number,
 ): Reservation | undefined {
   let vacant: Reservation | undefined;
@@ -143,6 +143,7 @@ export function chooseBench(
     const bench = benches[(start + i) % benches.length];
     if (bench === visitor) continue;
     const here = reserved.filter((r) => r.bench === bench);
+    if (visitor && 'bench' in visitor && visitor.bench === bench) here.push(visitor);
     if (here.length === 1) return { bench, side: -here[0].side };
     if (!here.length) vacant ??= { bench, side: -1 };
   }
@@ -168,7 +169,7 @@ const visits = new WeakMap<
     x: number;
     y: number;
     dir: Dir;
-    seat?: readonly [number, number];
+    seat?: Reservation;
   }
 >();
 export function cityMap(
@@ -786,16 +787,23 @@ export function cityMap(
     const rect = world.getBoundingClientRect();
     cityPulse(canvas, rect.left + x * scale, rect.top + y * groundY);
   }
-  function go(x: number, y: number) {
+  // A route may be empty both when already there and when disconnected.
+  // Keep the current stride and reservation intact on an unreachable click.
+  function walkTo(p: ReturnType<typeof walker>, x: number, y: number, radius: number) {
+    const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), radius);
+    if (!stop) return;
+    const a = p.route[0] ?? p.x, b = p.route[1] ?? p.y;
+    const path = directions(a, b, stop.x * 8, stop.y * 8);
+    if (!path.length && (a !== stop.x * 8 || b !== stop.y * 8)) return;
+    return p.route.length ? [a, b, ...path] : path;
+  }
+  function go(x: number, y: number, reservation?: Reservation) {
+    const path = walkTo(me, x, y, reservation ? 2 : 18);
+    if (!path) return;
     follow.value = '';
-    seat = undefined;
-    const p = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), 18);
-    if (!p) return;
-    const a = me.route[0] ?? me.x,
-      b = me.route[1] ?? me.y;
-    const path = directions(a, b, p.x * 8, p.y * 8);
     browsing = false;
-    me.route = [a, b, ...path];
+    seat = reservation;
+    me.route = path;
     if (path.length) {
       ctx.citySound?.('waypoint');
       pulseAt(path[path.length - 2], path[path.length - 1]);
@@ -858,9 +866,11 @@ export function cityMap(
       if (e.target !== canvas) return;
       const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
       if (bench) {
-        if (Array.from(crowd.values()).some((p) => p.reservation?.bench === bench)) return;
-        go(...(bench as readonly [number, number]));
-        seat = bench;
+        const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
+        const open = chooseBench([bench], held, undefined, 0);
+        if (!open) return;
+        if (!held.some(r => r.bench === bench)) open.side = x > bench[0] ? 1 : -1;
+        go(bench[0], bench[1], open);
         return;
       }
       go(x, y);
@@ -1055,18 +1065,24 @@ export function cityMap(
   if (finder) settings.setAttribute('aria-keyshortcuts', '/');
   if (finder) buttons.forEach(b => b.addEventListener('click', () => finder.remember(b.dataset.place!)));
   function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
-    const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
-    const spot = chooseBench(seats, reserved, seat, (p.seed + p.visits) >>> 0);
-    if (!spot) return false;
-    const [x, y] = spot.bench;
-    const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8));
-    if (!stop) return false;
-    const ax = p.route[0] ?? p.x,
-      ay = p.route[1] ?? p.y;
-    const path = directions(ax, ay, stop.x * 8, stop.y * 8);
-    if (!path.length && (ax !== stop.x * 8 || ay !== stop.y * 8)) return false;
+    const reserved = Array.from(crowd.values()).flatMap(w => w === p ? [] : w.reservation ?? []);
+    const start = (p.seed + p.visits) >>> 0;
+    let options = seats;
+    let spot: Reservation | undefined;
+    let path: number[] | undefined;
+    // Try nearby alternatives when a path is severed. Bound route searches
+    // per frame even if an entire district is cut off.
+    for (let attempt = 0; attempt < 4 && options.length; attempt++) {
+      spot = chooseBench(options, reserved, seat, start);
+      if (!spot) break;
+      path = walkTo(p, spot.bench[0], spot.bench[1], 2);
+      if (path) break;
+      const blocked = spot.bench;
+      options = options.filter(b => b !== blocked);
+    }
+    if (!spot || !path) return false;
     p.reservation = spot;
-    p.route = p.route.length ? [ax, ay, ...path] : path;
+    p.route = path;
     p.destination = '';
     p.visits++;
     return true;
@@ -1089,14 +1105,12 @@ export function cityMap(
     const guest = crowd.get(guestId)!;
     const taken = new Set(Array.from(crowd.values(), w => w.reservation?.bench));
     const distance = ([x,y]: Bench) => Math.hypot(host.x-x,host.y-y) + Math.hypot(guest.x-x,guest.y-y);
-    const candidates = benches.filter(b => b !== seat && !taken.has(b) && !stopBenches.includes(b))
+    const candidates = benches.filter(b => b !== seat?.bench && !taken.has(b) && !stopBenches.includes(b))
       .sort((a,b) => distance(a)-distance(b));
     for (const bench of candidates.slice(0,4)) {
-      const stop = network.nearestWalkable(Math.round(bench[0]/8),Math.round(bench[1]/8));
-      if (!stop) continue;
-      const path = (p: typeof host) => directions(p.x,p.y,stop.x*8,stop.y*8);
-      const a = path(host), b = path(guest);
-      if (!a.length || !b.length) continue;
+      const a = walkTo(host, bench[0], bench[1], 2);
+      const b = walkTo(guest, bench[0], bench[1], 2);
+      if (!a || !b) continue;
       host.route = a;
       guest.route = b;
       host.reservation = {bench,side:-1};
@@ -1745,23 +1759,23 @@ export function cityMap(
       }
       if (!draw) continue;
       const a = idle.get(id);
-      const spot = p.seated ? p.reservation : undefined;
-      const resting = p === me && !p.route.length ? seat : spot?.bench;
+      const spot = p === me && !p.route.length ? seat : p.seated ? p.reservation : undefined;
+      const resting = spot?.bench;
       const chatting =
         spot &&
         Array.from(crowd.entries()).find(
           ([,other]) => other !== p && other.seated && other.reservation?.bench === spot.bench,
         );
       const watching = resting && birdSeat(resting);
-      if (watching && (!chatting || spot.side < 0))
+      if (watching && (p === me || (seat?.bench !== resting && (!chatting || spot.side < 0))))
         sparrows(
           c,
-          resting === seat ? clock : clock - Math.min(p.satAt, chatting ? chatting[1].satAt : p.satAt),
+          p === me ? clock : clock - Math.min(p.satAt, chatting ? chatting[1].satAt : p.satAt),
           resting[0],
           resting[1],
         );
       const elapsed = chatting ? clock - Math.max(p.satAt, chatting[1].satAt) : 0;
-      const speaking = chatting && spot.side === speaker(elapsed % 10);
+      const speaking = chatting && p !== me && spot.side === speaker(elapsed % 10);
       const age = clock - p.entered;
       if (outing && !quiet.checked && !p.exiting && !p.retreat && guardianSite(p.outside) && age >= 1.6 && age <= 6.2) {
         if (age >= 2.8) {

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O visitante pode sentar ao lado de um agente. Uma rota interrompida mantém a reserva anterior, e os agentes procuram outro banco se o primeiro estiver inacessível.
 - Salas de convivência mostram até quatro visitantes em espera e preservam a ordem de chegada. Colegas conversam em balões e levam a xícara até a pia.
 - No café, visitantes esperam em corredores separados antes da saída. Uma encomenda já entregue não reaparece no caminho de volta. Nas entradas com escada, mudar de destino mantém o agente no mesmo degrau.
 - A tecla / abre a busca no mapa principal. Ao entrar num local com vários visitantes, a cena dá preferência ao agente acompanhado.
