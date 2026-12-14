@@ -348,6 +348,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Mapa completo": "Mapa completo",
   "Rua da sede": "Calle de la sede",
   "Ver a apresentação": "Ver la presentación",
+  "Configurações do mapa": "Ajustes del mapa",
   "Destinos": "Destinos",
   "Cidade portuária": "Ciudad portuaria",
   "Distrito da luz vermelha": "Barrio rojo",

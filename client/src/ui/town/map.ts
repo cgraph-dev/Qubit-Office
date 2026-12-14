@@ -1,3 +1,5 @@
+import { ICONS } from '../icons';
+import { iconButton } from '../dom';
 import { arrivalSlots, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
@@ -202,7 +204,7 @@ export function cityMap(
                 : !classic && id === 'depot'
                   ? { x: 320, y: 1150, w: 636, h: 432 }
                   : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 };
-        const viewH = map.clientHeight - tools.offsetHeight - 6;
+        const viewH = map.clientHeight;
         if (viewH > 0 && map.clientWidth > 0) {
           const fit = Math.min(map.clientWidth / extentW, viewH / (extentH * pitch));
           zoom = Math.max(
@@ -220,7 +222,22 @@ export function cityMap(
   });
   const tools = document.createElement('div');
   tools.className = 'town-tools';
+  tools.popover = 'auto';
+  const label = tr('Configurações do mapa');
+  tools.setAttribute('role', 'group');
+  tools.setAttribute('aria-label', label);
+  const settings = iconButton(ICONS.settings, label, () => {}, 'town-settings');
+  settings.popoverTargetElement = tools;
+  parent.querySelector('header')!.append(settings);
   map.append(tools);
+  function anchorTools() {
+    const rect = settings.getBoundingClientRect();
+    tools.style.top = rect.bottom + 7 + 'px';
+    tools.style.right = Math.max(8, innerWidth - rect.right) + 'px';
+    tools.style.maxHeight = Math.max(80, innerHeight - rect.bottom - 18) + 'px';
+  }
+  tools.addEventListener('beforetoggle', anchorTools);
+  tools.addEventListener('wheel', (e) => e.stopPropagation());
   cityControls(tools, quiet);
   function control(label: string, run: () => void) {
     const b = document.createElement('button');
@@ -245,7 +262,7 @@ export function cityMap(
     captionFrame = 0;
     if (!world.classList.contains('labels')) return;
     const bounds = map.getBoundingClientRect();
-    const bottom = tools.getBoundingClientRect().top;
+    const bottom = bounds.bottom;
     const accepted: DOMRect[] = [];
     const captions = buttons.map((b) => ({
       b,
@@ -280,20 +297,13 @@ export function cityMap(
   const top = classic ? 0 : margin.north * 2;
   const extentW = width + left * 2;
   const extentH = height + top + (classic ? 0 : margin.south * 2);
-  let frameTower = !classic && !saved;
   function camera() {
     queueCaptions();
     dirty = true;
     const w = map.clientWidth,
-      h = map.clientHeight - tools.offsetHeight - 6;
+      h = map.clientHeight;
     if (w <= 0 || h <= 0) return;
     const fitScale = Math.min(w / extentW, h / (extentH * pitch));
-    if (frameTower) {
-      frameTower = false;
-      zoom = Math.min(48, Math.max(1, 2.4 / fitScale));
-      cx = homeX;
-      cy = homeY - Math.min(lots.tower[3] / 4, h / (6 * zoom * fitScale));
-    }
     scale = fitScale * zoom;
     groundY = scale * pitch;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
@@ -342,13 +352,14 @@ export function cityMap(
     cy = py + ((cy - py) * old) / zoom;
     camera();
   }
-  control('−', () => magnify(1 / 1.5));
-  control('+', () => magnify(1.5));
-  control(tr('Visão geral'), () => {
+  function overview() {
     follow.value = '';
     zoom = 1;
     camera();
-  });
+  }
+  control('−', () => magnify(1 / 1.5)).setAttribute('aria-label', tr('Afastar (−)'));
+  control('+', () => magnify(1.5)).setAttribute('aria-label', tr('Aproximar (+)'));
+  control(tr('Visão geral'), overview);
   function focusAt(x: number, y: number) {
     follow.value = '';
     cx = x;
@@ -504,7 +515,7 @@ export function cityMap(
       follow.value = '';
       [cx, cy] = ridgeBenches[1];
       const w = map.clientWidth,
-        h = map.clientHeight - tools.offsetHeight - 6;
+        h = map.clientHeight;
       if (w <= 0 || h <= 0) return;
       zoom = Math.min(
         48,
@@ -513,13 +524,10 @@ export function cityMap(
       camera();
     }).dataset.ridge = '';
   const ro = new ResizeObserver(() => {
-    // The toolbar wraps independently of the viewport when the drawer opens.
-    if (tools.offsetHeight)
-      parent.closest<HTMLElement>('.ui-root')?.style.setProperty('--town-tools-height', tools.offsetHeight + 'px');
+    if (tools.matches(':popover-open')) anchorTools();
     camera();
   });
   ro.observe(map);
-  ro.observe(tools);
   map.onwheel = (e) => {
     e.preventDefault();
     if (!e.deltaY) return;
@@ -772,12 +780,18 @@ export function cityMap(
     for (const event of ['pointerdown', 'wheel', 'keydown', 'change', 'click'])
       map.addEventListener(event, interrupt, true);
   }
+  ctx.setMapCamera?.((action) => {
+    if (map.hidden) return;
+    touring = false;
+    tour?.setAttribute('aria-pressed', 'false');
+    if (action === 'overview') overview();
+    else magnify(action === 'zoomIn' ? 1.5 : 1 / 1.5);
+  });
   function showDistrict(id: string) {
     const [x, y, w, h] = lots[id];
     const a = map.clientWidth,
-      b = map.clientHeight - tools.offsetHeight - 6;
+      b = map.clientHeight;
     if (a <= 0 || b <= 0) return;
-    frameTower = false;
     const fit = Math.min(a / extentW, b / (extentH * pitch));
     zoom = Math.max(1, Math.min(48, a / (w + 120) / fit, b / (h + 104) / fit, 3.8 / fit));
     cx = x;
@@ -1565,7 +1579,8 @@ export function cityMap(
       cancelAnimationFrame(wheel);
       cancelAnimationFrame(captionFrame);
       ro.disconnect();
-      parent.closest<HTMLElement>('.ui-root')?.style.removeProperty('--town-tools-height');
+      settings.remove();
+      ctx.setMapCamera?.();
       parent.removeEventListener('keydown', key);
     },
   };

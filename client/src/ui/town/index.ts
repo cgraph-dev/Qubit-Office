@@ -551,6 +551,7 @@ function openHarbor(ctx: UiContext) {
   };
   dialog.onkeydown = (e) => {
     e.stopPropagation();
+    if (e.key === 'Escape' && map.querySelector(':popover-open')) return;
     if (e.key === 'Escape' && !map.hidden) {
       dialog.close();
       return;

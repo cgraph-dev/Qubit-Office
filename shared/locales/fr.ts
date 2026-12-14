@@ -348,6 +348,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Mapa completo": "Carte complète",
   "Rua da sede": "Rue du siège",
   "Ver a apresentação": "Voir la présentation",
+  "Configurações do mapa": "Paramètres de la carte",
   "Destinos": "Destinations",
   "Cidade portuária": "Ville portuaire",
   "Distrito da luz vermelha": "Quartier rouge",

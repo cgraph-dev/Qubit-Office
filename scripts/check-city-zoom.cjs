@@ -37,7 +37,28 @@ const assert = require('node:assert/strict');
       [844, 390],
     ]) {
       await page.setViewportSize({ width, height });
-      await map.locator('.town-tools button').nth(2).click();
+      await page.waitForTimeout(500);
+      const menu = page.locator('.town-settings');
+      const tools = map.locator('.town-tools');
+      assert.equal(await tools.isVisible(), false);
+      const full = await map.boundingBox();
+      assert.equal(full.y + full.height, height);
+      await menu.click();
+      await tools.locator('button').nth(2).click();
+      assert.deepEqual(await map.boundingBox(), full);
+      await page.keyboard.press('Escape');
+      assert.equal(await tools.isVisible(), false);
+      const feed = page.locator('.ui-feed__title');
+      const toggle = page.locator('.ui-feed [aria-expanded]').first();
+      if (await toggle.getAttribute('aria-expanded') === 'true') await feed.click();
+      await feed.click();
+      await page.waitForSelector('.ui-root.has-feed');
+      assert.deepEqual(await map.boundingBox(), full);
+      await feed.click();
+      await page.waitForSelector('.ui-root:not(.has-feed)');
+      await page.waitForTimeout(380);
+      assert(await feed.isVisible());
+      assert.deepEqual(await map.boundingBox(), full);
       // A canvas with a working overlay but no terrain must fail too. Sample
       // the actual overview, after its first paint, at all three viewport sizes.
       await page.waitForFunction(() => {

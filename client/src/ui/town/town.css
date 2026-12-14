@@ -252,16 +252,6 @@
   color: #231c21;
   background: #ffdc88;
 }
-.town-tools {
-  position: absolute;
-  bottom: 8px;
-  right: 10px;
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: #111b2cef;
-}
 .town-tools button {
   min-width: 36px;
   font-weight: bold;
@@ -283,10 +273,6 @@
   padding: 4px;
 }
 @media (max-width: 500px) {
-  .town-tools {
-    right: 4px;
-    gap: 2px;
-  }
   .town-tools button {
     min-width: 27px;
   }
@@ -303,15 +289,6 @@
 }
 .town.subway section button {
   flex: 1 1 125px;
-}
-.town-tools {
-  max-width: calc(100% - 8px);
-  flex-wrap: wrap;
-  justify-content: center;
-  bottom: 2px;
-  right: 50%;
-  transform: translateX(50%);
-  width: max-content;
 }
 .town-terrain.close-up button[data-place='tower']:not(:hover, :focus-visible) span {
   opacity: 0;
@@ -417,7 +394,7 @@
 }
 .ui-root > .town.overview[open] {
   position: fixed;
-  inset: var(--free-top) var(--free-right) var(--free-bottom) var(--free-left);
+  inset: var(--top-h) var(--free-right) 0 var(--free-left);
   width: auto;
   height: auto;
   z-index: 10;
@@ -427,18 +404,6 @@
   display: none;
 }
 @container (max-width:600px) {
-  .town-tools {
-    right: 50%;
-    gap: 2px;
-    max-width: calc(100% - 6px);
-  }
-  .town-tools button,
-  .town-tools select {
-    min-width: 24px;
-    padding: 4px;
-    font-size: 11px;
-    max-width: 30cqw;
-  }
   .town-help {
     display: none;
   }
@@ -468,9 +433,6 @@
 .town.overview .town-help {
   display: none;
 }
-.town.overview .town-tools {
-  bottom: 3px;
-}
 .town.overview header {
   padding: 2px 8px;
 }
@@ -491,13 +453,10 @@
   background: #ffd47d;
   color: #232636;
 }
-/* The desktop feed can be much taller than the free corner alongside
-   it. Measure from the city edge so a stack never straddles the toolbar. */
+/* The map paints to the window edge. Activity is an optional overlay. */
 .ui-root:has(> .town.overview[open]) .ui-toasts {
-  --town-clearance: calc(var(--free-bottom) + var(--town-tools-height, 96px) + 22px);
-  bottom: var(--town-clearance);
   max-width: calc(100vw - 16px);
-  max-height: min(392px, max(124px, 100dvh - var(--town-clearance) - var(--free-top)));
+  max-height: min(392px, 100dvh - var(--toast-bottom, 12px) - var(--free-top) - 48px);
 }
 .town-terrain canvas {
   background: transparent;
@@ -663,7 +622,28 @@
   background: #ffd159;
   clip-path:polygon(0 100%,0 40%,24% 40%,24% 69%,35% 69%,35% 13%,50% 0,65% 13%,65% 54%,76% 54%,76% 29%,100% 29%,100% 100%);
 }
-.ui-root .town.overview .town-tools {
+.town.scene .town-settings, .town .town-tools:not(:popover-open) {
+  display: none;
+}
+.ui-root .town.overview .town-settings {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px;
+  min-width: 32px;
+}
+.ui-root .town.overview .town-tools:popover-open {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(328px, 100vw - 16px);
+  box-sizing: border-box;
+  gap: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
   background:#281b38;
   border:2px solid var(--ink);
   box-shadow:var(--frame);
@@ -685,8 +665,21 @@
   border-radius:4px;
   box-shadow:0 0 6px #aeeaff88;
 }
+.town .town-tools > :is(button,select) {
+  grid-column: span 2;
+  min-height: 34px;
+  max-width: none;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.town .town-tools > button:nth-of-type(-n+2) {
+  grid-column: span 1;
+}
+.town .town-tools > select:first-of-type {
+  grid-column: 1 / -1;
+}
 .town-tools .town-follow {
-  max-width:9em;
   color:#b5ffe7;
   border-color:#4f9e96;
 }
@@ -832,4 +825,11 @@
   flex: 1 1 0;
   touch-action: none;
   image-rendering: pixelated;
+}
+
+/* In landscape the island dock sits behind a full-width collapsed feed. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ui-root:not(.has-feed):has(> .town.overview[open]) .ui-feed {
+    max-width: 42vw;
+  }
 }

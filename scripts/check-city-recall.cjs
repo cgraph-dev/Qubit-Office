@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
       'http://127.0.0.1:4747/' +
         (live ? '?city=1' : '?mock=1&city=demo&speed=0.001&sessions=24&seed=2&hora=13'),
     );
-    await p.locator('.town-follow').waitFor();
+    await p.locator('.town-follow').waitFor({ state: 'attached' });
     if (live) {
       const summary = await p.evaluate(async () => {
         const active = new Map();

@@ -46,6 +46,7 @@ const { chromium } = require('playwright-core');
         map = d.locator('.town-map'),
         sites = map.locator('button[data-place]');
       await map.waitFor();
+      if (await p.locator('.ui-root.has-feed').count()) await p.locator('.ui-feed__title').click();
       await p.locator('.ui-topbar').waitFor();
       const sidebar = p.locator('.ui-btn-sidebar');
       const opened = await sidebar.getAttribute('aria-pressed');
@@ -59,8 +60,12 @@ const { chromium } = require('playwright-core');
       await p.waitForTimeout(420);
       console.log(width, await map.boundingBox());
       assert.equal(await sites.count(), 49);
-      // The first frame centres HQ. Fit all lots before checking click targets.
+      const settings = async () => {
+        if (!(await map.locator('.town-tools').isVisible())) await d.locator('.town-settings').click();
+      };
+      await settings();
       await map.locator('.town-tools button').nth(2).click();
+      await p.keyboard.press('Escape');
       const directory = d.locator('.town-destinations');
       assert.equal(await directory.locator('option').count(), 50);
       await directory.selectOption('cave');
@@ -197,27 +202,35 @@ const { chromium } = require('playwright-core');
       if (width === 1440) {
         const transit = map.locator('select').first(),
           weather = map.locator('select').last();
+        await settings();
         await weather.selectOption('rain');
         await transit.selectOption('7');
         await p.locator('dialog.subway[open]').waitFor({ state: 'hidden', timeout: 5500 });
         await map.locator('[data-place=cave]').click();
         await d.locator('canvas[role=img]:visible').waitFor();
         await p.keyboard.press('Escape');
+        await settings();
         await weather.selectOption('snow');
+        await settings();
         await transit.selectOption('switch');
         await map.locator('[data-place=hotel]').click();
         await d.locator('.town-work').waitFor();
         await p.keyboard.press('Escape');
+        await settings();
         await transit.selectOption('switch');
         assert.deepEqual(png, []);
       }
+      await settings();
       await map.locator('.town-tools button').nth(1).click();
+      await p.keyboard.press('Escape');
       await p.keyboard.press('Tab');
       for (const place of ['football', 'court', 'marina', 'cave', 'farm', 'tower']) {
         await map.locator('[data-place=' + place + ']').focus();
         assert.deepEqual(await map.evaluate((el) => [el.scrollLeft, el.scrollTop]), [0, 0]);
       }
+      await settings();
       await map.locator('select').last().selectOption('snow');
+      await p.keyboard.press('Escape');
       const terrain = map.locator('.town-terrain');
       const camera = await terrain.boundingBox();
       await map.locator('[data-place=tower]').click();

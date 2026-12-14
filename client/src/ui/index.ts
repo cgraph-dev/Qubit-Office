@@ -78,6 +78,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   let skew = 0;
   const narrowMq = typeof matchMedia === 'function' ? matchMedia(NARROW_QUERY) : null;
   const phoneMq = typeof matchMedia === 'function' ? matchMedia(PHONE_QUERY) : null;
+  let mapCamera: UiContext['camera'] | undefined;
   const panels: Record<PanelName, boolean> = {
     sidebar: narrowMq?.matches ? false : prefs.sidebarOpen,
     feed: narrowMq?.matches ? false : prefs.feedOpen,
@@ -158,7 +159,11 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     focusSelection() {
       if (selection) ctx.select(selection, { focus: true });
     },
+    setMapCamera(camera) {
+      mapCamera = camera;
+    },
     camera(action) {
+      if (mapCamera) return mapCamera(action);
       if (inCity() && city) {
         if (action === 'overview') city.recenter();
         else city.zoomBy(action === 'zoomIn' ? 1.25 : 1 / 1.25);

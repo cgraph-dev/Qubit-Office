@@ -17,11 +17,13 @@ const assert = require('node:assert/strict');
         .map((o) => [o.value, o.textContent]),
     );
     console.log('idle candidates', (await follow.locator('option').count()) - 1);
+    await page.locator('.town-settings').click();
     for (const [id] of ids) {
       await follow.selectOption(id);
       await visit.selectOption('visit/tech');
     }
     await follow.selectOption('');
+    await page.keyboard.press('Escape');
     await page.evaluate(() => {
       const el = document.querySelector('[data-place=tech]');
       el.focus({ preventScroll: true });
