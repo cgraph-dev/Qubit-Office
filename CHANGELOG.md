@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Passeios automáticos pelo castelo, cemitério, cavernas e masmorra, com 26 cenários, enigmas em dupla ou a sós e lembranças da visita.
 - A cidade ganhou 32 novas rotinas automáticas com diálogos, incluindo o passeio pelos fósseis, a visita à enfermaria e o ensaio de câmera.
 - O teatro ganhou máscaras e cortinas, os prédios residenciais ganharam varal e trepadeiras e a câmera alinha os pisos em zoom inteiro.
 - Picapes, motos e limusines sinalizam nas curvas. O trânsito local forma fila atrás dos ônibus parados.
