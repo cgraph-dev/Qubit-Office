@@ -4,7 +4,7 @@ import { eastLots } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
 import { railCar } from './rollingStock';
-import { frontageStop } from './excursions';
+import { frontageStop, zooTour } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
@@ -434,7 +434,13 @@ let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
   const { tile, layers } = coast(doors, lanes, network);
   const paintCoast = groundTiles(tile);
-  layers.push({ y: 1156, paint: zooAnnex });
+  layers.push({
+    y: doors.zoo[1] * 2 - 1,
+    paint(c, t, _doors, _night, _drill, _visitors, age) {
+      const current = age === undefined ? undefined : zooTour(age);
+      zooAnnex(c, t, current?.index, current?.elapsed);
+    },
+  });
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
   for (const [x, y] of benches) {
     layers.push({ y, paint: (c) => seat(c, x, y) });

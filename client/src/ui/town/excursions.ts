@@ -1,3 +1,4 @@
+import { boardwalkX, bridgeY, overlooks } from './zooPath';
 import { eastThreshold } from './eastLots';
 import type { Dir, Pose, HeldItem } from '../../art';
 
@@ -369,10 +370,48 @@ const candleVisit = candleWalk * 2 + candlePause;
 function courtyardTime(site: string) {
   return (openAir.has(site) ? 9 : outdoorDuration(site)) + (promenades.get(site)?.duration ?? 0);
 }
+// Continue from the main zoo's feeding rail, across the pedestrian bridge.
+// The paths are also edges in the redirect graph, including each short spur.
+function westPoint(x: number, y: number): Point {
+  return [(x - 120) * 2, (y - 460) * 2];
+}
+const crossing = drivePath([[-62, -55], westPoint(boardwalkX, bridgeY)]);
+const westSpine = drivePath([westPoint(boardwalkX, bridgeY), westPoint(boardwalkX, overlooks[3][1])]);
+const stops = overlooks.map(([x, y]) => drivePath([westPoint(boardwalkX, y), westPoint(x, y)]));
+const feeding = 4;
+const westStart = 6.2 + promenades.get('zoo')!.walk + yards.zoo.seconds;
+const westDuration = (crossing.length + westSpine.length + stops.reduce((n, d) => n + d.length, 0)) * 2 /
+  walkingSpeed + feeding * stops.length;
+export function zooTour(age: number) {
+  let t = age - westStart;
+  if (t < 0 || t >= westDuration) return;
+  const cross = crossing.length / walkingSpeed;
+  if (t < cross) return { feet: position(crossing,t,false) };
+  t -= cross;
+  for (const [index, path] of stops.entries()) {
+    const start = (overlooks[index][1] - bridgeY) * 2 / walkingSpeed;
+    if (t < start) return { feet: position(westSpine,t,false) };
+    const walk = path.length / walkingSpeed;
+    if (t < start + walk) return { feet: position(path,t-start,false) };
+    if (t < start + walk + feeding) {
+      return { index, elapsed: t-start-walk, feet: { ...position(path,walk,false), pose:'raise_hand' as const, dir:'up' as const } };
+    }
+    if (t < start + walk * 2 + feeding) return { feet: position(path,t-start-walk-feeding,true) };
+    t -= walk * 2 + feeding;
+  }
+  t -= westSpine.length / walkingSpeed;
+  if (t < westSpine.length / walkingSpeed) return { feet: position(westSpine,t,true) };
+  return { feet: position(crossing,t-westSpine.length/walkingSpeed,true) };
+}
 export function visitLength(site: string) {
-  return courtyardTime(site) + (site === 'cemetery' ? candleVisit : 0);
+  return courtyardTime(site) + (site === 'cemetery' ? candleVisit : site === 'zoo' ? westDuration : 0);
 }
 export function gardenVisit(site: string, elapsed: number) {
+  if (site === 'zoo' && elapsed >= westStart) {
+    const tour = zooTour(elapsed);
+    if (tour) return tour.feet;
+    elapsed -= westDuration;
+  }
   if (site === 'cemetery' && elapsed >= courtyardTime(site)) {
     const t = elapsed - courtyardTime(site);
     if (t < candleWalk) return position(candlePath, t, false);
@@ -400,7 +439,7 @@ export function returnToGate(site: string, elapsed: number) {
   const here = gardenVisit(site, elapsed);
   if (!here || Math.hypot(here.x, here.y) < 1e-6) return;
   const segments = [walks.get(site), promenades.get(site)?.drive, entrances.get(site), drives.get(site),
-    site === 'cemetery' ? candlePath : undefined]
+    site === 'cemetery' ? candlePath : undefined, ...(site === 'zoo' ? [crossing, westSpine, ...stops] : [])]
     .flatMap((path) => path?.segments ?? []);
   const points: Point[] = [[here.x, here.y], [0, 0]];
   for (const {x,y,dx,dy} of segments) {

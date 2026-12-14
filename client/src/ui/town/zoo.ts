@@ -1,3 +1,5 @@
+import { zooWest, bridgeY, boardwalkX, overlooks } from './zooPath';
+export { zooWest } from './zooPath';
 import { tools } from './horticulture';
 import { tr } from '../../../../shared/i18n';
 import { appearanceFromSeed, characterSprite } from '../../art';
@@ -5,7 +7,7 @@ import type { AgentInfo } from '../../../../shared/types';
 
 // The western clearing is outside the pedestrian grid. It shares the main
 // gate's site ID, occupants and approach, without blocking the coast road.
-export const zooWest = { x: -84, y: 418, w: 80, h: 160 };
+
 export const zooActions = () => [
   tr('Alimentar pinguins'),
   tr('Ligar o chuveiro dos elefantes'),
@@ -240,37 +242,102 @@ function animals(c: C, id: number, t: number, progress: number) {
   }
 }
 
-let reserve: HTMLCanvasElement | undefined;
-let lastFrame = -1;
-export function zooAnnex(c: C, t: number) {
-  const m = c.getTransform();
-  if (
-    136 * m.a + m.e < 0 ||
-    zooWest.x * 2 * m.a + m.e > c.canvas.width ||
-    800 * m.d + m.f > c.canvas.height ||
-    1160 * m.d + m.f < 0
-  )
-    return;
-  if (!reserve) {
-    reserve = document.createElement('canvas');
-    reserve.width = 180;
-    reserve.height = 360;
+// Cache the foliage and the walk separately from the animated inhabitants.
+let westGround: HTMLCanvasElement | undefined;
+function westGarden() {
+  if (westGround) return westGround;
+  const tile = document.createElement('canvas');
+  tile.width = zooWest.w * 4;
+  tile.height = zooWest.h * 4;
+  const g = tile.getContext('2d')!;
+  g.scale(4,4);
+  g.translate(-zooWest.x, -zooWest.y);
+  const {box:r, oval, stroke} = tools(g);
+  g.lineCap='round';
+  g.lineJoin='round';
+  for (const [x,y] of overlooks) {
+    oval(x,y-17,40,26,'#284533');
+    oval(x,y-19,39,25,'#6a9347');
+    oval(x+28,y-7,14,18,'#699756');
   }
-  const frame = Math.floor(t * 8);
-  if (lastFrame !== frame) {
-    const g = reserve.getContext('2d')!;
-    for (let i = 0; i < 4; i++) {
-      g.save();
-      g.translate(0, i * 90);
-      animals(g, i, frame / 8, 0);
-      g.restore();
+  for(let i=0;i<148;i++){
+    const x=-84+(i*29)%80, y=395+(i*57)%184;
+    const a=overlooks[Math.floor((y-395)/48)];
+    if (x < -77 && y>553 || x > -19 && x < -7) continue;
+    if(Math.hypot((x-a[0])*.65,y-a[1]+18)>27) continue;
+    oval(x,y,4,3,'#294f42');
+    oval(x-.3,y-1.6,3.8,2.7,i%3?'#388046':'#677b39');
+    oval(x-.7,y-2.8,2.7,1.6,i%3?'#72a448':'#afbc53');
+    if(i%4===0) r(x,y-4,1.6,1.4,i%8?'#fff5b4':'#ffb194');
+  }
+  const route = 'M-13 416V576 '+overlooks.map(([x,y])=>'M-13 '+y+'H'+x).join(' ');
+  for(const [w,col] of [[12,ink],[11,'#926352'],[9,'#fed89c'],[8,'#ce9965']] as const) stroke(route,w,col);
+  for(let y=418;y<576;y+=3){
+    r(-17,y,8,.55,'#986053');
+    r(-17,y+.55,8,.4,'#ffdea2');
+    if ((y-418)%12===0) {
+      r(-9,y-3,2,4,ink); r(-9,y-3,2,1.5,ivory);
     }
-    lastFrame = frame;
   }
-  const { box: r, stroke } = tools(c);
+  for(const [x,y] of overlooks){
+    for(let i=x;i<-17;i+=3) r(i,y-4,.5,8,'#97694a');
+    for(const d of [-1,1]){
+      r(x+14*d-1,y-7,2,6,ink);
+      oval(x+14*d,y-7,2,2,gold);
+      r(x+14*d-1,y-8,1,1,ivory);
+    }
+  }
+  westGround=tile;
+  return tile;
+}
+export function zooAnnex(c: C, t: number, stop?:number, elapsed=0) {
+  const m=c.getTransform();
+  if (180*m.a+m.e<0 || zooWest.x*2*m.a+m.e>c.canvas.width ||
+      760*m.d+m.f>c.canvas.height || 1170*m.d+m.f<0) return;
+  const {box:r,stroke,oval}=tools(c);
   c.save();
-  c.scale(2, 2);
-  c.drawImage(reserve, zooWest.x, zooWest.y, zooWest.w, zooWest.h);
+  c.scale(2,2);
+  c.drawImage(westGarden(),zooWest.x,zooWest.y,zooWest.w,zooWest.h);
+  for(const [i,[x,y]] of overlooks.entries()){
+    c.save();
+    c.translate(x,y-21);
+    c.scale(.38,.39);
+    const rim=new Path2D('M-80 -8 Q-83 -36 -45 -37 Q30 -52 68 -28 Q99 -1 70 28 Q53 46 -18 40 Q-89 41 -80 -8Z');
+    c.lineWidth=9;c.strokeStyle='#263c37';c.stroke(rim);
+    c.lineWidth=5;c.strokeStyle=i===0?'#99bacc':'#b49462';c.stroke(rim);
+    c.clip(rim);
+    c.translate(-90,-45);
+    animals(c,i,t,i===stop?Math.min(1,elapsed/4):0);
+    c.restore();
+    for(let j=-4;j<=4;j++){
+      const u=x+j*5, v=y-4-j*j*.23;
+      r(u-2.6,v-3,5.3,1.6,'#53383b');
+      r(u-2.6,v-3,5.3,.5,'#ffdf97');
+      r(u-1,v-4,2,5,ink);
+      r(u-.5,v-3,1,3.5,'#bb7445');
+      r(u-1,v-4,2,1,'#ffcd85');
+    }
+    for (const d of [-1,1]) {
+      oval(x+28*d,y-12,4,3,'#31583b');
+      oval(x+28*d,y-14,3,2,i%2?'#84ae39':'#77ac64');
+      r(x+28*d,y-15,1.5,1.5,ivory);
+    }
+  }
+  // An elevated pedestrian deck spans the coast road. The cable runs to its north.
+  r(boardwalkX,bridgeY+4,74,7,'#16213665');
+  r(boardwalkX,bridgeY-6,77,13,ink);
+  for(let x=boardwalkX;x<64;x+=3){
+    r(x,bridgeY-5,2.8,10,'#c38c69');
+    r(x,bridgeY-5,.6,10,'#f3c894');
+  }
+  for(const y of [bridgeY-7,bridgeY+4]){
+    r(boardwalkX,y,77,1.5,ink);
+    r(boardwalkX,y,77,.6,'#e3b580');
+    for(let x=boardwalkX;x<64;x+=8) {
+      r(x-1,y-1,2,4,ink);
+      r(x-1,y-1,2,1,gold);
+    }
+  }
   for (const x of [-8, 57]) {
     r(x - 3, 407, 6, 26, ink);
     r(x - 2, 409, 4, 22, '#aaaa9e');
@@ -305,7 +372,7 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
     animals(c, i, t, i === selected && elapsed < 4 ? elapsed / 4 : 0);
     c.restore();
   }
-  const destX = selected % 2 ? 287 : 95;
+  const destX = selected < 0 ? 192 : selected % 2 ? 287 : 95;
   const walk = Math.min(1, elapsed / 0.7);
   const x = Math.round(192 + (destX - 192) * walk);
   const sprite = characterSprite({

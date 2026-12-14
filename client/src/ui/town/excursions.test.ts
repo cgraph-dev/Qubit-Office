@@ -1,3 +1,4 @@
+import { overlooks, bridgeY, boardwalkX } from './zooPath';
 import { memorial } from './sanctuary';
 import { expect, it } from 'vitest';
 import {
@@ -59,7 +60,7 @@ it('walks both ways between the public gate and the recessed building entrance',
   }
 });
 
-import { gardenVisit, staysOutside, visitLength, returnToGate } from './excursions';
+import { zooTour, gardenVisit, staysOutside, visitLength, returnToGate } from './excursions';
 import { collapse, guardPose } from './incidents';
 
 it('keeps walkers on both sides of each frontage and returns open air visitors without hiding', () => {
@@ -67,10 +68,16 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
     if (!hasExcursion(id)) continue;
     const len = visitLength(id);
     let prev = gardenVisit(id, 0)!;
-    for (let i = 1; i <= 200; i++) {
-      const pt = gardenVisit(id, (len * i) / 200)!;
+    for (let i = 1; i <= 600; i++) {
+      const pt = gardenVisit(id, (len * i) / 600)!;
       expect(Math.hypot(pt.x - prev.x, pt.y - prev.y), id).toBeLessThan(10);
-      if (id === 'cemetery' && pt.y > 0) {
+      if (id === 'zoo' && pt.x < -w / 2) {
+        const u=(x+pt.x)/2, v=(y+pt.y)/2;
+        const bridge = Math.abs(v-bridgeY)<1e-6 && u>=boardwalkX;
+        const spine = Math.abs(u-boardwalkX)<1e-6 && v>=bridgeY && v<=overlooks[3][1];
+        const branch = overlooks.some(([a,b])=>Math.abs(v-b)<1e-6 && u>=a && u<=boardwalkX);
+        expect(bridge || spine || branch, 'western habitat walk').toBe(true);
+      } else if (id === 'cemetery' && pt.y > 0) {
         // Only the central aisle leads from the gate to the southern candles.
         expect(x + pt.x).toBe(2 * memorial.x + memorial.w);
         expect(y + pt.y).toBeLessThanOrEqual(2 * (memorial.y + memorial.h - 10));
@@ -186,4 +193,16 @@ it('studies the western altar and activates the eastern one before walking throu
   expect(gardenVisit('dungeon', 4)).toMatchObject({ held: 'book', x: -52, y: -64 });
   expect(gardenVisit('dungeon', 10)).toMatchObject({ pose: 'raise_hand', x: 52, y: -64 });
   expect(gardenVisit('dungeon', visitLength('dungeon'))!.y).toBeCloseTo(-132);
+});
+
+it('reaches all four feeding rails on one automatic visit and returns via the bridge', () => {
+  const stops = new Set<number>();
+  for (let t=0;t<visitLength('zoo');t+=0.1) {
+    const stop=zooTour(t);
+    if(stop?.index === undefined) continue;
+    const [x,y]=overlooks[stop.index];
+    expect(stop.feet).toMatchObject({x:x*2-lots.zoo[0],y:y*2-lots.zoo[1],pose:'raise_hand'});
+    stops.add(stop.index);
+  }
+  expect([...stops]).toEqual([0,1,2,3]);
 });

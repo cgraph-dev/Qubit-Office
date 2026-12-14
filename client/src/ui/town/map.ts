@@ -21,6 +21,7 @@ import {
   approach,
   approachTime,
   gardenVisit,
+  zooTour,
   returnToGate,
   visitLength,
   staysOutside,
@@ -1208,6 +1209,8 @@ export function cityMap(
       const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
+    let zooAge: number | undefined;
+    for (const w of crowd.values()) if (w.outside === 'zoo' && !w.exiting) zooAge = clock - w.entered;
     let drill = -1;
     if (draw && !classic && !quiet.checked && demoEnabled()) {
       c.save();
@@ -1242,7 +1245,7 @@ export function cityMap(
             oy + (layer.y - 100) * groundY > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings, ambient.night, drill, visitors);
+        layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge);
       }
     }
     const captions: {
@@ -1588,7 +1591,11 @@ export function cityMap(
         const cues = catalog.filter(cue => cue[0] === site);
         action = cues[sceneAt(visit.age, cues.length, visit.duration).index]?.[4];
         if (site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
-        if (site === 'zoo') action = 'habitat-' + sceneAt(visit.age, 4, visit.duration).index;
+        if (site === 'zoo') {
+          const west = zooTour(visit.age);
+          action = west?.index !== undefined ? 'habitat-' + west.index :
+            west ? 'boardwalk' : visit.age < 6.2 ? 'photo' : 'feed';
+        }
       }
       marker(b, 'scene', action);
       marker(b, 'occupants', group && JSON.stringify(group));

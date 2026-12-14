@@ -1,3 +1,4 @@
+import { zooTour } from './excursions';
 import { sceneAt, beachAt } from './idle';
 import { zooActions, habitatAt } from './zoo';
 import { beachVisit } from './beachVisit';
@@ -172,9 +173,9 @@ function openHarbor(ctx: UiContext) {
     const now = performance.now();
     let elapsed = live?.age ?? (now - start) / 1000;
     if (live && !cue && venue === 'zoo') {
-      const scene = sceneAt(live.age, 4, live.duration);
-      zooChoice = scene.index;
-      elapsed = scene.elapsed;
+      const scene = zooTour(live.age);
+      zooChoice = scene?.index ?? -1;
+      elapsed = scene?.elapsed ?? 4;
       for (const [i, b] of Array.from(options.children).entries())
         b.setAttribute('aria-pressed', String(i === zooChoice));
     }

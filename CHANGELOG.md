@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Uma passarela liga o zoológico à ala oeste. Os visitantes percorrem os quatro recintos, alimentam os animais e voltam pelo mesmo caminho.
 - Quando a cidade está aberta, agentes livres alternam destinos e atividades sem esperar por um clique. Na praia, passam pelo quiosque, nadam e ajudam numa cena fictícia de intervenção. Os avisos permanecem na abertura dos locais adultos.
 - O visitante controlado pelo mouse ganhou uma seta turquesa e o editor de aparência dos agentes. Nome e aparência ficam neste navegador. A sede ganhou janelas em relevo e um novo terraço.
 - O cemitério ganhou um jardim de velas ao sul e a masmorra ganhou um pátio com dois altares. Os visitantes percorrem os caminhos até o portão mesmo se mudarem de destino.
