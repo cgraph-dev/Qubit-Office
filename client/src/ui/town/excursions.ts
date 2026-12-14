@@ -391,26 +391,44 @@ const feeding = 4;
 const westStart = 6.2 + promenades.get('zoo')!.walk + yards.zoo.seconds;
 const westDuration = (crossing.length + westSpine.length + stops.reduce((n, d) => n + d.length, 0)) * 2 /
   walkingSpeed + feeding * stops.length;
+// During a walk the room receives the visit age. A feeding stop uses
+// seconds since arrival so the feeding rail and map agree on contact.
+const feedTimes = stops.map((path, i) => {
+  const prior = stops.slice(0, i).reduce((sum, p) => sum + 2 * p.length / walkingSpeed + feeding, 0);
+  const approach = crossing.length + 2 * (overlooks[i][1] - bridgeY) + path.length;
+  return westStart + prior + approach / walkingSpeed;
+});
+
+export function passageAt(age: number) {
+  let start = westStart;
+  if (age < start || age >= start + westDuration) return;
+  for (const [i, end] of [...feedTimes, westStart + westDuration].entries()) {
+    if (age < end) return { index: i, progress: (age - start) / (end - start) };
+    start = end + feeding;
+    if (age < start) return;
+  }
+}
+
 export function zooTour(age: number) {
   let t = age - westStart;
   if (t < 0 || t >= westDuration) return;
   const cross = crossing.length / walkingSpeed;
-  if (t < cross) return { feet: position(crossing,t,false) };
+  if (t < cross) return { elapsed: age, feet: position(crossing,t,false) };
   t -= cross;
   for (const [index, path] of stops.entries()) {
     const start = (overlooks[index][1] - bridgeY) * 2 / walkingSpeed;
-    if (t < start) return { feet: position(westSpine,t,false) };
+    if (t < start) return { elapsed: age, feet: position(westSpine,t,false) };
     const walk = path.length / walkingSpeed;
-    if (t < start + walk) return { feet: position(path,t-start,false) };
+    if (t < start + walk) return { elapsed: age, feet: position(path,t-start,false) };
     if (t < start + walk + feeding) {
       return { index, elapsed: t-start-walk, feet: { ...position(path,walk,false), pose:'raise_hand' as const, dir:'up' as const } };
     }
-    if (t < start + walk * 2 + feeding) return { feet: position(path,t-start-walk-feeding,true) };
+    if (t < start + walk * 2 + feeding) return { elapsed: age, feet: position(path,t-start-walk-feeding,true) };
     t -= walk * 2 + feeding;
   }
   t -= westSpine.length / walkingSpeed;
-  if (t < westSpine.length / walkingSpeed) return { feet: position(westSpine,t,true) };
-  return { feet: position(crossing,t-westSpine.length/walkingSpeed,true) };
+  if (t < westSpine.length / walkingSpeed) return { elapsed: age, feet: position(westSpine,t,true) };
+  return { elapsed: age, feet: position(crossing,t-westSpine.length/walkingSpeed,true) };
 }
 export function visitLength(site: string) {
   return courtyardTime(site) + (site === 'cemetery' ? candleVisit : site === 'zoo' ? westDuration : 0);

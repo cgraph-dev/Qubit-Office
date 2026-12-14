@@ -1,3 +1,6 @@
+import { passageAt } from './excursions';
+import { paintPassage } from './zooPassage';
+import { animalCycle, feedingRail } from './zooPath';
 import { lamp } from './lamplight';
 import { zooWest, bridgeY, boardwalkX, overlooks } from './zooPath';
 export { zooWest } from './zooPath';
@@ -125,7 +128,7 @@ function habitat(id: number) {
 // Coordinates within a habitat are shared by the map and room view.
 function animals(c: C, id: number, t: number, progress: number) {
   const { box: r, oval, stroke } = tools(c);
-  const respond = Math.sin(Math.PI * progress);
+  const { respond, rest } = animalCycle(id, t, progress);
   c.drawImage(habitat(id), 0, 0);
   if (id < 2)
     for (let j = 0; j < 18; j++) {
@@ -135,7 +138,7 @@ function animals(c: C, id: number, t: number, progress: number) {
   if (id === 0) {
     for (let j = 0; j < 4; j++) {
       const x = 33 + j * 34 + Math.round((1.5 - j) * 22 * respond);
-      const y = 49 + (j % 2) * 13 - Math.round(Math.max(0, Math.sin(t * 5 + j)) * 4 + respond * 6);
+      const y = 49 + (j % 2) * 13 - Math.round(Math.max(0, Math.sin(t * 5 + j)) * 4 * (1 - rest) + respond * 6 - rest * 4);
       oval(x, y, 9, 3, '#21475278');
       for (const d of [-1, 1]) {
         r(x + d * 5 - 3, y - 3, 6, 3, gold);
@@ -144,15 +147,16 @@ function animals(c: C, id: number, t: number, progress: number) {
       oval(x, y - 12, 8, 11, ink);
       oval(x, y - 10, 6, 8, ivory);
       oval(x, y - 20, 7, 6, ink);
-      for (const d of [-1, 1]) r(x + d * 3 - 1, y - 22, 2, 2, 'white');
+      for (const d of [-1, 1]) r(x + d * 3 - 1, y - 22, 2, rest > .5 ? 1 : 2, 'white');
       r(x - 2, y - 19, 5, 3, gold);
     }
     if (progress > 0 && progress < 0.65) {
       const f = progress / 0.65;
       const y = 88 - 49 * f - 35 * Math.sin(f * Math.PI);
-      oval(89, y, 6, 3, '#ffa96c');
-      r(94, y - 3, 3, 6, '#f16150');
-      r(85, y - 1, 2, 2, ink);
+      const fish = 89 - 12 * f;
+      oval(fish, y, 6, 3, '#ffa96c');
+      r(fish+5, y - 3, 3, 6, '#f16150');
+      r(fish-4, y - 1, 2, 2, ink);
     }
   } else if (id === 1) {
     for (const [x, y, k] of [
@@ -161,7 +165,7 @@ function animals(c: C, id: number, t: number, progress: number) {
     ]) {
       c.save();
       c.translate(x, y);
-      c.scale(k, k);
+      c.scale(k, k * (1 - rest * .2));
       oval(0, 0, 30, 6, '#bff8e9');
       oval(0, -2, 28, 5, '#147198');
       for (const d of [-1, 1]) {
@@ -177,11 +181,11 @@ function animals(c: C, id: number, t: number, progress: number) {
       }
       oval(0, -28, 15, 16, '#97a2bd');
       for (const d of [-1, 1]) {
-        oval(d * 7, -26, 2, 2, ink);
+        oval(d * 7, -26, 2, rest > .5 ? .6 : 2, ink);
         oval(d * 7, -17, 2, 5, ivory);
       }
       const trunk =
-        'M0 -21 Q-1 -5 10 -7 T' + (21 + Math.round(Math.sin(t * 3) * 3)) + ' ' + (-16 - respond * 19);
+        'M0 -21 Q-1 -5 10 -7 T' + (21 + Math.round(Math.sin(t * 3) * 3 * (1-rest))) + ' ' + (-16 - respond * 19 + rest * 11);
       c.lineCap = 'round';
       stroke(trunk, 8, ink);
       stroke(trunk, 6, '#acb8ca');
@@ -201,7 +205,7 @@ function animals(c: C, id: number, t: number, progress: number) {
       const d = x < 100 ? 1 : -1;
       c.save();
       c.translate(x + d * respond * 4, y);
-      c.scale(d * k, k);
+      c.scale(d * k, k * (1 - rest * .3));
       const coat = lion ? '#eda333' : ivory;
       oval(0, 0, 25, 4, '#70493666');
       for (const dx of [-13, -7, 7, 13]) {
@@ -209,11 +213,11 @@ function animals(c: C, id: number, t: number, progress: number) {
         r(dx - 1, -14, 3, 12, coat);
       }
       stroke('M-15 -19Q-24 -20 -24 -8', 2, ink);
-      oval(-24 + Math.sin(t * 5), -7, 2, 3, ink);
+      oval(-24 + Math.sin(t * 5) * (1-rest), -7, 2, 3, ink);
       oval(0, -18, 19, 11, ink);
       oval(0, -18, 18, 10, coat);
       if (!lion) for (const dx of [-13, -6, 1, 8]) stroke('M' + dx + ' -26l3 15', 3, ink);
-      c.translate(15, -22 + respond * 11);
+      c.translate(15, -22 + respond * 11 + rest * 9);
       if (lion && k === 1)
         for (let j = 0; j < 10; j++) oval(10 * Math.cos(j * 0.63), 10 * Math.sin(j * 0.63), 6, 6, '#8e3f2a');
       if (!lion) {
@@ -224,7 +228,7 @@ function animals(c: C, id: number, t: number, progress: number) {
       oval(0, 0, 10, 10, ink);
       oval(0, 0, 9, 9, coat);
       oval(4, 4, 7, 4, lion ? '#ffe9b7' : '#62515a');
-      for (const dx of [-3, 5]) r(dx, -3, 2, 3, ink);
+      for (const dx of [-3, 5]) r(dx, -3, 2, rest > .5 ? 1 : 3, ink);
       r(6, 2, 3, 2, ink);
       c.restore();
     }
@@ -308,7 +312,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
     c.lineWidth=5;c.strokeStyle=i===0?'#99bacc':'#b49462';c.stroke(rim);
     c.clip(rim);
     c.translate(-90,-45);
-    animals(c,i,t,i===stop?Math.min(1,elapsed/4):0);
+    animals(c,i,t,i===stop?feedingRail(i, elapsed).progress:0);
     c.restore();
     for(let j=-4;j<=4;j++){
       const u=x+j*5, v=y-4-j*j*.23;
@@ -361,6 +365,10 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
 
 export function zooVisit(c: C, t: number, elapsed: number, selected: number, agent?: AgentInfo, mark?: (x: number, y: number) => void) {
   const { box: r, oval } = tools(c);
+  const passage = selected < 0 ? passageAt(elapsed)
+    : !agent && elapsed >= 4 ? { index: selected, progress: (elapsed - 4) / 4 } : undefined;
+  if (passage) return paintPassage(c, t, passage.index, passage.progress, agent, mark);
+  const { x, walk, headingRight, progress } = feedingRail(selected, elapsed);
   r(0, 0, 384, 224, '#9b6244');
   for (let y = 0; y < 224; y += 6) {
     r(0, y, 384, 5, y % 4 ? '#dfac74' : '#edc586');
@@ -373,13 +381,19 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
     c.save();
     c.translate(x, y);
     if (i === selected && elapsed < 4) r(-2, -2, 184, 94, '#fffaae');
-    animals(c, i, t, i === selected && elapsed < 4 ? elapsed / 4 : 0);
+    animals(c, i, t, i === selected ? progress : 0);
     c.restore();
   }
-  const destX = selected < 0 ? 192 : selected % 2 ? 287 : 95;
-  const walk = selected < 0 ? 1 : Math.max(0, Math.min(1, elapsed / 0.7, (4 - elapsed) / 0.7));
-  const headingRight = (destX > 192) !== (elapsed > 2);
-  const x = Math.round(192 + (destX - 192) * walk);
+  // The lower two pens face the path along their north edge.
+  for (const left of [6, 198]) {
+    r(left, 130, 180, 5, ink);
+    r(left, 131, 180, 2, '#e7ac61');
+    for (let u = left + 3; u < left + 179; u += 14) {
+      r(u, 129, 5, 9, ink);
+      r(u + 1, 130, 3, 7, '#92543d');
+      r(u, 129, 5, 3, '#f6ce8c');
+    }
+  }
   const sprite = characterSprite({
     appearance: appearanceFromSeed(agent?.seed ?? 41, {
       look: agent?.look,
