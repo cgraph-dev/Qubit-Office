@@ -58,7 +58,7 @@ it('walks both ways between the public gate and the recessed building entrance',
   }
 });
 
-import { gardenVisit, staysOutside, visitLength } from './excursions';
+import { gardenVisit, staysOutside, visitLength, returnToGate } from './excursions';
 import { collapse, guardPose } from './incidents';
 
 it('keeps walkers on both sides of each frontage and returns open air visitors without hiding', () => {
@@ -142,5 +142,33 @@ it('keeps the moving yard cart clear of the second garden stop', () => {
   for (let i = 0; i <= 360; i++) {
     expect(yardCart(i / 60) - 9).toBeGreaterThan((feet.x / w + 0.5) * width + 6);
     expect(yardCart(i / 60) + 11).toBeLessThan(131); // First crate on the east edge
+  }
+});
+
+it('redirects visitors from every phase of all forty yards to the street without jumping', () => {
+  const yards = Object.keys(lots).filter(hasExcursion);
+  expect(yards).toHaveLength(40);
+  for (const site of yards) {
+    for (let i=0;i<=80;i++) {
+      const elapsed=visitLength(site)*i/80;
+      const pos=gardenVisit(site,elapsed)!;
+      const back=returnToGate(site,elapsed);
+      if (Math.hypot(pos.x,pos.y)<1e-6) {
+        expect(back).toBeUndefined();
+        continue;
+      }
+      expect(back, site+' at '+elapsed).toBeDefined();
+      const {duration,at}=back!;
+      const start=at(0);
+      expect(Math.hypot(start.x-pos.x,start.y-pos.y), site).toBeLessThan(1e-6);
+      const end=at(duration);
+      expect(Math.hypot(end.x,end.y),site).toBeLessThan(1e-6);
+      let prev=start;
+      for(let j=1;j<=20;j++){
+        const next=at(duration*j/20);
+        if(Math.hypot(next.x-prev.x,next.y-prev.y)>43*duration/20+1e-6) throw Error('Jump at '+site);
+        prev=next;
+      }
+    }
   }
 });

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ao mudar de destino no meio de um passeio, o agente volta pelo caminho do pátio até o portão. Uma nova escolha durante a saída substitui a anterior.
 - Se uma pessoa da dupla volta ao trabalho ou muda de destino, a outra continua o passeio. Na horta, na fazenda e no parque, ela mantém seu caminho e lugar no banco.
 - A etiqueta de cada prédio mostra um visitante e quantas outras pessoas estão dentro. Quando alguém volta ao trabalho, os demais continuam na sala.
 - Duas novas faixas ligam os jardins ao centro e ao bairro do leste. Quem sai da sede para a fazenda ou a horta evita a volta pela montanha.

@@ -368,3 +368,50 @@ export function gardenVisit(site: string, elapsed: number) {
     site === 'cemetery' || site === 'zoo' ? 'up' : site === 'island' || site === 'trailers' ? 'left' : 'down';
   return { x, y, dir, pose: path.pose, held: path.held };
 }
+
+// A yard's public route starts at (0,0), but a visitor may be partway
+// along any of its walks. Only join points on the same painted segment.
+// Build this tiny graph on a redirect, never in the animation loop.
+export function returnToGate(site: string, elapsed: number) {
+  const here = gardenVisit(site, elapsed);
+  if (!here || Math.hypot(here.x, here.y) < 1e-6) return;
+  const segments = [walks.get(site), promenades.get(site)?.drive, entrances.get(site), drives.get(site)]
+    .flatMap((path) => path?.segments ?? []);
+  const points: Point[] = [[here.x, here.y], [0, 0]];
+  for (const {x,y,dx,dy} of segments) {
+    for (const [u,v] of [[x,y],[x+dx,y+dy]]) {
+      if (!points.some(([a,b]) => Math.hypot(a-u,b-v) < 1e-6)) points.push([u,v]);
+    }
+  }
+  const lines = segments.map(({x,y,dx,dy,distance}) =>
+    points.map(([u,v]) => Math.hypot(u-x,v-y) + Math.hypot(u-x-dx,v-y-dy) <= distance + 1e-6)
+  );
+  const remaining = new Set(points.keys());
+  const cost = points.map(() => Infinity);
+  const previous = points.map(() => -1);
+  cost[0] = 0;
+  while (remaining.size) {
+    let i = -1;
+    for (const next of remaining) if (i < 0 || cost[next] < cost[i]) i = next;
+    if (i === 1 || !Number.isFinite(cost[i])) break;
+    remaining.delete(i);
+    const [x,y] = points[i];
+    for (const next of remaining) {
+      if (!lines.some(line => line[i] && line[next])) continue;
+      const [u,v] = points[next];
+      const via = cost[i] + Math.hypot(u-x,v-y);
+      if (via < cost[next]) {
+        cost[next] = via;
+        previous[next] = i;
+      }
+    }
+  }
+  if (!Number.isFinite(cost[1])) return;
+  const route: Point[] = [];
+  for (let i=1; i!==-1; i=previous[i]) route.push(points[i]);
+  const drive = drivePath(route.reverse());
+  return {
+    duration: drive.length / walkingSpeed,
+    at: (seconds: number) => position(drive, seconds, false),
+  };
+}

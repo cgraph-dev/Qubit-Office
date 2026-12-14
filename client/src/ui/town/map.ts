@@ -9,7 +9,15 @@ import { queueEntrances, queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
-import { approach, approachTime, gardenVisit, visitLength, staysOutside, hasExcursion } from './excursions';
+import {
+  approach,
+  approachTime,
+  gardenVisit,
+  returnToGate,
+  visitLength,
+  staysOutside,
+  hasExcursion,
+} from './excursions';
 import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
 import { rally } from './rally';
 import { seat as plazaSeat } from './horticulture';
@@ -450,38 +458,19 @@ export function cityMap(
     if (!transit.value) return;
     ctx.citySound?.('elevator');
     if (transit.value.includes('/')) {
-      const [action, value] = transit.value.split('/');
-      const p = crowd.get(follow.value);
-      if (p) {
-        const service = services.find((kind) => kind === value);
-        const plan = action === 'agent' && service ? planRide(p, service) : undefined;
-        const target = plan?.destination ?? value;
-        const reservedSeats = classic
-          ? undefined
-          : value === 'ridge'
-            ? ridgeBenches
-            : value === 'birds'
-              ? birdSeats
-              : undefined;
-        if ((lots[target] || value === 'sit' || reservedSeats) && !rides.passengers.has(follow.value)) {
-          releaseVisitor(playing, follow.value);
-          p.inside = '';
-          p.outside = '';
-          p.exiting = false;
-          p.reservation = undefined;
-          p.seated = false;
-          if (value === 'sit' || reservedSeats) {
-            p.pause = clock;
-            reserve(p, reservedSeats);
-          } else {
-            const [x, y] = plan ? platform(plan) : lots[target];
-            const ax = p.route[0] ?? p.x,
-              ay = p.route[1] ?? p.y;
-            p.route = [ax, ay, ...directions(ax, ay, x, y)];
-            p.pause = clock;
-            p.destination = plan ? '' : target;
-            if (plan) rides.passengers.set(follow.value, plan);
-          }
+      const id = follow.value;
+      const p = crowd.get(id);
+      if (p && !rides.passengers.has(id)) {
+        // Keep the latest request on the walker. A work recall drops the
+        // walker and its request together, even inside a private courtyard.
+        p.pending = transit.value;
+        if (p.outside && !p.exiting) {
+          p.retreat = returnToGate(p.outside, clock - p.entered);
+          p.entered = clock;
+          p.exiting = true;
+          p.pause = clock + (p.retreat?.duration ?? 0);
+        } else if (p.inside) {
+          p.pause = clock;
         }
       }
     } else if (!rides.choose(transit.value)) subway.ride(Number(transit.value));
@@ -606,6 +595,8 @@ export function cityMap(
       pause: 0,
       walk: false,
       destination: '',
+      pending: '',
+      retreat: undefined as ReturnType<typeof returnToGate>,
       outside: '',
       exiting: false,
       inside: '',
@@ -621,6 +612,7 @@ export function cityMap(
   function localPosition(p: ReturnType<typeof walker>) {
     if (!p.outside) return;
     const elapsed = clock - p.entered;
+    if (p.retreat) return p.retreat.at(elapsed);
     if (p.exiting) return approach(p.outside, elapsed, true);
     return gardenVisit(p.outside, elapsed);
   }
@@ -830,6 +822,34 @@ export function cityMap(
     return true;
   }
 
+  function redirect(id: string, p: ReturnType<typeof walker>) {
+    const [action, value] = p.pending.split('/');
+    p.pending = '';
+    const service = services.find((kind) => kind === value);
+    const plan = action === 'agent' && service ? planRide(p, service) : undefined;
+    const target = plan?.destination ?? value;
+    const seats = value === 'ridge' ? ridgeBenches : value === 'birds' ? birdSeats : undefined;
+    if (value === 'sit' || seats) {
+      if (reserve(p, seats)) {
+        p.seated = false;
+        p.pause = clock;
+      }
+      return;
+    }
+    if (!lots[target]) return;
+    const [x, y] = plan ? platform(plan) : lots[target];
+    const ax = p.route[0] ?? p.x,
+      ay = p.route[1] ?? p.y;
+    const route = directions(ax, ay, x, y);
+    if (!route.length && (ax !== x || ay !== y)) return;
+    p.reservation = undefined;
+    p.seated = false;
+    p.route = [ax, ay, ...route];
+    p.pause = clock;
+    p.destination = plan ? '' : target;
+    if (plan) rides.passengers.set(id, plan);
+  }
+
   function render(now: number) {
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
@@ -928,6 +948,12 @@ export function cityMap(
       follow.value = idle.has(selected) ? selected : '';
       follow.hidden = !agents.length;
     }
+    for (const [id, p] of crowd) {
+      if (!p.pending || p.inside || p.outside) continue;
+      // Finish the active round before departing from its gate.
+      if (Array.from(playing.values()).some((g) => g.id === id || g.partner === id)) continue;
+      redirect(id, p);
+    }
     const followed = idle.get(follow.value);
     if (outings.hidden === !!followed) outings.hidden = !followed;
     if (followed && outings.label !== followed.name) outings.label = followed.name;
@@ -989,7 +1015,7 @@ export function cityMap(
         for (const id of [match.id, match.partner]) {
           const leaving = id && crowd.get(id);
           if (leaving) {
-            leaving.route = directions(x, y, homeX, homeY);
+            leaving.route = leaving.pending ? [] : directions(x, y, homeX, homeY);
             leaving.destination = '';
           }
         }
@@ -1208,6 +1234,7 @@ export function cityMap(
           p.pause = clock + 24 + ((p.seed >>> 0) % 8);
         }
         p.outside = '';
+        p.retreat = undefined;
         p.exiting = false;
       }
       const outing = localPosition(p);
@@ -1247,6 +1274,7 @@ export function cityMap(
       if (
         p !== me &&
         !trip &&
+        !p.pending &&
         !p.destination &&
         !p.route.length &&
         clock >= p.pause &&
