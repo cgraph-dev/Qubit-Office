@@ -1,3 +1,5 @@
+import { CompanyStore } from '../model/companies';
+import { blankCompany } from '../../shared/companies';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -447,5 +449,46 @@ describe('guarda de Host/Origin', () => {
     expect(originAllowed('http://1.2.3.4', 'localhost:4747', allowed)).toBe(false);
     expect(originAllowed('null', 'localhost:4747', allowed)).toBe(false);
     expect(originAllowed('file://', 'localhost:4747', allowed)).toBe(false);
+  });
+});
+
+describe('Office business workspaces', () => {
+  it('updates one company at a time and keeps plans out of snapshots', async () => {
+    const tmp = tempDir();
+    const env = await start({ companies: new CompanyStore(tmp.dir) });
+    try {
+      const url = env.base + '/api/companies';
+      const draft = { ...blankCompany(), name: 'Store', owner: 'Jo', workspace: 'Media', goal: 'Draft a sample' };
+      draft.departments[0].enabled = true;
+      const body = JSON.stringify(draft);
+      expect((await fetch(url, { method: 'POST', body })).status).toBe(415);
+      const create = await fetch(url, { method: 'POST', headers: JSON_HEADERS, body });
+      expect(create.status).toBe(201);
+      const saved = await create.json();
+      const item = url + '/' + saved.id;
+      expect((await fetch(item)).headers.get('cache-control')).toBe('no-store');
+      const update = () => fetch(item, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify(saved) });
+      expect((await update()).status).toBe(200);
+      expect((await update()).status).toBe(409);
+      expect(JSON.stringify(await snapshotOf(env.base))).not.toContain(draft.goal);
+      expect((await raw(env.base, '/api/companies', { headers: { Host: 'qubit-office.lan' } })).status).toBe(403);
+      expect((await fetch(url + '/invalid')).status).toBe(404);
+    } finally {
+      await env.close();
+      env.cleanup();
+      tmp.cleanup();
+    }
+  });
+
+  it('excludes the remote interface even with other remote features allowed', async () => {
+    const tmp = tempDir();
+    const env = await start({ companies: new CompanyStore(tmp.dir), remote: { is: () => true, allows: () => true } });
+    try {
+      expect((await fetch(env.base + '/api/companies')).status).toBe(403);
+    } finally {
+      await env.close();
+      env.cleanup();
+      tmp.cleanup();
+    }
   });
 });

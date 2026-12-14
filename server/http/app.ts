@@ -1,4 +1,6 @@
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
+import { companyId, companyLimit, parseCompany } from '../../shared/companies';
+import type { CompanyStore } from '../model/companies';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { NAME_MAX, parseAppearanceParts, parseCharacterName, parseSeed } from '../../shared/appearance';
 import type { ProjectSize } from '../../shared/projects';
@@ -29,6 +31,7 @@ import type { FileFetcher } from '../deliveries/fetcher';
 import { HOST_WAIT_MS } from '../host-wait';
 
 export interface ApiDeps {
+  companies?: CompanyStore;
   office: Office;
   qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks' | 'preview'>;
   hub: Hub;
@@ -382,6 +385,33 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (isRemote(req) && isLocalOnlyPath(path)) {
       req.resume();
       sendJson(res, 403, { error: tr('rota só do próprio computador (hooks, plugins e o auxiliar do host)') });
+      return true;
+    }
+    if (path === '/api/companies' || path.startsWith('/api/companies/')) {
+      const store = deps.companies;
+      const id = path === '/api/companies' ? undefined : path.slice('/api/companies/'.length);
+      if (!store || (id !== undefined && !companyId.test(id))) {
+        req.resume();
+        sendJson(res, 404, { code: 'missing' });
+      } else if (!trusted(req) || !isLoopbackAddress(req.socket.remoteAddress)) {
+        req.resume();
+        sendJson(res, 403, { code: 'local_only' });
+      } else if (isRead) {
+        if (!id) store.list().then(rows => sendJson(res, 200, rows)).catch(e => fail(res, e));
+        else store.get(id).then(row => sendJson(res, row ? 200 : 404, row ?? { code: 'missing' })).catch(e => fail(res, e));
+      } else if (method === (id ? 'PUT' : 'POST')) {
+        readJson(req, companyLimit).then(async body => {
+          const draft = parseCompany(body);
+          const revision = (body as {revision?: unknown} | null)?.revision;
+          if (!draft || (id ? !Number.isSafeInteger(revision) : revision !== undefined)) {
+            return sendJson(res, 400, { code: 'invalid' });
+          }
+          const saved = await store.save(draft, id ? { id, revision: revision as number } : undefined);
+          if (saved === 'missing') return sendJson(res, 404, { code: saved });
+          if (saved === 'conflict') return sendJson(res, 409, { code: saved });
+          sendJson(res, id ? 200 : 201, saved);
+        }).catch(e => fail(res, e));
+      } else methodNotAllowed(res, id ? 'GET, PUT' : 'GET, POST');
       return true;
     }
     if (path === '/api/world' || path.startsWith('/api/world/')) {

@@ -8,6 +8,7 @@ import { basename, dirname, join } from 'node:path';
 import { codexDirsRefused, isDefaultDir } from './accounts/detect';
 import { AccountsService } from './accounts/service';
 import { codexAppServerOffReason, isLoopbackBind, isTruthy, loadConfig, messagesOffReason, terminalOffReason, worldSocketUrl } from './config';
+import { CompanyStore } from './model/companies';
 import { createApiHandler, sendJson } from './http/app';
 import { createRequestGuard, isLoopbackHost } from './http/guard';
 import { createRemoteGate, isRemoteRequest, loadSecret, RemoteSessions, startRemoteListener, type RemoteListener } from './http/remote';
@@ -483,6 +484,7 @@ if (push) {
 }
 
 const api = createApiHandler({
+  companies: new CompanyStore(join(config.dataDir, 'companies')),
   qubit,
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
