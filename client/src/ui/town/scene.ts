@@ -1,4 +1,5 @@
 import { expedition, patrol, vaultPath } from './vaultRoute';
+import { visitLength } from './excursions';
 import { zooVisit } from './zoo';
 import { outdoors, outdoorsScene } from './outdoors';
 import { sports } from './sports';
@@ -143,7 +144,50 @@ export function paint(
       for (let i = 0; i < 6; i++)
         r(174 + i * 7, 77 - Math.sin(p * 7 + i) * 4, 4, 2, light);
   } else if (id === 'forest') {
-    for (let x = 70; x < 316; x += 40) tree(x, 87 + (x % 3) * 7);
+    for (const x of [14, 131, 247, 369]) tree(x, 91);
+    // Keep the crossing and the route back to the gate clear. The high
+    // cabin has its own ladder and viewing platform above the undergrowth.
+    function cabin(x: number, y: number) {
+      for (let j = 0; j < 8; j++) box(x, y + j * 6, 74, 7, '#ac694d');
+      box(x + 11, y + 15, 22, 33, '#603546');
+      r(x + 26, y + 31, 3, 3, gold);
+      box(x + 41, y + 14, 23, 21, '#ffd786');
+      r(x + 51, y + 14, 2, 20, ink);
+      r(x + 41, y + 23, 22, 2, ink);
+      for (let j = 0; j < 8; j++)
+        box(x - 7 + j * 4, y - 3 - j * 3, 88 - 8 * j, 6, '#377371');
+    }
+    cabin(39, 59);
+    box(300, 58, 21, 60, '#895038');
+    tree(279, 110);
+    tree(343, 117);
+    cabin(274, 28);
+    box(258, 76, 108, 8, '#b97647');
+    for (const u of [263, 280]) box(u, 82, 5, 40, '#bd8850');
+    for (let j = 0; j < 6; j++) r(266, 85 + j * 6, 15, 3, gold);
+    // Caravan with a striped awning and a folding step.
+    box(231, 173, 83, 36, '#f4e3bf');
+    box(242, 178, 21, 30, '#af5e45');
+    box(273, 180, 32, 15, blue);
+    for (let i = 0; i < 10; i++) r(232 + i * 8, 170, 8, 7, i % 2 ? light : '#df6844');
+    box(237, 209, 31, 5, '#817486');
+    for (const u of [282, 297]) box(u, 204, 11, 11, '#575367');
+    // Flames, embers and a pair of rabbits waiting at the trail edge.
+    for (let j = 0; j < 10; j++)
+      box(105 + Math.cos(j * .63) * 19, 192 + Math.sin(j * .63) * 8, 9, 6, '#85818d');
+    for (let j = 0; j < 7; j++) {
+      const h = 12 + Math.sin(t * 7 + j) * 5 + 9 * Math.sin(j * .5);
+      r(98 + j * 3, 194 - h, 4, h, j % 2 ? '#f27038' : gold);
+      spark(100 + j * 3, 165 - ((j * 17 + 22 * t) % 25), gold);
+    }
+    for (const d of [-1, 1]) {
+      const u = 192 + d * (62 + 12 * Math.cos(t * 1.6));
+      const v = 109 - Math.abs(Math.sin(t * 4)) * 6;
+      box(u - 7, v, 14, 10, light);
+      box(u - 5 * d - 5, v - 4, 10, 9, light);
+      for (const offset of [-3, 2]) box(u - 5 * d + offset, v - 10, 4, 8, light);
+      r(u - 7 * d, v - 1, 2, 2, ink);
+    }
     for (let i = 0; i < 15; i++)
       spark(192 + (i * 17 - 117) * (1 - 0.8 * pulse), 80 + 30 * pulse + Math.sin(i + t * 2) * 22, gold);
   } else if (id === 'cave') {
@@ -209,7 +253,9 @@ export function paint(
   // The checkpoint and the entrance share the central open aisle in both rooms.
   const result = vault && agent ? expedition(id === 'cave', elapsed) : undefined;
   const path = vault ? vaultPath(agent?.seed ?? 0) : [];
-  const step = result && patrol(path, elapsed, result.after, !result.state.boss, secondsToExit);
+  const step = id === 'forest'
+    ? forestWalk(elapsed, agent ? visitLength('forest') : 18)
+    : result && patrol(path, elapsed, result.after, !result.state.boss, secondsToExit);
   const feet = step?.y ?? 142;
   const col = step?.x ?? 192;
   if (vault) {
@@ -231,7 +277,7 @@ export function paint(
       r(x - 4, 161, 9, 3, ink);
     }
   }
-  const pose: Pose = step ? step.moving ? 'walk' : result!.after >= 1 && result!.after < 2 ? 'use' : 'stand'
+  const pose: Pose = step ? step.moving ? 'walk' : id === 'forest' ? 'wait' : result!.after >= 1 && result!.after < 2 ? 'use' : 'stand'
     : active ? (id === 'cafe' ? 'drink' : 'raise_hand') : 'stand';
   const appearance = appearanceFromSeed(agent?.seed ?? 41, {
     look: agent?.look,
@@ -248,9 +294,24 @@ export function paint(
   head?.(0, col, feet - 28);
   r(col - 9, feet - 1, 18, 3, '#19193155');
   c.drawImage(sprite.canvas, col - sprite.ax, feet - sprite.ay);
-  if (active && !vault)
+  if (active && !vault && id !== 'forest')
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628 + p;
       spark(192 + Math.cos(a) * p * 61, 121 + Math.sin(a) * p * 40, dark ? blue : gold);
     }
+}
+
+
+// Walk up the clear centre aisle, watch the rabbits, pause by the fire,
+// then retrace the same steps before the next courtyard visit.
+export function forestWalk(elapsed: number, duration: number) {
+  const age = Math.max(0, Math.min(elapsed, duration));
+  const back = age > duration / 2;
+  const time = Math.min(age, duration - age);
+  const x = Math.round(192 - 72 * Math.max(0, Math.min(1, (time - 4) / 2)));
+  const y = Math.round(216 - 74 * Math.min(1, time / 2));
+  const moving = time < 2 || (time >= 4 && time < 6);
+  const dir = time < 2 ? (back ? 'down' : 'up') : time < 4 ? 'up'
+    : time < 6 ? (back ? 'right' : 'left') : 'down';
+  return {x, y, dir, moving} as const;
 }
