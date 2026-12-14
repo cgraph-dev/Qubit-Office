@@ -1,4 +1,4 @@
-// Run against the local demo. Set CITY_SHEET to save four interiors and the working quay.
+// Run against the local demo. Set CITY_SHEET to save four interiors, the working quay and outdoor districts.
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 const { writeFileSync } = require('node:fs');
@@ -36,22 +36,36 @@ const { writeFileSync } = require('node:fs');
       await town.locator('[data-city-back]').click();
     }
     assert.equal(views.size, 4);
-    if (prefix) {
-      const map = town.locator('.town-map');
-      await map.evaluate((el) => {
+    const map = town.locator('.town-map');
+    const feed = p.locator('.ui-feed [aria-expanded]').first();
+    if (await feed.getAttribute('aria-expanded') === 'true') await p.locator('.ui-feed__title').click();
+    for (const id of prefix ? ['port', 'cemetery', 'dungeon', 'trailers', 'zoo'] : ['zoo']) {
+      await p.keyboard.press('Tab');
+      // Jump before the queued wheel frame can crop the new district.
+      await map.evaluate((el, target) => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         const { x, y, width, height } = el.getBoundingClientRect();
         for (let i = 0; i < 16; i++)
           el.dispatchEvent(
             new WheelEvent('wheel', { clientX: x + width / 2, clientY: y + height / 2, deltaY: -10 }),
           );
-      });
-      await p.keyboard.press('Tab');
-      await map.locator('[data-place=port]').focus();
-      await p.waitForTimeout(900);
-      await map.screenshot({ path: prefix + '-quay.png' });
+        el.querySelector('[data-place=' + target + ']').focus({ preventScroll: true });
+      }, id);
+      await p.waitForTimeout(600);
+      if (prefix) await map.screenshot({ path: prefix + '-' + (id === 'port' ? 'quay' : id) + '.png' });
+    }
+    const bounds = await map.boundingBox();
+    for (const target of ['[data-place=zoo]', '[data-zoo-west]']) {
+      const area = await map.locator(target).boundingBox();
+      assert.ok(area.width > 100, target + ' should zoom beyond overview');
+      assert.ok(
+        area.x >= bounds.x && area.y >= bounds.y &&
+          area.x + area.width <= bounds.x + bounds.width && area.y + area.height <= bounds.y + bounds.height,
+        target + ' should fit on screen when focusing the main gate',
+      );
     }
     assert.deepEqual(errors, []);
-    console.log('Four distinct animated district views');
+    console.log('Four distinct animated district views and both zoo enclosures in frame');
   } finally {
     await b.close();
   }

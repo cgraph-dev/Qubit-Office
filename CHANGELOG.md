@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Ao focar a entrada do zoológico, a câmera inclui a passarela e os recintos do oeste. O zoom da roda do mouse respeita a mudança de destino pelo teclado.
+- O cemitério ganhou roseiras, lanternas e fantasmas longe dos leitores. Há vegetação e faíscas no pátio da masmorra, araras animadas no zoológico e novos toldos, rodas e fogueira no parque de trailers.
 - Os ônibus e carros agora respeitam a mesma profundidade na rua. O veículo mais próximo aparece à frente nas curvas.
 - Em paradas curtas, os visitantes completam a atividade e alternam a próxima na volta. As cenas não acabam no meio de uma conversa.
 - Janelas com vistas animadas dos quatro bairros, lareiras nas casas da serra e uma esteira de carga no porto. Os galpões abrem as portas quando os carregadores chegam. O quartel dos bombeiros ganhou duas águas-furtadas.

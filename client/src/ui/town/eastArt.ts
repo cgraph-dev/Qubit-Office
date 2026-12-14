@@ -391,16 +391,43 @@ function park(c: C) {
   for (let i = 0; i < 24; i++) panel(2 + i * 6, 16, 6, 21, '#b88552');
   box(2, 31, 144, 2, '#744630');
   for (const x of [11, 76]) {
-    panel(x + 8, 64, 12, 10, ink);
-    panel(x + 35, 64, 12, 10, ink);
+    const stripe = x === 11 ? '#c55749' : '#318798';
+    box(x - 1, 66, 62, 8, '#34283866');
+    panel(x + 3, 63, 52, 7, '#485267');
     panel(x, 30, 58, 38, '#f1dfbf');
     roof(x - 1, 21, 60, 11, '#969fa7');
-    box(x + 1, 51, 56, 8, x === 11 ? '#c55749' : '#318798');
+    box(x + 1, 32, 56, 3, '#73566455');
+    box(x + 1, 51, 56, 8, stripe);
+    box(x + 1, 52, 56, 1, '#ffefc898');
+    box(x + 1, 60, 56, 1, stripe);
+    for (const dx of [2, 55]) {
+      box(x + dx, 35, 1, 29, '#997768');
+      box(x + dx, 63, 1, 2, '#f54242');
+    }
+    for (const dx of [13, 44]) {
+      for (const [radius, color] of [[6, ink], [5, '#625669'], [4, ink], [2, '#d7d1bb'], [1, '#615967']] as const) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(x + dx, 69, radius, 0, Math.PI * 2);
+        c.fill();
+      }
+      box(x + dx - 6, 63, 12, 1, '#b59079');
+    }
     glass(x + 4, 38, 17, 12);
     glass(x + 42, 38, 12, 12, true);
     panel(x + 24, 39, 14, 29, '#896248');
     glass(x + 26, 41, 10, 11);
     vent(x + 9, 20);
+    box(x + 36, 54, 1, 3, ivory);
+    box(x + 25, 55, 1, 9, '#b28661');
+    // A window box, two little reflectors and a radio aerial.
+    panel(x + 41, 52, 14, 4, '#a46042');
+    for (let j = 0; j < 5; j++) {
+      box(x + 42 + j * 2.4, 50, 2.3, 3, j % 2 ? '#66994a' : '#246143');
+      box(x + 42 + j * 2.4, 49 + j % 2, 1.6, 1.5, j % 2 ? '#ffe974' : '#fe95a3');
+    }
+    box(x + 31, 12, 1, 12, ink);
+    for (let j = 0; j < 3; j++) box(x + 26 + j, 13 + j * 2, 11 - 2 * j, 1, ink);
   }
   // The paths meet the gate, both caravan steps and the shared campsite.
   for (const [x, y, w, h] of [
@@ -416,13 +443,16 @@ function park(c: C) {
   }
   for (const x of [10, 76]) {
     for (let i = 0; i < 3; i++) panel(x + 21 - i, 66 + i * 2, 18 + i * 2, 3, '#c69965');
-    for (let i = 0; i < 5; i++) panel(x + 3 + i * 4, 36, 5, 4, i % 2 ? ivory : '#bf4345');
+    box(x + 4, 37, 20, 5, '#201e3e55');
+    for (let i = 0; i < 5; i++) {
+      const left = x + 3 + i * 4;
+      const accent = x === 10 ? '#bf4345' : '#287b86';
+      shape(i % 2 ? ivory : accent, left + 1, 34, left + 5, 34, left + 4, 38, left, 38);
+      box(left, 38, 4, 2, i % 2 ? '#e8b47d' : '#783543');
+      box(left, 40, 4, 0.7, ink);
+    }
     panel(x + 37, 19, 10, 5, '#4e5867');
     box(x + 38, 19, 8, 2, '#accccf');
-    for (const a of [10, 41]) {
-      panel(x + a, 68, 6, 6, '#33273b');
-      box(x + a + 2, 70, 2, 2, '#bfbbc1');
-    }
   }
   for (const x of [8, 139]) {
     panel(x, 65, 3, 26, '#965c39');
@@ -961,6 +991,15 @@ function motion(c: C, id: string, t: number, night: number) {
     for (const x of [cart - 6, cart + 4]) panel(x, 113, 4, 4, ink);
     box(cart - 5, 100, 2, 2, Math.sin(t * 7) > 0 ? ivory : '#ff952c');
   } else if (id === 'trailers') {
+    const warmth = c.createRadialGradient(42, 97, 3, 42, 97, 18 + Math.sin(t * 9));
+    warmth.addColorStop(0, '#ffaf45ad');
+    warmth.addColorStop(1, '#ff883300');
+    box(22, 77, 40, 40, warmth);
+    for (let i = 0; i < 5; i++) {
+      const v = (i / 5 + t * 0.35) % 1;
+      box(41 + 5 * v + Math.sin(v * 8), 89 - 13 * v, 2 + v * 3, 2, '#efe2cd68');
+      box(106 + Math.cos(v * 6), 88 - 5 * v, 1, 1.4, '#ffffedbb');
+    }
     for (const x of [12, 135]) {
       const tree = propSprite({ kind: 'tree', x, y: 102, seed: x });
       c.save();

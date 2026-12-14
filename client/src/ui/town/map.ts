@@ -210,6 +210,8 @@ export function cityMap(
   const districts: Record<string, { x: number; y: number; w: number; h: number }> = classic ? {} : {
     suburb: { x: 1290, y: 54, w: 752, h: 460 },
     homes: { x: 2432, y: 488, w: 458, h: 360 },
+    // Include the western boardwalk and its four habitats in the gate view.
+    zoo: { x: 94, y: 948, w: 620, h: 524 },
     cemetery: { x: 2152, y: 868, w: 286, h: 442 },
   };
   const sites = landmarks();
@@ -229,6 +231,8 @@ export function cityMap(
     });
     b.onclick = () => (id === 'station' ? subway.ride() : enter(id, name));
     b.onfocus = () => {
+      // A pending wheel frame belongs to the old view, before the keyboard jump.
+      if (b.matches(':focus-visible')) flushWheel();
       if (!b.hasAttribute('data-returning') && b.matches(':focus-visible') && zoom > 1) {
         follow.value = '';
         // Waterfront destinations include the working apron and approaches.
@@ -274,6 +278,7 @@ export function cityMap(
       height: (zooWest.h * 200) / height + '%',
     });
     annex.onfocus = () => {
+      if (annex.matches(':focus-visible')) flushWheel();
       if (annex.matches(':focus-visible') && zoom > 1)
         focusAt(2 * zooWest.x + zooWest.w, 2 * zooWest.y + zooWest.h);
     };
@@ -443,7 +448,21 @@ export function cityMap(
     cy = py + ((cy - py) * old) / zoom;
     camera();
   }
+  function cancelWheel() {
+    cancelAnimationFrame(wheel);
+    wheel = 0;
+    factor = 1;
+  }
+  let wheelX = 0, wheelY = 0;
+  function flushWheel() {
+    if (!wheel) return;
+    const change = factor;
+    cancelWheel();
+    const bounds = map.getBoundingClientRect();
+    magnify(change, wheelX - bounds.left, wheelY - bounds.top);
+  }
   function overview() {
+    cancelWheel();
     follow.value = '';
     zoom = 1;
     camera();
@@ -452,6 +471,7 @@ export function cityMap(
   control('+', () => magnify(1.5)).setAttribute('aria-label', tr('Aproximar (+)'));
   control(tr('Visão geral'), overview);
   function focusAt(x: number, y: number) {
+    cancelWheel();
     follow.value = '';
     cx = x;
     cy = y;
@@ -596,13 +616,9 @@ export function cityMap(
     e.preventDefault();
     if (!e.deltaY) return;
     factor *= e.deltaY < 0 ? 1.18 : 1 / 1.18;
-    if (!wheel)
-      wheel = requestAnimationFrame(() => {
-        wheel = 0;
-        const bounds = map.getBoundingClientRect();
-        magnify(factor, e.clientX - bounds.left, e.clientY - bounds.top);
-        factor = 1;
-      });
+    wheelX = e.clientX;
+    wheelY = e.clientY;
+    if (!wheel) wheel = requestAnimationFrame(flushWheel);
   };
   let drag: { x: number; y: number; cx: number; cy: number } | undefined,
     moved = false;
@@ -908,6 +924,7 @@ export function cityMap(
     else magnify(action === 'zoomIn' ? 1.5 : 1 / 1.5);
   });
   function showDistrict(id: string) {
+    cancelWheel();
     const [x, y, w, h] = lots[id];
     const a = map.clientWidth,
       b = map.clientHeight;

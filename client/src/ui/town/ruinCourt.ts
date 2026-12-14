@@ -15,6 +15,32 @@ export function ruinCourt(c: CanvasRenderingContext2D, x: number, y: number): St
     c.fillStyle = color;
     c.fillRect(u, v, w, h);
   }
+  // Let the exposed rock taper off into heather beside the shrine walk.
+  for (const sign of [-1, 1]) {
+    const moss = c.createRadialGradient(25 * sign, -57, 6, 25 * sign, -57, 32);
+    moss.addColorStop(0, '#463850ac');
+    moss.addColorStop(1, '#5d476500');
+    c.fillStyle = moss;
+    c.fillRect(sign > 0 ? 6 : -44, -80, 38, 58);
+    for (let i = 0; i < 29; i++) {
+      const u = sign * (10 + ((i * 13 + sign) % 31));
+      const v = -71 + ((i * 23 + sign) % 14);
+      const size = 1 + ((i * 7) % 4) * (v < -65 ? 1 : 0.6);
+      oval(u, v, size, size * 0.55, '#41374b');
+      oval(u, v - 1, size * 0.85, size * 0.54, '#836988');
+      block(u - 1, v - size * 0.55 - 1, size, 0.7, '#c994ac');
+    }
+    for (let i = 0; i < 24; i++) {
+      const u = sign * (10 + (i * 7) % 32);
+      const v = (i % 2 ? -15 : -61) + (i * 5 + sign) % 10;
+      oval(u, v, 2.5, 1.5, '#35564b');
+      for (let j = -1; j <= 1; j++) {
+        const h = 2 + (i + j + 4) % 3;
+        block(u + j, v - h, 1, h, j ? '#729056' : '#9da85b');
+        if (i % 3) block(u + j, v - h, 1, 1.5, j ? '#a979b3' : '#ffbaea');
+      }
+    }
+  }
   for (const u of [-26, 26]) {
     oval(u, -34, 17, 20, '#47434566');
     oval(u, -36, 16, 19, '#4d5e51');
@@ -70,7 +96,14 @@ export function ruinCourt(c: CanvasRenderingContext2D, x: number, y: number): St
         const v = u ? -60 + 1.5 * Math.sin(t * 2 + u) : -34;
         ctx.save();
         ctx.translate(u, v);
-        if (!u) ctx.scale(1, 0.73);
+        if (u) {
+          for (let i = 0; i < 6; i++) {
+            const f = (t / 2.8 + i / 6) % 1;
+            const dx = Math.sin(f * 9 + i + u) * 7;
+            ctx.fillStyle = u < 0 ? '#b9fff8' : '#f7beff';
+            ctx.fillRect(dx, 6 - 17 * f, 1, 1.8 * Math.sin(f * Math.PI));
+          }
+        } else ctx.scale(1, 0.73);
         const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, 11);
         glow.addColorStop(0, u < 0 ? '#81fff6aa' : '#dc8fffbb');
         glow.addColorStop(1, '#9b62ff00');

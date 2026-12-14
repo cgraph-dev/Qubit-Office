@@ -65,14 +65,31 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     c.restore();
     // Macaws perch on the upper fence, clear of the northwestern road bend.
     for (let i = 0; i < 6; i++) {
-      const px = 32 + 16 * i, py = 16 - 4 * Math.max(0, Math.sin(t * 3 + i));
-      r(px, 11, 1, 10, ink);
-      r(px - 4, 11, 9, 2, '#764034');
-      oval(px, py - 4, 3, 5, i % 2 ? '#ee5750' : '#2ba9cd');
-      oval(px, py - 3, 2, 3, '#ffd568');
-      r(px - 1, py - 8, 1, 1, ink);
-      r(px + 2, py - 7, 3, 2, ink);
-      r(px - 3, py - 5, 2, 8, '#224c88');
+      const px = 32 + 16 * i;
+      const flap = Math.max(0, Math.sin(t * 2 + i * 4)) ** 8;
+      const py = 16 - 2 * flap;
+      const [crown, wing, chest] = [
+        ['#1b99bf', '#285287', '#ffd050'],
+        ['#d34843', '#902f52', '#ff9c40'],
+        ['#43996a', '#166168', '#ffdb71'],
+      ][i % 3];
+      r(px, 16, 1, 6, ink);
+      r(px - 4, 16, 9, 2, '#764034');
+      r(px - 4, 16, 9, 1, '#cc935d');
+      c.save();
+      c.translate(px, 0);
+      if (i % 2) c.scale(-1, 1);
+      r(-3, py - 3, 2, 7, wing);
+      oval(0, py - 4, 3, 3, crown);
+      oval(1, py - 4, 2, 2, chest);
+      oval(1, py - 8, 2, 2, crown);
+      r(1, py - 9, 2, 2, sun);
+      r(2, py - 9, 1, 1, ink);
+      r(3, py - 8, 2, 2, ink);
+      r(4, py - 6, 1, 1, ink);
+      oval(-2 - 2 * flap, py - 4 - 3 * flap, 1 + flap, 2, wing);
+      r(-3 - 2 * flap, py - 5 - 3 * flap, 2, 1, crown);
+      c.restore();
     }
     return;
   }
@@ -178,6 +195,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(x - 2, 68, 5, 11, ink);
     r(x - 1, 70, 3, 7, stone);
     r(x - 2, 69, 5, 1, trim);
+    oval(x, 66, 5 + Math.sin(t * 5 + s), 5, '#ffc05433');
     oval(x, 66, 2, 3, ink);
     oval(x, 66, 1, 2, '#ffb444');
     r(x, 65, 1, 2, sun);
@@ -234,13 +252,19 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(34 - i, 39 + 2 * i, 13 + 2 * i, 1, trim);
   }
   for (const side of [-1, 1]) {
-    const x = mid + side * 25 + Math.sin(t * 0.92) * 5,
-      y = 49 + Math.sin(t * 2 + side) * 2;
-    oval(x, y + 3, 6, 2, '#34334b88');
-    oval(x, y - 5, 4, 5, '#d7fafdce');
-    r(x - 4, y - 5, 8, 6, '#d7fafdbe');
-    for (const u of [-2, 1]) r(x + u, y - 6, 1, 2, ink);
-    for (const u of [-4, -1, 2]) r(x + u, y + 1, 2, 1 + Math.sin(t * 3 + u), '#b2ddec');
+    // Drift along the yews, outside the two reading spots.
+    const x = mid + side * 32 + Math.sin(t * 0.92) * 1.8;
+    const y = 48 + Math.sin(t * 2 + side) * 2;
+    oval(x, 52, 4, 1, '#25263b66');
+    oval(x, y - 3, 6, 7, '#65ebf822');
+    oval(x, y - 5, 3, 4, '#cff5ffeb');
+    for (let u = -3; u <= 3; u++) {
+      const hem = Math.round(2 * Math.sin(t * 4 + u * 1.4));
+      r(x + u, y - 4, 1, 6 + hem, '#b8e3f5');
+      r(x + u, y + 2 + hem, 1, 1, '#88bce5');
+    }
+    for (const u of [-2, 1]) r(x + u - side * 0.6, y - 6, 1, 2, ink);
+    r(x - 1, y - 8, 3, 1, '#f4ffff');
   }
   for (let i = 0; i < 13; i++) {
     const x = 6 + ((i * 23) % 69) + Math.sin(i + t) * 3,
@@ -262,17 +286,36 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  for (const y of [0, 48]) {
-    const rows = y ? 3 : 5;
-    for (const x of [1, 29]) {
-      r(x, y + 3, 10, rows * 6 + 2, '#3a4250');
-      r(x + 1, y + 2, 8, rows * 6 + 1, '#356149');
-      for (let j = 0; j < rows; j++) {
-        const v = y + 3 + j * 6;
-        r(x + 1, v, 8, 4, '#558249');
-        r(x + 2, v, 6, 1, '#96ad5b');
-        r(x + 2 + (j % 3), v, 2, 2, '#ffd996');
-        r(x + 6, v + 1, 2, 2, j % 2 ? '#f596a1' : '#f1d3fd');
+  // Paired rose trellises flank the procession walk. Break at the public path.
+  for (const x of [6, 34]) {
+    for (const [top, end] of [[2, 33], [50, 67]]) {
+      r(x - 5, top, 11, end - top + 1, '#36453777');
+      r(x - 4, top, 9, end - top, '#4f4546');
+      for (let j = top; j < end - 2; j += 3) {
+        for (const dx of [-5, 4]) {
+          r(x + dx, j, 2, 3, '#5e5765');
+          r(x + dx, j, 1.5, 2.5, '#c7ae94');
+        }
+        const offset = Math.sin(j * 13);
+        r(x - 3 + offset, j, 7, 4, '#204a43');
+        r(x - 3 + offset, j - 1, 6, 3, '#427549');
+        r(x - 2 + offset, j - 1, 3, 1, '#92b457');
+        const bud = x + 2 * Math.cos(j + x);
+        r(bud - 1, j - 1, 2.5, 2.5, '#943b59');
+        r(bud - 1, j - 1, 2, 1.5, j % 2 ? '#f28c98' : '#f6c6d6');
+        r(bud, j - 1, 1, 1, '#ffefac');
+      }
+      r(x - 5, end - 2, 11, 3, '#5f5461');
+      r(x - 5, end - 3, 11, 2, '#dfc7a6');
+      for (const dx of [-4, 4]) {
+        r(x + dx - 0.5, top - 4, 1, 9, '#35334a');
+        r(x + dx - 1, top - 5, 2, 2, '#eab760');
+      }
+      for (let j = -4; j <= 4; j++) {
+        const height = 3 + Math.round(Math.sqrt(16 - j * j));
+        r(x + j, top - height, 1, height, '#36354a');
+        r(x + j, top - height + 1, 0.6, height - 1, j % 2 ? '#759350' : '#495869');
+        if (j % 2) r(x + j, top - height, 1.5, 1.5, '#f6a0a5');
       }
     }
   }
@@ -299,6 +342,12 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
     paint(ctx: CanvasRenderingContext2D, t: number) {
       ctx.save();
       ctx.translate(2 * memorial.x, 2 * (memorial.y - 14));
+      for (let i = 0; i < 10; i++) {
+        const phase = (t / 4 + i * 0.37) % 1;
+        const x = (i % 2 ? 68 : 12) + Math.sin(i + phase * 6) * 8;
+        ctx.fillStyle = i % 3 ? '#ffb9c9' : '#ffe5ae';
+        ctx.fillRect(x, 22 + phase * 69, 2, 1.5);
+      }
       for (const x of [24, 54]) {
         const h = Math.sin(t * 7 + x);
         ctx.fillStyle = '#ffcb4433';
