@@ -1,3 +1,4 @@
+import { BusinessAccounts } from '../model/business-accounts';
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
 import { companyId, companyLimit, parseCompany } from '../../shared/companies';
 import type { CompanyStore } from '../model/companies';
@@ -294,6 +295,7 @@ export function modSummary(
 /** Devolve um handler que trata /api/* e responde false para o resto. */
 export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: ServerResponse, url: URL) => boolean {
   const { office, hub, accounts } = deps;
+  const businesses = deps.companies && new BusinessAccounts(deps.companies.dir);
   const terminals = deps.terminal ? deps.terminals : undefined;
   const codexHook: CodexHookAuth = { key: deps.codexHookKey, check: createProofChecker(deps.codexHookKey), inDocker: deps.inDocker };
 
@@ -388,19 +390,41 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       return true;
     }
     if (path === '/api/companies' || path.startsWith('/api/companies/')) {
-      const store = deps.companies;
-      const id = path === '/api/companies' ? undefined : path.slice('/api/companies/'.length);
-      if (!store || (id !== undefined && !companyId.test(id))) {
+      const prefix = '/api/companies';
+      const action = path.slice(prefix.length);
+      const scoped = action === '/private' || action.startsWith('/private/');
+      const suffix = scoped ? action.slice('/private'.length) : action;
+      const id = suffix === '' ? undefined : suffix.slice(1);
+      const auth = req.headers.authorization;
+      const store = scoped ? businesses?.resolve(auth) : deps.companies;
+      if (!businesses) {
         req.resume();
         sendJson(res, 404, { code: 'missing' });
       } else if (!trusted(req) || !isLoopbackAddress(req.socket.remoteAddress)) {
         req.resume();
         sendJson(res, 403, { code: 'local_only' });
+      } else if (action === '/login' || action === '/register' || action === '/logout') {
+        if (method !== 'POST') methodNotAllowed(res, 'POST');
+        else readJson(req, 4096).then(async input => {
+          if (action === '/logout') {
+            businesses.close(auth);
+            return sendJson(res, 200, { ok: true });
+          }
+          const { status, ...result } = await businesses.open(input, action === '/register');
+          sendJson(res, status, result);
+        }).catch(e => fail(res, e));
+      } else if (!store || (!scoped && auth !== undefined)) {
+        req.resume();
+        sendJson(res, 401, { code: 'sign_in' });
+      } else if (id !== undefined && !companyId.test(id)) {
+        req.resume();
+        sendJson(res, 404, { code: 'missing' });
       } else if (isRead) {
         if (!id) store.list().then(rows => sendJson(res, 200, rows)).catch(e => fail(res, e));
         else store.get(id).then(row => sendJson(res, row ? 200 : 404, row ?? { code: 'missing' })).catch(e => fail(res, e));
       } else if (method === (id ? 'PUT' : 'POST')) {
         readJson(req, companyLimit).then(async body => {
+          if (scoped && businesses.resolve(auth) !== store) return sendJson(res, 401, { code: 'sign_in' });
           const draft = parseCompany(body);
           const revision = (body as {revision?: unknown} | null)?.revision;
           if (!draft || (id ? !Number.isSafeInteger(revision) : revision !== undefined)) {

@@ -480,11 +480,62 @@ describe('Office business workspaces', () => {
     }
   });
 
+  it('separates local business accounts with identical labels, including after logout and restart', async () => {
+    const tmp = tempDir();
+    const boot = () => start({ companies: new CompanyStore(tmp.dir) });
+    let env = await boot();
+    const request = (path: string, token?: string, data?: unknown, method = data ? 'POST' : 'GET') =>
+      fetch(env.base + '/api/companies' + path, {
+        method, headers: { ...JSON_HEADERS, ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+        body: JSON.stringify(data),
+      });
+    const first = { user: 'North', password: 'a fictional passphrase' };
+    const second = { user: 'South', password: 'another fictional passphrase' };
+    try {
+      const a = await (await request('/register', undefined, first)).json();
+      const b = await (await request('/register', undefined, second)).json();
+      expect(a.account).toBe('north');
+      expect(b.account).toBe('south');
+      expect((await request('/register', undefined, { ...second, user: 'north' })).status).toBe(409);
+      const draft = { ...blankCompany(), name: 'Store', owner: 'Jo', workspace: 'Media', goal: 'Draft a sample' };
+      draft.departments[0].enabled = true;
+      const saved = await (await request('/private', a.token, draft)).json();
+      const item = '/private/' + saved.id;
+      expect((await request(item)).status).toBe(401);
+      expect((await request(item, b.token)).status).toBe(404);
+      expect((await request(item, b.token, saved, 'PUT')).status).toBe(404);
+      expect((await request('/' + saved.id)).status).toBe(404);
+      expect(await (await request('')).json()).toEqual([]);
+      expect(await (await request('/private', b.token)).json()).toEqual([]);
+      const other = await (await request('/private', b.token, draft)).json();
+      expect(other.id).not.toBe(saved.id);
+      expect(await (await request('/private', a.token)).json()).toMatchObject([{ id: saved.id }]);
+      await request('/logout', a.token, {});
+      expect((await request(item, a.token)).status).toBe(401);
+      expect((await request('/private', b.token)).status).toBe(200);
+      await env.close();
+      env.cleanup();
+      env = await boot();
+      expect((await request('/private', b.token)).status).toBe(401);
+      const signIn = async () => (await (await request('/login', undefined, first)).json()).token;
+      const tab1 = await signIn();
+      const tab2 = await signIn();
+      expect(await (await request(item, tab1)).json()).toEqual(saved);
+      const edits = await Promise.all([tab1, tab2].map(token => request(item, token, saved, 'PUT')));
+      expect(edits.map(r => r.status).sort()).toEqual([200, 409]);
+    } finally {
+      await env.close();
+      env.cleanup();
+      tmp.cleanup();
+    }
+  });
+
   it('excludes the remote interface even with other remote features allowed', async () => {
     const tmp = tempDir();
     const env = await start({ companies: new CompanyStore(tmp.dir), remote: { is: () => true, allows: () => true } });
     try {
-      expect((await fetch(env.base + '/api/companies')).status).toBe(403);
+      for (const suffix of ['', '/register', '/login', '/private'])
+        expect((await fetch(env.base + '/api/companies' + suffix)).status).toBe(403);
     } finally {
       await env.close();
       env.cleanup();

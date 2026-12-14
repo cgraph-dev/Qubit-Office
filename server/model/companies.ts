@@ -13,7 +13,7 @@ export class CompanyStore {
   // Serialize writes in the Office server. A reader sees the previous or
   // next complete revision even if the server stops during a save.
   private pending: Promise<void> = Promise.resolve();
-  constructor(private readonly dir: string) {}
+  constructor(readonly dir: string) {}
   async get(id: string): Promise<Company | undefined> {
     if (!companyId.test(id)) return;
     let raw: string;
