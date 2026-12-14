@@ -20,8 +20,8 @@ import { guardianSite, guardian, guardPose, parkingIncident } from './incidents'
 import { groundPitch } from './projection';
 import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
-import { activityDuration, admitVisitors, canJoin, releaseVisitor, type Activity } from './activities';
-import { queueEntrances, queuePlatforms, queueWalkers } from './yielding';
+import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
+import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
@@ -36,11 +36,11 @@ import {
   hasExcursion,
 } from './excursions';
 import { journeyPhase, planRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
-import { rally } from './rally';
+import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
-import { outdoors, outdoorsScene } from './outdoors';
+import { outdoors } from './outdoors';
 import { cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { dispatch, serviceTraffic } from './dispatch';
@@ -107,7 +107,6 @@ import type { UiContext } from '../context';
 import * as old from './streets';
 import * as bay from './harbor';
 import { sky } from './sky';
-import { sports } from './sports';
 import { landscape, benches as oldBenches } from './landscape';
 
 type Bench = readonly [number, number];
@@ -767,6 +766,8 @@ export function cityMap(
       const bounds = world.getBoundingClientRect();
       const x = (e.clientX - bounds.left) / scale,
         y = (e.clientY - bounds.top) / groundY;
+      let selected: string | undefined;
+      let nearest = Infinity;
       for (const [id, a] of crowd) {
         const ride = rides.passengers.get(id);
         if (ride && journeyPhase(ride, clock) === 'riding') continue;
@@ -782,11 +783,17 @@ export function cityMap(
           y > v - (spot ? 24 : 30 * streetScale) / pitch &&
           ctx.agent(id)?.status === 'idle'
         ) {
-          e.stopPropagation();
-
-          ctx.select({ type: 'agent', id }, { focus: true });
-          return;
+          const distance = Math.hypot(u - x, (v - y) * pitch - (spot ? 12 : 15 * streetScale));
+          if (distance < nearest) {
+            nearest = distance;
+            selected = id;
+          }
         }
+      }
+      if (selected) {
+        e.stopPropagation();
+        ctx.select({ type: 'agent', id: selected }, { focus: true });
+        return;
       }
       if (e.target !== canvas) return;
       const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
@@ -825,8 +832,7 @@ export function cityMap(
     clock = 0;
 
   const playing = new Map<string, Activity>();
-  let nextSeat = 0;
-  const nextBench = () => nextSeat++;
+  const nextBench = benchRotation();
   const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach'];
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   const destinations = Object.keys(lots).filter(site => site !== 'tower');
@@ -1189,14 +1195,6 @@ export function cityMap(
       const game = playing.get(sport);
       if (game && game !== match) beginVisit(sport, game.id);
       if (!draw) continue;
-      const rest =
-        game && game.bench !== undefined && clock - game.start >= 6
-          ? {
-              seat: game.bench,
-              time: clock - game.start - 6,
-              friend: game.partner ? idle.get(game.partner) : undefined,
-            }
-          : undefined;
       if (
         !classic &&
         (ox + (x + w / 2) * scale < 0 ||
@@ -1205,85 +1203,7 @@ export function cityMap(
           oy + (y - h) * groundY > canvas.height)
       )
         continue;
-      const turn = game?.partner ? speaker(clock - game.start) : 0;
-      if (sport === 'pingpong') {
-        dialogue.say(sport, turn, x + turn * 32 * streetScale, y - h / 2 - 24 * streetScale);
-        c.save();
-        c.translate(x, y - h / 2);
-        c.beginPath();
-        c.roundRect(-w / 2, -h / 2, w, h, 10);
-        c.clip();
-        c.fillStyle = '#594b49';
-        c.fillRect(-w / 2, -h / 2, w, h);
-        for (let row = 0; row < h - 2; row += 8)
-          for (let col = 0; col < w - 2; col += 12) {
-            c.fillStyle = (row / 8 + col / 12) % 2 ? '#e1bd8c' : '#d9b686';
-            c.fillRect(
-              col + 1 - w / 2,
-              row + 1 - h / 2,
-              Math.min(w - col - 1, 11.6),
-              Math.min(h - row - 1, 7.6),
-            );
-          }
-        c.scale(streetScale, streetScale / pitch);
-        rally(
-          c,
-          clock * 1000,
-          game ? idle.get(game.id) : undefined,
-          game?.partner ? idle.get(game.partner) : undefined,
-        );
-        c.restore();
-        continue;
-      }
-      if (sport !== 'football' && sport !== 'court') {
-        c.save();
-        c.beginPath();
-        c.rect(x - w / 2, y - h, w, h);
-        c.clip();
-        c.translate(x - w / 2, y - h);
-        c.scale(w / 384, h / 224);
-        outdoorsScene(
-          c,
-          sport,
-          clock,
-          game ? clock - game.start : (clock + x) % (sport === 'marina' ? 12 : 8),
-          game ? idle.get(game.id) : undefined,
-          !classic,
-          [(streetScale * 384) / w, (streetScale * 224) / (h * pitch)],
-          rest,
-          game?.partner ? idle.get(game.partner) : undefined,
-          (side, u, v) =>
-            dialogue.say(sport, side, x - w / 2 + (u * w) / 384, y - h + (v * h) / 224 - 29 * streetScale),
-          game?.joined === undefined ? 0 : game.joined - game.start,
-          (id, u, v) => activeFeet.set(id, { x: x - w / 2 + (u * w) / 384, y: y - h + (v * h) / 224 }),
-          game?.soloSide,
-        );
-        c.restore();
-        continue;
-      }
-      // Project directly into the viewport. An intermediate field texture
-      // used to resample sprites twice, especially at street zoom.
-      c.save();
-      c.beginPath();
-      c.rect(x - w / 2, y - h, w, h);
-      c.clip();
-      c.translate(x, y - h);
-      c.scale(h / 304, h / 304);
-      c.translate(-192, 0);
-      sports(
-        c,
-        sport === 'football',
-        game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
-        game ? idle.get(game.id) : undefined,
-        game?.partner ? idle.get(game.partner) : undefined,
-        (streetScale * 304) / h,
-        rest,
-        (side, u, v) =>
-          dialogue.say(sport, side, x + ((u - 192) * h) / 304, y - h + (v * h) / 304 - 29 * streetScale),
-        pitch,
-        true,
-      );
-      c.restore();
+      paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, dialogue.say, pitch, streetScale, classic);
     }
     const ambient = cityAmbient(ctx.prefs.daylight);
     const openings = new Map<string, number>();
@@ -1533,18 +1453,7 @@ export function cityMap(
           p.y = p.route.at(-1)!;
           p.route = [];
         } else {
-          const dx = p.route[0] - p.x,
-            dy = p.route[1] - p.y;
-          const speed = dt * (p === me ? 96 : 39);
-          const distance = Math.hypot(dx, dy);
-          if (distance <= speed) {
-            p.x = p.route.shift()!;
-            p.y = p.route.shift()!;
-          } else {
-            p.x += (dx * speed) / distance;
-            p.y += (dy * speed) / distance;
-          }
-          p.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
+          p.dir = advanceWalker(p, dt, p === me);
           p.walk = true;
         }
       }

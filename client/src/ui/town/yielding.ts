@@ -2,6 +2,22 @@ import { crossings, verticalCrossings } from './geography';
 
 type Point = { x: number; y: number };
 type Pedestrian = Point & { route: number[] };
+// Move at most one cell per tick so each crossing and gate is checked.
+export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
+  const dx = p.route[0] - p.x,
+    dy = p.route[1] - p.y;
+  const speed = dt * (controlled ? 96 : 39);
+  const distance = Math.hypot(dx, dy);
+  if (distance <= speed) {
+    p.x = p.route.shift()!;
+    p.y = p.route.shift()!;
+  } else {
+    p.x += (dx * speed) / distance;
+    p.y += (dy * speed) / distance;
+  }
+  return dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
+}
+
 export const zebras = [
   ...crossings.map(([x, y]) => ({ x, y, verticalRoad: false })),
   ...verticalCrossings.map(([x, y]) => ({ x, y, verticalRoad: true })),

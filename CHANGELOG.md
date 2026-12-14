@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Na praia e no pingue-pongue, a segunda pessoa tem tempo de chegar mesmo com o mapa em segundo plano. Na praia, cada colega tem seu lugar no balcão e seu caminho até a água.
+- Nas quadras e no pingue-pongue, o clique acompanha os jogadores. Quem fica mantém a posição quando o colega volta ao trabalho. Cada local alterna seus próprios bancos, com espaço para os dois nas arquibancadas.
 - Os passageiros formam fila no ponto e ocupam o lugar que fica livre. A cobertura subiu, os nomes mantêm o tamanho no embarque e o passeio da orla contorna os três abrigos.
 - A luz do aeroporto fica na entrada do terminal sem cobrir a rua e os trailers. A pista, as varandas, as passarelas do zoológico e os pontos de ônibus ganharam iluminação noturna.
 - Ao focar a entrada do zoológico, a câmera inclui a passarela e os recintos do oeste. O zoom da roda do mouse respeita a mudança de destino pelo teclado.

@@ -235,6 +235,7 @@ export function sports(
   say?: (side: number, x: number, y: number) => void,
   pitch = 1,
   onMap = false,
+  mark?: (id: string, x: number, y: number) => void,
 ) {
   if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
@@ -256,6 +257,7 @@ export function sports(
   const r = rect.bind(null, c),
     { x, y, bx, by, jump } = playAt(t, football, actorSize, pitch);
   function actor(a: AgentInfo | undefined, seed: number, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
+    if (a) mark?.(a.id, Math.round(x), Math.round(y - j));
     const s = characterSprite({
       appearance: appearanceFromSeed(a?.seed ?? seed, {
         look: a?.look,
@@ -284,14 +286,18 @@ export function sports(
     const f = Math.min(1, rest.time / 1.5, (6 - rest.time) / 1.5);
     const facing = col === 66 ? 'right' : 'left';
     for (const d of [-1, 1]) {
-      if (d === 1 && !partner) break;
-      const talking = partner && d === speaker(rest.time - 1.5, 1.5);
-      if (talking && f === 1) say?.(d, col, row + d * 14);
+      const player = d === 1 ? partner : agent;
+      if (!player) continue;
+      const talking = partner && agent && d === speaker(rest.time - 1.5, 1.5);
+      // Two full-height sprites overlap on one short bench at street pitch.
+      // Keep the pair on neighbouring planks, even if one returns to work.
+      const seatY = d < 0 ? row : row === 147 ? 217 : 147;
+      if (talking && f === 1) say?.(d, col, seatY);
       actor(
-        d === 1 ? partner : agent,
+        player,
         55 + d,
-        192 + (col - 192) * f,
-        282 + (row - 282) * f + (partner ? d * 14 : 0),
+        blend(d === 1 ? (rest.time < 3 ? 244 : 224) : 192, col, f),
+        blend(d === 1 && rest.time < 3 ? 166 : 287, seatY, f),
         f < 1 ? 'walk' : talking ? 'talk' : 'sit',
         f < 1 ? ((col === 66) === rest.time < 3 ? 'left' : 'right') : facing,
       );

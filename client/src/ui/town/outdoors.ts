@@ -476,6 +476,7 @@ export function outdoorsScene(
       }),
       pose,
       dir,
+      held: pose === 'drink' ? 'water' : 'none',
       seated: pose === 'sit' || pose === 'talk',
       frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
     });
@@ -483,6 +484,12 @@ export function outdoorsScene(
     c.translate(Math.round(x), Math.round(y));
     c.imageSmoothingEnabled = false;
     if (size) c.scale(size[0], size[1]);
+    if (id !== 'pool' && !(id === 'beach' && y > 167)) {
+      c.fillStyle = '#2223414d';
+      c.beginPath();
+      c.ellipse(0, 0, 7, 2, 0, 0, 2 * Math.PI);
+      c.fill();
+    }
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
@@ -562,7 +569,22 @@ export function outdoorsScene(
     prop('parasol', 215, 136);
     prop('parasol', 355, 133);
     beachLife(c, t, size);
+    const receiver = soloSide === 1 ? a : partner;
     if (a && elapsed >= 6 && Number.isFinite(elapsed)) {
+      if (receiver) {
+        // The second player gets a separate stool and walks around the net
+        // to watch from shore. Keep this route independent of the swimmer.
+        if (elapsed < 12) {
+          const f = Math.min(1, (elapsed - 6) / 3);
+          actor(141 + 112 * f, 49 + 48 * f, f < 1 ? 'walk' : 'drink', f < 1 ? 'right' : 'up', receiver);
+        } else {
+          const f = Math.min(1, (elapsed - 12) / 3, (30 - elapsed) / 4);
+          const walking = f < 1;
+          const pose = walking ? 'walk' : elapsed < 19 || soloSide === 1 ? 'stretch' : 'raise_hand';
+          actor(253 - 59 * f, 97 + 59 * f, pose, walking ? (elapsed < 19 ? 'left' : 'right') : 'down', receiver);
+        }
+        if (soloSide === 1) return;
+      }
       const phase = beachAt(elapsed, a.seed);
       const age = phase.elapsed;
       const progress = Math.min(1, age / 3);
@@ -585,10 +607,6 @@ export function outdoorsScene(
         const f = phase.action === 'incident' ? progress : 1;
         actor(289 - 22 * f, 97 + 58 * f, f < 1 ? 'walk' : 'raise_hand', f < 1 ? 'down' : 'left');
       }
-      if (partner) {
-        const f = Math.min(1, (elapsed - 6) / 3);
-        actor(141 + 66 * f, 49 + 51 * f, f < 1 ? 'walk' : 'stand', 'right', partner);
-      }
       if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size, true);
       return;
     }
@@ -600,8 +618,8 @@ export function outdoorsScene(
       const turn = speaker(elapsed);
       if (turn) say?.(turn, turn < 0 ? 99 + 7 * reach : 141 - 7 * reach, turn < 0 ? 138 : 49);
     }
-    actor(99 + 7 * reach, 138, flight < 0.14 && active ? 'cheer' : 'stand', 'up');
-    actor(141 - 7 * reach, 49, flight > 0.86 ? 'cheer' : 'stand', 'down', partner ?? null);
+    actor(99 + 7 * reach, 138, flight < 0.14 && active ? 'cheer' : 'stand', 'up', soloSide === 1 ? null : a);
+    actor(141 - 7 * reach, 49, flight > 0.86 ? 'cheer' : 'stand', 'down', receiver ?? null);
     const x = 106 + 31 * flight,
       y = 121 - 93 * flight - 38 * reach;
     r(x - 5, y - 4, 10, 9, ink);

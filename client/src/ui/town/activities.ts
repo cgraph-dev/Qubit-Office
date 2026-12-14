@@ -12,6 +12,16 @@ export type Activity = {
 export function hasBench(site: string) {
   return ['garden', 'farm', 'park', 'court', 'football'].includes(site);
 }
+// Separate turns prevent a busy park from skipping every other bench at the farm.
+export function benchRotation() {
+  const turns = new Map<string, number>();
+  return (site: string) => {
+    const current = turns.get(site) ?? 0;
+    turns.set(site, current + 1);
+    return current;
+  };
+}
+
 export function activityDuration(site: string) {
   if (site === 'beach') return beachDuration;
   return hasBench(site) || site === 'marina' ? 12 : 6;
@@ -24,7 +34,9 @@ export function canJoin(site: string, match: Activity, clock: number) {
       : hasBench(site)
         ? 2
         : site === 'beach' || site === 'pingpong'
-          ? 0.75
+          // The second player must walk the last four cells after the first
+          // clears the gate, including at the slower hidden-map cadence.
+          ? 1.4
           : 0;
   return clock - match.start < window;
 }
@@ -56,14 +68,14 @@ export function admitVisitors(
   clock: number,
   walkers: ReadonlyMap<string, Arrival>,
   playing: Map<string, Activity>,
-  nextBench: () => number,
+  nextBench: (site: string) => number,
 ) {
   let game = playing.get(site);
   if (game && !canJoin(site, game, clock)) return;
   for (const [id, person] of walkers) {
     if (person.destination !== site || person.route.length || person.x !== x || person.y !== y) continue;
     if (!game) {
-      game = { id, start: clock, bench: hasBench(site) ? nextBench() : undefined };
+      game = { id, start: clock, bench: hasBench(site) ? nextBench(site) : undefined };
       playing.set(site, game);
     } else {
       game.partner = id;
