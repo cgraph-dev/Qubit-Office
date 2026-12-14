@@ -1,5 +1,5 @@
 import { neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
-import { roofDeck, masonry } from './materials';
+import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
 const ink = '#25233d',
@@ -75,7 +75,12 @@ export function building(
     c.font = `bold ${size}px monospace`;
     c.textAlign = 'center';
     const span = Math.min(width - 8, (label.length * 5.2 * h) / w);
-    c.fillText(label, 50, v + 6 + size * 0.36, span);
+    // Cancel the facade's non-uniform projection for type only.
+    c.save();
+    c.translate(50, v + 6 + size * 0.36);
+    c.scale(h / w, 1);
+    c.fillText(label, 0, 0, span * w / h);
+    c.restore();
     sign?.({ label, width, v, size, span });
   }
   function roof(x: number, y: number, w: number, h: number, col: string) {
@@ -105,29 +110,17 @@ export function building(
       disc(x + w / 2, y + 1, w / 2 - 0.4, light);
       r(x + w / 2 - 0.5, y - w / 2 + 1, 1, w / 2, ink);
     }
-    box(x, y, w, h, light);
-    r(x + 1, y + 2, w - 3, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
-    r(x + 1, y + 1, w - 2, 1.5, '#141d3f66');
-    if (w > 20) {
-      for (const f of [0.25, 0.75]) r(x + w * f, y + 1, 0.8, h - 1, ink);
+    if (w >= 8 && h >= 7) {
+      // Split long shop windows into paired bays to retain the same
+      // mullion proportions as the agent-scale windows at HQ.
+      const count = w > 20 ? 2 : 1;
+      for (let bay = 0; bay < count; bay++) windowBay(c, x + bay * w / count, y, w / count, h, lit);
+    } else {
+      box(x, y, w, h, light);
+      r(x + 1, y + 1, w - 2, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
+      if (w >= 5) r(x + w / 2, y + 1, 0.8, h - 1, ink);
+      r(x - 1, y + h, w + 2, 1.6, cream);
     }
-    r(x + w / 2, y + 1, 0.8, h - 1, ink);
-    c.save();
-    c.beginPath();
-    c.rect(x + 1, y + 1, w - 2, h - 2);
-    c.clip();
-    for (const dx of [0.24, 0.51]) {
-      c.beginPath();
-      c.moveTo(x + w * dx, y);
-      c.lineTo(x + w * dx + 1.6, y);
-      c.lineTo(x + w * dx - 4, y + h);
-      c.lineTo(x + w * dx - 5.6, y + h);
-      c.fillStyle = '#ffffff44';
-      c.fill();
-    }
-    c.restore();
-    r(x, y + h * 0.52, w, 0.9, ink);
-    r(x - 1, y + h, w + 2, 1.6, cream);
     r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
     // Recessed windows with projecting flower boxes on residential floors.
     if (w >= 8 && h >= 8 && ['hotel', 'homes', 'suburb', 'cafe', 'restaurant'].includes(id)) {

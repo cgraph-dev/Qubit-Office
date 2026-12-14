@@ -1,4 +1,4 @@
-import { masonry } from '../materials';
+import { masonry, windowBay } from '../materials';
 import { seat, bed, turf } from '../horticulture';
 import { drawFloor, furnitureSprites } from '../../../art';
 import { propSprite } from '../../../world/render/props';
@@ -146,22 +146,7 @@ function office(c: C, open: number) {
   r(4, 86, 272, 14, shade);
   panel(0, -39, 272, 135, brick);
   masonry(c, 1, -37, 270, 130, 5);
-  function windowBay(x: number, y: number, w: number) {
-    panel(x - 2, y - 2, w + 4, 36, cream);
-    panel(x, y, w, 31, teal, '#58a1a0');
-    r(x + 3, y + 3, w - 6, 23, ink);
-    for (let j = 0; j < 2; j++) {
-      const u = x + 4 + j * (w / 2 - 3);
-      r(u, y + 4, w / 2 - 5, 20, glass);
-      r(u, y + 4, w / 2 - 5, 5, '#5279a0');
-      r(u, y + 18, w / 2 - 5, 6, '#759db7');
-      for (let a = 0; a < 6; a++) r(u + 6 - a, y + 9 + a, 2, 1, '#cde9e6');
-    }
-    r(x + 2, y + 7, w - 4, 2, ink);
-    r(x + 3, y + 8, w - 6, 1, '#539094');
-    panel(x - 3, y + 29, w + 6, 5, cream);
-  }
-  for (const x of [14, 54, 188, 228]) for (const y of [-24, 30]) windowBay(x, y, 30);
+  for (const x of [14, 54, 188, 228]) for (const y of [-24, 30]) windowBay(c, x, y, 30, 31, false, true);
   for (const y of [13, 72, 84]) panel(0, y, 272, y === 13 ? 8 : 12, cream);
   for (const x of [0, 91, 173, 263]) {
     panel(x, -36, 9, 127, '#c3ab93');
@@ -191,7 +176,7 @@ function office(c: C, open: number) {
   panel(-5, -41, 282, 7, cream);
   panel(95, -55, 82, 151, '#d7c09f');
   panel(102, -47, 68, 135, '#95504b');
-  for (const x of [108, 139]) windowBay(x, -34, 25);
+  for (const x of [108, 139]) windowBay(c, x, -34, 25, 31, false, true);
   for (let i = 0; i < 30; i++) {
     const w = 2 + i * 3;
     r(136 - Math.floor(w / 2), i - 79, w, 1, ink);

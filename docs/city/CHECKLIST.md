@@ -13,6 +13,8 @@ Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 
 
 The next checks are competing visitors in other yards, interruptions and handoff to HQ, then the remaining distinct street elevations and room layouts. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
 
+**Street detail.** HQ Street, the main facade renderer and the eastern streets share the recessed window drawing. Lit windows have warm reflections. Wide shops use paired bays. Neon and daytime signs share aspect correction. Chromium spot checks covered the hotel, café, Iron Borough and HQ Street. The zoom check passed at 1440, 390 and 844 pixels. This does not close the region-wide visual review.
+
 **Map and notification follow-up.** The Activity title stays visible when collapsed. Map controls are in the header settings popover. In Chromium, `node scripts/check-city-notices.cjs` checked 390 and 1440 pixel layouts with late, missing and returning permission data. The Open action stayed in place and the drawer showed the request only when present. The original Aura bolt canvas remains active with its separate flame strip hidden. Two simultaneous alerts kept their card sizes, with reduced motion and dismissal also checked.
 
 **Gallery and Map review.** `node scripts/check-city-arcade.cjs` checked the three gallery script hashes, a delayed boot, the transition meter and the first Map burst in Chromium at 1182 and 390 pixels. The stage, canvases and lettering remained inside the viewport through the sampled frames. Keyboard close and reduced motion passed. The meter is decorative and follows the actual loading surface lifetime.

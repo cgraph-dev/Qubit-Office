@@ -1,3 +1,4 @@
+import { windowBay } from './materials';
 import { eastLots, yardCart } from './eastLots';
 import { worker } from './dispatch';
 import { propSprite } from '../../world/render/props';
@@ -67,13 +68,8 @@ function brushes(c: C) {
     for (let i = 3; i < 12; i += 2) box(x + i, y + 4, 1, 5, '#48566b');
   }
   function glass(x: number, y: number, w: number, h: number, warm = false) {
-    panel(x, y, w, h, warm ? '#ef9249' : '#426586');
-    box(x + 2, y + 2, w - 4, h - 4, warm ? '#ffda82' : '#82c8da');
-    shape('#fff8dd66', x + 2, y + h - 3, x + w - 3, y + 2, x + w - 6, y + 2, x + 2, y + h - 6);
-    box(x + w / 2, y + 1, 1, h - 2, ink);
-    box(x - 1, y + h, w + 2, 1, '#e0c596');
-    box(x, y + h + 1, w + 2, 1, '#1b173755');
-    if (h > 9) box(x + 1, y + 3, w - 2, 1, '#17193088');
+    windowBay(c, x, y, w, h, warm);
+    box(x, y + h + 1, w, 1, '#1b173755');
   }
   function entry(x: number, y: number, color: string) {
     panel(x - 12, y - 27, 24, 27, color);

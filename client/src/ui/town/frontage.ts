@@ -261,12 +261,13 @@ function neonSign(id: string, w: number, h: number, sign: Sign) {
   g.strokeStyle = tint;
   g.lineWidth = 0.8;
   g.strokeRect(-width / 2 + 1, 1, width - 2, 10);
+  g.scale(sy / sx, 1);
   g.font = 'bold ' + size + 'px monospace';
   g.textAlign = 'center';
   for (const blur of [14, 6, 2]) {
     g.shadowBlur = blur;
     g.fillStyle = blur === 2 ? '#fffdea' : tint;
-    g.fillText(label, 0, 6 + size * 0.36, span);
+    g.fillText(label, 0, 6 + size * 0.36, span * sx / sy);
   }
   return {
     canvas,

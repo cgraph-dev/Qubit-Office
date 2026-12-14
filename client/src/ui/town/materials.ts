@@ -204,3 +204,36 @@ export function roofDeck(c: C, id: string) {
     }
   }
 }
+
+// HQ Street's recessed sash. Fit the frame within the allocated bay, even
+// on the closely spaced terminal windows. Only the sill extends underneath.
+export function windowBay(c: C, x: number, y: number, w: number, h: number, lit = false, surround = false) {
+  const ink = '#293149', cream = '#e9d8b5';
+  const frame = lit ? '#854b46' : '#287678';
+  c.save();
+  c.translate(x, y);
+  c.scale(w / 30, h / 31);
+  const r = (u: number, v: number, width: number, height: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(u, v, width, height);
+  };
+  function panel(u: number, v: number, width: number, height: number, color: string, highlight = '#fff0cd') {
+    r(u, v, width, height, ink);
+    r(u + 1, v + 1, width - 2, height - 2, color);
+    r(u + 1, v + 1, width - 2, 1, highlight);
+    r(u + 1, v + height - 2, width - 2, 1, '#495978');
+  }
+  if (surround) panel(-2, -2, 34, 36, cream);
+  panel(0, 0, 30, 31, frame, lit ? '#ffc382' : '#58a1a0');
+  r(3, 3, 24, 23, ink);
+  for (const u of [4, 16]) {
+    r(u, 4, 10, 20, lit ? '#ffdb88' : '#8dc9dc');
+    r(u, 4, 10, 5, lit ? '#db803f' : '#5279a0');
+    r(u, 18, 10, 6, lit ? '#efab55' : '#759db7');
+    for (let a = 0; a < 6; a++) r(u + 6 - a, 9 + a, 2, 1, lit ? '#fff7c0' : '#cde9e6');
+  }
+  r(2, 7, 26, 2, ink);
+  r(3, 8, 24, 1, lit ? '#bd7354' : '#539094');
+  panel(surround ? -3 : -1, 29, surround ? 36 : 32, 5, cream);
+  c.restore();
+}
