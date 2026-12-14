@@ -114,6 +114,17 @@ export function sideRoom(act: string, stage: Stage) {
         for (const x of [36, 199, 342]) prop('plant_tall', x, 143);
         box(68, 119, 24, 15, red);
         file(72, 119 - 14 * beat);
+        box(291, 92, 17, 30, wood);
+        disc(299, 102, 4, active ? gold : ink);
+        if (active && p < 0.45)
+          for (const d of [-1, 1]) {
+            line(299 + 10 * d, 98, 299 + d * (14 + 6 * beat), 91, paper, 2);
+            line(299 + 10 * d, 104, 299 + d * (14 + 6 * beat), 108, paper, 2);
+          }
+        if (active) {
+          box(161, 111, 14, 12, '#386da7');
+          line(173, 117, 185, 104, aqua, 3);
+        }
         for (let j = 0; j < 5; j++) if (active) disc(180 + j * 4, 107 + ((j * 4 + t * 26) % 19), 2, aqua);
         person(0, 125 + 35 * beat, 194 - 55 * a, walking ? 'walk' : 'use', 'right');
         person(1, 272, 194 - 50 * a, walking ? 'walk' : 'raise_hand', 'left');
@@ -341,14 +352,25 @@ export function sideRoom(act: string, stage: Stage) {
       for (const x of [136, 248]) prop('armchair', x, 131);
       counter(160, 105, 64);
       file(166 + 29 * p, 99);
-      pair('read', 'talk', 'none', 56, 129);
+      pair('sit', 'sit', 'papers', 56, 128);
+      prop('coffee_table', 57, 123);
+      for (const x of [49, 62]) {
+        disc(x, 110, 5, paper);
+        disc(x, 110, 3, wood);
+      }
+      prop('floor_lamp', 319, 124);
       break;
     }
     case 'cleanup': {
       prop('fridge', 38, 64);
       prop('counter_sink', 99, 62);
       prop('counter', 160, 66);
+      counter(172, 70, 67);
       box(258, 2, 120, 92, ink);
+      box(270, 15, 23, 22, paper);
+      disc(282, 48, 13, paper);
+      disc(282, 48, 8, '#92c4d9');
+      box(297, 14, 4, 58, wood);
       prop('counter_sink', 329, 65);
       box(257, 14, 21, 88, wood);
       box(344, 14, 34, 88, wood);
@@ -358,9 +380,13 @@ export function sideRoom(act: string, stage: Stage) {
         for (let j = 0; j < 8; j++)
           for (let k = 0; k < 3; k++) r(x + 3 + 8 * j, 130 + k * 4, 8, 4, (j + k) % 2 ? red : paper);
       }
-      const q = progress(0.1, 0.7);
+      const q = progress(0.34, 0.48);
+      person(2, 76, 125, p < 0.32 ? 'use' : 'sit');
+      if (p < 0.32) disc(95, 131, 9, paper);
+      if (p < 0.32) for (let j = 0; j < 4 - 12 * p; j++) disc(92 + j * 2, 131, 3, gold);
       person(0, 139 - 20 * q, 203 - 50 * a - 54 * q, walking || active ? 'walk' : 'stand', 'left');
-      disc(124 - 20 * q, 184 - 50 * a - 54 * q, 9, paper);
+      if (p >= 0.32) disc(95 + 9 * q, 131 - 52 * q, 9, paper);
+      if (p > 0.82) for (let j = 0; j < 6; j++) disc(95 + j * 3, 67 + ((t * 22 + j * 4) % 18), 2, aqua);
       person(1, 315, 198 - 108 * a, walking ? 'walk' : 'use', 'up');
       if (active)
         for (let j = 0; j < 6; j++) disc(316 + Math.sin(j) * 7, 60 + ((t * 22 + j * 4) % 18), 2, aqua);
@@ -454,6 +480,17 @@ export function sideRoom(act: string, stage: Stage) {
         counter(x - 39, 144, 78);
         file(x - 8, 138);
       }
+      if (act === 'archive') {
+        display(135, 10, 113, 51);
+        for (let i = 0; i < 3; i++) {
+          const y = 19 + i * 14;
+          disc(146, y, 3, colors[i]);
+          r(155, y - 2, 66 - i * 8, 3, paper);
+          line(231, y - 4, 237, y, gold, 2);
+          line(237, y, 231, y + 4, gold, 2);
+        }
+      }
+      if (library) person(2, 52, 139, 'read', 'down', 'book');
       pair('read', p > 0.63 ? 'raise_hand' : 'talk', library ? 'book' : 'papers', 29);
       counter(137, 151, 110);
       file(160 + 44 * progress(0.3, 0.4), 146);
@@ -472,12 +509,25 @@ export function sideRoom(act: string, stage: Stage) {
         const q = (t * 0.8) / i + i;
         disc(192 + 34 * i * Math.cos(q), 63 + 11 * i * Math.sin(q), 3 + i, colors[i]);
       }
+      for (const x of [26, 294]) {
+        counter(x, 125, 64);
+        for (let i = 0; i < 3; i++) {
+          const u = x + 13 + i * 19;
+          box(u - 5, 99, 10, 26, paper);
+          r(u - 3, 106, 6, 17, colors[i]);
+          disc(u, 104 - ((t * 12 + i * 4) % 14), 2, colors[i]);
+        }
+      }
       for (let i = 0; i < 7; i++) prop('armchair', 66 + i * 42, 191);
       for (const i of [0, 1]) person(i, 150 + i * 84, 180, active ? 'sit' : 'stand', 'up');
       break;
     }
     case 'broadcast': {
       display(65, 7, 254, 51);
+      for (const x of [67, 151, 235]) {
+        r(x, 8, 2, 49, paper);
+        line(x + 6, 47, x + 30, 10, '#b3edff50', 8);
+      }
       for (let i = 0; i < 22; i++) r(77 + 11 * i, 29, 6, 4 + Math.sin(t * 5 + i) * 13, aqua);
       for (const x of [15, 334]) {
         box(x, 6, 35, 23, ink);
@@ -695,6 +745,12 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
         r(90, 63, 206, 39, '#9ccfff33');
       }
       person(0, 192, 194 - a * 47, walking ? 'walk' : active ? 'use' : 'stand', 'up');
+      if (act === 'teller')
+        for (const x of [115, 269]) {
+          person(x < 192 ? 2 : 3, x, 98, 'read', 'down', 'papers');
+          for (const y of [145, 188]) disc(x - 20, y, 4, gold);
+          line(x - 20, 145, x - 20, 188, red, 2);
+        }
       if (act === 'teller') file(197, 134 - 31 * progress(0.1, 0.65));
       break;
     }
@@ -720,6 +776,15 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
           prop('binder_shelf', x + 18, 66);
           prop('desk_back', x + 18, 132);
           prop('office_chair', x + 18, 165);
+        }
+      }
+      if (act === 'routing') {
+        for (const x of [38, 346]) {
+          box(x - 22, 38, 44, 55, wood);
+          for (let j = 0; j < 3; j++) {
+            box(x - 19, 41 + j * 16, 38, 14, ink);
+            file(x - 11, 42 + j * 16);
+          }
         }
       }
       if (act === 'patrol') {
@@ -785,6 +850,9 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
       }
       box(107, 7, 170, 109, ink);
       for (let j = 0; j < 8; j++) box(110, 9 + j * 12, 164, 12, fire && j > 6 - 8 * beat ? ink : '#70758a');
+      if (fire && p < 0.13) {
+        for (const x of [60, 324]) person(x < 192 ? 2 : 3, x, 92, 'talk', 'down', 'papers');
+      }
       if (act === 'cycles') {
         for (const x of [161, 223]) {
           disc(x, 108, 19, ink);
@@ -864,9 +932,9 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
               21,
               act === 'bakery' ? wood : colors[j % 5],
             );
-        prop('plant_tall', x + 36, 165);
+        prop('plant_tall', x < 100 ? 24 : 360, 165);
       }
-      pair('use', 'talk', 'none', 114, 147);
+      pair('use', 'talk', 'none', 105, 150);
       counter(95, 109, 194);
       if (act === 'groomer') {
         const u = 192 + beat * 5;

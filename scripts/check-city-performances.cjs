@@ -38,6 +38,7 @@ const bundle = buildSync({
       for (const cue of cues) {
         const handoff = city.transferFor(cue);
         const key = cue[0] + '/' + cue[4];
+        const addedScene = cues.indexOf(cue) >= 91;
         for (let i = 0; i <= 96; i++) {
           const heads = [];
           c.clearRect(0, 0, 384, 224);
@@ -45,6 +46,8 @@ const bundle = buildSync({
             heads[n] = { x, y };
           });
           frames++;
+          if (addedScene && (heads.length !== 2 || Math.hypot(heads[0].x - heads[1].x, heads[0].y - heads[1].y) < 16))
+            throw Error(key + ' actors missing or colliding at ' + i);
           if (heads.some((a) => !(a.x >= 0 && a.x <= 384 && a.y >= 0 && a.y < 224)))
             throw Error(key + ' out of bounds ' + i);
           if (handoff) {
