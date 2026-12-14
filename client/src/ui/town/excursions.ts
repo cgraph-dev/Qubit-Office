@@ -1,3 +1,4 @@
+import { benchProp } from './yardBreak';
 import { setback } from './forecourt';
 import { boardwalkX, bridgeY, overlooks } from './zooPath';
 import { eastThreshold } from './eastLots';
@@ -359,7 +360,7 @@ const promenades = new Map(
     const task: Pause = yards[site] ?? {
       via: [[-frontageStop(site), -setback(site)]],
       pose: 'sit',
-      held: routines[site][1],
+      held: benchProp(site) ?? routines[site][1],
       seconds: 3.4,
     };
     const drive = drivePath([trails[site].at(-1)!, ...task.via]);
@@ -437,7 +438,16 @@ export function gardenVisit(site: string, elapsed: number) {
   const [x, y] = path.via.at(-1)!;
   const dir: Dir =
     ['cemetery', 'dungeon', 'zoo'].includes(site) ? 'up' : site === 'island' || site === 'trailers' ? 'left' : 'down';
-  return { x, y, dir, pose: path.pose, held: path.held };
+  const pauseAge = t - path.walk;
+  const seated = path.pose === 'sit';
+  let pose = path.pose;
+  if (seated && pauseAge > 0.4 && pauseAge < path.seconds - 0.4) {
+    if (path.held === 'water' || path.held === 'coffee') pose = 'drink';
+    else if (path.held === 'popcorn') pose = 'wait';
+    else if (path.held === 'laptop') pose = 'type';
+    else pose = 'read';
+  }
+  return { x, y, dir, pose, held: path.held, seated, pauseAge };
 }
 
 // A yard's public route starts at (0,0), but a visitor may be partway

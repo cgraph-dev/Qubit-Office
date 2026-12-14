@@ -213,3 +213,22 @@ it('reaches all four feeding rails on one automatic visit and returns via the br
   }
   expect([...stops]).toEqual([0,1,2,3]);
 });
+
+import { stopLine } from './yardBreak';
+
+it('gives each courtyard a second stop with its own local line and releases the pose on departure', () => {
+  for (const site of Object.keys(lots).filter(hasExcursion)) {
+    expect(stopLine(site), site).toBeTruthy();
+    let reached = false;
+    for (let t = 6.2; t < visitLength(site); t += 0.2) {
+      const pose = gardenVisit(site, t);
+      if (pose && 'pauseAge' in pose && typeof pose.pauseAge === 'number' && pose.pauseAge > 1) {
+        reached = true;
+        break;
+      }
+    }
+    expect(reached, site).toBe(true);
+    expect(gardenVisit(site, visitLength(site))?.pose, site).toBe('walk');
+  }
+  expect(new Set(overlooks.map((_, i) => stopLine('zoo', i))).size).toBe(4);
+});

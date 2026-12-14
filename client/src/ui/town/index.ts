@@ -1,3 +1,5 @@
+import { stopLine } from './yardBreak';
+import { zooActions } from './zoo';
 import { coffeeLabel, paintCafe } from './cafeFloor';
 import { courtLine, finalWhistle, lockerAt, matchAt } from './match';
 import { sports } from './sports';
@@ -136,7 +138,9 @@ function openHarbor(ctx: UiContext) {
     const stillCatch = check.checked && (venue === 'marina' || venue === 'beach')
       ? choices.find(choice => choice[4] === 'fish')
       : undefined;
-    const cue = stillCatch ?? choices[phase.index];
+    const tour = venue === 'zoo' && a ? zooTour(age) : undefined;
+    const habitatLabel = tour?.index !== undefined ? zooActions()[tour.index] : '';
+    const cue = tour ? undefined : stillCatch ?? choices[phase.index];
     const gallery = vault && !cue && a
       ? galleryAt(a.seed + Math.floor((live?.visit ?? 0) / 2), venue === 'cave', phase.elapsed, duration)
       : undefined;
@@ -153,7 +157,7 @@ function openHarbor(ctx: UiContext) {
       return [{ agent, trip: current.coffee, age: check.checked ? 10 : current.age }];
     }) : [];
     const selectedGuest = coffee.find(g => g.agent.id === agentId);
-    const text = [a?.name ?? tr('Visitante local'),score,
+    const text = [a?.name ?? tr('Visitante local'),score, habitatLabel,
       selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
@@ -242,11 +246,11 @@ function openHarbor(ctx: UiContext) {
     } else {
       const elapsed = vault ? arenaTime(phase.elapsed) : phase.elapsed;
       const beachLine = venue === 'beach' && a ? beachMessage(beachAt(age, a.seed).action) : '';
-      const line = beachLine || (speak ? exchange(venue, elapsed) : '');
-      insight.hidden = !beachLine && (!speak || !exchange(venue, 0));
+      const line = beachLine || (speak && !tour ? exchange(venue, elapsed) : '');
+      insight.hidden = !!tour || (!beachLine && (!speak || !exchange(venue, 0)));
       insight.style.visibility = line ? '' : 'hidden';
       if (insight.textContent !== line) insight.textContent = line;
-      const tour = venue === 'zoo' ? zooTour(elapsed) : undefined;
+
       const habitat = a ? (tour?.index ?? -1) : Math.floor(elapsed / 8) % 4;
       paint(
         canvas!,
@@ -263,7 +267,12 @@ function openHarbor(ctx: UiContext) {
       if (venue === 'cave' || venue === 'dungeon')
         battle.draw(canvas!, now, venue === 'cave', elapsed, a?.id);
       else battle.hide();
-      bubble(elapsed);
+      if (!tour) bubble(elapsed);
+      else if (speak && heads[0] && tour.index !== undefined && tour.elapsed > 0.25 && tour.elapsed < 2.95) {
+        const chat = conversations(canvas!, 1, 0, 0, stage.width, stage.height, true);
+        chat.add(stopLine('zoo', tour.index), heads[0].x, heads[0].y, true);
+        chat.paint();
+      }
     }
     if (vault && !cue && a && !check.checked) {
       const shade = doorwayShade(phase.elapsed, duration);

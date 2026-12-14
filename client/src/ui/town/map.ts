@@ -1,3 +1,4 @@
+import { stopLine } from './yardBreak';
 import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, vacantSeat, type CafeTrip } from './cafeTrip';
 import { breakAt, isCourt, lockerAt } from './match';
 import { arenaTime, vaultDuration } from './vaultRoute';
@@ -19,7 +20,7 @@ import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
-import { zooWest } from './zoo';
+import { zooActions, zooWest } from './zoo';
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
 import { iconButton } from '../dom';
@@ -1421,7 +1422,7 @@ export function cityMap(
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
     let zooAge: number | undefined;
-    for (const w of crowd.values()) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
+    for (const w of [...crowd.values(), ...people.values()]) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
     let drill = -1;
     if (draw && !classic && !quiet.checked && demoEnabled()) {
       c.save();
@@ -1715,7 +1716,7 @@ export function cityMap(
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: carrying ?? outing?.held,
         dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
-        seated: !!resting || outing?.pose === 'sit' || outing?.pose === 'wait',
+        seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: swing || react ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
@@ -1751,7 +1752,8 @@ export function cityMap(
       if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
       const focused = !!a && follow.value === id;
-      if (outing && p.outside === 'zoo' && !p.exiting) {
+      const habitat = outing && p.outside === 'zoo' && !p.exiting && !p.retreat ? zooTour(age) : undefined;
+      if (outing && p.outside === 'zoo' && !p.exiting && !p.retreat) {
         if (outing.pose === 'use') {
           c.fillStyle = '#283047';
           c.fillRect(x + 6, y - 19, 9, 7);
@@ -1762,14 +1764,18 @@ export function cityMap(
             c.fillRect(x + 5, y - 23, 13, 2);
             c.fillRect(x + 10, y - 28, 2, 12);
           }
-        } else if (outing.pose === 'raise_hand') {
-          dialogue.say('zoo', 1, x, head, focused);
+        } else if (outing.pose === 'raise_hand' && habitat?.index === undefined && !quiet.checked) {
           for (let j = 0; j < 3; j++) {
             const f = (age * 0.8 + j / 3) % 1;
             c.fillStyle = j % 2 ? '#f9913a' : '#ffe679';
             c.fillRect(x + 7 * (1 - f) + (j - 1) * f * 5, y - 14 - f * 22 - 10 * Math.sin(f * Math.PI), 3, 3);
           }
         }
+      }
+      const stopAge = habitat?.elapsed ?? (outing && 'pauseAge' in outing ? outing.pauseAge : undefined);
+      if (typeof stopAge === 'number' && stopAge > 0.25 && stopAge < 2.95 && delivery < 0 && !p.retreat) {
+        const line = stopLine(p.outside, habitat?.index);
+        if (line) dialogue.add(line, x, head, true, focused);
       }
       if (outing && !p.exiting && !p.retreat && age >= 3 && age < 5.8) {
         const site = delivery < 0 ? p.outside : ['parcelPickup', 'parcelDrop', 'parcelReturn'][delivery];
@@ -1801,6 +1807,7 @@ export function cityMap(
           : p.exiting ? tr('Voltando para a rua')
           : p.route.length && waiting?.has(p) ? tr('Esperando para atravessar')
           : p.route.length && queued.has(p) ? tr('Aguardando na fila')
+          : habitat?.index !== undefined ? zooActions()[habitat.index]
           : outing?.pose === 'drink' ? (outing.held === 'coffee' ? tr('Tomando café') : tr('Bebendo água'))
           : outing?.pose === 'read' ? tr('Lendo')
           : outing?.pose === 'stretch' ? tr('Alongando')
@@ -1848,7 +1855,7 @@ export function cityMap(
           action = step.counter ? 'brew' : step.seated ? 'tea' : step.tray ? 'return' : 'walk';
         }
         if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
-        if (phase.index < 0 && site === 'zoo') {
+        if (site === 'zoo') {
           const west = zooTour(visit.age);
           action = west?.index !== undefined ? 'habitat-' + west.index :
             west ? 'boardwalk' : visit.age < 6.2 ? 'photo' : 'feed';

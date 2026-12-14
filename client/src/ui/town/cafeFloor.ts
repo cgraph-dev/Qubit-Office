@@ -40,6 +40,10 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
   const visitors = guests.map((g) => ({ ...g, step: coffeeStep(g.trip, g.age) }));
   const two = visitors.length === 2 && visitors.every((v) => v.step.seated);
   const together = two ? Math.min(...visitors.map((v) => v.age)) - 8 : -1;
+  // Both visitors must still be seated. A recall cancels both halves of
+  // the toast without a timeout or a stale reference to a former partner.
+  const toast = together >= 6 && together < 8;
+  const reach = toast ? Math.min(1, (together - 6) / 0.7, (8 - together) / 0.7) : 0;
   const chat = conversations(c, 1, 0, 0, 384, 224, speak);
   c.save();
   c.imageSmoothingEnabled = false;
@@ -135,7 +139,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
     const x = Math.round(step.x),
       y = Math.round(step.y);
     const turn = together >= 0 && together < 6 && Math.floor(together / 3) === trip.seat;
-    const pose = turn ? 'talk' : step.pose;
+    const pose = toast ? 'raise_hand' : turn ? 'talk' : step.pose;
     const sprite = characterSprite({
       appearance: appearanceFromSeed(agent.seed, {
         look: agent.look,
@@ -145,14 +149,27 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
       pose,
       dir: step.dir,
       seated: step.seated,
-      held: step.parcel ? 'box' : step.cup ? 'coffee' : 'none',
+      held: step.parcel ? 'box' : step.cup && !toast ? 'coffee' : 'none',
       frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
     c.globalAlpha = step.alpha;
     r(x - 7, y - 2, 14, 4, '#291d3455');
     c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
     c.globalAlpha = 1;
-    const line = turn
+    if (toast) {
+      const side = trip.seat ? -1 : 1;
+      const cupX = x + side * (8 + 20 * reach);
+      const cupY = y - 15 - 8 * Math.sin(reach * Math.PI / 2);
+      r(cupX - 4, cupY - 5, 9, 8, ink);
+      r(cupX - 3, cupY - 4, 7, 6, cream);
+      r(cupX - 2, cupY - 4, 5, 2, '#824527');
+      r(cupX - side * 5 - 1, cupY - 3, 3, 4, brass);
+      if (reach === 1) {
+        r(191, cupY - 14, 2, 5, brass);
+        r(191 + side * 6, cupY - 11, 3, 3, cream);
+      }
+    }
+    const line = toast && !trip.seat ? tr('Um brinde à nossa pausa!') : turn
       ? trip.seat
         ? tr('Sim, perto da fonte!')
         : tr('Vamos caminhar na praça?')

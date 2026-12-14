@@ -377,7 +377,8 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
     c.restore();
   }
   const destX = selected < 0 ? 192 : selected % 2 ? 287 : 95;
-  const walk = Math.min(1, elapsed / 0.7);
+  const walk = selected < 0 ? 1 : Math.max(0, Math.min(1, elapsed / 0.7, (4 - elapsed) / 0.7));
+  const headingRight = (destX > 192) !== (elapsed > 2);
   const x = Math.round(192 + (destX - 192) * walk);
   const sprite = characterSprite({
     appearance: appearanceFromSeed(agent?.seed ?? 41, {
@@ -386,7 +387,7 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
       sub: agent?.kind === 'sub',
     }),
     pose: walk < 1 ? 'walk' : elapsed < 4 ? 'raise_hand' : 'stand',
-    dir: walk < 1 ? (destX > 192 ? 'right' : 'left') : selected < 2 ? 'up' : 'down',
+    dir: walk < 1 ? (headingRight ? 'right' : 'left') : selected < 2 ? 'up' : 'down',
     frame: Math.floor(t * 8),
   });
   mark?.(x, 121);

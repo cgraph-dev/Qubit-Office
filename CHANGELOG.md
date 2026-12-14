@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os visitantes comentam a segunda parada nos pátios e usam objetos próprios de cada lugar. No zoológico, cada recinto tem sua fala e sua atividade. No café, duas pessoas sentadas podem brindar.
 - Ao mudar de destino no pátio e voltar atrás, o agente retoma o passeio do ponto em que parou. Quem espera na porta continua visível. A volta à sede usa a entrada do prédio.
 - Na cidade, o agente sai da mesa pelo elevador e volta pelo mesmo sistema depois do café. A mesa continua reservada durante o passeio.
 - O café abre no salão. Dois visitantes podem pedir um expresso, conversar, devolver as xícaras e voltar à sede. A fila respeita as poltronas ocupadas e o entregador segue para o mercado.
