@@ -28,3 +28,7 @@ In `node scripts/check-city-crowd.cjs`, 38 idle sessions were eligible in a seed
 ## December 14 entrance review
 
 Street views sampled the airport, base, trailer park, island, Iron Borough, Prostitution Street, Drug Market Street, cemetery, castle and zoo. Eastern entrances now derive their walking offsets from the same seven plots used by the renderer. The yard cart stays clear of the second stop and right-hand crate. Geometry checks sample all 49 sites. A four-person line was exercised at the technology office in the browser. The remaining regional check still requires simultaneous use of the other activities and more street-level checks of the special buildings under changing light.
+
+## Garden and farm approaches
+
+The west crossing connects HQ to the garden loop and farm. The east crossing connects the loop to Iron Borough. Moving the garden four map units west exposed the east sidewalk without shrinking the planting area. Both crossings are on the walking grid and drawn by the street renderer. The separate mountain crossing still serves the cave. Browser checks exercised groups at the park, farm, garden and technology office. Additional yards and mixed traffic still need observation.
