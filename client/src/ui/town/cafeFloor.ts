@@ -18,6 +18,7 @@ type C = CanvasRenderingContext2D;
 
 export function coffeeLabel(trip: CafeTrip, age: number) {
   const step = coffeeStep(trip, age);
+  if (trip.waitingSince !== undefined) return tr('Aguardando na fila');
   if (step.parcel) return tr('Entregar no café');
   if (step.counter) return tr('Preparar um expresso');
   if (step.seated) return tr('Tomando café');

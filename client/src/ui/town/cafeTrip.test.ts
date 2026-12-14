@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, vacantSeat, type CafeTrip } from './cafeTrip';
+import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, queueCafe, resumeCafe, vacantSeat, type CafeTrip } from './cafeTrip';
 import { gateQueue } from './gateQueue';
 
 it('keeps the assigned counter and chair across a recall and a new arrival', () => {
@@ -32,4 +32,29 @@ it('allows departures to unblock a full cafe', () => {
   expect(gateQueue([visitor], 10, false, false, [], busy, 'cafe').has('cafe')).toBe(false);
   expect(busy.has('cafe')).toBe(true);
   expect(gateQueue([visitor, leaving], 10, false, false, [], new Set(), 'cafe').get('cafe')).toBe(leaving);
+});
+
+it('waits in separate aisles and hands the doorway to the next guest on recall', () => {
+  const guest = (seat: 0 | 1) => ({
+    inside: 'cafe', outside: '', entered: 0, pause: coffeeDuration,
+    coffee: { seat, delivery: false } as CafeTrip,
+  });
+  const a = guest(0), b = guest(1);
+  const crowd = [a,b];
+  queueCafe(crowd, 28.3);
+  queueCafe(crowd, 30);
+  expect(a.coffee.leaving).toBe(true);
+  expect(coffeeStep(b.coffee, 30 - b.entered)).toMatchObject({ x: 250, pose: 'stand', alpha: 1 });
+  queueCafe([b], 31);
+  expect(b.coffee.leaving).toBe(true);
+  expect(b.pause).toBeCloseTo(32.8);
+});
+
+it('does not recreate a delivered parcel on a double redirect', () => {
+  const trip: CafeTrip = { seat: 0, delivery: true };
+  leaveCafe(trip, 5.5);
+  expect(coffeeStep(trip, coffeeAge(trip, 7)).parcel).toBe(false);
+  const resumed = resumeCafe(trip, 7);
+  expect(resumed).toBe(4);
+  expect(coffeeStep(trip, resumed).parcel).toBe(false);
 });

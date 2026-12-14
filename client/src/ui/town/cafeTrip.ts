@@ -2,7 +2,70 @@ import type { Dir, Pose } from '../../art/api';
 
 export const coffeeDuration = 30;
 export type CafeSeat = 0 | 1;
-export type CafeTrip = { seat: CafeSeat; delivery: boolean; reverseAt?: number };
+export type CafeTrip = {
+  seat: CafeSeat;
+  delivery: boolean;
+  reverseAt?: number;
+  handedOver?: boolean;
+  waitingSince?: number;
+  leaving?: boolean;
+};
+
+// The interior paths converge between the side aisles and the front door.
+// Keep the two guests at their own aisle ends until the shared passage clears.
+// Ownership lives on the trip, so a disconnect releases it without a timer.
+export const cafeAisle = 1.4;
+const lastTurn = 28.2;
+type Guest = {
+  inside: string;
+  outside: string;
+  entered: number;
+  pause: number;
+  exitAt?: number;
+  coffee?: CafeTrip;
+};
+
+export function queueCafe(visitors: readonly Guest[], now: number) {
+  let blocked = false;
+  let next: CafeTrip | undefined;
+  for (const guest of visitors) {
+    if (guest.outside === 'cafe') blocked = true;
+    if (guest.inside !== 'cafe') continue;
+    const trip = guest.coffee;
+    const elapsed = now - guest.entered;
+    if (guest.exitAt !== undefined || trip?.leaving) {
+      blocked = true;
+      continue;
+    }
+    if (!trip) continue;
+    if (trip.delivery && trip.reverseAt === undefined && elapsed >= 5) trip.handedOver = true;
+    if (trip.reverseAt === undefined && elapsed < cafeAisle) blocked = true;
+    // A guest turning back in the doorway already holds it.
+    if (trip.reverseAt !== undefined && trip.reverseAt < cafeAisle) {
+      trip.leaving = true;
+      blocked = true;
+      continue;
+    }
+    const turn = trip.reverseAt === undefined ? lastTurn : 2 * trip.reverseAt - cafeAisle;
+    if (elapsed < turn && trip.waitingSince === undefined) continue;
+    trip.waitingSince ??= guest.entered + turn;
+    guest.entered = now - turn;
+    guest.pause = guest.entered + (trip.reverseAt === undefined ? coffeeDuration : 2 * trip.reverseAt);
+    if (!next || trip.waitingSince < next.waitingSince!) next = trip;
+  }
+  if (!blocked && next) {
+    next.waitingSince = undefined;
+    next.leaving = true;
+  }
+}
+
+export function resumeCafe(trip: CafeTrip, elapsed: number) {
+  const age = coffeeAge(trip, elapsed);
+  trip.reverseAt = undefined;
+  trip.leaving = false;
+  trip.waitingSince = undefined;
+  return age;
+}
 
 export function vacantSeat(visitors: Iterable<{ coffee?: CafeTrip }>): CafeSeat | undefined {
   const taken = new Set<CafeSeat>();
@@ -37,6 +100,7 @@ export function coffeeAge(trip: CafeTrip, elapsed: number) {
 // Redirects retrace the path in, or finish the tray return from the table.
 export function leaveCafe(trip: CafeTrip, elapsed: number) {
   if (trip.reverseAt !== undefined || elapsed >= 23) return elapsed;
+  if (trip.delivery && elapsed >= 5) trip.handedOver = true;
   if (elapsed < 8) {
     trip.reverseAt = elapsed;
     return elapsed;
@@ -73,7 +137,7 @@ export function coffeeStep(trip: CafeTrip, age: number) {
           : dy < 0
             ? 'up'
             : 'down';
-  const pose: Pose = seated ? ((time - 8) % 5 < 1.5 ? 'drink' : 'sit') : counter || tray ? 'use' : 'walk';
+  const pose: Pose = trip.waitingSince !== undefined ? 'stand' : seated ? ((time - 8) % 5 < 1.5 ? 'drink' : 'sit') : counter || tray ? 'use' : 'walk';
   const left = x + (u - x) * f;
   return {
     x: mirror ? 384 - left : left,
@@ -84,7 +148,7 @@ export function coffeeStep(trip: CafeTrip, age: number) {
     counter,
     tray,
     cup: time >= 6 && time < 25.8,
-    parcel: trip.delivery && time < 5,
+    parcel: trip.delivery && !trip.handedOver && time < 5,
     alpha: Math.max(0, Math.min(1, (age - 0.4) * 3, (29.6 - age) * 3)),
   };
 }

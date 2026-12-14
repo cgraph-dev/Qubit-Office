@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { approachTime, hasExcursion, staysOutside } from './excursions';
-import { gateQueue, stairPose, thresholdSeconds } from './gateQueue';
+import { gateQueue, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { lots, directions } from './harbor';
 import { queueEntrances } from './yielding';
 
@@ -72,4 +72,16 @@ it('reserves the threshold while feet cross the steps and releases it on interru
   expect([0, 1, 2, 3].map(i => stairPose(i / 3).rise)).toEqual([0, 2, 4, 6]);
   expect(stairPose(1).alpha).toBe(0);
   expect(stairPose(0).alpha).toBe(1);
+});
+
+it('reverses on the same step twice without restarting a pending exit', () => {
+  const p = { entered: 10, pause: 40, exitAt: undefined as number | undefined };
+  expect(turnOnSteps(p, 10.2, false, 30)).toBe(true);
+  expect(p.exitAt).toBeCloseTo(10);
+  turnOnSteps(p, 10.25, false, 30);
+  expect(p.exitAt).toBeCloseTo(10);
+  turnOnSteps(p, 10.3, true, 30);
+  expect(p.exitAt).toBeUndefined();
+  expect(p.entered).toBeCloseTo(10.2);
+  expect(p.pause).toBeCloseTo(40.2);
 });

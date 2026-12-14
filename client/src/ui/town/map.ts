@@ -1,6 +1,6 @@
 import { outingControls } from './outings';
 import { stopLine } from './yardBreak';
-import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, vacantSeat, type CafeTrip } from './cafeTrip';
+import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, queueCafe, resumeCafe, vacantSeat, type CafeTrip } from './cafeTrip';
 import { breakAt, isCourt, lockerAt } from './match';
 import { arenaTime, vaultDuration } from './vaultRoute';
 import { relics } from './relics';
@@ -32,7 +32,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
-import { gateQueue, stairPose, thresholdSeconds } from './gateQueue';
+import { gateQueue, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { actionTiming, conversations, speaker } from './conversation';
@@ -564,7 +564,8 @@ export function cityMap(
       if (p && !rides.passengers.has(id)) {
         // Keep the latest request on the walker. A work recall drops the
         // walker and its request together, even inside a private courtyard.
-        parcels?.cancel(id, clock);
+        const sameVenue = transit.value === 'visit/' + (p.inside || p.outside || p.destination);
+        if (!sameVenue) parcels?.cancel(id, clock);
         p.pending = transit.value;
         const sameYard = p.outside && p.pending === 'visit/' + p.outside;
         const age = Math.max(0, clock - p.entered);
@@ -593,15 +594,22 @@ export function cityMap(
           p.entered = clock;
           p.exiting = true;
           p.pause = clock + (p.retreat?.duration ?? 0);
+        } else if (!classic && p.inside && approachTime(p.inside) &&
+            turnOnSteps(p, clock, sameVenue, p.coffee ? coffeeDuration : encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8))) {
+          if (sameVenue) {
+            p.pending = '';
+            if (p.coffee) resumeCafe(p.coffee, clock - p.entered);
+          }
         } else if (p.inside && p.coffee) {
           if (p.exitAt === undefined && p.pending === 'visit/cafe' && coffeeAge(p.coffee, age) < 23) {
             p.pending = '';
-            p.entered = clock - coffeeAge(p.coffee, age);
-            p.coffee.reverseAt = undefined;
+            p.entered = clock - resumeCafe(p.coffee, age);
           } else {
             p.entered = clock - leaveCafe(p.coffee, age);
           }
           p.pause = p.entered + (p.coffee.reverseAt === undefined ? coffeeDuration : 2 * p.coffee.reverseAt);
+        } else if (sameVenue) {
+          p.pending = '';
         } else {
           p.homebound = false;
           if (p.inside) p.pause = clock;
@@ -1539,6 +1547,7 @@ export function cityMap(
     if (boarding.size > 1) queuePlatforms(boarding, queued);
     // One visitor at a time at single-use fixtures. Residents yield to staff.
     const busy = new Set(playing.keys());
+    if (!classic) queueCafe(walkers, clock);
     const freeCoffee = classic ? undefined : vacantSeat(crowd.values());
     const gates = gateQueue(walkers, clock, classic, quiet.checked, activities, busy,
       !classic && freeCoffee === undefined ? 'cafe' : undefined);
@@ -1769,7 +1778,8 @@ export function cityMap(
       const swing = p === me && gesture && beat < 0.32 && !quiet.checked;
       const react = id === gesture?.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
       const delivery = parcels?.step(id) ?? -1;
-      const carrying = delivery === 1 ? 'box' : delivery === 2 ? 'papers' : undefined;
+      const received = delivery === 1 && (p.coffee?.handedOver || (p.outside === 'cafe' && p.exiting));
+      const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
       const stairs = doorstep && !quiet.checked ? stairPose(entry) : undefined;
       const opacity = stairs?.alpha ?? 1 - entry;
       const sprite = characterSprite({

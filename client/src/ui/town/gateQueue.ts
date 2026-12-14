@@ -1,3 +1,4 @@
+import { cafeAisle } from './cafeTrip';
 import { approachTime } from './excursions';
 
 export const thresholdSeconds = 0.4;
@@ -21,6 +22,7 @@ type Visitor = {
   outside: string;
   inside: string;
   entered?: number;
+  coffee?: { leaving?: boolean };
   exitAt?: number;
   pause: number;
   leaveAt: number;
@@ -42,10 +44,10 @@ export function gateQueue<T extends Visitor>(
   for (const p of visitors) {
     if (p.outside) busy.add(p.outside);
     if (!classic && p.inside && approachTime(p.inside)) {
-      if (p.exitAt !== undefined) {
+      if (p.exitAt !== undefined || p.coffee?.leaving) {
         turns.set(p.inside, p);
         busy.add(p.inside);
-      } else if (p.entered !== undefined && clock - p.entered < thresholdSeconds) {
+      } else if (p.entered !== undefined && clock - p.entered < (p.coffee ? cafeAisle : thresholdSeconds)) {
         busy.add(p.inside);
       }
     }
@@ -62,4 +64,26 @@ export function gateQueue<T extends Visitor>(
   for (const site of turns.keys()) busy.add(site);
   if (full) busy.add(full);
   return turns;
+}
+
+// Preserve the same tread when the destination changes on the steps. Do
+// not restart a descent on every subsequent click in another district.
+export function turnOnSteps(
+  p: {entered: number; exitAt?: number; pause: number},
+  now: number,
+  entering: boolean,
+  duration: number,
+) {
+  if (p.exitAt === undefined) {
+    if (now - p.entered >= thresholdSeconds) return false;
+    if (!entering) {
+      p.exitAt = now - (thresholdSeconds - (now - p.entered));
+      p.pause = now;
+    }
+  } else if (entering) {
+    p.entered = now - Math.max(0, thresholdSeconds - (now - p.exitAt));
+    p.pause = p.entered + duration;
+    p.exitAt = undefined;
+  }
+  return true;
 }
