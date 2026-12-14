@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Quem recebe trabalho ou um pedido de aprovação durante o passeio volta pelo elevador da sede. Uma segunda mudança de estado não apaga a saída da cabine.
 - Antes do embarque, a cidade confere os caminhos até a parada e da chegada até a porta. Se a parada mais próxima estiver isolada, o agente procura outra.
 - O visitante pode sentar ao lado de um agente. Uma rota interrompida mantém a reserva anterior, e os agentes procuram outro banco se o primeiro estiver inacessível.
 - Salas de convivência mostram até quatro visitantes em espera e preservam a ordem de chegada. Colegas conversam em balões e levam a xícara até a pia.

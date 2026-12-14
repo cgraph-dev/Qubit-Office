@@ -193,6 +193,26 @@ export class Sim {
 
   private townDeparture?: Character;
 
+  // The world tick and the city frame can observe a new task in either
+  // order. Only the side that still owns the visitor starts the return.
+  private releaseTownVisitor(ch: Character, throughLift = false): void {
+    if (!ch.inTown) return;
+    ch.inTown = false;
+    if (this.townDeparture === ch) this.townDeparture = undefined;
+    const called = ch.info.status === 'working' || ch.info.status === 'waiting' ||
+      ch.info.status === 'shell' || countShells(ch.info.shells, false) > 0;
+    // Overview-only visitors never left their desk. Keep them there.
+    if (!throughLift && (!called || ch.atSpot !== null)) return;
+    if (!this.elevators.length || ch.gone || ch.leaving || ch.arriving ||
+        ch.missingSince !== null || ch.step || ch.queue.length) return;
+    ch.atSpot = null;
+    ch.seated = false;
+    ch.sortY = null;
+    ch.thinkAt = 0;
+    const el = this.placeInElevator(ch, this.now);
+    ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
+  }
+
   townVisitors(
     requested: ReadonlySet<string>,
     street?: { gateOpen: boolean; returning: ReadonlySet<string> },
@@ -211,18 +231,8 @@ export class Sim {
     }
     for (const ch of this.chars.values()) {
       const eligible = this.canStayInTown(ch);
-      if (street?.returning.has(ch.id) && ch.inTown && eligible && this.elevators.length) {
-        ch.inTown = false;
-        ch.atSpot = null;
-        ch.seated = false;
-        ch.sortY = null;
-        ch.thinkAt = 0;
-        const el = this.placeInElevator(ch, this.now);
-        ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
-        continue;
-      }
-      if (!requested.has(ch.id) || !eligible) {
-        ch.inTown = false;
+      if (!requested.has(ch.id) || !eligible || street?.returning.has(ch.id)) {
+        this.releaseTownVisitor(ch, eligible && !!street?.returning.has(ch.id));
         continue;
       }
       if (!street || ch.inTown) {
@@ -735,7 +745,7 @@ export class Sim {
       if (ch.missingSince !== null && !ch.leaving && now - ch.missingSince >= MISSING_DEBOUNCE_MS) this.refreshMode(ch);
       if (ch.inTown) {
         if (this.canStayInTown(ch)) continue;
-        ch.inTown = false;
+        this.releaseTownVisitor(ch);
       }
       this.runCharacter(ch, dt, now);
     }
@@ -1401,6 +1411,13 @@ export class Sim {
 
   /** Interrompe o plano atual (respeitando passos que precisam terminar). */
   interrupt(ch: Character): void {
+    // A snapshot can change status between reserving the lift and the
+    // first animation tick. Never discard the step that restores visibility.
+    if (!ch.step && ch.arriving && ch.inside && ch.queue[0]?.t === 'elevOut') {
+      ch.step = ch.queue.shift()!;
+      ch.stepT = 0;
+      ch.stepStarted = false;
+    }
     if (ch.step && !this.interruptible(ch.step)) {
       ch.replan = true;
       if (ch.step.t === 'stall' && ch.step.phase <= 1) ch.stallUntil = Math.min(ch.stallUntil ?? 0, this.now + 2000);

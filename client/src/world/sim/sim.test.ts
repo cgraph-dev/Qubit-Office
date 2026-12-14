@@ -173,6 +173,35 @@ describe('simulação do escritório', () => {
     expect(ch.homeSpot).toBe(desk);
   });
 
+  for (const first of ['street', 'office']) {
+    it('returns a recalled traveller once when the ' + first + ' frame runs first', () => {
+      const sim = newSim();
+      const clock = { now: T0 };
+      const street = { gateOpen: true, returning: new Set<string>() };
+      sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'idle')]), T0);
+      run(sim, clock, 0.6);
+      const ch = sim.chars.get('a')!;
+      const desk = ch.homeSpot;
+      const ids = new Set(['a']);
+      sim.townVisitors(ids, street);
+      run(sim, clock, 40, () => ch.inTown);
+      expect(sim.townVisitors(ids, street).has('a')).toBe(true);
+      sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'waiting', { waitingFor: 'review' })], 2), clock.now);
+      if (first === 'office') run(sim, clock, 0.1);
+      expect(sim.townVisitors(new Set(), street).size).toBe(0);
+      sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'working')], 3), clock.now);
+      sim.townVisitors(new Set(), street);
+      expect([ch.step, ...ch.queue].filter(s => s?.t === 'elevOut')).toHaveLength(1);
+      run(sim, clock, 40, () => ch.pose === 'type');
+      expect(sim.person('a')).toBe(ch);
+      expect(ch.homeSpot).toBe(desk);
+      expect(ch.atSpot).toBe(desk);
+      expect(ch.pose).toBe('type');
+      expect(ch.inside).toBe(false);
+      expect(ch.alpha).toBe(1);
+    });
+  }
+
   it('cancels a pending city walk when work arrives before boarding', () => {
     const sim = newSim();
     const clock = { now: T0 };
