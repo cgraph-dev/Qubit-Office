@@ -451,6 +451,7 @@ export function outdoorsScene(
   say?: (side: number, x: number, y: number) => void,
   joined = 0,
   mark?: (id: string, x: number, y: number) => void,
+  soloSide?: -1 | 1,
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -494,16 +495,16 @@ export function outdoorsScene(
     const x = 192 + (dest - 192) * f,
       y = 208 - 22 * f;
     for (const d of [-1, 1]) {
-      if (d === 1 && !rest.friend) break;
+      if (soloSide ? d !== soloSide : d === 1 && !rest.friend) continue;
       const talking = rest.friend && d === speaker(rest.time - 1.6, 1.4);
       if (talking && f === 1) say?.(d, x + d * 7, y);
       const dir = d === -1 ? 'right' : 'left';
       actor(
-        x + (rest.friend ? d * 7 : 0),
+        x + (rest.friend || soloSide ? d * 7 : 0),
         y,
         f < 1 ? 'walk' : talking ? 'talk' : 'sit',
         f < 1 ? (dest < 192 === rest.time < 3 ? 'left' : 'right') : rest.friend ? dir : 'down',
-        d === -1 ? a : rest.friend,
+        d === -1 || soloSide ? a : rest.friend,
       );
     }
   }
@@ -755,21 +756,23 @@ export function outdoorsScene(
       restAtBench();
       return;
     }
-    const lead = gardenPath(id, elapsed);
-    actor(
-      lead.x,
-      lead.y,
-      lead.stopped ? (id === 'park' ? 'stand' : 'use') : lead.age < 6 ? 'walk' : 'stand',
-      lead.dir,
-    );
-    if (partner) {
+    const lead = soloSide === 1 ? undefined : gardenPath(id, elapsed);
+    if (lead)
+      actor(
+        lead.x,
+        lead.y,
+        lead.stopped ? (id === 'park' ? 'stand' : 'use') : lead.age < 6 ? 'walk' : 'stand',
+        lead.dir,
+      );
+    const companion = soloSide === 1 ? a : partner;
+    if (companion) {
       const guest = gardenPath(id, elapsed, true, joined);
       actor(
         guest.x,
         guest.y,
         guest.stopped ? (id === 'park' ? 'cheer' : 'use') : guest.age < 6 ? 'walk' : 'stand',
         guest.dir,
-        partner,
+        companion,
       );
       if (guest.stopped && id === 'farm') {
         // Grain scatters toward the hens on the grass beside the barn.
@@ -795,7 +798,7 @@ export function outdoorsScene(
         r(guest.x + 11, guest.y - 19 - rise, 5, 3, '#fbdf71');
       }
     }
-    if (lead.stopped && id === 'garden') {
+    if (lead?.stopped && id === 'garden') {
       r(89, 127, 11, 7, ink);
       r(90, 128, 9, 5, '#4594b0');
       r(86, 125, 5, 3, '#87d5ea');
@@ -804,7 +807,7 @@ export function outdoorsScene(
         r(87 + 11 * p, 125 - 11 * Math.sin(p * Math.PI) - 6 * p, 1, 2, '#affaff');
       }
     }
-    if (id === 'farm') {
+    if (lead && id === 'farm') {
       // The picked carrot travels from the actual row to the agent's hand.
       const lift = Math.max(0, Math.min(1, (lead.progress - 0.87) / 0.09));
       const bx = 103 + (lead.x - 12 - 103) * lift,

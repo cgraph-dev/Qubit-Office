@@ -4,7 +4,7 @@ import { arrivalSlots, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
-import { activityDuration, admitVisitors, canJoin, type Activity } from './activities';
+import { activityDuration, admitVisitors, canJoin, releaseVisitor, type Activity } from './activities';
 import { queueEntrances, queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
@@ -464,15 +464,7 @@ export function cityMap(
               ? birdSeats
               : undefined;
         if ((lots[target] || value === 'sit' || reservedSeats) && !rides.passengers.has(follow.value)) {
-          for (const [site, game] of playing) {
-            if (game.partner === follow.value) game.partner = undefined;
-            if (game.id === follow.value) {
-              if (game.partner) {
-                game.id = game.partner;
-                game.partner = undefined;
-              } else playing.delete(site);
-            }
-          }
+          releaseVisitor(playing, follow.value);
           p.inside = '';
           p.outside = '';
           p.exiting = false;
@@ -906,6 +898,7 @@ export function cityMap(
     const accepted = ctx.world.townVisitors?.(request) ?? request;
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
+        releaseVisitor(playing, id);
         crowd.delete(id);
         rides.passengers.delete(id);
       }
@@ -991,8 +984,7 @@ export function cityMap(
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
-      if (match?.partner && !idle.has(match.partner)) match.partner = undefined;
-      if (match && (!idle.has(match.id) || clock - match.start >= activityDuration(sport))) {
+      if (match && clock - match.start >= activityDuration(sport)) {
         playing.delete(sport);
         for (const id of [match.id, match.partner]) {
           const leaving = id && crowd.get(id);
@@ -1072,6 +1064,7 @@ export function cityMap(
             dialogue.say(sport, side, x - w / 2 + (u * w) / 384, y - h + (v * h) / 224 - 29 * streetScale),
           game?.joined === undefined ? 0 : game.joined - game.start,
           (id, u, v) => activeFeet.set(id, { x: x - w / 2 + (u * w) / 384, y: y - h + (v * h) / 224 }),
+          game?.soloSide,
         );
         c.restore();
         continue;

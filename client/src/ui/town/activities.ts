@@ -1,6 +1,13 @@
 // Occupancy is derived from the current roster, with no pending callbacks.
 // A walker keeps its destination until actually admitted at the entrance.
-export type Activity = { id: string; partner?: string; joined?: number; start: number; bench?: number };
+export type Activity = {
+  id: string;
+  partner?: string;
+  joined?: number;
+  soloSide?: -1 | 1;
+  start: number;
+  bench?: number;
+};
 export function hasBench(site: string) {
   return ['garden', 'farm', 'park', 'court', 'football'].includes(site);
 }
@@ -8,7 +15,7 @@ export function activityDuration(site: string) {
   return hasBench(site) || site === 'marina' ? 12 : 6;
 }
 export function canJoin(site: string, match: Activity, clock: number) {
-  if (match.partner) return false;
+  if (match.partner || match.soloSide) return false;
   const window =
     site === 'court' || site === 'football'
       ? 5
@@ -18,6 +25,24 @@ export function canJoin(site: string, match: Activity, clock: number) {
           ? 0.75
           : 0;
   return clock - match.start < window;
+}
+
+// A redirect and a return to work release the same slot. A remaining
+// visitor keeps their own path and bench seat until this round ends.
+export function releaseVisitor(playing: Map<string, Activity>, id: string) {
+  for (const [site, game] of playing) {
+    if (game.partner === id) {
+      game.partner = undefined;
+      game.soloSide = -1;
+    } else if (game.id === id) {
+      if (!game.partner) playing.delete(site);
+      else {
+        game.id = game.partner;
+        game.partner = undefined;
+        game.soloSide = 1;
+      }
+    }
+  }
 }
 
 type Arrival = { destination: string; route: number[]; x: number; y: number };

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { activityDuration, admitVisitors, canJoin, type Activity } from './activities';
+import { activityDuration, admitVisitors, canJoin, releaseVisitor, type Activity } from './activities';
 import { queueEntrances } from './yielding';
 import { lots } from './harbor';
 
@@ -54,3 +54,24 @@ it('waits for the gate, allows a late partner, then keeps the next visitor back 
   queueEntrances(walkers.values(), new Set(games.keys()), [], held);
   expect(held.size).toBe(0);
 });
+
+for (const removed of ['first', 'second']) {
+  it('keeps the original path, seat and clock when ' + removed + ' leaves a pair', () => {
+    const round = { id: 'first', partner: 'second', joined: 8, start: 7, bench: 2 };
+    const games = new Map<string, Activity>([['garden', round]]);
+    const survivor = removed === 'first' ? 'second' : 'first';
+    releaseVisitor(games, removed);
+    const game = games.get('garden')!;
+    expect(game).toEqual({
+      id: survivor,
+      partner: undefined,
+      joined: 8,
+      start: 7,
+      bench: 2,
+      soloSide: removed === 'first' ? 1 : -1,
+    });
+    expect(canJoin('garden', game, 8.3)).toBe(false);
+    releaseVisitor(games, survivor);
+    expect(games.size).toBe(0);
+  });
+}

@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
       const transit = document.querySelector('option[value="visit/garden"]').closest('select');
       const orders = {};
       window.arrivals = [];
+      const assigned = new Map();
       const names = new Set();
       for (const site of ['garden', 'farm', 'park']) {
         const marker = document.querySelector('[data-place=' + site + ']');
@@ -27,6 +28,7 @@ const assert = require('node:assert/strict');
           if (!o.value || names.has(o.text)) continue;
           names.add(o.text);
           group.push(o.text);
+          assigned.set(o.text, o.value);
           follow.value = o.value;
           transit.value = 'visit/' + site;
           transit.dispatchEvent(new Event('change'));
@@ -37,6 +39,27 @@ const assert = require('node:assert/strict');
           const { outside, companion } = marker.dataset;
           if (outside)
             window.arrivals.push({ site, outside, companion, t: Math.round(performance.now() / 1000) });
+          // Interrupt one real demo pair while the other groups are still walking.
+          if (site !== 'park' || window.recalled || !group.includes(outside) || !group.includes(companion))
+            return;
+          const store = window.qubitOffice.store;
+          if (!store.mock) throw Error('Expected demo mode');
+          window.recalled = true;
+          const snap = store.snapshot;
+          const id = assigned.get(outside);
+          store.applySnapshot({
+            ...snap,
+            rev: snap.rev + 1,
+            agents: snap.agents.map((a) => (a.id === id ? { ...a, status: 'working' } : a)),
+          });
+          setTimeout(() => {
+            const roster = Array.from(follow.options, (o) => o.value);
+            window.continued =
+              !roster.includes(id) &&
+              roster.includes(assigned.get(companion)) &&
+              marker.dataset.outside === companion &&
+              !marker.dataset.companion;
+          }, 1800);
         }).observe(marker, { attributes: true, attributeFilter: ['data-outside', 'data-companion'] });
       }
       follow.value = '';
@@ -89,6 +112,9 @@ const assert = require('node:assert/strict');
       assert(team.length > 0, site + ' needs a pair');
       for (const event of team) assert.notEqual(event.outside, event.companion);
     }
+    await page.waitForFunction(() => window.continued !== undefined, null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => window.continued), true);
+    console.log('The park companion continued alone after the other visitor returned to work.');
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
