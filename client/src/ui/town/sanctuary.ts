@@ -12,8 +12,8 @@ export function sanctuary(
   t: number,
 ) {
   const zoo = id === 'zoo',
-    width = zoo ? 124 : 81,
-    height = zoo ? 92 : 80;
+    width = zoo ? 128 : 81,
+    height = zoo ? 108 : 80;
   let plot = plots.get(id);
   if (!plot) {
     const canvas = document.createElement('canvas');
@@ -58,7 +58,24 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     }
   }
   c.clearRect(0, 0, w, h);
-  if (zoo) return wildlife(c, t);
+  if (zoo) {
+    c.save();
+    c.translate(2, 16);
+    wildlife(c, t);
+    c.restore();
+    // Macaws perch on the upper fence, clear of the northwestern road bend.
+    for (let i = 0; i < 6; i++) {
+      const px = 32 + 16 * i, py = 16 - 4 * Math.max(0, Math.sin(t * 3 + i));
+      r(px, 11, 1, 10, ink);
+      r(px - 4, 11, 9, 2, '#764034');
+      oval(px, py - 4, 3, 5, i % 2 ? '#ee5750' : '#2ba9cd');
+      oval(px, py - 3, 2, 3, '#ffd568');
+      r(px - 1, py - 8, 1, 1, ink);
+      r(px + 2, py - 7, 3, 2, ink);
+      r(px - 3, py - 5, 2, 8, '#224c88');
+    }
+    return;
+  }
   const grass = c.createRadialGradient(mid, 39, 20, mid, 39, 50);
   grass.addColorStop(0, '#42695e');
   grass.addColorStop(0.75, '#416c55dd');

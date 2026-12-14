@@ -1,3 +1,4 @@
+import { zooVisit } from './zoo';
 import { outdoors, outdoorsScene } from './outdoors';
 import { sports } from './sports';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
@@ -26,7 +27,9 @@ export function paint(
   agent?: AgentInfo,
   football = false,
   partner?: AgentInfo,
+  zooChoice = 0,
 ) {
+  if (id === 'zoo') return zooVisit(c, t, elapsed, zooChoice, agent);
   if (outdoors.some((o) => o === id))
     return outdoorsScene(c, id, t, elapsed, agent, false, undefined, undefined, partner);
   if (id === 'court') return sports(c, football, Number.isFinite(elapsed) ? elapsed % 6 : 0, agent, partner);
@@ -121,31 +124,20 @@ export function paint(
     box(216, 145, 17, 8, ink);
     for (let j = 0; j < 3; j++)
       r(218 + j * 4 + Math.sin(t * 5 + j) * 2, 135 - ((beat + j * 5) % 16), 2, 5, light);
-  } else if (id === 'square' || id === 'zoo') {
+  } else if (id === 'square') {
     box(100, 58, 184, 55, '#82899b');
     box(106, 63, 172, 43, '#52a9c5');
     for (let i = 0; i < 18; i++) r(110 + ((i * 29 + beat) % 152), 68 + ((i * 13) % 36), 7, 1, '#a4edd8');
-    if (id === 'square') {
-      box(182, 33, 20, 58, '#b7b6ab');
-      box(156, 31, 72, 13, '#8e9da8');
-      for (let i = 0; i < 12; i++) {
-        const f = ((i * 3 + beat) % 16) / 16;
-        r(192 + (i % 2 ? 1 : -1) * 62 * f, 31 + f * f * 52 - Math.sin(f * Math.PI) * 28, 3, 5, blue);
-      }
-    } else
-      for (let j = 0; j < 4; j++) {
-        const x = 120 + 39 * j + Math.sin(t * 3 + j) * 5 + (1.5 - j) * pulse * 18,
-          y = 68 + Math.cos(t * 4 + j) * 5;
-        box(x, y, 16, 21, ink);
-        r(x + 3, y + 7, 10, 12, light);
-        r(x + 6, y + 5, 4, 3, gold);
-        r(x + 2, y + 20, 5, 2, gold);
-        r(x + 10, y + 20, 5, 2, gold);
-      }
+    box(182, 33, 20, 58, '#b7b6ab');
+    box(156, 31, 72, 13, '#8e9da8');
+    for (let i = 0; i < 12; i++) {
+      const f = ((i * 3 + beat) % 16) / 16;
+      r(192 + (i % 2 ? 1 : -1) * 62 * f, 31 + f * f * 52 - Math.sin(f * Math.PI) * 28, 3, 5, blue);
+    }
     if (active && p < 0.55) box(190, 118 - p * 72 - 54 * Math.sin((Math.PI * p) / 0.55), 5, 5, gold);
     if (active && p >= 0.55)
       for (let i = 0; i < 6; i++)
-        r(174 + i * 7, 77 - Math.sin(p * 7 + i) * 4, 4, 2, id === 'zoo' ? gold : light);
+        r(174 + i * 7, 77 - Math.sin(p * 7 + i) * 4, 4, 2, light);
   } else if (id === 'forest') {
     for (let x = 70; x < 316; x += 40) tree(x, 87 + (x % 3) * 7);
     for (let i = 0; i < 15; i++)

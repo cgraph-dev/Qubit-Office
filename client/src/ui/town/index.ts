@@ -1,3 +1,4 @@
+import { zooActions, habitatAt } from './zoo';
 import { beachVisit } from './beachVisit';
 import { isService } from './serviceBay';
 import { exchange } from './dialogue';
@@ -106,6 +107,7 @@ function openHarbor(ctx: UiContext) {
     tr('Jardins'),
     tr('Fazenda'),
   ];
+  let zooChoice = 0;
   let football = false;
   let index = 0,
     start = -Infinity,
@@ -242,7 +244,7 @@ function openHarbor(ctx: UiContext) {
         canvas!,
         stops[index],
         check.checked ? 0 : now / 1000,
-        index === 2
+        stops[index] === 'zoo' && check.checked ? 2 : index === 2
           ? check.checked
             ? elapsed < 2
               ? 4
@@ -260,6 +262,7 @@ function openHarbor(ctx: UiContext) {
         a,
         football,
         index === 2 ? present().find((b) => b.id !== a?.id) : undefined,
+        zooChoice,
       );
       if (venue === 'beach') beach.draw(canvas!, now, check.checked);
     }
@@ -545,6 +548,21 @@ function openHarbor(ctx: UiContext) {
       tr('Colher frutas'),
     ][i];
     back.focus({ preventScroll: true });
+    if (stops[i] === 'zoo') {
+      zooChoice = 0;
+      action.hidden = true;
+      options.hidden = false;
+      options.replaceChildren();
+      for (const [id, label] of zooActions().entries()) {
+        const b = button(options, label, () => {
+          zooChoice = id;
+          start = performance.now();
+          for (const entry of options.children) entry.setAttribute('aria-pressed', String(entry === b));
+          update();
+        });
+        b.setAttribute('aria-pressed', String(id === zooChoice));
+      }
+    }
     if (stops[i] === 'beach') {
       insight.setAttribute('aria-live', 'polite');
       beach.show();
@@ -552,6 +570,11 @@ function openHarbor(ctx: UiContext) {
   }
   stage.onclick = (e) => {
     if (!cue) {
+      if (venue === 'zoo') {
+        const id = habitatAt(e.offsetX * stage.width / stage.clientWidth, e.offsetY * stage.height / stage.clientHeight);
+        (options.children[id] as HTMLButtonElement).click();
+        return;
+      }
       if (
         venue === 'beach' &&
         beach.tap(e.offsetX * stage.width / stage.clientWidth, e.offsetY * stage.height / stage.clientHeight)

@@ -1,3 +1,4 @@
+import { zooWest } from './zoo';
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
 import { iconButton } from '../dom';
@@ -237,6 +238,27 @@ export function cityMap(
     world.append(b);
     return b;
   });
+  if (!classic) {
+    // A second hit target, sharing the gate's dialog and roster.
+    const annex = document.createElement('button');
+    annex.type = 'button';
+    annex.dataset.zooWest = '';
+    const label = document.createElement('span');
+    label.textContent = tr('Zoológico');
+    annex.append(label);
+    Object.assign(annex.style, {
+      left: (zooWest.x * 200) / width + '%',
+      top: (zooWest.y * 200) / height + '%',
+      width: (zooWest.w * 200) / width + '%',
+      height: (zooWest.h * 200) / height + '%',
+    });
+    annex.onfocus = () => {
+      if (annex.matches(':focus-visible') && zoom > 1)
+        focusAt(2 * zooWest.x + zooWest.w, 2 * zooWest.y + zooWest.h);
+    };
+    annex.onclick = () => enter('zoo', tr('Zoológico'));
+    world.append(annex);
+  }
   const tools = document.createElement('div');
   tools.className = 'town-tools';
   tools.popover = 'auto';

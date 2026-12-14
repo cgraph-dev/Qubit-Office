@@ -1,4 +1,5 @@
 import { terracePaths } from './residential';
+import { zooAnnex } from './zoo';
 import { eastLots } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
@@ -54,7 +55,7 @@ const doors: Record<string, [number, number, number, number]> = {
   homes: [1168, 252, 94, 70],
   park: [308, 132, 270, 92],
   pool: [232, 396, 90, 50],
-  zoo: [120, 460, 124, 92],
+  zoo: [120, 460, 128, 108],
   forest: [92, 196, 136, 158],
   farm: [1464, 372, 212, 140],
   castle: [1160, 356, 84, 98],
@@ -433,6 +434,7 @@ let tracks: ReturnType<typeof track>[] | undefined;
 export function harbor() {
   const { tile, layers } = coast(doors, lanes, network);
   const paintCoast = groundTiles(tile);
+  layers.push({ y: 1156, paint: zooAnnex });
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
   for (const [x, y] of benches) {
     layers.push({ y, paint: (c) => seat(c, x, y) });

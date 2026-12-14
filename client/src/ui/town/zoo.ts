@@ -1,0 +1,327 @@
+import { tools } from './horticulture';
+import { tr } from '../../../../shared/i18n';
+import { appearanceFromSeed, characterSprite } from '../../art';
+import type { AgentInfo } from '../../../../shared/types';
+
+// The western clearing is outside the pedestrian grid. It shares the main
+// gate's site ID, occupants and approach, without blocking the coast road.
+export const zooWest = { x: -75, y: 418, w: 80, h: 160 };
+export const zooActions = () => [
+  tr('Alimentar pinguins'),
+  tr('Ligar o chuveiro dos elefantes'),
+  tr('Levar feno às zebras'),
+  tr('Rolar a bola para os leões'),
+];
+type C = CanvasRenderingContext2D;
+const ink = '#30293d',
+  ivory = '#fff4d8',
+  gold = '#ffae34';
+const backgrounds: HTMLCanvasElement[] = [];
+
+function habitat(id: number) {
+  if (backgrounds[id]) return backgrounds[id];
+  const canvas = document.createElement('canvas');
+  canvas.width = 180;
+  canvas.height = 90;
+  const c = canvas.getContext('2d')!;
+  const { box: r, oval, stroke } = tools(c);
+  const arctic = id === 0,
+    lake = id === 1;
+  const grass = ['#b4e6ed', '#8abc57', '#d2bc5d', '#a8be54'][id];
+  r(0, 0, 180, 90, ink);
+  r(2, 2, 176, 86, grass);
+  for (let i = 0; i < 200; i++) {
+    const x = 3 + ((i * 61) % 172),
+      y = 4 + ((i * 23) % 82);
+    r(x, y, 1 + (i % 3), 1, i % 3 ? '#ffffff64' : '#58463742');
+    if (i % 11 === 0) r(x + 1, y - 2, 1, 2, '#fff6b8');
+  }
+  oval(91, 54, 81, 31, '#645a494a');
+  oval(91, 52, 80, 30, arctic || lake ? '#36b2c5' : '#e7b571');
+  oval(91, 49, 76, 25, arctic || lake ? '#248fb5' : '#eec782');
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 41) % 170,
+      y = 12 + ((i * 7) % 11);
+    oval(x, y + 5, 9, 5, '#40534466');
+    if (arctic) {
+      oval(x, y, 10, 7, '#6da0bd');
+      oval(x - 1, y - 2, 9, 6, '#abdfef');
+      oval(x - 2, y - 5, 8, 4, ivory);
+    } else {
+      oval(x, y, 10, 8, '#255746');
+      oval(x, y - 3, 9, 7, '#428843');
+      oval(x - 1, y - 5, 7, 5, i % 2 ? '#9ac445' : '#72b94f');
+      r(x - 1, y - 8, 3, 2, '#daeb77');
+    }
+  }
+  if (arctic)
+    for (const [x, y, a] of [
+      [47, 48, 31],
+      [135, 55, 26],
+      [86, 69, 18],
+    ]) {
+      oval(x, y + 4, a, 9, '#94d7e9');
+      oval(x, y, a, 9, '#edffff');
+      oval(x - 3, y - 1, a - 6, 5, '#cbf3f5');
+    }
+  if (lake) {
+    stroke('M22 66V21Q22 15 28 15H69', 6, ink);
+    stroke('M22 66V21Q22 15 28 15H69', 4, '#a0b6b9');
+    r(59, 15, 20, 5, ink);
+    r(60, 15, 18, 3, '#f89348');
+  }
+  if (id === 3) {
+    // Warm sandstone den beyond the short grass.
+    oval(56, 23, 49, 18, '#7b513e');
+    oval(56, 21, 46, 16, '#ce8750');
+    oval(58, 24, 21, 12, '#5d3c38');
+    for (let i = 0; i < 10; i++) {
+      const px = 23 + i * 7, py = 31 - Math.round(Math.sin(i * Math.PI / 9) * 21);
+      oval(px, py, 8, 7, '#87543d');
+      oval(px, py - 2, 7, 6, '#d58a47');
+      oval(px - 1, py - 5, 6, 2, '#ffd28a');
+    }
+    for (let x = 119; x <= 158; x += 6)
+      stroke('M' + x + ' 38l-4 -9 5 5 2 -12', 2, '#949139');
+  }
+  if (id === 2) {
+    stroke('M31 51L34 24M34 32L19 18M34 32L52 22', 6, '#804334');
+    for (let i = 0; i < 6; i++) {
+      const x = 12 + i * 9,
+        y = 15 + Math.round(4 * Math.sin(i));
+      oval(x, y, 11, 6, '#286043');
+      oval(x, y - 2, 10, 5, '#7eb535');
+      oval(x - 1, y - 4, 9, 3, '#bdcf45');
+    }
+  }
+  if (id > 1) {
+    for (const x of [18, 146, 153]) {
+      oval(x, 71, 8, 4, '#8d5843');
+      oval(x - 1, 69, 7, 4, '#b17f53');
+      r(x - 5, 66, 8, 2, '#ffe097');
+    }
+  }
+  for (const x of [10, 164])
+    for (let i = 0; i < 7; i++) {
+      const y = 49 + i * 5;
+      oval(x + (i % 3) * 3, y, 6, 3, '#326141');
+      oval(x + (i % 3) * 3, y - 2, 5, 2, arctic ? '#e4faff' : '#94bb43');
+      if (!arctic) r(x + (i % 3) * 3, y - 3, 2, 2, i % 2 ? '#ff8b67' : '#ffdf67');
+    }
+  r(0, 81, 180, 5, ink);
+  r(0, 82, 180, 2, '#e7ac61');
+  for (let x = 3; x < 179; x += 14) {
+    r(x, 77, 5, 12, ink);
+    r(x + 1, 78, 3, 10, '#92543d');
+    r(x, 77, 5, 3, '#f6ce8c');
+  }
+  backgrounds[id] = canvas;
+  return canvas;
+}
+
+// Coordinates within a habitat are shared by the map and room view.
+function animals(c: C, id: number, t: number, progress: number) {
+  const { box: r, oval, stroke } = tools(c);
+  const respond = Math.sin(Math.PI * progress);
+  c.drawImage(habitat(id), 0, 0);
+  if (id < 2)
+    for (let j = 0; j < 18; j++) {
+      const x = 34 + ((j * 71 + Math.floor(t * 9)) % 115);
+      r(x, 31 + ((j * 11) % 40), 2 + (j % 5), 1, '#aeffff8d');
+    }
+  if (id === 0) {
+    for (let j = 0; j < 4; j++) {
+      const x = 33 + j * 34 + Math.round((1.5 - j) * 22 * respond);
+      const y = 49 + (j % 2) * 13 - Math.round(Math.max(0, Math.sin(t * 5 + j)) * 4 + respond * 6);
+      oval(x, y, 9, 3, '#21475278');
+      for (const d of [-1, 1]) {
+        r(x + d * 5 - 3, y - 3, 6, 3, gold);
+        oval(x + d * 7, y - 10 - respond * 6, 3, 5, ink);
+      }
+      oval(x, y - 12, 8, 11, ink);
+      oval(x, y - 10, 6, 8, ivory);
+      oval(x, y - 20, 7, 6, ink);
+      for (const d of [-1, 1]) r(x + d * 3 - 1, y - 22, 2, 2, 'white');
+      r(x - 2, y - 19, 5, 3, gold);
+    }
+    if (progress > 0 && progress < 0.65) {
+      const f = progress / 0.65;
+      const y = 88 - 49 * f - 35 * Math.sin(f * Math.PI);
+      oval(89, y, 6, 3, '#ffa96c');
+      r(94, y - 3, 3, 6, '#f16150');
+      r(85, y - 1, 2, 2, ink);
+    }
+  } else if (id === 1) {
+    for (const [x, y, k] of [
+      [73, 65, 1],
+      [123, 68, 0.65],
+    ]) {
+      c.save();
+      c.translate(x, y);
+      c.scale(k, k);
+      oval(0, 0, 30, 6, '#bff8e9');
+      oval(0, -2, 28, 5, '#147198');
+      for (const d of [-1, 1]) {
+        r(d * 14 - 4, -20, 10, 19, ink);
+        r(d * 14 - 3, -20, 8, 18, '#8894b0');
+      }
+      oval(0, -24, 24, 18, ink);
+      oval(0, -25, 23, 16, '#7f8da9');
+      for (const d of [-1, 1]) {
+        oval(d * 16, -28, 13, 16, ink);
+        oval(d * 16, -28, 12, 15, '#a1adc3');
+        oval(d * 17, -28, 8, 11, '#cc9da1');
+      }
+      oval(0, -28, 15, 16, '#97a2bd');
+      for (const d of [-1, 1]) {
+        oval(d * 7, -26, 2, 2, ink);
+        oval(d * 7, -17, 2, 5, ivory);
+      }
+      const trunk =
+        'M0 -21 Q-1 -5 10 -7 T' + (21 + Math.round(Math.sin(t * 3) * 3)) + ' ' + (-16 - respond * 19);
+      c.lineCap = 'round';
+      stroke(trunk, 8, ink);
+      stroke(trunk, 6, '#acb8ca');
+      c.restore();
+    }
+    if (progress > 0 && progress < 1)
+      for (let j = 0; j < 24; j++) {
+        const f = (t * 2 + j * 0.37) % 1;
+        r(61 + (j % 6) * 3 + Math.round(((j % 6) - 3) * 7 * f), 20 + Math.floor(f * 44), 2, 3, '#cfffff');
+      }
+  } else {
+    const lion = id === 3;
+    for (const [x, y, k] of [
+      [65, 61, 1],
+      [120, 70, 0.74],
+    ]) {
+      const d = x < 100 ? 1 : -1;
+      c.save();
+      c.translate(x + d * respond * 4, y);
+      c.scale(d * k, k);
+      const coat = lion ? '#eda333' : ivory;
+      oval(0, 0, 25, 4, '#70493666');
+      for (const dx of [-13, -7, 7, 13]) {
+        r(dx - 2, -15, 5, 15, ink);
+        r(dx - 1, -14, 3, 12, coat);
+      }
+      stroke('M-15 -19Q-24 -20 -24 -8', 2, ink);
+      oval(-24 + Math.sin(t * 5), -7, 2, 3, ink);
+      oval(0, -18, 19, 11, ink);
+      oval(0, -18, 18, 10, coat);
+      if (!lion) for (const dx of [-13, -6, 1, 8]) stroke('M' + dx + ' -26l3 15', 3, ink);
+      c.translate(15, -22 + respond * 11);
+      if (lion && k === 1)
+        for (let j = 0; j < 10; j++) oval(10 * Math.cos(j * 0.63), 10 * Math.sin(j * 0.63), 6, 6, '#8e3f2a');
+      if (!lion) {
+        r(-5, -17, 6, 17, ink);
+        r(2, -16, 3, 9, ink);
+      }
+      for (const dx of [-6, 6]) oval(dx, -8, 3, 4, coat);
+      oval(0, 0, 10, 10, ink);
+      oval(0, 0, 9, 9, coat);
+      oval(4, 4, 7, 4, lion ? '#ffe9b7' : '#62515a');
+      for (const dx of [-3, 5]) r(dx, -3, 2, 3, ink);
+      r(6, 2, 3, 2, ink);
+      c.restore();
+    }
+    if (lion) {
+      const x = 91 + Math.sin(progress * 12) * respond * 22,
+        y = 69 - Math.abs(Math.sin(progress * 12)) * respond * 16;
+      oval(x, 70, 8, 2, '#65432f88');
+      oval(x, y, 7, 7, ink);
+      oval(x, y, 6, 6, '#ef4e46');
+      oval(x - 2, y - 2, 2, 2, '#ffd772');
+    } else if (progress > 0) {
+      const y = 85 - Math.min(1, progress * 3) * 27;
+      for (let j = 0; j < 8; j++) r(83 + j * 2, y + Math.sin(j) * 3, 3, 11, '#ffec76');
+      r(82, y + 5, 18, 2, '#9b6828');
+    }
+  }
+}
+
+let reserve: HTMLCanvasElement | undefined;
+let lastFrame = -1;
+export function zooAnnex(c: C, t: number) {
+  const m = c.getTransform();
+  if (
+    136 * m.a + m.e < 0 ||
+    zooWest.x * 2 * m.a + m.e > c.canvas.width ||
+    800 * m.d + m.f > c.canvas.height ||
+    1160 * m.d + m.f < 0
+  )
+    return;
+  if (!reserve) {
+    reserve = document.createElement('canvas');
+    reserve.width = 180;
+    reserve.height = 360;
+  }
+  const frame = Math.floor(t * 8);
+  if (lastFrame !== frame) {
+    const g = reserve.getContext('2d')!;
+    for (let i = 0; i < 4; i++) {
+      g.save();
+      g.translate(0, i * 90);
+      animals(g, i, frame / 8, 0);
+      g.restore();
+    }
+    lastFrame = frame;
+  }
+  const { box: r, stroke } = tools(c);
+  c.save();
+  c.scale(2, 2);
+  c.drawImage(reserve, zooWest.x, zooWest.y, zooWest.w, zooWest.h);
+  for (const x of [3, 57]) {
+    r(x - 3, 407, 6, 26, ink);
+    r(x - 2, 409, 4, 22, '#aaaa9e');
+    r(x - 5, 405, 10, 5, ink);
+    r(x - 5, 405, 10, 2, '#ffb74e');
+  }
+  stroke('M3 406Q30 411 57 406', 1, ink);
+  const x = 30 + 22 * Math.sin(t * 0.65),
+    y = 407 + Math.round(2 * Math.cos(t * 0.65) ** 2);
+  r(x - 1, y - 1, 2, 6, ink);
+  r(x - 6, y + 3, 12, 10, ink);
+  r(x - 5, y + 4, 10, 8, '#e94f3b');
+  r(x - 4, y + 5, 8, 4, '#a6f2ec');
+  r(x, y + 5, 1, 4, ink);
+  c.restore();
+}
+
+export function zooVisit(c: C, t: number, elapsed: number, selected: number, agent?: AgentInfo) {
+  const { box: r, oval } = tools(c);
+  r(0, 0, 384, 224, '#9b6244');
+  for (let y = 0; y < 224; y += 6) {
+    r(0, y, 384, 5, y % 4 ? '#dfac74' : '#edc586');
+    for (let x = (y * 5) % 44; x < 384; x += 44) r(x, y, 1, 5, '#b07551');
+  }
+  r(0, 98, 384, 27, '#f3d9a1');
+  for (let i = 0; i < 4; i++) {
+    const x = 6 + (i % 2) * 192,
+      y = i < 2 ? 5 : 129;
+    c.save();
+    c.translate(x, y);
+    if (i === selected && elapsed < 4) r(-2, -2, 184, 94, '#fffaae');
+    animals(c, i, t, i === selected && elapsed < 4 ? elapsed / 4 : 0);
+    c.restore();
+  }
+  const destX = selected % 2 ? 287 : 95;
+  const walk = Math.min(1, elapsed / 0.7);
+  const x = Math.round(192 + (destX - 192) * walk);
+  const sprite = characterSprite({
+    appearance: appearanceFromSeed(agent?.seed ?? 41, {
+      look: agent?.look,
+      parts: agent?.parts,
+      sub: agent?.kind === 'sub',
+    }),
+    pose: walk < 1 ? 'walk' : elapsed < 4 ? 'raise_hand' : 'stand',
+    dir: walk < 1 ? (destX > 192 ? 'right' : 'left') : selected < 2 ? 'up' : 'down',
+    frame: Math.floor(t * 8),
+  });
+  oval(x, 121, 9, 3, '#49353870');
+  c.drawImage(sprite.canvas, x - sprite.ax, 121 - sprite.ay);
+}
+
+export function habitatAt(x: number, y: number) {
+  return (x < 192 ? 0 : 1) + (y < 112 ? 0 : 2);
+}
