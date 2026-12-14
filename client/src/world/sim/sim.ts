@@ -209,7 +209,15 @@ export class Sim {
     ch.seated = false;
     ch.sortY = null;
     ch.thinkAt = 0;
-    const el = this.placeInElevator(ch, this.now);
+    // A rebuild can close a lift while the visitor is across town.
+    // Prefer a free landing with a route back to the original desk.
+    const desk = this.spots.get(ch.homeSpot);
+    const landing = [...this.elevators].sort((a,b) => a.load - b.load).find(lift => {
+      const door = this.spots.get(lift.spotId);
+      return door && this.building.grid.walkable(door.tx, door.ty) &&
+        (!desk || this.findPath(door.tx, door.ty, desk.tx, desk.ty, []));
+    });
+    const el = this.placeInElevator(ch, this.now, landing);
     ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
   }
 
@@ -592,8 +600,7 @@ export class Sim {
   }
 
   /** Põe o personagem escondido dentro de um elevador, pronto para o passo `elevOut`. */
-  private placeInElevator(ch: Character, now: number): Elevator {
-    const el = this.pickElevator(ch);
+  private placeInElevator(ch: Character, now: number, el = this.pickElevator(ch)): Elevator {
     const spot = this.spots.get(el.spotId)!;
     ch.placeAtTile(spot.tx, spot.ty);
     ch.x = spot.x;

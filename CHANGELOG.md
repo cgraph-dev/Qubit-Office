@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ao voltar da cidade, o agente procura um elevador com passagem livre até a própria mesa, mesmo quando a outra saída foi bloqueada durante o passeio.
 - Na prefeitura, os visitantes caminham até o centro, passam a planta da praça e voltam aos seus lugares. A entrega cria um vínculo local uma só vez.
 - A fila da sala mantém a ordem de chegada e a sequência de atividades de cada visitante quando a lista muda.
 - O diário conserva as descobertas da demonstração e da cidade separadas mesmo sem armazenamento. O inventário acompanha trocas em outra aba e cancela a confirmação antiga.

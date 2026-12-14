@@ -1,3 +1,6 @@
+import { lots, directions } from '../../ui/town/harbor';
+import { advanceWalker, zebras } from '../../ui/town/yielding';
+import { turnOnSteps, stairPose, thresholdSeconds } from '../../ui/town/gateQueue';
 // Integração da simulação sem DOM: snapshots -> personagens andando, sentando, apagando a luz e indo embora.
 import { describe, expect, it } from 'vitest';
 import type { AppearanceParts } from '../../../../shared/appearance';
@@ -147,6 +150,56 @@ describe('simulação do escritório', () => {
     expect(sim.townVisitors(ids).has('b')).toBe(true);
     sim.townVisitors(new Set());
     expect(sim.person('b')).toBe(b);
+  });
+
+  it('keeps one visitor through a blocked lift, café walk, double stair redirect and desk return', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'idle')]), T0);
+    run(sim, clock, 0.6);
+    const ch = sim.chars.get('a')!;
+    const desk = ch.homeSpot;
+    const ids = new Set([ch.id]);
+    const street = { gateOpen: true, returning: new Set<string>() };
+    const [left,right] = sim.elevators.map(el => sim.spots.get(el.spotId)!);
+    const grid = sim.building.grid;
+    grid.set(left.tx,left.ty,0);
+    sim.townVisitors(ids,street);
+    expect(ch.queue.find(s => s.t === 'elevIn')).toMatchObject({elev:1});
+    run(sim,clock,40,() => ch.inTown);
+    expect([...sim.townVisitors(ids,street)]).toEqual([ch.id]);
+    const [x,y] = lots.tower;
+    const walker = { id:ch.id, x,y,route:[] as number[] };
+    function walkTo(site: 'cafe' | 'tower') {
+      const [u,v] = lots[site];
+      walker.route = directions(walker.x,walker.y,u,v);
+      let crossing = false, maxStep = 0;
+      for (let frame=0; walker.route.length && frame<6000; frame++) {
+        const {x,y} = walker;
+        advanceWalker(walker,1/30);
+        maxStep = Math.max(maxStep,Math.hypot(walker.x-x,walker.y-y));
+        crossing ||= zebras.some(z => Math.abs(walker.x/2-z.x)<5 && Math.abs(walker.y/2-z.y)<5);
+      }
+      expect(maxStep).toBeLessThan(1.31);
+      expect(crossing).toBe(true);
+      expect([walker.x,walker.y]).toEqual([u,v]);
+      expect(sim.person(walker.id)).toBeUndefined();
+    }
+    walkTo('cafe');
+    const steps = {entered:0, pause:30, exitAt:undefined as number | undefined};
+    turnOnSteps(steps,.2,false,30);
+    expect(stairPose(1-(.2-steps.exitAt!)/thresholdSeconds)).toEqual(stairPose(.5));
+    const rise = stairPose(1-(.3-steps.exitAt!)/thresholdSeconds).rise;
+    turnOnSteps(steps,.3,true,30);
+    expect(stairPose((.3-steps.entered)/thresholdSeconds).rise).toBeCloseTo(rise);
+    walkTo('tower');
+    grid.set(left.tx,left.ty,1);
+    grid.set(right.tx,right.ty,0);
+    sim.townVisitors(new Set(),{...street,returning:ids});
+    expect(ch.queue[0]).toMatchObject({t:'elevOut',elev:0});
+    run(sim,clock,40,() => ch.atSpot===desk && !ch.arriving);
+    expect(sim.person(walker.id)).toBe(ch);
+    expect(ch.atSpot).toBe(desk);
   });
 
   it('holds a visitor at the lift until the street clears and returns to the reserved desk', () => {
