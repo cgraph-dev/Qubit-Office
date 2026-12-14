@@ -191,14 +191,14 @@ export class Sim {
       !!(ch.homeSpot || ch.standTile) && this.now >= ch.reactUntil;
   }
 
-  private townDeparture?: Character;
+  private readonly townDepartures = new Map<Character, number>();
 
   // The world tick and the city frame can observe a new task in either
   // order. Only the side that still owns the visitor starts the return.
   private releaseTownVisitor(ch: Character, throughLift = false): void {
     if (!ch.inTown) return;
     ch.inTown = false;
-    if (this.townDeparture === ch) this.townDeparture = undefined;
+    this.townDepartures.delete(ch);
     const called = ch.info.status === 'working' || ch.info.status === 'waiting' ||
       ch.info.status === 'shell' || countShells(ch.info.shells, false) > 0;
     // Overview-only visitors never left their desk. Keep them there.
@@ -226,15 +226,15 @@ export class Sim {
     street?: { gateOpen: boolean; returning: ReadonlySet<string> },
   ): Set<string> {
     const accepted = new Set<string>();
-    const pending = this.townDeparture;
-    if (pending) {
+    let admitted = false;
+    for (const pending of this.townDepartures.keys()) {
       const walking = (pending.step?.t === 'elevIn' && pending.step.town) ||
         pending.queue.some(s => s.t === 'elevIn' && s.town);
       if (this.chars.get(pending.id) !== pending || (!walking && !pending.inTown)) {
-        this.townDeparture = undefined;
+        this.townDepartures.delete(pending);
       } else if (!street || !requested.has(pending.id)) {
         if (walking) this.interrupt(pending);
-        this.townDeparture = undefined;
+        this.townDepartures.delete(pending);
       }
     }
     for (const ch of this.chars.values()) {
@@ -244,25 +244,27 @@ export class Sim {
         continue;
       }
       if (!street || ch.inTown) {
-        if (ch === this.townDeparture) {
-          if (!street?.gateOpen) continue;
-          this.townDeparture = undefined;
+        if (this.townDepartures.has(ch)) {
+          if (!street?.gateOpen || admitted) continue;
+          admitted = true;
+          this.townDepartures.delete(ch);
         }
         ch.inTown = true;
         accepted.add(ch.id);
         continue;
       }
-      // Only one traveller owns the transfer between the lift and the street.
+      // Each lift can have a traveller walking towards it. They share one street exit.
       // Keep the home reservation intact, even during the walk to the lift.
-      if (pending || this.townDeparture || !street.gateOpen || !this.elevators.length) continue;
+      if (!street.gateOpen || this.townDepartures.size >= this.elevators.length || this.townDepartures.has(ch)) continue;
       const el = [...this.elevators].sort((a, b) => a.load - b.load).find(lift => {
+        for (const reserved of this.townDepartures.values()) if (reserved === lift.index) return false;
         const door = this.spots.get(lift.spotId);
         return door && this.building.grid.walkable(door.tx, door.ty) &&
           this.findPath(ch.tx, ch.ty, door.tx, door.ty, []);
       });
       if (!el) continue;
       const spot = this.spots.get(el.spotId)!;
-      this.townDeparture = ch;
+      this.townDepartures.set(ch, el.index);
       this.pushLeave(ch, ch.queue);
       ch.queue.push(
         { t: 'go', tx: spot.tx, ty: spot.ty, dir: 'up' },
@@ -1322,7 +1324,7 @@ export class Sim {
       if (s.town) {
         ch.inside = false;
         ch.alpha = 1;
-        ch.inTown = this.townDeparture === ch && !ch.replan && ch.mode === 'idle';
+        ch.inTown = this.townDepartures.has(ch) && !ch.replan && ch.mode === 'idle';
         ch.thinkAt = 0;
       } else ch.inside = true;
       el.release(ch.id, now);
@@ -2286,7 +2288,7 @@ export class Sim {
         break;
       case 'elevIn':
         if (s.town) {
-          ch.inTown = this.townDeparture === ch && !ch.replan && ch.mode === 'idle';
+          ch.inTown = this.townDepartures.has(ch) && !ch.replan && ch.mode === 'idle';
           break;
         }
         ch.gone = true;

@@ -202,6 +202,25 @@ describe('simulação do escritório', () => {
     expect(ch.atSpot).toBe(desk);
   });
 
+  it('uses both lifts in parallel but admits only one new session at the street gate', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    const ids = new Set(['a', 'b']);
+    sim.applySnapshot(snap([room('/a', 0)], [...ids].map(id => agent(id, '/a', 'idle'))), T0);
+    run(sim, clock, 0.6);
+    const street = { gateOpen: true, returning: new Set<string>() };
+    expect(sim.townVisitors(ids, street).size).toBe(0);
+    const guests = [...ids].map(id => sim.chars.get(id)!);
+    const lifts = guests.flatMap(ch => ch.queue.flatMap(s => s.t === 'elevIn' ? [s.elev] : []));
+    expect(new Set(lifts).size).toBe(2);
+    run(sim, clock, 60, () => guests.every(ch => ch.inTown));
+    expect(sim.townVisitors(ids, { ...street, gateOpen: false }).size).toBe(0);
+    const first = sim.townVisitors(ids, street);
+    expect(first.size).toBe(1);
+    expect(sim.townVisitors(ids, { ...street, gateOpen: false })).toEqual(first);
+    expect(sim.townVisitors(ids, street)).toEqual(ids);
+  });
+
   it('holds a visitor at the lift until the street clears and returns to the reserved desk', () => {
     const sim = newSim();
     const clock = { now: T0 };

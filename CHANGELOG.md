@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Dois agentes podem caminhar para elevadores diferentes ao mesmo tempo. A saída para a rua continua liberando uma pessoa por vez.
 - Os 24 locais de trabalho abrem a simulação original do escritório. As atividades e partidas usam os visitantes presentes, sem inventar colegas.
 - Novas visitas automáticas em casa, na feira, no hotel, na oficina e nas quadras. A trilha da floresta passa pelo acampamento e pela casa na árvore.
 - A ronda do zoológico passa pelo aviário e pelo túnel do aquário. Os bombeiros atendem chamados locais e aguardam a liberação da faixa.
