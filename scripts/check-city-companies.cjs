@@ -1,0 +1,173 @@
+// Standalone check with its own home, temporary server, and no agent connections.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const { mkdtempSync, rmSync } = require('node:fs');
+const { spawn } = require('node:child_process');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { once } = require('node:events');
+const { createServer } = require('node:net');
+const { setTimeout: pause } = require('node:timers/promises');
+
+(async () => {
+  const listener = createServer().listen(0, '127.0.0.1');
+  await once(listener, 'listening');
+  const port = listener.address().port;
+  listener.close();
+  await once(listener, 'close');
+  const base = 'http://127.0.0.1:' + port;
+  const home = mkdtempSync(join(tmpdir(), 'office-company-'));
+  let server, browser, p;
+  const errors = [];
+  async function start() {
+    server = spawn(process.execPath, ['dist/server/index.js'], {
+      env: {
+        HOME: home,
+        PATH: process.env.PATH,
+        QUBIT_OFFICE_PORT: String(port),
+        QUBIT_OFFICE_DISCOVERY: '0',
+        QUBIT_OFFICE_UPDATE_CHECK: '0',
+        QUBIT_OFFICE_PUSH: '0',
+        QUBIT_OFFICE_TERMINAL: '0',
+      },
+      stdio: 'ignore',
+    });
+    for (let i = 0; i < 80; i++) {
+      await pause(100);
+      if (server.exitCode !== null) throw Error('Temporary server exited');
+      if ((await fetch(base + '/health').catch(() => null))?.ok) return;
+    }
+    throw Error('Temporary server did not start');
+  }
+  async function stop() {
+    if (!server || server.exitCode !== null || server.signalCode) return;
+    const exit = once(server, 'exit');
+    server.kill();
+    await exit;
+  }
+  async function open() {
+    p = await browser.newPage({
+      viewport: { width: 1280, height: 840 },
+      locale: 'en-US',
+      serviceWorkers: 'block',
+    });
+    p.setDefaultTimeout(9000);
+    p.on('pageerror', (err) => errors.push(err.message));
+    await p.route('**/*', (r) => (new URL(r.request().url()).origin === base ? r.continue() : r.abort()));
+    await p.addInitScript(() =>
+      localStorage.setItem(
+        'qubit-office:workrooms:v1',
+        JSON.stringify([
+          [
+            'cinema:0',
+            { place: 'cinema', title: '', notes: ['Review subtitles', '', ''], desks: ['', '', ''] },
+          ],
+        ]),
+      ),
+    );
+    await p.goto(base + '/?city=1&lang=en');
+    await p.locator('.town-destinations').selectOption('hall');
+    await p.locator('[data-mission]').click();
+    await p.locator('[data-companies]').click();
+    const panel = p.locator('dialog.town-companies');
+    await panel.locator('fieldset:not([disabled])').waitFor();
+    return panel;
+  }
+  try {
+    await start();
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+    let panel = await open();
+    const list = () => panel.locator('.company-tools select');
+    const field = (k) => panel.locator('[name="' + k + '"]');
+    const press = (label) => panel.getByRole('button', { name: label, exact: true }).click();
+    const submit = async () => {
+      await panel.locator('[type=submit]').click();
+      await panel.locator('[role=status]').filter({ hasText: 'Saved on server' }).waitFor();
+      return list().inputValue();
+    };
+    const create = async (name) => {
+      await field('name').fill(name);
+      await field('owner').fill('Alex');
+      await field('workspace').fill('Launch desk');
+      await field('brief').fill('Prepare release material for a fictional store.');
+      await field('goal').fill('Deliver the first draft by Friday.');
+      await panel.locator('input[value=cinema]').check();
+      await field('plan').fill(name + ' storyboard');
+    };
+    await create('North');
+    await press('Compare note');
+    assert.match(await panel.locator('.company-preview').innerText(), /North storyboard/);
+    await press('Add to draft');
+    const checkLabels = async () => {
+      const flags = panel.locator('.company-flags input');
+      assert.equal(await flags.count(), 9);
+      assert.ok(
+        await flags.evaluateAll((items) =>
+          items.every(
+            (input) =>
+              input.getBoundingClientRect().width <= 20 &&
+              input.parentElement.scrollWidth <= input.parentElement.clientWidth,
+          ),
+        ),
+      );
+    };
+    const north = await submit();
+    await checkLabels();
+    assert.ok(north);
+    if (process.env.CITY_SHEET) await panel.screenshot({ path: process.env.CITY_SHEET + '-desktop.png' });
+    const downloaded = p.waitForEvent('download');
+    await press('Export');
+    const backup = join(home, 'backup.json');
+    await (await downloaded).saveAs(backup);
+    await list().selectOption('');
+    await create('South');
+    const south = await submit();
+    assert.notEqual(south, north);
+    await p.close();
+    await stop();
+    await start();
+    panel = await open();
+    assert.equal(await list().locator('option').count(), 3);
+    await list().selectOption(north);
+    await panel.locator('fieldset:not([disabled])').waitFor();
+    assert.equal(await field('plan').inputValue(), 'North storyboard\n\nReview subtitles');
+    await list().selectOption(south);
+    await panel.locator('fieldset:not([disabled])').waitFor();
+    assert.equal(await field('plan').inputValue(), 'South storyboard');
+    await panel.locator('input[type=file]').setInputFiles(backup);
+    await panel.locator('[role=status]').filter({ hasText: 'new business' }).waitFor();
+    const copy = await submit();
+    assert.ok(copy !== north && copy !== south);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await checkLabels();
+    assert.ok(await panel.evaluate((d) => d.scrollWidth <= d.clientWidth));
+    if (process.env.CITY_SHEET) await panel.screenshot({ path: process.env.CITY_SHEET + '-mobile.png' });
+    // Simulate another editor saving while this tab keeps an unsaved draft.
+    const url = base + '/api/companies/' + copy;
+    const record = await (await fetch(url)).json();
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...record, goal: 'Changed elsewhere' }),
+    });
+    assert.ok(res.ok);
+    await field('goal').fill('Local change');
+    await panel.locator('[type=submit]').click();
+    await panel.locator('[role=status]').filter({ hasText: 'Another tab' }).waitFor();
+    assert.equal(await field('goal').inputValue(), 'Local change');
+    assert.equal((await (await fetch(url)).json()).goal, 'Changed elsewhere');
+    assert.deepEqual(errors, []);
+    console.log(
+      'Two companies, overlapping workspaces, note preview, restart, backup copy, mobile and stale save passed.',
+    );
+  } catch (e) {
+    console.error(errors);
+    if (p && !p.isClosed() && process.env.CITY_SHEET)
+      await p.screenshot({ path: process.env.CITY_SHEET + '-failure.png' });
+    throw e;
+  } finally {
+    await browser?.close();
+    await stop();
+    rmSync(home, { recursive: true, force: true });
+  }
+})();

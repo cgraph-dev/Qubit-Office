@@ -1,3 +1,5 @@
+import { access } from '../../net/access';
+import { companyPanel } from './companies';
 import { tr } from '../../../../shared/i18n';
 import type { UiContext } from '../context';
 import { h } from '../dom';
@@ -6,7 +8,7 @@ import { session, type Rooms } from './desks';
 import { connected, ledger, scopedSessions, reportedCost, type Signal } from './signals';
 import './mission.css';
 
-function departments() {
+function departments(): [string, string][] {
   return [
     ['alley', tr('Marketing')],
     ['cinema', tr('Criação')],
@@ -79,9 +81,15 @@ export function missionControl(
       },
     },
   });
+  const companies = h('button', {
+    type: 'button',
+    text: tr('Empresas'),
+    attrs: { 'data-companies': true },
+    on: { click: () => companyPanel(rooms, locations, new Map(departments())) },
+  });
   const plans = h('div', { class: 'mission-plans' });
   dialog.append(
-    h('header', {}, h('div', {}, source, h('strong', { text: title })), close),
+    h('header', {}, h('div', {}, source, h('strong', { text: title })), companies, close),
     h('div', { class: 'mission-filter' }, team, simulation, filter, go),
     summary,
     plans,
@@ -94,6 +102,7 @@ export function missionControl(
     const online = connected(ctx);
     simulation.hidden = ctx.store.mock || !ctx.store.snapshot?.meta.demo;
     if (simulation.hidden) demo = ctx.store.mock;
+    companies.hidden = demo || !online || access().remote || !access().local;
     simulation.setAttribute('aria-pressed', String(demo));
     source.textContent = !online
       ? tr('Sessões indisponíveis')

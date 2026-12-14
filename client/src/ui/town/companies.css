@@ -1,0 +1,189 @@
+.town-mission header > div {
+  margin-right: auto;
+}
+.town-mission header {
+  flex-wrap: wrap;
+}
+dialog.town-companies {
+  color-scheme: dark;
+  color: #fff6e8;
+  width: min(940px, 94vw);
+  background: #1b172d;
+  border: 2px solid #a48aba;
+  border-radius: 9px;
+  max-height: 90dvh;
+  padding: 0;
+  box-shadow:
+    0 6px #0e0a1c,
+    0 18px 70px #080718cc;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+.town-companies::backdrop {
+  background: #08071aca;
+}
+.town-companies :is(header, footer, .company-tools, .company-imports:not([hidden])) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.town-companies :is(header, footer) {
+  padding: 12px 18px;
+  justify-content: space-between;
+}
+.town-companies header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, #53315b, #31203e);
+  border-bottom: 2px solid #ee9a5c;
+}
+.town-companies header strong {
+  color: #ffe29c;
+  font:
+    700 24px/1.2 'Pixelify Sans',
+    monospace;
+}
+.town-companies .company-tools {
+  padding: 15px 18px 0;
+}
+.town-companies :is(button, input, textarea, select) {
+  font: inherit;
+  box-sizing: border-box;
+  min-width: 0;
+  color: inherit;
+  border: 1px solid #76578d;
+  border-radius: 5px;
+  background: #151327;
+  padding: 8px;
+}
+.town-companies :is(.company-tools, .company-imports) select {
+  flex: 1;
+  min-width: min(200px, 100%);
+}
+.town-companies button {
+  background: #413457;
+  cursor: pointer;
+  padding: 7px 12px;
+}
+.town-companies button:hover {
+  border-color: #ffce71;
+}
+.town-companies button[type='submit'] {
+  background: #ffd379;
+  color: #24152f;
+  font-weight: 700;
+  min-width: 110px;
+}
+.town-companies :focus-visible {
+  outline: 2px solid #6beede;
+  outline-offset: 2px;
+}
+.town-companies :disabled {
+  opacity: 0.55;
+}
+.town-companies > p {
+  margin: 9px 18px 12px;
+  color: #cebfde;
+  font-size: 13px;
+}
+.town-companies fieldset {
+  margin: 0;
+  border: 0;
+  min-width: 0;
+  padding: 0 18px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+  gap: 14px;
+}
+.town-companies section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #282039;
+  padding: 15px;
+  border: 1px solid #4f405e;
+  border-radius: 6px;
+  min-width: 0;
+}
+.town-companies section > label {
+  display: grid;
+  gap: 4px;
+}
+.town-companies section > :is(strong, label) {
+  font-size: 13px;
+  color: #ffdea0;
+}
+.town-companies section > label :is(input, textarea) {
+  width: 100%;
+  color: #fff;
+  font-size: 14px;
+  resize: vertical;
+}
+.company-flags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.company-flags label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #1f1830;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.company-flags label:has(:checked) {
+  background: #22444c;
+  color: #87fbe6;
+}
+.town-companies .company-flags input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  padding: 0;
+  accent-color: #69f1d4;
+  margin: 0;
+}
+.company-preview {
+  padding: 10px;
+  background: #191327;
+  overflow-wrap: anywhere;
+}
+.company-preview small {
+  display: block;
+  margin-top: 8px;
+  color: #ffe29c;
+}
+.company-preview pre {
+  white-space: pre-wrap;
+  max-height: 140px;
+  overflow: auto;
+}
+.town-companies footer {
+  background: #302541;
+  border-top: 1px solid #735581;
+  position: sticky;
+  bottom: 0;
+}
+.town-companies footer span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .town-companies fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .town-companies .company-tools select {
+    flex-basis: 100%;
+  }
+  .town-companies :is(.company-tools, .company-imports) button {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}
