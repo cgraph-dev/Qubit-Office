@@ -119,7 +119,10 @@ export function coffeeStep(trip: CafeTrip, age: number) {
   const dx = (u - x) * direction * (mirror ? -1 : 1);
   const dy = (v - y) * direction;
   const seated = time >= 8 && time < 23;
-  const counter = time >= 4 && time < 6;
+  // Turning back through the counter is not a second order. A carried
+  // drink is put back at the machine before the visitor leaves.
+  const returningCup = trip.reverseAt !== undefined && trip.reverseAt >= 6 && time >= 5.6 && time < 6;
+  const counter = trip.reverseAt === undefined && time >= 4 && time < 6;
   const tray = time >= 25 && time < 26.5;
   const facing: Dir = mirror ? 'left' : 'right';
   const dir: Dir = seated
@@ -137,7 +140,7 @@ export function coffeeStep(trip: CafeTrip, age: number) {
           : dy < 0
             ? 'up'
             : 'down';
-  const pose: Pose = trip.waitingSince !== undefined ? 'stand' : seated ? ((time - 8) % 5 < 1.5 ? 'drink' : 'sit') : counter || tray ? 'use' : 'walk';
+  const pose: Pose = trip.waitingSince !== undefined ? 'stand' : seated ? ((time - 8) % 5 < 1.5 ? 'drink' : 'sit') : counter || tray || returningCup ? 'use' : 'walk';
   const left = x + (u - x) * f;
   return {
     x: mirror ? 384 - left : left,
@@ -146,9 +149,28 @@ export function coffeeStep(trip: CafeTrip, age: number) {
     dir,
     seated,
     counter,
-    tray,
+    tray: tray || returningCup,
+    returningCup,
     cup: time >= 6 && time < 25.8,
     parcel: trip.delivery && !trip.handedOver && time < 5,
     alpha: Math.max(0, Math.min(1, (age - 0.4) * 3, (29.6 - age) * 3)),
   };
+}
+
+
+// A shared beat starts when the second chair fills. Short overlaps still
+// allow a toast, without raising a cup after the other person has left.
+export function cafeMeeting(visitors: readonly { trip: CafeTrip; age: number }[]) {
+  const solo = { speaker: -1, toast: false, reach: 0 };
+  if (visitors.length !== 2 || visitors[0].trip.seat === visitors[1].trip.seat ||
+      visitors.some(v => v.age < 8 || v.age >= 23 || v.trip.reverseAt !== undefined)) return solo;
+  const [a,b] = visitors;
+  const overlap = 15 - Math.abs(a.age - b.age);
+  if (overlap < 3) return solo;
+  const elapsed = Math.min(a.age,b.age) - 8;
+  const talk = Math.min(6, overlap - 2);
+  if (elapsed < talk) return { ...solo, speaker: elapsed < talk / 2 ? 0 : 1 };
+  const t = elapsed - talk;
+  if (t >= 2) return solo;
+  return { speaker: -1, toast: true, reach: Math.min(1, t / .7, (2-t) / .7) };
 }

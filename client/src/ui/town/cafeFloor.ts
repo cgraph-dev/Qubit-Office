@@ -10,7 +10,7 @@ import {
   poseFrameDuration,
 } from '../../art';
 import type { FurnitureKind } from '../../art/api';
-import { coffeeStep, type CafeTrip } from './cafeTrip';
+import { cafeMeeting, coffeeStep, type CafeTrip } from './cafeTrip';
 import { conversations } from './conversation';
 
 type Guest = { agent: AgentInfo; trip: CafeTrip; age: number };
@@ -39,12 +39,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
     for (const s of [base, front]) if (s) c.drawImage(s.canvas, x - s.ax, y - s.ay);
   }
   const visitors = guests.map((g) => ({ ...g, step: coffeeStep(g.trip, g.age) }));
-  const two = visitors.length === 2 && visitors.every((v) => v.step.seated);
-  const together = two ? Math.min(...visitors.map((v) => v.age)) - 8 : -1;
-  // Both visitors must still be seated. A recall cancels both halves of
-  // the toast without a timeout or a stale reference to a former partner.
-  const toast = together >= 6 && together < 8;
-  const reach = toast ? Math.min(1, (together - 6) / 0.7, (8 - together) / 0.7) : 0;
+  const { speaker, toast, reach } = cafeMeeting(visitors);
   const chat = conversations(c, 1, 0, 0, 384, 224, speak);
   c.save();
   c.imageSmoothingEnabled = false;
@@ -61,7 +56,8 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
   for (const side of [0, 1]) {
     const col = side ? 282 : 102;
     const shelf = side ? 326 : 14;
-    const steaming = visitors.some((g) => g.trip.seat === side && g.step.counter);
+    const guest = visitors.find(g => g.trip.seat === side);
+    const steaming = guest?.step.counter ?? false;
     // Glazed street windows and striped valances behind both baristas.
     r(col - 53, 10, 106, 35, ink);
     for (let i = 0; i < 5; i++) {
@@ -91,6 +87,14 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
       r(col + Math.sin(t * 7 + i) * 3, 44 - t * 17, 2, 4, steaming ? '#fffae8c4' : '#fffae852');
     }
     prop('plant_tall', side ? 354 : 30, 77, 'palm');
+    // Place the cup under the spout until the hand picks it up, or
+    // show it again when a visitor turns back before reaching a chair.
+    if (guest && ((steaming && guest.age >= 5) || guest.step.returningCup)) {
+      r(col + 7, 62, 9, 8, ink);
+      r(col + 8, 63, 7, 6, cream);
+      r(col + 9, 63, 5, 2, '#824527');
+      r(col + 16, 64, 2, 4, brass);
+    }
     // Recessed cup returns and a pair of small reading nooks.
     r(shelf, 112, 44, 37, ink);
     r(shelf + 2, 114, 40, 31, '#784335');
@@ -139,7 +143,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
   for (const { agent, trip, age, step } of visitors.sort((a, b) => a.step.y - b.step.y)) {
     const x = Math.round(step.x),
       y = Math.round(step.y);
-    const turn = together >= 0 && together < 6 && Math.floor(together / 3) === trip.seat;
+    const turn = speaker === trip.seat;
     const pose = toast ? 'raise_hand' : turn ? 'talk' : step.pose;
     const sprite = characterSprite({
       appearance: appearanceFromSeed(agent.seed, {

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 
 (async () => {
   const modules = ['relics','encounter','vaultRoute','vaultGallery','fishing','performances',
-    'repertoire','sightings','parcels','companions','harbor','council','councilNote','dialogue'];
+    'repertoire','sightings','parcels','companions','harbor','council','councilNote','dialogue','cafeTrip','cafeFloor','excursions','yielding'];
   const bundle = buildSync({
     stdin: { contents: modules.map(n => 'export * from "./' + n + '";').join('\n'),
       resolveDir: path.resolve(__dirname, '../client/src/ui/town') },
@@ -137,6 +137,42 @@ const assert = require('node:assert/strict');
         note.hidden = false;
         check(note.value === 'Benches by the fountain' && !city.councilNote().value, 'visit-local note');
         note.remove();
+      }
+      {
+        const [x,y] = city.lots.tower;
+        const guests = [];
+        for (const seat of [0,1]) {
+          const agent = {id:'guest'+seat,seed:seat+1,x,y};
+          const trip = { seat:city.vacantSeat(guests.map(g => ({coffee:g.trip}))), delivery:false };
+          check(trip.seat === seat, 'distinct seats');
+          guests.push({agent,trip});
+        }
+        function travel(site) {
+          const [u,v] = city.lots[site];
+          for (const {agent} of guests) {
+            agent.route = city.directions(agent.x,agent.y,u,v);
+            let budget = 6000;
+            while (agent.route.length && budget--) city.advanceWalker(agent,1/30);
+            check(agent.x === u && agent.y === v, 'arrive at ' + site);
+          }
+        }
+        travel('cafe');
+        const frames = new Set();
+        for (const t of [4.6,5.6,6.6,9,10.5,13,16.5,23.5,25.9,29.6]) {
+          const crowd = guests.map((g,i) => ({...g,age:t-i*1.5}));
+          clear();
+          city.paintCafe(c,crowd,t,true,true);
+          frames.add(pixels());
+          if (t === 16.5) {
+            check(city.cafeMeeting(crowd).reach === 1,'cup contact');
+            const pair = pixels();
+            clear();
+            city.paintCafe(c,crowd.slice(1),t,true,true);
+            check(pixels() !== pair && !city.cafeMeeting(crowd.slice(1)).toast,'solo after interruption');
+          }
+        }
+        check(frames.size === 10,'distinct café stages');
+        travel('tower');
       }
       const ties = city.companions();
       ties.completed('a','a');
