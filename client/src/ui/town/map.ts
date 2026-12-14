@@ -2095,6 +2095,7 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
+      inventory?.dispose();
       recall.dispose();
       ctx.world.townVisitors?.(new Set());
       visits.set(ctx, {

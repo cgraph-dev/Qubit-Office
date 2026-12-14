@@ -48,6 +48,14 @@ export function fieldGuide(tools: HTMLElement, map: HTMLElement, isDemo: () => b
   tools.append(guide);
   let demo = isDemo(),
     records = read(demo);
+  // Keep unsaved discoveries separate when the same map switches between
+  // demo and live snapshots while persistent storage is unavailable.
+  const scopes = new Map([[demo, records]]);
+  function switchScope() {
+    demo = isDemo();
+    records = new Map([...scopes.get(demo) ?? [], ...read(demo)]);
+    scopes.set(demo, records);
+  }
   const names = { fox: tr('Raposa'), otter: tr('Lontra'), owl: tr('Coruja') };
   const hints = {
     fox: tr('Ao amanhecer ou entardecer'),
@@ -71,9 +79,7 @@ export function fieldGuide(tools: HTMLElement, map: HTMLElement, isDemo: () => b
   render();
   tools.addEventListener('toggle', () => {
     if (!tools.matches(':popover-open')) return;
-    if (demo !== isDemo()) records.clear();
-    demo = isDemo();
-    records = new Map([...records, ...read(demo)]);
+    switchScope();
     render();
   });
   let next = 0;
@@ -83,13 +89,13 @@ export function fieldGuide(tools: HTMLElement, map: HTMLElement, isDemo: () => b
     now: number,
     ctx: CanvasRenderingContext2D,
   ) => {
-    if (now < next) return;
-    next = now + 350;
     if (demo !== isDemo()) {
-      demo = isDemo();
-      records = read(demo);
+      next = 0;
+      switchScope();
       render();
     }
+    if (now < next) return;
+    next = now + 350;
     const { kind, x, y } = animal;
     if (records.has(kind)) return;
     const m = ctx.getTransform();
@@ -104,9 +110,10 @@ export function fieldGuide(tools: HTMLElement, map: HTMLElement, isDemo: () => b
     const time = [Math.floor(hour), Math.floor(hour * 60) % 60]
       .map((n) => String(n).padStart(2, '0'))
       .join(':');
-    records.set(kind, time);
+    const first = read(demo).get(kind) ?? time;
+    records.set(kind, first);
     try {
-      localStorage.setItem(key(demo, kind), time);
+      localStorage.setItem(key(demo, kind), first);
     } catch {
       /* Memory only in private mode. */
     }

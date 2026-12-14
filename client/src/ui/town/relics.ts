@@ -107,6 +107,15 @@ export function relics(tools: HTMLElement, isDemo: () => boolean) {
     load();
     preview = pending && !pack.plume && unlocked();
   }
+  // The other tab may clear progress or equip the plume while this panel
+  // is open. Never carry a pending confirmation across a balance change.
+  function changed(event: StorageEvent) {
+    if (event.key !== null && event.key !== key()) return;
+    if (event.storageArea !== localStorage || temporary) return;
+    load();
+    render();
+  }
+  window.addEventListener('storage', changed);
   trade.onclick = () => {
     if (!sync()) return;
     refreshPack();
@@ -137,6 +146,7 @@ export function relics(tools: HTMLElement, isDemo: () => boolean) {
   const paid = new WeakSet<object>();
   return {
     sync,
+    dispose: () => window.removeEventListener('storage', changed),
     visit(token: object, dragon: boolean, age: number) {
       if (paid.has(token) || age < 8 || !expedition(dragon, age).collected) return;
       paid.add(token);
