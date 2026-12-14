@@ -928,7 +928,7 @@ export function cityMap(
   });
   const memory = new Map<string, Set<string>>();
   const officeUntil = new Map<string, number>();
-  const recall = phoneRecall(parent.querySelector('header')!);
+  const recall = phoneRecall(parent, ctx, quiet);
   const visitorsAt = new Map<string, string>();
   const turns = new Map<string, number>();
   const programs = new Map<string, number>();
@@ -1268,10 +1268,7 @@ export function cityMap(
     const accepted = ctx.world.townVisitors?.(request, street) ?? request;
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
-        const recalled = ctx.agent(id);
-        if (!finishReturns && !ctx.store.replaying && (ctx.store.mock || ctx.store.connection === 'open') &&
-            recalled && !ctx.dismissed.has(id) && (recalled.status === 'working' || recalled.status === 'shell'))
-          recall.show(recalled, quiet.checked);
+        if (!finishReturns) recall.show(id);
         parcels?.cancel(id, clock);
         releaseVisitor(playing, id);
         programs.delete(id);
@@ -2082,7 +2079,7 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
-      recall.hide();
+      recall.dispose();
       ctx.world.townVisitors?.(new Set());
       visits.set(ctx, {
         classic,

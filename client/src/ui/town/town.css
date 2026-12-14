@@ -887,10 +887,22 @@ dialog.town-character {
 .town-character .ui-char { margin: 0; padding: 14px; }
 .town-character .ui-char__actions { position: sticky; bottom: 0; background: #211932; padding: 8px 0; z-index: 2; }
 
-.town .town-recall:not([hidden]) {
+.town header .town-recall[hidden] { display: none; }
+.town header .town-recall span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.town header .town-recall.needs-attention {
+  border-color: #ffba52;
+  color: #ffda7c;
+}
+.town header .town-recall:not([hidden]) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
   max-width: min(300px, 85vw);
   color: #ffe3a2;
   background: #241d39;
