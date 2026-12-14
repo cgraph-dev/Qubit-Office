@@ -4,6 +4,7 @@ import { iconButton } from '../dom';
 import { arrivalSlots, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
+import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, canJoin, releaseVisitor, type Activity } from './activities';
 import { queueEntrances, queueWalkers } from './yielding';
@@ -1510,6 +1511,7 @@ export function cityMap(
     if (!classic) dispatch(c, clock, true);
     if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock, lots.airport, width);
+    if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
     // Names sit above foreground props and stack when walkers meet at a doorway.
