@@ -1,3 +1,4 @@
+import { outingControls } from './outings';
 import { stopLine } from './yardBreak';
 import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, vacantSeat, type CafeTrip } from './cafeTrip';
 import { breakAt, isCourt, lockerAt } from './match';
@@ -986,6 +987,8 @@ export function cityMap(
     frameDestination({x: 224, y: 223, w: 240, h: 235}, 48, 4);
   });
   let finishReturns: (() => void) | undefined;
+  const stay = classic ? () => false : outingControls(ctx, tools);
+  const returning = (id: string) => !!finishReturns || stay(id);
   const mapCamera: UiContext['camera'] = (action) => {
     if (map.hidden) return;
     touring = false;
@@ -1042,7 +1045,7 @@ export function cityMap(
       if (justFinished && other !== justFinished) return false;
       const guest = crowd.get(other);
       return !!guest && !guest.route.length && !guest.destination && !guest.reservation &&
-        !guest.pending && !guest.inside && !guest.outside && !rides.passengers.has(other) &&
+        !returning(other) && !guest.pending && !guest.inside && !guest.outside && !rides.passengers.has(other) &&
         guest.leaveAt <= clock && (!!justFinished || (guest.pause <= clock && guest.visits % 3 === 1)) &&
         Math.hypot(host.x - guest.x,host.y - guest.y) < 140 &&
         !Array.from(playing.values()).some(g => g.id === other || g.partner === other);
@@ -1204,7 +1207,9 @@ export function cityMap(
     for (const [id, until] of officeUntil) {
       if (clock >= until || !candidates.some(a => a.id === id)) officeUntil.delete(id);
     }
-    const request = new Set(candidates.filter(a => !officeUntil.has(a.id) && (!finishReturns || crowd.has(a.id))).map(a => a.id));
+    const request = new Set(candidates
+      .filter(a => !officeUntil.has(a.id) && (!returning(a.id) || (!quiet.checked && crowd.has(a.id))))
+      .map(a => a.id));
     const walkOut = !classic && !quiet.checked && (!!finishReturns || !autoStart || clock >= 3);
     const gateOpen = !walkOut || exitAvailable(homeX, homeY, clock,
       [...(me.route.length ? [me] : []), ...crowd.values(), ...people.values()]);
@@ -1263,7 +1268,7 @@ export function cityMap(
     for (const [id, p] of crowd) {
       // Finish the visit, game or ride before routing back. A passenger
       // between stops is not at a valid pedestrian node.
-      if (finishReturns && !p.homebound && !p.inside && !p.outside &&
+      if (returning(id) && !p.homebound && !p.inside && !p.outside &&
           !rides.passengers.has(id) && !p.route.length && !p.destination &&
           (!p.seated || clock >= p.pause)) {
         p.pending = 'visit/tower';
@@ -1286,7 +1291,7 @@ export function cityMap(
       const full = !chooseBench(ridgeBenches, occupied, seat, 0);
       if (ridgeOption.disabled !== full) ridgeOption.disabled = full;
     }
-    const underway = rides.passengers.has(follow.value);
+    const underway = rides.passengers.has(follow.value) || returning(follow.value);
     if (outings.disabled !== underway) outings.disabled = underway;
     const boarding = new Map<ReturnType<typeof walker>, readonly [number, number]>();
     for (const [id, j] of rides.passengers) {
@@ -1356,7 +1361,7 @@ export function cityMap(
             idle.has(match.id) && idle.has(match.partner)) {
           friends.completed(match.id, match.partner);
           const host = crowd.get(match.id);
-          if (host && host.visits % 3 === 1) sharedBreak = inviteOnBreak(match.id, host, match.partner);
+          if (host && !returning(match.id) && !returning(match.partner) && host.visits % 3 === 1) sharedBreak = inviteOnBreak(match.id, host, match.partner);
         }
         for (const id of [match.id, match.partner]) {
           const leaving = id && crowd.get(id);
@@ -1629,7 +1634,7 @@ export function cityMap(
       }
       if (
         p !== me &&
-        !(finishReturns && idle.has(id)) &&
+        !(idle.has(id) && returning(id)) &&
         !trip &&
         !p.pending &&
         !p.destination &&
