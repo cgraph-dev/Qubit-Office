@@ -1,3 +1,4 @@
+import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { windowBay } from './materials';
 import { eastLots, yardCart } from './eastLots';
@@ -29,8 +30,13 @@ function brushes(c: C) {
   function sign(x: number, y: number, label: string, size: number, color = ivory) {
     c.fillStyle = color;
     c.textAlign = 'center';
-    c.font = '900 ' + size + 'px monospace';
-    c.fillText(label, x, y);
+    c.save();
+    c.font = signFace;
+    c.translate(x, y);
+    const scale = Math.min(size / 64, size * 2.15 / c.measureText(label).width);
+    c.scale(scale, scale);
+    c.fillText(label, 0, 0);
+    c.restore();
   }
   function roof(x: number, y: number, w: number, h: number, color: string) {
     shape(ink, x, y + h, x + 6, y, x + w - 6, y, x + w, y + h);
@@ -559,7 +565,19 @@ function block(c: C, neon: boolean) {
   if (neon) {
     panel(49, 33, 50, 73, '#291934', '#fa4074');
     for (const y of [43, 65, 87]) {
-      shape('#ee3768', 74, y + 12, 60, y, 64, y - 5, 69, y - 5, 74, y, 79, y - 5, 84, y - 5, 88, y);
+      c.save();
+      c.translate(74, y + 2);
+      const heart = new Path2D('M0 10C-22 -2 -8 -14 0 -6C8 -14 22 -2 0 10Z');
+      c.lineWidth = 2;
+      c.strokeStyle = '#ff407e';
+      c.stroke(heart);
+      c.fillStyle = '#a81f68';
+      c.fill(heart);
+      c.lineWidth = 0.8;
+      c.strokeStyle = '#ffedca';
+      c.stroke(heart);
+      box(-7, -5, 3, 1, ivory);
+      c.restore();
     }
     panel(51, 104, 46, 11, '#c62d60');
   } else {

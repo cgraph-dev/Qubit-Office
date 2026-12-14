@@ -1,3 +1,4 @@
+import { lettering } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { lanterns, roofLife } from './regional';
 import { meteor } from './incidents';
@@ -21,10 +22,11 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
   const pad = 10;
-  sprite.width = (w + 2 * pad) * 3;
-  sprite.height = (h + 2 * pad) * 3;
+  const density = w <= 120 ? 4 : 3;
+  sprite.width = (w + 2 * pad) * density;
+  sprite.height = (h + 2 * pad) * density;
   const g = sprite.getContext('2d')!;
-  g.scale(3, 3);
+  g.scale(density, density);
   g.translate(pad, pad);
   const cavern = id === 'cave' || id === 'dungeon';
   const built = !cavern && id !== 'zoo';
@@ -80,8 +82,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     y = base * 2;
   const left = x - w - pad * 2,
     top = y - 2 * (h + pad);
-  const width = (sprite.width * 2) / 3,
-    height = (sprite.height * 2) / 3;
+  const width = (sprite.width * 2) / density,
+    height = (sprite.height * 2) / density;
   const { sx, sy } = entranceScale(w, h);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
@@ -238,7 +240,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
 // Cache only the luminous tubing around the original lettering. The sprite
 // remains depth sorted with the building, including during dusk transitions.
 function neonSign(id: string, w: number, h: number, sign: Sign) {
-  const { label, width, v, size, span } = sign;
+  const { label, width, v, size } = sign;
   const canvas = document.createElement('canvas');
   const sx = w * 0.03,
     sy = h * 0.03;
@@ -258,12 +260,9 @@ function neonSign(id: string, w: number, h: number, sign: Sign) {
   g.lineWidth = 0.8;
   g.strokeRect(-width / 2 + 1, 1, width - 2, 10);
   g.scale(sy / sx, 1);
-  g.font = 'bold ' + size + 'px monospace';
-  g.textAlign = 'center';
   for (const blur of [14, 6, 2]) {
     g.shadowBlur = blur;
-    g.fillStyle = blur === 2 ? '#fffdea' : tint;
-    g.fillText(label, 0, 6 + size * 0.36, span * sx / sy);
+    lettering(g, label, size, 6, blur === 2 ? '#fffdea' : tint);
   }
   return {
     canvas,

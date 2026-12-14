@@ -1,3 +1,4 @@
+import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
 import { roofDeck, masonry, windowBay } from './materials';
@@ -14,7 +15,7 @@ export function entranceScale(w: number, h: number) {
   return { sx: Math.max(0.52, Math.min(1.35, 91 / w)), sy: Math.max(0.7, Math.min(1.35, 86 / h)) };
 }
 
-export type Sign = { label: string; width: number; v: number; size: number; span: number };
+export type Sign = { label: string; width: number; v: number; size: number };
 export function building(
   c: C,
   id: string,
@@ -69,25 +70,33 @@ export function building(
   function banner(label: string, color = ink, v = 68) {
     const limit = id === 'tower' ? 45 : id === 'hotel' ? 56 : id === 'hospital' ? 44 :
       id === 'station' || id === 'fire' ? 44 : civic ? 52 : 78;
-    const width = Math.min(limit, Math.max(30, 12 + (label.length * 6 * h) / w));
-    r(51 - width / 2, v + 3, width, 11, '#1b142c77');
-    box(50 - width / 2, v, width, 12, color);
-    r(51-width/2,v+1,width-2,0.65,'#ffe9b2');
-    r(51-width/2,v+10,width-2,0.7,'#be885a');
-    r(52-width/2,v+2,width-4,2,'#fff5de14');
-    for (const x of [52 - width / 2, 47 + width / 2]) r(x, v + 5, 1, 2, gold);
-    c.fillStyle = cream;
-    const size = Math.min(8, ((width - 8) * w) / (0.62 * label.length * h));
-    c.font = `bold ${size}px monospace`;
-    c.textAlign = 'center';
-    const span = Math.min(width - 8, (label.length * 5.2 * h) / w);
-    // Cancel the facade's non-uniform projection for type only.
+    label = label.toUpperCase();
+    c.font = signFace;
+    const advance = c.measureText(label).width / 64;
+    const size = Math.min(9.2, (limit - 9) * w / (advance * h));
+    const width = Math.min(limit, Math.max(30, 9 + size * advance * h / w));
+    const left = 50 - width / 2;
+    const edge = night ? '#ff90bc' : gold;
+    const gloss = c.createLinearGradient(0,v,0,v+12);
+    gloss.addColorStop(0, color);
+    gloss.addColorStop(1, '#18142d');
+    r(left+1, v+3, width, 11, '#1b142c77');
+    r(left, v, width, 12, ink);
+    c.fillStyle = gloss;
+    c.fillRect(left+1,v+1,width-2,10);
+    for(const dy of [0.7,10.8]) r(left+1,v+dy,width-2,0.5,edge);
+    r(left+1,v+1.3,width-2,3,'#fff5de1c');
+    for (const x of [left+2, 98-left]) {
+      r(x-0.7,v+2,1.4,8,'#ffb46544');
+      disc(x, v+6, 0.8, edge);
+    }
     c.save();
-    c.translate(50, v + 6 + size * 0.36);
-    c.scale(h / w, 1);
-    c.fillText(label, 0, 0, span * w / h);
+    c.translate(50,v+6);
+    c.scale(h/w,1);
+    lettering(c,label,size,0.7,'#160d24');
+    lettering(c,label,size,0,cream);
     c.restore();
-    sign?.({ label, width, v, size, span });
+    sign?.({ label, width, v, size });
   }
   function roof(x: number, y: number, w: number, h: number, col: string) {
     for (let j = 0; j < h; j++) {
@@ -339,7 +348,7 @@ export function building(
       c.restore();
     }
     roof(23, 31, 54, 11, '#bf7944');
-    crest(50, 38, 3.7, '#ad3c32');
+    insignia(c, id, 50, 38, 5, w/h);
     if (id !== 'school') {
       // Fanlight and carved archivolt below the marquee.
       for (const [radius, col] of [
@@ -549,16 +558,8 @@ export function building(
     roofDeck(c, id);
     for (const x of [9, 62]) for (const y of [36, 52, 78]) glass(x, y, 29, 12, false);
     box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
-    c.save();
-    // The emblem is enamel set into the facade, independent of the lot aspect ratio.
-    c.translate(50, 46);
-    c.scale(Math.min(1, h / w), Math.min(1, w / h));
-    c.translate(-50, -46);
-    disc(50, 46, 12, med ? cream : gold);
+    insignia(c, id, 50, 45, 11, w/h);
     if (med) {
-      r(47, 36, 6, 20, red);
-      r(40, 43, 20, 6, red);
-      c.restore();
       oval(56, 17, 17, 12, ink);
       oval(56, 15, 17, 12, gold);
       oval(56, 15, 15, 10, '#515a73');
@@ -566,17 +567,6 @@ export function building(
       r(59, 8, 3, 14, cream);
       r(50, 14, 10, 3, cream);
     } else {
-      disc(50, 46, 8, blue);
-      c.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI) / 5 - Math.PI / 2,
-          radius = i % 2 ? 3.5 : 7;
-        c.lineTo(50 + radius * Math.cos(a), 46 + radius * Math.sin(a));
-      }
-      c.closePath();
-      c.fillStyle = gold;
-      c.fill();
-      c.restore();
       oval(52, 21, 28, 6, '#17243c77');
       oval(52, 20, 23, 5, '#d4bd73');
       oval(52, 20, 21, 4, '#435073');
@@ -644,11 +634,7 @@ export function building(
       }
       box(30, 46, 40, 30, '#444a61');
       masonry(c, 31, 47, 38, 28, 5);
-      oval(50, 62, 7, 10, ink);
-      oval(50, 62, 6, 9, gold);
-      r(47, 61, 6, 5, ink);
-      r(48, 57, 4, 6, ink);
-      r(49, 58, 2, 3, gold);
+      insignia(c, id, 50, 61, 12, w/h);
     } else if (station) {
       // Glazed barrel vault, clock and iron concourse posts.
       oval(50, 23, 26, 22, ink);
@@ -673,15 +659,7 @@ export function building(
     } else if (fire) {
       box(35, 12, 30, 39, '#9b3b38');
       roof(31, 1, 38, 17, '#82413a');
-      c.save();
-      c.translate(50,34);
-      c.scale(Math.min(1,h/w),Math.min(1,w/h));
-      c.translate(-50,-33);
-      oval(50, 33, 13, 13, ink);
-      oval(50, 33, 12, 12, gold);
-      oval(50, 33, 10, 10, red);
-      crest(50, 33, 6, gold);
-      c.restore();
+      insignia(c, id, 50, 34, 12, w/h);
       for (const x of [5, 73]) {
         box(x, 41, 22, 6, cream);
         for (let j = 0; j < 6; j++) r(x + 2 + j * 3, 43, 1, 2, red);
@@ -691,12 +669,7 @@ export function building(
         box(x + 1, 44, 30, 5, '#e1aa56');
       }
       box(34, 50, 32, 23, '#334655');
-      for (let j = 0; j < 8; j++) {
-        const a = (j * Math.PI) / 4;
-        r(49 + Math.cos(a) * 5, 59 + Math.sin(a) * 8, 2, 4, gold);
-      }
-      oval(50, 61, 5, 8, gold);
-      oval(50, 61, 3, 5, ink);
+      insignia(c, id, 50, 61, 10, w/h);
     }
     door();
   } else {
@@ -716,14 +689,14 @@ export function building(
     const floors = h > 70 ? 3 : 2;
     const bays = w < 55 ? 3 : 5;
     // Glazing belongs in a bay, never under a ticker, column or logo.
-    if (night || lens) {
+    if (night || lens || id === 'alley') {
       box(31,24,38,35,night?'#381732':'#1c344b');
       for (const x of [32,66]) r(x,25,1.5,32,trim);
     }
     for (let j = 0; j < floors; j++) {
       if (lens || id==='exchange') continue;
       const step = 32/floors, v = 28+j*step;
-      if (night) {
+      if (night || id === 'alley') {
         for(const x of [13,72]) glass(x,v,15,step-3,(j+x)%2===1);
       } else if (id==='bank') {
         for (const x of [17,36,51,71]) glass(x,v+2,11,step-4,(x+j)%2===0);
@@ -753,14 +726,7 @@ export function building(
         box(x - 3, 18, 6, 7, cream);
         disc(x, 16, 2.5, gold);
       }
-      c.save();
-      c.translate(50, 18);
-      c.scale(Math.min(1, h / w), Math.min(1, w / h));
-      c.translate(-50, -19);
-      disc(50, 19, 6, ink);
-      disc(50, 19, 5, gold);
-      crest(50, 19, 4, cream);
-      c.restore();
+      insignia(c, id, 50, 18, 6, w/h);
       for (const x of [10, 29, 66, 85]) {
         box(x, 29, 6, 31, cream);
         r(x + 2, 31, 1, 26, '#d7ad75');
@@ -788,16 +754,7 @@ export function building(
         for (let i = 0; i < 4; i++) glass(x + 2, 21 + i * 9, 16, 7, i % 3 === 0);
         r(x, 18, 20, 3, color);
       }
-      c.save();
-      c.translate(50,41);
-      c.scale(Math.min(1,h/w),Math.min(1,w/h));
-      c.translate(-50,-39);
-      disc(50, 39, 14, ink);
-      disc(50, 39, 12, color);
-      disc(50, 39, 9, '#203148');
-      disc(50, 39, 6, '#5994aa');
-      disc(48, 36, 2, cream);
-      c.restore();
+      insignia(c, id, 50, 41, 15, w/h);
     }
     if (finance) {
       for (const x of [13, 36, 61, 84]) {
@@ -815,35 +772,9 @@ export function building(
         box(i, 17, 7, 75, '#40214b');
         for (let j = 0; j < 7; j++) disc(i + 3.5, 22 + j * 10, 2.4, id === 'arcade' ? '#55e4f2' : '#ff5166');
       }
-      // Fit a circular medallion within the central pier below the eaves.
-      c.save();
-      c.translate(50,41);
-      c.scale(0.78*Math.min(1,h/w),0.78*Math.min(1,w/h));
-      c.translate(-50,-37);
-      disc(50,37,22,gold);
-      disc(50,37,21,'#461937');
-      disc(50, 37, 19, '#fd5589');
-      disc(50, 37, 16, '#412347');
-      if (id === 'cinema') {
-        disc(50, 37, 15, cream);
-        disc(50, 37, 3, ink);
-        for (let i = 0; i < 5; i++)
-          disc(50 + Math.sin(i * 1.257) * 9, 37 + Math.cos(i * 1.257) * 9, 3.8, ink);
-      } else if (id === 'arcade') {
-        box(36, 31, 28, 13, '#50e9ee');
-        r(40, 36, 9, 3, ink);
-        r(43, 33, 3, 9, ink);
-        disc(55, 39, 2.2, red);
-        disc(60, 35, 2.2, gold);
-      } else {
-        for (let i = 0; i < 7; i++) {
-          const a = i * 0.4 - 1.2;
-          disc(50 + Math.sin(a) * 11, 44 - Math.cos(a) * 13, 4.5, i % 2 ? gold : '#ff659a');
-        }
-        disc(50, 44, 4, cream);
-      }
-      c.restore();
+      insignia(c, id, 50, 41, 15.5, w/h);
     }
+    if (id === 'alley') insignia(c, id, 50, 41, 15, w/h);
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
   }
 

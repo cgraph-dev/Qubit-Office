@@ -1,6 +1,11 @@
 # Changelog
 
 ## Não lançado
+- Novos letreiros com tipografia ajustada à fachada e símbolos próprios para lojas, serviços e espaços culturais.
+- O helicóptero do hospital busca pessoas na montanha e na praia. A serra ganhou novas encostas e o aeroporto tem veículos de serviço e iluminação.
+- A praia tem um novo quiosque, banhistas e uma cena opcional de intervenção contra assédio para maiores de 18 anos.
+- O zoológico ganhou uma área de visita a oeste e o parque ganhou uma trilha ao norte. Quinze casas novas estão ligadas às calçadas dos dois bairros.
+- Cinco linhas de ônibus atendem 31 paradas. Os túneis do trem ganharam entradas em perspectiva.
 - A abertura mostra uma única cidade ao entardecer, com trem e janelas iluminadas. O medidor Aura continua na tela enquanto o mapa inicial é preparado.
 - As janelas mudam de luz ao longo do dia. Durante a visita, o próprio agente aparece atrás do vidro, abre a janela, acena e fecha a folha.
 - Telhados da cidade ganharam espaço próprio para claraboias, torres e fachadas. Os emblemas mantêm a proporção em lotes largos e estreitos.
