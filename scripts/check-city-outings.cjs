@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 
 (async () => {
   const modules = ['relics','encounter','vaultRoute','vaultGallery','fishing','performances',
-    'repertoire','sightings','parcels','companions','harbor'];
+    'repertoire','sightings','parcels','companions','harbor','council','councilNote','dialogue'];
   const bundle = buildSync({
     stdin: { contents: modules.map(n => 'export * from "./' + n + '";').join('\n'),
       resolveDir: path.resolve(__dirname, '../client/src/ui/town') },
@@ -109,6 +109,35 @@ const assert = require('node:assert/strict');
         }
       }
       check(species.size === 4,'tide species');
+      {
+        const board = city.councilBoard();
+        const lookup = () => ({entered:0, pause:22});
+        check(!board(0, ['a'], lookup), 'wait for second speaker');
+        const pair = board(1, ['b','a'], lookup);
+        check(pair.speakers.join() === 'a,b' && board(2,['b','c','a'], lookup) === pair, 'fixed speakers');
+        const cue = city.repertoire().find(q => q[0] === 'hall');
+        const cast = pair.speakers.map((id,seed) => ({id,seed}));
+        function turn(t) {
+          clear();
+          const heads = [];
+          city.perform(c,cue,t,t,cast,13,false,(i,x,y) => heads[i] = {x,y},true);
+          return {heads, say:city.exchange('hall',t,'council'), frame:pixels()};
+        }
+        const start = turn(0), question = turn(2), reply = turn(5), end = turn(8);
+        check(question.heads.length === 2 && question.heads.every(({y},i) =>
+          y < start.heads[i].y && y < end.heads[i].y), 'walk to and from council board');
+        check(question.frame !== reply.frame && question.say && reply.say &&
+          question.say !== reply.say && !end.say, 'different turns and dialogue');
+        check(!board(6,['b','c'],lookup), 'no replacement speaker mid-meeting');
+        const note = city.councilNote();
+        tools.append(note);
+        note.hidden = false;
+        note.value = 'Benches by the fountain';
+        note.hidden = true;
+        note.hidden = false;
+        check(note.value === 'Benches by the fountain' && !city.councilNote().value, 'visit-local note');
+        note.remove();
+      }
       const ties = city.companions();
       ties.completed('a','a');
       check(!ties.knows('a','a') && !ties.invite('a',()=>true), 'no initial friendship');

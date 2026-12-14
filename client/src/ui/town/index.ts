@@ -1,3 +1,4 @@
+import { councilNote } from './councilNote';
 import { bindAgentButton } from './agentButton';
 import { stopLine } from './yardBreak';
 import { zooActions } from './zoo';
@@ -301,12 +302,7 @@ function openHarbor(ctx: UiContext) {
   dialog.insertBefore(local, stage);
   const insight = group(local, 'p');
   insight.className = 'town-awareness';
-  const minute = document.createElement('input');
-  minute.type = 'text';
-  minute.maxLength = 500;
-  minute.placeholder = tr('Nota da prefeitura · só nesta visita');
-  minute.setAttribute('aria-label', minute.placeholder);
-  minute.hidden = true;
+  const minute = councilNote();
   prefs.append(minute);
   local.append(roomView(stage), insight, foot);
   const notice = document.createElement('dialog');
