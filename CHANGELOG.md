@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Salas de convivência mostram até quatro visitantes em espera e preservam a ordem de chegada. Colegas conversam em balões e levam a xícara até a pia.
 - No café, visitantes esperam em corredores separados antes da saída. Uma encomenda já entregue não reaparece no caminho de volta. Nas entradas com escada, mudar de destino mantém o agente no mesmo degrau.
 - A tecla / abre a busca no mapa principal. Ao entrar num local com vários visitantes, a cena dá preferência ao agente acompanhado.
 - O mapa principal ganhou um minimapa nos ajustes, com enquadramento, clima, hora e busca de lugares e agentes. A consulta guarda os três últimos destinos nesta visita.

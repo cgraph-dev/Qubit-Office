@@ -308,9 +308,12 @@ export function business(
     const onFloor = list.value === place + ':0' ? roster : agents.filter((v): v is AgentInfo => !!v);
     const unassigned = onFloor.filter(g => !agents.some(desk => desk?.id === g.id));
     const seats = seating.sync(list.value, place, unassigned.map(g => g.id));
+    const waiting = seating.standing;
+    const queue = unassigned.filter(g => !seats.has(g.id) && !waiting.has(g.id));
+    const available = onFloor.filter(g => seats.has(g.id) || waiting.has(g.id) || agents.some(d => d?.id === g.id));
     if (
       automatic &&
-      (!onFloor.some((g) => g.id === automatic?.id) ||
+      (!available.some((g) => g.id === automatic?.id) ||
         automatic.desk !== agents.findIndex(g => g?.id === automatic?.id) ||
         automatic.column !== seats.get(automatic.id) ||
         !automatic.play(now - automatic.start))
@@ -318,14 +321,14 @@ export function business(
       automatic = undefined;
       turn++;
     }
-    if (!automatic && !motion.checked && !actions.hidden && onFloor.length) {
-      const guest = onFloor[turn % onFloor.length];
+    if (!automatic && !motion.checked && !actions.hidden && available.length) {
+      const guest = available[turn % available.length];
       const desk = agents.findIndex((g) => g?.id === guest.id);
       const routine = keys.filter(
         (key) => key !== 'show' || !['hotel', 'restaurant', 'cafe'].includes(place),
       );
       // Rotate the host and the routine independently for groups of any size.
-      const round = Math.floor(turn / onFloor.length);
+      const round = Math.floor(turn / available.length);
       const action = routine[((guest.seed >>> 0) + round) % routine.length];
       automatic = {
         id: guest.id,
@@ -340,10 +343,14 @@ export function business(
     const active = automatic;
     const step = active?.play(now - active.start);
     if (!actions.hidden) {
-      player.textContent =
+      const current =
         automatic && actor
           ? actor.name + ' · ' + choices[keys.indexOf(automatic.action)]
           : (a?.name ?? (id ? tr('Sessão indisponível') : tr('Visitante local')));
+      const status = queue.length ? current + ' · ' + tr('Aguardando na fila') + ' · ' + queue.length : current;
+      const names = queue.map(g => g.name).join(', ');
+      if (player.title !== names) player.title = names;
+      if (player.textContent !== status) player.textContent = status;
     }
     const t = motion.checked ? 0 : now;
     interior(
@@ -355,7 +362,7 @@ export function business(
       floor < 0 ? palettes[theme[1]] : undefined,
     );
     if (!actions.hidden) {
-      const guests = unassigned.filter(guest => guest.id !== active?.id && seats.has(guest.id));
+      const guests = unassigned.filter(guest => guest.id !== active?.id && (seats.has(guest.id) || waiting.has(guest.id)));
       lounge(
         c,
         place,
@@ -367,6 +374,9 @@ export function business(
         guests,
         keys[2] === 'service',
         seats,
+        waiting,
+        !motion.checked && ctx.prefs.bubbles !== 'none',
+        ctx.prefs.bubbles === 'all',
       );
     }
   }

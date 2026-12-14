@@ -1,3 +1,5 @@
+import { tr } from '../../../../shared/i18n';
+import { conversations, speaker } from './conversation';
 import { isService, serviceBay, servicePose } from './serviceBay';
 import {
   FURNITURE,
@@ -27,6 +29,9 @@ export function lounge(
   guests: AgentInfo[] = [],
   service = false,
   seats: ReadonlyMap<string, number> = new Map(),
+  waiting: ReadonlyMap<string, number> = new Map(),
+  speak = false,
+  captions = false,
 ) {
   const theatre = place === 'theatre',
     cinema = place === 'cinema';
@@ -84,7 +89,7 @@ export function lounge(
     if (kind === 'armchair' && !stage && !presentation) continue;
     const state = Number(
       (kind === 'toilet_stall' && x === 18 && step?.pose === 'private') ||
-        (kind === 'coffee_machine' && step?.pose === 'use' && activity === 'coffee'),
+        (kind === 'coffee_machine' && step?.pose === 'use' && step.at[0] === 4 && activity === 'coffee'),
     );
     const { base, front } = furnitureSprites(kind, v, state),
       { w, h } = FURNITURE[kind].footprint;
@@ -134,7 +139,7 @@ export function lounge(
       r(x + 2, 35, 3, 7, white);
     }
     for (let j = 0; j < 11; j++) r(148 + j * 11, 74, 3, 2, gold);
-    if (!guests.length) for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
+    if (!guests.length && !a) for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
   } else if (service && isService(place)) {
     serviceBay(c, place, time, step?.pose === 'use' && activity === 'service' ? step.phase : undefined);
   } else if (presentation) {
@@ -193,20 +198,30 @@ export function lounge(
       c.drawImage(s.canvas, x - s.ax, 128 - s.ay);
     }
   }
-  // Only use blocked furniture cells for visitors so the cross aisle stays free.
-  guests.forEach((guest, i) => {
+  const chat = conversations(c, 1, 0, 0, 384, 176, speak);
+  const watching = stage || presentation;
+  const pair = !watching && guests.filter(g => seats.has(g.id)).length === 2;
+  const voice = pair && speak ? speaker(time / 1000 % 12) : 0;
+  for (const guest of guests) {
     const col = seats.get(guest.id);
-    if (col === undefined) return;
-    const watching = stage || presentation;
-    const speaking = !watching && guests.length > 1 && Math.floor(time / 2300) % 2 === i;
-    person(col * 16 + 8, 124, speaking ? 'talk' : 'sit', watching ? 'up' : col > 12 ? 'left' : 'right', guest);
-  });
+    if (col === undefined) continue;
+    const side = col > 12 ? 1 : -1;
+    const speaking = voice === side;
+    const x = col * 16 + 8;
+    person(x, 124, speaking ? 'talk' : 'sit', watching ? 'up' : side > 0 ? 'left' : 'right', guest);
+    if (speaking) chat.say(place === 'hotel' ? 'break' : 'bench', side, x, 96);
+  }
   if (step && step.pose !== 'private' && step.pose !== 'sit') {
     const x = step.x * 16 + 8,
       y = step.y * 16 + 15;
     const working = step.pose === 'use' && activity === 'service';
     const pose = working ? servicePose(place) : step.pose;
-    person(x, y, pose, working && pose !== 'use' ? 'down' : step.dir, a, 44, step.pose === 'drink');
+    person(x, y, pose, working && pose !== 'use' ? 'down' : step.dir, a, 44, step.pose === 'drink' || step.cup);
+    if (captions && activity === 'coffee') {
+      const action = step.pose === 'drink' ? tr('Tomando café') :
+        step.pose === 'use' ? step.at[0] === 4 ? tr('Preparar um expresso') : tr('Devolvendo a xícara') : '';
+      if (action) chat.add(action, x, y - 28, false, true);
+    }
     if (!working && step.pose === 'use') {
       const q = frameAt(step.phase / 1000, 14, 12, true);
       for (let i = 0; i < 4; i++) {
@@ -215,6 +230,14 @@ export function lounge(
       }
     }
   }
+  for (const guest of guests) {
+    const col = waiting.get(guest.id);
+    if (col === undefined) continue;
+    const x = col * 16 + 8;
+    person(x, 159, 'stand', 'up', guest);
+    if (captions && !voice) chat.add(tr('Aguardando na fila'), x, 131, false);
+  }
+  chat.paint();
   c.restore();
 }
 const white = '#fbefda';

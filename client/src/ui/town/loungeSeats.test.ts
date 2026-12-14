@@ -36,3 +36,21 @@ it('walks from each reserved chair to the shelf, reads and returns to the same c
   seating.clear();
   expect(seats.size).toBe(0);
 });
+
+it('assigns stable aisle-side waits and promotes in arrival order, even after sorting', () => {
+  const seating = loungeSeats();
+  const sync = (ids: string[]) => seating.sync('hotel:0', 'hotel', ids);
+  sync(['a','b','c','d','e','f','g']);
+  const before = seating.home('c', -1);
+  sync(['g','f','e','d','c','b','a']);
+  expect(seating.home('c', -1)).toEqual(before);
+  expect(new Set(seating.standing.values()).size).toBe(4);
+  expect([...seating.standing.values()]).not.toContain(12);
+  const seats = sync(['g','f','e','d','c','b']);
+  expect(seats.get('c')).toBe(10);
+  expect(seating.standing.has('g')).toBe(true);
+  for (const id of seating.standing.keys())
+    expect(journey(seating.home(id, -1), 'read')(30000)).toBeNull();
+  sync([]);
+  expect(seating.standing.size).toBe(0);
+});

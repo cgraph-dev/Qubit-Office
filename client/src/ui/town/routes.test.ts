@@ -57,3 +57,14 @@ it('uses a local activity at each service counter and returns to the selected de
     expect(play(arrival * 2 + 4000)).toBeNull();
   }
 });
+
+it('carries the cup from the coffee machine and puts it down at the sink', () => {
+  const play = journey([5, 0], 'coffee');
+  const steps = Array.from({length: 600}, (_, i) => play(i * 50)).filter(s => s !== null);
+  expect(steps.some(s => s.pose === 'walk' && s.cup)).toBe(true);
+  expect(steps.find(s => s.pose === 'drink')?.cup).toBe(true);
+  const sink = steps.filter(s => s.pose === 'use' && s.at[0] === 2);
+  expect(sink[0]?.cup).toBe(true);
+  expect(sink.at(-1)?.cup).toBe(false);
+  expect(steps.at(-1)?.cup).toBe(false);
+});

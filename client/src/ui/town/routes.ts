@@ -52,6 +52,7 @@ export const routines = {
   coffee: [
     { at: [4, 4], pose: 'use', duration: 1250, dir: 'up' },
     { at: [3, 6], pose: 'drink', duration: 1900, dir: 'down' },
+    { at: [2, 4], pose: 'use', duration: 950, dir: 'up' },
   ],
   wash: [
     { at: [19, 4], pose: 'private', duration: 2400, dir: 'up' },
@@ -105,16 +106,19 @@ export function journey(home: Point, activity: Routine | Point, seated = false) 
   if (seated) steps.push({ at: origin, pose: 'walk', dir: 'down', duration: 200 });
   return (time: number) => {
     let from = origin;
+    let cup = false;
     for (const beat of steps) {
       if (time < beat.duration) {
         const f = Math.max(0, time) / beat.duration;
         return {
           ...beat,
+          cup: cup && !(beat.pose === 'use' && time >= 500),
           x: from[0] + (beat.at[0] - from[0]) * f,
           y: from[1] + (beat.at[1] - from[1]) * f,
           phase: time,
         };
       }
+      if (activity === 'coffee' && beat.pose === 'use') cup = beat.at[0] === 4;
       time -= beat.duration;
       from = beat.at;
     }
