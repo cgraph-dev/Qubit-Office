@@ -1,3 +1,4 @@
+import { bindAgentButton } from './agentButton';
 import { stopLine } from './yardBreak';
 import { zooActions } from './zoo';
 import { coffeeLabel, paintCafe } from './cafeFloor';
@@ -54,7 +55,7 @@ function openHarbor(ctx: UiContext) {
     parent.append(el);
     return el;
   };
-  const button = (parent: HTMLElement, label: string, click: () => void) => {
+  const button = (parent: HTMLElement, label: string, click: (() => void) | null) => {
     const el = document.createElement('button');
     el.type = 'button';
     el.textContent = label;
@@ -86,11 +87,11 @@ function openHarbor(ctx: UiContext) {
   if (!canvas) return;
   const foot = group(dialog, 'footer'),
     name = group(foot, 'span');
-  const open = button(foot, tr('Abrir agente'), () => {
-    if (agentId && eligible()?.id === agentId) {
-      dialog.close();
-      ctx.select({ type: 'agent', id: agentId }, { focus: true });
-    }
+  const open = button(foot, tr('Abrir agente'), null);
+  bindAgentButton(open, () => agentId, id => {
+    if (!dialog.open || local.hidden || !present().some(a => a.id === id)) return;
+    dialog.close();
+    ctx.select({ type: 'agent', id }, { focus: true });
   });
   const prefs = group(dialog, 'aside');
   const hint = group(prefs, 'small');
@@ -106,10 +107,6 @@ function openHarbor(ctx: UiContext) {
   function present() {
     if (ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open')) return [];
     return visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
-  }
-  function eligible() {
-    const agents = present();
-    return agents.find((a) => a.id === agentId) ?? agents[0];
   }
   const catalog = repertoire();
   let venue = '',
@@ -165,6 +162,8 @@ function openHarbor(ctx: UiContext) {
       selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
+    const action = a ? tr('Abrir agente') + ' · ' + a.name : tr('Abrir agente');
+    if (open.getAttribute('aria-label') !== action) open.setAttribute('aria-label', action);
     const height = !cue && primary === 2 ? 304 : 224;
     if (stage.height !== height) stage.height = height;
     const activity = selectedGuest ? (selectedGuest.age < 8 ? 'brew' : selectedGuest.age < 23 ? 'tea' : 'return')

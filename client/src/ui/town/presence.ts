@@ -1,13 +1,17 @@
 import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
 
+export function canVisit(a: AgentInfo, dismissed: ReadonlySet<string>) {
+  return a.status === 'idle' && !a.background && !a.shells?.length && !dismissed.has(a.id);
+}
+
 export function visitors(
   agents: readonly AgentInfo[],
   ids: ReadonlySet<string>,
   dismissed: ReadonlySet<string>,
 ) {
   return agents.filter(
-    (a) => ids.has(a.id) && a.status === 'idle' && !a.background && !a.shells?.length && !dismissed.has(a.id),
+    (a) => ids.has(a.id) && canVisit(a, dismissed),
   );
 }
 
@@ -38,6 +42,7 @@ export function roomRoster(
   const content = document.createElement('div');
   panel.append(close, content);
   function expand(on: boolean) {
+    if (on) refresh();
     panel.hidden = !on;
     toggle.setAttribute('aria-expanded', String(on));
     if (on) close.focus();
@@ -55,6 +60,10 @@ export function roomRoster(
     if (key === signature) return;
     signature = key;
     toggle.textContent = tr('Nesta sala') + ' · ' + new Set([...guests, ...desks].map((a) => a.id)).size;
+    const active = document.activeElement;
+    const focused = active instanceof HTMLButtonElement && content.contains(active)
+      ? active.dataset.agentId : undefined;
+    let restore = close;
     content.replaceChildren();
     function section(label: string, agents: AgentInfo[]) {
       const title = document.createElement('strong');
@@ -63,6 +72,8 @@ export function roomRoster(
       for (const agent of agents) {
         const b = document.createElement('button');
         b.type = 'button';
+        b.dataset.agentId = agent.id;
+        if (agent.id === focused) restore = b;
         b.textContent = agent.name;
         b.onclick = () => {
           if ([...present(), ...assigned()].some((a) => a.id === agent.id)) inspect(agent.id);
@@ -72,6 +83,7 @@ export function roomRoster(
     }
     section(tr('Visitantes'), guests);
     if (desks.length) section(tr('Mesas de trabalho'), desks);
+    if (focused && !panel.hidden) restore.focus({ preventScroll: true });
   }
   function show(visible: boolean) {
     clearInterval(timer);

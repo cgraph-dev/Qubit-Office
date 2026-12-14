@@ -1,3 +1,4 @@
+import { canVisit } from './presence';
 import { outingControls } from './outings';
 import { stopLine } from './yardBreak';
 import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, queueCafe, resumeCafe, vacantSeat, type CafeTrip } from './cafeTrip';
@@ -1246,7 +1247,7 @@ export function cityMap(
       ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open')
         ? []
         : (ctx.store.snapshot?.agents.filter(
-            (a) => a.status === 'idle' && !a.background && !a.shells?.length && !ctx.dismissed.has(a.id),
+            (a) => canVisit(a, ctx.dismissed),
           ) ?? []);
     // A completed coffee break hands the same identity back to Office.
     // Keep idle agents at their desks for a while instead of immediately

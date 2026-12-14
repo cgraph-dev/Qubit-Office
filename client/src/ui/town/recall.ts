@@ -1,3 +1,4 @@
+import { bindAgentButton } from './agentButton';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
@@ -29,7 +30,6 @@ export function phoneRecall(parent: HTMLDialogElement, ctx: UiContext, quiet: HT
   let current = '';
   let start = 0;
   let timer: number | undefined;
-  let pressed = '';
   function live(id: string) {
     if (!parent.open || ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open') ||
         ctx.dismissed.has(id)) return;
@@ -80,14 +80,12 @@ export function phoneRecall(parent: HTMLDialogElement, ctx: UiContext, quiet: HT
     c.clearRect(0, 0, 32, 36);
     c.drawImage(s.canvas, 16 - s.ax, 34 - s.ay);
   }
-  box.onpointerdown = () => { pressed = current; };
-  box.onclick = e => {
-    const id = current;
-    if ((e.detail && pressed !== id) || !live(id)) return;
+  bindAgentButton(box, () => current, id => {
+    if (!live(id)) return;
     hide();
     parent.close();
     ctx.select({ type: 'agent', id }, { focus: true });
-  };
+  });
   function show(id: string) {
     if (!live(id)) return;
     pending.add(id);
