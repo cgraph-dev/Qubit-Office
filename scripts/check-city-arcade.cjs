@@ -70,7 +70,26 @@ for (const [path, hash] of Object.entries(pins)) {
       });
       const map = p.locator('.ui-btn-town').first();
       if (width === 390) await map.tap();
-      else await map.click();
+      else {
+        const input = p.locator('.ui-search__input:visible').first();
+        await input.fill('and m');
+        assert.equal(await input.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+        const field = await input.locator('..').boundingBox();
+        const frame = await p.locator('aura-input').first().boundingBox({ timeout: 1500 });
+        for (const k of ['x', 'y', 'width', 'height'])
+          assert.ok(Math.abs(frame[k] - field[k]) < 1, 'Search flame should follow the full field ' + k);
+        await input.fill('');
+        await map.hover();
+        await p.waitForFunction(() => {
+          const fx = document.querySelector('[data-arcade-fx=hover]');
+          if (!fx) return false;
+          const frame = fx.getBoundingClientRect();
+          const map = document.querySelector('.ui-btn-town').getBoundingClientRect();
+          return ['x', 'y', 'width', 'height'].every(k => Math.abs(frame[k] - map[k]) < 1);
+        }, null, { timeout: 1500 });
+        await map.click();
+        assert.equal(await p.locator('[data-arcade-fx=hover]').count(), 0);
+      }
       await p.locator('dialog.town[open]').waitFor();
       await p.waitForFunction(() => window.hits.some((f) => f.some(([name]) => name === 'sfx-pop')));
       if (process.env.CITY_SHOTS)
