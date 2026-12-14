@@ -406,7 +406,7 @@ export function building(
       c.restore();
     }
     roof(23, 31, 54, 11, '#bf7944');
-    insignia(c, id, 50, 38, 5, w/h);
+    if (id !== 'theatre') insignia(c, id, 50, 38, 5, w/h);
     if (id !== 'school') {
       // Fanlight and carved archivolt below the marquee.
       for (const [radius, col] of [
@@ -606,8 +606,28 @@ export function building(
       }
     }
     if (home) {
-      r(46, 27, 28, 1, ink);
-      for (let i = 0; i < 4; i++) r(47 + i * 6, 28, 5, 8, i % 2 ? cream : blue);
+      // A washing line on the roof terrace, clear of the apartment windows.
+      for (const x of [30, 70]) box(x - 1, 1, 3, 21, '#ae7156');
+      for (let j = 0; j < 40; j++) r(30 + j, 4 + Math.floor(3 * Math.sin(j * Math.PI / 40)), 1.1, 1, ink);
+      for (const [j, color] of [blue, cream, '#ed685e', '#92e4cf'].entries()) {
+        const x = 34 + 9 * j, y = j === 0 || j === 3 ? 5 : 6;
+        r(x, y, 6, 11, ink);
+        r(x + 0.6, y, 4.8, 10, color);
+        if (j % 2) r(x - 1, y + 1, 8, 3, color);
+        r(x + 1, y + 8, 4, 1, '#371f4944');
+        for (const u of [x + 1, x + 4]) r(u, y - 1, 0.8, 2, gold);
+      }
+      // Trailing ivy grows down both end walls from terracotta planters.
+      for (const x of [7, 93]) {
+        box(x - 4, 17, 8, 6, '#ba5738');
+        for (let j = 0; j < (x === 7 ? 23 : 15); j++) {
+          const u = x + Math.sin(j * 0.8), v = 16 + j * 2.8;
+          r(u, v, 1, 4, '#244132');
+          const leaf = u + (j % 2 ? 1.6 : -1);
+          oval(leaf, v, 1.9, 2.8, '#224637');
+          oval(leaf - 0.3, v - 0.6, 1.5, 2, j % 3 ? '#619e47' : '#9fc957');
+        }
+      }
     }
     door();
   } else if (id === 'hospital' || id === 'police') {
@@ -909,7 +929,24 @@ export function building(
           r(x - 1, y + 7, 18, 1, cream);
         }
     }
-    if (id === 'theatre' || id === 'hall' || id === 'police') {
+    if (id === 'theatre') {
+      // Gathered velvet with gold tiebacks and a pair of enamel masks.
+      for (const side of [-1, 1]) {
+        c.save();
+        c.translate(50, 0);
+        c.scale(side, 1);
+        c.fillStyle = '#661633';
+        c.fill(new Path2D('M8 59H21V95H13L16 78Q9 70 8 59'));
+        c.fillStyle = '#c82142';
+        c.fill(new Path2D('M9 59H13Q14 70 17 78Q11 69 9 59M18 59H20V94H17L19 78Z'));
+        r(15, 77, 6, 2, gold);
+        r(15, 79, 1, 6, gold);
+        disc(15.5, 86, 1.2, gold);
+        c.restore();
+        insignia(c, side < 0 ? 'theatre' : 'tragedy', 50 + side * 34, 68, 9, w / h);
+      }
+    }
+    if (id === 'hall' || id === 'police') {
       for (const x of [11, 80]) {
         box(x, 52, 9, 24, id === 'police' ? '#224299' : '#9e1d33');
         r(x - 1, 52, 11, 1, gold);

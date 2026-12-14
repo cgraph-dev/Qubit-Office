@@ -135,11 +135,11 @@ export function insignia(c: C, id: string, x: number, y: number, r: number, aspe
     dot(0, 0, 3, cream);
   } else if (id === 'alley') {
     paint('M2 -13L-10 2H-2L-6 13L10 -4H3L8 -13Z', pink, cream);
-  } else if (id === 'theatre') {
-    paint('M-11 -9Q0 -5 11 -9Q12 8 0 13Q-12 8 -11 -9', gold);
+  } else if (id === 'theatre' || id === 'tragedy') {
+    paint('M-11 -9Q0 -5 11 -9Q12 8 0 13Q-12 8 -11 -9', id === 'theatre' ? gold : cream);
     dot(-5, -1, 2, ink);
     dot(5, -1, 2, ink);
-    paint('M-6 4Q0 6 6 4Q0 13 -6 4', ink);
+    paint(id === 'theatre' ? 'M-6 4Q0 6 6 4Q0 13 -6 4' : 'M-6 8Q0 -2 6 8Q0 5 -6 8', ink);
   } else if (id === 'school') {
     paint('M-12 -9L0 -6L12 -9V8L0 11L-12 8Z', cream);
     paint('M-1 -6H1V11H-1Z', ink);
