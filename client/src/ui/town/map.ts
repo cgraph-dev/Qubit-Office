@@ -20,7 +20,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { journeyPhase, platform, reserveDeparture, services, vehicleAt, type Journey } from './journeys';
+import { journeyPhase, planRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
 import { rally } from './rally';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -796,16 +796,6 @@ export function cityMap(
     cy = y - h / (2 * pitch) + 10;
     camera();
   }
-  function planRide(p: ReturnType<typeof walker>, service: Journey['service']): Journey {
-    const line = p.rides++ % 2;
-    const reverse = p.x > 3616;
-    return {
-      service,
-      line,
-      reverse,
-      destination: line ? (reverse ? 'borough' : 'island') : reverse ? 'airport' : 'base',
-    };
-  }
   function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
     const spot = chooseBench(seats, reserved, seat, (p.seed + p.visits) >>> 0);
@@ -828,7 +818,7 @@ export function cityMap(
     const [action, value] = p.pending.split('/');
     p.pending = '';
     const service = services.find((kind) => kind === value);
-    const plan = action === 'agent' && service ? planRide(p, service) : undefined;
+    const plan = action === 'agent' && service ? planRide(p.x, p.y, service, p.seed + p.rides++) : undefined;
     const target = plan?.destination ?? value;
     const seats = value === 'ridge' ? ridgeBenches : value === 'birds' ? birdSeats : undefined;
     if (value === 'sit' || seats) {
@@ -987,7 +977,7 @@ export function cityMap(
       if (phase === 'riding') {
         p.reservation = undefined;
         p.seated = false;
-        const vehicle = vehicleAt(j.line, clock);
+        const vehicle = vehicleAt(j.line, clock, j.vehicle!);
         p.x = vehicle.x;
         p.y = vehicle.y;
       } else if (phase === 'arrived') {
@@ -1154,10 +1144,20 @@ export function cityMap(
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
+    const shuttles = draw && !classic ? rides.fleet(clock) : [];
+    let nextBus = 0;
     let depth = 0;
     function foreground(y: number) {
       if (!draw) return;
-      while (depth < layers.length && layers[depth].y <= y) {
+      while (depth < layers.length || nextBus < shuttles.length) {
+        const bus = shuttles[nextBus];
+        if (bus && (depth === layers.length || bus.y <= layers[depth].y)) {
+          if (bus.y > y) break;
+          nextBus++;
+          rides.paint(c, bus);
+          continue;
+        }
+        if (layers[depth].y > y) break;
         const layer = layers[depth++];
         if (
           layer.x !== undefined &&
@@ -1309,7 +1309,7 @@ export function cityMap(
           ? ([outing, lots[outing]] as const)
           : choices[((p.seed + Math.floor(clock * 3)) >>> 0) % choices.length];
         if (!classic && index >= 0 && p.visits % 3 === 2) {
-          const j = planRide(p, services[((p.seed >>> 0) + p.rides) % services.length]);
+          const j = planRide(p.x, p.y, services[((p.seed >>> 0) + p.rides) % services.length], p.seed + p.rides++);
           rides.passengers.set(id, j);
           p.route = directions(p.x, p.y, ...platform(j));
           p.destination = '';

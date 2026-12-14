@@ -1,4 +1,5 @@
-import { lines, vehicleAt, type Journey } from './journeys';
+import { roadVehicle } from './vehicles';
+import { lines, timetable, vehicleAt, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
 import { carSprite } from '../../world/render/props';
 import type { StreetLayer } from './frontage';
@@ -7,13 +8,9 @@ type Station = [string, number, number];
 type C = CanvasRenderingContext2D;
 
 // Shelter seats share their anchors with the pedestrian reservation system.
-const shelters = [
-  [1720, 148],
-  [1680, 344],
-  [1932, 344],
-  [1728, 576],
-  [1868, 576],
-] as const;
+const shelters = [...new Map(lines.flatMap(({ stops }) =>
+  stops.map(([x, y]) => [x + ',' + y, [x, y]] as const),
+)).values()];
 export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
 function shelter(c: C, x: number, y: number) {
   const ink = '#182a42';
@@ -158,7 +155,6 @@ export function roadTransit(
 
   const passengers = new Map<string, Journey>();
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
-    // Airport, trailer park, east precinct and the southern boulevard.
     for (const [x, y] of shelters) {
       layers.push({ x: x * 2, y: y * 2, paint: (c) => shelter(c, x * 2, y * 2) });
       const stop = document.createElement('button');
@@ -173,21 +169,35 @@ export function roadTransit(
       stop.onclick = () => choose('bus');
       world.append(stop);
     }
-    lines.forEach(({ road }, line) => {
-      layers.push({
-        y: road * 2,
-        paint(c, t) {
-          const { x, y, reverse, departure } = vehicleAt(line, t);
-          let kind: Journey['service'] = 'bus';
-          for (const j of passengers.values()) {
-            if (j.line === line && j.departure === departure) kind = j.service;
-          }
-          const sprite = carSprite(kind, modes.find((m) => m[0] === kind)![2], reverse, Math.floor(x / 3));
-          c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay + 6);
-        },
-      });
-    });
     layers.sort((a, b) => a.y - b.y);
   }
-  return { choose, stops, passengers, modes };
+  // Merge this short moving list with the static street layers by depth.
+  // A passenger and their vehicle use exactly the same circuit and clock.
+  function fleet(t: number) {
+    const vehicles = [];
+    for (const line of lines.keys()) {
+      const { count } = timetable(line);
+      for (let vehicle = 0; vehicle < count; vehicle++) {
+        const pose = vehicleAt(line, t, vehicle);
+        let kind: Journey['service'] = 'bus';
+        for (const j of passengers.values()) {
+          if (j.line === line && j.vehicle === vehicle && j.departure! - 2 <= t && t < j.arrival!) {
+            kind = j.service;
+            break;
+          }
+        }
+        vehicles.push({ ...pose, kind });
+      }
+    }
+    return vehicles.sort((a, b) => a.y - b.y);
+  }
+  function paint(c: C, v: ReturnType<typeof fleet>[number]) {
+    const models = { bus: 5, taxi: 0, sedan: 4, hatch: 1 };
+    c.save();
+    c.translate(v.x, v.y);
+    c.scale(2, 2);
+    roadVehicle(c, models[v.kind], v.angle, v.index / 2, v.braking, true);
+    c.restore();
+  }
+  return { choose, stops, passengers, modes, fleet, paint };
 }

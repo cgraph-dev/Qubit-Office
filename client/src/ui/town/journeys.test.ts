@@ -3,6 +3,8 @@ import { directions, lots } from './harbor';
 import { excursion } from './excursions';
 import {
   journeyPhase,
+  planRide,
+  timetable,
   lines,
   platform,
   reserveDeparture,
@@ -18,30 +20,44 @@ it('connects each boarding point and every shelter to the office', () => {
     expect(directions(lots.tower[0], lots.tower[1], x + 6, y).slice(-2)).toEqual(target);
   }
 });
-it('keeps scheduled riders aboard the same vehicle until the opposite stop', () => {
-  for (const service of services)
-    for (const line of lines.keys())
-      for (const reverse of [true, false]) {
-        const j: Journey = {
-          line,
-          reverse,
-          service,
-          destination: line ? (reverse ? 'borough' : 'island') : reverse ? 'airport' : 'base',
-        };
+it('dispatches every service to a reachable stop and follows one vehicle across the loop boundary', () => {
+  for (const service of services) {
+    for (const [line, { stops }] of lines.entries()) {
+      const { calls, interval } = timetable(line);
+      calls.forEach(({ stop: from }, i) => {
+        const to = calls[(i + 2) % calls.length].stop;
+        const j: Journey = { line, from, to, service, destination: stops[to][2] };
         expect(journeyPhase(j, 0)).toBe('walking');
         reserveDeparture(j, 8, []);
         const time = j.departure!;
         expect(journeyPhase(j, time - 1)).toBe('waiting');
         expect(journeyPhase(j, time)).toBe('riding');
-        expect(vehicleAt(line, time).x).toBe(platform(j)[0]);
-        expect(vehicleAt(line, time + 8).x).toBe(platform(j, true)[0]);
-        expect(journeyPhase(j, time + 8)).toBe('arrived');
+        expect(journeyPhase(j, j.arrival!)).toBe('arrived');
+        for (const arrival of [true, false]) {
+          const [sx, sy] = platform(j, arrival);
+          const t = arrival ? j.arrival! : time;
+          const bus = vehicleAt(line, t, j.vehicle!);
+          expect(Math.hypot(sx - bus.x, sy - bus.y)).toBeLessThan(66);
+          expect(vehicleAt(line, t + (arrival ? 1 : -1), j.vehicle!).index).toBe(bus.index);
+        }
         const [x, y] = lots[j.destination];
         expect(directions(...platform(j, true), x, y).slice(-2)).toEqual([x, y]);
         const next = { ...j, departure: undefined };
         reserveDeparture(next, 8, [j]);
-        expect(next.departure).toBe(time + 20);
-      }
+        expect(next.departure).toBeCloseTo(time + interval);
+      });
+    }
+  }
+});
+
+it('boards near the walker across town and reaches another district', () => {
+  for (const id of ['tower', 'station', 'hospital', 'farm', 'airport', 'cinema']) {
+    const [x, y] = lots[id];
+    const j = planRide(x, y, 'bus', 2);
+    const [a, b] = platform(j);
+    expect(Math.hypot(x - a, y - b)).toBeLessThan(180);
+    expect(j.destination).not.toBe(id);
+  }
 });
 it('returns from a campsite, zoo fence and check-in to the same grid entrance', () => {
   for (const id of ['forest', 'zoo', 'airport', 'square']) {
