@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A etiqueta de cada prédio mostra um visitante e quantas outras pessoas estão dentro. Quando alguém volta ao trabalho, os demais continuam na sala.
 - Duas novas faixas ligam os jardins ao centro e ao bairro do leste. Quem sai da sede para a fazenda ou a horta evita a volta pela montanha.
 - Duplas seguem caminhos distintos nos jardins, na fazenda e no parque antes de conversar no banco. Cada visitante pode ser selecionado na posição em que aparece.
 - Quem chega a uma atividade lotada espera pela próxima rodada. Duplas também podem sair da sede para a horta, a fazenda, o parque e a praia.

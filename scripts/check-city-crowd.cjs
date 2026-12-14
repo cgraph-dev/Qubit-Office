@@ -57,6 +57,49 @@ const assert = require('node:assert/strict');
         return [a.length, a[Math.floor(0.5 * a.length)], a[Math.floor(0.95 * a.length)], a.at(-1)];
       }),
     );
+    // Two colleagues share the same interior for part of their visits.
+    // Recall just the first one while the other stays in the room.
+    const result = await page.waitForFunction(
+      (ids) => {
+        const site = document.querySelector('[data-place=tech]');
+        const occupants = JSON.parse(site.dataset.occupants || '[]');
+        if (occupants.length !== 2 || !occupants.every((id) => ids.includes(id))) return;
+        return { occupants, badge: site.dataset.visitor };
+      },
+      ids.map(([id]) => id),
+      { timeout: 125000 },
+    );
+    const {
+      occupants: [first, second],
+      badge,
+    } = await result.jsonValue();
+    const labels = new Map(ids);
+    assert.equal(badge, labels.get(first) + ' +1');
+    await page.evaluate((id) => {
+      const store = window.qubitOffice.store;
+      if (!store.mock) throw Error('Expected demo mode');
+      const snap = store.snapshot;
+      store.applySnapshot({
+        ...snap,
+        rev: snap.rev + 1,
+        agents: snap.agents.map((a) => (a.id === id ? { ...a, status: 'working' } : a)),
+      });
+    }, first);
+    await page.waitForFunction(
+      ([first, second, name]) => {
+        const site = document.querySelector('[data-place=tech]');
+        const roster = Array.from(document.querySelector('.town-follow').options, (o) => o.value);
+        return (
+          !roster.includes(first) &&
+          roster.includes(second) &&
+          site.dataset.occupants === JSON.stringify([second]) &&
+          site.dataset.visitor === name
+        );
+      },
+      [first, second, labels.get(second)],
+      { timeout: 3500 },
+    );
+    console.log('Shared visit kept the other occupant after recall.');
     const names = ids.map(([, name]) => name);
     assert.equal(new Set(names).size, 4);
     await page.waitForFunction(

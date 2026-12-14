@@ -113,6 +113,12 @@ export function chooseBench(
   return vacant;
 }
 
+function marker(button: HTMLElement, key: string, value: string | undefined) {
+  if (button.dataset[key] === value) return;
+  if (value) button.dataset[key] = value;
+  else delete button.dataset[key];
+}
+
 // Keep only local camera/visitor state across the live Office handoff.
 const visits = new WeakMap<
   UiContext,
@@ -1130,24 +1136,6 @@ export function cityMap(
         layer.paint(c, clock, openings, ambient.night, drill);
       }
     }
-    const present = new Set([...crowd.values()].map((w) => w.inside));
-    const outside = new Map<string, string>();
-    for (const [id, w] of crowd) if (w.outside) outside.set(w.outside, idle.get(id)!.name);
-    for (const [site, game] of playing) outside.set(site, idle.get(game.id)!.name);
-    for (const b of buttons) {
-      const match = playing.get(b.dataset.place!);
-      const companion = match?.partner ? idle.get(match.partner)?.name : undefined;
-      if (companion !== b.dataset.companion) {
-        if (companion) b.dataset.companion = companion;
-        else delete b.dataset.companion;
-      }
-      if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
-      const guest = outside.get(b.dataset.place!);
-      if (guest !== b.dataset.outside) {
-        if (guest) b.dataset.outside = guest;
-        else delete b.dataset.outside;
-      }
-    }
     const captions: {
       x: number;
       y: number;
@@ -1160,7 +1148,8 @@ export function cityMap(
     const hold = classic ? undefined : serviceTraffic(clock);
     const queued = queueWalkers([...crowd.values(), ...people.values()]);
     // One visitor at a time at single-use fixtures. Residents yield to staff.
-    const busy = new Set(outside.keys());
+    const busy = new Set(playing.keys());
+    for (const w of crowd.values()) if (w.outside) busy.add(w.outside);
     for (const w of people.values()) if (w.outside && !busy.has(w.outside)) busy.add(w.outside);
     // A group still enters through a single gate. Release the next walker
     // while a partner can join, then hold the line until the next round.
@@ -1244,14 +1233,7 @@ export function cityMap(
           c.fillRect(p.x - 7, p.y, 14, 2 + Math.sin(clock * 4));
           c.restore();
         }
-        if (entry >= 1) {
-          const visitor = idle.get(id);
-          if (visitor) {
-            const b = buttons.find((b) => b.dataset.place === p.inside);
-            if (b && b.dataset.visitor !== visitor.name) b.dataset.visitor = visitor.name;
-          }
-          continue;
-        }
+        if (entry >= 1) continue;
       } else p.inside = '';
       foreground(p.y);
       if (!trip && p.reservation && !p.route.length) {
@@ -1462,6 +1444,28 @@ export function cityMap(
         for (let j = 0; j < 5; j++) c.fillRect(x - 5 + j, y - 34 + j, 11 - 2 * j, 1);
       }
       c.restore();
+    }
+    // Publish one marker per building after all arrivals and exits, including
+    // when an interior is open. Never overwrite the badge once per occupant.
+    const occupants = new Map<string, string[]>();
+    const outside = new Map<string, string>();
+    for (const [id, w] of crowd) {
+      if (w.outside) outside.set(w.outside, idle.get(id)!.name);
+      if (!w.inside || clock - w.entered < 0.4) continue;
+      const group = occupants.get(w.inside);
+      if (group) group.push(id);
+      else occupants.set(w.inside, [id]);
+    }
+    for (const b of buttons) {
+      const site = b.dataset.place!;
+      const match = playing.get(site);
+      const group = occupants.get(site);
+      const name = group && idle.get(group[0])!.name;
+      const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
+      marker(b, 'visitor', badge);
+      marker(b, 'occupants', group && JSON.stringify(group));
+      marker(b, 'outside', match ? idle.get(match.id)?.name : outside.get(site));
+      marker(b, 'companion', match?.partner ? idle.get(match.partner)?.name : undefined);
     }
     if (!draw) {
       c.restore();

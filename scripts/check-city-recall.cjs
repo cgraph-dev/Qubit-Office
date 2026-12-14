@@ -18,34 +18,35 @@ const assert = require('node:assert/strict');
     await p.locator('.town-follow').waitFor({ state: 'attached' });
     if (live) {
       const summary = await p.evaluate(async () => {
-        const active = new Map();
+        const active = new Set();
         const seen = new Set();
         let recalls = 0,
           stale = 0;
         const store = window.qubitOffice.store;
         if (store.mock || store.replaying) throw new Error('Expected live source');
+        const inside = () =>
+          new Set(
+            [...document.querySelectorAll('[data-place][data-occupants]')].flatMap((e) =>
+              JSON.parse(e.dataset.occupants),
+            ),
+          );
         const end = performance.now() + 145000;
         while (performance.now() < end) {
           const roster = new Map(store.snapshot.agents.map((a) => [a.id, a]));
           const street = new Set([...document.querySelector('.town-follow').options].map((o) => o.value));
-          const here = new Set(
-            [...document.querySelectorAll('[data-place][data-visitor]')].map((e) => e.dataset.visitor),
-          );
-          for (const [id, name] of active) {
+          const here = inside();
+          for (const id of active) {
             if (roster.get(id)?.status === 'working') {
               await new Promise((resolve) => setTimeout(resolve, 500));
               const options = [...document.querySelector('.town-follow').options];
-              const inside = [...document.querySelectorAll('[data-place][data-visitor]')];
-              if (options.some((o) => o.value === id) || inside.some((e) => e.dataset.visitor === name))
-                stale++;
+              if (options.some((o) => o.value === id) || inside().has(id)) stale++;
               else recalls++;
               active.delete(id);
-            } else if (!here.has(name) || !street.has(id)) active.delete(id);
+            } else if (!here.has(id) || !street.has(id)) active.delete(id);
           }
           for (const a of roster.values()) {
-            if (a.status !== 'idle' || !street.has(a.id) || !here.has(a.name)) continue;
-            if (store.snapshot.agents.filter((other) => other.name === a.name).length !== 1) continue;
-            active.set(a.id, a.name);
+            if (a.status !== 'idle' || !street.has(a.id) || !here.has(a.id)) continue;
+            active.add(a.id);
             seen.add(a.id);
           }
           await new Promise((resolve) => setTimeout(resolve, 250));
