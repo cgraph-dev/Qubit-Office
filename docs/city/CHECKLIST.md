@@ -37,12 +37,18 @@ Next, check competing visitors and redirects at the remaining yards, a live retu
 
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
 
+## Current priority
+
+Focus on regional streets, special lots, furnished interiors and autonomous visits. Return to Qubit before starting further business work. Keep the four district designs distinct across exterior, entrance and activity views. Prioritize walkable courtyards, busy arrivals and the transition to work. A phone portrait currently accompanies the handoff. A continuous journey back to HQ by cab or bus is still open.
+
+While the city is open in a visible tab, idle colleagues use the Office preferences to choose activities. A building view follows the visit clock. Short stops rotate through routines on later visits. Long tours keep a full pass before secondary activities. A temporary project room belongs to its current visitors. Agents resuming work release the visit immediately. Tests in the demo exercise this transition separately from the live observation below.
+
 ## Presence and project rooms
 
 - [x] Run 219 focused tests, type checking, client build and localization checks. Exercise navigation at 1440×900, 390×844 and 844×390. Check separate desks and final room cleanup in simulation and custom room isolation in the browser.
 - [x] Check every pair of doors in both walking grids, reserve separate arrival positions and exclude people already working or socializing at HQ.
 - [x] Offer the original Office room builder inside venues. In the seeded browser demo, follow the trailer park visitor through entry, automatic project creation and departure without leaving the interior.
-- [x] Exercise the 48 venue entries, the 91 activity buttons and the three adult advisories in the browser. The advisory controls opening the detailed view. Idle visits run automatically.
+- [x] Open the 48 venues, count 91 registered activities, check the three adult advisories and confirm manual activity controls are absent. The advisory controls opening the detailed view. Idle visits run automatically. The count measures registrations only.
 - [x] Run `CITY_LIVE=1 node scripts/check-city-tabs.cjs` with a populated local server. Two independent contexts showed matching Office rosters for 30 of 30 samples across a minute. Two same-profile demo tabs shared a new room and notes in both directions.
 - [x] Watch the tech office with two independent local clients for 145 one-second samples. Each showed one visitor and a second room followed by departure and release. No working or shell session appeared in the city follow menu during sampling. The two visits ended one sample apart.
 - [ ] Observe a live visitor interrupted by new provider work mid-visit. The simulated transition is tested. No visiting session started work during the live sample. Animation clocks are local to each tab. Room reservations stay within the browser profile and origin.

@@ -9,6 +9,12 @@ Keep the current map. Change what people see on the walk, with the same camera p
 | Southeast · desert coast | Eastern blocks → night market → island | Sandstone arcades, terracotta parapets, shade sails and dry washes. Date palms and blue tile cluster near water. Keep waterfront access and use the mansion as an oasis villa. |
 | Southwest · Europe | Zoo → depot → harbour and marina | Stone garden walls, slate roofs, brick warehouses, wrought iron balconies, striped awnings and warm quay lamps. Animate flags, pond ripples and harbour reflections. |
 
+## Street and interior review
+
+The four districts keep the same entrances and path grid. The school looks onto a lantern courtyard, mountain homes have a tiled stove and snowy pines, the island faces palms at sunset, and the port looks out over a working quay. The harbour crew and warehouse shutters share a clock. The fire station has paired dormers above its bays. The harbour uses its own live dock renderer. The generic façade sheet alone cannot check it.
+
+With the local demo running, set `CITY_SHEET` to an output path prefix and run `node scripts/check-city-districts.cjs`. The check compares the window pixels over time at four venues and saves the interiors and the live harbour for inspection. Use `node scripts/check-city-facades.cjs` for the separate day and night façade check.
+
 ## Small rollout
 
 - [x] Compare four coded samples at overview and street level. The station and theatre, airport terminal, eastern awnings and palms, harbour gables and zoo are in place. The paths, lot bounds and interiors are unchanged.
