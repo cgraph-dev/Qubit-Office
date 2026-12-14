@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&hora=13');
     const d = p.locator('dialog.town:not(.subway)');
     const menu = d.locator('.town-destinations');
-    await menu.waitFor();
+    await menu.waitFor({ timeout: 20000 });
     const ids = await menu.locator('optgroup option').evaluateAll((els) => els.map((e) => e.value));
     let cues = 0;
     for (const id of ids) {
@@ -60,6 +60,12 @@ const assert = require('node:assert/strict');
     }
     console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
     assert.equal(cues, 91);
+    await menu.selectOption('tower');
+    await p.locator('.ui-agent').first().click();
+    const practice = p.locator('.office-practice');
+    await practice.locator('summary').click();
+    for (const i of [0, 0, 0, 1, 0, 1, 0]) await practice.locator('button').nth(i).click();
+    assert.deepEqual(errors, []);
   } finally {
     await b.close();
   }

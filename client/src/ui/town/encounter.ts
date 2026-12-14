@@ -107,7 +107,7 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
         for (let i = 0; i < 18; i++)
           r(Math.sin(i * 2.4) * p * 45, -20 + Math.cos(i * 2.4) * p * 36, 3, 3, i % 2 ? gold : lit);
       c.restore();
-      if (!quiet.checked)
+      if (!quiet.checked && Number.isFinite(hit))
         pixelClip(c, lastMove, lastMove === 'strike' ? 192 : 120, 90, (now - hit) / 1000, 0.8);
     },
   };
