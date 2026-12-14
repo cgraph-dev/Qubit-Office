@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A Prefeitura ganhou uma central de operações com nove departamentos, planos locais, tarefas, pedidos e custos informados. As luzes dos prédios seguem as sessões atribuídas. As despesas de demonstração ficam separadas das reais.
 - Os prédios centrais ganharam pátios com canteiros, bancos e caminhos entre a calçada e a entrada.
 - Clique com o botão direito sobre um agente livre próximo para uma brincadeira de chicote de fita. O gesto é local e não interrompe tarefas.
 - Uma passarela liga o zoológico à ala oeste. Os visitantes percorrem os quatro recintos, alimentam os animais e voltam pelo mesmo caminho.

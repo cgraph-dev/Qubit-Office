@@ -1,3 +1,6 @@
+import type { Rooms } from './desks';
+import { ledger, scopedSessions } from './signals';
+import { signalLabel } from './mission';
 import { nearbyTarget, ribbonWhip } from './gesture';
 import { nextAddress, sceneAt, beachAt } from './idle';
 import { repertoire } from './repertoire';
@@ -158,6 +161,7 @@ export function cityMap(
   enter: (id: string, name: string) => void,
   ctx: UiContext,
   quiet: HTMLInputElement,
+  rooms: Rooms,
   classic = visits.get(ctx)?.classic ?? false,
 ) {
   const { width, height, lots, directions } = classic ? old : bay;
@@ -937,6 +941,21 @@ export function cityMap(
     if (plan) rides.passengers.set(id, plan);
   }
 
+  let lights: ReturnType<typeof ledger>['lights'];
+  function refreshSignals() {
+    lights = ledger(scopedSessions(ctx), rooms).lights;
+    for (const b of buttons) {
+      const current = lights.get(b.dataset.place!);
+      if (b.dataset.signal === current?.state) continue;
+      marker(b, 'signal', current?.state);
+      if (current) b.setAttribute('aria-description', signalLabel(current.state));
+      else b.removeAttribute('aria-description');
+    }
+  }
+  refreshSignals();
+  const offLights = [ctx.store.on('snapshot', refreshSignals), ctx.store.on('connection', refreshSignals)];
+  // Include local assignments and dismissals even if the server is quiet.
+  const lightTimer = window.setInterval(refreshSignals, 1000);
   function render(now: number) {
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
@@ -1220,6 +1239,14 @@ export function cityMap(
             p.pause - clock > 0.4 && !visitors.has(p.inside)) {
           visitors.set(p.inside, { agent, elapsed });
         }
+      }
+    }
+    if (draw && !classic && ambient.night > 0) {
+      for (const [site, light] of lights) {
+        if (light.state === 'idle') continue;
+        const visit = visitors.get(site);
+        if (visit) visit.atWork = true;
+        else visitors.set(site, { agent: light.agent, elapsed: Infinity, atWork: true });
       }
     }
     for (const p of [...people.values(), ...crowd.values()]) {
@@ -1740,6 +1767,8 @@ export function cityMap(
         dir: me.dir,
         seat: me.route.length ? undefined : seat,
       });
+      offLights.forEach(off => off());
+      clearInterval(lightTimer);
       subway.dispose();
       map.remove();
       cancelAnimationFrame(frame);

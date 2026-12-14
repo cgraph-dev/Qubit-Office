@@ -1,3 +1,4 @@
+import { mainSessions } from './signals';
 import { venueWorld } from './venueWorld';
 import { serviceCue } from './serviceBay';
 import type { AgentInfo } from '../../../../shared/types';
@@ -180,12 +181,7 @@ export function business(
     timer = 0;
   const hotel = [tr('Recepção'), tr('1º andar · Administração'), tr('2º andar · Reuniões')];
   const here = () => rooms.get(list.value)!;
-  const live = () =>
-    !ctx.store.replaying && (ctx.store.connection === 'open' || ctx.store.mock)
-      ? (ctx.store.snapshot?.agents ?? []).filter(
-          (a) => a.kind === 'main' && a.status !== 'offline' && !ctx.dismissed.has(a.id),
-        )
-      : [];
+  const live = () => mainSessions(ctx);
   function currentAgent() {
     const id = here().desks[selected];
     return live().find((a) => session(a) === id && id === pick.value);
@@ -541,6 +537,7 @@ export function business(
   return {
     hide,
     back,
+    rooms,
     native: office.show,
     inspect: () => inspect.click(),
     assigned() {

@@ -4,7 +4,7 @@ import type { AgentInfo } from '../../../../shared/types';
 type C = CanvasRenderingContext2D;
 type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean };
 type Windows = { phase: number; panes: Pane[]; lookout?: Pane | null };
-export type WindowVisit = { agent: AgentInfo; elapsed: number };
+export type WindowVisit = { agent: AgentInfo; elapsed: number; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
 
@@ -119,6 +119,7 @@ export function paintWindows(
     const sun = Math.sin(t * 0.36 + phase);
     const brightness = actor
       ? 1
+      : !visit?.atWork && night > 0.4 ? 0
       : Math.max(0, Math.min(1, 0.5 + 6 * (sun + (warm ? 0.74 : -0.95) + night * 0.65)));
     const lit = brightness > 0.5;
     if (brightness < 1) {

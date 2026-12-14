@@ -1,3 +1,4 @@
+import { missionControl } from './mission';
 import { zooTour } from './excursions';
 import { sceneAt, beachAt } from './idle';
 import { zooActions, habitatAt } from './zoo';
@@ -362,7 +363,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, visitAt, allowVisit } = cityMap(dialog, visit, ctx, check);
+  let { map, buttons, dispose, occupants, visitAt, allowVisit } = cityMap(dialog, visit, ctx, check, work.rooms);
   // Resolve the current button at selection time, including after switching maps.
   const districts: [string, string][] = [
     [
@@ -413,8 +414,21 @@ function openHarbor(ctx: UiContext) {
     dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });
   });
+  const mission = button(header, tr('Central de operações'), () => {
+    const places = new Map(buttons.map(b => [b.dataset.place!, b.textContent!]));
+    missionControl(ctx, work.rooms, places, id => {
+      enterSite(id, places.get(id)!, true);
+      work.inspect();
+    }, id => {
+      dialog.close();
+      ctx.select({ type: 'agent', id }, { focus: true });
+    });
+  });
+  mission.dataset.mission = '';
+  mission.hidden = true;
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
+    mission.hidden = venue !== 'hall' || view === 'map';
     beach.hide();
     insight.removeAttribute('aria-live');
     battle.hide();
@@ -487,6 +501,7 @@ function openHarbor(ctx: UiContext) {
         visit,
         ctx,
         check,
+        work.rooms,
         id === 'classic',
       ));
       dialog.insertBefore(map, instruction);
