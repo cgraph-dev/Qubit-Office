@@ -1,3 +1,4 @@
+import { coffeeAge, coffeeDuration, coffeeStep, leaveCafe, vacantSeat, type CafeTrip } from './cafeTrip';
 import { breakAt, isCourt, lockerAt } from './match';
 import { arenaTime, vaultDuration } from './vaultRoute';
 import { relics } from './relics';
@@ -560,11 +561,26 @@ export function cityMap(
         // walker and its request together, even inside a private courtyard.
         parcels?.cancel(id, clock);
         p.pending = transit.value;
+        if (p.homebound && p.outside === 'tower') {
+          const elapsed = clock - p.entered;
+          p.homebound = false;
+          p.exiting = true;
+          p.entered = clock - Math.max(0, approachTime('tower') - elapsed);
+          p.pause = clock + elapsed;
+          transit.selectedIndex = 0;
+          return;
+        }
+        p.homebound = false;
         if (p.outside && !p.exiting) {
+          p.coffee = undefined;
           p.retreat = returnToGate(p.outside, clock - p.entered);
           p.entered = clock;
           p.exiting = true;
           p.pause = clock + (p.retreat?.duration ?? 0);
+        } else if (p.inside && p.coffee) {
+          const elapsed = leaveCafe(p.coffee, clock - p.entered);
+          p.entered = clock - elapsed;
+          p.pause = p.entered + (p.coffee.reverseAt === undefined ? coffeeDuration : 2 * p.coffee.reverseAt);
         } else if (p.inside) {
           p.pause = clock;
         }
@@ -692,6 +708,8 @@ export function cityMap(
       outside: '',
       exiting: false,
       inside: '',
+      coffee: undefined as CafeTrip | undefined,
+      homebound: false,
       entered: 0,
       visits: 0,
       leaveAt: 0,
@@ -704,6 +722,7 @@ export function cityMap(
   function localPosition(p: ReturnType<typeof walker>) {
     if (!p.outside) return;
     const elapsed = clock - p.entered;
+    if (p.homebound && p.outside === 'tower') return approach('tower', elapsed);
     if (p.retreat) return p.retreat.at(elapsed);
     if (p.exiting) return approach(p.outside, elapsed, true);
     return gardenVisit(p.outside, elapsed);
@@ -843,7 +862,7 @@ export function cityMap(
   const friends = companions();
   const playing = new Map<string, Activity>();
   const nextBench = benchRotation();
-  const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach'];
+  const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach', 'cafe'];
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   const destinations = Object.keys(lots).filter(site => site !== 'tower');
   const catalog = repertoire();
@@ -858,6 +877,7 @@ export function cityMap(
     };
   });
   const memory = new Map<string, Set<string>>();
+  const officeUntil = new Map<string, number>();
   const recall = phoneRecall(parent.querySelector('header')!);
   const visitorsAt = new Map<string, string>();
   const turns = new Map<string, number>();
@@ -874,11 +894,12 @@ export function cityMap(
   function visitAt(site: string, id: string) {
     const match = playing.get(site);
     if (match && (match.id === id || match.partner === id))
-      return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site),
+      return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site), coffee: undefined,
         match: isCourt(site) ? match : undefined };
     const w = crowd.get(id);
     if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting)))
-      return { visit: programs.get(id) ?? 0, age: clock - w.entered, duration: w.pause - w.entered, match: undefined };
+      return { visit: programs.get(id) ?? 0, age: w.coffee ? coffeeAge(w.coffee, clock - w.entered) : clock - w.entered,
+        duration: w.pause - w.entered, match: undefined, coffee: w.coffee };
   }
   // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
@@ -1148,7 +1169,17 @@ export function cityMap(
         : (ctx.store.snapshot?.agents.filter(
             (a) => a.status === 'idle' && !a.background && !a.shells?.length && !ctx.dismissed.has(a.id),
           ) ?? []);
-    const request = new Set(candidates.map((a) => a.id));
+    // A completed coffee break hands the same identity back to Office.
+    // Keep idle agents at their desks for a while instead of immediately
+    // re-admitting them to the map. A real work recall always wins.
+    for (const [id, p] of crowd) {
+      if (p.homebound && p.outside === 'tower' && clock >= p.pause)
+        officeUntil.set(id, clock + 30);
+    }
+    for (const [id, until] of officeUntil) {
+      if (clock >= until || !candidates.some(a => a.id === id)) officeUntil.delete(id);
+    }
+    const request = new Set(candidates.filter(a => !officeUntil.has(a.id)).map(a => a.id));
     const accepted = ctx.world.townVisitors?.(request) ?? request;
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
@@ -1356,6 +1387,8 @@ export function cityMap(
       }
     }
     for (const p of [...people.values(), ...crowd.values()]) {
+      if (p.homebound && p.outside === 'tower')
+        openings.set('tower', Math.max(openings.get('tower') ?? 0, 1 - Math.max(0, p.pause - clock) * 2));
       if (p.exiting && !p.retreat && p.outside) {
         const aperture = Math.max(0, 1 - (clock - p.entered) * 2.5);
         openings.set(p.outside, Math.max(aperture, openings.get(p.outside) ?? 0));
@@ -1436,7 +1469,9 @@ export function cityMap(
     if (boarding.size > 1) queuePlatforms(boarding, queued);
     // One visitor at a time at single-use fixtures. Residents yield to staff.
     const busy = new Set(playing.keys());
-    const gates = gateQueue(walkers, clock, classic, quiet.checked, activities, busy);
+    const freeCoffee = classic ? undefined : vacantSeat(crowd.values());
+    const gates = gateQueue(walkers, clock, classic, quiet.checked, activities, busy,
+      !classic && freeCoffee === undefined ? 'cafe' : undefined);
     // A group still enters through a single gate. Release the next walker
     // while a partner can join, then hold the line until the next round.
     for (const [site, game] of playing) if (canJoin(site, game, clock)) busy.delete(site);
@@ -1470,7 +1505,13 @@ export function cityMap(
         beginVisit(site, id);
         p.destination = '';
         p.entered = clock;
-        if (!classic && hasExcursion(site)) {
+        if (site === 'cafe' && freeCoffee !== undefined && idle.has(id)) {
+          p.coffee = { seat: freeCoffee, delivery: parcels?.step(id) === 1 };
+        }
+        if (site === 'tower' && p.homebound) {
+          p.outside = site;
+          p.pause = clock + approachTime(site);
+        } else if (!classic && hasExcursion(site)) {
           p.outside = site;
           p.pause = clock + visitLength(site);
         } else {
@@ -1481,6 +1522,8 @@ export function cityMap(
       if (p.inside && clock >= p.pause && !classic && approachTime(p.inside)) {
         if (gates.get(p.inside) !== p) continue;
         p.outside = p.inside;
+        p.homebound = !!p.coffee && !p.coffee.delivery && !p.pending;
+        p.coffee = undefined;
         p.inside = '';
         p.exiting = true;
         p.entered = clock;
@@ -1490,8 +1533,14 @@ export function cityMap(
         if (!p.exiting && !staysOutside(p.outside)) {
           p.inside = p.outside;
           p.entered = clock;
-          p.pause = clock + (encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8));
+          p.pause = clock + (p.coffee ? coffeeDuration : encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8));
         }
+        if (p.exiting && p.outside === 'cafe' && p.homebound && !p.pending) {
+          p.route = directions(p.x, p.y, homeX, homeY);
+          p.homebound = p.route.length > 0;
+          if (p.homebound) p.destination = 'tower';
+        }
+        if (p.retreat) p.coffee = undefined;
         p.outside = '';
         p.retreat = undefined;
         p.exiting = false;
@@ -1554,7 +1603,7 @@ export function cityMap(
           first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < accepted.size);
         const outing = pair
           ? pairedOutings[Math.floor(index / 2)]
-          : ['garden', 'cafe', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];
+          : ['cafe', 'garden', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];
         // Keep initial paired outings intact. Let the next free local walker
         // take a parcel after an outing, without preempting transport or a seat.
         if (index >= 0 && !quiet.checked && p.visits > 0 && p.visits % 3 === 0 &&
@@ -1719,6 +1768,7 @@ export function cityMap(
           : phase === 'waiting' ? tr('Esperando · {0}', [mode ?? tr('Transporte')])
           : resting ? (chatting ? '' : watching ? tr('Observando pássaros') : tr('Pausa no banco'))
           : p.reservation ? tr('Indo até o banco')
+          : p.homebound ? tr('Voltando à sede')
           : p.exiting ? tr('Voltando para a rua')
           : p.route.length && waiting?.has(p) ? tr('Esperando para atravessar')
           : p.route.length && queued.has(p) ? tr('Aguardando na fila')
@@ -1764,6 +1814,10 @@ export function cityMap(
       if (visit) {
         const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
         action = visit.match ? (visit.age < lockerAt ? site : cues[0]?.[4]) : cues[phase.index]?.[4] ?? site;
+        if (visit.coffee) {
+          const step = coffeeStep(visit.coffee, visit.age);
+          action = step.counter ? 'brew' : step.seated ? 'tea' : step.tray ? 'return' : 'walk';
+        }
         if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
         if (phase.index < 0 && site === 'zoo') {
           const west = zooTour(visit.age);

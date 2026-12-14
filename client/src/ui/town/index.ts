@@ -1,3 +1,4 @@
+import { coffeeLabel, paintCafe } from './cafeFloor';
 import { courtLine, finalWhistle, lockerAt, matchAt } from './match';
 import { sports } from './sports';
 import { arenaTime, doorwayShade, galleryAt, vaultDuration } from './vaultRoute';
@@ -146,12 +147,20 @@ function openHarbor(ctx: UiContext) {
     const football = venue === 'football';
     const match = game && matchAt(age, football, game.bench ?? 0);
     const score = match ? tr('Ouro {0} · Azul {1}', match.score) : '';
-    const text = [a?.name ?? tr('Visitante local'),score, gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
+    const coffee = venue === 'cafe' ? here.flatMap(agent => {
+      const current = visitAt(venue, agent.id);
+      if (!current?.coffee) return [];
+      return [{ agent, trip: current.coffee, age: check.checked ? 10 : current.age }];
+    }) : [];
+    const selectedGuest = coffee.find(g => g.agent.id === agentId);
+    const text = [a?.name ?? tr('Visitante local'),score,
+      selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
     const height = !cue && primary === 2 ? 304 : 224;
     if (stage.height !== height) stage.height = height;
-    const activity = gallery?.theme ?? cue?.[4] ?? venue;
+    const activity = selectedGuest ? (selectedGuest.age < 8 ? 'brew' : selectedGuest.age < 23 ? 'tea' : 'return')
+      : gallery?.theme ?? cue?.[4] ?? venue;
     if (stage.dataset.activity !== activity) stage.dataset.activity = activity;
     // Anchor to the rendered actor, including moving performers. Paint after
     // foreground scenery and clipping, and keep advisory text in the footer.
@@ -171,7 +180,11 @@ function openHarbor(ctx: UiContext) {
       chat.add(text, head.x, head.y, speech, false, Math.min(1, time / .12, speech ? (4 - time) / .3 : 1));
       chat.paint();
     }
-    if (game && match && !cue) {
+    if (venue === 'cafe' && (coffee.length || !a)) {
+      battle.hide();
+      insight.hidden = true;
+      paintCafe(canvas!, coffee, time, speak, ctx.prefs.bubbles === 'all');
+    } else if (game && match && !cue) {
       // Preserve physical slots even if the viewer selected the other agent
       // or one player left the court to resume work.
       const first = game.soloSide === 1 ? undefined : here.find(player => player.id === game.id);
@@ -485,7 +498,6 @@ function openHarbor(ctx: UiContext) {
       'restaurant',
       'theatre',
       'cinema',
-      'cafe',
       'station',
       'airport',
       'market',
