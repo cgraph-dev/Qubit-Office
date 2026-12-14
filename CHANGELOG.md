@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A caverna e a masmorra agora têm duas salas interligadas antes da arena. O agente cruza a fonte ou a cripta, passa pela ponte ou pela galeria de geodos e refaz o caminho na volta. Os balões acompanham o percurso.
 - Na caverna e na masmorra, visitantes em pausa passam pelas lanternas, enfrentam a segunda fase dos guardiões e voltam pelo mesmo caminho. Uma vitória com coleta no baú rende três ou cinco gemas locais, mesmo com a sala fechada.
 - O inventário do mapa separa a demonstração da cidade local. Vencer os dois guardiões libera a fênix do visitante. É possível pré-visualizar a pluma azul antes de confirmar a troca por oito gemas.
 - Balões na cidade acompanham os personagens nas ruas e nas cenas dos locais. O azul indica uma atividade e o creme mostra a fala. O agente seguido tem prioridade. As falas são locais e não entram no histórico da sessão.

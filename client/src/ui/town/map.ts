@@ -1,3 +1,4 @@
+import { arenaTime, vaultDuration } from './vaultRoute';
 import { relics } from './relics';
 import { parcelJournal } from './parcels';
 import { companions } from './companions';
@@ -1444,7 +1445,7 @@ export function cityMap(
           p.pause = clock + visitLength(site);
         } else {
           p.inside = site;
-          p.pause = clock + 24 + ((p.seed >>> 0) % 8);
+          p.pause = clock + (encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8));
         }
       }
       if (p.inside && clock >= p.pause && !classic && approachTime(p.inside)) {
@@ -1459,7 +1460,7 @@ export function cityMap(
         if (!p.exiting && !staysOutside(p.outside)) {
           p.inside = p.outside;
           p.entered = clock;
-          p.pause = clock + 24 + ((p.seed >>> 0) % 8);
+          p.pause = clock + (encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8));
         }
         p.outside = '';
         p.retreat = undefined;
@@ -1472,7 +1473,7 @@ export function cityMap(
         const encounter = encounters.get(id);
         if (encounter && encounter.demo === demoEnabled() && idle.has(id) && !p.pending &&
             (p.inside === 'cave' || p.inside === 'dungeon') && !quiet.checked && !ctx.store.replaying) {
-          inventory?.visit(encounter, p.inside === 'cave', clock - p.entered);
+          inventory?.visit(encounter, p.inside === 'cave', arenaTime(clock - p.entered));
         }
         entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
         p.dir = clock - p.entered < 0.5 ? 'up' : 'down';

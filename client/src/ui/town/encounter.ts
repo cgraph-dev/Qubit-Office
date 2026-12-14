@@ -26,7 +26,7 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
         age,
         after,
         collected,
-      } = expedition(dragon, agent && !quiet.checked ? elapsed : 0);
+      } = expedition(dragon, agent ? elapsed : 0);
       const hit = s.turn ? now - (age - s.turn * 1.15) * 1000 : -Infinity;
       const text = [
         dragon ? tr('Dragão de cristal') : tr('Guardião de pedra'),

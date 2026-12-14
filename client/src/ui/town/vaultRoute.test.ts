@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { expedition, patrol, vaultPath } from './vaultRoute';
+import {
+  arenaTime,
+  expedition,
+  galleryAt,
+  galleryPlan,
+  patrol,
+  vaultDuration,
+  vaultPath,
+} from './vaultRoute';
 import { secondPhase } from './guardianTurns';
 import { gems, restorePack } from './relics';
 
@@ -43,5 +51,30 @@ it('recovers invalid saves without inventing gems or allowing a negative balance
     ),
   ]) {
     expect(restorePack(bad)).toEqual({ version: 1, crystal: 0, stone: 0, plume: false });
+  }
+});
+
+it.each([true, false])('matches each gallery exit and retraces the walk for every layout (%s)', (dragon) => {
+  for (const seed of [-1, 0, 1, 2, 3, 2147483647]) {
+    const [first, second] = galleryPlan(seed, dragon);
+    const path = vaultPath(seed);
+    expect(first.entrance).toBe(192);
+    expect(first.exit).toBe(second.entrance);
+    expect(second.exit).toBe(path[0][0]);
+    const middle = arenaTime(vaultDuration / 2);
+    expect(galleryAt(seed, dragon, vaultDuration / 2, vaultDuration)).toBeUndefined();
+    expect(expedition(dragon, middle).collected).toBe(false);
+    const end = arenaTime(vaultDuration - 6.8);
+    const result = expedition(dragon, end);
+    expect(result.collected).toBe(true);
+    expect(patrol(path, end, result.after, true, 0)).toMatchObject({ x: 192, y: 213 });
+    for (let i = 0; i < 68; i++) {
+      const time = i / 10 + 0.025;
+      const out = galleryAt(seed, dragon, time, vaultDuration)!;
+      const back = galleryAt(seed, dragon, vaultDuration - time, vaultDuration)!;
+      expect(back).toMatchObject({ theme: out.theme, x: out.x, y: out.y, back: true });
+      expect(out.x).toBeGreaterThanOrEqual(120);
+      expect(out.x).toBeLessThanOrEqual(264);
+    }
   }
 });

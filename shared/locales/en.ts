@@ -2,6 +2,18 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const EN: Readonly<Record<string, string>> = {
+  "Vou seguir as luzes douradas.": "I’ll follow the golden lights.",
+  "Já vejo a saída!": "I can see the way out!",
+  "Ouça o eco da água!": "Hear the water echo?",
+  "As lanternas ainda estão acesas.": "The lanterns are still burning.",
+  "Uma tábua de cada vez…": "One plank at a time…",
+  "Essas pedras brilham no escuro!": "These stones glow in the dark!",
+  "Fonte de cristal": "Crystal spring",
+  "Cripta das lanternas": "Lantern crypt",
+  "Ponte suspensa": "Suspension bridge",
+  "Galeria de geodos": "Geode gallery",
+  "Voltando à entrada": "Returning to the entrance",
+  "Explorando · {0}": "Exploring · {0}",
   "Fase 2 · Asas de fogo": "Phase 2 · Wings of fire",
   "Fase 2 · Pedra em brasa": "Phase 2 · Molten stone",
   "Golpe forte · Defender": "Heavy strike · Guard",

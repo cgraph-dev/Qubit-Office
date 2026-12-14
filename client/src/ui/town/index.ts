@@ -1,3 +1,5 @@
+import { arenaTime, doorwayShade, galleryAt, vaultDuration } from './vaultRoute';
+import { galleryRemark, galleryTitle, paintGallery } from './vaultGallery';
 import { conversations } from './conversation';
 import { catchLabel } from './fishing';
 import { cityAmbient } from './weather';
@@ -115,9 +117,10 @@ function openHarbor(ctx: UiContext) {
     if (agentId !== a?.id) entered = now;
     agentId = a?.id;
     const live = a && visitAt(venue, a.id);
-    const duration = live?.duration ?? (venue === 'zoo' ? 32 : venue === 'beach' ? 30 : 9 * choices.length);
+    const vault = venue === 'cave' || venue === 'dungeon';
+    const duration = live?.duration ?? (vault ? vaultDuration : venue === 'zoo' ? 32 : venue === 'beach' ? 30 : 9 * choices.length);
     const clock = check.checked ? 3 : (now - entered) / 1000;
-    const age = check.checked ? 3 : (live?.age ?? clock % duration);
+    const age = vault && live ? live.age : check.checked ? 3 : (live?.age ?? clock % duration);
     const phase = venueSequence(
       age,
       duration,
@@ -130,16 +133,19 @@ function openHarbor(ctx: UiContext) {
       ? choices.find(choice => choice[4] === 'fish')
       : undefined;
     const cue = stillCatch ?? choices[phase.index];
+    const gallery = vault && !cue && a
+      ? galleryAt(a.seed + Math.floor((live?.visit ?? 0) / 2), venue === 'cave', phase.elapsed, duration)
+      : undefined;
     const others = here.filter((b) => b.id !== agentId);
     const time = check.checked ? 0 : now / 1000;
     const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
     const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
-    const text = [a?.name ?? tr('Visitante local'), cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
+    const text = [a?.name ?? tr('Visitante local'), gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
     const height = !cue && primary === 2 ? 304 : 224;
     if (stage.height !== height) stage.height = height;
-    const activity = cue?.[4] ?? venue;
+    const activity = gallery?.theme ?? cue?.[4] ?? venue;
     if (stage.dataset.activity !== activity) stage.dataset.activity = activity;
     // Anchor to the rendered actor, including moving performers. Paint after
     // foreground scenery and clipping, and keep advisory text in the footer.
@@ -159,7 +165,19 @@ function openHarbor(ctx: UiContext) {
       chat.add(text, head.x, head.y, speech, false, Math.min(1, time / .12, speech ? (4 - time) / .3 : 1));
       chat.paint();
     }
-    if (cue) {
+    if (gallery && a) {
+      battle.hide();
+      insight.hidden = true;
+      paintGallery(canvas!, gallery, a, time);
+      if (speak && (ctx.prefs.bubbles === 'all' || gallery.y > 85)) {
+        const chat = conversations(canvas!, 1, 0, 0, stage.width, stage.height, true);
+        const talking = gallery.back ? (a.seed & 1) !== gallery.index : (a.seed & 1) === gallery.index;
+        const caption = talking ? galleryRemark(gallery) : gallery.back ? tr('Voltando à entrada') : tr('Explorando · {0}', [galleryTitle(gallery)]);
+        const alpha = Math.min(1, gallery.fraction * 12, (1 - gallery.fraction) * 12);
+        chat.add(caption, gallery.x, gallery.y - 28, talking, false, alpha);
+        chat.paint();
+      }
+    } else if (cue) {
       const dt = phase.elapsed;
       const message =
         venue === 'vice'
@@ -190,7 +208,7 @@ function openHarbor(ctx: UiContext) {
       bubble(dt, cue[5], cue[4]);
       battle.hide();
     } else {
-      const elapsed = phase.elapsed;
+      const elapsed = vault ? arenaTime(phase.elapsed) : phase.elapsed;
       const beachLine = venue === 'beach' && a ? beachMessage(beachAt(age, a.seed).action) : '';
       const line = beachLine || (speak ? exchange(venue, elapsed) : '');
       insight.hidden = !beachLine && (!speak || !exchange(venue, 0));
@@ -208,11 +226,22 @@ function openHarbor(ctx: UiContext) {
         others[0],
         habitat,
         mark,
+        vault ? arenaTime(duration - phase.elapsed) : undefined,
       );
       if (venue === 'cave' || venue === 'dungeon')
         battle.draw(canvas!, now, venue === 'cave', elapsed, a?.id);
       else battle.hide();
       bubble(elapsed);
+    }
+    if (vault && !cue && a && !check.checked) {
+      const shade = doorwayShade(phase.elapsed, duration);
+      if (shade > 0) {
+        canvas!.save();
+        canvas!.globalAlpha = shade;
+        canvas!.fillStyle = '#18162e';
+        canvas!.fillRect(0, 0, stage.width, stage.height);
+        canvas!.restore();
+      }
     }
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }

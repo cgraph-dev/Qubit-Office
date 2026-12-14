@@ -30,6 +30,7 @@ export function paint(
   partner?: AgentInfo,
   zooChoice = 0,
   head?: (index: number, x: number, y: number) => void,
+  secondsToExit = Infinity,
 ) {
   const mark = (actor: string, x: number, y: number) => head?.(actor === agent?.id ? 0 : 1, x, y - 28);
   if (id === 'zoo') return zooVisit(c, t, elapsed, zooChoice, agent, (x, y) => head?.(0, x, y - 28));
@@ -208,7 +209,7 @@ export function paint(
   // The checkpoint and the entrance share the central open aisle in both rooms.
   const result = vault && agent ? expedition(id === 'cave', elapsed) : undefined;
   const path = vault ? vaultPath(agent?.seed ?? 0) : [];
-  const step = result && patrol(path, elapsed, result.after, !result.state.boss);
+  const step = result && patrol(path, elapsed, result.after, !result.state.boss, secondsToExit);
   const feet = step?.y ?? 142;
   const col = step?.x ?? 192;
   if (vault) {
