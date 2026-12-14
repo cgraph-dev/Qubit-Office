@@ -1,3 +1,4 @@
+import { entryLight } from './lamplight';
 import {
   ambientAt,
   effectiveHour,
@@ -25,7 +26,7 @@ export function cityLight(
   if (a.night > 0.01) {
     c.globalCompositeOperation = 'screen';
     c.globalAlpha = 0.73 * a.night;
-    for (const [id, [x, y, w]] of Object.entries(lots)) {
+    for (const [id, lot] of Object.entries(lots)) {
       if (
         [
           'forest',
@@ -40,14 +41,18 @@ export function cityLight(
           'marina',
           'pool',
           'dungeon',
+          'trailers',
         ].includes(id)
       )
         continue;
-      const glow = c.createRadialGradient(x, y - 8, 2, x, y - 8, w * 0.29);
+      const { x, y, radius } = entryLight(id, lot);
+      if ((x + radius) * view.a + view.e < 0 || (x - radius) * view.a + view.e > c.canvas.width ||
+          (y + radius) * view.d + view.f < 0 || (y - radius) * view.d + view.f > c.canvas.height) continue;
+      const glow = c.createRadialGradient(x, y, 2, x, y, radius);
       glow.addColorStop(0, ['redstreet', 'cabaret', 'arcade', 'alley'].includes(id) ? '#ff3382' : '#ffa544');
       glow.addColorStop(1, '#ffb45100');
       c.fillStyle = glow;
-      c.fillRect(x - w * 0.3, y - w * 0.3 - 8, w * 0.6, w * 0.6);
+      c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
   }
   c.restore();

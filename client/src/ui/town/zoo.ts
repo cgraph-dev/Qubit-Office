@@ -1,3 +1,4 @@
+import { lamp } from './lamplight';
 import { zooWest, bridgeY, boardwalkX, overlooks } from './zooPath';
 export { zooWest } from './zooPath';
 import { tools } from './horticulture';
@@ -290,7 +291,7 @@ function westGarden() {
   westGround=tile;
   return tile;
 }
-export function zooAnnex(c: C, t: number, stop?:number, elapsed=0) {
+export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
   const m=c.getTransform();
   if (180*m.a+m.e<0 || zooWest.x*2*m.a+m.e>c.canvas.width ||
       760*m.d+m.f>c.canvas.height || 1170*m.d+m.f<0) return;
@@ -316,6 +317,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0) {
       r(u-1,v-4,2,5,ink);
       r(u-.5,v-3,1,3.5,'#bb7445');
       r(u-1,v-4,2,1,'#ffcd85');
+      if (Math.abs(j) === 4) lamp(c, u, v-4, 8, night);
     }
     for (const d of [-1,1]) {
       oval(x+28*d,y-12,4,3,'#31583b');
@@ -336,6 +338,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0) {
     for(let x=boardwalkX;x<64;x+=8) {
       r(x-1,y-1,2,4,ink);
       r(x-1,y-1,2,1,gold);
+      lamp(c, x, y-1, 5, night * 0.8);
     }
   }
   for (const x of [-8, 57]) {
@@ -343,6 +346,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0) {
     r(x - 2, 409, 4, 22, '#aaaa9e');
     r(x - 5, 405, 10, 5, ink);
     r(x - 5, 405, 10, 2, '#ffb74e');
+    lamp(c, x, 406, 10, night);
   }
   stroke('M-8 406Q24 411 57 406', 1, ink);
   const x = 24.5 + 27 * Math.sin(t * 0.65),

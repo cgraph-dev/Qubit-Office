@@ -1,3 +1,4 @@
+import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { windowBay } from './materials';
@@ -919,6 +920,13 @@ function motion(c: C, id: string, t: number, night: number) {
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 46, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
+    if (night > 0) {
+      // The chase lights follow the same cadence as the embedded runway strips.
+      for (let i = 0; i < 35; i++) {
+        const on = (i + Math.floor(t * 5)) % 4 === 0;
+        for (const y of [9, 47]) lamp(c, 17 + 15 * i, y, on ? 7 : 4, night * (on ? 0.94 : 0.44), on ? 'amber' : 'ice');
+      }
+    }
     const wind = Math.sin(t * 1.25);
     for (let i = 0; i < 14; i++) {
       const y = 46 + 0.24 * i + Math.sin(t * 3 - i * 0.36) * i * 0.12 + wind;
@@ -1013,14 +1021,17 @@ function motion(c: C, id: string, t: number, night: number) {
       box(40 + Math.sin(7 * u + i) * 3, 99 - u * 13, 5 - u * 4, 6 - 4 * u, u < 0.46 ? '#fa6431' : '#ffe987');
       box(42 + 4 * Math.sin(i + u * 5), 86 - 9 * u, 1, 1, '#ffcb62');
     }
-    for (let i = 0; i < 26; i++)
-      box(
-        9 + i * 5,
-        67 + Math.round(9 * Math.sin(((i * 5) / 132) * Math.PI)),
-        2,
-        2,
-        ['#ff6756', ivory, '#71fced'][(i + Math.floor(t * 2)) % 3],
-      );
+    for (let i = 0; i < 26; i++) {
+      const x = 9 + i * 5, y = 67 + Math.round(9 * Math.sin(((i * 5) / 132) * Math.PI));
+      const hue = (i + Math.floor(t * 2)) % 3;
+      box(x, y, 2, 2, ['#ff6756', ivory, '#71fced'][hue]);
+      lamp(c, x + 1, y + 1, 6, night * 0.85, hue === 2 ? 'ice' : hue === 1 ? 'amber' : 'rose');
+    }
+    for (const x of [42, 107]) {
+      panel(x - 3, 34, 6, 4, '#ffdc9a');
+      lamp(c, x, 36, 12, night);
+      lamp(c, x, 69, 13, night * 0.5);
+    }
   } else if (id === 'borough') {
     for (let i = 0; i < 3; i++) {
       const y = (t * 8 + i * 5) % 15;

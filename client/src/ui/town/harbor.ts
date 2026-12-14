@@ -438,7 +438,7 @@ export function harbor() {
     y: doors.zoo[1] * 2 - 1,
     paint(c, t, _doors, _night, _drill, _visitors, age) {
       const current = age === undefined ? undefined : zooTour(age);
-      zooAnnex(c, t, current?.index, current?.elapsed);
+      zooAnnex(c, t, current?.index, current?.elapsed, _night);
     },
   });
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
