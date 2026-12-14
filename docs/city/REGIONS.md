@@ -46,3 +46,11 @@ The west crossing connects HQ to the garden loop and farm. The east crossing con
 - The park now occupies 288 × 104 plus its north walk. The zoo shares its roster with a western annex. The gondola is scenery. A footbridge connects the giraffe walk to four feeding platforms along a western boardwalk. The beach has a juice bar, swimming and an automatic fictional bystander scene with visual cues for shouting.
 - The cemetery keeps the chapel clear of both road bends and adds a southern memorial garden. The dungeon covers 88 × 148, including a walk between two shrines and the portal. Redirects use the same walks back to the gate.
 - The five routes serve 31 distinct stops with 18 timed vehicles. The road test checks parcel clearance along each timetable lane. Conflicts with moving cross traffic, transfers and crowd queues still need observation.
+
+## Outdoor review on 14 December 2026
+
+- In the local Chromium demo, the zoo gate now frames both ends of the bridge and all four western habitats. The district check focuses the gate in the same frame as the wheel input and checks both hit targets against the viewport. With `CITY_SHEET` set it also captures the cemetery, dungeon and trailer park. The zoom check passed at widths of 1440, 390 and 844 CSS pixels.
+- The chapel spirits move beside the path. Roses flank the memorial walk, heather borders the shrine paving and the caravans have raised awnings and firelight. The walking anchors stayed fixed. The street screenshots cover daytime.
+- `node scripts/check-city-traffic.cjs` checked the five bus routes against building footprints and sampled opposing lanes by the cemetery. Scheduled and ambient vehicles use the same depth order.
+- In `node scripts/check-city-crowd.cjs` the local demo had 38 idle candidates. Four assigned visitors reached the same site. Recalling one of two colleagues in the room left the second in place. During 80 wheel events on the traffic build the median frame interval was 16.7 ms and the 95th percentile was 33.3 ms. This sample predates the final camera and courtyard changes.
+- Keep the last regional item open. Check simultaneous arrivals at each seat and activity, longer traffic traces, night views of the special lots and a real work interruption. The demo recall only covers simulated work.
