@@ -11,7 +11,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | B2 C5 K03 | `cafeTrip.ts` `cafeFloor.ts` | Follow the downtown walk, seat handoff and return in both directions. |
 | C4 P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
 | B5 P06 I2 I3 | `map.ts` `wayfinder.ts` | Check search, narrow screens, keyboard return, agent portraits and follow across doors. |
-| C1 P03 | `frontage.ts` `map.ts` | Compare reachable object cues with pointer and keyboard hit bounds at each scale. |
+| C1 | `frontage.ts` `map.ts` | Compare reachable object cues with pointer and keyboard hit bounds at each scale. |
 | D1 D2 D5 | `outings.ts` `performances.ts` `conversation.ts` | Match schedules to availability, check pose transitions, invitation and greeting responses. |
 | D4 | `parcels.ts` `companions.ts` | Trace delivery and receipt, then check relationship updates on shared completion. |
 | C2 N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Finish room traversal and two-person meeting flow across distinct floor plans. |

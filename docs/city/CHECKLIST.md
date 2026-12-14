@@ -10,7 +10,6 @@ The owner requested one setup and verification pass when each workstream is impl
 | --- | --- | --- |
 | C2 / C3 / N4 / P06 · partial | 034f3c9 separates reception, upper floors and project overflow in venue views. Room selection carries through to the visitor’s desk. | Check seven arrivals across both views, move a reservation from another tab, then interrupt the selected guest. Check projects after a rename. |
 | P01 / P02 / N4 · partial | 57bb0f7 connects chair and lounge walks through side aisles with the desk drawn in front of the walker until they clear it. | Inspect all three desks at each scale, interrupt mid-walk and compare the return with the departure. |
-| P03 · partial | bf340ec shares approach tiles between Space and clicks in HQ Street and its office. Coffee includes pour, sip and return phases. | Check the highlight and cancellation on each object, chair occupancy, touch and keyboard at each zoom. Extend the approach rules beyond HQ Street. |
 | C4 / P05 / I2 · partial | 54700e7 returns interrupted city visits through the HQ lift. 585b1a4 queues recalls with approval requests first. a364161 binds room and recall buttons to the displayed session and keeps keyboard focus through roster changes. | Interrupt a walk, a ride and a café visit with real work. Check desk, terminal, tools and model. Change the guest during a click and a Space press. |
 | P04 / D1 · partial | c5d6f84 pairs idle visitors at the City Hall board. The city clock runs the two turns and dispersal. A local note lasts for the map visit. | Observe staggered arrivals, both speakers, focus changes, early recall, board release and the note lifetime. |
 | P01 / P02 / C5 / R13 | 147c56a holds a café visitor at the side aisle when the door is busy, preserves the delivery handoff and reverses a stair crossing from the current tread. | Interrupt during a double reversal, recall a guest with another waiting and follow a receipt to market. |
@@ -30,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 14 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 89 of 200 boxes checked and 111 open. The numbered requirements account for 36 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 44.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 90 of 200 boxes checked and 110 open. The numbered requirements account for 37 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 45% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -66,6 +65,8 @@ Follow the build order below. Capture a live return to work during the scheduled
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
 
 ### Room evidence · December 14
+
+P03 · bf340ec and 6575db3. `node scripts/check-city-hq-objects.cjs` mounted HQ in Chromium, walked through the entrance and used touch and Space on both sides of the meeting table, a bench, a shelf and the coffee machine. The check sampled foot coordinates, ready and occupied outlines, interrupted all three coffee phases and let one cycle finish. Four tests in `block/world.test.ts` covered the routes and anchors. Other buildings still need C1 review.
 
 P02 and R14 · f967262, 147c56a and c413125. One visitor at a time owns the lounge route to shared furniture. A name sort or new arrival cannot change the turn. Two visitors use the same chair in sequence, with the second waiting in a separate bay. Lost visitors release their turns and chairs. The café queues departures on separate sides of the door. `node_modules/.bin/vitest run client/src/ui/town/{agentButton,cafeTrip,council,gateQueue,loungeSeats,presence,routes,recall,desks}.test.ts` passed 30 checks. A live provider interrupt remains open under P05.
 
@@ -197,7 +198,7 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
 
 - [ ] P01 **Unbroken travel.** Follow one person from the desk through the door, across the zebra crossing and back. Include stairs, interrupt mid-step, reverse twice and reroute around a blocked exit. No identity swap or instant relocation.
 - [x] P02 **Space for people.** Reserve a door, corridor and chair by actor ID. Send two agents to the same seat, show one waiting, release it on cancellation or disconnect and prove both can leave.
-- [ ] P03 **Visible actions.** Indicate reachable objects on focus. Support tap and keyboard for sit, read, pour, sip, return cup and stand. Verify contact frames, occupied state and clean cancellation at each stage.
+- [x] P03 **Visible actions.** Indicate reachable objects on focus. Support tap and keyboard for sit, read, pour, sip, return cup and stand. Verify contact frames, occupied state and clean cancellation at each stage.
 - [x] P04 **Meetings.** Invite two available agents to the board, point to a chart, take turns, record an optional local note and disperse. A missing attendee cannot silently become a different agent.
 - [ ] P05 **Return to work.** During a break change the actual session to working or waiting. Reclaim its own desk and preserve draft, selection, model, tools and terminal. Confirm no task starts from an animation.
 - [ ] P06 **Find an agent.** Select someone in the sidebar, follow them across a threshold and detach the camera by dragging. Keep off-screen and overflow sessions reachable beyond the first six desks.
