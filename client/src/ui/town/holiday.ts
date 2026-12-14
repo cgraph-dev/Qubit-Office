@@ -56,6 +56,25 @@ export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: nu
     }
   } else {
     if (plaza) c.translate(66, -68);
+    c.save();
+    c.translate(plaza ? -28 : -w * 0.94, plaza ? -45 : -h * 1.52);
+    c.strokeStyle = '#e7dcffba';
+    c.lineWidth = 0.85;
+    c.beginPath();
+    for (let j = 0; j <= 5; j++) {
+      const angle = j * Math.PI / 10;
+      c.moveTo(0, 0);
+      c.lineTo(22 * Math.cos(angle), 22 * Math.sin(angle));
+      if (!j) continue;
+      for (const radius of [6, 12, 19]) {
+        const previous = angle - Math.PI / 10;
+        c.moveTo(radius * Math.cos(previous), radius * Math.sin(previous));
+        c.quadraticCurveTo((radius - 3) * Math.cos(angle - Math.PI / 20),
+          (radius - 3) * Math.sin(angle - Math.PI / 20), radius * Math.cos(angle), radius * Math.sin(angle));
+      }
+    }
+    c.stroke();
+    c.restore();
     sprite('ghost', plaza ? 0 : -w * 0.8, (plaza ? -14 : -h * 1.3) + 3 * Math.sin(t * 2), 1);
     sprite('pumpkin', plaza ? 7 : w * 0.68, -4, 0.9);
     if (home) insignia(c, 'tragedy', 0, -h * 0.9, 10, 1);
