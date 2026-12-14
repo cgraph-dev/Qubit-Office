@@ -29,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 14 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 90 of 200 boxes checked and 110 open. The numbered requirements account for 37 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 45% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 92 of 200 boxes checked and 108 open. The numbered requirements account for 39 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 46% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -63,6 +63,12 @@ Follow the build order below. Capture a live return to work during the scheduled
 **Courtyards and recall.** Seven eastern facades share the threshold coordinates used for arrivals and departures. Both seats on every listed harbor and transit bench were reserved in a test. The browser crowd run had 38 idle candidates. Four assigned visitors reached the technology entrance after 20, 37, 53 and 69 seconds. Across 910 sampled frame intervals during zoom, the median was 16.7 ms and the 95th percentile was 33.4 ms. `node scripts/check-city-recall.cjs` checked a simulated return to work from a temporary trailer park room. `CITY_LIVE=1 node scripts/check-city-recall.cjs` observed three distinct visitors over 145 seconds. None began work inside a venue. Leave the live interruption check open.
 
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
+
+### City catalog and handoffs · December 14
+
+B1 · 67cf37f. `npm run prebuild:client` checks both directions from HQ for 49 places on each map, 71 floor IDs and 91 activity definitions per map. The client build rejects duplicate keys, missing landing floors and broken return routes. The catalog, streets and desk suites passed 25 checks including restore of a partially populated hotel.
+
+D3 · 0348e74. The council, gate queue and lounge suites passed 13 checks. Visitors share an eight-second meeting, meet at the centre and pass a single plan. A recall cancels both reservations. Another pair can then take the board. The city clock records the exchange once even when the camera misses the contact frame. `node scripts/check-city-outings.cjs` passed in isolated Chromium. This covers the local interaction and leaves the live provider recall in P05.
 
 ### Room evidence · December 14
 
@@ -260,7 +266,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 ## B · Connected downtown
 
-- [ ] B1 Add typed place, floor, portal, prop, lane and activity definitions under client/src/world/town. Use stable IDs and migration tests. Report unreachable destinations and duplicate IDs at build time.
+- [x] B1 Add typed place, floor, portal, prop, lane and activity definitions under client/src/world/town. Use stable IDs and migration tests. Report unreachable destinations and duplicate IDs at build time.
 - [ ] B2 Review HQ first. After acceptance add the café, basketball court and fountain square in separate steps. Mark entrances, side paths, benches, crossings, parking and camera bounds. Make a route back from each.
 - [ ] B3 Render continuous street tiles, animated shop windows, painted signs, trees, curb shadows and foreground masks with the existing camera. Snap at integral zoom and check seams while panning.
 - [ ] B4 Combine an entrance graph with local WalkGrid routes. Handle full tables, closed doors, an occupied lift and a cut-off path. No walking through walls, water or moving cars.
@@ -278,7 +284,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 - [ ] D1 Add daily local schedules weighted by available time, interests and past companions. Let users disable leisure, pin an agent to HQ or follow a trip. Separate fictional residents visually from real agents.
 - [ ] D2 Extend the current pose library with carrying, turning, climbing, waving back, passing, catching, jumping, patting, pointing and dancing. Inspect all directions, custom outfits, foot contact and prop occlusion.
-- [ ] D3 Coordinate pairs and crowds with reserved positions, shared beats, waiting limits and mutual cancellation. Test passing an object exactly once and continuing after a partner leaves.
+- [x] D3 Coordinate pairs and crowds with reserved positions, shared beats, waiting limits and mutual cancellation. Test passing an object exactly once and continuing after a partner leaves.
 - [ ] D4 Add linked stories. A baker fills a cart, a rider delivers to the café and friends share lunch. A museum map points to the cave and a crystal lights the observatory.
 - [ ] D5 Allow local invitations, greetings, photo poses and group visits. Keep simulated conversation distinct from real messages. Leave actual model calls, payments and approvals in existing Office controls.
 

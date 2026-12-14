@@ -6,8 +6,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| B1 B4 R13 P01 | `harbor.ts` `excursions.ts` `arrivals.ts` | Trace each entrance to its interior spawn, validate IDs and return to the same desk. |
-| D3 | `gateQueue.ts` `yielding.ts` `loungeSeats.ts` | Check simultaneous table, corridor and shelf reservations and cleanup on interruption. |
+| B4 R13 P01 | `harbor.ts` `excursions.ts` `arrivals.ts` | Trace each entrance to its interior spawn, validate IDs and return to the same desk. |
 | B2 C5 K03 | `cafeTrip.ts` `cafeFloor.ts` | Follow the downtown walk, seat handoff and return in both directions. |
 | C4 P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
 | B5 P06 I2 I3 | `map.ts` `wayfinder.ts` | Check search, narrow screens, keyboard return, agent portraits and follow across doors. |
