@@ -1,3 +1,4 @@
+import { terracePaths } from './residential';
 import { eastLots } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
@@ -266,6 +267,7 @@ for (const {
 street(108, 292, 108, 344, 268, 344, 268, 416, 312, 416, 312, 448, 400, 524, 516, 524, 532, 524, 532, 420);
 street(312, 416, 312, 344, 424, 344, 424, 276);
 street(120, 460, 120, 472, 128, 472);
+for (const path of terracePaths) street(...path);
 street(1168, 252, 1168, 260, 1216, 260, 1216, 344);
 street(188, 404, 276, 404, 276, 416);
 street(128, 472, 276, 472, 276, 408);

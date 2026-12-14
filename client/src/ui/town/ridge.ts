@@ -1,5 +1,7 @@
+import { cottagePaths } from './residential';
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 export const ridgePaths = [
+  ...cottagePaths,
   [
     20, -44, 112, -44, 164, -48, 224, -56, 284, -72, 340, -96, 392, -120, 432, -136, 464, -148, 500, -152,
     536, -152, 572, -148, 608, -136, 652, -112, 684, -96, 744, -84, 812, -84, 832, -104, 832, -148,

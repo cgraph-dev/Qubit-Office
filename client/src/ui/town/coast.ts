@@ -1,3 +1,4 @@
+import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
@@ -41,7 +42,7 @@ export function coast(
   lanes: string[],
   network: WalkGrid,
 ) {
-  const layers: StreetLayer[] = [];
+  const layers: StreetLayer[] = residentialLayers();
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
   tile.height = cityHeight * 3;
@@ -84,6 +85,7 @@ export function coast(
     )) return;
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
+      if (residentialPlot(x, y)) return;
       const clearance = 32 + k * s.canvas.width;
       if (
         [0, 0.5, 1].some(

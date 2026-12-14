@@ -1,3 +1,4 @@
+import { residentialPlot } from './residential';
 import { turf, wind } from './horticulture';
 import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
@@ -160,6 +161,7 @@ export function headlands() {
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
+      if (residentialPlot(a, b)) continue;
       forest.push({ x: a, y: b, k, ax: s.ax, ay: s.ay, canvas });
     }
   }
