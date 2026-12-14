@@ -22,6 +22,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
+import { gateQueue } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { conversations, speaker } from './conversation';
@@ -1300,17 +1301,16 @@ export function cityMap(
     }
     const residents = Array.from(people.entries());
     const hold = classic ? undefined : serviceTraffic(clock);
-    const queued = queueWalkers([...crowd.values(), ...people.values()]);
+    const walkers = [...crowd.values(), ...people.values()];
+    const queued = queueWalkers(walkers);
     if (boarding.size > 1) queuePlatforms(boarding, queued);
     // One visitor at a time at single-use fixtures. Residents yield to staff.
     const busy = new Set(playing.keys());
-    for (const w of crowd.values()) if (w.outside) busy.add(w.outside);
-    for (const w of people.values()) if (w.outside && !busy.has(w.outside)) busy.add(w.outside);
+    const gates = gateQueue(walkers, clock, classic, quiet.checked, activities, busy);
     // A group still enters through a single gate. Release the next walker
     // while a partner can join, then hold the line until the next round.
     for (const [site, game] of playing) if (canJoin(site, game, clock)) busy.delete(site);
-    queueEntrances([...crowd.values(), ...people.values()], busy, unqueued, queued);
-    const claimed = new Set<string>();
+    queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
@@ -1334,8 +1334,7 @@ export function cityMap(
       if (!p.route.length && p.destination && !activities.includes(p.destination)) {
         // A foreground agent gets the fixture first. A local resident can
         // stay offstage until it is clear rather than stacking two sprites.
-        if (busy.has(p.destination) || claimed.has(p.destination)) continue;
-        claimed.add(p.destination);
+        if (gates.get(p.destination) !== p) continue;
         const site = p.destination;
         beginVisit(site, id);
         p.destination = '';
@@ -1349,8 +1348,7 @@ export function cityMap(
         }
       }
       if (p.inside && clock >= p.pause && !classic && approachTime(p.inside)) {
-        if (busy.has(p.inside) || claimed.has(p.inside)) continue;
-        claimed.add(p.inside);
+        if (gates.get(p.inside) !== p) continue;
         p.outside = p.inside;
         p.inside = '';
         p.exiting = true;
