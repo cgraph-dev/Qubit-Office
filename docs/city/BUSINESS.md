@@ -50,3 +50,40 @@ At the hotel reception, collect recurring customer questions. Upstairs, the oper
 Open the workroom in Tech or Hotel. The project floors marked ● follow the same project IDs as the Office sidebar. Tech groups working and shell sessions. Hotel groups waiting, idle and finished sessions. Each floor has three desks, with overflow on additional floors. A manually assigned session keeps its chosen desk and stays out of these automatic groups. Choose a regular room to change assignments.
 
 The desk list uses visible connected main sessions. A replay or disconnect clears live occupancy. Project notebooks can persist locally, but automatic desk assignments are rebuilt from the snapshot. Changing place never starts or transfers work.
+
+## One city for several businesses
+
+The owner's December 14 city brief and [the nine department guide](https://docs.google.com/document/u/0/d/16RKSTbYzbiVX_1eUy-33ve3lYiFzMhNhTT8AitgtBCU/mobilebasic) inform this work. All communication lives in Qubit Office. There is no Slack dependency. The W1–W12 checklist above remains the delivery record. The following design breaks it down into smaller steps.
+
+### How a goal moves through the city
+
+1. Select the business at City Hall. Set its owner, customers, offer, brand examples, region, short and long term objectives, spending cap and required approvals. Start with one fictional business and one objective. Activate departments as needed.
+2. The owner gives the COO a goal. The COO returns a plan with team leads, deliverables, costs and dates. Only approved leads assign work to their workers. Each participant needs a charter with a mission, inputs, outputs, allowed tools, forbidden actions, reviewer, escalation rule and up to three measurable outcomes.
+3. Keep one internal thread per goal, with replies, files, handoffs, dissent, decisions and open questions. Clicking a courier should open the actual transfer. Viewing an event, opening a building or playing an animation cannot submit or approve work.
+4. Hospital reviews quality. Police reviews compliance. Dungeon hosts prelaunch review. Quarantine holds failed or looping work. Human review is required before spending, refunds, external messages, publishing, changes to access or production, agent activation, destructive actions or commitments. Bind each decision to the exact business, action, recipient, amount, version and expiry. Invalidate it on edits. Do not retry an uncertain external result without reconciliation.
+5. The Library stores approved knowledge with version, source, author and scope. School proposes revisions. The evening report shows outcomes and unresolved decisions. Finance reconciles reported costs and actual charges weekly. Share lessons across businesses only after explicit review.
+
+### Internal panels
+
+| Team | Primary venue | What the panel should show |
+| --- | --- | --- |
+| Marketing | Neon Alley | Plans, audiences and campaign results |
+| Creative | Cinema | Scripts, assets, sources and usage rights |
+| UGC | Studio | Creator briefs, consent and deliveries |
+| SEO | Central Station | Topics, evidence and content queue |
+| Support | Restaurant | Tickets, policy sources, draft replies and escalations |
+| Product | Arcade | Customer feedback, priorities and acceptance tests |
+| QA | Hospital | Independent checks, evidence and rework requests |
+| Model operations | Tech | Model usage, latency, failures, spend and limits |
+| Agent builder | School | Proposed charters, allowed tools, trials and activation review |
+
+Use explicit assignments. Never infer a team from an agent's name or from a leisure visit. Keep City Hall as the overview and HQ as the default for unassigned sessions. The owner receives approval requests on the island. Start with COO, finance, compliance, QA, knowledge, research, product, engineering, brand and sales roles. These are templates and carry no permissions by default. Software, media, retail, agency, education, local services, games and paper trading share one geography. Their briefs select different teams.
+
+### Implementation and acceptance order
+
+- W3–W5. Put the overview, department filters, pending decisions and agent drill-down in City Hall. Add durable tenant and seat IDs, membership, internal inbox and meetings. Test two businesses with the same project name and no cross-tenant access. Keep the existing room editor and local notes available during migration.
+- W6–W8. Add a goal queue, approval inbox, Library, proposal editor, cost ledger and event history. Walk a synthetic launch through independent QA, rejection, revision, approval and archive. Test duplicate deliveries, stale decisions, malformed outputs, over-budget jobs, offline recovery, pause and restore before a live pilot.
+- Show a gold request for a human, red for an explicit block, amber for review, green for work and blue for idle. Provide text equivalents. Only active locations should show work lights after dark. Keep clock and weather controls available. Link weather to measured incidents, stalled queues and outcomes only when those data exist. Unknown cost or activity stays unknown.
+- Retain the current roads and venue IDs first. Add mail and meeting rooms, a Library, vault, customer street, tram between station and airport, owner ferry, news desk and construction stages for new projects. Mark actual task transfers on connected routes. Drive workload traffic, building effects, alerts and celebrations from recorded events. Separate local idle animation from the work feed.
+- Add area filters, profiles and histories, team pairings, measured quality and cost comparisons, smooth camera transitions, regional ambience and muted alerts. Use opt-in sound and honor reduced motion. Verify the feedback when events stop or a session goes offline.
+- W9–W12. Pilot one small department at a time. Review practical savings, error rates, provider costs and approval records before expanding. Simulated customers, earnings and approvals never become live business facts.
