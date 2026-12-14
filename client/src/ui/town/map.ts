@@ -58,6 +58,7 @@ import { dispatch, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
+import { wayfinder } from './wayfinder';
 import { tr } from '../../../../shared/i18n';
 
 export const landmarks = () =>
@@ -472,7 +473,9 @@ export function cityMap(
   control('−', () => magnify(1 / 1.5)).setAttribute('aria-label', tr('Afastar (−)'));
   control('+', () => magnify(1.5)).setAttribute('aria-label', tr('Aproximar (+)'));
   control(tr('Visão geral'), overview);
+  let browsing = false;
   function focusAt(x: number, y: number) {
+    browsing = false;
     cancelWheel();
     follow.value = '';
     cx = x;
@@ -783,6 +786,7 @@ export function cityMap(
     const a = me.route[0] ?? me.x,
       b = me.route[1] ?? me.y;
     const path = directions(a, b, p.x * 8, p.y * 8);
+    browsing = false;
     me.route = [a, b, ...path];
     if (path.length) {
       ctx.citySound?.('waypoint');
@@ -856,7 +860,7 @@ export function cityMap(
     true,
   );
   const key = (e: KeyboardEvent) => {
-    if (map.hidden || e.target instanceof HTMLSelectElement) return;
+    if (map.hidden || e.target instanceof HTMLSelectElement || (e.target instanceof Node && tools.contains(e.target))) return;
     const delta: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
@@ -1020,6 +1024,19 @@ export function cityMap(
     const area = districts[id] ?? { x, y: y - h / (2 * pitch) + 10, w: w + 120, h: h + 104 };
     frameDestination(area, 48, 3.8);
   }
+  const finder = classic ? undefined : wayfinder(
+    tools, { x: -left, y: -top, w: extentW, h: extentH }, bay.lanes, lots, namesBySite, follow,
+    id => {
+      touring = false;
+      tour?.setAttribute('aria-pressed', 'false');
+      follow.value = '';
+      browsing = true;
+      showDistrict(id);
+      finder?.remember(id);
+      tools.hidePopover();
+    },
+  );
+  if (finder) buttons.forEach(b => b.addEventListener('click', () => finder.remember(b.dataset.place!)));
   function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
     const spot = chooseBench(seats, reserved, seat, (p.seed + p.visits) >>> 0);
@@ -1936,6 +1953,10 @@ export function cityMap(
     dialogue.paint(captions, scale * labelScale);
     c.restore();
     if (rosterChanged) camera();
+    if (finder && tools.matches(':popover-open')) finder.update(
+      { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
+      ambient.hour, climate.selectedOptions[0]?.text ?? '', visible, origin, rosterChanged,
+    );
     const tracked = crowd.get(follow.value);
     if (tracked && zoom > 1 && !touring) {
       const site =
@@ -1954,7 +1975,7 @@ export function cityMap(
         cy += (ty - cy) * blend;
         camera();
       }
-    } else if (me.walk && zoom > 1 && !touring) {
+    } else if (!browsing && me.walk && zoom > 1 && !touring) {
       const blend = 1 - Math.exp(-9 * dt);
       cx += (me.x - cx) * blend;
       cy += (me.y - cy) * blend;

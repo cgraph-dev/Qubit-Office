@@ -940,3 +940,42 @@ dialog.town-character {
 .town-relics > div { padding: 0 9px 8px; overflow-wrap: anywhere; }
 .town-relics > canvas:not([hidden]) { display: block; margin: 0 auto; }
 .town-relics > button[hidden] { display: none; }
+
+.town-tools .town-finder {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  color: #ffe193;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.town-tools .town-finder canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.town-finder input {
+  min-width: 0;
+  padding: 7px;
+  background: #171328;
+  border: 1px solid #ae92cb;
+  color: #fff;
+}
+.town-finder div:not(:first-child) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.town-finder div:empty { display: none }
+.town-finder button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

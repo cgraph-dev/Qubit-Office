@@ -1,0 +1,141 @@
+import { tr } from '../../../../shared/i18n';
+import { shoreline, river } from './geography';
+
+type Point = { x: number; y: number };
+type View = Point & { w: number; h: number };
+
+// Camera-only navigation. The search results never dispatch a walking or entry event.
+export function wayfinder(
+  tools: HTMLElement, bounds: View, roads: readonly string[],
+  lots: Record<string, number[]>, names: Map<string, string>,
+  follow: HTMLSelectElement, jump: (site: string) => void,
+) {
+  const box = document.createElement('div');
+  box.className = 'town-finder';
+  const info = document.createElement('div');
+  const chart = document.createElement('canvas');
+  chart.setAttribute('aria-hidden', 'true');
+  chart.width = 600;
+  chart.height = Math.round(chart.width * bounds.h / bounds.w);
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.placeholder = tr('Buscar lugar ou agente');
+  input.setAttribute('aria-label', input.placeholder);
+  const results = document.createElement('div');
+  const recent = document.createElement('div');
+  box.append(info, chart, input, results, recent);
+  tools.prepend(box);
+  const remember = (id: string) => {
+    if (!names.has(id)) return;
+    for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
+    const button = choice(names.get(id)!, () => jump(id));
+    button.dataset.recent = id;
+    recent.prepend(button);
+    if (recent.childElementCount > 3) recent.lastElementChild!.remove();
+  };
+  function choice(name: string, select: () => void) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.onclick = select;
+    return b;
+  }
+  const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function search() {
+    results.replaceChildren();
+    const query = normalize(input.value.trim());
+    if (!query) return;
+    for (const opt of Array.from(follow.options)) {
+      if (!opt.value || !normalize(opt.text).includes(query)) continue;
+      results.append(choice(tr('Seguir') + ' · ' + opt.text, () => {
+        if (!opt.isConnected) return search();
+        follow.value = opt.value;
+        follow.dispatchEvent(new Event('change'));
+        tools.hidePopover();
+      }));
+    }
+    for (const [site, name] of names) {
+      if (normalize(name).includes(query)) results.append(choice(name, () => jump(site)));
+    }
+    if (!results.childElementCount) results.textContent = tr('Nenhum resultado no mapa');
+  }
+  input.oninput = search;
+  input.onkeydown = e => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      results.querySelector('button')?.click();
+    }
+  };
+  const k = chart.width / bounds.w;
+  const px = (x: number) => (x - bounds.x) * k;
+  const py = (y: number) => (y - bounds.y) * k;
+  const sites = Array.from(names.keys());
+  function closest(x: number, y: number) {
+    let best = '', distance = Infinity;
+    for (const id of sites) {
+      const [a,b,,h] = lots[id];
+      const d = (a-x)**2 + (b-h/2-y)**2;
+      if (d < distance) { distance = d; best = id; }
+    }
+    return best;
+  }
+  chart.onclick = e => {
+    const r = chart.getBoundingClientRect();
+    jump(closest(bounds.x + (e.clientX-r.left)*bounds.w/r.width,
+      bounds.y + (e.clientY-r.top)*bounds.h/r.height));
+  };
+  const base = chart.cloneNode() as HTMLCanvasElement;
+  let ready = false;
+  function paint() {
+    const c = base.getContext('2d')!;
+    c.fillStyle = '#11324b';
+    c.fillRect(0,0,base.width,base.height);
+    c.setTransform(k*2,0,0,k*2,px(0),py(0));
+    c.fillStyle = '#285a53';
+    c.fill(new Path2D(shoreline));
+    c.strokeStyle = '#11324b';
+    c.lineWidth = 28;
+    c.stroke(new Path2D(river));
+    c.strokeStyle = '#91b2b5';
+    c.lineWidth = 10;
+    for (const lane of roads) c.stroke(new Path2D(lane));
+    c.resetTransform();
+    for (const id of sites) {
+      const [x,y,w,h] = lots[id];
+      c.fillStyle = id === 'tower' ? '#ffd360' : '#baabce';
+      c.fillRect(px(x-w/2),py(y-h),w*k,h*k);
+    }
+    ready = true;
+  }
+  let next = 0;
+  tools.addEventListener('toggle', () => {
+    next = 0;
+    input.value = '';
+    search();
+  });
+  function update(view: View, hour: number, weather: string, people: Map<string, Point>, me: Point, changed: boolean) {
+    if (!tools.matches(':popover-open')) return;
+    if (changed) search();
+    const now = performance.now();
+    if (now < next) return;
+    next = now + 100;
+    if (!ready) paint();
+    const c = chart.getContext('2d')!;
+    c.drawImage(base,0,0);
+    function dot(p: Point, color: string) {
+      c.beginPath();
+      c.arc(px(p.x),py(p.y),4,0,Math.PI*2);
+      c.fillStyle = color;
+      c.fill();
+    }
+    for (const [id,p] of people) dot(p, id === follow.value ? '#ff7eba' : '#73ffff');
+    dot(me, '#ffe25a');
+    c.strokeStyle = '#fff';
+    c.lineWidth = 3;
+    c.strokeRect(px(view.x-view.w/2),py(view.y-view.h/2),view.w*k,view.h*k);
+    const time = [Math.floor(hour), Math.floor(hour*60)%60].map(n => String(n).padStart(2,'0')).join(':');
+    const text = time + ' · ' + weather + ' · ' + (view.w >= bounds.w ? tr('Visão geral') : names.get(closest(view.x,view.y)));
+    if (info.textContent !== text) info.textContent = text;
+  }
+  return { remember, update };
+}

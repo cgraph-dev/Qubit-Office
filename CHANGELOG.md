@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O mapa principal ganhou um minimapa nos ajustes, com enquadramento, clima, hora e busca de lugares e agentes. A consulta guarda os três últimos destinos nesta visita.
 - Nas entradas recuadas, o agente só começa a descer a escada quando a passagem está livre. A porta fica reservada durante os passos.
 - Os ajustes do mapa principal permitem pausar os passeios ou manter agentes específicos na sede. As escolhas duram até recarregar a página e ficam separadas na demonstração.
 - Ao voltar ao escritório, o mapa principal deixa os passeios em andamento terminarem e conduz os visitantes à sede. Reabrir o mapa durante a volta preserva as pessoas e a câmera.
