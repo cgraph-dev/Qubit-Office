@@ -22,7 +22,7 @@ it('cycles through every address with idle draws alone, deferring busy gates', (
   expect(seen.size).toBe(0);
 });
 
-it('fits every local cue into the actual visit even with its view closed', () => {
+it('finishes each local cue across visits of the actual duration, even with its view closed', () => {
   const dedicated = new Set<string>([...outdoors, 'court', 'football', 'pingpong']);
   const catalog = repertoire();
   for (const site of new Set(catalog.map((row) => row[0]))) {
@@ -34,7 +34,11 @@ it('fits every local cue into the actual visit even with its view closed', () =>
         ? visitLength(site)
         : 24;
     const drawn = new Set<number>();
-    for (let i = 0; i < duration; i += 0.1) drawn.add(sceneAt(i, count, duration).index);
+    for (let visit = 0; visit < count; visit++)
+      for (let i = 0; i < duration; i += 0.1) {
+        const phase = sceneAt(i, count, duration, visit);
+        if (phase.elapsed > 7.5) drawn.add(phase.index);
+      }
     expect(drawn.size, site).toBe(count);
   }
   expect([1, 7, 13, 20, 25].map((t) => beachAt(t, 7).action)).toEqual([

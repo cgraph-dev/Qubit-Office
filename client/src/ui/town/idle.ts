@@ -39,9 +39,18 @@ export function nextAddress(sites: string[], seen: Set<string>, busy: Set<string
 }
 
 // Simulation seconds since arrival, independent of which pane is visible.
-export function sceneAt(age: number, count: number, duration: number) {
-  const span = Math.min(9, duration / Math.max(1, count));
-  return { index: Math.floor(age / span) % Math.max(1, count), elapsed: age % span };
+export function sceneAt(age: number, count: number, duration: number, visit = 0) {
+  // A full routine needs an approach, an exchange and a walk back. A short
+  // stop carries the next routine over to the next visit instead of cutting
+  // the exchange off mid-sentence. Divide longer visits without a partial lap.
+  const length = Math.max(1, duration);
+  const slots = Math.max(1, Math.floor(length / 8));
+  const progress = Math.max(0, Math.min(1, age / length)) * slots;
+  const slot = Math.min(slots - 1, Math.floor(progress));
+  return {
+    index: (slot + visit) % Math.max(1, count),
+    elapsed: (progress - slot) * 8,
+  };
 }
 export const beachDuration = 30;
 export function beachAt(age: number, seed: number) {

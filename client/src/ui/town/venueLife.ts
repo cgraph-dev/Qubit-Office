@@ -21,5 +21,5 @@ export function venueSequence(
   visit: number,
 ) {
   if (!count || (dedicated && visit % 2 === 0)) return { index: -1, elapsed: age };
-  return sceneAt(age, count, duration);
+  return sceneAt(age, count, duration, dedicated ? Math.floor(visit / 2) : visit);
 }

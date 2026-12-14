@@ -28,7 +28,7 @@ it('keeps dedicated tours intact and reaches each venue routine automatically ac
   for (const site of new Set(catalog.map((row) => row[0]))) {
     const choices = catalog.filter((row) => row[0] === site);
     const dedicated = site === 'football' || stops.some((s) => s === site);
-    for (const visit of [0, 1])
+    for (let visit = 0; visit < choices.length * 2; visit++)
       for (let age = 0; age < 24; age += 0.25) {
         const phase = venueSequence(age, 24, dedicated, choices.length, visit);
         if (dedicated && !visit) expect(phase).toEqual({ index: -1, elapsed: age });
@@ -36,4 +36,11 @@ it('keeps dedicated tours intact and reaches each venue routine automatically ac
       }
   }
   expect(seen.size).toEqual(catalog.length);
+});
+
+it('gives short visits a complete action and rotates it after the dedicated tour', () => {
+  expect(venueSequence(3, 6, true, 2, 1)).toEqual({ index: 0, elapsed: 4 });
+  expect(venueSequence(6, 6, true, 2, 1)).toEqual({ index: 0, elapsed: 8 });
+  expect(venueSequence(3, 6, true, 2, 2)).toEqual({ index: -1, elapsed: 3 });
+  expect(venueSequence(3, 6, true, 2, 3)).toEqual({ index: 1, elapsed: 4 });
 });
