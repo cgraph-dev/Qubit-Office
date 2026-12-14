@@ -6,8 +6,8 @@ Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
-| [Regions](REGIONS.md) | 6 of 7 | Observe an actual return to work during a visit. The outdoor crowd findings are recorded in the regional review. |
-| [Business](BUSINESS.md) | 3 of 12 | W4–W12 cover durable operations beyond the local rooms |
+| [Regions](REGIONS.md) | 6 of 7 | Review special lots, crowd behavior and frame times. Live interruption evidence is also pending. |
+| [Business](BUSINESS.md) | 3 of 12 | W4–W12 cover durable operations. See [owner brief coverage](BUSINESS.md#owner-brief-coverage) for `docs/de facut.txt` in Qubit and its ten districts |
 | [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
 | [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
 

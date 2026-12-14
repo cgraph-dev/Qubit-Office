@@ -140,3 +140,41 @@ Before activation, complete every charter with business, mission, inputs, output
 4. Save the reviewed example and lessons. Check the evening report and the weekly cost summary before proposing a limited live trial. Record missing panels as open work.
 
 Use the current map for the pilot. Establish department names, zone filters and signal labels before changing roads. Test the Airport–City Hall–Harbor corridor, plaza ring, west and coastal paths and owner crossing before considering any relocation.
+
+## Owner brief coverage
+
+Source in the sibling Qubit checkout is `docs/de facut.txt` at `fc7c477d8`. These references map requirements to existing checks. They do not award extra credit for restating an idea. Use the same records for the city and the internal Office panels. Keep business execution deferred during regional design.
+
+| Brief lines | Work to verify | Existing checks |
+| --- | --- | --- |
+| 1–24 | City Hall goals, costs and approvals, mail, meeting hall, Library, vault, customer street, airport tram, owner ferry, news desk and construction stages. Open the corresponding record from each location. | F1, F3, F6, E4–E5, W5–W8 |
+| 25–51 | Profile history, relationships, events, quality and cost rankings, blocked and department filters. Match gestures, travel, courier and work signals to the same agent or transfer. | C4, D1–D5, R16, W4–W8 |
+| 52–90 | Status lights and approval hand first. Test night windows, weather, event effects, camera and optional muted audio with real, idle and missing data. Ambient wildlife and weather previews do not report work. | I2, I5–I7, W6–W8 |
+| 91–171 | Separate shared platform roles from departments per business. Check template selection, charter, reporting line, budget, brief and access boundaries. | W3–W5, W9–W11 |
+| 172–212 | Walk the ten starter roles through proposal, approval, handoff, review, revision, report and archive. Use the fictional pilot above. | W4–W8 |
+| 213–287 | Check the ten zones and street routes below before moving lots. | M4–M8, K01–K23 |
+| 288–305 | First week starts with charters and brief, then synthetic goal, approval caps, QA and independent review. Require explicit permission before any real pilot. End with cost review, concurrency limits and archived lessons. | W4–W12 |
+
+### District review in map order
+
+Keep existing entrances and saved IDs first. Use a department overlay independent of the four regional art styles. The following assignments are proposed, pending review.
+
+| Zone | Role and location |
+| --- | --- |
+| Government and finance | Central City Hall, Exchange, Bank and Hospital for planning, finance and QA |
+| Security | Police and Base for reviews, Prison for paused work and Dungeon for independent checks |
+| Product | Western Garage, Harbor, Arcade and Iron Borough for development, delivery and prototypes |
+| Media | Eastern Studio, Cinema and Neon Alley for media, western Central Station for distribution |
+| Customers | Airport for inbound leads, Restaurant and Marina for support and partners |
+| Research | Northern cave, castle and cemetery for experiments and archives |
+| Data | Farm and Gardens for collection and content pipelines |
+| Learning | School and Library for training, Homes for profiles and memory, Suburbs for community |
+| Leisure | Park, Woods, Pool, Zoo, Beach and table tennis for idle visits and conversations |
+| Owner | Southeast island for goals and approvals. Crossing the bridge never grants approval. |
+
+Review in this order before closing the corresponding parent checks.
+
+1. Assign roles, consolidate the two zoo entrances under one label and distinguish Homes from Suburbs. Check department-first labels, agent names, queue counts and status text at street zoom.
+2. Test a zone legend and filter with subtle ground tints. Use gold for government, red for security, blue for product, purple for media, green for data and grey for leisure. Keep status readable independently of color.
+3. Trace Airport–City Hall–Harbor, the plaza ring, western dead ends, island connection, southern coastal road and east block widths. Check pedestrian leisure paths independently of vehicle lanes.
+4. Only consider relocating Exchange, Prison or Base if the route review demonstrates a problem. Recheck crossings, saved destinations and clearance after any move.
