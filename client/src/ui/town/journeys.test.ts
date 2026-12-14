@@ -4,6 +4,7 @@ import { excursion } from './excursions';
 import {
   journeyPhase,
   planRide,
+  connectedWalk, reachableRide,
   timetable,
   lines,
   platform,
@@ -65,4 +66,21 @@ it('returns from a campsite, zoo fence and check-in to the same grid entrance', 
     expect(excursion(id, 4, 5)?.pose).not.toBe('walk');
     expect(excursion(id, 9, 0)).toMatchObject({ x: 0, y: 0, pose: 'walk' });
   }
+});
+
+it('distinguishes a valid zero-length walk from a cut-off or partial route', () => {
+  expect(connectedWalk(() => [], 8, 8, 8, 8)).toEqual([]);
+  expect(connectedWalk(() => [], 8, 8, 24, 8)).toBeUndefined();
+  expect(connectedWalk(() => [16,8], 8, 8, 24, 8)).toBeUndefined();
+});
+
+it('needs a connected walk at both ends of a ride and can choose another stop', () => {
+  const [x,y] = lots.tower;
+  const nearest = platform(planRide(x,y,'bus',3));
+  expect(reachableRide(x,y,'bus',3,lots,() => [])).toBeUndefined();
+  const fallback = reachableRide(x,y,'bus',3,lots,(a,b,u,v) =>
+    u === nearest[0] && v === nearest[1] ? [] : directions(a,b,u,v));
+  expect(fallback).toBeDefined();
+  expect(platform(fallback!.plan)).not.toEqual(nearest);
+  expect(fallback!.route.slice(-2)).toEqual(platform(fallback!.plan));
 });

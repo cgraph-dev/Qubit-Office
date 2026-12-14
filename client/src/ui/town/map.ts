@@ -46,7 +46,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { journeyPhase, planRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
+import { connectedWalk, journeyPhase, reachableRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -793,8 +793,8 @@ export function cityMap(
     const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), radius);
     if (!stop) return;
     const a = p.route[0] ?? p.x, b = p.route[1] ?? p.y;
-    const path = directions(a, b, stop.x * 8, stop.y * 8);
-    if (!path.length && (a !== stop.x * 8 || b !== stop.y * 8)) return;
+    const path = connectedWalk(directions, a, b, stop.x * 8, stop.y * 8);
+    if (!path) return;
     return p.route.length ? [a, b, ...path] : path;
   }
   function go(x: number, y: number, reservation?: Reservation) {
@@ -1126,7 +1126,11 @@ export function cityMap(
     const [action, value] = p.pending.split('/');
     p.pending = '';
     const service = services.find((kind) => kind === value);
-    const plan = action === 'agent' && service ? planRide(p.x, p.y, service, p.seed + p.rides++) : undefined;
+    const ax = p.route[0] ?? p.x, ay = p.route[1] ?? p.y;
+    const ride = action === 'agent' && service && !classic
+      ? reachableRide(ax, ay, service, p.seed + p.rides++, lots, directions) : undefined;
+    if (service && !ride) return;
+    const plan = ride?.plan;
     const target = plan?.destination ?? value;
     const seats = value === 'ridge' ? ridgeBenches : value === 'birds' ? birdSeats : undefined;
     if (value === 'sit' || seats) {
@@ -1137,11 +1141,9 @@ export function cityMap(
       return;
     }
     if (!lots[target]) return;
-    const [x, y] = plan ? platform(plan) : lots[target];
-    const ax = p.route[0] ?? p.x,
-      ay = p.route[1] ?? p.y;
-    const route = directions(ax, ay, x, y);
-    if (!route.length && (ax !== x || ay !== y)) return;
+    const [x, y] = lots[target];
+    const route = ride?.route ?? connectedWalk(directions, ax, ay, x, y);
+    if (!route) return;
     p.reservation = undefined;
     p.seated = false;
     p.route = [ax, ay, ...route];
@@ -1375,8 +1377,10 @@ export function cityMap(
       } else if (phase === 'arrived') {
         [p.x, p.y] = platform(j, true);
         const [tx, ty] = lots[j.destination];
-        p.route = directions(p.x, p.y, tx, ty);
-        p.destination = j.destination;
+        const path = connectedWalk(directions, p.x, p.y, tx, ty);
+        p.route = path ?? [];
+        p.destination = path ? j.destination : '';
+        if (!path) p.pause = clock + 1;
         rides.passengers.delete(id);
       }
     }
@@ -1721,25 +1725,27 @@ export function cityMap(
           booked.add('market');
           p.visits++;
         } else if (!classic && index >= 0 && p.visits % 3 === 2) {
-          const j = planRide(p.x, p.y, services[((p.seed >>> 0) + p.rides) % services.length], p.seed + p.rides++);
-          rides.passengers.set(id, j);
-          p.route = directions(p.x, p.y, ...platform(j));
+          const service = services[((p.seed >>> 0) + p.rides) % services.length];
+          const ride = reachableRide(p.x, p.y, service, p.seed + p.rides++, lots, directions);
+          if (ride) rides.passengers.set(id, ride.plan);
+          p.route = ride?.route ?? [];
           p.destination = '';
           p.visits++;
-          p.pause = clock;
+          p.pause = clock + (ride ? 0 : 1);
         } else {
           const target = index < 0
             ? neighbors[((p.seed + Math.floor(clock * 3)) >>> 0) % neighbors.length][0]
             : first && (pair || !booked.has(outing)) ? outing : nextAddress(destinations, seen, booked, Math.random);
           const [x, y] = lots[target];
-          if (index >= 0) {
+          const route = connectedWalk(directions, p.x, p.y, x, y);
+          if (route && index >= 0) {
             seen.add(target);
             memory.set(id, seen);
             booked.add(target);
           }
           p.visits++;
-          p.route = directions(p.x, p.y, x, y);
-          p.destination = p.route.length && target !== 'tower' ? target : '';
+          p.route = route ?? [];
+          p.destination = route && target !== 'tower' ? target : '';
           p.pause =
             clock +
             p.route.length * 0.12 +

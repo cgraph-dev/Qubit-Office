@@ -90,12 +90,18 @@ export function timetable(line: number) {
   return schedules.get(line)!;
 }
 
+function nearbyStops(x: number, y: number) {
+  return lines.flatMap(({stops}, line) => stops.map(([u, v], from) => ({
+    line, from, distance: Math.hypot(x - u * 2, y - v * 2),
+  }))).sort((a,b) => a.distance - b.distance);
+}
+
 export function planRide(x: number, y: number, service: Service, seed: number): Journey {
-  let line = 0, from = 0, nearest = Infinity;
-  lines.forEach(({ stops }, i) => stops.forEach(([a, b], j) => {
-    const distance = Math.hypot(x - a * 2, y - b * 2);
-    if (distance < nearest) { nearest = distance; line = i; from = j; }
-  }));
+  const {line, from} = nearbyStops(x,y)[0];
+  return fromStop(line, from, service, seed);
+}
+
+function fromStop(line: number, from: number, service: Service, seed: number): Journey {
   const { calls } = timetable(line);
   const start = calls.findIndex((call) => call.stop === from);
   const to = calls[(start + 1 + (seed >>> 0) % Math.min(3, calls.length - 1)) % calls.length].stop;
@@ -105,6 +111,35 @@ export function platform(j: Journey, arrival = false) {
   const [x, y] = lines[j.line].stops[arrival ? j.to : j.from];
   return [2 * x, 2 * y] as const;
 }
+type Directions = (x: number, y: number, tx: number, ty: number) => number[];
+
+// An empty path means success only at the requested endpoint. A partial
+// route must never put someone on a vehicle or inside a remote building.
+export function connectedWalk(find: Directions, x: number, y: number, tx: number, ty: number) {
+  if (x === tx && y === ty) return [];
+  const path = find(x, y, tx, ty);
+  return path.at(-2) === tx && path.at(-1) === ty ? path : undefined;
+}
+
+export function reachableRide(
+  x: number, y: number, service: Service, seed: number,
+  lots: Record<string, readonly number[]>, find: Directions,
+) {
+  // A platform across a river can look closer than the one on this bank.
+  // Compare walking distance and stop as soon as the lower bound loses.
+  let best: { plan: Journey; route: number[] } | undefined;
+  for (const { line, from, distance } of nearbyStops(x, y).slice(0, 4)) {
+    if (best && distance >= best.route.length * 8) break;
+    const plan = fromStop(line, from, service, seed);
+    const route = connectedWalk(find, x, y, ...platform(plan));
+    if (!route || (best && route.length >= best.route.length)) continue;
+    const door = lots[plan.destination];
+    if (!door || !connectedWalk(find, ...platform(plan, true), door[0], door[1])) continue;
+    best = { plan, route };
+  }
+  return best;
+}
+
 export function reserveDeparture(j: Journey, now: number, others: Iterable<Journey>) {
   const { calls, interval, count, period } = timetable(j.line);
   const start = calls.find(c => c.stop === j.from)!.departure;
