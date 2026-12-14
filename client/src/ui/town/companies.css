@@ -187,3 +187,31 @@ dialog.town-companies {
     font-size: 13px;
   }
 }
+.town-companies header strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.town-companies.company-access {
+  width: min(460px, 94vw);
+}
+.company-access section {
+  margin: 14px;
+}
+.company-access section > label[hidden], .company-access [role='alert']:empty {
+  display: none;
+}
+.company-access section > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.company-access section > div button {
+  flex: 1 1 auto;
+}
+.company-access small {
+  color: #d7cce3;
+  font-size: 13px;
+}
+.company-access [role='alert'] {
+  color: #ffb098;
+}

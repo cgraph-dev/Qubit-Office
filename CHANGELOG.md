@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Em Empresas, entre com uma conta local para separar planos. As empresas anteriores continuam na área compartilhada. Fechar o editor encerra o acesso da aba.
 - Em Prefeitura → Central de operações → Empresas, salve planos por departamento no servidor local, compare notas antes de copiá-las e restaure um arquivo como nova empresa.
 - A Prefeitura ganhou uma central de operações com nove departamentos, planos locais, tarefas, pedidos e custos informados. As luzes dos prédios seguem as sessões atribuídas. As despesas de demonstração ficam separadas das reais.
 - Os prédios centrais ganharam pátios com canteiros, bancos e caminhos entre a calçada e a entrada.

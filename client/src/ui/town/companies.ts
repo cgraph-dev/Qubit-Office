@@ -13,7 +13,7 @@ import { h } from '../dom';
 import type { Rooms } from './desks';
 import './companies.css';
 
-const endpoint = '/api/companies';
+import { businessConnection, chooseBusinessArea } from './business-access';
 const button = (text: string, click: () => void) => h('button', { type: 'button', text, on: { click } });
 const field = (label: string, control: HTMLElement) => h('label', {}, h('span', { text: label }), control);
 const line = (key: string, max: number) =>
@@ -22,7 +22,18 @@ const area = (key: string, max: number, rows: number) =>
   h('textarea', { attrs: { name: key, maxlength: max, rows } });
 
 export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams: Map<string, string>) {
-  const title = tr('Empresas');
+  chooseBusinessArea((access) => editCompanies(rooms, locations, teams, businessConnection(access)));
+}
+
+function editCompanies(
+  rooms: Rooms,
+  locations: Map<string, string>,
+  teams: Map<string, string>,
+  connection: ReturnType<typeof businessConnection>,
+) {
+  const { request, account } = connection;
+  const title = account ? tr('Empresas de {0}', [account]) : tr('Área compartilhada');
+  const expired = tr('Sessão encerrada. Exporte o rascunho e abra a conta novamente.');
   const dialog = h('dialog', { class: 'town-companies', attrs: { 'aria-label': title } });
   const status = h('span', { role: 'status' });
   const list = h('select', { attrs: { 'aria-label': title } });
@@ -43,7 +54,7 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
   const save = h('button', { type: 'submit', text: tr('Salvar') });
   const restore = button(tr('Restaurar cópia'), () => picker.click());
   const download = button(tr('Exportar'), exportFile);
-  const close = button(tr('Fechar'), () => {
+  const close = button(account ? tr('Sair da conta') : tr('Fechar'), () => {
     if (!busy && discard()) dialog.close();
   });
   const reload = button(tr('Recarregar'), () => load(current?.id ?? ''));
@@ -175,16 +186,6 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
       list.add(new Option(c.name + ' · ' + c.workspace + ' · ' + c.id.slice(0, 6), c.id));
     list.value = current?.id ?? '';
   }
-  async function request(path: string, init?: RequestInit) {
-    const res = await fetch(endpoint + path, {
-      ...init,
-      credentials: 'same-origin',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) throw Error(String(res.status));
-    return res.json();
-  }
   async function load(id: string) {
     list.value = current?.id ?? '';
     if (busy || !discard()) return;
@@ -196,8 +197,9 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
       for (const row of data) options.set(row.id, row);
       updateList();
       display(saved ? parseCompany(saved)! : blankCompany(), saved);
-    } catch {
-      status.textContent = tr('Não foi possível carregar as empresas.');
+    } catch (e) {
+      status.textContent =
+        e instanceof Error && e.message === '401' ? expired : tr('Não foi possível carregar as empresas.');
     } finally {
       pending(false);
     }
@@ -224,9 +226,11 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
       status.textContent = tr('Salvo no servidor · versão {0}', [saved.revision]);
     } catch (e) {
       status.textContent =
-        e instanceof Error && e.message === '409'
-          ? tr('Outra aba salvou alterações. Exporte o rascunho antes de recarregar.')
-          : tr('Gravação não confirmada. Confira a lista antes de tentar novamente.');
+        e instanceof Error && e.message === '401'
+          ? expired
+          : e instanceof Error && e.message === '409'
+            ? tr('Outra aba salvou alterações. Exporte o rascunho antes de recarregar.')
+            : tr('Gravação não confirmada. Confira a lista antes de tentar novamente.');
     } finally {
       pending(false);
     }
@@ -286,7 +290,9 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
     h('header', {}, h('strong', { text: title }), close),
     h('div', { class: 'company-tools' }, list, reload, download, restore, picker),
     h('p', {
-      text: tr('Quem usa este servidor local pode ver e editar os planos. Salvar não inicia tarefas.'),
+      text: account
+        ? tr('Planos desta conta. As notas locais vêm deste navegador. Salvar não inicia tarefas.')
+        : tr('Quem usa este servidor local pode ver e editar os planos. Salvar não inicia tarefas.'),
     }),
     form,
   );
@@ -294,7 +300,10 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
   dialog.oncancel = (e) => {
     if (busy || !discard()) e.preventDefault();
   };
-  dialog.onclose = () => dialog.remove();
+  dialog.onclose = () => {
+    connection.close();
+    dialog.remove();
+  };
   display(draft);
   document.body.append(dialog);
   dialog.showModal();

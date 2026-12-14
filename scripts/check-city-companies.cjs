@@ -45,7 +45,7 @@ const { setTimeout: pause } = require('node:timers/promises');
     server.kill();
     await exit;
   }
-  async function open() {
+  async function open(account, register = false) {
     p = await browser.newPage({
       viewport: { width: 1280, height: 840 },
       locale: 'en-US',
@@ -68,7 +68,23 @@ const { setTimeout: pause } = require('node:timers/promises');
     await p.goto(base + '/?city=1&lang=en');
     await p.locator('.town-destinations').selectOption('hall');
     await p.locator('[data-mission]').click();
+    return enter(account, register);
+  }
+  async function enter(account, register) {
     await p.locator('[data-companies]').click();
+    const area = p.locator('dialog.company-access');
+    await area.waitFor();
+    assert.ok(await area.evaluate((d) => d.scrollWidth <= d.clientWidth));
+    if (account) {
+      if (register) await area.getByText('Create local account').click();
+      if (register && process.env.CITY_SHEET)
+        await area.screenshot({ path: process.env.CITY_SHEET + '-account.png' });
+      const password = 'Synthetic test only ' + account;
+      await area.locator('[name=user]').fill(account);
+      await area.locator('[name=password]').fill(password);
+      if (register) await area.locator('[name=repeat]').fill(password);
+      await area.locator('[type=submit]').click();
+    } else await area.getByText('Open shared area').click();
     const panel = p.locator('dialog.town-companies');
     await panel.locator('fieldset:not([disabled])').waitFor();
     return panel;
@@ -156,6 +172,36 @@ const { setTimeout: pause } = require('node:timers/promises');
     await panel.locator('[role=status]').filter({ hasText: 'Another tab' }).waitFor();
     assert.equal(await field('goal').inputValue(), 'Local change');
     assert.equal((await (await fetch(url)).json()).goal, 'Changed elsewhere');
+    p.once('dialog', (d) => d.accept());
+    await press('Close');
+    panel = await enter('north', true);
+    assert.equal(await list().locator('option').count(), 1);
+    await panel.locator('input[type=file]').setInputFiles(backup);
+    await panel.locator('[role=status]').filter({ hasText: 'new business' }).waitFor();
+    const restored = await submit();
+    assert.ok(restored && restored !== north);
+    assert.ok(await panel.evaluate((d) => d.scrollWidth <= d.clientWidth));
+    await press('Sign out');
+    panel = await enter('south', true);
+    assert.equal(await list().locator('option').count(), 1);
+    assert.equal(await field('plan').inputValue(), '');
+    await create('North');
+    await field('plan').fill('Different team');
+    await submit();
+    await press('Sign out');
+    await p.close();
+    await stop();
+    await start();
+    panel = await open('north');
+    assert.equal(await list().locator('option').count(), 2);
+    await list().selectOption(restored);
+    await panel.locator('fieldset:not([disabled])').waitFor();
+    assert.equal(await field('plan').inputValue(), 'North storyboard\n\nReview subtitles');
+    if (process.env.CITY_SHEET) await panel.screenshot({ path: process.env.CITY_SHEET + '-private.png' });
+    await press('Sign out');
+    panel = await enter();
+    assert.equal(await list().locator('option').count(), 4);
+    console.log('Private accounts, sign out, backup transfer and restart passed.');
     assert.deepEqual(errors, []);
     console.log(
       'Two companies, overlapping workspaces, note preview, restart, backup copy, mobile and stale save passed.',
