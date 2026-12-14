@@ -22,7 +22,7 @@ import { zooWest } from './zoo';
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
 import { iconButton } from '../dom';
-import { arrivalSlots, freeArrival } from './arrivals';
+import { arrivalSlots, exitAvailable, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
 import { rescue } from './rescue';
@@ -709,7 +709,9 @@ export function cityMap(
     return gardenVisit(p.outside, elapsed);
   }
   const activeFeet = new Map<string, { x: number; y: number }>();
-  const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
+  // Keep the observer beside reception, clear of the single-file exit.
+  const sidewalk = classic ? undefined : (arrivals.find(s => s.y === homeY) ?? arrivals[0]);
+  const me = walker(saved?.x ?? sidewalk?.x ?? homeX, saved?.y ?? sidewalk?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
   const visitor = visitorEditor(map, me.seed);
   follow.onchange = () => {
@@ -1163,8 +1165,19 @@ export function cityMap(
         rides.passengers.delete(id);
       }
     const occupied = [me, ...crowd.values(), ...people.values()];
+    const walkOut = !classic && !quiet.checked && !(autoStart && clock < 3);
     for (const a of candidates) {
       if (!accepted.has(a.id) || crowd.has(a.id)) continue;
+      if (walkOut) {
+        if (!exitAvailable(homeX, homeY, clock, me.route.length ? occupied : occupied.slice(1))) break;
+        const entrant = walker(homeX, homeY, a.seed);
+        entrant.outside = 'tower';
+        entrant.exiting = true;
+        entrant.entered = clock;
+        entrant.pause = clock + approachTime('tower');
+        crowd.set(a.id, entrant);
+        break;
+      }
       const site = autoStart && clock < 3 && !quiet.checked ? (circuit[demoArrivals++] ?? '') : '';
       const point = site ? { x: lots[site][0], y: lots[site][1] } : freeArrival(arrivals, occupied);
       if (!point) continue;
@@ -1343,6 +1356,10 @@ export function cityMap(
       }
     }
     for (const p of [...people.values(), ...crowd.values()]) {
+      if (p.exiting && !p.retreat && p.outside) {
+        const aperture = Math.max(0, 1 - (clock - p.entered) * 2.5);
+        openings.set(p.outside, Math.max(aperture, openings.get(p.outside) ?? 0));
+      }
       const door = p.inside;
       if (!door || p.route.length) continue;
       const dt = Math.min(clock - p.entered, p.pause - clock);
@@ -1534,7 +1551,7 @@ export function cityMap(
         const seen = memory.get(id) ?? new Set<string>();
         const first = index >= 0 && !classic && p.visits === 0 && !seen.size;
         const pair =
-          first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < agents.length);
+          first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < accepted.size);
         const outing = pair
           ? pairedOutings[Math.floor(index / 2)]
           : ['garden', 'cafe', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];
@@ -1703,6 +1720,8 @@ export function cityMap(
           : resting ? (chatting ? '' : watching ? tr('Observando pássaros') : tr('Pausa no banco'))
           : p.reservation ? tr('Indo até o banco')
           : p.exiting ? tr('Voltando para a rua')
+          : p.route.length && waiting?.has(p) ? tr('Esperando para atravessar')
+          : p.route.length && queued.has(p) ? tr('Aguardando na fila')
           : outing?.pose === 'drink' ? (outing.held === 'coffee' ? tr('Tomando café') : tr('Bebendo água'))
           : outing?.pose === 'read' ? tr('Lendo')
           : outing?.pose === 'stretch' ? tr('Alongando')
@@ -1821,7 +1840,8 @@ export function cityMap(
   const people = new Map(
     neighbors
       .filter(
-        ([site], i) => demo || i % 2 === 0 || ['port', 'vice', 'redstreet', 'zoo', 'cemetery'].includes(site),
+        ([site], i) => (site !== 'tower' || classic || autoStart) &&
+          (demo || i % 2 === 0 || ['port', 'vice', 'redstreet', 'zoo', 'cemetery'].includes(site)),
       )
       .map(([id, [x, y]], j) => {
         const resident = walker(x, y, j * 7 + 2);

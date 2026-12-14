@@ -28,3 +28,20 @@ export function arrivalSlots(grid: Street, x: number, y: number) {
 export function freeArrival(slots: Position[], occupied: Position[]) {
   return slots.find((p) => occupied.every((a) => Math.hypot(a.x - p.x, a.y - p.y) >= 22));
 }
+
+// The HQ door and the sidewalk are one narrow path. Reserve the entire
+// approach until the previous visitor has cleared its public endpoint.
+export function exitAvailable(
+  x: number, y: number, clock: number,
+  visitors: Iterable<Position & { outside: string; inside: string; pause: number; leaveAt: number; route: number[] }>,
+) {
+  for (const p of visitors) {
+    if (p.outside === 'tower' || (p.inside === 'tower' && p.pause - clock <= 1.6)) return false;
+    if (p.inside || p.outside || p.leaveAt > clock) continue;
+    if (Math.hypot(p.x - x, p.y - y) < 22) return false;
+    // Leave room for the incoming visitor before they reach the gate.
+    if (p.route.length && p.route.length <= 8 && p.route.at(-2) === x && p.route.at(-1) === y)
+      return false;
+  }
+  return true;
+}

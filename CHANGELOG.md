@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na cidade, os agentes saem pela porta da sede um por vez e mostram nos balões quando aguardam na fila ou na faixa de pedestres. A visita guiada mantém os personagens já distribuídos.
 - Na cidade, semáforos indicam quando atravessar. Os carros deixam a faixa livre nas filas e podem desviar pela avenida interna no leste. Quem vai atravessar aguarda a passagem dos ônibus e táxis previstos.
 - Basquete e futebol agora têm partidas de dois contra dois. O mapa e a quadra aberta mostram o mesmo placar, passes, arremessos e rebotes. Os visitantes conversam durante o jogo, descansam no banco e vão ao vestiário. Personagens locais completam os times.
 - A caverna e a masmorra agora têm duas salas interligadas antes da arena. O agente cruza a fonte ou a cripta, passa pela ponte ou pela galeria de geodos e refaz o caminho na volta. Os balões acompanham o percurso.

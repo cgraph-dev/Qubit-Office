@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { arrivalSlots, freeArrival } from './arrivals';
+import { arrivalSlots, exitAvailable, freeArrival } from './arrivals';
 import * as bay from './harbor';
 import * as classic from './streets';
 
@@ -46,3 +46,18 @@ for (const [label, plan, grid] of [
     30000,
   );
 }
+
+it('reserves the HQ exit through the forecourt and releases it on recall', () => {
+  const [x, y] = bay.lots.tower;
+  const guest = { x, y, outside: 'tower', inside: '', route: [] as number[], pause: 1, leaveAt: 0 };
+  const atDoor = () => exitAvailable(x, y, 0, [guest]);
+  expect(atDoor()).toBe(false);
+  guest.outside = '';
+  guest.x += 16;
+  expect(atDoor()).toBe(false);
+  guest.x += 8;
+  expect(atDoor()).toBe(true);
+  guest.route = [x + 16, y, x + 8, y, x, y];
+  expect(atDoor()).toBe(false);
+  expect(exitAvailable(x, y, 0, [])).toBe(true);
+});

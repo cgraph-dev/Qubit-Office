@@ -46,6 +46,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Jogando futebol": "Playing soccer",
   "Visitando {0}": "Visiting {0}",
   "Em viagem · {0}": "Riding · {0}",
+  "Esperando para atravessar": "Waiting to cross",
+  "Aguardando na fila": "Waiting in line",
   "Esperando · {0}": "Waiting · {0}",
   "Observando pássaros": "Watching birds",
   "Indo até o banco": "Walking to a bench",
