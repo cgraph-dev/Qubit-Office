@@ -1,3 +1,4 @@
+import type { Lot } from '../../world/town/catalog';
 import { WalkGrid, FREE } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 
@@ -8,7 +9,7 @@ export const roads = [328, 608];
 export const crossings = [280, 512, 768, 1040, 1344, 1672, 1816, 2128];
 export const bridges = [280, 768, 1000, 1304, 1632, 1888];
 // Centres at the threshold. Width and height bound the clickable silhouette.
-export const lots: Record<string, [number, number, number, number]> = {
+export const lots: Record<string, Lot> = {
   exchange: [1400, 544, 142, 154],
   brokerage: [1544, 544, 128, 134],
   pingpong: [2104, 88, 148, 80],

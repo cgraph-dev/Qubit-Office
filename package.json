@@ -31,6 +31,7 @@
     "demo:timeline": "tsx scripts/demo-timeline.ts",
     "shots:world": "node scripts/world-shots.mjs",
     "build": "npm run build:client && npm run build:server",
+    "prebuild:client": "tsx scripts/check-town-catalog.ts",
     "build:client": "vite build --config vite.config.ts",
     "build:server": "node scripts/build-server.mjs",
     "start": "node dist/server/index.js",

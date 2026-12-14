@@ -1,3 +1,4 @@
+import type { Lane, Lot } from '../../world/town/catalog';
 import { terracePaths } from './residential';
 import { zooAnnex } from './zoo';
 import { eastLots } from './eastLots';
@@ -14,7 +15,7 @@ import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
-import { boardwalks, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
+import { boardwalks, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -24,7 +25,7 @@ import { propSprite } from '../../world/render/props';
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = cityWidth * 2,
   height = cityHeight * 2;
-const doors: Record<string, [number, number, number, number]> = {
+const doors: Record<string, Lot> = {
   tower: [736, 596, 120, 150],
   market: [600, 504, 80, 74],
   hall: [532, 260, 112, 101],
@@ -444,7 +445,12 @@ function track(d: string) {
     return { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
   });
 }
-export const lanes = [...vehicleRoutes, 'M 10 308 H390 Q417 308 417 281 V243', 'M 765 135 H989'];
+export const laneCatalog: Lane[] = [
+  ...vehicleLanes,
+  { id: 'rail-west', path: 'M 10 308 H390 Q417 308 417 281 V243' },
+  { id: 'rail-east', path: 'M 765 135 H989' },
+];
+export const lanes = laneCatalog.map(lane => lane.path);
 let reverseNorth: ReturnType<typeof track> | undefined;
 let tracks: ReturnType<typeof track>[] | undefined;
 let eastBypass: ReturnType<typeof track> | undefined;

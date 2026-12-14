@@ -163,16 +163,17 @@ export const roads = [
 ];
 // Eleven evenly spaced cars keep the two passes through the civic junction out of phase.
 export const fleetSizes = [10, 11, 10, 10, 8] as const;
-export const vehicleRoutes = [
-  west + ' Q534 537 534 561 V594 Q534 618 510 618 Z',
-  'M870 308 H862 ' +
+export const vehicleLanes = [
+  { id: 'west', path: west + ' Q534 537 534 561 V594 Q534 618 510 618 Z' },
+  { id: 'civic', path: 'M870 308 H862 ' +
     civic.slice('M862 308 '.length) +
     ' Q734 308 758 308 H870 ' +
-    'H911 Q942 326 974 326 H1035 Q1100 326 1100 253 Q1100 192 1040 192 H942 Q911 192 911 217 V284 Q911 308 887 308 H870 Z',
-  east + ' Q534 618 534 594 V561 Q534 537 558 537 Z',
-  north,
-  'M2028 368H2256Q2284 368 2284 396V534Q2284 600 2218 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z',
+    'H911 Q942 326 974 326 H1035 Q1100 326 1100 253 Q1100 192 1040 192 H942 Q911 192 911 217 V284 Q911 308 887 308 H870 Z' },
+  { id: 'east', path: east + ' Q534 618 534 594 V561 Q534 537 558 537 Z' },
+  { id: 'north', path: north },
+  { id: 'outer', path: 'M2028 368H2256Q2284 368 2284 396V534Q2284 600 2218 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z' },
 ];
+export const vehicleRoutes = vehicleLanes.map(lane => lane.path);
 export const junctions = [
   ...[1608, 1808, 2000].flatMap((x) => [
     [x, 165],

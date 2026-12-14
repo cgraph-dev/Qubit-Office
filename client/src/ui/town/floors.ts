@@ -1,3 +1,4 @@
+import { floorId, type Floor } from '../../world/town/catalog';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
 import { room, session, type Rooms } from './desks';
@@ -7,10 +8,10 @@ const multilevel = new Set([
   'school', 'police', 'airport',
 ]);
 
-export function floorsFor(place: string) {
+export function floorsFor(place: string): Floor[] {
   const names = [place === 'hotel' ? tr('Recepção') : tr('Escritório')];
   if (multilevel.has(place)) names.push(tr('1º andar · Administração'), tr('2º andar · Reuniões'));
-  return names.map((name, i) => ({ key: place + ':' + i, name }));
+  return names.map((name, i) => ({ key: floorId(place, i), name }));
 }
 
 export function ensureFloors(rooms: Rooms, place: string) {
@@ -32,5 +33,5 @@ export function floorAssignments(rooms: Rooms, place: string) {
 }
 
 export function floorVisitors(guests: AgentInfo[], place: string, key: string, assigned: Map<string, string>) {
-  return guests.filter(a => (assigned.get(session(a)) ?? place + ':0') === key);
+  return guests.filter(a => (assigned.get(session(a)) ?? floorId(place, 0)) === key);
 }
