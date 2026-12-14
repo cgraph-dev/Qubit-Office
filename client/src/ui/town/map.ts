@@ -247,17 +247,7 @@ export function cityMap(
                 : !classic && id === 'depot'
                   ? { x: 320, y: 1150, w: 636, h: 432 }
                   : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 });
-        const viewH = map.clientHeight;
-        if (viewH > 0 && map.clientWidth > 0) {
-          const fit = Math.min(map.clientWidth / extentW, viewH / (extentH * pitch));
-          zoom = Math.max(
-            1,
-            Math.min(zoom, map.clientWidth / arrival.w / fit, viewH / (arrival.h * pitch) / fit),
-          );
-        }
-        cx = arrival.x;
-        cy = arrival.y;
-        camera();
+        frameDestination(arrival, zoom);
       }
     };
     world.append(b);
@@ -932,18 +922,27 @@ export function cityMap(
     if (action === 'overview') overview();
     else magnify(action === 'zoomIn' ? 1.5 : 1 / 1.5);
   });
+  // The feed floats over the canvas. Allow for its actual overlap only when
+  // framing a destination, so free pan, overview and follow keep the full map.
+  function frameDestination(area: { x: number; y: number; w: number; h: number }, limit: number, maxScale = Infinity) {
+    const w = map.clientWidth, h = map.clientHeight;
+    if (!w || !h) return;
+    const fit = Math.min(w / extentW, h / (extentH * pitch));
+    const bounds = map.getBoundingClientRect();
+    const feed = document.getElementById('ui-feed')?.getBoundingClientRect();
+    const overlap = feed && feed.width && feed.height && feed.right > bounds.left && feed.left < bounds.right
+      && feed.bottom > bounds.top ? Math.max(0, bounds.bottom - feed.top) : 0;
+    const available = h - Math.min(h * 0.45, overlap);
+    zoom = Math.max(1, Math.min(limit, w / area.w / fit, available / (area.h * pitch) / fit, maxScale / fit));
+    cx = area.x;
+    cy = area.y + (h - available) / (2 * fit * zoom * pitch);
+    camera();
+  }
   function showDistrict(id: string) {
     cancelWheel();
     const [x, y, w, h] = lots[id];
-    const a = map.clientWidth,
-      b = map.clientHeight;
-    if (a <= 0 || b <= 0) return;
-    const fit = Math.min(a / extentW, b / (extentH * pitch));
     const area = districts[id] ?? { x, y: y - h / (2 * pitch) + 10, w: w + 120, h: h + 104 };
-    zoom = Math.max(1, Math.min(48, a / area.w / fit, b / area.h / fit, 3.8 / fit));
-    cx = area.x;
-    cy = area.y;
-    camera();
+    frameDestination(area, 48, 3.8);
   }
   function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
