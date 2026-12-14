@@ -2,7 +2,7 @@
 import { PixelBuf } from './core/pixbuf';
 import type { BufSprite } from './core/sprite';
 
-export type SeasonalProp = 'tree' | 'soldier' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
+export type SeasonalProp = 'hearth' | 'santaTable' | 'tree' | 'soldier' | 'gift' | 'pumpkin' | 'ghost' | 'wreath' | 'bat';
 
 export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
   const b = new PixelBuf(40, 64);
@@ -54,6 +54,43 @@ export function renderSeasonalProp(kind: SeasonalProp): BufSprite {
     parcel(24,48,11,11,'#327ccc','#ffbf48');
     parcel(13,52,13,9,'#28836d','#ffecbc');
     parcel(28,54,9,7,'#ebaa48','#dc3441');
+  } else if (kind === 'hearth') {
+    // A compact tiled stove for the one-tile alcove beside the bookcase.
+    rect(13, 36, 14, 23, '#913f36');
+    for (let y = 38; y < 58; y += 4) rect(13, y, 14, 1, '#c27551');
+    rect(15, 46, 10, 11, '#372133');
+    rect(16, 51, 8, 5, '#d34533');
+    for (const x of [17, 20, 22]) {
+      rect(x, x === 20 ? 48 : 50, 2, 6, '#ff9437');
+      rect(x, 53, 1, 3, '#ffe97c');
+    }
+    for (const y of [35, 57]) {
+      rect(12, y, 16, 3, '#774132');
+      rect(12, y, 16, 1, '#f4c985');
+    }
+    for (const x of [14, 21]) {
+      rect(x, 38, 4, 6, '#d92040');
+      rect(x - 1, 42, 3, 2, '#fff5dc');
+      rect(x, 38, 4, 2, '#fff5dc');
+    }
+  } else if (kind === 'santaTable') {
+    // Waiting-room refreshments, occupying the original two-tile table.
+    for (const x of [7, 31]) rect(x, 53, 2, 6, '#543549');
+    rect(5, 47, 30, 8, '#973144');
+    rect(5, 47, 30, 5, '#ecbd75');
+    rect(7, 46, 10, 5, '#ffedca');
+    for (const x of [8, 11, 14]) rect(x, 47, 2, 3, '#ab582a');
+    rect(19, 45, 5, 5, '#467860');
+    rect(20, 45, 3, 1, '#58362f');
+    // Santa doll with a floppy cap and boots.
+    rect(25, 42, 8, 7, '#c22f42');
+    for (const x of [25, 30]) rect(x, 49, 3, 2, '#342835');
+    rect(25, 36, 8, 8, '#fff5df');
+    rect(26, 38, 6, 3, '#e7aa7d');
+    for (const x of [27, 30]) rect(x, 39, 1, 1, '#312a3f');
+    rect(25, 33, 8, 3, '#d73d3b');
+    rect(28, 31, 7, 3, '#d73d3b');
+    rect(34, 33, 3, 3, '#fff5df');
   } else if (kind === 'soldier') {
     // Toy guard, sized to a single plant tile.
     b.shadow(20,59,8,2,'#242333',0.26);

@@ -6,7 +6,7 @@ import type { SeasonalTheme } from '../api';
 import type { AreaLayout, WallSegment } from '../layout/types';
 
 const sprites = new Map<SeasonalProp, Sprite>();
-function prop(kind: SeasonalProp): Sprite {
+export function prop(kind: SeasonalProp): Sprite {
   let sprite = sprites.get(kind);
   if (!sprite) {
     const { buf, ax, ay } = renderSeasonalProp(kind);
@@ -31,6 +31,20 @@ export function treeAnchor(area: AreaLayout) {
   if (!corner) return undefined;
   return area.furniture.find(f => f.kind === 'plant_tall' &&
     f.tx - area.rect.x === corner[0] && f.ty - area.rect.y === corner[1]);
+}
+
+let smallTree: Sprite | undefined;
+function loungeTree() {
+  if (!smallTree) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 24;
+    canvas.height = 38;
+    const c = canvas.getContext('2d')!;
+    c.imageSmoothingEnabled = false;
+    c.drawImage(prop('tree').canvas, 0, 0, 24, 38);
+    smallTree = { canvas, ax: 12, ay: 36 };
+  }
+  return smallTree;
 }
 
 const counters = new WeakMap<HTMLCanvasElement, Sprite>();
@@ -74,10 +88,15 @@ export function toyGuard(area: AreaLayout, seed: number) {
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number, base?: Sprite): Sprite | null {
   if (theme === 'none' || area.kind === 'restroom') return null;
   if (theme === 'christmas' && kind === 'reception_desk' && base) return festiveDesk(base);
+  if (theme === 'christmas') {
+    if (kind === 'coffee_table' && area.kind === 'reception') return prop('santaTable');
+    if (kind === 'binder_shelf' && area.kind === 'lounge') return prop('hearth');
+  }
   if (kind === 'plant_tall') {
     if (theme === 'christmas' && toyGuard(area, seed)) return prop('soldier');
     const first = theme === 'christmas' ? treeAnchor(area) : area.furniture.find((f) => f.kind === 'plant_tall');
     if (!first || hash32(first.id) !== seed) return null;
+    if (theme === 'christmas' && area.kind === 'lounge') return loungeTree();
     return prop(theme === 'christmas' ? 'tree' : seed % 3 === 0 ? 'ghost' : 'pumpkin');
   }
   if (kind === 'plant_small' && theme === 'halloween') return prop('pumpkin');

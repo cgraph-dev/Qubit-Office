@@ -236,6 +236,16 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     decorateSeasonalRug(fctx, theme, rug);
   }
 
+  if (theme === 'christmas' && layout.kind === 'reception') {
+    // Between the two entrance partitions, below the waiting bench.
+    const x = px.x + 5 * TILE, y = px.y + 8 * TILE;
+    fctx.fillStyle = '#9b243b';
+    fctx.fillRect(x, y, 3 * TILE, 4 * TILE);
+    fctx.fillStyle = '#ffd685';
+    for (const edge of [x + 2, x + 3 * TILE - 4]) fctx.fillRect(edge, y, 2, 4 * TILE);
+    decorateSeasonalRug(fctx, theme, { x, y, w: 3 * TILE, h: 4 * TILE });
+  }
+
   // ---- paredes + itens de parede fixos
   const [walls, wctx] = makeCanvas(px.w, px.h + WALL_MARGIN);
   wctx.translate(-px.x, -px.y + WALL_MARGIN);
