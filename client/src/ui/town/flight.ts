@@ -1,5 +1,39 @@
 // The terminal artwork uses a 544 × 132 grid, with runway 09 at y=28.
-// Position and velocity match at both ends of a rolling touch-and-go.
+// Alternate the training pass with a scheduled service at stand 02.
+// Join the runway's quadratic speed curve at the same position and velocity.
+const start = -0.75;
+const end = Math.sqrt(1 + 103 / 12) - 1;
+const hold = 7;
+
+function taxiLeg(from: number, to: number, speed: number) {
+  const duration = (2 * Math.abs(to - from)) / speed;
+  return {
+    duration,
+    at(seconds: number) {
+      // Parameter runs from the runway towards the stand on both legs.
+      const u = Math.max(0, Math.min(1, seconds / duration));
+      const progress = u * (2 - u);
+      const bend = progress * progress * (3 - 2 * progress);
+      return {
+        x: from + (to - from) * progress,
+        offset: 22 * bend,
+        slope: (22 * 6 * progress * (1 - progress)) / (to - from),
+      };
+    },
+  };
+}
+
+const arrival = taxiLeg(272 + 24 * start - 12 * start ** 2, 311, 24 - 24 * start);
+const departure = taxiLeg(375, 311, 24 + 24 * end);
+// The cached apron gets its paint marks from the same curve as the aircraft.
+export function standApproaches() {
+  return [arrival, departure].map((leg) =>
+    Array.from({ length: 48 }, (_, i) => leg.at(leg.duration * (1 - Math.sqrt(1 - i / 47)))),
+  );
+}
+
+const stopTime = arrival.duration + hold + departure.duration;
+const extra = stopTime - (end - start);
 export function flight(t: number, [cx, bottom, w, h]: readonly number[], width: number) {
   const scale = w / 544;
   const left = cx - w / 2;
@@ -7,7 +41,25 @@ export function flight(t: number, [cx, bottom, w, h]: readonly number[], width: 
   const inbound = (left / scale + 100 + 92) / speed;
   const outbound = ((width - left) / scale + 100 - 452) / speed;
   const cycle = inbound + 6 + outbound;
-  const phase = ((t + 3) % cycle) - inbound - 3;
+  const loop = (t + 3) % (2 * cycle + extra);
+  const service = loop >= cycle;
+  let phase = loop - (service ? cycle : 0) - inbound - 3;
+  if (service && phase >= start) {
+    const elapsed = phase - start;
+    if (elapsed < stopTime) {
+      const parked = elapsed >= arrival.duration && elapsed < arrival.duration + hold;
+      const pose = elapsed < arrival.duration ? arrival.at(elapsed) : departure.at(stopTime - elapsed);
+      return {
+        x: left + pose.x * scale,
+        y: bottom - ((104 - pose.offset) * h) / 132,
+        angle: Math.atan((pose.slope * h) / (132 * scale)),
+        height: 0,
+        scale,
+        serviceTime: parked ? elapsed - arrival.duration : -1,
+      };
+    }
+    phase -= extra;
+  }
   const u = Math.max(-3, Math.min(3, phase));
   const x = 272 + 24 * u + 12 * u * Math.abs(u) + speed * (phase - u);
   const approach = Math.max(0, -x);
@@ -21,11 +73,12 @@ export function flight(t: number, [cx, bottom, w, h]: readonly number[], width: 
     angle: -Math.atan(0.6 * (1 - (1100 / (1100 + approach)) ** 2)),
     height,
     scale,
+    serviceTime: -1,
   };
 }
 
 export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number) {
-  const { x, y, angle, scale, height } = flight(t, airport, width);
+  const { x, y, angle, scale, height, serviceTime } = flight(t, airport, width);
   const view = c.getTransform();
   const margin = 96 * scale * view.a;
   const px = x * view.a + view.e,
@@ -87,6 +140,25 @@ export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly nu
     c.fillRect(i, 2, 2, 1.5);
   }
   panel('#286283', 24, -3, 28, -2, 30, 0, 28, 2, 24, 3, 26, 0);
+  if (serviceTime >= 0) {
+    // Deploy the boarding stairs only while the aircraft is stationary.
+    const reach = Math.min(1, serviceTime / 0.8, (hold - serviceTime) / 0.8);
+    c.fillStyle = ink;
+    c.fillRect(15, 1, 4, 4);
+    c.fillRect(14, 5, 6, 11 * reach);
+    for (let i = 0; i < 5; i++) {
+      if (reach * 5 < i + 1) break;
+      c.fillStyle = i % 2 ? '#f6bc52' : '#fff3d4';
+      c.fillRect(15, 5 + 2 * i, 4, 1.5);
+    }
+    if (reach === 1) {
+      const walk = (serviceTime - 0.8) / (hold - 1.6);
+      c.fillStyle = '#283248';
+      c.fillRect(15, 5 + walk * 9, 4, 4);
+      c.fillStyle = '#f59d57';
+      c.fillRect(16, 5 + walk * 9, 2, 2);
+    }
+  }
   panel('#ec5944', -35, 0, -29, -2, -18, 0, -29, 2);
   c.restore();
 }

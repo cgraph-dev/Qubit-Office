@@ -8,6 +8,7 @@ The owner requested one setup and verification pass when each workstream is impl
 | --- | --- | --- |
 | R18 | Map settings journal with the three wildlife silhouettes, habitat shortcut and first sighting by local city time | Check offscreen, overview, playback, reduced motion, reload, unavailable storage and separate demo records. |
 | R25 | Beach and marina fishing use four species and two simulated high tides, 03–09 and 15–21. Reduced motion uses a held pose. | Check both tide changes, catch and release, and still poses on both waterfront stages. |
+| Airport | Alternate a runway pass with a curved taxi to stand 02, seven-second stop, stairs and departure. The western shuttle stays on the apron. | Review both maps across the full service cycle, including wing clearance and the return to runway speed. |
 
 ## December 14 review
 

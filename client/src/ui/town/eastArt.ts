@@ -1,3 +1,4 @@
+import { standApproaches } from './flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
@@ -177,7 +178,15 @@ function terminal(c: C) {
     box(u - 1, 49, 2, 13, '#e6d695');
     panel(u - 30, 55, 12, 8, ink);
     sign(u - 24, 61, String(i + 1).padStart(2, '0'), 5);
-    if (i === 1) continue;
+    if (i === 1) {
+      // The centre stand is parallel to the terminal. Match flight.ts's two taxi arcs.
+      for (const leg of standApproaches()) {
+        leg.forEach(({x,offset},j) => {
+          if (offset > 18 || j % 4 < 2) box(x, 28 + offset, 1.6, 1, '#facc62');
+        });
+      }
+      continue;
+    }
     c.save();
     c.translate(u, 60);
     shape('#53627988', -14, 4, 0, -6, 17, 5, 4, 5, 5, 9, -2, 9, -2, 4);
@@ -933,8 +942,8 @@ function motion(c: C, id: string, t: number, night: number) {
       box(145 + i, y, 1.1, 5 - i * 0.22, i % 6 < 3 ? '#da4531' : ivory);
     }
     box(144, 45, 2, 2, Math.cos(t * 4) > 0 ? '#ffcd72' : '#c44c45');
-    // Shuttle serves the vacant stand without crossing a parked aircraft.
-    const shuttle = Math.round(350 + 25 * Math.sin(t * 0.55));
+    // Shuttle between the western apron and tower, clear of the service flight.
+    const shuttle = Math.round(101 + 24 * Math.sin(t * 0.55));
     box(shuttle - 10, 65, 23, 2, '#28395866');
     panel(shuttle - 11, 54, 23, 11, '#ffd265');
     box(shuttle - 9, 55, 19, 1, ivory);
