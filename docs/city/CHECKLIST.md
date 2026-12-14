@@ -8,6 +8,8 @@ The owner requested one setup and verification pass when each workstream is impl
 
 | Row | Implemented | Check at workstream review |
 | --- | --- | --- |
+| C4 / P05 / I2 · partial | 54700e7 returns interrupted city visits through the HQ lift. 585b1a4 queues recalls with approval requests first. a364161 binds room and recall buttons to the displayed session and keeps keyboard focus through roster changes. | Interrupt a walk, a ride and a café visit with real work. Check desk, terminal, tools and model. Change the guest during a click and a Space press. |
+| P04 / D1 · partial | c5d6f84 pairs idle visitors at the City Hall board. The city clock runs the two turns and dispersal. A local note lasts for the map visit. | Observe staggered arrivals, both speakers, focus changes, early recall, board release and the note lifetime. |
 | P01 / P02 / C5 / R13 | 147c56a holds a café visitor at the side aisle when the door is busy, preserves the delivery handoff and reverses a stair crossing from the current tread. | Interrupt during a double reversal, recall a guest with another waiting and follow a receipt to market. |
 | P02 / P03 / R14 | c413125 preserves lounge waiting order and assigns four standing places. The machine, cup and sink share a timed sequence with captions. | Check waiting positions during a reorder, on disconnect and on a change of floor. Inspect cup and chair contact. |
 | B4 / C1 / D3 | 2e9cb92 reserves one bench half for the observer and tries other reachable seats. An unreachable click preserves the previous walk. | Check paired arrivals, bench release and stop crowds at street scale. |
