@@ -73,19 +73,33 @@ export function sideRoom(act: string, stage: Stage) {
         line(x, 65 - j * 8, x, 36 - j * 5, ink, 2);
       }
       line(246, 36, 336, 6, wood, 4);
+      // A landing connects the upper steps to the short return flight.
+      for (let j = 0; j < 3; j++) {
+        box(228 - j * 16, 73 + j * 8, 18, 30, wood);
+        r(228 - j * 16, 73 + j * 8, 18, 3, paper);
+      }
       counter(132, 94, 120);
       box(195, 83, 34, 14, ink);
       disc(212, 84, 7, red);
       const x = 78 + 72 * a,
         y = 177 - 41 * a;
       person(0, x, y, walking ? 'walk' : 'use', 'right');
-      box(x + 9, y - 23, 17, 20, wood);
-      r(x + 10, y - 21, 15, 4, gold);
-      const q = progress(0.05, 0.5);
-      disc(x + 17 + 45 * q, y - 25 - 27 * q - 22 * Math.sin(q * Math.PI), 5, red);
+      if (p < 0.55) {
+        box(x + 9, y - 23, 17, 20, wood);
+        r(x + 10, y - 21, 15, 4, gold);
+        const q = progress(0.05, 0.5);
+        disc(x + 17 + 45 * q, y - 25 - 27 * q - 22 * Math.sin(q * Math.PI), 5, red);
+      }
       for (let j = 0; j < 3; j++)
         disc(209 + 6 * Math.sin(t + j), 79 - ((t * 10 + j * 6) % 20), 2, '#fff7ddaa');
-      person(1, 280, 182 - 41 * a, walking ? 'walk' : 'talk', 'left');
+      for (const u of [263, 335]) prop('cafe_chair', u, 173);
+      person(1, 263, 205 - 35 * a, walking ? 'walk' : 'sit', 'right');
+      person(2, 335, 170, 'sit', 'left');
+      counter(277, 147, 44);
+      for (const u of [287, 310]) {
+        disc(u, 147, 8, paper);
+        if (p > 0.68) disc(u, 147, 5, red);
+      }
       break;
     }
     case 'laundry':
@@ -946,7 +960,7 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
         }
         r(u - 10 + beat * 10, 80, 18, 4, red);
         box(152, 175, 79, 20, aqua);
-        if (active) disc(150 + 40 * progress(0.25, 0.42), 96 - 12 * beat, 4, wood);
+        if (active) disc(102 + 88 * progress(0.25, 0.42), 111 - 18 * beat, 4, gold);
       } else if (act === 'mailroom') {
         for (let j = 0; j < 3; j++) box(99 + j * 64, 154, 58, 29, colors[j]);
         file(108 + 128 * progress(0, 0.65), 104 + 52 * progress(0.65, 0.25));
