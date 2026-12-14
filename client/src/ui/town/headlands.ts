@@ -1,5 +1,5 @@
 import { residentialPlot } from './residential';
-import { turf, wind } from './horticulture';
+import { bed, turf, wind } from './horticulture';
 import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth } from './geography';
@@ -105,6 +105,19 @@ export function headlands() {
     c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
     c.fillRect(x, y - 2, 1.1, 1.1);
   }
+  // The park continues across the avenue. Raised borders sit in the gaps
+  // between the walking loop and the seats, leaving their fronts open.
+  const borders = [
+    [216, -35, 28], [266, -39, 38], [302, -43, 36], [348, -42, 44],
+    [396, -60, 38], [236, -8, 48], [292, -12, 42], [344, -12, 42], [398, -14, 48],
+  ];
+  for (const [x, y, w] of borders) {
+    c.save();
+    c.translate(x, y);
+    c.scale(0.55, 0.55);
+    bed(c, 0, 0, w, x % 3);
+    c.restore();
+  }
   const peaks: [number, number, number][] = [
     [1030, -104, 1.24],
     [1342, -92, 1.16],
@@ -142,6 +155,9 @@ export function headlands() {
       c.lineWidth = 27;
       if (c.isPointInStroke(trail, px, py)) continue;
       if (Math.hypot(a - 536, b + 174) < 23) continue;
+      if (a < 450 && a > 188 && b > -80 && b < 0 &&
+          borders.some(([x, y, w]) => b > y - 10 && b < y + 22 && a > x - 10 && a < x + w * .55 + 10))
+        continue;
       const frost = snowDepth(a, b) > 0;
       if (frost && rand() < 0.74) continue;
       const s = trees[Math.floor(rand() * (frost ? 7 : 10))];
