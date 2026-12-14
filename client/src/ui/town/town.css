@@ -296,6 +296,11 @@
 .town-terrain button[data-place='tower'] {
   align-items: flex-start;
 }
+/* The tower rises beyond its foreshortened lot. Leave the antenna clear. */
+.town-terrain.close-up button[data-place='tower'] span {
+  position: absolute;
+  bottom: calc(124% + 6px);
+}
 .town.scene[open],
 .town.subway[open] {
   position: fixed;

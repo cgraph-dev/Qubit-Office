@@ -133,7 +133,9 @@ export function paintWindows(
       c.fillRect(x - 0.7, y - 0.7, w + 1.4, h + 1.4);
       c.globalAlpha = alpha;
     }
-    if (small || Math.min(m.a * w, m.d * h) < 4) continue;
+    // Narrow wings still need glazing at street zoom. Keep them out of
+    // the visitor selection, and skip fine reflections at overview scale.
+    if (Math.min(m.a * w, m.d * h) < (small ? 10 : 4)) continue;
     c.fillStyle = lit ? '#a45636' : '#314566';
     c.fillRect(x, y, w, h * 0.18);
     c.fillStyle = '#28153055';

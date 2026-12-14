@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na rua, a legenda da sede fica acima da antena. As janelas estreitas ganham reflexos e caixilhos ao aproximar a câmera.
 - Em 26 cenas, os visitantes se aproximam e passam objetos próprios do local, de cartões de embarque a pratos de lámen, antes de se afastar.
 - Na quadra, quem chega sozinho termina o intervalo treinando arremessos de dois lados. A rede reage ao contato com a bola.
 - A busca ilumina a moldura inteira. Os painéis ganharam uma silhueta da cidade, os avisos pulsam por dentro e os botões brilham ao receber o foco.

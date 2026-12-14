@@ -29,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 15 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 96 of 200 boxes checked and 104 open. The numbered requirements account for 42 of 132 checked. The other 54 of 68 are implementation and review notes. These rows overlap and vary in scope. The 48% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 97 of 200 boxes checked and 103 open. The numbered requirements account for 42 of 132 checked. The other 55 of 68 are implementation and review notes. These rows overlap and vary in scope. The 48.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 - [x] Animate the outer forest at the trunk and share wind and snow with the inner streets. A Chromium overview sample observed changing wind transforms at all 3,237 sampled headland anchors.
 - [x] Separate Billionaire Island from the shore. Connect the mansion gate, both yacht landings and the cargo piers to HQ on the walking grid. Check the hull around both turns over a 32-second cycle in `node scripts/check-city-geography.cjs`.
 - [x] Replace diagonal silhouette extrusion with roof planes, trim, cast shade and aligned steps. Rework the suburban house, estate, port and waterfront camera framing. The geography check covers 49 sites and 5,048 walkable cells.
-- [ ] Review the remaining special buildings individually at street zoom. Check roof proportions, lot edges and foreground occlusion against the residential and civic references.
+- [x] Reviewed roof proportions, lot edges and foreground occlusion across all 49 street destinations in the desktop demo. Moved the HQ caption off the crown and detailed the narrow windows. Reproduce with `CITY_SHEET=/tmp/street node scripts/check-city-districts.cjs`. Quay and island interiors have separate captures. This review does not cover every seat or live recalls.
 - [ ] Add timed boarding and disembarkation if yacht passenger service is enabled. The yacht currently travels independently. Agents use the bridge.
 
 - [x] Route pedestrians around asphalt and turning bays. Test every walking cell against the browser road paths, plus all crossings and entrances.
