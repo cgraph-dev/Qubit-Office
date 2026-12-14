@@ -22,15 +22,15 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: west + ' H558 ' + east.slice('M558 537 '.length) + ' H510',
     stops: [
-      [168, 344, 'station'], [204, 472, 'zoo'], [460, 600, 'port'],
-      [684, 632, 'marina'], [780, 600, 'tower'], [912, 632, 'tech'],
-      [704, 412, 'exchange'], [604, 524, 'market'], [448, 524, 'restaurant'],
+      [168, 344, 'station'], [168, 472, 'zoo'], [460, 600, 'port'],
+      [684, 632, 'marina'], [780, 632, 'tower'], [912, 632, 'tech'],
+      [768, 444, 'exchange'], [604, 524, 'market'], [448, 524, 'restaurant'],
     ],
   },
   {
     path: vehicleRoutes[1].slice(0, -1),
     stops: [
-      [568, 120, 'school'], [712, 224, 'suburb'], [568, 304, 'hall'],
+      [568, 120, 'school'], [712, 272, 'suburb'], [568, 304, 'hall'],
       [692, 324, 'hotel'], [852, 284, 'hospital'], [996, 304, 'police'],
     ],
   },
@@ -39,7 +39,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
       'V286 Q1324 316 1312 328 L1284 356 Q1260 380 1260 410 V565 Q1260 605 1220 605 ' +
       'H1004 Q982 605 998 582 L1018 560 Q1034 535 1052 535 H1116 Q1136 535 1136 555 ' +
       'V585 Q1136 605 1156 605 H1220 Q1260 605 1260 565 V420 Q1260 396 1284 396',
-    stops: [[1144, 624, 'prison'], [1000, 556, 'arcade'], [1400, 416, 'farm'], [1520, 416, 'garden'], [1576, 276, 'airport'], [1352, 252, 'cave']],
+    stops: [[1144, 624, 'prison'], [1000, 556, 'arcade'], [1400, 416, 'farm'], [1520, 416, 'garden'], [1572, 228, 'airport'], [1360, 212, 'cave']],
   },
   {
     path: 'M1632 368 Q1608 368 1608 344 V189 Q1608 165 1632 165 H1976 Q2000 165 2000 189 V344 Q2000 368 1976 368 H1632',
