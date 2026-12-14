@@ -4,7 +4,6 @@ import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { windowBay } from './materials';
 import { eastLots, yardCart } from './eastLots';
-import { worker } from './dispatch';
 import { propSprite } from '../../world/render/props';
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -844,28 +843,16 @@ function alley(c: C) {
   for (const x of [31, 36, 90, 95]) box(x, 88 + (x % 3), 4, 2, '#c9b698');
 }
 
-function streetShift(c: C, t: number, market: boolean) {
-  // Staff offer information at the frontage. The visitor approaches,
-  // listens, takes a leaflet and walks back along the same pavement.
-  const u = t % 14;
-  const f = Math.min(1, u / 4, (14 - u) / 4);
-  const x = market ? -38 : -48,
-    y = market ? -18 : -3;
-  worker(c, t, market ? 91 : 157, x, y, 'right', f === 1 ? 'talk' : 'stand', 'papers');
-  worker(
-    c,
-    t,
-    market ? 211 : 64,
-    x + 13 + 56 * (1 - f),
-    y,
-    u > 10 ? 'right' : 'left',
-    f === 1 ? (u > 7 ? 'read' : 'stand') : 'walk',
-    u > 7 ? 'papers' : 'none',
-  );
-  if (f === 1) {
-    c.fillStyle = '#ffefcb';
-    for (let j = 0; j < 3; j++) c.fillRect(x + 4 + j * 2, y - 17 + Math.sin(j + t * 4), 1.5, 1.5);
-  }
+function leafletStand(c: C, t: number, market: boolean) {
+  const { box, panel } = brushes(c);
+  const x = market ? -38 : -48, y = market ? -18 : -3;
+  panel(x - 5, y - 2, 11, 3, '#4c4a62');
+  panel(x - 2, y - 12, 5, 10, '#7e8098');
+  panel(x - 6, y - 17, 13, 11, '#335360');
+  box(x - 4, y - 15, 9, 2, '#89f5ee');
+  for (let i = 0; i < 3; i++)
+    box(x - 4 + 3 * i, y - 11 + Math.round(Math.sin(t * 2 + i)), 2, 4, ivory);
+  box(x - 5, y - 8, 11, 2, '#af7385');
 }
 function motion(c: C, id: string, t: number, night: number) {
   const { box, panel } = brushes(c);
@@ -1119,12 +1106,10 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     );
   }
   c.restore();
-  // Staff share the public pavement and the agent projection, independent
-  // of the size and aspect ratio of the individual facade.
   if (id === 'vice' || id === 'redstreet') {
     c.save();
     c.translate(x, y);
-    streetShift(c, t, id === 'vice');
+    leafletStand(c, t, id === 'vice');
     c.restore();
   }
 }

@@ -1,4 +1,4 @@
-import { worker, dispatchAt } from './dispatch';
+import { dispatchAt } from './dispatch';
 import { crossing } from './yacht';
 import { cityHeight } from './geography';
 import { propSprite } from '../../world/render/props';
@@ -180,21 +180,23 @@ export function dock(c: C) {
   }
 }
 function quayLife(c: C, t: number) {
-  // A porter meets the van at the loading ramp and carries its parcel
-  // to the warehouse. On the dock the two other crews relay crates.
+  // Automated transfer carts leave the pedestrian routes to visiting sessions.
+  const r = pen(c);
+  function cart(x: number, y: number, loaded: boolean) {
+    r(x - 6, y, 13, 2, '#20233960');
+    r(x - 5, y - 3, 11, 4, ink);
+    r(x - 6, y - 5, 13, 4, ink);
+    r(x - 5, y - 4, 11, 2, sun);
+    r(x + 3, y - 4, 2, 1, Math.sin(t * 5 + x) > 0 ? '#99ffe7' : '#247875');
+    if (!loaded) return;
+    r(x - 4, y - 11, 9, 7, ink);
+    r(x - 3, y - 10, 7, 5, '#ba7953');
+    r(x - 3, y - 10, 7, 2, '#ffcb88');
+    r(x, y - 10, 1, 5, pale);
+  }
   const call = dispatchAt('depot', t).stop;
   const pickup = Math.max(0, 1 - Math.abs(call - 2) / 4);
-  worker(
-    c,
-    t,
-    192,
-    224 + pickup * 39,
-    659,
-    call < 2 ? 'right' : 'left',
-    pickup ? 'walk' : 'stand',
-    call >= 2 && pickup ? 'box' : 'none',
-  );
-  const r = pen(c);
+  cart(224 + pickup * 39, 659, call >= 2 && pickup > 0);
   // A wind front travels east across the three warehouse pennants.
   for (const x of [72, 148, 240]) {
     const mast = x - 28;
@@ -220,17 +222,7 @@ function quayLife(c: C, t: number) {
   ]) {
     const cycle = (t + seed) % 14;
     const f = Math.max(0, Math.min(1, (cycle - 1) / 5, (13 - cycle) / 5));
-    const waiting = f === 1 || f === 0;
-    worker(
-      c,
-      t,
-      seed,
-      lane,
-      734 + f * 72,
-      cycle < 7 ? 'down' : 'up',
-      waiting ? 'use' : 'walk',
-      cycle < 7 ? 'box' : 'none',
-    );
+    cart(lane, 734 + f * 72, cycle < 7);
   }
   for (const [x, d] of [
     [14, 1],

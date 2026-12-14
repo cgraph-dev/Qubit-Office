@@ -1204,7 +1204,7 @@ export function cityMap(
     if (draw && touring && clock >= nextStop) {
       // After the opening circuit, prefer an actual outing over an empty stop.
       const planned = circuit[stopIndex % circuit.length];
-      const active = [...crowd.values(), ...people.values()].filter(
+      const active = [...crowd.values()].filter(
         (p) => p.outside && !p.exiting && !['vice', 'redstreet', 'cabaret'].includes(p.outside),
       );
       const site =
@@ -1222,7 +1222,7 @@ export function cityMap(
     const scheduled = vehicles ? rides.fleet(clock) : [];
     const pedestrians = [me];
     if (vehicles) {
-      for (const [id, p] of [...people, ...crowd]) {
+      for (const [id, p] of crowd) {
         if (p.inside || p.outside || (!p.route.length && p.leaveAt > clock)) continue;
         const trip = rides.passengers.get(id);
         if (trip && journeyPhase(trip, clock) === 'riding') continue;
@@ -1274,9 +1274,9 @@ export function cityMap(
       .map(a => a.id));
     const walkOut = !classic && !quiet.checked && (!!finishReturns || !autoStart || clock >= 3);
     const gateOpen = !walkOut || exitAvailable(homeX, homeY, clock,
-      [...(me.route.length ? [me] : []), ...crowd.values(), ...people.values()]);
+      [...(me.route.length ? [me] : []), ...crowd.values()]);
     const street = walkOut ? { gateOpen, returning: new Set(officeUntil.keys()) } : undefined;
-    const accepted = ctx.world.townVisitors?.(request, street) ?? request;
+    const accepted = ctx.world.townVisitors?.(request, street) ?? new Set<string>();
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
         if (!finishReturns) recall.show(id);
@@ -1288,7 +1288,7 @@ export function cityMap(
         crowd.delete(id);
         rides.passengers.delete(id);
       }
-    const occupied = [me, ...crowd.values(), ...people.values()];
+    const occupied = [me, ...crowd.values()];
     for (const a of candidates) {
       if (!accepted.has(a.id) || crowd.has(a.id)) continue;
       if (walkOut) {
@@ -1489,7 +1489,7 @@ export function cityMap(
         else visitors.set(site, { agent: light.agent, elapsed: Infinity, atWork: true });
       }
     }
-    for (const p of [...people.values(), ...crowd.values()]) {
+    for (const p of crowd.values()) {
       if (p.homebound && p.outside === 'tower')
         openings.set('tower', Math.max(openings.get('tower') ?? 0, 1 - Math.max(0, p.pause - clock) * 2));
       if (p.exiting && !p.retreat && p.outside) {
@@ -1505,14 +1505,14 @@ export function cityMap(
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
     let zooAge: number | undefined;
-    for (const w of [...crowd.values(), ...people.values()]) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
+    for (const w of [...crowd.values()]) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
     let drill = -1;
     if (draw && !classic && !quiet.checked && demoEnabled()) {
       c.save();
       c.scale(2, 2);
       parkingIncident(c, clock);
       c.restore();
-      for (const p of [...people.values(), ...crowd.values()]) {
+      for (const p of crowd.values()) {
         if (p.outside === 'depot' && !p.exiting && !p.retreat) drill = clock - p.entered;
       }
     }
@@ -1568,12 +1568,11 @@ export function cityMap(
         return;
       }
     }
-    const residents = Array.from(people.entries());
     const hold = classic ? undefined : serviceTraffic(clock, incident);
-    const walkers = [...crowd.values(), ...people.values()];
+    const walkers = [...crowd.values()];
     const queued = queueWalkers(walkers);
     if (boarding.size > 1) queuePlatforms(boarding, queued);
-    // One visitor at a time at single-use fixtures. Residents yield to staff.
+    // One visitor at a time at single-use fixtures.
     const busy = new Set(playing.keys());
     if (!classic) queueCafe(walkers, clock);
     const freeCoffee = classic ? undefined : vacantSeat(crowd.values());
@@ -1585,7 +1584,7 @@ export function cityMap(
     queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
-    for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
+    for (const [id, p] of [...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (
         activities.some((site) => {
           const match = playing.get(site);
@@ -1721,6 +1720,7 @@ export function cityMap(
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
         const index = agents.findIndex((a) => a.id === id);
+        if (index < 0) continue;
         const seen = memory.get(id) ?? new Set<string>();
         const first = index >= 0 && !classic && p.visits === 0 && !seen.size;
         const pair =
@@ -1751,9 +1751,7 @@ export function cityMap(
               w.destination === 'hall' || (w.outside === 'hall' && !w.exiting) ||
               (w.inside === 'hall' && w.exitAt === undefined)
             ).length === 1;
-          const target = index < 0
-            ? neighbors[((p.seed + Math.floor(clock * 3)) >>> 0) % neighbors.length][0]
-            : joinCouncil ? 'hall'
+          const target = joinCouncil ? 'hall'
             : first && (pair || !booked.has(outing)) ? outing : nextAddress(destinations, seen, booked, Math.random);
           const [x, y] = lots[target];
           const route = connectedWalk(directions, p.x, p.y, x, y);
@@ -2048,23 +2046,6 @@ export function cityMap(
       camera();
     }
   }
-  const people = new Map(
-    neighbors
-      .filter(
-        ([site], i) => (site !== 'tower' || classic || autoStart) &&
-          (demo || i % 2 === 0 || ['port', 'vice', 'redstreet', 'zoo', 'cemetery'].includes(site)),
-      )
-      .map(([id, [x, y]], j) => {
-        const resident = walker(x, y, j * 7 + 2);
-        if (!classic) {
-          resident.destination = id;
-          // Space out the arrivals so a tour doesn't find every door empty at once.
-          const stop = circuit.indexOf(id);
-          resident.leaveAt = autoStart && stop >= 0 ? (stop === 0 ? 11 : stop * 10) : (j * 7) % 14;
-        }
-        return ['@' + j, resident] as const;
-      }),
-  );
   frame = requestAnimationFrame(render);
   return {
     map,

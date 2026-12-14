@@ -44,7 +44,8 @@ const assert = require('node:assert/strict');
     await d.locator('[data-city-back]').click();
     await d.locator('.town-destinations').selectOption('tech');
     await scene.waitFor();
-    assert.equal(await scene.getAttribute('data-rooms'), '1');
+    // Tech always has a lobby, administration and meeting floor.
+    assert.equal(await scene.getAttribute('data-rooms'), '3');
     await d.locator('[data-city-back]').click();
     await d.locator('.town-destinations').selectOption('tower');
     await d.waitFor({ state: 'hidden' });

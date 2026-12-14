@@ -1,15 +1,6 @@
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
 import { groundPitch } from './projection';
 import { roadVehicle } from './vehicles';
-import {
-  appearanceFromSeed,
-  characterSprite,
-  poseFrameDuration,
-  type Dir,
-  type HeldItem,
-  type Pose,
-} from '../../art';
-
 type C = CanvasRenderingContext2D;
 type Point = readonly [number, number];
 function parked(id: Site): Point {
@@ -229,34 +220,6 @@ export function dispatchAt(id: Site, t: number, incident: Incident | null = insp
   };
 }
 
-export function worker(
-  c: C,
-  t: number,
-  seed: number,
-  x: number,
-  y: number,
-  dir: Dir,
-  pose: Pose,
-  held: HeldItem = 'none',
-) {
-  const s = characterSprite({
-    appearance: appearanceFromSeed(seed),
-    dir,
-    pose,
-    held,
-    seated: false,
-    frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
-  });
-  c.save();
-  c.translate(x, y);
-  c.fillStyle = '#27223860';
-  c.fillRect(-4, -1, 8, 2);
-  c.scale(0.5, 0.5 / groundPitch);
-  c.imageSmoothingEnabled = false;
-  c.drawImage(s.canvas, -s.ax, -s.ay);
-  c.restore();
-}
-
 function response(c: C, t: number, stop: number, leak: boolean) {
   const [hx, hy] = hydrant.path[hydrant.path.length - 1];
   c.save();
@@ -288,10 +251,6 @@ function response(c: C, t: number, stop: number, leak: boolean) {
       c.fillStyle = i % 2 ? '#94dafc' : '#f1fffe';
       c.fillRect((i % 3 ? 1 : -1) * u * 13, -9 * (1 - u) - pressure * 62 * u * (1 - u), 1.4, 2);
     }
-    if (stop >= 0 && stop < 4) {
-      const f = clamp(Math.min(stop, 4 - stop));
-      worker(c, t, 114, 26 - f * 19, 14 - f * 13, stop > 3 ? 'right' : 'left', f < 1 ? 'walk' : 'use');
-    }
     c.restore();
     return;
   }
@@ -308,7 +267,6 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   }
   if (stop >= 0 && stop < 4) {
     const f = clamp(Math.min(stop, 4 - stop));
-    worker(c, t, 114, 26 - f * 11, 8 - f * 7, stop > 3 ? 'right' : 'left', f < 1 ? 'walk' : 'use');
     if (f === 1)
       for (let i = 0; i < 12; i++) {
         const u = ((i + t * 8) % 12) / 12;
