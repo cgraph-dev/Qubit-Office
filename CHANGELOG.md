@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os ônibus e carros agora respeitam a mesma profundidade na rua. O veículo mais próximo aparece à frente nas curvas.
 - Em paradas curtas, os visitantes completam a atividade e alternam a próxima na volta. As cenas não acabam no meio de uma conversa.
 - Janelas com vistas animadas dos quatro bairros, lareiras nas casas da serra e uma esteira de carga no porto. Os galpões abrem as portas quando os carregadores chegam. O quartel dos bombeiros ganhou duas águas-furtadas.
 - As visitas seguem o ritmo dos agentes. Passeios e encontros acontecem sem botões de jogo. A praia e o zoológico não oferecem mesas. Um retrato com celular sinaliza a volta ao trabalho.

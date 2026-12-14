@@ -50,6 +50,11 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         // Timetables already contain the actual offset lane, unlike the road centrelines.
         for (const [index, lane] of buses.entries())
           for (const point of lane) checkFootprint('bus ' + index, point, 14, 5);
+        // The coastal bus and the eastbound cars meet on the diagonal by
+        // the cemetery. Verify their footprints at every relative phase.
+        const bend = buses[0].filter(b => b.x >= 894 && b.x < 1050 && b.y > 350 && b.y < 477)
+          .map(b => ({ ...b, cos: Math.cos(b.angle), sin: Math.sin(b.angle) }));
+        if (!bend.length) conflicts.add('missing cemetery bus lane');
         const circuits = [];
         for (const [i, d] of lanes.entries()) {
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -89,6 +94,8 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
               for (const other of circuits)
                 if (other.some((v) => overlaps(a, v))) conflicts.add('shared street ' + i + ' near ' + Math.round(a.x) + ',' + Math.round(a.y));
             }
+            if (i === 2 && line.some(a => bend.some(b => overlaps(a, b))))
+              conflicts.add('oncoming traffic at cemetery');
             circuits.push(line);
           }
         }

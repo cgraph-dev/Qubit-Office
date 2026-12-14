@@ -9,7 +9,7 @@ import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
 import { headlands, margin, ridgeLife } from './headlands';
-import { roadVehicle } from './vehicles';
+import type { StreetVehicle } from './vehicles';
 import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
@@ -536,47 +536,41 @@ export function harbor() {
         c.fillRect(bx + d * i, by + Math.sin(t * 10) * i * 0.68, 1.5, 5 - i * 0.5);
       }
     for (const [i, path] of paths.entries()) {
-      if (i >= fleetSizes.length) {
-        c.save();
-        c.beginPath();
-        const [ax, ay] = portals[(i - fleetSizes.length) * 2],
-          [bx, by] = portals[(i - fleetSizes.length) * 2 + 1];
-        if (ay === by) c.rect(ax, ay - 18, bx - ax, 36);
-        else c.rect(ax, by, bx - ax + 18, ay - by + 18);
-        c.clip();
-        for (let j = 0; j < 5; j++) {
-          const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 34;
-          if (!path[u]) continue;
-          railCar(c, path, u, j, ay === by);
-        }
-        c.restore();
-        continue;
-      }
+      if (i < fleetSizes.length) continue;
       c.save();
-      if (i === 3) {
-        c.beginPath();
-        c.rect(10, 0, cityWidth - 20, 200);
-        c.clip();
-      }
-      const count = fleetSizes[i];
-      for (let j = 0; j < count; j++) {
-        const u = Math.floor(vehicles.fleets[i][j].position);
-        // Adjacent circuits already traverse the shared waterfront in opposite
-        // directions. Reversing half of each fleet duplicates the same lane.
-        const reverse = i === 3 && j % 2 === 1;
-        const { x, y, angle: direction } = reverse ? northbound[path.length - 1 - u] : path[u];
-        c.save();
-        c.translate(x, y);
-        const car = vehicles.fleets[i][j];
-        roadVehicle(c, (i + j) % 6, direction, car.position / 2, car.speed < 23, true);
-        c.restore();
+      c.beginPath();
+      const [ax, ay] = portals[(i - fleetSizes.length) * 2],
+        [bx, by] = portals[(i - fleetSizes.length) * 2 + 1];
+      if (ay === by) c.rect(ax, ay - 18, bx - ax, 36);
+      else c.rect(ax, by, bx - ax + 18, ay - by + 18);
+      c.clip();
+      for (let j = 0; j < 5; j++) {
+        const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 34;
+        if (!path[u]) continue;
+        railCar(c, path, u, j, ay === by);
       }
       c.restore();
     }
     tunnel(c, true, t);
     c.restore();
   };
-  return { ground, layers, vehicles };
+  function passingCars() {
+    const cars: StreetVehicle[] = [];
+    for (const [i, fleet] of vehicles.fleets.entries()) {
+      const path = paths[i];
+      for (const [j, car] of fleet.entries()) {
+        const u = Math.floor(car.position);
+        const reverse = i === 3 && j % 2 === 1;
+        const { x, y, angle } = reverse ? northbound[path.length - 1 - u] : path[u];
+        cars.push({
+          x: x * 2, y: y * 2, angle, model: (i + j) % 6,
+          index: car.position, braking: car.speed < 23, north: i === 3,
+        });
+      }
+    }
+    return cars;
+  }
+  return { ground, layers, vehicles, passingCars };
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.

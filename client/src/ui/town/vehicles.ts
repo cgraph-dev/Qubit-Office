@@ -1,3 +1,4 @@
+import { cityWidth } from './geography';
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
 const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738'];
@@ -199,4 +200,33 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
 
 export function sideCar(c: C, k: number, left: boolean, phase: number, braking: boolean, city = false) {
   roadVehicle(c, k, left ? Math.PI : 0, phase, braking);
+}
+
+// World coordinates at the tyres. Both transport services and street cars
+// join the same depth pass as pedestrians, trees and station shelters.
+export type StreetVehicle = {
+  x: number;
+  y: number;
+  angle: number;
+  model: number;
+  braking: boolean;
+  index: number;
+  north?: boolean;
+};
+
+export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[]) {
+  return cars.concat(scheduled).sort((a, b) => a.y - b.y);
+}
+
+export function paintVehicle(c: C, v: StreetVehicle) {
+  c.save();
+  if (v.north) {
+    c.beginPath();
+    c.rect(20, 0, (cityWidth - 20) * 2, 400);
+    c.clip();
+  }
+  c.translate(v.x, v.y);
+  c.scale(2, 2);
+  roadVehicle(c, v.model, v.angle, v.index / 2, v.braking, true);
+  c.restore();
 }

@@ -1,3 +1,4 @@
+import { paintVehicle, streetTraffic } from './vehicles';
 import { phoneRecall } from './recall';
 import type { Rooms } from './desks';
 import { ledger, scopedSessions } from './signals';
@@ -190,9 +191,10 @@ export function cityMap(
   c.imageSmoothingEnabled = false;
   const {
     ground: terrain,
+    passingCars,
     layers,
     vehicles,
-  } = classic ? { ground: landscape(), layers: [], vehicles: undefined } : bay.harbor();
+  } = classic ? { ground: landscape(), layers: [], vehicles: undefined, passingCars: undefined } : bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = 1;
@@ -1297,17 +1299,17 @@ export function cityMap(
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
-    const shuttles = draw && !classic ? rides.fleet(clock) : [];
-    let nextBus = 0;
+    const traffic = draw && passingCars ? streetTraffic(passingCars(), rides.fleet(clock)) : [];
+    let nextVehicle = 0;
     let depth = 0;
     function foreground(y: number) {
       if (!draw) return;
-      while (depth < layers.length || nextBus < shuttles.length) {
-        const bus = shuttles[nextBus];
-        if (bus && (depth === layers.length || bus.y <= layers[depth].y)) {
-          if (bus.y > y) break;
-          nextBus++;
-          rides.paint(c, bus);
+      while (depth < layers.length || nextVehicle < traffic.length) {
+        const vehicle = traffic[nextVehicle];
+        if (vehicle && (depth === layers.length || vehicle.y <= layers[depth].y)) {
+          if (vehicle.y > y) break;
+          nextVehicle++;
+          paintVehicle(c, vehicle);
           continue;
         }
         if (layers[depth].y > y) break;

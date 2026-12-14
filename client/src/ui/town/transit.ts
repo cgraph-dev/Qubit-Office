@@ -1,4 +1,4 @@
-import { roadVehicle } from './vehicles';
+import type { StreetVehicle } from './vehicles';
 import { lines, timetable, vehicleAt, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
 import { carSprite } from '../../world/render/props';
@@ -173,7 +173,8 @@ export function roadTransit(
   }
   // Merge this short moving list with the static street layers by depth.
   // A passenger and their vehicle use exactly the same circuit and clock.
-  function fleet(t: number) {
+  const models = { bus: 5, taxi: 0, sedan: 4, hatch: 1 };
+  function fleet(t: number): StreetVehicle[] {
     const vehicles = [];
     for (const line of lines.keys()) {
       const { count } = timetable(line);
@@ -186,18 +187,10 @@ export function roadTransit(
             break;
           }
         }
-        vehicles.push({ ...pose, kind });
+        vehicles.push({ ...pose, model: models[kind] });
       }
     }
-    return vehicles.sort((a, b) => a.y - b.y);
+    return vehicles;
   }
-  function paint(c: C, v: ReturnType<typeof fleet>[number]) {
-    const models = { bus: 5, taxi: 0, sedan: 4, hatch: 1 };
-    c.save();
-    c.translate(v.x, v.y);
-    c.scale(2, 2);
-    roadVehicle(c, models[v.kind], v.angle, v.index / 2, v.braking, true);
-    c.restore();
-  }
-  return { choose, stops, passengers, modes, fleet, paint };
+  return { choose, stops, passengers, modes, fleet };
 }
