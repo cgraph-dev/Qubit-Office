@@ -1,5 +1,6 @@
 // SVG lengths and tangents must match the browser, including on tight turns.
 const { chromium } = require('playwright-core');
+const { lines, timetable } = require('tsx/cjs/api').require('../client/src/ui/town/journeys.ts', __filename);
 const { lanes } = require('tsx/cjs/api').require('../client/src/ui/town/harbor.ts', __filename);
 const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../client/src/ui/town/geography.ts', __filename);
 (async () => {
@@ -12,7 +13,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
     });
     await p.addScriptTag({ content: code.outputFiles[0].text });
     const hits = await p.evaluate(
-      ({ lots, lanes, fleetSizes, roads, turningBays }) => {
+      ({ lots, lanes, buses, fleetSizes, roads, turningBays }) => {
         const conflicts = new Set();
         // Separating axes for the largest vehicle body (excluding its shadow).
         function overlaps(a, b) {
@@ -28,6 +29,27 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         ctx.lineWidth = 22;
         ctx.lineJoin = 'round';
         const surface = new Path2D([...roads, ...turningBays].join(' '));
+        function checkFootprint(i, a, L, W) {
+          const cos = Math.cos(a.angle), sin = Math.sin(a.angle);
+          for (const [id, [x, y, w, h]] of Object.entries(lots)) {
+            const u = x / 2 - a.x,
+              v = y / 2 - h / 4 - a.y;
+            if (
+              Math.abs(u) > w / 4 + L * Math.abs(cos) + W * Math.abs(sin) ||
+              Math.abs(v) > h / 4 + W * Math.abs(cos) + L * Math.abs(sin)
+            )
+              continue;
+            if (
+              Math.abs(u * cos + v * sin) > L + (w * Math.abs(cos) + h * Math.abs(sin)) / 4 ||
+              Math.abs(v * cos - u * sin) > W + (w * Math.abs(sin) + h * Math.abs(cos)) / 4
+            )
+              continue;
+            conflicts.add(i + ' / ' + id);
+          }
+        }
+        // Timetables already contain the actual offset lane, unlike the road centrelines.
+        for (const [index, lane] of buses.entries())
+          for (const point of lane) checkFootprint('bus ' + index, point, 14, 5);
         const circuits = [];
         for (const [i, d] of lanes.entries()) {
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -37,28 +59,12 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
           for (let k = 0; k < length; k++) {
             const a = path.getPointAtLength(k),
               b = path.getPointAtLength(k + 1);
-            const theta = Math.atan2(b.y - a.y, b.x - a.x),
-              cos = Math.cos(theta),
-              sin = Math.sin(theta);
-            samples.push({ x: a.x, y: a.y, angle: theta });
+            const point = { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+            samples.push(point);
             // Swept half-width includes both travel directions and lane offsets.
             const L = i >= fleetSizes.length ? 17.2 : 15,
               W = i >= fleetSizes.length ? 14.6 : 14.1;
-            for (const [id, [x, y, w, h]] of Object.entries(lots)) {
-              const u = x / 2 - a.x,
-                v = y / 2 - h / 4 - a.y;
-              if (
-                Math.abs(u) > w / 4 + L * Math.abs(cos) + W * Math.abs(sin) ||
-                Math.abs(v) > h / 4 + W * Math.abs(cos) + L * Math.abs(sin)
-              )
-                continue;
-              if (
-                Math.abs(u * cos + v * sin) > L + (w * Math.abs(cos) + h * Math.abs(sin)) / 4 ||
-                Math.abs(v * cos - u * sin) > W + (w * Math.abs(sin) + h * Math.abs(cos)) / 4
-              )
-                continue;
-              conflicts.add(i + ' / ' + id);
-            }
+            checkFootprint(i, point, L, W);
           }
           const count = fleetSizes[i];
           if (!count) continue;
@@ -88,7 +94,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         }
         return [...conflicts];
       },
-      { lots: require('./city-footprints.cjs'), lanes, fleetSizes, roads, turningBays },
+      { lots: require('./city-footprints.cjs'), lanes, buses: lines.map((_, i) => timetable(i).lane), fleetSizes, roads, turningBays },
     );
     require('node:assert/strict').deepEqual(hits, []);
     const classic = require('esbuild').buildSync({
@@ -120,6 +126,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
     });
     require('node:assert/strict').deepEqual(violations, []);
     console.log('Both directions clear all three classic roundabouts');
+    console.log(lines.length, 'bus routes clear the city footprints');
     console.log(lanes.length, 'clear road and rail paths');
   } finally {
     await browser.close();
