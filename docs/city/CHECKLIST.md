@@ -1,5 +1,7 @@
 # Qubit City • implementation checklist
 
+See [implementation by dependency](IMPLEMENTATION.md) for grouped source locations and remaining work. Run `node scripts/check-city-plan.cjs` to reconcile numbered requirements.
+
 ## Implementation awaiting workstream review
 
 The owner requested one setup and verification pass when each workstream is implemented. Keep pending items open until that pass. The table references existing rows and adds no checkboxes.

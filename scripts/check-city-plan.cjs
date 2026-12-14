@@ -41,3 +41,24 @@ for (const name of ['CHECKLIST', 'REGIONS', 'BUSINESS', 'STREETS', 'GDD']) {
     rows.filter((row) => !row[2]),
   );
 }
+
+// A source inventory helps schedule shared changes. It never grants acceptance.
+function inventory() {
+  const read = name => fs.readFileSync(path.join(__dirname, '../docs/city', name + '.md'), 'utf8');
+  const pending = new Set([...read('CHECKLIST').matchAll(/^- \[ \] ([A-Z]\d+)\b/gm)].map(row => row[1]));
+  const total = pending.size;
+  const groups = [...read('IMPLEMENTATION').matchAll(/^\| ([A-Z]\d+(?: [A-Z]\d+)*) \| ([^|]+) \| (.+) \|$/gm)];
+  for (const [, ids, sources] of groups) {
+    for (const id of ids.split(' ')) {
+      if (!pending.delete(id)) throw Error('Repeated, closed or unknown requirement ' + id);
+    }
+    const files = [...sources.matchAll(/`([\w.-]+)`/g)];
+    if (!files.length) throw Error('Missing source for ' + ids);
+    for (const [, file] of files) {
+      if (!fs.existsSync(path.join(__dirname, '../client/src/ui/town', file))) throw Error('Missing source ' + file);
+    }
+  }
+  if (pending.size) throw Error('Missing pending requirements ' + [...pending].join(', '));
+  console.log(total, 'open numbered requirements mapped to', groups.length, 'groups');
+}
+inventory();
