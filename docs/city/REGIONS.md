@@ -32,3 +32,11 @@ Street views sampled the airport, base, trailer park, island, Iron Borough, Pros
 ## Garden and farm approaches
 
 The west crossing connects HQ to the garden loop and farm. The east crossing connects the loop to Iron Borough. Moving the garden four map units west exposed the east sidewalk without shrinking the planting area. Both crossings are on the walking grid and drawn by the street renderer. The separate mountain crossing still serves the cave. Browser checks exercised groups at the park, farm, garden and technology office. Additional yards and mixed traffic still need observation.
+
+## December 14 district expansion
+
+- The north ridge has a flower walk and four new benches. Eight cottages share the Suburbs interior and seven terraces share Homes. Run `node scripts/check-city-homes.cjs` to check the hit targets and return path.
+- The hospital flight alternates mountain and beach calls. Each 32-second cycle includes a pickup and return to the helipad. This is a timed scene. The aircraft does not dispatch live agents. The airport has a working apron, terminal lights and service vehicles.
+- The park now occupies 288 × 104 plus its north walk. The zoo shares its roster with a western annex. The gondola is scenery. The beach has a juice bar, swimming and an optional adult bystander scene with visual cues for shouting.
+- The cemetery keeps the chapel clear of both road bends and adds a southern memorial garden. The dungeon covers 88 × 148, including a walk between two shrines and the portal. Redirects use the same walks back to the gate.
+- The five routes serve 31 distinct stops with 18 timed vehicles. The road test checks parcel clearance along each timetable lane. Conflicts with moving cross traffic, transfers and crowd queues still need observation.

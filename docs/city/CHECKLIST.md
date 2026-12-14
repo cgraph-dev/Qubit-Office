@@ -17,6 +17,10 @@ Next, check competing visitors and redirects at the remaining yards, a live retu
 
 **Simultaneous visitors.** In the seeded Chromium demo, `node scripts/check-city-pairs.cjs` sent four visitors each to the gardens, farm and park. All twelve arrived and each site hosted a pair. When one park visitor returned to work in the demo, the other continued alone. With 38 idle candidates, `node scripts/check-city-crowd.cjs` recorded four arrivals at the technology office at 21, 37, 54 and 70 seconds. Recalling one occupant left the other visible on the badge and in the roster. `node scripts/check-city-recall.cjs` also released the last visitor and temporary room in the trailer park. The live observer now matches every occupant by ID, including people with the same display name. One visitor entered during the latest 145-second sample and none started work. The live check remains open.
 
+**December 14 exterior checks.** The client build, type checks, 4,016 strings in each translation and 73 focused tests across 16 town files passed. Chromium checked 34 facades by day and night with two different simulated visitors, the continuous startup meter at two screen sizes and character scale at three viewport sizes. Run `node scripts/check-city-facades.cjs`, `node scripts/check-city-arcade.cjs` and `node scripts/check-city-zoom.cjs` to repeat those checks.
+
+**Routes and rooms.** The geometry check covered 19 paths, 5,750 walking cells and 66 footprints across 49 destinations. The traffic check included five bus routes. The home check hit all 15 new addresses and opened one district interior in each neighborhood. In the seeded demo, the presence check observed a project room open and close. The redirect check observed a visitor return to the gate, honor the latest destination and later leave the interior via the driveway. Two passive live samples observed four visitor appearances in total and no new work interrupting a visit. Keep the live interruption check open.
+
 **Street detail.** HQ Street, the main facade renderer and the eastern streets share the recessed window drawing. Lit windows have warm reflections. Wide shops use paired bays. Neon and daytime signs share aspect correction. Chromium spot checks covered the hotel, café, Iron Borough and HQ Street. The zoom check passed at 1440, 390 and 844 pixels. This does not close the region-wide visual review.
 
 **Map and notification follow-up.** The Activity title stays visible when collapsed. Map controls are in the header settings popover. In Chromium, `node scripts/check-city-notices.cjs` checked 390 and 1440 pixel layouts with late, missing and returning permission data. The Open action stayed in place and the drawer showed the request only when present. The original Aura bolt canvas remains active with its separate flame strip hidden. Two simultaneous alerts kept their card sizes, with reduced motion and dismissal also checked.
@@ -54,11 +58,11 @@ Next, check competing visitors and redirects at the remaining yards, a live retu
 
 ## Prior outdoor work
 
-- [x] Give all 49 harbor sites an outdoor action. Forty use local routes or frontage stops, nine use the existing sports and recreation scenes. Test every pavement stop and both directions of the six recessed approaches in `client/src/ui/town/excursions.test.ts`.
+- [x] Give all 49 harbor sites an outdoor action. Forty use local routes or frontage stops, nine use the existing sports and recreation scenes. Test every pavement stop and both directions of the seven recessed approaches in `client/src/ui/town/excursions.test.ts`.
 - [x] Separate yard visits, room occupancy and departure. Keep ambient pedestrians separate from agent rosters. Exercise one mock agent from arrival through the trailer park, room and exit in `node scripts/check-city-tour.cjs`. Check the adult advisory and return to HQ.
 - [x] Add a nineteen-stop camera tour to the browser demo and a manual tour control to Settings demo mode. Keep it off in live-only mode and under reduced motion.
-- [x] Enlarge 21 footprints, extend front walks and check 5,352 walking cells across 19 paths in `node scripts/check-city-geography.cjs`. Review the harbor at overview and street zoom. Differentiate the bank, exchange, brokerage, station, prison, fire station and depot.
-- [ ] Check simultaneous visitors, manual redirects and busy-agent interruptions at every yard. The six private approaches use authored waypoints. Arbitrary movement on private ground and reservations for every fixture remain open.
+- [x] Enlarge 21 footprints, extend front walks and check 5,750 walking cells across 19 paths in `node scripts/check-city-geography.cjs`. Review the harbor at overview and street zoom. Differentiate the bank, exchange, brokerage, station, prison, fire station and depot.
+- [ ] Check simultaneous visitors, manual redirects and busy-agent interruptions at every yard. The seven private approaches use authored waypoints. Arbitrary movement on private ground and reservations for every fixture remain open.
 
 - [x] Animate the outer forest at the trunk and share wind and snow with the inner streets. A Chromium overview sample observed changing wind transforms at all 3,237 sampled headland anchors.
 - [x] Separate Billionaire Island from the shore. Connect the mansion gate, both yacht landings and the cargo piers to HQ on the walking grid. Check the hull around both turns over a 32-second cycle in `node scripts/check-city-geography.cjs`.
@@ -98,8 +102,8 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 
 - [x] Connect 49 places and 91 local activity choices. Include airport, base, Iron Borough, trailers, island, ping-pong and opt-in adult streets. Keep adult venues out of automatic visits.
 - [x] Share Office poses, table tennis, TV, solo rest and paired bench conversations. Release a busy agent from the idle roster and passenger list.
-- [x] Connect five shelters. On the two eastern routes a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
-- [x] Expand gardens to 288 × 168, zoo to 124 × 92, woods to 136 × 158, airport to 632 × 134 and beach to 256 × 136 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
+- [x] Connect 31 stops. On five circuits a passenger walks, waits, boards, rides and walks onward. Use the same clock for the painted vehicle and passenger.
+- [x] Expand gardens to 288 × 168, zoo to 124 × 96 plus an 80 × 160 annex, woods to 136 × 158, airport to 632 × 134 and beach to 256 × 136 in design coordinates. Keep the football pitch and basketball court clear of paths and seats. Reuse Office actors at the animal fence, fire ring, terminal and volleyball net.
 - [x] Check geometry with `node scripts/check-city-geography.cjs` across 19 paths, 4,794 walkable cells and 49 sites. Check 57 town tests and the traffic script. Follow a mock idle colleague by taxi to the base in Chromium.
 - [x] Cache dusk lettering with each signed facade. Keep cast shadows at ground level, carve both rock portals and replace the HQ pocket planters with flower beds and birdbaths. Compare day and night views of ten sites.
 - [x] Route six vehicle styles along the harbor lanes with 64 headings. Align the passing aircraft with the runway on both maps for a rolling touch-and-go.
@@ -110,7 +114,7 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Give the square a 112 × 112 footprint, fountain jets and a perimeter walk. Blend garden, park and farm edges into shared grass. Separate the waterfall from the garden path. Review street screenshots at all 49 sites.
 - [x] Run `node scripts/check-city-zoom.cjs` against the local mock city. Check garden hover, hit testing at all 49 site centers and fixed agent scale relative to terrain over six wheel steps at each of three viewport sizes. This checks targeting, not the interior of every venue.
 - [ ] Stress-test the eastern loop with sustained traffic and check every junction at night and in rain.
-- [ ] Extend agent transit beyond two east lines, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
+- [ ] Check timed buses against other moving traffic at intersections, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
 
 ### Eastern trail and traffic follow-up
 
