@@ -148,6 +148,27 @@ function clearTransientEffects(event) {
 window.addEventListener('resize', clearTransientEffects);
 window.addEventListener('resize', alignMeter);
 document.addEventListener('scroll', clearTransientEffects, { capture: true, passive: true });
+let followFrame;
+function fitSearch(node, frame, last) {
+  cancelAnimationFrame(followFrame);
+  function align() {
+    if (!node.isConnected) return;
+    const rect = frame.getBoundingClientRect();
+    if (!canPlay(frame) || !rect.width || !rect.height) return release('aura-input');
+    if (rect.left !== last.left || rect.top !== last.top || rect.width !== last.width || rect.height !== last.height) {
+      const current = node.getBoundingClientRect();
+      node.style.left = parseFloat(node.style.left) + rect.left - current.left + 'px';
+      node.style.top = parseFloat(node.style.top) + rect.top - current.top + 'px';
+      node.style.width = rect.width + 'px';
+      node.style.height = rect.height + 'px';
+      node._arcadeLayout = null;
+      if (rect.width !== last.width || rect.height !== last.height) node._layout?.();
+      last = rect;
+    }
+    followFrame = requestAnimationFrame(align);
+  }
+  followFrame = requestAnimationFrame(align);
+}
 function typing(e) {
   const field = e.target?.matches?.('sakuga-input') ? e.composedPath()[0] : e.target;
   if (
@@ -157,9 +178,11 @@ function typing(e) {
     field.matches(':read-only:not([contenteditable=true])')
   )
     return;
-  const box = field.getBoundingClientRect();
-  const node = mount('aura-input', field, box.width, box.height, 1, 0, 1100, box);
+  const frame = field.closest('.ui-search,.ui-term__search') || field;
+  const box = frame.getBoundingClientRect();
+  const node = mount('aura-input', frame, box.width, box.height, 1, 0, 1100, box);
   if (!node) return;
+  if (frame !== field) fitSearch(node, frame, box);
   const input = node.shadowRoot.querySelector('input');
   if (e.type === 'focusin' || !input.value) input.dispatchEvent(new Event('focus'));
   if (e.type === 'input') {
@@ -436,3 +459,57 @@ document.addEventListener(
   },
   true,
 );
+
+// One transient across the entire rail. Dwell avoids a trail across dense lists.
+const hoverTargets = 'button,a[href],[role=button],[role=tab],sakuga-button,sakuga-select,select';
+let hoverTimer;
+let hoverFx;
+function endHover() {
+  clearTimeout(hoverTimer);
+  hoverFx?.clear();
+  hoverFx?.host.remove();
+}
+function lightControl(el) {
+  if (!canPlay(el) || document.documentElement.dataset.qmMotion === 'paused' ||
+      el.closest(':disabled,[aria-disabled=true],[inert]') || !el.matches(':hover,:focus-visible')) return;
+  const { left, top, width, height } = el.getBoundingClientRect();
+  if (width < 16 || height < 14 || height > 100) return;
+  const layer = el.closest(topLayer) || document.body;
+  if (!hoverFx) {
+    const host = document.createElement('span');
+    host.inert = true;
+    host.dataset.arcadeFx = 'hover';
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;display:block;box-sizing:border-box;pointer-events:none;z-index:2147483644;overflow:clip;padding:3px;mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude';
+    hoverFx = new AuraClash.VfxCanvas(host, { bleed: 12 });
+  }
+  const { host } = hoverFx;
+  Object.assign(host.style, { left:left+'px', top:top+'px', width:width+'px', height:height+'px', borderRadius:getComputedStyle(el).borderRadius });
+  layer.append(host);
+  if (layer !== document.body) {
+    const b = host.getBoundingClientRect();
+    host.style.left = 2*left-b.left+'px';
+    host.style.top = 2*top-b.top+'px';
+  }
+  const palette = AuraClash.ELEMENTS[el.matches(primary) ? 'solar' : 'arcane'].hex;
+  const bolt = { dur: 230, width: 1.3, jag: Math.min(.13, 4 / width), anchorFlare:false,
+    midColor:palette.boltMid, outerColor:palette.boltOut, outerColorDark:palette.boltDark };
+  hoverFx.bolt(2, 1, width-2, 1, bolt);
+  hoverFx.bolt(width-2, height-1, 2, height-1, { ...bolt, delay:55 });
+  if (layer === document.body) window.SakugaFX?.kira?.(left+width-5, top+3, {
+    r: Math.min(10, height*.28), life:.29, col:'#fff9da', edge:'#ffc153',
+  });
+  hoverTimer = setTimeout(endHover, 350);
+}
+function cueHover(event) {
+  if (event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+  const el = event.target.closest(hoverTargets);
+  if (!el || el.contains(event.relatedTarget) || !canPlay(el)) return;
+  endHover();
+  if (event.type === 'pointerover' || event.type === 'focusin')
+    hoverTimer = setTimeout(() => lightControl(el), 95);
+}
+for (const name of ['pointerover','pointerout','focusin','focusout']) document.addEventListener(name, cueHover, true);
+document.addEventListener('pointerdown', endHover, true);
+document.addEventListener('scroll', endHover, { capture:true, passive:true });
+window.addEventListener('resize', endHover);

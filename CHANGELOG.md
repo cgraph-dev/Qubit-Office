@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A busca ilumina a moldura inteira. Os painéis ganharam uma silhueta da cidade, os avisos pulsam por dentro e os botões brilham ao receber o foco.
 - No café, a dupla ajusta a conversa ao tempo disponível para brindar. Quem volta pelo balcão devolve a xícara sem fazer um segundo pedido.
 - Ao voltar da cidade, o agente procura um elevador com passagem livre até a própria mesa, mesmo quando a outra saída foi bloqueada durante o passeio.
 - Na prefeitura, os visitantes caminham até o centro, passam a planta da praça e voltam aos seus lugares. A entrega cria um vínculo local uma só vez.
