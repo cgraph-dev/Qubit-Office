@@ -141,7 +141,11 @@ function openHarbor(ctx: UiContext) {
       : undefined;
     const tour = venue === 'zoo' && a ? zooTour(age) : undefined;
     const habitatLabel = tour?.index !== undefined ? zooActions()[tour.index] : '';
-    const cue = tour ? undefined : stillCatch ?? choices[phase.index];
+    const session = venue === 'hall' && a ? councilAt() : undefined;
+    const pair = session?.speakers.map(id => here.find(guest => guest.id === id));
+    const board = session && a && session.speakers.includes(a.id) && pair?.[0] && pair[1]
+      ? { cast: [pair[0], pair[1]], elapsed: check.checked ? 3 : session.elapsed } : undefined;
+    const cue = board ? choices[0] : tour ? undefined : stillCatch ?? choices[phase.index];
     const gallery = vault && !cue && a
       ? galleryAt(a.seed + Math.floor((live?.visit ?? 0) / 2), venue === 'cave', phase.elapsed, duration)
       : undefined;
@@ -159,6 +163,7 @@ function openHarbor(ctx: UiContext) {
     }) : [];
     const selectedGuest = coffee.find(g => g.agent.id === agentId);
     const text = [a?.name ?? tr('Visitante local'),score, habitatLabel,
+      board ? tr('Reunião na prefeitura') + ' · ' + board.cast.map(g => g.name).join(' + ') :
       selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
@@ -166,7 +171,7 @@ function openHarbor(ctx: UiContext) {
     if (open.getAttribute('aria-label') !== action) open.setAttribute('aria-label', action);
     const height = !cue && primary === 2 ? 304 : 224;
     if (stage.height !== height) stage.height = height;
-    const activity = selectedGuest ? (selectedGuest.age < 8 ? 'brew' : selectedGuest.age < 23 ? 'tea' : 'return')
+    const activity = board ? 'council' : selectedGuest ? (selectedGuest.age < 8 ? 'brew' : selectedGuest.age < 23 ? 'tea' : 'return')
       : gallery?.theme ?? cue?.[4] ?? venue;
     if (stage.dataset.activity !== activity) stage.dataset.activity = activity;
     // Anchor to the rendered actor, including moving performers. Paint after
@@ -217,7 +222,8 @@ function openHarbor(ctx: UiContext) {
         chat.paint();
       }
     } else if (cue) {
-      const dt = phase.elapsed;
+      const dt = board?.elapsed ?? phase.elapsed;
+      const script = board ? 'council' : cue[4];
       const message =
         venue === 'vice'
           ? cue[4] === 'deal'
@@ -237,14 +243,14 @@ function openHarbor(ctx: UiContext) {
                   )
               : ctx.prefs.bubbles === 'none' || check.checked
                 ? ''
-                : exchange(venue, dt, cue[4]);
+                : exchange(venue, dt, script);
       if (insight.textContent !== message) insight.textContent = message;
       // Keep space for the pause after a line so the camera never jumps.
-      const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0, cue[4]);
+      const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0, script);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, a ? [a, ...others.slice(0, 2)] : [], hour, check.checked, speak && a ? mark : undefined);
-      bubble(dt, cue[5], cue[4]);
+      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, board?.cast ?? (a ? [a, ...others.slice(0, 2)] : []), hour, check.checked, speak && a ? mark : undefined, !!board);
+      bubble(dt, board ? tr('Reunião na prefeitura') : cue[5], script);
       battle.hide();
     } else {
       const elapsed = vault ? arenaTime(phase.elapsed) : phase.elapsed;
@@ -295,6 +301,13 @@ function openHarbor(ctx: UiContext) {
   dialog.insertBefore(local, stage);
   const insight = group(local, 'p');
   insight.className = 'town-awareness';
+  const minute = document.createElement('input');
+  minute.type = 'text';
+  minute.maxLength = 500;
+  minute.placeholder = tr('Nota da prefeitura · só nesta visita');
+  minute.setAttribute('aria-label', minute.placeholder);
+  minute.hidden = true;
+  prefs.append(minute);
   local.append(roomView(stage), insight, foot);
   const notice = document.createElement('dialog');
   notice.className = 'town-advisory';
@@ -341,7 +354,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, visitAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+  let { map, buttons, dispose, occupants, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
     dialog,
     visit,
     ctx,
@@ -437,6 +450,7 @@ function openHarbor(ctx: UiContext) {
     offices.hidden = !hasWorkrooms(venue) || (view !== 'activity' && view !== 'office');
     desks.hidden = !hasWorkrooms(venue) || (view !== 'native' && view !== 'activity');
     prefs.hidden = view === 'map';
+    minute.hidden = venue !== 'hall' || view !== 'activity';
     back.hidden = view === 'map';
     if (dialog.open && dialog.matches(':modal') !== (view !== 'map')) {
       switches++;
@@ -479,7 +493,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, visitAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+      ({ map, buttons, dispose, occupants, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
         dialog,
         visit,
         ctx,

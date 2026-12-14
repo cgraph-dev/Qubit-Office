@@ -11,6 +11,7 @@ const lines: Record<string, () => [string, string]> = {
   forest: () => [tr('Ouviu aquele canto?'), tr('Bem acima da trilha!')],
   studio: () => [tr('O som está bom?'), tr('Alto e claro!')],
   restaurant: () => [tr('Vamos dividir o prato?'), tr('Vou pegar outro garfo.')],
+  'hall.council': () => [tr('A fonte fica no centro?'), tr('Sim, e os bancos à sombra.')],
   hall: () => [tr('Quem vai apresentar?'), tr('Eu começo pela praça.')],
   arcade: () => [tr('Qual é o recorde?'), tr('Faltam dez pontos!')],
   hotel: () => [tr('Seu quarto dá para a praça.'), tr('Dá para ver a fonte?')],

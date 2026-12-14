@@ -1,3 +1,4 @@
+import { councilBoard } from './council';
 import { canVisit } from './presence';
 import { outingControls } from './outings';
 import { stopLine } from './yardBreak';
@@ -913,7 +914,7 @@ export function cityMap(
   const friends = companions();
   const playing = new Map<string, Activity>();
   const nextBench = benchRotation();
-  const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach', 'cafe'];
+  const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach', 'cafe', 'hall'];
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   const destinations = Object.keys(lots).filter(site => site !== 'tower');
   const catalog = repertoire();
@@ -942,6 +943,8 @@ export function cityMap(
       encounters.set(id, { demo: demoEnabled() });
     turns.set(site, visit + 1);
   }
+  const bookBoard = councilBoard();
+  let council: ReturnType<typeof bookBoard>;
   function visitAt(site: string, id: string) {
     const match = playing.get(site);
     if (match && (match.id === id || match.partner === id))
@@ -1731,8 +1734,17 @@ export function cityMap(
           p.visits++;
           p.pause = clock + (ride ? 0 : 1);
         } else {
+          // The address picker avoids booked lots. Leave one invitation open
+          // while the first delegate walks to City Hall, without bypassing
+          // the normal route, threshold queue or return-to-work handling.
+          const joinCouncil = index >= 0 && !first && !classic && !seen.has('hall') &&
+            booked.has('hall') && !council && Array.from(crowd.values()).filter(w =>
+              w.destination === 'hall' || (w.outside === 'hall' && !w.exiting) ||
+              (w.inside === 'hall' && w.exitAt === undefined)
+            ).length === 1;
           const target = index < 0
             ? neighbors[((p.seed + Math.floor(clock * 3)) >>> 0) % neighbors.length][0]
+            : joinCouncil ? 'hall'
             : first && (pair || !booked.has(outing)) ? outing : nextAddress(destinations, seen, booked, Math.random);
           const [x, y] = lots[target];
           const route = connectedWalk(directions, p.x, p.y, x, y);
@@ -1930,6 +1942,7 @@ export function cityMap(
       else if (group) group.push(id);
       else occupants.set(w.inside, [id]);
     }
+    council = bookBoard(clock, occupants.get('hall') ?? [], id => crowd.get(id)!);
     for (const { button: b, site, cues, special } of schedules) {
       const match = playing.get(site);
       const group = occupants.get(site);
@@ -1944,6 +1957,7 @@ export function cityMap(
       if (visit) {
         const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
         action = visit.match ? (visit.age < lockerAt ? site : cues[0]?.[4]) : cues[phase.index]?.[4] ?? site;
+        if (site === 'hall' && actor && council?.speakers.includes(actor)) action = 'council';
         if (visit.coffee) {
           const step = coffeeStep(visit.coffee, visit.age);
           action = step.counter ? 'brew' : step.seated ? 'tea' : step.tray ? 'return' : 'walk';
@@ -2067,6 +2081,7 @@ export function cityMap(
         outings.append(new Option(name, 'visit/' + site));
     },
     visitAt,
+    councilAt: () => council && { speakers: council.speakers, elapsed: clock - council.start },
     occupants(site: string) {
       const ids = new Set<string>();
       const match = playing.get(site);

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Duplas de visitantes ociosos na prefeitura discutem a praça diante de um quadro e se dispersam. Há espaço para uma nota local durante a visita ao mapa.
 - A lista da sala acompanha o foco pelo agente quando os visitantes mudam. Se o nome mudar durante o clique ou a tecla de espaço, o botão não abre outra sessão.
 - O aviso de retorno à sede prioriza quem aguarda resposta e abre o agente indicado. Avisos simultâneos entram em fila e são removidos se a sessão sair.
 - Quem recebe trabalho ou um pedido de aprovação durante o passeio volta pelo elevador da sede. Uma segunda mudança de estado não apaga a saída da cabine.

@@ -55,7 +55,7 @@ export function timeline(seconds: number) {
   };
 }
 export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[], cityHour = 13, still = false,
-  mark?: (index: number, x: number, head: number) => void) {
+  mark?: (index: number, x: number, head: number) => void, council = false) {
   const [id, theme, left, right, act] = cue;
   const [wall, floor, accent] = palettes[theme];
   const { approach, active, progress: p, walking } = timeline(seconds);
@@ -163,6 +163,33 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     box(x - 36, y - 14, 72, 22, wall);
     prop(item, x, y);
     if (!nature && !stone) prop(x === 62 ? 'floor_lamp' : 'plant_small', x + 27, y);
+  }
+  if (council && id === 'hall' && cast.length === 2) {
+    // A planning sketch for the square, never a fabricated business metric.
+    box(128, 45, 128, 62, '#754132');
+    box(132, 49, 120, 53, '#153e47');
+    for (const x of [140, 212]) {
+      box(x, 58, 31, 31, '#72835d');
+      for (let j = 0; j < 3; j++) disc(x + 7 + j*8, 67 + j%2*10, 4, '#aede82');
+    }
+    line(171, 75, 212, 75, cream, 3);
+    line(192, 52, 192, 99, cream, 3);
+    disc(192, 75, 12, cream);
+    disc(192, 75, 9, '#59bfda');
+    for (let i = 0; i < 2; i++) {
+      const x = 192 + (i ? 1 : -1) * (57 + (1 - approach)*32);
+      const y = 144 + (1 - approach)*64;
+      const talking = active && i === (seconds < 4 ? 0 : 1);
+      person(i, x, y, walking ? 'walk' : talking ? 'raise_hand' : 'talk',
+        walking ? seconds < 4 ? 'up' : 'down' : i ? 'left' : 'right');
+      if (talking) {
+        const target = i ? 220 : 192;
+        line(x + (i ? -7 : 7), y - 22, target, 75, gold, 2);
+        disc(target, 75, 3, cream);
+      }
+    }
+    c.restore();
+    return;
   }
   if (id === 'island') {
     box(99, 5, 186, 98, ink);
