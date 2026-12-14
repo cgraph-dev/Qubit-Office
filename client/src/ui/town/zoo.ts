@@ -359,7 +359,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
   c.restore();
 }
 
-export function zooVisit(c: C, t: number, elapsed: number, selected: number, agent?: AgentInfo) {
+export function zooVisit(c: C, t: number, elapsed: number, selected: number, agent?: AgentInfo, mark?: (x: number, y: number) => void) {
   const { box: r, oval } = tools(c);
   r(0, 0, 384, 224, '#9b6244');
   for (let y = 0; y < 224; y += 6) {
@@ -389,6 +389,7 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
     dir: walk < 1 ? (destX > 192 ? 'right' : 'left') : selected < 2 ? 'up' : 'down',
     frame: Math.floor(t * 8),
   });
+  mark?.(x, 121);
   oval(x, 121, 9, 3, '#49353870');
   c.drawImage(sprite.canvas, x - sprite.ax, 121 - sprite.ay);
 }

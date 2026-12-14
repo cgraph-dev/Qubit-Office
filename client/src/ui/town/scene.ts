@@ -28,11 +28,13 @@ export function paint(
   football = false,
   partner?: AgentInfo,
   zooChoice = 0,
+  head?: (index: number, x: number, y: number) => void,
 ) {
-  if (id === 'zoo') return zooVisit(c, t, elapsed, zooChoice, agent);
+  const mark = (actor: string, x: number, y: number) => head?.(actor === agent?.id ? 0 : 1, x, y - 28);
+  if (id === 'zoo') return zooVisit(c, t, elapsed, zooChoice, agent, (x, y) => head?.(0, x, y - 28));
   if (outdoors.some((o) => o === id))
-    return outdoorsScene(c, id, t, elapsed, agent, false, undefined, undefined, partner);
-  if (id === 'court') return sports(c, football, Number.isFinite(elapsed) ? elapsed % 6 : 0, agent, partner);
+    return outdoorsScene(c, id, t, elapsed, agent, false, undefined, undefined, partner, undefined, 0, mark);
+  if (id === 'court') return sports(c, football, Number.isFinite(elapsed) ? elapsed % 6 : 0, agent, partner, 1, undefined, undefined, 1, false, mark);
   const dark = ['castle', 'cemetery', 'dungeon', 'cave'].includes(id);
   const indoor = ['cafe', 'castle', 'dungeon', 'cave'].includes(id);
   const ink = '#283047',
@@ -214,6 +216,7 @@ export function paint(
     frame: Math.floor(((active ? elapsed : t) * 1000) / poseFrameDuration(pose)),
     held: pose === 'drink' ? 'coffee' : 'none',
   });
+  head?.(0, 192, 114);
   r(183, 141, 18, 3, '#19193155');
   c.drawImage(sprite.canvas, 192 - sprite.ax, 142 - sprite.ay);
   if (active)

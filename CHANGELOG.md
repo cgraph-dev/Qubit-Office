@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Balões na cidade acompanham os personagens nas ruas e nas cenas dos locais. O azul indica uma atividade e o creme mostra a fala. O agente seguido tem prioridade. As falas são locais e não entram no histórico da sessão.
+- Nas pausas, um agente pode buscar café no mercado, entregar no café e devolver o recibo. Acompanhe o trajeto em Encomendas do bairro nas configurações do mapa.
 - Colegas que terminam uma atividade juntos podem se convidar para uma pausa no mesmo banco. Os vínculos ficam apenas no mapa aberto.
 - O avião alterna passagens pela pista com uma parada no portão 02. A escada se abre no pátio e o ônibus passa pelo lado oeste.
 - O diário da fauna nas configurações do mapa registra a hora da primeira observação no Bosque dos Vaga-lumes. A praia e a marina têm peixes diferentes conforme a maré simulada e uma pose de pesca com movimento reduzido.

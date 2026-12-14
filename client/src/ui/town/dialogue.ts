@@ -3,6 +3,16 @@ import { tr } from '../../../../shared/i18n';
 
 // Dialogue belongs to the local scene, never to the session transcript.
 const lines: Record<string, () => [string, string]> = {
+  zoo: () => [tr('Viu as pegadas?'), tr('Vão até o lago!')],
+  pool: () => [tr('Mais uma volta?'), tr('Até a borda azul!')],
+  dungeon: () => [tr('O chão brilhou!'), tr('Siga as runas.')],
+  port: () => [tr('Qual é o nosso cais?'), tr('O da boia vermelha.')],
+  market: () => [tr('Onde deixo a entrega?'), tr('No balcão, por favor.')],
+  forest: () => [tr('Ouviu aquele canto?'), tr('Bem acima da trilha!')],
+  studio: () => [tr('O som está bom?'), tr('Alto e claro!')],
+  restaurant: () => [tr('Vamos dividir o prato?'), tr('Vou pegar outro garfo.')],
+  hall: () => [tr('Quem vai apresentar?'), tr('Eu começo pela praça.')],
+  arcade: () => [tr('Qual é o recorde?'), tr('Faltam dez pontos!')],
   hotel: () => [tr('Seu quarto dá para a praça.'), tr('Dá para ver a fonte?')],
   station: () => [tr('É aqui o trem para o porto?'), tr('Sim, na segunda plataforma.')],
   'airport.ticket': () => [tr('Já abriram o portão?'), tr('Sim, estamos na próxima fila.')],

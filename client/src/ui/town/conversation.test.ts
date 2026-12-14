@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { speaker, conversations } from './conversation';
+import { actionTiming, speaker, conversations } from './conversation';
 
 it('lets the first speaker finish before the reply and stops at departure', () => {
   expect([-1, 0, 1, 1.36, 1.4, 2.6, 2.8].map((t) => speaker(t, 1.4))).toEqual([0, -1, -1, 0, 1, 1, 0]);
@@ -22,4 +22,31 @@ it('limits dialogue to visible pairs and keeps nearby speech boxes apart', () =>
     expect(fillText).toHaveBeenCalledTimes(enabled ? 2 : 0);
   }
   expect(fillText.mock.calls[0][0]).not.toBe(fillText.mock.calls[1][0]);
+});
+
+it('keeps the same trip quiet after its initial caption until the next activity or recall', () => {
+  const state = actionTiming();
+  expect(state.alpha('a', 'walking', 10, false)).toBe(0);
+  expect(state.alpha('a', 'walking', 11, false)).toBe(1);
+  expect(state.alpha('a', 'walking', 14, false)).toBe(0);
+  expect(state.alpha('a', 'walking', 14, true)).toBe(1);
+  expect(state.alpha('a', 'reading', 15, false)).toBe(0);
+  expect(state.alpha('a', 'reading', 16, false)).toBe(1);
+  state.forget('a');
+  expect(state.alpha('a', 'reading', 17, false)).toBe(0);
+});
+
+it('prioritizes the followed speaker and keeps action captions off name tags', () => {
+  const fillText = vi.fn();
+  const c = new Proxy(
+    { fillText, measureText: () => ({ width: 90 }) },
+    { get: (obj, key) => Reflect.get(obj, key) ?? (() => {}) },
+  ) as unknown as CanvasRenderingContext2D;
+  const chat = conversations(c, 1, 0, 0, 300, 240, true);
+  chat.add('walking', 90, 90, false);
+  chat.add('talking', 90, 90, true);
+  chat.add('reply', 90, 90, true, true);
+  chat.add('hidden by name', 200, 190, false);
+  chat.paint([{x: 200, y: 160, width: 80}]);
+  expect(fillText.mock.calls.map(([text]) => text)).toEqual(['reply']);
 });

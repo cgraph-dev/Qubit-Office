@@ -54,7 +54,8 @@ export function timeline(seconds: number) {
     walking: approach > 0 && approach < 1,
   };
 }
-export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[], cityHour = 13, still = false) {
+export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[], cityHour = 13, still = false,
+  mark?: (index: number, x: number, head: number) => void) {
   const [id, theme, left, right, act] = cue;
   const [wall, floor, accent] = palettes[theme];
   const { approach, active, progress: p, walking } = timeline(seconds);
@@ -86,6 +87,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.stroke();
   }
   function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none') {
+    if (i < 2) mark?.(i, x, y - 28);
     const a = cast[i],
       s = characterSprite({
         appearance: appearanceFromSeed(a?.seed ?? 44 + i * 53, {
@@ -696,7 +698,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       c.save();
       c.translate(192, 146);
       c.scale(1.6, 1.6);
-      rally(c, time * 1000, cast[0], cast[1]);
+      rally(c, time * 1000, cast[0], cast[1], (id, x, y) =>
+        mark?.(id === cast[0]?.id ? 0 : 1, 192 + x * 1.6, 146 + (y - 28) * 1.6));
       c.restore();
       return;
     }
@@ -885,7 +888,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           y = 93 + 14 * Math.cos(t * 2 + j);
         for (const d of [-1, 1]) disc(x + d * 3, y, beat ? 3 : 2, gold);
       }
-    } else if (talk || book || drink || pair || jump) {
+    } else if (!mark && (talk || book || drink || pair || jump)) {
       const x = beat ? 167 : 215;
       box(x - 10, 104, 21, 12, cream);
       for (let i = -1; i < 2; i++) disc(x + i * 5, 110, 1.4, ink);

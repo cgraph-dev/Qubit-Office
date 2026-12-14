@@ -933,3 +933,7 @@ dialog.town-character {
 .town-wildlife strong { display: block; color: #fff6e2; }
 .town-wildlife canvas { image-rendering: pixelated; flex: none; }
 .town-wildlife button { margin: 4px 8px 8px; width: calc(100% - 16px); min-height: 34px; }
+.town-parcels > div { padding: 0 9px 8px; overflow-wrap: anywhere; }
+.town-parcels ol { margin: 0; padding: 0 9px; }
+.town-parcels li[aria-current] { color: #ffdb82; font-weight: 700; }
+.town-parcels button[hidden] { display: none; }

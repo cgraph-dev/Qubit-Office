@@ -2,6 +2,9 @@ import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
 const chats: Record<string, () => string[]> = {
+  parcelPickup: () => [tr('Os grãos do café estão prontos?')],
+  parcelDrop: () => [tr('Aqui está o café fresco!')],
+  parcelReturn: () => [tr('Trouxe o recibo do café.')],
   companions: () => [tr('Outra volta juntos depois?'), tr('Sim! Guarde meu lugar.')],
   zoo: () => [tr('Consegui uma foto dos patos!'), tr('Hora de alimentar a tartaruga!')],
   birds: () => [tr('Viu o pardal?'), tr('Vieram dois!')],
@@ -46,7 +49,7 @@ for (const [group, line] of remarks) {
   for (const site of group) chats[site] = () => [line()];
 }
 
-export function sceneLines(venue:string) {
+export function sceneLines(venue: string) {
   return chats[venue]?.();
 }
 
@@ -68,15 +71,20 @@ export function conversations(
   enabled: boolean,
   groundY = scale,
 ) {
-  const bubbles: { x: number; y: number; text: string }[] = [];
-  function say(site: string, side: number, x: number, y: number) {
-    if (!enabled || !side || scale < 0.65 || !chats[site]) return;
+  const bubbles: { x: number; y: number; text: string; speech: boolean; priority: number; alpha: number }[] =
+    [];
+  function add(text: string, x: number, y: number, speech: boolean, focused = false, alpha = 1) {
+    if (!enabled || !text || alpha <= 0) return;
     if (x * scale + ox < 0 || x * scale + ox > width || y * groundY + oy < 0 || y * groundY + oy > height)
       return;
-    const lines = chats[site]();
-    bubbles.push({ x, y, text: lines[side < 0 ? 0 : 1] ?? lines[0] });
+    bubbles.push({ x, y, text, speech, priority: Number(focused) * 2 + Number(speech), alpha });
   }
-  function paint() {
+  function say(site: string, side: number, x: number, y: number, focused = false) {
+    if (!enabled || !side || !chats[site]) return;
+    const lines = chats[site]();
+    add(lines[side < 0 ? 0 : 1] ?? lines[0], x, y, true, focused);
+  }
+  function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1) {
     if (!bubbles.length) return;
     c.save();
     c.scale(1 / scale, 1 / groundY);
@@ -84,17 +92,31 @@ export function conversations(
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const used: { left: number; top: number; right: number }[] = [];
-    for (const bubble of bubbles) {
+    // A wide overview can contain the entire population. Keep a limited
+    // number of full-size lines, with the followed visitor served first.
+    const limit = scale < 0.65 ? Math.max(1, Math.min(3, Math.floor(width / 300))) : Infinity;
+    for (const bubble of bubbles.sort((a, b) => b.priority - a.priority)) {
+      if (used.length >= limit) break;
       const x = Math.round(bubble.x * scale),
         top = Math.round(bubble.y * groundY) - 33;
       const w = Math.min(width - 8, Math.ceil(c.measureText(bubble.text).width) + 20);
       if (w < 40 || top + oy < 2) continue;
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));
+      if (
+        labels.some(
+          (label) =>
+            Math.abs(label.x * unit - (left + w / 2)) < (label.width * unit + w) / 2 &&
+            label.y * unit < top + 25 &&
+            (label.y + 14) * unit > top,
+        )
+      )
+        continue;
       if (used.some((r) => Math.abs(top - r.top) < 34 && left < r.right + 4 && left + w + 4 > r.left))
         continue;
       used.push({ left, top, right: left + w });
       const tip = Math.max(left + 12, Math.min(left + w - 12, x));
-      c.fillStyle = '#fff3ce';
+      c.globalAlpha = bubble.alpha;
+      c.fillStyle = bubble.speech ? '#fff3ce' : '#ccf5ff';
       c.strokeStyle = '#352837';
       c.lineWidth = 2;
       c.beginPath();
@@ -112,5 +134,21 @@ export function conversations(
     }
     c.restore();
   }
-  return { say, paint };
+  return { say, add, paint };
+}
+
+// Keep timing across redraws. A paused walker at a crossing is still on the same trip.
+export function actionTiming() {
+  const states = new Map<string, { text: string; start: number }>();
+  return {
+    forget(id: string) {
+      states.delete(id);
+    },
+    alpha(id: string, text: string, clock: number, persistent: boolean) {
+      const previous = states.get(id);
+      if (previous?.text !== text) states.set(id, { text, start: clock });
+      const age = clock - states.get(id)!.start;
+      return persistent ? 1 : Math.max(0, Math.min(1, age / 0.15, (3.4 - age) / 0.4));
+    },
+  };
 }

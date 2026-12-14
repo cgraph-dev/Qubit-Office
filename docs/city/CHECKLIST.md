@@ -6,6 +6,8 @@ The owner requested one setup and verification pass when each workstream is impl
 
 | Row | Implemented | Check at workstream review |
 | --- | --- | --- |
+| R15 | One idle courier uses the pedestrian network to pick up coffee at the market, deliver to the café and return a receipt. Map settings show the current step, follow shortcut and local completion count. | Observe all three gate exits, a recall, a manual redirect, a busy gate and an unreachable destination. |
+| City bubbles | Timed activity and speech above visitors on the map and in venue scenes. Follow takes priority, and dialogue stays local to the scene. | Review speech turns, moving actors, crowded names, map edges, zoom, languages, bubble settings and recall during a visit. |
 | R16 | Completed paired outings build local ties. Eligible friends can reserve both sides of an empty bench and chat. Relationships last for the open city session. | Check busy and disconnected guests, redirects, repeat visits, inaccessible benches and simultaneous invitations. |
 | R18 | Map settings journal with the three wildlife silhouettes, habitat shortcut and first sighting by local city time | Check offscreen, overview, playback, reduced motion, reload, unavailable storage and separate demo records. |
 | R25 | Beach and marina fishing use four species and two simulated high tides, 03–09 and 15–21. Reduced motion uses a held pose. | Check both tide changes, catch and release, and still poses on both waterfront stages. |

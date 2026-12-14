@@ -1,3 +1,4 @@
+import { conversations } from './conversation';
 import { catchLabel } from './fishing';
 import { cityAmbient } from './weather';
 import { missionControl } from './mission';
@@ -140,6 +141,24 @@ function openHarbor(ctx: UiContext) {
     if (stage.height !== height) stage.height = height;
     const activity = cue?.[4] ?? venue;
     if (stage.dataset.activity !== activity) stage.dataset.activity = activity;
+    // Anchor to the rendered actor, including moving performers. Paint after
+    // foreground scenery and clipping, and keep advisory text in the footer.
+    const speak = ctx.prefs.bubbles !== 'none' && !check.checked;
+    const heads: {x: number; y: number}[] = [];
+    const mark = (index: number, x: number, y: number) => { heads[index] = { x, y }; };
+    function bubble(elapsed: number, action = '', key?: string) {
+      if (!a || !speak || !heads[0]) return;
+      const line = exchange(venue, elapsed, key);
+      const turn = elapsed < 4 ? 0 : 1;
+      const speech = !!line && !!heads[turn];
+      const head = heads[speech ? turn : 0];
+      const text = speech ? line : action;
+      if (!text || (!speech && elapsed > 3.4 && ctx.prefs.bubbles !== 'all')) return;
+      const chat = conversations(canvas!, 1, 0, 0, stage.width, stage.height, true);
+      const time = speech ? elapsed % 4 : elapsed;
+      chat.add(text, head.x, head.y, speech, false, Math.min(1, time / .12, speech ? (4 - time) / .3 : 1));
+      chat.paint();
+    }
     if (cue) {
       const dt = phase.elapsed;
       const message =
@@ -167,11 +186,11 @@ function openHarbor(ctx: UiContext) {
       const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0, cue[4]);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, a ? [a, ...others.slice(0, 2)] : [], hour, check.checked);
+      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, a ? [a, ...others.slice(0, 2)] : [], hour, check.checked, speak && a ? mark : undefined);
+      bubble(dt, cue[5], cue[4]);
       battle.hide();
     } else {
       const elapsed = phase.elapsed;
-      const speak = ctx.prefs.bubbles !== 'none' && !check.checked;
       const beachLine = venue === 'beach' && a ? beachMessage(beachAt(age, a.seed).action) : '';
       const line = beachLine || (speak ? exchange(venue, elapsed) : '');
       insight.hidden = !beachLine && (!speak || !exchange(venue, 0));
@@ -188,10 +207,12 @@ function openHarbor(ctx: UiContext) {
         venue === 'football',
         others[0],
         habitat,
+        mark,
       );
       if (venue === 'cave' || venue === 'dungeon')
         battle.draw(canvas!, now, venue === 'cave', elapsed, a?.id);
       else battle.hide();
+      bubble(elapsed);
     }
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }

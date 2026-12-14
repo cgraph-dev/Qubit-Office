@@ -1,3 +1,4 @@
+import { parcelJournal } from './parcels';
 import { companions } from './companions';
 import { fieldGuide } from './sightings';
 import { paintWildlife } from './riverWildlife';
@@ -28,7 +29,7 @@ import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './y
 import { gateQueue } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
-import { conversations, speaker } from './conversation';
+import { actionTiming, conversations, speaker } from './conversation';
 import {
   approach,
   approachTime,
@@ -218,6 +219,8 @@ export function cityMap(
     cemetery: { x: 2152, y: 868, w: 286, h: 442 },
   };
   const sites = landmarks();
+  const namesBySite = new Map<string, string>(sites);
+  const actions = actionTiming();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -552,6 +555,7 @@ export function cityMap(
       if (p && !rides.passengers.has(id)) {
         // Keep the latest request on the walker. A work recall drops the
         // walker and its request together, even inside a private courtyard.
+        parcels?.cancel(id, clock);
         p.pending = transit.value;
         if (p.outside && !p.exiting) {
           p.retreat = returnToGate(p.outside, clock - p.entered);
@@ -714,6 +718,12 @@ export function cityMap(
     ctx.citySound?.('sparkle');
     pulseAt(person.x, person.y);
   };
+  const parcels = classic ? undefined : parcelJournal(tools, lots, directions, id => {
+    if (!crowd.has(id)) return;
+    tools.hidePopover();
+    follow.value = id;
+    follow.dispatchEvent(new Event('change'));
+  });
   let seat = saved?.seat;
   if (saved) me.dir = saved.dir;
   function pulseAt(x: number, y: number) {
@@ -1123,8 +1133,10 @@ export function cityMap(
         if (!ctx.store.replaying && (ctx.store.mock || ctx.store.connection === 'open') &&
             recalled && !ctx.dismissed.has(id) && (recalled.status === 'working' || recalled.status === 'shell'))
           recall.show(recalled, quiet.checked);
+        parcels?.cancel(id, clock);
         releaseVisitor(playing, id);
         programs.delete(id);
+        actions.forget(id);
         crowd.delete(id);
         rides.passengers.delete(id);
       }
@@ -1222,6 +1234,12 @@ export function cityMap(
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
       groundY,
     );
+    const allActions = ctx.prefs.bubbles === 'all';
+    function describe(id: string, text: string, x: number, head: number) {
+      const focused = follow.value === id;
+      const alpha = actions.alpha(id, text, clock, allActions || focused);
+      dialogue.add(text, x, head, false, focused, alpha);
+    }
     visible.clear();
     activeFeet.clear();
     const ambient = cityAmbient(ctx.prefs.daylight);
@@ -1258,7 +1276,22 @@ export function cityMap(
           oy + (y - h) * groundY > canvas.height)
       )
         continue;
-      paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, dialogue.say, pitch, streetScale, classic, ambient.hour);
+      const say = (site: string, side: number, x: number, y: number) => {
+        const actor = side < 0 ? game?.id : game?.partner;
+        dialogue.say(site, side, x, y, !!actor && actor === follow.value);
+      };
+      paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, say, pitch, streetScale, classic, ambient.hour);
+      if (game) for (const id of [game.id, game.partner]) {
+        if (!id) continue;
+        const feet = activeFeet.get(id);
+        if (!feet) continue;
+        const activity = game.bench !== undefined && clock - game.start >= 6 ? tr('Pausa no banco')
+          : sport === 'court' ? tr('Jogando basquete')
+          : sport === 'football' ? tr('Jogando futebol')
+          : sport === 'pingpong' ? tr('Jogando pingue-pongue')
+          : tr('Visitando {0}', [namesBySite.get(sport) ?? sport]);
+        describe(id, activity, feet.x, feet.y - 31 / pitch);
+      }
     }
     if (draw && !classic && ox + 320 * scale > 0 && oy + 308 * groundY > 0 &&
         ox + 110 * scale < canvas.width && oy + 130 * groundY < canvas.height) {
@@ -1386,6 +1419,7 @@ export function cityMap(
       if (phase === 'riding') {
         if (!draw) continue;
         foreground(p.y);
+        describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
         caption(idle.get(id)!.name + ' · ' + mode, p.x, p.y, true);
         continue;
       }
@@ -1464,6 +1498,7 @@ export function cityMap(
         !p.destination &&
         !p.route.length &&
         clock >= p.pause &&
+        !parcels?.depart(id, p, clock) &&
         !(p.visits % 3 === 1 && idle.has(id) && (inviteOnBreak(id, p) || reserve(p)))
       ) {
         // Idle colleagues departing HQ together share a first outing. No work
@@ -1476,7 +1511,13 @@ export function cityMap(
         const outing = pair
           ? pairedOutings[Math.floor(index / 2)]
           : ['garden', 'cafe', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];
-        if (!classic && index >= 0 && p.visits % 3 === 2) {
+        // Keep initial paired outings intact. Let the next free local walker
+        // take a parcel after an outing, without preempting transport or a seat.
+        if (index >= 0 && !quiet.checked && p.visits > 0 && p.visits % 3 === 0 &&
+            !booked.has('market') && parcels?.start(id, agents[index].name, p, clock)) {
+          booked.add('market');
+          p.visits++;
+        } else if (!classic && index >= 0 && p.visits % 3 === 2) {
           const j = planRide(p.x, p.y, services[((p.seed >>> 0) + p.rides) % services.length], p.seed + p.rides++);
           rides.passengers.set(id, j);
           p.route = directions(p.x, p.y, ...platform(j));
@@ -1547,9 +1588,11 @@ export function cityMap(
       const beat = gesture ? (now - gesture.start) / 1000 : 1;
       const swing = p === me && gesture && beat < 0.32 && !quiet.checked;
       const react = id === gesture?.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
+      const delivery = parcels?.step(id) ?? -1;
+      const carrying = delivery === 1 ? 'box' : delivery === 2 ? 'papers' : undefined;
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
-        held: outing?.held,
+        held: carrying ?? outing?.held,
         dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: swing || react ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
@@ -1584,6 +1627,8 @@ export function cityMap(
         }
       }
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
+      const focused = !!a && follow.value === id;
       if (outing && p.outside === 'zoo' && !p.exiting) {
         if (outing.pose === 'use') {
           c.fillStyle = '#283047';
@@ -1596,7 +1641,7 @@ export function cityMap(
             c.fillRect(x + 10, y - 28, 2, 12);
           }
         } else if (outing.pose === 'raise_hand') {
-          dialogue.say('zoo', 1, x, y - (a ? 42 : 29));
+          dialogue.say('zoo', 1, x, head, focused);
           for (let j = 0; j < 3; j++) {
             const f = (age * 0.8 + j / 3) % 1;
             c.fillStyle = j % 2 ? '#f9913a' : '#ffe679';
@@ -1604,7 +1649,10 @@ export function cityMap(
           }
         }
       }
-      if (outing && !p.exiting && age >= 3 && age < 5.8) dialogue.say(p.outside, -1, x, y - (a ? 42 : 29));
+      if (outing && !p.exiting && age >= 3 && age < 5.8) {
+        const site = delivery < 0 ? p.outside : ['parcelPickup', 'parcelDrop', 'parcelReturn'][delivery];
+        dialogue.say(site, -1, x, head, focused);
+      }
       if (a) {
         if (speaking) {
           const site = chatting && friends.knows(id,chatting[0]) && elapsed < 10
@@ -1618,16 +1666,24 @@ export function cityMap(
                 : Math.floor(elapsed / 10) % 2
                   ? 'break'
                   : 'bench';
-          dialogue.say(site, spot.side, x, y - (28 + 13 * labelScale) * streetScale);
-          if (scale < 0.65 && ctx.prefs.bubbles !== 'none') {
-            c.fillStyle = '#fff2c6';
-            c.fillRect(x - 7, y - 50, 14, 8);
-            c.fillRect(x - 3, y - 42, 3, 2);
-            c.fillStyle = '#30354e';
-            for (let i = 0; i < 3; i++)
-              c.fillRect(x - 5 + i * 4, y - 46 - (Math.floor(clock * 6) % 3 === i ? 1 : 0), 2, 2);
-          }
+          dialogue.say(site, spot.side, x, head, focused);
         }
+        const destination = namesBySite.get(p.destination);
+        const place = namesBySite.get(p.outside);
+        const action = delivery >= 0 ? parcels!.label()
+          : phase === 'waiting' ? tr('Esperando · {0}', [mode ?? tr('Transporte')])
+          : resting ? (chatting ? '' : watching ? tr('Observando pássaros') : tr('Pausa no banco'))
+          : p.reservation ? tr('Indo até o banco')
+          : p.exiting ? tr('Voltando para a rua')
+          : outing?.pose === 'drink' ? (outing.held === 'coffee' ? tr('Tomando café') : tr('Bebendo água'))
+          : outing?.pose === 'read' ? tr('Lendo')
+          : outing?.pose === 'stretch' ? tr('Alongando')
+          : outing?.pose === 'use' && p.outside === 'zoo' ? tr('Tirando uma foto')
+          : outing?.pose === 'raise_hand' && p.outside === 'zoo' ? tr('Alimentando os animais')
+          : place ? tr('Visitando {0}', [place])
+          : destination ? tr('Indo para {0}', [destination])
+          : p.walk ? tr('Passeando') : '';
+        if (!p.inside) describe(id, action, x, head);
         caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, 1 - entry, chatting ? spot.side : 0);
       }
       if (a && phase === 'waiting') activeFeet.set(id, { x, y });
@@ -1706,7 +1762,7 @@ export function cityMap(
       c.fillText(box.text, box.x, box.y + 11, box.width - 8);
     }
     c.restore();
-    dialogue.paint();
+    dialogue.paint(captions, scale * labelScale);
     c.restore();
     if (rosterChanged) camera();
     const tracked = crowd.get(follow.value);
