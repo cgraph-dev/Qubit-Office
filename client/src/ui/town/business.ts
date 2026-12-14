@@ -359,7 +359,7 @@ export function business(
       const current =
         automatic && actor
           ? actor.name + ' · ' + choices[keys.indexOf(automatic.action)]
-          : (a?.name ?? (id ? tr('Sessão indisponível') : tr('Visitante local')));
+          : (a?.name ?? (id ? tr('Sessão indisponível') : tr('Sem visitantes')));
       const status = queue.length ? current + ' · ' + tr('Aguardando na fila') + ' · ' + queue.length : current;
       const names = queue.map(g => g.name).join(', ');
       if (player.title !== names) player.title = names;

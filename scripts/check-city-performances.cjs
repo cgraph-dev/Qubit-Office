@@ -38,6 +38,12 @@ const bundle = buildSync({
       for (const cue of cues) {
         const handoff = city.transferFor(cue);
         const key = cue[0] + '/' + cue[4];
+        for (const count of [0, 1]) for (const seconds of [0, 4, 7]) {
+          const seen = new Set();
+          city.perform(c, cue, seconds, seconds, cast.slice(0, count), 13, false, n => seen.add(n));
+          if ([...seen].some(n => n >= count)) throw Error(key + ' invented a visitor');
+          if (count && seconds === 4 && !seen.has(0)) throw Error(key + ' missing solo visitor');
+        }
         const addedScene = cues.indexOf(cue) >= 91;
         for (let i = 0; i <= 96; i++) {
           const heads = [];

@@ -19,7 +19,6 @@ const assert = require('node:assert/strict');
     const d = p.locator('dialog.town:not(.subway)');
     await d.locator('[data-place=trailers][data-outside]').waitFor({ state: 'attached' });
     await d.locator('.town-destinations').selectOption('trailers');
-    await d.locator('[data-offices]').click();
     const scene = d.locator('canvas.town-native');
     await scene.waitFor();
     assert.equal(await scene.getAttribute('data-present'), '0');

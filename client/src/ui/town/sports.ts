@@ -290,13 +290,17 @@ export function sports(
       c.restore();
     }
   const r = rect.bind(null, c);
-  const match = agent || partner ? matchAt(t, football, round, actorSize, pitch) : undefined;
-  const practice = match ? undefined : playAt(t, football, actorSize, pitch);
-  const { bx, by } = match ?? practice!;
-  function actor(a: AgentInfo | undefined, seed: number, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
-    if (a) mark?.(a.id, Math.round(x), Math.round(y - j));
+  if (!agent && !partner) {
+    hoop(c, 1, football);
+    return;
+  }
+  const match = matchAt(t, football, round, actorSize, pitch, [!!agent, !!partner]);
+  const { bx, by } = match;
+  function actor(a: AgentInfo | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
+    if (!a) return;
+    mark?.(a.id, Math.round(x), Math.round(y - j));
     const s = characterSprite({
-      appearance: appearanceFromSeed(a?.seed ?? seed, {
+      appearance: appearanceFromSeed(a.seed, {
         look: a?.look,
         parts: a?.parts,
         sub: a?.kind === 'sub',
@@ -320,8 +324,7 @@ export function sports(
   if (!football && agent && unpaired && t >= period * 2 && t < finalWhistle) {
     const shot = soloShot(t, actorSize, pitch);
     const reaction = shot.t > 2.8 && shot.t < 3.55;
-    actor(undefined, 72, 66, 147, reaction ? shot.scored ? 'cheer' : 'raise_hand' : 'sit', 'right');
-    actor(agent, 41, shot.x, shot.y,
+    actor(agent, shot.x, shot.y,
       shot.jump || reaction ? 'raise_hand' : shot.t < 1.6 || shot.t > 3.55 ? 'run' : 'use',
       shot.t > 3.55 && shot.scored ? 'down' : 'up', shot.jump);
     c.fillStyle = '#30213e62';
@@ -379,7 +382,6 @@ export function sports(
       if (talking && f === 1) say?.(d, col, seatY);
       actor(
         player,
-        55 + d,
         blend(rest.time < 3 && start ? start.x : d === 1 ? 224 : 160, col, f),
         blend(rest.time < 3 && start ? start.y : 287, seatY, f),
         f < 1 ? 'walk' : talking ? 'talk' : 'sit',
@@ -392,24 +394,20 @@ export function sports(
   if (match) {
     const { players, owner, shooter, passer, team, phase, ground } = match;
     const celebrating = phase === 'score';
-    for (const [u, v] of [
-      [66, 147],
-      [318, 215],
-    ])
-      actor(undefined, u + v, u, v, celebrating ? 'cheer' : 'sit', u < 192 ? 'right' : 'left');
     if (!football) {
       c.fillStyle = '#30213e62';
       c.beginPath();
       c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
       c.fill();
     }
-    const order = [0, 1, 2, 3].sort((a, b) => players[a].y - players[b].y);
+    const order = [0, 1].sort((a, b) => players[a].y - players[b].y);
     for (const i of order) {
       const player = i === 0 ? agent : i === 1 ? partner : undefined;
       const { x: u, y: v } = players[i];
+      if (!player) continue;
       const shooting = i === shooter && match.t >= 2.25 && match.t < 2.95;
       const pose: Pose =
-        celebrating && Math.floor(i / 2) === team
+        celebrating && i === shooter
           ? 'cheer'
           : shooting && !football
             ? 'raise_hand'
@@ -437,13 +435,13 @@ export function sports(
                   ? 'up'
                   : 'down';
       const lift = shooting ? match.jump : 0;
-      const color = i < 2 ? '#ffdd70' : '#67e4ff';
+      const color = i === 1 ? '#ffdd70' : '#67e4ff';
       c.beginPath();
       c.ellipse(u, v, 9 * actorSize, 3 * actorSize, 0, 0, Math.PI * 2);
       c.strokeStyle = color;
       c.lineWidth = i === owner ? 3 : 1;
       c.stroke();
-      actor(player, [41, 18, 65, 84][i], u, v, pose, facing, lift);
+      actor(player, u, v, pose, facing, lift);
       if (
         agent &&
         partner &&
@@ -455,46 +453,6 @@ export function sports(
     if (!football && team === 1) {
       r(183, 244, 19, 3, '#f77d4e');
       for (let k = 0; k < 5; k++) r(184 + 4 * k, 247, 1, 8, white);
-    }
-  } else {
-    const { x, y, jump } = practice!;
-    const cheer = t >= 4 && t < 4.6;
-    for (const [x, y] of [
-      [66, 147],
-      [318, 215],
-    ])
-      actor(undefined, x + y, x, y, cheer ? 'cheer' : 'sit', x < 192 ? 'right' : 'left');
-    if (football)
-      actor(
-        undefined,
-        65,
-        192 - 19 * Math.sin(Math.PI * clamp((t - 3.2) / 1.4)),
-        58,
-        t > 3.2 && t < 4.6 ? 'run' : 'stand',
-        'down',
-      );
-    actor(partner, 18, 244, 166, cheer ? 'cheer' : t > 1.8 && t < 2.6 ? 'use' : 'stand', 'left');
-    actor(
-      agent,
-      41,
-      x,
-      y,
-      t < 1.6 || t > 4.6 ? 'run' : cheer ? 'cheer' : t > 2.8 && !football ? 'raise_hand' : 'use',
-      t > 4.6 ? 'down' : t > 1.6 && t < 2.8 ? 'right' : 'up',
-      jump,
-    );
-    if (!football) {
-      const progress = clamp((t - 3.1) / 0.9);
-      const ground =
-        t >= 3.1 && t < 4.6
-          ? blend(118, 43, t > 4 ? (4.6 - t) / 0.6 : progress)
-          : t >= 1.6 && t < 2.8
-            ? blend(118, 166, 1 - Math.abs(t - 2.2) / 0.6)
-            : y;
-      c.fillStyle = '#30213e62';
-      c.beginPath();
-      c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
-      c.fill();
     }
   }
   c.beginPath();
@@ -517,14 +475,7 @@ export function sports(
     r(bx, by - 4, 1, 9, ink);
   }
   c.restore();
-  if (match) {
-    hoop(c, 1, football);
-    if (!football) rimResponse(c, match.rimY, match.t - 3.45, match.scored);
-    impact(c, match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
-    return;
-  }
-  if (!football && t >= 4 && t < 4.09) r(183, 28, 19, 2, '#ee5039');
-  impact(c, football ? 212 : 192, football ? 25 : 29, t - 4);
-  impact(c, 244, 134, t - 4.1, 0.48);
   hoop(c, 1, football);
+  if (!football) rimResponse(c, match.rimY, match.t - 3.45, match.scored);
+  impact(c, match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
 }

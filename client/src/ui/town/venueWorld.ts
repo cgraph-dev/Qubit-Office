@@ -17,10 +17,12 @@ export function venueWorld(
   let timer = 0, layoutRevision = 0;
   function hide() {
     window.clearInterval(timer);
+    for (const off of unsubscribe.splice(0)) off();
     active?.destroy();
     active = undefined;
     canvas.hidden = true;
   }
+  let unsubscribe: (() => void)[] = [];
   let selected: string | undefined;
   function show(place: string, label: string, preferred?: string) {
     selected = preferred;
@@ -36,7 +38,10 @@ export function venueWorld(
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
-      if (!here.some(a => a.id === selected)) selected = undefined;
+      if (selected && !here.some(a => a.id === selected)) {
+        selected = undefined;
+        canvas.dispatchEvent(new CustomEvent('venue-select', { bubbles: true }));
+      }
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
       source.pushReplay(local);
@@ -51,8 +56,12 @@ export function venueWorld(
       if (hit?.type === 'agent' && guests().some(a => a.id === hit.id)) {
         selected = hit.id;
         active?.focusAgent(hit.id, { follow: true });
+        canvas.dispatchEvent(new CustomEvent('venue-select', { detail: hit.id, bubbles: true }));
       }
     });
+    // Session changes preempt idle visits immediately. The local walking
+    // clock still needs polling between snapshots for threshold crossings.
+    unsubscribe = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     timer = window.setInterval(refresh, 200);
   }
   return { hide, show, selected: () => active ? selected : undefined, invalidate: () => layoutRevision++ };

@@ -19,7 +19,8 @@ function scores(turn: number, round: number) {
   return turn === 1 || turn === 2 || (turn === 0 && round % 3 === 1) || (turn === 3 && round % 3 === 2);
 }
 
-export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1) {
+export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1,
+  present?: readonly [boolean, boolean]) {
   const age = Math.max(0, Math.min(finalWhistle, seconds));
   const turn = Math.min(3, Math.floor(age / period));
   const t = age - turn * period;
@@ -29,9 +30,12 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   for (let n = 0; n < 4; n++) if (age >= n * period + 3.45 && scores(n, round)) score[n % 2] += points;
   const scored = scores(turn, round);
   const target = team ? 1 : -1;
-  const passer = team * 2,
-    shooter = passer + 1,
-    receiver = 2 - passer;
+  // The Office model has at most two visiting sessions on a court. Reuse
+  // their lanes on the return leg and keep possession with a solo visitor.
+  const slot = (turn: number) => present?.[turn] ? turn : 1 - turn;
+  const passer = present ? slot(team) : team * 2,
+    shooter = present ? slot(1 - team) : passer + 1,
+    receiver = present ? slot(1 - team) : 2 - passer;
   const drive = smooth(t / 2.7);
   const centre = 152 + target * 47 * (drive * 2 - 1);
   // Two wide lanes for the visitors, two staggered inside lanes for locals.
@@ -70,10 +74,10 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     d = contact(receiver);
   const rimX = scored ? (football ? 192 - target * 19 : 192) : football ? 222 : 201;
   const rimY = football ? (team ? 275 : 25) : team ? 245 : 29;
-  const pass = clamp((t - 1) / 0.75),
+  const pass = passer === shooter ? 0 : clamp((t - 1) / 0.75),
     shot = clamp((t - 2.6) / 0.85),
     recover = clamp((t - 3.45) / 1.05);
-  const owner = t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
+  const owner = t < 2.6 && passer === shooter ? passer : t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
   const phase =
     t < 1
       ? 'carry'

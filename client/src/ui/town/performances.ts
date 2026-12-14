@@ -61,7 +61,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   mark?: (index: number, x: number, head: number) => void, council = false) {
   const [id, theme, left, right, act] = cue;
   const [wall, floor, accent] = palettes[theme];
-  const { approach, active, progress: p, walking } = timeline(seconds);
+  const { approach, active, progress: p, walking } = timeline(cast.length ? seconds : 0);
   const t = time,
     frame = Math.floor(t * 8);
   const is = (...acts: string[]) => acts.includes(act);
@@ -90,10 +90,11 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.stroke();
   }
   function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none') {
+    if (!cast[i]) return;
     if (i < 2) mark?.(i, x, y - 28);
     const a = cast[i],
       s = characterSprite({
-        appearance: appearanceFromSeed(a?.seed ?? 44 + i * 53, {
+        appearance: appearanceFromSeed(a.seed, {
           look: a?.look,
           parts: a?.parts,
           sub: a?.kind === 'sub',
@@ -742,7 +743,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       c.restore();
     }
   } else wings();
-  renderAction();
+  if (cast.length) renderAction();
   c.restore();
   function renderAction() {
     if (act === 'rally') {
@@ -853,7 +854,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       }
       return;
     }
-    const transfer = active && transferFor(cue);
+    const transfer = active && cast.length >= 2 && transferFor(cue);
     if (transfer) {
       const tick = still ? .5 : p;
       const move = exchangeAt(tick);
@@ -950,7 +951,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           y = 93 + 14 * Math.cos(t * 2 + j);
         for (const d of [-1, 1]) disc(x + d * 3, y, beat ? 3 : 2, gold);
       }
-    } else if (!mark && (talk || book || drink || pair || jump)) {
+    } else if (cast.length > 1 && !mark && (talk || book || drink || pair || jump)) {
       const x = beat ? 167 : 215;
       box(x - 10, 104, 21, 12, cream);
       for (let i = -1; i < 2; i++) disc(x + i * 5, 110, 1.4, ink);

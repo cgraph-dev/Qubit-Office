@@ -1,4 +1,3 @@
-import { appearanceFromSeed, characterSprite, poseFrameDuration, type Dir, type Pose } from '../../art';
 import { tools } from './horticulture';
 
 type C = CanvasRenderingContext2D;
@@ -90,31 +89,6 @@ export function beachBar(c: C) {
   }
 }
 
-function resident(
-  c: C,
-  seed: number,
-  x: number,
-  y: number,
-  dir: Dir,
-  pose: Pose,
-  t: number,
-  look: 'f' | 'm',
-  size?: readonly [number, number],
-) {
-  const s = characterSprite({
-    appearance: appearanceFromSeed(seed, { look }),
-    dir,
-    pose,
-    seated: false,
-    frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
-  });
-  c.save();
-  c.translate(Math.round(x), Math.round(y));
-  if (size) c.scale(...size);
-  c.drawImage(s.canvas, -s.ax, -s.ay);
-  c.restore();
-}
-
 function drink(c: C, x: number, y: number) {
   const { box: r, oval } = tools(c);
   r(x, y, 8, 9, ink);
@@ -127,71 +101,9 @@ function drink(c: C, x: number, y: number) {
   oval(x, y, 2, 2, cream);
 }
 
-// Adult holidaymakers reclining on fringed towels, in one-piece swimsuits.
-function sunbathe(c: C, x: number, y: number, t: number, alt: boolean) {
+export function beachLife(c: C) {
   const { box: r, oval } = tools(c);
-  c.save();
-  c.translate(x, y);
-  if (alt) c.scale(-1, 1);
-  const skin = alt ? '#a9593e' : '#fab17b';
-  const hair = alt ? '#352535' : '#783731';
-  const suit = alt ? '#ffb337' : '#1c6aa1';
-  oval(2, 3, 26, 11, '#82463245');
-  r(-22, -9, 44, 18, alt ? '#168990' : '#de5060');
-  for (const d of [-1, 1]) {
-    for (let j = -9; j < 10; j += 3) r(d * 23 - 1, j, 3, 1, cream);
-    r(d * 19, -9, 2, 18, cream);
-    r(d * 16, -9, 1, 18, cream);
-  }
-  oval(-11, 0, 8, 7, hair);
-  oval(-14, -5, 4, 3, hair);
-  oval(-10, 0, 5, 5, skin);
-  r(-12, -5, 3, 10, ink);
-  r(-13, -4, 4, 3, ink);
-  r(-13, 1, 4, 3, ink);
-  r(-12, -3, 1, 1, cream);
-  r(-12, 2, 1, 1, cream);
-  r(-7, -1, 2, 2, '#8e3f36');
-  const bob = Math.sin(t * 2 + x) > 0.5 ? 1 : 0;
-  for (const d of [-1, 1]) {
-    r(-5, d * 5 - 1 + bob, 10, 3, skin);
-    r(4, d * 2 - 1, 11, 3, skin);
-    r(14, d * 2 - 1 - (d === -1 ? 1 : 0), 3, 4, skin);
-  }
-  r(-5, -4 + bob, 11, 9 - bob, suit);
-  r(-4, -4 + bob, 9, 1, cream);
-  r(1, -4 + bob, 2, 9 - bob, '#fff3ce');
-  c.restore();
-}
 
-// Front crawl with alternating recovery, a submerged kicking leg and a broken wake.
-function swimmer(c: C, t: number, x: number, y: number, cap: string) {
-  const { box: r, oval, stroke } = tools(c);
-  const phase = t * 5,
-    skin = '#cf8059';
-  c.save();
-  c.translate(Math.round(x + 48 * Math.sin(t * 0.4)), y + Math.round(2 * Math.sin(phase)));
-  if (Math.cos(t * 0.4) < 0) c.scale(-1, 1);
-  oval(-5, 2, 18, 4, '#13789999');
-  r(-17, 1, 12, 3, '#77dbdd');
-  oval(-3, 0, 8, 4, '#226f90');
-  const elbow = Math.round(Math.cos(phase) * 7);
-  const lift = Math.round(Math.sin(phase) * 8);
-  stroke('M0 0L' + elbow + ' ' + lift + 'l6 3', 3, skin);
-  oval(5, -2, 5, 5, skin);
-  oval(4, -4, 5, 4, cap);
-  r(5, -4, 5, 2, ink);
-  r(7, -4, 1, 1, cream);
-  for (let i = 0; i < 8; i++) {
-    const p = (t * 13 + i * 5) % 32;
-    r(11 - Math.floor(p), 2 + Math.round(3 * Math.sin(i + phase)), (i % 4) + 1, 1, '#d1fff5');
-  }
-  c.restore();
-}
-
-export function beachLife(c: C, t: number, size?: readonly [number, number]) {
-  const { box: r, oval } = tools(c);
-  resident(c, 319, 292 + 5 * Math.sin(t), 68, 'down', 'stand', t, 'm', size);
   r(233, 63, 117, 24, ink);
   for (let x = 236; x <= 342; x += 7) {
     r(x, 68, 6, 16, '#12747b');
@@ -211,10 +123,7 @@ export function beachLife(c: C, t: number, size?: readonly [number, number]) {
     oval(246 + (i % 3) * 5, 61 - Math.floor(i / 3) * 4, 3, 3, i % 2 ? '#f69d25' : '#bfcc37');
   r(241, 61, 20, 3, bark);
   drink(c, 324, 54);
-  sunbathe(c, 230, 151, t, false);
-  sunbathe(c, 332, 148, t, true);
-  swimmer(c, t, 89, 198, '#ff6545');
-  swimmer(c, t + 7, 292, 209, '#ffdc50');
+
 }
 
 export type BeachAction = 'rest' | 'juice' | 'swim' | 'incident' | 'staff' | 'intervene';
@@ -228,42 +137,12 @@ function shouting(c: C, x: number, y: number, t: number) {
   }
 }
 
-// The cast of the awareness scene is fictional and independent
-// of agent presence, even if an agent joins or leaves during the vignette.
-export function beachAction(c: C, action: BeachAction, t: number, elapsed: number, size?: readonly [number, number], live = false) {
-  if (action === 'rest') return;
-  if (action === 'swim') {
-    swimmer(c, elapsed, 188, 206, '#ad74fa');
-    return;
-  }
-  if (action === 'juice') {
-    const walk = Math.min(1, elapsed / 1.8);
-    if (!live) resident(c, 107, 197 + walk * 93, 97, walk < 1 ? 'right' : 'up', walk < 1 ? 'walk' : 'stand', t, 'f');
-    if (walk === 1) drink(c, 302, 54 + Math.round(21 * Math.min(1, elapsed - 1.8)));
-    return;
-  }
+// Warning marks describe the incident without assigning misconduct to a session.
+export function beachAction(c: C, action: BeachAction, t: number, elapsed: number, size?: readonly [number, number]) {
+  if (action === 'juice' && elapsed >= 1.8) drink(c, 302, 54 + Math.round(21 * Math.min(1, elapsed - 1.8)));
+  if (action !== 'incident') return;
   const { box: r } = tools(c);
-  const incident = action === 'incident';
-  const retreat = incident ? 0 : Math.min(1, elapsed / 2);
-  if (retreat < 1) {
-    for (const [x, seed] of [[241, 33], [316, 26]]) {
-      const px = x + (x < 270 ? -1 : 1) * 165 * retreat;
-      resident(
-        c,
-        seed,
-        px,
-        132,
-        incident ? 'down' : x < 270 ? 'left' : 'right',
-        incident ? 'stand' : 'walk',
-        t,
-        'm',
-        size,
-      );
-      if (incident) shouting(c, px + 9, 116, t);
-    }
-  }
-  if (incident) {
-    if (!size) {
+  if (!size) {
     // Cutaway to the prison overlooking the beach. The red call marks
     // represent the unwanted chanting without repeating it in text or audio.
     r(9, 6, 90, 50, ink);
@@ -272,19 +151,15 @@ export function beachAction(c: C, action: BeachAction, t: number, elapsed: numbe
     for (const x of [19, 58]) {
       r(x, 14, 30, 32, ink);
       r(x + 2, 16, 26, 27, '#464866');
-      resident(c, x + 90, x + 14, 43, 'down', 'stand', t, 'm');
       for (let i = 3; i < 30; i += 8) r(x + i, 14, 2, 31, ink);
       r(x - 1, 45, 33, 3, cream);
       shouting(c, x + 21, 31, t);
     }
-    }
-    for (const x of [221, 344]) {
-      r(x - 2, 130, 6, 11, ink);
-      r(x, 131, 2, 5, cream);
-      r(x, 138, 2, 2, cream);
-    }
-  } else {
-    if (!live) resident(c, 189, 267, 155, 'left', 'stand', t, 'f');
-    if (action === 'staff') resident(c, 406, 301, 141, 'right', 'stand', t, 'f', size);
+  }
+  for (const x of [221, 344]) {
+    r(x - 2, 130, 6, 11, ink);
+    r(x, 131, 2, 5, cream);
+    r(x, 138, 2, 2, cream);
+    shouting(c, x + 5, 135, t);
   }
 }

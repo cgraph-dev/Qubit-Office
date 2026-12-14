@@ -71,3 +71,11 @@ it('keeps upper floors and project overflow distinct from reception in both rend
   ]);
   expect(local.agents.every(a => local.rooms.some(r => r.id === a.roomId))).toBe(true);
 });
+
+it('keeps arrival order through snapshot sorting and removes a visitor on new work', () => {
+  const [a, b] = ['a', 'b'].map(id => ({ id, status: 'idle' }) as AgentInfo);
+  const ids = new Set(['b', 'a']);
+  expect(visitors([a, b], ids, new Set())).toEqual([b, a]);
+  expect(visitors([{ ...b, status: 'working' }, a], ids, new Set())).toEqual([a]);
+  expect(visitors([], ids, new Set())).toEqual([]);
+});

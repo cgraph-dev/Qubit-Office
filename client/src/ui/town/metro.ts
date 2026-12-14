@@ -9,6 +9,7 @@ export function metro(
   quiet: HTMLInputElement,
   office: () => void,
   arrive: (x: number, y: number) => void,
+  visitor: () => ReturnType<typeof appearanceFromSeed>,
 ) {
   const panel = document.createElement('dialog');
   panel.className = 'town subway';
@@ -52,15 +53,6 @@ export function metro(
     }
     const t = quiet.checked ? 0 : now / 1000;
     r(0, 0, 384, 264, ink);
-    function passenger(seed: number, x: number, y: number, walk = false) {
-      const sprite = characterSprite({
-        appearance: appearanceFromSeed(seed),
-        dir: walk ? 'right' : 'down',
-        pose: walk ? 'walk' : 'stand',
-        frame: Math.floor(t * 8),
-      });
-      c.drawImage(sprite.canvas, Math.round(x) - sprite.ax, y - sprite.ay);
-    }
     // Local platform with a separate tunnel and an express service on the lower level.
     r(5, 3, 374, 27, '#494c67');
     for (let i = 0; i < 24; i++) r(6 + i * 16, 31, 15, 12, '#c7c1d9');
@@ -73,7 +65,6 @@ export function metro(
       r(x + 40, 22, 32, 12, ink);
       r(x + 41, 23, 30, 6, '#46afa2');
       r(x + 41, 30, 30, 2, gold);
-      passenger(52 + i, x + 65, 40);
     }
     r(0, 43, 384, 3, gold);
     for (let x = 0; x < 384; x += 6) r(x, 48, 3, 26, '#414660');
@@ -138,8 +129,6 @@ export function metro(
       r(x, 28, 18, 39, ink);
       for (let j = 0; j < 4; j++) r(x + 2, 31 + j * 6, 14, 4, j % 2 ? '#ec7164' : gold);
     }
-    passenger(71, 205, 67);
-    passenger(85, 241, 68);
     r(0, 72, 384, 4, gold);
     for (const y of [92, 120]) r(0, y, 384, 3, '#82879b');
     const offset = Math.round(Math.max(0, seconds - 1.1) ** 2 * 210);
@@ -179,16 +168,13 @@ export function metro(
     for (let x = 0; x < 384; x += 16) r(x, 144, 1, 36, '#a7a4b8');
     if (seconds < 0.8) {
       const s = characterSprite({
-        appearance: appearanceFromSeed(224),
+        appearance: visitor(),
         dir: 'up',
         pose: seconds ? 'walk' : 'stand',
         frame: Math.floor(seconds * 10),
       });
       c.drawImage(s.canvas, 146 - s.ax, Math.round(171 - seconds * 52) - s.ay);
     }
-    passenger(72, 40, 164);
-    passenger(74, 330, 173);
-    passenger(118, 10 + ((t * 21) % 360), 179, true);
     c.restore();
     if (!quiet.checked) frame = requestAnimationFrame(draw);
   }

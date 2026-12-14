@@ -44,9 +44,10 @@ export function lounge(
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  function person(x: number, y: number, pose: Pose, dir: Dir, who?: AgentInfo, seed = 89, drink = false) {
+  function person(x: number, y: number, pose: Pose, dir: Dir, who?: AgentInfo, drink = false) {
+    if (!who) return;
     const s = characterSprite({
-      appearance: appearanceFromSeed(who?.seed ?? seed, {
+      appearance: appearanceFromSeed(who.seed, {
         look: who?.look,
         parts: who?.parts,
         sub: who?.kind === 'sub',
@@ -96,7 +97,7 @@ export function lounge(
     const footX = x * 16 + w * 8,
       footY = (y + h) * 16;
     c.drawImage(base.canvas, footX - base.ax, footY - base.ay);
-    if (kind === 'cafe_chair' && x === 2 && step?.pose === 'sit') person(footX, footY, 'sit', 'right', a, 44);
+    if (kind === 'cafe_chair' && x === 2 && step?.pose === 'sit') person(footX, footY, 'sit', 'right', a);
     if (front) c.drawImage(front.canvas, footX - front.ax, footY - front.ay);
   }
   if (stage) {
@@ -109,14 +110,6 @@ export function lounge(
       for (let i = 0; i < 30; i++) r(159 + ((i * 23) % 100), 26 + ((i * 37) % 37), 1, 1, gold);
       for (const x of [180, 230]) {
         for (let j = 0; j < 39; j++) r(x - j / 3, 27 + j, 3 + Math.floor(j * 0.65), 1, '#ffe6902c');
-        person(
-          x + Math.sin(beat * 0.18) * 4,
-          67,
-          beat > 72 ? 'cheer' : beat % 20 < 10 ? 'talk' : 'raise_hand',
-          'down',
-          undefined,
-          x,
-        );
         const drift = ghostOffset(time / 1000 + x);
         r(x + 9 + drift.x, 54 + drift.y, 4, 3, gold);
         r(x + 12 + drift.x, 49 + drift.y, 1, 6, gold);
@@ -139,7 +132,7 @@ export function lounge(
       r(x + 2, 35, 3, 7, white);
     }
     for (let j = 0; j < 11; j++) r(148 + j * 11, 74, 3, 2, gold);
-    if (!guests.length && !a) for (const x of [168, 232, 248]) person(x, 123, beat > 75 ? 'cheer' : 'sit', 'up', undefined, x);
+
   } else if (service && isService(place)) {
     serviceBay(c, place, time, step?.pose === 'use' && activity === 'service' ? step.phase : undefined);
   } else if (presentation) {
@@ -192,7 +185,7 @@ export function lounge(
         r(x - 11 + j * 18, 51, 6, 4, hotel ? ink : '#d28f41');
       }
     }
-    if (place === 'hotel') person(206, 47, 'talk', 'down');
+
     for (const x of [168, 232]) {
       const s = furnitureSprites('armchair', 'up').base;
       c.drawImage(s.canvas, x - s.ax, 128 - s.ay);
@@ -216,7 +209,7 @@ export function lounge(
       y = step.y * 16 + 15;
     const working = step.pose === 'use' && activity === 'service';
     const pose = working ? servicePose(place) : step.pose;
-    person(x, y, pose, working && pose !== 'use' ? 'down' : step.dir, a, 44, step.pose === 'drink' || step.cup);
+    person(x, y, pose, working && pose !== 'use' ? 'down' : step.dir, a, step.pose === 'drink' || step.cup);
     if (captions && activity === 'coffee') {
       const action = step.pose === 'drink' ? tr('Tomando café') :
         step.pose === 'use' ? step.at[0] === 4 ? tr('Preparar um expresso') : tr('Devolvendo a xícara') : '';

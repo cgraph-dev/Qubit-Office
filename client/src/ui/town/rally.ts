@@ -14,9 +14,10 @@ export function rally(
   for (const s of [table.base, table.front]) if (s) c.drawImage(s.canvas, -s.ax, 16 - s.ay);
   for (const d of [-1, 1]) {
     const a = d < 0 ? left : right;
-    if (a) mark?.(a.id, d * 32, 5);
+    if (!a) continue;
+    mark?.(a.id, d * 32, 5);
     const s = characterSprite({
-      appearance: appearanceFromSeed(a?.seed ?? (d < 0 ? 23 : 81), {
+      appearance: appearanceFromSeed(a.seed, {
         look: a?.look,
         parts: a?.parts,
         sub: a?.kind === 'sub',
@@ -35,5 +36,5 @@ export function rally(
     c.drawImage(s.canvas, d * 32 - s.ax, 5 - s.ay);
     c.restore();
   }
-  drawRallyBall(c, -32, 32, 5, ms);
+  if (left && right) drawRallyBall(c, -32, 32, 5, ms);
 }

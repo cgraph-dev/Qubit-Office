@@ -106,8 +106,9 @@ export function paintPassage(
     r(0, 123, 384, 7, ink);
     r(0, 124, 384, 2, gold);
   }
+  if (!a) return;
   const sprite = characterSprite({
-    appearance: appearanceFromSeed(a?.seed ?? 41, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
+    appearance: appearanceFromSeed(a.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
     pose: 'walk',
     dir: back ? 'left' : 'right',
     frame: Math.floor(t * 8),

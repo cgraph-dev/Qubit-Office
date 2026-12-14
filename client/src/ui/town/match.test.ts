@@ -57,3 +57,12 @@ describe.each(['court', 'football'])('%s visitor match', (site) => {
     expect(activityDuration(site) - lockerAt).toBe(8);
   });
 });
+
+it('never passes to a vacant side when one player leaves', () => {
+  for (const present of [[true, true], [true, false], [false, true]] as const) {
+    for (let i = 0; i < 4; i++) {
+      const play = matchAt(i * period + 1, false, 0, 1, 1, present);
+      for (const slot of [play.passer, play.shooter, play.receiver]) expect(present[slot]).toBe(true);
+    }
+  }
+});

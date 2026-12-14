@@ -92,7 +92,7 @@ function openHarbor(ctx: UiContext) {
     name = group(foot, 'span');
   const open = button(foot, tr('Abrir agente'), null);
   bindAgentButton(open, () => agentId, id => {
-    if (!dialog.open || local.hidden || !present().some(a => a.id === id)) return;
+    if (!dialog.open || (local.hidden && !work.selectedVisitor()) || !present().some(a => a.id === id)) return;
     dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });
   });
@@ -128,9 +128,9 @@ function openHarbor(ctx: UiContext) {
     const live = a && visitAt(venue, a.id);
     const vault = venue === 'cave' || venue === 'dungeon';
     const duration = live?.duration ?? (vault ? vaultDuration : venue === 'zoo' ? 32 : venue === 'beach' ? 30 : 9 * choices.length);
-    const clock = check.checked ? 3 : (now - entered) / 1000;
+    const clock = !a ? 0 : check.checked ? 3 : (now - entered) / 1000;
     const game = live?.match;
-    const age = live && (game || vault) ? live.age : check.checked ? 3 : (live?.age ?? clock % duration);
+    const age = !a ? 0 : live && (game || vault) ? live.age : check.checked ? 3 : (live?.age ?? clock % duration);
     const phase = game ? {index: age < lockerAt ? -1 : 0, elapsed: age < lockerAt ? age : age - lockerAt} : venueSequence(
       age,
       duration,
@@ -159,14 +159,14 @@ function openHarbor(ctx: UiContext) {
     const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
     const football = venue === 'football';
     const match = game && matchAt(age, football, game.bench ?? 0);
-    const score = match ? tr('Ouro {0} · Azul {1}', match.score) : '';
+    const score = match && game?.partner ? tr('Ouro {0} · Azul {1}', match.score) : '';
     const coffee = venue === 'cafe' ? here.flatMap(agent => {
       const current = visitAt(venue, agent.id);
       if (!current?.coffee) return [];
       return [{ agent, trip: current.coffee, age: check.checked ? 10 : current.age }];
     }) : [];
     const selectedGuest = coffee.find(g => g.agent.id === agentId);
-    const text = [a?.name ?? tr('Visitante local'),score, habitatLabel,
+    const text = !a ? tr('Sem visitantes') : [a.name, score, habitatLabel,
       board ? tr('Reunião na prefeitura') + ' · ' + board.cast.map(g => g.name).join(' + ') :
       selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : trail?.title ?? (gallery ? galleryTitle(gallery) : cue?.[5]), fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
@@ -177,17 +177,18 @@ function openHarbor(ctx: UiContext) {
     if (stage.height !== height) stage.height = height;
     const activity = board ? 'council' : selectedGuest ? (selectedGuest.age < 8 ? 'brew' : selectedGuest.age < 23 ? 'tea' : 'return')
       : gallery?.theme ?? cue?.[4] ?? venue;
+    if (stage.dataset.present !== String(here.length)) stage.dataset.present = String(here.length);
     if (stage.dataset.activity !== activity) stage.dataset.activity = activity;
     // Anchor to the rendered actor, including moving performers. Paint after
     // foreground scenery and clipping, and keep advisory text in the footer.
-    const speak = ctx.prefs.bubbles !== 'none' && !check.checked;
+    const speak = !!a && ctx.prefs.bubbles !== 'none' && !check.checked;
     const heads: {x: number; y: number}[] = [];
     const mark = (index: number, x: number, y: number) => { heads[index] = { x, y }; };
     function bubble(elapsed: number, action = '', key?: string) {
       if (!a || !speak || !heads[0]) return;
-      const line = exchange(venue, elapsed, key);
+      const line = others.length ? exchange(venue, elapsed, key) : '';
       const turn = elapsed < 4 ? 0 : 1;
-      const speech = !!line && !!heads[turn];
+      const speech = !!line && !!heads[turn] && (turn === 0 || others.length > 0);
       const head = heads[speech ? turn : 0];
       const text = speech ? line : action;
       if (!text || (!speech && elapsed > 3.4 && ctx.prefs.bubbles !== 'all')) return;
@@ -233,7 +234,7 @@ function openHarbor(ctx: UiContext) {
     } else if (cue) {
       const dt = board?.elapsed ?? phase.elapsed;
       const script = board ? 'council' : cue[4];
-      const message =
+      const message = !a ? '' :
         venue === 'vice'
           ? cue[4] === 'deal'
             ? tr('Transação simulada. Você não sabe o que há no pacote.')
@@ -252,20 +253,20 @@ function openHarbor(ctx: UiContext) {
                   )
               : ctx.prefs.bubbles === 'none' || check.checked
                 ? ''
-                : exchange(venue, dt, script);
+                : !others.length ? '' : exchange(venue, dt, script);
       if (insight.textContent !== message) insight.textContent = message;
       // Keep space for the pause after a line so the camera never jumps.
-      const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0, script);
+      const scripted = speak && !!others.length && !!exchange(venue, 0, script);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, board?.cast ?? (a ? [a, ...others.slice(0, 2)] : []), hour, check.checked, speak && a ? mark : undefined, !!board);
+      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, board?.cast ?? (a ? [a, ...others] : []), hour, check.checked, speak && a ? mark : undefined, !!board);
       bubble(dt, board ? tr('Reunião na prefeitura') : cue[5], script);
       battle.hide();
     } else {
       const elapsed = vault ? arenaTime(phase.elapsed) : phase.elapsed;
       const beachLine = venue === 'beach' && a ? beachMessage(beachAt(age, a.seed).action) : '';
-      const line = beachLine || (speak && !tour ? exchange(venue, elapsed) : '');
-      insight.hidden = !!tour || (!beachLine && (!speak || !exchange(venue, 0)));
+      const line = beachLine || (speak && !tour && others.length ? exchange(venue, elapsed) : '');
+      insight.hidden = !!tour || (!beachLine && (!speak || !others.length || !exchange(venue, 0)));
       insight.style.visibility = line ? '' : 'hidden';
       if (insight.textContent !== line) insight.textContent = line;
 
@@ -282,7 +283,7 @@ function openHarbor(ctx: UiContext) {
         mark,
         vault ? arenaTime(duration - phase.elapsed) : undefined,
       );
-      if (venue === 'cave' || venue === 'dungeon')
+      if (a && (venue === 'cave' || venue === 'dungeon'))
         battle.draw(canvas!, now, venue === 'cave', elapsed, a?.id);
       else battle.hide();
       if (!tour) bubble(elapsed);
@@ -332,10 +333,20 @@ function openHarbor(ctx: UiContext) {
   back.dataset.cityBack = '';
   header.prepend(back);
   const offices = button(header, tr('Escritórios'), openOffice);
+  dialog.addEventListener('venue-select', (event) => {
+    const id = (event as CustomEvent<string>).detail;
+    if (!id) { open.hidden = true; return; }
+    if (id !== work.selectedVisitor() || !present().some(a => a.id === id)) return;
+    agentId = id;
+    open.hidden = false;
+    open.setAttribute('aria-label', tr('Abrir agente') + ' · ' + present().find(a => a.id === id)!.name);
+  });
   function openOffice() {
     mode('native');
     heading.textContent = venueTitle;
     work.native(venue, venueTitle, agentId);
+    name.textContent = venueTitle;
+    open.hidden = !work.selectedVisitor();
     back.focus({ preventScroll: true });
   }
   const desks = button(header, tr('Mesas de trabalho'), () => {
@@ -436,6 +447,9 @@ function openHarbor(ctx: UiContext) {
   mission.hidden = true;
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
+    open.hidden = true;
+    (view === 'native' ? header : foot).append(open);
+    open.removeAttribute('aria-label');
     mission.hidden = venue !== 'hall' || view === 'map';
     insight.removeAttribute('aria-live');
     battle.hide();
@@ -522,25 +536,9 @@ function openHarbor(ctx: UiContext) {
     venue = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
-    if (!office && ['tech', 'hall', 'bank', 'brokerage', 'exchange', 'studio'].includes(id)) {
-      openOffice();
-      return;
-    }
-    const reception = [
-      'hotel',
-      'restaurant',
-      'theatre',
-      'cinema',
-      'station',
-      'airport',
-      'market',
-      'school',
-      'hospital',
-    ].includes(id);
-    if ((!office && !reception) || !hasWorkrooms(id)) {
-      playVenue();
-      return;
-    }
+    // Workplaces share HQ's simulation. The desk editor remains a separate view.
+    if (!hasWorkrooms(id)) return playVenue();
+    if (!office) return openOffice();
     mode('office');
     heading.textContent = name;
     work.show(id, name, agentId);

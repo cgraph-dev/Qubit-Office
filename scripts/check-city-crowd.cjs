@@ -76,6 +76,10 @@ const assert = require('node:assert/strict');
     } = await result.jsonValue();
     const labels = new Map(ids);
     assert.equal(badge, labels.get(first) + ' +1');
+    await page.locator('.town-destinations').selectOption('tech');
+    const office = page.locator('canvas.town-native');
+    await office.waitFor();
+    assert.equal(await office.getAttribute('data-present'), '2');
     await page.evaluate((id) => {
       const store = window.qubitOffice.store;
       if (!store.mock) throw Error('Expected demo mode');
@@ -100,6 +104,8 @@ const assert = require('node:assert/strict');
       [first, second, labels.get(second)],
       { timeout: 3500 },
     );
+    assert.equal(await office.getAttribute('data-present'), '1');
+    await page.locator('[data-city-back]').click();
     console.log('Shared visit kept the other occupant after recall.');
     const names = ids.map(([, name]) => name);
     assert.equal(new Set(names).size, 4);

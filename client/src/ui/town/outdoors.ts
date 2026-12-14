@@ -469,9 +469,10 @@ export function outdoorsScene(
     c.restore();
   }
   function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | null | undefined = a) {
-    if (who) mark?.(who.id, Math.round(x), Math.round(y));
+    if (!who) return;
+    mark?.(who.id, Math.round(x), Math.round(y));
     const s = characterSprite({
-      appearance: appearanceFromSeed(who?.seed ?? (who === null ? 902 : 44), {
+      appearance: appearanceFromSeed(who.seed, {
         look: who?.look,
         parts: who?.parts,
         sub: who?.kind === 'sub',
@@ -570,7 +571,7 @@ export function outdoorsScene(
     for (const x of [12, 204, 360]) palm(x, 60);
     prop('parasol', 215, 136);
     prop('parasol', 355, 133);
-    beachLife(c, t, size);
+    beachLife(c);
     const receiver = soloSide === 1 ? a : partner;
     if (a && elapsed >= 6 && Number.isFinite(elapsed)) {
       if (receiver) {
@@ -609,7 +610,7 @@ export function outdoorsScene(
         const f = phase.action === 'incident' ? progress : 1;
         actor(289 - 22 * f, 97 + 58 * f, f < 1 ? 'walk' : 'raise_hand', f < 1 ? 'down' : 'left');
       }
-      if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size, true);
+      if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size);
       return;
     }
     // Two full volleys. Keep the second player's appearance and scale when a colleague joins.

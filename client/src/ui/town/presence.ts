@@ -10,9 +10,15 @@ export function visitors(
   ids: ReadonlySet<string>,
   dismissed: ReadonlySet<string>,
 ) {
-  return agents.filter(
-    (a) => ids.has(a.id) && canVisit(a, dismissed),
-  );
+  const available = new Map(agents.map(agent => [agent.id, agent]));
+  // The city orders the followed visitor first. Snapshot ordering can
+  // change on any update and must not silently swap people's roles.
+  const here: AgentInfo[] = [];
+  for (const id of ids) {
+    const agent = available.get(id);
+    if (agent && canVisit(agent, dismissed)) here.push(agent);
+  }
+  return here;
 }
 
 // The city keeps running in an interior. Resolve names against the live snapshot

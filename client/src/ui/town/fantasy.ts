@@ -277,6 +277,7 @@ export function paintTrail(
     for (let i = 0; i < souvenir; i++) gem(20 + i * 19, 18, [rose, cyan, gold, 'white'][i]);
   }
   function visitor(a: AgentInfo | undefined, i: number, u: number, v: number) {
+    if (!a) return;
     if (room === 'library' && u > 166) {
       const climb = (u - 166) / 206;
       u = Math.round(166 + 102 * climb);
@@ -284,7 +285,7 @@ export function paintTrail(
     }
     const pose = room === 'mine' && !i ? 'sit' : walking ? 'walk' : room === 'library' ? 'read' : 'raise_hand';
     const s = characterSprite({
-      appearance: appearanceFromSeed(a?.seed ?? 44, {
+      appearance: appearanceFromSeed(a.seed, {
         look: a?.look,
         parts: a?.parts,
         sub: a?.kind === 'sub',

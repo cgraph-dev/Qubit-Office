@@ -394,8 +394,9 @@ export function zooVisit(c: C, t: number, elapsed: number, selected: number, age
       r(u, 129, 5, 3, '#f6ce8c');
     }
   }
+  if (!agent) return;
   const sprite = characterSprite({
-    appearance: appearanceFromSeed(agent?.seed ?? 41, {
+    appearance: appearanceFromSeed(agent.seed, {
       look: agent?.look,
       parts: agent?.parts,
       sub: agent?.kind === 'sub',

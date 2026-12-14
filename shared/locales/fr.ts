@@ -820,7 +820,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Cemitério": "Cimetière",
   "Masmorra": "Donjon",
   "Voltar ao escritório": "Retour au bureau",
-  "Visitante local": "Visiteur local",
+  "Sem visitantes": "Aucun visiteur",
   "Movimento reduzido": "Mouvements réduits",
   "Animação local · sem executar tarefas": "Animation locale · aucune tâche lancée",
   "Abrir agente": "Ouvrir l’agent",

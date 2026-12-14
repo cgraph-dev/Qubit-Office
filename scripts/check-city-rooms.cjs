@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
     const menu = d.locator('.town-destinations');
     await menu.waitFor({ timeout: 20000 });
     const ids = await menu.locator('optgroup option').evaluateAll((els) => els.map((e) => e.value));
-    let cues = 0;
+    let cues = 0, workplaces = 0;
     for (const id of ids) {
       if (id === 'tower') continue;
       await menu.selectOption(id);
@@ -29,7 +29,13 @@ const assert = require('node:assert/strict');
         await d.locator('.town-roster').waitFor({ state: 'hidden' });
       }
       const explore = d.locator('[data-explore]');
-      if (await explore.isVisible()) await explore.click();
+      if (await explore.isVisible()) {
+        const office = d.locator('canvas.town-native');
+        await office.waitFor();
+        assert(Number(await office.getAttribute('data-rooms')) > 0, id);
+        workplaces++;
+        await explore.click();
+      }
       const stage = d.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
       const programs = Number(await stage.getAttribute('data-program'));
@@ -58,6 +64,8 @@ const assert = require('node:assert/strict');
       await d.locator('[data-city-back]').click();
       assert.deepEqual(errors, [], id + ': ' + errors.join(', '));
     }
+    assert.equal(workplaces, 24);
+    console.log(workplaces, "Office worlds");
     console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
     assert.equal(cues, 139);
     await menu.selectOption('tower');

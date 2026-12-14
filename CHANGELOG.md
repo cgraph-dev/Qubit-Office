@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os 24 locais de trabalho abrem a simulação original do escritório. As atividades e partidas usam os visitantes presentes, sem inventar colegas.
 - Novas visitas automáticas em casa, na feira, no hotel, na oficina e nas quadras. A trilha da floresta passa pelo acampamento e pela casa na árvore.
 - A ronda do zoológico passa pelo aviário e pelo túnel do aquário. Os bombeiros atendem chamados locais e aguardam a liberação da faixa.
 - Decorações sazonais na recepção, sala de descanso, praça, hotel, lojas e apartamentos acompanham o tema do escritório.

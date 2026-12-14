@@ -279,7 +279,8 @@ export function paint(
   }
   const pose: Pose = step ? step.moving ? 'walk' : id === 'forest' ? 'wait' : result!.after >= 1 && result!.after < 2 ? 'use' : 'stand'
     : active ? (id === 'cafe' ? 'drink' : 'raise_hand') : 'stand';
-  const appearance = appearanceFromSeed(agent?.seed ?? 41, {
+  if (!agent) return;
+  const appearance = appearanceFromSeed(agent.seed, {
     look: agent?.look,
     sub: agent?.kind === 'sub',
     parts: agent?.parts,
