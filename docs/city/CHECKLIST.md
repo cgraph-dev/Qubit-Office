@@ -29,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 15 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 93 of 200 boxes checked and 107 open. The numbered requirements account for 40 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 46.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 94 of 200 boxes checked and 106 open. The numbered requirements account for 41 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 47% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -63,6 +63,10 @@ Follow the build order below. Capture a live return to work during the scheduled
 **Courtyards and recall.** Seven eastern facades share the threshold coordinates used for arrivals and departures. Both seats on every listed harbor and transit bench were reserved in a test. The browser crowd run had 38 idle candidates. Four assigned visitors reached the technology entrance after 20, 37, 53 and 69 seconds. Across 910 sampled frame intervals during zoom, the median was 16.7 ms and the 95th percentile was 33.4 ms. `node scripts/check-city-recall.cjs` checked a simulated return to work from a temporary trailer park room. `CITY_LIVE=1 node scripts/check-city-recall.cjs` observed three distinct visitors over 145 seconds. None began work inside a venue. Leave the live interruption check open.
 
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
+
+### Café · December 15
+
+C5 · dfdaa6e. Seven focused café tests cover interrupts on both sides of counter, drink and tray handoffs. Isolated Chromium in `scripts/check-city-outings.cjs` traced two HQ round trips, assigned separate seats, rendered ten café frames and exercised a mid-toast departure. This uses the shipped movement and rendering modules independently of the live provider.
 
 ### HQ round trip · December 15
 
@@ -282,7 +286,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 - [ ] C2 Open a cutaway floor on building selection. Support stairs, roof, basement, lift and back stack. Restore the exact street camera, selection and keyboard focus.
 - [ ] C3 Make the HQ interior point to real project floors, agent panels, provider choice and terminal. Select each supported provider without altering its session or starting a job.
 - [ ] C4 Use one visual location per agent. A waiting approval or active task immediately overrides leisure. Release occupied objects on disconnect, dismissal, status change, replay and scene disposal.
-- [ ] C5 Run the whole downtown walk. Reserve seats, meet, order, carry drinks, toast, chat and return. Interrupt before and after each handoff and cover solo fallback.
+- [x] C5 Run the whole downtown walk. Reserve seats, meet, order, carry drinks, toast, chat and return. Interrupt before and after each handoff and cover solo fallback.
 
 ## D · Agent life
 
