@@ -1,6 +1,6 @@
 import { beachBar, beachLife } from './beach';
 import { pixelClip } from './pixel';
-import { gardenPath } from './gardenPaths';
+import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
 import { speaker } from './conversation';
 import { seat, grounds, tools } from './horticulture';
 import { tide } from './waterfront';
@@ -52,7 +52,7 @@ function landscape(id: string) {
     }
   }
   // Leave the central approach and all bench fronts clear.
-  for (const x of [26, 76, 293, 352]) seat(c, x, 186);
+  for (const x of gardenSeats) seat(c, x, 186);
   rail(3, 211, 144);
   rail(237, 211, 144);
   for (const x of [6, 64, 126, 236, 295, 352]) roses(x, 211, 28, x % 3);
@@ -487,10 +487,12 @@ export function outdoorsScene(
   }
   function restAtBench() {
     if (!rest) return;
-    const dest = [26, 76, 293, 352][rest.seat % 4];
+    const dest = gardenSeats[rest.seat % 4];
     const f = Math.min(1, rest.time / 1.6, (6 - rest.time) / 1.6);
-    const x = 192 + (dest - 192) * f,
-      y = 208 - 22 * f;
+    const walk = id === 'park' ? parkBenchPath(dest, rest.time) : undefined;
+    const x = walk?.x ?? 192 + (dest - 192) * f,
+      y = walk?.y ?? 208 - 22 * f;
+    const facing = walk?.dir ?? ((dest < 192) === (rest.time < 3) ? 'left' : 'right');
     for (const d of [-1, 1]) {
       if (soloSide ? d !== soloSide : d === 1 && !rest.friend) continue;
       const talking = rest.friend && d === speaker(rest.time - 1.6, 1.4);
@@ -500,7 +502,7 @@ export function outdoorsScene(
         x + (rest.friend || soloSide ? d * 7 : 0),
         y,
         f < 1 ? 'walk' : talking ? 'talk' : 'sit',
-        f < 1 ? (dest < 192 === rest.time < 3 ? 'left' : 'right') : rest.friend ? dir : 'down',
+        f < 1 ? facing : rest.friend ? dir : 'down',
         d === -1 || soloSide ? a : rest.friend,
       );
     }
@@ -668,7 +670,7 @@ export function outdoorsScene(
       if (id !== 'park' && (x < 159 || x > 222)) prop('tree', x, 41);
       if (x < 159 || x > 222) prop('pine', x, 224);
     }
-    for (const x of [26, 76, 293, 352]) {
+    for (const x of gardenSeats) {
       prop('lamp', x + 16, 186);
     }
     c.drawImage(landscape(id), 0, 0);
@@ -729,7 +731,7 @@ export function outdoorsScene(
         r(a, b, 1, 3, ink);
       }
     } else {
-      for (const x of [14, 74, 144, 164, 212, 280, 298, 370]) prop('tree', x, 45);
+      for (const x of [14, 74, 144, 164, 212, 358, 376]) prop('tree', x, 45);
       parkLife(c, t);
       for (let i = 0; i < 8; i++) {
         const x = 225 + i * 16,

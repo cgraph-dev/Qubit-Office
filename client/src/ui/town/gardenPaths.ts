@@ -22,3 +22,18 @@ export function gardenPath(site: string, elapsed: number, companion = false, joi
   if (stopped) dir = site === 'park' && !companion ? 'right' : 'up';
   return { x, y, dir, stopped, progress, age };
 }
+
+// The music garden's seats face a second walk below the flower beds.
+// Approach from the gate along the path and turn back up at the bench.
+export const gardenSeats = [26, 76, 293, 352] as const;
+export function parkBenchPath(dest: number, elapsed: number) {
+  const phase = Math.max(0, Math.min(1, elapsed / 1.6, (6 - elapsed) / 1.6));
+  const across = Math.abs(dest - 192);
+  const distance = phase * (12 + across + 10);
+  const x = 192 + Math.sign(dest - 192) * Math.max(0, Math.min(across, distance - 12));
+  const y = 208 - Math.min(12, distance) - Math.max(0, distance - 12 - across);
+  const dir: Dir = distance < 12 || distance > across + 12
+    ? elapsed < 3 ? 'up' : 'down'
+    : (dest < 192) === (elapsed < 3) ? 'left' : 'right';
+  return { x, y, dir };
+}

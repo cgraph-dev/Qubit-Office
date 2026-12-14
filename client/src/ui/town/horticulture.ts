@@ -1,3 +1,4 @@
+import { gardenSeats } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
 type C = CanvasRenderingContext2D;
@@ -196,6 +197,86 @@ export function tools(c: C) {
   return { box, oval, stroke };
 }
 
+// A copper bandstand seen from the garden gate. Work in scanlines so the
+// ribs meet the same stepped eaves at both scene and street zoom.
+function bandstand(c: C) {
+  const { box, oval } = tools(c);
+  const wood = '#4c2b3c', brass = '#ffc673', ink = '#142d42';
+  c.save();
+  c.translate(288, 0);
+  oval(3, 113, 56, 13, '#22364555');
+  // Raised octagonal stage, inset stair treads and slatted balustrades.
+  for (let j = 0; j < 17; j++) {
+    const w = 43 - Math.max(j - 8, 8 - j) * 2;
+    box(-w, 94 + j, 2*w, 5, wood);
+    box(1-w, 94 + j, 2*w-2, 1, j % 4 === 3 ? '#96523b' : '#cb8051');
+  }
+  for (let i = 0; i < 4; i++) {
+    const w = 14 + i * 2;
+    box(-w, 108 + i * 4, 2*w, 4, wood);
+    box(1-w, 108 + i * 4, 2*w-2, 3, '#ad6043');
+    box(1-w, 108 + i * 4, 2*w-2, 1, '#ffdc91');
+  }
+  for (const dir of [-1, 1]) {
+    c.save();
+    c.scale(dir, 1);
+    box(13, 89, 26, 13, wood);
+    for (let x = 14; x < 38; x += 4) box(x, 90, 2, 11, '#d78747');
+    box(12, 88, 27, 2, brass);
+    for (const [x, base] of [[35, 101], [16, 110]]) {
+      box(x-3, 67, 6, base-67, wood);
+      box(x-2, 68, 4, base-69, '#c57443');
+      box(x-2, 74, 2, base-77, '#ffe4a3');
+      for (const y of [74, base - 5]) {
+        box(x-4, y, 8, 5, wood);
+        box(x-3, y+1, 6, 2, brass);
+      }
+    }
+    for (let j = 0; j < 8; j++) box(16+j, 82-j, 3, 3, '#924433');
+    c.restore();
+  }
+
+  // The roof flares out at the corners, with alternating light and shade
+  // on the four visible facets and narrow seams between shingle courses.
+  for (let i = 0; i < 43; i++) {
+    const w = 8 + Math.floor(i * .6 + i*i * .012);
+    const seam = i % 7 === 6;
+    const edge = Math.floor(w * .47);
+    const y = 31+i;
+    box(-w-1, y, w*2+2, 2, ink);
+    box(-w, y, w-edge, 1, seam ? '#15606c' : '#4fb4a3');
+    box(-edge, y, edge, 1, seam ? '#125261' : '#288d87');
+    box(0, y, edge, 1, seam ? '#143e53' : '#1a6d74');
+    box(edge, y, w-edge, 1, seam ? '#122e49' : '#145166');
+    for (const x of [-edge, 0, edge]) {
+      box(x-1, y, 3, 1, ink);
+      box(x-1, y, 1, 1, x < 0 ? '#fff1aa' : '#efa857');
+    }
+    for (const d of [-1, 1]) box((w-1)*d, y, 2, 1, brass);
+  }
+  for (let x = -54; x <= 54; x++) {
+    const y = 73 - Math.floor(7 * (Math.abs(x)/54)**4);
+    box(x, y, 1, 7, ink);
+    box(x, y+1, 1, 2, brass);
+    box(x, y+4, 1, 2, '#ae5842');
+    if (x % 5 === 0) box(x, y+5, 1, 3, '#ffe598');
+  }
+  // Open lantern and gilded spire above the ridge.
+  box(-10, 23, 20, 12, ink);
+  for (const x of [-7, -2, 3]) box(x, 25, 4, 7, '#ffbb57');
+  for (let j = 0; j < 11; j++) {
+    const w = 3 + j;
+    box(-w, 13+j, 2*w, 1, ink);
+    box(1-w, 13+j, w-1, 1, '#49afa0');
+  }
+  box(-14, 23, 28, 2, brass);
+  box(-1, 5, 2, 10, wood);
+  oval(0, 10, 4, 4, ink);
+  oval(0, 10, 3, 3, '#ed9440');
+  box(-2, 8, 3, 2, '#fff7b4');
+  c.restore();
+}
+
 // Painted once into the park cache. Keep the entrance centred on the
 // north-south pedestrian route and the activity path clear at y=149.
 export function parkGround(c: C) {
@@ -211,6 +292,10 @@ export function parkGround(c: C) {
     [17, '#e6bf83'],
   ] as const)
     stroke(trails, w, color);
+  const promenade = 'M26 196H352 ' + gardenSeats.map(x => 'M' + x + ' 196V186').join(' ');
+  stroke(promenade, 12, '#a47652');
+  stroke(promenade, 10, '#eac68b');
+  stroke('M192 208V184', 15, '#e6bf83');
   c.setLineDash([2, 10]);
   stroke(trails, 2, '#fff1c088');
   c.setLineDash([]);
@@ -257,30 +342,9 @@ export function parkGround(c: C) {
       box(x - 1, y - 6, 5, 1, '#d58d55');
     }
   }
-  // Octagonal bandstand with warm timber columns and a stepped copper roof.
-  oval(286, 111, 51, 14, '#22364555');
-  for (let i = 0; i < 4; i++) {
-    box(250 + i * 2, 118 - i * 4, 72 - i * 4, 4, '#693e33');
-    box(250 + i * 2, 118 - i * 4, 72 - i * 4, 1, '#eab16d');
-  }
-  box(257, 76, 58, 31, '#643941');
-  for (let x = 258; x < 314; x += 4) box(x, 80, 3, 26, '#9b5335');
-  for (const x of [255, 272, 298, 315]) {
-    box(x, 76, 5, 35, '#51313f');
-    box(x + 1, 76, 3, 33, '#faca7b');
-    box(x + 1, 76, 1, 30, '#ffefbf');
-  }
-  for (let i = 0; i < 34; i++) {
-    const w = 4 + Math.floor(i * 1.12);
-    box(287 - w, 51 + i, w * 2, 1, i % 6 === 0 ? '#132c41' : '#175765');
-    box(287 - w + 3, 51 + i, w - 3, 1, i % 6 === 0 ? '#145061' : '#339694');
-    box(287 - w / 2, 51 + i, 2, 1, '#8bccc0');
-  }
-  box(245, 85, 84, 3, '#492d3f');
-  box(247, 85, 80, 1, '#ffce78');
-  oval(287, 49, 4, 5, '#ffd963');
+  bandstand(c);
   for (const x of [216, 329]) bed(c, x, 128, 26, 1);
-  for (const x of [20, 90, 226, 311]) bed(c, x, 28, 44, 2);
+  for (const x of [20, 90, 214, 314]) bed(c, x, 28, 44, 2);
   for (const x of [115, 222]) bed(c, x, 187, 39, 1);
   c.restore();
 }

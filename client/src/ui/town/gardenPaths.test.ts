@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { gardenPath } from './gardenPaths';
+import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
 
 for (const site of ['garden', 'farm', 'park']) {
   it(site + ' uses both approach lanes and both visitors return to their bench walk', () => {
@@ -34,3 +34,16 @@ for (const site of ['garden', 'farm', 'park']) {
     }
   });
 }
+
+it('reaches all four park seats along the front walk without cutting through planters', () => {
+  for (const seat of gardenSeats) {
+    expect(parkBenchPath(seat, 0)).toMatchObject({ x: 192, y: 208 });
+    expect(parkBenchPath(seat, 3)).toMatchObject({ x: seat, y: 186 });
+    expect(parkBenchPath(seat, 6)).toMatchObject({ x: 192, y: 208 });
+    for (let frame = 0; frame < 180; frame++) {
+      const { x, y } = parkBenchPath(seat, frame / 30);
+      if (y < 196) expect(x).toBe(seat);
+      if (y > 196) expect(x).toBe(192);
+    }
+  }
+});

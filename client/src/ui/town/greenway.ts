@@ -12,7 +12,7 @@ export function promenadeGround(c: C) {
   c.fillStyle = shade;
   c.fillRect(0, 0, 245, 310);
   const apron = new Path2D(
-    'M50 300V275Q50 235 96 235H136Q152 235 152 215V200L196 160H332L364 132L396 120H468V301H165L152 300Z',
+    'M50 300V275Q50 235 96 235H136Q152 235 152 215V200L196 160H332L352 144H448L456 120H468V301H165L152 300Z',
   );
   c.strokeStyle = '#637446';
   c.lineWidth = 6;
