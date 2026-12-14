@@ -6,12 +6,12 @@ Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
-| [Regions](REGIONS.md) | 6 of 7 | Finish special venues, private paths, concurrent use and longer traffic traces |
+| [Regions](REGIONS.md) | 6 of 7 | Observe an actual return to work during a visit. The outdoor crowd findings are recorded in the regional review. |
 | [Business](BUSINESS.md) | 3 of 12 | W4–W12 cover durable operations beyond the local rooms |
 | [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
 | [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
 
-Next, check competing visitors and redirects at the remaining yards, a live return to work, then the remaining street elevations and room layouts. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
+Next, watch for a live return to work and continue the street elevations and room layouts. All 40 courtyard gates have contention tests. The browser redirect check exercised the trailer park and base. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
 
 **Business workspaces (W3).** Local server storage and editing landed in 0dcca25 and 9d1ed86. Account separation and the shared area landed in 3695e5d and e23819a. Six focused tests passed, including separation of reads and writes, logout, restart and simultaneous edits. With the built app, Chromium and Playwright Core, `node scripts/check-city-companies.cjs` checked identical business labels in two accounts, explicit note copying, export and restore, layout and conflicts. `node scripts/check-city-mission.cjs` checked the existing board. [Account scope and backup instructions](BUSINESS.md#business-workspaces-on-this-computer) explain what stays shared. Team permissions and worker assignment remain separate work.
 
