@@ -8,7 +8,7 @@ import { roomView } from './roomView';
 import { lounge } from './lounge';
 import { repertoire } from './repertoire';
 import { palettes } from './performances';
-import { loungeSeats } from './loungeSeats';
+import { loungeSeats, loungeTurns } from './loungeSeats';
 import { journey, type Routine } from './routes';
 import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
@@ -305,7 +305,7 @@ export function business(
   const seating = loungeSeats();
   let guestKey = '';
   let automatic: { play: ReturnType<typeof journey>; action: Routine; start: number; id: string; desk: number; column?: number } | undefined;
-  let turn = 0;
+  const turns = loungeTurns();
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
@@ -322,6 +322,7 @@ export function business(
     const waiting = seating.standing;
     const queue = unassigned.filter(g => !seats.has(g.id) && !waiting.has(g.id));
     const available = onFloor.filter(g => seats.has(g.id) || waiting.has(g.id) || agents.some(d => d?.id === g.id));
+    turns.sync(available.map(g => g.id));
     if (
       automatic &&
       (!available.some((g) => g.id === automatic?.id) ||
@@ -329,17 +330,18 @@ export function business(
         automatic.column !== seats.get(automatic.id) ||
         !automatic.play(now - automatic.start))
     ) {
+      turns.finish(automatic.id);
       automatic = undefined;
-      turn++;
     }
     if (!automatic && !motion.checked && !actions.hidden && available.length) {
-      const guest = available[turn % available.length];
+      const next = turns.first();
+      const guest = available.find(g => g.id === next)!;
       const desk = agents.findIndex((g) => g?.id === guest.id);
       const routine = keys.filter(
         (key) => key !== 'show' || !['hotel', 'restaurant', 'cafe'].includes(place),
       );
       // Rotate the host and the routine independently for groups of any size.
-      const round = Math.floor(turn / available.length);
+      const round = turns.round(guest.id);
       const action = routine[((guest.seed >>> 0) + round) % routine.length];
       automatic = {
         id: guest.id,
@@ -395,7 +397,7 @@ export function business(
   }
   function enter() {
     automatic = undefined;
-    turn = 0;
+    turns.clear();
     const site = catalog.find((cue) => cue[0] === place);
     if (site) theme = site;
     actions.hidden = !site;
@@ -516,6 +518,7 @@ export function business(
   function hide() {
     automatic = undefined;
     seating.clear();
+    turns.clear();
     office.hide();
     if (root.hidden) return;
     root.hidden = true;

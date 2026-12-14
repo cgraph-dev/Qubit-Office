@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { loungeSeats } from './loungeSeats';
+import { loungeSeats, loungeTurns } from './loungeSeats';
 import { journey } from './routes';
 
 it('holds seats through roster reordering, fills released chairs and clears on disconnect', () => {
@@ -53,4 +53,38 @@ it('assigns stable aisle-side waits and promotes in arrival order, even after so
     expect(journey(seating.home(id, -1), 'read')(30000)).toBeNull();
   sync([]);
   expect(seating.standing.size).toBe(0);
+});
+
+it('reserves the shared aisle across roster changes and drops interrupted walks', () => {
+  const turns = loungeTurns();
+  turns.sync(['a', 'b', 'c']);
+  turns.sync(['c', 'a', 'b', 'd']);
+  expect(turns.first()).toBe('a');
+  turns.finish('a');
+  expect(turns.first()).toBe('b');
+  turns.sync(['d', 'a', 'c']);
+  turns.finish('b');
+  expect(turns.first()).toBe('c');
+  turns.finish('c');
+  expect(turns.first()).toBe('d');
+  turns.finish('d');
+  expect(turns.first()).toBe('a');
+  expect(turns.round('a')).toBe(1);
+  turns.clear();
+  expect(turns.first()).toBeUndefined();
+  expect(turns.round('a')).toBe(0);
+});
+
+it('gives two visitors the same chair in sequence and lets both return through the aisle', () => {
+  const seats = loungeSeats();
+  seats.sync('cafe:0', 'cafe', ['first', 'other', 'next']);
+  expect(seats.standing.has('next')).toBe(true);
+  for (const id of ['first', 'next']) {
+    expect(seats.home(id, -1)).toEqual([10, 6]);
+    const walk = journey(seats.home(id, -1), 'read', true, -1);
+    expect(walk(0)).toBeTruthy();
+    expect(walk(60000)).toBeFalsy();
+    seats.sync('cafe:0', 'cafe', id === 'first' ? ['other', 'next'] : []);
+  }
+  expect(seats.standing.size).toBe(0);
 });

@@ -49,3 +49,26 @@ export function loungeSeats() {
   }
   return { sync, home, clear, standing: standing as ReadonlyMap<string, number> };
 }
+
+// A single visitor has the aisle, shared table and shelf until the walk ends.
+// Reordering the snapshot must never move a newcomer ahead of a waiting guest.
+export function loungeTurns() {
+  const rounds = new Map<string, number>();
+  function sync(ids: readonly string[]) {
+    const present = new Set(ids);
+    for (const id of rounds.keys()) if (!present.has(id)) rounds.delete(id);
+    for (const id of ids) if (!rounds.has(id)) rounds.set(id, 0);
+  }
+  function finish(id: string) {
+    const count = rounds.get(id);
+    if (count === undefined) return;
+    rounds.delete(id);
+    rounds.set(id, count + 1);
+  }
+  return {
+    sync, finish,
+    first: () => rounds.keys().next().value,
+    round: (id: string) => rounds.get(id) ?? 0,
+    clear: () => rounds.clear(),
+  };
+}
