@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- A ronda do zoológico passa pelo aviário e pelo túnel do aquário. Os bombeiros atendem chamados locais e aguardam a liberação da faixa.
+- Decorações sazonais na recepção, sala de descanso, praça, hotel, lojas e apartamentos acompanham o tema do escritório.
 - Passeios automáticos pelo castelo, cemitério, cavernas e masmorra, com 26 cenários, enigmas em dupla ou a sós e lembranças da visita.
 - A cidade ganhou 32 novas rotinas automáticas com diálogos, incluindo o passeio pelos fósseis, a visita à enfermaria e o ensaio de câmera.
 - O teatro ganhou máscaras e cortinas, os prédios residenciais ganharam varal e trepadeiras e a câmera alinha os pisos em zoom inteiro.

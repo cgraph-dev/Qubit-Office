@@ -555,6 +555,15 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     }
     if (theme === 'class') {
       r(133, 16, 116, 43, '#215753');
+      // Classroom bell, lockers and globe are outside the central teaching aisle.
+      for(let i=0;i<3;i++){
+        box(73+i*13,12,13,39,'#537998')
+        for(let j=0;j<3;j++)r(76+i*13,16+3*j,7,1,ink)
+      }
+      disc(284,32,12,'#529dcc');disc(280,30,6,'#61b878');disc(289,36,4,'#61b878')
+      line(284,44,284,50,gold,3);r(275,50,18,3,ink)
+      disc(192,8,7,gold);r(183,11,18,3,ink)
+      disc(192+(p>.8?Math.sin(t*15)*4:0),15,2,gold)
       c.fillStyle = cream;
       c.font = 'bold 17px monospace';
       c.fillText('½ + ¼ = ' + (active && p > 0.5 ? '¾' : '?'), 138, 45);

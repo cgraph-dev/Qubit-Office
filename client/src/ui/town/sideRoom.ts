@@ -72,8 +72,8 @@ export function sideRoom(act: string, stage: Stage) {
         box(x + 2, 46, 78, 41, '#233c59');
         for (let j = 0; j < 6; j++) {
           const u = x + 12 + j * 11;
-          disc(u, 67, 4, colors[j % 5]);
-          disc(u, 62, 3, colors[j % 5]);
+          for (const d of [-1, 1]) disc(u + d * 2, 67, 2, colors[j % 5]);
+          for (const d of [-1, 1]) disc(u + d * 2, 62, 3, colors[j % 5]);
           r(u - 1, 59, 2, 12, ink);
         }
         r(x + 4, 48, 74, 7, '#adffff55');
@@ -114,7 +114,7 @@ export function sideRoom(act: string, stage: Stage) {
       for (const i of [0, 1])
         person(
           i,
-          90 + 154 * u + 42 * i,
+          101 + 138 * u + 42 * i,
           156 + 39 * (1 - a),
           walking || (u > 0 && u < 1) ? 'walk' : i ? 'stand' : 'raise_hand',
           u > 0 && u < 1 ? 'right' : 'up',
@@ -236,7 +236,14 @@ export function sideRoom(act: string, stage: Stage) {
           for (let k = 3; k < w - 2; k += 8) r(x + k, 5, 2, 100, '#ec4564');
         }
         for (let i = 0; i < 6; i++) disc(78 + i * 45, 14, 7, gold);
-        for (let i = 0; i < 5; i++) person(i + 2, 96 + i * 48, 146, 'read', 'up', 'papers');
+        box(67, 117, 250, 33, '#513346');
+        for (let i = 0; i < 5; i++) {
+          const x = 96 + i * 48;
+          person(i + 2, x, 146, 'read', 'up', 'papers');
+          disc(x + 10, 140, 6, wood);
+          line(x + 10, 140, x + 14, 122, gold, 2);
+          line(x + 6, 133 + Math.sin(t * 6) * 4, x + 21, 138 + Math.sin(t * 6) * 4, paper);
+        }
       } else {
         drawScreen(c, { x: 68, y: 12, w: 248, h: 94 }, 'show', t * 1000, 2);
         line(313, 175, 207, 63, '#fffada22', 16);
@@ -247,8 +254,14 @@ export function sideRoom(act: string, stage: Stage) {
           disc(305 + i * 16 + 4 * Math.cos(t * 6), 163 + 4 * Math.sin(t * 6), 2, paper);
         }
       }
+      // Separate ticket window and concessions, with staff behind the sill.
+      box(2, 27, 38, 47, wood);
+      box(5, 30, 32, 38, ink);
+      person(7, 21, 66, 'use');
+      r(3, 62, 36, 6, gold);
+      box(344, 35, 38, 33, ink);
+      for (let j = 0; j < 8; j++) disc(351 + 7 * (j % 4), 44 + 14 * Math.floor(j / 4), 4, colors[j % 5]);
       for (const x of [21, 363]) {
-        prop('floor_lamp', x, 60);
         counter(x - 20, 100, 40);
         for (let j = 0; j < 3; j++) box(x - 15 + 10 * j, 88, 9, 13, j === 1 ? paper : red);
       }
@@ -292,7 +305,14 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
           r(u, y, 6, 12, paper);
           r(u, y + 4, 6, 4, colors[j % 5]);
         }
-        if (ward) {
+        if (ward && x === 270) {
+          // Exam alcove with a folding privacy screen, examination chair and monitor.
+          for (let j = 0; j < 3; j++) box(x + 62 + j * 9, 55 + j * 4, 10, 66, '#aad4d1');
+          prop('armchair', x + 31, 114);
+          box(x + 5, 57, 51, 25, ink);
+          for (let j = 0; j < 43; j++)
+            r(x + 9 + j, 69 + Math.sin(j * 0.5 + t * 4) * (j % 17 < 4 ? 8 : 2), 2, 2, aqua);
+        } else if (ward) {
           for (let j = 0; j < 6; j++)
             r(x + 3 + 14 * j, 49, 12, 16 + (j % 2) * 4, j % 2 ? '#91bcbc' : '#aad4d1');
           box(x + 17, 73, 58, 51, paper);
@@ -309,7 +329,13 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
       for (const x of [138, 192]) box(x + (x === 138 ? -1 : 1) * 44 * a, 5, 54, 53, '#698fa4');
       if (ward) {
         for (const i of [0, 1])
-          person(i, 174 + i * 36, 199 - a * (81 + 59 * beat), walking || active ? 'walk' : 'stand', 'up');
+          person(
+            i,
+            174 + i * 36,
+            199 - a * (81 + 69 * beat),
+            walking || active ? 'walk' : 'stand',
+            p > 0.5 ? 'down' : 'up',
+          );
         person(2, 68, 156, 'read', 'down', 'papers');
         counter(20, 152, 98, '#5794a8');
       } else if (act === 'staff') {
@@ -392,7 +418,23 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
           prop('office_chair', x + 18, 165);
         }
       }
-      if (art) {
+      if (act === 'patrol') {
+        for (let i = 0; i < 8; i++)
+          for (let j = 0; j < 3; j++) box(95 + 25 * i, 14 + 23 * j, 21, 19, '#465676');
+        const d = progress(0.05, 0.9);
+        const x = 117 + Math.min(1, d * 2) * 125;
+        line(117, 34, x, 34, gold, 2);
+        line(x, 34, x, 34 + 46 * Math.max(0, d * 2 - 1), gold, 2);
+        disc(x, 34 + 46 * Math.max(0, d * 2 - 1), 4, aqua);
+      } else if (act === 'manifest') {
+        for (let i = 0; i < 5; i++) {
+          const y = 15 + i * 14;
+          r(99, y, 69 + i * 6, 5, paper);
+          r(213, y, 35, 5, aqua);
+          if (p * 6 > i) line(264, y, 270, y + 5, gold, 2);
+          if (p * 6 > i) line(270, y + 5, 279, y - 3, gold, 2);
+        }
+      } else if (art) {
         for (let j = 0; j < 6; j++) {
           const u = 99 + (j % 3) * 64,
             v = 13 + 36 * Math.floor(j / 3);
@@ -409,6 +451,8 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
           r(98 + 8 * i, y - 5, 5, 12, i % 3 ? red : aqua);
         }
       } else {
+        if (!tech)
+          for (let j = 0; j < 24; j++) r(100 + ((j * 38) % 183), 20 + ((j * 17) % 59), 12, 2, '#4399b1');
         const y = (j: number) => 43 + Math.cos(j * 2.7) * 21;
         for (let j = 0; j < 6; j++) {
           const u = 110 + 32 * j;
@@ -454,16 +498,39 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
         ])
           line(x, y, u, v, red, 4);
       } else {
-        const car = carSprite(fire ? 'van' : 'taxi', 0, false, Math.floor(t * 4) % 4);
-        const x = fire ? 192 + beat * 210 : 192,
-          y = fire ? 110 : 110 - 46 * beat;
-        if (!fire)
-          for (const u of [154, 222]) {
-            box(u, y + 9, 8, 25 + 46 * beat, red);
-            box(u - 7, y + 6, 22, 6, gold);
+        // The engine travels straight through its bay. No side-on truck sliding over lockers.
+        if (fire) {
+          for (const x of [136, 244]) for (let y = 119; y < 220; y += 16) r(x, y, 4, 10, gold);
+          const y = 36 + 193 * progress(0.13, 0.74);
+          const height = 50 + beat * 10;
+          box(156, y, 72, height, red);
+          box(160, y + 3, 64, 16, '#a9b5b9');
+          for (let j = 0; j < 8; j++) r(165 + 7 * j, y + 5, 3, 12, ink);
+          box(159, y + height - 29, 66, 21, '#45627b');
+          r(191, y + height - 29, 2, 20, ink);
+          for (const x of [160, 212]) {
+            box(x, y + height - 8, 12, 6, paper);
+            r(x, y + height - 32, 12, 4, Math.sin(t * 7) > 0 ? red : aqua);
           }
+          r(154, y + height, 76, 4, ink);
+          for (const i of [0, 1])
+            person(
+              i,
+              i ? 286 : 98,
+              170 + 42 * (1 - a),
+              walking ? 'walk' : 'raise_hand',
+              i ? 'left' : 'right',
+            );
+          break;
+        }
+        const car = carSprite('taxi', 0, false, 0);
+        const x = 192,
+          y = 110 - 46 * beat;
+        for (const u of [154, 222]) {
+          box(u, y + 9, 8, 25 + 46 * beat, red);
+          box(u - 7, y + 6, 22, 6, gold);
+        }
         c.drawImage(car.canvas, x - 55, y - 42, 110, 55);
-        if (fire) r(x - 12, y - 44, 24, 5, Math.sin(t * 10) > 0 ? red : aqua);
       }
       pair('use', 'raise_hand', 'none', 60, 168);
       break;
@@ -525,7 +592,7 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
         } else box(113, 153, 158, 28, '#80cadd');
         for (let j = 0; j < 5; j++) {
           const u = act === 'bakery' ? 123 + j * 12 + 90 * p : 129 + j * 29;
-          const v = p > 0.16 * j ? 162 : 107;
+          const v = 107 + 55 * progress(0.16 * j, 0.15);
           disc(u, v, 6, act === 'bakery' ? gold : aqua);
           if (act === 'fishmonger') {
             r(u - 10, v - 4, 5, 8, paper);
@@ -546,7 +613,7 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
       r(0, 75, 384, 5, ink);
       for (const x of [36, 348]) prop('plant_tall', x, 101);
       for (const x of [90, 285]) {
-        person(2, x, 127, 'sit');
+        person(x === 90 ? 2 : 3, x, 127, 'sit');
         prop('cafe_table', x, 143);
       }
       person(0, 170 - 55 * beat, 159, active ? 'walk' : 'stand', 'left', 'coffee');
