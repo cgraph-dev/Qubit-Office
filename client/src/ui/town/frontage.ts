@@ -151,14 +151,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
           c.fillRect(u - radius, v - radius, radius * 2, radius * 2);
         }
       }
-      if (built && m.a > 0.55) {
-        const flare = Math.max(0, Math.sin(t * 1.6 + cx)) ** 12;
-        const u = Math.min(w, h) * 0.12;
-        const v = (id === 'hospital' || id === 'police' ? -1.19 : -1.55) * h;
-        c.fillStyle = 'rgba(255,244,183,' + flare + ')';
-        c.fillRect(u - 5 * flare, v, 10 * flare, 1.4);
-        c.fillRect(u - 0.7, v - 6 * flare, 1.4, 12 * flare);
-      }
       if (id === 'police') {
         c.save();
         c.translate(w * 0.04, -h * 1.6);
@@ -217,7 +209,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
           c.fillRect((j * w) / 5 - 1, -h * 0.49, 2, 2);
         }
       }
-      if (id === 'cafe' || id === 'restaurant') {
+      if (id === 'restaurant') {
         for (let i = 0; i < 7; i++) {
           const u = (t * 0.45 + i / 7) % 1;
           c.globalAlpha = (1 - u) * 0.68;

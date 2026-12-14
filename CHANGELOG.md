@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Telhados da cidade ganharam espaço próprio para claraboias, torres e fachadas. Os emblemas mantêm a proporção em lotes largos e estreitos.
 - Ao mudar de destino no meio de um passeio, o agente volta pelo caminho do pátio até o portão. Uma nova escolha durante a saída substitui a anterior.
 - Se uma pessoa da dupla volta ao trabalho ou muda de destino, a outra continua o passeio. Na horta, na fazenda e no parque, ela mantém seu caminho e lugar no banco.
 - A etiqueta de cada prédio mostra um visitante e quantas outras pessoas estão dentro. Quando alguém volta ao trabalho, os demais continuam na sala.

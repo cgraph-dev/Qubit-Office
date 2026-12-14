@@ -55,9 +55,8 @@ export function roofDeck(c: C, id: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  const slate = id === 'restaurant' || id === 'homes';
+  const slate = ['restaurant', 'homes', 'theatre', 'school'].includes(id);
   const metal = id === 'hotel' || id === 'market' || ridge;
-  const industry = ['fire', 'station', 'depot', 'prison'].includes(id);
   const financial = ['bank', 'exchange', 'brokerage'].includes(id);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   const face = hip
@@ -90,8 +89,8 @@ export function roofDeck(c: C, id: string) {
     for (const x of [l + inset, r - inset])
       poly(trim, x, v, x + 1, v, x + (x < 50 ? 12 : -9), eave, x + (x < 50 ? 11 : -10), eave);
     // Paired attic vents with cast shadows on the tile courses.
-    if (id !== 'homes') {
-      for (const x of [29, 71]) {
+    if (id === 'restaurant' || id === 'hall') {
+      for (const x of [24, 76]) {
         const y = eave - (depth > 25 ? 13 : 7);
         poly('#251b3466', x - 5, y + 3, x + 5, y - 4, x + 12, y + 4, x + 2, y + 4);
         bar(x - 5, y - 4, 10, 7, ink);
@@ -125,19 +124,6 @@ export function roofDeck(c: C, id: string) {
     // Deep back parapet, with a continuous cap and a shadow inside the tray.
     bar(l + inset, v + 1, 96 - 2 * inset, 2, shadow);
     bar(l + inset, v + 3, 96 - 2 * inset, 2, '#1213294d');
-    if (!hospital && !ridge && !industry && !financial && id !== 'tech' && id !== 'hotel') {
-      // Recessed skylights sit on raised flashing, clear of the main sign.
-      for (const x of [10, 72]) {
-        bar(x + 2, v + 9, 19, 9, '#17192e77');
-        bar(x, v + 6, 18, 10, ink);
-        bar(x + 1, v + 7, 16, 8, '#a8b0af');
-        for (let i = 0; i < 4; i++) {
-          bar(x + 1.5 + i * 4, v + 7, 3, 6, '#345675');
-          bar(x + 1.5 + i * 4, v + 7, 3, 2, '#78acc5');
-          bar(x + 1.5 + i * 4, v + 13, 3, 1, '#172841');
-        }
-      }
-    }
     // Raised parapet with a shaded inner wall and sunlit coping.
     for (const edge of [l, r]) {
       const d = edge === l ? 1 : -1;
@@ -160,25 +146,31 @@ export function roofDeck(c: C, id: string) {
         }
       }
     }
-    if (industry || financial || id === 'tech') {
-      // North-light glazing. The base sits in front of the angled panes.
-      const x = industry ? 28 : 15;
-      const w = 100 - 2 * x;
-      bar(x + 3, v + 6, w + 3, 9, '#161b3588');
-      bar(x, v + 4, w, 9, ink);
-      bar(x + 1, v + 5, w - 2, 5, '#5294a7');
-      bar(x + 1, v + 5, w - 2, 2, '#afe5e3');
-      bar(x + 1, v + 11, w - 2, 1, trim);
-      for (let j = x + 7; j < x + w - 1; j += 7) bar(j, v + 5, 1.3, 5, ink);
-    } else if (!hospital && !ridge && id !== 'hotel') {
-      for (const x of [14, 72]) {
-        bar(x + 3, v + 6, 16, 8, '#10203888');
-        bar(x, v + 3, 14, 9, ink);
-        bar(x + 1, v + 4, 12, 4, '#c7cbd0');
-        bar(x + 1, v + 8, 12, 3, '#798398');
-        for (let j = 2; j < 12; j += 2) bar(x + j, v + 5, 1, 3, '#485870');
-        bar(x + 2, v + 9, 10, 1, ink);
+    // Each roof has a single equipment plan. Reserve the entire centre
+    // for a dome, pediment, clock, wind catcher or other architectural crown.
+    const glazing: Record<string, number[]> = {
+      fire: [10, 73], depot: [39, 54], prison: [30, 45, 60],
+      studio: [32, 47], tech: [15, 30, 45], brokerage: [39, 54],
+      arcade: [13, 70], exchange: [12, 27, 42, 57, 72],
+    };
+    for (const x of glazing[id] ?? []) {
+      const y = v + 5;
+      poly('#18193188',x,y+8,x+13,y+8,x+17,y+12,x+3,y+12);
+      bar(x,y,13,10,ink);
+      bar(x+1,y+1,11,7,'#386181');
+      bar(x+1,y+1,11,2,'#acdddf');
+      for (let j=0;j<3;j++) {
+        const u=x+1+j*4;
+        poly('#8fc7ce',u,y+3,u+3,y+3,u+1,y+7,u,y+7);
+        if (j) bar(u-1,y+1,1,7,ink);
       }
+      bar(x+1,y+8,11,1,trim);
+    }
+    if(id==='cabaret'||id==='alley'||id==='studio'){
+      const left = id==='cabaret'?29:id==='studio'?63:8;
+      const right=id==='cabaret'?71:id==='studio'?90:62;
+      bar(left,6,right-left,10,'#202036');
+      for(let y=7;y<16;y+=2)bar(left+1,y,right-left-2,0.65,'#846276');
     }
   }
   const sheen = c.createLinearGradient(3, v, 97, eave);
@@ -193,6 +185,9 @@ export function roofDeck(c: C, id: string) {
   c.lineTo(r, eave);
   c.fill();
   bar(l + inset, v, 96 - 2 * inset, 1.3, trim);
+  // Ridge flashing and a raised fascia cast a narrow contact shadow.
+  bar(l + inset + 1, v+1.4,94-2*inset,0.7,'#fff5cd99');
+  bar(5, eave+2,90,4,'#1b1b3038');
   bar(l, eave, 96, 3, ink);
   bar(l, eave, 96, 1, trim);
   bar(3, eave + 1, 94, 1, '#97634b');

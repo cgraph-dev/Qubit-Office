@@ -59,7 +59,11 @@ function brushes(c: C) {
       );
       box(x + i, y + h, 2, 1.5, ivory);
     }
+    const hip = Math.min(w * 0.28, h + 5);
+    shape('#fff2c329', x + 2, y + h - 1, x + 7, y + 1, x + hip, y + 1);
+    shape('#15193166', x + w - hip, y + 1, x + w - 7, y + 1, x + w - 2, y + h - 1);
     box(x + 1, y + h + 2, w - 2, 1, '#15193166');
+    box(x + 2, y + h + 4, w - 4, 2, '#16122c55');
   }
   function vent(x: number, y: number) {
     box(x + 2, y + 2, 15, 10, '#161b3444');

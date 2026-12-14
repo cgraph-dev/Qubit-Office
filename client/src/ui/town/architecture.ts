@@ -66,9 +66,14 @@ export function building(
     disc(x - 0.5, y - 0.5, radius * 0.11, cream);
   }
   function banner(label: string, color = ink, v = 68) {
-    const width = Math.min(92, Math.max(30, 12 + (label.length * 6 * h) / w));
+    const limit = id === 'tower' ? 45 : id === 'hotel' ? 56 : id === 'hospital' ? 44 :
+      id === 'station' || id === 'fire' ? 44 : civic ? 52 : 78;
+    const width = Math.min(limit, Math.max(30, 12 + (label.length * 6 * h) / w));
     r(51 - width / 2, v + 3, width, 11, '#1b142c77');
     box(50 - width / 2, v, width, 12, color);
+    r(51-width/2,v+1,width-2,0.65,'#ffe9b2');
+    r(51-width/2,v+10,width-2,0.7,'#be885a');
+    r(52-width/2,v+2,width-4,2,'#fff5de14');
     for (const x of [52 - width / 2, 47 + width / 2]) r(x, v + 5, 1, 2, gold);
     c.fillStyle = cream;
     const size = Math.min(8, ((width - 8) * w) / (0.62 * label.length * h));
@@ -87,7 +92,8 @@ export function building(
     for (let j = 0; j < h; j++) {
       const d = ((w - 2) * (1 - j / h)) / 2;
       r(x + d - 1, y + j, w - 2 * d + 2, 2, ink);
-      r(x + d, y + j, w - 2 * d, 1.5, j % 4 ? col : '#ffffff65');
+      r(x + d, y + j, w - 2 * d, 1.5, col);
+      if (j%4===0) r(x+d,y+j,w-2*d,0.65,'#ffeab84d');
     }
     // Split the pitch at its ridge and stagger the individual shingle joints.
     for (let j = 2; j < h; j++) {
@@ -97,6 +103,11 @@ export function building(
       r(mid + half * 0.35, y + j, half * 0.65, 1, '#25163666');
       if (j % 4 === 2)
         for (let u = mid - half + 1; u < mid + half - 1; u += 4) r(u, y + j, 0.5, 1.8, '#26193475');
+    }
+    for (let j=0;j<h;j++) {
+      const offset=(w-2)*(1-j/h)/2;
+      r(x+offset,y+j,1.3,1.35,'#ffd899');
+      r(x+w-offset-1.3,y+j,1.3,1.35,'#613c50');
     }
     r(x, y + h, w, 2, ink);
     r(x, y + h + 2, w, 2, '#24173840');
@@ -279,7 +290,7 @@ export function building(
     }
     r(28, 63, 44, 1, gold);
     r(28, 78, 44, 1, gold);
-    banner('QUBIT HQ', ink, 66);
+    banner('QUBIT HQ', ink, 65);
     door();
   } else if (civic) {
     box(4, 36, 92, 60, '#d58c60');
@@ -310,7 +321,11 @@ export function building(
       for (const d of [37, 40, 59, 62]) r(d, 53, 2, 36, red);
     } else {
       box(39, 11, 22, 24, '#c27a50');
-      roof(36, 0, 28, 12, red);
+      if (id === 'hall') roof(36, 0, 28, 12, red);
+      c.save();
+      c.translate(50,22);
+      c.scale(Math.min(1,h/w)*0.89, Math.min(1,w/h)*0.89);
+      c.translate(-50,-23);
       disc(50, 23, 9, ink);
       disc(50, 23, 8, cream);
       for (let j = 0; j < 12; j++) {
@@ -319,9 +334,10 @@ export function building(
       }
       r(50, 17, 1, 6, ink);
       r(50, 23, 5, 1, ink);
+      c.restore();
     }
-    roof(23, 27, 54, 15, '#bf7944');
-    crest(50, 36, 5.4, '#ad3c32');
+    roof(23, 31, 54, 11, '#bf7944');
+    crest(50, 38, 3.7, '#ad3c32');
     if (id !== 'school') {
       // Fanlight and carved archivolt below the marquee.
       for (const [radius, col] of [
@@ -369,8 +385,8 @@ export function building(
       r(x + 2, 14, 1, 7, ink);
       disc(x + 2.5, 14, 1.5, gold);
     }
-    for (const d of [5, 71, 35]) {
-      const v = d === 35 ? 0 : 15;
+    for (const d of [5, 71, 38]) {
+      const v = d === 38 ? 0 : 15;
       box(d, v + 30, 24, 64 - v, '#746586');
       masonry(c, d + 1, v + 31, 22, 61 - v, 4);
       for (const u of [d + 1, d + 19]) {
@@ -378,17 +394,17 @@ export function building(
         box(u - 1, 86, 6, 9, '#918596');
       }
       roof(d - 3, v, 30, 32, '#633585');
-      for (const y of [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
+      for (const y of d === 38 ? [57] : [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
     }
-    disc(47, 45, 11, ink);
-    disc(47, 45, 10, gold);
-    disc(47, 45, 9, '#522869');
+    disc(50, 45, 11, ink);
+    disc(50, 45, 10, gold);
+    disc(50, 45, 9, '#522869');
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
-      disc(47 + Math.cos(a) * 6, 45 + Math.sin(a) * 6, 1.9, i % 2 ? '#ff8b79' : '#d18bff');
+      disc(50 + Math.cos(a) * 6, 45 + Math.sin(a) * 6, 1.9, i % 2 ? '#ff8b79' : '#d18bff');
     }
-    crest(47, 45, 4, cream);
-    for (const x of [28, 59]) {
+    crest(50, 45, 4, cream);
+    for (const x of [29, 62]) {
       box(x, 43, 9, 47, '#473356');
       roof(x - 1, 28, 11, 16, '#4c2863');
       for (const y of [51, 65]) glass(x + 2, y, 5, 10, true);
@@ -450,9 +466,10 @@ export function building(
     box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
     masonry(c, 5, 17, 90, 78, hotel ? 5 : 3);
     roofDeck(c, id);
-    for (const y of [26, 47, 72]) {
+    for (const y of (retail ? [28, 74] : hotel ? [32, 54, 76] : [26,47,72])) {
       for (const x of [11, 31, 56, 76]) {
-        if (hotel) box(x - 2, y - 2, 17, 22, teal);
+        if (y >= 72 && (x===31 || x===56)) continue;
+        if (hotel) box(x - 2, y - 2, 17, 21, teal);
         glass(x, y, 13, 16, (x + y) % 3 !== 0);
         if (home || retail) {
           box(x - 1, y + 13, 15, 4, '#34764e');
@@ -477,7 +494,7 @@ export function building(
         r(x, 14, 16, 1, gold);
         r(x, 16, 16, 1, '#1b3d42');
       }
-      banner(names[id], teal, 12);
+      banner(names[id], teal, 11);
       for (const x of [27, 68]) {
         for (const [radius, col] of [
           [4, ink],
@@ -574,8 +591,10 @@ export function building(
     roofDeck(c, id);
 
     for (const x of [6, 73]) {
-      box(x, 6, 21, 12, '#949fae');
-      for (let j = 0; j < 4; j++) r(x + 3 + j * 4, 8, 2, 7, ink);
+      if (station) {
+        box(x+3, 6, 15, 12, '#949fae');
+        for (let j = 0; j < 4; j++) r(x + 5 + j * 3, 8, 1.5, 7, ink);
+      }
       if (station || secure) {
         box(x, 47, 21, 46, ink);
         glass(x + 2, 49, 17, 40, station);
@@ -596,7 +615,11 @@ export function building(
         }
       }
     }
-    for (let j = 0; j < 6; j++) glass(7 + j * 15, 28, 12, 12, j % 3 === 0);
+    for (let j = 0; j < 6; j++) {
+      if ((fire || station) && (j===2 || j===3)) continue;
+      if (secure && (j===0 || j===5)) continue;
+      glass(7 + j * 15, 28, 12, 12, j % 3 === 0);
+    }
     box(30, 45, 40, 50, station ? '#124763' : '#806957');
     box(28, 42, 44, 8, cream);
     if (station || fire) banner(names[id], station ? blue : red, 53);
@@ -648,18 +671,21 @@ export function building(
     } else if (fire) {
       box(35, 12, 30, 39, '#9b3b38');
       roof(31, 1, 38, 17, '#82413a');
-      oval(50, 33, 10, 13, ink);
-      oval(50, 33, 9, 12, gold);
-      oval(50, 33, 7, 10, red);
+      c.save();
+      c.translate(50,34);
+      c.scale(Math.min(1,h/w),Math.min(1,w/h));
+      c.translate(-50,-33);
+      oval(50, 33, 13, 13, ink);
+      oval(50, 33, 12, 12, gold);
+      oval(50, 33, 10, 10, red);
       crest(50, 33, 6, gold);
+      c.restore();
       for (const x of [5, 73]) {
         box(x, 41, 22, 6, cream);
         for (let j = 0; j < 6; j++) r(x + 2 + j * 3, 43, 1, 2, red);
       }
     } else {
       for (const x of [3, 65]) {
-        roof(x, 0, 32, 20, '#445970');
-        box(x + 11, 11, 10, 7, '#8dc6c7');
         box(x + 1, 44, 30, 5, '#e1aa56');
       }
       box(34, 50, 32, 23, '#334655');
@@ -684,14 +710,27 @@ export function building(
       disc(71, 2, 2, red);
       r(61, 6, 20, 1, cream);
     }
+    const lens = id==='studio' || id==='tech';
     const floors = h > 70 ? 3 : 2;
     const bays = w < 55 ? 3 : 5;
+    // Glazing belongs in a bay, never under a ticker, column or logo.
+    if (night || lens) {
+      box(31,24,38,35,night?'#381732':'#1c344b');
+      for (const x of [32,66]) r(x,25,1.5,32,trim);
+    }
     for (let j = 0; j < floors; j++) {
-      const v = 27 + (j * 34) / floors;
-      r(12, v - 2, 76, 1, trim);
-      r(12, v - 1, 76, 2, '#15193188');
-      for (let b = 0; b < bays; b++)
-        glass(10 + (82 * b) / bays, v, 82 / bays - 3, 34 / floors - 4, (b + j) % 3 === 1);
+      if (lens || id==='exchange') continue;
+      const step = 32/floors, v = 28+j*step;
+      if (night) {
+        for(const x of [13,72]) glass(x,v,15,step-3,(j+x)%2===1);
+      } else if (id==='bank') {
+        for (const x of [17,36,51,71]) glass(x,v+2,11,step-4,(x+j)%2===0);
+      } else if (id==='brokerage') {
+        for (const x of [33,51]) glass(x,v,15,step-3,j===1);
+      } else {
+        const stepX=74/bays;
+        for(let b=0;b<bays;b++) glass(14+b*stepX,v,stepX-2,step-3,(b+j)%3===1);
+      }
     }
     for (const u of [6, 88]) {
       box(u, 24, 6, 72, finance ? cream : trim);
@@ -708,9 +747,18 @@ export function building(
         if (j > 5) r(58 - d, 6 + j, d * 2 - 16, 1.2, '#866145');
       }
       box(5, 25, 90, 4, cream);
+      for (const x of [12, 88]) {
+        box(x - 3, 18, 6, 7, cream);
+        disc(x, 16, 2.5, gold);
+      }
+      c.save();
+      c.translate(50, 18);
+      c.scale(Math.min(1, h / w), Math.min(1, w / h));
+      c.translate(-50, -19);
       disc(50, 19, 6, ink);
       disc(50, 19, 5, gold);
       crest(50, 19, 4, cream);
+      c.restore();
       for (const x of [10, 29, 66, 85]) {
         box(x, 29, 6, 31, cream);
         r(x + 2, 31, 1, 26, '#d7ad75');
@@ -738,11 +786,16 @@ export function building(
         for (let i = 0; i < 4; i++) glass(x + 2, 21 + i * 9, 16, 7, i % 3 === 0);
         r(x, 18, 20, 3, color);
       }
+      c.save();
+      c.translate(50,41);
+      c.scale(Math.min(1,h/w),Math.min(1,w/h));
+      c.translate(-50,-39);
       disc(50, 39, 14, ink);
       disc(50, 39, 12, color);
       disc(50, 39, 9, '#203148');
       disc(50, 39, 6, '#5994aa');
       disc(48, 36, 2, cream);
+      c.restore();
     }
     if (finance) {
       for (const x of [13, 36, 61, 84]) {
@@ -760,7 +813,13 @@ export function building(
         box(i, 17, 7, 75, '#40214b');
         for (let j = 0; j < 7; j++) disc(i + 3.5, 22 + j * 10, 2.4, id === 'arcade' ? '#55e4f2' : '#ff5166');
       }
-      disc(50, 37, 22, '#461937');
+      // Fit a circular medallion within the central pier below the eaves.
+      c.save();
+      c.translate(50,41);
+      c.scale(0.78*Math.min(1,h/w),0.78*Math.min(1,w/h));
+      c.translate(-50,-37);
+      disc(50,37,22,gold);
+      disc(50,37,21,'#461937');
       disc(50, 37, 19, '#fd5589');
       disc(50, 37, 16, '#412347');
       if (id === 'cinema') {
@@ -781,6 +840,7 @@ export function building(
         }
         disc(50, 44, 4, cream);
       }
+      c.restore();
     }
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
   }
@@ -806,7 +866,7 @@ export function building(
     }
     if (id === 'homes' || id === 'hotel') {
       for (const x of [9, 74])
-        for (const y of [37, 58]) {
+        for (const y of (id === 'hotel' ? [43,65] : [37,58])) {
           for (let j = 0; j < 7; j++) r(x + j * 2.5, y, 1, 6, ink);
           r(x - 1, y, 18, 1, gold);
           r(x - 1, y + 5, 18, 2, ink);
@@ -822,9 +882,6 @@ export function building(
         r(x + 4, 65, 1, 4, cream);
       }
     }
-    if (id === 'cafe')
-      for (let j = 0; j < 3; j++)
-        for (let n = 0; n < 9; n++) r(43 + j * 6 + Math.sin(n * 0.8 + j), n, 1.4, 1.2, '#fff5ceaa');
     if (id === 'hospital')
       for (const x of [9, 73]) {
         box(x, 66, 17, 9, cream);
@@ -832,9 +889,9 @@ export function building(
         r(x + 3, 69, 10, 3, red);
       }
     if (id === 'castle')
-      for (const x of [17, 47, 83]) {
-        r(x, x === 47 ? 0 : 8, 1, 8, gold);
-        disc(x + 0.5, x === 47 ? 1 : 8, 1.6, gold);
+      for (const x of [17, 50, 83]) {
+        r(x, x === 50 ? 0 : 8, 1, 8, gold);
+        disc(x + 0.5, x === 50 ? 1 : 8, 1.6, gold);
       }
   }
   // Corner returns and contact shade give the front a recessed center.
