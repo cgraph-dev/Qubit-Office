@@ -172,7 +172,7 @@ const { chromium } = require('playwright-core');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el), id);
       }
-      assert.equal(registered, 91);
+      assert.equal(registered, 123);
       console.log(width, registered);
       assert.deepEqual(png, []);
       if (width === 1440) {

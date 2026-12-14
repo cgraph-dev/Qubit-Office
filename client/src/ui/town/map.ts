@@ -413,6 +413,10 @@ export function cityMap(
     cy = (extentH * groundY <= h ? extentH / 2 : clamp(cy + top, h / groundY, extentH)) - top;
     ox = w / 2 - cx * scale;
     oy = h / 2 - cy * groundY;
+    if (!classic && Number.isInteger(scale)) {
+      ox = Math.round(ox);
+      oy = Math.round(oy);
+    }
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
     // Paint the outer islands once per viewport. The zoomed town covers this layer.

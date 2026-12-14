@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- A cidade ganhou 32 novas rotinas automáticas com diálogos, incluindo o passeio pelos fósseis, a visita à enfermaria e o ensaio de câmera.
+- O teatro ganhou máscaras e cortinas, os prédios residenciais ganharam varal e trepadeiras e a câmera alinha os pisos em zoom inteiro.
+- Picapes, motos e limusines sinalizam nas curvas. O trânsito local forma fila atrás dos ônibus parados.
 - Na rua, a legenda da sede fica acima da antena. As janelas estreitas ganham reflexos e caixilhos ao aproximar a câmera.
 - Em 26 cenas, os visitantes se aproximam e passam objetos próprios do local, de cartões de embarque a pratos de lámen, antes de se afastar.
 - Na quadra, quem chega sozinho termina o intervalo treinando arremessos de dois lados. A rede reage ao contato com a bola.

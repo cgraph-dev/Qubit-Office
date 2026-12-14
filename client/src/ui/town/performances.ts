@@ -1,3 +1,4 @@
+import { sideRoom } from './sideRoom';
 import { transferFor, exchangeAt, drawTransfer } from './handoff';
 import { planPass } from './council';
 import { drawCatch } from './fishing';
@@ -127,6 +128,10 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       : ['house', 'class', 'freight', 'pier'].includes(theme) ? 'wood' : 'carpet';
     drawFloor(c, surface, 0, 48, 384, 176, { seed, tint: floor });
     drawWallFace(c, 0, 16, 384, { base: wall, trim: accent, pattern: 'wood_panel' });
+  }
+  if (sideRoom(act, { c, r, box, line, disc, person, prop, wall, accent, t, p, approach, walking, active })) {
+    c.restore();
+    return;
   }
   if (nature) {
     r(0, 0, 384, 66, floor);
