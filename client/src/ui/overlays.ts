@@ -14,20 +14,18 @@ export class Splash implements UiComponent {
   private readonly startedAt = performance.now();
   private tick: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private ctx: UiContext) {
-    document.getElementById('city-boot')?.remove();
-    this.text = h('p', { class: 'ui-splash__text', text: tr('Conectando ao escritório…') });
-    this.el = h(
-      'div',
-      { class: 'ui-splash', role: 'status', attrs: { 'aria-live': 'polite' } },
-      h('div', { class: 'ui-splash__inner' }, h('strong', { class: 'ui-splash__name', text: 'Qubit City' }), this.text, h('div', { class: 'ui-splash__meter', attrs: { 'data-arcade-loading': '' } })),
-    );
+  constructor(private ctx: UiContext, private loadingMap: () => boolean) {
+    // Keep the original loader and Aura meter connected during hydration.
+    this.el = document.getElementById('city-boot')!;
+    this.text = this.el.querySelector('.ui-splash__text')!;
   }
 
   render(): void {
     if (this.done) return;
     const { store } = this.ctx;
     if (store.snapshot) {
+      if (this.loadingMap()) return;
+      if (this.tick !== null) clearTimeout(this.tick);
       this.done = true;
       this.el.classList.add('is-hidden');
       const remove = () => this.el.remove();

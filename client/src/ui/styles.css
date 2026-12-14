@@ -3370,47 +3370,6 @@
   margin-bottom: 8px;
 }
 
-.ui-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 45%, #1d2433, #12151d 70%),
-    #12151d;
-  transition: opacity 0.5s ease;
-}
-
-.ui-splash.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ui-splash__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.ui-splash__name {
-  display: block;
-  line-height: 0;
-}
-
-.ui-splash__name .ui-wordmark {
-  width: 225px;
-  height: 40px;
-}
-
-.ui-splash__text {
-  color: var(--ui-muted);
-  font-size: 13.5px;
-  text-align: center;
-  max-width: 36ch;
-}
-
 .ui-banner {
   position: fixed;
   z-index: 45;

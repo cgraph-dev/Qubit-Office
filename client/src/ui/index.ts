@@ -326,7 +326,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   const banner = new ConnectionBanner(ctx);
   const update = new UpdateBanner(store);
   const tip = new HoverTip(ctx);
-  const splash = new Splash(ctx);
+  const splash = new Splash(ctx, () => loadingMap);
   timelapse = new TimelapseLauncher(ctx, (p) => {
     // Mesmas posições de antes: a vinheta atrás da barra do topo, a barra e o selo antes dos avisos.
     root.insertBefore(p.vignette, topbar.el);
@@ -336,7 +336,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   const scrim = h('div', { class: 'ui-scrim', attrs: { 'aria-hidden': 'true' }, on: { click: () => ctx.togglePanel('sidebar', false) } });
 
   root.classList.add('ui-root');
-  root.append(topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, projectCity.el, help.el, renamer.el, live, splash.el);
+  root.append(topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, projectCity.el, help.el, renamer.el, live);
   installFeedback(root, ctx.citySound);
   area = new FreeArea(world, { root, topbar: topbar.el, sidebar: sidebar.el, drawer: drawer.el, feed: feed.el }, () => ({
     sidebar: panels.sidebar,
@@ -351,7 +351,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   root.append(worldSocial.el);
   components.push(worldSocial);
   if (startMap) {
-    void import('./town').then(m => m.openTown(ctx)).finally(() => { loadingMap = false; });
+    void import('./town').then(m => m.openTown(ctx)).finally(() => { loadingMap = false; ctx.invalidate(); });
   }
 
   // ---------------------------------------------------------------- renderização agrupada por quadro

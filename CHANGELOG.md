@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A abertura mostra uma única cidade ao entardecer, com trem e janelas iluminadas. O medidor Aura continua na tela enquanto o mapa inicial é preparado.
 - As janelas mudam de luz ao longo do dia. Durante a visita, o próprio agente aparece atrás do vidro, abre a janela, acena e fecha a folha.
 - Telhados da cidade ganharam espaço próprio para claraboias, torres e fachadas. Os emblemas mantêm a proporção em lotes largos e estreitos.
 - Ao mudar de destino no meio de um passeio, o agente volta pelo caminho do pátio até o portão. Uma nova escolha durante a saída substitui a anterior.

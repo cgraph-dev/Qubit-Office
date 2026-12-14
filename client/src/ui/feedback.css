@@ -276,23 +276,6 @@
 .ui-root .ui-toast__body {
   padding-left: 14px;
 }
-.ui-root .ui-splash {
-  background: var(--dots), repeating-conic-gradient(from 6deg at 50% 54%, #382146 0 5deg, #2c1b3d 5deg 10deg);
-}
-.ui-splash__inner {
-  background:
-    var(--slashes) top right/100% 20px no-repeat,
-    var(--dots),
-    #281b38;
-  border: 3px solid var(--ink);
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 3px #dc507e,
-    inset 0 0 0 6px #663356,
-    0 7px var(--ink);
-  padding: 38px 24px;
-  max-width: 92vw;
-}
 .ui-city-loading {
   background: #311832;
   color: #ffdd99;
@@ -394,61 +377,6 @@ body .city-flare {
     background-position: 0 0;
   }
 }
-/* A stepped skyline runs along the foot of the loading screen. */
-.ui-root .ui-splash::before,
-.ui-root .ui-splash::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 20vh;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 5px, #141126 5px 13px),
-    repeating-linear-gradient(#141126 0 9px, #e78867 9px 14px);
-  clip-path: polygon(
-    0 26%,
-    6% 26%,
-    6% 53%,
-    9% 53%,
-    9% 13%,
-    12% 13%,
-    12% 3%,
-    14% 3%,
-    14% 13%,
-    17% 13%,
-    17% 62%,
-    24% 62%,
-    24% 39%,
-    30% 39%,
-    30% 66%,
-    36% 66%,
-    36% 35%,
-    41% 35%,
-    41% 71%,
-    58% 71%,
-    58% 52%,
-    65% 52%,
-    65% 30%,
-    74% 30%,
-    74% 56%,
-    82% 56%,
-    82% 8%,
-    90% 8%,
-    90% 47%,
-    96% 47%,
-    96% 29%,
-    100% 29%,
-    100% 100%,
-    0 100%
-  );
-}
-.ui-root .ui-splash::after {
-  transform: scaleX(-1);
-  height: 12vh;
-  background: #0d0b1c;
-}
-.ui-splash__inner {
-  z-index: 1;
-}
 .ui-root .ui-status__text:is([data-phase='working'], [data-phase='done']) {
   color: #8bf1ad;
 }
@@ -462,9 +390,6 @@ body .city-flare {
   .ui-root .ui-agent.is-working .ui-avatar {
     animation: office-pulse 1.7s steps(4) infinite;
   }
-  .ui-root .ui-splash::before {
-    animation: office-windows 2s steps(2) infinite;
-  }
   @keyframes office-pulse {
     50% {
       box-shadow:
@@ -472,25 +397,7 @@ body .city-flare {
         0 0 0 4px #214438;
     }
   }
-  @keyframes office-windows {
-    50% {
-      filter: brightness(1.35);
-    }
-  }
 }
-.ui-root .ui-splash__name {
-  margin-top:10px;
-  font:700 clamp(28px,8vw,42px)/1 var(--font-px);
-  text-transform:uppercase;
-  color:#ffe495;
-  text-shadow:0 3px #ce623f,3px 6px var(--ink);
-}
-.ui-root .ui-splash__inner {
-  width: min(540px, 92vw);
-  box-sizing: border-box;
-  padding: clamp(18px, 5vh, 38px) 24px;
-}
-.ui-splash__meter { width: 100%; }
 .ui-root :is(.ui-set__text,.ui-agent__main,.ui-hero__text,.ui-toast__body,.ui-spawn__folder,.ui-room__line) {min-width:0}
 .ui-root :is(.ui-set__label,.ui-set__hint,.ui-toast__text,.ui-dialog__body p,.ui-hero__title,.ui-status__text,.ui-sec__title) {
   overflow-wrap:anywhere;line-height:1.45

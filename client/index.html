@@ -37,16 +37,71 @@
       #world[hidden], #city[hidden], #visit[hidden] { display: none; }
       #ui { position: fixed; inset: 0; pointer-events: none; }
       #ui > * { pointer-events: auto; }
-      #city-boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
-        background: #281b38; color: #ffe495; font: bold 28px/1.1 system-ui,sans-serif; }
+      #city-boot { position: fixed; inset: 0; z-index: 9999; display: grid; overflow: auto;
+        place-items: center; color: #ffda84; isolation: isolate; transition: opacity .38s ease;
+        background: radial-gradient(ellipse at 50% 108%, #ffb774 0%, #b14c76 30%, transparent 62%),
+          linear-gradient(#090c25,#282553 50%, #785179 82%); }
+      #city-boot.is-hidden { opacity: 0; pointer-events: none; }
+      #city-boot .city-horizon { position: absolute; bottom: 0; width: 100%; height: min(66%,52vw); z-index:-1; }
+      #city-boot .city-loader { width:min(440px,86vw); text-align:center; transform:translateY(-4vh); }
+      #city-boot strong { font: 900 clamp(32px, min(9vw,10vh), 59px)/1 system-ui,sans-serif;
+        display:block; letter-spacing:-.05em; text-transform:uppercase; color:#fff1b2;
+        text-shadow: 0 3px #eb8152, 0 6px #9a395a, 0 9px #251839; }
+      #city-boot p { font: 600 14px/1.45 system-ui,sans-serif; margin:20px auto 0;
+        min-height: 21px; color:#fff1e0; text-shadow:0 2px 3px #140b22; }
+      #city-boot [data-arcade-loading] { min-height:min(245px,44vw,51vh); }
+      @media (prefers-reduced-motion:no-preference) {
+        #city-boot .night-train { animation:commute 9s linear infinite; }
+        #city-boot .beacons { animation:beacons 1.8s alternate infinite; }
+        @keyframes commute { from { transform:translateX(-270px) } to { transform:translateX(1100px) } }
+        @keyframes beacons { from { opacity:.4 } to { opacity:1 } }
+      }
     </style>
     <script type="module" src="/assets/arcade/controls.js" vite-ignore></script>
   </head>
   <body>
     <canvas id="world"></canvas>
-    <div id="city-boot" role="status">
-      Qubit City
-      <div data-arcade-loading style="width:min(440px,80vw)"></div>
+    <div id="city-boot" class="ui-splash" role="status" aria-live="polite">
+      <svg class="city-horizon" viewBox="0 0 1080 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <pattern id="office-lit" width="18" height="22" patternUnits="userSpaceOnUse">
+            <rect width="18" height="22" fill="#201e43"/>
+            <path fill="#ffc177" d="M2 3h4v6H2zm9 10h4v6h-4z"/>
+            <path fill="#47436f" d="M11 3h4v6h-4zM2 13h4v6H2z"/>
+          </pattern>
+          <pattern id="rail-light" width="15" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#ffdd9b"/>
+          </pattern>
+          <g id="night-hq" fill="#15162f">
+            <path d="M0 250V126h11V84h13V45h17V24h8V0h3v24h7v21h17v39h13v42h11v124z"/>
+            <path fill="url(#office-lit)" d="M6 250V133h11V92h13V53h40v39h13v41h11v117z"/>
+            <path fill="#73e8e2" d="M24 45h52v3H24zM11 84h78v3H11zM0 126h100v3H0z"/>
+            <path class="beacons" fill="#ff427b" d="M47 0h7v7h-7z"/>
+          </g>
+          <g id="carriage">
+            <rect width="78" height="24" rx="4" fill="#91bdd5"/>
+            <path fill="#263250" d="M0 3h78v14H0z"/>
+            <path fill="url(#rail-light)" d="M2 6h74v9H2z"/>
+            <path fill="#f25768" d="M0 18h78v4H0z"/>
+          </g>
+        </defs>
+        <circle cx="850" cy="104" r="52" fill="#ffcd90"/>
+        <path fill="#55345e" d="M0 238l120-95 105 93 98-30 139 94 123-42 97 25 118-94 65 8 105-87 110 75v255H0z"/>
+        <path fill="#38264e" d="M0 170h61v53h72v-31h109v79h80v-24h80v54h290v-47h43v-27h128v-58h41v53h60v-63h116v281H0z"/>
+        <use href="#night-hq" x="125" y="117"/><use href="#night-hq" x="893" y="75"/>
+        <path fill="url(#office-lit)" d="M0 202h71v90h154v-60h39v75h47v-27h60v62h297v-46h72v-32h33v47h63v-76h60v48h130v-75h54v232H0z"/>
+        <g class="night-train">
+          <use href="#carriage" y="334"/><use href="#carriage" x="80" y="334"/><use href="#carriage" x="160" y="334"/>
+        </g>
+        <path fill="#0c1027" d="M0 358h1080v14H0zm0 20h1080v4H0zm0 24h1080v38H0z"/>
+        <path stroke="#10142b" stroke-width="14" d="M80 370v39m160-39v39m160-39v39m160-39v39m160-39v39m160-39v39m160-39v39"/>
+        <path stroke="#a56583" stroke-width="3" d="M0 358h1080M74 415h61m923 8h-45m-531-7h105"/>
+      </svg>
+      <div class="city-loader">
+        <strong>Qubit City</strong>
+        <p class="ui-splash__text"></p>
+        <div data-arcade-loading></div>
+      </div>
     </div>
     <div id="ui"></div>
     <script type="module" src="/src/main.ts"></script>

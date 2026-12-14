@@ -39,8 +39,13 @@ for (const [path, hash] of Object.entries(pins)) {
       await p.waitForFunction(() => document.querySelector('#city-boot aura-meter')?.value > 1);
       const pill = await p.locator('#city-boot aura-meter .pill').boundingBox();
       assert(pill.width > 200 && pill.x > 0 && pill.x + pill.width < width);
+      const firstLoader = await p.locator('#city-boot aura-meter').elementHandle();
       done();
       await p.locator('.ui-btn-town').waitFor();
+      assert(await firstLoader.evaluate((el) => {
+        const splash = document.querySelector('.ui-splash');
+        return !splash || (splash.id === 'city-boot' && splash.querySelector('aura-meter') === el);
+      }), 'Hydration replaced the startup meter');
       await p.locator('.ui-splash').waitFor({ state: 'detached' });
       await p.evaluate(() => {
         window.hits = [];
