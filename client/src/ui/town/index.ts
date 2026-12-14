@@ -1,3 +1,4 @@
+import { sceneAt, beachAt } from './idle';
 import { zooActions, habitatAt } from './zoo';
 import { beachVisit } from './beachVisit';
 import { isService } from './serviceBay';
@@ -153,10 +154,14 @@ function openHarbor(ctx: UiContext) {
   function update() {
     clearTimeout(timer);
     if (!dialog.open || local.hidden) return;
-    const awareness = beach.awareness();
-    if (!cue && venue === 'beach') action.hidden = awareness;
+    const visitor = eligible();
+    const live = visitor && !check.checked ? visitAt(venue, visitor.id) : undefined;
+    if (venue === 'beach' && !cue) beach.follow(live ? beachAt(live.age, visitor!.seed).action : undefined);
+    const awareness = beach.awareness() && !live;
+    if (!cue && venue === 'beach') action.hidden = awareness || !!live;
+    if (cue || venue === 'zoo') options.hidden = !!live;
     name.hidden = awareness;
-    const a = awareness ? undefined : eligible();
+    const a = awareness ? undefined : visitor;
     if (!awareness && agentId !== a?.id) {
       start = a ? performance.now() : -Infinity;
       agentId = a?.id;
@@ -164,9 +169,16 @@ function openHarbor(ctx: UiContext) {
     const text = a?.name ?? tr('Visitante local');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
-    const now = performance.now(),
-      elapsed = (now - start) / 1000;
-    if (!cue && !check.checked && elapsed >= 9) start = now;
+    const now = performance.now();
+    let elapsed = live?.age ?? (now - start) / 1000;
+    if (live && !cue && venue === 'zoo') {
+      const scene = sceneAt(live.age, 4, live.duration);
+      zooChoice = scene.index;
+      elapsed = scene.elapsed;
+      for (const [i, b] of Array.from(options.children).entries())
+        b.setAttribute('aria-pressed', String(i === zooChoice));
+    }
+    if (!live && !cue && !check.checked && elapsed >= 9) start = now;
     if (cue) {
       const team = present()
         .filter((b) => b.id !== a?.id)
@@ -180,7 +192,12 @@ function openHarbor(ctx: UiContext) {
       const cast = a ? [a, ...team] : [];
       let dt = (now - start) / 1000;
       const choices = catalog.filter((item) => item[0] === venue);
-      if (dt >= 10 && venue !== 'vice' && !check.checked && score === -1) {
+      if (live) {
+        const scene = sceneAt(live.age, choices.length, live.duration);
+        cue = choices[scene.index];
+        dt = scene.elapsed;
+        score = -1;
+      } else if (dt >= 10 && !check.checked && score === -1) {
         cue = choices[(choices.indexOf(cue) + 1) % choices.length];
         start = now;
         dt = 0;
@@ -211,9 +228,9 @@ function openHarbor(ctx: UiContext) {
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
       for (const b of options.children) b.setAttribute('aria-pressed', String(b.textContent === cue[5]));
-      challenge.hidden = !['cave', 'dungeon', 'pool', 'marina', 'beach', 'arcade'].includes(venue);
+      challenge.hidden = !!live || !['cave', 'dungeon', 'pool', 'marina', 'beach', 'arcade'].includes(venue);
       const seconds = (now - challengeStart) / 1000;
-      const playTime = score >= 0 ? 1.55 + score * 1.51 : check.checked ? 4 : (now - start) / 1000;
+      const playTime = score >= 0 ? 1.55 + score * 1.51 : check.checked ? 4 : dt;
       perform(canvas!, cue, check.checked ? 0 : now / 1000, playTime, cast);
       if (!challenge.hidden) {
         const label =
@@ -261,10 +278,10 @@ function openHarbor(ctx: UiContext) {
               : (now / 1000) % 9,
         a,
         football,
-        index === 2 ? present().find((b) => b.id !== a?.id) : undefined,
+        index === 2 || venue === 'beach' ? present().find((b) => b.id !== a?.id) : undefined,
         zooChoice,
       );
-      if (venue === 'beach') beach.draw(canvas!, now, check.checked);
+      if (venue === 'beach' && !live) beach.draw(canvas!, now, check.checked);
     }
     battle.draw(canvas!, now);
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
@@ -344,7 +361,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, allowVisit } = cityMap(dialog, visit, ctx, check);
+  let { map, buttons, dispose, occupants, visitAt, allowVisit } = cityMap(dialog, visit, ctx, check);
   // Resolve the current button at selection time, including after switching maps.
   const districts: [string, string][] = [
     [
@@ -464,7 +481,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, allowVisit } = cityMap(
+      ({ map, buttons, dispose, occupants, visitAt, allowVisit } = cityMap(
         dialog,
         visit,
         ctx,

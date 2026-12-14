@@ -1,12 +1,13 @@
 # Changelog
 
 ## Não lançado
+- Quando a cidade está aberta, agentes livres alternam destinos e atividades sem esperar por um clique. Na praia, passam pelo quiosque, nadam e ajudam numa cena fictícia de intervenção. Os avisos permanecem na abertura dos locais adultos.
 - O visitante controlado pelo mouse ganhou uma seta turquesa e o editor de aparência dos agentes. Nome e aparência ficam neste navegador. A sede ganhou janelas em relevo e um novo terraço.
 - O cemitério ganhou um jardim de velas ao sul e a masmorra ganhou um pátio com dois altares. Os visitantes percorrem os caminhos até o portão mesmo se mudarem de destino.
 - Cada nova casa abre o interior do bairro. A escala de quem atende no quiosque acompanha a dos visitantes. O zoológico deixa a curva dos ônibus livre.
 - Novos letreiros com tipografia ajustada à fachada e símbolos próprios para lojas, serviços e espaços culturais.
 - O helicóptero do hospital busca pessoas na montanha e na praia. A serra ganhou novas encostas e o aeroporto tem veículos de serviço e iluminação.
-- A praia tem um novo quiosque, banhistas e uma cena opcional de intervenção contra assédio para maiores de 18 anos.
+- A praia tem um novo quiosque, banhistas e uma cena de intervenção contra assédio para maiores de 18 anos.
 - O zoológico ganhou uma área de visita a oeste e o parque ganhou uma trilha ao norte. Quinze casas novas estão ligadas às calçadas dos dois bairros.
 - Cinco linhas de ônibus atendem 31 paradas. Os túneis do trem ganharam entradas em perspectiva.
 - A abertura mostra uma única cidade ao entardecer, com trem e janelas iluminadas. O medidor Aura continua na tela enquanto o mapa inicial é preparado.
@@ -65,7 +66,7 @@
 - Cidade portuária ampliada com circuito viário a leste, novas travessias e praça maior. Jardins integrados ao terreno e agentes com escala proporcional ao mapa durante o zoom.
 - Agentes ociosos podem dividir bancos, conversar, esperar no ponto e seguir viagem de ônibus, táxi, Uber ou Bolt simulados. Use Seguir e Transporte para escolher um passeio.
 - Praia, zoológico, bosque, aeroporto e quadras ampliados. Vôlei em dupla, visita aos animais, café na fogueira e embarque com os personagens do escritório.
-- Ilha dos bilionários e rua das drogas com cena fictícia opcional para adultos. Novas verificações de caminhos e da orla.
+- Ilha dos bilionários e rua das drogas com cena fictícia para adultos. Novas verificações de caminhos e da orla.
 - Novos telhados, jardins ampliados, fazenda, zoológico, capela, grama, barcos e praia. Praça com pingue-pongue e programas de TV reaproveitam as animações do escritório.
 - Praia ampliada, com passarela pela lateral e vôlei em dupla para agentes ociosos.
 - Novo distrito leste com aeroporto, base militar, trailers, Bairro de Ferro e Rua da prostituição. Aviso 18+ antes dos espaços adultos e orientações sobre consentimento.

@@ -1,4 +1,5 @@
-import { beachBar, beachLife } from './beach';
+import { beachAt } from './idle';
+import { beachBar, beachLife, beachAction } from './beach';
 import { pixelClip } from './pixel';
 import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
 import { speaker } from './conversation';
@@ -561,6 +562,36 @@ export function outdoorsScene(
     prop('parasol', 215, 136);
     prop('parasol', 355, 133);
     beachLife(c, t, size);
+    if (a && elapsed >= 6 && Number.isFinite(elapsed)) {
+      const phase = beachAt(elapsed, a.seed);
+      const age = phase.elapsed;
+      const progress = Math.min(1, age / 3);
+      if (phase.action === 'juice') {
+        actor(99 + 190 * progress, 138 - 41 * progress, progress < 1 ? 'walk' : 'drink', progress < 1 ? 'right' : 'up');
+      } else if (phase.action === 'swim') {
+        const wade = Math.min(1, age / 2, (7 - age) / 2);
+        const x = 289 - 77 * wade + Math.sin(age * 2) * wade * 13;
+        const y = 97 + wade * 105;
+        c.save();
+        if (wade > 0.8) {
+          c.beginPath();
+          c.rect(0, 0, 384, y - 10 * (size?.[1] ?? 1));
+          c.clip();
+        }
+        actor(x, y, 'walk', age > 5 ? 'up' : 'down');
+        c.restore();
+        if (wade > 0.8) r(x - 9, y - 10 * (size?.[1] ?? 1), 18, 1, '#defdfa');
+      } else {
+        const f = phase.action === 'incident' ? progress : 1;
+        actor(289 - 22 * f, 97 + 58 * f, f < 1 ? 'walk' : 'raise_hand', f < 1 ? 'down' : 'left');
+      }
+      if (partner) {
+        const f = Math.min(1, (elapsed - 6) / 3);
+        actor(141 + 66 * f, 49 + 51 * f, f < 1 ? 'walk' : 'stand', 'right', partner);
+      }
+      if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size, true);
+      return;
+    }
     // Two full volleys. Keep the second player's appearance and scale when a colleague joins.
     const beat = active ? (elapsed / 1.25) % 2 : 0;
     const flight = 1 - Math.abs(1 - beat);

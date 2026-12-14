@@ -1,3 +1,5 @@
+import { nextAddress, sceneAt, beachAt } from './idle';
+import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
@@ -780,8 +782,18 @@ export function cityMap(
   const nextBench = () => nextSeat++;
   const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach'];
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
-  // Never send an idle colleague to an adult situation without an explicit visit.
-  const destinations = Object.entries(lots).filter(([id]) => !['redstreet', 'cabaret', 'vice'].includes(id));
+  const destinations = Object.keys(lots).filter(site => site !== 'tower');
+  const catalog = repertoire();
+  const memory = new Map<string, Set<string>>();
+  const visitorsAt = new Map<string, string>();
+  function visitAt(site: string, id: string) {
+    const match = playing.get(site);
+    if (match && (match.id === id || match.partner === id))
+      return { age: clock - match.start, duration: activityDuration(site) };
+    const w = crowd.get(id);
+    if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting)))
+      return { age: clock - w.entered, duration: w.pause - w.entered };
+  }
   // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
   const unqueued = classic ? neighbors.map(([id]) => id) : [];
@@ -1253,6 +1265,8 @@ export function cityMap(
     for (const [site, game] of playing) if (canJoin(site, game, clock)) busy.delete(site);
     queueEntrances([...crowd.values(), ...people.values()], busy, unqueued, queued);
     const claimed = new Set<string>();
+    const booked = new Set(busy);
+    for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (
         activities.some((site) => {
@@ -1361,16 +1375,13 @@ export function cityMap(
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
         const index = agents.findIndex((a) => a.id === id);
-        const first = index >= 0 && !classic && p.visits === 0;
+        const seen = memory.get(id) ?? new Set<string>();
+        const first = index >= 0 && !classic && p.visits === 0 && !seen.size;
         const pair =
           first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < agents.length);
         const outing = pair
           ? pairedOutings[Math.floor(index / 2)]
           : ['garden', 'cafe', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];
-        const choices = index < 0 ? neighbors : destinations;
-        const [target, [x, y]] = first
-          ? ([outing, lots[outing]] as const)
-          : choices[((p.seed + Math.floor(clock * 3)) >>> 0) % choices.length];
         if (!classic && index >= 0 && p.visits % 3 === 2) {
           const j = planRide(p.x, p.y, services[((p.seed >>> 0) + p.rides) % services.length], p.seed + p.rides++);
           rides.passengers.set(id, j);
@@ -1379,6 +1390,15 @@ export function cityMap(
           p.visits++;
           p.pause = clock;
         } else {
+          const target = index < 0
+            ? neighbors[((p.seed + Math.floor(clock * 3)) >>> 0) % neighbors.length][0]
+            : first && (pair || !booked.has(outing)) ? outing : nextAddress(destinations, seen, booked, Math.random);
+          const [x, y] = lots[target];
+          if (index >= 0) {
+            seen.add(target);
+            memory.set(id, seen);
+            booked.add(target);
+          }
           p.visits++;
           p.route = directions(p.x, p.y, x, y);
           p.destination = p.route.length && target !== 'tower' ? target : '';
@@ -1543,9 +1563,11 @@ export function cityMap(
     }
     // Publish one marker per building after all arrivals and exits, including
     // when an interior is open. Never overwrite the badge once per occupant.
+    visitorsAt.clear();
     const occupants = new Map<string, string[]>();
     const outside = new Map<string, string>();
     for (const [id, w] of crowd) {
+      if (w.outside && staysOutside(w.outside) && !w.exiting) visitorsAt.set(w.outside, id);
       if (w.outside) outside.set(w.outside, idle.get(id)!.name);
       if (!w.inside || clock - w.entered < 0.4) continue;
       const group = occupants.get(w.inside);
@@ -1559,6 +1581,16 @@ export function cityMap(
       const name = group && idle.get(group[0])!.name;
       const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
       marker(b, 'visitor', badge);
+      const actor = match?.id ?? group?.[0] ?? visitorsAt.get(site);
+      const visit = actor && visitAt(site, actor);
+      let action: string | undefined;
+      if (visit) {
+        const cues = catalog.filter(cue => cue[0] === site);
+        action = cues[sceneAt(visit.age, cues.length, visit.duration).index]?.[4];
+        if (site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
+        if (site === 'zoo') action = 'habitat-' + sceneAt(visit.age, 4, visit.duration).index;
+      }
+      marker(b, 'scene', action);
       marker(b, 'occupants', group && JSON.stringify(group));
       marker(b, 'outside', match ? idle.get(match.id)?.name : outside.get(site));
       marker(b, 'companion', match?.partner ? idle.get(match.partner)?.name : undefined);
@@ -1643,6 +1675,7 @@ export function cityMap(
       )
         outings.append(new Option(name, 'visit/' + site));
     },
+    visitAt,
     occupants(site: string) {
       const ids = new Set<string>();
       const match = playing.get(site);

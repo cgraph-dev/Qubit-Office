@@ -10,6 +10,7 @@ export function beachVisit(
   controls.className = 'town-cues';
   controls.hidden = true;
   foot.append(controls);
+  let automatic = false;
   let current: BeachAction = 'rest',
     start = 0;
   const choose = (action: BeachAction) => {
@@ -53,6 +54,7 @@ export function beachVisit(
     return current === 'incident' || current === 'staff' || current === 'intervene';
   }
   function message() {
+    if (automatic && current === 'swim') return tr('Nadar');
     switch (current) {
       case 'juice':
         return tr('O bar serve suco de abacaxi com limão.');
@@ -75,18 +77,30 @@ export function beachVisit(
     }
   }
   return {
+    follow(action?: BeachAction) {
+      if (action) {
+        automatic = true;
+        controls.hidden = true;
+        current = action;
+      } else if (automatic) {
+        automatic = false;
+        controls.hidden = false;
+        choose('rest');
+      }
+    },
     show() {
       controls.hidden = false;
       choose('rest');
     },
     hide() {
+      automatic = false;
       controls.hidden = true;
       current = 'rest';
     },
     awareness,
     message,
     tap(x: number, y: number) {
-      if (awareness()) return true;
+      if (automatic || awareness()) return true;
       if (x > 225 && x < 360 && y < 103) juice.click();
       else if (y > 175) swim.click();
       else return false;

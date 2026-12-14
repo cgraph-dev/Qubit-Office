@@ -228,9 +228,9 @@ function shouting(c: C, x: number, y: number, t: number) {
   }
 }
 
-// Only drawn in the local activity view. The cast is fictional and independent
+// The cast of the awareness scene is fictional and independent
 // of agent presence, even if an agent joins or leaves during the vignette.
-export function beachAction(c: C, action: BeachAction, t: number, elapsed: number) {
+export function beachAction(c: C, action: BeachAction, t: number, elapsed: number, size?: readonly [number, number], live = false) {
   if (action === 'rest') return;
   if (action === 'swim') {
     swimmer(c, elapsed, 188, 206, '#ad74fa');
@@ -238,7 +238,7 @@ export function beachAction(c: C, action: BeachAction, t: number, elapsed: numbe
   }
   if (action === 'juice') {
     const walk = Math.min(1, elapsed / 1.8);
-    resident(c, 107, 197 + walk * 93, 97, walk < 1 ? 'right' : 'up', walk < 1 ? 'walk' : 'stand', t, 'f');
+    if (!live) resident(c, 107, 197 + walk * 93, 97, walk < 1 ? 'right' : 'up', walk < 1 ? 'walk' : 'stand', t, 'f');
     if (walk === 1) drink(c, 302, 54 + Math.round(21 * Math.min(1, elapsed - 1.8)));
     return;
   }
@@ -257,11 +257,13 @@ export function beachAction(c: C, action: BeachAction, t: number, elapsed: numbe
         incident ? 'stand' : 'walk',
         t,
         'm',
+        size,
       );
       if (incident) shouting(c, px + 9, 116, t);
     }
   }
   if (incident) {
+    if (!size) {
     // Cutaway to the prison overlooking the beach. The red call marks
     // represent the unwanted chanting without repeating it in text or audio.
     r(9, 6, 90, 50, ink);
@@ -275,13 +277,14 @@ export function beachAction(c: C, action: BeachAction, t: number, elapsed: numbe
       r(x - 1, 45, 33, 3, cream);
       shouting(c, x + 21, 31, t);
     }
+    }
     for (const x of [221, 344]) {
       r(x - 2, 130, 6, 11, ink);
       r(x, 131, 2, 5, cream);
       r(x, 138, 2, 2, cream);
     }
   } else {
-    resident(c, 189, 267, 155, 'left', 'stand', t, 'f');
-    if (action === 'staff') resident(c, 406, 301, 141, 'right', 'stand', t, 'f');
+    if (!live) resident(c, 189, 267, 155, 'left', 'stand', t, 'f');
+    if (action === 'staff') resident(c, 406, 301, 141, 'right', 'stand', t, 'f', size);
   }
 }

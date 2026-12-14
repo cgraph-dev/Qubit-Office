@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
     p.setDefaultTimeout(7500);
     await pin.click();
     await editor.waitFor();
-    assert.ok(await editor.locator('[role=radiogroup]').count() >= 7);
+    assert.ok((await editor.locator('[role=radiogroup]').count()) >= 7);
     await editor.locator('input').fill('Rin');
     const swatch = editor.locator('.ui-char__swatch[aria-checked=false]').first();
     const color = await swatch.getAttribute('aria-label');
@@ -23,13 +23,21 @@ const assert = require('node:assert/strict');
     await p.reload();
     await pin.click();
     assert.equal(await editor.locator('input').inputValue(), 'Rin');
-    assert.equal(await editor.locator('.ui-char__swatch[aria-checked=true]').first().getAttribute('aria-label'),color);
+    assert.equal(
+      await editor.locator('.ui-char__swatch[aria-checked=true]').first().getAttribute('aria-label'),
+      color,
+    );
     await editor.locator('input').fill('Discard');
     await p.keyboard.press('Escape');
-    await editor.waitFor({state:'detached'});
+    await editor.waitFor({ state: 'detached' });
     assert.ok(await pin.isVisible());
     assert.match(await pin.getAttribute('aria-label'), /^Rin/);
     assert.deepEqual(errors, []);
     console.log('Visitor appearance, name, persistence and Escape passed');
-  } finally { await b.close(); }
-})().catch(err => {console.error(err); process.exitCode = 1;});
+  } finally {
+    await b.close();
+  }
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
