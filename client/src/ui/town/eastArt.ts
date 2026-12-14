@@ -1,3 +1,4 @@
+import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { windowBay } from './materials';
 import { eastLots, yardCart } from './eastLots';
 import { worker } from './dispatch';
@@ -886,13 +887,14 @@ function motion(c: C, id: string, t: number) {
   }
 }
 
-export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0) {
+export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit) {
   const { art: [width, height], door: doorway } = eastLots[id];
   let sprite = walls.get(id);
   if (!sprite) {
     sprite = document.createElement('canvas');
     sprite.width = width * 3;
     sprite.height = height * 3;
+    beginWindows(sprite, id);
     const g = sprite.getContext('2d')!;
     g.scale(3, 3);
     if (id === 'base' || id === 'vice') {
@@ -927,6 +929,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.save();
   c.translate(x - w / 2, y - h);
   c.scale(w / width, h / height);
+  paintWindows(c, sprite, 0, 0, width, height, t, night, visitor);
   c.drawImage(sprite, 0, 0, width, height);
   motion(c, id, t);
   if (open > 0) {

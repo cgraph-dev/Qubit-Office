@@ -1,0 +1,88 @@
+// Exercise the actual canvas renderers with fixed time and isolated demo occupants.
+// Set CITY_SHEET to a path prefix for day/night contact sheets for human review.
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { writeFileSync } = require('node:fs');
+const { buildSync } = require('esbuild');
+const renderer = buildSync({
+  stdin: {
+    resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
+    contents: `
+import {frontage} from './frontage';
+import {lots} from './harbor';
+import {isEast,eastArt} from './eastArt';
+import {facadeHeight,groundPitch} from './projection';
+
+const doors=Object.fromEntries(Object.entries(lots).map(([id,d])=>[id,d.map(x=>x/2)]));
+const outdoors=new Set('square garden park beach forest farm zoo cemetery court football pingpong marina pool cave dungeon'.split(' '));
+const sites=Object.keys(lots).filter(k=>!outdoors.has(k));
+const frame=document.createElement('canvas'), c=frame.getContext('2d',{willReadFrequently:true});
+frame.width=400;frame.height=300;
+const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
+sheet.width=frame.width*5;sheet.height=Math.ceil(sites.length/5)*frame.height;
+
+window.inspectFacades=(night,save)=>{
+  const failures=[];
+  for(const [i,id] of sites.entries()){
+    const [x,y,w,raw]=doors[id],east=isEast(id),h=east?raw:facadeHeight(id,doors);
+    const layer=east?null:frontage(id,x,y,w,h);
+    const scale=Math.min(188/w,124/h);
+    function paint(seed,elapsed=2.5) {
+      const visitor=seed?{agent:{id:'demo',seed},elapsed}:undefined;
+      c.save();
+      c.fillStyle=night?'#263346':'#8fa68c';c.fillRect(0,0,400,300);
+      c.translate(200,265);c.scale(scale,scale*groundPitch);c.translate(-x*2,-y*2);
+      if(east) {
+        c.scale(2,2);
+        eastArt(c,id,x,y,w,h,4,0,night,visitor);
+      } else layer.paint(c,4,new Map(),night,-1,visitor?new Map([[id,visitor]]):undefined);
+      c.restore();
+      return new Uint32Array(c.getImageData(0,0,400,300).data.buffer);
+    }
+    const empty=paint(0), occupied=paint(42);
+    if(save) {
+      const u=i%5*400,v=Math.floor(i/5)*300;
+      g.drawImage(frame,u,v);g.fillStyle=night?'#ffdeaa':'#162436';
+      g.font='bold 14px monospace';g.fillText(id,u+172,v+287);
+    }
+    const other=paint(79),closed=paint(42,6),recalled=paint(0);
+    let motion=0, identity=0, stale=0;
+    for(let n=0;n<empty.length;n++) {
+      if(empty[n]!==occupied[n]) motion++;
+      if(other[n]!==occupied[n]) identity++;
+      if(empty[n]!==closed[n] || empty[n]!==recalled[n]) stale++;
+    }
+    if(!motion || !identity || stale) failures.push({id,motion,identity,stale});
+  }
+  return {count:sites.length,failures,sheet:save?sheet.toDataURL():null};
+}
+`,
+  },
+  write: false,
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+}).outputFiles[0].text;
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const p = await b.newPage();
+    await p.evaluate(renderer);
+    for (const light of ['day', 'night']) {
+      const { count, failures, sheet } = await p.evaluate(
+        ([night, save]) => window.inspectFacades(night, save),
+        [Number(light === 'night'), !!process.env.CITY_SHEET],
+      );
+      if (sheet)
+        writeFileSync(
+          process.env.CITY_SHEET + '-' + light + '.png',
+          Buffer.from(sheet.split(',')[1], 'base64'),
+        );
+      console.log(light, count, failures);
+      assert.deepEqual(failures, []);
+    }
+  } finally {
+    await b.close();
+  }
+})();

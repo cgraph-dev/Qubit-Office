@@ -1,3 +1,4 @@
+import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { lanterns, roofLife } from './regional';
 import { meteor } from './incidents';
 import { streetLife } from './streetLife';
@@ -9,7 +10,8 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   x?: number;
   y: number;
-  paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number) => void;
+  paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number,
+    visitors?: ReadonlyMap<string, WindowVisit>) => void;
 };
 
 // Authored coordinates are half world units. Cache each silhouette separately so
@@ -31,6 +33,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     g.scale(w / 122, h / 65);
     facade(g, id, 2);
   } else {
+    beginWindows(sprite, id);
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
     });
@@ -83,7 +86,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
-    paint(c, t, openings, night = 0, drill = -1) {
+    paint(c, t, openings, night = 0, drill = -1, visitors) {
       const m = c.getTransform();
       if (
         left * m.a + m.e > c.canvas.width ||
@@ -97,6 +100,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);
+      paintWindows(c, sprite, left - x, top - y, width, height, t, night, visitors?.get(id));
       c.drawImage(sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);

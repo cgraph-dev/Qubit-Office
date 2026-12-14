@@ -1,3 +1,4 @@
+import { cutPane } from './windows';
 type C = CanvasRenderingContext2D;
 // Draw courses in the local coordinates of either the street study or city facade.
 export function masonry(c: C, x: number, y: number, w: number, h: number, unit: number) {
@@ -166,9 +167,9 @@ export function roofDeck(c: C, id: string) {
       }
       bar(x+1,y+8,11,1,trim);
     }
-    if(id==='cabaret'||id==='alley'||id==='studio'){
-      const left = id==='cabaret'?29:id==='studio'?63:8;
-      const right=id==='cabaret'?71:id==='studio'?90:62;
+    if (id === 'cabaret' || id === 'alley') {
+      const left = id === 'cabaret' ? 29 : 8;
+      const right = id === 'cabaret' ? 71 : 62;
       bar(left,6,right-left,10,'#202036');
       for(let y=7;y<16;y+=2)bar(left+1,y,right-left-2,0.65,'#846276');
     }
@@ -229,6 +230,7 @@ export function windowBay(c: C, x: number, y: number, w: number, h: number, lit 
   }
   r(2, 7, 26, 2, ink);
   r(3, 8, 24, 1, lit ? '#bd7354' : '#539094');
+  cutPane(c, 4, 9, 22, 15, lit);
   panel(surround ? -3 : -1, 29, surround ? 36 : 32, 5, cream);
   c.restore();
 }

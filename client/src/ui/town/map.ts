@@ -1,3 +1,4 @@
+import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
 import { iconButton } from '../dom';
 import { arrivalSlots, freeArrival } from './arrivals';
@@ -1121,6 +1122,19 @@ export function cityMap(
     }
     const ambient = cityAmbient(ctx.prefs.daylight);
     const openings = new Map<string, number>();
+    const visitors = new Map<string, WindowVisit>();
+    if (draw && !classic && !quiet.checked) {
+      // Only a current idle visitor, after entry and before the exit sprite
+      // reappears. Work recalls remove them from crowd before this pass.
+      for (const [id, p] of crowd) {
+        const agent = idle.get(id);
+        const elapsed = clock - p.entered - 0.4;
+        if (agent && p.inside && !p.route.length && elapsed > 0 && elapsed < 5.8 &&
+            p.pause - clock > 0.4 && !visitors.has(p.inside)) {
+          visitors.set(p.inside, { agent, elapsed });
+        }
+      }
+    }
     for (const p of [...people.values(), ...crowd.values()]) {
       const door = p.inside;
       if (!door || p.route.length) continue;
@@ -1152,7 +1166,7 @@ export function cityMap(
             oy + (layer.y - 100) * groundY > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings, ambient.night, drill);
+        layer.paint(c, clock, openings, ambient.night, drill, visitors);
       }
     }
     const captions: {

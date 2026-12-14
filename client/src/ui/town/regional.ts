@@ -315,15 +315,15 @@ export function neighbourhood(c: C, id: string) {
     if (id === 'cinema') {
       // A low copper half dome above the reel, clear of the marquee.
       for (let j = 0; j < 17; j++) {
-        const half = Math.floor(Math.sqrt(1 - ((16 - j) / 16) ** 2) * 31);
+        const half = Math.floor(Math.sqrt(1 - ((16 - j) / 16) ** 2) * 23);
         bar(50 - half, 1 + j, half * 2, 1.15, ink);
         if (half < 2) continue;
         bar(51 - half, 1 + j, 2 * half - 2, 1.15, '#a4504a');
         bar(51 - half, 1 + j, half, 1.15, '#db8156');
         for (const f of [-0.75, -0.43, 0, 0.43, 0.75]) bar(50 + half * f, 1 + j, 1, 1.3, '#ffe397');
       }
-      bar(16, 17, 68, 3, '#82454d');
-      bar(16, 17, 68, 1, '#ffc978');
+      bar(26, 17, 48, 3, '#82454d');
+      bar(26, 17, 48, 1, '#ffc978');
     }
     if (id === 'alley') {
       // An open shade pergola casts alternating strips across the terrace.

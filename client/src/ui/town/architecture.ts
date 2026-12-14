@@ -1,3 +1,4 @@
+import { cutPane } from './windows';
 import { neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
 import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
@@ -265,6 +266,7 @@ export function building(
         for (let j = y + 4; j < 91; j += 6) {
           r(i, j, 4, 5, ink);
           r(i, j, 3.5, 4, (i + j) % 13 < 2 ? gold : '#55b5dd');
+          if (x === 38 && j < 60) cutPane(c, i, j, 3.5, 4, (i + j) % 13 < 2, true);
           r(i, j, 3.5, 1, '#bddff6');
         }
       for (const dx of [x, x + w - 2]) r(dx, y, 1.5, 96 - y, gold);

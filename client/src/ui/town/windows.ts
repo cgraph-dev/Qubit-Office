@@ -1,0 +1,163 @@
+import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
+import type { AgentInfo } from '../../../../shared/types';
+
+type C = CanvasRenderingContext2D;
+type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean };
+type Windows = { phase: number; panes: Pane[]; lookout?: Pane | null };
+export type WindowVisit = { agent: AgentInfo; elapsed: number };
+
+const facades = new WeakMap<HTMLCanvasElement, Windows>();
+
+// Only the street sprites have a dynamic backing. Other consumers of windowBay
+// (including the street study and thumbnails) retain their complete static glass.
+export function beginWindows(sprite: HTMLCanvasElement, id: string) {
+  let phase = 0;
+  for (const ch of id) phase = (31 * phase + ch.charCodeAt(0)) % 997;
+  facades.set(sprite, { phase: phase / 100, panes: [] });
+}
+
+// Record apertures in backing pixels so nested scales, inset walls and the
+// eastern courtyards use exactly the same transform as the painted mullions.
+export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: boolean, small = false) {
+  const facade = facades.get(c.canvas);
+  if (!facade) return;
+  const m = c.getTransform();
+  if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
+  facade.panes.push({ x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small });
+  c.clearRect(x, y, w, h);
+}
+
+// A balcony, pediment or marquee can cover glass added by the base design.
+// Sample the finished alpha mask once, on the first visit, never per frame.
+function lookout(sprite: HTMLCanvasElement, windows: Windows) {
+  if (windows.lookout !== undefined) return windows.lookout;
+  const panes = windows.panes.filter((p) => !p.small);
+  if (!panes.length) return null;
+  const probe = document.createElement('canvas');
+  probe.width = 5;
+  probe.height = 5 * panes.length;
+  const ctx = probe.getContext('2d')!;
+  panes.forEach(({ x, y, w, h }, i) => ctx.drawImage(sprite, x, y, w, h, 0, i * 5, 5, 5));
+  const mask = ctx.getImageData(0, 0, 5, probe.height).data;
+  let best = 0;
+  windows.lookout = null;
+  panes.forEach((pane, i) => {
+    let clear = 0;
+    for (let j = 0; j < 25; j++) if (mask[(i * 25 + j) * 4 + 3] < 120) clear++;
+    // The face must be clear at the centre, as well as over most of the opening.
+    const centreAlpha = mask[(i * 25 + 12) * 4 + 3];
+    if (clear < 14 || centreAlpha > 120) return;
+    const score = Math.min(pane.w, pane.h) * clear * clear;
+    if (score > best) {
+      best = score;
+      windows.lookout = pane;
+    }
+  });
+  return windows.lookout;
+}
+
+function wave(c: C, pane: Pane, visitor: WindowVisit, ratio: number) {
+  const { agent, elapsed } = visitor;
+  const { x, y, w, h } = pane;
+  const pose = elapsed > 0.6 && elapsed < 5.1 ? 'raise_hand' : 'stand';
+  const s = characterSprite({
+    appearance: appearanceFromSeed(agent.seed, {
+      look: agent.look,
+      parts: agent.parts,
+      sub: agent.kind === 'sub',
+    }),
+    pose,
+    dir: 'down',
+    seated: false,
+    frame: Math.floor((elapsed * 1000) / poseFrameDuration(pose)),
+  });
+  const scale = Math.min(w / 22, h / (19 * ratio));
+  const enter = Math.max(0, Math.min(1, elapsed * 2, (5.8 - elapsed) * 2));
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(
+    s.canvas,
+    x + w / 2 - s.ax * scale,
+    y + h * (1 - enter) - scale * ratio,
+    s.canvas.width * scale,
+    s.canvas.height * scale * ratio,
+  );
+  c.restore();
+}
+
+export function paintWindows(
+  c: C,
+  sprite: HTMLCanvasElement,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+  t: number,
+  night: number,
+  visit?: WindowVisit,
+) {
+  const windows = facades.get(sprite);
+  if (!windows?.panes.length) return;
+  c.save();
+  c.translate(left, top);
+  c.scale(width / sprite.width, height / sprite.height);
+  const m = c.getTransform();
+  const active = visit && visit.elapsed < 5.8 ? lookout(sprite, windows) : null;
+  let phase = windows.phase;
+  for (const pane of windows.panes) {
+    const { x, y, w, h, warm, small } = pane;
+    phase += 2.39996;
+    // Approach behind the glass, reach for the sash, lift, wave, lower and leave.
+    const actor = pane === active ? visit : undefined;
+    const reach = actor
+      ? Math.max(0, Math.min(1, (actor.elapsed - 0.65) / 0.85, (5.1 - actor.elapsed) / 0.85))
+      : 0;
+    const opening = reach * reach * (3 - 2 * reach);
+    const sun = Math.sin(t * 0.36 + phase);
+    const brightness = actor
+      ? 1
+      : Math.max(0, Math.min(1, 0.5 + 6 * (sun + (warm ? 0.74 : -0.95) + night * 0.65)));
+    const lit = brightness > 0.5;
+    if (brightness < 1) {
+      c.fillStyle = night > 0.4 ? '#324a70' : '#82b8d2';
+      c.fillRect(x - 0.7, y - 0.7, w + 1.4, h + 1.4);
+    }
+    if (brightness > 0) {
+      const alpha = c.globalAlpha;
+      c.globalAlpha = alpha * brightness;
+      c.fillStyle = night > 0.4 ? '#ffb859' : '#ffda89';
+      c.fillRect(x - 0.7, y - 0.7, w + 1.4, h + 1.4);
+      c.globalAlpha = alpha;
+    }
+    if (small || Math.min(m.a * w, m.d * h) < 4) continue;
+    c.fillStyle = lit ? '#a45636' : '#314566';
+    c.fillRect(x, y, w, h * 0.18);
+    c.fillStyle = '#28153055';
+    c.fillRect(x, y, w * 0.1, h);
+    if (actor) {
+      c.fillStyle = '#673e45';
+      c.fillRect(x, y, w, h);
+      c.fillStyle = '#ffcb74';
+      c.fillRect(x + w * 0.12, y + h * 0.17, w * 0.76, h * 0.83);
+      wave(c, pane, actor, m.a / m.d);
+    }
+    const sash = h * (1 - opening);
+    if (sash > 0) {
+      if (actor) {
+        c.fillStyle = '#c1eaff44';
+        c.fillRect(x, y, w, sash);
+      }
+      c.fillStyle = lit ? '#fff1b1' : '#c8eeff';
+      c.fillRect(x + w * (0.2 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
+      c.fillRect(x + w * (0.69 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
+      c.fillStyle = '#28304b';
+      c.fillRect(x + 0.455 * w, y, w * 0.09, sash);
+      const rail = Math.min(sash, h * 0.1);
+      c.fillRect(x, y + sash - rail, w, rail);
+    }
+  }
+  c.restore();
+}
