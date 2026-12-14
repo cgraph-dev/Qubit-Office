@@ -13,7 +13,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | B5 P06 I2 I3 | `map.ts` `wayfinder.ts` | Check search, narrow screens, keyboard return, agent portraits and follow across doors. |
 | C1 P03 | `frontage.ts` `map.ts` | Compare reachable object cues with pointer and keyboard hit bounds at each scale. |
 | D1 D2 D5 | `outings.ts` `performances.ts` `conversation.ts` | Match schedules to availability, check pose transitions, invitation and greeting responses. |
-| D4 R15 R16 | `parcels.ts` `companions.ts` | Trace delivery and receipt, then check relationship updates on shared completion. |
+| D4 | `parcels.ts` `companions.ts` | Trace delivery and receipt, then check relationship updates on shared completion. |
 | P04 C2 N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Finish room traversal and two-person meeting flow across distinct floor plans. |
 | C3 K01 | `desks.ts` `skyline.ts` | Check project filtering and agent selection against real Office rooms. |
 
@@ -29,14 +29,13 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | F4 K09 | `rescue.ts` `serviceBay.ts` | Connect patient arrival, staff areas and ward scenes. |
 | F5 K05 K06 K07 K08 | `performances.ts` `interior.ts` | Check stage and studio cues, museum fossil gallery and separate learning spaces. |
 | F6 K12 K13 | `desks.ts` `parcels.ts` | Compare finance, technology and logistics fixtures and work handoffs. |
-| G1 G2 K16 R26 | `sports.ts` `match.ts` | Check possession, scoring, rebounds, spectator alignment and pool clipping. |
-| G3 K19 R18 | `zoo.ts` `zooPath.ts` `sightings.ts` | Walk keeper and visitor paths, check feeding, photos and journal entries. |
+| G1 G2 K16 | `sports.ts` `match.ts` | Check possession, scoring, rebounds, spectator alignment and pool clipping. |
+| G3 K19 | `zoo.ts` `zooPath.ts` `sightings.ts` | Walk keeper and visitor paths, check feeding, photos and journal entries. |
 | G4 K17 | `highlands.ts` `horticulture.ts` | Connect orchard and farm poses to paths and check the waterfall source. |
-| G5 K18 R25 | `waterfront.ts` `beach.ts` `fishing.ts` | Compare tide, shore access and quiet fishing feedback. |
+| G5 K18 | `waterfront.ts` `beach.ts` `fishing.ts` | Compare tide, shore access and quiet fishing feedback. |
 | H1 H2 K20 | `yardBreak.ts` `venueLife.ts` | Trace dusk path, cemetery garden and castle stair reveal. |
-| H3 H4 K21 R20 R21 | `vaultGallery.ts` `vaultRoute.ts` | Trace puzzle, checkpoint and retreat paths from each chamber. |
-| H5 R19 R22 | `sanctuary.ts` `guardianTurns.ts` | Check fantasy locations, second-phase cues and phoenix unlock. |
-| R23 R24 | `relics.ts` | Check saved stack migration, cosmetic preview and cancellation. |
+| H3 H4 K21 | `vaultGallery.ts` `vaultRoute.ts` | Trace puzzle, checkpoint and retreat paths from each chamber. |
+| H5 | `sanctuary.ts` `guardianTurns.ts` | Check fantasy locations, second-phase cues and phoenix unlock. |
 | L01 L02 | `interior.ts` `regional.ts` | Review Christmas placement in Office first, then hotel, shops, homes and plaza. |
 
 ## Streets, transport and presentation

@@ -24,22 +24,13 @@ The owner requested one setup and verification pass when each workstream is impl
 | C2 / C4 / P05 · partial | f156b36 keeps active visitors on their routes when the main map closes. They finish their stop before returning to HQ. Reopening while they return reuses the street and camera. Classic mode, reduced motion and HQ street preview still use direct disposal. | Observe closing and reopening during a match, ride and café visit. Observe a real recall while the street is hidden. Check the last return releases the hidden map, camera handler and frame loop. |
 | C5 / D2 / D3 / R13 · partial | 3881e7a adds a second timed remark on 40 courtyard routes, different seated prop routines, synchronized habitat actions at four zoo stops and a shared café toast. | Review each pose and translation, interrupt the toast, compare map and close-up, check the solo case and check occlusion. |
 | D1 · partial | 798ba2d adds session-local pause and individual HQ pins under Map settings. Live and demo have separate choices. | Check settings across returns and mode switches. Time-of-day schedules, interests and resident identification remain open. |
-| R15 | One idle courier uses the pedestrian network to pick up coffee at the market, deliver to the café and return a receipt. Map settings show the current step, follow shortcut and local completion count. | Observe all three gate exits, a recall, a manual redirect, a busy gate and an unreachable destination. |
 | City bubbles | Timed activity and speech above visitors on the map and in venue scenes. Follow takes priority, and dialogue stays local to the scene. | Review speech turns, moving actors, crowded names, map edges, zoom, languages, bubble settings and recall during a visit. |
-| R16 | Completed paired outings build local ties. Eligible friends can reserve both sides of an empty bench and chat. Relationships last for the open city session. | Check busy and disconnected guests, redirects, repeat visits, inaccessible benches and simultaneous invitations. |
-| R18 | Map settings journal with the three wildlife silhouettes, habitat shortcut and first sighting by local city time | Check offscreen, overview, playback, reduced motion, reload, unavailable storage and separate demo records. |
-| R19 | After both guardian chests the city visitor gains a code-drawn phoenix with a perch, lift, wing beats and landing. | Check player visibility on benches, movement, still mode, demo separation and reload. |
-| R20–R21 | A 32-second idle expedition crosses two linked rooms before the arena. The spring or crypt connects to a bridge or geode gallery through a seeded east or west door. The visitor collects the chest, returns past the lanterns and retraces both rooms. Map rewards exclude the approach time. | Run the linked-door and return cases. Inspect all room variants, transitions, interrupted visits, hidden rooms, quiet mode and the single chest award on re-entry. |
-| R22 | Half-health changes guardian colors, sparks, damage and translated phase text. Heavy attacks have a guard cue. | Compare both timelines while watching and while another room is open. |
-| R11, R23–R24 | Restored the missing gem award in the visit model. One claim per eligible chest, versioned local stacks, temporary fallback, separate demo progress and a blue plume preview with explicit confirmation. | Check recall before pickup, reopening a room, replay, invalid saves, disabled storage, cross-tab updates and cancel/confirm. |
-| R25 | Beach and marina fishing use four species and two simulated high tides, 03–09 and 15–21. Reduced motion uses a held pose. | Check both tide changes, catch and release, and still poses on both waterfront stages. |
-| R26 | Basketball and football share a timed two-on-two match across the map and court view. Gold and blue alternate four possessions, pass, shoot, recover misses, and score at opposite ends. Local players fill empty slots. The 18-second game leads to a six-second bench break and eight seconds in the locker room. | Run match and arrival cases. Check both goals and rims, score changes, late joins, hidden-map timing, close-up re-entry, dialogue, solo recall and bench clearance. Outcomes are choreographed, with no free-form interception AI. |
 | R27 | Pedestrian calls drive curb signals. Ambient cars queue before occupied exits, yield at the civic bend and can take the eastern distributor. Walking agents check scheduled vehicles before entering. | Observe queues in both directions, a crowded civic bend, simultaneous arrivals at the eastern merge, signals at different zoom levels and a slow crossing near a departing bus. Timetabled services keep their existing routes. |
 | Airport | Alternate a runway pass with a curved taxi to stand 02, seven-second stop, stairs and departure. The western shuttle stays on the apron. | Review both maps across the full service cycle, including wing clearance and the return to runway speed. |
 
 ## December 14 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 75 of 200 boxes checked and 125 open. The numbered requirements account for 22 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 37.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 86 of 200 boxes checked and 114 open. The numbered requirements account for 33 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 43% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -73,6 +64,14 @@ Follow the build order below. Capture a live return to work during the scheduled
 **Courtyards and recall.** Seven eastern facades share the threshold coordinates used for arrivals and departures. Both seats on every listed harbor and transit bench were reserved in a test. The browser crowd run had 38 idle candidates. Four assigned visitors reached the technology entrance after 20, 37, 53 and 69 seconds. Across 910 sampled frame intervals during zoom, the median was 16.7 ms and the 95th percentile was 33.4 ms. `node scripts/check-city-recall.cjs` checked a simulated return to work from a temporary trailer park room. `CITY_LIVE=1 node scripts/check-city-recall.cjs` observed three distinct visitors over 145 seconds. None began work inside a venue. Leave the live interruption check open.
 
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
+
+### Outing evidence · December 14
+
+These checks cover the numbered mechanics. Full city visual, integration, performance and live-provider checks remain in P, K and J. The local browser fixture in 72453a9 bundles the town modules into a disposable Chromium context. It does not open a real Office session.
+
+- `node scripts/check-city-outings.cjs` passed using CHROMIUM_PATH set to the installed Playwright headless shell. R15 (4984429) traversed the market, café and receipt route on the harbor network, including cancellation, blocked access and a second courier. R16 (518627e) checked reciprocal ties, preferred invitations, exclusions and no self-invite.
+- R18 (c436468, 72453a9) checked offscreen and overview exclusions, silhouette change, first time, habitat journal and isolation without storage. R19, R23 and R24 (d9c6f08, 72453a9) checked one award per token, both unlocks, flight and perch frames, still mode, preview, cancel, confirmation, demo switching, cross-tab change and clear. R25 (c436468) exercised all four tide transitions at both locations, four species and still catch poses.
+- `node_modules/.bin/vitest run client/src/ui/town/{vaultRoute,encounter,activities,match}.test.ts` passed 29 tests across four files. R20–R22 (906c4c2, d9c6f08) covered the linked galleries, chest, lantern route, retreat and second phase. The Chromium fixture drew all layout combinations and checked phase text on re-entry. R23 also covered corrupt saves. R26 (ec2570e) covered both ends of each court, possession, passes, rebounds, clock continuity, score and player release.
 
 ## Current priority
 
@@ -389,18 +388,18 @@ December 13. Keep all game state local and separate from credentials, task queue
 - [x] R12 Give moves and loot distinct optional sounds. Keep sounds off by default and suppress motion in quiet mode.
 - [ ] R13 Connect each exterior threshold to an interior spawn and carry the same route through multi-room interiors. Test interrupted visits.
 - [ ] R14 Reserve tables, seats and shelves per visitor. Release reservations on disconnect or return to work.
-- [ ] R15 Add a neighborhood quest journal. Start with a parcel pickup, delivery and return path.
-- [ ] R16 Add friendships from completed shared activities and let companions invite each other.
+- [x] R15 Add a neighborhood quest journal. Start with a parcel pickup, delivery and return path.
+- [x] R16 Add friendships from completed shared activities and let companions invite each other.
 - [x] R17 Assign habitats to foxes, owls and river otters. Use dawn, daylight and night schedules. Firefly Woods uses the city clock. Chromium captures at 06, 13 and 22 showed each animal. The route test samples 900 frames.
-- [ ] R18 Track creature sightings with district, time and a silhouette until discovery.
-- [ ] R19 Unlock a phoenix companion after both bosses. Animate perching, takeoff and landing.
-- [ ] R20 Make dungeon rooms from connected templates. Check every exit, chest and return route by seed.
-- [ ] R21 Add checkpoint lanterns and a safe retreat from every boss room.
-- [ ] R22 Add a second boss phase with clear visual and text cues at half health.
-- [ ] R23 Build a local inventory with stack counts, versioned saves and recovery from invalid saves.
-- [ ] R24 Trade gems for cosmetic gear. Show a preview and require confirmation. Never touch real balances.
-- [ ] R25 Add fishing spots with species by tide and a reduced-motion catch option.
-- [ ] R26 Add passing, possession, rebounds and team scoring on courts. Test both ends of each pitch.
+- [x] R18 Track creature sightings with district, time and a silhouette until discovery.
+- [x] R19 Unlock a phoenix companion after both bosses. Animate perching, takeoff and landing.
+- [x] R20 Make dungeon rooms from connected templates. Check every exit, chest and return route by seed.
+- [x] R21 Add checkpoint lanterns and a safe retreat from every boss room.
+- [x] R22 Add a second boss phase with clear visual and text cues at half health.
+- [x] R23 Build a local inventory with stack counts, versioned saves and recovery from invalid saves.
+- [x] R24 Trade gems for cosmetic gear. Show a preview and require confirmation. Never touch real balances.
+- [x] R25 Add fishing spots with species by tide and a reduced-motion catch option.
+- [x] R26 Add passing, possession, rebounds and team scoring on courts. Test both ends of each pitch.
 - [ ] R27 Route vehicles through signals with yielding, queue spacing, occupied crossings and detours. Clearance from buildings alone cannot establish safe traffic behavior.
 
 The project district uses the existing project grouping, commit sizes and session windows. Selecting a project applies the actual office room filter. It remains a separate scene accessible from the city header. The landmark sheet guides the code-drawn facades. Verify close-up scale, placement and fallback separately before signing off M1–M6.
