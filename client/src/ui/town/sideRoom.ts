@@ -62,6 +62,310 @@ export function sideRoom(act: string, stage: Stage) {
     for (let j = 0; j < 5; j++) r(x + 3, y + 4 + j * 5, w - 6, 1, '#6fded633');
   }
   switch (act) {
+    case 'groceries': {
+      prop('fridge', 41, 67);
+      prop('counter_sink', 98, 65);
+      prop('microwave', 146, 60);
+      for (let j = 0; j < 7; j++) {
+        const x = 246 + 15 * j;
+        box(x, 65 - j * 8, 16, 56, wood);
+        r(x, 65 - j * 8, 16, 3, paper);
+        line(x, 65 - j * 8, x, 36 - j * 5, ink, 2);
+      }
+      line(246, 36, 336, 6, wood, 4);
+      counter(132, 94, 120);
+      box(195, 83, 34, 14, ink);
+      disc(212, 84, 7, red);
+      const x = 78 + 72 * a,
+        y = 177 - 41 * a;
+      person(0, x, y, walking ? 'walk' : 'use', 'right');
+      box(x + 9, y - 23, 17, 20, wood);
+      r(x + 10, y - 21, 15, 4, gold);
+      const q = progress(0.05, 0.5);
+      disc(x + 17 + 45 * q, y - 25 - 27 * q - 22 * Math.sin(q * Math.PI), 5, red);
+      for (let j = 0; j < 3; j++)
+        disc(209 + 6 * Math.sin(t + j), 79 - ((t * 10 + j * 6) % 20), 2, '#fff7ddaa');
+      person(1, 280, 182 - 41 * a, walking ? 'walk' : 'talk', 'left');
+      break;
+    }
+    case 'laundry':
+    case 'yardSale': {
+      const roof = act === 'laundry';
+      r(0, 0, 384, 100, roof ? '#93cee1' : '#629363');
+      if (roof) {
+        for (let i = 0; i < 14; i++) {
+          const y = 21 + ((i * 29) % 40);
+          box(i * 29, y, 31, 86, '#52778a');
+          for (let j = y + 5; j < 96; j += 12) r(i * 29 + 6, j, 14, 4, paper);
+        }
+        for (let i = 0; i < 375; i += 14) r(i, 77, 4, 36, ink);
+        r(0, 77, 384, 5, paper);
+        line(12, 18, 368, 18, ink, 2);
+        for (let i = 0; i < 7; i++) {
+          const x = 27 + i * 49;
+          c.save();
+          c.translate(x, 18);
+          c.rotate(0.12 * Math.sin(t * 2 + i));
+          box(0, 0, 27, 32, colors[i % 5]);
+          r(3, -2, 3, 6, wood);
+          r(21, -2, 3, 6, wood);
+          c.restore();
+        }
+        for (const x of [36, 199, 342]) prop('plant_tall', x, 143);
+        box(68, 119, 24, 15, red);
+        file(72, 119 - 14 * beat);
+        for (let j = 0; j < 5; j++) if (active) disc(180 + j * 4, 107 + ((j * 4 + t * 26) % 19), 2, aqua);
+        person(0, 125 + 35 * beat, 194 - 55 * a, walking ? 'walk' : 'use', 'right');
+        person(1, 272, 194 - 50 * a, walking ? 'walk' : 'raise_hand', 'left');
+      } else {
+        for (let i = 3; i < 384; i += 11) box(i, 2, 9, 25, paper);
+        for (const x of [22, 110]) line(x, 20, x, 93, ink, 4);
+        line(20, 18, 112, 18, red, 6);
+        const u = 27 * Math.sin(t * 2),
+          v = 74 - 8 * Math.abs(u / 27);
+        for (const x of [53, 78]) line(x, 21, x + u, v, ink, 2);
+        box(50 + u, v, 31, 6, gold);
+        line(274, 78, 274, 24, ink, 6);
+        line(274, 24, 301, 24, gold, 9);
+        line(301, 24, 353, 83, red, 10);
+        person(2, 298 + 53 * ((t * 0.38) % 1), 27 + 55 * ((t * 0.38) % 1), 'stand', 'right');
+        counter(133, 76, 115);
+        box(145 + 54 * p, 57, 31, 20, ink);
+        disc(153 + 54 * p, 67, 6, gold);
+        for (let i = 0; i < 4; i++) r(163 + 54 * p + i * 2, 64, 1, 7, paper);
+        prop('bench', 55, 165);
+        prop('plant_tall', 323, 172);
+        pair('talk', 'use', 'none', 31, 141);
+      }
+      break;
+    }
+    case 'checkout': {
+      rack(33);
+      rack(263);
+      for (const i of [0, 1]) {
+        const x = 45 + 177 * i;
+        counter(x, 89, 116);
+        display(x + 5, 62, 31, 24);
+        r(x + 11, 70, 19, 3, aqua);
+        box(x + 41, 86, 73, 11, ink);
+        const q = progress(i * 0.18, 0.73);
+        for (let j = 0; j < 3; j++) {
+          const f = Math.min(1, Math.max(0, 3 * q - j));
+          disc(x + 45 + 54 * f, 82 - 10 * Math.sin(f * Math.PI), 5, colors[j]);
+        }
+        box(x + 87, 79, 25, 22, wood);
+        r(x + 89, 82, 21, 5, gold);
+        person(i, x + 65, 198 - a * 49, walking ? 'walk' : 'use', 'up');
+      }
+      break;
+    }
+    case 'haircut': {
+      for (const x of [54, 162, 270]) {
+        box(x, 8, 60, 74, wood);
+        box(x + 4, 12, 52, 64, '#94c9d5');
+        line(x + 10, 52, x + 37, 19, paper, 3);
+        counter(x - 6, 80, 72);
+        prop('armchair', x + 30, 155);
+      }
+      for (let i = 0; i < 9; i++) r(18, 13 + 7 * i, 12, 7, colors[i % 3]);
+      person(0, 192, 194 - 46 * a, walking ? 'walk' : 'stand');
+      person(1, 260 - 42 * a, 190 - 46 * a, walking ? 'walk' : 'use', 'left');
+      if (active)
+        for (const d of [-1, 1]) line(212, 119 + d * 3, 198, 119 - d * (3 + 3 * Math.sin(t * 15)), paper, 2);
+      break;
+    }
+    case 'truck': {
+      for (const x of [78, 245, 323]) {
+        disc(x, 110, 18, ink);
+        disc(x, 110, 9, paper);
+      }
+      box(39, 12, 245, 94, '#209886');
+      box(284, 55, 62, 49, gold);
+      box(289, 59, 46, 22, '#47617e');
+      box(81, 22, 170, 57, ink);
+      person(2, 165, 73, 'use');
+      for (let j = 0; j < 14; j++) box(73 + j * 13, 15, 14, 14, j % 2 ? paper : red);
+      counter(77, 75, 179);
+      box(147 + 60 * p, 69, 32, 6, paper);
+      disc(162 + 60 * p, 67, 7, gold);
+      pair('use', 'talk', 'none', 30, 136);
+      break;
+    }
+    case 'rinse': {
+      box(74, 5, 236, 117, ink);
+      const car = carSprite('taxi', 0, false, 0);
+      c.drawImage(car.canvas, 115, 51, 154, 77);
+      for (const d of [-1, 1]) {
+        const x = 192 + d * (93 - 44 * beat);
+        box(x - 12, 16, 24, 104, aqua);
+        for (let j = 0; j < 12; j++) r(x - 14 + 3 * Math.sin(t * 8 + j), 20 + j * 8, 27, 4, paper);
+        for (let j = 0; j < 13; j++)
+          if (active) disc(x + 18 * Math.sin(t + j), 24 + ((t * 46 + j * 17) % 90), 3, '#cfffffbb');
+      }
+      pair('use', 'raise_hand', 'none', 79, 162);
+      break;
+    }
+    case 'railLoad': {
+      for (const x of [18, 346]) box(x, 6, 19, 108, gold);
+      box(14, 4, 356, 12, gold);
+      for (let j = 0; j < 20; j++) r(18 + j * 18, 7, 9, 6, ink);
+      for (let i = 0; i < 384; i += 15) r(i, 98, 8, 24, wood);
+      for (const y of [100, 116]) r(0, y, 384, 4, ink);
+      const x = 67 + 191 * progress(0.1, 0.45),
+        y = 33 + 36 * progress(0.56, 0.25);
+      for (const d of [0, 27]) line(x + d, 15, x + d, y, ink, 2);
+      box(x - 5, 13, 38, 10, red);
+      box(x - 3, y, 33, 26, wood);
+      line(x, y, x + 27, y + 24, gold, 2);
+      for (const u of [57, 221]) {
+        for (const v of [u + 11, u + 74]) disc(v, 98, 8, ink);
+        box(u, 79, 86, 17, '#4384b6');
+        r(u + 3, 84, 80, 3, paper);
+      }
+      pair('raise_hand', 'talk', 'none', 65, 155);
+      break;
+    }
+    case 'recycle': {
+      display(36, 8, 312, 51);
+      for (let i = 0; i < 9; i++) {
+        const color = p > (i + 1) / 11 ? gold : '#544871',
+          x = 55 + i * 33;
+        line(x, 36, x + 33, 36, color, 2);
+        disc(x, 36, 9, color);
+        if (p > (i + 1) / 11) disc(x, 36, 4, paper);
+      }
+      for (const i of [0, 1]) {
+        const y = 76 + i * 23;
+        box(37, y, 277, 14, i ? aqua : '#89b25e');
+        for (let j = 0; j < 9; j++) box(39 + ((j * 29 + 201 * p) % 265), y - 4, 9, 13, i ? '#c5ceda' : wood);
+      }
+      box(307, 65, 41, 54, ink);
+      disc(328, 92, 14, gold);
+      for (let j = 0; j < 3; j++)
+        line(328, 92, 328 + 12 * Math.sin(t * 5 + j * 2.094), 92 + 12 * Math.cos(t * 5 + j * 2.094), ink, 3);
+      pair('use', 'raise_hand', 'none', 55, 160);
+      break;
+    }
+    case 'skate':
+    case 'tennis':
+    case 'training':
+    case 'bowling': {
+      const bowl = act === 'bowling',
+        ice = act === 'skate',
+        gym = act === 'training';
+      for (const x of [48, 336]) prop('bench', x, 62);
+      person(2, 48, 62, active && p > 0.6 ? 'cheer' : 'stand');
+      if (gym) {
+        for (let i = 0; i < 7; i++) {
+          const x = 79 + i * 32;
+          box(x, 7, 30, 62, '#52668c');
+          r(x + 6, 16, 18, 3, paper);
+          r(x + 4, 42, 3, 7, gold);
+        }
+        prop('water_cooler', 336, 136);
+        for (const i of [0, 1]) {
+          const x = 133 + i * 118,
+            y = 190 - 52 * a;
+          person(i, x, y, walking ? 'walk' : 'raise_hand');
+          const h = 115 - 27 * Math.abs(Math.sin(p * Math.PI * 3));
+          line(x - 39, h, x + 39, h, paper, 3);
+          for (const d of [-1, 1]) box(x + 30 * d - 5, h - 13, 10, 26, ink);
+        }
+      } else if (bowl) {
+        for (let i = 0; i < 9; i++) box(99 + i * 21, 23, 21, 128, i % 2 ? wood : '#b9754a');
+        for (const x of [88, 289]) box(x, 23, 10, 128, ink);
+        const q = progress(0.09, 0.62);
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j <= i; j++) {
+            const d = j - i / 2,
+              f = progress(0.67 + 0.04 * i, 0.12);
+            const x = 192 + d * (19 + 27 * f),
+              y = 63 - i * 12 - 13 * f;
+            disc(x, y, 5, paper);
+            line(x, y, x + 7 * f, y - 9 + 8 * f, paper, 4);
+            disc(x + 5 * f, y - 6 + 5 * f, 2, red);
+          }
+        person(0, 177, 200 - 36 * a, walking ? 'walk' : p > 0.8 ? 'cheer' : 'use', 'up');
+        disc(189 + 3 * q, 147 - 99 * q, 8, aqua);
+        person(1, 317, 178 - 62 * a, walking ? 'walk' : 'cheer', 'left');
+      } else {
+        box(35, 68, 314, 102, ice ? '#97dce6' : '#439677');
+        for (const y of [76, 161]) r(46, y, 292, 2, paper);
+        for (const x of [46, 337]) r(x, 76, 2, 85, paper);
+        if (!ice) {
+          line(192, 71, 192, 166, paper, 3);
+          for (let j = 0; j < 12; j++) r(187, 76 + j * 7, 11, 2, ink);
+        }
+        const f = (4 * p) % 2,
+          q = f < 1 ? f : 2 - f;
+        for (const i of [0, 1]) {
+          const d = i ? 1 : -1;
+          const x = 192 + d * (ice ? 112 * Math.cos(p * 6.28) : 105),
+            y = 192 - a * (64 + (ice ? 29 * d * Math.sin(p * 6.28) : 0));
+          if (ice) line(x, y, x - 13 * d, y + 3, paper, 2);
+          person(i, x, y, walking || ice ? 'walk' : 'use', i ? 'left' : 'right');
+          if (!ice) {
+            line(x, y - 14, x - 17 * d, y - 24, wood, 3);
+            disc(x - 17 * d, y - 24, 6, ink);
+            disc(x - 17 * d, y - 24, 4, paper);
+          }
+        }
+        if (active && !ice) disc(104 + 176 * q, 104 - 39 * Math.sin(q * Math.PI), 4, gold);
+      }
+      break;
+    }
+    case 'bellhop': {
+      const car = carSprite('taxi', 0, false, 0);
+      c.drawImage(car.canvas, 5, 71, 112, 56);
+      box(225, 7, 92, 93, gold);
+      box(231, 13, 80, 86, ink);
+      const gap = 34 * beat;
+      for (const x of [231, 271 + gap]) box(x, 14, 40 - gap, 83, '#77819b');
+      prop('plant_tall', 351, 97);
+      const x = 113 + 139 * a,
+        y = 168 - 56 * a;
+      person(0, x, y, walking ? 'walk' : 'raise_hand', 'right');
+      box(x + 11, y - 20, 20, 19, wood);
+      r(x + 17, y - 20, 5, 18, aqua);
+      disc(x + 17, y, 3, ink);
+      person(1, x - 40, y + 21, walking ? 'walk' : 'talk', 'right');
+      break;
+    }
+    case 'planning': {
+      prop('sofa', 62, 77);
+      prop('floor_lamp', 107, 62);
+      box(132, 9, 119, 57, paper);
+      for (let i = 0; i < 9; i++) box(140 + (i % 3) * 36, 16 + Math.floor(i / 3) * 14, 27, 10, colors[i % 4]);
+      prop('plant_tall', 331, 73);
+      prop('armchair', 287, 62);
+      for (const x of [136, 248]) prop('armchair', x, 131);
+      counter(160, 105, 64);
+      file(166 + 29 * p, 99);
+      pair('read', 'talk', 'none', 56, 129);
+      break;
+    }
+    case 'cleanup': {
+      prop('fridge', 38, 64);
+      prop('counter_sink', 99, 62);
+      prop('counter', 160, 66);
+      box(258, 2, 120, 92, ink);
+      prop('counter_sink', 329, 65);
+      box(257, 14, 21, 88, wood);
+      box(344, 14, 34, 88, wood);
+      for (const x of [44, 165]) {
+        prop('sofa', x + 32, 135);
+        counter(x, 130, 69);
+        for (let j = 0; j < 8; j++)
+          for (let k = 0; k < 3; k++) r(x + 3 + 8 * j, 130 + k * 4, 8, 4, (j + k) % 2 ? red : paper);
+      }
+      const q = progress(0.1, 0.7);
+      person(0, 139 - 20 * q, 203 - 50 * a - 54 * q, walking || active ? 'walk' : 'stand', 'left');
+      disc(124 - 20 * q, 184 - 50 * a - 54 * q, 9, paper);
+      person(1, 315, 198 - 108 * a, walking ? 'walk' : 'use', 'up');
+      if (active)
+        for (let j = 0; j < 6; j++) disc(316 + Math.sin(j) * 7, 60 + ((t * 22 + j * 4) % 18), 2, aqua);
+      break;
+    }
     case 'fossils': {
       // Two mirrored cases flank a low central mount. The tour stays below the bones.
       box(107, 4, 170, 54, '#358295');
@@ -562,7 +866,7 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
             );
         prop('plant_tall', x + 36, 165);
       }
-      pair('use', 'talk', 'none', 33, 110);
+      pair('use', 'talk', 'none', 114, 147);
       counter(95, 109, 194);
       if (act === 'groomer') {
         const u = 192 + beat * 5;
@@ -574,6 +878,7 @@ function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, dis
         }
         r(u - 10 + beat * 10, 80, 18, 4, red);
         box(152, 175, 79, 20, aqua);
+        if (active) disc(150 + 40 * progress(0.25, 0.42), 96 - 12 * beat, 4, wood);
       } else if (act === 'mailroom') {
         for (let j = 0; j < 3; j++) box(99 + j * 64, 154, 58, 29, colors[j]);
         file(108 + 128 * progress(0, 0.65), 104 + 52 * progress(0.65, 0.25));

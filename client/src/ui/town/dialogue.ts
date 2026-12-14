@@ -3,6 +3,22 @@ import { tr } from '../../../../shared/i18n';
 
 // Dialogue belongs to the local scene, never to the session transcript.
 const lines: Record<string, () => [string, string]> = {
+  'homes.groceries': () => [tr('Trouxe os tomates?'), tr('Já vão para a sopa.')],
+  'suburb.yardSale': () => [tr('Quanto pelo rádio?'), tr('Para o vizinho, é de graça.')],
+  'homes.laundry': () => [tr('Chegou carta?'), tr('Um cartão da praia!')],
+  'market.checkout': () => [tr('Ovos por cima?'), tr('Isso, longe das latas.')],
+  'market.haircut': () => [tr('Acima da sobrancelha?'), tr('Só as pontas.')],
+  'market.truck': () => [tr('Com molho picante?'), tr('Só uma gota!')],
+  'depot.rinse': () => [tr('Falta o para-brisa.'), tr('Agora brilha!')],
+  'port.railLoad': () => [tr('Vagão azul pronto?'), tr('Pode baixar a caixa.')],
+  'tech.recycle': () => [tr('O metal vai para onde?'), tr('Na esteira azul.')],
+  'arcade.bowling': () => [tr('Mira no meio?'), tr('Um pouco à esquerda.')],
+  'park.tennis': () => [tr('Saque longo?'), tr('Vou devolver de voleio.')],
+  'park.skate': () => [tr('Mais uma volta?'), tr('Agora de costas!')],
+  'pool.training': () => [tr('Conta as repetições?'), tr('Última, devagar.')],
+  'hotel.bellhop': () => [tr('Qual é a sua mala?'), tr('A da fita azul.')],
+  'hotel.planning': () => [tr('Onde fica a reunião?'), tr('Na suíte junto ao terraço.')],
+  'restaurant.cleanup': () => [tr('Eu tiro os pratos.'), tr('Vou lavar as mãos.')],
   'school.fossils': () => [tr('Quantas costelas?'), tr('Conte a partir da cauda.')],
   'school.nursery': () => [tr('Mais um bloco?'), tr('Depois vamos guardar.')],
   'school.stacks': () => [tr('Leio o próximo capítulo?'), tr('Faça a voz do dragão!')],

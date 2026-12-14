@@ -2,10 +2,10 @@ import { it, expect } from 'vitest';
 import { repertoire } from './repertoire';
 import { landmarks } from './map';
 import { timeline, timing } from './performances';
-it('assigns 123 local routines to 48 destinations outside HQ', () => {
+it('assigns 139 local routines to 48 destinations outside HQ', () => {
   const cues = repertoire();
-  expect(cues).toHaveLength(123);
-  expect(new Set(cues.map((c) => c[5])).size).toBe(123);
+  expect(cues).toHaveLength(139);
+  expect(new Set(cues.map((c) => c[5])).size).toBe(139);
   expect(new Set(cues.map((c) => c[0]))).toEqual(
     new Set(
       landmarks()

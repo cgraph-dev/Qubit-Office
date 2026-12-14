@@ -69,7 +69,7 @@ const bundle = buildSync({
     );
     console.log(result.frames, 'frames,', result.items, 'two-person exchanges');
     assert.equal(result.items, 26);
-    assert.equal(result.frames, 123 * 97);
+    assert.equal(result.frames, 139 * 97);
   } finally {
     await browser.close();
   }

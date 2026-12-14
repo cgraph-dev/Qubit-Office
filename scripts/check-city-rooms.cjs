@@ -59,7 +59,7 @@ const assert = require('node:assert/strict');
       assert.deepEqual(errors, [], id + ': ' + errors.join(', '));
     }
     console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
-    assert.equal(cues, 123);
+    assert.equal(cues, 139);
     await menu.selectOption('tower');
     await p.locator('.ui-agent').first().click();
     const practice = p.locator('.office-practice');
