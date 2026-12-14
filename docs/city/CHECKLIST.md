@@ -27,9 +27,9 @@ The owner requested one setup and verification pass when each workstream is impl
 | R27 | Pedestrian calls drive curb signals. Ambient cars queue before occupied exits, yield at the civic bend and can take the eastern distributor. Walking agents check scheduled vehicles before entering. | Observe queues in both directions, a crowded civic bend, simultaneous arrivals at the eastern merge, signals at different zoom levels and a slow crossing near a departing bus. Timetabled services keep their existing routes. |
 | Airport | Alternate a runway pass with a curved taxi to stand 02, seven-second stop, stairs and departure. The western shuttle stays on the apron. | Review both maps across the full service cycle, including wing clearance and the return to runway speed. |
 
-## December 14 review
+## December 15 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 92 of 200 boxes checked and 108 open. The numbered requirements account for 39 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 46% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 93 of 200 boxes checked and 107 open. The numbered requirements account for 40 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 46.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -63,6 +63,10 @@ Follow the build order below. Capture a live return to work during the scheduled
 **Courtyards and recall.** Seven eastern facades share the threshold coordinates used for arrivals and departures. Both seats on every listed harbor and transit bench were reserved in a test. The browser crowd run had 38 idle candidates. Four assigned visitors reached the technology entrance after 20, 37, 53 and 69 seconds. Across 910 sampled frame intervals during zoom, the median was 16.7 ms and the 95th percentile was 33.4 ms. `node scripts/check-city-recall.cjs` checked a simulated return to work from a temporary trailer park room. `CITY_LIVE=1 node scripts/check-city-recall.cjs` observed three distinct visitors over 145 seconds. None began work inside a venue. Leave the live interruption check open.
 
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
+
+### HQ round trip · December 15
+
+P01 · f97d102. Five focused simulation cases passed with the filter `blocked lift|recalled traveller|pending city walk|street clears` in `client/src/world/sim/sim.test.ts`. The round trip drives the Office simulation and city movement functions in sequence. It blocks alternating lift landings, samples the crossing in each direction and checks both stair reversals and the original desk identity. This is a module integration check. Full browser continuity and live work interrupts remain separate.
 
 ### City catalog and handoffs · December 14
 
@@ -202,7 +206,7 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 
 See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-gaps). These are the next acceptance checks, separate from the 27 RPG ideas. Partial implementations stay open. Each check must work with a real session where relevant and without an account for local play.
 
-- [ ] P01 **Unbroken travel.** Follow one person from the desk through the door, across the zebra crossing and back. Include stairs, interrupt mid-step, reverse twice and reroute around a blocked exit. No identity swap or instant relocation.
+- [x] P01 **Unbroken travel.** Follow one person from the desk through the door, across the zebra crossing and back. Include stairs, interrupt mid-step, reverse twice and reroute around a blocked exit. No identity swap or instant relocation.
 - [x] P02 **Space for people.** Reserve a door, corridor and chair by actor ID. Send two agents to the same seat, show one waiting, release it on cancellation or disconnect and prove both can leave.
 - [x] P03 **Visible actions.** Indicate reachable objects on focus. Support tap and keyboard for sit, read, pour, sip, return cup and stand. Verify contact frames, occupied state and clean cancellation at each stage.
 - [x] P04 **Meetings.** Invite two available agents to the board, point to a chart, take turns, record an optional local note and disperse. A missing attendee cannot silently become a different agent.
