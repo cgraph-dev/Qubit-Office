@@ -7,13 +7,13 @@ Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 
 | Plan | Checked | Still open |
 | --- | --- | --- |
 | [Regions](REGIONS.md) | 6 of 7 | Finish special venues, private paths, concurrent use and longer traffic traces |
-| [Business](BUSINESS.md) | 2 of 12 | W3–W12 cover durable operations beyond the local rooms |
+| [Business](BUSINESS.md) | 3 of 12 | W4–W12 cover durable operations beyond the local rooms |
 | [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
 | [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
 
 Next, check competing visitors and redirects at the remaining yards, a live return to work, then the remaining street elevations and room layouts. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
 
-**Business workspaces (W3, partial).** Local server storage and City Hall editing landed in 0dcca25 and 9d1ed86. Five focused server checks passed. After building, run `node scripts/check-city-companies.cjs` with Chromium and Playwright Core available. The isolated test checks independent plans, note copying, restart, backup, conflicting edits and layout. The Mission control browser check also passed. Account separation remains open. See [Business workspaces](BUSINESS.md#business-workspaces-on-this-computer).
+**Business workspaces (W3).** Local server storage and editing landed in 0dcca25 and 9d1ed86. Account separation and the shared area landed in 3695e5d and e23819a. Six focused tests passed, including separation of reads and writes, logout, restart and simultaneous edits. With the built app, Chromium and Playwright Core, `node scripts/check-city-companies.cjs` checked identical business labels in two accounts, explicit note copying, export and restore, layout and conflicts. `node scripts/check-city-mission.cjs` checked the existing board. [Account scope and backup instructions](BUSINESS.md#business-workspaces-on-this-computer) explain what stays shared. Team permissions and worker assignment remain separate work.
 
 **City Hall and exterior follow-up.** The client build, type checks, 4,037 translations per locale and 85 focused tests in 20 files passed. In seeded Chromium, `node scripts/check-city-mission.cjs` covered 23 main sessions, nine department filters, a Cinema desk, a work plan, the matching light, narrow layout, Escape and agent details. Session totals and local notes leave W3–W12 open. Simulation is distinct from live spending.
 

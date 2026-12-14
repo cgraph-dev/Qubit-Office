@@ -24,12 +24,17 @@ The most urgent session determines the building light. Gold indicates a permissi
 
 ## Business workspaces on this computer
 
-Open **City Hall → Mission control → Businesses** from the live view on the server computer. Choose a business or create one. Enter a name, owner and workspace, then select at least one of the nine departments. Each department has its own plan. Save to persist the brief, goal and plans across restarts. Two businesses can use the same workspace name.
+Open **City Hall → Mission control → Businesses** from the live view on the server computer. Choose **Create local account** for plans that only that account can open through City Hall. Keep the password safe. There is no password reset. To work on existing shared records, choose **Open shared area**. Anyone using the local Office server can view and edit that area.
+
+Choose a business or create one. Enter a name, owner and workspace, then select at least one of the nine departments. Each department has its own plan. Save to persist the brief, goal and plans across restarts. Two businesses can use the same workspace name.
 
 - To copy a room note, choose the business and department first. Select a note from that venue, compare it with the plan and review the proposed addition. Apply it to the draft, then save. The original room note stays in this browser.
 - If another tab saves first, export your draft before reloading. Compare it with the latest version before reapplying your edits.
 - **Export** downloads the current draft as JSON. **Restore a copy** opens a new draft. Saving assigns a new ID and leaves the original intact. The backup excludes live sessions and desk assignments.
-- Anyone using this local server can view and edit every business. The owner name is descriptive. Access from remote clients is denied. Keep sensitive material out until W3 has authenticated membership and account separation. Saving never starts tasks or spends money.
+- To bring an earlier business into your account, export it from the shared area, close the editor, sign in, restore the file and save. This makes an independent copy. The original remains shared. Export files are plain JSON.
+- **Sign out** or close the editor to end access in that tab. Sessions expire after eight hours or a server restart. If a session ends during editing, export your draft before signing back in.
+- Access follows the account that saved the record. Changing the business owner label has no effect on access. Server files remain accessible to the machine operator. Accounts separate business records only. Room notes belong to the browser, and other Office features retain their own access rules. Remote access to business records is disabled. Saving never starts tasks or spends money.
+
 
 ## Try it locally
 
@@ -49,7 +54,7 @@ The operator should be able to ask what happened, inspect the evidence, change t
 
 - [x] W1 Create local rooms at each type of venue, assign a session to a desk and show unavailable sessions without substituting a different agent.
 - [x] W2 Separate ideas, plans and reports. Prepare a message with an explicit review step. Show assigned sessions' live task progress.
-- [ ] W3 Give each business a durable server ID, named owner, workspace, access policy and editable departments. Migrate local notes with explicit destination and conflict preview. Verify account separation, export and restore.
+- [x] W3 Give each business a durable server ID, named owner, workspace, access policy and editable departments. Migrate local notes with explicit destination and conflict preview. Verify account separation, export and restore.
 - [ ] W4 Connect stable Qubit worker seats to rooms independently of temporary chat sessions. Show provider, model, supervisor, capabilities and budget. Keep other providers optional.
 - [ ] W5 Add a meeting thread. Invite named agents, capture attributed replies, decisions, dissent and open questions. Separate discussion from executable tasks. Attach sources and save a meeting summary.
 - [ ] W6 Convert an approved plan to a task board with owner, reviewer, dependencies, deadline, acceptance test and spend limit. Link the actual Office task ID and receipt. Keep already queued work unchanged.
