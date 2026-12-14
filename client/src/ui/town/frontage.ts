@@ -1,3 +1,5 @@
+import type { SeasonalTheme } from '../../world/api';
+import { holiday } from './holiday';
 import { lettering } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { lanterns, roofLife } from './regional';
@@ -12,7 +14,7 @@ export type StreetLayer = {
   x?: number;
   y: number;
   paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number,
-    visitors?: ReadonlyMap<string, WindowVisit>, zooAge?: number, fireLift?: number) => void;
+    visitors?: ReadonlyMap<string, WindowVisit>, zooAge?: number, theme?: SeasonalTheme, fireLift?: number) => void;
 };
 
 // Authored coordinates are half world units. Cache each silhouette separately so
@@ -88,7 +90,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
-    paint(c, t, openings, night = 0, drill = -1, visitors, _zooAge, fireLift) {
+    paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift) {
       const m = c.getTransform();
       if (
         left * m.a + m.e > c.canvas.width ||
@@ -128,6 +130,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
         c.restore();
       }
+      holiday(c, id, theme, t, w, h, visitors?.has(id));
       const open = openings.get(id) ?? 0;
       if (built && open > 0) {
         const half = w * sx * 0.18 * open,

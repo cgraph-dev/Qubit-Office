@@ -1,3 +1,4 @@
+import { seasonalThemeFor } from '../../world/api';
 import { councilBoard } from './council';
 import { canVisit } from './presence';
 import { outingControls } from './outings';
@@ -1410,6 +1411,7 @@ export function cityMap(
     visible.clear();
     activeFeet.clear();
     const ambient = cityAmbient(ctx.prefs.daylight);
+    const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
@@ -1539,7 +1541,7 @@ export function cityMap(
             oy + (layer.y - 100) * groundY > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, fireLift);
+        layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift);
       }
     }
     const captions: {

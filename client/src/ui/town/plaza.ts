@@ -1,3 +1,4 @@
+import { holiday } from './holiday';
 import type { StreetLayer } from './frontage';
 
 type C = CanvasRenderingContext2D;
@@ -74,7 +75,7 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
   return {
     x: x * 2,
     y: cy * 2,
-    paint(ctx, t) {
+    paint(ctx, t, _open, _night, _drill, _visitors, _age, theme = 'none') {
       ctx.save();
       ctx.translate(x * 2, cy * 2);
       for (let i = 0; i < 10; i++) {
@@ -94,6 +95,7 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
       ctx.fillRect(-11, -20, 22, 4);
       ctx.fillStyle = '#bffaff';
       for (let i = 0; i < 6; i++) ctx.fillRect(-5 + 2 * i, -25 - 5 * Math.sin(t * 5 + i), 2, 7);
+      holiday(ctx, 'square', theme, t, w, h);
       ctx.restore();
     },
   };
