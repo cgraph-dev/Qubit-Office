@@ -274,3 +274,21 @@ it('keeps both garden crossings open from curb to curb without a mountain detour
     }
   }
 });
+
+it('separates the plaza entrance, crossing and bench seats from the through walk', () => {
+  const row = bay.benches.filter(([x, y]) => y === 1200 && x >= 1152 && x <= 1336);
+  expect(row.length).toBe(5);
+  for (const [x] of row) {
+    expect(Math.abs(x - bay.lots.pingpong[0])).toBeGreaterThanOrEqual(24);
+    expect(Math.abs(x - 1232)).toBeGreaterThanOrEqual(24);
+    const path = bay.directions(x, 1200, 1232, 1264);
+    expect(path.slice(0, 2)).toEqual([x, 1208]);
+    expect(path.slice(-2)).toEqual([1232, 1264]);
+  }
+  for (const [from, to] of [[1120, 1368], [1368, 1120]]) {
+    const path = bay.directions(from, 1200, to, 1200);
+    expect(path.slice(-2)).toEqual([to, 1200]);
+    for (let i = 0; i < path.length; i += 2)
+      if (path[i] > 1120 && path[i] < 1368) expect(path[i + 1]).toBe(1208);
+  }
+});

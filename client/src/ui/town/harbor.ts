@@ -91,8 +91,8 @@ export const benches = [
   [576, 584],
   [688, 584],
   [1152, 1200],
-  [1200, 1200],
-  [1248, 1200],
+  [1192, 1200],
+  [1256, 1200],
   [1296, 1200],
   [2560, 256],
   [2432, 832],
@@ -404,6 +404,14 @@ for (const [x, y] of quayStops) {
   street(x - 16, y, x - 16, y + 8, x + 16, y + 8, x + 16, y);
   street(x, y, x, y + 8);
   street(x - 4, y, x, y);
+}
+// Separate the plaza's spectator row from the promenade. Each seat has a
+// short spur, leaving the gate and the zebra crossing free for through walks.
+for (let x = 564; x <= 680; x += 4) network.set(x / 4, 600 / 4, BLOCKED);
+street(560, 600, 560, 604, 684, 604, 684, 600);
+street(608, 592, 608, 604);
+for (const [x, y] of benches) {
+  if (y === 1200 && x >= 1152 && x <= 1336) street(x / 2, 600, x / 2, 604);
 }
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);

@@ -1,6 +1,7 @@
 import type { AgentInfo } from '../../../../shared/types';
 import type { Activity } from './activities';
 import { speaker } from './conversation';
+import { rallyCourt } from './rallyCourt';
 import { rally } from './rally';
 import { outdoorsScene } from './outdoors';
 import { sports } from './sports';
@@ -40,13 +41,8 @@ export function paintActivity(
     c.beginPath();
     c.roundRect(-w / 2, -h / 2, w, h, 10);
     c.clip();
-    c.fillStyle = '#594b49';
-    c.fillRect(-w / 2, -h / 2, w, h);
-    for (let row = 0; row < h - 2; row += 8)
-      for (let col = 0; col < w - 2; col += 12) {
-        c.fillStyle = (row / 8 + col / 12) % 2 ? '#e1bd8c' : '#d9b686';
-        c.fillRect(col + 1 - w / 2, row + 1 - h / 2, Math.min(w - col - 1, 11.6), Math.min(h - row - 1, 7.6));
-      }
+    rallyCourt(c, w, h, clock);
+    c.imageSmoothingEnabled = false;
     c.scale(streetScale, streetScale / pitch);
     rally(c, clock * 1000, first, second, (id, u, v) =>
       activeFeet.set(id, {

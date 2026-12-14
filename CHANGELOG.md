@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A praça de pingue-pongue ganhou piso de terracota, mosaico verde, jardineiras e flâmulas ao vento. A entrada continua alinhada ao passeio da orla.
 - Nas entradas dos pátios, quem está saindo passa primeiro. Quando um agente e um morador chegam juntos, o agente tem preferência mesmo se o morador for desenhado antes.
 - Na praia e no pingue-pongue, a segunda pessoa tem tempo de chegar mesmo com o mapa em segundo plano. Na praia, cada colega tem seu lugar no balcão e seu caminho até a água.
 - Nas quadras e no pingue-pongue, o clique acompanha os jogadores. Quem fica mantém a posição quando o colega volta ao trabalho. Cada local alterna seus próprios bancos, com espaço para os dois nas arquibancadas.
