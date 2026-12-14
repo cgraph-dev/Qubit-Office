@@ -209,12 +209,19 @@ export function paintTrail(
       break;
     case 'mine':
     case 'flood':
-    case 'lake':
       for (const u of [54, 303]) {
         for (const d of [0, 20]) r(u + d, 0, 5, 136, '#c58150');
         for (let j = 0; j < 12; j++) r(u, j * 12, 24, 4, gold);
       }
       if (room === 'mine') for (const v of [151, 166]) r(0, v, 384, 4, ink);
+      break;
+    case 'lake':
+      r(0, 64, 384, 81, '#256a89');
+      for (let j = 0; j < 42; j++) r((j * 47 + t * 9) % 384, 70 + (j * 17) % 70, 18, 2, '#85daca88');
+      for (const u of [46, 294]) {
+        gem(u, 60, cyan, 3);
+        for (let j = 0; j < 9; j++) r(u - 9 + 3 * Math.sin(t * 3 + j), 79 + j * 6, 18, 3, '#77fff766');
+      }
       break;
     case 'mushroom':
       for (let i = 0; i < 7; i++) {
@@ -247,7 +254,11 @@ export function paintTrail(
           if (i) continue;
           line(183, 108 + y, 224, 70 + y, gold, 10);
           gem(226, 68 + y, cyan);
-        } else box(u, 33, 20, 28, i % 2 ? rose : gold);
+        } else {
+          box(u, 33, 20, 28, i % 2 ? rose : gold);
+          box(u, 108, 20, 22, '#9e6146');
+          gem(u + 10, 102, [gold, rose, cyan][i % 3]);
+        }
       }
       break;
     }
@@ -286,7 +297,7 @@ export function paintTrail(
     mark(i, u, v - 28);
     c.drawImage(s.canvas, u - s.ax, v - s.ay);
   }
-  visitor(actor, 0, x, 159);
+  visitor(actor, 0, x, room === 'mine' ? 147 : 159);
   if (friend)
     visitor(friend, 1, Math.round(p < 0.25 ? 448 * p : p < 0.64 ? 112 : 112 + 720 * (p - 0.64)), 169);
   if (room === 'mine') {
