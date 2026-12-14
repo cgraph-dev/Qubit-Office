@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A tecla / abre a busca no mapa principal. Ao entrar num local com vários visitantes, a cena dá preferência ao agente acompanhado.
 - O mapa principal ganhou um minimapa nos ajustes, com enquadramento, clima, hora e busca de lugares e agentes. A consulta guarda os três últimos destinos nesta visita.
 - Nas entradas recuadas, o agente só começa a descer a escada quando a passagem está livre. A porta fica reservada durante os passos.
 - Os ajustes do mapa principal permitem pausar os passeios ou manter agentes específicos na sede. As escolhas duram até recarregar a página e ficam separadas na demonstração.

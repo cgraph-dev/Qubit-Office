@@ -860,7 +860,15 @@ export function cityMap(
     true,
   );
   const key = (e: KeyboardEvent) => {
-    if (map.hidden || e.target instanceof HTMLSelectElement || (e.target instanceof Node && tools.contains(e.target))) return;
+    if (map.hidden || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
+        (e.target instanceof Element && (tools.contains(e.target) ||
+          e.target.closest('input, textarea, select, [contenteditable=true]')))) return;
+    if (e.key === '/' && finder) {
+      e.preventDefault();
+      e.stopPropagation();
+      finder.openSearch();
+      return;
+    }
     const delta: Record<string, [number, number]> = {
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
@@ -1036,6 +1044,7 @@ export function cityMap(
       tools.hidePopover();
     },
   );
+  if (finder) settings.setAttribute('aria-keyshortcuts', '/');
   if (finder) buttons.forEach(b => b.addEventListener('click', () => finder.remember(b.dataset.place!)));
   function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
     const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
@@ -1882,11 +1891,15 @@ export function cityMap(
     const occupants = new Map<string, string[]>();
     const outside = new Map<string, string>();
     for (const [id, w] of crowd) {
-      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) visitorsAt.set(w.outside, id);
-      if (w.outside) outside.set(w.outside, idle.get(id)!.name);
+      const person = idle.get(id);
+      if (!person) continue;
+      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat &&
+          (id === follow.value || !visitorsAt.has(w.outside))) visitorsAt.set(w.outside, id);
+      if (w.outside && (id === follow.value || !outside.has(w.outside))) outside.set(w.outside, person.name);
       if (!w.inside || w.exitAt !== undefined || clock - w.entered < thresholdSeconds) continue;
       const group = occupants.get(w.inside);
-      if (group) group.push(id);
+      if (group && id === follow.value) group.unshift(id);
+      else if (group) group.push(id);
       else occupants.set(w.inside, [id]);
     }
     for (const { button: b, site, cues, special } of schedules) {
@@ -1895,7 +1908,9 @@ export function cityMap(
       const name = group && idle.get(group[0])!.name;
       const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
       marker(b, 'visitor', badge);
-      const actor = match?.id ?? group?.[0] ?? visitorsAt.get(site);
+      const followingGuest = follow.value && (match?.partner === follow.value ||
+        group?.[0] === follow.value || visitorsAt.get(site) === follow.value);
+      const actor = followingGuest ? follow.value : match?.id ?? group?.[0] ?? visitorsAt.get(site);
       const visit = actor && visitAt(site, actor);
       let action: string | undefined;
       if (visit) {
@@ -2031,6 +2046,9 @@ export function cityMap(
       if (match?.partner) ids.add(match.partner);
       for (const [id, w] of crowd)
         if ((w.inside === site && w.exitAt === undefined && clock - w.entered >= thresholdSeconds) || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
+      // Keep the selected visitor when opening a crowded venue. Never add a
+      // passer-by, an agent on the stairs, or someone recalled to work.
+      if (ids.has(follow.value)) return new Set([follow.value, ...ids]);
       return ids;
     },
     dispose: () => {

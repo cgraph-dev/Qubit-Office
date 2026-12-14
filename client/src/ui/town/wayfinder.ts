@@ -108,7 +108,7 @@ export function wayfinder(
     ready = true;
   }
   let next = 0;
-  tools.addEventListener('toggle', () => {
+  tools.addEventListener('beforetoggle', () => {
     next = 0;
     input.value = '';
     search();
@@ -137,5 +137,10 @@ export function wayfinder(
     const text = time + ' · ' + weather + ' · ' + (view.w >= bounds.w ? tr('Visão geral') : names.get(closest(view.x,view.y)));
     if (info.textContent !== text) info.textContent = text;
   }
-  return { remember, update };
+  function openSearch() {
+    if (!tools.matches(':popover-open')) tools.showPopover();
+    input.focus();
+    input.select();
+  }
+  return { remember, update, openSearch };
 }
