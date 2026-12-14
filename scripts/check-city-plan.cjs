@@ -11,6 +11,21 @@ for (const name of ['CHECKLIST', 'REGIONS', 'BUSINESS', 'STREETS', 'GDD']) {
   if (!rows.length) throw Error('No checkboxes found in ' + name);
   report(name, rows);
   if (name !== 'CHECKLIST') continue;
+  const done = rows.filter(row => row[1] === 'x').length;
+  const numbered = rows.filter(row => row[2]);
+  const numberedDone = numbered.filter(row => row[1] === 'x').length;
+  const expected = [
+    `has ${done} of ${rows.length} boxes checked and ${rows.length - done} open`,
+    `account for ${numberedDone} of ${numbered.length} checked`,
+    `other ${done - numberedDone} of ${rows.length - numbered.length} are`,
+    `The ${100 * done / rows.length}% figure`,
+  ];
+  for (const fragment of expected) {
+    if (!text.includes(fragment)) {
+      console.error('Stale city summary. Expected', fragment);
+      process.exitCode = 1;
+    }
+  }
   const ids = new Set();
   for (const [, , id] of rows) {
     if (!id) continue;

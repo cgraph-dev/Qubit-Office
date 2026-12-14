@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- No Bosque dos Vagalumes, a raposa passeia ao amanhecer e ao entardecer, a lontra nada na curva do rio durante o dia e a coruja observa a clareira à noite.
 - Ao focar um destino pelo teclado ou na visita guiada, a câmera leva em conta a altura do painel de atividades sobre o mapa.
 - O estúdio de TV ganhou fachada de terracota, antena com luz pulsante e medidores animados. O laboratório recebeu uma claraboia com reflexo em movimento e janelas próprias.
 - A praça de pingue-pongue ganhou piso de terracota, mosaico verde, jardineiras e flâmulas ao vento. A entrada continua alinhada ao passeio da orla.

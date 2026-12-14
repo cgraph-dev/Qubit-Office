@@ -1,3 +1,4 @@
+import { paintWildlife } from './riverWildlife';
 import { paintVehicle, streetTraffic } from './vehicles';
 import { phoneRecall } from './recall';
 import type { Rooms } from './desks';
@@ -1206,6 +1207,10 @@ export function cityMap(
       paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, dialogue.say, pitch, streetScale, classic);
     }
     const ambient = cityAmbient(ctx.prefs.daylight);
+    if (draw && !classic && ox + 320 * scale > 0 && oy + 308 * groundY > 0 &&
+        ox + 110 * scale < canvas.width && oy + 130 * groundY < canvas.height) {
+      paintWildlife(c, ambient.phase, clock);
+    }
     const openings = new Map<string, number>();
     const visitors = new Map<string, WindowVisit>();
     if (draw && !classic && !quiet.checked) {

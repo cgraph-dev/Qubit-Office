@@ -2,7 +2,7 @@
 
 ## December 14 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 74 of 200 boxes checked and 126 open. The numbered requirements account for 21 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 37% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 75 of 200 boxes checked and 125 open. The numbered requirements account for 22 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 37.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -347,7 +347,7 @@ December 13. Keep all game state local and separate from credentials, task queue
 - [ ] R14 Reserve tables, seats and shelves per visitor. Release reservations on disconnect or return to work.
 - [ ] R15 Add a neighborhood quest journal. Start with a parcel pickup, delivery and return path.
 - [ ] R16 Add friendships from completed shared activities and let companions invite each other.
-- [ ] R17 Assign habitats to foxes, owls and river otters. Use dawn, daylight and night schedules.
+- [x] R17 Assign habitats to foxes, owls and river otters. Use dawn, daylight and night schedules. Firefly Woods uses the city clock. Chromium captures at 06, 13 and 22 showed each animal. The route test samples 900 frames.
 - [ ] R18 Track creature sightings with district, time and a silhouette until discovery.
 - [ ] R19 Unlock a phoenix companion after both bosses. Animate perching, takeoff and landing.
 - [ ] R20 Make dungeon rooms from connected templates. Check every exit, chest and return route by seed.
