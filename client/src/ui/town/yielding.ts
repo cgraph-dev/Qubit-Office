@@ -139,16 +139,40 @@ export function queueEntrances<T extends Pedestrian & { destination: string }>(
     group.push({ person, distance });
     arrivals.set(destination, group);
   }
-  for (const [site, group] of arrivals) {
-    group.sort((a, b) => a.distance - b.distance);
-    // A gate has room for a single visitor. Form a line on its approach,
-    // leaving a full sprite between neighbours, also when two routes merge.
-    let stop = occupied.has(site) ? 24 : 0;
-    for (const { person, distance } of group) {
-      // Keep the crossing clear even if a queue forms on the far side.
-      if (distance > 0 && distance <= stop && !zebras.some((z) => occupies(z, person.x, person.y)))
-        held.add(person);
-      stop = Math.max(24, Math.min(distance, stop) + 22);
-    }
+  for (const [site, group] of arrivals) holdLine(group, occupied.has(site) ? 24 : 0, held);
+}
+
+function holdLine<T extends Pedestrian>(group: { person: T; distance: number }[], stop: number, held: Set<T>, approach = 24) {
+  group.sort((a, b) => a.distance - b.distance);
+  for (const { person, distance } of group) {
+    // Nobody stops in the middle of a crossing to wait for a seat.
+    if (distance > 0 && distance <= stop && !zebras.some((z) => occupies(z, person.x, person.y)))
+      held.add(person);
+    stop = Math.max(approach, Math.min(distance, stop) + 22);
   }
+}
+
+// A shelter has two shared seats and one standing place beside the timetable.
+// Collect by physical location, including passengers on different services.
+// Keep overflow on its actual approach instead of drawing a pile at the pole.
+export function queuePlatforms<T extends Pedestrian & { seated: boolean }>(
+  arrivals: ReadonlyMap<T, readonly [number, number]>,
+  held: Set<T>,
+) {
+  const groups = new Map<string, { standing: boolean; line: { person: T; distance: number }[] }>();
+  for (const [person, [x, y]] of arrivals) {
+    const key = x + ',' + y;
+    const queue = groups.get(key) ?? { standing: false, line: [] };
+    groups.set(key, queue);
+    const { route } = person;
+    if (!route.length) {
+      if (!person.seated) queue.standing = true;
+      continue;
+    }
+    const distance = Math.hypot(route[0] - person.x, route[1] - person.y) + 4 * (route.length - 2);
+    queue.line.push({ person, distance });
+  }
+  // Leave the last stretch for one arrival at a time. Include the 16-unit
+  // promenade turn, the timetable offset and a full sprite of clearance.
+  for (const q of groups.values()) holdLine(q.line, q.standing ? 56 : 0, held, 56);
 }

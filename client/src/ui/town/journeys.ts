@@ -1,5 +1,5 @@
 import { drivingLine } from './driving';
-import { east, vehicleRoutes, west } from './geography';
+import { east, quayStops, vehicleRoutes, west } from './geography';
 import { traceStreet } from './pavement';
 
 export const services = ['bus', 'taxi', 'sedan', 'hatch'] as const;
@@ -23,7 +23,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
     path: west + ' H558 ' + east.slice('M558 537 '.length) + ' H510',
     stops: [
       [168, 344, 'station'], [168, 472, 'zoo'], [460, 600, 'port'],
-      [684, 632, 'marina'], [780, 632, 'tower'], [912, 632, 'tech'],
+      ...quayStops,
       [768, 444, 'exchange'], [604, 524, 'market'], [448, 524, 'restaurant'],
     ],
   },

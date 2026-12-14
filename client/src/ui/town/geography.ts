@@ -7,6 +7,10 @@ export const shoreline =
   'M0 0H2324V550Q2324 650 2224 650C2136 671 2056 639 1988 648S1824 642 1752 650V728Q1752 752 1728 752H1600Q1580 752 1580 730V650Q1432 650 1300 728Q1288 748 1250 748H1020Q1008 748 1000 749H744V642H420L318 672V773H0Z ' +
   estateShore;
 export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
+// Shared by the transit timetable, the waiting bays and the promenade bypasses.
+export const quayStops = [
+  [788, 632, 'marina'], [844, 632, 'tower'], [912, 632, 'tech'],
+] as const;
 export const boardwalks = [
   [1816, 632, 1816, 672],
   [2112, 760, 2112, 788],

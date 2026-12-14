@@ -14,7 +14,7 @@ import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
-import { boardwalks, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
+import { boardwalks, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleRoutes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -397,6 +397,14 @@ function connect() {
 street(464, 0, 464, 36, 480, 36);
 street(684, 0, 684, 36);
 connect();
+// Only riders should approach the bench. Through traffic uses the paved
+// seaward edge, connected back to the existing sidewalk on both sides.
+for (const [x, y] of quayStops) {
+  for (let dx = -12; dx <= 12; dx += 4) network.set((x + dx) / 4, y / 4, BLOCKED);
+  street(x - 16, y, x - 16, y + 8, x + 16, y + 8, x + 16, y);
+  street(x, y, x, y + 8);
+  street(x - 4, y, x, y);
+}
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);

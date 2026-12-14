@@ -19,24 +19,43 @@ function shelter(c: C, x: number, y: number, night = 0) {
     c.fillStyle = color;
     c.fillRect(x + u, y + v, w, h);
   };
-  r(-20, -2, 42, 4, '#24345266');
-  r(-18, -21, 28, 19, '#77dbec99');
-  for (const u of [-18, -5, 9, 16]) r(u, -21, 2, 21, ink);
-  r(-20, -23, 33, 5, ink);
-  r(-19, -22, 31, 2, '#4acdc5');
-  for (const u of [-15, 2]) r(u, -6, 2, 6, ink);
-  r(-16, -7, 21, 3, ink);
-  r(-16, -7, 21, 1, '#ffc76b');
-  r(11, -24, 12, 12, ink);
-  r(12, -23, 10, 10, '#2973bd');
-  r(14, -21, 6, 6, '#fff3cb');
-  r(15, -20, 4, 2, ink);
-  if (night > 0) {
-    r(-16, -19, 22, 1, '#fff2bd');
-    lamp(c, -5 + x, y - 17, 15, night * 0.72);
-    lamp(c, 17 + x, y - 18, 8, 0.7 * night, 'ice');
+  // Keep the roof higher than a seated passenger, even at street pitch.
+  r(-22, -2, 45, 5, '#24345266');
+  r(-21, -32, 32, 30, ink);
+  r(-19, -31, 28, 27, '#578a9b');
+  for (const u of [-19, -5]) {
+    r(u, -29, 13, 23, '#8bcbd0');
+    r(u, -29, 13, 3, '#518598');
+    r(u, -11, 13, 5, '#53879b');
+    for (let j = 0; j < 8; j++) r(u + 1 + j, -16 - j, 3, 1, '#cde4cb');
   }
-  for (const u of [14, 19]) r(u, -16, 1, 2, ink);
+  for (const u of [-21, 9, 17]) {
+    r(u, -32, 2, 32, ink);
+    r(u - 1, -3, 4, 3, ink);
+    r(u, -29, 0.6, 25, '#6194a1');
+  }
+  for (let i = 0; i < 4; i++) {
+    r(-23 + i, -34 - i, 37 - 2 * i, 2, ink);
+    r(-22 + i, -34 - i, 35 - 2 * i, 1, i === 3 ? '#96ded5' : '#358693');
+  }
+  r(-23, -33, 37, 3, ink);
+  r(-22, -33, 35, 1, '#45bdbb');
+  for (const u of [-17, 3]) r(u, -6, 2, 6, ink);
+  r(-19, -11, 26, 8, ink);
+  for (const v of [-10, -8, -6]) r(-18, v, 24, 1.6, v === -6 ? '#ffc76b' : '#b56e43');
+  r(12, -38, 13, 13, ink);
+  r(13, -37, 11, 11, '#2973bd');
+  r(15, -35, 7, 6, '#fff3cb');
+  r(16, -34, 5, 2, ink);
+  for (const u of [16, 20]) r(u, -29, 1, 2, ink);
+  r(14, -23, 9, 8, ink);
+  r(15, -22, 7, 6, '#f4ddb3');
+  for (const v of [-21, -19, -17]) r(16, v, 4, 0.8, '#476881');
+  if (night > 0) {
+    r(-18, -30, 26, 1, '#fff2bd');
+    lamp(c, x - 5, y - 28, 15, night * 0.72);
+    lamp(c, x + 18, y - 32, 8, 0.7 * night, 'ice');
+  }
 }
 
 export function roadTransit(
@@ -167,10 +186,10 @@ export function roadTransit(
       stop.type = 'button';
       stop.setAttribute('aria-label', tr('Ônibus'));
       Object.assign(stop.style, {
-        left: ((2 * x - 22) * 100) / width + '%',
-        top: ((2 * y - 25) * 100) / height + '%',
-        width: 4600 / width + '%',
-        height: 2800 / height + '%',
+        left: ((2 * x - 23) * 100) / width + '%',
+        top: ((2 * y - 38) * 100) / height + '%',
+        width: 4800 / width + '%',
+        height: 4100 / height + '%',
       });
       stop.onclick = () => choose('bus');
       world.append(stop);

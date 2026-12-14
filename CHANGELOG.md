@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os passageiros formam fila no ponto e ocupam o lugar que fica livre. A cobertura subiu, os nomes mantêm o tamanho no embarque e o passeio da orla contorna os três abrigos.
 - A luz do aeroporto fica na entrada do terminal sem cobrir a rua e os trailers. A pista, as varandas, as passarelas do zoológico e os pontos de ônibus ganharam iluminação noturna.
 - Ao focar a entrada do zoológico, a câmera inclui a passarela e os recintos do oeste. O zoom da roda do mouse respeita a mudança de destino pelo teclado.
 - O cemitério ganhou roseiras, lanternas e fantasmas longe dos leitores. Há vegetação e faíscas no pátio da masmorra, araras animadas no zoológico e novos toldos, rodas e fogueira no parque de trailers.

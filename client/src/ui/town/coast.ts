@@ -16,6 +16,7 @@ import { wind, turf } from './horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
+  quayStops,
   precinct,
   fleetSizes,
   cityHeight,
@@ -398,6 +399,18 @@ export function coast(
         r(u, v, 0.4, 4, '#75543644');
         r(u + 0.5, v + 0.5, 3.5, 0.4, '#fffbdd99');
       }
+  for (const [x, y] of quayStops) {
+    // Match the eight-unit bypass to the curb without paving over the sea.
+    r(x - 18, y - 3, 36, 13, '#75665f');
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 9; col++) {
+        const u = x - 18 + col * 4, v = y - 3 + row * 4;
+        r(u, v, 3.8, 3.8, paving(u, v));
+        r(u, v, 3.8, 0.4, '#fae5c4');
+      }
+    }
+    for (let i = -14; i <= 14; i += 2) r(x + i, y + 1, 1.5, 0.8, '#d49347');
+  }
   c.restore();
   c.lineJoin = 'round';
   for (const [n, col] of [
