@@ -1,3 +1,4 @@
+import { courtVisit, isCourt } from './match';
 import { beachDuration } from './idle';
 // Occupancy is derived from the current roster, with no pending callbacks.
 // A walker keeps its destination until actually admitted at the entrance.
@@ -24,6 +25,7 @@ export function benchRotation() {
 
 export function activityDuration(site: string) {
   if (site === 'beach') return beachDuration;
+  if (isCourt(site)) return courtVisit;
   return hasBench(site) || site === 'marina' ? 12 : 6;
 }
 export function canJoin(site: string, match: Activity, clock: number) {

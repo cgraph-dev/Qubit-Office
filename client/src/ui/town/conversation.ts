@@ -15,6 +15,8 @@ const chats: Record<string, () => string[]> = {
   garden: () => [tr('Que tal plantar hortelã?'), tr('Faço o chá!')],
   farm: () => [tr('Colheu cenouras?'), tr('Sim, vamos fazer sopa!')],
   park: () => [tr('Viu os patinhos?'), tr('Ali na ponte!')],
+  quickPass: () => [tr('Vai pela direita!'), tr('Recebi!')],
+  courtBreak: () => [tr('Quer água?'), tr('Sim, valeu pelo passe!')],
   court: () => [tr('Mais uma cesta?'), tr('Do meio da quadra!')],
   football: () => [tr('Treinamos passes?'), tr('Só de primeira!')],
   pingpong: () => [tr('Que efeito foi esse?'), tr('Um truque de pulso!')],

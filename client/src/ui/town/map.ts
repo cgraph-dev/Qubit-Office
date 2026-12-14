@@ -1,3 +1,4 @@
+import { breakAt, isCourt, lockerAt } from './match';
 import { arenaTime, vaultDuration } from './vaultRoute';
 import { relics } from './relics';
 import { parcelJournal } from './parcels';
@@ -871,10 +872,11 @@ export function cityMap(
   function visitAt(site: string, id: string) {
     const match = playing.get(site);
     if (match && (match.id === id || match.partner === id))
-      return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site) };
+      return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site),
+        match: isCourt(site) ? match : undefined };
     const w = crowd.get(id);
     if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting)))
-      return { visit: programs.get(id) ?? 0, age: clock - w.entered, duration: w.pause - w.entered };
+      return { visit: programs.get(id) ?? 0, age: clock - w.entered, duration: w.pause - w.entered, match: undefined };
   }
   // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
@@ -1294,7 +1296,7 @@ export function cityMap(
         if (!id) continue;
         const feet = activeFeet.get(id);
         if (!feet) continue;
-        const activity = game.bench !== undefined && clock - game.start >= 6 ? tr('Pausa no banco')
+        const activity = game.bench !== undefined && clock - game.start >= breakAt(sport) ? tr('Pausa no banco')
           : sport === 'court' ? tr('Jogando basquete')
           : sport === 'football' ? tr('Jogando futebol')
           : sport === 'pingpong' ? tr('Jogando pingue-pongue')
@@ -1731,7 +1733,7 @@ export function cityMap(
       let action: string | undefined;
       if (visit) {
         const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
-        action = cues[phase.index]?.[4] ?? site;
+        action = visit.match ? (visit.age < lockerAt ? site : cues[0]?.[4]) : cues[phase.index]?.[4] ?? site;
         if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
         if (phase.index < 0 && site === 'zoo') {
           const west = zooTour(visit.age);

@@ -1,3 +1,5 @@
+import { courtLine, finalWhistle, lockerAt, matchAt } from './match';
+import { sports } from './sports';
 import { arenaTime, doorwayShade, galleryAt, vaultDuration } from './vaultRoute';
 import { galleryRemark, galleryTitle, paintGallery } from './vaultGallery';
 import { conversations } from './conversation';
@@ -120,8 +122,9 @@ function openHarbor(ctx: UiContext) {
     const vault = venue === 'cave' || venue === 'dungeon';
     const duration = live?.duration ?? (vault ? vaultDuration : venue === 'zoo' ? 32 : venue === 'beach' ? 30 : 9 * choices.length);
     const clock = check.checked ? 3 : (now - entered) / 1000;
-    const age = vault && live ? live.age : check.checked ? 3 : (live?.age ?? clock % duration);
-    const phase = venueSequence(
+    const game = live?.match;
+    const age = live && (game || vault) ? live.age : check.checked ? 3 : (live?.age ?? clock % duration);
+    const phase = game ? {index: age < lockerAt ? -1 : 0, elapsed: age < lockerAt ? age : age - lockerAt} : venueSequence(
       age,
       duration,
       primary >= 0,
@@ -140,7 +143,10 @@ function openHarbor(ctx: UiContext) {
     const time = check.checked ? 0 : now / 1000;
     const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
     const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
-    const text = [a?.name ?? tr('Visitante local'), gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
+    const football = venue === 'football';
+    const match = game && matchAt(age, football, game.bench ?? 0);
+    const score = match ? tr('Ouro {0} · Azul {1}', match.score) : '';
+    const text = [a?.name ?? tr('Visitante local'),score, gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
     const height = !cue && primary === 2 ? 304 : 224;
@@ -165,7 +171,20 @@ function openHarbor(ctx: UiContext) {
       chat.add(text, head.x, head.y, speech, false, Math.min(1, time / .12, speech ? (4 - time) / .3 : 1));
       chat.paint();
     }
-    if (gallery && a) {
+    if (game && match && !cue) {
+      // Preserve physical slots even if the viewer selected the other agent
+      // or one player left the court to resume work.
+      const first = game.soloSide === 1 ? undefined : here.find(player => player.id === game.id);
+      const second = here.find(player => player.id === (game.soloSide === 1 ? game.id : game.partner));
+      const chat = conversations(canvas!, 1, 0, 0, stage.width, stage.height, speak);
+      const resting = age >= finalWhistle;
+      const rest = resting ? {seat:game.bench ?? 0, time:age-finalWhistle, friend:second} : undefined;
+      sports(canvas!, football, age, first, second, 1, rest,
+        (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, undefined, game.bench);
+      battle.hide();
+      insight.hidden = true;
+      chat.paint();
+    } else if (gallery && a) {
       battle.hide();
       insight.hidden = true;
       paintGallery(canvas!, gallery, a, time);

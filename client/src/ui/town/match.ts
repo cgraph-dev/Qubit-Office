@@ -1,0 +1,126 @@
+// The same elapsed time drives the match at street scale and in the court view.
+// Slots 0/1 are the visitors' side. Vacant slots and the opposition are locals.
+export const period = 4.5;
+export const finalWhistle = 4 * period;
+export const lockerAt = finalWhistle + 6;
+export const courtVisit = lockerAt + 8;
+export function isCourt(site: string) {
+  return site === 'court' || site === 'football';
+}
+export const breakAt = (site: string) => (isCourt(site) ? finalWhistle : 6);
+
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const mix = (a: number, b: number, f: number) => a + (b - a) * clamp(f);
+const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
+
+// Each team gets one clean finish. The other attempts alternate between
+// a miss, a rebound and a deciding basket/goal according to the visit.
+function scores(turn: number, round: number) {
+  return turn === 1 || turn === 2 || (turn === 0 && round % 3 === 1) || (turn === 3 && round % 3 === 2);
+}
+
+export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1) {
+  const age = Math.max(0, Math.min(finalWhistle, seconds));
+  const turn = Math.min(3, Math.floor(age / period));
+  const t = age - turn * period;
+  const team = turn % 2;
+  const points = football ? 1 : 2;
+  const score = [0, 0];
+  for (let n = 0; n < 4; n++) if (age >= n * period + 3.45 && scores(n, round)) score[n % 2] += points;
+  const scored = scores(turn, round);
+  const target = team ? 1 : -1;
+  const passer = team * 2,
+    shooter = passer + 1,
+    receiver = 2 - passer;
+  const drive = smooth(t / 2.7);
+  const centre = 152 + target * 47 * (drive * 2 - 1);
+  // Two wide lanes for the visitors, two staggered inside lanes for locals.
+  // Endpoints are shared across changes of possession.
+  const players = [
+    { x: 139, y: centre + 15 },
+    { x: 245, y: centre + 22 },
+    { x: 170, y: centre - 32 },
+    { x: 213, y: centre - 26 },
+  ];
+  if (age < 1) {
+    const join = smooth(age);
+    players[0].x = mix(164, players[0].x, join);
+    players[1].x = mix(220, players[1].x, join);
+    for (const i of [0, 1]) players[i].y = mix(287, players[i].y, join);
+  }
+  // Open the inside passing lanes during the return attack, then close
+  // ranks for the next possession. No lane changes at turn boundaries.
+  const spread = team ? Math.sin(Math.PI * clamp(t / 3.2)) : 0;
+  players[2].x -= 28 * spread;
+  players[3].x += 28 * spread;
+  players[0].y += 10 * spread;
+  players[1].y += 12 * spread;
+  const chase = Math.sin(Math.PI * clamp((t - 3.45) / 1.05));
+  players[receiver].y += target * chase * 12;
+  players[receiver].x += chase * 10;
+  const hand = ((football ? 4 : 14) * size) / pitch;
+  const reach = 8 * size;
+  const jump = football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
+  function contact(i: number) {
+    const p = players[i];
+    return { x: p.x + (i % 2 ? -1 : 1) * Math.min(reach, 17), y: p.y - hand, ground: p.y };
+  }
+  const a = contact(passer),
+    b = contact(shooter),
+    d = contact(receiver);
+  const rimX = scored ? (football ? 192 - target * 19 : 192) : football ? 222 : 201;
+  const rimY = football ? (team ? 275 : 25) : team ? 245 : 29;
+  const pass = clamp((t - 1) / 0.75),
+    shot = clamp((t - 2.6) / 0.85),
+    recover = clamp((t - 3.45) / 1.05);
+  const owner = t < 1 ? passer : t < 1.75 ? -1 : t < 2.6 ? shooter : t < period ? -1 : receiver;
+  const phase =
+    t < 1
+      ? 'carry'
+      : t < 1.75
+        ? 'pass'
+        : t < 2.6
+          ? 'catch'
+          : t < 3.45
+            ? 'shot'
+            : scored
+              ? 'score'
+              : 'rebound';
+  let bx = mix(a.x, b.x, pass),
+    ground = mix(a.ground, b.ground, pass);
+  let by = ground - hand - jump - (football ? 0 : Math.sin(Math.PI * pass) * 15);
+  if (!football && t < 1) by += Math.abs(Math.sin(t * Math.PI * 3)) * Math.max(0, hand - 5);
+  if (t >= 2.6) {
+    const goalGround = team ? 261 : 43;
+    bx = mix(mix(b.x, rimX, shot), d.x, recover);
+    ground = mix(mix(b.ground, goalGround, shot), d.ground, recover);
+    const arc = football ? 5 : team ? 48 : Math.min(30, (b.y + rimY) / 2 - 18);
+    by =
+      mix(mix(b.y - (football ? 0 : 10), rimY, shot), d.y, recover) -
+      Math.sin(Math.PI * shot) * arc -
+      Math.abs(Math.sin(2 * Math.PI * recover)) * (football ? 3 : 12) * (1 - recover);
+  }
+  return {
+    players,
+    score,
+    phase,
+    owner,
+    passer,
+    shooter,
+    receiver,
+    bx,
+    by,
+    ground,
+    jump,
+    rimX,
+    rimY,
+    t,
+    team,
+    scored,
+  };
+}
+
+export function courtLine(site: string, age: number) {
+  if (age >= finalWhistle) return 'courtBreak';
+  return age < period * 2 ? 'quickPass' : site;
+}

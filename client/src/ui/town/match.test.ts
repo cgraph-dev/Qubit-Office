@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { activityDuration, releaseVisitor, type Activity } from './activities';
+import { breakAt, courtLine, finalWhistle, lockerAt, matchAt, period } from './match';
+
+describe.each(['court', 'football'])('%s visitor match', (site) => {
+  const football = site === 'football';
+  const unit = football ? 1 : 2;
+  it('passes, shoots and hands possession across both ends', () => {
+    for (let n = 0; n < 4; n++) {
+      const start = n * period;
+      const passer = (n % 2) * 2;
+      expect(matchAt(start + 0.5, football, 0).owner).toBe(passer);
+      expect(matchAt(start + 1.4, football, 0)).toMatchObject({ phase: 'pass', owner: -1 });
+      expect(matchAt(start + 2, football, 0).owner).toBe(passer + 1);
+      expect(matchAt(start + 3, football, 0)).toMatchObject({ phase: 'shot', owner: -1 });
+      const impact = matchAt(start + 3.45, football, 0);
+      expect(impact.bx).toBeCloseTo(impact.rimX);
+      expect(impact.by).toBeCloseTo(impact.rimY);
+      expect(impact.rimY < 152).toBe(n % 2 === 0);
+      expect(matchAt(start + 3.9, football, 0).phase).toBe(n === 0 || n === 3 ? 'rebound' : 'score');
+      expect(matchAt(start + period, football, 0).owner).toBe(2 - passer);
+    }
+  });
+  it('scores once on contact, including when a hidden court is reopened', () => {
+    expect(matchAt(period + 3.44, football, 0).score).toEqual([0, 0]);
+    expect(matchAt(period + 3.46, football, 0).score).toEqual([0, unit]);
+    for (const [round, score] of [
+      [unit, unit],
+      [2 * unit, unit],
+      [unit, 2 * unit],
+    ].entries()) {
+      expect(matchAt(finalWhistle, football, round).score).toEqual(score);
+      expect(matchAt(lockerAt, football, round, 2.375, 0.86).score).toEqual(score);
+      expect(matchAt(0, football, round).score).toEqual([0, 0]);
+    }
+  });
+  it('keeps projected ball movement continuous across possession changes', () => {
+    for (const size of [1, 304 / 128]) {
+      let max = 0;
+      let previous = matchAt(0, football, 1, size, 0.86);
+      for (let f = 1; f <= finalWhistle * 60; f++) {
+        const frame = matchAt(f / 60, football, 1, size, 0.86);
+        max = Math.max(max, Math.hypot(previous.bx - frame.bx, previous.by - frame.by));
+        previous = frame;
+      }
+      expect(max).toBeLessThan(10);
+    }
+  });
+  it('keeps the original match clock after recall and leaves time for a shared break', () => {
+    const match: Activity = { start: 5, id: 'left', partner: 'right', bench: 2 };
+    const playing = new Map([[site, match]]);
+    releaseVisitor(playing, 'left');
+    expect(playing.get(site)).toMatchObject({ id: 'right', soloSide: 1, start: 5, bench: 2 });
+    expect(breakAt(site)).toBe(finalWhistle);
+    expect(courtLine(site, finalWhistle)).toBe('courtBreak');
+    expect(lockerAt - finalWhistle).toBe(6);
+    expect(activityDuration(site) - lockerAt).toBe(8);
+  });
+});

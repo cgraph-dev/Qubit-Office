@@ -2,6 +2,11 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "Ouro {0} · Azul {1}": "Or {0} · Bleu {1}",
+  "Vai pela direita!": "Passe à droite !",
+  "Recebi!": "Je l’ai !",
+  "Quer água?": "Tu veux de l’eau ?",
+  "Sim, valeu pelo passe!": "Oui, merci pour la passe !",
   "Vou seguir as luzes douradas.": "Je vais suivre les lumières dorées.",
   "Já vejo a saída!": "Je vois la sortie !",
   "Ouça o eco da água!": "Tu entends l’écho de l’eau ?",

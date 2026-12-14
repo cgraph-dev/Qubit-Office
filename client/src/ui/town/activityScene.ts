@@ -1,3 +1,4 @@
+import { breakAt, courtLine } from './match';
 import type { AgentInfo } from '../../../../shared/types';
 import type { Activity } from './activities';
 import { speaker } from './conversation';
@@ -22,10 +23,10 @@ export function paintActivity(
   cityHour = 13,
 ) {
   const rest =
-    game && game.bench !== undefined && clock - game.start >= 6
+    game && game.bench !== undefined && clock - game.start >= breakAt(sport)
       ? {
           seat: game.bench,
-          time: clock - game.start - 6,
+          time: clock - game.start - breakAt(sport),
           friend: game.partner ? idle.get(game.partner) : undefined,
         }
       : undefined;
@@ -101,7 +102,13 @@ export function paintActivity(
     second,
     (streetScale * 304) / h,
     rest,
-    (side, u, v) => say(sport, side, x + ((u - 192) * h) / 304, y - h + (v * h) / 304 - 29 * streetScale),
+    (side, u, v) =>
+      say(
+        courtLine(sport, game ? clock - game.start : 0),
+        side,
+        x + ((u - 192) * h) / 304,
+        y - h + (v * h) / 304 - 29 * streetScale,
+      ),
     pitch,
     true,
     (id, u, v) =>
@@ -109,6 +116,7 @@ export function paintActivity(
         x: x + ((u - 192) * h) / 304,
         y: y - h + (v * h) / 304,
       }),
+    game?.bench,
   );
   c.restore();
 }
