@@ -943,7 +943,7 @@ export function cityMap(
       encounters.set(id, { demo: demoEnabled() });
     turns.set(site, visit + 1);
   }
-  const bookBoard = councilBoard();
+  const bookBoard = councilBoard(friends.completed);
   let council: ReturnType<typeof bookBoard>;
   function visitAt(site: string, id: string) {
     const match = playing.get(site);

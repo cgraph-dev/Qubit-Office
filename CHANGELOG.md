@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na prefeitura, os visitantes caminham até o centro, passam a planta da praça e voltam aos seus lugares. A entrega cria um vínculo local uma só vez.
 - A fila da sala mantém a ordem de chegada e a sequência de atividades de cada visitante quando a lista muda.
 - O diário conserva as descobertas da demonstração e da cidade separadas mesmo sem armazenamento. O inventário acompanha trocas em outra aba e cancela a confirmação antiga.
 - Na rua da sede, Espaço e clique usam os mesmos lugares para sentar, ler e tomar café. O destaque acompanha o objeto próximo e a pausa para café inclui preparo e devolução da xícara.

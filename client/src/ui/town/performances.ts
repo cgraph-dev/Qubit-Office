@@ -1,3 +1,4 @@
+import { planPass } from './council';
 import { drawCatch } from './fishing';
 import { districtWindow } from './districtWindow';
 import { rally } from './rally';
@@ -176,17 +177,25 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     line(192, 52, 192, 99, cream, 3);
     disc(192, 75, 12, cream);
     disc(192, 75, 9, '#59bfda');
+    const pass = planPass(seconds);
     for (let i = 0; i < 2; i++) {
-      const x = 192 + (i ? 1 : -1) * (57 + (1 - approach)*32);
+      const x = 192 + (i ? 1 : -1) * (pass.gap + (1 - approach)*32);
       const y = 144 + (1 - approach)*64;
-      const talking = active && i === (seconds < 4 ? 0 : 1);
-      person(i, x, y, walking ? 'walk' : talking ? 'raise_hand' : 'talk',
+      const talking = active && pass.gap === 57 && i === (seconds < 4 ? 0 : 1);
+      person(i, x, y, walking || pass.moving ? 'walk' : talking ? 'raise_hand' : 'talk',
         walking ? seconds < 4 ? 'up' : 'down' : i ? 'left' : 'right');
       if (talking) {
         const target = i ? 220 : 192;
         line(x + (i ? -7 : 7), y - 22, target, 75, gold, 2);
         disc(target, 75, 3, cream);
       }
+    }
+    if (active) {
+      const px = Math.round(192 + pass.hand);
+      box(px - 8, 126, 16, 11, cream);
+      r(px - 5, 129, 10, 5, '#85a872');
+      r(px - 1, 129, 2, 5, cream);
+      disc(px, 131, 2, '#4996d8');
     }
     c.restore();
     return;
