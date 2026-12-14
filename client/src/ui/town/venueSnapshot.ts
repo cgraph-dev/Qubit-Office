@@ -1,3 +1,4 @@
+import { floorsFor } from './floors';
 import type { AgentInfo, OfficeSnapshot, RoomInfo } from '../../../../shared/types';
 import { session, type Rooms } from './desks';
 
@@ -20,10 +21,22 @@ export function venueSnapshot(
     local.push({ id, name, seed, path: name, slot: local.length, createdAt: snapshot.meta.startedAt });
   }
   room(home, label);
+  const levels = new Map(floorsFor(place).slice(1).map(f => [f.key, f.name]));
+  for (const [key, name] of levels) room(home + '/' + key, name);
   for (const [key, r] of rooms) {
-    if (r.place !== place || key.startsWith('live:')) continue;
-    const id = r.title ? home + '/' + key : home;
-    if (r.title) room(id, r.title);
+    if (r.place !== place) continue;
+    if (key.startsWith('live:')) {
+      // The first three seats retain the source project ID. Overflow floors
+      // need separate rooms so the two interior views agree on occupancy.
+      if (key.startsWith('live:' + place + '/1:') ||
+          !guests.some(a => r.desks.includes(session(a)))) continue;
+      const id = home + '/' + key;
+      room(id, r.title);
+      for (const token of r.desks) if (token && !pinned.has(token)) pinned.set(token, id);
+      continue;
+    }
+    const id = levels.has(key) || r.title ? home + '/' + key : home;
+    if (r.title && !levels.has(key)) room(id, r.title);
     for (const token of r.desks) if (token) pinned.set(token, id);
   }
   const agents = guests.map((a) => {

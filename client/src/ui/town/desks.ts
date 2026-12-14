@@ -63,6 +63,8 @@ export function syncProjects(
   for (const [key, r] of rooms) {
     if (!key.startsWith('live:') || r.place !== place) continue;
     const project = key.slice(key.indexOf(':', 5) + 1);
+    const name = names.get(project);
+    if (name) r.title = name + ' · ' + key.slice(key.indexOf('/') + 1, key.indexOf(':', 5));
     const members = projects.get(project);
     r.desks = r.desks.map((v) => members?.delete(v) ? v : '');
   }

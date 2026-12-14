@@ -331,7 +331,7 @@ function openHarbor(ctx: UiContext) {
   function openOffice() {
     mode('native');
     heading.textContent = venueTitle;
-    work.native(venue, venueTitle);
+    work.native(venue, venueTitle, agentId);
     back.focus({ preventScroll: true });
   }
   const desks = button(header, tr('Mesas de trabalho'), () => {
@@ -344,6 +344,7 @@ function openHarbor(ctx: UiContext) {
   const explore = button(header, tr('Explorar'), playVenue);
   explore.dataset.explore = '';
   function playVenue() {
+    agentId = work.selectedVisitor() ?? agentId;
     mode('activity');
     entered = performance.now();
     primary = venue === 'football' ? 2 : stops.findIndex((s) => s === venue);
@@ -407,7 +408,7 @@ function openHarbor(ctx: UiContext) {
     back.focus();
   });
   projects.dataset.projects = '';
-  const roster = roomRoster(dialog, header, present, work.assigned, (id) => {
+  const roster = roomRoster(dialog, header, work.present, work.assigned, (id) => {
     dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });
   });
@@ -511,7 +512,9 @@ function openHarbor(ctx: UiContext) {
       return;
     }
     ctx.citySound?.('door');
-    agentId = occupants(id).values().next().value;
+    const inside = occupants(id);
+    const preferred = office && venue === id ? work.selectedVisitor() ?? agentId : undefined;
+    agentId = preferred && inside.has(preferred) ? preferred : inside.values().next().value;
     venue = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
@@ -536,7 +539,7 @@ function openHarbor(ctx: UiContext) {
     }
     mode('office');
     heading.textContent = name;
-    work.show(id, name);
+    work.show(id, name, agentId);
     roster.show(true);
     back.focus({ preventScroll: true });
   }

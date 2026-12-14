@@ -3,7 +3,7 @@ import type { AgentInfo } from '../../../../shared/types';
 import { OfficeStore } from '../../net/store';
 import { createWorld } from '../../world';
 import type { UiContext } from '../context';
-import { session, type Rooms } from './desks';
+import { session, syncProjects, type Rooms } from './desks';
 
 // A private, disconnected snapshot source feeds the original Office room
 // builder, pathfinder, social planner and renderer. Never publish venue state.
@@ -21,7 +21,9 @@ export function venueWorld(
     active = undefined;
     canvas.hidden = true;
   }
-  function show(place: string, label: string) {
+  let selected: string | undefined;
+  function show(place: string, label: string, preferred?: string) {
+    selected = preferred;
     hide();
     canvas.hidden = false;
     canvas.setAttribute('aria-label', label);
@@ -34,6 +36,8 @@ export function venueWorld(
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
+      if (!here.some(a => a.id === selected)) selected = undefined;
+      if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
@@ -44,9 +48,12 @@ export function venueWorld(
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.onSelect((hit) => {
       if (hit?.type === 'room') active?.focusRoom(hit.id);
-      if (hit?.type === 'agent') active?.focusAgent(hit.id);
+      if (hit?.type === 'agent' && guests().some(a => a.id === hit.id)) {
+        selected = hit.id;
+        active?.focusAgent(hit.id, { follow: true });
+      }
     });
     timer = window.setInterval(refresh, 200);
   }
-  return { hide, show, invalidate: () => layoutRevision++ };
+  return { hide, show, selected: () => active ? selected : undefined, invalidate: () => layoutRevision++ };
 }

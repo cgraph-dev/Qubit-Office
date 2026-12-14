@@ -46,3 +46,28 @@ it('builds local rooms from arrivals and pins without importing other sessions o
   ]);
   expect(agents[2].roomId).toBe('project2');
 });
+
+import { ensureFloors, floorAssignments, floorVisitors } from './floors';
+import { syncProjects } from './desks';
+
+it('keeps upper floors and project overflow distinct from reception in both renderers', () => {
+  const guests = Array.from({ length: 7 }, (_, i) =>
+    ({ id: String(i), roomId: i === 6 ? 'unknown' : 'repo', status: 'idle' }) as AgentInfo);
+  const snap = { meta: { startedAt: 1 }, rooms: [{ id: 'repo', name: 'Team' }], agents: guests } as OfficeSnapshot;
+  const rooms = new Map();
+  ensureFloors(rooms, 'hotel');
+  assign(rooms, 'hotel:1', 0, session(guests[0]));
+  assign(rooms, 'hotel:2', 0, session(guests[1]));
+  syncProjects(rooms, 'hotel', guests, new Map([['repo', 'Team']]));
+  const assignments = floorAssignments(rooms, 'hotel');
+  const residents = (key: string) => floorVisitors(guests, 'hotel', key, assignments);
+  expect(residents('hotel:0')).toEqual([guests[6]]);
+  expect(residents('hotel:1')).toEqual([guests[0]]);
+  expect(residents('live:hotel/2:repo')).toEqual([guests[5]]);
+  const local = venueSnapshot(snap, 'hotel', 'Hotel', guests, rooms);
+  expect(local.agents.map(a => a.roomId)).toEqual([
+    'venue/hotel/hotel:1', 'venue/hotel/hotel:2', 'repo', 'repo', 'repo',
+    'venue/hotel/live:hotel/2:repo', 'venue/hotel',
+  ]);
+  expect(local.agents.every(a => local.rooms.some(r => r.id === a.roomId))).toBe(true);
+});
