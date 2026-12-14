@@ -109,7 +109,10 @@ export function visitorEditor(map: HTMLElement, seed: number) {
     place(x: number, y: number, scale: number, quiet: boolean) {
       const width = Math.max(19, Math.round(19 * scale));
       const height = Math.round(31 * scale) + 22;
-      const transform = 'translate(' + Math.round(x - width / 2) + 'px,' + Math.round(y - height) + 'px)';
+      // At overview scale a full chevron above the visitor covers HQ's click target.
+      const below = scale < 0.32;
+      pin.classList.toggle('below', below);
+      const transform = 'translate(' + Math.round(x - width / 2) + 'px,' + Math.round(y - height + (below ? 22 : 0)) + 'px)';
       if (pin.style.transform !== transform) pin.style.transform = transform;
       if (pin.style.height !== height + 'px') pin.style.height = height + 'px';
       if (pin.style.width !== width + 'px') pin.style.width = width + 'px';
