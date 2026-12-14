@@ -1,3 +1,4 @@
+import { nearbyTarget, ribbonWhip } from './gesture';
 import { nextAddress, sceneAt, beachAt } from './idle';
 import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
@@ -716,6 +717,24 @@ export function cityMap(
       pulseAt(path[path.length - 2], path[path.length - 1]);
     }
   }
+  // Hit-test only sprites drawn on the last visible frame. A session at its
+  // desk, in a vehicle or recalled for work is never an interaction target.
+  let gesture: { id: string; start: number } | undefined;
+  const visible = new Map<string, {x: number; y: number}>();
+  let origin = { x: me.x, y: me.y };
+  map.addEventListener('contextmenu', (e) => {
+    if (map.hidden || moved || tools.contains(e.target as Node)) return;
+    const rect = world.getBoundingClientRect();
+    const click = { x: (e.clientX-rect.left)/scale, y: (e.clientY-rect.top)/groundY };
+    const id = nearbyTarget(origin, visible, click, pitch, id => ctx.agent(id)?.status === 'idle');
+    if (!id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (gesture) return;
+    gesture = { id, start: performance.now() };
+    map.dataset.gesture = 'whip';
+    ctx.citySound?.('table');
+  });
   world.addEventListener(
     'click',
     (e) => {
@@ -1074,6 +1093,7 @@ export function cityMap(
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
       groundY,
     );
+    visible.clear();
     activeFeet.clear();
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
@@ -1464,12 +1484,15 @@ export function cityMap(
         guardian(c, p.outside, age, outing.x);
         c.restore();
       }
+      const beat = gesture ? (now - gesture.start) / 1000 : 1;
+      const swing = p === me && gesture && beat < 0.32 && !quiet.checked;
+      const react = id === gesture?.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: outing?.held,
-        dir: outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
+        dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting || outing?.pose === 'sit' || outing?.pose === 'wait',
-        pose: outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
+        pose: swing || react ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
       const x = resting
@@ -1561,6 +1584,8 @@ export function cityMap(
         if (labelY > anchor - 64)
           captions.push({ x: labelX, y: labelY, width, text, speaking: !!speaking, alpha: 1 - entry });
       }
+      if (a && !p.inside && !trip) visible.set(id,{x,y});
+      if (p === me) origin = {x,y};
       if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked);
       c.restore();
     }
@@ -1613,6 +1638,15 @@ export function cityMap(
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
+    for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
+    if (gesture) {
+      const target = visible.get(gesture.id);
+      const age = (now - gesture.start) / 1000;
+      if (!target || age >= .54 || Math.hypot(origin.x-target.x, origin.y-target.y)>60) {
+        gesture = undefined;
+        delete map.dataset.gesture;
+      } else ribbonWhip(c,origin,target,pitch,age,quiet.checked);
+    }
     // Names sit above foreground props and stack when walkers meet at a doorway.
     c.save();
     const labelScale = Math.min(1, 1.25 / (streetScale * scale));
