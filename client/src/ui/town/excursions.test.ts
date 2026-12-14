@@ -176,6 +176,13 @@ it('redirects visitors from every phase of all forty yards to the street without
       expect(back, site+' at '+elapsed).toBeDefined();
       const {duration,at}=back!;
       const start=at(0);
+      // Changing destination twice reverses the travelled portion only.
+      const outward = at(duration * 0.6);
+      const inward = at(duration * 0.4, true);
+      expect(Math.hypot(outward.x - inward.x, outward.y - inward.y), site).toBeLessThan(1e-6);
+      const resume = gardenVisit(site, back!.resumeAge)!;
+      const rejoined = at(duration, true);
+      expect(Math.hypot(resume.x - rejoined.x, resume.y - rejoined.y), site).toBeLessThan(1e-6);
       expect(Math.hypot(start.x-pos.x,start.y-pos.y), site).toBeLessThan(1e-6);
       const end=at(duration);
       expect(Math.hypot(end.x,end.y),site).toBeLessThan(1e-6);

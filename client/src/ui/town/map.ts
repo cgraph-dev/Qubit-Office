@@ -561,28 +561,45 @@ export function cityMap(
         // walker and its request together, even inside a private courtyard.
         parcels?.cancel(id, clock);
         p.pending = transit.value;
-        if (p.homebound && p.outside === 'tower') {
-          const elapsed = clock - p.entered;
+        const sameYard = p.outside && p.pending === 'visit/' + p.outside;
+        const age = Math.max(0, clock - p.entered);
+        if (p.outside === 'tower' && (p.homebound || p.exiting) && !p.retreat) {
+          // A change of mind on the HQ steps reverses the current stride.
+          if (sameYard) p.pending = '';
+          if (!!sameYard !== p.homebound) {
+            const duration = approachTime('tower');
+            p.homebound = !!sameYard;
+            p.exiting = !p.homebound;
+            p.entered = clock - Math.max(0, duration - age);
+            p.pause = p.entered + duration;
+          }
+        } else if (p.retreat) {
+          if (sameYard) p.pending = '';
+          if (!!sameYard === p.exiting) {
+            p.exiting = !p.exiting;
+            p.entered = clock - Math.max(0, p.retreat.duration - age);
+            p.pause = p.entered + p.retreat.duration;
+          }
+        } else if (sameYard && !p.exiting) {
+          p.pending = '';
+        } else if (p.outside && !p.exiting) {
           p.homebound = false;
-          p.exiting = true;
-          p.entered = clock - Math.max(0, approachTime('tower') - elapsed);
-          p.pause = clock + elapsed;
-          transit.selectedIndex = 0;
-          return;
-        }
-        p.homebound = false;
-        if (p.outside && !p.exiting) {
-          p.coffee = undefined;
-          p.retreat = returnToGate(p.outside, clock - p.entered);
+          p.retreat = returnToGate(p.outside, age);
           p.entered = clock;
           p.exiting = true;
           p.pause = clock + (p.retreat?.duration ?? 0);
         } else if (p.inside && p.coffee) {
-          const elapsed = leaveCafe(p.coffee, clock - p.entered);
-          p.entered = clock - elapsed;
+          if (p.pending === 'visit/cafe' && coffeeAge(p.coffee, age) < 23) {
+            p.pending = '';
+            p.entered = clock - coffeeAge(p.coffee, age);
+            p.coffee.reverseAt = undefined;
+          } else {
+            p.entered = clock - leaveCafe(p.coffee, age);
+          }
           p.pause = p.entered + (p.coffee.reverseAt === undefined ? coffeeDuration : 2 * p.coffee.reverseAt);
-        } else if (p.inside) {
-          p.pause = clock;
+        } else {
+          p.homebound = false;
+          if (p.inside) p.pause = clock;
         }
       }
     } else if (!rides.choose(transit.value)) subway.ride(Number(transit.value));
@@ -723,7 +740,7 @@ export function cityMap(
     if (!p.outside) return;
     const elapsed = clock - p.entered;
     if (p.homebound && p.outside === 'tower') return approach('tower', elapsed);
-    if (p.retreat) return p.retreat.at(elapsed);
+    if (p.retreat) return p.retreat.at(elapsed, !p.exiting);
     if (p.exiting) return approach(p.outside, elapsed, true);
     return gardenVisit(p.outside, elapsed);
   }
@@ -897,7 +914,7 @@ export function cityMap(
       return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site), coffee: undefined,
         match: isCourt(site) ? match : undefined };
     const w = crowd.get(id);
-    if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting)))
+    if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)))
       return { visit: programs.get(id) ?? 0, age: w.coffee ? coffeeAge(w.coffee, clock - w.entered) : clock - w.entered,
         duration: w.pause - w.entered, match: undefined, coffee: w.coffee };
   }
@@ -1074,6 +1091,7 @@ export function cityMap(
     p.seated = false;
     p.route = [ax, ay, ...route];
     p.pause = clock;
+    p.homebound = !classic && !plan && target === 'tower';
     p.destination = plan ? '' : target;
     if (plan) rides.passengers.set(id, plan);
   }
@@ -1403,7 +1421,7 @@ export function cityMap(
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
     let zooAge: number | undefined;
-    for (const w of crowd.values()) if (w.outside === 'zoo' && !w.exiting) zooAge = clock - w.entered;
+    for (const w of crowd.values()) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
     let drill = -1;
     if (draw && !classic && !quiet.checked && demoEnabled()) {
       c.save();
@@ -1411,7 +1429,7 @@ export function cityMap(
       parkingIncident(c, clock);
       c.restore();
       for (const p of [...people.values(), ...crowd.values()]) {
-        if (p.outside === 'depot' && !p.exiting) drill = clock - p.entered;
+        if (p.outside === 'depot' && !p.exiting && !p.retreat) drill = clock - p.entered;
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
@@ -1500,10 +1518,12 @@ export function cityMap(
         caption(idle.get(id)!.name + ' · ' + mode, p.x, p.y, true);
         continue;
       }
-      if (!p.route.length && p.destination && !activities.includes(p.destination)) {
-        // A foreground agent gets the fixture first. A local resident can
-        // stay offstage until it is clear rather than stacking two sprites.
-        if (gates.get(p.destination) !== p) continue;
+      const atGate = !p.route.length && !!p.destination && !activities.includes(p.destination);
+      const waitingAtGate = atGate && gates.get(p.destination) !== p;
+      // Preserve the usual sprite, hit target, name and follow camera while
+      // waiting. Only scenery can yield its place by going offstage.
+      if (waitingAtGate && !idle.has(id)) continue;
+      if (atGate && !waitingAtGate) {
         const site = p.destination;
         beginVisit(site, id);
         p.destination = '';
@@ -1532,6 +1552,11 @@ export function cityMap(
         p.entered = clock;
         p.pause = clock + approachTime(p.outside);
       }
+      if (p.retreat && !p.exiting && clock >= p.pause) {
+        p.entered = p.pause - p.retreat.resumeAge;
+        p.pause = p.entered + visitLength(p.outside);
+        p.retreat = undefined;
+      }
       if (p.outside && clock >= p.pause) {
         if (!p.exiting && !staysOutside(p.outside)) {
           p.inside = p.outside;
@@ -1543,7 +1568,7 @@ export function cityMap(
           p.homebound = p.route.length > 0;
           if (p.homebound) p.destination = 'tower';
         }
-        if (p.retreat) p.coffee = undefined;
+        if (p.exiting) p.coffee = undefined;
         p.outside = '';
         p.retreat = undefined;
         p.exiting = false;
@@ -1670,7 +1695,7 @@ export function cityMap(
       const elapsed = chatting ? clock - Math.max(p.satAt, chatting[1].satAt) : 0;
       const speaking = chatting && spot.side === speaker(elapsed % 10);
       const age = clock - p.entered;
-      if (outing && !quiet.checked && !p.exiting && guardianSite(p.outside) && age >= 1.6 && age <= 6.2) {
+      if (outing && !quiet.checked && !p.exiting && !p.retreat && guardianSite(p.outside) && age >= 1.6 && age <= 6.2) {
         if (age >= 2.8) {
           outing.pose = guardPose(age);
           outing.dir = outing.x < 0 ? 'right' : 'left';
@@ -1746,7 +1771,7 @@ export function cityMap(
           }
         }
       }
-      if (outing && !p.exiting && age >= 3 && age < 5.8) {
+      if (outing && !p.exiting && !p.retreat && age >= 3 && age < 5.8) {
         const site = delivery < 0 ? p.outside : ['parcelPickup', 'parcelDrop', 'parcelReturn'][delivery];
         dialogue.say(site, -1, x, head, focused);
       }
@@ -1767,7 +1792,8 @@ export function cityMap(
         }
         const destination = namesBySite.get(p.destination);
         const place = namesBySite.get(p.outside);
-        const action = delivery >= 0 ? parcels!.label()
+        const action = waitingAtGate ? tr('Aguardando na fila')
+          : delivery >= 0 ? parcels!.label()
           : phase === 'waiting' ? tr('Esperando · {0}', [mode ?? tr('Transporte')])
           : resting ? (chatting ? '' : watching ? tr('Observando pássaros') : tr('Pausa no banco'))
           : p.reservation ? tr('Indo até o banco')
@@ -1798,7 +1824,7 @@ export function cityMap(
     const occupants = new Map<string, string[]>();
     const outside = new Map<string, string>();
     for (const [id, w] of crowd) {
-      if (w.outside && staysOutside(w.outside) && !w.exiting) visitorsAt.set(w.outside, id);
+      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) visitorsAt.set(w.outside, id);
       if (w.outside) outside.set(w.outside, idle.get(id)!.name);
       if (!w.inside || clock - w.entered < 0.4) continue;
       const group = occupants.get(w.inside);
@@ -1929,7 +1955,7 @@ export function cityMap(
       if (match?.id) ids.add(match.id);
       if (match?.partner) ids.add(match.partner);
       for (const [id, w] of crowd)
-        if (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting)) ids.add(id);
+        if (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
       return ids;
     },
     dispose: () => {

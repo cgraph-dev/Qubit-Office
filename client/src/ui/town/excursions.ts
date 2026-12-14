@@ -483,7 +483,8 @@ export function returnToGate(site: string, elapsed: number) {
   for (let i=1; i!==-1; i=previous[i]) route.push(points[i]);
   const drive = drivePath(route.reverse());
   return {
+    resumeAge: elapsed,
     duration: drive.length / walkingSpeed,
-    at: (seconds: number) => position(drive, seconds, false),
+    at: (seconds: number, returning = false) => position(drive, seconds, returning),
   };
 }
