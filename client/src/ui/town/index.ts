@@ -1,3 +1,4 @@
+import { beachVisit } from './beachVisit';
 import { isService } from './serviceBay';
 import { exchange } from './dialogue';
 import { roomRoster, visitors } from './presence';
@@ -150,8 +151,11 @@ function openHarbor(ctx: UiContext) {
   function update() {
     clearTimeout(timer);
     if (!dialog.open || local.hidden) return;
-    const a = eligible();
-    if (agentId !== a?.id) {
+    const awareness = beach.awareness();
+    if (!cue && venue === 'beach') action.hidden = awareness;
+    name.hidden = awareness;
+    const a = awareness ? undefined : eligible();
+    if (!awareness && agentId !== a?.id) {
       start = a ? performance.now() : -Infinity;
       agentId = a?.id;
     }
@@ -229,8 +233,9 @@ function openHarbor(ctx: UiContext) {
       }
     } else {
       const speak = ctx.prefs.bubbles !== 'none' && !check.checked;
-      const line = speak ? exchange(venue, elapsed) : '';
-      insight.hidden = !speak || !exchange(venue, 0);
+      const beachLine = beach.message();
+      const line = beachLine || (speak ? exchange(venue, elapsed) : '');
+      insight.hidden = !beachLine && (!speak || !exchange(venue, 0));
       insight.style.visibility = line ? '' : 'hidden';
       if (insight.textContent !== line) insight.textContent = line;
       paint(
@@ -256,6 +261,7 @@ function openHarbor(ctx: UiContext) {
         football,
         index === 2 ? present().find((b) => b.id !== a?.id) : undefined,
       );
+      if (venue === 'beach') beach.draw(canvas!, now, check.checked);
     }
     battle.draw(canvas!, now);
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
@@ -281,6 +287,15 @@ function openHarbor(ctx: UiContext) {
   const confirmAge = button(notice, tr('Tenho 18 anos ou mais'), () => {});
   notice.onkeydown = (e) => e.stopPropagation();
   ctx.root.append(notice);
+  const beach = beachVisit(foot, (title, message, confirm) => {
+    topic.textContent = title;
+    warning.textContent = message;
+    confirmAge.onclick = () => {
+      notice.close();
+      confirm();
+    };
+    notice.showModal();
+  }, update);
 
   let focus: HTMLButtonElement | undefined;
   const back = button(header, '← ' + tr('Voltar à cidade'), overview);
@@ -379,6 +394,8 @@ function openHarbor(ctx: UiContext) {
   });
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
+    beach.hide();
+    insight.removeAttribute('aria-live');
     battle.hide();
     skyline.hide();
     destinations.hidden = street.hidden = projects.hidden = view !== 'map';
@@ -528,10 +545,17 @@ function openHarbor(ctx: UiContext) {
       tr('Colher frutas'),
     ][i];
     back.focus({ preventScroll: true });
-    update();
+    if (stops[i] === 'beach') {
+      insight.setAttribute('aria-live', 'polite');
+      beach.show();
+    } else update();
   }
   stage.onclick = (e) => {
     if (!cue) {
+      if (
+        venue === 'beach' &&
+        beach.tap(e.offsetX * stage.width / stage.clientWidth, e.offsetY * stage.height / stage.clientHeight)
+      ) return;
       action.click();
       return;
     }

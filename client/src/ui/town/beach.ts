@@ -211,3 +211,72 @@ export function beachLife(c: C, t: number) {
   swimmer(c, t, 89, 198, '#ff6545');
   swimmer(c, t + 7, 292, 209, '#ffdc50');
 }
+
+export type BeachAction = 'rest' | 'juice' | 'swim' | 'incident' | 'staff' | 'intervene';
+
+function shouting(c: C, x: number, y: number, t: number) {
+  const { box: r } = tools(c);
+  const reach = 2 + Math.floor(1.5 + Math.sin(t * 6) * 1.5);
+  for (const d of [-1, 0, 1]) {
+    r(x, y + d * 3, reach, 2, '#c72f40');
+    r(x + reach, y + d * 4, reach, 2, '#c72f40');
+  }
+}
+
+// Only drawn in the local activity view. The cast is fictional and independent
+// of agent presence, even if an agent joins or leaves during the vignette.
+export function beachAction(c: C, action: BeachAction, t: number, elapsed: number) {
+  if (action === 'rest') return;
+  if (action === 'swim') {
+    swimmer(c, elapsed, 188, 206, '#ad74fa');
+    return;
+  }
+  if (action === 'juice') {
+    const walk = Math.min(1, elapsed / 1.8);
+    resident(c, 107, 197 + walk * 93, 97, walk < 1 ? 'right' : 'up', walk < 1 ? 'walk' : 'stand', t, 'f');
+    if (walk === 1) drink(c, 302, 54 + Math.round(21 * Math.min(1, elapsed - 1.8)));
+    return;
+  }
+  const { box: r } = tools(c);
+  const incident = action === 'incident';
+  const retreat = incident ? 0 : Math.min(1, elapsed / 2);
+  if (retreat < 1) {
+    for (const [x, seed] of [[241, 33], [316, 26]]) {
+      const px = x + (x < 270 ? -1 : 1) * 165 * retreat;
+      resident(
+        c,
+        seed,
+        px,
+        132,
+        incident ? 'down' : x < 270 ? 'left' : 'right',
+        incident ? 'stand' : 'walk',
+        t,
+        'm',
+      );
+      if (incident) shouting(c, px + 9, 116, t);
+    }
+  }
+  if (incident) {
+    // Cutaway to the prison overlooking the beach. The red call marks
+    // represent the unwanted chanting without repeating it in text or audio.
+    r(9, 6, 90, 50, ink);
+    r(11, 8, 86, 46, '#818399');
+    for (let y = 10; y < 53; y += 7) for (let x = 12; x < 87; x += 14) r(x, y, 13, 4, '#a9b0ba');
+    for (const x of [19, 58]) {
+      r(x, 14, 30, 32, ink);
+      r(x + 2, 16, 26, 27, '#464866');
+      resident(c, x + 90, x + 14, 43, 'down', 'stand', t, 'm');
+      for (let i = 3; i < 30; i += 8) r(x + i, 14, 2, 31, ink);
+      r(x - 1, 45, 33, 3, cream);
+      shouting(c, x + 21, 31, t);
+    }
+    for (const x of [221, 344]) {
+      r(x - 2, 130, 6, 11, ink);
+      r(x, 131, 2, 5, cream);
+      r(x, 138, 2, 2, cream);
+    }
+  } else {
+    resident(c, 189, 267, 155, 'left', 'stand', t, 'f');
+    if (action === 'staff') resident(c, 406, 301, 141, 'right', 'stand', t, 'f');
+  }
+}
