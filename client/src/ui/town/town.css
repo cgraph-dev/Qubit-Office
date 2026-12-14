@@ -833,3 +833,55 @@
     max-width: 42vw;
   }
 }
+
+/* The marker stays legible at island scale. Only the chevron bobs, never its hit target. */
+.town .town-map > button.town-player {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 4;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  overflow: visible;
+}
+.town-player span {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 18px;
+  filter: drop-shadow(0 2px 0 #111228) drop-shadow(0 0 3px #4fffff);
+  pointer-events: none;
+}
+.town-player span::before, .town-player span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #181733;
+  clip-path: polygon(0 0,50% 24%,100% 0,100% 42%,50% 100%,0 42%);
+}
+.town-player span::after {
+  inset: 3px;
+  background: linear-gradient(white 30%, #5bffff 31%, #00b3eb);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .town-player:not(.still) span { animation: town-locate 1.15s ease-in-out infinite alternate; }
+}
+@keyframes town-locate { to { transform: translateY(-4px); } }
+dialog.town-character {
+  width: min(420px, 94vw);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  color: #fff5ea;
+  background: #211932;
+  border: 2px solid #e7af61;
+  border-radius: 6px;
+  padding: 0;
+}
+.town-character::backdrop { background: #09091ba8; }
+.town-character .ui-char { margin: 0; padding: 14px; }
+.town-character .ui-char__actions { position: sticky; bottom: 0; background: #211932; padding: 8px 0; z-index: 2; }

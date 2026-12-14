@@ -1,3 +1,4 @@
+import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
 import { zooWest } from './zoo';
@@ -681,6 +682,7 @@ export function cityMap(
   const activeFeet = new Map<string, { x: number; y: number }>();
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
+  const visitor = visitorEditor(map, me.seed);
   follow.onchange = () => {
     const id = follow.value;
     const person = crowd.get(id);
@@ -1440,7 +1442,7 @@ export function cityMap(
         c.restore();
       }
       const sprite = characterSprite({
-        appearance: appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
+        appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: outing?.held,
         dir: outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting || outing?.pose === 'sit' || outing?.pose === 'wait',
@@ -1536,10 +1538,7 @@ export function cityMap(
         if (labelY > anchor - 64)
           captions.push({ x: labelX, y: labelY, width, text, speaking: !!speaking, alpha: 1 - entry });
       }
-      if (p === me) {
-        c.fillStyle = '#ffcb48';
-        for (let j = 0; j < 5; j++) c.fillRect(x - 5 + j, y - 34 + j, 11 - 2 * j, 1);
-      }
+      if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked);
       c.restore();
     }
     // Publish one marker per building after all arrivals and exits, including

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O visitante controlado pelo mouse ganhou uma seta turquesa e o editor de aparência dos agentes. Nome e aparência ficam neste navegador. A sede ganhou janelas em relevo e um novo terraço.
 - O cemitério ganhou um jardim de velas ao sul e a masmorra ganhou um pátio com dois altares. Os visitantes percorrem os caminhos até o portão mesmo se mudarem de destino.
 - Cada nova casa abre o interior do bairro. A escala de quem atende no quiosque acompanha a dos visitantes. O zoológico deixa a curva dos ônibus livre.
 - Novos letreiros com tipografia ajustada à fachada e símbolos próprios para lojas, serviços e espaços culturais.
