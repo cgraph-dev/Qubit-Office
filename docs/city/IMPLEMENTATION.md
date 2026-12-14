@@ -7,14 +7,14 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
 | B1 B4 R13 P01 | `harbor.ts` `excursions.ts` `arrivals.ts` | Trace each entrance to its interior spawn, validate IDs and return to the same desk. |
-| P02 D3 R14 | `gateQueue.ts` `yielding.ts` `loungeSeats.ts` | Check simultaneous table, corridor and shelf reservations and cleanup on interruption. |
+| D3 | `gateQueue.ts` `yielding.ts` `loungeSeats.ts` | Check simultaneous table, corridor and shelf reservations and cleanup on interruption. |
 | B2 C5 K03 | `cafeTrip.ts` `cafeFloor.ts` | Follow the downtown walk, seat handoff and return in both directions. |
 | C4 P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
 | B5 P06 I2 I3 | `map.ts` `wayfinder.ts` | Check search, narrow screens, keyboard return, agent portraits and follow across doors. |
 | C1 P03 | `frontage.ts` `map.ts` | Compare reachable object cues with pointer and keyboard hit bounds at each scale. |
 | D1 D2 D5 | `outings.ts` `performances.ts` `conversation.ts` | Match schedules to availability, check pose transitions, invitation and greeting responses. |
 | D4 | `parcels.ts` `companions.ts` | Trace delivery and receipt, then check relationship updates on shared completion. |
-| P04 C2 N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Finish room traversal and two-person meeting flow across distinct floor plans. |
+| C2 N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Finish room traversal and two-person meeting flow across distinct floor plans. |
 | C3 K01 | `desks.ts` `skyline.ts` | Check project filtering and agent selection against real Office rooms. |
 
 ## Regions and venue details

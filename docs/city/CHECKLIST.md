@@ -30,7 +30,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 14 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 86 of 200 boxes checked and 114 open. The numbered requirements account for 33 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 43% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 89 of 200 boxes checked and 111 open. The numbered requirements account for 36 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 44.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -64,6 +64,12 @@ Follow the build order below. Capture a live return to work during the scheduled
 **Courtyards and recall.** Seven eastern facades share the threshold coordinates used for arrivals and departures. Both seats on every listed harbor and transit bench were reserved in a test. The browser crowd run had 38 idle candidates. Four assigned visitors reached the technology entrance after 20, 37, 53 and 69 seconds. Across 910 sampled frame intervals during zoom, the median was 16.7 ms and the 95th percentile was 33.4 ms. `node scripts/check-city-recall.cjs` checked a simulated return to work from a temporary trailer park room. `CITY_LIVE=1 node scripts/check-city-recall.cjs` observed three distinct visitors over 145 seconds. None began work inside a venue. Leave the live interruption check open.
 
 **Earlier local evidence.** The client build, type check, three translations and 230 focused tests in 30 files passed. Chromium checked 49 destinations, 5,356 walking cells, 19 paths and seven road and rail paths. The zoom check rejected oversized canvas uploads while sampling the rendered overview and all destination targets. The notification check exercised simultaneous cards at 390 and 1440 pixels, including space for Reply, close, reduced motion and clearance above the map controls. The seeded trailer park visit opened and released a temporary project room. A separate 145-second observation in two live clients saw no busy session on the city list and no provider interruption of a visitor.
+
+### Room evidence · December 14
+
+P02 and R14 · f967262, 147c56a and c413125. One visitor at a time owns the lounge route to shared furniture. A name sort or new arrival cannot change the turn. Two visitors use the same chair in sequence, with the second waiting in a separate bay. Lost visitors release their turns and chairs. The café queues departures on separate sides of the door. `node_modules/.bin/vitest run client/src/ui/town/{agentButton,cafeTrip,council,gateQueue,loungeSeats,presence,routes,recall,desks}.test.ts` passed 30 checks. A live provider interrupt remains open under P05.
+
+P04 · c5d6f84 and 3b8bbec. `node scripts/check-city-outings.cjs` exercised the board, alternating dialogue and rendered approach and retreat in isolated Chromium. Removing a speaker prevented silent substitution. The visit-local note survived hiding and reopened empty on a fresh instance. This checks the modules separately from full application navigation.
 
 ### Outing evidence · December 14
 
@@ -190,9 +196,9 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-gaps). These are the next acceptance checks, separate from the 27 RPG ideas. Partial implementations stay open. Each check must work with a real session where relevant and without an account for local play.
 
 - [ ] P01 **Unbroken travel.** Follow one person from the desk through the door, across the zebra crossing and back. Include stairs, interrupt mid-step, reverse twice and reroute around a blocked exit. No identity swap or instant relocation.
-- [ ] P02 **Space for people.** Reserve a door, corridor and chair by actor ID. Send two agents to the same seat, show one waiting, release it on cancellation or disconnect and prove both can leave.
+- [x] P02 **Space for people.** Reserve a door, corridor and chair by actor ID. Send two agents to the same seat, show one waiting, release it on cancellation or disconnect and prove both can leave.
 - [ ] P03 **Visible actions.** Indicate reachable objects on focus. Support tap and keyboard for sit, read, pour, sip, return cup and stand. Verify contact frames, occupied state and clean cancellation at each stage.
-- [ ] P04 **Meetings.** Invite two available agents to the board, point to a chart, take turns, record an optional local note and disperse. A missing attendee cannot silently become a different agent.
+- [x] P04 **Meetings.** Invite two available agents to the board, point to a chart, take turns, record an optional local note and disperse. A missing attendee cannot silently become a different agent.
 - [ ] P05 **Return to work.** During a break change the actual session to working or waiting. Reclaim its own desk and preserve draft, selection, model, tools and terminal. Confirm no task starts from an animation.
 - [ ] P06 **Find an agent.** Select someone in the sidebar, follow them across a threshold and detach the camera by dragging. Keep off-screen and overflow sessions reachable beyond the first six desks.
 - [ ] P07 **Street safety.** Drive a code-drawn delivery van to HQ. Yield before a crossing, stop at a bay, unload a parcel, obtain reception acknowledgement and leave. Inspect front, rear, side and turns against the vehicle references.
@@ -387,7 +393,7 @@ December 13. Keep all game state local and separate from credentials, task queue
 - [x] R11 Award three or five browser-local gems once per victory. Ignore moves after victory.
 - [x] R12 Give moves and loot distinct optional sounds. Keep sounds off by default and suppress motion in quiet mode.
 - [ ] R13 Connect each exterior threshold to an interior spawn and carry the same route through multi-room interiors. Test interrupted visits.
-- [ ] R14 Reserve tables, seats and shelves per visitor. Release reservations on disconnect or return to work.
+- [x] R14 Reserve tables, seats and shelves per visitor. Release reservations on disconnect or return to work.
 - [x] R15 Add a neighborhood quest journal. Start with a parcel pickup, delivery and return path.
 - [x] R16 Add friendships from completed shared activities and let companions invite each other.
 - [x] R17 Assign habitats to foxes, owls and river otters. Use dawn, daylight and night schedules. Firefly Woods uses the city clock. Chromium captures at 06, 13 and 22 showed each animal. The route test samples 900 frames.
