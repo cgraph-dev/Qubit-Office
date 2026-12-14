@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Nas salas com área de descanso, os visitantes mantêm a poltrona quando a lista muda. Eles podem buscar um livro, ler, devolvê-lo à estante e voltar ao mesmo lugar.
 - Na cidade, os agentes saem pela porta da sede um por vez e mostram nos balões quando aguardam na fila ou na faixa de pedestres. A visita guiada mantém os personagens já distribuídos.
 - Na cidade, semáforos indicam quando atravessar. Os carros deixam a faixa livre nas filas e podem desviar pela avenida interna no leste. Quem vai atravessar aguarda a passagem dos ônibus e táxis previstos.
 - Basquete e futebol agora têm partidas de dois contra dois. O mapa e a quadra aberta mostram o mesmo placar, passes, arremessos e rebotes. Os visitantes conversam durante o jogo, descansam no banco e vão ao vestiário. Personagens locais completam os times.

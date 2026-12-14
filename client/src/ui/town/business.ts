@@ -6,6 +6,7 @@ import { roomView } from './roomView';
 import { lounge } from './lounge';
 import { repertoire } from './repertoire';
 import { palettes } from './performances';
+import { loungeSeats } from './loungeSeats';
 import { journey, type Routine } from './routes';
 import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
@@ -76,7 +77,7 @@ export function business(
   const actions = line();
   actions.className = 'town-actions';
   const player = add('small', actions);
-  const keys: Routine[] = ['coffee', 'snack', 'show', 'wash', 'water', 'sit'];
+  const keys: Routine[] = ['coffee', 'snack', 'show', 'wash', 'water', 'sit', 'read'];
   const choices = [
     tr('Pausa para café'),
     tr('Fazer um lanche'),
@@ -84,6 +85,7 @@ export function business(
     tr('Ir ao banheiro'),
     tr('Beber água'),
     tr('Sentar-se'),
+    tr('Lendo'),
   ];
   const row = line(),
     buttons = desks.map((_, i) =>
@@ -289,8 +291,9 @@ export function business(
     }
     draw();
   }
+  const seating = loungeSeats();
   let guestKey = '';
-  let automatic: { play: ReturnType<typeof journey>; action: Routine; start: number; id: string } | undefined;
+  let automatic: { play: ReturnType<typeof journey>; action: Routine; start: number; id: string; desk: number; column?: number } | undefined;
   let turn = 0;
   function draw() {
     const c = stage.getContext('2d');
@@ -303,9 +306,14 @@ export function business(
     const now = performance.now();
     if (motion.checked || actions.hidden) automatic = undefined;
     const onFloor = list.value === place + ':0' ? roster : agents.filter((v): v is AgentInfo => !!v);
+    const unassigned = onFloor.filter(g => !agents.some(desk => desk?.id === g.id));
+    const seats = seating.sync(list.value, place, unassigned.map(g => g.id));
     if (
       automatic &&
-      (!onFloor.some((g) => g.id === automatic?.id) || !automatic.play(now - automatic.start))
+      (!onFloor.some((g) => g.id === automatic?.id) ||
+        automatic.desk !== agents.findIndex(g => g?.id === automatic?.id) ||
+        automatic.column !== seats.get(automatic.id) ||
+        !automatic.play(now - automatic.start))
     ) {
       automatic = undefined;
       turn++;
@@ -323,7 +331,9 @@ export function business(
         id: guest.id,
         action,
         start: now,
-        play: journey([desk < 0 ? 12 : [5, 12, 19][desk], 0], action),
+        desk,
+        column: seats.get(guest.id),
+        play: journey(seating.home(guest.id, desk), action, seats.has(guest.id)),
       };
     }
     const actor = automatic ? onFloor.find((g) => g.id === automatic?.id) : a;
@@ -345,9 +355,7 @@ export function business(
       floor < 0 ? palettes[theme[1]] : undefined,
     );
     if (!actions.hidden) {
-      const guests = onFloor.filter(
-        (guest) => !(active && guest.id === actor?.id) && !agents.some((desk) => desk?.id === guest.id),
-      );
+      const guests = unassigned.filter(guest => guest.id !== active?.id && seats.has(guest.id));
       lounge(
         c,
         place,
@@ -358,6 +366,7 @@ export function business(
         theme,
         guests,
         keys[2] === 'service',
+        seats,
       );
     }
   }
@@ -480,6 +489,8 @@ export function business(
   if (storage) window.addEventListener('storage', receive);
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
+    automatic = undefined;
+    seating.clear();
     office.hide();
     if (root.hidden) return;
     root.hidden = true;

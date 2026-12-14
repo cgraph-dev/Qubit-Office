@@ -11,6 +11,7 @@ export const fixtures: Fixture[] = [
   ['coffee_machine', 4, 3],
   ['microwave', 5, 3],
   ['vending_machine', 6, 3],
+  ['bookshelf', 1, 5],
   ['cafe_table', 3, 7],
   ['cafe_chair', 2, 7, 'right'],
   ['cafe_chair', 4, 7, 'left'],
@@ -42,6 +43,11 @@ floor.set(12, 1, BLOCKED);
 const path = new PathFinder(floor);
 type Beat = { at: Point; pose: Pose | 'private'; duration: number; dir: Dir };
 export const routines = {
+  read: [
+    { at: [1, 6], pose: 'use', duration: 750, dir: 'up' },
+    { at: [2, 6], pose: 'read', duration: 3200, dir: 'down' },
+    { at: [1, 6], pose: 'use', duration: 750, dir: 'up' },
+  ],
   sit: [{ at: [2, 6], pose: 'sit', duration: 4200, dir: 'right' }],
   coffee: [
     { at: [4, 4], pose: 'use', duration: 1250, dir: 'up' },
@@ -67,12 +73,16 @@ export function route(start: Point, end: Point): Point[] {
   for (let i = 0; i < pairs.length; i += 2) result.push([pairs[i], pairs[i + 1]]);
   return result;
 }
-export function journey(home: Point, activity: Routine | Point) {
+export function journey(home: Point, activity: Routine | Point, seated = false) {
   const beats: Beat[] =
     typeof activity === 'string'
       ? routines[activity]
       : [{ at: activity, pose: 'stand', dir: 'down', duration: 800 }];
   const steps: Beat[] = [];
+  // The chair is solid for pathfinding. Only its owner may rise into
+  // the aisle and sit back down across that last tile.
+  const origin: Point = seated ? [home[0], home[1] + 1] : home;
+  if (seated) steps.push({ at: home, pose: 'walk', dir: 'up', duration: 200 });
   let last = home;
   function walk(to: Point) {
     for (const at of route(last, to)) {
@@ -92,8 +102,9 @@ export function journey(home: Point, activity: Routine | Point) {
     steps.push(beat);
   }
   walk(home);
+  if (seated) steps.push({ at: origin, pose: 'walk', dir: 'down', duration: 200 });
   return (time: number) => {
-    let from = home;
+    let from = origin;
     for (const beat of steps) {
       if (time < beat.duration) {
         const f = Math.max(0, time) / beat.duration;

@@ -26,6 +26,7 @@ export function lounge(
   theme: Cue,
   guests: AgentInfo[] = [],
   service = false,
+  seats: ReadonlyMap<string, number> = new Map(),
 ) {
   const theatre = place === 'theatre',
     cinema = place === 'cinema';
@@ -49,7 +50,7 @@ export function lounge(
       seated: pose === 'sit',
       dir,
       frame: Math.floor(time / poseFrameDuration(pose)),
-      held: drink ? (activity === 'water' ? 'water' : 'coffee') : 'none',
+      held: pose === 'read' ? 'book' : drink ? (activity === 'water' ? 'water' : 'coffee') : 'none',
     });
     r(x - 6, y - 2, 12, 3, '#20192955');
     c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
@@ -188,16 +189,17 @@ export function lounge(
     }
     if (place === 'hotel') person(206, 47, 'talk', 'down');
     for (const x of [168, 232]) {
-      const s = furnitureSprites(place === 'restaurant' ? 'cafe_table' : 'armchair', 'up').base;
+      const s = furnitureSprites('armchair', 'up').base;
       c.drawImage(s.canvas, x - s.ax, 128 - s.ay);
     }
   }
   // Only use blocked furniture cells for visitors so the cross aisle stays free.
-  const seats = stage || presentation ? [168, 232, 248, 184, 216] : [168, 232];
-  guests.slice(0, seats.length).forEach((guest, i) => {
+  guests.forEach((guest, i) => {
+    const col = seats.get(guest.id);
+    if (col === undefined) return;
     const watching = stage || presentation;
     const speaking = !watching && guests.length > 1 && Math.floor(time / 2300) % 2 === i;
-    person(seats[i], 124, speaking ? 'talk' : 'sit', watching ? 'up' : i ? 'left' : 'right', guest);
+    person(col * 16 + 8, 124, speaking ? 'talk' : 'sit', watching ? 'up' : col > 12 ? 'left' : 'right', guest);
   });
   if (step && step.pose !== 'private' && step.pose !== 'sit') {
     const x = step.x * 16 + 8,
