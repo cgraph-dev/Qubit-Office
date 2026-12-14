@@ -31,50 +31,99 @@ export const portals = [
   [784, 135, 0],
   [970, 135, Math.PI],
 ] as const;
+type Corner = [number, number, number?];
+
 export function tunnel(c: CanvasRenderingContext2D, front: boolean, t = 0) {
   for (const [x, y, angle] of portals) {
     c.save();
     c.translate(x, y);
-    c.rotate(angle);
-    const r = (x: number, y: number, w: number, h: number, col: string) => {
+    const side = angle !== Math.PI / 2;
+    if (angle === Math.PI) c.scale(-1, 1);
+
+    // Across the bore, height, then depth into the hillside. Both east and
+    // west portals have their near pier at the bottom of the screen. The
+    // vertical track gets an upright south-facing arch at the end of its bend.
+    function face(col: string, ...points: Corner[]) {
+      c.beginPath();
+      for (const [u, z, depth = 0] of points) {
+        if (side) c.lineTo(9 - u * 0.65 - depth, u * 0.62 - z);
+        else c.lineTo(u, 8 - depth - z);
+      }
+      c.closePath();
       c.fillStyle = col;
-      c.fillRect(x, y, w, h);
-    };
-    if (!front) {
-      r(-16, -18, 28, 36, '#1b2136');
-      r(-7, -16, 18, 31, '#0e1221');
-      for (const i of [-4, 4]) r(-7, i, 20, 1, '#919fb3');
-      for (let j = 0; j < 10; j++) r(j, -14, 1, 27, 'rgba(9,12,25,' + (10 - j) * 0.07 + ')');
-    } else {
-      // Retaining blocks wrap the bore. The projecting cap obscures
-      // the roof as the train enters and the rails remain visible.
-      r(-20, -19, 21, 38, '#262838');
-      for (let j = 0; j < 6; j++) {
-        const y = -18 + j * 6;
-        r(-19, y, 16, 5.6, j % 2 ? '#817a77' : '#a79c8a');
-        r(-19, y, 16, 1, '#d7cdb5');
-        r(-15 + (j % 2) * 6, y, 1, 5.6, '#504f60');
-      }
-      r(-8, -19, 10, 38, '#414057');
-      r(-7, -19, 4, 38, '#b5b4b1');
-      r(-7, -19, 1, 38, '#ede5d3');
-      r(-2, -18, 2, 36, '#726e74');
-      for (const d of [-1, 1]) {
-        c.save();
-        c.scale(1, d);
-        r(-4, 10, 17, 9, '#292438');
-        r(-3, 11, 15, 7, '#837f81');
-        r(-3, 11, 15, 2, '#c4c0b5');
-        r(-1, 13, 11, 4, '#424257');
-        for (let i = 0; i < 3; i++) r(i * 4, 13, 2, 4, '#ffbf57');
-        for (let i = 0; i < 4; i++) r(1 + i, 6 + i, 1, 5, '#5d6072');
-        c.restore();
-      }
-      r(-7, -6, 6, 12, '#29384e');
-      r(-6, -5, 4, 10, '#418bc0');
-      r(8, 11, 5, 6, '#171b2e');
-      r(9, 12, 3, 3, Math.sin(t * 3 + x) > 0.55 ? '#89ffd5' : '#3da686');
+      c.fill();
     }
+    function panel(col: string, a: number, b: number, low: number, high: number, d = 0) {
+      face(col, [a, low, d], [b, low, d], [b, high, d], [a, high, d]);
+    }
+    const ink = '#202439';
+    const gold = '#ffbd50';
+    const depth = side ? 22 : 9;
+    if (!front) {
+      if (side) {
+        face('#32324a66', [-15, 0], [15, 0], [15, 0, -4], [-15, 0, -4]);
+        face('#575669', [-9, 0], [-14, 0], [-14, 0, -2], [-9, 0, -2]);
+      }
+      panel('#0c1123', -13, 13, 0, 23);
+      // Rails receding under the stonework. Keep the dark recess behind
+      // the moving carriages, including the leading and trailing couplers.
+      for (const u of [-4, 4]) {
+        face('#798798', [u, 0, 10], [u + 1, 0, 10], [u + 1, 0, -6], [u, 0, -6]);
+      }
+      for (let d = 0; d < 9; d++) {
+        face('#0c102040', [-8, 0, d], [8, 0, d], [8, 0, 10], [-8, 0, 10]);
+      }
+    } else if (side) {
+      // The far pier sits behind the train. Only redraw the near half
+      // and the arch above the roofline as the leading cab passes.
+      c.beginPath();
+      c.rect(-24, -36, 33, 54);
+      c.rect(9, -36, 14, 20.5);
+      c.clip();
+    }
+
+    // Only the near return wall and crown pass in front of the consist.
+    // The stepped intrados leaves the complete 10-unit tall car in view.
+    if (side) {
+      face(ink, [14, 0], [14, 0, depth], [14, 24, depth], [14, 24]);
+      for (let row = 0; row < 5; row++) {
+        const h = 1 + row * 4.5;
+        const seam = row % 2 ? 8 : 14;
+        for (const [a, b] of [[1, seam], [seam + 0.6, depth - 1]]) {
+          face(row % 2 ? '#6d6c7d' : '#777888', [14, h, a], [14, h, b],
+            [14, h + 4, b], [14, h + 4, a]);
+        }
+      }
+      face('#3f465d', [14, 0], [14, 0, depth], [14, 3, depth], [14, 3]);
+    }
+    const arch = [[-14, 0], [-9, 0], [-9, 11], [-8, 15], [-5, 18],
+      [0, 19], [5, 18], [8, 15], [9, 11], [9, 0], [14, 0]] as const;
+    face(ink, ...arch.map(([u, z]): Corner => [u, z]), [14, 24], [-14, 24]);
+    for (const dir of [-1, 1]) {
+      const a = dir * 9.6, b = dir * 13.5;
+      for (let j = 0; j < 3; j++) {
+        panel(j === 1 ? '#c1bba8' : '#a6a4a1', a, b, j * 4 + 0.5, j * 4 + 4);
+      }
+      panel(ink, a, b, 2, 8);
+      for (const h of [2.4, 5.4]) {
+        face(gold, [a, h], [b, h + 1], [b, h + 2.4], [a, h + 1.4]);
+      }
+      face('#b2aead', [a, 11.6], [b, 12], [b, 18], [dir * 8.7, 15.1]);
+      face('#d2cabc', [dir * 8.5, 15.7], [b, 18.6], [b, 22.4], [dir * 5.6, 18.4]);
+      face('#b6b5b4', [dir * 5, 18.8], [dir * 12, 22.4], [dir * 2.8, 22.4], [dir * 2, 19.5]);
+    }
+    face('#f4db9f', [-1.6, 19.4], [1.6, 19.4], [2.2, 23], [-2.2, 23]);
+    // Project the cap backwards along the tracks. Its lip catches the light.
+    face('#959aa7', [-15, 24], [15, 24], [15, 24, depth], [-15, 24, depth]);
+    face('#c6c6bd', [-13, 24, 1], [13, 24, 1], [13, 24, depth - 1], [-13, 24, depth - 1]);
+    for (const d of side ? [6, 12, 18] : [4]) {
+      face('#858895', [-13, 24, d], [13, 24, d], [13, 24, d + 0.6], [-13, 24, d + 0.6]);
+    }
+    face('#474b61', [15, 22], [15, 24], [15, 24, depth], [15, 22, depth]);
+    panel('#646477', -15, 15, 22.5, 25, -1);
+    panel('#f4ecd0', -15, 15, 23.5, 24.5, -1);
+    panel(ink, 9.5, 14, 9, 13, -1);
+    panel(Math.sin(t * 3 + x) > 0.55 ? '#89ffd5' : '#3da686', 10.4, 13.1, 10, 12, -1);
     c.restore();
   }
 }
