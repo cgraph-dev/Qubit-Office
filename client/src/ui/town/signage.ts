@@ -59,7 +59,11 @@ export function insignia(c: C, id: string, x: number, y: number, r: number, aspe
   c.fillStyle = neon ? '#391535' : '#183355';
   c.fill(edge);
   for (const a of [-1, 1]) for (const b of [-1, 1]) dot(a * 11.5, b * 10.5, 1, cream);
-  if (id === 'cinema') {
+  if (id === 'tower') {
+    paint('M-10 -6L-6 -10H6L10 -6V5L6 9H-6L-10 5Z', cyan);
+    paint('M-6 -4L-4 -6H4L6 -4V3L4 5H-4L-6 3Z', '#17415d');
+    paint('M0 1H5L13 11H7Z', gold);
+  } else if (id === 'cinema') {
     paint('M-11 -4H11V10H-11Z', '#b4275a', cream);
     paint('M-12 -6L10 -13L11 -9L-11 -2Z', cream);
     for (let i = 0; i < 4; i++) {

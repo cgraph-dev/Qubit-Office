@@ -257,51 +257,109 @@ export function building(
     retail = id === 'market' || id === 'cafe',
     night = ['cabaret', 'arcade', 'cinema'].includes(id);
   if (id === 'tower') {
-    for (const [x, y, w] of [
-      [4, 55, 92],
-      [16, 34, 68],
-      [26, 18, 48],
-      [38, 6, 24],
-    ]) {
-      if (y === 55) roofDeck(c, id);
-      else {
-        for (let j = 0; j < 6; j++) {
-          r(x + 3 - j * 0.5, y - 6 + j, w - 6 + j, 1.2, j === 0 ? cream : j === 5 ? ink : '#1d5569');
-          if (j > 0 && j < 5) for (let k = 6; k < w - 2; k += 5) r(x + k, y - 6 + j, 0.6, 1.2, '#72939d');
-        }
+    // Setbacks face the street. Each wing owns its own bays so there are no
+    // hidden cutouts behind the central shaft or the entrance canopy.
+    const slate = '#1c3450', jade = '#286076', bronze = '#a76946';
+    function cornice(u: number, v: number, span: number) {
+      r(u, v, span, 2.8, ink);
+      r(u + 0.6, v, span - 1.2, 1.7, bronze);
+      r(u + 0.6, v, span - 1.2, 0.9, cream);
+      r(u + 1, v + 1.7, span - 2, 0.35, gold);
+    }
+    function pier(u: number, v: number, end: number) {
+      r(u - 2, v, 4, end - v, ink);
+      r(u - 1.5, v, 3, end - v, bronze);
+      r(u - 1.5, v, 1.9, end - v, '#ebbb73');
+      r(u - 1.5, v, 0.65, end - v, cream);
+      for (const y of [v, end - 2]) cornice(u - 2.2, y, 4.4);
+    }
+    function office(u: number, v: number, span: number, height: number, warm: boolean) {
+      r(u - 1, v - 1, span + 2, height + 2, ink);
+      r(u, v, span, height, warm ? '#ffda82' : '#73bfd8');
+      cutPane(c, u, v, span, height, warm, span < 8);
+      r(u - 0.5, v + height, span + 1, 0.55, '#89b6c1');
+      r(u - 0.5, v + height + 0.55, span + 1, 0.65, '#13223f');
+    }
+
+    // Recessed side wings and planted lower terraces.
+    for (const x of [11, 72]) {
+      r(x + 2, 27, 13, 6, ink);
+      r(x + 3, 27, 11, 5, jade);
+      for (let j = 0; j < 3; j++) r(x + 4, 27 + j, 9, 0.45, '#94ccd2');
+      r(x, 30, 17, 26, ink);
+      r(x + 1, 31, 15, 24, jade);
+      for (const v of [34, 44]) {
+        office(x + 2, v, 5.5, 7, v === 34 && x === 11);
+        office(x + 9.5, v, 5.5, 7, v === 44 && x === 72);
       }
-      box(x, y, w, 97 - y, blue);
-      for (let i = x + 3; i < x + w - 5; i += 6)
-        for (let j = y + 4; j < 91; j += 6) {
-          r(i, j, 4, 5, ink);
-          r(i, j, 3.5, 4, (i + j) % 13 < 2 ? gold : '#55b5dd');
-          if (x === 38 && j < 60) cutPane(c, i, j, 3.5, 4, (i + j) % 13 < 2, true);
-          r(i, j, 3.5, 1, '#bddff6');
-        }
-      for (const dx of [x, x + w - 2]) r(dx, y, 1.5, 96 - y, gold);
-      r(x, y, w, 1.5, cream);
-      for (const u of [x + 2, x + w - 3]) r(u, y + 2, 1, 94 - y, '#9bdeff');
-      for (let v = y + 9; v < 91; v += 12) {
-        r(x + 2, v, w - 4, 1, '#142d54');
-        r(x + 2, v + 1, w - 4, 0.6, '#fff4c285');
+      cornice(x - 1, 30, 19);
+    }
+    for (const x of [4, 72]) {
+      r(x, 54, 24, 43, ink);
+      r(x + 1, 55, 22, 41, slate);
+      for (let j = 0; j < 10; j++) {
+        const u = x + 3 + j * 2, v = 53 - Math.sin(j * 2 + x);
+        disc(u, v, 2.1, '#16444b');
+        disc(u - 0.3, v - 0.7, 1.6, '#39836d');
+        r(u - 1, v - 2, 1.7, 0.7, '#a7cd71');
+      }
+      cornice(x - 1, 54, 26);
+      pier(x + 2, 56, 94);
+      for (const v of [59, 69]) {
+        office(x + 5.5, v, 7, 7, x === 72 && v === 59);
+        office(x + 14.5, v, 7, 7, x === 4 && v === 69);
+      }
+      cornice(x - 1, 78, 26);
+      office(x + 6, 82, 14, 10, true);
+      r(x + 4, 93, 18, 1, bronze);
+      cornice(x, 95, 24);
+    }
+
+    // A lantern with graduated brass fins, a lightning rod and a Q medallion.
+    r(49, 1, 2, 12, ink);
+    r(49.4, 1, 0.7, 10, cream);
+    disc(50, 1, 1.3, red);
+    for (let j = 0; j < 4; j++) {
+      const u = 46 - j * 6, v = 5 + j * 4;
+      r(u, v, 100 - 2 * u, 24 - v, ink);
+      r(u + 1, v, 98 - 2 * u, 23 - v, jade);
+      cornice(u - 0.5, v, 101 - 2 * u);
+    }
+    for (let j = 0; j < 4; j++) {
+      for (const u of [40 - j * 2.6, 60 + j * 2.6]) {
+        const v = 11 + j * 2.7;
+        r(u - 0.8, v, 1.6, 23 - v, bronze);
+        r(u - 0.8, v, 0.9, 23 - v, gold);
       }
     }
-    r(49, 0, 2, 9, ink);
-    disc(50, 1, 1.4, red);
-    for (const x of [6, 77]) {
-      box(x, 80, 17, 15, '#18476a');
-      glass(x + 2, 82, 13, 11, false);
-      box(x - 1, 77, 19, 4, gold);
+    r(28, 22, 44, 44, slate);
+    cornice(27, 21, 46);
+    insignia(c, id, 50, 15.5, 8.5, w / h);
+    for (const u of [29, 71]) pier(u, 18, 64);
+    for (const u of [44, 56]) {
+      r(u - 0.9, 24, 1.8, 41, jade);
+      r(u - 0.9, 24, 0.45, 41, '#87c8ca');
     }
-    box(23, 61, 54, 19, ink);
-    for (const x of [24, 71]) {
-      box(x, 62, 5, 34, gold);
-      r(x + 1.5, 63, 1.5, 30, '#915623');
-      disc(x + 2.5, 66, 1.4, cream);
+    for (let floor = 0; floor < 4; floor++) {
+      const v = 25 + floor * 10;
+      for (let j = 0; j < 3; j++) {
+        office(33.5 + j * 12, v, 9, 7, [1, 2, 0, 2][floor] === j);
+      }
     }
-    r(28, 63, 44, 1, gold);
-    r(28, 78, 44, 1, gold);
-    banner('QUBIT HQ', ink, 65);
+    // Projecting marquee and a double-height, glass-fronted lobby.
+    r(26, 64, 48, 33, ink);
+    r(29, 78, 42, 18, jade);
+    for (const u of [33, 59]) {
+      office(u, 81, 8, 12, false);
+      r(u, 94, 8, 1, bronze);
+    }
+    for (const u of [29, 71]) pier(u, 79, 95);
+    for (const u of [22, 72]) {
+      for (let j = 0; j < 3; j++) cornice(u + (u === 22 ? j : 0), 67 + j * 3, 6 - j);
+    }
+    cornice(25, 63, 50);
+    banner('QUBIT HQ', '#163b54', 65);
+    cornice(24, 77, 52);
     door();
   } else if (civic) {
     box(4, 36, 92, 60, '#d58c60');
