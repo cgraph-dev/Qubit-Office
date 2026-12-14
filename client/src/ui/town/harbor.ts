@@ -47,7 +47,7 @@ const doors: Record<string, [number, number, number, number]> = {
   studio: [2076, 320, 110, 130],
   restaurant: [468, 504, 93, 58],
   square: [540, 420, 112, 112],
-  garden: [1448, 588, 288, 168],
+  garden: [1444, 588, 288, 168],
   pingpong: [608, 592, 96, 35],
   suburb: [732, 116, 90, 83],
   homes: [1168, 252, 94, 70],
@@ -217,9 +217,13 @@ street(
   372,
 );
 street(1364, 208, 1352, 220, 1352, 416, 1464, 416);
-street(1448, 416, 1448, 420);
-street(1352, 416, 1292, 416, 1292, 584, 1312, 608, 1448, 608, 1448, 588);
-street(1448, 608, 1576, 608, 1592, 592, 1592, 416, 1544, 416);
+street(1444, 416, 1444, 420);
+street(1352, 416, 1292, 416, 1292, 584, 1312, 608, 1444, 608, 1444, 588);
+street(1444, 608, 1576, 608, 1592, 592, 1592, 416, 1544, 416);
+// Connect the west walk to the gardens without the mountain detour.
+// Cross the east avenue on its straight section, clear of the waterfront bend.
+street(1216, 468, 1292, 468);
+street(1592, 540, 1628, 540, 1628, 576, 1712, 576);
 // South garden loop follows the sheltered cove without crossing the quay.
 street(
   1312,
@@ -245,7 +249,7 @@ street(
   1576,
   608,
 );
-street(1448, 608, 1448, 640);
+street(1444, 608, 1444, 640);
 street(1224, 128, 1224, 216, 1256, 248, 1256, 304, 1216, 344, 1216, 416);
 street(1160, 356, 1216, 356);
 street(1216, 416, 1216, 528, 1184, 560, 1184, 624, 1212, 624);
