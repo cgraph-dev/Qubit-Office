@@ -1,3 +1,4 @@
+import { beachBar, beachLife } from './beach';
 import { pixelClip } from './pixel';
 import { gardenPath } from './gardenPaths';
 import { speaker } from './conversation';
@@ -337,13 +338,9 @@ function beachSand() {
       box(i + 4, 9, 2, 5, '#9cc155');
     }
   }
-  // A coral starfish, a striped buoy ring and two towels.
+  // A coral starfish and striped buoy ring beside the bar.
   stroke('M54 157l7 6 -2 -8 -4 7 9 -3Z', 2, '#ea7951');
-  for (const x of [220, 321]) {
-    box(x, 143, 26, 15, '#af8054');
-    box(x, 142, 24, 14, x === 220 ? '#dc6072' : '#208cad');
-    for (const i of [3, 6, 16, 19]) box(x + i, 142, 1, 14, '#fff0c8');
-  }
+  beachBar(g);
   oval(278, 134, 13, 9, '#be9154');
   oval(278, 132, 13, 9, '#ed5a42');
   box(275, 123, 6, 18, '#fff2dc');
@@ -559,21 +556,9 @@ export function outdoorsScene(
     for (let x = 37; x < 192; x += 6) r(x, 59, 1, 22, cream);
     r(34, 58, 159, 3, '#ffffff');
     for (const x of [12, 204, 360]) palm(x, 60);
-    r(252, 29, 81, 63, ink);
-    r(256, 33, 73, 55, '#ac663c');
-    r(259, 39, 67, 26, '#513442');
-    for (let i = 0; i < 19; i++) {
-      r(242 + i * 5, 12, 6, 25 + (i % 4), '#83472b');
-      r(242 + i * 5, 10, 5, 21 + (i % 4), i % 2 ? '#e1ae55' : '#f0ca77');
-    }
-    for (let i = 0; i < 7; i++) r(267 + i * 8, 54, 4, 9, i % 2 ? '#bcdf92' : '#fc9562');
-    r(249, 63, 88, 5, '#ffc47f');
-    for (const x of [266, 290, 314]) {
-      r(x, 86, 6, 13, ink);
-      r(x - 4, 83, 14, 7, '#cd9051');
-    }
-    prop('parasol', 235, 150);
-    prop('parasol', 336, 147);
+    prop('parasol', 215, 136);
+    prop('parasol', 355, 133);
+    beachLife(c, t);
     // Two full volleys. Keep the second player's appearance and scale when a colleague joins.
     const beat = active ? (elapsed / 1.25) % 2 : 0;
     const flight = 1 - Math.abs(1 - beat);
