@@ -6,6 +6,8 @@ The owner requested one setup and verification pass when each workstream is impl
 
 | Row | Implemented | Check at workstream review |
 | --- | --- | --- |
+| P01 / R13 · partial | bc0d90b routes new idle visitors through the HQ door and along its forecourt one at a time. Queue and crossing waits have separate captions. The opening demo, classic layout and reduced motion retain their existing placement. | Connect desk, threshold and indoor paths with the same actor. Check recalls, redirected trips, blocked gates and the return to HQ. |
+| P02 / R14 · partial | 352d0e9 assigns lounge seats by visitor ID and routes breaks from the chair to the shelf and back. The open floor runs one routine at a time. | Extend ownership to individual tables, shelves and other rooms. Check multiple simultaneous routines, offscreen progress, seat reassignment, disconnect and recall. |
 | R15 | One idle courier uses the pedestrian network to pick up coffee at the market, deliver to the café and return a receipt. Map settings show the current step, follow shortcut and local completion count. | Observe all three gate exits, a recall, a manual redirect, a busy gate and an unreachable destination. |
 | City bubbles | Timed activity and speech above visitors on the map and in venue scenes. Follow takes priority, and dialogue stays local to the scene. | Review speech turns, moving actors, crowded names, map edges, zoom, languages, bubble settings and recall during a visit. |
 | R16 | Completed paired outings build local ties. Eligible friends can reserve both sides of an empty bench and chat. Relationships last for the open city session. | Check busy and disconnected guests, redirects, repeat visits, inaccessible benches and simultaneous invitations. |
@@ -30,7 +32,7 @@ Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 
 | [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
 | [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
 
-Next, watch for a live return to work and continue the street elevations and room layouts. All 40 courtyard gates have contention tests. The browser redirect check exercised the trailer park and base. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
+Follow the build order below. Capture a live return to work during the scheduled review. All 40 courtyard gates have contention tests. The browser redirect check exercised the trailer park and base. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
 
 **Business workspaces (W3).** Local server storage and editing landed in 0dcca25 and 9d1ed86. Account separation and the shared area landed in 3695e5d and e23819a. Six focused tests passed, including separation of reads and writes, logout, restart and simultaneous edits. With the built app, Chromium and Playwright Core, `node scripts/check-city-companies.cjs` checked identical business labels in two accounts, explicit note copying, export and restore, layout and conflicts. `node scripts/check-city-mission.cjs` checked the existing board. [Account scope and backup instructions](BUSINESS.md#business-workspaces-on-this-computer) explain what stays shared. Team permissions and worker assignment remain separate work.
 
@@ -121,7 +123,14 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 
 ## Current build order · December 14
 
-**Start with the [full city review](STREETS.md) and use the [office block](BLOCK.md) as the quality reference.** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
+Use the [full city review](STREETS.md) to choose work and the [office block](BLOCK.md) as the quality reference. The P sequence sets dependencies. The letters and row numbers in other sections identify requirements and do not set a competing sequence.
+
+1. **Now — movement and identity.** P01–P02, R13–R14 and B–C. Finish a continuous HQ to café visit, then the return. Preserve the actor at each doorway. Carry reservations into each floor and release them on interruption. Apply the same rules to regional special lots.
+2. **Object use and people.** P03, then P04–P06. Keep idle routines automatic. Check shared objects, meeting attendance, recall and camera tracking as one connected journey.
+3. **Regional streets.** P07–P08 and M2–M7. Finish remaining special elevations, crossings, district transitions and weather. Review existing R15–R27 work against these routes before adding more activities.
+4. **Workstream reviews.** P09–P10, M8–M9 and J. Run setup and checks when the relevant city, region or street implementation is ready. Record evidence before ticking rows. Resume Qubit before expanding business operations.
+
+**Scope.** Apply those checks to the connected city as each venue is upgraded. M, N, K and R retain their earlier harbor scope. A check in those sections does not certify the new renderer. After the block review apply N1–N6 to each migrated venue. The map reference sets layout, scale and detail. The renderer must build the city from code. Keep one walkable world behind the overview and street camera. Apply B–C and J to each step and use K as the per-venue specification. City work and standalone Office qualification have separate evidence. Keep [business operations](BUSINESS.md) in scope on every trip.
 
 ### Harbor agent outings and scale review
 
@@ -304,7 +313,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 ## Execution rules
 
-Use M as the current sequence and B–C as the detailed movement requirements. After that, D and E can progress independently against the same route fixtures. Start F–H once the relevant movement and activity primitives exist. Apply I and J throughout. Prefer extending one working destination over adding empty façades. Each completed row should name the implementation commit and the test, screenshot or observed route that supports it.
+Follow the current build order above. Use M as harbor coverage and B–C as the detailed movement requirements. D and E can progress independently once they share the same route fixtures. Start F–H once the relevant movement and activity primitives exist. Apply I and J throughout. Prefer extending one working destination over adding empty façades. Each completed row should name the implementation commit and the test, screenshot or observed route that supports it.
 
 ## K · Venue art and interaction briefs
 
