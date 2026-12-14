@@ -38,3 +38,60 @@ it('stops reverse traffic at the opposite curb', () => {
   for (let i = 0; i < 180; i++) advance(1 / 30, [walker]);
   expect(car.position).toBeCloseTo(276);
 });
+
+it('shows clearance before walk, then releases traffic after the pedestrian leaves', () => {
+  const sim = traffic([lane], [1], []);
+  const zebra = zebras.findIndex((z) => z.x === 500 && z.y === 618);
+  expect(sim.served.has(zebra)).toBe(true);
+  expect(sim.phase(zebra)).toBe('drive');
+  const car = sim.fleets[0][0];
+  car.position = 490;
+  sim.advance(0, [walker]);
+  expect(sim.phase(zebra)).toBe('clear');
+  car.position = 530;
+  expect(sim.advance(0, [walker]).has(walker)).toBe(false);
+  expect(sim.phase(zebra)).toBe('walk');
+  sim.advance(0, []);
+  expect(sim.phase(zebra)).toBe('drive');
+});
+
+it('holds a late approach at an occupied crossing and lets the walker finish', () => {
+  const sim = traffic([lane], [1], []);
+  const car = sim.fleets[0][0];
+  car.position = 478;
+  const crossing = { x: 1000, y: 1236, route: [1000, 1244] };
+  expect(sim.advance(0.08, [crossing], [{ x: 1000, y: 1236 }]).has(crossing)).toBe(false);
+  expect(car.position).toBe(478);
+});
+
+it('checks incoming scheduled vehicles before a walker steps off the curb', () => {
+  const sim = traffic([lane], [1], []);
+  const forecast = (dt: number) => [{ x: 880 + 72 * dt, y: 1224 }];
+  expect(sim.advance(0, [walker], [], forecast).has(walker)).toBe(true);
+  expect(sim.advance(0, [walker]).has(walker)).toBe(false);
+});
+
+it('takes the distributor at the shared seam and rejoins the normal loop next lap', () => {
+  const shortcut = lane.slice(0, 600);
+  const sim = traffic([[], [], [], [], lane], [0, 0, 0, 0, 1], [], shortcut);
+  const car = sim.fleets[4][0];
+  car.position = 799;
+  sim.advance(0.08, [], [{ x: 4500, y: 736 }]);
+  expect(car.lane.points).toBe(shortcut);
+  expect(car.position).toBeCloseTo(0.92);
+  car.position = 599;
+  sim.advance(0.08, []);
+  expect(car.lane.points).toBe(lane);
+});
+
+it('keeps the zebra clear behind a queue even before a pedestrian arrives', () => {
+  const sim = traffic([lane], [2], []);
+  const [approach, leader] = sim.fleets[0];
+  approach.position = 475;
+  leader.position = 540;
+  sim.advance(0.08, []);
+  expect(approach.position).toBe(475);
+  leader.position = 580;
+  sim.advance(0.08, []);
+  expect(approach.position).toBeGreaterThan(475);
+});

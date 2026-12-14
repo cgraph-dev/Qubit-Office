@@ -217,5 +217,22 @@ export function roadTransit(
     }
     return vehicles;
   }
-  return { choose, stops, passengers, modes, fleet };
+  // Forecast geometry only. All crossings in this quarter-second share
+  // the same samples, independent of passenger names and vehicle skins.
+  const predictions = new Map<number, { x: number; y: number }[]>();
+  function forecast(t: number) {
+    const slot = Math.round(t * 4);
+    let points = predictions.get(slot);
+    if (!points) {
+      points = [];
+      for (const line of lines.keys()) {
+        const { count } = timetable(line);
+        for (let vehicle = 0; vehicle < count; vehicle++) points.push(vehicleAt(line, slot / 4, vehicle));
+      }
+      if (predictions.size >= 12) predictions.delete(predictions.keys().next().value!);
+      predictions.set(slot, points);
+    }
+    return points;
+  }
+  return { choose, stops, passengers, modes, fleet, forecast };
 }

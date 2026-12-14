@@ -34,10 +34,15 @@ const cruise = 24;
 const stop = 24;
 const following = 42;
 
-export function traffic(lines: Point[][], counts: readonly number[], reverseNorth: Point[]) {
+export function traffic<T extends Point>(
+  lines: T[][],
+  counts: readonly number[],
+  reverseNorth: T[],
+  eastBypass?: T[],
+) {
   // Cache stop positions on the actual curved, offset lanes. A loop can pass
   // the same zebra twice, once in each direction.
-  function lane(points: Point[], reverse: boolean) {
+  function lane(points: T[], reverse: boolean) {
     const stops: { index: number; zebra: number }[] = [];
     for (let k = 0; k < points.length; k++) {
       const p = points[k],
@@ -50,10 +55,12 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
         stops.push({ index: reverse ? points.length - 1 - k : k, zebra });
       }
     }
-    return { stops, length: points.length };
+    return { stops, length: points.length, points };
   }
+  const bypass = eastBypass && lane(eastBypass, false);
+  const routes = counts.map((_, i) => lane(lines[i], false));
   const fleets = counts.map((count, i) => {
-    const forward = lane(lines[i], false);
+    const forward = routes[i];
     const reverse = i === 3 ? lane(reverseNorth, true) : forward;
     return Array.from({ length: count }, (_, j) => ({
       lane: j % 2 ? reverse : forward,
@@ -62,43 +69,148 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
       target: cruise,
     }));
   });
+  const served = new Set<number>();
+  for (const route of new Set(fleets.flat().map((car) => car.lane))) {
+    for (const s of route.stops) served.add(s.zebra);
+  }
+  for (const s of bypass?.stops ?? []) served.add(s.zebra);
   const requests = new Set<number>(),
+    occupied = new Set<number>(),
     clearing = new Set<number>();
   const waiting = new Set<Pedestrian>();
-  function advance(dt: number, walkers: Pedestrian[]) {
+  function phase(index: number) {
+    if (!requests.has(index)) return 'drive';
+    return clearing.has(index) ? 'clear' : 'walk';
+  }
+
+  // The westbound boulevard crosses the returning civic lane just before
+  // its turn. Reserve that conflict alone, so the rest of the loop can drain.
+  const bend: number[] = [];
+  for (const [k, p] of (lines[1] ?? []).entries()) {
+    const distance = Math.hypot(p.x - 728, p.y - 301);
+    if (distance > 10) continue;
+    const last = bend.at(-1);
+    if (last === undefined || k - last > 30) bend.push(k);
+    else {
+      const q = lines[1][last];
+      if (distance < Math.hypot(q.x - 728, q.y - 301)) bend[bend.length - 1] = k;
+    }
+  }
+  type Car = (typeof fleets)[number][number];
+  function reserveBend(cars: Car[]) {
+    if (bend.length !== 2) return;
+    const approaches = cars
+      .flatMap((car) =>
+        bend.map((k, arm) => {
+          const n = car.lane.length;
+          const distance = ((k - car.position + n + 40) % n) - 40;
+          return { car, arm, distance };
+        }),
+      )
+      .filter((a) => a.distance < 72)
+      .sort((a, b) => a.distance - b.distance);
+    for (const a of approaches) {
+      if (a.arm !== approaches[0].arm && a.distance >= 32) {
+        a.car.target = Math.min(a.car.target, (a.distance - 32) * 2);
+      }
+    }
+  }
+
+  // Both eastern circuits start at the same seam. Compare distance from
+  // the seam before the fork and distance to it on the common return.
+  function easternGap(car: Car, cars: Car[]) {
+    let gap = car.lane.length;
+    const remaining = car.lane.length - car.position;
+    for (const other of cars) {
+      if (car === other) continue;
+      const ahead = other.position - car.position;
+      const otherRemaining = other.lane.length - other.position;
+      gap = Math.min(gap, remaining + other.position);
+      if ((car.lane === other.lane || car.position < 120) && ahead > 0) gap = Math.min(gap, ahead);
+      if (car.lane !== other.lane && remaining < 510 && otherRemaining < 510) {
+        const lead = remaining - otherRemaining;
+        // Hold the later arrival before the turn until the first has merged.
+        if (lead > 0 || (lead === 0 && car.lane === bypass)) {
+          gap = Math.min(gap, Math.max(remaining - 425 + following, lead));
+        }
+      }
+    }
+    return gap;
+  }
+
+  function advance(
+    dt: number,
+    walkers: Pedestrian[],
+    transit: readonly Point[] = [],
+    forecast?: (seconds: number) => readonly Point[],
+  ) {
     requests.clear();
+    occupied.clear();
     clearing.clear();
     waiting.clear();
     for (const p of walkers) {
       for (let i = 0; i < zebras.length; i++) {
         const z = zebras[i];
-        if (occupies(z, p.x, p.y) || (p.route.length && occupies(z, p.route[0], p.route[1]))) requests.add(i);
+        if (occupies(z, p.x, p.y)) occupied.add(i);
+        else if (!p.route.length || !occupies(z, p.route[0], p.route[1])) continue;
+        requests.add(i);
       }
     }
+    // Timetabled vehicles and riders share a clock. Reserve a walker's
+    // full crossing interval, including starts from nearby bus stops.
+    for (let step = 0; step <= 4 && requests.size > clearing.size; step++) {
+      const poses = step ? forecast?.(step * 0.5) : transit;
+      if (!poses) break;
+      for (const i of requests) {
+        const z = zebras[i];
+        if (
+          poses.some((p) => {
+            const dx = Math.abs(p.x / 2 - z.x),
+              dy = Math.abs(p.y / 2 - z.y);
+            return z.verticalRoad ? dx <= 12 && dy <= 24 : dy <= 12 && dx <= 24;
+          })
+        )
+          clearing.add(i);
+      }
+    }
+    const divert =
+      transit.some((p) => p.x > 4296 && p.y > 700 && p.y < 1216) ||
+      [...requests].some((i) => zebras[i].x === 2260 && zebras[i].y === 368);
     for (const [i, cars] of fleets.entries()) {
-      let limit = cruise;
       for (const [j, car] of cars.entries()) {
         const { length, stops } = car.lane;
         const leader = cars[(j + (i === 3 ? 2 : 1)) % cars.length];
-        const gap = leader === car ? length : (leader.position - car.position + length) % length;
+        const gap =
+          i === 4 && bypass
+            ? easternGap(car, cars)
+            : leader === car
+              ? length
+              : (leader.position - car.position + length) % length;
         car.target = Math.max(0, Math.min(cruise, (gap - following) * 2));
         for (const { index, zebra } of stops) {
-          if (!requests.has(zebra)) continue;
           const distance = (index - car.position + length) % length;
-          if (distance < stop || length - distance < stop) {
-            // A car already over the stop line must clear the crossing first.
-            clearing.add(zebra);
-          } else {
+          // Do not join the tail of a queue across a zebra. Even without
+          // a request, leave space to clear it before passing the stop line.
+          const blockedExit = distance >= stop && distance < stop + cruise &&
+            gap >= distance && gap < distance + following + stop;
+          if (!requests.has(zebra) && !blockedExit) continue;
+          if (distance >= stop && length - distance >= stop) {
             car.target = Math.min(car.target, (distance - stop) * 2);
+          } else if (occupied.has(zebra) && distance >= 19 && distance < stop) {
+            car.target = 0;
+          } else {
+            clearing.add(zebra);
           }
         }
-        limit = Math.min(limit, car.target);
       }
+      if (i === 1) reserveBend(cars);
       for (const car of cars) {
-        // Keep the self-intersecting civic loop in phase at the shared bend.
-        const target = i === 1 ? limit : car.target;
-        car.speed = Math.min(target, car.speed + dt * 30);
-        car.position = (car.position + dt * car.speed) % car.lane.length;
+        car.speed = Math.min(car.target, car.speed + dt * 30);
+        car.position += dt * car.speed;
+        if (car.position >= car.lane.length) {
+          car.position -= car.lane.length;
+          if (i === 4 && bypass) car.lane = divert ? bypass : routes[i];
+        }
       }
     }
     for (const p of walkers) {
@@ -110,7 +222,7 @@ export function traffic(lines: Point[][], counts: readonly number[], reverseNort
     }
     return waiting;
   }
-  return { advance, fleets };
+  return { advance, fleets, phase, served };
 }
 
 // Reserve the next few directed steps, including bends. Opposing walkers
@@ -158,7 +270,12 @@ export function queueEntrances<T extends Pedestrian & { destination: string }>(
   for (const [site, group] of arrivals) holdLine(group, occupied.has(site) ? 24 : 0, held);
 }
 
-function holdLine<T extends Pedestrian>(group: { person: T; distance: number }[], stop: number, held: Set<T>, approach = 24) {
+function holdLine<T extends Pedestrian>(
+  group: { person: T; distance: number }[],
+  stop: number,
+  held: Set<T>,
+  approach = 24,
+) {
   group.sort((a, b) => a.distance - b.distance);
   for (const { person, distance } of group) {
     // Nobody stops in the middle of a crossing to wait for a seat.

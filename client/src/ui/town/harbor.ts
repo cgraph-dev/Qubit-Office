@@ -447,9 +447,23 @@ function track(d: string) {
 export const lanes = [...vehicleRoutes, 'M 10 308 H390 Q417 308 417 281 V243', 'M 765 135 H989'];
 let reverseNorth: ReturnType<typeof track> | undefined;
 let tracks: ReturnType<typeof track>[] | undefined;
+let eastBypass: ReturnType<typeof track> | undefined;
 export function harbor() {
-  const { tile, layers } = coast(doors, lanes, network);
+  tracks ??= lanes.map((d, i) => {
+    const path = track(d);
+    if (i === 3) reverseNorth = drivingLine(path, i, true);
+    return i < fleetSizes.length ? drivingLine(path, i) : path;
+  });
+  const northbound = reverseNorth!;
+  const paths = tracks;
+  // Turn south on the distributor, rejoin westbound before the market crossing.
+  eastBypass ??= drivingLine(track(
+    'M2028 368H2120Q2148 368 2148 396V572Q2148 600 2120 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z',
+  ), 4);
+  const vehicles = traffic(paths, fleetSizes, northbound, eastBypass);
+  const { tile, layers } = coast(doors, lanes, network, vehicles);
   const paintCoast = groundTiles(tile);
+
   layers.push({
     y: doors.zoo[1] * 2 - 1,
     paint(c, t, _doors, _night, _drill, _visitors, age) {
@@ -462,14 +476,6 @@ export function harbor() {
     layers.push({ y, paint: (c) => seat(c, x, y) });
   }
   layers.sort((a, b) => a.y - b.y);
-  tracks ??= lanes.map((d, i) => {
-    const path = track(d);
-    if (i === 3) reverseNorth = drivingLine(path, i, true);
-    return i < fleetSizes.length ? drivingLine(path, i) : path;
-  });
-  const northbound = reverseNorth!;
-  const paths = tracks;
-  const vehicles = traffic(paths, fleetSizes, northbound);
   const water = ocean();
   const { tile: rim, drawTrees } = headlands();
   function paintLand(ctx: CanvasRenderingContext2D) {
@@ -573,8 +579,8 @@ export function harbor() {
   function passingCars() {
     const cars: StreetVehicle[] = [];
     for (const [i, fleet] of vehicles.fleets.entries()) {
-      const path = paths[i];
       for (const [j, car] of fleet.entries()) {
+        const path = car.lane.points;
         const u = Math.floor(car.position);
         const reverse = i === 3 && j % 2 === 1;
         const { x, y, angle } = reverse ? northbound[path.length - 1 - u] : path[u];

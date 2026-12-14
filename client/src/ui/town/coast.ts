@@ -34,6 +34,7 @@ import {
 } from './geography';
 import { dock, pier } from './waterfront';
 import { accessLanes, serviceRoads } from './dispatch';
+import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
@@ -44,6 +45,7 @@ export function coast(
   doors: Record<string, [number, number, number, number]>,
   lanes: string[],
   network: WalkGrid,
+  signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
 ) {
   const layers: StreetLayer[] = residentialLayers();
   const tile = document.createElement('canvas');
@@ -455,18 +457,26 @@ export function coast(
     }
     c.restore();
   }
-  for (const [x, y] of verticalCrossings)
-    for (let j = -10; j <= 10; j += 2.5) r(x + j, y - 5, 1.3, 10, cream);
-  for (const [x, y] of crossings) {
-    for (let j = -10; j <= 10; j += 2.5) r(x - 5, y + j, 10, 1.3, cream);
+  for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
+    const vertical = index >= crossings.length;
+    for (let j = -10; j <= 10; j += 2.5) {
+      if (vertical) r(x + j, y - 5, 1.3, 10, cream);
+      else r(x - 5, y + j, 10, 1.3, cream);
+    }
+    const served = signals.served.has(index);
+    if (vertical && !served) continue;
     for (const side of [-1, 1]) {
-      const row = y + (side < 0 ? -13 : 14);
+      const curb = side < 0 ? -13 : 14;
       for (const offset of [8, -8, 14, -14]) {
-        const col = x + side * offset;
-        if (near(roads, col, row, 24) || near(rail, col, row, 16)) continue;
+        const col = x + (vertical ? curb : side * offset);
+        const row = y + (vertical ? side * offset : curb);
+        if (near(roads, col, row, 24) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;
         if (Object.values(doors).some(([a, b]) => Math.abs(col - a) < 10 && Math.abs(row - b) < 15)) continue;
         if (network.walkable(Math.round(col / 4), Math.round(row / 4))) continue;
-        prop('lamp', col, row, 0.45);
+        if (served) {
+          if (!vertical) rand(100); // Preserve the landscape seed of the replaced lamp.
+          layers.push(crossingSignal(col, row, () => signals.phase(index)));
+        } else prop('lamp', col, row, 0.45);
         break;
       }
     }

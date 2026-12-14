@@ -1107,7 +1107,18 @@ export function cityMap(
     if (draw && !classic) {
       c.clearRect(-ox / scale, -oy / groundY, canvas.width / scale, canvas.height / groundY);
     }
-    const waiting = vehicles?.advance(quiet.checked ? 0 : dt, [me, ...people.values(), ...crowd.values()]);
+    const scheduled = vehicles ? rides.fleet(clock) : [];
+    const pedestrians = [me];
+    if (vehicles) {
+      for (const [id, p] of [...people, ...crowd]) {
+        if (p.inside || p.outside || (!p.route.length && p.leaveAt > clock)) continue;
+        const trip = rides.passengers.get(id);
+        if (trip && journeyPhase(trip, clock) === 'riding') continue;
+        pedestrians.push(p);
+      }
+    }
+    const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
+      seconds => rides.forecast(clock + seconds));
     if (draw) terrain(c, clock);
     if (draw && !classic) dispatch(c, clock, false);
     // Mark only the actual route returned by the pedestrian network.
@@ -1351,7 +1362,7 @@ export function cityMap(
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
-    const traffic = draw && passingCars ? streetTraffic(passingCars(), rides.fleet(clock)) : [];
+    const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled) : [];
     let nextVehicle = 0;
     let depth = 0;
     function foreground(y: number) {
