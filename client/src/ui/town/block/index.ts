@@ -2,7 +2,7 @@ import { tr } from '../../../../../shared/i18n';
 import type { AgentInfo } from '../../../../../shared/types';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../../art';
 import type { UiContext } from '../../context';
-import { actor, feet, maps, step, T, walk, type Actor, type Point, type Scene } from './world';
+import { coffeePhase, nearbyUse, usePoint, type ObjectAt, actor, feet, maps, step, T, walk, type Actor, type Point, type Scene } from './world';
 import { ground, paintObject } from './art';
 
 type Mode = 'street' | 'district' | 'overview' | 'follow';
@@ -17,10 +17,12 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
   const c = cvs.getContext('2d')!;
   const player = actor('street', 22, 18);
   let meeting: Point | undefined, leisure: 'drink' | 'read' | undefined;
+  let using: ObjectAt | undefined, elapsed = 0;
   function destination(dest: Scene, p: Point) {
-    leisure = undefined;
-    meeting = undefined;
-    walk(player, dest, p);
+    if (!walk(player, dest, p)) return false;
+    using = meeting = leisure = undefined;
+    elapsed = 0;
+    return true;
   }
   const surfaces = { street: ground('street'), office: ground('office') };
   const staff = new Map<string, { a: Actor; seat: number; info: AgentInfo; away: boolean; rest: number }>();
@@ -128,7 +130,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     d.dataset.scene = scene();
     title.textContent = scene() === 'street' ? tr('Cidade Qubit') : tr('Escritório');
     portal.textContent = scene() === 'street' ? tr('Entrar no prédio') : tr('Voltar à cidade');
-    cvs.setAttribute('aria-label', title.textContent + ' · ' + tr('Clique para andar'));
+    cvs.setAttribute('aria-label', title.textContent + ' · ' + tr('Clique para andar') + ' · ' + tr('Espaço para usar ou levantar'));
   }
   label();
   view(mode);
@@ -215,6 +217,19 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     close();
     ctx.select({ type: 'agent', id: info.id }, { focus: true });
   }
+  function use(o: ObjectAt, col: number) {
+    if (using === o) {
+      using = meeting = leisure = undefined;
+      if (player.goal) destination(scene(), player.path[0] ?? player.at);
+      return;
+    }
+    const p = usePoint(scene(), o, col);
+    if (!p || !destination(scene(), p)) return;
+    using = o;
+    if (o.kind === 'seat' || o.kind === 'bench') meeting = { x: p.x, y: o.y };
+    if (o.kind === 'coffee') leisure = 'drink';
+    if (o.kind === 'bookshelf') leisure = 'read';
+  }
   cvs.onclick = (e) => {
     if (moved) return;
     const p = locate(e),
@@ -257,19 +272,11 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
         return;
       }
     }
-    if (item?.kind === 'seat' && item.x >= 19) {
-      const at = { x: item.x, y: item.y === 6 ? 5 : 11 };
-      destination('office', at);
-      meeting = item;
+    if (item && usePoint(scene(), item, u)) {
+      use(item, u);
       return;
     }
-    if (
-      item?.kind === 'desk' ||
-      item?.kind === 'bench' ||
-      item?.kind === 'table' ||
-      item?.kind === 'coffee' ||
-      item?.kind === 'bookshelf'
-    ) {
+    if (item?.kind === 'desk' || item?.kind === 'table') {
       const map = maps[scene()];
       const approaches = [
         { x: u, y: item.y + item.h },
@@ -278,12 +285,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
         { x: item.x + item.w, y: v },
       ];
       const at = approaches.find((p) => map.grid.walkable(p.x, p.y));
-      if (at) {
-        destination(scene(), at);
-        if (item.kind === 'coffee') leisure = 'drink';
-        if (item.kind === 'bookshelf') leisure = 'read';
-        if (item.kind === 'bench') meeting = { x: u, y: item.y };
-      }
+      if (at) destination(scene(), at);
       return;
     }
     destination(scene(), { x: u, y: v });
@@ -297,6 +299,12 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
       return;
     }
     if (e.target !== cvs) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      const item = using ?? nearbyUse(player);
+      if (item && !e.repeat) use(item, player.at.x);
+      return;
+    }
     if (e.key === 'Enter') {
       travel();
       return;
@@ -362,6 +370,11 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     sync();
     const previous = scene();
     step(player, dt);
+    if (using && !player.goal) {
+      elapsed += dt;
+      if (leisure) player.dir = 'up';
+      if (leisure === 'drink' && !coffeePhase(elapsed)) using = leisure = undefined;
+    }
     if (!player.goal && player.at.x === maps[scene()].entrance.x && player.at.y === maps[scene()].entrance.y)
       travel();
     if (previous !== scene()) {
@@ -424,7 +437,8 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
         f.y = meeting.y * T + 14;
         f.x = meeting.x * T + 8;
       }
-      const activity = a === player && !a.goal ? leisure : undefined;
+      const cup = a === player && !a.goal && leisure === 'drink' ? coffeePhase(elapsed) : undefined;
+      const activity = a !== player || a.goal ? undefined : cup && cup !== 'sip' ? 'use' : leisure;
       const pose: Pose =
         activity ??
         (a.goal
@@ -445,9 +459,10 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
               parts: info?.parts,
               sub: info?.kind === 'sub',
             }),
-            dir: seated ? (a === player && meeting?.y === 10 ? 'up' : 'down') : a.dir,
+            dir: seated ? (a === player && meeting?.y === 10 ? 'up' : 'down') :
+              activity === 'drink' || activity === 'read' ? 'down' : a.dir,
             pose,
-            held: activity === 'drink' ? 'coffee' : activity === 'read' ? 'book' : 'none',
+            held: cup === 'sip' || (cup === 'return' && elapsed < 4.15) ? 'coffee' : activity === 'read' ? 'book' : 'none',
             seated,
             frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
           });
@@ -465,6 +480,21 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     for (const l of locals) person(l.a, l.seed);
     for (const s of staff.values()) person(s.a, s.info.seed, s.info, !s.away && !s.a.goal);
     queue.sort((a, b) => a.y - b.y).forEach((item) => item.paint());
+    const nearby = using ?? (document.activeElement === cvs ? nearbyUse(player) : undefined);
+    if (nearby) {
+      const px = nearby.x * T, py = nearby.y * T;
+      g.strokeStyle = using ? '#73f2cc' : '#ffe689';
+      g.lineWidth = 1;
+      g.strokeRect(px + .5, py + .5, nearby.w * T - 1, nearby.h * T - 1);
+      if (using === nearby && !player.goal && leisure === 'drink') {
+        if (elapsed < 1.2) {
+          g.fillStyle = '#7b3924';
+          g.fillRect(px + 13, py - 10, 2, 5);
+        }
+        g.fillStyle = '#ffdb72';
+        g.fillRect(px, py + T, Math.round(nearby.w * T * elapsed / 4.7), 2);
+      }
+    }
     if (!manual && mode === 'street' && player.goal) {
       const p = feet(player);
       x += (p.x - x) * Math.min(1, dt * 12);

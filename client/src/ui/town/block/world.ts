@@ -199,3 +199,38 @@ export function feet(a: Actor) {
     y: Math.round((a.at.y + (b.y - a.at.y) * a.progress) * T) + 14,
   };
 }
+
+// Use the same approach tile for pointer hit tests, keyboard cues and walks.
+// Sit on the near side of a chair, never across the boardroom table.
+export function usePoint(scene: Scene, o: ObjectAt, x: number): Point | undefined {
+  if (o.kind === 'seat' && o.x >= 19) return { x: o.x, y: o.y === 6 ? 5 : 11 };
+  if (o.kind === 'bench' || o.kind === 'bookshelf' || o.kind === 'coffee')
+    return { x: o.kind === 'coffee' ? o.x : Math.max(o.x, Math.min(x, o.x + o.w - 1)), y: scene === 'street' ? o.y - 1 : o.y + o.h };
+}
+
+export function nearbyUse(a: Actor) {
+  if (a.goal) return;
+  const map = maps[a.scene];
+  let nearest: ObjectAt | undefined, distance = 3;
+  for (const o of map.objects) {
+    const p = usePoint(a.scene, o, a.at.x);
+    if (!p) continue;
+    const d = Math.abs(p.x - a.at.x) + Math.abs(p.y - a.at.y);
+    if (d >= distance || !map.grid.walkable(p.x, p.y)) continue;
+    // At most two steps away. Avoid pathfinding on every animation frame.
+    if (d === 2) {
+      const dx = Math.sign(p.x - a.at.x), dy = Math.sign(p.y - a.at.y);
+      if (!(dx && map.grid.walkable(a.at.x + dx, a.at.y)) &&
+          !(dy && map.grid.walkable(a.at.x, a.at.y + dy))) continue;
+    }
+    nearest = o;
+    distance = d;
+  }
+  return nearest;
+}
+
+export function coffeePhase(seconds: number) {
+  if (seconds < 1.2) return 'pour';
+  if (seconds < 3.8) return 'sip';
+  if (seconds < 4.7) return 'return';
+}

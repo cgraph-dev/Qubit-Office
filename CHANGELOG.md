@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na rua da sede, Espaço e clique usam os mesmos lugares para sentar, ler e tomar café. O destaque acompanha o objeto próximo e a pausa para café inclui preparo e devolução da xícara.
 - Nas pausas, o agente sai da cadeira, contorna a mesa e cruza o corredor até a área de convivência. Na volta, refaz o caminho até a própria cadeira.
 - A recepção deixa de repetir visitantes de outros andares. Administração, reuniões e equipes com mais de três pessoas mantêm salas separadas nas duas vistas. Ao abrir as mesas, a seleção acompanha o visitante escolhido.
 - Duplas de visitantes ociosos na prefeitura discutem a praça diante de um quadro e se dispersam. Há espaço para uma nota local durante a visita ao mapa.

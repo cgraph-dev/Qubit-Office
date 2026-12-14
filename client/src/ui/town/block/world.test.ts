@@ -48,3 +48,15 @@ it('retargeting mid-step keeps the actor on the same segment', () => {
   expect(feet(a)).toEqual(before);
   expect(walk(a, 'street', { x: 14, y: 21 })).toBe(false);
 });
+
+import { coffeePhase, nearbyUse, usePoint } from './world';
+
+it('offers the same reachable anchor for each bench, guest chair, bookshelf and coffee machine', () => {
+  for (const m of Object.values(maps)) for (const item of m.objects) {
+    const p = usePoint(m.scene, item, item.x);
+    if (!p) continue;
+    expect(m.grid.walkable(p.x, p.y), item.kind).toBe(true);
+    expect(nearbyUse(actor(m.scene, p.x, p.y))).toBe(item);
+  }
+  expect([0, 1.2, 3.8, 4.7].map(coffeePhase)).toEqual(['pour', 'sip', 'return', undefined]);
+});
