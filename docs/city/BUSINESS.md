@@ -22,6 +22,15 @@ Reported cost is the sum of available session estimates in the current selection
 
 The most urgent session determines the building light. Gold indicates a permission request, red a blocked reply, amber a wait or question, green work or a shell, and blue idle or finished. Unassigned sessions report at HQ. Leisure visits can animate a window without moving the work signal. An unassigned building has no signal. Replay and disconnect clear current session data.
 
+## Business workspaces on this computer
+
+Open **City Hall → Mission control → Businesses** from the live view on the server computer. Choose a business or create one. Enter a name, owner and workspace, then select at least one of the nine departments. Each department has its own plan. Save to persist the brief, goal and plans across restarts. Two businesses can use the same workspace name.
+
+- To copy a room note, choose the business and department first. Select a note from that venue, compare it with the plan and review the proposed addition. Apply it to the draft, then save. The original room note stays in this browser.
+- If another tab saves first, export your draft before reloading. Compare it with the latest version before reapplying your edits.
+- **Export** downloads the current draft as JSON. **Restore a copy** opens a new draft. Saving assigns a new ID and leaves the original intact. The backup excludes live sessions and desk assignments.
+- Anyone using this local server can view and edit every business. The owner name is descriptive. Access from remote clients is denied. Keep sensitive material out until W3 has authenticated membership and account separation. Saving never starts tasks or spends money.
+
 ## Try it locally
 
 1. Open Map or select **Full map** from HQ street. Choose **Hotel** for Reception, Management or Meetings. Use **Offices** at an activity or station to reach its workrooms. The harbor HQ tower opens the original live workspace. Choose **Work desks** or click a desk inside the room. Select a floor or create a room such as Customer support or SaaS operations. **Back to room** leaves the controls. **Back to city** returns to the map.
