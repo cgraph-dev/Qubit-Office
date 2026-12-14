@@ -29,7 +29,11 @@ import './town.css';
 import { cityMap } from './map';
 import { business } from './business';
 
+const returningToOffice = new WeakMap<UiContext, () => void>();
+
 export function openTown(ctx: UiContext) {
+  const resume = returningToOffice.get(ctx);
+  if (resume) return resume();
   const existing = ctx.root.querySelector<HTMLDialogElement>('dialog.town.overview[open]');
   if (existing) {
     const returnMap = existing.querySelector<HTMLButtonElement>('[data-harbor]');
@@ -338,7 +342,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, visitAt, allowVisit } = cityMap(
+  let { map, buttons, dispose, occupants, visitAt, allowVisit, finishInOffice, resumeMap } = cityMap(
     dialog,
     visit,
     ctx,
@@ -476,7 +480,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, visitAt, allowVisit } = cityMap(
+      ({ map, buttons, dispose, occupants, visitAt, allowVisit, finishInOffice, resumeMap } = cityMap(
         dialog,
         visit,
         ctx,
@@ -551,10 +555,23 @@ function openHarbor(ctx: UiContext) {
     work.hide();
     ctx.world.setCovered?.(false);
     roster.show(false);
-    dispose();
     skyline.hide();
-    notice.remove();
-    dialog.remove();
+    function release() {
+      returningToOffice.delete(ctx);
+      dispose();
+      notice.remove();
+      dialog.remove();
+    }
+    if (!enteringBlock && finishInOffice(release)) {
+      returningToOffice.set(ctx, () => {
+        returningToOffice.delete(ctx);
+        dialog.show();
+        overview();
+        resumeMap();
+      });
+      return;
+    }
+    release();
     if (enteringBlock) officeBlock(ctx, () => openHarbor(ctx));
   };
   ctx.root.append(dialog);

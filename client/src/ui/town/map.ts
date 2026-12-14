@@ -985,13 +985,15 @@ export function cityMap(
     tools.hidePopover();
     frameDestination({x: 224, y: 223, w: 240, h: 235}, 48, 4);
   });
-  ctx.setMapCamera?.((action) => {
+  let finishReturns: (() => void) | undefined;
+  const mapCamera: UiContext['camera'] = (action) => {
     if (map.hidden) return;
     touring = false;
     tour?.setAttribute('aria-pressed', 'false');
     if (action === 'overview') overview();
     else magnify(action === 'zoomIn' ? 1.5 : 1 / 1.5);
-  });
+  };
+  ctx.setMapCamera?.(mapCamera);
   // The feed floats over the canvas. Allow for its actual overlap only when
   // framing a destination, so free pan, overview and follow keep the full map.
   function frameDestination(area: { x: number; y: number; w: number; h: number }, limit: number, maxScale = Infinity) {
@@ -1113,6 +1115,10 @@ export function cityMap(
   // Include local assignments and dismissals even if the server is quiet.
   const lightTimer = window.setInterval(refreshSignals, 1000);
   function render(now: number) {
+    if (finishReturns && (!crowd.size || !parent.isConnected)) {
+      finishReturns();
+      return;
+    }
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
     const draw = !map.hidden;
@@ -1198,8 +1204,8 @@ export function cityMap(
     for (const [id, until] of officeUntil) {
       if (clock >= until || !candidates.some(a => a.id === id)) officeUntil.delete(id);
     }
-    const request = new Set(candidates.filter(a => !officeUntil.has(a.id)).map(a => a.id));
-    const walkOut = !classic && !quiet.checked && !(autoStart && clock < 3);
+    const request = new Set(candidates.filter(a => !officeUntil.has(a.id) && (!finishReturns || crowd.has(a.id))).map(a => a.id));
+    const walkOut = !classic && !quiet.checked && (!!finishReturns || !autoStart || clock >= 3);
     const gateOpen = !walkOut || exitAvailable(homeX, homeY, clock,
       [...(me.route.length ? [me] : []), ...crowd.values(), ...people.values()]);
     const street = walkOut ? { gateOpen, returning: new Set(officeUntil.keys()) } : undefined;
@@ -1207,7 +1213,7 @@ export function cityMap(
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
         const recalled = ctx.agent(id);
-        if (!ctx.store.replaying && (ctx.store.mock || ctx.store.connection === 'open') &&
+        if (!finishReturns && !ctx.store.replaying && (ctx.store.mock || ctx.store.connection === 'open') &&
             recalled && !ctx.dismissed.has(id) && (recalled.status === 'working' || recalled.status === 'shell'))
           recall.show(recalled, quiet.checked);
         parcels?.cancel(id, clock);
@@ -1255,6 +1261,14 @@ export function cityMap(
       follow.hidden = !agents.length;
     }
     for (const [id, p] of crowd) {
+      // Finish the visit, game or ride before routing back. A passenger
+      // between stops is not at a valid pedestrian node.
+      if (finishReturns && !p.homebound && !p.inside && !p.outside &&
+          !rides.passengers.has(id) && !p.route.length && !p.destination &&
+          (!p.seated || clock >= p.pause)) {
+        p.pending = 'visit/tower';
+        parcels?.cancel(id, clock);
+      }
       if (!p.pending || p.inside || p.outside) continue;
       // Finish the active round before departing from its gate.
       if (Array.from(playing.values()).some((g) => g.id === id || g.partner === id)) continue;
@@ -1615,6 +1629,7 @@ export function cityMap(
       }
       if (
         p !== me &&
+        !(finishReturns && idle.has(id)) &&
         !trip &&
         !p.pending &&
         !p.destination &&
@@ -1948,6 +1963,19 @@ export function cityMap(
   return {
     map,
     buttons,
+    finishInOffice(done: () => void) {
+      if (classic || quiet.checked || !crowd.size) return false;
+      finishReturns = done;
+      map.hidden = true;
+      recall.hide();
+      ctx.setMapCamera?.();
+      return true;
+    },
+    resumeMap() {
+      finishReturns = undefined;
+      ctx.setMapCamera?.(mapCamera);
+      camera();
+    },
     allowVisit(site: string, name: string) {
       if (
         !classic &&
