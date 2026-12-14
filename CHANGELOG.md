@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na cidade, o agente sai da mesa pelo elevador e volta pelo mesmo sistema depois do café. A mesa continua reservada durante o passeio.
 - O café abre no salão. Dois visitantes podem pedir um expresso, conversar, devolver as xícaras e voltar à sede. A fila respeita as poltronas ocupadas e o entregador segue para o mercado.
 - Nas salas com área de descanso, os visitantes mantêm a poltrona quando a lista muda. Eles podem buscar um livro, ler, devolvê-lo à estante e voltar ao mesmo lugar.
 - Na cidade, os agentes saem pela porta da sede um por vez e mostram nos balões quando aguardam na fila ou na faixa de pedestres. A visita guiada mantém os personagens já distribuídos.

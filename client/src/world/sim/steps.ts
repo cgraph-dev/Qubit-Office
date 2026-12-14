@@ -18,7 +18,7 @@ export type Step =
   /** Chega de carro: espera o carro parar, desce, anda pela calçada até a porta de vidro e entra. */
   | { t: 'car'; phase: number; i: number }
   /** Entra no elevador e some. */
-  | { t: 'elevIn'; elev: number; phase: number }
+  | { t: 'elevIn'; elev: number; phase: number; town?: boolean }
   /** Usa a cabine do banheiro: entra, some, porta fecha; depois sai. */
   | { t: 'stall'; spot: string; ms: number; phase: number }
   /** Liga/desliga a luz da sala no interruptor (precisa estar no spot do interruptor). */

@@ -149,6 +149,46 @@ describe('simulação do escritório', () => {
     expect(sim.person('b')).toBe(b);
   });
 
+  it('holds a visitor at the lift until the street clears and returns to the reserved desk', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'idle')]), T0);
+    run(sim, clock, 0.6);
+    const ch = sim.chars.get('a')!;
+    const desk = ch.homeSpot;
+    const ids = new Set(['a']);
+    const street = { gateOpen: true, returning: new Set<string>() };
+    expect(sim.townVisitors(ids, street).size).toBe(0);
+    expect(ch.queue.some(s => s.t === 'elevIn' && s.town)).toBe(true);
+    run(sim, clock, 40, () => ch.inTown);
+    expect(ch.inTown).toBe(true);
+    expect(sim.townVisitors(ids, { ...street, gateOpen: false }).size).toBe(0);
+    expect(sim.townVisitors(ids, street).has('a')).toBe(true);
+    expect(sim.person('a')).toBeUndefined();
+    sim.townVisitors(new Set(), { ...street, returning: ids });
+    expect(ch.queue[0]?.t).toBe('elevOut');
+    run(sim, clock, 40, () => ch.atSpot === desk && !ch.arriving);
+    expect(sim.person('a')).toBe(ch);
+    expect(ch.atSpot).toBe(desk);
+    expect(ch.homeSpot).toBe(desk);
+  });
+
+  it('cancels a pending city walk when work arrives before boarding', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'idle')]), T0);
+    run(sim, clock, 0.6);
+    const ch = sim.chars.get('a')!;
+    const street = { gateOpen: true, returning: new Set<string>() };
+    sim.townVisitors(new Set(['a']), street);
+    run(sim, clock, 0.1);
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'working')], 2), clock.now);
+    sim.townVisitors(new Set(), street);
+    run(sim, clock, 40, () => ch.pose === 'type');
+    expect(ch.inTown).toBe(false);
+    expect(sim.person('a')?.pose).toBe('type');
+  });
+
   it('carga inicial: quem trabalha já está sentado digitando, sala acesa', () => {
     const sim = newSim();
     const clock = { now: T0 };

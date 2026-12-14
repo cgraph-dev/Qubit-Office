@@ -1180,7 +1180,11 @@ export function cityMap(
       if (clock >= until || !candidates.some(a => a.id === id)) officeUntil.delete(id);
     }
     const request = new Set(candidates.filter(a => !officeUntil.has(a.id)).map(a => a.id));
-    const accepted = ctx.world.townVisitors?.(request) ?? request;
+    const walkOut = !classic && !quiet.checked && !(autoStart && clock < 3);
+    const gateOpen = !walkOut || exitAvailable(homeX, homeY, clock,
+      [...(me.route.length ? [me] : []), ...crowd.values(), ...people.values()]);
+    const street = walkOut ? { gateOpen, returning: new Set(officeUntil.keys()) } : undefined;
+    const accepted = ctx.world.townVisitors?.(request, street) ?? request;
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
         const recalled = ctx.agent(id);
@@ -1196,11 +1200,10 @@ export function cityMap(
         rides.passengers.delete(id);
       }
     const occupied = [me, ...crowd.values(), ...people.values()];
-    const walkOut = !classic && !quiet.checked && !(autoStart && clock < 3);
     for (const a of candidates) {
       if (!accepted.has(a.id) || crowd.has(a.id)) continue;
       if (walkOut) {
-        if (!exitAvailable(homeX, homeY, clock, me.route.length ? occupied : occupied.slice(1))) break;
+        if (!gateOpen) break;
         const entrant = walker(homeX, homeY, a.seed);
         entrant.outside = 'tower';
         entrant.exiting = true;
@@ -1600,7 +1603,7 @@ export function cityMap(
         const seen = memory.get(id) ?? new Set<string>();
         const first = index >= 0 && !classic && p.visits === 0 && !seen.size;
         const pair =
-          first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < accepted.size);
+          first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < request.size);
         const outing = pair
           ? pairedOutings[Math.floor(index / 2)]
           : ['cafe', 'garden', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];

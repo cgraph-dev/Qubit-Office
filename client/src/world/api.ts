@@ -123,7 +123,7 @@ export interface WorldApi {
   /** A camada opaca da cidade cobre o escritório. A simulação e o áudio continuam. */
   setCovered?(covered: boolean): void;
   /** Exchange the current set of city visitors with the Office simulation. */
-  townVisitors?(requested: ReadonlySet<string>): Set<string>;
+  townVisitors?(requested: ReadonlySet<string>, street?: { gateOpen: boolean; returning: ReadonlySet<string> }): Set<string>;
   /**
    * (Opcional, aditivo) Limite de quadros por segundo do desenho (0 = sem limite). Com o terminal aberto em janela o
    * escritório continua à vista, mas a 30 qps gasta cerca de metade da CPU.

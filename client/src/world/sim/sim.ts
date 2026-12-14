@@ -187,15 +187,69 @@ export class Sim {
     return ch.info.status === 'idle' && ch.mode === 'idle' && !ch.info.background &&
       !countShells(ch.info.shells, false) && !ch.gone && !ch.leaving && !ch.arriving &&
       !ch.inside && !ch.gathering && !ch.step && !ch.queue.length && !ch.tempSpots.length &&
-      ch.missingSince === null && !this.away(ch.id) && ch.atSpot === ch.homeSpot &&
+      ch.missingSince === null && !this.away(ch.id) && (ch.atSpot === ch.homeSpot || (ch.inTown && !ch.atSpot)) &&
       !!(ch.homeSpot || ch.standTile) && this.now >= ch.reactUntil;
   }
 
-  townVisitors(requested: ReadonlySet<string>): Set<string> {
+  private townDeparture?: Character;
+
+  townVisitors(
+    requested: ReadonlySet<string>,
+    street?: { gateOpen: boolean; returning: ReadonlySet<string> },
+  ): Set<string> {
     const accepted = new Set<string>();
+    const pending = this.townDeparture;
+    if (pending) {
+      const walking = (pending.step?.t === 'elevIn' && pending.step.town) ||
+        pending.queue.some(s => s.t === 'elevIn' && s.town);
+      if (this.chars.get(pending.id) !== pending || (!walking && !pending.inTown)) {
+        this.townDeparture = undefined;
+      } else if (!street || !requested.has(pending.id)) {
+        if (walking) this.interrupt(pending);
+        this.townDeparture = undefined;
+      }
+    }
     for (const ch of this.chars.values()) {
-      ch.inTown = requested.has(ch.id) && this.canStayInTown(ch);
-      if (ch.inTown) accepted.add(ch.id);
+      const eligible = this.canStayInTown(ch);
+      if (street?.returning.has(ch.id) && ch.inTown && eligible && this.elevators.length) {
+        ch.inTown = false;
+        ch.atSpot = null;
+        ch.seated = false;
+        ch.sortY = null;
+        ch.thinkAt = 0;
+        const el = this.placeInElevator(ch, this.now);
+        ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
+        continue;
+      }
+      if (!requested.has(ch.id) || !eligible) {
+        ch.inTown = false;
+        continue;
+      }
+      if (!street || ch.inTown) {
+        if (ch === this.townDeparture) {
+          if (!street?.gateOpen) continue;
+          this.townDeparture = undefined;
+        }
+        ch.inTown = true;
+        accepted.add(ch.id);
+        continue;
+      }
+      // Only one traveller owns the transfer between the lift and the street.
+      // Keep the home reservation intact, even during the walk to the lift.
+      if (pending || this.townDeparture || !street.gateOpen || !this.elevators.length) continue;
+      const el = [...this.elevators].sort((a, b) => a.load - b.load).find(lift => {
+        const door = this.spots.get(lift.spotId);
+        return door && this.building.grid.walkable(door.tx, door.ty) &&
+          this.findPath(ch.tx, ch.ty, door.tx, door.ty, []);
+      });
+      if (!el) continue;
+      const spot = this.spots.get(el.spotId)!;
+      this.townDeparture = ch;
+      this.pushLeave(ch, ch.queue);
+      ch.queue.push(
+        { t: 'go', tx: spot.tx, ty: spot.ty, dir: 'up' },
+        { t: 'elevIn', elev: el.index, phase: 0, town: true },
+      );
     }
     return accepted;
   }
@@ -1248,7 +1302,12 @@ export class Sim {
     }
     ch.alpha = Math.max(0, ch.alpha - dt * 3.5);
     if (ch.alpha <= 0) {
-      ch.inside = true;
+      if (s.town) {
+        ch.inside = false;
+        ch.alpha = 1;
+        ch.inTown = this.townDeparture === ch && !ch.replan && ch.mode === 'idle';
+        ch.thinkAt = 0;
+      } else ch.inside = true;
       el.release(ch.id, now);
       return true;
     }
@@ -2201,8 +2260,14 @@ export class Sim {
       case 'do':
         s.fn();
         break;
-      case 'remove':
       case 'elevIn':
+        if (s.town) {
+          ch.inTown = this.townDeparture === ch && !ch.replan && ch.mode === 'idle';
+          break;
+        }
+        ch.gone = true;
+        break;
+      case 'remove':
         ch.gone = true;
         break;
       default:
