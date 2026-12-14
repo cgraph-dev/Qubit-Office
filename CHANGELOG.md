@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Janelas com vistas animadas dos quatro bairros, lareiras nas casas da serra e uma esteira de carga no porto. Os galpões abrem as portas quando os carregadores chegam. O quartel dos bombeiros ganhou duas águas-furtadas.
 - As visitas seguem o ritmo dos agentes. Passeios e encontros acontecem sem botões de jogo. A praia e o zoológico não oferecem mesas. Um retrato com celular sinaliza a volta ao trabalho.
 - Em Empresas, entre com uma conta local para separar planos. As empresas anteriores continuam na área compartilhada. Fechar o editor encerra o acesso da aba.
 - Em Prefeitura → Central de operações → Empresas, salve planos por departamento no servidor local, compare notas antes de copiá-las e restaure um arquivo como nova empresa.

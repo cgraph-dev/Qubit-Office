@@ -246,7 +246,28 @@ export function neighbourhood(c: C, id: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  if (id === 'school') {
+  if (id === 'fire') {
+    // Twin copper dormers. The rotating beacons sit just below the cornices.
+    for (const x of [17.5, 82.5]) {
+      bar(x - 8, 8, 18, 10, '#16183366');
+      bar(x - 8, 7, 16, 10, ink);
+      bar(x - 7, 8, 14, 8, '#984039');
+      for (let i = 0; i < 7; i++) {
+        bar(x - 9 + i, 8 - i, 18 - 2*i, 1.2, ink);
+        if (i < 5) bar(x - 6 + i, 8 - i, 12 - 2*i, 1.1, '#537480');
+      }
+      bar(x - 6, 9, 12, 7, ink);
+      for (let i = -5; i <= 3; i += 4) {
+        bar(x + i, 10, 3, 5, '#7399ac');
+        bar(x + i, 10, 3, 2, '#c8ebe5');
+      }
+      bar(x - 8, 16, 16, 1, cream);
+      for (const u of [x - 11, x + 9]) {
+        bar(u, 24, 2, 18, '#7b3836');
+        for (let i = 0; i < 5; i++) bar(u, 25 + i * 3.5, 2, 2, '#d5956a');
+      }
+    }
+  } else if (id === 'school') {
     // Swept tile wings around the school bell and a vermilion timber gallery.
     for (const x of [1, 69]) {
       eaves(c, x, 12, 30, 24, 5);

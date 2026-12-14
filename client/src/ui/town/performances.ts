@@ -1,3 +1,4 @@
+import { districtWindow } from './districtWindow';
 import { rally } from './rally';
 import { drawScreen, drawFloor, drawWallFace } from '../../art';
 import { pixelClip } from './pixel';
@@ -138,7 +139,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     r(11, 44, 362, 4, ink);
     r(11, 44, 362, 1, accent);
     for (const x of [44, 340]) {
-      prop(stone ? 'floor_lamp' : theme === 'ticker' ? 'tv' : 'window', x, 43);
+      if (stone || theme === 'ticker' || !districtWindow(c, id, x, t))
+        prop(stone ? 'floor_lamp' : theme === 'ticker' ? 'tv' : 'window', x, 43);
       if (stone) prop('floor_lamp', x, 197);
       else if (!['shop', 'ward', 'screen', 'class', 'lab', 'ticker', 'freight'].includes(theme))
         prop('plant_tall', x, 197);
@@ -432,7 +434,64 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           r(x + d, y - 2, 2, 2, ink);
         }
       }
-  } else if (theme === 'freight' || theme === 'shop' || theme === 'kitchen' || theme === 'house') {
+  } else if (theme === 'freight') {
+    // Look past the conveyor through an open loading bay towards the quay.
+    box(105, 4, 174, 76, '#406071');
+    r(111, 9, 162, 46, '#93ced6');
+    r(111, 52, 162, 22, '#217698');
+    for (let i = 0; i < 25; i++) r(112 + ((i * 43 + t * 5) % 152), 54 + (i % 18), 7, 1, '#7bc7d7');
+    for (const x of [126, 238]) {
+      box(x, 19, 6, 34, '#c67839');
+      line(x + 2, 20, x + 24, 30, gold, 2);
+      box(x - 9, 28, 38, 5, '#d68f43');
+      r(x + 20, 33, 1, 13, ink);
+      box(x + 16, 44, 9, 8, '#b45239');
+    }
+    const boat = 186 + Math.round(30 * Math.sin(t * 0.21));
+    box(boat - 21, 54, 46, 7, '#ac453a');
+    box(boat - 16, 44, 14, 11, cream);
+    r(boat - 14, 46, 10, 4, '#24425a');
+    for (let i = 0; i < 3; i++) box(boat + i * 7, 48, 7, 7, [gold, mint, pink][i]);
+    for (const x of [107, 273]) for (let i = 0; i < 7; i++) r(x, 14 + i * 9, 4, 5, gold);
+    box(103, 78, 178, 23, ink);
+    for (let i = 0; i < 28; i++) r(105 + i * 6 + (frame % 6), 81, 4, 16, '#6d8392');
+    for (let i = 0; i < 4; i++) {
+      const x = 108 + (i * 39 + Math.floor(t * 12)) % 154;
+      box(x, 76, 17, 16, i % 2 ? '#c59052' : '#a35942');
+      r(x + 6, 77, 4, 14, cream);
+      r(x + 11, 85, 4, 3, ink);
+    }
+  } else if (theme === 'house') {
+    // A tiled stove and tea table in the mountain homes.
+    for (const x of [112, 272]) {
+      prop('bookshelf', x, 55);
+      prop('plant_small', x, 69);
+    }
+    box(159, 0, 66, 72, '#793843');
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 5; j++) {
+        const x = 162 + 12 * j, y = 2 + i * 9;
+        r(x, y, 11, 8, '#487072');
+        r(x + 4, y + 2, 3, 4, '#e4b46c');
+        r(x + 2, y + 3, 7, 2, cream);
+      }
+    box(151, 26, 82, 8, '#ad6c44');
+    box(168, 37, 48, 36, ink);
+    box(149, 70, 86, 6, '#915039');
+    for (let j = 0; j < 10; j++) {
+      const h = Math.round(10 + Math.sin(j * 3 + t * 5) * 5 + Math.sin(j / 3) * 9);
+      r(172 + j * 4, 68 - h, 4, h, '#df5731');
+      r(172 + j * 4, 74 - h, 4, h - 6, gold);
+    }
+    for (const x of [189, 195]) r(x, 37, 2, 34, ink);
+    box(124, 81, 136, 34, '#863345');
+    for (let x = 127; x < 258; x += 8) for (const y of [84, 109]) r(x, y, 4, 3, '#e1b870');
+    prop('coffee_table', 192, 106);
+    for (const x of [181, 202]) {
+      box(x, 91, 6, 6, cream);
+      for (let j = 0; j < 4; j++) r(x + 2 + Math.sin(j + 3 * t), 88 - 3 * j, 2, 2, '#fff8');
+    }
+  } else if (theme === 'shop' || theme === 'kitchen') {
     for (let x = 107; x < 272; x += 36) {
       box(x, 17, 34, 53, '#754a3e');
       for (let j = 0; j < 3; j++) {
@@ -441,7 +500,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           r(x + 4 + n * 7, 23 + j * 16, 5, 9, [gold, mint, pink, cream][(j + n + seed) % 4]);
       }
     }
-    for (const x of [134, 185, 236]) prop(theme === 'house' ? 'coffee_table' : 'counter', x, 100);
+    for (const x of [134, 185, 236]) prop('counter', x, 100);
   } else {
     box(116, 6, 152, 61, ink);
     box(121, 10, 142, 52, theme === 'class' ? '#215753' : '#193857');
@@ -691,7 +750,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     const jump = is('exercise', 'stretch', 'drill', 'ghost');
     const drink = is('tea', 'brew', 'picnic');
     const watch = is('dance', 'date', 'pop', 'watch', 'movie', 'show');
-    const x = 124 + approach * 44,
+    // Keep feet clear of the racks and sofas lining the central aisle.
+    const x = 157 + approach * 11,
       y = 207 - approach * 57;
     const beat = frame % 8 < 4;
     const escape = crime && p > 0.6 && active ? Math.sin((p - 0.6) * Math.PI * 2.5) : 0;

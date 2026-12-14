@@ -50,9 +50,19 @@ export function dock(c: C) {
       r(u - 8, 717, 16, 2, '#d7ab7b');
     }
     r(x - 13, 703, 26, 27, ink);
-    for (let j = 0; j < (x === 148 ? 3 : 8); j++) {
-      r(x - 11, 704 + j * 3, 22, 2.7, '#667590');
-      r(x - 11, 704 + j * 3, 22, 0.8, '#b3c5cd');
+    // Recessed loading bay. The shutter moves on the same clock as its porter.
+    r(x - 11, 704, 22, 24, '#302941');
+    r(x - 11, 725, 22, 4, '#79595a');
+    for (const [dx,y] of [[-10,717],[-1,717],[-6,708]]) {
+      r(x + dx, y, 9, 9, ink);
+      r(x + dx + 1, y + 1, 7, 7, '#ac6441');
+      r(x + dx + 1, y + 1, 7, 1, '#ffe2a1');
+      r(x + dx + 4, y + 1, 1, 7, '#ebaa60');
+    }
+    for (const dx of [-33, 30]) {
+      r(x + dx, 693, 3, 37, '#573240');
+      r(x + dx, 694, 1, 35, '#e78f64');
+      for (let i = 0; i < 6; i++) r(x + dx - 1, 696 + i * 6, 4, 2, '#c99473');
     }
     r(x - 13, 729, 26, 2, '#5d5059');
     r(x - 35, 690, 70, 9, '#301e3699');
@@ -184,6 +194,26 @@ function quayLife(c: C, t: number) {
     pickup ? 'walk' : 'stand',
     call >= 2 && pickup ? 'box' : 'none',
   );
+  const r = pen(c);
+  // A wind front travels east across the three warehouse pennants.
+  for (const x of [72, 148, 240]) {
+    const mast = x - 28;
+    r(mast, 652, 1.5, 17, ink);
+    r(mast - 0.5, 651, 2.5, 2, sun);
+    for (let i = 0; i < 12; i++) {
+      const y = 654 + Math.sin(x / 32 + t * 3 - i / 3) * i / 8;
+      r(mast + 1 + i, y, 1.1, 7 - i * 0.46, i < 3 ? pale : x === 148 ? '#e95235' : '#327ca3');
+    }
+    const cycle = (t + (x === 72 ? 189 : 231)) % 14;
+    const lift = x === 148 ? 0.65 : Math.min(1, Math.max(0, Math.abs(7 - cycle) - 5) / 1.5);
+    const length = Math.round(24 - 21 * lift);
+    for (let j = 0; j < length; j += 3) {
+      r(x - 11, 704 + j, 22, Math.min(3, length - j), '#60738c');
+      r(x - 11, 704 + j, 22, 0.8, '#acc7d6');
+    }
+    r(x - 11, 703 + length, 22, 1.5, '#26304a');
+    r(x - 3, 703 + length, 6, 1, sun);
+  }
   for (const [lane, seed] of [
     [72, 189],
     [240, 231],
@@ -202,7 +232,6 @@ function quayLife(c: C, t: number) {
       cycle < 7 ? 'box' : 'none',
     );
   }
-  const r = pen(c);
   for (const [x, d] of [
     [14, 1],
     [300, -1],
