@@ -56,7 +56,7 @@ import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
-import { dispatch, serviceTraffic } from './dispatch';
+import { dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
@@ -1176,6 +1176,7 @@ export function cityMap(
   const offLights = [ctx.store.on('snapshot', refreshSignals), ctx.store.on('connection', refreshSignals)];
   // Include local assignments and dismissals even if the server is quiet.
   const lightTimer = window.setInterval(refreshSignals, 1000);
+  const fire = fireControl();
   function render(now: number) {
     if (finishReturns && (!crowd.size || !parent.isConnected)) {
       finishReturns();
@@ -1227,10 +1228,11 @@ export function cityMap(
         pedestrians.push(p);
       }
     }
+    const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
       seconds => rides.forecast(clock + seconds));
     if (draw) terrain(c, clock);
-    if (draw && !classic) dispatch(c, clock, false);
+    if (draw && !classic) dispatch(c, clock, false, incident);
     // Mark only the actual route returned by the pedestrian network.
     if (draw && me.route.length && !quiet.checked) {
       c.save();
@@ -1514,6 +1516,7 @@ export function cityMap(
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
     const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled) : [];
+    const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     let nextVehicle = 0;
     let depth = 0;
     function foreground(y: number) {
@@ -1536,7 +1539,7 @@ export function cityMap(
             oy + (layer.y - 100) * groundY > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge);
+        layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, fireLift);
       }
     }
     const captions: {
@@ -1564,7 +1567,7 @@ export function cityMap(
       }
     }
     const residents = Array.from(people.entries());
-    const hold = classic ? undefined : serviceTraffic(clock);
+    const hold = classic ? undefined : serviceTraffic(clock, incident);
     const walkers = [...crowd.values(), ...people.values()];
     const queued = queueWalkers(walkers);
     if (boarding.size > 1) queuePlatforms(boarding, queued);
@@ -1983,7 +1986,7 @@ export function cityMap(
       return;
     }
     foreground(Infinity);
-    if (!classic) dispatch(c, clock, true);
+    if (!classic) dispatch(c, clock, true, incident);
     if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock, lots.airport, width);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });

@@ -1,7 +1,7 @@
 import { bays, parkedDepth, serviceLots } from './serviceDoors';
 import { groundPitch } from './projection';
 import { it, expect } from 'vitest';
-import { dispatchAt, servicePeriod, serviceTraffic } from './dispatch';
+import { dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
 
 it('opens each shutter, drives continuously, stays to work and returns before closing', () => {
   for (const site of ['fire', 'depot'] as const) {
@@ -66,4 +66,50 @@ it('keeps both crosswalks clear during service and holds new arrivals on the app
     expect(serviceTraffic(stop)(waiting)).toBe(false);
     expect(Math.abs(dispatchAt('fire', stop).x - x)).toBeGreaterThan(12 + 6);
   }
+});
+
+it('stays parked without reports and can answer the same site twice', () => {
+  const fire = fireControl(() => 1);
+  const idle = fire.advance(13, [], []);
+  expect(idle).toBeNull();
+  expect(dispatchAt('fire', 13, idle)).toMatchObject({ progress: 0, lift: 0 });
+  for (const t of [14, 65]) {
+    fire.report('hydrant');
+    const active = fire.advance(t, [], []);
+    expect(dispatchAt('fire', t + 17, active)).toMatchObject({ x: 1078, call: 'hydrant' });
+    expect(fire.advance(t + 41, [], [])).toBeNull();
+  }
+});
+
+it('queues simultaneous local reports, deduplicates repeats and isolates each map', () => {
+  const vehicles = Array.from({ length: 16 }, (_, i) => ({ x: 2278 + i, y: 1210 }));
+  const people = Array.from({ length: 24 }, (_, i) => ({ x: 2104 + i, y: 1210 }));
+  const fire = fireControl(() => 0.04);
+  const other = fireControl(() => 0.04);
+  expect(other.advance(1, [], [])).toBeNull();
+  const first = fire.advance(1, people, vehicles);
+  expect(first).toEqual({ call: 'motor', start: 1 });
+  fire.report('motor');
+  fire.report('hydrant');
+  expect(fire.advance(32, [], [])).toEqual(first);
+  expect(fire.advance(33, [], [])).toEqual({ call: 'hydrant', start: 33 });
+  expect(fire.advance(73, [], [])).toBeNull();
+});
+
+it('holds the engine short of occupied stripes, then resumes without jumping', () => {
+  const fire = fireControl(() => 1);
+  fire.report('motor');
+  const crossing = [{ x: 2368, y: 1210 }];
+  let active = fire.advance(0, crossing, []);
+  for (let frame = 1; frame <= 360; frame++) active = fire.advance(frame / 30, crossing, []);
+  const held = dispatchAt('fire', 12, active);
+  expect(held.x).toBeGreaterThanOrEqual(1184 + 20);
+  expect(held.x).toBeLessThan(1184 + 22);
+  expect(serviceTraffic(12, active)({ x: 2368, y: 1184, route: [2368, 1192] })).toBe(true);
+  expect(serviceTraffic(12, active)({ x: 2368, y: 1210, route: [2368, 1218] })).toBe(false);
+  active = fire.advance(12.05, [], []);
+  const resumed = dispatchAt('fire', 12.05, active);
+  expect(held.x - resumed.x).toBeGreaterThan(0);
+  expect(held.x - resumed.x).toBeLessThan(2);
+  expect(fire.advance(49, [], [])).toBeNull();
 });

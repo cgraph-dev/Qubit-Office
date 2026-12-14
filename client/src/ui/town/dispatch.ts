@@ -97,12 +97,12 @@ const crossings: [Site, number, number][] = [
   ['fire', 1184, 605],
   ['fire', 1100, 605],
 ];
-export function serviceTraffic(t: number) {
+export function serviceTraffic(t: number, incident: Incident | null = inspection(t)) {
   // Each pair of crossings shares a vehicle. Sample its approach once.
   const closed: typeof crossings = [];
   for (const site of ['fire', 'depot'] as const) {
     for (const lead of [0, 0.5, 1, 1.5]) {
-      const car = dispatchAt(site, t + lead);
+      const car = dispatchAt(site, t + lead, incident);
       if (!car.progress && !car.lift) continue;
       for (const crossing of crossings) {
         const [id, x, y] = crossing;
@@ -141,11 +141,67 @@ function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
     f = clamp(distance / lengths[i]);
   return [x + f * (path[i + 1][0] - x), y + f * (path[i + 1][1] - y)];
 }
-export function dispatchAt(id: Site, t: number) {
-  const time = t % servicePeriod[id];
-  const route = id === 'depot' ? cargo : time < motor.cycle ? motor : hydrant;
+type Call = 'motor' | 'hydrant';
+type Incident = { call: Call; start: number };
+type Position = { x: number; y: number };
+const runs = { motor, hydrant };
+
+// The geometry sampler needs a reproducible sweep of both driveways.
+// The live map always passes its own active incident, or null while idle.
+function inspection(t: number): Incident {
+  const phase = t % servicePeriod.fire;
+  return phase < motor.cycle
+    ? { call: 'motor', start: t - phase }
+    : { call: 'hydrant', start: t - phase + motor.cycle };
+}
+
+// One engine per map. Keep both sites eligible independently, coalesce
+// duplicate reports, and serve the oldest waiting incident after restocking.
+export function fireControl(random = Math.random) {
+  const pending = new Set<Call>();
+  let active: Incident | null = null;
+  let previous = 0;
+  let sampled = 0;
+  function report(call: Call) {
+    if (active?.call !== call) pending.add(call);
+  }
+  function advance(t: number, walkers: readonly Position[], vehicles: readonly Position[]) {
+    const dt = t - previous;
+    previous = t;
+    if (active) {
+      // Hold the truck short of the stripes for a walker who entered
+      // before the curb closed. The same delayed clock drives both layers.
+      const car = dispatchAt('fire', t, active);
+      if (car.progress > 0 && car.progress < 1 && crossings.some(([site, x, y]) =>
+        site === 'fire' && Math.abs(car.y - y) < 10 &&
+        (car.x - x) * (car.returning ? -1 : 1) > 0 && Math.abs(car.x - x) < 20 &&
+        walkers.some(p => Math.abs(p.x / 2 - x) < 4 && Math.abs(p.y / 2 - y) < 10)
+      )) active = { ...active, start: active.start + dt };
+      if (t - active.start >= runs[active.call].cycle) active = null;
+    }
+    // Local simulated reports. Passing traffic and witnesses increase the
+    // chance of a report. Sample once per city second, never per repaint.
+    if (Math.floor(t) > sampled) {
+      sampled = Math.floor(t);
+      const near = (x: number) => (p: Position) =>
+        Math.abs(p.x / 2 - x) < 55 && Math.abs(p.y / 2 - 605) < 35;
+      if (random() < (vehicles.some(near(1139)) ? 0.06 : 0.012)) report('motor');
+      if (random() < (walkers.some(near(1052)) ? 0.06 : 0.012)) report('hydrant');
+    }
+    if (!active && pending.size) {
+      const call = pending.values().next().value!;
+      pending.delete(call);
+      active = { call, start: t };
+    }
+    return active;
+  }
+  return { report, advance };
+}
+
+export function dispatchAt(id: Site, t: number, incident: Incident | null = inspection(t)) {
+  const route = id === 'depot' ? cargo : runs[incident?.call ?? 'motor'];
   const { run, length, end, call } = route;
-  const phase = route === hydrant ? time - motor.cycle : time;
+  const phase = id === 'depot' ? t % cargo.cycle : incident ? t - incident.start : 0;
   const out = phase - 1,
     back = phase - 1 - run - dwell;
   const progress = clamp(Math.min(out, run - back) / run);
@@ -262,11 +318,11 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   }
   c.restore();
 }
-export function dispatch(c: C, t: number, foreground: boolean) {
+export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null) {
   c.save();
   c.scale(2, 2);
   for (const id of ['fire', 'depot'] as const) {
-    const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t);
+    const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t, incident);
     if (id === 'fire' && !foreground) response(c, t, stop, call === 'hydrant');
     // Keep the avenue behind the firehouse roof. The driveway is open
     // beside the facade, so switch layers there before reaching the door.

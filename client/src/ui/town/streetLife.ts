@@ -6,7 +6,7 @@ import { frontageStop } from './excursions';
 
 // Coordinates in doubled city units, origin at the step. Keep fixtures to
 // the side of the errand stop, leaving the full centre of the pavement free.
-export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w: number, h: number) {
+export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w: number, h: number, fireLift = 0) {
   const dx = frontageStop(id);
   if (!dx) return;
   const ink = '#282638',
@@ -81,7 +81,8 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     r(-9, -22, 18, 3, '#3a5265');
   }
   c.restore();
-  if (id === 'fire' || id === 'depot') serviceDoors(c, id, t, dispatchAt(id, t).lift);
+  if (id === 'fire') serviceDoors(c, id, t, fireLift);
+  if (id === 'depot') serviceDoors(c, id, t, dispatchAt(id, t).lift);
   if (id === 'castle') {
     // Bats leave the belfry and wheel around the two outer turrets.
     for (let i = 0; i < 3; i++) {

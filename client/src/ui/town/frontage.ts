@@ -12,7 +12,7 @@ export type StreetLayer = {
   x?: number;
   y: number;
   paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number,
-    visitors?: ReadonlyMap<string, WindowVisit>, zooAge?: number) => void;
+    visitors?: ReadonlyMap<string, WindowVisit>, zooAge?: number, fireLift?: number) => void;
 };
 
 // Authored coordinates are half world units. Cache each silhouette separately so
@@ -88,7 +88,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
-    paint(c, t, openings, night = 0, drill = -1, visitors) {
+    paint(c, t, openings, night = 0, drill = -1, visitors, _zooAge, fireLift) {
       const m = c.getTransform();
       if (
         left * m.a + m.e > c.canvas.width ||
@@ -107,7 +107,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       roofLife(c, id, w, h, t);
-      streetLife(c, id, t, w, h);
+      streetLife(c, id, t, w, h, fireLift);
       if (lamp) {
         c.save();
         const phase = (t / 5 + cx * 0.037) % 1;
