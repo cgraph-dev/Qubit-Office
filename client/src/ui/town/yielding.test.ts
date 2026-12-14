@@ -106,3 +106,55 @@ it('advances wheel distance continuously over a lap and freezes on pause', () =>
   expect(car.distance).toBeCloseTo(1.92);
   expect(sim.elapsed).toBeCloseTo(0.08);
 });
+
+it('holds both queues at a blocked crossing and drains them after the bus departs', () => {
+  const opposite = lane.map(p => ({ ...p, y: 610 }));
+  const sim = traffic([[], [], [], lane], [0, 0, 0, 16], opposite);
+  const cars = sim.fleets[3];
+  for (let j = 0; j < cars.length; j += 2) cars[j].position = (cars[j].position + 750) % 800;
+  const bus = { x: 1080, y: 1236, angle: 0 };
+  const occupied = { x: 1000, y: 1236, route: [] };
+  for (let tick = 0; tick < 1800; tick++) {
+    sim.advance(1 / 30, tick < 900 ? [occupied] : [], [bus]);
+  }
+  // With the exit still blocked by the bus, only the reverse lane drains.
+  expect(cars[10].position).toBeCloseTo(475);
+  expect(cars[9].speed).toBe(24);
+  for (let j = 0; j < cars.length; j += 2) {
+    const gap = (cars[(j + 2) % cars.length].position - cars[j].position + 800) % 800;
+    expect(gap).toBeGreaterThanOrEqual(42 - 1e-6);
+  }
+  const before = cars.map(car => car.distance);
+  for (let tick = 0; tick < 1800; tick++) sim.advance(1 / 30, []);
+  for (const [j, car] of cars.entries()) expect(car.distance - before[j]).toBeGreaterThan(lane.length);
+});
+
+it('queues behind a stopped service on the reverse lane and ignores oncoming traffic', () => {
+  const sim = traffic([[], [], [], lane], [0, 0, 0, 2], lane);
+  const [forward, reverse] = sim.fleets[3];
+  const bus = { x: 600, y: 1236, angle: Math.PI };
+  for (let tick = 0; tick < 450; tick++) sim.advance(1 / 30, [], [bus]);
+  expect(reverse.position).toBeCloseTo(457);
+  expect(forward.position).toBeCloseTo(360);
+});
+
+it('reserves the eastern return for the main lane on a tie, then releases the bypass', () => {
+  const shortcut = lane.slice(0, 600);
+  const sim = traffic([[], [], [], [], lane], [0, 0, 0, 0, 2], [], shortcut);
+  const [main, bypass] = sim.fleets[4];
+  main.position = 340;
+  bypass.position = 799;
+  sim.advance(0.08, [], [{ x: 4500, y: 736 }]);
+  main.position = 340;
+  bypass.position = 140;
+  let smallestGap = Infinity;
+  for (let tick = 0; tick < 450; tick++) {
+    sim.advance(1 / 30, []);
+    const remaining = bypass.lane.length - bypass.position;
+    if (remaining < 425) smallestGap = Math.min(smallestGap, remaining - (main.lane.length - main.position));
+  }
+  expect(bypass.lane.points).toBe(shortcut);
+  expect(bypass.position).toBeGreaterThan(400);
+  expect(smallestGap).toBeGreaterThanOrEqual(42 - 1e-6);
+  expect(smallestGap).toBeLessThan(60);
+});

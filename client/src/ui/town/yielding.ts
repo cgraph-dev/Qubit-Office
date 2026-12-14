@@ -55,7 +55,7 @@ export function traffic<T extends Point>(
         stops.push({ index: reverse ? points.length - 1 - k : k, zebra });
       }
     }
-    return { stops, length: points.length, points };
+    return { stops, length: points.length, points, reverse };
   }
   const bypass = eastBypass && lane(eastBypass, false);
   const routes = counts.map((_, i) => lane(lines[i], false));
@@ -139,11 +139,42 @@ export function traffic<T extends Point>(
     return gap;
   }
 
+  // Project nearby scheduled services onto this approach. Look up the
+  // tangent at the bus, not at the follower, so a curve does not hide a
+  // stopped service or turn an oncoming service into a stationary obstacle.
+  type Service = Point & { angle?: number };
+  function serviceGap(car: Car, services: readonly Service[]) {
+    const { points, reverse, length } = car.lane;
+    const start = reverse ? length - 1 - Math.floor(car.position) : Math.floor(car.position);
+    const origin = points[start];
+    let gap = Infinity;
+    for (const bus of services) {
+      if (bus.angle === undefined) continue;
+      const x = bus.x / 2, y = bus.y / 2;
+      if (Math.abs(origin.x - x) > 130 || Math.abs(origin.y - y) > 130) continue;
+      let nearest = 7 * 7;
+      let ahead = 0;
+      const dir = reverse ? -1 : 1;
+      for (let d = 0; d <= 120; d++) {
+        const index = (start + dir * d + length) % length;
+        const p = points[index];
+        const distance = (x - p.x) ** 2 + (y - p.y) ** 2;
+        if (distance >= nearest) continue;
+        const q = points[(index + dir + length) % length];
+        if (Math.cos(Math.atan2(q.y - p.y, q.x - p.x) - bus.angle) < 0.75) continue;
+        nearest = distance;
+        ahead = d;
+      }
+      if (ahead > 0) gap = Math.min(gap, ahead - car.position % 1);
+    }
+    return gap;
+  }
+
   let elapsed = 0;
   function advance(
     dt: number,
     walkers: Pedestrian[],
-    transit: readonly Point[] = [],
+    transit: readonly Service[] = [],
     forecast?: (seconds: number) => readonly Point[],
   ) {
     elapsed += dt;
@@ -183,12 +214,13 @@ export function traffic<T extends Point>(
       for (const [j, car] of cars.entries()) {
         const { length, stops } = car.lane;
         const leader = cars[(j + (i === 3 ? 2 : 1)) % cars.length];
-        const gap =
+        const ambientGap =
           i === 4 && bypass
             ? easternGap(car, cars)
             : leader === car
               ? length
               : (leader.position - car.position + length) % length;
+        const gap = Math.min(ambientGap, serviceGap(car, transit));
         car.target = Math.max(0, Math.min(cruise, (gap - following) * 2));
         for (const { index, zebra } of stops) {
           const distance = (index - car.position + length) % length;
