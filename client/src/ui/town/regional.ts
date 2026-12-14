@@ -376,6 +376,39 @@ export function neighbourhood(c: C, id: string) {
 }
 
 export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if (id === 'studio' || id === 'tech') {
+    c.save();
+    c.scale(w / 50, h / 50);
+    c.translate(-50, -100);
+    if (id === 'studio') {
+      c.fillStyle = t % 2 < 0.3 ? '#ffecd0' : '#dd383e';
+      c.beginPath();
+      c.arc(80.5, 2.5, 1.55, 0, Math.PI * 2);
+      c.fill();
+      for (const x of [12, 72]) {
+        for (let i = 0; i < 6; i++) {
+          const level = Math.round(3 + 2 * Math.sin(t * 4 + i * 2 + x));
+          c.fillStyle = i % 3 ? '#ffb762' : '#ff6276';
+          c.fillRect(x + i * 2.7, 69 - level, 1.6, level);
+        }
+      }
+    } else {
+      // Clip the moving reflection to the roof glass, away from the visitor panes.
+      c.beginPath();
+      c.moveTo(31, 5);
+      c.lineTo(69, 5);
+      c.lineTo(79, 19);
+      c.lineTo(21, 19);
+      c.clip();
+      const u = (t / 8 % 1) * 112;
+      c.transform(1, 0, -0.5, 1, u, 0);
+      c.fillStyle = '#d6ffff4d';
+      c.fillRect(0, 5, 5, 14);
+      c.fillRect(7, 5, 1, 14);
+    }
+    c.restore();
+    return;
+  }
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
   c.scale(w / 50, h / 50);

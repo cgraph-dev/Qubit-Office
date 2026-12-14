@@ -28,7 +28,7 @@ window.inspectFacades=(night,save)=>{
     const [x,y,w,raw]=doors[id],east=isEast(id),h=east?raw:facadeHeight(id,doors);
     const layer=east?null:frontage(id,x,y,w,h);
     const scale=Math.min(188/w,124/h);
-    function paint(seed,elapsed=2.5) {
+    function paint(seed,elapsed=2.5,time=4) {
       const visitor=seed?{agent:{id:'demo',seed},elapsed}:undefined;
       c.save();
       c.fillStyle=night?'#263346':'#8fa68c';c.fillRect(0,0,400,300);
@@ -36,7 +36,7 @@ window.inspectFacades=(night,save)=>{
       if(east) {
         c.scale(2,2);
         eastArt(c,id,x,y,w,h,4,0,night,visitor);
-      } else layer.paint(c,4,new Map(),night,-1,visitor?new Map([[id,visitor]]):undefined);
+      } else layer.paint(c,time,new Map(),night,-1,visitor?new Map([[id,visitor]]):undefined);
       c.restore();
       return new Uint32Array(c.getImageData(0,0,400,300).data.buffer);
     }
@@ -47,6 +47,16 @@ window.inspectFacades=(night,save)=>{
       g.font='bold 14px monospace';g.fillText(id,u+172,v+287);
     }
     const other=paint(79),closed=paint(42,6),recalled=paint(0);
+    if(id==='studio'||id==='tech'){
+      // Restrict the comparison to the roof. Windows, neon and street props
+      // also animate and must not mask a stalled beacon or skylight.
+      const later=paint(0,0,id==='studio'?4.5:3);
+      const top=Math.max(0,Math.floor(265-2*h*scale));
+      const edge=Math.floor(265-1.62*h*scale);
+      let changed=0;
+      for(let n=top*400;n<edge*400;n++) if(empty[n]!==later[n]) changed++;
+      if(!changed) failures.push({id,roof:'static'});
+    }
     let motion=0, identity=0, stale=0;
     for(let n=0;n<empty.length;n++) {
       if(empty[n]!==occupied[n]) motion++;

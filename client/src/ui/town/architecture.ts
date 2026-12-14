@@ -733,16 +733,49 @@ export function building(
   } else {
     const finance = ['bank', 'exchange', 'brokerage'].includes(id);
     const dining = id === 'restaurant';
-    const wall = night ? '#523350' : finance ? '#405977' : dining ? '#854036' : '#456d7d';
-    const trim = night ? '#cd668d' : finance ? gold : dining ? '#ff8b57' : '#7fdad7';
+    const wall = id === 'studio' ? '#9a503f' : night ? '#523350' : finance ? '#405977' : dining ? '#854036' : '#456d7d';
+    const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : finance ? gold : dining ? '#ff8b57' : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
-    roofDeck(c, id);
-    if (id === 'studio' || id === 'tech') {
-      r(70, 0, 2, 17, ink);
-      disc(71, 2, 2, red);
-      r(61, 6, 20, 1, cream);
-    }
+    if (id === 'studio') {
+      // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
+      box(4, 10, 92, 12, '#7b4640');
+      for (const x of [30, 40, 50, 60]) box(x, 12, 9, 6, '#276479');
+      for (let i = 0; i < 3; i++) {
+        const half = 13 - i * 4;
+        box(50 - half, 10 - 3 * i, half * 2, 6, '#b45f48');
+        r(51 - half, 11 - 3 * i, half * 2 - 2, 1, gold);
+      }
+      for (let j = 0; j < 14; j++) {
+        const d = 0.35 * j;
+        r(80 - d, 3 + j, 2 * d + 1, 1.1, ink);
+        r(80 - d, 3 + j, 1, 1.1, cream);
+        r(80 + d * Math.cos(j * 0.75), 3 + j, 1, 1.1, '#cb9490');
+      }
+      for (const y of [6, 11]) box(74, y, 13, 3, '#ad6764');
+      disc(80.5, 2.5, 2.3, ink);
+      box(3, 18, 94, 6, '#c96d4d');
+      r(5, 19, 90, 1, gold);
+    } else if (id === 'tech') {
+      // Sloping glazed roof with a raised ridge and recessed mechanical wings.
+      box(4, 11, 92, 11, '#304766');
+      for (const x of [7, 79]) {
+        box(x, 7, 14, 12, '#547389');
+        for (let j = 0; j < 4; j++) r(x + 2, 10 + 2 * j, 10, 1, ink);
+      }
+      for (let j = 0; j < 17; j++) {
+        const half = 20 + j * 0.65;
+        r(49 - half, 3 + j, half * 2 + 2, 1.2, ink);
+        r(50 - half, 3 + j, half * 2, 1.2, j < 7 ? '#68b1bf' : '#407491');
+        for (let i = -3; i <= 3; i++) {
+          const u = 50 + half * i / 4;
+          r(u - 2, 3 + j, 2, 1.2, '#c2faff69');
+          r(u, 3 + j, 1, 1.2, ink);
+        }
+      }
+      box(28, 1, 44, 4, '#93becd');
+      box(2, 19, 96, 5, '#689cb4');
+    } else roofDeck(c, id);
     const lens = id==='studio' || id==='tech';
     const floors = h > 70 ? 3 : 2;
     const bays = w < 55 ? 3 : 5;
@@ -806,11 +839,23 @@ export function building(
         roof(x - 2, 3, 23, 10, '#286659');
       }
     } else if (id === 'studio' || id === 'tech') {
-      const color = id === 'tech' ? '#6499ba' : '#ca7768';
       for (const x of [10, 70]) {
-        box(x, 19, 20, 40, '#1c354e');
-        for (let i = 0; i < 4; i++) glass(x + 2, 21 + i * 9, 16, 7, i % 3 === 0);
-        r(x, 18, 20, 3, color);
+        if (id === 'studio') {
+          box(x, 24, 20, 36, '#843739');
+          for (const dx of [1, 18]) r(x + dx, 25, 1, 33, gold);
+          for (const v of [27, 43]) {
+            glass(x + 3, v, 14, 11, v === 43);
+            box(x + 1, v + 11, 18, 4, '#e58d56');
+          }
+          box(x, 61, 20, 11, '#4e2034');
+        } else {
+          box(x, 24, 20, 36, '#173850');
+          for (let i = 0; i < 3; i++) {
+            glass(x + 2, 26 + i * 11, 16, 8, i === 1);
+            r(x, 34 + i * 11, 20, 1, '#95ddf1');
+          }
+          for (let i = 0; i < 5; i++) box(x + i * 4, 63, 4, 9, '#446983');
+        }
       }
       insignia(c, id, 50, 41, 15, w/h);
     }

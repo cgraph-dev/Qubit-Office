@@ -53,3 +53,7 @@ The traffic check now also tests the classic neighborhood against all three cent
 - [ ] Validate live crosswalk yielding, curb contact, pedestrian routes and the exact positions of rail platforms. Test all seasons and camera scales.
 - [ ] Review remaining static scenery in the old neighborhood and the sports actors at overview scale. Check boat wakes, shoreline seams, canopy clearance, sound levels, muted categories and reduced motion on real devices.
 - [ ] Replace repeated generic building silhouettes with individual street elevations, room lighting and entrance animations. Keep structure and path anchors fixed.
+
+### Studio and laboratory · 14 December 2026
+
+The eastern studio keeps its tiled wind catcher and adds a terracotta facade, broadcast mast and animated meters. The lab has a sloped glass roof and separate window bays. Neither entrance moved. The meters are decorative. Run `node scripts/check-city-facades.cjs` to check both moving roofs independently of street props and verify occupant changes and clearing at 34 buildings in daylight and darkness. The broader elevation review remains open. At high zoom the expanded Activity panel can cover the bottom of both entrances when focused by keyboard.
