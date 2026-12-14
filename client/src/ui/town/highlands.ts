@@ -28,77 +28,113 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
       c.ellipse(4, -1, 66 - i * 4, 10 - i * 1.6, 0, 0, Math.PI * 2);
       c.fill();
     }
-    // A long cold shadow, split ridge and scattered snow shelves give
-    // adjacent peaks different profiles even under the same lighting.
-    face('#47609036', -37, -6, 9, -33, 81, 3, 47, 9, -16, 6);
-    face('#344461', -60, 0, -37, -54, -27, -58, -4, -93, 16, -69, 24, -45, 37, -40, 59, 0);
-    face('#7d91b4', -57, -1, -35, -51, -25, -56, -4, -90, 8, -49, -10, -2);
-    face('#526587', -4, -90, 14, -66, 22, -43, 36, -37, 55, -1, 26, -8, 4, -45);
+    // Each summit has its own skyline. The intermediate notches feed
+    // continuous ribs of rock down to the snow apron, with colder east faces.
+    let seed = 113 * x + 17 * y;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    random(); // Scramble neighbouring coordinates before choosing the silhouette.
+    const summit = Math.round(random() * 34 - 17);
+    const height = 72 + Math.round(random() * 21);
+    const cold = ['#738fb1', '#57769b', '#405b82', '#354c70', '#293d61'];
+    const warm = ['#becdd8', '#abbace', '#8ba5c1', '#718bae', '#52688f'];
+    face('#48639544', -39, -6, 9, -33, 75, 2, 45, 8, -20, 6);
+    for (const d of [-1, 1]) {
+      const rock = d === 1 ? cold : warm;
+      const rise = 0.58 + random() * 0.36;
+      const crag = 0.24 + random() * 0.2;
+      const shoulder = 0.72 + random() * 0.23;
+      const ridge = [
+        [0, 1],
+        [crag * 0.48, shoulder],
+        [crag * 0.74, rise - 0.12],
+        [crag, rise],
+        [crag + 0.16, rise - 0.25],
+        [0.65, 0.37 + random() * 0.14],
+        [0.76, 0.23],
+        [0.85, 0.19 + random() * 0.11],
+        [1, 0],
+      ].map(([u, v]) => [Math.round(summit + (d * 60 - summit) * u), -Math.round(height * v)]);
+      face('#253759', ...ridge.flat(), summit - d * 2, 0);
+      // Broken buttresses. The lit flank has cooler blue slivers under each shelf.
+      for (let k = ridge.length - 2; k >= 0; k--) {
+        const [u, v] = ridge[k],
+          [a, b] = ridge[k + 1];
+        const foot = u + d * (4 + random() * 13);
+        const mid = Math.round((v + b) * 0.34);
+        const spur = u + d * (2 + random() * 5);
+        face(rock[(k % 3) + 1], u, v + 1, a, b + 1, foot, 0, u - d * 4, 0, spur, mid + 4);
+        face(rock[k % 2], u, v + 1, spur, mid, foot - d * 5, -3, u, mid + 6, u - d * 4, mid - 3);
+        face(rock[4], spur, mid, foot, -3, foot - d * 4, -12, spur - d * 2, mid + 4);
+        // Striations and isolated ribbons of old snow run with the rock.
+        for (let n = 0; n < 7; n++) {
+          const f = random() * 0.72 + 0.13;
+          const px = Math.round(u + (foot - u) * f) + d * Math.round(random() * 5 - 2);
+          const py = Math.round(v * (1 - f));
+          const run = 3 + Math.round(random() * 7);
+          face(n % 3 ? '#25385e55' : '#e5f7ff99', px, py, px + d * 2, py + 1, px + d * 3, py + run);
+        }
+        if (k >= 6) continue;
+        const ice = k === 0 ? 21 : 4 + Math.round(random() * 14);
+        const edge = u + d * (1 + Math.round(random() * 4));
+        face(
+          d < 0 ? '#f5fbff' : '#bedcf1',
+          u,
+          v + 1,
+          a,
+          b + 1,
+          a,
+          b + 5,
+          u + d * 5,
+          v + ice * 0.6,
+          edge,
+          v + ice,
+          u - d * 2,
+          v + 7,
+        );
+        face(d < 0 ? '#fff6db' : '#8db7df', u, v + 1, a, b + 1, u + d * 3, v + 6, edge, v + ice);
+      }
+    }
+    // A serpentine central arête separates the sunlit snow from the lee.
+    const tip = -height;
     face(
-      '#e2f5ff',
-      -37,
-      -46,
-      -26,
-      -56,
-      -4,
-      -91,
-      14,
-      -67,
-      24,
-      -40,
-      9,
-      -53,
-      5,
-      -41,
-      -7,
-      -61,
-      -19,
-      -43,
-      -19,
-      -54,
+      '#d3eaff',
+      summit,
+      tip + 1,
+      summit + 5,
+      tip + 21,
+      summit + 2,
+      tip + 35,
+      summit + 6,
+      -23,
+      summit - 2,
+      -38,
+      summit - 4,
+      tip + 29,
+      summit - 8,
+      tip + 36,
     );
-    face('#a6c8ea', -4, -89, 14, -67, 23, -43, 8, -55, 5, -45);
-    face('#a6b9d1', -53, -4, -27, -51, -20, -41, -30, -24, -34, -9);
-    face('#556b8c', -28, -48, -19, -42, -16, -31, -32, -17, -24, -29);
-    face('#364967', 3, -46, 24, -28, 30, -15, 43, -9, 12, -9);
-    face('#bccfe0', -14, -32, -8, -51, -2, -44, -6, -37, -2, -19, -8, -22, -12, -12);
-    face('#90afcc', 22, -37, 32, -32, 45, -14, 31, -24, 24, -22);
-    face('#fffcdf', -26, -57, -4, -91, -9, -69, -12, -73, -17, -60, -20, -62, -25, -51);
-    // Broken strata follow the slope. The shaded face carries the longest seams.
-    for (let i = 0; i < 32; i++) {
-      const side = i % 2 ? 1 : -1,
-        level = 10 + ((i * 19) % 53);
-      const a = -4 + side * (4 + ((i * 23) % Math.max(5, Math.floor(level * 0.34))));
-      const b = -82 + level;
-      const run = side * (2 + (i % 4));
-      face(
-        side > 0 ? '#22385867' : '#cee5fc62',
-        a,
-        b,
-        a + run,
-        b + 9,
-        a + run * 0.45,
-        b + 7,
-        a - run * 0.35,
-        b + 12,
-      );
+    face('#fffdf0', summit, tip + 1, summit - 2, tip + 16, summit - 10, tip + 28, summit - 7, tip + 14);
+    face('#6d96be', summit, tip + 2, summit + 6, tip + 10, summit + 12, tip + 28, summit + 5, tip + 20);
+    if ((x + y) % 3 === 0) {
+      // Blue icefall under a hanging snowfield, broken by ledges of scree.
+      face('#3f779e', 6, -39, 20, -44, 9, -30, 10, -23, -4, -12, -9, -4, -26, -3, 1, -26, -1, -29);
+      face('#82cce2', 6, -38, 17, -43, 7, -30, 7, -23, -10, -10, -20, -6, 3, -26, 1, -29);
+      for (let k = 0; k < 5; k++) {
+        const u = 7 - k * 3,
+          v = -35 + k * 5;
+        face('#ddf9ff', u, v, u + 7, v - 2, u + 1, v + 2, u - 2, v + 5);
+      }
     }
-    for (let i = 0; i < 12; i++) {
-      const a = -48 + i * 8,
-        b = -4 - ((i * 17) % 10);
-      face('#374e6d', a, b, a + 5, b - 7, a + 10, b, a + 7, b + 4, a, b + 3);
-      face('#9bb5cc', a, b, a + 5, b - 7, a + 4, b + 1);
-    }
-    face('#f4fbff', -57, 0, -41, -16, -32, -10, -19, -26, -13, -9, 3, -17, 15, -7, 42, -12, 59, 1);
-    for (let j = 0; j < 11; j++) {
-      const u = -39 + j * 7,
-        v = -18 - 18 * Math.sin(j * 3.8) ** 2;
-      face('#d2f2ff79', u, v, u + 4, v - 10, u + 5, v - 3);
-    }
-    for (let i = 0; i < 26; i++) {
-      const u = -46 + i * 3.6;
-      const v = -3 - Math.sin(i * 5 + x) * 3;
-      face('#8db6ce77', u, v, u + 4, v - 1, u + 9, v + 0.5, u + 2, v + 0.5);
+    face('#beddf1', -60, 0, -42, -9, -31, -7, -15, -16, 5, -9, 15, -16, 32, -8, 39, -11, 58, 0);
+    face('#f4fbff', -59, 0, -40, -8, -32, -4, -15, -15, -19, -7, 3, -4, 17, -10, 25, -5, 53, 0);
+    for (let i = 0; i < 38; i++) {
+      const u = Math.round(random() * 96 - 48);
+      const v = -Math.round(random() * 10);
+      const size = 1 + Math.floor(random() * 4);
+      face('#48658b', u, v, u + size, v - size, u + 2 * size, v, u + size, v + 1);
+      face('#aac8dd', u, v, u + size, v - size, u + size, v);
+      c.fillStyle = '#759dc880';
+      c.fillRect(u + 2, v + 1, size * 2, 1);
     }
     c.restore();
   }
