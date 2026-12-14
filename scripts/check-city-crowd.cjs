@@ -36,17 +36,18 @@ const assert = require('node:assert/strict');
     const map = page.locator('.town-map').first();
     const bounds = await map.boundingBox();
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    await page.evaluate(() => {
+    const wheelEvents = process.env.CITY_LONG_TRACE === '1' ? 160 : 80;
+    await page.evaluate((limit) => {
       let last = performance.now();
       window.intervals = [];
       function frame(ts) {
         window.intervals.push(ts - last);
         last = ts;
-        if (window.intervals.length < 2400) requestAnimationFrame(frame);
+        if (window.intervals.length < limit) requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
-    });
-    for (let i = 0; i < 80; i++) {
+    }, wheelEvents * 30);
+    for (let i = 0; i < wheelEvents; i++) {
       await page.mouse.wheel(0, i % 8 < 4 ? 90 : -90);
       await page.waitForTimeout(170);
     }

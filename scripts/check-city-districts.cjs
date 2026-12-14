@@ -9,7 +9,8 @@ const { writeFileSync } = require('node:fs');
     const p = await b.newPage({ viewport: { width: 1440, height: 910 }, serviceWorkers: 'block' });
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto('http://127.0.0.1:4747/?mock=1&city=1&lang=en&hora=13&speed=0.001');
+    const hour = process.env.CITY_NIGHT === '1' ? 23 : 13;
+    await p.goto(`http://127.0.0.1:4747/?mock=1&city=1&lang=en&hora=${hour}&speed=0.001`);
     const town = p.locator('dialog.town:not(.subway)');
     const menu = town.locator('.town-destinations');
     const views = new Set();
@@ -39,7 +40,7 @@ const { writeFileSync } = require('node:fs');
     const map = town.locator('.town-map');
     const feed = p.locator('.ui-feed [aria-expanded]').first();
     if (await feed.getAttribute('aria-expanded') === 'true') await p.locator('.ui-feed__title').click();
-    for (const id of prefix ? ['port', 'cemetery', 'dungeon', 'trailers', 'zoo'] : ['zoo']) {
+    for (const id of prefix ? ['port', 'cemetery', 'dungeon', 'trailers', 'airport', 'island', 'zoo'] : ['zoo']) {
       await p.keyboard.press('Tab');
       // Jump before the queued wheel frame can crop the new district.
       await map.evaluate((el, target) => {
@@ -52,7 +53,7 @@ const { writeFileSync } = require('node:fs');
         el.querySelector('[data-place=' + target + ']').focus({ preventScroll: true });
       }, id);
       await p.waitForTimeout(600);
-      if (prefix) await map.screenshot({ path: prefix + '-' + (id === 'port' ? 'quay' : id) + '.png' });
+      if (prefix) await map.screenshot({ path: prefix + '-' + ({ port: 'quay', island: 'villa' }[id] ?? id) + '.png' });
     }
     const bounds = await map.boundingBox();
     for (const target of ['[data-place=zoo]', '[data-zoo-west]']) {
