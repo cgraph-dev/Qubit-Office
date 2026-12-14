@@ -29,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 15 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 94 of 200 boxes checked and 106 open. The numbered requirements account for 41 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 47% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 95 of 200 boxes checked and 105 open. The numbered requirements account for 42 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 47.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -315,7 +315,8 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 ## G · Recreation and nature
 
-- [ ] G1 Basketball. Add dribbling, a pass, catch, shot arc, rim contact, net, miss, rebound and bench reactions to the preview. Animate solo and team play.
+- [x] G1 Basketball. Add dribbling, a pass, catch, shot arc, rim contact, net, miss, rebound and bench reactions to the preview. Animate solo and team play.
+  - Street and indoor views share the same opening match. With one visitor the second half becomes two shooting drills. Match and practice tests cover both character scales, rim positions and continuous returns. The Chromium activity check includes 72 solo samples across six bench assignments.
 - [ ] G2 Add football, volleyball, tennis, gym, skating, swimming, arcade and bowling. Give each a distinct contact frame and a spectator spot.
 - [ ] G3 Zoo and aquarium. Add keeper paths, penguin feeding, aviary, habitats, viewing tunnel and animal rest cycles. Test barriers and animal reactions.
 - [ ] G4 Forest, waterfall, orchard, farm and mountain. Add bridges, wildlife trails, campsite, pond, lookout, fishing and seasonal harvest.

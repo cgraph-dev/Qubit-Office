@@ -1,4 +1,4 @@
-import { matchAt, lockerAt } from './match';
+import { matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -225,6 +225,38 @@ export function playAt(s: number, football: boolean, size = 1, pitch = 1) {
   }
   return { x, y, jump, bx, by };
 }
+// Two shots from opposite wings after the opening two possessions.
+// Begin at the receiver's exact feet and finish in the exit lane.
+export function soloShot(age: number, size: number, pitch: number) {
+  const turn = age < period * 3 ? 0 : 1;
+  const t = clamp((age - period * (2 + turn)) / period) * period;
+  const wing = turn ? 232 : 139;
+  const drive = clamp(t / 1.6);
+  const x = blend(blend(turn ? 159 : 139, wing, drive), turn ? 160 : 159, clamp((t - 3.55) / .95));
+  const y = blend(blend(turn ? 121 : 214, 106, drive), turn ? 287 : 121, clamp((t - 3.55) / .95));
+  const hand = 14 * size / pitch;
+  const reach = Math.min(17, 8 * size);
+  const flight = clamp((t - 2) / .8);
+  const rebound = clamp((t - 2.8) / .75);
+  const rim = turn ? 192 : 201;
+  const jump = 10 * Math.sin(Math.PI * clamp((t - 1.7) / .6));
+  const bounce = t < 1.6 ? Math.sin(Math.PI * 4 * drive) : t > 3.55 ? Math.sin(Math.PI * 3 * (t - 3.55) / .95) : 0;
+  const bx = blend(blend(x + reach, rim, flight), x + reach, rebound);
+  const by = blend(blend(y - hand - jump + Math.abs(bounce) * (hand - 5), 29, flight), y - hand, rebound)
+    - 21 * Math.sin(Math.PI * flight) + (turn ? 14 : -9) * Math.sin(Math.PI * rebound);
+  return { x, y, bx, by, jump, t, scored: !!turn, rim };
+}
+
+function rimResponse(c: C, y: number, age: number, scored: boolean) {
+  if (age < 0 || age > .36) return;
+  const pull = Math.sin(Math.PI * age / .36) * (scored ? 7 : 2);
+  for (let k = -2; k <= 2; k++) {
+    for (let j = 0; j < 11 + pull; j++)
+      rect(c, 192 + k * (4 - j * .09) + Math.sin(j * .85 + k), y + j, 1, 1, white);
+  }
+  rect(c, 183, y, 19, 2, '#ff673c');
+}
+
 export function sports(
   c: C,
   football: boolean,
@@ -238,6 +270,7 @@ export function sports(
   onMap = false,
   mark?: (id: string, x: number, y: number) => void,
   round = 0,
+  unpaired = false,
 ) {
   if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
@@ -284,7 +317,32 @@ export function sports(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  if (match) {
+  if (!football && agent && unpaired && t >= period * 2 && t < finalWhistle) {
+    const shot = soloShot(t, actorSize, pitch);
+    const reaction = shot.t > 2.8 && shot.t < 3.55;
+    actor(undefined, 72, 66, 147, reaction ? shot.scored ? 'cheer' : 'raise_hand' : 'sit', 'right');
+    actor(agent, 41, shot.x, shot.y,
+      shot.jump || reaction ? 'raise_hand' : shot.t < 1.6 || shot.t > 3.55 ? 'run' : 'use',
+      shot.t > 3.55 && shot.scored ? 'down' : 'up', shot.jump);
+    c.fillStyle = '#30213e62';
+    c.beginPath();
+    c.ellipse(shot.bx + 2, Math.max(43, shot.by + 9), 6, 2, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.arc(shot.bx, shot.by, 5, 0, 2 * Math.PI);
+    c.fillStyle = '#ff9236';
+    c.fill();
+    c.strokeStyle = ink;
+    c.lineWidth = 1;
+    c.stroke();
+    rect(c, shot.bx - 4, shot.by, 9, 1, ink);
+    rect(c, shot.bx, shot.by - 4, 1, 9, ink);
+    rimResponse(c, 29, shot.t - 2.8, shot.scored);
+    impact(c, shot.rim, 29, shot.t - 2.8, shot.scored ? .75 : .36);
+    hoop(c, 1, false);
+    return;
+  }
+  if (match && (!unpaired || t < period * 2)) {
     // Paired jersey marks tie the two scores to the players on the court.
     c.save();
     c.translate(62, 18);
@@ -313,7 +371,7 @@ export function sports(
     for (const d of [-1, 1]) {
       const player = d === 1 ? partner : agent;
       if (!player) continue;
-      const start = match?.players[d === 1 ? 1 : 0];
+      const start = unpaired ? undefined : match?.players[d === 1 ? 1 : 0];
       const talking = partner && agent && d === speaker(rest.time - 1.5, 1.5);
       // Two full-height sprites overlap on one short bench at street pitch.
       // Keep the pair on neighbouring planks, even if one returns to work.
@@ -461,6 +519,7 @@ export function sports(
   c.restore();
   if (match) {
     hoop(c, 1, football);
+    if (!football) rimResponse(c, match.rimY, match.t - 3.45, match.scored);
     impact(c, match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
     return;
   }

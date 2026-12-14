@@ -117,6 +117,7 @@ export function paintActivity(
         y: y - h + (v * h) / 304,
       }),
     game?.bench,
+    sport === 'court' && !!game && !game.partner && !game.soloSide,
   );
   c.restore();
 }

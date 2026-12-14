@@ -24,8 +24,9 @@ window.checkScenes = (save) => {
   const errors = [];
   let checks = 0;
   let panel = 0;
-  for (const [site, seats, times, preview] of [
+  for (const [site, seats, times, preview, solo] of [
     ['court',6,[1,3,5,6.6,9,11],3],
+    ['court',6,[8.99,9,10,11.8,12,13.5,15.5,16.3,17,18,20,23],-1,true],
     ['football',6,[1,4,6.5,9,11],9],
     ['pingpong',0,[1,4],1],
     ['park',4,[3,7,9,11],3],
@@ -39,7 +40,7 @@ window.checkScenes = (save) => {
     const scale = Math.min(540/w,398/(h*groundPitch));
     frame.width = Math.ceil(w*scale);
     frame.height = Math.ceil(h*scale*groundPitch);
-    const pair = site !== 'pool' && site !== 'marina';
+    const pair = !solo && site !== 'pool' && site !== 'marina';
     for (let i=0; i<Math.max(1,seats); i++) for (const clock of times) {
       function render(removed) {
         const game = {id:'a',partner:pair?'b':undefined,joined:pair?0.9:undefined,start:0,bench:seats?i:undefined};

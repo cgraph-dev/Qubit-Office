@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na quadra, quem chega sozinho termina o intervalo treinando arremessos de dois lados. A rede reage ao contato com a bola.
 - A busca ilumina a moldura inteira. Os painéis ganharam uma silhueta da cidade, os avisos pulsam por dentro e os botões brilham ao receber o foco.
 - No café, a dupla ajusta a conversa ao tempo disponível para brindar. Quem volta pelo balcão devolve a xícara sem fazer um segundo pedido.
 - Ao voltar da cidade, o agente procura um elevador com passagem livre até a própria mesa, mesmo quando a outra saída foi bloqueada durante o passeio.

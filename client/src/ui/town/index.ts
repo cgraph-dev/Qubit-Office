@@ -206,7 +206,7 @@ function openHarbor(ctx: UiContext) {
       const resting = age >= finalWhistle;
       const rest = resting ? {seat:game.bench ?? 0, time:age-finalWhistle, friend:second} : undefined;
       sports(canvas!, football, age, first, second, 1, rest,
-        (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, undefined, game.bench);
+        (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, undefined, game.bench, !football && !game.partner && !game.soloSide);
       battle.hide();
       insight.hidden = true;
       chat.paint();

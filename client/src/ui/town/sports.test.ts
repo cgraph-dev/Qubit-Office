@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { playAt } from './sports';
+import { playAt, soloShot } from './sports';
 it('passes, receives, reaches the rim or goal, and brings one ball back to the entrance', () => {
   for (const football of [true, false]) {
     expect(playAt(2.2, football).bx).toBeCloseTo(236);
@@ -25,5 +25,19 @@ it('aligns the ball with street-scale hands without moving the basket', () => {
   for (let i = 0; i < 360; i++) {
     const { by } = playAt(i / 60, false, size, pitch);
     expect(by).toBeGreaterThan(7);
+  }
+});
+it('continues a solo visit from the catch to a miss, a basket and the bench approach', () => {
+  for (const size of [1, 2.375]) {
+    const at = (age: number) => soloShot(age, size, .86);
+    expect(at(9)).toMatchObject({ x:139, y:214 });
+    expect(at(11.8)).toMatchObject({ scored:false, bx:expect.closeTo(201) });
+    expect(at(16.3)).toMatchObject({ scored:true, bx:expect.closeTo(192) });
+    expect(at(18)).toMatchObject({ x:160, y:287 });
+    for (let i=1; i<=540; i++) {
+      const a=at(9+(i-1)/60), b=at(9+i/60);
+      expect(Math.hypot(a.bx-b.bx,a.by-b.by)).toBeLessThan(9);
+      expect(b.by).toBeGreaterThan(5);
+    }
   }
 });
