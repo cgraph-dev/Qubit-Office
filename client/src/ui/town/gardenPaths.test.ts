@@ -1,0 +1,36 @@
+import { it, expect } from 'vitest';
+import { gardenPath } from './gardenPaths';
+
+for (const site of ['garden', 'farm', 'park']) {
+  it(site + ' uses both approach lanes and both visitors return to their bench walk', () => {
+    const lead = (t: number) => gardenPath(site, t);
+    expect(lead(0)).toMatchObject({ x: 185, y: 208 });
+    expect(lead(3)).toMatchObject(
+      site === 'park' ? { x: 95, y: 95, stopped: true } : { x: 105, y: 149, stopped: true },
+    );
+    expect(lead(6)).toMatchObject({ x: 185, y: 208 });
+    for (const delay of [0, 0.65, 1.99]) {
+      const guest = (t: number) => gardenPath(site, t, true, delay);
+      expect(guest(delay)).toMatchObject({ x: 199, y: 208 });
+      expect(guest((6 + delay) / 2)).toMatchObject({
+        x: site === 'farm' ? 257 : 288,
+        y: site === 'park' ? 120 : site === 'farm' ? 149 : 129,
+        stopped: true,
+      });
+      expect(guest(6)).toMatchObject({ x: 199, y: 208 });
+      for (let frame = 1; frame <= 180; frame++) {
+        const t = frame / 30;
+        const a = lead(t),
+          b = guest(t);
+        if (b.x - a.x < 14) throw Error('shared position at ' + t);
+        for (const walk of [lead, guest]) {
+          const p = walk(t),
+            q = walk(t - 1 / 30);
+          if (Math.hypot(p.x - q.x, p.y - q.y) > 5) throw Error('jump at ' + t);
+          if (p.y > 149 && p.x !== 185 && p.x !== 199) throw Error('left entrance path at ' + t);
+          if (p.y < 149 && ![95, 288].includes(p.x)) throw Error('walked into garden bed or pond at ' + t);
+        }
+      }
+    }
+  });
+}

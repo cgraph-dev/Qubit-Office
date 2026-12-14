@@ -27,7 +27,8 @@ export function paint(
   football = false,
   partner?: AgentInfo,
 ) {
-  if (outdoors.some((o) => o === id)) return outdoorsScene(c, id, t, elapsed, agent);
+  if (outdoors.some((o) => o === id))
+    return outdoorsScene(c, id, t, elapsed, agent, false, undefined, undefined, partner);
   if (id === 'court') return sports(c, football, Number.isFinite(elapsed) ? elapsed % 6 : 0, agent, partner);
   const dark = ['castle', 'cemetery', 'dungeon', 'cave'].includes(id);
   const indoor = ['cafe', 'castle', 'dungeon', 'cave'].includes(id);

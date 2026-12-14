@@ -626,6 +626,7 @@ export function cityMap(
     if (p.exiting) return approach(p.outside, elapsed, true);
     return gardenVisit(p.outside, elapsed);
   }
+  const activeFeet = new Map<string, { x: number; y: number }>();
   const me = walker(saved?.x ?? homeX, saved?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
   follow.onchange = () => {
@@ -668,8 +669,9 @@ export function cityMap(
       for (const [id, a] of crowd) {
         const spot = a.seated ? a.reservation : undefined;
         const local = localPosition(a);
-        const u = spot ? spot.bench[0] + spot.side * 8 : a.x + (local ? local.x : 0),
-          v = spot?.bench[1] ?? a.y + (local ? local.y : 0);
+        const feet = activeFeet.get(id);
+        const u = feet?.x ?? (spot ? spot.bench[0] + spot.side * 8 : a.x + (local?.x ?? 0)),
+          v = feet?.y ?? spot?.bench[1] ?? a.y + (local?.y ?? 0);
         if (
           !a.inside &&
           Math.abs(u - x) < (spot ? 8 : 11 * streetScale) &&
@@ -979,6 +981,7 @@ export function cityMap(
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
       groundY,
     );
+    activeFeet.clear();
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
@@ -1061,6 +1064,8 @@ export function cityMap(
           game?.partner ? idle.get(game.partner) : undefined,
           (side, u, v) =>
             dialogue.say(sport, side, x - w / 2 + (u * w) / 384, y - h + (v * h) / 224 - 29 * streetScale),
+          game?.joined === undefined ? 0 : game.joined - game.start,
+          (id, u, v) => activeFeet.set(id, { x: x - w / 2 + (u * w) / 384, y: y - h + (v * h) / 224 }),
         );
         c.restore();
         continue;
@@ -1276,7 +1281,8 @@ export function cityMap(
         // is started and a session becoming busy immediately leaves the outing.
         const index = agents.findIndex((a) => a.id === id);
         const first = index >= 0 && !classic && p.visits === 0;
-        const pair = first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < agents.length);
+        const pair =
+          first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < agents.length);
         const outing = pair
           ? pairedOutings[Math.floor(index / 2)]
           : ['garden', 'cafe', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];

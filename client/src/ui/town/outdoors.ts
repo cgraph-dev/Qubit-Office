@@ -1,4 +1,5 @@
 import { pixelClip } from './pixel';
+import { gardenPath } from './gardenPaths';
 import { speaker } from './conversation';
 import { seat, grounds, tools } from './horticulture';
 import { tide } from './waterfront';
@@ -448,6 +449,8 @@ export function outdoorsScene(
   rest?: { seat: number; time: number; friend?: AgentInfo },
   partner?: AgentInfo,
   say?: (side: number, x: number, y: number) => void,
+  joined = 0,
+  mark?: (id: string, x: number, y: number) => void,
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -465,6 +468,7 @@ export function outdoorsScene(
     c.restore();
   }
   function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | null | undefined = a) {
+    if (who) mark?.(who.id, Math.round(x), Math.round(y));
     const s = characterSprite({
       appearance: appearanceFromSeed(who?.seed ?? (who === null ? 902 : 44), {
         look: who?.look,
@@ -746,33 +750,52 @@ export function outdoorsScene(
           y = 78 + Math.sin(i + t * 2) * 4;
         r(x, y, 2, 2, '#fff291');
       }
-      if (rest) {
-        restAtBench();
-        return;
-      }
-      // Enter at the actual park gate, walk to mid-bridge, pause to watch
-      // the ducklings, then retrace the same paths to the street.
-      const distance = Math.min(1, Math.min(u, 1 - u) / 0.41) * 209;
-      const x = 190 - Math.min(95, Math.max(0, distance - 60));
-      const y = 209 - Math.min(distance, 60) - Math.max(0, distance - 155);
-      const watching = distance >= 209;
-      const horizontal = distance > 60 && distance < 155;
-      const dir = horizontal ? (u < 0.5 ? 'left' : 'right') : u < 0.5 ? 'up' : 'down';
-      actor(x, y, watching || !active ? 'stand' : 'walk', watching ? 'right' : dir);
-      return;
     }
     if (rest) {
       restAtBench();
       return;
     }
-    const x = 189 - 84 * walk;
+    const lead = gardenPath(id, elapsed);
     actor(
-      x,
-      149,
-      walk > 0.94 ? 'use' : active ? 'walk' : 'stand',
-      walk > 0.94 ? 'up' : u < 0.5 ? 'left' : 'right',
+      lead.x,
+      lead.y,
+      lead.stopped ? (id === 'park' ? 'stand' : 'use') : lead.age < 6 ? 'walk' : 'stand',
+      lead.dir,
     );
-    if (walk > 0.94 && id === 'garden') {
+    if (partner) {
+      const guest = gardenPath(id, elapsed, true, joined);
+      actor(
+        guest.x,
+        guest.y,
+        guest.stopped ? (id === 'park' ? 'cheer' : 'use') : guest.age < 6 ? 'walk' : 'stand',
+        guest.dir,
+        partner,
+      );
+      if (guest.stopped && id === 'farm') {
+        // Grain scatters toward the hens on the grass beside the barn.
+        for (let i = 0; i < 8; i++) {
+          const f = (guest.age * 1.6 + i / 8) % 1;
+          r(guest.x + (i * 4 - 14) * f, guest.y - 13 - 9 * f - 6 * Math.sin(f * Math.PI), 2, 1, '#ffe395');
+        }
+      } else if (guest.stopped && id === 'garden') {
+        // A camera pointed at the lily pool, with one brief shutter glint.
+        const px = guest.x + 7,
+          py = guest.y - 14;
+        r(px, py, 10, 7, ink);
+        r(px + 1, py + 1, 8, 2, '#90a4b9');
+        r(px + 3, py + 2, 4, 4, '#56c7e9');
+        if (guest.age > 2.8 && guest.age < 3) {
+          r(px + 8, py - 6, 1, 11, cream);
+          r(px + 3, py - 1, 11, 1, cream);
+        }
+      } else if (guest.stopped && id === 'park') {
+        const rise = (guest.age - 2.2) * 9;
+        r(guest.x + 14, guest.y - 25 - rise, 2, 7, ink);
+        r(guest.x + 14, guest.y - 25 - rise, 6, 2, ink);
+        r(guest.x + 11, guest.y - 19 - rise, 5, 3, '#fbdf71');
+      }
+    }
+    if (lead.stopped && id === 'garden') {
       r(89, 127, 11, 7, ink);
       r(90, 128, 9, 5, '#4594b0');
       r(86, 125, 5, 3, '#87d5ea');
@@ -783,8 +806,8 @@ export function outdoorsScene(
     }
     if (id === 'farm') {
       // The picked carrot travels from the actual row to the agent's hand.
-      const lift = Math.max(0, Math.min(1, (walk - 0.87) / 0.09));
-      const bx = 103 + (x - 12 - 103) * lift,
+      const lift = Math.max(0, Math.min(1, (lead.progress - 0.87) / 0.09));
+      const bx = 103 + (lead.x - 12 - 103) * lift,
         by = 112 + 15 * lift;
       r(bx - 1, by - 5, 3, 5, '#75bf43');
       for (let i = 0; i < 6; i++) r(bx - 3 + i * 0.5, by + i, 7 - i, 1, i < 3 ? '#ffb03f' : '#fc7331');
