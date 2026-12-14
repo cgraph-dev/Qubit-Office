@@ -811,10 +811,16 @@ export function cityMap(
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   const destinations = Object.keys(lots).filter(site => site !== 'tower');
   const catalog = repertoire();
-  const schedules = new Map(destinations.map(site => [site, {
-    cues: catalog.filter(cue => cue[0] === site),
-    special: site === 'football' || stops.some(stop => stop === site),
-  }]));
+  // The demo circuit also visits HQ, which is not an idle destination.
+  const schedules = buttons.map(button => {
+    const site = button.dataset.place!;
+    return {
+      button,
+      site,
+      cues: catalog.filter(cue => cue[0] === site),
+      special: site === 'football' || stops.some(stop => stop === site),
+    };
+  });
   const memory = new Map<string, Set<string>>();
   const recall = phoneRecall(parent.querySelector('header')!);
   const visitorsAt = new Map<string, string>();
@@ -1652,8 +1658,7 @@ export function cityMap(
       if (group) group.push(id);
       else occupants.set(w.inside, [id]);
     }
-    for (const b of buttons) {
-      const site = b.dataset.place!;
+    for (const { button: b, site, cues, special } of schedules) {
       const match = playing.get(site);
       const group = occupants.get(site);
       const name = group && idle.get(group[0])!.name;
@@ -1663,7 +1668,6 @@ export function cityMap(
       const visit = actor && visitAt(site, actor);
       let action: string | undefined;
       if (visit) {
-        const { cues, special } = schedules.get(site)!;
         const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
         action = cues[phase.index]?.[4] ?? site;
         if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
