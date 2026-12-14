@@ -56,10 +56,10 @@ function lookout(sprite: HTMLCanvasElement, windows: Windows) {
   return windows.lookout;
 }
 
-function wave(c: C, pane: Pane, visitor: WindowVisit, ratio: number) {
+function wave(c: C, pane: Pane, visitor: WindowVisit, ratio: number, party: boolean) {
   const { agent, elapsed } = visitor;
   const { x, y, w, h } = pane;
-  const pose = elapsed > 0.6 && elapsed < 5.1 ? 'raise_hand' : 'stand';
+  const pose = elapsed > 0.6 && elapsed < 5.1 ? (party ? 'cheer' : 'raise_hand') : 'stand';
   const s = characterSprite({
     appearance: appearanceFromSeed(agent.seed, {
       look: agent.look,
@@ -98,6 +98,7 @@ export function paintWindows(
   t: number,
   night: number,
   visit?: WindowVisit,
+  party = false,
 ) {
   const windows = facades.get(sprite);
   if (!windows?.panes.length) return;
@@ -145,7 +146,7 @@ export function paintWindows(
       c.fillRect(x, y, w, h);
       c.fillStyle = '#ffcb74';
       c.fillRect(x + w * 0.12, y + h * 0.17, w * 0.76, h * 0.83);
-      wave(c, pane, actor, m.a / m.d);
+      wave(c, pane, actor, m.a / m.d, party);
     }
     const sash = h * (1 - opening);
     if (sash > 0) {
