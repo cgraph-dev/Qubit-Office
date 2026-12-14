@@ -1,3 +1,4 @@
+import { relics } from './relics';
 import { parcelJournal } from './parcels';
 import { companions } from './companions';
 import { fieldGuide } from './sightings';
@@ -861,6 +862,9 @@ export function cityMap(
     if (!crowd.has(id)) return;
     const visit = turns.get(site) ?? 0;
     programs.set(id, visit);
+    encounters.delete(id);
+    if ((site === 'cave' || site === 'dungeon') && visit % 2 === 0)
+      encounters.set(id, { demo: demoEnabled() });
     turns.set(site, visit + 1);
   }
   function visitAt(site: string, id: string) {
@@ -875,6 +879,8 @@ export function cityMap(
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
   const unqueued = classic ? neighbors.map(([id]) => id) : [];
   const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
+  const inventory = classic ? undefined : relics(tools, demoEnabled);
+  const encounters = new Map<string, { demo: boolean }>();
   const demo = demoEnabled();
   const autoStart =
     demo &&
@@ -1068,6 +1074,7 @@ export function cityMap(
     if (document.hidden || (!dirty && now - last < (quiet.checked ? 300 : draw ? 33 : 75))) return;
     const dt = Math.min(0.09, (now - last) / 1000);
     last = now;
+    inventory?.sync();
     if (!quiet.checked) clock += dt;
     if (tour) {
       const enabled = demoEnabled();
@@ -1136,6 +1143,7 @@ export function cityMap(
         parcels?.cancel(id, clock);
         releaseVisitor(playing, id);
         programs.delete(id);
+        encounters.delete(id);
         actions.forget(id);
         crowd.delete(id);
         rides.passengers.delete(id);
@@ -1461,6 +1469,11 @@ export function cityMap(
       const doorstep = p.inside && !classic ? approach(p.inside, 0, true) : undefined;
       let entry = 0;
       if (p.inside && clock < p.pause) {
+        const encounter = encounters.get(id);
+        if (encounter && encounter.demo === demoEnabled() && idle.has(id) && !p.pending &&
+            (p.inside === 'cave' || p.inside === 'dungeon') && !quiet.checked && !ctx.store.replaying) {
+          inventory?.visit(encounter, p.inside === 'cave', clock - p.entered);
+        }
         entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
         p.dir = clock - p.entered < 0.5 ? 'up' : 'down';
         foreground(p.y);
@@ -1627,6 +1640,7 @@ export function cityMap(
         }
       }
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
       const focused = !!a && follow.value === id;
       if (outing && p.outside === 'zoo' && !p.exiting) {

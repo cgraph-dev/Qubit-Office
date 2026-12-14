@@ -1,3 +1,4 @@
+import { expedition, patrol, vaultPath } from './vaultRoute';
 import { zooVisit } from './zoo';
 import { outdoors, outdoorsScene } from './outdoors';
 import { sports } from './sports';
@@ -203,7 +204,34 @@ export function paint(
       for (const k of [5, 13]) r(x + k, y + 6, 3, 5, ink);
     }
   }
-  const pose: Pose = active ? (id === 'cafe' ? 'drink' : 'raise_hand') : 'stand';
+  const vault = id === 'cave' || id === 'dungeon';
+  // The checkpoint and the entrance share the central open aisle in both rooms.
+  const result = vault && agent ? expedition(id === 'cave', elapsed) : undefined;
+  const path = vault ? vaultPath(agent?.seed ?? 0) : [];
+  const step = result && patrol(path, elapsed, result.after, !result.state.boss);
+  const feet = step?.y ?? 142;
+  const col = step?.x ?? 192;
+  if (vault) {
+    for (let i=1;i<path.length;i++) {
+      const [x,y]=path[i-1], [u,v]=path[i];
+      for(let j=0;j<5;j++) {
+        const a=x+(u-x)*j/5, b=y+(v-y)*j/5;
+        r(a-10,b-4,20,8,'#292442');
+        r(a-8,b-3,16,6, j%2?'#534b68':'#655775');
+        if (result && result.after >= 2 && i<5) r(a-1,b,2,2,gold);
+      }
+    }
+    for (const x of [144, 240]) {
+      box(x - 6, 190, 13, 6, '#917763');
+      box(x - 2, 175, 5, 16, '#856364');
+      box(x - 6, 166, 13, 13, '#ffb249');
+      r(x - 2, 168, 5, 8, '#fff5b4');
+      r(x - 7, 164, 15, 3, ink);
+      r(x - 4, 161, 9, 3, ink);
+    }
+  }
+  const pose: Pose = step ? step.moving ? 'walk' : result!.after >= 1 && result!.after < 2 ? 'use' : 'stand'
+    : active ? (id === 'cafe' ? 'drink' : 'raise_hand') : 'stand';
   const appearance = appearanceFromSeed(agent?.seed ?? 41, {
     look: agent?.look,
     sub: agent?.kind === 'sub',
@@ -212,14 +240,14 @@ export function paint(
   const sprite = characterSprite({
     appearance,
     pose,
-    dir: 'down',
+    dir: step?.dir ?? 'down',
     frame: Math.floor(((active ? elapsed : t) * 1000) / poseFrameDuration(pose)),
     held: pose === 'drink' ? 'coffee' : 'none',
   });
-  head?.(0, 192, 114);
-  r(183, 141, 18, 3, '#19193155');
-  c.drawImage(sprite.canvas, 192 - sprite.ax, 142 - sprite.ay);
-  if (active)
+  head?.(0, col, feet - 28);
+  r(col - 9, feet - 1, 18, 3, '#19193155');
+  c.drawImage(sprite.canvas, col - sprite.ax, feet - sprite.ay);
+  if (active && !vault)
     for (let j = 0; j < 10; j++) {
       const a = j * 0.628 + p;
       spark(192 + Math.cos(a) * p * 61, 121 + Math.sin(a) * p * 40, dark ? blue : gold);

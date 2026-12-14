@@ -2,6 +2,18 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const EN: Readonly<Record<string, string>> = {
+  "Fase 2 · Asas de fogo": "Phase 2 · Wings of fire",
+  "Fase 2 · Pedra em brasa": "Phase 2 · Molten stone",
+  "Golpe forte · Defender": "Heavy strike · Guard",
+  "Retirada": "Retreat",
+  "Retorno às lanternas": "Returning to the lanterns",
+  "Inventário local": "Local inventory",
+  "Vença os dois guardiões para chamar a fênix.": "Defeat both guardians to call the phoenix.",
+  "Fênix · Pluma azul": "Phoenix · Blue plume",
+  "Fênix": "Phoenix",
+  "Somente nesta sessão": "This session only",
+  "Confirmar troca · 8 gemas": "Confirm trade · 8 gems",
+  "Ver pluma azul · 8 gemas": "Preview blue plume · 8 gems",
   "Retirar no mercado": "Pick up at the market",
   "Entregar no café": "Deliver to the café",
   "Voltar com o recibo": "Return with the receipt",

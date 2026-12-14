@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Na caverna e na masmorra, visitantes em pausa passam pelas lanternas, enfrentam a segunda fase dos guardiões e voltam pelo mesmo caminho. Uma vitória com coleta no baú rende três ou cinco gemas locais, mesmo com a sala fechada.
+- O inventário do mapa separa a demonstração da cidade local. Vencer os dois guardiões libera a fênix do visitante. É possível pré-visualizar a pluma azul antes de confirmar a troca por oito gemas.
 - Balões na cidade acompanham os personagens nas ruas e nas cenas dos locais. O azul indica uma atividade e o creme mostra a fala. O agente seguido tem prioridade. As falas são locais e não entram no histórico da sessão.
 - Nas pausas, um agente pode buscar café no mercado, entregar no café e devolver o recibo. Acompanhe o trajeto em Encomendas do bairro nas configurações do mapa.
 - Colegas que terminam uma atividade juntos podem se convidar para uma pausa no mesmo banco. Os vínculos ficam apenas no mapa aberto.

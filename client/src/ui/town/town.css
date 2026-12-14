@@ -937,3 +937,6 @@ dialog.town-character {
 .town-parcels ol { margin: 0; padding: 0 9px; }
 .town-parcels li[aria-current] { color: #ffdb82; font-weight: 700; }
 .town-parcels button[hidden] { display: none; }
+.town-relics > div { padding: 0 9px 8px; overflow-wrap: anywhere; }
+.town-relics > canvas:not([hidden]) { display: block; margin: 0 auto; }
+.town-relics > button[hidden] { display: none; }
