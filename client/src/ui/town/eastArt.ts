@@ -11,7 +11,7 @@ const ink = '#30293c';
 const ivory = '#fff1cb';
 
 function brushes(c: C) {
-  function box(x: number, y: number, w: number, h: number, color: string) {
+  function box(x: number, y: number, w: number, h: number, color: string | CanvasGradient) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   }
@@ -104,6 +104,28 @@ function terminal(c: C) {
   // Long runway and two apron extensions. Keep the existing terminal at
   // its architectural scale with the front steps centred on the street.
   panel(1, 7, 542, 42, '#54596c');
+  // Rubber marks in the touchdown zones, recessed lighting strips and
+  // paired distance markers. Keep the centreline aligned with flight().
+  for (const d of [-1, 1]) {
+    c.save();
+    c.translate(272, 28);
+    c.scale(d, 1);
+    for (const y of [-7, 7]) {
+      for (let i = 0; i < 34; i++) {
+        const x = 68 + ((i * 43) % 115);
+        const row = y + ((i * 19) % 9) * 0.62 - 3;
+        box(x, row, 12 + (i % 19), 0.65, '#23263928');
+      }
+    }
+    for (const side of [-1, 1]) {
+      box(146, side * 11 - 1, 22, 3, '#dbe1db');
+      for (const u of [74, 105, 192]) {
+        box(u, side * 11, 12, 1, ivory);
+        box(u, side * 13, 12, 1, ivory);
+      }
+    }
+    c.restore();
+  }
   for (const y of [10, 45]) box(4, y, 536, 1, ivory);
   for (let i = 50; i < 492; i += 18) box(i, 27, 10, 2, ivory);
   for (let i = 0; i < 6; i++) for (const x of [8, 527]) box(x, 14 + i * 5, 9, 3, ivory);
@@ -115,6 +137,30 @@ function terminal(c: C) {
   for (const x of [45, 490]) {
     box(x - 9, 48, 19, 26, '#686d79');
     box(x, 48, 1, 26, '#feda70');
+  }
+  // Hatched exclusion zones and the apron service road.
+  for (const x of [6, 62, 448, 503]) {
+    box(x, 51, 33, 14, '#728596');
+    for (let k = 0; k < 5; k++) {
+      const u = x + 1 + k * 5;
+      shape('#f9d776', u, 64, u + 2, 64, u + 10, 52, u + 8, 52);
+    }
+    box(x, 50, 33, 1, '#eaf2dd');
+    box(x, 65, 33, 1, '#eaf2dd');
+  }
+  for (const x of [45, 490]) {
+    for (const d of [-1, 1]) {
+      shape('#ffcc54', x, 54, x + d * 7, 49, x + d * 9, 49, x, 57);
+      for (let i = 0; i < 3; i++) box(x + d * 8, 51 + i * 6, 1.5, 2, '#69f9fb');
+    }
+    box(x - 8, 60, 17, 1, ivory);
+    box(x - 8, 62, 17, 1, ivory);
+  }
+  box(4, 115, 128, 13, '#58677b');
+  box(4, 116, 128, 1, ivory);
+  for (const x of [174, 326]) {
+    box(x, 50, 2, 19, '#e0eddf');
+    box(x + 3, 50, 1, 19, '#e06150');
   }
   // Three stands face the runway, connected by a striped service lane.
   for (let i = 0; i < 3; i++) {
@@ -128,45 +174,28 @@ function terminal(c: C) {
     c.save();
     c.translate(u, 60);
     shape('#53627988', -14, 4, 0, -6, 17, 5, 4, 5, 5, 9, -2, 9, -2, 4);
-    shape(
-      '#e6eef0',
-      -16,
-      2,
-      -2,
-      -4,
-      -1,
-      -10,
-      1,
-      -11,
-      2,
-      -9,
-      2,
-      -4,
-      16,
-      2,
-      16,
-      4,
-      2,
-      1,
-      1,
-      6,
-      6,
-      8,
-      6,
-      9,
-      -6,
-      9,
-      -6,
-      8,
-      -1,
-      6,
-      -2,
-      1,
-      -16,
-      4,
-    );
-    box(-1, -8, 3, 2, '#365675');
-    box(-1, 4, 2, 5, i ? '#277e9e' : '#d64c4c');
+    const livery = i ? '#1b8090' : '#cf4d40';
+    if (i) c.scale(0.82, 0.94);
+    // Airliner and a shorter twin-prop, both facing the taxiway.
+    for (const d of [-1, 1]) {
+      c.save();
+      c.scale(d, 1);
+      shape('#49607b', 1, -4, 17, 2, 17, 5, 1, 2);
+      shape('#e6eef0', 1, -5, 17, 2, 17, 4, 1, 1);
+      box(15, 2, 2, 2, d > 0 ? '#13cbbb' : '#e55d56');
+      panel(6, -4, 4, 6, livery, '#47566e');
+      if (i) box(4, -5, 8, 1, ink);
+      box(7, -3, 2, 1, ivory);
+      shape('#eeeeea', 0, 5, 7, 7, 7, 9, 0, 8);
+      c.restore();
+    }
+    shape('#3d515e', -3, 3, -3, -7, -1, -11, 1, -11, 3, -7, 3, 3, 1, 10, -1, 10);
+    shape('#f6f7ec', -2, 4, -2, -7, -1, -10, 1, -10, 2, -7, 2, 4, 0, 8);
+    box(-1.5, -8, 3, 2, '#345775');
+    box(-1, 3, 2, 6, livery);
+    for (const d of [-1, 1]) {
+      for (let j = 0; j < 4; j++) box(d * 2 - 0.4, -5 + j * 2, 0.8, 1, ink);
+    }
     c.restore();
   }
   // Freight bays with retracting doors and a marked baggage tractor lane.
@@ -179,6 +208,19 @@ function terminal(c: C) {
     crate(x + 20, 104);
   }
   for (let x = 6; x < 128; x += 8) box(x, 127, 5, 1, ivory);
+  // Loading ramp and staff access markings beside the cargo doors.
+  for (const x of [8, 55]) {
+    box(x, 111, 40, 4, '#323751');
+    for (let i = 0; i < 8; i++) {
+      const u = x + i * 5;
+      shape('#f1b23e', u, 114, u + 2, 111, u + 5, 111, u + 3, 114);
+    }
+    for (const side of [0, 38]) {
+      box(x + side, 102, 2, 10, ink);
+      for (const y of [102, 106, 110]) box(x + side, y, 2, 2, '#ffc555');
+    }
+    panel(x + 13, 87, 14, 4, '#ffd773');
+  }
   // Eastern departure lounge with a glazed gallery and rooftop solar panels.
   panel(446, 89, 90, 34, '#d6d9d3');
   roof(444, 68, 94, 21, '#6085a4');
@@ -283,6 +325,17 @@ function terminal(c: C) {
   );
   panel(144, 85, 52, 5, '#a84736');
   for (let i = 0; i < 12; i++) box(147 + 4 * i, 86, 2, 2, i % 2 ? ivory : '#67b3ca');
+  // Striped fuel bowser parked clear of the boarding gates.
+  panel(350, 47, 21, 10, '#c6d6d3');
+  box(352, 48, 17, 2, '#f8f9ea');
+  box(351, 53, 19, 2, '#da5543');
+  for (const x of [355, 362, 367]) box(x, 48, 1, 8, '#525e74');
+  panel(370, 48, 9, 10, '#de6d37');
+  box(374, 49, 4, 4, '#a8e7ee');
+  for (const x of [352, 358, 373]) {
+    box(x, 55, 4, 4, ink);
+    box(x + 1, 56, 2, 2, '#b7bac2');
+  }
   // Mast on the control tower.
   box(42, 36, 1, 10, ink);
   c.restore();
@@ -756,7 +809,7 @@ function streetShift(c: C, t: number, market: boolean) {
     for (let j = 0; j < 3; j++) c.fillRect(x + 4 + j * 2, y - 17 + Math.sin(j + t * 4), 1.5, 1.5);
   }
 }
-function motion(c: C, id: string, t: number) {
+function motion(c: C, id: string, t: number, night: number) {
   const { box, panel } = brushes(c);
   if (id === 'island') {
     const { shape } = brushes(c);
@@ -824,10 +877,17 @@ function motion(c: C, id: string, t: number) {
       box(145 + i, y, 1.1, 5 - i * 0.22, i % 6 < 3 ? '#da4531' : ivory);
     }
     box(144, 45, 2, 2, Math.cos(t * 4) > 0 ? '#ffcd72' : '#c44c45');
-    const shuttle = 254 + 56 * Math.sin(t * 0.55);
-    panel(shuttle - 7, 57, 15, 7, '#f3d37e');
-    box(shuttle - 5, 58, 11, 2, '#377995');
-    for (const d of [-5, 4]) box(shuttle + d, 63, 3, 2, ink);
+    // Shuttle serves the vacant stand without crossing a parked aircraft.
+    const shuttle = Math.round(350 + 25 * Math.sin(t * 0.55));
+    box(shuttle - 10, 65, 23, 2, '#28395866');
+    panel(shuttle - 11, 54, 23, 11, '#ffd265');
+    box(shuttle - 9, 55, 19, 1, ivory);
+    for (let j = 0; j < 5; j++) box(shuttle - 9 + j * 4, 57, 3, 4, '#34597c');
+    for (const d of [-8, 5]) {
+      box(shuttle + d, 63, 4, 4, ink);
+      box(shuttle + d + 1, 64, 2, 2, '#8499aa');
+    }
+    box(shuttle + (Math.cos(t * 0.55) > 0 ? 9 : -11), 61, 2, 2, ivory);
     // Sweeping radar arm and a flexible windsock above the observation deck.
     const tip = 144 + Math.sin(t * 2.7) * 11;
     box(144, 51, 1, 6, ink);
@@ -836,10 +896,41 @@ function motion(c: C, id: string, t: number) {
     box(509, 51, 1, 17, ink);
     for (let j = 0; j < 12; j++)
       box(510 + j, 51 + j * 0.25 + Math.sin(t * 3 + j * 0.37), 1, 5 - j * 0.2, j % 6 < 3 ? ivory : '#ed6234');
-    const tug = 60 - 43 * Math.cos(t * 0.55);
+    // The baggage train backs into the freight hall with the same hitch
+    // geometry on both legs. Suitcases sit inside the cart side rails.
+    const tug = Math.round(38 + 68 * (0.5 - 0.5 * Math.cos(t * 0.46)));
+    box(tug - 31, 121, 29, 2, ink);
+    for (const dx of [-33, -20]) {
+      const x = tug + dx;
+      panel(x, 119, 11, 5, '#8eabbc');
+      for (let j = 0; j < 2; j++) {
+        const u = x + 1 + j * 5;
+        box(u + 1, 115 + j, 2, 2, ink);
+        box(u, 116 + j, 4, 5, j ? '#d97645' : '#74d5bc');
+        box(u, 123, 3, 2, ink);
+      }
+      box(x + 1, 121, 9, 1, ivory);
+    }
     panel(tug - 7, 118, 14, 6, '#fec664');
-    panel(tug - 4, 115, 8, 5, '#65b4ce');
+    panel(tug - 4, 113, 8, 7, '#65b4ce');
+    box(tug - 1, 111, 2, 2, t % 1 < 0.45 ? '#ffe678' : '#d75739');
+    box(tug + 5, 119, 2, 2, '#fffa8a');
     for (const dx of [-5, 2]) box(tug + dx, 123, 3, 2, ink);
+    if (night > 0) {
+      c.save();
+      c.globalAlpha *= night;
+      for (const u of [20, 72, 145, 190, 354, 406, 486]) {
+        const y = u === 145 ? 78 : u < 100 ? 94 : 85;
+        const light = c.createRadialGradient(u, y, 0, u, y, 18);
+        light.addColorStop(0, '#ffec9c89');
+        light.addColorStop(1, '#ffd45a00');
+        box(u - 18, y - 18, 36, 36, light);
+      }
+      for (const x of [6, 535]) {
+        for (let y = 13; y < 44; y += 5) box(x, y, 2, 3, x === 6 ? '#65ffc2' : '#ff7761');
+      }
+      c.restore();
+    }
   } else if (id === 'base') {
     for (let i = 0; i < 26; i++) {
       const y = 6 + (Math.sin(t * 4 - i / 5) * i) / 10;
@@ -931,7 +1022,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.scale(w / width, h / height);
   paintWindows(c, sprite, 0, 0, width, height, t, night, visitor);
   c.drawImage(sprite, 0, 0, width, height);
-  motion(c, id, t);
+  motion(c, id, t, night);
   if (open > 0) {
     const [u, v, span, high] = doorway;
     c.globalAlpha = 1;
