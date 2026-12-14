@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os prédios centrais ganharam pátios com canteiros, bancos e caminhos entre a calçada e a entrada.
 - Clique com o botão direito sobre um agente livre próximo para uma brincadeira de chicote de fita. O gesto é local e não interrompe tarefas.
 - Uma passarela liga o zoológico à ala oeste. Os visitantes percorrem os quatro recintos, alimentam os animais e voltam pelo mesmo caminho.
 - Quando a cidade está aberta, agentes livres alternam destinos e atividades sem esperar por um clique. Na praia, passam pelo quiosque, nadam e ajudam numa cena fictícia de intervenção. Os avisos permanecem na abertura dos locais adultos.

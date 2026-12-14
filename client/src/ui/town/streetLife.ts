@@ -1,3 +1,5 @@
+import { setback } from './forecourt';
+import { groundPitch } from './projection';
 import { serviceDoors } from './serviceDoors';
 import { dispatchAt } from './dispatch';
 import { frontageStop } from './excursions';
@@ -22,14 +24,14 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
   // The return stop sits on the pavement opposite the shop's fixture.
   // Leave the doorway and step between them clear.
   c.save();
-  c.translate(-dx, 0);
+  c.translate(-dx, setback(id) * groundPitch);
   r(-10, -2, 23, 4, '#1b243c60');
   for (const u of [-8, 6]) rect(u, -10, 3, 11, '#648094');
   for (let i = 0; i < 3; i++) rect(-10, -11 + i * 3, 20, 3, i === 2 ? '#ebb36c' : '#b87855');
   r(-10, -5, 20, 2, '#fcc987');
   c.restore();
   c.save();
-  c.translate(dx + Math.sign(dx) * Math.min(14, w - 45), -1);
+  c.translate(dx + Math.sign(dx) * Math.min(14, w - 45), setback(id) * groundPitch - 1);
   r(-7, -3, 17, 3, '#21152f66');
   if (['cafe', 'market', 'restaurant', 'cinema'].includes(id)) {
     const col = id === 'market' ? '#338165' : '#c2463e';

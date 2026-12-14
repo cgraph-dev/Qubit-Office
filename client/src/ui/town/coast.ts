@@ -1,3 +1,4 @@
+import { forecourt, setback } from './forecourt';
 import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
@@ -770,7 +771,10 @@ export function coast(
             }
           },
         });
-      layers.push(frontage(id, x, y, w, facadeHeight(id, doors)));
+      const depth = setback(id);
+      const doorstep = y - depth;
+      forecourt(c, id, x, y, w);
+      layers.push(frontage(id, x, doorstep, w, facadeHeight(id, doors)));
       // Buildings shade a rectangular footprint, with a short cast shadow
       // on the east edge. Keep steps and the pedestrian approach centred.
       if (!['cave', 'dungeon', 'zoo'].includes(id)) {
@@ -779,11 +783,11 @@ export function coast(
         shade.addColorStop(0, '#24183155');
         shade.addColorStop(1, '#24183100');
         c.fillStyle = shade;
-        c.fillRect(x + half, y - h * 0.69, 7, h * 0.69);
-        r(x - half, y - 3, half * 2 + 3, 4, '#34243655');
-        r(x - half + 1, y + 1, half * 2 + 3, 1, '#34243633');
+        c.fillRect(x + half, doorstep - h * 0.69, 7, h * 0.69);
+        r(x - half, doorstep - 3, half * 2 + 3, 4, '#34243655');
+        r(x - half + 1, doorstep + 1, half * 2 + 3, 1, '#34243633');
         for (let j = 0; j < 3; j++) {
-          const v = y + 1 + j * 1.6;
+          const v = doorstep + 1 + j * 1.6;
           if (near(roads, x, v, 34) || near(rail, x, v, 23)) break;
           const span = Math.min(13, w * 0.13) + j * 0.6;
           r(x - span, v, span * 2, 1.7, '#956f59');
@@ -791,7 +795,7 @@ export function coast(
           for (const d of [-1, 1]) r(x + d * (span - 1), v, 1, 1.2, cream);
         }
       }
-      for (const dx of [-0.42, 0.42]) {
+      if (!depth) for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);
         prop('flowers', x + dx * w + 4, y + 3, 0.43);
       }

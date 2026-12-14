@@ -1,3 +1,4 @@
+import { setback } from './forecourt';
 import { boardwalkX, bridgeY, overlooks } from './zooPath';
 import { eastThreshold } from './eastLots';
 import type { Dir, Pose, HeldItem } from '../../art';
@@ -132,7 +133,8 @@ for (const site of Object.keys(routines)) {
   if (dx)
     trails[site] = [
       [0, 0],
-      [dx, 0],
+      ...(setback(site) ? [[0, -setback(site)] as [number, number]] : []),
+      [dx, -setback(site)],
     ];
 }
 export function hasExcursion(site: string) {
@@ -233,6 +235,12 @@ const turns: Record<string, Point[]> = {
   dungeon: [[0, -64]],
   port: [[0, -14]],
 };
+for (const site of Object.keys(trails)) {
+  const d = setback(site);
+  if (!d) continue;
+  approaches[site] = [[0, 0], [0, -2*d]];
+  turns[site] = [[0, -d]];
+}
 function drivePath(path: Point[]) {
   let length = 0;
   const segments = path.slice(1).map(([x, y], i) => {
@@ -349,7 +357,7 @@ const yards: Record<string, Pause> = {
 const promenades = new Map(
   Object.keys(trails).map((site) => {
     const task: Pause = yards[site] ?? {
-      via: [[-frontageStop(site), 0]],
+      via: [[-frontageStop(site), -setback(site)]],
       pose: 'sit',
       held: routines[site][1],
       seconds: 3.4,
