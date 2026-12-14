@@ -12,6 +12,16 @@ The tech office, studio, city hall and financial buildings open on the Office fl
 
 A reservation can point to a session working at HQ. That session stays visible in the desk controls but cannot appear in the local cast. A visitor returning to work leaves the cast and the venue stops requesting their project room when its last visitor leaves. The local room view runs only while open. Its animations and dialogue never publish work, tasks or balances.
 
+## City Hall today
+
+Open **Map → Destinations → City Hall → Mission control**. **All sessions** shows visible main sessions. Select **Needs you** for permission requests, questions and waiting sessions. Click a row to inspect that agent in Office. Escape closes the board and leaves City Hall open.
+
+For example, select **Creative · Cinema → Work desks**, choose a regular room and assign a session to a desk. Write a goal in **Work plan**. Return to City Hall and select Creative again to see the plan and the assigned session. The overview reads City Hall plans. Each department reads its own regular room plans. The nine filters are shortcuts to existing buildings. The notes are local to this browser and the assignments describe where to report work. They grant no access and start no jobs.
+
+Reported cost is the sum of available session estimates in the current selection. The fraction beside it counts sessions with an estimate. A dash means no estimate. A session can include tasks from outside the room. Keep invoices, per-task charges and remaining budget separate. Live and simulated amounts never add together. On a mixed connection, use **Simulation** to view demo sessions separately. The seeded local simulator has its own notebooks.
+
+The most urgent session determines the building light. Gold indicates a permission request, red a blocked reply, amber a wait or question, green work or a shell, and blue idle or finished. Unassigned sessions report at HQ. Leisure visits can animate a window without moving the work signal. An unassigned building has no signal. Replay and disconnect clear current session data.
+
 ## Try it locally
 
 1. Open Map or select **Full map** from HQ street. Choose **Hotel** for Reception, Management or Meetings. Use **Offices** at an activity or station to reach its workrooms. The harbor HQ tower opens the original live workspace. Choose **Work desks** or click a desk inside the room. Select a floor or create a room such as Customer support or SaaS operations. **Back to room** leaves the controls. **Back to city** returns to the map.
@@ -87,3 +97,30 @@ Use explicit assignments. Never infer a team from an agent's name or from a leis
 - Retain the current roads and venue IDs first. Add mail and meeting rooms, a Library, vault, customer street, tram between station and airport, owner ferry, news desk and construction stages for new projects. Mark actual task transfers on connected routes. Drive workload traffic, building effects, alerts and celebrations from recorded events. Separate local idle animation from the work feed.
 - Add area filters, profiles and histories, team pairings, measured quality and cost comparisons, smooth camera transitions, regional ambience and muted alerts. Use opt-in sound and honor reduced motion. Verify the feedback when events stop or a session goes offline.
 - W9–W12. Pilot one small department at a time. Review practical savings, error rates, provider costs and approval records before expanding. Simulated customers, earnings and approvals never become live business facts.
+
+
+### First pilot and responsibility checks
+
+Use a fictional shop with one goal, a draft FAQ for a simulated delivery delay. Keep spending at zero and use sample records only. The first exercise is a manual walkthrough of the planned workflow. No public delivery or account access is needed.
+
+| Starter role | Location | Deliverable and escalation |
+| --- | --- | --- |
+| COO | City Hall | Proposed tasks, owners and deadlines. Ask the owner about missing scope. |
+| Finance lead | Stock exchange | Estimate and cap. Flag an unknown charge before a paid run. |
+| Compliance lead | Police | List claims needing approval and remove identifying customer details. Refer policy decisions to the owner. |
+| QA lead | Hospital | Verify examples against the sample policy. Send unsupported answers back for revision. |
+| Knowledge keeper | Library, initially Homes | Index the approved version, evidence, audience and expiry. Keep private notes in their original business. |
+| Market researcher | Crystal Cave | Summarize the sample questions with source references. Mark uncertain conclusions. |
+| Product lead | Arcade | Specify covered situations and observable acceptance criteria. Escalate conflicting requirements. |
+| Engineering lead | Garage | Prepare an offline preview and reproduction steps. Flag any external dependency. |
+| Brand lead | Cinema | Draft clear responses in the approved voice. Flag promises absent from policy. |
+| Sales lead | Airport | Check the draft against typical objections. Keep all outbound communication on hold. |
+
+Before activation, complete every charter with business, mission, inputs, outputs, allowed tools, forbidden actions, reviewer, approval triggers, success measures, escalation path and reporting format. Record the brief with the offer, audience, region, competitors, budget, 30 and 90 day targets, brand examples and banned claims. A title alone never activates a worker.
+
+1. Prepare the brief and charters, then select only the roles needed for the draft.
+2. Walk a sample ticket from City Hall through the lead, draft and QA panels. Include one unsupported refund promise and require rejection.
+3. Correct the draft. Check that the earlier decision cannot authorize the revision. Reconcile estimates against receipts and confirm no outbound action.
+4. Save the reviewed example and lessons. Check the evening report and the weekly cost summary before proposing a limited live trial. Record missing panels as open work.
+
+Use the current map for the pilot. Establish department names, zone filters and signal labels before changing roads. Test the Airport–City Hall–Harbor corridor, plaza ring, west and coastal paths and owner crossing before considering any relocation.
