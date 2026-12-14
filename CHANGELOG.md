@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Quem chega a uma atividade lotada espera pela próxima rodada. Duplas também podem sair da sede para a horta, a fazenda, o parque e a praia.
 - As janelas da Rua da sede agora aparecem também no centro, no aeroporto e nos bairros do leste. As letras dos letreiros e o brilho noturno mantêm as mesmas proporções nas fachadas largas e estreitas.
 - O mapa abre com a ilha inteira e ocupa toda a altura abaixo do cabeçalho. A barra Atividade continua visível quando recolhida. A engrenagem do mapa reúne clima, transporte, câmera e passeio. O zoom do cabeçalho acompanha a cidade.
 - As rotas de sete terrenos do leste terminam nas portas desenhadas. O carrinho da base evita a área de alongamento e as caixas. Visitantes formam fila com espaço entre eles e liberam a entrada quando voltam ao trabalho.

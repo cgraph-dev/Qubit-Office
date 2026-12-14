@@ -4,6 +4,7 @@ import { arrivalSlots, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
+import { activityDuration, admitVisitors, canJoin, type Activity } from './activities';
 import { queueEntrances, queueWalkers } from './yielding';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
@@ -718,13 +719,16 @@ export function cityMap(
     frame = 0,
     clock = 0;
 
-  const playing = new Map<string, { id: string; partner?: string; start: number; bench?: number }>();
+  const playing = new Map<string, Activity>();
   let nextSeat = 0;
+  const nextBench = () => nextSeat++;
+  const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach'];
   const activities = ['court', 'football', 'pingpong', ...(classic ? [] : outdoors)];
   // Never send an idle colleague to an adult situation without an explicit visit.
   const destinations = Object.entries(lots).filter(([id]) => !['redstreet', 'cabaret', 'vice'].includes(id));
   // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
+  const unqueued = classic ? neighbors.map(([id]) => id) : [];
   const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
   const demo = demoEnabled();
   const autoStart =
@@ -978,11 +982,8 @@ export function cityMap(
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
-      const seating = sport === 'park' || sport === 'garden' || sport === 'farm';
-      const stands = sport === 'football' || sport === 'court';
-      const duration = seating || stands || sport === 'marina' ? 12 : 6;
       if (match?.partner && !idle.has(match.partner)) match.partner = undefined;
-      if (match && (!idle.has(match.id) || clock - match.start >= duration)) {
+      if (match && (!idle.has(match.id) || clock - match.start >= activityDuration(sport))) {
         playing.delete(sport);
         for (const id of [match.id, match.partner]) {
           const leaving = id && crowd.get(id);
@@ -992,34 +993,8 @@ export function cityMap(
           }
         }
       }
-      if (!playing.has(sport)) {
-        const arrived = agents.filter((a) => {
-          const p = crowd.get(a.id);
-          return p?.destination === sport && p.x === x && p.y === y && !p.route.length;
-        });
-        if (arrived.length)
-          playing.set(sport, {
-            id: arrived[0].id,
-            partner:
-              stands || seating || sport === 'beach' || sport === 'pingpong' ? arrived[1]?.id : undefined,
-            bench: seating || stands ? nextSeat++ : undefined,
-            start: clock,
-          });
-      }
+      admitVisitors(sport, x, y, clock, crowd, playing, nextBench);
       const game = playing.get(sport);
-      // Crosswalk timing can split a pair. Admit the second walker only
-      // at this door and leave time for both lines before the activity ends.
-      if (
-        game &&
-        !game.partner &&
-        (seating || stands || sport === 'beach' || sport === 'pingpong') &&
-        clock - game.start < (seating || stands ? 5 : 0.75)
-      ) {
-        game.partner = agents.find((a) => {
-          const p = crowd.get(a.id);
-          return a.id !== game.id && p?.destination === sport && !p.route.length && p.x === x && p.y === y;
-        })?.id;
-      }
       if (!draw) continue;
       const rest =
         game && game.bench !== undefined && clock - game.start >= 6
@@ -1153,7 +1128,14 @@ export function cityMap(
     const present = new Set([...crowd.values()].map((w) => w.inside));
     const outside = new Map<string, string>();
     for (const [id, w] of crowd) if (w.outside) outside.set(w.outside, idle.get(id)!.name);
+    for (const [site, game] of playing) outside.set(site, idle.get(game.id)!.name);
     for (const b of buttons) {
+      const match = playing.get(b.dataset.place!);
+      const companion = match?.partner ? idle.get(match.partner)?.name : undefined;
+      if (companion !== b.dataset.companion) {
+        if (companion) b.dataset.companion = companion;
+        else delete b.dataset.companion;
+      }
       if (b.dataset.visitor && !present.has(b.dataset.place!)) delete b.dataset.visitor;
       const guest = outside.get(b.dataset.place!);
       if (guest !== b.dataset.outside) {
@@ -1175,7 +1157,10 @@ export function cityMap(
     // One visitor at a time at single-use fixtures. Residents yield to staff.
     const busy = new Set(outside.keys());
     for (const w of people.values()) if (w.outside && !busy.has(w.outside)) busy.add(w.outside);
-    if (!classic) queueEntrances([...crowd.values(), ...people.values()], busy, activities, queued);
+    // A group still enters through a single gate. Release the next walker
+    // while a partner can join, then hold the line until the next round.
+    for (const [site, game] of playing) if (canJoin(site, game, clock)) busy.delete(site);
+    queueEntrances([...crowd.values(), ...people.values()], busy, unqueued, queued);
     const claimed = new Set<string>();
     for (const [id, p] of [...residents, ...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       if (
@@ -1282,6 +1267,7 @@ export function cityMap(
       if (
         p !== me &&
         !trip &&
+        !p.destination &&
         !p.route.length &&
         clock >= p.pause &&
         !(p.visits % 3 === 1 && idle.has(id) && reserve(p))
@@ -1290,9 +1276,9 @@ export function cityMap(
         // is started and a session becoming busy immediately leaves the outing.
         const index = agents.findIndex((a) => a.id === id);
         const first = index >= 0 && !classic && p.visits === 0;
-        const pair = first && index < 6 && (index % 2 === 1 || index + 1 < agents.length);
+        const pair = first && index < pairedOutings.length * 2 && (index % 2 === 1 || index + 1 < agents.length);
         const outing = pair
-          ? ['court', 'football', 'pingpong'][Math.floor(index / 2) % 3]
+          ? pairedOutings[Math.floor(index / 2)]
           : ['garden', 'cafe', 'market', 'hotel', 'station', 'theatre', 'hall', 'farm'][index % 8];
         const choices = index < 0 ? neighbors : destinations;
         const [target, [x, y]] = first
