@@ -2,6 +2,7 @@ import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
 const chats: Record<string, () => string[]> = {
+  companions: () => [tr('Outra volta juntos depois?'), tr('Sim! Guarde meu lugar.')],
   zoo: () => [tr('Consegui uma foto dos patos!'), tr('Hora de alimentar a tartaruga!')],
   birds: () => [tr('Viu o pardal?'), tr('Vieram dois!')],
   ridge: () => [tr('Ouviu a coruja?'), tr('Lá nos pinheiros!')],

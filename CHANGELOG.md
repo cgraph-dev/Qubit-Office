@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Colegas que terminam uma atividade juntos podem se convidar para uma pausa no mesmo banco. Os vínculos ficam apenas no mapa aberto.
 - O avião alterna passagens pela pista com uma parada no portão 02. A escada se abre no pátio e o ônibus passa pelo lado oeste.
 - O diário da fauna nas configurações do mapa registra a hora da primeira observação no Bosque dos Vaga-lumes. A praia e a marina têm peixes diferentes conforme a maré simulada e uma pose de pesca com movimento reduzido.
 - No Bosque dos Vagalumes, a raposa passeia ao amanhecer e ao entardecer, a lontra nada na curva do rio durante o dia e a coruja observa a clareira à noite.

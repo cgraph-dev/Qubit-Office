@@ -1,3 +1,4 @@
+import { companions } from './companions';
 import { fieldGuide } from './sightings';
 import { paintWildlife } from './riverWildlife';
 import { paintVehicle, streetTraffic } from './vehicles';
@@ -824,6 +825,7 @@ export function cityMap(
     frame = 0,
     clock = 0;
 
+  const friends = companions();
   const playing = new Map<string, Activity>();
   const nextBench = benchRotation();
   const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach'];
@@ -968,6 +970,42 @@ export function cityMap(
     p.destination = '';
     p.visits++;
     return true;
+  }
+
+  // The host chooses only a free two-seat bench. Compute both routes before
+  // claiming either seat so a blocked path cannot strand the other walker.
+  function inviteOnBreak(id: string, host: ReturnType<typeof walker>, justFinished?: string) {
+    if (classic || host.pending || host.reservation || host.inside || host.outside) return false;
+    const guestId = friends.invite(id, other => {
+      if (justFinished && other !== justFinished) return false;
+      const guest = crowd.get(other);
+      return !!guest && !guest.route.length && !guest.destination && !guest.reservation &&
+        !guest.pending && !guest.inside && !guest.outside && !rides.passengers.has(other) &&
+        guest.leaveAt <= clock && (!!justFinished || (guest.pause <= clock && guest.visits % 3 === 1)) &&
+        Math.hypot(host.x - guest.x,host.y - guest.y) < 140 &&
+        !Array.from(playing.values()).some(g => g.id === other || g.partner === other);
+    });
+    if (!guestId) return false;
+    const guest = crowd.get(guestId)!;
+    const taken = new Set(Array.from(crowd.values(), w => w.reservation?.bench));
+    const distance = ([x,y]: Bench) => Math.hypot(host.x-x,host.y-y) + Math.hypot(guest.x-x,guest.y-y);
+    const candidates = benches.filter(b => b !== seat && !taken.has(b) && !stopBenches.includes(b))
+      .sort((a,b) => distance(a)-distance(b));
+    for (const bench of candidates.slice(0,4)) {
+      const stop = network.nearestWalkable(Math.round(bench[0]/8),Math.round(bench[1]/8));
+      if (!stop) continue;
+      const path = (p: typeof host) => directions(p.x,p.y,stop.x*8,stop.y*8);
+      const a = path(host), b = path(guest);
+      if (!a.length || !b.length) continue;
+      host.route = a;
+      guest.route = b;
+      host.reservation = {bench,side:-1};
+      guest.reservation = {bench,side:1};
+      host.visits++;
+      guest.visits++;
+      return true;
+    }
+    return false;
   }
 
   function redirect(id: string, p: ReturnType<typeof walker>) {
@@ -1192,9 +1230,17 @@ export function cityMap(
       const match = playing.get(sport);
       if (match && clock - match.start >= activityDuration(sport)) {
         playing.delete(sport);
+        // Only a finished round with two real participants creates a tie.
+        let sharedBreak = false;
+        if (match.partner && match.joined !== undefined && clock - match.joined >= 1 &&
+            idle.has(match.id) && idle.has(match.partner)) {
+          friends.completed(match.id, match.partner);
+          const host = crowd.get(match.id);
+          if (host && host.visits % 3 === 1) sharedBreak = inviteOnBreak(match.id, host, match.partner);
+        }
         for (const id of [match.id, match.partner]) {
           const leaving = id && crowd.get(id);
-          if (leaving) {
+          if (leaving && !sharedBreak) {
             leaving.route = leaving.pending ? [] : directions(x, y, homeX, homeY);
             leaving.destination = '';
           }
@@ -1418,7 +1464,7 @@ export function cityMap(
         !p.destination &&
         !p.route.length &&
         clock >= p.pause &&
-        !(p.visits % 3 === 1 && idle.has(id) && reserve(p))
+        !(p.visits % 3 === 1 && idle.has(id) && (inviteOnBreak(id, p) || reserve(p)))
       ) {
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
@@ -1473,18 +1519,18 @@ export function cityMap(
       const resting = p === me && !p.route.length ? seat : spot?.bench;
       const chatting =
         spot &&
-        Array.from(crowd.values()).find(
-          (other) => other !== p && other.seated && other.reservation?.bench === spot.bench,
+        Array.from(crowd.entries()).find(
+          ([,other]) => other !== p && other.seated && other.reservation?.bench === spot.bench,
         );
       const watching = resting && birdSeat(resting);
       if (watching && (!chatting || spot.side < 0))
         sparrows(
           c,
-          resting === seat ? clock : clock - Math.min(p.satAt, chatting ? chatting.satAt : p.satAt),
+          resting === seat ? clock : clock - Math.min(p.satAt, chatting ? chatting[1].satAt : p.satAt),
           resting[0],
           resting[1],
         );
-      const elapsed = chatting ? clock - Math.max(p.satAt, chatting.satAt) : 0;
+      const elapsed = chatting ? clock - Math.max(p.satAt, chatting[1].satAt) : 0;
       const speaking = chatting && spot.side === speaker(elapsed % 10);
       const age = clock - p.entered;
       if (outing && !quiet.checked && !p.exiting && guardianSite(p.outside) && age >= 1.6 && age <= 6.2) {
@@ -1561,7 +1607,9 @@ export function cityMap(
       if (outing && !p.exiting && age >= 3 && age < 5.8) dialogue.say(p.outside, -1, x, y - (a ? 42 : 29));
       if (a) {
         if (speaking) {
-          const site = watching
+          const site = chatting && friends.knows(id,chatting[0]) && elapsed < 10
+            ? 'companions'
+            : watching
             ? 'birds'
             : spot.bench[1] < 0
               ? 'ridge'

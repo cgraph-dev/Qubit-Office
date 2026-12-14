@@ -2,6 +2,8 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const ES: Readonly<Record<string, string>> = {
+  "Outra volta juntos depois?": "¿Otro paseo luego?",
+  "Sim! Guarde meu lugar.": "¡Sí! Guárdame un sitio.",
   "Raposa": "Zorro",
   "Lontra": "Nutria",
   "Coruja": "Búho",
