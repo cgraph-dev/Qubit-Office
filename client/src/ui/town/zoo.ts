@@ -5,7 +5,7 @@ import type { AgentInfo } from '../../../../shared/types';
 
 // The western clearing is outside the pedestrian grid. It shares the main
 // gate's site ID, occupants and approach, without blocking the coast road.
-export const zooWest = { x: -75, y: 418, w: 80, h: 160 };
+export const zooWest = { x: -84, y: 418, w: 80, h: 160 };
 export const zooActions = () => [
   tr('Alimentar pinguins'),
   tr('Ligar o chuveiro dos elefantes'),
@@ -271,14 +271,14 @@ export function zooAnnex(c: C, t: number) {
   c.save();
   c.scale(2, 2);
   c.drawImage(reserve, zooWest.x, zooWest.y, zooWest.w, zooWest.h);
-  for (const x of [3, 57]) {
+  for (const x of [-8, 57]) {
     r(x - 3, 407, 6, 26, ink);
     r(x - 2, 409, 4, 22, '#aaaa9e');
     r(x - 5, 405, 10, 5, ink);
     r(x - 5, 405, 10, 2, '#ffb74e');
   }
-  stroke('M3 406Q30 411 57 406', 1, ink);
-  const x = 30 + 22 * Math.sin(t * 0.65),
+  stroke('M-8 406Q24 411 57 406', 1, ink);
+  const x = 24.5 + 27 * Math.sin(t * 0.65),
     y = 407 + Math.round(2 * Math.cos(t * 0.65) ** 2);
   r(x - 1, y - 1, 2, 6, ink);
   r(x - 6, y + 3, 12, 10, ink);

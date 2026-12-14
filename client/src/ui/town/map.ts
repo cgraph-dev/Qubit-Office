@@ -1,3 +1,5 @@
+import { memorial } from './sanctuary';
+import { residences } from './residential';
 import { zooWest } from './zoo';
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
@@ -191,6 +193,11 @@ export function cityMap(
   follow.setAttribute('aria-label', tr('Seguir'));
   follow.add(new Option(tr('Seguir'), ''));
   follow.hidden = true;
+  const districts: Record<string, { x: number; y: number; w: number; h: number }> = classic ? {} : {
+    suburb: { x: 1290, y: 54, w: 752, h: 460 },
+    homes: { x: 2432, y: 488, w: 458, h: 360 },
+    cemetery: { x: 2152, y: 868, w: 286, h: 442 },
+  };
   const sites = landmarks();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
@@ -212,7 +219,7 @@ export function cityMap(
         follow.value = '';
         // Waterfront destinations include the working apron and approaches.
         // Leave the actual button bounds and the agent's destination untouched.
-        const arrival =
+        const arrival = districts[id] ?? (
           !classic && id === 'island'
             ? { x: 3940, y: 1610, w: 1024, h: 732 }
             : !classic && id === 'port'
@@ -221,7 +228,7 @@ export function cityMap(
                 ? { x: 2416, y: 1290, w: 458, h: 388 }
                 : !classic && id === 'depot'
                   ? { x: 320, y: 1150, w: 636, h: 432 }
-                  : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 };
+                  : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 });
         const viewH = map.clientHeight;
         if (viewH > 0 && map.clientWidth > 0) {
           const fit = Math.min(map.clientWidth / extentW, viewH / (extentH * pitch));
@@ -258,6 +265,37 @@ export function cityMap(
     };
     annex.onclick = () => enter('zoo', tr('Zoológico'));
     world.append(annex);
+    const grove = document.createElement('button');
+    grove.type = 'button';
+    grove.tabIndex = -1;
+    grove.setAttribute('aria-label', tr('Cemitério'));
+    Object.assign(grove.style, {
+      left: (memorial.x * 200) / width + '%',
+      top: (memorial.y * 200) / height + '%',
+      width: (memorial.w * 200) / width + '%',
+      height: (memorial.h * 200) / height + '%',
+    });
+    grove.onclick = () => enter('cemetery', tr('Cemitério'));
+    world.append(grove);
+    // Each address opens its own district. Avoid repeating district labels and
+    // tab stops, since both destinations already have keyboard-accessible gates.
+    for (const { x, y, width: span, district } of residences) {
+      const door = document.createElement('button');
+      door.type = 'button';
+      door.tabIndex = -1;
+      door.dataset.home = district;
+      const name = sites.find(([id]) => id === district)![1];
+      door.setAttribute('aria-label', name);
+      const rise = span / pitch;
+      Object.assign(door.style, {
+        left: ((2 * x - span) * 100) / width + '%',
+        top: ((y - rise) * 200) / height + '%',
+        width: (span * 200) / width + '%',
+        height: (rise * 200) / height + '%',
+      });
+      door.onclick = () => enter(district, name);
+      world.append(door);
+    }
   }
   const tools = document.createElement('div');
   tools.className = 'town-tools';
@@ -813,9 +851,10 @@ export function cityMap(
       b = map.clientHeight;
     if (a <= 0 || b <= 0) return;
     const fit = Math.min(a / extentW, b / (extentH * pitch));
-    zoom = Math.max(1, Math.min(48, a / (w + 120) / fit, b / (h + 104) / fit, 3.8 / fit));
-    cx = x;
-    cy = y - h / (2 * pitch) + 10;
+    const area = districts[id] ?? { x, y: y - h / (2 * pitch) + 10, w: w + 120, h: h + 104 };
+    zoom = Math.max(1, Math.min(48, a / area.w / fit, b / area.h / fit, 3.8 / fit));
+    cx = area.x;
+    cy = area.y;
     camera();
   }
   function reserve(p: ReturnType<typeof walker>, seats: readonly Bench[] = benches) {
@@ -1396,8 +1435,8 @@ export function cityMap(
           outing.held = 'none';
         }
         c.save();
-        c.translate(p.x, p.y);
-        guardian(c, p.outside, age, Math.sign(outing.x) * 32);
+        c.translate(p.x, p.y + outing.y);
+        guardian(c, p.outside, age, outing.x);
         c.restore();
       }
       const sprite = characterSprite({

@@ -99,6 +99,7 @@ function resident(
   pose: Pose,
   t: number,
   look: 'f' | 'm',
+  size?: readonly [number, number],
 ) {
   const s = characterSprite({
     appearance: appearanceFromSeed(seed, { look }),
@@ -107,7 +108,11 @@ function resident(
     seated: false,
     frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
   });
-  c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  if (size) c.scale(...size);
+  c.drawImage(s.canvas, -s.ax, -s.ay);
+  c.restore();
 }
 
 function drink(c: C, x: number, y: number) {
@@ -184,9 +189,9 @@ function swimmer(c: C, t: number, x: number, y: number, cap: string) {
   c.restore();
 }
 
-export function beachLife(c: C, t: number) {
+export function beachLife(c: C, t: number, size?: readonly [number, number]) {
   const { box: r, oval } = tools(c);
-  resident(c, 319, 292 + 5 * Math.sin(t), 68, 'down', 'stand', t, 'm');
+  resident(c, 319, 292 + 5 * Math.sin(t), 68, 'down', 'stand', t, 'm', size);
   r(233, 63, 117, 24, ink);
   for (let x = 236; x <= 342; x += 7) {
     r(x, 68, 6, 16, '#12747b');

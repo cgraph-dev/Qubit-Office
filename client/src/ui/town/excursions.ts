@@ -51,7 +51,12 @@ const trails: Record<string, [number, number][]> = {
   cemetery: [
     [0, 0],
     [0, -62],
-    [-37, -62],
+    [-40, -62],
+  ],
+  dungeon: [
+    [0, 0],
+    [0, -64],
+    [-52, -64],
   ],
   port: [
     [0, 0],
@@ -197,6 +202,10 @@ const approaches: Record<string, Point[]> = {
     [0, 0],
     [0, -77],
   ],
+  dungeon: [
+    [0, 0],
+    [0, -132],
+  ],
   port: [
     [0, 0],
     [0, -56],
@@ -220,6 +229,7 @@ const turns: Record<string, Point[]> = {
   base: [[0, -34]],
   vice: [[0, -18]],
   cemetery: [[0, -62]],
+  dungeon: [[0, -64]],
   port: [[0, -14]],
 };
 function drivePath(path: Point[]) {
@@ -281,7 +291,8 @@ function position(drive: ReturnType<typeof drivePath>, elapsed: number, reverse:
 // and ends on the same path, so the room and return routes remain reversible.
 type Pause = { via: Point[]; pose: Pose; held: HeldItem; seconds: number };
 const yards: Record<string, Pause> = {
-  cemetery: { via: [[39, -62]], pose: 'raise_hand', held: 'none', seconds: 5 },
+  dungeon: { via: [[52, -64]], pose: 'raise_hand', held: 'none', seconds: 5 },
+  cemetery: { via: [[40, -62]], pose: 'raise_hand', held: 'none', seconds: 5 },
   island: {
     via: [
       [68, -51],
@@ -351,10 +362,23 @@ const openAir = new Set(['square', 'forest', 'zoo', 'cemetery']);
 export function staysOutside(site: string) {
   return openAir.has(site);
 }
-export function visitLength(site: string) {
+const candlePath = drivePath([[0, 0], [0, 152]]);
+const candleWalk = candlePath.length / walkingSpeed;
+const candlePause = 4;
+const candleVisit = candleWalk * 2 + candlePause;
+function courtyardTime(site: string) {
   return (openAir.has(site) ? 9 : outdoorDuration(site)) + (promenades.get(site)?.duration ?? 0);
 }
+export function visitLength(site: string) {
+  return courtyardTime(site) + (site === 'cemetery' ? candleVisit : 0);
+}
 export function gardenVisit(site: string, elapsed: number) {
+  if (site === 'cemetery' && elapsed >= courtyardTime(site)) {
+    const t = elapsed - courtyardTime(site);
+    if (t < candleWalk) return position(candlePath, t, false);
+    if (t > candleWalk + candlePause) return position(candlePath, t - candleWalk - candlePause, true);
+    return { x: 0, y: 152, dir: 'down' as const, pose: 'raise_hand' as const, held: 'none' as const };
+  }
   const path = promenades.get(site);
   const local = (time: number) =>
     openAir.has(site) ? excursion(site, time, 9 - time) : localVisit(site, time);
@@ -365,7 +389,7 @@ export function gardenVisit(site: string, elapsed: number) {
   if (t > path.walk + path.seconds) return position(path.drive, t - path.walk - path.seconds, true);
   const [x, y] = path.via.at(-1)!;
   const dir: Dir =
-    site === 'cemetery' || site === 'zoo' ? 'up' : site === 'island' || site === 'trailers' ? 'left' : 'down';
+    ['cemetery', 'dungeon', 'zoo'].includes(site) ? 'up' : site === 'island' || site === 'trailers' ? 'left' : 'down';
   return { x, y, dir, pose: path.pose, held: path.held };
 }
 
@@ -375,7 +399,8 @@ export function gardenVisit(site: string, elapsed: number) {
 export function returnToGate(site: string, elapsed: number) {
   const here = gardenVisit(site, elapsed);
   if (!here || Math.hypot(here.x, here.y) < 1e-6) return;
-  const segments = [walks.get(site), promenades.get(site)?.drive, entrances.get(site), drives.get(site)]
+  const segments = [walks.get(site), promenades.get(site)?.drive, entrances.get(site), drives.get(site),
+    site === 'cemetery' ? candlePath : undefined]
     .flatMap((path) => path?.segments ?? []);
   const points: Point[] = [[here.x, here.y], [0, 0]];
   for (const {x,y,dx,dy} of segments) {

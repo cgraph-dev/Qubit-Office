@@ -47,12 +47,13 @@ for (let j = -northRows; j < network.h; j++)
                 issue('yacht over pier', x, y);
           }
         }
+        const hills = new Path2D(ridgeLand), creek = new Path2D(ridgeRiver);
         // Only these two activity canvases deliberately straddle water.
         for (const [id, [x, y, w, h]] of Object.entries(lots)) {
           if (id === 'marina' || id === 'beach') continue;
           for (let u = (x - w / 2) / 2; u <= (x + w / 2) / 2; u += 2)
             for (const v of [(y - h) / 2, y / 2])
-              if (!c.isPointInPath(coast, u, v)) issue(id + ' off land', u, v);
+              if (!c.isPointInPath(coast, u, v) && !c.isPointInPath(hills, u, v)) issue(id + ' off land', u, v);
         }
         const paths = [...roads, ...turningBays, ...lanes.slice(fleetSizes.length)];
         // Compare asphalt on either side of one another, including folds of the
@@ -119,7 +120,6 @@ for (let j = -northRows; j < network.h; j++)
               issue(i + ' river', x, y);
           }
         }
-        const hills = new Path2D(ridgeLand), creek = new Path2D(ridgeRiver);
         c.lineWidth = 24;
         for (const [x, y] of routes) {
           if (y < 0) {
@@ -148,7 +148,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots, benches, routes, calls, voyage, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,
@@ -156,7 +156,7 @@ for (let j = -northRows; j < network.h; j++)
       routes.length,
       'walking cells,',
       Object.keys(lots).length,
-      'sites',
+      'sites,', Object.keys(require('./city-footprints.cjs')).length, 'footprints',
       errors,
     );
     if (Object.keys(errors).length) process.exitCode = 1;

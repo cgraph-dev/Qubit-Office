@@ -1,3 +1,4 @@
+import { memorial } from './sanctuary';
 import { expect, it } from 'vitest';
 import {
   approach,
@@ -32,7 +33,7 @@ it('gives every harbor destination an outdoor routine or a staffed sports or par
   }
 });
 it('walks both ways between the public gate and the recessed building entrance', () => {
-  for (const id of ['base', 'island', 'trailers', 'vice', 'cemetery', 'port']) {
+  for (const id of ['base', 'island', 'trailers', 'vice', 'cemetery', 'dungeon', 'port']) {
     const duration = approachTime(id);
     const [, , w, h] = lots[id];
     expect(approach(id, 0)).toMatchObject({ x: 0, y: 0 });
@@ -69,7 +70,13 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
     for (let i = 1; i <= 200; i++) {
       const pt = gardenVisit(id, (len * i) / 200)!;
       expect(Math.hypot(pt.x - prev.x, pt.y - prev.y), id).toBeLessThan(10);
-      expect(Math.abs(pt.x) <= w / 2 && pt.y <= 0 && pt.y >= -h, id).toBe(true);
+      if (id === 'cemetery' && pt.y > 0) {
+        // Only the central aisle leads from the gate to the southern candles.
+        expect(x + pt.x).toBe(2 * memorial.x + memorial.w);
+        expect(y + pt.y).toBeLessThanOrEqual(2 * (memorial.y + memorial.h - 10));
+      } else {
+        expect(Math.abs(pt.x) <= w / 2 && pt.y <= 0 && pt.y >= -h, id).toBe(true);
+      }
       if (frontageStop(id)) expect(network.walkable(Math.round((x + pt.x) / 8), y / 8), id).toBe(true);
       prev = pt;
     }
@@ -78,7 +85,9 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
     expect(prev.y, id).toBeCloseTo(stop?.y ?? 0);
   }
   expect(staysOutside('cemetery')).toBe(true);
-  expect(gardenVisit('cemetery', 10)).toMatchObject({ pose: 'raise_hand', x: 39 });
+  expect(gardenVisit('cemetery', visitLength('cemetery') - 6)).toMatchObject({ y: 152, pose: 'raise_hand' });
+  expect(gardenVisit('cemetery', visitLength('cemetery'))!.y).toBeCloseTo(0);
+  expect(gardenVisit('cemetery', 10)).toMatchObject({ pose: 'raise_hand', x: 40 });
 });
 it('times the recovery and skills to the encounter', () => {
   expect([0, 2.5, 4, 6, 8.5, 12].map(collapse)).toEqual([0, 0, 1, 1, 0, 0]);
@@ -171,4 +180,10 @@ it('redirects visitors from every phase of all forty yards to the street without
       }
     }
   }
+});
+
+it('studies the western altar and activates the eastern one before walking through the arch', () => {
+  expect(gardenVisit('dungeon', 4)).toMatchObject({ held: 'book', x: -52, y: -64 });
+  expect(gardenVisit('dungeon', 10)).toMatchObject({ pose: 'raise_hand', x: 52, y: -64 });
+  expect(gardenVisit('dungeon', visitLength('dungeon'))!.y).toBeCloseTo(-132);
 });

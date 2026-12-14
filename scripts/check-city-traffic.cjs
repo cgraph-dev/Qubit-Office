@@ -1,6 +1,6 @@
 // SVG lengths and tangents must match the browser, including on tight turns.
 const { chromium } = require('playwright-core');
-const { lots, lanes } = require('tsx/cjs/api').require('../client/src/ui/town/harbor.ts', __filename);
+const { lanes } = require('tsx/cjs/api').require('../client/src/ui/town/harbor.ts', __filename);
 const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../client/src/ui/town/geography.ts', __filename);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -88,7 +88,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         }
         return [...conflicts];
       },
-      { lots, lanes, fleetSizes, roads, turningBays },
+      { lots: require('./city-footprints.cjs'), lanes, fleetSizes, roads, turningBays },
     );
     require('node:assert/strict').deepEqual(hits, []);
     const classic = require('esbuild').buildSync({

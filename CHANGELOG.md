@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- O cemitério ganhou um jardim de velas ao sul e a masmorra ganhou um pátio com dois altares. Os visitantes percorrem os caminhos até o portão mesmo se mudarem de destino.
+- Cada nova casa abre o interior do bairro. A escala de quem atende no quiosque acompanha a dos visitantes. O zoológico deixa a curva dos ônibus livre.
 - Novos letreiros com tipografia ajustada à fachada e símbolos próprios para lojas, serviços e espaços culturais.
 - O helicóptero do hospital busca pessoas na montanha e na praia. A serra ganhou novas encostas e o aeroporto tem veículos de serviço e iluminação.
 - A praia tem um novo quiosque, banhistas e uma cena opcional de intervenção contra assédio para maiores de 18 anos.

@@ -1,3 +1,4 @@
+import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
@@ -7,7 +8,7 @@ import { facadeHeight, groundPitch } from './projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
-import { sanctuary } from './sanctuary';
+import { memorial, memorialGarden, sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
 import { wind, turf } from './horticulture';
@@ -86,6 +87,15 @@ export function coast(
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       if (residentialPlot(x, y)) return;
+      if (x >= memorial.x - 3 && x <= memorial.x + memorial.w + 3 &&
+          y > memorial.y - 16 && y < memorial.y + memorial.h + s.ay * k / groundPitch) return;
+      // The tree base may clear a gate while its crown still masks the entrance.
+      if (kind === 'pine' || kind === 'tree') {
+        for (const [a, b] of [doors.cemetery, doors.dungeon]) {
+          if (y >= b && y - b < s.ay * k / groundPitch + 6 && Math.abs(x - a) < 10 + k * s.canvas.width / 2)
+            return;
+        }
+      }
       const clearance = 32 + k * s.canvas.width;
       if (
         [0, 0.5, 1].some(
@@ -650,6 +660,7 @@ export function coast(
   for (const x of [509, 538]) pier(c, x, 636, x, 700);
   pier(c, 509, 700, 538, 700);
   layers.push(beacon(399, 735));
+  layers.push(memorialGarden(c));
   serviceRoads(c, driveways);
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
@@ -737,6 +748,8 @@ export function coast(
       // Live activity areas are composed after the static terrain.
     } else if (id === 'port') {
       dock(c);
+    } else if (id === 'dungeon') {
+      layers.push(ruinCourt(c, x, y), frontage(id, x, y - 66, w, 68));
     } else if (id === 'square') {
       layers.push(plaza(c, x, y, w, h));
       for (const dx of [-39, 39])

@@ -101,17 +101,30 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     }
   }
   for (const side of [-1, 1]) {
-    const left = side < 0 ? 0 : mid + 6;
     for (const y of [5, h - 3]) {
-      r(left, y - 2, mid - 5, 4, ink);
-      r(left, y - 1, mid - 5, 1, '#81778a');
-      for (let x = left + 1; x < left + mid - 5; x += 3) {
+      // The south-west corner follows the curved kerb instead of crossing it.
+      const inset = side < 0 && y > 5 ? 10 : 0;
+      const left = side < 0 ? inset : mid + 6;
+      if (inset) {
+        for (let x = 0; x < inset; x++) {
+          const v = y + x - inset;
+          r(x, v - 2, 1, 4, ink);
+          r(x, v - 1, 1, 1, '#81778a');
+          if (x % 3 === 0) {
+            r(x, v - 4, 1, 7, ink);
+            r(x, v - 5, 1, 1, '#e1ae62');
+          }
+        }
+      }
+      r(left, y - 2, mid - 5 - inset, 4, ink);
+      r(left, y - 1, mid - 5 - inset, 1, '#81778a');
+      for (let x = left + 1; x < left + mid - 5 - inset; x += 3) {
         r(x, y - 4, 1, 7, ink);
         r(x, y - 5, 1, 1, '#e1ae62');
       }
     }
     for (const x of [mid + side * 13, mid + side * (mid - 7)]) {
-      flowers(x, h - 7);
+      flowers(x < 10 ? x + 5 : x, h - 7);
       flowers(x + 2, cross - 6);
     }
   }
@@ -187,7 +200,9 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(x - 3, 20, 7, 18, stone);
     r(x - 3, 21, 1, 17, trim);
     r(x - 1, 23, 3, 9, slate);
-    r(x, 24, 1, 6, '#ffd092');
+    const flicker = Math.sin(t * 3 + x);
+    oval(x + 0.5, 27, 4, 6, '#ffb55933');
+    r(x, 24, 1, 6, flicker > 0 ? '#fff1aa' : '#ffc272');
     spire(x, 18, 5);
   }
   r(30, 21, 21, 19, ink);
@@ -202,7 +217,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(40 - i, 18 + i, 2 * i + 1, 2, '#827790');
   }
   oval(40, 23, 4, 4, ink);
-  oval(40, 23, 3, 3, '#ce799b');
+  oval(40, 23, 3, 3, Math.sin(t * 2) > 0 ? '#f69791' : '#ce799b');
   r(40, 20, 1, 7, slate);
   r(37, 23, 7, 1, slate);
   oval(40, 23, 1, 1, sun);
@@ -235,4 +250,67 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       r(x, y, 1, 1, '#fff797');
     }
   }
+}
+
+// A second garden across the cemetery gate. Leave the public east-west path
+// at y=480 intact and align the private paving with the visitor's footsteps.
+export const memorial = { x: 1056, y: 440, w: 40, h: 70 };
+export function memorialGarden(c: CanvasRenderingContext2D) {
+  c.save();
+  c.translate(memorial.x, memorial.y);
+  const r = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  for (const y of [0, 48]) {
+    const rows = y ? 3 : 5;
+    for (const x of [1, 29]) {
+      r(x, y + 3, 10, rows * 6 + 2, '#3a4250');
+      r(x + 1, y + 2, 8, rows * 6 + 1, '#356149');
+      for (let j = 0; j < rows; j++) {
+        const v = y + 3 + j * 6;
+        r(x + 1, v, 8, 4, '#558249');
+        r(x + 2, v, 6, 1, '#96ad5b');
+        r(x + 2 + (j % 3), v, 2, 2, '#ffd996');
+        r(x + 6, v + 1, 2, 2, j % 2 ? '#f596a1' : '#f1d3fd');
+      }
+    }
+  }
+  for (let y = -16; y < 60; y += 4) {
+    if (y >= 36 && y < 44) continue;
+    r(15, y, 10, 4, '#695b61');
+    r(15, y, 10, 3.5, '#bda68f');
+    r(15, y, 10, 0.6, '#eed4ac');
+    r(y % 8 ? 18 : 21, y, 0.5, 4, '#695b61');
+  }
+  c.translate(0, -14);
+  r(10, 79, 20, 4, '#392f42');
+  r(11, 78, 18, 3, '#918998');
+  r(13, 75, 14, 4, '#474358');
+  r(14, 75, 12, 3, '#d6c3a2');
+  r(17, 74, 6, 2, '#736174');
+  for (const x of [12, 27]) {
+    r(x - 1, 74, 3, 6, '#573447');
+    r(x, 74, 1, 5, '#fff0d3');
+  }
+  c.restore();
+  return {
+    y: 2 * (memorial.y + 65),
+    paint(ctx: CanvasRenderingContext2D, t: number) {
+      ctx.save();
+      ctx.translate(2 * memorial.x, 2 * (memorial.y - 14));
+      for (const x of [24, 54]) {
+        const h = Math.sin(t * 7 + x);
+        ctx.fillStyle = '#ffcb4433';
+        ctx.beginPath();
+        ctx.arc(x, 146, 8 + h, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#ffb444';
+        ctx.fillRect(x - 1, 143 + h, 4, 5 - h);
+        ctx.fillStyle = '#fff7ab';
+        ctx.fillRect(x, 145 + h, 2, 3 - h);
+      }
+      ctx.restore();
+    },
+  };
 }

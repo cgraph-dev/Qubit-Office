@@ -560,7 +560,7 @@ export function outdoorsScene(
     for (const x of [12, 204, 360]) palm(x, 60);
     prop('parasol', 215, 136);
     prop('parasol', 355, 133);
-    beachLife(c, t);
+    beachLife(c, t, size);
     // Two full volleys. Keep the second player's appearance and scale when a colleague joins.
     const beat = active ? (elapsed / 1.25) % 2 : 0;
     const flight = 1 - Math.abs(1 - beat);
