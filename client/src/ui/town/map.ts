@@ -960,7 +960,6 @@ export function cityMap(
       return { visit: programs.get(id) ?? 0, age: w.coffee ? coffeeAge(w.coffee, clock - w.entered) : clock - w.entered,
         duration: w.pause - w.entered, match: undefined, coffee: w.coffee };
   }
-  // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
   const unqueued = classic ? neighbors.map(([id]) => id) : [];
   const demoEnabled = () => !classic && (ctx.store.mock || !!ctx.store.liveSnapshot?.meta.demo);
@@ -1798,7 +1797,11 @@ export function cityMap(
           resting[1],
         );
       const elapsed = chatting ? clock - Math.max(p.satAt, chatting[1].satAt) : 0;
-      const speaking = chatting && p !== me && spot.side === speaker(elapsed % 10);
+      // Wait until both seats are occupied. The first arrival greets the
+      // second, then their usual conversation starts at its first line.
+      const hello = chatting && p !== me && elapsed < 1.4 &&
+        (p.satAt < chatting[1].satAt || (p.satAt === chatting[1].satAt && spot.side < 0));
+      const speaking = chatting && p !== me && elapsed >= 1.4 && spot.side === speaker((elapsed - 1.4) % 10);
       const age = clock - p.entered;
       if (outing && !quiet.checked && !p.exiting && !p.retreat && guardianSite(p.outside) && age >= 1.6 && age <= 6.2) {
         if (age >= 2.8) {
@@ -1824,7 +1827,7 @@ export function cityMap(
         held: carrying ?? outing?.held,
         dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
-        pose: swing || react ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
+        pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
       const x = resting
@@ -1889,6 +1892,7 @@ export function cityMap(
         dialogue.say(site, -1, x, head, focused);
       }
       if (a) {
+        if (hello) dialogue.add(tr('Olá!'), x, head, true, focused);
         if (speaking) {
           const site = chatting && friends.knows(id,chatting[0]) && elapsed < 10
             ? 'companions'
