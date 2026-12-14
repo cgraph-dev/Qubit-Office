@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
     const page = await browser.newPage({ viewport: { width: 1440, height: 910 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=60&seed=2&hora=13');
+    await page.goto('http://127.0.0.1:4747/?mock=1&city=demo&speed=0.001&sessions=60&seed=2&hora=13');
     await page.waitForFunction(() => document.querySelector('.town-follow')?.options.length > 5);
     const follow = page.locator('.town-follow');
     const visit = page.locator('select:has(option[value="visit/tech"])');

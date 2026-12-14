@@ -1,3 +1,4 @@
+import { transferFor, exchangeAt, drawTransfer } from './handoff';
 import { planPass } from './council';
 import { drawCatch } from './fishing';
 import { districtWindow } from './districtWindow';
@@ -836,6 +837,17 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         c.restore();
         for (let n = 0; n < 8; n++) r(x - 14 + n * 4, y + 2 * Math.sin(n + t * 10), 3, 2, cream);
       }
+      return;
+    }
+    const transfer = active && transferFor(cue);
+    if (transfer) {
+      const tick = still ? .5 : p;
+      const move = exchangeAt(tick);
+      person(0, move.left, y, move.walking ? 'walk' : move.passed ? 'talk' : 'use',
+        move.walking && move.passed ? 'left' : 'right');
+      person(1, move.right, y, move.walking ? 'walk' : move.passed ? 'use' : 'talk',
+        'left');
+      drawTransfer(c, transfer, tick);
       return;
     }
     if (active && watch && act !== 'watch') for (const u of [168, 216]) prop('armchair', u, 154);

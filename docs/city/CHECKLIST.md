@@ -29,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 15 review
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 95 of 200 boxes checked and 105 open. The numbered requirements account for 42 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 47.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 96 of 200 boxes checked and 104 open. The numbered requirements account for 42 of 132 checked. The other 54 of 68 are implementation and review notes. These rows overlap and vary in scope. The 48% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -142,7 +142,8 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 - [x] Route pedestrians around asphalt and turning bays. Test every walking cell against the browser road paths, plus all crossings and entrances.
 - [x] List visitors and current-room desks separately. Keep idle agents from other venues out of the cast.
 - [x] Add an optional fictional adult dialogue exercise in Office social panels.
-- [ ] Review each venue animation over its full duration and check simultaneous arrivals during heavy traffic.
+- [x] Review each venue animation over its full duration and check simultaneous arrivals during heavy traffic.
+  - December 15. `scripts/check-city-performances.cjs` stepped through all 91 repertoire cues from entrance to exit at 12 Hz in Chromium (8,827 frames), checked reported head bounds, and checked spacing in 26 object exchanges. Contact sheets exposed high props, now lowered to hand level. `scripts/check-city-crowd.cjs` used 60 demo sessions, 38 candidates, four arrivals at Tech and simultaneous occupancy. Recalling one occupant preserved the other. The review covers the roster and repertoire, not every custom floor layout or a real provider interruption.
 - [ ] Expand playable boundaries beyond the garden loop and continue venue-specific layouts.
 
 - [x] Group 49 destinations in seven districts. Frame the wooded headlands in Overview and connect the east promenade to the island approach and Neon Boulevard.
