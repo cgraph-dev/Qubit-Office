@@ -1,3 +1,4 @@
+import { drawCatch } from './fishing';
 import { beachAt } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
 import { pixelClip } from './pixel';
@@ -450,6 +451,7 @@ export function outdoorsScene(
   joined = 0,
   mark?: (id: string, x: number, y: number) => void,
   soloSide?: -1 | 1,
+  cityHour = 13,
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -699,7 +701,8 @@ export function outdoorsScene(
         stroke('M64 51Q77 75 63 ' + bob, 1, cream);
         r(61, bob - 3, 5, 4, '#e54935');
         if (!pull) oval(63, bob + 2, 7 + 2 * Math.sin(ft * 4), 1, '#beffffa8');
-        pixelClip(c, 'fish', 63, bob + 8, ft, 0.54);
+        if (pull) drawCatch(c, id, cityHour, 63, bob + 6, ft);
+        else pixelClip(c, 'fish', 63, bob + 8, ft, 0.54);
       }
     }
     for (let j = 0; j < 11; j++)

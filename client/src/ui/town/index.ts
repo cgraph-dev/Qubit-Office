@@ -1,3 +1,5 @@
+import { catchLabel } from './fishing';
+import { cityAmbient } from './weather';
 import { missionControl } from './mission';
 import { zooTour } from './excursions';
 import { beachAt } from './idle';
@@ -122,10 +124,16 @@ function openHarbor(ctx: UiContext) {
       choices.length,
       live?.visit ?? Math.floor(clock / duration),
     );
-    const cue = choices[phase.index];
+    // A frozen clock cannot reach the second scene on a dedicated waterfront stage.
+    const stillCatch = check.checked && (venue === 'marina' || venue === 'beach')
+      ? choices.find(choice => choice[4] === 'fish')
+      : undefined;
+    const cue = stillCatch ?? choices[phase.index];
     const others = here.filter((b) => b.id !== agentId);
     const time = check.checked ? 0 : now / 1000;
-    const text = [a?.name ?? tr('Visitante local'), cue?.[5]].filter(Boolean).join(' · ');
+    const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
+    const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
+    const text = [a?.name ?? tr('Visitante local'), cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
     const height = !cue && primary === 2 ? 304 : 224;
@@ -159,7 +167,7 @@ function openHarbor(ctx: UiContext) {
       const scripted = ctx.prefs.bubbles !== 'none' && !check.checked && !!exchange(venue, 0, cue[4]);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, time, dt, a ? [a, ...others.slice(0, 2)] : []);
+      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, a ? [a, ...others.slice(0, 2)] : [], hour, check.checked);
       battle.hide();
     } else {
       const elapsed = phase.elapsed;

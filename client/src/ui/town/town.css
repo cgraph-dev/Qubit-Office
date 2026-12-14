@@ -905,3 +905,31 @@ dialog.town-character {
   flex: none;
   image-rendering: pixelated;
 }
+
+.town-wildlife {
+  grid-column: 1 / -1;
+  background: #21172e;
+  color: #fff6e2;
+  border: 1px solid #806596;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.town-wildlife summary {
+  cursor: pointer;
+  padding: 9px;
+  font-weight: 700;
+  color: #ffdb82;
+}
+.town-wildlife ul { margin: 0; padding: 0 9px; }
+.town-wildlife li {
+  border-top: 1px solid #55426d;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  color: #ded3f1;
+  overflow-wrap: anywhere;
+}
+.town-wildlife strong { display: block; color: #fff6e2; }
+.town-wildlife canvas { image-rendering: pixelated; flex: none; }
+.town-wildlife button { margin: 4px 8px 8px; width: calc(100% - 16px); min-height: 34px; }

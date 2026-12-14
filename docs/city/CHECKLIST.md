@@ -1,5 +1,14 @@
 # Qubit City • implementation checklist
 
+## Implementation awaiting workstream review
+
+The owner requested one setup and verification pass when each workstream is implemented. Keep pending items open until that pass. The table references existing rows and adds no checkboxes.
+
+| Row | Implemented | Check at workstream review |
+| --- | --- | --- |
+| R18 | Map settings journal with the three wildlife silhouettes, habitat shortcut and first sighting by local city time | Check offscreen, overview, playback, reduced motion, reload, unavailable storage and separate demo records. |
+| R25 | Beach and marina fishing use four species and two simulated high tides, 03–09 and 15–21. Reduced motion uses a held pose. | Check both tide changes, catch and release, and still poses on both waterfront stages. |
+
 ## December 14 review
 
 Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 75 of 200 boxes checked and 125 open. The numbered requirements account for 22 of 132 checked. The other 53 of 68 are implementation and review notes. These rows overlap and vary in scope. The 37.5% figure measures checked boxes only.

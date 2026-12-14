@@ -19,6 +19,7 @@ export function paintActivity(
   pitch: number,
   streetScale: number,
   classic: boolean,
+  cityHour = 13,
 ) {
   const rest =
     game && game.bench !== undefined && clock - game.start >= 6
@@ -78,6 +79,7 @@ export function paintActivity(
           y: y - h + (v * h) / 224,
         }),
       game?.soloSide,
+      cityHour,
     );
     c.restore();
     return;

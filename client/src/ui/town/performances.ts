@@ -1,3 +1,4 @@
+import { drawCatch } from './fishing';
 import { districtWindow } from './districtWindow';
 import { rally } from './rally';
 import { drawScreen, drawFloor, drawWallFace } from '../../art';
@@ -53,7 +54,7 @@ export function timeline(seconds: number) {
     walking: approach > 0 && approach < 1,
   };
 }
-export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[]) {
+export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[], cityHour = 13, still = false) {
   const [id, theme, left, right, act] = cue;
   const [wall, floor, accent] = palettes[theme];
   const { approach, active, progress: p, walking } = timeline(seconds);
@@ -835,13 +836,11 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     );
     if (!active) return;
     if (fish) {
-      const f = act === 'release' ? 1 - p : p;
+      const lift = still ? 1 : act === 'release' ? 1 - p : p;
+      const fy = 82 - lift * 46;
       line(x + 6, 137, 198, 92, '#644734', 3);
-      line(198, 92, 218, 50 + f * 62, cream);
-      const fy = 50 + f * 62 - 12 * Math.sin(f * Math.PI);
-      disc(218, fy, 5, gold);
-      r(209, fy - 3, 5, 7, pink);
-      r(220, fy - 2, 2, 2, ink);
+      line(198, 92, 218, fy, cream);
+      drawCatch(c, id, cityHour, 218, fy, still ? 0 : t);
     } else if (crime || is('count', 'chest', 'deal')) {
       for (let j = 0; j < 8; j++) {
         const f = (j * 0.125 + p * 2) % 1;

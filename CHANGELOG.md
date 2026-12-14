@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O diário da fauna nas configurações do mapa registra a hora da primeira observação no Bosque dos Vaga-lumes. A praia e a marina têm peixes diferentes conforme a maré simulada e uma pose de pesca com movimento reduzido.
 - No Bosque dos Vagalumes, a raposa passeia ao amanhecer e ao entardecer, a lontra nada na curva do rio durante o dia e a coruja observa a clareira à noite.
 - Ao focar um destino pelo teclado ou na visita guiada, a câmera leva em conta a altura do painel de atividades sobre o mapa.
 - O estúdio de TV ganhou fachada de terracota, antena com luz pulsante e medidores animados. O laboratório recebeu uma claraboia com reflexo em movimento e janelas próprias.

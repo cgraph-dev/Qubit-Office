@@ -1,7 +1,11 @@
 import type { DayPhase } from '../../world/render/daylight';
 
 // Art coordinates. The second quadratic reach of Firefly River, upstream of the trail.
-export function wildlifeAt(phase: DayPhase, t: number) {
+export type Species = 'otter' | 'fox' | 'owl';
+export function wildlifeAt(
+  phase: DayPhase,
+  t: number,
+): { kind: Species; x: number; y: number; facing: number } {
   if (phase === 'dia') {
     const u = 0.58 - 0.31 * Math.cos(t * 0.55);
     return {
@@ -20,6 +24,15 @@ export function wildlifeAt(phase: DayPhase, t: number) {
 
 export function paintWildlife(c: CanvasRenderingContext2D, phase: DayPhase, t: number) {
   const { kind, x, y, facing } = wildlifeAt(phase, t);
+  c.save();
+  c.translate(2 * x, 2 * y);
+  c.scale(facing, 1);
+  wildlifeSprite(c, kind, t);
+  c.restore();
+  return { kind, x, y };
+}
+
+export function wildlifeSprite(c: CanvasRenderingContext2D, kind: Species, t: number) {
   const ink = '#322635',
     cream = '#fff0cc';
   const r = (x: number, y: number, w: number, h: number, color: string) => {
@@ -27,8 +40,7 @@ export function paintWildlife(c: CanvasRenderingContext2D, phase: DayPhase, t: n
     c.fillRect(x, y, w, h);
   };
   c.save();
-  c.translate(2 * x, 2 * y);
-  c.scale(facing, 1);
+
   if (kind === 'otter') {
     const ripple = (t * 1.5) % 1;
     for (const side of [-1, 1]) {

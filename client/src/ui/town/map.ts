@@ -1,3 +1,4 @@
+import { fieldGuide } from './sightings';
 import { paintWildlife } from './riverWildlife';
 import { paintVehicle, streetTraffic } from './vehicles';
 import { phoneRecall } from './recall';
@@ -916,6 +917,12 @@ export function cityMap(
     for (const event of ['pointerdown', 'wheel', 'keydown', 'change', 'click'])
       map.addEventListener(event, interrupt, true);
   }
+  const observe = classic ? undefined : fieldGuide(tools, map, demoEnabled, () => {
+    cancelWheel();
+    follow.value = '';
+    tools.hidePopover();
+    frameDestination({x: 224, y: 223, w: 240, h: 235}, 48, 4);
+  });
   ctx.setMapCamera?.((action) => {
     if (map.hidden) return;
     touring = false;
@@ -1179,6 +1186,7 @@ export function cityMap(
     );
     visible.clear();
     activeFeet.clear();
+    const ambient = cityAmbient(ctx.prefs.daylight);
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
       const match = playing.get(sport);
@@ -1204,12 +1212,12 @@ export function cityMap(
           oy + (y - h) * groundY > canvas.height)
       )
         continue;
-      paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, dialogue.say, pitch, streetScale, classic);
+      paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, dialogue.say, pitch, streetScale, classic, ambient.hour);
     }
-    const ambient = cityAmbient(ctx.prefs.daylight);
     if (draw && !classic && ox + 320 * scale > 0 && oy + 308 * groundY > 0 &&
         ox + 110 * scale < canvas.width && oy + 130 * groundY < canvas.height) {
-      paintWildlife(c, ambient.phase, clock);
+      const animal = paintWildlife(c, ambient.phase, clock);
+      if (!ctx.store.replaying) observe?.(animal, ambient.hour, now, c);
     }
     const openings = new Map<string, number>();
     const visitors = new Map<string, WindowVisit>();
