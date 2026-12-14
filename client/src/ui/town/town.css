@@ -886,3 +886,22 @@ dialog.town-character {
 .town-character::backdrop { background: #09091ba8; }
 .town-character .ui-char { margin: 0; padding: 14px; }
 .town-character .ui-char__actions { position: sticky; bottom: 0; background: #211932; padding: 8px 0; z-index: 2; }
+
+.town .town-recall:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(300px, 85vw);
+  color: #ffe3a2;
+  background: #241d39;
+  border: 1px solid #bea170;
+  border-radius: 6px;
+  padding-right: 9px;
+  overflow-wrap: anywhere;
+}
+.town .town-recall canvas {
+  width: 32px;
+  height: 36px;
+  flex: none;
+  image-rendering: pixelated;
+}

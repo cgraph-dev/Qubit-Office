@@ -16,7 +16,7 @@ export function turn(s: State, move: Move) {
     turn: s.turn + 1,
   };
 }
-export function encounters(foot: HTMLElement, quiet: HTMLInputElement, update: () => void) {
+export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
   const row = document.createElement('div'),
     label = document.createElement('span');
   row.className = 'town-cues';
@@ -24,103 +24,31 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement, update: (
   foot.append(row);
   row.append(label);
   label.setAttribute('role', 'status');
-  let audio: AudioContext | undefined,
-    s = begin(false),
-    hit = -Infinity,
-    loot = 0;
-  const key = 'qubit-city-loot-v1';
-  try {
-    loot = Math.max(0, parseInt(localStorage.getItem(key) ?? '0', 10) || 0);
-  } catch {}
-  const add = (name: string, run: () => void) => {
-    const b = document.createElement('button');
-    b.textContent = name;
-    b.onclick = run;
-    row.append(b);
-    return b;
-  };
-  function note(f: number) {
-    if (!audio) return;
-    const o = audio.createOscillator(),
-      g = audio.createGain(),
-      t = audio.currentTime;
-    o.connect(g);
-    g.connect(audio.destination);
-    o.frequency.value = f;
-    o.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.15);
-    g.gain.setValueAtTime(0.055, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
-    o.start();
-    o.stop(t + 0.34);
-  }
-  let lastMove: Move = 'strike';
-  function move(m: Move) {
-    const next = turn(s, m);
-    if (next === s) return;
-    s = next;
-    lastMove = m;
-    hit = performance.now();
-    if (!s.boss) {
-      loot += s.dragon ? 3 : 5;
-      try {
-        localStorage.setItem(key, String(loot));
-      } catch {}
-    }
-    note(!s.boss ? 880 : m === 'guard' ? 260 : m === 'strike' ? 116 : 520);
-    refresh();
-    update();
-  }
-  const strike = add(tr('Golpear'), () => move('strike')),
-    guard = add(tr('Defender'), () => move('guard')),
-    heal = add(tr('Poção'), () => move('potion'));
-  const retry = add(tr('Recomeçar'), () => {
-    s = begin(s.dragon);
-    hit = -Infinity;
-    refresh();
-    update();
-  });
-  const sound = add(tr('Som'), () => {
-    if (audio) {
-      void audio.close();
-      audio = undefined;
-    } else {
-      audio = new AudioContext();
-      note(440);
-    }
-    sound.setAttribute('aria-pressed', String(!!audio));
-  });
-  sound.hidden = typeof AudioContext === 'undefined';
-  sound.setAttribute('aria-pressed', 'false');
-  function refresh() {
-    const done = !s.hp || !s.boss;
-    strike.hidden = guard.hidden = heal.hidden = done;
-    heal.disabled = !s.potion;
-    retry.hidden = !done;
-    label.textContent = [
-      s.dragon ? tr('Dragão de cristal') : tr('Guardião de pedra'),
-      !s.hp
-        ? tr('Derrota')
-        : !s.boss
-          ? tr('Vitória')
-          : '♥ ' + s.hp + ' / 16   ·   HP ' + s.boss + '   → −' + damage(s),
-      '◆ ' + loot,
-    ].join('   ·   ');
-  }
+  let last = '';
   return {
     hide() {
       row.hidden = true;
+      last = '';
     },
-    show(dragon: boolean) {
+    draw(c: CanvasRenderingContext2D, now: number, dragon: boolean, elapsed: number, agent?: string) {
+      // Replay the visit clock. Watching a scene never awards inventory or
+      // starts a game. Empty rooms keep only the resting guardian.
+      let s = begin(dragon);
+      const n = agent && !quiet.checked ? Math.floor(elapsed / 1.15) : 0;
+      let lastMove: Move = 'strike';
+      for (let i = 0; i < n && s.boss && s.hp; i++) {
+        lastMove = damage(s) === 12 ? 'guard' : s.hp <= 6 && s.potion ? 'potion' : 'strike';
+        s = turn(s, lastMove);
+      }
+      const hit = s.turn ? now - (elapsed - s.turn * 1.15) * 1000 : -Infinity;
+      const text = [
+        dragon ? tr('Dragão de cristal') : tr('Guardião de pedra'),
+        agent ? (s.boss ? '♥ ' + s.hp + '   ·   HP ' + s.boss : tr('Vitória')) : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      if (last !== text) label.textContent = last = text;
       row.hidden = false;
-      s = begin(dragon);
-      hit = -Infinity;
-      refresh();
-    },
-    dispose() {
-      void audio?.close();
-    },
-    draw(c: CanvasRenderingContext2D, now: number) {
-      if (row.hidden) return;
       const t = quiet.checked ? 0 : now / 1000,
         p = quiet.checked ? 1 : Math.min(1, (now - hit) / 420);
       const r = (x: number, y: number, w: number, h: number, color: string) => {
@@ -179,7 +107,8 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement, update: (
         for (let i = 0; i < 18; i++)
           r(Math.sin(i * 2.4) * p * 45, -20 + Math.cos(i * 2.4) * p * 36, 3, 3, i % 2 ? gold : lit);
       c.restore();
-      if (!quiet.checked) pixelClip(c, lastMove, lastMove === 'strike' ? 192 : 120, 90, (now - hit) / 1000, 0.8);
+      if (!quiet.checked)
+        pixelClip(c, lastMove, lastMove === 'strike' ? 192 : 120, 90, (now - hit) / 1000, 0.8);
     },
   };
 }

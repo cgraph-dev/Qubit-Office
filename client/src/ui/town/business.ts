@@ -6,7 +6,7 @@ import { roomView } from './roomView';
 import { lounge } from './lounge';
 import { repertoire } from './repertoire';
 import { palettes } from './performances';
-import { journey, floor, type Point, type Routine } from './routes';
+import { journey, type Routine } from './routes';
 import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
 import { access } from '../../net/access';
@@ -77,9 +77,6 @@ export function business(
   actions.className = 'town-actions';
   const player = add('small', actions);
   const keys: Routine[] = ['coffee', 'snack', 'show', 'wash', 'water', 'sit'];
-  let trip:
-    | { play: ReturnType<typeof journey>; action?: Routine; start: number; desk: number; id: string }
-    | undefined;
   const choices = [
     tr('Pausa para café'),
     tr('Fazer um lanche'),
@@ -87,24 +84,7 @@ export function business(
     tr('Ir ao banheiro'),
     tr('Beber água'),
     tr('Sentar-se'),
-  ].map((label, i) =>
-    btn(actions, label, () => {
-      if (trip?.action && !motion.checked) trail(choices[keys.indexOf(trip.action)], choices[i]);
-      startTrip(keys[i]);
-    }),
-  );
-  function startTrip(target: Routine | Point) {
-    if (actions.hidden || choices[0].disabled) return;
-    if (typeof target === 'string') ctx.citySound?.(target === 'show' ? 'arcade' : 'table');
-    trip = {
-      play: journey([[5, 12, 19][selected], 0], target),
-      action: typeof target === 'string' ? target : undefined,
-      start: performance.now(),
-      desk: selected,
-      id: here().desks[selected],
-    };
-    draw();
-  }
+  ];
   const row = line(),
     buttons = desks.map((_, i) =>
       btn(row, '', () => {
@@ -320,11 +300,8 @@ export function business(
       agents = here().desks.map((id) => roster.find((a) => session(a) === id));
     const a = agents[selected],
       id = here().desks[selected];
-    const available = !id || (a?.status === 'idle' && !a.background);
     const now = performance.now();
-    if (trip && (!available || trip.desk !== selected || trip.id !== id)) trip = undefined;
-    if (trip || motion.checked || actions.hidden) automatic = undefined;
-    if (trip && !trip.play(now - trip.start)) trip = undefined;
+    if (motion.checked || actions.hidden) automatic = undefined;
     const onFloor = list.value === place + ':0' ? roster : agents.filter((v): v is AgentInfo => !!v);
     if (
       automatic &&
@@ -333,13 +310,15 @@ export function business(
       automatic = undefined;
       turn++;
     }
-    if (!automatic && !trip && !motion.checked && !actions.hidden && onFloor.length) {
+    if (!automatic && !motion.checked && !actions.hidden && onFloor.length) {
       const guest = onFloor[turn % onFloor.length];
       const desk = agents.findIndex((g) => g?.id === guest.id);
-      const routine = choices[2].hidden
-        ? (['snack', 'coffee', 'sit'] as const)
-        : ([keys[2], 'water', 'sit'] as const);
-      const action = routine[turn % routine.length];
+      const routine = keys.filter(
+        (key) => key !== 'show' || !['hotel', 'restaurant', 'cafe'].includes(place),
+      );
+      // Rotate the host and the routine independently for groups of any size.
+      const round = Math.floor(turn / onFloor.length);
+      const action = routine[((guest.seed >>> 0) + round) % routine.length];
       automatic = {
         id: guest.id,
         action,
@@ -348,17 +327,13 @@ export function business(
       };
     }
     const actor = automatic ? onFloor.find((g) => g.id === automatic?.id) : a;
-    const active = trip ?? automatic;
+    const active = automatic;
     const step = active?.play(now - active.start);
     if (!actions.hidden) {
       player.textContent =
         automatic && actor
-          ? actor.name + ' · ' + choices[keys.indexOf(automatic.action)].textContent
+          ? actor.name + ' · ' + choices[keys.indexOf(automatic.action)]
           : (a?.name ?? (id ? tr('Sessão indisponível') : tr('Visitante local')));
-      choices.forEach((b, j) => {
-        b.disabled = !available;
-        b.setAttribute('aria-pressed', String(trip?.action === keys[j]));
-      });
     }
     const t = motion.checked ? 0 : now;
     interior(
@@ -389,14 +364,12 @@ export function business(
   function enter() {
     automatic = undefined;
     turn = 0;
-    trip = undefined;
     const site = catalog.find((cue) => cue[0] === place);
     if (site) theme = site;
     actions.hidden = !site;
-    choices[2].hidden = ['hotel', 'restaurant', 'cafe'].includes(place);
     const service = list.value === place + ':0' ? serviceCue(place, catalog) : undefined;
     keys[2] = service ? 'service' : 'show';
-    choices[2].textContent = service
+    choices[2] = service
       ? service[5]
       : place === 'cinema'
         ? tr('Cinema')
@@ -427,19 +400,7 @@ export function business(
     const x = (e.offsetX - stage.clientWidth / 2) / scale + stage.width / 2,
       y = (e.offsetY - stage.clientHeight / 2) / scale + stage.height / 2;
     if (x < 0 || x >= stage.width || y < 0 || y >= stage.height) return;
-    if (y >= 160) {
-      const col = Math.floor(x / 16),
-        row = Math.floor((y - 160) / 16);
-      if (keys[2] === 'service' && col >= 9 && col <= 16 && y >= 180 && y < 240) choices[2].click();
-      else if (floor.walkable(col, row)) startTrip([col, row]);
-      else if (col === 2 && row === 7) choices[5].click();
-      else if (row === 3 && col === 4) choices[0].click();
-      else if (row === 3 && (col === 5 || col === 6)) choices[1].click();
-      else if (col >= 9 && col <= 16 && row >= 2 && !choices[2].hidden) choices[2].click();
-      else if (col >= 18 && row >= 2 && row <= 3) choices[3].click();
-      else if (col === 22 && row === 8) choices[4].click();
-      return;
-    }
+    if (y >= 160) return;
     const i = desks.findIndex((d) => x >= d - 12 && x < d + 76);
     if (i >= 0 && y >= 42 && y < 117) {
       buttons[i].click();
@@ -521,7 +482,6 @@ export function business(
   function hide() {
     office.hide();
     if (root.hidden) return;
-    trip = undefined;
     root.hidden = true;
     scene.hidden = false;
     deskView.hidden = true;
@@ -548,9 +508,10 @@ export function business(
       place = id;
       title.textContent = label;
       root.hidden = false;
-      saved.textContent = damaged || unsaved
-        ? tr('Não foi possível salvar. Copie suas notas antes de sair.')
-        : tr('Notas e mesas locais · sem envio automático');
+      saved.textContent =
+        damaged || unsaved
+          ? tr('Não foi possível salvar. Copie suas notas antes de sair.')
+          : tr('Notas e mesas locais · sem envio automático');
       list.replaceChildren();
       const floors = [
         'tech',

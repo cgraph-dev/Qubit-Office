@@ -85,6 +85,7 @@ const assert = require('node:assert/strict');
         { timeout: 3500 },
       );
       await p.locator('.town-native[data-present="0"][data-rooms="1"]').waitFor({ timeout: 3500 });
+      await p.locator('.town-recall:visible').waitFor({ timeout: 3000 });
       assert.equal(await site.count(), 0);
       assert(
         await p.evaluate(

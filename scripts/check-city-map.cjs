@@ -72,7 +72,7 @@ const { chromium } = require('playwright-core');
       await full(d);
       await p.keyboard.press('Escape');
       await map.waitFor();
-      let played = 0;
+      let registered = 0;
       for (let i = 0; i < 49; i++) {
         let place = sites.nth(i),
           name = await place.textContent(),
@@ -123,27 +123,17 @@ const { chromium } = require('playwright-core');
         }
         const explore = d.locator('[data-explore]');
         if (await explore.isVisible()) await explore.click();
-        const choices = d.locator('[data-cue]');
-        assert((await choices.count()) > 0, id);
+        const scene = d.locator('.town-play canvas[data-activity]');
+        await scene.waitFor();
+        const count = Number(await scene.getAttribute('data-program'));
+        assert(count > 0, id);
+        registered += count;
+        assert.equal(await d.locator('[data-cue], [data-challenge], .town-cues button').count(),0);
         const quiet = d.locator('aside input[type=checkbox]');
         await quiet.check();
-        for (const choice of await choices.all()) {
-          await choice.click();
-          assert.equal(await choice.getAttribute('aria-pressed'), 'true', id);
-          played++;
-        }
-        if (id === 'dungeon') {
-          const challenge = d.locator('[data-challenge]');
-          await challenge.click();
-          for (let j = 0; j < 3; j++) {
-            await p.waitForTimeout(330);
-            await challenge.click();
-          }
-          assert.match(await challenge.textContent(), /3\/3/);
-        }
         await quiet.uncheck();
-        await d.locator('[data-offices]').click();
-        {
+        if (await d.locator('[data-offices]').isVisible()) {
+          await d.locator('[data-offices]').click();
           const native = d.locator('canvas.town-native');
           await native.waitFor();
           assert.equal(await native.getAttribute('aria-label'), name);
@@ -156,11 +146,7 @@ const { chromium } = require('playwright-core');
           const desk = d.locator('.town-desk-ui');
           assert(!(await desk.isVisible()));
           assert.equal(await d.locator('.town-room canvas').getAttribute('height'), '336', id);
-          if (id === 'hospital') {
-            const watch = d.locator('.town-actions button').nth(2);
-            await watch.click();
-            assert.equal(await watch.getAttribute('aria-pressed'), 'true');
-          }
+          assert.equal(await d.locator('.town-room-tools .town-actions button').count(),0);
           if (id === 'hotel') {
             const room = d.locator('.town-room canvas');
             // Default street scale deliberately overflows a phone. Fit before aiming at the far chair.
@@ -169,16 +155,6 @@ const { chromium } = require('playwright-core');
             const k = Math.min(r.width / 384, r.height / 336);
             const clickAt = (x, y) =>
               p.mouse.click(r.x + r.width / 2 + (x - 192) * k, r.y + r.height / 2 + (y - 168) * k);
-            await clickAt(40, 280);
-            await d
-              .locator('.town-room-tools .town-actions button')
-              .last()
-              .filter({ visible: true })
-              .waitFor();
-            assert.equal(
-              await d.locator('.town-room-tools .town-actions button').last().getAttribute('aria-pressed'),
-              'true',
-            );
             await clickAt(187, 84);
             await desk.waitFor();
             assert(!(await room.isVisible()));
@@ -196,8 +172,8 @@ const { chromium } = require('playwright-core');
         await map.waitFor();
         assert(await place.evaluate((el) => document.activeElement === el), id);
       }
-      assert.equal(played, 91);
-      console.log(width, played);
+      assert.equal(registered, 91);
+      console.log(width, registered);
       assert.deepEqual(png, []);
       if (width === 1440) {
         const transit = map.locator('select').first(),

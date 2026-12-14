@@ -1,8 +1,11 @@
+import { phoneRecall } from './recall';
 import type { Rooms } from './desks';
 import { ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { nearbyTarget, ribbonWhip } from './gesture';
-import { nextAddress, sceneAt, beachAt } from './idle';
+import { stops } from './scene';
+import { venueSequence } from './venueLife';
+import { nextAddress, beachAt } from './idle';
 import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
@@ -809,14 +812,23 @@ export function cityMap(
   const destinations = Object.keys(lots).filter(site => site !== 'tower');
   const catalog = repertoire();
   const memory = new Map<string, Set<string>>();
+  const recall = phoneRecall(parent.querySelector('header')!);
   const visitorsAt = new Map<string, string>();
+  const turns = new Map<string, number>();
+  const programs = new Map<string, number>();
+  function beginVisit(site: string, id: string) {
+    if (!crowd.has(id)) return;
+    const visit = turns.get(site) ?? 0;
+    programs.set(id, visit);
+    turns.set(site, visit + 1);
+  }
   function visitAt(site: string, id: string) {
     const match = playing.get(site);
     if (match && (match.id === id || match.partner === id))
-      return { age: clock - match.start, duration: activityDuration(site) };
+      return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site) };
     const w = crowd.get(id);
     if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting)))
-      return { age: clock - w.entered, duration: w.pause - w.entered };
+      return { visit: programs.get(id) ?? 0, age: clock - w.entered, duration: w.pause - w.entered };
   }
   // Residents are scenery. They cannot take an agent's match slot or appear in an Office roster.
   const neighbors = Object.entries(lots).filter(([id]) => !activities.includes(id));
@@ -1024,7 +1036,12 @@ export function cityMap(
     const accepted = ctx.world.townVisitors?.(request) ?? request;
     for (const id of crowd.keys())
       if (!accepted.has(id)) {
+        const recalled = ctx.agent(id);
+        if (!ctx.store.replaying && (ctx.store.mock || ctx.store.connection === 'open') &&
+            recalled && !ctx.dismissed.has(id) && (recalled.status === 'working' || recalled.status === 'shell'))
+          recall.show(recalled, quiet.checked);
         releaseVisitor(playing, id);
+        programs.delete(id);
         crowd.delete(id);
         rides.passengers.delete(id);
       }
@@ -1129,6 +1146,7 @@ export function cityMap(
       }
       admitVisitors(sport, x, y, clock, crowd, playing, nextBench);
       const game = playing.get(sport);
+      if (game && game !== match) beginVisit(sport, game.id);
       if (!draw) continue;
       const rest =
         game && game.bench !== undefined && clock - game.start >= 6
@@ -1350,6 +1368,7 @@ export function cityMap(
         if (busy.has(p.destination) || claimed.has(p.destination)) continue;
         claimed.add(p.destination);
         const site = p.destination;
+        beginVisit(site, id);
         p.destination = '';
         p.entered = clock;
         if (!classic && hasExcursion(site)) {
@@ -1641,9 +1660,11 @@ export function cityMap(
       let action: string | undefined;
       if (visit) {
         const cues = catalog.filter(cue => cue[0] === site);
-        action = cues[sceneAt(visit.age, cues.length, visit.duration).index]?.[4];
-        if (site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
-        if (site === 'zoo') {
+        const special = site === 'football' || stops.some(stop => stop === site);
+        const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
+        action = cues[phase.index]?.[4] ?? site;
+        if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
+        if (phase.index < 0 && site === 'zoo') {
           const west = zooTour(visit.age);
           action = west?.index !== undefined ? 'habitat-' + west.index :
             west ? 'boardwalk' : visit.age < 6.2 ? 'photo' : 'feed';
@@ -1754,6 +1775,7 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
+      recall.hide();
       ctx.world.townVisitors?.(new Set());
       visits.set(ctx, {
         classic,

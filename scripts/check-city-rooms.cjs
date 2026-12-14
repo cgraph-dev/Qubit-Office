@@ -30,23 +30,37 @@ const assert = require('node:assert/strict');
       }
       const explore = d.locator('[data-explore]');
       if (await explore.isVisible()) await explore.click();
-      cues += await d.locator('[data-cue]').evaluateAll((els) => {
-        for (const el of els) el.click();
-        return els.length;
-      });
-      await d.locator("[data-offices]").click();
-      await d.locator("canvas.town-native").waitFor();
-      assert(Number(await d.locator("canvas.town-native").getAttribute("data-rooms")) >= 1, id);
+      const stage = d.locator('.town-play canvas[data-activity]');
+      await stage.waitFor();
+      const programs = Number(await stage.getAttribute('data-program'));
+      assert(programs > 0, id);
+      cues += programs;
+      assert.equal(
+        await d
+          .locator('[data-cue],[data-challenge],.town-room-tools .town-actions button, .town-cues button')
+          .count(),
+        0,
+      );
+      const offices = d.locator('[data-offices]');
+      if (
+        ['zoo', 'forest', 'court', 'beach', 'garden', 'dungeon', 'pool', 'farm', 'park', 'marina'].includes(
+          id,
+        )
+      ) {
+        assert(!(await offices.isVisible()), id);
+        assert(!(await d.locator('[data-desks]').isVisible()), id);
+      }
+      if (await offices.isVisible()) {
+        await offices.click();
+        await d.locator('canvas.town-native').waitFor();
+        assert(Number(await d.locator('canvas.town-native').getAttribute('data-rooms')) >= 1, id);
+      }
       await d.locator('[data-city-back]').click();
       assert.deepEqual(errors, [], id + ': ' + errors.join(', '));
     }
-    console.log(ids.length - 1, 'venues', cues, 'activity buttons');
+    console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
     assert.equal(cues, 91);
-    await menu.selectOption('tower');
-    await p.locator('.ui-agent').first().click();
-    const practice = p.locator('.office-practice');
-    await practice.locator('summary').click();
-    for (const i of [0, 0, 0, 1, 0, 1, 0]) await practice.locator('button').nth(i).click();
-    assert.deepEqual(errors, []);
-  } finally { await b.close(); }
+  } finally {
+    await b.close();
+  }
 })();
