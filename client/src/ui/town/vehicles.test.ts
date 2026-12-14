@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { streetTraffic } from './vehicles';
+import { streetTraffic, turnSignal } from './vehicles';
 
 it('orders scheduled and ambient vehicles by depth in both directions without changing route positions', () => {
   const taxi = { x: 1900, y: 757, index: 88, angle: 0.5, model: 0, braking: false };
@@ -10,4 +10,11 @@ it('orders scheduled and ambient vehicles by depth in both directions without ch
   expect(cars).toEqual([taxi, van]);
   const near = { ...bus, y: 780 };
   expect(streetTraffic(cars, [near])).toEqual([van, taxi, near]);
+});
+
+it('flashes for the correct side through a wrap in heading, including when stopped', () => {
+  expect(turnSignal(3, -3, 0.1)).toBe(1);
+  expect(turnSignal(3, -3, 0.6)).toBe(0);
+  expect(turnSignal(-3, 3, 0.9)).toBe(-1);
+  expect(turnSignal(0, 0.1, 0.1)).toBe(0);
 });

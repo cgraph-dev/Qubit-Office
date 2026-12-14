@@ -10,7 +10,7 @@ import { courtyards, birdSeats } from './courtyards';
 import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
 import { headlands, margin, ridgeLife } from './headlands';
-import type { StreetVehicle } from './vehicles';
+import { turnSignal, type StreetVehicle } from './vehicles';
 import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
@@ -582,6 +582,7 @@ export function harbor() {
     tunnel(c, true, t);
     c.restore();
   };
+  const styles = [0, 1, 2, 3, 4, 5, 7, 8, 9];
   function passingCars() {
     const cars: StreetVehicle[] = [];
     for (const [i, fleet] of vehicles.fleets.entries()) {
@@ -590,8 +591,11 @@ export function harbor() {
         const u = Math.floor(car.position);
         const reverse = i === 3 && j % 2 === 1;
         const { x, y, angle } = reverse ? northbound[path.length - 1 - u] : path[u];
+        const ahead = reverse ? northbound[Math.max(0, path.length - 1 - u - 24)]
+          : path[i === 3 ? Math.min(path.length - 1, u + 24) : (u + 24) % path.length];
         cars.push({
-          x: x * 2, y: y * 2, angle, model: (i + j) % 6,
+          x: x * 2, y: y * 2, angle, model: styles[(i + j) % styles.length],
+          distance: car.distance, signal: turnSignal(angle, ahead.angle, vehicles.elapsed),
           index: car.position, braking: car.speed < 23, north: i === 3,
         });
       }

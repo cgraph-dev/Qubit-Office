@@ -1,5 +1,5 @@
 import { lamp } from './lamplight';
-import type { StreetVehicle } from './vehicles';
+import { turnSignal, type StreetVehicle } from './vehicles';
 import { lines, timetable, vehicleAt, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
 import { carSprite } from '../../world/render/props';
@@ -202,7 +202,7 @@ export function roadTransit(
   function fleet(t: number): StreetVehicle[] {
     const vehicles = [];
     for (const line of lines.keys()) {
-      const { count } = timetable(line);
+      const { count, lane } = timetable(line);
       for (let vehicle = 0; vehicle < count; vehicle++) {
         const pose = vehicleAt(line, t, vehicle);
         let kind: Journey['service'] = 'bus';
@@ -212,7 +212,8 @@ export function roadTransit(
             break;
           }
         }
-        vehicles.push({ ...pose, model: models[kind] });
+        const ahead = lane[(pose.index + 24) % lane.length];
+        vehicles.push({ ...pose, model: models[kind], signal: turnSignal(pose.angle, ahead.angle, t) });
       }
     }
     return vehicles;

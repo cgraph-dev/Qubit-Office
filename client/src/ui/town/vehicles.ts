@@ -1,11 +1,18 @@
 import { cityWidth } from './geography';
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
-const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738'];
+const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738', '#599866', '#ff884a', '#303549'];
 const ink = '#162036',
   chrome = '#d6e5f1';
 const bearings = 16;
-const sprites = new Map<number, { sprite: HTMLCanvasElement; hubs: Point[] }>();
+const sprites = new Map<number, { sprite: HTMLCanvasElement; hubs: Point[]; lamps: Point[][] }>();
+
+// Compare actual lane headings across the angle seam. Positive is a right
+// turn in screen coordinates. Flash on the simulation clock, even at rest.
+export function turnSignal(angle: number, ahead: number, seconds: number) {
+  const turn = Math.sin(ahead - angle);
+  return Math.abs(turn) > 0.22 && seconds % 0.8 < 0.4 ? Math.sign(turn) : 0;
+}
 
 // Project longitudinal, transverse and height coordinates separately. A turning
 // vehicle keeps its roof above the tyres even as it crosses a diagonal lane.
@@ -38,18 +45,58 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   function top(x: number, end: number, y: number, far: number, z: number, color: string) {
     poly(color, [p(x, y, z), p(end, y, z), p(end, far, z), p(x, far, z)]);
   }
-  const bus = k === 5,
+  const hubs: Point[] = [];
+  if (k === 8) {
+    // Motorcycle. Keep the tyres vertical and the rider seated through turns.
+    const beam = (a: Point, b: Point, width: number, color: string) => {
+      c.beginPath();
+      c.moveTo(...a);
+      c.lineTo(...b);
+      c.lineCap = 'round';
+      c.lineWidth = width;
+      c.strokeStyle = color;
+      c.stroke();
+    };
+    top(-27, 28, -6, 8, 0, '#10163288');
+    for (const x of [-19, 19]) {
+      const centre = p(x, 0, 9);
+      for (const [radius, color] of [[10, ink], [7, chrome], [5, '#394765']] as const) {
+        c.beginPath();
+        c.ellipse(...centre, Math.max(2, dx * radius), radius * 0.86, theta, 0, Math.PI * 2);
+        c.fillStyle = color;
+        c.fill();
+      }
+      if (dx > 0.45) hubs.push(centre);
+      beam(centre, p(x * 0.66, 0, 22), 4, ink);
+    }
+    beam(p(-22, 0, 18), p(13, 0, 21), 12, ink);
+    beam(p(-21, 0, 19), p(13, 0, 22), 8, paints[k]);
+    beam(p(-6, 0, 20), p(1, 0, 34), 14, '#216478');
+    for (const y of [-7, 7]) {
+      beam(p(-6, y, 20), p(2, y, 9), 6, ink);
+      beam(p(1, y, 34), p(12, y, 26), 5, '#3191a2');
+    }
+    beam(p(0, 0, 40), p(3, 0, 42), 16, chrome);
+    beam(p(6, -5, 42), p(6, 6, 42), 7, ink);
+    beam(p(17, 0, 22), p(17, 0, 24), 6, '#fffbd1');
+    beam(p(-24, 0, 18), p(-24, 0, 20), 5, brake ? '#ff7251' : '#c32244');
+    const lamps = [-6, 6].map(y => [p(-21, y, 19), p(15, y, 23)]);
+    return { sprite, hubs, lamps };
+  }
+  const pickup = k === 7,
+    limo = k === 9,
+    bus = k === 5,
     van = k === 3 || k === 6,
     taxi = k === 0;
   // Use the available lane envelope (14 × 5 half-extents after projection).
   // Keep the smaller parked and service vehicles aligned to their own bays.
-  const a = bus ? 55 : city ? (van ? 52 : k === 4 ? 43 : 49) : van ? 48 : k === 4 ? 33 : 39;
+  const a = bus || limo ? 55 : city ? (van ? 52 : k === 4 ? 43 : 49) : van ? 48 : k === 4 ? 33 : 39;
   const b = city ? (bus || van ? 20 : 19) : bus ? 18 : van ? 17 : 16;
   const body = paints[k];
   const front = step > 0;
   const e = front ? 1 : -1;
   const height = (bus ? 37 : van ? 34 : k === 2 ? 28 : 25) + (city ? 7 : 0);
-  const rear = bus || van ? 2 - a : k === 2 || k === 4 ? 5 - a : 12 - a;
+  const rear = pickup ? -6 : limo ? 7 - a : bus || van ? 2 - a : k === 2 || k === 4 ? 5 - a : 12 - a;
   const nose = bus ? a - 1 : a - 11;
   const roofStart = rear + (van || bus ? 0 : 6);
   const roofEnd = nose - (bus ? 1 : van ? 5 : 10);
@@ -92,6 +139,12 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   }
   side(a - 8, a - 4, 8, 12, '#fff3b7');
   side(4 - a, 8 - a, 8, 13, brake ? '#ff7b55' : '#c32244');
+  const lamps = [-1, 1].map(s => [p(e * (a - 2), s * (b - 3), 13)]);
+  if (pickup) {
+    top(4 - a, rear, 3 - b, b - 3, 14, ink);
+    for (let y = 6 - b; y < b - 4; y += 5) top(6 - a, rear - 2, y, y + 2, 14, '#546676');
+    side(5 - a, rear, 12, 14, chrome);
+  }
   const r = b - 3;
   // The far windscreen remains visible from above when the slope is
   // longer than the projected cabin height.
@@ -124,6 +177,18 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   for (let x = roofStart + 9; x < roofEnd - 3; x += bus ? 13 : 16) {
     poly(ink, [p(x, b, 14), p(x + 2, b, 14), p(x + 2, r, height), p(x, r, height)]);
     side(x - 6, x - 2, 10, 12, chrome);
+  }
+  if (!bus) {
+    const start = van ? 8 : roofStart;
+    for (const x of [start, (start + roofEnd) / 2, roofEnd]) {
+      if ((van || pickup) && x !== start && x !== roofEnd) continue;
+      side(x, x + 1.5, 5, 14, '#17243eaa');
+      if (x !== roofEnd) side(x + 2, x + 7, 10, 12, chrome);
+    }
+    if (limo) {
+      side(roofStart, roofEnd, 15, height - 2, '#141933');
+      side(4 - a, a - 4, 5, 7, chrome);
+    }
   }
   if (bus) {
     side(4 - a, a - 4, 6, 10, '#ffc347');
@@ -163,7 +228,6 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       for (let j = 2; j < 16; j += 3) top(x + j, x + j + 1, -6, 6, height + 1, '#768ba9');
     }
   } else if (k === 4) top(roofStart + 4, roofEnd - 4, -9, 9, height, '#304867');
-  const hubs: Point[] = [];
   for (const x of [11 - a, a - 11]) {
     const [u, v] = p(x, b, 6);
     if (dx > 0.55) hubs.push([u, v]);
@@ -178,10 +242,10 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       c.fill();
     }
   }
-  return { sprite, hubs };
+  return { sprite, hubs, lamps };
 }
 
-export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false) {
+export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false, signal = 0) {
   const step = Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
   const key = (k * 4 + Number(city) * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
   let sprite = sprites.get(key);
@@ -192,6 +256,11 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
   c.save();
   c.scale(Math.cos(angle) < 0 ? -0.25 : 0.25, 0.25);
   c.drawImage(sprite.sprite, -68, -80);
+  if (signal) {
+    const near = signal * Math.cos(angle) > 0;
+    c.fillStyle = '#ffae16';
+    for (const [x, y] of sprite.lamps[Number(near)]) c.fillRect(x - 3, y - 3, 6, 6);
+  }
   c.fillStyle = '#f8feff';
   for (const [x, y] of sprite.hubs)
     c.fillRect(x + Math.cos(phase) * 1.7 - 1, y + Math.sin(phase) * 1.7 - 1, 2, 2);
@@ -212,6 +281,8 @@ export type StreetVehicle = {
   braking: boolean;
   index: number;
   north?: boolean;
+  signal?: number;
+  distance?: number;
 };
 
 export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[]) {
@@ -227,6 +298,6 @@ export function paintVehicle(c: C, v: StreetVehicle) {
   }
   c.translate(v.x, v.y);
   c.scale(2, 2);
-  roadVehicle(c, v.model, v.angle, v.index / 2, v.braking, true);
+  roadVehicle(c, v.model, v.angle, (v.distance ?? v.index) / 2, v.braking, true, v.signal);
   c.restore();
 }

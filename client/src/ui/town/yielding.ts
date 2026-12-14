@@ -66,6 +66,7 @@ export function traffic<T extends Point>(
       lane: j % 2 ? reverse : forward,
       position: (forward.length * j) / count,
       speed: cruise,
+      distance: 0,
       target: cruise,
     }));
   });
@@ -138,12 +139,14 @@ export function traffic<T extends Point>(
     return gap;
   }
 
+  let elapsed = 0;
   function advance(
     dt: number,
     walkers: Pedestrian[],
     transit: readonly Point[] = [],
     forecast?: (seconds: number) => readonly Point[],
   ) {
+    elapsed += dt;
     requests.clear();
     occupied.clear();
     clearing.clear();
@@ -206,6 +209,7 @@ export function traffic<T extends Point>(
       if (i === 1) reserveBend(cars);
       for (const car of cars) {
         car.speed = Math.min(car.target, car.speed + dt * 30);
+        car.distance += dt * car.speed;
         car.position += dt * car.speed;
         if (car.position >= car.lane.length) {
           car.position -= car.lane.length;
@@ -222,7 +226,7 @@ export function traffic<T extends Point>(
     }
     return waiting;
   }
-  return { advance, fleets, phase, served };
+  return { advance, fleets, phase, served, get elapsed() { return elapsed; } };
 }
 
 // Reserve the next few directed steps, including bends. Opposing walkers

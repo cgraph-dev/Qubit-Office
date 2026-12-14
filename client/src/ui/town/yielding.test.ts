@@ -95,3 +95,14 @@ it('keeps the zebra clear behind a queue even before a pedestrian arrives', () =
   sim.advance(0.08, []);
   expect(approach.position).toBeGreaterThan(475);
 });
+
+it('advances wheel distance continuously over a lap and freezes on pause', () => {
+  const sim = traffic([lane], [1], []);
+  const car = sim.fleets[0][0];
+  car.position = 799;
+  sim.advance(0.08, []);
+  sim.advance(0, []);
+  expect(car.position).toBeCloseTo(0.92);
+  expect(car.distance).toBeCloseTo(1.92);
+  expect(sim.elapsed).toBeCloseTo(0.08);
+});
