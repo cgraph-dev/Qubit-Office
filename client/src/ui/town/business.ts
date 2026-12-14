@@ -347,7 +347,7 @@ export function business(
         start: now,
         desk,
         column: seats.get(guest.id),
-        play: journey(seating.home(guest.id, desk), action, seats.has(guest.id)),
+        play: journey(seating.home(guest.id, desk), action, seats.has(guest.id), desk),
       };
     }
     const actor = automatic ? onFloor.find((g) => g.id === automatic?.id) : a;
@@ -364,6 +364,7 @@ export function business(
       if (player.textContent !== status) player.textContent = status;
     }
     const t = motion.checked ? 0 : now;
+    const behindDesk = step && active && active.desk >= 0 && step.y * 16 + 175 <= 106;
     interior(
       c,
       agents.map((a) => (active && a && a.id === actor?.id && !motion.checked ? undefined : a)),
@@ -371,6 +372,7 @@ export function business(
       floor < 0 ? 3 : floor,
       t,
       floor < 0 ? palettes[theme[1]] : undefined,
+      behindDesk && actor ? { desk: active.desk, actor, x: step.x * 16 + 8, y: step.y * 16 + 175, dir: step.dir } : undefined,
     );
     if (!actions.hidden) {
       const guests = unassigned.filter(guest => guest.id !== active?.id && (seats.has(guest.id) || waiting.has(guest.id)));
@@ -378,7 +380,7 @@ export function business(
         c,
         place,
         t,
-        motion.checked ? null : (step ?? null),
+        motion.checked || behindDesk ? null : (step ?? null),
         active?.action,
         actor,
         theme,

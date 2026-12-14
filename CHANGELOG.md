@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Nas pausas, o agente sai da cadeira, contorna a mesa e cruza o corredor até a área de convivência. Na volta, refaz o caminho até a própria cadeira.
 - A recepção deixa de repetir visitantes de outros andares. Administração, reuniões e equipes com mais de três pessoas mantêm salas separadas nas duas vistas. Ao abrir as mesas, a seleção acompanha o visitante escolhido.
 - Duplas de visitantes ociosos na prefeitura discutem a praça diante de um quadro e se dispersam. Há espaço para uma nota local durante a visita ao mapa.
 - A lista da sala acompanha o foco pelo agente quando os visitantes mudam. Se o nome mudar durante o clique ou a tecla de espaço, o botão não abre outra sessão.

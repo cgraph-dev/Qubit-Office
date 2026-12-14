@@ -74,7 +74,17 @@ export function route(start: Point, end: Point): Point[] {
   for (let i = 0; i < pairs.length; i += 2) result.push([pairs[i], pairs[i + 1]]);
   return result;
 }
-export function journey(home: Point, activity: Routine | Point, seated = false) {
+// The desk room sits 160 pixels above the lounge. Use tile coordinates
+// through the seam, with feet anchored at (8,15) within the destination tile.
+export const deskCenters = [86, 192, 298];
+export function deskApproach(desk: number, home: Point): Point[] {
+  const x = deskCenters[desk];
+  const aisle = [42, 153, 342][desk];
+  const tile = (px: number, py: number): Point => [(px - 8) / 16, (py - 175) / 16];
+  return [tile(x, 80), tile(aisle, 80), tile(aisle, 133), tile(home[0]*16 + 8, 133), home];
+}
+
+export function journey(home: Point, activity: Routine | Point, seated = false, desk = -1) {
   const beats: Beat[] =
     typeof activity === 'string'
       ? routines[activity]
@@ -82,27 +92,31 @@ export function journey(home: Point, activity: Routine | Point, seated = false) 
   const steps: Beat[] = [];
   // The chair is solid for pathfinding. Only its owner may rise into
   // the aisle and sit back down across that last tile.
-  const origin: Point = seated ? [home[0], home[1] + 1] : home;
+  const approach = desk >= 0 ? deskApproach(desk, home) : undefined;
+  const origin: Point = approach?.[0] ?? (seated ? [home[0], home[1] + 1] : home);
   if (seated) steps.push({ at: home, pose: 'walk', dir: 'up', duration: 200 });
-  let last = home;
+  let last = approach ? origin : home;
+  function advance(at: Point) {
+    const dx = at[0] - last[0], dy = at[1] - last[1];
+    if (!dx && !dy) return;
+    steps.push({
+      at,
+      pose: 'walk',
+      dir: dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up',
+      duration: Math.hypot(dx, dy) * 170,
+    });
+    last = at;
+  }
+  if (approach) approach.slice(1).forEach(advance);
   function walk(to: Point) {
-    for (const at of route(last, to)) {
-      const dx = at[0] - last[0],
-        dy = at[1] - last[1];
-      steps.push({
-        at,
-        pose: 'walk',
-        dir: dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up',
-        duration: 170,
-      });
-      last = at;
-    }
+    for (const at of route(last, to)) advance(at);
   }
   for (const beat of beats) {
     walk(beat.at);
     steps.push(beat);
   }
   walk(home);
+  if (approach) approach.slice(0, -1).reverse().forEach(advance);
   if (seated) steps.push({ at: origin, pose: 'walk', dir: 'down', duration: 200 });
   return (time: number) => {
     let from = origin;

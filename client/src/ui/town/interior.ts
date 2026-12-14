@@ -1,6 +1,8 @@
+import { deskCenters } from './routes';
+import type { Dir } from '../../art/api';
 import { drawFloor, drawRug, drawWallFace, furnitureSprites, type FurnitureKind, appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
-export const desks = [54, 160, 266];
+export const desks = deskCenters.map(x => x - 32);
 export function interior(
   c: CanvasRenderingContext2D,
   agents: (AgentInfo | undefined)[],
@@ -8,6 +10,7 @@ export function interior(
   layout: number,
   time: number,
   palette?: string[],
+  crossing?: { desk: number; actor: AgentInfo; x: number; y: number; dir: Dir },
 ) {
   const ink = '#24253b',
     gold = '#ffd589',
@@ -79,6 +82,14 @@ export function interior(
         frame: Math.floor(time / poseFrameDuration(pose)),
       });
       c.drawImage(s.canvas, x + 32 - s.ax, 80 - s.ay);
+    }
+    if (crossing?.desk === i) {
+      const guest = crossing.actor;
+      const sprite = characterSprite({
+        appearance: appearanceFromSeed(guest.seed, { look: guest.look, parts: guest.parts, sub: guest.kind === 'sub' }),
+        dir: crossing.dir, pose: 'walk', frame: Math.floor(time / poseFrameDuration('walk')),
+      });
+      c.drawImage(sprite.canvas, Math.round(crossing.x) - sprite.ax, Math.round(crossing.y) - sprite.ay);
     }
     if (layout === 0) fixture('reception_desk', x + 32, 106);
     else if (layout === 2) fixture('cafe_table', x + 32, 104);

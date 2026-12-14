@@ -68,3 +68,27 @@ it('carries the cup from the coffee machine and puts it down at the sink', () =>
   expect(sink.at(-1)?.cup).toBe(false);
   expect(steps.at(-1)?.cup).toBe(false);
 });
+
+import { deskCenters } from './routes';
+
+it('walks around every desk to the lounge and returns to the same chair without jumps', () => {
+  for (const [desk, col] of [5, 12, 19].entries()) {
+    const play = journey([col, 0], 'water', false, desk);
+    let last = play(0)!;
+    expect(last.x * 16 + 8).toBe(deskCenters[desk]);
+    expect(last.y * 16 + 175).toBe(80);
+    let drank = false;
+    for (let t = 25; t <= 30000; t += 25) {
+      const step = play(t);
+      if (!step) break;
+      if (step.pose === 'drink') drank = true;
+      expect(Math.hypot(step.x - last.x, step.y - last.y)).toBeLessThan(0.16);
+      const y = step.y * 16 + 175;
+      if (y > 81 && y < 112) expect(Math.abs(step.x * 16 + 8 - deskCenters[desk])).toBeGreaterThan(32);
+      last = step;
+    }
+    expect(drank).toBe(true);
+    expect(Math.abs(last.x * 16 + 8 - deskCenters[desk])).toBeLessThan(3);
+    expect(last.y * 16 + 175).toBe(80);
+  }
+});
