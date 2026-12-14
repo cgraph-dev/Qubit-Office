@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { approachTime, hasExcursion, staysOutside } from './excursions';
-import { gateQueue } from './gateQueue';
+import { gateQueue, stairPose, thresholdSeconds } from './gateQueue';
 import { lots, directions } from './harbor';
 import { queueEntrances } from './yielding';
 
@@ -57,4 +57,19 @@ it('preserves independent gates and leaves shared activities to the match schedu
   const gates = gateQueue([a, b, c], 0, false, false, ['court'], busy);
   expect([...gates.values()]).toEqual([a, b]);
   expect([...busy]).toEqual(['hotel', 'airport']);
+});
+
+it('reserves the threshold while feet cross the steps and releases it on interruption', () => {
+  const entrant = visitor('cafe');
+  const leaving = { ...visitor(''), inside: 'cafe', entered: 1, pause: 8, exitAt: 10 };
+  const approaching = { ...visitor(''), inside: 'cafe', entered: 10, pause: 30 };
+  const turn = (people: ReturnType<typeof visitor>[], now: number) =>
+    gateQueue(people, now, false, false, [], new Set()).get('cafe');
+  expect(turn([entrant, approaching], 10.1)).toBeUndefined();
+  expect(turn([entrant, approaching], 10 + thresholdSeconds + 0.01)).toBe(entrant);
+  expect(turn([entrant, leaving], 10.2)).toBe(leaving);
+  expect(turn([entrant], 10.21)).toBe(entrant);
+  expect([0, 1, 2, 3].map(i => stairPose(i / 3).rise)).toEqual([0, 2, 4, 6]);
+  expect(stairPose(1).alpha).toBe(0);
+  expect(stairPose(0).alpha).toBe(1);
 });

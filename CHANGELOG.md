@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Nas entradas recuadas, o agente só começa a descer a escada quando a passagem está livre. A porta fica reservada durante os passos.
 - Os ajustes do mapa principal permitem pausar os passeios ou manter agentes específicos na sede. As escolhas duram até recarregar a página e ficam separadas na demonstração.
 - Ao voltar ao escritório, o mapa principal deixa os passeios em andamento terminarem e conduz os visitantes à sede. Reabrir o mapa durante a volta preserva as pessoas e a câmera.
 - Os visitantes comentam a segunda parada nos pátios e usam objetos próprios de cada lugar. No zoológico, cada recinto tem sua fala e sua atividade. No café, duas pessoas sentadas podem brindar.

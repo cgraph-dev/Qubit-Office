@@ -32,7 +32,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
-import { gateQueue } from './gateQueue';
+import { gateQueue, stairPose, thresholdSeconds } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { actionTiming, conversations, speaker } from './conversation';
@@ -591,7 +591,7 @@ export function cityMap(
           p.exiting = true;
           p.pause = clock + (p.retreat?.duration ?? 0);
         } else if (p.inside && p.coffee) {
-          if (p.pending === 'visit/cafe' && coffeeAge(p.coffee, age) < 23) {
+          if (p.exitAt === undefined && p.pending === 'visit/cafe' && coffeeAge(p.coffee, age) < 23) {
             p.pending = '';
             p.entered = clock - coffeeAge(p.coffee, age);
             p.coffee.reverseAt = undefined;
@@ -727,6 +727,7 @@ export function cityMap(
       outside: '',
       exiting: false,
       inside: '',
+      exitAt: undefined as number | undefined,
       coffee: undefined as CafeTrip | undefined,
       homebound: false,
       entered: 0,
@@ -1436,7 +1437,9 @@ export function cityMap(
       }
       const door = p.inside;
       if (!door || p.route.length) continue;
-      const dt = Math.min(clock - p.entered, p.pause - clock);
+      const dt = !classic && approachTime(door)
+        ? p.exitAt !== undefined ? 0 : clock - p.entered
+        : Math.min(clock - p.entered, p.pause - clock);
       const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
@@ -1564,13 +1567,17 @@ export function cityMap(
       }
       if (p.inside && clock >= p.pause && !classic && approachTime(p.inside)) {
         if (gates.get(p.inside) !== p) continue;
-        p.outside = p.inside;
-        p.homebound = !!p.coffee && !p.coffee.delivery && !p.pending;
-        p.coffee = undefined;
-        p.inside = '';
-        p.exiting = true;
-        p.entered = clock;
-        p.pause = clock + approachTime(p.outside);
+        p.exitAt ??= clock;
+        if (clock - p.exitAt >= thresholdSeconds) {
+          p.outside = p.inside;
+          p.homebound = !!p.coffee && !p.coffee.delivery && !p.pending;
+          p.coffee = undefined;
+          p.inside = '';
+          p.exiting = true;
+          p.entered = p.exitAt + thresholdSeconds;
+          p.exitAt = undefined;
+          p.pause = p.entered + approachTime(p.outside);
+        }
       }
       if (p.retreat && !p.exiting && clock >= p.pause) {
         p.entered = p.pause - p.retreat.resumeAge;
@@ -1596,14 +1603,18 @@ export function cityMap(
       const outing = localPosition(p);
       const doorstep = p.inside && !classic ? approach(p.inside, 0, true) : undefined;
       let entry = 0;
-      if (p.inside && clock < p.pause) {
+      if (p.inside && (clock < p.pause || p.exitAt !== undefined)) {
         const encounter = encounters.get(id);
         if (encounter && encounter.demo === demoEnabled() && idle.has(id) && !p.pending &&
             (p.inside === 'cave' || p.inside === 'dungeon') && !quiet.checked && !ctx.store.replaying) {
           inventory?.visit(encounter, p.inside === 'cave', arenaTime(clock - p.entered));
         }
-        entry = Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
-        p.dir = clock - p.entered < 0.5 ? 'up' : 'down';
+        entry = doorstep
+          ? p.exitAt === undefined
+            ? Math.min(1, (clock - p.entered) / thresholdSeconds)
+            : Math.max(0, 1 - (clock - p.exitAt) / thresholdSeconds)
+          : Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
+        p.dir = doorstep ? (p.exitAt === undefined ? 'up' : 'down') : clock - p.entered < 0.5 ? 'up' : 'down';
         foreground(p.y);
         if (draw && entry < 1) {
           c.save();
@@ -1634,6 +1645,7 @@ export function cityMap(
       }
       if (
         p !== me &&
+        !p.inside &&
         !(idle.has(id) && returning(id)) &&
         !trip &&
         !p.pending &&
@@ -1732,20 +1744,22 @@ export function cityMap(
       const react = id === gesture?.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
       const delivery = parcels?.step(id) ?? -1;
       const carrying = delivery === 1 ? 'box' : delivery === 2 ? 'papers' : undefined;
+      const stairs = doorstep && !quiet.checked ? stairPose(entry) : undefined;
+      const opacity = stairs?.alpha ?? 1 - entry;
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: carrying ?? outing?.held,
         dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
         seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: swing || react ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-        frame: Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
+        frame: stairs?.frame ?? Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
           : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' ? 19 : 0)),
-        y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? doorstep?.y ?? 0) - entry * 10);
+        y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
-      c.globalAlpha = 1 - entry;
+      c.globalAlpha = opacity;
       {
         const size = streetScale;
         c.translate(x, y);
@@ -1837,7 +1851,7 @@ export function cityMap(
           : destination ? tr('Indo para {0}', [destination])
           : p.walk ? tr('Passeando') : '';
         if (!p.inside) describe(id, action, x, head);
-        caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, 1 - entry, chatting ? spot.side : 0);
+        caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, opacity, chatting ? spot.side : 0);
       }
       if (a && phase === 'waiting') activeFeet.set(id, { x, y });
       if (a && !p.inside && !trip) visible.set(id,{x,y});
@@ -1853,7 +1867,7 @@ export function cityMap(
     for (const [id, w] of crowd) {
       if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) visitorsAt.set(w.outside, id);
       if (w.outside) outside.set(w.outside, idle.get(id)!.name);
-      if (!w.inside || clock - w.entered < 0.4) continue;
+      if (!w.inside || w.exitAt !== undefined || clock - w.entered < thresholdSeconds) continue;
       const group = occupants.get(w.inside);
       if (group) group.push(id);
       else occupants.set(w.inside, [id]);
@@ -1995,7 +2009,7 @@ export function cityMap(
       if (match?.id) ids.add(match.id);
       if (match?.partner) ids.add(match.partner);
       for (const [id, w] of crowd)
-        if (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
+        if ((w.inside === site && w.exitAt === undefined && clock - w.entered >= thresholdSeconds) || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
       return ids;
     },
     dispose: () => {

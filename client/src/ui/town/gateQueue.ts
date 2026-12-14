@@ -1,10 +1,27 @@
 import { approachTime } from './excursions';
 
+export const thresholdSeconds = 0.4;
+
+// The facade has three risers, each two vertical sprite pixels high.
+// Reverse the same footfall sequence when stepping out onto the pavement.
+export function stairPose(progress: number) {
+  const phase = Math.max(0, Math.min(1, progress)) * 3;
+  const tread = Math.floor(phase);
+  const step = Math.min(1, (phase - tread) * 2);
+  return {
+    rise: 2 * (tread + step),
+    frame: Math.floor(phase * 2) % 4,
+    alpha: Math.min(1, 3 - phase),
+  };
+}
+
 type Visitor = {
   destination: string;
   route: number[];
   outside: string;
   inside: string;
+  entered?: number;
+  exitAt?: number;
   pause: number;
   leaveAt: number;
 };
@@ -22,7 +39,17 @@ export function gateQueue<T extends Visitor>(
   full?: string,
 ) {
   const turns = new Map<string, T>();
-  for (const p of visitors) if (p.outside) busy.add(p.outside);
+  for (const p of visitors) {
+    if (p.outside) busy.add(p.outside);
+    if (!classic && p.inside && approachTime(p.inside)) {
+      if (p.exitAt !== undefined) {
+        turns.set(p.inside, p);
+        busy.add(p.inside);
+      } else if (p.entered !== undefined && clock - p.entered < thresholdSeconds) {
+        busy.add(p.inside);
+      }
+    }
+  }
   for (const p of visitors) {
     if (p.route.length || (!quiet && p.leaveAt > clock)) continue;
     const departure = !classic && p.inside && clock >= p.pause && approachTime(p.inside);
