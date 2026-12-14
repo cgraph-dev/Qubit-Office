@@ -1,3 +1,5 @@
+import { trailAt } from './fantasyRoute';
+import { paintTrail } from './fantasy';
 import { councilNote } from './councilNote';
 import { bindAgentButton } from './agentButton';
 import { stopLine } from './yardBreak';
@@ -152,6 +154,7 @@ function openHarbor(ctx: UiContext) {
       : undefined;
     const others = here.filter((b) => b.id !== agentId);
     const time = check.checked ? 0 : now / 1000;
+    const trail = trailAt(venue, cue?.[4], live?.visit ?? Math.floor(clock / duration), phase.elapsed, duration, check.checked, !!others.length);
     const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
     const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
     const football = venue === 'football';
@@ -165,7 +168,7 @@ function openHarbor(ctx: UiContext) {
     const selectedGuest = coffee.find(g => g.agent.id === agentId);
     const text = [a?.name ?? tr('Visitante local'),score, habitatLabel,
       board ? tr('Reunião na prefeitura') + ' · ' + board.cast.map(g => g.name).join(' + ') :
-      selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : gallery ? galleryTitle(gallery) : cue?.[5], fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
+      selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : trail?.title ?? (gallery ? galleryTitle(gallery) : cue?.[5]), fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
     open.hidden = !a;
     const action = a ? tr('Abrir agente') + ' · ' + a.name : tr('Abrir agente');
@@ -222,6 +225,11 @@ function openHarbor(ctx: UiContext) {
         chat.add(caption, gallery.x, gallery.y - 28, talking, false, alpha);
         chat.paint();
       }
+    } else if (trail) {
+      battle.hide();
+      insight.hidden = true;
+      paintTrail(canvas!, trail, time, a, others[0], cityAmbient(ctx.prefs.daylight).night, mark);
+      bubble(phase.elapsed, trail.title, cue?.[4]);
     } else if (cue) {
       const dt = board?.elapsed ?? phase.elapsed;
       const script = board ? 'council' : cue[4];
