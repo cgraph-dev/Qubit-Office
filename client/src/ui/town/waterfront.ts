@@ -1,3 +1,5 @@
+import { buoys, gull, marker } from './seaLife';
+import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
 import { dockCart } from './localVisits';
 import { dispatchAt } from './dispatch';
@@ -438,142 +440,13 @@ export function sea(c: C, t: number) {
     bayLife(c, t);
     crossing(c, t);
     quayLife(c, t);
-    // Keep the entire silhouette clear of the boardwalks, even at peak bob.
-    for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
-      ['tug', 173, 95, 884, 0.091, 1, 1.18, '#bd3738'],
-      ['sloop', 920, 294, 941, 0.062, 0, 1.38, '#f4b655'],
-      ['ferry', 1212, 388, 882, 0.073, 2, 1.39, '#218b96'],
-      ['tug', 596, 102, 749, 0.102, 0.6, 0.96, '#e95839'],
-      ['sloop', 604, 94, 795, 0.077, 3.8, 0.96, '#135b79'],
-      ['ferry', 1472, 69, 730, 0.083, -1, 1.14, '#218b96'],
-      ['launch', 1425, 116, 780, 0.24, 1.8, 1.03, '#f1882b'],
-      ['sloop', 1130, 100, 787, 0.095, 0.2, 0.68, '#a5364b'],
-    ] as const) {
-      const angle = t * rate + phase;
-      const x = cx + travel * Math.sin(angle);
-      if ((x + 80) * view.a + view.e < 0 || (x - 80) * view.a + view.e > c.canvas.width) continue;
-      const speed = Math.abs(Math.cos(angle));
-      const swell = Math.sin(t * 2.4 + phase);
-      c.save();
-      c.translate(x, y + swell * 1.2);
-      c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
-      // Scattered foam recedes toward the stern as each vessel slows to turn.
-      const trail = kind === 'launch' ? 45 : kind === 'sloop' ? 23 : 32;
-      for (let j = 0; j < 14; j++) {
-        const age = (t * 0.96 + j / 14) % 1;
-        const u = -17 - trail * speed * age;
-        c.globalAlpha = speed * (1 - age);
-        for (const d of [-1, 1]) {
-          const v = 7 + d * (2 + 6 * age) + Math.sin(j * 3 + t * 5);
-          r(u, v, 6, 1.6, '#77dedb');
-          r(u, v, 3, 0.8, '#fffefa');
-        }
-        if (kind !== 'sloop') r(u - 6, 7 + Math.sin(j * 2 + t * 7), 5, 1.4, '#aef6ef');
-      }
-      c.globalAlpha = 1;
-      r(-21, 7, 42, 4, '#07375888');
-      for (let j = 0; j < 9; j++)
-        r(-20 + j * 4.5, 11 + Math.sin(j * 2 + t * 4), 4, 1, j % 3 ? '#d5fffa77' : '#19416699');
-      c.rotate(swell*(kind === 'launch' ? .06 : .025));
-      // Raked bow, painted strake and dark keel.
-      for (let j = 0; j < 10; j++) {
-        const u = -24 + Math.floor(j / 2);
-        const w = 51 - Math.floor(j * 1.2) - Math.floor(j / 2);
-        r(u, j, w, 1.1, ink);
-        if (j < 8) r(u + 1, j, w - 2, 1.1, j < 2 ? pale : j === 6 ? sun : paint);
-      }
-      r(-24, -2, 51, 2, ink);
-      r(-23, -2, 48, 1, '#e59b56');
-      r(18, 7, 6 * speed, 1, '#cefbff');
-      r(20, 5 + swell, 3 * speed, 1, '#fff');
-      const cabin = (x: number, y: number, bays: number) => {
-        const width = 4 + bays * 5;
-        r(x, y, width, 9, ink);
-        r(x + 1, y + 1, width - 2, 8, pale);
-        r(x - 1, y - 1, width + 2, 2, ink);
-        r(x, y - 1, width, 1, '#ffffff');
-        for (let i = 0; i < bays; i++) {
-          r(x + 3 + i * 5, y + 2, 3, 5, '#183d60');
-          r(x + 3 + i * 5, y + 3, 3, 2, '#60c7dd');
-          r(x + 3 + i * 5, y + 3, 1, 3, Math.sin(t*2-i)>.75?pale:'#96edf4');
-        }
-      };
-      if (kind === 'sloop') {
-        r(-2, -33, 2, 31, ink);
-        r(-16, -5, 33, 2, '#874431');
-        for (let j = 0; j < 25; j++) {
-          const w = Math.round(j * 0.74 + Math.sin(j / 8) * (2 + swell));
-          r(1, -30 + j, w + 1, 1.1, '#fff9df');
-          r(w, -30 + j, 2, 1.1, '#f5bd77');
-          r(-4 - w * 0.8, -30 + j, w * 0.8 + 1, 1.1, j % 10 < 4 ? paint : '#a9e3eb');
-        }
-        for (let j = 0; j < 8; j++) r(-3 - j, -33 + Math.sin(t * 5 - j * 0.6), 1.1, 4 - j * 0.4, sun);
-      } else if (kind === 'launch') {
-        r(-27, -3, 5, 10, ink);
-        r(-26, -2, 3, 2, '#b9c9d6');
-        r(-13, -5, 11, 3, '#d26c34');
-        r(-7, -11, 5, 5, '#f6bc80');
-        r(-8, -12, 8, 2, ink);
-        for (let j = 0; j < 7; j++) {
-          r(1 + j, -9 + j, 4, 1, ink);
-          r(1 + j, -9 + j, 2, 1, '#80e5ee');
-        }
-        r(5, -4, 18, 2, pale);
-      } else {
-        const tug = kind === 'tug';
-        cabin(tug ? -7 : -19, -11, tug ? 4 : 7);
-        if (tug) {
-          r(-18, -18, 7, 16, ink);
-          r(-17, -15, 5, 10, paint);
-          r(-19, -19, 9, 3, ink);
-          for (const u of [-15, 0, 14]) {
-            r(u, -1, 6, 7, ink);
-            r(u + 2, 1, 2, 3, paint);
-          }
-          r(1, -19, 2, 7, ink);
-          r(-2, -18, 8, 2, pale);
-          r(1, -22, 2, 3, sun);
-        } else {
-          cabin(-8, -20, 3);
-          r(-1, -26, 2, 6, ink);
-          r(-5, -26, 10, 2, pale);
-          r(-16, -19, 5, 7, '#c53f32');
-          r(-17, -20, 7, 2, ink);
-          for (let j = 0; j < 7; j++) r(-17 + j * 5, 3, 2, 2, ink);
-        }
-      }
-      // Bow pulpit, navigation lamp and brass rubbing strake.
-      for (let i=15;i<26;i+=4) r(i,-5,1,4,ink);
-      r(15,-6,9,1,ink);
-      r(15,-5,9,.7,pale);
-      r(23,-7,2,2, Math.sin(t*3+phase)>.4 ? '#bfffc5' : '#2c986b');
-      if (kind === 'ferry' || kind === 'tug') {
-        const u = kind==='tug' ? -15 : -14;
-        for(let i=0;i<5;i++){
-          const f=(t*.6+i*.2)%1;
-          c.globalAlpha = (1-f)*.5;
-          r(u-f*14,-22-f*9+Math.sin(i+t),3+f*3,3+f*2,'#edffff');
-        }
-        c.globalAlpha=1;
-      }
-      c.restore();
-    }
+    harborFleet(c, t);
     for (let j = 0; j < 7; j++) {
       const x = 359 + ((j * 101 + t * 13) % 540),
         y = 737 + Math.sin(t + j) * 8;
-      for (const side of [-1, 1])
-        for (let i = 0; i < 6; i++)
-          r(x + side * i, y - Math.sin(i * 0.48) * 2 + i * Math.sin(t * 5 + j) * 0.58, 1.4, 1.8, pale);
-      r(x, y, 3, 1, sun);
+      gull(c,x,y,t*6+j,.78);
     }
-    for (const x of [440, 993, 1268, 1560, 2228]) {
-      const y = 764 + 2 * Math.sin(t * 2 + x);
-      r(x - 7, y + 3, 14, 2, '#8de1e0');
-      r(x - 4, y - 4, 8, 7, ink);
-      r(x - 3, y - 4, 6, 6, '#db4547');
-      r(x - 2, y - 7, 4, 4, pale);
-      r(x - 1, y - 10, 2, 3, sun);
-    }
+    for (const [x,y] of buoys) marker(c,x,y,t);
   }
   for (let i = 0; i < 15; i++) {
     const x = 532 + Math.cos(i * 2.1) * 12,

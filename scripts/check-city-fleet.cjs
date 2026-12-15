@@ -1,0 +1,91 @@
+const { chromium } = require('playwright-core');
+const { buildSync } = require('esbuild');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    const p = await b.newPage();
+    const code = buildSync({
+      stdin: {
+        resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
+        contents: `
+ import {shoreline,boardwalks} from './geography';
+ import {sailings,outline,sailingAt,model,vessel,paradeDisplay} from './harborFleet';
+ import {buoys} from './seaLife';
+ import {roadVehicle} from './vehicles';
+ import {railCar} from './rollingStock';
+ window.audit=()=>{
+ const canvas=document.createElement('canvas');
+ canvas.width=960;canvas.height=18*100;
+ document.body.append(canvas);
+ const c=canvas.getContext('2d',{willReadFrequently:true});
+ const land=new Path2D(shoreline);
+ const dock=new Path2D();
+ for(const [x,y,a,b] of boardwalks) dock.rect(Math.min(x,a)-6,Math.min(y,b)-6,Math.abs(x-a)+12,Math.abs(y-b)+12);
+ for(const [x,y] of buoys) {
+   dock.moveTo(x+10,y);
+   dock.arc(x,y,10,0,Math.PI*2);
+ }
+ const hits=new Set();
+ let frames=0;
+ for(const [i,r] of sailings.entries()){
+   let prev=sailingAt(r,0);
+   for(let j=1;j<=1440;j++){
+     const now=sailingAt(r,j*Math.PI/720/r[4]),at=model(now.angle);
+     if(Math.cos(now.angle-prev.angle)<.98||Math.hypot(now.x-prev.x,now.y-prev.y)>2) hits.add('jump '+i);
+     for(const [u,v] of outline){
+       const [a,b]=at(u,v);
+       for(const bob of [-1,1]){
+         const x=now.x+a*r[6], y=now.y+b*r[6]+bob;
+         if(c.isPointInPath(land,x,y)||c.isPointInPath(dock,x,y)) hits.add('grounding '+i);
+       }
+     }
+     prev=now;
+     frames++;
+   }
+ }
+ const missing=[];
+ for(let row=0; row<18;row++) for(let col=0;col<8;col++){
+   const x=col*120,y=row*100,angle=col*Math.PI/4;
+   c.save();c.translate(x+60,y+62);
+   if(row<11){ c.scale(2.5,2.5);roadVehicle(c,row,angle,1,false,true); }
+   else if(row===11){ c.scale(2.5,2.5);c.translate(-25,-111);paradeDisplay(c,angle/.34); }
+   else if(row<16){c.scale(1.7,1.7);vessel(c,sailings[[0,1,2,6][row-12]],angle,1);}
+   else {
+     const samples=Array.from({length:35},(_,i)=>({x:(i-17)*Math.cos(angle),y:(i-17)*Math.sin(angle),angle}));
+     c.scale(2,2);railCar(c,samples,17,0,row===16,false,2);
+   }
+   c.restore();
+   const rgba=c.getImageData(x,y,120,100).data;
+   // A bare train roof still has plenty of pixels. Check the passenger
+   // stripe itself in every oblique and side view.
+   if(row>=16 && col%4!==2) {
+     const [r,g,b] = row===16 ? [20,155,153] : [53,109,192];
+     if(!rgba.some((v,i)=>i%4===0 && v===r && rgba[i+1]===g && rgba[i+2]===b))
+       missing.push(['stripe',row,col]);
+   }
+   let pixels=0;
+   for(let j=3;j<rgba.length;j+=4) if(rgba[j])pixels++;
+   if(pixels<280)missing.push([row,col,pixels]);
+ }
+ c.globalCompositeOperation='destination-over';
+ c.fillStyle='#267795';c.fillRect(0,1200,960,400);
+ c.fillStyle='#56586b';c.fillRect(0,0,960,1800);
+ return {frames, hits:[...hits], missing};
+ };`,
+      },
+      bundle: true,
+      write: false,
+    });
+    await p.addScriptTag({ content: code.outputFiles[0].text });
+    const result = await p.evaluate(() => window.audit());
+    if (process.env.CITY_SHEET)
+      await p.locator('canvas').screenshot({ path: process.env.CITY_SHEET + '-fleet.png' });
+    console.log(result);
+    assert.deepEqual(result.hits, []);
+    assert.deepEqual(result.missing, []);
+  } finally {
+    await b.close();
+  }
+})();

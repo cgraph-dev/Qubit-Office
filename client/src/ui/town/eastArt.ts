@@ -1,3 +1,4 @@
+import { paradeDisplay } from './harborFleet';
 import { standApproaches } from './flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
@@ -1129,12 +1130,7 @@ function motion(c: C, id: string, t: number, night: number) {
       c.arc(132, 98, radius, 0, Math.PI * 2);
       c.fill();
     }
-    panel(11, 109, 30, 8, '#303341');
-    for (let k = 0; k < 5; k++) panel(13 + 5.5*k, 111, 4, 4, '#93896d');
-    panel(10, 104, 32, 6, '#75805a');
-    panel(16, 98, 16, 7, '#89935f');
-    box(19, 97, 8, 2, '#c2c993');
-    box(12, 105, 27, 1, '#c1cb8b');
+    paradeDisplay(c, t);
     for (let k = 0; k < 3; k++) {
       const x = 44 + k * 5 + 2*Math.sin(t * .9);
       c.save();

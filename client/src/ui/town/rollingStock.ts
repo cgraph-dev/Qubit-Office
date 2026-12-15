@@ -39,8 +39,9 @@ export function railCar(
     c.closePath();
     c.fill();
   }
+  const near = dx < 0 ? -5 : 5;
   function side(x: number, X: number, z: number, Z: number, color: string) {
-    face(color, p(x, 5, z), p(X, 5, z), p(X, 5, Z), p(x, 5, Z));
+    face(color, p(x, near, z), p(X, near, z), p(X, near, Z), p(x, near, Z));
   }
   function roof(x: number, X: number, y: number, Y: number, color: string) {
     face(color, p(x, y, 10), p(X, y, 10), p(X, Y, 10), p(x, Y, 10));
@@ -58,9 +59,9 @@ export function railCar(
   }
   for (const [seat, x] of [-13, -8, -2, 3].entries()) {
     if (!(seats & (1 << seat))) continue;
-    side(x, x+2, 5, 6, '#2d3450');
-    side(x, x+1.6, 6, 7.6, '#ffca95');
-    side(x, x+1.8, 7.6, 8.3, ink);
+    side(x, x + 2, 5, 6, '#2d3450');
+    side(x, x + 1.6, 6, 7.6, '#ffca95');
+    side(x, x + 1.8, 7.6, 8.3, ink);
   }
   for (const x of [-5, 7]) {
     if (stopped) {
@@ -72,9 +73,26 @@ export function railCar(
     side(x, x + 2, 1.5, 9.3, '#526686');
     side(x + 0.4, x + 1.6, 5, 8, '#ceeff6');
   }
-  // Trailing end becomes visible as the viaduct turns north.
-  face(ink, p(-16, -5, 1), p(-16, 5, 1), p(-16, 5, 10), p(-16, -5, 10));
-  face(stripe, p(-16, -4, 2), p(-16, 4, 2), p(-16, 4, 6), p(-16, -4, 6));
+  // The end nearest the viewer depends on the track, not the timetable.
+  // Show headlamps only when that end is also the leading cab.
+  const facing = dy > 0 ? 1 : -1;
+  const cab = car === 0 ? direction : car === (express ? 4 : 1) ? -direction : 0;
+  function end(y: number, Y: number, z: number, Z: number, color: string) {
+    const x = facing * 16;
+    face(color, p(x, y, z), p(x, Y, z), p(x, Y, Z), p(x, y, Z));
+  }
+  end(-5, 5, 0, 10, ink);
+  end(-4.5, 4.5, 1.5, 9.5, silver);
+  end(-4.5, 4.5, 2, 4, stripe);
+  if (facing === cab) {
+    end(-4, 4, 4.5, 9, ink);
+    end(-3.5, 3.5, 5.5, 8.5, '#4882a5');
+    end(-3, -2, 5.5, 8.5, '#b9edff');
+    for (const y of [-4, 2.5]) end(y, y + 1.5, 2.5, 4, car === 0 ? '#fff5b4' : '#ed394b');
+  } else {
+    end(-2.5, 2.5, 1, 9, ink);
+    end(-1.6, 1.6, 2, 8, '#465774');
+  }
   roof(-16, 16, -5, 5, ink);
   roof(-15.5, 15.5, -4.6, 4.6, silver);
   roof(-15, 15, -4, -3, '#f8fffc');
@@ -86,11 +104,11 @@ export function railCar(
   }
   if (!express && car === 0) {
     // Folded roof collector on the short city tram.
-    face(ink, p(-3,0,10), p(2,0,13), p(-3,0,16), p(-1,0,16), p(4,0,13), p(-1,0,10));
-    face(ink, p(-6,-1,16), p(1,-1,16), p(1,1,16), p(-6,1,16));
+    face(ink, p(-3, 0, 10), p(2, 0, 13), p(-3, 0, 16), p(-1, 0, 16), p(4, 0, 13), p(-1, 0, 10));
+    face(ink, p(-6, -1, 16), p(1, -1, 16), p(1, 1, 16), p(-6, 1, 16));
   }
-  if (car === 0 || car === (express ? 4 : 1)) {
-    const d = car === 0 ? direction : -direction;
+  if (cab) {
+    const d = cab;
     roof(d * 12, d * 16, -4, 4, '#263957');
     roof(d * 13, d * 14, -3, 2, '#83bdde');
     for (const y of [-4, 3]) roof(d * 15, d * 16, y, y + 1.5, car === 0 ? '#fffaac' : '#ff5142');

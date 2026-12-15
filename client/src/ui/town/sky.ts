@@ -1,3 +1,4 @@
+import { gull } from './seaLife';
 import { fly } from './flight';
 import { ghostOffset } from './effects';
 export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: number, size = 1) {
@@ -63,33 +64,7 @@ export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly nu
   for (let i = 0; i < 8; i++) {
     const x = ((t * 38 + i * 121) % (width+40)) - 20,
       y = 800 + Math.sin(i * 15 + t) * 9;
-    const beat = t*6+i, lift = Math.sin(beat)*6;
-    c.save();
-    c.translate(x,y);
-    c.lineJoin = 'round';
-    c.lineWidth = 1;
-    c.strokeStyle = '#223657';
-    for (const d of [-1,1]) {
-      const tip = d * (4+lift);
-      c.fillStyle = d>0 ? '#eaf6ff' : '#9eb6cc';
-      c.beginPath();
-      c.moveTo(-2,1);
-      c.lineTo(-7,tip);
-      c.lineTo(-2,tip*.85);
-      c.lineTo(3,0);
-      c.fill();
-      c.stroke();
-      c.fillStyle='#455879';
-      c.fillRect(-7,tip-1,3,1.8);
-    }
-    c.fillStyle='#fffdf2';
-    c.fillRect(-4,-1,9,3);
-    c.fillRect(3,-3,4,4);
-    c.fillStyle='#253550';
-    c.fillRect(5,-2,1,1);
-    c.fillStyle='#ffae3e';
-    c.fillRect(7,-1,3,1.5);
-    c.restore();
+    gull(c,x,y,t*6+i);
   }
   fly(c, t, airport, width);
 }
