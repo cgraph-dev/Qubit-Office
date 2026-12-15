@@ -120,6 +120,8 @@ function trip(path: Point[], run: number, call: 'motor' | 'hydrant' | 'cargo') {
 }
 // Stage the engine beyond each zebra crossing. Allow a full body length
 // between the firefighter and the truck's turnaround at the end of the call.
+// Pull off the avenue, clear of the northbound turn and the prison crossing.
+export const motorShoulder = { x: 1168, y: 578 };
 const motor = trip([...drives.fire, [1165, 605]], 10, 'motor');
 const hydrant = trip([...drives.fire, [1078, 605]], 14, 'hydrant');
 const cargo = trip(drives.depot, 5, 'cargo');
@@ -176,7 +178,7 @@ export function fireControl(random = Math.random) {
       sampled = Math.floor(t);
       const near = (x: number) => (p: Position) =>
         Math.abs(p.x / 2 - x) < 55 && Math.abs(p.y / 2 - 605) < 35;
-      if (random() < (vehicles.some(near(1139)) ? 0.06 : 0.012)) report('motor');
+      if (random() < (vehicles.some(near(motorShoulder.x)) ? 0.06 : 0.012)) report('motor');
       if (random() < (walkers.some(near(1052)) ? 0.06 : 0.012)) report('hydrant');
     }
     if (!active && pending.size) {
@@ -236,7 +238,7 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   if (stop < -route.run || stop > dwell) return;
   const [x, y] = route.path[route.path.length - 1];
   c.save();
-  c.translate(x - 26, y - (leak ? 15 : 9));
+  c.translate(leak ? x - 26 : motorShoulder.x, leak ? y - 15 : motorShoulder.y);
   c.globalAlpha = clamp(Math.min(stop + route.run, dwell - stop));
   if (leak) {
     // The fountain dwindles as the crew closes the valve. Keep the service
@@ -255,7 +257,7 @@ function response(c: C, t: number, stop: number, leak: boolean) {
     return;
   }
   // Fade the recovered car at the curb before the next crosswalk.
-  c.translate(-5 * Math.max(0, stop - 4) ** 2, 0);
+  // Stay parked through the fade so the car never slides into the turn.
   roadVehicle(c, 2, Math.PI, 0, true);
   const heat = 1 - clamp((stop - 1) / 3);
   for (let i = 0; i < 7; i++) {
@@ -271,7 +273,7 @@ function response(c: C, t: number, stop: number, leak: boolean) {
       for (let i = 0; i < 12; i++) {
         const u = ((i + t * 8) % 12) / 12;
         c.fillStyle = i % 2 ? '#a1ebff' : '#e4faff';
-        c.fillRect(13 - u * 19, -6 - 7 * Math.sin(Math.PI * u), 1.6, 1);
+        c.fillRect(x - motorShoulder.x - 3 * u, (y - motorShoulder.y) * (1 - u) - 6 - 7 * Math.sin(Math.PI * u), 1.6, 1);
       }
   }
   c.restore();

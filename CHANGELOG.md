@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O carro em pane fica no acostamento durante o resgate, fora da curva do ônibus.
 - Ônibus urbanos compartilham quatro assentos, mostram passageiros nas janelas e indicam linha, próxima parada e lotação de perto.
 - Na curva cívica, carros cedem a vez quando um ônibus bloqueia a saída. A outra via continua livre.
 - Basquete, futebol e vôlei de praia alternam jogadas, com fintas, defesas, saltos e efeitos no contato com a bola.

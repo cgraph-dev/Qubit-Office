@@ -1,7 +1,8 @@
 import { bays, parkedDepth, serviceLots } from './serviceDoors';
 import { groundPitch } from './projection';
 import { it, expect } from 'vitest';
-import { dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
+import { lines, timetable } from './journeys';
+import { motorShoulder, dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
 
 it('opens each shutter, drives continuously, stays to work and returns before closing', () => {
   for (const site of ['fire', 'depot'] as const) {
@@ -112,4 +113,12 @@ it('holds the engine short of occupied stripes, then resumes without jumping', (
   expect(held.x - resumed.x).toBeGreaterThan(0);
   expect(held.x - resumed.x).toBeLessThan(2);
   expect(fire.advance(49, [], [])).toBeNull();
+});
+
+it('keeps the stalled car out of scheduled bus turns for the entire call', () => {
+  for (const line of lines.keys()) {
+    const gap = timetable(line).lane.reduce((min, p) =>
+      Math.min(min, Math.hypot(p.x - motorShoulder.x, p.y - motorShoulder.y)), Infinity);
+    expect(gap).toBeGreaterThan(20);
+  }
 });
