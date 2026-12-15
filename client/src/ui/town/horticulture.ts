@@ -67,6 +67,17 @@ function meadowPattern() {
       r(a, b, 1, 1, '#f99945');
     }
   }
+  // Scattered seed heads and bent blades along the sunlit edges of grass clumps.
+  for (let i = 0; i < 95; i++) {
+    const x = next(size), y = next(size);
+    r(x - 3, y, 8, 2, '#234a4936');
+    for (let j = -1; j <= 1; j++) {
+      const h = 2 + next(3), a = x + j * 2;
+      r(a, y - h + 1, 1, h, '#326939a6');
+      r(a + j, y - h, 1, 2, '#bdde72b3');
+      if (i % 7 === 0) r(a + j, y - h - 1, 1, 2, '#ffdf91');
+    }
+  }
   return g.createPattern(tile, 'repeat')!;
 }
 
@@ -105,6 +116,8 @@ export function bed(c: C, x: number, y: number, w: number, kind = 0) {
     plant(tile.getContext('2d')!, w, kind);
     planters.set(key, tile);
   }
+  c.fillStyle = '#25244138';
+  c.fillRect(x + 2, y - 4, w, 6);
   c.drawImage(tile, x, y - 18);
 }
 
@@ -125,6 +138,14 @@ function plant(c: C, w: number, kind: number) {
     r(x, 12, 3, 5, '#753936');
     r(x, 12, 2, 4, '#db8642');
     r(x, 13, 1, 1, '#fff0a0');
+  }
+  if (kind % 2) {
+    r(4, 13, w - 8, 4, '#244458');
+    r(4, 13, w - 8, 1, '#5cc6bb');
+    for (let j = 5; j < w - 6; j += 5) {
+      r(j, 15, 3, 1, '#419795');
+      r(j + 1, 14, 1, 2, '#ffdf93');
+    }
   }
   const topiary = w >= 48;
   if (topiary) {
@@ -175,6 +196,10 @@ function plant(c: C, w: number, kind: number) {
       r(x + 2, 10, 1, 4, dark);
       r(x + 2, 11, 2, 1, '#6fba46');
       r(x + 1, 13, 2, 1, '#71a347');
+      r(x + 1, 14, 1, 2, dark);
+      r(x - 1, 13, 2, 2, '#469455');
+      r(x - 1, 13, 1, 1, '#c6ee7d');
+      r(x + 2, 15, 2, 1, '#a3cf56');
     }
   }
 }
@@ -457,6 +482,12 @@ export function foliage(base: HTMLCanvasElement, kind: Foliage) {
       c.fillStyle = rose;
       c.fillRect(0, 0, tile.width, 31);
     }
+    const light = c.createRadialGradient(12, 9, 2, 12, 9, 23);
+    light.addColorStop(0, '#fff3a146');
+    light.addColorStop(.52, '#fff3a100');
+    light.addColorStop(1, '#11284173');
+    c.fillStyle = light;
+    c.fillRect(0, 0, tile.width, 32);
     // Separate deterministic noise from the road and plot placement stream.
     const rng = mulberry32(kind === 'leaf' ? 341 : kind === 'orchard' ? 627 : 152);
     for (let i = 0; i < 34; i++) {

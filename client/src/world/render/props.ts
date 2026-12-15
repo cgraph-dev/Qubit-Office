@@ -114,7 +114,17 @@ function treeSprite(seed: number): PropSprite {
     ['#356b3c', '#4b8a45', '#6aa956', '#9fcf74'],
     ['#2c6250', '#3a7e5f', '#53a071', '#82c489'],
   ];
-  canopy(p, rng, 18, 18, 11 + Math.floor(rng() * 3), variants[Math.floor(rng() * variants.length)], '#25463a');
+  const radius = 11 + Math.floor(rng() * 3);
+  const tones = variants[Math.floor(rng() * variants.length)];
+  for (let i = 0; i < 8; i++) {
+    p.set(16 - i, 36 - i, '#53372e');
+    p.set(20 + i, 34 - i, '#49332c');
+    p.set(16 - i, 35 - i, '#a16b42');
+  }
+  canopy(p, rng, 18, 18, radius, tones, '#25463a');
+  canopy(p, rng, 10, 21, 6, tones, tones[0]);
+  canopy(p, rng, 24, 19, 7, tones, tones[0]);
+  canopy(p, rng, 16, 13, 8, tones, tones[0]);
   p.flush();
   return { canvas: c, ax: 18, ay: 45 };
 }

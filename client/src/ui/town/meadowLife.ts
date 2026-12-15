@@ -53,7 +53,14 @@ export function pasture(c: C, t: number) {
       box(-12, back - 3, 2, 2, '#ffc9aa');
       box(-6, back - 4, 7, 2, '#ffcab3');
     }
-    const head = back - 3 + Math.round(graze);
+    const chew = Math.max(0, graze / legs - .45) * 2;
+    const head = back - 3 + Math.round(graze) + chew * Math.sin(t * 11);
+    if (chew > 0) {
+      for (let j = 0; j < 4; j++) {
+        const f = (t * 2 + j * .25) % 1;
+        box(14 + j, -1 + f * (head + 5), 1, 2, j % 2 ? '#c1e457' : '#588535');
+      }
+    }
     oval(10, head, 6, 6, dark);
     oval(10, head, 5, 5, sheep ? '#63515d' : coat);
     for (const u of [5, 12]) {

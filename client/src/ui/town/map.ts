@@ -1,3 +1,5 @@
+import type { HeldItem as StreetItem } from '../../art';
+import { contact } from './airEffects';
 import { attractions } from './midway';
 import { duskTrail, linkPaths } from './trailLinks';
 import { windowCall, windowLine } from './prisonWindows';
@@ -854,6 +856,10 @@ export function cityMap(
     const round = regular.games.get(site);
     return round ? group.filter(a => a.id === round.id || a.id === round.partner) : group;
   }
+  const streetProps: Record<string, StreetItem> = {
+    cafe: 'coffee', market: 'box', port: 'box', hall: 'papers', bank: 'papers',
+    school: 'book', cinema: 'popcorn', court: 'water', football: 'water', tower: 'laptop',
+  };
   const locals = residents.flatMap(([name, from, to], i) => {
     if (!lots[from] || !lots[to]) return [];
     const [x, y] = lots[from], [tx, ty] = lots[to];
@@ -1985,12 +1991,13 @@ export function cityMap(
         const sprite = characterSprite({
           appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
           held: step.held, pose: step.pose, seated: step.pose === 'sit',
-          frame: Math.floor(clock * (step.pose === 'walk' ? 9 : 2)),
+          frame: Math.floor(clock * (step.pose === 'walk' ? 9 : 2) + person.seed % 4),
         });
         c.save();
         c.translate(px, py);
         c.scale(1, 1 / pitch);
         c.imageSmoothingEnabled = scale < 1;
+        contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         c.restore();
         if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
@@ -2042,17 +2049,17 @@ export function cityMap(
         const pin = local.pin;
         if (!positionPin(pin, x, y)) continue;
         foreground(y);
+        const parcel = streetProps[local.target];
         const sprite = characterSprite({
-          appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: stop?.held,
+          appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: stop?.held ?? (p.walk ? parcel : undefined),
           pose: stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
-          frame: Math.floor(clock * (p.walk ? 9 : 2)),
+          frame: Math.floor(clock * (p.walk || stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
         });
         c.save();
         c.translate(x, y);
         c.scale(1, 1 / pitch);
         c.imageSmoothingEnabled = scale < 1;
-        c.fillStyle = '#19234456';
-        c.fillRect(-7, -2, 15, 4);
+        contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         if (!pin.hidden) {
           c.fillStyle = '#ffd163';
@@ -2360,8 +2367,7 @@ export function cityMap(
         c.translate(-x, -y);
         c.imageSmoothingEnabled = scale < 1;
       }
-      c.fillStyle = '#19234456';
-      c.fillRect(x - 7, y - 2, 15, 4);
+      contact(c, x, y);
       if (outing?.pose === 'wait' && p.outside === 'forest') {
         c.fillStyle = '#ffdeaa';
         c.fillRect(x - 15, y - 4, 30, 9);
@@ -2487,7 +2493,7 @@ export function cityMap(
     if (!classic) dispatch(c, clock, true, incident);
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
-    sky(c, clock, lots.airport, width);
+    sky(c, clock, lots.airport, width, height);
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);

@@ -1,7 +1,7 @@
 import { gull } from './seaLife';
 import { fly } from './flight';
 import { ghostOffset } from './effects';
-export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: number, size = 1) {
+export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: number, size = 1, jaw = 0) {
   c.save();
   c.translate(x, y);
   c.scale(size, size);
@@ -42,6 +42,10 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
     poly([x,6,x-3,y,x+1,y+1,x+5,6], '#a73448');
     poly([x-3,y,x+2,y-2,x+4,y+1], '#fff0bd');
   }
+  for (let i = 0; i < 5; i++) {
+    const u = -12 + i * 5;
+    poly([u, 3, u + 2, 6, u + 4, 3], '#ff9944');
+  }
   wing(false);
   poly([10, 1, 10, -9, 6, -16, 16, -11, 23, -12, 25, -7, 31, -5, 30, 1, 21, 3], '#dc5147');
   poly([11,-9,4,-18,17,-11], '#ffd472');
@@ -53,18 +57,63 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
   c.fillStyle = '#30213e';
   c.fillRect(21, -8, 2, 4);
   c.fillRect(27,-4,1.5,1.5);
-  if (t%4 < .13) c.fillRect(17,-8,6,5);
-  c.fillStyle = '#fff';
-  c.fillRect(20,-8,1.4,1.4);
+  if (t % 4 < .13) {
+    c.fillStyle = '#dc5147';
+    c.fillRect(17, -8, 6, 5);
+    c.fillStyle = '#30213e';
+    c.fillRect(17, -6, 6, 1);
+  } else {
+    c.fillStyle = '#fff';
+    c.fillRect(20, -8, 1.4, 1.4);
+  }
+  if (jaw > 0) {
+    poly([19, 0, 30, 0, 29, 1 + jaw * 6, 20, 3], '#812641');
+    poly([20, 2, 29, 1 + jaw * 6, 26, 4 + jaw * 6, 18, 3], '#ffb440');
+  }
   c.restore();
 }
-export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number) {
+
+// Stagger fishing dives across the flock. Keep the shadow on the water.
+export function gullFlight(t: number, i: number, width: number) {
+  const phase = (t + 13 - i * .48) % 13;
+  const dive = Math.max(0, 1 - Math.abs(phase - 6) / 2);
+  const height = (31 + Math.abs(4 - i) * 4 + 4 * Math.sin(t + i)) * (1 - dive * dive * (3 - 2 * dive));
+  const x = ((t * 38 + i * 47 + 12 * Math.sin(phase * 2 * Math.PI / 13)) % (width + 60)) - 30;
+  return { x, height, phase };
+}
+
+export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, mapHeight: number) {
   const a = ghostOffset(t);
-  dragon(c, Math.round((t * 32 + 815) % (width + 120)) - 60, 66 + a.y, t);
+  const x = (t * 32 + 815) % (width + 120) - 60;
+  const swoop = Math.max(0, Math.sin(t * .49)) ** 4;
+  c.save();
+  c.fillStyle = '#19244235';
+  c.beginPath();
+  c.ellipse(x + 10, 124, 19 + 8 * swoop, 5 + swoop, 0, 0, Math.PI * 2);
+  c.fill();
+  c.translate(x, 58 + a.y + 38 * swoop);
+  c.rotate(.28 * Math.sin(.98 * t) * Math.sqrt(swoop));
+  dragon(c, 0, 0, t, 1.24 - .21 * swoop);
+  c.restore();
   for (let i = 0; i < 8; i++) {
-    const x = ((t * 38 + i * 121) % (width+40)) - 20,
-      y = 800 + Math.sin(i * 15 + t) * 9;
-    gull(c,x,y,t*6+i);
+    const { x, height, phase } = gullFlight(t, i, width);
+    const water = mapHeight - 42 + 9 * Math.sin(i * 4 + t * .24);
+    c.save();
+    c.fillStyle = '#14325460';
+    c.beginPath();
+    c.ellipse(x + height * .16, water, 7, 1.6, 0, 0, Math.PI * 2);
+    c.fill();
+    const u = phase - 6;
+    if (u >= 0 && u < 1) {
+      c.globalAlpha *= 1 - u;
+      c.strokeStyle = '#c9ffff';
+      c.beginPath();
+      const splash = gullFlight(t - u, i, width);
+      c.ellipse(splash.x, mapHeight - 42 + 9 * Math.sin(i * 4 + (t - u) * .24), 3 + u * 13, 1 + u * 4, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.restore();
+    gull(c, x, water - height, t * 6 + i, 1.12);
   }
   fly(c, t, airport, width);
 }

@@ -16,16 +16,47 @@ export function guardPose(age: number) {
 
 export function guardian(c: C, id: string, age: number, actorX: number) {
   if (age < 1.6 || age > 6.2) return;
-  const side = Math.sign(actorX);
+  const side = Math.sign(actorX) || 1;
+  const recoil = [3.96, 4.93].reduce((v, hit) => v + Math.sin(Math.PI * unit((age - hit) / .32)), 0);
+  const breath = age > 2.85 && age < 3.55 ? Math.sin(Math.PI * (age - 2.85) / .70) : 0;
   const k = unit((age - 1.6) / 1.15) * unit((6.2 - age) / 1.1);
-  const x = -side * 24,
+  const x = -side * (24 + 9 * recoil),
     y = -21 - k * (30 + Math.sin(age * 5) * 4);
   c.save();
+  c.fillStyle = '#24153155';
+  c.beginPath();
+  c.ellipse(x, 0, 20 * k, 4 * k, 0, 0, Math.PI * 2);
+  c.fill();
   c.translate(x, y);
+  c.rotate(side * -.2 * recoil);
   c.scale(side * k, k);
-  if (id === 'castle') dragon(c, 0, 0, age, 1.05);
+  if (id === 'castle') dragon(c, 0, 0, age, 1.05, breath);
   else pixelClip(c, id === 'cave' ? 'slime' : 'bat', 0, 0, age, 1.05);
   c.restore();
+  if (id === 'castle' && breath > 0) {
+    c.save();
+    const mouth = x + side * 31;
+    for (let i = 0; i < 26; i++) {
+      const u = (age * 3.4 + i / 26) % 1;
+      const spread = Math.sin(age * 19 + i * 13) * u * 7;
+      c.fillStyle = '#ff673ab5';
+      c.beginPath();
+      c.arc(mouth + (actorX - mouth) * u + spread, y + 3 + (-22 - y) * u, (3 + 4 * u) * breath, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.beginPath();
+    c.moveTo(mouth, y + 3);
+    c.quadraticCurveTo(mouth + side * 4, y + 15, actorX, -21);
+    c.lineWidth = 3 * breath;
+    c.strokeStyle = '#fff493';
+    c.stroke();
+    c.strokeStyle = '#a1faff';
+    c.lineWidth = 2 * breath;
+    c.beginPath();
+    c.arc(actorX, -10, 14, Math.PI, 2 * Math.PI);
+    c.stroke();
+    c.restore();
+  }
   pixelClip(c, 'guard', actorX, -14, age - 2.85, 0.58);
   for (const start of [3.55, 4.52]) {
     const f = unit((age - start) / 0.41);
@@ -57,6 +88,10 @@ export function meteor(c: C, age: number, rise: number) {
   c.save();
   c.translate(0, -rise);
   if (age < 2.5) {
+    c.fillStyle = '#361e3c66';
+    c.beginPath();
+    c.ellipse(94 * (1 - f), 0, 3 + 9 * f, 2 + 3 * f, 0, 0, Math.PI * 2);
+    c.fill();
     c.translate(94 * (1 - f), -170 * (1 - f));
     for (let i = 12; i >= 0; i--) {
       c.fillStyle = i > 6 ? '#fb684777' : i > 1 ? '#ffaf47' : '#fff79d';
@@ -68,6 +103,31 @@ export function meteor(c: C, age: number, rise: number) {
     c.beginPath();
     c.arc(0, 0, 8, 0, Math.PI * 2);
     c.fill();
+    c.rotate(age * 6);
+    c.fillStyle = '#a85542';
+    c.fillRect(-6, -4, 7, 6);
+    c.strokeStyle = '#ffae45';
+    c.stroke(new Path2D('M-6 5L0 2L-2 -2L3 -7M0 2L7 3'));
+  } else if (age < 4) {
+    const u = (age - 2.5) / 1.5;
+    c.save();
+    c.globalAlpha *= (1 - u) ** 2;
+    c.strokeStyle = '#ffe587';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.ellipse(0, 0, u * 96, u * 33, 0, 0, Math.PI * 2);
+    c.stroke();
+    for (let i = 0; i < 24; i++) {
+      const theta = i * 2.4;
+      const d = (46 + i * 2) * u;
+      const h = (32 + i % 6 * 6) * 4 * u * (1 - u);
+      const x = Math.cos(theta) * d, y = Math.sin(theta) * d * .44 - h;
+      c.fillStyle = '#573047';
+      c.fillRect(x, y, 4, 4);
+      c.fillStyle = i % 2 ? '#ff8744' : '#fff498';
+      c.fillRect(x, y, 3, 2);
+    }
+    c.restore();
   }
   impact(c, 0, 0, age - 2.5, 2);
   c.restore();

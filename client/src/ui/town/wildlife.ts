@@ -178,7 +178,9 @@ export function wildlife(c: C, t: number) {
   oval(-1, -10, 5.6, 1.9, '#ffe6a5');
   for (const x of [-5, -2, 1, 4]) oval(x, -13 + Math.sin(x), 1.2, 1.35, spot);
   c.translate(5, -13);
-  c.rotate(0.22 + 0.16 * Math.sin(t * 1.6));
+  // Reach for a fresh sprig, then chew while lifting the head.
+  const nibble = Math.max(0, Math.sin(t * .85)) ** 4;
+  c.rotate(0.22 + 0.16 * Math.sin(t * 1.6) + nibble * .8);
   box(-2.2, -14, 4, 14, spot);
   box(-1.3, -14, 3.2, 15, gold);
   for (let j = 0; j < 4; j++) oval((j % 2) - 1, -2 - j * 3, 1, 1.2, spot);
@@ -193,6 +195,11 @@ export function wildlife(c: C, t: number) {
   for (let j=0;j<6;j++) box(-2.6,-12+j*2,.85,1.4,'#653442');
   oval(-3,-16,1,.4,'#ffb490');
   oval(4.5, -13.6, 0.35, 0.4, ink);
+  if (nibble > .35) {
+    const chew = Math.sin(t * 10);
+    oval(6, -12 + chew * .5, 1.6, .8, '#84b939', '#31582e');
+    oval(5, -10.8 + chew * .5, .7, 1.2, '#b7da51');
+  }
   c.restore();
   for (let i = 0; i < 12; i++) box(73 + i * 3 + Math.sin(t * 2 + i), 29 + ((i * 7) % 16), 3, 0.6, '#b8f4e3');
   for (const [j, color] of ['#fff8dc', '#ffd258', '#ffe486'].entries()) {

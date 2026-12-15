@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: sombras de pedestres, objetos nas caminhadas, buscas aéreas, dragão e meteoro com reações, mergulhos de gaivotas e lontras, animais e vegetação mais detalhados.
 - Cidade: roda-gigante ampliada, carrossel, argolas e fotos no parque, visitas aos dois memoriais do cemitério, celeiro e fachadas do teatro e do metrô renovados.
 - Cidade: telhados em duas águas no porto, na mansão e nos bairros do leste, cúpulas no teatro e no cinema, e recuo das torres junto à avenida.
 - Cidade: telhados com planos inclinados, torres facetadas, cornijas e sombras nas fachadas, da estação ao aeroporto e ao farol.

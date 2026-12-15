@@ -1,3 +1,5 @@
+import { scenePerson } from './scenePeople';
+import { downwash } from './airEffects';
 import { groundPitch } from './projection';
 
 type Sites = { hospital: readonly number[]; beach: readonly number[] };
@@ -45,27 +47,6 @@ function oval(c: C, x: number, y: number, w: number, h: number, color: string) {
   c.beginPath();
   c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
   c.fill();
-}
-
-function person(c: C, jacket: string, wave: number, step = 0) {
-  c.fillStyle = ink;
-  c.fillRect(-6, -18, 12, 12);
-  for (const d of [-1, 1]) c.fillRect(d * 3 - 2, -8, 4, 8 - Math.max(0, d * step));
-  c.fillStyle = jacket;
-  c.fillRect(-5, -17, 10, 9);
-  c.fillRect(5, -16 - wave, 3, 5 + wave);
-  c.fillStyle = white;
-  c.fillRect(-5, -12, 10, 2);
-  c.fillStyle = ink;
-  c.fillRect(-6, -26, 12, 10);
-  c.fillStyle = '#ffbd86';
-  c.fillRect(-5, -23, 10, 6);
-  c.fillRect(5, -19 - wave, 3, 3);
-  c.fillStyle = ink;
-  for (const x of [-3, 2]) c.fillRect(x, -22, 1.5, 2);
-  c.fillStyle = jacket;
-  c.fillRect(-5, -27, 10, 4);
-  c.fillRect(-6, -25, 12, 2);
 }
 
 function airframe(c: C, flight: ReturnType<typeof rescueFlight>) {
@@ -145,7 +126,7 @@ function airframe(c: C, flight: ReturnType<typeof rescueFlight>) {
 export function rescue(c: C, clock: number, sites: Sites) {
   const flight = rescueFlight(clock, sites);
   const { t, x, y, targetX, targetY, altitude, cable, unloading, beach } = flight;
-  const jacket = beach ? '#17beba' : '#ff8728';
+  const patient = beach ? 'swimmer' : 'climber';
   const m = c.getTransform();
   const visible = (x: number, y: number) =>
     (x + 90) * m.a + m.e >= 0 &&
@@ -159,12 +140,13 @@ export function rescue(c: C, clock: number, sites: Sites) {
     c.translate(targetX, targetY);
     c.globalAlpha *= smooth(t);
     oval(c, 0, 0, 10, 3, '#15254866');
-    person(c, jacket, 5 + 3 * Math.sin(t * 6));
+    scenePerson(c, patient, 'raise_hand', 'down', t);
     c.restore();
   }
   if (visible(x, y)) {
     const { shadow } = flight;
     oval(c, shadow.x, shadow.y, 23, 6, 'rgba(17,35,69,' + shadow.alpha + ')');
+    downwash(c, x, y, t, smooth(t - 10) * smooth(19 - t), beach ? '#ffe4a3' : '#f1fbff');
     c.translate(x, y - altitude);
     if (t >= 11 && t < 18) {
       c.beginPath();
@@ -183,7 +165,7 @@ export function rescue(c: C, clock: number, sites: Sites) {
         c.save();
         c.translate(0, feet);
         c.globalAlpha *= smooth((feet - 2) / 20);
-        person(c, jacket, 3);
+        scenePerson(c, patient, 'stand', 'down', t);
         c.restore();
       }
     }
@@ -191,12 +173,9 @@ export function rescue(c: C, clock: number, sites: Sites) {
     if (t >= 27 && t < 31) {
       c.globalAlpha *= smooth((t - 27) * 3) * smooth(31 - t);
       c.translate(-55 * unloading, 5);
-      person(c, jacket, 0, 3 * Math.sin(t * 12));
+      scenePerson(c, patient, 'walk', 'left', t);
       c.translate(-16, 0);
-      person(c, '#f9f8ee', 0, 3 * Math.cos(t * 12));
-      c.fillStyle = red;
-      c.fillRect(-1, -16, 2, 6);
-      c.fillRect(-3, -14, 6, 2);
+      scenePerson(c, 'medic', 'walk', 'left', t + .2);
     }
   }
   c.restore();

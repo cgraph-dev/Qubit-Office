@@ -1,3 +1,5 @@
+import { scenePerson } from './scenePeople';
+import { downwash } from './airEffects';
 import { setback } from './forecourt';
 import { groundPitch } from './projection';
 
@@ -159,31 +161,25 @@ function walker(c: C, x: number, y: number, officer: boolean, t: number, alpha: 
   c.translate(x, y);
   c.globalAlpha *= alpha;
   oval(c, 0, 0, 9, 3, '#15183466');
-  const coat = officer ? '#36669e' : '#615276';
-  for (const d of [-1, 1]) box(d * 3 - 2, -8, 4, 8 - Math.max(0, d * Math.sin(t * 12) * 3), ink);
-  box(-6, -18, 12, 12, ink);
-  box(-5, -17, 10, 9, coat);
-  box(-6, -27, 12, 11, ink);
-  box(-5, -24, 10, 7, '#ffc091');
-  if (officer) {
-    box(-7, -27, 14, 4, coat);
-    box(-6, -24, 12, 2, ink);
-    box(-1, -26, 2, 2, gold);
-    box(1, -15, 3, 3, gold);
-  } else {
-    box(-6, -23, 12, 4, ink);
-    for (const i of [-15, -11]) box(-5, i, 10, 2, '#efe0d5');
-    oval(c, -8, -10, 5, 6, ink);
-    oval(c, -8, -10, 4, 5, '#bc7a3a');
-    box(-11, -16, 6, 2, gold);
+  const fleeing = t < 19;
+  const waiting = t >= 19 && t < 22 && !officer;
+  const dir = t > 42 ? 'up' : t < 17 || (officer && t < 22) ? 'left' : 'right';
+  scenePerson(c, officer ? 'patrol' : 'runner', fleeing ? 'run' : waiting ? 'raise_hand' : 'walk', dir, t);
+  if (!officer && t < 22) {
+    const u = dir === 'left' ? 8 : -8;
+    oval(c, u, -10, 5, 6, ink);
+    oval(c, u, -10, 4, 5, '#bc7a3a');
+    box(u - 3, -16, 6, 2, gold);
   }
-  for (const u of [-3, 2]) box(u, -22, 2, 2, officer ? ink : '#fff3da');
   c.restore();
 }
 
 export function policePatrol(c: C, clock: number, sites: Sites, roof: number) {
   const f = policeFlight(clock, sites, roof);
   const { t, x, y, altitude } = f;
+  const run = ease((t - 15) / 4), board = ease((t - 22) / 3);
+  const runnerX = f.bankX - (46 + 29 * Math.sin(Math.PI * run)) * (1 - board);
+  const runnerY = f.bankY + 5 - 16 * (1 - run);
   const m = c.getTransform();
   const visible = (u: number, v: number) =>
     (u + 105) * m.a + m.e >= 0 &&
@@ -194,14 +190,15 @@ export function policePatrol(c: C, clock: number, sites: Sites, roof: number) {
   c.scale(1, 1 / groundPitch);
   if (visible(x, y)) {
     oval(c, x + altitude * 0.15, y, 29, 5, '#11203366');
+    downwash(c, x, y, t, ease(t - 18) * ease(27 - t), '#e4d7b1');
     if (t > 16 && t < 20) {
       c.fillStyle = '#ffee9944';
       c.beginPath();
       c.moveTo(x + 19, y - altitude - 12);
-      c.lineTo(f.bankX - 72, f.bankY);
-      c.lineTo(f.bankX - 20, f.bankY);
+      c.lineTo(runnerX - 18, runnerY);
+      c.lineTo(runnerX + 18, runnerY);
       c.fill();
-      oval(c, f.bankX - 46, f.bankY, 26, 5, '#fff29166');
+      oval(c, runnerX, runnerY, 18, 5, '#fff29166');
     }
     c.save();
     c.translate(x, y - altitude);
@@ -209,10 +206,7 @@ export function policePatrol(c: C, clock: number, sites: Sites, roof: number) {
     c.restore();
   }
   if (f.bank && visible(f.bankX, f.bankY)) {
-    const run = ease((t - 15) / 4),
-      board = ease((t - 22) / 3);
-    const stop = -46 - 29 * Math.sin(Math.PI * run);
-    walker(c, f.bankX + stop * (1 - board), f.bankY + 5 - 16 * (1 - run), false, t, ease(t - 15) * ease((25 - t) * 3));
+    walker(c, runnerX, runnerY, false, t, ease(t - 15) * ease((25 - t) * 3));
     if (t > 20.5)
       walker(
         c,
