@@ -1,7 +1,7 @@
 // Orthographic projection shared by the hull, deck fittings, wake and route audit.
 export const berths = [
-  [1816, 698],
-  [2112, 735],
+  [1816, 710],
+  [2112, 721],
 ] as const;
 export const hull = [
   [-26, -8],
@@ -26,19 +26,27 @@ export function shuttle(t: number) {
     Math.PI * Math.min(1, Math.max(0, (leg - 13) / 2));
   return { x: x + (a - x) * f, y: y + (b - y) * f, angle, speed: Math.sin(Math.PI * s) };
 }
-export function project(p: ReturnType<typeof shuttle>, u: number, v: number, z = 0) {
+// Include the full turning radius in the route audit, even at the quays.
+const scale = 1.65;
+function offset(p: ReturnType<typeof shuttle>, u: number, v: number, z = 0) {
   const c = Math.cos(p.angle),
     s = Math.sin(p.angle);
-  return [p.x + u * c - v * s, p.y + (u * s + v * c) * 0.55 - z] as const;
+  return [u * c - v * s, (u * s + v * c) * 0.55 - z] as const;
+}
+export function project(p: ReturnType<typeof shuttle>, u: number, v: number, z = 0) {
+  const [x, y] = offset(p, u, v, z);
+  return [p.x + scale * x, p.y + scale * y] as const;
 }
 
 export function crossing(c: CanvasRenderingContext2D, t: number) {
   const p = shuttle(t);
   const view = c.getTransform();
-  if ((p.x + 90) * view.a + view.e < 0 || (p.x - 90) * view.a + view.e > c.canvas.width) return;
+  if ((p.x + 132) * view.a + view.e < 0 || (p.x - 132) * view.a + view.e > c.canvas.width) return;
   c.save();
   c.translate(0, Math.sin(t * 2.7) * 0.55);
-  const at = (u: number, v: number, z = 0) => project(p, u, v, z);
+  c.translate(p.x, p.y);
+  c.scale(scale, scale);
+  const at = (u: number, v: number, z = 0) => offset(p, u, v, z);
   function face(col: string, z: number, points: readonly (readonly [number, number])[]) {
     c.fillStyle = col;
     c.beginPath();
@@ -74,6 +82,21 @@ export function crossing(c: CanvasRenderingContext2D, t: number) {
     ] as const;
     for (let i = 0; i < h; i++) face(side, z + i, deck);
     face(top, z + h, deck);
+  }
+  // Teak sun pads and wraparound bow rail.
+  for (const d of [-1, 1]) {
+    const edge = [[15, d * 6], [21, d * 4], [28, 0]];
+    c.strokeStyle = '#fff8dd';
+    c.lineWidth = 0.65;
+    c.beginPath();
+    for (const [u, v] of edge) {
+      c.moveTo(...at(u, v, 7));
+      c.lineTo(...at(u, v, 10));
+    }
+    c.moveTo(...at(15, d * 6, 10));
+    for (const [u, v] of edge) c.lineTo(...at(u, v, 10));
+    c.stroke();
+    face('#fdf4d7', 8, [[16, d], [22, d], [22, d * 3], [16, d * 4]]);
   }
   tier(-18, 33, 7, 8, 2, '#777889', '#fff2ce');
   tier(-15, 26, 6, 10, 5, '#183959', '#6ebdd0');
