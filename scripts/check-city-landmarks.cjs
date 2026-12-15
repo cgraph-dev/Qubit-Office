@@ -8,6 +8,7 @@ const path = require('node:path');
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
+    await p.addInitScript(theme=>localStorage.setItem('qubit-office:prefs',JSON.stringify({theme,daylight:'day'})),process.env.CITY_THEME || 'none');
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&sessions=24&speed=0.001&lang=en&seed=2&hora=13');
     const map = p.locator('.town-map');
     await map.waitFor();
@@ -19,13 +20,15 @@ const path = require('node:path');
     await capture('overview');
     await map.locator('.town-tools button').filter({hasText:/^Street level$/i}).first().evaluate(el=>el.click());
     await p.keyboard.press('Tab');
-    for (const id of ['school','park','cave','castle','dungeon','hotel','tower','farm','zoo','airport','island','port','redstreet','garden','homes','forest','station','suburb']) {
+    const sites = await map.locator('[data-place]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.place))]);
+    assert.equal(sites.length,49);
+    for (const id of sites) {
       const door = map.locator('[data-place='+id+']').first();
       await door.focus();
       await capture(id);
       const box = await door.boundingBox(), view = await map.boundingBox();
       assert(box.x+box.width>view.x && box.x<view.x+view.width && box.y+box.height>view.y && box.y<view.y+view.height,id);
-      if (id === 'suburb') {
+      if (id === 'suburb' && !process.env.CITY_THEME) {
         const x = view.x + view.width * .42, y = view.y + view.height * .25;
         await p.mouse.move(x, y);
         await p.mouse.down();
