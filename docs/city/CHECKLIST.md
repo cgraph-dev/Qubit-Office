@@ -324,7 +324,8 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
   c5c8a13 — `yielding.test.ts` exercises both queues, crossing clearance and turn release when a stationary service blocks one exit.
 - [ ] E3 Make parking bays, chargers, gas station, workshop, tow yard and car wash functional stops. Keep drivers and vehicles paired through entry and exit.
 - [ ] E4 Add bus, tram and rail transfers. Show route, next stop and occupancy. Animate queuing, boarding, seating and alighting. Provide a walking alternative.
-  Partial in a169c70. Four shared seats, overflow queuing, seat release on recall and next-stop labels on occupied buses. Intermodal transfers and full boarding animations remain open.
+  Partial in a169c70. Four shared seats, overflow queuing, seat release on recall and next-stop labels on occupied buses.
+  - 4c78554 · Riders walk between their waiting position and the vehicle door during the stop. Two bench seats and two standing places feed the queue. `node scripts/check-city-boarding.cjs` checked four riders leaving and four boarding the same vehicle on each of five bus lines, then a recall. Bus, tram and rail transfers remain open.
 - [ ] E5 Add emergency lanes, ferry piers, airport and rooftop pads. Test ambulance unloading, fire truck departure, helicopter shadow, train arrival and boat docking.
 
 ## F · Everyday city
