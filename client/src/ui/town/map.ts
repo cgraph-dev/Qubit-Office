@@ -1091,6 +1091,10 @@ export function cityMap(
   const memory = new Map<string, Set<string>>();
   const stories = linkedStories(catalog);
   const identities = new Map<string, string>();
+  // Keep only identity tokens through a transport outage. Never restore old
+  // room, pair, reservation or ride state against a replacement roster.
+  const interrupted = new Map<string, string>();
+  let restoreUntil = 0;
   const officeUntil = new Map<string, number>();
   const recall = phoneRecall(parent, ctx, quiet);
   const visitorsAt = new Map<string, string>();
@@ -1428,9 +1432,16 @@ export function cityMap(
     syncResidents();
     refreshSignals();
     const suspended = !connected(ctx);
+    if (ctx.store.replaying) interrupted.clear();
+    else if (suspended && identities.size) {
+      interrupted.clear();
+      restoreUntil = 0;
+      for (const [id, token] of identities) interrupted.set(id, token);
+    }
     if (suspended) {
       recall.hide();
-      ctx.world.townVisitors?.(new Set());
+      if (!ctx.store.replaying && ctx.world.pauseTownVisitors) ctx.world.pauseTownVisitors();
+      else ctx.world.townVisitors?.(new Set());
       officeUntil.clear();
     }
     const before = crowd.size;
@@ -1572,7 +1583,22 @@ export function cityMap(
     const request = new Set(candidates
       .filter(a => !officeUntil.has(a.id) && (!returning(a.id) || (!quiet.checked && crowd.has(a.id))))
       .map(a => a.id));
-    const walkOut = !classic && !quiet.checked && (!!finishReturns || !autoStart || clock >= 3);
+    // A surviving visitor already took the lift. The office may still be
+    // settling its roster on the first frame. Give eligible visitors a
+    // bounded window to reclaim a street slot before normal lift departures.
+    if (interrupted.size && connected(ctx)) {
+      if (!restoreUntil) restoreUntil = clock + 15;
+      for (const [id, token] of interrupted) {
+        const a = ctx.agent(id);
+        if (!request.has(id) || !a || session(a) !== token || clock >= restoreUntil)
+          interrupted.delete(id);
+      }
+    }
+    const restoring = interrupted.size > 0 && connected(ctx);
+    if (restoring) {
+      for (const id of request) if (!interrupted.has(id) && !crowd.has(id)) request.delete(id);
+    }
+    const walkOut = !restoring && !classic && !quiet.checked && (!!finishReturns || !autoStart || clock >= 3);
     const gateOpen = !walkOut || exitAvailable(homeX, homeY, clock,
       [...(me.route.length ? [me] : []), ...crowd.values()]);
     const street = walkOut ? { gateOpen, returning: new Set(officeUntil.keys()) } : undefined;
@@ -1592,11 +1618,12 @@ export function cityMap(
         crowd.set(a.id, entrant);
         break;
       }
-      const site = autoStart && clock < 3 && !quiet.checked ? (circuit[demoArrivals++] ?? '') : '';
+      const site = !restoring && autoStart && clock < 3 && !quiet.checked ? (circuit[demoArrivals++] ?? '') : '';
       const point = site ? { x: lots[site][0], y: lots[site][1] } : freeArrival(arrivals, occupied);
       if (!point) continue;
       const entrant = walker(point.x, point.y, a.seed);
       entrant.destination = site;
+      interrupted.delete(a.id);
       occupied.push(entrant);
       identities.set(a.id, session(a));
       crowd.set(a.id, entrant);

@@ -134,6 +134,27 @@ describe('simulação do escritório', () => {
     expect([...sim.rooms.keys()]).toEqual(['venue/cafe']);
   });
 
+  it('reclaims a disconnected pair once and gives work priority during the idle grace period', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    const people = [agent('a', '/a', 'idle'), agent('b', '/a', 'idle')];
+    const ids = new Set(['a','b']);
+    sim.applySnapshot(snap([room('/a', 0)], people), T0);
+    run(sim, clock, 0.6);
+    expect(sim.townVisitors(ids)).toEqual(ids);
+    sim.pauseTownVisitors();
+    expect([...sim.people()]).toHaveLength(2);
+    run(sim, clock, 1);
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'working'), people[1]], 2), clock.now);
+    run(sim, clock, 0.6);
+    expect(sim.townVisitors(ids)).toEqual(new Set(['b']));
+    expect(sim.person('a')?.pose).toBe('type');
+    expect(sim.person('b')).toBeUndefined();
+    sim.pauseTownVisitors();
+    run(sim, clock, 6);
+    expect(sim.person('b')).toBeDefined();
+  });
+
   it('reserves one place per visitor and releases the desk on return to work', () => {
     const sim = newSim();
     const clock = { now: T0 };

@@ -187,11 +187,22 @@ export class Sim {
 
   // Only release a seated, unoccupied character. An idle transcript alone
   // says nothing about a shell, a trip to the kitchen or a social activity.
+  // A transient disconnect clears the street immediately. Let the next
+  // roster reclaim the visitor before another idle plan takes the desk.
+  // Active work and approvals bypass this delay.
+  private reconnectUntil = new WeakMap<Character, number>();
+  pauseTownVisitors(): void {
+    for (const ch of this.chars.values()) {
+      if (ch.inTown && this.canStayInTown(ch)) this.reconnectUntil.set(ch, this.now + 5000);
+    }
+    this.townVisitors(new Set());
+  }
+
   private canStayInTown(ch: Character): boolean {
     return ch.info.status === 'idle' && ch.mode === 'idle' && !ch.info.background &&
       !countShells(ch.info.shells, false) && !ch.gone && !ch.leaving && !ch.arriving &&
       !ch.inside && !ch.gathering && !ch.step && !ch.queue.length && !ch.tempSpots.length &&
-      ch.missingSince === null && !this.away(ch.id) && (ch.atSpot === ch.homeSpot || (ch.inTown && !ch.atSpot)) &&
+      ch.missingSince === null && !this.away(ch.id) && (ch.atSpot === ch.homeSpot || ((ch.inTown || this.now < (this.reconnectUntil.get(ch) ?? 0)) && !ch.atSpot)) &&
       !!(ch.homeSpot || ch.standTile) && this.now >= ch.reactUntil;
   }
 
@@ -261,6 +272,7 @@ export class Sim {
           admitted = true;
           this.townDepartures.delete(ch);
         }
+        this.reconnectUntil.delete(ch);
         ch.inTown = true;
         accepted.add(ch.id);
         continue;
@@ -1050,7 +1062,9 @@ export class Sim {
       return;
     }
     // fila vazia: decide o próximo plano ou descansa
-    if (now >= ch.thinkAt) {
+    const grace = this.reconnectUntil.get(ch);
+    if (grace && (now >= grace || ch.mode !== 'idle' || ch.info.status !== 'idle')) this.reconnectUntil.delete(ch);
+    if (now >= ch.thinkAt && !this.reconnectUntil.has(ch)) {
       const planned = this.think(ch, now);
       if (!planned) ch.thinkAt = now + 400;
     }

@@ -62,7 +62,7 @@ function roster(provider, count, rev) {
     await send(roster('claude',0,rev++));
     await p.locator('.town-map').waitFor();
     await empty();
-    for (const provider of ['qubit','codex','claude']) {
+    for (const provider of process.env.CITY_PAIR_ONLY ? [] : ['qubit','codex','claude']) {
       const s = roster(provider, 24, rev++);
       await p.reload();
       await p.waitForFunction(() => !!window.stream);
@@ -144,6 +144,51 @@ function roster(provider, count, rev) {
       await empty();
       console.log(provider, '24 sessions, follow, offline, stale revision, work recall, hotel and return passed');
     }
+    // Interrupt a shared activity, not merely two agents travelling to it.
+    await p.reload();
+    await p.waitForFunction(() => !!window.stream);
+    await connection(true);
+    const group = roster('qubit', 24, rev++);
+    await send(group);
+    await p.waitForFunction(() => document.querySelector('.town-follow')?.options.length >= 13);
+    await p.locator('.town-settings').click();
+    await p.locator('.town-motion input').uncheck();
+    await p.keyboard.press('Escape');
+    await p.evaluate(() => {
+      const follow = document.querySelector('.town-follow');
+      const menu = document.querySelector('option[value="visit/garden"]').closest('select');
+      for (const option of Array.from(follow.options).filter(o => o.value).slice(0, 12)) {
+        follow.value = option.value;
+        menu.value = 'visit/garden';
+        menu.dispatchEvent(new Event('change'));
+      }
+      follow.value = '';
+    });
+    const paired = '[data-place=garden][data-outside][data-companion][data-participants]';
+    await p.waitForSelector(paired, { state:'attached', timeout:150000 });
+    const members = await p.locator(paired).evaluate(node => {
+      const byId = new Map(Array.from(document.querySelector('.town-follow').options, o => [o.value,o.text]));
+      const ids = JSON.parse(node.dataset.participants);
+      return [node.dataset.outside,node.dataset.companion].map(name => ids.find(id => byId.get(id) === name));
+    });
+    const [first, second] = members;
+    assert.ok(first && second && first !== second);
+    await connection(false);
+    await empty();
+    await connection(true);
+    await send({ ...group, rev:group.rev - 1 });
+    await p.waitForTimeout(500);
+    await empty();
+    await send({ ...group, rev:rev++, agents:group.agents.map(a =>
+      a.id === first ? { ...a, status:'working' } : a) });
+    await p.waitForFunction(id => Array.from(document.querySelector('.town-follow').options)
+      .some(o => o.value === id), second, {timeout:20000});
+    const ids = await follow.locator('option').evaluateAll(nodes => nodes.map(n => n.value));
+    assert.equal(ids.includes(first), false);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(await p.locator('[data-participants]').evaluateAll((nodes,id) =>
+      nodes.some(n => JSON.parse(n.dataset.participants).includes(id)), first), false);
+    console.log('Garden pair disconnected, stale roster ignored, one working and one eligible on reconnect');
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 })();
