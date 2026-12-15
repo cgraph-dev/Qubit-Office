@@ -77,6 +77,56 @@ function hoop(c: C, end: number, soccer: boolean) {
   }
   c.restore();
 }
+// Side terraces mirror around midfield. Keep the centre aisle open for the
+// visitors' walk to their existing bench seats during the break.
+function terraces(c: C, t: number, scoringSide: number) {
+  const r = rect.bind(null, c);
+  for (const team of [0, 1]) {
+    const color = teamColors[team];
+    c.save();
+    c.translate(team ? 384 : 0, 0);
+    c.scale(team ? -1 : 1, 1);
+    for (const y of [50, 114, 182]) {
+      r(23, y, 77, 62, ink);
+      r(25, y + 2, 73, 56, '#52607e');
+      for (let j = 0; j < 5; j++) {
+        r(26, y + j * 11 + 3, 70, 5, '#394463');
+        r(27, y + j * 11 + 3, 69, 1, '#8498b7');
+      }
+      r(56, y + 4, 20, 52, '#232840');
+      for (let j = 0; j < 3; j++) {
+        r(58 + j * 6, y + 5, 5, 49, '#b87545');
+        r(58 + j * 6, y + 6, 2, 47, '#efac66');
+      }
+      for (const x of [32, 46, 87]) {
+        for (let i = 0; i < 4; i++) {
+          const phase = t * 5 - (y + i * 14) * .07 + x;
+          const cheering = scoringSide === team || Math.sin(phase) > .67;
+          const v = y + 13 + 14 * i - (cheering ? 3 + Math.round(2 * Math.sin(phase * 2)) : 0);
+          const skin = ['#e49362', '#ffcc94', '#a86053'][(i + x + team) % 3];
+          r(x - 5, v - 4, 11, 6, ink);
+          r(x - 4, v - 5, 9, 6, i % 3 ? color : white);
+          r(x - 3, v - 11, 7, 6, skin);
+          r(x - 4, v - 12, 8, 3, i % 2 ? '#633b42' : ink);
+          r(x + 2, v - 9, 1, 2, ink);
+          if (cheering) {
+            for (const d of [-6, 5]) r(x + d, v - 10, 2, 7, skin);
+            r(x - 6, v - 14, 13, 3, color);
+          }
+        }
+      }
+      r(96, y, 5, 60, ink);
+      r(97, y + 1, 3, 58, color);
+      for (let j = 0; j < 6; j++) r(97, y + 5 + j * 10, 3, 4, white);
+    }
+    // Rippling pennants above the floodlights.
+    r(87, 12, 2, 38, ink);
+    for (let i = 0; i < 19; i++)
+      r(89 + i, 13 + Math.sin(t * 5 - i * .35) * 2, 1, 12 - i * .5, color);
+    c.restore();
+  }
+}
+
 const gardens = new Map<boolean, HTMLCanvasElement>();
 function grounds(soccer: boolean) {
   const old = gardens.get(soccer);
@@ -281,7 +331,7 @@ export function sports(
   c.drawImage(grounds(football), 0, 0);
   c.restore();
   // Keep the seat rows and court clear as the tree crowns sway.
-  for (const x of [16, 36, 349, 369])
+  for (const x of football ? [8, 376] : [16, 36, 349, 369])
     for (let y = 12; y <= 340; y += 31) {
       const tree = propSprite({ kind: x === 16 || x === 369 ? 'pine' : 'tree', x, y, seed: x + y });
       c.save();
@@ -292,12 +342,14 @@ export function sports(
     }
   const r = rect.bind(null, c);
   if (!agent && !partner) {
+    if (football) terraces(c, t, -1);
     hoop(c, 1, football);
     return;
   }
   // Anonymous opponents are scenery. Only actual visitors enter the hit map.
   actorSize = Math.min(actorSize, 2.375);
   const match = matchAt(t, football, round, actorSize, pitch);
+  if (football) terraces(c, t, !rest && match.phase === 'score' ? match.team : -1);
   const { bx, by } = match;
   function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
     if (!a) return;
