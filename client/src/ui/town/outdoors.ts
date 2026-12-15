@@ -1,4 +1,5 @@
 import { farmBuildings, farmMarket } from './harvest';
+import { lastFerry, wetlands, wetlandAt } from './littoral';
 import { volleyball } from './volleyball';
 import { pasture, apiary, koi } from './meadowLife';
 import { drawCatch } from './fishing';
@@ -577,6 +578,8 @@ export function outdoorsScene(
     prop('parasol', 215, 136);
     prop('parasol', 355, 133);
     beachLife(c);
+    wetlands(c, t);
+    lastFerry(c, cityHour, t, true);
     const receiver = soloSide === 1 ? a : partner;
     if (a && elapsed >= 6 && Number.isFinite(elapsed)) {
       // Beach visitors leave for the bar or the water. Substitutes finish
@@ -602,18 +605,22 @@ export function outdoorsScene(
       if (phase.action === 'juice') {
         actor(99 + 190 * progress, 138 - 41 * progress, progress < 1 ? 'walk' : 'drink', progress < 1 ? 'right' : 'up');
       } else if (phase.action === 'swim') {
-        const wade = Math.min(1, age / 2, (7 - age) / 2);
-        const x = 289 - 77 * wade + Math.sin(age * 2) * wade * 13;
-        const y = 97 + wade * 105;
+        const { x, y, dir, watching } = wetlandAt(age);
+        const depth = Math.max(0, Math.min(1, (y - 177) / 20));
+        const waterline = y - depth * 10 * (size?.[1] ?? 1);
         c.save();
-        if (wade > 0.8) {
+        if (depth) {
           c.beginPath();
-          c.rect(0, 0, 384, y - 10 * (size?.[1] ?? 1));
+          c.rect(0, 0, 384, waterline);
           c.clip();
         }
-        actor(x, y, 'walk', age > 5 ? 'up' : 'down');
+        actor(x, y, watching ? 'stand' : depth === 1 ? 'use' : 'walk', dir);
         c.restore();
-        if (wade > 0.8) r(x - 9, y - 10 * (size?.[1] ?? 1), 18, 1, '#defdfa');
+        if (depth) {
+          r(x - 9, waterline, 18, 1, '#defdfa');
+          for (const side of [-1, 1])
+            r(x + side * 10, waterline + side * Math.sin(age * 11) * 2, 4, 1, cream);
+        }
       } else {
         const f = phase.action === 'incident' ? progress : 1;
         actor(289 - 22 * f, 97 + 58 * f, f < 1 ? 'walk' : 'raise_hand', f < 1 ? 'down' : 'left');
@@ -672,6 +679,7 @@ export function outdoorsScene(
   } else if (id === 'marina') {
     if (!onMap) waves(0);
     c.drawImage(jetty(), 0, 0);
+    lastFerry(c, cityHour, t, false);
     // Step off the returned boat onto the western pier before casting.
     // The angler uses the same appearance and clock as the sailing visitor.
     const fishing = onMap && elapsed >= 5;
