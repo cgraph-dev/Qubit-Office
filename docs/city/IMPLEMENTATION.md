@@ -6,14 +6,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
-| N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Carry session identity and object reservations across distinct floor plans. Let the Office planner own special activities as well as workroom breaks. |
-
-## Regions and venue details
-
-| Requirements | Source | Remaining decision or check |
-| --- | --- | --- |
-| M7 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
+| N6 | `walkways.ts` `venueWorld.ts` `roomView.ts` | Check furniture clearance across all activity changes and differentiate the remaining shared desk arrangements. |
 
 ## Deferred review and business
 
