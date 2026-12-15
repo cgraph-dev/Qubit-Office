@@ -78,6 +78,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   let skew = 0;
   const narrowMq = typeof matchMedia === 'function' ? matchMedia(NARROW_QUERY) : null;
   const phoneMq = typeof matchMedia === 'function' ? matchMedia(PHONE_QUERY) : null;
+  let locateVisitor: ((id: string) => void) | undefined;
   let mapCamera: UiContext['camera'] | undefined;
   const panels: Record<PanelName, boolean> = {
     sidebar: narrowMq?.matches ? false : prefs.sidebarOpen,
@@ -148,6 +149,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       uiSelecting = true;
       try {
         world.select(sel, opts);
+        if (sel?.type === 'agent' && opts?.focus) locateVisitor?.(sel.id);
       } catch (err) {
         selection = prev;
         applyLayout();
@@ -159,7 +161,8 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     focusSelection() {
       if (selection) ctx.select(selection, { focus: true });
     },
-    setMapCamera(camera) {
+    setMapCamera(camera, locate) {
+      locateVisitor = locate;
       mapCamera = camera;
     },
     camera(action) {

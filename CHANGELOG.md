@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A câmera da cidade encontra o agente escolhido na barra lateral e respeita a opção Seguir. Arraste o mapa para soltar a câmera.
 - Clique no visitante durante uma atividade para abrir o perfil da sessão. O toque é cancelado se a pessoa sair ou mudar durante o gesto.
 - Dois agentes podem caminhar para elevadores diferentes ao mesmo tempo. A saída para a rua continua liberando uma pessoa por vez.
 - Os 24 locais de trabalho abrem a simulação original do escritório. As atividades e partidas usam os visitantes presentes, sem inventar colegas.

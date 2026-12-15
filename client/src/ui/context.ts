@@ -65,7 +65,7 @@ export interface UiContext {
   invalidate(): void;
   /** Abre/fecha um painel (sem argumento: alterna). */
   /** Os controles do cabeçalho acompanham a câmera ativa. */
-  setMapCamera?(camera?: UiContext['camera']): void;
+  setMapCamera?(camera?: UiContext['camera'], locate?: (id: string) => void): void;
   togglePanel(name: PanelName, open?: boolean): void;
   isPanelOpen(name: PanelName): boolean;
   /** Tela estreita: painéis viram gavetas sobrepostas. */

@@ -772,15 +772,25 @@ export function cityMap(
   const me = walker(saved?.x ?? sidewalk?.x ?? homeX, saved?.y ?? sidewalk?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
   const visitor = visitorEditor(map, me.seed);
-  follow.onchange = () => {
-    const id = follow.value;
+  function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
+    if (map.hidden || !parent.open || finishReturns) return;
+    // Manual selection owns the camera until the next drag or tour.
+    touring = false;
+    tour?.setAttribute('aria-pressed', 'false');
+    follow.value = '';
     const person = crowd.get(id);
-    if (!person) return;
-    focusAt(person.x, person.y);
-    follow.value = id;
+    const agent = ctx.agent(id);
+    if (!person || !agent || !canVisit(agent, ctx.dismissed) || ctx.store.replaying ||
+        (!ctx.store.mock && ctx.store.connection !== 'open')) return;
+    const offset = localPosition(person);
+    const x = person.x + (offset?.x ?? 0);
+    const y = person.y + (offset?.y ?? 0);
+    focusAt(x, y);
+    if (track) follow.value = id;
     ctx.citySound?.('sparkle');
-    pulseAt(person.x, person.y);
-  };
+    pulseAt(x, y);
+  }
+  follow.onchange = () => locateVisitor(follow.value, true);
   const parcels = classic ? undefined : parcelJournal(tools, lots, directions, id => {
     if (!crowd.has(id)) return;
     tools.hidePopover();
@@ -1035,7 +1045,7 @@ export function cityMap(
     if (action === 'overview') overview();
     else magnify(action === 'zoomIn' ? 1.5 : 1 / 1.5);
   };
-  ctx.setMapCamera?.(mapCamera);
+  ctx.setMapCamera?.(mapCamera, locateVisitor);
   // The feed floats over the canvas. Allow for its actual overlap only when
   // framing a destination, so free pan, overview and follow keep the full map.
   function frameDestination(area: { x: number; y: number; w: number; h: number }, limit: number, maxScale = Infinity) {
@@ -2075,7 +2085,7 @@ export function cityMap(
     },
     resumeMap() {
       finishReturns = undefined;
-      ctx.setMapCamera?.(mapCamera);
+      ctx.setMapCamera?.(mapCamera, locateVisitor);
       camera();
     },
     allowVisit(site: string, name: string) {

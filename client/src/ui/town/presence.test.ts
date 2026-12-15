@@ -79,3 +79,25 @@ it('keeps arrival order through snapshot sorting and removes a visitor on new wo
   expect(visitors([{ ...b, status: 'working' }, a], ids, new Set())).toEqual([a]);
   expect(visitors([], ids, new Set())).toEqual([]);
 });
+
+it('retains the followed overflow visitor across roster changes and both floor views', () => {
+  const guests = Array.from({ length: 14 }, (_, i) =>
+    ({ id: 'guest-' + i, roomId: 'repo', status: 'idle' }) as AgentInfo);
+  const target = guests[12];
+  const rooms = new Map();
+  ensureFloors(rooms, 'hotel');
+  const projects = new Map([['repo', 'Launch']]);
+  syncProjects(rooms, 'hotel', guests, projects);
+  const key = floorAssignments(rooms, 'hotel').get(session(target))!;
+  expect(key).toMatch(/^live:hotel\/[2-9]:repo$/);
+  const ids = new Set([target.id, ...guests.map(a => a.id)]);
+  const reordered = guests.slice(2).reverse();
+  const here = visitors(reordered, ids, new Set());
+  syncProjects(rooms, 'hotel', here, projects);
+  expect(floorVisitors(here, 'hotel', key, floorAssignments(rooms, 'hotel'))[0]).toBe(target);
+  const snap = { meta: { startedAt: 1 }, rooms: [{ id: 'repo', name: 'Launch' }], agents: reordered } as OfficeSnapshot;
+  const local = venueSnapshot(snap, 'hotel', 'Hotel', here, rooms);
+  const occupant = local.agents.find(a => a.id === target.id);
+  expect(occupant?.roomId).toBe('venue/hotel/' + key);
+  expect(local.rooms.some(r => r.id === occupant?.roomId)).toBe(true);
+});
