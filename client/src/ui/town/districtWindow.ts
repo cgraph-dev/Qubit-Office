@@ -11,7 +11,7 @@ for (const [district, venues] of [
 
 // Each pair of windows looks onto the same street. Keep moving scenery
 // clipped to the glass, with near objects in front of the distant skyline.
-export function districtWindow(c: CanvasRenderingContext2D, id: string, centre: number, t: number) {
+export function districtWindow(c: CanvasRenderingContext2D, id: string, centre: number, t: number, hour = 13) {
   const view = views.get(id);
   if (!view) return false;
   const right = centre > 192;
@@ -30,11 +30,14 @@ export function districtWindow(c: CanvasRenderingContext2D, id: string, centre: 
   c.beginPath();
   c.rect(0, 0, 40, 28);
   c.clip();
+  const night = hour < 6 || hour >= 20;
+  const dusk = hour >= 17 || hour < 8;
   const sky = c.createLinearGradient(0, 0, 0, 28);
-  sky.addColorStop(0, { lantern: '#b88fca', alpine: '#74add3', quay: '#5495be', oasis: '#6b508c' }[view]);
-  sky.addColorStop(0.7, view === 'alpine' || view === 'quay' ? '#ffebcd' : '#ffae78');
+  sky.addColorStop(0, night ? '#161d48' : dusk ? '#90579c' : { lantern: '#b88fca', alpine: '#74add3', quay: '#5495be', oasis: '#6b508c' }[view]);
+  sky.addColorStop(0.7, night ? '#524075' : dusk ? '#ff9468' : view === 'alpine' || view === 'quay' ? '#ffebcd' : '#ffae78');
   c.fillStyle = sky;
   c.fillRect(0, 0, 40, 28);
+  if (night) for (let i=0;i<8;i++) fill(2+i*5, 2+i*7%11, 1, 1, '#ffe4ae');
   if (right) {
     fill(26, 5, 6, 8, '#fff1c1');
     fill(25, 6, 8, 6, '#fff1c1');
@@ -94,7 +97,8 @@ export function districtWindow(c: CanvasRenderingContext2D, id: string, centre: 
   } else {
     fill(0, 16, 40, 12, '#377b9d');
     for (let j = 0; j < 16; j++) fill((j * 13 + t * 3) % 40, 17 + ((j * 7) % 11), 4, 1, '#99d6dc');
-    if (right) {
+    if (night) for (let i=0;i<8;i++) fill(2+i*5, 2+i*7%11, 1, 1, '#ffe4ae');
+  if (right) {
       fill(28, 6, 5, 12, '#fff0c8');
       fill(28, 11, 5, 3, '#ba4740');
       fill(27, 5, 7, 3, ink);

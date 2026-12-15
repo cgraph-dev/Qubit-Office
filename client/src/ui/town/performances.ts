@@ -165,7 +165,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     r(11, 44, 362, 4, ink);
     r(11, 44, 362, 1, accent);
     for (const x of [44, 340]) {
-      if (stone || theme === 'ticker' || !districtWindow(c, id, x, t))
+      if (stone || theme === 'ticker' || !districtWindow(c, id, x, t, cityHour))
         prop(stone ? 'floor_lamp' : theme === 'ticker' ? 'tv' : 'window', x, 43);
       if (stone) prop('floor_lamp', x, 197);
       else if (!['shop', 'ward', 'screen', 'class', 'lab', 'ticker', 'freight'].includes(theme))
@@ -222,11 +222,19 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.restore();
     return;
   }
+  const night = cityHour >= 20 || cityHour < 6;
+  const dusk = cityHour >= 17 || cityHour < 8;
   if (id === 'island') {
     box(99, 5, 186, 98, ink);
-    r(102, 8, 180, 51, '#f5a589');
-    disc(218, 37, 18, gold);
-    r(102, 58, 180, 42, '#2283a1');
+    const sky = night ? '#222549' : dusk ? '#f5a589' : '#7bc9ea';
+    r(102, 8, 180, 51, sky);
+    if (night) {
+      for (let i = 0; i < 21; i++) r(105 + i * 31 % 171, 12 + i * 13 % 40, 2, 1, cream);
+      disc(202, 25, 11, cream);
+      disc(207, 22, 10, sky);
+    } else disc(210, dusk ? 46 : 26, 15, gold);
+    r(102, 58, 180, 42, night ? '#173a60' : dusk ? '#485580' : '#2283a1');
+    for (let i=0; i<10; i++) r(196 + Math.sin(t+i)*4,60+i*4,12+i,2,night ? '#91bdca' : '#ffe4a3');
     for (let j = 0; j < 41; j++) r(104 + ((j * 27) % 167) + Math.sin(j + t) * 2, 60 + (j % 37), 9, 1, cream);
     for (const x of [119, 176, 234, 264]) r(x, 7, 3, 95, ink);
     prop('cafe_table', 192, 97);
@@ -278,8 +286,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       line(u + 22, 81, u + 3, 98, gold, 2);
     }
   } else if (id === 'trailers') {
-    box(100, 5, 184, 68, '#f9b576');
-    disc(173, 32, 14, cream);
+    box(100, 5, 184, 68, night ? '#232950' : dusk ? '#f9b576' : '#93d3e2');
+    disc(173, dusk && !night ? 41 : 26, night ? 9 : 14, cream);
     for (let j = 0; j < 26; j++) {
       const u = 108 + j * 6,
         v = 51 + 9 * Math.sin(j * 0.7);

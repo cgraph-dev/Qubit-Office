@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- As janelas dos bairros, a ilha e o acampamento acompanham a hora da cidade também fora da pesca.
+- Os controles da prefeitura e do mapa usam foco de teclado visível e áreas maiores em telas sensíveis ao toque.
 - Nas mesas locais, uma opção desligada por padrão mantém o texto não enviado após recarregar a aba. Desmarque para apagar as cópias da aba. Anexos ficam de fora.
 - O diretório da prefeitura abre as mesas do tribunal, dos correios, do arquivo, da biblioteca e do banco sem substituir andares existentes.
 - A bilheteria da estação voltou a mostrar visitantes entre as vigas de madeira. Os bancos e o mapa mantêm a navegação por teclado.

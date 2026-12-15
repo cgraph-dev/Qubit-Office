@@ -193,7 +193,7 @@ function openHarbor(ctx: UiContext) {
       ctx.citySound?.(bell ? 'elevator' : 'sparkle');
     lastChime = chime;
     const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
-    const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
+    const hour = cityAmbient(ctx.prefs.daylight).hour;
     const football = venue === 'football';
     const match = game && matchAt(age, football, game.bench ?? 0);
     const score = match && game?.partner ? tr('Ouro {0} · Azul {1}', match.score) : '';

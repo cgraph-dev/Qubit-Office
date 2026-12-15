@@ -107,3 +107,33 @@ dialog.town-mission {
 .mission-directory { margin: 0 12px 8px; }
 .mission-directory summary { padding: 8px 0; cursor: pointer; color: var(--ui-accent, #ffe18a); }
 .mission-directory button { max-width: 100%; margin: 3px; white-space: normal; }
+
+/* Local equivalents for dashboard control spacing, typography and focus.
+   Preserve the cabinet palette independently of the OS color scheme. */
+.town-mission, .town .town-tools {
+  --city-unit: 4px;
+  --city-control-radius: var(--radius-sm, 3px);
+  --city-focus: var(--ui-accent, #ffe18a);
+  --city-body: "IBM Plex Sans", system-ui, sans-serif;
+}
+.town-mission :is(button,select,summary), .town .town-tools :is(button,select,input) {
+  font-family: var(--city-body);
+  border-radius: var(--city-control-radius);
+}
+.town-mission :is(button,select) {
+  min-height: calc(9 * var(--city-unit));
+  padding: calc(2 * var(--city-unit)) calc(3 * var(--city-unit));
+}
+.town-mission :is(button,select,summary):focus-visible,
+.ui-root .town .town-tools :is(button,select,input):focus-visible {
+  outline: 2px solid var(--city-focus);
+  outline-offset: 2px;
+}
+@media (pointer:coarse) {
+  .town-mission :is(button,select), .town .town-tools :is(button,select) {
+    min-height: calc(12 * var(--city-unit));
+  }
+}
+@media (forced-colors:active) {
+  .town-mission, .town .town-tools { --city-focus: Highlight; }
+}
