@@ -472,6 +472,39 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           active ? (['stretch', 'raise_hand', 'cheer', 'talk'] as const)[Math.floor(t * 3) % 4] : 'stand',
         );
     }
+    if (id === 'theatre') {
+      // Scalloped pelmet with brass trim and paired fluted columns.
+      for (let i = 0; i < 200; i++) {
+        const hem = Math.round(8 + 9*Math.sin(Math.PI*(i%40)/40));
+        r(92+i,7,1,hem,i%5 ? '#631537' : '#972445');
+        r(92+i,7+hem,1,2,gold);
+      }
+      for (const x of [88,278]) {
+        box(x,10,18,90,'#905037');
+        for (let j=0;j<3;j++) r(x+3+j*5,18,2,75,gold);
+        for (const y of [9,92]) box(x-2,y,22,8,gold);
+      }
+    } else if (id === 'cinema') {
+      for (const x of [90,274]) {
+        box(x,9,20,91,'#152039');
+        for (let j=0;j<10;j++) r(x+6,14+j*8,8,4,(j+frame)%10 === 0 ? gold : '#657991');
+        for (const y of [24,57,84]) {
+          disc(x+10,y,9,ink);
+          disc(x+10,y,6,'#46516d');
+          disc(x+10,y,3,'#151326');
+        }
+      }
+    } else if (id === 'studio') {
+      for (const x of [89,273]) {
+        box(x,8,22,90,'#14283b');
+        for (let j=0;j<6;j++) {
+          const v = 12+j*14;
+          box(x+2,v,18,13,'#45627c');
+          r(x+5,v+3,12,6,(frame+j)%8 ? '#67ceeb' : cream);
+        }
+      }
+      r(116,90,152,4,'#42deee');
+    }
   } else if (theme === 'safe') {
     box(132, 9, 120, 94, '#64728d');
     disc(192, 56, 43, ink);
@@ -582,7 +615,41 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   } else {
     box(116, 6, 152, 61, ink);
     box(121, 10, 142, 52, theme === 'class' ? '#215753' : '#193857');
-    for (let j = 0; j < 15; j++) {
+    // Keep landmarks inside the existing display recess, clear of the aisle.
+    const tick = still ? 0 : t;
+    if (id === 'arcade') {
+      r(122, 11, 140, 50, '#120f34');
+      for (let j = 0; j < 42; j++) r(125 + (j*23)%132, 13 + (j*31)%45, 1, 1, cream);
+      for (let i = 0; i < 7; i++) {
+        const x = 138 + 16*i + 8*Math.sin(tick);
+        for (const y of [16, 29]) {
+          const color = y === 16 ? pink : mint;
+          r(x,y+2,10,5,color);
+          r(x+2,y,6,9,color);
+          for (const dx of [2,6]) r(x+dx,y+3,2,2,ink);
+          for (const dx of [0,8]) r(x+dx,y+7,2,2+(Math.floor(tick*4)%2)*2,color);
+        }
+      }
+      const ship = 191 + Math.sin(tick*1.6)*54;
+      r(ship-6,54,13,3,cream);
+      r(ship-2,50,5,5,mint);
+      r(ship,47-(tick*16)%9,1,3,gold);
+    } else if (id === 'brokerage' || id === 'exchange') {
+      r(122,11,140,50,'#0e2031');
+      for (let y = 16; y < 60; y += 9) r(124,y,136,1,'#203853');
+      for (let j = 0; j < 22; j++) {
+        const x = 127 + j*6;
+        const y = 43 - j + Math.sin(j*.68 + tick*.7)*7;
+        if (id === 'brokerage') {
+          const col = Math.cos(j*.68 + tick*.7) > 0 ? pink : mint;
+          r(x,y-7,1,15,col);
+          r(x-1,y-3,3,7,col);
+        } else {
+          line(x,y,x+6,42-j+Math.sin((j+1)*.68+tick*.7)*7,gold,2);
+          r(x,53-(j*5)%9,4,3+(j*5)%9,mint);
+        }
+      }
+    } else for (let j = 0; j < 15; j++) {
       const h = 10 + Math.sin(j * 0.7 + t) * 8 + j * 1.3;
       r(130 + j * 8, 55 - h, 5, h, j % 3 ? accent : cream);
     }

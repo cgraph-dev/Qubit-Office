@@ -38,6 +38,7 @@ const assert = require('node:assert/strict');
       }
       const stage = d.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
+      if (process.env.CITY_INTERIORS) await stage.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
       const programs = Number(await stage.getAttribute('data-program'));
       assert(programs > 0, id);
       cues += programs;
