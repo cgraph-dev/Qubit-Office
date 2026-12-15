@@ -14,7 +14,9 @@ const assert = require('node:assert/strict');
       const end = performance.now() + 55000;
       while (performance.now() < end) {
         for (const b of document.querySelectorAll('[data-place][data-scene]')) {
-          const key = b.dataset.place + '/' + (b.dataset.occupants || b.dataset.outside);
+          const ids = JSON.parse(b.dataset.participants || '[]');
+          if (!ids.length || new Set(ids).size !== ids.length) throw Error('Invalid participants at ' + b.dataset.place);
+          const key = b.dataset.place + '/' + ids.sort().join(',');
           const list = (observed[key] ??= []);
           if (!list.includes(b.dataset.scene)) list.push(b.dataset.scene);
         }

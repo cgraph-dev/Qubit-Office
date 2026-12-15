@@ -1941,11 +1941,16 @@ export function cityMap(
     visitorsAt.clear();
     const occupants = new Map<string, string[]>();
     const outside = new Map<string, string>();
+    const yardGuests = new Map<string, string[]>();
     for (const [id, w] of crowd) {
       const person = idle.get(id);
       if (!person) continue;
-      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat &&
-          (id === follow.value || !visitorsAt.has(w.outside))) visitorsAt.set(w.outside, id);
+      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) {
+        if (id === follow.value || !visitorsAt.has(w.outside)) visitorsAt.set(w.outside, id);
+        const ids = yardGuests.get(w.outside) ?? [];
+        ids.push(id);
+        yardGuests.set(w.outside, ids);
+      }
       if (w.outside && (id === follow.value || !outside.has(w.outside))) outside.set(w.outside, person.name);
       if (!w.inside || w.exitAt !== undefined || clock - w.entered < thresholdSeconds) continue;
       const group = occupants.get(w.inside);
@@ -1982,6 +1987,12 @@ export function cityMap(
       }
       marker(b, 'scene', action);
       marker(b, 'occupants', group && JSON.stringify(group));
+      // Indoor occupancy alone omits open-air visits and both sides of a match.
+      const yard = yardGuests.get(site);
+      const participants = match || yard
+        ? [...new Set([match?.id, match?.partner, ...(yard ?? []), ...(group ?? [])].filter(id => id && idle.has(id)))]
+        : group;
+      marker(b, 'participants', participants?.length ? JSON.stringify(participants) : undefined);
       marker(b, 'outside', match ? idle.get(match.id)?.name : outside.get(site));
       marker(b, 'companion', match?.partner ? idle.get(match.partner)?.name : undefined);
     }

@@ -20,20 +20,22 @@ const assert = require('node:assert/strict');
       const summary = await p.evaluate(async () => {
         const active = new Set();
         const seen = new Set();
+        const walkers = new Set();
         let recalls = 0,
           stale = 0;
         const store = window.qubitOffice.store;
         if (store.mock || store.replaying) throw new Error('Expected live source');
         const inside = () =>
           new Set(
-            [...document.querySelectorAll('[data-place][data-occupants]')].flatMap((e) =>
-              JSON.parse(e.dataset.occupants),
+            [...document.querySelectorAll('[data-place][data-participants]')].flatMap((e) =>
+              JSON.parse(e.dataset.participants),
             ),
           );
         const end = performance.now() + 145000;
         while (performance.now() < end) {
           const roster = new Map(store.snapshot.agents.map((a) => [a.id, a]));
           const street = new Set([...document.querySelector('.town-follow').options].map((o) => o.value));
+          for (const id of street) if (id) walkers.add(id);
           const here = inside();
           for (const id of active) {
             if (roster.get(id)?.status === 'working') {
@@ -51,7 +53,7 @@ const assert = require('node:assert/strict');
           }
           await new Promise((resolve) => setTimeout(resolve, 250));
         }
-        return { uniqueVisitors: seen.size, recalls, stale };
+        return { streetSessions: walkers.size, uniqueVisitors: seen.size, recalls, stale };
       });
       console.log('Live observation', summary);
       assert.equal(summary.stale, 0);
