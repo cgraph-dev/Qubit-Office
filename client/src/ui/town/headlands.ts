@@ -209,7 +209,16 @@ export function headlands() {
       y1 = (ctx.canvas.height - m.f) / m.d + 48;
     if (x0 > 20 && x1 < 2310 && y0 > 14) return;
     ctx.save();
-    for (const { x, y, k, ax, ay, canvas } of forest) {
+    // The trees are sorted by foot height. Skip the entire north forest
+    // when following a visitor at the shoreline.
+    let lo = 0, hi = forest.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (forest[mid].y < y0) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let i = lo; i < forest.length; i++) {
+      const { x, y, k, ax, ay, canvas } = forest[i];
       if (y > y1) break;
       if (y < y0 || x < x0 || x > x1) continue;
       ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.a * k, m.e + x * m.a, m.f + y * m.d);

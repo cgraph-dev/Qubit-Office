@@ -1,3 +1,4 @@
+import { creekSeats } from './ridge';
 // Service buildings have a short setback for visitors. The seat backs clear
 // the front steps and their access spurs stop before the pedestrian throughway.
 export const courtyards = [
@@ -7,8 +8,9 @@ export const courtyards = [
   { site: 'market', seat: [1240, 1032], walk: 524 },
 ] as const;
 export const birdSeats = courtyards.map((row) => row.seat);
+export const birdWalks = [...birdSeats, ...creekSeats];
 export function birdSeat(point: readonly number[]) {
-  return birdSeats.some(([x, y]) => point[0] === x && point[1] === y);
+  return birdWalks.some(([x, y]) => point[0] === x && point[1] === y);
 }
 
 // Birds approach the first seated visitor, hop between crumbs, then leave.

@@ -42,7 +42,7 @@ import { guardianSite, guardian, guardPose, parkingIncident } from './incidents'
 import { groundPitch } from './projection';
 import { policePatrol } from './policeFlight';
 import { rescue } from './rescue';
-import { birdSeat, birdSeats, sparrows } from './courtyards';
+import { birdSeat, birdWalks, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
@@ -1315,7 +1315,7 @@ export function cityMap(
     const boat = !classic && !quiet.checked && !ride && action === 'visit' && target !== 'tower'
       ? islandTrip(ax, ay, target, lots, directions) : undefined;
     const plan = ride?.plan ?? boat?.plan;
-    const seats = value === 'ridge' ? ridgeBenches : value === 'birds' ? birdSeats : undefined;
+    const seats = value === 'ridge' ? ridgeBenches : value === 'birds' ? birdWalks : undefined;
     if (value === 'sit' || seats) {
       if (reserve(p, seats)) {
         p.seated = false;
@@ -1456,7 +1456,16 @@ export function cityMap(
   }
   const offLights = [ctx.store.on('snapshot', reconcile), ctx.store.on('connection', reconcile)];
   // Include local assignments and dismissals even if the server is quiet.
-  const lightTimer = window.setInterval(refreshSignals, 1000);
+  let lightTimer = 0;
+  function visibility() {
+    clearInterval(lightTimer);
+    cancelAnimationFrame(frame);
+    if (document.hidden) return;
+    dirty = true;
+    refreshSignals();
+    lightTimer = window.setInterval(refreshSignals, 1000);
+    frame = requestAnimationFrame(render);
+  }
   const fire = fireControl();
   function render(now: number) {
     if (finishReturns && (!crowd.size || !parent.isConnected)) {
@@ -1633,7 +1642,7 @@ export function cityMap(
       const occupied = Array.from(crowd.values()).flatMap((w) =>
         w === crowd.get(follow.value) ? [] : (w.reservation ?? []),
       );
-      const birdsFull = !chooseBench(birdSeats, occupied, seat, 0);
+      const birdsFull = !chooseBench(birdWalks, occupied, seat, 0);
       if (birdsOption.disabled !== birdsFull) birdsOption.disabled = birdsFull;
       const full = !chooseBench(ridgeBenches, occupied, seat, 0);
       if (ridgeOption.disabled !== full) ridgeOption.disabled = full;
@@ -2499,7 +2508,8 @@ export function cityMap(
       camera();
     }
   }
-  frame = requestAnimationFrame(render);
+  document.addEventListener('visibilitychange', visibility);
+  visibility();
   return {
     map,
     buttons,
@@ -2559,6 +2569,7 @@ export function cityMap(
         seat: me.route.length ? undefined : seat,
       });
       offLights.forEach(off => off());
+      document.removeEventListener('visibilitychange', visibility);
       clearInterval(lightTimer);
       subway.dispose();
       map.remove();

@@ -301,3 +301,19 @@ it('reserves only the occupied half of the observer bench and leaves the other s
   expect(chooseBench([bench], [guest], observer, 0)).toBeUndefined();
   expect(chooseBench([bench], [guest], undefined, 0)).toEqual(observer);
 });
+
+import { ridgeBenches, creekSeats } from './ridge';
+import { birdSeat } from './courtyards';
+it('connects each side trail to HQ and gives every overlook two reservable places', () => {
+  const [x,y] = bay.lots.tower;
+  for (const seat of ridgeBenches) {
+    const [u,v] = seat;
+    expect(bay.directions(x,y,u,v).slice(-2)).toEqual([u,v]);
+    expect(bay.directions(u,v,x,y).slice(-2)).toEqual([x,y]);
+    const a = chooseBench([seat], [], undefined, 0)!;
+    const b = chooseBench([seat], [a], undefined, 1)!;
+    expect(a.side).toBe(-b.side);
+    expect(chooseBench([seat], [a,b], undefined, 2)).toBeFalsy();
+  }
+  expect(creekSeats.every(birdSeat)).toBe(true);
+});
