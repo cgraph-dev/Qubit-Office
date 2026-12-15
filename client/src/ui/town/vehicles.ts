@@ -278,7 +278,7 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   return { sprite, hubs, lamps };
 }
 
-export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false, signal = 0) {
+export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false, signal = 0, seats = 0) {
   const step = Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
   const key = (k * 4 + Number(city) * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
   let sprite = sprites.get(key);
@@ -290,6 +290,22 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
   const scale = city ? (k === 5 ? .295 : .28) : .25;
   c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
   c.drawImage(sprite.sprite, -68, -100);
+  if (seats && Math.abs(step) < bearings * .72) {
+    // Draw occupants in the side panes without caching a sprite for every manifest.
+    const theta = step * Math.PI / (2 * bearings);
+    for (let seat = 0; seat < 4; seat++) {
+      if (!(seats & (1 << seat))) continue;
+      const along = -37 + seat * 13;
+      const x = along * Math.cos(theta) - 19 * Math.sin(theta);
+      const y = (along * Math.sin(theta) + 19 * Math.cos(theta)) * .86 - 21;
+      c.fillStyle = '#172d48';
+      c.fillRect(x - 4, y - 6, 8, 9);
+      c.fillStyle = '#ffcb91';
+      c.fillRect(x - 2, y - 3, 5, 5);
+      c.fillStyle = ['#ffc347', '#5be2d3', '#f28186', '#b69bfe'][seat];
+      c.fillRect(x - 4, y + 3, 8, 5);
+    }
+  }
   if (signal) {
     const near = signal * Math.cos(angle) > 0;
     c.fillStyle = '#ffae16';
@@ -314,6 +330,7 @@ export type StreetVehicle = {
   model: number;
   braking: boolean;
   index: number;
+  bus?: { line: number; seats: number; countOnboard: number; stop: string };
   north?: boolean;
   signal?: number;
   distance?: number;
@@ -332,6 +349,6 @@ export function paintVehicle(c: C, v: StreetVehicle) {
   }
   c.translate(v.x, v.y);
   c.scale(2, 2);
-  roadVehicle(c, v.model, v.angle, (v.distance ?? v.index) / 2, v.braking, true, v.signal);
+  roadVehicle(c, v.model, v.angle, (v.distance ?? v.index) / 2, v.braking, true, v.signal, v.bus?.seats);
   c.restore();
 }

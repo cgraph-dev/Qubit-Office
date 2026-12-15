@@ -206,14 +206,22 @@ export function roadTransit(
       for (let vehicle = 0; vehicle < count; vehicle++) {
         const pose = vehicleAt(line, t, vehicle);
         let kind: Journey['service'] = 'bus';
+        let seats = 0, countOnboard = 0;
         for (const j of passengers.values()) {
           if (j.line === line && j.vehicle === vehicle && j.departure! - 2 <= t && t < j.arrival!) {
             kind = j.service;
-            break;
+            if (kind !== 'bus') break;
+            if (t >= j.departure!) {
+              seats |= 1 << (j.seat ?? 0);
+              countOnboard++;
+            }
           }
         }
         const ahead = lane[(pose.index + 24) % lane.length];
-        vehicles.push({ ...pose, model: models[kind], signal: turnSignal(pose.angle, ahead.angle, t) });
+        const bus = kind === 'bus' ? {
+          line, seats, countOnboard, stop: lines[line].stops[pose.nextStop][2],
+        } : undefined;
+        vehicles.push({ ...pose, bus, model: models[kind], signal: turnSignal(pose.angle, ahead.angle, t) });
       }
     }
     return vehicles;

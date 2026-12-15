@@ -45,7 +45,8 @@ it('dispatches every service to a reachable stop and follows one vehicle across 
         expect(directions(...platform(j, true), x, y).slice(-2)).toEqual([x, y]);
         const next = { ...j, departure: undefined };
         reserveDeparture(next, 8, [j]);
-        expect(next.departure).toBeCloseTo(time + interval);
+        expect(next.departure).toBeCloseTo(time + (service === 'bus' ? 0 : interval));
+        expect(vehicleAt(line, time + .1, j.vehicle!).nextStop).toBe(calls[(i + 1) % calls.length].stop);
       });
     }
   }
@@ -83,4 +84,21 @@ it('needs a connected walk at both ends of a ride and can choose another stop', 
   expect(fallback).toBeDefined();
   expect(platform(fallback!.plan)).not.toEqual(nearest);
   expect(fallback!.route.slice(-2)).toEqual(platform(fallback!.plan));
+});
+
+it('shares four bus seats, queues overflow and frees a recalled rider’s seat without mixing taxis', () => {
+  const riders: Journey[] = [];
+  const book = (service: Journey['service']) => {
+    const j = planRide(120, 140, service, 12);
+    reserveDeparture(j, 8, riders);
+    riders.push(j);
+    return j;
+  };
+  const first = book('bus');
+  for (let i = 1; i < 4; i++) expect(book('bus').departure).toBe(first.departure);
+  expect(riders.map(r => r.seat)).toEqual([0, 1, 2, 3]);
+  expect(book('bus').departure).toBeGreaterThan(first.departure!);
+  riders.splice(1, 1);
+  expect(book('taxi').departure).toBeGreaterThan(first.departure!);
+  expect(book('bus')).toMatchObject({ departure: first.departure, seat: 1 });
 });

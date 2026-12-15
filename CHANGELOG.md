@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ônibus urbanos compartilham quatro assentos, mostram passageiros nas janelas e indicam linha, próxima parada e lotação de perto.
 - Na curva cívica, carros cedem a vez quando um ônibus bloqueia a saída. A outra via continua livre.
 - Basquete, futebol e vôlei de praia alternam jogadas, com fintas, defesas, saltos e efeitos no contato com a bola.
 - O helicóptero da polícia patrulha a cidade, recolhe um ladrão fictício no banco e volta ao heliporto depois da escolta até a prisão.

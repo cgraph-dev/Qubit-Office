@@ -57,7 +57,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { connectedWalk, journeyPhase, reachableRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
+import { busSeats, connectedWalk, journeyPhase, reachableRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -1922,7 +1922,9 @@ export function cityMap(
         if (!draw) continue;
         foreground(p.y);
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
-        caption(idle.get(id)!.name + ' · ' + mode, p.x, p.y, true);
+        if (trip?.service !== 'bus' || follow.value === id) {
+          caption(idle.get(id)!.name + ' · ' + mode, p.x, p.y, true);
+        }
         continue;
       }
       const atGate = !p.route.length && !!p.destination && !activities.includes(p.destination);
@@ -2281,6 +2283,12 @@ export function cityMap(
         gesture = undefined;
         delete map.dataset.gesture;
       } else ribbonWhip(c,origin,target,pitch,age,quiet.checked);
+    }
+    // Give speech and followed riders priority over timetable labels.
+    if (scale >= 1.4) for (const { bus, x, y } of scheduled) {
+      if (!bus?.countOnboard) continue;
+      const stop = namesBySite.get(bus.stop) ?? bus.stop;
+      caption(`B${bus.line + 1} → ${stop}  ${bus.countOnboard}/${busSeats}`, x, y, false);
     }
     // Names sit above foreground props and stack when walkers meet at a doorway.
     c.save();

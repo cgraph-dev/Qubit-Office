@@ -4,6 +4,7 @@ import { traceStreet } from './pavement';
 
 export const services = ['bus', 'taxi', 'sedan', 'hatch'] as const;
 export type Service = (typeof services)[number];
+export const busSeats = 4;
 export type Journey = {
   line: number;
   from: number;
@@ -13,6 +14,7 @@ export type Journey = {
   departure?: number;
   arrival?: number;
   vehicle?: number;
+  seat?: number;
 };
 
 // Run against the one-way ambient fleets in the free lane. Join the two
@@ -150,7 +152,20 @@ export function reserveDeparture(j: Journey, now: number, others: Iterable<Journ
   for (;; slot++) {
     const departure = start + slot * interval;
     const vehicle = (slot % count + count) % count;
-    if (reserved.some(o => o.vehicle === vehicle && o.arrival! > departure && o.departure! < departure + duration)) continue;
+    // A seat must stay free for the entire leg, including intermediate stops.
+    // Private bookings keep the vehicle through drop-off before it changes livery.
+    let occupied = 0;
+    for (const o of reserved) {
+      if (o.vehicle !== vehicle || o.arrival === undefined || o.departure === undefined) continue;
+      const shared = j.service === 'bus' && o.service === 'bus';
+      const buffer = shared ? 0 : dwell;
+      if (o.arrival + buffer <= departure || o.departure >= departure + duration + buffer) continue;
+      occupied |= shared ? 1 << (o.seat ?? 0) : (1 << busSeats) - 1;
+    }
+    let seat = 0;
+    while (occupied & (1 << seat)) seat++;
+    if (seat >= busSeats) continue;
+    j.seat = j.service === 'bus' ? seat : undefined;
     j.vehicle = vehicle;
     j.departure = departure;
     j.arrival = departure + duration;
@@ -160,14 +175,16 @@ export function reserveDeparture(j: Journey, now: number, others: Iterable<Journ
 export function vehicleAt(line: number, now: number, vehicle: number) {
   const { calls, period, interval, lane } = timetable(line);
   const time = ((now - vehicle * interval) % period + period) % period;
-  const call = calls.findLast(c => c.departure <= time)!;
+  const i = calls.findLastIndex(c => c.departure <= time);
+  const call = calls[i];
+  const nextStop = calls[(i + 1) % calls.length].stop;
   // One second to accelerate and brake. Hold the exact kerb position while boarding.
   const t = Math.min(time - call.departure, call.duration);
   const left = call.duration - t;
   const travel = t < 1 ? t*t/2 : left < 1 ? call.duration - 1 - left*left/2 : t - 0.5;
   const index = (call.at + Math.round(travel * speed)) % lane.length;
   const { x, y, angle } = lane[index];
-  return { x: 2*x, y: 2*y, angle, braking: left < 1, index };
+  return { x: 2*x, y: 2*y, angle, braking: left < 1, index, nextStop };
 }
 export function journeyPhase(j: Journey, now: number) {
   if (j.departure === undefined) return 'walking';
