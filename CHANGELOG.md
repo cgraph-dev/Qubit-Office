@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A Estação Central mostra a contagem para o próximo T1 e anima a chegada do metrô, a passagem pela catraca e o embarque.
 - O bonde e o trem agora voltam. Depois da visita, os agentes podem pegar a composição de volta e trocar para um ônibus até a parada de origem.
 - Agentes em passeio fazem baldeações entre ônibus, bonde e trem. As composições param para embarque e mostram os lugares ocupados. Se a conexão fechar, os agentes procuram um caminho a pé.
 - Passageiros embarcam e desembarcam em sequência. Os abrigos têm dois lugares sentados e dois em pé, com fila para quem chega depois.

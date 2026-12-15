@@ -579,7 +579,7 @@ export function cityMap(
   transit.append(rail);
   stations.forEach(([name], i) => rail.append(new Option(name, String(i))));
   transit.add(new Option(classic ? tr('Cidade portuária') : tr('Bairro antigo'), 'switch'));
-  const subway = metro(parent, stations, quiet, () => enter('station', tr('Estação central')), arrive, () => visitor.look);
+  const subway = metro(parent, stations, quiet, () => enter('station', tr('Estação central')), arrive, () => visitor.look, classic ? undefined : () => clock);
   transit.onchange = () => {
     if (transit.value === 'switch') {
       enter(classic ? 'harbor' : 'classic', '');

@@ -1,3 +1,4 @@
+import { railCalls, railLines } from './railSchedule';
 import { roomView } from './roomView';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import { tr } from '../../../../shared/i18n';
@@ -10,6 +11,7 @@ export function metro(
   office: () => void,
   arrive: (x: number, y: number) => void,
   visitor: () => ReturnType<typeof appearanceFromSeed>,
+  cityClock?: () => number,
 ) {
   const panel = document.createElement('dialog');
   panel.className = 'town subway';
@@ -32,6 +34,7 @@ export function metro(
   panel.append(title, roomView(screen), list, desk, cancel);
   parent.append(panel);
   let frame = 0,
+    approachAt = 0,
     departure = 0,
     destination: Station | undefined;
   const c = screen.getContext('2d')!;
@@ -44,8 +47,11 @@ export function metro(
     teal = '#2a9197';
   function draw(now: number) {
     if (!panel.open) return;
-    const seconds = destination ? (now - departure) / 1000 : 0;
-    if (destination && (quiet.checked || seconds >= 2.6)) {
+    const approach = quiet.checked ? 1 : Math.min(1, Math.max(0, (now - approachAt) / 1000));
+    const seconds = destination ? Math.max(0, (now - departure) / 1000) : 0;
+    const phase = approach < 1 ? 'arriving' : !destination ? 'ready' : seconds < 1.85 ? 'boarding' : 'departing';
+    if (panel.dataset.phase !== phase) panel.dataset.phase = phase;
+    if (destination && (quiet.checked || seconds >= 3.35)) {
       const [, x, y] = destination;
       panel.close();
       arrive(x, y);
@@ -119,19 +125,28 @@ export function metro(
     for (let i = 0; i < 3; i++) {
       r(265 + i * 25, 39, 12, 32, ink);
       r(266 + i * 25, 40, 9, 27, '#78869a');
-      r(268 + i * 25, 44, 5, 4, '#67f0ab');
+      r(268 + i * 25, 44, 5, 4, i === 0 && seconds > 0 && seconds < .32 ? '#67f0ab' : gold);
     }
     r(180, 18, 66, 21, ink);
     c.fillStyle = gold;
     c.font = 'bold 11px monospace';
-    c.fillText('M  01 →', 190, 32);
+    if (cityClock && !quiet.checked) {
+      const { period, code } = railLines[0];
+      const remaining = Math.ceil((railCalls[0][0].departure - cityClock() % period + period) % period);
+      if (remaining <= 2) c.fillStyle = '#67f0ab';
+      c.fillText(code + '  ' + remaining + ' s', 186, 32);
+    } else c.fillText('M  01 →', 190, 32);
+    // The first turnstile opens for the traveller's ticket.
+    const gate = Math.round(13 * (1 - Math.sin(Math.PI * Math.min(1, seconds / .32))));
+    r(277, 56, gate, 3, ink);
+    r(277, 56, gate, 1, gold);
     for (const x of [340, 359]) {
       r(x, 28, 18, 39, ink);
       for (let j = 0; j < 4; j++) r(x + 2, 31 + j * 6, 14, 4, j % 2 ? '#ec7164' : gold);
     }
     r(0, 72, 384, 4, gold);
     for (const y of [92, 120]) r(0, y, 384, 3, '#82879b');
-    const offset = Math.round(Math.max(0, seconds - 1.1) ** 2 * 210);
+    const offset = Math.round(240 * Math.max(0, seconds - 1.85) ** 2 - 530 * Math.max(0, 1 - approach / .8) ** 2);
     for (let i = -1; i < 5; i++) {
       const x = i * 106 + offset;
       r(x, 83, 104, 50, '#c7d7e1');
@@ -153,7 +168,7 @@ export function metro(
         r(u + 1, 95, 15, 2, '#d2f3fc');
         r(u + 1, 108, 15, 2, '#364c6a');
       }
-      const gap = Math.round(9 * Math.max(0, Math.min(1, (1.08 - seconds) / 0.28)));
+      const gap = Math.round(9 * Math.max(0, Math.min(1, (approach - .8) * 5, (1.83 - seconds) / 0.28)));
       r(x + 29, 93, 23, 37, ink);
       r(x + 30 - gap, 94, 10, 35, '#687891');
       r(x + 41 + gap, 94, 10, 35, '#687891');
@@ -166,14 +181,32 @@ export function metro(
     r(0, 136, 384, 44, '#c6c1cb');
     r(0, 138, 384, 4, gold);
     for (let x = 0; x < 384; x += 16) r(x, 144, 1, 36, '#a7a4b8');
-    if (seconds < 0.8) {
+    // A footbridge crosses above the tracks. Keep the centre line of the
+    // bridge on the open gate and turn left on the platform to reach door 3.
+    r(272, 76, 29, 82, '#17162d66');
+    r(270, 72, 26, 82, ink);
+    for (let i = 0; i < 16; i++) {
+      const y = 73 + i * 5;
+      r(272, y, 22, 4, i < 5 || i > 10 ? '#888aa2' : '#b5b6c8');
+      r(272, y, 22, 1, '#e1dfea');
+    }
+    for (const x of [270, 294]) {
+      r(x, 71, 2, 82, gold);
+      for (let y = 71; y <= 151; y += 16) r(x - 1, y, 4, 3, ink);
+    }
+    if (seconds < 1.55) {
+      const down = seconds < 1;
+      const across = !down && seconds < 1.28;
+      const x = Math.round(down ? 283 : across ? 283 - (seconds - 1) * 110 : 252);
+      const y = Math.round(down ? 49 + seconds * 112 : across ? 161 : 161 - (seconds - 1.28) * 117);
       const s = characterSprite({
         appearance: visitor(),
-        dir: 'up',
+        dir: down ? 'down' : across ? 'left' : 'up',
         pose: seconds ? 'walk' : 'stand',
         frame: Math.floor(seconds * 10),
       });
-      c.drawImage(s.canvas, 146 - s.ax, Math.round(171 - seconds * 52) - s.ay);
+      r(x - 5, y - 2, 11, 3, '#20213b55');
+      c.drawImage(s.canvas, x - s.ax, y - s.ay);
     }
     c.restore();
     if (!quiet.checked) frame = requestAnimationFrame(draw);
@@ -181,11 +214,14 @@ export function metro(
   function ride(i?: number) {
     cancelAnimationFrame(frame);
     destination = i === undefined ? undefined : stations[i];
-    departure = performance.now();
+    const now = performance.now();
+    if (!panel.open) approachAt = now;
+    departure = Math.max(now, approachAt + 1000);
     title.textContent = destination ? 'Ⓜ  →  ' + destination[0] : tr('Estação central');
     list.hidden = !!destination;
     if (!panel.open) panel.showModal();
-    draw(departure);
+    screen.setAttribute('aria-label', title.textContent);
+    draw(now);
   }
   stations.forEach(([name], i) => {
     const b = document.createElement('button');
@@ -194,7 +230,7 @@ export function metro(
     list.append(b);
   });
   panel.onkeydown = (e) => e.stopPropagation();
-  panel.onclose = () => cancelAnimationFrame(frame);
+  panel.onclose = () => { if (!panel.open) cancelAnimationFrame(frame); };
   return {
     ride,
     dispose() {
