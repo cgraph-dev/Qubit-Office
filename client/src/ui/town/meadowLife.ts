@@ -24,7 +24,17 @@ export function pasture(c: C, t: number) {
         box(foot, -legs, 2, legs - 2, side > 0 ? coat : '#986d68');
       }
     }
-    const back = -legs - 5;
+    const back = -legs - 5 + .55*Math.sin(phase*7);
+    if (cow) {
+      const end = -14 + 2*Math.sin(t*4);
+      c.strokeStyle = dark;
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(-8,back-2);
+      c.quadraticCurveTo(-15,back-4,end,back+6);
+      c.stroke();
+      oval(end,back+6,1.6,2.4,dark);
+    }
     oval(0, back, 12, 7, dark);
     oval(0, back, 11, 6, coat);
     if (cow) {
@@ -50,7 +60,17 @@ export function pasture(c: C, t: number) {
       box(u, head - 6, 4, 4, cow || sheep ? dark : '#de616c');
       if (cow) box(u + 1, head - 8, 2, 3, '#facc82');
     }
-    box(10, head - 2, 2, 2, sheep ? milk : dark);
+    const blink = (t + i*.46)%3.6 < .16;
+    oval(10,head-1,1.4,blink?.4:1.55,sheep?milk:dark);
+    if (!blink) box(10,head-2,.8,.8,sheep?dark:milk);
+    if (cow) {
+      box(5,head+3,3,2,'#ac312f');
+      oval(6,head+6,2,1.5,'#ffb73a');
+      box(5,head+5,1,1,milk);
+    } else if (sheep) {
+      for (let j=6;j<14;j+=3) oval(j,head-5,2,2,milk);
+      oval(13,head+1,2.4,1.4,'#aa8784');
+    }
     if (!sheep) {
       box(9, head + 1, 9, 5, '#d96670');
       box(9, head + 1, 9, 4, '#ffb1a3');

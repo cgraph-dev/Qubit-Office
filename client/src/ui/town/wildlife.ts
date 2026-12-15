@@ -171,8 +171,9 @@ export function wildlife(c: C, t: number) {
     box(x - 0.6, -9, 1, 8, Math.abs(x) === 6 ? gold : '#bd6a35');
     box(x - 0.9, -1, 2.4, 1.3, ink);
   }
-  line(new Path2D('M-6 -13 Q-10 -10 -10 -6'), 0.8, spot);
-  oval(-10 + 0.4 * Math.sin(t * 5), -5, 0.9, 1.6, ink);
+  const flick = -10 + 2.2 * Math.sin(t*3);
+  line(new Path2D('M-6 -13 Q-10 -10 '+flick+' -6'), 0.8, spot);
+  oval(flick,-5,1.1,1.8,ink);
   oval(0, -12, 7.8, 4.4, gold, ink);
   oval(-1, -10, 5.6, 1.9, '#ffe6a5');
   for (const x of [-5, -2, 1, 4]) oval(x, -13 + Math.sin(x), 1.2, 1.35, spot);
@@ -188,7 +189,9 @@ export function wildlife(c: C, t: number) {
   oval(-3, -16, 1.9, 1, gold, spot);
   oval(0.7, -15, 3.1, 3, gold, ink);
   oval(3.2, -13, 2.7, 1.6, '#ffe0a0', spot);
-  oval(2, -16, 0.6, 0.85, ink);
+  oval(2,-16,.68,t%4.6<.15?.15:.85,ink);
+  for (let j=0;j<6;j++) box(-2.6,-12+j*2,.85,1.4,'#653442');
+  oval(-3,-16,1,.4,'#ffb490');
   oval(4.5, -13.6, 0.35, 0.4, ink);
   c.restore();
   for (let i = 0; i < 12; i++) box(73 + i * 3 + Math.sin(t * 2 + i), 29 + ((i * 7) % 16), 3, 0.6, '#b8f4e3');
@@ -204,7 +207,10 @@ export function wildlife(c: C, t: number) {
     oval(2.6, -4, 2.2, 2.2, color, '#6e5946');
     oval(3.3, -4.5, 0.45, 0.5, ink);
     box(4.6, -4, 2.1, 1, '#ff8b38');
-    oval(-0.6, -1.2, 2, 1, '#ba773646');
+    const wing = Math.max(0, Math.sin(phase*3))**6;
+    oval(-1,-1.2-wing,2.4,1.2+wing,color,'#b67349');
+    box(-2,-1.6-wing,2,.5,'#fff9ce');
+    for(let i=0;i<2;i++) box(-6-i*2,1+i*.7,1.5,.5,'#d7ffef');
     c.restore();
   }
   for (const [x, y, d] of [
@@ -214,6 +220,7 @@ export function wildlife(c: C, t: number) {
     oval(x, y, 5, 1, '#392c3f88');
     for (const k of [-1, 1]) box(x + k * 2, y - 1 + 0.5 * k * Math.sin(6 * t), 1.5, 1.5, ink);
     oval(x + Math.sign(d) * 4, y - 2, 1.6, 1.4, '#accc5b', ink);
+    oval(x+Math.sign(d)*4.6,y-2.4,.4,.4,ink);
     oval(x, y - 2, 3.6, 2.4, '#678348', ink);
     for (const k of [-2, 0, 2]) oval(x + k, y - 2.5, 0.8, 0.9, '#bfbc57');
   }
@@ -223,7 +230,13 @@ export function wildlife(c: C, t: number) {
       y = 78 - 3 * Math.max(0, Math.sin(f * 3));
     oval(x, 78, 4, 1, '#24373199');
     oval(x, y - 1.6, 3.6, 2.3, d > 0 ? '#d8b48e' : '#f6f2e7', ink);
-    for (const u of [2, 4]) oval(x + d * u, y - 6, 0.8, 2.5, '#ffd9b5', ink);
+    for (const u of [2,4]) {
+      const ear = y-6+.6*Math.sin(f*3+u);
+      oval(x+d*u,ear,.95,2.6,'#ffe9cf',ink);
+      oval(x+d*u,ear,.45,1.8,'#ea9d97');
+    }
+    for (const u of [-2,2]) oval(x+u,y+.1,1.5,.7,'#fff4cf',ink);
+    oval(x+d*5,y-2.4,.6,.5,'#d85c71');
     oval(x + d * 3, y - 3, 2.1, 2, '#fff6df', ink);
     oval(x + d * 3.6, y - 3.3, 0.45, 0.5, ink);
     oval(x - d * 3, y - 2, 1.2, 1.2, '#fff6dd');

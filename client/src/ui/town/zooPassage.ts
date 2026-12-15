@@ -41,7 +41,9 @@ export function paintPassage(
       oval(u, v, 10, 5, pigment);
       r(u - 2, v - 5, 3, 10, '#fffada');
       r(u - 7, v - 2, 2, 2, ink);
-      for (let k = 0; k < 6; k++) r(u + 8 + k, v - k, 1, 1 + 2 * k, pigment);
+      for (let k = 0; k < 6; k++) r(u+8+k,v-k+Math.sin(t*8+j)*k*.6,1,1+2*k,pigment);
+      oval(u+2,v+2,3,1.5+Math.sin(t*8+j),ink);
+      r(u-5,v-4,4,1,'#fffee0');
     }
     for (let j = 0; j < 4; j++) {
       const u = j * 112 - 45;
@@ -72,7 +74,13 @@ export function paintPassage(
       oval(u + 4, v - 6, 5, 5, col);
       r(u + 5, v - 8, 2, 2, ink);
       r(u + 8, v - 5, 6, 3, gold);
-      oval(u - 4, v - f * 6 * Math.sin(16 * t), 6, 4, gold);
+      const wing=v-f*7*Math.sin(16*t);
+      for(let k=0;k<3;k++) r(u-13-k,v+k,9,1,k===1?gold:ink);
+      oval(u-4,wing,6,4,ink);
+      oval(u-4,wing,5,3,gold);
+      oval(u-6,wing+1,3,1.6,col);
+      r(u+5,v-8,1,1,'#fff');
+      r(u+7,v-2,3,2,'#ea8733');
     }
     for (let i = 0; i < 384; i += 10) r(i, 0, 1, 140, '#193d4244');
     for (let i = 0; i < 140; i += 10) r(0, i, 384, 1, '#193d4233');

@@ -20,10 +20,14 @@ const terraces = [
   [1268, 312, 316, 23],
   [1292, 308, 316, 23],
 ].map(([x, y, lane, width]) => ({ x, y, lane, width, district: 'homes' as const }));
-export const residences = [...cottages, ...terraces];
+// Vertical extent is shared by the roof, pointer target and walk checks.
+export const residences = [...cottages, ...terraces].map(house => ({
+  ...house,
+  height: Math.max(house.width, house.y > 300 ? 30 : 27),
+}));
 type House = (typeof residences)[number];
 
-const spur = ({ x, y, lane }: House) => [x, y, x, lane];
+const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane];
 export const cottagePaths = [[492, -12, 792, -12], ...cottages.map(spur)];
 export const terracePaths = [
   [1256, 220, 1296, 220],
@@ -59,7 +63,7 @@ function elevation(house: House, variant: number) {
   const [wall, tile, shade, door] = schemes[variant % schemes.length];
   const cottage = house.district === 'suburb';
   const style = variant % 4;
-  const top = cottage ? -24 : -23;
+  const top = -24;
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
@@ -194,7 +198,7 @@ function elevation(house: House, variant: number) {
 
 export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
-    const { x, y, width, district } = house;
+    const { x, y, width, height, district } = house;
     const { sprite, windows, chimney, chimneyTop } = elevation(house, i);
     return {
       x: x * 2,
@@ -202,7 +206,7 @@ export function residentialLayers(): StreetLayer[] {
       paint(c, t, _openings, night = 0) {
         c.save();
         c.translate(x * 2, y * 2);
-        c.scale(width / 18, width / (18 * groundPitch));
+        c.scale(width / 18, height / (18 * groundPitch));
         c.drawImage(sprite, -20, -40, 40, 48);
         for (const [j, [u, v]] of windows.entries()) {
           if ((i + j) % 3 === 1) continue;

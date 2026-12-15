@@ -142,7 +142,9 @@ function animals(c: C, id: number, t: number, progress: number) {
       oval(x, y, 9, 3, '#21475278');
       for (const d of [-1, 1]) {
         r(x + d * 5 - 3, y - 3, 6, 3, gold);
-        oval(x + d * 7, y - 10 - respond * 6, 3, 5, ink);
+        const beat = (1-rest)*Math.sin(t*7+j);
+        oval(x+d*(8+beat),y-10-respond*6-beat*2,3,5,ink);
+        oval(x+d*(8+beat),y-9-respond*6-beat*2,1.5,2.8,'#535276');
       }
       oval(x, y - 12, 8, 11, ink);
       oval(x, y - 10, 6, 8, '#b8c5dc');
@@ -173,6 +175,10 @@ function animals(c: C, id: number, t: number, progress: number) {
       c.scale(k, k * (1 - rest * .2));
       oval(0, 0, 30, 6, '#bff8e9');
       oval(0, -2, 28, 5, '#147198');
+      for (let j=0;j<3;j++) {
+        const f=(t*.7+j/3)%1;
+        r(-13+f*10,-1+f*4,5+f*6,1,'#bff8e9');
+      }
       for (const d of [-1, 1]) {
         r(d * 14 - 4, -20, 10, 19, ink);
         r(d * 14 - 3, -20, 8, 18, '#8894b0');
@@ -192,6 +198,7 @@ function animals(c: C, id: number, t: number, progress: number) {
       for(let j=0;j<3;j++) r(-3,-35+j*2,7-j,1,'#7387a6');
       for (const d of [-1, 1]) {
         oval(d * 7, -26, 2, rest > .5 ? .6 : 2, ink);
+        if (rest < .5) oval(d*7-.5,-27,.8,.8,ivory);
         oval(d * 7, -17, 2, 5, ivory);
       }
       const trunk =
@@ -228,8 +235,9 @@ function animals(c: C, id: number, t: number, progress: number) {
         r(dx - 2, -15, 5, 15, ink);
         r(dx - 1, -14, 3, 12, coat);
       }
-      stroke('M-15 -19Q-24 -20 -24 -8', 2, ink);
-      oval(-24 + Math.sin(t * 5) * (1-rest), -7, 2, 3, ink);
+      const tail=-24+4*Math.sin(t*3+x)*(1-rest);
+      stroke('M-15 -19Q-26 -21 '+tail+' -8',2,ink);
+      oval(tail,-7,2,3,ink);
       oval(0, -18, 19, 11, ink);
       oval(0, -18, 18, 10, coat);
       oval(-2,-13,13,4,lion?'#ffe4a0':'#bcbacf');
@@ -238,7 +246,8 @@ function animals(c: C, id: number, t: number, progress: number) {
         stroke('M' + dx + ' -23l3 -4', 1.5, ink);
       }
       for (const dx of [-13,-7,7,13]) r(dx-2,-3,5,2,lion?'#995130':ink);
-      c.translate(15, -22 + respond * 11 + rest * 9);
+      c.translate(15,-22+respond*11+rest*9+Math.sin(t*2+x));
+      c.rotate(.1*Math.sin(t*1.7+x)*(1-rest));
       if (lion && k === 1)
         for (let j = 0; j < 10; j++) oval(10 * Math.cos(j * 0.63), 10 * Math.sin(j * 0.63), 6, 6, '#8e3f2a');
       if (!lion) {
@@ -258,6 +267,10 @@ function animals(c: C, id: number, t: number, progress: number) {
       oval(4, 4, 7, 4, lion ? '#ffe9b7' : '#62515a');
       for (const dx of [-3, 5]) r(dx, -3, 2, rest > .5 ? 1 : 3, ink);
       r(6, 2, 3, 2, ink);
+      if (lion) {
+        oval(5,6,2.5,1+2*respond,ink);
+        oval(5,6+respond,1.7,.7,'#f99874');
+      }
       if (lion) for(const dy of [3,6]) r(-5,dy,5,1,ivory);
       else for(let j=0;j<3;j++) stroke('M-8 '+(-5+j*3)+'l5 2',1.6,ink);
       if (rest < .5) for(const dx of [-3,5]) r(dx,-3,1,1,ivory);

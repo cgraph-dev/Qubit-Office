@@ -19,9 +19,9 @@ export function turnSignal(angle: number, ahead: number, seconds: number) {
 function render(k: number, step: number, brake: boolean, city: boolean) {
   const sprite = document.createElement('canvas');
   sprite.width = 136;
-  sprite.height = 144;
+  sprite.height = 164;
   const c = sprite.getContext('2d')!;
-  c.translate(68, 80);
+  c.translate(68, 100);
   const theta = (step * Math.PI) / (2 * bearings);
   const dx = Math.cos(theta),
     dy = Math.sin(theta);
@@ -139,6 +139,24 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   }
   side(a - 8, a - 4, 8, 12, '#fff3b7');
   side(4 - a, 8 - a, 8, 13, brake ? '#ff7b55' : '#c32244');
+  // Recessed grille, hood ridges and painted shoulders follow the same
+  // projected axes as the wraparound glass, including on diagonal turns.
+  face(-5, 5, 6, 8, '#d6dbe7');
+  if (front) {
+    face(-7, 7, 9, 12, '#11192b');
+    face(-6, 6, 10, 11, '#8eacc9');
+    face(-1.5, 1.5, 10, 13, '#faf2ce');
+  }
+  for (const sign of [-1, 1]) {
+    const y = sign * (b - 7);
+    if (!bus) {
+      poly('#ffffff66', [p(nose, y, 14), p(a-3, y*.7, 14), p(nose, y+sign*2, 14)]);
+      top(a-7, a-3, y, y+sign*3, 14, '#fffada');
+    }
+    face(sign*8, sign*(b-4), 11, 13, front ? '#fffdee' : '#ff8164');
+  }
+  side(4-a, a-4, 5, 8, '#19244155');
+  side(10-a, a-10, 8, 9, '#fff9ea99');
   const lamps = [-1, 1].map(s => [p(e * (a - 2), s * (b - 3), 13)]);
   if (pickup) {
     top(4 - a, rear, 3 - b, b - 3, 14, ink);
@@ -179,6 +197,11 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     side(x - 6, x - 2, 10, 12, chrome);
   }
   if (!bus) {
+    // A-pillars, mirror glass and a dark rubber sill.
+    poly(body, [p(nose-2,b,14), p(nose,b,14), p(roofEnd,r,height), p(roofEnd-2,r,height)]);
+    side(rear+2,nose,14,16,ink);
+    side(nose-8,nose-2,15,20,ink);
+    side(nose-7,nose-2,17,20,chrome);
     const start = van ? 8 : roofStart;
     for (const x of [start, (start + roofEnd) / 2, roofEnd]) {
       if ((van || pickup) && x !== start && x !== roofEnd) continue;
@@ -227,7 +250,17 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       top(x, x + 18, -8, 8, height + 1, chrome);
       for (let j = 2; j < 16; j += 3) top(x + j, x + j + 1, -6, 6, height + 1, '#768ba9');
     }
-  } else if (k === 4) top(roofStart + 4, roofEnd - 4, -9, 9, height, '#304867');
+  } else if (k === 4 || k === 2 || limo) {
+    top(roofStart+4,roofEnd-4,-10,10,height,ink);
+    top(roofStart+6,roofEnd-6,-9,9,height,'#355678');
+    poly('#7ba9be',[p(-4,-9,height),p(5,-9,height),p(-4,9,height),p(-11,9,height)]);
+    if (k === 2) for (const sign of [-1,1]) {
+      top(roofStart+2,roofEnd-2,sign*11,sign*14,height+2,ink);
+      top(roofStart+4,roofEnd-4,sign*11,sign*12,height+3,chrome);
+    }
+  } else {
+    for (const sign of [-1,1]) top(roofStart+3,roofEnd-3,sign*(r-5),sign*(r-4),height,'#ffffff66');
+  }
   for (const x of [11 - a, a - 11]) {
     const [u, v] = p(x, b, 6);
     if (dx > 0.55) hubs.push([u, v]);
@@ -256,7 +289,7 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
   c.save();
   const scale = city ? (k === 5 ? .295 : .28) : .25;
   c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
-  c.drawImage(sprite.sprite, -68, -80);
+  c.drawImage(sprite.sprite, -68, -100);
   if (signal) {
     const near = signal * Math.cos(angle) > 0;
     c.fillStyle = '#ffae16';
@@ -269,7 +302,7 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
 }
 
 export function sideCar(c: C, k: number, left: boolean, phase: number, braking: boolean, city = false) {
-  roadVehicle(c, k, left ? Math.PI : 0, phase, braking);
+  roadVehicle(c, k, left ? Math.PI : 0, phase, braking, city);
 }
 
 // World coordinates at the tyres. Both transport services and street cars

@@ -326,14 +326,14 @@ export function cityMap(
     }
     // Each address opens its own district. Avoid repeating district labels and
     // tab stops, since both destinations already have keyboard-accessible gates.
-    for (const { x, y, width: span, district } of residences) {
+    for (const { x, y, width: span, height: elevation, district } of residences) {
       const door = document.createElement('button');
       door.type = 'button';
       door.tabIndex = -1;
       door.dataset.home = district;
       const name = sites.find(([id]) => id === district)![1];
       door.setAttribute('aria-label', name);
-      const rise = span / pitch;
+      const rise = elevation / pitch;
       Object.assign(door.style, {
         left: ((2 * x - span) * 100) / width + '%',
         top: ((y - rise) * 200) / height + '%',
