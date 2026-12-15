@@ -26,7 +26,8 @@ export function coffeeLabel(trip: CafeTrip, age: number) {
   return age >= 26.5 || trip.reverseAt !== undefined ? tr('Voltando para a rua') : tr('Café da praça');
 }
 
-export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, captions: boolean) {
+export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, captions: boolean,
+  mark?: (agent: AgentInfo, x: number, y: number) => void) {
   const ink = '#382132',
     brass = '#edb76c',
     cream = '#fff2ce';
@@ -157,6 +158,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
       held: step.parcel ? 'box' : step.cup && !toast ? 'coffee' : 'none',
       frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
+    if (step.alpha > 0.5) mark?.(agent, x, y - 28);
     c.globalAlpha = step.alpha;
     r(x - 7, y - 2, 14, 4, '#291d3455');
     c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);

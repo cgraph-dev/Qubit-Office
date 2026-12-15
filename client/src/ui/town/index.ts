@@ -1,3 +1,4 @@
+import { visitorHits } from './visitorHits';
 import type { AgentInfo } from '../../../../shared/types';
 import { session as visitorSession } from './desks';
 import { trailAt } from './fantasyRoute';
@@ -100,12 +101,14 @@ function openHarbor(ctx: UiContext) {
     const label = a ? tr('Abrir agente') + ' · ' + a.name : tr('Abrir agente');
     if (open.getAttribute('aria-label') !== label) open.setAttribute('aria-label', label);
   }
-  bindAgentButton(open, () => displayedSession, token => {
+  function inspectSession(token: string) {
     const guest = present().find(a => visitorSession(a) === token);
     if (!dialog.open || !guest || (local.hidden && work.selectedVisitor() !== guest.id)) return;
     dialog.close();
     ctx.select({ type: 'agent', id: guest.id }, { focus: true });
-  });
+  }
+  bindAgentButton(open, () => displayedSession, inspectSession);
+  const hits = visitorHits(stage, inspectSession);
   const prefs = group(dialog, 'aside');
   const hint = group(prefs, 'small');
   hint.textContent = tr('Animação local · sem executar tarefas');
@@ -191,7 +194,13 @@ function openHarbor(ctx: UiContext) {
     // foreground scenery and clipping, and keep advisory text in the footer.
     const speak = !!a && ctx.prefs.bubbles !== 'none' && !check.checked;
     const heads: {x: number; y: number}[] = [];
-    const mark = (index: number, x: number, y: number) => { heads[index] = { x, y }; };
+    hits.frame();
+    const participants = board?.cast ?? (a ? [a, ...others] : []);
+    const mark = (index: number, x: number, y: number) => {
+      heads[index] = { x, y };
+      const guest = participants[index];
+      if (guest) hits.mark(guest, x, y);
+    };
     function bubble(elapsed: number, action = '', key?: string) {
       if (!a || !speak || !heads[0]) return;
       const line = others.length ? exchange(venue, elapsed, key) : '';
@@ -208,7 +217,7 @@ function openHarbor(ctx: UiContext) {
     if (venue === 'cafe' && (coffee.length || !a)) {
       battle.hide();
       insight.hidden = true;
-      paintCafe(canvas!, coffee, time, speak, ctx.prefs.bubbles === 'all');
+      paintCafe(canvas!, coffee, time, speak, ctx.prefs.bubbles === 'all', hits.mark);
     } else if (game && match && !cue) {
       // Preserve physical slots even if the viewer selected the other agent
       // or one player left the court to resume work.
@@ -218,7 +227,10 @@ function openHarbor(ctx: UiContext) {
       const resting = age >= finalWhistle;
       const rest = resting ? {seat:game.bench ?? 0, time:age-finalWhistle, friend:second} : undefined;
       sports(canvas!, football, age, first, second, 1, rest,
-        (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, undefined, game.bench, !football && !game.partner && !game.soloSide);
+        (side,x,y) => chat.say(courtLine(venue,age), side, x, y-29), 1, false, (id, x, y) => {
+          const player = here.find(guest => guest.id === id);
+          if (player) hits.mark(player, x, y - 28);
+        }, game.bench, !football && !game.partner && !game.soloSide);
       battle.hide();
       insight.hidden = true;
       chat.paint();
@@ -226,6 +238,7 @@ function openHarbor(ctx: UiContext) {
       battle.hide();
       insight.hidden = true;
       paintGallery(canvas!, gallery, a, time);
+      hits.mark(a, gallery.x, gallery.y - 28);
       if (speak && (ctx.prefs.bubbles === 'all' || gallery.y > 85)) {
         const chat = conversations(canvas!, 1, 0, 0, stage.width, stage.height, true);
         const talking = gallery.back ? (a.seed & 1) !== gallery.index : (a.seed & 1) === gallery.index;
@@ -267,7 +280,7 @@ function openHarbor(ctx: UiContext) {
       const scripted = speak && !!others.length && !!exchange(venue, 0, script);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, board?.cast ?? (a ? [a, ...others] : []), hour, check.checked, speak && a ? mark : undefined, !!board);
+      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, participants, hour, check.checked, mark, !!board);
       bubble(dt, board ? tr('Reunião na prefeitura') : cue[5], script);
       battle.hide();
     } else {
@@ -455,6 +468,7 @@ function openHarbor(ctx: UiContext) {
   mission.hidden = true;
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
+    hits.reset();
     showAgent();
     (view === 'native' ? header : foot).append(open);
     open.removeAttribute('aria-label');
