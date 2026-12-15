@@ -1,3 +1,4 @@
+import { crown } from './roofForms';
 import { gardenSeats, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
@@ -264,11 +265,7 @@ function bandstand(c: C) {
   // Open lantern and gilded spire above the ridge.
   box(-10, 23, 20, 12, ink);
   for (const x of [-7, -2, 3]) box(x, 25, 4, 7, '#ffbb57');
-  for (let j = 0; j < 11; j++) {
-    const w = 3 + j;
-    box(-w, 13+j, 2*w, 1, ink);
-    box(1-w, 13+j, w-1, 1, '#49afa0');
-  }
+  crown(c, -14, 12, 28, 11, '#388d82', brass);
   box(-14, 23, 28, 2, brass);
   box(-1, 5, 2, 10, wood);
   oval(0, 10, 4, 4, ink);

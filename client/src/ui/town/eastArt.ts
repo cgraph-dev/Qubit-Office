@@ -1,3 +1,4 @@
+import { crown, ledge, returns } from './roofForms';
 import { paradeDisplay } from './harborFleet';
 import { standApproaches } from './flight';
 import { lamp } from './lamplight';
@@ -50,6 +51,13 @@ function brushes(c: C) {
     }
     box(x + 7, y + 1, w - 14, 1, '#ffffff77');
     panel(x, y + h - 1, w, 5, color);
+    const run = Math.min(w * .3, h + 4);
+    for (const d of [-1, 1]) {
+      const a = d < 0 ? x : x+w;
+      const b = a - d * 7, toe = a - d * run;
+      shape(d < 0 ? '#fdd18d55' : '#18163288', a-d*2,y+h-1,b,y+1,toe,y+h-1);
+      shape('#fbe6b2aa', b,y+1,b+1,y+1,toe+1,y+h-1,toe,y+h-1);
+    }
     box(x + 1, y + h, w - 2, 1, '#ffffff99');
     shape('#fff2c342', x + 2, y + h - 1, x + 7, y + 1, x + 11, y + 1, x + 7, y + h - 1);
     shape('#25182c66', x + w - 7, y + 1, x + w - 2, y + h - 1, x + w - 9, y + h - 1, x + w - 12, y + 1);
@@ -262,7 +270,14 @@ function terminal(c: C) {
   shape(ink, 19, 51, 67, 51, 58, 74, 28, 74);
   for (let i = 0; i < 5; i++) glass(23 + i * 8, 53, 8, 12);
   panel(18, 49, 50, 5, '#de6251');
-  panel(27, 45, 32, 5, '#e8e5d6');
+  ledge(c, 18, 49, 50, 10, '#9cb2be', ivory);
+  panel(27, 43, 32, 5, '#e8e5d6');
+  returns(c, 29, 75, 26, 36, 4);
+  for (const u of [30, 55]) {
+    box(u, 34, 1, 10, ink);
+    box(u-1, 33, 3, 2, '#fc6447');
+  }
+  ledge(c, 24, 70, 38, 5, '#7790a3', ivory);
   panel(27, 71, 32, 5, '#668098');
   panel(11, 99, 19, 13, '#dc8448');
   crate(21, 104);
@@ -380,6 +395,7 @@ function depot(c: C) {
     for (let i = 0; i < 7; i++) box(x + 2 + i * 5, 115, 3, 3, '#ffb835');
   }
   panel(51, 47, 46, 75, '#adb08a');
+  returns(c, 51, 49, 46, 71, 6);
   roof(48, 33, 52, 16, '#82916d');
   for (const x of [55, 68, 81]) glass(x, 58, 12, 13);
   panel(55, 73, 38, 18, '#384a49');
@@ -405,7 +421,8 @@ function park(c: C) {
     box(x - 1, 66, 62, 8, '#34283866');
     panel(x + 3, 63, 52, 7, '#485267');
     panel(x, 30, 58, 38, '#f1dfbf');
-    roof(x - 1, 21, 60, 11, '#969fa7');
+    returns(c, x, 33, 58, 34, 4);
+    roof(x - 1, 17, 60, 15, '#969fa7');
     box(x + 1, 32, 56, 3, '#73566455');
     box(x + 1, 51, 56, 8, stripe);
     box(x + 1, 52, 56, 1, '#ffefc898');
@@ -564,6 +581,8 @@ function block(c: C, neon: boolean) {
   }
   panel(47, 26, 54, 118, neon ? '#69334d' : '#da9658');
   roof(45, 5, 58, 21, neon ? '#7b4154' : '#ae6546');
+  returns(c, 47, 28, 54, 114, 7);
+  ledge(c, 44, 28, 60, 5, neon ? '#973b63' : '#a65b41', ivory);
   vent(55, 10);
   for (let i = 0; i < 26; i++) {
     const y = 43 + i * 4;
@@ -726,8 +745,7 @@ function estate(c: C) {
     for (const u of [x + 6, x + 32]) {
       panel(u, 12, 13, 11, marble);
       glass(u + 2, 13, 9, 8, true);
-      shape(ink, u - 2, 14, u + 6, 6, u + 15, 14);
-      shape(gold, u + 1, 13, u + 6, 8, u + 12, 13);
+      crown(c, u - 2, 5, 17, 8, blue, gold);
     }
     box(x, 30, 54, 4, '#381b3166');
     for (let i = 0; i < 3; i++) {
@@ -847,6 +865,8 @@ function alley(c: C) {
       box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
   roof(1, 9, 134, 14, '#a95442');
   for (const x of [22, 104]) {
+    returns(c, x-9, 6, 18, 15, 4);
+    ledge(c, x-10, 5, 20, 5, "#bb8b74", ivory);
     panel(x - 9, 5, 18, 16, '#6f6277');
     box(x - 8, 6, 16, 2, '#b8afbb');
     panel(x - 6, 8, 12, 12, '#28263e');

@@ -36,15 +36,15 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
 export function roofDeck(c: C, id: string) {
   const ink = '#212239',
     trim = '#e5cb9a';
-  const hip = ['hall', 'homes', 'restaurant'].includes(id);
+  const hip = ['hall', 'restaurant'].includes(id);
   const hospital = id === 'hospital' || id === 'police';
   const ridge = id === 'tower';
-  const eave = hip ? (id === 'homes' ? 22 : id === 'restaurant' ? 24 : 36) : hospital ? 30 : ridge ? 55 : 21;
+  const eave = hip ? (id === 'restaurant' ? 24 : 36) : hospital ? 30 : ridge ? 55 : 21;
   const l = 2,
     r = 98,
     depth = id === 'hall' ? 22 : hip ? eave - 2 : hospital ? 28 : ridge ? 16 : 20;
   const v = eave - depth,
-    inset = hip ? 10 : 3;
+    inset = hip ? 10 : hospital || ridge ? 4 : 7;
   const poly = (color: string, ...points: number[]) => {
     c.fillStyle = color;
     c.beginPath();
@@ -56,7 +56,7 @@ export function roofDeck(c: C, id: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  const slate = ['restaurant', 'homes'].includes(id);
+  const slate = id === 'restaurant';
   const metal = id === 'hotel' || id === 'market' || ridge;
   const financial = ['bank', 'exchange', 'brokerage'].includes(id);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
@@ -118,13 +118,41 @@ export function roofDeck(c: C, id: string) {
       eave,
     );
     for (let j = 0; j < 10; j++) {
-      const x = 9 + j * 9;
+      const x = 12 + j * 8.4;
       poly('#c7e9ef33', x, v + 3, x + 0.7, v + 3, x + (x - 50) * 0.1 + 0.7, eave, x + (x - 50) * 0.1, eave);
     }
-    for (let j = v + 5; j < eave; j += 4) bar(7, j, 86, 0.5, '#18274255');
+    for (let j = v + 5; j < eave; j += 4) {
+      const start = l + inset * (eave - j) / depth + 1;
+      bar(start, j, 100 - 2 * start, 0.5, '#18274255');
+    }
     // Deep back parapet, with a continuous cap and a shadow inside the tray.
     bar(l + inset, v + 1, 96 - 2 * inset, 2, shadow);
     bar(l + inset, v + 3, 96 - 2 * inset, 2, '#1213294d');
+    // Deep side pitches meet the front gutter. Glazed roofs have a
+    // narrower return so that dormers and the helipad keep their clearance.
+    const side = hospital || financial ? 9 : id === 'port' ? 22 : 14;
+    for (const dir of [-1, 1]) {
+      const x = dir < 0 ? l : r;
+      const back = x - dir * (inset + 2);
+      const toe = x - dir * side;
+      poly(dir < 0 ? '#ffc57959' : '#121126a6',x,eave,back,v+1,toe,eave);
+      poly(trim,back,v+1,back+0.65,v+1,toe+0.9,eave,toe,eave);
+    }
+    if (id === 'port' || id === 'market') {
+      const count = id === 'port' ? 3 : 1;
+      const span = count === 3 ? 15 : 26;
+      for (let i=0;i<count;i++) {
+        const u=50-span/2+(i-(count-1)/2)*18;
+        poly('#18152d88',u,14,u+span,14,u+span+4,18,u+2,18);
+        bar(u,6,span,10,ink);
+        for (let k=1; k<span-1; k+=3) {
+          bar(u+k,7,2.4,7,'#3f7093');
+          bar(u+k,7,2.4,2,'#99dbdb');
+          bar(u+k,11,2.4,0.6,'#a8b8cb');
+        }
+        bar(u,15,span,1,trim);
+      }
+    }
     // Raised parapet with a shaded inner wall and sunlit coping.
     for (const edge of [l, r]) {
       const d = edge === l ? 1 : -1;
@@ -193,6 +221,11 @@ export function roofDeck(c: C, id: string) {
   bar(l, eave, 96, 1, trim);
   bar(3, eave + 1, 94, 1, '#97634b');
   bar(4, eave + 3, 92, 3, '#15152b66');
+  for (const x of [5, 90]) {
+    bar(x,eave+1,5,5,ink);
+    bar(x+1,eave+1,3,3,trim);
+    bar(x+1,eave+2,1.5,3,'#fff5ce');
+  }
   if (hip || financial || metal) {
     for (let x = 5; x < 95; x += 6) {
       bar(x, eave + 2, 3, 2.5, ink);

@@ -1,3 +1,4 @@
+import { crown, ledge, returns } from './roofForms';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. Only the moving lanterns need another pass at street level.
@@ -5,6 +6,7 @@ type C = CanvasRenderingContext2D;
 
 export function eaves(c: C, x: number, y: number, width: number, height: number, lift: number) {
   const centre = x + width / 2;
+  ledge(c, centre - width * .32, y, width * .64, Math.min(5, height * .38), '#485975', '#ffe4a3');
   for (let row = 0; row <= height; row++) {
     const f = row / height;
     const half = width * (0.32 + 0.18 * f * f);
@@ -50,6 +52,7 @@ export function timberStation(c: C) {
       bar(u - 0.5, 89, 4, 5, '#4e4753');
     }
   }
+  returns(c, 27, 45, 46, 49, 5);
   bar(3, 43, 94, 5, '#703431');
   for (let i = 5; i < 98; i += 4) bar(i, 44, 2, 3, '#e2af6d');
   eaves(c, 1, 35, 98, 8, 2);
@@ -363,10 +366,7 @@ export function neighbourhood(c: C, id: string) {
       bar(x - 4, 10, 8, 8, '#364e63');
       bar(x - 3, 11, 6, 5, '#a3c6d2');
       bar(x, 11, 1, 6, ink);
-      for (let j = 0; j <= 7; j++) {
-        bar(x - j, 3 + j, 2 * j + 1, 1, ink);
-        if (j > 2) bar(x - j + 2, 3 + j, 2 * j - 3, 1, j % 2 ? '#53748a' : '#425470');
-      }
+      crown(c, x - 8, 1, 16, 8, '#466988', cream);
       const left = x < 50 ? 8 : 54;
       bar(left, 42, 37, 4, '#301b3977');
       bar(left, 42, 37, 2, ink);
@@ -413,6 +413,8 @@ export function neighbourhood(c: C, id: string) {
         bar(x + u, 8, 2, 9, ink);
         bar(x + u, 9, 0.7, 8, '#816352');
       }
+      returns(c, x, 5, 16, 16, 3);
+      crown(c, x - 2, -3, 20, 6, tile, cream);
       for (const y of [3, 18]) {
         bar(x - 1, y - 1, 18, 4, ink);
         bar(x - 1, y - 1, 18, 1, '#ffe29c');

@@ -75,8 +75,12 @@ export function beacon(x: number, y: number): StreetLayer {
     if (v === -7) rect(-3, -4, 6, 8, '#764439');
     else rect(-3, v + 6, 6, 1, ink);
   }
-  rect(-11, -39, 22, 4, ink);
-  rect(-10, -38, 20, 1, '#7683a2');
+  for (const [dy, color] of [[-36, ink], [-38, '#748da5'], [-39, '#e5c688']] as const) {
+    g.beginPath();
+    g.ellipse(0, dy, 12, 3, 0, 0, Math.PI * 2);
+    g.fillStyle = color;
+    g.fill();
+  }
   rect(-7, -50, 14, 11, ink);
   rect(-6, -49, 12, 9, '#eb8331');
   rect(-4, -49, 8, 9, '#ffe479');

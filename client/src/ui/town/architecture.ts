@@ -1,3 +1,4 @@
+import { crown, ledge, returns } from './roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { eaves, clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
@@ -293,6 +294,8 @@ export function building(
         office(x + 2, v, 5.5, 7, v === 34 && x === 11);
         office(x + 9.5, v, 5.5, 7, v === 44 && x === 72);
       }
+      ledge(c, x - 1, 29, 19, 7, '#386480', cream);
+      returns(c, x, 30, 17, 24, 2);
       cornice(x - 1, 30, 19);
     }
     for (const x of [4, 72]) {
@@ -324,6 +327,7 @@ export function building(
       const u = 46 - j * 6, v = 5 + j * 4;
       r(u, v, 100 - 2 * u, 24 - v, ink);
       r(u + 1, v, 98 - 2 * u, 23 - v, jade);
+      ledge(c, u - 0.5, v, 101 - 2 * u, 3.8, jade, gold);
       cornice(u - 0.5, v, 101 - 2 * u);
     }
     for (let j = 0; j < 4; j++) {
@@ -334,6 +338,7 @@ export function building(
       }
     }
     r(28, 22, 44, 44, slate);
+    returns(c, 28, 22, 44, 74, 4);
     cornice(27, 21, 46);
     insignia(c, id, 50, 15.5, 8.5, w / h);
     for (const u of [29, 71]) pier(u, 18, 64);
@@ -343,6 +348,7 @@ export function building(
     }
     for (let floor = 0; floor < 4; floor++) {
       const v = 25 + floor * 10;
+      ledge(c, 32, v + 7.3, 36, 1.8, '#3c647e', '#97ced3');
       for (let j = 0; j < 3; j++) {
         office(33.5 + j * 12, v, 9, 7, [1, 2, 0, 2][floor] === j);
       }
@@ -395,7 +401,9 @@ export function building(
       disc(50, 3.5, 3, ink);
       disc(50, 3.5, 2, gold);
       box(26, 26, 48, 17, '#773748');
+      ledge(c, 25, 26, 50, 3, '#4d987e', cream);
       box(25, 26, 50, 4, gold);
+      returns(c, 26, 30, 48, 11, 4);
       for (let x = 30; x <= 70; x += 5) {
         disc(x, 34, 1.8, ink);
         r(x - 1.8, 34, 3.6, 6, ink);
@@ -408,7 +416,8 @@ export function building(
     } else {
       box(37, 11, 26, 32, id === 'hall' ? '#dba669' : '#a64138');
       for (const x of [38, 60]) r(x, 14, 2, 26, cream);
-      if (id === 'hall') roof(34, 0, 32, 12, red);
+      returns(c, 37, 11, 26, 23, 5);
+      if (id === 'hall') crown(c, 34, 0, 32, 12, red, cream);
       else eaves(c, 33, 5, 34, 7, 4);
       clockFace(c, id, w, h);
       box(27, 33, 46, 11, '#693640');
@@ -458,7 +467,8 @@ export function building(
         r(u, v + 32, 4, 61 - v, u < d + 10 ? '#ffd4b53b' : '#27163865');
         box(u - 1, 86, 6, 9, '#918596');
       }
-      roof(d - 3, v, 30, 32, '#633585');
+      returns(c, d, v + 32, 24, 61 - v, 4);
+      crown(c, d - 3, v, 30, 32, '#734597', '#fac587');
       for (const y of d === 38 ? [57] : [v + 36, v + 53]) glass(d + 8, y, 8, 12, true);
     }
     disc(50, 45, 11, ink);
@@ -471,7 +481,7 @@ export function building(
     crest(50, 45, 4, cream);
     for (const x of [29, 62]) {
       box(x, 43, 9, 47, '#473356');
-      roof(x - 1, 28, 11, 16, '#4c2863');
+      crown(c, x - 1, 28, 11, 16, '#603979', '#e1ae79');
       for (const y of [51, 65]) glass(x + 2, y, 5, 10, true);
     }
     door();
@@ -634,6 +644,8 @@ export function building(
     roofDeck(c, id);
     for (const x of [9, 62]) for (const y of [36, 52, 78]) glass(x, y, 29, 12, false);
     box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
+    returns(c, 37, 26, 26, 68, 4);
+    ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
     insignia(c, id, 50, 45, 11, w/h);
     if (med) {
       oval(56, 17, 17, 12, ink);
@@ -701,7 +713,8 @@ export function building(
         }
         box(x - 1, 4, 22, 17, '#916656');
         glass(x + 2, 7, 16, 10, true);
-        box(x - 2, 1, 24, 5, ink);
+        returns(c, x, 6, 20, 89, 2);
+        ledge(c, x - 2, 5, 24, 5, '#a69482', cream);
         for (const v of [0, 7, 14]) box(x + v, 0, 6, 5, '#716477');
         box(x - 1, 18, 22, 5, '#b9aa9f');
       }
@@ -725,9 +738,20 @@ export function building(
         c.strokeStyle = '#24445a';
         c.lineWidth = 1.3;
         c.beginPath();
-        c.moveTo(50, 37);
-        c.lineTo(50 + 43 * Math.cos(a), 37 - 32 * Math.sin(a));
+        const u = Math.cos(a);
+        c.moveTo(50 + 36 * u, 37 - 25 * Math.sin(a));
+        c.lineTo(50 + 43 * u, 37 - 32 * Math.sin(a));
         c.stroke();
+      }
+      // A recessed fanlight behind the projecting rim of the barrel vault.
+      c.beginPath();
+      c.ellipse(50, 37, 36, 25, 0, Math.PI, 2 * Math.PI);
+      c.fillStyle = '#142541aa';
+      c.fill();
+      for (let i = -4; i <= 4; i++) {
+        const height = 24 * Math.sqrt(1 - (i * 7 / 36) ** 2);
+        r(49.5 + i * 7, 37 - height, 1, height, '#86c9ce');
+        r(50.5 + i * 7, 37 - height, 1.5, height, ink);
       }
       c.strokeStyle = cream;
       c.beginPath();
@@ -736,7 +760,7 @@ export function building(
       clockFace(c, id, w, h);
     } else if (fire) {
       box(35, 12, 30, 39, '#9b3b38');
-      roof(31, 1, 38, 17, '#82413a');
+      crown(c, 31, 1, 38, 17, '#9d4c37', cream);
       insignia(c, id, 50, 34, 12, w/h);
       for (const x of [5, 73]) {
         box(x, 41, 22, 6, cream);
@@ -759,6 +783,7 @@ export function building(
     masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
     if (id === 'studio') {
       // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
+      ledge(c, 4, 11, 92, 10, '#633442', '#efc184');
       box(4, 10, 92, 12, '#7b4640');
       for (const x of [30, 40, 50, 60]) box(x, 12, 9, 6, '#276479');
       for (let i = 0; i < 3; i++) {
@@ -780,7 +805,9 @@ export function building(
       // Sloping glazed roof with a raised ridge and recessed mechanical wings.
       box(4, 11, 92, 11, '#304766');
       for (const x of [7, 79]) {
+        ledge(c, x, 7, 14, 6, '#749aa5', '#d2f1e4');
         box(x, 7, 14, 12, '#547389');
+        returns(c, x, 7, 14, 12, 3);
         for (let j = 0; j < 4; j++) r(x + 2, 10 + 2 * j, 10, 1, ink);
       }
       for (let j = 0; j < 17; j++) {
@@ -796,6 +823,7 @@ export function building(
       box(28, 1, 44, 4, '#93becd');
       box(2, 19, 96, 5, '#689cb4');
     } else if (id !== 'bank') roofDeck(c, id);
+    else ledge(c, 5, 24, 90, 22, '#47546a', '#efcd8d');
     const lens = id==='studio' || id==='tech';
     const floors = h > 70 ? 3 : 2;
     const bays = w < 55 ? 3 : 5;
@@ -856,7 +884,9 @@ export function building(
       for (const x of [12, 69]) {
         box(x, 13, 19, 44, '#1e404e');
         for (let i = 0; i < 5; i++) glass(x + 3, 16 + i * 8, 13, 6, i === 2);
-        roof(x - 2, 3, 23, 10, '#286659');
+        returns(c, x, 13, 19, 44, 5);
+        crown(c, x - 2, 0, 23, 13, '#317d72', '#ffdf95');
+        ledge(c, x - 2, 56, 23, 3, '#356377', gold);
       }
     } else if (id === 'studio' || id === 'tech') {
       for (const x of [10, 70]) {
@@ -898,6 +928,12 @@ export function building(
       insignia(c, id, 50, 41, 15.5, w/h);
     }
     if (id === 'alley') insignia(c, id, 50, 41, 15, w/h);
+    // A projecting marquee below the sign leaves the running legend clear.
+    if (night || lens || id === 'alley' || finance) {
+      returns(c, 31, 25, 38, 34, 2.5);
+      ledge(c, 31, 76, 38, 3.2, night ? '#923858' : '#355570', gold);
+      for (let j = 33; j < 69; j += 4) r(j, 77, 1.4, 1.2, cream);
+    }
     if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
   }
 

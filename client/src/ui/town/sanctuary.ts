@@ -1,3 +1,4 @@
+import { crown } from './roofForms';
 import { tools } from './horticulture';
 import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
@@ -203,13 +204,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   }
 
   function spire(x: number, base: number, size: number) {
-    for (let i = 0; i <= size; i++) {
-      const y = base - 2 * (size - i);
-      r(x - i - 1, y, 2 * i + 3, 3, ink);
-      r(x - i, y, 2 * i + 1, 2, slate);
-      r(x - i, y, i, 2, '#716294');
-      r(x - i, y, 1, 1, '#b8a8ca');
-    }
+    crown(c, x - size - 1, base - size * 2, 2 * size + 3, size * 2, '#77669a', '#eed79b');
     crossAt(x, base - size * 2 - 5, '#ffcd72');
   }
 

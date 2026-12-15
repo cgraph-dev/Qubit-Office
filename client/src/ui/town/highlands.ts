@@ -320,27 +320,29 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
     c.fill();
   };
   path('#8096bd88', -22, 0, -12, -12, 21, -10, 28, 2, 17, 5, -12, 4);
-  r(10, -36, 5, 16, wood);
-  r(11, -36, 2, 16, '#bf7055');
-  r(9, -37, 7, 2, '#f4fcfe');
   r(-20, -20, 40, 22, wood);
   for (let i = 0; i < 7; i++) {
     r(-20, -20 + i * 3, 40, 2, '#ab6544');
     r(-20, -20 + i * 3, 36, 0.8, '#e99854');
     for (const a of [-20, 18]) r(a, -20 + i * 3, 2, 2, '#dfa965');
   }
-  path('#2d3b59', -24, -16, -13, -33, 13, -33, 24, -16);
-  path('#9bbad5', -23, -18, -13, -32, 13, -32, 22, -18);
-  path('#ebfaff', -22, -19, -13, -32, 12, -32, 19, -22);
-  path(wood, -15, -16, 0, -36, 15, -16);
-  path('#bd754b', -10, -17, 0, -32, 10, -17);
-  for (let i = 0; i < 16; i++) {
-    for (const d of [-1, 1]) {
-      r(d * i - 1, -37 + i * 1.25, 2.4, 4, '#325065');
-      r(d * i - 1, -37 + i * 1.25, 2.4, 2.2, '#fffefa');
-      if (i % 3 === 0) r(d * i, -35 + i * 1.25, 0.8, 4, '#a5e3ed');
-    }
+  // The snow follows two separate roof pitches. Expose a timber gable
+  // under the front ridge and leave the lantern windows unobstructed.
+  path(wood,-21,-17,0,-34,21,-17);
+  for (let j=0;j<7;j++) r(-j*2.7,-31+j*2,j*5.4,1.5,'#c5814b');
+  for (let j=-24;j<=24;j++) {
+    const back = -44 + Math.abs(j)*.67;
+    r(j,back,1.1,13,'#283953');
+    r(j,back+1,1.1,9,j<0?'#e1f4ff':'#8ca9ce');
+    r(j,back+1,1.1,3,'#ffffff');
+    if (j % 5 === 0) r(j,back+2,.65,8,'#5c799d77');
+    r(j,back+10,1.1,1.3,'#fdfdff');
+    if (j%4 === 1 || j%5 === -1) r(j,back+11,1,3,'#b7eaff');
   }
+  r(10,-41,5,12,wood);
+  r(11,-40,2,10,'#c47150');
+  r(9,-42,7,2,'#f4fcfe');
+  r(-19,-16,38,2,'#73403e');
   for (const a of [-12, 0, 12]) {
     const v = a === 0 ? -25 : -13;
     r(a - 4, v, 8, 10, '#235470');
@@ -384,7 +386,7 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
     c.globalAlpha = 0.65 * (1 - u);
     c.fillStyle = '#fffbf2';
     c.beginPath();
-    c.arc(12 + u * 9 + Math.sin(t * 1.4 - i) * u * 3, -37 - u * 23, 1.2 + 4 * u, 0, 2 * Math.PI);
+    c.arc(12 + u * 9 + Math.sin(t * 1.4 - i) * u * 3, -42 - u * 23, 1.2 + 4 * u, 0, 2 * Math.PI);
     c.fill();
   }
   c.restore();
