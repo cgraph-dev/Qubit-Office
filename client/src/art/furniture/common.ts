@@ -723,9 +723,19 @@ export function receptionDesk(seed: number): BufFurniture {
     b.hline(x + 2, x + 11, 2, wood.dk);
   }
   b.hline(0, 47, -1, wood.dd);
-  b.rect(0, 5, 48, 3, '#3f7fd8');
-  b.hline(0, 47, 5, '#6aa0ec');
-  b.hline(0, 47, 7, '#2d62b3');
+  // Fluted wood with a dark enamel inlay and twin brass badge readers.
+  for (let x = 4; x < 47; x += 16) {
+    for (let i = 0; i < 8; i += 2) b.vline(x + i, 3, 11, wood.dk);
+  }
+  b.rect(0, 5, 48, 3, '#1c5066');
+  b.hline(0, 47, 5, '#55a29e');
+  b.hline(0, 47, 7, '#173142');
+  for (const x of [8, 40]) {
+    b.rect(x - 3, 2, 6, 8, '#5c392c');
+    b.rect(x - 2, 2, 4, 7, '#edc16e');
+    b.rect(x - 2, 3, 4, 4, '#243249');
+    b.hline(x - 1, x, 4, '#79e5c4');
+  }
   for (const x of [0, 15, 31, 46]) {
     b.vline(x, 0, 13, '#f2ce82');
     b.vline(x + 1, 0, 13, '#875435');

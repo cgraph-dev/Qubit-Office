@@ -236,14 +236,26 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     decorateSeasonalRug(fctx, theme, rug);
   }
 
-  if (theme === 'christmas' && layout.kind === 'reception') {
-    // Between the two entrance partitions, below the waiting bench.
-    const x = px.x + 5 * TILE, y = px.y + 8 * TILE;
-    fctx.fillStyle = '#9b243b';
-    fctx.fillRect(x, y, 3 * TILE, 4 * TILE);
+  if (layout.kind === 'reception') {
+    // The entrance runner leads through the open rails to the lift carpet.
+    const holiday = theme === 'christmas';
+    const x = px.x + 5 * TILE, y = px.y + (holiday ? 8 : 5) * TILE;
+    const w = 3 * TILE, h = px.y + px.h - y;
+    fctx.fillStyle = holiday ? '#9b243b' : '#1c5066';
+    fctx.fillRect(x, y, w, h);
     fctx.fillStyle = '#ffd685';
-    for (const edge of [x + 2, x + 3 * TILE - 4]) fctx.fillRect(edge, y, 2, 4 * TILE);
-    decorateSeasonalRug(fctx, theme, { x, y, w: 3 * TILE, h: 4 * TILE });
+    for (const edge of [x + 2, x + w - 4]) fctx.fillRect(edge, y, 2, h);
+    if (holiday) decorateSeasonalRug(fctx, theme, { x, y, w, h });
+    else {
+      for (let v = y; v < y + h; v += TILE) {
+        for (let i = 0; i < 7; i++) {
+          const offset = Math.abs(i - 3);
+          fctx.fillStyle = i === 3 ? '#ffdd91' : '#55a29e';
+          for (const d of [-1, 1]) fctx.fillRect(x + w / 2 + d * offset - 1, v + 5 + i, 2, 1);
+        }
+        for (const edge of [x + 5, x + w - 6]) fctx.fillRect(edge, v, 1, 12);
+      }
+    }
   }
 
   // ---- paredes + itens de parede fixos

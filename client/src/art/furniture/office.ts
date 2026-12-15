@@ -596,6 +596,23 @@ export function glassPartition(variant: string | undefined): BufFurniture {
   const b = s.buf;
   const wall = ramp('#f1f1ee', 0.045);
   const metal = ramp('#c3cad4', 0.06);
+  if (v === 'rail') {
+    // Oak cap and brass stanchions on a continuous low glass panel.
+    b.rect(0, 3, 16, 10, 'rgba(80,165,180,0.27)');
+    b.line(4, 9, 8, 5, 'rgba(255,255,255,0.8)');
+    b.hline(0, 15, 13, '#744531');
+    b.hline(0, 15, 12, '#eab760');
+    for (const x of [1, 13]) {
+      b.rect(x, 2, 2, 13, '#834e2a');
+      b.vline(x, 3, 13, '#ffd780');
+      b.rect(x - 1, 14, 4, 2, '#4e3431');
+    }
+    b.rect(0, 0, 16, 3, '#784436');
+    b.hline(0, 15, 0, '#ffce80');
+    b.hline(0, 15, 2, '#472f33');
+    contact(b, 0, 14, 16, 2, 0.16);
+    return { base: s };
+  }
   if (v === 'v') {
     // Corre norte-sul: de cima vemos uma faixa uniforme (topo branco da meia-parede com o vidro e o
     // trilho no meio). Sem contorno automático para os segmentos emendarem sem costura.

@@ -265,7 +265,12 @@ export function elevator(state: number): BufFurniture {
   b.hline(0, 31, -28, frame.hi);
   b.vline(0, -28, -1, frame.lt);
   b.vline(31, -28, -1, frame.dk);
-  // Painel indicador.
+  // Brass reveals frame each lift without covering the moving leaves.
+  for (const x of [1, 29]) {
+    b.vline(x, -27, -1, '#996036');
+    b.vline(x + 1, -27, -1, '#f7d893');
+  }
+  b.hline(3, 28, -24, '#8e643b');
   b.rect(10, -27, 12, 3, '#22262f');
   const lit = st > 0;
   b.set(13, -26, lit ? '#5fd07a' : '#3b4a3f');

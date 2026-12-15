@@ -274,8 +274,24 @@ export class Sim {
       const spot = this.spots.get(el.spotId)!;
       this.townDepartures.set(ch, el.index);
       this.pushLeave(ch, ch.queue);
+      // Each reserved lift has its own check-in point at the counter.
+      // Keep direct lift access if a rearranged lobby cuts off the counter.
+      const counter = this.building.core.find(area => area.id === RECEPTION_ID)
+        ?.furniture.find(item => item.kind === 'reception_desk');
+      if (counter) {
+        const tx = counter.tx + 2 * el.index, ty = counter.ty + 1;
+        if (this.building.grid.walkable(tx, ty) && this.finder.find(ch.tx, ch.ty, tx, ty, []) &&
+            this.finder.find(tx, ty, spot.tx, spot.ty, [])) {
+          ch.queue.push(
+            { t: 'go', tx, ty, dir: 'up' },
+            { t: 'act', pose: 'use', held: 'papers', ms: 850 },
+            { t: 'act', pose: 'stand', icon: 'check', ms: 550 },
+          );
+        }
+      }
       ch.queue.push(
         { t: 'go', tx: spot.tx, ty: spot.ty, dir: 'up' },
+        { t: 'act', pose: 'use', ms: 450 },
         { t: 'elevIn', elev: el.index, phase: 0, town: true },
       );
     }

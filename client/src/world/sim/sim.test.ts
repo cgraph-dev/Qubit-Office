@@ -213,7 +213,23 @@ describe('simulação do escritório', () => {
     const guests = [...ids].map(id => sim.chars.get(id)!);
     const lifts = guests.flatMap(ch => ch.queue.flatMap(s => s.t === 'elevIn' ? [s.elev] : []));
     expect(new Set(lifts).size).toBe(2);
-    run(sim, clock, 60, () => guests.every(ch => ch.inTown));
+    const checkedIn = new Map<string, number>();
+    const summoned = new Set<string>();
+    run(sim, clock, 60, () => {
+      for (const [i, ch] of guests.entries()) {
+        if (ch.pose === 'use' && ch.held === 'papers') {
+          expect([ch.tx, ch.ty, ch.dir]).toEqual([9 + 2 * lifts[i], 6, 'up']);
+          checkedIn.set(ch.id, ch.tx);
+        }
+        if (ch.step?.t === 'elevIn' && sim.elevators[lifts[i]].load > 0) {
+          expect(checkedIn.has(ch.id)).toBe(true);
+          summoned.add(ch.id);
+        }
+      }
+      return guests.every(ch => ch.inTown);
+    });
+    expect(new Set(checkedIn.values())).toEqual(new Set([9, 11]));
+    expect(summoned).toEqual(ids);
     expect(sim.townVisitors(ids, { ...street, gateOpen: false }).size).toBe(0);
     const first = sim.townVisitors(ids, street);
     expect(first.size).toBe(1);
@@ -273,6 +289,26 @@ describe('simulação do escritório', () => {
       expect(ch.alpha).toBe(1);
     });
   }
+
+  it('recalls a visitor from reception before the lift is summoned', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'idle')]), T0);
+    run(sim, clock, 0.6);
+    const ch = sim.chars.get('a')!;
+    const desk = ch.homeSpot;
+    const street = { gateOpen: true, returning: new Set<string>() };
+    sim.townVisitors(new Set(['a']), street);
+    run(sim, clock, 30, () => ch.pose === 'use' && ch.held === 'papers');
+    expect(ch.held).toBe('papers');
+    sim.applySnapshot(snap([room('/a', 0)], [agent('a', '/a', 'working')], 2), clock.now);
+    sim.townVisitors(new Set(), street);
+    run(sim, clock, 40, () => ch.pose === 'type');
+    expect(ch.inTown).toBe(false);
+    expect(ch.atSpot).toBe(desk);
+    expect(ch.pose).toBe('type');
+    expect(sim.elevators.every(el => !el.load)).toBe(true);
+  });
 
   it('cancels a pending city walk when work arrives before boarding', () => {
     const sim = newSim();

@@ -43,7 +43,7 @@ export function layoutReception(): AreaLayout {
   b.wall('clock', 8.15, undefined, { order: 0.7 });
   b.wall('painting', 14.25, undefined, { order: 0.6 });
 
-  b.furn('plant_tall', 1, 2, 'monstera', { order: 0.2 });
+  b.furn('plant_tall', 1, 2, 'palm', { order: 0.2 });
   b.furn('plant_tall', 14, 4, 'ficus', { order: 0.21 });
   b.furn('reception_desk', 9, 5, undefined, { order: 0.4 });
   b.furn('plant_small', 12, 5, 'flower', { order: 0.45 });
@@ -61,8 +61,8 @@ export function layoutReception(): AreaLayout {
   b.furn('water_cooler', 1, 7, undefined, { order: 0.53 });
   b.spot('water', 1, 8, 'up', { dy: -3 });
 
-  // aberta para o corredor: divisórias de vidro nas pontas
-  for (const lx of [1, 2, 3, 12, 13, 14]) b.furn('glass_partition', lx, 11, 'h', { order: 0.15 });
+  // Low brass rails preserve the open view from the corridor.
+  for (const lx of [1, 2, 3, 12, 13, 14]) b.furn('glass_partition', lx, 11, 'rail', { order: 0.15 });
   b.walk(1, 2, 14, 10);
   b.spot('talk', 6, 9, 'right', { group: 'talk:recepcao', dx: -1 });
   b.spot('talk', 7, 9, 'left', { group: 'talk:recepcao', dx: 1 });
