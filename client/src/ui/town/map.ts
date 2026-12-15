@@ -1,5 +1,5 @@
 import { aquatics } from './aquatics';
-import { localVisits, streetShift } from './localVisits';
+import { indoorSeconds, localProfile, stopPhase, localVisits, streetShift } from './localVisits';
 import { residents, residentLook } from '../../../../shared/residents';
 import { recruit } from './recruit';
 import { seasonalThemeFor } from '../../world/api';
@@ -799,6 +799,7 @@ export function cityMap(
     if (classic && !isCourt(site) && site !== 'pingpong') return [];
     if (playing.has(site) || Array.from(crowd.values()).some(p => p.outside === site || p.inside === site)) return [];
     const group = regular.visible.get(site) ?? [];
+    if (!group.length) return locals.filter(l => l.active && l.person.inside === site).map(l => l.profile);
     const round = regular.games.get(site);
     return round ? group.filter(a => a.id === round.id || a.id === round.partner) : group;
   }
@@ -809,10 +810,20 @@ export function cityMap(
     if (!path?.length) return [];
     const look = residentLook(i);
     const person = walker(x, y, look.seed);
-    person.route = path.slice();
+    const startHere = !classic && ['cinema','market','station','theatre'].includes(from);
+    if (startHere) beginStop(person, from, 0);
+    else person.route = path.slice();
     const pin = recruitPin(name);
-    return [{ name, person, pin, look, from, to, target: from as string, active: false }];
+    return [{ name, profile: localProfile(name, i), person, pin, look, from, to, target: (startHere ? to : from) as string, active: false }];
   });
+  function beginStop(p: ReturnType<typeof walker>, site: string, now: number) {
+    p.entered = now;
+    p.outside = !classic && site !== 'tower' && !staysOutside(site) &&
+      !regular.cast.some(a => a.site === site) && !isCourt(site) && site !== 'pingpong' ? site : '';
+    p.pause = now + (p.outside ? visitLength(site) + indoorSeconds + approachTime(site) : 9);
+    p.visits++;
+  }
+  const localById = new Map(locals.map(l => [l.profile.id, l]));
   const localByWalker = new Map(locals.map(l => [l.person, l]));
   function syncResidents() {
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
@@ -1015,6 +1026,10 @@ export function cityMap(
   const bookBoard = councilBoard(friends.completed);
   let council: ReturnType<typeof bookBoard>;
   function visitAt(site: string, id: string) {
+    const guest = localById.get(id);
+    if (guest?.active && guest.person.inside === site)
+      return { visit: guest.person.visits * 2 - 1, age: clock - guest.person.entered - visitLength(site),
+        duration: indoorSeconds, match: undefined, coffee: undefined };
     const match = playing.get(site) ?? regular.games.get(site);
     if (match && (match.id === id || match.partner === id))
       return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site), coffee: undefined,
@@ -1389,7 +1404,7 @@ export function cityMap(
     }
     const scheduled = vehicles ? rides.fleet(clock) : [];
     const residentsHere = locals.filter(l => l.active);
-    const pedestrians = [me, ...residentsHere.map(l => l.person)];
+    const pedestrians = [me, ...residentsHere.filter(l => !l.person.inside).map(l => l.person)];
     if (vehicles) {
       for (const [id, p] of crowd) {
         if (p.inside || p.outside || (!p.route.length && p.leaveAt > clock)) continue;
@@ -1743,7 +1758,7 @@ export function cityMap(
     }
     const hold = classic ? undefined : serviceTraffic(clock, incident);
     const walkers = [...crowd.values()];
-    const queued = queueWalkers([...walkers, ...residentsHere.map(l => l.person)]);
+    const queued = queueWalkers([...walkers, ...residentsHere.filter(l => !l.person.inside).map(l => l.person)]);
     if (boarding.size > 1) queuePlatforms(boarding, queued);
     // One visitor at a time at single-use fixtures.
     const busy = new Set(playing.keys());
@@ -1819,6 +1834,7 @@ export function cityMap(
       const local = localByWalker.get(p);
       if (local) {
         if (!p.route.length && clock >= p.pause) {
+          p.inside = p.outside = '';
           const [x, y] = lots[local.target];
           p.route = connectedWalk(directions, p.x, p.y, x, y) ?? [];
           local.target = local.target === local.to ? local.from : local.to;
@@ -1827,13 +1843,22 @@ export function cityMap(
         if (p.walk) {
           p.dir = advanceWalker(p, dt);
           if (!p.route.length) {
-            p.entered = clock;
-            p.pause = clock + 9;
+            beginStop(p, local.target === local.to ? local.from : local.to, clock);
           }
+        }
+        const age = clock - p.entered;
+        const yard = p.outside ? visitLength(p.outside) : 0;
+        const phase = p.outside && stopPhase(age, yard, approachTime(p.outside));
+        p.inside = phase === 'inside' ? p.outside : '';
+        if (p.inside) {
+          local.pin.hidden = true;
+          continue;
         }
         if (!draw) continue;
         const site = local.target === local.to ? local.from : local.to;
-        const stop = !classic && !p.route.length && !regular.visible.has(site) && !booked.has(site)
+        const stop = phase === 'yard' ? gardenVisit(site, age)
+          : phase === 'leaving' ? approach(site, age - yard - indoorSeconds, true)
+          : !classic && !p.route.length && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
         const x = Math.round(p.x + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
         const left = ox + x * scale, bottom = oy + y * groundY;

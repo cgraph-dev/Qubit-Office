@@ -3,15 +3,26 @@ import type { AgentInfo } from '../../../../shared/types';
 import { activityDuration, hasBench, type Activity } from './activities';
 
 // Presentation only. Never submit the cast to the store, reservations or work APIs.
+export const indoorSeconds = 27;
+
+export function stopPhase(age: number, yard: number, exit: number) {
+  if (age < yard) return 'yard';
+  if (age < yard + indoorSeconds) return 'inside';
+  return age < yard + indoorSeconds + exit ? 'leaving' : 'away';
+}
+
+export function localProfile(name: string, index: number): AgentInfo {
+  return {
+    id: 'resident/' + name, name, ...residentLook(index), kind: 'main', status: 'idle',
+    roomId: '', sessionId: '', account: '', role: '', recent: [], tasks: [],
+    startedAt: 0, lastEventAt: 0, statusSince: 0,
+    stats: { toolCalls: 0, tokensIn: 0, tokensOut: 0, subagents: 0 },
+  };
+}
+
 export function localVisits() {
   const cast = regulars.map(([name, site], i) => {
-    const id = 'resident/' + name;
-    const person: AgentInfo = {
-      id, name, ...residentLook(residents.length + i), kind: 'main', status: 'idle',
-      roomId: '', sessionId: '', account: '', role: '', recent: [], tasks: [],
-      startedAt: 0, lastEventAt: 0, statusSince: 0,
-      stats: { toolCalls: 0, tokensIn: 0, tokensOut: 0, subagents: 0 },
-    };
+    const person = localProfile(name, residents.length + i);
     return { site, person };
   });
   const extras = new Map<string, AgentInfo[]>();

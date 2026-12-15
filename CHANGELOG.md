@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Visitantes atravessam o jardim, entram no local e voltam à rua. A visita aparece em Explorar sem criar sessões de trabalho.
 - Novos banhistas, resgate na piscina, intervenção contra assédio, rodízio nas quadras e detalhes nos quatro recintos do zoológico.
 - Outros 35 visitantes participam de esportes e passeios locais. Agentes do escritório têm prioridade e os visitantes não contam como sessões.
 - 49 visitantes percorrem a cidade, um por destino em ambos os mapas. Escolha um supervisor local e confirme para contratar um agente Qubit permanente e abrir seu perfil.

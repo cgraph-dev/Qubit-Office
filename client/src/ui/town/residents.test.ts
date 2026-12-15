@@ -1,4 +1,4 @@
-import { localVisits, streetShift } from './localVisits';
+import { stopPhase, localVisits, streetShift } from './localVisits';
 import { expect, it } from 'vitest';
 import { recruits, residents } from '../../../../shared/residents';
 import * as bay from './harbor';
@@ -57,4 +57,10 @@ it('rotates sports partners and never puts a sunbather in a vacant volleyball sl
   }
   expect(local.stage('beach',1)?.partner).toBeUndefined();
   expect(local.extras.get('beach')).toHaveLength(3);
+});
+
+it('keeps indoor guests off the street until the return walk begins', () => {
+  expect([0, 8.99, 9, 35.99, 36, 38].map(age => stopPhase(age, 9, 2)))
+    .toEqual(['yard','yard','inside','inside','leaving','away']);
+  expect(stopPhase(36, 9, 0)).toBe('away');
 });
