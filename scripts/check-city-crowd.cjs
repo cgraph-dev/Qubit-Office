@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
     const page = await browser.newPage({ viewport: { width: 1440, height: 910 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('http://127.0.0.1:4747/?mock=1&city=demo&speed=0.001&sessions=60&seed=2&hora=13');
+    await page.goto('http://127.0.0.1:4747/?mock=1&city=demo&speed=0.001&sessions=60&seed=2&lang=en&hora=13');
     await page.waitForFunction(() => document.querySelector('.town-follow')?.options.length > 5);
     const follow = page.locator('.town-follow');
     const visit = page.locator('select:has(option[value="visit/tech"])');
@@ -36,6 +36,15 @@ const assert = require('node:assert/strict');
     const map = page.locator('.town-map').first();
     const bounds = await map.boundingBox();
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    const dir = process.env.CITY_FRAMES;
+    const capture = async (scene) => {
+      if (dir) await page.screenshot({path: dir + '/crowd-' + scene + '.png'});
+    };
+    if (dir) {
+      await map.locator('.town-tools button').filter({hasText:/^Street level$/i}).first().evaluate(el=>el.click());
+      await page.waitForTimeout(600);
+      await capture('route');
+    }
     const wheelEvents = process.env.CITY_LONG_TRACE === '1' ? 160 : 80;
     await page.evaluate((limit) => {
       let last = performance.now();
@@ -58,6 +67,13 @@ const assert = require('node:assert/strict');
         return [a.length, a[Math.floor(0.5 * a.length)], a[Math.floor(0.95 * a.length)], a.at(-1)];
       }),
     );
+    const entrance = map.locator('[data-place=tech]');
+    if (dir) {
+      await page.keyboard.press('Tab');
+      await entrance.focus();
+      await page.waitForTimeout(400);
+      await capture('entrance');
+    }
     // Two colleagues share the same interior for part of their visits.
     // Recall just the first one while the other stays in the room.
     const result = await page.waitForFunction(
@@ -76,10 +92,26 @@ const assert = require('node:assert/strict');
     } = await result.jsonValue();
     const labels = new Map(ids);
     assert.equal(badge, labels.get(first) + ' +1');
+    // The desktop recall portrait must fit the city header. The camera
+    // must keep the same world point at the center of the available map.
+    const camera = () => map.evaluate(el => {
+      const area = el.getBoundingClientRect();
+      const world = el.querySelector('.town-terrain').getBoundingClientRect();
+      return {
+        top: area.top,
+        viewportHeight: area.height,
+        x: area.left + area.width / 2 - world.left,
+        y: area.top + area.height / 2 - world.top,
+        width: world.width,
+        height: world.height,
+      };
+    });
+    const before = dir && await camera();
     await page.locator('.town-destinations').selectOption('tech');
     const office = page.locator('canvas.town-native');
     await office.waitFor();
     assert.equal(await office.getAttribute('data-present'), '2');
+    await capture('occupied');
     await page.evaluate((id) => {
       const store = window.qubitOffice.store;
       if (!store.mock) throw Error('Expected demo mode');
@@ -106,6 +138,13 @@ const assert = require('node:assert/strict');
     );
     assert.equal(await office.getAttribute('data-present'), '1');
     await page.locator('[data-city-back]').click();
+    if (dir) {
+      await page.waitForTimeout(350);
+      await capture('exit');
+      const after = await camera();
+      console.log('Camera before and after', before, after);
+      for (const key of Object.keys(before)) assert(Math.abs(before[key]-after[key]) < 2, key);
+    }
     console.log('Shared visit kept the other occupant after recall.');
     const names = ids.map(([, name]) => name);
     assert.equal(new Set(names).size, 4);

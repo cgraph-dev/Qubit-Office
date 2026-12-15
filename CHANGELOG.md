@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O aviso de retorno ao trabalho usa um retrato compacto para não empurrar o mapa ao aparecer no cabeçalho.
 - Ao abrir um ambiente, o mapa interno cabe na tela. Em celulares, o zoom fica fora da cena e a câmera da rua deixa espaço para os personagens e suas falas.
 - Ao reconectar, visitantes ainda ociosos voltam a pontos separados da calçada sem repetir a fila do elevador. As sessões que receberam trabalho ficam no escritório.
 - O teatro ganhou cortinas com detalhes em dourado, o cinema ganhou caixas de som e o estúdio ganhou iluminação própria. O fliperama e os dois espaços financeiros agora têm telas distintas.
