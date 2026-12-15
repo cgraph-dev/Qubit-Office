@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- O mapa guarda as preferências de movimento, partículas e música de rua. A chuva forma poças diante dos abrigos e os agentes procuram assentos cobertos. A música começa desligada e segue os controles de som da rua.
+- A ambulância desembarca pacientes na entrada do hospital. A sombra do helicóptero acompanha a altura do voo. Os esportes ganharam reações da torcida e a área central ganhou letreiros de padaria e pizzaria.
+- Novos bancos e caminhos ligam a vila, a roda-gigante e o farol sem atravessar o canal.
 - A cidade ganhou colheita sazonal, feira na fazenda, passeio pelo mangue, balsa ao entardecer e entregas na recepção da rua da sede.
 - Trilhas ligam jardins, cemitério, praia, floresta e gruta. Ao anoitecer, luzes marcam o caminho até a capela.
 - Os jogadores de futebol e vôlei mantêm a proporção ao se inclinarem para chutar ou defender.

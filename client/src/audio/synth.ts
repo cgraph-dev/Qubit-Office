@@ -56,6 +56,13 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
   }
   const g = o.gain;
   switch (kind) {
+    case 'cityDawn':
+    case 'cityDusk': {
+      // Short phrases on the existing mixer. No looping sources survive a scene change.
+      const phrase = kind === 'cityDawn' ? [293.66, 440, 554.37, 659.25] : [246.94, 369.99, 493.88, 440];
+      phrase.forEach((hz,i) => tone(ac, out, 'sine', hz, t + i * .24, .047*g, .04, .65));
+      return;
+    }
     case 'tap':
       tone(ac, out, 'triangle', 620, t, 0.075 * g, 0.002, 0.055, 380);
       return;

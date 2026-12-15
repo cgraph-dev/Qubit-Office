@@ -748,6 +748,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Céu limpo": "Clear skies",
   "Chuva": "Rain",
   "Neve": "Snow",
+  "Menos partículas": "Fewer particles",
+  "Música da rua": "Street music",
   "Vaga-lumes": "Fireflies",
   "Folhas de outono": "Autumn leaves",
   "Nível da rua": "Street level",

@@ -1056,3 +1056,4 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 @media (max-height: 500px) {
   .town-tools .town-finder canvas { width: 54%; justify-self: center; }
 }
+.town-tools .town-motion { grid-column: 1 / -1; display:flex; gap:8px; align-items:center; padding:6px; color:#fff1d2; }

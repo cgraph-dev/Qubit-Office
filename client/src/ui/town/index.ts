@@ -121,7 +121,17 @@ function openHarbor(ctx: UiContext) {
   const label = group(prefs, 'label'),
     check = document.createElement('input');
   check.type = 'checkbox';
-  check.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const osMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function syncMotion() {
+    check.disabled = osMotion.matches;
+    check.checked = osMotion.matches;
+    try { check.checked ||= localStorage.getItem('city.reduce') === '1'; } catch { /* private mode */ }
+  }
+  syncMotion();
+  osMotion.addEventListener('change', syncMotion);
+  check.addEventListener('change', () => {
+    try { localStorage.setItem('city.reduce', check.checked ? '1' : '0'); } catch { /* session only */ }
+  });
   label.append(check, tr('Movimento reduzido'));
   const battle = encounters(foot, check);
   let lastChime = '';
@@ -627,6 +637,7 @@ function openHarbor(ctx: UiContext) {
     skyline.hide();
     function release() {
       returningToOffice.delete(ctx);
+      osMotion.removeEventListener('change', syncMotion);
       dispose();
       notice.remove();
       dialog.remove();

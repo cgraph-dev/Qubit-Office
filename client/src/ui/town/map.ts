@@ -64,7 +64,7 @@ import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
 import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
-import { cityAmbient, cityLight, weather } from './weather';
+import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
 import { dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
@@ -675,6 +675,32 @@ export function cityMap(
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));
   tools.append(transit, follow, climate);
+  function preference(key: string, title: string) {
+    const button = control(title, () => {
+      const next = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed',String(next));
+      try { localStorage.setItem(key, next ? '1' : '0'); } catch { /* session only */ }
+    });
+    let pressed = false;
+    try { pressed = localStorage.getItem(key) === '1'; } catch { /* private mode */ }
+    button.setAttribute('aria-pressed',String(pressed));
+    return button;
+  }
+  const sparse = preference('city.lightFx', tr('Menos partículas'));
+  const melody = preference('city.music', tr('Música da rua'));
+  const reduce = document.createElement('label');
+  reduce.className = 'town-motion';
+  const mirror = document.createElement('input');
+  mirror.type = 'checkbox';
+  reduce.append(mirror,tr('Movimento reduzido'));
+  tools.append(reduce);
+  function syncMotion() {
+    mirror.checked = quiet.checked;
+    mirror.disabled = quiet.disabled;
+  }
+  tools.addEventListener('beforetoggle', syncMotion);
+  mirror.onchange = () => { if (!quiet.disabled) quiet.click(); syncMotion(); };
+  let nextPhrase = 0, phrase = 0;
   if (!classic)
     control(tr('Trilha da serra'), () => {
       follow.value = '';
@@ -1409,6 +1435,11 @@ export function cityMap(
     last = now;
     inventory?.sync();
     if (!quiet.checked) clock += dt;
+    if (draw && !ctx.store.replaying && !quiet.checked && clock >= nextPhrase &&
+        melody.getAttribute('aria-pressed') === 'true') {
+      ctx.citySound?.(phrase++ % 2 ? 'cityDusk' : 'cityDawn');
+      nextPhrase = clock + 4;
+    }
     if (tour) {
       const enabled = demoEnabled();
       const disabled = quiet.checked || !enabled;
@@ -1652,6 +1683,7 @@ export function cityMap(
     visible.clear();
     activeFeet.clear();
     const ambient = cityAmbient(ctx.prefs.daylight);
+    if (draw && !classic) bankAndPuddles(c,stopBenches,climate.value === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {
@@ -2102,7 +2134,7 @@ export function cityMap(
         !p.route.length &&
         clock >= p.pause &&
         !parcels?.depart(id, p, clock) &&
-        !(p.visits % 3 === 1 && idle.has(id) && (inviteOnBreak(id, p) || reserve(p)))
+        !(p.visits % 3 === 1 && idle.has(id) && ((!classic && climate.value === 'rain' && reserve(p, stopBenches)) || inviteOnBreak(id, p) || reserve(p)))
       ) {
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
@@ -2345,12 +2377,13 @@ export function cityMap(
     paintHosts(Infinity);
     foreground(Infinity);
     if (!classic) dispatch(c, clock, true, incident);
-    if (!classic) cityEffects(c, clock, quiet.checked);
+    const lowFx = sparse.getAttribute('aria-pressed') === 'true';
+    if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
     sky(c, clock, lots.airport, width);
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
-    weather(c, climate.value, clock, quiet.checked);
+    weather(c, climate.value, clock, quiet.checked, lowFx);
     for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
     if (gesture) {
       const target = visible.get(gesture.id);

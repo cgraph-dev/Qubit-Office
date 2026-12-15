@@ -539,6 +539,8 @@ export const ES: Readonly<Record<string, string>> = {
   "Rua da prostituição · 18+": "Calle de la prostitución · 18+",
   "Striptease · 18+": "Striptease · 18+",
   "Praça de pingue-pongue": "Plaza de tenis de mesa",
+  "Menos partículas": "Menos partículas",
+  "Música da rua": "Música de calle",
   "Vaga-lumes": "Luciérnagas",
   "Folhas de outono": "Hojas de otoño",
   "Embarcar no voo": "Embarcar en el vuelo",

@@ -107,7 +107,7 @@ describe('agendador de sons', () => {
 
 it('respects muted categories, hidden tabs and shared weather cooldowns', () => {
   const muted = on({ keys: false, social: false, street: false });
-  for (const cue of ['tap', 'switch', 'openList', 'waypoint', 'sparkle', 'drizzle', 'breeze', 'reward'] as const) {
+  for (const cue of ['tap', 'switch', 'openList', 'waypoint', 'sparkle', 'drizzle', 'breeze', 'reward', 'cityDawn', 'cityDusk'] as const) {
     expect(muted.decide(cue, 1000)).toBeNull();
     expect(on({ street: true }).decide(cue, 1000, { hidden: true })).toBeNull();
   }
