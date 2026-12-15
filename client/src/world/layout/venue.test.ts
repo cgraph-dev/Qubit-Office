@@ -7,11 +7,16 @@ import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
 import { assembleBuilding, coreAreas } from './building';
 import { layoutProjectRoom } from './room';
 import { columnsFor } from './geometry';
+import { plans } from './departments';
 import { exhibits, venueStyle } from './venue';
 
 it('covers every destination with a distinct installation pair', () => {
   expect(Object.keys(exhibits).sort()).toEqual(Object.keys(services).sort());
   expect(new Set(Object.values(exhibits).map((v) => v.slice(1).join('/'))).size).toBe(48);
+});
+
+it('assigns a different set of four wings to every destination', () => {
+  expect(new Set(Object.values(plans).map(p => p.join('/'))).size).toBe(48);
 });
 
 it.each(Object.keys(exhibits))(
@@ -32,6 +37,9 @@ it.each(Object.keys(exhibits))(
     const original = JSON.stringify(coreAreas());
     const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
+    const visits = b.spots.filter(s => s.group?.startsWith('visit:'));
+    expect(new Set(visits.map(s => s.areaId)).size).toBe(4);
+    expect(new Set(visits.map(s => s.group?.slice(6)))).toEqual(new Set(plans[place as keyof typeof plans]));
     const elevator = b.spots.find((s) => s.kind === 'elevator')!;
     const reach = b.grid.reachableFrom(elevator.tx, elevator.ty);
     expect(b.spots.filter((s) => reach[s.ty * b.grid.w + s.tx] !== 1).map((s) => s.id)).toEqual([]);

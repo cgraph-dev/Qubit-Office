@@ -86,7 +86,7 @@ export function toyGuard(area: AreaLayout, seed: number) {
 
 /** Reutiliza footprints de plantas: nenhuma nova colisão ou mudança de caminhos. */
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number, base?: Sprite): Sprite | null {
-  if (theme === 'none' || area.kind === 'restroom') return null;
+  if (theme === 'none' || area.title || area.kind === 'restroom') return null;
   if (theme === 'christmas' && kind === 'reception_desk' && base) return festiveDesk(base);
   if (theme === 'christmas') {
     if (kind === 'coffee_table' && area.kind === 'reception') return prop('santaTable');

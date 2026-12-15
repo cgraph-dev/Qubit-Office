@@ -1,3 +1,5 @@
+import { plans } from './departments';
+import { departmentRoom } from './departmentRoom';
 import type { FloorKind, RoomTheme, WallPattern } from '../../art/api';
 
 export interface VenueStyle {
@@ -103,41 +105,11 @@ export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme) {
   };
 }
 
-// Preserve the original interactive appliances, entrances, lift queues,
-// conversation pairs and TV / game seats. Never mutate the shared HQ cache.
+const wing = { reception: 0, cafe: 1, restroom: 2, lounge: 3 } as const;
 export function venueCommons(site: VenueStyle, areas: readonly import('./types').AreaLayout[]) {
-  const entry = exhibits[site.place as keyof typeof exhibits];
-  if (!entry) return areas.slice();
-  const [family, left, right] = entry;
-  const refreshments: Record<keyof typeof palettes, [Exhibit, Exhibit]> = {
-    tide: ['drinks', 'produce'],
-    grove: ['produce', 'cake'],
-    stage: ['cake', 'drinks'],
-    civic: ['coffee', 'flowers'],
-    depot: ['coffee', 'crates'],
-    clinic: ['produce', 'flowers'],
-    inn: ['cake', 'coffee'],
-    vault: ['candles', 'drinks'],
-    sport: ['produce', 'drinks'],
-    lab: ['coffee', 'monitor'],
-  };
-  const [floor, pattern, trim, base] = palettes[family];
-  return areas.map((area) => ({
-    ...area,
-    floorTint: trim,
-    floors: area.floors.map((f) =>
-      area.kind === 'reception' || area.kind === 'lounge' ? { ...f, kind: floor } : f,
-    ),
-    rugs: area.rugs.map((r) => ({ ...r, color: trim })),
-    walls: area.walls.map((w) => ({ ...w, style: { ...w.style, base, trim, pattern } })),
-    furniture: area.furniture.map((f) => {
-      if (f.kind === 'coffee_table' && (area.kind === 'reception' || area.kind === 'lounge'))
-        return { ...f, variant: 'venue:' + (area.kind === 'reception' ? left : right) };
-      if (area.kind === 'cafe' && f.kind === 'meeting_table')
-        return { ...f, variant: 'venue:' + refreshments[family][f.tx - area.rect.x === 4 ? 0 : 1] };
-      if (f.kind === 'plant_tall')
-        return { ...f, variant: family === 'tide' ? 'palm' : family === 'grove' ? 'monstera' : 'ficus' };
-      return f;
-    }),
-  }));
+  const plan = plans[site.place as keyof typeof plans];
+  if (!plan) return areas.slice();
+  return areas.map((area) =>
+    area.kind === 'room' || area.kind === 'corridor' ? area : departmentRoom(area, plan[wing[area.kind]]),
+  );
 }

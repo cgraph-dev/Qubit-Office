@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: cada local tem quatro ambientes próprios. Durante as pausas, agentes podem consultar o celular no portão de embarque, ler na sala de instruções ou tomar algo no bar.
 - Cidade: os 48 locais abrem na vista do escritório, com salas temáticas e projetos dos visitantes. Use Explorar para ver as atividades e Metrô na estação para viajar.
 - Cidade: as mesas, os corredores e os pontos de clique acompanham a disposição de cada tipo de escritório.
 - Cidade: passe o mouse sobre os locais para conhecer as atividades. Leitores de tela também anunciam as atividades e o estado do local.

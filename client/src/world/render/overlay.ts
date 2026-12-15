@@ -462,7 +462,7 @@ export class Overlay {
         if (!room.present || room.ghost || (anim && anim.walls < 0.6)) continue;
         this.drawRoomPill(room, cx, cy, colW - 8, now);
       } else if (CORE_NAMES[vis.id]) {
-        this.drawCorePill(CORE_NAMES[vis.id], cx, cy, colW - 8);
+        this.drawCorePill(vis.layout.title ?? CORE_NAMES[vis.id], cx, cy, colW - 8);
       }
     }
   }

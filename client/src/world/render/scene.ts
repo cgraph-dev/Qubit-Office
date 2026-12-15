@@ -1,3 +1,5 @@
+import { departmentArt } from './departmentArt';
+import type { Department } from '../layout/departments';
 import { exhibitSprite } from './exhibits';
 import type { Exhibit } from '../layout/venue';
 // Representação visual das áreas: caches estáticos (piso, paredes, itens de parede fixos) e
@@ -72,7 +74,7 @@ export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; varia
   if (hit !== undefined) return hit;
   let s: FurnitureSprites | null = null;
   try {
-    s = (f.kind === 'meeting_table' || f.kind === 'coffee_table') && f.variant?.startsWith('venue:')
+    s = f.variant?.startsWith('department:') ? departmentArt(f.variant.slice(11) as Department) : (f.kind === 'meeting_table' || f.kind === 'coffee_table') && f.variant?.startsWith('venue:')
       ? exhibitSprite(f.variant.slice(6) as Exhibit, f.kind === 'coffee_table')
       : art.furnitureSprites(f.kind, f.variant, state, { seed: f.seed }) ?? null;
     if (s && !s.base?.canvas) s = null;
@@ -199,12 +201,11 @@ function drawRawPainting(ctx: CanvasRenderingContext2D, s: Sprite, ox: number, o
 }
 
 /** Tom leve da sala sobre o piso (multiplicação: mantém veios e rejunte). */
-function tintFloor(ctx: CanvasRenderingContext2D, px: { x: number; y: number; w: number; h: number }, color: string): void {
+function tintFloor(ctx: CanvasRenderingContext2D, px: { x: number; y: number; w: number; h: number }, color: string, strength = 0.1): void {
   const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
   if (!m) return;
   const n = parseInt(m[1], 16);
-  // mistura 10% da cor com branco: só um sopro de cor
-  const k = 0.1;
+  const k = strength;
   const ch = (v: number) => Math.round(255 + (v - 255) * k);
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
@@ -228,9 +229,9 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
       fctx.fillRect(f.x, f.y, f.w, f.h);
     }
   }
-  if (layout.floorTint) tintFloor(fctx, px, layout.floorTint);
+  if (layout.floorTint) tintFloor(fctx, px, layout.floorTint, layout.title ? 0.38 : 0.1);
   for (const rug of layout.rugs) {
-    const color = seasonalRugColor(theme, rug.color);
+    const color = layout.title ? rug.color : seasonalRugColor(theme, rug.color);
     try {
       art.drawRug(fctx, rug.x, rug.y, rug.w, rug.h, color, rug.seed);
     } catch {
@@ -240,7 +241,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     decorateSeasonalRug(fctx, theme, rug);
   }
 
-  if (layout.kind === 'reception') {
+  if (layout.kind === 'reception' && !layout.title) {
     // The entrance runner leads through the open rails to the lift carpet.
     const holiday = theme === 'christmas';
     const x = px.x + 5 * TILE, y = px.y + (holiday ? 8 : 5) * TILE;

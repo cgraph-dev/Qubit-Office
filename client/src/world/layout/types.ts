@@ -128,6 +128,7 @@ export interface SpotDef {
 }
 
 export interface AreaLayout {
+  title?: string;
   id: string;
   kind: AreaKind;
   /** Retângulo da área em tiles absolutos. */

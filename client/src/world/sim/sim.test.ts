@@ -1342,6 +1342,22 @@ describe('street to venue and back', () => {
     expect(sim.spots.reservedBy(guest.id)).toEqual([]);
   });
 
+  it('walks to an airport department without a click and gives up both seats on recall', () => {
+    const site = { place: 'airport', label: 'Airport', workplace: true };
+    const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit: true, venue: true, site, cars: false });
+    const clock = { now: T0 };
+    const guest = agent('moviegoer', '/team', 'idle');
+    const base = snap([room('/team', 0)], [guest]);
+    sim.applySnapshot(venueSnapshot(base, site.place, site.label, [guest], new Map()), clock.now);
+    const viewer = sim.chars.get(guest.id)!;
+    const watching = () => viewer.held === 'phone' && !!sim.spots.get(viewer.atSpot)?.group?.startsWith('visit:');
+    run(sim, clock, 900, watching);
+    expect(watching()).toBe(true);
+    expect(sim.spots.reservedBy(guest.id)).toContain(viewer.homeSpot);
+    sim.applySnapshot(venueSnapshot(base, site.place, site.label, [], new Map()), clock.now);
+    expect(sim.spots.reservedBy(guest.id)).toEqual([]);
+  });
+
   it('releases the lift immediately on replacement and disconnect', () => {
     const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit:true, venue:true, enteringVenue: () => true });
     const clock = { now: T0 };

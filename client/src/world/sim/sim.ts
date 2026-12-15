@@ -1858,23 +1858,29 @@ export class Sim {
     return cands[Math.floor(ch.rng() * cands.length)];
   }
 
-  private visitExhibit(ch: Character, hall: string): boolean {
-    if (this.rooms.get(hall)?.phase !== 'ready') return false;
+  private visitExhibit(ch: Character, hall?: string): boolean {
+    if (hall && this.rooms.get(hall)?.phase !== 'ready') return false;
     // Sample the whole display, not just findFree's nearest three seats.
-    const seats = this.spots.ofKind('stool').filter(s =>
-      s.areaId === hall && s.group?.startsWith('exhibit:') && this.spots.isFree(s.id));
+    const seats = hall
+      ? this.spots.ofKind('stool').filter(s =>
+        s.areaId === hall && s.group?.startsWith('exhibit:') && this.spots.isFree(s.id))
+      : [...this.spots.ofKind('armchair'), ...this.spots.ofKind('cafe_seat')].filter(s =>
+        s.group?.startsWith('visit:') && this.spots.isFree(s.id));
     const seat = seats[Math.floor(ch.rng() * seats.length)];
     if (!seat || !this.reserveTemp(ch, seat)) return false;
     const steps: Step[] = [];
     this.pushLeave(ch, steps);
     steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
     const ms = between(ch.rng, 8000, 18000);
-    switch (seat.group?.slice('exhibit:'.length)) {
+    switch (seat.group?.split(':')[1]) {
       case 'games': steps.push({ t: 'act', pose: 'game', held: 'controller', ms }); break;
-      case 'screen': case 'film': case 'curtain':
+      case 'stage': case 'screen': case 'film': case 'curtain':
         steps.push({ t: 'act', pose: 'wait', held: 'popcorn', ms }); break;
-      case 'coffee': case 'cake': case 'drinks':
+      case 'bar': case 'booth': case 'dining': case 'bakery': case 'coffee': case 'cake': case 'drinks':
         steps.push({ t: 'act', pose: 'drink', held: 'coffee', ms }); break;
+      case 'checkin': case 'flight': case 'gate': case 'platform': case 'bags':
+        steps.push({ t: 'act', pose: 'read', held: 'phone', ms }); break;
+      case 'guard': case 'brief': case 'supply': case 'archive': case 'library': case 'office':
       case 'files': case 'books': case 'chart':
         steps.push({ t: 'act', pose: 'read', held: 'book', ms }); break;
       default: steps.push({ t: 'act', pose: 'sit', ms });
@@ -1892,6 +1898,7 @@ export class Sim {
     // colegas à toa: a vontade é de companhia (a personalidade dosa) — TV, jogo, papo, aposta...
     if (this.social.hasCompany(ch, now) && rng() < 0.45 + persona.sociability * 0.4 && this.social.tryInitiate(ch, now, false)) return true;
     if (this.site && rng() < 0.45 && this.visitExhibit(ch, 'venue/' + this.site.place)) return true;
+    if (this.site && rng() < 0.6 && this.visitExhibit(ch)) return true;
     const avail: Partial<Record<IdleActivity, boolean>> = {
       coffee: !!this.spots.findFree('coffee', { by: ch.id }),
       water: !!this.spots.findFree('water', { by: ch.id }),
