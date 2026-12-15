@@ -33,6 +33,8 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **What the checks cover.** Chromium opened 48 venues, including all 24 Office worlds, and counted 139 automatic activities. The renderer check sampled 13,483 paired frames and 26 handoffs. It also checked each routine with zero and one session at three times. The 60-session demo recalled one of two Tech guests without removing the other. The trailer park test created and retired a project room, kept a named room and checked the three permanent Tech floors. These are isolated browser fixtures.
 
+**Live sample.** After 4cb76f7, `CITY_LIVE=1 node scripts/check-city-recall.cjs` counted nine distinct street sessions, six participating visitors and zero work recalls over 145 seconds on port 4747. The earlier indoor counter missed sports and outdoor stops. No visitor started work during this observation, so it cannot establish live recall correctness.
+
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
 Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 127 of 200 boxes checked and 73 open. The numbered requirements account for 72 of 132 checked. The other 55 of 68 are implementation and review notes. These rows overlap and vary in scope. The 63.5% figure measures checked boxes only.
