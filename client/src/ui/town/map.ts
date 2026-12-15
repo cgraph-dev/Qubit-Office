@@ -369,7 +369,7 @@ export function cityMap(
   }
   tools.addEventListener('beforetoggle', anchorTools);
   tools.addEventListener('wheel', (e) => e.stopPropagation());
-  cityControls(tools, quiet);
+  const disposeEffects = cityControls(tools, quiet);
   function control(label: string, run: () => void) {
     const b = document.createElement('button');
     b.textContent = label;
@@ -2506,6 +2506,7 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
+      disposeEffects();
       inventory?.dispose();
       recall.dispose();
       ctx.world.townVisitors?.(new Set());

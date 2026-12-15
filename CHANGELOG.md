@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os rastros de seleção acompanham a linha do botão e somem ao fechar o menu ou reduzir o movimento.
 - Os avisos da vida noturna incluem um exercício opcional sobre intervenção e privacidade, com retorno imediato.
 - A recepção da sede ganhou dois leitores e chamadas dos elevadores. A oficina acompanha o mesmo motorista durante o serviço.
 - O horário local e a distância influenciam os passeios. Quem encontra o mapa no museu pode levar um cristal da gruta ao observatório. As entregas da padaria seguem para o café.

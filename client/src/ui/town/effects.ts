@@ -9,10 +9,15 @@ export function ghostOffset(t: number) {
   };
 }
 export function trail(from: HTMLElement, to: HTMLElement) {
-  if (from === to || !to.animate) return;
+  if (from === to || !to.animate || !to.parentElement || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const marks: HTMLElement[] = [];
   for (let g = 0; g < 3; g++) {
     const f = (g + 1) / 4,
       mark = document.createElement('i');
+    marks.push(mark);
+    mark.dataset.cityTrail = '';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.style.top = to.offsetTop + to.offsetHeight - 3 + 'px';
     mark.style.left = from.offsetLeft + (to.offsetLeft - from.offsetLeft) * f + 'px';
     mark.style.width = from.offsetWidth + (to.offsetWidth - from.offsetWidth) * f + 'px';
     mark.style.background = ['#ffc278', '#ad96ff', '#62e3ed'][g];
@@ -24,6 +29,12 @@ export function trail(from: HTMLElement, to: HTMLElement) {
     });
     a.onfinish = a.oncancel = () => mark.remove();
   }
+  return () => {
+    for (const mark of marks) {
+      for (const animation of mark.getAnimations()) animation.cancel();
+      mark.remove();
+    }
+  };
 }
 
 // Share the Sakuga timeline and PixelFX drift across the stage and streets.
@@ -63,10 +74,29 @@ export function cityEffects(c: CanvasRenderingContext2D, t: number, quiet: boole
 export function cityControls(tools: HTMLElement, quiet: HTMLInputElement) {
   quiet.classList.add('town-reduce');
   let last: HTMLElement | undefined;
-  tools.addEventListener('click', (event) => {
+  let clear: (() => void) | undefined;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function reset() {
+    clear?.();
+    clear = undefined;
+    last = undefined;
+  }
+  function click(event: MouseEvent) {
     const button = (event.target as Element).closest('button');
-    if (!button || quiet.checked || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (last) trail(last, button);
+    if (!button || quiet.checked || motion.matches) return;
+    clear?.();
+    clear = last?.isConnected ? trail(last, button) : undefined;
     last = button;
-  });
+  }
+  tools.addEventListener('click', click);
+  tools.addEventListener('beforetoggle', reset);
+  quiet.addEventListener('change', reset);
+  motion.addEventListener('change', reset);
+  return () => {
+    reset();
+    tools.removeEventListener('click', click);
+    tools.removeEventListener('beforetoggle', reset);
+    quiet.removeEventListener('change', reset);
+    motion.removeEventListener('change', reset);
+  };
 }
