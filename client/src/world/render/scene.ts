@@ -1,3 +1,4 @@
+import { paintPromenade } from './promenade';
 import { paintGround, paintFeature } from './grounds';
 import { departmentArt } from './departmentArt';
 import type { Department } from '../layout/departments';
@@ -231,10 +232,11 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     }
   }
   if (layout.floorTint) tintFloor(fctx, px, layout.floorTint, layout.title ? 0.38 : 0.1);
-  if (layout.ground || layout.feature) {
+  if (layout.ground || layout.feature || layout.promenade) {
     fctx.save();
     fctx.translate(px.x, px.y);
     paintGround(fctx, layout);
+    if (layout.promenade) paintPromenade(fctx, layout.promenade, px.w, px.h, theme);
     if (layout.feature) {
       fctx.translate(2 * TILE, 3 * TILE);
       paintFeature(fctx, layout.feature);

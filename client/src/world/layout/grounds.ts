@@ -27,11 +27,17 @@ const terrain = {
 export type Ground = (typeof terrain)[keyof typeof terrain];
 
 export function landscape(area: AreaLayout, place: Place) {
+  if (area.kind === 'corridor') {
+    area.promenade = place;
+    area.rugs = [];
+  }
   const ground = (terrain as Partial<Record<Place, Ground>>)[place];
   if (!ground) return;
   area.ground = ground;
   area.rugs = [];
   area.walls = [];
+  delete area.signId;
+  area.spots = area.spots.filter(({ kind }) => kind !== 'switch' && kind !== 'whiteboard' && kind !== 'window');
   area.wallItems = area.wallItems.filter((item) => item.kind === 'elevator');
 }
 

@@ -123,7 +123,14 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   // ---- itens de parede
   const signCx = north ? 8 : 10.5;
   area.signId = wallItem('sign', signCx, undefined, { order: 0.95 });
-  if (theme.feature && theme.installations) return featureRoom(b,theme.feature,theme.installations);
+  if (theme.feature && theme.installations) {
+    wallItem('clock', 3, undefined, { order: 0.7 });
+    wallItem('window', 12.75, undefined, { order: 0.4 });
+    spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
+    wallItem('light_switch', DOOR_X - 0.5, 'on', north ? { ly: 12, on: 'south', order: 0.8 } : { order: 0.8 });
+    spot('switch', DOOR_X - 1, north ? 10 : 2, north ? 'down' : 'up');
+    return featureRoom(b, theme.feature, theme.installations);
+  }
   if (north) {
     wallItem('whiteboard', 4.5, undefined, { order: 0.6 });
     wallItem('clock', 10, undefined, { order: 0.7 });

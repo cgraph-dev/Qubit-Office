@@ -517,7 +517,7 @@ Each building opens straight into its own furnished space. Keep the shared agent
   - The 48 venue plans now each combine four themed public rooms with the shared Office corridor and dynamic project rooms. Compare the new layouts before collecting any recognition scores.
   - Venue grounds. All 48 main rooms now have a destination feature. Eighteen places use open terrain and paths. Practice positions on the three courts and park bridge use the same reservations and recall as seating. These are short visits. Full matches remain in the dedicated activity scenes.
   - December 15. All 48 venues now open through the same Office renderer, walk grid, seat reservations and project lifecycle as HQ. Twenty-four workplaces retain desks. Leisure locations use gathering tables and direct work to their service host. Explore still opens the dedicated activity scenes. Projects follow the guests in that venue. The active interior simulation is disposed when the observer leaves.
-  - Automated checks cover routes from the lift, guest arrival, recall, and a cinema outing. L04 remains open for new same-scale comparisons and human recognition with labels hidden.
+  - Automated checks cover routes from the lift, guest arrival, recall, and a cinema outing. The updated capture-city-interiors.cjs rendered all 48 at native scale in standard, Christmas and Halloween themes (144 distinct frames). The offline v2 review hides the label overlay and resumes locally. Human recognition is pending. The old review cannot score these layouts.
 
 ## R · Role-playing systems
 

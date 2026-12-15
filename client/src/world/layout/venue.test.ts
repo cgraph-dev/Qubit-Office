@@ -47,6 +47,12 @@ it.each(Object.keys(exhibits))(
     expect(b.spots.filter((s) => reach[s.ty * b.grid.w + s.tx] !== 1).map((s) => s.id)).toEqual([]);
     const hall = rooms[0];
     expect(hall.feature).toBe(place);
+    expect(b.corridor.promenade).toBe(place);
+    expect(b.corridor.rugs).toHaveLength(0);
+    expect(hall.spots.some((s) => s.kind === 'switch')).toBe(!hall.ground);
+    for (const room of rooms.filter((r) => r.ground)) {
+      expect(room.spots.filter((s) => ['switch', 'whiteboard', 'window'].includes(s.kind))).toEqual([]);
+    }
     expect(hall.furniture.some((f) => f.kind === 'meeting_table')).toBe(false);
     const practice = hall.spots.filter((s) => s.group?.startsWith('practice:'));
     expect(practice).toHaveLength(

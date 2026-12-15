@@ -129,6 +129,7 @@ export interface SpotDef {
 
 export interface AreaLayout {
   title?: string;
+  promenade?: import('./grounds').Place;
   ground?: import('./grounds').Ground;
   feature?: import('./grounds').Place;
   id: string;
