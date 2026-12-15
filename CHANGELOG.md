@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na curva cívica, carros cedem a vez quando um ônibus bloqueia a saída. A outra via continua livre.
 - Basquete, futebol e vôlei de praia alternam jogadas, com fintas, defesas, saltos e efeitos no contato com a bola.
 - O helicóptero da polícia patrulha a cidade, recolhe um ladrão fictício no banco e volta ao heliporto depois da escolta até a prisão.
 - Casas e refúgio ampliados, caminhos da fazenda e paradas de transporte ajustados. Veículos, banhistas, embarcações, aves, dragão e animais ganham novos detalhes e movimentos.

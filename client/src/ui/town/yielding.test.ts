@@ -158,3 +158,21 @@ it('reserves the eastern return for the main lane on a tie, then releases the by
   expect(smallestGap).toBeGreaterThanOrEqual(42 - 1e-6);
   expect(smallestGap).toBeLessThan(60);
 });
+
+it('keeps the civic turn open for the other arm when a stopped bus blocks the exit', () => {
+  // A single circuit visits the junction twice, first eastbound, then southbound.
+  const path = Array.from({ length: 800 }, (_, i) =>
+    i < 400 ? { x: 528 + i, y: 301 } : { x: 728, y: i - 299 });
+  const sim = traffic([[], path], [0, 2], []);
+  const [east, south] = sim.fleets[1];
+  east.position = 150;
+  south.position = 538;
+  const bus = { x: 2 * (728 + 52), y: 602, angle: 0 };
+  for (let frame = 0; frame < 180; frame++) {
+    sim.advance(1 / 30, [], [bus]);
+    expect(east.position).toBeLessThanOrEqual(168);
+  }
+  expect(south.position).toBeGreaterThan(640);
+  for (let frame = 0; frame < 120; frame++) sim.advance(1 / 30, []);
+  expect(east.position).toBeGreaterThan(240);
+});

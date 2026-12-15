@@ -457,7 +457,7 @@ export const lanes = laneCatalog.map(lane => lane.path);
 let reverseNorth: ReturnType<typeof track> | undefined;
 let tracks: ReturnType<typeof track>[] | undefined;
 let eastBypass: ReturnType<typeof track> | undefined;
-export function harbor() {
+export function streetFleet() {
   tracks ??= lanes.map((d, i) => {
     const path = track(d);
     if (i === 3) reverseNorth = drivingLine(path, i, true);
@@ -470,6 +470,11 @@ export function harbor() {
     'M2028 368H2120Q2148 368 2148 396V572Q2148 600 2120 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z',
   ), 4);
   const vehicles = traffic(paths, fleetSizes, northbound, eastBypass);
+  return { vehicles, northbound, paths };
+}
+
+export function harbor() {
+  const { vehicles, northbound, paths } = streetFleet();
   const { tile, layers } = coast(doors, lanes, network, vehicles);
   const paintCoast = groundTiles(tile);
 

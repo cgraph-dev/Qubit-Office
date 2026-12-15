@@ -68,6 +68,7 @@ export function traffic<T extends Point>(
       speed: cruise,
       distance: 0,
       target: cruise,
+      gap: forward.length,
     }));
   });
   const served = new Set<number>();
@@ -110,9 +111,15 @@ export function traffic<T extends Point>(
       )
       .filter((a) => a.distance < 72)
       .sort((a, b) => a.distance - b.distance);
+    // A stopped queue beyond the turn must leave the junction open.
+    // Once committed, retain priority until the rear clears the other arm.
+    const clearance = 32;
+    const canEnter = ({car, distance}: (typeof approaches)[number]) =>
+      distance < clearance || car.gap >= distance + following + clearance;
+    const owner = approaches.find(canEnter);
     for (const a of approaches) {
-      if (a.arm !== approaches[0].arm && a.distance >= 32) {
-        a.car.target = Math.min(a.car.target, (a.distance - 32) * 2);
+      if (a.distance >= clearance && (a.arm !== owner?.arm || !canEnter(a))) {
+        a.car.target = Math.min(a.car.target, (a.distance - clearance) * 2);
       }
     }
   }
@@ -221,6 +228,7 @@ export function traffic<T extends Point>(
               ? length
               : (leader.position - car.position + length) % length;
         const gap = Math.min(ambientGap, serviceGap(car, transit));
+        car.gap = gap;
         car.target = Math.max(0, Math.min(cruise, (gap - following) * 2));
         for (const { index, zebra } of stops) {
           const distance = (index - car.position + length) % length;
