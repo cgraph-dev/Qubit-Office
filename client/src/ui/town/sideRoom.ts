@@ -1,3 +1,5 @@
+import { sportContact } from './sportContact';
+import { impact } from './clips';
 import type { Pose, HeldItem, Dir, FurnitureKind } from '../../art/api';
 import { carSprite } from '../../world/render/props';
 import { drawScreen } from '../../art';
@@ -279,7 +281,8 @@ export function sideRoom(act: string, stage: Stage) {
         ice = act === 'skate',
         gym = act === 'training';
       for (const x of [48, 336]) prop('bench', x, 62);
-      person(2, 48, 62, active && p > 0.6 ? 'cheer' : 'stand');
+      const contact = sportContact(act, p)!;
+      person(2, 48, 62, active && contact.cheer ? 'cheer' : 'sit');
       if (gym) {
         for (let i = 0; i < 7; i++) {
           const x = 79 + i * 32;
@@ -292,7 +295,11 @@ export function sideRoom(act: string, stage: Stage) {
           const x = 133 + i * 118,
             y = 190 - 52 * a;
           person(i, x, y, walking ? 'walk' : 'raise_hand');
-          const h = 115 - 27 * Math.abs(Math.sin(p * Math.PI * 3));
+          const h = 115 - 12 * Math.abs(Math.sin(p * Math.PI * 3));
+          if (active) {
+            for (const d of [-1, 1]) line(x + 6 * d, y - 17, x + 12 * d, h, '#ffb987', 3);
+            impact(c, x + 30, 103, contact.age, .35);
+          }
           line(x - 39, h, x + 39, h, paper, 3);
           for (const d of [-1, 1]) box(x + 30 * d - 5, h - 13, 10, 26, ink);
         }
@@ -303,7 +310,7 @@ export function sideRoom(act: string, stage: Stage) {
         for (let i = 0; i < 4; i++)
           for (let j = 0; j <= i; j++) {
             const d = j - i / 2,
-              f = progress(0.67 + 0.04 * i, 0.12);
+              f = contact.index < 0 ? 0 : Math.min(1, Math.max(0, (contact.age - .18 * i) / .6));
             const x = 192 + d * (19 + 27 * f),
               y = 63 - i * 12 - 13 * f;
             disc(x, y, 5, paper);
@@ -311,8 +318,9 @@ export function sideRoom(act: string, stage: Stage) {
             disc(x + 5 * f, y - 6 + 5 * f, 2, red);
           }
         person(0, 177, 200 - 36 * a, walking ? 'walk' : p > 0.8 ? 'cheer' : 'use', 'up');
-        disc(189 + 3 * q, 147 - 99 * q, 8, aqua);
-        person(1, 317, 178 - 62 * a, walking ? 'walk' : 'cheer', 'left');
+        if (p < .85) disc(189 + 3 * q, 147 - 99 * q, 8, aqua);
+        if (active) impact(c, 192, 69, contact.age, .65);
+        person(1, 317, 178 - 62 * a, walking ? 'walk' : contact.cheer ? 'cheer' : 'stand', 'left');
       } else {
         box(35, 68, 314, 102, ice ? '#97dce6' : '#439677');
         for (const y of [76, 161]) r(46, y, 292, 2, paper);
@@ -327,15 +335,27 @@ export function sideRoom(act: string, stage: Stage) {
           const d = i ? 1 : -1;
           const x = 192 + d * (ice ? 112 * Math.cos(p * 6.28) : 105),
             y = 192 - a * (64 + (ice ? 29 * d * Math.sin(p * 6.28) : 0));
-          if (ice) line(x, y, x - 13 * d, y + 3, paper, 2);
-          person(i, x, y, walking || ice ? 'walk' : 'use', i ? 'left' : 'right');
+          const leap = ice ? Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, ((p % .5) - .16) / .14)))) * 18 : 0;
+          const facing = ice && p > .5 ? -d : d;
+          if (ice && active) {
+            line(x, y, x + 13 * facing, y + 3, paper, 2);
+            line(x - 6, y - leap, x + 6, y - leap, ink, 2);
+            if (contact.cheer) {
+              for (let j = 1; j <= 4; j++)
+                disc(x + j * 10 * contact.age * facing, y - j * Math.sin(contact.age * 6.5) * 2, 1.5, paper);
+            }
+          }
+          person(i, x, y - leap, leap ? 'raise_hand' : walking || ice ? 'walk' : 'use', facing > 0 ? 'left' : 'right');
           if (!ice) {
             line(x, y - 14, x - 17 * d, y - 24, wood, 3);
             disc(x - 17 * d, y - 24, 6, ink);
             disc(x - 17 * d, y - 24, 4, paper);
           }
         }
-        if (active && !ice) disc(104 + 176 * q, 104 - 39 * Math.sin(q * Math.PI), 4, gold);
+        if (active && !ice) {
+          disc(104 + 176 * q, 104 - 39 * Math.sin(q * Math.PI), 4, gold);
+          impact(c, contact.index % 2 ? 280 : 104, 104, contact.age, .48);
+        }
       }
       break;
     }

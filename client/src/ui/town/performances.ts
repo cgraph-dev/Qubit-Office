@@ -1,3 +1,4 @@
+import { sportContact } from './sportContact';
 import { sideRoom } from './sideRoom';
 import { transferFor, exchangeAt, drawTransfer } from './handoff';
 import { planPass } from './council';
@@ -89,21 +90,24 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.lineWidth = w;
     c.stroke();
   }
+  const contact = sportContact(act, p);
   function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none') {
-    if (!cast[i]) return;
-    mark?.(i, x, y - 28);
-    const a = cast[i],
-      s = characterSprite({
-        appearance: appearanceFromSeed(a.seed, {
-          look: a?.look,
-          parts: a?.parts,
-          sub: a?.kind === 'sub',
-        }),
-        pose,
-        dir,
-        held,
-        frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
-      });
+    // A solo visitor can still face a local opponent and a courtside fan.
+    // Only the real cast can be selected or attached to a speech bubble.
+    const a = cast[i];
+    if (!a && (!cast.length || !contact || i > 2)) return;
+    if (a) mark?.(i, x, y - 28);
+    const s = characterSprite({
+      appearance: appearanceFromSeed(a?.seed ?? 8100 + i, {
+        look: a?.look,
+        parts: a?.parts,
+        sub: a?.kind === 'sub',
+      }),
+      pose,
+      dir,
+      held,
+      frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
+    });
     r(x - 8, y - 2, 16, 4, '#1b183c55');
     c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
   }
@@ -876,9 +880,14 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
                 : carry
                   ? 'raise_hand'
                   : 'use';
+    if (play || act === 'relay') {
+      const seat = play ? 251 : 278;
+      prop('bench', seat, 196);
+      person(2, seat, 194, active && contact?.cheer ? 'cheer' : 'sit', 'up');
+    }
     if (active && act === 'relay') {
       for (let j = 0; j < 2; j++) {
-        const progress = Math.min(1, Math.max(0, 2 * p - j)),
+        const progress = Math.min(1, Math.max(0, j ? (p - .5) / .46 : 2 * p)),
           x = j ? 355 - progress * 330 : 25 + progress * 330,
           y = 43 + j * 44;
         c.save();
@@ -887,6 +896,15 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         c.clip();
         person(j, x, y + 12, 'stretch', j ? 'left' : 'right');
         c.restore();
+        if (contact?.index === j) {
+          const wallX = j ? 13 : 367;
+          line(x, y - 6, wallX, y, '#ffc594', 3);
+          for (let k = 0; k < 6; k++) {
+            const u = contact.age * 2;
+            if (u < 1) disc(wallX + (j ? 1 : -1) * u * (4 + 3 * k),
+              y - Math.sin(Math.PI * u) * (8 + 4 * (k % 3)), 2, cream);
+          }
+        }
         for (let n = 0; n < 8; n++) r(x - 14 + n * 4, y + 2 * Math.sin(n + t * 10), 3, 2, cream);
       }
       return;
@@ -981,6 +999,12 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         box(188 + Math.cos(a) * 39, 93 + Math.sin(a) * 31, 8, 8, j / 6 < p ? mint : wall);
       }
     } else if (play) {
+      // Cabinet buttons light up on alternating controller presses.
+      if (contact && contact.index >= 0) {
+        const button = contact.index % 2 ? 216 : 168;
+        disc(button, 94, 4, contact.cheer ? gold : pink);
+        impact(c, button, 94, contact.age, .38);
+      }
       for (let j = 0; j < 8; j++) box(150 + j * 11, 109, 9, 6, j / 8 < p ? mint : ink);
     } else if (act === 'watch') {
       for (let j = 0; j < 5; j++) {

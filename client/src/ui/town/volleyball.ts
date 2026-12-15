@@ -50,6 +50,8 @@ export function volleyball(
   const { touches } = rallies[pattern];
   const {x, y, x0, y0, leg, u} = volleyAt(elapsed, height, long, pattern);
   const scored = elapsed >= 5;
+  // A courtside fan stays outside the west boundary and the landing zone.
+  actor(17, 134, scored ? 'cheer' : 'stand', 'right', 9120, 0);
   for (const slot of [1, 2, 3, 0]) {
     const [px, py] = lanes[slot];
     const front = slot === 0 || slot === 3;
