@@ -49,7 +49,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 still needs a live interruption. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 184 of 200 boxes checked and 16 open. The numbered requirements account for 119 of 132 checked. The other 65 of 68 are implementation and review notes. These rows overlap and vary in scope. The 92% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 185 of 200 boxes checked and 15 open. The numbered requirements account for 120 of 132 checked. The other 65 of 68 are implementation and review notes. These rows overlap and vary in scope. The 92.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -255,7 +255,9 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
   - db15ae9 · Chromium rain at 23:00 across 24 junctions, holiday reset and reduced-motion checks. Covered seats have priority in rain.
 - [x] P09 **Business continuity.** Carry a project-room assignment from the old UI into the new desk view. Open a report, retain an unsent draft and return to the same project after reload. Prove no new writes to providers, online World or billing.
   - 8a29ceb · check-city-draft.cjs reopens the existing v1 desk and report with a seeded demo session. Text retention requires opt-in in the current tab. The same identity restored its unsent draft, opting out cleared the copy, and no HTTP writes occurred. No live billing exercise.
-- [ ] P10 **Visual and performance review.** Capture desktop, portrait and landscape at street, district, overview, follow and indoor scales. Compare to the reference register. Record three wheel/pan runs and repeated room changes with frame times, memory, focus, clipping and animation cleanup. Resolve all blocking defects before extending the layout.
+- [x] P10 **Visual and performance review.** Capture desktop, portrait and landscape at street, district, overview, follow and indoor scales. Compare to the reference register. Record three wheel/pan runs and repeated room changes with frame times, memory, focus, clipping and animation cleanup. Resolve all blocking defects before extending the layout.
+  - 2bc655f · Chromium demo, 24 captures via CITY_FRAMES and scripts/check-city-framing.cjs. Compared the garden paths, planting beds, fountain and standing figures with the reference layouts at 1440×900, 390×844 and 844×390. Portrait retains space above and below wide rooms to show both edges. Manual zoom and reset, keyboard focus and camera return passed. Reviewed normal and Christmas desktop views.
+  - scripts/check-city-frame-budget.cjs · three wheel and pan runs, median 16.7 ms, p95 33.4 / 33.4 / 33.3 ms. Heap 13.5 → 18.3 MB across 12 changes. Hidden map stopped painting and resumed. These are local observations, not a long-term memory guarantee.
 
 **Sequence.** P01–P03 establish movement and objects. P04–P06 depend on identity and reservations. P07–P08 add street and environmental behavior across districts. P09–P10 gate acceptance for each migration. Keep the original management workspace accessible throughout.
 
