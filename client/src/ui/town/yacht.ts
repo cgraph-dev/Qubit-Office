@@ -110,12 +110,25 @@ export function crossing(c: CanvasRenderingContext2D, t: number) {
     }
   tier(-17, 29, 7, 16, 1, '#768290', '#fff9df');
   tier(-11, 14, 4, 17, 3, '#2d5477', '#fff');
+  // Flybridge rail and rotating radar. The pennant trails the mast through turns.
+  tier(-10, 12, 3, 20, 1, '#1b5878', '#e4fbff');
+  for(const d of [-1,1]) {
+    const [u,v] = at(-13,d*6,18);
+    c.fillStyle = '#e65f38';
+    c.fillRect(u-2,v,4,4);
+    c.fillStyle = '#fff6db';
+    c.fillRect(u-1,v+1,2,2);
+  }
   const [x, y] = at(-6, 0, 29);
   c.fillStyle = '#253456';
   c.fillRect(x, y, 1.2, 10);
   c.fillStyle = '#ff6148';
-  c.fillRect(x - 6, y + Math.sin(t * 6), 6, 3);
+  for(let i=0;i<7;i++){
+    const [u,v] = at(-6-i,0,29);
+    c.fillRect(u-.55,v+Math.sin(t*6-i*.65)*i*.18,1.3,3);
+  }
   c.fillStyle = '#fff';
-  c.fillRect(x - 2, y + 5, 6, 1.4);
+  const reach=1+3*Math.abs(Math.sin(t*3));
+  c.fillRect(x-reach,y+5,reach*2,1.4);
   c.restore();
 }

@@ -1,3 +1,4 @@
+import { swimmer } from './summer';
 import { dockCart } from './localVisits';
 import { dispatchAt } from './dispatch';
 import { crossing } from './yacht';
@@ -279,6 +280,24 @@ function bayLife(c: C, t: number) {
         if (h > 0) r(u - 2, v - h, 4.1, h * 2, color);
       }
     }
+    // Windward rock shelf and swaying dune grass on each cay.
+    for (let i = 0; i < 10; i++) {
+      const u = x + Math.sin(x + i * 7) * 32;
+      const v = y + Math.cos(x + i * 3) * 6;
+      if (i % 3 === 0) {
+        r(u-4,v,8,2,'#8e744e');
+        r(u-3,v-3,6,4,'#596577');
+        r(u-2,v-4,4,3,'#b1afb1');
+        r(u-2,v-4,3,1,pale);
+      } else {
+        r(u-3,v,7,2,'#bc914a');
+        for (let k=-2;k<=2;k++) {
+          const h = 2 + Math.cos(i+k+t*.8);
+          r(u+k,v-h,1.3,h+1,'#4e8c42');
+          r(u+k,v-h,1.3,1,'#afcc49');
+        }
+      }
+    }
     for (let i = -4; i <= 4; i++) {
       const v = y + Math.round(18 * Math.sqrt(1 - (i / 5) ** 2));
       r(x + i * 10 - 4 + Math.sin(t + i) * 4, v + Math.cos(t * 2 + i), 8, 1, pale);
@@ -324,6 +343,12 @@ function bayLife(c: C, t: number) {
     c.translate(x, y + Math.sin(t * 9));
     const facing = Math.cos(phase);
     c.scale(Math.sign(facing || 1) * (0.48 + 0.52 * Math.abs(facing)), 1);
+    c.rotate(-.07 + Math.sin(t*7)*.055);
+    // Jets fan aft, then collapse into the wake.
+    for (let i=0;i<10;i++) {
+      const f = (t*2+i*.1)%1;
+      r(-12-f*13, -2-18*f*(1-f)+(i%3),2,1.2,i%2?pale:'#80eafa');
+    }
     r(-13, 1, 25, 4, '#164663');
     for (let j = 0; j < 5; j++) {
       r(-14 + j, -4 + j, 29 - j * 2, 1, ink);
@@ -332,12 +357,24 @@ function bayLife(c: C, t: number) {
     r(-11, -7, 13, 4, ink);
     r(4, -10, 3, 6, ink);
     r(6, -7, 7, 4, sun);
+    for (let i=0;i<6;i++) {
+      r(7+i,-7-i*.5,6,4,ink);
+      r(7+i,-7-i*.5,5,2,i%2?sun:'#ffa234');
+      r(-6+i*1.7,-3,1,2,pale);
+    }
+    r(-12,-7,8,1,'#a4dcec');
+    r(4,-11,6,2,'#67d9f9');
     r(-6, -14, 7, 8, '#ff782b');
     r(-5, -12, 6, 2, sun);
     r(0, -11, 6, 2, '#efad75');
     r(-4, -20, 7, 7, ink);
     r(-4, -20, 7, 3, pale);
     r(0, -16, 3, 3, '#eab076');
+    r(-3,-21,5,1,sun);
+    r(-1,-18,5,2,'#3387b6');
+    r(2,-18,2,1,pale);
+    r(-4,-9,5,2,'#273041');
+    r(0,-8,2,4,'#eab076');
     c.restore();
   }
 
@@ -386,16 +423,11 @@ function bayLife(c: C, t: number) {
   for (const [i, cap] of ['#f35549', '#ffbd35', '#88fcbd'].entries()) {
     const u = 806 + i * 78 + 29 * Math.sin(t * 0.38 + i);
     const v = 802 + (i % 2) * 12 + Math.sin(t * 4 + i);
-    r(u - 10, v, 20, 3, '#76dede');
-    r(u - 4, v - 8, 8, 8, ink);
-    r(u - 3, v - 5, 6, 5, '#d58a5b');
-    r(u - 4, v - 8, 8, 3, cap);
-    r(u - 3, v - 5, 6, 2, ink);
-    for (const d of [-1, 1]) {
-      const lift = Math.max(0, d * Math.sin(t * 5 + i));
-      r(u + d * 6 - 1, v - 6 * lift, 3, 6 * lift, '#d58a5b');
-      r(u + d * 8 - 3, v + 1 - lift, 6, 1, '#ebffff');
-    }
+    c.save();
+    c.translate(u,v);
+    c.scale(.72,.72);
+    swimmer(c, 0, 0, t * 5 + i, cap);
+    c.restore();
   }
 }
 
@@ -442,6 +474,7 @@ export function sea(c: C, t: number) {
       r(-21, 7, 42, 4, '#07375888');
       for (let j = 0; j < 9; j++)
         r(-20 + j * 4.5, 11 + Math.sin(j * 2 + t * 4), 4, 1, j % 3 ? '#d5fffa77' : '#19416699');
+      c.rotate(swell*(kind === 'launch' ? .06 : .025));
       // Raked bow, painted strake and dark keel.
       for (let j = 0; j < 10; j++) {
         const u = -24 + Math.floor(j / 2);
@@ -462,6 +495,7 @@ export function sea(c: C, t: number) {
         for (let i = 0; i < bays; i++) {
           r(x + 3 + i * 5, y + 2, 3, 5, '#183d60');
           r(x + 3 + i * 5, y + 3, 3, 2, '#60c7dd');
+          r(x + 3 + i * 5, y + 3, 1, 3, Math.sin(t*2-i)>.75?pale:'#96edf4');
         }
       };
       if (kind === 'sloop') {
@@ -507,6 +541,20 @@ export function sea(c: C, t: number) {
           r(-17, -20, 7, 2, ink);
           for (let j = 0; j < 7; j++) r(-17 + j * 5, 3, 2, 2, ink);
         }
+      }
+      // Bow pulpit, navigation lamp and brass rubbing strake.
+      for (let i=15;i<26;i+=4) r(i,-5,1,4,ink);
+      r(15,-6,9,1,ink);
+      r(15,-5,9,.7,pale);
+      r(23,-7,2,2, Math.sin(t*3+phase)>.4 ? '#bfffc5' : '#2c986b');
+      if (kind === 'ferry' || kind === 'tug') {
+        const u = kind==='tug' ? -15 : -14;
+        for(let i=0;i<5;i++){
+          const f=(t*.6+i*.2)%1;
+          c.globalAlpha = (1-f)*.5;
+          r(u-f*14,-22-f*9+Math.sin(i+t),3+f*3,3+f*2,'#edffff');
+        }
+        c.globalAlpha=1;
       }
       c.restore();
     }

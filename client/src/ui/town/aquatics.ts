@@ -1,3 +1,4 @@
+import { lounger, swimmer } from './summer';
 import { tr } from '../../../../shared/i18n';
 import { tools } from './horticulture';
 import type { AgentInfo } from '../../../../shared/types';
@@ -18,33 +19,13 @@ export function poolBeat(seconds: number) {
 // Adults in summer outfits. Keep roles fixed when another guest gets hired.
 export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: number,
   guests: readonly AgentInfo[], mark: (id: string, x: number, y: number) => void, speech: boolean) {
-  const { box, oval, stroke } = tools(c);
+  const { box, oval } = tools(c);
   const t = seconds % 64;
   function sun(name: string, x: number, y: number, color: string, hair: string, skin: string) {
     const guest = guests.find(a => a.name === name);
     if (!guest) return;
     mark(guest.id, x, y+14);
-    c.save();
-    c.translate(x,y);
-    c.rotate(-0.15);
-    box(-11,-17,24,39,'#49253844');
-    box(-12,-19,23,39,white);
-    for(let i=-17;i<20;i+=6) box(-11,i,21,3,color+'66');
-    oval(0,-10,8,8,hair);
-    for(const d of [-1,1]) {
-      box(d*3-2,4,4,13,skin);
-      box(d*6-1,-5,2,10,skin);
-    }
-    box(-4,-6,9,13,skin);
-    box(-5,3,11,4,color);
-    oval(0,-11,6,6,skin);
-    oval(-1,-15,6,3,hair);
-    box(-6,-12,13,2,ink);
-    for(const d of [-1,1]) {
-      oval(d*3,-11,2,2,ink);
-      oval(d*2,-4+Math.sin(seconds*2)*.5,3,2.5,color);
-    }
-    c.restore();
+    lounger(c, x, y, seconds + guest.seed, color, hair, skin, name === 'Alba' || name === 'Nova');
   }
   function swim(name: string, x: number, y: number, cap: string, panic=false) {
     const guest = guests.find(a=>a.name===name);
@@ -52,19 +33,7 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
     const wave = Math.sin(seconds*5+guest.seed);
     y += wave * (panic ? 3 : 1);
     mark(guest.id,x,y+9);
-    oval(x,y,16,4,'#146e9666');
-    for (const d of [-1,1]) {
-      const arm = panic ? -14+wave*d*5 : -3+wave*d*3;
-      stroke('M'+(x+d*4)+' '+(y-2)+'l'+(d*8)+' '+arm,3,'#e49a68');
-      box(x+d*10,y+wave*d,6,2,white);
-    }
-    oval(x,y-6,7,7,ink);
-    oval(x,y-6,6,6,'#ffc397');
-    oval(x,y-10,7,4,cap);
-    box(x-6,y-8,12,2,ink);
-    for(const d of [-1,1]) box(x+3*d-1,y-8,2,1,'#cfffff');
-    oval(x,y-3,1.5,panic?2:1,ink);
-    box(x-8,y,16,2,'#a5eff2');
+    swimmer(c, x, y, seconds*5+guest.seed, cap, panic);
   }
   if(site==='beach') {
     sun('Rhea',236,138,coral,'#47243c','#c17b56');
