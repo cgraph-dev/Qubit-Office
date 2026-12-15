@@ -47,6 +47,7 @@ export interface VisitWorld {
 export interface CreateWorldOptions {
   /** A local city room never uses the real Office wallet or street. */
   venue?: boolean;
+  enteringVenue?: (id: string) => boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): `Sim` sem nada que dependa do tempo do status (SimMode.visit), o
    * visitante andando com o teclado e o clique (a câmera o segue) e as carteiras da vida social na chave `world:`.
@@ -60,7 +61,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const camera = new Camera();
   // Simulação e desenho são recriados quando o timelapse entra, pula ou sai (rebuild).
   let sim = new Sim(art, () => options, o.venue ? null : undefined, {
-    visit: visitMode || o.venue, cars: !visitMode && !o.venue, venue: o.venue,
+    visit: visitMode || o.venue, cars: !visitMode && !o.venue, venue: o.venue, enteringVenue: o.enteringVenue,
   });
   let renderer = new Renderer(canvas, art, sim, camera);
   /** Canvas da tela: sempre na densidade real (textos nítidos). */

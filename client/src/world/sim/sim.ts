@@ -56,6 +56,8 @@ export { SHELL_DONE_TOOL } from './shell';
 /** Como o `Sim` roda (fixo na criação). */
 export interface SimMode {
   venue?: boolean;
+  /** A just-crossed visitor still needs the lift on the first frame. */
+  enteringVenue?: (id: string) => boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): nenhum tempo desce do mundo (os `statusSince` são "agora", na entrada),
    * então nada que dependa de há quanto tempo (pipoca, giros, teia, bocejos e cochilo de quem espera um shell, cochilo
@@ -156,6 +158,7 @@ export class Sim {
   /** Visita a um prédio do mundo (SimMode.visit). */
   readonly visit: boolean;
   private readonly venue: boolean;
+  private readonly enteringVenue?: SimMode['enteringVenue'];
   /** Visita: o meu personagem (fora de `chars`: nem snapshot, nem vida social, nem lugar reservado). */
   visitor: Character | null = null;
   /** Visita: para onde o teclado manda o visitante. */
@@ -172,6 +175,7 @@ export class Sim {
   ) {
     this.visit = !!mode.visit;
     this.venue = !!mode.venue;
+    this.enteringVenue = mode.enteringVenue;
     this.carsOn = !!mode.cars;
     this.street = mode.street ?? new Street(Math.random, this.carsOn);
     this.social = new Social(this, storage);
@@ -378,6 +382,21 @@ export class Sim {
     // ---- agentes
     const seen = new Set<string>();
     const fresh: Character[] = [];
+    // The local room roster records physical presence, not a network heartbeat.
+    // Free every claim before placing newcomers, including a replacement session
+    // under the same seat ID. HQ keeps its normal missing-snapshot grace period.
+    if (this.venue) {
+      const current = new Map(snap.agents.map(a => [a.id, a]));
+      for (const [id, ch] of this.chars) {
+        const a = current.get(id);
+        if (a && a.sessionId === ch.info.sessionId && a.account === ch.info.account &&
+            (a.provider ?? 'claude') === (ch.info.provider ?? 'claude')) continue;
+        this.clearPlan(ch);
+        for (const elevator of this.elevators) elevator.release(id, now);
+        this.spots.releaseAll(id);
+        this.chars.delete(id);
+      }
+    }
     for (const a of snap.agents) {
       seen.add(a.id);
       const ch = this.chars.get(a.id);
@@ -394,7 +413,7 @@ export class Sim {
         const parent = this.chars.get(a.parentId);
         if (parent && (parent.leaving || parent.gone)) continue;
       }
-      const nc = this.spawn(a, first, now);
+      const nc = this.spawn(a, first && !(this.venue && this.enteringVenue?.(a.id)), now);
       if (nc) {
         fresh.push(nc);
         // chegou ao escritório: carteira com o saldo inicial (tarefas já concluídas pagas em silêncio)
@@ -413,7 +432,7 @@ export class Sim {
       // quem trabalha/espera senta primeiro; ociosos depois (assim nenhuma sala fica vazia)
       const seated = new Set<string>();
       const order = [...fresh].sort((a, b) => Number(a.mode === 'idle') - Number(b.mode === 'idle'));
-      for (const ch of order) this.placeInitial(ch, now, seated);
+      for (const ch of order) if (!ch.arriving) this.placeInitial(ch, now, seated);
     }
     this.refreshRoomInfo();
     // visita: na entrada, as luzes já como o prédio está (apagado entra escuro, sem a luz se apagando)
@@ -465,6 +484,8 @@ export class Sim {
     if (a.roomId !== ch.roomId && !ch.leaving) {
       if (ch.homeSpot) this.spots.release(ch.homeSpot, ch.id);
       ch.homeSpot = null;
+      const oldRoom = this.rooms.get(ch.roomId);
+      if (oldRoom?.switchClaim === ch.id) oldRoom.switchClaim = null;
       ch.roomId = a.roomId;
       this.interrupt(ch);
     }
@@ -617,8 +638,10 @@ export class Sim {
       ch.queue.push({ t: 'car', phase: 0, i: 0 });
       return ch;
     }
-    // chegada pelo elevador
-    const el = this.placeInElevator(ch, now);
+    // Reserve the destination before choosing a lift. A free lift on the far
+    // side of a large civic building can consume the whole street visit.
+    if (this.venue) this.assignHome(ch);
+    const el = this.placeInElevator(ch, now, this.venue ? this.venueLanding(ch, now) : undefined);
     // subagentes disparados juntos não saem do elevador no mesmo instante
     if (a.kind === 'sub') ch.hiddenUntil += Math.floor(ch.rng() * 600);
     ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
@@ -700,6 +723,25 @@ export class Sim {
     if (!room || !room.present) return;
     const seat = chooseSeat(room.layout.spots, (id) => this.spots.isFree(id, ch.id), ch.info.kind);
     if (seat && this.spots.reserve(seat.id, ch.id)) ch.homeSpot = seat.id;
+  }
+
+  private venueLanding(ch: Character, now: number): Elevator | undefined {
+    const seat = this.spots.get(ch.homeSpot);
+    if (!seat) return;
+    let best: Elevator | undefined;
+    let fastest = Infinity;
+    for (const lift of this.elevators) {
+      const door = this.spots.get(lift.spotId);
+      const route: number[] = [];
+      if (!door || !this.findPath(door.tx, door.ty, seat.tx, seat.ty, route)) continue;
+      const wait = Math.max(0, lift.nextAppearAt - now);
+      const time = wait + 1000 * (route.length / 2) * TILE / (WALK_SPEED * ch.speedK);
+      if (time < fastest) {
+        fastest = time;
+        best = lift;
+      }
+    }
+    return best;
   }
 
   private pickElevator(ch: Character): Elevator {
@@ -1129,6 +1171,9 @@ export class Sim {
         s.path.length = 0;
       }
     }
+    // Use the existing run cycle on long indoor transfers. Count the actual
+    // corridor detour, not just the distance through walls to the destination.
+    if (this.venue && ch.arriving && s.path.length > 64) s.run = true;
     const path = s.path;
     let budget = (s.run ? RUN_SPEED : WALK_SPEED) * ch.speedK * dt;
     let moved = false;

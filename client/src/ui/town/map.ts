@@ -45,7 +45,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
-import { gateQueue, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
+import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { margin } from './headlands';
 import { actionTiming, conversations, speaker } from './conversation';
@@ -1366,7 +1366,7 @@ export function cityMap(
         yardGuests.set(w.outside, ids);
       }
       if (w.outside && (id === follow.value || !outside.has(w.outside))) outside.set(w.outside, person.name);
-      if (!w.inside || w.exitAt !== undefined || clock - w.entered < thresholdSeconds) continue;
+      if (!w.inside || !throughDoor(w, w.inside, clock, classic)) continue;
       const group = occupants.get(w.inside);
       if (group && id === follow.value) group.unshift(id);
       else if (group) group.push(id);
@@ -2526,13 +2526,17 @@ export function cityMap(
     },
     visitAt, localGuests, resort: () => ({ clock, guests: regular.extras }),
     councilAt: () => council && { speakers: council.speakers, elapsed: clock - council.start },
+    arrivingAt(site: string, id: string) {
+      const w = crowd.get(id);
+      return !!w && throughDoor(w, site, clock, classic) && clock - w.entered < thresholdSeconds + 1.5;
+    },
     occupants(site: string) {
       const ids = new Set<string>();
       const match = playing.get(site);
       if (match?.id) ids.add(match.id);
       if (match?.partner) ids.add(match.partner);
       for (const [id, w] of crowd)
-        if ((w.inside === site && w.exitAt === undefined && clock - w.entered >= thresholdSeconds) || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
+        if (throughDoor(w, site, clock, classic) || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
       // Keep the selected visitor when opening a crowded venue. Never add a
       // passer-by, an agent on the stairs, or someone recalled to work.
       if (ids.has(follow.value)) return new Set([follow.value, ...ids]);

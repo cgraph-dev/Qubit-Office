@@ -28,6 +28,7 @@ export function business(
   dialog: HTMLDialogElement,
   motion: HTMLInputElement,
   visitors: () => AgentInfo[],
+  enteringVenue: (id: string) => boolean,
 ) {
   const storage = access().remote ? null : safeLocalStorage(),
     key = 'qubit-office:workrooms:v1' + (ctx.store.mock ? ':demo' : '');
@@ -44,7 +45,7 @@ export function business(
   native.hidden = true;
   native.className = 'town-native';
   dialog.append(native);
-  const office = venueWorld(ctx, native, visitors, rooms);
+  const office = venueWorld(ctx, native, visitors, rooms, enteringVenue);
   const catalog = repertoire();
   let theme: (typeof catalog)[number] = catalog[0];
   const root = document.createElement('div');

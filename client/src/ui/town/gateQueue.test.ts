@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { approachTime, hasExcursion, staysOutside } from './excursions';
-import { gateQueue, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
+import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { lots, directions } from './harbor';
 import { queueEntrances } from './yielding';
 
@@ -84,4 +84,15 @@ it('reverses on the same step twice without restarting a pending exit', () => {
   expect(p.exitAt).toBeUndefined();
   expect(p.entered).toBeCloseTo(10.2);
   expect(p.pause).toBeCloseTo(40.2);
+});
+
+it('never shows the same visitor inside while fading back onto the street', () => {
+  for (const site of Object.keys(lots)) {
+    const w = { inside: site, entered: 0, pause: 10 };
+    expect(throughDoor(w, site, .2)).toBe(false);
+    expect(throughDoor(w, site, 1)).toBe(true);
+    expect(throughDoor(w, site, 9.9, true)).toBe(false);
+    expect(throughDoor(w, site, 9.9)).toBe(!!approachTime(site));
+    expect(throughDoor({ ...w, exitAt: 10 }, site, 10.1)).toBe(false);
+  }
 });

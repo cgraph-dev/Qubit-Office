@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na cidade, visitantes que acabam de entrar chegam de elevador e seguem até a sala reservada. A escolha do elevador considera o trajeto e a fila. Ao voltar ao trabalho, a pessoa libera os lugares temporários sem perder a mesa salva.
 - Nas salas de trabalho da cidade, use a escada ou o elevador para explorar os andares, o terraço e o subsolo. Esc retorna ao andar anterior sem criar mesas.
 - As janelas dos bairros, a ilha e o acampamento acompanham a hora da cidade também fora da pesca.
 - Os controles da prefeitura e do mapa usam foco de teclado visível e áreas maiores em telas sensíveis ao toque.

@@ -3,6 +3,14 @@ import { approachTime } from './excursions';
 
 export const thresholdSeconds = 0.4;
 
+export function throughDoor(w: { inside: string; entered: number; exitAt?: number; pause: number },
+  site: string, clock: number, direct = false) {
+  // A direct portal without a private approach fades back to the street
+  // during the last step. Its indoor view must release the actor then.
+  return w.inside === site && w.exitAt === undefined && clock - w.entered >= thresholdSeconds &&
+    (!(direct || !approachTime(site)) || clock < w.pause - thresholdSeconds);
+}
+
 // The facade has three risers, each two vertical sprite pixels high.
 // Reverse the same footfall sequence when stepping out onto the pavement.
 export function stairPose(progress: number) {

@@ -358,7 +358,7 @@ function openHarbor(ctx: UiContext) {
     }
     timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
   }
-  const work = business(ctx, dialog, check, present);
+  const work = business(ctx, dialog, check, present, id => !check.checked && arrivingAt(venue, id));
   const local = group(dialog, 'div');
   local.className = 'town-play';
   dialog.insertBefore(local, stage);
@@ -447,7 +447,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+  let { map, buttons, dispose, occupants, arrivingAt, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
     dialog,
     visit,
     ctx,
@@ -595,7 +595,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+      ({ map, buttons, dispose, occupants, arrivingAt, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
         dialog,
         visit,
         ctx,

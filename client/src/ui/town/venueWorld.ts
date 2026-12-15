@@ -12,6 +12,7 @@ export function venueWorld(
   canvas: HTMLCanvasElement,
   guests: () => AgentInfo[],
   rooms: Rooms,
+  enteringVenue: (id: string) => boolean,
 ) {
   let active: ReturnType<typeof createWorld> | undefined;
   let timer = 0, layoutRevision = 0;
@@ -34,7 +35,7 @@ export function venueWorld(
     function refresh() {
       const snap = ctx.store.snapshot;
       const here = guests();
-      const key = JSON.stringify([snap?.rev, here.map(session), layoutRevision]);
+      const key = JSON.stringify([snap?.rev, here.map(a => [session(a), a.roomId]), layoutRevision]);
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
@@ -50,7 +51,7 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true });
+    active = createWorld(canvas, source, { venue: true, enteringVenue });
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.onSelect((hit) => {
       if (hit?.type === 'room') active?.focusRoom(hit.id);

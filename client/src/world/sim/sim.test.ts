@@ -1,6 +1,12 @@
+import { ensureFloors } from '../../ui/town/floors';
+import { assign, session, type Rooms } from '../../ui/town/desks';
+import { hasWorkrooms } from '../../ui/town/venueLife';
+import { venueSnapshot } from '../../ui/town/venueSnapshot';
+import { visitors as townVisitors } from '../../ui/town/presence';
+
 import { lots, directions } from '../../ui/town/harbor';
 import { advanceWalker, zebras } from '../../ui/town/yielding';
-import { turnOnSteps, stairPose, thresholdSeconds } from '../../ui/town/gateQueue';
+import { throughDoor, turnOnSteps, stairPose, thresholdSeconds } from '../../ui/town/gateQueue';
 // Integração da simulação sem DOM: snapshots -> personagens andando, sentando, apagando a luz e indo embora.
 import { describe, expect, it } from 'vitest';
 import type { AppearanceParts } from '../../../../shared/appearance';
@@ -1192,5 +1198,82 @@ describe('chegada de carro', () => {
     // o passo car termina em (1, ENTRANCE_ROW) e o resto do plano segue dali até a mesa
     expect(ENTRANCE_ROW).toBeGreaterThan(0);
     expect(ch.atSpot).toBe(ch.homeSpot);
+  });
+});
+
+describe('street to venue and back', () => {
+  for (const site of Object.keys(lots).filter(hasWorkrooms)) {
+    it(site + ' joins the street to reception and the reserved upper or project room', () => {
+      const [x,y] = lots[site], [hx, hy] = lots.tower;
+      expect(directions(hx,hy,x,y).slice(-2)).toEqual([x,y]);
+      expect(directions(x,y,hx,hy).slice(-2)).toEqual([hx,hy]);
+      const clock = { now: T0 };
+      const a = agent('arriving', '/a', 'idle', { provider: 'qubit' });
+      const b = agent('already-here', '/a', 'idle');
+      const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null,
+        { visit: true, venue: true, cars: false, enteringVenue: id => id === a.id });
+      const rooms: Rooms = new Map();
+      const floors = ensureFloors(rooms, site);
+      const target = floors.at(-1)!;
+      assign(rooms, target.key, 0, session(a));
+      const street = { inside: site, entered: 0, pause: 27 };
+      const project = room('/a', 0);
+      const base = snap([project], [a,b]);
+      const update = (a: AgentInfo) => sim.applySnapshot(venueSnapshot(base, site, site,
+        townVisitors([a,b], new Set([a.id,b.id]), new Set()), rooms), clock.now);
+      expect(throughDoor(street, site, thresholdSeconds - .01)).toBe(false);
+      expect(throughDoor(street, site, thresholdSeconds)).toBe(true);
+      update(a);
+      const actor = sim.chars.get(a.id)!;
+      expect(actor.arriving).toBe(true);
+      expect(sim.chars.get(b.id)?.arriving).toBe(false);
+      expect(actor.roomId).toBe('venue/' + site + (floors.length > 1 ? '/' + target.key : ''));
+      const seated = () => !!actor.homeSpot && actor.atSpot === actor.homeSpot;
+      run(sim, clock, 24, seated);
+      expect(seated()).toBe(true);
+      expect(sim.spots.reservedBy(a.id)).toContain(actor.homeSpot);
+      // Switch to the source project without rebuilding the character.
+      assign(rooms, target.key, 0, '');
+      update(a);
+      expect(sim.chars.get(a.id)).toBe(actor);
+      expect(actor.roomId).toBe('/a');
+      run(sim, clock, 24, seated);
+      expect(seated()).toBe(true);
+      update({ ...a, status: 'working' });
+      expect(sim.chars.has(a.id)).toBe(false);
+      expect(sim.spots.reservedBy(a.id)).toEqual([]);
+      expect(sim.chars.has(b.id)).toBe(true);
+      // A second visit is interrupted while crossing the corridor.
+      assign(rooms, target.key, 0, session(a));
+      update(a);
+      const returning = sim.chars.get(a.id)!;
+      run(sim, clock, 4, () => returning.step?.t === 'go');
+      expect(returning.step?.t).toBe('go');
+      expect(sim.spots.reservedBy(a.id)).toContain(returning.homeSpot);
+      update({ ...a, status: 'waiting' });
+      expect(sim.chars.has(a.id)).toBe(false);
+      expect(sim.spots.reservedBy(a.id)).toEqual([]);
+      expect(rooms.get(target.key)?.desks[0]).toBe(session(a));
+      expect(base.agents[0].roomId).toBe('/a');
+      expect(base.agents[0].status).toBe('idle');
+    });
+  }
+
+  it('releases the lift immediately on replacement and disconnect', () => {
+    const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit:true, venue:true, enteringVenue: () => true });
+    const clock = { now: T0 };
+    const a = agent('same', '/a', 'idle');
+    const rooms = [room('/a', 0)];
+    sim.applySnapshot(snap(rooms,[a]),clock.now);
+    const old = sim.chars.get(a.id);
+    run(sim,clock,.15);
+    expect(sim.elevators.some(e => e.load)).toBe(true);
+    sim.applySnapshot(snap(rooms,[{ ...a, sessionId:'next' }]),clock.now);
+    expect(sim.chars.get(a.id)).not.toBe(old);
+    expect(sim.elevators.every(e => !e.load)).toBe(true);
+    run(sim,clock,1);
+    sim.applySnapshot(snap(rooms,[]),clock.now);
+    expect(sim.elevators.every(e => !e.load)).toBe(true);
+    expect(sim.chars.size).toBe(0);
   });
 });
