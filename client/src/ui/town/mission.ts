@@ -1,3 +1,4 @@
+import { civicDirectory } from './floors';
 import { access } from '../../net/access';
 import { companyPanel } from './companies';
 import { tr } from '../../../../shared/i18n';
@@ -43,7 +44,7 @@ export function missionControl(
   ctx: UiContext,
   rooms: Rooms,
   locations: Map<string, string>,
-  openRoom: (id: string) => void,
+  openRoom: (id: string, level?: number) => void,
   openAgent: (id: string) => void,
 ) {
   const title = tr('Central de operações');
@@ -88,9 +89,17 @@ export function missionControl(
     on: { click: () => companyPanel(rooms, locations, new Map(departments())) },
   });
   const plans = h('div', { class: 'mission-plans' });
+  const directory = h('details', {class:'mission-directory'}, h('summary', {text:tr('Serviços municipais')}));
+  for (const section of civicDirectory()) {
+    directory.append(h('button', {
+      type:'button', text:section.name + ' · ' + locations.get(section.place),
+      on:{click:() => { dialog.close(); openRoom(section.place, section.level); }},
+    }));
+  }
   dialog.append(
     h('header', {}, h('div', {}, source, h('strong', { text: title })), companies, close),
     h('div', { class: 'mission-filter' }, team, simulation, filter, go),
+    directory,
     summary,
     plans,
     entries,

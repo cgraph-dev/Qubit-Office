@@ -104,3 +104,6 @@ dialog.town-mission {
   .mission-list em { grid-area:1/2; text-align:right; }
   .mission-list strong { grid-area:2/2; }
 }
+.mission-directory { margin: 0 12px 8px; }
+.mission-directory summary { padding: 8px 0; cursor: pointer; color: var(--ui-accent, #ffe18a); }
+.mission-directory button { max-width: 100%; margin: 3px; white-space: normal; }

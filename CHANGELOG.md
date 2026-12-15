@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O diretório da prefeitura abre as mesas do tribunal, dos correios, do arquivo, da biblioteca e do banco sem substituir andares existentes.
 - A bilheteria da estação voltou a mostrar visitantes entre as vigas de madeira. Os bancos e o mapa mantêm a navegação por teclado.
 - Os bancos da cidade mostram o foco e aceitam as setas para escolher outro banco e Enter para sentar.
 - Os rastros de seleção acompanham a linha do botão e somem ao fechar o menu ou reduzir o movimento.

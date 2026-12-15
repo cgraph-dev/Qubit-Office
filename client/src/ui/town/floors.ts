@@ -8,9 +8,21 @@ const multilevel = new Set([
   'school', 'police', 'airport',
 ]);
 
+// Append after the original three floors. IDs survive translation and reload.
+export function civicDirectory() {
+  return [
+    {place:'hall', level:3, action:'hearing', name:tr('Tribunal')},
+    {place:'hall', level:4, action:'mailroom', name:tr('Correios')},
+    {place:'hall', level:5, action:'archive', name:tr('Arquivo municipal')},
+    {place:'school', level:3, action:'stacks', name:tr('Biblioteca')},
+    {place:'bank', level:3, action:'teller', name:tr('Atendimento bancário')},
+  ];
+}
+
 export function floorsFor(place: string): Floor[] {
   const names = [place === 'hotel' ? tr('Recepção') : tr('Escritório')];
   if (multilevel.has(place)) names.push(tr('1º andar · Administração'), tr('2º andar · Reuniões'));
+  for (const section of civicDirectory()) if (section.place === place) names[section.level] = section.name;
   return names.map((name, i) => ({ key: floorId(place, i), name }));
 }
 

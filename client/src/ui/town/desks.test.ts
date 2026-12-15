@@ -44,3 +44,20 @@ it('mirrors project activity without saving live assignments or moving pinned se
   expect(saved.get('live:tech/1:repo:client')!.desks).toEqual(['', '', '']);
   expect(saved.get('manual')!.desks[0]).toBe(session(members[0]));
 });
+
+it('appends civic offices without changing old floor keys or losing their assigned desks', async () => {
+  const { civicDirectory, ensureFloors } = await import('./floors');
+  const { repertoire } = await import('./repertoire');
+  const catalog = repertoire();
+  for (const section of civicDirectory()) {
+    const rooms = new Map();
+    const floors = ensureFloors(rooms, section.place);
+    const key = section.place + ':' + section.level;
+    expect(floors[section.level]).toEqual({key, name:section.name});
+    expect(catalog.some(c => c[0] === section.place && c[4] === section.action)).toBe(true);
+    rooms.get(key).desks[0] = 'reserved';
+    ensureFloors(rooms, section.place);
+    expect(rooms.get(key).desks[0]).toBe('reserved');
+    expect(floors.slice(0,3).map(f => f.key)).toEqual([0,1,2].map(n => section.place + ':' + n));
+  }
+});

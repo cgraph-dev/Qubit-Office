@@ -505,9 +505,9 @@ function openHarbor(ctx: UiContext) {
       ctx,
       work.rooms,
       places,
-      (id) => {
+      (id, level) => {
         enterSite(id, places.get(id)!, true);
-        work.inspect();
+        work.inspect(level);
       },
       (id) => {
         dialog.close();

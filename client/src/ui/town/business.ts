@@ -1,4 +1,4 @@
-import { ensureFloors, floorAssignments, floorVisitors } from './floors';
+import { civicDirectory, ensureFloors, floorAssignments, floorVisitors } from './floors';
 import { bindAgentButton } from './agentButton';
 import { mainSessions } from './signals';
 import { venueWorld } from './venueWorld';
@@ -398,7 +398,8 @@ export function business(
   function enter() {
     automatic = undefined;
     turns.clear();
-    const site = catalog.find((cue) => cue[0] === place);
+    const section = civicDirectory().find(s => list.value === s.place + ':' + s.level);
+    const site = catalog.find(cue => cue[0] === place && (!section || section.action === cue[4]));
     if (site) theme = site;
     actions.hidden = !site;
     const service = list.value === place + ':0' ? serviceCue(place, catalog) : undefined;
@@ -543,7 +544,16 @@ export function business(
       const guests = visitors();
       return root.hidden ? guests : floorVisitors(guests, place, list.value, assignments);
     },
-    inspect: () => inspect.click(),
+    inspect: (level?: number) => {
+      if (level !== undefined) {
+        const key = place + ':' + level;
+        if (rooms.has(key)) {
+          list.value = key;
+          enter();
+        }
+      }
+      inspect.click();
+    },
     assigned() {
       if (root.hidden || !list.value) return [];
       return visitors().filter((a) => here().desks.includes(session(a)));
