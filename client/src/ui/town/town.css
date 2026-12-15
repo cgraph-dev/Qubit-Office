@@ -1075,3 +1075,27 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   box-shadow: 0 1px 2px #271731;
   pointer-events: none;
 }
+
+.town .town-lift {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: #102433;
+}
+.town .town-lift select {
+  min-width: 0;
+  width: min(19rem, 55vw);
+  text-overflow: ellipsis;
+}
+.town .town-lift button {
+  flex: none;
+  min-width: 38px;
+  font-size: 18px;
+}
+.town .town-lift :is(button,select) { min-height: 38px; }
+@media (pointer: coarse) {
+  .town .town-lift :is(button,select) { min-height: 48px; }
+  .town .town-lift button { min-width: 48px; }
+}

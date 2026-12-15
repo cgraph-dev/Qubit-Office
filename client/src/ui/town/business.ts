@@ -1,3 +1,5 @@
+import { verticalNav, paintDeck } from './vertical';
+import { cityAmbient } from './weather';
 import { civicDirectory, ensureFloors, floorAssignments, floorVisitors } from './floors';
 import { bindAgentButton } from './agentButton';
 import { mainSessions } from './signals';
@@ -158,10 +160,29 @@ export function business(
     deskView.hidden = false;
     closeDesk.focus();
   });
+  let deck = '';
+  const bookmarks = new Map<string, { selected: number; page: number; token: string }>();
+  const lift = verticalNav(list, key => {
+    if (!deck) bookmarks.set(list.value, { selected, page, token: here().desks[selected] });
+    ctx.citySound?.('elevator');
+    if (key === 'basement' || key === 'roof') {
+      deck = key;
+      automatic = undefined;
+      toolbar.hidden = true;
+      stage.height = 336;
+      stage.setAttribute('aria-label', lift.label());
+      draw();
+    } else {
+      list.value = key;
+      enter(true);
+    }
+  });
+  scene.insertBefore(lift.panel, toolbar);
   toolbar.append(actions);
   root.append(deskView);
   function back() {
-    if (deskView.hidden) return false;
+    if (root.hidden) return false;
+    if (deskView.hidden) return lift.back();
     deskView.hidden = true;
     scene.hidden = false;
     inspect.focus({ preventScroll: true });
@@ -254,6 +275,7 @@ export function business(
   function refresh() {
     if (root.hidden || !dialog.open) return;
     projectFloors();
+    lift.sync();
     pick.disabled = list.value.startsWith('live:');
     const roster = live(),
       agents = here().desks.map((id) => roster.find((a) => session(a) === id));
@@ -319,6 +341,11 @@ export function business(
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
+    if (deck) {
+      paintDeck(c, deck === 'roof', motion.checked ? 0 : performance.now() / 1000,
+        cityAmbient(ctx.prefs.daylight).night, place);
+      return;
+    }
     const floor = [0, 1, 2].findIndex((_, i) => (i > 0 || place === 'hotel') && list.value === place + ':' + i);
     const roster = floorVisitors(visitors(), place, list.value, assignments),
       agents = here().desks.map((id) => roster.find((a) => session(a) === id));
@@ -405,7 +432,10 @@ export function business(
       );
     }
   }
-  function enter() {
+  function enter(navigating = false) {
+    deck = '';
+    toolbar.hidden = false;
+    if (!navigating) lift.reset();
     automatic = undefined;
     turns.clear();
     const section = civicDirectory().find(s => list.value === s.place + ':' + s.level);
@@ -422,14 +452,16 @@ export function business(
           ? tr('Assistir à ópera')
           : tr('Ver a apresentação');
     stage.height = actions.hidden ? 160 : 336;
-    selected = 0;
-    page = 0;
+    const prior = navigating && bookmarks.get(list.value);
+    const valid = prior && prior.token === here().desks[prior.selected] ? prior : undefined;
+    selected = valid?.selected ?? 0;
+    page = valid?.page ?? 0;
     signature = '';
     stage.setAttribute('aria-label', list.selectedOptions[0].text);
     loadNote();
     refresh();
   }
-  list.onchange = enter;
+  list.onchange = () => enter();
   pick.onchange = () => {
     if (pick.disabled) return;
     if (pick.value && !live().some((a) => session(a) === pick.value)) {
@@ -441,6 +473,7 @@ export function business(
     refresh();
   };
   stage.onclick = (e) => {
+    if (deck) return;
     const scale = Math.min(stage.clientWidth / stage.width, stage.clientHeight / stage.height);
     const x = (e.offsetX - stage.clientWidth / 2) / scale + stage.width / 2,
       y = (e.offsetY - stage.clientHeight / 2) / scale + stage.height / 2;
@@ -528,6 +561,7 @@ export function business(
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
     automatic = undefined;
+    bookmarks.clear();
     seating.clear();
     turns.clear();
     office.hide();
@@ -552,7 +586,7 @@ export function business(
     selectedVisitor: office.selected,
     present() {
       const guests = visitors();
-      return root.hidden ? guests : floorVisitors(guests, place, list.value, assignments);
+      return root.hidden ? guests : deck ? [] : floorVisitors(guests, place, list.value, assignments);
     },
     inspect: (level?: number) => {
       if (level !== undefined) {

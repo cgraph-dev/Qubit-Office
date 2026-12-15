@@ -425,6 +425,11 @@ function openHarbor(ctx: UiContext) {
     enterSite(venue, venueTitle, true);
     work.inspect();
   });
+  const lift = button(header, tr('Andares'), () => {
+    enterSite(venue, venueTitle, true);
+    dialog.querySelector<HTMLSelectElement>('.town-lift select')?.focus({ preventScroll: true });
+  });
+  lift.dataset.floors = '';
   desks.dataset.desks = '';
   offices.dataset.offices = '';
   // The door switches rooms. The people inside choose their own activities.
@@ -541,6 +546,7 @@ function openHarbor(ctx: UiContext) {
     local.hidden = hint.hidden = view !== 'activity';
     offices.hidden = !hasWorkrooms(venue) || (view !== 'activity' && view !== 'office');
     desks.hidden = !hasWorkrooms(venue) || (view !== 'native' && view !== 'activity');
+    lift.hidden = desks.hidden;
     prefs.hidden = view === 'map';
     minute.hidden = venue !== 'hall' || view !== 'activity';
     back.hidden = view === 'map';
