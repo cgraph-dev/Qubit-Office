@@ -1,3 +1,4 @@
+import { scoreBoard, streak, teamColors } from './sportEffects';
 import { matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
@@ -294,13 +295,15 @@ export function sports(
     hoop(c, 1, football);
     return;
   }
-  const match = matchAt(t, football, round, actorSize, pitch, [!!agent, !!partner]);
+  // Anonymous opponents are scenery. Only actual visitors enter the hit map.
+  actorSize = Math.min(actorSize, 2.375);
+  const match = matchAt(t, football, round, actorSize, pitch);
   const { bx, by } = match;
-  function actor(a: AgentInfo | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
+  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
     if (!a) return;
-    mark?.(a.id, Math.round(x), Math.round(y - j));
+    if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j));
     const s = characterSprite({
-      appearance: appearanceFromSeed(a.seed, {
+      appearance: typeof a === 'number' ? appearanceFromSeed(a) : appearanceFromSeed(a.seed, {
         look: a?.look,
         parts: a?.parts,
         sub: a?.kind === 'sub',
@@ -321,8 +324,16 @@ export function sports(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
+  const solo = unpaired && t >= period * 2;
+  const scores = solo ? matchAt(period * 2, false, round).score : match.score;
+  if (solo && t >= period * 3 + 2.8) scores[0] += 2;
+  scoreBoard(c, 67, 21, scores, Math.min(1.7, actorSize), pitch);
   if (!football && agent && unpaired && t >= period * 2 && t < finalWhistle) {
     const shot = soloShot(t, actorSize, pitch);
+    if (shot.t > 2 && shot.t < 2.8) {
+      const prev = soloShot(t - .14, actorSize, pitch);
+      streak(c, shot.bx, shot.by, shot.bx - prev.bx, shot.by - prev.by, 4, 0);
+    }
     const reaction = shot.t > 2.8 && shot.t < 3.55;
     actor(agent, shot.x, shot.y,
       shot.jump || reaction ? 'raise_hand' : shot.t < 1.6 || shot.t > 3.55 ? 'run' : 'use',
@@ -344,23 +355,6 @@ export function sports(
     impact(c, shot.rim, 29, shot.t - 2.8, shot.scored ? .75 : .36);
     hoop(c, 1, false);
     return;
-  }
-  if (match && (!unpaired || t < period * 2)) {
-    // Paired jersey marks tie the two scores to the players on the court.
-    c.save();
-    c.translate(62, 18);
-    c.scale(Math.min(1.45, actorSize), Math.min(1.45, actorSize) / pitch);
-    r(-26, -10, 52, 20, ink);
-    r(-25, -9, 50, 1, '#c7cbe1');
-    c.font = 'bold 13px monospace';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillStyle = '#ffdd70';
-    c.fillText(String(match.score[0]), -13, 1);
-    c.fillStyle = '#67e4ff';
-    c.fillText(String(match.score[1]), 13, 1);
-    r(-1, -5, 2, 11, '#677697');
-    c.restore();
   }
   if (match && t >= lockerAt) {
     hoop(c, 1, football);
@@ -400,18 +394,17 @@ export function sports(
       c.ellipse(bx + 2, ground, 6, 2, 0, 0, Math.PI * 2);
       c.fill();
     }
-    const order = [0, 1].sort((a, b) => players[a].y - players[b].y);
+    const order = [0, 1, 2, 3].sort((a, b) => players[a].y - players[b].y);
     for (const i of order) {
       const player = i === 0 ? agent : i === 1 ? partner : undefined;
       const { x: u, y: v } = players[i];
-      if (!player) continue;
       const shooting = i === shooter && match.t >= 2.25 && match.t < 2.95;
       const pose: Pose =
-        celebrating && i === shooter
+        celebrating && (i >> 1) === team
           ? 'cheer'
           : shooting && !football
             ? 'raise_hand'
-            : phase === 'pass' && i === passer
+            : (phase === 'pass' && i === passer) || shooting
               ? 'use'
               : match.t < 2.6
                 ? 'run'
@@ -435,13 +428,13 @@ export function sports(
                   ? 'up'
                   : 'down';
       const lift = shooting ? match.jump : 0;
-      const color = i === 1 ? '#ffdd70' : '#67e4ff';
+      const color = teamColors[i >> 1];
       c.beginPath();
       c.ellipse(u, v, 9 * actorSize, 3 * actorSize, 0, 0, Math.PI * 2);
       c.strokeStyle = color;
       c.lineWidth = i === owner ? 3 : 1;
       c.stroke();
-      actor(player, u, v, pose, facing, lift);
+      actor(player ?? (football ? 7320 : 7050) + i, u, v, pose, facing, lift);
       if (
         agent &&
         partner &&
@@ -449,6 +442,14 @@ export function sports(
         ((i === 0 && match.t < 1.6) || (i === 1 && match.t >= 1.8 && match.t < 3.4))
       )
         say?.(i === 0 ? -1 : 1, u, v - lift);
+    }
+    if (phase === 'pass' || phase === 'shot') {
+      const prev = matchAt(t - .17, football, round, actorSize, pitch);
+      streak(c, bx, by, bx - prev.bx, by - prev.by, 5, team);
+    }
+    if (phase === 'shot' && match.t < 3.1) {
+      const release = matchAt(t - match.t + 2.6, football, round, actorSize, pitch);
+      impact(c, release.bx, release.by, match.t - 2.6, .48);
     }
     if (!football && team === 1) {
       r(183, 244, 19, 3, '#f77d4e');
@@ -460,6 +461,7 @@ export function sports(
   c.translate(bx, by);
   const ballSize = Math.min(1.35, actorSize);
   c.scale(ballSize, ballSize / pitch);
+  c.rotate(t * 7);
   c.translate(-bx, -by);
   c.arc(bx, by, 5, 0, 7);
   c.fillStyle = football ? white : '#ff9236';

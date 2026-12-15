@@ -1,0 +1,25 @@
+import { expect, it } from 'vitest';
+import { rallyAt } from './rally';
+import { volleyAt } from './volleyball';
+
+it('awards each wide return once, alternating service across a seven-point game', () => {
+  expect(rallyAt(4399).score).toEqual([0, 0]);
+  expect(rallyAt(4400).score).toEqual([0, 1]);
+  expect(rallyAt(5000).score).toEqual([0, 1]);
+  expect(rallyAt(9400).score).toEqual([1, 1]);
+  expect(rallyAt(34999).score).toEqual([3, 4]);
+  expect(rallyAt(35000)).toEqual(rallyAt(0));
+});
+
+it('keeps the volleyball in view and continuous through each contact', () => {
+  for (const height of [1, 3.2]) {
+    let last = volleyAt(0, height);
+    for (let i = 1; i <= 360; i++) {
+      const current = volleyAt(i / 60, height);
+      expect(current.y).toBeGreaterThan(3);
+      expect(Math.hypot(current.x - last.x, current.y - last.y)).toBeLessThan(5);
+      last = current;
+    }
+    expect(last).toMatchObject({ x: 48, y: 69 });
+  }
+});

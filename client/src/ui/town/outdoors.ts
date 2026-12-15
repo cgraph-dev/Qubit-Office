@@ -1,3 +1,4 @@
+import { volleyball } from './volleyball';
 import { drawCatch } from './fishing';
 import { beachAt } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
@@ -468,11 +469,11 @@ export function outdoorsScene(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | null | undefined = a) {
+  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a) {
     if (!who) return;
-    mark?.(who.id, Math.round(x), Math.round(y));
+    if (typeof who !== 'number') mark?.(who.id, Math.round(x), Math.round(y));
     const s = characterSprite({
-      appearance: appearanceFromSeed(who.seed, {
+      appearance: typeof who === 'number' ? appearanceFromSeed(who) : appearanceFromSeed(who.seed, {
         look: who?.look,
         parts: who?.parts,
         sub: who?.kind === 'sub',
@@ -519,8 +520,7 @@ export function outdoorsScene(
     }
   }
   const u = Math.min(1, elapsed / 5),
-    walk = Math.sin(Math.PI * u),
-    active = u < 1;
+    walk = Math.sin(Math.PI * u);
   function waves(y: number) {
     const g = c.createLinearGradient(0, y, 0, 224);
     g.addColorStop(0, '#2cbdbf');
@@ -613,21 +613,12 @@ export function outdoorsScene(
       if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size);
       return;
     }
-    // Two full volleys. Keep the second player's appearance and scale when a colleague joins.
-    const beat = active ? (elapsed / 1.25) % 2 : 0;
-    const flight = 1 - Math.abs(1 - beat);
-    const reach = 4 * flight * (1 - flight);
+    const rallyAge = Number.isFinite(elapsed) ? Math.max(0, elapsed) : t % 6;
     if (partner && a) {
-      const turn = speaker(elapsed);
-      if (turn) say?.(turn, turn < 0 ? 99 + 7 * reach : 141 - 7 * reach, turn < 0 ? 138 : 49);
+      const turn = speaker(rallyAge);
+      if (turn) say?.(turn, turn < 0 ? 99 : 141, turn < 0 ? 138 : 49);
     }
-    actor(99 + 7 * reach, 138, flight < 0.14 && active ? 'cheer' : 'stand', 'up', soloSide === 1 ? null : a);
-    actor(141 - 7 * reach, 49, flight > 0.86 ? 'cheer' : 'stand', 'down', receiver ?? null);
-    const x = 106 + 31 * flight,
-      y = 121 - 93 * flight - 38 * reach;
-    r(x - 5, y - 4, 10, 9, ink);
-    r(x - 4, y - 3, 8, 7, cream);
-    r(x - 2, y - 3, 3, 7, '#ef7043');
+    volleyball(c, rallyAge, size?.[1] ?? 1, actor, soloSide === 1 ? undefined : a, receiver);
   } else if (id === 'pool') {
     c.save();
     c.beginPath();
