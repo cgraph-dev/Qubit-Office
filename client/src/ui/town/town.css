@@ -996,3 +996,22 @@ dialog.town-character {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #24182f; border: 2px solid #eeac52; }
+.town-recruit::backdrop { background: #0c081ba6; }
+.town-recruit .ui-dialog__body { display: grid; gap: 12px; padding: 18px; }
+.town-recruit select { min-width: 0; width: 100%; padding: 8px; color: inherit; background: #151121; }
+.town-recruit [hidden] { display: none; }
+.town .town-map > button.town-resident {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.town-resident:focus-visible { outline: 2px solid #ffdc65; }

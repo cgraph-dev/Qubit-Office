@@ -34,7 +34,7 @@ import { HOST_WAIT_MS } from '../host-wait';
 export interface ApiDeps {
   companies?: CompanyStore;
   office: Office;
-  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks' | 'preview'>;
+  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks' | 'preview' | 'hire'>;
   hub: Hub;
   accounts: AccountsService;
   sources: () => SourceInfo[];
@@ -522,11 +522,12 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       }
       return true;
     }
-    const qubitAction = /^\/api\/agents\/([^/]+)\/qubit-(model|message|session|tasks)$/.exec(path);
+    const qubitAction = /^\/api\/agents\/([^/]+)\/qubit-(model|message|session|tasks|hire)$/.exec(path);
     if (qubitAction) {
       const action = qubitAction[2];
-      const allow = action === 'session' ? 'GET' : action === 'message' ? 'POST' : 'GET, POST';
-      if ((method === 'POST' && action === 'session') || (method !== 'POST' && (!isRead || action === 'message'))) {
+      const writeOnly = action === 'message' || action === 'hire';
+      const allow = action === 'session' ? 'GET' : writeOnly ? 'POST' : 'GET, POST';
+      if ((method === 'POST' && action === 'session') || (method !== 'POST' && (!isRead || writeOnly))) {
         methodNotAllowed(res, allow);
       }
       else if (!deps.qubit || isRemote(req) || !trusted(req)
@@ -546,7 +547,13 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
             sendJson(res, 200, await connector.session(id));
             return;
           }
-          const result = await (action === 'tasks' ? connector.tasks(id, body)
+          if (action === 'hire' && (office.detail(id)?.agent.qubitSession ||
+              req.headers['content-type']?.split(';')[0] !== 'application/json')) {
+            sendJson(res, 400, { error: 'Expected a Qubit supervisor and JSON request' });
+            return;
+          }
+          const result = await (action === 'hire' ? connector.hire(id, body)
+            : action === 'tasks' ? connector.tasks(id, body)
             : action === 'model' ? connector.model(id, body) : connector.send(id, body));
           sendJson(res, result.status, result.data);
         }).catch((error) => fail(res, error));

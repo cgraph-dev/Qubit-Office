@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Doze visitantes percorrem a cidade. Escolha um supervisor local e confirme para contratar um agente Qubit permanente e abrir seu perfil.
 - Ao iniciar trabalho, trocar de sessão ou entrar em replay, o visitante libera o lugar mesmo com a aba em segundo plano.
 - A câmera da cidade encontra o agente escolhido na barra lateral e respeita a opção Seguir. Arraste o mapa para soltar a câmera.
 - Clique no visitante durante uma atividade para abrir o perfil da sessão. O toque é cancelado se a pessoa sair ou mudar durante o gesto.

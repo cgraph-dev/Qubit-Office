@@ -1,3 +1,4 @@
+import { residents, residentLook } from '../../shared/residents';
 import { maskSecrets } from '../../shared/activity';
 import type { Activity, AgentInfo, RoomInfo, SourceInfo, TerminalInit } from '../../shared/types';
 import type { Office } from '../model/office';
@@ -153,6 +154,12 @@ export class QubitSource implements AgentSource {
     return { terminalUrl: terminal.href };
   }
 
+  async hire(agentId: string, change: unknown): Promise<{ status: number; data: unknown }> {
+    const seat = this.seatId(agentId);
+    const response = await this.fetchBridge('agents/' + seat + '/hire', undefined, change);
+    return { status: response.status, data: await response.json() };
+  }
+
   async tasks(agentId: string, change?: unknown): Promise<{ status: number; data: unknown }> {
     const response = await this.fetchBridge(`agents/${this.seatId(agentId)}/tasks`, undefined, change);
     return { status: response.status, data: await response.json() };
@@ -212,6 +219,10 @@ export class QubitSource implements AgentSource {
         activity: undefined,
         canMessage: agent.status !== 'offline',
       }));
+      for (const agent of agents) {
+        const index = residents.findIndex(([name]) => agent.cityResident === name);
+        if (index >= 0 && !agent.custom) Object.assign(agent, residentLook(index));
+      }
       const chats = (roster.sessions ?? []).filter((row) => /^[a-zA-Z0-9._:-]{1,80}$/.test(row.id));
       if (chats.length) {
         const roomId = prefix + 'recent-chats';

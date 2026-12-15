@@ -2,6 +2,14 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "Agente contratado. Aguardando a atualização do escritório.": "Agent recruté. En attente de la mise à jour du bureau.",
+  "Verifique a conexão com o Qubit.": "Vérifiez la connexion à Qubit.",
+  "Aguardando o Qubit…": "En attente de Qubit…",
+  "Conecte um escritório Qubit local com um supervisor ativo para contratar.": "Connectez un bureau Qubit local avec un responsable actif pour recruter.",
+  "Cria um agente permanente. Nenhuma tarefa começa até você pedir.": "Crée un agent permanent. Le travail commence à votre demande.",
+  "Contratar no Qubit": "Recruter dans Qubit",
+  "Escolha um supervisor": "Choisir un responsable",
+  "Supervisor": "Responsable",
   "Trazer as compras para casa": "Rentrer avec les courses",
   "Bazar de garagem": "Vide-grenier",
   "Cuidar da varanda": "Entretenir le balcon",

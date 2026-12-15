@@ -180,6 +180,7 @@ export interface AgentInfo {
   provider?: Provider;
   /** A discovered interactive Qubit chat, separate from an Office worker seat. */
   qubitSession?: true;
+  cityResident?: string;
   /** Para subagentes: id do agente que o disparou. */
   parentId?: string;
   roomId: string;

@@ -1,3 +1,5 @@
+import { residents, residentLook } from '../../../../shared/residents';
+import { recruit } from './recruit';
 import { seasonalThemeFor } from '../../world/api';
 import { councilBoard } from './council';
 import { canVisit } from './presence';
@@ -772,6 +774,34 @@ export function cityMap(
   const sidewalk = classic ? undefined : (arrivals.find(s => s.y === homeY) ?? arrivals[0]);
   const me = walker(saved?.x ?? sidewalk?.x ?? homeX, saved?.y ?? sidewalk?.y ?? homeY, 224),
     crowd = new Map<string, ReturnType<typeof walker>>();
+  // Residents share sidewalks, traffic signals and depth sorting, never the
+  // provider roster, task counters or office reservations.
+  const locals = residents.flatMap(([name, from, to], i) => {
+    if (!lots[from] || !lots[to]) return [];
+    const [x, y] = lots[from], [tx, ty] = lots[to];
+    const path = connectedWalk(directions, x, y, tx, ty);
+    if (!path?.length) return [];
+    const look = residentLook(i);
+    const person = walker(x, y, look.seed);
+    const pin = document.createElement('button');
+    pin.type = 'button';
+    pin.className = 'town-resident';
+    pin.title = tr('Visitante') + ' · ' + name;
+    pin.setAttribute('aria-label', pin.title);
+    pin.hidden = true;
+    pin.onclick = () => recruit(ctx, parent, name);
+    map.append(pin);
+    return [{ name, person, pin, look, from, to, target: to as string, active: false }];
+  });
+  const localByWalker = new Map(locals.map(l => [l.person, l]));
+  function syncResidents() {
+    const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
+    for (const l of locals) {
+      l.active = !ctx.store.replaying && !hired.has(l.name);
+      if (!l.active) l.pin.hidden = true;
+    }
+  }
+  syncResidents();
   const visitor = visitorEditor(map, me.seed);
   function locateVisitor(id: string, track = ctx.world.getOptions().followSelected) {
     if (map.hidden || !parent.open || finishReturns) return;
@@ -1266,6 +1296,7 @@ export function cityMap(
   // A background tab can miss an entire approval or replay between frames.
   // Revoke on the store signal. Only the normal simulation may admit visitors.
   function reconcile() {
+    syncResidents();
     refreshSignals();
     const suspended = ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open');
     if (suspended) {
@@ -1335,7 +1366,8 @@ export function cityMap(
       c.clearRect(-ox / scale, -oy / groundY, canvas.width / scale, canvas.height / groundY);
     }
     const scheduled = vehicles ? rides.fleet(clock) : [];
-    const pedestrians = [me];
+    const residentsHere = locals.filter(l => l.active);
+    const pedestrians = [me, ...residentsHere.map(l => l.person)];
     if (vehicles) {
       for (const [id, p] of crowd) {
         if (p.inside || p.outside || (!p.route.length && p.leaveAt > clock)) continue;
@@ -1677,7 +1709,7 @@ export function cityMap(
     }
     const hold = classic ? undefined : serviceTraffic(clock, incident);
     const walkers = [...crowd.values()];
-    const queued = queueWalkers(walkers);
+    const queued = queueWalkers([...walkers, ...residentsHere.map(l => l.person)]);
     if (boarding.size > 1) queuePlatforms(boarding, queued);
     // One visitor at a time at single-use fixtures.
     const busy = new Set(playing.keys());
@@ -1691,7 +1723,50 @@ export function cityMap(
     queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
-    for (const [id, p] of [...crowd, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
+    const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
+    for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
+      const local = localByWalker.get(p);
+      if (local) {
+        if (!p.route.length && clock >= p.pause) {
+          const [x, y] = lots[local.target];
+          p.route = connectedWalk(directions, p.x, p.y, x, y) ?? [];
+          local.target = local.target === local.to ? local.from : local.to;
+        }
+        p.walk = !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
+        if (p.walk) {
+          p.dir = advanceWalker(p, dt);
+          if (!p.route.length) p.pause = clock + 4 + p.seed % 6;
+        }
+        if (!draw) continue;
+        const x = Math.round(p.x), y = Math.round(p.y);
+        const left = ox + x * scale, bottom = oy + y * groundY;
+        const pin = local.pin;
+        pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
+        if (pin.hidden) continue;
+        foreground(y);
+        const sprite = characterSprite({
+          appearance: appearanceFromSeed(p.seed, local.look), dir: p.dir,
+          pose: p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand',
+          frame: Math.floor(clock * (p.walk ? 9 : 2)),
+        });
+        c.save();
+        c.translate(x, y);
+        c.scale(1, 1 / pitch);
+        c.imageSmoothingEnabled = scale < 1;
+        c.fillStyle = '#19234456';
+        c.fillRect(-7, -2, 15, 4);
+        c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+        c.fillStyle = '#ffd163';
+        c.fillRect(-3, -33, 7, 3);
+        c.fillRect(-1, -35, 3, 7);
+        c.restore();
+        const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
+        pin.style.width = w + 'px';
+        pin.style.height = h + 'px';
+        pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
+        if (scale >= 1.4) caption(local.pin.title, x, y - 6, true);
+        continue;
+      }
       if (
         activities.some((site) => {
           const match = playing.get(site);
