@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
+import { gardenPath, joggerAt, gardenSeats, parkBenchPath } from './gardenPaths';
 
 for (const site of ['garden', 'farm', 'park']) {
   it(site + ' uses both approach lanes and both visitors return to their bench walk', () => {
@@ -45,5 +45,17 @@ it('reaches all four park seats along the front walk without cutting through pla
       if (y < 196) expect(x).toBe(seat);
       if (y > 196) expect(x).toBe(192);
     }
+  }
+});
+
+it('keeps runners moving continuously around the outside of the pond and stage', () => {
+  expect(joggerAt(15, 0)).toEqual(joggerAt(0, 0));
+  for (let frame = 1; frame <= 450; frame++) {
+    const { x, y } = joggerAt(frame / 30, 0);
+    const prev = joggerAt((frame - 1) / 30, 0);
+    const stride = Math.hypot(x - prev.x, y - prev.y);
+    expect(stride).toBeGreaterThan(1.6);
+    expect(stride).toBeLessThan(2);
+    if (y > 65 && y < 130) expect(x < 35 || x > 353).toBe(true);
   }
 });

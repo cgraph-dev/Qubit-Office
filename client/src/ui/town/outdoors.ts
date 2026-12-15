@@ -11,7 +11,7 @@ import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
-import { parkLife } from './greenway';
+import { parkLife, parkRunners } from './greenway';
 import { ghostOffset } from './effects';
 
 // One transparent scenery layer per site, kept separate from animated tree
@@ -793,6 +793,7 @@ export function outdoorsScene(
     } else {
       for (const x of [14, 74, 144, 164, 212, 358, 376]) prop('tree', x, 45);
       parkLife(c, t);
+      parkRunners(c, t, size);
       for (let i = 0; i < 8; i++) {
         const x = 225 + i * 16,
           y = 78 + Math.sin(i + t * 2) * 4;

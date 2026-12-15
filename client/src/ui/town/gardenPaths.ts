@@ -37,3 +37,29 @@ export function parkBenchPath(dest: number, elapsed: number) {
     : (dest < 192) === (elapsed < 3) ? 'left' : 'right';
   return { x, y, dir };
 }
+
+// Use the same centreline for the gravel trail and the runners. The short
+// segments approximate the bends, with distance measured along each segment.
+const circuit = [
+  [80, 50], [268, 50], [312, 53], [351, 60], [365, 78], [368, 99],
+  [365, 121], [357, 137], [342, 146], [322, 149], [45, 149],
+  [31, 147], [22, 140], [16, 128], [14, 112], [18, 85], [31, 66], [51, 54],
+];
+export const runningTrail = 'M' + circuit.map(([x, y]) => x + ' ' + y).join('L') + 'Z';
+let lap = 0;
+const legs = circuit.map(([x, y], i) => {
+  const [u, v] = circuit[(i + 1) % circuit.length];
+  const length = Math.hypot(u - x, v - y);
+  const start = lap;
+  lap += length;
+  const dir: Dir = Math.abs(u - x) > Math.abs(v - y)
+    ? u > x ? 'right' : 'left'
+    : v > y ? 'down' : 'up';
+  return { x, y, dx: (u - x) / length, dy: (v - y) / length, start, end: lap, dir };
+});
+
+export function joggerAt(seconds: number, phase: number) {
+  const d = ((seconds / 15 + phase) % 1) * lap;
+  const leg = legs.find(segment => d < segment.end)!;
+  return { x: leg.x + leg.dx * (d - leg.start), y: leg.y + leg.dy * (d - leg.start), dir: leg.dir };
+}

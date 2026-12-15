@@ -1,4 +1,4 @@
-import { gardenSeats } from './gardenPaths';
+import { gardenSeats, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
 type C = CanvasRenderingContext2D;
@@ -284,8 +284,7 @@ export function parkGround(c: C) {
   c.save();
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  const trails =
-    'M190 224V149H45Q14 149 14 112Q14 50 80 50H268Q368 50 368 99Q368 149 322 149H190 M190 149V50 M288 149V112';
+  const trails = runningTrail + ' M190 224V50 M288 149V112';
   for (const [w, color] of [
     [23, '#497241'],
     [20, '#b98754'],

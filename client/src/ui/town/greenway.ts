@@ -1,3 +1,5 @@
+import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
+import { joggerAt } from './gardenPaths';
 import { bed, turf, tools } from './horticulture';
 type C = CanvasRenderingContext2D;
 
@@ -67,6 +69,7 @@ export function promenadeGround(c: C) {
 }
 
 export function parkLife(c: C, t: number) {
+  fairground(c, t);
   const { box, oval } = tools(c);
   // Keep the jets west of the bridge and leave the duck run clear.
   oval(58,94,15,5,'#216880');
@@ -108,5 +111,75 @@ export function parkLife(c: C, t: number) {
     box(x, y, 4, 2, '#fff1aa');
     box(x + 3, y - 6, 1, 6, '#fff1aa');
     box(x + 3, y - 6, 3, 2, '#fff1aa');
+  }
+}
+
+// Cabins hang vertically from pivots on the rotating rim.
+function fairground(c: C, t: number) {
+  const { box, oval, stroke } = tools(c);
+  const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
+  c.save();
+  c.translate(226, 85);
+  oval(0, 27, 21, 4, '#24334d66');
+  for (const [width, color] of [[5, ink], [3, '#e45949'], [1, cream]] as const)
+    stroke('M-14 27L0 0L14 27', width, color);
+  for (const radius of [18, 9]) {
+    c.beginPath();
+    c.arc(0, 0, radius, 0, Math.PI * 2);
+    c.lineWidth = 3;
+    c.strokeStyle = ink;
+    c.stroke();
+    c.lineWidth = 1;
+    c.strokeStyle = brass;
+    c.stroke();
+  }
+  for (let i = 0; i < 8; i++) {
+    const angle = t * 0.58 + i * Math.PI / 4;
+    const x = Math.round(Math.cos(angle) * 18), y = Math.round(Math.sin(angle) * 18);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(x, y);
+    c.strokeStyle = cream;
+    c.stroke();
+    box(x - 4, y - 1, 8, 8, ink);
+    box(x - 3, y, 6, 3, '#93e9e9');
+    box(x - 3, y + 3, 6, 3, ['#f05252', brass, '#41bfa4', '#f282aa'][i % 4]);
+    box(x - 2, y + 3, 3, 1, cream);
+  }
+  oval(0, 0, 5, 5, ink);
+  oval(0, 0, 4, 4, brass);
+  oval(0, 0, 2, 2, '#c84442');
+  c.restore();
+
+  // Two swings share a timber frame. Shorten the projected chains at the apex.
+  for (const x of [332, 355]) {
+    box(x, 78, 3, 35, ink);
+    box(x, 78, 1, 34, brass);
+  }
+  box(330, 77, 29, 4, ink);
+  box(331, 77, 27, 2, '#ed6450');
+  for (const x of [339, 349]) {
+    const a = Math.sin(t * 2.4 + x) * 0.7;
+    const y = 81 + Math.cos(a) * 25 + Math.sin(a) * 10;
+    oval(x, 111 + Math.sin(a) * 6, 5, 2, '#27364f55');
+    for (const side of [-3, 3]) box(x + side, 81, 1, y - 81, ink);
+    box(x - 4, y, 9, 3, ink);
+    box(x - 4, y, 9, 2, brass);
+  }
+}
+
+export function parkRunners(c: C, t: number, size?: readonly [number, number]) {
+  for (const [seed, phase] of [[614, 0], [712, 0.07], [198, 0.53]]) {
+    const { x, y, dir } = joggerAt(t, phase);
+    const sprite = characterSprite({
+      appearance: appearanceFromSeed(seed), dir, pose: 'run', held: 'none', seated: false,
+      frame: Math.floor((t + phase) * 1000 / poseFrameDuration('run')),
+    });
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    if (size) c.scale(size[0], size[1]);
+    tools(c).oval(0, 0, 7, 2, '#2223414d');
+    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    c.restore();
   }
 }
