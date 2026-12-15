@@ -1,3 +1,4 @@
+import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
 import { matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
@@ -405,7 +406,7 @@ export function sports(
     rect(c, shot.bx - 4, shot.by, 9, 1, ink);
     rect(c, shot.bx, shot.by - 4, 1, 9, ink);
     rimResponse(c, 29, shot.t - 2.8, shot.scored);
-    impact(c, shot.rim, 29, shot.t - 2.8, shot.scored ? .75 : .36);
+    cityEffect(c, 'ball.rim', shot.rim, 29, shot.t - 2.8, shot.scored ? .75 : .36);
     hoop(c, 1, false);
     return;
   }
@@ -548,5 +549,6 @@ export function sports(
   c.restore();
   hoop(c, 1, football);
   if (!football) rimResponse(c, match.rimY, match.t - 3.45, match.scored);
-  impact(c, match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
+  if (football) impact(c, match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
+  else cityEffect(c, 'ball.rim', match.rimX, match.rimY, match.t - 3.45, match.scored ? 0.75 : 0.36);
 }

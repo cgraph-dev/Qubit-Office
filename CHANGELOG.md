@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As visitas ganharam gestos de entrega, dança, salto, cumprimento e carinho nos coelhos. O vapor acompanha as xícaras, e os efeitos de água, cesta e aparição seguem o momento do contato.
 - Os barcos fazem curvas com rastros de espuma, as gaivotas alternam voo e planeio e as boias acompanham as ondas. Os trens mostram as janelas nas duas direções e o veículo em exposição gira na plataforma.
 - Ao reconectar, a cidade aguarda a lista atual de sessões antes de mostrar visitantes e liberar o acompanhamento. Quem voltou ao trabalho durante a queda não reaparece na rua.
 - A piscina ganhou uma área maior, arquibancadas, blocos de partida e novas ondulações. A curva oeste, a faixa e as calçadas acompanham o novo limite.

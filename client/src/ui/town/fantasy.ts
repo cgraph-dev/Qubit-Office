@@ -1,3 +1,5 @@
+import { gesture } from './gestures';
+import { cityEffect } from './cityEffect';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import type { Trail } from './fantasyRoute';
@@ -143,7 +145,11 @@ export function paintTrail(
           r(u, 88, 2, 3, gold);
         }
         for (const v of [100, 123]) r(192 + d * (11 + gate * 21) - 10, v, 21, 3, stone);
-        if (gate) ghost(192 + d * (36 + 32 * gate), 119 - gate * 36);
+        if (gate) {
+          const gx = 192 + d * (36 + 32 * gate), gy = 119 - gate * 36;
+          cityEffect(c, 'ghost.appear', gx, gy, (p - .404) * 8 / 3, .45, !t);
+          ghost(gx, gy);
+        }
       }
       for (let i = 0; i < 14; i++) {
         const u = i * 29, height = 5 + 13 * Math.min(1, Math.max(0, (x - u) / 24));
@@ -329,6 +335,8 @@ export function paintTrail(
   }
   function visitor(a: AgentInfo | undefined, i: number, u: number, v: number) {
     if (!a) return;
+    const stride = room === 'library' && u > 166 && walking
+      ? gesture('climb', 'up', ((u - 166) / 46) % 1) : undefined;
     if (room === 'library' && u > 166) {
       const climb = (u - 166) / 206;
       u = Math.round(166 + 102 * climb);
@@ -344,8 +352,9 @@ export function paintTrail(
       pose,
       dir: room === 'library' && u > 166 ? 'up' : 'right',
       held: pose === 'read' ? 'book' : 'none',
-      frame: Math.floor((1000 * t) / poseFrameDuration(pose)),
+      frame: stride?.frame ?? Math.floor((1000 * t) / poseFrameDuration(pose)),
     });
+    v -= stride?.lift ?? 0;
     mark(i, u, v - 28);
     c.drawImage(s.canvas, u - s.ax, v - s.ay);
   }

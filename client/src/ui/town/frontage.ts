@@ -7,7 +7,7 @@ import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { lanterns, roofLife } from './regional';
 import { meteor } from './incidents';
 import { streetLife } from './streetLife';
-import { gateway } from './clips';
+import { cityEffect } from './cityEffect';
 import { building, entranceScale, type Sign } from './architecture';
 import { facade } from './facades';
 
@@ -185,7 +185,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
       }
       if (cavern) {
-        gateway(c, t, h);
+        cityEffect(c, 'portal.open', 0, 0, t, h / 74);
         for (let j = 0; j < 12; j++) {
           const u = (t * 0.3 + j / 12) % 1;
           c.globalAlpha = Math.sin(Math.PI * u);

@@ -1,3 +1,4 @@
+import { cityEffect } from './cityEffect';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
 import {
@@ -187,6 +188,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
       r(cupX - 3, cupY - 4, 7, 6, cream);
       r(cupX - 2, cupY - 4, 5, 2, '#824527');
       r(cupX - side * 5 - 1, cupY - 3, 3, 4, brass);
+      cityEffect(c, 'cup.steam', cupX, cupY - 5, time % 1.4, 1, !time);
       if (reach === 1) {
         r(191, cupY - 14, 2, 5, brass);
         r(191 + side * 6, cupY - 11, 3, 3, cream);

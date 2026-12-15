@@ -1,3 +1,4 @@
+import { cityEffect } from './cityEffect';
 import type { Cue } from './repertoire';
 
 // Props live only for this visit. A council plan uses its own table route.
@@ -57,7 +58,7 @@ export function exchangeAt(p: number) {
     lift: ease(p / 0.12) - ease((p - 0.88) / 0.12),
   };
 }
-export function drawTransfer(c: CanvasRenderingContext2D, item: Item, p: number) {
+export function drawTransfer(c: CanvasRenderingContext2D, item: Item, p: number, still = false) {
   const { x, y, lift, passed } = exchangeAt(p);
   const ink = '#241936',
     paper = '#fff4d8',
@@ -168,8 +169,7 @@ export function drawTransfer(c: CanvasRenderingContext2D, item: Item, p: number)
         r(-3, -3, 3, 2, jade);
         r(2, -4, 3, 3, gold);
       }
-      for (let j = 0; j < 2; j++)
-        r(-3 + 5 * j + Math.sin(17 * p + j), -6 - ((p * 9 + j * 2) % 4), 2, 3, '#fff9ecbd');
+      cityEffect(c, 'cup.steam', 0, -4, (p * 5) % 1.4, 1, still);
       break;
     case 'cookies':
       box(-8, 0, 16, 4, paper);

@@ -1,3 +1,5 @@
+import { gesture } from './gestures';
+import { cityEffect } from './cityEffect';
 import { sportContact } from './sportContact';
 import { motorPool } from './motorPool';
 import { sideRoom } from './sideRoom';
@@ -92,11 +94,17 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.stroke();
   }
   const contact = sportContact(act, p);
-  function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none') {
+  function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none', motion?: ReturnType<typeof gesture>) {
     // A solo visitor can still face a local opponent and a courtside fan.
     // Only the real cast can be selected or attached to a speech bubble.
     const a = cast[i];
     if (!a && (!cast.length || !contact || i > 2)) return;
+    const ground = y;
+    if (motion) {
+      x += motion.step;
+      y -= motion.lift;
+      ({ pose, dir, held } = motion);
+    }
     if (a) mark?.(i, x, y - 28);
     const s = characterSprite({
       appearance: appearanceFromSeed(a?.seed ?? 8100 + i, {
@@ -107,9 +115,9 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       pose,
       dir,
       held,
-      frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
+      frame: motion?.frame ?? Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
-    r(x - 8, y - 2, 16, 4, '#1b183c55');
+    r(x - 8, ground - 2, 16, 4, '#1b183c55');
     c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
   }
   function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {
@@ -495,7 +503,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       disc(x, y - (active ? p * 7 : 0), 4, j % 3 ? pink : gold);
     }
     if (id === 'zoo')
-      for (const x of [135, 231]) {
+      for (const x of [135, 249]) {
+        if (active && act === 'feed' && (x === 135 || cast[1])) continue;
         const y = 94 - Math.abs(Math.sin(t * 3 + x)) * 8;
         disc(x, y, 7, cream);
         for (const d of [-4, 3]) {
@@ -796,13 +805,13 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   if (cast.length) renderAction();
   c.restore();
   function renderAction() {
-    if (id === 'alley' && act === 'dance') {
+    if ((id === 'alley' || id === 'borough') && act === 'dance') {
       cast.slice(0, 6).forEach((_, i) => {
         const beat = still ? 0 : time * Math.PI * 4 + i * .65;
         const x = 192 + (i % 3 - (Math.min(3, cast.length)-1)/2) * 43;
         const y = 142 + Math.floor(i/3)*40;
-        person(i, x + Math.sin(beat/2)*6, y - 5*Math.max(0,Math.sin(beat)),
-          Math.cos(beat) > 0 ? 'cheer' : 'stretch', Math.sin(beat/4) > .65 ? 'right' : 'down');
+        person(i, x, y, 'stand', 'down', 'none',
+          gesture('dance', Math.sin(beat/4) > .65 ? 'right' : 'down', (beat / (4*Math.PI)) % 1));
       });
       return;
     }
@@ -918,6 +927,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         if (contact?.index === j) {
           const wallX = j ? 13 : 367;
           line(x, y - 6, wallX, y, '#ffc594', 3);
+          cityEffect(c, 'water.splash', wallX, y, contact.age, 1, still);
           for (let k = 0; k < 6; k++) {
             const u = contact.age * 2;
             if (u < 1) disc(wallX + (j ? 1 : -1) * u * (4 + 3 * k),
@@ -932,11 +942,40 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     if (transfer) {
       const tick = still ? .5 : p;
       const move = exchangeAt(tick);
-      person(0, move.left, y, move.walking ? 'walk' : move.passed ? 'talk' : 'use',
-        move.walking && move.passed ? 'left' : 'right');
-      person(1, move.right, y, move.walking ? 'walk' : move.passed ? 'use' : 'talk',
-        'left');
-      drawTransfer(c, transfer, tick);
+      person(0, move.left, y, 'walk', 'right', 'none',
+        move.walking ? undefined : gesture('pass', 'right', tick));
+      person(1, move.right, y, 'walk', 'left', 'none',
+        move.walking ? undefined : gesture('catch', 'left', tick));
+      drawTransfer(c, transfer, tick, still);
+      return;
+    }
+    if (active && (act === 'exercise' || act === 'drill')) {
+      for (let i = 0; i < 2; i++) person(i, i ? 216 : 168, y, 'stand', 'down', 'none',
+        gesture('jump', 'down', still ? 0 : (p * 5 + i * .12) % 1));
+      return;
+    }
+    if (active && act === 'feed') {
+      for (let i = 0; i < Math.min(cast.length, 2); i++) {
+        const d = i ? -1 : 1, dir = i ? 'left' : 'right';
+        const u = i ? 216 : 168;
+        const approach = Math.min(1, p * 4, (1-p)*4);
+        const bx = u + d * (-33 + 45 * approach);
+        const by = 94 + (y - 98) * approach - Math.round(Math.abs(Math.sin(approach * Math.PI * 3)) * 6);
+        disc(bx, by, 6, cream);
+        for (const dx of [-3, 2]) {
+          r(bx + dx, by - 12, 3, 8, cream);
+          r(bx + dx + 1, by - 11, 1, 5, pink);
+        }
+        r(bx - 3*d, by - 2, 2, 2, ink);
+        if (p < .55) r(bx - d * 6, by + 1, 4, 2, '#ff8b38');
+        person(i, u, y, 'stand', dir, 'none', gesture('pat', dir, p));
+      }
+      return;
+    }
+    if (active && !pair && is('talk','meet','huddle','teach') && cast.length > 1 && p < .48) {
+      person(0, x, y, 'talk', 'right', 'none', gesture('point','right', Math.min(1,p/.36)));
+      person(1, 384-x, y, 'talk', 'left', 'none', p < .16
+        ? gesture('turn','right',p/.16) : gesture('waveBack','left',(p-.16)/.32));
       return;
     }
     if (active && watch && act !== 'watch') for (const u of [168, 216]) prop('armchair', u, 154);
@@ -947,6 +986,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       walking ? 'walk' : active ? (escape ? 'run' : pose) : 'stand',
       walking ? (p ? 'down' : 'up') : pair || fish || book ? 'up' : escape ? 'left' : 'right',
       active ? holder : 'none',
+      walking && carry && !p ? gesture('carry', 'up', (approach * 2) % 1) : undefined,
     );
     person(
       1,
@@ -992,9 +1032,9 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           r(x - 2, 24, 4, 7, cream);
           r(x - 2, 33, 4, 2, cream);
         }
-    } else if (carry || is('honor', 'vote', 'stamp', 'feed')) {
+    } else if (carry || is('honor', 'vote', 'stamp')) {
       const a = Math.min(1, p * 1.6);
-      box(171 + 34 * a, 131 - 10 * Math.sin(a * Math.PI), 10, 9, act === 'feed' ? '#ff8b38' : gold);
+      box(171 + 34 * a, 131 - 10 * Math.sin(a * Math.PI), 10, 9, gold);
     } else if (is('cook', 'brew', 'wash', 'fix', 'test', 'grow', 'light')) {
       for (let i = 0; i < 8; i++) {
         const f = (i * 0.125 + p * 3) % 1;
