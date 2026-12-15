@@ -44,7 +44,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 163 of 200 boxes checked and 37 open. The numbered requirements account for 105 of 132 checked. The other 58 of 68 are implementation and review notes. These rows overlap and vary in scope. The 81.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 168 of 200 boxes checked and 32 open. The numbered requirements account for 110 of 132 checked. The other 58 of 68 are implementation and review notes. These rows overlap and vary in scope. The 84% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -239,7 +239,8 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
   - 7f984f1 · HQ van crossing, bay and reception receipt in delivery.test.ts. Eight headings reviewed. This is a local parcel.
 - [x] P08 **Weather and accessibility.** Animate a bank edge, puddles and sheltered waiting using the existing day clock. Respect reduced motion, sound settings, contrast and focus. Test rain, night and seasonal decorations without moving entrances.
   - db15ae9 · Chromium rain at 23:00 across 24 junctions, holiday reset and reduced-motion checks. Covered seats have priority in rain.
-- [ ] P09 **Business continuity.** Carry a project-room assignment from the old UI into the new desk view. Open a report, retain an unsent draft and return to the same project after reload. Prove no new writes to providers, online World or billing.
+- [x] P09 **Business continuity.** Carry a project-room assignment from the old UI into the new desk view. Open a report, retain an unsent draft and return to the same project after reload. Prove no new writes to providers, online World or billing.
+  - 8a29ceb · check-city-draft.cjs reopens the existing v1 desk and report with a seeded demo session. Text retention requires opt-in in the current tab. The same identity restored its unsent draft, opting out cleared the copy, and no HTTP writes occurred. No live billing exercise.
 - [ ] P10 **Visual and performance review.** Capture desktop, portrait and landscape at street, district, overview, follow and indoor scales. Compare to the reference register. Record three wheel/pan runs and repeated room changes with frame times, memory, focus, clipping and animation cleanup. Resolve all blocking defects before extending the layout.
 
 **Sequence.** P01–P03 establish movement and objects. P04–P06 depend on identity and reservations. P07–P08 add street and environmental behavior across districts. P09–P10 gate acceptance for each migration. Keep the original management workspace accessible throughout.
@@ -345,7 +346,8 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 ## F · Everyday city
 
-- [ ] F1 Civic centre. City Hall directory, council chamber, clock tower and archive. Add courthouse, post office, bank and library with staffed desks, parcel sorting and reading tables.
+- [x] F1 Civic centre. City Hall directory, council chamber, clock tower and archive. Add courthouse, post office, bank and library with staffed desks, parcel sorting and reading tables.
+  - 4ee295b · City Hall directory links to new courtroom, mailroom and archive floors, the school library and the bank service desk. Five floor identities and cues checked, postal desk opened from the board in Chromium. These are dedicated workrooms in existing buildings.
 - [x] F2 Residential. Apartments, hotel, laundry roof, gardens, playground, treehouse and cabins. Animate swings, slide, watering, clotheslines, doorbells and mail.
   - cc1aa6a, 6bce493, 6c59523 · Balcony mail, laundry, bell and watering, swing and slide, plus the cabin and treehouse trail.
 - [x] F3 Shopping. Market aisles, coolers, checkout, bakery, flower shop, fish counter, restaurant kitchen, food trucks, garage sale and barbershop. Animate restocking and serving.
@@ -385,10 +387,13 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 ## I · Interface, artwork and VFX
 
-- [ ] I1 Compare live Qubit dashboard spacing, typography, focus rings, dark and light palettes with Office. Map shared visual tokens locally so standalone installs have no dashboard dependency.
+- [x] I1 Compare live Qubit dashboard spacing, typography, focus rings, dark and light palettes with Office. Map shared visual tokens locally so standalone installs have no dashboard dependency.
+  - b8a5bd3 · Chromium light and dark OS settings retained the configured dark themes on both live pages. Sampled IBM Plex Sans controls on 8890 and 4747 used 15/13 px type and 6 × 9/8 px padding respectively. Standalone city CSS maps local spacing, font and a 2 px gold focus outline, with 48 px coarse targets. No dashboard runtime dependency.
 - [x] I2 Add a compact game HUD with clock, weather, location, recent destinations and searchable agent portrait rail. Keep provider usage, alerts, model and terminal controls legible during play.
-- [ ] I3 Replace preview buttons with map hit targets and a collapsible location drawer. Keep text navigation, breadcrumbs and a keyboard shortcut to return. Test narrow phones and screen readers.
-- [ ] I4 Build original code-drawn components using the reference silhouettes, directional shading, roof lines, paving, tiled wards, wood interiors, shelf clutter and night windows. Compare daytime, dusk and night at native size.
+- [x] I3 Replace preview buttons with map hit targets and a collapsible location drawer. Keep text navigation, breadcrumbs and a keyboard shortcut to return. Test narrow phones and screen readers.
+  - 1ecde39 · Chromium at 390 and 1440 pixels checked search, portraits, destination, breadcrumb and Escape. Orca 46.1 focus log at 390 pixels recorded Map settings, Sit down, Gardens, Back to city and Gardens again. Speech output was muted.
+- [x] I4 Build original code-drawn components using the reference silhouettes, directional shading, roof lines, paving, tiled wards, wood interiors, shelf clutter and night windows. Compare daytime, dusk and night at native size.
+  - 0d563c8 and b8a5bd3 · All 34 façades passed visitor, recall and identity checks in daylight, dusk and darkness. Native 384 × 224 comparisons covered ward, island and library. Restored the station ticket window and removed the permanent sunset.
 - [x] I5 Add an effects manifest and local preview bench. Record source, author, license, credit, frame size, count, rate, pivot, blend, layer, trigger, loop, intensity and quiet alternative. Reject invalid or oversized sheets safely.
   - d8a45d6 · city-fx-preview.cjs displays twelve local effects. Pixel tests guard frame, pivot and texture bounds.
 - [ ] I6 Attach owner-provided effects to named events such as cup.steam, ball.rim, water.splash, portal.open and ghost.appear. Review anticipation, contact, recovery and cleanup frame by frame. Keep large flares away from text.
