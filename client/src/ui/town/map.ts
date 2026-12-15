@@ -57,7 +57,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
+import { busSeats, lines, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, connectRide, onward, railFor, ridingPose } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -1434,7 +1434,17 @@ export function cityMap(
     const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
       seconds => rides.forecast(clock + seconds));
-    if (draw) terrain(c, clock);
+    const manifests = new Map<number, { mask: number; count: number }>();
+    if (draw) {
+      for (const trip of rides.passengers.values()) {
+        if (!railFor(trip) || journeyPhase(trip, clock) !== 'riding') continue;
+        const riders = manifests.get(trip.line) ?? { mask: 0, count: 0 };
+        riders.mask |= 1 << (trip.seat ?? 0);
+        riders.count++;
+        manifests.set(trip.line, riders);
+      }
+      terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
+    }
     if (draw && !classic) dispatch(c, clock, false, incident);
     // Mark only the actual route returned by the pedestrian network.
     if (draw && me.route.length && !quiet.checked) {
@@ -1583,17 +1593,19 @@ export function cityMap(
         p.dir = step.dir;
         p.doorAlpha = step.alpha;
       } else if (phase === 'riding') {
-        const vehicle = vehicleAt(j.line, clock, j.vehicle!);
+        const vehicle = ridingPose(j, clock);
         p.x = vehicle.x;
         p.y = vehicle.y;
       } else if (phase === 'arrived') {
         [p.x, p.y] = platform(j, true);
-        const [tx, ty] = lots[j.destination];
-        const path = connectedWalk(directions, p.x, p.y, tx, ty);
-        p.route = path ?? [];
-        p.destination = path ? j.destination : '';
-        if (!path) p.pause = clock + 1;
-        rides.passengers.delete(id);
+        const leg = onward(j, lots, directions);
+        p.route = leg.route;
+        p.destination = leg.destination;
+        if (leg.next) rides.passengers.set(id, leg.next);
+        else {
+          if (!leg.destination) p.pause = clock + 1;
+          rides.passengers.delete(id);
+        }
       }
     }
     const dialogue = conversations(
@@ -1931,12 +1943,13 @@ export function cityMap(
       if (clock < p.leaveAt && !quiet.checked && !p.route.length) continue;
       const trip = rides.passengers.get(id);
       const phase = trip && journeyPhase(trip, clock);
-      const mode = trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
+      const rail = trip && railFor(trip);
+      const mode = rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
       if (phase === 'riding') {
         if (!draw) continue;
         foreground(p.y);
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
-        if (trip?.service !== 'bus' || follow.value === id) {
+        if ((!rail && trip?.service !== 'bus') || follow.value === id) {
           caption(idle.get(id)!.name + ' · ' + mode, p.x, p.y, true);
         }
         continue;
@@ -2075,7 +2088,10 @@ export function cityMap(
         } else if (!classic && index >= 0 && p.visits % 3 === 2) {
           const service = services[((p.seed >>> 0) + p.rides) % services.length];
           const ride = reachableRide(p.x, p.y, service, p.seed + p.rides++, lots, directions);
-          if (ride) rides.passengers.set(id, ride.plan);
+          if (ride) {
+            const plan = Math.floor((p.rides - 1) / services.length) % 2 === 0 ? connectRide(ride.plan, p.seed + p.visits, lots, directions) : ride.plan;
+            rides.passengers.set(id, plan);
+          }
           p.route = ride?.route ?? [];
           p.destination = '';
           p.visits++;
@@ -2305,6 +2321,17 @@ export function cityMap(
       if (!bus?.countOnboard) continue;
       const stop = namesBySite.get(bus.stop) ?? bus.stop;
       caption(`B${bus.line + 1} → ${stop}  ${bus.countOnboard}/${busSeats}`, x, y, false);
+    }
+    if (scale >= 1.4) {
+      for (const trip of rides.passengers.values()) {
+        const riders = manifests.get(trip.line);
+        if (!riders) continue;
+        manifests.delete(trip.line);
+        const { count } = riders;
+        const pos = ridingPose(trip, clock);
+        const stop = railFor(trip).stops[1][2];
+        caption(`${railFor(trip).code} → ${namesBySite.get(stop) ?? stop}  ${count}/${busSeats}`, pos.x, pos.y, false);
+      }
     }
     // Names sit above foreground props and stack when walkers meet at a doorway.
     c.save();

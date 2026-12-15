@@ -5,6 +5,7 @@ import { zooAnnex } from './zoo';
 import { eastLots } from './eastLots';
 import { groundTiles } from './groundTiles';
 import { serviceLots } from './serviceDoors';
+import { trainAt, railLines } from './railSchedule';
 import { railCar } from './rollingStock';
 import { frontageStop, zooTour } from './excursions';
 import { courtyards, birdSeats } from './courtyards';
@@ -194,7 +195,9 @@ street(480, 120, 572, 120, 640, 120, 684, 120, 684, 156, 712, 156, 712, 272);
 street(556, 108, 556, 120);
 street(640, 112, 640, 120);
 street(712, 156, 864, 156, 888, 180, 1024, 180);
-street(256, 252, 256, 276);
+street(256, 252, 256, 276, 256, 292);
+street(824, 116, 756, 116, 756, 156);
+street(940, 156, 940, 180);
 // A continuous perimeter walk leaves the fountain and four garden beds clear.
 street(532, 260, 532, 304, 480, 304, 480, 420, 600, 420, 600, 316, 580, 316, 580, 304, 532, 304);
 street(540, 420, 532, 420, 532, 444);
@@ -375,6 +378,7 @@ function connect() {
   const path: number[] = [];
   for (const [x, y] of [
     ...Object.values(doors),
+    ...railLines.flatMap(line => line.stops.map(([x, y]) => [x, y])),
     ...benches.filter(([, y]) => y >= 0).map(([x, y]) => [x / 2, y / 2]),
   ]) {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
@@ -503,7 +507,7 @@ export function harbor() {
   let previous = '',
     cached = '';
   coastView.addEventListener('contextrestored', () => { cached = ''; });
-  const ground = (c: CanvasRenderingContext2D, t: number) => {
+  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = []) => {
     c.save();
     c.imageSmoothingEnabled = c.getTransform().a < 1.5;
     c.save();
@@ -573,17 +577,37 @@ export function harbor() {
       }
     for (const [i, path] of paths.entries()) {
       if (i < fleetSizes.length) continue;
+      const line = i - fleetSizes.length;
+      const train = trainAt(line, t);
+      const rail = railLines[line];
       c.save();
+      for (const [x, y] of rail.stops) {
+        const edge = rail.y + Math.sign(y - rail.y) * 7;
+        c.fillStyle = '#28354b';
+        c.fillRect(x - 21, Math.min(edge, y), 42, Math.abs(edge-y));
+        c.fillStyle = '#b6b0a7';
+        c.fillRect(x - 20, Math.min(edge, y)+1, 40, Math.abs(edge-y)-2);
+        c.fillStyle = '#ffd45e';
+        for (let k=-19; k<20; k+=5) c.fillRect(x+k, edge + Math.sign(y-rail.y)*2, 4, 1);
+        // Keep signs in the platform band, clear of benches and the helipad.
+        const signY = Math.min(edge, y) - (line === 1 && y < edge ? 6 : 0);
+        c.fillStyle = '#1a3959';
+        c.fillRect(x-20, signY, 12, 7);
+        c.fillStyle = '#fdedbe';
+        c.font = 'bold 6px monospace';
+        c.textAlign = 'center';
+        c.fillText(rail.code,x-14,signY+5.5);
+      }
       c.beginPath();
       const [ax, ay] = portals[(i - fleetSizes.length) * 2],
         [bx, by] = portals[(i - fleetSizes.length) * 2 + 1];
       if (ay === by) c.rect(ax, ay - 18, bx - ax, 36);
       else c.rect(ax, by, bx - ax + 18, ay - by + 18);
       c.clip();
-      for (let j = 0; j < 5; j++) {
-        const u = Math.floor((t * 42 + i * 200) % (path.length + 320)) - j * 34;
+      for (let j = 0; j < (line === 0 ? 2 : 5); j++) {
+        const u = train.index - j * 34;
         if (!path[u]) continue;
-        railCar(c, path, u, j, ay === by);
+        railCar(c, path, u, j, ay === by, train.stopped, j === 0 ? passengers[line] : 0);
       }
       c.restore();
     }

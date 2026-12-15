@@ -17,6 +17,8 @@ export function railCar(
   u: number,
   car: number,
   express: boolean,
+  stopped = false,
+  seats = 0,
 ) {
   const [a, b] = couplers(path, u);
   const dx = (b.x - a.x) / 34,
@@ -53,7 +55,19 @@ export function railCar(
     side(x + 0.4, x + 3.6, 5.6, 8.2, car % 2 ? '#8bbed7' : '#9ed0df');
     side(x + 1, x + 1.6, 5.7, 8.1, '#d7fafd');
   }
+  for (const [seat, x] of [-13, -8, -2, 3].entries()) {
+    if (!(seats & (1 << seat))) continue;
+    side(x, x+2, 5, 6, '#2d3450');
+    side(x, x+1.6, 6, 7.6, '#ffca95');
+    side(x, x+1.8, 7.6, 8.3, ink);
+  }
   for (const x of [-5, 7]) {
+    if (stopped) {
+      side(x - 1, x + 3, 1, 9, ink);
+      side(x, x + 2, 2, 8, '#ffc86c');
+      side(x - 1, x + 3, 8, 9, '#7effbb');
+      continue;
+    }
     side(x, x + 2, 1.5, 9.3, '#526686');
     side(x + 0.4, x + 1.6, 5, 8, '#ceeff6');
   }
@@ -69,7 +83,12 @@ export function railCar(
     roof(x, x + 6, -2.5, 1.8, '#e3edf6');
     for (let i = 1; i < 6; i += 1.4) roof(x + i, x + i + 0.5, -1.7, 1.3, '#869bb3');
   }
-  if (car === 0 || car === 4) {
+  if (!express && car === 0) {
+    // Folded roof collector on the short city tram.
+    face(ink, p(-3,0,10), p(2,0,13), p(-3,0,16), p(-1,0,16), p(4,0,13), p(-1,0,10));
+    face(ink, p(-6,-1,16), p(1,-1,16), p(1,1,16), p(-6,1,16));
+  }
+  if (car === 0 || car === (express ? 4 : 1)) {
     const d = car === 0 ? 1 : -1;
     roof(d * 12, d * 16, -4, 4, '#263957');
     roof(d * 13, d * 14, -3, 2, '#83bdde');

@@ -1,3 +1,4 @@
+import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
 import { east, quayStops, vehicleRoutes, west } from './geography';
 import { traceStreet } from './pavement';
@@ -9,8 +10,11 @@ export type Journey = {
   line: number;
   from: number;
   to: number;
-  service: Service;
+  service: Service | 'tram' | 'rail';
   destination: string;
+  // A connector uses the same passenger record as its feeder. The next
+  // vehicle is reserved only after the actual walk to its platform.
+  next?: Journey;
   departure?: number;
   arrival?: number;
   vehicle?: number;
@@ -111,7 +115,7 @@ function fromStop(line: number, from: number, service: Service, seed: number): J
   return { line, from, to, service, destination: lines[line].stops[to][2] };
 }
 export function platform(j: Journey, arrival = false) {
-  const [x, y] = lines[j.line].stops[arrival ? j.to : j.from];
+  const [x, y] = (lines[j.line] ?? railLines[j.line - lines.length]).stops[arrival ? j.to : j.from];
   return [2 * x, 2 * y] as const;
 }
 type Directions = (x: number, y: number, tx: number, ty: number) => number[];
@@ -143,7 +147,84 @@ export function reachableRide(
   return best;
 }
 
+export function railFor(j: Journey) {
+  return railLines[j.line - lines.length];
+}
+
+export function ridingPose(j: Journey, now: number) {
+  const rail = railFor(j);
+  if (!rail) return vehicleAt(j.line, now, j.vehicle!);
+  const { index } = trainAt(j.line - lines.length, now);
+  return { x: 2 * (rail.origin + index), y: 2 * rail.y, angle: 0 };
+}
+
+// Select an interchange on the actual first line. Private rides and explicit
+// single rides keep their requested destination. A broken route falls back
+// to the original direct booking without reserving any additional vehicle.
+export function connectRide(first: Journey, seed: number,
+  lots: Record<string, readonly number[]>, find: Directions): Journey {
+  if (first.service !== 'bus' || first.line >= lines.length) return first;
+  const stops = lines[first.line].stops;
+  const origin = stops[first.from][2];
+  const options: Journey[] = [];
+  for (const [index, rail] of railLines.entries()) {
+    const to = stops.findIndex(s => s[2] === rail.stops[0][2]);
+    if (to < 0 || first.from === to) continue;
+    const next: Journey = { line: lines.length + index, from: 0, to: 1,
+      service: index === 0 ? 'tram' : 'rail', destination: rail.stops[1][2] };
+    if (next.destination !== origin) options.push({ ...first, to, destination: stops[to][2], next });
+  }
+  for (const [line, other] of lines.entries()) {
+    if (line === first.line) continue;
+    for (const [to, stop] of stops.entries()) {
+      if (to === first.from) continue;
+      const from = other.stops.findIndex(s => s[2] === stop[2]);
+      if (from < 0) continue;
+      const next = fromStop(line, from, 'bus', seed);
+      if (next.destination !== origin && !stops.some(s => s[2] === next.destination))
+        options.push({ ...first, to, destination: stop[2], next });
+    }
+  }
+  for (let i=0; i<options.length; i++) {
+    const candidate = options[((seed >>> 0) + i) % options.length];
+    const next = candidate.next!;
+    const door = lots[next.destination];
+    if (door && connectedWalk(find, ...platform(candidate, true), ...platform(next))
+      && connectedWalk(find, ...platform(next, true), door[0], door[1])) return candidate;
+  }
+  return first;
+}
+
+export function onward(j: Journey, lots: Record<string, readonly number[]>, find: Directions) {
+  const from = platform(j, true);
+  const next = j.next;
+  const final = next?.destination ?? j.destination;
+  const door = lots[final];
+  if (next && door) {
+    const route = connectedWalk(find, ...from, ...platform(next));
+    if (route && connectedWalk(find, ...platform(next, true), door[0], door[1]))
+      return { next, route, destination: '' };
+  }
+  const route = door && connectedWalk(find, ...from, door[0], door[1]);
+  return { next: undefined, route: route ?? [], destination: route ? final : '' };
+}
+
 export function reserveDeparture(j: Journey, now: number, others: Iterable<Journey>) {
+  const rail = railFor(j);
+  if (rail) {
+    const call = railCalls[j.line - lines.length];
+    const othersHere = [...others].filter(o => o !== j && o.line === j.line);
+    let slot = Math.ceil((now + 1.25 - call.departure) / rail.period);
+    for (;; slot++) {
+      const departure = call.departure + slot * rail.period;
+      const seats = new Set(othersHere.filter(o => o.departure === departure).map(o => o.seat));
+      let seat = 0;
+      while (seats.has(seat)) seat++;
+      if (seat >= busSeats) continue;
+      Object.assign(j, { vehicle: 0, seat, departure, arrival: call.arrival + slot * rail.period });
+      return;
+    }
+  }
   const { calls, interval, count, period } = timetable(j.line);
   const start = calls.find(c => c.stop === j.from)!.departure;
   const end = calls.find(c => c.stop === j.to)!.departure;
@@ -208,14 +289,14 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
   const t = Math.max(0, Math.min(1, (now - start) / stepTime));
   const eased = t * t * (3 - 2 * t);
   const street = exiting ? eased : 1 - eased;
-  const vehicle = vehicleAt(j.line, stop, j.vehicle!);
+  const vehicle = ridingPose(j, stop);
   const [px, py] = platform(j, exiting);
   const dx = px + (exiting ? 0 : j.boardOffset ?? 19) - vehicle.x;
   const dy = py - vehicle.y;
   // Approach the side facing the shelter, letting riders off at the rear.
   const cos = Math.cos(vehicle.angle), sin = Math.sin(vehicle.angle);
-  const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (j.service === 'bus' ? 11 : 9);
-  const along = j.service === 'bus' ? (exiting ? -14 : 14) : 0;
+  const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (railFor(j) ? 10 : j.service === 'bus' ? 11 : 9);
+  const along = railFor(j) ? (exiting ? -8 : 16) : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
   const doorX = along * cos - side * sin, doorY = along * sin + side * cos;
   const u = (dx - doorX) * (exiting ? 1 : -1);
   const v = (dy - doorY) * (exiting ? 1 : -1);

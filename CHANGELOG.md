@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Agentes em passeio fazem baldeações entre ônibus, bonde e trem. As composições param para embarque e mostram os lugares ocupados. Se a conexão fechar, os agentes procuram um caminho a pé.
 - Passageiros embarcam e desembarcam em sequência. Os abrigos têm dois lugares sentados e dois em pé, com fila para quem chega depois.
 - O carro em pane fica no acostamento durante o resgate, fora da curva do ônibus.
 - Ônibus urbanos compartilham quatro assentos, mostram passageiros nas janelas e indicam linha, próxima parada e lotação de perto.

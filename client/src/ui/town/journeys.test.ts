@@ -89,7 +89,7 @@ it('needs a connected walk at both ends of a ride and can choose another stop', 
 
 it('shares four bus seats, queues overflow and frees a recalled rider’s seat without mixing taxis', () => {
   const riders: Journey[] = [];
-  const book = (service: Journey['service']) => {
+  const book = (service: typeof services[number]) => {
     const j = planRide(120, 140, service, 12);
     reserveDeparture(j, 8, riders);
     riders.push(j);

@@ -208,7 +208,7 @@ export function roadTransit(
         let kind: Journey['service'] = 'bus';
         let seats = 0, countOnboard = 0;
         for (const j of passengers.values()) {
-          if (j.line === line && j.vehicle === vehicle && j.departure! - 1 <= t && t < j.arrival! + 1) {
+          if (j.service !== 'tram' && j.service !== 'rail' && j.line === line && j.vehicle === vehicle && j.departure! - 1 <= t && t < j.arrival! + 1) {
             const phase = journeyPhase(j, t);
             if (phase === 'arrived') continue;
             kind = j.service;

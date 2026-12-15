@@ -778,6 +778,8 @@ export const FR: Readonly<Record<string, string>> = {
   "Restaurante": "Restaurant",
   "Cinema": "Cinéma",
   "Marina": "Marina",
+  "Bonde": "Tramway",
+  "Trem": "Train",
   "Metrô": "Métro",
   "Cidade Qubit": "Ville Qubit",
   "Parque": "Parc",
