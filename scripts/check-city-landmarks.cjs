@@ -19,12 +19,20 @@ const path = require('node:path');
     await capture('overview');
     await map.locator('.town-tools button').filter({hasText:/^Street level$/i}).first().evaluate(el=>el.click());
     await p.keyboard.press('Tab');
-    for (const id of ['park','cave','castle','dungeon','hotel','tower','farm','zoo','airport','island','port','redstreet','garden','homes','forest','station']) {
+    for (const id of ['school','park','cave','castle','dungeon','hotel','tower','farm','zoo','airport','island','port','redstreet','garden','homes','forest','station','suburb']) {
       const door = map.locator('[data-place='+id+']').first();
       await door.focus();
       await capture(id);
       const box = await door.boundingBox(), view = await map.boundingBox();
       assert(box.x+box.width>view.x && box.x<view.x+view.width && box.y+box.height>view.y && box.y<view.y+view.height,id);
+      if (id === 'suburb') {
+        const x = view.x + view.width * .42, y = view.y + view.height * .25;
+        await p.mouse.move(x, y);
+        await p.mouse.down();
+        await p.mouse.move(x + view.width * .36, y + view.height * .58, {steps: 12});
+        await p.mouse.up();
+        await capture('ridge');
+      }
     }
     assert.deepEqual(errors,[]);
   } finally { await b.close(); }

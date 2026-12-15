@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: uma trilha entre plantações liga os dois lados da vila ao norte.
 - Cidade: cada local tem uma função e acesso a uma mesa de trabalho. Parques, praias e quadras usam salas de apoio nos prédios da cidade.
 - Cidade: jogadores e defensores mantêm espaço para saltar junto à linha de fundo, sem cortar a cabeça no mapa.
 - Cidade: passagem bidirecional entre a Caverna de cristal e a Masmorra, sem mover os agentes nem interromper as visitas.

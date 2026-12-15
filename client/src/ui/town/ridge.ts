@@ -33,6 +33,8 @@ export const ridgePaths = [
   [244, -24, 244, -36],
   [340, -96, 352, -84, 364, -60],
   [684, 0, 684, -96],
+  // A cross-lane between the village crop beds joins both sides of the ridge.
+  [444, -104, 468, -104, 468, -108, 524, -108, 524, -112, 536, -112],
   [536, -152, 536, -112, 560, -88, 612, -76, 684, -96],
 ];
 export const creekSeats = [[344, -216], [432, -232]] as const;

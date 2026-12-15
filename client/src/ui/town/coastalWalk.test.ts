@@ -61,3 +61,15 @@ it('routes harbor arrivals around the warehouse and crane rails', () => {
     expect(path[i] >= 56 && path[i] < 576 && path[i+1] >= 1320 && path[i+1] < 1480).toBe(false);
   }
 });
+
+it('crosses between the northern plots without walking over either terrace', () => {
+  for (const [a, b] of [[888, 1072], [1072, 888]]) {
+    const route = directions(a, a === 888 ? -208 : -224, b, b === 888 ? -208 : -224);
+    expect(route.slice(-2)).toEqual([b, b === 888 ? -208 : -224]);
+    const lane = [];
+    for (let i = 0; i < route.length; i += 2)
+      if (route[i] >= 944 && route[i] <= 1040) lane.push(route[i + 1]);
+    expect(lane).toHaveLength(13);
+    expect(new Set(lane)).toEqual(new Set([-216]));
+  }
+});

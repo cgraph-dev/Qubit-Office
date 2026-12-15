@@ -13,7 +13,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| M6 M7 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
+| M7 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
 
 ## Deferred review and business
 

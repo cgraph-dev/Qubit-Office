@@ -21,6 +21,39 @@ export const ridgeLand =
   'C2360 -132 2474 12 2410 106 Q2380 154 2448 244 C2482 332 2376 349 2394 427 ' +
   'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
 export const ridgeRiver = 'M426 -230 C380 -102 148 -175 90 -85 Q55 -52 69 5';
+// Channel irrigation and raised rows on the two terraces beside the farm lane.
+function ridgeCrops(c: CanvasRenderingContext2D) {
+  function block(x: number, y: number, w: number, h: number, color: string) {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  }
+  for (const y of [-138, -98]) {
+    block(466, y + 2, 55, 21, '#364d3977');
+    block(465, y, 55, 21, '#604035');
+    block(466, y + 1, 53, 18, '#b57846');
+    block(491, y + 1, 3, 18, '#356a7d');
+    block(492, y + 2, 1, 15, '#70c8bc');
+    for (const x of [467, 495]) {
+      const wheat = (x === 467) === (y === -138);
+      for (let row = 0; row < 3; row++) {
+        const v = y + 5 + row * 6;
+        block(x, v - 1, 23, 3, '#704132');
+        for (let i = 0; i < 5; i++) {
+          const u = x + 1 + i * 4.5;
+          block(u, v - 2, 3, 3, wheat ? '#b65330' : '#294f37');
+          block(u + 1, v - 4, 1, 4, wheat ? '#ffca54' : '#82bf40');
+          block(u, v - 3, 1, 2, wheat ? '#fff29b' : '#b4dc51');
+          block(u + 2, v - 2, 1, 2, wheat ? '#f49a37' : '#58a73c');
+        }
+      }
+      for (const u of [x - 2, x + 22]) {
+        block(u, y + 16, 3, 6, '#593932');
+        block(u, y + 16, 3, 2, '#f4c283');
+      }
+    }
+  }
+}
+
 export function headlands() {
   const tile = document.createElement('canvas');
   tile.width = cityWidth + 2 * margin.side;
@@ -138,6 +171,7 @@ export function headlands() {
       c.fillRect(u,y-4,2,2);
     }
   }
+  ridgeCrops(c);
   const peaks: [number, number, number][] = [
     [1030, -104, 1.24],
     [1342, -92, 1.16],
@@ -175,6 +209,7 @@ export function headlands() {
       c.lineWidth = 27;
       if (c.isPointInStroke(trail, px, py)) continue;
       if (attractions.some(([x,y,w,h])=>a>x-4 && a<x+w+4 && b>y && b<y+h+8)) continue;
+      if (a > 456 && a < 530 && b > -146 && b < -65) continue;
       if (Math.hypot(a - 536, b + 174) < 23) continue;
       if (a < 450 && a > 188 && b > -80 && b < 0 &&
           borders.some(([x, y, w]) => b > y - 10 && b < y + 22 && a > x - 10 && a < x + w * .55 + 10))
