@@ -1,3 +1,4 @@
+import { prisonWindows } from './prisonWindows';
 import type { SeasonalTheme } from '../../world/api';
 import { holiday } from './holiday';
 import { lettering } from './signage';
@@ -109,6 +110,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       roofLife(c, id, w, h, t);
+      if (id === 'prison') prisonWindows(c, w, h, t);
       streetLife(c, id, t, w, h, fireLift);
       if (lamp) {
         c.save();

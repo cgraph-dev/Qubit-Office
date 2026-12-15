@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As falas agora saem das janelas da prisão. A praia fica livre da imagem sobreposta.
 - Reservas mantêm a partida de vôlei durante os mergulhos. A roda-gigante e os balanços ficam na extensão norte do parque.
 - O Clube Neon mantém o endereço do beco e recebe visitantes na pista iluminada.
 - Partidas com placar e arquibancadas, passeio de moto aquática, iate maior, animais na fazenda, jardim das lanternas e brinquedos no parque.

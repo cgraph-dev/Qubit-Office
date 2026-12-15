@@ -1,3 +1,5 @@
+import { windowCall, windowLine } from './prisonWindows';
+import { setback } from './forecourt';
 import { aquatics } from './aquatics';
 import { indoorSeconds, localProfile, stopPhase, localVisits, streetShift } from './localVisits';
 import { residents, residentLook } from '../../../../shared/residents';
@@ -1591,6 +1593,12 @@ export function cityMap(
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
       groundY,
     );
+    const call = !classic && !quiet.checked && windowCall(clock);
+    if (call && scale > 0.65) {
+      const [x,y,w] = lots.prison;
+      dialogue.add(windowLine(call), x + w * (call.x / 100 - .5),
+        y - 2 * setback("prison") - 1.48 * bay.prisonHeight / pitch, true);
+    }
     const allActions = ctx.prefs.bubbles === 'all';
     function describe(id: string, text: string, x: number, head: number) {
       const focused = follow.value === id;

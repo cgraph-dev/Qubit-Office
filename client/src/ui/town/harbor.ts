@@ -1,3 +1,4 @@
+import { facadeHeight } from './projection';
 import type { Lane, Lot } from '../../world/town/catalog';
 import { terracePaths } from './residential';
 import { zooAnnex } from './zoo';
@@ -70,6 +71,7 @@ const doors: Record<string, Lot> = {
   prison: [1072, 712, 136, 86],
   fire: serviceLots.fire,
 };
+export const prisonHeight = facadeHeight('prison', doors);
 export const lots: typeof doors = Object.fromEntries(
   Object.entries(doors).map(([id, [x, y, w, h]]) => [id, [x * 2, y * 2, w * 2, h * 2]]),
 );
