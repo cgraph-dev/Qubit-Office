@@ -2583,6 +2583,7 @@ export function cityMap(
   return {
     map,
     buttons,
+    visitorIdentity: visitor.identity,
     finishInOffice(done: () => void) {
       if (classic || quiet.checked || !crowd.size) return false;
       finishReturns = done;

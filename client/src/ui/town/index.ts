@@ -418,10 +418,9 @@ function openHarbor(ctx: UiContext) {
   function openOffice() {
     mode('native');
     breadcrumb(venueTitle);
-    work.native(venue, venueTitle, agentId);
+    work.native(venue, venueTitle, agentId, visitorIdentity());
     name.textContent = venueTitle;
     showAgent(present().find(a => a.id === work.selectedVisitor()));
-    back.focus({ preventScroll: true });
   }
   const desks = button(header, tr('Mesas de trabalho'), () => {
     enterSite(venue, venueTitle, true);
@@ -472,7 +471,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, arrivingAt, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+  let { map, buttons, dispose, occupants, arrivingAt, localGuests, visitorIdentity, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
     dialog,
     visit,
     ctx,
@@ -632,7 +631,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, arrivingAt, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+      ({ map, buttons, dispose, occupants, arrivingAt, localGuests, visitorIdentity, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
         dialog,
         visit,
         ctx,

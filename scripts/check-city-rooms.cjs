@@ -22,6 +22,8 @@ const assert = require('node:assert/strict');
       if (id === 'station') await p.locator('.subway[open] > button').first().click();
       const roster = d.locator('[data-roster]');
       await roster.waitFor();
+      const native = d.locator('canvas.town-native');
+      if (await native.isVisible()) assert(await native.evaluate(el => document.activeElement === el), id);
       if (id === 'hotel') {
         await roster.click();
         await d.locator('.town-roster').waitFor();
@@ -81,6 +83,7 @@ const assert = require('node:assert/strict');
         await offices.click();
         await d.locator('canvas.town-native').waitFor();
         assert(Number(await d.locator('canvas.town-native').getAttribute('data-rooms')) >= 1, id);
+        assert(await native.evaluate(el => document.activeElement === el), id);
       }
       await d.locator('[data-city-back]').click();
       assert.deepEqual(errors, [], id + ': ' + errors.join(', '));

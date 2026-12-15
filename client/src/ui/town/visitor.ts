@@ -103,6 +103,9 @@ export function visitorEditor(map: HTMLElement, seed: number) {
     editor.showModal();
   };
   return {
+    identity() {
+      return { name: name || tr('Visitante'), look: look.look, parts: fullParts(look) };
+    },
     get look() {
       return look;
     },

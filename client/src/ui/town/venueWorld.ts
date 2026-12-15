@@ -1,7 +1,7 @@
 import { venueSnapshot } from './venueSnapshot';
 import type { AgentInfo } from '../../../../shared/types';
 import { OfficeStore } from '../../net/store';
-import { createWorld } from '../../world';
+import { createWorld, type VisitWorld } from '../../world';
 import type { UiContext } from '../context';
 import { session, syncProjects, type Rooms } from './desks';
 
@@ -25,10 +25,13 @@ export function venueWorld(
   }
   let unsubscribe: (() => void)[] = [];
   let selected: AgentInfo | undefined;
-  function show(place: string, label: string, preferred?: string) {
+  function show(place: string, label: string, preferred: string | undefined,
+    visitor: Parameters<VisitWorld['setVisitor']>[0]) {
     hide();
     selected = guests().find(a => a.id === preferred);
     canvas.hidden = false;
+    canvas.tabIndex = 0;
+    canvas.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D');
     canvas.setAttribute('aria-label', label);
     const source = new OfficeStore();
     let previous = '';
@@ -51,8 +54,11 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, visit: true, enteringVenue });
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
+    active.visit.setVisitor(visitor);
+    const keyboard = venueKeys(canvas, active.visit);
+    canvas.focus({ preventScroll: true });
     active.onSelect((hit) => {
       if (hit?.type === 'room') active?.focusRoom(hit.id);
       if (hit?.type === 'agent') {
@@ -65,7 +71,7 @@ export function venueWorld(
     });
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
-    unsubscribe = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
+    unsubscribe = [keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;
@@ -77,4 +83,45 @@ export function venueWorld(
     visibility();
   }
   return { hide, show, selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
+}
+
+// Bind to the focused room only. An open editor, a hidden tab or a new venue
+// must never inherit a held key from the previous room.
+function venueKeys(canvas: HTMLCanvasElement, visit: VisitWorld) {
+  const keys = new Set<string>();
+  const axes = new Map([
+    ['arrowup', 'w'], ['arrowdown', 's'], ['arrowleft', 'a'], ['arrowright', 'd'],
+    ['w', 'w'], ['s', 's'], ['a', 'a'], ['d', 'd'], ['shift', 'shift'],
+  ]);
+  function send() {
+    const held = (alias: string) => Number([...keys].some(k => axes.get(k) === alias));
+    visit.setIntent({ dx: held('d') - held('a'), dy: held('s') - held('w'), run: keys.has('shift') });
+  }
+  function change(e: KeyboardEvent) {
+    const k = e.key.toLowerCase();
+    if (!axes.has(k)) return;
+    if (e.type === 'keydown') {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+      keys.add(k);
+    } else keys.delete(k);
+    if (k !== 'shift') e.preventDefault();
+    send();
+  }
+  function reset() {
+    keys.clear();
+    send();
+  }
+  function focus() { canvas.focus({ preventScroll: true }); }
+  const controller = new AbortController();
+  const opts = { signal: controller.signal };
+  canvas.addEventListener('keydown', change, opts);
+  canvas.addEventListener('keyup', change, opts);
+  canvas.addEventListener('blur', reset, opts);
+  canvas.addEventListener('pointerdown', focus, opts);
+  window.addEventListener('blur', reset, opts);
+  document.addEventListener('visibilitychange', reset, opts);
+  return () => {
+    controller.abort();
+    reset();
+  };
 }

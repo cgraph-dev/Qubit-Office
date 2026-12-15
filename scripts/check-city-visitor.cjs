@@ -32,8 +32,38 @@ const assert = require('node:assert/strict');
     await editor.waitFor({ state: 'detached' });
     assert.ok(await pin.isVisible());
     assert.match(await pin.getAttribute('aria-label'), /^Rin/);
+    // Observe the actual rendered visitor label, independent of stored preferences.
+    await p.evaluate(() => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const draw = proto.fillText;
+      proto.fillText = function(text,x,y,...args) {
+        if (this.canvas.classList?.contains('town-native') && text.includes('Rin'))
+          window.lastRin = {x,y};
+        return draw.call(this,text,x,y,...args);
+      };
+    });
+    const room = p.locator('canvas.town-native');
+    for (const venue of ['hotel', 'hall']) {
+      await p.evaluate(() => window.lastRin = null);
+      await p.locator('.town-destinations').selectOption(venue);
+      await room.waitFor();
+      assert(await room.evaluate(el => document.activeElement === el));
+      await p.waitForFunction(() => window.lastRin !== null);
+      // Let the arrival lift release the visitor before testing lateral movement.
+      await p.waitForTimeout(2000);
+      const old = await p.evaluate(() => window.lastRin);
+      await p.keyboard.down('d');
+      try {
+        await p.waitForFunction(x => Math.abs(window.lastRin.x - x) > 4, old.x);
+      } finally {
+        await p.keyboard.up('d');
+      }
+      await p.keyboard.press('Escape');
+      await pin.waitFor();
+      assert.match(await pin.getAttribute('aria-label'), /^Rin/);
+    }
     assert.deepEqual(errors, []);
-    console.log('Visitor appearance, name, persistence and Escape passed');
+    console.log('Visitor appearance, name, persistence, room entry, walking and Escape passed');
   } finally {
     await b.close();
   }
