@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- A cidade ganhou colheita sazonal, feira na fazenda, passeio pelo mangue, balsa ao entardecer e entregas na recepção da rua da sede.
+- Trilhas ligam jardins, cemitério, praia, floresta e gruta. Ao anoitecer, luzes marcam o caminho até a capela.
 - Os jogadores de futebol e vôlei mantêm a proporção ao se inclinarem para chutar ou defender.
 - Os visitantes não cobrem mais o centro das entradas na visão geral. A roda-gigante e os balanços mantêm a escala dos pedestres.
 - A plataforma da Estação Central ganhou escadas rolantes, grafite e uma dupla de músicos com animação sincronizada.

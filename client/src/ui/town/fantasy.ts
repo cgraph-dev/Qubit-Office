@@ -105,6 +105,22 @@ export function paintTrail(
     box(u - 4, 107, 9, 38, stone);
     candle(u, 108, room === 'garden' ? dark || x >= u : true);
   }
+  if (['falls','notes','beam','mine','lake','wood'].includes(room)) {
+    for (const u of [44, 313]) {
+      r(u, 44, 2, 29, ink);
+      box(u-7, 73, 16, 20, ink);
+      r(u-4, 76, 10, 14, gold);
+      r(u-2, 80 + Math.round(2*Math.sin(t*4+u)), 6, 8, '#fff8cf');
+      r(u, 75, 2, 16, '#714333');
+      discLantern(u+1, 84);
+    }
+  }
+  function discLantern(u:number,v:number) {
+    c.fillStyle = '#ffcb5925';
+    c.beginPath();
+    c.arc(u,v,20,0,Math.PI*2);
+    c.fill();
+  }
   const moving = Math.sin(4 * t);
   switch (room) {
     case 'garden':

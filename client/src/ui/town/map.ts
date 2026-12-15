@@ -1,3 +1,4 @@
+import { duskTrail, linkPaths } from './trailLinks';
 import { windowCall, windowLine } from './prisonWindows';
 import { setback } from './forecourt';
 import { aquatics } from './aquatics';
@@ -1031,6 +1032,8 @@ export function cityMap(
       special: site === 'football' || stops.some(stop => stop === site),
     };
   });
+  const walks = classic ? [] : linkPaths(lots, directions);
+  const chapelPath = walks.find(w => w.to === 'cemetery');
   const memory = new Map<string, Set<string>>();
   const identities = new Map<string, string>();
   const officeUntil = new Map<string, number>();
@@ -1649,6 +1652,7 @@ export function cityMap(
     visible.clear();
     activeFeet.clear();
     const ambient = cityAmbient(ctx.prefs.daylight);
+    if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {
       const [x, y, w, h] = lots[sport];
@@ -2137,8 +2141,10 @@ export function cityMap(
               w.destination === 'hall' || (w.outside === 'hall' && !w.exiting) ||
               (w.inside === 'hall' && w.exitAt === undefined)
             ).length === 1;
+          const onwardSite = !first && walks.find(w => w.x === p.x && w.y === p.y &&
+            !seen.has(w.to) && !booked.has(w.to))?.to;
           const target = joinCouncil ? 'hall'
-            : first && (pair || !booked.has(outing)) ? outing : nextAddress(destinations, seen, booked, Math.random);
+            : first && (pair || !booked.has(outing)) ? outing : onwardSite || nextAddress(destinations, seen, booked, Math.random);
           const [x, y] = lots[target];
           const boat = !classic && !quiet.checked && target !== 'tower'
             ? islandTrip(p.x, p.y, target, lots, directions) : undefined;

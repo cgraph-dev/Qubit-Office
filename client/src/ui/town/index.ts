@@ -124,6 +124,7 @@ function openHarbor(ctx: UiContext) {
   check.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
   label.append(check, tr('Movimento reduzido'));
   const battle = encounters(foot, check);
+  let lastChime = '';
   let agentId: string | undefined,
     timer = 0;
   function present() {
@@ -175,6 +176,12 @@ function openHarbor(ctx: UiContext) {
     const others = here.filter((b) => b.id !== agentId);
     const time = check.checked ? 0 : now / 1000;
     const trail = trailAt(venue, cue?.[4], live?.visit ?? Math.floor(clock / duration), phase.elapsed, duration, check.checked, !!others.length);
+    const bell = trail?.room === 'chapel' && trail.contact > 0;
+    const note = trail?.room === 'notes' && trail.p >= .32 && trail.p < .6;
+    const chime = a && (bell || note) ? a.id + '/' + trail.room : '';
+    if (chime && chime !== lastChime && !check.checked && !ctx.store.replaying && !document.hidden)
+      ctx.citySound?.(bell ? 'elevator' : 'sparkle');
+    lastChime = chime;
     const fishing = cue?.[4] === 'fish' || cue?.[4] === 'release';
     const hour = fishing ? cityAmbient(ctx.prefs.daylight).hour : 13;
     const football = venue === 'football';
