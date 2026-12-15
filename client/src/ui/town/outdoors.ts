@@ -1,4 +1,5 @@
 import { volleyball } from './volleyball';
+import { pasture, apiary, koi } from './meadowLife';
 import { drawCatch } from './fishing';
 import { beachAt } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
@@ -200,6 +201,7 @@ function landscape(id: string) {
       r(147, y, 1, 17, '#d9b677');
     }
     rail(13, 42, 132);
+    rail(13, 12, 132);
     // Produce stall beside the lane, with a striped scalloped awning.
     for (const x of [107, 152]) r(x, 174, 3, 19, '#673c32');
     r(105, 185, 52, 9, '#5a3739');
@@ -727,7 +729,7 @@ export function outdoorsScene(
   } else {
     grounds(c, id, onMap);
     for (let x = 11; x < 384; x += 33) {
-      if (id !== 'park' && (x < 159 || x > 222)) prop('tree', x, 41);
+      if (id !== 'park' && ((id !== 'farm' && x < 159) || x > 222)) prop('tree', x, 41);
       if (x < 159 || x > 222) prop('pine', x, 224);
     }
     for (const x of gardenSeats) {
@@ -735,6 +737,7 @@ export function outdoorsScene(
     }
     c.drawImage(landscape(id), 0, 0);
     if (id === 'farm') {
+      pasture(c, t);
       // Wind vane, galvanized blades and a brass hub.
       c.save();
       c.translate(286, 10);
@@ -772,6 +775,8 @@ export function outdoorsScene(
         r(x + 7 * d - 1, head + 1, 2, 1, '#ffb63e');
       }
     } else if (id === 'garden') {
+      apiary(c, t);
+      koi(c, t);
       for (let j = 0; j < 14; j++) {
         const a = t * 1.6 + j * 2.4;
         r(287 + Math.cos(a) * 20, 80 + Math.sin(j * 8) * 14, 4, 1, '#b4ffff');

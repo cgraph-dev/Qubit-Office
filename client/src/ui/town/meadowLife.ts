@@ -1,0 +1,104 @@
+import { tools } from './horticulture';
+type C = CanvasRenderingContext2D;
+
+export function pasture(c: C, t: number) {
+  const { box, oval } = tools(c);
+  const dark = '#34283b', milk = '#fff6db';
+  for (const [i, species] of ['cow', 'sheep', 'pig'].entries()) {
+    const phase = t * 0.53 + i * 2;
+    const x = 33 + i * 48 + Math.round(9 * Math.sin(phase));
+    const y = 31 + Math.round(2 * Math.cos(phase));
+    const cow = species === 'cow', sheep = species === 'sheep';
+    const coat = sheep || cow ? milk : '#ffa6a1';
+    const legs = cow ? 7 : 5;
+    const graze = Math.max(0, Math.sin(phase * 3)) * legs;
+    c.save();
+    c.translate(x, y);
+    c.scale(Math.cos(phase) > 0 ? 1 : -1, 1);
+    oval(0, 0, 14, 3, '#25413277');
+    for (const side of [-1, 1]) {
+      const stride = Math.round(Math.sin(x * 0.7) * side);
+      for (const j of [-1, 1]) {
+        const foot = j * 6 + stride * j + side * 2;
+        box(foot, -legs - 2, 3, legs + 2, dark);
+        box(foot, -legs, 2, legs - 2, side > 0 ? coat : '#986d68');
+      }
+    }
+    const back = -legs - 5;
+    oval(0, back, 12, 7, dark);
+    oval(0, back, 11, 6, coat);
+    if (cow) {
+      box(-12, back - 2, 2, 7, dark);
+      box(-13, back + 4, 3, 3, dark);
+      oval(-6, back - 1, 4, 4, dark);
+      oval(3, back + 2, 3, 3, dark);
+    } else if (sheep) {
+      for (let j = 0; j < 9; j++) {
+        const u = Math.cos(j * 0.7) * 8, v = back + Math.sin(j * 0.7) * 4;
+        oval(u, v, 4, 4, '#d3bda1');
+        oval(u, v - 1, 4, 3, milk);
+      }
+    } else {
+      oval(-11, back - 2, 3, 3, '#e27579');
+      box(-12, back - 3, 2, 2, '#ffc9aa');
+      box(-6, back - 4, 7, 2, '#ffcab3');
+    }
+    const head = back - 3 + Math.round(graze);
+    oval(10, head, 6, 6, dark);
+    oval(10, head, 5, 5, sheep ? '#63515d' : coat);
+    for (const u of [5, 12]) {
+      box(u, head - 6, 4, 4, cow || sheep ? dark : '#de616c');
+      if (cow) box(u + 1, head - 8, 2, 3, '#facc82');
+    }
+    box(10, head - 2, 2, 2, sheep ? milk : dark);
+    if (!sheep) {
+      box(9, head + 1, 9, 5, '#d96670');
+      box(9, head + 1, 9, 4, '#ffb1a3');
+      for (const u of [12, 16]) box(u, head + 2, 1, 2, dark);
+    }
+    c.restore();
+  }
+}
+
+export function apiary(c: C, t: number) {
+  const { box, oval } = tools(c);
+  for (const x of [226, 354]) {
+    oval(x, 100, 14, 4, '#30554477');
+    for (const d of [-8, 5]) box(x + d, 91, 3, 10, '#573b3a');
+    for (let j = 0; j < 3; j++) {
+      const y = 73 + j * 7;
+      box(x - 10, y, 20, 8, '#663b36');
+      box(x - 9, y, 18, 6, '#e69d36');
+      box(x - 9, y, 18, 2, '#ffda72');
+      box(x - 3, y + 3, 6, 2, '#654036');
+    }
+    for (let j = 0; j < 9; j++) {
+      box(x - 3 - j, 64 + j, 6 + j * 2, 2, '#424356');
+      box(x - 2 - j, 64 + j, 4 + j, 1, '#79a7af');
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.57 + t * 1.4;
+      const u = x + Math.cos(a) * 12, v = 70 + Math.sin(a * 2 + i) * 17;
+      box(u, v, 5, 3, '#473040');
+      box(u + 1, v, 2, 3, '#ffcd37');
+      box(u, v - 1, 3, Math.sin(t * 20 + i) > 0 ? 1 : 2, '#fffada');
+    }
+  }
+}
+
+export function koi(c: C, t: number) {
+  const { box, oval } = tools(c);
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.094 + t * 0.7;
+    const dx = -22 * Math.sin(a), dy = 15 * Math.cos(a);
+    c.save();
+    c.translate(289 + 22 * Math.cos(a), 80 + 15 * Math.sin(a));
+    c.rotate(Math.atan2(dy, dx));
+    oval(0, 1, 6, 3, '#166280');
+    oval(0, 0, 6, 2.5, '#fff3ce');
+    oval(2, 0, 2, 2, '#f76c3d');
+    box(4, -1, 1, 1, '#352f43');
+    box(-8, -2 + Math.sin(9 * t + i), 4, 4, '#fa8653');
+    c.restore();
+  }
+}
