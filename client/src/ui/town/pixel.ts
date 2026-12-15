@@ -1,6 +1,6 @@
 import * as fx from '../../vendor/portal';
 
-type Clip = Exclude<keyof typeof fx, 'createFx' | 'createFrame' | 'composite'>;
+import { manifest, type Clip } from './fxManifest';
 
 // Reuse a single pair of buffers per species, independent of screen size and uptime.
 function surface(mod: typeof fx.portal) {
@@ -31,6 +31,8 @@ export function pixelClip(
   sx = 1,
   sy = sx,
 ) {
+  const clip = manifest.get(name);
+  if (!clip) return;
   const mod = fx[name];
   const {
     duration,
@@ -39,7 +41,7 @@ export function pixelClip(
     origin: [ox, oy],
   } = mod.meta;
   if (!Number.isFinite(time) || time < 0 || (!loop && time >= duration)) return;
-  const fps = loop ? 15 : 30;
+  const fps = clip.fps;
   const index = Math.floor((time % duration) * fps);
   let tile = cache.get(name);
   if (!tile) {

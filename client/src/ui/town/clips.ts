@@ -1,3 +1,4 @@
+import { validSheet, manifest } from "./fxManifest";
 // MIT engines and pinned sources listed in public/assets/city-notices.txt.
 import { Flipbook, frameAt } from '../../vendor/sakuga-player';
 import { createFrame, createFx, composite, portal } from '../../vendor/portal';
@@ -10,6 +11,7 @@ export function gateway(c: CanvasRenderingContext2D, time: number, height: numbe
     origin: [x, y],
     duration,
   } = portal.meta;
+  if (!manifest.get("portal") || !Number.isFinite(time) || time < 0) return;
   const phase = frameAt(time, 15, Math.round(duration * 15), true);
   let tile = phases.get(phase);
   if (!tile) {
@@ -31,6 +33,7 @@ export function gateway(c: CanvasRenderingContext2D, time: number, height: numbe
 }
 
 function paintImpact() {
+  if (!validSheet([64,64], [12,1], 12, 24, [32,32])) return;
   const image = document.createElement('canvas');
   image.width = 64 * 12;
   image.height = 64;
@@ -66,6 +69,7 @@ let clip: Flipbook | undefined;
 export function impact(c: CanvasRenderingContext2D, x: number, y: number, age: number, scale = 1) {
   if (age < 0 || age >= 0.5) return;
   clip ??= paintImpact();
+  if (!clip) return;
   clip.time = age;
   clip.draw(c, x, y, scale);
 }
