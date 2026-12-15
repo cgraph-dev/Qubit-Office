@@ -3,7 +3,7 @@
 // sessão, que a usa quando fica ociosa). Fica na gaveta do agente e no rodapé do
 // terminal (só a sessão ao vivo). Enter manda, Shift+Enter quebra a linha; a linha de situação acompanha a entrega
 // (GET /api/messages/:id) até ela se resolver. As teclas digitadas aqui não disparam os atalhos globais. O rascunho de
-// cada agente fica guardado (só na memória) ao trocar de agente. O microfone (ui/dictation.ts, Whisper local no Mac)
+// cada agente fica guardado (na memória por padrão) ao trocar de agente. O microfone (ui/dictation.ts, Whisper local no Mac)
 // põe o texto ditado no cursor; aparece quando o ditado funciona daqui. Com `/` no começo, abre o menu de comandos de
 // barra da sessão do agente (a lista vem do plugin, por GET /api/messages/commands/:id): filtra ao digitar, setas
 // andam, Enter ou Tab completam e Esc fecha. Com `@`, o mesmo menu lista os arquivos do projeto do agente que casam
@@ -76,6 +76,37 @@ export class MessageComposer {
   private mode: ComposerMode = { kind: 'off', text: '' };
   /** Rascunho por agente: é ele que manda no conteúdo da caixa. */
   private drafts = new Map<string, string>();
+  // Local city desks only. Attachments, commands and terminal drafts never
+  // enter this cache. A reused process ID cannot restore another session.
+  private get tabPrefix() {
+    return 'qubit-office:desk-text:' + (this.ctx.store.mock ? 'demo:' : 'local:');
+  }
+  get keepDeskText() {
+    if (this.variant !== 'town' || access().remote) return false;
+    try { return sessionStorage.getItem(this.tabPrefix) === 'on'; } catch { return false; }
+  }
+  set keepDeskText(value: boolean) {
+    if (this.variant !== 'town' || access().remote) return;
+    try {
+      if (value) {
+        sessionStorage.setItem(this.tabPrefix, 'on');
+        if (this.ready) this.remember(this.agentId, this.box.value);
+      } else {
+        for (const k of Object.keys(sessionStorage)) if (k.startsWith(this.tabPrefix)) sessionStorage.removeItem(k);
+      }
+    } catch { /* Storage denied. In-memory drafts still work. */ }
+  }
+  private draftKey(id: string) {
+    return this.tabPrefix + JSON.stringify([id, this.townSessions.get(id)]);
+  }
+  private remember(id: string, value: string) {
+    this.drafts.set(id, value);
+    if (!this.townSessions.has(id) || !this.keepDeskText) return;
+    try {
+      if (value) sessionStorage.setItem(this.draftKey(id), value);
+      else sessionStorage.removeItem(this.draftKey(id));
+    } catch { /* Keep the editable draft in memory. */ }
+  }
   private townSessions = new Map<string, string>();
   /** Último envio de cada agente (a linha de situação). */
   private states = new Map<string, SendState>();
@@ -127,7 +158,7 @@ export class MessageComposer {
       attrs: { rows: 1, maxlength: MESSAGE_MAX, autocomplete: 'off', enterkeyhint: 'send' },
     });
     this.box.addEventListener('input', () => {
-      this.drafts.set(this.agentId, this.box.value);
+      this.remember(this.agentId, this.box.value);
       this.resize();
       this.syncButton();
       this.menuClosed = false;
@@ -244,6 +275,12 @@ export class MessageComposer {
       this.dictate.cancel();
       this.shown = shown;
       this.agentId = key;
+      if (ready && !this.drafts.has(key) && this.keepDeskText) {
+        try {
+          const saved = sessionStorage.getItem(this.draftKey(key));
+          if (saved && saved.length <= MESSAGE_MAX) this.drafts.set(key, saved);
+        } catch { /* The user may block tab storage. */ }
+      }
       this.box.value = ready ? (this.drafts.get(key) ?? '') : '';
       this.fileList.replaceChildren(...(ready ? (this.attachments.get(key) ?? []).map((f) => f.el) : []));
       this.box.style.height = '';
@@ -458,7 +495,7 @@ export class MessageComposer {
     if (option.file && !mention) return;
     const { value, caret } = mention ? applyMention(this.box.value, mention.start, at, option.name) : applyCommand(this.box.value, option.name);
     this.box.value = value.slice(0, MESSAGE_MAX);
-    this.drafts.set(this.agentId, this.box.value);
+    this.remember(this.agentId, this.box.value);
     this.box.focus({ preventScroll: true });
     this.box.setSelectionRange(caret, caret);
     this.resize();
@@ -489,14 +526,14 @@ export class MessageComposer {
       const box = this.box;
       const { value, caret } = insertDictation(box.value, box.selectionStart ?? box.value.length, box.selectionEnd ?? box.value.length, text);
       box.value = value.slice(0, MESSAGE_MAX);
-      this.drafts.set(key, box.value);
+      this.remember(key, box.value);
       this.resize();
       this.syncButton();
       box.focus({ preventScroll: true });
       box.setSelectionRange(caret, caret);
     } else {
       const cur = this.drafts.get(key) ?? '';
-      this.drafts.set(key, insertDictation(cur, cur.length, cur.length, text).value.slice(0, MESSAGE_MAX));
+      this.remember(key, insertDictation(cur, cur.length, cur.length, text).value.slice(0, MESSAGE_MAX));
     }
   }
 
@@ -602,6 +639,7 @@ export class MessageComposer {
     for (const f of files) this.removeFile(agentId, f);
     // E a caixa esvazia (a não ser que você tenha continuado a escrever enquanto o envio ia).
     if ((this.drafts.get(agentId) ?? '') === raw) {
+      this.remember(agentId, '');
       this.drafts.delete(agentId);
       if (this.agentId === agentId && this.box.value === raw) {
         this.box.value = '';

@@ -571,6 +571,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Arquivo municipal": "Archives municipales",
   "Biblioteca": "Bibliothèque",
   "Atendimento bancário": "Guichet bancaire",
+  "Guardar rascunhos de texto nesta aba até fechá-la": "Conserver les brouillons de texte dans cet onglet jusqu’à sa fermeture",
   "Treino de intervenção": "Intervenir comme témoin",
   "Uma cliente diz “não”. Um homem insiste em segui-la. O que você faz?": "Une cliente dit «non». Un homme continue de la suivre. Que faites-vous ?",
   "Filmar e publicar": "Filmer et publier",

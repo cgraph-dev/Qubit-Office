@@ -107,6 +107,15 @@ export function business(
   composers.set(ctx, composer);
   composer.el.classList.add('ui-msg--drawer');
   root.append(composer.el);
+  const remember = add('label');
+  const retain = add('input', remember);
+  retain.type = 'checkbox';
+  retain.checked = composer.keepDeskText;
+  retain.onchange = () => {
+    composer.keepDeskText = retain.checked;
+    retain.checked = composer.keepDeskText;
+  };
+  remember.append(tr('Guardar rascunhos de texto nesta aba até fechá-la'));
   const tabs = line(),
     labels = [tr('Ideias'), tr('Plano de trabalho'), tr('Relatórios')];
   const notebook = labels.map((label, j) =>
@@ -282,6 +291,7 @@ export function business(
       ? [a.model, a.activity?.text ?? a.waitingFor ?? statusLabel(a.status)].filter(Boolean).join(' · ')
       : tr('Selecione uma sessão para trabalhar aqui.');
     composer.el.hidden = composer.render(a) === 'off';
+    remember.hidden = !composer.ready || access().remote;
     draft.hidden = !composer.ready;
     const active = agents.flatMap((a) => (a ? [a] : [])),
       progress = aggregateTasks(active);

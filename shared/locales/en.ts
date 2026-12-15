@@ -567,6 +567,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Arquivo municipal": "City archive",
   "Biblioteca": "Library",
   "Atendimento bancário": "Bank counter",
+  "Guardar rascunhos de texto nesta aba até fechá-la": "Keep text drafts in this tab until it closes",
   "Treino de intervenção": "Bystander practice",
   "Uma cliente diz “não”. Um homem insiste em segui-la. O que você faz?": "A guest says “no”. A man keeps following her. What do you do?",
   "Filmar e publicar": "Record and share",

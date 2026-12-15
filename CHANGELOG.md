@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Nas mesas locais, uma opção desligada por padrão mantém o texto não enviado após recarregar a aba. Desmarque para apagar as cópias da aba. Anexos ficam de fora.
 - O diretório da prefeitura abre as mesas do tribunal, dos correios, do arquivo, da biblioteca e do banco sem substituir andares existentes.
 - A bilheteria da estação voltou a mostrar visitantes entre as vigas de madeira. Os bancos e o mapa mantêm a navegação por teclado.
 - Os bancos da cidade mostram o foco e aceitam as setas para escolher outro banco e Enter para sentar.
