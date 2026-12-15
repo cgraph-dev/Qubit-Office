@@ -1,4 +1,5 @@
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
+import { fairgroundAt } from './rides';
 import { joggerAt } from './gardenPaths';
 import { bed, turf, tools } from './horticulture';
 type C = CanvasRenderingContext2D;
@@ -120,6 +121,18 @@ export function parkLife(c: C, t: number) {
 export function fairground(c: C, t: number) {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
+  const { cabins, swings, walkers } = fairgroundAt(t);
+  function visitor(seed: number, x: number, y: number, dir?: 'left' | 'right' | 'up' | 'down') {
+    const sprite = characterSprite({
+      appearance: appearanceFromSeed(seed), dir: dir ?? 'down', pose: dir ? 'walk' : 'sit',
+      held: 'none', seated: !dir, frame: Math.floor(t * (dir ? 9 : 2)),
+    });
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.scale(0.44, 0.44);
+    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    c.restore();
+  }
   c.save();
   c.translate(281, -62);
   for (const x of [-23, 21]) {
@@ -140,19 +153,22 @@ export function fairground(c: C, t: number) {
     c.strokeStyle = brass;
     c.stroke();
   }
-  for (let i = 0; i < 8; i++) {
-    const angle = t * 0.58 + i * Math.PI / 4;
-    const x = Math.round(Math.cos(angle) * 18), y = Math.round(Math.sin(angle) * 18);
+  for (const { x, y } of cabins) {
     c.beginPath();
     c.moveTo(0, 0);
     c.lineTo(x, y);
     c.strokeStyle = cream;
     c.stroke();
-    box(x - 4, y - 1, 8, 8, ink);
-    box(x - 3, y, 6, 3, '#93e9e9');
-    box(x - 3, y + 3, 6, 3, ['#f05252', brass, '#41bfa4', '#f282aa'][i % 4]);
-    box(x - 2, y + 3, 3, 1, cream);
   }
+  cabins.forEach(({ x, y, seed }, i) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    box(x - 5, y - 4, 10, 11, ink);
+    box(x - 4, y - 3, 8, 6, '#93e9e9');
+    if (seed !== undefined) visitor(seed, x, y + 8);
+    box(x - 4, y + 3, 8, 3, ['#f05252', brass, '#41bfa4', '#f282aa'][i % 4]);
+    box(x - 3, y + 3, 4, 1, cream);
+  });
   oval(0, 0, 5, 5, ink);
   oval(0, 0, 4, 4, brass);
   oval(0, 0, 2, 2, '#c84442');
@@ -167,15 +183,20 @@ export function fairground(c: C, t: number) {
   }
   box(330, 77, 29, 4, ink);
   box(331, 77, 27, 2, '#ed6450');
-  for (const x of [339, 349]) {
-    const a = Math.sin(t * 2.4 + x) * 0.7;
+  for (const { x: worldX, angle: a, seed } of swings) {
+    const x = worldX - 26;
     const y = 81 + Math.cos(a) * 25 + Math.sin(a) * 10;
     oval(x, 111 + Math.sin(a) * 6, 5, 2, '#27364f55');
     for (const side of [-3, 3]) box(x + side, 81, 1, y - 81, ink);
     box(x - 4, y, 9, 3, ink);
     box(x - 4, y, 9, 2, brass);
+    if (seed !== undefined) visitor(seed, x, y + 4);
   }
   c.restore();
+  for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {
+    oval(x, y, 4, 1.5, '#27364f55');
+    visitor(seed, x, y, dir);
+  }
 }
 
 export function parkRunners(c: C, t: number, size?: readonly [number, number]) {
