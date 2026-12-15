@@ -92,6 +92,54 @@ function roster(provider, count, rev) {
       const identity = agents => agents.map(a => [a.id,a.sessionId,a.status,a.stats.costUSD,a.tasks.length]);
       const current = await p.evaluate(() => qubitOffice.store.snapshot.agents);
       assert.deepEqual(identity(current),identity(next.agents));
+      if (provider === 'qubit') {
+        // Keep a pending approval and an independent job alive across a reload.
+        const [worker,waiter,walker] = next.agents.filter(a => a.id !== id);
+        worker.status = 'working';
+        waiter.status = 'waiting';
+        waiter.permission = { id:'review-1', provider, tool:'Read', title:'Read(notes)',
+          text:'Review notes', icon:'📖', at:Date.now() };
+        next.rev = rev++;
+        await send(next);
+        await p.locator('.town-settings').click();
+        await follow.selectOption(walker.id);
+        await p.locator('.town-motion input').uncheck();
+        await p.locator('select:has(option[value="visit/tech"])').selectOption('visit/tech');
+        await p.keyboard.press('Escape');
+        const position = () => p.locator('.town-terrain').boundingBox();
+        await p.waitForTimeout(1200);
+        const first = await position();
+        await p.waitForFunction(({x,y}) => {
+          const r = document.querySelector('.town-terrain').getBoundingClientRect();
+          return Math.hypot(x-r.x,y-r.y)>3;
+        }, first);
+        assert.equal(await follow.inputValue(),walker.id);
+        await p.reload();
+        await p.waitForFunction(() => !!window.stream);
+        await connection(true);
+        await send(next);
+        await p.locator('.town-map').waitFor();
+        assert.equal(await follow.inputValue(),'');
+        const verify = async () => {
+          const current = await p.evaluate(() => qubitOffice.store.snapshot.agents);
+          assert.deepEqual(identity(current),identity(next.agents));
+          assert.deepEqual(current.find(a => a.id === waiter.id).permission,waiter.permission);
+          assert.equal(current.find(a => a.id === worker.id).stats.toolCalls,worker.stats.toolCalls);
+        };
+        await verify();
+        await p.evaluate(history => qubitOffice.store.pushReplay(history),s);
+        await empty();
+        await connection(false);
+        worker.stats.toolCalls++;
+        next.rev = rev++;
+        await connection(true);
+        await send(next);
+        assert.equal(await p.evaluate(() => qubitOffice.store.snapshot.rev),s.rev);
+        await empty();
+        await p.evaluate(() => qubitOffice.store.stopReplay());
+        await verify();
+        console.log('Reload mid-walk, replay, pending approval and background progress passed');
+      }
       await send(roster(provider,0,rev++));
       await empty();
       console.log(provider, '24 sessions, follow, offline, stale revision, work recall, hotel and return passed');
