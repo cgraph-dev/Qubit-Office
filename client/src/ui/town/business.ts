@@ -507,12 +507,10 @@ export function business(
   };
   function tick() {
     clearTimeout(timer);
-    if (root.hidden || !dialog.open) return;
-    if (!document.hidden) {
-      if (attendance(visitors()) !== guestKey) refresh();
-      else draw();
-    }
-    timer = window.setTimeout(tick, motion.checked || document.hidden ? 1000 : !actions.hidden ? 50 : 150);
+    if (root.hidden || !dialog.open || document.hidden) return;
+    if (attendance(visitors()) !== guestKey) refresh();
+    else draw();
+    timer = window.setTimeout(tick, motion.checked ? 1000 : !actions.hidden ? 50 : 150);
   }
   // Other tabs on this origin can create rooms and move reservations. Keep
   // this tab's visitors and active project seats, never replace an unsaved draft.
@@ -561,6 +559,7 @@ export function business(
   if (storage) window.addEventListener('storage', receive);
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
+    document.removeEventListener('visibilitychange', tick);
     automatic = undefined;
     bookmarks.clear();
     seating.clear();
@@ -607,6 +606,7 @@ export function business(
       place = id;
       title.textContent = label;
       root.hidden = false;
+      document.addEventListener('visibilitychange', tick);
       saved.textContent =
         damaged || unsaved
           ? tr('Não foi possível salvar. Copie suas notas antes de sair.')

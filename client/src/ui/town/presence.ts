@@ -91,15 +91,21 @@ export function roomRoster(
     if (desks.length) section(tr('Mesas de trabalho'), desks);
     if (focused && !panel.hidden) restore.focus({ preventScroll: true });
   }
+  function visibility() {
+    clearInterval(timer);
+    if (document.hidden || toggle.hidden) return;
+    refresh();
+    timer = window.setInterval(refresh, 600);
+  }
   function show(visible: boolean) {
     clearInterval(timer);
     panel.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
     toggle.hidden = !visible;
     if (visible) {
-      refresh();
-      timer = window.setInterval(refresh, 600);
-    }
+      document.addEventListener('visibilitychange', visibility);
+      visibility();
+    } else document.removeEventListener('visibilitychange', visibility);
   }
   return {
     show,

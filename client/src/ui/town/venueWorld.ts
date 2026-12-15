@@ -66,7 +66,15 @@ export function venueWorld(
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
     unsubscribe = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
-    timer = window.setInterval(refresh, 200);
+    function visibility() {
+      window.clearInterval(timer);
+      if (document.hidden) return;
+      refresh();
+      timer = window.setInterval(refresh, 200);
+    }
+    document.addEventListener('visibilitychange', visibility);
+    unsubscribe.push(() => document.removeEventListener('visibilitychange', visibility));
+    visibility();
   }
   return { hide, show, selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
 }

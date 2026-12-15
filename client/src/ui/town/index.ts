@@ -151,7 +151,7 @@ function openHarbor(ctx: UiContext) {
   let entered = 0;
   function update() {
     clearTimeout(timer);
-    if (!dialog.open || local.hidden) return;
+    if (!dialog.open || local.hidden || document.hidden) return;
     const here = present();
     const a = here.find((candidate) => candidate.id === agentId) ?? here[0];
     const now = performance.now();
@@ -357,7 +357,7 @@ function openHarbor(ctx: UiContext) {
         canvas!.restore();
       }
     }
-    timer = window.setTimeout(update, check.checked || document.hidden ? 500 : 1000 / 24);
+    timer = window.setTimeout(update, check.checked ? 500 : 1000 / 24);
   }
   const work = business(ctx, dialog, check, present, id => !check.checked && arrivingAt(venue, id));
   const local = group(dialog, 'div');
@@ -647,6 +647,7 @@ function openHarbor(ctx: UiContext) {
       if (!roster.back() && !work.back()) overview();
     }
   };
+  document.addEventListener('visibilitychange', update);
   check.onchange = update;
   dialog.onclose = () => {
     if (switches) {
@@ -659,6 +660,7 @@ function openHarbor(ctx: UiContext) {
     roster.show(false);
     skyline.hide();
     function release() {
+      document.removeEventListener('visibilitychange', update);
       returningToOffice.delete(ctx);
       osMotion.removeEventListener('change', syncMotion);
       dispose();

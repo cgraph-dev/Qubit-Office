@@ -340,6 +340,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   };
 
   const loop = (ts: number) => {
+    if (suspended || document.hidden) return;
     const cap = frameCapFor({
       uiCap: frameCap,
       active: cameraMoved || camera.animating || !!playback || performance.now() - lastInputAt < ACTIVE_GRACE_MS,
@@ -417,12 +418,19 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const onVisibility = () => {
     if (suspended) return;
     if (document.hidden) {
-      hiddenAt = Date.now();
+      hiddenAt ||= Date.now();
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      timer = 0;
       return;
     }
     lastTs = 0;
     if (hiddenAt && Date.now() - hiddenAt > 5000) sim.fastForward(playback ? worldNow : Date.now());
     hiddenAt = 0;
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+    timer = 0;
+    raf = requestAnimationFrame(loop);
   };
 
   // Botão direito numa sala (ou num agente dentro dela): a UI oferece renomear a sala.
