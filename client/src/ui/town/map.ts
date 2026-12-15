@@ -57,7 +57,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, lines, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, connectRide, onward, railFor, ridingPose, returnTrip, type Journey } from './journeys';
+import { busSeats, lines, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, ridingPose, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -1228,6 +1228,11 @@ export function cityMap(
     return false;
   }
 
+  // The docks run north/south. Queue along their planks, never over water.
+  function pierOffset(j: Journey, curb: number) {
+    return (j.from ? 1 : -1) * (curb < 0 ? 34 : 6);
+  }
+
   function redirect(id: string, p: ReturnType<typeof walker>) {
     p.afterVisit = undefined;
     const [action, value] = p.pending.split('/');
@@ -1237,8 +1242,10 @@ export function cityMap(
     const ride = action === 'agent' && service && !classic
       ? reachableRide(ax, ay, service, p.seed + p.rides++, lots, directions) : undefined;
     if (service && !ride) return;
-    const plan = ride?.plan;
-    const target = plan?.destination ?? value;
+    const target = ride?.plan.destination ?? value;
+    const boat = !classic && !quiet.checked && !ride && action === 'visit' && target !== 'tower'
+      ? islandTrip(ax, ay, target, lots, directions) : undefined;
+    const plan = ride?.plan ?? boat?.plan;
     const seats = value === 'ridge' ? ridgeBenches : value === 'birds' ? birdSeats : undefined;
     if (value === 'sit' || seats) {
       if (reserve(p, seats)) {
@@ -1249,7 +1256,7 @@ export function cityMap(
     }
     if (!lots[target]) return;
     const [x, y] = lots[target];
-    const route = ride?.route ?? connectedWalk(directions, ax, ay, x, y);
+    const route = ride?.route ?? boat?.route ?? connectedWalk(directions, ax, ay, x, y);
     if (!route) return;
     p.reservation = undefined;
     p.seated = false;
@@ -1583,7 +1590,7 @@ export function cityMap(
       }
       if (phase === 'boarding' && j.boardOffset === undefined) {
         const seat = p.seated && p.reservation;
-        j.boardOffset = seat ? seat.bench[0] + seat.side * 8 - platform(j)[0] : p.curbOffset;
+        j.boardOffset = j.service === 'yacht' ? pierOffset(j, p.curbOffset) : seat ? seat.bench[0] + seat.side * 8 - platform(j)[0] : p.curbOffset;
       }
       // A slow frame can skip straight from waiting to arrival.
       p.reservation = undefined;
@@ -1596,6 +1603,7 @@ export function cityMap(
         p.doorAlpha = step.alpha;
       } else if (phase === 'riding') {
         const vehicle = ridingPose(j, clock);
+        if (j.service === 'yacht') p.dir = j.from ? 'left' : 'right';
         p.x = vehicle.x;
         p.y = vehicle.y;
       } else if (phase === 'arrived') {
@@ -1947,8 +1955,9 @@ export function cityMap(
       const trip = rides.passengers.get(id);
       const phase = trip && journeyPhase(trip, clock);
       const rail = trip && railFor(trip);
-      const mode = rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
-      if (phase === 'riding') {
+      const yacht = trip?.service === 'yacht';
+      const mode = yacht ? tr('Iate') : rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
+      if (phase === 'riding' && !yacht) {
         if (!draw) continue;
         foreground(p.y);
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
@@ -2120,7 +2129,10 @@ export function cityMap(
           const target = joinCouncil ? 'hall'
             : first && (pair || !booked.has(outing)) ? outing : nextAddress(destinations, seen, booked, Math.random);
           const [x, y] = lots[target];
-          const route = connectedWalk(directions, p.x, p.y, x, y);
+          const boat = !classic && !quiet.checked && target !== 'tower'
+            ? islandTrip(p.x, p.y, target, lots, directions) : undefined;
+          const route = boat?.route ?? connectedWalk(directions, p.x, p.y, x, y);
+          if (boat) rides.passengers.set(id, boat.plan);
           if (route && index >= 0) {
             seen.add(target);
             memory.set(id, seen);
@@ -2128,7 +2140,7 @@ export function cityMap(
           }
           p.visits++;
           p.route = route ?? [];
-          p.destination = route && target !== 'tower' ? target : '';
+          p.destination = route && !boat && target !== 'tower' ? target : '';
           p.pause =
             clock +
             p.route.length * 0.12 +
@@ -2200,8 +2212,8 @@ export function cityMap(
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
-          : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' ? p.curbOffset : 0)),
-        y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
+          : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
+        y = resting?.[1] ?? Math.round(p.y + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       c.globalAlpha = opacity;
       {
@@ -2279,7 +2291,10 @@ export function cityMap(
         const place = namesBySite.get(p.outside);
         const action = waitingAtGate ? tr('Aguardando na fila')
           : delivery >= 0 ? parcels!.label()
-          : crossingDoor ? tr('Em viagem · {0}', [mode ?? tr('Transporte')])
+          : yacht && phase === 'walking' ? tr('Indo para o píer')
+          : phase === 'boarding' ? tr('Embarcando · {0}', [mode ?? tr('Transporte')])
+          : phase === 'alighting' ? tr('Desembarcando · {0}', [mode ?? tr('Transporte')])
+          : phase === 'riding' ? tr('Em viagem · {0}', [mode ?? tr('Transporte')])
           : phase === 'waiting' ? tr('Esperando · {0}', [mode ?? tr('Transporte')])
           : resting ? (chatting ? '' : watching ? tr('Observando pássaros') : tr('Pausa no banco'))
           : p.reservation ? tr('Indo até o banco')

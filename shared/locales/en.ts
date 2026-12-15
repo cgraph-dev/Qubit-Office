@@ -2,6 +2,10 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const EN: Readonly<Record<string, string>> = {
+  "Indo para o píer": "Walking to the pier",
+  "Embarcando · {0}": "Boarding · {0}",
+  "Desembarcando · {0}": "Getting off · {0}",
+  "Iate": "Yacht",
   "Agente contratado. Aguardando a atualização do escritório.": "Agent hired. Waiting for the office roster to update.",
   "Verifique a conexão com o Qubit.": "Check the Qubit connection.",
   "Aguardando o Qubit…": "Waiting for Qubit…",

@@ -1,3 +1,4 @@
+import { landings, sailing, voyage, project, shuttle } from './yacht';
 import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
 import { east, quayStops, vehicleRoutes, west } from './geography';
@@ -10,7 +11,7 @@ export type Journey = {
   line: number;
   from: number;
   to: number;
-  service: Service | 'tram' | 'rail';
+  service: Service | 'tram' | 'rail' | 'yacht';
   destination: string;
   // A connector uses the same passenger record as its feeder. The next
   // vehicle is reserved only after the actual walk to its platform.
@@ -116,6 +117,10 @@ function fromStop(line: number, from: number, service: Service, seed: number): J
   return { line, from, to, service, destination: lines[line].stops[to][2] };
 }
 export function platform(j: Journey, arrival = false) {
+  if (j.service === 'yacht') {
+    const [x,y] = landings[arrival ? j.to : j.from];
+    return [2*x, 2*y] as const;
+  }
   const [x, y] = (lines[j.line] ?? railLines[j.line - lines.length]).stops[arrival ? j.to : j.from];
   return [2 * x, 2 * y] as const;
 }
@@ -148,11 +153,27 @@ export function reachableRide(
   return best;
 }
 
+// Use the boat when crossing the channel. The bridge remains the fallback
+// if either pier is unreachable or the visitor is already on that shore.
+export function islandTrip(x: number, y: number, destination: string,
+  lots: Record<string, readonly number[]>, find: Directions) {
+  const from = x >= 2 * 1816 && y >= 2 * 760 ? 1 : 0;
+  if ((destination === 'island') === !!from || !lots[destination]) return;
+  const plan: Journey = { line: lines.length + railLines.length, from, to: 1-from, service: 'yacht', destination };
+  const route = connectedWalk(find, x, y, ...platform(plan));
+  if (route && onward(plan, lots, find).destination) return { plan, route };
+}
+
 export function railFor(j: Journey) {
   return railLines[j.line - lines.length];
 }
 
 export function ridingPose(j: Journey, now: number) {
+  if (j.service === 'yacht') {
+    const boat = shuttle(now);
+    const [x,y] = project(boat, j.seat ? -21 : 18, 0, 7);
+    return { x: 2*x, y: 2*(y + Math.sin(now*2.7)*.55), angle: boat.angle };
+  }
   const rail = railFor(j);
   if (!rail) return vehicleAt(j.line, now, j.vehicle!);
   const { index, dir } = trainAt(j.line - lines.length, now);
@@ -229,17 +250,20 @@ export function onward(j: Journey, lots: Record<string, readonly number[]>, find
 
 export function reserveDeparture(j: Journey, now: number, others: Iterable<Journey>) {
   const rail = railFor(j);
-  if (rail) {
-    const call = railCalls[j.line - lines.length][j.from];
+  const boat = j.service === 'yacht';
+  if (rail || boat) {
+    const period = boat ? 2 * voyage : rail.period;
+    const call = boat ? { departure: j.from * voyage, arrival: j.from * voyage + sailing }
+      : railCalls[j.line - lines.length][j.from];
     const othersHere = [...others].filter(o => o !== j && o.line === j.line);
-    let slot = Math.ceil((now + 1.25 - call.departure) / rail.period);
+    let slot = Math.ceil((now + 1.25 - call.departure) / period);
     for (;; slot++) {
-      const departure = call.departure + slot * rail.period;
+      const departure = call.departure + slot * period;
       const seats = new Set(othersHere.filter(o => o.departure === departure).map(o => o.seat));
       let seat = 0;
       while (seats.has(seat)) seat++;
-      if (seat >= busSeats) continue;
-      Object.assign(j, { vehicle: 0, seat, departure, arrival: call.arrival + slot * rail.period });
+      if (seat >= (boat ? 2 : busSeats)) continue;
+      Object.assign(j, { vehicle: 0, seat, departure, arrival: call.arrival + slot * period });
       return;
     }
   }
@@ -288,15 +312,15 @@ export function vehicleAt(line: number, now: number, vehicle: number) {
 }
 // Split the two-second dwell into exits, a short clear interval and entries.
 // Seat order is stable even if a different rider gets recalled mid-stop.
-const stepTime = .5;
+const stepTime = (j: Journey) => j.service === 'yacht' ? .8 : .5;
 const stagger = .15;
 export function journeyPhase(j: Journey, now: number) {
   if (j.departure === undefined || j.arrival === undefined) return 'walking';
   const offset = (j.seat ?? 0) * stagger;
   if (now < j.departure - .95 + offset) return 'waiting';
-  if (now < j.departure - .95 + offset + stepTime) return 'boarding';
+  if (now < j.departure - .95 + offset + stepTime(j)) return 'boarding';
   if (now < j.arrival + offset) return 'riding';
-  if (now < j.arrival + offset + stepTime) return 'alighting';
+  if (now < j.arrival + offset + stepTime(j)) return 'alighting';
   return 'arrived';
 }
 
@@ -304,11 +328,22 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
   const offset = (j.seat ?? 0) * stagger;
   const stop = exiting ? j.arrival! : j.departure!;
   const start = stop + offset - (exiting ? 0 : .95);
-  const t = Math.max(0, Math.min(1, (now - start) / stepTime));
+  const t = Math.max(0, Math.min(1, (now - start) / stepTime(j)));
   const eased = t * t * (3 - 2 * t);
   const street = exiting ? eased : 1 - eased;
-  const vehicle = ridingPose(j, stop);
+  const vehicle = ridingPose(j, j.service === 'yacht' ? now : stop);
   const [px, py] = platform(j, exiting);
+  if (j.service === 'yacht') {
+    const wait = exiting ? 0 : j.boardOffset ?? 0;
+    const endY = py + wait;
+    // Cross the gangway first, then walk along the deck to the assigned seat.
+    const deck = Math.min(1, street * 3);
+    const ramp = Math.max(0, (street * 3 - 1) / 2);
+    const vertical = (exiting ? endY > vehicle.y : endY < vehicle.y) ? 'down' : 'up';
+    const horizontal = (exiting ? px > vehicle.x : px < vehicle.x) ? 'right' : 'left';
+    return { x: vehicle.x + (px - vehicle.x) * deck, y: vehicle.y + (endY - vehicle.y) * ramp,
+      alpha: 1, dir: deck < 1 ? horizontal : vertical } as const;
+  }
   const dx = px + (exiting ? 0 : j.boardOffset ?? 19) - vehicle.x;
   const dy = py - vehicle.y;
   // Approach the side facing the shelter, letting riders off at the rear.

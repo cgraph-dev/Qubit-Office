@@ -3,6 +3,10 @@ export const berths = [
   [1816, 710],
   [2112, 721],
 ] as const;
+export const landings = [[1816, 672], [2112, 760]] as const;
+export const sailing = 12;
+export const turnaround = 4;
+export const voyage = sailing + turnaround;
 export const hull = [
   [-26, -8],
   [9, -8],
@@ -13,17 +17,17 @@ export const hull = [
   [-26, 8],
 ] as const;
 export function shuttle(t: number) {
-  const phase = ((t % 32) + 32) % 32;
-  const back = phase >= 16;
-  const leg = phase % 16;
-  const s = Math.min(1, leg / 12);
+  const phase = ((t % (2 * voyage)) + 2 * voyage) % (2 * voyage);
+  const back = phase >= voyage;
+  const leg = phase % voyage;
+  const s = Math.min(1, leg / sailing);
   const u = (1 - Math.cos(Math.PI * s)) / 2;
   const f = back ? 1 - u : u;
   const [[x, y], [a, b]] = berths;
   const angle =
     Math.atan2((b - y) / 0.55, a - x) +
     (back ? Math.PI : 0) +
-    Math.PI * Math.min(1, Math.max(0, (leg - 13) / 2));
+    Math.PI * Math.min(1, Math.max(0, (leg - sailing - 1) / 2));
   return { x: x + (a - x) * f, y: y + (b - y) * f, angle, speed: Math.sin(Math.PI * s) };
 }
 // Include the full turning radius in the route audit, even at the quays.
@@ -38,10 +42,35 @@ export function project(p: ReturnType<typeof shuttle>, u: number, v: number, z =
   return [p.x + scale * x, p.y + scale * y] as const;
 }
 
+// Only deploy the gangway while the hull is stationary and facing the quay.
+export function gangway(t: number) {
+  const phase = ((t % (2 * voyage)) + 2 * voyage) % (2 * voyage);
+  const leg = phase % voyage;
+  if (leg < sailing) return;
+  const leaving = leg >= voyage - 1;
+  if (!leaving && leg > sailing + 1) return;
+  const dock = phase >= voyage ? 0 : 1;
+  const [x,y] = landings[dock];
+  const end = berths[dock][1] + (dock ? 1 : -1) * (leaving ? 1 : 14);
+  return { x, y, end };
+}
+
 export function crossing(c: CanvasRenderingContext2D, t: number) {
   const p = shuttle(t);
   const view = c.getTransform();
   if ((p.x + 132) * view.a + view.e < 0 || (p.x - 132) * view.a + view.e > c.canvas.width) return;
+  const ramp = gangway(t);
+  if (ramp) {
+    const top = Math.min(ramp.y, ramp.end);
+    const length = Math.abs(ramp.end - ramp.y);
+    c.fillStyle = '#283347';
+    c.fillRect(ramp.x - 6, top, 12, length);
+    c.fillStyle = '#d7b183';
+    for (let step = 0; step < length; step += 3)
+      c.fillRect(ramp.x - 5, top + step, 10, 2);
+    c.fillStyle = '#fff3ba';
+    for (const side of [-6, 5]) c.fillRect(ramp.x + side, top, 1, length);
+  }
   c.save();
   c.translate(0, Math.sin(t * 2.7) * 0.55);
   c.translate(p.x, p.y);

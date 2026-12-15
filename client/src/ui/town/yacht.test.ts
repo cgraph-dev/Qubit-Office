@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { berths, shuttle, project } from './yacht';
+import { doorStep, islandTrip, journeyPhase, onward, platform, reserveDeparture, ridingPose } from './journeys';
+import { berths, shuttle, project, gangway } from './yacht';
 import { directions, lots } from './harbor';
 import { boardwalks } from './geography';
 
@@ -33,4 +34,50 @@ it('connects each end of every public deck to HQ on the same grid as its artwork
       const end = [2 * i, 2 * j];
       expect(directions(x, y, end[0], end[1]).slice(-2), end.join(',')).toEqual(end);
     }
+});
+
+it('boards two distinct deck positions in both directions and walks to the actual door', () => {
+  for (const [start, end] of [['tower', 'island'], ['island', 'garden']]) {
+    const [x,y] = lots[start];
+    const ride = islandTrip(x, y, end, lots, directions)!;
+    expect(ride.route.slice(-2)).toEqual(platform(ride.plan));
+    const first = ride.plan;
+    const second = { ...first }, third = { ...first };
+    reserveDeparture(first, 22, []);
+    reserveDeparture(second, 22, [first]);
+    reserveDeparture(third, 22, [first, second]);
+    expect(second.departure).toBe(first.departure);
+    expect(third.departure).toBe(first.departure! + 32);
+    expect(ridingPose(first, first.departure! + 6).x).not.toBe(ridingPose(second, second.departure! + 6).x);
+    for (const j of [first, second]) {
+      const t = j.departure!;
+      expect(journeyPhase(j, t - 1)).toBe('waiting');
+      expect(journeyPhase(j, t + 6)).toBe('riding');
+      expect(journeyPhase(j, t + 13)).toBe('arrived');
+      for (let frame = -60; frame <= 780; frame++) {
+        const now = t + frame / 60;
+        const phase = journeyPhase(j, now);
+        if (phase !== 'boarding' && phase !== 'alighting') continue;
+        const exit = phase === 'alighting';
+        expect(gangway(now)?.x).toBe(platform(j, exit)[0] / 2);
+        expect(shuttle(now).speed).toBeCloseTo(0);
+        expect(doorStep(j, now, exit).alpha).toBe(1);
+      }
+      const finish = doorStep(j, t + 13, true);
+      expect([finish.x, finish.y]).toEqual(platform(j, true));
+      expect(onward(j, lots, directions).route.slice(-2)).toEqual(lots[end].slice(0, 2));
+    }
+    // A work recall drops the first rider's reservation before boarding.
+    const replacement = { ...ride.plan };
+    reserveDeparture(replacement, 22, [second, third]);
+    expect([replacement.departure, replacement.seat]).toEqual([first.departure, first.seat]);
+  }
+});
+
+it('keeps walkers on land for local trips and inaccessible docks', () => {
+  const [x, y] = lots.tower;
+  expect(islandTrip(x, y, 'garden', lots, directions)).toBeUndefined();
+  expect(islandTrip(x, y, 'island', lots, () => [])).toBeUndefined();
+  expect(gangway(14)).toBeUndefined();
+  expect(gangway(30)).toBeUndefined();
 });
