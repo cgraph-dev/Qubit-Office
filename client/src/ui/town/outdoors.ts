@@ -641,6 +641,18 @@ export function outdoorsScene(
     c.clip();
     r(0, 0, 384, 224, '#deccad');
     for (let i = 0; i < 16; i++) r(i * 24, 0, 1, 224, '#b29b8d');
+    for (let y = 16; y < 224; y += 16) r(0, y, 384, 1, '#bea993');
+    // Keep the entry apron between the bleachers clear for arrivals.
+    for (const x of [32, 262]) {
+      r(x + 2, 210, 89, 11, '#815e4c66');
+      for (let i = 0; i < 6; i++) {
+        const seat = x + 15 * i;
+        r(seat, 207, 13, 11, ink);
+        r(seat + 1, 208, 11, 8, i % 2 ? '#3693a0' : '#dc694e');
+        r(seat + 1, 209, 11, 2, '#fff0cc');
+        r(seat + 1, 215, 11, 2, '#593e53');
+      }
+    }
     for (const x of [46, 125, 236, 319]) prop('parasol', x, 43);
     // Twin changing booths on the dry side of the coping.
     r(161,7,62,40,ink);
@@ -668,6 +680,18 @@ export function outdoorsScene(
     }
     for (let i = 0; i < 175; i++)
       r(32 + ((i * 137 + Math.floor(t * 9)) % 314), 60 + ((i * 31) % 134), 6, 1, '#93e4e6');
+    // Shaded starting blocks face the four lanes, away from the access ladders.
+    for (let lane = 0; lane < 4; lane++) {
+      const y = 71 + lane * 34;
+      r(15,y,15,12,ink);
+      r(16,y-2,13,9,cream);
+      r(17,y,11,5,'#3583af');
+      r(351,y-6,3,14,'#136c89');
+      for (let i=0; i<7; i++) {
+        const k = (t * 12 + lane * 11 + i * 43) % 304;
+        r(32+k,y+6+Math.sin(k/9 + t*2)*3,8,2,'#bfffff88');
+      }
+    }
     const x = 55 + 270 * walk;
     c.save();
     c.beginPath();
@@ -675,7 +699,14 @@ export function outdoorsScene(
     c.clip();
     actor(x, 110 + 13 * (size?.[1] ?? 1) + Math.sin(t * 5), 'stand', u < 0.5 ? 'right' : 'left');
     c.restore();
-    for (let j = 0; j < 9; j++) r(x - 13 + j * 3, 111 + Math.sin(j + t * 8) * 2, 4, 2, cream);
+    if (a) {
+      const sign = u < .5 ? 1 : -1;
+      for (let j = 0; j < 9; j++) {
+        const wave = Math.sin(j + t * 8);
+        r(x - 13 + j * 3, 111 + wave * 2, 4, 2, cream);
+        r(x - sign * (13 + j * 2), 110 + wave * 5, 3, 1, '#bdfeff');
+      }
+    }
   } else if (id === 'marina') {
     if (!onMap) waves(0);
     c.drawImage(jetty(), 0, 0);
