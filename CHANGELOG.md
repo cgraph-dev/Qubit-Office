@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ao abrir um ambiente, o mapa interno cabe na tela. Em celulares, o zoom fica fora da cena e a câmera da rua deixa espaço para os personagens e suas falas.
 - Ao reconectar, visitantes ainda ociosos voltam a pontos separados da calçada sem repetir a fila do elevador. As sessões que receberam trabalho ficam no escritório.
 - O teatro ganhou cortinas com detalhes em dourado, o cinema ganhou caixas de som e o estúdio ganhou iluminação própria. O fliperama e os dois espaços financeiros agora têm telas distintas.
 - Em trajetos longos, visitantes podem pegar transporte até uma parada próxima e caminhar até a porta do destino, mesmo sem uma parada com o nome do prédio.

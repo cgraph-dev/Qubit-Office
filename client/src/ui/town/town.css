@@ -767,6 +767,24 @@
   gap: 4px;
 }
 
+/* Keep the zoom bar out of the playing surface on narrow or short screens. */
+@media (max-width: 900px), (max-height: 540px) {
+  .town .room-view {
+    display: flex;
+    flex-direction: column;
+  }
+  .town .room-scroll {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .town .room-zoom {
+    position: static;
+    justify-content: center;
+    padding: 3px;
+  }
+}
+
 .town.scene header strong {
   min-width: 6rem;
   overflow-wrap: anywhere;

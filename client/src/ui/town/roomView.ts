@@ -15,12 +15,12 @@ export function roomView(stage: HTMLCanvasElement) {
   let scale = 0;
   let manual: number | undefined;
   function resize() {
-    const w = scroll.offsetWidth, h = scroll.offsetHeight;
+    const w = scroll.clientWidth, h = scroll.clientHeight;
     if (!w || !h) return;
     const fit = Math.min(w / stage.width, h / stage.height);
     const x = scale * stage.width > w ? (scroll.scrollLeft + w / 2) / scale : stage.width / 2;
     const y = scale * stage.height > h ? (scroll.scrollTop + h / 2) / scale : stage.height / 2;
-    scale = manual === 0 ? fit : manual ?? Math.max(2, fit);
+    scale = manual || fit;
     stage.style.width = stage.width * scale + 'px';
     stage.style.height = stage.height * scale + 'px';
     scroll.scrollLeft = x * scale - w / 2;

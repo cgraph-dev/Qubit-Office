@@ -516,11 +516,14 @@ export function cityMap(
     follow.value = '';
     cx = x;
     cy = y;
+    // Leave room for a full standing sprite and its speech bubble even
+    // when the phone is sideways. Manual wheel zoom keeps its own limits.
+    const streetScale = Math.min(classic ? 2 : 5.2, map.clientWidth / 145, map.clientHeight / 126);
     zoom = Math.min(
       48,
       Math.max(
         1,
-        (classic ? 2 : 5.2) / Math.min(map.clientWidth / extentW, map.clientHeight / (extentH * pitch)),
+        streetScale / Math.min(map.clientWidth / extentW, map.clientHeight / (extentH * pitch)),
       ),
     );
     camera();
