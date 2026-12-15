@@ -44,7 +44,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 172 of 200 boxes checked and 28 open. The numbered requirements account for 113 of 132 checked. The other 59 of 68 are implementation and review notes. These rows overlap and vary in scope. The 86% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 174 of 200 boxes checked and 26 open. The numbered requirements account for 115 of 132 checked. The other 59 of 68 are implementation and review notes. These rows overlap and vary in scope. The 87% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -406,8 +406,10 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 - [x] J1 Automate entrance/exit reachability and visual smoke tests for every destination, interaction, avatar orientation and camera scale. Save failing seed, route and screenshot.
   - 5a8b978 · scripts/check-city-matrix.cjs checked 192 return and outbound routes in both layouts, 140 activities at five scales and 320 avatar frames in four directions. Failure output includes seed, route, scene and PNG. These are isolated renderer checks. Device and performance review stays under P10.
-- [ ] J2 Exercise empty, crowded and disconnected offices. Check navigation with Qubit, Codex and Claude independently as available. Verify no synthetic World traffic, spend, task launches or session switching.
-- [ ] J3 Test reload during travel, save upgrades, historic replay and going offline. Verify exact session identity, pending approvals and uninterrupted background work.
+- [x] J2 Exercise empty, crowded and disconnected offices. Check navigation with Qubit, Codex and Claude independently as available. Verify no synthetic World traffic, spend, task launches or session switching.
+  - 6efc58d · scripts/check-city-connections.cjs opened an empty city and separate 24-session Qubit, Codex and Claude fixtures. Follow, disconnect, stale revision, work status, hotel and return passed. The browser intercepted streams, blocked writes and checked session IDs, task counts and recorded costs. No provider account was exercised.
+- [x] J3 Test reload during travel, save upgrades, historic replay and going offline. Verify exact session identity, pending approvals and uninterrupted background work.
+  - 1ff880f · The same isolated Chromium check reloaded mid-walk and returned from history to the new live revision after reconnect. The pending permission, session IDs and background tool count matched the fixture. scripts/check-city-draft.cjs restored the v1 desk and report with the scoped draft. Travel restarts from current availability after a reload. Real provider interruption stays under P05.
 - [ ] J4 Benchmark against the same machine before the change. Measure frame times, memory, hidden-tab CPU and repeated scene switches. Cache terrain, cull unseen actors and stop timers after exit.
 - [ ] J5 Run focused tests after each system, then release checks on the final integrated build. Review desktop and phone captures, keyboard-only, reduced motion, locales, credits and asset packaging. Record remaining failures independently of the original Office release.
 

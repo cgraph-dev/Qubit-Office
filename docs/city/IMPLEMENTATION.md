@@ -29,4 +29,4 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
 | M8 M9 N5 L04 P10 | `projection.ts` `map.ts` | Capture matched street, interior, seasonal and device views after implementation. |
-| J2 J3 J4 J5 | `map.ts` `presence.ts` | Run reachability, load, reconnect, migration and timing matrix at workstream freeze. |
+| J4 J5 | `map.ts` `presence.ts` | Benchmark visible and hidden scenes against the baseline. Run final integrated checks at workstream freeze. |
