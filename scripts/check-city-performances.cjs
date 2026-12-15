@@ -44,6 +44,15 @@ const bundle = buildSync({
           if ([...seen].some(n => n >= count)) throw Error(key + ' invented a visitor');
           if (count && seconds === 4 && !seen.has(0)) throw Error(key + ' missing solo visitor');
         }
+        if (cue[0] === 'cinema') {
+          const guests = Array.from({ length: 10 }, (_, i) => ({ id: String(i), seed: i + 1 }));
+          const seen = new Set();
+          city.perform(c, cue, 4, 4, guests, 13, false, n => {
+            if (seen.has(n)) throw Error(key + ' duplicated a visitor across seating banks');
+            seen.add(n);
+          });
+          if (seen.size < 3) throw Error(key + ' missing audience');
+        }
         const addedScene = cues.indexOf(cue) >= 91;
         for (let i = 0; i <= 96; i++) {
           const heads = [];

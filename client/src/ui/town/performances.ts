@@ -91,7 +91,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   }
   function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none') {
     if (!cast[i]) return;
-    if (i < 2) mark?.(i, x, y - 28);
+    mark?.(i, x, y - 28);
     const a = cast[i],
       s = characterSprite({
         appearance: appearanceFromSeed(a.seed, {
@@ -406,7 +406,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           r(192 + d * (64 - i * 0.75) - i * 0.35, 14 + i, 2 + i * 0.7, 1, '#ffec992b');
       for (let j = 0; j < 19; j++) disc(102 + j * 10, 102, 2, j % 2 ? gold : cream);
       const x = 192 + (active ? 25 * Math.sin(t * 3) : 0);
-      if (id === 'cabaret') {
+      if (id === 'cabaret' && cast.length) {
         // Adult stage silhouette with long gloves, a removable evening gown and fan choreography.
         const sway = active ? Math.sin(t * 4) : 0,
           hip = x + sway * 5;
@@ -584,6 +584,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       prop(theme === 'lobby' ? 'reception_desk' : theme === 'locker' ? 'bench' : 'meeting_table', 192, 100);
   }
   function wings() {
+    // Cast slots 0 and 1 already occupy the central aisle.
+    let nextViewer = 2;
     const props = (kind: Parameters<typeof prop>[0], coords: number[][]) => {
       for (const [x, y] of coords) prop(kind, x, y);
     };
@@ -647,7 +649,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
           for (let j = 0; j < 4; j++) {
             const x = u(85 + j * 21);
             prop('armchair', x, y);
-            if ((j + y) % 3 === 0) person(4 + j, x, y - 2, 'wait', 'up', 'popcorn');
+            if ((j + y) % 3 === 0) person(nextViewer++, x, y - 2, 'wait', 'up', 'popcorn');
           }
         for (const x of [u(76), u(157)]) for (let y = 125; y < 223; y += 14) r(x, y, 2, 4, gold);
       } else if (theme === 'velvet' || theme === 'kitchen') {
