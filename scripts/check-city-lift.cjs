@@ -45,6 +45,9 @@ const assert = require('node:assert/strict');
           assert.notEqual(await room.getAttribute('data-feet'),start);
         }
         await walkDeck();
+        const roofFeet = await room.getAttribute('data-feet');
+        const name = await room.getAttribute('data-visitor-name');
+        assert(name);
         const roof = await room.evaluate(c => c.toDataURL());
         await select.selectOption('basement');
         assert(await controls.nth(1).isDisabled());
@@ -52,6 +55,8 @@ const assert = require('node:assert/strict');
         assert.notEqual(await room.evaluate(c => c.toDataURL()), roof);
         await p.keyboard.press('Escape');
         assert.equal(await select.inputValue(), 'roof');
+        assert.equal(await room.getAttribute('data-feet'), roofFeet);
+        assert.equal(await room.getAttribute('data-visitor-name'), name);
         await controls.first().click();
         assert.equal(await select.inputValue(), place + ':1');
         assert(await select.evaluate(n => n === document.activeElement));

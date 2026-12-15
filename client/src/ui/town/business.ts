@@ -346,7 +346,7 @@ export function business(
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
-    walker.enter(deck ? 'deck' : actions.hidden ? 'office' : 'desks', identity, list.value + '/' + deck + '/' + stage.height);
+    walker.enter(deck ? 'deck' : actions.hidden ? 'office' : 'desks', identity, place + '/' + list.value + '/' + deck + '/' + stage.height);
     if (deck) {
       paintDeck(c, deck === 'roof', motion.checked ? 0 : performance.now() / 1000,
         cityAmbient(ctx.prefs.daylight).night, place);
@@ -581,6 +581,7 @@ export function business(
   }
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    walker.clear();
     hide();
     window.removeEventListener('storage', receive);
     off.forEach((f) => f());

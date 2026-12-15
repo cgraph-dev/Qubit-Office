@@ -22,6 +22,9 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     key = '';
   let appearance: ReturnType<typeof appearanceFromSeed> | undefined;
   let dir: Dir = 'down';
+  // The dialog owns these bookmarks. A return trip restores feet and facing,
+  // never a stale movement queue or an agent's seat reservation.
+  const positions = new Map<string, { pos: number; dir: Dir }>();
   const route: number[] = [];
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
@@ -30,6 +33,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     const delta = next - pos;
     dir = delta === 1 ? 'right' : delta === -1 ? 'left' : delta > 0 ? 'down' : 'up';
     pos = next;
+    positions.set(key, {pos, dir});
     stage.dataset.feet = String(pos);
   }
   stage.addEventListener('keydown', (e) => {
@@ -41,6 +45,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
     last = performance.now();
   });
   return {
+    clear() { positions.clear(); },
     reset() {
       key = '';
       appearance = undefined;
@@ -51,10 +56,14 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       if (key === id) return;
       key = id;
       tiles = pavementFor(place);
-      pos = closest(tiles, 192, stage.height - 10);
+      const saved = positions.get(id);
+      pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
       route.length = 0;
-      appearance = pos < 0 ? undefined : appearanceFromSeed(0, identity());
-      dir = 'up';
+      const person = identity();
+      appearance = pos < 0 ? undefined : appearanceFromSeed(0, person);
+      dir = saved?.dir ?? 'up';
+      last = -Infinity;
+      stage.dataset.visitorName = person.name;
       stage.dataset.feet = String(pos);
       stage.dataset.walkway = place;
     },

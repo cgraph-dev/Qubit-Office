@@ -694,6 +694,7 @@ function openHarbor(ctx: UiContext) {
   document.addEventListener('visibilitychange', update);
   check.onchange = update;
   dialog.onclose = () => {
+    walker.clear();
     if (switches) {
       switches--;
       return;
