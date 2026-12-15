@@ -40,3 +40,12 @@ it('keeps the path open after recall and holds still when motion is reduced', ()
   expect(sample(0, true, false)).toEqual(sample(7, true, false));
   expect(trailAt('castle', undefined, 2, 16, 16, false, false)?.souvenir).toBe(4);
 });
+
+it('opens the same candle garden from both haunted sites before their paths diverge', () => {
+  for (const [site, action, next] of [['castle', 'ghost', 'supper'], ['cemetery', 'light', 'chapel']]) {
+    const at = (age: number) => trailAt(site, action, 0, age, 8, false, true);
+    expect(at(0)).toMatchObject({ room: 'garden', gate: 0 });
+    expect(at(1.5)).toMatchObject({ room: 'garden', gate: 1 });
+    expect(at(3)?.room).toBe(next);
+  }
+});

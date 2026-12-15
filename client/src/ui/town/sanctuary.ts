@@ -1,3 +1,4 @@
+import { tools } from './horticulture';
 import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
@@ -276,11 +277,44 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   }
 }
 
+// The cemetery and the keep share a processional walk. The lane at x=1120
+// is a through route, so the rose beds sit outside its paving.
+function castleWalk(c: CanvasRenderingContext2D) {
+  const { box, oval, stroke } = tools(c);
+  const walk = 'M1076 424H1120V356H1160';
+  for (const [width, color] of [[11, '#51415e'], [9, '#e1c9a8'], [7, '#978497']] as const)
+    stroke(walk, width, color);
+  for (let i = 0; i < 17; i++) {
+    box(1116, 358 + i * 4, 8, 0.6, '#51415e');
+    box(i % 2 ? 1119 : 1121, 358 + i * 4, 0.5, 4, '#51415e');
+  }
+  for (const [x, y, count] of [[1129, 363, 9], [1042, 428, 7], [1130, 352, 8]]) {
+    for (let i = 0; i < count; i++) {
+      const u = x + i * 3;
+      oval(u, y + 1, 3, 2, '#183d45');
+      oval(u, y, 3, 2, '#45704f');
+      box(u - 1, y - 2, 2, 2, i % 2 ? '#f08c9a' : '#f8cca0');
+      box(u, y - 2, 1, 1, '#fff3b1');
+    }
+  }
+  for (const y of [365, 389, 415]) {
+    for (const x of [1114, 1126]) {
+      box(x - 1, y - 7, 3, 8, '#312a42');
+      box(x, y - 7, 1, 7, '#aea1aa');
+      box(x - 2, y - 11, 5, 6, '#312a42');
+      box(x - 1, y - 10, 3, 4, '#ffb558');
+      box(x, y - 9, 1, 3, '#fff9c9');
+      oval(x, y - 8, 5, 5, '#ffc37433');
+    }
+  }
+}
+
 // A second garden across the cemetery gate. Leave the public east-west path
 // at y=480 intact and align the private paving with the visitor's footsteps.
 export const memorial = { x: 1056, y: 440, w: 40, h: 70 };
 export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
+  castleWalk(c);
   c.translate(memorial.x, memorial.y);
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
@@ -341,6 +375,18 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
     y: 2 * (memorial.y + 65),
     paint(ctx: CanvasRenderingContext2D, t: number) {
       ctx.save();
+      // Wisps travel between the castle steps and the graveyard gate.
+      for (let j = 0; j < 4; j++) {
+        const d = 152 * ((t / 13 + j / 4) % 1);
+        const x = 2 * (1160 - Math.min(40, d) - Math.max(0, d - 108));
+        const y = 2 * (356 + Math.min(68, Math.max(0, d - 40))) - 9 + Math.sin(t * 3 + j) * 3;
+        ctx.fillStyle = '#86f7ff33';
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c9ffff';
+        ctx.fillRect(x - 1, y - 2, 3, 4);
+      }
       ctx.translate(2 * memorial.x, 2 * (memorial.y - 14));
       for (let i = 0; i < 10; i++) {
         const phase = (t / 4 + i * 0.37) % 1;

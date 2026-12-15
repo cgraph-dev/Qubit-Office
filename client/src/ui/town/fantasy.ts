@@ -108,7 +108,32 @@ export function paintTrail(
   const moving = Math.sin(4 * t);
   switch (room) {
     case 'garden':
-      for (let i = 0; i < 14; i++) gem(i * 29, 194 + 7 * Math.sin(i), i % 2 ? rose : gold);
+      // The procession lights the keep, then the iron gates part for the party.
+      box(132, 66, 122, 70, stone);
+      for (const u of [135, 192, 249]) {
+        const top = u === 192 ? 35 : 57;
+        box(u - 15, top, 30, 134 - top, stone);
+        for (let j = 0; j < 17; j++) {
+          r(u - j, top - 31 + j * 2, j * 2 + 2, 3, '#37264f');
+          r(u - j, top - 31 + j * 2, j + 1, 2, '#744789');
+        }
+        for (const d of [-7, 4]) box(u + d, top + 8, 6, 17, contact > 0.4 ? gold : ink);
+      }
+      box(171, 83, 42, 54, ink);
+      for (const d of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const u = 192 + d * (2 + i * 5 + gate * 21);
+          r(u, 86, 2, 49, '#9280ae');
+          r(u, 88, 2, 3, gold);
+        }
+        for (const v of [100, 123]) r(192 + d * (11 + gate * 21) - 10, v, 21, 3, stone);
+        if (gate) ghost(192 + d * (36 + 32 * gate), 119 - gate * 36);
+      }
+      for (let i = 0; i < 14; i++) {
+        const u = i * 29, height = 5 + 13 * Math.min(1, Math.max(0, (x - u) / 24));
+        r(u, 212 - height, 2, height, '#83bd72');
+        gem(u, 212 - height, i % 2 ? rose : gold, height / 18);
+      }
       break;
     case 'chapel':
     case 'crypt':

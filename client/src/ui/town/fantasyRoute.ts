@@ -32,7 +32,7 @@ type Room = keyof typeof titles;
 const routes: Record<string, Room[]> = {
   'cemetery/light': ['garden', 'chapel', 'crypt'],
   'castle/spell': ['portrait', 'library', 'vault', 'lab', 'roof'],
-  'castle/ghost': ['supper', 'ball'],
+  'castle/ghost': ['garden', 'supper', 'ball'],
   'cave/gem': ['falls', 'notes', 'beam'],
   'cave/scan': ['mine', 'lake', 'wood'],
   'dungeon/rune': ['mirror', 'bridge', 'treasure'],
