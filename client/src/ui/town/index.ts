@@ -1,3 +1,4 @@
+import { services } from './serviceDesks';
 import { connected } from './signals';
 import { aquatics } from './aquatics';
 import { recruit } from './recruit';
@@ -426,6 +427,15 @@ function openHarbor(ctx: UiContext) {
     enterSite(venue, venueTitle, true);
     work.inspect();
   });
+  const serviceDesk = button(header, '', () => {
+    const service = services[venue];
+    const host = buttons.find(b => b.dataset.place === service?.host);
+    if (!host || !service || service.host === venue) return;
+    const site = venue;
+    enterSite(service.host, host.textContent!, true);
+    work.inspectService(site);
+  });
+  serviceDesk.hidden = true;
   const lift = button(header, tr('Andares'), () => {
     enterSite(venue, venueTitle, true);
     dialog.querySelector<HTMLSelectElement>('.town-lift select')?.focus({ preventScroll: true });
@@ -567,6 +577,12 @@ function openHarbor(ctx: UiContext) {
     offices.hidden = !hasWorkrooms(venue) || (view !== 'activity' && view !== 'office');
     desks.hidden = !hasWorkrooms(venue) || (view !== 'native' && view !== 'activity');
     lift.hidden = desks.hidden;
+    const service = services[venue];
+    serviceDesk.hidden = !service || service.host === venue || view !== 'activity';
+    if (!serviceDesk.hidden) {
+      serviceDesk.dataset.service = venue;
+      serviceDesk.textContent = service.label() + ' → ' + buttons.find(b => b.dataset.place === service.host)?.textContent;
+    } else delete serviceDesk.dataset.service;
     prefs.hidden = view === 'map';
     minute.hidden = venue !== 'hall' || view !== 'activity';
     back.hidden = view === 'map';

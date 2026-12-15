@@ -69,7 +69,15 @@ const assert = require('node:assert/strict');
         assert(!(await offices.isVisible()), id);
         assert(!(await d.locator('[data-desks]').isVisible()), id);
       }
-      if (await offices.isVisible()) {
+      if (!await offices.isVisible()) {
+        const service = d.locator('[data-service="'+id+'"]');
+        await service.click();
+        const desk = d.locator('.town-desk-ui:visible');
+        const key = await desk.locator('select').first().inputValue();
+        assert(key.endsWith(':service:'+id),key);
+        assert.equal(await desk.locator('.town-actions button').count(),3);
+        assert(await desk.locator('select').nth(1).isEnabled());
+      } else {
         await offices.click();
         await d.locator('canvas.town-native').waitFor();
         assert(Number(await d.locator('canvas.town-native').getAttribute('data-rooms')) >= 1, id);

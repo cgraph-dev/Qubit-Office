@@ -1,3 +1,4 @@
+import { services } from './serviceDesks';
 import { verticalNav, paintDeck } from './vertical';
 import { cityAmbient } from './weather';
 import { civicDirectory, ensureFloors, floorAssignments, floorVisitors } from './floors';
@@ -588,6 +589,13 @@ export function business(
       const guests = visitors();
       return root.hidden ? guests : deck ? [] : floorVisitors(guests, place, list.value, assignments);
     },
+    inspectService(site: string) {
+      const key = place + ':service:' + site;
+      if (root.hidden || !rooms.has(key) || services[site]?.host !== place) return;
+      list.value = key;
+      enter();
+      inspect.click();
+    },
     inspect: (level?: number) => {
       if (level !== undefined) {
         const key = place + ':' + level;
@@ -604,7 +612,7 @@ export function business(
     },
     show(id: string, label: string, followed?: string) {
       place = id;
-      title.textContent = label;
+      title.textContent = services[id] ? label + ' · ' + services[id].label() : label;
       root.hidden = false;
       document.addEventListener('visibilitychange', tick);
       saved.textContent =

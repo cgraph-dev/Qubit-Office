@@ -22,7 +22,12 @@ export function venueSnapshot(
   }
   room(home, label);
   const levels = new Map(floorsFor(place).slice(1).map(f => [f.key, f.name]));
-  for (const [key, name] of levels) room(home + '/' + key, name);
+  for (const [key, name] of levels) {
+    // Service floors appear in the simulation on first use, never as empty wings.
+    const desk = rooms.get(key);
+    if (key.includes(':service:') && !desk?.desks.some(Boolean) && !desk?.notes.some(Boolean)) continue;
+    room(home + '/' + key, name);
+  }
   for (const [key, r] of rooms) {
     if (r.place !== place) continue;
     if (key.startsWith('live:')) {

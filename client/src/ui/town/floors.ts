@@ -1,3 +1,4 @@
+import { services } from './serviceDesks';
 import { floorId, type Floor } from '../../world/town/catalog';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
@@ -23,7 +24,12 @@ export function floorsFor(place: string): Floor[] {
   const names = [place === 'hotel' ? tr('Recepção') : tr('Escritório')];
   if (multilevel.has(place)) names.push(tr('1º andar · Administração'), tr('2º andar · Reuniões'));
   for (const section of civicDirectory()) if (section.place === place) names[section.level] = section.name;
-  return names.map((name, i) => ({ key: floorId(place, i), name }));
+  const floors = names.map((name, i) => ({ key: floorId(place, i), name }));
+  for (const [site, service] of Object.entries(services)) {
+    if (service.host === place && site !== place)
+      floors.push({ key: place + ':service:' + site, name: service.label() });
+  }
+  return floors;
 }
 
 export function ensureFloors(rooms: Rooms, place: string) {
