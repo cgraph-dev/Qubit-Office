@@ -4,7 +4,7 @@ import { excursion } from './excursions';
 import {
   doorStep, journeyPhase,
   planRide,
-  connectedWalk, reachableRide,
+  connectedWalk, reachableRide, rideToDoor, onward,
   timetable,
   lines,
   platform,
@@ -131,4 +131,30 @@ it('walks through stationary doors from the reserved bench and clears before boa
       }
     }
   }
+});
+
+it('carries idle visitors toward unlisted venues and preserves the last walk', () => {
+  const named = new Set(lines.flatMap(l => l.stops.map(s => s[2])));
+  const served = new Set<number>();
+  const extra = new Set<string>();
+  for (const [site, [u, v]] of Object.entries(lots)) {
+    for (const { stops } of lines) for (const [a, b] of stops) {
+      const direct = directions(2*a, 2*b, u, v);
+      const ride = rideToDoor(2*a, 2*b, site, 'taxi', lots, directions, direct, 5);
+      if (!ride) continue;
+      const { plan, route } = ride;
+      served.add(plan.line);
+      if (!named.has(site)) extra.add(site);
+      expect(route.length ? route.slice(-2) : [2*a, 2*b]).toEqual(platform(plan));
+      reserveDeparture(plan, 5, []);
+      expect(plan.arrival!).toBeGreaterThan(plan.departure!);
+      const last = onward(plan, lots, directions);
+      expect(last.destination).toBe(site);
+      expect(last.route.length ? last.route.slice(-2) : platform(plan, true)).toEqual([u,v]);
+      expect(route.length + last.route.length).toBeLessThan(direct.length);
+      expect(rideToDoor(2*a, 2*b, site, 'bus', lots, () => [], direct, 5)).toBeUndefined();
+    }
+  }
+  expect([...served].sort()).toEqual(lines.map((_,i) => i));
+  expect(extra.size).toBeGreaterThan(0);
 });

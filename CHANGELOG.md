@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Em trajetos longos, visitantes podem pegar transporte até uma parada próxima e caminhar até a porta do destino, mesmo sem uma parada com o nome do prédio.
 - Duas trilhas na serra ligam os mirantes e a margem do riacho. Há quatro bancos novos para conversar e observar aves. A cidade e as salas pausam a animação quando a aba fica oculta.
 - As visitas ganharam gestos de entrega, dança, salto, cumprimento e carinho nos coelhos. O vapor acompanha as xícaras, e os efeitos de água, cesta e aparição seguem o momento do contato.
 - Os barcos fazem curvas com rastros de espuma, as gaivotas alternam voo e planeio e as boias acompanham as ondas. Os trens mostram as janelas nas duas direções e o veículo em exposição gira na plataforma.

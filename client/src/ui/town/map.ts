@@ -59,7 +59,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, lines, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, ridingPose, returnTrip, type Journey } from './journeys';
+import { busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, ridingPose, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -2232,8 +2232,14 @@ export function cityMap(
           const [x, y] = lots[target];
           const boat = !classic && !quiet.checked && target !== 'tower'
             ? islandTrip(p.x, p.y, target, lots, directions) : undefined;
-          const route = boat?.route ?? connectedWalk(directions, p.x, p.y, x, y);
-          if (boat) rides.passengers.set(id, boat.plan);
+          const direct = boat ? undefined : connectedWalk(directions, p.x, p.y, x, y);
+          const transfer = boat ?? (!classic && !quiet.checked && !first && index >= 0 &&
+            !joinCouncil && !storyStop && target !== 'tower' && direct
+            ? rideToDoor(p.x, p.y, target, services[((p.seed >>> 0) + p.visits) % services.length],
+                lots, directions, direct, clock)
+            : undefined);
+          const route = transfer?.route ?? direct;
+          if (transfer) rides.passengers.set(id, transfer.plan);
           if (route && index >= 0) {
             seen.add(target);
             memory.set(id, seen);
@@ -2241,7 +2247,7 @@ export function cityMap(
           }
           p.visits++;
           p.route = route ?? [];
-          p.destination = route && !boat && target !== 'tower' ? target : '';
+          p.destination = route && !transfer && target !== 'tower' ? target : '';
           p.pause =
             clock +
             p.route.length * 0.12 +

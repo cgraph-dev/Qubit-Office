@@ -360,3 +360,47 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
     alpha: Math.min(1, street * 4), dir,
   } as const;
 }
+
+// A venue need not be a named transit stop. Price the whole trip, including
+// the last walk, using the direction of travel around each one-way loop.
+export function rideToDoor(
+  x: number, y: number, destination: string, service: Service,
+  lots: Record<string, readonly number[]>, find: Directions, direct: readonly number[], now: number,
+) {
+  const door = lots[destination];
+  if (!door || direct.length < 100 || direct.at(-2) !== door[0] || direct.at(-1) !== door[1]) return;
+  // The estimate does not reserve a place. At boarding we use the actual
+  // clock and account for any passengers who have arrived in the meantime.
+  function estimateTime(plan: Journey, approach: number, last: number) {
+    const preview = { ...plan };
+    reserveDeparture(preview, now + approach / 39, []);
+    return preview.arrival! + dwell + last / 39 - now;
+  }
+  const options: { plan: Journey; estimate: number }[] = [];
+  for (const { line, from, distance } of nearbyStops(x, y)) {
+    if (distance > 320) break;
+    for (const call of timetable(line).calls) {
+      if (call.stop === from) continue;
+      const plan: Journey = { line, from, to: call.stop, destination, service };
+      const [u, v] = platform(plan, true);
+      const last = Math.hypot(u - door[0], v - door[1]);
+      if (last > 320) continue;
+      options.push({ plan, estimate: estimateTime(plan, distance, last) });
+    }
+  }
+  let best: { plan: Journey; route: number[] } | undefined;
+  let budget = direct.length * 4 / 39;
+  // Bound pathfinding per idle decision, including crowded departure waves.
+  for (const { plan, estimate } of options.sort((a,b) => a.estimate - b.estimate).slice(0, 4)) {
+    if (estimate >= budget) break;
+    const route = connectedWalk(find, x, y, ...platform(plan));
+    if (!route) continue;
+    const last = connectedWalk(find, ...platform(plan, true), door[0], door[1]);
+    if (!last) continue;
+    const cost = estimateTime(plan, route.length * 4, last.length * 4);
+    if (cost >= budget) continue;
+    best = { plan, route };
+    budget = cost;
+  }
+  return best;
+}
