@@ -374,6 +374,11 @@ function connect() {
     for (let y = 224; y <= 288; y += 4) if (y !== cy) plan.fill(cx / 4 - 3, y / 4, 7, 1, BLOCKED);
   }
   excludeTraffic(plan);
+  // The cargo pier and lighthouse are separated by an open shipping channel.
+  // Auto-connectors may only cross this channel along the shore.
+  for (let row = 168; row < plan.h; row++)
+    for (let col = 0; col < 128; col++)
+      if ((row >= 194 || col >= 80) && plan.cells[row * plan.w + col] === SEAT) plan.set(col, row, BLOCKED);
   const routed = [doors.vice, doors.island, doors.farm, doors.garden, doors.beach, doors.prison, doors.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
