@@ -59,6 +59,7 @@ const assert = require('node:assert/strict');
       assert.equal(summary.stale, 0);
       if (!summary.recalls) console.log('Inconclusive. No visiting agent began work during this window.');
     } else {
+      const status = process.env.CITY_APPROVAL === '1' ? 'waiting' : 'working';
       const site = p.locator('[data-place=trailers][data-visitor]');
       await site.waitFor({ state: 'attached', timeout: 65000 });
       const name = await site.getAttribute('data-visitor');
@@ -70,16 +71,16 @@ const assert = require('node:assert/strict');
       const scene = p.locator('.town-native');
       await p.locator('.town-native[data-present="1"]').waitFor();
       assert.equal(await scene.getAttribute('data-rooms'), '2');
-      await p.evaluate((id) => {
+      await p.evaluate(({id, status}) => {
         const store = window.qubitOffice.store;
         if (!store.mock || location.search.indexOf('mock=1') < 0) throw new Error('Expected mock');
         const snap = store.snapshot;
         store.applySnapshot({
           ...snap,
           rev: snap.rev + 1,
-          agents: snap.agents.map((a) => (a.id === id ? { ...a, status: 'working' } : a)),
+          agents: snap.agents.map((a) => (a.id === id ? { ...a, status } : a)),
         });
-      }, id);
+      }, {id, status});
       await p.waitForFunction(
         (id) => !Array.from(document.querySelector('.town-follow').options).some((o) => o.value === id),
         id,
@@ -90,11 +91,11 @@ const assert = require('node:assert/strict');
       assert.equal(await site.count(), 0);
       assert(
         await p.evaluate(
-          (id) => window.qubitOffice.store.snapshot.agents.some((a) => a.id === id && a.status === 'working'),
-          id,
+          ({id, status}) => window.qubitOffice.store.snapshot.agents.some((a) => a.id === id && a.status === status),
+          {id, status},
         ),
       );
-      console.log('Demo work interruption released the visitor, city roster, and temporary project room.');
+      console.log('Demo ' + status + ' interruption released the visitor, city roster, and temporary project room.');
     }
     assert.deepEqual(errors, []);
   } finally {
