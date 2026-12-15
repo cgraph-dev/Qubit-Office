@@ -3,7 +3,7 @@ import type { UiContext } from '../context';
 import { session, type Rooms } from './desks';
 
 export function connected(ctx: UiContext) {
-  return !!ctx.store.snapshot && !ctx.store.replaying && (ctx.store.mock || ctx.store.connection === 'open');
+  return !!ctx.store.snapshot && !ctx.store.replaying && (ctx.store.mock || (ctx.store.connection === 'open' && !ctx.store.awaitingRoster));
 }
 
 export function mainSessions(ctx: UiContext) {

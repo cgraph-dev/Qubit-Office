@@ -93,6 +93,9 @@ export class OfficeStore {
   feed: FeedItem[] = [];
   connection: ConnectionState = 'connecting';
   readonly mock: boolean;
+  // A reopened stream may still be displaying the previous session roster.
+  private pendingRoster = true;
+  get awaitingRoster() { return !this.mock && this.pendingRoster; }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private listeners = new Map<keyof StoreEvents, Set<(value: any) => void>>();
@@ -137,6 +140,7 @@ export class OfficeStore {
 
   disconnect(): void {
     this.stopped = true;
+    this.pendingRoster = true;
     if (typeof removeEventListener === 'function') removeEventListener('online', this.onOnline);
     this.clearRetry();
     this.closeSource();
@@ -440,6 +444,7 @@ export class OfficeStore {
   }
 
   private setConnection(state: ConnectionState): void {
+    if (state !== 'mock') this.pendingRoster = true;
     if (this.connection === state) return;
     this.connection = state;
     this.emit('connection', state);
@@ -448,6 +453,7 @@ export class OfficeStore {
   private applySnapshot(snap: OfficeSnapshot): void {
     const cur = this.replay ? this.live?.snap : this.snapshot;
     if (cur && snap.rev < cur.rev && snap.meta.startedAt === cur.meta.startedAt) return;
+    if (this.connection === 'open') this.pendingRoster = false;
     if (this.replay) this.live = { snap, at: Date.now() };
     else this.setSnapshot(snap);
     this.checkBuild(snap.meta.build);

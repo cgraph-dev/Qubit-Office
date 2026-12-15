@@ -23,7 +23,7 @@ import { paintVehicle, streetTraffic } from './vehicles';
 import { phoneRecall } from './recall';
 import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
-import { ledger, scopedSessions } from './signals';
+import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { nearbyTarget, ribbonWhip } from './gesture';
 import { stops } from './scene';
@@ -896,8 +896,7 @@ export function cityMap(
     follow.value = '';
     const person = crowd.get(id);
     const agent = ctx.agent(id);
-    if (!person || !agent || !canVisit(agent, ctx.dismissed) || ctx.store.replaying ||
-        (!ctx.store.mock && ctx.store.connection !== 'open')) return;
+    if (!person || !agent || !canVisit(agent, ctx.dismissed) || !connected(ctx)) return;
     const offset = localPosition(person);
     const x = person.x + (offset?.x ?? 0);
     const y = person.y + (offset?.y ?? 0);
@@ -1433,7 +1432,7 @@ export function cityMap(
   function reconcile() {
     syncResidents();
     refreshSignals();
-    const suspended = ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open');
+    const suspended = !connected(ctx);
     if (suspended) {
       recall.hide();
       ctx.world.townVisitors?.(new Set());
@@ -1551,7 +1550,7 @@ export function cityMap(
     }
 
     const candidates =
-      ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open')
+      !connected(ctx)
         ? []
         : (ctx.store.snapshot?.agents.filter(
             (a) => canVisit(a, ctx.dismissed),

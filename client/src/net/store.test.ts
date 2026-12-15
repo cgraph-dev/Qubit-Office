@@ -189,6 +189,30 @@ describe('OfficeStore: reconexão', () => {
     expect(store.connection).toBe('connecting');
   });
 
+  it('aguarda uma revisão válida antes de readmitir visitantes após reconectar', () => {
+    store.connect();
+    const source = last();
+    const snap = { rev: 8, rooms: [], agents: [], accounts: [], meta: { startedAt: 1 } };
+    source.open();
+    expect(store.awaitingRoster).toBe(true);
+    source.fire('snapshot', snap);
+    expect(store.awaitingRoster).toBe(false);
+    source.readyState = 0;
+    source.fire('error');
+    expect(store.awaitingRoster).toBe(true);
+    source.open();
+    source.fire('snapshot', { ...snap, rev: 7 });
+    expect(store.awaitingRoster).toBe(true);
+    source.fire('snapshot', snap);
+    expect(store.awaitingRoster).toBe(false);
+    store.reconnectNow();
+    last().open();
+    source.fire('snapshot', { ...snap, rev: 9 });
+    expect(store.awaitingRoster).toBe(true);
+    last().fire('snapshot', { ...snap, rev: 1, meta: { startedAt: 2 } });
+    expect(store.awaitingRoster).toBe(false);
+  });
+
   it('aplica snapshot, feed e avisos; JSON inválido é ignorado', () => {
     const notices: unknown[] = [];
     store.on('notice', (n) => notices.push(n));

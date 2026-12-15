@@ -1,3 +1,4 @@
+import { connected } from './signals';
 import { aquatics } from './aquatics';
 import { recruit } from './recruit';
 import { visitorHits } from './visitorHits';
@@ -138,7 +139,7 @@ function openHarbor(ctx: UiContext) {
   let agentId: string | undefined,
     timer = 0;
   function present() {
-    if (ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open')) return [];
+    if (!connected(ctx)) return [];
     const staff = visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
     return staff.length || local.hidden ? staff : localGuests(venue);
   }

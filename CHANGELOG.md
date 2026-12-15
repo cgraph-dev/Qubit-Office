@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ao reconectar, a cidade aguarda a lista atual de sessões antes de mostrar visitantes e liberar o acompanhamento. Quem voltou ao trabalho durante a queda não reaparece na rua.
 - A piscina ganhou uma área maior, arquibancadas, blocos de partida e novas ondulações. A curva oeste, a faixa e as calçadas acompanham o novo limite.
 - Na cidade, visitantes que acabam de entrar chegam de elevador e seguem até a sala reservada. A escolha do elevador considera o trajeto e a fila. Ao voltar ao trabalho, a pessoa libera os lugares temporários sem perder a mesa salva.
 - Nas salas de trabalho da cidade, use a escada ou o elevador para explorar os andares, o terraço e o subsolo. Esc retorna ao andar anterior sem criar mesas.

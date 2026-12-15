@@ -1,3 +1,4 @@
+import { connected } from './signals';
 import { session } from './desks';
 import { bindAgentButton } from './agentButton';
 import { appearanceFromSeed, characterSprite } from '../../art';
@@ -32,7 +33,7 @@ export function phoneRecall(parent: HTMLDialogElement, ctx: UiContext, quiet: HT
   let start = 0;
   let timer: number | undefined;
   function live(id: string) {
-    if (!parent.open || ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open') ||
+    if (!parent.open || !connected(ctx) ||
         ctx.dismissed.has(id)) return;
     const a = ctx.agent(id);
     return a && session(a) === pending.get(id) && recallKind(a) ? a : undefined;

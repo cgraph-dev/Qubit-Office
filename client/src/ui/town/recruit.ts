@@ -1,3 +1,4 @@
+import { connected } from './signals';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
 import { access } from '../../net/access';
@@ -11,7 +12,7 @@ export function supervisor(a: AgentInfo) {
 }
 
 export function recruit(ctx: UiContext, city: HTMLDialogElement, name: string) {
-  const local = () => !ctx.store.mock && !ctx.store.replaying && !access().remote && ctx.store.connection === 'open';
+  const local = () => !ctx.store.mock && connected(ctx) && !access().remote;
   const candidates = () => (ctx.store.snapshot?.agents ?? []).filter(a => supervisor(a) && !ctx.dismissed.has(a.id));
   const select = h('select', { attrs: { 'aria-label': tr('Supervisor') } });
   select.add(new Option(tr('Escolha um supervisor'), ''));
