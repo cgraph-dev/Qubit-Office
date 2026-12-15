@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Os avisos da vida noturna incluem um exercício opcional sobre intervenção e privacidade, com retorno imediato.
 - A recepção da sede ganhou dois leitores e chamadas dos elevadores. A oficina acompanha o mesmo motorista durante o serviço.
 - O horário local e a distância influenciam os passeios. Quem encontra o mapa no museu pode levar um cristal da gruta ao observatório. As entregas da padaria seguem para o café.
 - O mapa guarda as preferências de movimento, partículas e música de rua. A chuva forma poças diante dos abrigos e os agentes procuram assentos cobertos. A música começa desligada e segue os controles de som da rua.

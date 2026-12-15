@@ -376,6 +376,19 @@ function openHarbor(ctx: UiContext) {
   const adultNotice = tr(
     'Apenas para adultos. Estas cenas abordam striptease, prostituição, assédio e exploração sexual.',
   );
+  const practice = document.createElement('details');
+  notice.append(practice);
+  group(practice, 'summary').textContent = tr('Treino de intervenção');
+  group(practice, 'p').textContent = tr('Uma cliente diz “não”. Um homem insiste em segui-la. O que você faz?');
+  const feedback = document.createElement('p');
+  feedback.setAttribute('role', 'status');
+  button(practice, tr('Filmar e publicar'), () => {
+    feedback.textContent = tr('Isso pode expor a cliente. Respeite a privacidade dela e peça ajuda à equipe.');
+  });
+  button(practice, tr('Pedir apoio à equipe'), () => {
+    feedback.textContent = tr('A equipe interrompe a perseguição. Pergunte à cliente que ajuda ela quer e respeite a decisão dela.');
+  });
+  practice.append(feedback);
   const leave = button(notice, tr('Voltar'), () => notice.close());
   leave.autofocus = true;
   const confirmAge = button(notice, tr('Tenho 18 anos ou mais'), () => {});
@@ -559,6 +572,9 @@ function openHarbor(ctx: UiContext) {
         id === 'vice'
           ? tr('Apenas para adultos. Mercado fictício de drogas. Nenhuma compra real.')
           : adultNotice;
+      practice.hidden = id === 'vice';
+      practice.open = false;
+      feedback.textContent = '';
       topic.textContent = name;
       confirmAge.onclick = () => {
         notice.close();
