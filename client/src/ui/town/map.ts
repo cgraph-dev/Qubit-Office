@@ -57,7 +57,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, connectedWalk, journeyPhase, reachableRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
+import { busSeats, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, vehicleAt } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -776,6 +776,8 @@ export function cityMap(
       rides: 0,
       reservation: undefined as Reservation | undefined,
       seated: false,
+      curbOffset: 19,
+      doorAlpha: 1,
       satAt: 0,
     };
   }
@@ -1567,10 +1569,20 @@ export function cityMap(
         }
         continue;
       }
+      if (phase === 'boarding' && j.boardOffset === undefined) {
+        const seat = p.seated && p.reservation;
+        j.boardOffset = seat ? seat.bench[0] + seat.side * 8 - platform(j)[0] : p.curbOffset;
+      }
       // A slow frame can skip straight from waiting to arrival.
       p.reservation = undefined;
       p.seated = false;
-      if (phase === 'riding') {
+      if (phase === 'boarding' || phase === 'alighting') {
+        const step = doorStep(j, clock, phase === 'alighting');
+        p.x = step.x;
+        p.y = step.y;
+        p.dir = step.dir;
+        p.doorAlpha = step.alpha;
+      } else if (phase === 'riding') {
         const vehicle = vehicleAt(j.line, clock, j.vehicle!);
         p.x = vehicle.x;
         p.y = vehicle.y;
@@ -1781,7 +1793,9 @@ export function cityMap(
     const hold = classic ? undefined : serviceTraffic(clock, incident);
     const walkers = [...crowd.values()];
     const queued = queueWalkers([...walkers, ...residentsHere.filter(l => !l.person.inside).map(l => l.person)]);
-    if (boarding.size > 1) queuePlatforms(boarding, queued);
+    if (boarding.size) {
+      for (const [person, offset] of queuePlatforms(boarding, queued)) person.curbOffset = offset;
+    }
     // One visitor at a time at single-use fixtures.
     const busy = new Set(playing.keys());
     if (!classic) queueCafe(walkers, clock);
@@ -2093,7 +2107,8 @@ export function cityMap(
             (idle.has(id) ? idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000 : 2);
         }
       }
-      p.walk = false;
+      const crossingDoor = phase === 'boarding' || phase === 'alighting';
+      p.walk = crossingDoor;
       if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p) && !queued.has(p) && !hold?.(p))) {
         if (quiet.checked) {
           p.x = p.route.at(-2)!;
@@ -2146,7 +2161,7 @@ export function cityMap(
       const received = delivery === 1 && (p.coffee?.handedOver || (p.outside === 'cafe' && p.exiting));
       const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
       const stairs = doorstep && !quiet.checked ? stairPose(entry) : undefined;
-      const opacity = stairs?.alpha ?? 1 - entry;
+      const opacity = crossingDoor ? p.doorAlpha : stairs?.alpha ?? 1 - entry;
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: carrying ?? outing?.held,
@@ -2157,7 +2172,7 @@ export function cityMap(
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
-          : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' ? 19 : 0)),
+          : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' ? p.curbOffset : 0)),
         y = resting?.[1] ?? Math.round(p.y + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       c.globalAlpha = opacity;
@@ -2236,6 +2251,7 @@ export function cityMap(
         const place = namesBySite.get(p.outside);
         const action = waitingAtGate ? tr('Aguardando na fila')
           : delivery >= 0 ? parcels!.label()
+          : crossingDoor ? tr('Em viagem · {0}', [mode ?? tr('Transporte')])
           : phase === 'waiting' ? tr('Esperando · {0}', [mode ?? tr('Transporte')])
           : resting ? (chatting ? '' : watching ? tr('Observando pássaros') : tr('Pausa no banco'))
           : p.reservation ? tr('Indo até o banco')
@@ -2255,7 +2271,7 @@ export function cityMap(
         if (!p.inside) describe(id, action, x, head);
         caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, opacity, chatting ? spot.side : 0);
       }
-      if (a && phase === 'waiting') activeFeet.set(id, { x, y });
+      if (a && (phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
       if (a && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
       if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked);

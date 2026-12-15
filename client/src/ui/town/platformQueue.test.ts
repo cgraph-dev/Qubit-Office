@@ -23,7 +23,8 @@ it('keeps six arrivals on real paths at each shelter, releasing the line on boar
       if (frame === 55) waiting.delete(group[3]);
       if (frame === 80) waiting.delete(group[4]);
       const held = queueWalkers(waiting.keys());
-      queuePlatforms(waiting, held);
+      const places = queuePlatforms(waiting, held);
+      expect(new Set(places.values()).size).toBe(places.size);
       for (const p of waiting.keys()) {
         if (held.has(p) || !p.route.length) continue;
         p.x = p.route.shift()!;
@@ -31,10 +32,10 @@ it('keeps six arrivals on real paths at each shelter, releasing the line on boar
         if (!p.route.length && group.indexOf(p) < 2) p.seated = true;
       }
       const standing = [...waiting.keys()].filter((p) => !p.route.length && !p.seated);
-      expect(standing.length, 'stop ' + x + ',' + y + ' frame ' + frame).toBeLessThanOrEqual(1);
-      if (frame === 29) expect(standing).toEqual([group[2]]);
-      if (frame === 54) expect(standing).toEqual([group[3]]);
-      if (frame === 79) expect(standing).toEqual([group[4]]);
+      expect(standing.length, 'stop ' + x + ',' + y + ' frame ' + frame).toBeLessThanOrEqual(2);
+      if (frame === 29) expect(standing).toEqual([group[2], group[3]]);
+      if (frame === 54) expect(standing).toEqual([group[3], group[4]]);
+      if (frame === 79) expect(standing).toEqual([group[4], group[5]]);
     }
     expect(group[5].route, 'last passenger at ' + x + ',' + y).toEqual([]);
   }
@@ -49,6 +50,7 @@ it('shares a platform across services but releases an independent stop', () => {
     new Map([
       [walk, [16, 0]],
       [standing, [16, 0]],
+      [{ ...standing }, [16, 0]],
       [other, [16, 80]],
     ]),
     held,

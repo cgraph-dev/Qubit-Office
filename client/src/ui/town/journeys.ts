@@ -15,6 +15,7 @@ export type Journey = {
   arrival?: number;
   vehicle?: number;
   seat?: number;
+  boardOffset?: number;
 };
 
 // Run against the one-way ambient fleets in the free lane. Join the two
@@ -186,8 +187,42 @@ export function vehicleAt(line: number, now: number, vehicle: number) {
   const { x, y, angle } = lane[index];
   return { x: 2*x, y: 2*y, angle, braking: left < 1, index, nextStop };
 }
+// Split the two-second dwell into exits, a short clear interval and entries.
+// Seat order is stable even if a different rider gets recalled mid-stop.
+const stepTime = .5;
+const stagger = .15;
 export function journeyPhase(j: Journey, now: number) {
-  if (j.departure === undefined) return 'walking';
-  if (now < j.departure) return 'waiting';
-  return now < j.arrival! ? 'riding' : 'arrived';
+  if (j.departure === undefined || j.arrival === undefined) return 'walking';
+  const offset = (j.seat ?? 0) * stagger;
+  if (now < j.departure - .95 + offset) return 'waiting';
+  if (now < j.departure - .95 + offset + stepTime) return 'boarding';
+  if (now < j.arrival + offset) return 'riding';
+  if (now < j.arrival + offset + stepTime) return 'alighting';
+  return 'arrived';
+}
+
+export function doorStep(j: Journey, now: number, exiting: boolean) {
+  const offset = (j.seat ?? 0) * stagger;
+  const stop = exiting ? j.arrival! : j.departure!;
+  const start = stop + offset - (exiting ? 0 : .95);
+  const t = Math.max(0, Math.min(1, (now - start) / stepTime));
+  const eased = t * t * (3 - 2 * t);
+  const street = exiting ? eased : 1 - eased;
+  const vehicle = vehicleAt(j.line, stop, j.vehicle!);
+  const [px, py] = platform(j, exiting);
+  const dx = px + (exiting ? 0 : j.boardOffset ?? 19) - vehicle.x;
+  const dy = py - vehicle.y;
+  // Approach the side facing the shelter, letting riders off at the rear.
+  const cos = Math.cos(vehicle.angle), sin = Math.sin(vehicle.angle);
+  const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (j.service === 'bus' ? 11 : 9);
+  const along = j.service === 'bus' ? (exiting ? -14 : 14) : 0;
+  const doorX = along * cos - side * sin, doorY = along * sin + side * cos;
+  const u = (dx - doorX) * (exiting ? 1 : -1);
+  const v = (dy - doorY) * (exiting ? 1 : -1);
+  const dir: 'right' | 'left' | 'up' | 'down' = Math.abs(u) > Math.abs(v) ? u > 0 ? 'right' : 'left' : v > 0 ? 'down' : 'up';
+  return {
+    x: vehicle.x + doorX + (dx - doorX) * street,
+    y: vehicle.y + doorY + (dy - doorY) * street,
+    alpha: Math.min(1, street * 4), dir,
+  } as const;
 }

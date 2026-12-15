@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { directions, lots } from './harbor';
 import { excursion } from './excursions';
 import {
-  journeyPhase,
+  doorStep, journeyPhase,
   planRide,
   connectedWalk, reachableRide,
   timetable,
@@ -33,7 +33,8 @@ it('dispatches every service to a reachable stop and follows one vehicle across 
         const time = j.departure!;
         expect(journeyPhase(j, time - 1)).toBe('waiting');
         expect(journeyPhase(j, time)).toBe('riding');
-        expect(journeyPhase(j, j.arrival!)).toBe('arrived');
+        expect(journeyPhase(j, j.arrival!)).toBe('alighting');
+        expect(journeyPhase(j, j.arrival! + 1)).toBe('arrived');
         for (const arrival of [true, false]) {
           const [sx, sy] = platform(j, arrival);
           const t = arrival ? j.arrival! : time;
@@ -101,4 +102,33 @@ it('shares four bus seats, queues overflow and frees a recalled rider’s seat w
   riders.splice(1, 1);
   expect(book('taxi').departure).toBeGreaterThan(first.departure!);
   expect(book('bus')).toMatchObject({ departure: first.departure, seat: 1 });
+});
+
+it('walks through stationary doors from the reserved bench and clears before boarding resumes', () => {
+  for (const line of lines.keys()) {
+    const { calls } = timetable(line);
+    for (const [i, call] of calls.entries()) {
+      const to = calls[(i + 1) % calls.length].stop;
+      const group: Journey[] = [];
+      for (let seat = 0; seat < 4; seat++) {
+        const j: Journey = { line, from: call.stop, to, destination: lines[line].stops[to][2],
+          service: 'bus', boardOffset: [-14, 2, 19, 19][seat] };
+        reserveDeparture(j, 10, group);
+        group.push(j);
+        for (const exit of [false, true]) {
+          const time = exit ? j.arrival! : j.departure!;
+          const start = time + seat * .15 - (exit ? 0 : .95);
+          expect(journeyPhase(j, start + .25)).toBe(exit ? 'alighting' : 'boarding');
+          const pose = vehicleAt(line, time, j.vehicle!);
+          expect(vehicleAt(line, start + .25, j.vehicle!).index).toBe(pose.index);
+          const curb = doorStep(j, start + (exit ? .5 : 0), exit);
+          const [x,y] = platform(j, exit);
+          expect(curb.x).toBeCloseTo(x + (exit ? 0 : j.boardOffset!));
+          expect(curb.y).toBeCloseTo(y);
+          expect(doorStep(j, start + (exit ? 0 : .5), exit).alpha).toBeCloseTo(0);
+        }
+        expect(journeyPhase(j, j.arrival! + .99)).toBe('arrived');
+      }
+    }
+  }
 });

@@ -1,6 +1,6 @@
 import { lamp } from './lamplight';
 import { turnSignal, type StreetVehicle } from './vehicles';
-import { lines, timetable, vehicleAt, type Journey } from './journeys';
+import { journeyPhase, lines, timetable, vehicleAt, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
 import { carSprite } from '../../world/render/props';
 import type { StreetLayer } from './frontage';
@@ -208,10 +208,12 @@ export function roadTransit(
         let kind: Journey['service'] = 'bus';
         let seats = 0, countOnboard = 0;
         for (const j of passengers.values()) {
-          if (j.line === line && j.vehicle === vehicle && j.departure! - 2 <= t && t < j.arrival!) {
+          if (j.line === line && j.vehicle === vehicle && j.departure! - 1 <= t && t < j.arrival! + 1) {
+            const phase = journeyPhase(j, t);
+            if (phase === 'arrived') continue;
             kind = j.service;
             if (kind !== 'bus') break;
-            if (t >= j.departure!) {
+            if (phase === 'riding') {
               seats |= 1 << (j.seat ?? 0);
               countOnboard++;
             }

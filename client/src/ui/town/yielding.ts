@@ -329,21 +329,22 @@ function holdLine<T extends Pedestrian>(
   }
 }
 
-// A shelter has two shared seats and one standing place beside the timetable.
+// A shelter has two shared seats and standing space at either end.
 // Collect by physical location, including passengers on different services.
 // Keep overflow on its actual approach instead of drawing a pile at the pole.
-export function queuePlatforms<T extends Pedestrian & { seated: boolean }>(
+export function queuePlatforms<T extends Pedestrian & { seated: boolean; curbOffset?: number }>(
   arrivals: ReadonlyMap<T, readonly [number, number]>,
   held: Set<T>,
 ) {
-  const groups = new Map<string, { standing: boolean; line: { person: T; distance: number }[] }>();
+  const places = new Map<T, number>();
+  const groups = new Map<string, { standing: T[]; line: { person: T; distance: number }[] }>();
   for (const [person, [x, y]] of arrivals) {
     const key = x + ',' + y;
-    const queue = groups.get(key) ?? { standing: false, line: [] };
+    const queue = groups.get(key) ?? { standing: [], line: [] };
     groups.set(key, queue);
     const { route } = person;
     if (!route.length) {
-      if (!person.seated) queue.standing = true;
+      if (!person.seated) queue.standing.push(person);
       continue;
     }
     const distance = Math.hypot(route[0] - person.x, route[1] - person.y) + 4 * (route.length - 2);
@@ -351,5 +352,13 @@ export function queuePlatforms<T extends Pedestrian & { seated: boolean }>(
   }
   // Leave the last stretch for one arrival at a time. Include the 16-unit
   // promenade turn, the timetable offset and a full sprite of clearance.
-  for (const q of groups.values()) holdLine(q.line, q.standing ? 56 : 0, held, 56);
+  for (const q of groups.values()) {
+    // Keep a passenger at the same end when their neighbour boards first.
+    const [first, second] = q.standing;
+    const preferred = first?.curbOffset ?? 19;
+    if (first) places.set(first, preferred);
+    if (second) places.set(second, preferred === 19 ? -32 : 19);
+    holdLine(q.line, q.standing.length >= 2 ? 56 : 0, held, 56);
+  }
+  return places;
 }
