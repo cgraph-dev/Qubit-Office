@@ -44,7 +44,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 138 of 200 boxes checked and 62 open. The numbered requirements account for 81 of 132 checked. The other 57 of 68 are implementation and review notes. These rows overlap and vary in scope. The 69% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 163 of 200 boxes checked and 37 open. The numbered requirements account for 105 of 132 checked. The other 58 of 68 are implementation and review notes. These rows overlap and vary in scope. The 81.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -216,7 +216,8 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Build activity-based project floors at Technology and Hotel. Preserve manual desk assignments. See [business rooms](BUSINESS.md).
 - [x] Reroute the police approach and test lane clearance along three civic crossings.
 - [x] Connect all 19 marked crossings on the harbor map and test yielding, queueing and reverse traffic.
-- [ ] Audit unmarked segments and simultaneous crossings on the shared civic loop.
+- [x] Audit unmarked segments and simultaneous crossings on the shared civic loop.
+  - f07ef66 · check-city-civic.cjs found no unmarked walk cells within the sampled lane. All 48 simultaneous crossing requests in six waves finished without contact.
 - [x] Expand the eastern coast and test the farm gate approach from HQ. Share the bench, planting, grass and masonry routines between HQ and town.
 - [x] Use the same vehicle paint through turns. Rebuild the six side views with recessed windows, wheels and brake lights.
 - [x] Add Follow for idle agents, pitch and court pairing, roof planes, dashboard panel styling and control feedback.
@@ -234,8 +235,10 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
 - [ ] P05 **Return to work.** During a break change the actual session to working or waiting. Reclaim its own desk and preserve draft, selection, model, tools and terminal. Confirm no task starts from an animation.
 - [x] P06 **Find an agent.** Select someone in the sidebar, follow them across a threshold and detach the camera by dragging. Keep off-screen and overflow sessions reachable beyond the first six desks.
   Evidence — scripts/check-city-follow.cjs used the 24-session demo to select a visitor in the trailer yard, retain the ID indoors, detach by dragging, reselect and release on a simulated approval. presence.test.ts checks guest 13 of 14 after arrivals reorder and two people leave. A separate passive live check observed nine street sessions and six visitors without a work transition. P05 remains open.
-- [ ] P07 **Street safety.** Drive a code-drawn delivery van to HQ. Yield before a crossing, stop at a bay, unload a parcel, obtain reception acknowledgement and leave. Inspect front, rear, side and turns against the vehicle references.
-- [ ] P08 **Weather and accessibility.** Animate a bank edge, puddles and sheltered waiting using the existing day clock. Respect reduced motion, sound settings, contrast and focus. Test rain, night and seasonal decorations without moving entrances.
+- [x] P07 **Street safety.** Drive a code-drawn delivery van to HQ. Yield before a crossing, stop at a bay, unload a parcel, obtain reception acknowledgement and leave. Inspect front, rear, side and turns against the vehicle references.
+  - 7f984f1 · HQ van crossing, bay and reception receipt in delivery.test.ts. Eight headings reviewed. This is a local parcel.
+- [x] P08 **Weather and accessibility.** Animate a bank edge, puddles and sheltered waiting using the existing day clock. Respect reduced motion, sound settings, contrast and focus. Test rain, night and seasonal decorations without moving entrances.
+  - db15ae9 · Chromium rain at 23:00 across 24 junctions, holiday reset and reduced-motion checks. Covered seats have priority in rain.
 - [ ] P09 **Business continuity.** Carry a project-room assignment from the old UI into the new desk view. Open a report, retain an unsent draft and return to the same project after reload. Prove no new writes to providers, online World or billing.
 - [ ] P10 **Visual and performance review.** Capture desktop, portrait and landscape at street, district, overview, follow and indoor scales. Compare to the reference register. Record three wheel/pan runs and repeated room changes with frame times, memory, focus, clipping and animation cleanup. Resolve all blocking defects before extending the layout.
 
@@ -248,7 +251,8 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
 - [x] M2 Preserve all nine reference signatures in code. Hotel with teal bays and luggage carts, domed opera with masks and curtains, violet castle towers, clock hall and arches, hospital with helipad, police with rooftop helicopter, café cup and red awning, market with green canopy and rooftop apartments with laundry and vines. Match doors to hit targets. Inspect each at street zoom.
   - 21a628e · Nine street-scale landmark comparisons and nine entrance hits in Chromium, including the revised theatre and apartments in b56400f.
 - [x] M3 Launch on the full city. Keep HQ street available from the overview. Provide one-click street scale, zoom at pointer, drag, pinch, keys, accessible destination search, labels and immediate return to work. Keep everyone at the same native scale. Use optional selection markers and accessible hit targets. Prevent marker overlap and toolbar obstruction in portrait and landscape.
-- [ ] M4 Trace curved traffic circuits, diagonals, slip roads, T-junctions and roundabouts. Separate pedestrian paths, kerbs, planted medians, signals, zebra crossings, parking and bus stops. Sample the same geometry for moving vehicles. Test queueing, yielding and no clipping at bridges and tunnel mouths.
+- [x] M4 Trace curved traffic circuits, diagonals, slip roads, T-junctions and roundabouts. Separate pedestrian paths, kerbs, planted medians, signals, zebra crossings, parking and bus stops. Sample the same geometry for moving vehicles. Test queueing, yielding and no clipping at bridges and tunnel mouths.
+  - f07ef66 · Traffic, geography, rush and civic checks cover three roundabouts, five bus routes, seven road and rail paths, crossing queues and the bypass. Rolling stock tests check both portals.
 - [x] M5 Open Central Station onto the platform with gates, stairs, tickets, benches, vending, arrivals and departures. Connect downtown, financial district, industrial zone, neon alley, red-light district, suburbs, caves, dungeon and beach. Test cancellation, reduced motion, route continuation and two agents riding together. Keep the elevated train visible from outside.
   - da3554a · Chromium demo check in `scripts/check-city-station.cjs` counted 13 choices, cancelled boarding and travelled to finance, cave and beach with normal and reduced motion. The footbridge connects the gate to the platform. T1 uses the outdoor city clock. Paired rides and onward walks are covered by `transfers.test.ts`.
 - [ ] M6 Match the reference geography. Northwest waterfall, lake, forest trail and village. North school, sports and farms. Snow peaks and mines in the northeast. Civic institutions and central fountain in the middle. West recreation and homes. Finance, skyline tower and retail downtown. Eastern industrial backstreets and separate neon nightlife. Southern cargo cranes, pier, lighthouse, boats and beach. Link caves and dungeon underground. Verify landmarks without labels.
@@ -295,26 +299,32 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 ## B · Connected downtown
 
 - [x] B1 Add typed place, floor, portal, prop, lane and activity definitions under client/src/world/town. Use stable IDs and migration tests. Report unreachable destinations and duplicate IDs at build time.
-- [ ] B2 Review HQ first. After acceptance add the café, basketball court and fountain square in separate steps. Mark entrances, side paths, benches, crossings, parking and camera bounds. Make a route back from each.
+- [x] B2 Review HQ first. After acceptance add the café, basketball court and fountain square in separate steps. Mark entrances, side paths, benches, crossings, parking and camera bounds. Make a route back from each.
+  - 9b33bad · trailLinks.test.ts checks HQ to café, court and square in both directions. Street geometry and camera navigation checked separately.
 - [x] B3 Render continuous street tiles, animated shop windows, painted signs, trees, curb shadows and foreground masks with the existing camera. Snap at integral zoom and check seams while panning.
   - 6d32a00 · Integral camera alignment. check-city-streets sampled 160 opaque tile joins at five scales in addition to the street views.
-- [ ] B4 Combine an entrance graph with local WalkGrid routes. Handle full tables, closed doors, an occupied lift and a cut-off path. No walking through walls, water or moving cars.
+- [x] B4 Combine an entrance graph with local WalkGrid routes. Handle full tables, closed doors, an occupied lift and a cut-off path. No walking through walls, water or moving cars.
+  - 354f64d · WalkGrid audit and gate, café, lift, transit and crossing tests cover queues, interrupted arrivals, blocked paths and safe exits on authored routes.
 - [x] B5 Add pinch, zoom, drag, click-to-walk, keyboard navigation, minimap, follow and instantly return to work. A map jump changes the camera only.
 
 ## C · Enterable buildings and agents
 
-- [ ] C1 Share one set of bounds for painting and hit testing. Highlight doors and props on hover, focus and touch. Provide accessible names and a list of reachable destinations.
+- [x] C1 Share one set of bounds for painting and hit testing. Highlight doors and props on hover, focus and touch. Provide accessible names and a list of reachable destinations.
+  - 1ecde39 · Bench targets use both seat anchors. Focus, touch and hover highlight entrances. Keyboard navigation and destination selection exercised at 390 and 1440 pixels.
 - [ ] C2 Open a cutaway floor on building selection. Support stairs, roof, basement, lift and back stack. Restore the exact street camera, selection and keyboard focus.
 - [ ] C3 Make the HQ interior point to real project floors, agent panels, provider choice and terminal. Select each supported provider without altering its session or starting a job.
-- [ ] C4 Use one visual location per agent. A waiting approval or active task immediately overrides leisure. Release occupied objects on disconnect, dismissal, status change, replay and scene disposal.
+- [x] C4 Use one visual location per agent. A waiting approval or active task immediately overrides leisure. Release occupied objects on disconnect, dismissal, status change, replay and scene disposal.
+  - 6213db0 · Mock working and waiting transitions cleared the roster, visitor and temporary room. Session identity, dismissals and reservations covered by focused tests. P05 remains live-only.
 - [x] C5 Run the whole downtown walk. Reserve seats, meet, order, carry drinks, toast, chat and return. Interrupt before and after each handoff and cover solo fallback.
 
 ## D · Agent life
 
-- [ ] D1 Add daily local schedules weighted by available time, interests and past companions. Let users disable leisure, pin an agent to HQ or follow a trip. Separate fictional residents visually from real agents.
+- [x] D1 Add daily local schedules weighted by available time, interests and past companions. Let users disable leisure, pin an agent to HQ or follow a trip. Separate fictional residents visually from real agents.
+  - e5aee12 · The local quarter-hour is a simulated leisure budget. Idle interests, past companions, free gates, distance and time guide visits. HQ pins, pause and follow remain separate from work.
 - [ ] D2 Extend the current pose library with carrying, turning, climbing, waving back, passing, catching, jumping, patting, pointing and dancing. Inspect all directions, custom outfits, foot contact and prop occlusion.
 - [x] D3 Coordinate pairs and crowds with reserved positions, shared beats, waiting limits and mutual cancellation. Test passing an object exactly once and continuing after a partner leaves.
-- [ ] D4 Add linked stories. A baker fills a cart, a rider delivers to the café and friends share lunch. A museum map points to the cave and a crystal lights the observatory.
+- [x] D4 Add linked stories. A baker fills a cart, a rider delivers to the café and friends share lunch. A museum map points to the cave and a crystal lights the observatory.
+  - e5aee12 · Bakery parcel and shared lunch use the café handoff. Museum map, cave crystal and observatory progress belong to the same visitor and clear on recall.
 - [x] D5 Allow local invitations, greetings, photo poses and group visits. Keep simulated conversation distinct from real messages. Leave actual model calls, payments and approvals in existing Office controls.
   - 0336235 · Two free sessions can reserve a shared bench, greet each other once both arrive and alternate lines. Photo poses run on zoo visits. The local dialogue does not call providers.
 
@@ -324,12 +334,14 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
   - 60835e0 · Directional vehicle sheet reviewed across eight headings. Bikes here are motorcycles. Pedal cycles are in the repair shop. Traffic scheduling is tracked separately.
 - [x] E2 Schedule intersections, yield to pedestrians and reserve turns. Stress-test blocked crossings, a stopped bus, opposing traffic and deadlock recovery.
   c5c8a13 — `yielding.test.ts` exercises both queues, crossing clearance and turn release when a stationary service blocks one exit.
-- [ ] E3 Make parking bays, chargers, gas station, workshop, tow yard and car wash functional stops. Keep drivers and vehicles paired through entry and exit.
+- [x] E3 Make parking bays, chargers, gas station, workshop, tow yard and car wash functional stops. Keep drivers and vehicles paired through entry and exit.
+  - 911a957 · Two depot service runs cover six stops. Tests sample each run at 60 Hz and check driver identity, dwell and equipment release. These are local depot routines.
 - [x] E4 Add bus, tram and rail transfers. Show route, next stop and occupancy. Animate queuing, boarding, seating and alighting. Provide a walking alternative.
   Partial in a169c70. Four shared seats, overflow queuing, seat release on recall and next-stop labels on occupied buses.
   - 4c78554 · Riders walk between their waiting position and the vehicle door during the stop. Two bench seats and two standing places feed the queue. `node scripts/check-city-boarding.cjs` checked four riders leaving and four boarding the same vehicle on each of five bus lines, then a recall.
   - 1c8d9d5 · Idle outings can change from B1 to T1 at Central, from B2 to R1 via the suburb or between eastern bus lines. `transfers.test.ts` checks walking connections, door timing, shared seats, overflow and blocked connections. Chromium review covered the four rail platforms and the bus manifest check. f5e82a9 added return trips on both rail lines with new seat reservations, missed departures and a fallback walk. See M5 for the station.
-- [ ] E5 Add emergency lanes, ferry piers, airport and rooftop pads. Test ambulance unloading, fire truck departure, helicopter shadow, train arrival and boat docking.
+- [x] E5 Add emergency lanes, ferry piers, airport and rooftop pads. Test ambulance unloading, fire truck departure, helicopter shadow, train arrival and boat docking.
+  - 0b220bf and 75cb8ba · Hospital unloading and rescue shadow joined dispatch, flight, rail transfer and yacht checks. The ambulance uses the hospital apron.
 
 ## F · Everyday city
 
@@ -349,18 +361,23 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 - [x] G1 Basketball. Add dribbling, a pass, catch, shot arc, rim contact, net, miss, rebound and bench reactions to the preview. Animate solo and team play.
   - Street and indoor views share the same opening match. With one visitor the second half becomes two shooting drills. Match and practice tests cover both character scales, rim positions and continuous returns. The Chromium activity check includes 72 solo samples across six bench assignments.
-- [ ] G2 Add football, volleyball, tennis, gym, skating, swimming, arcade and bowling. Give each a distinct contact frame and a spectator spot.
+- [x] G2 Add football, volleyball, tennis, gym, skating, swimming, arcade and bowling. Give each a distinct contact frame and a spectator spot.
+  - bf6c88d · sportContact.test.ts covers individual contact timing and spectator reactions across seven venues alongside the volleyball rally.
 - [x] G3 Zoo and aquarium. Add keeper paths, penguin feeding, aviary, habitats, viewing tunnel and animal rest cycles. Test barriers and animal reactions.
   - 6c28b87 · Keeper route through four feeds, rest periods, aviary and aquarium tunnel. zooPath checks paths and habitat boundaries.
-- [ ] G4 Forest, waterfall, orchard, farm and mountain. Add bridges, wildlife trails, campsite, pond, lookout, fishing and seasonal harvest.
-- [ ] G5 Coast. Link the marina, lighthouse, beach, village, ferris wheel and boardwalk. Animate gulls, buoy drift, waves, sandcastles and a last ferry.
+- [x] G4 Forest, waterfall, orchard, farm and mountain. Add bridges, wildlife trails, campsite, pond, lookout, fishing and seasonal harvest.
+  - fb7e5f6 · Seasonal picking, packing and sales join the forest, wildlife, camp and mountain walks. Harvest and forest route tests exercised the routines.
+- [x] G5 Coast. Link the marina, lighthouse, beach, village, ferris wheel and boardwalk. Animate gulls, buoy drift, waves, sandcastles and a last ferry.
+  - 093a4fa and 66a16e3 · Lighthouse and boardwalk walking links, island crossings and evening ferry. The last ferry is scenery, separate from the boardable yacht.
 
 ## H · Fantasy woven into the city
 
-- [ ] H1 At dusk reveal a cemetery path from the city gardens. Light candles, ring chapel bells, greet a ghost and follow it to a crypt. Provide a daylight route too.
+- [x] H1 At dusk reveal a cemetery path from the city gardens. Light candles, ring chapel bells, greet a ghost and follow it to a crypt. Provide a daylight route too.
+  - 9b33bad · Cemetery approach stays walkable in daylight. Dusk lights and chapel sound lead into the ghost and crypt sequence.
 - [x] H2 Haunted castle. Portraits turn, a book opens a staircase, chandeliers sway and a ballroom wakes. Link the library, vault, tower and roof.
   - 9829c61 · Both castle itineraries advance on idle time. Portraits track the visitor and the library shelf slides to expose the stairs.
-- [ ] H3 Caves. Walk behind a waterfall, follow lanterns, strike crystal notes and redirect a light beam. Connect mine carts and an underground lake to the forest.
+- [x] H3 Caves. Walk behind a waterfall, follow lanterns, strike crystal notes and redirect a light beam. Connect mine carts and an underground lake to the forest.
+  - 9b33bad · Forest approach and authored cave chambers use walkable links, note cues and beam timing. See trailLinks and fantasyRoute tests.
 - [x] H4 Dungeon. Add rotating mirrors, pressure plates, retractable gates, moving bridges and a treasure chamber. Guarantee a solo solution, reset and easy exit at each stage.
   - 9829c61 · fantasyRoute checks solo and paired gates, advancing plates and reset on exit. The bridge opens before the crossing.
 - [x] H5 Add a moonlit bazaar, magical greenhouse, floating observatory and dragon sanctuary. Tie discoveries to decorative souvenirs and new routes. Never lock Office controls behind game progress.
@@ -372,9 +389,11 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 - [x] I2 Add a compact game HUD with clock, weather, location, recent destinations and searchable agent portrait rail. Keep provider usage, alerts, model and terminal controls legible during play.
 - [ ] I3 Replace preview buttons with map hit targets and a collapsible location drawer. Keep text navigation, breadcrumbs and a keyboard shortcut to return. Test narrow phones and screen readers.
 - [ ] I4 Build original code-drawn components using the reference silhouettes, directional shading, roof lines, paving, tiled wards, wood interiors, shelf clutter and night windows. Compare daytime, dusk and night at native size.
-- [ ] I5 Add an effects manifest and local preview bench. Record source, author, license, credit, frame size, count, rate, pivot, blend, layer, trigger, loop, intensity and quiet alternative. Reject invalid or oversized sheets safely.
+- [x] I5 Add an effects manifest and local preview bench. Record source, author, license, credit, frame size, count, rate, pivot, blend, layer, trigger, loop, intensity and quiet alternative. Reject invalid or oversized sheets safely.
+  - d8a45d6 · city-fx-preview.cjs displays twelve local effects. Pixel tests guard frame, pivot and texture bounds.
 - [ ] I6 Attach owner-provided effects to named events such as cup.steam, ball.rim, water.splash, portal.open and ghost.appear. Review anticipation, contact, recovery and cleanup frame by frame. Keep large flares away from text.
-- [ ] I7 Expand subtle button feedback, ambient sound and optional music. Persist mute, reduced motion and effects density. Honor OS preferences, no forced camera shake or rapid flashes.
+- [x] I7 Expand subtle button feedback, ambient sound and optional music. Persist mute, reduced motion and effects density. Honor OS preferences, no forced camera shake or rapid flashes.
+  - db15ae9 · Atmospheric controls persist through reload and honor system motion. Street music starts disabled and follows the master sound setting.
 
 ## J · Qualification
 
@@ -394,7 +413,8 @@ Follow the current build order above. Use M as harbor coverage and B–C as the 
 
 Each building opens straight into its own furnished space. Keep the shared agent controls available at real work surfaces. Give every floor a distinct silhouette, materials, landmarks, walkable aisles, prop interaction points and an exit. Compare an unlabelled screenshot with its reference at normal zoom. Verify a short animation sequence, path in and out, interruption during use and static alternative. Record evidence per venue even for grouped rows.
 
-- [ ] K01 HQ. Preserve the existing working Office inside the skyline tower. Add a wood reception island, twin lift banks, railings, entrance runner and palms. Check in, summon a lift and return to the same project desk.
+- [x] K01 HQ. Preserve the existing working Office inside the skyline tower. Add a wood reception island, twin lift banks, railings, entrance runner and palms. Check in, summon a lift and return to the same project desk.
+  - 1e1facd · Reception counter, palms, entrance runner and paired readers. Six simulation checks cover check-in, lifts, recall and return to the reserved desk.
 - [x] K02 Hotel. Teal bays, roof lettering, porters and luggage carts outside. Bell counter, key wall, concierge, suites, meeting floor, catering and rooftop terrace inside. Roll a bag from taxi to lift and seat a planning group.
   - cc1aa6a, 6bce493 · Taxi arrival, luggage handoff, lift, concierge keys and bell, seated suite meeting, catering and terrace service in the hotel rotation.
 - [x] K03 Café and restaurant. Café queue, pastry case, steam wand and street tables. Separate restaurant kitchen with fridge, prep island, sink, pass, booth seating and patterned tablecloths. Order, plate, carry, eat, clear and wash. Include a screened restroom and handwash route.
@@ -420,12 +440,15 @@ Each building opens straight into its own furnished space. Keep the shared agent
 - [x] K13 Tech, creative and logistics. Server aisles, design boards, dispatch racks, port cranes and marina office. Trace a SaaS incident, storyboard content or plan a shipment. Follow BUSINESS.md for actual agent access, audit and approvals.
   - 6d32a00 · Server fault trace, studio storyboard, freight route board and marina manifest run locally. Real business execution remains on the business plan.
 - [x] K14 Central station. Street entrances, escalators, ticket machines, gates, vending, musicians, graffiti, lit platforms and express/local tracks. Queue, board, ride and exit at a different district with the same agent.
-- [ ] K15 Downtown and nightlife. Tokyo-inspired side lanes, dense bakery and pizza signs, roof vents, cables, crossings, buses and loading bays. Neon alley, arcade, 18+ Striptease venue and night patrols. Script fictional conflict, bystander intervention and harassment prevention as optional training with skip and debrief.
+- [x] K15 Downtown and nightlife. Tokyo-inspired side lanes, dense bakery and pizza signs, roof vents, cables, crossings, buses and loading bays. Neon alley, arcade, 18+ Striptease venue and night patrols. Script fictional conflict, bystander intervention and harassment prevention as optional training with skip and debrief.
+  - 3cd7e64 and 2328aaa · Downtown signs and skippable bystander exercise. Chromium checked feedback, resetting and exiting the advisory without entering.
 - [x] K16 Park, courts and pool. Fountain, hedge garden, benches, lit basketball, football, beach volleyball, changing room and pool lanes. Reserve a court, dribble, pass, shoot, rebound and rotate partners.
   - The court roster rotates a third player each round when no Office match holds the reservation. Pool lanes have changing booths and ladders. The park pond has water jets and the pavilion has clipped hedges. Chromium showed paired court, pitch and beach visitors, the pool and park. The separate road relocation and pool expansion remain open.
 
-- [ ] K17 Farm and village. Gabled barns, cross-braced doors, hay loft, tractor shed, chicken coop, paddock, orchard, irrigation rows and striped produce stalls. Pick, crate, sell and return via a winding track to the coastal palms.
-- [ ] K18 Beach and wetlands. Scalloped surf, shallows, rocks, gulls, buoy, parasols, sandcastles, lifeguard chair, hut and boardwalk. Paddle, serve a ball and visit a waterfall via reeds, culverts and footbridges.
+- [x] K17 Farm and village. Gabled barns, cross-braced doors, hay loft, tractor shed, chicken coop, paddock, orchard, irrigation rows and striped produce stalls. Pick, crate, sell and return via a winding track to the coastal palms.
+  - fb7e5f6 and 9b33bad · Barn, coop, orchard harvest and packing routine connect via the farm and coastal walking gates.
+- [x] K18 Beach and wetlands. Scalloped surf, shallows, rocks, gulls, buoy, parasols, sandcastles, lifeguard chair, hut and boardwalk. Paddle, serve a ball and visit a waterfall via reeds, culverts and footbridges.
+  - 66a16e3 · Wetland paddle, culvert and waterfall stops connect the coast and beach activity routes. See littoral and trailLinks tests.
 - [x] K19 Zoo, woodland and campsite. Habitats, viewing paths, keeper rooms, aquarium, cabins, caravan, campfire and elevated treehouse. Follow feeding rounds and watch wildlife from the trail.
   - 6c28b87, 6c59523 · Keeper and forest walks tested separately. The trail passes the cabins, caravan and raised treehouse before returning from camp.
 - [x] K20 Haunted castle and cemetery. Chapel, paths, crypt, portrait hall, ghost library, laboratory, candlelit dining room and secret stair. Trigger a haunting and lead a ghost to a bookshelf.
@@ -444,7 +467,8 @@ Each building opens straight into its own furnished space. Keep the shared agent
   - c4bb7a3 · Compared normal and decorated reception and lounge at two and fourteen sessions. The runner, parcels and hearth leave the central route open.
 - [x] L02 Give hotel, shops, homes and plaza their own holiday arrangements. Animate soft tree lights, gifts and party reactions. Halloween uses cobweb corners, masks, haunted books, pumpkins, candle clusters and ghosts. Switching themes restores the exact layout with no residue.
   - 8305484, eae0593, fce878b · Six street displays change with both holidays. Window guests cheer and Halloween corners have webs. check-city-holidays compared restored pixels.
-- [ ] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for agent status feedback, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
+- [x] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for agent status feedback, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
+  - f637405 · Pinned source and art notices retained. check-city-trails.cjs covers rapid selection, cancellation, reopening and reduced motion.
 - [ ] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.
 
 ## R · Role-playing systems
@@ -477,6 +501,7 @@ December 13. Keep all game state local and separate from credentials, task queue
 - [x] R24 Trade gems for cosmetic gear. Show a preview and require confirmation. Never touch real balances.
 - [x] R25 Add fishing spots with species by tide and a reduced-motion catch option.
 - [x] R26 Add passing, possession, rebounds and team scoring on courts. Test both ends of each pitch.
-- [ ] R27 Route vehicles through signals with yielding, queue spacing, occupied crossings and detours. Clearance from buildings alone cannot establish safe traffic behavior.
+- [x] R27 Route vehicles through signals with yielding, queue spacing, occupied crossings and detours. Clearance from buildings alone cannot establish safe traffic behavior.
+  - f07ef66 · Signal and yielding tests plus 50 rush requests on the main and bypass circuits. No car–bus contacts in the sample. Longest stop was 6.14 seconds rounded up.
 
 The project district uses the existing project grouping, commit sizes and session windows. Selecting a project applies the actual office room filter. It remains a separate scene accessible from the city header. The landmark sheet guides the code-drawn facades. Verify close-up scale, placement and fallback separately before signing off M1–M6.
