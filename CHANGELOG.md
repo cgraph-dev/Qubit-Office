@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- Basquete, futebol e vôlei de praia alternam jogadas, com fintas, defesas, saltos e efeitos no contato com a bola.
+- O helicóptero da polícia patrulha a cidade, recolhe um ladrão fictício no banco e volta ao heliporto depois da escolta até a prisão.
+- Casas e refúgio ampliados, caminhos da fazenda e paradas de transporte ajustados. Veículos, banhistas, embarcações, aves, dragão e animais ganham novos detalhes e movimentos.
 - Teatro, estação, escola, banco e prefeitura ganham telhados sem sobreposição. Os relógios acompanham a simulação.
 - A mansão ganhou um jardim iluminado e o mercado da orla recebeu um letreiro animado.
 - Visitantes locais embarcam na roda-gigante e usam os balanços. A base ganhou um pátio maior e o jardim memorial tem uma nova parada para leitura.
