@@ -36,13 +36,13 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
 export function roofDeck(c: C, id: string) {
   const ink = '#212239',
     trim = '#e5cb9a';
-  const hip = ['school', 'hall', 'theatre', 'homes', 'restaurant'].includes(id);
+  const hip = ['hall', 'homes', 'restaurant'].includes(id);
   const hospital = id === 'hospital' || id === 'police';
   const ridge = id === 'tower';
   const eave = hip ? (id === 'homes' ? 22 : id === 'restaurant' ? 24 : 36) : hospital ? 30 : ridge ? 55 : 21;
   const l = 2,
     r = 98,
-    depth = hip ? eave - 2 : hospital ? 28 : ridge ? 16 : 20;
+    depth = id === 'hall' ? 22 : hip ? eave - 2 : hospital ? 28 : ridge ? 16 : 20;
   const v = eave - depth,
     inset = hip ? 10 : 3;
   const poly = (color: string, ...points: number[]) => {
@@ -56,7 +56,7 @@ export function roofDeck(c: C, id: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  const slate = ['restaurant', 'homes', 'theatre', 'school'].includes(id);
+  const slate = ['restaurant', 'homes'].includes(id);
   const metal = id === 'hotel' || id === 'market' || ridge;
   const financial = ['bank', 'exchange', 'brokerage'].includes(id);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
@@ -92,7 +92,7 @@ export function roofDeck(c: C, id: string) {
     // Paired attic vents with cast shadows on the tile courses.
     if (id === 'restaurant' || id === 'hall') {
       for (const x of [24, 76]) {
-        const y = eave - (depth > 25 ? 13 : 7);
+        const y = eave - 7;
         poly('#251b3466', x - 5, y + 3, x + 5, y - 4, x + 12, y + 4, x + 2, y + 4);
         bar(x - 5, y - 4, 10, 7, ink);
         bar(x - 4, y - 4, 8, 6, trim);
@@ -150,8 +150,8 @@ export function roofDeck(c: C, id: string) {
     // Each roof has a single equipment plan. Reserve the entire centre
     // for a dome, pediment, clock, wind catcher or other architectural crown.
     const glazing: Record<string, number[]> = {
-      fire: [10, 73], depot: [39, 54], prison: [30, 45, 60],
-      studio: [32, 47], tech: [15, 30, 45], brokerage: [39, 54],
+      depot: [39, 54], prison: [30, 45, 60],
+      brokerage: [39, 54],
       arcade: [13, 70], exchange: [12, 27, 42, 57, 72],
     };
     for (const x of glazing[id] ?? []) {

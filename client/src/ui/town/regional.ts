@@ -2,7 +2,7 @@
 // animations. Only the moving lanterns need another pass at street level.
 type C = CanvasRenderingContext2D;
 
-function eaves(c: C, x: number, y: number, width: number, height: number, lift: number) {
+export function eaves(c: C, x: number, y: number, width: number, height: number, lift: number) {
   const centre = x + width / 2;
   for (let row = 0; row <= height; row++) {
     const f = row / height;
@@ -60,7 +60,6 @@ export function theatreWings(c: C) {
       c.fillStyle = '#f7c578';
       for (const y of [40, 64, 88]) c.fillRect(u - 0.4, y, 3.8, 1.5);
     }
-    eaves(c, x, 20, 28, 16, 6);
     eaves(c, x + 2, 57, 24, 7, 3);
   }
 }
@@ -270,7 +269,6 @@ export function neighbourhood(c: C, id: string) {
   } else if (id === 'school') {
     // Swept tile wings around the school bell and a vermilion timber gallery.
     for (const x of [1, 69]) {
-      eaves(c, x, 12, 30, 24, 5);
       bar(x + 2, 37, 26, 5, '#713443');
       for (let j = 0; j < 6; j++) bar(x + 4 + 4 * j, 38, 2, 3, '#eab076');
       for (const a of [x + 4, x + 26]) {
@@ -280,7 +278,6 @@ export function neighbourhood(c: C, id: string) {
       }
       eaves(c, x + 1, 60, 28, 6, 2);
     }
-    eaves(c, 34, 1, 32, 10, 4);
   } else if (id === 'suburb' || id === 'homes') {
     // Carved bargeboards and paired shutters. The gable follows the actual
     // pitch of the two blue roof planes, with a second shadow below the trim.
@@ -375,7 +372,43 @@ export function neighbourhood(c: C, id: string) {
   }
 }
 
+// The static street study and animated frontage share the same round dial.
+export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
+  const size = Math.min(w, h) * (id === 'station' ? 1.42 : 1);
+  c.save();
+  c.translate(50, id === 'station' ? 21 : 23);
+  c.scale(size / w, size / h);
+  for (const [radius, color] of [[10, '#24243f'], [9, '#eaa443'], [8, '#fff3ce']] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(0, 0, radius, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.fillStyle = '#713a38';
+  for (let j = 0; j < 12; j++) {
+    c.rotate(Math.PI / 6);
+    c.fillRect(-0.45, -7.5, 0.9, j % 3 ? 0.9 : 1.7);
+  }
+  const seconds = 36600 + t;
+  for (const [period, length, width] of [[43200, 4.5, 1.6], [3600, 6, 1], [60, 7, 0.6]]) {
+    c.save();
+    c.rotate((seconds / period) * 2 * Math.PI);
+    c.fillStyle = period === 60 ? '#ce342c' : '#24243f';
+    c.fillRect(-width / 2, -length, width, length + 1);
+    c.restore();
+  }
+  c.restore();
+}
+
 export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if (id === 'station' || id === 'school' || id === 'hall') {
+    c.save();
+    c.scale(w / 50, h / 50);
+    c.translate(-50, -100);
+    clockFace(c, id, w, h, t);
+    c.restore();
+    return;
+  }
   if (id === 'studio' || id === 'tech') {
     c.save();
     c.scale(w / 50, h / 50);
