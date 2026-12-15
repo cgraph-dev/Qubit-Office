@@ -11,8 +11,14 @@ const assert = require('node:assert/strict');
     await page.route('**/*', (r) =>
       ['GET', 'HEAD'].includes(r.request().method()) ? r.continue() : r.abort(),
     );
+    // Seed independent street positions before dispatch. Ordinary HQ departures
+    // are serialized at the lift and do not produce a simultaneous crowd.
+    await page.addInitScript(() => localStorage.setItem('city.reduce', '1'));
     await page.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=60&seed=2&hora=13');
     await page.waitForFunction(() => document.querySelector('.town-follow')?.options.length > 13);
+    await page.locator('.town-settings').click();
+    await page.locator('.town-motion input').uncheck();
+    await page.keyboard.press('Escape');
     const orders = await page.evaluate(() => {
       if (!window.qubitOffice.store.mock) throw Error('Expected demo mode');
       const follow = document.querySelector('.town-follow');
@@ -108,7 +114,7 @@ const assert = require('node:assert/strict');
     }
     const events = await page.evaluate(() => window.arrivals);
     for (const site of Object.keys(orders)) {
-      const team = events.filter((e) => e.site === site && e.companion);
+      const team = events.filter((e) => e.site === site && orders[site].includes(e.outside) && orders[site].includes(e.companion));
       assert(team.length > 0, site + ' needs a pair');
       for (const event of team) assert.notEqual(event.outside, event.companion);
     }
