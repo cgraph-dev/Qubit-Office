@@ -35,7 +35,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | --- | --- | --- |
 | M4 P07 K22 R27 | `vehicles.ts` `driving.ts` `signals.ts` | Check turning views, queue clearance and pedestrian priority on the same roads. |
 | E3 E5 | `dispatch.ts` `flight.ts` `yacht.ts` | Finish service stops, dynamic calls, taxiing and transfer timing. |
-| M5 K14 | `metro.ts` `transit.ts` `rollingStock.ts` | Follow one transfer through platform gates and compare tunnel perspective. |
+| K14 | `metro.ts` `transit.ts` `rollingStock.ts` | Follow one transfer through platform gates and compare tunnel perspective. |
 | P08 I6 I7 | `weather.ts` `effects.ts` | Check quiet alternatives, event timing and sound controls. |
 | I1 I4 I5 L03 | `town.css` `pixel.ts` | Compare dashboard tokens, asset metadata, preview and invalid asset handling. |
 
