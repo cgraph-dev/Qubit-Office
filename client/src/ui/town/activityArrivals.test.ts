@@ -66,3 +66,45 @@ it('uses all bench positions even when venues always run in the same order', () 
     }
   }
 });
+
+// A crowd arrives after a cross-city journey, not pre-positioned at the gate.
+// Include a prolonged crossing hold and a recall before the last turn.
+for (const site of ['court', 'football', 'pingpong', 'beach', 'park', 'garden', 'farm']) {
+  it('starts paired activity clocks at the ' + site + ' gate after a long airport trip', () => {
+    const [x, y] = lots[site];
+    const path = directions(lots.airport[0], lots.airport[1], x, y);
+    expect(path.length).toBeGreaterThan(100);
+    const group = new Map(
+      Array.from({ length: 7 }, (_, i) => {
+        const start = (6 - i) * 8;
+        return [
+          String(i),
+          { x: path[start], y: path[start + 1], destination: site, route: path.slice(start + 2) },
+        ] as const;
+      }),
+    );
+    const games = new Map<string, Activity>();
+    const next = benchRotation();
+    const rounds = new Set<Activity>();
+    for (let frame = 0; frame < 9000; frame++) {
+      const t = frame * 0.05;
+      if (frame === 120) group.delete('2');
+      const old = games.get(site);
+      if (old && t - old.start >= activityDuration(site)) games.delete(site);
+      admitVisitors(site, x, y, t, group, games, next);
+      const game = games.get(site);
+      if (game) rounds.add(game);
+      if ([...group.values()].every((p) => !p.destination)) break;
+      const held = queueWalkers(group.values());
+      queueEntrances(group.values(), new Set(game && !canJoin(site, game, t) ? [site] : []), [], held);
+      if (frame >= 80 && frame < 240) continue;
+      for (const p of group.values()) if (p.route.length && !held.has(p)) advanceWalker(p, 0.05);
+    }
+    expect([...rounds].map((g) => [g.id, g.partner])).toEqual([
+      ['0', '1'],
+      ['3', '4'],
+      ['5', '6'],
+    ]);
+    expect([...rounds][0].start).toBeGreaterThan(12);
+  });
+}

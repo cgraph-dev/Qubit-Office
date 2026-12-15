@@ -25,3 +25,29 @@ for (const city of [harbor, classic]) {
     expect(travel(2)).toBeGreaterThan(travel(0));
   });
 }
+
+for (const city of [harbor, classic]) {
+  it('taxis to stand 02 and holds for one seven-second service on map ' + city.width, () => {
+    const [cx, bottom, w, h] = city.lots.airport;
+    const stops = [];
+    let left = false;
+    for (let i = 0; i < 180 * 30; i++) {
+      const pose = flight(i / 30, city.lots.airport, city.width);
+      if (pose.serviceTime >= 0) {
+        stops.push(pose);
+      } else if (stops.length) {
+        left = true;
+        expect(pose.x).toBeGreaterThan(stops[0].x);
+        break;
+      }
+    }
+    expect(left).toBe(true);
+    expect(stops).toHaveLength(210);
+    for (const p of stops) {
+      expect(p.x).toBeCloseTo(cx - w / 2 + (311 * w) / 544);
+      expect(p.y).toBeCloseTo(bottom - (82 * h) / 132);
+      expect(p.angle).toBeCloseTo(0);
+      expect(p.height).toBe(0);
+    }
+  });
+}
