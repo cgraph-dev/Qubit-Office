@@ -1,7 +1,7 @@
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { eaves, clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
-import { roofDeck, masonry, windowBay } from './materials';
+import { residentialRoof, roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
 const ink = '#25233d',
@@ -24,6 +24,7 @@ export function building(
   w: number,
   h: number,
   sign?: (data: Sign) => void,
+  house?: { wall: string; sun: string; shade: string; door: string; solar: boolean; porch: number },
 ) {
   c.save();
   c.translate(x - w / 2, y - h);
@@ -217,7 +218,7 @@ export function building(
         ? '#9a482f'
         : id === 'tower' || id === 'hospital' || id === 'police'
           ? '#235579'
-          : teal;
+          : house?.door ?? teal;
       box(d, 81, 10, 16, frame);
       r(d + 2, 83, 6, 6, '#82c8da');
       r(d + 2, 83, 6, 1, '#fff7c0');
@@ -477,37 +478,19 @@ export function building(
   } else if (id === 'suburb') {
     // Seen from the south. The ridge runs north/south, so the two roof
     // planes extend behind the gable while the porch projects towards us.
-    box(7, 38, 86, 56, '#b8885c');
+    box(7, 38, 86, 56, house?.wall ?? '#b8885c');
     for (let j = 40; j < 93; j += 3) {
-      r(8, j, 84, 1, '#6a433d');
-      r(8, j + 1, 84, 0.8, '#edc688');
+      r(8, j, 84, 0.8, '#562b3e88');
+      r(8, j + 1, 84, 0.8, '#ffe4ae88');
     }
-    for (let u = 0; u <= 94; u++) {
-      const v = Math.abs(u - 47) * 0.44;
-      r(3 + u, v, 1.1, 27, ink);
-      r(3 + u, v + 1, 1.1, 24, u < 47 ? '#4095ae' : '#2e5a84');
-      if (u % 5 === 0) {
-        r(3 + u, v, 1, 25, '#173657');
-        r(4 + u, v + 1, 0.8, 24, '#c7fcff88');
-      }
-      r(3 + u, v + 25, 1.1, 3, ink);
-      r(3 + u, v + 26, 1.1, 1.1, cream);
-      if (u > 4 && u < 90) {
-        r(3 + u, v + 28, 1.2, 46 - v - 25, '#e1b580');
-        r(3 + u, v + 28, 1.1, 2.4, '#592e4244');
-      }
-    }
-    box(48, 0, 4, 26, '#d7c68b');
-    box(19, 5, 9, 13, '#935849');
-    box(17, 4, 13, 5, '#c18a65');
-    r(19, 5, 9, 2, ink);
-    for (let j = 0; j < 12; j++) {
-      const y = 9 + j * 0.44;
-      r(64 + j, y, 1.1, 12, ink);
-      r(64 + j, y + 1, 0.8, 10, j % 4 ? '#5a84bb' : '#afcfff');
-      r(64 + j, y + 6, 1.1, 0.7, '#c4e6f8');
-    }
-    crest(50, 37, 6, teal);
+    residentialRoof(c, house?.sun ?? '#4095ae', house?.shade ?? '#2e5a84',
+      house?.wall ?? '#e1b580', house?.solar ?? true);
+    if (house?.porch === 1) {
+      // Louvred attic vent with a projecting sill.
+      box(45, 33, 10, 10, house.shade);
+      for (let j = 0; j < 3; j++) r(46, 34 + j * 2.5, 8, 1, cream);
+      r(44, 43, 12, 1.4, ink);
+    } else crest(50, 37, 6, house?.door ?? teal);
     for (const x of [13, 66]) {
       glass(x, 48, 21, 14, x < 50);
       glass(x, 76, 21, 13, x > 50);
@@ -522,14 +505,29 @@ export function building(
       r(x, 84, 29, 2, '#e6bb7c');
     }
     door();
-    roof(34, 56, 32, 14, '#34718d');
+    if (house?.porch === 1) {
+      awning(35, 66, 30, 7, house.door);
+    } else if (house?.porch === 2) {
+      box(33, 66, 34, 6, house.shade);
+      r(34, 72, 32, 5, '#25162e55');
+      for (const x of [36, 61]) box(x, 71, 3, 24, cream);
+      for (let x = 35; x < 66; x += 4) r(x, 60, 1.4, 7, ink);
+      box(33, 59, 34, 3, gold);
+    } else roof(34, 56, 32, 14, house?.sun ?? '#34718d');
   } else if (retail || id === 'hotel' || id === 'homes') {
     const hotel = id === 'hotel',
       home = id === 'homes',
       color = hotel ? teal : home ? '#94614d' : id === 'market' ? '#407955' : red;
     box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
     masonry(c, 5, 17, 90, 78, hotel ? 5 : 3);
-    roofDeck(c, id);
+    if (home) {
+      // The apartment block keeps all three floors beneath a shallower attic.
+      c.save();
+      c.scale(1, 0.48);
+      residentialRoof(c, '#41788a', '#293e61', '#d2a674', true);
+      c.restore();
+      crest(50, 18, 4.5, teal);
+    } else roofDeck(c, id);
     for (const y of (retail ? [28, 74] : hotel ? [32, 54, 76] : [26,47,72])) {
       for (const x of [11, 31, 56, 76]) {
         if (y >= 72 && (x===31 || x===56)) continue;
@@ -601,7 +599,11 @@ export function building(
       }
     }
     if (home) {
-      // A washing line on the roof terrace, clear of the apartment windows.
+      // The pitched roof has no terrace. Suspend the laundry in the
+      // center bay below the second floor and clear of the entry lamps.
+      c.save();
+      c.translate(32, 68);
+      c.scale(0.36, 0.53);
       for (const x of [30, 70]) box(x - 1, 1, 3, 21, '#ae7156');
       for (let j = 0; j < 40; j++) r(30 + j, 4 + Math.floor(3 * Math.sin(j * Math.PI / 40)), 1.1, 1, ink);
       for (const [j, color] of [blue, cream, '#ed685e', '#92e4cf'].entries()) {
@@ -612,6 +614,7 @@ export function building(
         r(x + 1, y + 8, 4, 1, '#371f4944');
         for (const u of [x + 1, x + 4]) r(u, y - 1, 0.8, 2, gold);
       }
+      c.restore();
       // Trailing ivy grows down both end walls from terracotta planters.
       for (const x of [7, 93]) {
         box(x - 4, 17, 8, 6, '#ba5738');

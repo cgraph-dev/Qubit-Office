@@ -1,3 +1,4 @@
+import { building } from './architecture';
 import type { StreetLayer } from './frontage';
 import { groundPitch } from './projection';
 
@@ -55,119 +56,37 @@ const ink = '#33283e',
   cream = '#fff2ca';
 function elevation(house: House, variant: number) {
   const sprite = document.createElement('canvas');
-  sprite.width = 120;
-  sprite.height = 144;
+  // Cache a high-resolution elevation. One 100-unit facade spans the
+  // same 36 local units as the clickable lot, with the steps at y = 0.
+  sprite.width = 240;
+  sprite.height = 288;
   const c = sprite.getContext('2d')!;
-  c.scale(3, 3);
+  c.scale(6, 6);
   c.translate(20, 40);
-  const [wall, tile, shade, door] = schemes[variant % schemes.length];
+  const [wall, sun, shade, door] = schemes[variant % schemes.length];
   const cottage = house.district === 'suburb';
-  const style = variant % 4;
-  const top = -24;
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
-  const poly = (color: string, ...points: number[]) => {
-    c.fillStyle = color;
-    c.beginPath();
-    for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
-    c.closePath();
-    c.fill();
-  };
-
-  // Recessed windows with lintels, alternating shutters and planted sills.
-  const windows: [number, number][] = [];
-  function pane(x: number, y: number) {
-    windows.push([x, y]);
-    r(x - 1, y - 1, 8, 9, ink);
-    r(x, y, 6, 6, '#58819d');
-    r(x, y, 6, 1, '#a4d5dd');
-    r(x + 2.5, y, 1, 6, cream);
-    r(x, y + 3, 6, 0.7, cream);
-    r(x - 1.5, y + 6, 9, 1, cream);
-    if (style % 2) {
-      for (const u of [x - 2, x + 6]) {
-        r(u, y, 2, 6, door);
-        for (let i = 0; i < 3; i++) r(u, y + i * 2, 2, 0.7, ink);
-      }
-    } else {
-      r(x, y + 6, 6, 2, '#9b5039');
-      for (let j = 0; j < 4; j++) {
-        r(x + j * 1.5, y + 5, 1.5, 1.5, '#468041');
-        r(x + j * 1.5, y + 4.4, 1, 1, j % 2 ? '#f67774' : cream);
-      }
-    }
-  }
-
-  poly('#34294044', -16, -2, 14, -9, 19, 1, 16, 3, -8, 2);
-  r(-16, top, 32, -top, ink);
-  r(-15, top, 30, -top - 2, wall);
-  for (let y = top + 1; y < -3; y += 3) {
-    r(-15, y, 30, 0.65, '#602f3c55');
-    if (!cottage) for (let j = 0; j < 4; j++) r(-14 + j * 7 + (y % 2) * 3, y, 0.7, 3, '#893c4444');
-  }
-  r(12, top, 3, -top - 1, '#35234632');
-  r(-15, -3, 30, 2, shade);
-  for (const x of [-14, 12]) r(x, top, 2, -top - 2, cream);
-  for (const x of [-12, 6]) pane(x, -12);
-  if (top < -20) {
-    pane(-12, -21);
-    pane(6, -21);
-    r(-15, -15, 30, 1, shade);
-    r(-14, -14, 28, 1, cream);
-  }
-  r(-4, -13, 8, 13, ink);
-  r(-3, -12, 6, 11, door);
-  r(-2, -11, 4, 4, '#86b6c8');
-  r(-2, -6, 4, 4, '#311d3644');
-  r(1, -6, 1, 1, cream);
-  r(-5, -1, 10, 2, ink);
-  r(-4, -1, 8, 1, cream);
-  poly(ink, -6, -12, -4, -15, 4, -15, 6, -12);
-  r(-5, -13, 10, 1, tile);
-
-  // Four distinct roof structures. Chimneys sit behind the nearer plane.
-  const chimney = variant % 3 ? 9 : -12;
-  r(chimney, top - 12, 4, 11, ink);
-  r(chimney + 1, top - 11, 2, 9, '#b55942');
-  r(chimney - 1, top - 13, 6, 2, cream);
-  if (style === 0 || style === 2) {
-    const peak = style === 0 ? -4 : 5;
-    poly(ink, -18, top + 2, peak, top - 14, 18, top + 2);
-    poly(tile, -15, top + 1, peak, top - 12, 15, top + 1);
-    poly(shade, peak, top - 12, 15, top + 1, peak, top + 1);
-    poly(wall, -11, top + 1, peak, top - 7, 11, top + 1);
-    r(peak - 2, top - 5, 4, 5, ink);
-    r(peak - 1, top - 4, 2, 3, '#f8cb73');
-    if (style === 2) {
-      poly(ink, -18, top + 2, -10, top - 7, -3, top + 2);
-      poly(wall, -16, top + 1, -10, top - 5, -5, top + 1);
-    }
-  } else {
-    const inset = style === 1 ? 6 : 1;
-    poly(ink, -18, top + 1, -18 + inset, top - 10, 18 - inset, top - 10, 18, top + 1);
-    poly(tile, -17, top, -17 + inset, top - 9, 17 - inset, top - 9, 17, top);
-    for (let i = 0; i < 4; i++) {
-      const w = 16 - ((4 - i) * inset) / 4;
-      r(-w, top - 8 + i * 2, w * 2, 1, shade);
-      r(-w, top - 8.5 + i * 2, w * 2, 0.5, '#fff0c966');
-    }
-    if (style === 1) {
-      for (const x of [-6, 6]) {
-        r(x - 3, top - 6, 6, 6, wall);
-        r(x - 2, top - 5, 4, 4, ink);
-        r(x - 1, top - 4, 2, 3, '#9cdce1');
-        poly(ink, x - 5, top - 6, x, top - 11, x + 5, top - 6);
-      }
-    } else {
-      r(-11, top - 8, 20, 7, '#233d60');
-      for (let j = 0; j < 4; j++) r(-10 + j * 5, top - 7, 4, 5, '#4e79a1');
-      r(-10, top - 5, 19, 0.6, '#bcdae4');
-    }
-  }
-  r(-17, top + 1, 34, 2, ink);
-  r(-17, top + 1, 34, 1, cream);
+  c.save();
+  c.scale(0.36, 0.36);
+  c.translate(-50, -100);
+  c.fillStyle = '#211c363f';
+  c.beginPath();
+  c.moveTo(6, 94);
+  c.lineTo(92, 83);
+  c.lineTo(99, 98);
+  c.lineTo(18, 101);
+  c.fill();
+  building(c, 'suburb', 50, 100, 100, 100, undefined, { wall, sun, shade, door, solar: variant % 4 !== 2, porch: variant % 3 });
+  const bounce = c.createLinearGradient(7, 0, 93, 0);
+  bounce.addColorStop(0, '#ffefab26');
+  bounce.addColorStop(0.42, '#ffdb9700');
+  bounce.addColorStop(1, '#1b123449');
+  c.fillStyle = bounce;
+  c.fillRect(7, 48, 86, 46);
+  c.restore();
   if (cottage) {
     for (const d of [-1, 1]) {
       const u = d === 1 ? 6 : -17;
@@ -193,13 +112,16 @@ function elevation(house: House, variant: number) {
     r(post - 1, -3, 3, 2, '#bf4439');
     r(post + 2, -5, 1, 3, '#ffd966');
   }
-  return { sprite, windows, chimney, chimneyTop: top - 13 };
+  return sprite;
 }
+
+// Left and right pairs of casements on both floors of the Suburbs house.
+const windows = [[13, 48], [66, 48], [13, 76], [66, 76]] as const;
 
 export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
-    const { x, y, width, height, district } = house;
-    const { sprite, windows, chimney, chimneyTop } = elevation(house, i);
+    const { x, y, width, height } = house;
+    const sprite = elevation(house, i);
     return {
       x: x * 2,
       y: y * 2,
@@ -208,41 +130,47 @@ export function residentialLayers(): StreetLayer[] {
         c.translate(x * 2, y * 2);
         c.scale(width / 18, height / (18 * groundPitch));
         c.drawImage(sprite, -20, -40, 40, 48);
-        for (const [j, [u, v]] of windows.entries()) {
-          if ((i + j) % 3 === 1) continue;
-          c.globalAlpha = 0.25 + night * 0.72;
-          c.fillStyle = '#ffcb6b';
-          for (const a of [0, 3.5]) for (const b of [0, 3.5]) c.fillRect(u + a, v + b, 2.5, 2.5);
-        }
-        c.globalAlpha = 1;
-        // A cat at the sill watches the lane, or a resident draws the shade.
+        c.scale(0.36, 0.36);
+        c.translate(-50, -100);
         const phase = (t * 0.19 + i * 0.37) % 1;
+        if (night > 0) {
+          c.fillStyle = '#ffcb6b';
+          for (const [j, [u, v]] of windows.entries()) {
+            if ((i + j) % 3 === 1) continue;
+            c.globalAlpha = night * (0.58 + 0.12 * Math.sin(t + i + j));
+            for (const dx of [1.5, 12]) c.fillRect(u + dx, v + 2, 7.5, 9);
+          }
+          c.globalAlpha = night * 0.8;
+          c.fillStyle = '#fff1aa';
+          for (const x of [43, 52]) c.fillRect(x, 85, 5, 5);
+          c.globalAlpha = 1;
+        }
+        // Keep the cat and blinds behind the sill and porch railings.
         const [u, v] = windows[i % windows.length];
         if (i % 2 === 0) {
-          const head = Math.sin(t * 0.7 + i) > 0 ? 1 : 0;
+          const head = u + 2 + Math.round(1 + Math.sin(t * 0.7 + i));
           c.fillStyle = ink;
-          c.fillRect(u + 1 + head, v + 3, 3, 3);
-          c.fillRect(u + 1 + head, v + 2, 1, 1);
-          c.fillRect(u + 3 + head, v + 2, 1, 1);
+          c.fillRect(head, v + 6, 6, 5);
+          for (const x of [head, head + 4]) c.fillRect(x, v + 4, 2, 2);
           c.fillStyle = cream;
-          c.fillRect(u + 3 + head, v + 4, 0.7, 0.7);
+          for (const x of [head + 1, head + 4]) c.fillRect(x, v + 7, 1, 1);
         } else {
-          c.fillStyle = '#ab5645';
-          c.fillRect(u, v, 6, 1 + Math.round(4 * Math.sin(Math.PI * phase) ** 8));
-        }
-        if (night > 0) {
-          c.globalAlpha = night * 0.68;
-          c.fillStyle = '#ffcc8055';
-          c.fillRect(-5, -8, 10, 10);
-          c.fillStyle = '#fff9ab';
-          c.fillRect(-2, -11, 4, 4);
+          const drop = 1 + 8 * Math.sin(Math.PI * phase) ** 8;
+          for (const x of [u + 1, u + 11.5]) {
+            c.fillStyle = schemes[i % schemes.length][3];
+            c.fillRect(x, v + 1, 8.5, drop);
+            c.fillStyle = cream;
+            c.fillRect(x, v + drop, 8.5, 0.8);
+          }
         }
         if (i % 3 !== 0) {
-          c.fillStyle = '#ece8e080';
           for (let k = 0; k < 3; k++) {
             const p = (phase * 2 + k / 3) % 1;
-            c.globalAlpha = 1 - p;
-            c.fillRect(chimney + 1 + p * 5, chimneyTop - 1 - p * 8, 2 + p * 2, 1 + p * 2);
+            c.globalAlpha = 0.52 * (1 - p);
+            c.fillStyle = '#e5e9f2';
+            c.beginPath();
+            c.ellipse(23 + p * 12, 4 - p * 22, 2 + p * 4, 2 + p * 2, 0, 0, 2 * Math.PI);
+            c.fill();
           }
         }
         c.restore();

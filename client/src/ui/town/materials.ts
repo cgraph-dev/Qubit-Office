@@ -234,3 +234,43 @@ export function windowBay(c: C, x: number, y: number, w: number, h: number, lit 
   panel(surround ? -3 : -1, 29, surround ? 36 : 32, 5, cream);
   c.restore();
 }
+
+// Shared south-facing gable. Both standing-seam planes recede 25 units
+// behind the carved verge. Keep all fittings within the 100-unit elevation.
+export function residentialRoof(c: C, sun: string, shade: string, plaster: string, solar: boolean) {
+  const bar = (x: number, y: number, w: number, h: number, color: string) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  const ink = '#25233d';
+  for (let x = 3; x <= 97; x++) {
+    const y = Math.abs(x - 50) * 0.44;
+    bar(x, y, 1.1, 28, ink);
+    bar(x, y + 1, 1.1, 24, x < 50 ? sun : shade);
+    if ((x - 3) % 5 === 0) {
+      bar(x, y, 1, 25, '#15243cac');
+      bar(x + 1, y + 1, 0.8, 24, '#c7fcff88');
+    }
+    bar(x, y + 26, 1.1, 1.1, '#fff0c8');
+    if (x >= 8 && x < 93) {
+      bar(x, y + 28, 1.2, 19 - y, plaster);
+      bar(x, y + 28, 1.1, 2.4, '#592e4255');
+    }
+  }
+  bar(48, 0, 4, 26, ink);
+  bar(49, 1, 2, 24, '#d7c68b');
+  // Brick chimney, cap, flue and shadow on the west slope.
+  bar(22, 14, 11, 5, '#25162e55');
+  bar(19, 5, 9, 14, ink);
+  bar(20, 6, 7, 12, '#a35b46');
+  bar(20, 10, 2, 8, '#dc9266');
+  bar(17, 4, 13, 6, ink);
+  bar(18, 5, 11, 4, '#ce926b');
+  bar(19, 5, 9, 2, ink);
+  if (solar) for (let j = 0; j < 12; j++) {
+    const y = 9 + j * 0.44;
+    bar(64 + j, y, 1.1, 12, ink);
+    bar(64 + j, y + 1, 0.8, 10, j % 4 ? '#5a84bb' : '#afcfff');
+    bar(64 + j, y + 6, 1.1, 0.7, '#c4e6f8');
+  }
+}

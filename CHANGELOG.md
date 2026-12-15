@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As 15 casas de bairro agora usam a perspectiva dos Subúrbios, com telhados em dois planos, varandas e janelas animadas. O edifício residencial ganhou um sótão na mesma perspectiva.
 - O aviso de retorno ao trabalho usa um retrato compacto para não empurrar o mapa ao aparecer no cabeçalho.
 - Ao abrir um ambiente, o mapa interno cabe na tela. Em celulares, o zoom fica fora da cena e a câmera da rua deixa espaço para os personagens e suas falas.
 - Ao reconectar, visitantes ainda ociosos voltam a pontos separados da calçada sem repetir a fila do elevador. As sessões que receberam trabalho ficam no escritório.
