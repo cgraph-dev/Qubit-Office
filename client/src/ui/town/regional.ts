@@ -245,6 +245,51 @@ export function neighbourhood(c: C, id: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
+  // Blade signs hang clear of the venue names and central doorway. Two
+  // separate wires sag between the arcade's bracket and its service mast.
+  if (id === 'arcade' || id === 'restaurant' || id === 'cafe') {
+    if (id === 'arcade') {
+      for (const x of [13, 86]) {
+        bar(x, 8, 2, 20, ink);
+        bar(x - 2, 10, 6, 2, cream);
+      }
+      for (let i = 0; i <= 73; i++) {
+        const sag = Math.sin(i * Math.PI / 73);
+        bar(14 + i, 12 + sag * 6, 1.1, 1.2, ink);
+        bar(14 + i, 15 + sag * 8, 1.1, 1, ink);
+        if (i % 8 === 4) {
+          bar(13 + i, 16 + sag * 8, 3, 4, i % 16 === 4 ? '#ff678e' : '#63ebe8');
+          bar(14 + i, 16 + sag * 8, 1, 3, cream);
+        }
+      }
+    }
+    for (const x of id === 'arcade' ? [17, 83] : id === 'cafe' ? [17] : [83]) {
+      const pizza = x === 83;
+      const y = id === 'cafe' ? 45 : 36;
+      const rim = pizza ? '#ff577d' : '#5ff1df';
+      bar(x - 8, y - 10, 16, 2, ink);
+      for (const dx of [-5, 4]) bar(x + dx, y - 9, 1, 5, ink);
+      bar(x - 9, y - 6, 18, 19, ink);
+      bar(x - 8, y - 5, 16, 17, rim);
+      bar(x - 7, y - 4, 14, 15, '#401f49');
+      if (pizza) {
+        for (let j = 0; j < 11; j++) {
+          const half = Math.floor((10 - j) / 2);
+          bar(x - half, y - 2 + j, half * 2 + 1, 1, j < 2 ? '#f49745' : '#ffe07a');
+        }
+        for (const [u, v] of [[-3, 0], [1, 1], [-1, 4]]) bar(x + u, y + v, 2, 2, '#e63351');
+      } else {
+        // A split-top loaf with three scores and rising steam.
+        bar(x - 6, y + 3, 12, 5, '#be5e31');
+        bar(x - 5, y + 2, 10, 4, '#ffbd55');
+        for (const dx of [-3, 0, 3]) {
+          bar(x + dx, y + 2, 1, 2, cream);
+          bar(x + dx - 1, y + 4, 1, 1, cream);
+          bar(x + dx + 1, y - 2, 1, 2, cream);
+        }
+      }
+    }
+  }
   if (id === 'fire') {
     // Twin copper dormers. The rotating beacons sit just below the cornices.
     for (const x of [17.5, 82.5]) {
