@@ -49,7 +49,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 still needs a live interruption. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 183 of 200 boxes checked and 17 open. The numbered requirements account for 119 of 132 checked. The other 64 of 68 are implementation and review notes. These rows overlap and vary in scope. The 91.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 184 of 200 boxes checked and 16 open. The numbered requirements account for 119 of 132 checked. The other 65 of 68 are implementation and review notes. These rows overlap and vary in scope. The 92% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Follow the build order below. Capture a live return to work during the scheduled
 
 **Outdoor visits and routes.** Two crossings connect the gardens to the center and eastern neighborhood. The walk from HQ to the garden dropped from 474 to 251 grid steps and the farm from 406 to 240. The garden to Iron Borough walk dropped from 373 to 104 steps. Regression tests cover both directions and the mountain crossing from the cave. Chromium checked 49 destinations, 5,454 walkable cells, 19 paths and seven road and rail paths. Zoom ran at 390, 844 and 1440 pixels. The client build, type check, translation check and 59 focused tests across ten files passed.
 
-**December 15 paired replay.** Ordinary departures produced four walkers in a one-minute sample and did not assemble twelve in 180 seconds. The crowd harness now initializes street positions with reduced motion and restores movement before dispatch. All twelve assigned visitors arrived by 112 seconds. Each site hosted two members of its own group together and the park partner stayed after a simulated recall. A reconnect during a paired visit remains unverified.
+**December 15 paired replay.** Ordinary departures produced four walkers in a one-minute sample and did not assemble twelve in 180 seconds. The crowd harness now initializes street positions with reduced motion and restores movement before dispatch. All twelve assigned visitors arrived by 112 seconds. Each site hosted two members of its own group together and the park partner stayed after a simulated recall. A later Chromium run with CITY_PAIR_ONLY=1 in scripts/check-city-connections.cjs disconnected a garden pair in a 24-session fixture. The roster cleared, an outdated snapshot did not repopulate it and the fresh snapshot returned the idle partner without duplicating IDs or reintroducing the working partner. The visual review covered 49 street captures and 48 non-HQ interiors. Six revised stage and display captures were checked again. This is simulated evidence. The latest passive observation saw five visitors and no real work transition. P05 remains open.
 
 **Simultaneous visitors.** In the seeded Chromium demo, `node scripts/check-city-pairs.cjs` sent four visitors each to the gardens, farm and park. All twelve arrived and each site hosted a pair. When one park visitor returned to work in the demo, the other continued alone. With 38 idle candidates, `node scripts/check-city-crowd.cjs` recorded four arrivals at the technology office at 21, 37, 54 and 70 seconds. Recalling one occupant left the other visible on the badge and in the roster. `node scripts/check-city-recall.cjs` also released the last visitor and temporary room in the trailer park. The live observer now matches every occupant by ID, including people with the same display name. One visitor entered during the latest 145-second sample and none started work. The live check remains open.
 
@@ -235,7 +235,7 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Expand the eastern coast and test the farm gate approach from HQ. Share the bench, planting, grass and masonry routines between HQ and town.
 - [x] Use the same vehicle paint through turns. Rebuild the six side views with recessed windows, wheels and brake lights.
 - [x] Add Follow for idle agents, pitch and court pairing, roof planes, dashboard panel styling and control feedback.
-- [ ] Validate paired visits across reconnects and simultaneous arrivals. Check each venue at street scale before approving its appearance.
+- [x] Validate paired visits across reconnects and simultaneous arrivals. Check each venue at street scale before approving its appearance.
 - [ ] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
 
 ### Ten required capabilities before expansion
