@@ -1,0 +1,44 @@
+import { expect, it } from 'vitest';
+import { roomTheme } from '../../art/theme';
+import { services } from '../../ui/town/serviceDesks';
+import { hasWorkrooms } from '../../ui/town/venueLife';
+import { venueSnapshot } from '../../ui/town/venueSnapshot';
+import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
+import { assembleBuilding, coreAreas } from './building';
+import { layoutProjectRoom } from './room';
+import { columnsFor } from './geometry';
+import { exhibits, venueStyle } from './venue';
+
+it('covers every destination with a distinct installation pair', () => {
+  expect(Object.keys(exhibits).sort()).toEqual(Object.keys(services).sort());
+  expect(new Set(Object.values(exhibits).map((v) => v.slice(1).join('/'))).size).toBe(48);
+});
+
+it.each(Object.keys(exhibits))(
+  '%s connects visiting projects to shared rooms without changing HQ',
+  (place) => {
+    const site = { place, label: place, workplace: hasWorkrooms(place) };
+    const guest = { id: 'guest', roomId: 'team', status: 'idle' } as AgentInfo;
+    const snapshot = {
+      meta: { startedAt: 1 },
+      rooms: [{ id: 'team', name: 'Team', seed: 42 }],
+      agents: [guest],
+    } as OfficeSnapshot;
+    const here = venueSnapshot(snapshot, place, place, [guest], new Map());
+    expect(here.rooms.some((r) => r.id === 'team')).toBe(true);
+    expect(venueSnapshot(snapshot, place, place, [], new Map()).rooms.some((r) => r.id === 'team')).toBe(
+      false,
+    );
+    const original = JSON.stringify(coreAreas());
+    const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
+    const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
+    const elevator = b.spots.find((s) => s.kind === 'elevator')!;
+    const reach = b.grid.reachableFrom(elevator.tx, elevator.ty);
+    expect(b.spots.filter((s) => reach[s.ty * b.grid.w + s.tx] !== 1).map((s) => s.id)).toEqual([]);
+    expect(rooms[0].spots.filter((s) => s.group?.startsWith('exhibit:'))).toHaveLength(6);
+    expect(b.spots.filter((s) => s.areaId === 'team' && s.kind === 'desk')).toHaveLength(
+      site.workplace ? 6 : 0,
+    );
+    expect(JSON.stringify(coreAreas())).toBe(original);
+  },
+);

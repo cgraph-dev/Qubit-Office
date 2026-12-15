@@ -94,7 +94,7 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   const rug = (lx: number, ly: number, w: number, h: number, color: string, seed: number) => b.rug(fx(lx, w), ly, w, h, color, seed);
 
   // ---- piso: porcelanato claro (o banheiro é que usa azulejo); leve tom do tema dá identidade
-  b.floor('marble', 0, 0, 16, 12, room.seed);
+  b.floor(theme.floor ?? 'marble', 0, 0, 16, 12, room.seed);
   area.floorTint = theme.carpet;
   // tapete na cor do tema sob a ilha (identidade da sala)
   rug(1.5, 3.25, 7, 5.5, theme.carpet, room.seed);
@@ -143,7 +143,16 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   const deskV = theme.deskVariant;
   const chairV = theme.chairVariant;
   const ranks = [2, 0, 4];
-  for (let i = 0; i < 3; i++) {
+  if (theme.installations) {
+    theme.installations.forEach((item, i) => {
+      furn('meeting_table', 2 + i * 3, 5, 'venue:' + item);
+    });
+    for (const x of [2, 4, 6]) {
+      const group = 'exhibit:' + theme.installations[x < 5 ? 0 : 1];
+      seat('stool', 'stool', x, 4, 'down', undefined, { group });
+      seat('stool', 'stool', x, 7, 'up', undefined, { group });
+    }
+  } else for (let i = 0; i < 3; i++) {
     const lx = 2 + i * 2;
     const back = furn('desk_back', lx, 5, deskV, { order: 0.35 + i * 0.05, seat: `N${i}` });
     const front = furn('desk', lx, 6, deskV, { order: 0.4 + i * 0.05, seat: `S${i}` });
@@ -153,8 +162,8 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   furn('trash_bin', 9, 6, undefined, { order: 0.7 });
 
   // ---- canto de reunião (assentos extras para subagentes: banquetas ou poltronas)
-  if (v.meeting === 'table') {
-    furn('meeting_table', 10, 5, undefined, { order: 0.45 });
+  if (v.meeting === 'table' || (theme.display && v.meeting === 'round')) {
+    furn('meeting_table', 10, 5, theme.display ? 'venue:' + theme.display : undefined, { order: 0.45 });
     seat('stool', 'stool', 10, 4, 'down', undefined, { order: 0.65 });
     seat('stool', 'stool', 12, 4, 'down', undefined, { order: 0.66 });
     seat('stool', 'stool', 10, 7, 'up', undefined, { order: 0.67 });
@@ -171,7 +180,7 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   } else {
     // recanto com poltronas e puffs em volta de uma mesa de centro (sem mesa de reunião)
     rug(9.6, 3.7, 4.8, 4.6, shade(theme.carpet2, 0.25), room.seed + 2);
-    furn('coffee_table', 10, 5, undefined, { order: 0.45 });
+    furn('coffee_table', 10, 5, theme.display ? 'venue:' + theme.display : undefined, { order: 0.45 });
     seat('nook', 'armchair', 9, 5, 'right', undefined, { order: 0.65 }, true);
     seat('nook', 'armchair', 12, 5, 'left', undefined, { order: 0.66 }, true);
     seat('nook', 'beanbag', 10, 7, 'up', pick(BEANBAGS), { order: 0.67 });
@@ -188,7 +197,11 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   if (north) spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
   else furn('plant_small', 1, 2, pick(PLANTS_SMALL), { order: 0.22 });
   const column = Math.floor(rng() * 3);
-  if (column === 0) {
+  if (theme.installations) {
+    furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
+    furn('plant_small', 14, 6, 'flower', { order: 0.32 });
+    furn('plant_tall', 14, 8, tall, { order: 0.34 });
+  } else if (column === 0) {
     furn('binder_shelf', 14, 4, undefined, { order: 0.3 });
     furn('printer', 14, 6, undefined, { order: 0.32 });
     furn('floor_lamp', 14, 8, undefined, { order: 0.34 });
@@ -203,8 +216,8 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   }
 
   // ---- cantos da parte de baixo (linhas 9–10; a passagem da porta, colunas 6–9, fica livre)
-  corner(v.left, 'left');
-  corner(v.right, 'right');
+  corner(theme.installations ? 'rest' : v.left, 'left');
+  corner(theme.installations ? 'green' : v.right, 'right');
 
   function corner(style: CornerStyle, where: 'left' | 'right'): void {
     // a zona da esquerda ocupa as colunas 1–5; a da direita, 10–14

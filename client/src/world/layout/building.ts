@@ -4,6 +4,7 @@ import type { CoreLayout } from '../api';
 import { BUILDING_H, COL_W, getCoreLayout } from '../constants';
 import { BLOCKED, FREE, SEAT, WalkGrid } from '../path/grid';
 import { furnitureBlocks, furnitureIsSeat } from './builder';
+import { venueCommons, type VenueStyle } from './venue';
 import { layoutBreakRoom, layoutCafe, layoutLounge, layoutReception, layoutRestroom } from './core';
 import { layoutCorridor } from './corridor';
 import { buildingRect } from './geometry';
@@ -53,8 +54,8 @@ export function buildWalkGrid(cols: number, areas: readonly AreaLayout[], versio
   return grid;
 }
 
-export function assembleBuilding(cols: number, rooms: readonly AreaLayout[], version = 0): BuildingLayout {
-  const core = coreAreas();
+export function assembleBuilding(cols: number, rooms: readonly AreaLayout[], version = 0, site?: VenueStyle): BuildingLayout {
+  const core = site ? venueCommons(site, coreAreas()) : coreAreas();
   const corridor = layoutCorridor(cols);
   const all = [...core, corridor, ...rooms];
   const grid = buildWalkGrid(cols, all, version);

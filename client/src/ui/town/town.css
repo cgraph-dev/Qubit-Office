@@ -389,7 +389,7 @@
     gap: 4px;
   }
 }
-.ui-root:has(> .town.overview[open])::before {
+.ui-root:has(> .town:is(.overview,.native-view)[open])::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -397,7 +397,7 @@
   background: #102433;
   pointer-events: auto;
 }
-.ui-root > .town.overview[open] {
+.ui-root > .town:is(.overview,.native-view)[open] {
   position: fixed;
   inset: var(--top-h) var(--free-right) 0 var(--free-left);
   width: auto;
@@ -459,7 +459,7 @@
   color: #232636;
 }
 /* The map paints to the window edge. Activity is an optional overlay. */
-.ui-root:has(> .town.overview[open]) .ui-toasts {
+.ui-root:has(> .town:is(.overview,.native-view)[open]) .ui-toasts {
   max-width: calc(100vw - 16px);
   max-height: min(392px, 100dvh - var(--toast-bottom, 12px) - var(--free-top) - 48px);
 }
@@ -852,7 +852,7 @@
 
 /* In landscape the island dock sits behind a full-width collapsed feed. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .ui-root:not(.has-feed):has(> .town.overview[open]) .ui-feed {
+  .ui-root:not(.has-feed):has(> .town:is(.overview,.native-view)[open]) .ui-feed {
     max-width: 42vw;
   }
 }
@@ -1124,4 +1124,9 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .town-terrain button[data-place='pool'] span {
   position: absolute;
   bottom: calc(100% + 3px);
+}
+
+/* The native canvas shares the same safe area as HQ, including the live feed. */
+.ui-root > .town.native-view[open] {
+  bottom: min(var(--free-bottom, 0px), 30dvh);
 }

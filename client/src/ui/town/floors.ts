@@ -22,7 +22,7 @@ export function civicDirectory() {
 
 export function floorsFor(place: string): Floor[] {
   const names = [place === 'hotel' ? tr('Recepção') : tr('Escritório')];
-  if (multilevel.has(place)) names.push(tr('1º andar · Administração'), tr('2º andar · Reuniões'));
+  if (multilevel.has(place)) names.push(services[place].label(), tr('2º andar · Reuniões'));
   for (const section of civicDirectory()) if (section.place === place) names[section.level] = section.name;
   const floors = names.map((name, i) => ({ key: floorId(place, i), name }));
   for (const [site, service] of Object.entries(services)) {

@@ -66,6 +66,7 @@ const assert = require('node:assert/strict');
         await map.waitFor();
       }
     await menu.selectOption('zoo');
+    await d.locator('[data-explore]').click();
     await d.locator('.town-play canvas[data-activity]').waitFor();
     const after = await heap();
     // Headless Chromium keeps every tab foreground. Emulate the visibility

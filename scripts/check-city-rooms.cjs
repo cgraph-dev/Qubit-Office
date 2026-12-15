@@ -21,21 +21,20 @@ const assert = require('node:assert/strict');
       await menu.selectOption(id);
       if (['cabaret', 'vice', 'redstreet'].includes(id))
         await p.locator('.town-advisory[open] button').last().click();
-      if (id === 'station') await p.locator('.subway[open] > button').first().click();
+
       const roster = d.locator('[data-roster]');
       await roster.waitFor();
       const native = d.locator('canvas.town-native');
-      if (await native.isVisible()) assert(await native.evaluate(el => document.activeElement === el), id);
+      await native.waitFor();
+      assert(await native.evaluate(el => document.activeElement === el), id);
       if (id === 'hotel') {
         await roster.click();
         await d.locator('.town-roster').waitFor();
         await p.keyboard.press('Escape');
         await d.locator('.town-roster').waitFor({ state: 'hidden' });
       }
-      if (id === 'cinema' || id === 'theatre') {
-        await d.locator('.town-play canvas[data-activity]').waitFor();
-        await d.locator('[data-offices]').click();
-      }
+      assert(await p.locator('.ui-topbar').isVisible(), id);
+      if (process.env.CITY_INTERIORS) await native.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
       if (id === 'cave' || id === 'dungeon') {
         const other = id === 'cave' ? 'dungeon' : 'cave';
         await d.locator('[data-tunnel=' + other + ']').click();
@@ -79,7 +78,7 @@ const assert = require('node:assert/strict');
           frame();
         }),before);
       }
-      if (process.env.CITY_INTERIORS) await stage.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
+
       const programs = Number(await stage.getAttribute('data-program'));
       assert(programs > 0, id);
       cues += programs;
@@ -95,10 +94,10 @@ const assert = require('node:assert/strict');
           id,
         )
       ) {
-        assert(!(await offices.isVisible()), id);
+        assert(await offices.isVisible(), id);
         assert(!(await d.locator('[data-desks]').isVisible()), id);
       }
-      if (!await offices.isVisible()) {
+      if (await d.locator('[data-service]').isVisible()) {
         const service = d.locator('[data-service="'+id+'"]');
         await service.click();
         const desk = d.locator('.town-desk-ui:visible');
@@ -115,7 +114,7 @@ const assert = require('node:assert/strict');
       await d.locator('[data-city-back]').click();
       assert.deepEqual(errors, [], id + ': ' + errors.join(', '));
     }
-    assert.equal(workplaces, 24);
+    assert.equal(workplaces, 48);
     console.log(workplaces, "Office worlds");
     console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
     assert.equal(cues, 140);

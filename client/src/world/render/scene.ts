@@ -1,3 +1,5 @@
+import { exhibitSprite } from './exhibits';
+import type { Exhibit } from '../layout/venue';
 // Representação visual das áreas: caches estáticos (piso, paredes, itens de parede fixos) e
 // listas de móveis/itens dinâmicos prontos para o desenho por frame.
 import { FURNITURE, TILE, type ArtModule, type FurnitureKind, type FurnitureSprites, type Sprite } from '../../art/api';
@@ -70,7 +72,9 @@ export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; varia
   if (hit !== undefined) return hit;
   let s: FurnitureSprites | null = null;
   try {
-    s = art.furnitureSprites(f.kind, f.variant, state, { seed: f.seed }) ?? null;
+    s = (f.kind === 'meeting_table' || f.kind === 'coffee_table') && f.variant?.startsWith('venue:')
+      ? exhibitSprite(f.variant.slice(6) as Exhibit, f.kind === 'coffee_table')
+      : art.furnitureSprites(f.kind, f.variant, state, { seed: f.seed }) ?? null;
     if (s && !s.base?.canvas) s = null;
   } catch {
     s = null;

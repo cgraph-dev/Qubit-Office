@@ -264,7 +264,7 @@ export function cityMap(
       width: (w * 100) / width + '%',
       height: (h * 100) / height + '%',
     });
-    b.onclick = () => (id === 'station' ? subway.ride() : enter(id, name));
+    b.onclick = () => enter(id, name);
     b.onfocus = () => {
       // A pending wheel frame belongs to the old view, before the keyboard jump.
       if (b.matches(':focus-visible')) flushWheel();
@@ -2613,7 +2613,7 @@ export function cityMap(
       )
         outings.append(new Option(name, 'visit/' + site));
     },
-    visitAt, localGuests, resort: () => ({ clock, guests: regular.extras }),
+    rideMetro: () => subway.ride(), visitAt, localGuests, resort: () => ({ clock, guests: regular.extras }),
     councilAt: () => council && { speakers: council.speakers, elapsed: clock - council.start },
     arrivingAt(site: string, id: string) {
       const w = crowd.get(id);

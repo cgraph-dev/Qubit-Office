@@ -1256,7 +1256,7 @@ describe('street to venue and back', () => {
       const a = agent('arriving', '/a', 'idle', { provider: 'qubit' });
       const b = agent('already-here', '/a', 'idle');
       const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null,
-        { visit: true, venue: true, cars: false, enteringVenue: id => id === a.id });
+        { visit: true, venue: true, site: { place:site, label:site, workplace:true }, cars: false, enteringVenue: id => id === a.id });
       const rooms: Rooms = new Map();
       const floors = ensureFloors(rooms, site);
       const target = floors.at(-1)!;
@@ -1303,6 +1303,44 @@ describe('street to venue and back', () => {
       expect(base.agents[0].status).toBe('idle');
     });
   }
+
+  for (const place of Object.keys(lots).filter(p => p !== 'tower' && !hasWorkrooms(p))) {
+    it(place + ' seats arrivals without desks and releases every reservation when work starts', () => {
+      const site = { place, label: place, workplace: false };
+      const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null,
+        { visit: true, venue: true, site, cars: false, enteringVenue: () => true });
+      const clock = { now: T0 };
+      const guest = agent('arriving', '/a', 'idle');
+      const base = snap([room('/a', 0)], [guest]);
+      const arrive = (a: AgentInfo) => sim.applySnapshot(venueSnapshot(base, place, place,
+        townVisitors([a], new Set([a.id]), new Set()), new Map()), clock.now);
+      arrive(guest);
+      const actor = sim.chars.get(guest.id)!;
+      const seated = () => !!actor.homeSpot && actor.atSpot === actor.homeSpot;
+      run(sim, clock, 30, seated);
+      expect(seated()).toBe(true);
+      expect(sim.spots.get(actor.homeSpot)?.kind).toBe('stool');
+      arrive({ ...guest, status: 'working' });
+      expect(sim.chars.has(guest.id)).toBe(false);
+      expect(sim.spots.reservedBy(guest.id)).toEqual([]);
+    });
+  }
+
+  it('walks to the cinema screening without a click and gives up both seats on recall', () => {
+    const site = { place: 'cinema', label: 'Cinema', workplace: true };
+    const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit: true, venue: true, site, cars: false });
+    const clock = { now: T0 };
+    const guest = agent('moviegoer', '/team', 'idle');
+    const base = snap([room('/team', 0)], [guest]);
+    sim.applySnapshot(venueSnapshot(base, site.place, site.label, [guest], new Map()), clock.now);
+    const viewer = sim.chars.get(guest.id)!;
+    const watching = () => viewer.held === 'popcorn' && sim.spots.get(viewer.atSpot)?.areaId === 'venue/cinema';
+    run(sim, clock, 420, watching);
+    expect(watching()).toBe(true);
+    expect(sim.spots.reservedBy(guest.id)).toContain(viewer.homeSpot);
+    sim.applySnapshot(venueSnapshot(base, site.place, site.label, [], new Map()), clock.now);
+    expect(sim.spots.reservedBy(guest.id)).toEqual([]);
+  });
 
   it('releases the lift immediately on replacement and disconnect', () => {
     const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit:true, venue:true, enteringVenue: () => true });

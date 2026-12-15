@@ -40,8 +40,6 @@ const { chromium } = require('playwright-core');
           { noWaitAfter: true },
         );
       await p.addLocatorHandler(p.locator('.ui-world-popup[open]'), async () => p.keyboard.press('Escape'));
-      const full = async (scene) =>
-        assert.deepEqual(await scene.boundingBox(), { x: 0, y: 0, width, height });
       let d = p.locator('dialog.town:not(.subway)'),
         map = d.locator('.town-map'),
         sites = map.locator('button[data-place]');
@@ -69,7 +67,12 @@ const { chromium } = require('playwright-core');
       const directory = d.locator('.town-destinations');
       assert.equal(await directory.locator('option').count(), 50);
       await directory.selectOption('cave');
-      await full(d);
+      await d.locator('canvas.town-native').waitFor();
+      const bounds = await d.boundingBox();
+      const bar = await p.locator('.ui-topbar').boundingBox();
+      assert(bounds.y >= bar.y + bar.height - 1 && bounds.x >= 0);
+      assert(bounds.width > width / 2 && bounds.height > height / 2);
+      assert(bounds.x + bounds.width <= width + 1 && bounds.y + bounds.height <= height + 1);
       await p.keyboard.press('Escape');
       await map.waitFor();
       let registered = 0;
@@ -91,13 +94,9 @@ const { chromium } = require('playwright-core');
           await place.click();
           await notice.locator('button').last().click();
         }
-        if (id === 'station') {
-          await p.locator('dialog.subway[open]').waitFor();
-          await full(p.locator('dialog.subway[open]'));
-          await p.locator('dialog.subway[open] > button').first().click();
-          await p.locator('dialog.subway[open]').waitFor({ state: 'hidden' });
-        }
-        await full(d);
+        const venueBox = await d.boundingBox();
+        assert(venueBox.width > 0 && venueBox.height > 0 && venueBox.y > 0 && venueBox.y + venueBox.height <= height + 1, id);
+        await d.locator('canvas.town-native').waitFor();
         assert(!(await map.isVisible()));
         const explore = d.locator('[data-explore]');
         if (await explore.isVisible()) await explore.click();
@@ -140,7 +139,7 @@ const { chromium } = require('playwright-core');
         const quiet = d.locator('aside input[type=checkbox]');
         await quiet.check();
         await quiet.uncheck();
-        if (await d.locator('[data-offices]').isVisible()) {
+        if (await d.locator('[data-desks]').isVisible()) {
           await d.locator('[data-offices]').click();
           const native = d.locator('canvas.town-native');
           await native.waitFor();
@@ -195,6 +194,7 @@ const { chromium } = require('playwright-core');
         await transit.selectOption('7');
         await p.locator('dialog.subway[open]').waitFor({ state: 'hidden', timeout: 5500 });
         await map.locator('[data-place=cave]').click();
+        await d.locator("[data-explore]").click();
         await d.locator('canvas[role=group][data-activity]:visible').waitFor();
         await p.keyboard.press('Escape');
         await settings();

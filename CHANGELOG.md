@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: os 48 locais abrem na vista do escritório, com salas temáticas e projetos dos visitantes. Use Explorar para ver as atividades e Metrô na estação para viajar.
 - Cidade: as mesas, os corredores e os pontos de clique acompanham a disposição de cada tipo de escritório.
 - Cidade: passe o mouse sobre os locais para conhecer as atividades. Leitores de tela também anunciam as atividades e o estado do local.
 - Cidade: explore os caminhos dos 48 locais, os escritórios, o terraço e o subsolo com o mesmo visitante. Clique no chão ou use as setas e WASD.

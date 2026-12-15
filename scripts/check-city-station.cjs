@@ -18,7 +18,9 @@ const { chromium } = require('playwright-core');
       const stops = panel.locator('section button');
       const open = async () => {
         await station.evaluate(el => el.click());
+        await page.locator('[data-platforms]').click();
         await panel.waitFor();
+        assert.deepEqual(await panel.boundingBox(), { x: 0, y: 0, ...page.viewportSize() });
         assert.equal(await stops.count(), 13);
         assert.equal(new Set(await stops.allTextContents()).size, 13);
       };

@@ -10,6 +10,7 @@ import { RECEPTION_ID } from '../layout/core';
 import { ENTRANCE_ROW } from '../layout/corridor';
 import { streetGeometry } from '../layout/exterior';
 import { columnsFor, inRect } from '../layout/geometry';
+import { venueStyle } from '../layout/venue';
 import { layoutProjectRoom } from '../layout/room';
 import type { SpotDef, SpotKind } from '../layout/types';
 import { PathFinder } from '../path/astar';
@@ -56,6 +57,7 @@ export { SHELL_DONE_TOOL } from './shell';
 /** Como o `Sim` roda (fixo na criação). */
 export interface SimMode {
   venue?: boolean;
+  site?: import('../layout/venue').VenueStyle;
   /** A just-crossed visitor still needs the lift on the first frame. */
   enteringVenue?: (id: string) => boolean;
   /**
@@ -157,6 +159,7 @@ export class Sim {
   private nextHousekeeping = 0;
   /** Visita a um prédio do mundo (SimMode.visit). */
   readonly visit: boolean;
+  readonly site?: SimMode['site'];
   private readonly venue: boolean;
   private readonly enteringVenue?: SimMode['enteringVenue'];
   /** Visita: o meu personagem (fora de `chars`: nem snapshot, nem vida social, nem lugar reservado). */
@@ -175,11 +178,12 @@ export class Sim {
   ) {
     this.visit = !!mode.visit;
     this.venue = !!mode.venue;
+    this.site = mode.site;
     this.enteringVenue = mode.enteringVenue;
     this.carsOn = !!mode.cars;
     this.street = mode.street ?? new Street(Math.random, this.carsOn);
     this.social = new Social(this, storage);
-    this.building = assembleBuilding(columnsFor([]), [], 0);
+    this.building = assembleBuilding(columnsFor([]), [], 0, this.site);
     this.finder = new PathFinder(this.building.grid);
     this.spots.setSpots(this.building.spots);
     for (const s of this.spots.ofKind('elevator')) this.elevators.push(new Elevator(this.elevators.length, s.id));
@@ -465,6 +469,7 @@ export class Sim {
     }
     // a primeira vaga livre do prédio (o slot do servidor só dá a ordem de chegada)
     const slot = this.freeSlot();
+    if (this.site) theme = venueStyle(this.site, r.id, theme);
     const layout = layoutProjectRoom({ id: r.id, slot, seed: r.seed }, theme);
     const rs = new RoomState(r, theme, layout, first ? 'ready' : 'building', now, first, slot);
     this.rooms.set(r.id, rs);
@@ -781,6 +786,7 @@ export class Sim {
       cols,
       present.map((r) => r.layout),
       this.layoutVersion + 1,
+      this.site,
     );
     this.building = building;
     this.layoutVersion++;
@@ -1852,12 +1858,40 @@ export class Sim {
     return cands[Math.floor(ch.rng() * cands.length)];
   }
 
+  private visitExhibit(ch: Character, hall: string): boolean {
+    if (this.rooms.get(hall)?.phase !== 'ready') return false;
+    // Sample the whole display, not just findFree's nearest three seats.
+    const seats = this.spots.ofKind('stool').filter(s =>
+      s.areaId === hall && s.group?.startsWith('exhibit:') && this.spots.isFree(s.id));
+    const seat = seats[Math.floor(ch.rng() * seats.length)];
+    if (!seat || !this.reserveTemp(ch, seat)) return false;
+    const steps: Step[] = [];
+    this.pushLeave(ch, steps);
+    steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
+    const ms = between(ch.rng, 8000, 18000);
+    switch (seat.group?.slice('exhibit:'.length)) {
+      case 'games': steps.push({ t: 'act', pose: 'game', held: 'controller', ms }); break;
+      case 'screen': case 'film': case 'curtain':
+        steps.push({ t: 'act', pose: 'wait', held: 'popcorn', ms }); break;
+      case 'coffee': case 'cake': case 'drinks':
+        steps.push({ t: 'act', pose: 'drink', held: 'coffee', ms }); break;
+      case 'files': case 'books': case 'chart':
+        steps.push({ t: 'act', pose: 'read', held: 'book', ms }); break;
+      default: steps.push({ t: 'act', pose: 'sit', ms });
+    }
+    steps.push({ t: 'exit' });
+    ch.queue.push(...steps);
+    this.pushHome(ch, 'none');
+    return true;
+  }
+
   private planOuting(ch: Character, now: number): boolean {
     const near = { tx: ch.tx, ty: ch.ty };
     const rng = ch.rng;
     const persona = personaFor(ch.info.seed);
     // colegas à toa: a vontade é de companhia (a personalidade dosa) — TV, jogo, papo, aposta...
     if (this.social.hasCompany(ch, now) && rng() < 0.45 + persona.sociability * 0.4 && this.social.tryInitiate(ch, now, false)) return true;
+    if (this.site && rng() < 0.45 && this.visitExhibit(ch, 'venue/' + this.site.place)) return true;
     const avail: Partial<Record<IdleActivity, boolean>> = {
       coffee: !!this.spots.findFree('coffee', { by: ch.id }),
       water: !!this.spots.findFree('water', { by: ch.id }),

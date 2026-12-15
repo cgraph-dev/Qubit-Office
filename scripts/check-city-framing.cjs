@@ -42,6 +42,7 @@ const root = process.env.CITY_FRAMES;
       const back=town.locator('[data-city-back]:visible');
       await back.waitFor();
       await capture('indoor',town);
+      await town.locator('[data-explore]').click();
       const scroll=town.locator('.town-play .room-scroll:visible');
       const surface=scroll.locator('canvas');
       const room=await scroll.boundingBox();

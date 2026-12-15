@@ -513,7 +513,9 @@ Each building opens straight into its own furnished space. Keep the shared agent
 - [x] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for agent status feedback, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
   - f637405 · Pinned source and art notices retained. check-city-trails.cjs covers rapid selection, cancellation, reopening and reduced motion.
 - [ ] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.
-  - 6c9486e. Captured 49 exteriors in each season and 48 interiors. The offline recognition review loads all 48 cards. A human identification run and review of missed venues are pending.
+  - 6c9486e. Captured 49 exteriors in each season and 48 interiors. The old 48-card review is retired. It shows the former activity view and cannot assess the new interiors.
+  - December 15. All 48 venues now open through the same Office renderer, walk grid, seat reservations and project lifecycle as HQ. Twenty-four workplaces retain desks. Leisure locations use gathering tables and direct work to their service host. Explore still opens the dedicated activity scenes. Projects follow the guests in that venue. The active interior simulation is disposed when the observer leaves.
+  - Automated checks cover routes from the lift, guest arrival, recall, and a cinema outing. L04 remains open for new same-scale comparisons and human recognition with labels hidden.
 
 ## R · Role-playing systems
 
