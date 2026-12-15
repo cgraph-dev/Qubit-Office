@@ -49,7 +49,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 still needs a live interruption. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 185 of 200 boxes checked and 15 open. The numbered requirements account for 120 of 132 checked. The other 65 of 68 are implementation and review notes. These rows overlap and vary in scope. The 92.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 186 of 200 boxes checked and 14 open. The numbered requirements account for 121 of 132 checked. The other 65 of 68 are implementation and review notes. These rows overlap and vary in scope. The 93% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -275,7 +275,9 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
 - [ ] M6 Match the reference geography. Northwest waterfall, lake, forest trail and village. North school, sports and farms. Snow peaks and mines in the northeast. Civic institutions and central fountain in the middle. West recreation and homes. Finance, skyline tower and retail downtown. Eastern industrial backstreets and separate neon nightlife. Southern cargo cranes, pier, lighthouse, boats and beach. Link caves and dungeon underground. Verify landmarks without labels.
 - [ ] M7 Make every district traversable at the same character scale. Give benches, vending, transit, stalls, water, sports, stages and other outdoor objects a discoverable action, approach path, reservation, animation and release. A ground click walks. A building click enters the unique interior. A selected agent opens the existing panel. Exercise interruptions by real work.
 - [ ] M8 Preserve W1–W2 through every map change. Verify shared room IDs, no duplicate desk assignments, notes, reports, drafts and terminal links through the tower, reception, station office, courts and another district. Follow W3–W12 separately for durable business operation. A scene action never sends work.
-- [ ] M9 Compare the real map and a walk at street zoom with the reference. Capture the route, entrance, occupied room, exit, camera restoration, Christmas and normal layouts. Test busy, empty, offline and reduced-motion cases. Record known visual defects. Keep partially finished rows open.
+- [x] M9 Compare the real map and a walk at street zoom with the reference. Capture the route, entrance, occupied room, exit, camera restoration, Christmas and normal layouts. Test busy, empty, offline and reduced-motion cases. Record known visual defects. Keep partially finished rows open.
+  - 46cad02 · Set CITY_FRAMES to a capture directory for scripts/check-city-crowd.cjs and scripts/check-city-framing.cjs. Reviewed street departure at HQ, lab entrance, occupied floor and street return in the rendered city. The earlier recall portrait added 14 px to the header. The compact portrait preserves the viewport. The same world point and zoom were retained through return.
+  - Normal and Christmas captures show the same garden footprint. Compared with the street references, the central gate is legible but speech bubbles still bunch up at HQ in the 60-session demo. Keep the crowd and individual venue reviews open. Existing scripts/check-city-connections.cjs fixture runs cover empty, offline, busy and reduced motion for three simulated providers. Live interruption remains separate under P05.
 
 ### N · Playable scenes and agent contact
 

@@ -20,5 +20,5 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| M8 M9 N5 L04 | `projection.ts` `map.ts` | Capture matched street, interior, seasonal and device views after implementation. |
+| M8 N5 L04 | `projection.ts` `map.ts` | Check shared workspace identity, foot contact and label-free recognition at matched scale. |
 | J5 | `map.ts` `presence.ts` | Run final integrated checks at workstream freeze. |
