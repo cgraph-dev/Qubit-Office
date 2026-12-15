@@ -90,3 +90,18 @@ it('varies passes and shots without leaving the court or moving possession at th
     expect(plays.size).toBe(3);
   }
 });
+
+it('keeps the far side and raised defenders inside the street viewport through every possession', () => {
+  for (const football of [false, true]) {
+    const size = 304 / (football ? 152 : 128);
+    let margin = Infinity;
+    for (let frame = 0; frame < finalWhistle * 30; frame++) {
+      const match = matchAt(frame / 30, football, 1, size, .86);
+      match.players.forEach(({ y }, i) => {
+        const lift = i === match.shooter ? match.jump : i === match.defender && !football ? 13 * match.contest : 0;
+        margin = Math.min(margin, Math.round(y - lift) - 31 * size / .86);
+      });
+    }
+    expect(margin).toBeGreaterThanOrEqual(0);
+  }
+});

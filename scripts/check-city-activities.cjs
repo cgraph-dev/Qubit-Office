@@ -8,6 +8,7 @@ const renderer = buildSync({
   stdin: {
     resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
     contents: `
+import { characterSprite, appearanceFromSeed } from '../../art';
 import { paintActivity } from './activityScene';
 import { releaseVisitor } from './activities';
 import { lots } from './harbor';
@@ -22,6 +23,9 @@ window.checkScenes = (save) => {
   g.fillStyle = '#15232c';
   g.fillRect(0,0,sheet.width,sheet.height);
   const errors = [];
+  const walker = characterSprite({appearance:appearanceFromSeed(35), pose:'walk',dir:'down',frame:0}).canvas;
+  const draw = c.drawImage.bind(c);
+  const measured = new Set();
   let checks = 0;
   let panel = 0;
   for (const [site, seats, times, preview, solo] of [
@@ -38,6 +42,17 @@ window.checkScenes = (save) => {
   ]) {
     const [x,y,w,h] = lots[site];
     const scale = Math.min(540/w,398/(h*groundPitch));
+    // Compare the actual projected sprite axes against a walker. Rotation
+    // and lean are valid, but the ground pitch must not compress people.
+    c.drawImage = (image,...args) => {
+      if (image.width === walker.width && image.height === walker.height && args.length === 2) {
+        const m = c.getTransform();
+        const width = Math.hypot(m.a,m.b)/scale, height = Math.hypot(m.c,m.d)/scale;
+        measured.add(site);
+        if (Math.abs(width-1)>.001 || Math.abs(height-1)>.001) errors.push({site,width,height});
+      }
+      draw(image,...args);
+    };
     frame.width = Math.ceil(w*scale);
     frame.height = Math.ceil(h*scale*groundPitch);
     const pair = !solo && site !== 'pool' && site !== 'marina';
@@ -74,6 +89,7 @@ window.checkScenes = (save) => {
       }
     }
   }
+  if(measured.size!==9) errors.push({measured:[...measured]});
   return {checks,errors,sheet:save?sheet.toDataURL():null};
 }
 `,

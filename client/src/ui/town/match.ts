@@ -95,6 +95,16 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const hand = ((football ? 4 : 14) * size) / pitch;
   const reach = 8 * size;
   const jump = football || t < 2.25 || t > 2.95 ? 0 : Math.sin((Math.PI * (t - 2.25)) / 0.7) * 10;
+  // Reserve headroom at the far baseline before projecting ball contacts.
+  // Keep the inbound line fixed and preserve spacing between the four lanes.
+  const ceiling = Math.ceil(31 * size / pitch) + 1;
+  let stretch = 1;
+  for (let i = 0; i < players.length; i++) {
+    const lift = i === shooter ? jump : i === defender && !football ? 13 * contest : 0;
+    if (players[i].y < ceiling + lift)
+      stretch = Math.min(stretch, (287 - ceiling - lift) / (287 - players[i].y));
+  }
+  if (stretch < 1) for (const player of players) player.y = 287 - (287 - player.y) * stretch;
   function contact(i: number) {
     const p = players[i];
     return { x: p.x + (i % 2 ? -1 : 1) * Math.min(reach, 17), y: p.y - hand, ground: p.y };
