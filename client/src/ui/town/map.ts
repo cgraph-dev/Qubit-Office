@@ -13,7 +13,8 @@ import { fieldGuide } from './sightings';
 import { paintWildlife } from './riverWildlife';
 import { paintVehicle, streetTraffic } from './vehicles';
 import { phoneRecall } from './recall';
-import type { Rooms } from './desks';
+import { session, type Rooms } from './desks';
+import type { AgentInfo } from '../../../../shared/types';
 import { ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { nearbyTarget, ribbonWhip } from './gesture';
@@ -944,6 +945,7 @@ export function cityMap(
     };
   });
   const memory = new Map<string, Set<string>>();
+  const identities = new Map<string, string>();
   const officeUntil = new Map<string, number>();
   const recall = phoneRecall(parent, ctx, quiet);
   const visitorsAt = new Map<string, string>();
@@ -1183,7 +1185,111 @@ export function cityMap(
     }
   }
   refreshSignals();
-  const offLights = [ctx.store.on('snapshot', refreshSignals), ctx.store.on('connection', refreshSignals)];
+  function publishVisitors(idle: ReadonlyMap<string, AgentInfo>) {
+    // Publish one marker per building after all arrivals and exits, including
+    // when an interior is open. Never overwrite the badge once per occupant.
+    visitorsAt.clear();
+    const occupants = new Map<string, string[]>();
+    const outside = new Map<string, string>();
+    const yardGuests = new Map<string, string[]>();
+    for (const [id, w] of crowd) {
+      const person = idle.get(id);
+      if (!person) continue;
+      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) {
+        if (id === follow.value || !visitorsAt.has(w.outside)) visitorsAt.set(w.outside, id);
+        const ids = yardGuests.get(w.outside) ?? [];
+        ids.push(id);
+        yardGuests.set(w.outside, ids);
+      }
+      if (w.outside && (id === follow.value || !outside.has(w.outside))) outside.set(w.outside, person.name);
+      if (!w.inside || w.exitAt !== undefined || clock - w.entered < thresholdSeconds) continue;
+      const group = occupants.get(w.inside);
+      if (group && id === follow.value) group.unshift(id);
+      else if (group) group.push(id);
+      else occupants.set(w.inside, [id]);
+    }
+    council = bookBoard(clock, occupants.get('hall') ?? [], id => crowd.get(id)!);
+    for (const { button: b, site, cues, special } of schedules) {
+      const match = playing.get(site);
+      const group = occupants.get(site);
+      const name = group && idle.get(group[0])!.name;
+      const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
+      marker(b, 'visitor', badge);
+      const followingGuest = follow.value && (match?.partner === follow.value ||
+        group?.[0] === follow.value || visitorsAt.get(site) === follow.value);
+      const actor = followingGuest ? follow.value : match?.id ?? group?.[0] ?? visitorsAt.get(site);
+      const visit = actor && visitAt(site, actor);
+      let action: string | undefined;
+      if (visit) {
+        const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
+        action = visit.match ? (visit.age < lockerAt ? site : cues[0]?.[4]) : cues[phase.index]?.[4] ?? site;
+        if (site === 'hall' && actor && council?.speakers.includes(actor)) action = 'council';
+        if (visit.coffee) {
+          const step = coffeeStep(visit.coffee, visit.age);
+          action = step.counter ? 'brew' : step.seated ? 'tea' : step.tray ? 'return' : 'walk';
+        }
+        if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
+        if (site === 'zoo') {
+          const west = zooTour(visit.age);
+          action = west?.index !== undefined ? 'habitat-' + west.index :
+            west ? 'boardwalk' : visit.age < 6.2 ? 'photo' : 'feed';
+        }
+      }
+      marker(b, 'scene', action);
+      marker(b, 'occupants', group && JSON.stringify(group));
+      // Indoor occupancy alone omits open-air visits and both sides of a match.
+      const yard = yardGuests.get(site);
+      const participants = match || yard
+        ? [...new Set([match?.id, match?.partner, ...(yard ?? []), ...(group ?? [])].filter(id => id && idle.has(id)))]
+        : group;
+      marker(b, 'participants', participants?.length ? JSON.stringify(participants) : undefined);
+      marker(b, 'outside', match ? idle.get(match.id)?.name : outside.get(site));
+      marker(b, 'companion', match?.partner ? idle.get(match.partner)?.name : undefined);
+    }
+  }
+
+  function release(id: string) {
+    const token = identities.get(id);
+    if (!finishReturns && token) recall.show(id, token);
+    identities.delete(id);
+    parcels?.cancel(id, clock);
+    releaseVisitor(playing, id);
+    programs.delete(id);
+    encounters.delete(id);
+    actions.forget(id);
+    crowd.delete(id);
+    rides.passengers.delete(id);
+    visible.delete(id);
+    activeFeet.delete(id);
+  }
+
+  // A background tab can miss an entire approval or replay between frames.
+  // Revoke on the store signal. Only the normal simulation may admit visitors.
+  function reconcile() {
+    refreshSignals();
+    const suspended = ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open');
+    if (suspended) {
+      recall.hide();
+      ctx.world.townVisitors?.(new Set());
+      officeUntil.clear();
+    }
+    const before = crowd.size;
+    for (const [id, token] of identities) {
+      const agent = ctx.agent(id);
+      if (!suspended && agent && canVisit(agent, ctx.dismissed) && session(agent) === token) continue;
+      if (!suspended) ctx.world.revokeTownVisitor?.(id);
+      release(id);
+    }
+    recall.refresh();
+    if (before === crowd.size) return;
+    if (!crowd.has(follow.value)) follow.value = '';
+    for (const option of Array.from(follow.options))
+      if (option.value && !crowd.has(option.value)) option.remove();
+    follow.hidden = !crowd.size;
+    publishVisitors(new Map([...crowd.keys()].map(id => [id, ctx.agent(id)!])));
+    dirty = true;
+  }
+  const offLights = [ctx.store.on('snapshot', reconcile), ctx.store.on('connection', reconcile)];
   // Include local assignments and dismissals even if the server is quiet.
   const lightTimer = window.setInterval(refreshSignals, 1000);
   const fire = fireControl();
@@ -1286,17 +1392,7 @@ export function cityMap(
       [...(me.route.length ? [me] : []), ...crowd.values()]);
     const street = walkOut ? { gateOpen, returning: new Set(officeUntil.keys()) } : undefined;
     const accepted = ctx.world.townVisitors?.(request, street) ?? new Set<string>();
-    for (const id of crowd.keys())
-      if (!accepted.has(id)) {
-        if (!finishReturns) recall.show(id);
-        parcels?.cancel(id, clock);
-        releaseVisitor(playing, id);
-        programs.delete(id);
-        encounters.delete(id);
-        actions.forget(id);
-        crowd.delete(id);
-        rides.passengers.delete(id);
-      }
+    for (const id of crowd.keys()) if (!accepted.has(id)) release(id);
     const occupied = [me, ...crowd.values()];
     for (const a of candidates) {
       if (!accepted.has(a.id) || crowd.has(a.id)) continue;
@@ -1307,6 +1403,7 @@ export function cityMap(
         entrant.exiting = true;
         entrant.entered = clock;
         entrant.pause = clock + approachTime('tower');
+        identities.set(a.id, session(a));
         crowd.set(a.id, entrant);
         break;
       }
@@ -1316,6 +1413,7 @@ export function cityMap(
       const entrant = walker(point.x, point.y, a.seed);
       entrant.destination = site;
       occupied.push(entrant);
+      identities.set(a.id, session(a));
       crowd.set(a.id, entrant);
     }
     if (crowd.size < accepted.size) ctx.world.townVisitors?.(new Set(crowd.keys()));
@@ -1946,66 +2044,7 @@ export function cityMap(
       if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked);
       c.restore();
     }
-    // Publish one marker per building after all arrivals and exits, including
-    // when an interior is open. Never overwrite the badge once per occupant.
-    visitorsAt.clear();
-    const occupants = new Map<string, string[]>();
-    const outside = new Map<string, string>();
-    const yardGuests = new Map<string, string[]>();
-    for (const [id, w] of crowd) {
-      const person = idle.get(id);
-      if (!person) continue;
-      if (w.outside && staysOutside(w.outside) && !w.exiting && !w.retreat) {
-        if (id === follow.value || !visitorsAt.has(w.outside)) visitorsAt.set(w.outside, id);
-        const ids = yardGuests.get(w.outside) ?? [];
-        ids.push(id);
-        yardGuests.set(w.outside, ids);
-      }
-      if (w.outside && (id === follow.value || !outside.has(w.outside))) outside.set(w.outside, person.name);
-      if (!w.inside || w.exitAt !== undefined || clock - w.entered < thresholdSeconds) continue;
-      const group = occupants.get(w.inside);
-      if (group && id === follow.value) group.unshift(id);
-      else if (group) group.push(id);
-      else occupants.set(w.inside, [id]);
-    }
-    council = bookBoard(clock, occupants.get('hall') ?? [], id => crowd.get(id)!);
-    for (const { button: b, site, cues, special } of schedules) {
-      const match = playing.get(site);
-      const group = occupants.get(site);
-      const name = group && idle.get(group[0])!.name;
-      const badge = group && group.length > 1 ? name + ' +' + (group.length - 1) : name;
-      marker(b, 'visitor', badge);
-      const followingGuest = follow.value && (match?.partner === follow.value ||
-        group?.[0] === follow.value || visitorsAt.get(site) === follow.value);
-      const actor = followingGuest ? follow.value : match?.id ?? group?.[0] ?? visitorsAt.get(site);
-      const visit = actor && visitAt(site, actor);
-      let action: string | undefined;
-      if (visit) {
-        const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
-        action = visit.match ? (visit.age < lockerAt ? site : cues[0]?.[4]) : cues[phase.index]?.[4] ?? site;
-        if (site === 'hall' && actor && council?.speakers.includes(actor)) action = 'council';
-        if (visit.coffee) {
-          const step = coffeeStep(visit.coffee, visit.age);
-          action = step.counter ? 'brew' : step.seated ? 'tea' : step.tray ? 'return' : 'walk';
-        }
-        if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
-        if (site === 'zoo') {
-          const west = zooTour(visit.age);
-          action = west?.index !== undefined ? 'habitat-' + west.index :
-            west ? 'boardwalk' : visit.age < 6.2 ? 'photo' : 'feed';
-        }
-      }
-      marker(b, 'scene', action);
-      marker(b, 'occupants', group && JSON.stringify(group));
-      // Indoor occupancy alone omits open-air visits and both sides of a match.
-      const yard = yardGuests.get(site);
-      const participants = match || yard
-        ? [...new Set([match?.id, match?.partner, ...(yard ?? []), ...(group ?? [])].filter(id => id && idle.has(id)))]
-        : group;
-      marker(b, 'participants', participants?.length ? JSON.stringify(participants) : undefined);
-      marker(b, 'outside', match ? idle.get(match.id)?.name : outside.get(site));
-      marker(b, 'companion', match?.partner ? idle.get(match.partner)?.name : undefined);
-    }
+    publishVisitors(idle);
     if (!draw) {
       c.restore();
       return;

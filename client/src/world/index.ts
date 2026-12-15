@@ -559,6 +559,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       return () => void soundCbs.delete(cb);
     },
     setCovered: (on) => { covered = on; },
+    revokeTownVisitor: id => sim.revokeTownVisitor(id),
     townVisitors: (ids, street) => sim.townVisitors(ids, street),
     setSuspended: (on) => {
       if (on === suspended) return;

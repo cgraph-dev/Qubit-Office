@@ -122,6 +122,7 @@ export interface WorldApi {
   setSuspended?(suspended: boolean): void;
   /** A camada opaca da cidade cobre o escritório. A simulação e o áudio continuam. */
   setCovered?(covered: boolean): void;
+  revokeTownVisitor?(id: string): void;
   /** Exchange the current set of city visitors with the Office simulation. */
   townVisitors?(requested: ReadonlySet<string>, street?: { gateOpen: boolean; returning: ReadonlySet<string> }): Set<string>;
   /**

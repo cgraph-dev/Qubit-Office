@@ -221,6 +221,14 @@ export class Sim {
     ch.queue.push({ t: 'elevOut', elev: el.index, phase: 0 });
   }
 
+  // Revocation must not admit another traveller or advance the gate queue.
+  revokeTownVisitor(id: string): void {
+    const ch = this.chars.get(id);
+    if (!ch) return;
+    if (this.townDepartures.delete(ch) && !ch.inTown) this.interrupt(ch);
+    this.releaseTownVisitor(ch);
+  }
+
   townVisitors(
     requested: ReadonlySet<string>,
     street?: { gateOpen: boolean; returning: ReadonlySet<string> },
