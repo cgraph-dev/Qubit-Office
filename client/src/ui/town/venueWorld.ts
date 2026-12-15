@@ -23,10 +23,10 @@ export function venueWorld(
     canvas.hidden = true;
   }
   let unsubscribe: (() => void)[] = [];
-  let selected: string | undefined;
+  let selected: AgentInfo | undefined;
   function show(place: string, label: string, preferred?: string) {
-    selected = preferred;
     hide();
+    selected = guests().find(a => a.id === preferred);
     canvas.hidden = false;
     canvas.setAttribute('aria-label', label);
     const source = new OfficeStore();
@@ -38,7 +38,8 @@ export function venueWorld(
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
-      if (selected && !here.some(a => a.id === selected)) {
+      const token = selected && session(selected);
+      if (token && !here.some(a => session(a) === token)) {
         selected = undefined;
         canvas.dispatchEvent(new CustomEvent('venue-select', { bubbles: true }));
       }
@@ -53,8 +54,10 @@ export function venueWorld(
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.onSelect((hit) => {
       if (hit?.type === 'room') active?.focusRoom(hit.id);
-      if (hit?.type === 'agent' && guests().some(a => a.id === hit.id)) {
-        selected = hit.id;
+      if (hit?.type === 'agent') {
+        const guest = guests().find(a => a.id === hit.id);
+        if (!guest) return;
+        selected = guest;
         active?.focusAgent(hit.id, { follow: true });
         canvas.dispatchEvent(new CustomEvent('venue-select', { detail: hit.id, bubbles: true }));
       }
@@ -64,5 +67,5 @@ export function venueWorld(
     unsubscribe = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     timer = window.setInterval(refresh, 200);
   }
-  return { hide, show, selected: () => active ? selected : undefined, invalidate: () => layoutRevision++ };
+  return { hide, show, selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
 }

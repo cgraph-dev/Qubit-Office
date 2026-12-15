@@ -1,3 +1,5 @@
+import type { AgentInfo } from '../../../../shared/types';
+import { session as visitorSession } from './desks';
 import { trailAt } from './fantasyRoute';
 import { paintTrail } from './fantasy';
 import { councilNote } from './councilNote';
@@ -91,10 +93,18 @@ function openHarbor(ctx: UiContext) {
   const foot = group(dialog, 'footer'),
     name = group(foot, 'span');
   const open = button(foot, tr('Abrir agente'), null);
-  bindAgentButton(open, () => agentId, id => {
-    if (!dialog.open || (local.hidden && !work.selectedVisitor()) || !present().some(a => a.id === id)) return;
+  let displayedSession: string | undefined;
+  function showAgent(a?: AgentInfo) {
+    displayedSession = a && visitorSession(a);
+    open.hidden = !a;
+    const label = a ? tr('Abrir agente') + ' · ' + a.name : tr('Abrir agente');
+    if (open.getAttribute('aria-label') !== label) open.setAttribute('aria-label', label);
+  }
+  bindAgentButton(open, () => displayedSession, token => {
+    const guest = present().find(a => visitorSession(a) === token);
+    if (!dialog.open || !guest || (local.hidden && work.selectedVisitor() !== guest.id)) return;
     dialog.close();
-    ctx.select({ type: 'agent', id }, { focus: true });
+    ctx.select({ type: 'agent', id: guest.id }, { focus: true });
   });
   const prefs = group(dialog, 'aside');
   const hint = group(prefs, 'small');
@@ -170,9 +180,7 @@ function openHarbor(ctx: UiContext) {
       board ? tr('Reunião na prefeitura') + ' · ' + board.cast.map(g => g.name).join(' + ') :
       selectedGuest ? coffeeLabel(selectedGuest.trip, selectedGuest.age) : trail?.title ?? (gallery ? galleryTitle(gallery) : cue?.[5]), fishing ? catchLabel(venue, hour) : ''].filter(Boolean).join(' · ');
     if (name.textContent !== text) name.textContent = text;
-    open.hidden = !a;
-    const action = a ? tr('Abrir agente') + ' · ' + a.name : tr('Abrir agente');
-    if (open.getAttribute('aria-label') !== action) open.setAttribute('aria-label', action);
+    showAgent(a);
     const height = !cue && primary === 2 ? 304 : 224;
     if (stage.height !== height) stage.height = height;
     const activity = board ? 'council' : selectedGuest ? (selectedGuest.age < 8 ? 'brew' : selectedGuest.age < 23 ? 'tea' : 'return')
@@ -335,18 +343,18 @@ function openHarbor(ctx: UiContext) {
   const offices = button(header, tr('Escritórios'), openOffice);
   dialog.addEventListener('venue-select', (event) => {
     const id = (event as CustomEvent<string>).detail;
-    if (!id) { open.hidden = true; return; }
-    if (id !== work.selectedVisitor() || !present().some(a => a.id === id)) return;
+    if (!id) return showAgent();
+    const guest = present().find(a => a.id === id);
+    if (id !== work.selectedVisitor() || !guest) return;
     agentId = id;
-    open.hidden = false;
-    open.setAttribute('aria-label', tr('Abrir agente') + ' · ' + present().find(a => a.id === id)!.name);
+    showAgent(guest);
   });
   function openOffice() {
     mode('native');
     heading.textContent = venueTitle;
     work.native(venue, venueTitle, agentId);
     name.textContent = venueTitle;
-    open.hidden = !work.selectedVisitor();
+    showAgent(present().find(a => a.id === work.selectedVisitor()));
     back.focus({ preventScroll: true });
   }
   const desks = button(header, tr('Mesas de trabalho'), () => {
@@ -447,7 +455,7 @@ function openHarbor(ctx: UiContext) {
   mission.hidden = true;
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
-    open.hidden = true;
+    showAgent();
     (view === 'native' ? header : foot).append(open);
     open.removeAttribute('aria-label');
     mission.hidden = venue !== 'hall' || view === 'map';
