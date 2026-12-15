@@ -7,7 +7,6 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
 | P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
-| D2 | `outings.ts` `performances.ts` `conversation.ts` | Match schedules to availability, check pose transitions, invitation and greeting responses. |
 | N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Carry session identity and object reservations across distinct floor plans. Let the Office planner own special activities as well as workroom breaks. |
 | C3 | `desks.ts` `skyline.ts` | Check project filtering and agent selection against real Office rooms. |
 
@@ -16,12 +15,6 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
 | M6 M7 K23 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
-
-## Streets, transport and presentation
-
-| Requirements | Source | Remaining decision or check |
-| --- | --- | --- |
-| I6 | `weather.ts` `effects.ts` | Check quiet alternatives, event timing and sound controls. |
 
 ## Deferred review and business
 

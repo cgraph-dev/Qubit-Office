@@ -2,6 +2,11 @@
 
 See [implementation by dependency](IMPLEMENTATION.md) for grouped source locations and remaining work. Run `node scripts/check-city-plan.cjs` to reconcile numbered requirements.
 
+## Movement and effect checks
+
+- D2 · d83b921 uses existing outfit sprites for ten timed gestures. Run `CITY_MOTION_SHEET=/tmp/motion.png node scripts/check-city-motion.cjs` with CHROMIUM_PATH set. The review sheet samples four directions, four outfit combinations and paired visits at the zoo, café, station and prison. The harness renders 1,000 pose samples. Street transitions remain in N5.
+- I6 · d83b921 checks five named events across 310 samples and repeats them in quiet mode. The supplied portal and heal clips, existing impact animation and local steam and splash particles use scene time. Only the portal persists. The performance sweep covered 13,580 frames and 26 exchanges. This isolated check does not exercise a live provider interruption.
+
 ## Implementation awaiting workstream review
 
 The owner requested one setup and verification pass when each workstream is implemented. Keep pending items open until that pass. The table references existing rows and adds no checkboxes.
@@ -44,7 +49,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 176 of 200 boxes checked and 24 open. The numbered requirements account for 116 of 132 checked. The other 60 of 68 are implementation and review notes. These rows overlap and vary in scope. The 88% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 178 of 200 boxes checked and 22 open. The numbered requirements account for 118 of 132 checked. The other 60 of 68 are implementation and review notes. These rows overlap and vary in scope. The 89% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -325,7 +330,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 - [x] D1 Add daily local schedules weighted by available time, interests and past companions. Let users disable leisure, pin an agent to HQ or follow a trip. Separate fictional residents visually from real agents.
   - e5aee12 · The local quarter-hour is a simulated leisure budget. Idle interests, past companions, free gates, distance and time guide visits. HQ pins, pause and follow remain separate from work.
-- [ ] D2 Extend the current pose library with carrying, turning, climbing, waving back, passing, catching, jumping, patting, pointing and dancing. Inspect all directions, custom outfits, foot contact and prop occlusion.
+- [x] D2 Extend the current pose library with carrying, turning, climbing, waving back, passing, catching, jumping, patting, pointing and dancing. Inspect all directions, custom outfits, foot contact and prop occlusion.
 - [x] D3 Coordinate pairs and crowds with reserved positions, shared beats, waiting limits and mutual cancellation. Test passing an object exactly once and continuing after a partner leaves.
 - [x] D4 Add linked stories. A baker fills a cart, a rider delivers to the café and friends share lunch. A museum map points to the cave and a crystal lights the observatory.
   - e5aee12 · Bakery parcel and shared lunch use the café handoff. Museum map, cave crystal and observatory progress belong to the same visitor and clear on recall.
@@ -399,7 +404,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
   - 0d563c8 and b8a5bd3 · All 34 façades passed visitor, recall and identity checks in daylight, dusk and darkness. Native 384 × 224 comparisons covered ward, island and library. Restored the station ticket window and removed the permanent sunset.
 - [x] I5 Add an effects manifest and local preview bench. Record source, author, license, credit, frame size, count, rate, pivot, blend, layer, trigger, loop, intensity and quiet alternative. Reject invalid or oversized sheets safely.
   - d8a45d6 · city-fx-preview.cjs displays twelve local effects. Pixel tests guard frame, pivot and texture bounds.
-- [ ] I6 Attach owner-provided effects to named events such as cup.steam, ball.rim, water.splash, portal.open and ghost.appear. Review anticipation, contact, recovery and cleanup frame by frame. Keep large flares away from text.
+- [x] I6 Attach owner-provided effects to named events such as cup.steam, ball.rim, water.splash, portal.open and ghost.appear. Review anticipation, contact, recovery and cleanup frame by frame. Keep large flares away from text.
 - [x] I7 Expand subtle button feedback, ambient sound and optional music. Persist mute, reduced motion and effects density. Honor OS preferences, no forced camera shake or rapid flashes.
   - db15ae9 · Atmospheric controls persist through reload and honor system motion. Street music starts disabled and follows the master sound setting.
 
