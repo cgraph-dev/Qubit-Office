@@ -1,7 +1,7 @@
 import { cityWidth } from './geography';
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
-const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738', '#599866', '#ff884a', '#303549'];
+const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738', '#599866', '#ff884a', '#303549', '#f4f6ef'];
 const ink = '#162036',
   chrome = '#d6e5f1';
 const bearings = 16;
@@ -86,7 +86,8 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   const pickup = k === 7,
     limo = k === 9,
     bus = k === 5,
-    van = k === 3 || k === 6,
+    medical = k === 10,
+    van = k === 3 || k === 6 || medical,
     taxi = k === 0;
   // Use the available lane envelope (14 × 5 half-extents after projection).
   // Keep the smaller parked and service vehicles aligned to their own bays.
@@ -223,8 +224,11 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   }
   if (van) {
     side(3 - a, 7, 5, height, body);
-    side(3 - a, 7, 9, 13, k === 6 ? chrome : '#337acc');
-    if (k !== 6) poly('#518cc7', [p(-31, b, 25), p(-9, b, 25), p(-20, b, 16)]);
+    side(3 - a, 7, 9, 13, medical ? '#d83d48' : k === 6 ? chrome : '#337acc');
+    if (medical) {
+      side(-23, -17, 15, 31, '#16887e');
+      side(-28, -12, 20, 26, '#16887e');
+    } else if (k !== 6) poly('#518cc7', [p(-31, b, 25), p(-9, b, 25), p(-20, b, 16)]);
   }
   poly(
     body,
@@ -245,6 +249,12 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     top(18, 25, -12, 12, height + 1, ink);
     top(19, 24, -11, -1, height + 2, '#44dcff');
     top(19, 24, 1, 11, height + 2, '#ffb926');
+  } else if (medical) {
+    top(-23, -17, -10, 10, height + 1, '#16887e');
+    top(-30, -10, -3, 3, height + 1, '#16887e');
+    top(15, 23, -12, 12, height + 1, ink);
+    top(16, 22, -11, -1, height + 2, '#34b8e3');
+    top(16, 22, 1, 11, height + 2, '#ff7042');
   } else if (bus || van) {
     for (const x of bus ? [-32, 14] : [-35]) {
       top(x, x + 18, -8, 8, height + 1, chrome);

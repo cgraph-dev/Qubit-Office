@@ -1,3 +1,4 @@
+import { ambulance, ambulanceAt } from './ambulance';
 import { prisonWindows } from './prisonWindows';
 import type { SeasonalTheme } from '../../world/api';
 import { holiday } from './holiday';
@@ -97,7 +98,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         left * m.a + m.e > c.canvas.width ||
         (left + width) * m.a + m.e < 0 ||
         y * m.d + (top - y) * m.a + m.f > c.canvas.height ||
-        (top + height) * m.d + m.f < 0
+        (top + height + (id === 'hospital' ? 42 : 0)) * m.d + m.f < 0
       )
         return;
       c.save();
@@ -133,7 +134,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         c.restore();
       }
       holiday(c, id, theme, t, w, h, visitors?.has(id));
-      const open = openings.get(id) ?? 0;
+      const drillPose = id === 'hospital' ? ambulanceAt(t) : undefined;
+      const open = Math.max(openings.get(id) ?? 0, drillPose?.door ?? 0);
       if (built && open > 0) {
         const half = w * sx * 0.18 * open,
           high = h * sy * 0.31;
@@ -192,6 +194,12 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
       }
       c.restore();
+      if (drillPose) {
+        c.save();
+        c.translate(x, y);
+        ambulance(c, t, drillPose);
+        c.restore();
+      }
     },
   };
 }
