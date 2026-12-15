@@ -1057,3 +1057,21 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   .town-tools .town-finder canvas { width: 54%; justify-self: center; }
 }
 .town-tools .town-motion { grid-column: 1 / -1; display:flex; gap:8px; align-items:center; padding:6px; color:#fff1d2; }
+
+.town .town-terrain button[data-bench]:is(:hover,:focus-visible,:active) {
+  outline: 2px solid #ffdc72;
+  box-shadow: 0 0 0 3px #201832, inset 0 0 0 1px #201832;
+  border-radius: 4px;
+}
+.town .town-terrain button[data-place]:is(:hover,:focus-visible,:active)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(30%, 52px);
+  height: 3px;
+  transform: translateX(-50%);
+  background: #ffe989;
+  box-shadow: 0 1px 2px #271731;
+  pointer-events: none;
+}

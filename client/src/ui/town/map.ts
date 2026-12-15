@@ -960,10 +960,52 @@ export function cityMap(
     map.dataset.gesture = 'whip';
     ctx.citySound?.('table');
   });
+  // The target follows the painted plank and both seats. One tab stop for
+  // the group keeps a long waterfront from trapping keyboard navigation.
+  const seats = benches.map((bench, i) => {
+    const [u,v] = bench;
+    const seat = document.createElement('button');
+    seat.type = 'button';
+    seat.dataset.bench = String(i);
+    seat.tabIndex = i === 0 ? 0 : -1;
+    seat.setAttribute('aria-label', tr('Sentar-se') + ' · ' + (i + 1));
+    seat.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
+    Object.assign(seat.style, {
+      left: (u - 15) * 100 / width + '%', top: (v - 16) * 100 / height + '%',
+      width: 30 * 100 / width + '%', height: 20 * 100 / height + '%',
+    });
+    seat.onfocus = () => {
+      if (!seat.matches(':focus-visible')) return;
+      flushWheel();
+      follow.value = '';
+      if (zoom > 1) focusAt(u,v);
+    };
+    seat.onkeydown = e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const next = seats[(i + seats.length + (e.key === 'ArrowLeft' ? -1 : 1)) % seats.length];
+      seat.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus({preventScroll:true});
+    };
+    seat.onclick = e => {
+      const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
+      const open = chooseBench([bench], held, undefined, 0);
+      if (!open) return;
+      if (e.detail && !held.some(r => r.bench === bench)) {
+        const rect = seat.getBoundingClientRect();
+        open.side = e.clientX > rect.left + rect.width / 2 ? 1 : -1;
+      }
+      go(u, v, open);
+    };
+    world.append(seat);
+    return seat;
+  });
   world.addEventListener(
     'click',
     (e) => {
-      if (e.target !== canvas && (scale < 1.5 || !e.detail)) return;
+      if (e.target !== canvas && (!e.detail || (scale < 1.5 && !(e.target as Element).closest('[data-bench]')))) return;
       const bounds = world.getBoundingClientRect();
       const x = (e.clientX - bounds.left) / scale,
         y = (e.clientY - bounds.top) / groundY;
@@ -997,15 +1039,6 @@ export function cityMap(
         return;
       }
       if (e.target !== canvas) return;
-      const bench = benches.find(([u, v]) => Math.abs(u - x) < 15 && y > v - 16 && y < v + 4);
-      if (bench) {
-        const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
-        const open = chooseBench([bench], held, undefined, 0);
-        if (!open) return;
-        if (!held.some(r => r.bench === bench)) open.side = x > bench[0] ? 1 : -1;
-        go(bench[0], bench[1], open);
-        return;
-      }
       go(x, y);
     },
     true,
