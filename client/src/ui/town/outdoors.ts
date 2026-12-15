@@ -1,3 +1,4 @@
+import { farmBuildings, farmMarket } from './harvest';
 import { volleyball } from './volleyball';
 import { pasture, apiary, koi } from './meadowLife';
 import { drawCatch } from './fishing';
@@ -202,6 +203,7 @@ function landscape(id: string) {
     }
     rail(13, 42, 132);
     rail(13, 12, 132);
+    farmBuildings(c);
     // Produce stall beside the lane, with a striped scalloped awning.
     for (const x of [107, 152]) r(x, 174, 3, 19, '#673c32');
     r(105, 185, 52, 9, '#5a3739');
@@ -742,6 +744,7 @@ export function outdoorsScene(
     c.drawImage(landscape(id), 0, 0);
     if (id === 'farm') {
       pasture(c, t);
+      farmMarket(c, t, actor);
       // Wind vane, galvanized blades and a brass hub.
       c.save();
       c.translate(286, 10);

@@ -1,0 +1,110 @@
+import { tools } from './horticulture';
+import type { Dir, Pose } from '../../art';
+
+type C = CanvasRenderingContext2D;
+const ink = '#393246', cream = '#fff0c8';
+
+export function farmBuildings(c: C) {
+  const { box, oval } = tools(c);
+  // Projecting gable above the loft and two lean-tos on the barn wings.
+  for (let j = 0; j < 20; j++) {
+    box(286 - j, 13 + j, 2 * j + 2, 1, ink);
+    if (j > 2) box(289 - j, 13 + j, 2 * j - 4, 1, cream);
+    if (j > 5) box(292 - j, 13 + j, 2 * j - 10, 1, '#ba4737');
+  }
+  box(276, 33, 22, 21, ink);
+  for (let j = 0; j < 19; j++) {
+    const h = 6 + (j * 7) % 5;
+    box(278 + j, 54 - h, 1, h, j % 3 ? '#e19a34' : '#ffda69');
+  }
+  for (const [x, y, w] of [[213, 92, 42], [345, 95, 34]]) {
+    box(x, y, w, 24, ink);
+    for (const u of [x + 1, x + w - 4]) box(u, y, 3, 24, '#ce884a');
+    for (let j = 0; j < 9; j++)
+      box(x - j / 3, y - 5 + j, w + 2 * Math.floor(j / 3), 1, j % 4 ? '#538082' : ink);
+    box(x - 2, y + 4, w + 4, 2, cream);
+  }
+  // Tractor with an open cab, exhaust stack and unequal wheels.
+  box(220, 103, 30, 8, '#5bab48');
+  box(221, 100, 8, 6, '#acdadd');
+  box(241, 99, 2, 6, '#859ba1');
+  box(235, 104, 14, 2, '#c2da66');
+  box(248, 106, 2, 3, '#ffdf64');
+  for (const [x, radius] of [[226, 8], [244, 5]]) {
+    oval(x, 118 - radius, radius, radius, ink);
+    oval(x, 118 - radius, radius / 2, radius / 2, '#ffbf40');
+    box(x - 1, 117 - radius, 2, 2, cream);
+  }
+  // Raised nesting boxes and a slatted ramp down to the hens.
+  box(349, 101, 26, 13, '#d6924c');
+  box(355, 103, 11, 11, ink);
+  for (let j = 0; j < 6; j++)
+    box(354 - j, 113 + j * 2, 13, 2, j % 2 ? '#915334' : '#ffc972');
+  for (const x of [369, 373]) oval(x, 110, 2, 3, cream);
+  for (let j = 0; j < 4; j++) {
+    box(19, 61 + j * 20, 127, 2, '#458a9d');
+    for (let i = 0; i < 7; i++) box(22 + i * 18 + j, 61 + j * 20, 6, 1, '#9de3d5');
+  }
+}
+
+// Calendar quarters centred on the solstices/equinoxes. Citrus, cherries,
+// plums and apples share the same palette from the tree through the sale.
+export function fruitColor(month: number) {
+  return ['#ffa92f', '#df3056', '#ac69e9', '#ec5533'][Math.floor(((month + 1) % 12) / 3)];
+}
+
+export function harvestAt(t: number) {
+  const time = t % 12;
+  const u = Math.max(0, Math.min(1, (time - 2) / 4, (12 - time) / 4));
+  const pose: Pose = time < 2 || (time >= 6 && time < 8) ? 'use' : 'walk';
+  const dir: Dir = time < 2 ? 'right' : time < 6 ? 'left' : time < 8 ? 'down' : 'right';
+  return {
+    x: 218 - 85 * u,
+    y: 157 - Math.sin(u * Math.PI * 2) * 5,
+    pose, dir,
+    picked: time >= 0.6,
+    lift: Math.min(1, Math.max(0, (time - 0.6) / 0.9)),
+    sold: time >= 7,
+    exchange: time >= 6 && time < 8,
+  };
+}
+
+export function farmMarket(c: C, t: number, actor: (x: number, y: number, pose: Pose, dir: Dir, seed: number) => void) {
+  const { box, oval } = tools(c);
+  const fruit = fruitColor(new Date().getMonth());
+  const h = harvestAt(t);
+  function produce(x: number, y: number) {
+    oval(x, y, 3, 3, ink);
+    oval(x, y - 1, 2.5, 2.5, fruit);
+    box(x - 1, y - 2, 1, 1, cream);
+    box(x, y - 5, 3, 2, '#aedd4e');
+  }
+  for (const x of [232, 252, 270]) {
+    oval(x, 189, 10, 3, '#24463166');
+    box(x - 2, 175, 5, 14, ink);
+    box(x - 1, 175, 2, 14, '#ba7340');
+    oval(x, 170, 12, 12, '#244b43');
+    oval(x, 166, 11, 11, '#478638');
+    oval(x - 3, 162, 7, 6, '#82b743');
+    produce(x + 4, 164);
+    produce(x - 4, 173);
+  }
+  actor(h.x, h.y, h.pose, h.dir, 731);
+  const x = h.x + 7, y = h.y - 7;
+  if (!h.sold) {
+    box(x - 9, y - 4, 18, 11, ink);
+    for (const dy of [-2, 2]) box(x - 8, y + dy, 16, 3, '#d8964f');
+    for (const dx of [-7, 5]) box(x + dx, y - 3, 2, 9, '#ffe49a');
+    if (!h.picked) produce(225, 163);
+    else produce(x - 5 * h.lift, y + 13 - 19 * h.lift - 10 * Math.sin(h.lift * Math.PI));
+  } else {
+    for (let i = 0; i < 3; i++) produce(127 + i * 7, 183);
+  }
+  const time = t % 12;
+  const approach = Math.min(1, time / 6, (12 - time) / 4);
+  actor(17 + 94 * approach, 158, h.exchange ? 'use' : 'walk', time < 8 ? 'right' : 'left', 997);
+  if (h.exchange) {
+    oval(120 + (time - 6) * 4, 145, 3, 4, '#a6652e');
+    oval(120 + (time - 6) * 4, 144, 2, 3, '#ffdc4e');
+  }
+}
