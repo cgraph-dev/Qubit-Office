@@ -468,6 +468,21 @@ export function sideRoom(act: string, stage: Stage) {
       }
       disc(246, 76, 11, paper);
       disc(249, 72, 3, ink);
+      // The museum chart's dotted trail terminates at the crystal cave.
+      box(195, 7, 77, 42, wood);
+      r(197, 9, 73, 38, paper);
+      for (let j = 0; j < 19; j++) {
+        r(258 - j / 2, 17 + j, 2 + j, 1, '#567476');
+        if (j > 8) r(259 - (j - 9) / 2, 17 + j, j - 8, 1, ink);
+      }
+      for (let j = 0; j < 12; j++) {
+        const y = 31 + Math.sin(j * .66) * 7;
+        r(201 + j * 4, y, 2, 2, j < p * 24 ? red : wood);
+      }
+      if (p >= .5) {
+        disc(259, 30, 4, aqua);
+        r(258, 27, 1, 3, paper);
+      }
       file(184, 104);
       for (const x of [52, 332]) {
         disc(x, 194, 29, '#296c81');

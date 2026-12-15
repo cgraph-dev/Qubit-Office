@@ -294,7 +294,17 @@ export function paintTrail(
         } else if (room === 'stars') {
           if (i) continue;
           line(183, 108 + y, 224, 70 + y, gold, 10);
-          gem(226, 68 + y, cyan);
+          // Fit the cave crystal to the telescope, then illuminate a constellation.
+          gem(169 + 57 * contact, 131 + (y - 63) * contact, cyan);
+          if (contact === 1) {
+            line(226, 68 + y, 280, 20, '#90fff155', 12);
+            const stars = [[280, 20], [299, 34], [322, 20], [338, 42], [355, 29]];
+            for (const [j, [sx, sy]] of stars.entries()) {
+              if (p < .46 + .035 * j) break;
+              if (j) line(stars[j - 1][0], stars[j - 1][1], sx, sy, cyan, 1);
+              gem(sx, sy, gold, .7);
+            }
+          }
         } else {
           box(u, 33, 20, 28, i % 2 ? rose : gold);
           box(u, 108, 20, 22, '#9e6146');

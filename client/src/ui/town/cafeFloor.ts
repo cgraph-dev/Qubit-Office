@@ -141,6 +141,22 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
   prop('cafe_table', 192, 144);
   r(188, 128, 8, 5, '#46876b');
   r(190, 124, 3, 5, '#ffe79d');
+  // Only serve the bakery delivery after the handoff. A second place
+  // setting appears when a friend actually joins the courier at the table.
+  const lunch = visitors.find(g => g.trip.delivery && g.step.seated && g.trip.reverseAt === undefined);
+  if (lunch) {
+    for (const guest of visitors) {
+      if (!guest.step.seated || guest.trip.reverseAt !== undefined) continue;
+      const side = guest.trip.seat ? 1 : -1;
+      const share = Math.min(1, Math.max(0, Math.min(guest.age, lunch.age) - 8));
+      const x = 192 + side * (4 + 8 * share);
+      r(x - 7, 135, 14, 4, ink);
+      r(x - 6, 134, 12, 4, cream);
+      r(x - 5, 130, 10, 6, '#bb6636');
+      r(x - 4, 129, 8, 4, '#ffbf54');
+      for (const dx of [-2, 1]) r(x + dx, 129, 1, 2, cream);
+    }
+  }
   for (const { agent, trip, age, step } of visitors.sort((a, b) => a.step.y - b.step.y)) {
     const x = Math.round(step.x),
       y = Math.round(step.y);
