@@ -1,4 +1,5 @@
 import { sportContact } from './sportContact';
+import { motorPool } from './motorPool';
 import { sideRoom } from './sideRoom';
 import { transferFor, exchangeAt, drawTransfer } from './handoff';
 import { planPass } from './council';
@@ -133,6 +134,16 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       : ['house', 'class', 'freight', 'pier'].includes(theme) ? 'wood' : 'carpet';
     drawFloor(c, surface, 0, 48, 384, 176, { seed, tint: floor });
     drawWallFace(c, 0, 16, 384, { base: wall, trim: accent, pattern: 'wood_panel' });
+  }
+  if (id === 'depot' && (act === 'fix' || act === 'wash')) {
+    motorPool(c, act, still ? 4 : cast.length ? seconds : time % 8);
+    for (const i of [0, 1]) {
+      const x = 192 + (i ? 1 : -1) * (31 + 16 * (1 - approach));
+      person(i, x, 207 - 57 * approach, walking ? 'walk' : active ? 'use' : 'stand',
+        walking && p ? 'down' : 'up');
+    }
+    c.restore();
+    return;
   }
   if (sideRoom(act, { c, r, box, line, disc, person, prop, wall, accent, t, p, approach, walking, active })) {
     c.restore();
