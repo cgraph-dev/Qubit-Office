@@ -306,6 +306,7 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
   c.save();
   c.scale(2, 2);
   c.translate(x, y);
+  c.scale(1.38, 1.48);
   const wood = '#593945';
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
@@ -357,6 +358,27 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
     r(-5 - i, 1 + i * 2, 10 + 2 * i, 2, wood);
     r(-5 - i, 1 + i * 2, 10 + 2 * i, 1, '#c9e6f4');
   }
+  // Snow-covered verandas and a warm lantern under each roof bracket.
+  for (const d of [-1, 1]) {
+    const u = d * 17;
+    r(u - 1, -16, 2, 18, wood);
+    r(u - .5, -12, 1, 7, '#c59066');
+    r(u - 1.5, -14, 3, 4, '#32273b');
+    r(u - 1, -13.5, 2, 2.5, Math.sin(t*4+d) > .6 ? '#fffde3' : '#ffba44');
+    const left = d > 0 ? 7 : -22;
+    r(left, 1, 15, 3, '#67464a');
+    for (let j = 0; j < 5; j++) r(left + 3*j, -3, 1.5, 5, wood);
+    r(left, -4, 15, 1.6, '#915039');
+    r(left, -5, 15, 1.3, '#edffff');
+    for (let j=0; j<4; j++) {
+      const px = d*(8+j*3);
+      r(px, -19, 1, 2 + j%2, '#c6e7ff');
+    }
+  }
+  r(-2.5,-10,5,4,'#352438');
+  r(-2,-9.5,4,3,'#ffb35d');
+  r(-.5,-10,1,4,wood);
+  r(-2,-8,4,.6,wood);
   for (let i = 0; i < 6; i++) {
     const u = (t * 0.33 + i / 6) % 1;
     c.globalAlpha = 0.65 * (1 - u);

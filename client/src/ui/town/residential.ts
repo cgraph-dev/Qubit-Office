@@ -11,24 +11,24 @@ const cottages = [492, 532, 572, 612, 652, 712, 752, 792].map((x, i) => ({
   district: 'suburb' as const,
 }));
 const terraces = [
-  [1244, 208, 212],
-  [1272, 208, 212],
-  [1296, 208, 212],
-  [1236, 264, 268],
-  [1236, 300, 308],
-  [1272, 308, 316],
-  [1296, 308, 316],
-].map(([x, y, lane]) => ({ x, y, lane, width: x === 1296 ? 20 : 22, district: 'homes' as const }));
+  // Stagger the roofs and reserve a full path width beside the spring.
+  [1240, 216, 220, 26],
+  [1268, 216, 220, 26],
+  [1296, 212, 220, 24],
+  [1236, 264, 268, 32],
+  [1236, 308, 316, 32],
+  [1268, 312, 316, 23],
+  [1292, 308, 316, 23],
+].map(([x, y, lane, width]) => ({ x, y, lane, width, district: 'homes' as const }));
 export const residences = [...cottages, ...terraces];
 type House = (typeof residences)[number];
 
 const spur = ({ x, y, lane }: House) => [x, y, x, lane];
 export const cottagePaths = [[492, -12, 792, -12], ...cottages.map(spur)];
 export const terracePaths = [
-  [1224, 212, 1296, 212],
+  [1256, 220, 1296, 220],
   [1216, 268, 1256, 268],
-  [1216, 308, 1252, 308],
-  [1244, 316, 1296, 316],
+  [1216, 316, 1296, 316],
   ...terraces.map(spur),
 ];
 
@@ -233,7 +233,7 @@ export function residentialLayers(): StreetLayer[] {
           c.fillStyle = '#fff9ab';
           c.fillRect(-2, -11, 4, 4);
         }
-        if (district === 'suburb' && i % 3 !== 0) {
+        if (i % 3 !== 0) {
           c.fillStyle = '#ece8e080';
           for (let k = 0; k < 3; k++) {
             const p = (phase * 2 + k / 3) % 1;
