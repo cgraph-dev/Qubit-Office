@@ -19,6 +19,7 @@ export function railCar(
   express: boolean,
   stopped = false,
   seats = 0,
+  direction = 1,
 ) {
   const [a, b] = couplers(path, u);
   const dx = (b.x - a.x) / 34,
@@ -89,7 +90,7 @@ export function railCar(
     face(ink, p(-6,-1,16), p(1,-1,16), p(1,1,16), p(-6,1,16));
   }
   if (car === 0 || car === (express ? 4 : 1)) {
-    const d = car === 0 ? 1 : -1;
+    const d = car === 0 ? direction : -direction;
     roof(d * 12, d * 16, -4, 4, '#263957');
     roof(d * 13, d * 14, -3, 2, '#83bdde');
     for (const y of [-4, 3]) roof(d * 15, d * 16, y, y + 1.5, car === 0 ? '#fffaac' : '#ff5142');

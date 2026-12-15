@@ -15,6 +15,7 @@ export type Journey = {
   // A connector uses the same passenger record as its feeder. The next
   // vehicle is reserved only after the actual walk to its platform.
   next?: Journey;
+  afterVisit?: Journey;
   departure?: number;
   arrival?: number;
   vehicle?: number;
@@ -154,8 +155,8 @@ export function railFor(j: Journey) {
 export function ridingPose(j: Journey, now: number) {
   const rail = railFor(j);
   if (!rail) return vehicleAt(j.line, now, j.vehicle!);
-  const { index } = trainAt(j.line - lines.length, now);
-  return { x: 2 * (rail.origin + index), y: 2 * rail.y, angle: 0 };
+  const { index, dir } = trainAt(j.line - lines.length, now);
+  return { x: 2 * (rail.origin + index), y: 2 * rail.y, angle: dir === 1 ? 0 : Math.PI };
 }
 
 // Select an interchange on the actual first line. Private rides and explicit
@@ -172,6 +173,11 @@ export function connectRide(first: Journey, seed: number,
     if (to < 0 || first.from === to) continue;
     const next: Journey = { line: lines.length + index, from: 0, to: 1,
       service: index === 0 ? 'tram' : 'rail', destination: rail.stops[1][2] };
+    // Retain the origin, never an old seat, vehicle, or departure time.
+    next.afterVisit = {
+      line: next.line, service: next.service, from: 1, to: 0, destination: stops[to][2],
+      next: { line: first.line, service: 'bus', from: to, to: first.from, destination: origin },
+    };
     if (next.destination !== origin) options.push({ ...first, to, destination: stops[to][2], next });
   }
   for (const [line, other] of lines.entries()) {
@@ -195,6 +201,18 @@ export function connectRide(first: Journey, seed: number,
   return first;
 }
 
+// Only commit to a return after checking the current platform access,
+// interchange and final door. Walk directly if a connection has closed.
+export function returnTrip(x: number, y: number, plan: Journey,
+  lots: Record<string, readonly number[]>, find: Directions) {
+  const walk = connectedWalk(find, x, y, ...platform(plan));
+  if (walk && onward(plan, lots, find).next) return { plan, route: walk, destination: '' };
+  const id = plan.next?.destination ?? plan.destination;
+  const door = lots[id];
+  const route = door && connectedWalk(find, x, y, door[0], door[1]);
+  return { plan: undefined, route: route ?? [], destination: route ? id : '' };
+}
+
 export function onward(j: Journey, lots: Record<string, readonly number[]>, find: Directions) {
   const from = platform(j, true);
   const next = j.next;
@@ -212,7 +230,7 @@ export function onward(j: Journey, lots: Record<string, readonly number[]>, find
 export function reserveDeparture(j: Journey, now: number, others: Iterable<Journey>) {
   const rail = railFor(j);
   if (rail) {
-    const call = railCalls[j.line - lines.length];
+    const call = railCalls[j.line - lines.length][j.from];
     const othersHere = [...others].filter(o => o !== j && o.line === j.line);
     let slot = Math.ceil((now + 1.25 - call.departure) / rail.period);
     for (;; slot++) {
@@ -296,7 +314,7 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
   // Approach the side facing the shelter, letting riders off at the rear.
   const cos = Math.cos(vehicle.angle), sin = Math.sin(vehicle.angle);
   const side = (dy * cos - dx * sin < 0 ? -1 : 1) * (railFor(j) ? 10 : j.service === 'bus' ? 11 : 9);
-  const along = railFor(j) ? (exiting ? -8 : 16) : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
+  const along = railFor(j) ? (exiting ? -8 : 16) * cos : j.service === 'bus' ? (exiting ? -14 : 14) : 0;
   const doorX = along * cos - side * sin, doorY = along * sin + side * cos;
   const u = (dx - doorX) * (exiting ? 1 : -1);
   const v = (dy - doorY) * (exiting ? 1 : -1);

@@ -604,10 +604,10 @@ export function harbor() {
       if (ay === by) c.rect(ax, ay - 18, bx - ax, 36);
       else c.rect(ax, by, bx - ax + 18, ay - by + 18);
       c.clip();
-      for (let j = 0; j < (line === 0 ? 2 : 5); j++) {
-        const u = train.index - j * 34;
+      for (let j = 0; j < rail.cars; j++) {
+        const u = train.index - train.dir * j * 34;
         if (!path[u]) continue;
-        railCar(c, path, u, j, ay === by, train.stopped, j === 0 ? passengers[line] : 0);
+        railCar(c, path, u, j, ay === by, train.stopped, j === 0 ? passengers[line] : 0, train.dir);
       }
       c.restore();
     }

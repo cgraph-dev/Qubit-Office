@@ -57,7 +57,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, lines, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, connectRide, onward, railFor, ridingPose } from './journeys';
+import { busSeats, lines, connectedWalk, doorStep, journeyPhase, reachableRide, platform, reserveDeparture, services, connectRide, onward, railFor, ridingPose, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from './horticulture';
 import { cityPulse } from '../feedback';
@@ -774,6 +774,7 @@ export function cityMap(
       visits: 0,
       leaveAt: 0,
       rides: 0,
+      afterVisit: undefined as Journey | undefined,
       reservation: undefined as Reservation | undefined,
       seated: false,
       curbOffset: 19,
@@ -1228,6 +1229,7 @@ export function cityMap(
   }
 
   function redirect(id: string, p: ReturnType<typeof walker>) {
+    p.afterVisit = undefined;
     const [action, value] = p.pending.split('/');
     p.pending = '';
     const service = services.find((kind) => kind === value);
@@ -1603,6 +1605,7 @@ export function cityMap(
         p.destination = leg.destination;
         if (leg.next) rides.passengers.set(id, leg.next);
         else {
+          p.afterVisit = leg.destination ? j.afterVisit : undefined;
           if (!leg.destination) p.pause = clock + 1;
           rides.passengers.delete(id);
         }
@@ -2041,6 +2044,15 @@ export function cityMap(
         if (entry >= 1) continue;
       } else p.inside = '';
       foreground(p.y);
+      if (p.afterVisit && !trip && !p.pending && !p.outside && !p.inside &&
+          !p.destination && !p.route.length && !returning(id) && clock >= p.pause && !quiet.checked) {
+        const back = returnTrip(p.x, p.y, p.afterVisit, lots, directions);
+        p.afterVisit = undefined;
+        p.route = back.route;
+        p.destination = back.destination;
+        if (back.plan) rides.passengers.set(id, back.plan);
+        p.pause = clock + .25;
+      }
       if (!trip && p.reservation && !p.route.length) {
         if (!p.seated) {
           p.seated = true;
@@ -2325,11 +2337,11 @@ export function cityMap(
     if (scale >= 1.4) {
       for (const trip of rides.passengers.values()) {
         const riders = manifests.get(trip.line);
-        if (!riders) continue;
+        if (!riders || journeyPhase(trip, clock) !== 'riding') continue;
         manifests.delete(trip.line);
         const { count } = riders;
         const pos = ridingPose(trip, clock);
-        const stop = railFor(trip).stops[1][2];
+        const stop = railFor(trip).stops[trip.to][2];
         caption(`${railFor(trip).code} → ${namesBySite.get(stop) ?? stop}  ${count}/${busSeats}`, pos.x, pos.y, false);
       }
     }
