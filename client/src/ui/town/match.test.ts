@@ -66,3 +66,24 @@ it('never passes to a vacant side when one player leaves', () => {
     }
   }
 });
+
+it('varies passes and shots without leaving the court or moving possession at the whistle', () => {
+  for (const football of [true, false]) {
+    const plays = new Set<string>();
+    for (let round = 0; round < 3; round++) {
+      const sample = (t: number) => matchAt(t, football, round, 2.375, .86);
+      const pass = sample(1.375);
+      plays.add(pass.play);
+      if (pass.play === 'bounce') expect(pass.ground - pass.by).toBeCloseTo(4);
+      if (pass.play === 'cross' || pass.play === 'lob') expect(pass.ground - pass.by).toBeGreaterThan(30);
+      let last = sample(0);
+      for (let frame = 1; frame <= finalWhistle * 60; frame++) {
+        const next = sample(frame / 60);
+        if (next.by < 7 || Math.hypot(last.bx - next.bx, last.by - next.by) >= 10)
+          throw Error('Discontinuous ' + next.play + ' at frame ' + frame);
+        last = next;
+      }
+    }
+    expect(plays.size).toBe(3);
+  }
+});

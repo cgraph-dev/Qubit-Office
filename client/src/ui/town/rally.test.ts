@@ -32,3 +32,19 @@ it('continues the set after visitors go swimming and credits out balls to the fa
   expect(setAt(29).score).toEqual([3, 2]);
   expect(setAt(30)).toEqual(setAt(0));
 });
+
+it('alternates volleyball placement while keeping all five rallies continuous', () => {
+  const finishes = new Set<number>();
+  for (let turn = 0; turn < 5; turn++) {
+    const { pattern, long } = setAt(turn * 6);
+    let last = volleyAt(0, 3.2, long, pattern);
+    for (let i = 1; i <= 300; i++) {
+      const next = volleyAt(i / 60, 3.2, long, pattern);
+      expect(next.y).toBeGreaterThan(3);
+      expect(Math.hypot(next.x - last.x, next.y - last.y)).toBeLessThan(5);
+      last = next;
+    }
+    finishes.add(last.x);
+  }
+  expect(finishes.size).toBe(4);
+});

@@ -1,32 +1,41 @@
 import { impact } from './clips';
-import { scoreBoard, streak } from './sportEffects';
+import { scoreBoard, streak, strike } from './sportEffects';
 import type { Dir, Pose } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 
 // Serve, receive, set and return. The near side finishes down the line.
 const lanes = [[99,138], [141,49], [65,58], [157,127]];
-const touches = [0, 1, 2, 3, 0, 2];
+// Alternate line attacks, a cross-court smash and the short tip. Every
+// contact is shared by the incoming ball, outgoing ball and receiving feet.
+const rallies = [
+  { touches: [0, 1, 2, 3, 0], landing: [48, 69], arc: 18 },
+  { touches: [3, 2, 1, 0, 3], landing: [166, 47], arc: 8 },
+  { touches: [0, 2, 1, 3, 0], landing: [123, 80], arc: 30 },
+];
 
 // Five rallies per beach shift. A long return gives the far side the point.
 export function setAt(age: number) {
   const turn = Math.floor(age / 6) % 5;
   const elapsed = age % 6;
   const total = turn + Number(elapsed >= 5);
-  return { elapsed, long: turn % 2 === 1, score: [Math.ceil(total / 2), Math.floor(total / 2)] };
+  return { elapsed, pattern: turn % rallies.length, long: turn % 2 === 1, score: [Math.ceil(total / 2), Math.floor(total / 2)] };
 }
 
-export function volleyAt(seconds: number, size: number, long = false) {
+export function volleyAt(seconds: number, size: number, long = false, pattern = 0) {
+  const rally = rallies[pattern];
   const leg = Math.min(4, Math.floor(seconds));
   const u = Math.min(1, seconds - leg);
   function contact(i: number) {
-    const slot = touches[i];
+    if (i === 5) return long ? [29, 49] : rally.landing;
+    const slot = rally.touches[i];
     const [x,y] = lanes[slot];
     const height = Math.min(35, size * 19);
-    return i === 5 ? (long ? [29, 49] : [48, 69]) : [x + (slot === 0 || slot === 2 ? 5 : -5), y - height - 5];
+    const lift = i === 4 ? 12 : i === 1 || i === 3 ? 0 : 5;
+    return [x + (slot === 0 || slot === 2 ? 5 : -5), y - height - lift];
   }
   const [x0, y0] = contact(leg);
   const [x1, y1] = contact(leg + 1);
-  const arc = leg === 1 ? 7 : leg === 4 ? 18 : 32;
+  const arc = leg === 1 ? 7 : leg === 4 ? rally.arc : leg === 3 ? 42 : 32;
   const x = x0 + (x1 - x0) * u;
   const y = y0 + (y1 - y0) * u - Math.sin(Math.PI * u) * arc;
   return { x, y, x0, y0, leg, u };
@@ -37,25 +46,39 @@ export function volleyball(
   actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number) => void,
   near?: AgentInfo, far?: AgentInfo,
 ) {
-  const { elapsed, long, score } = setAt(age);
-  const {x, y, x0, y0, leg, u} = volleyAt(elapsed, height, long);
+  const { elapsed, pattern, long, score } = setAt(age);
+  const { touches } = rallies[pattern];
+  const {x, y, x0, y0, leg, u} = volleyAt(elapsed, height, long, pattern);
   const scored = elapsed >= 5;
   for (const slot of [1, 2, 3, 0]) {
     const [px, py] = lanes[slot];
     const front = slot === 0 || slot === 3;
     const guest = slot === 0 ? near : slot === 1 ? far : undefined;
     const move = Math.sin(Math.PI * u);
+    const dig = !scored && (touches[1] === slot || touches[3] === slot)
+      ? Math.max(0, 1 - Math.abs(elapsed - (touches[1] === slot ? 1 : 3)) / .36) : 0;
+    const spike = touches[4] === slot && elapsed > 3;
     const contact = touches[leg] === slot ? 1 - u : touches[leg + 1] === slot && leg < 4 ? u : 0;
-    const lift = 5 * Math.max(0, (contact - .72) / .28);
+    const lift = (spike ? 12 : 5) * Math.max(0, (contact - .72) / .28) * (1 - dig);
+    const chaser = leg === 4 && !front && (slot === (long || pattern === 0 ? 2 : 1));
+    const chase = chaser ? Math.sin(Math.PI * Math.min(1, (elapsed - 4) / 2)) : 0;
+    const pxNow = px + (x - px) * move * .25 + chase * (long || pattern === 0 ? -13 : 11);
+    const pyNow = py - lift + (front ? -9 : 6) * move + chase * 10;
     const pose = scored ? front !== long ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
-    actor(px + (x - px) * move * .18, py - lift, pose, front ? 'up' : 'down', guest ?? 9100 + slot);
+    c.save();
+    c.translate(pxNow, pyNow);
+    c.rotate((slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase));
+    c.translate(-pxNow, -pyNow);
+    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot);
+    c.restore();
   }
   scoreBoard(c, 41, 16, score, .9);
   if (scored) {
     impact(c, x, y, elapsed - 5, .82);
   } else {
-    impact(c, x0, y0, u, .42);
-    const prev = volleyAt(Math.max(leg, elapsed - .16), height, long);
+    impact(c, x0, y0, u, leg === 4 ? .8 : .42);
+    if (leg === 4) strike(c, x0, y0, Math.atan2(y - y0, x - x0), u, 0);
+    const prev = volleyAt(Math.max(leg, elapsed - .16), height, long, pattern);
     streak(c, x, y, x - prev.x, y - prev.y, 4, leg === 1 || leg === 2 ? 1 : 0);
   }
   c.save();

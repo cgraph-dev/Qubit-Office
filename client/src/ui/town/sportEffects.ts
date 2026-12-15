@@ -36,3 +36,24 @@ export function streak(c: C, x: number, y: number, dx: number, dy: number, width
   }
   c.restore();
 }
+
+// A three-beat strike arc: fast ink cut, coloured edge, then a thinning tip.
+// Drive from the shot clock, never a timer that could outlive a hidden court.
+export function strike(c: C, x: number, y: number, angle: number, age: number, team: number) {
+  if (age < 0 || age >= .26) return;
+  const u = age / .26;
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  for (const [i, color] of ['#271b43', teamColors[team], '#fff8d8'].entries()) {
+    c.fillStyle = color;
+    const h = (9 - 3 * i) * (1 - u);
+    const reach = 16 + 28 * u;
+    c.beginPath();
+    c.moveTo(-2, -reach * .7);
+    c.quadraticCurveTo(reach + h, 0, 0, reach * .64);
+    c.quadraticCurveTo(reach - h, 0, -2, -reach * .7);
+    c.fill();
+  }
+  c.restore();
+}

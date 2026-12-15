@@ -36,6 +36,12 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const passer = present ? slot(team) : team * 2,
     shooter = present ? slot(1 - team) : passer + 1,
     receiver = present ? slot(1 - team) : 2 - passer;
+  // Choose once per possession, even after camera cuts. End each move
+  // on the common inbound marks so the same player can start the next play.
+  const variant = (round + turn) % 3;
+  const play = football
+    ? (['through', 'cross', 'curl'] as const)[variant]
+    : (['bounce', 'lob', 'stepBack'] as const)[variant];
   const drive = smooth(t / 2.7);
   const centre = 152 + target * 47 * (drive * 2 - 1);
   // Two wide lanes for the visitors, two staggered inside lanes for locals.
@@ -59,6 +65,21 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   players[3].x += 28 * spread;
   players[0].y += 10 * spread;
   players[1].y += 12 * spread;
+  const pulse = (start: number, end: number) => Math.sin(Math.PI * clamp((t - start) / (end - start)));
+  const cut = pulse(1, 3.8);
+  const fake = pulse(.36, 1.15);
+  const recoverLane = pulse(2.6, period);
+  const defender = team ? 1 : 3;
+  // Off-ball cuts, a tracking defender and a second man moving to the
+  // rebound. The visitors and local side have separate depth lanes.
+  players[passer].x -= 14 * fake;
+  players[passer].x += 10 * cut;
+  players[shooter].x += (variant === 1 ? 12 : -13) * cut;
+  players[shooter].y += target * (variant === 2 ? 10 * pulse(1, 2.15) - 13 * pulse(2.15, 3.15) : 14 * cut);
+  players[defender].x += (team ? -1 : 1) * (variant === 1 ? 6 : 13) * pulse(1.7, 3.25);
+  players[defender].y += target * 8 * recoverLane;
+  players[2 - team * 2].x -= 9 * recoverLane;
+  const contest = pulse(2.38, 3.02);
   const chase = Math.sin(Math.PI * clamp((t - 3.45) / 1.05));
   players[receiver].y += target * chase * 12;
   players[receiver].x += chase * 10;
@@ -92,13 +113,18 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
               : 'rebound';
   let bx = mix(a.x, b.x, pass),
     ground = mix(a.ground, b.ground, pass);
-  let by = ground - hand - jump - (football ? 0 : Math.sin(Math.PI * pass) * 15);
+  const loft = play === 'cross' ? 23 : play === 'lob' ? 29 : football ? 2 : 14;
+  let by = ground - hand - jump - Math.sin(Math.PI * pass) * loft;
+  if (play === 'bounce') by = ground - hand - jump + (1 - Math.abs(2 * pass - 1)) * (hand - 4);
+  if (football && t < 1) bx += 5 * Math.sin(t * Math.PI * 4);
+  if (play === 'stepBack' && t > 1.75 && t < 2.25) by += Math.sin((t - 1.75) * Math.PI * 2) * (hand - 5);
   if (!football && t < 1) by += Math.abs(Math.sin(t * Math.PI * 3)) * Math.max(0, hand - 5);
   if (t >= 2.6) {
     const goalGround = team ? 261 : 43;
     bx = mix(mix(b.x, rimX, shot), d.x, recover);
+    if (football) bx += (play === 'curl' ? -23 : play === 'cross' ? 12 : 0) * Math.sin(Math.PI * shot);
     ground = mix(mix(b.ground, goalGround, shot), d.ground, recover);
-    const arc = football ? 5 : team ? 48 : Math.min(30, (b.y + rimY) / 2 - 18);
+    const arc = football ? (play === 'cross' ? 22 : 5) : team ? (play === 'lob' ? 59 : 48) : Math.min(30, (b.y + rimY) / 2 - 18);
     by =
       mix(mix(b.y - (football ? 0 : 10), rimY, shot), d.y, recover) -
       Math.sin(Math.PI * shot) * arc -
@@ -106,6 +132,9 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   }
   return {
     players,
+    play,
+    defender,
+    contest,
     score,
     phase,
     owner,

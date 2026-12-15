@@ -1,4 +1,4 @@
-import { scoreBoard, streak, teamColors } from './sportEffects';
+import { scoreBoard, streak, strike, teamColors } from './sportEffects';
 import { matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
@@ -376,7 +376,7 @@ export function sports(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  const solo = unpaired && t >= period * 2;
+  const solo = !football && unpaired && t >= period * 2;
   const scores = solo ? matchAt(period * 2, false, round).score : match.score;
   if (solo && t >= period * 3 + 2.8) scores[0] += 2;
   scoreBoard(c, 67, 21, scores, Math.min(1.7, actorSize), pitch);
@@ -451,7 +451,10 @@ export function sports(
       const player = i === 0 ? agent : i === 1 ? partner : undefined;
       const { x: u, y: v } = players[i];
       const shooting = i === shooter && match.t >= 2.25 && match.t < 2.95;
+      const challenge = i === match.defender && match.contest > .08;
       const pose: Pose =
+        challenge ? football ? 'use' : 'stretch' :
+        phase === 'rebound' && i === shooter ? 'sulk' :
         celebrating && (i >> 1) === team
           ? 'cheer'
           : shooting && !football
@@ -479,14 +482,30 @@ export function sports(
                 : by < v
                   ? 'up'
                   : 'down';
-      const lift = shooting ? match.jump : 0;
+      const lift = shooting ? match.jump : challenge && !football ? 13 * match.contest : 0;
       const color = teamColors[i >> 1];
       c.beginPath();
       c.ellipse(u, v, 9 * actorSize, 3 * actorSize, 0, 0, Math.PI * 2);
       c.strokeStyle = color;
       c.lineWidth = i === owner ? 3 : 1;
       c.stroke();
-      actor(player ?? (football ? 7320 : 7050) + i, u, v, pose, facing, lift);
+      const side = i % 2 ? -1 : 1;
+      const kick = football && shooting ? Math.sin(Math.PI * (match.t - 2.25) / .7) : 0;
+      // Lean into a kick around the support foot. Use the same feet for hit
+      // testing, the elliptical ground mark, and the boot's follow-through.
+      c.save();
+      c.translate(u, v);
+      c.rotate(side * kick * .26);
+      c.translate(-u, -v);
+      actor(player ?? (football ? 7320 : 7050) + i, u, v, pose,
+        challenge ? team ? 'up' : 'down' : facing, lift);
+      c.restore();
+      if (kick > 0) {
+        const boot = u + side * actorSize * (4 + 5 * kick);
+        const toe = v - 4 * actorSize * kick;
+        r(boot - 4, toe - 3, 9, 5, ink);
+        r(boot - 3, toe - 2, 7, 2, color);
+      }
       if (
         agent &&
         partner &&
@@ -502,6 +521,8 @@ export function sports(
     if (phase === 'shot' && match.t < 3.1) {
       const release = matchAt(t - match.t + 2.6, football, round, actorSize, pitch);
       impact(c, release.bx, release.by, match.t - 2.6, .48);
+      strike(c, release.bx, release.by, Math.atan2(match.rimY - release.by, match.rimX - release.bx),
+        match.t - 2.6, team);
     }
     if (!football && team === 1) {
       r(183, 244, 19, 3, '#f77d4e');
