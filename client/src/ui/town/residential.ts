@@ -7,7 +7,7 @@ const cottages = [492, 532, 572, 612, 652, 712, 752, 792].map((x, i) => ({
   x,
   y: i % 3 === 2 ? -28 : -24,
   lane: -12,
-  width: 34,
+  width: 38,
   district: 'suburb' as const,
 }));
 const terraces = [
@@ -18,7 +18,7 @@ const terraces = [
   [1236, 300, 308],
   [1272, 308, 316],
   [1296, 308, 316],
-].map(([x, y, lane]) => ({ x, y, lane, width: 20, district: 'homes' as const }));
+].map(([x, y, lane]) => ({ x, y, lane, width: x === 1296 ? 20 : 22, district: 'homes' as const }));
 export const residences = [...cottages, ...terraces];
 type House = (typeof residences)[number];
 
@@ -59,7 +59,7 @@ function elevation(house: House, variant: number) {
   const [wall, tile, shade, door] = schemes[variant % schemes.length];
   const cottage = house.district === 'suburb';
   const style = variant % 4;
-  const top = cottage && style % 2 === 0 ? -19 : -23;
+  const top = cottage ? -24 : -23;
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);

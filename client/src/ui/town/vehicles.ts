@@ -95,7 +95,7 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   const body = paints[k];
   const front = step > 0;
   const e = front ? 1 : -1;
-  const height = (bus ? 37 : van ? 34 : k === 2 ? 28 : 25) + (city ? 7 : 0);
+  const height = (bus ? 37 : van ? 34 : k === 2 ? 28 : 25) + (city ? (bus ? 16 : 12) : 0);
   const rear = pickup ? -6 : limo ? 7 - a : bus || van ? 2 - a : k === 2 || k === 4 ? 5 - a : 12 - a;
   const nose = bus ? a - 1 : a - 11;
   const roofStart = rear + (van || bus ? 0 : 6);
@@ -254,7 +254,8 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
     sprites.set(key, sprite);
   }
   c.save();
-  c.scale(Math.cos(angle) < 0 ? -0.25 : 0.25, 0.25);
+  const scale = city ? (k === 5 ? .295 : .28) : .25;
+  c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
   c.drawImage(sprite.sprite, -68, -80);
   if (signal) {
     const near = signal * Math.cos(angle) > 0;

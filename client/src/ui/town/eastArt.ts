@@ -517,6 +517,27 @@ function courtyard(c: C, id: string) {
   }
 }
 
+// A two-pass stencil on the roll-up shutters, below the shop signs.
+function tag(c: C, x: number, y: number, colour: string, word: string) {
+  c.save();
+  c.translate(x, y);
+  c.transform(1, -.12, -.18, 1, 0, 0);
+  c.font = 'italic 900 12px monospace';
+  c.textAlign = 'center';
+  c.lineJoin = 'round';
+  c.lineWidth = 3;
+  c.strokeStyle = '#281c43';
+  c.strokeText(word, 0, 0, 28);
+  c.fillStyle = colour;
+  c.fillText(word, 0, 0, 28);
+  c.fillRect(-13, 1, 27, 1);
+  for (const u of [-12, 4, 8]) c.fillRect(u, 1, 1, u === 4 ? 5 : 3);
+  c.fillStyle = ivory;
+  c.fillRect(-12, -9, 6, 1);
+  c.fillRect(10, -11, 2, 2);
+  c.restore();
+}
+
 function block(c: C, neon: boolean) {
   const { box, panel, shape, sign, roof, vent, glass, entry } = brushes(c);
   const color = neon ? '#893e55' : '#c47948';
@@ -989,6 +1010,33 @@ function motion(c: C, id: string, t: number, night: number) {
       box(76 + i, y, 1, 13, '#334f55');
       box(76 + i, y + 5, 1, 3, '#ffd678');
     }
+    // Parade ground with a parked tracked display, a target board and cadets.
+    panel(122, 91, 20, 15, '#524b46');
+    for (const [radius, color] of [[6, ivory], [4, '#d54743'], [2, ivory]] as const) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(132, 98, radius, 0, Math.PI * 2);
+      c.fill();
+    }
+    panel(11, 109, 30, 8, '#303341');
+    for (let k = 0; k < 5; k++) panel(13 + 5.5*k, 111, 4, 4, '#93896d');
+    panel(10, 104, 32, 6, '#75805a');
+    panel(16, 98, 16, 7, '#89935f');
+    box(19, 97, 8, 2, '#c2c993');
+    box(12, 105, 27, 1, '#c1cb8b');
+    for (let k = 0; k < 3; k++) {
+      const x = 44 + k * 5 + 2*Math.sin(t * .9);
+      c.save();
+      c.translate(x * .5, 58);
+      c.scale(.5, .5);
+      const stride = Math.sin(t*7 + k) * 1.4;
+      for (const d of [-1,1]) box(x + d * (2+stride), 114, 3, 4, ink);
+      panel(x-3, 109, 8, 6, '#66754e');
+      box(x-2, 105, 6, 5, k === 1 ? '#aa6949' : '#f1bf8a');
+      panel(x-3, 103, 8, 3, '#637354');
+      box(x, 104, 2, 1, '#ffdc67');
+      c.restore();
+    }
     const cart = yardCart(t);
     panel(cart - 9, 107, 20, 7, '#c69449');
     panel(cart - 7, 102, 7, 7, '#578da2');
@@ -1062,6 +1110,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
         break;
       case 'vice':
         alley(g);
+        tag(g, 105, 73, '#ffb8ec', 'V!CE');
         break;
       case 'airport':
         terminal(g);
@@ -1075,6 +1124,10 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
       case 'borough':
       case 'redstreet':
         block(g, id === 'redstreet');
+        if (id === 'borough') {
+          tag(g, 31, 133, '#aaffef', 'IRON');
+          tag(g, 116, 133, '#ffbe6e', 'B-07');
+        }
         break;
       default:
         return;

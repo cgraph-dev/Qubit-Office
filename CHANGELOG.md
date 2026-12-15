@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Partidas com placar e arquibancadas, passeio de moto aquática, iate maior, animais na fazenda, jardim das lanternas e brinquedos no parque.
+- Chalés, carros e ônibus maiores, grafite nas portas de aço e desfile no pátio da base.
 - Visitantes atravessam o jardim, entram no local e voltam à rua. A visita aparece em Explorar sem criar sessões de trabalho.
 - Novos banhistas, resgate na piscina, intervenção contra assédio, rodízio nas quadras e detalhes nos quatro recintos do zoológico.
 - Outros 35 visitantes participam de esportes e passeios locais. Agentes do escritório têm prioridade e os visitantes não contam como sessões.
