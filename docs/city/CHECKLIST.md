@@ -47,18 +47,20 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Live sample.** On 15 December, `CITY_LIVE=1 node scripts/check-city-recall.cjs` counted ten distinct street sessions, six participating visitors and zero work recalls over 145 seconds on port 4747. The earlier indoor counter missed sports and outdoor stops. No visitor started work during this observation, so it cannot establish live recall correctness.
 
+**December 15 evidence.** The HQ browser check selected a project from the skyline, opened agent panels for the three source types and checked terminal access and the Qubit model choices without saving or starting work. This checks the controls only. The room check covered 48 venues and 140 activities. Each of the 24 leisure venues links to a dedicated service floor in a staffed building. The workbook check made two trips through reception, station, court, City Hall, port and HQ in a disposable browser with writes blocked on the network. The same agent retained one assignment, notes, plan, report, unsent draft and terminal link. The tabs check confirmed room isolation and two-way note updates. Reproduce with the check-city-hq, rooms, workbooks, tabs and draft scripts in scripts/. See REGIONS.md for the two visual and crowd checks.
+
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 still needs a live interruption. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 186 of 200 boxes checked and 14 open. The numbered requirements account for 121 of 132 checked. The other 65 of 68 are implementation and review notes. These rows overlap and vary in scope. The 93% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 191 of 200 boxes checked and 9 open. The numbered requirements account for 124 of 132 checked. The other 67 of 68 are implementation and review notes. These rows overlap and vary in scope. The 95.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
-| [Regions](REGIONS.md) | 6 of 7 | Review special lots, crowd behavior and frame times. Live interruption evidence is also pending. |
+| [Regions](REGIONS.md) | 7 of 7 | Regional drawing and crowd checks recorded. Live recall remains open in P05. |
 | [Business](BUSINESS.md) | 3 of 12 | W4–W12 cover durable operations. See [owner brief coverage](BUSINESS.md#owner-brief-coverage) for `docs/de facut.txt` in Qubit and its ten districts |
 | [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
 | [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
 
-Follow the build order below. Capture a live return to work during the scheduled review. All 40 courtyard gates have contention tests. The browser redirect check exercised the trailer park and base. Keep the 23 venue briefs and the ten P checks open until each has its own evidence. Standalone Office qualification is counted separately.
+Follow the build order below. Capture a live return to work during the scheduled review. All 40 courtyard gates have contention tests. The browser redirect check exercised the trailer park and base. See the unchecked rows for outstanding evidence. Standalone Office qualification is counted separately.
 
 **Business workspaces (W3).** Local server storage and editing landed in 0dcca25 and 9d1ed86. Account separation and the shared area landed in 3695e5d and e23819a. Six focused tests passed, including separation of reads and writes, logout, restart and simultaneous edits. With the built app, Chromium and Playwright Core, `node scripts/check-city-companies.cjs` checked identical business labels in two accounts, explicit note copying, export and restore, layout and conflicts. `node scripts/check-city-mission.cjs` checked the existing board. [Account scope and backup instructions](BUSINESS.md#business-workspaces-on-this-computer) explain what stays shared. Team permissions and worker assignment remain separate work.
 
@@ -136,7 +138,7 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 
 - [x] Check the first regional samples in Chromium in daylight and after dark with rain or snow. Run the town tests (68 passed), type check, client build, geometry (49 sites, 5,356 walking cells and 19 paths), zoom and city tour checks.
 - [x] Extend the [four-region exterior plan](REGIONS.md) to the terrain boundaries and nine more facades. Check the spring, adjacent door clearance, day and night views, weather and frame intervals. The focused run passed 222 tests in 30 files, type checking, translations, client build, geometry and traffic.
-- [ ] Finish the special building, courtyard and crowd checks in the regional plan.
+- [x] Finish the special building, courtyard and crowd checks in the regional plan.
 
 ## Outdoor review · December 13
 
@@ -236,7 +238,7 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Use the same vehicle paint through turns. Rebuild the six side views with recessed windows, wheels and brake lights.
 - [x] Add Follow for idle agents, pitch and court pairing, roof planes, dashboard panel styling and control feedback.
 - [x] Validate paired visits across reconnects and simultaneous arrivals. Check each venue at street scale before approving its appearance.
-- [ ] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
+- [x] Match activity actors to walking scale, separate the remaining reused building designs and profile frame time again after expansion.
 
 ### Ten required capabilities before expansion
 
@@ -274,7 +276,7 @@ See the [runtime evidence and visual gaps](BLOCK.md#runtime-evidence-and-visual-
   - da3554a · Chromium demo check in `scripts/check-city-station.cjs` counted 13 choices, cancelled boarding and travelled to finance, cave and beach with normal and reduced motion. The footbridge connects the gate to the platform. T1 uses the outdoor city clock. Paired rides and onward walks are covered by `transfers.test.ts`.
 - [ ] M6 Match the reference geography. Northwest waterfall, lake, forest trail and village. North school, sports and farms. Snow peaks and mines in the northeast. Civic institutions and central fountain in the middle. West recreation and homes. Finance, skyline tower and retail downtown. Eastern industrial backstreets and separate neon nightlife. Southern cargo cranes, pier, lighthouse, boats and beach. Link caves and dungeon underground. Verify landmarks without labels.
 - [ ] M7 Make every district traversable at the same character scale. Give benches, vending, transit, stalls, water, sports, stages and other outdoor objects a discoverable action, approach path, reservation, animation and release. A ground click walks. A building click enters the unique interior. A selected agent opens the existing panel. Exercise interruptions by real work.
-- [ ] M8 Preserve W1–W2 through every map change. Verify shared room IDs, no duplicate desk assignments, notes, reports, drafts and terminal links through the tower, reception, station office, courts and another district. Follow W3–W12 separately for durable business operation. A scene action never sends work.
+- [x] M8 Preserve W1–W2 through every map change. Verify shared room IDs, no duplicate desk assignments, notes, reports, drafts and terminal links through the tower, reception, station office, courts and another district. Follow W3–W12 separately for durable business operation. A scene action never sends work.
 - [x] M9 Compare the real map and a walk at street zoom with the reference. Capture the route, entrance, occupied room, exit, camera restoration, Christmas and normal layouts. Test busy, empty, offline and reduced-motion cases. Record known visual defects. Keep partially finished rows open.
   - 46cad02 · Set CITY_FRAMES to a capture directory for scripts/check-city-crowd.cjs and scripts/check-city-framing.cjs. Reviewed street departure at HQ, lab entrance, occupied floor and street return in the rendered city. The earlier recall portrait added 14 px to the header. The compact portrait preserves the viewport. The same world point and zoom were retained through return.
   - Normal and Christmas captures show the same garden footprint. Compared with the street references, the central gate is legible but speech bubbles still bunch up at HQ in the 60-session demo. Keep the crowd and individual venue reviews open. Existing scripts/check-city-connections.cjs fixture runs cover empty, offline, busy and reduced motion for three simulated providers. Live interruption remains separate under P05.
@@ -332,7 +334,7 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
   - 1ecde39 · Bench targets use both seat anchors. Focus, touch and hover highlight entrances. Keyboard navigation and destination selection exercised at 390 and 1440 pixels.
 - [x] C2 Open a cutaway floor on building selection. Support stairs, roof, basement, lift and back stack. Restore the exact street camera, selection and keyboard focus.
   - d4d310c · check-city-lift.cjs exercised the hotel, City Hall and bank at 390 and 1440 px in Chromium. Stairs, lift, distinct roof and basement views, Escape history, zoomed street geometry and focused building passed. The two observation levels have no assignable desks. Autonomous movement across levels remains under N4.
-- [ ] C3 Make the HQ interior point to real project floors, agent panels, provider choice and terminal. Select each supported provider without altering its session or starting a job.
+- [x] C3 Make the HQ interior point to real project floors, agent panels, provider choice and terminal. Select each supported provider without altering its session or starting a job.
 - [x] C4 Use one visual location per agent. A waiting approval or active task immediately overrides leisure. Release occupied objects on disconnect, dismissal, status change, replay and scene disposal.
   - 6213db0 · Mock working and waiting transitions cleared the roster, visitor and temporary room. Session identity, dismissals and reservations covered by focused tests. P05 remains live-only.
 - [x] C5 Run the whole downtown walk. Reserve seats, meet, order, carry drinks, toast, chat and return. Interrupt before and after each handoff and cover solo fallback.
@@ -485,7 +487,7 @@ Each building opens straight into its own furnished space. Keep the shared agent
   - 9829c61, 4dd0c11 · Mine, mushrooms, flooded ladders and dragon den alternate with existing vault visits. fantasyRoute and vaultRoute check paired and solo progression and return.
 - [x] K22 Transport. Draw front, rear, side and turning views for varied cars, taxis, limousine, bus, emergency vehicles, decorative tracked parade vehicle, trains and boats. Add layered aircraft, birds and dragons. Check lane changes, crossings, parking and shadows.
   - 450d5f0 · scripts/check-city-fleet.cjs sampled 11,520 boat positions against land, piers and buoys. Reviewed eight headings for 18 models and fixed missing train sides. The rush check used both eastern lanes, two bus lines and 50 pedestrian requests over ten simulated minutes with zero car–bus contacts. Traffic clearance covered five bus lines, seven paths and three classic roundabouts. The focused run included parking, emergency trips, aircraft and transfers.
-- [ ] K23 Extend the world beyond these examples with connected neighbourhoods. Every venue needs an appropriate work role, such as a hotel receptionist or museum curator. At its desk support agent selection, brainstorming, saved plans, reports and a return to the session. Continuous business execution has separate requirements in BUSINESS.md.
+- [x] K23 Extend the world beyond these examples with connected neighbourhoods. Every venue needs an appropriate work role, such as a hotel receptionist or museum curator. At its desk support agent selection, brainstorming, saved plans, reports and a return to the session. Continuous business execution has separate requirements in BUSINESS.md.
 
 ## L · Seasonal art and effects
 

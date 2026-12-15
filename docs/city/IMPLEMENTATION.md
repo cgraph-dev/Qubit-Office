@@ -8,17 +8,16 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | --- | --- | --- |
 | P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
 | N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Carry session identity and object reservations across distinct floor plans. Let the Office planner own special activities as well as workroom breaks. |
-| C3 | `desks.ts` `skyline.ts` | Check project filtering and agent selection against real Office rooms. |
 
 ## Regions and venue details
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| M6 M7 K23 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
+| M6 M7 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
 
 ## Deferred review and business
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| M8 N5 L04 | `projection.ts` `map.ts` | Check shared workspace identity, foot contact and label-free recognition at matched scale. |
+| N5 L04 | `projection.ts` `map.ts` | Check foot contact and label-free recognition at matched scale. |
 | J5 | `map.ts` `presence.ts` | Run final integrated checks at workstream freeze. |

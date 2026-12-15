@@ -28,8 +28,8 @@ window.inspectFacades=(night,save)=>{
     const [x,y,w,raw]=doors[id],east=isEast(id),h=east?raw:facadeHeight(id,doors);
     const layer=east?null:frontage(id,x,y,w,h);
     const scale=Math.min(188/w,124/h);
-    function paint(seed,elapsed=2.5,time=4) {
-      const visitor=seed?{agent:{id:'demo',seed},elapsed}:undefined;
+    function paint(seed,elapsed=2.5,time=4,atWork=false) {
+      const visitor=seed?{agent:{id:'demo',seed},elapsed,atWork}:undefined;
       c.save();
       c.fillStyle=night?'#263346':'#8fa68c';c.fillRect(0,0,400,300);
       c.translate(200,265);c.scale(scale,scale*groundPitch);c.translate(-x*2,-y*2);
@@ -46,7 +46,8 @@ window.inspectFacades=(night,save)=>{
       g.drawImage(frame,u,v);g.fillStyle=night?'#ffdeaa':'#162436';
       g.font='bold 14px monospace';g.fillText(id,u+172,v+287);
     }
-    const other=paint(79),closed=paint(42,6),recalled=paint(0);
+    // Prison occupants remain at the bars for the entire visit. Recall them on work.
+    const other=paint(79),closed=paint(42,6,4,id==="prison"),recalled=paint(0);
     if(id==='studio'||id==='tech'){
       // Restrict the comparison to the roof. Windows, neon and street props
       // also animate and must not mask a stalled beacon or skylight.
