@@ -31,6 +31,7 @@ export const repertoire = () =>
     ['arcade', 'neon', 'arcade', 'arcade', 'duel', tr('Duelo de controles')],
     ['station', 'rail', 'bench', 'bench', 'ticket', tr('Validar bilhetes')],
     ['station', 'rail', 'vending_machine', 'trash_bin', 'meet', tr('Receber viajantes')],
+    ['alley', 'neon', 'floor_lamp', 'sofa', 'dance', tr('Dançar sob os holofotes')],
     ['alley', 'neon', 'trash_bin', 'vending_machine', 'steal', tr('Furtar uma ficha fictícia')],
     ['alley', 'neon', 'floor_lamp', 'bench', 'return', tr('Devolver a carteira')],
     ['suburb', 'house', 'sofa', 'coffee_table', 'tea', tr('Receber um vizinho')],

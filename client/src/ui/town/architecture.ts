@@ -243,7 +243,7 @@ export function building(
     station: 'Ⓜ METRO',
     cabaret: tr('Striptease'),
     arcade: tr('Fliperama'),
-    alley: tr('Beco neon'),
+    alley: tr('Clube Neon'),
     cinema: tr('Cinema'),
     bank: tr('Banco'),
     restaurant: 'RAMEN',

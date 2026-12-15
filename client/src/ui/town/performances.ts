@@ -576,6 +576,31 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         r(x + 3, 77, 26, 12, cream);
         r(x, 96, 33, 4, gold);
       }
+    } else if (id === 'alley') {
+      const beat = still ? 0 : t * Math.PI * 4;
+      box(117, 62, 150, 43, '#211833');
+      for (let j = 0; j < 18; j++) {
+        const h = Math.round(3 + 9 * (1 + Math.cos(beat + j * 2.2)));
+        r(140 + j * 6, 90 - h, 4, h, j % 3 ? mint : pink);
+      }
+      for (const x of [128, 256]) {
+        disc(x, 75, 8, ink);
+        disc(x, 75, 4, mint);
+        disc(x, 92, 10, ink);
+        disc(x, 92, 5 + Math.sin(beat), pink);
+      }
+      for (let j = 0; j < 6; j++) for (let i = 0; i < 10; i++)
+        r(113 + i*16, 110 + j*13, 15, 12, ['#472261','#433270','#243562','#753764'][(i+j+Math.floor(beat/Math.PI))%4]);
+      for (const d of [-1,1]) {
+        const x = 192 + d*71, end = 192 + d*54*Math.sin(beat/8);
+        c.fillStyle = d === 1 ? '#ff47b52a' : '#45fbf52a';
+        c.beginPath();
+        c.moveTo(x, 46);
+        c.lineTo(end-22, 169);
+        c.lineTo(end+22, 169);
+        c.fill();
+        disc(x, 46, 4, cream);
+      }
     } else if (theme === 'neon') {
       for (const x of [139, 168, 216, 245]) prop('arcade', x, 103);
     } else if (theme === 'yard') {
@@ -748,6 +773,16 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   if (cast.length) renderAction();
   c.restore();
   function renderAction() {
+    if (id === 'alley' && act === 'dance') {
+      cast.slice(0, 6).forEach((_, i) => {
+        const beat = still ? 0 : time * Math.PI * 4 + i * .65;
+        const x = 192 + (i % 3 - (Math.min(3, cast.length)-1)/2) * 43;
+        const y = 142 + Math.floor(i/3)*40;
+        person(i, x + Math.sin(beat/2)*6, y - 5*Math.max(0,Math.sin(beat)),
+          Math.cos(beat) > 0 ? 'cheer' : 'stretch', Math.sin(beat/4) > .65 ? 'right' : 'down');
+      });
+      return;
+    }
     if (act === 'rally') {
       c.save();
       c.translate(192, 146);
