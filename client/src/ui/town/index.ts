@@ -1,3 +1,4 @@
+import { activityPlan, activityTiles, type Footprint } from './walkways';
 import { roomWalker } from './walker';
 import { services } from './serviceDesks';
 import { connected } from './signals';
@@ -242,6 +243,9 @@ function openHarbor(ctx: UiContext) {
       chat.add(text, head.x, head.y, speech, false, Math.min(1, time / .12, speech ? (4 - time) / .3 : 1));
       chat.paint();
     }
+    let plan = venue;
+    let sceneKey = venue + '/base/' + stage.height;
+    let obstacles: Footprint[] | undefined;
     if (venue === 'cafe' && (coffee.length || !a)) {
       battle.hide();
       insight.hidden = true;
@@ -308,7 +312,10 @@ function openHarbor(ctx: UiContext) {
       const scripted = speak && !!others.length && !!exchange(venue, 0, script);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, venue === 'cinema' && !check.checked ? age : time, fishing && check.checked ? 4 : dt, participants, hour, check.checked, mark, !!board);
+      plan = activityPlan(venue, cue);
+      sceneKey = venue + '/' + cue[4] + '/' + stage.height + (board ? '/board' : '');
+      if (walker.changed(sceneKey)) obstacles = [];
+      perform(canvas!, cue, venue === 'cinema' && !check.checked ? age : time, fishing && check.checked ? 4 : dt, participants, hour, check.checked, mark, !!board, obstacles);
       if (!['movie', 'sing'].includes(cue[4]) || age < 11 || age > 157) bubble(dt, board ? tr('Reunião na prefeitura') : cue[5], script);
       battle.hide();
     } else {
@@ -351,9 +358,7 @@ function openHarbor(ctx: UiContext) {
       }
     }
     // A programme can replace the entire floor, including the shoreline.
-    const plan = cue?.[1] === 'pier' ? 'pier' : cue?.[4] === 'relay' ? 'relay'
-      : cue?.[1] === 'locker' ? 'locker' : cue && venue === 'marina' ? 'hotel' : venue;
-    walker.enter(plan, visitorIdentity, venue + '/' + plan + stage.height);
+    walker.enter(plan, visitorIdentity, sceneKey, undefined, obstacles && activityTiles(plan, obstacles));
     walker.draw(canvas!);
     if (vault && !cue && a && !check.checked) {
       const shade = doorwayShade(phase.elapsed, duration);

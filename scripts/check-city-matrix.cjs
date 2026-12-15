@@ -11,6 +11,7 @@ const bundle = buildSync({
       export * as harbor from './harbor';
       export * as classic from './streets';
       export { repertoire } from './repertoire';
+      export { activityTiles, activityPlan, stride } from './walkways';
       export { perform } from './performances';
       export { characterSprite, appearanceFromSeed } from '../../art';
     `,
@@ -86,11 +87,17 @@ const bundle = buildSync({
             Object.assign(state, { layout:'harbor',site,scale,action:cue[4],start:[hx,hy],end:[x,y],
               route:city.harbor.directions(hx,hy,x,y) });
             c.clearRect(0,0,384,224);
-            const visitors = new Set();
+            const visitors = new Set(), props = [];
             city.perform(c,cue,4,4,cast,13,false,(n,x,y) => {
               check(n < cast.length && x>=0 && x<384 && y>=0 && y<224,'invalid actor position');
               visitors.add(n);
-            });
+            }, false, props);
+            const tiles = city.activityTiles(city.activityPlan(site,cue),props);
+            check(tiles.size > 24, 'no room to walk');
+            for (const tile of tiles) {
+              const x = tile%city.stride*4, y = Math.floor(tile/city.stride)*4;
+              check(!props.some(([a,b,r,d]) => Math.abs(x-a)<=r && y>=b-d && y<=b+4), 'furniture overlap');
+            }
             check(visitors.has(0), 'missing visitor');
             checkFrame();
             stats.scenes++;

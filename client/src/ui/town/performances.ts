@@ -1,3 +1,4 @@
+import type { Footprint } from './walkways';
 import { lanternFlight } from './lanternFlight';
 import { gesture } from './gestures';
 import { cityEffect } from './cityEffect';
@@ -63,7 +64,7 @@ export function timeline(seconds: number) {
   };
 }
 export function perform(c: C, cue: Cue, time: number, seconds: number, cast: AgentInfo[], cityHour = 13, still = false,
-  mark?: (index: number, x: number, head: number) => void, council = false) {
+  mark?: (index: number, x: number, head: number) => void, council = false, obstacles?: Footprint[]) {
   const [id, theme, left, right, act] = cue;
   const [wall, floor, accent] = palettes[theme];
   const { approach, active, progress: p, walking } = timeline(cast.length ? seconds : 0);
@@ -123,6 +124,10 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
   }
   function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {
     const { base, front } = furnitureSprites(kind);
+    if (obstacles && y > 45) {
+      const narrow = kind === 'floor_lamp' || kind === 'plant_small';
+      obstacles.push([x, y, narrow ? 7 : base.canvas.width/2 + 3, narrow ? 6 : 14]);
+    }
     for (const s of [base, front]) if (s) c.drawImage(s.canvas, x - s.ax, y - s.ay);
   }
   const nature = ['camp', 'grove', 'pier'].includes(theme),
@@ -769,6 +774,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       y: number,
     ) => {
       const s = propSprite({ kind, x, y, seed: x % 7 });
+      if (obstacles && kind !== 'flowers') obstacles.push([x,y,kind === 'rock' ? 14 : 8,8]);
       c.drawImage(s.canvas, x - s.ax, y - s.ay);
     };
     for (const d of [-1, 1]) {

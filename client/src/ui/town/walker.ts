@@ -53,10 +53,11 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       route.length = 0;
       delete stage.dataset.feet;
     },
-    enter(place: string, identity: () => Identity, id = place, row?: Workroom) {
+    changed(id: string) { return key !== id; },
+    enter(place: string, identity: () => Identity, id = place, row?: Workroom, available?: Set<number>) {
       if (key === id) return;
       key = id;
-      tiles = pavementFor(place, row);
+      tiles = available ?? pavementFor(place, row);
       const saved = positions.get(id);
       pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
       route.length = 0;

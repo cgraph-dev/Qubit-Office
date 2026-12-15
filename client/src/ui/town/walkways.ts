@@ -258,3 +258,21 @@ export function reach(tiles: Set<number>, start: number) {
     }
   return from;
 }
+
+// Collect floor contact, excluding the height of foliage, lamps and wall art.
+export type Footprint = [x: number, y: number, radius: number, depth: number];
+export function activityPlan(venue: string, cue?: readonly string[]) {
+  return cue?.[1] === 'pier' ? 'pier' : cue?.[4] === 'relay' ? 'relay'
+    : cue?.[1] === 'locker' ? 'locker' : cue && venue === 'marina' ? 'hotel' : venue;
+}
+export function activityTiles(place: string, props: Footprint[]) {
+  const tiles = pavementFor(place);
+  for (const [x, y, radius, depth] of props) {
+    for (let j = Math.ceil((y-depth)/4); j <= (y+4)/4; j++)
+      for (let i = Math.max(0, Math.ceil((x-radius)/4)); i <= Math.min(stride-1,(x+radius)/4); i++)
+        tiles.delete(j * stride + i);
+  }
+  // Furniture can close an aisle. Only offer targets connected to the door.
+  if (!tiles.size) return tiles;
+  return new Set(reach(tiles, closest(tiles,192,214)).keys());
+}
