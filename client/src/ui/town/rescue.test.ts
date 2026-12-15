@@ -30,3 +30,20 @@ it('boards on the trail and on clear sand, returning to the projected hospital p
   }
   expect(rescueFlight(64, sites)).toEqual(rescueFlight(0, sites));
 });
+
+it('separates the projected shadow smoothly at liftoff and reunites it with the skids on landing', () => {
+  for (const start of [0, 32]) {
+    const pad = rescueFlight(start, sites);
+    const hover = rescueFlight(start + 14, sites);
+    expect(hover.shadow.alpha).toBeLessThan(pad.shadow.alpha);
+    expect(hover.shadow.x).toBeGreaterThan(hover.x);
+    expect(rescueFlight(start + 27, sites).shadow).toEqual(pad.shadow);
+    let alpha = pad.shadow.alpha;
+    for (let frame = 1; frame <= 32 * 30; frame++) {
+      const flight = rescueFlight(start + frame / 30, sites);
+      expect(flight.shadow.y).toBe(flight.y);
+      expect(Math.abs(flight.shadow.alpha - alpha)).toBeLessThan(0.02);
+      alpha = flight.shadow.alpha;
+    }
+  }
+});

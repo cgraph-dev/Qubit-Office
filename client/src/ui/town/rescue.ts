@@ -35,7 +35,9 @@ export function rescueFlight(clock: number, sites: Sites) {
   // Integrate the speed ramps so the blades coast to a stop without reversing.
   const spin =
     t < 2 ? (t * t) / 4 : t <= 27 ? t - 1 : 26 + Math.min(4, t - 27) - Math.min(4, t - 27) ** 2 / 8;
-  return { t, beach, x, y, targetX, targetY, altitude, cable, unloading, rotor, cruise, spin };
+  // The shadow stays on the projected surface as the skids lift away.
+  const shadow = { x: x + altitude * 0.15, y, alpha: 0.52 - 0.28 * smooth(altitude / 70) };
+  return { t, beach, x, y, targetX, targetY, altitude, cable, unloading, rotor, cruise, spin, shadow };
 }
 
 function oval(c: C, x: number, y: number, w: number, h: number, color: string) {
@@ -161,9 +163,9 @@ export function rescue(c: C, clock: number, sites: Sites) {
     c.restore();
   }
   if (visible(x, y)) {
-    c.translate(x, y);
-    oval(c, altitude * 0.15, 0, 23, 6, altitude < 35 ? '#11234588' : '#11234544');
-    c.translate(0, -altitude);
+    const { shadow } = flight;
+    oval(c, shadow.x, shadow.y, 23, 6, 'rgba(17,35,69,' + shadow.alpha + ')');
+    c.translate(x, y - altitude);
     if (t >= 11 && t < 18) {
       c.beginPath();
       c.moveTo(20, -12);
