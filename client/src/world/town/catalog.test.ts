@@ -11,8 +11,8 @@ it('preserves existing floor keys, desks and notes when migrating a partial hote
   const saved = restore('[["hotel:1",{"place":"hotel","title":"Admin","notes":["Plan","",""],"desks":["sam","",""]}]]');
   ensureFloors(saved, 'hotel');
   const hotel = catalog(lots,floorsFor,cues)[1];
-  expect(hotel.floors.map(f => f.key)).toEqual(['hotel:0','hotel:1','hotel:2']);
-  expect(saved.size).toBe(3);
+  expect(hotel.floors.map(f => f.key)).toEqual(['hotel:0','hotel:1','hotel:2','hotel:service:island']);
+  expect(saved.size).toBe(4);
   expect(saved.get(hotel.floors[1].key)).toMatchObject({notes:['Plan','',''],desks:['sam','','']});
   expect(hotel.activities.length).toBeGreaterThan(0);
   expect(catalog({hotel:[32,64,16,16]},floorsFor,[...cues].reverse())[0].activities.reverse()).toEqual(hotel.activities);

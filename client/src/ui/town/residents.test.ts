@@ -1,3 +1,4 @@
+import { activityDuration } from './activities';
 import { stopPhase, localVisits, streetShift } from './localVisits';
 import { expect, it } from 'vitest';
 import { recruits, residents } from '../../../../shared/residents';
@@ -51,7 +52,8 @@ it('rotates sports partners and never puts a sunbather in a vacant volleyball sl
   local.sync(new Set(['Tara']),false);
   for (const sport of ['football','court']) {
     const first = local.stage(sport,0);
-    const second = local.stage(sport,32);
+    expect(local.stage(sport, activityDuration(sport)-1)).toEqual(first);
+    const second = local.stage(sport,activityDuration(sport));
     expect(first?.partner).toBe(second?.id);
     expect(second?.partner).not.toBe(first?.id);
   }

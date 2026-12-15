@@ -79,6 +79,7 @@ describe('timelapse: relógio dos painéis', () => {
     const live = new Date(2026, 9, 8, 12).getTime();
     vi.useFakeTimers();
     vi.setSystemTime(live);
+    vi.stubGlobal('location', new URL('http://localhost/?city=0'));
     vi.stubGlobal('document', {
       createElement: () => new ElementStub(),
       documentElement: new ElementStub(),
