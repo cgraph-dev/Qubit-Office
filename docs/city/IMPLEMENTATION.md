@@ -23,7 +23,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | M3 M6 M7 K23 | `map.ts` `regional.ts` `biomes.ts` | Compare overview and street scale, district connections and outer paths. |
 | F1 | `mission.ts` `venueLife.ts` | Separate the postal, library and courthouse facilities from their host buildings. |
 | K15 | `repertoire.ts` `streetLife.ts` | Review shop-specific fixtures, checkout and night district activity. |
-| G2 K16 | `sports.ts` `match.ts` | Check possession, scoring, rebounds, spectator alignment and pool clipping. |
+| G2 | `sports.ts` `match.ts` | Check possession, scoring, rebounds, spectator alignment and pool clipping. |
 | G4 K17 | `highlands.ts` `horticulture.ts` | Connect orchard and farm poses to paths and check the waterfall source. |
 | G5 K18 | `waterfront.ts` `beach.ts` `fishing.ts` | Compare tide, shore access and quiet fishing feedback. |
 | H1 | `yardBreak.ts` `venueLife.ts` | Trace dusk path, cemetery garden and castle stair reveal. |

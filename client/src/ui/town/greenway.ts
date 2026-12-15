@@ -68,6 +68,24 @@ export function promenadeGround(c: C) {
 
 export function parkLife(c: C, t: number) {
   const { box, oval } = tools(c);
+  // Keep the jets west of the bridge and leave the duck run clear.
+  oval(58,94,15,5,'#216880');
+  oval(58,92,12,4,'#a8eeff');
+  box(55,83,6,10,'#486079');
+  oval(58,83,9,3,'#ecdbab');
+  oval(58,82,7,2,'#58bfe2');
+  for (let j=0;j<20;j++) {
+    const f = (j/10 + t*1.35)%1;
+    const dx = (j%2 ? -1 : 1)*f*13;
+    box(57+dx,81+12*f-59*f*(1-f),2,3,j%3?'#dafeff':'#8ad6ec');
+  }
+  for(const start of [212,326]) for(let i=0;i<5;i++){
+    const x=start+i*6;
+    oval(x,123,6,4,'#305545');
+    oval(x,120,5,4,'#4e8d42');
+    oval(x-1,118,4,2,'#89b649');
+    box(x,119,2,2,i%2?'#ffe394':'#ffc4c8');
+  }
   for (let i = 0; i < 10; i++) {
     const x = (i % 2 ? 124 : 50) + Math.sin(i + t) * 8,
       y = 86 + i * 3;

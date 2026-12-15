@@ -1,0 +1,60 @@
+import { localVisits, streetShift } from './localVisits';
+import { expect, it } from 'vitest';
+import { recruits, residents } from '../../../../shared/residents';
+import * as bay from './harbor';
+import * as classic from './streets';
+import { connectedWalk } from './journeys';
+
+it('gives each destination a distinct recruit with a walkable round trip in both cities', () => {
+  expect(new Set(residents.map(([name]) => name.toLowerCase())).size).toBe(residents.length);
+  for (const { lots, directions } of [bay, classic]) {
+    expect(residents.map(([, start]) => start).sort()).toEqual(Object.keys(lots).sort());
+    for (const [name, start, end] of residents) {
+      const [x, y] = lots[start];
+      const [tx, ty] = lots[end];
+      expect(connectedWalk(directions, x, y, tx, ty)?.length, name).toBeGreaterThan(0);
+      expect(connectedWalk(directions, tx, ty, x, y)?.length, name).toBeGreaterThan(0);
+    }
+  }
+});
+
+
+it('keeps regulars out of live matches, replay and the cast after hiring', () => {
+  expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(84);
+  const local = localVisits();
+  local.sync(new Set(), false);
+  const basketball = local.stage('court', 4);
+  expect(basketball?.partner).toBe('resident/Kai');
+  const live = {id: 'qubit:demo:10', start: 5};
+  expect(local.stage('court', 5, live)).toBe(live);
+  expect(local.games.has('court')).toBe(false);
+  local.sync(new Set(['Pia']), false);
+  expect(local.stage('court', 6)?.id).toBe('resident/Kai');
+  local.sync(new Set(), true);
+  expect(local.stage('court', 7)).toBeUndefined();
+  expect(local.visible.size).toBe(0);
+});
+
+it('keeps the dock crews apart and times the leaflet handoff at the street stand', () => {
+  expect(streetShift('port', 1, 2, true)?.x).toBeLessThan(0);
+  expect(streetShift('port', 2, 2, true)?.x).toBeGreaterThan(0);
+  for (const site of ['vice','redstreet']) {
+    const t = site === 'vice' ? 5 : 13;
+    expect(streetShift(site, 1, t, true)?.pose).toBe('talk');
+    expect(streetShift(site, 1, t + 3, true)?.held).toBe('papers');
+    expect(streetShift(site, 0, t, false)?.pose).toBe('read');
+  }
+});
+
+it('rotates sports partners and never puts a sunbather in a vacant volleyball slot', () => {
+  const local = localVisits();
+  local.sync(new Set(['Tara']),false);
+  for (const sport of ['football','court']) {
+    const first = local.stage(sport,0);
+    const second = local.stage(sport,32);
+    expect(first?.partner).toBe(second?.id);
+    expect(second?.partner).not.toBe(first?.id);
+  }
+  expect(local.stage('beach',1)?.partner).toBeUndefined();
+  expect(local.extras.get('beach')).toHaveLength(3);
+});

@@ -1,3 +1,5 @@
+import { aquatics } from './aquatics';
+import { localVisits, streetShift } from './localVisits';
 import { residents, residentLook } from '../../../../shared/residents';
 import { recruit } from './recruit';
 import { seasonalThemeFor } from '../../world/api';
@@ -45,7 +47,7 @@ import { actionTiming, conversations, speaker } from './conversation';
 import {
   approach,
   approachTime,
-  gardenVisit,
+  gardenVisit, excursion,
   zooTour,
   returnToGate,
   visitLength,
@@ -776,13 +778,7 @@ export function cityMap(
     crowd = new Map<string, ReturnType<typeof walker>>();
   // Residents share sidewalks, traffic signals and depth sorting, never the
   // provider roster, task counters or office reservations.
-  const locals = residents.flatMap(([name, from, to], i) => {
-    if (!lots[from] || !lots[to]) return [];
-    const [x, y] = lots[from], [tx, ty] = lots[to];
-    const path = connectedWalk(directions, x, y, tx, ty);
-    if (!path?.length) return [];
-    const look = residentLook(i);
-    const person = walker(x, y, look.seed);
+  function recruitPin(name: string) {
     const pin = document.createElement('button');
     pin.type = 'button';
     pin.className = 'town-resident';
@@ -791,11 +787,37 @@ export function cityMap(
     pin.hidden = true;
     pin.onclick = () => recruit(ctx, parent, name);
     map.append(pin);
-    return [{ name, person, pin, look, from, to, target: to as string, active: false }];
+    return pin;
+  }
+  const regular = localVisits();
+  const hostPins = new Map(regular.cast.map(({ person, site }) => {
+    const pin = recruitPin(person.name);
+    pin.dataset.site = site;
+    return [person.id, pin];
+  }));
+  function localGuests(site: string) {
+    if (classic && !isCourt(site) && site !== 'pingpong') return [];
+    if (playing.has(site) || Array.from(crowd.values()).some(p => p.outside === site || p.inside === site)) return [];
+    const group = regular.visible.get(site) ?? [];
+    const round = regular.games.get(site);
+    return round ? group.filter(a => a.id === round.id || a.id === round.partner) : group;
+  }
+  const locals = residents.flatMap(([name, from, to], i) => {
+    if (!lots[from] || !lots[to]) return [];
+    const [x, y] = lots[from], [tx, ty] = lots[to];
+    const path = connectedWalk(directions, x, y, tx, ty);
+    if (!path?.length) return [];
+    const look = residentLook(i);
+    const person = walker(x, y, look.seed);
+    person.route = path.slice();
+    const pin = recruitPin(name);
+    return [{ name, person, pin, look, from, to, target: from as string, active: false }];
   });
   const localByWalker = new Map(locals.map(l => [l.person, l]));
   function syncResidents() {
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
+    regular.sync(hired, ctx.store.replaying);
+    for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hostPins.get(person.id)!.hidden = true;
     for (const l of locals) {
       l.active = !ctx.store.replaying && !hired.has(l.name);
       if (!l.active) l.pin.hidden = true;
@@ -993,7 +1015,7 @@ export function cityMap(
   const bookBoard = councilBoard(friends.completed);
   let council: ReturnType<typeof bookBoard>;
   function visitAt(site: string, id: string) {
-    const match = playing.get(site);
+    const match = playing.get(site) ?? regular.games.get(site);
     if (match && (match.id === id || match.partner === id))
       return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site), coffee: undefined,
         match: isCourt(site) ? match : undefined };
@@ -1573,8 +1595,9 @@ export function cityMap(
         }
       }
       admitVisitors(sport, x, y, clock, crowd, playing, nextBench);
-      const game = playing.get(sport);
-      if (game && game !== match) beginVisit(sport, game.id);
+      const liveGame = playing.get(sport);
+      if (liveGame && liveGame !== match) beginVisit(sport, liveGame.id);
+      const game = regular.stage(sport, clock, liveGame);
       if (!draw) continue;
       if (
         !classic &&
@@ -1588,7 +1611,17 @@ export function cityMap(
         const actor = side < 0 ? game?.id : game?.partner;
         dialogue.say(site, side, x, y, !!actor && actor === follow.value);
       };
-      paintActivity(c, sport, lots[sport], clock, game, idle, activeFeet, say, pitch, streetScale, classic, ambient.hour);
+      const players = liveGame ? idle : new Map(localGuests(sport).map(a => [a.id, a]));
+      paintActivity(c, sport, lots[sport], clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
+      if (sport === 'pool' || sport === 'beach') {
+        c.save();
+        c.translate(x-w/2, y-h);
+        c.scale(w/384,h/224);
+        aquatics(c, sport, clock, regular.extras.get(sport) ?? [], (id,u,v) => {
+          activeFeet.set(id, {x: x-w/2+u*w/384, y:y-h+v*h/224});
+        }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280);
+        c.restore();
+      }
       if (game) for (const id of [game.id, game.partner]) {
         if (!id) continue;
         const feet = activeFeet.get(id);
@@ -1643,7 +1676,8 @@ export function cityMap(
       const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
       openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
     }
-    let zooAge: number | undefined;
+    const keeper = localGuests('zoo')[0];
+    let zooAge = keeper && (clock + keeper.seed % 9) % visitLength('zoo');
     for (const w of [...crowd.values()]) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
     let drill = -1;
     if (draw && !classic && !quiet.checked && demoEnabled()) {
@@ -1723,8 +1757,65 @@ export function cityMap(
     queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
+    function positionPin(pin: HTMLButtonElement, x: number, y: number) {
+        const left = ox + x * scale, bottom = oy + y * groundY;
+        pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
+        if (pin.hidden) return;
+        const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
+        pin.style.width = w + 'px';
+        pin.style.height = h + 'px';
+        pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
+        if (scale >= 1.4) caption(pin.title, x, y - 6, true);
+    }
+    const hosts: { depth: number; paint: () => void }[] = [];
+    if (draw) for (const { person, site } of regular.cast) {
+      const pin = hostPins.get(person.id)!;
+      const feet = activeFeet.get(person.id);
+      if (feet) {
+        positionPin(pin, feet.x, feet.y);
+        continue;
+      }
+      if (activities.includes(site) || !localGuests(site).includes(person)) {
+        pin.hidden = true;
+        continue;
+      }
+      const [x,y] = lots[site];
+      const age = (clock + person.seed % 9) % (staysOutside(site) ? visitLength(site) : 9);
+      const group = localGuests(site);
+      const shift = streetShift(site, group.indexOf(person), clock, group.length > 1);
+      const step = shift ?? (staysOutside(site) ? gardenVisit(site, age) : excursion(site, age, 9-age));
+      if (!step) { pin.hidden = true; continue; }
+      const px = Math.round(x + step.x), py = Math.round(y + step.y);
+      positionPin(pin, px, py);
+      if (pin.hidden) continue;
+      hosts.push({ depth: Math.max(y, py), paint: () => {
+        const sprite = characterSprite({
+          appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
+          held: step.held, pose: step.pose, seated: step.pose === 'sit',
+          frame: Math.floor(clock * (step.pose === 'walk' ? 9 : 2)),
+        });
+        c.save();
+        c.translate(px, py);
+        c.scale(1, 1 / pitch);
+        c.imageSmoothingEnabled = scale < 1;
+        c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+        c.restore();
+        if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
+          dialogue.say(site, group.indexOf(person) ? 1 : -1, px, py - 31 / pitch, false);
+      } });
+    }
+    hosts.sort((a,b) => a.depth - b.depth);
+    let nextHost = 0;
+    function paintHosts(until: number) {
+      while (nextHost < hosts.length && hosts[nextHost].depth <= until) {
+        const host = hosts[nextHost++];
+        foreground(host.depth);
+        host.paint();
+      }
+    }
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
+      paintHosts(p.y);
       const local = localByWalker.get(p);
       if (local) {
         if (!p.route.length && clock >= p.pause) {
@@ -1735,18 +1826,24 @@ export function cityMap(
         p.walk = !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
         if (p.walk) {
           p.dir = advanceWalker(p, dt);
-          if (!p.route.length) p.pause = clock + 4 + p.seed % 6;
+          if (!p.route.length) {
+            p.entered = clock;
+            p.pause = clock + 9;
+          }
         }
         if (!draw) continue;
-        const x = Math.round(p.x), y = Math.round(p.y);
+        const site = local.target === local.to ? local.from : local.to;
+        const stop = !classic && !p.route.length && !regular.visible.has(site) && !booked.has(site)
+          ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
+        const x = Math.round(p.x + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
         const left = ox + x * scale, bottom = oy + y * groundY;
         const pin = local.pin;
         pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
         if (pin.hidden) continue;
         foreground(y);
         const sprite = characterSprite({
-          appearance: appearanceFromSeed(p.seed, local.look), dir: p.dir,
-          pose: p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand',
+          appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: stop?.held,
+          pose: stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
           frame: Math.floor(clock * (p.walk ? 9 : 2)),
         });
         c.save();
@@ -1760,11 +1857,7 @@ export function cityMap(
         c.fillRect(-3, -33, 7, 3);
         c.fillRect(-1, -35, 3, 7);
         c.restore();
-        const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
-        pin.style.width = w + 'px';
-        pin.style.height = h + 'px';
-        pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
-        if (scale >= 1.4) caption(local.pin.title, x, y - 6, true);
+        positionPin(pin, x, y);
         continue;
       }
       if (
@@ -2124,6 +2217,7 @@ export function cityMap(
       c.restore();
       return;
     }
+    paintHosts(Infinity);
     foreground(Infinity);
     if (!classic) dispatch(c, clock, true, incident);
     if (!classic) cityEffects(c, clock, quiet.checked);
@@ -2209,7 +2303,7 @@ export function cityMap(
       )
         outings.append(new Option(name, 'visit/' + site));
     },
-    visitAt,
+    visitAt, localGuests, resort: () => ({ clock, guests: regular.extras }),
     councilAt: () => council && { speakers: council.speakers, elapsed: clock - council.start },
     occupants(site: string) {
       const ids = new Set<string>();

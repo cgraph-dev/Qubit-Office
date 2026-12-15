@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=24&seed=2&hora=13');
     const pins = p.locator('.town-resident');
     await pins.first().waitFor({ state: 'attached' });
-    assert.equal(await pins.count(), 12);
+    assert.equal(await pins.count(), 84);
     const pin = p.locator('.town-resident:visible').first();
     const box = await pin.boundingBox();
     await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);

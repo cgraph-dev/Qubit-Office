@@ -1,3 +1,5 @@
+import { aquatics } from './aquatics';
+import { recruit } from './recruit';
 import { visitorHits } from './visitorHits';
 import type { AgentInfo } from '../../../../shared/types';
 import { session as visitorSession } from './desks';
@@ -98,12 +100,16 @@ function openHarbor(ctx: UiContext) {
   function showAgent(a?: AgentInfo) {
     displayedSession = a && visitorSession(a);
     open.hidden = !a;
-    const label = a ? tr('Abrir agente') + ' · ' + a.name : tr('Abrir agente');
+    const action = a?.id.startsWith('resident/') ? tr('Visitante') : tr('Abrir agente');
+    if (open.textContent !== action) open.textContent = action;
+    const label = a ? action + ' · ' + a.name : tr('Abrir agente');
     if (open.getAttribute('aria-label') !== label) open.setAttribute('aria-label', label);
   }
   function inspectSession(token: string) {
-    const guest = present().find(a => visitorSession(a) === token);
+    const guest = present().find(a => visitorSession(a) === token) ??
+      (!local.hidden && ['pool','beach'].includes(venue) ? resort().guests.get(venue)?.find(a => visitorSession(a) === token) : undefined);
     if (!dialog.open || !guest || (local.hidden && work.selectedVisitor() !== guest.id)) return;
+    if (guest.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
     dialog.close();
     ctx.select({ type: 'agent', id: guest.id }, { focus: true });
   }
@@ -122,7 +128,8 @@ function openHarbor(ctx: UiContext) {
     timer = 0;
   function present() {
     if (ctx.store.replaying || (!ctx.store.mock && ctx.store.connection !== 'open')) return [];
-    return visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
+    const staff = visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
+    return staff.length || local.hidden ? staff : localGuests(venue);
   }
   const catalog = repertoire();
   let venue = '',
@@ -304,6 +311,14 @@ function openHarbor(ctx: UiContext) {
         mark,
         vault ? arenaTime(duration - phase.elapsed) : undefined,
       );
+      if (venue === 'pool' || venue === 'beach') {
+        const { guests, clock } = resort();
+        const cast = guests.get(venue) ?? [];
+        aquatics(canvas!, venue, clock, cast, (id,x,y) => {
+          const person = cast.find(a => a.id === id);
+          if (person) hits.mark(person,x,y-21);
+        }, speak);
+      }
       if (a && (venue === 'cave' || venue === 'dungeon'))
         battle.draw(canvas!, now, venue === 'cave', elapsed, a?.id);
       else battle.hide();
@@ -391,7 +406,7 @@ function openHarbor(ctx: UiContext) {
     back.focus({ preventScroll: true });
     update();
   }
-  let { map, buttons, dispose, occupants, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+  let { map, buttons, dispose, occupants, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
     dialog,
     visit,
     ctx,
@@ -534,7 +549,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+      ({ map, buttons, dispose, occupants, localGuests, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
         dialog,
         visit,
         ctx,

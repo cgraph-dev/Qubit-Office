@@ -29,7 +29,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 ## December 15 review
 
-**Session identity.** 34b8879 uses the original Office simulation on entry to all 24 workplaces. The room list follows present sessions, saved assignments and project overflow. Each venue consumes a filtered copy of the live roster. Occupancy and leisure are local to the viewing client. e0bdd69 removes synthetic pedestrians from the queues and replaces scripted dock workers with cargo carts. 0059465 lets both lifts serve departures, one arrival at a time on the pavement.
+**Session identity.** 34b8879 uses the original Office simulation on entry to all 24 workplaces. The room list follows present sessions, saved assignments and project overflow. Each venue consumes a filtered copy of the live roster. Occupancy and leisure are local to the viewing client. The earlier removal of the street cast was superseded by a separate local visitor layer. The 49 routed visitors and 35 regulars use gold markers. They never enter provider counts or work assignments. Hiring requires an explicit confirmation, an active Qubit supervisor and a matching new snapshot. 0059465 lets both lifts serve departures, one arrival at a time on the pavement.
 
 **What the checks cover.** Chromium opened 48 venues, including all 24 Office worlds, and counted 139 automatic activities. The renderer check sampled 13,483 paired frames and 26 handoffs. It also checked each routine with zero and one session at three times. The 60-session demo recalled one of two Tech guests without removing the other. The trailer park test created and retired a project room, kept a named room and checked the three permanent Tech floors. These are isolated browser fixtures.
 
@@ -37,7 +37,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 128 of 200 boxes checked and 72 open. The numbered requirements account for 73 of 132 checked. The other 55 of 68 are implementation and review notes. These rows overlap and vary in scope. The 64% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 129 of 200 boxes checked and 71 open. The numbered requirements account for 74 of 132 checked. The other 55 of 68 are implementation and review notes. These rows overlap and vary in scope. The 64.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -408,7 +408,9 @@ Each building opens straight into its own furnished space. Keep the shared agent
   - 6d32a00 · Server fault trace, studio storyboard, freight route board and marina manifest run locally. Real business execution remains on the business plan.
 - [ ] K14 Central station. Street entrances, escalators, ticket machines, gates, vending, musicians, graffiti, lit platforms and express/local tracks. Queue, board, ride and exit at a different district with the same agent.
 - [ ] K15 Downtown and nightlife. Tokyo-inspired side lanes, dense bakery and pizza signs, roof vents, cables, crossings, buses and loading bays. Neon alley, arcade, 18+ Striptease venue and night patrols. Script fictional conflict, bystander intervention and harassment prevention as optional training with skip and debrief.
-- [ ] K16 Park, courts and pool. Fountain, hedge garden, benches, lit basketball, football, beach volleyball, changing room and pool lanes. Reserve a court, dribble, pass, shoot, rebound and rotate partners.
+- [x] K16 Park, courts and pool. Fountain, hedge garden, benches, lit basketball, football, beach volleyball, changing room and pool lanes. Reserve a court, dribble, pass, shoot, rebound and rotate partners.
+  - The court roster rotates a third player each round when no Office match holds the reservation. Pool lanes have changing booths and ladders. The park pond has water jets and the pavilion has clipped hedges. Chromium showed paired court, pitch and beach visitors, the pool and park. The separate road relocation and pool expansion remain open.
+
 - [ ] K17 Farm and village. Gabled barns, cross-braced doors, hay loft, tractor shed, chicken coop, paddock, orchard, irrigation rows and striped produce stalls. Pick, crate, sell and return via a winding track to the coastal palms.
 - [ ] K18 Beach and wetlands. Scalloped surf, shallows, rocks, gulls, buoy, parasols, sandcastles, lifeguard chair, hut and boardwalk. Paddle, serve a ball and visit a waterfall via reeds, culverts and footbridges.
 - [x] K19 Zoo, woodland and campsite. Habitats, viewing paths, keeper rooms, aquarium, cabins, caravan, campfire and elevated treehouse. Follow feeding rounds and watch wildlife from the trail.

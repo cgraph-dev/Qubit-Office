@@ -1,0 +1,86 @@
+import { residents, regulars, residentLook } from '../../../../shared/residents';
+import type { AgentInfo } from '../../../../shared/types';
+import { activityDuration, hasBench, type Activity } from './activities';
+
+// Presentation only. Never submit the cast to the store, reservations or work APIs.
+export function localVisits() {
+  const cast = regulars.map(([name, site], i) => {
+    const id = 'resident/' + name;
+    const person: AgentInfo = {
+      id, name, ...residentLook(residents.length + i), kind: 'main', status: 'idle',
+      roomId: '', sessionId: '', account: '', role: '', recent: [], tasks: [],
+      startedAt: 0, lastEventAt: 0, statusSince: 0,
+      stats: { toolCalls: 0, tokensIn: 0, tokensOut: 0, subagents: 0 },
+    };
+    return { site, person };
+  });
+  const extras = new Map<string, AgentInfo[]>();
+  const visible = new Map<string, AgentInfo[]>();
+  const games = new Map<string, Activity>();
+  function sync(hired: Set<string | undefined>, replay: boolean) {
+    visible.clear();
+    extras.clear();
+    games.clear();
+    if (replay) return;
+    for (const {site, person} of cast) {
+      if (hired.has(person.name)) continue;
+      const target = ['Rhea','Alba','Max','Luna','Nova','Rio','Leo','Skye'].includes(person.name) ? extras : visible;
+      const group = target.get(site) ?? [];
+      group.push(person);
+      target.set(site, group);
+    }
+  }
+  function stage(site: string, clock: number, live?: Activity) {
+    const group = visible.get(site);
+    if (live || !group?.length) {
+      games.delete(site);
+      return live;
+    }
+
+    const duration = activityDuration(site);
+    const round = Math.floor(clock / duration);
+    const start = round * duration;
+    const turn = group.length > 2 ? round % group.length : 0;
+    const first = group[turn];
+    const second = group.length > 1 ? group[(turn+1) % group.length] : undefined;
+    const match = { id: first.id, partner: second?.id, start, joined: second && start,
+      bench: hasBench(site) ? round % 2 : undefined };
+    games.set(site, match);
+    return match;
+  }
+  return { cast, sync, stage, games, visible, extras };
+}
+
+// Dock hands walk alongside the same two moving carts drawn on the piers.
+export function dockCart(lane: number, clock: number) {
+  const phase = (clock + (lane === 72 ? 189 : 231)) % 14;
+  const fraction = Math.max(0, Math.min(1, (phase - 1) / 5, (13 - phase) / 5));
+  return { y: 734 + fraction * 72, loaded: phase < 7, moving: fraction > 0 && fraction < 1 };
+}
+
+export function streetShift(site: string, slot: number, clock: number, paired: boolean) {
+  if (site === 'port' && slot > 0) {
+    const lane = slot === 1 ? 72 : 240;
+    const cart = dockCart(lane, clock);
+    return {
+      x: (lane - 148) * 2 + (slot === 1 ? 15 : -15), y: (cart.y - 760) * 2,
+      dir: cart.loaded ? 'down' as const : 'up' as const,
+      pose: cart.moving ? 'walk' as const : 'use' as const,
+      held: cart.moving ? 'none' as const : 'box' as const,
+    };
+  }
+  if (site !== 'vice' && site !== 'redstreet') return;
+  const phase = (clock + (site === 'vice' ? 0 : 6)) % 14;
+  const approach = Math.min(1, phase / 4, (14 - phase) / 4);
+  const x = site === 'vice' ? -38 : -48;
+  const y = site === 'vice' ? -18 : -3;
+  const speaking = paired && approach === 1;
+  if (!slot) return {
+    x: x - 10, y, dir: 'right' as const, pose: speaking ? 'talk' as const : 'read' as const, held: 'papers' as const,
+  };
+  return {
+    x: x + 12 + 56 * (1 - approach), y, dir: phase > 10 ? 'right' as const : 'left' as const,
+    pose: approach < 1 ? 'walk' as const : speaking && phase < 7 ? 'talk' as const : 'read' as const,
+    held: phase > 7 ? 'papers' as const : 'none' as const,
+  };
+}

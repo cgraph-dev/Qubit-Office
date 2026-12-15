@@ -1,7 +1,9 @@
 # Changelog
 
 ## Não lançado
-- Doze visitantes percorrem a cidade. Escolha um supervisor local e confirme para contratar um agente Qubit permanente e abrir seu perfil.
+- Novos banhistas, resgate na piscina, intervenção contra assédio, rodízio nas quadras e detalhes nos quatro recintos do zoológico.
+- Outros 35 visitantes participam de esportes e passeios locais. Agentes do escritório têm prioridade e os visitantes não contam como sessões.
+- 49 visitantes percorrem a cidade, um por destino em ambos os mapas. Escolha um supervisor local e confirme para contratar um agente Qubit permanente e abrir seu perfil.
 - Ao iniciar trabalho, trocar de sessão ou entrar em replay, o visitante libera o lugar mesmo com a aba em segundo plano.
 - A câmera da cidade encontra o agente escolhido na barra lateral e respeita a opção Seguir. Arraste o mapa para soltar a câmera.
 - Clique no visitante durante uma atividade para abrir o perfil da sessão. O toque é cancelado se a pessoa sair ou mudar durante o gesto.

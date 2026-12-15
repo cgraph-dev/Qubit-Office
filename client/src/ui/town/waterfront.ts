@@ -1,3 +1,4 @@
+import { dockCart } from './localVisits';
 import { dispatchAt } from './dispatch';
 import { crossing } from './yacht';
 import { cityHeight } from './geography';
@@ -216,13 +217,9 @@ function quayLife(c: C, t: number) {
     r(x - 11, 703 + length, 22, 1.5, '#26304a');
     r(x - 3, 703 + length, 6, 1, sun);
   }
-  for (const [lane, seed] of [
-    [72, 189],
-    [240, 231],
-  ]) {
-    const cycle = (t + seed) % 14;
-    const f = Math.max(0, Math.min(1, (cycle - 1) / 5, (13 - cycle) / 5));
-    cart(lane, 734 + f * 72, cycle < 7);
+  for (const lane of [72, 240]) {
+    const route = dockCart(lane, t);
+    cart(lane, route.y, route.loaded);
   }
   for (const [x, d] of [
     [14, 1],

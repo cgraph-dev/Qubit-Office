@@ -141,8 +141,8 @@ function shouting(c: C, x: number, y: number, t: number) {
 export function beachAction(c: C, action: BeachAction, t: number, elapsed: number, size?: readonly [number, number]) {
   if (action === 'juice' && elapsed >= 1.8) drink(c, 302, 54 + Math.round(21 * Math.min(1, elapsed - 1.8)));
   if (action !== 'incident') return;
-  const { box: r } = tools(c);
-  if (!size) {
+  const { box: r, oval } = tools(c);
+  {
     // Cutaway to the prison overlooking the beach. The red call marks
     // represent the unwanted chanting without repeating it in text or audio.
     r(9, 6, 90, 50, ink);
@@ -151,6 +151,13 @@ export function beachAction(c: C, action: BeachAction, t: number, elapsed: numbe
     for (const x of [19, 58]) {
       r(x, 14, 30, 32, ink);
       r(x + 2, 16, 26, 27, '#464866');
+      const bob = Math.round(Math.sin(t * 5 + x));
+      oval(x+14,29+bob,8,9,'#c78159');
+      oval(x+14,23+bob,8,4,ink);
+      r(x+9,27+bob,3,2,ink);
+      r(x+17,27+bob,3,2,ink);
+      oval(x+15,33+bob,3,2+bob,ink);
+      r(x+6,37,18,6,'#eb753b');
       for (let i = 3; i < 30; i += 8) r(x + i, 14, 2, 31, ink);
       r(x - 1, 45, 33, 3, cream);
       shouting(c, x + 21, 31, t);

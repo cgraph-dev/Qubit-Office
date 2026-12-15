@@ -636,6 +636,22 @@ export function outdoorsScene(
     r(0, 0, 384, 224, '#deccad');
     for (let i = 0; i < 16; i++) r(i * 24, 0, 1, 224, '#b29b8d');
     for (const x of [46, 125, 236, 319]) prop('parasol', x, 43);
+    // Twin changing booths on the dry side of the coping.
+    r(161,7,62,40,ink);
+    for(const x of [164,193]) {
+      r(x,10,27,34,'#608c9b');
+      r(x+2,12,23,32,'#214960');
+      for(let j=0;j<5;j++) r(x+3+4*j,13,4,29,j%2?'#428a95':'#62bbba');
+      r(x+8,15,11,8,cream);
+      r(x+13,17,2,4,ink);
+      r(x+10,18,8,1,ink);
+      r(x+18,29,3,2,'#ffd965');
+    }
+    for(let i=0;i<10;i++) r(157+i*7,4,7,7,i%2?cream:'#e26b59');
+    for(const x of [49,331]) {
+      for(const d of [-6,6]) r(x+d,46,3,34,ink);
+      for(let j=0;j<4;j++) r(x-5,53+j*7,12,3,cream);
+    }
     c.restore();
     r(22, 51, 340, 154, ink);
     r(24, 53, 336, 150, cream);

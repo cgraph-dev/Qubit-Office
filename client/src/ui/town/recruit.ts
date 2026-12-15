@@ -23,7 +23,8 @@ export function recruit(ctx: UiContext, city: HTMLDialogElement, name: string) {
   const dialog = h('dialog', { class: 'ui-dialog town-recruit', attrs: { 'aria-label': title } },
     h('header', { class: 'ui-dialog__head' }, h('h2', { text: title }), close),
     h('div', { class: 'ui-dialog__body' },
-      h('p', { text: tr('Cria um agente permanente. Nenhuma tarefa começa até você pedir.') }),
+      h('p', { text: tr('Cria um agente permanente.') }),
+      h('p', { text: tr('O supervisor avalia as tarefas deste agente e pode aprovar o trabalho ou pedir correções. A contratação não inicia uma tarefa.') }),
       select, hire, status));
   city.append(dialog);
   dialog.onkeydown = e => e.stopPropagation();

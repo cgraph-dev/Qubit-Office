@@ -1,4 +1,4 @@
-import { residents, residentLook } from '../../shared/residents';
+import { recruits, residentLook } from '../../shared/residents';
 import { maskSecrets } from '../../shared/activity';
 import type { Activity, AgentInfo, RoomInfo, SourceInfo, TerminalInit } from '../../shared/types';
 import type { Office } from '../model/office';
@@ -220,7 +220,7 @@ export class QubitSource implements AgentSource {
         canMessage: agent.status !== 'offline',
       }));
       for (const agent of agents) {
-        const index = residents.findIndex(([name]) => agent.cityResident === name);
+        const index = recruits.findIndex(([name]) => agent.cityResident === name);
         if (index >= 0 && !agent.custom) Object.assign(agent, residentLook(index));
       }
       const chats = (roster.sessions ?? []).filter((row) => /^[a-zA-Z0-9._:-]{1,80}$/.test(row.id));
