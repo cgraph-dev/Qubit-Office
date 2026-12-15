@@ -1,3 +1,4 @@
+import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. Only the moving lanterns need another pass at street level.
 type C = CanvasRenderingContext2D;
@@ -35,6 +36,10 @@ export function timberStation(c: C) {
   for (const x of [6, 73]) {
     for (let i = 0; i < 5; i++) bar(x + 3 + i * 3.6, 51, 0.9, 37, '#573440');
     for (const y of [62, 78, 87]) bar(x, y, 21, 1, '#573440');
+    // Keep an opening between the canopy and the lower ticket ledge.
+    bar(x + 2, 62, 16, 17, '#352730');
+    cutPane(c, x + 3, 63, 14, 14, true);
+    bar(x + 1, 78, 18, 1, '#f2c07f');
     for (let i = 0; i < 4; i++) {
       bar(x + i * 5 + 1, 49, 4.6, 10 + (i % 2), '#203556');
       bar(x + i * 5 + 1, 56, 4.5, 0.7, '#ebdec1');

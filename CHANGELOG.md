@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A bilheteria da estação voltou a mostrar visitantes entre as vigas de madeira. Os bancos e o mapa mantêm a navegação por teclado.
 - Os bancos da cidade mostram o foco e aceitam as setas para escolher outro banco e Enter para sentar.
 - Os rastros de seleção acompanham a linha do botão e somem ao fechar o menu ou reduzir o movimento.
 - Os avisos da vida noturna incluem um exercício opcional sobre intervenção e privacidade, com retorno imediato.

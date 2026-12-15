@@ -79,10 +79,10 @@ window.inspectFacades=(night,save)=>{
   try {
     const p = await b.newPage();
     await p.evaluate(renderer);
-    for (const light of ['day', 'night']) {
+    for (const light of ['day', 'dusk', 'night']) {
       const { count, failures, sheet } = await p.evaluate(
         ([night, save]) => window.inspectFacades(night, save),
-        [Number(light === 'night'), !!process.env.CITY_SHEET],
+        [light === 'dusk' ? .5 : Number(light === 'night'), !!process.env.CITY_SHEET],
       );
       if (sheet)
         writeFileSync(
