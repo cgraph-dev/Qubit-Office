@@ -162,52 +162,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
           c.fillRect(u - radius, v - radius, radius * 2, radius * 2);
         }
       }
-      if (id === 'police') {
-        c.save();
-        c.translate(w * 0.04, -h * 1.6);
-        c.scale(w / 112, h / 73);
-        // Keep the fuselage and rotor on a single pivot, above the landing pad.
-        const lift = (1 - Math.cos(t * 0.65)) * 4;
-        c.fillStyle = '#141a3190';
-        c.beginPath();
-        c.ellipse(0, 1, 26 - lift, 4, 0, 0, Math.PI * 2);
-        c.fill();
-        c.translate(0, -lift);
-        const bar = (x: number, y: number, u: number, v: number, tone: string) => {
-          c.fillStyle = tone;
-          c.fillRect(x, y, u, v);
-        };
-        const hull = '#20243c';
-        bar(-15, -2, 31, 2, hull);
-        for (const x of [-10, 10]) bar(x, -6, 2, 5, hull);
-        bar(-39, -17, 30, 5, hull);
-        bar(-38, -16, 26, 2, '#6094c6');
-        bar(-40, -22, 5, 12, hull);
-        bar(-14, -18, 33, 14, hull);
-        bar(19, -15, 4, 9, hull);
-        bar(-12, -17, 29, 11, '#385e96');
-        bar(-12, -10, 32, 3, '#e6ebe7');
-        bar(5, -16, 11, 7, '#7fc5e1');
-        bar(16, -14, 4, 5, '#5593b9');
-        bar(6, -16, 8, 2, '#d7faff');
-        bar(-8, -14, 6, 6, '#ffc251');
-        bar(-1, -23, 3, 6, hull);
-        for (const [x, y, length, speed] of [
-          [0, -23, 32, 9],
-          [-38, -15, 6, 14],
-        ]) {
-          c.save();
-          c.translate(x, y);
-          c.scale(1, x === 0 ? 0.17 : 1);
-          c.rotate(t * speed);
-          bar(-length, -1.2, length * 2, 2.4, hull);
-          for (const side of [-1, 1]) bar(side * (length - 2) - 1, -1.2, 2, 2.4, '#ffcb73');
-          c.restore();
-        }
-        bar(-2, -24, 5, 2, hull);
-        bar(-40, -23, 3, 2, Math.sin(t * 5) > 0 ? '#ff5448' : '#fff3cf');
-        c.restore();
-      }
       if (id === 'fire' || id === 'hospital') {
         for (const d of [-1, 1]) {
           c.fillStyle = Math.sin(t * 5) * d > 0 ? '#fff6db' : '#f85243';

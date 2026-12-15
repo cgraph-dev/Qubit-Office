@@ -38,6 +38,7 @@ import { iconButton } from '../dom';
 import { arrivalSlots, exitAvailable, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from './projection';
+import { policePatrol } from './policeFlight';
 import { rescue } from './rescue';
 import { birdSeat, birdSeats, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
@@ -2268,6 +2269,7 @@ export function cityMap(
     if (!classic) dispatch(c, clock, true, incident);
     if (!classic) cityEffects(c, clock, quiet.checked);
     sky(c, clock, lots.airport, width);
+    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     weather(c, climate.value, clock, quiet.checked);
