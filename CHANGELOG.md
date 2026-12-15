@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: agentes do Qubit continuam ocupados durante chamadas de ferramentas, reuniões e gravações de memória.
 - Cidade: o visitante entra nos escritórios com o visual da rua e pode andar com um clique, setas ou WASD. Shift acelera.
 - Cidade: uma trilha entre plantações liga os dois lados da vila ao norte.
 - Cidade: cada local tem uma função e acesso a uma mesa de trabalho. Parques, praias e quadras usam salas de apoio nos prédios da cidade.

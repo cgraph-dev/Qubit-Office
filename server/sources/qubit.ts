@@ -7,7 +7,21 @@ import { requestQubitSocket, type QubitConnection } from './qubit-discovery';
 
 const OFFICE_STATES = new Set(['working', 'waiting', 'idle', 'shell', 'done', 'offline']);
 
+// The tower also reports the animation of the last live provider event.
+// A tool call or a trip to a meeting is still work, never a leisure break.
+export function officeStatus(state?: string): AgentInfo['status'] {
+  if (state && OFFICE_STATES.has(state)) return state as AgentInfo['status'];
+  switch (state) {
+    case 'walking': case 'carrying': case 'glow': case 'meeting': case 'settling':
+      return 'working';
+    case 'paused': case 'blocked': case 'stopped': case 'walking_to_manager':
+      return 'waiting';
+    default: return 'idle';
+  }
+}
+
 type ChatSession = {
+  status?: string;
   id: string;
   source: string;
   model?: string;
@@ -215,7 +229,7 @@ export class QubitSource implements AgentSource {
         roomId: prefix + agent.roomId,
         account: accountId,
         provider: this.provider,
-        status: OFFICE_STATES.has(agent.status) ? agent.status : 'idle' as const,
+        status: officeStatus(agent.status),
         activity: undefined,
         canMessage: agent.status !== 'offline',
       }));
@@ -232,7 +246,7 @@ export class QubitSource implements AgentSource {
             id: prefix + 'chat:' + chat.id, sessionId: chat.id, roomId,
             provider: 'qubit', qubitSession: true, account: accountId,
             kind: 'main', name: `Qubit chat · ${chat.id.slice(-8)}`, role: 'Chat session',
-            model: chat.model, look: 'm', status: 'idle', recent: [], tasks: [],
+            model: chat.model, look: 'm', status: officeStatus(chat.status), recent: [], tasks: [],
             startedAt: chat.started_at * 1000, lastEventAt: chat.last_active * 1000,
             statusSince: chat.last_active * 1000, seed: chat.id.length,
             stats: { toolCalls: chat.tool_call_count, tokensIn: chat.input_tokens, tokensOut: chat.output_tokens, subagents: 0 },
