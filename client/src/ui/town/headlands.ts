@@ -1,3 +1,4 @@
+import { fairground } from './greenway';
 import { residentialPlot } from './residential';
 import { bed, turf, wind } from './horticulture';
 import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
@@ -108,7 +109,7 @@ export function headlands() {
   // The park continues across the avenue. Raised borders sit in the gaps
   // between the walking loop and the seats, leaving their fronts open.
   const borders = [
-    [216, -35, 28], [266, -39, 38], [302, -43, 36], [348, -42, 44],
+    [216, -35, 28], [302, -43, 36], [348, -42, 44],
     [396, -60, 38], [236, -8, 48], [292, -12, 42], [344, -12, 42], [398, -14, 48],
   ];
   for (const [x, y, w] of borders) {
@@ -177,7 +178,7 @@ export function headlands() {
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
-      if (residentialPlot(a, b)) continue;
+      if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       forest.push({ x: a, y: b, k, ax: s.ax, ay: s.ay, canvas });
     }
   }
@@ -220,6 +221,7 @@ export function headlands() {
 }
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
+  fairground(c, t);
   c.fillStyle = '#c0f9f8';
   for (let i = 0; i < 14; i++) {
     const y = (i * 17 + t * 7) % 29;

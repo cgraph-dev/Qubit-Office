@@ -308,6 +308,19 @@ export function cityMap(
     });
     grove.onclick = () => enter('cemetery', tr('Cemitério'));
     world.append(grove);
+    for (const [x, y, w, h] of [[257,-85,48,51], [356,-74,29,36]]) {
+      const ride = document.createElement('button');
+      ride.type = 'button';
+      ride.tabIndex = -1;
+      ride.dataset.ride = 'park';
+      ride.setAttribute('aria-label', tr('Parque'));
+      Object.assign(ride.style, {
+        left: x * 200 / width + '%', top: y * 200 / height + '%',
+        width: w * 200 / width + '%', height: h * 200 / height + '%',
+      });
+      ride.onclick = () => enter('park', tr('Parque'));
+      world.append(ride);
+    }
     // Each address opens its own district. Avoid repeating district labels and
     // tab stops, since both destinations already have keyboard-accessible gates.
     for (const { x, y, width: span, district } of residences) {

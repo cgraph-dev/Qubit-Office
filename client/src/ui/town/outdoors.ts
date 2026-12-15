@@ -576,6 +576,9 @@ export function outdoorsScene(
     beachLife(c);
     const receiver = soloSide === 1 ? a : partner;
     if (a && elapsed >= 6 && Number.isFinite(elapsed)) {
+      // Beach visitors leave for the bar or the water. Substitutes finish
+      // the set without inheriting their identities or recruitment targets.
+      volleyball(c, elapsed, size?.[1] ?? 1, actor);
       if (receiver) {
         // The second player gets a separate stool and walks around the net
         // to watch from shore. Keep this route independent of the swimmer.
@@ -615,7 +618,7 @@ export function outdoorsScene(
       if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size);
       return;
     }
-    const rallyAge = Number.isFinite(elapsed) ? Math.max(0, elapsed) : t % 6;
+    const rallyAge = Number.isFinite(elapsed) ? Math.max(0, elapsed) : t % 30;
     if (partner && a) {
       const turn = speaker(rallyAge);
       if (turn) say?.(turn, turn < 0 ? 99 : 141, turn < 0 ? 138 : 49);

@@ -69,7 +69,7 @@ export function promenadeGround(c: C) {
 }
 
 export function parkLife(c: C, t: number) {
-  fairground(c, t);
+
   const { box, oval } = tools(c);
   // Keep the jets west of the bridge and leave the duck run clear.
   oval(58,94,15,5,'#216880');
@@ -115,11 +115,18 @@ export function parkLife(c: C, t: number) {
 }
 
 // Cabins hang vertically from pivots on the rotating rim.
-function fairground(c: C, t: number) {
+// Full-height rides live on the upper promenade, outside the compressed
+// pond canvas. Bases face the southern footpath, leaving its lane clear.
+export function fairground(c: C, t: number) {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   c.save();
-  c.translate(226, 85);
+  c.translate(281, -62);
+  for (const x of [-23, 21]) {
+    box(x, 12, 2, 17, ink);
+    box(x + 1, 13, 6, 4, '#fa594b');
+    box(x + 1, 13, 6, 1, cream);
+  }
   oval(0, 27, 21, 4, '#24334d66');
   for (const [width, color] of [[5, ink], [3, '#e45949'], [1, cream]] as const)
     stroke('M-14 27L0 0L14 27', width, color);
@@ -151,6 +158,8 @@ function fairground(c: C, t: number) {
   oval(0, 0, 2, 2, '#c84442');
   c.restore();
 
+  c.save();
+  c.translate(26, -151);
   // Two swings share a timber frame. Shorten the projected chains at the apex.
   for (const x of [332, 355]) {
     box(x, 78, 3, 35, ink);
@@ -166,6 +175,7 @@ function fairground(c: C, t: number) {
     box(x - 4, y, 9, 3, ink);
     box(x - 4, y, 9, 2, brass);
   }
+  c.restore();
 }
 
 export function parkRunners(c: C, t: number, size?: readonly [number, number]) {

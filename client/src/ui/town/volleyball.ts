@@ -7,14 +7,22 @@ import type { AgentInfo } from '../../../../shared/types';
 const lanes = [[99,138], [141,49], [65,58], [157,127]];
 const touches = [0, 1, 2, 3, 0, 2];
 
-export function volleyAt(seconds: number, size: number) {
+// Five rallies per beach shift. A long return gives the far side the point.
+export function setAt(age: number) {
+  const turn = Math.floor(age / 6) % 5;
+  const elapsed = age % 6;
+  const total = turn + Number(elapsed >= 5);
+  return { elapsed, long: turn % 2 === 1, score: [Math.ceil(total / 2), Math.floor(total / 2)] };
+}
+
+export function volleyAt(seconds: number, size: number, long = false) {
   const leg = Math.min(4, Math.floor(seconds));
   const u = Math.min(1, seconds - leg);
   function contact(i: number) {
     const slot = touches[i];
     const [x,y] = lanes[slot];
     const height = Math.min(35, size * 19);
-    return i === 5 ? [48, 69] : [x + (slot === 0 || slot === 2 ? 5 : -5), y - height - 5];
+    return i === 5 ? (long ? [29, 49] : [48, 69]) : [x + (slot === 0 || slot === 2 ? 5 : -5), y - height - 5];
   }
   const [x0, y0] = contact(leg);
   const [x1, y1] = contact(leg + 1);
@@ -25,12 +33,12 @@ export function volleyAt(seconds: number, size: number) {
 }
 
 export function volleyball(
-  c: CanvasRenderingContext2D, elapsed: number, height: number,
+  c: CanvasRenderingContext2D, age: number, height: number,
   actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number) => void,
   near?: AgentInfo, far?: AgentInfo,
 ) {
-  if (!near && !far) return;
-  const {x, y, x0, y0, leg, u} = volleyAt(elapsed, height);
+  const { elapsed, long, score } = setAt(age);
+  const {x, y, x0, y0, leg, u} = volleyAt(elapsed, height, long);
   const scored = elapsed >= 5;
   for (const slot of [1, 2, 3, 0]) {
     const [px, py] = lanes[slot];
@@ -39,15 +47,15 @@ export function volleyball(
     const move = Math.sin(Math.PI * u);
     const contact = touches[leg] === slot ? 1 - u : touches[leg + 1] === slot && leg < 4 ? u : 0;
     const lift = 5 * Math.max(0, (contact - .72) / .28);
-    const pose = scored ? front ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
+    const pose = scored ? front !== long ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
     actor(px + (x - px) * move * .18, py - lift, pose, front ? 'up' : 'down', guest ?? 9100 + slot);
   }
-  scoreBoard(c, 111, 16, [Number(scored), 0], .9);
+  scoreBoard(c, 41, 16, score, .9);
   if (scored) {
     impact(c, x, y, elapsed - 5, .82);
   } else {
     impact(c, x0, y0, u, .42);
-    const prev = volleyAt(Math.max(leg, elapsed - .16), height);
+    const prev = volleyAt(Math.max(leg, elapsed - .16), height, long);
     streak(c, x, y, x - prev.x, y - prev.y, 4, leg === 1 || leg === 2 ? 1 : 0);
   }
   c.save();

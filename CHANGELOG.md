@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Reservas mantêm a partida de vôlei durante os mergulhos. A roda-gigante e os balanços ficam na extensão norte do parque.
 - O Clube Neon mantém o endereço do beco e recebe visitantes na pista iluminada.
 - Partidas com placar e arquibancadas, passeio de moto aquática, iate maior, animais na fazenda, jardim das lanternas e brinquedos no parque.
 - Chalés, carros e ônibus maiores, grafite nas portas de aço e desfile no pátio da base.

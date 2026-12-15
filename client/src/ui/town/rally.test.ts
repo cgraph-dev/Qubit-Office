@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { rallyAt } from './rally';
-import { volleyAt } from './volleyball';
+import { setAt, volleyAt } from './volleyball';
 
 it('awards each wide return once, alternating service across a seven-point game', () => {
   expect(rallyAt(4399).score).toEqual([0, 0]);
@@ -22,4 +22,13 @@ it('keeps the volleyball in view and continuous through each contact', () => {
     }
     expect(last).toMatchObject({ x: 48, y: 69 });
   }
+});
+
+it('continues the set after visitors go swimming and credits out balls to the far side', () => {
+  expect(setAt(5).score).toEqual([1, 0]);
+  expect(setAt(6).score).toEqual([1, 0]);
+  expect(setAt(11).score).toEqual([1, 1]);
+  expect(volleyAt(5, 1, setAt(11).long).x).toBeLessThan(44);
+  expect(setAt(29).score).toEqual([3, 2]);
+  expect(setAt(30)).toEqual(setAt(0));
 });
