@@ -699,11 +699,17 @@ function estate(c: C) {
   box(171, 69, 4, 7, marble);
   box(169, 68, 8, 2, gold);
   box(36, 55, 160, 7, '#25153442');
+  for (const x of [18, 206]) {
+    shape('#63404552', x - 5, 58, x + 1, 52, x + 14, 58, x + 4, 61);
+    panel(x - 7, 54, 14, 6, '#377045');
+    box(x - 5, 54, 9, 2, '#98c558');
+    for (let i = 0; i < 3; i++) box(x - 5 + i * 4, 56 - (i % 2), 2, 2, '#ff997e');
+  }
   // Twin galleries, shaded windows and copper-green hipped roofs.
   for (const x of [33, 137]) {
     panel(x, 27, 54, 32, '#d79865');
     roof(x - 4, 4, 62, 22, '#247071');
-    for (const u of [x + 6, x + 35]) {
+    for (const u of [x + 6, x + 32]) {
       panel(u, 12, 13, 11, marble);
       glass(u + 2, 13, 9, 8, true);
       shape(ink, u - 2, 14, u + 6, 6, u + 15, 14);
@@ -735,11 +741,28 @@ function estate(c: C) {
       }
     }
   }
-  roof(74, 1, 76, 17, '#296760');
+  // The pediment stands proud of both wings. Leave the dormers clear.
+  shape(ink, 77, 23, 77, 18, 112, 0, 147, 18, 147, 23);
+  shape('#518b84', 79, 21, 79, 19, 112, 2, 145, 19, 145, 21);
   panel(81, 22, 62, 46, '#bb8058');
-  for (let i = 0; i < 4; i++) glass(84 + i * 14, 28, 14, 27, i === 1 || i === 2);
+  for (const x of [85, 125]) glass(x, 29, 14, 30);
+  // Fanlight over the double doors.
+  for (const [radius, color] of [[13, ink], [12, gold], [11, blue], [10, '#ffa948']] as const) {
+    c.beginPath();
+    c.arc(112, 40, radius, Math.PI, 2 * Math.PI);
+    c.fillStyle = color;
+    c.fill();
+  }
+  for (let i = 1; i < 6; i++) {
+    const theta = i * Math.PI / 6;
+    const u = 112 + Math.cos(theta) * 11, v = 40 - Math.sin(theta) * 11;
+    shape(blue, 111, 40, u - 0.5, v, u + 0.5, v, 113, 40);
+  }
+  panel(109, 37, 6, 4, ivory, blue);
   entry(112, 67, '#8a5336');
   panel(80, 20, 64, 6, gold);
+  box(81, 23, 62, 2, blue);
+  for (let i = 0; i < 15; i++) box(83 + i * 4, 23, 2, 2, marble);
   shape(ink, 77, 22, 112, 1, 147, 22);
   shape(marble, 81, 21, 112, 3, 143, 21);
   shape('#976047', 89, 19, 112, 6, 135, 19);
@@ -752,6 +775,12 @@ function estate(c: C) {
   for (let i = 0; i < 4; i++) {
     box(80 - i * 2, 68 + i * 2, 64 + i * 4, 2, '#94745e');
     box(80 - i * 2, 68 + i * 2, 64 + i * 4, 1, marble);
+  }
+  for (const x of [91, 133]) {
+    panel(x - 3, 42, 6, 9, gold, blue);
+    box(x - 1, 43, 2, 6, ivory);
+    shape(blue, x - 4, 42, x, 38, x + 4, 42);
+    box(x - 1, 51, 2, 2, blue);
   }
   // The garden path crosses behind the front rail, clear of the urns.
   for (let x = 86; x < 142; x += 4) {
@@ -778,6 +807,14 @@ function estate(c: C) {
   panel(99, 76, 26, 30, '#be8860', '#855947');
   box(101, 77, 22, 28, '#edc28a');
   for (const y of [81, 87, 93, 99]) box(101, y, 22, 1, '#c79660');
+  box(104, 67, 16, 36, '#922951');
+  box(107, 67, 10, 36, '#c23a57');
+  for (const x of [105, 118]) box(x, 67, 1, 36, gold);
+  for (let y = 69; y < 76; y += 2) box(104, y, 16, 1, '#5e193c80');
+  for (const y of [81, 90, 99]) {
+    shape(gold, 109, y, 112, y - 3, 115, y, 112, y + 3);
+    box(111, y - 1, 2, 2, '#922951');
+  }
   for (const x of [18, 206]) {
     const d = x === 18 ? 1 : -1;
     shape('#583535', x - 3, 58, x + d * 4 - 2, 25, x + d * 4 + 2, 25, x + 3, 58);
@@ -785,47 +822,60 @@ function estate(c: C) {
   }
 }
 
+const marketScale = 0.8;
+
 function alley(c: C) {
-  const { box, panel, shape, roof, vent, glass, entry, crate } = brushes(c);
+  const { box, panel, shape, roof, glass, entry, crate } = brushes(c);
   const gold = '#ffbe56';
   panel(4, 26, 128, 62, '#a3684e');
   for (let j = 0; j < 14; j++)
     for (let i = 0; i < 13; i++)
       box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
   roof(1, 9, 134, 14, '#a95442');
-  vent(17, 10);
-  vent(97, 10);
+  for (const x of [22, 104]) {
+    panel(x - 9, 5, 18, 16, '#6f6277');
+    box(x - 8, 6, 16, 2, '#b8afbb');
+    panel(x - 6, 8, 12, 12, '#28263e');
+  }
   panel(119, 1, 6, 15, '#696a78');
   panel(117, 1, 10, 4, '#afb4bf');
   for (const x of [9, 28, 91, 110]) glass(x, 29, 15, 16, x === 28);
   for (let j = 0; j < 21; j++) box(8 + j * 6, 24, 3, 2, j % 2 ? '#267786' : ivory);
+  for (const x of [6, 88]) {
+    panel(x, 46, 42, 4, '#633758');
+    for (let j = 0; j < 5; j++) box(x + 2 + j * 8, 47, 5, 1, '#c06771');
+  }
   panel(4, 49, 128, 6, '#254056');
-  for (const x of [7, 87]) {
-    box(x + 1, 55, 43, 9, '#23183366');
-    for (let j = 0; j < 10; j++) {
-      const u = x + j * 4;
-      shape(j % 2 ? '#2a8080' : '#ffe6b4', u + 2, 50, u + 6, 50, u + 4, 58, u, 58);
-      box(u, 58, 4, 2, j % 2 ? '#12444a' : '#d69d64');
-    }
-  }
   panel(9, 56, 40, 29, '#253451');
-  for (const x of [13, 25, 37]) {
-    panel(x, 65, 8, 10, '#92518c');
-    box(x + 1, 66, 6, 2, gold);
+  for (const y of [65, 73]) {
+    for (let i = 0; i < 6; i++) {
+      const x = 12 + i * 6;
+      box(x + 1, y - 2, 2, 2, gold);
+      box(x, y, 4, 4, ['#32ceb9', '#ec618d', '#a470c5'][i % 3]);
+      box(x, y + 1, 3, 1, ivory);
+    }
+    box(11, y + 4, 36, 1, '#c0885d');
   }
-  for (let i = 0; i < 9; i++) box(12 + i * 4, 57, 1, 27, '#817285');
+  for (let i = 0; i < 5; i++) box(10 + i * 9, 61, 1, 17, '#928198');
   panel(8, 78, 42, 7, '#435567');
   entry(68, 88, '#524260');
-  panel(50, 27, 36, 28, '#181936', '#fc5596');
-  // Three-ball pawnbroker emblem, hung from bright brass branches.
-  box(67, 30, 2, 18, gold);
-  box(57, 34, 22, 2, gold);
-  for (const x of [58, 68, 78]) {
-    const y = x === 68 ? 46 : 41;
-    box(x - 1, 35, 2, y - 35, gold);
-    panel(x - 4, y - 3, 9, 7, '#e19635', gold);
-    box(x - 2, y - 2, 3, 2, ivory);
+  // The rooftop marquee continues down to a recessed, two-tone neon capsule.
+  panel(47, 7, 42, 18, '#653c59');
+  panel(51, 3, 34, 20, '#a95861');
+  panel(55, 1, 26, 6, '#d78064');
+  panel(50, 14, 36, 43, '#191735', '#fc5596');
+  panel(53, 17, 30, 36, '#30204a', '#793d72');
+  c.save();
+  c.translate(68, 34);
+  c.rotate(0.65);
+  for (const [y, color] of [[-13, '#ff477c'], [0, '#13d8be']] as const) {
+    box(-6, y < 0 ? -9 : 0, 12, 9, color);
+    box(-5, y < 0 ? -11 : 9, 10, 2, color);
+    box(-3, y < 0 ? -13 : 11, 6, 2, color);
+    box(-4, y + 3, 2, 7, ivory);
   }
+  box(-6, -1, 12, 2, ink);
+  c.restore();
   panel(87, 56, 39, 30, '#404052');
   for (let i = 0; i < 9; i++) box(88, 58 + i * 3, 37, 1, '#696277');
   shape(
@@ -855,6 +905,15 @@ function alley(c: C) {
   );
   shape('#ee4688', 96, 65, 101, 68, 110, 63, 105, 71, 116, 69, 100, 78, 103, 71);
   for (const x of [89, 92, 112]) box(x, 61 + (x % 6), 2, 2, ivory);
+  for (const x of [7, 87]) {
+    box(x + 1, 55, 43, 9, '#23183366');
+    for (let j = 0; j < 10; j++) {
+      const u = x + j * 4;
+      shape(j % 2 ? '#2a8080' : '#ffe6b4', u + 2, 50, u + 6, 50, u + 4, 58, u, 58);
+      box(u, 61, 4, 1, ink);
+      box(u, 58, 4, 3, j % 2 ? '#12444a' : '#d69d64');
+    }
+  }
   crate(107, 80);
   crate(120, 79);
   crate(117, 69);
@@ -917,21 +976,60 @@ function motion(c: C, id: string, t: number, night: number) {
       const u = 24 + ((i * 19 + t * 6) % 36);
       box(u, 71 + ((i * 7) % 15) + Math.sin(t * 2 + i), 5, 0.85, '#d9fff2bc');
     }
-    for (let i = 0; i < 18; i++) {
-      const f = (t * 1.1 + i / 18) % 1;
-      box(
-        173 + Math.cos(i * 4) * 10 * f,
-        74 + Math.sin(i * 4) * 4 * f - 10 * Math.sin(f * Math.PI),
-        1.2,
-        1.6,
-        '#d6ffff',
-      );
+    // A striped float drifts in the pool, well clear of the ladder.
+    const fx = 50 + Math.sin(t * 0.6) * 7, fy = 78 + Math.sin(t * 1.8);
+    box(fx - 5, fy + 2, 11, 3, '#16649488');
+    for (const side of [-1, 1]) {
+      box(fx - 4, fy + side * 3 - 1, 8, 2, ivory);
+      box(fx - 1, fy + side * 3 - 1, 3, 2, '#ff614b');
+      box(fx - 1 + side * 4, fy - 3, 2, 6, ivory);
+      box(fx - 1.5 + side * 4.5, fy - 2, 3, 4, '#ff614b');
+      // Thin streams and separate landing ripples at the fountain.
+      for (let i = 0; i < 12; i++) {
+        const f = (t * 1.35 + i / 12) % 1;
+        box(173 + side * f * 11, 68 + 9 * f - 11 * Math.sin(Math.PI * f), 1.4, 2, i % 3 ? '#9eefff' : ivory);
+      }
+      const ripple = (t * 2 + side * 0.2) % 1;
+      box(173 + side * 11 - ripple * 4, 78 + ripple, ripple * 8, 1, '#eaffffbb');
     }
+    for (const x of [91, 133]) lamp(c, x, 46, 13, night);
+    for (const x of [9, 91, 134, 216]) lamp(c, x, 86, 11, night * 0.8);
+    lamp(c, 173, 74, 18, night * 0.9, 'ice');
+    const glint = Math.max(0, Math.cos(t * 1.8)) ** 16;
+    box(112 - 5 * glint, 10, 10 * glint, 1, ivory);
+    box(111.5, 10 - 5 * glint, 1, 10 * glint, ivory);
   } else if (id === 'vice') {
-    const glow = Math.cos(t * 3) > 0.91 ? '#643a63' : '#ff699f';
-    box(6, 41, 43, 1, glow);
-    box(87, 41, 43, 1, glow);
-    for (let i = 0; i < 10; i++) box(53 + i * 3, 43, 2, 1, (i + Math.floor(t * 4)) % 3 ? '#ff8b67' : ivory);
+    c.save();
+    c.scale(1, marketScale);
+    for (const x of [22, 104]) {
+      c.save();
+      c.translate(x, 14);
+      c.rotate(t * (x === 22 ? 3 : 4));
+      for (let i = 0; i < 4; i++) {
+        box(-1, -5, 2, 4, '#adaebe');
+        c.rotate(Math.PI / 2);
+      }
+      box(-1, -1, 2, 2, ivory);
+      c.restore();
+    }
+    const beat = Math.floor(t * 5);
+    for (const x of [6, 88]) {
+      for (let j = 0; j < 7; j++) {
+        const u = x + j * 6 + 2;
+        const lit = (beat + j) % 3 === 0;
+        box(u, 59, 2, 2, lit ? ivory : '#fa6391');
+        if (lit) lamp(c, u + 1, 60, 7, night, 'rose');
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const lit = (beat + i) % 4 === 0;
+      box(53 + i * 4, 10, 2, 2, lit ? ivory : '#ff9961');
+      box(81 - i * 4, 54, 2, 2, lit ? ivory : '#ff9961');
+    }
+    const pulse = 0.23 + night * 0.42 + Math.sin(t * 3) * 0.13;
+    lamp(c, 72, 29, 17, pulse, 'rose');
+    lamp(c, 64, 39, 17, pulse, 'ice');
+    c.restore();
   } else if (id === 'airport') {
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
@@ -1102,7 +1200,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     g.scale(3, 3);
     if (id === 'base' || id === 'vice') {
       courtyard(g, id);
-      g.scale(1, id === 'base' ? 0.78 : 0.8);
+      g.scale(1, id === 'base' ? 0.78 : marketScale);
     }
     switch (id) {
       case 'island':
