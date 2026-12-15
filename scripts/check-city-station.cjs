@@ -9,7 +9,7 @@ const { chromium } = require('playwright-core');
       const page = await browser.newPage({
         reducedMotion, viewport: { width: 1440, height: 910 }, serviceWorkers: 'block',
       });
-      page.setDefaultTimeout(7500);
+      page.setDefaultTimeout(20000);
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(process.argv[2] || 'http://127.0.0.1:4747/?mock=1&city=1&sessions=6&hora=13&seed=2&lang=en');

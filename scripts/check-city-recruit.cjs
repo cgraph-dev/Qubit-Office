@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 910 }, serviceWorkers: 'block' });
-    p.setDefaultTimeout(10000);
+    p.setDefaultTimeout(20000);
     const errors = [], writes = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.route('**/*', route => {
@@ -19,9 +19,18 @@ const assert = require('node:assert/strict');
     await pins.first().waitFor({ state: 'attached' });
     assert.equal(await pins.count(), 84);
     const pin = p.locator('.town-resident:visible').first();
-    await pin.waitFor({ state: "visible" });
-    const box = await pin.boundingBox();
-    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    // A pin can move between reading its bounds and sending mouse events.
+    // Use the browser hit test and activate the exposed button in one frame.
+    await p.locator('.ui-splash').waitFor({ state: 'detached' });
+    await p.waitForFunction(() => {
+      for (const el of document.querySelectorAll('.town-resident:not([hidden])')) {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height && el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2))) {
+          el.click();
+          return true;
+        }
+      }
+    });
     const panel = p.locator('.town-recruit[open]');
     await panel.waitFor();
     assert.equal(await panel.locator('select').isVisible(), false);

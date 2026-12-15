@@ -25,6 +25,11 @@ const path = require('node:path');
     for (const id of sites) {
       const door = map.locator('[data-place='+id+']').first();
       await door.focus();
+      await p.waitForFunction(id => {
+        const node = document.querySelector('[data-place="'+id+'"]');
+        const door = node.getBoundingClientRect(), map = node.closest('.town-map').getBoundingClientRect();
+        return door.right > map.left && door.left < map.right && door.bottom > map.top && door.top < map.bottom;
+      }, id);
       await capture(id);
       const box = await door.boundingBox(), view = await map.boundingBox();
       assert(box.x+box.width>view.x && box.x<view.x+view.width && box.y+box.height>view.y && box.y<view.y+view.height,id);
@@ -35,6 +40,8 @@ const path = require('node:path');
         await p.mouse.move(x + view.width * .36, y + view.height * .58, {steps: 12});
         await p.mouse.up();
         await capture('ridge');
+        // Restore keyboard focus mode after the pointer drag.
+        await p.keyboard.press('Tab');
       }
     }
     assert.deepEqual(errors,[]);

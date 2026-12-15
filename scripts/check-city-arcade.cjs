@@ -72,10 +72,17 @@ for (const [path, hash] of Object.entries(pins)) {
       if (width === 390) await map.tap();
       else {
         const input = p.locator('.ui-search__input:visible').first();
+        // Read both rectangles in the input event. The effect expires after 1100ms,
+        // which may elapse between separate browser protocol calls under load.
+        await input.evaluate(el => el.addEventListener('input', () => {
+          const field = el.closest('.ui-search').getBoundingClientRect();
+          const frame = document.querySelector('aura-input')?.getBoundingClientRect();
+          window.searchCheck = {field:field.toJSON(),frame:frame?.toJSON(),outline:getComputedStyle(el).outlineStyle};
+        }, {once:true}));
         await input.fill('and m');
-        assert.equal(await input.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
-        const field = await input.locator('..').boundingBox();
-        const frame = await p.locator('aura-input').first().boundingBox({ timeout: 1500 });
+        const {field,frame,outline} = await p.evaluate(() => window.searchCheck);
+        assert.equal(outline,'none');
+        assert(frame && frame.width > 0 && frame.height > 0);
         for (const k of ['x', 'y', 'width', 'height'])
           assert.ok(Math.abs(frame[k] - field[k]) < 1, 'Search flame should follow the full field ' + k);
         await input.fill('');

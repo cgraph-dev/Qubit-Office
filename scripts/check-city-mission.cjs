@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
     });
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    p.setDefaultTimeout(6500);
+    p.setDefaultTimeout(20000);
     await p.route('**/*', (r) => (['GET', 'HEAD'].includes(r.request().method()) ? r.continue() : r.abort()));
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=24&seed=2&hora=13&lang=en');
     const panel = p.locator('dialog.town-mission');

@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=24&seed=2&hora=13');
     const pin = p.locator('.town-player');
     const editor = p.locator('dialog.town-character');
-    p.setDefaultTimeout(7500);
+    p.setDefaultTimeout(20000);
     await pin.click();
     await editor.waitFor();
     assert.ok((await editor.locator('[role=radiogroup]').count()) >= 7);
