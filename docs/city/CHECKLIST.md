@@ -49,7 +49,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 178 of 200 boxes checked and 22 open. The numbered requirements account for 118 of 132 checked. The other 60 of 68 are implementation and review notes. These rows overlap and vary in scope. The 89% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 182 of 200 boxes checked and 18 open. The numbered requirements account for 119 of 132 checked. The other 63 of 68 are implementation and review notes. These rows overlap and vary in scope. The 91% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -143,7 +143,8 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 - [x] Connect the right garage bay to the receiving yard and the right fire bay to the avenue. Check vehicle motion, crossing holds, the response stop, both returns and all sampled hull corners against the shore and unrelated lots. Staff the loading ramp, piers and night streets with local characters. Keep working agents at their desks. Only free agents take city outings.
 - [x] Project the trains from paired track samples. Check the portal, boarding, closing doors, departure and arrival in the browser. Add the zoo, fire station, harbor and station to the tour.
 - [x] Run the focused town tests, type check, locale check, client build, geometry and zoom checks. The browser geography run covers 49 sites, 5,356 walking cells, 19 paths and separate service runs. The tour checks one mock visitor through the trailer park, the adult advisory and HQ.
-- [ ] 4d15ac7 replaced the two alternating calls with local incident dispatch. Check mixed vehicle and pedestrian traffic at peak times. Verify each fixture with simultaneous visitors. The current routines use authored paths, and the staff and rescue calls are local animations.
+- [x] 4d15ac7 replaced the two alternating calls with local incident dispatch. Check mixed vehicle and pedestrian traffic at peak times. Verify each fixture with simultaneous visitors. The current routines use authored paths, and the staff and rescue calls are local animations.
+  - December 15. Rush simulation on main and bypass covered 18,000 frames and 50 crossing requests with zero contacts. Rainy junction checks covered 24 locations. Dispatch tests cover overlapping reports and occupied crossings. Activity tests exercise six visitors at each of nine recreation sites and the street tests check seat reservations. This covers the implemented fixtures, not arbitrary future props.
 
 ## Prior outdoor work
 
@@ -151,7 +152,8 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 - [x] Separate yard visits, room occupancy and departure. Keep ambient pedestrians separate from agent rosters. Exercise one mock agent from arrival through the trailer park, room and exit in `node scripts/check-city-tour.cjs`. Check the adult advisory and return to HQ.
 - [x] Add a nineteen-stop camera tour to the browser demo and a manual tour control to Settings demo mode. Keep it off in live-only mode and under reduced motion.
 - [x] Enlarge 21 footprints, extend front walks and check 5,750 walking cells across 19 paths in `node scripts/check-city-geography.cjs`. Review the harbor at overview and street zoom. Differentiate the bank, exchange, brokerage, station, prison, fire station and depot.
-- [ ] Check simultaneous visitors, manual redirects and busy-agent interruptions at every yard. The seven private approaches use authored waypoints. Arbitrary movement on private ground and reservations for every fixture remain open.
+- [x] Check simultaneous visitors, manual redirects and busy-agent interruptions at every yard. The seven private approaches use authored waypoints. Arbitrary movement on private ground and reservations for every fixture remain open.
+  - December 15. The gate queue tests release the first visitor on a simulated work recall at all 40 yards and check the next arrival and a second independent queue. Excursion tests cover reversals on the authored paths. Chromium checked a redirect and return at the trailer yard. Live provider observation remains under P05.
 
 - [x] Animate the outer forest at the trunk and share wind and snow with the inner streets. A Chromium overview sample observed changing wind transforms at all 3,237 sampled headland anchors.
 - [x] Separate Billionaire Island from the shore. Connect the mansion gate, both yacht landings and the cargo piers to HQ on the walking grid. Check the hull around both turns over a 32-second cycle in `node scripts/check-city-geography.cjs`.
@@ -164,7 +166,8 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 - [x] Add an optional fictional adult dialogue exercise in Office social panels.
 - [x] Review each venue animation over its full duration and check simultaneous arrivals during heavy traffic.
   - December 15. `scripts/check-city-performances.cjs` stepped through all 91 repertoire cues from entrance to exit at 12 Hz in Chromium (8,827 frames), checked reported head bounds, and checked spacing in 26 object exchanges. Contact sheets exposed high props, now lowered to hand level. `scripts/check-city-crowd.cjs` used 60 demo sessions, 38 candidates, four arrivals at Tech and simultaneous occupancy. Recalling one occupant preserved the other. The review covers the roster and repertoire, not every custom floor layout or a real provider interruption.
-- [ ] Expand playable boundaries beyond the garden loop and continue venue-specific layouts.
+- [x] Expand playable boundaries beyond the garden loop and continue venue-specific layouts.
+  - December 15. Two loops now connect the ridge and creek with four bookable overlooks. Geography checked 6,143 cells, 19 lanes, 49 sites and 66 footprints. The room check visited 48 venues including 24 Office worlds and counted 140 registered activities. Individual floor plans are still tracked under N6.
 
 - [x] Group 49 destinations in seven districts. Frame the wooded headlands in Overview and connect the east promenade to the island approach and Neon Boulevard.
 - [x] Connect the northern ridge to town at two crossings. Share the path geometry with the renderer, cross the river on a timber bridge and offer four paired benches.
@@ -416,7 +419,8 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
   - 6efc58d · scripts/check-city-connections.cjs opened an empty city and separate 24-session Qubit, Codex and Claude fixtures. Follow, disconnect, stale revision, work status, hotel and return passed. The browser intercepted streams, blocked writes and checked session IDs, task counts and recorded costs. No provider account was exercised.
 - [x] J3 Test reload during travel, save upgrades, historic replay and going offline. Verify exact session identity, pending approvals and uninterrupted background work.
   - 1ff880f · The same isolated Chromium check reloaded mid-walk and returned from history to the new live revision after reconnect. The pending permission, session IDs and background tool count matched the fixture. scripts/check-city-draft.cjs restored the v1 desk and report with the scoped draft. Travel restarts from current availability after a reload. Real provider interruption stays under P05.
-- [ ] J4 Benchmark against the same machine before the change. Measure frame times, memory, hidden-tab CPU and repeated scene switches. Cache terrain, cull unseen actors and stop timers after exit.
+- [x] J4 Benchmark against the same machine before the change. Measure frame times, memory, hidden-tab CPU and repeated scene switches. Cache terrain, cull unseen actors and stop timers after exit.
+  - December 15. Run `node scripts/check-city-frame-budget.cjs` with CHROMIUM_PATH set. On the same machine at 1440 × 910, the median frame interval stayed at 16.7 ms. The three p95 samples went from 16.8/16.8/33.3 to 33.4/33.3/33.3 ms. Post-GC JS heap across twelve round trips went from 14.4 → 18.1 MiB to 13.6 → 18.4 MiB. Chromium task duration in three seconds of emulated hiding went from 142 to 155 ms. The zoo stage made zero sampled paints while hidden and resumed drawing on return. This measures the visibility handler, not OS throttling. No overall speedup measured.
 - [ ] J5 Run focused tests after each system, then release checks on the final integrated build. Review desktop and phone captures, keyboard-only, reduced motion, locales, credits and asset packaging. Record remaining failures independently of the original Office release.
 
 ## Execution rules
