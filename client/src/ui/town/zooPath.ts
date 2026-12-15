@@ -29,8 +29,4 @@ export function feedingRail(selected: number, elapsed: number) {
 
 // The keeper wakes each group as it approaches. Stagger rests between
 // groups so a quiet enclosure never freezes the whole annex.
-export function animalCycle(id: number, time: number, progress: number) {
-  const phase = (time + 7 * id) % 28;
-  const rest = progress > 0 ? 0 : Math.max(0, Math.min(1, phase - 20, 28 - phase));
-  return { rest, respond: Math.sin(Math.PI * progress) };
-}
+export { animalCycle } from '../../world/render/habitats';

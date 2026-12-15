@@ -1,3 +1,4 @@
+import { landscape } from './grounds';
 import { plans } from './departments';
 import { departmentRoom } from './departmentRoom';
 import type { FloorKind, RoomTheme, WallPattern } from '../../art/api';
@@ -96,6 +97,8 @@ export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme) {
     : (departments[level] ?? (level.endsWith(':2') ? right : left));
   return {
     ...base,
+    feature: home ? (venue.place as keyof typeof exhibits) : undefined,
+    grounds: !venue.workplace ? (venue.place as keyof typeof exhibits) : undefined,
     carpet,
     carpet2: home ? '#efbc66' : base.carpet2,
     wall: { base: color, trim: carpet, pattern },
@@ -109,7 +112,10 @@ const wing = { reception: 0, cafe: 1, restroom: 2, lounge: 3 } as const;
 export function venueCommons(site: VenueStyle, areas: readonly import('./types').AreaLayout[]) {
   const plan = plans[site.place as keyof typeof plans];
   if (!plan) return areas.slice();
-  return areas.map((area) =>
-    area.kind === 'room' || area.kind === 'corridor' ? area : departmentRoom(area, plan[wing[area.kind]]),
-  );
+  return areas.map((area) => {
+    if (area.kind === 'room' || area.kind === 'corridor') return area;
+    const room = departmentRoom(area, plan[wing[area.kind]]);
+    landscape(room, site.place as keyof typeof exhibits);
+    return room;
+  });
 }

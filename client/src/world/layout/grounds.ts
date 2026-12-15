@@ -1,0 +1,68 @@
+import type { exhibits } from './venue';
+import type { AreaLayout } from './types';
+import type { AreaBuilder } from './builder';
+import { TILE } from '../constants';
+
+export type Place = keyof typeof exhibits;
+const terrain = {
+  beach: 'sand',
+  marina: 'pier',
+  island: 'pier',
+  port: 'pier',
+  park: 'grass',
+  farm: 'grass',
+  zoo: 'grass',
+  forest: 'grass',
+  garden: 'grass',
+  trailers: 'grass',
+  square: 'stone',
+  cemetery: 'grass',
+  court: 'court',
+  football: 'grass',
+  pool: 'pool',
+  pingpong: 'court',
+  cave: 'rock',
+  dungeon: 'rock',
+} as const;
+export type Ground = (typeof terrain)[keyof typeof terrain];
+
+export function landscape(area: AreaLayout, place: Place) {
+  const ground = (terrain as Partial<Record<Place, Ground>>)[place];
+  if (!ground) return;
+  area.ground = ground;
+  area.rugs = [];
+  area.walls = [];
+  area.wallItems = area.wallItems.filter((item) => item.kind === 'elevator');
+}
+
+// Keep the entry aisle, six reservable viewing positions and two passing lanes.
+// The stage is drawn in the floor cache, so the grid must reserve it explicitly.
+export function featureRoom(b: AreaBuilder, place: Place, items: readonly string[]) {
+  const a = b.area;
+  a.feature = place;
+  a.rugs = [];
+  landscape(a, place);
+  if (place === 'court' || place === 'football' || place === 'pingpong') {
+    if (place === 'pingpong') b.block(4, 3, 8, 5);
+    else for (const x of [2, 12]) b.block(x, 4, 2, 3);
+    const side = place === 'pingpong' ? 3 : 5;
+    for (const x of [side, 15 - side]) {
+      b.spot('stand', x, 5, x < 8 ? 'right' : 'left', { group: 'practice:' + place });
+    }
+  } else if (place === 'park') {
+    b.block(2, 3, 5, 5);
+    b.block(9, 3, 5, 5);
+    b.spot('stand', 7, 5, 'right', { group: 'practice:bridge' });
+  } else b.block(2, 3, 12, 5);
+  for (const x of [2, 4, 6, 9, 11, 13]) {
+    b.seat('stool', 'stool', x, 8, 'up', undefined, { group: 'exhibit:' + items[x < 8 ? 0 : 1] });
+  }
+  for (const x of [1, 14]) {
+    b.spot('stand', x, 6, x === 1 ? 'right' : 'left');
+    b.furn('plant_tall', x, 9, a.ground === 'sand' || a.ground === 'pier' ? 'palm' : 'ficus');
+  }
+  for (const x of [3, 5, 10, 12]) b.seat('nook', 'armchair', x, 10, 'up', 'up');
+  const { x, y, w, h } = a.rect;
+  a.shade = { x: x * TILE, y: y * TILE, w: w * TILE, h: (h - 1) * TILE };
+  return b.build();
+}

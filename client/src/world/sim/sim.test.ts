@@ -1342,6 +1342,22 @@ describe('street to venue and back', () => {
     expect(sim.spots.reservedBy(guest.id)).toEqual([]);
   });
 
+  it.each(['court', 'football', 'pingpong', 'park'])('visits the %s activity area on foot and releases it on recall', (place) => {
+    const site = { place, label: place, workplace: false };
+    const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit: true, venue: true, site, cars: false });
+    const clock = { now: T0 };
+    const guest = agent('runner', '/team', 'idle');
+    const base = snap([room('/team', 0)], [guest]);
+    sim.applySnapshot(venueSnapshot(base, place, place, [guest], new Map()), clock.now);
+    const visitor = sim.chars.get(guest.id)!;
+    const arrived = () => !!sim.spots.get(visitor.atSpot)?.group?.startsWith('practice:');
+    run(sim, clock, 900, arrived);
+    expect(arrived()).toBe(true);
+    expect(visitor.seated).toBe(false);
+    sim.applySnapshot(venueSnapshot(base, place, place, [], new Map()), clock.now);
+    expect(sim.spots.reservedBy(guest.id)).toEqual([]);
+  });
+
   it('walks to an airport department without a click and gives up both seats on recall', () => {
     const site = { place: 'airport', label: 'Airport', workplace: true };
     const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit: true, venue: true, site, cars: false });

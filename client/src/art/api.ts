@@ -313,6 +313,8 @@ export type ScreenMode =
 
 export interface RoomTheme {
   floor?: FloorKind;
+  feature?: import('../world/layout/grounds').Place;
+  grounds?: import('../world/layout/grounds').Place;
   installations?: readonly [string, string];
   display?: string;
   carpet: string;

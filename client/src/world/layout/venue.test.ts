@@ -16,7 +16,7 @@ it('covers every destination with a distinct installation pair', () => {
 });
 
 it('assigns a different set of four wings to every destination', () => {
-  expect(new Set(Object.values(plans).map(p => p.join('/'))).size).toBe(48);
+  expect(new Set(Object.values(plans).map((p) => p.join('/'))).size).toBe(48);
 });
 
 it.each(Object.keys(exhibits))(
@@ -37,12 +37,29 @@ it.each(Object.keys(exhibits))(
     const original = JSON.stringify(coreAreas());
     const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
-    const visits = b.spots.filter(s => s.group?.startsWith('visit:'));
-    expect(new Set(visits.map(s => s.areaId)).size).toBe(4);
-    expect(new Set(visits.map(s => s.group?.slice(6)))).toEqual(new Set(plans[place as keyof typeof plans]));
+    const visits = b.spots.filter((s) => s.group?.startsWith('visit:'));
+    expect(new Set(visits.map((s) => s.areaId)).size).toBe(4);
+    expect(new Set(visits.map((s) => s.group?.slice(6)))).toEqual(
+      new Set(plans[place as keyof typeof plans]),
+    );
     const elevator = b.spots.find((s) => s.kind === 'elevator')!;
     const reach = b.grid.reachableFrom(elevator.tx, elevator.ty);
     expect(b.spots.filter((s) => reach[s.ty * b.grid.w + s.tx] !== 1).map((s) => s.id)).toEqual([]);
+    const hall = rooms[0];
+    expect(hall.feature).toBe(place);
+    expect(hall.furniture.some((f) => f.kind === 'meeting_table')).toBe(false);
+    const practice = hall.spots.filter((s) => s.group?.startsWith('practice:'));
+    expect(practice).toHaveLength(
+      ['court', 'football', 'pingpong'].includes(place) ? 2 : place === 'park' ? 1 : 0,
+    );
+    for (const block of hall.blocked!) {
+      for (let y = block.y; y < block.y + block.h; y++)
+        for (let x = block.x; x < block.x + block.w; x++) expect(reach[y * b.grid.w + x]).not.toBe(1);
+    }
+    for (const publicArea of [...b.core, b.corridor]) {
+      expect(publicArea.ground).toBe(hall.ground);
+      if (hall.ground) expect(publicArea.walls).toHaveLength(0);
+    }
     expect(rooms[0].spots.filter((s) => s.group?.startsWith('exhibit:'))).toHaveLength(6);
     expect(b.spots.filter((s) => s.areaId === 'team' && s.kind === 'desk')).toHaveLength(
       site.workplace ? 6 : 0,

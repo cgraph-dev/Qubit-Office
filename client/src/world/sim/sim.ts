@@ -1866,13 +1866,24 @@ export class Sim {
         s.areaId === hall && s.group?.startsWith('exhibit:') && this.spots.isFree(s.id))
       : [...this.spots.ofKind('armchair'), ...this.spots.ofKind('cafe_seat')].filter(s =>
         s.group?.startsWith('visit:') && this.spots.isFree(s.id));
-    const seat = seats[Math.floor(ch.rng() * seats.length)];
+    const practice = hall ? this.spots.ofKind('stand').filter(s =>
+      s.areaId === hall && s.group?.startsWith('practice:') && this.spots.isFree(s.id)) : [];
+    const choices = practice.length && ch.rng() < 0.75 ? practice : seats;
+    const seat = choices[Math.floor(ch.rng() * choices.length)];
     if (!seat || !this.reserveTemp(ch, seat)) return false;
     const steps: Step[] = [];
     this.pushLeave(ch, steps);
     steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
     const ms = between(ch.rng, 8000, 18000);
     switch (seat.group?.split(':')[1]) {
+      case 'pingpong': steps.push({ t: 'act', pose: 'play', ms }); break;
+      case 'court': case 'football':
+        steps.push({ t: 'act', pose: 'stretch', ms: ms / 4 }, { t: 'act', pose: 'cheer', ms: ms * 3 / 4 }); break;
+      case 'bridge': steps.push({ t: 'act', pose: 'read', held: 'phone', ms }); break;
+      case 'hoops': case 'pitch': case 'net':
+        steps.push({ t: 'act', pose: 'cheer', ms: ms / 2 }, { t: 'act', pose: 'raise_hand', ms: ms / 2 }); break;
+      case 'trees': case 'flowers': case 'beds': case 'fish': case 'gems':
+        steps.push({ t: 'act', pose: 'read', held: 'book', ms }); break;
       case 'games': steps.push({ t: 'act', pose: 'game', held: 'controller', ms }); break;
       case 'stage': case 'screen': case 'film': case 'curtain':
         steps.push({ t: 'act', pose: 'wait', held: 'popcorn', ms }); break;

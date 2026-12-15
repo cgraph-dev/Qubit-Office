@@ -1,3 +1,5 @@
+import { animateFeature } from './grounds';
+import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
 // Desenho do mundo por frame: camada externa -> pisos -> paredes/itens de parede -> entidades
 // ordenadas por profundidade -> luz/escuridão -> ícones. A passada em espaço de tela (texto
@@ -471,6 +473,19 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
+      if (vis.layout.feature && anim.mode === 'none') {
+        const still = reducedMotion();
+        const seat = vis.layout.spots.find(s => {
+          if (!s.group?.startsWith(vis.layout.feature === 'zoo' ? 'exhibit:' : 'practice:')) return false;
+          const owner = this.sim.spots.ownerOf(s.id);
+          return owner && this.sim.chars.get(owner)?.atSpot === s.id;
+        });
+        ctx.save();
+        ctx.translate(p.x + 2 * TILE, p.y + 3 * TILE);
+        animateFeature(ctx, vis.layout.feature, still ? 0 : now / 1000, seat ? seat.x - p.x - 2 * TILE : null);
+        ctx.restore();
+        if (!still) this.motion = true;
+      }
     }
     for (const vis of this.areas.values()) {
       const p = vis.px;

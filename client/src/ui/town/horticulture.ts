@@ -1,3 +1,5 @@
+import { tools } from '../../world/render/drawingTools';
+export { tools };
 import { crown, ledge } from './roofForms';
 import { gardenSeats, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
@@ -167,24 +169,7 @@ function plant(c: C, w: number, kind: number) {
   }
 }
 
-export function tools(c: C) {
-  function box(x: number, y: number, w: number, h: number, col: string) {
-    c.fillStyle = col;
-    c.fillRect(x, y, w, h);
-  }
-  function oval(x: number, y: number, w: number, h: number, col: string) {
-    c.fillStyle = col;
-    c.beginPath();
-    c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
-    c.fill();
-  }
-  function stroke(path: string, width: number, col: string) {
-    c.strokeStyle = col;
-    c.lineWidth = width;
-    c.stroke(new Path2D(path));
-  }
-  return { box, oval, stroke };
-}
+
 
 // A copper bandstand seen from the garden gate. Work in scanlines so the
 // ribs meet the same stepped eaves at both scene and street zoom.

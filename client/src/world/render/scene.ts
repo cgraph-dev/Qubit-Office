@@ -1,3 +1,4 @@
+import { paintGround, paintFeature } from './grounds';
 import { departmentArt } from './departmentArt';
 import type { Department } from '../layout/departments';
 import { exhibitSprite } from './exhibits';
@@ -230,6 +231,16 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     }
   }
   if (layout.floorTint) tintFloor(fctx, px, layout.floorTint, layout.title ? 0.38 : 0.1);
+  if (layout.ground || layout.feature) {
+    fctx.save();
+    fctx.translate(px.x, px.y);
+    paintGround(fctx, layout);
+    if (layout.feature) {
+      fctx.translate(2 * TILE, 3 * TILE);
+      paintFeature(fctx, layout.feature);
+    }
+    fctx.restore();
+  }
   for (const rug of layout.rugs) {
     const color = layout.title ? rug.color : seasonalRugColor(theme, rug.color);
     try {

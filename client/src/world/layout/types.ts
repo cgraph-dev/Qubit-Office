@@ -129,6 +129,8 @@ export interface SpotDef {
 
 export interface AreaLayout {
   title?: string;
+  ground?: import('./grounds').Ground;
+  feature?: import('./grounds').Place;
   id: string;
   kind: AreaKind;
   /** Retângulo da área em tiles absolutos. */
