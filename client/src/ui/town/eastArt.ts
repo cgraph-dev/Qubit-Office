@@ -1,4 +1,4 @@
-import { crown, ledge, returns } from './roofForms';
+import { crown, gable, ledge, returns } from './roofForms';
 import { paradeDisplay } from './harborFleet';
 import { standApproaches } from './flight';
 import { lamp } from './lamplight';
@@ -396,7 +396,9 @@ function depot(c: C) {
   }
   panel(51, 47, 46, 75, '#adb08a');
   returns(c, 51, 49, 46, 71, 6);
-  roof(48, 33, 52, 16, '#82916d');
+  gable(c, 48, 25, 52, 25, '#819779', '#3b504b', '#a8ad84', ivory);
+  for (let i=0;i<3;i++) box(69, 44+i*1.6, 10, .9, ink);
+  for (const x of [10,99]) ledge(c, x, 66, 39, 7, '#657d70', ivory);
   for (const x of [55, 68, 81]) glass(x, 58, 12, 13);
   panel(55, 73, 38, 18, '#384a49');
   shape('#f6d685', 74, 74, 76, 79, 81, 79, 77, 82, 79, 88, 74, 85, 69, 88, 71, 82, 67, 79, 72, 79);
@@ -422,7 +424,13 @@ function park(c: C) {
     panel(x + 3, 63, 52, 7, '#485267');
     panel(x, 30, 58, 38, '#f1dfbf');
     returns(c, x, 33, 58, 34, 4);
-    roof(x - 1, 17, 60, 15, '#969fa7');
+    roof(x - 1, 14, 60, 18, '#7b94a6');
+    ledge(c, x + 1, 33, 56, 4, stripe, ivory);
+    for (const u of [x+29,x+42]) {
+      panel(u, 17, 11, 10, '#385270');
+      for (let i=0;i<3;i++) box(u+1+i*3,18,2,7,'#79a8be');
+      box(u+1,21,9,1,ivory);
+    }
     box(x + 1, 32, 56, 3, '#73566455');
     box(x + 1, 51, 56, 8, stripe);
     box(x + 1, 52, 56, 1, '#ffefc898');
@@ -444,7 +452,8 @@ function park(c: C) {
     glass(x + 42, 38, 12, 12, true);
     panel(x + 24, 39, 14, 29, '#896248');
     glass(x + 26, 41, 10, 11);
-    vent(x + 9, 20);
+    vent(x + 9, 17);
+    ledge(c, x+22, 38, 18, 5, stripe, ivory);
     box(x + 36, 54, 1, 3, ivory);
     box(x + 25, 55, 1, 9, '#b28661');
     // A window box, two little reflectors and a radio aerial.
@@ -570,20 +579,21 @@ function tag(c: C, x: number, y: number, colour: string, word: string) {
 }
 
 function block(c: C, neon: boolean) {
-  const { box, panel, shape, sign, roof, vent, glass, entry } = brushes(c);
+  const { box, panel, shape, sign, vent, glass, entry } = brushes(c);
   const color = neon ? '#893e55' : '#c47948';
   for (const x of [6, 92]) {
     panel(x + 9, 9, 12, 32, color);
     panel(x + 7, 7, 16, 5, '#725366');
     panel(x, 39, 50, 105, color);
-    roof(x - 2, 20, 54, 21, neon ? '#865062' : '#a2543e');
-    vent(x + 27, 28);
+    gable(c, x-2, 16, 54, 24, neon ? '#b6507f' : '#cc7952', neon ? '#55274c' : '#793647', color, ivory);
+    panel(x+20, 33, 10, 6, '#483044');
+    for (let j=0;j<3;j++) box(x+21+j*3,34,2,4,neon?'#feabb7':'#9adee2');
   }
   panel(47, 26, 54, 118, neon ? '#69334d' : '#da9658');
-  roof(45, 5, 58, 21, neon ? '#7b4154' : '#ae6546');
+  gable(c, 44, 1, 60, 26, neon ? '#994771' : '#5b728c', neon ? '#52294b' : '#2c3b55', color, ivory);
   returns(c, 47, 28, 54, 114, 7);
   ledge(c, 44, 28, 60, 5, neon ? '#973b63' : '#a65b41', ivory);
-  vent(55, 10);
+  for (let j=0;j<3;j++) box(68+j,19+1.6*j,12-2*j,1,ink);
   for (let i = 0; i < 26; i++) {
     const y = 43 + i * 4;
     for (let x = 8 + (i % 2) * 4; x < 136; x += 9)
@@ -657,6 +667,8 @@ function block(c: C, neon: boolean) {
   }
   if (neon) {
     panel(49, 33, 50, 73, '#291934', '#fa4074');
+    returns(c,49,33,50,73,6);
+    for (const u of [52,95]) for (let j=0;j<11;j++) box(u,36+6*j,1.3,2,'#ffb888');
     for (const y of [43, 65, 87]) {
       c.save();
       c.translate(74, y + 2);
@@ -773,9 +785,6 @@ function estate(c: C) {
       }
     }
   }
-  // The pediment stands proud of both wings. Leave the dormers clear.
-  shape(ink, 77, 23, 77, 18, 112, 0, 147, 18, 147, 23);
-  shape('#518b84', 79, 21, 79, 19, 112, 2, 145, 19, 145, 21);
   panel(81, 22, 62, 46, '#bb8058');
   for (const x of [85, 125]) glass(x, 29, 14, 30);
   // Fanlight over the double doors.
@@ -795,10 +804,11 @@ function estate(c: C) {
   panel(80, 20, 64, 6, gold);
   box(81, 23, 62, 2, blue);
   for (let i = 0; i < 15; i++) box(83 + i * 4, 23, 2, 2, marble);
-  shape(ink, 77, 22, 112, 1, 147, 22);
-  shape(marble, 81, 21, 112, 3, 143, 21);
-  shape('#976047', 89, 19, 112, 6, 135, 19);
-  shape(gold, 103, 12, 109, 15, 112, 9, 115, 15, 121, 12, 118, 18, 106, 18);
+  gable(c, 77, 0, 70, 22, '#33948c', '#214462', marble, gold);
+  shape('#805245', 90, 21, 112, 14, 134, 21);
+  shape(gold, 104, 16, 109, 18, 112, 14, 115, 18, 120, 16, 118, 20, 106, 20);
+  returns(c,81,26,62,41,5);
+  ledge(c,78,25,68,3,marble,gold);
   for (const x of [82, 94, 125, 137]) {
     panel(x, 25, 6, 42, marble, '#8c674e');
     box(x + 3, 27, 1, 37, '#d6b283');

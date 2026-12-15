@@ -1,3 +1,4 @@
+import { gable, ledge } from './roofForms';
 import { buoys, gull, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
@@ -70,18 +71,12 @@ export function dock(c: C) {
     }
     r(x - 13, 729, 26, 2, '#5d5059');
     r(x - 35, 690, 70, 9, '#301e3699');
-    r(x - 37, 665, 74, 28, ink);
-    r(x - 36, 666, 72, 24, '#354362');
-    for (let i = -35; i < 36; i += 4) {
-      r(x + i, 667, 3.5, 23, x === 148 ? '#53698a' : '#506077');
-      r(x + i, 667, 0.8, 23, '#94aec4');
-    }
-    r(x - 37, 665, 74, 2, '#adc2cc');
-    r(x - 36, 690, 72, 1.3, '#bacbd3');
-    for (const dx of [-20, 8]) {
-      r(x + dx + 2, 675, 14, 9, '#17243a88');
-      r(x + dx, 672, 12, 9, ink);
-      for (let j = 0; j < 3; j++) r(x + dx + 1 + j * 3.5, 673, 3, 6, '#95c5d6');
+    gable(c, x-37, 660, 74, 33, x===148?'#648799':'#5f7591', '#344157', '#ab5945', '#e3c696', 9);
+    ledge(c,x-36,694,72,3,'#574453','#dfb277');
+    for (const dx of [-28, 16]) {
+      r(x + dx + 2, 678, 14, 9, '#17243a88');
+      r(x + dx, 675, 12, 9, ink);
+      for (let j = 0; j < 3; j++) r(x + dx + 1 + j * 3.5, 676, 3, 6, '#95c5d6');
     }
     // Stepped brick gables let the hoist beam project over the loading door.
     const tiers = x===148 ? 7 : 5;

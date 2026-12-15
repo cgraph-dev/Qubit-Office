@@ -72,3 +72,72 @@ export function returns(c: C, x: number, y: number, w: number, h: number, d: num
   c.fillRect(0,0,w,d*.6);
   c.restore();
 }
+
+// Front-facing ridge with two receding planes. Keep the entire roof, including
+// the cornice, inside the caller's footprint so narrow plots need no clipping.
+export function gable(c: C, x: number, y: number, w: number, h: number,
+  sunny: string, dark: string, wall: string, trim: string, ribs = 6) {
+  const mid = w / 2, rise = h * .42, depth = h - rise - 2;
+  c.save();
+  c.translate(x, y);
+  plane(c, ink, 0,rise, mid,0, w,rise, w,h, 0,h);
+  plane(c, wall, 2,h, mid,depth + 1, w-2,h);
+  for (const side of [-1, 1]) {
+    const end = mid + side * (mid - 1);
+    plane(c, side < 0 ? sunny : dark, mid,1, end,rise+1, end,h-3, mid,depth);
+    for (let j = 1; j < ribs; j++) {
+      const t = j / ribs, u = mid + (end-mid)*t;
+      c.fillStyle = '#13152d88';
+      c.fillRect(u-.55,rise*t+.8,1,depth-1);
+      c.fillStyle = '#fff1be66';
+      c.fillRect(u+.45,rise*t+1,.55,depth-1.5);
+    }
+    plane(c, ink, mid,depth-1, end,h-3, end,h, mid,depth+2);
+    plane(c, trim, mid,depth, end,h-2, end,h-.8, mid,depth+1.2);
+    plane(c, '#38192b66', mid,depth+2, end,h, mid,depth+3.5);
+  }
+  c.fillStyle = trim;
+  c.fillRect(mid-.55,1,1.1,depth);
+  c.fillStyle = ink;
+  c.fillRect(1,h-1,w-2,1.4);
+  c.fillStyle = '#260d2c50';
+  c.fillRect(2,h+.4,w-4,1.5);
+  c.restore();
+}
+
+// Curved sheet-metal courses and a projecting drum, in the same light as the gables.
+export function cupola(c: C, x: number, y: number, rx: number, ry: number,
+  light: string, body: string, shade: string, brass: string) {
+  c.save();
+  c.translate(x,y);
+  const surface = c.createRadialGradient(-rx*.43,-ry*.66,0,0,0,rx);
+  surface.addColorStop(0,light);
+  surface.addColorStop(.52,body);
+  surface.addColorStop(1,shade);
+  c.beginPath();
+  c.ellipse(0,0,rx,ry,0,Math.PI,2*Math.PI);
+  c.fillStyle = surface;
+  c.fill();
+  c.strokeStyle = ink;
+  c.lineWidth = 1.4;
+  c.stroke();
+  for (const ratio of [.34,.65,.88]) {
+    c.beginPath();
+    c.ellipse(0,0,rx*ratio,ry-.5,0,Math.PI,2*Math.PI);
+    c.lineWidth = 1.45;
+    c.strokeStyle = '#18172d99';
+    c.stroke();
+    c.lineWidth = .65;
+    c.strokeStyle = brass;
+    c.stroke();
+  }
+  c.beginPath();
+  c.ellipse(0,0,rx,ry*.12,0,0,Math.PI);
+  c.strokeStyle = ink;
+  c.lineWidth = 3;
+  c.stroke();
+  c.strokeStyle = brass;
+  c.lineWidth = 1;
+  c.stroke();
+  c.restore();
+}

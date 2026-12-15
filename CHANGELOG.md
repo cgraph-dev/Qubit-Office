@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: telhados em duas águas no porto, na mansão e nos bairros do leste, cúpulas no teatro e no cinema, e recuo das torres junto à avenida.
 - Cidade: telhados com planos inclinados, torres facetadas, cornijas e sombras nas fachadas, da estação ao aeroporto e ao farol.
 - As 15 casas de bairro agora usam a perspectiva dos Subúrbios, com telhados em dois planos, varandas e janelas animadas. O edifício residencial ganhou um sótão na mesma perspectiva.
 - O aviso de retorno ao trabalho usa um retrato compacto para não empurrar o mapa ao aparecer no cabeçalho.

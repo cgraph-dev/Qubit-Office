@@ -1,4 +1,4 @@
-import { crown, ledge, returns } from './roofForms';
+import { crown, cupola, gable, ledge, returns } from './roofForms';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. Only the moving lanterns need another pass at street level.
@@ -60,6 +60,10 @@ export function timberStation(c: C) {
 
 export function theatreWings(c: C) {
   for (const x of [1, 71]) {
+    const centre = x < 50 ? 14 : 86;
+    crown(c, centre-12, 14, 24, 17, '#35586b', '#f1bd72');
+    ledge(c, centre-12, 32, 24, 3, '#843d38', '#ffc87c');
+    returns(c, centre-10, 34, 20, 54, 3);
     for (const u of [x + 3, x + 24]) {
       c.fillStyle = '#622639';
       c.fillRect(u, 36, 3, 54);
@@ -218,16 +222,11 @@ export function coachHouse(c: C) {
     c.fillRect(x, y, w, h);
   };
   for (const x of [6, 73]) {
-    for (let j = 0; j < 20; j++) {
-      const width = 3 + j * 0.49;
-      r(x + 10.5 - width, j + 2, width * 2, 1.3, j % 4 === 0 ? '#263146' : '#53647b');
-      r(x + 10.5 - width, j + 2, 1, 1.2, '#d7c6a9');
-      r(x + 9.5 + width, j + 2, 1, 1.2, '#242a3c');
-    }
-    r(x + 4, 10, 13, 9, '#292e45');
+    gable(c, x-2, 0, 25, 21, '#586d82', '#324054', '#934633', '#f1cc98', 4);
+    r(x + 4, 13, 13, 7, '#292e45');
     for (let i = 0; i < 4; i++) {
-      r(x + 5 + i * 3, 11, 2, 7, '#79aec2');
-      r(x + 5 + i * 3, 11, 2, 2, '#cae9dc');
+      r(x + 5 + i * 3, 14, 2, 5, '#79aec2');
+      r(x + 5 + i * 3, 14, 2, 2, '#cae9dc');
     }
     r(x - 1, 21, 23, 2, '#362f41');
     r(x - 1, 21, 23, 0.8, '#d98d58');
@@ -366,7 +365,7 @@ export function neighbourhood(c: C, id: string) {
       bar(x - 4, 10, 8, 8, '#364e63');
       bar(x - 3, 11, 6, 5, '#a3c6d2');
       bar(x, 11, 1, 6, ink);
-      crown(c, x - 8, 1, 16, 8, '#466988', cream);
+      crown(c, x - 8, id === 'cafe' ? 4 : 1, 16, id === 'cafe' ? 5 : 8, '#466988', cream);
       const left = x < 50 ? 8 : 54;
       bar(left, 42, 37, 4, '#301b3977');
       bar(left, 42, 37, 2, ink);
@@ -381,17 +380,8 @@ export function neighbourhood(c: C, id: string) {
     // Sandstone wind catchers with shaded vents and glazed turquoise cornices.
     const tile = id === 'cabaret' ? '#933c79' : '#297886';
     if (id === 'cinema') {
-      // A low copper half dome above the reel, clear of the marquee.
-      for (let j = 0; j < 17; j++) {
-        const half = Math.floor(Math.sqrt(1 - ((16 - j) / 16) ** 2) * 23);
-        bar(50 - half, 1 + j, half * 2, 1.15, ink);
-        if (half < 2) continue;
-        bar(51 - half, 1 + j, 2 * half - 2, 1.15, '#a4504a');
-        bar(51 - half, 1 + j, half, 1.15, '#db8156');
-        for (const f of [-0.75, -0.43, 0, 0.43, 0.75]) bar(50 + half * f, 1 + j, 1, 1.3, '#ffe397');
-      }
-      bar(26, 17, 48, 3, '#82454d');
-      bar(26, 17, 48, 1, '#ffc978');
+      cupola(c, 50, 16, 22, 15, '#ffcb75', '#cf633d', '#60273d', '#ffdf86');
+      ledge(c, 26, 20, 48, 2, '#913747', '#ffc978');
     }
     if (id === 'alley') {
       // An open shade pergola casts alternating strips across the terrace.

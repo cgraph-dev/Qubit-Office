@@ -1,4 +1,4 @@
-import { crown, ledge, returns } from './roofForms';
+import { crown, cupola, gable, ledge, returns } from './roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { eaves, clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
@@ -378,31 +378,12 @@ export function building(
     for (const d of [11, 76]) for (const v of [47, 69]) glass(d, v, 13, 16, true);
     box(32, 27, 36, 68, cream);
     if (id === 'theatre') {
-      // End the copper ribs at the drum, leaving the skyline open above the wings.
-      c.beginPath();
-      c.arc(50, 27, 24, Math.PI, 2 * Math.PI);
-      c.fillStyle = ink;
-      c.fill();
-      const dome = c.createRadialGradient(41, 15, 2, 50, 27, 23);
-      dome.addColorStop(0, '#89e2be');
-      dome.addColorStop(0.6, '#228079');
-      dome.addColorStop(1, '#133b4b');
-      c.fillStyle = dome;
-      c.beginPath();
-      c.arc(50, 27, 22, Math.PI, Math.PI * 2);
-      c.fill();
-      for (let i = 0; i < 3; i++) {
-        c.strokeStyle = gold;
-        c.lineWidth = 1;
-        c.beginPath();
-        c.ellipse(50, 27, i * 10 + 1, 22, 0, Math.PI, 2 * Math.PI);
-        c.stroke();
-      }
+      cupola(c, 50, 24, 23, 21, '#7ce9bb', '#1d837c', '#102e4c', gold);
       disc(50, 3.5, 3, ink);
       disc(50, 3.5, 2, gold);
       box(26, 26, 48, 17, '#773748');
-      ledge(c, 25, 26, 50, 3, '#4d987e', cream);
-      box(25, 26, 50, 4, gold);
+
+      ledge(c, 25, 28, 50, 2, '#4d987e', gold);
       returns(c, 26, 30, 48, 11, 4);
       for (let x = 30; x <= 70; x += 5) {
         disc(x, 34, 1.8, ink);
@@ -537,6 +518,9 @@ export function building(
       residentialRoof(c, '#41788a', '#293e61', '#d2a674', true);
       c.restore();
       crest(50, 18, 4.5, teal);
+    } else if (id === 'cafe') {
+      gable(c, 1, 0, 98, 23, '#477b87', '#243854', '#a35446', cream, 9);
+      ledge(c, 2, 24, 96, 2, '#85403c', cream);
     } else roofDeck(c, id);
     for (const y of (retail ? [28, 74] : hotel ? [32, 54, 76] : [26,47,72])) {
       for (const x of [11, 31, 56, 76]) {
@@ -585,8 +569,12 @@ export function building(
       banner(names[id], color, 50);
       awning(2, 62, 96, 14, color);
       if (id === 'cafe') {
-        disc(61, 14, 7, ink);
-        disc(61, 14, 5, cream);
+        ledge(c, 29, 25, 42, 5, '#904938', gold);
+        c.save();
+        c.translate(8, 4);
+        c.scale(.84, .82);
+        disc(60, 14, 7, ink);
+        disc(60, 14, 5, cream);
         oval(49, 23, 18, 4, ink);
         oval(49, 22, 16, 3, cream);
         oval(49, 13, 13, 11, ink);
@@ -595,6 +583,7 @@ export function building(
         oval(49, 9, 13, 4, ink);
         oval(49, 9, 12, 3, cream);
         oval(49, 9, 10, 2, '#763720');
+        c.restore();
       }
     }
     if (retail) {
@@ -757,6 +746,10 @@ export function building(
       c.beginPath();
       c.ellipse(50, 37, 36, 25, 0, Math.PI, 2 * Math.PI);
       c.stroke();
+      for (const x of [3, 76]) {
+        ledge(c,x,39,21,6,'#397585',gold);
+        returns(c,x+1,40,19,9,3);
+      }
       clockFace(c, id, w, h);
     } else if (fire) {
       box(35, 12, 30, 39, '#9b3b38');
@@ -785,12 +778,10 @@ export function building(
       // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
       ledge(c, 4, 11, 92, 10, '#633442', '#efc184');
       box(4, 10, 92, 12, '#7b4640');
+      returns(c, 26, 10, 46, 11, 5);
       for (const x of [30, 40, 50, 60]) box(x, 12, 9, 6, '#276479');
-      for (let i = 0; i < 3; i++) {
-        const half = 13 - i * 4;
-        box(50 - half, 10 - 3 * i, half * 2, 6, '#b45f48');
-        r(51 - half, 11 - 3 * i, half * 2 - 2, 1, gold);
-      }
+      gable(c, 28, 0, 42, 12, '#b6604b', '#55334a', '#e59752', cream, 5);
+      ledge(c, 27, 19, 44, 2, '#68384a', gold);
       for (let j = 0; j < 14; j++) {
         const d = 0.35 * j;
         r(80 - d, 3 + j, 2 * d + 1, 1.1, ink);
@@ -853,19 +844,10 @@ export function building(
     for (const u of [16, 65]) glass(u, 78, 18, 14, true);
     if (dining) awning(9, 73, 82, 12, red);
     if (id === 'bank') {
-      // Deep classical portico and inset tympanum.
-      for (let j = 0; j < 22; j++) {
-        const d = 1.98 * j;
-        r(50 - d, 4 + j, d * 2, 1.25, ink);
-        if (j > 2) r(53 - d, 5 + j, d * 2 - 6, 1.2, cream);
-        if (j > 5) r(58 - d, 6 + j, d * 2 - 16, 1.2, '#866145');
-      }
-      box(5, 25, 90, 4, cream);
-      for (const x of [12, 88]) {
-        box(x - 3, 18, 6, 7, cream);
-        disc(x, 16, 2.5, gold);
-      }
-      insignia(c, id, 50, 18, 6, w/h);
+      gable(c, 3, 0, 94, 26, '#435576', '#252e4a', '#805235', cream, 9);
+      ledge(c, 4, 27, 92, 2, '#99654c', cream);
+      for (let x = 9; x < 94; x += 5) r(x,28,2,1.3,gold);
+      insignia(c, id, 50, 19.5, 5, w/h);
       for (const x of [10, 29, 66, 85]) {
         box(x, 29, 6, 31, cream);
         r(x + 2, 31, 1, 26, '#d7ad75');
