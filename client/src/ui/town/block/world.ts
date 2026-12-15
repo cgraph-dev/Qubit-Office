@@ -171,11 +171,15 @@ export function walk(a: Actor, scene: Scene, at: Point) {
   a.path = next ? [next, ...route] : route;
   return true;
 }
-export function step(a: Actor, dt: number) {
+export function step(a: Actor, dt: number, blocked?: (next: Point) => boolean) {
   if (!a.goal) return;
   a.progress += dt * 4;
   while (a.path.length) {
     const p = a.path[0];
+    if (blocked && a.scene === 'street' && (a.at.y < 20 || a.at.y >= 24) && blocked(p)) {
+      a.progress = 0;
+      return;
+    }
     a.dir = p.x > a.at.x ? 'right' : p.x < a.at.x ? 'left' : p.y > a.at.y ? 'down' : 'up';
     if (a.progress < 1) return;
     a.at = a.path.shift()!;

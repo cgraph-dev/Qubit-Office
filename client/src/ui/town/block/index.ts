@@ -1,3 +1,4 @@
+import { delivery } from './delivery';
 import { tr } from '../../../../../shared/i18n';
 import type { AgentInfo } from '../../../../../shared/types';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../../art';
@@ -15,6 +16,7 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     stage = document.createElement('div'),
     cvs = document.createElement('canvas');
   const c = cvs.getContext('2d')!;
+  const van = delivery();
   const player = actor('street', 22, 18);
   let meeting: Point | undefined, leisure: 'drink' | 'read' | undefined;
   let using: ObjectAt | undefined, elapsed = 0;
@@ -369,7 +371,10 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     if (!reduced.matches) t += dt;
     sync();
     const previous = scene();
-    step(player, dt);
+    const walkers = [player, ...locals.map(m => m.a), ...Array.from(staff.values(), s => s.a)];
+    if (!reduced.matches) van.advance(dt, walkers);
+    const blocked = reduced.matches ? undefined : van.blocked;
+    step(player, dt, blocked);
     if (using && !player.goal) {
       elapsed += dt;
       if (leisure) player.dir = 'up';
@@ -384,10 +389,10 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     }
     const coord = player.at.x + ',' + player.at.y;
     if (cvs.dataset.tile !== coord) cvs.dataset.tile = coord;
-    for (const s of staff.values()) step(s.a, dt);
+    for (const s of staff.values()) step(s.a, dt, blocked);
     for (const m of locals) {
       if (reduced.matches) break;
-      if (m.a.goal) step(m.a, dt);
+      if (m.a.goal) step(m.a, dt, blocked);
       else if ((m.delay -= dt) <= 0) {
         m.index = (m.index + 1) % m.path.length;
         const [dest, x, y] = m.path[m.index];
@@ -402,7 +407,8 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     }
     g.drawImage(surface, 0, 0);
     const queue: { y: number; paint: () => void }[] = [];
-    const present = [player, ...locals.map((m) => m.a), ...[...staff.values()].map((s) => s.a)].filter(
+    if (!reduced.matches && van.outside) walkers.push(van.courier);
+    const present = walkers.filter(
       (a) => a.scene === scene(),
     );
     const open = present.some(
@@ -475,6 +481,13 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
           }
         },
       });
+    }
+    if (!reduced.matches && scene() === 'street') {
+      queue.push({ y: 342, paint: () => van.paint(g) });
+      if (van.outside) {
+        person(van.courier, 713);
+        queue.push({ y: feet(van.courier).y, paint: () => van.parcel(g) });
+      }
     }
     person(player, 224);
     for (const l of locals) person(l.a, l.seed);
