@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- Teatro, estação, escola, banco e prefeitura ganham telhados sem sobreposição. Os relógios acompanham a simulação.
+- A mansão ganhou um jardim iluminado e o mercado da orla recebeu um letreiro animado.
+- Visitantes locais embarcam na roda-gigante e usam os balanços. A base ganhou um pátio maior e o jardim memorial tem uma nova parada para leitura.
 - As falas agora saem das janelas da prisão. A praia fica livre da imagem sobreposta.
 - Reservas mantêm a partida de vôlei durante os mergulhos. A roda-gigante e os balanços ficam na extensão norte do parque.
 - O Clube Neon mantém o endereço do beco e recebe visitantes na pista iluminada.

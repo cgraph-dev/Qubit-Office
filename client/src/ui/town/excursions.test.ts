@@ -78,8 +78,11 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
         const branch = overlooks.some(([a,b])=>Math.abs(v-b)<1e-6 && u>=a && u<=boardwalkX);
         expect(bridge || spine || branch, 'western habitat walk').toBe(true);
       } else if (id === 'cemetery' && pt.y > 0) {
-        // Only the central aisle leads from the gate to the southern candles.
-        expect(x + pt.x).toBe(2 * memorial.x + memorial.w);
+        const center = 2 * memorial.x + memorial.w;
+        const aisle = Math.abs(x + pt.x - center) < 1e-6;
+        const crossing = pt.y === 80 && pt.x >= -44 && pt.x <= 0;
+        const shrine = pt.x === -44 && pt.y >= 35 && pt.y <= 80;
+        expect(aisle || crossing || shrine, 'memorial paving').toBe(true);
         expect(y + pt.y).toBeLessThanOrEqual(2 * (memorial.y + memorial.h - 10));
       } else {
         expect(Math.abs(pt.x) <= w / 2 && pt.y <= 0 && pt.y >= -h, id).toBe(true);

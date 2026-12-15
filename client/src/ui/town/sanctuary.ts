@@ -311,15 +311,40 @@ function castleWalk(c: CanvasRenderingContext2D) {
 
 // A second garden across the cemetery gate. Leave the public east-west path
 // at y=480 intact and align the private paving with the visitor's footsteps.
-export const memorial = { x: 1056, y: 440, w: 40, h: 70 };
+export const memorial = { x: 1051, y: 440, w: 50, h: 70 };
 export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
   castleWalk(c);
-  c.translate(memorial.x, memorial.y);
+  c.translate(memorial.x + memorial.w / 2 - 20, memorial.y);
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
+  // Side cloisters meet the crosswalk at y=480. The north end of
+  // each walk has a little arched shrine, clear of the main candle aisle.
+  for (const center of [-2, 42]) {
+    c.save();
+    c.translate(center, 0);
+    c.scale(.6, 1);
+    const x = 0;
+    r(x-5,0,10,36,'#41634d');
+    for (let j=0;j<7;j++) {
+      r(x-4,9+j*4,8,3.8,'#68596c');
+      r(x-3,9+j*4,6,3,'#bcac9f');
+      r(x-2,9+j*4,4,.65,'#efdbc1');
+    }
+    r(x-4,47,8,19,'#385149');
+    for (const y of [0,53]) {
+      r(x-4,y,9,10,'#332c42');
+      r(x-3,y-2,7,10,'#7f7889');
+      r(x-2,y-3,5,2,'#e1d3cb');
+      r(x-2,y,5,7,'#40354e');
+      r(x,y+1,1,5,'#ffdea3');
+      r(x-1,y+2,3,1,'#ffdea3');
+      r(x-4,y+8,9,1,'#c7bac7');
+    }
+    c.restore();
+  }
   // Paired rose trellises flank the procession walk. Break at the public path.
   for (const x of [6, 34]) {
     for (const [top, end] of [[2, 33], [50, 67]]) {
@@ -387,7 +412,7 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
         ctx.fillStyle = '#c9ffff';
         ctx.fillRect(x - 1, y - 2, 3, 4);
       }
-      ctx.translate(2 * memorial.x, 2 * (memorial.y - 14));
+      ctx.translate(2 * memorial.x + memorial.w - 40, 2 * (memorial.y - 14));
       for (let i = 0; i < 10; i++) {
         const phase = (t / 4 + i * 0.37) % 1;
         const x = (i % 2 ? 68 : 12) + Math.sin(i + phase * 6) * 8;

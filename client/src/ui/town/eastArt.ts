@@ -494,7 +494,11 @@ function courtyard(c: C, id: string) {
   const { panel, box, crate } = brushes(c);
   const base = id === 'base',
     w = base ? 148 : 136,
-    h = base ? 128 : 94;
+    h = base ? eastLots.base.art[1] : 94;
+  if (base) {
+    box(2, 94, 144, h-95, '#898d84');
+    for (let x = 4; x < 145; x += 8) box(x, 101, 6, 1, '#ebdfa8');
+  }
   box(2, h - 34, w - 4, 33, base ? '#888984' : '#756771');
   for (let i = 3; i < w - 9; i += 10)
     for (let y = h - 30; y < h - 5; y += 6) box(i, y, 9.5, 5.5, (i + y) % 3 ? '#ffffff14' : '#2f223323');
@@ -506,6 +510,15 @@ function courtyard(c: C, id: string) {
   }
   if (base) {
     for (const x of [11, 25, 131]) crate(x, 99);
+    for (const x of [11, 97]) {
+      box(x, 119, 39, 6, '#565969');
+      for (let i=0; i<6; i++) box(x+1+i*6, 120, 4, 4, i%2 ? '#f0d496' : '#c7c9b0');
+    }
+    for (const x of [57, 91]) {
+      panel(x-2,129,5,10, '#344052');
+      box(x-1,130,3,2,'#83ffbd');
+    }
+    for (let y=106; y<139; y+=6) box(73,y,2,3,'#f7e6be');
     for (const x of [59, 88]) for (let i = 0; i < 6; i++) box(x, 103 + i * 4, 1.5, 3, '#f8cb6a');
     panel(35, 91, 16, 14, '#38404c');
     box(36, 92, 14, 2, '#ffb860');
