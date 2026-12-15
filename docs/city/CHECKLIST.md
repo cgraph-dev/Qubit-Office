@@ -43,7 +43,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 129 of 200 boxes checked and 71 open. The numbered requirements account for 74 of 132 checked. The other 55 of 68 are implementation and review notes. These rows overlap and vary in scope. The 64.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 131 of 200 boxes checked and 69 open. The numbered requirements account for 75 of 132 checked. The other 56 of 68 are implementation and review notes. These rows overlap and vary in scope. The 65.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -204,7 +204,8 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Widen the harbor to 4,648 units. Group finance around the square, tech near HQ, film and TV near the airport and nightlife along the eastern loop. Keep the 49 destination IDs. The bank, studio, tech, brokerage, cinema and Striptease now span 70, 110, 94, 66, 104 and 110 units respectively.
 - [x] Give the square a 112 × 112 footprint, fountain jets and a perimeter walk. Blend garden, park and farm edges into shared grass. Separate the waterfall from the garden path. Review street screenshots at all 49 sites.
 - [x] Run `node scripts/check-city-zoom.cjs` against the local mock city. Check garden hover, hit testing at all 49 site centers and fixed agent scale relative to terrain over six wheel steps at each of three viewport sizes. This checks targeting, not the interior of every venue.
-- [ ] Stress-test the eastern loop with sustained traffic and check every junction at night and in rain.
+- [x] Stress-test the eastern loop with sustained traffic and check every junction at night and in rain.
+  c5c8a13 — `node scripts/check-city-rush.cjs` ran ten simulated minutes with 50 crossing requests on both branches. Longest stop 6.14 s rounded up. `CITY_SHEET=/tmp/qubit-rain node scripts/check-city-junctions.cjs` captured all 24 junctions at 23:00 in rain. The review exposed a stalled car in a bus turn, now covered by `dispatch.test.ts`.
 - [ ] Check timed buses against other moving traffic at intersections, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
 
 ### Eastern trail and traffic follow-up
@@ -319,9 +320,11 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 - [x] E1 Draw front, rear, side and corner poses for compact cars, sedans, taxis, pickups, buses, bikes and delivery vans. Add doors, brake lights, indicators, headlights and distance-based wheels.
   - 60835e0 · Directional vehicle sheet reviewed across eight headings. Bikes here are motorcycles. Pedal cycles are in the repair shop. Traffic scheduling is tracked separately.
-- [ ] E2 Schedule intersections, yield to pedestrians and reserve turns. Stress-test blocked crossings, a stopped bus, opposing traffic and deadlock recovery.
+- [x] E2 Schedule intersections, yield to pedestrians and reserve turns. Stress-test blocked crossings, a stopped bus, opposing traffic and deadlock recovery.
+  c5c8a13 — `yielding.test.ts` exercises both queues, crossing clearance and turn release when a stationary service blocks one exit.
 - [ ] E3 Make parking bays, chargers, gas station, workshop, tow yard and car wash functional stops. Keep drivers and vehicles paired through entry and exit.
 - [ ] E4 Add bus, tram and rail transfers. Show route, next stop and occupancy. Animate queuing, boarding, seating and alighting. Provide a walking alternative.
+  Partial in a169c70. Four shared seats, overflow queuing, seat release on recall and next-stop labels on occupied buses. Intermodal transfers and full boarding animations remain open.
 - [ ] E5 Add emergency lanes, ferry piers, airport and rooftop pads. Test ambulance unloading, fire truck departure, helicopter shadow, train arrival and boat docking.
 
 ## F · Everyday city
