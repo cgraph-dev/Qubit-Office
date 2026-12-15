@@ -21,7 +21,6 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| K22 | `vehicles.ts` `driving.ts` `signals.ts` | Check turning views, queue clearance and pedestrian priority on the same roads. |
 | I6 | `weather.ts` `effects.ts` | Check quiet alternatives, event timing and sound controls. |
 
 ## Deferred review and business

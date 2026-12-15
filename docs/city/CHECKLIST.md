@@ -44,7 +44,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 174 of 200 boxes checked and 26 open. The numbered requirements account for 115 of 132 checked. The other 59 of 68 are implementation and review notes. These rows overlap and vary in scope. The 87% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 176 of 200 boxes checked and 24 open. The numbered requirements account for 116 of 132 checked. The other 60 of 68 are implementation and review notes. These rows overlap and vary in scope. The 88% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -200,7 +200,8 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Cache dusk lettering with each signed facade. Keep cast shadows at ground level, carve both rock portals and replace the HQ pocket planters with flower beds and birdbaths. Compare day and night views of ten sites.
 - [x] Route six vehicle styles along the harbor lanes with 64 headings. Align the passing aircraft with the runway on both maps for a rolling touch-and-go.
 - [x] Give paired outings localized scripted dialogue, speaker pauses, overlap checks and a quiet mode. Keep work sessions separate from simulated conversations.
-- [ ] Add taxiing and terminal stops. Check how long trips and busy periods affect paired activities. Review remaining custom district facades separately from shared storefronts.
+- [x] Add taxiing and terminal stops. Check how long trips and busy periods affect paired activities. Review remaining custom district facades separately from shared storefronts.
+  - 4982a55 · Both layouts held at stand 02 for 210 frames at 30 Hz. Seven airport walks admitted three pairs each after a crossing hold and one simulated recall. scripts/check-city-facades.cjs rendered 34 sites by day, dusk and night. Reviewed the separate eastern artwork including the airport, base, trailers, estate and market. This does not certify street-scale appearance on every device.
 - [x] Give the pool a larger recreation block. The current west curve limits its width. Move the road before expanding the deck.
   - 1b49714 · The west bend and crossing moved east together. The deck grew from 90 × 50 to 104 × 54. Geometry checked 6,015 walk cells and 49 sites. All five bus routes cleared the buildings. Reviewed the activity sheet and checked 442 activity frames.
 - [x] Widen the harbor to 4,648 units. Group finance around the square, tech near HQ, film and TV near the airport and nightlife along the eastern loop. Keep the 49 destination IDs. The bank, studio, tech, brokerage, cinema and Striptease now span 70, 110, 94, 66, 104 and 110 units respectively.
@@ -465,7 +466,8 @@ Each building opens straight into its own furnished space. Keep the shared agent
   - 9829c61 · Cemetery and castle are separate itineraries. The castle ghost follows to the library as the stair opens.
 - [x] K21 Caves and dungeon. Distinct mine, mushroom chambers, flood tunnels, ladders, rails, treasure room and dragon den. Solve cooperative puzzles, meet original creatures and return without losing work.
   - 9829c61, 4dd0c11 · Mine, mushrooms, flooded ladders and dragon den alternate with existing vault visits. fantasyRoute and vaultRoute check paired and solo progression and return.
-- [ ] K22 Transport. Draw front, rear, side and turning views for varied cars, taxis, limousine, bus, emergency vehicles, decorative tracked parade vehicle, trains and boats. Add layered aircraft, birds and dragons. Check lane changes, crossings, parking and shadows.
+- [x] K22 Transport. Draw front, rear, side and turning views for varied cars, taxis, limousine, bus, emergency vehicles, decorative tracked parade vehicle, trains and boats. Add layered aircraft, birds and dragons. Check lane changes, crossings, parking and shadows.
+  - 450d5f0 · scripts/check-city-fleet.cjs sampled 11,520 boat positions against land, piers and buoys. Reviewed eight headings for 18 models and fixed missing train sides. The rush check used both eastern lanes, two bus lines and 50 pedestrian requests over ten simulated minutes with zero car–bus contacts. Traffic clearance covered five bus lines, seven paths and three classic roundabouts. The focused run included parking, emergency trips, aircraft and transfers.
 - [ ] K23 Extend the world beyond these examples with connected neighbourhoods. Every venue needs an appropriate work role, such as a hotel receptionist or museum curator. At its desk support agent selection, brainstorming, saved plans, reports and a return to the session. Continuous business execution has separate requirements in BUSINESS.md.
 
 ## L · Seasonal art and effects
