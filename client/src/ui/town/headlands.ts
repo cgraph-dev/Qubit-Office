@@ -1,3 +1,4 @@
+import { attractions } from './midway';
 import { fairground } from './greenway';
 import { residentialPlot } from './residential';
 import { bed, turf, wind } from './horticulture';
@@ -109,8 +110,8 @@ export function headlands() {
   // The park continues across the avenue. Raised borders sit in the gaps
   // between the walking loop and the seats, leaving their fronts open.
   const borders = [
-    [216, -35, 28], [302, -43, 36], [348, -42, 44],
-    [396, -60, 38], [236, -8, 48], [292, -12, 42], [344, -12, 42], [398, -14, 48],
+    [216, -35, 28], [309, -44, 24],
+    [402, -13, 30], [236, -8, 48], [292, -12, 42], [344, -12, 42], [426, -14, 36],
   ];
   for (const [x, y, w] of borders) {
     c.save();
@@ -118,6 +119,24 @@ export function headlands() {
     c.scale(0.55, 0.55);
     bed(c, 0, 0, w, x % 3);
     c.restore();
+  }
+  // Timber aprons end at the path edge. Side railings leave the centre
+  // open for the boarding line and the two return lanes.
+  for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,-50,30,13],[398,-71,40,17]]) {
+    c.fillStyle='#594044';
+    c.fillRect(x,y,w,h);
+    for(let i=1;i<w-1;i+=3) {
+      c.fillStyle=i%2?'#ca925f':'#e2af77';
+      c.fillRect(x+i,y+.7,2.7,h-1.6);
+      c.fillStyle='#805348';
+      c.fillRect(x+i+.7,y+1,1,1);
+    }
+    for(const u of [x,x+w-2]) {
+      c.fillStyle='#523144';
+      c.fillRect(u,y-3,2,h+2);
+      c.fillStyle='#ffcf70';
+      c.fillRect(u,y-4,2,2);
+    }
   }
   const peaks: [number, number, number][] = [
     [1030, -104, 1.24],
@@ -155,6 +174,7 @@ export function headlands() {
       if (c.isPointInStroke(river, px, py)) continue;
       c.lineWidth = 27;
       if (c.isPointInStroke(trail, px, py)) continue;
+      if (attractions.some(([x,y,w,h])=>a>x-4 && a<x+w+4 && b>y && b<y+h+8)) continue;
       if (Math.hypot(a - 536, b + 174) < 23) continue;
       if (a < 450 && a > 188 && b > -80 && b < 0 &&
           borders.some(([x, y, w]) => b > y - 10 && b < y + 22 && a > x - 10 && a < x + w * .55 + 10))

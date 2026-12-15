@@ -1,0 +1,82 @@
+import { tools } from './horticulture';
+import { carouselAt, tossAt } from './rides';
+import { ledge } from './roofForms';
+
+type C = CanvasRenderingContext2D;
+type Rider = (seed:number, x:number, y:number, dir?:'left'|'right'|'up'|'down', action?:'stand'|'raise_hand')=>void;
+const navy='#322439', gilt='#ffc24a', pearl='#fff0c1', red='#bf3646', teal='#258d91';
+
+// Share the visible footprints with the map's entry targets.
+export const attractions = [
+  [247,-114,68,81], [355,-82,32,45], [178,-117,60,57], [398,-104,40,52],
+] as const;
+
+export function midway(c:C,t:number,visitor:Rider) {
+  const {box,oval,stroke}=tools(c);
+  c.save();
+  c.translate(208,-72);
+  for(const [y,w,h,color] of [[5,30,11,'#23213a66'],[1,28,11,navy],[0,27,10,red],[-2,27,10,gilt],[-3,26,10,'#a25a48']] as const)
+    oval(0,y,w,h,color);
+  const horses=carouselAt(t);
+  for(const front of [false,true]){
+    if(front){
+      box(-5,-28,10,28,navy);
+      box(-4,-26,8,24,teal);
+      for(const y of [-20,-13,-6])box(-4,y,8,2,gilt);
+    }
+    for(const seat of horses){
+      if((seat.z>=0)!==front) continue;
+      c.save();
+      c.translate(Math.round(seat.x),Math.round(seat.y)-5);
+      if(seat.reverse)c.scale(-1,1);
+      box(-1,-30,2,34,navy);
+      box(-1,-30,1,33,gilt);
+      if(seat.seed)visitor(seat.seed,0,1);
+      for(const x of [-4,3])box(x,0,2,4,navy);
+      oval(0,-1,6,3,navy);
+      oval(0,-1,5,2,pearl);
+      box(-2,-3,5,3,red);
+      box(3,-7,4,6,navy);
+      box(4,-6,5,3,pearl);
+      box(5,-6,1,1,navy);
+      box(-7,-3,3,2,gilt);
+      c.restore();
+    }
+  }
+  // Scalloped striped canopy with a raised, gilded finial.
+  oval(0,-27,30,5,navy);
+  for(let i=0;i<10;i++){
+    const x=-30+6*i;
+    c.fillStyle=i%2?red:pearl;
+    c.beginPath();c.moveTo(0,-41);c.lineTo(x,-27);c.lineTo(x+6,-27);c.fill();
+    oval(x+3,-27,3,3,i%2?red:pearl);
+    box(x+2,-25,2,1,(i+Math.floor(t*4))%3?gilt:'#fff');
+  }
+  stroke('M-30 -27L0 -41L30 -27',1.4,navy);
+  box(-1,-46,2,7,navy);box(1,-46,8,4,red);oval(0,-41,3,2,gilt);
+  c.restore();
+
+  c.save();
+  c.translate(418,-73);
+  box(-18,-18,36,26,navy);
+  box(-16,-17,32,23,'#623858');
+  for(let i=-1;i<=1;i++){
+    const x=10*i;
+    oval(x,-11,4,4,navy);oval(x,-11,3,3,[gilt,teal,red][i+1]);
+    box(x-1,-13,1,1,pearl);
+    box(x-1,-8,2,6,gilt);
+  }
+  ledge(c,-19,0,38,3,'#9b5062',pearl);
+  ledge(c,-20,-18,40,8,teal,gilt);
+  for(let x=-18;x<19;x+=6)box(x,-18,3,4,pearl);
+  const shot=tossAt(t);
+  for(let j=0;j<2;j++)visitor(2981+j,j?10:-10,18,'up',shot.player===j&&!shot.hit?'raise_hand':'stand');
+  c.strokeStyle=shot.hit?'#ffffa4':'#ffb434';
+  c.lineWidth=1.5;
+  c.beginPath();c.ellipse(shot.x,shot.y,4,1.8,0,0,Math.PI*2);c.stroke();
+  if(shot.hit)for(let i=0;i<5;i++){
+    const f=(t%3-1.35)/1.65;
+    box(shot.x+(i-2)*6*f,-5-18*f+9*f*f+i%2*4,1.4,2,i%2?gilt:pearl);
+  }
+  c.restore();
+}

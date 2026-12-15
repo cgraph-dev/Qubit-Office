@@ -1,4 +1,4 @@
-import { crown } from './roofForms';
+import { crown, gable, ledge, returns } from './roofForms';
 import { tools } from './horticulture';
 import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
@@ -225,13 +225,20 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     r(31, 23 + 3 * j, 19, 1, '#7b7489');
     r(32 + 3 * (j % 2), 24 + 3 * j, 3, 1, trim);
   }
-  spire(40, 23, 9);
-  for (let i = 0; i < 8; i++) {
-    r(39 - i, 17 + i, 2 * i + 3, 2, trim);
-    r(40 - i, 18 + i, 2 * i + 1, 2, '#827790');
-  }
+  returns(c,30,21,21,18,3);
+  gable(c,29,4,23,16,'#68548c','#362e55',stone,trim,4);
+  crossAt(40,0,'#ffd57b');
+  ledge(c,34,32,13,3,slate,trim);
   oval(40, 23, 4, 4, ink);
-  oval(40, 23, 3, 3, Math.sin(t * 2) > 0 ? '#f69791' : '#ce799b');
+  for(let i=0;i<6;i++) {
+    const a=i*Math.PI/3;
+    oval(40+Math.cos(a)*2,23+Math.sin(a)*2,1,1,i%2?'#cb8df5':'#e16485');
+  }
+  for(const x of [25,53]){
+    ledge(c,x-4,38,11,2,slate,trim);
+    r(x,31,3,5,ink);
+    r(x+1,32,1,3,'#fdc778');
+  }
   r(40, 20, 1, 7, slate);
   r(37, 23, 7, 1, slate);
   oval(40, 23, 1, 1, sun);
@@ -320,7 +327,7 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
   for (const center of [-2, 42]) {
     c.save();
     c.translate(center, 0);
-    c.scale(.6, 1);
+    c.scale(.95, 1);
     const x = 0;
     r(x-5,0,10,36,'#41634d');
     for (let j=0;j<7;j++) {
@@ -339,6 +346,20 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
       r(x-4,y+8,9,1,'#c7bac7');
     }
     c.restore();
+  }
+  // Gabled reliquaries at the ends of the cloisters.
+  for (const x of [-2,42]) {
+    gable(c,x-6,-6,12,6,'#71688d','#443956','#997f8a','#ffd88e',3);
+    ledge(c,x-5,10,10,1.8,'#807489','#ede2c9');
+  }
+  // Brass vases flank the eastern offering stone, clear of the visitor's feet.
+  for(const vase of [39,45]){
+    r(vase-1,8,3,4,'#a67950');
+    r(vase-1,8,2,1,'#ffec92');
+    for(let i=-1;i<=1;i++) {
+      r(vase+i,5+i*i,1,3,'#358655');
+      r(vase+i*1.6,4+i*i,1.7,1.7,i?'#ffa1bc':'#ffdd72');
+    }
   }
   // Paired rose trellises flank the procession walk. Break at the public path.
   for (const x of [6, 34]) {
@@ -408,6 +429,21 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
         ctx.fillRect(x - 1, y - 2, 3, 4);
       }
       ctx.translate(2 * memorial.x + memorial.w - 40, 2 * (memorial.y - 14));
+      // A pair of doves settle on opposite shrines before crossing the roses.
+      for (const side of [-1,1]) {
+        const u=(t/12+(side < 0 ? .12 : 0))%2;
+        const f=Math.min(1,(u%1)*2);
+        const x=40+side*44*Math.cos((Math.floor(u)+f)*Math.PI);
+        const y=15-33*Math.sin(f*Math.PI)+side*4;
+        const wing=f===1?1:Math.round(Math.sin(t*15)*4);
+        ctx.fillStyle='#514976';
+        ctx.fillRect(x-4,y-1,8,4);
+        ctx.fillStyle='#f9f2dc';
+        ctx.fillRect(x-3,y-2,6,4);
+        ctx.fillRect(x-side*3-1,y-4,3,3);
+        ctx.fillStyle='#cebfe1';
+        ctx.fillRect(x-1,y-2+Math.min(0,wing),4,2+Math.abs(wing));
+      }
       for (let i = 0; i < 10; i++) {
         const phase = (t / 4 + i * 0.37) % 1;
         const x = (i % 2 ? 68 : 12) + Math.sin(i + phase * 6) * 8;

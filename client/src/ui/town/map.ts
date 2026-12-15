@@ -1,3 +1,4 @@
+import { attractions } from './midway';
 import { duskTrail, linkPaths } from './trailLinks';
 import { windowCall, windowLine } from './prisonWindows';
 import { setback } from './forecourt';
@@ -318,7 +319,7 @@ export function cityMap(
     });
     grove.onclick = () => enter('cemetery', tr('Cemitério'));
     world.append(grove);
-    for (const [x, y, w, h] of [[257,-85,48,51], [356,-74,29,36]]) {
+    for (const [x, y, w, h] of attractions) {
       const ride = document.createElement('button');
       ride.type = 'button';
       ride.tabIndex = -1;
@@ -2300,6 +2301,10 @@ export function cityMap(
         Array.from(crowd.entries()).find(
           ([,other]) => other !== p && other.seated && other.reservation?.bench === spot.bench,
         );
+      // On the south fairground benches agents look back at the rides.
+      const watchingFair = resting && resting[1] < 0 && resting[0] >= 488 && resting[0] <= 808
+        && resting[1] >= -88 && !chatting && p !== me && !quiet.checked;
+      const photo = watchingFair && (clock-p.satAt)%9;
       const watching = resting && birdSeat(resting);
       if (watching && (p === me || (seat?.bench !== resting && (!chatting || spot.side < 0))))
         sparrows(
@@ -2337,7 +2342,7 @@ export function cityMap(
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: carrying ?? outing?.held,
-        dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : resting ? 'down' : p.dir),
+        dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
         seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
@@ -2365,12 +2370,31 @@ export function cityMap(
           for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(x - 15 + i * 3, y - 4 + j * 3, 3, 3);
       }
       if (p.outside === 'cemetery' && outing?.pose === 'raise_hand') {
+        if (outing.x === 44 && outing.y === 60) {
+          for (let i = -2; i <= 2; i++) {
+            c.fillStyle = '#45804a';
+            c.fillRect(x+3*i,y-10,2,8);
+            c.fillStyle = i%2 ? '#ff78ae' : '#fff3b1';
+            c.fillRect(x+3*i-1,y-12+i*i,4,4);
+          }
+        }
         for (let i = 0; i < 6; i++) {
           c.fillStyle = i % 2 ? '#ffcd72' : '#fff5dc';
           c.fillRect(x + 6 + i, y - 4 - (i % 3) * 1.5, 2, 2);
         }
       }
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if (typeof photo==='number' && photo>1 && photo<3) {
+        c.fillStyle='#24304c';
+        c.fillRect(x+5,y-23,9,7);
+        c.fillStyle='#86cfff';
+        c.fillRect(x+6,y-22,7,5);
+        if(photo>2 && photo<2.2){
+          c.fillStyle='#fff9b4';
+          c.fillRect(x+4,y-27,10,2);
+          c.fillRect(x+8,y-31,2,10);
+        }
+      }
       if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
       if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;

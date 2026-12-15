@@ -55,13 +55,32 @@ export function timberStation(c: C) {
   returns(c, 27, 45, 46, 49, 5);
   bar(3, 43, 94, 5, '#703431');
   for (let i = 5; i < 98; i += 4) bar(i, 44, 2, 3, '#e2af6d');
-  eaves(c, 1, 35, 98, 8, 2);
+  // The barrel vault ends in a copper gutter over two covered ticket bays.
+  ledge(c, 2, 43, 96, 7, '#336672', '#ffcf7e');
+  for(const x of [3,72]){
+    gable(c,x,27,25,16,'#38808b','#193a52','#964948','#ffcc7b',4);
+    for(let i=0;i<3;i++)bar(x+9+i*3,39,2,3,'#ffdea4');
+    ledge(c,x,59,25,6,'#245467','#ffdc99');
+    for(const u of [x+1,x+21]) {
+      bar(u,60,3,33,'#472e3e');
+      bar(u,61,1,29,'#eda766');
+      bar(u-1,86,5,6,'#536079');
+    }
+  }
 }
 
 export function theatreWings(c: C) {
   for (const x of [1, 71]) {
     const centre = x < 50 ? 14 : 86;
-    crown(c, centre-12, 14, 24, 17, '#35586b', '#f1bd72');
+    c.fillStyle='#653545';
+    c.fillRect(centre-10,19,20,13);
+    gable(c, centre-12, 4, 24, 21, '#437887', '#203951','#a44b41', '#f1bd72',4);
+    for(let i=-1;i<=1;i++){
+      c.fillStyle='#302137';
+      c.fillRect(centre+i*5-2,24,4,7);
+      c.fillStyle='#ffd783';
+      c.fillRect(centre+i*5-1.5,25,3,4);
+    }
     ledge(c, centre-12, 32, 24, 3, '#843d38', '#ffc87c');
     returns(c, centre-10, 34, 20, 54, 3);
     for (const u of [x + 3, x + 24]) {
@@ -443,6 +462,22 @@ export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
 }
 
 export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if(id === 'theatre' || id === 'station'){
+    c.save();
+    c.scale(w / 50,h / 50);
+    c.translate(-50,-100);
+    const opera=id==='theatre';
+    const y=opera ? 42 : 44;
+    for(let i=0;i<21;i++){
+      const x=50+(i-10)*(opera?2.45:4.5);
+      const pulse=(i+Math.floor(t*5))%7;
+      c.fillStyle=pulse<2?'#ffcd5466':'#502f38';
+      c.fillRect(x-1,y-1,2,2);
+      c.fillStyle=pulse<2?'#fffbd2':'#ffa950';
+      c.fillRect(x-.5,y-.7,1,1.3);
+    }
+    c.restore();
+  }
   if (id === 'station' || id === 'school' || id === 'hall') {
     c.save();
     c.scale(w / 50, h / 50);

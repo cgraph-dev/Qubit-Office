@@ -80,9 +80,10 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
       } else if (id === 'cemetery' && pt.y > 0) {
         const center = 2 * memorial.x + memorial.w;
         const aisle = Math.abs(x + pt.x - center) < 1e-6;
-        const crossing = pt.y === 80 && pt.x >= -44 && pt.x <= 0;
+        const crossing = pt.y === 80 && pt.x >= -44 && pt.x <= 44;
         const shrine = pt.x === -44 && pt.y >= 35 && pt.y <= 80;
-        expect(aisle || crossing || shrine, 'memorial paving').toBe(true);
+        const flowers = pt.x === 44 && pt.y >= 60 && pt.y <= 80;
+        expect(aisle || crossing || shrine || flowers, 'memorial paving').toBe(true);
         expect(y + pt.y).toBeLessThanOrEqual(2 * (memorial.y + memorial.h - 10));
       } else {
         expect(Math.abs(pt.x) <= w / 2 && pt.y <= 0 && pt.y >= -h, id).toBe(true);

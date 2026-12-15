@@ -1,3 +1,4 @@
+import { gable, ledge } from './roofForms';
 import { tools } from './horticulture';
 import type { Dir, Pose } from '../../art';
 
@@ -7,12 +8,11 @@ const ink = '#393246', cream = '#fff0c8';
 export function farmBuildings(c: C) {
   const { box, oval } = tools(c);
   // Projecting gable above the loft and two lean-tos on the barn wings.
-  for (let j = 0; j < 20; j++) {
-    box(286 - j, 13 + j, 2 * j + 2, 1, ink);
-    if (j > 2) box(289 - j, 13 + j, 2 * j - 4, 1, cream);
-    if (j > 5) box(292 - j, 13 + j, 2 * j - 10, 1, '#ba4737');
-  }
-  box(276, 33, 22, 21, ink);
+  box(270,31,34,26,ink);
+  box(272,33,30,22,'#ac4037');
+  gable(c,266,16,42,21,'#78939e','#394767','#ae4133',cream,4);
+  box(276,38,22,17,ink);
+  ledge(c,272,56,30,3,'#874936',cream);
   for (let j = 0; j < 19; j++) {
     const h = 6 + (j * 7) % 5;
     box(278 + j, 54 - h, 1, h, j % 3 ? '#e19a34' : '#ffda69');

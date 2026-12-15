@@ -1,3 +1,4 @@
+import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { fairgroundAt } from './rides';
@@ -123,9 +124,9 @@ export function fairground(c: C, t: number) {
   const { box, oval, stroke } = tools(c);
   const ink = '#382844', brass = '#ffc559', cream = '#fff3ce';
   const { cabins, swings, walkers } = fairgroundAt(t);
-  function visitor(seed: number, x: number, y: number, dir?: 'left' | 'right' | 'up' | 'down') {
+  function visitor(seed: number, x: number, y: number, dir?: 'left' | 'right' | 'up' | 'down', action?: 'stand' | 'raise_hand') {
     const sprite = characterSprite({
-      appearance: appearanceFromSeed(seed), dir: dir ?? 'down', pose: dir ? 'walk' : 'sit',
+      appearance: appearanceFromSeed(seed), dir: dir ?? 'down', pose: action ?? (dir ? 'walk' : 'sit'),
       held: 'none', seated: !dir, frame: Math.floor(t * (dir ? 9 : 2)),
     });
     c.save();
@@ -134,25 +135,22 @@ export function fairground(c: C, t: number) {
     c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
     c.restore();
   }
+  midway(c,t,visitor);
   c.save();
-  c.translate(281, -62);
-  for (const x of [-23, 21]) {
-    box(x, 12, 2, 17, ink);
-    box(x + 1, 13, 6, 4, '#fa594b');
-    box(x + 1, 13, 6, 1, cream);
+  c.translate(281, -76);
+  oval(0,39,28,5,'#24334d66');
+  for(const [w,color] of [[6,ink],[4,'#c64448'],[1,cream]] as const)
+    stroke('M-20 40L0 0L20 40',w,color);
+  box(-25,38,50,4,ink);
+  for(let j=0;j<12;j++)box(-24+4*j,39,3.7,2,j%2?'#b3684b':'#d99a62');
+  for (const radius of [32,28,13]) {
+    c.beginPath();c.arc(0,0,radius,0,Math.PI*2);
+    c.lineWidth=3;c.strokeStyle=ink;c.stroke();
+    c.lineWidth=1;c.strokeStyle=radius===28?'#52cbd2':brass;c.stroke();
   }
-  oval(0, 27, 21, 4, '#24334d66');
-  for (const [width, color] of [[5, ink], [3, '#e45949'], [1, cream]] as const)
-    stroke('M-14 27L0 0L14 27', width, color);
-  for (const radius of [18, 9]) {
-    c.beginPath();
-    c.arc(0, 0, radius, 0, Math.PI * 2);
-    c.lineWidth = 3;
-    c.strokeStyle = ink;
-    c.stroke();
-    c.lineWidth = 1;
-    c.strokeStyle = brass;
-    c.stroke();
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16;
+    oval(30*Math.cos(a),30*Math.sin(a),1.2,1.2,(i+Math.floor(t*4))%4?brass:cream);
   }
   for (const { x, y } of cabins) {
     c.beginPath();
@@ -164,10 +162,15 @@ export function fairground(c: C, t: number) {
   cabins.forEach(({ x, y, seed }, i) => {
     x = Math.round(x);
     y = Math.round(y);
-    box(x - 5, y - 4, 10, 11, ink);
-    box(x - 4, y - 3, 8, 6, '#93e9e9');
+    const paint = ['#e24952',brass,'#32a397','#cd5796'][i%4];
+    box(x-1,y-6,2,4,ink);
+    box(x-7,y-5,14,13,ink);
+    box(x-6,y-4,12,10,'#80cbd8');
+    box(x-6,y-4,3,7,'#b1e6e1');
+    box(x-7,y-5,14,2,paint);
+    box(x-5,y-5,8,1,cream);
     if (seed !== undefined) visitor(seed, x, y + 8);
-    box(x - 4, y + 3, 8, 3, ['#f05252', brass, '#41bfa4', '#f282aa'][i % 4]);
+    box(x-6,y+3,12,4,paint);
     box(x - 3, y + 3, 4, 1, cream);
   });
   oval(0, 0, 5, 5, ink);
@@ -182,16 +185,26 @@ export function fairground(c: C, t: number) {
     box(x, 78, 3, 35, ink);
     box(x, 78, 1, 34, brass);
   }
+  stroke('M330 113L333 78L337 113M353 113L356 78L360 113',1.8,ink);
+  for(let j=0;j<7;j++)box(331+j*4,74,4,4,j%2?cream:'#e5494c');
   box(330, 77, 29, 4, ink);
   box(331, 77, 27, 2, '#ed6450');
   for (const { x: worldX, angle: a, seed } of swings) {
-    const x = worldX - 26;
+    const x = worldX - 26 + Math.sin(a)*2;
     const y = 81 + Math.cos(a) * 25 + Math.sin(a) * 10;
     oval(x, 111 + Math.sin(a) * 6, 5, 2, '#27364f55');
-    for (const side of [-3, 3]) box(x + side, 81, 1, y - 81, ink);
+    for (const side of [-4, 4]) {
+      c.beginPath();
+      c.moveTo(worldX-26+side,81);
+      c.lineTo(x+side,y);
+      c.lineWidth=.85;
+      c.strokeStyle=ink;
+      c.stroke();
+    }
     box(x - 4, y, 9, 3, ink);
     box(x - 4, y, 9, 2, brass);
     if (seed !== undefined) visitor(seed, x, y + 4);
+    box(x-4,y+1,9,1,'#e16443');
   }
   c.restore();
   for (const { seed, x, y, dir } of walkers.sort((a, b) => a.y - b.y)) {

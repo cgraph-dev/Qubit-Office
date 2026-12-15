@@ -374,12 +374,15 @@ export function staysOutside(site: string) {
 }
 // Pause at the west shrine, then return to the candle aisle.
 const shrinePath = drivePath([[0, 0], [0, 80], [-44, 80], [-44, 35]]);
+const flowerPath = drivePath([[0, 0], [0, 80], [44, 80], [44, 60]]);
+const flowerWalk = flowerPath.length / walkingSpeed;
+const flowerVisit = 2 * flowerWalk + 4;
 const shrineWalk = shrinePath.length / walkingSpeed;
 const shrineVisit = 2 * shrineWalk + 3;
 const candlePath = drivePath([[0, 0], [0, 80], [0, 152]]);
 const candleWalk = candlePath.length / walkingSpeed;
 const candlePause = 4;
-const candleVisit = shrineVisit + candleWalk * 2 + candlePause;
+const candleVisit = shrineVisit + flowerVisit + candleWalk * 2 + candlePause;
 function courtyardTime(site: string) {
   return (openAir.has(site) ? 9 : outdoorDuration(site)) + (promenades.get(site)?.duration ?? 0);
 }
@@ -449,7 +452,12 @@ export function gardenVisit(site: string, elapsed: number) {
     if (age < shrineWalk + 3)
       return { x: -44, y: 35, dir: 'up' as const, pose: 'read' as const, held: 'book' as const };
     if (age < shrineVisit) return position(shrinePath, age - shrineWalk - 3, true);
-    const t = age - shrineVisit;
+    const flowers = age - shrineVisit;
+    if (flowers < flowerWalk) return position(flowerPath, flowers, false);
+    if (flowers < flowerWalk + 4)
+      return {x:44, y:60, dir:'up' as const, pose:'raise_hand' as const, held:'none' as const};
+    if (flowers < flowerVisit) return position(flowerPath, flowers - flowerWalk - 4, true);
+    const t = flowers - flowerVisit;
     if (t < candleWalk) return position(candlePath, t, false);
     if (t > candleWalk + candlePause) return position(candlePath, t - candleWalk - candlePause, true);
     return { x: 0, y: 152, dir: 'down' as const, pose: 'raise_hand' as const, held: 'none' as const };
@@ -484,7 +492,7 @@ export function returnToGate(site: string, elapsed: number) {
   const here = gardenVisit(site, elapsed);
   if (!here || Math.hypot(here.x, here.y) < 1e-6) return;
   const segments = [walks.get(site), promenades.get(site)?.drive, entrances.get(site), drives.get(site),
-    ...(site === 'cemetery' ? [candlePath, shrinePath] : []), ...(site === 'zoo' ? [crossing, westSpine, ...stops] : [])]
+    ...(site === 'cemetery' ? [candlePath, shrinePath, flowerPath] : []), ...(site === 'zoo' ? [crossing, westSpine, ...stops] : [])]
     .flatMap((path) => path?.segments ?? []);
   const points: Point[] = [[here.x, here.y], [0, 0]];
   for (const {x,y,dx,dy} of segments) {

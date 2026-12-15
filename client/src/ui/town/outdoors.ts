@@ -1,3 +1,4 @@
+import { gable, ledge, returns } from './roofForms';
 import { farmBuildings, farmMarket } from './harvest';
 import { lastFerry, wetlands, wetlandAt } from './littoral';
 import { volleyball } from './volleyball';
@@ -94,8 +95,13 @@ function landscape(id: string) {
     r(222, 47, 131, 72, ink);
     r(225, 50, 125, 66, '#aa463b');
     for (let i = 0; i < 22; i++) r(226 + i * 6, 49, 1, 68, '#732e35');
-    for (let j = 0; j < 40; j++)
-      r(226 - j / 4, 18 + j, 124 + Math.floor(j / 2), 1, j % 6 === 0 ? ink : '#445262');
+    returns(c,222,52,131,66,8);
+    gable(c,215,3,145,55,'#4e6f80','#293858','#a23f36',cream,12);
+    for(const x of [224,336]) {
+      r(x,52,12,5,ink);
+      for(let j=0;j<3;j++)r(x+1+4*j,53,2,3,'#edb554');
+    }
+    ledge(c,256,66,62,7,'#713c37',cream);
     // A slatted loft vent, glazed stalls and sill shadows break up the barn wall.
     for (const x of [234, 320]) {
       r(x - 2, 72, 23, 26, ink);
@@ -106,10 +112,6 @@ function landscape(id: string) {
       r(x + 2, 83, 15, 1, cream);
       r(x - 3, 93, 25, 3, '#e4b47d');
     }
-    r(272, 27, 30, 31, ink);
-    r(274, 29, 26, 27, '#c24f39');
-    for (let j = 0; j < 5; j++) r(277, 32 + j * 4, 20, 2, '#613c39');
-    r(269, 55, 36, 3, cream);
     for (const x of [224, 348]) r(x, 58, 3, 59, cream);
     r(263, 68, 49, 51, cream);
     r(266, 71, 43, 45, '#723937');
@@ -125,13 +127,11 @@ function landscape(id: string) {
       for (const d of [3, 10]) r(x + d, 108, 1, 10, '#724634');
       r(x + 5, 113, 3, 1, '#ffe493');
     }
-    // Shaded ridge, roof seams and a vane support fixed above the hayloft.
-    for (let i = 0; i < 5; i++) {
-      const x = 231 + i * 28;
-      stroke('M' + x + ' 19l' + (i - 2) * 4 + ' 37', 1, '#8894a8');
+    for(const x of [270,301]){
+      r(x,75,3,38,'#4e2639');
+      r(x,78,3,6,'#cd995e');
+      r(x,105,3,6,'#cd995e');
     }
-    r(216, 57, 144, 3, '#4e3037');
-    r(216, 57, 144, 1, cream);
     r(285, 6, 3, 22, ink);
     r(286, 7, 1, 17, '#e2b363');
     // Keep both sides of the irrigation furrows inside their timber borders.
