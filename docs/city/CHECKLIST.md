@@ -44,7 +44,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 168 of 200 boxes checked and 32 open. The numbered requirements account for 110 of 132 checked. The other 58 of 68 are implementation and review notes. These rows overlap and vary in scope. The 84% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 169 of 200 boxes checked and 31 open. The numbered requirements account for 111 of 132 checked. The other 58 of 68 are implementation and review notes. These rows overlap and vary in scope. The 84.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -312,7 +312,8 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 - [x] C1 Share one set of bounds for painting and hit testing. Highlight doors and props on hover, focus and touch. Provide accessible names and a list of reachable destinations.
   - 1ecde39 · Bench targets use both seat anchors. Focus, touch and hover highlight entrances. Keyboard navigation and destination selection exercised at 390 and 1440 pixels.
-- [ ] C2 Open a cutaway floor on building selection. Support stairs, roof, basement, lift and back stack. Restore the exact street camera, selection and keyboard focus.
+- [x] C2 Open a cutaway floor on building selection. Support stairs, roof, basement, lift and back stack. Restore the exact street camera, selection and keyboard focus.
+  - d4d310c · check-city-lift.cjs exercised the hotel, City Hall and bank at 390 and 1440 px in Chromium. Stairs, lift, distinct roof and basement views, Escape history, zoomed street geometry and focused building passed. The two observation levels have no assignable desks. Autonomous movement across levels remains under N4.
 - [ ] C3 Make the HQ interior point to real project floors, agent panels, provider choice and terminal. Select each supported provider without altering its session or starting a job.
 - [x] C4 Use one visual location per agent. A waiting approval or active task immediately overrides leisure. Release occupied objects on disconnect, dismissal, status change, replay and scene disposal.
   - 6213db0 · Mock working and waiting transitions cleared the roster, visitor and temporary room. Session identity, dismissals and reservations covered by focused tests. P05 remains live-only.

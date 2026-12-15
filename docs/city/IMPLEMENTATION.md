@@ -9,7 +9,7 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | R13 | `harbor.ts` `excursions.ts` `arrivals.ts` | Trace each entrance to its interior spawn, validate IDs and return to the same desk. |
 | P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
 | D2 | `outings.ts` `performances.ts` `conversation.ts` | Match schedules to availability, check pose transitions, invitation and greeting responses. |
-| C2 N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Carry session identity and object reservations across distinct floor plans. Let the Office planner own special activities as well as workroom breaks. |
+| N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Carry session identity and object reservations across distinct floor plans. Let the Office planner own special activities as well as workroom breaks. |
 | C3 | `desks.ts` `skyline.ts` | Check project filtering and agent selection against real Office rooms. |
 
 ## Regions and venue details
