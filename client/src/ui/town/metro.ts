@@ -45,6 +45,38 @@ export function metro(
   const ink = '#21253b',
     gold = '#ffcd62',
     teal = '#2a9197';
+  // Local performers are station scenery, never entries in the agent roster.
+  const duo = [341, 782].map(seed => characterSprite({
+    appearance: appearanceFromSeed(seed), dir: 'down', pose: 'stand', frame: 0,
+  }));
+  function platformMusic(t: number) {
+    for (const [i, sprite] of duo.entries()) {
+      const x = 183 + 39 * i, beat = Math.sin(t * 7 + i);
+      r(x - 9, 168, 19, 3, '#34324a55');
+      c.drawImage(sprite.canvas, x - sprite.ax, 169 - sprite.ay + Math.round(beat));
+      if (!i) {
+        // Acoustic guitar, angled neck, tuning pegs and strumming hand.
+        r(x - 8, 156, 12, 9, ink);
+        r(x - 7, 157, 10, 7, '#c56b36');
+        r(x - 5, 158, 7, 5, gold);
+        r(x - 2, 159, 3, 3, ink);
+        for (let j = 0; j < 5; j++) r(x + 2 + 2*j, 158 - j, 3, 3, '#653f36');
+        r(x + 11, 152, 4, 4, gold);
+        r(x - 4, 158 + beat * 2, 3, 3, '#ffbe88');
+      } else {
+        r(x - 7, 158, 14, 8, ink);
+        r(x - 6, 159, 12, 6, '#bd474e');
+        r(x - 6, 159, 12, 2, '#fff3c1');
+        for (const side of [-1,1]) r(x + side*4, 153 + side*beat*3, 1, 6, ink);
+      }
+    }
+    for (let j = 0; j < 3; j++) {
+      const y = 158 - ((t * 13 + 8*j) % 24), x = 201 + 3*Math.sin(y*.35);
+      r(x,y,4,3,ink);
+      r(x+3,y-5,1,6,ink);
+      r(x+4,y-5,2,2,ink);
+    }
+  }
   function draw(now: number) {
     if (!panel.open) return;
     const approach = quiet.checked ? 1 : Math.min(1, Math.max(0, (now - approachAt) / 1000));
@@ -111,9 +143,24 @@ export function metro(
       r(x, 12, 45, 1, '#bcdcef');
     }
     r(0, 34, 384, 5, teal);
-    for (let i = 0; i < 8; i++) {
-      r(12, 21 + 6 * i, 57, 6, ink);
-      r(14, 22 + 6 * i, 53, 4, i % 2 ? '#9294ab' : '#b0a7b3');
+    for (const side of [0,1]) {
+      const x = 10 + side * 31;
+      r(x, 19, 29, 51, ink);
+      r(x + 2, 21, 25, 47, '#505873');
+      for (let i = 0; i < 8; i++) {
+        const y = 21 + i * 6 + ((side ? 1 : -1) * Math.floor(t * 12) % 6 + 6) % 6;
+        if (y < 21 || y > 64) continue;
+        r(x + 3, y, 23, 4, '#a2acc4');
+        r(x + 3, y, 23, 1, gold);
+      }
+      r(x, 19, 2, 50, teal);
+      r(x + 27, 19, 2, 50, teal);
+    }
+    // Painted sound wave across the tiled wall behind the gates.
+    for (let i = 0; i < 29; i++) {
+      const y = 23 + Math.sin(i*.72)*5;
+      r(254+i*3, y+1, 4, 6, ink);
+      r(253+i*3, y, 4, 4, i%6 < 3 ? '#ff799b' : '#52e7e1');
     }
     for (const x of [83, 109, 135]) {
       r(x, 27, 22, 38, ink);
@@ -181,6 +228,7 @@ export function metro(
     r(0, 136, 384, 44, '#c6c1cb');
     r(0, 138, 384, 4, gold);
     for (let x = 0; x < 384; x += 16) r(x, 144, 1, 36, '#a7a4b8');
+    platformMusic(t);
     // A footbridge crosses above the tracks. Keep the centre line of the
     // bridge on the open gate and turn left on the platform to reach door 3.
     r(272, 76, 29, 82, '#17162d66');
