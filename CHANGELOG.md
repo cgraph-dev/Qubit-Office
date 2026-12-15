@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- A recepção da sede ganhou dois leitores e chamadas dos elevadores. A oficina acompanha o mesmo motorista durante o serviço.
+- O horário local e a distância influenciam os passeios. Quem encontra o mapa no museu pode levar um cristal da gruta ao observatório. As entregas da padaria seguem para o café.
 - O mapa guarda as preferências de movimento, partículas e música de rua. A chuva forma poças diante dos abrigos e os agentes procuram assentos cobertos. A música começa desligada e segue os controles de som da rua.
 - A ambulância desembarca pacientes na entrada do hospital. A sombra do helicóptero acompanha a altura do voo. Os esportes ganharam reações da torcida e a área central ganhou letreiros de padaria e pizzaria.
 - Novos bancos e caminhos ligam a vila, a roda-gigante e o farol sem atravessar o canal.

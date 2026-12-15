@@ -15,6 +15,7 @@ import { breakAt, isCourt, lockerAt } from './match';
 import { arenaTime, vaultDuration } from './vaultRoute';
 import { relics } from './relics';
 import { parcelJournal } from './parcels';
+import { linkedStories, paintStoryCargo } from './linkedStories';
 import { companions } from './companions';
 import { fieldGuide } from './sightings';
 import { paintWildlife } from './riverWildlife';
@@ -1061,6 +1062,7 @@ export function cityMap(
   const walks = classic ? [] : linkPaths(lots, directions);
   const chapelPath = walks.find(w => w.to === 'cemetery');
   const memory = new Map<string, Set<string>>();
+  const stories = linkedStories(catalog);
   const identities = new Map<string, string>();
   const officeUntil = new Map<string, number>();
   const recall = phoneRecall(parent, ctx, quiet);
@@ -1069,12 +1071,13 @@ export function cityMap(
   const programs = new Map<string, number>();
   function beginVisit(site: string, id: string) {
     if (!crowd.has(id)) return;
-    const visit = turns.get(site) ?? 0;
+    const turn = turns.get(site) ?? 0;
+    const visit = classic || ctx.store.replaying ? turn : stories.program(site, id, turn, parcels?.step(id));
     programs.set(id, visit);
     encounters.delete(id);
     if ((site === 'cave' || site === 'dungeon') && visit % 2 === 0)
       encounters.set(id, { demo: demoEnabled() });
-    turns.set(site, visit + 1);
+    turns.set(site, turn + 1);
   }
   const bookBoard = councilBoard(friends.completed);
   let council: ReturnType<typeof bookBoard>;
@@ -1383,6 +1386,7 @@ export function cityMap(
     parcels?.cancel(id, clock);
     releaseVisitor(playing, id);
     programs.delete(id);
+    stories.forget(id);
     encounters.delete(id);
     actions.forget(id);
     crowd.delete(id);
@@ -2076,6 +2080,8 @@ export function cityMap(
       const doorstep = p.inside && !classic ? approach(p.inside, 0, true) : undefined;
       let entry = 0;
       if (p.inside && (clock < p.pause || p.exitAt !== undefined)) {
+        if (!classic && !quiet.checked && idle.has(id) && !p.pending && p.exitAt === undefined && !ctx.store.replaying)
+          stories.observe(id, p.inside, programs.get(id) ?? 0, clock - p.entered, p.pause - p.entered);
         const encounter = encounters.get(id);
         if (encounter && encounter.demo === demoEnabled() && idle.has(id) && !p.pending &&
             (p.inside === 'cave' || p.inside === 'dungeon') && !quiet.checked && !ctx.store.replaying) {
@@ -2175,8 +2181,13 @@ export function cityMap(
             ).length === 1;
           const onwardSite = !first && walks.find(w => w.x === p.x && w.y === p.y &&
             !seen.has(w.to) && !booked.has(w.to))?.to;
-          const target = joinCouncil ? 'hall'
-            : first && (pair || !booked.has(outing)) ? outing : onwardSite || nextAddress(destinations, seen, booked, Math.random);
+          const storyStop = !classic && !first && !quiet.checked && !ctx.store.replaying && stories.next(id, booked);
+          const target = storyStop || (joinCouncil ? 'hall'
+            : first && (pair || !booked.has(outing)) ? outing : onwardSite || nextAddress(destinations, seen, booked, Math.random, classic ? undefined : {
+              hour: ambient.hour,
+              minutes: 15 - new Date().getMinutes() % 15,
+              distance: site => Math.hypot(lots[site][0] - p.x, lots[site][1] - p.y),
+            }));
           const [x, y] = lots[target];
           const boat = !classic && !quiet.checked && target !== 'tower'
             ? islandTrip(p.x, p.y, target, lots, directions) : undefined;
@@ -2288,6 +2299,7 @@ export function cityMap(
         }
       }
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
       if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
       const focused = !!a && follow.value === id;

@@ -20,7 +20,8 @@ const kinds = new Map(
   ),
 );
 
-export function nextAddress(sites: string[], seen: Set<string>, busy: Set<string>, random: () => number) {
+export function nextAddress(sites: string[], seen: Set<string>, busy: Set<string>, random: () => number,
+  schedule?: { hour: number; minutes: number; distance: (site: string) => number }) {
   let pool = sites.filter((site) => !seen.has(site));
   if (!pool.length) {
     seen.clear();
@@ -29,6 +30,20 @@ export function nextAddress(sites: string[], seen: Set<string>, busy: Set<string
   const free = pool.filter((site) => !busy.has(site));
   if (free.length) pool = free;
   const kind = (site: string) => kinds.get(site) ?? 'phone';
+  // Local quarter-hour breaks are a simulation, never a provider deadline.
+  // Weight only unvisited free gates, so every address still gets a turn.
+  if (schedule && pool.length) {
+    const { hour, minutes, distance } = schedule;
+    const preferred = (hour < 6 || hour >= 22 ? 'castle hotel homes'
+      : hour < 11 ? 'cafe farm park garden'
+      : hour < 14 ? 'market cafe restaurant'
+      : hour < 18 ? 'beach court football zoo'
+      : 'cinema theatre restaurant').split(' ');
+    const weights = pool.map(site => (IDLE_WEIGHTS[kind(site)] || 1) *
+      (preferred.includes(site) ? 3 : 1) / (1 + distance(site) / (Math.max(1, minutes) * 80)));
+    let draw = random() * weights.reduce((sum, n) => sum + n, 0);
+    return pool.find((_, i) => (draw -= weights[i]) < 0) ?? pool[pool.length - 1];
+  }
   const available = new Set(pool.map(kind));
   const options = Object.fromEntries(
     Object.keys(IDLE_WEIGHTS).map((k) => [k, available.has(k as IdleActivity)]),
