@@ -155,6 +155,30 @@ describe('simulação do escritório', () => {
     expect(sim.person('b')).toBeDefined();
   });
 
+  it.each(['working','waiting'] as const)('returns the same visitor to its own desk on %s', status => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    const visitor = { ...agent('v','/a','idle'), model: 'local-canary', sessionId: 'original' };
+    const colleague = agent('coworker','/a','working');
+    const rooms = [room('/a',0)];
+    sim.applySnapshot(snap(rooms,[visitor,colleague]), T0);
+    run(sim,clock,0.6);
+    const ch = sim.chars.get(visitor.id)!;
+    const desk = ch.homeSpot;
+    expect(desk).toBeTruthy();
+    const ids = new Set([visitor.id]);
+    const gate = {gateOpen:true,returning:new Set<string>()};
+    run(sim,clock,60,()=>sim.townVisitors(ids,gate).has(visitor.id));
+    expect(sim.person(visitor.id)).toBeUndefined();
+    sim.applySnapshot(snap(rooms,[{...visitor,status},colleague],2),clock.now);
+    expect(sim.townVisitors(ids,gate).size).toBe(0);
+    run(sim,clock,60,()=>ch.atSpot===desk && !ch.arriving);
+    expect(sim.person(visitor.id)).toBe(ch);
+    expect(ch.atSpot).toBe(desk);
+    expect(ch.info).toMatchObject({status,sessionId:visitor.sessionId,model:visitor.model,tasks:visitor.tasks});
+    expect(sim.chars.get(colleague.id)?.homeSpot).not.toBe(desk);
+  });
+
   it('reserves one place per visitor and releases the desk on return to work', () => {
     const sim = newSim();
     const clock = { now: T0 };
