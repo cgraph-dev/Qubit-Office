@@ -261,21 +261,160 @@ function quayLife(c: C, t: number) {
     r(x - 1, v - 8, 2, 2, Math.sin(t * 4 + x) > 0 ? sun : pale);
   }
 }
+function bayLife(c: C, t: number) {
+  const view = c.getTransform();
+  const r = pen(c);
+  const visible = (x: number, y: number, w: number, h: number) =>
+    view.e + (x + w) * view.a >= 0 && view.e + (x - w) * view.a < c.canvas.width &&
+    view.f + (y + h) * view.d >= 0 && view.f + (y - h) * view.d < c.canvas.height;
+
+  // Low coral banks outside the shipping lanes. Stagger the surf and the fronds.
+  for (const [x, y] of [[384, 923], [1486, 949], [2260, 817]]) {
+    if (!visible(x, y, 62, 70)) continue;
+    for (const [j, color] of ['#278f9e', '#53cebc', '#bcf6dc', '#d99956', '#f9d488', '#ffe9ac'].entries()) {
+      for (let i = -12; i <= 12; i++) {
+        const u = x + i * 4;
+        const v = y + Math.sin(i * 0.6 + x) * 2;
+        const h = Math.round(18 * Math.sqrt(1 - (i / 12.5) ** 2) - j * 2);
+        if (h > 0) r(u - 2, v - h, 4.1, h * 2, color);
+      }
+    }
+    for (let i = -4; i <= 4; i++) {
+      const v = y + Math.round(18 * Math.sqrt(1 - (i / 5) ** 2));
+      r(x + i * 10 - 4 + Math.sin(t + i) * 4, v + Math.cos(t * 2 + i), 8, 1, pale);
+    }
+    for (const d of [-1, 1]) {
+      const h = d < 0 ? 34 : 24;
+      const u = x + d * 17;
+      r(u - 10, y, 21, 3, '#b17647');
+      for (let j = 0; j < h; j += 3) {
+        const a = u + d * j * j / 110;
+        r(a - 3, y - j - 3, 6, 4, '#633e36');
+        r(a - 2, y - j - 2, 3, 2, '#da8b48');
+      }
+      const crown = u + d * h * h / 110;
+      for (const side of [-1, 1])
+        for (let l = 0; l < 3; l++)
+          for (let j = 0; j < 11; j++) {
+            const a = crown + side * j * (2 - l * 0.25);
+            const b = y - h - 9 * Math.sin(j * 0.31) + j * (0.83 - l + 0.18 * Math.sin(t * 2 + x + l));
+            r(a - 1, b, 3, 6, '#15574a');
+            r(a - 1, b, 3, j % 3 ? 4 : 2, l === 1 ? '#aaca44' : '#52ad55');
+          }
+      r(crown - 2, y - h + 2, 4, 4, '#904b35');
+    }
+  }
+
+  // The jet ski circles west of the swim boundary. Sample previous positions
+  // so its wake follows the turn instead of swinging through the rider.
+  const path = (s: number) => [535 + 178 * Math.sin(s), 832 + 18 * Math.cos(s)];
+  const phase = t * 0.43;
+  const [x, y] = path(phase);
+  if (visible(x, y, 95, 48)) {
+    for (let j = 0; j < 22; j++) {
+      const f = j / 22;
+      const [a, b] = path(phase - f * 0.46);
+      for (const d of [-1, 1]) {
+        const v = b + d * (2 + 6 * f) + Math.sin(t * 9 + j);
+        r(a - 3, v, 7, 2, '#89ece1');
+        r(a - 2, v, 4, 1, j % 3 ? pale : '#51bbce');
+      }
+    }
+    c.save();
+    c.translate(x, y + Math.sin(t * 9));
+    const facing = Math.cos(phase);
+    c.scale(Math.sign(facing || 1) * (0.48 + 0.52 * Math.abs(facing)), 1);
+    r(-13, 1, 25, 4, '#164663');
+    for (let j = 0; j < 5; j++) {
+      r(-14 + j, -4 + j, 29 - j * 2, 1, ink);
+      r(-13 + j, -4 + j, 27 - j * 2, 1, j === 2 ? pale : '#ec4635');
+    }
+    r(-11, -7, 13, 4, ink);
+    r(4, -10, 3, 6, ink);
+    r(6, -7, 7, 4, sun);
+    r(-6, -14, 7, 8, '#ff782b');
+    r(-5, -12, 6, 2, sun);
+    r(0, -11, 6, 2, '#efad75');
+    r(-4, -20, 7, 7, ink);
+    r(-4, -20, 7, 3, pale);
+    r(0, -16, 3, 3, '#eab076');
+    c.restore();
+  }
+
+  // Seated on the outside edge of the estate boardwalk, facing the bay.
+  if (visible(1725, 867, 38, 42)) {
+    c.save();
+    const beat = t % 10;
+    const pull = Math.max(0, 1 - Math.abs(beat - 7) / 1.2);
+    const bob = 883 - 37 * pull + Math.sin(t * 4);
+    r(1740, 864, 10, 4, ink);
+    r(1740, 865, 3, 10, ink);
+    r(1743, 854, 7, 10, '#197587');
+    r(1742, 855, 3, 7, '#63c9ba');
+    r(1743, 847, 7, 7, '#cb8552');
+    r(1743, 845, 7, 4, sun);
+    r(1739, 848, 14, 2, '#8a5032');
+    c.beginPath();
+    c.moveTo(1745, 860);
+    c.lineTo(1720 + 5 * pull, 844 - 8 * pull);
+    c.lineWidth = 1.6;
+    c.strokeStyle = ink;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(1720 + 5 * pull, 844 - 8 * pull);
+    c.quadraticCurveTo(1716, 852 - 12 * pull, 1714, bob);
+    c.strokeStyle = pale;
+    c.lineWidth = 0.7;
+    c.stroke();
+    r(1712, bob - 2, 4, 4, '#f14d34');
+    r(1706, 885, 16, 1, '#86e7e4');
+    if (pull > 0.25) {
+      r(1711, bob + 3, 6, 9, '#76ebcf');
+      r(1712, bob + 4, 2, 2, ink);
+      r(1710 + Math.sin(t * 14) * 2, bob + 12, 8, 3, sun);
+    }
+    c.restore();
+  }
+
+  if (!visible(887, 812, 144, 32)) return;
+  for (let j = 0; j <= 12; j++) {
+    const u = 767 + j * 20;
+    const v = 829 + Math.sin(t * 3 + j);
+    r(u - 3, v, 6, 2, '#236888');
+    r(u - 2, v - 3, 4, 4, j % 2 ? pale : '#fa6432');
+  }
+  for (const [i, cap] of ['#f35549', '#ffbd35', '#88fcbd'].entries()) {
+    const u = 806 + i * 78 + 29 * Math.sin(t * 0.38 + i);
+    const v = 802 + (i % 2) * 12 + Math.sin(t * 4 + i);
+    r(u - 10, v, 20, 3, '#76dede');
+    r(u - 4, v - 8, 8, 8, ink);
+    r(u - 3, v - 5, 6, 5, '#d58a5b');
+    r(u - 4, v - 8, 8, 3, cap);
+    r(u - 3, v - 5, 6, 2, ink);
+    for (const d of [-1, 1]) {
+      const lift = Math.max(0, d * Math.sin(t * 5 + i));
+      r(u + d * 6 - 1, v - 6 * lift, 3, 6 * lift, '#d58a5b');
+      r(u + d * 8 - 3, v + 1 - lift, 6, 1, '#ebffff');
+    }
+  }
+}
+
 export function sea(c: C, t: number) {
   const r = pen(c);
   const view = c.getTransform();
   if (view.f + view.d * 630 < c.canvas.height) {
+    bayLife(c, t);
     crossing(c, t);
     quayLife(c, t);
     // Keep the entire silhouette clear of the boardwalks, even at peak bob.
     for (const [kind, cx, travel, y, rate, phase, scale, paint] of [
-      ['tug', 173, 95, 884, 0.091, 1, 0.95, '#bd3738'],
-      ['sloop', 920, 294, 918, 0.062, 0, 1, '#f4b655'],
-      ['ferry', 1212, 388, 869, 0.073, 2, 1.15, '#218b96'],
-      ['tug', 596, 102, 744, 0.102, 0.6, 0.76, '#e95839'],
-      ['sloop', 604, 94, 785, 0.077, 3.8, 0.77, '#135b79'],
-      ['ferry', 1472, 69, 722, 0.083, -1, 1, '#218b96'],
-      ['launch', 1425, 116, 780, 0.24, 1.8, 0.88, '#f1882b'],
+      ['tug', 173, 95, 884, 0.091, 1, 1.18, '#bd3738'],
+      ['sloop', 920, 294, 941, 0.062, 0, 1.38, '#f4b655'],
+      ['ferry', 1212, 388, 882, 0.073, 2, 1.39, '#218b96'],
+      ['tug', 596, 102, 749, 0.102, 0.6, 0.96, '#e95839'],
+      ['sloop', 604, 94, 795, 0.077, 3.8, 0.96, '#135b79'],
+      ['ferry', 1472, 69, 730, 0.083, -1, 1.14, '#218b96'],
+      ['launch', 1425, 116, 780, 0.24, 1.8, 1.03, '#f1882b'],
       ['sloop', 1130, 100, 787, 0.095, 0.2, 0.68, '#a5364b'],
     ] as const) {
       const angle = t * rate + phase;
