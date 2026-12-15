@@ -39,11 +39,11 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **What the checks cover.** Chromium opened 48 venues, including all 24 Office worlds, and counted 140 automatic activities. The renderer check sampled 13,580 paired frames and 26 handoffs. It also checked each routine with zero and one session at three times. The 60-session demo recalled one of two Tech guests without removing the other. The trailer park test created and retired a project room, kept a named room and checked the three permanent Tech floors. These are isolated browser fixtures.
 
-**Live sample.** After 4cb76f7, `CITY_LIVE=1 node scripts/check-city-recall.cjs` counted nine distinct street sessions, six participating visitors and zero work recalls over 145 seconds on port 4747. The earlier indoor counter missed sports and outdoor stops. No visitor started work during this observation, so it cannot establish live recall correctness.
+**Live sample.** On 15 December, `CITY_LIVE=1 node scripts/check-city-recall.cjs` counted ten distinct street sessions, six participating visitors and zero work recalls over 145 seconds on port 4747. The earlier indoor counter missed sports and outdoor stops. No visitor started work during this observation, so it cannot establish live recall correctness.
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 133 of 200 boxes checked and 67 open. The numbered requirements account for 77 of 132 checked. The other 56 of 68 are implementation and review notes. These rows overlap and vary in scope. The 66.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 134 of 200 boxes checked and 66 open. The numbered requirements account for 77 of 132 checked. The other 57 of 68 are implementation and review notes. These rows overlap and vary in scope. The 67% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ While the city is open in a visible tab, idle colleagues use the Office preferen
 - [x] Separate Billionaire Island from the shore. Connect the mansion gate, both yacht landings and the cargo piers to HQ on the walking grid. Check the hull around both turns over a 32-second cycle in `node scripts/check-city-geography.cjs`.
 - [x] Replace diagonal silhouette extrusion with roof planes, trim, cast shade and aligned steps. Rework the suburban house, estate, port and waterfront camera framing. The geography check covers 49 sites and 5,048 walkable cells.
 - [x] Reviewed roof proportions, lot edges and foreground occlusion across all 49 street destinations in the desktop demo. Moved the HQ caption off the crown and detailed the narrow windows. Reproduce with `CITY_SHEET=/tmp/street node scripts/check-city-districts.cjs`. Quay and island interiors have separate captures. This review does not cover every seat or live recalls.
-- [ ] Add timed boarding and disembarkation if yacht passenger service is enabled. The yacht currently travels independently. Agents use the bridge.
+- [x] Add timed yacht boarding and disembarkation. 93757a5 · Two passengers can cross on deck. The gangway retracts before the hull turns. The bridge remains the walking alternative. `yacht.test.ts` covers both directions, a full departure, seat reuse and unavailable docks. In the accelerated Chromium demo, a visitor left the island, boarded, rode, disembarked and joined the Gardens participants.
 
 - [x] Route pedestrians around asphalt and turning bays. Test every walking cell against the browser road paths, plus all crossings and entrances.
 - [x] List visitors and current-room desks separately. Keep idle agents from other venues out of the cast.
