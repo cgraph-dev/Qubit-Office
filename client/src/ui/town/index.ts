@@ -1,3 +1,4 @@
+import { roomWalker } from './walker';
 import { services } from './serviceDesks';
 import { connected } from './signals';
 import { aquatics } from './aquatics';
@@ -116,13 +117,14 @@ function openHarbor(ctx: UiContext) {
     ctx.select({ type: 'agent', id: guest.id }, { focus: true });
   }
   bindAgentButton(open, () => displayedSession, inspectSession);
-  const hits = visitorHits(stage, inspectSession);
   const prefs = group(dialog, 'aside');
   const hint = group(prefs, 'small');
   hint.textContent = tr('Animação local · sem executar tarefas');
   const label = group(prefs, 'label'),
     check = document.createElement('input');
   check.type = 'checkbox';
+  const walker = roomWalker(stage, check);
+  const hits = visitorHits(stage, inspectSession, walker.go);
   const osMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function syncMotion() {
     check.disabled = osMotion.matches;
@@ -348,6 +350,11 @@ function openHarbor(ctx: UiContext) {
         chat.paint();
       }
     }
+    // A programme can replace the entire floor, including the shoreline.
+    const plan = cue?.[1] === 'pier' ? 'pier' : cue?.[4] === 'relay' ? 'relay'
+      : cue?.[1] === 'locker' ? 'locker' : cue && venue === 'marina' ? 'hotel' : venue;
+    walker.enter(plan, visitorIdentity, venue + '/' + plan + stage.height);
+    walker.draw(canvas!);
     if (vault && !cue && a && !check.checked) {
       const shade = doorwayShade(phase.elapsed, duration);
       if (shade > 0) {
@@ -360,7 +367,7 @@ function openHarbor(ctx: UiContext) {
     }
     timer = window.setTimeout(update, check.checked ? 500 : 1000 / 24);
   }
-  const work = business(ctx, dialog, check, present, id => !check.checked && arrivingAt(venue, id));
+  const work = business(ctx, dialog, check, present, id => !check.checked && arrivingAt(venue, id), () => visitorIdentity());
   const local = group(dialog, 'div');
   local.className = 'town-play';
   dialog.insertBefore(local, stage);
@@ -549,6 +556,7 @@ function openHarbor(ctx: UiContext) {
   let switches = 0;
   function mode(view: 'map' | 'office' | 'activity' | 'district' | 'native') {
     hits.reset();
+    walker.reset();
     showAgent();
     (view === 'native' ? header : foot).append(open);
     open.removeAttribute('aria-label');

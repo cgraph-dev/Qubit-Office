@@ -1,0 +1,99 @@
+import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
+import { contact } from './airEffects';
+import type { visitorEditor } from './visitor';
+import { closest, pavementFor, reach, stride } from './walkways';
+
+type Identity = ReturnType<ReturnType<typeof visitorEditor>['identity']>;
+const directions: Record<string, number> = {
+  ArrowUp: -stride,
+  ArrowDown: stride,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  w: -stride,
+  s: stride,
+  a: -1,
+  d: 1,
+};
+
+export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) {
+  let tiles = new Set<number>(),
+    pos = -1,
+    last = 0,
+    key = '';
+  let appearance: ReturnType<typeof appearanceFromSeed> | undefined;
+  let dir: Dir = 'down';
+  const route: number[] = [];
+  stage.tabIndex = 0;
+  stage.setAttribute('role', 'group');
+  stage.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowDown ArrowUp W A S D');
+  function step(next: number) {
+    const delta = next - pos;
+    dir = delta === 1 ? 'right' : delta === -1 ? 'left' : delta > 0 ? 'down' : 'up';
+    pos = next;
+    stage.dataset.feet = String(pos);
+  }
+  stage.addEventListener('keydown', (e) => {
+    const delta = directions[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (!delta || e.ctrlKey || e.metaKey || e.altKey || !appearance) return;
+    e.preventDefault();
+    route.length = 0;
+    for (let i = 0; i < (e.shiftKey ? 4 : 2) && tiles.has(pos + delta); i++) step(pos + delta);
+    last = performance.now();
+  });
+  return {
+    reset() {
+      key = '';
+      appearance = undefined;
+      route.length = 0;
+      delete stage.dataset.feet;
+    },
+    enter(place: string, identity: () => Identity, id = place) {
+      if (key === id) return;
+      key = id;
+      tiles = pavementFor(place);
+      pos = closest(tiles, 192, stage.height - 10);
+      route.length = 0;
+      appearance = pos < 0 ? undefined : appearanceFromSeed(0, identity());
+      dir = 'up';
+      stage.dataset.feet = String(pos);
+      stage.dataset.walkway = place;
+    },
+    go(x: number, y: number) {
+      if (!appearance) return;
+      stage.focus({ preventScroll: true });
+      const dest = closest(tiles, x, y);
+      const parents = reach(tiles, pos);
+      if (!parents.has(dest)) return;
+      route.length = 0;
+      for (let k = dest; k !== pos; k = parents.get(k)!) route.push(k);
+      last = performance.now() - 50;
+    },
+    draw(c: CanvasRenderingContext2D) {
+      if (!appearance) return;
+      const now = performance.now();
+      let count = reduced.checked ? route.length : Math.min(4, Math.floor((now - last) / 50));
+      while (route.length && count-- > 0) {
+        step(route.pop()!);
+        last += 50;
+      }
+      const walking = !reduced.checked && (route.length > 0 || now - last < 100);
+      const sprite = characterSprite({
+        appearance,
+        dir,
+        pose: walking ? 'walk' : 'stand',
+        frame: walking ? Math.floor(now / 110) : 0,
+      });
+      const x = (pos % stride) * 4,
+        y = Math.floor(pos / stride) * 4;
+      c.save();
+      c.imageSmoothingEnabled = false;
+      contact(c, x, y);
+      c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      c.fillStyle = '#192141';
+      for (let i = 0; i < 6; i++) c.fillRect(x - 6 + i, y - 38 + i, 13 - 2 * i, 1);
+      c.fillStyle = '#60fbff';
+      for (let i = 0; i < 4; i++) c.fillRect(x - 4 + i, y - 37 + i, 9 - 2 * i, 1);
+      c.restore();
+    },
+  };
+}

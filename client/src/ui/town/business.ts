@@ -1,3 +1,5 @@
+import { roomWalker } from './walker';
+import type { visitorEditor } from './visitor';
 import { services } from './serviceDesks';
 import { verticalNav, paintDeck } from './vertical';
 import { cityAmbient } from './weather';
@@ -30,6 +32,7 @@ export function business(
   motion: HTMLInputElement,
   visitors: () => AgentInfo[],
   enteringVenue: (id: string) => boolean,
+  identity: ReturnType<typeof visitorEditor>["identity"],
 ) {
   const storage = access().remote ? null : safeLocalStorage(),
     key = 'qubit-office:workrooms:v1' + (ctx.store.mock ? ':demo' : '');
@@ -79,7 +82,7 @@ export function business(
   const stage = add('canvas');
   stage.width = 384;
   stage.height = 160;
-  stage.setAttribute('role', 'img');
+  const walker = roomWalker(stage, motion);
   const actions = line();
   actions.className = 'town-actions';
   const player = add('small', actions);
@@ -343,9 +346,11 @@ export function business(
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
+    walker.enter(deck ? 'deck' : actions.hidden ? 'office' : 'desks', identity, list.value + '/' + deck + '/' + stage.height);
     if (deck) {
       paintDeck(c, deck === 'roof', motion.checked ? 0 : performance.now() / 1000,
         cityAmbient(ctx.prefs.daylight).night, place);
+      walker.draw(c);
       return;
     }
     const floor = [0, 1, 2].findIndex((_, i) => (i > 0 || place === 'hotel') && list.value === place + ':' + i);
@@ -433,6 +438,7 @@ export function business(
         ctx.prefs.bubbles === 'all',
       );
     }
+    walker.draw(c);
   }
   function enter(navigating = false) {
     deck = '';
@@ -475,17 +481,16 @@ export function business(
     refresh();
   };
   stage.onclick = (e) => {
-    if (deck) return;
     const scale = Math.min(stage.clientWidth / stage.width, stage.clientHeight / stage.height);
     const x = (e.offsetX - stage.clientWidth / 2) / scale + stage.width / 2,
       y = (e.offsetY - stage.clientHeight / 2) / scale + stage.height / 2;
     if (x < 0 || x >= stage.width || y < 0 || y >= stage.height) return;
-    if (y >= 160) return;
+    if (deck || y >= 160) return walker.go(x, y);
     const i = desks.findIndex((d) => x >= d - 12 && x < d + 76);
     if (i >= 0 && y >= 42 && y < 117) {
       buttons[i].click();
       inspect.click();
-    }
+    } else walker.go(x, y);
   };
   create.onsubmit = (e) => {
     e.preventDefault();
@@ -560,6 +565,7 @@ export function business(
   if (storage) window.addEventListener('storage', receive);
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
   function hide() {
+    walker.reset();
     document.removeEventListener('visibilitychange', tick);
     automatic = undefined;
     bookmarks.clear();

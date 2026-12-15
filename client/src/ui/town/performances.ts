@@ -605,7 +605,25 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       for (let j = 0; j < 4; j++) r(x + 2 + Math.sin(j + 3 * t), 88 - 3 * j, 2, 2, '#fff8');
     }
   } else if (theme === 'shop' || theme === 'kitchen') {
-    for (let x = 107; x < 272; x += 36) {
+    if (id === 'restaurant') {
+      // Open kitchen with a copper extraction hood, suspended pans and a steaming pass.
+      box(105, 8, 174, 60, '#382735');
+      for (let i=0;i<11;i++) r(109+i*15,12,13,51,'#61343a');
+      box(101, 6, 182, 13, '#c77946');
+      r(104, 8, 176, 2, gold);
+      for(const x of [126, 149, 235, 258]){
+        r(x-1,18,3,14,gold);
+        disc(x,36,9,ink);
+        disc(x,35,7,'#e69a54');
+        disc(x+1,36,5,'#934b34');
+      }
+      for(const x of [176,207]){
+        box(x-12,46,24,14,'#adc6ce');
+        r(x-9,49,4,8,cream);
+        r(x-15,44,30,3,ink);
+        for(let i=0;i<10;i++) r(x+Math.sin((still?0:t*3)+i*.55)*3,42-i*2,4,3,'#fff6dc88');
+      }
+    } else for (let x = 107; x < 272; x += 36) {
       box(x, 17, 34, 53, '#754a3e');
       for (let j = 0; j < 3; j++) {
         r(x + 2, 32 + j * 16, 30, 2, cream);
@@ -649,6 +667,36 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         } else {
           line(x,y,x+6,42-j+Math.sin((j+1)*.68+tick*.7)*7,gold,2);
           r(x,53-(j*5)%9,4,3+(j*5)%9,mint);
+        }
+      }
+    } else if (id === 'police') {
+      for (let i=0;i<6;i++) for (let j=0;j<3;j++)
+        r(124+i*23,13+j*16,20,13,(i+j)%3?'#28546a':'#476f7a');
+      line(132,35,202,35,cream,2);
+      line(202,35,202,20,cream,2);
+      disc(202,20,4,gold);
+      disc(132+Math.min(70,(tick*14)%96),35,3,pink);
+    } else if (id === 'station' || id === 'hotel') {
+      if (id === 'hotel') {
+        for(let i=0;i<9;i++) for(let j=0;j<3;j++){
+          const x=126+i*15,y=13+j*15;
+          box(x,y,14,14,'#784739');
+          if((i+j)%4){disc(x+6,y+5,3,gold);r(x+6,y+7,2,5,cream);}
+        }
+      } else {
+        for(let i=0;i<3;i++){
+          const y=19+i*16;
+          r(130,y,111,2,[mint,gold,pink][i]);
+          for(let j=0;j<6;j++)disc(135+j*19,y,3,cream);
+          r(130+(tick*16+i*29)%101,y-4,9,7,'#e64656');
+        }
+      }
+    } else if (id === 'tech') {
+      for(const x of [146,192,238]){
+        for(let i=0;i<4;i++){
+          r(x-17,15+10*i,34,8,ink);
+          r(x-14,17+10*i,19,3,'#56859e');
+          r(x+9,17+10*i,4,4,(Math.floor(tick*3)+i+x)%3?mint:gold);
         }
       }
     } else for (let j = 0; j < 15; j++) {

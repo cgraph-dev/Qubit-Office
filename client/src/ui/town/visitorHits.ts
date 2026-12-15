@@ -3,7 +3,7 @@ import { session } from './desks';
 
 // Use the same coordinates and draw order as the scene. The scroll container
 // moves the canvas rectangle, so no additional pan offset is needed.
-export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) => void) {
+export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) => void, walk?: (x: number, y: number) => void) {
   const targets: { token: string; x: number; y: number }[] = [];
   let down: { token: string; pointer: number; x: number; y: number } | undefined;
   function hit(e: PointerEvent) {
@@ -17,7 +17,7 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
     }
   }
   canvas.onpointerdown = e => {
-    const token = e.isPrimary && e.button === 0 && hit(e);
+    const token = e.isPrimary && e.button === 0 && (hit(e) ?? (walk && "ground"));
     down = token ? { token, pointer: e.pointerId, x: e.clientX, y: e.clientY } : undefined;
   };
   canvas.onpointermove = e => {
@@ -29,7 +29,11 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
     const start = down;
     down = undefined;
     if (start && start.pointer === e.pointerId && Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 8 &&
-        hit(e) === start.token) inspect(start.token);
+        (hit(e) ?? "ground") === start.token) {
+      if (start.token !== "ground") return inspect(start.token);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width && rect.height) walk?.((e.clientX-rect.left)*canvas.width/rect.width, (e.clientY-rect.top)*canvas.height/rect.height);
+    }
   };
   return {
     frame() { targets.length = 0; },

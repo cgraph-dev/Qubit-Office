@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
-    const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: process.env.CITY_REDUCE ? 'reduce' : 'no-preference' });
     p.setDefaultTimeout(5000);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
@@ -13,6 +13,8 @@ const assert = require('node:assert/strict');
     const menu = d.locator('.town-destinations');
     await menu.waitFor({ timeout: 20000 });
     const ids = await menu.locator('optgroup option').evaluateAll((els) => els.map((e) => e.value));
+    const names = Object.fromEntries(await menu.locator('optgroup option').evaluateAll(els=>els.map(e=>[e.value,e.textContent])));
+    if(process.env.CITY_INTERIORS) require('node:fs').writeFileSync(process.env.CITY_INTERIORS+'/names.json',JSON.stringify(names));
     let cues = 0, workplaces = 0;
     for (const id of ids) {
       if (id === 'tower') continue;
@@ -52,6 +54,31 @@ const assert = require('node:assert/strict');
       const stage = d.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
       await stage.evaluate(el => Promise.all(el.getAnimations().filter(a => a.id === 'city-tunnel').map(anim => anim.finished)));
+      const plan = await stage.getAttribute('data-walkway');
+      if (['beach','marina'].includes(id) && process.env.CITY_REDUCE) assert.equal(plan,'pier');
+      else assert([id,'locker','relay','pier'].includes(plan),id + ' ' + plan);
+      const entry = Number(await stage.getAttribute('data-feet'));
+      assert(entry >= 0, id);
+      await stage.focus();
+      for (const direction of ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown']) {
+        await p.keyboard.press(direction);
+        if (Number(await stage.getAttribute('data-feet')) !== entry) break;
+      }
+      assert.notEqual(Number(await stage.getAttribute('data-feet')), entry, id + ' keyboard');
+      if (id === 'bank') {
+        const before = await stage.getAttribute('data-feet');
+        const rect = await stage.boundingBox();
+        await stage.click({position:{x:rect.width*.36,y:rect.height*.72}});
+        await stage.evaluate((el,old)=>new Promise((resolve,reject)=>{
+          const until=performance.now()+2400;
+          function frame(){
+            if(el.dataset.feet!==old) return resolve();
+            if(performance.now()>until) return reject(new Error('ground click did not move visitor'));
+            requestAnimationFrame(frame);
+          }
+          frame();
+        }),before);
+      }
       if (process.env.CITY_INTERIORS) await stage.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
       const programs = Number(await stage.getAttribute('data-program'));
       assert(programs > 0, id);

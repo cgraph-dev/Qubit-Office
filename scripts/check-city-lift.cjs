@@ -37,9 +37,18 @@ const assert = require('node:assert/strict');
         await select.selectOption('roof');
         assert(await controls.last().isDisabled());
         assert(await d.locator('.town-room-tools').isHidden());
+        async function walkDeck() {
+          assert.equal(await room.getAttribute('data-walkway'),'deck');
+          const start = await room.getAttribute('data-feet');
+          await room.focus();
+          await p.keyboard.press('a');
+          assert.notEqual(await room.getAttribute('data-feet'),start);
+        }
+        await walkDeck();
         const roof = await room.evaluate(c => c.toDataURL());
         await select.selectOption('basement');
         assert(await controls.nth(1).isDisabled());
+        await walkDeck();
         assert.notEqual(await room.evaluate(c => c.toDataURL()), roof);
         await p.keyboard.press('Escape');
         assert.equal(await select.inputValue(), 'roof');
