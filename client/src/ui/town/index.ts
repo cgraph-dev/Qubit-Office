@@ -367,6 +367,12 @@ function openHarbor(ctx: UiContext) {
   let focus: HTMLButtonElement | undefined;
   const back = button(header, '← ' + tr('Voltar à cidade'), overview);
   back.dataset.cityBack = '';
+  back.setAttribute('aria-keyshortcuts', 'Escape');
+  heading.setAttribute('aria-live', 'polite');
+  function breadcrumb(place: string) {
+    heading.textContent = title + ' › ' + place;
+    dialog.setAttribute('aria-label', heading.textContent);
+  }
   header.prepend(back);
   const offices = button(header, tr('Escritórios'), openOffice);
   dialog.addEventListener('venue-select', (event) => {
@@ -379,7 +385,7 @@ function openHarbor(ctx: UiContext) {
   });
   function openOffice() {
     mode('native');
-    heading.textContent = venueTitle;
+    breadcrumb(venueTitle);
     work.native(venue, venueTitle, agentId);
     name.textContent = venueTitle;
     showAgent(present().find(a => a.id === work.selectedVisitor()));
@@ -402,7 +408,7 @@ function openHarbor(ctx: UiContext) {
     choices = catalog.filter((c) => c[0] === venue);
     stage.dataset.program = String(choices.length);
     stage.setAttribute('aria-label', venueTitle);
-    heading.textContent = venueTitle;
+    breadcrumb(venueTitle);
     back.focus({ preventScroll: true });
     update();
   }
@@ -454,7 +460,7 @@ function openHarbor(ctx: UiContext) {
   const skyline = district(ctx, dialog, check);
   const projects = button(header, tr('Cidade dos projetos'), () => {
     mode('district');
-    heading.textContent = projects.textContent;
+    breadcrumb(projects.textContent!);
     skyline.show();
     back.focus();
   });
@@ -519,6 +525,7 @@ function openHarbor(ctx: UiContext) {
   }
   function overview() {
     mode('map');
+    dialog.setAttribute('aria-label', title);
     heading.textContent = title;
     if (focus) {
       focus.dataset.returning = '';
@@ -577,7 +584,7 @@ function openHarbor(ctx: UiContext) {
     if (!hasWorkrooms(id)) return playVenue();
     if (!office) return openOffice();
     mode('office');
-    heading.textContent = name;
+    breadcrumb(name);
     work.show(id, name, agentId);
     roster.show(true);
     back.focus({ preventScroll: true });

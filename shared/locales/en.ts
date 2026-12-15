@@ -5,6 +5,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Indo para o píer": "Walking to the pier",
   "Embarcando · {0}": "Boarding · {0}",
   "Desembarcando · {0}": "Getting off · {0}",
+  "Destinos recentes": "Recent destinations",
   "Iate": "Yacht",
   "Agente contratado. Aguardando a atualização do escritório.": "Agent hired. Waiting for the office roster to update.",
   "Verifique a conexão com o Qubit.": "Check the Qubit connection.",

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Não lançado
+- Os jogadores de futebol e vôlei mantêm a proporção ao se inclinarem para chutar ou defender.
+- Os visitantes não cobrem mais o centro das entradas na visão geral. A roda-gigante e os balanços mantêm a escala dos pedestres.
+- A plataforma da Estação Central ganhou escadas rolantes, grafite e uma dupla de músicos com animação sincronizada.
+- O painel do mapa mostra retratos pesquisáveis dos agentes disponíveis e destinos recentes. A navegação interna indica o caminho de volta à cidade.
 - Agentes podem embarcar no iate nos dois píeres, viajar no convés e desembarcar a pé. A ponte continua disponível se o acesso ao barco estiver fechado.
 - A Estação Central mostra a contagem para o próximo T1 e anima a chegada do metrô, a passagem pela catraca e o embarque.
 - O bonde e o trem agora voltam. Depois da visita, os agentes podem pegar a composição de volta e trocar para um ônibus até a parada de origem.

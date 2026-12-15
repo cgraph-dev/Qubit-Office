@@ -239,6 +239,11 @@ export function cityMap(
   };
   const sites = landmarks();
   const namesBySite = new Map<string, string>(sites);
+  // Comparison in world coordinates avoids measuring 49 DOM nodes per frame.
+  const entranceCenters = sites.map(([id]) => {
+    const [x,y,,h] = lots[id];
+    return [x, y - h / 2] as const;
+  });
   const actions = actionTiming();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
@@ -357,7 +362,7 @@ export function cityMap(
   function anchorTools() {
     const rect = settings.getBoundingClientRect();
     tools.style.top = rect.bottom + 7 + 'px';
-    tools.style.right = Math.max(8, innerWidth - rect.right) + 'px';
+    tools.style.right = Math.max(8, Math.min(innerWidth - 336, innerWidth - rect.right)) + 'px';
     tools.style.maxHeight = Math.max(80, innerHeight - rect.bottom - 18) + 'px';
   }
   tools.addEventListener('beforetoggle', anchorTools);
@@ -1157,7 +1162,7 @@ export function cityMap(
     frameDestination(area, 48, 3.8);
   }
   const finder = classic ? undefined : wayfinder(
-    tools, { x: -left, y: -top, w: extentW, h: extentH }, bay.lanes, lots, namesBySite, follow,
+    tools, { x: -left, y: -top, w: extentW, h: extentH }, bay.lanes, lots, namesBySite, follow, id => ctx.agent(id),
     id => {
       touring = false;
       tour?.setAttribute('aria-pressed', 'false');
@@ -1834,12 +1839,20 @@ export function cityMap(
     function positionPin(pin: HTMLButtonElement, x: number, y: number) {
         const left = ox + x * scale, bottom = oy + y * groundY;
         pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
-        if (pin.hidden) return;
+        if (pin.hidden) return false;
         const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
+        // Keep painting the visitor when their enlarged overview target would
+        // steal an entrance. Street-scale portraits always remain interactive.
+        if (scale < .78 && entranceCenters.some(([a,b]) =>
+          Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + h/2) < h/2 + 2)) {
+          pin.hidden = true;
+          return true;
+        }
         pin.style.width = w + 'px';
         pin.style.height = h + 'px';
         pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
         if (scale >= 1.4) caption(pin.title, x, y - 6, true);
+        return true;
     }
     const hosts: { depth: number; paint: () => void }[] = [];
     if (draw) for (const { person, site } of regular.cast) {
@@ -1860,8 +1873,7 @@ export function cityMap(
       const step = shift ?? (staysOutside(site) ? gardenVisit(site, age) : excursion(site, age, 9-age));
       if (!step) { pin.hidden = true; continue; }
       const px = Math.round(x + step.x), py = Math.round(y + step.y);
-      positionPin(pin, px, py);
-      if (pin.hidden) continue;
+      if (!positionPin(pin, px, py)) continue;
       hosts.push({ depth: Math.max(y, py), paint: () => {
         const sprite = characterSprite({
           appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
@@ -1920,10 +1932,8 @@ export function cityMap(
           : !classic && !p.route.length && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
         const x = Math.round(p.x + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
-        const left = ox + x * scale, bottom = oy + y * groundY;
         const pin = local.pin;
-        pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
-        if (pin.hidden) continue;
+        if (!positionPin(pin, x, y)) continue;
         foreground(y);
         const sprite = characterSprite({
           appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: stop?.held,
@@ -1937,11 +1947,12 @@ export function cityMap(
         c.fillStyle = '#19234456';
         c.fillRect(-7, -2, 15, 4);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
-        c.fillStyle = '#ffd163';
-        c.fillRect(-3, -33, 7, 3);
-        c.fillRect(-1, -35, 3, 7);
+        if (!pin.hidden) {
+          c.fillStyle = '#ffd163';
+          c.fillRect(-3, -33, 7, 3);
+          c.fillRect(-1, -35, 3, 7);
+        }
         c.restore();
-        positionPin(pin, x, y);
         continue;
       }
       if (

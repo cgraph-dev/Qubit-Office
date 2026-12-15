@@ -1,3 +1,5 @@
+import { createAvatar, updateAvatar } from '../avatar';
+import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
 import { shoreline, river } from './geography';
 
@@ -8,7 +10,7 @@ type View = Point & { w: number; h: number };
 export function wayfinder(
   tools: HTMLElement, bounds: View, roads: readonly string[],
   lots: Record<string, number[]>, names: Map<string, string>,
-  follow: HTMLSelectElement, jump: (site: string) => void,
+  follow: HTMLSelectElement, agent: (id: string) => AgentInfo | undefined, jump: (site: string) => void,
 ) {
   const box = document.createElement('div');
   box.className = 'town-finder';
@@ -23,7 +25,13 @@ export function wayfinder(
   input.setAttribute('aria-label', input.placeholder);
   const results = document.createElement('div');
   const recent = document.createElement('div');
-  box.append(info, chart, input, results, recent);
+  const rail = document.createElement('nav');
+  rail.className = 'town-portraits';
+  rail.setAttribute('aria-label', tr('Seguir'));
+  results.setAttribute('aria-live', 'polite');
+  recent.setAttribute('role', 'group');
+  recent.setAttribute('aria-label', tr('Destinos recentes'));
+  box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
   const remember = (id: string) => {
     if (!names.has(id)) return;
@@ -41,29 +49,58 @@ export function wayfinder(
     return b;
   }
   const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  // Keep the focused portrait and the scroll position across roster updates.
+  const cards = new Map<string, HTMLButtonElement>();
+  function sync() {
+    const ids = new Set<string>();
+    for (const opt of Array.from(follow.options)) {
+      const id = opt.value;
+      const person = id && agent(id);
+      if (!person) continue;
+      ids.add(id);
+      let card = cards.get(id);
+      if (!card) {
+        card = choice('', () => {
+          if (!agent(id) || !Array.from(follow.options).some(o => o.value === id)) return sync();
+          follow.value = id;
+          follow.dispatchEvent(new Event('change'));
+          tools.hidePopover();
+        });
+        card.append(createAvatar(person, 'xs'), document.createElement('span'));
+        cards.set(id, card);
+        rail.append(card);
+      } else updateAvatar(card.firstElementChild as HTMLElement, person, 'xs');
+      if (card.lastElementChild!.textContent !== opt.text) {
+        card.lastElementChild!.textContent = opt.text;
+        card.setAttribute('aria-label', tr('Seguir') + ' · ' + opt.text);
+        card.title = opt.text;
+      }
+      card.setAttribute('aria-pressed', String(follow.value === id));
+    }
+    for (const [id, card] of cards) if (!ids.has(id)) {
+      if (document.activeElement === card) input.focus();
+      card.remove();
+      cards.delete(id);
+    }
+    search();
+  }
   function search() {
     results.replaceChildren();
     const query = normalize(input.value.trim());
+    for (const card of cards.values()) card.hidden = !normalize(card.textContent ?? '').includes(query);
+    rail.hidden = !rail.querySelector('button:not([hidden])');
+    recent.hidden = !!query;
     if (!query) return;
-    for (const opt of Array.from(follow.options)) {
-      if (!opt.value || !normalize(opt.text).includes(query)) continue;
-      results.append(choice(tr('Seguir') + ' · ' + opt.text, () => {
-        if (!opt.isConnected) return search();
-        follow.value = opt.value;
-        follow.dispatchEvent(new Event('change'));
-        tools.hidePopover();
-      }));
-    }
     for (const [site, name] of names) {
       if (normalize(name).includes(query)) results.append(choice(name, () => jump(site)));
     }
-    if (!results.childElementCount) results.textContent = tr('Nenhum resultado no mapa');
+    if (rail.hidden && !results.childElementCount) results.textContent = tr('Nenhum resultado no mapa');
   }
   input.oninput = search;
   input.onkeydown = e => {
     if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault();
-      results.querySelector('button')?.click();
+      (results.querySelector('button') ?? rail.querySelector<HTMLButtonElement>('button:not([hidden])'))?.click();
     }
   };
   const k = chart.width / bounds.w;
@@ -108,14 +145,16 @@ export function wayfinder(
     ready = true;
   }
   let next = 0;
-  tools.addEventListener('beforetoggle', () => {
+  tools.addEventListener('beforetoggle', event => {
+    if ((event as ToggleEvent).newState === 'closed') return;
+    tools.scrollTop = 0;
     next = 0;
     input.value = '';
-    search();
+    sync();
   });
   function update(view: View, hour: number, weather: string, people: Map<string, Point>, me: Point, changed: boolean) {
     if (!tools.matches(':popover-open')) return;
-    if (changed) search();
+    if (changed) sync();
     const now = performance.now();
     if (now < next) return;
     next = now + 100;

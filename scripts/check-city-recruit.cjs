@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
     await pins.first().waitFor({ state: 'attached' });
     assert.equal(await pins.count(), 84);
     const pin = p.locator('.town-resident:visible').first();
+    await pin.waitFor({ state: "visible" });
     const box = await pin.boundingBox();
     await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     const panel = p.locator('.town-recruit[open]');
