@@ -557,15 +557,10 @@ export function cityMap(
     me.route = [];
     focusAt(x, y);
   }
-  const roadStops: [string, number, number][] = [
-    ...stations,
-    [tr('Parque de trailers'), lots.trailers[0], lots.trailers[1]],
-    [tr('Base militar'), lots.base[0], lots.base[1]],
-    [tr('Hospital'), lots.hospital[0], lots.hospital[1]],
-    [tr('Hotel'), lots.hotel[0], lots.hotel[1]],
-    [tr('Ilha dos bilionários'), lots.island[0], lots.island[1]],
-    [tr('Rua da prostituição · 18+'), lots.redstreet[0], lots.redstreet[1]],
-  ];
+  // Road rides can end at any public entrance. Rail retains its own stops.
+  // Arrive on the pavement, never inside a venue or past an entry notice.
+  const roadStops: [string, number, number][] = sites.map(([id, label]) =>
+    [label, lots[id][0], lots[id][1]]);
   const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
   if (!classic) rides.stops(world, layers, width, height);
   const birdsOption = new Option(tr('Observar pássaros'), 'agent/birds');

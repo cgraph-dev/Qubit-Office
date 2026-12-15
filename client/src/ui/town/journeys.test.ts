@@ -158,3 +158,20 @@ it('carries idle visitors toward unlisted venues and preserves the last walk', (
   expect([...served].sort()).toEqual(lines.map((_,i) => i));
   expect(extra.size).toBeGreaterThan(0);
 });
+
+it('boards sixty concurrent riders per line without selling a seat twice', () => {
+  for (const [line, {stops}] of lines.entries()) {
+    const riders: Journey[] = [];
+    for (let i = 0; i < 60; i++) {
+      const j: Journey = { line, from: 0, to: 1, destination: stops[1][2], service: 'bus' };
+      reserveDeparture(j, 12, riders);
+      expect(j.departure).toBeGreaterThan(12);
+      expect(j.arrival).toBeGreaterThan(j.departure!);
+      expect(j.departure!).toBeGreaterThanOrEqual(riders.at(-1)?.departure ?? 0);
+      riders.push(j);
+    }
+    const tickets = riders.map(j => [j.vehicle, j.departure, j.seat].join('/'));
+    expect(new Set(tickets).size).toBe(60);
+    expect(new Set(riders.map(j => j.departure)).size).toBe(15);
+  }
+});

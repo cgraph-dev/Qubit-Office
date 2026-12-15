@@ -47,9 +47,9 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Live sample.** On 15 December, `CITY_LIVE=1 node scripts/check-city-recall.cjs` counted ten distinct street sessions, six participating visitors and zero work recalls over 145 seconds on port 4747. The earlier indoor counter missed sports and outdoor stops. No visitor started work during this observation, so it cannot establish live recall correctness.
 
-**Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
+**Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 still needs a live interruption. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 182 of 200 boxes checked and 18 open. The numbered requirements account for 119 of 132 checked. The other 63 of 68 are implementation and review notes. These rows overlap and vary in scope. The 91% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 183 of 200 boxes checked and 17 open. The numbered requirements account for 119 of 132 checked. The other 64 of 68 are implementation and review notes. These rows overlap and vary in scope. The 91.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -219,7 +219,9 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Run `node scripts/check-city-zoom.cjs` against the local mock city. Check garden hover, hit testing at all 49 site centers and fixed agent scale relative to terrain over six wheel steps at each of three viewport sizes. This checks targeting, not the interior of every venue.
 - [x] Stress-test the eastern loop with sustained traffic and check every junction at night and in rain.
   c5c8a13 — `node scripts/check-city-rush.cjs` ran ten simulated minutes with 50 crossing requests on both branches. Longest stop 6.14 s rounded up. `CITY_SHEET=/tmp/qubit-rain node scripts/check-city-junctions.cjs` captured all 24 junctions at 23:00 in rain. The review exposed a stalled car in a bus turn, now covered by `dispatch.test.ts`.
-- [ ] Check timed buses against other moving traffic at intersections, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
+- [x] Check timed buses against other moving traffic at intersections, add metro transfers and arbitrary drop-offs, and test queues with many idle agents. Review all interiors at street scale. Continue business-room and unattended-operation checks separately.
+
+  - December 15. All four simulated road services offered 49 public entrances in Chromium. Idle trips compare the direct walk against the scheduled ride and both walking legs. Vehicles stop at designated curbs. The last walk can reach a venue absent from the line. The reservation check placed 60 riders per line on five lines with no duplicate seats. Rail transfers, mixed traffic and intersection results are recorded above. The room capture covered 48 non-HQ interiors, including 24 workspaces and 140 activities. Shared layouts are still tracked by N6.
 
 ### Eastern trail and traffic follow-up
 
