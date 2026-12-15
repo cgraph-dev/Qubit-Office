@@ -1,3 +1,4 @@
+import type { Workroom } from './routes';
 import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
 import { contact } from './airEffects';
 import type { visitorEditor } from './visitor';
@@ -52,10 +53,10 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       route.length = 0;
       delete stage.dataset.feet;
     },
-    enter(place: string, identity: () => Identity, id = place) {
+    enter(place: string, identity: () => Identity, id = place, row?: Workroom) {
       if (key === id) return;
       key = id;
-      tiles = pavementFor(place);
+      tiles = pavementFor(place, row);
       const saved = positions.get(id);
       pos = saved && tiles.has(saved.pos) ? saved.pos : closest(tiles, 192, stage.height - 10);
       route.length = 0;

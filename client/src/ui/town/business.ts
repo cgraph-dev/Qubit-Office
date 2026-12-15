@@ -14,7 +14,7 @@ import { lounge } from './lounge';
 import { repertoire } from './repertoire';
 import { palettes } from './performances';
 import { loungeSeats, loungeTurns } from './loungeSeats';
-import { journey, type Routine } from './routes';
+import { deskAt, workroom, journey, type Routine } from './routes';
 import { trail } from './effects';
 import { tr } from '../../../../shared/i18n';
 import { access } from '../../net/access';
@@ -193,6 +193,7 @@ export function business(
     inspect.focus({ preventScroll: true });
     return true;
   }
+  let deskRow = workroom();
   let place = '',
     selected = 0,
     page = 0,
@@ -346,7 +347,7 @@ export function business(
   function draw() {
     const c = stage.getContext('2d');
     if (!c) return;
-    walker.enter(deck ? 'deck' : actions.hidden ? 'office' : 'desks', identity, place + '/' + list.value + '/' + deck + '/' + stage.height);
+    walker.enter(deck ? 'deck' : actions.hidden ? 'office' : 'desks', identity, place + '/' + list.value + '/' + deck + '/' + stage.height, deskRow);
     if (deck) {
       paintDeck(c, deck === 'roof', motion.checked ? 0 : performance.now() / 1000,
         cityAmbient(ctx.prefs.daylight).night, place);
@@ -393,7 +394,7 @@ export function business(
         start: now,
         desk,
         column: seats.get(guest.id),
-        play: journey(seating.home(guest.id, desk), action, seats.has(guest.id), desk),
+        play: journey(seating.home(guest.id, desk), action, seats.has(guest.id), desk, deskRow),
       };
     }
     const actor = automatic ? onFloor.find((g) => g.id === automatic?.id) : a;
@@ -419,6 +420,7 @@ export function business(
       t,
       floor < 0 ? palettes[theme[1]] : undefined,
       behindDesk && actor ? { desk: active.desk, actor, x: step.x * 16 + 8, y: step.y * 16 + 175, dir: step.dir } : undefined,
+      deskRow,
     );
     if (!actions.hidden) {
       const guests = unassigned.filter(guest => guest.id !== active?.id && (seats.has(guest.id) || waiting.has(guest.id)));
@@ -441,6 +443,7 @@ export function business(
     walker.draw(c);
   }
   function enter(navigating = false) {
+    deskRow = workroom(place);
     deck = '';
     toolbar.hidden = false;
     if (!navigating) lift.reset();
@@ -486,8 +489,8 @@ export function business(
       y = (e.offsetY - stage.clientHeight / 2) / scale + stage.height / 2;
     if (x < 0 || x >= stage.width || y < 0 || y >= stage.height) return;
     if (deck || y >= 160) return walker.go(x, y);
-    const i = desks.findIndex((d) => x >= d - 12 && x < d + 76);
-    if (i >= 0 && y >= 42 && y < 117) {
+    const i = deskAt(deskRow, x, y);
+    if (i >= 0) {
       buttons[i].click();
       inspect.click();
     } else walker.go(x, y);

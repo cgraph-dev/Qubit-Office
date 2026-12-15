@@ -1,4 +1,4 @@
-import { floor } from './routes';
+import { floor, workroom } from './routes';
 
 // Foot positions on the half-size scene plan. First strip contains the entrance.
 // Adjacent strips share a threshold so a path cannot cut diagonally over props.
@@ -212,21 +212,21 @@ export const plans: Record<string, Strip[]> = {
   ],
   office: [
     [21, 63, 171, 74],
-    [66, 38, 72, 65],
-    [120, 38, 125, 65],
   ],
   desks: [
     [21, 63, 171, 74],
-    [66, 38, 72, 65],
-    [120, 38, 125, 65],
   ],
 };
 
 // Four logical pixels per step. Reuse the Office lounge collision mask below the desks.
 export const stride = 96;
-export function pavementFor(place: string) {
+export function pavementFor(place: string, row = workroom()) {
   const tiles = new Set<number>();
-  for (const [l, t, r, b] of plans[place] ?? []) {
+  const strips = plans[place] ?? [];
+  const office = place === 'office' || place === 'desks';
+  const aisles: Strip[] = office ? row.slice(1).map((seat,i) =>
+    [(row[i].x+44)/2,38,(seat.x-44)/2,65]) : [];
+  for (const [l, t, r, b] of office ? [strips[0], ...aisles] : strips) {
     for (let y = Math.ceil(t / 2); y <= b / 2; y++)
       for (let x = Math.ceil(l / 2); x <= r / 2; x++) tiles.add(y * stride + x);
   }

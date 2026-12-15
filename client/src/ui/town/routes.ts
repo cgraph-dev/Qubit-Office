@@ -77,14 +77,28 @@ export function route(start: Point, end: Point): Point[] {
 // The desk room sits 160 pixels above the lounge. Use tile coordinates
 // through the seam, with feet anchored at (8,15) within the destination tile.
 export const deskCenters = [86, 192, 298];
-export function deskApproach(desk: number, home: Point): Point[] {
-  const x = deskCenters[desk];
-  const aisle = [42, 153, 342][desk];
+// All coordinates are stage pixels. Desk identity is always left to right.
+export function workroom(site = '') {
+  const [left, middle, right, depth] =
+    ['hospital','police','station','airport','hotel','hall'].includes(site) ? [94,192,290,6] :
+    ['restaurant','cafe','market','cinema','theatre','club'].includes(site) ? [86,192,298,-6] :
+    ['depot','port','base','fire','garage','prison'].includes(site) ? [90,200,298,4] :
+    ['tech','exchange','studio','bank','brokerage','school'].includes(site) ? [86,184,294,-4] :
+    [86,192,298,0];
+  return [left,middle,right].map((x,i) => ({x, y:80+(i===1 ? depth : -depth)}));
+}
+export type Workroom = ReturnType<typeof workroom>;
+export function deskAt(row: Workroom, x: number, y: number) {
+  return row.findIndex(seat => Math.abs(x-seat.x) <= 40 && y >= seat.y-38 && y < seat.y+37);
+}
+export function deskApproach(desk: number, home: Point, row = workroom()): Point[] {
+  const {x,y} = row[desk];
+  const aisle = [42, (row[0].x + row[1].x) / 2, 342][desk];
   const tile = (px: number, py: number): Point => [(px - 8) / 16, (py - 175) / 16];
-  return [tile(x, 80), tile(aisle, 80), tile(aisle, 133), tile(home[0]*16 + 8, 133), home];
+  return [tile(x, y), tile(aisle, y), tile(aisle, 133), tile(home[0]*16 + 8, 133), home];
 }
 
-export function journey(home: Point, activity: Routine | Point, seated = false, desk = -1) {
+export function journey(home: Point, activity: Routine | Point, seated = false, desk = -1, row = workroom()) {
   const beats: Beat[] =
     typeof activity === 'string'
       ? routines[activity]
@@ -92,7 +106,7 @@ export function journey(home: Point, activity: Routine | Point, seated = false, 
   const steps: Beat[] = [];
   // The chair is solid for pathfinding. Only its owner may rise into
   // the aisle and sit back down across that last tile.
-  const approach = desk >= 0 ? deskApproach(desk, home) : undefined;
+  const approach = desk >= 0 ? deskApproach(desk, home, row) : undefined;
   const origin: Point = approach?.[0] ?? (seated ? [home[0], home[1] + 1] : home);
   if (seated) steps.push({ at: home, pose: 'walk', dir: 'up', duration: 200 });
   let last = approach ? origin : home;

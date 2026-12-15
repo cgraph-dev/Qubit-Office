@@ -1,4 +1,4 @@
-import { deskCenters } from './routes';
+import { deskCenters, workroom } from './routes';
 import type { Dir } from '../../art/api';
 import { drawFloor, drawRug, drawWallFace, furnitureSprites, type FurnitureKind, appearanceFromSeed, characterSprite, poseFrameDuration, type Pose } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -11,6 +11,7 @@ export function interior(
   time: number,
   palette?: string[],
   crossing?: { desk: number; actor: AgentInfo; x: number; y: number; dir: Dir },
+  row = workroom(),
 ) {
   const ink = '#24253b',
     gold = '#ffd589',
@@ -61,8 +62,11 @@ export function interior(
     fixture('plant_tall', x, 144, 'monstera');
   }
   drawRug(c, 48, 112, 288, 44, accent, layout + 1);
-  for (const x of [139, 245]) fixture(layout === 0 ? 'plant_tall' : 'filing_cabinet', x, 62);
-  for (const [i, x] of desks.entries()) {
+  for (const x of [(row[0].x+row[1].x)/2, (row[1].x+row[2].x)/2]) fixture(layout === 0 ? 'plant_tall' : 'filing_cabinet', x, 62);
+  for (const [i, seat] of row.entries()) {
+    const x = seat.x - 32;
+    c.save();
+    c.translate(0, seat.y - 80);
     const a = agents[i];
     fixture('office_chair_front', x + 32, 80);
     if (a) {
@@ -89,7 +93,7 @@ export function interior(
         appearance: appearanceFromSeed(guest.seed, { look: guest.look, parts: guest.parts, sub: guest.kind === 'sub' }),
         dir: crossing.dir, pose: 'walk', frame: Math.floor(time / poseFrameDuration('walk')),
       });
-      c.drawImage(sprite.canvas, Math.round(crossing.x) - sprite.ax, Math.round(crossing.y) - sprite.ay);
+      c.drawImage(sprite.canvas, Math.round(crossing.x) - sprite.ax, Math.round(crossing.y) - sprite.ay - (seat.y - 80));
     }
     if (layout === 0) fixture('reception_desk', x + 32, 106);
     else if (layout === 2) fixture('cafe_table', x + 32, 104);
@@ -101,5 +105,6 @@ export function interior(
       r(x - 8, 111, 80, 3, gold);
       for (let k = 0; k < 4; k++) r(x + 28 + k, 46 + k, 9 - 2 * k, 1, gold);
     }
+    c.restore();
   }
 }
