@@ -1,3 +1,4 @@
+import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { fairgroundAt } from './rides';
 import { joggerAt } from './gardenPaths';
@@ -129,7 +130,7 @@ export function fairground(c: C, t: number) {
     });
     c.save();
     c.translate(Math.round(x), Math.round(y));
-    c.scale(0.44, 0.44);
+    c.scale(.5, .5 / groundPitch);
     c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
     c.restore();
   }

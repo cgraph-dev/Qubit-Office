@@ -17,8 +17,10 @@ const assert = require('node:assert/strict');
       CanvasRenderingContext2D.prototype.drawImage = function (sprite, ...args) {
         if (sprite.width > 4096 || sprite.height > 4096) { window.oversizedDraws++; return; }
         if (sprite.width === 24 && sprite.height === 34 && this.canvas.matches('.town-terrain > canvas')) {
-          const { a, d } = this.getTransform();
-          window.samples.push([Math.abs(a), Math.abs(d)]);
+          // A kick or dive rotates the sprite. Measure both full axes and
+          // their dot product so a lean cannot hide stretching or shear.
+          const { a, b, c, d } = this.getTransform();
+          window.samples.push([Math.hypot(a, b), Math.hypot(c, d), a*c + b*d]);
         }
         return draw.call(this, sprite, ...args);
       };
@@ -109,9 +111,9 @@ const assert = require('node:assert/strict');
           scale: document.querySelector('.town-terrain canvas').getContext('2d').getTransform().a,
           draws: window.samples,
         }));
-        for (const [a, d] of data.draws)
+        for (const [a, d, dot] of data.draws)
           assert(
-            Math.abs(a / data.scale - 1) < 0.001 && Math.abs(d / data.scale - 1) < 0.001,
+            Math.abs(dot) < 0.001 * data.scale ** 2 && Math.abs(a / data.scale - 1) < 0.001 && Math.abs(d / data.scale - 1) < 0.001,
             JSON.stringify([width, a, d, data.scale]),
           );
         const current = await map.locator('.town-terrain').evaluate((el) => parseFloat(el.style.width));

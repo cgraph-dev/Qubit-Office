@@ -351,7 +351,7 @@ export function sports(
   const match = matchAt(t, football, round, actorSize, pitch);
   if (football) terraces(c, t, !rest && match.phase === 'score' ? match.team : -1);
   const { bx, by } = match;
-  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0) {
+  function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0) {
     if (!a) return;
     if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j));
     const s = characterSprite({
@@ -373,6 +373,7 @@ export function sports(
     c.translate(Math.round(x), Math.round(y - j));
     c.imageSmoothingEnabled = false;
     c.scale(actorSize, actorSize / pitch);
+    if (lean) c.rotate(lean);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
@@ -493,13 +494,8 @@ export function sports(
       const kick = football && shooting ? Math.sin(Math.PI * (match.t - 2.25) / .7) : 0;
       // Lean into a kick around the support foot. Use the same feet for hit
       // testing, the elliptical ground mark, and the boot's follow-through.
-      c.save();
-      c.translate(u, v);
-      c.rotate(side * kick * .26);
-      c.translate(-u, -v);
       actor(player ?? (football ? 7320 : 7050) + i, u, v, pose,
-        challenge ? team ? 'up' : 'down' : facing, lift);
-      c.restore();
+        challenge ? team ? 'up' : 'down' : facing, lift, side * kick * .26);
       if (kick > 0) {
         const boot = u + side * actorSize * (4 + 5 * kick);
         const toe = v - 4 * actorSize * kick;

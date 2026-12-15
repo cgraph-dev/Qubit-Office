@@ -471,7 +471,7 @@ export function outdoorsScene(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a) {
+  function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a, lean = 0) {
     if (!who) return;
     if (typeof who !== 'number') mark?.(who.id, Math.round(x), Math.round(y));
     const s = characterSprite({
@@ -496,6 +496,7 @@ export function outdoorsScene(
       c.ellipse(0, 0, 7, 2, 0, 0, 2 * Math.PI);
       c.fill();
     }
+    if (lean) c.rotate(lean);
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }

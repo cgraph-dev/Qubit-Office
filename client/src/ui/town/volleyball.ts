@@ -43,7 +43,7 @@ export function volleyAt(seconds: number, size: number, long = false, pattern = 
 
 export function volleyball(
   c: CanvasRenderingContext2D, age: number, height: number,
-  actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number) => void,
+  actor: (x: number, y: number, pose: Pose, dir: Dir, player: AgentInfo | number, lean: number) => void,
   near?: AgentInfo, far?: AgentInfo,
 ) {
   const { elapsed, pattern, long, score } = setAt(age);
@@ -65,12 +65,8 @@ export function volleyball(
     const pxNow = px + (x - px) * move * .25 + chase * (long || pattern === 0 ? -13 : 11);
     const pyNow = py - lift + (front ? -9 : 6) * move + chase * 10;
     const pose = scored ? front !== long ? 'cheer' : 'stand' : lift ? 'raise_hand' : 'run';
-    c.save();
-    c.translate(pxNow, pyNow);
-    c.rotate((slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase));
-    c.translate(-pxNow, -pyNow);
-    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot);
-    c.restore();
+    const lean = (slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase);
+    actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot, lean);
   }
   scoreBoard(c, 41, 16, score, .9);
   if (scored) {
