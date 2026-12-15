@@ -1,3 +1,5 @@
+import { canVisit } from './presence';
+import type { AgentInfo } from '../../../../shared/types';
 import { expect, it } from 'vitest';
 import { approachTime, hasExcursion, staysOutside } from './excursions';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
@@ -94,5 +96,24 @@ it('never shows the same visitor inside while fading back onto the street', () =
     expect(throughDoor(w, site, 9.9, true)).toBe(false);
     expect(throughDoor(w, site, 9.9)).toBe(!!approachTime(site));
     expect(throughDoor({ ...w, exitAt: 10 }, site, 10.1)).toBe(false);
+  }
+});
+
+it('releases each courtyard on work recall without displacing another queue', () => {
+  for (const site of Object.keys(lots).filter(hasExcursion)) {
+    const other = site === 'hotel' ? 'farm' : 'hotel';
+    const queue = [site, site, other].map((destination, i) => ({
+      ...visitor(destination),
+      agent: { id: String(i), status: 'idle' } as AgentInfo,
+    }));
+    const turns = () => gateQueue(
+      queue.filter(({ agent }) => canVisit(agent, new Set())),
+      10, false, false, [], new Set(),
+    );
+    expect(turns().get(site), site).toBe(queue[0]);
+    queue[0].agent.status = 'working';
+    const after = turns();
+    expect(after.get(site), site).toBe(queue[1]);
+    expect(after.get(other), site).toBe(queue[2]);
   }
 });
