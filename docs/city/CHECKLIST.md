@@ -44,7 +44,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 169 of 200 boxes checked and 31 open. The numbered requirements account for 111 of 132 checked. The other 58 of 68 are implementation and review notes. These rows overlap and vary in scope. The 84.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 172 of 200 boxes checked and 28 open. The numbered requirements account for 113 of 132 checked. The other 59 of 68 are implementation and review notes. These rows overlap and vary in scope. The 86% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -201,7 +201,8 @@ Use **Follow** to select an idle colleague. Open **Transport** and choose an opt
 - [x] Route six vehicle styles along the harbor lanes with 64 headings. Align the passing aircraft with the runway on both maps for a rolling touch-and-go.
 - [x] Give paired outings localized scripted dialogue, speaker pauses, overlap checks and a quiet mode. Keep work sessions separate from simulated conversations.
 - [ ] Add taxiing and terminal stops. Check how long trips and busy periods affect paired activities. Review remaining custom district facades separately from shared storefronts.
-- [ ] Give the pool a larger recreation block. The current west curve limits its width. Move the road before expanding the deck.
+- [x] Give the pool a larger recreation block. The current west curve limits its width. Move the road before expanding the deck.
+  - 1b49714 · The west bend and crossing moved east together. The deck grew from 90 × 50 to 104 × 54. Geometry checked 6,015 walk cells and 49 sites. All five bus routes cleared the buildings. Reviewed the activity sheet and checked 442 activity frames.
 - [x] Widen the harbor to 4,648 units. Group finance around the square, tech near HQ, film and TV near the airport and nightlife along the eastern loop. Keep the 49 destination IDs. The bank, studio, tech, brokerage, cinema and Striptease now span 70, 110, 94, 66, 104 and 110 units respectively.
 - [x] Give the square a 112 × 112 footprint, fountain jets and a perimeter walk. Blend garden, park and farm edges into shared grass. Separate the waterfall from the garden path. Review street screenshots at all 49 sites.
 - [x] Run `node scripts/check-city-zoom.cjs` against the local mock city. Check garden hover, hit testing at all 49 site centers and fixed agent scale relative to terrain over six wheel steps at each of three viewport sizes. This checks targeting, not the interior of every venue.
@@ -403,7 +404,8 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 
 ## J · Qualification
 
-- [ ] J1 Automate entrance/exit reachability and visual smoke tests for every destination, interaction, avatar orientation and camera scale. Save failing seed, route and screenshot.
+- [x] J1 Automate entrance/exit reachability and visual smoke tests for every destination, interaction, avatar orientation and camera scale. Save failing seed, route and screenshot.
+  - 5a8b978 · scripts/check-city-matrix.cjs checked 192 return and outbound routes in both layouts, 140 activities at five scales and 320 avatar frames in four directions. Failure output includes seed, route, scene and PNG. These are isolated renderer checks. Device and performance review stays under P10.
 - [ ] J2 Exercise empty, crowded and disconnected offices. Check navigation with Qubit, Codex and Claude independently as available. Verify no synthetic World traffic, spend, task launches or session switching.
 - [ ] J3 Test reload during travel, save upgrades, historic replay and going offline. Verify exact session identity, pending approvals and uninterrupted background work.
 - [ ] J4 Benchmark against the same machine before the change. Measure frame times, memory, hidden-tab CPU and repeated scene switches. Cache terrain, cull unseen actors and stop timers after exit.
@@ -493,7 +495,8 @@ December 13. Keep all game state local and separate from credentials, task queue
 - [x] R10 Limit healing to one potion per encounter and offer retry after defeat.
 - [x] R11 Award three or five browser-local gems once per victory. Ignore moves after victory.
 - [x] R12 Give moves and loot distinct optional sounds. Keep sounds off by default and suppress motion in quiet mode.
-- [ ] R13 Connect each exterior threshold to an interior spawn and carry the same route through multi-room interiors. Test interrupted visits.
+- [x] R13 Connect each exterior threshold to an interior spawn and carry the same route through multi-room interiors. Test interrupted visits.
+  - e745e8a · Street and venue simulation tests covered both routes to HQ, the threshold, lift, reserved room, project transfer, working recall and mid-walk waiting recall at all 24 workplaces. The street threshold check covers all 49 sites. Open-air activities keep their street identity. Live provider interruption remains open under P05.
 - [x] R14 Reserve tables, seats and shelves per visitor. Release reservations on disconnect or return to work.
 - [x] R15 Add a neighborhood quest journal. Start with a parcel pickup, delivery and return path.
 - [x] R16 Add friendships from completed shared activities and let companions invite each other.

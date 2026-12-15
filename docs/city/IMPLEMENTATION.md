@@ -6,7 +6,6 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
-| R13 | `harbor.ts` `excursions.ts` `arrivals.ts` | Trace each entrance to its interior spawn, validate IDs and return to the same desk. |
 | P05 | `presence.ts` `recall.ts` | Observe a live work interruption including the handoff back to HQ. |
 | D2 | `outings.ts` `performances.ts` `conversation.ts` | Match schedules to availability, check pose transitions, invitation and greeting responses. |
 | N4 N6 | `venueWorld.ts` `roomView.ts` `interior.ts` | Carry session identity and object reservations across distinct floor plans. Let the Office planner own special activities as well as workroom breaks. |
@@ -30,4 +29,4 @@ Read alongside CHECKLIST.md. Each open numbered requirement appears once here. A
 | Requirements | Source | Remaining decision or check |
 | --- | --- | --- |
 | M8 M9 N5 L04 P10 | `projection.ts` `map.ts` | Capture matched street, interior, seasonal and device views after implementation. |
-| J1 J2 J3 J4 J5 | `map.ts` `presence.ts` | Run reachability, load, reconnect, migration and timing matrix at workstream freeze. |
+| J2 J3 J4 J5 | `map.ts` `presence.ts` | Run reachability, load, reconnect, migration and timing matrix at workstream freeze. |
