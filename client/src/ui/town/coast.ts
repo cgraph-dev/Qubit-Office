@@ -29,6 +29,7 @@ import {
   crossings,
   verticalCrossings,
   boardwalks,
+  lighthouseBase,
   riverBridge,
   tunnel,
 } from './geography';
@@ -681,9 +682,7 @@ export function coast(
   }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
-  for (const x of [509, 538]) pier(c, x, 636, x, 700);
-  pier(c, 509, 700, 538, 700);
-  layers.push(beacon(399, 735));
+  layers.push(beacon(...lighthouseBase));
   layers.push(memorialGarden(c));
   serviceRoads(c, driveways);
   for (const { x, y, offset, width } of aprons) {

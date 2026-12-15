@@ -45,6 +45,16 @@ export function beacon(x: number, y: number): StreetLayer {
     rect(-5 - i / 2, 4 + i * 2, 10 + i, 2, ink);
     rect(-5 - i / 2, 4 + i * 2, 10 + i, 1, '#e1caa3');
   }
+  // Timber gangway over the last rocks to the shared pier at y + 20.
+  for (let v = 14; v < 22; v += 2) {
+    rect(-5, v, 10, 2, '#955834');
+    rect(-5, v, 10, 1, '#edbb77');
+  }
+  for (const u of [-6, 5]) {
+    rect(u, 11, 1, 10, ink);
+    rect(u - 1, 10, 3, 3, '#83412e');
+    rect(u - 1, 10, 3, 1, '#ffe29c');
+  }
   // Shadowed brick courses narrow toward the gallery.
   for (let i = 0; i < 42; i++) {
     const w = 10 - Math.floor(i / 9),

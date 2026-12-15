@@ -1,0 +1,54 @@
+import { expect, it } from 'vitest';
+import { boardwalks, lighthouseBase, lighthouseSeat } from './geography';
+import { benches, directions, lots, walking } from './harbor';
+import { residences } from './residential';
+
+const landing = [lighthouseBase[0] * 2, (lighthouseBase[1] + 20) * 2] as const;
+const lookout = [lighthouseSeat[0] * 2, lighthouseSeat[1] * 2] as const;
+const village = [968, -8] as const;
+const wheel = [552, -24] as const;
+
+it('connects both beach piers, the lighthouse, the village and the ferris wheel in both directions', () => {
+  for (const seat of [lookout, village, wheel]) expect(benches).toContainEqual(seat);
+  const cottage = residences.find((h) => h.district === 'suburb')!;
+  const stops = [
+    lots.beach,
+    lots.marina,
+    landing,
+    lookout,
+    [2 * cottage.x, 2 * cottage.y],
+    village,
+    wheel,
+    lots.beach,
+  ];
+  for (const order of [stops, [...stops].reverse()]) {
+    for (let i = 1; i < order.length; i++) {
+      const [x, y] = order[i - 1],
+        [u, v] = order[i];
+      const route = directions(x, y, u, v);
+      expect(route.slice(-2)).toEqual([u, v]);
+      for (let j = 0; j < route.length; j += 2) {
+        const a = route[j],
+          b = route[j + 1];
+        expect(walking.walkable(a / 8, b / 8)).toBe(true);
+        expect(Math.abs(a - (route[j - 2] ?? x)) + Math.abs(b - (route[j - 1] ?? y))).toBe(8);
+        if (a >= 750 && a <= 1480 && b > 1284)
+          expect(
+            boardwalks.some(
+              ([p, q, r, s]) =>
+                a / 2 >= Math.min(p, r) &&
+                a / 2 <= Math.max(p, r) &&
+                b / 2 >= Math.min(q, s) &&
+                b / 2 <= Math.max(q, s),
+            ),
+          ).toBe(true);
+      }
+    }
+  }
+});
+
+it('takes the direct ridge walk from the village to the rides without crossing the avenue', () => {
+  const route = directions(...village, ...wheel);
+  expect(route.slice(-2)).toEqual(wheel);
+  expect(route.filter((_, i) => i % 2).every((y) => y < 0)).toBe(true);
+});

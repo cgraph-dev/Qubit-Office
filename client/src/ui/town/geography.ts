@@ -11,7 +11,17 @@ export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
 export const quayStops = [
   [788, 632, 'marina'], [844, 632, 'tower'], [912, 632, 'tech'],
 ] as const;
+// Both sides of the old fishing jetty meet the lighthouse approach.
+// Turn south west of the tug's turning circle, then pass below the buoy.
+export const lighthouseSeat = [384, 780] as const;
+export const lighthouseBase = [400, 736] as const;
 export const boardwalks = [
+  [508, 632, 508, 700],
+  [540, 632, 540, 700],
+  [540, 700, 456, 700],
+  [456, 700, 456, lighthouseSeat[1]],
+  [456, lighthouseSeat[1], ...lighthouseSeat],
+  [lighthouseBase[0], lighthouseSeat[1], lighthouseBase[0], lighthouseBase[1] + 20],
   [1816, 632, 1816, 672],
   [2112, 760, 2112, 788],
   [1752, 728, 1752, 944],

@@ -17,7 +17,7 @@ import { seat } from './horticulture';
 import { traffic } from './yielding';
 import { cascade, flurries } from './highlands';
 import { drivingLine } from './driving';
-import { boardwalks, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { boardwalks, lighthouseSeat, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -107,6 +107,7 @@ export const benches = [
   [4096, 1264],
   [4368, 1264],
   ...gardenSeats,
+  [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
 function trace(grid: WalkGrid, offset: number, points: readonly number[]) {
@@ -385,6 +386,7 @@ function connect() {
     // These sites have continuous authored paths around the mountain road
     // and over the two bridges. A second connection can cut across water.
     if (
+      (x === lighthouseSeat[0] && y === lighthouseSeat[1]) ||
       gardenSeats.some(([u, v]) => x * 2 === u && y * 2 === v) ||
       routed.some(([u, v]) => x === u && y === v)
     )

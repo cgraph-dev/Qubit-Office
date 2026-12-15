@@ -2,6 +2,11 @@ import { cottagePaths } from './residential';
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 export const ridgePaths = [
   ...cottagePaths,
+  // Join the cottage lane directly to the fairground walk. The viewing
+  // seats are short spurs, clear of through traffic and the moving rides.
+  [464, -12, 492, -12],
+  [484, -12, 484, -4],
+  [276, -24, 276, -12],
   [
     20, -44, 112, -44, 164, -48, 224, -56, 284, -72, 340, -96, 392, -120, 432, -136, 464, -148, 500, -152,
     536, -152, 572, -148, 608, -136, 652, -112, 684, -96, 744, -84, 812, -84, 832, -104, 832, -148,
@@ -27,4 +32,6 @@ export const ridgeBenches = [
   [672, -120],
   [808, -88],
   [784, -160],
+  [968, -8],
+  [552, -24],
 ] as const;
