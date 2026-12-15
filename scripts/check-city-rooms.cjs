@@ -28,6 +28,17 @@ const assert = require('node:assert/strict');
         await p.keyboard.press('Escape');
         await d.locator('.town-roster').waitFor({ state: 'hidden' });
       }
+      if (id === 'cinema' || id === 'theatre') {
+        await d.locator('.town-play canvas[data-activity]').waitFor();
+        await d.locator('[data-offices]').click();
+      }
+      if (id === 'cave' || id === 'dungeon') {
+        const other = id === 'cave' ? 'dungeon' : 'cave';
+        await d.locator('[data-tunnel=' + other + ']').click();
+        await d.locator('[data-visiting=' + other + ']').waitFor({state:'attached'});
+        await d.locator('[data-tunnel=' + id + ']').click();
+        await d.locator('[data-visiting=' + id + ']').waitFor({state:'attached'});
+      }
       const explore = d.locator('[data-explore]');
       if (await explore.isVisible()) {
         const office = d.locator('canvas.town-native');
@@ -38,6 +49,7 @@ const assert = require('node:assert/strict');
       }
       const stage = d.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
+      await stage.evaluate(el => Promise.all(el.getAnimations().filter(a => a.id === 'city-tunnel').map(anim => anim.finished)));
       if (process.env.CITY_INTERIORS) await stage.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
       const programs = Number(await stage.getAttribute('data-program'));
       assert(programs > 0, id);

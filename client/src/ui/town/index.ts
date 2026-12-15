@@ -436,6 +436,20 @@ function openHarbor(ctx: UiContext) {
   // The door switches rooms. The people inside choose their own activities.
   const explore = button(header, tr('Explorar'), playVenue);
   explore.dataset.explore = '';
+  // A passage changes the observer's room. Occupants and encounters stay local.
+  const passage = button(header, '', () => {
+    const target = buttons.find(b => b.dataset.place === passage.dataset.tunnel);
+    if (!target || passage.hidden) return;
+    enterSite(target.dataset.place!, target.textContent!, false);
+    if (!check.checked) {
+      stage.getAnimations().filter(a => a.id === "city-tunnel").forEach(a => a.cancel());
+      stage.animate([
+        { clipPath: 'circle(0% at 50% 56%)', filter: 'brightness(.3)' },
+        { clipPath: 'circle(78% at 50% 56%)', filter: 'brightness(1)' },
+      ], { id: "city-tunnel", duration: 460, easing: 'ease-out' });
+    }
+  });
+  passage.hidden = true;
   function playVenue() {
     agentId = work.selectedVisitor() ?? agentId;
     mode('activity');
@@ -529,6 +543,11 @@ function openHarbor(ctx: UiContext) {
     showAgent();
     (view === 'native' ? header : foot).append(open);
     open.removeAttribute('aria-label');
+    passage.hidden = view !== 'activity' || (venue !== 'cave' && venue !== 'dungeon');
+    if (!passage.hidden) {
+      passage.dataset.tunnel = venue === 'cave' ? 'dungeon' : 'cave';
+      passage.textContent = tr('Túnel') + ' → ' + (venue === 'cave' ? tr('Masmorra') : tr('Caverna de cristal'));
+    } else delete passage.dataset.tunnel;
     mission.hidden = venue !== 'hall' || view === 'map';
     insight.removeAttribute('aria-live');
     battle.hide();

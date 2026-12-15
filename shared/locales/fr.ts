@@ -775,6 +775,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Nível da rua": "Vue de rue",
   "Bairro antigo": "Vieille ville",
   "Mapa completo": "Carte complète",
+  "Túnel": "Tunnel",
   "Rua da sede": "Rue du siège",
   "Ver a apresentação": "Voir la présentation",
   "Configurações do mapa": "Paramètres de la carte",

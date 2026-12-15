@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: passagem bidirecional entre a Caverna de cristal e a Masmorra, sem mover os agentes nem interromper as visitas.
 - Cidade: partidas de 2min24s e vôlei de 2min30s, sessões de cinema e teatro de 2min48s, tema musical do parque, desvio dos armazéns, janelas da prisão ligadas a visitantes reais e melhorias na piscina, na vegetação, na fonte, nos animais e no restaurante.
 - Cidade: sombras de pedestres, objetos nas caminhadas, buscas aéreas, dragão e meteoro com reações, mergulhos de gaivotas e lontras, animais e vegetação mais detalhados.
 - Cidade: roda-gigante ampliada, carrossel, argolas e fotos no parque, visitas aos dois memoriais do cemitério, celeiro e fachadas do teatro e do metrô renovados.
