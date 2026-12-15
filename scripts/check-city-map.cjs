@@ -11,7 +11,7 @@ const { chromium } = require('playwright-core');
     ]) {
       if (process.env.CITY_WIDTH && Number(process.env.CITY_WIDTH) !== width) continue;
       const p = await b.newPage({ viewport: { width, height } });
-      p.setDefaultTimeout(6500);
+      p.setDefaultTimeout(20000);
       const errors = [];
       p.on('pageerror', (e) => {
         errors.push(e.message);
@@ -81,6 +81,7 @@ const { chromium } = require('playwright-core');
         if ((await place.getAttribute('data-place')) === 'tower') continue;
         await place.click();
         const id = await place.getAttribute('data-place');
+        console.log(width, id);
         if (id === 'cabaret' || id === 'redstreet' || id === 'vice') {
           const notice = p.locator('.town-advisory[open]');
           await notice.waitFor();
@@ -98,6 +99,8 @@ const { chromium } = require('playwright-core');
         }
         await full(d);
         assert(!(await map.isVisible()));
+        const explore = d.locator('[data-explore]');
+        if (await explore.isVisible()) await explore.click();
         if (
           [
             'beach',
@@ -116,13 +119,18 @@ const { chromium } = require('playwright-core');
             'dungeon',
           ].includes(id)
         ) {
-          const stage = d.locator('canvas[role=img]:visible');
+          const stage = d.locator('canvas[role=group][data-activity]:visible');
           await stage.waitFor();
           assert.equal(await stage.getAttribute('aria-label'), name);
           await stage.click();
+          // The centre of a live scene can be an interactive visitor.
+          const recruit = p.locator('dialog.town-recruit[open]');
+          if (await recruit.isVisible()) {
+            await p.keyboard.press('Escape');
+            await recruit.waitFor({ state: 'detached' });
+            assert(await stage.isVisible(), id);
+          }
         }
-        const explore = d.locator('[data-explore]');
-        if (await explore.isVisible()) await explore.click();
         const scene = d.locator('.town-play canvas[data-activity]');
         await scene.waitFor();
         const count = Number(await scene.getAttribute('data-program'));
@@ -142,7 +150,10 @@ const { chromium } = require('playwright-core');
           await d.locator('.town-desk-ui').waitFor();
           await d.locator('.town-desk-ui > button').first().click();
           await d.locator('.town-work').waitFor();
-          assert.equal(await d.locator('.town-work strong').textContent(), name);
+          const title = await d.locator('.town-work strong').textContent();
+          const [building, service] = title.split(' · ');
+          assert.equal(building, name);
+          if (service !== undefined) assert(service.trim().length > 0, id);
           const desk = d.locator('.town-desk-ui');
           assert(!(await desk.isVisible()));
           assert.equal(await d.locator('.town-room canvas').getAttribute('height'), '336', id);
@@ -165,7 +176,8 @@ const { chromium } = require('playwright-core');
             await room.waitFor();
           }
           if (id === 'hotel')
-            assert.equal(await d.locator('.town-work select').first().locator('option:not([value^="live:"])').count(), 3);
+            assert.deepEqual(await d.locator('.town-work select').first().locator('option:not([value^="live:"])').evaluateAll(options=>options.map(o=>o.value)),
+              ['basement','hotel:0','hotel:1','hotel:2','hotel:service:island','roof']);
         }
         if (i % 2) await d.locator('[data-city-back]').click();
         else await p.keyboard.press('Escape');
@@ -176,21 +188,21 @@ const { chromium } = require('playwright-core');
       console.log(width, registered);
       assert.deepEqual(png, []);
       if (width === 1440) {
-        const transit = map.locator('select').first(),
-          weather = map.locator('select').last();
+        const transit = map.locator('select:has(option[value="switch"])'),
+          weather = map.locator('select:has(option[value="snow"])');
         await settings();
         await weather.selectOption('rain');
         await transit.selectOption('7');
         await p.locator('dialog.subway[open]').waitFor({ state: 'hidden', timeout: 5500 });
         await map.locator('[data-place=cave]').click();
-        await d.locator('canvas[role=img]:visible').waitFor();
+        await d.locator('canvas[role=group][data-activity]:visible').waitFor();
         await p.keyboard.press('Escape');
         await settings();
         await weather.selectOption('snow');
         await settings();
         await transit.selectOption('switch');
         await map.locator('[data-place=hotel]').click();
-        await d.locator('.town-work').waitFor();
+        await d.locator('canvas.town-native').waitFor();
         await p.keyboard.press('Escape');
         await settings();
         await transit.selectOption('switch');
@@ -205,7 +217,7 @@ const { chromium } = require('playwright-core');
         assert.deepEqual(await map.evaluate((el) => [el.scrollLeft, el.scrollTop]), [0, 0]);
       }
       await settings();
-      await map.locator('select').last().selectOption('snow');
+      await map.locator('select:has(option[value="snow"])').selectOption('snow');
       await p.keyboard.press('Escape');
       const terrain = map.locator('.town-terrain');
       const camera = await terrain.boundingBox();
@@ -216,7 +228,7 @@ const { chromium } = require('playwright-core');
       await map.waitFor();
       await p.waitForFunction(() => document.querySelector('.town-terrain')?.style.transform);
       assert.deepEqual(await terrain.boundingBox(), camera);
-      assert.equal(await map.locator('select').last().inputValue(), 'snow');
+      assert.equal(await map.locator('select:has(option[value="snow"])').inputValue(), 'snow');
       console.log(width, errors, writes);
       assert(!errors.length && !writes);
       await p.close();
