@@ -767,11 +767,31 @@ export function building(
       insignia(c, id, 50, 61, 10, w/h);
     }
     door();
+  } else if(id==='restaurant'){
+    box(5,23,90,74,'#73342c');
+    for(let x=7;x<95;x+=3) r(x,24,1,71,'#a85737');
+    for(const x of [10,29,53,72]) glass(x,30,17,19,true);
+    for(const x of [9,67]){
+      glass(x,70,24,22,true);
+      for(let j=1;j<5;j++) r(x+j*5,73,1,18,'#683636');
+      awning(x-3,66,30,12,red);
+      box(x-1,91,26,5,'#502c27');
+    }
+    for(const x of [5,36,61,92]) box(x,25,3,72,'#b15533');
+    roofDeck(c,id);
+    ledge(c,3,50,94,5,'#48252b',gold);
+    door();
+    banner(names[id],'#812135',53);
+    for(const x of [10,90]){
+      r(x-1,51,2,16,ink);
+      disc(x,60,5,ink); disc(x,60,4,red);
+      r(x-2,57,1.5,6,'#ffde82');
+      r(x-2,65,4,2,gold);
+    }
   } else {
     const finance = ['bank', 'exchange', 'brokerage'].includes(id);
-    const dining = id === 'restaurant';
-    const wall = id === 'studio' ? '#9a503f' : night ? '#523350' : finance ? '#405977' : dining ? '#854036' : '#456d7d';
-    const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : finance ? gold : dining ? '#ff8b57' : '#7fdad7';
+    const wall = id === 'studio' ? '#9a503f' : night ? '#523350' : finance ? '#405977' : '#456d7d';
+    const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : finance ? gold : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
     if (id === 'studio') {
@@ -842,7 +862,6 @@ export function building(
       for (const v of [25, 58, 90]) box(u - 2, v, 10, 4, trim);
     }
     for (const u of [16, 65]) glass(u, 78, 18, 14, true);
-    if (dining) awning(9, 73, 82, 12, red);
     if (id === 'bank') {
       gable(c, 3, 0, 94, 26, '#435576', '#252e4a', '#805235', cream, 9);
       ledge(c, 4, 27, 92, 2, '#99654c', cream);

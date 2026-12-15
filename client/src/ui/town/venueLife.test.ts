@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { departmentIds } from '../../../../shared/companies';
 import { repertoire } from './repertoire';
 import { stops } from './scene';
-import { hasWorkrooms, venueSequence } from './venueLife';
+import { hasWorkrooms, venueSequence, programme, stayLength } from './venueLife';
 
 it('keeps leisure lots desk free and department rooms accessible', () => {
   for (const id of [
@@ -43,4 +43,19 @@ it('gives short visits a complete action and rotates it after the dedicated tour
   expect(venueSequence(6, 6, true, 2, 1)).toEqual({ index: 0, elapsed: 8 });
   expect(venueSequence(3, 6, true, 2, 2)).toEqual({ index: -1, elapsed: 3 });
   expect(venueSequence(3, 6, true, 2, 3)).toEqual({ index: 1, elapsed: 4 });
+});
+
+it('holds the main feature between a single arrival and departure', () => {
+  for(const [site,acts] of [['cinema',['pop','movie','date']],['theatre',['curtain','sing','bow']]] as const) {
+    const cues=acts.map(act=>[0,0,0,0,act]);
+    const length=stayLength(site,25);
+    expect(length).toBe(168);
+    for(const age of [10,65,112,158]){
+      const phase=programme(site,age,length,cues)!;
+      expect(phase.index).toBe(1);
+      expect(phase.elapsed).toBeGreaterThanOrEqual(1.5);
+      expect(phase.elapsed).toBeLessThan(6.5);
+    }
+    expect(programme(site,161,length,cues)?.index).toBe(2);
+  }
 });

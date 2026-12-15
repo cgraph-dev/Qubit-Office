@@ -298,7 +298,16 @@ export function neighbourhood(c: C, id: string) {
       bar(x - 9, y - 6, 18, 19, ink);
       bar(x - 8, y - 5, 16, 17, rim);
       bar(x - 7, y - 4, 14, 15, '#401f49');
-      if (pizza) {
+      if (id === 'restaurant') {
+        // A steaming porcelain noodle bowl for the ramen shop.
+        for(const dx of [-3,0,3]) {
+          bar(x+dx,y-3,1,2,cream);
+          bar(x+dx+1,y-1,1,2,cream);
+        }
+        bar(x-6,y+2,13,2,'#ffb44d');
+        for(let i=0;i<4;i++) bar(x-5+i,y+4+i,11-2*i,1,cream);
+        bar(x-3,y+8,7,1,rim);
+      } else if (pizza) {
         for (let j = 0; j < 11; j++) {
           const half = Math.floor((10 - j) / 2);
           bar(x - half, y - 2 + j, half * 2 + 1, 1, j < 2 ? '#f49745' : '#ffe07a');

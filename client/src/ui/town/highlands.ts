@@ -225,64 +225,32 @@ export function spring(c: Context) {
     c.fillStyle = '#fff5ca';
     c.fillRect(x - 1, y - 4, 1, 2);
   }
-  // The head pool sits in a cleft in the rock, above the waterline.
-  // Cache the rock faces with the bank so only the water needs repainting.
-  function stone(x: number, y: number, w: number, h: number) {
-    for (let i = 0; i < h; i++) {
-      const taper = Math.max(0, 3 - i, i - h + 3);
-      const left = x + taper + Math.floor(Math.sin(i / 4));
-      c.fillStyle = '#373346';
-      c.fillRect(left, y + i, w - taper * 2, 1);
-      if (i < 1 || i >= h - 2) continue;
-      c.fillStyle = i < 4 ? '#b7ac8e' : '#746a66';
-      c.fillRect(left + 1, y + i, w - taper * 2 - 2, 1);
-      c.fillStyle = i < 4 ? '#dfcc95' : '#a69074';
-      c.fillRect(left + 1, y + i, Math.floor(w * 0.35), 1);
-      if (i < 5) continue;
-      c.fillStyle = '#4d4756';
-      c.fillRect(left + Math.round(w * 0.6 + Math.sin(i / 3)), y + i, 1, 1);
-    }
-    for (let i = 1; i < w - 1; i += 3) {
-      c.fillStyle = '#496142';
-      c.fillRect(x + i, y, 3, 3 + (i % 5));
-      c.fillStyle = '#99c050';
-      c.fillRect(x + i, y - 1, 3, 2);
-    }
-  }
-  stone(1285, 414, 27, 24);
-  stone(1279, 421, 12, 31);
-  stone(1308, 419, 14, 33);
-  stone(1273, 433, 14, 20);
-  stone(1316, 436, 11, 18);
-  stone(1281, 444, 12, 12);
-  stone(1307, 443, 13, 14);
-  for (const [radius, color] of [[11, '#292e41'], [9, '#1c6a80'], [7, '#63e5d7']] as const) {
-    c.fillStyle = color;
-    c.beginPath();
-    c.ellipse(1300, 428, radius, radius * 0.5, 0, 0, Math.PI * 2);
-    c.fill();
-  }
   c.restore();
 }
 
+// Two brass-edged bowls feed the koi pond from a common pedestal.
 export function cascade(c: Context, t: number) {
   atSpring(c);
-  for (let j = 0; j < 34; j++) {
-    const half = 6 + 3 * (j / 34) ** 2 + Math.cos(j * 0.3 + t * 2) * 0.65;
-    c.fillStyle = j < 3 ? '#d2fffb' : '#237f9f';
-    c.fillRect(1300 - half, 428 + j, half * 2, 1.1);
-    c.fillStyle = j < 4 ? '#bafff8' : '#32c4cf';
-    c.fillRect(1301 - half, 428 + j, half * 1.6, 1.1);
+  function rim(y:number,r:number,color:string){
+    c.fillStyle=color;
+    c.beginPath();
+    c.ellipse(1300,y,r,r*.32,0,0,Math.PI*2);
+    c.fill();
   }
-  for (let j = 0; j < 25; j++) {
-    const x = 1294 + ((j * 5) % 12),
-      y = 429 + ((j * 13 + t * 38) % 29);
-    c.fillStyle = j % 3 ? '#65dedf' : '#c4f8ff';
-    c.fillRect(x, y, 1.8, 6);
-    c.fillStyle = '#c9ffffb8';
-    c.fillRect(1289 + j, 461 + Math.sin(j + 5 * t) * 1.8, 2, 2);
-    c.fillRect(1284 + ((j * 11) % 31), 468 + ((j * 7) % 37) + Math.sin(t + j), 4, 0.8);
+  rim(466,17,'#10495b88');
+  for(const [y,w] of [[462,13],[451,10],[440,6]]){
+    c.fillStyle='#594556'; c.fillRect(1296,y-11,8,12);
+    c.fillStyle='#ffe0a2'; c.fillRect(1297,y-11,3,12);
+    rim(y+2,w,'#423147'); rim(y,w,'#efba69'); rim(y-1,w-1,'#71dfeb');
+    for(const d of [-1,1]){
+      c.beginPath(); c.moveTo(1300+d*w,y);
+      c.quadraticCurveTo(1300+d*(w+5),y-3,1300+d*(w+4),y+10);
+      c.lineWidth=1.6; c.strokeStyle='#c2ffff'; c.stroke();
+      const f=(t*1.7+y*.15)%1;
+      c.fillStyle='#ffffff';c.fillRect(1299+d*(w+4),y+10*f,2,2);
+    }
   }
+  rim(431,4,'#aa6039'); rim(429,3,'#ffe195');
   for (let j = 0; j < 3; j++) {
     const f = (j / 3 + t * 0.55) % 1;
     c.strokeStyle = '#d7ffff';

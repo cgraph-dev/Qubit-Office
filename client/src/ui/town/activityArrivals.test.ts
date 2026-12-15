@@ -31,7 +31,7 @@ for (const dt of [1 / 30, 0.075, 0.09]) {
       );
       const games = new Map<string, Activity>();
       const rounds = new Set<Activity>();
-      for (let t = 0; t < 100; t += dt) {
+      for (let t = 0; t < 100 + 2 * activityDuration(site); t += dt) {
         const last = games.get(site);
         if (last && t - last.start >= activityDuration(site)) games.delete(site);
         admitVisitors(site, x, y, t, group, games, next);
@@ -86,7 +86,7 @@ for (const site of ['court', 'football', 'pingpong', 'beach', 'park', 'garden', 
     const games = new Map<string, Activity>();
     const next = benchRotation();
     const rounds = new Set<Activity>();
-    for (let frame = 0; frame < 9000; frame++) {
+    for (let frame = 0; frame < 9000 + 40 * activityDuration(site); frame++) {
       const t = frame * 0.05;
       if (frame === 120) group.delete('2');
       const old = games.get(site);

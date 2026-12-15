@@ -24,11 +24,14 @@ describe.each(['court', 'football'])('%s visitor match', (site) => {
   it('scores once on contact, including when a hidden court is reopened', () => {
     expect(matchAt(period + 3.44, football, 0).score).toEqual([0, 0]);
     expect(matchAt(period + 3.46, football, 0).score).toEqual([0, unit]);
-    for (const [round, score] of [
-      [unit, unit],
-      [2 * unit, unit],
-      [unit, 2 * unit],
-    ].entries()) {
+    expect(finalWhistle).toBe(144);
+    for (const round of [0, 1, 2]) {
+      const score = [0, 0];
+      for (let i = 0; i < 32; i++) {
+        const play = matchAt(i * period + 3.5, football, round);
+        if (play.scored) score[play.team] += unit;
+        expect(play.score).toEqual(score);
+      }
       expect(matchAt(finalWhistle, football, round).score).toEqual(score);
       expect(matchAt(lockerAt, football, round, 2.375, 0.86).score).toEqual(score);
       expect(matchAt(0, football, round).score).toEqual([0, 0]);

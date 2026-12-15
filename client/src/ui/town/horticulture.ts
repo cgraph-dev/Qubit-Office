@@ -13,78 +13,41 @@ function brush(c: C) {
 // same world coordinates as their neighbours, so the tufts cross tile seams.
 let meadow: CanvasPattern | null = null;
 function meadowPattern() {
-  const size = 256;
   const tile = document.createElement('canvas');
-  tile.width = tile.height = size;
-  const g = tile.getContext('2d')!;
-  let seed = 227;
-  const next = (n: number) => Math.floor(((seed = (seed * 16807) % 2147483647) / 2147483647) * n);
-  function r(x: number, y: number, w: number, h: number, color: string) {
-    g.fillStyle = color;
-    const a = (x + size) % size,
-      b = (y + size) % size;
-    g.fillRect(a, b, w, h);
-    if (a + w > size) g.fillRect(a - size, b, w, h);
-    if (b + h > size) g.fillRect(a, b - size, w, h);
-    if (a + w > size && b + h > size) g.fillRect(a - size, b - size, w, h);
+  tile.width = tile.height = 768;
+  const g = tile.getContext('2d')!, rand = mulberry32(227);
+  // Fine, broken strokes with space between clumps. Wrap at both seams.
+  function dot(x:number,y:number,w:number,h:number,color:string) {
+    g.fillStyle=color;
+    g.fillRect((Math.round(x)+768)%768,(Math.round(y)+768)%768,w,h);
   }
-  // Step the contours of shaded hollows and sunlit patches.
-  for (let i = 0; i < 145; i++) {
-    const x = next(size),
-      y = next(size),
-      span = 5 + next(17);
-    const color = next(2) ? '#1b614b23' : '#f8db5a21';
-    for (let j = -2; j <= 2; j++) {
-      const width = Math.floor(span * (1 - 0.13 * j * j));
-      r(x - width + next(4), y + j * 3, 2 * width, 3, color);
+  for(let i=0;i<5500;i++){
+    const x=rand()*768,y=rand()*768;
+    dot(x,y,1+Math.floor(rand()*5),2,i%3?'#154d3a28':'#f8ea8147');
+    if(i>=455) continue;
+    dot(x-4,y,10,2,'#12493240');
+    for(let j=-1;j<=1;j++){
+      const h=3+Math.floor(rand()*4);
+      dot(x+3*j,y-h,2,h,'#376d39a1');
+      dot(x+4*j,y-h,2,2,'#c7e77da8');
+    }
+    if(i%18===0){
+      dot(x-3,y-7,7,2,'#fff6d2');
+      dot(x-1,y-9,3,6,'#fff8df');
+      dot(x-1,y-7,3,2,'#ffa748');
     }
   }
-  for (let i = 0; i < 1760; i++) {
-    const a = next(size),
-      b = next(size);
-    if (next(3)) {
-      r(a, b, 2 + next(3), 1, next(2) ? '#163d4338' : '#dcf78d60');
-      if (!next(3)) r(a + 3, b - 2, 1, 1, '#e7f57d9c');
-      continue;
-    }
-    const tip = next(2) ? '#add970' : '#91c55c';
-    r(a - 1, b + 2, 6, 1, '#224e4745');
-    r(a, b, 1, 2, '#417946');
-    r(a + 1, b + 1, 3, 2, '#4d8c49');
-    r(a + 2, b - next(2), 1, 2, tip);
-    r(a + 4, b, 1, 1, tip);
-  }
-  for (let i = 0; i < 37; i++) {
-    const x = next(size),
-      y = next(size);
-    const petals = ['#fff8de', '#ffe363', '#f4adc2', '#d2bcfe'][next(4)];
-    for (let j = 0; j < 3; j++) {
-      const a = x + j * 4,
-        b = y + next(5);
-      r(a - 1, b + 2, 3, 1, '#39764b');
-      r(a, b - 1, 1, 3, petals);
-      r(a - 1, b, 3, 1, petals);
-      r(a, b, 1, 1, '#f99945');
-    }
-  }
-  // Scattered seed heads and bent blades along the sunlit edges of grass clumps.
-  for (let i = 0; i < 95; i++) {
-    const x = next(size), y = next(size);
-    r(x - 3, y, 8, 2, '#234a4936');
-    for (let j = -1; j <= 1; j++) {
-      const h = 2 + next(3), a = x + j * 2;
-      r(a, y - h + 1, 1, h, '#326939a6');
-      r(a + j, y - h, 1, 2, '#bdde72b3');
-      if (i % 7 === 0) r(a + j, y - h - 1, 1, 2, '#ffdf91');
-    }
-  }
-  return g.createPattern(tile, 'repeat')!;
+  const p=g.createPattern(tile,'repeat')!;
+  p.setTransform(new DOMMatrix().scale(1/3));
+  return p;
 }
-
-export function turf(c: C, x: number, y: number, w: number, h: number) {
+export function turf(c:C,x:number,y:number,w:number,h:number){
   meadow ??= meadowPattern();
-  c.fillStyle = meadow;
-  c.fillRect(x, y, w, h);
+  c.save();
+  c.imageSmoothingEnabled=false;
+  c.fillStyle=meadow;
+  c.fillRect(x,y,w,h);
+  c.restore();
 }
 export function seat(c: C, x: number, y: number) {
   const r = brush(c);

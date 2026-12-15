@@ -1,3 +1,4 @@
+import { projectFilm } from './lanternFlight';
 import { tr } from '../../../../shared/i18n';
 import { conversations, speaker } from './conversation';
 import { isService, serviceBay, servicePose } from './serviceBay';
@@ -101,12 +102,12 @@ export function lounge(
     if (front) c.drawImage(front.canvas, footX - front.ax, footY - front.ay);
   }
   if (stage) {
-    const beat = frameAt(time / 1000, 12, 96, true);
+    const beat = (time / 1000) % 152;
     r(144, 22, 128, 56, ink);
     r(144, 67, 128, 13, '#995a45');
     r(144, 77, 128, 2, gold);
     if (theatre) {
-      const open = time === 0 ? 1 : Math.min(1, beat / 15, (96 - beat) / 12);
+      const open = time === 0 ? 1 : Math.min(1, beat / 2, (152 - beat) / 2);
       for (let i = 0; i < 30; i++) r(159 + ((i * 23) % 100), 26 + ((i * 37) % 37), 1, 1, gold);
       for (const x of [180, 230]) {
         for (let j = 0; j < 39; j++) r(x - j / 3, 27 + j, 3 + Math.floor(j * 0.65), 1, '#ffe6902c');
@@ -124,12 +125,7 @@ export function lounge(
         r(147 + j * 16, 27, 10, 2, gold);
       }
     } else {
-      r(158, 26, 100, 38, '#729bbf');
-      r(158, 51, 100, 13, '#304a63');
-      for (let j = 0; j < 8; j++) r(158 + j * 12, 45 - (j % 3) * 5, 10, 15, '#272e48');
-      const x = 164 + beat * 0.9;
-      r(x, 37, 8, 3, white);
-      r(x + 2, 35, 3, 7, white);
+      projectFilm(c,158,26,100,38,time === 0 ? 10 : beat);
     }
     for (let j = 0; j < 11; j++) r(148 + j * 11, 74, 3, 2, gold);
 
@@ -233,4 +229,3 @@ export function lounge(
   chat.paint();
   c.restore();
 }
-const white = '#fbefda';

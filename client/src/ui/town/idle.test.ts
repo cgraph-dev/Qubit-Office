@@ -41,7 +41,7 @@ it('finishes each local cue across visits of the actual duration, even with its 
       }
     expect(drawn.size, site).toBe(count);
   }
-  expect([1, 7, 13, 20, 25].map((t) => beachAt(t, 7).action)).toEqual([
+  expect([149, 151, 157, 164, 169].map((t) => beachAt(t, 7).action)).toEqual([
     'rest',
     'juice',
     'swim',

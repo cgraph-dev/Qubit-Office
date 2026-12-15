@@ -8,17 +8,22 @@ const lanes = [[99,138], [141,49], [65,58], [157,127]];
 // Alternate line attacks, a cross-court smash and the short tip. Every
 // contact is shared by the incoming ball, outgoing ball and receiving feet.
 const rallies = [
+  { touches: [3, 1, 2, 0, 3], landing: [83, 55], arc: 26 },
+  { touches: [0, 2, 1, 0, 3], landing: [151, 73], arc: 13 },
   { touches: [0, 1, 2, 3, 0], landing: [48, 69], arc: 18 },
   { touches: [3, 2, 1, 0, 3], landing: [166, 47], arc: 8 },
   { touches: [0, 2, 1, 3, 0], landing: [123, 80], arc: 30 },
 ];
 
-// Five rallies per beach shift. A long return gives the far side the point.
+// A deciding rally after four six-point rotations. A long ball loses the point.
+const misses = new Set([1, 3, 5, 6, 8, 9, 11, 14, 16, 18, 19, 23]);
 export function setAt(age: number) {
-  const turn = Math.floor(age / 6) % 5;
+  const turn = Math.floor(age / 6) % 25;
   const elapsed = age % 6;
   const total = turn + Number(elapsed >= 5);
-  return { elapsed, pattern: turn % rallies.length, long: turn % 2 === 1, score: [Math.ceil(total / 2), Math.floor(total / 2)] };
+  let away = 0;
+  for (const miss of misses) if (miss < total) away++;
+  return { elapsed, pattern: (turn + Math.floor(turn / 6)) % rallies.length, long: misses.has(turn), score: [total - away, away] };
 }
 
 export function volleyAt(seconds: number, size: number, long = false, pattern = 0) {

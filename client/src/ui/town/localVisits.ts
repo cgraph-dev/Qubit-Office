@@ -5,10 +5,10 @@ import { activityDuration, hasBench, type Activity } from './activities';
 // Presentation only. Never submit the cast to the store, reservations or work APIs.
 export const indoorSeconds = 27;
 
-export function stopPhase(age: number, yard: number, exit: number) {
+export function stopPhase(age: number, yard: number, exit: number, inside = indoorSeconds) {
   if (age < yard) return 'yard';
-  if (age < yard + indoorSeconds) return 'inside';
-  return age < yard + indoorSeconds + exit ? 'leaving' : 'away';
+  if (age < yard + inside) return 'inside';
+  return age < yard + inside + exit ? 'leaving' : 'away';
 }
 
 export function localProfile(name: string, index: number): AgentInfo {

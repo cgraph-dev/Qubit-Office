@@ -4,7 +4,7 @@ import type { AgentInfo } from '../../../../shared/types';
 type C = CanvasRenderingContext2D;
 type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean };
 type Windows = { phase: number; panes: Pane[]; lookout?: Pane | null };
-export type WindowVisit = { agent: AgentInfo; elapsed: number; atWork?: boolean };
+export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
 

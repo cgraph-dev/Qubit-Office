@@ -1,10 +1,11 @@
+import { coconut } from './palm';
 import { gable, ledge, returns } from './roofForms';
 import { farmBuildings, farmMarket } from './harvest';
 import { lastFerry, wetlands, wetlandAt } from './littoral';
 import { volleyball } from './volleyball';
 import { pasture, apiary, koi } from './meadowLife';
 import { drawCatch } from './fishing';
-import { beachAt } from './idle';
+import { beachAt, beachClock, volleyDuration } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
 import { pixelClip } from './pixel';
 import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
@@ -542,25 +543,7 @@ export function outdoorsScene(
       r(x, y + ((j * 19) % (224 - y)), (j % 7) + 2, 1, j % 2 ? '#62c6ca' : '#2486ab');
     }
   }
-  function palm(x: number, y: number) {
-    for (let j = 0; j < 10; j++) {
-      r(x + j / 2, y - j * 4, 7, 5, '#80543c');
-      r(x + j / 2 + 1, y - j * 4, 4, 3, '#c38b54');
-    }
-    for (const d of [-1, 1])
-      for (let l = 0; l < 3; l++)
-        for (let j = 0; j < 24; j++) {
-          const h = y - 36 - Math.sin(j * 0.13) * (8 + l * 4) + j * (0.43 - l * 0.48);
-          r(x + 6 + d * j, h + j * 0.1 * Math.sin(t * 2 + x), 2, 6, '#336049');
-          r(
-            x + 6 + d * j,
-            h + j * 0.1 * Math.sin(t * 2 + x),
-            2,
-            j % 4 ? 4 : 2,
-            l % 2 ? '#7db745' : '#56a052',
-          );
-        }
-  }
+  function palm(x:number,y:number) { coconut(c,x+3,y,38,x<190?1:-1,t); }
   if (id === 'beach') {
     if (!onMap) {
       r(0, 0, 384, 167, '#edbb73');
@@ -581,21 +564,22 @@ export function outdoorsScene(
     wetlands(c, t);
     lastFerry(c, cityHour, t, true);
     const receiver = soloSide === 1 ? a : partner;
-    if (a && elapsed >= 6 && Number.isFinite(elapsed)) {
+    if (a && elapsed >= volleyDuration && Number.isFinite(elapsed)) {
+      const shift = beachClock(elapsed);
       // Beach visitors leave for the bar or the water. Substitutes finish
       // the set without inheriting their identities or recruitment targets.
-      volleyball(c, elapsed, size?.[1] ?? 1, actor);
+      volleyball(c, elapsed - volleyDuration, size?.[1] ?? 1, actor);
       if (receiver) {
         // The second player gets a separate stool and walks around the net
         // to watch from shore. Keep this route independent of the swimmer.
-        if (elapsed < 12) {
-          const f = Math.min(1, (elapsed - 6) / 3);
+        if (shift < 12) {
+          const f = Math.min(1, (shift - 6) / 3);
           actor(141 + 112 * f, 49 + 48 * f, f < 1 ? 'walk' : 'drink', f < 1 ? 'right' : 'up', receiver);
         } else {
-          const f = Math.min(1, (elapsed - 12) / 3, (30 - elapsed) / 4);
+          const f = Math.min(1, (shift - 12) / 3, (30 - shift) / 4);
           const walking = f < 1;
-          const pose = walking ? 'walk' : elapsed < 19 || soloSide === 1 ? 'stretch' : 'raise_hand';
-          actor(253 - 59 * f, 97 + 59 * f, pose, walking ? (elapsed < 19 ? 'left' : 'right') : 'down', receiver);
+          const pose = walking ? 'walk' : shift < 19 || soloSide === 1 ? 'stretch' : 'raise_hand';
+          actor(253 - 59 * f, 97 + 59 * f, pose, walking ? (shift < 19 ? 'left' : 'right') : 'down', receiver);
         }
         if (soloSide === 1) return;
       }
@@ -628,7 +612,7 @@ export function outdoorsScene(
       if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size);
       return;
     }
-    const rallyAge = Number.isFinite(elapsed) ? Math.max(0, elapsed) : t % 30;
+    const rallyAge = Number.isFinite(elapsed) ? Math.max(0, elapsed) : t % volleyDuration;
     if (partner && a) {
       const turn = speaker(rallyAge);
       if (turn) say?.(turn, turn < 0 ? 99 : 141, turn < 0 ? 138 : 49);
@@ -695,9 +679,9 @@ export function outdoorsScene(
     const x = 55 + 270 * walk;
     c.save();
     c.beginPath();
-    c.rect(30, 0, 324, 111);
+    c.rect(30, 0, 324, 115);
     c.clip();
-    actor(x, 110 + 13 * (size?.[1] ?? 1) + Math.sin(t * 5), 'stand', u < 0.5 ? 'right' : 'left');
+    actor(x, 110 + 10 * (size?.[1] ?? 1) + Math.sin(t * 5), 'stand', u < 0.5 ? 'right' : 'left');
     c.restore();
     if (a) {
       const sign = u < .5 ? 1 : -1;

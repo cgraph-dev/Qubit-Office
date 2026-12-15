@@ -305,7 +305,7 @@ street(904, 556, 904, 592, 816, 592);
 street(616, 600, 616, 632);
 street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
-street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 760);
+street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 648, 24, 648, 24, 760, 148, 760);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
 street(500, 632, 716, 632);
 street(716, 632, 768, 632, 820, 632, 956, 632, 1016, 576, 1016, 540);
@@ -362,6 +362,8 @@ function connect() {
       top = Math.ceil((y - h) / 4);
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
+  // Reserve the warehouse side returns and crane rails beyond the catalog parcel.
+  plan.fill(7, 165, 65, 20, BLOCKED);
   for (let i = 0; i < plan.cells.length; i++) {
     if (!plan.cells[i]) network.cells[i] = BLOCKED;
     else if (network.cells[i]) plan.cells[i] = FREE;

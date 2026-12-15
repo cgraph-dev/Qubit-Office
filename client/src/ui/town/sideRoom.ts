@@ -2,7 +2,7 @@ import { sportContact } from './sportContact';
 import { impact } from './clips';
 import type { Pose, HeldItem, Dir, FurnitureKind } from '../../art/api';
 import { carSprite } from '../../world/render/props';
-import { drawScreen } from '../../art';
+import { projectFilm } from './lanternFlight';
 
 type Stage = {
   c: CanvasRenderingContext2D;
@@ -648,7 +648,7 @@ export function sideRoom(act: string, stage: Stage) {
           line(x + 6, 133 + Math.sin(t * 6) * 4, x + 21, 138 + Math.sin(t * 6) * 4, paper);
         }
       } else {
-        drawScreen(c, { x: 68, y: 12, w: 248, h: 94 }, 'show', t * 1000, 2);
+        projectFilm(c,68,12,248,94,t || 10);
         line(313, 175, 207, 63, '#fffada22', 16);
         person(0, 346, 190, 'use', 'left');
         box(300, 168, 28, 21, wall);

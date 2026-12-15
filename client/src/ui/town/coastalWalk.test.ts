@@ -52,3 +52,12 @@ it('takes the direct ridge walk from the village to the rides without crossing t
   expect(route.slice(-2)).toEqual(wheel);
   expect(route.filter((_, i) => i % 2).every((y) => y < 0)).toBe(true);
 });
+
+it('routes harbor arrivals around the warehouse and crane rails', () => {
+  const [x,y] = lots.port;
+  const path = directions(lots.tower[0],lots.tower[1],x,y);
+  expect(path.slice(-2)).toEqual([x,y]);
+  for(let i=0;i<path.length;i+=2){
+    expect(path[i] >= 56 && path[i] < 576 && path[i+1] >= 1320 && path[i+1] < 1480).toBe(false);
+  }
+});

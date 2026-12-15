@@ -378,14 +378,16 @@ export function sports(
     c.drawImage(s.canvas, -s.ax, -s.ay);
     c.restore();
   }
-  const solo = !football && unpaired && t >= period * 2;
-  const scores = solo ? matchAt(period * 2, false, round).score : match.score;
-  if (solo && t >= period * 3 + 2.8) scores[0] += 2;
+  const practice = finalWhistle - 2 * period;
+  const solo = !football && unpaired && t >= practice;
+  const scores = solo ? matchAt(practice, false, round).score : match.score;
+  if (solo && t >= practice + period + 2.8) scores[0] += 2;
   scoreBoard(c, 67, 21, scores, Math.min(1.7, actorSize), pitch);
-  if (!football && agent && unpaired && t >= period * 2 && t < finalWhistle) {
-    const shot = soloShot(t, actorSize, pitch);
+  if (agent && solo && t < finalWhistle) {
+    const age = t - practice + 2 * period;
+    const shot = soloShot(age, actorSize, pitch);
     if (shot.t > 2 && shot.t < 2.8) {
-      const prev = soloShot(t - .14, actorSize, pitch);
+      const prev = soloShot(age - .14, actorSize, pitch);
       streak(c, shot.bx, shot.by, shot.bx - prev.bx, shot.by - prev.by, 4, 0);
     }
     const reaction = shot.t > 2.8 && shot.t < 3.55;

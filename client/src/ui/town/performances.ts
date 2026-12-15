@@ -1,3 +1,4 @@
+import { lanternFlight } from './lanternFlight';
 import { gesture } from './gestures';
 import { cityEffect } from './cityEffect';
 import { sportContact } from './sportContact';
@@ -417,7 +418,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     for (let i = 0; i < 17; i++) r(92 + 12 * i, 10, 12, 90, i % 2 ? '#701b42' : '#a73145');
     if (act === 'show' || act === 'movie') {
       box(113, 12, 158, 80, ink);
-      drawScreen(c, { x: 116, y: 15, w: 152, h: 74 }, 'show', time * 1000, act === 'movie' ? 2 : 0);
+      if (act === 'movie') lanternFlight(c,time);
+      else drawScreen(c, { x: 116, y: 15, w: 152, h: 74 }, 'show', time * 1000, 0);
     } else if (theme === 'screen') {
       box(113, 12, 158, 73, '#3765ab');
       disc(230, 33, 12, gold);

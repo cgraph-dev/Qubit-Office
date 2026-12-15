@@ -30,8 +30,8 @@ import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
 import { nearbyTarget, ribbonWhip } from './gesture';
 import { stops } from './scene';
-import { venueSequence } from './venueLife';
-import { nextAddress, beachAt } from './idle';
+import { programme, stayLength, venueSequence } from './venueLife';
+import { nextAddress, beachAt, volleyDuration } from './idle';
 import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
@@ -632,7 +632,7 @@ export function cityMap(
           p.exiting = true;
           p.pause = clock + (p.retreat?.duration ?? 0);
         } else if (!classic && p.inside && approachTime(p.inside) &&
-            turnOnSteps(p, clock, sameVenue, p.coffee ? coffeeDuration : encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8))) {
+            turnOnSteps(p, clock, sameVenue, p.coffee ? coffeeDuration : encounters.has(id) ? vaultDuration : stayLength(p.inside, 24 + ((p.seed >>> 0) % 8)))) {
           if (sameVenue) {
             p.pending = '';
             if (p.coffee) resumeCafe(p.coffee, clock - p.entered);
@@ -877,7 +877,7 @@ export function cityMap(
     p.entered = now;
     p.outside = !classic && site !== 'tower' && !staysOutside(site) &&
       !regular.cast.some(a => a.site === site) && !isCourt(site) && site !== 'pingpong' ? site : '';
-    p.pause = now + (p.outside ? visitLength(site) + indoorSeconds + approachTime(site) : 9);
+    p.pause = now + (p.outside ? visitLength(site) + stayLength(site, indoorSeconds) + approachTime(site) : 9);
     p.visits++;
   }
   const localById = new Map(locals.map(l => [l.profile.id, l]));
@@ -1126,7 +1126,7 @@ export function cityMap(
     const guest = localById.get(id);
     if (guest?.active && guest.person.inside === site)
       return { visit: guest.person.visits * 2 - 1, age: clock - guest.person.entered - visitLength(site),
-        duration: indoorSeconds, match: undefined, coffee: undefined };
+        duration: stayLength(site, indoorSeconds), match: undefined, coffee: undefined };
     const match = playing.get(site) ?? regular.games.get(site);
     if (match && (match.id === id || match.partner === id))
       return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site), coffee: undefined,
@@ -1393,14 +1393,14 @@ export function cityMap(
       const visit = actor && visitAt(site, actor);
       let action: string | undefined;
       if (visit) {
-        const phase = venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
+        const phase = site === 'beach' && visit.age < volleyDuration ? {index:-1,elapsed:visit.age} : programme(site, visit.age, visit.duration, cues) ?? venueSequence(visit.age, visit.duration, special, cues.length, visit.visit);
         action = visit.match ? (visit.age < lockerAt ? site : cues[0]?.[4]) : cues[phase.index]?.[4] ?? site;
         if (site === 'hall' && actor && council?.speakers.includes(actor)) action = 'council';
         if (visit.coffee) {
           const step = coffeeStep(visit.coffee, visit.age);
           action = step.counter ? 'brew' : step.seated ? 'tea' : step.tray ? 'return' : 'walk';
         }
-        if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)!.seed).action;
+        if (phase.index < 0 && site === 'beach') action = beachAt(visit.age, crowd.get(actor!)?.seed ?? 0).action;
         if (site === 'zoo') {
           const west = zooTour(visit.age);
           action = west?.index !== undefined ? 'habitat-' + west.index :
@@ -1496,10 +1496,12 @@ export function cityMap(
     last = now;
     inventory?.sync();
     if (!quiet.checked) clock += dt;
-    if (draw && !ctx.store.replaying && !quiet.checked && clock >= nextPhrase &&
+    if ((draw || map.dataset.visiting === 'park') && !ctx.store.replaying && !quiet.checked && clock >= nextPhrase &&
         melody.getAttribute('aria-pressed') === 'true') {
-      ctx.citySound?.(phrase++ % 2 ? 'cityDusk' : 'cityDawn');
-      nextPhrase = clock + 4;
+      const [px,py,pw,ph] = lots.park;
+      const park = !draw || (Math.abs(cx-px)<pw*.65 && Math.abs(cy-py+ph/2)<ph*.85);
+      ctx.citySound?.(park ? 'parkTheme' : phrase++ % 2 ? 'cityDusk' : 'cityDawn');
+      nextPhrase = clock + (park ? 2 : 4);
     }
     if (tour) {
       const enabled = demoEnabled();
@@ -1745,8 +1747,13 @@ export function cityMap(
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
       groundY,
     );
-    const call = !classic && !quiet.checked && windowCall(clock);
-    if (call && scale > 0.65) {
+    const atPrison = [...crowd].flatMap(([id, walker]) => {
+      const agent = idle.get(id);
+      return agent && walker.inside === 'prison' && !walker.route.length &&
+        clock > walker.entered + .4 && clock < walker.pause - .4 ? [agent] : [];
+    });
+    const call = !classic && !quiet.checked && atPrison.length && windowCall(clock);
+    if (call && atPrison[call.speaker] && scale > 0.65) {
       const [x,y,w] = lots.prison;
       dialogue.add(windowLine(call), x + w * (call.x / 100 - .5),
         y - 2 * setback("prison") - 1.48 * bay.prisonHeight / pitch, true);
@@ -1843,6 +1850,8 @@ export function cityMap(
         }
       }
     }
+    if (atPrison.length) visitors.set('prison', { agent: atPrison[0], companion: atPrison[1], elapsed: clock });
+    else visitors.delete('prison');
     if (draw && !classic && ambient.night > 0) {
       for (const [site, light] of lights) {
         if (light.state === 'idle') continue;
@@ -1949,7 +1958,7 @@ export function cityMap(
     queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
-    function positionPin(pin: HTMLButtonElement, x: number, y: number) {
+    function positionPin(pin: HTMLButtonElement, x: number, y: number, swimming = false) {
         const left = ox + x * scale, bottom = oy + y * groundY;
         pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
         if (pin.hidden) return false;
@@ -1964,7 +1973,7 @@ export function cityMap(
         pin.style.width = w + 'px';
         pin.style.height = h + 'px';
         pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
-        if (scale >= 1.4) caption(pin.title, x, y - 6, true);
+        if (scale >= 1.4 && (!swimming || pin.matches(':hover,:focus-visible'))) caption(pin.title, x, y - 6, true);
         return true;
     }
     const hosts: { depth: number; paint: () => void }[] = [];
@@ -1972,7 +1981,7 @@ export function cityMap(
       const pin = hostPins.get(person.id)!;
       const feet = activeFeet.get(person.id);
       if (feet) {
-        positionPin(pin, feet.x, feet.y);
+        positionPin(pin, feet.x, feet.y, site === 'pool');
         continue;
       }
       if (activities.includes(site) || !localGuests(site).includes(person)) {
@@ -2033,7 +2042,7 @@ export function cityMap(
         }
         const age = clock - p.entered;
         const yard = p.outside ? visitLength(p.outside) : 0;
-        const phase = p.outside && stopPhase(age, yard, approachTime(p.outside));
+        const phase = p.outside && stopPhase(age, yard, approachTime(p.outside), stayLength(p.outside, indoorSeconds));
         p.inside = phase === 'inside' ? p.outside : '';
         if (p.inside) {
           local.pin.hidden = true;
@@ -2042,12 +2051,12 @@ export function cityMap(
         if (!draw) continue;
         const site = local.target === local.to ? local.from : local.to;
         const stop = phase === 'yard' ? gardenVisit(site, age)
-          : phase === 'leaving' ? approach(site, age - yard - indoorSeconds, true)
+          : phase === 'leaving' ? approach(site, age - yard - stayLength(site, indoorSeconds), true)
           : !classic && !p.route.length && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
         const x = Math.round(p.x + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
         const pin = local.pin;
-        if (!positionPin(pin, x, y)) continue;
+        if (!positionPin(pin, x, y, site === 'pool')) continue;
         foreground(y);
         const parcel = streetProps[local.target];
         const sprite = characterSprite({
@@ -2112,7 +2121,7 @@ export function cityMap(
           p.pause = clock + visitLength(site);
         } else {
           p.inside = site;
-          p.pause = clock + (encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8));
+          p.pause = clock + (encounters.has(id) ? vaultDuration : stayLength(p.inside, 24 + ((p.seed >>> 0) % 8)));
         }
       }
       if (p.inside && clock >= p.pause && !classic && approachTime(p.inside)) {
@@ -2138,7 +2147,7 @@ export function cityMap(
         if (!p.exiting && !staysOutside(p.outside)) {
           p.inside = p.outside;
           p.entered = clock;
-          p.pause = clock + (p.coffee ? coffeeDuration : encounters.has(id) ? vaultDuration : 24 + ((p.seed >>> 0) % 8));
+          p.pause = clock + (p.coffee ? coffeeDuration : encounters.has(id) ? vaultDuration : stayLength(p.inside, 24 + ((p.seed >>> 0) % 8)));
         }
         if (p.exiting && p.outside === 'cafe' && p.homebound && !p.pending) {
           p.route = directions(p.x, p.y, homeX, homeY);

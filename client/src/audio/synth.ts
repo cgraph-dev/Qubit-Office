@@ -1,3 +1,5 @@
+import { parkBar } from './park';
+const bars = new WeakMap<AudioContext,number>();
 // Sons sintetizados com WebAudio (sem arquivos de áudio): curtos, baixos e de timbre suave.
 import type { SoundKind } from './scheduler';
 
@@ -56,6 +58,12 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
   }
   const g = o.gain;
   switch (kind) {
+    case 'parkTheme': {
+      const bar=bars.get(ac) ?? 0;
+      parkBar(bar,(hz,offset,gain,length,voice)=>tone(ac,out,voice,hz,t+offset,gain*g,.018,length));
+      bars.set(ac,(bar+1)%30);
+      return;
+    }
     case 'cityDawn':
     case 'cityDusk': {
       // Short phrases on the existing mixer. No looping sources survive a scene change.

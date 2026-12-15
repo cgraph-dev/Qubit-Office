@@ -20,7 +20,7 @@ it('keeps the volleyball in view and continuous through each contact', () => {
       expect(Math.hypot(current.x - last.x, current.y - last.y)).toBeLessThan(5);
       last = current;
     }
-    expect(last).toMatchObject({ x: 48, y: 69 });
+    expect(last).toMatchObject({ x: 83, y: 55 });
   }
 });
 
@@ -30,12 +30,14 @@ it('continues the set after visitors go swimming and credits out balls to the fa
   expect(setAt(11).score).toEqual([1, 1]);
   expect(volleyAt(5, 1, setAt(11).long).x).toBeLessThan(44);
   expect(setAt(29).score).toEqual([3, 2]);
-  expect(setAt(30)).toEqual(setAt(0));
+  expect(setAt(30).score).toEqual([3, 2]);
+  expect(setAt(149).score).toEqual([13,12]);
+  expect(setAt(150)).toEqual(setAt(0));
 });
 
-it('alternates volleyball placement while keeping all five rallies continuous', () => {
+it('alternates volleyball placement while keeping all 25 rallies continuous', () => {
   const finishes = new Set<number>();
-  for (let turn = 0; turn < 5; turn++) {
+  for (let turn = 0; turn < 25; turn++) {
     const { pattern, long } = setAt(turn * 6);
     let last = volleyAt(0, 3.2, long, pattern);
     for (let i = 1; i <= 300; i++) {
@@ -46,5 +48,5 @@ it('alternates volleyball placement while keeping all five rallies continuous', 
     }
     finishes.add(last.x);
   }
-  expect(finishes.size).toBe(4);
+  expect(finishes.size).toBe(6);
 });

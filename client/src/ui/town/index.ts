@@ -20,9 +20,9 @@ import { catchLabel } from './fishing';
 import { cityAmbient } from './weather';
 import { missionControl } from './mission';
 import { zooTour } from './excursions';
-import { beachAt } from './idle';
+import { beachAt, beachDuration, volleyDuration } from './idle';
 import { beachMessage } from './beachVisit';
-import { hasWorkrooms, venueSequence } from './venueLife';
+import { hasWorkrooms, programme, stayLength, venueSequence } from './venueLife';
 import { exchange } from './dialogue';
 import { roomRoster, visitors } from './presence';
 import { roomView } from './roomView';
@@ -159,11 +159,11 @@ function openHarbor(ctx: UiContext) {
     agentId = a?.id;
     const live = a && visitAt(venue, a.id);
     const vault = venue === 'cave' || venue === 'dungeon';
-    const duration = live?.duration ?? (vault ? vaultDuration : venue === 'zoo' ? 32 : venue === 'beach' ? 30 : 9 * choices.length);
+    const duration = live?.duration ?? (vault ? vaultDuration : venue === 'zoo' ? 32 : venue === 'beach' ? beachDuration : stayLength(venue, 9 * choices.length));
     const clock = !a ? 0 : check.checked ? 3 : (now - entered) / 1000;
     const game = live?.match;
     const age = !a ? 0 : live && (game || vault) ? live.age : check.checked ? 3 : (live?.age ?? clock % duration);
-    const phase = game ? {index: age < lockerAt ? -1 : 0, elapsed: age < lockerAt ? age : age - lockerAt} : venueSequence(
+    const phase = venue === 'beach' && age < volleyDuration ? {index:-1,elapsed:age} : game ? {index: age < lockerAt ? -1 : 0, elapsed: age < lockerAt ? age : age - lockerAt} : programme(venue, age, duration, choices) ?? venueSequence(
       age,
       duration,
       primary >= 0,
@@ -305,8 +305,8 @@ function openHarbor(ctx: UiContext) {
       const scripted = speak && !!others.length && !!exchange(venue, 0, script);
       insight.hidden = !message && !scripted;
       insight.style.visibility = scripted && !message ? 'hidden' : '';
-      perform(canvas!, cue, time, fishing && check.checked ? 4 : dt, participants, hour, check.checked, mark, !!board);
-      bubble(dt, board ? tr('Reunião na prefeitura') : cue[5], script);
+      perform(canvas!, cue, venue === 'cinema' && !check.checked ? age : time, fishing && check.checked ? 4 : dt, participants, hour, check.checked, mark, !!board);
+      if (!['movie', 'sing'].includes(cue[4]) || age < 11 || age > 157) bubble(dt, board ? tr('Reunião na prefeitura') : cue[5], script);
       battle.hide();
     } else {
       const elapsed = vault ? arenaTime(phase.elapsed) : phase.elapsed;
@@ -561,6 +561,7 @@ function openHarbor(ctx: UiContext) {
     dialog.scrollTop = 0;
   }
   function overview() {
+    delete map.dataset.visiting;
     mode('map');
     dialog.setAttribute('aria-label', title);
     heading.textContent = title;
@@ -618,10 +619,11 @@ function openHarbor(ctx: UiContext) {
     const preferred = office && venue === id ? work.selectedVisitor() ?? agentId : undefined;
     agentId = preferred && inside.has(preferred) ? preferred : inside.values().next().value;
     venue = id;
+    map.dataset.visiting = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
     // Workplaces share HQ's simulation. The desk editor remains a separate view.
-    if (!hasWorkrooms(id)) return playVenue();
+    if (!hasWorkrooms(id) || (!office && (id === 'cinema' || id === 'theatre'))) return playVenue();
     if (!office) return openOffice();
     mode('office');
     breadcrumb(name);

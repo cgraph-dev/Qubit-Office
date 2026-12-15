@@ -67,7 +67,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
     c.restore();
     // Macaws perch on the upper fence, clear of the northwestern road bend.
     for (let i = 0; i < 6; i++) {
-      const px = 32 + 16 * i;
+      const px = 31 + 16 * i + (i % 2 ? -2 : 2);
       const flap = Math.max(0, Math.sin(t * 2 + i * 4)) ** 8;
       const py = 16 - 2 * flap;
       const [crown, wing, chest] = [
@@ -81,16 +81,33 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       c.save();
       c.translate(px, 0);
       if (i % 2) c.scale(-1, 1);
-      r(-3, py - 3, 2, 7, wing);
-      oval(0, py - 4, 3, 3, crown);
-      oval(1, py - 4, 2, 2, chest);
-      oval(1, py - 8, 2, 2, crown);
-      r(1, py - 9, 2, 2, sun);
-      r(2, py - 9, 1, 1, ink);
-      r(3, py - 8, 2, 2, ink);
-      r(4, py - 6, 1, 1, ink);
-      oval(-2 - 2 * flap, py - 4 - 3 * flap, 1 + flap, 2, wing);
-      r(-3 - 2 * flap, py - 5 - 3 * flap, 2, 1, crown);
+      c.translate(0,py);
+      c.rotate(.09*Math.sin(t*2+i));
+      function feather(x:number,y:number,a:number,b:number,color:string,angle=0){
+        c.fillStyle=color;
+        c.beginPath();
+        c.ellipse(x,y,a,b,angle,0,Math.PI*2);
+        c.fill();
+      }
+      for(const d of [-1,1]){
+        feather(-3+d,-.6,.89,4.6,wing,.49);
+        feather(-3+d,-1,.42,3.8,crown,.49);
+        feather(d,-.2,1.1,.55,'#ed923c');
+      }
+      feather(0,-4,3.3,4,ink);
+      feather(0,-4,3,3.8,crown);
+      feather(.85,-3.3,2.1,2.6,chest);
+      feather(-1.6-flap,-4.2-flap*2,1.8,3.3,wing,.48+flap);
+      for(let j=0;j<3;j++) feather(-3+j*.8-flap,-4-j*.4-flap*2,.4,1.6,j===2?chest:crown,.58+flap);
+      c.translate(1,-7.7);
+      c.rotate(.45*Math.sin(i+t*1.7));
+      feather(0,0,2.9,2.7,crown);
+      feather(.8,.3,1.7,1.9,sun);
+      feather(1,-.2,.69,(t+i)%4<.16?.12:.82,ink);
+      feather(.8,-.52,.23,.23,'white');
+      feather(2.9,.8,1.3,1.65,ink,-.5);
+      feather(2.8,.4,.7,.8,'#ffb84b');
+      feather(3.9,2,.42,.94,ink,.25);
       c.restore();
     }
     return;

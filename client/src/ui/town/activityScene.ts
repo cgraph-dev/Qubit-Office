@@ -1,3 +1,4 @@
+import { activityDuration } from './activities';
 import { breakAt, courtLine } from './match';
 import type { AgentInfo } from '../../../../shared/types';
 import type { Activity } from './activities';
@@ -66,7 +67,7 @@ export function paintActivity(
       c,
       sport,
       clock,
-      game ? clock - game.start : (clock + x) % (sport === 'marina' ? 12 : 8),
+      game ? clock - game.start : (clock + x) % (sport === 'beach' ? activityDuration(sport) : sport === 'marina' ? 12 : 8),
       game ? idle.get(game.id) : undefined,
       !classic,
       [(streetScale * 384) / w, (streetScale * 224) / (h * pitch)],
@@ -97,7 +98,7 @@ export function paintActivity(
   sports(
     c,
     sport === 'football',
-    game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % 6,
+    game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % activityDuration(sport),
     first,
     second,
     (streetScale * 304) / h,

@@ -163,13 +163,19 @@ export function wildlife(c: C, t: number) {
   // The head and neck share one pivot. Alternate the far and near legs.
   oval(30, 40, 11, 2.4, '#6d473759');
   c.save();
-  c.translate(30, 40);
+  c.translate(30 + 2.4*Math.sin(t*.85), 40);
   c.scale(1, 1 / groundPitch);
   c.lineCap = 'round';
   for (const x of [-6, -3, 4, 6]) {
+    c.save();
+    c.translate(x,-10);
+    const step = Math.sin(t*3 + (x===-6 || x===4 ? Math.PI : 0));
+    c.rotate(step*.19*Math.cos(t*.85));
+    c.translate(-x,10);
     box(x - 1, -10, 2, 10, spot);
     box(x - 0.6, -9, 1, 8, Math.abs(x) === 6 ? gold : '#bd6a35');
     box(x - 0.9, -1, 2.4, 1.3, ink);
+    c.restore();
   }
   const flick = -10 + 2.2 * Math.sin(t*3);
   line(new Path2D('M-6 -13 Q-10 -10 '+flick+' -6'), 0.8, spot);
@@ -211,9 +217,17 @@ export function wildlife(c: C, t: number) {
     c.scale(dir * k, k);
     oval(0, 1, 5, 1.3, '#277089', '#94dcdd');
     oval(0, -1, 4, 2.3, color, '#6e5946');
+    // Ducklings dip their bills in turn, with a ripple around the tip.
+    const dip = Math.max(0, Math.sin(phase*1.6))**9;
+    if(dip>.65) oval(5,1.3,1+dip*2,.55,'#acfff7');
+    c.save();
+    c.translate(2,-1);
+    c.rotate(dip*1.22);
+    c.translate(-2,1);
     oval(2.6, -4, 2.2, 2.2, color, '#6e5946');
     oval(3.3, -4.5, 0.45, 0.5, ink);
     box(4.6, -4, 2.1, 1, '#ff8b38');
+    c.restore();
     const wing = Math.max(0, Math.sin(phase*3))**6;
     oval(-1,-1.2-wing,2.4,1.2+wing,color,'#b67349');
     box(-2,-1.6-wing,2,.5,'#fff9ce');

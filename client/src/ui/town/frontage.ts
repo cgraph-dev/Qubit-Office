@@ -106,12 +106,12 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);
-      paintWindows(c, sprite, left - x, top - y, width, height, t, night, visitors?.get(id), theme === 'christmas');
+      paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
       c.drawImage(sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       roofLife(c, id, w, h, t);
-      if (id === 'prison') prisonWindows(c, w, h, t);
+      if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift);
       if (lamp) {
         c.save();

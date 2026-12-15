@@ -1,3 +1,4 @@
+import { coconut } from './palm';
 import { gable, ledge } from './roofForms';
 import { buoys, gull, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
@@ -300,24 +301,7 @@ function bayLife(c: C, t: number) {
       r(x + i * 10 - 4 + Math.sin(t + i) * 4, v + Math.cos(t * 2 + i), 8, 1, pale);
     }
     for (const d of [-1, 1]) {
-      const h = d < 0 ? 34 : 24;
-      const u = x + d * 17;
-      r(u - 10, y, 21, 3, '#b17647');
-      for (let j = 0; j < h; j += 3) {
-        const a = u + d * j * j / 110;
-        r(a - 3, y - j - 3, 6, 4, '#633e36');
-        r(a - 2, y - j - 2, 3, 2, '#da8b48');
-      }
-      const crown = u + d * h * h / 110;
-      for (const side of [-1, 1])
-        for (let l = 0; l < 3; l++)
-          for (let j = 0; j < 11; j++) {
-            const a = crown + side * j * (2 - l * 0.25);
-            const b = y - h - 9 * Math.sin(j * 0.31) + j * (0.83 - l + 0.18 * Math.sin(t * 2 + x + l));
-            r(a - 1, b, 3, 6, '#15574a');
-            r(a - 1, b, 3, j % 3 ? 4 : 2, l === 1 ? '#aaca44' : '#52ad55');
-          }
-      r(crown - 2, y - h + 2, 4, 4, '#904b35');
+      coconut(c,x+d*17,y,d<0?34:27,d,t);
     }
   }
 

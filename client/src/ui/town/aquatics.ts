@@ -33,7 +33,12 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
     const wave = Math.sin(seconds*5+guest.seed);
     y += wave * (panic ? 3 : 1);
     mark(guest.id,x,y+9);
-    swimmer(c, x, y, seconds*5+guest.seed, cap, panic);
+    c.save();
+    c.translate(x, y);
+    const scale = site === 'pool' ? 1.48 : 1.15;
+    c.scale(scale, scale);
+    swimmer(c, 0, 0, seconds*5+guest.seed, cap, panic);
+    c.restore();
   }
   if(site==='beach') {
     sun('Rhea',236,138,coral,'#47243c','#c17b56');

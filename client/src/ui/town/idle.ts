@@ -67,8 +67,11 @@ export function sceneAt(age: number, count: number, duration: number, visit = 0)
     elapsed: (progress - slot) * 8,
   };
 }
-export const beachDuration = 30;
+export const volleyDuration = 150;
+export const beachDuration = volleyDuration + 24;
+export const beachClock = (age: number) => Math.max(0, age - volleyDuration + 6);
 export function beachAt(age: number, seed: number) {
+  age = beachClock(age);
   if (age < 6) return { action: 'rest', elapsed: age } as const;
   if (age < 12) return { action: 'juice', elapsed: age - 6 } as const;
   if (age < 19) return { action: 'swim', elapsed: age - 12 } as const;

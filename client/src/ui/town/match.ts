@@ -1,7 +1,8 @@
 // The same elapsed time drives the match at street scale and in the court view.
 // Slots 0/1 are the visitors' side. Vacant slots and the opposition are locals.
 export const period = 4.5;
-export const finalWhistle = 4 * period;
+const possessions = 32;
+export const finalWhistle = possessions * period;
 export const lockerAt = finalWhistle + 6;
 export const courtVisit = lockerAt + 8;
 export function isCourt(site: string) {
@@ -16,18 +17,23 @@ const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 // Each team gets one clean finish. The other attempts alternate between
 // a miss, a rebound and a deciding basket/goal according to the visit.
 function scores(turn: number, round: number) {
+  if (turn >= 4) {
+    // Change the defensive pressure every quarter, including runs of stops.
+    const roll = (turn * 31 + turn * turn * 7 + round * 11) % 37;
+    return roll < 19 + (turn % 2 ? -1 : 1) * (Math.floor(turn / 8) % 2 ? 5 : -5);
+  }
   return turn === 1 || turn === 2 || (turn === 0 && round % 3 === 1) || (turn === 3 && round % 3 === 2);
 }
 
 export function matchAt(seconds: number, football: boolean, round: number, size = 1, pitch = 1,
   present?: readonly [boolean, boolean]) {
   const age = Math.max(0, Math.min(finalWhistle, seconds));
-  const turn = Math.min(3, Math.floor(age / period));
+  const turn = Math.min(possessions - 1, Math.floor(age / period));
   const t = age - turn * period;
   const team = turn % 2;
   const points = football ? 1 : 2;
   const score = [0, 0];
-  for (let n = 0; n < 4; n++) if (age >= n * period + 3.45 && scores(n, round)) score[n % 2] += points;
+  for (let n = 0; n < possessions; n++) if (age >= n * period + 3.45 && scores(n, round)) score[n % 2] += points;
   const scored = scores(turn, round);
   const target = team ? 1 : -1;
   // The Office model has at most two visiting sessions on a court. Reuse
@@ -38,7 +44,7 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
     receiver = present ? slot(1 - team) : 2 - passer;
   // Choose once per possession, even after camera cuts. End each move
   // on the common inbound marks so the same player can start the next play.
-  const variant = (round + turn) % 3;
+  const variant = (round + turn + Math.floor(turn / 5)) % 3;
   const play = football
     ? (['through', 'cross', 'curl'] as const)[variant]
     : (['bounce', 'lob', 'stepBack'] as const)[variant];
@@ -72,7 +78,10 @@ export function matchAt(seconds: number, football: boolean, round: number, size 
   const defender = team ? 1 : 3;
   // Off-ball cuts, a tracking defender and a second man moving to the
   // rebound. The visitors and local side have separate depth lanes.
-  players[passer].x -= 14 * fake;
+  const pressure = Math.floor(turn / 4) % 4;
+  players[passer].x -= (14 + pressure * 3) * fake;
+  players[defender].y += target * pressure * 3 * pulse(.7, 2.45);
+  players[shooter].x += (pressure - 1) * 4 * pulse(.3, 1.75);
   players[passer].x += 10 * cut;
   players[shooter].x += (variant === 1 ? 12 : -13) * cut;
   players[shooter].y += target * (variant === 2 ? 10 * pulse(1, 2.15) - 13 * pulse(2.15, 3.15) : 14 * cut);

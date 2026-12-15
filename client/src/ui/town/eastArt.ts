@@ -1,3 +1,4 @@
+import { coconut } from './palm';
 import { crown, gable, ledge, returns } from './roofForms';
 import { paradeDisplay } from './harborFleet';
 import { standApproaches } from './flight';
@@ -857,11 +858,6 @@ function estate(c: C) {
     shape(gold, 109, y, 112, y - 3, 115, y, 112, y + 3);
     box(111, y - 1, 2, 2, '#922951');
   }
-  for (const x of [18, 206]) {
-    const d = x === 18 ? 1 : -1;
-    shape('#583535', x - 3, 58, x + d * 4 - 2, 25, x + d * 4 + 2, 25, x + 3, 58);
-    for (let i = 0; i < 7; i++) box(x + d * i * 0.6 - 2, 55 - i * 4, 4, 2, '#c98750');
-  }
 }
 
 const marketScale = 0.8;
@@ -981,41 +977,7 @@ function leafletStand(c: C, t: number, market: boolean) {
 function motion(c: C, id: string, t: number, night: number) {
   const { box, panel } = brushes(c);
   if (id === 'island') {
-    const { shape } = brushes(c);
-    for (const x of [18, 206]) {
-      const d = x === 18 ? 1 : -1;
-      for (const side of [-1, 1]) {
-        for (let j = 0; j < 3; j++) {
-          const a = x + d * 4,
-            b = 26 + Math.sin(t * 2 + x + side + j) * 1.3,
-            distance = side * (15 - 3 * j);
-          shape(
-            '#145747',
-            a,
-            b,
-            a + distance * 0.5,
-            b - 12 + j * 8,
-            a + distance,
-            b - 10 + j * 10,
-            a + distance,
-            b - 3 + j * 10,
-            a + distance * 0.48,
-            b - 6 + j * 8,
-          );
-          shape(
-            j === 1 ? '#5ea841' : '#89c851',
-            a,
-            b,
-            a + distance * 0.5,
-            b - 12 + j * 8,
-            a + distance,
-            b - 10 + j * 10,
-            a + distance * 0.5,
-            b - 9 + j * 8,
-          );
-        }
-      }
-    }
+    for (const x of [18,206]) coconut(c,x,58,33,x===18?1:-1,t);
     for (let i = 0; i < 13; i++) {
       const u = 24 + ((i * 19 + t * 6) % 36);
       box(u, 71 + ((i * 7) % 15) + Math.sin(t * 2 + i), 5, 0.85, '#d9fff2bc');
