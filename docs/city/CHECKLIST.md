@@ -51,9 +51,11 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **M6 geography.** The ridge now has two crop terraces on a walkable lane behind the northwestern homes, school and sports field. The larger working farm stays east. The overview, ridge and 18 street views were captured with place labels hidden. The new two-way underground link changes the observer view between the cave and dungeon, leaving autonomous agents in their own locations. The geography check now counts 6,239 walkable cells. The coastal walk test traces the farm lane in both directions. Blind venue recognition by a user remains separate in L04.
 
+**N5 motion.** Run CITY_CONTACT=/tmp/contact.png node scripts/check-city-contact.cjs with CHROMIUM_PATH set. The production route, gait and sprite checks sampled 8,526 steps at 30 Hz across curbs, bridge, beach, snow and the cave approach, plus ascending and descending stair poses. Checked the four directions supported by the art API, both café aisles through the parcel drop and cup pickup, seated popcorn poses, dribble ownership and release height over 4,320 basketball frames. The review sheet shows contact shadows and hand positions. A rear-facing courier occludes the parcel at the counter. This checks sprite placement and simulation geometry, not a pixel comparison of every composited frame.
+
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 still needs a live interruption. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 192 of 200 boxes checked and 8 open. The numbered requirements account for 125 of 132 checked. The other 67 of 68 are implementation and review notes. These rows overlap and vary in scope. The 96% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 193 of 200 boxes checked and 7 open. The numbered requirements account for 126 of 132 checked. The other 67 of 68 are implementation and review notes. These rows overlap and vary in scope. The 96.5% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -291,7 +293,7 @@ Follow the [source guide](GDD.md#implementation-references) for Habblaud, Sprite
 - [x] N2 Open work controls explicitly by desk or keyboard button. Return to the room without leaving the building. Check the three hotel floor options and desk hit testing on wide and narrow screens.
 - [x] N3 In the five lounges, route a visitor or eligible agent to a chosen reachable tile. Test a café chair using a separate approach tile, seated pose and layered furniture. Exercise the return route.
 - [ ] N4 Extend click and keyboard walking through all rooms, across thresholds, lifts and floors. Carry identity and appearance through transitions. Reserve furniture, queue partners and release on cancellation, busy status or disconnect. Keep desk ownership separate from location.
-- [ ] N5 Review direction and foot contact at curbs, stairs, beaches, bridges, cave ledges and snow. Add diagonal facing where supported. Test a handoff, dribble, shot, cup pickup and seated audience from multiple directions. Check shadows and prop overlap frame by frame.
+- [x] N5 Review direction and foot contact at curbs, stairs, beaches, bridges, cave ledges and snow. Add diagonal facing where supported. Test a handoff, dribble, shot, cup pickup and seated audience from multiple directions. Check shadows and prop overlap frame by frame.
 - [ ] N6 Author a distinct playable floor plan for every K venue. Replace the shared desk layout progressively. Check all entrances, objects, local actions, focus return, reduced motion and busy-agent preemption. Keep assignment, terminal and reports tests separate.
 
 ### Evidence and remaining work
