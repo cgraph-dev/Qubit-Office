@@ -43,7 +43,7 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N4 and N6 still cover movement, object ownership and distinct floor plans in the shared simulation. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. Keep C4 and P05 open until live interruption and cleanup have been observed. F1 remains open because the post and hearing facilities are rooms inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 131 of 200 boxes checked and 69 open. The numbered requirements account for 75 of 132 checked. The other 56 of 68 are implementation and review notes. These rows overlap and vary in scope. The 65.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 132 of 200 boxes checked and 68 open. The numbered requirements account for 76 of 132 checked. The other 56 of 68 are implementation and review notes. These rows overlap and vary in scope. The 66% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
@@ -323,9 +323,10 @@ Evidence for A1–A5 is in commits 6e9f4ff and 2de9924. These entries describe e
 - [x] E2 Schedule intersections, yield to pedestrians and reserve turns. Stress-test blocked crossings, a stopped bus, opposing traffic and deadlock recovery.
   c5c8a13 — `yielding.test.ts` exercises both queues, crossing clearance and turn release when a stationary service blocks one exit.
 - [ ] E3 Make parking bays, chargers, gas station, workshop, tow yard and car wash functional stops. Keep drivers and vehicles paired through entry and exit.
-- [ ] E4 Add bus, tram and rail transfers. Show route, next stop and occupancy. Animate queuing, boarding, seating and alighting. Provide a walking alternative.
+- [x] E4 Add bus, tram and rail transfers. Show route, next stop and occupancy. Animate queuing, boarding, seating and alighting. Provide a walking alternative.
   Partial in a169c70. Four shared seats, overflow queuing, seat release on recall and next-stop labels on occupied buses.
-  - 4c78554 · Riders walk between their waiting position and the vehicle door during the stop. Two bench seats and two standing places feed the queue. `node scripts/check-city-boarding.cjs` checked four riders leaving and four boarding the same vehicle on each of five bus lines, then a recall. Bus, tram and rail transfers remain open.
+  - 4c78554 · Riders walk between their waiting position and the vehicle door during the stop. Two bench seats and two standing places feed the queue. `node scripts/check-city-boarding.cjs` checked four riders leaving and four boarding the same vehicle on each of five bus lines, then a recall.
+  - 1c8d9d5 · Idle outings can change from B1 to T1 at Central, from B2 to R1 via the suburb or between eastern bus lines. `transfers.test.ts` checks walking connections, door timing, shared seats, overflow and blocked connections. Chromium review covered the four rail platforms and the bus manifest check. These are one-way connections. Platform gates and wider district coverage remain in M5.
 - [ ] E5 Add emergency lanes, ferry piers, airport and rooftop pads. Test ambulance unloading, fire truck departure, helicopter shadow, train arrival and boat docking.
 
 ## F · Everyday city
