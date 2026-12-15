@@ -1089,10 +1089,18 @@ export function cityMap(
   // The demo circuit also visits HQ, which is not an idle destination.
   const schedules = buttons.map(button => {
     const site = button.dataset.place!;
+    const cues = catalog.filter(cue => cue[0] === site);
+    const hints = cues.map(cue => cue[5]);
+    const preview = [site === 'hospital' ? tr('Pausa para água.') : '', ...hints].filter(Boolean).join(' · ');
+    if (preview) {
+      button.title = preview;
+      button.setAttribute('aria-description', preview);
+    }
     return {
       button,
       site,
-      cues: catalog.filter(cue => cue[0] === site),
+      cues,
+      preview,
       special: site === 'football' || stops.some(stop => stop === site),
     };
   });
@@ -1348,11 +1356,12 @@ export function cityMap(
   let lights: ReturnType<typeof ledger>['lights'];
   function refreshSignals() {
     lights = ledger(scopedSessions(ctx), rooms).lights;
-    for (const b of buttons) {
-      const current = lights.get(b.dataset.place!);
+    for (const {button: b, site, preview} of schedules) {
+      const current = lights.get(site);
       if (b.dataset.signal === current?.state) continue;
       marker(b, 'signal', current?.state);
-      if (current) b.setAttribute('aria-description', signalLabel(current.state));
+      const description = [current && signalLabel(current.state), preview].filter(Boolean).join(' · ');
+      if (description) b.setAttribute('aria-description', description);
       else b.removeAttribute('aria-description');
     }
   }

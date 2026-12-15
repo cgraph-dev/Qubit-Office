@@ -33,7 +33,20 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
   c.save();
   c.translate(dx + Math.sign(dx) * Math.min(14, w - 45), setback(id) * groundPitch - 1);
   r(-7, -3, 17, 3, '#21152f66');
-  if (['cafe', 'market', 'restaurant', 'cinema'].includes(id)) {
+  if (id === 'hospital') {
+    // The patient visitor stops just beside the machine before lifting the bottle.
+    rect(-8, -24, 16, 23, '#347aa2');
+    rect(-6, -22, 12, 13, '#153858');
+    for (const y of [-20, -15]) {
+      for (const x of [-5, -2, 1]) {
+        r(x, y, 2, 4, '#62dadd');
+        r(x, y, 1, 1, white);
+      }
+      r(-5, y + 4, 10, 1, '#a3bbc8');
+    }
+    r(4, -18, 1, 3, Math.sin(t * 3) > 0 ? gold : white);
+    rect(-5, -7, 10, 5, '#16283c');
+  } else if (['cafe', 'market', 'restaurant', 'cinema'].includes(id)) {
     const col = id === 'market' ? '#338165' : '#c2463e';
     rect(-9, -12, 18, 10, col);
     for (const a of [-7, 5]) {

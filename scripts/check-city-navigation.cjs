@@ -17,6 +17,10 @@ const { chromium } = require('playwright-core');
       const cards = tools.locator('.town-portraits button:visible');
       const garden = map.locator('[data-place=garden]');
       const bench = map.locator('[data-bench="0"]');
+      await garden.waitFor({state:'attached'});
+      const missing = await map.locator('button[data-place]:not([data-place=tower])').evaluateAll(nodes =>
+        nodes.filter(el => !el.title || !el.getAttribute('aria-description')?.includes(el.title)).map(el => el.dataset.place));
+      assert.deepEqual(missing, [], 'activity hints');
       await bench.focus();
       await bench.press('ArrowRight');
       assert.equal(await p.evaluate(() => document.activeElement.dataset.bench), '1');

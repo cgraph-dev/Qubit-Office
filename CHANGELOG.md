@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: passe o mouse sobre os locais para conhecer as atividades. Leitores de tela também anunciam as atividades e o estado do local.
 - Cidade: explore os caminhos dos 48 locais, os escritórios, o terraço e o subsolo com o mesmo visitante. Clique no chão ou use as setas e WASD.
 - Cidade: agentes do Qubit continuam ocupados durante chamadas de ferramentas, reuniões e gravações de memória.
 - Cidade: o visitante entra nos escritórios com o visual da rua e pode andar com um clique, setas ou WASD. Shift acelera.
