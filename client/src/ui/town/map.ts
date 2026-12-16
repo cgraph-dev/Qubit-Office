@@ -865,8 +865,23 @@ export function cityMap(
     school: 'book', cinema: 'popcorn', court: 'water', football: 'water', tower: 'laptop',
   };
   const openingStops = new Set(classic ? [] : ['cinema','market','station','theatre']);
-  const initialClaims = new Set(openingStops);
   const addresses = Object.keys(lots);
+  // Older saves recorded the next leg. Reserve actual endpoints before
+  // assigning any fresh routes, including after a partial roster restore.
+  const reserved = new Set<string>();
+  const restored = new Map<string, string>();
+  for (const w of restore?.walkers ?? []) {
+    if (restored.has(w.name) || !residents.some(([name]) => name === w.name)) continue;
+    const site = addresses.find(key => lots[key][0] === (w.route.at(-2) ?? w.x) &&
+      lots[key][1] === (w.route.at(-1) ?? w.y));
+    if (!site || reserved.has(site) || (w.outside && w.outside !== site)) continue;
+    reserved.add(site);
+    restored.set(w.name, site);
+  }
+  const initialClaims = new Set(reserved);
+  for (const [name, from] of residents) {
+    if (!restored.has(name) && openingStops.has(from)) initialClaims.add(from);
+  }
   const locals = residents.flatMap(([name, from, to], i) => {
     if (!lots[from] || !lots[to]) return [];
     const [x, y] = lots[from];
@@ -875,17 +890,17 @@ export function cityMap(
     const recent: string[] = [from];
     let target: string = from;
     const savedTrip = restore?.walkers?.find(r => r.name === name);
-    // Previous builds saved the next leg, not the current gate. Infer it from
-    // the actual route end so an old reload never places a walker in a wrong room.
-    const endpoint = savedTrip && addresses.find(site =>
-      lots[site][0] === (savedTrip.route.at(-2) ?? savedTrip.x) &&
-      lots[site][1] === (savedTrip.route.at(-1) ?? savedTrip.y));
-    if (savedTrip && endpoint && (!savedTrip.outside || savedTrip.outside === endpoint)) {
+    const endpoint = restored.get(name);
+    if (savedTrip && endpoint) {
+      if (Array.isArray(savedTrip.recent)) {
+        const history = savedTrip.recent.slice(-6).filter(site => addresses.includes(site));
+        if (history.length) recent.splice(0, 1, ...history);
+      }
       const {x,y,route,pause,entered,outside,visits} = savedTrip;
       Object.assign(person,{x,y,route,pause,entered,outside});
       if (typeof visits === 'number' && Number.isSafeInteger(visits) && visits >= 0) person.visits = visits;
       target = endpoint;
-    } else if (openingStops.has(from)) beginStop(person, from, 0);
+    } else if (openingStops.has(from) && !reserved.has(from)) beginStop(person, from, 0);
     else {
       const trip = residentTrip(lots, directions, x, y, person.seed, 0, recent, initialClaims, new Set(), to);
       if (trip) {
@@ -894,7 +909,7 @@ export function cityMap(
       }
     }
     initialClaims.add(target);
-    if (target !== from) recent.push(target);
+    if (recent.at(-1) !== target) recent.push(target);
     return [{ name, profile: localProfile(name, i), person, pin: recruitPin(name), look, recent, target, active: false }];
   });
   if(restore?.route)me.route=restore.route;
@@ -1112,7 +1127,7 @@ export function cityMap(
     clock = restore?.clock ?? 0;
   function persist(){
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
-      walkers:locals.map(({name,target,person:p})=>({name,target,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
+      walkers:locals.map(({name,target,person:p,recent})=>({name,target,recent,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
       x:me.x,y:me.y,route:me.route,dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);
