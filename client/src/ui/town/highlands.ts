@@ -140,13 +140,29 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
   }
 }
 
-export function flurries(c: Context, t: number) {
-  c.fillStyle = '#ffffffdf';
-  for (let i = 0; i < 184; i++) {
-    const x = 1028 + ((i * 43) % 580) + 4 * Math.sin(t + i);
-    const y = ((i * 31 + t * (8 + (i % 6))) % 296) - 177;
-    c.fillRect(x, y, i % 3 ? 1 : 2, 1.4);
+// Two depths of wind-driven powder, fading before the coast and the road.
+export function flurries(c: Context, t: number, sparse=false) {
+  const m=c.getTransform();
+  if (m.f+250*m.d < 0 || m.e+1660*m.a>c.canvas.width || m.e+3500*m.a<0) return;
+  c.save();
+  c.scale(2,2);
+  const squall = (1+Math.sin(.36*t))/2;
+  for(let layer=0;layer<2;layer++){
+    const speed=layer?42:19;
+    const wind= t*speed*.57 - 34*Math.cos(.36*t);
+    c.lineWidth=layer?1.05:.56;
+    c.lineCap='round';
+    c.strokeStyle='#f9ffff';
+    for(let i=0;i<(sparse?124:612);i++){
+      const x=848+((i*137.33+wind+900+layer*151)%880)+3*Math.cos(t+i);
+      const y=-206+((i*37.77+t*(speed+i%6))%323);
+      const fade=Math.min(1,(y+206)/54,(117-y)/36,(x-841)/68,(1733-x)/126,(116-y+(1510-x)*.35)/90);
+      if(fade<=0 || x*2*m.a+m.e < -10 || x*2*m.a+m.e>c.canvas.width) continue;
+      c.globalAlpha=fade*(layer?.72:.51)*(.37+.62*squall);
+      c.beginPath(); c.moveTo(x,y); c.lineTo(x+(.28+squall)*(layer?2:.8),y+(layer?2:1)); c.stroke();
+    }
   }
+  c.restore();
 }
 
 function atSpring(c: Context) {

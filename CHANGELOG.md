@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: pomar de frutas, fogueira, cervos, lebres, neve com rajadas, teleférico panorâmico, águias, bandos de aves, galinhas animadas e moto redesenhada.
 - Cidade: câmera e nomes na barra principal, clima e música nas configurações e mapa sem barra secundária.
 - Cidade: relógio local, clima compartilhado com as janelas no modo Automático, abertura sem medidor, dicas de interface, placa do parque livre e novas floreiras.
 - Cidade: emblema Q, horizonte com trem, abertura com Aura Clash, legenda do parque de diversões e escritório com menos vasos, luz de janela e reflexos das telas.

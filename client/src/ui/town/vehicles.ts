@@ -57,7 +57,10 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       c.strokeStyle = color;
       c.stroke();
     };
-    top(-27, 28, -6, 8, 0, '#10163288');
+    c.beginPath();
+    c.ellipse(...p(0, 0, 0), 29, 8, theta, 0, Math.PI * 2);
+    c.fillStyle = '#10163277';
+    c.fill();
     for (const x of [-19, 19]) {
       const centre = p(x, 0, 9);
       for (const [radius, color] of [[10, ink], [7, chrome], [5, '#394765']] as const) {
@@ -69,17 +72,45 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       if (dx > 0.45) hubs.push(centre);
       beam(centre, p(x * 0.66, 0, 22), 4, ink);
     }
-    beam(p(-22, 0, 18), p(13, 0, 21), 12, ink);
-    beam(p(-21, 0, 19), p(13, 0, 22), 8, paints[k]);
-    beam(p(-6, 0, 20), p(1, 0, 34), 14, '#216478');
-    for (const y of [-7, 7]) {
-      beam(p(-6, y, 20), p(2, y, 9), 6, ink);
-      beam(p(1, y, 34), p(12, y, 26), 5, '#3191a2');
+    // Tank, tail fairing and forks share the same vanishing direction as the tyres.
+    for (const y of [-5,5]) {
+      beam(p(-19,y,10),p(4,y,12),4,ink);
+      beam(p(-19,y,11),p(-5,y,13),2,chrome);
+      beam(p(19,y,9),p(12,y,31),4,ink);
+      beam(p(19,y,10),p(12,y,30),1.9,'#ffb537');
     }
-    beam(p(0, 0, 40), p(3, 0, 42), 16, chrome);
-    beam(p(6, -5, 42), p(6, 6, 42), 7, ink);
-    beam(p(17, 0, 22), p(17, 0, 24), 6, '#fffbd1');
-    beam(p(-24, 0, 18), p(-24, 0, 20), 5, brake ? '#ff7251' : '#c32244');
+    beam(p(-23,0,22),p(11,0,20),13,ink);
+    beam(p(-23,0,23),p(-9,0,20),9,'#c32244');
+    beam(p(-21,0,25),p(-9,0,24),3,'#ff8953');
+    beam(p(-12,0,23),p(2,0,21),8,'#2c3243');
+    beam(p(2,0,23),p(9,0,27),13,'#c3243b');
+    beam(p(2,0,27),p(9,0,30),7,'#ff6032');
+    beam(p(4,0,30),p(9,0,32),2,'#fff6bb');
+    beam(p(13,-10,30),p(13,10,30),3,ink);
+    beam(p(-6,0,23),p(1,0,41),17,ink);
+    beam(p(-6,0,24),p(1,0,40),14,'#14617a');
+    beam(p(-8,-5,35),p(-8,5,35),2,'#7bf8ef');
+    for (const side of [-1,1]) {
+      const y=side*7;
+      beam(p(-6,y,21),p(3,y,18),7,ink);
+      beam(p(3,y,18),p(-1,y,9),5,'#3c4f6b');
+      beam(p(-2,y,9),p(2,y,9),4,ink);
+      beam(p(1,y,39),p(6,y,31),6,'#228e9a');
+      beam(p(6,y,31),p(12,y,30),5,'#56cac5');
+      beam(p(12,y,30),p(14,y,30),4,ink);
+      beam(p(13,y,31),p(14,side*11,39),1.6,ink);
+      beam(p(14,side*11,39),p(15,side*11,40),3,chrome);
+    }
+    beam(p(2,0,48),p(4,0,50),18,ink);
+    beam(p(2,0,49),p(4,0,51),15,'#edecda');
+    beam(p(1,-5,54),p(1,5,54),3,'#ff512d');
+    beam(p(9,-5,49),p(9,5,49),7,ink);
+    beam(p(10,-4,51),p(10,4,51),2,'#86e7fc');
+    if(step>=0) {
+      beam(p(17,0,23),p(17,0,25),9,ink);
+      beam(p(18,-2,24),p(18,2,24),5,'#fffbd1');
+    }
+    if(step<=0) beam(p(-24,-2,23),p(-24,2,23),4,brake?'#ffcd79':'#ff343c');
     const lamps = [-6, 6].map(y => [p(-21, y, 19), p(15, y, 23)]);
     return { sprite, hubs, lamps };
   }
@@ -297,7 +328,7 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
     sprites.set(key, sprite);
   }
   c.save();
-  const scale = city ? (k === 5 ? .295 : .28) : .25;
+  const scale = city ? (k === 5 ? .295 : k === 8 ? .36 : .28) : .25;
   c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
   c.drawImage(sprite.sprite, -68, -100);
   if (seats && Math.abs(step) < bearings * .72) {

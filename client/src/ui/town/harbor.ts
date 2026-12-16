@@ -15,7 +15,8 @@ import { headlands, margin, ridgeLife } from './headlands';
 import { turnSignal, type StreetVehicle } from './vehicles';
 import { seat } from './horticulture';
 import { traffic } from './yielding';
-import { cascade, flurries } from './highlands';
+import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
+import { cascade } from './highlands';
 import { drivingLine } from './driving';
 import { boardwalks, lighthouseSeat, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
@@ -555,7 +556,9 @@ export function harbor() {
     const visible = (x: number, y: number, right: number, bottom: number) =>
       view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
-    if (visible(1022, -180, 1616, 124)) flurries(c, t);
+    if (visible(455,-149,531,-74)) orchard(c,t);
+    if (visible(985,-140,1365,0)) gondolas(c,t);
+    if (visible(870,-9,980,80)) alpineLife(c,t);
     c.restore();
     if (view.f > 0) {
       c.save();

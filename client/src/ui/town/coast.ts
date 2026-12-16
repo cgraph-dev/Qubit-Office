@@ -84,6 +84,7 @@ export function coast(
   });
   function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55) {
     const s = propSprite({ kind, x, y, seed: rand(100) });
+    if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
     if (near(driveways, x, y, 32)) return;
     if (aprons.some((site) =>
       y >= site.y && y - site.y <= s.ay * k / groundPitch + 3 &&

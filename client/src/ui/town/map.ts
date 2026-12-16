@@ -52,6 +52,8 @@ import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor
 import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
+import { flights } from './ridgeWildlife';
+import { flurries } from './highlands';
 import { margin } from './headlands';
 import { actionTiming, conversations, speaker } from './conversation';
 import {
@@ -2506,6 +2508,10 @@ export function cityMap(
     if (!classic) dispatch(c, clock, true, incident);
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
+    if (!classic) {
+      flights(c,clock,ambient.night);
+      flurries(c,clock,lowFx);
+    }
     sky(c, clock, lots.airport, width, height);
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });

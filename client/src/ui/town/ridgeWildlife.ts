@@ -1,0 +1,255 @@
+type C = CanvasRenderingContext2D;
+function oval(c: C, x: number, y: number, w: number, h: number, ink: string, angle = 0) {
+  c.beginPath();
+  c.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
+  c.fillStyle = ink;
+  c.fill();
+}
+function mark(c: C, ink: string, weight: number, ...points: number[]) {
+  c.beginPath();
+  for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
+  c.strokeStyle = ink;
+  c.lineWidth = weight;
+  c.stroke();
+}
+
+// Ridge coordinates are half the walking grid. Both gardens stop at the cross-lane.
+export function orchard(c: C, t: number) {
+  c.save();
+  c.lineCap = 'round';
+  for (const y of [-127, -87]) {
+    oval(c, 492, y, 29, 9, '#49673766');
+    for (let i = 0; i < 2; i++) {
+      const v = y + 7 - i * 14;
+      mark(c, '#634337', 1.8, 466, v, 517, v);
+      mark(c, '#edc389', 0.65, 466, v - 0.65, 517, v - 0.65);
+      for (let x = 466; x <= 518; x += 10) {
+        mark(c, '#523634', 2, x, v - 3, x, v + 1);
+        mark(c, '#ffc98d', 1, x, v - 3, x, v - 2);
+      }
+    }
+    for (let j = 0; j < 20; j++) {
+      const x = 466 + j * 2.6,
+        v = y + 4 + Math.sin(j * 3) * 1.3;
+      oval(c, x, v, 2, 1.8, '#315937');
+      oval(c, x - 0.5, v - 0.8, 1.5, 1.2, '#83aa40');
+      oval(c, x, v - 1.6, 0.9, 0.9, ['#ffe787', '#fff6eb', '#e779a2'][j % 3]);
+    }
+    for (let j = 0; j < 3; j++) {
+      const x = 475 + j * 17;
+      oval(c, x + 1, y + 1, 7, 2.1, '#28443777');
+      mark(c, '#57332c', 2.4, x, y + 1, x, y - 10);
+      mark(c, '#c6864a', 0.6, x - 0.6, y, x - 0.6, y - 9);
+      c.save();
+      c.translate(x + 0.65 * Math.sin(t * 1.6 + j + y), y - 9);
+      oval(c, 0, 1, 7, 5.6, '#183c38');
+      for (let k = 0; k < 8; k++) {
+        const a = k * 2.4,
+          u = Math.cos(a) * 4,
+          v = Math.sin(a) * 3;
+        oval(c, u, v, 3.8, 3.5, v > 0 ? '#377448' : '#57923c');
+        oval(c, u - 0.9, v - 1.7, 2.1, 1.1, '#92ba47');
+      }
+      for (let k = 0; k < 6; k++) {
+        const u = Math.sin(k * 2.3 + j) * 5,
+          v = -3 + k * 1.35;
+        oval(c, u, v, 1.35, 1.6, '#542c2a');
+        oval(c, u, v - 0.4, 1.15, 1.3, y === -127 ? '#ef4744' : '#ffb633');
+        oval(c, u - 0.4, v - 0.9, 0.43, 0.45, '#fff2bb');
+      }
+      c.restore();
+    }
+    for (let i = 0; i < 2; i++) {
+      const u = 489 + 12 * Math.sin(0.63 * t + y + i),
+        v = y - 7 + 4 * Math.cos(1.7 * t + i);
+      oval(c, u, v, 1.35, 0.8, '#50342c');
+      oval(c, u, v - 1, 0.84, 1 + 0.65 * Math.cos(22 * t), '#fff4c0');
+    }
+  }
+  c.restore();
+}
+
+export function alpineLife(c: C, t: number) {
+  c.save();
+  c.lineCap = 'round';
+  // A pair of stags and two fawns graze on the open snow below the scree.
+  for (const [x, y, size, phase] of [
+    [918, 48, 1, 0],
+    [899, 55, 0.68, 2],
+    [940, 27, 1, 4],
+    [917, 23, 0.7, 1],
+  ]) {
+    const a = t * 0.22 + phase,
+      d = Math.cos(a) > 0 ? 1 : -1;
+    c.save();
+    c.translate(x + 16 * Math.sin(a), y + 3 * Math.sin(a * 2));
+    c.scale(d * size, size);
+    oval(c, 0, 0, 13, 3, '#33457555');
+    for (const i of [-7, -4, 4, 7]) {
+      const foot = i + 1.6 * Math.cos(t * 4 + i);
+      mark(c, '#4b3540', 1.65, i, -9, i + 0.5, -5, foot, 0);
+      mark(c, '#f8deb4', 0.65, i, -9, foot, -3);
+    }
+    oval(c, 0, -10, 10, 5, '#53303a');
+    oval(c, -0.3, -11, 9, 4, '#a25c3c');
+    oval(c, -2, -12, 6, 2, '#c6864e');
+    oval(c, -8, -10, 2, 3, '#fff3d4');
+    const dip = Math.pow(Math.max(0, Math.sin(0.9 * t + phase)), 3);
+    c.translate(6, -11);
+    c.rotate(1.53 * dip);
+    mark(c, '#834436', 5, 0, 0, 3, -8);
+    mark(c, '#ffe2b6', 1.4, 2, 0, 5, -7);
+    oval(c, 5, -9, 4.7, 2.6, '#99523b', 0.25);
+    oval(c, 9, -8, 1, 1, '#251d39');
+    oval(c, 5, -10, 0.65, 0.65, '#201d31');
+    oval(c, 1, -11, 1.2, 2.7, '#724035', -0.94);
+    if (size === 1)
+      for (const side of [-1, 1]) {
+        mark(c, '#533442', 1, 3, -11, 3 + side * 3, -15, 3 + side * 4, -19);
+        mark(c, '#533442', 0.8, 3 + side * 3, -15, 3 + side * 1.6, -18);
+      }
+    c.restore();
+  }
+  // Arctic hares bound in short bursts, then pause with ears up.
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2 + t * 0.33,
+      u = 935 + i * 11 + 12 * Math.sin(a),
+      v = 62 + i * 5;
+    const hop = Math.max(0, Math.sin(t * 5 + i)) * Math.abs(Math.cos(a)) * 4;
+    oval(c, u, v, 5, 1.3, '#43558577');
+    c.save();
+    c.translate(u, v - hop);
+    c.scale(Math.sign(Math.cos(a)) || 1, 1);
+    oval(c, 0, -3, 4, 3, '#899ab8');
+    oval(c, -0.4, -3.6, 3.7, 2.5, 'white');
+    oval(c, 3, -5, 2.4, 2.4, '#f3fbff');
+    oval(c, 4, -5, 0.55, 0.55, '#232942');
+    for (const x of [1, 3]) oval(c, x, -8, 1, 2.8, '#e1ebff', -0.25 - hop * 0.12);
+    oval(c, -4, -3, 1.4, 1.4, 'white');
+    c.restore();
+  }
+  c.restore();
+}
+
+export function flights(c: C, t: number, night: number) {
+  const m = c.getTransform();
+  c.save();
+  c.scale(2, 2);
+  for (let i = 0; i < 15; i++) {
+    const eagle = i < 3,
+      gull = i >= 10;
+    const a = t * (eagle ? 0.124 : 0.195) + i * 2.4;
+    const x = (eagle ? 1080 + i * 180 : 185 + 420 * (i % 5)) + (eagle ? 194 : 144) * Math.sin(a);
+    const y = (eagle ? -76 : gull ? 762 : 281 + (i % 2) * 151) + 52 * Math.cos(a * 1.2);
+    if (
+      Math.abs(m.e + 2 * m.a * x - c.canvas.width / 2) > c.canvas.width / 2 + 80 * m.a ||
+      Math.abs(m.f + 2 * m.d * y - c.canvas.height / 2) > c.canvas.height / 2 + 160 * m.d
+    )
+      continue;
+    const beat = Math.sin(t * (eagle ? 4 : 9) + i) * (eagle ? Math.max(0.09, Math.cos(a * 3)) : 1);
+    for (let j = 0; j < (eagle ? 1 : 3); j++) {
+      c.save();
+      c.translate(x - j * 12, y + 7 * j + 3 * Math.sin(a * 3 + j));
+      const size = eagle ? 1.18 : gull ? 0.59 : 0.46;
+      oval(c, 3, 44, 12 * size, 2 * size, '#1b24363d');
+      c.rotate(Math.cos(a) * 0.38);
+      c.scale(size, size);
+      const dark = night > 0.7 ? '#252239' : eagle ? '#382438' : gull ? '#44607e' : '#222c4c';
+      const feather = night > 0.7 ? '#756087' : eagle ? '#96543c' : gull ? '#ffffff' : '#708bb2';
+      for (const side of [-1, 1]) {
+        c.save();
+        c.scale(side, 1);
+        const v = beat * 7 + j * 0.4;
+        mark(c, dark, 5, 0, 0, 6, -3 + v * 0.45, 12, v);
+        for (let k = 0; k < 4; k++) mark(c, dark, 1.7, 10, v + k - 2, 18 - k, v * 1.3 + k * 2 - 3);
+        mark(c, feather, 2, 1, -1, 6, -4 + v * 0.45, 12, v - 1);
+        c.restore();
+      }
+      oval(c, 0, 1, 2.7, 5.6, dark);
+      oval(c, 0, -3, 1.9, 2.4, eagle || gull ? '#fff5dc' : feather);
+      oval(c, 0, -5, 1, 1, '#ffc556');
+      c.restore();
+    }
+  }
+  c.restore();
+}
+
+export function hen(c: C, x: number, y: number, a: number, breed: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(Math.cos(a) > 0 ? 1 : -1, 1);
+  c.lineCap = 'round';
+  oval(c, 0, 0, 9, 2, '#43243955');
+  for (const d of [-1, 1]) {
+    const u = d * 2 + Math.cos(10 * a + d * 1.6) * 1.25;
+    mark(c, '#933d29', 1.3, d * 2, -4, u, 0, u + 1, 0);
+    mark(c, '#ffc347', 0.7, d * 2, -4, u, 0, u + 1, 0);
+  }
+  const feather = ['#fff2d6', '#e38e46', '#c2cede'][breed];
+  const shade = ['#bd8260', '#7e3b2d', '#394866'][breed];
+  for (let i = 0; i < 3; i++) oval(c, -6, -9 + i * 1.7, 1.8, 4, i === 1 ? feather : shade, -0.35 - i * 0.43);
+  oval(c, 0, -6, 6.7, 4.6, '#562e32');
+  oval(c, 0, -6.6, 6.25, 4, feather);
+  oval(c, -1.7, -6.3, 4.4, 2.7, shade, 0.14);
+  for (let i = 0; i < 3; i++) oval(c, i * 1.45 - 4, -6.7, 1.7, 0.74, feather, -0.5);
+  c.translate(4, -7);
+  c.rotate(1.63 * Math.pow(Math.max(0, Math.cos(a * 3)), 3));
+  oval(c, 1, -2, 3.2, 4, feather, 0.32);
+  for (let i = 0; i < 3; i++) oval(c, i * 1.48, -6.3, 1, 1.95 - i * 0.33, '#c92636');
+  oval(c, 3, -1, 1.2, 1.6, '#d33f39');
+  mark(c, '#e39825', 1.6, 4, -3, 6, -2.5);
+  oval(c, 2.45, -4, 0.79, 0.87, '#221933');
+  oval(c, 2.7, -4.3, 0.28, 0.28, 'white');
+  c.restore();
+}
+
+// Scenic cable car cabins hang from the same sagging cable in opposite phases.
+export function gondolas(c: C, t: number) {
+  c.save();
+  c.lineJoin = 'round';
+  const point = (u: number) => [1002 + 348 * u, -42 - 84 * u + 10 * Math.abs(Math.sin(u * Math.PI * 2))];
+  for (const u of [0, 0.5, 1]) {
+    const [x, y] = point(u);
+    oval(c, x, y + 34, 12, 3, '#33477766');
+    mark(c, '#222c45', 3, x - 5, y + 34, x, y, x + 5, y + 34);
+    for (let i = 1; i <= 5; i++) mark(c, '#8397ab', 1, -i + x, y + i * 6, i + x, y + i * 6 - 4);
+    mark(c, '#344057', 2, x, y - 10, x, y + 10);
+    mark(c, '#303447', 5, x - 7, y, x + 7, y);
+    mark(c, '#e0f7ff', 1.8, x - 7, y - 2, x + 7, y - 2);
+    oval(c, x, y - 4, 1.8, 1.8, Math.sin(t * 4) > 0 ? '#ff6437' : '#891c3b');
+  }
+  for (const d of [-1, 1]) {
+    c.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const [x, y] = point(i / 72);
+      c.lineTo(x, y + d * 9);
+    }
+    c.strokeStyle = '#253448';
+    c.lineWidth = 1.1;
+    c.stroke();
+    for (let i = 0; i < 3; i++) {
+      const progress = (((t * 0.031 + i / 3) * d) % 1 + 1) % 1;
+      const [x, y] = point(progress);
+      c.save();
+      c.translate(x, y + d * 9);
+      c.globalAlpha = Math.min(1, progress * 32, (1 - progress) * 32);
+      c.rotate(Math.sin(t * 2 + i) * 0.037);
+      mark(c, '#28324e', 2, 0, 0, 0, 6);
+      c.beginPath();
+      c.roundRect(-8, 5, 16, 13, 3);
+      c.fillStyle = d === 1 ? '#dd3a37' : '#ffaf38';
+      c.fill();
+      c.strokeStyle = '#25243f';
+      c.stroke();
+      mark(c, '#f4fcff', 1.5, -7, 5, 7, 5);
+      for (const u of [-7, -2, 3]) {
+        c.fillStyle = '#213754';
+        c.fillRect(u, 7, 4, 6);
+        mark(c, '#86cfef', 1, u + 0.6, 10, u + 3, 7.6);
+      }
+      mark(c, '#ffe6c3', 1, -6, 15, 6, 15);
+      c.restore();
+    }
+  }
+  c.restore();
+}

@@ -1,3 +1,4 @@
+import { hen } from './ridgeWildlife';
 import { coconut } from './palm';
 import { gable, ledge, returns } from './roofForms';
 import { farmBuildings, farmMarket } from './harvest';
@@ -791,18 +792,7 @@ export function outdoorsScene(
         const a = t * 0.7 + j * 2,
           x = 237 + 42 * j + 12 * Math.sin(a),
           y = 126 + 3 * Math.sin(a * 2);
-        const d = Math.cos(a) > 0 ? 1 : -1,
-          head = y - (Math.cos(3 * a) > 0.65 ? 2 : 9);
-        r(x - 6, y, 13, 2, '#40354566');
-        r(x - 3, y - 3, 1, 3, '#c27934');
-        r(x + 2, y - 3, 1, 3, '#c27934');
-        r(x - 5, y - 7, 10, 6, '#ab7447');
-        r(x - 4, y - 8, 8, 6, cream);
-        r(x - 6 * d - 1, y - 9, 3, 5, '#efe6cb');
-        r(x + 4 * d - 2, head - 3, 5, 6, cream);
-        r(x + 4 * d - 1, head - 4, 3, 2, '#bc3b41');
-        r(x + 5 * d, head - 1, 1, 1, ink);
-        r(x + 7 * d - 1, head + 1, 2, 1, '#ffb63e');
+        hen(c, x,y,a,j);
       }
     } else if (id === 'garden') {
       apiary(c, t);

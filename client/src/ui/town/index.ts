@@ -665,6 +665,7 @@ function openHarbor(ctx: UiContext) {
         id === 'classic',
       ));
       dialog.insertBefore(map, instruction);
+      map.querySelector(".town-tools")?.append(street, projects);
       focus = undefined;
       overview();
       return;

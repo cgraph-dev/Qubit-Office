@@ -22,38 +22,6 @@ export const ridgeLand =
   'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
 export const ridgeRiver = 'M426 -230 C380 -102 148 -175 90 -85 Q55 -52 69 5';
 // Channel irrigation and raised rows on the two terraces beside the farm lane.
-function ridgeCrops(c: CanvasRenderingContext2D) {
-  function block(x: number, y: number, w: number, h: number, color: string) {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  }
-  for (const y of [-138, -98]) {
-    block(466, y + 2, 55, 21, '#364d3977');
-    block(465, y, 55, 21, '#604035');
-    block(466, y + 1, 53, 18, '#b57846');
-    block(491, y + 1, 3, 18, '#356a7d');
-    block(492, y + 2, 1, 15, '#70c8bc');
-    for (const x of [467, 495]) {
-      const wheat = (x === 467) === (y === -138);
-      for (let row = 0; row < 3; row++) {
-        const v = y + 5 + row * 6;
-        block(x, v - 1, 23, 3, '#704132');
-        for (let i = 0; i < 5; i++) {
-          const u = x + 1 + i * 4.5;
-          block(u, v - 2, 3, 3, wheat ? '#b65330' : '#294f37');
-          block(u + 1, v - 4, 1, 4, wheat ? '#ffca54' : '#82bf40');
-          block(u, v - 3, 1, 2, wheat ? '#fff29b' : '#b4dc51');
-          block(u + 2, v - 2, 1, 2, wheat ? '#f49a37' : '#58a73c');
-        }
-      }
-      for (const u of [x - 2, x + 22]) {
-        block(u, y + 16, 3, 6, '#593932');
-        block(u, y + 16, 3, 2, '#f4c283');
-      }
-    }
-  }
-}
-
 // Raised borders sit in the gaps
 // between the walking loop and the seats, leaving their fronts open.
 const borders = [
@@ -165,7 +133,7 @@ export function headlands() {
       c.fillRect(u,y-4,2,2);
     }
   }
-  ridgeCrops(c);
+
   const peaks: [number, number, number][] = [
     [1030, -104, 1.24],
     [1342, -92, 1.16],
@@ -227,6 +195,7 @@ export function headlands() {
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
+      if (a > 886 && a < 974 && b > -9 && b < 77) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       forest.push({ x: a, y: b, k, ax: s.ax, ay: s.ay, canvas });
     }
@@ -335,13 +304,25 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
   light.addColorStop(1, '#ff942400');
   c.fillStyle = light;
   c.fillRect(-19, -22, 38, 38);
-  for (let i = -2; i <= 2; i++) {
-    const h = 10 - 2 * Math.abs(i) + 2 * Math.sin(t * 11 + i * 2);
-    c.fillStyle = '#e4431b';
-    c.fillRect(i * 2 - 1, -h, 2, h);
-    c.fillStyle = '#ffda56';
-    c.fillRect(i * 2 - 1, -h * 0.65, 2, h * 0.65);
-    c.fillStyle = '#fff492';
-    c.fillRect(i * 2 + Math.sin(i + t * 2) * 2, -7 - ((t * 8 + i * 7 + 14) % 13), 0.8, 1);
+  c.lineCap = 'round';
+  for (const side of [-1,1]) {
+    c.beginPath();
+    c.moveTo(-7,side*3); c.lineTo(7,-side*3);
+    c.strokeStyle='#44283a'; c.lineWidth=3.5; c.stroke();
+    c.strokeStyle='#ba6034'; c.lineWidth=1.5; c.stroke();
+  }
+  for (let i=-1;i<=1;i++) {
+    c.save();
+    c.translate(i*3,-1);
+    const h=14-Math.abs(i)*5+2*Math.sin(t*6+i);
+    for(const color of ['#ee5020','#ffb82d','#fff4a8']){
+      c.beginPath(); c.moveTo(0,0);
+      c.bezierCurveTo(-7,-3,1,-h*.6,-2+Math.sin(t*6+i)*2,-h);
+      c.bezierCurveTo(4,-h*.5,5,1,0,0);
+      c.fillStyle=color;c.fill(); c.scale(.72,.74);
+    }
+    c.restore();
+    c.fillStyle='#ffec84';
+    c.fillRect(i*4+Math.sin(i+t*2)*2,-7-((t*8+i*7+14)%15),.75,1.2);
   }
 }
