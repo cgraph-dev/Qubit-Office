@@ -1,6 +1,7 @@
 import {duty,onShift} from './duties';
 // Simulação do escritório: concilia snapshots do servidor com os personagens e salas do mundo,
 // planeja comportamentos e executa as filas de passos a cada frame.
+import { hash32 } from '../../../../shared/hash';
 import { partsKey } from '../../../../shared/appearance';
 import type { AgentInfo, AgentStatus, OfficeSnapshot, Provider, RoomInfo } from '../../../../shared/types';
 import type { ArtModule, Dir, RoomTheme } from '../../art/api';
@@ -152,6 +153,8 @@ export class Sim {
   readonly effects: WorldEffect[] = [];
   /** Festa e alarme das salas (eventos do GitHub; sim/github.ts). */
   readonly roomFx = new RoomFxState();
+  // A fresh turn may arrive during an uninterruptible elevator departure.
+  private readonly reentries = new Set<string>();
   private lastSnapshot: OfficeSnapshot | null = null;
   /** Desde quando há uma vaga livre antes da última sala (0 = não há). */
   private gapSince = 0;
@@ -366,11 +369,31 @@ export class Sim {
     this.initialized = true;
     this.accounts = new Map(snap.accounts.map((a) => [a.id, { short: a.short, color: a.color, name: a.name, ...(a.provider && a.provider !== 'claude' ? { provider: a.provider } : {}) }]));
 
+    // A provider can publish a worker before its room. Keep the last known
+    // floor plan, or build a local one until the provider supplies metadata.
+    // Never mutate snapshots, restore dismissed rooms or generate remote state.
+    const available = new Set(snap.rooms.map(r => r.id));
+    const pending: RoomInfo[] = [];
+    this.reentries.clear();
+    for (const a of snap.agents) {
+      if (!a.roomId || this.hiddenRooms.has(a.roomId) || this.dismissedRooms.has(a.roomId) ||
+          this.away(a.id) || a.status === 'offline' || (a.status === 'done' && a.provider !== 'qubit')) continue;
+      const parent = a.parentId && this.chars.get(a.parentId);
+      if (a.kind === 'sub' && parent && (parent.leaving || parent.gone)) continue;
+      if (this.chars.get(a.id)?.leaving) this.reentries.add(a.id);
+      if (available.has(a.roomId)) continue;
+      available.add(a.roomId);
+      const id = a.roomId;
+      pending.push(this.rooms.get(id)?.info ?? {
+        id, path: id, name: id.split(/[\\/]/).filter(Boolean).pop() || id,
+        seed: hash32(id), slot: Number.MAX_SAFE_INTEGER, createdAt: snap.serverTime,
+      });
+    }
     // ---- salas
     let layoutDirty = false;
     const listed = new Set<string>();
     // na ordem de chegada (slot do servidor): na carga inicial as salas ocupam as vagas 0, 1, 2... nessa ordem
-    for (const r of [...snap.rooms].sort((a, b) => a.slot - b.slot)) {
+    for (const r of [...snap.rooms, ...pending].sort((a, b) => a.slot - b.slot)) {
       if (this.hiddenRooms.has(r.id) || this.dismissedRooms.has(r.id)) continue;
       listed.add(r.id);
       const rs = this.rooms.get(r.id);
@@ -504,6 +527,7 @@ export class Sim {
       ch.homeSpot = null;
       const oldRoom = this.rooms.get(ch.roomId);
       if (oldRoom?.switchClaim === ch.id) oldRoom.switchClaim = null;
+      ch.standTile = null;
       ch.roomId = a.roomId;
       this.interrupt(ch);
     }
@@ -858,6 +882,7 @@ export class Sim {
         this.chars.delete(id);
       }
     }
+    this.resumeDeparted(now);
     if (now >= this.nextHousekeeping) {
       this.nextHousekeeping = now + 1000;
       this.housekeeping(now);
@@ -879,6 +904,15 @@ export class Sim {
     for (const [id, until] of this.machineUntil) if (until < now) this.machineUntil.delete(id);
     this.refreshRoomInfo();
     if (this.visit) this.applyVisitLight(now);
+  }
+
+  private resumeDeparted(now: number): void {
+    for (const id of this.reentries) {
+      if (!this.chars.has(id)) {
+        this.reapply(now);
+        return;
+      }
+    }
   }
 
   private updateRooms(now: number): void {
@@ -1575,7 +1609,7 @@ export class Sim {
     if (ch.mode === 'leave') return this.planLeave(ch, now);
     if (ch.mode === 'deliver') return this.planDeliver(ch, now);
     const room = this.rooms.get(ch.roomId);
-    if (!room || !room.present) return this.planLobby(ch, room);
+    if (!room || !room.present) return this.planLobby(ch);
     this.assignHome(ch);
     if (!ch.homeSpot) return this.planOverflow(ch, room);
     ch.standTile = null;
@@ -1638,11 +1672,11 @@ export class Sim {
   }
 
   /** Sem sala ainda (aguardando slot): espera na recepção. */
-  private planLobby(ch: Character, room: RoomState | undefined): boolean {
+  private planLobby(ch: Character): boolean {
     const t = this.lobbyTile(ch);
     ch.queue.push(
       { t: 'go', tx: t.x, ty: t.y },
-      { t: 'until', cond: () => !!room && room.present, minMs: 800, maxMs: 4000, dir: 'down' },
+      { t: 'until', cond: () => !!this.rooms.get(ch.roomId)?.present, minMs: 800, maxMs: 4000, dir: 'down' },
     );
     return true;
   }
@@ -1654,7 +1688,7 @@ export class Sim {
   private planOverflow(ch: Character, room: RoomState): boolean {
     const stay = ch.standTile && !ch.atSpot && ch.tx === ch.standTile.x && ch.ty === ch.standTile.y && this.overflowFree(ch.tx, ch.ty, ch);
     const t = stay ? ch.standTile : this.overflowTile(ch, room);
-    if (!t) return this.planLobby(ch, room);
+    if (!t) return this.planLobby(ch);
     ch.standTile = t;
     ch.arriving = false;
     const steps: Step[] = [];
@@ -2376,6 +2410,7 @@ export class Sim {
       if (room.present && this.occupants(room) > 0) room.setLight(true, now - 10_000);
       room.switchClaim = null;
     }
+    this.resumeDeparted(now);
     this.stallBusy.clear();
     // o visitante termina o que fazia: chega ao hall ou, saindo, entra no elevador (e a saída acontece)
     const v = this.visitor;

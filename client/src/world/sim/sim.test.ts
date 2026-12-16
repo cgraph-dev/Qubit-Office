@@ -1520,3 +1520,52 @@ it('routes from reception into every public and service room and back in all ven
   }
   expect(failures).toEqual([]);
 });
+
+describe('room and worker lifecycle across partial provider updates', () => {
+  it('keeps nine workers in their project when room metadata arrives late', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    const people = Array.from({length: 9}, (_, i) => agent('staff-' + i, '/late', 'working'));
+    const first = snap([], people);
+    sim.applySnapshot(first, clock.now);
+    run(sim, clock, 20);
+    const provisional = sim.rooms.get('/late')!;
+    expect(first.rooms).toHaveLength(0);
+    expect(provisional.phase).toBe('ready');
+    expect(sim.occupants(provisional)).toBe(9);
+    const positions = () => [...sim.chars.values()].map(c => c.atSpot ?? JSON.stringify(c.standTile));
+    const before = positions();
+    expect(new Set(before).size).toBe(9);
+    expect(before).not.toContain('null');
+    sim.applySnapshot(snap([{...room('/late', 0), name: 'Late arrivals'}], people, 2), clock.now);
+    expect(sim.rooms.get('/late')).toBe(provisional);
+    expect(provisional.info.name).toBe('Late arrivals');
+    expect(positions()).toEqual(before);
+  });
+
+  for (const skip of [false, true]) it('recovers a reassignment during departure, skipping time = ' + skip, () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    sim.applySnapshot(snap([room('/a', 0)], [agent('amy', '/a', 'working')]), clock.now);
+    sim.applySnapshot(snap([], [], 2), clock.now);
+    run(sim, clock, 30, () => !!sim.chars.get('amy')?.leaving);
+    expect(sim.chars.get('amy')?.leaving).toBe(true);
+    sim.applySnapshot(snap([], [agent('amy', '/b', 'working')], 3), clock.now);
+    if (skip) sim.fastForward(clock.now += 10000);
+    run(sim, clock, 65);
+    const worker = sim.chars.get('amy')!;
+    expect(worker.roomId).toBe('/b');
+    expect(worker.homeSpot).toBeTruthy();
+    expect(worker.atSpot).toBe(worker.homeSpot);
+    expect(sim.rooms.has('/a')).toBe(false);
+    expect(sim.chars.size).toBe(1);
+  });
+
+  it('does not recover a withdrawn assignment or a hidden project', () => {
+    const sim = newSim();
+    const clock = { now: T0 };
+    sim.hiddenRooms.add('/private');
+    sim.applySnapshot(snap([], [agent('x','/private','working'), agent('y','/inactive','offline')]), clock.now);
+    expect(sim.rooms.size).toBe(0);
+  });
+});
