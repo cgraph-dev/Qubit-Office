@@ -843,6 +843,10 @@ export class Sim {
       this.runCharacter(ch, dt, now);
     }
     if (this.visitor) this.runVisitor(this.visitor, dt, now);
+    const guest = this.visitor;
+    for (const room of this.rooms.values()) {
+      room.visitRoom(!!guest && !guest.gone && room.phase === 'ready' && inRect(room.layout.rect, guest.tx, guest.ty), now);
+    }
     for (const [id, ch] of this.chars) {
       if (ch.gone) {
         this.spots.releaseAll(id);

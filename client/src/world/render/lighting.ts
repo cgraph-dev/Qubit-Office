@@ -258,7 +258,7 @@ export class Lighting {
   }
 
   private someoneIn(r: { x: number; y: number; w: number; h: number }): boolean {
-    for (const c of this.sim.chars.values()) {
+    for (const c of this.sim.people()) {
       if (c.gone || c.inside) continue;
       if (c.tx >= r.x && c.ty >= r.y && c.tx < r.x + r.w && c.ty < r.y + r.h) return true;
     }
@@ -397,7 +397,7 @@ export class Lighting {
     for (const [vis, l] of lit) {
       // nas salas, só com a luz acesa; nas áreas comuns, abajures e máquinas ficam sempre ligados
       // (luz de vigia quando não há ninguém)
-      const on = vis.room ? vis.room.lightOn && l >= 0.3 : true;
+      const on = vis.room ? vis.room.illuminated && l >= 0.3 : true;
       if (!on) continue;
       const a = vis.room ? k * l : k;
       for (const f of vis.furniture) {
@@ -476,7 +476,7 @@ export class Lighting {
           // quem trabalha à noite fica com o rosto iluminado pela tela
           ctx.globalAlpha = (mode === 'idle' ? 0.2 : 0.35) * k;
           ctx.drawImage(cool, Math.round(f.ax - 24), Math.round(f.ay - 34));
-        } else if (f.kind === 'floor_lamp' && n > 0.2 && (!room || room.lightOn)) {
+        } else if (f.kind === 'floor_lamp' && n > 0.2 && (!room || room.illuminated)) {
           // bulbo aceso (o halo no chão está no mapa de luz)
           const g = this.lampHead(f);
           ctx.globalAlpha = 0.5 * n;

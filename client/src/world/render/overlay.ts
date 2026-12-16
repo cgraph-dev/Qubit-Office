@@ -559,7 +559,7 @@ export class Overlay {
     const x = Math.round(cx - w / 2);
     const y = Math.round(cy - h - 4);
     ctx.save();
-    ctx.globalAlpha = room.lightOn ? 1 : 0.8;
+    ctx.globalAlpha = room.illuminated ? 1 : 0.8;
     ctx.fillStyle = 'rgba(16,20,32,0.28)';
     ctx.beginPath();
     ctx.roundRect(x, y + 2, w, h, 7);

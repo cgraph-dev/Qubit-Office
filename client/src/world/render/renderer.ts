@@ -759,7 +759,7 @@ export class Renderer {
         return;
       }
       case 'light_switch': {
-        const on = vis.room ? vis.room.lightOn : true;
+        const on = vis.room ? vis.room.illuminated : true;
         const s = wallSprites(this.art, 'light_switch', on ? 'on' : 'off', 0, w.seed);
         if (!s) return;
         const o = wallItemOrigin(w, s.base);

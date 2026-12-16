@@ -95,7 +95,26 @@ export class RoomState {
     }
   }
 
+  // Temporary occupancy is independent of queued wall-switch actions.
+  private visiting = false;
+  private leftQuiet = false;
+  private changedAt = -Infinity;
+  private fromLevel = 0;
+
+  get illuminated(): boolean {
+    return this.visiting || (!this.leftQuiet && this.lightOn);
+  }
+
+  visitRoom(inside: boolean, now: number): void {
+    if (inside === this.visiting) return;
+    this.fromLevel = this.light(now);
+    this.changedAt = now;
+    this.visiting = inside;
+    this.leftQuiet = !inside && (this.activity === 'rest' || this.activity === 'empty');
+  }
+
   setLight(on: boolean, now: number): void {
+    this.leftQuiet = false;
     if (this.lightOn === on) return;
     this.lightOn = on;
     this.lightAt = now;
@@ -104,6 +123,7 @@ export class RoomState {
   setActivity(activity: RoomActivity, now: number): void {
     if (this.activity === activity) return;
     if ((activity === 'rest') !== (this.activity === 'rest')) this.restAt = now;
+    if (activity === 'busy' || activity === 'waiting') this.leftQuiet = false;
     this.activity = activity;
   }
 
@@ -111,6 +131,8 @@ export class RoomState {
   light(now: number): number {
     const t = Math.min(1, Math.max(0, (now - this.restAt) / REST_FADE_MS));
     const dim = this.activity === 'rest' ? 1 - (1 - REST_LIGHT) * t : REST_LIGHT + (1 - REST_LIGHT) * t;
-    return lightLevel(this.lightOn, now - this.lightAt) * dim;
+    const target = this.visiting ? 1 : this.leftQuiet ? 0 : lightLevel(this.lightOn, now - this.lightAt) * dim;
+    const fade = Math.max(0, Math.min(1, (now - this.changedAt) / 280));
+    return fade === 1 ? target : this.fromLevel + (target - this.fromLevel) * fade;
   }
 }
