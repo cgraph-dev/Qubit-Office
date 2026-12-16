@@ -1,4 +1,5 @@
-import { liveClimate, streetMusic, toggleMusic, initClimate, weatherForCycle } from './town/liveClimate';
+import { choose } from '../world/climate';
+import { liveClimate, initClimate, weatherForCycle } from './town/liveClimate';
 // Configurações (popover): opções do escritório, avisos, modo demonstração e Sobre (versão). O Qubit Office World tem a
 // janela própria (ui/world/world-dialog.ts); daqui só sai a dica do tema em Aparência, que também vai para o prédio.
 import { access, remoteLogout } from '../net/access';
@@ -135,25 +136,20 @@ export class SettingsPopover implements UiComponent {
       ],
       (v) => ctx.updatePrefs({ liveliness: v }),
     );
-    const weatherRow = h('div', { class: 'ui-set-group' }, h('h3', { text: tr('Clima') }));
-    const climate = document.createElement('select');
-    climate.setAttribute('aria-label', tr('Clima'));
-    climate.add(new Option(tr('Céu limpo'), ''));
-    climate.add(new Option(tr('Chuva'), 'rain'));
-    climate.add(new Option(tr('Neve'), 'snow'));
-    climate.add(new Option(tr('Vaga-lumes'), 'fireflies'));
-    climate.add(new Option(tr('Folhas de outono'), 'leaves'));
-    climate.add(new Option(tr('Local · posição aproximada · Open-Meteo'), 'live'));
-    climate.onchange = () => ctx.citySound?.(climate.value === 'rain' ? 'drizzle' : climate.value === 'leaves' ? 'breeze' : climate.value ? 'sparkle' : 'switch');
-    climate.className = 'ui-city-weather';
-    weatherRow.append(climate);
-    liveClimate(climate, weatherRow);
-    const music = switchRow(tr('Música da rua'), '', () => {
-      toggleMusic();
-      music.btn.setAttribute('aria-checked', String(streetMusic));
-    });
-    music.btn.setAttribute('aria-checked', String(streetMusic));
-    weatherRow.append(music.row, h('div', { class: 'ui-map-options' }));
+    const climate = segmented<string>(
+      tr('Clima'),
+      [
+        ['live', tr('Automático')], ['', tr('Céu limpo')],
+        ['rain', tr('Chuva')], ['snow', tr('Neve')],
+        ['leaves', tr('Folhas de outono')], ['fireflies', tr('Vaga-lumes')],
+      ],
+      value => {
+        choose(value);
+        ctx.citySound?.(value === 'rain' ? 'drizzle' : value === 'leaves' ? 'breeze' : value ? 'sparkle' : 'switch');
+      },
+    );
+    climate.row.classList.add('ui-city-weather');
+    liveClimate(climate.set, climate.row);
     initClimate(ctx.prefs.daylight);
     this.daylight = segmented<UiPrefs['daylight']>(
       tr('Ciclo dia/noite'),
@@ -248,7 +244,7 @@ export class SettingsPopover implements UiComponent {
         this.bubbles.row,
         this.liveliness.row,
         this.daylight.row,
-        weatherRow,
+        climate.row,
         this.coreLayout.row,
         sw(
           'powerSave',

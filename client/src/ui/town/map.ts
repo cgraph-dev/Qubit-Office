@@ -1,4 +1,3 @@
-import { streetMusic } from './liveClimate';
 import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
 import { contact } from './airEffects';
@@ -377,10 +376,8 @@ export function cityMap(
   const label = tr('Configurações do mapa');
   tools.setAttribute('role', 'group');
   tools.setAttribute('aria-label', label);
-  const settings = iconButton(ICONS.settings, label, () => {}, 'town-settings');
+  const settings = iconButton(ICONS.search, tr('Buscar lugar ou agente'), () => {}, 'town-settings');
   settings.popoverTargetElement = tools;
-  ctx.root.querySelector('.ui-map-options')?.append(settings);
-  settings.append(document.createTextNode(label));
   map.append(tools);
   function anchorTools() {
     const rect = ctx.root.querySelector('.ui-topbar')!.getBoundingClientRect();
@@ -551,7 +548,7 @@ export function cityMap(
     labels.setAttribute('aria-pressed', String(world.classList.toggle('labels')));
     queueCaptions();
   }, 'ui-map-labels');
-  ctx.root.querySelector('.ui-topbar__right .ui-btn-group')?.append(labels);
+  ctx.root.querySelector('.ui-topbar__right .ui-btn-group')?.append(labels, settings);
   const transit = document.createElement('select');
   transit.setAttribute('aria-label', tr('Transporte'));
   const stations: [string, number, number][] = [
@@ -1502,12 +1499,11 @@ export function cityMap(
     last = now;
     inventory?.sync();
     if (!quiet.checked) clock += dt;
-    if ((draw || map.dataset.visiting === 'park') && !ctx.store.replaying && !quiet.checked && clock >= nextPhrase &&
-        streetMusic) {
+    if ((draw || map.dataset.visiting === 'park') && !ctx.store.replaying && ctx.prefs.sound && ctx.prefs.sounds.music && now >= nextPhrase) {
       const [px,py,pw,ph] = lots.park;
       const park = !draw || (Math.abs(cx-px)<pw*.65 && Math.abs(cy-py+ph/2)<ph*.85);
       ctx.citySound?.(park ? 'parkTheme' : phrase++ % 2 ? 'cityDusk' : 'cityDawn');
-      nextPhrase = clock + (park ? 2 : 4);
+      nextPhrase = now + 2000;
     }
     if (tour) {
       const enabled = demoEnabled();
@@ -2561,7 +2557,7 @@ export function cityMap(
     if (rosterChanged) camera();
     if (finder && tools.matches(':popover-open')) finder.update(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
-      ambient.hour, ctx.root.querySelector<HTMLSelectElement>('.ui-city-weather')?.selectedOptions[0]?.text ?? '', visible, origin, rosterChanged,
+      ambient.hour, ctx.root.querySelector('.ui-city-weather [aria-checked=true]')?.textContent ?? '', visible, origin, rosterChanged,
     );
     const tracked = crowd.get(follow.value);
     if (tracked && zoom > 1 && !touring) {

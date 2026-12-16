@@ -3,16 +3,16 @@
 import type { SoundCueKind } from '../world/api';
 
 /** Categorias que o usuário liga/desliga nas configurações. */
-export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social' | 'street';
+export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social' | 'street' | 'music';
 /** Sons: o sino de "precisa de você", o estalo de tarefa concluída e os do ambiente. */
 export type InterfaceCue = 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme';
 export type SoundKind = InterfaceCue | 'chime' | 'pop' | SoundCueKind;
 
-export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social', 'street'];
+export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social', 'street', 'music'];
 
 export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
   tap: 'keys', switch: 'keys', openList: 'keys', waypoint: 'social',
-  sparkle: 'social', drizzle: 'street', breeze: 'street', reward: 'social', cityDawn: 'street', cityDusk: 'street', parkTheme: 'street',
+  sparkle: 'social', drizzle: 'street', breeze: 'street', reward: 'social', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music',
   chime: 'alerts',
   pop: 'alerts',
   keys: 'keys',
@@ -65,9 +65,10 @@ export interface SoundSettings {
   elevator: boolean;
   social: boolean;
   street: boolean;
+  music: boolean;
 }
 
-export const DEFAULT_SOUND_SETTINGS: SoundSettings = { volume: 0.6, alerts: true, keys: true, elevator: true, social: true, street: false };
+export const DEFAULT_SOUND_SETTINGS: SoundSettings = { volume: 0.6, alerts: true, keys: true, elevator: true, social: true, street: false, music: false };
 
 /** Valida campo a campo (preferência corrompida cai no padrão). */
 export function sanitizeSoundSettings(raw: unknown): SoundSettings {
@@ -75,7 +76,7 @@ export function sanitizeSoundSettings(raw: unknown): SoundSettings {
   const d = DEFAULT_SOUND_SETTINGS;
   const bool = (v: unknown, f: boolean) => (typeof v === 'boolean' ? v : f);
   const vol = typeof o.volume === 'number' && Number.isFinite(o.volume) ? Math.min(1, Math.max(0, o.volume)) : d.volume;
-  return { volume: vol, alerts: bool(o.alerts, d.alerts), keys: bool(o.keys, d.keys), elevator: bool(o.elevator, d.elevator), social: bool(o.social, d.social), street: bool(o.street, d.street) };
+  return { volume: vol, alerts: bool(o.alerts, d.alerts), keys: bool(o.keys, d.keys), elevator: bool(o.elevator, d.elevator), social: bool(o.social, d.social), street: bool(o.street, d.street), music: bool(o.music, d.music) };
 }
 
 /** Curva do volume mestre: o controle deslizante fica perceptualmente linear. */
@@ -104,14 +105,14 @@ export class SoundScheduler {
    * Ganho final (0–1) para tocar `kind` agora, ou null se não deve tocar. Com a aba oculta só o
    * sino de "precisa de você" toca. `gain` é a proximidade sugerida pelo mundo.
    */
-  decide(kind: SoundKind, now: number, opts: { hidden?: boolean; gain?: number } = {}): number | null {
+  decide(kind: SoundKind, now: number, opts: { hidden?: boolean; gain?: number; preview?: boolean } = {}): number | null {
     if (!this.allowed(kind)) return null;
     if (opts.hidden && kind !== 'chime') return null;
     const ch = CHANNEL[kind];
     const prev = this.last.get(ch);
-    if (prev !== undefined && now - prev < MIN_GAP_MS[kind]) return null;
+    if (!opts.preview && prev !== undefined && now - prev < MIN_GAP_MS[kind]) return null;
     while (this.recent.length && now - this.recent[0] >= 1_000) this.recent.shift();
-    if (kind !== 'chime' && this.recent.length >= MAX_PER_SECOND) return null;
+    if (!opts.preview && ch !== 'music' && kind !== 'chime' && this.recent.length >= MAX_PER_SECOND) return null;
     const g = masterGain(this.settings.volume) * Math.min(1, Math.max(0, opts.gain ?? 1));
     if (g <= 0.0005) return null;
     this.last.set(ch, now);

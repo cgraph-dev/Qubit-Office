@@ -21,7 +21,7 @@ Start the [local app](../README.md#open-the-city), then choose a starting point.
 
 Choose **Map** in the header. The overview, minus, plus and tag icons control framing and labels. Click a building to see its rooms. Use **Back to city** or Escape to leave the room. Selecting the tower returns to the office.
 
-**Settings → Map settings** contains the finder, tracking and transport. Search for *City Hall* and press Enter to frame the civic district. Use **Follow** to track an available colleague. A working agent can leave the list when their break ends. If a location looks empty, check the project roster before assuming a session closed.
+Use the **magnifying glass** beside the map labels for search, tracking and transport. Search for *City Hall* and press Enter to frame the civic district. Use **Follow** to track an available colleague. A working agent can leave the list when their break ends. If a location looks empty, check the project roster before assuming a session closed.
 
 ![Theatre, City Hall, hotel and hospital around the central square](screenshots/city/downtown.png)
 
@@ -35,11 +35,17 @@ At **Farm**, look between the barn and the lane for the hens. At **Crystal Cave*
 
 ### Light, weather and sound
 
-Select **Automatic** under the day/night cycle to use the device clock. If you allow location access, the client requests weather from Open-Meteo using coordinates rounded to one decimal place. The visible app refreshes conditions about every 30 minutes. Use the manual weather selector if you prefer to keep location off. **Street music** has its own switch. The snowy ridge has local wind and snow effects even when downtown is clear.
+Select **Automatic** under the day/night cycle to use the device clock. If you allow location access, the client requests weather from Open-Meteo using coordinates rounded to one decimal place. The visible app refreshes conditions about every 30 minutes. The snowy ridge has local wind and snow effects even when downtown is clear.
 
 The header clock uses local time. At night, room activity and visits affect lighting. Window scenes reflect the surrounding terrain, time and weather through drawn scenery.
 
 <table><tr><td width="72%"><img src="screenshots/city/neon.png" alt="Cinema and television studio after dark"></td><td><img src="screenshots/city/phone.png" alt="Portrait phone with map controls beside the theatre district"></td></tr></table>
+
+## Light, weather and sound
+
+In **Settings**, choosing **Automatic** under Day/night cycle follows local time and requests local weather. Pick a weather button to override the forecast. **Clear skies** stops the forecast. Set weather back to **Automatic** to resume it.
+
+In **Sounds**, enable Office sounds and raise Volume. **Street music** plays a preview when enabled, then plays on the map and in the park. **Street** controls cars and doors independently. A hidden tab keeps only the request chime.
 
 ## What can change a real session?
 

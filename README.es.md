@@ -22,7 +22,7 @@ npm start
 
 Abre la [demostración](http://127.0.0.1:4747/?mock=1&city=demo) o el [espacio de trabajo](http://127.0.0.1:4747/). Las imágenes muestran sesiones simuladas.
 
-En **Mapa**, arrastra la vista y pulsa un edificio. Los iconos de cámara permiten ver el conjunto, cambiar el zoom y mostrar nombres. En **Configuración** puedes elegir el clima y la música. En los ajustes del mapa puedes buscar lugares o seguir a un compañero libre.
+En **Mapa**, arrastra la vista y pulsa un edificio. Los iconos de cámara permiten ver el conjunto, cambiar el zoom y mostrar nombres. En **Configuración** puedes elegir el clima y la música. Con la lupa del mapa puedes buscar lugares o seguir a un compañero libre.
 
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 

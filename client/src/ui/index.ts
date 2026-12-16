@@ -108,7 +108,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     store,
     world,
     root,
-    citySound: kind => sound.board.play(kind, { gain: 0.55 }),
+    citySound: kind => sound.board.play(kind, { gain: kind === 'tap' || kind === 'switch' ? 0.7 : 1 }),
     get prefs() {
       return prefs;
     },

@@ -6,7 +6,7 @@ import type { UiComponent, UiContext } from './context';
 
 export class SoundControl implements UiComponent {
   readonly board = new SoundBoard();
-  private previewAt = 0;
+  private previewAt = new Map<SoundKind, number>();
 
   constructor(private ctx: UiContext) {
     this.sync();
@@ -33,9 +33,9 @@ export class SoundControl implements UiComponent {
     this.sync();
     const now = performance.now();
     const ready = this.board.unlock();
-    if (now - this.previewAt < 250) return;
-    this.previewAt = now;
+    if (now - (this.previewAt.get(kind) ?? -Infinity) < 250) return;
+    this.previewAt.set(kind, now);
     // o primeiro "resume" do AudioContext é assíncrono
-    void ready.then(() => this.board.play(kind));
+    void ready.then(() => this.board.play(kind, { preview: true }));
   }
 }

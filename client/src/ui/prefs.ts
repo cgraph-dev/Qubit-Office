@@ -110,7 +110,12 @@ export function loadPrefs(storage: StorageLike | null): UiPrefs {
   if (!storage) return { ...DEFAULT_PREFS };
   try {
     const raw = storage.getItem(PREFS_KEY);
-    return sanitizePrefs(raw ? JSON.parse(raw) : null);
+    const stored = raw ? JSON.parse(raw) : null;
+    const prefs = sanitizePrefs(stored);
+    if (stored?.sounds?.music === undefined && storage.getItem('city.music') === '1') {
+      prefs.sounds = { ...prefs.sounds, music: true };
+    }
+    return prefs;
   } catch {
     return { ...DEFAULT_PREFS };
   }

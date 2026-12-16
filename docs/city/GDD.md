@@ -14,7 +14,7 @@ Leave a real project desk, see who is out in town, enter a building and return t
 
 ## City, room and desk navigation
 
-Choose **Map** from the header. The camera controls sit beside Overview. Search under **Settings → Map settings**, then click a venue to enter. Use Back to city or Escape to return. The office tower takes you back to your projects. Follow tracks eligible idle colleagues. Keep the same agent identity across these transitions.
+Choose **Map** from the header. The camera controls sit beside Overview. Use the magnifying glass beside Labels, then click a venue to enter. Use Back to city or Escape to return. The office tower takes you back to your projects. Follow tracks eligible idle colleagues. Keep the same agent identity across these transitions.
 
 ### Implementation references
 

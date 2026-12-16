@@ -37,12 +37,10 @@ try {
   await camera.first().click();
   await shot('overview');
   async function visit(query, steps) {
-    await settings.click();
     await page.locator('.town-settings').click();
     const search=page.locator('.town-finder input');
     await search.fill(query);
     await search.press('Enter');
-    await page.locator('.ui-settings').evaluate(el=>el.hidePopover());
     for(let i=0;i<steps;i++) await camera.nth(1).click();
     await page.waitForTimeout(450);
   }

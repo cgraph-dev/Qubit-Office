@@ -529,3 +529,19 @@ body .city-flare {
 @media (max-width:1040px) {
   .ui-local-clock { display:none }
 }
+
+.ui-root .ui-settings .ui-city-weather .ui-seg {
+  display:grid;
+  grid-auto-flow:row;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.ui-city-weather .ui-seg__opt { white-space:normal; overflow-wrap:anywhere; }
+.ui-city-weather small { font-size:12px; line-height:1.45; }
+
+.ui-root .ui-snd__chip[aria-pressed=true] {
+  color:#261329;
+  background:linear-gradient(#ffe197,#ffbc48);
+  border-color:#fff1b7;
+  font-weight:700;
+}
+.ui-root .ui-snd__chip[aria-pressed=false] { color:#eee2ff; background:#392e4a; }

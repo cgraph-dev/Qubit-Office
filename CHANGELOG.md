@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Clima em botões ao lado do ciclo de luz, busca na lupa do mapa e música independente do trânsito em Sons. As amostras de cada categoria não competem mais com o áudio ambiente.
+
 - Novo guia do Qubit City em quatro idiomas, com manuais separados, sete capturas da versão local e explicação dos oito percursos de validação.
 - Cidade: pomar de frutas, fogueira, cervos, lebres, neve com rajadas, teleférico panorâmico, águias, bandos de aves, galinhas animadas e moto redesenhada.
 - Cidade: câmera e nomes na barra principal, clima e música nas configurações e mapa sem barra secundária.

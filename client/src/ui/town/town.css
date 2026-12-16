@@ -1157,9 +1157,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 /* The top bar owns the camera. Keep the return strip in interiors only. */
 .ui-root > .town.overview[open] { grid-template-rows: minmax(0, 1fr) auto; }
 .ui-root > .town.overview > header,
-.ui-root:not(:has(> .town.overview[open])) :is(.ui-map-labels,.ui-map-options) { display:none !important; }
-.ui-settings .ui-city-weather { width:100%; min-width:0; color:inherit; background:#322449; padding:6px; border:1px solid #ac82b9; }
-.ui-settings .ui-map-options .town-settings { width:auto; padding:4px 10px; gap:8px; font-size:12px; }
+.ui-root:not(:has(> .town.overview[open])) :is(.ui-map-labels,.town-settings) { display:none !important; }
 @media (min-width: 760px) {
   .ui-root .ui-topbar__right .ui-btn-group:first-child .ui-icon-btn { display:inline-flex !important; }
 }

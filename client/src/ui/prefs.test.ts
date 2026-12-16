@@ -86,7 +86,7 @@ describe('preferências', () => {
     expect(DEFAULT_PREFS.sound).toBe(false);
     const p = sanitizePrefs({ sound: true, sounds: { volume: 3, keys: false, elevator: 'sim' } });
     expect(p.sound).toBe(true);
-    expect(p.sounds).toEqual({ volume: 1, alerts: true, keys: false, elevator: true, social: true, street: false });
+    expect(p.sounds).toEqual({ volume: 1, alerts: true, keys: false, elevator: true, social: true, street: false, music: false });
     expect(sanitizePrefs({ sounds: { volume: -1 } }).sounds.volume).toBe(0);
     expect(sanitizePrefs({ sounds: 'alto' }).sounds).toEqual(DEFAULT_PREFS.sounds);
   });
@@ -157,4 +157,13 @@ describe('preferência quotaAlerts (aviso de limite de uso)', () => {
     expect(JSON.parse(st.data.get(PREFS_KEY) as string).quotaAlerts).toBe(false);
     expect(loadPrefs(st).quotaAlerts).toBe(false);
   });
+});
+
+it('keeps the previous music choice until the mixer saves an explicit setting', () => {
+  const storage = memoryStorage({ 'city.music': '1' });
+  const prefs = loadPrefs(storage);
+  expect(prefs.sounds.music).toBe(true);
+  expect(prefs.sounds.street).toBe(false);
+  savePrefs(storage, { ...prefs, sounds: { ...prefs.sounds, music: false } });
+  expect(loadPrefs(storage).sounds.music).toBe(false);
 });

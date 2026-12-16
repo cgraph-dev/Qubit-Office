@@ -1,3 +1,4 @@
+import { choose } from '../../world/climate';
 import { expect, it, vi } from 'vitest';
 import { conditions, intervalMs, liveClimate, weatherForCycle } from './liveClimate';
 
@@ -19,7 +20,7 @@ it('maps precipitation and visibility to the city effects', () => {
 
 it('limits requests to half-hour intervals and never sends full coordinates', async () => {
   vi.useFakeTimers();
-  const select = Object.assign(new EventTarget(), { value: 'live', options: [] });
+  let selected = '';
   const doc = Object.assign(new EventTarget(), {
     hidden: false,
     createElement: () => ({ style: {}, append() {}, setAttribute() {} }),
@@ -38,23 +39,23 @@ it('limits requests to half-hour intervals and never sends full coordinates', as
   vi.stubGlobal('fetch', fetch);
   try {
     const live = liveClimate(
-      select as unknown as HTMLSelectElement,
+      value => { selected = value; },
       doc.createElement() as unknown as HTMLElement,
     );
+    weatherForCycle('auto');
     await vi.advanceTimersByTimeAsync(intervalMs - 1);
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0][0]).toContain('latitude=44.4&longitude=26.1&');
     expect(live.value()).toBe('snow');
     await vi.advanceTimersByTimeAsync(1);
     expect(fetch).toHaveBeenCalledTimes(2);
-    select.value = 'rain';
-    select.dispatchEvent(new Event('change'));
+    choose('rain');
     await vi.advanceTimersByTimeAsync(intervalMs);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(live.value()).toBe('rain');
     weatherForCycle('auto');
     await vi.advanceTimersByTimeAsync(1);
-    expect(select.value).toBe('live');
+    expect(selected).toBe('live');
     expect(live.value()).toBe('snow');
     live.dispose();
     // Closing Map cannot stop the windows from receiving new forecasts.

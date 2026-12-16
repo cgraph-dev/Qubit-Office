@@ -22,7 +22,7 @@ npm start
 
 Open the [city demo](http://127.0.0.1:4747/?mock=1&city=demo) or the [live workspace](http://127.0.0.1:4747/). The images here use simulated sessions.
 
-Choose **Map**, drag across the streets and click a building. The camera buttons control overview, zoom and labels. Under **Settings**, choose weather and street music. **Map settings** lets you find a place or follow an idle colleague.
+Choose **Map**, drag across the streets and click a building. The camera buttons control overview, zoom and labels. Under **Settings**, choose weather and street music. The magnifying glass beside Labels lets you find a place or follow an idle colleague.
 
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 

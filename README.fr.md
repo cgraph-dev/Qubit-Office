@@ -22,7 +22,7 @@ npm start
 
 Ouvrez la [démo](http://127.0.0.1:4747/?mock=1&city=demo) ou votre [espace de travail](http://127.0.0.1:4747/). Les images montrent des sessions simulées.
 
-Dans **Carte**, faites glisser la vue et cliquez sur un bâtiment. Les icônes de caméra règlent la vue générale, le zoom et les noms. Les paramètres proposent la météo et la musique. Dans les réglages de la carte, cherchez un lieu ou suivez un collègue disponible.
+Dans **Carte**, faites glisser la vue et cliquez sur un bâtiment. Les icônes de caméra règlent la vue générale, le zoom et les noms. Les paramètres proposent la météo et la musique. Avec la loupe de la carte, cherchez un lieu ou suivez un collègue disponible.
 
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 

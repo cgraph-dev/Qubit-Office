@@ -45,11 +45,11 @@ export class SoundBoard {
   }
 
   /** Toca `kind` se a preferência e os limites deixarem. Devolve se tocou. */
-  play(kind: SoundKind, opts: { gain?: number; pan?: number; count?: number } = {}): boolean {
+  play(kind: SoundKind, opts: { preview?: boolean; gain?: number; pan?: number; count?: number } = {}): boolean {
     const ac = this.ac;
     if (!ac || !this.out || ac.state !== 'running') return false;
     const hidden = typeof document !== 'undefined' && document.hidden;
-    const gain = this.scheduler.decide(kind, performance.now(), { hidden, gain: opts.gain });
+    const gain = this.scheduler.decide(kind, performance.now(), { hidden, gain: opts.gain, preview: opts.preview });
     if (gain === null) return false;
     try {
       playVoice(ac, this.out, kind, ac.currentTime + 0.01, { gain, pan: opts.pan, count: opts.count, rng: Math.random, noise: this.noise });

@@ -22,7 +22,7 @@ npm start
 
 Abra a [demonstração](http://127.0.0.1:4747/?mock=1&city=demo) ou o [ambiente real](http://127.0.0.1:4747/). As imagens usam sessões simuladas.
 
-Em **Mapa**, arraste a vista e clique em um prédio. Use os ícones da câmera para ver a cidade inteira, ajustar o zoom ou mostrar nomes. Em **Configurações**, escolha o clima e a música da rua. Nas configurações do mapa, procure um lugar ou siga um colega livre.
+Em **Mapa**, arraste a vista e clique em um prédio. Use os ícones da câmera para ver a cidade inteira, ajustar o zoom ou mostrar nomes. Em **Configurações**, escolha o clima e a música da rua. Na lupa do mapa, procure um lugar ou siga um colega livre.
 
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 

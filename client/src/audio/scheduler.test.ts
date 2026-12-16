@@ -116,3 +116,23 @@ it('respects muted categories, hidden tabs and shared weather cooldowns', () => 
   expect(enabled.decide('breeze', 1100)).toBeNull();
   expect(enabled.decide('breeze', 1600)).toBeGreaterThan(0);
 });
+
+it('separates music from traffic while respecting mute, volume and background tabs', () => {
+  const music = on({ music: true, street: false });
+  expect(music.decide('car', 0)).toBeNull();
+  expect(music.decide('cityDawn', 0)).toBeGreaterThan(0);
+  expect(music.decide('parkTheme', 2000, { hidden: true })).toBeNull();
+  expect(on({ music: false, street: true }).decide('cityDusk', 0)).toBeNull();
+  expect(on({ music: true, volume: 0 }).decide('parkTheme', 0)).toBeNull();
+  music.configure(false, { ...DEFAULT_SOUND_SETTINGS, music: true });
+  expect(music.decide('cityDawn', 5000)).toBeNull();
+});
+
+it('lets a deliberate preview through a busy channel without bypassing mute', () => {
+  const s = on();
+  expect(s.decide('keys', 0)).toBeGreaterThan(0);
+  expect(s.decide('keys', 1)).toBeNull();
+  expect(s.decide('keys', 1, { preview: true })).toBeGreaterThan(0);
+  expect(s.decide('keys', 2, { preview: true, hidden: true })).toBeNull();
+  expect(s.decide('car', 3, { preview: true })).toBeNull();
+});

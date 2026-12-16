@@ -10,6 +10,7 @@ const CATEGORY_UI: Readonly<Record<SoundCategory, { label: string; hint: string;
   keys: { label: tr('Teclado'), hint: tr('Digitação baixinha de quem trabalha nas salas à vista.'), sample: 'keys' },
   elevator: { label: tr('Elevador'), hint: tr('"Ding" quando alguém chega ou vai embora.'), sample: 'elevator' },
   social: { label: tr('Rodas'), hint: tr('Pingue-pongue e fliperama no lounge.'), sample: 'pingpong' },
+  music: { label: tr('Música da rua'), hint: tr('Música no mapa e no parque. Independente dos carros e das portas.'), sample: 'cityDawn' },
   street: { label: tr('Rua'), hint: tr('Carros passando e a porta do carro batendo.'), sample: 'car' },
 };
 

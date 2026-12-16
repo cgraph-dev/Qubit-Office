@@ -56,7 +56,8 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
     p.connect(dest);
     out = p;
   }
-  const g = o.gain;
+  // Keep the notification mix stable and lift quieter environmental voices.
+  const g = o.gain * (kind === 'chime' || kind === 'pop' ? 1 : 1.65);
   switch (kind) {
     case 'parkTheme': {
       const bar=bars.get(ac) ?? 0;
@@ -68,7 +69,7 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
     case 'cityDusk': {
       // Short phrases on the existing mixer. No looping sources survive a scene change.
       const phrase = kind === 'cityDawn' ? [293.66, 440, 554.37, 659.25] : [246.94, 369.99, 493.88, 440];
-      phrase.forEach((hz,i) => tone(ac, out, 'sine', hz, t + i * .24, .047*g, .04, .65));
+      phrase.forEach((hz,i) => tone(ac, out, 'sine', hz, t + i * .24, .075*g, .025, .95));
       return;
     }
     case 'tap':
@@ -178,7 +179,7 @@ function keys(ac: AudioContext, out: AudioNode, t: number, o: VoiceOpts): void {
     bp.frequency.value = 1900 + o.rng() * 1500;
     bp.Q.value = 1.4;
     const g = ac.createGain();
-    env(g, at, 0.08 * o.gain * (0.6 + o.rng() * 0.4), 0.0015, 0.022 + o.rng() * 0.012);
+    env(g, at, 0.14 * o.gain * (0.6 + o.rng() * 0.4), 0.0015, 0.022 + o.rng() * 0.012);
     src.connect(bp).connect(g).connect(out);
     src.start(at, o.rng() * 0.02, 0.04);
     at += 0.06 + o.rng() * 0.08 + (o.rng() < 0.15 ? 0.12 : 0);

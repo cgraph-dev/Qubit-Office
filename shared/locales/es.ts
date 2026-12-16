@@ -11,7 +11,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Arquibancada": "Gradas",
   "Forno de pizza": "Horno de pizza",
   "Alameda das lanternas": "Paseo de faroles",
-  "Local · posição aproximada · Open-Meteo": "Local · ubicación aproximada · Open-Meteo",
+  "Música no mapa e no parque. Independente dos carros e das portas.": "Música en el mapa y en el parque. Independiente de los coches y las puertas.",
   "Consultando clima local…": "Consultando el tiempo…",
   "Neblina": "Niebla",
   "Nublado": "Nublado",
