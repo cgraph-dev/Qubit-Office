@@ -1083,6 +1083,24 @@ export class Renderer {
     const y = Math.round(ch.y + ch.offY);
     if (ch.pose === 'walk' || ch.pose === 'run') this.motion = true;
     ctx.globalAlpha = ch.alpha;
+    if (ch.pose === 'type' && ch.atSpot && this.sim.spots.get(ch.atSpot)?.group === 'visit:pavilion') {
+      const still = reducedMotion();
+      if (!still) this.motion = true;
+      for (let i = 0; i < 3; i++) {
+        const phase = ((still ? 0 : now / 1650) + i / 3) % 1;
+        const u = x + Math.round((i % 2 ? -1 : 1) * (12 + phase * 12));
+        const v = y - Math.round(21 + phase * 20);
+        ctx.globalAlpha = ch.alpha * Math.min(1, (1 - phase) * 4);
+        ctx.fillStyle = '#362342';
+        ctx.fillRect(u - 1, v - 1, 6, 5);
+        ctx.fillRect(u + 2, v - 7, 3, 8);
+        ctx.fillStyle = i === 1 ? '#a2ffff' : '#ffda66';
+        ctx.fillRect(u, v, 4, 3);
+        ctx.fillRect(u + 3, v - 6, 1, 6);
+        ctx.fillRect(u + 4, v - 6, 3, 2);
+      }
+      ctx.globalAlpha = ch.alpha;
+    }
     // anéis no chão (seleção, hover, alerta)
     if (ch.mode === 'wait') this.drawAlertRing(x, y, now);
     if (sel.agent === ch.id) this.drawRing(x, y, '#7fe3ff', now, true);

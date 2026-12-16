@@ -114,7 +114,7 @@ export function venueCommons(site: VenueStyle, areas: readonly import('./types')
   if (!plan) return areas.slice();
   return areas.map((area) => {
     if (area.kind === 'room' || area.kind === 'corridor') return area;
-    const room = departmentRoom(area, plan[wing[area.kind]]);
+    const room = departmentRoom(area, plan[wing[area.kind]], site.place as keyof typeof exhibits);
     landscape(room, site.place as keyof typeof exhibits);
     return room;
   });

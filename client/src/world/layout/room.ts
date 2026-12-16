@@ -127,7 +127,7 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   const section = destination && (room.id === 'venue/' + destination + '/public-wing'
     ? annex[destination] : room.id === 'venue/' + destination + '/civic-wing' ? civicWing[destination] : undefined);
   if (destination && section) {
-    const wing = departmentRoom(area, section);
+    const wing = departmentRoom(area, section, destination);
     wing.side = side;
     landscape(wing, destination);
     return wing;

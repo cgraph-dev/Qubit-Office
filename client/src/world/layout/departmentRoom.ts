@@ -1,3 +1,5 @@
+import type { Place } from './grounds';
+import { paths } from './venuePalette';
 import { AreaBuilder } from './builder';
 import type { AreaLayout } from './types';
 import type { FloorKind, WallPattern } from '../../art/api';
@@ -19,7 +21,7 @@ function styleFor(d: Department) {
   if (['bunks', 'supply', 'brief', 'guard', 'tools', 'sport'].includes(d)) return styles.field;
   if (['bar', 'booth', 'vanity', 'stage', 'sound', 'screen', 'velvet', 'play'].includes(d))
     return styles.velvet;
-  if (['camp', 'garden', 'produce', 'water', 'surf', 'boats'].includes(d)) return styles.garden;
+  if (['orchard', 'picnic', 'aviary', 'pasture', 'rescue', 'pavilion', 'lanterns', 'camp', 'garden', 'produce', 'water', 'surf', 'boats'].includes(d)) return styles.garden;
   if (['clinic', 'beds'].includes(d)) return styles.clinic;
   if (['vault', 'gems', 'shrine'].includes(d)) return styles.stone;
   if (['gallery', 'office', 'archive', 'tickets'].includes(d)) return styles.civic;
@@ -28,12 +30,15 @@ function styleFor(d: Department) {
 
 // Inherit only the shell, door openings and elevator coordinates. All objects
 // below belong to the same grid that the Office path finder and renderer use.
-export function departmentRoom(shell: AreaLayout, d: Department): AreaLayout {
+export function departmentRoom(shell: AreaLayout, d: Department, place: Place): AreaLayout {
   const b = new AreaBuilder(shell.id, shell.kind, shell.rect);
-  const [floor, pattern, trim, base] = styleFor(d);
+  // Carry the entrance materials into every public room, preserving
+  // specialist surfaces such as glass, clinic tiles and timber walls.
+  const [floor, pattern, departmentTrim, base] = styleFor(d);
+  const [, stone, trim] = paths[place];
   const lobby = shell.kind === 'reception';
   b.floor(floor, 0, 0, 16, 12, 101 + d.length);
-  b.area.floorTint = trim;
+  b.area.floorTint = lobby ? stone : departmentTrim;
   b.area.title = names[d]();
   b.area.walls = shell.walls.map((w) => ({ ...w, style: { ...w.style, pattern, base, trim } }));
   b.area.walkable = shell.walkable.slice();
@@ -67,7 +72,7 @@ export function departmentRoom(shell: AreaLayout, d: Department): AreaLayout {
     b.spot('talk', x + 1, y, 'left', { group: 'talk:' + shell.id });
   }
   if (lobby) {
-    b.rug(4, 4, 3, 7, trim, 53);
+    b.rug(4, 4, 3, 7, stone, 53);
     fixture(8, 3);
     pair(9, 6);
     b.furn('water_cooler', 1, 5);
@@ -86,6 +91,27 @@ export function departmentRoom(shell: AreaLayout, d: Department): AreaLayout {
       plant(2, 8);
     }
     plant(14, 9);
+  } else if (d === 'pavilion') {
+    fixture(5, 3);
+    // One keyboard, one musician. Leave the central approach open.
+    b.seat('cafe_seat', 'cafe_chair', 7, 6, 'up', 'up', { group: 'visit:pavilion', dx: 8 });
+    for (const x of [2, 13]) {
+      plant(x, 4);
+      b.furn('floor_lamp', x, 7);
+      b.seat('nook', 'armchair', x, 9, 'up', 'up');
+    }
+    pair(10, 8);
+  } else if (['picnic', 'orchard', 'aviary', 'pasture', 'rescue', 'lanterns', 'bleachers', 'kiln'].includes(d)) {
+    fixture(1, 3);
+    const companion: Partial<Record<Department, Department>> = {
+      picnic: 'orchard', orchard: 'produce', aviary: 'garden', pasture: 'orchard',
+      rescue: 'surf', lanterns: 'garden', bleachers: 'sport', kiln: 'dining',
+    };
+    fixture(9, 3, companion[d]);
+    chairs(2, 6, 2, 'cafe_seat');
+    for (const x of [10, 12]) b.seat('nook', 'armchair', x, 6, 'up', 'up');
+    pair(7, 8);
+    for (const x of [1, 14]) plant(x, 9);
   } else if (d === 'flight') {
     fixture(1, 3);
     chairs(2, 7, 3);

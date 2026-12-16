@@ -71,6 +71,124 @@ export function departmentArt(d: Department): FurnitureSprites {
   }
   r(2, 47, 92, 11, '#1c172a45');
   switch (d) {
+    case 'pavilion':
+      box(5, 48, 86, 10, oak);
+      for (const x of [11, 23, 69, 81]) {
+        box(x, 21, 5, 30, oak);
+        r(x + 1, 25, 1, 23, gold);
+      }
+      for (const x of [17, 74]) {
+        box(x, 28, 6, 10, red);
+        r(x + 2, 29, 2, 7, gold);
+        r(x + 2, 38, 1, 4, red);
+      }
+      for (let y = 0; y < 19; y++) {
+        const half = 6 + Math.floor(y * 1.8 + y * y / 40);
+        r(48 - half, y + 5, half * 2, 1, ink);
+        r(50 - half, y + 5, half - 2, 1, '#1e8984');
+        r(48, y + 5, half - 2, 1, '#14526b');
+        for (const k of [-.56, 0, .56]) r(47 + Math.round(half * k), y + 5, 2, 1, gold);
+      }
+      box(42, 0, 12, 6, gold);
+      box(1, 23, 94, 5, oak);
+      r(3, 24, 90, 1, gold);
+      box(31, 31, 34, 24, '#4d2840');
+      box(34, 32, 28, 10, oak);
+      r(43, 33, 10, 7, white);
+      r(48, 33, 1, 7, khaki);
+      for (let i = 0; i < 14; i++) {
+        r(34 + i * 2, 43, 2, 5, white);
+        if (![2, 6].includes(i % 7)) r(35 + i * 2, 43, 1, 3, ink);
+      }
+      r(44, 52, 8, 2, gold);
+      break;
+    case 'picnic':
+      for (const x of [7, 77]) box(x, 25, 10, 32, oak);
+      box(2, 44, 92, 7, oak);
+      box(4, 17, 88, 23, oak);
+      for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++)
+        r(17 + 6 * i, 18 + j * 7, 6, 7, (i + j) % 2 ? white : red);
+      box(32, 10, 22, 16, gold);
+      box(38, 6, 10, 6, oak);
+      for (const x of [22, 58, 68]) box(x, 17, 6, 11, '#7db285');
+      break;
+    case 'orchard':
+    case 'pasture':
+    case 'aviary':
+      for (const x of [2, 34, 66]) {
+        box(x + 11, 17, 7, 33, oak);
+        for (let i = 0; i < 12; i++) {
+          const u = x + 10 + Math.round(9 * Math.sin(i * 2.4));
+          const v = 12 + Math.round(11 * Math.cos(i * 2.4));
+          r(u, v, 10, 10, '#275345');
+          r(u + 1, v, 8, 6, i % 2 ? '#579752' : '#91bc4b');
+          if (d === 'orchard') r(u + 2, v + 3, 3, 4, i % 3 ? red : gold);
+        }
+      }
+      if (d === 'pasture') for (const x of [12, 50]) {
+        for (const u of [3, 21]) box(x + u, 39, 5, 15, khaki);
+        box(x, 26, 29, 18, white);
+        r(x + 4, 27, 9, 8, ink);
+        box(x + 17, 21, 16, 16, white);
+        r(x + 20, 25, 2, 3, ink);
+        r(x + 28, 25, 2, 3, ink);
+        r(x + 20, 31, 10, 4, pink);
+      }
+      box(0, 47, 96, 6, oak);
+      for (const x of [3, 45, 87]) box(x, 41, 5, 17, oak);
+      if (d === 'aviary') for (const x of [13, 33, 54, 74]) {
+        const plumage = x % 2 ? blue : red;
+        box(x, 29, 12, 18, plumage);
+        r(x + 2, 37, 6, 12, '#65c783');
+        r(x + 7, 32, 3, 3, white);
+        r(x + 8, 32, 2, 2, ink);
+        r(x + 11, 35, 4, 4, gold);
+      }
+      break;
+    case 'rescue':
+      for (const x of [21, 69]) box(x, 29, 6, 29, oak);
+      box(12, 10, 72, 30, white);
+      box(7, 6, 82, 8, red);
+      box(8, 38, 80, 5, red);
+      for (const x of [17, 58]) box(x, 16, 21, 18, blue);
+      r(45, 18, 6, 14, red);
+      r(41, 22, 14, 6, red);
+      for (let x = 0; x < 3; x++) box(34 - x * 2, 43 + 5 * x, 28 + x * 4, 5, oak);
+      break;
+    case 'lanterns':
+      for (const x of [6, 72]) {
+        box(x + 7, 9, 5, 44, oak);
+        box(x, 50, 19, 7, silver);
+        box(x, 6, 19, 22, red);
+        box(x - 3, 4, 25, 5, ink);
+        r(x + 5, 11, 9, 13, gold);
+      }
+      for (let i = 0; i < 9; i++) {
+        const y = Math.round(4 + 8 * Math.sin(i * Math.PI / 8));
+        box(21 + i * 6, y, 6, 9, i % 2 ? red : gold);
+      }
+      break;
+    case 'bleachers':
+      for (let j = 0; j < 3; j++) {
+        box(2, 13 + j * 17, 92, 10, silver);
+        for (let i = 0; i < 6; i++) box(5 + i * 15, 5 + j * 17, 11, 13, i < 3 ? blue : red);
+      }
+      break;
+    case 'kiln':
+      box(36, 0, 24, 18, oak);
+      for (let j = 0; j < 5; j++) {
+        const x = 22 - j * 4;
+        box(x, 9 + j * 8, 96 - 2 * x, 10, '#bc5945');
+        for (let i = x + 8; i < 94 - x; i += 13) r(i, 10 + j * 8, 1, 8, ink);
+      }
+      box(23, 26, 50, 23, ink);
+      for (let i = 0; i < 7; i++) {
+        const h = 8 + (i * 7) % 10;
+        r(27 + i * 6, 47 - h, 5, h, '#ff782f');
+        r(28 + i * 6, 52 - h, 3, h - 5, gold);
+      }
+      box(0, 48, 96, 9, silver);
+      break;
     case 'gate':
     case 'platform':
       box(1, 1, 94, 44, blue);

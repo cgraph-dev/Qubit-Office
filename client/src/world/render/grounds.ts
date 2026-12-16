@@ -111,12 +111,30 @@ export function paintGround(c: C, a: AreaLayout) {
   lane((door.x - a.rect.x) * TILE, northEntry ? -4 : h - 42, door.w * TILE, northEntry ? 152 : 46);
   if (!a.feature) {
     // Patios follow the same footprints as the fixtures in the collision grid.
-    const planks = t === 'pier' || t === 'sand' || t === 'grass';
+    const planks = t === 'pier' || t === 'sand';
     for (const pad of a.blocked ?? []) {
       const x = (pad.x - a.rect.x) * TILE,
         y = (pad.y - a.rect.y) * TILE;
       const width = pad.w * TILE,
         height = pad.h * TILE + 26;
+      if (t === 'grass') {
+        // Keep green space continuous around the actual reservable fixtures.
+        const { oval } = brush(c);
+        oval(x + width / 2, y + 38, width / 2 + 5, 28, '#476a4245');
+        for (const edge of [x + 4, x + width - 18]) {
+          for (let j = 0; j < 5; j++) {
+            const u = edge + j * 3, v = y + 3 + j % 3;
+            oval(u, v, 4, 3, '#365933');
+            oval(u, v - 2, 3, 2, '#559745');
+            r(u, v - 4, 2, 2, j % 2 ? cream : '#fa8798');
+          }
+        }
+        for (let v = y + height; v < 132; v += 9) {
+          oval(x + width / 2 + (v % 2 ? 3 : -3), v, 9, 5, '#666a42');
+          oval(x + width / 2 + (v % 2 ? 3 : -3), v - 1, 8, 4, '#dfc18d');
+        }
+        continue;
+      }
       box(x - 4, y - 5, width + 8, height + 6, planks ? '#b87e53' : '#758199');
       for (let v = y; v < y + height - 4; v += 8) {
         r(x - 1, v, width + 2, 1, '#fff2b875');

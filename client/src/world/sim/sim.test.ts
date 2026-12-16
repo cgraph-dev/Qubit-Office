@@ -1358,6 +1358,22 @@ describe('street to venue and back', () => {
     expect(sim.spots.reservedBy(guest.id)).toEqual([]);
   });
 
+  it('plays the park keyboard autonomously and releases it on recall', () => {
+    const site = { place: 'park', label: 'Park', workplace: false };
+    const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit: true, venue: true, site, cars: false });
+    const clock = { now: T0 };
+    const guest = agent('pianist', '/team', 'idle');
+    const base = snap([room('/team', 0)], [guest]);
+    sim.applySnapshot(venueSnapshot(base, 'park', 'Park', [guest], new Map()), clock.now);
+    const player = sim.chars.get(guest.id)!;
+    const playing = () => player.pose === 'type' && sim.spots.get(player.atSpot)?.group === 'visit:pavilion';
+    run(sim, clock, 3600, playing);
+    expect(playing()).toBe(true);
+    expect(player.seated).toBe(true);
+    sim.applySnapshot(venueSnapshot(base, 'park', 'Park', [], new Map()), clock.now);
+    expect(sim.spots.reservedBy(guest.id)).toEqual([]);
+  });
+
   it('walks to an airport department without a click and gives up both seats on recall', () => {
     const site = { place: 'airport', label: 'Airport', workplace: true };
     const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit: true, venue: true, site, cars: false });

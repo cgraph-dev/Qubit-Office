@@ -1876,6 +1876,13 @@ export class Sim {
     steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
     const ms = between(ch.rng, 8000, 18000);
     switch (seat.group?.split(':')[1]) {
+      case 'pavilion':
+        steps.push({ t: 'act', pose: 'type', ms: ms * 0.6 }, { t: 'act', pose: 'wait', ms: 450 },
+          { t: 'act', pose: 'type', ms: ms * 0.4 }); break;
+      case 'bleachers': steps.push({ t: 'act', pose: 'cheer', ms }); break;
+      case 'pasture': case 'aviary': case 'orchard': case 'lanterns':
+        steps.push({ t: 'act', pose: 'read', held: 'phone', ms }); break;
+      case 'picnic': case 'kiln': steps.push({ t: 'act', pose: 'drink', held: 'coffee', ms }); break;
       case 'pingpong': steps.push({ t: 'act', pose: 'play', ms }); break;
       case 'court': case 'football':
         steps.push({ t: 'act', pose: 'stretch', ms: ms / 4 }, { t: 'act', pose: 'cheer', ms: ms * 3 / 4 }); break;

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: chuva visível, dicas e destinos por distrito, abertura com horizonte animado e nove ambientes novos, incluindo um pavilhão onde os agentes tocam piano.
 - Cidade: os 48 locais ganharam novas alas públicas no lugar do deque vazio. A caverna tem cristais, lago e acampamento. A masmorra tem portão, tesouro e santuário. O escritório original conserva o deque.
 - Cidade: o impacto de Mapa fica centralizado no botão, inclusive em telas pequenas.
 - Cidade: os caminhos de cada local agora acompanham o ambiente. Agentes ao ar livre deixam de procurar janelas, interruptores e quadros inexistentes.
