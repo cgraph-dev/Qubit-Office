@@ -474,12 +474,20 @@ export class Lighting {
           const mode = scene.deskScreen(f, vis);
           if (mode === 'off') continue;
           // quem trabalha à noite fica com o rosto iluminado pela tela
-          ctx.globalAlpha = (mode === 'idle' ? 0.2 : 0.35) * k;
+          const live = mode !== 'idle';
+          const pulse = live && !this.reduced ? Math.sin(now * 0.003 + f.seed) * 0.04 : 0;
+          if (live) {
+            ctx.globalAlpha = (0.16 + pulse) * k;
+            ctx.drawImage(cool, Math.round(f.ax - 34), Math.round(f.ay - 16), 68, 28);
+          }
+          ctx.globalAlpha = (live ? 0.38 + pulse : 0.16) * k;
           ctx.drawImage(cool, Math.round(f.ax - 24), Math.round(f.ay - 34));
         } else if (f.kind === 'floor_lamp' && n > 0.2 && (!room || room.illuminated)) {
           // bulbo aceso (o halo no chão está no mapa de luz)
           const g = this.lampHead(f);
-          ctx.globalAlpha = 0.5 * n;
+          ctx.globalAlpha = 0.21 * n;
+          ctx.drawImage(warm, Math.round(f.ax - 34), Math.round(f.ay - 12), 68, 26);
+          ctx.globalAlpha = 0.55 * n;
           ctx.drawImage(warm, Math.round(g.x - 16), Math.round(g.y - 16), 32, 32);
         } else if (f.kind === 'vending_machine' || f.kind === 'arcade') {
           ctx.globalAlpha = 0.25 * k;

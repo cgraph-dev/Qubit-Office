@@ -47,7 +47,7 @@ export function roomFinish(c: C, area: AreaLayout) {
 }
 
 // Small ambient loops stay below people, speech, and foreground furniture.
-export function roomAir(c: C, a: AreaLayout, t: number) {
+export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
   if (a.kind === 'corridor') return;
   const w = a.rect.w * TILE,
     h = a.rect.h * TILE;
@@ -57,7 +57,30 @@ export function roomAir(c: C, a: AreaLayout, t: number) {
   const shore = a.ground === 'sand' || a.ground === 'pier' || a.ground === 'pool';
   c.save();
   c.translate(a.rect.x * TILE, a.rect.y * TILE);
-  for (let i = 0; i < 5; i++) {
+  // Project the actual window panes onto the floor before drawing furniture.
+  if (!a.ground && daylight > 0) {
+    for (const item of a.wallItems) {
+      if (item.kind !== 'window' || item.on === 'south') continue;
+      const x = item.cx - a.rect.x * TILE;
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, w, h);
+      c.clip();
+      c.translate(x, 12);
+      c.transform(1, 0, x < w / 2 ? 0.34 : -0.34, 1, 0, 0);
+      c.globalAlpha = daylight * (0.25 + 0.035 * Math.sin(t * 0.7 + phase));
+      const light = c.createLinearGradient(0, 0, 0, 82);
+      light.addColorStop(0, '#fff3bb');
+      light.addColorStop(1, '#fff3bb00');
+      c.fillStyle = light;
+      for (const pane of [-18, 1]) {
+        c.fillRect(pane, 0, 17, 26);
+        c.fillRect(pane, 29, 17, 53);
+      }
+      c.restore();
+    }
+  }
+  for (let i = 0; i < (a.ground ? 5 : 2); i++) {
     const angle = t * 0.84 + i * 3.1 + phase;
     const x = Math.round(20 + ((i * 47 + phase) % (w - 40)) + Math.sin(angle) * 9);
     const y = Math.round(h * 0.72 + Math.cos(angle * 0.73) * 12 + (i % 3) * 8);
@@ -151,38 +174,18 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     }
     return;
   }
-  if (kind === 'desk') {
+  if (kind === 'desk' && f.seed % 3 === 0) {
     const left = x + width - 7,
       top = f.ay - 11;
     c.fillStyle = ink;
     c.fillRect(left, top, 5, 5);
     c.fillStyle = f.seed % 2 ? '#79ddd7' : brass;
     c.fillRect(left + 1, top + 1, 3, 3);
+    c.fillRect(left + 5, top + 1, 2, 3);
+    c.fillStyle = ink;
+    c.fillRect(left + 5, top + 2, 1, 1);
     c.fillStyle = '#fffbea9e';
     c.fillRect(left + 2 + Math.round(Math.sin(tick * 4)), top - 2 - (Math.floor(tick * 3) % 4), 1, 2);
-  } else if (kind === 'bookshelf' || kind === 'filing_cabinet' || kind === 'binder_shelf') {
-    const left = x + 3;
-    c.fillStyle = ink;
-    c.fillRect(left, y - 5, 8, 6);
-    c.fillStyle = '#bf7052';
-    c.fillRect(left + 1, y - 4, 6, 4);
-    c.fillStyle = '#f7cd83';
-    c.fillRect(left, y - 5, 8, 1);
-    for (let i = -1; i <= 1; i++) {
-      const dx = left + 3 + i * 3 + Math.round(Math.sin(tick * 2 + i));
-      c.fillStyle = '#2c604c';
-      c.fillRect(dx, y - 8, 3, 3);
-      c.fillStyle = '#93c75c';
-      c.fillRect(dx, y - 9 + (i ? 1 : 0), 2, 2);
-    }
-    if (kind === 'bookshelf') {
-      for (let i = 0; i < 3; i++) {
-        c.fillStyle = ['#7b4151', '#508790', brass][i];
-        c.fillRect(left + 13 + i, y - 2 * i - 2, 10, 2);
-        c.fillStyle = ivory;
-        c.fillRect(left + 14 + i, y - 2 * i - 1, 7, 1);
-      }
-    }
   } else if (kind === 'water_cooler') {
     c.fillStyle = '#c7f7ff';
     for (let i = 0; i < 2; i++)

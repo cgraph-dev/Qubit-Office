@@ -25,8 +25,7 @@ export interface RoomInput {
   seed: number;
 }
 
-const PLANTS_TALL = ['palm', 'ficus', 'monstera', 'bonsai'] as const;
-const PLANTS_SMALL = ['fern', 'succulent', 'flower'] as const;
+const PLANTS_TALL = ['ficus', 'bonsai'] as const;
 const POSTERS = ['code', 'coffee', 'rocket', 'cat', 'bug', 'ship_it'] as const;
 const BEANBAGS = ['red', 'blue', 'yellow', 'green'] as const;
 
@@ -196,7 +195,6 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
     furn('cafe_table', 11, 7, undefined, { order: 0.46 });
     seat('stool', 'stool', 10, 7, 'right', undefined, { order: 0.67 });
     seat('stool', 'stool', 12, 7, 'left', undefined, { order: 0.68 });
-    furn('plant_small', 12, 5, pick(PLANTS_SMALL), { order: 0.47 });
   } else {
     // recanto com poltronas e puffs em volta de uma mesa de centro (sem mesa de reunião)
     rug(9.6, 3.7, 4.8, 4.6, shade(theme.carpet2, 0.25), room.seed + 2);
@@ -215,24 +213,19 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   spot('shelf', shelfX, 3, 'up', { dx: 8, dy: -2 });
   furn('plant_tall', 14, 2, tall, { order: 0.2 });
   if (north) spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
-  else furn('plant_small', 1, 2, pick(PLANTS_SMALL), { order: 0.22 });
   const column = Math.floor(rng() * 3);
   if (theme.installations) {
     furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
-    furn('plant_small', 14, 6, 'flower', { order: 0.32 });
-    furn('plant_tall', 14, 8, tall, { order: 0.34 });
   } else if (column === 0) {
     furn('binder_shelf', 14, 4, undefined, { order: 0.3 });
     furn('printer', 14, 6, undefined, { order: 0.32 });
     furn('floor_lamp', 14, 8, undefined, { order: 0.34 });
   } else if (column === 1) {
     furn('binder_shelf', 14, 4, undefined, { order: 0.3 });
-    furn('binder_shelf', 14, 5, undefined, { order: 0.31 });
     furn('floor_lamp', 14, 8, undefined, { order: 0.34 });
   } else {
     furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
     furn('filing_cabinet', 14, 6, undefined, { order: 0.32 });
-    furn('plant_tall', 14, 8, pick(PLANTS_TALL), { order: 0.34 });
   }
 
   // ---- cantos da parte de baixo (linhas 9–10; a passagem da porta, colunas 6–9, fica livre)
@@ -245,44 +238,34 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
     const o = 0.2 + (where === 'left' ? 0 : 0.05);
     switch (style) {
       case 'rest': {
-        // canto de descanso: tapete, dois puffs (também servem de lugar extra) e plantas
+        // canto de descanso: tapete, dois puffs (também servem de lugar extra)
         rug(x0 + 0.5, 8.85, 4, 2, shade(theme.carpet, 0.35), room.seed + 3);
         seat('nook', 'beanbag', x0 + 1, 10, 'up', pick(BEANBAGS), { order: o + 0.4 });
         seat('nook', 'beanbag', x0 + 3, 10, 'up', pick(BEANBAGS), { order: o + 0.41 });
-        furn('plant_small', x0 + 2, 10, pick(PLANTS_SMALL), { order: o });
-        furn('plant_tall', where === 'left' ? x0 : x0 + 4, 10, pick(PLANTS_TALL), { order: o + 0.01 });
         return;
       }
       case 'print': {
         // estação de impressão com estante de pastas e arquivo
         furn('printer', x0, 10, undefined, { order: o });
         furn('binder_shelf', x0 + 1, 10, undefined, { order: o + 0.01 });
-        furn('binder_shelf', x0 + 2, 10, undefined, { order: o + 0.02 });
         furn('filing_cabinet', x0 + 3, 10, undefined, { order: o + 0.03 });
-        furn('trash_bin', x0 + 4, 10, undefined, { order: o + 0.04 });
         return;
       }
       case 'green': {
-        // cantinho verde com luminária e uma poltrona de leitura
-        furn('plant_tall', x0, 10, pick(PLANTS_TALL), { order: o });
+        // cantinho com luminária e uma poltrona de leitura
         furn('floor_lamp', x0 + 1, 10, undefined, { order: o + 0.01 });
         seat('nook', 'armchair', x0 + 2, 10, 'up', undefined, { order: o + 0.4 }, true);
-        furn('plant_small', x0 + 3, 10, pick(PLANTS_SMALL), { order: o + 0.02 });
-        furn('plant_tall', x0 + 4, 10, pick(PLANTS_TALL), { order: o + 0.03 });
         return;
       }
       case 'standdesk': {
         // mesa de pé com notebook (lugar de trabalho em pé, de frente para a câmera)
         furn('cafe_table', x0 + 2, 10, undefined, { order: o });
         spot('stand', x0 + 2, 9, 'down', { dy: -1 });
-        furn('plant_small', x0 + 4, 10, pick(PLANTS_SMALL), { order: o + 0.01 });
-        furn('trash_bin', x0, 10, undefined, { order: o + 0.02 });
         return;
       }
       case 'stands': {
         // pontos em pé junto ao quadro móvel/estante baixa
         furn('filing_cabinet', x0 + 4, 10, undefined, { order: o });
-        furn('plant_small', x0, 10, pick(PLANTS_SMALL), { order: o + 0.01 });
         spot('stand', x0 + 1, 9, 'up', { dy: -2 });
         spot('stand', x0 + 2, 9, 'up', { dy: -2 });
         return;

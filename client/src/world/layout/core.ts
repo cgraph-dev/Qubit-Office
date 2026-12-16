@@ -43,10 +43,8 @@ export function layoutReception(): AreaLayout {
   b.wall('clock', 8.15, undefined, { order: 0.7 });
   b.wall('painting', 14.25, undefined, { order: 0.6 });
 
-  b.furn('plant_tall', 1, 2, 'palm', { order: 0.2 });
   b.furn('plant_tall', 14, 4, 'ficus', { order: 0.21 });
   b.furn('reception_desk', 9, 5, undefined, { order: 0.4 });
-  b.furn('plant_small', 12, 5, 'flower', { order: 0.45 });
   b.furn('filing_cabinet', 8, 5, undefined, { order: 0.42 });
   // cantinho de espera com poltronas
   b.seat('armchair', 'armchair', 9, 8, 'right', 'right', { order: 0.6 });
@@ -57,7 +55,6 @@ export function layoutReception(): AreaLayout {
   // banco de espera (olhando para baixo)
   const bench = b.furn('bench', 2, 7, undefined, { order: 0.5 });
   for (let i = 0; i < 2; i++) b.seat('bench', 'bench', 2 + i, 7, 'down', undefined, { noFurniture: true, furnitureId: bench });
-  b.furn('plant_small', 4, 7, 'fern', { order: 0.52 });
   b.furn('water_cooler', 1, 7, undefined, { order: 0.53 });
   b.spot('water', 1, 8, 'up', { dy: -3 });
 
@@ -94,7 +91,6 @@ export function layoutRestroom(): AreaLayout {
     b.spot('sink', 2 + i, 3, 'up', { dy: -3 });
   }
   b.furn('trash_bin', 5, 2, undefined, { order: 0.4 });
-  b.furn('plant_small', 1, 2, 'fern', { order: 0.2 });
   b.wall('clock', 6, undefined, { order: 0.5 });
 
   // cabines encostadas na parede norte (entram pela porta ao sul e somem)
@@ -104,15 +100,11 @@ export function layoutRestroom(): AreaLayout {
     b.spot('stall', lx, 4, 'up', { furnitureId: stall, x: b.px(lx + 1), y: b.py(4) - 3, sortY: b.py(4) - 0.5 });
   }
   b.wall('poster', 1.5, 'cat', { order: 0.5 });
-  b.furn('plant_small', 14, 6, 'succulent', { order: 0.2 });
   b.furn('plant_tall', 1, 10, 'ficus', { order: 0.21 });
-  b.furn('plant_tall', 14, 10, 'monstera', { order: 0.22 });
   const bench = b.furn('bench', 3, 9, undefined, { order: 0.5 });
   for (let i = 0; i < 2; i++) b.seat('bench', 'bench', 3 + i, 9, 'down', undefined, { noFurniture: true, furnitureId: bench });
   b.furn('trash_bin', 9, 10, undefined, { order: 0.6 });
   b.rug(2.5, 9.9, 3, 0.9, '#9cc3cf', 203);
-  b.furn('plant_small', 1, 6, 'flower', { order: 0.24 });
-  b.furn('plant_small', 12, 10, 'fern', { order: 0.25 });
   return b.build();
 }
 
@@ -163,7 +155,6 @@ export function layoutCafe(): AreaLayout {
     b.seat('cafe_seat', 'cafe_chair', lx, 4, 'down', 'down', { order: 0.55 + i * 0.01 });
     b.seat('cafe_seat', 'cafe_chair', lx, 7, 'up', 'up', { order: 0.62 + i * 0.01 });
   }
-  b.furn('plant_small', 3, 5, 'flower', { order: 0.52 });
 
   // mesinhas bistrô junto às janelas
   for (const [lx, ly, i] of [
@@ -175,7 +166,6 @@ export function layoutCafe(): AreaLayout {
     b.seat('cafe_seat', 'cafe_chair', lx + 1, ly, 'left', 'left', { order: 0.73 + i * 0.03 });
   }
   b.furn('plant_tall', 1, 10, 'monstera', { order: 0.2 });
-  b.furn('plant_tall', 14, 10, 'ficus', { order: 0.21 });
   b.furn('trash_bin', 1, 6, undefined, { order: 0.6 });
 
   // aberta para o corredor com vidro
@@ -229,8 +219,6 @@ export function layoutLounge(): AreaLayout {
   b.furn('bookshelf', 10, 2, undefined, { order: 0.3 });
   b.spot('shelf', 10, 3, 'up', { dx: 8, dy: -2 });
   b.furn('binder_shelf', 12, 2, undefined, { order: 0.31 });
-  // planta baixa sob o quadro (uma alta cobriria a pintura)
-  b.furn('plant_small', 1, 2, 'fern', { order: 0.2 });
   b.furn('plant_tall', 6, 2, 'palm', { order: 0.21 });
   b.furn('printer', 1, 10, undefined, { order: 0.3 });
   b.furn('floor_lamp', 1, 7, undefined, { order: 0.32 });

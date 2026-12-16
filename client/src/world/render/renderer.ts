@@ -477,7 +477,7 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
-      if (anim.mode === 'none') roomAir(ctx,vis.layout,this.detailTime);
+      if (anim.mode === 'none') roomAir(ctx, vis.layout, this.detailTime, 1 - this.lighting.night);
       if (vis.layout.feature && anim.mode === 'none') {
         const still = reducedMotion();
         const seat = vis.layout.spots.find(s => {
