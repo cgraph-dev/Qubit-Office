@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --prefix desktop
       - run: node desktop/prepare.cjs
       - run: npm ci --prefix desktop/runtime --omit=dev
+      - if: runner.os == 'macOS'
+        run: chmod +x desktop/runtime/node_modules/node-pty/prebuilds/darwin-*/spawn-helper
       - run: npx --no-install electron-builder --publish never
         working-directory: desktop
       - name: Smoke test bundled runtime

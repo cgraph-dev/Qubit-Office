@@ -2,7 +2,7 @@
   "name": "qubit-office",
   "owner": { "name": "Tricky", "url": "https://github.com/cgraph-dev" },
   "description": "Qubit Office plugins — the pixel-art virtual office for your Claude Code sessions.",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "plugins": [
     {
       "name": "qubit-office",

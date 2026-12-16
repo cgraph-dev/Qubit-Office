@@ -1,7 +1,7 @@
 {
   "name": "qubit-office-mensagens",
   "displayName": "Qubit Office: messages from the office",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "description": "Delivers messages you type in Qubit Office (agent panel or terminal) to the Claude Code session as if you had typed them.",
   "author": {
     "name": "Tricky",

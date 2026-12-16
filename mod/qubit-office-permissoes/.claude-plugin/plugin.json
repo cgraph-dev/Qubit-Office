@@ -1,7 +1,7 @@
 {
   "name": "qubit-office-permissoes",
   "displayName": "Qubit Office: permissions from the office",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "description": "PermissionRequest hook that lets you approve or deny Claude Code permission requests from Qubit Office and answer AskUserQuestion prompts; the terminal dialog stays open and the first answer wins.",
   "author": {
     "name": "Tricky",

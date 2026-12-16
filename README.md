@@ -24,6 +24,12 @@ Follow a session from its first terminal command to a table tennis match outside
 
 ## Open the city
 
+[Download Qubit City desktop](https://github.com/cgraph-dev/Qubit-Office/releases/latest) for Windows x64 (installer), Linux x64 (AppImage) or Apple silicon (DMG). The packages include Node. Stop any existing server on port 4747 before opening the app. These builds are unsigned and macOS is not notarized. Your OS may block installation. The source installation below remains available.
+
+The Windows installer and Linux AppImage check GitHub for newer desktop releases at startup and every six hours. Updates download in the background and install on quit. Keep the AppImage in a writable location. On macOS, download the newer DMG manually. Back up your data before upgrading.
+
+### Run from source
+
 Install Git, Node.js 22.12 or newer and npm. You can explore with no provider account.
 
 ```sh
@@ -41,6 +47,8 @@ Choose **Map**, drag across the streets and click a building. The camera buttons
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 
 ## Updating the city
+
+The following instructions apply to source installations.
 
 **Settings → About** checks [published releases](https://github.com/cgraph-dev/Qubit-Office/releases) every six hours by default. You can also check manually. A push to main alone does not trigger a release notice. Installation stays under your control.
 

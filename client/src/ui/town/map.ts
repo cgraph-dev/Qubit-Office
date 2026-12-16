@@ -1596,6 +1596,7 @@ export function cityMap(
     clearInterval(lightTimer);
     cancelAnimationFrame(frame);
     if (document.hidden) return;
+    last = performance.now();
     dirty = true;
     refreshSignals();
     lightTimer = window.setInterval(refreshSignals, 1000);
@@ -1610,8 +1611,8 @@ export function cityMap(
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
     const draw = !map.hidden;
-    if (document.hidden || (!dirty && now - last < (quiet.checked ? 300 : draw ? 33 : 75))) return;
-    const dt = Math.min(0.09, (now - last) / 1000);
+    if (document.hidden || (!dirty && now - last < (quiet.checked ? 300 : draw ? 31.5 : 75))) return;
+    const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
     inventory?.sync();
     if (!quiet.checked) clock += dt;

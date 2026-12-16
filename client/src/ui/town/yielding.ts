@@ -37,6 +37,20 @@ function occupies(z: (typeof zebras)[number], x: number, y: number) {
   return z.verticalRoad ? dx <= 13 && dy <= 5 : dx <= 5 && dy <= 13;
 }
 
+// Grid in sprite units. Index every bucket touched by the zebra rectangle,
+// so checking both feet and next waypoint also covers bucket boundaries.
+const byCell = new Map<number, number[]>();
+const bucket = (x: number,y: number) => Math.floor(x/64) + 1024*Math.floor(y/64);
+zebras.forEach(({x,y},i) => {
+  for (let u=Math.floor((2*x-26)/64);u<=Math.floor((2*x+26)/64);u++)
+    for (let v=Math.floor((2*y-26)/64);v<=Math.floor((2*y+26)/64);v++) {
+      const key=bucket(u*64,v*64);
+      const list=byCell.get(key) ?? [];
+      list.push(i);
+      byCell.set(key,list);
+    }
+});
+
 const cruise = 24;
 const stop = 24;
 const following = 42;
@@ -190,19 +204,28 @@ export function traffic<T extends Point>(
     walkers: Pedestrian[],
     transit: readonly Service[] = [],
     forecast?: (seconds: number) => readonly Point[],
-  ) {
+  ): Set<Pedestrian> {
+    // Substep braking and stop-line checks during slow frames.
+    while (dt > 0.05) {
+      advance(0.05, walkers, transit, forecast);
+      dt -= 0.05;
+    }
     elapsed += dt;
     requests.clear();
     occupied.clear();
     clearing.clear();
     waiting.clear();
     for (const p of walkers) {
-      for (let i = 0; i < zebras.length; i++) {
-        const z = zebras[i];
-        if (occupies(z, p.x, p.y)) occupied.add(i);
-        else if (!p.route.length || !occupies(z, p.route[0], p.route[1])) continue;
+      const here = byCell.get(bucket(p.x,p.y));
+      if (here) for (const i of here) {
+        if (!occupies(zebras[i],p.x,p.y)) continue;
+        occupied.add(i);
         requests.add(i);
       }
+      if (!p.route.length) continue;
+      const next = byCell.get(bucket(p.route[0],p.route[1]));
+      if (next) for (const i of next)
+        if (occupies(zebras[i],p.route[0],p.route[1])) requests.add(i);
     }
     // Timetabled vehicles and riders share a clock. Reserve a walker's
     // full crossing interval, including starts from nearby bus stops.

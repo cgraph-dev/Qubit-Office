@@ -90,18 +90,23 @@ export function stepFree(grid: WalkGrid, pos: { x: number; y: number; dir: Dir }
   const k = dx && dy ? Math.SQRT1_2 : 1;
   let { x, y } = pos;
   let moved = false;
-  if (dx) {
-    const nx = x + dx * dist * k;
-    if (canStand(grid, nx, y)) {
-      x = nx;
-      moved = true;
+  // Test the footprint throughout the move, including after a long frame.
+  const steps = Math.max(1, Math.ceil(dist / (TILE / 4)));
+  const stride = dist * k / steps;
+  for (let i=0;i<steps;i++) {
+    if (dx) {
+      const nx = x + dx * stride;
+      if (canStand(grid, nx, y)) {
+        x = nx;
+        moved = true;
+      }
     }
-  }
-  if (dy) {
-    const ny = y + dy * dist * k;
-    if (canStand(grid, x, ny)) {
-      y = ny;
-      moved = true;
+    if (dy) {
+      const ny = y + dy * stride;
+      if (canStand(grid, x, ny)) {
+        y = ny;
+        moved = true;
+      }
     }
   }
   return { x, y, dir: dirOf(dx, dy, pos.dir), moved };

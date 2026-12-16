@@ -187,3 +187,11 @@ it('smooths the last short stride without exceeding the speed limit after a turn
   advanceWalker(p, 1 / 30, true);
   expect(p.y).toBeCloseTo(3.2);
 });
+
+it('brakes identically through a delayed frame and five regular frames', () => {
+  const a = traffic([lane], [4], []);
+  const b = traffic([lane], [4], []);
+  a.advance(0.25, [walker]);
+  for(let i=0;i<5;i++) b.advance(0.05, [walker]);
+  a.fleets[0].forEach((car,i) => expect(car.position).toBeCloseTo(b.fleets[0][i].position,7));
+});

@@ -1,6 +1,10 @@
 # Changelog
 
 ## Não lançado
+## [1.1.0] — 2026-12-16
+
+- Primeira distribuição do Qubit City para computador. Ajustamos a circulação do bairro de entretenimento, o ritmo dos pedestres e a colisão nas salas.
+
 
 - Atualizamos as instruções de instalação e atualização. Avisos repetidos de nova versão agora compartilham um único temporizador.
 - Ampliamos a pista entre as guias, as trilhas da serra e os canteiros dos jardins. Novas alamedas ligam o lago e a entrada.

@@ -41,16 +41,16 @@ const doors: Record<string, Lot> = {
   court: [224, 472, 80, 64],
   football: [636, 116, 86, 76],
   school: [556, 108, 74, 74],
-  cinema: [2216, 324, 104, 108],
+  cinema: [2212, 312, 96, 108],
   ...Object.fromEntries(Object.entries(eastLots).map(([id, plot]) => [id, plot.lot])),
-  cabaret: [2076, 544, 112, 134],
+  cabaret: [2080, 536, 96, 130],
   arcade: [972, 536, 68, 90],
-  alley: [2216, 536, 104, 122],
+  alley: [2212, 536, 88, 122],
   exchange: [648, 404, 90, 78],
   brokerage: [736, 404, 68, 78],
   bank: [440, 432, 70, 96],
   tech: [888, 520, 94, 94],
-  studio: [2076, 320, 110, 104],
+  studio: [2080, 312, 104, 104],
   restaurant: [468, 504, 93, 58],
   square: [540, 420, 112, 112],
   garden: [1444, 588, 288, 168],
@@ -339,10 +339,10 @@ street(2260, 344, 2260, 148);
 street(2032, 344, 2032, 576);
 street(2032, 392, 2128, 392, 2128, 576);
 street(2168, 576, 2168, 392, 2260, 392);
-street(2076, 320, 2076, 344);
-street(2216, 324, 2216, 344);
-street(2076, 544, 2076, 576);
-street(2216, 536, 2216, 576);
+street(2080, 312, 2080, 344);
+street(2212, 312, 2212, 344);
+street(2080, 536, 2080, 576);
+street(2212, 536, 2212, 576);
 // Tie both sidewalks of each new crossing to a through route.
 street(480, 112, 512, 112, 512, 120);
 street(424, 276, 424, 252, 460, 252, 460, 276);

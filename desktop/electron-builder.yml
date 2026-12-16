@@ -6,6 +6,9 @@ files:
 extraResources:
   - from: runtime
     to: city
+  - from: runtime/node_modules
+    to: city/node_modules
+    filter: ["**/*"]
 icon: ../dist/client/assets/brand/icon-512.png
 publish:
   provider: github

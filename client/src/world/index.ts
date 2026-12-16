@@ -371,7 +371,11 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       const dpr = renderDpr(window.devicePixelRatio, !!options.powerSave, camera.zoom);
       const devDpr = renderDpr(window.devicePixelRatio, false);
       if (canvas.clientWidth !== camera.viewW || canvas.clientHeight !== camera.viewH || dpr !== camera.dpr || devDpr !== viewDpr) resize();
-      sim.update(dt, now);
+      // Bound movement and collision steps without drawing intermediate frames.
+      // Keep time-lapse on its existing playback clock.
+      const slices = playback ? 1 : Math.max(1, Math.ceil(dt / 0.075));
+      for (let i = slices - 1; i >= 0; i--)
+        sim.update(dt / slices, now - Math.round(i * dt * 1000 / slices));
       // partidas e apostas resolvidas: para o feed (as do timelapse são encenação do passado: ficam fora)
       const events = sim.social.events;
       if (events.length) {
