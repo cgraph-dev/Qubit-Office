@@ -30,7 +30,7 @@ import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
-import { nearbyTarget, ribbonWhip } from './gesture';
+import { nearbyTarget, ribbonWhip, swingPoint, tears, facadeFlash } from './gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
@@ -735,6 +735,7 @@ export function cityMap(
   };
   map.onpointerdown = (e) => {
     moved = false;
+    if (e.button===2)return;
     if (tools.contains(e.target as Node)) return;
     if (e.pointerType === 'touch') {
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -945,21 +946,27 @@ export function cityMap(
   }
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
-  let gesture: { id: string; start: number } | undefined;
+  let replyIndex=0;
+  let gesture: { id?: string; start: number; point:{x:number;y:number}; facade:boolean; reply:string } | undefined;
   const visible = new Map<string, {x: number; y: number}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
     if (map.hidden || moved || tools.contains(e.target as Node)) return;
     const rect = world.getBoundingClientRect();
     const click = { x: (e.clientX-rect.left)/scale, y: (e.clientY-rect.top)/groundY };
-    const id = nearbyTarget(origin, visible, click, pitch, id => ctx.agent(id)?.status === 'idle');
-    if (!id) return;
+    const id = nearbyTarget(origin, visible, click, pitch, id => id.startsWith('resident/') || ctx.agent(id)?.status === 'idle');
     e.preventDefault();
     e.stopPropagation();
-    if (gesture) return;
-    gesture = { id, start: performance.now() };
+    const start=performance.now();
+    if (gesture && start-gesture.start<560) return;
+    const replies=[tr('Ai! Fala comigo!'),tr('Ei! Sem isso!'),tr('Poxa, doeu!'),tr('Eu ouvi, tá?')];
+    const point=swingPoint(origin,click,pitch);
+    const facade=!id && !!(e.target as Element).closest('[data-place]') &&
+      Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
+    gesture = { id, start, point,facade,reply:replies[replyIndex++%replies.length] };
+    dirty=true;
     map.dataset.gesture = 'whip';
-    ctx.citySound?.('table');
+    ctx.citySound?.('snap');
   });
   // The target follows the painted plank and both seats. One tab stop for
   // the group keeps a long waterfront from trapping keyboard navigation.
@@ -2359,7 +2366,7 @@ export function cityMap(
       }
       const beat = gesture ? (now - gesture.start) / 1000 : 1;
       const swing = p === me && gesture && beat < 0.32 && !quiet.checked;
-      const react = id === gesture?.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
+      const react = !!gesture?.id && id === gesture.id && beat > 0.18 && beat < 0.46 && !quiet.checked;
       const delivery = parcels?.step(id) ?? -1;
       const received = delivery === 1 && (p.coffee?.handedOver || (p.outside === 'cafe' && p.exiting));
       const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
@@ -2368,7 +2375,7 @@ export function cityMap(
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: carrying ?? outing?.held,
-        dir: swing ? ((crowd.get(gesture!.id)?.x ?? p.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
+        dir: swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
         seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
@@ -2497,7 +2504,7 @@ export function cityMap(
         caption(mode ? a.name + ' · ' + mode : a.name, x, y, !!speaking, opacity, chatting ? spot.side : 0);
       }
       if (a && (phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
-      if (a && !p.inside && !trip) visible.set(id,{x,y});
+      if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
       if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked);
       c.restore();
@@ -2523,12 +2530,19 @@ export function cityMap(
     weather(c, currentWeather(), clock, quiet.checked, lowFx);
     for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
     if (gesture) {
-      const target = visible.get(gesture.id);
+      const target = gesture.id ? visible.get(gesture.id) : gesture.point;
       const age = (now - gesture.start) / 1000;
-      if (!target || age >= .54 || Math.hypot(origin.x-target.x, origin.y-target.y)>60) {
+      if (!target || age >= (gesture.id?2.2:.54)) {
         gesture = undefined;
         delete map.dataset.gesture;
-      } else ribbonWhip(c,origin,target,pitch,age,quiet.checked);
+      } else {
+        ribbonWhip(c,origin,target,pitch,age,quiet.checked);
+        if(gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
+        if(gesture.id && age>.18){
+          if(!quiet.checked)tears(c,target,pitch,age);
+          caption(gesture.reply,target.x,target.y-14,true,Math.min(1,(2.2-age)*4));
+        }
+      }
     }
     // Give speech and followed riders priority over timetable labels.
     if (scale >= 1.4) for (const { bus, x, y } of scheduled) {

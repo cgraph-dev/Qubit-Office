@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Clique direito no mapa faz uma animação local com som e reações dos personagens próximos, sem alterar tarefas.
 - A câmera e a visita voltam após recarregar a aba. O cenário acompanha o bairro, com novas aves, canteiros e travessias. Textos da demonstração acompanham o idioma da interface.
 
 - Clima em botões ao lado do ciclo de luz, busca na lupa do mapa e música independente do trânsito em Sons. As amostras de cada categoria não competem mais com o áudio ambiente.

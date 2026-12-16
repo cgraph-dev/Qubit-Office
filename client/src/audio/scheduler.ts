@@ -5,7 +5,7 @@ import type { SoundCueKind } from '../world/api';
 /** Categorias que o usuário liga/desliga nas configurações. */
 export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social' | 'street' | 'music';
 /** Sons: o sino de "precisa de você", o estalo de tarefa concluída e os do ambiente. */
-export type InterfaceCue = 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme';
+export type InterfaceCue = 'snap' | 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme';
 export type SoundKind = InterfaceCue | 'chime' | 'pop' | SoundCueKind;
 
 export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social', 'street', 'music'];
@@ -18,6 +18,7 @@ export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
   keys: 'keys',
   elevator: 'elevator',
   pingpong: 'social',
+  snap: 'social',
   table: 'social',
   arcade: 'social',
   car: 'street',
@@ -33,6 +34,7 @@ export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
   keys: 600,
   elevator: 1_500,
   pingpong: 200,
+  snap: 520,
   table: 200,
   arcade: 450,
   car: 2_500,
@@ -48,6 +50,7 @@ const CHANNEL: Readonly<Record<SoundKind, string>> = {
   keys: 'keys',
   elevator: 'elevator',
   pingpong: 'pingpong',
+  snap: 'snap',
   table: 'pingpong',
   arcade: 'arcade',
   car: 'car',

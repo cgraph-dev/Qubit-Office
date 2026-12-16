@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { nearbyTarget } from './gesture';
+import { nearbyTarget, swingPoint } from './gesture';
 it('requires a close idle sprite under the pointer and resolves overlapping targets', () => {
   const feet = new Map([
     ['near', { x: 3, y: 0 }],
@@ -12,4 +12,11 @@ it('requires a close idle sprite under the pointer and resolves overlapping targ
   expect(choose(3, -14, false)).toBeUndefined();
   expect(choose(49, -14)).toBeUndefined();
   expect(choose(7, -42)).toBeUndefined();
+});
+
+it('lands at the clicked facade in projected coordinates and limits long swings',()=>{
+  const from={x:100,y:140};
+  const pitch=.8;
+  expect(swingPoint(from,{x:115,y:110},pitch)).toEqual({x:115,y:130});
+  expect(swingPoint(from,{x:500,y:120},pitch)).toEqual({x:148,y:140});
 });

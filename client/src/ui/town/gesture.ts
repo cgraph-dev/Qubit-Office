@@ -85,3 +85,44 @@ export function ribbonWhip(
   }
   c.restore();
 }
+
+// Empty space still gets a swing, but the ribbon cannot stretch across the city.
+export function swingPoint(origin:Feet,click:Feet,pitch:number){
+  const dx=click.x-origin.x,dy=(click.y-origin.y)*pitch+16;
+  const length=Math.hypot(dx,dy);
+  const reach=Math.min(1,48/Math.max(1,length));
+  return {x:origin.x+(length<1?32:dx*reach),y:origin.y+dy*reach/pitch};
+}
+export function tears(c:CanvasRenderingContext2D,p:Feet,pitch:number,age:number){
+  c.save();
+  c.translate(p.x,p.y);c.scale(1,1/pitch);
+  for(const side of [-1,1]){
+    for(let i=0;i<3;i++){
+      const u=(age*1.65+i/3+(side+1)*.07)%1;
+      c.globalAlpha=Math.min(1,(1-u)*3);
+      c.fillStyle='#56cfff';c.strokeStyle='#21396d';c.lineWidth=.8;
+      c.beginPath();
+      c.ellipse(side*(4+12*u),-21-19*u+34*u*u,1.45,2.4,-side*(1-u)*1.5,0,Math.PI*2);
+      c.fill();c.stroke();
+    }
+  }
+  c.restore();
+}
+
+export function facadeFlash(c:CanvasRenderingContext2D,p:Feet,pitch:number,age:number){
+  const u=(age-.18)/.32;
+  if(u<0||u>=1)return;
+  c.save();
+  c.translate(p.x,p.y-16/pitch);
+  c.scale(1,1/pitch);
+  c.globalAlpha=1-u;
+  c.strokeStyle='#ffda65';
+  c.lineWidth=2*(1-u);
+  c.beginPath();c.arc(0,0,6+22*Math.sqrt(u),0,2*Math.PI);c.stroke();
+  for(let i=0;i<10;i++){
+    c.rotate(Math.PI/5);
+    c.fillStyle=i%2?'#fffbd1':'#ff699d';
+    c.fillRect(6+u*(i%2?34:24),-1,8*(1-u),2);
+  }
+  c.restore();
+}

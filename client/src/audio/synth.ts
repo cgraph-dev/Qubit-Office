@@ -122,6 +122,25 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
       // raquetada: "tok" agudo com a altura caindo
       tone(ac, out, 'sine', 1250, t, 0.09 * g, 0.002, 0.06, 880);
       return;
+    case 'snap': {
+      tone(ac,out,'triangle',550,t,.032*g,.06,.105,160);
+      tone(ac,out,'sine',1250,t+.18,.105*g,.001,.055,220);
+      if(!o.noise)return;
+      const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),amp=ac.createGain();
+      src.buffer=o.noise;
+      src.loop=true;
+      bp.type='bandpass';
+      bp.frequency.setValueAtTime(460,t);
+      bp.frequency.exponentialRampToValueAtTime(4600,t+.18);
+      bp.frequency.exponentialRampToValueAtTime(850,t+.27);
+      amp.gain.setValueAtTime(0,t);
+      amp.gain.linearRampToValueAtTime(.08*g,t+.16);
+      amp.gain.linearRampToValueAtTime(.34*g,t+.18);
+      amp.gain.linearRampToValueAtTime(0,t+.26);
+      src.connect(bp).connect(amp).connect(out);
+      src.start(t);src.stop(t+.27);
+      return;
+    }
     case 'table':
       // quique na mesa: mais grave e mais curto
       tone(ac, out, 'sine', 760, t, 0.06 * g, 0.002, 0.045, 520);
