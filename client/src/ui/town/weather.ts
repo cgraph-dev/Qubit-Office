@@ -70,6 +70,29 @@ export function weather(c: CanvasRenderingContext2D, mode: string, clock: number
   // Weather lives in screen pixels. Offset each band to avoid vertical columns.
   c.imageSmoothingEnabled = false;
   c.globalAlpha = (mode === "rain" ? 0.62 : 0.8) * (sparse ? .45 : 1);
+  // The atlas contains splash frames. Draw falling streaks independently
+  // so downsampling thin pixels cannot erase the rain at overview zoom.
+  if (mode === 'rain') {
+    const dpr = Math.max(1, Math.min(2, w / (c.canvas.clientWidth || w)));
+    const time = quiet ? 0 : clock;
+    for (let layer = 0; layer < 2; layer++) {
+      const length = (layer ? 10 : 6) * dpr;
+      const count = Math.min(900, Math.ceil(w * h / (dpr * dpr * (sparse ? 8500 : 4900))));
+      c.globalAlpha = layer ? 0.72 : 0.42;
+      c.strokeStyle = layer ? '#d9faff' : '#9ad9ff';
+      c.lineWidth = dpr * (layer ? 1.15 : 0.85);
+      c.beginPath();
+      for (let i = 1; i <= count; i++) {
+        const seed = i + layer * 937;
+        const y = (seed * 0.754877666 * h + time * dpr * (340 + 225 * layer + seed % 61)) % (h + length);
+        const x = (seed * 0.56984029 * w + w + h - y * 0.24) % (w + length);
+        c.moveTo(x, y - length);
+        c.lineTo(x - length * 0.24, y);
+      }
+      c.stroke();
+    }
+    c.globalAlpha = sparse ? 0.32 : 0.62;
+  }
   const scale = mode === 'rain' ? 0.75 : 1;
   for (let row = 0; row * 180 * scale < h; row++) {
     const shift = (row * 124) % 320;

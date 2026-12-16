@@ -495,3 +495,22 @@ body .city-flare {
 @media (forced-colors: active) {
   .ui-root :is(.ui-search,.ui-term__search):has(> input:focus) { outline: 2px solid Highlight; }
 }
+
+.city-hint, .ui-root :is(.ui-tip,.ui-usage-tip,.ui-day__tip,.ui-pcity__tip) {
+  color:#fff3d8;
+  background:radial-gradient(#ffe5b80c 1px, transparent 1px) 0 0/4px 4px,
+    linear-gradient(115deg,#492038,#261831 45%,#211b33);
+  border:1px solid #e76d9c;
+  border-left:4px solid #ffcb62;
+  border-radius:5px;
+  box-shadow:inset 0 1px #fff3be42,0 3px #160e24,0 7px 16px #0e05184d;
+}
+.city-hint {
+  position:fixed; z-index:2147483647; pointer-events:none; padding:8px 12px;
+  width:max-content; max-width:min(330px,calc(100vw - 20px)); box-sizing:border-box;
+  font:600 13px/1.45 system-ui,sans-serif; white-space:pre-line; overflow-wrap:anywhere;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .city-hint,.ui-root .ui-tip.is-visible {animation:hint-reveal .16s ease-out}
+  @keyframes hint-reveal {from{opacity:0;clip-path:inset(0 60% 0 0)}to{opacity:1;clip-path:inset(0)}}
+}

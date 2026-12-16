@@ -1130,3 +1130,19 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .ui-root > .town.native-view[open] {
   bottom: min(var(--free-bottom, 0px), 30dvh);
 }
+
+.ui-root .town:is(.overview,.scene) header select.town-destinations {
+  appearance:none;
+  color:#261332;
+  border:2px solid #291431;
+  padding:5px 30px 5px 12px;
+  border-radius:5px;
+  font-weight:800;
+  background:linear-gradient(45deg,transparent 50%,#391537 50%) right 14px center/6px 6px no-repeat,
+    linear-gradient(-45deg,transparent 50%,#391537 50%) right 8px center/6px 6px no-repeat,
+    linear-gradient(118deg,transparent 19%,#fff5b352 19% 26%,transparent 26%),
+    linear-gradient(#ffe295,#ffb544);
+  box-shadow:inset 0 2px #fff6c2,inset 0 -3px #e68948,0 2px #120d20;
+}
+.town select :is(option,optgroup){background:#30233f;color:#fff4d9}
+.town select optgroup{color:#ffcb62}

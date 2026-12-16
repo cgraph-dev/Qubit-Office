@@ -29,6 +29,10 @@ const COUNTERS: { key: Exclude<keyof Counters, 'shells'>; singular: string; plur
 ];
 const WAITING_HINT = COUNTERS.find((c) => c.key === 'waiting')!.hint;
 
+// Save the skyline before the boot screen is retired. The map uses the
+// same artwork and its own meter, without mounting a second boot screen.
+const skyline = typeof document === 'undefined' ? null : document.querySelector('#city-boot .city-horizon');
+
 export class TopBar implements UiComponent {
   readonly el: HTMLElement;
   private pill: HTMLElement;
@@ -65,6 +69,7 @@ export class TopBar implements UiComponent {
       h('div', { attrs: { 'data-arcade-loading': '' } }),
     );
     button.setAttribute('aria-busy', 'true');
+    if (skyline && !skyline.isConnected) loading.prepend(skyline.cloneNode(true));
     this.ctx.root.append(loading);
     try {
       // Paint the meter before the first synchronous terrain pass.

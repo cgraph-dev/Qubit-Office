@@ -386,7 +386,7 @@ document.addEventListener(
       field.size > 1 ||
       (field.options.length > 12 && !field.matches('.town-follow,.town-destinations')) ||
       !field.options.length ||
-      field.querySelector('optgroup,option:disabled')
+      field.querySelector('optgroup:disabled,option:disabled')
     )
       return;
     const rect = field.getBoundingClientRect();
@@ -397,16 +397,16 @@ document.addEventListener(
     for (const option of choices) menu.append(new Option(option.text, String(option.index)));
     menu.setAttribute('value', String(field.selectedIndex));
     const up = rect.top > innerHeight - rect.bottom;
-    const width = Math.min(innerWidth - 16, Math.max(rect.width, 190));
+    const width = Math.min(innerWidth - 16, Math.max(rect.width, field.querySelector('optgroup') ? 248 : 190));
     menu.style.cssText =
       'display:block;position:fixed;z-index:2147483646;min-width:0;width:' +
-      width +
+      rect.width +
       'px;left:' +
-      Math.max(8, Math.min(innerWidth - width - 8, rect.left)) +
+      rect.left +
       'px;top:' +
       rect.top +
       'px;--sk-ink:#fff5da;--sk-card:#30233f;--sk-soft:#813357';
-    const host = field.closest(topLayer) || document.body;
+    const host = field.closest('dialog:modal,:popover-open') || document.body;
     host.append(menu);
     if (!menu.trig) {
       menu.remove();
@@ -416,12 +416,29 @@ document.addEventListener(
     style.textContent =
       '.trig{height:' +
       rect.height +
-      'px;padding:2px 9px;border-radius:4px;font-size:13px}.menu{position:absolute;width:100%;margin:0;' +
+      'px;box-sizing:border-box;gap:3px;padding:1px 5px;border-radius:4px;font-size:12px}.menu{position:absolute;width:100%;margin:0;' +
       (up ? 'bottom' : 'top') +
       ':100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;max-height:' +
       Math.max(60, (up ? rect.top : innerHeight - rect.bottom) - 12) +
       'px}.menu::-webkit-scrollbar{display:none}.lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt{padding:9px;font-size:13px;overflow-wrap:anywhere;white-space:normal}';
+    style.textContent += `
+      .menu{width:${width}px;left:${Math.max(8,Math.min(innerWidth-width-8,rect.left))-rect.left}px;box-sizing:border-box;border:2px solid #ee75aa;border-radius:6px;box-shadow:0 4px 0 #170f22,0 12px 30px #12081a88;scrollbar-width:thin;scrollbar-color:#ea6ca6 #251833}
+      .menu::-webkit-scrollbar{display:block;width:6px}
+      .menu::-webkit-scrollbar-thumb{background:#ea6ca6}
+      .trig{background:#ffcb60;color:#24152f;border:2px solid #361933;box-shadow:inset 0 2px #fff3a7}
+      .opt{border-top:1px solid #594064;background:linear-gradient(110deg,#352044,#211a33);padding:10px 14px}
+      .opt:hover,.opt:focus-visible{background:#863455;color:white;box-shadow:inset 4px 0 #ffce6b}
+      .district{background:#581d42;color:#ffdd85;font:800 11px/1.5 system-ui;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-block:1px solid #b64275}
+    `;
     menu.shadowRoot.append(style);
+    choices.forEach((option, i) => {
+      const group = option.parentElement;
+      if (!(group instanceof HTMLOptGroupElement) || group.firstElementChild !== option) return;
+      const heading = document.createElement('div');
+      heading.className = 'district';
+      heading.textContent = group.label;
+      menu.opts[i].before(heading);
+    });
     menu.trig.setAttribute(
       'aria-label',
       field.getAttribute('aria-label') || field.title || field.options[field.selectedIndex]?.text || '',
@@ -446,7 +463,7 @@ document.addEventListener(
     menu.addEventListener('change', () => {
       // Agent membership can change while the menu is open.
       const option = choices[Number(menu.value)];
-      if (!field.isConnected || option?.parentElement !== field) return clean();
+      if (!field.isConnected || option?.closest('select') !== field || option.disabled || option.matches(':disabled')) return clean();
       field.selectedIndex = option.index;
       clean();
       field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -516,3 +533,45 @@ for (const name of ['pointerover','pointerout','focusin','focusout']) document.a
 document.addEventListener('pointerdown', endHover, true);
 document.addEventListener('scroll', endHover, { capture:true, passive:true });
 window.addEventListener('resize', endHover);
+
+// Keep native titles at rest. Only suppress the browser balloon while its
+// themed equivalent is visible. Dialogs own their own top-layer children.
+let hideHint;
+function hintFor(event) {
+  const field = event.target.closest?.('[title]');
+  if (!field || field.closest('.xterm,[data-arcade-fx],.ui-usage,[data-place]') ||
+      field.contains(event.relatedTarget) || (event.type === 'focusin' && !field.matches(':focus-visible'))) return;
+  hideHint?.();
+  const tip = document.createElement('div');
+  tip.className = 'city-hint';
+  tip.setAttribute('role','tooltip');
+  let saved;
+  const timer = setTimeout(() => {
+    if (!field.isConnected || !field.title) return;
+    saved = field.title;
+    tip.textContent = saved;
+    field.title = '';
+    (field.closest('dialog:modal,:popover-open') || document.body).append(tip);
+    const r = field.getBoundingClientRect();
+    const host = tip.offsetParent?.getBoundingClientRect();
+    const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, (r.left + r.right - tip.offsetWidth)/2));
+    const top = r.top > tip.offsetHeight + 16 ? r.top - tip.offsetHeight - 8 : r.bottom + 8;
+    tip.style.left = left - (host?.left || 0) + 'px';
+    tip.style.top = Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, top)) - (host?.top || 0) + 'px';
+  }, 290);
+  const close = () => {
+    clearTimeout(timer);
+    tip.remove();
+    if (saved && field.getAttribute('title') === '') field.title = saved;
+    field.removeEventListener('pointerleave', close);
+    field.removeEventListener('focusout', close);
+    hideHint = undefined;
+  };
+  hideHint = close;
+  field.addEventListener('pointerleave', close);
+  field.addEventListener('focusout', close);
+}
+document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') hintFor(e); });
+document.addEventListener('focusin', hintFor);
+for (const type of ['pointerdown','keydown','scroll','resize','blur'])
+  window.addEventListener(type, () => hideHint?.(), true);
