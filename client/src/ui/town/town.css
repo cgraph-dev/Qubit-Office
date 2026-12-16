@@ -834,7 +834,7 @@
   box-shadow: inset 1px 1px #fff8cc, 1px 1px #382037;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .town:not(:has(.town-reduce:checked)) .town-terrain button[data-place]:is(:hover,:focus-visible,[data-outside],[data-visitor]) span::before {
+  .town:not(:has(.town-reduce:checked)) .town-terrain button[data-place]:is(:hover,:focus-visible,[data-outside],[data-visitor]) .town-place-caption::before {
     animation: town-beacon 2.2s ease-in-out infinite;
   }
 }
@@ -1034,6 +1034,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   box-shadow: none;
   cursor: pointer;
 }
+.town .town-map > button.town-resident.is-off-map { display:none; }
 .town-resident:focus-visible { outline: 2px solid #ffdc65; }
 .town .town-map > button.town-resident[data-site]::before {
   content: '';
@@ -1148,7 +1149,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .town select optgroup{color:#ffcb62}
 /* One label for the whole midway. The four ride targets share it. */
 .town-terrain button[data-ride="fair"][tabindex="-1"] span {display:none}
-.town-terrain:has(button[data-ride="fair"]:hover) button[data-ride="fair"][tabindex="0"] span {
+.town-terrain:has(button[data-ride="fair"]:hover) button[data-ride="fair"][tabindex="0"] .town-place-caption {
   opacity:1;
   background:#ffdc88;
   color:#231c21;

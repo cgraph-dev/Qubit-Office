@@ -50,7 +50,7 @@ import { residences } from './residential';
 import { zooActions, zooWest } from './zoo';
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
-import { iconButton, setHidden } from '../dom';
+import { iconButton } from '../dom';
 import { arrivalSlots, exitAvailable, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from '../../art/town/projection';
@@ -273,6 +273,7 @@ export function cityMap(
     b.type = 'button';
     b.dataset.place = id;
     const label = document.createElement('span');
+    label.className = 'town-place-caption';
     label.textContent = name;
     b.append(label);
     const [x, y, w, h] = lots[id];
@@ -346,6 +347,7 @@ export function cityMap(
       const mainGate = x === attractions[0][0];
       ride.tabIndex = mainGate ? 0 : -1;
       const title = document.createElement('span');
+      title.className = 'town-place-caption';
       title.textContent = tr('Parque de diversões');
       ride.append(title);
       if (mainGate) {
@@ -842,13 +844,18 @@ export function cityMap(
     crowd = new Map<string, ReturnType<typeof walker>>();
   // Residents share sidewalks, traffic signals and depth sorting, never the
   // provider roster, task counters or office reservations.
+  // A [hidden] change can invalidate the entire UI via header :has() rules.
+  // Keep high-frequency pin visibility changes local to the map.
+  function hidePin(pin: HTMLButtonElement, hidden: boolean) {
+    pin.classList.toggle('is-off-map', hidden);
+  }
   function recruitPin(name: string) {
     const pin = document.createElement('button');
     pin.type = 'button';
     pin.className = 'town-resident';
     pin.title = tr('Visitante') + ' · ' + name;
     pin.setAttribute('aria-label', pin.title);
-    setHidden(pin, true);
+    hidePin(pin, true);
     pin.onclick = () => recruit(ctx, parent, name);
     map.append(pin);
     return pin;
@@ -932,10 +939,10 @@ export function cityMap(
   function syncResidents() {
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
     regular.sync(hired, ctx.store.replaying);
-    for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hostPins.get(person.id)!.hidden = true;
+    for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hidePin(hostPins.get(person.id)!, true);
     for (const l of locals) {
       l.active = !ctx.store.replaying && !hired.has(l.name);
-      if (!l.active) setHidden(l.pin, true);
+      if (!l.active) hidePin(l.pin, true);
     }
   }
   syncResidents();
@@ -2124,7 +2131,7 @@ export function cityMap(
     function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
         const left = ox + x * scale, bottom = oy + y * groundY;
         if (left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height) {
-          setHidden(pin, true);
+          hidePin(pin, true);
           return false;
         }
         const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
@@ -2132,10 +2139,10 @@ export function cityMap(
         // steal an entrance. Street-scale portraits always remain interactive.
         if (scale < .78 && entranceCenters.some(([a,b]) =>
           Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + h/2) < h/2 + 2)) {
-          setHidden(pin, true);
+          hidePin(pin, true);
           return true;
         }
-        setHidden(pin, false);
+        hidePin(pin, false);
         pin.style.width = w + 'px';
         pin.style.height = h + 'px';
         pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
@@ -2151,7 +2158,7 @@ export function cityMap(
         continue;
       }
       if (activities.includes(site) || !localGuests(site).includes(person)) {
-        setHidden(pin, true);
+        hidePin(pin, true);
         continue;
       }
       const [x,y] = lots[site];
@@ -2159,7 +2166,7 @@ export function cityMap(
       const group = localGuests(site);
       const shift = streetShift(site, group.indexOf(person), clock, group.length > 1);
       const step = shift ?? (staysOutside(site) ? gardenVisit(site, age) : excursion(site, age, 9-age));
-      if (!step) { setHidden(pin, true); continue; }
+      if (!step) { hidePin(pin, true); continue; }
       const px = Math.round(x + step.x), py = Math.round(y + step.y);
       if (!positionPin(pin, px, py)) continue;
       visible.set(person.id,{x:px,y:py});
@@ -2212,7 +2219,7 @@ export function cityMap(
         const phase = p.outside && stopPhase(age, yard, approachTime(p.outside), stayLength(p.outside, indoorSeconds));
         p.inside = phase === 'inside' ? p.outside : '';
         if (p.inside) {
-          setHidden(local.pin, true);
+          hidePin(local.pin, true);
           continue;
         }
         if (!draw) continue;
@@ -2240,7 +2247,7 @@ export function cityMap(
         c.imageSmoothingEnabled = scale < 1;
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
-        if (!pin.hidden) {
+        if (!pin.classList.contains('is-off-map')) {
           c.fillStyle = '#ffd163';
           c.fillRect(-3, -33, 7, 3);
           c.fillRect(-1, -35, 3, 7);

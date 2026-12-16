@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
     // Use the browser hit test and activate the exposed button in one frame.
     await p.locator('.ui-splash').waitFor({ state: 'detached' });
     await p.waitForFunction(() => {
-      for (const el of document.querySelectorAll('.town-resident:not([hidden])')) {
+      for (const el of document.querySelectorAll('.town-resident')) {
         const r = el.getBoundingClientRect();
         if (r.width && r.height && el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2))) {
           el.click();
