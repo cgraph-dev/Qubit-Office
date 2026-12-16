@@ -1,7 +1,7 @@
 import { coconut } from './palm';
-import { crown, gable, ledge, returns } from './roofForms';
+import { crown, gable, ledge, returns } from '../../art/town/roofForms';
 import { paradeDisplay } from './harborFleet';
-import { standApproaches } from './flight';
+import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';

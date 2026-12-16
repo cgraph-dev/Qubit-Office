@@ -1,5 +1,5 @@
-import { gateway, impact } from './clips';
-import { pixelClip } from './pixel';
+import { gateway, impact } from '../../art/town/clips';
+import { pixelClip } from '../../art/town/pixel';
 
 export const lifetime = {
   'cup.steam': 1.4,

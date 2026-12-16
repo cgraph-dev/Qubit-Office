@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { flight } from './flight';
+import { flight } from '../../art/town/flight';
 import * as harbor from './harbor';
 import * as classic from './streets';
 

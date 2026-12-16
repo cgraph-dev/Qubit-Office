@@ -1,5 +1,5 @@
-import { gable, ledge } from './roofForms';
-import { tools } from './horticulture';
+import { gable, ledge } from '../../art/town/roofForms';
+import { tools } from '../../art/town/horticulture';
 import type { Dir, Pose } from '../../art';
 
 type C = CanvasRenderingContext2D;

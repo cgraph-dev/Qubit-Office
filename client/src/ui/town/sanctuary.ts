@@ -1,5 +1,5 @@
-import { crown, gable, ledge, returns } from './roofForms';
-import { tools } from './horticulture';
+import { crown, gable, ledge, returns } from '../../art/town/roofForms';
+import { tools } from '../../art/town/horticulture';
 import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();

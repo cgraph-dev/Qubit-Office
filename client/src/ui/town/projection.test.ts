@@ -1,8 +1,8 @@
 import { approach, approachTime } from './excursions';
-import { setback } from './forecourt';
+import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
 import { lots } from './harbor';
-import { facadeHeight, groundPitch } from './projection';
+import { facadeHeight, groundPitch } from '../../art/town/projection';
 
 it('keeps projected roofs clear of the steps immediately north of them', () => {
   const sites: typeof lots = {};

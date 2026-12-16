@@ -1,7 +1,7 @@
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
-import { setback } from './forecourt';
-import { groundPitch } from './projection';
+import { setback } from '../../art/town/forecourt';
+import { groundPitch } from '../../art/town/projection';
 
 type C = CanvasRenderingContext2D;
 type Sites = Record<string, readonly number[]>;

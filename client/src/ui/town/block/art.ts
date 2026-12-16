@@ -1,5 +1,5 @@
 import { masonry, windowBay } from '../materials';
-import { seat, bed, turf } from '../horticulture';
+import { seat, bed, turf } from '../../../art/town/horticulture';
 import { drawFloor, furnitureSprites } from '../../../art';
 import { propSprite } from '../../../world/render/props';
 import { maps, T, type Scene, type ObjectAt } from './world';

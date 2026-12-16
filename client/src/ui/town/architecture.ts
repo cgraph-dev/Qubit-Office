@@ -1,4 +1,4 @@
-import { crown, cupola, gable, ledge, returns } from './roofForms';
+import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { eaves, clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';

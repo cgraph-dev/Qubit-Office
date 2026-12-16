@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { nearbyTarget, swingPoint } from './gesture';
+import { nearbyTarget, swingPoint } from '../../art/town/gesture';
 it('requires a close idle sprite under the pointer and resolves overlapping targets', () => {
   const feet = new Map([
     ['near', { x: 3, y: 0 }],
@@ -21,7 +21,7 @@ it('lands at the clicked facade in projected coordinates and limits long swings'
   expect(swingPoint(from,{x:500,y:120},pitch)).toEqual({x:148,y:140});
 });
 
-import { reaction } from './gesture';
+import { reaction } from '../../art/town/gesture';
 it('keeps task-specific dialogue off visitors and idle agents with no completed tasks', () => {
   expect(reaction(undefined,0).call).toBe('');
   expect(reaction({status:'idle',recent:[]},1).call).toBe('');

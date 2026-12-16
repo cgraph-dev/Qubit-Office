@@ -1,6 +1,6 @@
 import { lounger, swimmer } from './summer';
 import { tr } from '../../../../shared/i18n';
-import { tools } from './horticulture';
+import { tools } from '../../art/town/horticulture';
 import type { AgentInfo } from '../../../../shared/types';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));

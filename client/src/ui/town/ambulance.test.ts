@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { ambulanceAt } from './ambulance';
 import { lots } from './harbor';
-import { setback } from './forecourt';
+import { setback } from '../../art/town/forecourt';
 
 it('backs into a separate bay, opens the hatch and returns empty after the handoff', () => {
   expect(ambulanceAt(0).x).toBeLessThan(ambulanceAt(3).x);

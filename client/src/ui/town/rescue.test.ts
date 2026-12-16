@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { lots } from './harbor';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 import { rescueFlight } from './rescue';
 
 const sites = { hospital: lots.hospital, beach: lots.beach };

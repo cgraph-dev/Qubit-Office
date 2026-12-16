@@ -1,4 +1,4 @@
-import { pixelClip } from './pixel';
+import { pixelClip } from '../../art/town/pixel';
 import { tr } from '../../../../shared/i18n';
 import { damage, secondPhase } from './guardianTurns';
 import { expedition } from './vaultRoute';

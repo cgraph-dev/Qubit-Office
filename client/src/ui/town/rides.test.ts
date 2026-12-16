@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { fairgroundAt, carouselAt, tossAt } from './rides';
+import { fairgroundAt, carouselAt, tossAt } from '../../art/town/rides';
 
 it('keeps six distinct local visitors on one continuous loop', () => {
   for (let t = 0; t < 48; t += 0.125) {

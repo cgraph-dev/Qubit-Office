@@ -6,7 +6,7 @@ import {
   rgbCss,
   type DaylightMode,
 } from '../../world/render/daylight';
-import { pixelClip } from './pixel';
+import { pixelClip } from '../../art/town/pixel';
 const override = parseHourParam(typeof location === 'undefined' ? null : location.search);
 export function cityAmbient(mode: DaylightMode) {
   return ambientAt(effectiveHour(mode, override, new Date()));

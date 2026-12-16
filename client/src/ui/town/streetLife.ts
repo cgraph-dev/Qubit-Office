@@ -1,5 +1,5 @@
-import { setback } from './forecourt';
-import { groundPitch } from './projection';
+import { setback } from '../../art/town/forecourt';
+import { groundPitch } from '../../art/town/projection';
 import { serviceDoors } from './serviceDoors';
 import { dispatchAt } from './dispatch';
 import { frontageStop } from './excursions';

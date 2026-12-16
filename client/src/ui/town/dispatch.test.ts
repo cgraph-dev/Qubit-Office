@@ -1,5 +1,5 @@
 import { bays, parkedDepth, serviceLots } from './serviceDoors';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 import { it, expect } from 'vitest';
 import { lines, timetable } from './journeys';
 import { motorShoulder, dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';

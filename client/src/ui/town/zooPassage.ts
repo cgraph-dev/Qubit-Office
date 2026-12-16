@@ -1,4 +1,4 @@
-import { tools } from './horticulture';
+import { tools } from '../../art/town/horticulture';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 

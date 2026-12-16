@@ -1,4 +1,4 @@
-import { translateDemo } from './translateDemo';
+import { translateDemo } from '../translateDemo';
 // Estado do escritório no navegador: recebe snapshots/feed/avisos do servidor via SSE
 // (ou do simulador local quando a URL tem ?mock=1) e notifica os assinantes.
 // Fonte alternativa (o timelapse, ui/timelapse.ts): pushReplay() publica snapshots reconstruídos e o

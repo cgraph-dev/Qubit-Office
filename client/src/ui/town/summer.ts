@@ -1,4 +1,4 @@
-import { tools } from './horticulture';
+import { tools } from '../../art/town/horticulture';
 type C = CanvasRenderingContext2D;
 const ink = '#30253f', ivory = '#fff6db';
 

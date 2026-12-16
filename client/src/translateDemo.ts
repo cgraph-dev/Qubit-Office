@@ -1,4 +1,4 @@
-import { tr } from '../../../shared/i18n';
+import { tr } from '../../shared/i18n';
 
 declare const __DEMO_PHRASES__: string[][];
 const direct = new Map<string,string>();

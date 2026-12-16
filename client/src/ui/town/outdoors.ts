@@ -1,7 +1,7 @@
 
 import { hen } from './ridgeWildlife';
 import { coconut } from './palm';
-import { gable, ledge, returns } from './roofForms';
+import { gable, ledge, returns } from '../../art/town/roofForms';
 import { farmBuildings, farmMarket } from './harvest';
 import { lastFerry, wetlands, wetlandAt } from './littoral';
 import { volleyball } from './volleyball';
@@ -9,17 +9,17 @@ import { pasture, apiary, koi } from './meadowLife';
 import { drawCatch } from './fishing';
 import { beachAt, beachClock, volleyDuration } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
-import { pixelClip } from './pixel';
+import { pixelClip } from '../../art/town/pixel';
 import { parkGuestAge, parkSet } from './match';
-import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
+import { gardenPath, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
 import { speaker } from './conversation';
-import { bandstand, seat, grounds, tools } from './horticulture';
+import { bandstand, seat, grounds, tools } from '../../art/town/horticulture';
 import { tide } from './waterfront';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
 import type { ExteriorProp } from '../../world/layout/types';
-import { parkLife, parkRunners } from './greenway';
+import { parkLife, parkRunners } from '../../art/town/greenway';
 import { ghostOffset } from './effects';
 
 // One transparent scenery layer per site, kept separate from animated tree

@@ -1,5 +1,5 @@
 import { sportContact } from './sportContact';
-import { impact } from './clips';
+import { impact } from '../../art/town/clips';
 import type { Pose, HeldItem, Dir, FurnitureKind } from '../../art/api';
 import { carSprite } from '../../world/render/props';
 import { projectFilm } from './lanternFlight';

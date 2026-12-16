@@ -5,7 +5,7 @@ import { feedingRail } from './zooPath';
 import { lamp } from './lamplight';
 import { zooWest, bridgeY, boardwalkX, overlooks } from './zooPath';
 export { zooWest } from './zooPath';
-import { tools } from './horticulture';
+import { tools } from '../../art/town/horticulture';
 import { tr } from '../../../../shared/i18n';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';

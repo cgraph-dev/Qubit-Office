@@ -1,4 +1,4 @@
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 import { roadVehicle } from './vehicles';
 
 type C = CanvasRenderingContext2D;

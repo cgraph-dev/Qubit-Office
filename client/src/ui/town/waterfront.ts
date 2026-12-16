@@ -1,5 +1,5 @@
 import { coconut } from './palm';
-import { gable, ledge } from './roofForms';
+import { gable, ledge } from '../../art/town/roofForms';
 import { buoys, gull, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';

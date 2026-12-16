@@ -1,5 +1,5 @@
-import { impact } from './clips';
-import { pixelClip } from './pixel';
+import { impact } from '../../art/town/clips';
+import { pixelClip } from '../../art/town/pixel';
 import { dragon } from './sky';
 import { sideCar } from './vehicles';
 

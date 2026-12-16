@@ -1,5 +1,5 @@
 import { gull } from './seaLife';
-import { fly } from './flight';
+import { fly } from '../../art/town/flight';
 import { ghostOffset } from './effects';
 export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: number, size = 1, jaw = 0) {
   c.save();

@@ -1,4 +1,4 @@
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 import type { StreetLayer } from './frontage';
 
 export type SignalPhase = 'drive' | 'clear' | 'walk';

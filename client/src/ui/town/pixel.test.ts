@@ -28,7 +28,7 @@ it.each(clips)('renders visible PixelFX pixels for %s', (name) => {
   expect(data.some((v, i) => i % 4 === 3 && v > 0)).toBe(true);
 });
 
-import { validSheet, manifest, describeClip } from './fxManifest';
+import { validSheet, manifest, describeClip } from '../../art/town/fxManifest';
 it('rejects invalid sheets and unknown clips before allocating a texture', () => {
   expect(manifest.size).toBe(12);
   for (const clip of manifest.values()) expect(clip?.trigger).toBeTruthy();

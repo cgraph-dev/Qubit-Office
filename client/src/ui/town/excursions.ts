@@ -1,5 +1,5 @@
 import { benchProp } from './yardBreak';
-import { setback } from './forecourt';
+import { setback } from '../../art/town/forecourt';
 import { boardwalkX, bridgeY, overlooks } from './zooPath';
 import { eastThreshold } from './eastLots';
 import type { Dir, Pose, HeldItem } from '../../art';

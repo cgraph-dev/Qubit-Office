@@ -1,6 +1,6 @@
 import { building } from './architecture';
 import type { StreetLayer } from './frontage';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 
 // Thresholds live on the same four-unit grid as the two district entrances.
 // A broader cottage lane follows the ridge. Smaller terraces wrap the spring.

@@ -1,4 +1,4 @@
-import { reaction, ribbonWhip, tears } from '../ui/town/gesture';
+import { reaction, ribbonWhip, tears } from '../art/town/gesture';
 import { reducedMotion } from './render/github-fx';
 // Mundo do escritório: liga a simulação (sim/), o desenho (render/), a câmera e a entrada,
 // e implementa o contrato WorldApi consumido pela UI.

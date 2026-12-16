@@ -1,6 +1,6 @@
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 
 type Sites = { hospital: readonly number[]; beach: readonly number[] };
 type C = CanvasRenderingContext2D;

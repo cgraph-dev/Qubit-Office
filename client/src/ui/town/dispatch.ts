@@ -1,5 +1,5 @@
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 import { roadVehicle } from './vehicles';
 type C = CanvasRenderingContext2D;
 type Point = readonly [number, number];

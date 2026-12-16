@@ -5,7 +5,7 @@ import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 import { propSprite } from '../../world/render/props';
-import { impact } from './clips';
+import { impact } from '../../art/town/clips';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const blend = (a: number, b: number, t: number) => a + (b - a) * clamp(t);

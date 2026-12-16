@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { gardenPath, joggerAt, gardenSeats, parkBenchPath } from './gardenPaths';
+import { gardenPath, joggerAt, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
 
 for (const site of ['garden', 'farm', 'park']) {
   it(site + ' uses both approach lanes and both visitors return to their bench walk', () => {

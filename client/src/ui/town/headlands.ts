@@ -1,8 +1,8 @@
 import { ridgePaving, roadGrain } from './streetMaterials';
-import { attractions } from './midway';
-import { fairground } from './greenway';
+import { attractions } from '../../art/town/midway';
+import { fairground } from '../../art/town/greenway';
 import { residentialPlot } from './residential';
-import { bed, turf, wind } from './horticulture';
+import { bed, turf, wind } from '../../art/town/horticulture';
 import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth } from './geography';

@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../../../shared/hash';
 import { datePalm } from './regional';
-import { foliage } from './horticulture';
+import { foliage } from '../../art/town/horticulture';
 
 type C = CanvasRenderingContext2D;
 type Sprite = { canvas: HTMLCanvasElement; ax: number; ay: number };

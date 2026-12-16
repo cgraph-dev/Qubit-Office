@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
 import { residences } from './residential';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
   it('links every new ' + district + ' threshold without running paths under houses', () => {

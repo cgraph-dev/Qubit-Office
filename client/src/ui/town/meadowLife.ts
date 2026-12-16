@@ -1,4 +1,4 @@
-import { tools } from './horticulture';
+import { tools } from '../../art/town/horticulture';
 type C = CanvasRenderingContext2D;
 
 export function pasture(c: C, t: number) {

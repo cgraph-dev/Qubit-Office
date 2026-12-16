@@ -1,6 +1,6 @@
 import type { SeasonalTheme } from '../../world/api';
-import { pixelClip } from './pixel';
-import { impact } from './clips';
+import { pixelClip } from '../../art/town/pixel';
+import { impact } from '../../art/town/clips';
 type C = CanvasRenderingContext2D;
 
 // A second light rig for the street, anchored in world coordinates.

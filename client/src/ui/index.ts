@@ -73,7 +73,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     (resumedCity!==undefined ? resumedCity!==null : params.get('city') === '1' || !location.search ||
       (store.mock && (params.get('city') === 'demo' || location.search === '?mock=1')));
   let loadingMap = startMap;
-  window.addEventListener('pagehide',()=>{
+  if (typeof window !== 'undefined') window.addEventListener('pagehide',()=>{
     if(!loadingMap && !root.querySelector('dialog.town[open]'))saveCity(null);
   });
   const storage = safeLocalStorage();

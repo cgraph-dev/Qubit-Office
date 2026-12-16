@@ -1,19 +1,19 @@
 import { roadGrain } from './streetMaterials';
-import { forecourt, setback } from './forecourt';
+import { forecourt, setback } from '../../art/town/forecourt';
 import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
 import { dryCoast, regionalTree, snowfield, paving } from './biomes';
-import { facadeHeight, groundPitch } from './projection';
+import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
 import { memorial, memorialGarden, sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
-import { promenadeGround } from './greenway';
-import { bed, wind, turf } from './horticulture';
+import { promenadeGround } from '../../art/town/greenway';
+import { bed, wind, turf } from '../../art/town/horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,

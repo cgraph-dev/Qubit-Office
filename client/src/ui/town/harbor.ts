@@ -1,4 +1,4 @@
-import { facadeHeight } from './projection';
+import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
 import { terracePaths } from './residential';
 import { zooAnnex } from './zoo';
@@ -13,7 +13,7 @@ import { ridgeBenches, ridgePaths } from './ridge';
 import { excludeTraffic } from './pavement';
 import { headlands, margin, ridgeLife } from './headlands';
 import { turnSignal, type StreetVehicle } from './vehicles';
-import { seat } from './horticulture';
+import { seat } from '../../art/town/horticulture';
 import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade } from './highlands';

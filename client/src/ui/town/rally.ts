@@ -1,6 +1,6 @@
 import { appearanceFromSeed, characterSprite, furnitureSprites, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
-import { impact } from './clips';
+import { impact } from '../../art/town/clips';
 import { scoreBoard, streak } from './sportEffects';
 
 // The fourth return goes wide. Alternate service after a short celebration.

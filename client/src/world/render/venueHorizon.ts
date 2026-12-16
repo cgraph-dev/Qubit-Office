@@ -1,6 +1,6 @@
 import { caravan } from './campground';
-import { jet } from '../../ui/town/flight';
-import { impact } from '../../ui/town/clips';
+import { jet } from '../../art/town/flight';
+import { impact } from '../../art/town/clips';
 import { district } from './districtGround';
 
 type C = CanvasRenderingContext2D;

@@ -1,5 +1,5 @@
 import { propSprite } from '../../world/render/props';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 
 type C = CanvasRenderingContext2D;
 const ink = '#362939',

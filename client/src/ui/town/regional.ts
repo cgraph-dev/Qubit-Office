@@ -1,4 +1,4 @@
-import { crown, cupola, gable, ledge, returns } from './roofForms';
+import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. Only the moving lanterns need another pass at street level.

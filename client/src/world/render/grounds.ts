@@ -1,6 +1,6 @@
 import { caravan } from './campground';
 import { nightLobby, recital } from './performance';
-import { fairground } from '../../ui/town/greenway';
+import { fairground } from '../../art/town/greenway';
 import { cavern, cavernFloor } from './cavern';
 import { animals } from './habitats';
 import { exhibits } from '../layout/venue';

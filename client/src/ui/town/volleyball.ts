@@ -1,4 +1,4 @@
-import { impact } from './clips';
+import { impact } from '../../art/town/clips';
 import { scoreBoard, streak, strike } from './sportEffects';
 import type { Dir, Pose } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
