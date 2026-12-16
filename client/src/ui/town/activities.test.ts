@@ -1,3 +1,4 @@
+import { parkGuestAge } from './match';
 import { expect, it } from 'vitest';
 import { activityDuration, admitVisitors, canJoin, releaseVisitor, type Activity } from './activities';
 import { queueEntrances } from './yielding';
@@ -75,3 +76,11 @@ for (const removed of ['first', 'second']) {
     expect(games.size).toBe(0);
   });
 }
+
+it('admits a late listener without skipping entry or delaying the bench walk', () => {
+  const song = { id: 'performer', start: 10 };
+  expect(canJoin('park', song, 60)).toBe(true);
+  expect(canJoin('park', song, 70)).toBe(false);
+  expect(canJoin('park', { ...song, soloSide: 1 }, 60)).toBe(false);
+  expect([50, 51, 53, 63, 66].map(t => parkGuestAge(t, 50))).toEqual([0, 1, 3, 3, 6]);
+});

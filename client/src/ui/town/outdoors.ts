@@ -10,7 +10,7 @@ import { drawCatch } from './fishing';
 import { beachAt, beachClock, volleyDuration } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
 import { pixelClip } from './pixel';
-import { parkSet } from './match';
+import { parkGuestAge, parkSet } from './match';
 import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
 import { speaker } from './conversation';
 import { bandstand, seat, grounds, tools } from './horticulture';
@@ -829,7 +829,7 @@ export function outdoorsScene(
     // Extend only the stop. Entry, departure and the separate bench walk retain their speed.
     const visit = id === 'park' ? elapsed-Math.min(parkSet,Math.max(0,elapsed-3)) : elapsed;
 
-    const lead = (id==='park' ? !partner && soloSide!==1 : soloSide===1) ? undefined : gardenPath(id, id==='park' ? Math.max(0,visit-joined)*(6/ (6-joined)) : visit);
+    const lead = (id==='park' ? !partner && soloSide!==1 : soloSide===1) ? undefined : gardenPath(id, id==='park' ? parkGuestAge(elapsed, joined) : visit);
     if (lead)
       actor(
         lead.x,

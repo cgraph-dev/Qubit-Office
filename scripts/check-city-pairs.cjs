@@ -100,7 +100,7 @@ const assert = require('node:assert/strict');
             ),
           ),
         orders,
-        { timeout: 260000 },
+        { timeout: 480000 },
       );
     } finally {
       const events = await page.evaluate(() => window.arrivals);

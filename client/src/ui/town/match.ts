@@ -177,3 +177,8 @@ export function courtLine(site: string, age: number) {
   if (age >= finalWhistle) return 'courtBreak';
   return age < period * 2 ? 'quickPass' : site;
 }
+
+// A late guest walks in at normal speed and leaves with the rest of the audience.
+export function parkGuestAge(elapsed: number, joined: number) {
+  return Math.min(3, Math.max(0, elapsed - joined)) + Math.max(0, elapsed - parkSet - 3);
+}
