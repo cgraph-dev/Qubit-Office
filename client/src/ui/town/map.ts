@@ -1,3 +1,4 @@
+import { departure, intention, prepare, restDraw } from './errands';
 import { dispatchResidents, residentTrip } from './residentTrips';
 import { visitorScene } from './localVisits';
 import { seasonalSky } from './festivals';
@@ -2085,13 +2086,14 @@ export function cityMap(
     }
     // There are exactly as many walkers as doors. Release finished stops in
     // batches so they can exchange destinations without taking an occupied one.
-    if (!quiet.checked) dispatchResidents(residentsHere, lots, directions, clock, booked);
+    if (!quiet.checked) dispatchResidents(residentsHere, lots, directions, clock, booked, ambient.hour);
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       paintHosts(p.y);
       const local = localByWalker.get(p);
       if (local) {
-        p.walk = !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
+        const errand = !quiet.checked && departure(p.route, clock);
+        p.walk = !errand && !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
         if (p.walk) {
           p.dir = advanceWalker(p, dt);
           if (!p.route.length) {
@@ -2117,9 +2119,12 @@ export function cityMap(
         if (!positionPin(pin, x, y, site === 'pool')) continue;
         foreground(y);
         const parcel = streetProps[local.target];
+        visible.set(id,{x,y});
+        if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
+        const recoil = gesture?.id === id && now - gesture.start > 180 && now - gesture.start < 550 && !quiet.checked;
         const sprite = characterSprite({
-          appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: stop?.held ?? (p.walk ? parcel : undefined),
-          pose: stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
+          appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
+          pose: recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
           frame: Math.floor(clock * (p.walk || stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
         });
         c.save();
@@ -2260,7 +2265,7 @@ export function cityMap(
         if (!p.seated) {
           p.seated = true;
           p.satAt = clock;
-          p.pause = clock + idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000;
+          p.pause = clock + idleSitMs(() => restDraw(p.seed,p.visits), ctx.prefs.liveliness) / 1000;
           for (const other of crowd.values()) {
             if (other !== p && other.seated && other.reservation?.bench === p.reservation.bench) {
               other.pause = p.pause = Math.max(other.pause, p.pause);
@@ -2323,8 +2328,12 @@ export function cityMap(
           const onwardSite = !first && walks.find(w => w.x === p.x && w.y === p.y &&
             !seen.has(w.to) && !booked.has(w.to))?.to;
           const storyStop = !classic && !first && !quiet.checked && !ctx.store.replaying && stories.next(id, booked);
+          const last = Array.from(seen).at(-1) ?? '';
+          const goal = !classic && !quiet.checked && index >= 0 && !first &&
+            intention(last,p.seed,p.visits,ambient.hour)?.[1];
+          const next = goal && destinations.includes(goal) && !seen.has(goal) && !booked.has(goal) ? goal : undefined;
           const target = storyStop || (joinCouncil ? 'hall'
-            : first && (pair || !booked.has(outing)) ? outing : onwardSite || nextAddress(destinations, seen, booked, Math.random, classic ? undefined : {
+            : first && (pair || !booked.has(outing)) ? outing : onwardSite || next || nextAddress(destinations, seen, booked, Math.random, classic ? undefined : {
               hour: ambient.hour,
               minutes: 15 - new Date().getMinutes() % 15,
               distance: site => Math.hypot(lots[site][0] - p.x, lots[site][1] - p.y),
@@ -2341,6 +2350,7 @@ export function cityMap(
           const route = transfer?.route ?? direct;
           if (transfer) rides.passengers.set(id, transfer.plan);
           if (route && index >= 0) {
+            if (!transfer && !first && !classic) prepare(route,last,target,clock);
             seen.add(target);
             memory.set(id, seen);
             booked.add(target);
@@ -2351,12 +2361,13 @@ export function cityMap(
           p.pause =
             clock +
             p.route.length * 0.12 +
-            (idle.has(id) ? idleSitMs(() => ((p.seed >>> 0) % 997) / 997, ctx.prefs.liveliness) / 1000 : 2);
+            (idle.has(id) ? idleSitMs(() => restDraw(p.seed,p.visits), ctx.prefs.liveliness) / 1000 : 2);
         }
       }
       const crossingDoor = phase === 'boarding' || phase === 'alighting';
+      const errand = idle.has(id) && !quiet.checked && departure(p.route,clock);
       p.walk = crossingDoor;
-      if (p.route.length && (quiet.checked ? p === me : !waiting?.has(p) && !queued.has(p) && !hold?.(p))) {
+      if (!errand && p.route.length && (quiet.checked ? p === me : !waiting?.has(p) && !queued.has(p) && !hold?.(p))) {
         if (quiet.checked) {
           p.x = p.route.at(-2)!;
           p.y = p.route.at(-1)!;
@@ -2415,10 +2426,10 @@ export function cityMap(
       const opacity = crossingDoor ? p.doorAlpha : stairs?.alpha ?? 1 - entry;
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
-        held: carrying ?? outing?.held,
+        held: errand ? errand.held : carrying ?? outing?.held,
         dir: swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
         seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
-        pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
+        pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
       });
       const x = resting
@@ -2502,7 +2513,8 @@ export function cityMap(
         dialogue.say(site, -1, x, head, focused);
       }
       if (a) {
-        if (hello) dialogue.add(tr('Olá!'), x, head, true, focused);
+        if (errand) dialogue.add(errand.line(),x,head,true,focused);
+        else if (hello) dialogue.add(tr('Olá!'), x, head, true, focused);
         if (speaking) {
           const site = chatting && friends.knows(id,chatting[0]) && elapsed < 10
             ? 'companions'

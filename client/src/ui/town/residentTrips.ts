@@ -1,3 +1,4 @@
+import { intention, prepare } from './errands';
 import { connectedWalk } from './journeys';
 
 type Lots = Record<string, readonly number[]>;
@@ -30,10 +31,14 @@ type Traveler = {
   recent:string[];
 };
 
-export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>) {
+export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>, hour = 12) {
   const ready = people.filter(({person:p}) => !p.route.length && clock >= p.pause);
   if (ready.length === 1 && people.length === Object.keys(lots).length) return;
-  if (!ready.length || (ready.length < 4 && !ready.some(({person:p}) => clock - p.pause >= 2))) return;
+  if (!ready.length || (ready.length < 5 && !ready.some(({person:p}) => clock - p.pause >= 6))) return;
+  // Wait briefly for a third candidate rather than bouncing the same pair between gates.
+  if (ready.length === 2 && people.length === Object.keys(lots).length &&
+      ready.some((l,i) => l.recent.includes(ready[1-i].target)) &&
+      ready.every(l => clock - l.person.pause < 12)) return;
   const claimed = new Set(people.filter(l => !ready.includes(l)).map(l => l.target));
   ready.sort((a,b) => a.person.pause - b.person.pause);
   while (ready.length) {
@@ -42,10 +47,13 @@ export function dispatchResidents(people: Traveler[], lots: Lots, find: Directio
     // Keep an exit for the last walker instead of leaving them at a gate
     // someone else is approaching.
     const lastGate = ready.length === 1 && !claimed.has(ready[0].target) ? ready[0].target : undefined;
-    const trip = residentTrip(lots, find, p.x, p.y, p.seed, p.visits, local.recent, claimed, busy, lastGate);
+    const plan = intention(local.target,p.seed,p.visits,hour);
+    const goal = plan && !busy.has(plan[1]) && !local.recent.includes(plan[1]) ? plan[1] : undefined;
+    const trip = residentTrip(lots, find, p.x, p.y, p.seed, p.visits, local.recent, claimed, busy, lastGate ?? goal);
     if (!trip) continue;
     claimed.add(trip.site);
     p.inside = p.outside = '';
+    prepare(trip.route,local.target,trip.site,clock);
     local.target = trip.site;
     p.route = trip.route;
     local.recent.push(trip.site);
