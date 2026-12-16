@@ -1,3 +1,4 @@
+import { settledPaint } from './settledPaint';
 import { lamp } from './lamplight';
 import { turnSignal, type StreetVehicle } from './vehicles';
 import { journeyPhase, lines, timetable, vehicleAt, type Journey } from './journeys';
@@ -51,8 +52,13 @@ function shelter(c: C, x: number, y: number, night = 0) {
   r(14, -23, 9, 8, ink);
   r(15, -22, 7, 6, '#f4ddb3');
   for (const v of [-21, -19, -17]) r(16, v, 4, 0.8, '#476881');
+  shelterLights(c, x, y, night);
+}
+
+function shelterLights(c: C, x: number, y: number, night = 0) {
   if (night > 0) {
-    r(-18, -30, 26, 1, '#fff2bd');
+    c.fillStyle = '#fff2bd';
+    c.fillRect(x - 18, y - 30, 26, 1);
     lamp(c, x - 5, y - 28, 15, night * 0.72);
     lamp(c, x + 18, y - 32, 8, 0.7 * night, 'ice');
   }
@@ -183,7 +189,11 @@ export function roadTransit(
   const passengers = new Map<string, Journey>();
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     for (const [x, y] of shelters) {
-      layers.push({ x: x * 2, y: y * 2, paint: (c, _t, _doors, night) => shelter(c, x * 2, y * 2, night) });
+      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2));
+      layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
+        body(c);
+        shelterLights(c, x * 2, y * 2, night);
+      } });
       const stop = document.createElement('button');
       stop.type = 'button';
       stop.setAttribute('aria-label', tr('Ônibus'));

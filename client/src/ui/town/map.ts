@@ -50,7 +50,7 @@ import { residences } from './residential';
 import { zooActions, zooWest } from './zoo';
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
-import { iconButton } from '../dom';
+import { iconButton, setHidden } from '../dom';
 import { arrivalSlots, exitAvailable, freeArrival } from './arrivals';
 import { guardianSite, guardian, guardPose, parkingIncident } from './incidents';
 import { groundPitch } from '../../art/town/projection';
@@ -848,7 +848,7 @@ export function cityMap(
     pin.className = 'town-resident';
     pin.title = tr('Visitante') + ' · ' + name;
     pin.setAttribute('aria-label', pin.title);
-    pin.hidden = true;
+    setHidden(pin, true);
     pin.onclick = () => recruit(ctx, parent, name);
     map.append(pin);
     return pin;
@@ -935,7 +935,7 @@ export function cityMap(
     for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hostPins.get(person.id)!.hidden = true;
     for (const l of locals) {
       l.active = !ctx.store.replaying && !hired.has(l.name);
-      if (!l.active) l.pin.hidden = true;
+      if (!l.active) setHidden(l.pin, true);
     }
   }
   syncResidents();
@@ -2110,16 +2110,19 @@ export function cityMap(
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
     function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
         const left = ox + x * scale, bottom = oy + y * groundY;
-        pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
-        if (pin.hidden) return false;
+        if (left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height) {
+          setHidden(pin, true);
+          return false;
+        }
         const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
         // Keep painting the visitor when their enlarged overview target would
         // steal an entrance. Street-scale portraits always remain interactive.
         if (scale < .78 && entranceCenters.some(([a,b]) =>
           Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + h/2) < h/2 + 2)) {
-          pin.hidden = true;
+          setHidden(pin, true);
           return true;
         }
+        setHidden(pin, false);
         pin.style.width = w + 'px';
         pin.style.height = h + 'px';
         pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
@@ -2135,7 +2138,7 @@ export function cityMap(
         continue;
       }
       if (activities.includes(site) || !localGuests(site).includes(person)) {
-        pin.hidden = true;
+        setHidden(pin, true);
         continue;
       }
       const [x,y] = lots[site];
@@ -2143,7 +2146,7 @@ export function cityMap(
       const group = localGuests(site);
       const shift = streetShift(site, group.indexOf(person), clock, group.length > 1);
       const step = shift ?? (staysOutside(site) ? gardenVisit(site, age) : excursion(site, age, 9-age));
-      if (!step) { pin.hidden = true; continue; }
+      if (!step) { setHidden(pin, true); continue; }
       const px = Math.round(x + step.x), py = Math.round(y + step.y);
       if (!positionPin(pin, px, py)) continue;
       visible.set(person.id,{x:px,y:py});
@@ -2196,7 +2199,7 @@ export function cityMap(
         const phase = p.outside && stopPhase(age, yard, approachTime(p.outside), stayLength(p.outside, indoorSeconds));
         p.inside = phase === 'inside' ? p.outside : '';
         if (p.inside) {
-          local.pin.hidden = true;
+          setHidden(local.pin, true);
           continue;
         }
         if (!draw) continue;

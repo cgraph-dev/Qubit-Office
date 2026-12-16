@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Os visitantes da fazenda e do jardim alternam percursos e descansam em horários diferentes nos quatro bancos de cada espaço.
+- Na vista panorâmica, os abrigos de ônibus reaproveitam o desenho quando a câmera para. A iluminação continua ao vivo e os marcadores de visitantes evitam mudanças de visibilidade redundantes.
 - O painel de atividade evita atualizar a interface ao rolar automaticamente sem novidades. As linhas que saem juntas são medidas antes das animações para reduzir recálculos de layout.
 - O escritório e a cidade mantêm a cadência em telas de 75 a 165 Hz. Nas calçadas retas, os pedestres conservam a distância entre passos sem pular a verificação de cada travessia.
 - Ligamos as calçadas da estação, do teatro e do centro, acrescentamos uma travessia junto à delegacia e estendemos o deque da praia. Os testes cobrem os dois sentidos entre os 49 destinos.
