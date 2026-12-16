@@ -1,0 +1,23 @@
+appId: dev.cgraph.qubitcity
+artifactName: Qubit-City-${version}-${os}-${arch}.${ext}
+productName: Qubit City
+files:
+  - main.cjs
+extraResources:
+  - from: runtime
+    to: city
+icon: ../dist/client/assets/brand/icon-512.png
+publish:
+  provider: github
+  owner: cgraph-dev
+  repo: Qubit-Office
+win:
+  target: nsis
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  identity: null
+linux:
+  target: AppImage
+  category: Office
+  executableName: qubit-city

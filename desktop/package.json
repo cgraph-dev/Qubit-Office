@@ -1,0 +1,1 @@
+{"name":"qubit-city","version":"1.1.0","private":true,"author":"cgraph-dev","description":"Qubit City desktop","license":"MIT","main":"main.cjs","repository":"github:cgraph-dev/Qubit-Office","devDependencies":{"electron":"^45.7.0","electron-builder":"^26.18.0"},"dependencies":{"electron-updater":"^6.8.11"},"overrides":{"semver":"7.8.6","tar":"8.1.9"}}
