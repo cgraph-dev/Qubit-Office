@@ -1,5 +1,5 @@
 import type { Dir } from '../art';
-type Resident = {name:string;target:string;x:number;y:number;route:number[];entered:number;pause:number;outside:string};
+type Resident = {visits?:number;name:string;target:string;x:number;y:number;route:number[];entered:number;pause:number;outside:string};
 function validRoute(a:unknown):a is number[]{
   return Array.isArray(a)&&a.length<=5000&&a.length%2===0&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
 }

@@ -15,7 +15,7 @@ it('keeps the assigned counter and chair across a recall and a new arrival', () 
 });
 
 it('preserves feet on a redirect and retraces the approach before picking up another route', () => {
-  for (const time of [1, 3, 7, 12, 24]) {
+  for (let time = 0; time < coffeeDuration; time += 0.25) {
     const trip: CafeTrip = { seat: 0, delivery: false };
     const before = coffeeStep(trip, time);
     const start = leaveCafe(trip, time);

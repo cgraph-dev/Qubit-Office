@@ -881,6 +881,8 @@ export function cityMap(
     local.target=w.target;
     const {x,y,route,pause,entered,outside}=w;
     Object.assign(local.person,{x,y,route,pause,entered,outside});
+    // Visit parity selects the resident’s current activity and puzzle chamber.
+    if (typeof w.visits === "number" && Number.isSafeInteger(w.visits) && w.visits >= 0) local.person.visits = w.visits;
   }
   function beginStop(p: ReturnType<typeof walker>, site: string, now: number) {
     p.entered = now;
@@ -1096,7 +1098,7 @@ export function cityMap(
     clock = restore?.clock ?? 0;
   function persist(){
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
-      walkers:locals.map(({name,target,person:p})=>({name,target,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside})),
+      walkers:locals.map(({name,target,person:p})=>({name,target,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
       x:me.x,y:me.y,route:me.route,dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);

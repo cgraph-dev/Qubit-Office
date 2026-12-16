@@ -27,6 +27,19 @@ const assert = require('node:assert/strict');
       await page.reload();
       await back.waitFor();
       assert.equal(await back.innerText(), label);
+      const restored = await page.evaluate(() => {
+        const key = 'qubit-city:view:2:' + location.pathname + location.search;
+        const prior = JSON.parse(sessionStorage.getItem(key));
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+        const current = JSON.parse(sessionStorage.getItem(key));
+        return [prior, current].map(s => [s.venue, s.walkers.map(w => [w.name, w.visits])]);
+      });
+      assert.equal(restored[0][0], 'dungeon');
+      assert(restored[0][1].length > 1);
+      for (const [name, visits] of restored[0][1]) {
+        assert(Number.isSafeInteger(visits));
+        assert(restored[1][1].some(([n, v]) => n === name && v >= visits));
+      }
       await back.click();
       await door.waitFor({state:'attached'});
       assert.deepEqual(errors, []);
