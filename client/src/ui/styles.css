@@ -12018,3 +12018,5 @@ html.is-replay #world {
 @media (pointer: coarse) {
   .ui-root .ui-sidebar .ui-agent { min-height: 48px; }
 }
+
+.ui-about__new .ui-usage-setup__cmd { display: block; margin-block: 4px; overflow-wrap: anywhere; }

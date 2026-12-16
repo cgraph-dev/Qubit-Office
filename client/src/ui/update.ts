@@ -29,6 +29,8 @@ export class UpdateBanner {
   }
 
   private start(): void {
+    this.stop();
+    this.left = RELOAD_IN_S;
     setHidden(this.el, false);
     this.tick();
     this.timer = setInterval(() => this.tick(), 1_000);
@@ -50,7 +52,7 @@ export class UpdateBanner {
   }
 
   private stop(): void {
-    if (this.timer) clearInterval(this.timer);
+    if (this.timer !== null) clearInterval(this.timer);
     this.timer = null;
   }
 }

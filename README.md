@@ -40,6 +40,25 @@ Choose **Map**, drag across the streets and click a building. The camera buttons
 
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 
+## Updating the city
+
+**Settings → About** checks [published releases](https://github.com/cgraph-dev/Qubit-Office/releases) every six hours by default. You can also check manually. A push to main alone does not trigger a release notice. Installation stays under your control.
+
+For a Git installation on main, stop the server with Ctrl+C. From the project folder run each line separately, stopping if a command fails.
+
+```sh
+git pull --ff-only
+npm ci
+npm run build
+npm start
+```
+
+This tracks the newest main commit, which can include changes since the last release. To stay on a specific version, fetch tags with `git fetch --tags` and use `git switch --detach TAG` with the published tag in place of the pull command. Use `git switch main` to return to the rolling version. Keep local edits safe and back up your data directory (normally `~/.qubit-office`) before upgrading.
+
+For ZIP installs, extract the new source into a fresh folder and run the three npm commands there. For the Linux user service, replace `npm start` with `systemctl --user restart qubit-office`. Docker users can follow the [manual](docs/manual/en.md).
+
+The browser client and local Node server use the same commands on Windows, Linux and macOS. Check the [CI matrix](https://github.com/cgraph-dev/Qubit-Office/actions/workflows/ci.yml) for recent results. The systemd installer is Linux-specific. Optional terminals, account integrations and desktop notifications depend on the host.
+
 ## Three stops on your first visit
 
 | Stop | What to watch for |

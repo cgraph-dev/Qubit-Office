@@ -253,12 +253,12 @@ The version in use shows up in the top bar, next to "Connected", and in **Settin
 Qubit Office checks GitHub for a new version (the [releases](https://github.com/cgraph-dev/Qubit-Office/releases)
 of this repository). When there is one, the green **New version** badge appears in place of the number, along with a notice and a dot on the
 settings button. **About** has the link to what changed and the **Check now** button (each version's notes
-are also in [`CHANGELOG.md`](../../CHANGELOG.md)). To update:
+are also in [`CHANGELOG.md`](../../CHANGELOG.md)). The check only notifies you. For a Node install, stop the running server and follow the [update steps](../../README.md#updating-the-city). For Docker, use the following commands.
 
 ```bash
-git pull
-npm install
-npm run docker:up        # ou: npm run build && npm start (e depois npm run mod:install)
+git pull --ff-only
+npm ci
+npm run docker:up
 ```
 
 `docker:up` also updates the mod in the accounts where it's already installed, installs it in the ones that don't have it yet (skip with `--no-mod`) and tells you:

@@ -256,9 +256,9 @@ le bouton des réglages. Dans **À propos**, vous trouverez le lien vers ce qui 
 maintenant** (les notes de chaque version sont aussi dans [`CHANGELOG.md`](../../CHANGELOG.md)). Pour mettre à jour :
 
 ```bash
-git pull
-npm install
-npm run docker:up        # ou: npm run build && npm start (e depois npm run mod:install)
+git pull --ff-only
+npm ci
+npm run docker:up
 ```
 
 `docker:up` met aussi à jour le mod dans les comptes où il est déjà installé, l'installe dans ceux qui ne l'ont pas encore (pour passer : `--no-mod`) et

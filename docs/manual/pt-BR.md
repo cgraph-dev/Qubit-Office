@@ -245,9 +245,9 @@ botão de configurações. Em **Sobre** ficam o link do que mudou e o botão **V
 versão também estão no [`CHANGELOG.md`](../../CHANGELOG.md)). Para atualizar:
 
 ```bash
-git pull
-npm install
-npm run docker:up        # ou: npm run build && npm start (e depois npm run mod:install)
+git pull --ff-only
+npm ci
+npm run docker:up
 ```
 
 O `docker:up` também atualiza o mod nas contas em que ele já está instalado, instala nas que ainda não o têm (para pular: `--no-mod`) e avisa:

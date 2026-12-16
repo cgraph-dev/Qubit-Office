@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Atualizamos as instruções de instalação e atualização. Avisos repetidos de nova versão agora compartilham um único temporizador.
 - Ampliamos a pista entre as guias, as trilhas da serra e os canteiros dos jardins. Novas alamedas ligam o lago e a entrada.
 - Passos preservam a velocidade nas curvas. Pisos têm bordas com relevo e o impacto solta faíscas que perdem força.
 - O camping ganhou trailers, luzes e fogueira. O pátio da base tem uma nova formação e veículo de serviço. Os caminhos receberam pedras intercaladas.
