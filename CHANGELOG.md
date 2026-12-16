@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- O escritório e a cidade mantêm a cadência em telas de 75 a 165 Hz. Nas calçadas retas, os pedestres conservam a distância entre passos sem pular a verificação de cada travessia.
 - Ligamos as calçadas da estação, do teatro e do centro, acrescentamos uma travessia junto à delegacia e estendemos o deque da praia. Os testes cobrem os dois sentidos entre os 49 destinos.
 - A vista panorâmica usa uma tarefa em segundo plano para animar a floresta. Ao mover a câmera, as árvores continuam a ser desenhadas diretamente.
 - Separamos as fachadas do café e do banco, alinhamos as calçadas do hotel e do restaurante e agrupamos o desenho das palmeiras e guirlandas.

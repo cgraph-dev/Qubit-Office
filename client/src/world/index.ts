@@ -21,7 +21,7 @@ import { Renderer } from './render/renderer';
 import { Sim, type VisitLight } from './sim/sim';
 import { NO_INTENT, VISITOR_ID, visitorInfo, type VisitorIntent } from './sim/visitor';
 import { SoundCues } from './sound-cues';
-import { ACTIVE_GRACE_MS, frameCapFor, sleepsBetweenFrames } from './pacing';
+import { ACTIVE_GRACE_MS, frameGate, frameCapFor, sleepsBetweenFrames } from './pacing';
 
 export * from './api';
 export type { WorldDebug } from './debug';
@@ -94,6 +94,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let raf = 0;
   /** Próximo quadro agendado num setTimeout (ritmo abaixo de 30 qps); 0 = nenhum. */
   let timer: ReturnType<typeof setTimeout> | 0 = 0;
+  const due = frameGate();
   let lastTs = 0;
   let hiddenAt = 0;
   /** Escritório fora da tela (cidade aberta): sem laço de desenho nem teclado da câmera. */
@@ -356,8 +357,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       motion: renderer.motion,
     });
     schedule(cap);
-    // 2 ms de folga: com 30 qps num monitor de 60 Hz, o quadro de 33,3 ms não pode cair para o seguinte.
-    if (cap && !sleepsBetweenFrames(cap) && lastTs && ts - lastTs < 1000 / cap - 2) return;
+    if (!due(ts, sleepsBetweenFrames(cap) ? 0 : cap, !lastTs)) return;
     const real = Date.now();
     // até 0,25 s: a 5 qps (economia sem foco) o quadro dura 0,2 s e a simulação não pode andar mais devagar
     const realDt = lastTs ? Math.min(0.25, Math.max(0, (ts - lastTs) / 1000)) : 1 / 60;

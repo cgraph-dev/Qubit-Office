@@ -5,15 +5,31 @@ type Pedestrian = Point & { route: number[] };
 // Move at most one cell per tick so each crossing and gate is checked.
 // Footfall phase belongs to distance travelled, including short steps at a turn.
 const strides = new WeakMap<Pedestrian, number>();
+// The same route array is consumed one waypoint at a time. Never transfer
+// unused distance to a replacement route, a turn, or a different pedestrian.
+const remainder = new WeakMap<number[], number>();
 export const strideFrame = (p:Pedestrian) => Math.floor((strides.get(p) ?? 0) / 4.4);
 export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
   const dx = p.route[0] - p.x,
     dy = p.route[1] - p.y;
-  // Split a short final stride over two frames to soften the turn. Never
-  // borrow time from the next cell, which may have a closed crossing.
-  const limit = Math.max(0, dt) * (controlled ? 96 : 39);
+  const step = Math.max(0, dt) * (controlled ? 96 : 39);
+  const facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down';
+  if (!step) return facing;
   const distance = Math.hypot(dx, dy);
-  const speed = distance > limit && distance < 1.75 * limit ? distance / 2 : limit;
+  const straight = p.route.length >= 4 && (dx === 0
+    ? p.route[2] === p.x && (p.route[3] - p.route[1]) * dy > 0
+    : dy === 0 && p.route[3] === p.y && (p.route[2] - p.route[0]) * dx > 0);
+  const credit = remainder.get(p.route) ?? 0;
+  const limit = step + credit;
+  // Ease into a corner, but keep the pace on long sidewalks. Consume
+  // credit only after the next tick has cleared the next cell for travel.
+  const speed = straight
+    ? distance / Math.max(1, Math.ceil((distance - credit) / step - 1e-8))
+    : distance > limit && distance < 1.75 * limit ? distance / 2 : limit;
+  const left = limit - Math.min(speed, distance);
+  // Bound catch-up to one grid cell even after a stalled frame.
+  if (straight && left > 0) remainder.set(p.route, Math.min(8, left));
+  else if (credit) remainder.delete(p.route);
   strides.set(p, (strides.get(p) ?? 0) + Math.min(speed, distance));
   if (distance <= speed) {
     p.x = p.route.shift()!;
@@ -22,7 +38,7 @@ export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
     p.x += (dx * speed) / distance;
     p.y += (dy * speed) / distance;
   }
-  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down';
+  return facing;
 }
 
 export const zebras = [

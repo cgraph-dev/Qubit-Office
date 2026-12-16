@@ -195,3 +195,29 @@ it('brakes identically through a delayed frame and five regular frames', () => {
   for(let i=0;i<5;i++) b.advance(0.05, [walker]);
   a.fleets[0].forEach((car,i) => expect(car.position).toBeCloseTo(b.fleets[0][i].position,7));
 });
+
+it.each([15, 25, 30, 60])('keeps straight-line walking speed at %i fps without skipping gates', fps => {
+  for (const controlled of [true, false]) {
+    const route = Array.from({length: 300}, (_, i) => [(i + 1) * 8, 0]).flat();
+    const p = { x: 0, y: 0, route };
+    for (let i = 0; i < fps * 20; i++) {
+      const next = route[0];
+      advanceWalker(p, 1 / fps, controlled);
+      expect(p.x).toBeLessThanOrEqual(next);
+    }
+    expect(Math.abs(p.x - 20 * (controlled ? 96 : 39))).toBeLessThan(8);
+  }
+});
+
+it('recovers after a missed refresh without spending time while paused', () => {
+  const p = { x: 0, y: 0, route: Array.from({length: 300}, (_, i) => [(i + 1) * 8, 0]).flat() };
+  for (let i = 0; i < 100; i++) {
+    for (const ticks of [2, 2, 2, 4, 1, 1]) {
+      advanceWalker(p, ticks / 60, true);
+      const x = p.x;
+      advanceWalker(p, 0, true);
+      expect(p.x).toBe(x);
+    }
+  }
+  expect(Math.abs(p.x - 20 * 96)).toBeLessThan(8);
+});

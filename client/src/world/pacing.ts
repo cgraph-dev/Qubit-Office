@@ -33,3 +33,24 @@ export function frameCapFor(s: { uiCap: number; active: boolean; focused: boolea
 export function sleepsBetweenFrames(cap: number): boolean {
   return cap > 0 && cap < IDLE_FPS;
 }
+
+// Keep fractional refresh intervals on displays whose refresh rate isn't a
+// multiple of the requested FPS. Actual movement still uses the real delta.
+export function frameGate() {
+  let next = 0, prior = 0;
+  return (now: number, fps: number, force = false) => {
+    if (!fps) {
+      prior = 0;
+      return true;
+    }
+    const interval = 1000 / fps;
+    if (force || fps !== prior || now >= next + interval) {
+      next = now + interval;
+      prior = fps;
+      return true;
+    }
+    if (now < next - 1) return false;
+    next += interval;
+    return true;
+  };
+}

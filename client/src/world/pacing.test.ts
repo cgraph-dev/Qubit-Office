@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameCapFor, sleepsBetweenFrames } from './pacing';
+import { frameCapFor, frameGate, sleepsBetweenFrames } from './pacing';
 
 describe('frameCapFor', () => {
   it('ativo sem limite da interface usa o ritmo do monitor', () => {
@@ -56,4 +56,22 @@ describe('sleepsBetweenFrames', () => {
   it('sem limite segue no rAF', () => {
     expect(sleepsBetweenFrames(0)).toBe(false);
   });
+});
+
+it.each([60, 75, 90, 100, 120, 144, 165])('holds the 30 fps target at %i Hz', hz => {
+  const due = frameGate();
+  let frames = 0;
+  for (let i = 0; i < hz * 10; i++) if (due(i * 1000 / hz, 30)) frames++;
+  expect(frames).toBe(300);
+});
+
+it('resets deadlines after long stalls, immediate input and mode switches', () => {
+  const due = frameGate();
+  expect(due(0, 30)).toBe(true);
+  expect(due(400, 30)).toBe(true);
+  expect(due(410, 30)).toBe(false);
+  expect(due(411, 30, true)).toBe(true);
+  expect(due(433, 30)).toBe(false);
+  expect(due(434, 0)).toBe(true);
+  expect(due(435, 30)).toBe(true);
 });

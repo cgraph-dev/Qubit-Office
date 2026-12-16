@@ -7,6 +7,7 @@ import { visitorScene } from './localVisits';
 import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
 import {resumedCity,saveCity} from '../cityResume';
+import { frameGate } from '../../world/pacing';
 import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
 import { contact } from './airEffects';
@@ -1171,6 +1172,7 @@ export function cityMap(
   };
   parent.addEventListener('keydown', key);
   settings.addEventListener('keydown', key);
+  const due = frameGate();
   let last = 0,
     frame = 0,
     clock = restore?.clock ?? 0;
@@ -1612,7 +1614,7 @@ export function cityMap(
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
     const draw = !map.hidden;
-    if (document.hidden || (!dirty && now - last < (quiet.checked ? 300 : draw ? 31.5 : 75))) return;
+    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : draw ? 30 : 1000 / 75, dirty)) return;
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
     inventory?.sync();
