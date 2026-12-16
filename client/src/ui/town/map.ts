@@ -1,3 +1,4 @@
+import {resumedCity,saveCity} from '../cityResume';
 import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
 import { contact } from './airEffects';
@@ -197,17 +198,19 @@ export function cityMap(
   ctx: UiContext,
   quiet: HTMLInputElement,
   rooms: Rooms,
-  classic = visits.get(ctx)?.classic ?? false,
+  classic = visits.get(ctx)?.classic ?? resumedCity?.classic ?? false,
 ) {
   const { width, height, lots, directions } = classic ? old : bay;
   const network = classic ? old.network : bay.walking;
-  const saved = visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
+  const restore = !visits.has(ctx) && resumedCity?.classic===classic ? resumedCity : undefined;
+  const saved = restore ? {...restore,seat:undefined} : visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
   const benches = classic ? [...oldBenches, ...classicPlaza] : [...bay.benches, ...stopBenches];
   const [homeX, homeY] = lots.tower;
   const arrivals = arrivalSlots(network, homeX, homeY);
   const map = document.createElement('div');
   map.className = 'town-map';
   parent.append(map);
+  if(restore?.venue)map.dataset.resumeVenue=restore.venue;
   const fringe = document.createElement('canvas');
   fringe.className = 'town-fringe';
   map.append(fringe);
@@ -1071,7 +1074,12 @@ export function cityMap(
   parent.addEventListener('keydown', key);
   let last = 0,
     frame = 0,
-    clock = 0;
+    clock = restore?.clock ?? 0;
+  function persist(){
+    if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
+      x:me.route[0]??me.x,y:me.route[1]??me.y,dir:me.dir,venue:map.dataset.visiting});
+  }
+  window.addEventListener('pagehide',persist);
 
   const friends = companions();
   const playing = new Map<string, Activity>();
@@ -2641,6 +2649,7 @@ export function cityMap(
       inventory?.dispose();
       recall.dispose();
       ctx.world.townVisitors?.(new Set());
+      window.removeEventListener('pagehide',persist);
       visits.set(ctx, {
         classic,
         zoom,

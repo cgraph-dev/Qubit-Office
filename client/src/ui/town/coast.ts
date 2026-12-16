@@ -12,7 +12,7 @@ import { plaza } from './plaza';
 import { memorial, memorialGarden, sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from './greenway';
-import { wind, turf } from './horticulture';
+import { bed, wind, turf } from './horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
@@ -132,7 +132,8 @@ export function coast(
           const drift = wind(x, y, t);
           ctx.save();
           ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
-          ctx.drawImage(crown, -s.ax, -s.ay);
+          if(kind==='flowers') bed(ctx,-15,0,30,Math.floor(x+y)%4);
+          else ctx.drawImage(crown, -s.ax, -s.ay);
           ctx.restore();
         },
       });
@@ -453,6 +454,9 @@ export function coast(
     if (vertical) c.rotate(Math.PI / 2);
     r(-6, -10.5, 12, 21, '#424654');
     for (const side of [-1, 1]) {
+      r(-10,side*10-0.7,3,1.4,'#222637');
+      for(let j=0;j<3;j++)r(-9.8+j,side*10-0.5,.4,1,'#88929d');
+      r(-5.6,side*12.5-1.3,11.2,2.6,'#87705f');
       r(-5, 12.5 * side - 1, 10, 2, '#d8a85f');
       for (let j = -4; j <= 4; j += 2) r(j, 12.5 * side - 0.5, 1, 1, '#ffe094');
       r(8 * side, side > 0 ? -9 : 1, 1, 8, cream);

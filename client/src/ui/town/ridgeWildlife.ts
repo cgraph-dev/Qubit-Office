@@ -138,36 +138,36 @@ export function flights(c: C, t: number, night: number) {
   for (let i = 0; i < 15; i++) {
     const eagle = i < 3,
       gull = i >= 10;
-    const a = t * (eagle ? 0.124 : 0.195) + i * 2.4;
-    const x = (eagle ? 1080 + i * 180 : 185 + 420 * (i % 5)) + (eagle ? 194 : 144) * Math.sin(a);
-    const y = (eagle ? -76 : gull ? 762 : 281 + (i % 2) * 151) + 52 * Math.cos(a * 1.2);
-    if (
-      Math.abs(m.e + 2 * m.a * x - c.canvas.width / 2) > c.canvas.width / 2 + 80 * m.a ||
-      Math.abs(m.f + 2 * m.d * y - c.canvas.height / 2) > c.canvas.height / 2 + 160 * m.d
-    )
-      continue;
-    const beat = Math.sin(t * (eagle ? 4 : 9) + i) * (eagle ? Math.max(0.09, Math.cos(a * 3)) : 1);
-    for (let j = 0; j < (eagle ? 1 : 3); j++) {
-      c.save();
-      c.translate(x - j * 12, y + 7 * j + 3 * Math.sin(a * 3 + j));
-      const size = eagle ? 1.18 : gull ? 0.59 : 0.46;
-      oval(c, 3, 44, 12 * size, 2 * size, '#1b24363d');
-      c.rotate(Math.cos(a) * 0.38);
-      c.scale(size, size);
-      const dark = night > 0.7 ? '#252239' : eagle ? '#382438' : gull ? '#44607e' : '#222c4c';
-      const feather = night > 0.7 ? '#756087' : eagle ? '#96543c' : gull ? '#ffffff' : '#708bb2';
-      for (const side of [-1, 1]) {
-        c.save();
-        c.scale(side, 1);
-        const v = beat * 7 + j * 0.4;
-        mark(c, dark, 5, 0, 0, 6, -3 + v * 0.45, 12, v);
-        for (let k = 0; k < 4; k++) mark(c, dark, 1.7, 10, v + k - 2, 18 - k, v * 1.3 + k * 2 - 3);
-        mark(c, feather, 2, 1, -1, 6, -4 + v * 0.45, 12, v - 1);
+    const phase=t*(eagle?.124:.195)+i*2.4;
+    for(let j=0;j<(eagle?1:3);j++){
+      const a=phase-j*.105;
+      const r=(eagle?194:144)+j*6;
+      const x=(eagle?1080+i*180:185+420*(i%5))+r*Math.sin(a);
+      const y=(eagle?-76:gull?762:281+(i%2)*151)+(58+j*8)*Math.cos(a);
+      if(Math.abs(m.e+2*m.a*x-c.canvas.width/2)>c.canvas.width/2+80*m.a||
+        Math.abs(m.f+2*m.d*y-c.canvas.height/2)>c.canvas.height/2+160*m.d)continue;
+      const size=eagle?1.18:gull?.68:.55;
+      const turn=Math.atan2(-(58+j*8)*Math.sin(a),r*Math.cos(a));
+      const beat=Math.sin(t*(eagle?5:9)+i+j*1.7)*(.15+.85*Math.max(0,Math.sin(a*4)));
+      const ink=night>.7?'#252239':eagle?'#402834':'#30445a';
+      const back=night>.7?'#72648d':eagle?'#a9673d':gull?'#e7f4ff':'#5794af';
+      c.save();c.translate(x,y);
+      oval(c,4,43,11*size,3*size,'#18203642',turn+Math.PI/2);
+      c.rotate(turn);c.scale(size,size);
+      for(const side of [-1,1]){
+        c.save();c.scale(1,side*(1+.16*Math.cos(a)*side));
+        const span=14+beat*4;
+        c.fillStyle=ink;c.beginPath();c.moveTo(4,0);c.quadraticCurveTo(6,9,-7,span);
+        c.lineTo(-4,7);c.lineTo(-5,1);c.fill();
+        c.fillStyle=back;c.beginPath();c.moveTo(3,0);c.quadraticCurveTo(4,7,-4,span-3);c.lineTo(-3,4);c.lineTo(-4,0);c.fill();
+        for(let k=0;k<4;k++)mark(c,ink,.85,1-k,7+k,-4-k,span-3+k);
+        mark(c,'#fff5ceaa',.7,3,1,2,6,-1,9);
         c.restore();
       }
-      oval(c, 0, 1, 2.7, 5.6, dark);
-      oval(c, 0, -3, 1.9, 2.4, eagle || gull ? '#fff5dc' : feather);
-      oval(c, 0, -5, 1, 1, '#ffc556');
+      oval(c,-7,0,3.8,2.4,eagle?'#f2dfbb':ink);
+      oval(c,0,0,7,2.8,ink);oval(c,0,-.5,6,1.9,back);
+      oval(c,6,0,3,2.1,night>.7?back:'#fff8de');
+      oval(c,9,0,1.9,.85,'#ffb441');oval(c,7,-.85,.65,.65,ink);
       c.restore();
     }
   }

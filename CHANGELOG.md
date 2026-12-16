@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- A câmera e a visita voltam após recarregar a aba. O cenário acompanha o bairro, com novas aves, canteiros e travessias. Textos da demonstração acompanham o idioma da interface.
+
 - Clima em botões ao lado do ciclo de luz, busca na lupa do mapa e música independente do trânsito em Sons. As amostras de cada categoria não competem mais com o áudio ambiente.
 
 - Novo guia do Qubit City em quatro idiomas, com manuais separados, sete capturas da versão local e explicação dos oito percursos de validação.

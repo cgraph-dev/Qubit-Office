@@ -764,6 +764,13 @@ export function drawWindowView(ctx: Ctx, r: Rect, hour: number, t: number, seed:
       fill(ctx, x + i, top, 5, 4, crown);
       fill(ctx, x + i + 1, top - 1, 3, 2, leaf);
     }
+  } else if (['cabaret','alley','redstreet','arcade','vice'].includes(place)){
+    for(let i=0;i<w;i+=7){
+      const top=base-6-h32(s,i)%8;
+      fill(ctx,x+i,top,7,base-top,shade('#765781','#302141'));
+      fill(ctx,x+i,top,6,1,i%2?'#ff509c':'#41efff');
+      for(let j=top+3;j<base;j+=3)fill(ctx,x+i+2,j,3,1, (j+i)%2?'#c16ac4':'#ffc36d');
+    }
   } else {
     // Silhueta da cidade (janelas acesas à noite).
     const city = mix('#8ea8c6', '#1a2138', Math.max(sky.night, 1 - sky.day) * 0.9);

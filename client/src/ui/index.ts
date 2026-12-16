@@ -1,3 +1,4 @@
+import {resumedCity,saveCity} from './cityResume';
 // Interface do Qubit Office (painéis DOM sobre o canvas do escritório).
 // Recebe o OfficeStore (dados) e o WorldApi (canvas) e monta: barra superior com uso por conta,
 // barra lateral, gaveta de detalhes, feed, avisos, configurações, ajuda e estados de carregamento/vazio.
@@ -69,9 +70,12 @@ function isTypingTarget(t: EventTarget | null): boolean {
 export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi, city?: CitySceneHost): void {
   const params = new URLSearchParams(location.search);
   const startMap = !params.has('agent') && !params.has('delivery') &&
-    (params.get('city') === '1' || !location.search ||
+    (resumedCity!==undefined ? resumedCity!==null : params.get('city') === '1' || !location.search ||
       (store.mock && (params.get('city') === 'demo' || location.search === '?mock=1')));
   let loadingMap = startMap;
+  window.addEventListener('pagehide',()=>{
+    if(!loadingMap && !root.querySelector('dialog.town[open]'))saveCity(null);
+  });
   const storage = safeLocalStorage();
   let prefs: UiPrefs = loadPrefs(storage);
   let selection: Selection = world.getSelection();

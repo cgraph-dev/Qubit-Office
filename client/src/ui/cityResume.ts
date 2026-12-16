@@ -1,0 +1,21 @@
+import type { Dir } from '../art';
+type View = {classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
+function key(){return 'qubit-city:view:2:'+location.pathname+location.search;}
+export function saveCity(view:View|null){
+  try{sessionStorage.setItem(key(), JSON.stringify(view));}catch{/* Storage may be disabled. */}
+}
+function read():View|null|undefined{
+  try{
+    if((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type!=='reload')return;
+    const raw=sessionStorage.getItem(key());
+    if(!raw)return;
+    const v:View|null=JSON.parse(raw);
+    if(v===null)return null;
+    if(typeof v.classic==='boolean' && typeof v.labels==='boolean' &&
+      [v.cx,v.cy,v.x,v.y,v.zoom,v.clock].every(Number.isFinite) &&
+      [v.cx,v.cy,v.x,v.y].every(n=>Math.abs(n)<10000) &&
+      v.zoom>=1 && v.zoom<=48 && v.clock>=0 && v.clock<1e9 &&
+      ['left','right','up','down'].includes(v.dir))return v;
+  }catch{/* Fall back to the default view. */}
+}
+export const resumedCity=read();

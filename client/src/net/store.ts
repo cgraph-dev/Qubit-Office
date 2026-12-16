@@ -1,3 +1,4 @@
+import { translateDemo } from './translateDemo';
 // Estado do escritório no navegador: recebe snapshots/feed/avisos do servidor via SSE
 // (ou do simulador local quando a URL tem ?mock=1) e notifica os assinantes.
 // Fonte alternativa (o timelapse, ui/timelapse.ts): pushReplay() publica snapshots reconstruídos e o
@@ -540,16 +541,23 @@ export class OfficeStore {
     es.addEventListener('snapshot', (ev) => {
       if (!current()) return;
       const snap = this.parse<OfficeSnapshot>(ev, 'snapshot');
-      if (snap) this.applySnapshot(snap);
+      if (snap) {
+        for(const a of snap.agents)if(a.id.startsWith('demo:'))translateDemo(a);
+        this.applySnapshot(snap);
+      }
     });
     es.addEventListener('feed', (ev) => {
       if (!current()) return;
       const items = this.parse<FeedItem[]>(ev, 'feed');
-      if (items) this.applyFeed(items);
+      if (items) {
+        for(const item of items)if(item.agentId.startsWith('demo:'))translateDemo(item.activity);
+        this.applyFeed(items);
+      }
     });
     es.addEventListener('notice', (ev) => {
       if (!current()) return;
       const n = this.parse<Notice>(ev, 'aviso');
+      if(n?.id.startsWith('demo:'))translateDemo(n);
       if (n) this.emit('notice', n);
     });
   }
@@ -586,12 +594,34 @@ export class OfficeStore {
   private startMock(): void {
     if (this.mockTimer) return;
     this.setConnection('mock');
-    const sim = new DemoSimulator(mockOptionsFrom(this.search));
+    // Replay the local simulator clock only. Never persist prompts, permissions or responses.
+    const key='qubit-city:mock:'+this.search;
+    const now=Date.now();
+    let started=now;
+    try{
+      const prior=Number(sessionStorage.getItem(key));
+      if((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type==='reload' &&
+         prior>0 && prior<=now && now-prior<3600000)started=prior;
+      sessionStorage.setItem(key,String(started));
+    }catch{/* Storage disabled */}
+    const sim = new DemoSimulator(mockOptionsFrom(this.search), started);
+    let at=started;
+    const history:FeedItem[]=[];
+    const advance=(time:number)=>{
+      while(at+250<=time){
+        const result=sim.tick(at+=250);
+        history.push(...result.feed);
+        if(history.length>2*FEED_LIMIT)history.splice(0,history.length-FEED_LIMIT);
+      }
+    };
+    advance(now);
     this.mockSim = sim;
     this.applySnapshot(sim.snapshot());
+    if(history.length)this.applyFeed(history.slice(-FEED_LIMIT));
     this.mockTimer = setInterval(() => {
       const now = Date.now();
-      const r = sim.tick(now);
+      at=Math.max(at+250,started+Math.floor((now-started)/250)*250);
+      const r = sim.tick(at);
       if (r.changed) this.applySnapshot(sim.snapshot(now));
       this.applyFeed(r.feed);
       r.notices.forEach((n) => this.emit('notice', n));

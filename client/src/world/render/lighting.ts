@@ -34,6 +34,7 @@ const FIREFLIES = 26;
 
 /** O que a iluminação precisa do renderer (satisfeito pelo próprio Renderer). */
 export interface LightScene {
+  readonly neonStreet?: boolean;
   readonly areas: ReadonlyMap<string, AreaVis>;
   readonly exterior: ExteriorLayout;
   readonly shells: readonly SlotShell[];
@@ -386,7 +387,7 @@ export class Lighting {
     // halos: luminárias acesas, máquinas, postes, a luz das janelas no gramado
     m.globalCompositeOperation = 'lighten';
     const lamp = haloSprite(LAMP_WARM, 64);
-    const street = haloSprite(STREET_WARM, 64);
+    const street = haloSprite(scene.neonStreet ? [255,95,215] : STREET_WARM, 64);
     const cool = haloSprite(SCREEN_COOL, 48);
     const arcade = haloSprite(ARCADE_GLOW, 48);
     const k = Math.min(1, (n - 0.12) / 0.5);

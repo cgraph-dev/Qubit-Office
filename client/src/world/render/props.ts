@@ -171,22 +171,18 @@ function bushSprite(seed: number): PropSprite {
 function flowersSprite(seed: number): PropSprite {
   const rng = mulberry32(seed);
   const [c, ctx] = makeCanvas(30, 14);
-  const p = new Painter(ctx, 30, 14);
-  // canteiro: borda de pedra + terra
-  for (let y = 4; y < 13; y++) {
-    for (let x = 1; x < 29; x++) {
-      const border = y === 4 || y === 12 || x === 1 || x === 28;
-      p.set(x, y, border ? (y === 12 ? '#8d8a82' : '#b9b5aa') : '#6a4b35');
-    }
+  ctx.fillStyle='#48323d';ctx.fillRect(1,5,28,9);
+  ctx.fillStyle='#a65340';ctx.fillRect(2,7,26,6);
+  ctx.fillStyle='#ffbc78';ctx.fillRect(1,8,28,2);
+  for(let i=2;i<=26;i+=4){
+    const y=2+Math.floor(rng()*3);
+    ctx.fillStyle='#215445';ctx.fillRect(i-1,y,5,5);
+    ctx.fillStyle='#89b14b';ctx.fillRect(i,y-1,2,4);
+    ctx.fillStyle=['#ff6481','#ffbc47','#fff1d2'][Math.floor(rng()*3)];
+    ctx.fillRect(i,y,3,2);ctx.fillRect(i+1,y-1,1,4);
+    ctx.fillStyle='#fff9a1';ctx.fillRect(i+1,y,1,1);
+    ctx.fillStyle='#753f3c';ctx.fillRect(i,10,1,3);
   }
-  const cols = ['#e8574a', '#f2c94c', '#f08bb0', '#ffffff', '#9b7be0'];
-  for (let i = 0; i < 26; i++) {
-    const x = 3 + Math.floor(rng() * 24);
-    const y = 2 + Math.floor(rng() * 9);
-    p.set(x, y + 1, '#3f8550');
-    p.set(x, y, rng() < 0.75 ? cols[Math.floor(rng() * cols.length)] : '#5aa45d');
-  }
-  p.flush();
   return { canvas: c, ax: 15, ay: 13 };
 }
 

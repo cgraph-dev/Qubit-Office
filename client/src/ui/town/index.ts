@@ -744,4 +744,8 @@ function openHarbor(ctx: UiContext) {
   ctx.root.append(dialog);
   overview();
   dialog.show();
+  const resume=map.dataset.resumeVenue;
+  const destination=resume && buttons.find(b=>b.dataset.place===resume);
+  if(destination)visit(resume!,destination.textContent!);
+
 }

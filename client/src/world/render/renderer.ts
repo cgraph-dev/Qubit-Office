@@ -1,3 +1,4 @@
+import { district, ground, curb } from './districtGround';
 import { currentWeather, isOvercast } from '../climate';
 import { roomAir, furnishings } from './roomDetails';
 import { animateFeature } from './grounds';
@@ -128,8 +129,9 @@ export class Renderer {
   private assetsVersion = 0;
   private builtAssetsVersion = 0;
   /** Carros da rua (o trânsito mora no `Sim`). */
+  get neonStreet(){return !!this.sim.site && district(this.sim.site.place).kind==="neon";}
   get cars(): readonly StreetCar[] {
-    return this.sim.street.cars;
+    return this.sim.site && !district(this.sim.site.place).road ? [] : this.sim.street.cars;
   }
   /**
    * O último quadro desenhou algo andando (personagem andando/correndo, sala em montagem, partículas, pingue-pongue):
@@ -238,11 +240,22 @@ export class Renderer {
     const ctx = c.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
     ctx.translate(-this.baseX, -this.baseY);
-    paintShell(this.art, ctx, this.exterior.floors, []);
+    const site = this.sim.site;
+    if (site) {
+      const area = district(site.place);
+      ground(ctx,site.place,this.baseX,this.baseY,this.exterior.streetY);
+      this.exterior.props=this.exterior.props.filter(p=>area.grove ? p.kind!=='totem' : area.road && (p.kind==='lamp'||p.kind==='bench'));
+      if(area.road){
+        paintShell(this.art,ctx,this.exterior.floors.filter(f=>f.kind!=='grass'),[]);
+        curb(ctx,site.place,this.baseX,this.exterior.streetY,this.exterior.streetH);
+      }
+    } else paintShell(this.art, ctx, this.exterior.floors, []);
+    if (!site || district(site.place).road) {
     // faixas da rua
     const ly = this.exterior.streetY + Math.round(this.exterior.streetH / 2) - 1;
     ctx.fillStyle = 'rgba(255,236,170,0.75)';
     for (let x = this.baseX + 4; x < this.baseX + c.width; x += 24) ctx.fillRect(x, ly, 12, 2);
+    }
     this.shells = [];
     this.shellWindows = [];
     // Vacant project slots belong to the surrounding terrain outside HQ.
