@@ -11,14 +11,14 @@ const assert = require('node:assert/strict');
     await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&hora=13');
     const d = p.locator('dialog.town:not(.subway)');
     const menu = d.locator('.town-destinations');
-    await menu.waitFor({ timeout: 20000 });
+    await menu.waitFor({ state:'attached', timeout: 20000 });
     const ids = await menu.locator('optgroup option').evaluateAll((els) => els.map((e) => e.value));
     const names = Object.fromEntries(await menu.locator('optgroup option').evaluateAll(els=>els.map(e=>[e.value,e.textContent])));
     if(process.env.CITY_INTERIORS) require('node:fs').writeFileSync(process.env.CITY_INTERIORS+'/names.json',JSON.stringify(names));
     let cues = 0, workplaces = 0;
     for (const id of ids) {
       if (id === 'tower') continue;
-      await menu.selectOption(id);
+      await d.locator(id === 'fair' ? '[data-ride=fair][tabindex="0"]' : 'button[data-place='+id+']').press('Enter');
       if (['cabaret', 'vice', 'redstreet'].includes(id))
         await p.locator('.town-advisory[open] button').last().click();
 
@@ -41,6 +41,11 @@ const assert = require('node:assert/strict');
         await d.locator('[data-visiting=' + other + ']').waitFor({state:'attached'});
         await d.locator('[data-tunnel=' + id + ']').click();
         await d.locator('[data-visiting=' + id + ']').waitFor({state:'attached'});
+      }
+      if (id === 'fair') {
+        assert.equal(await native.getAttribute('data-hosts'), '3');
+        await d.locator('[data-city-back]').click();
+        continue;
       }
       const explore = d.locator('[data-explore]');
       if (await explore.isVisible()) {
@@ -118,7 +123,7 @@ const assert = require('node:assert/strict');
     console.log(workplaces, "Office worlds");
     console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
     assert.equal(cues, 140);
-    await menu.selectOption('tower');
+    await d.locator('button[data-place=tower]').press('Enter');
     await p.locator('.ui-agent').first().click();
     const practice = p.locator('.office-practice');
     await practice.locator('summary').click();

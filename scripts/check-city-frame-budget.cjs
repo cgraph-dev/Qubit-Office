@@ -15,7 +15,6 @@ const assert = require('node:assert/strict');
       );
     await p.goto('http://127.0.0.1:4747/?mock=1&city=demo&lang=en&speed=0.001&sessions=60&seed=2&hora=13');
     const d = p.locator('dialog.town:not(.subway)');
-    const menu = d.locator('.town-destinations');
     const map = d.locator('.town-map');
     await map.waitFor();
     await p.waitForTimeout(1200);
@@ -60,12 +59,12 @@ const assert = require('node:assert/strict');
     }
     for (let i = 0; i < 3; i++)
       for (const id of ['zoo', 'hotel', 'park', 'cafe']) {
-        await menu.selectOption(id);
+        await d.locator('button[data-place='+id+']').press('Enter');
         await map.waitFor({ state: 'hidden' });
         await d.locator('[data-city-back]').click();
         await map.waitFor();
       }
-    await menu.selectOption('zoo');
+    await d.locator('button[data-place=zoo]').press('Enter');
     await d.locator('[data-explore]').click();
     await d.locator('.town-play canvas[data-activity]').waitFor();
     const after = await heap();

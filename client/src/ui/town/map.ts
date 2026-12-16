@@ -1090,6 +1090,7 @@ export function cityMap(
     if (network.walkable(x / 8 + dir[0], y / 8 + dir[1])) go(x + dir[0] * 8, y + dir[1] * 8);
   };
   parent.addEventListener('keydown', key);
+  settings.addEventListener('keydown', key);
   let last = 0,
     frame = 0,
     clock = restore?.clock ?? 0;
@@ -2708,6 +2709,7 @@ export function cityMap(
       settings.remove();
       ctx.setMapCamera?.();
       parent.removeEventListener('keydown', key);
+      settings.removeEventListener('keydown', key);
     },
   };
 }

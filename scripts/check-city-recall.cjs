@@ -67,7 +67,7 @@ const assert = require('node:assert/strict');
         .locator('.town-follow')
         .evaluate((sel, name) => Array.from(sel.options).find((o) => o.text === name)?.value, name);
       assert(id);
-      await p.locator('.town-destinations').selectOption('trailers');
+      await site.press('Enter');
       const scene = p.locator('.town-native');
       await p.locator('.town-native[data-present="1"]').waitFor();
       assert.equal(await scene.getAttribute('data-rooms'), '3');

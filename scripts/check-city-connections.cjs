@@ -84,8 +84,7 @@ function roster(provider, count, rev) {
       await send(next);
       await p.waitForFunction(() => document.querySelector('.town-follow').options.length > 1);
       assert.equal(await follow.locator('option[value="'+id+'"]').count(),0);
-      const menu = p.locator('.town-destinations');
-      await menu.selectOption('hotel');
+      await p.locator('button[data-place=hotel]').press('Enter');
       await p.locator('canvas.town-native').waitFor();
       await p.locator('[data-city-back]').click();
       await p.locator('.town-map').waitFor();
@@ -102,9 +101,9 @@ function roster(provider, count, rev) {
         next.rev = rev++;
         await send(next);
         await p.locator('.town-settings').click();
-        await follow.selectOption(walker.id);
+        await follow.selectOption(walker.id,{force:true});
         await p.locator('.town-motion input').uncheck();
-        await p.locator('select:has(option[value="visit/tech"])').selectOption('visit/tech');
+        await p.locator('select:has(option[value="visit/tech"])').selectOption('visit/tech',{force:true});
         await p.keyboard.press('Escape');
         const position = () => p.locator('.town-terrain').boundingBox();
         await p.waitForTimeout(1200);

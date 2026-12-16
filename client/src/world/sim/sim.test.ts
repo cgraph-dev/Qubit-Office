@@ -1,3 +1,4 @@
+import { PathFinder } from '../path/astar';
 import { dutyLine } from './duties';
 import { exhibits as cityExhibits } from '../layout/venue';
 import { localProfile } from '../../ui/town/localVisits';
@@ -1490,4 +1491,30 @@ it.each(['zoo', 'hotel'])('keeps %s lit for staff after a visitor leaves, then d
   sim.applySnapshot({...local,agents:[],rev:2},clock.now);
   run(sim,clock,2);
   expect(target.light(clock.now)).toBe(0);
+});
+
+it('routes from reception into every public and service room and back in all venue layouts', () => {
+  const failures:string[]=[];
+  for(const place of Object.keys(cityExhibits)){
+    const clock={now:T0};
+    const sim=new Sim(art,()=>DEFAULT_WORLD_OPTIONS,null,{
+      visit:true,venue:true,cars:false,site:{place,label:place,workplace:hasWorkrooms(place)}
+    });
+    const rooms:Rooms=new Map();
+    ensureFloors(rooms,place);
+    sim.applySnapshot(venueSnapshot(snap([],[]),place,place,[],rooms),T0);
+    run(sim,clock,5);
+    const {core,grid}=sim.building;
+    const lift=core.flatMap(a=>a.spots).find(s=>s.kind==='elevator')!;
+    const path=new PathFinder(grid);
+    for(const area of [...core,...Array.from(sim.rooms.values(),r=>r.layout)]){
+      const {x,y,w,h}=area.rect;
+      let reached=false;
+      for(let j=y+2;j<y+h-2&&!reached;j++)
+        for(let i=x+2;i<x+w-2&&!reached;i++)
+          reached=grid.walkable(i,j)&&path.find(lift.tx,lift.ty,i,j,[])&&path.find(i,j,lift.tx,lift.ty,[]);
+      if(!reached)failures.push(place+'/'+area.id);
+    }
+  }
+  expect(failures).toEqual([]);
 });

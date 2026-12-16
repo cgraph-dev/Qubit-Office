@@ -26,9 +26,8 @@ const assert = require('node:assert/strict');
       });
       assert.deepEqual(marks, [0, mode === 'reduce' ? 0 : 3, 0]);
     }
-    const picker = page.locator('select:has(option[value="cabaret"])');
     for (const site of ['cabaret','redstreet','vice']) {
-      await picker.selectOption(site);
+      await page.locator('button[data-place='+site+']').press('Enter');
       const notice = page.locator('.town-advisory');
       const detail = notice.locator('details');
       assert.equal(await detail.isVisible(), site !== 'vice');
