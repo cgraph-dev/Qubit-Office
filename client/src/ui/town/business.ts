@@ -30,7 +30,7 @@ export function business(
   ctx: UiContext,
   dialog: HTMLDialogElement,
   motion: HTMLInputElement,
-  visitors: () => AgentInfo[],
+  sceneGuests: () => AgentInfo[],
   enteringVenue: (id: string) => boolean,
   identity: ReturnType<typeof visitorEditor>["identity"],
 ) {
@@ -49,7 +49,8 @@ export function business(
   native.hidden = true;
   native.className = 'town-native';
   dialog.append(native);
-  const office = venueWorld(ctx, native, visitors, rooms, enteringVenue);
+  const office = venueWorld(ctx, native, sceneGuests, rooms, enteringVenue);
+  const visitors = () => sceneGuests().filter(a => !a.id.startsWith("resident/"));
   const catalog = repertoire();
   let theme: (typeof catalog)[number] = catalog[0];
   const root = document.createElement('div');

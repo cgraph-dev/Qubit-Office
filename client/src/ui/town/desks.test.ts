@@ -61,3 +61,9 @@ it('appends civic offices without changing old floor keys or losing their assign
     expect(floors.slice(0,3).map(f => f.key)).toEqual([0,1,2].map(n => section.place + ':' + n));
   }
 });
+
+it('keeps visiting residents out of live project floors even on a room ID collision', () => {
+  const rooms = new Map();
+  syncProjects(rooms, 'hotel', [{id: 'resident/Kira', account: '', sessionId: '', roomId: 'local', status: 'idle'}], new Map([['local', 'Desk']]));
+  expect(rooms.size).toBe(0);
+});

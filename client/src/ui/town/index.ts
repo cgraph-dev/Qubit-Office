@@ -145,7 +145,7 @@ function openHarbor(ctx: UiContext) {
   function present() {
     if (!connected(ctx)) return [];
     const staff = visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
-    return staff.length || local.hidden ? staff : localGuests(venue);
+    return staff.length ? staff : localGuests(venue);
   }
   const catalog = repertoire();
   let venue = '',

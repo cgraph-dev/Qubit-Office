@@ -53,7 +53,7 @@ export function syncProjects(
     if (r.place === place && !key.startsWith('live:')) for (const desk of r.desks) if (desk) pinned.add(desk);
   const projects = new Map<string, Set<string>>();
   for (const a of agents) {
-    if (!names.has(a.roomId) || a.status === 'offline') continue;
+    if (a.id.startsWith('resident/') || !names.has(a.roomId) || a.status === 'offline') continue;
     const token = session(a);
     if (pinned.has(token)) continue;
     const members = projects.get(a.roomId) ?? new Set<string>();
