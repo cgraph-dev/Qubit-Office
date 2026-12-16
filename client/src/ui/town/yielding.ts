@@ -3,10 +3,14 @@ import { crossings, verticalCrossings } from './geography';
 type Point = { x: number; y: number };
 type Pedestrian = Point & { route: number[] };
 // Move at most one cell per tick so each crossing and gate is checked.
+// Footfall phase belongs to distance travelled, including short steps at a turn.
+const strides = new WeakMap<Pedestrian, number>();
+export const strideFrame = (p:Pedestrian) => Math.floor((strides.get(p) ?? 0) / 4.4);
 export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
   const dx = p.route[0] - p.x,
     dy = p.route[1] - p.y;
   const speed = dt * (controlled ? 96 : 39);
+  strides.set(p, (strides.get(p) ?? 0) + Math.min(speed, Math.hypot(dx, dy)));
   const distance = Math.hypot(dx, dy);
   if (distance <= speed) {
     p.x = p.route.shift()!;
@@ -15,7 +19,7 @@ export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
     p.x += (dx * speed) / distance;
     p.y += (dy * speed) / distance;
   }
-  return dx > 0 ? 'right' : dx < 0 ? 'left' : dy < 0 ? 'up' : 'down';
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down';
 }
 
 export const zebras = [

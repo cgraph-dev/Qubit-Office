@@ -68,7 +68,8 @@ export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
       c.rect(0, 0, w, h);
       c.clip();
       c.translate(x, 12);
-      c.transform(1, 0, x < w / 2 ? 0.34 : -0.34, 1, 0, 0);
+      const slant=(x<w/2?1:-1)*(.18+.28*(1-daylight));
+      c.transform(1,0,slant,1,0,0);
       c.globalAlpha = daylight * (0.25 + 0.035 * Math.sin(t * 0.7 + phase));
       const light = c.createLinearGradient(0, 0, 0, 82);
       light.addColorStop(0, '#fff3bb');
@@ -77,6 +78,14 @@ export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
       for (const pane of [-18, 1]) {
         c.fillRect(pane, 0, 17, 26);
         c.fillRect(pane, 29, 17, 53);
+        c.fillStyle='#fff7d3';
+        for(let i=0;i<6;i++) {
+          const u=t*.14+i*.618;
+          c.globalAlpha=daylight*.55*Math.sin(Math.PI*(u%1));
+          c.fillRect(pane+7+5*Math.sin(i+t*.57),70-60*(u%1),1.2,1.2);
+        }
+        c.globalAlpha=daylight*(.25+.035*Math.sin(t*.7+phase));
+        c.fillStyle=light;
       }
       c.restore();
     }

@@ -6,6 +6,9 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
   c.translate(x, y);
   c.scale(size, size);
   const flap = Math.sin(6 * t);
+  // Counter-rotate the chest as the wings load up.
+  c.translate(0, -1.6*Math.cos(6*t));
+  c.rotate(.065*Math.sin(6*t-.6));
   function poly(pts: number[], fill: string) {
     c.beginPath();
     for (let i = 0; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
@@ -22,9 +25,18 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
     const wrist = -16-lift*10, tip = -16-14*Math.sin(6*t-.45);
     c.save();
     if (far) c.translate(-6,-3);
+    c.scale(1.16,1.12);
     poly([6,1, 1,wrist, -20,tip-5, -15,tip+3, -26,tip+8, -15,wrist+10, -13,1, -6,-2, 0,4], far ? '#77324d' : '#bf3646');
     poly([5,1, 0,wrist, -20,tip-5, -3,wrist+5, -13,0, 0,wrist+7], far ? '#c86646' : '#ffbb52');
     poly([-3,wrist+3, -24,tip+8, -8,wrist+8],far?'#933148':'#fc8143');
+    c.lineWidth=.85;
+    for (let j=0;j<4;j++) {
+      c.beginPath();
+      c.moveTo(0,wrist+1);
+      c.quadraticCurveTo(-4-j*2,wrist+4,-13-j*3,j===3?tip+7:wrist+9-j*2);
+      c.strokeStyle=far?'#6c2a43':'#8c2339';
+      c.stroke();
+    }
     c.restore();
   };
   wing(true);
@@ -46,7 +58,15 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
     const u = -12 + i * 5;
     poly([u, 3, u + 2, 6, u + 4, 3], '#ff9944');
   }
+  for(let i=0;i<6;i++) {
+    c.fillStyle=i%2?'#ff8b46':'#e56f46';
+    c.fillRect(4+i*2,-2+Math.sin(i)*1.5,2,2);
+  }
   wing(false);
+  c.save();
+  c.translate(10,0);
+  c.rotate(.1*Math.sin(t*2.7)+jaw*.13);
+  c.translate(-10,0);
   poly([10, 1, 10, -9, 6, -16, 16, -11, 23, -12, 25, -7, 31, -5, 30, 1, 21, 3], '#dc5147');
   poly([11,-9,4,-18,17,-11], '#ffd472');
   poly([18,-11,15,-17,23,-12], '#ffd472');
@@ -57,6 +77,10 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
   c.fillStyle = '#30213e';
   c.fillRect(21, -8, 2, 4);
   c.fillRect(27,-4,1.5,1.5);
+  poly([13,-9,24,-11,19,-8],'#ffb537');
+  c.fillStyle='#ffdfa1';
+  c.fillRect(25,-6,4,1);
+  c.fillRect(12,-2,3,1);
   if (t % 4 < .13) {
     c.fillStyle = '#dc5147';
     c.fillRect(17, -8, 6, 5);
@@ -70,6 +94,7 @@ export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: num
     poly([19, 0, 30, 0, 29, 1 + jaw * 6, 20, 3], '#812641');
     poly([20, 2, 29, 1 + jaw * 6, 26, 4 + jaw * 6, 18, 3], '#ffb440');
   }
+  c.restore();
   c.restore();
 }
 
@@ -93,7 +118,15 @@ export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly nu
   c.fill();
   c.translate(x, 58 + a.y + 38 * swoop);
   c.rotate(.28 * Math.sin(.98 * t) * Math.sqrt(swoop));
-  dragon(c, 0, 0, t, 1.24 - .21 * swoop);
+  // Frost crystals and a warm ember wake follow each low pass.
+  for(let i=0;i<18;i++) {
+    const age=(t*1.35+i*.618)%1, dx=-38-age*55;
+    c.globalAlpha=(1-age)*swoop;
+    c.fillStyle=i%3?'#ffc458':'#fff4cd';
+    c.fillRect(dx,Math.sin(i*9+t*3)*(5+age*10)-12*age,4-3*age,1.8);
+  }
+  c.globalAlpha=1;
+  dragon(c, 0, 0, t, 1.52 - .19 * swoop, swoop*.6);
   c.restore();
   for (let i = 0; i < 8; i++) {
     const { x, height, phase } = gullFlight(t, i, width);
@@ -113,7 +146,16 @@ export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly nu
       c.stroke();
     }
     c.restore();
-    gull(c, x, water - height, t * 6 + i, 1.12);
+    c.save();
+    c.translate(x,water-height);
+    c.rotate(-.43*Math.sin(Math.PI*(phase-6)/2)*Math.max(0,1-Math.abs(phase-6)/2));
+    gull(c, 0, 0, t * 6 + i, 1.24);
+    if(u>0 && u<2.2 && i%3===0) {
+      c.fillStyle='#ffb556';
+      c.fillRect(7,0,2,4);
+      c.fillRect(6,4,4,1);
+    }
+    c.restore();
   }
   fly(c, t, airport, width);
 }

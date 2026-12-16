@@ -61,8 +61,19 @@ export function cityLight(
 export function weather(c: CanvasRenderingContext2D, mode: string, clock: number, quiet: boolean, sparse = false) {
   if (mode === 'fog' || mode === 'clouds') {
     c.save();
+    c.resetTransform();
     c.fillStyle = mode === 'fog' ? '#e5eef849' : '#20365433';
     c.fillRect(0,0,c.canvas.width,c.canvas.height);
+    if (!sparse) for(let j=0;j<6;j++){
+      const radius=c.canvas.width*.32;
+      const x=((j*.613+(quiet?0:clock)*(.009+j*.001))%1)*c.canvas.width*1.7-radius;
+      const y=c.canvas.height*(.1+.16*j);
+      const veil=c.createRadialGradient(x,y,0,x,y,radius);
+      veil.addColorStop(0,mode==='fog'?'#f5fbff3d':'#181d392c');
+      veil.addColorStop(1,'#bccdff00');
+      c.fillStyle=veil;
+      c.fillRect(x-radius,y-radius,2*radius,2*radius);
+    }
     c.restore();
     return;
   }
@@ -82,6 +93,7 @@ export function weather(c: CanvasRenderingContext2D, mode: string, clock: number
   if (mode === 'rain') {
     const dpr = Math.max(1, Math.min(2, w / (c.canvas.clientWidth || w)));
     const time = quiet ? 0 : clock;
+    const wind=.24+.075*Math.sin(time*.85)+.03*Math.sin(time*2.1);
     for (let layer = 0; layer < 2; layer++) {
       const length = (layer ? 10 : 6) * dpr;
       const count = Math.min(900, Math.ceil(w * h / (dpr * dpr * (sparse ? 8500 : 4900))));
@@ -92,9 +104,9 @@ export function weather(c: CanvasRenderingContext2D, mode: string, clock: number
       for (let i = 1; i <= count; i++) {
         const seed = i + layer * 937;
         const y = (seed * 0.754877666 * h + time * dpr * (340 + 225 * layer + seed % 61)) % (h + length);
-        const x = (seed * 0.56984029 * w + w + h - y * 0.24) % (w + length);
+        const x = (seed * 0.56984029 * w + w + h - y * wind) % (w + length);
         c.moveTo(x, y - length);
-        c.lineTo(x - length * 0.24, y);
+        c.lineTo(x - length * wind, y);
       }
       c.stroke();
     }

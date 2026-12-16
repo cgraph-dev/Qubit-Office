@@ -75,6 +75,29 @@ export function guardian(c: C, id: string, age: number, actorX: number) {
     const hit = age - start - 0.41;
     pixelClip(c, 'strike', x, y, hit, 0.6);
     impact(c, x, y, hit, 0.82);
+    if (hit>0 && hit<.85 && id==='castle') {
+      c.save();
+      const f=hit/.85;
+      c.globalAlpha=(1-f)**.65;
+      c.translate(-side*24,-51);
+      c.strokeStyle=start===3.55?'#c2fffd':'#fff6ab';
+      c.lineWidth=2*(1-f);
+      c.beginPath();
+      c.ellipse(0,0,42*Math.sqrt(f),24*Math.sqrt(f),0,0,Math.PI*2);
+      c.stroke();
+      for(let j=0;j<19;j++) {
+        const a=j*2.4, r=(26+j%6*5)*f;
+        c.save();
+        c.translate(r*Math.cos(a),r*Math.sin(a)-43*f+65*f*f);
+        c.rotate(a+f*7);
+        c.fillStyle=['#813656','#ffc55c','#ff6942'][j%3];
+        c.fillRect(-2,-1,j%4+2,2);
+        c.fillStyle='#fff4ae';
+        c.fillRect(-2,-1,2,1);
+        c.restore();
+      }
+      c.restore();
+    }
   }
 }
 

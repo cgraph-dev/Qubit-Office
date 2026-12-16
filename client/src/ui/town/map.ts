@@ -56,7 +56,7 @@ import { policePatrol } from './policeFlight';
 import { rescue } from './rescue';
 import { birdSeat, birdWalks, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
-import { advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
+import { strideFrame, advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { flights } from './ridgeWildlife';
@@ -2148,7 +2148,7 @@ export function cityMap(
         const sprite = characterSprite({
           appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
           pose: recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
-          frame: Math.floor(clock * (p.walk || stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
+          frame: p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
         });
         c.save();
         c.translate(x, y);
@@ -2485,7 +2485,7 @@ export function cityMap(
         dir: swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
         seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
         pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
-        frame: stairs?.frame ?? Math.floor(clock * (p.walk || outing?.pose === 'walk' ? 9 : 2)),
+        frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
