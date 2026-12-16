@@ -2,6 +2,21 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const EN: Readonly<Record<string, string>> = {
+  "Paguei. Posso te beijar?": "I paid. Can I kiss you?",
+  "Não. O pagamento não muda meu não.": "No. Paying doesn’t change my answer.",
+  "Ele pegou meus documentos.": "He took my papers.",
+  "Quer que eu te acompanhe até a saída?": "Want me to walk you out?",
+  "Posso filmar sua dança?": "Can I film your dance?",
+  "Não, guarde o celular.": "No, put your phone away.",
+  "Pedimos um bis?": "Shall we ask for an encore?",
+  "Vamos aplaudir juntos!": "Let’s clap together!",
+  "Você sabe o que tem aí?": "Do you know what’s in that?",
+  "Não. Vou recusar.": "No. I’ll pass.",
+  "Ele continua insistindo.": "He keeps pushing me.",
+  "Ouviu o piano?": "Hear the piano?",
+  "É lá no pavilhão!": "It’s coming from the pavilion!",
+  "Posso sentar aqui?": "Can I sit here?",
+  "Claro, tem lugar!": "Sure, there’s room!",
   "Pavilhão de música": "Music pavilion",
   "Área de piquenique": "Picnic lawn",
   "Pomar": "Orchard",

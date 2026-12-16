@@ -2,6 +2,14 @@ import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
 const chats: Record<string, () => string[]> = {
+  'redstreet.talk': () => [tr('Paguei. Posso te beijar?'), tr('Não. O pagamento não muda meu não.')],
+  'redstreet.meet': () => [tr('Ele pegou meus documentos.'), tr('Quer que eu te acompanhe até a saída?')],
+  'cabaret.dance': () => [tr('Posso filmar sua dança?'), tr('Não, guarde o celular.')],
+  'cabaret.music': () => [tr('Pedimos um bis?'), tr('Vamos aplaudir juntos!')],
+  'vice.deal': () => [tr('Você sabe o que tem aí?'), tr('Não. Vou recusar.')],
+  'vice.return': () => [tr('Ele continua insistindo.'), tr('Vamos sair daqui juntos.')],
+  'parkAlt': () => [tr('Ouviu o piano?'), tr('É lá no pavilhão!')],
+  'benchAlt': () => [tr('Posso sentar aqui?'), tr('Claro, tem lugar!')],
   invite: () => [tr('Quer ir ao cinema comigo depois do trabalho?'), tr('Sim, vamos escolher o filme.')],
   decline: () => [tr('Quer ir ao cinema comigo depois do trabalho?'), tr('Prefiro manter uma relação profissional.')],
   boundaries: () => [tr('Posso te beijar?'), tr('Não. Só o filme.')],
@@ -86,9 +94,10 @@ export function conversations(
       return;
     bubbles.push({ x, y, text, speech, priority: Number(focused) * 2 + Number(speech), alpha });
   }
-  function say(site: string, side: number, x: number, y: number, focused = false) {
+  function say(site: string, side: number, x: number, y: number, focused = false, round = 0) {
     if (!enabled || !side || !chats[site]) return;
-    const lines = chats[site]();
+    const alternate = round % 2 ? ({ park:'parkAlt', bench:'benchAlt', court:'quickPass', football:'quickPass', break:'benchAlt' } as Record<string,string>)[site] : undefined;
+    const lines = chats[alternate ?? site]();
     add(lines[side < 0 ? 0 : 1] ?? lines[0], x, y, true, focused);
   }
   function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1) {

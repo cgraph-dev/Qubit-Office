@@ -87,7 +87,7 @@ const lines: Record<string, () => [string, string]> = {
 export function exchange(venue: string, elapsed: number, action?: string) {
   if (elapsed < 0 || elapsed >= 8) return '';
   const script = lines[venue + '.' + action] ?? lines[venue];
-  const pair = script ? script() : sceneLines(venue);
+  const pair = script ? script() : sceneLines(venue + '.' + action) ?? sceneLines(venue);
   const line = pair?.[elapsed < 4 ? 0 : 1];
   return line ? '“' + line + '”' : '';
 }

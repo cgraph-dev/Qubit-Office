@@ -1,3 +1,4 @@
+import { dispatchResidents, residentTrip } from './residentTrips';
 import { visitorScene } from './localVisits';
 import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
@@ -863,29 +864,40 @@ export function cityMap(
     cafe: 'coffee', market: 'box', port: 'box', hall: 'papers', bank: 'papers',
     school: 'book', cinema: 'popcorn', court: 'water', football: 'water', tower: 'laptop',
   };
+  const openingStops = new Set(classic ? [] : ['cinema','market','station','theatre']);
+  const initialClaims = new Set(openingStops);
+  const addresses = Object.keys(lots);
   const locals = residents.flatMap(([name, from, to], i) => {
     if (!lots[from] || !lots[to]) return [];
-    const [x, y] = lots[from], [tx, ty] = lots[to];
-    const path = connectedWalk(directions, x, y, tx, ty);
-    if (!path?.length) return [];
+    const [x, y] = lots[from];
     const look = residentLook(i);
     const person = walker(x, y, look.seed);
-    const startHere = !classic && ['cinema','market','station','theatre'].includes(from);
-    if (startHere) beginStop(person, from, 0);
-    else person.route = path.slice();
-    const pin = recruitPin(name);
-    return [{ name, profile: localProfile(name, i), person, pin, look, from, to, target: (startHere ? to : from) as string, active: false }];
+    const recent: string[] = [from];
+    let target: string = from;
+    const savedTrip = restore?.walkers?.find(r => r.name === name);
+    // Previous builds saved the next leg, not the current gate. Infer it from
+    // the actual route end so an old reload never places a walker in a wrong room.
+    const endpoint = savedTrip && addresses.find(site =>
+      lots[site][0] === (savedTrip.route.at(-2) ?? savedTrip.x) &&
+      lots[site][1] === (savedTrip.route.at(-1) ?? savedTrip.y));
+    if (savedTrip && endpoint && (!savedTrip.outside || savedTrip.outside === endpoint)) {
+      const {x,y,route,pause,entered,outside,visits} = savedTrip;
+      Object.assign(person,{x,y,route,pause,entered,outside});
+      if (typeof visits === 'number' && Number.isSafeInteger(visits) && visits >= 0) person.visits = visits;
+      target = endpoint;
+    } else if (openingStops.has(from)) beginStop(person, from, 0);
+    else {
+      const trip = residentTrip(lots, directions, x, y, person.seed, 0, recent, initialClaims, new Set(), to);
+      if (trip) {
+        person.route = trip.route;
+        target = trip.site;
+      }
+    }
+    initialClaims.add(target);
+    if (target !== from) recent.push(target);
+    return [{ name, profile: localProfile(name, i), person, pin: recruitPin(name), look, recent, target, active: false }];
   });
   if(restore?.route)me.route=restore.route;
-  for(const local of locals){
-    const w=restore?.walkers?.find(r=>r.name===local.name);
-    if(!w || (w.target!==local.from && w.target!==local.to) || (w.outside && w.outside!==local.from && w.outside!==local.to))continue;
-    local.target=w.target;
-    const {x,y,route,pause,entered,outside}=w;
-    Object.assign(local.person,{x,y,route,pause,entered,outside});
-    // Visit parity selects the resident’s current activity and puzzle chamber.
-    if (typeof w.visits === "number" && Number.isSafeInteger(w.visits) && w.visits >= 0) local.person.visits = w.visits;
-  }
   function beginStop(p: ReturnType<typeof walker>, site: string, now: number) {
     p.entered = now;
     p.outside = !classic && site !== 'tower' && !staysOutside(site) &&
@@ -1159,11 +1171,11 @@ export function cityMap(
   function visitAt(site: string, id: string) {
     const guest = localById.get(id);
     if (guest?.active && guest.person.inside === site)
-      return { visit: guest.person.visits * 2 - 1, age: clock - guest.person.entered - visitLength(site),
+      return { visit: guest.person.visits - 1, age: clock - guest.person.entered - visitLength(site),
         duration: stayLength(site, indoorSeconds), match: undefined, coffee: undefined };
     const match = playing.get(site) ?? regular.games.get(site);
     if (match && (match.id === id || match.partner === id))
-      return { visit: programs.get(match.id) ?? 0, age: clock - match.start, duration: activityDuration(site), coffee: undefined,
+      return { visit: programs.get(match.id) ?? Math.floor(match.start / activityDuration(site)), age: clock - match.start, duration: activityDuration(site), coffee: undefined,
         match: isCourt(site) ? match : undefined };
     const w = crowd.get(id);
     if (w && (w.inside === site || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)))
@@ -1840,7 +1852,7 @@ export function cityMap(
         continue;
       const say = (site: string, side: number, x: number, y: number) => {
         const actor = side < 0 ? game?.id : game?.partner;
-        dialogue.say(site, side, x, y, !!actor && actor === follow.value);
+        dialogue.say(site, side, x, y, !!actor && actor === follow.value, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));
       };
       const players = liveGame ? idle : new Map(localGuests(sport).map(a => [a.id, a]));
       paintActivity(c, sport, lots[sport], clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
@@ -2056,22 +2068,19 @@ export function cityMap(
         host.paint();
       }
     }
+    // There are exactly as many walkers as doors. Release finished stops in
+    // batches so they can exchange destinations without taking an occupied one.
+    if (!quiet.checked) dispatchResidents(residentsHere, lots, directions, clock, booked);
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       paintHosts(p.y);
       const local = localByWalker.get(p);
       if (local) {
-        if (!p.route.length && clock >= p.pause) {
-          p.inside = p.outside = '';
-          const [x, y] = lots[local.target];
-          p.route = connectedWalk(directions, p.x, p.y, x, y) ?? [];
-          local.target = local.target === local.to ? local.from : local.to;
-        }
         p.walk = !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
         if (p.walk) {
           p.dir = advanceWalker(p, dt);
           if (!p.route.length) {
-            beginStop(p, local.target === local.to ? local.from : local.to, clock);
+            beginStop(p, local.target, clock);
           }
         }
         const age = clock - p.entered;
@@ -2083,10 +2092,10 @@ export function cityMap(
           continue;
         }
         if (!draw) continue;
-        const site = local.target === local.to ? local.from : local.to;
+        const site = local.target;
         const stop = phase === 'yard' ? gardenVisit(site, age)
           : phase === 'leaving' ? approach(site, age - yard - stayLength(site, indoorSeconds), true)
-          : !classic && !p.route.length && !regular.visible.has(site) && !booked.has(site)
+          : !classic && !p.route.length && p.pause > clock && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
         const x = Math.round(p.x + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
         const pin = local.pin;
@@ -2491,7 +2500,7 @@ export function cityMap(
                 : Math.floor(elapsed / 10) % 2
                   ? 'break'
                   : 'bench';
-          dialogue.say(site, spot.side, x, head, focused);
+          dialogue.say(site, spot.side, x, head, focused, Math.floor((clock - elapsed) / 10) + Math.floor(elapsed / 20));
         }
         const destination = namesBySite.get(p.destination);
         const place = namesBySite.get(p.outside);

@@ -1,3 +1,4 @@
+import { dispatchResidents, residentTrip } from './residentTrips';
 import { activityDuration } from './activities';
 import { stopPhase, localVisits, streetShift, visitorScene } from './localVisits';
 import { expect, it } from 'vitest';
@@ -81,4 +82,45 @@ it('alternates visitor lines while the pair is together and reserves a full park
   }
   expect(scenes.size).toBe(6);
   expect(activityDuration('park')).toBe(72);
+});
+
+
+it('keeps every gate exclusive on a fully occupied map while varying destinations', () => {
+  for (const {lots, directions} of [bay,classic]) {
+    const people = Object.keys(lots).map((target, i) => ({
+      target, recent:[target], person:{x:lots[target][0],y:lots[target][1],visits:1,seed:123+i,pause:0,inside:target,outside:target,route:[] as number[]},
+    }));
+    for (let i=0; i<4; i++) {
+      dispatchResidents(people,lots,directions,10,new Set());
+      expect(new Set(people.map(p=>p.target)).size).toBe(people.length);
+      for (const {person:p,target} of people) {
+        expect(p.route.slice(-2)).toEqual(lots[target].slice(0,2));
+        p.route = [];
+        [p.x,p.y] = lots[target];
+        p.visits++;
+      }
+    }
+    expect(people.filter(p=>new Set(p.recent).size >= 4).length).toBeGreaterThan(40);
+    dispatchResidents(people.slice(0,2),lots,directions,10,new Set());
+    expect(people[0].target).not.toBe(people[1].target);
+  }
+});
+it('skips claimed, busy and recent stops when a fresh gate is free', () => {
+  const lots = {a:[1,1], b:[2,2], c:[3,3], d:[4,4]};
+  expect(residentTrip(lots, (_x,_y,x,y)=>[x,y],0,0,1,1,['a'],new Set(['b']),new Set(['c']))?.site).toBe('d');
+});
+
+it('assigns unique opening destinations including visitors starting inside', () => {
+  for (const {lots, directions} of [bay,classic]) {
+    const inside = new Set<string>(lots === bay.lots ? ['cinema','market','station','theatre'] : []);
+    const claimed = new Set(inside);
+    residents.forEach(([,from,to],i) => {
+      if (inside.has(from)) return;
+      const [x,y] = lots[from];
+      const trip = residentTrip(lots,directions,x,y,8713+i*257,0,[from],claimed,new Set(),to);
+      expect(trip, from).toBeDefined();
+      claimed.add(trip!.site);
+    });
+    expect(claimed.size).toBe(residents.length);
+  }
 });

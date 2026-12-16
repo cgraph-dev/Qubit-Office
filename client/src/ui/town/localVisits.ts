@@ -71,8 +71,9 @@ export function dockCart(lane: number, clock: number) {
 
 // Fictional visitors only. The same clock drives approach, speech and exit.
 export function visitorScene(site:string,clock:number) {
+  if(site==='vice') return Math.floor(clock/14)%2 ? 'vice.return' : 'vice.deal';
   if(site!=='redstreet') return site;
-  const scenes=['redstreet','invite','boundaries','support','record','decline'];
+  const scenes=['redstreet.talk','invite','boundaries','support','record','decline','redstreet.meet'];
   return scenes[Math.floor((clock+6)/14)%scenes.length];
 }
 
