@@ -145,17 +145,6 @@ export function seasonalSky(c:C,theme:SeasonalTheme,t:number,sparse:boolean){
   sky.addColorStop(.58,winter?'#b4efff15':'#77205224');
   sky.addColorStop(1,winter?'#d8fbff35':'#ff751539');
   c.fillStyle=sky;c.fillRect(0,0,w,h);
-  if(winter&&!sparse){
-    const glow=c.createLinearGradient(0,0,0,h*.32);
-    glow.addColorStop(0,'#5fffd042');glow.addColorStop(.6,'#a880ff22');glow.addColorStop(1,'#a880ff00');
-    c.fillStyle=glow;
-    for(let i=0;i<3;i++){
-      c.beginPath();c.moveTo(0,0);
-      for(let j=0;j<=60;j++)
-        c.lineTo(w*j/60,h*(.12+i*.044+.055*Math.sin(j*.14+t*.31+i)+.021*Math.cos(j*.31+t*.52)));
-      c.lineTo(w,0);c.fill();
-    }
-  }
   if(!winter)for(let i=0;i<(sparse?20:70);i++){
     const x=w*((i*.618+t*.004)%1),y=h*(1-(i*.371+t*.052)%1);
     c.fillStyle=i%3?'#fb983887':'#fde595d0';c.fillRect(x+Math.sin(t*2+i)*12,y,2,3);

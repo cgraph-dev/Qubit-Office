@@ -1,3 +1,4 @@
+import { stationPanel } from './stationPanel';
 import { trailGate } from './regional';
 import { rhythms } from './rhythms';
 import { departure, intention, prepare, restDraw } from './errands';
@@ -583,6 +584,7 @@ export function cityMap(
   transit.add(new Option('Ⓜ ' + tr('Transporte'), ''));
   function arrive(x: number, y: number) {
     seat = undefined;
+    if(!cancelApproach())return;
     me.x = x;
     me.y = y;
     me.route = [];
@@ -592,7 +594,7 @@ export function cityMap(
   // Arrive on the pavement, never inside a venue or past an entry notice.
   const roadStops: [string, number, number][] = sites.map(([id, label]) =>
     [label, lots[id][0], lots[id][1]]);
-  const rides = roadTransit(parent, transit, roadStops, quiet, arrive);
+  const rides = roadTransit(parent, transit, roadStops, quiet, arrive, classic ? undefined : openStation);
   if (!classic) rides.stops(world, layers, width, height);
   const birdsOption = new Option(tr('Observar pássaros'), 'agent/birds');
   const ridgeOption = new Option(tr('Trilha da serra'), 'agent/ridge');
@@ -977,9 +979,48 @@ export function cityMap(
     if (!path) return;
     return p.route.length ? [a, b, ...path] : path;
   }
+  // The visitor uses the empty ID in the depth pass. Keep them out of the
+  // live roster but include them in all seat counts and boarding queues.
+  function cancelApproach(){
+    const trip = rides.passengers.get('');
+    if(!trip)return true;
+    if(!['walking','waiting'].includes(journeyPhase(trip,clock)))return false;
+    rides.passengers.delete('');
+    me.reservation=undefined;
+    me.seated=false;
+    return true;
+  }
+  function openStation(x?:number,y?:number){
+    const bench = x===undefined ? stopBenches.reduce((best,b)=>
+      Math.hypot(me.x-b[0],me.y-b[1])<Math.hypot(me.x-best[0],me.y-best[1])?b:best)
+      :stopBenches.find(b=>b[0]+6===x && b[1]===y);
+    if(!bench)return;
+    const [u,v]=bench;
+    stationPanel(parent,u+6,v,namesBySite,trip=>{
+      if(!trip){
+        const open=chooseBench([bench],Array.from(crowd.values()).flatMap(p=>p.reservation??[]),undefined,0);
+        if(!open || !walkTo(me,u,v,2) || !cancelApproach())return false;
+        go(u,v,open);
+      }else{
+        const a=me.route[0]??me.x,b=me.route[1]??me.y;
+        const path=connectedWalk(directions,a,b,...platform(trip));
+        if(!path || !cancelApproach())return false;
+        me.route=me.route.length?[a,b,...path]:path;
+        seat=undefined;
+        rides.passengers.set('',trip);
+      }
+      focusAt(me.x,me.y);
+      ctx.citySound?.('waypoint');
+      return true;
+    });
+  }
+  function safePosition(){
+    const trip=rides.passengers.get('');
+    return trip && trip.departure!==undefined ? platform(trip) : [me.route[0]??me.x,me.route[1]??me.y];
+  }
   function go(x: number, y: number, reservation?: Reservation) {
     const path = walkTo(me, x, y, reservation ? 2 : 18);
-    if (!path) return;
+    if (!path || !cancelApproach()) return;
     follow.value = '';
     browsing = false;
     seat = reservation;
@@ -1043,6 +1084,7 @@ export function cityMap(
       next.focus({preventScroll:true});
     };
     seat.onclick = e => {
+      if(stopBenches.includes(bench))return openStation(u+6,v);
       const held = Array.from(crowd.values()).flatMap(p => p.reservation ?? []);
       const open = chooseBench([bench], held, undefined, 0);
       if (!open) return;
@@ -1132,7 +1174,7 @@ export function cityMap(
     life.flush();
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
       walkers:locals.map(({name,target,person:p,recent})=>({name,target,recent,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
-      x:me.x,y:me.y,route:me.route,dir:me.dir,venue:map.dataset.visiting});
+      x:safePosition()[0],y:safePosition()[1],route:me.route.slice(2),dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);
 
@@ -1606,7 +1648,10 @@ export function cityMap(
     }
     const scheduled = vehicles ? rides.fleet(clock) : [];
     const residentsHere = locals.filter(l => l.active);
-    const pedestrians = [me, ...residentsHere.filter(l => !l.person.inside).map(l => l.person)];
+    const passenger=rides.passengers.get('');
+    const onboard=passenger && journeyPhase(passenger,clock)==='riding';
+    visitor.onboard(!!onboard);
+    const pedestrians = [...(onboard?[]:[me]), ...residentsHere.filter(l => !l.person.inside).map(l => l.person)];
     if (vehicles) {
       for (const [id, p] of crowd) {
         if (p.inside || p.outside || (!p.route.length && p.leaveAt > clock)) continue;
@@ -1764,9 +1809,17 @@ export function cityMap(
     if (outings.disabled !== underway) outings.disabled = underway;
     const boarding = new Map<ReturnType<typeof walker>, readonly [number, number]>();
     for (const [id, j] of rides.passengers) {
-      const p = crowd.get(id)!;
+      const p = id === '' ? me : crowd.get(id)!;
       if (p.route.length) {
         boarding.set(p, platform(j));
+        continue;
+      }
+      if(p===me && quiet.checked){
+        [p.x,p.y]=platform(j,true);
+        p.seated=false;
+        p.reservation=undefined;
+        rides.passengers.delete(id);
+        focusAt(p.x,p.y);
         continue;
       }
       if (j.departure === undefined) reserveDeparture(j, clock, rides.passengers.values());
@@ -1805,6 +1858,11 @@ export function cityMap(
         p.y = vehicle.y;
       } else if (phase === 'arrived') {
         [p.x, p.y] = platform(j, true);
+        if(p===me){
+          rides.passengers.delete(id);
+          ctx.citySound?.('waypoint');
+          continue;
+        }
         const leg = onward(j, lots, directions);
         p.route = leg.route;
         p.destination = leg.destination;
@@ -2182,7 +2240,7 @@ export function cityMap(
         foreground(p.y);
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
         if ((!rail && trip?.service !== 'bus') || follow.value === id) {
-          caption(idle.get(id)!.name + ' · ' + mode, p.x, p.y, true);
+          caption((p===me ? visitor.identity().name : idle.get(id)!.name) + ' · ' + mode, p.x, p.y, true);
         }
         continue;
       }
@@ -2434,7 +2492,7 @@ export function cityMap(
       }
       if (!draw) continue;
       const a = idle.get(id);
-      const spot = p === me && !p.route.length ? seat : p.seated ? p.reservation : undefined;
+      const spot = p === me && !trip && !p.route.length ? seat : p.seated ? p.reservation : undefined;
       const resting = spot?.bench;
       const chatting =
         spot &&
@@ -2703,7 +2761,7 @@ export function cityMap(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
       ambient.hour, ctx.root.querySelector('.ui-city-weather [aria-checked=true]')?.textContent ?? '', visible, origin, rosterChanged,
     );
-    const tracked = crowd.get(follow.value);
+    const tracked = crowd.get(follow.value) ?? (rides.passengers.has('') ? me : undefined);
     if (tracked && zoom > 1 && !touring) {
       const site =
         activities.find((id) => {
@@ -2795,8 +2853,8 @@ export function cityMap(
         cy,
 
         labels: world.classList.contains('labels'),
-        x: me.route[0] ?? me.x,
-        y: me.route[1] ?? me.y,
+        x: safePosition()[0],
+        y: safePosition()[1],
         dir: me.dir,
         seat: me.route.length ? undefined : seat,
       });

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Os pontos de ônibus oferecem assentos e destinos das linhas locais. O visitante embarca com os agentes. Removemos as faixas onduladas do céu de Natal.
 - O dragão reage durante os encontros. Desligar a música silencia também as notas já agendadas.
 - Cervos deixam o vapor da respiração no frio, lebres estendem as patas e galinhas sacodem as asas.
 - Natal com aurora, estrelas, guirlandas e música original nas ruas. Aves mergulham e o dragão deixa brasas. Ajustamos a passada, o portão da trilha, os balões de fala e a luz das janelas.

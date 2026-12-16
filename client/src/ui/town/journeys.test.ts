@@ -175,3 +175,21 @@ it('boards sixty concurrent riders per line without selling a seat twice', () =>
     expect(new Set(riders.map(j => j.departure)).size).toBe(15);
   }
 });
+
+import { departures } from './stationPanel';
+
+it('offers only real, scheduled bus destinations on each platform including shared stops', () => {
+  lines.forEach(({stops},line) => stops.forEach(([x,y],from)=>{
+    const trips = departures(x*2,y*2).filter(t=>t.line===line);
+    expect(trips).toHaveLength(stops.length-1);
+    for(const trip of trips){
+      expect(trip.from).toBe(from);
+      expect(trip.to).not.toBe(from);
+      expect(platform(trip)).toEqual([x*2,y*2]);
+      reserveDeparture(trip, 2, []);
+      expect(trip.arrival!).toBeGreaterThan(trip.departure!);
+      expect(journeyPhase(trip,trip.arrival!+3)).toBe('arrived');
+    }
+  }));
+  expect(departures(-1,-1)).toEqual([]);
+});

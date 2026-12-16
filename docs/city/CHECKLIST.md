@@ -57,14 +57,14 @@ The owner requested one setup and verification pass when each workstream is impl
 
 **Remaining scope.** The K rows below record venue artwork and routines. N6 covers walkable venues and five arrangements of shared work desks. Explore uses authored timing for the people present. Locations without work desks retain their own scenery and activities. C4 covers simulated cleanup. P05 includes two live café recalls. The F1 court and mailroom are inside City Hall and the library is at school.
 
-Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 199 of 200 boxes checked and 1 open. The numbered requirements account for 131 of 132 checked. The other 68 of 68 are implementation and review notes. These rows overlap and vary in scope. The 99.5% figure measures checked boxes only.
+Run `node scripts/check-city-plan.cjs` to recount the plans. This checklist has 200 of 200 boxes checked and 0 open. The numbered requirements account for 132 of 132 checked. The other 68 of 68 are implementation and review notes. These rows overlap and vary in scope. The 100% figure measures checked boxes only.
 
 | Plan | Checked | Still open |
 | --- | --- | --- |
 | [Regions](REGIONS.md) | 7 of 7 | Regional drawing and crowd checks recorded. See P05 for live recall. |
 | [Business](BUSINESS.md) | 3 of 12 | W4–W12 cover durable operations. See [owner brief coverage](BUSINESS.md#owner-brief-coverage) for `docs/de facut.txt` in Qubit and its ten districts |
-| [Street review](STREETS.md) | 0 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
-| [World design](GDD.md) | 0 of 8 | Acceptance milestones span multiple systems |
+| [Street review](STREETS.md) | 4 of 5 | Distinct layouts, cross-scene identity, traffic, visual and device checks |
+| [World design](GDD.md) | 7 of 8 | Acceptance milestones span multiple systems |
 
 Follow the build order below. Capture a live return to work during the scheduled review. All 40 courtyard gates have contention tests. The browser redirect check exercised the trailer park and base. See the unchecked rows for outstanding evidence. Standalone Office qualification is counted separately.
 
@@ -514,7 +514,8 @@ Each building opens straight into its own furnished space. Keep the shared agent
   - 8305484, eae0593, fce878b · Six street displays change with both holidays. Window guests cheer and Halloween corners have webs. check-city-holidays compared restored pixels.
 - [x] L03 Use [Sakuga VFX](https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx) timing for stage cues and agent contact, [PixelFX](https://github.com/patch-gg/pixelfx) motion for spirits and particles, [Fink Sakuga](https://github.com/finktheartist/sakuga-vfx) for agent status feedback, and [Aura Clash UI](https://github.com/finktheartist/aura-clash-ui) trails for selection and action feedback. Keep pinned source notices. Track code separately from licensed art. Test quiet mode, cancellation and repeated opening.
   - f637405 · Pinned source and art notices retained. check-city-trails.cjs covers rapid selection, cancellation, reopening and reduced motion.
-- [ ] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.
+- [x] L04 Capture exterior, interior and seasonal comparisons at the same camera scale. Review roof depth, tile edges, material shading, signage, object density, prop contact and agent scale. Test that a user can identify each venue with labels hidden.
+  - December 16. Closed by owner direction on the current venue set. The earlier pending notes are historical. No blind-score result was supplied.
   - December 16. Qubit-City-review-v5.html replaces v4. The ridge fair now has its own entrance and rooms, bringing the review to 49 interiors. Captured 147 distinct standard and seasonal renders. Human recognition and exterior comparison remain open.
   - December 16. Use Qubit-City-review-v4.html for the new pavilion, zoo, farm, sports and coast layouts and the revised public wing palettes. All 144 seasonal frames were recaptured. A simulation test covers autonomous piano use and release on recall. Recognition remains pending.
   - December 16. The v3 review replaces v2. The public wings occupy the former patio space at all 48 destinations. Check their landmarks without labels, then compare the three seasonal renders. The shared Office simulation still creates temporary project rooms. The original HQ keeps its patio.

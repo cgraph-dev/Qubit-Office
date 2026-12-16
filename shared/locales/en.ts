@@ -653,6 +653,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Apenas para adultos. Mercado fictício de drogas. Nenhuma compra real.": "Adults only. Fictional drug market. No real purchase.",
   "Transação simulada. Você não sabe o que há no pacote.": "Simulated purchase. You don’t know what’s in the package.",
   "Você recusou a oferta e saiu com um amigo.": "You declined and left with a friend.",
+  "Viajar de ônibus": "Ride the bus",
+  "Indisponível agora": "Unavailable right now",
   "Ônibus": "Bus",
   "Táxi": "Taxi",
   "Uber": "Uber",

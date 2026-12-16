@@ -103,6 +103,7 @@ export function visitorEditor(map: HTMLElement, seed: number) {
     editor.showModal();
   };
   return {
+    onboard(active:boolean){ if(pin.hidden!==active)pin.hidden=active; },
     identity() {
       return { name: name || tr('Visitante'), look: look.look, parts: fullParts(look) };
     },

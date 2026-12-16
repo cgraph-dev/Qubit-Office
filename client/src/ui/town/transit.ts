@@ -64,6 +64,7 @@ export function roadTransit(
   stations: Station[],
   quiet: HTMLInputElement,
   arrive: (x: number, y: number) => void,
+  station?: (x?:number,y?:number)=>void,
 ) {
   const modes = [
     ['bus', tr('Ônibus'), 3],
@@ -77,6 +78,7 @@ export function roadTransit(
   menu.append(group);
 
   function choose(kind: string) {
+    if(kind==="bus" && station){ station(); return true; }
     const mode = modes.find(([id]) => id === kind);
     if (!mode) return false;
     const [vehicle, label, color] = mode;
@@ -191,7 +193,7 @@ export function roadTransit(
         width: 4800 / width + '%',
         height: 4100 / height + '%',
       });
-      stop.onclick = () => choose('bus');
+      stop.onclick = () => station?.(x*2,y*2);
       world.append(stop);
     }
     layers.sort((a, b) => a.y - b.y);
