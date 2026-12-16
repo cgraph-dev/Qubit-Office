@@ -107,7 +107,7 @@ const assert = require('node:assert/strict');
       };
     });
     const before = dir && await camera();
-    await page.locator('.town-destinations').selectOption('tech');
+    await entrance.press('Enter');
     const office = page.locator('canvas.town-native');
     await office.waitFor();
     assert.equal(await office.getAttribute('data-present'), '2');
