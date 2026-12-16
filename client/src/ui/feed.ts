@@ -23,6 +23,7 @@ export class FeedPanel implements UiComponent {
   private pending: FeedItem[] = [];
   private pendingCounts = new Map<string | undefined, number>();
   private hovering = false;
+  private lastOpen?: boolean;
   private scrolledUp = false;
   private newPill: HTMLButtonElement;
   private ticker: HTMLElement;
@@ -47,7 +48,7 @@ export class FeedPanel implements UiComponent {
     const scroller = h('div', { class: 'ui-feed__scroll' }, this.list, this.empty);
     scroller.addEventListener('scroll', () => {
       this.scrolledUp = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 24;
-      if (!this.scrolledUp && !this.hovering) this.flushSoon();
+      if (!this.scrolledUp && !this.hovering && this.pending.length) this.flushSoon();
     });
     this.el = h(
       'section',
@@ -106,8 +107,9 @@ export class FeedPanel implements UiComponent {
     }
     const open = this.ctx.isPanelOpen('feed');
     const paused = this.hovering || this.scrolledUp;
-    if (this.pending.length && (!paused || !open)) this.flush();
-    this.pruneMeta();
+    const flushed = this.pending.length > 0 && (!paused || !open);
+    if (flushed) this.flush();
+    else this.pruneMeta();
 
     // Filtro por conta da barra lateral: também vale para o feed.
     const hidden = this.ctx.prefs.hiddenAccounts;
@@ -133,14 +135,17 @@ export class FeedPanel implements UiComponent {
 
     const latest = pending[pending.length - 1] ?? visible[visible.length - 1];
     setText(this.ticker, latest ? `${latest.agentName}: ${latest.activity.icon} ${latest.activity.text}` : '');
-    this.toggleBtn.innerHTML = open ? ICONS.chevronDown : ICONS.chevronUp;
+    if (this.lastOpen !== open) {
+      this.toggleBtn.innerHTML = open ? ICONS.chevronDown : ICONS.chevronUp;
+      this.lastOpen = open;
+    }
     const label = open ? tr('Recolher feed ( ] )') : tr('Abrir feed ( ] )');
     setAttr(this.toggleBtn, 'aria-label', label);
     setTitle(this.toggleBtn, label);
     setAttr(this.toggleBtn, 'aria-expanded', String(open));
 
     // Contas podem ter mudado de cor/nome (ou o filtro mudou): atualiza as linhas visíveis.
-    if (open) this.rows.sync(visible);
+    if (open && !flushed) this.rows.sync(visible);
   }
 
   /** Conta do evento: a do próprio item (servidor novo) ou a do agente, se já apareceu. */

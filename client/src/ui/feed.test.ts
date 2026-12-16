@@ -77,12 +77,12 @@ function panel(feed: FeedItem[] = [], agents: AgentInfo[] = []) {
     store: { feed, snapshot, on: (event: string, cb: typeof receive) => { if (event === 'feed') receive = cb; } },
     world: { onSocialEvent: (cb: typeof social) => { social = cb; } },
     prefs, agent: (id: string) => snapshot.agents.find((a) => a.id === id), account: () => undefined,
-    invalidate: () => {}, togglePanel: () => {}, isPanelOpen: () => open,
+    invalidate: vi.fn(), togglePanel: () => {}, isPanelOpen: () => open,
   } as unknown as UiContext;
   const view = new FeedPanel(ctx);
   view.render();
   const el = (name: string) => elements.find((e) => e.className === name)!;
-  return { view, receive: (fresh: FeedItem[]) => receive(fresh), social: (e: SocialEvent) => social(e), snapshot, prefs, close: () => { open = false; },
+  return { view, invalidate: ctx.invalidate, receive: (fresh: FeedItem[]) => receive(fresh), social: (e: SocialEvent) => social(e), snapshot, prefs, close: () => { open = false; },
     scroller: el('ui-feed__scroll'), list: el('ui-feed__list'), pill: el('ui-feed__new') };
 }
 
@@ -98,6 +98,25 @@ afterEach(() => {
 });
 
 describe('FeedPanel pausado', () => {
+  it('only wakes the UI on return to the bottom if events are waiting', () => {
+    const a = agent('A');
+    const p = panel([item('old', a)], [a]);
+    p.scroller.scrollTop = 900;
+    p.scroller.fire('scroll');
+    expect(p.invalidate).not.toHaveBeenCalled();
+    p.scroller.scrollTop = 0;
+    p.scroller.fire('scroll');
+    p.receive([item('new', a)]);
+    p.view.render();
+    expect(p.list.children).toHaveLength(1);
+    vi.mocked(p.invalidate).mockClear();
+    p.scroller.scrollTop = 900;
+    p.scroller.fire('scroll');
+    expect(p.invalidate).toHaveBeenCalledOnce();
+    p.view.render();
+    expect(p.list.children).toHaveLength(2);
+  });
+
   it.each(['SSE', 'social'])('guarda só os 50 eventos mais novos de %s, sem perder a contagem por conta', (source) => {
     const shown = agent('visível');
     const hidden = agent('oculto', '.claude-2');

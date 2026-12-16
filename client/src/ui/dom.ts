@@ -80,12 +80,12 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** Anima a saída (fade + colapso de altura) e remove o elemento. */
-export function animateOut(el: HTMLElement, done: () => void, ms = 260): void {
+export function animateOut(el: HTMLElement, done: () => void, ms = 260, measuredHeight?: number): void {
   if (prefersReducedMotion() || typeof el.animate !== 'function' || !el.isConnected) {
     done();
     return;
   }
-  const height = el.offsetHeight;
+  const height = measuredHeight ?? el.offsetHeight;
   el.style.overflow = 'hidden';
   el.style.pointerEvents = 'none';
   const anim = el.animate(
@@ -173,6 +173,8 @@ export class KeyedList<T, E extends HTMLElement = HTMLElement> {
       if (cursor === el) cursor = el.nextSibling;
       else this.container.insertBefore(el, cursor);
     }
+    // Read all departing heights before the first collapse changes layout.
+    const exits: [string, E, number][] = [];
     for (const [k, el] of this.nodes) {
       if (seen.has(k)) continue;
       this.nodes.delete(k);
@@ -180,12 +182,15 @@ export class KeyedList<T, E extends HTMLElement = HTMLElement> {
         el.remove();
         continue;
       }
+      exits.push([k, el, el.isConnected && typeof el.animate === 'function' && !prefersReducedMotion() ? el.offsetHeight : 0]);
+    }
+    for (const [k, el, height] of exits) {
       this.leaving.set(k, el);
       el.classList.add('is-leaving');
       animateOut(el, () => {
         if (this.leaving.get(k) === el) this.leaving.delete(k);
         el.remove();
-      });
+      }, undefined, height);
     }
     this.initialized = true;
   }
