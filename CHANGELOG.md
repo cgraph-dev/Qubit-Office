@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Salas continuam acessíveis durante atualizações parciais e quando alguém volta ao trabalho durante a saída. Palcos, telas e janelas têm animações sobre o cenário. A feira ganhou piso e luzes de festa.
+- A cidade tem 50 sequências de passeio, pausas variadas, rodízio de companhia e convites para o cinema. O gesto com o botão direito usa o impacto do PixelFX e falas locais. Use Shift com o botão direito para abrir o menu da sala durante uma visita.
 - Visitantes conversam por iniciativa própria. O piano do parque ganha uma apresentação de um minuto com vocal sem palavras na música de rua.
 - O túnel do teatro, o portal da caverna, os corredores e os pisos foram ajustados. Natal e Halloween ganham iluminação e efeitos próprios.
 - O enquadramento das salas mostra a pista do aeroporto, o pátio de treino e o cenário de cada região.

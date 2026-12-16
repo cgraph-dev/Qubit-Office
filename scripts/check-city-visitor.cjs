@@ -45,7 +45,7 @@ const assert = require('node:assert/strict');
     const room = p.locator('canvas.town-native');
     for (const venue of ['hotel', 'hall']) {
       await p.evaluate(() => window.lastRin = null);
-      await p.locator('.town-destinations').selectOption(venue);
+      await p.locator('button[data-place='+venue+']').press('Enter');
       await room.waitFor();
       assert(await room.evaluate(el => document.activeElement === el));
       await p.waitForFunction(() => window.lastRin !== null);

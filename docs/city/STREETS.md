@@ -66,3 +66,11 @@ Local Chromium evidence on the December 16 client, using simulated sessions. Run
 ### Studio and laboratory · 14 December 2026
 
 The eastern studio keeps its tiled wind catcher and adds a terracotta facade, broadcast mast and animated meters. The lab has a sloped glass roof and separate window bays. Neither entrance moved. The meters are decorative. Run `node scripts/check-city-facades.cjs` to check both moving roofs independently of street props and verify occupant changes and clearing at 34 buildings in daylight and darkness. The broader elevation review remains open. Keyboard focus and district visits now account for the floating Activity panel. In the 1440 × 910 Chromium demo the focused studio and lab targets cleared its top edge by 80 and 100 CSS pixels respectively.
+
+### December 16 follow-up
+
+A local walk can now begin with one of 50 short scenes. Each links two places, a prop, two poses and a line in the selected language. These reuse the existing animation system and are counted separately from the 140 registered venue cues. A route change cancels the scene. The six-stop history travels with roaming visitors across reloads. When the city is full, two visitors about to retrace their steps can wait up to twelve simulation seconds for another destination. A shared table or game still intentionally has several participants.
+
+After a game, friends can share a bench. The next invitation favors the person who has waited longest. From 17:00, two available friends can plan a movie if neither has been there this round. On departure both need paths and an available cinema. A work recall takes priority. The dialogue and right-click reactions are local animation only. Shift and right-click retains the room menu during a visit.
+
+For review, check the theatre and screening room over time, compare the two nightlife interiors, and inspect the fairground paving at street scale. The recognition check still requires a person to identify places without labels.
