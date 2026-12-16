@@ -2627,8 +2627,16 @@ export function cityMap(
       const match = playing.get(site);
       if (match?.id) ids.add(match.id);
       if (match?.partner) ids.add(match.partner);
-      for (const [id, w] of crowd)
+      for (const [id, w] of crowd) {
+        // These benches face the midway. Only seated viewers join the venue,
+        // never agents passing through the same ridge path.
+        if (site === 'fair') {
+          const bench = w.seated && w.reservation?.bench;
+          if (bench && bench[0] >= 488 && bench[0] <= 808 && bench[1] >= -120 && bench[1] < 0) ids.add(id);
+          continue;
+        }
         if (throughDoor(w, site, clock, classic) || (w.outside === site && staysOutside(site) && !w.exiting && !w.retreat)) ids.add(id);
+      }
       // Keep the selected visitor when opening a crowded venue. Never add a
       // passer-by, an agent on the stairs, or someone recalled to work.
       if (ids.has(follow.value)) return new Set([follow.value, ...ids]);

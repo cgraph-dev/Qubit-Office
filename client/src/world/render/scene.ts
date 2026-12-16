@@ -1,3 +1,4 @@
+import { roomFinish } from './roomDetails';
 import { cavernSprite } from './cavern';
 import { paintPromenade } from './promenade';
 import { paintGround, paintFeature } from './grounds';
@@ -244,6 +245,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     }
     fctx.restore();
   }
+  roomFinish(fctx, layout);
   for (const rug of layout.rugs) {
     const color = layout.title ? rug.color : seasonalRugColor(theme, rug.color);
     try {

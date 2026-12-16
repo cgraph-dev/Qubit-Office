@@ -1,3 +1,4 @@
+import { roomAir, furnishings } from './roomDetails';
 import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
@@ -134,6 +135,7 @@ export class Renderer {
    * o laço fica a 30 qps; sem isso cai para 10 (pacing.ts). Carro ambiente não conta (quase sempre há um passando); carro de quem chega conta.
    */
   motion = false;
+  private detailTime = 0;
   private ents: Ent[] = [];
   private pool: Ent[] = [];
   private date = new Date();
@@ -411,6 +413,7 @@ export class Renderer {
   frame(now: number, dt: number, opts: WorldOptions, sel: { agent: string | null; room: string | null; hover: string | null }): void {
     const { ctx, camera } = this;
     this.motion = false;
+    this.detailTime = reducedMotion() ? 0 : now / 1000;
     this.date.setTime(this.clock());
     this.dt = dt;
     const W = this.canvas.width;
@@ -474,6 +477,7 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
+      if (anim.mode === 'none') roomAir(ctx,vis.layout,this.detailTime);
       if (vis.layout.feature && anim.mode === 'none') {
         const still = reducedMotion();
         const seat = vis.layout.spots.find(s => {
@@ -1030,6 +1034,7 @@ export class Renderer {
     }
     if (!overlayOnly) ctx.drawImage(hard ? this.opaqueOnly(s.canvas) : s.canvas, dx, dy);
     if (!front) {
+      if (!overlayOnly) furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime);
       if (f.kind === 'desk' && s.rects?.screen) {
         const r = s.rects.screen;
         const mode = this.deskScreen(f, area);
