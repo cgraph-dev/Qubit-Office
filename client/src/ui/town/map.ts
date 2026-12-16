@@ -1,3 +1,4 @@
+import { liveClimate } from './liveClimate';
 import type { HeldItem as StreetItem } from '../../art';
 import { contact } from './airEffects';
 import { attractions } from './midway';
@@ -662,6 +663,7 @@ export function cityMap(
   climate.add(new Option(tr('Neve'), 'snow'));
   climate.add(new Option(tr('Vaga-lumes'), 'fireflies'));
   climate.add(new Option(tr('Folhas de outono'), 'leaves'));
+  climate.add(new Option(tr('Local · posição aproximada · Open-Meteo'), 'live'));
   climate.onchange = () => {
     ctx.citySound?.(
       climate.value === 'rain'
@@ -677,6 +679,7 @@ export function cityMap(
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));
   tools.append(transit, follow, climate);
+  const localWeather = liveClimate(climate, tools);
   function preference(key: string, title: string) {
     const button = control(title, () => {
       const next = button.getAttribute('aria-pressed') !== 'true';
@@ -1775,8 +1778,8 @@ export function cityMap(
     }
     visible.clear();
     activeFeet.clear();
-    const ambient = cityAmbient(ctx.prefs.daylight);
-    if (draw && !classic) bankAndPuddles(c,stopBenches,climate.value === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
+    const ambient = cityAmbient(climate.value === 'live' ? 'auto' : ctx.prefs.daylight);
+    if (draw && !classic) bankAndPuddles(c,stopBenches,localWeather.value() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {
@@ -2232,7 +2235,7 @@ export function cityMap(
         !p.route.length &&
         clock >= p.pause &&
         !parcels?.depart(id, p, clock) &&
-        !(p.visits % 3 === 1 && idle.has(id) && ((!classic && climate.value === 'rain' && reserve(p, stopBenches)) || inviteOnBreak(id, p) || reserve(p)))
+        !(p.visits % 3 === 1 && idle.has(id) && ((!classic && localWeather.value() === 'rain' && reserve(p, stopBenches)) || inviteOnBreak(id, p) || reserve(p)))
       ) {
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
@@ -2515,7 +2518,7 @@ export function cityMap(
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
-    weather(c, climate.value, clock, quiet.checked, lowFx);
+    weather(c, localWeather.value(), clock, quiet.checked, lowFx);
     for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
     if (gesture) {
       const target = visible.get(gesture.id);
@@ -2648,6 +2651,7 @@ export function cityMap(
         dir: me.dir,
         seat: me.route.length ? undefined : seat,
       });
+      localWeather.dispose();
       offLights.forEach(off => off());
       document.removeEventListener('visibilitychange', visibility);
       clearInterval(lightTimer);

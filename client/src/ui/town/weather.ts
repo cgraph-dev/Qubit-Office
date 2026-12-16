@@ -59,6 +59,13 @@ export function cityLight(
 }
 // PixelFX rain depth layers and snow gusts. Attribution in city-notices.txt.
 export function weather(c: CanvasRenderingContext2D, mode: string, clock: number, quiet: boolean, sparse = false) {
+  if (mode === 'fog' || mode === 'clouds') {
+    c.save();
+    c.fillStyle = mode === 'fog' ? '#e5eef849' : '#20365433';
+    c.fillRect(0,0,c.canvas.width,c.canvas.height);
+    c.restore();
+    return;
+  }
   if (mode !== 'rain' && mode !== 'snow' && mode !== 'fireflies' && mode !== 'leaves') return;
   c.save();
   c.resetTransform();
