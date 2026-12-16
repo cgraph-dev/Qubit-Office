@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { network } from './harbor';
-import { traffic, zebras } from './yielding';
+import { advanceWalker, traffic, zebras } from './yielding';
 
 it('connects each painted crossing to both curbs', () => {
   for (const { x, y, verticalRoad: v } of zebras)
@@ -175,4 +175,16 @@ it('keeps the civic turn open for the other arm when a stopped bus blocks the ex
   expect(south.position).toBeGreaterThan(640);
   for (let frame = 0; frame < 120; frame++) sim.advance(1 / 30, []);
   expect(east.position).toBeGreaterThan(240);
+});
+
+it('keeps walking speed through corners while observing each crossing',()=>{
+  const p={x:0,y:0,route:[8,0,8,8,16,8]};
+  for(let i=0;i<3;i++)advanceWalker(p,1/30,true);
+  expect([p.x,p.y]).toEqual([8,0]);
+  advanceWalker(p,1/30,true);
+  expect(p.y).toBeCloseTo(4.8);
+  advanceWalker(p,.05,true);
+  p.route=[8,16];
+  advanceWalker(p,1/30,true);
+  expect(p.y).toBeCloseTo(11.2);
 });

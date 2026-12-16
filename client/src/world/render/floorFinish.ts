@@ -20,6 +20,13 @@ export function finishSurface(c:CanvasRenderingContext2D,kind:FloorKind,x:number
       c.fillStyle=n%3?'#fff9e50b':'#26182e0d';c.fillRect(u,v,span,unit);
       c.fillStyle='#fffae827';c.fillRect(u+1,v+1,span-2,1);
       c.fillStyle='#25132b21';c.fillRect(u,v+unit-1,span,1);
+      if(!wood){
+        c.fillStyle='#fffae820';c.fillRect(u+1,v+2,1,unit-4);
+        c.fillStyle='#261b2d26';c.fillRect(u+unit-1,v+1,1,unit-2);
+        if(n%4===0){
+          c.fillStyle='#fff9df2b';c.fillRect(u+3,v+3,4,1);c.fillRect(u+3,v+4,2,1);
+        }
+      }
       if(wood){
         c.fillRect(u+n,v+3+n%3,6+n%11,1);
         c.fillRect(u,v,1,unit);

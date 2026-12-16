@@ -87,10 +87,23 @@ export function ribbonWhip(
     if (!quiet) {
       const t = age-.18;
       pixelClip(c,'strike',0,0,t,.68);
+      c.save();
+      const f=Math.min(1,t/.36);
+      c.globalAlpha *= (1-f)*(1-f);
+      c.lineWidth=2.2-1.6*f;
+      c.strokeStyle='#ffebae';
+      c.beginPath();c.arc(0,0,3+24*(1-(1-f)**3),0,2*Math.PI);c.stroke();
+      c.restore();
       for (let i=0;i<13;i++) {
         const a = i*2.4, speed = 34+13*(i%5);
         c.fillStyle=['#ffd05b','#fff5dc','#f75a93'][i%3];
-        c.fillRect(Math.cos(a)*speed*t,Math.sin(a)*speed*t+105*t*t-18*t,2,2);
+        const vx=Math.cos(a)*speed,vy=Math.sin(a)*speed-18;
+        c.save();
+        c.translate(vx*t,vy*t+105*t*t);
+        c.rotate(Math.atan2(vy+210*t,vx));
+        c.globalAlpha*=1-f*f;
+        c.fillRect(-6*(1-f),-1,2+6*(1-f),2-f);
+        c.restore();
       }
     }
     const k = quiet ? 1 : 1 - (age - 0.18) / 0.36;

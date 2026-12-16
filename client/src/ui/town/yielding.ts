@@ -5,14 +5,22 @@ type Pedestrian = Point & { route: number[] };
 // Move at most one cell per tick so each crossing and gate is checked.
 // Footfall phase belongs to distance travelled, including short steps at a turn.
 const strides = new WeakMap<Pedestrian, number>();
+const carry = new WeakMap<Pedestrian, { route:number[]; distance:number }>();
 export const strideFrame = (p:Pedestrian) => Math.floor((strides.get(p) ?? 0) / 4.4);
 export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
   const dx = p.route[0] - p.x,
     dy = p.route[1] - p.y;
-  const speed = dt * (controlled ? 96 : 39);
-  strides.set(p, (strides.get(p) ?? 0) + Math.min(speed, Math.hypot(dx, dy)));
+  // Carry fractional travel across a corner without skipping the collision
+  // check on the next cell. Discard it when rerouting or stopping.
+  const credit = carry.get(p);
+  const step = controlled ? 96 : 39;
+  const speed = Math.max(0,dt)*step + (dt>0 && credit?.route===p.route ? credit.distance : 0);
+  carry.delete(p);
   const distance = Math.hypot(dx, dy);
+  strides.set(p, (strides.get(p) ?? 0) + Math.min(speed, distance));
   if (distance <= speed) {
+    if(p.route.length>2 && speed>distance)
+      carry.set(p,{route:p.route,distance:Math.min(8,speed-distance)});
     p.x = p.route.shift()!;
     p.y = p.route.shift()!;
   } else {
