@@ -5,7 +5,7 @@ import type { Dir } from '../../art';
 export function gardenPath(site: string, elapsed: number, companion = false, joined = 0) {
   const start = companion ? 199 : 185;
   const target = companion ? (site === 'farm' ? 257 : 288) : site === 'park' ? 95 : 105;
-  const endY = site === 'park' ? (companion ? 120 : 95) : companion && site === 'garden' ? 129 : 149;
+  const endY = site === 'park' ? (companion ? 110 : 95) : companion && site === 'garden' ? 129 : 149;
   // A colleague who arrives later starts at the gate and rejoins the group
   // for the bench walk, without skipping the first part of the path.
   const age = 6 * Math.max(0, Math.min(1, (elapsed - joined) / (6 - joined)));

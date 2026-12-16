@@ -12001,17 +12001,3 @@ html.is-replay #world {
     fill: ButtonFace;
   }
 }
-
-.office-practice {
-  margin-top: 12px;
-  padding: 10px;
-  border: 1px solid #80634a;
-  border-radius: 6px;
-  background: #192339;
-  color: #ffeccc;
-  line-height: 1.5;
-}
-.office-practice summary { cursor: pointer; color: #ffda8b; }
-.office-practice canvas { margin-top: 8px; }
-.office-practice div { display: grid; gap: 6px; }
-.office-practice .ui-btn { min-height: 36px; height: auto; padding: 8px; overflow-wrap: anywhere; }

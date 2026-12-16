@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
     const text=desk.locator('.ui-msg__input');
     const keep=desk.locator('input[type=checkbox]');
     async function open(){
-      await p.locator('.town-destinations').selectOption('hall');
+      await p.locator('button[data-place=hall]').press('Enter');
       await p.locator('[data-mission]').click();
       await p.locator('.town-mission select').selectOption('cinema');
       await p.locator('.mission-filter button').last().click();

@@ -1,4 +1,3 @@
-import { rolePlay } from './rolePlay';
 // Seção "Vida social" da gaveta do agente: o que está fazendo numa roda, carteira de moedinhas,
 // placar, personalidade, amizades/rivalidades com quem está no escritório e o extrato.
 import type { AgentSocial } from '../world/api';
@@ -71,7 +70,6 @@ export class SocialSection {
       this.friendsRow,
       this.rivalsRow,
       this.ledgerBox,
-      rolePlay(),
     );
   }
 

@@ -78,6 +78,9 @@ export function paintGround(c: C, a: AreaLayout) {
       for (let x = ((y / step) % 2) * 16; x < w; x += t === 'pier' ? 64 : 32) {
         r(x, y, 1, step, '#23273855');
         r(x + 3, y + 3, 2, 2, '#fff6d34d');
+        r(x+1,y+2,1,step-3,'#ffffff2e');
+        if(t==='pier') r(x+7,y+4,16+(x+y)%17,1,'#542c322b');
+        if(t==='pool') r(x+2,y+2,28,12,(x+y)%3?'#c3fcff2a':'#276fa42a');
       }
     }
   } else {
@@ -94,6 +97,7 @@ export function paintGround(c: C, a: AreaLayout) {
   }
   const paving = t === 'pool' ? '#d7e8e5' : '#e4be8b';
   function lane(x: number, y: number, width: number, height: number) {
+    for (let d=5;d>0;d--) r(x-d,y-d,width+d*2,height+d*2,'#483c2910');
     r(x, y, width, height, '#593e4155');
     r(x + 2, y + 2, width - 4, height - 4, paving);
     for (let j = y + 4; j < y + height - 2; j += 13)

@@ -2,6 +2,11 @@ import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
 const chats: Record<string, () => string[]> = {
+  invite: () => [tr('Quer ir ao cinema comigo depois do trabalho?'), tr('Sim, vamos escolher o filme.')],
+  decline: () => [tr('Quer ir ao cinema comigo depois do trabalho?'), tr('Prefiro manter uma relação profissional.')],
+  boundaries: () => [tr('Posso te beijar?'), tr('Não. Só o filme.')],
+  support: () => [tr('Um colega continua fazendo piadas sobre meu corpo. Já pedi para parar.'), tr('Quer que eu fique com você?')],
+  record: () => [tr('Quer ajuda para registrar o ocorrido?'), tr('Sim. Vamos anotar o que aconteceu e quando.')],
   parcelPickup: () => [tr('Os grãos do café estão prontos?')],
   parcelDrop: () => [tr('Aqui está o café fresco!')],
   parcelReturn: () => [tr('Trouxe o recibo do café.')],

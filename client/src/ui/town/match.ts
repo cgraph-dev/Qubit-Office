@@ -8,7 +8,8 @@ export const courtVisit = lockerAt + 8;
 export function isCourt(site: string) {
   return site === 'court' || site === 'football';
 }
-export const breakAt = (site: string) => (isCourt(site) ? finalWhistle : 6);
+export const parkSet = 60;
+export const breakAt = (site: string) => (isCourt(site) ? finalWhistle : site === 'park' ? parkSet + 6 : 6);
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, f: number) => a + (b - a) * clamp(f);

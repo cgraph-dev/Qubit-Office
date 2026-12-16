@@ -69,6 +69,13 @@ export function dockCart(lane: number, clock: number) {
   return { y: 734 + fraction * 72, loaded: phase < 7, moving: fraction > 0 && fraction < 1 };
 }
 
+// Fictional visitors only. The same clock drives approach, speech and exit.
+export function visitorScene(site:string,clock:number) {
+  if(site!=='redstreet') return site;
+  const scenes=['redstreet','invite','boundaries','support','record','decline'];
+  return scenes[Math.floor((clock+6)/14)%scenes.length];
+}
+
 export function streetShift(site: string, slot: number, clock: number, paired: boolean) {
   if (site === 'port' && slot > 0) {
     const lane = slot === 1 ? 72 : 240;
@@ -87,11 +94,11 @@ export function streetShift(site: string, slot: number, clock: number, paired: b
   const y = site === 'vice' ? -18 : -3;
   const speaking = paired && approach === 1;
   if (!slot) return {
-    x: x - 10, y, dir: 'right' as const, pose: speaking ? 'talk' as const : 'read' as const, held: 'papers' as const,
+    x: x - 10, y, dir: 'right' as const, pose: speaking && phase < 7 ? 'talk' as const : 'read' as const, held: 'papers' as const,
   };
   return {
     x: x + 12 + 56 * (1 - approach), y, dir: phase > 10 ? 'right' as const : 'left' as const,
-    pose: approach < 1 ? 'walk' as const : speaking && phase < 7 ? 'talk' as const : 'read' as const,
+    pose: approach < 1 ? 'walk' as const : speaking && phase >= 7 ? 'talk' as const : 'read' as const,
     held: phase > 7 ? 'papers' as const : 'none' as const,
   };
 }

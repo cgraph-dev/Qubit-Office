@@ -1890,7 +1890,7 @@ export class Sim {
     const steps: Step[] = [];
     this.pushLeave(ch, steps);
     steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
-    const ms = between(ch.rng, 8000, 18000);
+    const ms = seat.group === 'visit:pavilion' ? 60000 : between(ch.rng, 8000, 18000);
     if (this.site && onShift(ch)) {
       steps.push(...duty(this.site.place,ch,()=>this.now));
     } else switch (seat.group?.split(':')[1]) {

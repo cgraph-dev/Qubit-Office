@@ -139,11 +139,12 @@ function plant(c: C, w: number, kind: number) {
 
 // A copper bandstand seen from the garden gate. Work in scanlines so the
 // ribs meet the same stepped eaves at both scene and street zoom.
-function bandstand(c: C) {
+export function bandstand(c: C) {
   const { box, oval } = tools(c);
   const wood = '#4c2b3c', brass = '#ffc673', ink = '#142d42';
   c.save();
   c.translate(288, 0);
+  c.scale(.89,1);
   oval(3, 113, 56, 13, '#22364555');
   // Raised octagonal stage, inset stair treads and slatted balustrades.
   for (let j = 0; j < 17; j++) {
@@ -179,6 +180,7 @@ function bandstand(c: C) {
 
   // The roof flares out at the corners, with alternating light and shade
   // on the four visible facets and narrow seams between shingle courses.
+  c.save(); c.scale(1,.74);
   for (let i = 0; i < 43; i++) {
     const w = 8 + Math.floor(i * .6 + i*i * .012);
     const seam = i % 7 === 6;
@@ -202,15 +204,18 @@ function bandstand(c: C) {
     box(x, y+4, 1, 2, '#ae5842');
     if (x % 5 === 0) box(x, y+5, 1, 3, '#ffe598');
   }
+  c.restore();
+  for(const x of [-35,-16,16,35]) { box(x-3,57,6,19,wood);box(x-2,57,3,18,brass); }
   // Lanterns hang from the outer rafters on both sides of the steps.
   for (const x of [-27,27]) {
-    box(x-1,78,2,6,ink);
+    box(x-1,58,2,26,ink);
     oval(x,85,5,7,ink);
     oval(x,85,4,6,'#df5035');
     oval(x-1,85,2,5,'#ffb647');
     box(x-2,91,4,2,brass);
   }
   // Open lantern and gilded spire above the ridge.
+  c.scale(1,.74);
   box(-10, 23, 20, 12, ink);
   for (const x of [-7, -2, 3]) box(x, 25, 4, 7, '#ffbb57');
   crown(c, -14, 12, 28, 11, '#388d82', brass);

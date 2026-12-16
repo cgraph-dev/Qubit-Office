@@ -1,3 +1,4 @@
+
 import { hen } from './ridgeWildlife';
 import { coconut } from './palm';
 import { gable, ledge, returns } from './roofForms';
@@ -9,9 +10,10 @@ import { drawCatch } from './fishing';
 import { beachAt, beachClock, volleyDuration } from './idle';
 import { beachBar, beachLife, beachAction } from './beach';
 import { pixelClip } from './pixel';
+import { parkSet } from './match';
 import { gardenPath, gardenSeats, parkBenchPath } from './gardenPaths';
 import { speaker } from './conversation';
-import { seat, grounds, tools } from './horticulture';
+import { bandstand, seat, grounds, tools } from './horticulture';
 import { tide } from './waterfront';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
@@ -280,20 +282,7 @@ function landscape(id: string) {
       }
       oval(x + 3, y, 6, 2, '#476a35');
     }
-    // Upright piano and stool in the music pavilion.
-    r(275, 89, 22, 16, '#372638');
-    r(276, 90, 20, 6, '#7c3e36');
-    for (let i = 0; i < 10; i++) {
-      r(276 + i * 2, 96, 2, 4, cream);
-      if (i % 4) r(276 + i * 2, 96, 1, 2, ink);
-    }
-    r(280, 102, 12, 5, ink);
-    r(281, 102, 10, 3, '#c54e45');
-    for (const x of [263, 305]) {
-      r(x, 87, 1, 6, ink);
-      oval(x, 94, 3, 4, '#d6893c');
-      oval(x, 93, 2, 3, cream);
-    }
+    piano(c);
     for (const x of [222, 336]) roses(x, 84, 12, 0);
   }
   scenery.set(id, sprite);
@@ -494,7 +483,12 @@ export function outdoorsScene(
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.imageSmoothingEnabled = false;
-    if (size) c.scale(size[0], size[1]);
+    if (size) {
+      const enter = id==='park' && x===288 ? Math.min(1,Math.max(0,(149-y)/29)) : 0;
+      const fit=Math.min(1,49/(s.ay*size[1]));
+      const ratio=1-(1-fit)*enter;
+      c.scale(size[0]*ratio,size[1]*ratio);
+    }
     if (id !== 'pool' && !(id === 'beach' && y > 167)) {
       c.fillStyle = '#2223414d';
       c.beginPath();
@@ -819,6 +813,9 @@ export function outdoorsScene(
       for (const x of [14, 74, 144, 164, 212, 358, 376]) prop('tree', x, 45);
       parkLife(c, t);
       parkRunners(c, t, size);
+      // Repaint the pavilion above joggers on the rear path.
+      bandstand(c);
+      piano(c);
       for (let i = 0; i < 8; i++) {
         const x = 225 + i * 16,
           y = 78 + Math.sin(i + t * 2) * 4;
@@ -829,21 +826,25 @@ export function outdoorsScene(
       restAtBench();
       return;
     }
-    const lead = soloSide === 1 ? undefined : gardenPath(id, elapsed);
+    // Extend only the stop. Entry, departure and the separate bench walk retain their speed.
+    const visit = id === 'park' ? elapsed-Math.min(parkSet,Math.max(0,elapsed-3)) : elapsed;
+
+    const lead = (id==='park' ? !partner && soloSide!==1 : soloSide===1) ? undefined : gardenPath(id, id==='park' ? Math.max(0,visit-joined)*(6/ (6-joined)) : visit);
     if (lead)
       actor(
         lead.x,
         lead.y,
         lead.stopped ? (id === 'park' ? 'stand' : 'use') : lead.age < 6 ? 'walk' : 'stand',
-        lead.dir,
+        lead.dir, id==='park' ? partner ?? a : a,
       );
-    const companion = soloSide === 1 ? a : partner;
+    const companion = id==='park' ? (soloSide===1 ? undefined : a) : soloSide===1 ? a : partner;
     if (companion) {
-      const guest = gardenPath(id, elapsed, true, joined);
+
+      const guest = gardenPath(id, visit, true, id==='park' ? 0 : joined);
       actor(
         guest.x,
         guest.y,
-        guest.stopped ? (id === 'park' ? 'cheer' : 'use') : guest.age < 6 ? 'walk' : 'stand',
+        guest.stopped ? (id === 'park' ? 'sit' : 'use') : guest.age < 6 ? 'walk' : 'stand',
         guest.dir,
         companion,
       );
@@ -865,7 +866,13 @@ export function outdoorsScene(
           r(px + 3, py - 1, 11, 1, cream);
         }
       } else if (guest.stopped && id === 'park') {
-        const rise = (guest.age - 2.2) * 9;
+        const rise = (t%1.5)*15;
+        const key=Math.floor(t*4)%7;
+        for(const d of [-1,1]){
+          const u=288+d*9+Math.round(2*Math.sin(t*7+d));
+          r(u,96+(key+d)%2,4,4,'#f1ae73');
+          r(u,94,2,2,'#fff789');
+        }
         r(guest.x + 14, guest.y - 25 - rise, 2, 7, ink);
         r(guest.x + 14, guest.y - 25 - rise, 6, 2, ink);
         r(guest.x + 11, guest.y - 19 - rise, 5, 3, '#fbdf71');
@@ -889,4 +896,16 @@ export function outdoorsScene(
       for (let i = 0; i < 6; i++) r(bx - 3 + i * 0.5, by + i, 7 - i, 1, i < 3 ? '#ffb03f' : '#fc7331');
     }
   }
+}
+
+function piano(c:CanvasRenderingContext2D) {
+  c.fillStyle='#372638';c.fillRect(271,83,34,22);
+  c.fillStyle='#8c4931';c.fillRect(273,85,30,9);
+  c.fillStyle='#ffc574';c.fillRect(272,84,32,1);
+  for(let i=0;i<15;i++){
+    c.fillStyle='#fff5cf';c.fillRect(273+2*i,95,1.8,5);
+    if(i%4){c.fillStyle='#211c33';c.fillRect(273+2*i,95,1,3)}
+  }
+  c.fillStyle='#471f32';c.fillRect(281,103,14,5);
+  c.fillStyle='#d94b46';c.fillRect(282,103,12,3);
 }

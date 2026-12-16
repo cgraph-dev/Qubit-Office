@@ -1,5 +1,5 @@
 import { activityDuration } from './activities';
-import { stopPhase, localVisits, streetShift } from './localVisits';
+import { stopPhase, localVisits, streetShift, visitorScene } from './localVisits';
 import { expect, it } from 'vitest';
 import { recruits, residents } from '../../../../shared/residents';
 import * as bay from './harbor';
@@ -41,7 +41,8 @@ it('keeps the dock crews apart and times the leaflet handoff at the street stand
   expect(streetShift('port', 2, 2, true)?.x).toBeGreaterThan(0);
   for (const site of ['vice','redstreet']) {
     const t = site === 'vice' ? 5 : 13;
-    expect(streetShift(site, 1, t, true)?.pose).toBe('talk');
+    expect(streetShift(site, 0, t, true)?.pose).toBe('talk');
+    expect(streetShift(site, 1, t+3, true)?.pose).toBe('talk');
     expect(streetShift(site, 1, t + 3, true)?.held).toBe('papers');
     expect(streetShift(site, 0, t, false)?.pose).toBe('read');
   }
@@ -65,4 +66,19 @@ it('keeps indoor guests off the street until the return walk begins', () => {
   expect([0, 8.99, 9, 35.99, 36, 38].map(age => stopPhase(age, 9, 2)))
     .toEqual(['yard','yard','inside','inside','leaving','away']);
   expect(stopPhase(36, 9, 0)).toBe('away');
+});
+
+it('alternates visitor lines while the pair is together and reserves a full park set', () => {
+  const scenes = new Set<string>();
+  for (let n = 0; n < 6; n++) {
+    const t = 14 * n + 13;
+    scenes.add(visitorScene('redstreet',t));
+    expect(visitorScene('redstreet',t+3)).toBe(visitorScene('redstreet',t));
+    for (const slot of [0,1]) {
+      expect(streetShift('redstreet',slot,t,true)?.pose === 'talk').toBe(slot === 0);
+      expect(streetShift('redstreet',slot,t+3,true)?.pose === 'talk').toBe(slot === 1);
+    }
+  }
+  expect(scenes.size).toBe(6);
+  expect(activityDuration('park')).toBe(72);
 });

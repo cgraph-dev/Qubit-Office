@@ -125,9 +125,8 @@ const assert = require('node:assert/strict');
     assert.equal(cues, 140);
     await d.locator('button[data-place=tower]').press('Enter');
     await p.locator('.ui-agent').first().click();
-    const practice = p.locator('.office-practice');
-    await practice.locator('summary').click();
-    for (const i of [0, 0, 0, 1, 0, 1, 0]) await practice.locator('button').nth(i).click();
+    await p.locator('.ui-social').first().waitFor({state:'attached'});
+    assert.equal(await p.locator('.office-practice').count(),0);
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

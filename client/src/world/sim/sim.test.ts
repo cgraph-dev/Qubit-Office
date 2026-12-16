@@ -1375,6 +1375,8 @@ describe('street to venue and back', () => {
     run(sim, clock, 3600, playing);
     expect(playing()).toBe(true);
     expect(player.seated).toBe(true);
+    run(sim, clock, 52);
+    expect(playing()).toBe(true);
     sim.applySnapshot(venueSnapshot(base, 'park', 'Park', [], new Map()), clock.now);
     expect(sim.spots.reservedBy(guest.id)).toEqual([]);
   });

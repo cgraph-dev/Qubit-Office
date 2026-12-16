@@ -93,7 +93,7 @@ function roster(provider, count, rev) {
       assert.deepEqual(identity(current),identity(next.agents));
       if (provider === 'qubit') {
         // Keep a pending approval and an independent job alive across a reload.
-        const [worker,waiter,walker] = next.agents.filter(a => a.id !== id);
+        const [worker,waiter] = next.agents.filter(a => a.id !== id);
         worker.status = 'working';
         waiter.status = 'waiting';
         waiter.permission = { id:'review-1', provider, tool:'Read', title:'Read(notes)',
@@ -101,7 +101,12 @@ function roster(provider, count, rev) {
         next.rev = rev++;
         await send(next);
         await p.locator('.town-settings').click();
-        await follow.selectOption(walker.id,{force:true});
+        // Pick a session which has actually cleared the HQ door.
+        const walker = await p.waitForFunction(() => {
+          const ids = new Set(Array.from(document.querySelector('.town-follow').options,o=>o.value));
+          return qubitOffice.store.snapshot.agents.find(a=>a.status==='idle' && ids.has(a.id))?.id;
+        }).then(handle=>handle.jsonValue());
+        await follow.selectOption(walker,{force:true});
         await p.locator('.town-motion input').uncheck();
         await p.locator('select:has(option[value="visit/tech"])').selectOption('visit/tech',{force:true});
         await p.keyboard.press('Escape');
@@ -112,7 +117,7 @@ function roster(provider, count, rev) {
           const r = document.querySelector('.town-terrain').getBoundingClientRect();
           return Math.hypot(x-r.x,y-r.y)>3;
         }, first);
-        assert.equal(await follow.inputValue(),walker.id);
+        assert.equal(await follow.inputValue(),walker);
         await p.reload();
         await p.waitForFunction(() => !!window.stream);
         await connection(true);

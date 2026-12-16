@@ -1,3 +1,4 @@
+import { visitorScene } from './localVisits';
 import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
 import {resumedCity,saveCity} from '../cityResume';
@@ -1991,7 +1992,7 @@ export function cityMap(
     queueEntrances(walkers, busy, unqueued, queued);
     const booked = new Set(busy);
     for (const w of crowd.values()) if (w.destination || w.inside) booked.add(w.destination || w.inside);
-    function positionPin(pin: HTMLButtonElement, x: number, y: number, swimming = false) {
+    function positionPin(pin: HTMLButtonElement, x: number, y: number, compactLabel = false) {
         const left = ox + x * scale, bottom = oy + y * groundY;
         pin.hidden = left < 0 || bottom < 0 || left > canvas.width || bottom > canvas.height;
         if (pin.hidden) return false;
@@ -2006,7 +2007,7 @@ export function cityMap(
         pin.style.width = w + 'px';
         pin.style.height = h + 'px';
         pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
-        if (scale >= 1.4 && (!swimming || pin.matches(':hover,:focus-visible'))) caption(pin.getAttribute('aria-label') ?? '', x, y - 6, true);
+        if (scale >= 1.4 && (!compactLabel || pin.matches(':hover,:focus-visible'))) caption(pin.getAttribute('aria-label') ?? '', x, y - 6, true);
         return true;
     }
     const hosts: { depth: number; paint: () => void }[] = [];
@@ -2014,7 +2015,7 @@ export function cityMap(
       const pin = hostPins.get(person.id)!;
       const feet = activeFeet.get(person.id);
       if (feet) {
-        positionPin(pin, feet.x, feet.y, site === 'pool');
+        positionPin(pin, feet.x, feet.y, site === 'pool' || site === 'park');
         continue;
       }
       if (activities.includes(site) || !localGuests(site).includes(person)) {
@@ -2043,7 +2044,7 @@ export function cityMap(
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         c.restore();
         if (shift?.pose === 'talk' || (!shift && age >= 3 && age < 5.8))
-          dialogue.say(site, group.indexOf(person) ? 1 : -1, px, py - 31 / pitch, false);
+          dialogue.say(visitorScene(site,clock), group.indexOf(person) ? 1 : -1, px, py - 31 / pitch, false);
       } });
     }
     hosts.sort((a,b) => a.depth - b.depth);

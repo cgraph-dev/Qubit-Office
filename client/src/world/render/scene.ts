@@ -1,3 +1,4 @@
+import { finishSurface } from './floorFinish';
 import { officeInlay, roomFinish } from './roomDetails';
 import { cavernSprite } from './cavern';
 import { paintPromenade } from './promenade';
@@ -228,6 +229,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   for (const f of layout.floors) {
     try {
       art.drawFloor(fctx, f.kind, f.x, f.y, f.w, f.h, { seed: f.seed, tint: f.tint, tint2: f.tint2 });
+      if (!layout.ground) finishSurface(fctx,f.kind,f.x,f.y,f.w,f.h);
     } catch {
       fctx.fillStyle = '#d9dde2';
       fctx.fillRect(f.x, f.y, f.w, f.h);

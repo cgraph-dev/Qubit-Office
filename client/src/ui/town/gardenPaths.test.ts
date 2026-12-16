@@ -14,7 +14,7 @@ for (const site of ['garden', 'farm', 'park']) {
       expect(guest(delay)).toMatchObject({ x: 199, y: 208 });
       expect(guest((6 + delay) / 2)).toMatchObject({
         x: site === 'farm' ? 257 : 288,
-        y: site === 'park' ? 120 : site === 'farm' ? 149 : 129,
+        y: site === 'park' ? 110 : site === 'farm' ? 149 : 129,
         stopped: true,
       });
       expect(guest(6)).toMatchObject({ x: 199, y: 208 });
