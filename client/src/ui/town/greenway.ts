@@ -135,6 +135,47 @@ export function fairground(c: C, t: number) {
     c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
     c.restore();
   }
+  // The posts sit outside the boarding aprons. Bulbs and pennants run
+  // behind the attractions so they cannot cover riders or the FAIR sign.
+  c.save();
+  for (const [left, right, base] of [[177, 248, -68], [313, 354, -70], [388, 440, -64]]) {
+    const top = base - 34;
+    for (const x of [left, right]) {
+      oval(x, base, 4, 1.5, '#53394a77');
+      box(x - 1.5, top, 3, 34, ink);
+      box(x - .8, top, 1, 33, '#dc9a66');
+      box(x - 2, base - 5, 4, 5, '#604157');
+      box(x - 2, base - 5, 4, 1, brass);
+      oval(x, top, 2.5, 2.5, ink);
+      oval(x, top, 1.8, 1.8, cream);
+    }
+    const count = Math.round((right - left) / 6);
+    c.beginPath();
+    for (let j = 0; j <= count; j++) {
+      const u = j / count;
+      c.lineTo(left + u * (right - left), top + 32 * u * (1 - u));
+    }
+    c.lineWidth = .9;
+    c.strokeStyle = ink;
+    c.stroke();
+    for (let j = 1; j < count; j++) {
+      const u = j / count;
+      const x = left + u * (right - left), y = top + 32 * u * (1 - u);
+      if (j % 2) {
+        c.fillStyle = ['#d64462', '#ffbc4c', '#348c91'][(left + j) % 3];
+        c.beginPath();
+        c.moveTo(x - 2.7, y);
+        c.lineTo(x + 2.7, y);
+        c.lineTo(x + 1.6 * Math.sin(t * 3 + x * .2), y + 6);
+        c.fill();
+      } else {
+        const pulse = Math.cos(t * 3 - j) * .5 + .5;
+        oval(x, y + 1.5, 3 + pulse, 3 + pulse, '#ffe67c44');
+        oval(x, y + 1.5, 1.4, 1.6, pulse > .45 ? cream : brass);
+      }
+    }
+  }
+  c.restore();
   midway(c,t,visitor);
   c.save();
   c.translate(281, -76);

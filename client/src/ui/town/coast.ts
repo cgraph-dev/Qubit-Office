@@ -1,3 +1,4 @@
+import { roadGrain } from './streetMaterials';
 import { forecourt, setback } from './forecourt';
 import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
@@ -403,6 +404,13 @@ export function coast(
         r(u, v, 4, 0.4, '#75543644');
         r(u, v, 0.4, 4, '#75543644');
         r(u + 0.5, v + 0.5, 3.5, 0.4, '#fffbdd99');
+        // Occasional mosaic set into the paving, with the same deterministic joints.
+        if ((x + 2 * y) % 11 === 0) {
+          r(u + 1.1, v + 1.1, 2.2, 2.2, "#98755377");
+          r(u + 1.5, v + 1.5, 1.4, 1.4, "#ffe8a6cc");
+        } else if ((x * 7 + y) % 5 === 0) {
+          r(u + 1, v + 3, 1.2, .3, "#9d70473a");
+        }
       }
   for (const [x, y] of quayStops) {
     // Match the eight-unit bypass to the curb without paving over the sea.
@@ -440,6 +448,9 @@ export function coast(
     line(roads, n, '#352f492a', [0.6, 11 + n, 0.8, 4 + n, 0.4, 3]);
     line(roads, n - 0.6, '#efdcba12', [0.8, 14 + n, 0.6, 3, 0.4, 8 + n]);
   }
+  c.strokeStyle = roadGrain(c);
+  c.lineWidth = 19;
+  c.stroke(roads);
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {

@@ -1,3 +1,4 @@
+import { roadGrain } from './streetMaterials';
 import { crossings, roads } from './streets';
 
 // Keep kerbs, centre markings and traffic on the same centre lines.
@@ -87,6 +88,9 @@ export function avenues(c: CanvasRenderingContext2D) {
     c.lineWidth = w;
     c.stroke(all);
   }
+  c.strokeStyle = roadGrain(c);
+  c.lineWidth = 33;
+  c.stroke(all);
   c.setLineDash([9, 9]);
   c.lineWidth = 1.5;
   c.strokeStyle = '#ede8cb';

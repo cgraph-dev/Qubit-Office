@@ -54,6 +54,46 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
     }
     c.restore();
   }
+  // A pair of independently phased eave ornaments and light pools.
+  // Reserve the central door, signage and sidewalk for moving agents.
+  for (const side of [-1, 1]) {
+    const x = side * span * .9, y = h * 1.24;
+    c.save();
+    c.translate(x, y);
+    const pulse = .5 + .5 * Math.sin(t * 2.8 + side + seed);
+    c.scale(1, .42);
+    c.fillStyle = winter ? '#80dcff38' : '#ff793550';
+    c.beginPath();
+    c.arc(0, 0, 11 + pulse * 3, 0, Math.PI * 2);
+    c.fill();
+    c.scale(1, 1 / .42);
+    if (winter) {
+      c.fillStyle = '#d7eaff';
+      c.fillRect(-6, -2, 12, 3);
+      for (let i = 0; i < 3; i++) {
+        const width = 8 - i * 1.8, v = -3 - i * 6;
+        c.fillStyle = '#125741';
+        c.beginPath(); c.moveTo(-width, v); c.lineTo(width, v); c.lineTo(0, v - 10); c.fill();
+        c.fillStyle = '#f5ffff';
+        c.fillRect(-width, v - 1, 2 * width, 1.4);
+        c.fillStyle = bulbs[(i + 1 + side) % 4];
+        c.fillRect(-2 * side, v - 4, 2, 2);
+      }
+      c.fillStyle = pulse > .6 ? '#fffcea' : '#ffca55';
+      c.fillRect(-3, -25, 6, 2); c.fillRect(-1, -27, 2, 6);
+    } else {
+      c.fillStyle = '#422444';
+      c.fillRect(-1.5, -16, 3, 5);
+      for (let j = -1; j <= 1; j++) {
+        c.fillStyle = j ? '#cb482c' : '#f37f30';
+        c.beginPath(); c.ellipse(j * 3.6, -6, 4, 5.7, 0, 0, Math.PI * 2); c.fill();
+      }
+      c.fillStyle = pulse > .4 ? '#fff68a' : '#ffbc46';
+      c.fillRect(-4, -8, 2, 2); c.fillRect(2, -8, 2, 2);
+      c.fillRect(-3, -4, 6, 1.4);
+    }
+    c.restore();
+  }
   if(!winter && t && seed%3===0) pixelClip(c,'bat',Math.sin(t+seed)*span*.65,-12+4*Math.cos(t*3),t,.7);
   const age=(t+seed)%7;
   if(winter && t && age<.5) impact(c,span*.5,0,age,.42);

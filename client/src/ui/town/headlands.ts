@@ -1,3 +1,4 @@
+import { ridgePaving, roadGrain } from './streetMaterials';
 import { attractions } from './midway';
 import { fairground } from './greenway';
 import { residentialPlot } from './residential';
@@ -72,6 +73,9 @@ export function headlands() {
     c.fill();
   }
   c.fillStyle = '#24324688';
+  c.strokeStyle = roadGrain(c);
+  c.lineWidth = 10;
+  c.stroke(trail);
   c.fillRect(32, -51, 69, 18);
   for (let x = 32; x <= 98; x += 3) {
     c.fillStyle = x % 2 ? '#915c39' : '#c08e52';
@@ -115,22 +119,32 @@ export function headlands() {
     c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
     c.fillRect(x, y - 2, 1.1, 1.1);
   }
+  // Keep the 3x finish local to the fair. Increasing the entire ridge
+  // canvas would allocate nine times as much memory for empty sea.
+  const pad = document.createElement('canvas');
+  pad.width = 288 * 3;
+  pad.height = 96 * 3;
+  const pavers = pad.getContext('2d')!;
+  pavers.scale(3, 3);
+  pavers.translate(-164, 96);
+  pavers.lineJoin = pavers.lineCap = 'round';
+  ridgePaving(pavers, trail);
   // Timber aprons end at the path edge. Side railings leave the centre
   // open for the boarding line and the two return lanes.
   for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,-50,30,13],[398,-71,40,17]]) {
-    c.fillStyle='#594044';
-    c.fillRect(x,y,w,h);
+    pavers.fillStyle='#594044';
+    pavers.fillRect(x,y,w,h);
     for(let i=1;i<w-1;i+=3) {
-      c.fillStyle=i%2?'#ca925f':'#e2af77';
-      c.fillRect(x+i,y+.7,2.7,h-1.6);
-      c.fillStyle='#805348';
-      c.fillRect(x+i+.7,y+1,1,1);
+      pavers.fillStyle=i%2?'#ca925f':'#e2af77';
+      pavers.fillRect(x+i,y+.7,2.7,h-1.6);
+      pavers.fillStyle='#805348';
+      pavers.fillRect(x+i+.7,y+1,1,1);
     }
     for(const u of [x,x+w-2]) {
-      c.fillStyle='#523144';
-      c.fillRect(u,y-3,2,h+2);
-      c.fillStyle='#ffcf70';
-      c.fillRect(u,y-4,2,2);
+      pavers.fillStyle='#523144';
+      pavers.fillRect(u,y-3,2,h+2);
+      pavers.fillStyle='#ffcf70';
+      pavers.fillRect(u,y-4,2,2);
     }
   }
 
@@ -227,6 +241,12 @@ export function headlands() {
       y1 = (ctx.canvas.height - m.f) / m.d + 48;
     if (x0 > 20 && x1 < 2310 && y0 > 14) return;
     ctx.save();
+    if (x1 > 164 && x0 < 452 && y0 < 0 && y1 > -96) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = m.a < 3;
+      ctx.drawImage(pad, 164, -96, 288, 96);
+      ctx.restore();
+    }
     // The trees are sorted by foot height. Skip the entire north forest
     // when following a visitor at the shoreline.
     let lo = 0, hi = forest.length;
