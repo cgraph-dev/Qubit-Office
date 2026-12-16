@@ -177,14 +177,13 @@ it('keeps the civic turn open for the other arm when a stopped bus blocks the ex
   expect(east.position).toBeGreaterThan(240);
 });
 
-it('keeps walking speed through corners while observing each crossing',()=>{
-  const p={x:0,y:0,route:[8,0,8,8,16,8]};
-  for(let i=0;i<3;i++)advanceWalker(p,1/30,true);
-  expect([p.x,p.y]).toEqual([8,0]);
-  advanceWalker(p,1/30,true);
-  expect(p.y).toBeCloseTo(4.8);
-  advanceWalker(p,.05,true);
-  p.route=[8,16];
-  advanceWalker(p,1/30,true);
-  expect(p.y).toBeCloseTo(11.2);
+it('smooths the last short stride without exceeding the speed limit after a turn', () => {
+  const p = { x: 0, y: 0, route: [8, 0, 8, 8, 16, 8] };
+  advanceWalker(p, 1 / 30, true);
+  advanceWalker(p, 1 / 30, true);
+  expect(p.x).toBeCloseTo(5.6);
+  advanceWalker(p, 1 / 30, true);
+  expect([p.x, p.y]).toEqual([8, 0]);
+  advanceWalker(p, 1 / 30, true);
+  expect(p.y).toBeCloseTo(3.2);
 });

@@ -986,6 +986,7 @@ export function cityMap(
     if(!trip)return true;
     if(!['walking','waiting'].includes(journeyPhase(trip,clock)))return false;
     rides.passengers.delete('');
+    seat=undefined;
     me.reservation=undefined;
     me.seated=false;
     return true;
@@ -1005,6 +1006,8 @@ export function cityMap(
         const a=me.route[0]??me.x,b=me.route[1]??me.y;
         const path=connectedWalk(directions,a,b,...platform(trip));
         if(!path || !cancelApproach())return false;
+        follow.value = '';
+        browsing = false;
         me.route=me.route.length?[a,b,...path]:path;
         seat=undefined;
         rides.passengers.set('',trip);
@@ -1832,6 +1835,7 @@ export function cityMap(
         if (platformSeat) {
           const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
           p.reservation = chooseBench([platformSeat], reserved, seat, 0);
+          if (p === me) seat = p.reservation;
           p.seated = !!p.reservation;
           if (p.seated) p.satAt = clock;
           else p.dir = 'left';
@@ -1843,6 +1847,7 @@ export function cityMap(
         j.boardOffset = j.service === 'yacht' ? pierOffset(j, p.curbOffset) : seat ? seat.bench[0] + seat.side * 8 - platform(j)[0] : p.curbOffset;
       }
       // A slow frame can skip straight from waiting to arrival.
+      if (p === me) seat = undefined;
       p.reservation = undefined;
       p.seated = false;
       if (phase === 'boarding' || phase === 'alighting') {
@@ -2595,6 +2600,13 @@ export function cityMap(
       if (p !== me && !p.inside) paintStoryCargo(c, x, y, stories.cargo(id), delivery === 1 && !received, p.dir, p.walk, clock);
       if (p === me) inventory?.companion(c, x - 10, y - (resting ? 12 : 17), clock, quiet.checked);
       const head = y - (a ? 29 + 13 * labelScale : 29) / pitch;
+      if (p === me && trip && phase && phase !== 'arrived') {
+        const bus = mode ?? tr('Ônibus');
+        const status = phase === 'waiting' ? tr('Esperando · {0}', [bus])
+          : phase === 'boarding' ? tr('Embarcando · {0}', [bus])
+          : phase === 'alighting' ? tr('Desembarcando · {0}', [bus]) : bus;
+        describe(id, status + ' → ' + (namesBySite.get(trip.destination) ?? trip.destination), x, head - 14 / pitch);
+      }
       const focused = !!a && follow.value === id;
       const habitat = outing && p.outside === 'zoo' && !p.exiting && !p.retreat ? zooTour(age) : undefined;
       if (outing && p.outside === 'zoo' && !p.exiting && !p.retreat) {
@@ -2761,7 +2773,8 @@ export function cityMap(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
       ambient.hour, ctx.root.querySelector('.ui-city-weather [aria-checked=true]')?.textContent ?? '', visible, origin, rosterChanged,
     );
-    const tracked = crowd.get(follow.value) ?? (rides.passengers.has('') ? me : undefined);
+    const approachingStop = seat && stopBenches.includes(seat.bench) && me.route.length;
+    const tracked = crowd.get(follow.value) ?? (rides.passengers.has('') || approachingStop ? me : undefined);
     if (tracked && zoom > 1 && !touring) {
       const site =
         activities.find((id) => {
