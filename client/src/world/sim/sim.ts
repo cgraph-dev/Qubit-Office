@@ -1862,7 +1862,7 @@ export class Sim {
     if (hall && this.rooms.get(hall)?.phase !== 'ready') return false;
     // Sample the whole display, not just findFree's nearest three seats.
     const seats = hall
-      ? this.spots.ofKind('stool').filter(s =>
+      ? [...this.spots.ofKind('stool'), ...this.spots.ofKind('stand')].filter(s =>
         s.areaId === hall && s.group?.startsWith('exhibit:') && this.spots.isFree(s.id))
       : [...this.spots.ofKind('armchair'), ...this.spots.ofKind('cafe_seat')].filter(s =>
         s.group?.startsWith('visit:') && this.spots.isFree(s.id));
@@ -1894,7 +1894,7 @@ export class Sim {
       case 'guard': case 'brief': case 'supply': case 'archive': case 'library': case 'office':
       case 'files': case 'books': case 'chart':
         steps.push({ t: 'act', pose: 'read', held: 'book', ms }); break;
-      default: steps.push({ t: 'act', pose: 'sit', ms });
+      default: steps.push({ t: 'act', pose: seat.seated ? 'sit' : 'wait', ms });
     }
     steps.push({ t: 'exit' });
     ch.queue.push(...steps);

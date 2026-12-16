@@ -242,7 +242,8 @@ export class Renderer {
     for (let x = this.baseX + 4; x < this.baseX + c.width; x += 24) ctx.fillRect(x, ly, 12, 2);
     this.shells = [];
     this.shellWindows = [];
-    for (let col = coreCols(); col < cols; col++) {
+    // Vacant project slots belong to the surrounding terrain outside HQ.
+    for (let col = coreCols(); !this.sim.site && col < cols; col++) {
       for (const side of ['north', 'south'] as const) {
         const sh = slotShell(slotAt(col, side), col === cols - 1);
         this.shells.push(sh);

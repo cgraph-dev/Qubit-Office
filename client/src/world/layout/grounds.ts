@@ -34,10 +34,22 @@ export function landscape(area: AreaLayout, place: Place) {
   const ground = (terrain as Partial<Record<Place, Ground>>)[place];
   if (!ground) return;
   area.ground = ground;
+  if (ground === 'rock') {
+    for (const f of area.furniture) {
+      if (f.variant?.startsWith('department:') || f.variant?.startsWith('venue:'))
+        f.variant = 'rock:' + f.variant;
+      else if (['plant_tall', 'plant_small', 'floor_lamp', 'bookshelf', 'filing_cabinet'].includes(f.kind))
+        f.variant = 'rock:crystal';
+      else if (['stool', 'armchair', 'cafe_chair', 'cafe_table', 'trash_bin', 'beanbag'].includes(f.kind))
+        f.variant = 'rock:seat';
+    }
+  }
   area.rugs = [];
   area.walls = [];
   delete area.signId;
-  area.spots = area.spots.filter(({ kind }) => kind !== 'switch' && kind !== 'whiteboard' && kind !== 'window');
+  area.spots = area.spots.filter(
+    ({ kind }) => kind !== 'switch' && kind !== 'whiteboard' && kind !== 'window',
+  );
   area.wallItems = area.wallItems.filter((item) => item.kind === 'elevator');
 }
 
@@ -47,7 +59,7 @@ export function featureRoom(b: AreaBuilder, place: Place, items: readonly string
   const a = b.area;
   a.feature = place;
   a.rugs = [];
-  landscape(a, place);
+
   if (place === 'court' || place === 'football' || place === 'pingpong') {
     if (place === 'pingpong') b.block(4, 3, 8, 5);
     else for (const x of [2, 12]) b.block(x, 4, 2, 3);
@@ -61,14 +73,18 @@ export function featureRoom(b: AreaBuilder, place: Place, items: readonly string
     b.spot('stand', 7, 5, 'right', { group: 'practice:bridge' });
   } else b.block(2, 3, 12, 5);
   for (const x of [2, 4, 6, 9, 11, 13]) {
-    b.seat('stool', 'stool', x, 8, 'up', undefined, { group: 'exhibit:' + items[x < 8 ? 0 : 1] });
+    const group = 'exhibit:' + items[x < 8 ? 0 : 1];
+    if (['theatre', 'cinema', 'cabaret', 'studio', 'school'].includes(place))
+      b.seat('stool', 'armchair', x, 8, 'up', 'up', { group });
+    else b.spot('stand', x, 8, 'up', { group });
   }
   for (const x of [1, 14]) {
     b.spot('stand', x, 6, x === 1 ? 'right' : 'left');
-    b.furn('plant_tall', x, 9, a.ground === 'sand' || a.ground === 'pier' ? 'palm' : 'ficus');
+    b.furn('plant_tall', x, 9, ['island', 'beach', 'port', 'marina'].includes(place) ? 'palm' : 'ficus');
   }
   for (const x of [3, 5, 10, 12]) b.seat('nook', 'armchair', x, 10, 'up', 'up');
   const { x, y, w, h } = a.rect;
   a.shade = { x: x * TILE, y: y * TILE, w: w * TILE, h: (h - 1) * TILE };
+  landscape(a, place);
   return b.build();
 }

@@ -70,7 +70,7 @@ const assert = require('node:assert/strict');
       await p.locator('.town-destinations').selectOption('trailers');
       const scene = p.locator('.town-native');
       await p.locator('.town-native[data-present="1"]').waitFor();
-      assert.equal(await scene.getAttribute('data-rooms'), '2');
+      assert.equal(await scene.getAttribute('data-rooms'), '3');
       await p.evaluate(({id, status}) => {
         const store = window.qubitOffice.store;
         if (!store.mock || location.search.indexOf('mock=1') < 0) throw new Error('Expected mock');
@@ -86,7 +86,7 @@ const assert = require('node:assert/strict');
         id,
         { timeout: 3500 },
       );
-      await p.locator('.town-native[data-present="0"][data-rooms="1"]').waitFor({ timeout: 3500 });
+      await p.locator('.town-native[data-present="0"][data-rooms="2"]').waitFor({ timeout: 3500 });
       await p.locator('.town-recall:visible').waitFor({ timeout: 3000 });
       assert.equal(await site.count(), 0);
       assert(

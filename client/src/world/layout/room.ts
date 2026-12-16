@@ -1,3 +1,5 @@
+import { annex, civicWing } from './departments';
+import { departmentRoom } from './departmentRoom';
 // Layout de uma sala de projeto (16x12 tiles com paredes próprias).
 //
 //   linhas 0–1  face da parede norte (salas ao sul: com a passagem da porta)
@@ -121,6 +123,15 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   b.walk(area.door.x - rect.x, area.door.y - rect.y, area.door.w, area.door.h);
 
   // ---- itens de parede
+  const destination = theme.grounds;
+  const section = destination && (room.id === 'venue/' + destination + '/public-wing'
+    ? annex[destination] : room.id === 'venue/' + destination + '/civic-wing' ? civicWing[destination] : undefined);
+  if (destination && section) {
+    const wing = departmentRoom(area, section);
+    wing.side = side;
+    landscape(wing, destination);
+    return wing;
+  }
   const signCx = north ? 8 : 10.5;
   area.signId = wallItem('sign', signCx, undefined, { order: 0.95 });
   if (theme.feature && theme.installations) {

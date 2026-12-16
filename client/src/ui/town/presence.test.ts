@@ -39,9 +39,10 @@ it('builds local rooms from arrivals and pins without importing other sessions o
   const here = visitors(agents, new Set(agents.map((a) => a.id)), new Set());
   const local = venueSnapshot(snapshot, 'cafe', 'Cafe', here, rooms);
   expect(local.agents.map((a) => a.roomId)).toEqual(['project0', 'venue/cafe/study']);
-  expect(local.rooms.map((r) => r.id)).toEqual(['venue/cafe', 'venue/cafe/study', 'project0']);
+  expect(local.rooms.map((r) => r.id)).toEqual(['venue/cafe', 'venue/cafe/public-wing', 'venue/cafe/study', 'project0']);
   expect(venueSnapshot(snapshot, 'cafe', 'Cafe', [], rooms).rooms.map((r) => r.id)).toEqual([
     'venue/cafe',
+    'venue/cafe/public-wing',
     'venue/cafe/study',
   ]);
   expect(agents[2].roomId).toBe('project2');

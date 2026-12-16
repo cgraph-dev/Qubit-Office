@@ -22,15 +22,15 @@ const assert = require('node:assert/strict');
     const scene = d.locator('canvas.town-native');
     await scene.waitFor();
     assert.equal(await scene.getAttribute('data-present'), '0');
-    assert.equal(await scene.getAttribute('data-rooms'), '1');
+    assert.equal(await scene.getAttribute('data-rooms'), '2');
     if (shots) await d.screenshot({path: shots + '/empty.jpg'});
     await d.locator('canvas.town-native[data-present="1"]').waitFor();
     assert.equal(await scene.getAttribute('data-present'), '1');
-    assert(Number(await scene.getAttribute('data-rooms')) >= 2);
+    assert(Number(await scene.getAttribute('data-rooms')) >= 3);
     await p.waitForTimeout(9000);
     if (shots) await d.screenshot({ path: shots + '/native.jpg' });
     await d.locator('canvas.town-native[data-present="0"]').waitFor();
-    assert.equal(await scene.getAttribute('data-rooms'), '1');
+    assert.equal(await scene.getAttribute('data-rooms'), '2');
     // A named office remains when a temporary project has left. The second
     // building must never inherit the first one's empty custom rooms.
     await d.locator('[data-desks]').click();
@@ -39,13 +39,13 @@ const assert = require('node:assert/strict');
     await form.locator('button').click();
     await d.locator('[data-offices]').click();
     await scene.waitFor();
-    assert.equal(await scene.getAttribute('data-rooms'), '2');
+    assert.equal(await scene.getAttribute('data-rooms'), '3');
     assert.equal(await scene.getAttribute('data-present'), '0');
     await d.locator('[data-city-back]').click();
     await d.locator('.town-destinations').selectOption('tech');
     await scene.waitFor();
-    // Tech always has a lobby, administration and meeting floor.
-    assert.equal(await scene.getAttribute('data-rooms'), '3');
+    // Tech always has a lobby, public wing, administration and meeting floor.
+    assert.equal(await scene.getAttribute('data-rooms'), '4');
     await d.locator('[data-city-back]').click();
     await d.locator('.town-destinations').selectOption('tower');
     await d.waitFor({ state: 'hidden' });

@@ -1,3 +1,4 @@
+import { cavernSprite } from './cavern';
 import { paintPromenade } from './promenade';
 import { paintGround, paintFeature } from './grounds';
 import { departmentArt } from './departmentArt';
@@ -76,7 +77,7 @@ export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; varia
   if (hit !== undefined) return hit;
   let s: FurnitureSprites | null = null;
   try {
-    s = f.variant?.startsWith('department:') ? departmentArt(f.variant.slice(11) as Department) : (f.kind === 'meeting_table' || f.kind === 'coffee_table') && f.variant?.startsWith('venue:')
+    s = f.variant?.startsWith('rock:') ? cavernSprite(f.variant.slice(5)) : f.variant?.startsWith('department:') ? departmentArt(f.variant.slice(11) as Department) : (f.kind === 'meeting_table' || f.kind === 'coffee_table') && f.variant?.startsWith('venue:')
       ? exhibitSprite(f.variant.slice(6) as Exhibit, f.kind === 'coffee_table')
       : art.furnitureSprites(f.kind, f.variant, state, { seed: f.seed }) ?? null;
     if (s && !s.base?.canvas) s = null;

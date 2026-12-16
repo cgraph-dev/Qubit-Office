@@ -1,3 +1,4 @@
+import { annex, civicWing, names } from '../../world/layout/departments';
 import { floorsFor } from './floors';
 import type { AgentInfo, OfficeSnapshot, RoomInfo } from '../../../../shared/types';
 import { session, type Rooms } from './desks';
@@ -21,6 +22,10 @@ export function venueSnapshot(
     local.push({ id, name, seed, path: name, slot: local.length, createdAt: snapshot.meta.startedAt });
   }
   room(home, label);
+  const wing = annex[place as keyof typeof annex];
+  if (wing) room(home + '/public-wing', names[wing]());
+  const civic = civicWing[place as keyof typeof annex];
+  if (civic) room(home + '/civic-wing', names[civic]());
   const levels = new Map(floorsFor(place).slice(1).map(f => [f.key, f.name]));
   for (const [key, name] of levels) {
     // Service floors appear in the simulation on first use, never as empty wings.

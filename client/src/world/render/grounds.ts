@@ -1,3 +1,4 @@
+import { cavern, cavernFloor } from './cavern';
 import { animals } from './habitats';
 import { exhibits } from '../layout/venue';
 import type { AreaLayout } from '../layout/types';
@@ -54,6 +55,10 @@ export function paintGround(c: C, a: AreaLayout) {
     w = a.rect.w * TILE,
     h = a.rect.h * TILE;
   const path = a.kind === 'corridor';
+  if (t === 'rock') {
+    cavernFloor(c, w, h, path);
+    return;
+  }
   const colors = {
     sand: '#efc687',
     pier: '#bc8456',
@@ -64,7 +69,7 @@ export function paintGround(c: C, a: AreaLayout) {
     pool: '#86b8c2',
   };
   r(0, 0, w, h, colors[t]);
-  if (t === 'pier' || t === 'stone' || t === 'pool' || t === 'rock') {
+  if (t === 'pier' || t === 'stone' || t === 'pool') {
     const step = t === 'pier' ? 9 : 16;
     for (let y = 0; y < h; y += step) {
       r(0, y, w, 1, '#362a414a');
@@ -86,7 +91,7 @@ export function paintGround(c: C, a: AreaLayout) {
       }
     }
   }
-  const paving = t === 'rock' ? '#88809b' : t === 'pool' ? '#d7e8e5' : '#e4be8b';
+  const paving = t === 'pool' ? '#d7e8e5' : '#e4be8b';
   function lane(x: number, y: number, width: number, height: number) {
     r(x, y, width, height, '#593e4155');
     r(x + 2, y + 2, width - 4, height - 4, paving);
@@ -135,7 +140,7 @@ export function paintGround(c: C, a: AreaLayout) {
       } else {
         r(x, y, 16, 3, ink);
         r(x, y - 1, 16, 2, cream);
-        box(x, y - 5, 6, 12, t === 'rock' ? '#908ca5' : wood);
+        box(x, y - 5, 6, 12, wood);
       }
     }
   }
@@ -306,41 +311,155 @@ export function paintFeature(c: C, id: Place) {
       }
     return;
   }
+  if (id === 'cave' || id === 'dungeon') return cavern(c, id === 'dungeon');
   const [fixture, accent] = halls[id];
-  box(0, 0, 192, 80, accent);
-  for (let x = 6; x < 190; x += 12) {
-    r(x, 4, 6, 68, '#130d2538');
-    r(x, 4, 1, 61, '#ffffff29');
+  function display(d: Department, x: number, y: number) {
+    c.drawImage(departmentArt(d).base.canvas, x, y);
   }
-  if (family === 'stage' || id === 'redstreet') {
-    for (let i = 0; i < 8; i++) {
-      r(3 + i * 5, 2, 5, 50 - i * 5, i % 2 ? red : '#781435');
-      r(184 - i * 5, 2, 5, 50 - i * 5, i % 2 ? red : '#781435');
-    }
-    for (let j = 12; j < 190; j += 24) oval(j, 5, 11, 5, gold);
-  } else if (family === 'depot' || id === 'station' || id === 'airport') {
-    for (const x of [3, 142]) {
-      box(x, 4, 47, 51, '#8294a8');
-      for (let i = 7; i < 54; i += 5) r(x + 2, i, 43, 2, '#303652');
-    }
-    for (let i = 0; i < 18; i++) r(5 + i * 10, 66, 6, 8, gold);
-  } else if (family === 'grove' || family === 'inn' || family === 'tide') {
-    for (let i = 0; i < 18; i++) {
-      r(6 + i * 10, 2, 10, 9, i % 2 ? cream : accent);
-      oval(11 + i * 10, 11, 5, 4, i % 2 ? cream : accent);
-    }
-  } else {
-    for (const x of [4, 141]) {
-      box(x, 6, 47, 63, '#30243f');
-      r(x + 3, 9, 41, 3, gold);
+  function lights(x: number, y: number, n: number) {
+    for (let i = 0; i < n; i++) {
+      r(x + i * 10, y, 6, 3, ink);
+      r(x + i * 10 + 1, y, 4, 2, gold);
     }
   }
-  c.drawImage(departmentArt(fixture).base.canvas, 48, 3);
-  box(2, 54, 188, 23, accent);
-  r(4, 56, 184, 3, gold);
-  prop(left, 4, 19);
-  prop(right, 140, 19);
-  for (let x = 9; x < 188; x += 12) r(x, 68, 4, 2, cream);
+  function post(x: number) {
+    box(x, 7, 12, 65, cream);
+    box(x - 3, 3, 18, 8, gold);
+    box(x - 3, 68, 18, 8, wood);
+  }
+  function carpet() {
+    box(0, 6, 192, 74, accent);
+    for (let i = 0; i < 6; i++) r(4, 12 + 11 * i, 184, 1, '#ffffff28');
+  }
+  if (id === 'airport' || id === 'station') {
+    box(0, 0, 192, 80, '#3f5161');
+    if (id === 'airport') {
+      for (let x = 6; x < 190; x += 16) r(x, 56, 9, 2, cream);
+      for (const x of [18, 140]) {
+        const y = x === 18 ? 10 : 17;
+        box(x + 13, y, 10, 46, cream);
+        r(x + 16, y + 3, 4, 4, teal);
+        for (let i = 0; i < 14; i++) r(x + i, y + 28 - i, 36 - 2 * i, 3, cream);
+        r(x + 7, y + 39, 22, 4, red);
+      }
+      display('gate', 48, 0);
+    } else {
+      for (let x = 1; x < 190; x += 9) r(x, 42, 5, 36, wood);
+      for (const y of [48, 70]) r(0, y, 192, 3, '#9bafbf');
+      for (const x of [1, 65, 129]) {
+        box(x, 16, 62, 47, cream);
+        r(x + 2, 46, 58, 8, teal);
+        for (let j = 5; j < 58; j += 14) box(x + j, 24, 12, 18, '#52829a');
+        for (const u of [10, 51]) oval(x + u, 63, 5, 5, ink);
+      }
+    }
+    lights(4, 74, 19);
+    return;
+  }
+  if (id === 'port' || id === 'depot' || id === 'base' || id === 'fire' || id === 'borough') {
+    box(0, 0, 192, 80, '#565462');
+    for (let y = 5; y < 78; y += 18) r(2, y, 188, 1, '#ffffff33');
+    if (id === 'port') {
+      for (let i = 0; i < 3; i++)
+        for (let j = 0; j <= i; j++) {
+          const x = 3 + i * 62,
+            y = 54 - j * 23;
+          box(x, y, 60, 22, [teal, red, wood][(i + j) % 3]);
+          for (let k = 6; k < 57; k += 6) r(x + k, y + 3, 2, 16, '#0000004a');
+        }
+    } else {
+      display(fixture, 1, 1);
+      if (id === 'base' || id === 'borough') display(id === 'base' ? 'bunks' : 'sound', 96, 17);
+      else {
+        for (const x of [100, 145]) {
+          r(x - 1, 4, 2, 70, gold);
+          box(x + 6, 10, 32, 55, id === 'fire' ? red : teal);
+          box(x + 9, 17, 26, 14, '#49647b');
+          r(x + 11, 34, 22, 24, cream);
+          if (id === 'fire') for (let j = 0; j < 7; j++) r(x + 14, 35 + j * 3, 16, 2, ink);
+          for (const j of [9, 28]) r(x + j, 12, 7, 3, gold);
+        }
+      }
+      for (let i = 0; i < 9; i++) r(i * 11 + 3, 68, 7, 6, gold);
+    }
+    return;
+  }
+  if (id === 'cinema' || id === 'studio' || (family === 'stage' && id !== 'arcade') || id === 'redstreet') {
+    carpet();
+    for (let x = 0; x < 192; x += 12) r(x, 56, 11, 22, wood);
+    display(fixture, 48, 0);
+    if (id === 'studio' || id === 'alley') {
+      for (const x of [6, 150]) {
+        box(x, 3, 36, 62, ink);
+        for (const y of [18, 45]) {
+          oval(x + 18, y, 13, 13, '#6a6279');
+          oval(x + 18, y, 8, 8, ink);
+          oval(x + 18, y, 4, 4, teal);
+        }
+      }
+    } else {
+      for (let i = 0; i < 8; i++)
+        for (const x of [i * 5, 187 - i * 5]) r(x, 2, 5, 64 - i * 5, i % 2 ? red : '#781435');
+      for (let j = 12; j < 190; j += 24) oval(j, 5, 11, 5, gold);
+    }
+    lights(5, 71, 19);
+    return;
+  }
+  if (id === 'hospital' || id === 'vice' || id === 'prison') {
+    box(0, 0, 192, 80, id === 'prison' ? '#565769' : '#94c3be');
+    display(fixture, 0, 0);
+    display(id === 'prison' ? 'bunks' : id === 'hospital' ? 'clinic' : 'supply', 96, 17);
+    if (id === 'prison') for (let i = 4; i < 90; i += 9) r(i, 0, 3, 78, ink);
+    else {
+      r(24, 56, 7, 21, red);
+      r(17, 63, 21, 7, red);
+    }
+    return;
+  }
+  if (id === 'bank' || id === 'police' || id === 'hall' || id === 'castle') {
+    carpet();
+    for (const x of [5, 30, 150, 175]) post(x);
+    display(fixture, 48, 1);
+    for (let j = 0; j < 4; j++) box(50 - j * 6, 56 + j * 5, 92 + j * 12, 6, cream);
+    return;
+  }
+  if (id === 'arcade' || id === 'exchange' || id === 'brokerage' || id === 'tech' || id === 'school') {
+    carpet();
+    display(fixture, 0, 0);
+    display(
+      id === 'arcade'
+        ? 'screen'
+        : id === 'school'
+          ? 'play'
+          : id === 'tech'
+            ? 'tools'
+            : id === 'exchange'
+              ? 'data'
+              : 'brief',
+      96,
+      17,
+    );
+    lights(6, 66, 8);
+    return;
+  }
+  if (id === 'island' || id === 'suburb' || id === 'homes' || id === 'trailers') {
+    for (const x of [17, 166]) tree(x, 44);
+    display(fixture, 45, 2);
+    for (let x = 5; x < 190; x += 14) box(x, 62, 7, 17, cream);
+    r(4, 68, 184, 4, wood);
+    return;
+  }
+  carpet();
+  display(fixture, 0, 10);
+  display(
+    id === 'hotel' ? 'office' : id === 'market' ? 'bakery' : id === 'restaurant' ? 'bar' : 'dining',
+    96,
+    10,
+  );
+  for (let i = 0; i < 16; i++) {
+    r(i * 12, 0, 12, 9, i % 2 ? cream : accent);
+    oval(i * 12 + 6, 9, 6, 4, i % 2 ? cream : accent);
+  }
 }
 
 // Draw only the moving parts. A ball is put in play by an occupied practice spot,
@@ -395,10 +514,17 @@ export function animateFeature(c: C, id: Place, t: number, visitor: number | nul
       r(58 + i * 2, 43 - h, 2, h, '#527e98');
       r(58 + i * 2, 43 - h, 2, 2, '#ffecaf');
     }
-  } else if (id in halls) {
+  } else if (id === 'cave' || id === 'dungeon') {
+    for (let j = 0; j < 5; j++) {
+      const x = id === 'cave' ? 24 + j * 35 : j % 2 ? 36 : 156;
+      const y = 30 + Math.round(Math.sin(t + j) * 8) - j * 3;
+      r(x - 2, y, 5, 1, cream);
+      r(x, y - 2, 1, 5, id === 'cave' ? '#87ffff' : gold);
+    }
+  } else if (['theatre', 'cabaret', 'alley', 'redstreet'].includes(id)) {
     for (let j = 0; j < 15; j++)
-      r(9 + j * 12, 68, 4, 2, (Math.floor(t * 5) + j) % 5 === 0 ? '#fffbd9' : '#f3a955');
-  } else {
+      r(6 + j * 10, 71, 4, 2, (Math.floor(t * 5) + j) % 5 === 0 ? '#fffbd9' : '#f3a955');
+  } else if (!(id in halls)) {
     for (let j = 0; j < 5; j++) r(15 + j * 39, 24 + Math.sin(t + j) * 8, 3, 2, '#ffe9a7');
   }
 }

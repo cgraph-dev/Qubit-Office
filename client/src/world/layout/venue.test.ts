@@ -7,7 +7,7 @@ import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
 import { assembleBuilding, coreAreas } from './building';
 import { layoutProjectRoom } from './room';
 import { columnsFor } from './geometry';
-import { plans } from './departments';
+import { annex, civicWing, plans } from './departments';
 import { exhibits, venueStyle } from './venue';
 
 it('covers every destination with a distinct installation pair', () => {
@@ -38,9 +38,11 @@ it.each(Object.keys(exhibits))(
     const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
     const visits = b.spots.filter((s) => s.group?.startsWith('visit:'));
-    expect(new Set(visits.map((s) => s.areaId)).size).toBe(4);
+    const civic = civicWing[place as keyof typeof plans];
+    expect(new Set(visits.map((s) => s.areaId)).size).toBe(civic ? 6 : 5);
+    expect((rooms.length - 1) % 2).toBe(0);
     expect(new Set(visits.map((s) => s.group?.slice(6)))).toEqual(
-      new Set(plans[place as keyof typeof plans]),
+      new Set([...plans[place as keyof typeof plans], annex[place as keyof typeof annex], ...(civic ? [civic] : [])]),
     );
     const elevator = b.spots.find((s) => s.kind === 'elevator')!;
     const reach = b.grid.reachableFrom(elevator.tx, elevator.ty);
