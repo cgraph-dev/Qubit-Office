@@ -25,6 +25,7 @@ const common = `
  .parry-row .box{flex:none!important}
  .toast-slot{top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:100%!important}
  .nm .toast{visibility:hidden!important}
+ :host([data-map-hit]) .sfx-pop{top:50%!important;left:50%!important}
  #s-button .unleash{width:var(--trigger-w)!important;height:var(--trigger-h)!important;min-height:0!important}
 `;
 function canPlay(el) {
@@ -55,9 +56,11 @@ function mount(tag, target, w, h, scale = 1, dy = 0, life = 720, box = target.ge
     cache.set(tag, node);
   }
   const host = target.closest(topLayer) || document.body;
+  const mapHit = tag === 'aura-button' && target.matches('.ui-btn-town');
+  node.toggleAttribute('data-map-hit', mapHit);
   let x = box.left + (box.width - w * scale) / 2,
     y = box.top + (box.height - h * scale) / 2 + dy;
-  if (tag === 'aura-button') {
+  if (tag === 'aura-button' && !mapHit) {
     // The impact has a fixed radius in stage coordinates. Move the entire
     // stage in at screen edges, including the lettering above the hit.
     const pad = 40 * scale; // Canvas bleed plus the upstream shake.
@@ -128,7 +131,7 @@ function control(e) {
       node.setRow(0, checked);
     }
   } else if (el.matches(primary)) {
-    const scale = Math.min(0.58, Math.max(0.34, w / 210), innerWidth / 440, innerHeight / 440);
+    const scale = Math.min(0.58, Math.max(0.34, w / 210, el.matches('.ui-btn-town') ? h / 72 : 0), innerWidth / 440, innerHeight / 440);
     mount('aura-button', el, 360, 360, scale, 0, 950, bounds)?.fire(1);
   } else {
     mount('sakuga-button', el, w, h, 1, 0, 720, bounds)?.shadowRoot.querySelector('button')?.click();

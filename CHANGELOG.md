@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: o impacto de Mapa fica centralizado no botão, inclusive em telas pequenas.
 - Cidade: os caminhos de cada local agora acompanham o ambiente. Agentes ao ar livre deixam de procurar janelas, interruptores e quadros inexistentes.
 - Cidade: os 48 locais ganharam áreas centrais próprias. Agentes podem treinar nas quadras ou parar na ponte do parque durante uma pausa. O zoológico usa os mesmos animais da cidade.
 - Cidade: cada local tem quatro ambientes próprios. Durante as pausas, agentes podem consultar o celular no portão de embarque, ler na sala de instruções ou tomar algo no bar.

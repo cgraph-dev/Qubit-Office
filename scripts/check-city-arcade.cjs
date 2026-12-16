@@ -58,10 +58,17 @@ for (const [path, hash] of Object.entries(pins)) {
           const start = performance.now();
           function frame() {
             if (!node.isConnected) return;
-            const parts = Array.from(node.shadowRoot.querySelectorAll('.stage, canvas, .sfx-pop'), (el) => {
+            // The transparent canvas bleed may extend beyond the viewport.
+            // Check the actual impact origin and visible lettering instead.
+            const button = document.querySelector('.ui-btn-town').getBoundingClientRect();
+            const stage = node.shadowRoot.querySelector('.stage').getBoundingClientRect();
+            const dx = (stage.left + stage.right - button.left - button.right) / 2;
+            const dy = (stage.top + stage.bottom - button.top - button.bottom) / 2;
+            const parts = Array.from(node.shadowRoot.querySelectorAll('.sfx-pop'), (el) => {
               const r = el.getBoundingClientRect();
               return [el.className, r.left, r.top, innerWidth - r.right, innerHeight - r.bottom];
             });
+            parts.push(['center within shake radius', 5 - Math.abs(dx), 5 - Math.abs(dy)]);
             window.hits.push(parts);
             if (performance.now() - start < 850) requestAnimationFrame(frame);
           }
