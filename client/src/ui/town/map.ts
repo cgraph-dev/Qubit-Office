@@ -1606,6 +1606,17 @@ export function cityMap(
     frame = requestAnimationFrame(render);
   }
   const fire = fireControl();
+  const captionWidths = new Map<string, number>();
+  const captionFont = 'bold 11px system-ui';
+  function captionWidth(text: string) {
+    const cached = captionWidths.get(text);
+    if (cached !== undefined) return cached;
+    c.font = captionFont;
+    const width = Math.min(160, c.measureText(text).width + 8);
+    if (captionWidths.size >= 256) captionWidths.clear();
+    captionWidths.set(text, width);
+    return width;
+  }
   function render(now: number) {
     if (finishReturns && (!crowd.size || !parent.isConnected)) {
       finishReturns();
@@ -2039,7 +2050,10 @@ export function cityMap(
       }
     }
     if (draw && classic) for (const [x, y] of classicPlaza) plazaSeat(c, x, y);
-    const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled) : [];
+    const traffic = draw && passingCars ? streetTraffic(passingCars(), scheduled, {
+      left: -ox / scale, top: -oy / groundY,
+      right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
+    }) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     let nextVehicle = 0;
     let depth = 0;
@@ -2078,8 +2092,7 @@ export function cityMap(
     // Keep boarding labels in the same screen-space layout as the people
     // at the stop. Zooming should never enlarge a rider's name over the road.
     function caption(text: string, x: number, y: number, accent: boolean, alpha = 1, side = 0) {
-      c.font = 'bold 11px system-ui';
-      const width = Math.min(160, c.measureText(text).width + 8);
+      const width = captionWidth(text);
       const labelX = x / labelScale + side * Math.max(0, width / 2 - 7);
       const anchor = (y * pitch - 27) / labelScale - 12;
       for (let labelY = anchor; labelY > anchor - 64; labelY -= 16) {
@@ -2764,7 +2777,7 @@ export function cityMap(
     // Names sit above foreground props and stack when walkers meet at a doorway.
     c.save();
     c.scale(labelScale, labelScale / pitch);
-    c.font = 'bold 11px system-ui';
+    c.font = captionFont;
     c.textAlign = 'center';
     for (const box of captions) {
       c.globalAlpha = box.alpha;

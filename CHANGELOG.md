@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Ao aproximar a câmera, veículos fora do enquadramento continuam circulando sem gastar tempo de desenho. Nomes repetidos reutilizam a medida do texto.
 - Em quadros demorados, a caminhada na cidade usa passos curtos para manter o ritmo e respeitar travessias e saídas de veículos. As luzes de festa reaproveitam as cores e a geometria do fio.
 - Os visitantes da fazenda e do jardim alternam percursos e descansam em horários diferentes nos quatro bancos de cada espaço.
 - Na vista panorâmica, os abrigos de ônibus reaproveitam o desenho quando a câmera para. A iluminação continua ao vivo e os marcadores de visitantes evitam mudanças de visibilidade redundantes.

@@ -377,8 +377,18 @@ export type StreetVehicle = {
   distance?: number;
 };
 
-export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[]) {
-  return cars.concat(scheduled).sort((a, b) => a.y - b.y);
+type View = { left: number; top: number; right: number; bottom: number };
+
+export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[], view?: View) {
+  // At maximum scale the 136×164 sprite extends 49 units sideways,
+  // 72 above and 47 below its anchor. Leave room for subpixel filtering.
+  // Never cull the simulation or the fleet published to venue windows.
+  const fleet = cars.concat(scheduled);
+  const visible = view ? fleet.filter(v =>
+    v.x + 52 >= view.left && v.x - 52 <= view.right &&
+    v.y + 50 >= view.top && v.y - 75 <= view.bottom
+  ) : fleet;
+  return visible.sort((a, b) => a.y - b.y);
 }
 
 export function paintVehicle(c: C, v: StreetVehicle) {
