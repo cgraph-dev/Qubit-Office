@@ -1,6 +1,6 @@
 // Mesa de som: um AudioContext para tudo (criado só depois de um gesto do usuário, como pede a
 // política de autoplay), volume mestre com limitador e o agendador que decide o que toca.
-import { SoundScheduler, type SoundKind, type SoundSettings } from './scheduler';
+import { CATEGORY_OF, SoundScheduler, type SoundKind, type SoundSettings } from './scheduler';
 import { makeNoise, playVoice } from './synth';
 
 export class SoundBoard {
@@ -8,11 +8,17 @@ export class SoundBoard {
   private ac: AudioContext | null = null;
   private out: AudioNode | null = null;
   private noise: AudioBuffer | null = null;
+  private music: GainNode | null = null;
   private enabled = false;
 
   configure(enabled: boolean, settings: SoundSettings): void {
     this.enabled = enabled;
     this.scheduler.configure(enabled, settings);
+    // Drop even notes scheduled later in the current measure on mute.
+    if (!this.scheduler.allowed('winterTheme')) {
+      this.music?.disconnect();
+      this.music = null;
+    }
   }
 
   /**
@@ -52,7 +58,15 @@ export class SoundBoard {
     const gain = this.scheduler.decide(kind, performance.now(), { hidden, gain: opts.gain, preview: opts.preview });
     if (gain === null) return false;
     try {
-      playVoice(ac, this.out, kind, ac.currentTime + 0.01, { gain, pan: opts.pan, count: opts.count, rng: Math.random, noise: this.noise });
+      let dest = this.out;
+      if (CATEGORY_OF[kind] === 'music') {
+        if (!this.music) {
+          this.music = ac.createGain();
+          this.music.connect(dest);
+        }
+        dest = this.music;
+      }
+      playVoice(ac, dest, kind, ac.currentTime + 0.01, { gain, pan: opts.pan, count: opts.count, rng: Math.random, noise: this.noise });
       return true;
     } catch {
       return false;

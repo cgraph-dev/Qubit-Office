@@ -61,12 +61,13 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
         }
         r(-21, -2, 42, 4, '#100d2688');
         c.translate(0, Math.sin(t * 3) * 2 - 7 * Math.sin(p * Math.PI));
+        const wingBeat = 5 * t + .5 * Math.sin(t * 2);
         for (const side of [-1, 1]) {
           c.save();
           c.scale(side, 1);
           if (s.dragon) {
             for (let i = 0; i < 32; i++) {
-              const y = -29 - i * 0.56 + Math.sin(5 * t) * i * 0.32;
+              const y = -29 - i * 0.56 + Math.sin(wingBeat - i * .038) * i * 0.32;
               r(10 + i, y, 1, 23 - (i % 10), dark);
               r(10 + i, y + 2, 1, 17 - (i % 10), i % 9 ? body : lit);
             }
@@ -76,6 +77,14 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
             r(18, -27, 11, 4, lit);
             r(20, -19, 7, 3, gold);
           }
+          if (s.dragon) {
+            for (let i = 0; i < 6; i++) {
+              const x = 14 + i * 2;
+              const y = -29 - i * 4 + Math.sin(wingBeat) * i;
+              r(x, y, 4, 6, dark);
+              r(x + 1, y + 1, 2, 4, gold);
+            }
+          }
           r(5, -8, 12, 8, dark);
           r(6, -7, 10, 5, body);
           c.restore();
@@ -83,6 +92,14 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
         r(-16, -32, 32, 28, dark);
         r(-14, -31, 28, 25, body);
         r(-8, -23, 16, 14, lit);
+        c.save();
+        if (s.dragon) {
+          for (let i = 0; i < 3; i++) {
+            r(-7 + i, -21 + i * 4, 14 - 2*i, 1, body);
+            for (const d of [-1,1]) r(d * (8+i*3)-1, -4, 2, 4, '#fff3bf');
+          }
+          c.translate(2 * Math.sin(t * 2), 1.5 * Math.sin(t * 5));
+        }
         r(-14, -45, 28, 23, dark);
         r(-12, -43, 24, 18, body);
         r(-11, -43, 22, 4, lit);
@@ -94,6 +111,16 @@ export function encounters(foot: HTMLElement, quiet: HTMLInputElement) {
         r(-6, -29, 12, 5, dark);
         r(-4, -29, 2, 2, 'white');
         r(2, -29, 2, 2, 'white');
+        if (s.dragon) {
+          const roar = damage(s) === 12 ? 5 + Math.sin(t * 8) : 1;
+          r(-9, -25, 18, 3 + roar, dark);
+          r(-6, -23, 12, roar, '#ff7242');
+          for (const side of [-1,1]) {
+            r(side * 6 - 1, -25, 2, 4, '#fff3bf');
+            r(side * 7 - 2, -35, 1, 1, 'white');
+          }
+        }
+        c.restore();
       } else {
         r(-15, -14, 30, 16, dark);
         r(-13, -12, 26, 12, '#b46c39');

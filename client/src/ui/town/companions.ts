@@ -1,4 +1,4 @@
-// Local to the open city. No provider messages, inferred personal data or saved agent IDs.
+// Device-local. No provider messages, inferred personal data or saved raw agent IDs.
 export function companions(history?: ReturnType<typeof import('./rhythms').rhythms>) {
   const identities = new Map<string,string>();
   const lastBreak = new Map<string, Map<string, number>>();
