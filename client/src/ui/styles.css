@@ -12001,3 +12001,20 @@ html.is-replay #world {
     fill: ButtonFace;
   }
 }
+
+/* Keep the roster state visible while a moving agent crosses the viewport. */
+.ui-root .ui-sidebar .ui-agent:is(:focus-visible, .is-selected, .is-waiting) {
+  --marker: var(--acc);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--marker) 16%, #1b142c), #241932);
+  box-shadow: inset 3px 0 var(--marker), inset 0 0 0 1px color-mix(in srgb, var(--marker) 38%, transparent);
+}
+.ui-root .ui-sidebar .ui-agent.is-waiting { --marker: #ffc15a; }
+.ui-root .ui-sidebar .ui-agent.is-selected { --marker: #67e9fa; }
+.ui-root .ui-sidebar .ui-agent:focus-visible {
+  outline: 2px solid #ffdc88;
+  outline-offset: -2px;
+}
+.ui-root .ui-sidebar .ui-agent { scroll-margin-block: 10px; }
+@media (pointer: coarse) {
+  .ui-root .ui-sidebar .ui-agent { min-height: 48px; }
+}

@@ -340,6 +340,9 @@ export class Overlay {
       const hx = this.sx(head.x);
       const hy = this.sy(head.y);
       if (hx < -120 || hx > vw + 120 || hy < -60 || hy > vh + 80) continue;
+      // Keep neighbouring labels and reward popups off visible faces.
+      const radius = Math.max(3, Math.round(6 * zoom));
+      this.place(hx - radius, hy, radius * 2, radius * 2);
       const selected = sel.agent === ch.id;
       const hovered = sel.hover === ch.id;
       // o visitante (cena Visita) sempre com o nome e o crachá
@@ -852,8 +855,11 @@ export class Overlay {
       const k = Math.min(1, (ch.chatUntil - now) / 300, 1 - (ch.chatUntil - now - 1000) / 200);
       const r = 12;
       const side = ch.dir === 'left' ? -1 : 1;
-      const x = Math.round(px + side * 12);
+      let x = Math.round(px + side * 12);
       const y = Math.round(py - 16 - (1 - Math.min(1, k)) * 4);
+      if (this.overlaps(x-r, y-r, 2*r, 2*r)) x = Math.round(px - side * 12);
+      if (this.overlaps(x-r, y-r, 2*r, 2*r)) continue;
+      this.place(x-r, y-r, 2*r, 2*r);
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, k));
       ctx.fillStyle = 'rgba(16,20,32,0.2)';
@@ -889,8 +895,13 @@ export class Overlay {
       if (!head || !head.visible || now < f.at) continue;
       const t = Math.min(1, (now - f.at) / (f.until - f.at));
       // ao lado da cabeça (o balão da fala fica em cima), subindo
-      const x = Math.round(this.sx(head.x) + 10 * this.zoom + 12);
+      const width = Math.ceil(this.measure(FLOAT_FONT, f.text)) + 6;
+      const offset = 8 * this.zoom + width / 2;
+      let x = Math.round(this.sx(head.x) + offset);
       const y = Math.round(this.sy(head.y) + 4 * this.zoom - t * 24);
+      if (this.overlaps(x - width / 2, y - 9, width, 18)) x = Math.round(this.sx(head.x) - offset);
+      if (this.overlaps(x - width / 2, y - 9, width, 18)) continue;
+      this.place(x - width / 2, y - 9, width, 18);
       ctx.globalAlpha = t < 0.12 ? t / 0.12 : Math.max(0, 1 - Math.max(0, t - 0.6) / 0.4);
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(20,24,36,0.85)';
@@ -921,7 +932,7 @@ export class Overlay {
     const { nameW, chipW, badgeW, codexW } = this.labelWidth(l);
     const w = Math.round(nameW + 10 + chipW + (badgeW ? badgeW + 3 : 0) + (codexW ? codexW + 3 : 0));
     const h = LABEL_H;
-    const x = Math.round(this.sx(l.head.x) - w / 2);
+    const x = Math.max(3, Math.min(this.camera.viewW - w - 3, Math.round(this.sx(l.head.x) - w / 2)));
     const below = Math.round(this.sy(l.head.feetY) + 3);
     const iconLift = this.iconLift(l.ch) * this.zoom;
     const over = Math.round(this.sy(l.head.y) - iconLift - h - 3);
@@ -930,7 +941,7 @@ export class Overlay {
     l.w = w;
     l.h = h;
     l.x = x;
-    if (!this.overlaps(x, first, w, h)) l.y = first;
+    if (first >= 2 && first + h <= this.camera.viewH - 2 && !this.overlaps(x, first, w, h)) l.y = first;
     else if (!this.overlaps(x, second, w, h)) l.y = second;
     else if (l.prio >= 90) l.y = first;
     else return false;
@@ -947,10 +958,15 @@ export class Overlay {
     const { nameW, chipW, badgeW, codexW } = this.labelWidth(l);
     const { x, y, w, h } = l;
     const selected = sel.agent === ch.id;
-    ctx.fillStyle = selected ? 'rgba(18,96,140,0.95)' : ch.mode === 'wait' ? 'rgba(120,78,0,0.92)' : 'rgba(22,26,38,0.82)';
+    ctx.fillStyle = selected ? '#0b445c' : ch.mode === 'wait' ? '#653b10' : 'rgba(24,18,42,0.92)';
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 7.5);
+    ctx.roundRect(x, y, w, h, 4);
     ctx.fill();
+    if (selected || ch.mode === 'wait' || sel.hover === ch.id) {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = selected ? '#68ecff' : ch.mode === 'wait' ? '#ffc863' : '#dcbbff';
+      ctx.stroke();
+    }
     let cx = x + 4;
     if (acc && codex) {
       // Codex: chip vazado de cantos em degrau (fundo escuro, borda e letra na cor da conta), como nos painéis.
