@@ -49,13 +49,20 @@ export function localVisits() {
     }
 
     const duration = activityDuration(site);
-    const round = Math.floor(clock / duration);
-    const start = round * duration;
+    // The farm and garden share a gate-to-bench choreography. Put the farm
+    // half a visit ahead, including after reloads or a live player's departure.
+    const offset = site === 'farm' ? duration / 2 : 0;
+    const round = Math.floor((clock + offset) / duration);
+    const start = round * duration - offset;
+    const previous = games.get(site);
+    if (previous?.start === start) return previous;
     const turn = group.length > 2 ? round % group.length : 0;
     const first = group[turn];
     const second = group.length > 1 ? group[(turn+1) % group.length] : undefined;
     const match = { id: first.id, partner: second?.id, start, joined: second && start,
-      bench: hasBench(site) ? round % 2 : undefined };
+      bench: site === 'farm' ? (3 + round * 3) % 4
+        : site === 'garden' || site === 'park' ? round % 4
+        : hasBench(site) ? round % 2 : undefined };
     games.set(site, match);
     return match;
   }

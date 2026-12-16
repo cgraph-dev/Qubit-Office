@@ -124,3 +124,23 @@ it('assigns unique opening destinations including visitors starting inside', () 
     expect(claimed.size).toBe(residents.length);
   }
 });
+
+it('keeps neighbouring farm and garden breaks apart and visits every bench', () => {
+  const local = localVisits();
+  local.sync(new Set(), false);
+  const farm = new Set<number>(), garden = new Set<number>();
+  for (let tick = 0; tick < 48 * 30; tick++) {
+    const clock = tick / 30;
+    const a = local.stage('farm', clock)!;
+    const b = local.stage('garden', clock)!;
+    farm.add(a.bench!);
+    garden.add(b.bench!);
+    expect(Math.abs(a.start - b.start)).toBe(6);
+    expect(clock - a.start >= 6).not.toBe(clock - b.start >= 6);
+  }
+  expect(farm.size).toBe(4);
+  expect(garden.size).toBe(4);
+  const live = { id: 'real', start: 48 };
+  expect(local.stage('farm', 49, live)).toBe(live);
+  expect(local.stage('farm', 50)?.start).toBe(42);
+});

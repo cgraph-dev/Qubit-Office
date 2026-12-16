@@ -478,7 +478,7 @@ export function outdoorsScene(
       dir,
       held: pose === 'drink' ? 'water' : 'none',
       seated: pose === 'sit' || pose === 'talk',
-      frame: Math.floor((t * 1000) / poseFrameDuration(pose)),
+      frame: Math.floor((t * 1000 + (pose === 'walk' ? ((typeof who === 'number' ? who : who.seed) >>> 0) % 431 : 0)) / poseFrameDuration(pose)),
     });
     c.save();
     c.translate(Math.round(x), Math.round(y));
