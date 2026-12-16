@@ -1,3 +1,4 @@
+import { advanceStreet } from './clock';
 import { delivery } from './delivery';
 import { tr } from '../../../../../shared/i18n';
 import type { AgentInfo } from '../../../../../shared/types';
@@ -356,7 +357,10 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     cvs.height = stage.clientHeight;
   });
   size.observe(stage);
+  const resetClock = () => { last = 0; };
+  document.addEventListener("visibilitychange", resetClock);
   d.onclose = () => {
+    document.removeEventListener("visibilitychange", resetClock);
     ended = true;
     cancelAnimationFrame(frame);
     size.disconnect();
@@ -366,22 +370,35 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     if (ended || !d.open) return;
     frame = requestAnimationFrame(render);
     if (document.hidden || now - last < 16) return;
-    const dt = Math.min(0.09, (now - last) / 1000);
+    const elapsedMs = last ? now - last : 1000 / 60;
     last = now;
-    if (!reduced.matches) t += dt;
     sync();
     const previous = scene();
     const walkers = [player, ...locals.map(m => m.a), ...Array.from(staff.values(), s => s.a)];
-    if (!reduced.matches) van.advance(dt, walkers);
-    const blocked = reduced.matches ? undefined : van.blocked;
-    step(player, dt, blocked);
-    if (using && !player.goal) {
-      elapsed += dt;
-      if (leisure) player.dir = 'up';
-      if (leisure === 'drink' && !coffeePhase(elapsed)) using = leisure = undefined;
-    }
-    if (!player.goal && player.at.x === maps[scene()].entrance.x && player.at.y === maps[scene()].entrance.y)
-      travel();
+    const dt = advanceStreet(elapsedMs, dt => {
+      if (!reduced.matches) t += dt;
+      if (!reduced.matches) van.advance(dt, walkers);
+      const blocked = reduced.matches ? undefined : van.blocked;
+      step(player, dt, blocked);
+      if (using && !player.goal) {
+        elapsed += dt;
+        if (leisure) player.dir = 'up';
+        if (leisure === 'drink' && !coffeePhase(elapsed)) using = leisure = undefined;
+      }
+      if (!player.goal && player.at.x === maps[scene()].entrance.x && player.at.y === maps[scene()].entrance.y)
+        travel();
+      for (const s of staff.values()) step(s.a, dt, blocked);
+      for (const m of locals) {
+        if (reduced.matches) break;
+        if (m.a.goal) step(m.a, dt, blocked);
+        else if ((m.delay -= dt) <= 0) {
+          m.index = (m.index + 1) % m.path.length;
+          const [dest, x, y] = m.path[m.index];
+          walk(m.a, dest, { x, y });
+          m.delay = 1.5;
+        }
+      }
+    });
     if (previous !== scene()) {
       d.classList.toggle('inside', scene() === 'office');
       label();
@@ -389,17 +406,6 @@ export function officeBlock(ctx: UiContext, harbor: () => void) {
     }
     const coord = player.at.x + ',' + player.at.y;
     if (cvs.dataset.tile !== coord) cvs.dataset.tile = coord;
-    for (const s of staff.values()) step(s.a, dt, blocked);
-    for (const m of locals) {
-      if (reduced.matches) break;
-      if (m.a.goal) step(m.a, dt, blocked);
-      else if ((m.delay -= dt) <= 0) {
-        m.index = (m.index + 1) % m.path.length;
-        const [dest, x, y] = m.path[m.index];
-        walk(m.a, dest, { x, y });
-        m.delay = 1.5;
-      }
-    }
     const surface = surfaces[scene()];
     if (off.width !== surface.width) {
       off.width = surface.width;
