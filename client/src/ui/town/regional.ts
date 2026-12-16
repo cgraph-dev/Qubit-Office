@@ -190,7 +190,7 @@ export function datePalm(sprite: { canvas: HTMLCanvasElement; ax: number; ay: nu
 
 // A small trail gate at the bend in the forest path. The path remains
 // visible through the posts, with the lanterns mounted on their outer faces.
-export function trailGate(c: C, t: number, night: number) {
+export function trailGate(c: C, t: number, night: number, canopy = false) {
   const block = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
@@ -198,7 +198,7 @@ export function trailGate(c: C, t: number, night: number) {
   c.save();
   c.scale(2, 2);
   c.translate(111, 179);
-  for (const x of [-10, 10]) {
+  if (!canopy) for (const x of [-10, 10]) {
     block(x - 2, -18, 4, 19, '#452735');
     block(x - 1.5, -17, 2, 16, '#bd4935');
     block(x - 1.5, -15, 0.8, 13, '#ed8047');
@@ -206,6 +206,7 @@ export function trailGate(c: C, t: number, night: number) {
     block(x - 2, -3, 4, 3, '#999890');
     block(x - 2, -3, 4, 0.8, '#ebe1be');
   }
+  if (!canopy) { c.restore(); return; }
   block(-16, -19, 32, 3, '#542735');
   block(-16, -19, 32, 1, '#ed6244');
   block(-13, -14, 26, 2, '#aa4030');

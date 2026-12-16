@@ -660,7 +660,7 @@ export class Overlay {
     if (ch.mode === 'wait') return this.takeBubble(ch, head, '✋', this.sim.visit ? tr('Esperando o dono') : waitBubbleText(ch.info.waitingFor), 'alert', 100, 1, now);
     if (ch.bubbleText && now < ch.bubbleUntil) {
       const a = Math.min(1, (now - ch.bubbleAt) / 150, (ch.bubbleUntil - now) / 400);
-      return this.takeBubble(ch, head, ch.bubbleIcon, ch.bubbleText, 'deliver', 90, a, ch.bubbleAt);
+      return this.takeBubble(ch, head, ch.bubbleIcon, ch.bubbleText, ch.bubbleIcon === '💬' ? 'say' : 'deliver', 90, a, ch.bubbleAt);
     }
     // fala das rodas (convite, papo, torcida, aposta): curta e por cima da atividade recente
     if (ch.sayText && now < ch.sayUntil && !ch.leaving) {

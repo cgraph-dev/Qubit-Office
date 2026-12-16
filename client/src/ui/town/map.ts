@@ -1,3 +1,4 @@
+import { trailGate } from './regional';
 import { rhythms } from './rhythms';
 import { departure, intention, prepare, restDraw } from './errands';
 import { dispatchResidents, residentTrip } from './residentTrips';
@@ -2629,6 +2630,11 @@ export function cityMap(
     }
     paintHosts(Infinity);
     foreground(Infinity);
+    // Excursions may start at the gate and then walk north of its depth row.
+    // Keep only the elevated roof and lanterns above pedestrians.
+    if (!classic && ox+264*scale>0 && ox+180*scale<canvas.width &&
+        oy+358*groundY>0 && oy+300*groundY<canvas.height)
+      trailGate(c, clock, ambient.night, true);
     if (!classic) dispatch(c, clock, true, incident);
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
@@ -2655,8 +2661,8 @@ export function cityMap(
         if(gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
         if(gesture.id && age>.18){
           if(!quiet.checked)tears(c,target,pitch,age);
-          if (gesture.call && age < 1.15) caption(gesture.call,origin.x,origin.y-15,true);
-          if (!gesture.call || age > .85) caption(gesture.reply,target.x,target.y-14,true,Math.min(1,(2.2-age)*4));
+          if (gesture.call && age < 1.15) dialogue.add(gesture.call,origin.x,origin.y-44/pitch,true,true,1,true);
+          if (!gesture.call || age > .85) dialogue.add(gesture.reply,target.x,target.y-48/pitch,true,true,Math.min(1,(2.2-age)*4),true);
         }
       }
     }

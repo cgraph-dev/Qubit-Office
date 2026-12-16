@@ -88,11 +88,11 @@ export function conversations(
 ) {
   const bubbles: { x: number; y: number; text: string; speech: boolean; priority: number; alpha: number }[] =
     [];
-  function add(text: string, x: number, y: number, speech: boolean, focused = false, alpha = 1) {
-    if (!enabled || !text || alpha <= 0) return;
+  function add(text: string, x: number, y: number, speech: boolean, focused = false, alpha = 1, reaction = false) {
+    if ((!enabled && !reaction) || !text || alpha <= 0) return;
     if (x * scale + ox < 0 || x * scale + ox > width || y * groundY + oy < 0 || y * groundY + oy > height)
       return;
-    bubbles.push({ x, y, text, speech, priority: Number(focused) * 2 + Number(speech), alpha });
+    bubbles.push({ x, y, text, speech, priority: reaction ? 5 : Number(focused) * 2 + Number(speech), alpha });
   }
   function say(site: string, side: number, x: number, y: number, focused = false, round = 0) {
     if (!enabled || !side || !chats[site]) return;
@@ -113,13 +113,14 @@ export function conversations(
     const limit = scale < 0.65 ? Math.max(1, Math.min(3, Math.floor(width / 300))) : Infinity;
     for (const bubble of bubbles.sort((a, b) => b.priority - a.priority)) {
       if (used.length >= limit) break;
-      const x = Math.round(bubble.x * scale),
-        top = Math.round(bubble.y * groundY) - 33;
+      const x = Math.round(bubble.x * scale);
+      let top = Math.round(bubble.y * groundY) - 33;
       const w = Math.min(width - 8, Math.ceil(c.measureText(bubble.text).width) + 20);
+      if (bubble.priority===5) top=Math.max(3-oy,top);
       if (w < 40 || top + oy < 2) continue;
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));
       if (
-        labels.some(
+        bubble.priority!==5 && labels.some(
           (label) =>
             Math.abs(label.x * unit - (left + w / 2)) < (label.width * unit + w) / 2 &&
             label.y * unit < top + 25 &&
@@ -132,7 +133,7 @@ export function conversations(
       used.push({ left, top, right: left + w });
       const tip = Math.max(left + 12, Math.min(left + w - 12, x));
       c.globalAlpha = bubble.alpha;
-      c.fillStyle = bubble.speech ? '#fff3ce' : '#ccf5ff';
+      c.fillStyle = bubble.priority===5 ? '#ffffff' : bubble.speech ? '#fff3ce' : '#ccf5ff';
       c.strokeStyle = '#352837';
       c.lineWidth = 2;
       c.beginPath();
