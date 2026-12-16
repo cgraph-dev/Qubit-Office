@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- O camping ganhou trailers, luzes e fogueira. O pátio da base tem uma nova formação e veículo de serviço. Os caminhos receberam pedras intercaladas.
 - Os pontos de ônibus oferecem assentos e destinos das linhas locais. O visitante embarca com os agentes. Removemos as faixas onduladas do céu de Natal.
 - O dragão reage durante os encontros. Desligar a música silencia também as notas já agendadas.
 - Cervos deixam o vapor da respiração no frio, lebres estendem as patas e galinhas sacodem as asas.

@@ -1,3 +1,4 @@
+import { caravan } from './campground';
 import { jet } from '../../ui/town/flight';
 import { impact } from '../../ui/town/clips';
 import { district } from './districtGround';
@@ -21,6 +22,20 @@ export function venueHorizon(c:C,place:string,width:number,t:number){
     for(let x=6;x<width;x+=39)box(x,-72,23,3,'#e5e3d8');
     for(let i=0;i<6;i++)box(20,-94+i*9,26,4,'#fffada');
     jet(c,Math.round((t*42+width*.43)%(width+180))-90,-71,0,.68,0,-1,t);
+  }else if(place==='trailers'){
+    // A looping gravel drive, strings of lanterns and a staggered row of campers.
+    box(0,-50,width,18,'#aa8c60');
+    for(let i=0;i<width;i+=7)box(i,-48+(i*7)%14,3,1,'#e1c895');
+    for(let x=14;x<width-64;x+=126){
+      caravan(c,x,-53-((x/126|0)%2)*8,(x/126|0)%2?'#c36143':'#267878');
+      box(x+77,-82,3,34,'#564038');
+      for(let j=0;j<42;j++){
+        const v=-81+Math.sin(j*Math.PI/42)*7;
+        box(x+78+j*3,v,3,1,'#413340');
+        if(j%5===0)box(x+78+j*3,v+1,3,4,Math.sin(t*2+j)>.5?'#fffbd9':'#ffaf5d');
+      }
+      for(let i=0;i<4;i++)box(x+88+i*4,-55+Math.sin(t+i)*4,2,2,'#fffcae');
+    }
   }else if(place==='base'){
     box(0,-97,width,60,'#4e5748');
     for(let x=10;x<width-80;x+=120){

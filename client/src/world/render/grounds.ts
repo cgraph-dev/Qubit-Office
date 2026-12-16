@@ -1,3 +1,4 @@
+import { caravan } from './campground';
 import { nightLobby, recital } from './performance';
 import { fairground } from '../../ui/town/greenway';
 import { cavern, cavernFloor } from './cavern';
@@ -101,11 +102,19 @@ export function paintGround(c: C, a: AreaLayout) {
     for (let d=5;d>0;d--) r(x-d,y-d,width+d*2,height+d*2,'#483c2910');
     r(x, y, width, height, '#593e4155');
     r(x + 2, y + 2, width - 4, height - 4, paving);
-    for (let j = y + 4; j < y + height - 2; j += 13)
-      for (let i = x + 4; i < x + width - 4; i += 18) {
-        r(i, j, 12, 1, '#fffada58');
-        r(i, j + 1, 1, 9, '#69423c22');
+    c.save();
+    c.beginPath();c.rect(x+2,y+2,width-4,height-4);c.clip();
+    for(let j=y+2;j<y+height;j+=12){
+      const offset=((j-y-2)/12)%2?12:0;
+      for(let i=x+2-offset;i<x+width;i+=24){
+        r(i,j,23,11,'#fffcdd38');
+        r(i+1,j+1,22,10,(i+j)%5?'#602d2811':'#fff4c425');
+        r(i,j+11,24,1,'#57392b38');
+        r(i+23,j,1,11,'#57392b30');
+        r(i+5,j+4,3,1,'#fffbea37');
       }
+    }
+    c.restore();
   }
   if (path) {
     lane(0, 0, w, h);
@@ -479,7 +488,19 @@ export function paintFeature(c: C, id: Place) {
     lights(6, 66, 8);
     return;
   }
-  if (id === 'island' || id === 'suburb' || id === 'homes' || id === 'trailers') {
+  if(id==='trailers'){
+    for(const x of [37,150])oval(x,47,37,8,'#34423459');
+    caravan(c,6,45,'#bc5634');
+    caravan(c,120,45,'#257881');
+    for(const x of [73,85,97,109])box(x,33,10,25,'#bb8151');
+    box(70,36,51,6,wood);box(71,37,49,1,cream);
+    for(const x of [10,144]){
+      box(x,62,38,7,wood);r(x+1,63,36,1,gold);
+      for(let j=0;j<4;j++)r(x+2+j*10,66,2,9,wood);
+    }
+    return;
+  }
+  if (id === 'island' || id === 'suburb' || id === 'homes') {
     for (const x of [17, 166]) tree(x, 44);
     display(fixture, 45, 2);
     for (let x = 5; x < 190; x += 14) box(x, 62, 7, 17, cream);
@@ -503,6 +524,15 @@ export function paintFeature(c: C, id: Place) {
 // never by an absent visitor or an agent still on the way onto the field.
 export function animateFeature(c: C, id: Place, t: number, visitor: number | null) {
   const { r, oval } = brush(c);
+  if(id==='trailers'){
+    oval(95,49,15,6,'#392831');
+    for(let i=0;i<8;i++){
+      const f=(t*1.1+i*.127)%1;
+      r(92+Math.sin(t*4+i)*4,48-f*14,5-4*f,6-4*f,i%2?'#ffc341':'#ff7138');
+      r(95+Math.sin(f*9+i)*6,37-f*19,1,2,'#ffeeb1');
+    }
+    return;
+  }
   if (id === 'fair') {
     c.save();
     c.beginPath();

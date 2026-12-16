@@ -1123,24 +1123,54 @@ function motion(c: C, id: string, t: number, night: number) {
       c.fill();
     }
     paradeDisplay(c, t);
-    for (let k = 0; k < 3; k++) {
-      const x = 44 + k * 5 + 2*Math.sin(t * .9);
+    for(let i=0;i<3;i++){
+      const phase=t*1.12+i*.07;
+      const x=45+i*9+1.6*Math.sin(phase);
+      const step=Math.sin(phase*6);
       c.save();
-      c.translate(x * .5, 58);
-      c.scale(.5, .5);
-      const stride = Math.sin(t*7 + k) * 1.4;
-      for (const d of [-1,1]) box(x + d * (2+stride), 114, 3, 4, ink);
-      panel(x-3, 109, 8, 6, '#66754e');
-      box(x-2, 105, 6, 5, k === 1 ? '#aa6949' : '#f1bf8a');
-      panel(x-3, 103, 8, 3, '#637354');
-      box(x, 104, 2, 1, '#ffdc67');
+      c.translate(x,116);
+      c.scale(.72,.72);
+      box(-6,-1,13,2,'#24243360');
+      for(const d of [-1,1]){
+        const lift=Math.max(0,step*d*2);
+        box(d*2-1,-6,3,5-lift,'#343c37');
+        box(d*2-1,-2-lift,3.5,2,ink);
+        box(d*5-1,-11+step*d,2,5,'#546248');
+        box(d*5-1,-7+step*d,2,2,'#d58f66');
+      }
+      panel(-4,-12,9,7,'#68774f');
+      box(-3,-8,7,1.3,ink);
+      box(-1,-8,2,1.3,'#ffd265');
+      box(1,-11,2,2,'#bac478');
+      c.translate(0,-Math.abs(step)*.65);
+      panel(-4,-18,9,7,i===1?'#bd7956':'#f1bc86');
+      for(const u of [-2,2])box(u,-15,1,2,ink);
+      box(-1,-12,2,.8,'#89473c');
+      panel(-5,-21,11,5,'#516044');
+      box(-4,-20,8,1,'#94a36c');
+      box(-1,-20,2,3,'#ffd265');
+      box(-4,-17,9,1.4,ink);
       c.restore();
     }
-    const cart = yardCart(t);
-    panel(cart - 9, 107, 20, 7, '#c69449');
-    panel(cart - 7, 102, 7, 7, '#578da2');
-    for (const x of [cart - 6, cart + 4]) panel(x, 113, 4, 4, ink);
-    box(cart - 5, 100, 2, 2, Math.sin(t * 7) > 0 ? ivory : '#ff952c');
+    const cart=yardCart(t);
+    c.save();
+    c.translate(cart,116);
+    c.scale(Math.sin(t*1.1)>0?-1:1,1);
+    box(-10,-1,20,2,'#26243470');
+    panel(-10,-9,20,7,'#8a974f');
+    panel(-9,-12,9,6,'#526346');
+    for(let i=0;i<3;i++)box(-8+i*3,-11,1,4,'#a5ad77');
+    panel(0,-14,8,9,'#667548');
+    box(1,-13,5,5,'#345367');box(1,-13,4,1.5,'#acddde');
+    box(2,-7,3,1,ivory);
+    box(8,-7,2,2,'#ffec9d');
+    for(const x of [-6,6]){
+      panel(x-2.5,-5,5,5,ink);
+      box(x-1.3,-4,2.6,2.6,'#9b9b81');
+      box(x,-3,1,1,ink);
+    }
+    box(2,-16,2,2,Math.sin(t*7)>0?ivory:'#ff952c');
+    c.restore();
   } else if (id === 'trailers') {
     const warmth = c.createRadialGradient(42, 97, 3, 42, 97, 18 + Math.sin(t * 9));
     warmth.addColorStop(0, '#ffaf45ad');
