@@ -2,14 +2,34 @@ import { crossings, verticalCrossings } from './geography';
 
 type Point = { x: number; y: number };
 type Pedestrian = Point & { route: number[] };
-// Move at most one cell per tick so each crossing and gate is checked.
+// Move at most one cell per substep so each crossing and gate is checked.
 // Footfall phase belongs to distance travelled, including short steps at a turn.
 const strides = new WeakMap<Pedestrian, number>();
 export const strideFrame = (p:Pedestrian) => Math.floor((strides.get(p) ?? 0) / 4.4);
 export function advanceWalker(p: Pedestrian, dt: number, controlled = false, hold?: (p: Pedestrian) => boolean) {
+  // Match the city clock's 250 ms ceiling. A slow display can span several
+  // cells, but traffic granted permission only for the original next cell.
+  const budget = Math.min(0.25, Math.max(0, dt)) * (controlled ? 96 : 39);
+  const slices = Math.max(1, Math.ceil(budget / 8));
+  const step = budget / slices;
+  const originalLength = p.route.length;
+  let facing: ReturnType<typeof walkStep> = walkStep(p, step, hold);
+  for (let i = 1; i < slices && p.route.length; i++) {
+    if (hold?.(p) || (p.route.length !== originalLength && entersCrossing(p))) break;
+    facing = walkStep(p, step, hold);
+  }
+  return facing;
+}
+
+function entersCrossing(p: Pedestrian) {
+  const [x, y] = p.route;
+  return byCell.get(bucket(x, y))?.some(i =>
+    occupies(zebras[i], x, y) && !occupies(zebras[i], p.x, p.y));
+}
+
+function walkStep(p: Pedestrian, step: number, hold?: (p: Pedestrian) => boolean) {
   const dx = p.route[0] - p.x,
     dy = p.route[1] - p.y;
-  const step = Math.min(8, Math.max(0, dt) * (controlled ? 96 : 39));
   const facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down';
   if (!step) return facing;
   const distance = Math.hypot(dx, dy);
@@ -24,10 +44,9 @@ export function advanceWalker(p: Pedestrian, dt: number, controlled = false, hol
     p.y = p.route.shift()!;
     if (straight && distance + 1e-8 < step && !hold?.(p)) {
       const [x, y] = p.route;
-      const entering = byCell.get(bucket(x, y))?.some(i =>
-        occupies(zebras[i], x, y) && !occupies(zebras[i], p.x, p.y));
+      const entering = entersCrossing(p);
       // Leave new crossing requests for the traffic pass. Never consume a
-      // second waypoint, even on a short final segment or delayed frame.
+      // second waypoint within a single substep.
       const next = Math.hypot(x - p.x, y - p.y);
       if (!entering && step - distance < next) {
         const part = (step - distance) / next;

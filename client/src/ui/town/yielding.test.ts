@@ -233,3 +233,25 @@ it('stops at a new zebra or closed service driveway before spending a partial st
   advanceWalker(q, 1 / 30, true, walker => walker.route[0] === 16);
   expect(q.x).toBe(8);
 });
+
+it.each([4, 5, 10, 11])('keeps walkers on time at %i fps on clear paths', fps => {
+  for (const controlled of [true, false]) {
+    const p = { x: 0, y: 0, route: Array.from({length: 150}, (_, i) => [(i + 1) * 8, 0]).flat() };
+    for (let i = 0; i < fps * 10; i++) advanceWalker(p, 1 / fps, controlled);
+    expect(p.x).toBeCloseTo((controlled ? 96 : 39) * 10);
+  }
+});
+
+it('rechecks driveways and yields before an unrequested crossing on delayed frames', () => {
+  const z = zebras.find(z => !z.verticalRoad)!;
+  const x = z.x * 2, y = z.y * 2 - 28;
+  const p = { x, y: y - 8, route: [x, y, x, y + 8, x, y + 16] };
+  advanceWalker(p, .25, true);
+  expect(p.y).toBe(y);
+  const q = { x: 0, y: 0, route: [8, 0, 16, 0, 24, 0] };
+  advanceWalker(q, .25, true, walker => walker.route[0] === 16);
+  expect(q.x).toBe(8);
+  advanceWalker(q, .25, true);
+  expect(q.x).toBe(24);
+  expect(q.route).toEqual([]);
+});
