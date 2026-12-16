@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Em quadros demorados, a caminhada na cidade usa passos curtos para manter o ritmo e respeitar travessias e saídas de veículos. As luzes de festa reaproveitam as cores e a geometria do fio.
 - Os visitantes da fazenda e do jardim alternam percursos e descansam em horários diferentes nos quatro bancos de cada espaço.
 - Na vista panorâmica, os abrigos de ônibus reaproveitam o desenho quando a câmera para. A iluminação continua ao vivo e os marcadores de visitantes evitam mudanças de visibilidade redundantes.
 - O painel de atividade evita atualizar a interface ao rolar automaticamente sem novidades. As linhas que saem juntas são medidas antes das animações para reduzir recálculos de layout.

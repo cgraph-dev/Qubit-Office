@@ -5,6 +5,11 @@ type C = CanvasRenderingContext2D;
 
 // Reuse vector geometry at native zoom. Animation still uses the live clock.
 const garlands = new Map<number, Path2D>();
+const wireHeights = Array.from({ length: 33 }, (_, i) => 9 * Math.abs(Math.sin(Math.PI * (i - 16) / 8)));
+const winterBulbs = ['#ffe68b','#71ffdb','#ff6b85','#fff6cf'];
+const autumnBulbs = ['#ffc461','#fa6c26','#dc82ff','#98ffad'];
+const glow = (colors: string[]) => colors.map(color => [color + '19', color + '45']);
+const winterGlow = glow(winterBulbs), autumnGlow = glow(autumnBulbs);
 let brassStar: Path2D | undefined;
 function star() {
   if (!brassStar) {
@@ -55,14 +60,15 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
   const span=w*.87;
   c.save();
   c.translate(0,-1.34*h);
-  const bulbs=winter?['#ffe68b','#71ffdb','#ff6b85','#fff6cf']:['#ffc461','#fa6c26','#dc82ff','#98ffad'];
+  const bulbs = winter ? winterBulbs : autumnBulbs;
+  const halos = winter ? winterGlow : autumnGlow;
   if(winter){
     // Scalloped snow caps and metal stars above the canopy.
     c.fillStyle='#cee7fa';
     c.fill(snowCap(span));
     for(let i=-14;i<=14;i+=4){
       const u=i*span/16;
-      const v=9*Math.abs(Math.sin(Math.PI*i/8));
+      const v=wireHeights[i+16];
       c.save();
       c.translate(u,v+12);
       c.rotate(.12*Math.sin(t*2+i));
@@ -103,7 +109,7 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
     c.translate(0,2);
   }
   for(let i=-16;i<=16;i++){
-    const x=span*i/16, y=wire(x)+2;
+    const x=span*i/16, y=wireHeights[i+16]+2;
     const light=bulbs[(i+16)%4];
     if(winter){
       c.fillStyle='#caeeffca';c.fillRect(x-1,y,2,3+(i*i%7));
@@ -112,7 +118,7 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
       c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.lineTo(x+Math.sin(t*2+i)*2,y+11);c.fill();
     }
     const hot=Math.sin(i*.72-t*3+seed)>.18;
-    c.fillStyle=light+(hot?'45':'19');c.fillRect(x-4,y-3,8,8);
+    c.fillStyle=halos[(i+16)%4][hot ? 1 : 0];c.fillRect(x-4,y-3,8,8);
     c.fillStyle=hot?'#fffbd8':light;c.fillRect(x-1.5,y,3,3);
   }
   for(const s of [-1,1]){
@@ -121,9 +127,10 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
     c.fillStyle=winter?'#bd2940':'#ee752a';c.fillRect(-4,-18,8,40);
     c.fillStyle='#ffde89';c.fillRect(-8,-20,16,2);c.fillRect(-5,17,10,2);
     if(winter){
-      for(const a of [0,Math.PI/3,Math.PI*2/3]){
-        c.save();c.rotate(a);c.fillRect(-1,-6,2,12);c.restore();
-      }
+      // The enclosing banner restores the transform before the next side.
+      c.fillRect(-1,-6,2,12);
+      c.rotate(Math.PI/3); c.fillRect(-1,-6,2,12);
+      c.rotate(Math.PI/3); c.fillRect(-1,-6,2,12);
     }else{
       c.fillStyle='#281533';c.fillRect(-4,-5,8,9);
       c.fillStyle='#ffea70';c.fillRect(-3,-3,2,2);c.fillRect(1,-3,2,2);
