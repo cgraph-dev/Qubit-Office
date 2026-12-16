@@ -1573,7 +1573,7 @@ export function cityMap(
     if ((draw || map.dataset.visiting === 'park') && !ctx.store.replaying && ctx.prefs.sound && ctx.prefs.sounds.music && now >= nextPhrase) {
       const [px,py,pw,ph] = lots.park;
       const park = !draw || (Math.abs(cx-px)<pw*.65 && Math.abs(cy-py+ph/2)<ph*.85);
-      ctx.citySound?.(park ? 'parkTheme' : phrase++ % 2 ? 'cityDusk' : 'cityDawn');
+      ctx.citySound?.(seasonalThemeFor(ctx.prefs.theme,new Date())==='christmas' && !park ? 'winterTheme' : park ? 'parkTheme' : phrase++ % 2 ? 'cityDusk' : 'cityDawn');
       nextPhrase = now + 2000;
     }
     if (tour) {

@@ -253,6 +253,18 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
         const y = Math.round(wall.y + 8) + Math.round(Math.sin(((x - start) % 48) / 48 * Math.PI) * 3);
         ctx.globalAlpha = light * (0.44 + 0.22 * Math.sin(now / 710 + x * .06));
         ctx.drawImage(glowSprite(theme), x - 16, y - 16);
+        if ((x-start-6)%48===12 && x+6<wall.x+wall.w &&
+            !wall.doorways?.some(d=>x>=d.x-6 && x<d.x+d.w+6)) {
+          ctx.globalAlpha=light;
+          ctx.fillStyle='#ffd383';ctx.fillRect(x,y+1,1,6);
+          ctx.fillStyle='#132e32';ctx.fillRect(x-4,y+7,9,7);
+          ctx.fillStyle='#22624a';ctx.fillRect(x-5,y+8,11,5);
+          ctx.fillStyle='#519656';ctx.fillRect(x-3,y+6,7,2);
+          ctx.fillStyle='#bc2647';ctx.fillRect(x-4,y+12,9,2);
+          ctx.fillRect(x-3,y+14,2,3);ctx.fillRect(x+2,y+14,2,3);
+          ctx.fillStyle='#ffdc81';ctx.fillRect(x,y+12,2,2);
+          ctx.fillRect(x-3,y+8,1,1);ctx.fillRect(x+3,y+9,1,1);
+        }
       }
       ctx.restore();
       continue;

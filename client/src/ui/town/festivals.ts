@@ -11,6 +11,41 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
   c.save();
   c.translate(0,-1.34*h);
   const bulbs=winter?['#ffe68b','#71ffdb','#ff6b85','#fff6cf']:['#ffc461','#fa6c26','#dc82ff','#98ffad'];
+  if(winter){
+    // Scalloped snow caps and metal stars above the canopy.
+    for(let i=-16;i<=16;i++){
+      const u=i*span/16;
+      const v=9*Math.abs(Math.sin(Math.PI*2*u/span));
+      c.fillStyle='#cee7fa';
+      c.fillRect(u-span/32,v-5,span/16+1,3);
+      if(i%4!==2 && i%4!==-2)continue;
+      c.save();
+      c.translate(u,v+12);
+      c.rotate(.12*Math.sin(t*2+i));
+      c.fillStyle='#dfa75a'; c.fillRect(-.6,-11,1.2,10);
+      c.fillStyle='#ffdc71';
+      c.beginPath();
+      for(let j=0;j<10;j++){
+        const angle=Math.PI*j/5-Math.PI/2,r=j%2?2.7:6;
+        c.lineTo(Math.cos(angle)*r,Math.sin(angle)*r);
+      }
+      c.closePath(); c.fill();
+      c.fillStyle='#fffbea';c.fillRect(-1,-1,2,2);
+      c.restore();
+    }
+    for(const side of [-1,1]){
+      c.save();
+      c.translate(side*span*.75,12);
+      c.strokeStyle='#12382c'; c.lineWidth=6;
+      c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.stroke();
+      for(let j=0;j<16;j++){
+        const x=8*Math.cos(j*Math.PI/8),y=8*Math.sin(j*Math.PI/8);
+        c.fillStyle=j%3===0?'#ffcd59':j%2?'#399762':'#1f6849';c.fillRect(x-1.6,y-1.6,3,3);
+      }
+      c.fillStyle='#de2142'; c.fillRect(-6,-11,12,4);c.fillRect(-3,-8,2,6);c.fillRect(1,-8,2,5);
+      c.restore();
+    }
+  }
   const wire=(x:number)=>9*Math.abs(Math.sin(Math.PI*2*x/span));
   c.lineJoin='round';
   c.beginPath();
@@ -110,6 +145,17 @@ export function seasonalSky(c:C,theme:SeasonalTheme,t:number,sparse:boolean){
   sky.addColorStop(.58,winter?'#b4efff15':'#77205224');
   sky.addColorStop(1,winter?'#d8fbff35':'#ff751539');
   c.fillStyle=sky;c.fillRect(0,0,w,h);
+  if(winter&&!sparse){
+    const glow=c.createLinearGradient(0,0,0,h*.32);
+    glow.addColorStop(0,'#5fffd042');glow.addColorStop(.6,'#a880ff22');glow.addColorStop(1,'#a880ff00');
+    c.fillStyle=glow;
+    for(let i=0;i<3;i++){
+      c.beginPath();c.moveTo(0,0);
+      for(let j=0;j<=60;j++)
+        c.lineTo(w*j/60,h*(.12+i*.044+.055*Math.sin(j*.14+t*.31+i)+.021*Math.cos(j*.31+t*.52)));
+      c.lineTo(w,0);c.fill();
+    }
+  }
   if(!winter)for(let i=0;i<(sparse?20:70);i++){
     const x=w*((i*.618+t*.004)%1),y=h*(1-(i*.371+t*.052)%1);
     c.fillStyle=i%3?'#fb983887':'#fde595d0';c.fillRect(x+Math.sin(t*2+i)*12,y,2,3);

@@ -1,3 +1,5 @@
+import {winterBar} from './winter';
+const winterBars = new WeakMap<AudioContext,number>();
 import { parkBar, parkVocal } from './park';
 const bars = new WeakMap<AudioContext,number>();
 // Sons sintetizados com WebAudio (sem arquivos de áudio): curtos, baixos e de timbre suave.
@@ -59,6 +61,12 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
   // Keep the notification mix stable and lift quieter environmental voices.
   const g = o.gain * (kind === 'chime' || kind === 'pop' ? 1 : 1.65);
   switch (kind) {
+    case 'winterTheme': {
+      const bar = winterBars.get(ac) ?? 0;
+      winterBar(bar,(hz,offset,gain,length,voice)=>tone(ac,out,voice,hz,t+offset,gain*g,.009,length));
+      winterBars.set(ac,(bar+1)%32);
+      return;
+    }
     case 'parkTheme': {
       const bar=bars.get(ac) ?? 0;
       parkBar(bar,(hz,offset,gain,length,voice)=>tone(ac,out,voice,hz,t+offset,gain*g,.018,length));

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Natal com aurora, estrelas, guirlandas e música original nas ruas. Aves mergulham e o dragão deixa brasas. Ajustamos a passada, o portão da trilha, os balões de fala e a luz das janelas.
 - Rotinas locais lembram visitas e amizades e consideram sono, refeições, movimento, companhia e chuva. A demonstração tem memória separada.
 - Visitantes podem entrar durante a apresentação no parque e caminhar até o palco sem saltos.
 - Salas continuam acessíveis durante atualizações parciais e quando alguém volta ao trabalho durante a saída. Palcos, telas e janelas têm animações sobre o cenário. A feira ganhou piso e luzes de festa.

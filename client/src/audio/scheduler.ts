@@ -5,14 +5,14 @@ import type { SoundCueKind } from '../world/api';
 /** Categorias que o usuário liga/desliga nas configurações. */
 export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social' | 'street' | 'music';
 /** Sons: o sino de "precisa de você", o estalo de tarefa concluída e os do ambiente. */
-export type InterfaceCue = 'snap' | 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme';
+export type InterfaceCue = 'snap' | 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme' | 'winterTheme';
 export type SoundKind = InterfaceCue | 'chime' | 'pop' | SoundCueKind;
 
 export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social', 'street', 'music'];
 
 export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
   tap: 'keys', switch: 'keys', openList: 'keys', waypoint: 'social',
-  sparkle: 'social', drizzle: 'street', breeze: 'street', reward: 'social', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music',
+  sparkle: 'social', drizzle: 'street', breeze: 'street', reward: 'social', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music', winterTheme: 'music',
   chime: 'alerts',
   pop: 'alerts',
   keys: 'keys',
@@ -28,7 +28,7 @@ export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
 /** Intervalo mínimo (ms) entre dois sons do mesmo canal. */
 export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
   tap: 100, switch: 130, openList: 160, waypoint: 220,
-  sparkle: 400, drizzle: 500, breeze: 500, reward: 400, cityDawn: 1800, cityDusk: 1800, parkTheme: 1650,
+  sparkle: 400, drizzle: 500, breeze: 500, reward: 400, cityDawn: 1800, cityDusk: 1800, parkTheme: 1650, winterTheme: 1650,
   chime: 1_200,
   pop: 1_200,
   keys: 600,
@@ -44,7 +44,7 @@ export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
 /** O sino e o estalo dividem o mesmo canal (um não atropela o outro). */
 const CHANNEL: Readonly<Record<SoundKind, string>> = {
   tap: 'ui', switch: 'ui', openList: 'menu', waypoint: 'path',
-  sparkle: 'sparkle', drizzle: 'weather', breeze: 'weather', reward: 'reward', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music',
+  sparkle: 'sparkle', drizzle: 'weather', breeze: 'weather', reward: 'reward', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music', winterTheme: 'music',
   chime: 'alerts',
   pop: 'alerts',
   keys: 'keys',
