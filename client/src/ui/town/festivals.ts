@@ -53,15 +53,81 @@ function wreath(c:C){
   for(const [color,path] of wreathPaths){ c.fillStyle=color; c.fill(path); }
 }
 
+// Each of 33 lights switches twice per cycle. Keep the exact masks, including
+// the 33rd bit, rather than rounding the clock or stepping the animation.
+export function winterStrip(span: number) {
+  let atlas: C | undefined;
+  let previous = '', cached = '';
+  const rows = new Map<number, number>();
+  return (c: C, phase: number) => {
+    const m = c.getTransform();
+    if (m.b || m.c || m.a <= 0 || m.d <= 0 || m.a > 1 || m.d > 1 || c.globalAlpha !== 1) return false;
+    const left = Math.floor(m.e - (span + 5) * m.a) - 1;
+    const top = Math.floor(m.f - m.d) - 1;
+    const width = Math.ceil((span + 5) * m.a * 2) + 3;
+    const height = Math.ceil(21 * m.d) + 3;
+    if (width * height > 2048) return false;
+    const key = [m.a, m.d, m.e - left, m.f - top].join('/');
+    if (previous !== key) {
+      previous = key;
+      return false;
+    }
+    if (!atlas) {
+      atlas = document.createElement('canvas').getContext('2d') ?? undefined;
+      if (!atlas) return false;
+      atlas.canvas.addEventListener('contextrestored', () => rows.clear());
+    }
+    if (atlas.isContextLost?.()) return false;
+    if (cached !== key) {
+      atlas.canvas.width = width;
+      atlas.canvas.height = height * 66;
+      rows.clear();
+      cached = key;
+    }
+    let mask = 0;
+    for (let i = -16; i <= 16; i++) mask = mask * 2 + Number(Math.sin(i * .72 + phase) > .18);
+    let row = rows.get(mask);
+    if (row === undefined) {
+      if (rows.size >= 66) return false;
+      row = rows.size * height;
+      atlas.setTransform(m.a, 0, 0, m.d, m.e - left, m.f - top + row);
+      paintBulbs(atlas, span, true, 0, phase);
+      rows.set(mask, row);
+    }
+    c.save();
+    c.resetTransform();
+    c.drawImage(atlas.canvas, 0, row, width, height, left, top, width, height);
+    c.restore();
+    return true;
+  };
+}
+
+function paintBulbs(c:C, span:number, winter:boolean, t:number, phase:number){
+  const bulbs = winter ? winterBulbs : autumnBulbs;
+  const halos = winter ? winterGlow : autumnGlow;
+  for(let i=-16;i<=16;i++){
+    const x=span*i/16, y=wireHeights[i+16]+2;
+    const light=bulbs[(i+16)%4];
+    if(winter){
+      c.fillStyle='#caeeffca';c.fillRect(x-1,y,2,3+(i*i%7));
+    }else if(i%2===0){
+      c.fillStyle=i%4?'#f27320':'#8347af';
+      c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.lineTo(x+Math.sin(t*2+i)*2,y+11);c.fill();
+    }
+    const hot=Math.sin(i*.72+phase)>.18;
+    c.fillStyle=halos[(i+16)%4][hot ? 1 : 0];c.fillRect(x-4,y-3,8,8);
+    c.fillStyle=hot?'#fffbd8':light;c.fillRect(x-1.5,y,3,3);
+  }
+}
+
 // A second light rig for the street, anchored in world coordinates.
-export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,seed:number){
+export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,seed:number,strip:ReturnType<typeof winterStrip>){
   if(theme==='none')return;
   const winter=theme==='christmas';
   const span=w*.87;
   c.save();
   c.translate(0,-1.34*h);
   const bulbs = winter ? winterBulbs : autumnBulbs;
-  const halos = winter ? winterGlow : autumnGlow;
   if(winter){
     // Scalloped snow caps and metal stars above the canopy.
     c.fillStyle='#cee7fa';
@@ -108,19 +174,8 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
     c.strokeStyle='#e2f6ff';c.lineWidth=2;c.stroke(cable);
     c.translate(0,2);
   }
-  for(let i=-16;i<=16;i++){
-    const x=span*i/16, y=wireHeights[i+16]+2;
-    const light=bulbs[(i+16)%4];
-    if(winter){
-      c.fillStyle='#caeeffca';c.fillRect(x-1,y,2,3+(i*i%7));
-    }else if(i%2===0){
-      c.fillStyle=i%4?'#f27320':'#8347af';
-      c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.lineTo(x+Math.sin(t*2+i)*2,y+11);c.fill();
-    }
-    const hot=Math.sin(i*.72-t*3+seed)>.18;
-    c.fillStyle=halos[(i+16)%4][hot ? 1 : 0];c.fillRect(x-4,y-3,8,8);
-    c.fillStyle=hot?'#fffbd8':light;c.fillRect(x-1.5,y,3,3);
-  }
+  const phase = seed - t * 3;
+  if (!winter || !strip(c, phase)) paintBulbs(c, span, winter, t, phase);
   for(const s of [-1,1]){
     c.save();c.translate(s*span*.88,h*.62);
     c.fillStyle=winter?'#134d43':'#44184d';c.fillRect(-6,-19,12,42);
