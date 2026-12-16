@@ -460,10 +460,13 @@ function track(d: string) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('d', d);
   const n = Math.floor(p.getTotalLength());
+  // Adjacent samples share one endpoint. SVG sampling walks the entire path.
+  let a = p.getPointAtLength(0);
   return Array.from({ length: n }, (_, i) => {
-    const a = p.getPointAtLength(i),
-      b = p.getPointAtLength(i + 1);
-    return { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+    const b = p.getPointAtLength(i + 1);
+    const sample = { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
+    a = b;
+    return sample;
   });
 }
 export const laneCatalog: Lane[] = [

@@ -1654,7 +1654,8 @@ export function cityMap(
     const passenger=rides.passengers.get('');
     const onboard=passenger && journeyPhase(passenger,clock)==='riding';
     visitor.onboard(!!onboard);
-    const pedestrians = [...(onboard?[]:[me]), ...residentsHere.filter(l => !l.person.inside).map(l => l.person)];
+    const outdoorLocals = residentsHere.filter(l => !l.person.inside).map(l => l.person);
+    const pedestrians = onboard ? [...outdoorLocals] : [me, ...outdoorLocals];
     if (vehicles) {
       for (const [id, p] of crowd) {
         if (p.inside || p.outside || (!p.route.length && p.leaveAt > clock)) continue;
@@ -2087,7 +2088,7 @@ export function cityMap(
     }
     const hold = classic ? undefined : serviceTraffic(clock, incident);
     const walkers = [...crowd.values()];
-    const queued = queueWalkers([...walkers, ...residentsHere.filter(l => !l.person.inside).map(l => l.person)]);
+    const queued = queueWalkers([...walkers, ...outdoorLocals]);
     if (boarding.size) {
       for (const [person, offset] of queuePlatforms(boarding, queued)) person.curbOffset = offset;
     }
