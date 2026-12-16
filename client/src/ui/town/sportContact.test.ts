@@ -18,7 +18,7 @@ vi.mock('../../art', async (load) => ({
     return { ax: 0, ay: 0 };
   },
 }));
-vi.mock('./clips', () => ({ impact: vi.fn() }));
+vi.mock('../../art/town/clips', () => ({ impact: vi.fn() }));
 vi.mock('./districtWindow', () => ({ districtWindow: () => false }));
 vi.mock('./waterfront', () => ({ tide: vi.fn() }));
 

@@ -31,8 +31,8 @@ const assert = require('node:assert/strict');
     const grouped = page.locator(".town-destinations optgroup");
     assert.equal(await grouped.count(), 7);
     const ids = await grouped.locator("option").evaluateAll((opts) => opts.map((o) => o.value));
-    assert.equal(ids.length, 49);
-    assert.deepEqual(ids.sort(), await map.locator("button[data-place]").evaluateAll((els) => els.map((el) => el.dataset.place).sort()));
+    assert.equal(ids.length, 50);
+    assert.deepEqual(ids.sort(), await map.locator("button[data-place],button[data-ride=fair][tabindex='0']").evaluateAll((els) => els.map((el) => el.dataset.place ?? el.dataset.ride).sort()));
     for (const [width, height] of [
       [1440, 900],
       [390, 844],
@@ -46,10 +46,11 @@ const assert = require('node:assert/strict');
       const full = await map.boundingBox();
       assert.equal(full.y + full.height, height);
       await menu.click();
-      await tools.locator('button').nth(2).click();
+      await tools.locator("button").first().waitFor();
       assert.deepEqual(await map.boundingBox(), full);
       await page.keyboard.press('Escape');
       assert.equal(await tools.isVisible(), false);
+      await page.keyboard.press('o');
       const feed = page.locator('.ui-feed__title');
       const toggle = page.locator('.ui-feed [aria-expanded]').first();
       if (await toggle.getAttribute('aria-expanded') === 'true') await feed.click();
@@ -86,8 +87,8 @@ const assert = require('node:assert/strict');
         return [s.outlineStyle, s.backgroundColor, s.boxShadow];
       });
       assert.deepEqual(css, ['none', 'rgba(0, 0, 0, 0)', 'none']);
-      const sites = map.locator('button[data-place]');
-      assert.equal(await sites.count(), 49);
+      const sites = map.locator("button[data-place],button[data-ride=fair][tabindex='0']");
+      assert.equal(await sites.count(), 50);
       const obscured = await sites.evaluateAll((els) =>
         els
           .filter((el) => {
@@ -95,10 +96,10 @@ const assert = require('node:assert/strict');
             return (
               document
                 .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
-                ?.closest('[data-place]') !== el
+                ?.closest('[data-place],[data-ride]') !== el
             );
           })
-          .map((el) => el.dataset.place),
+          .map((el) => el.dataset.place ?? el.dataset.ride),
       );
       assert.deepEqual(obscured, []);
       let previous = await map.locator('.town-terrain').evaluate((el) => parseFloat(el.style.width));
