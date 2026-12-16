@@ -79,27 +79,40 @@ export function alpineLife(c: C, t: number) {
     [940, 27, 1, 4],
     [917, 23, 0.7, 1],
   ]) {
-    const a = t * 0.22 + phase,
+    // Slow at the ends of the grazing patch. The hooves settle during a dip.
+    const cycle=t*.22+phase;
+    const a = cycle + .24*Math.sin(2*cycle),
       d = Math.cos(a) > 0 ? 1 : -1;
     c.save();
     c.translate(x + 16 * Math.sin(a), y + 3 * Math.sin(a * 2));
     c.scale(d * size, size);
     oval(c, 0, 0, 13, 3, '#33457555');
+    const dip = Math.pow(Math.max(0, -Math.cos(2*cycle)), 2);
+    const stride = 16*Math.sin(a)*.95;
     for (const i of [-7, -4, 4, 7]) {
-      const foot = i + 1.6 * Math.cos(t * 4 + i);
-      mark(c, '#4b3540', 1.65, i, -9, i + 0.5, -5, foot, 0);
+      const foot = i + 1.6 * Math.cos(stride+i)*(1-dip);
+      const lift=Math.max(0,Math.sin(stride+i))*1.6*(1-dip);
+      mark(c, '#28233a', 1.7, foot, -lift,foot+1,-lift);
+      mark(c, '#4b3540', 1.65, i, -9, i + 0.5, -5, foot, -lift);
       mark(c, '#f8deb4', 0.65, i, -9, foot, -3);
     }
     oval(c, 0, -10, 10, 5, '#53303a');
     oval(c, -0.3, -11, 9, 4, '#a25c3c');
     oval(c, -2, -12, 6, 2, '#c6864e');
     oval(c, -8, -10, 2, 3, '#fff3d4');
-    const dip = Math.pow(Math.max(0, Math.sin(0.9 * t + phase)), 3);
+    if(size<1) for(let j=0;j<5;j++) oval(c,-6+j*2,-12+(j%2)*2,.65,.6,'#ffeabd');
     c.translate(6, -11);
     c.rotate(1.53 * dip);
     mark(c, '#834436', 5, 0, 0, 3, -8);
     mark(c, '#ffe2b6', 1.4, 2, 0, 5, -7);
     oval(c, 5, -9, 4.7, 2.6, '#99523b', 0.25);
+    const breath=(t*.56+phase*.31)%1;
+    if(dip<.2) {
+      c.save();
+      c.globalAlpha=(1-breath)*.66;
+      oval(c,10+breath*6,-8-breath*5,1+3*breath,.7+2*breath,'#f3ffff');
+      c.restore();
+    }
     oval(c, 9, -8, 1, 1, '#251d39');
     oval(c, 5, -10, 0.65, 0.65, '#201d31');
     oval(c, 1, -11, 1.2, 2.7, '#724035', -0.94);
@@ -126,6 +139,8 @@ export function alpineLife(c: C, t: number) {
     oval(c, 4, -5, 0.55, 0.55, '#232942');
     for (const x of [1, 3]) oval(c, x, -8, 1, 2.8, '#e1ebff', -0.25 - hop * 0.12);
     oval(c, -4, -3, 1.4, 1.4, 'white');
+    oval(c,-2-hop*.45,-.5,1.9,.85,'#d7e8ff',hop*.1);
+    oval(c,2+hop*.4,-.6,1.4,.75,'#eefaff',-hop*.13);
     c.restore();
   }
   c.restore();
@@ -190,8 +205,13 @@ export function hen(c: C, x: number, y: number, a: number, breed: number) {
   for (let i = 0; i < 3; i++) oval(c, -6, -9 + i * 1.7, 1.8, 4, i === 1 ? feather : shade, -0.35 - i * 0.43);
   oval(c, 0, -6, 6.7, 4.6, '#562e32');
   oval(c, 0, -6.6, 6.25, 4, feather);
+  c.save();
+  c.translate(1,-6);
+  c.rotate(.08*Math.sin(7*a)+.75*Math.pow(Math.max(0,Math.cos(2*a)),14)*Math.sin(30*a));
+  c.translate(-1,6);
   oval(c, -1.7, -6.3, 4.4, 2.7, shade, 0.14);
   for (let i = 0; i < 3; i++) oval(c, i * 1.45 - 4, -6.7, 1.7, 0.74, feather, -0.5);
+  c.restore();
   c.translate(4, -7);
   c.rotate(1.63 * Math.pow(Math.max(0, Math.cos(a * 3)), 3));
   oval(c, 1, -2, 3.2, 4, feather, 0.32);
