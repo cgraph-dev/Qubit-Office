@@ -1,5 +1,7 @@
 # Full city review · 13 December 2026
 
+Street review plan from December 13. For current controls and captures see the [field guide](../README.md).
+
 [City controls and panels](streets/dashboard.jpg) · [Follow an idle agent](streets/follow.jpg)
 
 In the harbor view, Follow lists idle foreground sessions. Choose a name to track the agent. Overview, manual panning and street navigation release the camera. The list clears when agents resume work. The first pair leaving together can share a court and the next pair a pitch. These are local visual activities and do not schedule tasks or change provider state. Roof planes use the existing Canvas renderer. Roads and entrances constrain lot sizes.

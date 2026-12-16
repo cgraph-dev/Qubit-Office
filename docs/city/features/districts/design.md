@@ -1,6 +1,8 @@
 # Districts
 
-**Status:** designed · **Updated:** 2026-12-13 · [GDD](../../GDD.md)
+**Design brief** · [Field guide](../../../README.md) · [Walkthroughs](../../GDD.md#milestones)
+
+Open Map from the office and compare the ridge, harbor and downtown at street level. Test a return route across each district boundary.
 
 Open the full map and locate HQ. See the [block review](../../BLOCK.md). Walk south to coffee, east to City Hall, or follow the evening lights from the station to the old quarter.
 

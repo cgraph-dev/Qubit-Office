@@ -1,6 +1,10 @@
 # Security Policy
 
-Qubit Office is a local app maintained by one person. This policy covers the software in this repository: the Node server, the browser UI, the official Claude Code plugins (`qubit-office`, `qubit-office-permissoes`, `qubit-office-mensagens`), and the installers. It does not promise a formal SLA.
+The city map runs locally. The separate online World service defaults to `server.habblaud.com`. Set `QUBIT_OFFICE_WORLD=0` to disable that integration. See the [World data guide](docs/world/privacidade.md) before connecting.
+
+Automatic weather can send coordinates rounded to one decimal place to Open-Meteo when location access is allowed. The visible app refreshes weather every 30 minutes. Use simulated sessions for public screenshots and check the capture for private paths or messages before sharing.
+
+Qubit City is a local app maintained by one person. This policy covers the software in this repository: the Node server, the browser UI, the official Claude Code plugins (`qubit-office`, `qubit-office-permissoes`, `qubit-office-mensagens`), and the installers. It does not promise a formal SLA.
 
 ## Supported versions
 

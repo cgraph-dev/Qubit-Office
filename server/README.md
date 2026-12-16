@@ -1,4 +1,6 @@
-# Servidor do Qubit Office
+# Servidor do Qubit City
+
+O painel do Qubit consulta `GET /health` na porta 4747 por padrão (`QUBIT_OFFICE_PORT`). Veja a [conexão de perfis](../QUBIT-INTEGRATION.md).
 
 Node puro (sem dependências de runtime). Observa as sessões **abertas** do Claude Code em todas as
 contas da máquina, mantém o modelo do escritório e transmite tudo via SSE.
@@ -16,7 +18,7 @@ npm run build && npm start   # produção: serve dist/client
 | Atividades, tarefas, título, números | `<config>/projects/<cwd>/<sessionId>.jsonl` (lê o último ~1 MB no boot; o começo em segundo plano) |
 | Subagentes (inclusive de workflows) | `<config>/projects/<cwd>/<sessionId>/subagents/**/agent-*.jsonl` + `.meta.json` |
 | Conta (e-mail, organização) e cache de uso | `~/.claude.json` (conta padrão) ou `<config>/.claude.json` — só esses campos |
-| Uso ao vivo (5h e semanal) | `~/.qubit-office/usage/<conta>.json`, gravado pelo mod do Qubit Office (`npm run mod:install`) ou pelo `scripts/statusline-tap.mjs` (`npm run usage:install`) |
+| Uso ao vivo (5h e semanal) | `~/.qubit-office/usage/<conta>.json`, gravado pelo mod do Qubit City (`npm run mod:install`) ou pelo `scripts/statusline-tap.mjs` (`npm run usage:install`) |
 | Atalho da conta (`c`, `d`...) | linhas `alias x='... claude ...'` de `~/.zshrc`, `~/.bashrc`, `~/.zprofile`, `~/.bash_profile` |
 
 **Forks** (subagentes que herdam o contexto do pai): o transcript começa com uma linha `fork-context-ref`, a
@@ -82,7 +84,7 @@ festa) ou 10 min. Push só avisa. O mesmo CI visto de novo em 2 min não repete 
 | `GET /api/mod/summary?account=&session=` | `ModSummary` para o mod do Claude Code: `{version, agents, working, waiting:[{id, name, room, account, waitingFor, since, answerable}]}`, sem o demo e sem a sessão de quem pergunta (ver abaixo) |
 | `GET /api/updates` | `{version, ...UpdateStatus}`: versão em uso e o resultado da verificação de versão nova (ver abaixo) |
 | `POST /api/updates/check` | "Verificar agora": consulta o GitHub (no máximo uma vez a cada 30 s) e devolve `{version, ...UpdateStatus}` |
-| `/api/world/*` | Qubit Office World (conta, personagem e prédio; ligado por padrão, `QUBIT_OFFICE_WORLD=0` desliga): só pela porta local com `Host` local; ver abaixo |
+| `/api/world/*` | Qubit City World (conta, personagem e prédio; ligado por padrão, `QUBIT_OFFICE_WORLD=0` desliga): só pela porta local com `Host` local; ver abaixo |
 | `POST /api/permissions` | (hook) registra um pedido de permissão: `201 {id, expiresAt}` ou `200 {skip}`; só com bind local (ver abaixo) |
 | `GET /api/permissions/:id/wait` | (hook) long-poll de até 25 s (`?timeout=` em segundos): `{status: 'pending' \| 'decided' \| 'released', ...}` |
 | `GET /api/permissions/:id` | (página) detalhe do pedido com os argumentos (`PermissionRequestInfo` com `input`) |
@@ -274,7 +276,7 @@ o plugin `qubit-office-mensagens` da sessão o busca (`POST /api/mod/inbox`, a c
 - **estados:** `queued` → `sent` (o plugin buscou) → `delivered` ou `failed`. `queued` sem ser buscada em 60 s, `sent`
   sem confirmação em 30 s ou agente que saiu = `failed`, com o motivo. `delivered` = entrou na sessão ou na fila dela
   (com o agente ocupado, entra quando ele terminar o turno). Resolvidas ficam 10 min para o `GET`;
-- entregue: atividade ✉️ "Mensagem pelo Qubit Office" no agente (o detalhe mascarado e cortado); agentes do demo recebem
+- entregue: atividade ✉️ "Mensagem pelo Qubit City" no agente (o detalhe mascarado e cortado); agentes do demo recebem
   mensagens fictícias, entregues em ~1 s, sem sessão real.
 
 As rotas (`messages/http.ts`) seguem a trava do terminal e mais uma chave: `ServerConfig.messages` = terminal ligado e
@@ -305,7 +307,7 @@ Regras:
   `parts` e `custom: true`. Quem está saindo não conta, porque costuma ser a mesma sessão reaberta. Se o nome não
   estiver livre, vale o sorteio de sempre.
 - O personagem tem dono (`owner`, o `sessionId` de quem o recebeu ou salvou por último; o `/clear` passa o dono para a
-  sessão nova): uma sessão que não é a dona e já tem nome guardado mantém o dela, para que um reinício do Qubit Office
+  sessão nova): uma sessão que não é a dona e já tem nome guardado mantém o dela, para que um reinício do Qubit City
   não troque identidades nem mude o personagem de uma sessão no meio dela.
 - Os nomes escolhidos ficam reservados: o sorteio não os entrega, sem diferenciar maiúsculas. O `PUT` responde `409`
   para o nome de alguém presente (inclusive do demo) ou o de outra sala.
@@ -327,7 +329,7 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
   `auth.json` e `config.toml` nunca são lidos; o plano vem de `rate_limits.plan_type`.
 - **Sessões abertas** (`sources/codex/files.ts`, `locks.ts`, `source-presence.ts`): `thread-writer-locks/<threadId>.lock`
   existindo há 3 s (os locks rápidos de manutenção ficam de fora). A trava é só **sondada**, nunca adquirida (se o
-  Qubit Office a segurasse quando o Codex retoma a thread, o Codex falharia): no Windows, ler 1 byte dá `EBUSY` = segura;
+  Qubit City a segurasse quando o Codex retoma a thread, o Codex falharia): no Windows, ler 1 byte dá `EBUSY` = segura;
   no Linux, uma linha `FLOCK WRITE` do `/proc/locks` com o dispositivo:inode do arquivo (lido uma vez por ciclo); no
   macOS, no Docker, no Linux sem `/proc/locks` e numa pasta de travas noutro kernel ou na rede (9p do WSL2, NFS,
   CIFS/SMB, FUSE, virtiofs, vboxsf, pelo `statfs`), só a existência. Segura = aberta, sem prazo (um comando longo
@@ -404,7 +406,7 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
   membro em `/etc/group` nem outro usuário com ele como primário em `/etc/passwd`); senão a chave fica 0600 e o
   `docker:up` avisa.
   Limite da prova do servidor: ela amarra só o nonce (não o status nem o corpo da resposta), então não protege contra
-  um impostor na porta que repasse a chamada do hook a uma segunda instância do Qubit Office com a mesma chave (dev ou
+  um impostor na porta que repasse a chamada do hook a uma segunda instância do Qubit City com a mesma chave (dev ou
   teste com o mesmo `HOME`).
 - **Aprovar pelo hook** (`permissions/*`, `permissions/codex.ts`): o mesmo `POST /api/permissions` com
   `provider: 'codex'`, `account` e `codexHome`; sem sugestões, sem perguntas, sem a busca no transcript; `interrupt` ou
@@ -413,7 +415,7 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
   espera até `permissionTimeoutS` de `~/.qubit-office/codex-hook.json` (padrão 25 s) e imprime só `allow` ou `deny`
   (+`message`). O Codex só mostra a aprovação no terminal depois que o hook termina. Passado o prazo do pedido
   (`expiresAt`), o cartão desliga os botões e uma decisão num pedido do Codex dá 404, sem gravar "Aprovado no
-  Qubit Office".
+  Qubit City".
 - **Canal paralelo** (`sources/codex/appserver/`: `ws.ts`, `rpc.ts`, `client.ts`, `service.ts`): para o `codex` no
   terminal ligado ao daemon do app-server. Por conta, pré-filtro pela pasta `<CODEX_HOME>/app-server-control/` (o
   socket AF_UNIX não aparece para o Node no Windows; a pasta sim), confirmação por `codex app-server daemon version`
@@ -443,7 +445,7 @@ do Codex levam `provider: 'codex'` (ausente = Claude Code). Ids: `<conta>:<threa
   daemon não reassina a que já passou dos 60 s. O daemon só descarrega a thread depois de ela ficar ociosa e sem
   inscritos, num prazo do próprio Codex (`thread_unload_delay_secs`: cerca de 1 a 2 min no teste com o 0.160.1; o
   código do Codex prevê até 30 min), e é aí que a trava some e o TUI fechado sai do escritório: no pior caso, 60 s
-  mais o prazo do Codex, contados de novo a cada reinício do Qubit Office ou nova carga da thread.
+  mais o prazo do Codex, contados de novo a cada reinício do Qubit City ou nova carga da thread.
   Sem daemon, confere de novo a cada 30 s; um `thread/loaded/list` que falha com a conexão de pé avisa uma vez e lista
   de novo em 30 s; um `thread/resume` com erro avisa uma vez por conta e thread e é tentado de novo a cada 30 s. A
   conexão que não fica pronta em 15 s (`HANDSHAKE_TIMEOUT_MS`) cai, e ela ou um handshake/`initialize` recusado deixa
@@ -482,7 +484,7 @@ chamada de rede. `QUBIT_OFFICE_GROK=0` desliga; sem pasta, não entra. `QUBIT_OF
   O Docker não monta `~/.grok`. `transcriptPathOf` é `undefined` (o terminal do Claude Code não lê esse JSONL). Sem
   mensagens pelo escritório.
 
-Agentes do Grok Build não sobem ao Qubit Office World: o protocolo só conhece `claude` e `codex`, e mandá-los como Claude
+Agentes do Grok Build não sobem ao Qubit City World: o protocolo só conhece `claude` e `codex`, e mandá-los como Claude
 seria outro produto (`projection.ts`). Os tokens que o Meu dia já somou deles continuam no total do prédio.
 
 ## OpenCode
@@ -495,7 +497,7 @@ Ligado só com `QUBIT_OFFICE_OPENCODE_URL`. A fonte (`sources/opencode/`, `provi
 - **Queda**: a primeira falha avisa uma vez; os agentes saem depois de 15 s sem servidor e voltam com ele. A espera de reconexão cresce de 1 s a 30 s; stream mudo por 120 s conta como queda.
 - `transcriptPathOf` é `undefined` (não há transcrição no disco). O terminal fica para a próxima etapa.
 
-## Qubit Office World
+## Qubit City World
 
 Ligado por padrão, apontando para `server.habblaud.com` (`DEFAULT_WORLD_URL` em `config.ts`); nada sai do computador
 antes de a pessoa criar a conta e entrar, e `QUBIT_OFFICE_WORLD=0` desliga tudo (o que sai do computador:
@@ -544,7 +546,7 @@ antes de a pessoa criar a conta e entrar, e `QUBIT_OFFICE_WORLD=0` desliga tudo 
   compactações (`signals.ts`) são observadas pelo mesmo `Office.onChange`, no máximo uma vez por segundo, com ou sem
   conexão; durante o boot do escritório (`Office.isBooting`) nada é observado nem enviado.
 - `ids.ts`: os ids do mundo, só em memória (`f_` + 10 hex por sala, `a_` + 8 hex por agente, `crypto.randomBytes`),
-  cada um com vida de 24 h ± 6 h sorteada por id; quem some e volta (ou o Qubit Office reiniciado) ganha id novo.
+  cada um com vida de 24 h ± 6 h sorteada por id; quem some e volta (ou o Qubit City reiniciado) ganha id novo.
 - `tokens.ts`: tokens do prédio (entrada + saída) de hoje e dos 7 dias corridos, do "Meu dia" com a fonte `real` (o
   demo nunca entra), arredondados a 2 algarismos; os dias passados ficam guardados, o de hoje é relido a cada 15 s.
 - `theme.ts`: o tema escolhido resolvido para o pacote (o automático segue o calendário do escritório, pela data local
@@ -634,7 +636,7 @@ em `shared/world/city.ts` (fonte da verdade; o servidor do mundo guarda a cópia
 | `QUBIT_OFFICE_CODEX_HOOK_KEY` | — (Docker: `/keys/codex-hook.key`) | só Docker: caminho da chave do hook do Codex montada pelo `docker:up` (precisa terminar em `codex-hook.key`); fora do Docker vale `~/.qubit-office/codex-hook.key`, criada se faltar |
 | `QUBIT_OFFICE_MENSAGENS` | ligado (com o terminal) | `0`, `false`, `off` ou `no` desligam só as mensagens pelo escritório |
 | `QUBIT_OFFICE_CLAUDE_DIRS` | — | config dirs separados por vírgula; substitui a detecção (`~/.claude*` com `projects/` ou `sessions/` + `CLAUDE_CONFIG_DIR`) |
-| `QUBIT_OFFICE_DATA_DIR` | `~/.qubit-office` (Docker: `/data`) | estado do Qubit Office (nomes e personagens dos projetos persistidos em `names.json`, linha do tempo em `timeline/`, estatísticas do Meu dia em `stats/`, última verificação de versão em `updates.json`) |
+| `QUBIT_OFFICE_DATA_DIR` | `~/.qubit-office` (Docker: `/data`) | estado do Qubit City (nomes e personagens dos projetos persistidos em `names.json`, linha do tempo em `timeline/`, estatísticas do Meu dia em `stats/`, última verificação de versão em `updates.json`) |
 | `QUBIT_OFFICE_TIMELINE` | ligado | `0` desliga a gravação da linha do tempo do timelapse |
 | `QUBIT_OFFICE_UPDATE_CHECK` | ligado | `0` desliga a verificação de versão nova (releases do repositório do `package.json` no GitHub, a cada 6 h) |
 | `QUBIT_OFFICE_LANG` | idioma do sistema (`LC_ALL`/`LANG`/Intl) | idioma dos textos montados pelo servidor: `pt-BR` ou `fr` (shared/i18n.ts) |
@@ -643,13 +645,13 @@ em `shared/world/city.ts` (fonte da verdade; o servidor do mundo guarda a cópia
 | `QUBIT_OFFICE_ACCOUNTS` | — | JSON com metadados das contas vindos do host (Docker): `[{id, configDir, mountDir, short, name, email, organization, plan, color, cachedUsage}]`, casados por `id`, `mountDir` ou `configDir` |
 | `QUBIT_OFFICE_USAGE_DIR` | `~/.qubit-office/usage` (Docker: `/usage`) | pasta do uso capturado pelo tap de statusline ou pelo mod do Claude Code, relida a cada 5 s |
 | `QUBIT_OFFICE_ALLOWED_HOSTS` | — | nomes extras aceitos no `Host`/`Origin` (vírgula); `localhost`, `*.localhost` e IPs sempre valem |
-| `QUBIT_OFFICE_WORLD_URL` | `https://server.habblaud.com` | servidor do Qubit Office World: só `https://` ou `wss://`, sem caminho; `http://127.0.0.1:*` só no modo dev (recusada, o World fica desligado). O prédio sobe pelo WebSocket na mesma origem (`/v1/socket`) |
-| `QUBIT_OFFICE_WORLD` | ligado | `0` (`false`, `off`, `no`) desliga o Qubit Office World: rotas 404, nada na interface e nada sai |
+| `QUBIT_OFFICE_WORLD_URL` | `https://server.habblaud.com` | servidor do Qubit City World: só `https://` ou `wss://`, sem caminho; `http://127.0.0.1:*` só no modo dev (recusada, o World fica desligado). O prédio sobe pelo WebSocket na mesma origem (`/v1/socket`) |
+| `QUBIT_OFFICE_WORLD` | ligado | `0` (`false`, `off`, `no`) desliga o Qubit City World: rotas 404, nada na interface e nada sai |
 | `QUBIT_OFFICE_WORLD_DEV` | desligado (`--dev` liga) | `1` aceita o servidor do mundo em `http://127.0.0.1` ou `ws://127.0.0.1` |
 
 No hook de permissão (ambiente do Claude Code; os argumentos `--port`/`--timeout` gravados pelo instalador têm
-preferência): `QUBIT_OFFICE_PORT` (porta do Qubit Office, padrão `4747`), `QUBIT_OFFICE_PERMISSION_TIMEOUT` (segundos de espera
-pela resposta no Qubit Office, padrão `300`, entre 5 e 1800) e `QUBIT_OFFICE_HOOK_DEBUG=1` (conta no stderr o que fez).
+preferência): `QUBIT_OFFICE_PORT` (porta do Qubit City, padrão `4747`), `QUBIT_OFFICE_PERMISSION_TIMEOUT` (segundos de espera
+pela resposta no Qubit City, padrão `300`, entre 5 e 1800) e `QUBIT_OFFICE_HOOK_DEBUG=1` (conta no stderr o que fez).
 
 ## Uso do plano (5h e semanal)
 
@@ -660,7 +662,7 @@ Duas fontes, ambas arquivos locais (nada de credenciais nem chamadas de rede); v
   com `rate_limits` (`five_hour`/`seven_day`: `used_percentage` e `resets_at` em segundos). O
   `scripts/statusline-tap.mjs`, instalado na frente do statusline de cada conta por `npm run usage:install`,
   grava só esses números em `~/.qubit-office/usage/<conta>.json` (casado com a conta pelo `configDir`; senão pelo
-  `accountId`). No Claude Code 2.1.287+ o mod do Qubit Office grava o mesmo arquivo (ver abaixo);
+  `accountId`). No Claude Code 2.1.287+ o mod do Qubit City grava o mesmo arquivo (ver abaixo);
 - `cache`: o `cachedUsageUtilization` que o próprio Claude Code grava ao rodar `/usage`, relido a cada 60 s.
 
 Sem nenhuma das duas, a conta fica `disabled` ("sem dados de uso"). Números com mais de 30 min aparecem como
@@ -678,7 +680,7 @@ O repositório é também um marketplace de plugins do Claude Code (`.claude-plu
   `statusline`. O mod escreve com `$.fs.write`, que não é atômico; por isso `StatuslineUsageReader` ignora uma
   leitura vazia ou pela metade, fica com o último registro bom daquele arquivo e o relê no ciclo seguinte;
 - **`GET /api/mod/summary`** (`modSummary` em `http/app.ts`), perguntado a cada 5 s por sessão que desenha (30 s com
-  o Qubit Office fora do ar) e pelo comando `/qubit-office`: só contagens e quem espera, montado do snapshot atual. Ficam de
+  o Qubit City fora do ar) e pelo comando `/qubit-office`: só contagens e quem espera, montado do snapshot atual. Ficam de
   fora os agentes do demo (que vivem só no snapshot, não no `Office`), quem já encerrou ou entregou e, com
   `?session=` (e `?account=`, se vier), a sessão de quem pergunta: o principal com esse `sessionId` e os subagentes
   dela (o `sessionId` deles é o da sessão que os disparou; por garantia, também quem tem um ancestral dela).
@@ -698,7 +700,7 @@ O repositório é também um marketplace de plugins do Claude Code (`.claude-plu
 - `permissions/` — responder pelo escritório (permissões e perguntas): registro dos pedidos (`registry.ts`, com a validação e as regras de decisão em `registry-parse.ts`), rotas (`http.ts`) e a busca da chamada no transcript (`transcript.ts`).
 - `messages/` — mensagens pelo escritório: fila, presença das sessões e prazos (`registry.ts`) e rotas (`http.ts`).
 - `updates/` — verificação de versão nova nas releases do GitHub (`checker.ts`).
-- `world/` — Qubit Office World: sessão em `world.json` (`settings.ts`), cliente do servidor do mundo (`client.ts`), ALTCHA (`altcha.ts`), a conta (`service.ts`), as rotas `/api/world/*` (`http.ts`) e o prédio no mundo (`uplink.ts`, com `ids.ts`, `tokens.ts`, `theme.ts` e `signals.ts`).
+- `world/` — Qubit City World: sessão em `world.json` (`settings.ts`), cliente do servidor do mundo (`client.ts`), ALTCHA (`altcha.ts`), a conta (`service.ts`), as rotas `/api/world/*` (`http.ts`) e o prédio no mundo (`uplink.ts`, com `ids.ts`, `tokens.ts`, `theme.ts` e `signals.ts`).
 
 Testes: `npx vitest run server shared` (fixtures sintéticas em `server/test/fixtures.ts`; os scripts do host —
 tap de statusline, hook de permissão (rodado como processo contra um servidor de teste), instaladores e

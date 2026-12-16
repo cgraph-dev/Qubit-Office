@@ -1,14 +1,11 @@
-# Provenance
+# Qubit City provenance
 
-This repository is **Qubit Office**, a standalone, rebranded build of the upstream
-**Habblaud** project. It is created and maintained by Tricky
-(`https://github.com/cgraph-dev`) and is being extended to use Qubit as an
-additional backend alongside Habblaud's Claude Code and Codex paths.
+[Tricky](https://github.com/cgraph-dev) maintains Qubit City in the Qubit-Office repository. The office and session infrastructure derive from **Habblaud**. Local development adds the Qubit connection, city map, autonomous outings and themed venues. The [gallery](docs/README.md) shows this repository running with simulated sessions. The repository name, plugin IDs and configuration keys retain their installation names.
 
 | | |
 |---|---|
 | Upstream | https://github.com/marmottajr/habblaud |
-| Current upstream | `3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587` (version `1.0.8`) |
+| Imported baseline | `3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587` (version `1.0.8`) |
 | Original import | `4ccce2537472fe5a8d432f06974494d2e778ff15` (version `0.11.0`) |
 | Upgrade licence | MIT, Copyright (c) 2026 Márcio Junior (`LICENSE`) |
 | Qubit Office licence | MIT, additions Copyright (c) 2026 Tricky (`LICENSE`) |

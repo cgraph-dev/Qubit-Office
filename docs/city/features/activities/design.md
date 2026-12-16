@@ -1,6 +1,8 @@
 # Activities
 
-**Status:** designed · **Updated:** 2026-12-13 · [GDD](../../GDD.md)
+**Design brief** · [Field guide](../../../README.md) · [Walkthroughs](../../GDD.md#milestones)
+
+Follow an idle agent into town. Check that work interrupts the outing and the same session appears only once. Wildlife and passersby do not represent provider activity.
 
 An idle agent can take a break and stay selectable. Ambient residents and animals are local scenery. Only actual agent IDs can open a session. Never issue a model request for play.
 

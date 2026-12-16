@@ -1,4 +1,6 @@
-# Plugins do Claude Code do Qubit Office
+# Plugins do Claude Code do Qubit City
+
+Os identificadores dos plugins mantêm o nome `qubit-office`. Para explorar o [mapa local](../docs/README.md) em demonstração, basta abrir o servidor com `?mock=1` no navegador.
 
 O repositório é também um marketplace de plugins do Claude Code: `.claude-plugin/marketplace.json` (na raiz)
 lista o marketplace `qubit-office` com três plugins, um em cada pasta daqui: o mod `qubit-office` (só observa),
@@ -23,22 +25,22 @@ instalação está no README principal.
   `npm run usage:install`: o seu statusline fica intocado. A conta é a pasta de `CLAUDE_CONFIG_DIR` (o primeiro
   item) ou `~/.claude` (`~` é o `HOME`; no Windows sem ele, o `USERPROFILE`). Valores iguais gravados há menos de
   10 s não são regravados; falha ao gravar = silêncio.
-- **"Precisa de você" embaixo do prompt:** a cada 5 s pergunta ao Qubit Office local
+- **"Precisa de você" embaixo do prompt:** a cada 5 s pergunta ao Qubit City local
   (`GET http://127.0.0.1:<QUBIT_OFFICE_PORT ou 4747>/api/mod/summary`) quem está esperando, já sem esta sessão e os
   subagentes dela, e mostra `🏢 Valentina precisa de você em loja-virtual` ou
   `🏢 2 precisam de você: Valentina (loja-virtual), Elias (app-mobile)` (até 3 nomes, depois "e mais N").
-  Ninguém esperando ou Qubit Office fora do ar: a linha some; fora do ar, as perguntas passam a ser a cada 30 s até
+  Ninguém esperando ou Qubit City fora do ar: a linha some; fora do ar, as perguntas passam a ser a cada 30 s até
   ele voltar. Só em sessões que desenham (no `claude -p` não pergunta nada).
 - **`/qubit-office`:** resumo do escritório inteiro, respondido pelo próprio mod (não chama o modelo, não gasta uso):
 
   ```
-  Qubit Office 0.3.0 em http://localhost:4747
+  Qubit City 0.3.0 em http://localhost:4747
   7 agentes · 3 trabalhando · 2 precisam de você
   ✋ Valentina (loja-virtual): aprovar uma permissão · dá para responder pelo escritório
   ✋ Elias (app-mobile): responder no terminal
   ```
 
-  Fora do ar: `O Qubit Office não respondeu em http://localhost:4747. Para subir: npm run docker:up na pasta do Qubit Office.`
+  Fora do ar: `O Qubit City não respondeu em http://localhost:4747. Para subir: npm run docker:up na pasta do Qubit City.`
 
 Idioma dos avisos e do `/qubit-office`: `QUBIT_OFFICE_LANG` no ambiente do Claude Code (`en`, `es`, `fr` ou `pt-BR`;
 sem configuração, português). O motivo da espera vem do servidor e segue o idioma dele.
@@ -58,20 +60,20 @@ carregar o módulo; nada fora desta lista é chamado):
 
 Em palavras: só observa (nenhum hook decide nada: não aprova ferramentas, não muda prompts, não lê mensagens),
 grava um único arquivo (o de uso), fala só com `127.0.0.1` e lê seis variáveis de ambiente. `$.clock.after` é o
-prazo de 2 s de cada pergunta ao Qubit Office (`$.http.fetch` não aceita AbortSignal).
+prazo de 2 s de cada pergunta ao Qubit City (`$.http.fetch` não aceita AbortSignal).
 
 ## `qubit-office-permissoes` — responder permissões pelo escritório
 
 Um hook `PermissionRequest` comum (sem mod), em `qubit-office-permissoes/hooks/hooks.json`:
 
 ```json
-{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"", "timeout": 86430, "statusMessage": "Aguardando resposta no Qubit Office" }] }
+{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"", "timeout": 86430, "statusMessage": "Aguardando resposta no Qubit City" }] }
 ```
 
 O script `hooks/permission-hook.mjs` é o mesmo que o `npm run hooks:install` instala (fonte única; Node puro, só
-`node:*`, porque o Claude Code copia apenas a pasta do plugin para o cache). Ele manda o pedido ao Qubit Office local
+`node:*`, porque o Claude Code copia apenas a pasta do plugin para o cache). Ele manda o pedido ao Qubit City local
 e espera a resposta por até 5 min; o diálogo continua no terminal e vale o que você responder primeiro. Sem o
-Qubit Office no ar ou sem nenhuma página aberta, sai na hora. Porta: `QUBIT_OFFICE_PORT` (padrão 4747); espera:
+Qubit City no ar ou sem nenhuma página aberta, sai na hora. Porta: `QUBIT_OFFICE_PORT` (padrão 4747); espera:
 `QUBIT_OFFICE_PERMISSION_TIMEOUT` (padrão 300 s, até 86400 s = 24 h; o tempo limite do hook no plugin é 86430 s). Para aprovar
 pelo celular longe do computador, ponha `"env": { "QUBIT_OFFICE_PERMISSION_TIMEOUT": "86400" }` no `settings.json` da
 conta: vale para as sessões abertas depois. Subagentes em segundo plano só mostram o diálogo quando o hook termina,
@@ -102,8 +104,8 @@ esquema do `hooks.json`).
   conhece é rejeitado e vira falha, com o motivo.
 - **Lista de comandos:** para o menu de comandos da caixa de mensagem, o plugin lê os comandos de barra que a sessão
   tem (`$.command.list()`: os do Claude Code, os de plugins, os seus e os de servidores MCP) e manda nome, descrição e
-  origem de cada um ao Qubit Office, em `commands`, no corpo da pergunta pela caixa de entrada. A lista é relida a cada
-  minuto e só vai quando mudou ou quando o Qubit Office a pede (`needCommands` na resposta). O Qubit Office a guarda em
+  origem de cada um ao Qubit City, em `commands`, no corpo da pergunta pela caixa de entrada. A lista é relida a cada
+  minuto e só vai quando mudou ou quando o Qubit City a pede (`needCommands` na resposta). O Qubit City a guarda em
   memória enquanto a sessão está presente e a entrega à página em `GET /api/messages/commands/:agentId`.
 - **Confirmação:** um `POST /api/mod/inbox/ack` com o resultado de cada uma (`{session, results: [{id, ok, error?}]}`).
   A espera por mensagem é de no máximo 2 s: passou disso, a sessão está ocupada, a mensagem está na fila dela e
@@ -131,11 +133,11 @@ Em palavras: um hook só (`session.start`, que liga o relógio das rodadas); as 
 `$.prompt.submit` das mensagens e o `$.command.run` das que são comandos de barra; da sessão, lê só a lista de
 comandos de barra (`$.command.list`), para o menu da caixa de mensagem; não lê a conversa, não grava
 arquivo nenhum, fala só com `127.0.0.1` e lê quatro variáveis de ambiente (a conta sai do `CLAUDE_CONFIG_DIR`, como
-no mod). `$.clock.after` é o prazo de 2 s de cada pedido ao Qubit Office e de cada `$.prompt.submit` ou `$.command.run`.
+no mod). `$.clock.after` é o prazo de 2 s de cada pedido ao Qubit City e de cada `$.prompt.submit` ou `$.command.run`.
 
-Porta: `QUBIT_OFFICE_PORT` (padrão 4747). Precisa do Claude Code 2.1.287+ e de um Qubit Office com as mensagens ligadas: a
+Porta: `QUBIT_OFFICE_PORT` (padrão 4747). Precisa do Claude Code 2.1.287+ e de um Qubit City com as mensagens ligadas: a
 mesma trava do terminal e das permissões (porta presa ao `127.0.0.1` e cabeçalho Host local) e `QUBIT_OFFICE_MENSAGENS`
-não desligado (`0`, `false`, `off` ou `no` desligam). Qualquer processo desta máquina que fale com o Qubit Office
+não desligado (`0`, `false`, `off` ou `no` desligam). Qualquer processo desta máquina que fale com o Qubit City
 consegue mandar uma mensagem às sessões com o plugin: por isso a trava local.
 
 ## Desenvolver

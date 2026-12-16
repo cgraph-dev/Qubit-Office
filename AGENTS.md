@@ -1,8 +1,6 @@
-# Qubit Office — para agentes de IA / for AI agents
+# Qubit City — para agentes de IA / for AI agents
 
-O Qubit Office é um escritório virtual em pixel art que mostra, em tempo real, o que os agentes do Claude Code e do Codex
-estão fazendo: servidor Node sem dependências de runtime (`server/`), página no navegador (`client/`) e código comum
-(`shared/`). Todo texto visível passa por `tr('texto em PT')`, com as traduções em `shared/locales/` (`npm run
+Comece pelo [guia da cidade](docs/README.md) e pelos [percursos de validação](docs/city/GDD.md#milestones). O mapa e o escritório compartilham agentes e sessões. O servidor Node fica em `server/`, a interface em `client/` e o código comum em `shared/`. Todo texto visível passa por `tr('texto em PT')`, com as traduções em `shared/locales/` (`npm run
 i18n:check`), e toda mudança visível entra em "Não lançado" no `CHANGELOG.md`. O resto está no `CONTRIBUTING.md`.
 
 ## AVISO — Qubit Office World: dados verdadeiros

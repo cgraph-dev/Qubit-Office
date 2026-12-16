@@ -1,6 +1,8 @@
 # Interiors
 
-**Status:** designed · **Updated:** 2026-12-13 · [GDD](../../GDD.md)
+**Design brief** · [Field guide](../../../README.md) · [Walkthroughs](../../GDD.md#milestones)
+
+Enter through the map and return to the street. Compare the rooms with HQ. The cave should read as a cavern and the park as a garden with a music pavilion. Check the room occupants when a session resumes.
 
 Selecting a façade routes the visitor to its entrance and opens its paired interior. Each entry remembers its street position. A breadcrumb, Back and Escape return through the previous room and then the original door.
 

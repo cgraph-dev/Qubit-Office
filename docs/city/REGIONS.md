@@ -1,5 +1,7 @@
 # Qubit City • four regions, one city
 
+See the [ridge and farm captures](../README.md) for the alpine cable route and the orchard. In motion, look for the herd on the snow and movement between the trees.
+
 Keep the current map. Change what people see on the walk, with the same camera pitch, sprite scale, entrances, routes, activities and interiors. Keep HQ and the central square recognizable as the shared downtown.
 
 | Region | First street to try | Architecture and life |

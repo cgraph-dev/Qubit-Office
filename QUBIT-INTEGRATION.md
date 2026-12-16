@@ -1,19 +1,8 @@
-# Qubit Office — integration guide
+# Connect Qubit to Qubit City
 
-Qubit Office includes Habblaud 1.0.8 and adds Qubit alongside Claude Code, Codex,
-Grok Build, OpenCode and the external event source. See [provenance](PROVENANCE.md)
-for the upstream commit and local changes.
+Qubit City runs the office and the surrounding streets in one standalone app. Start the server on port 4747 and open the [field guide](docs/README.md) to explore the map. Claude Code and Codex can supply sessions even if Qubit is absent.
 
-## What this app is
-
-A standalone pixel-art office for agents. It runs as its own app on its own port
-(default 4747) and keeps Habblaud's behaviour: it reads Claude Code sessions and Codex
-events, and exposes the same UI and server features.
-
-Connecting Qubit adds it as another source alongside the other enabled sources.
-
-The Qubit dashboard becomes a **launcher** for this app, not an iframe host: the sidebar
-link checks `GET /health` and opens the configured `office.url` in a new tab.
+The Qubit dashboard checks `GET /health` and opens `office.url` in a new tab. A successful health check means the City server answered. To see your Qubit agents, connect a local profile below and check the sidebar for a session.
 
 ## Run and configuration
 
@@ -28,10 +17,10 @@ For source status and available Office features, use `GET /api/health`.
 The upstream `HABBLAUD_*` variables were renamed to `QUBIT_OFFICE_*` as part of the
 rebrand. The app is a new standalone product, so there is no compatibility alias layer.
 
-## Confirmed decisions
+## Deployment and lineage
 
 1. Repo: `cgraph-dev/Qubit-Office`, public.
-2. Current upstream: Habblaud 1.0.8 at `3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587`.
+2. Imported baseline: Habblaud 1.0.8 at `3c59c8d437f9d743bd3b6ebfe2e8253cbaedb587`.
    Local themes and animation work can be developed separately.
 3. Service: systemd user unit (`qubit-office.service`) by default; Docker optional;
    default port 4747.
@@ -63,7 +52,7 @@ standalone when a local Qubit dashboard is also running, start Office with
 | Codex | Reads `CODEX_HOME` and `~/.codex*` accounts with session data. | `npm run codex:install`, then approve the hooks in Codex with `/hooks` for live activity and approvals. Docker messaging uses the host bridge. |
 | Qubit | Discovers Qubit’s private socket when both apps run locally under the same user. | Set `QUBIT_OFFICE_QUBIT_PROFILE` to choose a profile or use the manual connection. |
 
-See the [README](README.md) for provider-specific options and terminal setup.
+See the [operations manual](docs/manual/en.md) for provider-specific options and terminal setup.
 
 ## Connect a local Qubit profile
 

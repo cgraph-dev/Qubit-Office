@@ -1,6 +1,8 @@
 # Como contribuir
 
-Obrigado por querer contribuir com o Qubit Office! Relatos de bugs, ideias e melhorias são bem-vindos.
+Para mostrar uma mudança visual, use o [guia da cidade](docs/README.md) e capture sessões simuladas com `node scripts/city-gallery.mjs`. Uma imagem mostra o desenho. Para marcar um [percurso de validação](docs/city/GDD.md#milestones), registre também as ações e os resultados observados.
+
+Obrigado por querer contribuir com o Qubit City! Relatos de bugs, ideias e melhorias são bem-vindos.
 
 ## Antes de começar
 

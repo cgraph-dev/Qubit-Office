@@ -1,5 +1,7 @@
 # Qubit City • implementation checklist
 
+This ledger counts individual requirements. The [eight design walkthroughs](GDD.md#milestones) track combined behavior separately. See the [field guide](../README.md) for current screenshots.
+
 See [implementation by dependency](IMPLEMENTATION.md) for grouped source locations and remaining work. Run `node scripts/check-city-plan.cjs` to reconcile numbered requirements.
 
 ## Movement and effect checks

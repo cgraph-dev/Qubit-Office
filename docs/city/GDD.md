@@ -1,10 +1,12 @@
 # Qubit City • World design
 
-**Version:** 0.7 · **Updated:** 2026-12-13 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
+**Version:** 0.8 · **Updated:** 2026-12-16 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log)
 
 [Implementation checklist](CHECKLIST.md) · [Block audit and art standard](BLOCK.md) · [Business rooms](BUSINESS.md)
 
-**Current boundary.** Use the HQ block as the reference for each city upgrade. The street, office floor, office management interface and previous harbor are distinct views. The 41 destinations and 72 activities belong to the harbor. Their counts measure earlier work only.
+[Field guide](../README.md) · [Current overview](../screenshots/city/overview.png)
+
+The office, streets and venue rooms are views of a local simulation. Online World and provider actions have separate permissions. Earlier block studies are design history. Use the field guide for current controls.
 
 ## Summary
 
@@ -12,9 +14,7 @@ Leave a real project desk, see who is out in town, enter a building and return t
 
 ## City, room and desk navigation
 
-Open Map for the full city. Select a site directly or via Destinations. Choose HQ street for the detailed block. Click the building to route through its doorway. Select a meeting chair, bookcase or coffee counter to approach it. Escape or Back to city routes through the paired exit. Click a session or its assigned desk to select the real agent. Return to office opens the management workspace immediately. Use Full map to return to the city, project skyline, business rooms and activities. That switch changes between implementations, outside the game travel system.
-
-Overview, District, Street level and Follow share one character position and one scene. Overview is optional. The follow target is currently the local visitor. A named-agent camera is pending. Keep the application shell reachable from the street. Entered rooms use the full viewport. Preserve existing agent and delivery deep links.
+Choose **Map** from the header. The camera controls sit beside Overview. Search under **Settings → Map settings**, then click a venue to enter. Use Back to city or Escape to return. The office tower takes you back to your projects. Follow tracks eligible idle colleagues. Keep the same agent identity across these transitions.
 
 ### Implementation references
 
@@ -25,7 +25,7 @@ Overview, District, Street level and Follow share one character position and one
 
 ## Harbor City expansion
 
-The latest coastal reference defines a continuous, dense city. Follow the [current sequence](CHECKLIST.md#current-build-order--december-13) and [venue briefs](CHECKLIST.md#k--venue-art-and-interaction-briefs). Build scenery in code with the Office procedural façade, prop, sprite and path systems. Cache static drawing per district and render moving vehicles, agents, stage action and effects separately. Close views must reveal detail. The full view must keep agents visible. Use the same coordinates for a doorway, its hit area and its walking endpoint.
+The latest coastal reference defines a continuous, dense city. Follow the [current sequence](IMPLEMENTATION.md) and [venue briefs](CHECKLIST.md#k--venue-art-and-interaction-briefs). Build scenery in code with the Office procedural façade, prop, sprite and path systems. Cache static drawing per district and render moving vehicles, agents, stage action and effects separately. Close views must reveal detail. The full view must keep agents visible. Use the same coordinates for a doorway, its hit area and its walking endpoint.
 
 From the full map, choose HQ street to start on the pavement outside HQ. Follow a named idle agent past the plaza, enter the tower, return to that same intersection and board a train for the mines. Travel must never interrupt a provider session. Preserve distinct roles for industrial backstreets, the red-light entertainment district, financial offices, residential blocks and public institutions. The original Office is the tower interior. Every other building gets a bespoke public floor and useful work surfaces. Tie room controls to [the business roadmap](BUSINESS.md) and preserve the operator’s ability to review or stop work outside game mode.
 
@@ -52,7 +52,20 @@ Find a person or landmark → follow a path or move only the camera → explore 
 
 ## Milestones
 
-Each box requires behavior in the installed app. A preview or design alone leaves the box open.
+These are eight end-to-end walkthroughs. A checked implementation item establishes a smaller piece of the experience. It does not automatically pass a walkthrough. Record the build, device, steps, expected result and observed result before marking a milestone. A missing result means the scenario is still open.
+
+| Walkthrough | Why it matters | What would fail it |
+| --- | --- | --- |
+| 1 · Local navigation | People can use the city without a World account. | Opening the map loses the selected desk or traps a touch user. |
+| 2 · Interrupt a break | A new task has priority over a social visit. | A second agent appears at HQ while the first stays at the café. |
+| 3 · Streets and transit | People and vehicles follow shared rules. | A bus misses its stop or cuts through a crossing. |
+| 4 · Buildings | Every entrance has a usable return route. | A room or doorway leaves an agent stranded. |
+| 5 · Nature routes | Every outdoor area has a connected, accessible approach. | Stairs are the only route or a path crosses open water. |
+| 6 · Fantasy locations | Solo and group encounters survive changes of state. | Reloading duplicates a reward or loses a partner. |
+| 7 · Weather and light | Conditions change the scene while routes stay readable. | Night hides a doorway or a rain shelter blocks the path. |
+| 8 · Long sessions | Busy maps stay responsive and isolated from real operations. | Repeated visits leak render loops, change sessions or send data unexpectedly. |
+
+### Acceptance checklist
 
 - [ ] Local entry, map, keyboard and touch navigation, return to the selected desk. Verify offline with no World connection.
 - [ ] Downtown loop. Walk from HQ over a crossing to the café, collect a cup and sit with a friend. Test work interruption at every stage.
@@ -74,6 +87,8 @@ Each box requires behavior in the installed app. A preview or design alone leave
 | D-005 | 2026-12-13 | Code-only world components and explicit footprints | Raster scene and landmark imports | Reuse existing Office drawing and depth rules | Art, navigation, interaction |
 
 ## Change log
+
+**0.8 (2026-12-16)** Documented the shared settings, camera controls and acceptance criteria for all eight walkthroughs.
 
 **0.7 (2026-12-13)** Restore full-map entry, separate traffic from road geometry, add wind and continuous harbor water, and extend break rooms. See the [full city review](STREETS.md).
 

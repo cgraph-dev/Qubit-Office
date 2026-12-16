@@ -1,5 +1,7 @@
 # Qubit City · Office block production test
 
+Early block study from December 13. Compare it with the [current city and office](../README.md).
+
 December 13, 2026. The full map is the entry point. Use this block as the citywide design reference.
 
 ## Audit before construction
