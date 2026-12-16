@@ -140,7 +140,25 @@ export function headlands() {
     c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
     c.fillRect(x, y - 2, 1.1, 1.1);
   }
-  // The park continues across the avenue. Raised borders sit in the gaps
+  // Mark the ridge midway with a marquee and a scalloped festoon over the gate.
+  c.save();
+  for (const x of [315,351]) {
+    c.fillStyle='#452843';
+    c.fillRect(x,-66,4,22);
+    c.fillStyle='#ffd381';
+    c.fillRect(x+1,-66,1,21);
+    c.fillRect(x-1,-69,6,4);
+  }
+  c.fillStyle='#40223e';
+  c.fillRect(313,-65,44,12);
+  c.fillStyle='#a92f5f';
+  c.fillRect(314,-64,42,10);
+  c.fillStyle='#fff0ad';
+  c.textAlign='center';
+  c.font='bold 8px monospace';
+  c.fillText('★ FAIR ★',335,-56);
+  c.restore();
+  // Raised borders sit in the gaps
   // between the walking loop and the seats, leaving their fronts open.
   const borders = [
     [216, -35, 28], [309, -44, 24],

@@ -326,13 +326,13 @@ export function cityMap(
       const ride = document.createElement('button');
       ride.type = 'button';
       ride.tabIndex = -1;
-      ride.dataset.ride = 'park';
-      ride.setAttribute('aria-label', tr('Parque'));
+      ride.dataset.ride = 'fair';
+      ride.setAttribute('aria-label', tr('Parque de diversões'));
       Object.assign(ride.style, {
         left: x * 200 / width + '%', top: y * 200 / height + '%',
         width: w * 200 / width + '%', height: h * 200 / height + '%',
       });
-      ride.onclick = () => enter('park', tr('Parque'));
+      ride.onclick = () => enter('fair', tr('Parque de diversões'));
       world.append(ride);
     }
     // Each address opens its own district. Avoid repeating district labels and

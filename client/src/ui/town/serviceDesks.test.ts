@@ -8,8 +8,8 @@ import { assign, localRooms, restore, session, type Rooms } from './desks';
 import { venueSnapshot } from './venueSnapshot';
 
 it('covers every city stop outside HQ and keeps service work in buildings', () => {
-  expect(Object.keys(services).sort()).toEqual(Object.keys(lots).filter(k=>k !== 'tower').sort());
-  expect(new Set(Object.values(services).map(s=>s.label())).size).toBe(48);
+  expect(Object.keys(services).sort()).toEqual([...Object.keys(lots), 'fair'].filter(k=>k !== 'tower').sort());
+  expect(new Set(Object.values(services).map(s=>s.label())).size).toBe(49);
   for (const [site, service] of Object.entries(services)) {
     expect(hasWorkrooms(service.host)).toBe(true);
     expect(site === service.host).toBe(hasWorkrooms(site));
@@ -37,5 +37,5 @@ it('keeps one reservation across departments while preserving separate workbooks
     expect(venueSnapshot(snapshot,host,host,[],rooms).agents).toHaveLength(0);
     expect(agent.roomId).toBe('original');
   }
-  expect(new Set([...rooms.values()].map(r=>r.notes[2]).filter(Boolean)).size).toBe(48);
+  expect(new Set([...rooms.values()].map(r=>r.notes[2]).filter(Boolean)).size).toBe(49);
 });

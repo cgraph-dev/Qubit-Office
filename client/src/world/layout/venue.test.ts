@@ -12,11 +12,11 @@ import { exhibits, venueStyle } from './venue';
 
 it('covers every destination with a distinct installation pair', () => {
   expect(Object.keys(exhibits).sort()).toEqual(Object.keys(services).sort());
-  expect(new Set(Object.values(exhibits).map((v) => v.slice(1).join('/'))).size).toBe(48);
+  expect(new Set(Object.values(exhibits).map((v) => v.slice(1).join('/'))).size).toBe(49);
 });
 
 it('assigns a different set of four wings to every destination', () => {
-  expect(new Set(Object.values(plans).map((p) => p.join('/'))).size).toBe(48);
+  expect(new Set(Object.values(plans).map((p) => p.join('/'))).size).toBe(49);
 });
 
 it.each(Object.keys(exhibits))(

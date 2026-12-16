@@ -9,6 +9,7 @@ const terrain = {
   marina: 'pier',
   island: 'pier',
   port: 'pier',
+  fair: 'grass',
   park: 'grass',
   farm: 'grass',
   zoo: 'grass',

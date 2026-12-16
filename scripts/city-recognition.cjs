@@ -7,7 +7,7 @@ const names = JSON.parse(fs.readFileSync(path.join(dir, 'names.json'), 'utf8'));
 const cards = Object.entries(names).filter(([id]) => id !== 'tower').map(([id,name]) => [
   name, fs.readFileSync(path.join(dir, id+'.png')).toString('base64'),
 ]);
-if (cards.length !== 48) throw Error('Expected all 48 venue interiors');
+if (cards.length !== 49) throw Error('Expected all 49 venue interiors');
 console.log(`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qubit City · Venue review</title>

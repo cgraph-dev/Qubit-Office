@@ -33,6 +33,7 @@ export const exhibits = {
   zoo: ['grove', 'fish', 'trees'],
   garden: ['grove', 'flowers', 'beds'],
   farm: ['grove', 'beds', 'produce'],
+  fair: ['grove', 'games', 'drinks'],
   park: ['grove', 'trees', 'flowers'],
   forest: ['grove', 'trees', 'camp'],
   trailers: ['inn', 'camp', 'drinks'],

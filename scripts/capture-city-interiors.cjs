@@ -52,7 +52,7 @@ window.capture=(place)=>{
     const page = await browser.newPage();
     await page.evaluate(code);
     const ids = await page.evaluate(() => window.ids);
-    assert.equal(ids.length, 48);
+    assert.equal(ids.length, 49);
     assert.deepEqual(
       ids.slice().sort(),
       Object.keys(names)
@@ -79,7 +79,7 @@ window.capture=(place)=>{
       path.join(out, 'index.html'),
       `<!doctype html><meta charset="utf-8"><title>Qubit City · Interiors</title>
 <style>body{background:#111528;color:#ffdd88;font:16px system-ui} img{display:block;margin-bottom:8px}h2{position:sticky;top:0;background:#111528;padding:8px}</style>
-<h1>Qubit City · 48 interiors at native scale</h1>
+<h1>Qubit City · 49 interiors at native scale</h1>
 ` +
         ids
           .map(

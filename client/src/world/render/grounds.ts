@@ -1,3 +1,4 @@
+import { fairground } from '../../ui/town/greenway';
 import { cavern, cavernFloor } from './cavern';
 import { animals } from './habitats';
 import { exhibits } from '../layout/venue';
@@ -213,6 +214,15 @@ export function paintFeature(c: C, id: Place) {
   const [family, left, right] = exhibits[id];
   function prop(item: typeof left | typeof right, x: number, y: number) {
     c.drawImage(exhibitSprite(item).base.canvas, x, y);
+  }
+  if (id === 'fair') {
+    box(0, 0, 192, 80, '#467860');
+    for (let x = 1; x < 190; x += 8) {
+      r(x, 58, 8, 21, (x-1)%16 ? '#c57856' : '#dc9868');
+      r(x, 2, 6, 3, (x-1)%16 ? cream : '#ee526b');
+    }
+    for (const x of [30,76,141,174]) oval(x,52,16,6,'#264e49');
+    return;
   }
   if (id === 'court' || id === 'football' || id === 'pingpong') {
     const pitch = id === 'football',
@@ -484,6 +494,17 @@ export function paintFeature(c: C, id: Place) {
 // never by an absent visitor or an agent still on the way onto the field.
 export function animateFeature(c: C, id: Place, t: number, visitor: number | null) {
   const { r, oval } = brush(c);
+  if (id === 'fair') {
+    c.save();
+    c.beginPath();
+    c.rect(0,0,192,80);
+    c.clip();
+    c.scale(.69,.69);
+    c.translate(-169,127);
+    fairground(c,t);
+    c.restore();
+    return;
+  }
   const wave = Math.sin(t * 3);
   if (id === 'zoo') {
     for (let i = 0; i < 2; i++) {

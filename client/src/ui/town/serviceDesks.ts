@@ -41,6 +41,7 @@ export const services: Record<string, { host: string; label: () => string }> = {
   homes: { host: 'hall', label: () => tr('Gestão residencial') },
   island: { host: 'hotel', label: () => tr('Concierge da ilha') },
   marina: { host: 'port', label: () => tr('Capitania da marina') },
+  fair: { host: 'arcade', label: () => tr('Parque de diversões') },
   park: { host: 'trailers', label: () => tr('Recreação do parque') },
   pingpong: { host: 'cafe', label: () => tr('Liga de tênis de mesa') },
   pool: { host: 'hospital', label: () => tr('Segurança aquática') },

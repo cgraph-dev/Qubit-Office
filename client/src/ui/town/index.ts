@@ -503,13 +503,14 @@ function openHarbor(ctx: UiContext) {
       'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade',
     ],
     [tr('Distrito cívico'), 'hall hotel hospital police school football suburb'],
-    [tr('Parque oeste'), 'forest park zoo pool court station theatre'],
+    [tr('Parque oeste'), 'forest park fair zoo pool court station theatre'],
     [tr('Serra e vale'), 'cave homes castle dungeon cemetery garden farm'],
     [tr('Orla sul'), 'port marina beach prison fire depot'],
     [tr('Bairros do aeroporto'), 'airport trailers base borough'],
     [tr('Avenida neon e ilhas'), 'cinema studio alley cabaret redstreet vice island'],
   ];
   const remaining = new Map(buttons.map((b) => [b.dataset.place!, b.textContent!]));
+  remaining.set('fair', tr('Parque de diversões'));
   for (const [name, ids] of districts) {
     const group = document.createElement('optgroup');
     group.label = name;
@@ -524,6 +525,7 @@ function openHarbor(ctx: UiContext) {
   }
   for (const [id, label] of remaining) destinations.add(new Option(label, id));
   destinations.onchange = () => {
+    if (destinations.value === 'fair') visit('fair', tr('Parque de diversões'));
     const site = buttons.find((b) => b.dataset.place === destinations.value);
     destinations.value = '';
     site?.click();
@@ -586,7 +588,7 @@ function openHarbor(ctx: UiContext) {
     roster.show(view === 'activity' || view === 'native');
     insight.hidden = true;
     insight.style.visibility = '';
-    explore.hidden = view !== 'native' && view !== 'office';
+    explore.hidden = venue === 'fair' || (view !== 'native' && view !== 'office');
     dialog.classList.toggle('overview', view === 'map');
     dialog.classList.toggle('native-view', view === 'native');
     map.hidden = instruction.hidden = view !== 'map';

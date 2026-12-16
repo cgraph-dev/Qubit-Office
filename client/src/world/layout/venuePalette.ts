@@ -14,6 +14,7 @@ type Motif =
   | 'sport'
   | 'carpet';
 export const paths: Record<Place, [Motif, string, string]> = {
+  fair: ['leaf', '#c37256', '#914057'],
   park: ['leaf', '#af9158', '#417b45'],
   forest: ['leaf', '#927450', '#264d48'],
   garden: ['leaf', '#bc9063', '#914776'],
