@@ -35,7 +35,7 @@ import { session, type Rooms } from './desks';
 import type { AgentInfo } from '../../../../shared/types';
 import { connected, ledger, scopedSessions } from './signals';
 import { signalLabel } from './mission';
-import { nearbyTarget, ribbonWhip, swingPoint, tears, facadeFlash } from './gesture';
+import { reaction, nearbyTarget, ribbonWhip, swingPoint, tears, facadeFlash } from './gesture';
 import { stops } from './scene';
 import { programme, stayLength, venueSequence } from './venueLife';
 import { nextAddress, beachAt, volleyDuration } from './idle';
@@ -990,7 +990,7 @@ export function cityMap(
   // Hit-test only sprites drawn on the last visible frame. A session at its
   // desk, in a vehicle or recalled for work is never an interaction target.
   let replyIndex=0;
-  let gesture: { id?: string; start: number; point:{x:number;y:number}; facade:boolean; reply:string } | undefined;
+  let gesture: { id?: string; start: number; point:{x:number;y:number}; facade:boolean; call:string; reply:string } | undefined;
   const visible = new Map<string, {x: number; y: number}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
@@ -1002,11 +1002,11 @@ export function cityMap(
     e.stopPropagation();
     const start=performance.now();
     if (gesture && start-gesture.start<560) return;
-    const replies=[tr('Ai! Fala comigo!'),tr('Ei! Sem isso!'),tr('Poxa, doeu!'),tr('Eu ouvi, tá?')];
+    const response = reaction(id ? ctx.agent(id) : undefined,replyIndex++);
     const point=swingPoint(origin,click,pitch);
     const facade=!id && !!(e.target as Element).closest('[data-place]') &&
       Math.hypot(point.x-click.x,(point.y-click.y)*pitch-16)<1;
-    gesture = { id, start, point,facade,reply:replies[replyIndex++%replies.length] };
+    gesture = { id, start, point,facade,...response };
     dirty=true;
     map.dataset.gesture = 'whip';
     ctx.citySound?.('snap');
@@ -2058,6 +2058,7 @@ export function cityMap(
       if (!step) { pin.hidden = true; continue; }
       const px = Math.round(x + step.x), py = Math.round(y + step.y);
       if (!positionPin(pin, px, py)) continue;
+      visible.set(person.id,{x:px,y:py});
       hosts.push({ depth: Math.max(y, py), paint: () => {
         const sprite = characterSprite({
           appearance: appearanceFromSeed(person.seed, { look: person.look }), dir: step.dir,
@@ -2589,7 +2590,7 @@ export function cityMap(
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx);
     const skyMode=currentWeather();
     weather(c, streetTheme==='christmas' && skyMode==='clear' ? 'snow' : skyMode, clock, quiet.checked, lowFx);
-    for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
+    for (const [id,feet] of activeFeet) if (idle.has(id) || id.startsWith('resident/')) visible.set(id, feet);
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;
       const age = (now - gesture.start) / 1000;
@@ -2601,7 +2602,8 @@ export function cityMap(
         if(gesture.facade && !quiet.checked)facadeFlash(c,target,pitch,age);
         if(gesture.id && age>.18){
           if(!quiet.checked)tears(c,target,pitch,age);
-          caption(gesture.reply,target.x,target.y-14,true,Math.min(1,(2.2-age)*4));
+          if (gesture.call && age < 1.15) caption(gesture.call,origin.x,origin.y-15,true);
+          if (!gesture.call || age > .85) caption(gesture.reply,target.x,target.y-14,true,Math.min(1,(2.2-age)*4));
         }
       }
     }

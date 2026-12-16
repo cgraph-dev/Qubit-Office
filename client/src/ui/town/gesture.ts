@@ -1,3 +1,14 @@
+import { pixelClip } from './pixel';
+import { tr } from '../../../../shared/i18n';
+import type { AgentInfo } from '../../../../shared/types';
+
+export function reaction(info: Pick<AgentInfo,'status'|'recent'>|undefined, turn:number) {
+  const working = info?.status === 'working' || info?.status === 'shell';
+  const finished = info?.status === 'done' || (info?.status === 'idle' && info.recent.some(e=>e.kind === 'done'));
+  const replies = [tr('Ai! Fala comigo!'),tr('Ei! Sem isso!'),tr('Poxa, doeu!'),tr('Eu ouvi, tá?'),tr('Desculpa, preciso respirar.')];
+  return {call:working || finished ? tr('Mais rápido!') : '', reply:finished ? tr('Já terminei. Dá licença!') : replies[turn%replies.length]};
+}
+
 type Feet = { x: number; y: number };
 export function nearbyTarget(
   origin: Feet,
@@ -44,18 +55,20 @@ export function ribbonWhip(
   const x = to.x - from.x,
     y = (to.y - from.y) * pitch - 16;
   const dir = x < 0 ? -1 : 1;
-  const f = Math.min(1, age / 0.23);
-  const end = quiet ? 1 : Math.sin(f * Math.PI * 0.5);
+  const f = Math.min(1, Math.max(0,(age - .055) / .125));
+  const retract = Math.max(0, (age-.22)/.14);
+  const end = quiet ? 1 : Math.sin(f * Math.PI * 0.5) * (1-retract*retract);
+  const bend = 1-f+retract;
   c.globalAlpha = quiet ? 1 : Math.min(1, (0.54 - age) * 5);
   if (!quiet && age < 0.36) {
     c.lineJoin = c.lineCap = 'round';
     c.beginPath();
     c.moveTo(dir * 7, -19);
     c.bezierCurveTo(
-      -dir * 15,
-      -48,
+      dir * (x*dir*.32 - 18*bend),
+      -19+(y+19)*.32-32*bend,
       dir * (8 + Math.abs(x) * 0.68),
-      y - 38 * (1 - f),
+      y - 34 * bend,
       x * end,
       y * end - 21 * (1 - end),
     );
@@ -71,6 +84,15 @@ export function ribbonWhip(
   }
   if (age > 0.18 || quiet) {
     c.translate(x, y);
+    if (!quiet) {
+      const t = age-.18;
+      pixelClip(c,'strike',0,0,t,.68);
+      for (let i=0;i<13;i++) {
+        const a = i*2.4, speed = 34+13*(i%5);
+        c.fillStyle=['#ffd05b','#fff5dc','#f75a93'][i%3];
+        c.fillRect(Math.cos(a)*speed*t,Math.sin(a)*speed*t+105*t*t-18*t,2,2);
+      }
+    }
     const k = quiet ? 1 : 1 - (age - 0.18) / 0.36;
     for (let i = 0; i < 7; i++) {
       c.rotate((Math.PI * 2) / 7);

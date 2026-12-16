@@ -1,3 +1,5 @@
+import { reaction, ribbonWhip, tears } from '../ui/town/gesture';
+import { reducedMotion } from './render/github-fx';
 // Mundo do escritório: liga a simulação (sim/), o desenho (render/), a câmera e a entrada,
 // e implementa o contrato WorldApi consumido pela UI.
 import * as artModule from '../art';
@@ -85,6 +87,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const roomMenuCbs = new Set<(roomId: string, at: { x: number; y: number }) => void>();
   let cues = new SoundCues(sim, camera);
   let selection: Selection = null;
+  let snap: {id:string; start:number; reply:string; answered:boolean} | undefined;
+  let snapTurn = 0;
   let hover: string | null = null;
   let mouse: { x: number; y: number } | null = null;
   let raf = 0;
@@ -401,6 +405,28 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           view.imageSmoothingEnabled = false;
           view.drawImage(scene, 0, 0, canvas.width, canvas.height);
         }
+        if (snap) {
+          const actor = sim.visitor;
+          const other = sim.chars.get(snap.id);
+          const age = (performance.now()-snap.start)/1000;
+          if (!actor || !other || playback || age >= 2 || !renderer.heads.get(snap.id)?.visible ||
+              Math.hypot(actor.x-other.x,actor.y-other.y)>48) snap = undefined;
+          else {
+            const pos = camera.worldToScreen(actor.x,actor.y);
+            const z = camera.zoom;
+            view.save();
+            view.setTransform(z*viewDpr,0,0,z*viewDpr,pos.x*viewDpr,pos.y*viewDpr);
+            const target = {x:other.x-actor.x,y:other.y-actor.y};
+            const quiet = reducedMotion();
+            ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
+            if (!quiet && age>.18) tears(view,target,1,age);
+            view.restore();
+            if (!snap.answered && age>.4) {
+              other.showBubble('💬',snap.reply,1900,sim.now);
+              snap.answered = true;
+            }
+          }
+        }
         overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover }, viewDpr);
       }
       renderer.pruneHeads();
@@ -438,11 +464,28 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
 
   // Botão direito numa sala (ou num agente dentro dela): a UI oferece renomear a sala.
   const onContextMenu = (e: MouseEvent) => {
-    if (!roomMenuCbs.size) return;
+    if (!roomMenuCbs.size && !sim.visitor) return;
     const r = canvas.getBoundingClientRect();
     const sx = e.clientX - r.left;
     const sy = e.clientY - r.top;
     const hit = pick(sx, sy);
+    // Shift always leaves the existing room menu accessible.
+    if (!playback && !e.shiftKey && sim.visitor && hit?.type === 'agent' && hit.id !== VISITOR_ID) {
+      const other = sim.chars.get(hit.id);
+      if (other && !other.leaving && renderer.heads.get(hit.id)?.visible &&
+          Math.hypot(sim.visitor.x-other.x,sim.visitor.y-other.y)<=48) {
+        e.preventDefault();
+        const start = performance.now();
+        if (snap && start-snap.start<650) return;
+        const {call,reply} = reaction(other.info,snapTurn++);
+        if (call) sim.visitor.showBubble('💬',call,1400,sim.now);
+        snap = {id:hit.id,start,reply,answered:false};
+        lastInputAt = start;
+        soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
+        return;
+      }
+    }
+    if (!roomMenuCbs.size) return;
     const w = camera.screenToWorld(sx, sy);
     const roomId =
       hit?.type === 'room'
