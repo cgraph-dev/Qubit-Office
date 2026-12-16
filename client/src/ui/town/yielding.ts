@@ -5,39 +5,42 @@ type Pedestrian = Point & { route: number[] };
 // Move at most one cell per tick so each crossing and gate is checked.
 // Footfall phase belongs to distance travelled, including short steps at a turn.
 const strides = new WeakMap<Pedestrian, number>();
-// The same route array is consumed one waypoint at a time. Never transfer
-// unused distance to a replacement route, a turn, or a different pedestrian.
-const remainder = new WeakMap<number[], number>();
 export const strideFrame = (p:Pedestrian) => Math.floor((strides.get(p) ?? 0) / 4.4);
-export function advanceWalker(p: Pedestrian, dt: number, controlled = false) {
+export function advanceWalker(p: Pedestrian, dt: number, controlled = false, hold?: (p: Pedestrian) => boolean) {
   const dx = p.route[0] - p.x,
     dy = p.route[1] - p.y;
-  const step = Math.max(0, dt) * (controlled ? 96 : 39);
+  const step = Math.min(8, Math.max(0, dt) * (controlled ? 96 : 39));
   const facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy < 0 ? 'up' : 'down';
   if (!step) return facing;
   const distance = Math.hypot(dx, dy);
   const straight = p.route.length >= 4 && (dx === 0
     ? p.route[2] === p.x && (p.route[3] - p.route[1]) * dy > 0
     : dy === 0 && p.route[3] === p.y && (p.route[2] - p.route[0]) * dx > 0);
-  const credit = remainder.get(p.route) ?? 0;
-  const limit = step + credit;
-  // Ease into a corner, but keep the pace on long sidewalks. Consume
-  // credit only after the next tick has cleared the next cell for travel.
-  const speed = straight
-    ? distance / Math.max(1, Math.ceil((distance - credit) / step - 1e-8))
-    : distance > limit && distance < 1.75 * limit ? distance / 2 : limit;
-  const left = limit - Math.min(speed, distance);
-  // Bound catch-up to one grid cell even after a stalled frame.
-  if (straight && left > 0) remainder.set(p.route, Math.min(8, left));
-  else if (credit) remainder.delete(p.route);
-  strides.set(p, (strides.get(p) ?? 0) + Math.min(speed, distance));
-  if (distance <= speed) {
+  // Ease into a turn. On straight runs, spend the remaining fraction
+  // immediately instead of accelerating on the following frame.
+  let moved = !straight && distance > step && distance < 1.75 * step ? distance / 2 : Math.min(step, distance);
+  if (distance <= step + 1e-8) {
     p.x = p.route.shift()!;
     p.y = p.route.shift()!;
+    if (straight && distance + 1e-8 < step && !hold?.(p)) {
+      const [x, y] = p.route;
+      const entering = byCell.get(bucket(x, y))?.some(i =>
+        occupies(zebras[i], x, y) && !occupies(zebras[i], p.x, p.y));
+      // Leave new crossing requests for the traffic pass. Never consume a
+      // second waypoint, even on a short final segment or delayed frame.
+      const next = Math.hypot(x - p.x, y - p.y);
+      if (!entering && step - distance < next) {
+        const part = (step - distance) / next;
+        p.x += (x - p.x) * part;
+        p.y += (y - p.y) * part;
+        moved = step;
+      }
+    }
   } else {
-    p.x += (dx * speed) / distance;
-    p.y += (dy * speed) / distance;
+    p.x += (dx * moved) / distance;
+    p.y += (dy * moved) / distance;
   }
+  strides.set(p, (strides.get(p) ?? 0) + moved);
   return facing;
 }
 

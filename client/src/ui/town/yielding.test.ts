@@ -201,9 +201,10 @@ it.each([15, 25, 30, 60])('keeps straight-line walking speed at %i fps without s
     const route = Array.from({length: 300}, (_, i) => [(i + 1) * 8, 0]).flat();
     const p = { x: 0, y: 0, route };
     for (let i = 0; i < fps * 20; i++) {
-      const next = route[0];
+      const before = p.x, count = route.length;
       advanceWalker(p, 1 / fps, controlled);
-      expect(p.x).toBeLessThanOrEqual(next);
+      expect(count - route.length).toBeLessThanOrEqual(2);
+      expect(p.x - before).toBeLessThanOrEqual((controlled ? 96 : 39) / fps + 1e-8);
     }
     expect(Math.abs(p.x - 20 * (controlled ? 96 : 39))).toBeLessThan(8);
   }
@@ -220,4 +221,15 @@ it('recovers after a missed refresh without spending time while paused', () => {
     }
   }
   expect(Math.abs(p.x - 20 * 96)).toBeLessThan(8);
+});
+
+it('stops at a new zebra or closed service driveway before spending a partial stride', () => {
+  const z = zebras.find(z => !z.verticalRoad)!;
+  const x = z.x * 2, y = z.y * 2 - 28;
+  const p = { x, y: y - 1, route: [x, y, x, y + 8] };
+  advanceWalker(p, 1 / 30);
+  expect(p.y).toBe(y);
+  const q = {x: 7, y: 0, route: [8, 0, 16, 0]};
+  advanceWalker(q, 1 / 30, true, walker => walker.route[0] === 16);
+  expect(q.x).toBe(8);
 });

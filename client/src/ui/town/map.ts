@@ -2185,7 +2185,7 @@ export function cityMap(
         const errand = !quiet.checked && departure(p.route, clock);
         p.walk = !errand && !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
         if (p.walk) {
-          p.dir = advanceWalker(p, dt);
+          p.dir = advanceWalker(p, dt, false, hold);
           if (!p.route.length) {
             beginStop(p, local.target, clock);
             if (!classic && !ctx.store.replaying) life.visit('local/'+p.seed,local.target);
@@ -2496,7 +2496,7 @@ export function cityMap(
           p.y = p.route.at(-1)!;
           p.route = [];
         } else {
-          p.dir = advanceWalker(p, dt, p === me);
+          p.dir = advanceWalker(p, dt, p === me, hold);
           p.walk = true;
         }
       }
