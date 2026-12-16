@@ -75,8 +75,10 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
     b.rug(4, 4, 3, 7, stone, 53);
     fixture(8, 3);
     pair(9, 6);
-    b.furn('water_cooler', 1, 5);
-    b.spot('water', 1, 6, 'up');
+    if (['hospital','airport','base','school','court','football','pool','station','police','fire','pingpong'].includes(place)) {
+      b.furn('water_cooler', 1, 5);
+      b.spot('water', 1, 6, 'up');
+    }
     if (d === 'velvet' || d === 'shrine') {
       for (const x of [3, 7]) for (const y of [5, 8]) b.furn('floor_lamp', x, y);
       b.rug(8.5, 7.5, 5, 2.4, trim, 55);

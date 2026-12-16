@@ -317,3 +317,10 @@ it('connects each side trail to HQ and gives every overlook two reservable place
   }
   expect(creekSeats.every(birdSeat)).toBe(true);
 });
+
+it('routes theatre pedestrians behind the west tunnel and keeps the bend clear', () => {
+  const way = bay.directions(512, 504, 920, 504);
+  expect(way.slice(-2)).toEqual([920,504]);
+  for (let x=380;x<=412;x+=4) for(let y=248;y<=304;y+=4)
+    expect(bay.network.walkable(x/4,y/4), x+','+y).toBe(false);
+});

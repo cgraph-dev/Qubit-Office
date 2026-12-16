@@ -57,7 +57,7 @@ export function buildWalkGrid(cols: number, areas: readonly AreaLayout[], versio
 
 export function assembleBuilding(cols: number, rooms: readonly AreaLayout[], version = 0, site?: VenueStyle): BuildingLayout {
   const core = site ? venueCommons(site, coreAreas()) : coreAreas();
-  const corridor = layoutCorridor(cols);
+  const corridor = layoutCorridor(cols, site?.place);
   if (site) landscape(corridor, site.place as Place);
   const all = [...core, corridor, ...rooms];
   const grid = buildWalkGrid(cols, all, version);

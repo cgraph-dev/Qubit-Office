@@ -28,7 +28,7 @@ export function gateway(c: CanvasRenderingContext2D, time: number, height: numbe
     g.putImageData(pixels, 0, 0);
     phases.set(phase, tile);
   }
-  const scale = Math.min(1, height / 74);
+  const scale = Math.min(2.2, height / 74);
   c.drawImage(tile, -x * scale, -y * scale, w * scale, h * scale);
 }
 

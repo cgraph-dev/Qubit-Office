@@ -37,6 +37,10 @@ it.each(Object.keys(exhibits))(
     const original = JSON.stringify(coreAreas());
     const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
+    expect(b.corridor.furniture.some(f => f.kind === 'water_cooler')).toBe(false);
+    expect(b.corridor.spots.some(s => s.kind === 'water')).toBe(false);
+    if (['cave','dungeon','cemetery','port','base'].includes(place))
+      expect(b.corridor.spots.some(s => s.kind === 'bench')).toBe(false);
     const visits = b.spots.filter((s) => s.group?.startsWith('visit:'));
     const civic = civicWing[place as keyof typeof plans];
     expect(new Set(visits.map((s) => s.areaId)).size).toBe(civic ? 6 : 5);

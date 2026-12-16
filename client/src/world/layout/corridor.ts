@@ -12,7 +12,7 @@ const TALL = ['ficus', 'palm', 'monstera', 'bonsai'] as const;
 /** Passadeira: uma família de cor só (azul-acinzentado discreto), com leve variação de tom. */
 const RUNNERS = ['#8b9bb0', '#8597ab', '#909fb3'] as const;
 
-export function layoutCorridor(cols: number): AreaLayout {
+export function layoutCorridor(cols: number, place?: string): AreaLayout {
   const w = cols * COL_W;
   const b = new AreaBuilder(CORRIDOR_ID, 'corridor', { x: 0, y: CORRIDOR_Y, w, h: CORRIDOR_H });
   b.floor('concrete', 0, 0, w, CORRIDOR_H, 501);
@@ -27,7 +27,16 @@ export function layoutCorridor(cols: number): AreaLayout {
   for (let c = 0; c < cols; c++) {
     const x = c * COL_W;
     const last = c === cols - 1;
-    if (c === 0) {
+    if (place) {
+      // Generate fixtures and reservations together. Keep freight, backstage
+      // and wilderness routes open, with seating only at public waiting areas.
+      if (c === 1 && ['airport','station','hotel','hospital','hall','bank','school','park','zoo','garden','square','cinema','theatre','marina','fair','court','football'].includes(place)) {
+        const seat = b.furn('bench', x+2, 0, undefined, { order: 0.5 });
+        for (const i of [2,3]) b.seat('bench','bench',x+i,0,'down',undefined,{noFurniture:true,furnitureId:seat});
+      }
+      if (c === 0 && ['hotel','restaurant','cafe','market','theatre'].includes(place))
+        b.furn('plant_tall', 2, 4, 'ficus', { order: 0.5 });
+    } else if (c === 0) {
       b.furn('plant_tall', x + 2, 4, 'palm', { order: 0.5 });
     } else if (c < core) {
       const bench = b.furn('bench', x + 2, 0, undefined, { order: 0.5 });
@@ -44,7 +53,7 @@ export function layoutCorridor(cols: number): AreaLayout {
       }
     }
     // planta alta onde as paredes das salas se encontram (uma a cada quatro colunas)
-    if (!last && c % 4 === 1) b.furn('plant_tall', x + 15, 4, TALL[(c + 1) % TALL.length], { order: 0.5 });
+    if (!place && !last && c % 4 === 1) b.furn('plant_tall', x + 15, 4, TALL[(c + 1) % TALL.length], { order: 0.5 });
     // passadeira estreita (um trecho por coluna), centrada no corredor
     b.rug(x + 2, 1.95, COL_W - 4, 1.1, RUNNERS[c % RUNNERS.length], 502 + c);
     // pontos de conversa no meio do corredor

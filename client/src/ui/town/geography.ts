@@ -41,7 +41,7 @@ export const riverBridge = [40, 16, 90, 16] as const;
 // retaining wall above it. Clip cars at the lip, including the last carriage.
 export const portals = [
   [29, 308, 0],
-  [417, 262, Math.PI / 2],
+  [396, 276, Math.PI / 2],
   [784, 135, 0],
   [970, 135, Math.PI],
 ] as const;

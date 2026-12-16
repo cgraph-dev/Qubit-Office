@@ -185,7 +185,9 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
       }
       if (cavern) {
-        cityEffect(c, 'portal.open', 0, 0, t, h / 74);
+        const span = Math.min(w * .47, h * .72);
+        cityEffect(c, 'portal.open', 0, -h * .08, t, span / 43);
+        cityEffect(c, 'ghost.appear', 0, -h * .35, t % 6, .75);
         for (let j = 0; j < 12; j++) {
           const u = (t * 0.3 + j / 12) % 1;
           c.globalAlpha = Math.sin(Math.PI * u);

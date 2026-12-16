@@ -148,8 +148,7 @@ street(
   292,
   152,
   276,
-  420,
-  276,
+  364, 276, 364, 236, 424, 236, 424, 276,
   456,
   276,
   596,
@@ -365,6 +364,9 @@ function connect() {
   }
   // Reserve the warehouse side returns and crane rails beyond the catalog parcel.
   plan.fill(7, 165, 65, 20, BLOCKED);
+  // Reserve the entire masonry footprint and the turning track up to the platform.
+  const [mouth, lip] = portals[1];
+  plan.fill((mouth - 16) / 4, (lip - 28) / 4, 9, 15, BLOCKED);
   for (let i = 0; i < plan.cells.length; i++) {
     if (!plan.cells[i]) network.cells[i] = BLOCKED;
     else if (network.cells[i]) plan.cells[i] = FREE;
@@ -466,7 +468,7 @@ function track(d: string) {
 }
 export const laneCatalog: Lane[] = [
   ...vehicleLanes,
-  { id: 'rail-west', path: 'M 10 308 H390 Q417 308 417 281 V243' },
+  { id: 'rail-west', path: 'M 10 308 H372 Q396 308 396 284 V254' },
   { id: 'rail-east', path: 'M 765 135 H989' },
 ];
 export const lanes = laneCatalog.map(lane => lane.path);
@@ -622,6 +624,26 @@ export function harbor() {
         const u = train.index - train.dir * j * 34;
         if (!path[u]) continue;
         railCar(c, path, u, j, ay === by, train.stopped, j === 0 ? passengers[line] : 0, train.dir);
+      }
+      // Light falls off along the last carriage length beneath the arch.
+      if (ay !== by) {
+        const shade = c.createLinearGradient(0,by,0,by+20);
+        shade.addColorStop(0,'#090d21');
+        shade.addColorStop(1,'#11153500');
+        c.fillStyle=shade;
+        c.fillRect(bx-9,by,18,20);
+        const proximity = Math.max(0,...Array.from({length:rail.cars},(_,j)=>{
+          const at=path[train.index-train.dir*j*34];
+          return at ? 1-Math.hypot(at.x-bx,at.y-by)/36 : 0;
+        }));
+        if (proximity>0) {
+          c.globalAlpha=proximity;
+          const spill=c.createRadialGradient(bx,by+3,0,bx,by+3,15);
+          spill.addColorStop(0,train.dir<0?'#fff5b4b0':'#719bff66');
+          spill.addColorStop(1,'#7cbaff00');
+          c.fillStyle=spill;
+          c.fillRect(bx-15,by,30,18);
+        }
       }
       c.restore();
     }
