@@ -25,16 +25,20 @@ it('keeps regulars out of live matches, replay and the cast after hiring', () =>
   expect(new Set(recruits.map(([name]) => name.toLowerCase())).size).toBe(84);
   const local = localVisits();
   local.sync(new Set(), false);
+  expect(local.players.get('resident/Pia')).toBe(local.visible.get('court')![0]);
+  expect(local.players.has('resident/Rhea')).toBe(false);
   const basketball = local.stage('court', 4);
   expect(basketball?.partner).toBe('resident/Kai');
   const live = {id: 'qubit:demo:10', start: 5};
   expect(local.stage('court', 5, live)).toBe(live);
   expect(local.games.has('court')).toBe(false);
   local.sync(new Set(['Pia']), false);
+  expect(local.players.has('resident/Pia')).toBe(false);
   expect(local.stage('court', 6)?.id).toBe('resident/Kai');
   local.sync(new Set(), true);
   expect(local.stage('court', 7)).toBeUndefined();
   expect(local.visible.size).toBe(0);
+  expect(local.players.size).toBe(0);
 });
 
 it('keeps the dock crews apart and times the leaflet handoff at the street stand', () => {

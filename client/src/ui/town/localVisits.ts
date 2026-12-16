@@ -25,10 +25,12 @@ export function localVisits() {
     const person = localProfile(name, residents.length + i);
     return { site, person };
   });
+  const players = new Map<string, AgentInfo>();
   const extras = new Map<string, AgentInfo[]>();
   const visible = new Map<string, AgentInfo[]>();
   const games = new Map<string, Activity>();
   function sync(hired: Set<string | undefined>, replay: boolean) {
+    players.clear();
     visible.clear();
     extras.clear();
     games.clear();
@@ -36,6 +38,7 @@ export function localVisits() {
     for (const {site, person} of cast) {
       if (hired.has(person.name)) continue;
       const target = ['Rhea','Alba','Max','Luna','Nova','Rio','Leo','Skye'].includes(person.name) ? extras : visible;
+      if (target === visible) players.set(person.id, person);
       const group = target.get(site) ?? [];
       group.push(person);
       target.set(site, group);
@@ -67,7 +70,7 @@ export function localVisits() {
     games.set(site, match);
     return match;
   }
-  return { cast, sync, stage, games, visible, extras };
+  return { cast, sync, stage, games, visible, extras, players };
 }
 
 // Dock hands walk alongside the same two moving carts drawn on the piers.

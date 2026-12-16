@@ -866,9 +866,14 @@ export function cityMap(
     pin.dataset.site = site;
     return [person.id, pin];
   }));
+  function occupiedByAgent(site: string) {
+    for (const p of crowd.values()) if (p.outside === site || p.inside === site) return true;
+    return false;
+  }
+  const nobody = new Map<string, AgentInfo>();
   function localGuests(site: string) {
     if (classic && !isCourt(site) && site !== 'pingpong') return [];
-    if (playing.has(site) || Array.from(crowd.values()).some(p => p.outside === site || p.inside === site)) return [];
+    if (playing.has(site) || occupiedByAgent(site)) return [];
     const group = regular.visible.get(site) ?? [];
     if (!group.length) return locals.filter(l => l.active && l.person.inside === site).map(l => l.profile);
     const round = regular.games.get(site);
@@ -1976,7 +1981,8 @@ export function cityMap(
         const actor = side < 0 ? game?.id : game?.partner;
         dialogue.say(site, side, x, y, !!actor && actor === follow.value, programs.get(game?.id ?? "") ?? Math.floor((game?.start ?? 0) / activityDuration(sport)));
       };
-      const players = liveGame ? idle : new Map(localGuests(sport).map(a => [a.id, a]));
+      // paintActivity only looks up the current match's two IDs.
+      const players = liveGame ? idle : game && !occupiedByAgent(sport) ? regular.players : nobody;
       paintActivity(c, sport, lots[sport], clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
       if (sport === 'pool' || sport === 'beach') {
         c.save();
@@ -2157,13 +2163,13 @@ export function cityMap(
         positionPin(pin, feet.x, feet.y, site === 'pool' || site === 'park');
         continue;
       }
-      if (activities.includes(site) || !localGuests(site).includes(person)) {
+      const group = activities.includes(site) ? undefined : localGuests(site);
+      if (!group?.includes(person)) {
         hidePin(pin, true);
         continue;
       }
       const [x,y] = lots[site];
       const age = (clock + person.seed % 9) % (staysOutside(site) ? visitLength(site) : 9);
-      const group = localGuests(site);
       const shift = streetShift(site, group.indexOf(person), clock, group.length > 1);
       const step = shift ?? (staysOutside(site) ? gardenVisit(site, age) : excursion(site, age, 9-age));
       if (!step) { hidePin(pin, true); continue; }
