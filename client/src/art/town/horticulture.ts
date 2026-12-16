@@ -439,6 +439,4 @@ export function foliage(base: HTMLCanvasElement, kind: Foliage) {
   return tile;
 }
 
-export function wind(x: number, y: number, t: number) {
-  return Math.sin(t * 1.6 + x * 0.07 + y * 0.04) * 0.044;
-}
+export { wind } from './wind';

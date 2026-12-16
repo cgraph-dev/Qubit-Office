@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A vista panorâmica usa uma tarefa em segundo plano para animar a floresta. Ao mover a câmera, as árvores continuam a ser desenhadas diretamente.
 - Separamos as fachadas do café e do banco, alinhamos as calçadas do hotel e do restaurante e agrupamos o desenho das palmeiras e guirlandas.
 
 ## [1.1.0] — 2026-12-16

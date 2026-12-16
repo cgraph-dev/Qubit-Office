@@ -1,3 +1,4 @@
+import { forestLayer } from './forestLayer';
 import { ridgePaving, roadGrain } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
@@ -248,6 +249,7 @@ export function headlands() {
   // The ground can be cached across frames. Draw only the visible rows of
   // canopy, rooted to the same wind field as the trees inside the city.
   forest.sort((a, b) => a.y - b.y);
+  const canopy = forestLayer(forest);
   function drawTrees(ctx: CanvasRenderingContext2D, t: number) {
     const m = ctx.getTransform(),
       x0 = -m.e / m.a - 24,
@@ -262,6 +264,7 @@ export function headlands() {
       ctx.drawImage(pad, 164, -96, 288, 96);
       ctx.restore();
     }
+    if (canopy.draw(ctx,m,t)) { ctx.restore(); return; }
     // The trees are sorted by foot height. Skip the entire north forest
     // when following a visitor at the shoreline.
     let lo = 0, hi = forest.length;
@@ -279,7 +282,7 @@ export function headlands() {
     }
     ctx.restore();
   }
-  return { tile, drawTrees };
+  return { tile, drawTrees, disposeForest: canopy.dispose };
 }
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number) {

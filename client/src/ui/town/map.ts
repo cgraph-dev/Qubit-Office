@@ -235,10 +235,11 @@ export function cityMap(
   c.imageSmoothingEnabled = false;
   const {
     ground: terrain,
+    disposeForest,
     passingCars,
     layers,
     vehicles,
-  } = classic ? { ground: landscape(), layers: [], vehicles: undefined, passingCars: undefined } : bay.harbor();
+  } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined } : bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = 1;
@@ -2855,6 +2856,7 @@ export function cityMap(
     },
     dispose: () => {
       life.flush();
+      disposeForest?.();
       disposeEffects();
       inventory?.dispose();
       recall.dispose();

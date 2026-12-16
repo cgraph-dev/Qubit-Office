@@ -512,7 +512,7 @@ export function harbor() {
   }
   layers.sort((a, b) => a.y - b.y);
   const water = ocean();
-  const { tile: rim, drawTrees } = headlands();
+  const { tile: rim, drawTrees, disposeForest } = headlands();
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2, rim.height * 2);
     paintCoast(ctx);
@@ -673,7 +673,7 @@ export function harbor() {
     }
     return cars;
   }
-  return { ground, layers, vehicles, passingCars };
+  return { ground, layers, vehicles, passingCars, disposeForest };
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.
