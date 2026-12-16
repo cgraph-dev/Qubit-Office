@@ -1,5 +1,9 @@
 import type { Dir } from '../art';
-type View = {classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
+type Resident = {name:string;target:string;x:number;y:number;route:number[];entered:number;pause:number;outside:string};
+function validRoute(a:unknown):a is number[]{
+  return Array.isArray(a)&&a.length<=5000&&a.length%2===0&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<10000);
+}
+type View = {route?:number[];walkers?:Resident[];classic:boolean;zoom:number;cx:number;cy:number;labels:boolean;x:number;y:number;dir:Dir;clock:number;venue?:string};
 function key(){return 'qubit-city:view:2:'+location.pathname+location.search;}
 export function saveCity(view:View|null){
   try{sessionStorage.setItem(key(), JSON.stringify(view));}catch{/* Storage may be disabled. */}
@@ -11,6 +15,9 @@ function read():View|null|undefined{
     if(!raw)return;
     const v:View|null=JSON.parse(raw);
     if(v===null)return null;
+    if(!validRoute(v.route))delete v.route;
+    if(!Array.isArray(v.walkers) || !v.walkers.every(w=>w && validRoute(w.route)
+      && [w.x,w.y,w.entered,w.pause].every(Number.isFinite)))delete v.walkers;
     if(typeof v.classic==='boolean' && typeof v.labels==='boolean' &&
       [v.cx,v.cy,v.x,v.y,v.zoom,v.clock].every(Number.isFinite) &&
       [v.cx,v.cy,v.x,v.y].every(n=>Math.abs(n)<10000) &&

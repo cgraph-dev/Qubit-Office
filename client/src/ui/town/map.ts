@@ -874,6 +874,14 @@ export function cityMap(
     const pin = recruitPin(name);
     return [{ name, profile: localProfile(name, i), person, pin, look, from, to, target: (startHere ? to : from) as string, active: false }];
   });
+  if(restore?.route)me.route=restore.route;
+  for(const local of locals){
+    const w=restore?.walkers?.find(r=>r.name===local.name);
+    if(!w || (w.target!==local.from && w.target!==local.to) || (w.outside && w.outside!==local.from && w.outside!==local.to))continue;
+    local.target=w.target;
+    const {x,y,route,pause,entered,outside}=w;
+    Object.assign(local.person,{x,y,route,pause,entered,outside});
+  }
   function beginStop(p: ReturnType<typeof walker>, site: string, now: number) {
     p.entered = now;
     p.outside = !classic && site !== 'tower' && !staysOutside(site) &&
@@ -1087,7 +1095,8 @@ export function cityMap(
     clock = restore?.clock ?? 0;
   function persist(){
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
-      x:me.route[0]??me.x,y:me.route[1]??me.y,dir:me.dir,venue:map.dataset.visiting});
+      walkers:locals.map(({name,target,person:p})=>({name,target,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside})),
+      x:me.x,y:me.y,route:me.route,dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);
 
