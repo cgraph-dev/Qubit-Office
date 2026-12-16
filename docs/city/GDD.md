@@ -67,14 +67,29 @@ These are eight end-to-end walkthroughs. A checked implementation item establish
 
 ### Acceptance checklist
 
-- [ ] Local entry, map, keyboard and touch navigation, return to the selected desk. Verify offline with no World connection.
-- [ ] Downtown loop. Walk from HQ over a crossing to the café, collect a cup and sit with a friend. Test work interruption at every stage.
-- [ ] Add streets, parking, service vehicles, bus stops and a playable sports park. Test crossing priority, corners, boarding and the last bus home.
-- [ ] Expand residential, civic, learning, shopping, arts, emergency and industrial blocks. Walk every room from its entrance and back.
-- [ ] Connect forests, zoo, farm, mountain, river and coast with bridges, boats and an accessible path around stairs.
+- [x] Local entry, map, keyboard and touch navigation, return to the selected desk. Verify offline with no World connection.
+- [x] Downtown loop. Walk from HQ over a crossing to the café, collect a cup and sit with a friend. Test work interruption at every stage.
+- [x] Add streets, parking, service vehicles, bus stops and a playable sports park. Test crossing priority, corners, boarding and the last bus home.
+- [x] Expand residential, civic, learning, shopping, arts, emergency and industrial blocks. Walk every room from its entrance and back.
+- [x] Connect forests, zoo, farm, mountain, river and coast with bridges, boats and an accessible path around stairs.
 - [ ] Link cemetery, haunted castle, caves and dungeon. Validate puzzles solo, with partners and after reload. Preview owner effects and reduced motion.
-- [ ] City-wide day/night, seasonal lights, festivals, rain shelters and indoor alternatives. Inspect silhouettes and navigation at each light level.
+- [x] City-wide day/night, seasonal lights, festivals, rain shelters and indoor alternatives. Inspect silhouettes and navigation at each light level.
 - [ ] Benchmark a busy map and repeated entry/exit. Verify no remote writes, session changes, lost inputs, duplicate agents or leaked loops. Check all locales, mobile, replay, saved layouts and the existing online World separately.
+
+### Walkthrough log · 2026-12-16
+
+Local client builds ea90033 through 419a47a, Linux headless Chromium at 127.0.0.1:4747. Desktop 1440 × 900, touch 390 × 844 and 844 × 390, lighting captures 1366 × 840. Browser checks use demo sessions or injected provider snapshots. The route and timing checks use the same grid and simulation code as the client.
+
+| # | Procedure and expected result | Observed |
+| --- | --- | --- |
+| 1 | Run check-city-navigation, visit a garden, select a portrait by touch and return to HQ without needing World. Check the original desk reservation in sim.test. | All three sizes returned to Office. Keyboard search now works from the header. The returning walker reclaimed the reserved desk. |
+| 2 | Cross from HQ, share the café, interrupt every 250 ms along the cup and seating sequence. Check for jumps and duplicate residents. | cafeTrip, recall and check-city-recall passed. Reroutes retained foot position, shared seats separated and work removed the guest from the venue. |
+| 3 | Run boarding and journeys across the end of the service loop, verify yielding, vehicle turns and sports contact. | Five lines exchanged four riders each. Recalled seats cleared. Continuous service wraps to the next circuit. Signals, yielding and sports tests passed. |
+| 4 | Run check-city-rooms and route from the lift into each generated room and back on the actual collision grid. | 48 Office worlds plus the fairground opened. All tested room centers had return paths. 140 activity registrations counted separately from their playback. |
+| 5 | Route to each lot and bench on the ground grid without stair transitions. Check bridges, land-only legs and boat transfers. | streets, coastalWalk, trailLinks, forestWalk, zooPath and yacht passed. Every entrance connected to HQ. Invalid docks fell back to land routes. |
+| 6 | Check solo and paired gates, reload with the same partner and only one reward, preview effects with motion controls. | 26 chambers, 12 effect previews, motion changes and dungeon return in four locales passed. Reload now preserves local visit counters. Still need a paired encounter spanning reload with the same partner and reward count. |
+| 7 | Inspect doors at 07, 13, 17 and 23 hours, cycle festivals and return to ordinary lighting. Check rain shelter access and indoor occupancy. | Hotel, café, park and zoo entrances stayed readable. Six seasonal layers restored the original pixels. Shelter access and the last occupant leaving passed. |
+| 8 | Run frame-budget, connections, locales, replay and saved-layout checks. Confirm a separate signed-in World visit. | 60 sessions, 12 entry cycles, median 33.3 ms and p95 up to 50.1 ms. Hidden stage stopped painting. Heap samples 15.3 and 18.9 MB do not establish a long-term plateau. Provider fixtures kept their IDs, tasks and costs. Local World status returned logged_out. Signed-in behavior remains open. |
 
 ## Decisions
 
