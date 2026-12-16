@@ -1,3 +1,4 @@
+import { recital } from './performance';
 import { FURNITURE, TILE } from '../../art/api';
 import type { AreaLayout } from '../layout/types';
 import type { FurnVis } from './scene';
@@ -127,16 +128,24 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
         break;
       }
       case 'stage':
+        c.save();
+        c.translate(x, y + 4);
+        c.scale(.5, .5);
+        recital(c, tick, true);
+        c.restore();
+        break;
+      case 'sound':
+        for (let i=0; i<10; i++) {
+          const h=2+Math.round(7+7*Math.sin(tick*5+i*2.7));
+          pixel(11+i*7,12,5,17,ink);
+          pixel(11+i*7,29-h,5,h,'#66d9d4');
+          pixel(11+i*7,27-h,5,2,'#ffb44d');
+        }
+        break;
       case 'velvet':
         for (let i = 0; i < 7; i++)
           pixel(28 + 6 * i, 40, 2, 2, Math.sin(tick * 4 + i) > 0.2 ? ivory : '#ed9340');
         break;
-      case 'screen': {
-        const u = 16 + (Math.floor(tick * 4) % 53);
-        pixel(u, 15, 11, 2, '#f8fbff');
-        pixel(u + 3, 13, 5, 2, '#f8fbff');
-        break;
-      }
       case 'tickets':
       case 'office':
         for (let i = 0; i < 3; i++) {

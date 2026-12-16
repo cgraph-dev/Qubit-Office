@@ -1,3 +1,4 @@
+import { nightLobby, recital } from './performance';
 import { fairground } from '../../ui/town/greenway';
 import { cavern, cavernFloor } from './cavern';
 import { animals } from './habitats';
@@ -416,10 +417,14 @@ export function paintFeature(c: C, id: Place) {
     }
     return;
   }
-  if (id === 'cinema' || id === 'studio' || (family === 'stage' && id !== 'arcade') || id === 'redstreet') {
+  if (id === 'redstreet') return nightLobby(c, 0);
+  if (id === 'cinema' || id === 'studio' || (family === 'stage' && id !== 'arcade')) {
     carpet();
     for (let x = 0; x < 192; x += 12) r(x, 56, 11, 22, wood);
-    display(fixture, 48, 0);
+    if(id==='cabaret'||id==='theatre'){
+      box(36,0,120,56,id==='cabaret'?'#42205a':'#60182f');
+      for(let x=39;x<153;x+=9) r(x,4,5,49,'#15092262');
+    } else display(fixture, 48, 0);
     if (id === 'studio' || id === 'alley') {
       for (const x of [6, 150]) {
         box(x, 3, 36, 62, ink);
@@ -564,8 +569,11 @@ export function animateFeature(c: C, id: Place, t: number, visitor: number | nul
       r(x - 2, y, 5, 1, cream);
       r(x, y - 2, 1, 5, id === 'cave' ? '#87ffff' : gold);
     }
-  } else if (['theatre', 'cabaret', 'alley', 'redstreet'].includes(id)) {
-    if (id === 'cabaret' || id === 'redstreet') revue(c,id==='cabaret'?t:t*.68+1.6);
+  } else if (id === 'redstreet') {
+    nightLobby(c, t);
+  } else if (['theatre', 'cabaret', 'alley'].includes(id)) {
+    if (id === 'cabaret') revue(c,t);
+    else recital(c,t,id==='alley');
     for (let j = 0; j < 15; j++)
       r(6 + j * 10, 71, 4, 2, (Math.floor(t * 5) + j) % 5 === 0 ? '#fffbd9' : '#f3a955');
   } else if (id === 'airport' || id === 'station' || id === 'base') {
@@ -601,7 +609,7 @@ function revue(c:C,t:number) {
     }
     for(const d of [-1,1]){
       const lift=Math.max(0,d*Math.sin(beat));
-      limb(2*d,-13+bob,d*(4+6*lift),-2-9*lift,'#483357');
+      limb(2*d,-13+bob,d*(4+6*lift),-2-9*lift,skin);
       r(d*(4+6*lift)-2,-2-9*lift,5,2,ink);
       limb(d*4,-23+bob,d*11,-24+bob+10*Math.sin(beat*d),skin);
     }
@@ -609,9 +617,17 @@ function revue(c:C,t:number) {
     oval(0,-29,7,8,ink); oval(1,-29,5,5,skin);
     oval(-1,-33,6,3,side<0?'#663341':'#341e3c');
     r(2,-30,1,2,ink); r(4,-27,2,1,red);
-    r(-5,-24,10,10,velvet); r(-5,-18,10,2,gold);
-    for(let i=0;i<5;i++)r(-5-i,-16+i,10+2*i,1,velvet);
-    r(-9,-11,18,1,gold);
+    const hair=side<0?'#80273f':'#39213f';
+    oval(-7,-27+Math.sin(beat)*2,4,7,hair);
+    r(-8,-32,2,6,'#ef978a');
+    r(-5,-24,10,11,ink);r(-4,-24,8,11,skin);
+    for(const d of [-1,1]){
+      r(3*d,-25,1,5,velvet);oval(2*d,-22,3,2,velvet);
+      r(2*d,-23,2,1,'#ffb6cd');
+      r(5*d-1,-16,3,2,gold);
+    }
+    r(-5,-20,10,1,gold);r(-5,-16,10,2,velvet);r(-3,-14,6,2,velvet);
+    r(0,-22,1,2,gold);r(-4,-16,8,1,gold);
     r(-6,-32,2,4,gold);
     c.restore();
   }

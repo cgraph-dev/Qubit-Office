@@ -92,7 +92,7 @@ export interface HeadInfo {
   depth: number;
 }
 
-const TV_MODES: ScreenMode[] = ['browser', 'idle', 'chat', 'code'];
+
 /**
  * Boca do balde de pipoca (px relativos aos pés) na pose 'wait' sentada, por direção — segue o rig
  * da arte: abraçado no peito de frente, ao lado do quadril de costas, no colo de perfil.
@@ -506,6 +506,10 @@ export class Renderer {
         ctx.save();
         ctx.translate(p.x + 2 * TILE, p.y + 3 * TILE);
         animateFeature(ctx, vis.layout.feature, still ? 0 : now / 1000, seat ? seat.x - p.x - 2 * TILE : null);
+        if (vis.layout.feature === 'cinema' || vis.layout.feature === 'studio') {
+          const seed = Math.floor(this.detailTime / 150) + (vis.layout.feature === 'studio' ? 1 : 0);
+          this.safe(() => this.art.drawScreen(ctx, { x: 63, y: 8, w: 66, h: 33 }, 'show', this.detailTime * 1000, seed));
+        }
         ctx.restore();
         if (!still) this.motion = true;
       }
@@ -550,7 +554,7 @@ export class Renderer {
         if (!visible(f.ax - 3 * TILE, f.ay - 4 * TILE, 6 * TILE, 4 * TILE + 4)) continue;
         const state = this.furnState(f, now);
         if (!inLayer) push(K.FurnBase, f.ay, f, vis, s);
-        else if (f.kind === 'desk' || f.kind === 'arcade' || (f.kind === 'coffee_machine' && state === 1)) push(K.FurnAnim, f.ay, f, vis, 1);
+        else if (f.variant?.startsWith('department:') || f.kind === 'desk' || f.kind === 'arcade' || f.kind === 'coffee_machine' || f.kind === 'water_cooler' || f.kind === 'printer') push(K.FurnAnim, f.ay, f, vis, 1);
         const fs = furnitureSprites(this.art, f, state);
         if (fs?.front) push(K.FurnFront, f.ay + 0.5, f, vis, s);
       }
@@ -833,9 +837,10 @@ export class Renderer {
         const r = s.base.rects?.tv;
         // roda na TV do lounge: o programa escolhido (futebol, novela, desenho) ou o videogame
         const live = this.sim.social.tvScreen();
-        const mode = live ? live.mode : TV_MODES[Math.floor(now / 9000) % TV_MODES.length];
-        const seed = live ? live.seed : w.seed;
-        if (r) this.safe(() => this.art.drawScreen(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, mode, now, seed));
+        const mode = live?.mode ?? 'show';
+        const seed = live?.seed ?? w.seed + Math.floor(this.detailTime / 45);
+        if (!reducedMotion()) this.motion = true;
+        if (r) this.safe(() => this.art.drawScreen(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, mode, this.detailTime * 1000, seed));
         return;
       }
       case 'mirror': {
@@ -1071,8 +1076,10 @@ export class Renderer {
     }
     if (!overlayOnly) ctx.drawImage(hard ? this.opaqueOnly(s.canvas) : s.canvas, dx, dy);
     if (!front) {
-      if (!overlayOnly) furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime);
-      if (f.kind === 'desk' && s.rects?.screen) {
+      furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime);
+      if (f.variant === 'department:screen') {
+        this.safe(() => this.art.drawScreen(ctx, { x: dx + 15, y: dy + 8, w: 66, h: 33 }, 'show', this.detailTime * 1000, f.seed + Math.floor(this.detailTime / 150)));
+      } else if (f.kind === 'desk' && s.rects?.screen) {
         const r = s.rects.screen;
         const mode = this.deskScreen(f, area);
         this.safe(() => this.art.drawScreen(ctx, { x: dx + r.x, y: dy + r.y, w: r.w, h: r.h }, mode, now, f.seed));
@@ -1082,7 +1089,7 @@ export class Renderer {
         // duelo no fliperama: as duas máquinas mostram a partida
         const seed = this.sim.social.arcadeSeed();
         const r = s.rects.screen;
-        if (seed !== null) this.safe(() => this.art.drawScreen(ctx, { x: dx + r.x, y: dy + r.y, w: r.w, h: r.h }, 'game', now, seed));
+        this.safe(() => this.art.drawScreen(ctx, { x: dx + r.x, y: dy + r.y, w: r.w, h: r.h }, 'game', this.detailTime * 1000, seed ?? f.seed));
       }
     }
     if (scaled) ctx.restore();
