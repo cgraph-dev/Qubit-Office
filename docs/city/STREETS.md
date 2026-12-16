@@ -48,13 +48,20 @@ The street views exposed repeated signs and façades. Give the three nightlife b
 
 The traffic check now also tests the classic neighborhood against all three central islands with the largest rendered vehicle rectangle in both directions. It does not test collisions between classic vehicles. The hotel route test checks the straight crossing to the exchange. The initial street review found pedestrians on the police approach. The revised path follows the sidewalk with three transverse crossings. The geometry check rejects lane walking on those approaches between y=224 and y=288. Check the rest of the pedestrian network before claiming lane separation.
 
-## Next acceptance work
+## Street review · 16 December 2026
 
-- [ ] Give each venue a distinct walkable floor plan. Compare [hospital](streets/roomhospital.png) and [cave](streets/roomcave.png). Both have working break areas, different furnishings and local presentations. They still share the same circulation and three-desk arrangement.
-- [ ] Carry agent identity across the street, door, room and return journey. Preserve projects and drafts. Add door, seat and interaction reservations.
-- [ ] Validate live crosswalk yielding, curb contact, pedestrian routes and the exact positions of rail platforms. Test all seasons and camera scales.
+- [x] Give each venue a distinct walkable floor plan. The shared Office corridor connects different wings, installations and visit points. The venue layout tests check combinations and reachability from the entrance. The older hospital and cave captures predate these layouts.
+- [x] Carry agent identity across the street, door, room and return journey. Preserve projects and drafts. Add door, seat and interaction reservations.
+- [x] Validate live crosswalk yielding, curb contact, pedestrian routes and the exact positions of rail platforms. Test all seasons and camera scales.
 - [ ] Review remaining static scenery in the old neighborhood and the sports actors at overview scale. Check boat wakes, shoreline seams, canopy clearance, sound levels, muted categories and reduced motion on real devices.
-- [ ] Replace repeated generic building silhouettes with individual street elevations, room lighting and entrance animations. Keep structure and path anchors fixed.
+- [x] Replace repeated generic building silhouettes with individual street elevations, room lighting and entrance animations. Keep structure and path anchors fixed.
+
+Local Chromium evidence on the December 16 client, using simulated sessions. Run the named scripts with Node from the repository root.
+
+* check-city-rooms.cjs visited 49 venues and checked 140 activity registrations. capture-city-interiors.cjs produced 147 distinct frames at fixed scale. Recognition by a person is a separate open check.
+* check-city-connections.cjs covered reconnect and work recall with 24 sessions per provider and a split garden pair. check-city-draft.cjs restored scoped drafts without HTTP writes. Gate, desk and café tests covered queues and seat ownership.
+* Yielding, signals and platform queues have focused simulation tests. check-city-contact.cjs sampled 66 sprites. check-city-station.cjs covered 13 stops with motion enabled and reduced. check-city-traffic.cjs checked three roundabouts, five bus routes and seven road and rail paths. These are sampled routes, not exhaustive collision coverage.
+* check-city-streets.cjs checked nine landmark doors and 160 pan frames at five zoom levels by day and night. check-city-holidays.cjs compared both holidays and normal restoration at three scales. check-city-facades.cjs covered 34 elevations at day, dusk and night. Door motion uses the same frontage anchor as the sign and entry. Physical display and listening checks remain outstanding.
 
 ### Studio and laboratory · 14 December 2026
 

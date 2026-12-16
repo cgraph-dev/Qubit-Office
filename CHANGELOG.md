@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Visitantes conversam por iniciativa própria. O piano do parque ganha uma apresentação de um minuto com vocal sem palavras na música de rua.
+- O túnel do teatro, o portal da caverna, os corredores e os pisos foram ajustados. Natal e Halloween ganham iluminação e efeitos próprios.
+- O enquadramento das salas mostra a pista do aeroporto, o pátio de treino e o cenário de cada região.
+
 - A iluminação acompanha a presença física nas visitas, inclusive no zoológico e hotel. A sede ganha um letreiro Q animado, bancos e piso com detalhes em latão. A bola de vôlei tem painéis curvos.
 - Equipes locais circulam pelas salas com tarefas, falas e objetos do local. O palco ganha dança e iluminação sincronizadas.
 - O entorno das salas acompanha carros, ônibus e pedestres da cidade aberta. A sede mantém o trânsito próprio e ganha pedestres.
