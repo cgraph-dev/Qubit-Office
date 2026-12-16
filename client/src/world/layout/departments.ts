@@ -6,7 +6,7 @@ import type { exhibits } from './venue';
 export const plans = {
   base: ['guard', 'brief', 'bunks', 'supply'],
   airport: ['checkin', 'gate', 'bags', 'flight'],
-  redstreet: ['velvet', 'bar', 'vanity', 'booth'],
+  redstreet: ['velvet', 'suite', 'clinic', 'booth'],
   cabaret: ['velvet', 'stage', 'vanity', 'bar'],
   alley: ['velvet', 'sound', 'bar', 'stage'],
   vice: ['guard', 'clinic', 'supply', 'booth'],
@@ -112,7 +112,7 @@ export const names = {
 export const annex = {
   airport: 'data',
   base: 'data',
-  redstreet: 'stage',
+  redstreet: 'dining',
   cabaret: 'booth',
   alley: 'booth',
   vice: 'archive',

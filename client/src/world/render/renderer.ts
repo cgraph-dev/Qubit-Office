@@ -33,7 +33,7 @@ import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
 import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
-import { seasonalFloor, decorateElevator, drawSeasonalLights, seasonalCostume, seasonalFurniture } from './seasonal';
+import { seasonalFloor, drawSeasonalWindow, decorateElevator, drawSeasonalLights, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
 
 const enum K {
@@ -706,7 +706,7 @@ export class Renderer {
       for (const vis of this.areas.values()) {
         if (vis.room && vis.room.phase !== 'ready') continue;
         if (!visible(vis.px.x, vis.px.y, vis.px.w, vis.px.h)) continue;
-        drawSeasonalLights(ctx, this.theme, vis.layout, vis.room ? vis.room.light(now) : 1, now);
+        drawSeasonalLights(ctx, this.theme, vis.layout, vis.room ? vis.room.light(now) : 1, this.detailTime * 1000);
       }
     }
     // giroflex e balão "!" do alarme de CI (brilham também no escuro)
@@ -872,8 +872,10 @@ export class Renderer {
       r = { x: b.x + 2, y: b.y + 2, w: b.w - 4, h: b.h - 4 };
     }
     ctx.globalAlpha *= alpha;
-    this.safe(() => this.art.drawWindowView(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h },
-      hour, this.detailTime * 1000, w.seed, this.sim.site?.place, currentWeather()));
+    const glass = { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h };
+    const time = this.detailTime * 1000;
+    this.safe(() => this.art.drawWindowView(ctx, glass, hour, time, w.seed, this.sim.site?.place, currentWeather()));
+    drawSeasonalWindow(ctx, this.theme, glass, time, w.seed);
     ctx.drawImage(s.base.canvas, o.x, o.y + rise);
   }
 

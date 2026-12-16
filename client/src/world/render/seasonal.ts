@@ -243,7 +243,7 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
     if (wall.kind !== 'face') continue;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(wall.x, wall.y + 4, wall.w, 27);
+    ctx.rect(wall.x, wall.y + 4, wall.w, 42);
     ctx.clip();
     if (theme === 'christmas') {
       const start = Math.round(wall.x + 3);
@@ -251,7 +251,7 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
         if (wall.doorways?.some(d => x >= d.x - 2 && x < d.x + d.w + 1)) continue;
         if (layout.wallItems.some(it => it.on === 'face' && Math.abs(it.cx - x) <= 17 && Math.abs(it.baseY - wall.y - 32) < 8)) continue;
         const y = Math.round(wall.y + 8) + Math.round(Math.sin(((x - start) % 48) / 48 * Math.PI) * 3);
-        ctx.globalAlpha = light * (0.25 + 0.13 * Math.sin(now / 710 + x));
+        ctx.globalAlpha = light * (0.44 + 0.22 * Math.sin(now / 710 + x * .06));
         ctx.drawImage(glowSprite(theme), x - 16, y - 16);
       }
       ctx.restore();
@@ -259,7 +259,7 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
     }
     for (let x = wall.x + 14; x < wall.x + wall.w - 6; x += 24) {
       if (wall.doorways?.some((d) => x >= d.x - 10 && x <= d.x + d.w + 10)) continue;
-      ctx.globalAlpha = light * 0.3;
+      ctx.globalAlpha = light * (0.36 + .12 * Math.sin(now / 580 + x));
       ctx.drawImage(glowSprite(theme), Math.round(x - 17), wall.y - 8);
       ctx.globalAlpha = light * 0.85;
       ctx.fillStyle = '#ffd181';
@@ -271,11 +271,33 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
 }
 
 export function drawSeasonalWindow(ctx: CanvasRenderingContext2D, theme: SeasonalTheme, glass: { x: number; y: number; w: number; h: number }, now: number, seed: number): void {
-  if (theme !== 'christmas') return;
+  if (theme === 'none') return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(glass.x, glass.y, glass.w, glass.h);
   ctx.clip();
+  if (theme === 'halloween') {
+    // A passing silhouette crosses a low amber moon behind the window frame.
+    ctx.translate(glass.x, glass.y);
+    ctx.fillStyle = '#53206268';
+    ctx.fillRect(0, 0, glass.w, glass.h);
+    const moon = Math.floor(glass.w * .72);
+    ctx.fillStyle = '#ffc66a';
+    ctx.fillRect(moon - 2, 1, 5, 7);
+    ctx.fillRect(moon - 3, 2, 7, 5);
+    const tick = now / 120 + (seed >>> 0) % 500;
+    const x = Math.floor(tick % (glass.w + 36)) - 6;
+    const y = Math.round(glass.h * .5 + 2 * Math.sin(tick * .3));
+    ctx.fillStyle = '#201632';
+    ctx.fillRect(x, y, 2, 3);
+    const flap = Math.sin(tick * 1.8) > 0 ? -1 : 1;
+    for (const sign of [-1, 1]) {
+      ctx.fillRect(x + 2 * sign, y + flap, 2, 2);
+      ctx.fillRect(x + 4 * sign, y + 2 * flap, 2, 1);
+    }
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = '#edf3f3';
   ctx.globalAlpha *= 0.7;
   ctx.fillRect(glass.x, glass.y + glass.h - 2, glass.w, 2);
