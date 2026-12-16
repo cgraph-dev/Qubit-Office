@@ -23,7 +23,7 @@ type Stage = {
 // All positions in the same 384 x 224 stage as the other venue performances.
 // p runs from first contact to release. On recall nothing persists offstage.
 export function sideRoom(act: string, stage: Stage) {
-  const { c, r, box, line, disc, person, prop, wall, accent, t, p, approach: a, walking, active } = stage;
+  const { c, r, box, line, disc, person, prop, wall, t, p, approach: a, walking, active } = stage;
   const ink = '#201d37',
     paper = '#ffedcd',
     gold = '#f9b84c',
@@ -685,8 +685,8 @@ interface Furniture {
   display: (x: number, y: number, w: number, h: number) => void;
   progress: (start: number, length: number) => number;
 }
-function serviceRoom(act: string, stage: Stage, { counter, pair, file, rack, display, progress }: Furniture) {
-  const { c, r, box, line, disc, person, prop, accent, t, p, approach: a, walking, active } = stage;
+function serviceRoom(act: string, stage: Stage, { counter, pair, file, display, progress }: Furniture) {
+  const { c, r, box, line, disc, person, prop, t, p, approach: a, walking, active } = stage;
   const ink = '#201d37',
     paper = '#ffedcd',
     gold = '#f9b84c',

@@ -2,7 +2,7 @@ import { agentImpact } from './feedback';
 // Gaveta de detalhes (direita): agente ou sala selecionados. "Dispensar" tira o personagem do escritório desta
 // página até a sessão fazer algo novo (ui/dismiss.ts). Agente do Codex: selo "Codex", textos dele (onde
 // responder, o terminal, a aprovação no lugar do modo de permissão, sem custo) e a dica dos hooks do Codex.
-import type { Activity, AgentInfo, FeedItem, RecentSession, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
+import type { Activity, AgentInfo, FeedItem, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
 import { roomTheme } from '../art';
 import { createAvatarPlaceholder, updateAvatar } from './avatar';
 import { CharacterEditor } from './character-editor';

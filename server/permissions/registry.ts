@@ -31,7 +31,7 @@ import type { Activity, AgentInfo, CodexDecision, PermissionAnswer, PermissionDe
 import { errMsg, log } from '../log';
 import { toolView } from '../sources/terminal';
 import { codexToolView } from './codex';
-import { askCount, askFormat, DEFAULT_TIMEOUT_MS, fitsFormat, isQuestion, parallelChoice, parseHookInput, pickSuggestions, present, rec, unsupportedByCodex, wrongKind, type AskFormat } from './registry-parse';
+import { askFormat, DEFAULT_TIMEOUT_MS, fitsFormat, isQuestion, parallelChoice, parseHookInput, pickSuggestions, present, rec, unsupportedByCodex, wrongKind, type AskFormat } from './registry-parse';
 import { callSignature, scanToolCall } from './transcript';
 import { tr } from '../../shared/i18n';
 

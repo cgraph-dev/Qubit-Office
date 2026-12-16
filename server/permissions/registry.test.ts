@@ -3,7 +3,7 @@
 // agente que saiu, resposta no terminal (tool_result no transcript), sugestões "sempre permitir" e as
 // perguntas do AskUserQuestion (respostas por posição). Tudo com dados sintéticos.
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { setQuiet } from '../log';
 import { NameStore } from '../model/names';
 import { Office } from '../model/office';

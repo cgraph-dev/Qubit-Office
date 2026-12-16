@@ -350,7 +350,7 @@ export function meaningfulOrganization(organization: string | undefined, email: 
  * para as demais) apenas a identificação da conta e o cache de uso. A conta padrão de OUTRO perfil (a pasta
  * `.claude` do Claude Code do Windows, vista do WSL) também guarda o dela ao lado da pasta.
  */
-export function readGlobalConfig(dir: string, home: string): GlobalConfigInfo {
+export function readGlobalConfig(dir: string): GlobalConfigInfo {
   const candidates = basename(dir) === '.claude' ? [join(dirname(dir), '.claude.json'), join(dir, '.claude.json')] : [join(dir, '.claude.json')];
   let fallback: GlobalConfigInfo | undefined;
   for (const file of candidates) {
@@ -408,7 +408,7 @@ export function detectAccounts(dirs: string[], opts: { home?: string; env?: Node
   const partial = dirs.map((dir, i) => {
     const id = ids[i];
     const ov = matchOverride(overrides, id, resolve(dir), home);
-    const cfg = readGlobalConfig(dir, home);
+    const cfg = readGlobalConfig(dir);
     return { dir, id, ov, cfg, short: str(ov?.short)?.slice(0, 3) ?? shortcuts.get(resolve(dir)) };
   });
 

@@ -1,4 +1,3 @@
-import { tr } from '../../../../shared/i18n';
 import { currentWeather, choice, message, subscribers } from '../../world/climate';
 export { intervalMs, conditions, weatherForCycle, initClimate } from '../../world/climate';
 

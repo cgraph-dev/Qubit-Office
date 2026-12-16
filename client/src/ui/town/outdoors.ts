@@ -604,7 +604,7 @@ export function outdoorsScene(
         const f = phase.action === 'incident' ? progress : 1;
         actor(289 - 22 * f, 97 + 58 * f, f < 1 ? 'walk' : 'raise_hand', f < 1 ? 'down' : 'left');
       }
-      if (phase.action !== 'swim') beachAction(c, phase.action, t, age, size);
+      if (phase.action !== 'swim') beachAction(c, phase.action, t, age);
       return;
     }
     const rallyAge = Number.isFinite(elapsed) ? Math.max(0, elapsed) : t % volleyDuration;

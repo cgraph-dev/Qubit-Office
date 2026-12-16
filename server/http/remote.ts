@@ -358,7 +358,7 @@ export class LoginThrottle {
   begin(source: string): boolean {
     if (this.retryAfter(source) > 0) return false;
     const t = this.now();
-    const s = this.live(source, t) ?? this.add(source, t);
+    const s = this.live(source, t) ?? this.add(t);
     this.sources.delete(source); // reinsere: passa a ser a mais recente
     this.sources.set(source, s);
     s.busy = true;
@@ -394,7 +394,7 @@ export class LoginThrottle {
     return s;
   }
 
-  private add(source: string, t: number): SourceState {
+  private add(t: number): SourceState {
     if (this.sources.size >= this.maxSources) {
       // Sai a mais antiga que não está conferindo nem bloqueada (o bloqueio é o que vale guardar); senão, a mais antiga.
       let victim: string | undefined;

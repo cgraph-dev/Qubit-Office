@@ -14,8 +14,7 @@ export function interior(
   row = workroom(),
 ) {
   const ink = '#24253b',
-    gold = '#ffd589',
-    trim = '#663b3b';
+    gold = '#ffd589';
   const accent = palette?.[0] ?? ['#247573', '#426996', '#995576', '#426c58'][layout];
   function r(x: number, y: number, w: number, h: number, color: string) {
     c.fillStyle = color;

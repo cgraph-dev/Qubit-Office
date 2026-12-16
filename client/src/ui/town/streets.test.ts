@@ -27,7 +27,7 @@ it('connects each harbor entrance to the tower with no overlapping central click
       .sort(),
   );
   const [tx, ty] = bay.lots.tower;
-  for (const [id, [x, y, w, h]] of entries) {
+  for (const [id, [x, y, , h]] of entries) {
     expect(bay.network.walkable(x / 8, y / 8), id).toBe(true);
     if (id !== 'tower') expect(bay.directions(x, y, tx, ty).slice(-2), id).toEqual([tx, ty]);
     for (const [other, [u, v, a, b]] of entries)

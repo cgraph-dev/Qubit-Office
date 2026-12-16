@@ -33,9 +33,6 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
     rect(x + 20, y + 6, 2, 2, cream);
   }
   function landmark(id: string, i: number) {
-    const wild = ['castle', 'cave', 'zoo', 'forest', 'cemetery', 'dungeon'].includes(id),
-      shore = ['beach', 'port', 'marina'].includes(id),
-      green = wild || id === 'court';
     const roof = [teal, '#ac4f4b', '#6275a0', '#376987', '#904f6b'][i % 5];
     if (id === 'pool') {
       box(7, 6, 108, 58, cream);

@@ -186,10 +186,10 @@ export function chunksAround(chunk: CityPoint, radius: number = VIEW_RADIUS): Ci
 
 /**
  * Se dá para pisar na posição (em tiles; vale o tile que a contém). Calçadas, pistas e a praça (menos a fonte) sim;
- * lotes não, com ou sem prédio (`occupied` diz quais têm prédio; na v1 os dois bloqueiam igual, e ele fica na
+ * lotes não, com ou sem prédio (`_occupied` diz quais têm prédio; na v1 os dois bloqueiam igual, e ele fica na
  * assinatura para quando o lote vazio virar outra coisa sem mudar quem chama).
  */
-export function isWalkable(x: number, y: number, occupied: (lot: CityPoint) => boolean): boolean {
+export function isWalkable(x: number, y: number, _occupied: (lot: CityPoint) => boolean): boolean {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
   const tx = Math.floor(x);
   const ty = Math.floor(y);

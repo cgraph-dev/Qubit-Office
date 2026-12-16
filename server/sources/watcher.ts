@@ -14,7 +14,7 @@ import type { AccountsService } from '../accounts/service';
 import { errMsg, log } from '../log';
 import type { Office, TranscriptSummary } from '../model/office';
 import { compareVersions, isForeignWindowsEntry, registryStatus, RegistryReader, SHELL_STATUS_VERSION, type RegistryEntry } from './registry';
-import { reportShellDone, SHELL_FALLBACK_MAX_AGE_MS, SHELL_MAX_AGE_MS, shellsByOwner, ShellTracker, toShellJob, type ShellFinish } from './shells';
+import { reportShellDone, SHELL_FALLBACK_MAX_AGE_MS, SHELL_MAX_AGE_MS, shellsByOwner, ShellTracker, type ShellFinish } from './shells';
 import type { AgentSource } from './source';
 import {
   BOOT_RECENT_MS,

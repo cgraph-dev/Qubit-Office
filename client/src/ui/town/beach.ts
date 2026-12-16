@@ -138,7 +138,7 @@ function shouting(c: C, x: number, y: number, t: number) {
 }
 
 // Warning marks describe the incident without assigning misconduct to a session.
-export function beachAction(c: C, action: BeachAction, t: number, elapsed: number, size?: readonly [number, number]) {
+export function beachAction(c: C, action: BeachAction, t: number, elapsed: number) {
   if (action === 'juice' && elapsed >= 1.8) drink(c, 302, 54 + Math.round(21 * Math.min(1, elapsed - 1.8)));
   if (action !== 'incident') return;
   const { box: r } = tools(c);

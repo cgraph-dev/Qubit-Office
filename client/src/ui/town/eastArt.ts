@@ -413,7 +413,7 @@ function depot(c: C) {
 }
 
 function park(c: C) {
-  const { box, panel, shape, roof, vent, glass, entry } = brushes(c);
+  const { box, panel, shape, roof, vent, glass } = brushes(c);
   panel(2, 27, 144, 91, '#789957');
   for (let i = 0; i < 120; i++)
     box(5 + ((i * 79) % 138), 30 + ((i * 31) % 85), 2, 1, i % 2 ? '#b9bd74' : '#5c793f');
