@@ -177,7 +177,7 @@ export function headlands() {
           borders.some(([x, y, w]) => b > y - 10 && b < y + 22 && a > x - 10 && a < x + w * .55 + 10))
         continue;
       const frost = snowDepth(a, b) > 0;
-      if (frost && rand() < 0.74) continue;
+      if (frost && rand() < 0.38) continue;
       const s = trees[Math.floor(rand() * (frost ? 7 : 10))];
       const k = 0.35 + rand() * 0.44;
       // A trunk can clear the path while its crown still hides the walker.

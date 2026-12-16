@@ -1,3 +1,4 @@
+import { venueHorizon } from './venueHorizon';
 import {appearanceFromSeed,characterSprite} from '../../art';
 import { district, ground, curb } from './districtGround';
 import { currentWeather, isOvercast } from '../climate';
@@ -465,6 +466,7 @@ export class Renderer {
       const sh = Math.min(this.base.height - sy, Math.ceil(vy1 - vy0) + 3);
       if (sw > 0 && sh > 0) ctx.drawImage(this.base, sx, sy, sw, sh, this.baseX + sx, this.baseY + sy, sw, sh);
     }
+    if(this.sim.site && vy0 < -32) venueHorizon(ctx,this.sim.site.place,this.sim.building.corridor.rect.w*TILE,this.detailTime);
     this.blitLayer(this.propsBack, vx0, vy0, vx1, vy1);
     // hora do ciclo dia/noite (preferência ou hora forçada; o relógio de parede acompanha a forçada)
     if (this.hourOverride !== null) {

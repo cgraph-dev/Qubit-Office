@@ -561,10 +561,15 @@ export function animateFeature(c: C, id: Place, t: number, visitor: number | nul
       r(x, y - 2, 1, 5, id === 'cave' ? '#87ffff' : gold);
     }
   } else if (['theatre', 'cabaret', 'alley', 'redstreet'].includes(id)) {
-    if (id === 'cabaret') revue(c,t);
+    if (id === 'cabaret' || id === 'redstreet') revue(c,id==='cabaret'?t:t*.68+1.6);
     for (let j = 0; j < 15; j++)
       r(6 + j * 10, 71, 4, 2, (Math.floor(t * 5) + j) % 5 === 0 ? '#fffbd9' : '#f3a955');
-  } else if (!(id in halls)) {
+  } else if (id === 'airport' || id === 'station' || id === 'base') {
+    for(let i=0;i<19;i++) r(4+i*10,74,5,2,(i-Math.floor(t*6))%6===0?'#fffacf':'#598fb4');
+  } else if (id in halls) {
+    const u=30+Math.round(65*(1+Math.sin(t*.72)));
+    r(u,14,1,4,'#fffbd398');r(u-2,15,5,1,'#fffbd398');
+  } else {
     for (let j = 0; j < 5; j++) r(15 + j * 39, 24 + Math.sin(t + j) * 8, 3, 2, '#ffe9a7');
   }
 }

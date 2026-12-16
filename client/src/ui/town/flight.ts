@@ -84,6 +84,10 @@ export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly nu
   const px = x * view.a + view.e,
     py = y * view.d + view.f;
   if (px < -margin || px > c.canvas.width + margin || py < -margin || py > c.canvas.height + margin) return;
+  jet(c,x,y,angle,scale,height,serviceTime,t);
+}
+
+export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,scale:number,height:number,serviceTime=-1,t=0){
   c.save();
   c.translate(x, y);
   c.scale(scale, scale);

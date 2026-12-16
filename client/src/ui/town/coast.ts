@@ -310,9 +310,9 @@ export function coast(
   });
   // Clumps on the scree, with a clear band along the hiking trail.
   for (const centre of [1007, 1218, 1294, 1342]) {
-    for (let k = 0; k < 8; k++) {
+    for (let k = 0; k < 13; k++) {
       const x = centre + ((k * 17) % 47) - 22,
-        y = 103 + ((k * 11) % 16);
+        y = 96 + ((k * 11) % 23);
       if (x < 1043 || x > 1203) prop('pine', x, y, 0.38 + (k % 4) * 0.08);
     }
   }
