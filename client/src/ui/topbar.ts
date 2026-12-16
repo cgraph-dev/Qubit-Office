@@ -10,7 +10,6 @@ import { TIMELAPSE_ICONS } from './timelapse-icons';
 import { focusPermission, nextPermissionAgent, permissionAgents } from './permission';
 import { UsageCards } from './usage';
 import { VersionChip } from './version';
-import { wordmark } from './widgets';
 import { tr } from '../../../shared/i18n';
 
 interface CounterRefs {
@@ -66,22 +65,21 @@ export class TopBar implements UiComponent {
     }
     const loading = h('div', { class: 'ui-town-loading', role: 'status' },
       h('strong', { text: tr('Mapa da cidade') }),
-      h('div', { attrs: { 'data-arcade-loading': '' } }),
     );
     button.setAttribute('aria-busy', 'true');
     if (skyline && !skyline.isConnected) loading.prepend(skyline.cloneNode(true));
     this.ctx.root.append(loading);
     try {
-      // Paint the meter before the first synchronous terrain pass.
+      // Paint the skyline before the first synchronous terrain pass.
       const [town] = await Promise.all([
         import('./town'),
         new Promise<void>((ready) => requestAnimationFrame(() => requestAnimationFrame(() => ready()))),
       ]);
       if (!button.isConnected) return;
       town.openTown(this.ctx);
-      // The first city draw is the expensive one. Play the burst once it has painted.
+      const townView = this.ctx.root.querySelector('dialog.town[open]');
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (button.isConnected && this.ctx.root.querySelector('dialog.town[open]'))
+        if (button.isConnected && townView?.matches('[open]') && townView.isConnected)
           button.dispatchEvent(new Event('city-map-ready', { bubbles: true }));
       }));
     } finally {
@@ -191,7 +189,7 @@ export class TopBar implements UiComponent {
           'div',
           { class: 'ui-brand' },
           mark,
-          h('div', { class: 'ui-brand__text' }, wordmark(), this.status),
+          h('div', { class: 'ui-brand__text' }, this.localClock, this.status),
         ),
       ),
       counterWrap,
@@ -215,7 +213,17 @@ export class TopBar implements UiComponent {
     this.panelGroup.prepend(btn);
   }
 
+  private readonly localClock = h('time', { class: 'ui-local-clock' });
+  private minute = -1;
+
   render(): void {
+    const localTime = new Date();
+    const minute = Math.floor(localTime.getTime() / 60000);
+    if (minute !== this.minute) {
+      this.minute = minute;
+      this.localClock.textContent = localTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      this.localClock.dateTime = localTime.toISOString();
+    }
     const { store } = this.ctx;
     const snap = store.snapshot;
 

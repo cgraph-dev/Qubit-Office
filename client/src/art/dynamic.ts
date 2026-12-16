@@ -675,7 +675,7 @@ function skyAt(hour: number): { top: string; bottom: string; night: number; day:
   return { top: mix(t0, t1, u), bottom: mix(b0, b1, u), night, day };
 }
 
-export function drawWindowView(ctx: Ctx, r: Rect, hour: number, t: number, seed: number): void {
+export function drawWindowView(ctx: Ctx, r: Rect, hour: number, t: number, seed: number, place = 'tower', weather = ''): void {
   const x = Math.round(r.x);
   const y = Math.round(r.y);
   const w = Math.round(r.w);
@@ -685,8 +685,10 @@ export function drawWindowView(ctx: Ctx, r: Rect, hour: number, t: number, seed:
   const s = seed >>> 0;
   const sky = skyAt(hour);
   for (let i = 0; i < h; i++) fill(ctx, x, y + i, w, 1, mix(sky.top, sky.bottom, i / Math.max(1, h - 1)));
+  const overcast = ['clouds', 'fog', 'snow', 'rain'].includes(weather);
+  if (overcast) fill(ctx, x, y, w, h, '#58688366');
   // Estrelas e lua.
-  if (sky.night > 0.3) {
+  if (!overcast && sky.night > 0.3) {
     for (let k = 0; k < 7; k++) {
       const hh = h32(s, k + 101);
       const sx = x + (hh % w);
@@ -701,7 +703,7 @@ export function drawWindowView(ctx: Ctx, r: Rect, hour: number, t: number, seed:
   }
   // Sol (arco ao longo do dia).
   const hr = ((hour % 24) + 24) % 24;
-  if (hr > 5.6 && hr < 19) {
+  if (!overcast && hr > 5.6 && hr < 19) {
     const p = (hr - 5.6) / 13.4;
     const sx = x + Math.floor(p * (w - 3));
     const sy = y + Math.floor((1 - Math.sin(p * Math.PI)) * (h * 0.55)) + 1;
@@ -726,30 +728,77 @@ export function drawWindowView(ctx: Ctx, r: Rect, hour: number, t: number, seed:
       }
     }
   }
-  // Silhueta da cidade (janelas acesas à noite).
-  const city = mix('#8ea8c6', '#1a2138', Math.max(sky.night, 1 - sky.day) * 0.9);
-  const cityFar = mix('#b3c6dc', '#262f4d', Math.max(sky.night, 1 - sky.day) * 0.9);
-  let bx = x;
-  let k = 0;
-  while (bx < x + w) {
-    const hh = h32(s, k + 300);
-    const bw = 3 + (hh % 4);
-    const bh = 3 + ((hh >>> 4) % Math.max(2, Math.floor(h * 0.42)));
-    const far = (hh >>> 9) % 3 === 0;
-    const ww = Math.min(bw, x + w - bx);
-    fill(ctx, bx, y + h - bh - (far ? 2 : 0), ww, bh + (far ? 2 : 0), far ? cityFar : city);
-    if (sky.night > 0.2) {
-      for (let wy = y + h - bh + 1; wy < y + h - 1; wy += 2) {
-        for (let wx = bx + 1; wx < bx + ww - 1; wx += 2) {
-          const on = h32(s + wx * 31, wy) % 3 === 0;
-          if (on) fill(ctx, wx, wy, 1, 1, Math.floor(t / 3000 + wx + wy) % 17 === 0 ? '#c99a40' : '#f7d77a');
-        }
-      }
-    } else if (!far && bw > 3) {
-      for (let wy = y + h - bh + 1; wy < y + h - 1; wy += 2) fill(ctx, bx + 1, wy, ww - 2, 1, mix(city, '#e6f0fa', 0.35));
+  const base = y + h;
+  const shade = (day: string, night: string) => mix(day, night, sky.night);
+  if (['beach','island','marina','port','prison'].includes(place)) {
+    const horizon = base - Math.ceil(h * .42);
+    fill(ctx, x, horizon, w, base - horizon, shade('#309fac', '#123955'));
+    const surf = shade('#aff4df', '#618dae');
+    for (let i = 0; i < 8; i++)
+      fill(ctx, x + ((Math.floor(t / 450) + i * 7 + s) % w), horizon + i % (base - horizon), 3, 1, surf);
+    const boat = x - 5 + (Math.floor(t / 850) + s) % (w + 5);
+    fill(ctx, boat, horizon + 1, 5, 1, '#712f40');
+    fill(ctx, boat + 2, horizon - 2, 1, 3, '#ffe8af');
+    fill(ctx, boat + 3, horizon - 1, 1, 2, '#fff3da');
+  } else if (['airport','cave','dungeon','castle','cemetery'].includes(place)) {
+    const alpine = place === 'airport' || place === 'cave';
+    const rock = shade(alpine ? '#748ba8' : '#655477', '#282743');
+    const crest = shade(alpine ? '#edfaff' : '#9985aa', '#49496a');
+    for (let i = 0; i < w; i++) {
+      const height = 3 + Math.round(Math.abs(((i + s) % 14) - 7) * h / 14);
+      fill(ctx, x + i, base - height, 1, height, rock);
+      fill(ctx, x + i, base - height, 1, height > h / 2 ? 3 : 1, crest);
     }
-    bx += bw;
-    k++;
+    if (place === 'airport') {
+      fill(ctx, x, base - 3, w, 3, '#383951');
+      for (let i = 0; i < w; i += 5) fill(ctx, x + i, base - 2, 2, 1, '#ffc868');
+    }
+  } else if (['zoo','forest','park','garden','fair','farm','homes','suburb','school','trailers','football','court','pool','pingpong','base'].includes(place)) {
+    const winter = weather === 'snow';
+    fill(ctx, x, base - 4, w, 4, shade(winter ? '#ddecf8' : '#96be61', '#203947'));
+    const crown = shade('#43814b','#173545');
+    const leaf = shade(winter ? '#ecffff' : '#88bb4a','#325956');
+    for (let i = 0; i < w; i += 6) {
+      const top = base - 6 - h32(s, i) % 5;
+      fill(ctx, x + i + 2, top, 1, base - top - 2, '#523842');
+      fill(ctx, x + i, top, 5, 4, crown);
+      fill(ctx, x + i + 1, top - 1, 3, 2, leaf);
+    }
+  } else {
+    // Silhueta da cidade (janelas acesas à noite).
+    const city = mix('#8ea8c6', '#1a2138', Math.max(sky.night, 1 - sky.day) * 0.9);
+    const cityFar = mix('#b3c6dc', '#262f4d', Math.max(sky.night, 1 - sky.day) * 0.9);
+    let bx = x;
+    let k = 0;
+    while (bx < x + w) {
+      const hh = h32(s, k + 300);
+      const bw = 3 + (hh % 4);
+      const bh = 3 + ((hh >>> 4) % Math.max(2, Math.floor(h * 0.42)));
+      const far = (hh >>> 9) % 3 === 0;
+      const ww = Math.min(bw, x + w - bx);
+      fill(ctx, bx, y + h - bh - (far ? 2 : 0), ww, bh + (far ? 2 : 0), far ? cityFar : city);
+      if (sky.night > 0.2) {
+        for (let wy = y + h - bh + 1; wy < y + h - 1; wy += 2) {
+          for (let wx = bx + 1; wx < bx + ww - 1; wx += 2) {
+            const on = h32(s + wx * 31, wy) % 3 === 0;
+            if (on) fill(ctx, wx, wy, 1, 1, Math.floor(t / 3000 + wx + wy) % 17 === 0 ? '#c99a40' : '#f7d77a');
+          }
+        }
+      } else if (!far && bw > 3) {
+        for (let wy = y + h - bh + 1; wy < y + h - 1; wy += 2) fill(ctx, bx + 1, wy, ww - 2, 1, mix(city, '#e6f0fa', 0.35));
+      }
+      bx += bw;
+      k++;
+    }
+  }
+  if (weather === 'fog') fill(ctx, x, y, w, h, '#b8c5d89e');
+  if (weather === 'rain' || weather === 'snow') {
+    const snow = weather === 'snow';
+    for (let i = 0; i < 12; i++) {
+      const time = Math.floor(t / (snow ? 140 : 42));
+      const dx = (s + i * 17 + Math.floor(time / 4)) % w;
+      fill(ctx, x + dx, y + (time + i * 11) % h, 1, snow ? 1 : 3, snow ? '#ffffff' : '#b4e8ffbb');
+    }
   }
 }
 

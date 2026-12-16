@@ -367,7 +367,7 @@ export interface ArtModule {
   /** Post-its do quadro kanban (colunas: a fazer / fazendo / feito). */
   drawBoard(ctx: CanvasRenderingContext2D, r: Rect, items: readonly { status: 'pending' | 'in_progress' | 'completed' }[], t: number): void;
   /** Céu + horizonte visto pela janela conforme a hora local (0–24, fracionária). */
-  drawWindowView(ctx: CanvasRenderingContext2D, r: Rect, hour: number, t: number, seed: number): void;
+  drawWindowView(ctx: CanvasRenderingContext2D, r: Rect, hour: number, t: number, seed: number, place?: string, weather?: string): void;
   drawClock(ctx: CanvasRenderingContext2D, r: Rect, date: Date): void;
   roomTheme(seed: number): RoomTheme;
   iconSprite(name: IconName): Sprite;

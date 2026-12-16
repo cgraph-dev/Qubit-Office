@@ -1,3 +1,4 @@
+import { isOvercast } from '../climate';
 // Iluminação do ciclo dia/noite: um mapa de luz em cache (exterior escurecido e azulado, interiores
 // acesos, halos de postes e luminárias) multiplicado sobre a cena, e os brilhos por frame (monitores,
 // TV, máquinas, faróis dos carros, vaga-lumes). As cores vêm de daylight.ts (puro).
@@ -503,7 +504,7 @@ export class Lighting {
         }
       }
     }
-    this.drawSunbeams(ctx, scene, view);
+    if (!isOvercast()) this.drawSunbeams(ctx, scene, view);
     if (n > 0.2) {
       for (const prop of scene.exterior.props) {
         if (prop.kind !== 'lamp' || !inView(prop.x, prop.y, 64)) continue;

@@ -374,7 +374,7 @@ export class UsageCards {
       {
         class: 'ui-usage-card__how',
         type: 'button',
-        title: tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)'),
+        attrs: { 'aria-label': tr('Como mostrar o uso desta conta (abre a ajuda em “Contas e uso”)') },
         on: { click: () => {
           const section = howBtn.dataset.help;
           this.ctx.openHelp(section === 'qubit' || section === 'codex' ? section : 'usage');

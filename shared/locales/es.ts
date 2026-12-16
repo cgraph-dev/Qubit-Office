@@ -1600,7 +1600,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Ciclo dia/noite": "Ciclo día/noche",
   "Sempre dia": "Siempre de día",
   "Sempre noite": "Siempre de noche",
-  "Automático: céu, luzes e sol nas janelas seguem a hora local.": "Automático: el cielo, las luces y el sol en las ventanas siguen la hora local.",
+  "Automático: hora local e clima a cada 30 min. Selecione para permitir localização aproximada via Open-Meteo.": "Automático sigue la hora local y consulta el tiempo cada 30 min. Selecciónalo para permitir la ubicación aproximada con Open-Meteo.",
   "Tema do escritório": "Tema de la oficina",
   "Natal": "Navidad",
   "Halloween": "Halloween",

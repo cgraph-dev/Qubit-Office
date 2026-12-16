@@ -1,3 +1,4 @@
+import { currentWeather, isOvercast } from '../climate';
 import { roomAir, furnishings } from './roomDetails';
 import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
@@ -29,7 +30,7 @@ import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
 import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
-import { decorateElevator, drawSeasonalLights, drawSeasonalWindow, seasonalCostume, seasonalFurniture } from './seasonal';
+import { decorateElevator, drawSeasonalLights, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
 
 const enum K {
@@ -477,7 +478,7 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
-      if (anim.mode === 'none') roomAir(ctx, vis.layout, this.detailTime, 1 - this.lighting.night);
+      if (anim.mode === 'none') roomAir(ctx, vis.layout, this.detailTime, (1 - this.lighting.night) * (isOvercast() ? .15 : 1));
       if (vis.layout.feature && anim.mode === 'none') {
         const still = reducedMotion();
         const seat = vis.layout.spots.find(s => {
@@ -819,7 +820,7 @@ export class Renderer {
     }
   }
 
-  private drawWindow(w: WallVis, hour: number, now: number, alpha: number, rise = 0): void {
+  private drawWindow(w: WallVis, hour: number, _now: number, alpha: number, rise = 0): void {
     const { ctx } = this;
     const s = wallSprites(this.art, 'window', w.variant, 0, w.seed);
     if (!s) return;
@@ -830,8 +831,8 @@ export class Renderer {
       r = { x: b.x + 2, y: b.y + 2, w: b.w - 4, h: b.h - 4 };
     }
     ctx.globalAlpha *= alpha;
-    this.safe(() => this.art.drawWindowView(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, hour, now, w.seed));
-    drawSeasonalWindow(ctx, this.theme, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, now, w.seed);
+    this.safe(() => this.art.drawWindowView(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h },
+      hour, this.detailTime * 1000, w.seed, this.sim.site?.place, currentWeather()));
     ctx.drawImage(s.base.canvas, o.x, o.y + rise);
   }
 

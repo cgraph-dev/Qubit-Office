@@ -1,0 +1,113 @@
+import { tr } from '../../../shared/i18n';
+
+export const intervalMs = 30 * 60 * 1000;
+
+export function conditions(code: number) {
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rain';
+  return code >= 45 ? 'fog' : code >= 2 ? 'clouds' : '';
+}
+
+// The forecast belongs to the application, not the lifetime of the map dialog.
+export let choice: string | undefined;
+export let message = '';
+export const subscribers = new Set<() => void>();
+function notify() {
+  for (const update of subscribers) update();
+}
+export function currentWeather() {
+  return choice === 'live' ? mode : choice ?? '';
+}
+let mode = '';
+let timer: number | undefined;
+let request: AbortController | undefined;
+let next = 0;
+const key = 'qubit-city-local-weather';
+function stop() {
+  window.clearTimeout(timer);
+  request?.abort();
+  request = undefined;
+}
+async function refresh() {
+  if (choice !== 'live' || document.hidden || Date.now() < next) return;
+  next = Date.now() + intervalMs;
+  window.clearTimeout(timer);
+  timer = window.setTimeout(refresh, intervalMs);
+  request?.abort();
+  const controller = (request = new AbortController());
+  const timeout = window.setTimeout(() => controller.abort(), 25000);
+  message = tr('Consultando clima local…');
+  notify();
+  try {
+    const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 12000, maximumAge: 300000 }),
+    );
+    if (request !== controller) return;
+    const params = new URLSearchParams({
+      latitude: coords.latitude.toFixed(1),
+      longitude: coords.longitude.toFixed(1),
+      current: 'weather_code',
+    });
+    const res = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {
+      signal: controller.signal,
+      referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+    });
+    if (!res.ok) throw Error();
+    const code = (await res.json()).current.weather_code;
+    if (!Number.isFinite(code)) throw Error();
+    if (request !== controller) return;
+    mode = conditions(code);
+    message =
+      (mode === 'fog'
+        ? tr('Neblina')
+        : mode === 'clouds'
+          ? tr('Nublado')
+          : mode === 'rain' ? tr('Chuva') : mode === 'snow' ? tr('Neve') : tr('Céu limpo')) +
+      ' · ' +
+      new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  } catch {
+    if (request === controller) message = tr('Clima indisponível. Nova tentativa em 30 min.');
+  } finally {
+    window.clearTimeout(timeout);
+    if (request === controller) notify();
+  }
+}
+export function choose(value: string) {
+  if (choice === value) return;
+  stop();
+  choice = value;
+  mode = message = '';
+  next = 0;
+  try {
+    localStorage.setItem(key, value === 'live' ? '1' : value || 'clear');
+  } catch {}
+  document.removeEventListener('visibilitychange', refresh);
+  if (choice === 'live') {
+    document.addEventListener('visibilitychange', refresh);
+    void refresh();
+  }
+  notify();
+}
+export function weatherForCycle(cycle: string) {
+  if (cycle === 'auto') choose('live');
+  else if (choice === 'live' || choice === undefined) choose('');
+}
+export function initClimate(cycle: string) {
+  if (choice !== undefined) return;
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(key); } catch {}
+  if (stored === '1') choose('live');
+  else if (stored !== null) choose(['rain','snow','leaves','fireflies'].includes(stored) ? stored : '');
+  else if (cycle === 'auto') {
+    // Don't prompt on first launch. Selecting Automatic requests location.
+    void navigator.permissions?.query({name:'geolocation'}).then(permission => {
+      if (permission.state === 'granted' && choice === undefined) choose('live');
+    }).catch(() => {});
+  }
+}
+export function isOvercast() {
+  const value = currentWeather();
+  return value === 'rain' || value === 'snow' || value === 'clouds' || value === 'fog';
+}

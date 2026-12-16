@@ -207,7 +207,7 @@ document.addEventListener(
 // Keep the full gallery stage in flow. The native status stays accessible.
 // Reuse the element because the upstream canvas runtime has its own frame loop.
 const loaders =
-  '.qsk-loading,[data-arcade-loading],.ui-city-loading:not([hidden]),.city-busy,.ui-lapse.is-loading .ui-lapse__track';
+  '.qsk-loading,[data-arcade-loading],.city-busy,.ui-lapse.is-loading .ui-lapse__track';
 let loading;
 let replayTimer;
 const watchLoader = new MutationObserver(checkLoader);
@@ -544,16 +544,26 @@ function hintFor(event) {
   const field = event.target.closest?.('[title]');
   if (!field || field.closest('.xterm,[data-arcade-fx],.ui-usage,[data-place]') ||
       field.contains(event.relatedTarget) || (event.type === 'focusin' && !field.matches(':focus-visible'))) return;
+  if (hideHint?.field === field) return;
   hideHint?.();
   const tip = document.createElement('div');
   tip.className = 'city-hint';
   tip.setAttribute('role','tooltip');
-  let saved;
+  let saved = field.getAttribute('title');
+  if (!saved) return;
+  field.setAttribute('title', '');
+  // Live session labels are rewritten while hovered. Suppress the native
+  // balloon until the pointer leaves, including after a click or scroll.
+  const watcher = new MutationObserver(() => {
+    const title = field.getAttribute('title');
+    if (!title) return;
+    tip.textContent = saved = title;
+    field.setAttribute('title', '');
+  });
+  watcher.observe(field, { attributes:true, attributeFilter:['title'] });
   const timer = setTimeout(() => {
-    if (!field.isConnected || !field.title) return;
-    saved = field.title;
+    if (!field.isConnected) return close();
     tip.textContent = saved;
-    field.title = '';
     (field.closest('dialog:modal,:popover-open') || document.body).append(tip);
     const r = field.getBoundingClientRect();
     const host = tip.offsetParent?.getBoundingClientRect();
@@ -565,12 +575,14 @@ function hintFor(event) {
   const close = () => {
     clearTimeout(timer);
     tip.remove();
-    if (saved && field.getAttribute('title') === '') field.title = saved;
+    watcher.disconnect();
+    if (saved && field.getAttribute('title') === '') field.setAttribute('title', saved);
     field.removeEventListener('pointerleave', close);
     field.removeEventListener('focusout', close);
-    hideHint = undefined;
+    if (hideHint?.field === field) hideHint = undefined;
   };
-  hideHint = close;
+  hideHint = () => { clearTimeout(timer); tip.remove(); };
+  hideHint.field = field;
   field.addEventListener('pointerleave', close);
   field.addEventListener('focusout', close);
 }

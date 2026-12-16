@@ -1791,7 +1791,7 @@ export function cityMap(
     }
     visible.clear();
     activeFeet.clear();
-    const ambient = cityAmbient(climate.value === 'live' ? 'auto' : ctx.prefs.daylight);
+    const ambient = cityAmbient(ctx.prefs.daylight);
     if (draw && !classic) bankAndPuddles(c,stopBenches,localWeather.value() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
@@ -1998,7 +1998,7 @@ export function cityMap(
         pin.style.width = w + 'px';
         pin.style.height = h + 'px';
         pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
-        if (scale >= 1.4 && (!swimming || pin.matches(':hover,:focus-visible'))) caption(pin.title, x, y - 6, true);
+        if (scale >= 1.4 && (!swimming || pin.matches(':hover,:focus-visible'))) caption(pin.getAttribute('aria-label') ?? '', x, y - 6, true);
         return true;
     }
     const hosts: { depth: number; paint: () => void }[] = [];

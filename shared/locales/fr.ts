@@ -1574,7 +1574,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Ciclo dia/noite": "Cycle jour/nuit",
   "Sempre dia": "Toujours jour",
   "Sempre noite": "Toujours nuit",
-  "Automático: céu, luzes e sol nas janelas seguem a hora local.": "Automatique : le ciel, les lumières et le soleil aux fenêtres suivent l'heure locale.",
+  "Automático: hora local e clima a cada 30 min. Selecione para permitir localização aproximada via Open-Meteo.": "Le mode automatique suit l’heure locale et vérifie la météo toutes les 30 min. Sélectionnez-le pour autoriser la localisation approximative via Open-Meteo.",
   "Idioma da interface": "Langue de l'interface",
   "Dados": "Données",
   "Modo demonstração": "Mode démonstration",

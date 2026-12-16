@@ -480,7 +480,13 @@ body .city-flare {
   color: #ffe495;
   font: 700 clamp(20px, 5vw, 36px)/1.2 var(--font-px);
 }
-.ui-town-loading [data-arcade-loading] { width: min(440px, 80vw); }
+.ui-local-clock {
+  font: 800 14px/1.1 ui-monospace, monospace;
+  letter-spacing: .08em;
+  color: #ffdd88;
+  padding-inline-start: 5px;
+  text-shadow: 0 2px #501b44;
+}
 
 /* One keyboard indicator around the compound control. Keep the terminal
    next/previous buttons independently focusable. */
@@ -518,4 +524,8 @@ body .city-flare {
 .ui-brand__mark img[src$="city-q.svg"] {
   image-rendering: auto;
   filter: drop-shadow(0 2px 0 #160b2b) drop-shadow(0 0 4px #5feaea44);
+}
+
+@media (max-width:1040px) {
+  .ui-local-clock { display:none }
 }

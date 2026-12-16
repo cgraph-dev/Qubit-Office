@@ -60,13 +60,12 @@
       }
       #city-boot.is-hidden { opacity: 0; pointer-events: none; }
       #city-boot .city-horizon { position: absolute; bottom: 0; width: 100%; height: min(66%,52vw); z-index:-1; }
-      #city-boot .city-loader { width:min(440px,86vw); text-align:center; transform:translateY(-2vh); }
+      #city-boot .city-loader { width:min(440px,86vw); text-align:center; transform:translateY(-12vh); }
       #city-boot strong { font: 900 clamp(32px, min(9vw,10vh), 59px)/1 system-ui,sans-serif;
         display:block; letter-spacing:-.05em; text-transform:uppercase; color:#fff1b2;
         text-shadow: 0 3px #eb8152, 0 6px #9a395a, 0 9px #251839; }
       #city-boot p { font: 600 14px/1.45 system-ui,sans-serif; margin:20px auto 0;
         min-height: 21px; color:#fff1e0; text-shadow:0 2px 3px #140b22; }
-      #city-boot [data-arcade-loading] { min-height:min(245px,44vw,51vh); }
       @media(max-height:460px){
         #city-boot .city-loader{transform:none}
         #city-boot strong,.ui-town-loading strong{font-size:26px}
@@ -82,7 +81,7 @@
         @keyframes beacons { from { opacity:.4 } to { opacity:1 } }
       }
     </style>
-    <script type="module" src="/assets/arcade/controls.js?v=city8" vite-ignore></script>
+    <script type="module" src="/assets/arcade/controls.js?v=city9" vite-ignore></script>
   </head>
   <body>
     <canvas id="world"></canvas>
@@ -130,7 +129,6 @@
       <div class="city-loader">
         <strong>Qubit City</strong>
         <p class="ui-splash__text"></p>
-        <div data-arcade-loading></div>
       </div>
     </div>
     <div id="ui"></div>

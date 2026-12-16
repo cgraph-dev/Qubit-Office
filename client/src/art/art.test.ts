@@ -836,6 +836,22 @@ describe('desenhos por quadro', () => {
     expect(some('show', 1, 7000)).toBe(false);
   });
 
+  it('keeps terrain and weather within the window and varies by site, sky and time', () => {
+    const glass = { x: 4, y: 6, w: 24, h: 15 };
+    const view = (place: string, weather: string, hour = 12) => {
+      const { ctx, rects } = fakeCtx();
+      drawWindowView(ctx, glass, hour, 5000, 9, place, weather);
+      expect(inside(rects, glass)).toBe(true);
+      return rects;
+    };
+    for (const site of ['airport', 'marina', 'forest', 'castle', 'tower']) {
+      const clear = view(site, '');
+      expect(view(site, '', 23)).not.toEqual(clear);
+      for (const sky of ['rain', 'snow', 'fog', 'clouds']) expect(view(site, sky)).not.toEqual(clear);
+    }
+    expect(view('beach', '')).not.toEqual(view('forest', ''));
+  });
+
   it('drawWindowView, drawBoard e drawClock ficam dentro do retângulo', () => {
     const r = { x: 4, y: 6, w: 24, h: 15 };
     for (const hour of [0, 3, 5.8, 7, 12, 17.5, 18.4, 19.6, 22, 23.99]) {

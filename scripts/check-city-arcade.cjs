@@ -36,16 +36,15 @@ for (const [path, hash] of Object.entries(pins)) {
         (process.env.CITY_URL || 'http://127.0.0.1:4747/') + '?mock=1&sessions=6&seed=2&speed=0.01',
         { waitUntil: 'commit' },
       );
-      await p.waitForFunction(() => document.querySelector('#city-boot aura-meter')?.level >= 2);
-      const pill = await p.locator('#city-boot aura-meter .pill').boundingBox();
-      assert(pill.width > 200 && pill.x > 0 && pill.x + pill.width < width);
-      const firstLoader = await p.locator('#city-boot aura-meter').elementHandle();
+      await p.locator('#city-boot strong').waitFor();
+      assert.equal(await p.locator('#city-boot aura-meter').count(), 0);
+      const firstLoader = await p.locator('#city-boot').elementHandle();
       done();
       await p.locator('.ui-btn-town').waitFor();
       assert(await firstLoader.evaluate((el) => {
         const splash = document.querySelector('.ui-splash');
-        return !splash || (splash.id === 'city-boot' && splash.querySelector('aura-meter') === el);
-      }), 'Hydration replaced the startup meter');
+        return !splash || (splash === el);
+      }), 'Hydration replaced the startup skyline');
       await p.locator('.ui-splash').waitFor({ state: 'detached' });
       await p.evaluate(() => {
         window.hits = [];
@@ -55,8 +54,11 @@ for (const [path, hash] of Object.entries(pins)) {
         }).observe(document.body, { childList: true, subtree: true });
         document.addEventListener('city-map-ready', () => {
           const node = document.querySelector('aura-button');
-          const start = performance.now();
-          function frame() {
+          // A slow frame can outlast the text burst. Measure the actual
+          // insertion as well as every painted frame until teardown.
+          const observer = new MutationObserver(sample);
+          observer.observe(node.shadowRoot, { childList: true, subtree: true });
+          function sample() {
             if (!node.isConnected) return;
             // The transparent canvas bleed may extend beyond the viewport.
             // Check the actual impact origin and visible lettering instead.
@@ -70,7 +72,11 @@ for (const [path, hash] of Object.entries(pins)) {
             });
             parts.push(['center within shake radius', 5 - Math.abs(dx), 5 - Math.abs(dy)]);
             window.hits.push(parts);
-            if (performance.now() - start < 850) requestAnimationFrame(frame);
+          }
+          function frame() {
+            if (!node.isConnected) return observer.disconnect();
+            sample();
+            requestAnimationFrame(frame);
           }
           frame();
         });
@@ -113,7 +119,7 @@ for (const [path, hash] of Object.entries(pins)) {
         });
       await p.locator('aura-button').waitFor({ state: 'detached' });
       const { hits, charged } = await p.evaluate(() => ({ hits: window.hits, charged: window.charged }));
-      assert(charged);
+      assert.equal(charged, false);
       for (const parts of hits)
         for (const [name, ...edges] of parts)
           assert(Math.min(...edges) >= -0.1, JSON.stringify({ name, edges }));

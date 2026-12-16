@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { conditions, intervalMs, liveClimate } from './liveClimate';
+import { conditions, intervalMs, liveClimate, weatherForCycle } from './liveClimate';
 
 it('maps precipitation and visibility to the city effects', () => {
   expect([0, 2, 45, 51, 63, 71, 77, 80, 85, 86, 95].map(conditions)).toEqual([
@@ -52,7 +52,18 @@ it('limits requests to half-hour intervals and never sends full coordinates', as
     await vi.advanceTimersByTimeAsync(intervalMs);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(live.value()).toBe('rain');
+    weatherForCycle('auto');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(select.value).toBe('live');
+    expect(live.value()).toBe('snow');
     live.dispose();
+    // Closing Map cannot stop the windows from receiving new forecasts.
+    await vi.advanceTimersByTimeAsync(intervalMs);
+    expect(fetch).toHaveBeenCalledTimes(4);
+    weatherForCycle('night');
+    expect(live.value()).toBe('');
+    await vi.advanceTimersByTimeAsync(intervalMs);
+    expect(fetch).toHaveBeenCalledTimes(4);
   } finally {
     vi.unstubAllGlobals();
     vi.useRealTimers();

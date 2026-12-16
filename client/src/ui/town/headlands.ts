@@ -54,6 +54,13 @@ function ridgeCrops(c: CanvasRenderingContext2D) {
   }
 }
 
+// Raised borders sit in the gaps
+// between the walking loop and the seats, leaving their fronts open.
+const borders = [
+  [216, -35, 28], [309, -44, 24],
+  [402, -13, 30], [236, -8, 48], [292, -12, 42], [344, -12, 42], [426, -14, 36],
+];
+
 export function headlands() {
   const tile = document.createElement('canvas');
   tile.width = cityWidth + 2 * margin.side;
@@ -139,37 +146,6 @@ export function headlands() {
     c.fillRect(x - 0.6, y - 1.6, 0.7, 2);
     c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
     c.fillRect(x, y - 2, 1.1, 1.1);
-  }
-  // Mark the ridge midway with a marquee and a scalloped festoon over the gate.
-  c.save();
-  for (const x of [315,351]) {
-    c.fillStyle='#452843';
-    c.fillRect(x,-66,4,22);
-    c.fillStyle='#ffd381';
-    c.fillRect(x+1,-66,1,21);
-    c.fillRect(x-1,-69,6,4);
-  }
-  c.fillStyle='#40223e';
-  c.fillRect(313,-65,44,12);
-  c.fillStyle='#a92f5f';
-  c.fillRect(314,-64,42,10);
-  c.fillStyle='#fff0ad';
-  c.textAlign='center';
-  c.font='bold 8px monospace';
-  c.fillText('★ FAIR ★',335,-56);
-  c.restore();
-  // Raised borders sit in the gaps
-  // between the walking loop and the seats, leaving their fronts open.
-  const borders = [
-    [216, -35, 28], [309, -44, 24],
-    [402, -13, 30], [236, -8, 48], [292, -12, 42], [344, -12, 42], [426, -14, 36],
-  ];
-  for (const [x, y, w] of borders) {
-    c.save();
-    c.translate(x, y);
-    c.scale(0.55, 0.55);
-    bed(c, 0, 0, w, x % 3);
-    c.restore();
   }
   // Timber aprons end at the path edge. Side railings leave the centre
   // open for the boarding line and the two return lanes.
@@ -303,6 +279,50 @@ export function headlands() {
 }
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
+  // Paint on the moving layer so the marquee and blooms resolve at camera scale.
+  c.save();
+  c.fillStyle = '#42243b';
+  c.translate(336, 0);
+  c.scale(.8, 1);
+  c.translate(-335, 0);
+  for (const x of [316, 351]) {
+    c.fillRect(x, -66, 3, 21);
+    c.fillStyle = '#ffbd68';
+    c.fillRect(x + .65, -66, .8, 20);
+    c.fillStyle = '#42243b';
+  }
+  c.beginPath();
+  c.roundRect(315,-70,40,16,4);
+  c.fill();
+  c.strokeStyle = '#ffb859';
+  c.lineWidth = .85;
+  c.stroke();
+  c.fillStyle = '#a51f50';
+  c.beginPath();
+  c.roundRect(316.5,-68.5,37,13,3);
+  c.fill();
+  c.textAlign = 'center';
+  c.font = '900 10px sans-serif';
+  c.fillStyle = '#4d173c';
+  c.fillText('FAIR',335,-57,26);
+  c.fillStyle = '#fff6bd';
+  c.fillText('FAIR',335,-58,26);
+  for (let i=0;i<9;i++) {
+    c.fillStyle = (Math.floor(t*3)+i)%3 ? '#ffb548' : '#fffad0';
+    for (const y of [-69,-55]) {
+      c.beginPath();
+      c.arc(319+i*4,y,.65,0,Math.PI*2);
+      c.fill();
+    }
+  }
+  c.restore();
+  for (const [x, y, w] of borders) {
+    c.save();
+    c.translate(x, y);
+    c.scale(0.55, 0.55);
+    bed(c, 0, 0, w, x % 3);
+    c.restore();
+  }
   fairground(c, t);
   c.fillStyle = '#c0f9f8';
   for (let i = 0; i < 14; i++) {

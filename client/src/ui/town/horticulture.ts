@@ -76,100 +76,66 @@ export function bed(c: C, x: number, y: number, w: number, kind = 0) {
   let tile = planters.get(key);
   if (!tile) {
     tile = document.createElement('canvas');
-    tile.width = w;
-    tile.height = 18;
-    plant(tile.getContext('2d')!, w, kind);
+    tile.width = w * 4;
+    tile.height = 72;
+    const g = tile.getContext('2d')!;
+    g.scale(4, 4);
+    plant(g, w, kind);
     planters.set(key, tile);
   }
   c.fillStyle = '#25244138';
   c.fillRect(x + 2, y - 4, w, 6);
-  c.drawImage(tile, x, y - 18);
+  c.drawImage(tile, x, y - 18, w, 18);
 }
 
 function plant(c: C, w: number, kind: number) {
-  const r = brush(c);
-  const dark = '#203f3c';
-  // Recessed soil, copper corners, tongue-and-groove boards and a bevelled lip.
-  r(0, 7, w, 11, '#453040');
-  r(1, 8, w - 2, 4, '#744236');
-  r(1, 13, w - 2, 4, '#983f33');
-  for (let a = 1; a < w - 2; a += 8) {
-    r(a, 14, Math.min(7, w - 1 - a), 3, '#c56c42');
-    r(a, 14, Math.min(7, w - 1 - a), 1, '#eb9655');
-    r(a + 1, 16, Math.min(3, w - 2 - a), 1, '#a3513c');
-  }
-  r(0, 12, w, 1, '#ffce80');
-  for (const x of [1, w - 4]) {
-    r(x, 12, 3, 5, '#753936');
-    r(x, 12, 2, 4, '#db8642');
-    r(x, 13, 1, 1, '#fff0a0');
-  }
-  if (kind % 2) {
-    r(4, 13, w - 8, 4, '#244458');
-    r(4, 13, w - 8, 1, '#5cc6bb');
-    for (let j = 5; j < w - 6; j += 5) {
-      r(j, 15, 3, 1, '#419795');
-      r(j + 1, 14, 1, 2, '#ffdf93');
-    }
-  }
-  const topiary = w >= 48;
-  if (topiary) {
-    // Paired clipped bay trees flank the long boxes.
-    for (const x of [6, w - 7]) {
-      r(x - 1, 5, 3, 7, '#573534');
-      r(x, 6, 1, 5, '#d99454');
-      r(x - 4, 1, 9, 7, dark);
-      r(x - 5, 3, 11, 4, dark);
-      r(x - 2, 0, 5, 9, dark);
-      r(x - 4, 3, 8, 4, '#277448');
-      r(x - 3, 1, 6, 4, '#5da840');
-      r(x - 4, 3, 4, 2, '#83bd3e');
-      r(x - 2, 1, 3, 1, '#cbe063');
-      r(x + 1, 4, 2, 1, '#a4d758');
-      r(x - 2, 6, 1, 1, '#8dc44d');
-    }
-  }
-  const margin = topiary ? 10 : 1;
-  const colors = [
-    ['#bf3556', '#ff6671', '#ffb0ac'],
-    ['#d3682f', '#ffb32a', '#fff2a1'],
-    ['#78498f', '#bb81fa', '#edbeff'],
-    ['#cc9991', '#ffeac5', '#ffffff'],
+  const rand = mulberry32((w * 117 + kind * 29) >>> 0);
+  const teal = kind % 2 !== 0;
+  const petals = [
+    ['#bf2354','#ff6078','#ffe6c1'], ['#d2521f','#ffac30','#fff5a2'],
+    ['#844098','#cf8afd','#fff2ff'], ['#cb5164','#ffafae','#fff9da'],
   ];
-  const count = Math.floor((w - margin * 2) / 6);
-  for (let i = 0; i < count; i++) {
-    const x = margin + Math.floor(((i + 0.5) * (w - margin * 2)) / count);
-    const y = 4 + ((i * 7 + kind) % 4);
-    r(x - 3, 8, 7, 4, dark);
-    r(x, y, 1, 11 - y, '#54983d');
-    for (const dir of [-1, 1]) {
-      const a = x + dir * 2;
-      const b = 8 + ((i + dir + 1) % 3);
-      r(a - 1, b - 1, 3, 2, '#348646');
-      r(a - 1, b - 1, 2, 1, '#a6d74f');
-      r(a - dir, b, 1, 1, '#68bd43');
+  function oval(x:number,y:number,a:number,b:number,r:number,color:string) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(x,y,a,b,r,0,Math.PI*2);
+    c.fill();
+  }
+  const r = brush(c);
+  r(1,9,w-2,9,'#3b2b38');
+  r(2,12,w-4,5,teal?'#316570':'#914932');
+  for(let i=3;i<w-3;i+=7) {
+    r(i,13,Math.min(6,w-2-i),3,teal?'#478f90':'#c07149');
+    r(i,13,Math.min(6,w-2-i),.65,teal?'#74c5b7':'#f59d63');
+    r(i+.5,14,.7,.7,'#ffdc94');
+  }
+  r(0,8,w,5,'#402e3d');
+  r(.5,8,w-1,4,'#774838');
+  for(let i=1;i<w-1;i+=1.35) {
+    const y=8+rand()*2;
+    oval(i,y,1.3,2.4,rand()*2-1,'#19473a');
+    oval(i,y-.8,.92,1.9,rand()*2-1,rand()<.5?'#4b903e':'#87bb49');
+  }
+  r(.5,11.4,w-1,1.1,'#efaa6e');
+  r(1,11.4,w-2,.4,'#ffdf95');
+  for (let i=3; i<w-2; i+=4.5) {
+    const y=4.2+rand()*4.1;
+    const colors=petals[Math.abs(Math.floor(kind+(rand()<.28?1:0)))%4];
+    r(i-.35,y,.7,10-y,'#2d6735');
+    oval(i-1,y+2,1.6,.64,.65,'#afcc53');
+    oval(i+1,y+3,1.4,.74,-.7,'#629f34');
+    oval(i,y+.45,2.45,2.1,0,colors[0]);
+    for(let k=0;k<5;k++) {
+      const a=k*2*Math.PI/5;
+      oval(i+Math.cos(a)*1.12,y+Math.sin(a)*1.12,1.18,.88,a,colors[k>2?2:1]);
     }
-    const [shade, petal, light] = colors[(kind + (i % 3 === 1 ? 1 : 0)) % 4];
-    r(x - 2, y, 5, 2, shade);
-    r(x - 1, y + 2, 3, 1, shade);
-    r(x - 2, y - 1, 5, 2, petal);
-    r(x - 1, y - 2, 3, 4, petal);
-    r(x - 1, y - 2, 2, 1, light);
-    r(x - 2, y - 1, 1, 1, light);
-    r(x, y, 1, 1, '#ffe85e');
-    if (i % 2) {
-      r(x + 2, 10, 1, 4, dark);
-      r(x + 2, 11, 2, 1, '#6fba46');
-      r(x + 1, 13, 2, 1, '#71a347');
-      r(x + 1, 14, 1, 2, dark);
-      r(x - 1, 13, 2, 2, '#469455');
-      r(x - 1, 13, 1, 1, '#c6ee7d');
-      r(x + 2, 15, 2, 1, '#a3cf56');
+    oval(i,y,.83,.83,0,'#ffdd61');
+    if(rand()<.4) {
+      oval(i,11.4,.6,1.55,-.4,'#4e8d46');
+      oval(i+1,12.7,.58,1.25,.8,'#9cc753');
     }
   }
 }
-
-
 
 // A copper bandstand seen from the garden gate. Work in scanlines so the
 // ribs meet the same stepped eaves at both scene and street zoom.

@@ -1,3 +1,4 @@
+import { initClimate, weatherForCycle } from './town/liveClimate';
 // Configurações (popover): opções do escritório, avisos, modo demonstração e Sobre (versão). O Qubit Office World tem a
 // janela própria (ui/world/world-dialog.ts); daqui só sai a dica do tema em Aparência, que também vai para o prédio.
 import { access, remoteLogout } from '../net/access';
@@ -134,6 +135,7 @@ export class SettingsPopover implements UiComponent {
       ],
       (v) => ctx.updatePrefs({ liveliness: v }),
     );
+    initClimate(ctx.prefs.daylight);
     this.daylight = segmented<UiPrefs['daylight']>(
       tr('Ciclo dia/noite'),
       [
@@ -141,9 +143,9 @@ export class SettingsPopover implements UiComponent {
         ['day', tr('Sempre dia')],
         ['night', tr('Sempre noite')],
       ],
-      (v) => ctx.updatePrefs({ daylight: v }),
+      (v) => { ctx.updatePrefs({ daylight: v }); weatherForCycle(v); },
     );
-    this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu, luzes e sol nas janelas seguem a hora local.') }));
+    this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: hora local e clima a cada 30 min. Selecione para permitir localização aproximada via Open-Meteo.') }));
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
       [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')]],
