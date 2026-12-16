@@ -129,6 +129,21 @@ export function headlands() {
   pavers.translate(-164, 96);
   pavers.lineJoin = pavers.lineCap = 'round';
   ridgePaving(pavers, trail);
+  // Fade the last few courses into gravel at each trail junction.
+  pavers.save();
+  pavers.globalCompositeOperation = 'destination-in';
+  for (const gradient of [
+    pavers.createLinearGradient(174, 0, 439, 0),
+    pavers.createLinearGradient(0, -84, 0, -16),
+  ]) {
+    gradient.addColorStop(0, '#0000');
+    gradient.addColorStop(.09, '#000');
+    gradient.addColorStop(.91, '#000');
+    gradient.addColorStop(1, '#0000');
+    pavers.fillStyle = gradient;
+    pavers.fillRect(164, -96, 288, 96);
+  }
+  pavers.restore();
   // Timber aprons end at the path edge. Side railings leave the centre
   // open for the boarding line and the two return lanes.
   for (const [x, y, w, h] of [[181,-72,54,10],[258,-43,46,10],[355,-50,30,13],[398,-71,40,17]]) {
