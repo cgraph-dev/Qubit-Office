@@ -6,8 +6,8 @@ const renderer = buildSync({
     resolveDir: require('node:path').resolve(__dirname, '../client/src/ui/town'),
     contents: `
       import { groundTiles } from './groundTiles';
-      import { setback } from './forecourt';
-      import { groundPitch } from "./projection";
+      import { setback } from '../../art/town/forecourt';
+      import { groundPitch } from "../../art/town/projection";
       import { lots } from './harbor';
       // Sample five harbor units above the threshold, inside the door.
       window.doorOffset = id => (setback(id) + 5) * 2 / lots[id][3];

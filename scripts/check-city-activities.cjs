@@ -12,7 +12,7 @@ import { characterSprite, appearanceFromSeed } from '../../art';
 import { paintActivity } from './activityScene';
 import { releaseVisitor } from './activities';
 import { lots } from './harbor';
-import { groundPitch } from './projection';
+import { groundPitch } from '../../art/town/projection';
 
 window.checkScenes = (save) => {
   const roster = new Map([['a',{id:'a', seed:35}],['b',{id:'b', seed:87}]]);

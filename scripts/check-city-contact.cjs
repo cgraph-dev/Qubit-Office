@@ -5,7 +5,7 @@ const path = require('node:path');
 const src = buildSync({
   stdin: {
     resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
-    contents: ['../../art','harbor','yielding','gateQueue','airEffects','cafeTrip','match','projection']
+    contents: ['../../art','harbor','yielding','gateQueue','airEffects','cafeTrip','match','../../art/town/projection']
       .map(m => 'export * from "./' + m + '";').join('\n'),
   },
   bundle: true, write: false, globalName: 'city', format: 'iife',

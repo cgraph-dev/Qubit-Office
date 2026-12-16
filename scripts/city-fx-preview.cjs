@@ -4,8 +4,8 @@ const {writeFileSync} = require('node:fs');
 const {resolve} = require('node:path');
 const output = resolve(process.argv[2] || 'dist/city-effects.html');
 const js = buildSync({bundle:true,write:false,stdin:{resolveDir:resolve(__dirname,'../client/src/ui/town'),contents:`
-import {manifest} from './fxManifest';
-import {pixelClip} from './pixel';
+import {manifest} from '../../art/town/fxManifest';
+import {pixelClip} from '../../art/town/pixel';
 const c = document.querySelector('canvas').getContext('2d');
 const select = document.querySelector('select'), frame=document.querySelector('input');
 const play=document.querySelector('button'), readout=document.querySelector('output');

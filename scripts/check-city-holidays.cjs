@@ -8,7 +8,7 @@ const renderer = buildSync({
       import { frontage } from './frontage';
       import { plaza } from './plaza';
       import { lots } from './harbor';
-      import { facadeHeight, groundPitch } from './projection';
+      import { facadeHeight, groundPitch } from '../../art/town/projection';
       const doors = Object.fromEntries(Object.entries(lots).map(([id,d]) => [id, d.map(x => x / 2)]));
       window.checkThemes = () => {
         const c = document.createElement('canvas').getContext('2d');

@@ -12,7 +12,7 @@ const renderer = buildSync({
 import {frontage} from './frontage';
 import {lots} from './harbor';
 import {isEast,eastArt} from './eastArt';
-import {facadeHeight,groundPitch} from './projection';
+import {facadeHeight,groundPitch} from '../../art/town/projection';
 
 const doors=Object.fromEntries(Object.entries(lots).map(([id,d])=>[id,d.map(x=>x/2)]));
 const outdoors=new Set('square garden park beach forest farm zoo cemetery court football pingpong marina pool cave dungeon'.split(' '));
