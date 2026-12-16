@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- O entorno das salas acompanha carros, ônibus e pedestres da cidade aberta. A sede mantém o trânsito próprio e ganha pedestres.
 - Clique direito no mapa faz uma animação local com som e reações dos personagens próximos, sem alterar tarefas.
 - A câmera e a visita voltam após recarregar a aba. O cenário acompanha o bairro, com novas aves, canteiros e travessias. Textos da demonstração acompanham o idioma da interface.
 

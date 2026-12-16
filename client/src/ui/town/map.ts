@@ -1,3 +1,4 @@
+import {streetWindow,streets} from './streetWindow';
 import {resumedCity,saveCity} from '../cityResume';
 import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
@@ -201,6 +202,8 @@ export function cityMap(
   classic = visits.get(ctx)?.classic ?? resumedCity?.classic ?? false,
 ) {
   const { width, height, lots, directions } = classic ? old : bay;
+  const streetView=classic?undefined:streetWindow(site=>lots[site]);
+  if(streetView)streets.set(ctx,streetView.paint);
   const network = classic ? old.network : bay.walking;
   const restore = !visits.has(ctx) && resumedCity?.classic===classic ? resumedCity : undefined;
   const saved = restore ? {...restore,seat:undefined} : visits.get(ctx)?.classic === classic ? visits.get(ctx) : undefined;
@@ -2510,6 +2513,12 @@ export function cityMap(
       c.restore();
     }
     publishVisitors(idle);
+    if (!draw && passingCars && streetView) {
+      streetView.update(streetTraffic(passingCars(),scheduled),[
+        ...residentsHere.map(l=>({p:l.person,info:l.profile})),
+        ...Array.from(crowd,([id,p])=>({p,info:idle.get(id)})).filter(({p,info})=>info && !rides.passengers.has(info.id) && !p.homebound)
+      ],clock);
+    }
     if (!draw) {
       c.restore();
       return;
@@ -2663,6 +2672,7 @@ export function cityMap(
       inventory?.dispose();
       recall.dispose();
       ctx.world.townVisitors?.(new Set());
+      if(streetView && streets.get(ctx)===streetView.paint)streets.delete(ctx);
       window.removeEventListener('pagehide',persist);
       visits.set(ctx, {
         classic,

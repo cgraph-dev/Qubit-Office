@@ -1,3 +1,4 @@
+import {streets} from './streetWindow';
 import { hasWorkrooms } from './venueLife';
 import { venueSnapshot } from './venueSnapshot';
 import type { AgentInfo } from '../../../../shared/types';
@@ -55,7 +56,7 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, site: { place, label, workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.visit.setVisitor(visitor);
     const keyboard = venueKeys(canvas, active.visit);

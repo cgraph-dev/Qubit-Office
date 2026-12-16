@@ -1,3 +1,4 @@
+import {appearanceFromSeed,characterSprite} from '../../art';
 import { district, ground, curb } from './districtGround';
 import { currentWeather, isOvercast } from '../climate';
 import { roomAir, furnishings } from './roomDetails';
@@ -131,7 +132,7 @@ export class Renderer {
   /** Carros da rua (o trânsito mora no `Sim`). */
   get neonStreet(){return !!this.sim.site && district(this.sim.site.place).kind==="neon";}
   get cars(): readonly StreetCar[] {
-    return this.sim.site && !district(this.sim.site.place).road ? [] : this.sim.street.cars;
+    return this.sim.site && (this.sim.site.frontage || !district(this.sim.site.place).road) ? [] : this.sim.street.cars;
   }
   /**
    * O último quadro desenhou algo andando (personagem andando/correndo, sala em montagem, partículas, pingue-pongue):
@@ -661,6 +662,25 @@ export class Renderer {
           break;
         }
       }
+    }
+    const venue=this.sim.site;
+    if(this.base && venue?.frontage && visible(this.baseX,this.exterior.streetY-60,this.base.width,this.exterior.streetH+110)){
+      venue.frontage(ctx,venue.place,this.baseX+this.base.width/2,this.exterior.streetY,this.exterior.streetH);
+      this.motion=true;
+    }
+    if(!venue?.frontage && this.base && (!venue || district(venue.place).road) &&
+      visible(this.baseX,this.exterior.streetY-50,this.base.width,this.exterior.streetH+100)){
+      // HQ and the comparison layout have their own simulation and road.
+      for(let i=0;i<8;i++){
+        const span=this.base.width+64;
+        const u=(this.detailTime*(24+i%3*4)+span*(i+.3)/8)%span;
+        const x=Math.round(this.baseX-32+(i%2?span-u:u));
+        const y=this.exterior.streetY+(i%3?this.exterior.streetH+20:-6);
+        const s=characterSprite({appearance:appearanceFromSeed(821+i),dir:i%2?'left':'right',
+          pose:reducedMotion()?'stand':'walk',frame:Math.floor(this.detailTime*7)+i});
+        ctx.drawImage(s.canvas,x-s.ax,y-s.ay);
+      }
+      if(!reducedMotion())this.motion=true;
     }
     this.blitLayer(this.propsFront, vx0, vy0, vx1, vy1);
     this.drawPingPong(now);

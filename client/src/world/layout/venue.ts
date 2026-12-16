@@ -7,6 +7,7 @@ export interface VenueStyle {
   place: string;
   label: string;
   workplace: boolean;
+  frontage?:(c:CanvasRenderingContext2D,place:string,mid:number,top:number,h:number)=>void;
 }
 
 // Two three-tile installations occupy the same blocked footprint as the
