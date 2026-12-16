@@ -31,3 +31,16 @@ export function parkBar(index:number,play:(hz:number,offset:number,gain:number,l
     if(bar>=16 && bar<22) play(hz(pitch+12),at+.165,.011,.32,'triangle');
   }
 }
+
+// Answer the piano on strong beats. Leave two bars per phrase for breath.
+export function parkVocal(index: number, sing: (frequency: number, at: number, duration: number) => void) {
+  const bar = index % melody.length;
+  if (bar < 2 || bar % 8 >= 6) return;
+  const line = melody[bar];
+  for (let beat = 0; beat < 8; beat += 2) {
+    if (line[beat] === '-') continue;
+    const midi = notes[Number(line[beat])] - 12;
+    const held = beat < 6 && line[beat + 2] === '-';
+    sing(440 * 2 ** ((midi - 69) / 12), beat / 4, held ? .85 : .42);
+  }
+}

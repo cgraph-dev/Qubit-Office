@@ -1,4 +1,4 @@
-import { parkBar } from './park';
+import { parkBar, parkVocal } from './park';
 const bars = new WeakMap<AudioContext,number>();
 // Sons sintetizados com WebAudio (sem arquivos de áudio): curtos, baixos e de timbre suave.
 import type { SoundKind } from './scheduler';
@@ -62,6 +62,13 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
     case 'parkTheme': {
       const bar=bars.get(ac) ?? 0;
       parkBar(bar,(hz,offset,gain,length,voice)=>tone(ac,out,voice,hz,t+offset,gain*g,.018,length));
+      parkVocal(bar, (hz, at, duration) => {
+        // Soft vowel with a short upward scoop and a breath before the next note.
+        for (const [partial, gain] of [[1, .034], [2, .019], [3, .008]]) {
+          const pitch = hz * partial;
+          tone(ac, out, "sine", pitch * .975, t + at, gain * g, .075, duration - .075, pitch);
+        }
+      });
       bars.set(ac,(bar+1)%30);
       return;
     }
