@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na visão geral da cidade, os bancos, o coreto e os semáforos reaproveitam o desenho quando a câmera para. Os sinais acompanham as travessias e a luz ambiente.
 - A rua da sede mantém o ritmo dos pedestres e da van quando um quadro atrasa e pausa o relógio ao trocar de aba.
 - Na vista panorâmica, os pisca-piscas de Natal reaproveitam as combinações já desenhadas enquanto a câmera está parada. O movimento das estrelas e o ritmo das luzes continuam ao vivo.
 - Ao aproximar a câmera, veículos fora do enquadramento continuam circulando sem gastar tempo de desenho. Nomes repetidos reutilizam a medida do texto.

@@ -1,3 +1,4 @@
+import { settledPaint } from './settledPaint';
 import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
 import { terracePaths } from './residential';
@@ -524,7 +525,8 @@ export function harbor() {
   });
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
   for (const [x, y] of benches) {
-    layers.push({ y, paint: (c) => seat(c, x, y) });
+    const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y));
+    layers.push({ x, y, paint: (c) => stamp(c) });
   }
   layers.sort((a, b) => a.y - b.y);
   const water = ocean();

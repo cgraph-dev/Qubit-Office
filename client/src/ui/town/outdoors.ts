@@ -1,3 +1,4 @@
+import { settledPaint } from './settledPaint';
 
 import { hen } from './ridgeWildlife';
 import { coconut } from './palm';
@@ -814,8 +815,7 @@ export function outdoorsScene(
       parkLife(c, t);
       parkRunners(c, t, size);
       // Repaint the pavilion above joggers on the rear path.
-      bandstand(c);
-      piano(c);
+      paintPavilion(c);
       for (let i = 0; i < 8; i++) {
         const x = 225 + i * 16,
           y = 78 + Math.sin(i + t * 2) * 4;
@@ -897,6 +897,12 @@ export function outdoorsScene(
     }
   }
 }
+
+// Keep the roof in front of runners without rebuilding every shingle.
+const paintPavilion = settledPaint(228, 0, 120, 130, c => {
+  bandstand(c);
+  piano(c);
+});
 
 function piano(c:CanvasRenderingContext2D) {
   c.fillStyle='#372638';c.fillRect(271,83,34,22);
