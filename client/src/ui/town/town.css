@@ -1146,3 +1146,10 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 .town select :is(option,optgroup){background:#30233f;color:#fff4d9}
 .town select optgroup{color:#ffcb62}
+/* One label for the whole midway. The four ride targets share it. */
+.town-terrain button[data-ride="fair"][tabindex="-1"] span {display:none}
+.town-terrain:has(button[data-ride="fair"]:hover) button[data-ride="fair"][tabindex="0"] span {
+  opacity:1;
+  background:#ffdc88;
+  color:#231c21;
+}

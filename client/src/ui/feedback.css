@@ -62,7 +62,7 @@
     .ui-world-dialog__head
   ) {
   background:
-    url("./dusk.svg") right 42px top 3px / min(36%, 124px) 32px no-repeat,
+    url("./dusk.svg") right 38px top 2px / min(42%, 152px) 33px no-repeat,
     var(--dots),
     linear-gradient(#a52f60 0 35px, #442641 35px);
   border-bottom: 2px solid var(--ink);
@@ -513,4 +513,9 @@ body .city-flare {
 @media (prefers-reduced-motion:no-preference) {
   .city-hint,.ui-root .ui-tip.is-visible {animation:hint-reveal .16s ease-out}
   @keyframes hint-reveal {from{opacity:0;clip-path:inset(0 60% 0 0)}to{opacity:1;clip-path:inset(0)}}
+}
+
+.ui-brand__mark img[src$="city-q.svg"] {
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 0 #160b2b) drop-shadow(0 0 4px #5feaea44);
 }

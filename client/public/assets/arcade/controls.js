@@ -253,11 +253,14 @@ function charge(target) {
   for (const owner of [target, target.parentElement, target.closest('.ui-splash,.ui-lapse')]) {
     if (owner) watchLoader.observe(owner, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
   }
-  meter.replay();
+  // The upstream replay starts with several seconds of unlit LV.0.
+  // Show its charged state on the first frame, even on a warm cache.
+  meter.setLevel(2);
+  let peak = false;
   replayTimer = setInterval(() => {
     checkLoader();
-    if (loading && meter.value >= 99) meter.replay();
-  }, 1000);
+    if (loading) meter.setLevel((peak = !peak) ? 3 : 2);
+  }, 1750);
 }
 const notices = '.ui-toast,[data-sonner-toast],[data-radix-toast-root],[role=alert].toast';
 // The gallery owns the cut-in, lightning and idle sparks. Its animation

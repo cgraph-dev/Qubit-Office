@@ -289,6 +289,7 @@ export function cityMap(
     world.append(b);
     return b;
   });
+  const captionTargets = [...buttons];
   if (!classic) {
     // A second hit target, sharing the gate's dialog and roster.
     const annex = document.createElement('button');
@@ -325,7 +326,19 @@ export function cityMap(
     for (const [x, y, w, h] of attractions) {
       const ride = document.createElement('button');
       ride.type = 'button';
-      ride.tabIndex = -1;
+      const mainGate = x === attractions[0][0];
+      ride.tabIndex = mainGate ? 0 : -1;
+      const title = document.createElement('span');
+      title.textContent = tr('Parque de diversões');
+      ride.append(title);
+      if (mainGate) {
+        captionTargets.push(ride);
+        ride.onfocus = () => {
+          if (!ride.matches(':focus-visible')) return;
+          flushWheel();
+          if (zoom > 1) focusAt(2 * x + w, 2 * y + h);
+        };
+      }
       ride.dataset.ride = 'fair';
       ride.setAttribute('aria-label', tr('Parque de diversões'));
       Object.assign(ride.style, {
@@ -399,7 +412,7 @@ export function cityMap(
     const bounds = map.getBoundingClientRect();
     const bottom = bounds.bottom;
     const accepted: DOMRect[] = [];
-    const captions = buttons.map((b) => ({
+    const captions = captionTargets.map((b) => ({
       b,
       rect: b.firstElementChild!.getBoundingClientRect(),
       priority: b.matches(':hover,:focus-visible') ? 2 : b.dataset.place === 'tower' ? 1 : 0,

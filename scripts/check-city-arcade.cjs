@@ -36,7 +36,7 @@ for (const [path, hash] of Object.entries(pins)) {
         (process.env.CITY_URL || 'http://127.0.0.1:4747/') + '?mock=1&sessions=6&seed=2&speed=0.01',
         { waitUntil: 'commit' },
       );
-      await p.waitForFunction(() => document.querySelector('#city-boot aura-meter')?.value > 1);
+      await p.waitForFunction(() => document.querySelector('#city-boot aura-meter')?.level >= 2);
       const pill = await p.locator('#city-boot aura-meter .pill').boundingBox();
       assert(pill.width > 200 && pill.x > 0 && pill.x + pill.width < width);
       const firstLoader = await p.locator('#city-boot aura-meter').elementHandle();
