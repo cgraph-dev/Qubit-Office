@@ -87,11 +87,23 @@ export function volleyball(
   c.save();
   c.translate(x, y);
   c.rotate(elapsed * 6);
-  c.fillStyle = '#393246';
-  c.fillRect(-5, -4, 10, 9);
-  c.fillStyle = '#fff0c8';
-  c.fillRect(-4, -3, 8, 7);
-  c.fillStyle = '#ef7043';
-  c.fillRect(-2, -3, 3, 7);
+  c.beginPath();
+  c.arc(0, 0, 5, 0, Math.PI * 2);
+  c.fillStyle = '#fff6da';
+  c.fill();
+  c.lineWidth = 1;
+  c.strokeStyle = '#30253e';
+  c.stroke();
+  c.clip();
+  for (const color of ['#ee6843', '#1288bd', '#ffbc38']) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(3, -1, 4, -5);
+    c.lineTo(1, -5);
+    c.quadraticCurveTo(2, -3, 0, 0);
+    c.fill();
+    c.rotate(Math.PI * 2 / 3);
+  }
   c.restore();
 }

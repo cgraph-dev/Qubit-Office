@@ -48,7 +48,7 @@ export function roomFinish(c: C, area: AreaLayout) {
 
 // Small ambient loops stay below people, speech, and foreground furniture.
 export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
-  if (a.kind === 'corridor') return;
+  if (a.kind === 'corridor') return aisleLights(c,a,t);
   const w = a.rect.w * TILE,
     h = a.rect.h * TILE;
   const phase = a.rect.x * 13 + a.rect.y * 7;
@@ -194,4 +194,72 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     c.fillStyle = Math.sin(tick * 3) > 0.4 ? '#a2ffe4' : '#3e8983';
     c.fillRect(x + width - 5, y + 5, 2, 1);
   }
+}
+
+// Inlaid stone and brass details are baked into the floor cache. The moving
+// points of light below use the same inset and never cover desks or people.
+export function officeInlay(c:C, a:AreaLayout) {
+  if(a.title || a.ground || a.promenade || a.feature) return;
+  const {x,y,w,h}=a.rect;
+  const width=w*TILE,height=h*TILE;
+  c.save();
+  c.translate(x*TILE,y*TILE);
+  if(a.kind==='corridor'){
+    const marble=c.createLinearGradient(0,0,0,height);
+    marble.addColorStop(0,'#112438');
+    marble.addColorStop(.42,'#385769');
+    marble.addColorStop(1,'#192e41');
+    c.fillStyle=marble;
+    c.fillRect(0,0,width,height);
+    for(let i=0;i<width;i+=32){
+      c.fillStyle='#0f1f3455';
+      c.fillRect(i,0,1,height);
+      c.fillStyle='#d9faff26';
+      c.fillRect(i+1,0,1,height);
+      for(const row of [0,height-12]){
+        c.fillStyle='#729ca628';
+        c.fillRect(i+3,row,26,12);
+        c.fillStyle=brass;
+        c.fillRect(i+14,row+5,4,2);
+      }
+    }
+  } else {
+    const tone={reception:'#ecae5728',lounge:'#77345826',room:'#37849b25',cafe:'#36638125',restroom:'#1c78902f'}[a.kind];
+    c.fillStyle=tone;
+    c.fillRect(0,0,width,height);
+  }
+  for(const yy of [9,height-10]){
+    c.fillStyle='#1f3146';
+    c.fillRect(0,yy-2,width,4);
+    c.fillStyle=a.kind==='corridor'?'#6bdada':brass;
+    c.fillRect(0,yy,width,1);
+    for(let i=16;i<width;i+=32){
+      c.fillStyle='#203045';
+      c.fillRect(i-3,yy-3,7,7);
+      c.fillStyle=brass;
+      c.fillRect(i-2,yy-1,5,3);
+      c.fillRect(i-1,yy-2,3,5);
+      c.fillStyle=ivory;
+      c.fillRect(i,yy,1,1);
+    }
+  }
+  c.restore();
+}
+
+export function aisleLights(c:C,a:AreaLayout,t:number){
+  if(a.title || a.promenade || a.ground)return;
+  const {x,y,w,h}=a.rect;
+  c.save();
+  c.translate(x*TILE,y*TILE);
+  c.beginPath();c.rect(0,0,w*TILE,h*TILE);c.clip();
+  for(const [side,v] of [[1,9],[-1,h*TILE-10]]){
+    for(let i=-1;i<w/12+1;i++){
+      const u=Math.round((i*192 + side*((t*25)%192)));
+      const glow=c.createRadialGradient(u,v,0,u,v,13);
+      glow.addColorStop(0,'#89ffffa1');glow.addColorStop(1,'#54e6ff00');
+      c.fillStyle=glow;c.fillRect(u-13,v-13,26,26);
+      c.fillStyle='#e3ffff';c.fillRect(u-3,v,7,1);
+    }
+  }
+  c.restore();
 }

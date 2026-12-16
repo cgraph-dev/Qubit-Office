@@ -1466,3 +1466,28 @@ it('local venue staff can leave their stations and perform a shift at every dest
   }
   expect(missing).toEqual([]);
 });
+
+it.each(['zoo', 'hotel'])('keeps %s lit for staff after a visitor leaves, then dims the empty room', place => {
+  const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, {
+    visit:true, venue:true, cars:false, site:{place,label:place,workplace:hasWorkrooms(place)}
+  });
+  const clock = {now:T0};
+  const local = venueSnapshot(snap([],[]), place, place, [], new Map());
+  const id = 'venue/'+place;
+  local.agents.push({...localProfile('Nora',402),id:'venue-host/'+place+'/0',roomId:id});
+  sim.applySnapshot(local,T0);
+  run(sim,clock,1);
+  const target=sim.rooms.get(id)!;
+  const guest=sim.setVisitor(agent('guest',id,'idle'),clock.now)!;
+  const hall=sim.building.corridor.rect;
+  guest.queue.length=0;
+  guest.placeAtTile(target.layout.rect.x+3,target.layout.rect.y+5);
+  run(sim,clock,.5);
+  guest.placeAtTile(hall.x+3,hall.y+1);
+  target.setLight(false,clock.now-2000);
+  run(sim,clock,.5);
+  expect(target.light(clock.now)).toBe(1);
+  sim.applySnapshot({...local,agents:[],rev:2},clock.now);
+  run(sim,clock,2);
+  expect(target.light(clock.now)).toBe(0);
+});

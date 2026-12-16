@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- A iluminação acompanha a presença física nas visitas, inclusive no zoológico e hotel. A sede ganha um letreiro Q animado, bancos e piso com detalhes em latão. A bola de vôlei tem painéis curvos.
 - Equipes locais circulam pelas salas com tarefas, falas e objetos do local. O palco ganha dança e iluminação sincronizadas.
 - O entorno das salas acompanha carros, ônibus e pedestres da cidade aberta. A sede mantém o trânsito próprio e ganha pedestres.
 - Clique direito no mapa faz uma animação local com som e reações dos personagens próximos, sem alterar tarefas.

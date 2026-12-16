@@ -779,6 +779,15 @@ export function bench(): BufFurniture {
     b.hline(0, 31, y + 2, w.dk);
   }
   b.rect(0, 8, 32, 1, w.dd);
+  b.rect(4, 2, 24, 5, '#265267');
+  b.hline(4,27,2,'#70c6bd');
+  b.hline(4,27,6,'#18364e');
+  for(const x of [1,28]){
+    b.rect(x,-1,3,10,'#252539');
+    b.rect(x,-1,3,2,'#ffc471');
+    b.rect(x+1,1,1,4,'#529ca0');
+    b.rect(x+1,-6,1,1,'#ffe584');
+  }
   b.outline();
   contact(b, 0, 13, 32, 3, 0.22);
   return { base: s };

@@ -223,22 +223,30 @@ function lampSprite(): PropSprite {
 }
 
 function benchSprite(): PropSprite {
-  const [c, ctx] = makeCanvas(26, 14);
-  shadowEllipse(ctx, 13, 12, 11, 2, 0.22);
-  ctx.fillStyle = '#2e3648';
-  ctx.fillRect(3, 8, 2, 4);
-  ctx.fillRect(21, 8, 2, 4);
-  // encosto e assento em ripas
-  ctx.fillStyle = '#7a5232';
-  ctx.fillRect(1, 1, 24, 3);
-  ctx.fillRect(1, 6, 24, 3);
-  ctx.fillStyle = '#a0703f';
-  ctx.fillRect(1, 1, 24, 1);
-  ctx.fillRect(1, 6, 24, 1);
-  ctx.fillStyle = '#5b3c25';
-  ctx.fillRect(1, 8, 24, 1);
-  ctx.fillRect(1, 3, 24, 1);
-  return { canvas: c, ax: 13, ay: 12 };
+  const [c, ctx] = makeCanvas(36, 22);
+  shadowEllipse(ctx, 18, 19, 17, 3, 0.32);
+  const rect = (x:number,y:number,w:number,h:number,color:string) => {
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y,w,h);
+  };
+  for (const x of [4,29]) {
+    rect(x,2,3,18,'#222337');
+    rect(x-1,18,5,2,'#191c2f');
+    rect(x,3,1,14,'#5e7d89');
+  }
+  for (const y of [1,5,10,13]) {
+    const x = y < 10 ? 2 : 1;
+    rect(x,y,36-2*x,4,'#452639');
+    rect(x+1,y,34-2*x,3,y<10?'#ae5539':'#c07244');
+    rect(x+1,y,34-2*x,1,'#ffcb78');
+    for (const u of [5,30]) rect(u,y+1,1,1,'#ffe5a8');
+  }
+  for(const x of [1,32]){
+    rect(x,8,3,9,'#29253b');
+    rect(x,8,3,2,'#e1ac59');
+    rect(x+1,10,1,3,'#5fb9b8');
+  }
+  return { canvas:c, ax:18, ay:19 };
 }
 
 function rockSprite(seed: number): PropSprite {
@@ -300,32 +308,21 @@ function parasolSprite(seed: number): PropSprite {
   return { canvas: c, ax: 16, ay: 29 };
 }
 
-/** Totem da entrada com a marca (azul-marinho e laranja, como a placa da recepção). */
+// Keep the enamel case cached and animate only the orbit and edge lamps.
 function totemSprite(): PropSprite {
-  const [c, ctx] = makeCanvas(14, 34);
-  shadowEllipse(ctx, 7, 32, 6, 1.5, 0.25);
-  ctx.fillStyle = '#141b30';
-  ctx.fillRect(2, 2, 10, 30);
-  ctx.fillStyle = '#1c2541';
-  ctx.fillRect(3, 3, 8, 28);
-  ctx.fillStyle = '#2a355a';
-  ctx.fillRect(3, 3, 1, 28);
-  // faixa laranja no topo, "H" claro e "b" laranja (as cores de "Hab" e "blaud" na placa)
-  ctx.fillStyle = '#f2a33a';
-  ctx.fillRect(3, 5, 8, 2);
-  ctx.fillStyle = '#f5f1e6';
-  ctx.fillRect(4, 11, 1, 6);
-  ctx.fillRect(8, 11, 1, 6);
-  ctx.fillRect(5, 13, 3, 1);
-  ctx.fillStyle = '#f2a33a';
-  ctx.fillRect(5, 19, 1, 6);
-  ctx.fillRect(6, 21, 2, 1);
-  ctx.fillRect(8, 22, 1, 2);
-  ctx.fillRect(6, 24, 2, 1);
-  // base
-  ctx.fillStyle = '#8d96a3';
-  ctx.fillRect(1, 31, 12, 2);
-  return { canvas: c, ax: 7, ay: 32 };
+  const [c, ctx] = makeCanvas(24, 43);
+  shadowEllipse(ctx,12,40,11,2,.34);
+  for(const [x,y,w,h,color] of [
+    [5,37,14,4,'#151326'],[7,33,10,5,'#4c4667'],[2,2,20,33,'#17152a'],
+    [3,3,18,30,'#ae6581'],[4,4,16,28,'#172744'],[4,3,16,1,'#ffce70'],
+    [5,30,14,1,'#e65ba3'],[8,9,8,3,'#fff5b0'],[6,11,3,8,'#75fbff'],
+    [15,11,3,8,'#75fbff'],[8,18,8,3,'#3ccadf'],[13,16,3,3,'#ffb541'],
+    [15,19,3,3,'#ffb541'],[17,21,2,2,'#ffed86']
+  ] as const){
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y,w,h);
+  }
+  return {canvas:c,ax:12,ay:40};
 }
 
 export function propSprite(prop: ExteriorProp): PropSprite {

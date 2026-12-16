@@ -1425,6 +1425,28 @@ export class Renderer {
     const s = propSprite(prop);
     if (alpha < 1) this.ctx.globalAlpha = alpha;
     this.ctx.drawImage(s.canvas, Math.round(prop.x - s.ax), Math.round(prop.y - s.ay));
+    if (prop.kind === 'totem') {
+      const c = this.ctx, t = this.detailTime * 2;
+      c.save();
+      c.translate(prop.x,prop.y-25);
+      c.strokeStyle='#82feff99';
+      c.beginPath();
+      c.ellipse(0,0,13,5,-.55,0,2*Math.PI);
+      c.stroke();
+      c.rotate(-.55);
+      c.fillStyle='#ffdb76';
+      c.shadowColor='#ffad25';
+      c.shadowBlur=5;
+      c.beginPath();
+      c.arc(13*Math.cos(t),5*Math.sin(t),1.8,0,2*Math.PI);
+      c.fill();
+      c.restore();
+      for(let i=0;i<5;i++){
+        c.fillStyle = i === Math.floor(t*2)%5 ? '#fffab5' : '#41c1d9';
+        c.fillRect(prop.x-7+i*3,prop.y-14,2,2);
+      }
+      if(!reducedMotion()) this.motion=true;
+    }
     this.ctx.globalAlpha = 1;
   }
 

@@ -847,7 +847,10 @@ export class Sim {
     if (this.visitor) this.runVisitor(this.visitor, dt, now);
     const guest = this.visitor;
     for (const room of this.rooms.values()) {
-      room.visitRoom(!!guest && !guest.gone && room.phase === 'ready' && inRect(room.layout.rect, guest.tx, guest.ty), now);
+      const visiting = !!guest && !guest.gone && inRect(room.layout.rect, guest.tx, guest.ty);
+      // A room assignment can outlive a visit. Count feet on the floor, including local staff.
+      const occupied = this.site && !visiting && this.roomOccupied(room);
+      room.visitRoom(room.phase === 'ready' && (visiting || !!occupied), now);
     }
     for (const [id, ch] of this.chars) {
       if (ch.gone) {
@@ -1020,6 +1023,13 @@ export class Sim {
   }
 
   /** Quantos estão fisicamente dentro do retângulo da sala. */
+  private roomOccupied(room: RoomState): boolean {
+    for (const ch of this.chars.values()) {
+      if (!ch.gone && !ch.inTown && ch.missingSince === null && inRect(room.layout.rect, ch.tx, ch.ty)) return true;
+    }
+    return false;
+  }
+
   private physicallyInside(room: RoomState, except?: string): number {
     let n = 0;
     for (const c of this.chars.values()) if (!c.gone && c.id !== except && inRect(room.layout.rect, c.tx, c.ty)) n++;
