@@ -1,3 +1,5 @@
+import {localProfile} from './localVisits';
+import {exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
 import { hasWorkrooms } from './venueLife';
 import { venueSnapshot } from './venueSnapshot';
@@ -36,6 +38,22 @@ export function venueWorld(
     canvas.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D');
     canvas.setAttribute('aria-label', label);
     const source = new OfficeStore();
+    // This roster stays in the private room simulation. No desks, sessions,
+    // permission requests or task assignments are created in the live store.
+    const hostIndex=Object.keys(exhibits).indexOf(place);
+    const names = ['Mika','Sol','Nora','Rin','Luna','Mae','Lea','Yara','Noa','Aya','Ari','Tess','Zoe','Liv','Eva','Eli','Ivy'];
+    const hosts = hostIndex < 0 ? [] : [0,1,2].map(i => {
+      const name = names[(hostIndex*3+i*5)%names.length];
+      const actor=localProfile(name,400+hostIndex*4+i);
+      actor.id='venue-host/'+place+'/'+i;
+      actor.roomId='venue/'+place;
+      if(place==='cabaret'||place==='redstreet'){
+        actor.look='f';
+        actor.parts={hairStyle:i===0?'wavy':'long',topStyle:'blouse',accessory:'earrings'};
+      }
+      return actor;
+    });
+    canvas.dataset.hosts=String(hosts.length);
     let previous = '';
     function refresh() {
       const snap = ctx.store.snapshot;
@@ -51,6 +69,7 @@ export function venueWorld(
       }
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
+      local.agents.push(...hosts);
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
       canvas.dataset.present = String(here.length);
@@ -65,7 +84,10 @@ export function venueWorld(
       if (hit?.type === 'room') active?.focusRoom(hit.id);
       if (hit?.type === 'agent') {
         const guest = guests().find(a => a.id === hit.id);
-        if (!guest) return;
+        if (!guest) {
+          if(hosts.some(h=>h.id===hit.id))active?.focusAgent(hit.id,{follow:true});
+          return;
+        }
         selected = guest;
         active?.focusAgent(hit.id, { follow: true });
         canvas.dispatchEvent(new CustomEvent('venue-select', { detail: hit.id, bubbles: true }));

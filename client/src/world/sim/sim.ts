@@ -1,3 +1,4 @@
+import {duty,onShift} from './duties';
 // Simulação do escritório: concilia snapshots do servidor com os personagens e salas do mundo,
 // planeja comportamentos e executa as filas de passos a cada frame.
 import { partsKey } from '../../../../shared/appearance';
@@ -689,6 +690,7 @@ export class Sim {
     const home = this.spots.get(ch.homeSpot);
     // primeiro passeio só depois de alguns segundos: a carga inicial mostra todos no lugar
     ch.nextOutingAt = now + INITIAL_OUTING_DELAY_MS + idleSitMs(ch.rng, this.options().liveliness) * ch.rng();
+    if(this.site && onShift(ch))ch.nextOutingAt=now+800+ch.rng()*3400;
     const relaxing =
       ch.mode === 'idle' &&
       !!home &&
@@ -1619,7 +1621,7 @@ export class Sim {
     // quem acabou de chegar anda (a não ser que precise do usuário); depois corre se estiver longe
     const run = shouldRun(dist, ch.mode) && (!ch.arriving || ch.mode === 'wait');
     steps.push({ t: 'go', tx: home.tx, ty: home.ty, run, held }, { t: 'enter', spot: home.id });
-    if (ch.mode === 'idle') steps.push({ t: 'do', fn: () => (ch.nextOutingAt = this.now + idleSitMs(ch.rng, this.options().liveliness)) });
+    if (ch.mode === 'idle') steps.push({ t: 'do', fn: () => (ch.nextOutingAt = this.now + (this.site && onShift(ch) ? 2500 + ch.rng()*3500 : idleSitMs(ch.rng, this.options().liveliness))) });
     void now;
     ch.queue.push(...steps);
     return true;
@@ -1879,7 +1881,9 @@ export class Sim {
     this.pushLeave(ch, steps);
     steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
     const ms = between(ch.rng, 8000, 18000);
-    switch (seat.group?.split(':')[1]) {
+    if (this.site && onShift(ch)) {
+      steps.push(...duty(this.site.place,ch,()=>this.now));
+    } else switch (seat.group?.split(':')[1]) {
       case 'pavilion':
         steps.push({ t: 'act', pose: 'type', ms: ms * 0.6 }, { t: 'act', pose: 'wait', ms: 450 },
           { t: 'act', pose: 'type', ms: ms * 0.4 }); break;
@@ -1916,6 +1920,11 @@ export class Sim {
   private planOuting(ch: Character, now: number): boolean {
     const near = { tx: ch.tx, ty: ch.ty };
     const rng = ch.rng;
+    if(this.site && onShift(ch)){
+      ch.nextOutingAt=now+9000+ch.rng()*4500;
+      const hall='venue/'+this.site.place;
+      return this.visitExhibit(ch,ch.rng()<.5?hall:undefined) || this.visitExhibit(ch,hall);
+    }
     const persona = personaFor(ch.info.seed);
     // colegas à toa: a vontade é de companhia (a personalidade dosa) — TV, jogo, papo, aposta...
     if (this.social.hasCompany(ch, now) && rng() < 0.45 + persona.sociability * 0.4 && this.social.tryInitiate(ch, now, false)) return true;

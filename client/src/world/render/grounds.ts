@@ -561,9 +561,49 @@ export function animateFeature(c: C, id: Place, t: number, visitor: number | nul
       r(x, y - 2, 1, 5, id === 'cave' ? '#87ffff' : gold);
     }
   } else if (['theatre', 'cabaret', 'alley', 'redstreet'].includes(id)) {
+    if (id === 'cabaret') revue(c,t);
     for (let j = 0; j < 15; j++)
       r(6 + j * 10, 71, 4, 2, (Math.floor(t * 5) + j) % 5 === 0 ? '#fffbd9' : '#f3a955');
   } else if (!(id in halls)) {
     for (let j = 0; j < 5; j++) r(15 + j * 39, 24 + Math.sin(t + j) * 8, 3, 2, '#ffe9a7');
+  }
+}
+
+// Stage coordinates are local to the raised boards, below the curtain rail.
+function revue(c:C,t:number) {
+  const {oval,r}=brush(c);
+  for (const side of [-1,1]) {
+    const beat=t*3.1+side*.4;
+    const x=96+side*(28+Math.round(Math.sin(beat)*7));
+    const lamp=96-side*39;
+    c.fillStyle=side<0?'#ffc29439':'#e5acff44';
+    c.beginPath();c.moveTo(lamp,8);c.lineTo(x-19,66);c.lineTo(x+19,66);c.fill();
+    oval(x,66,19,4,'#ffecbc60');
+    oval(x,66,10,2,'#321c36a0');
+    c.save();
+    c.translate(x,66);c.scale(side,1);
+    const bob=Math.round(Math.cos(beat*2)*2);
+    const velvet=side<0?'#bc275f':'#593498';
+    const skin=side<0?'#ffcd99':'#b96b4a';
+    function limb(x1:number,y1:number,x2:number,y2:number,color:string){
+      c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
+      c.lineWidth=5;c.strokeStyle=ink;c.stroke();
+      c.lineWidth=3;c.strokeStyle=color;c.stroke();
+    }
+    for(const d of [-1,1]){
+      const lift=Math.max(0,d*Math.sin(beat));
+      limb(2*d,-13+bob,d*(4+6*lift),-2-9*lift,'#483357');
+      r(d*(4+6*lift)-2,-2-9*lift,5,2,ink);
+      limb(d*4,-23+bob,d*11,-24+bob+10*Math.sin(beat*d),skin);
+    }
+    c.translate(0,bob);
+    oval(0,-29,7,8,ink); oval(1,-29,5,5,skin);
+    oval(-1,-33,6,3,side<0?'#663341':'#341e3c');
+    r(2,-30,1,2,ink); r(4,-27,2,1,red);
+    r(-5,-24,10,10,velvet); r(-5,-18,10,2,gold);
+    for(let i=0;i<5;i++)r(-5-i,-16+i,10+2*i,1,velvet);
+    r(-9,-11,18,1,gold);
+    r(-6,-32,2,4,gold);
+    c.restore();
   }
 }

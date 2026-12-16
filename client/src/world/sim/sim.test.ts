@@ -1,3 +1,7 @@
+import { dutyLine } from './duties';
+import { exhibits as cityExhibits } from '../layout/venue';
+import { localProfile } from '../../ui/town/localVisits';
+
 import { ensureFloors } from '../../ui/town/floors';
 import { assign, session, type Rooms } from '../../ui/town/desks';
 import { hasWorkrooms } from '../../ui/town/venueLife';
@@ -1442,4 +1446,23 @@ it('lights a visitor’s room, leaves quiet rooms dark and respects work on exit
   enter();
   leave();
   expect(target.light(clock.now)).toBe(1);
+});
+
+it('local venue staff can leave their stations and perform a shift at every destination', () => {
+  const missing:string[]=[];
+  for(const place of Object.keys(cityExhibits) as (keyof typeof cityExhibits)[]){
+    const clock={now:T0};
+    const sim=new Sim(art,()=>DEFAULT_WORLD_OPTIONS,null,{
+      visit:true,venue:true,cars:false,site:{place,label:place,workplace:hasWorkrooms(place)}
+    });
+    const hosts=['Mika','Sol','Nora'].map((name,i)=>({...localProfile(name,400+i),
+      roomId:'venue/'+place,id:'venue-host/'+place+'/'+i}));
+    const local=venueSnapshot(snap([],[]),place,place,[],new Map());
+    local.agents.push(...hosts);
+    sim.applySnapshot(local,T0);
+    const working=()=>hosts.some(h=>sim.chars.get(h.id)?.bubbleText===dutyLine(place,h.id));
+    run(sim,clock,40,working);
+    if(!working())missing.push(place);
+  }
+  expect(missing).toEqual([]);
 });
