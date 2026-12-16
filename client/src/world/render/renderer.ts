@@ -32,7 +32,7 @@ import { Particles } from './particles';
 import { CAR_DIMS } from './traffic';
 import { carLamps, carSprite, entranceDoorSprite, propSprite, shadowSprite, WHEEL_FRAMES } from './props';
 import { countBadge, fallbackIcon } from './shell-sprites';
-import { decorateElevator, drawSeasonalLights, seasonalCostume, seasonalFurniture } from './seasonal';
+import { seasonalFloor, decorateElevator, drawSeasonalLights, seasonalCostume, seasonalFurniture } from './seasonal';
 import { buildAreaVis, furnitureSprites, opaqueBounds, paintShell, toWallVis, WALL_MARGIN, wallItemOrigin, wallSprites, type AreaVis, type FurnVis, type WallVis } from './scene';
 
 const enum K {
@@ -492,6 +492,7 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
+      if (anim.mode === 'none') seasonalFloor(ctx,this.theme,p.x,p.y,p.w,p.h,this.detailTime,vis.layout.id===this.sim.building.corridor.id);
       if (anim.mode === 'none') roomAir(ctx, vis.layout, this.detailTime, (1 - this.lighting.night) * (isOvercast() ? .15 : 1));
       if (vis.layout.feature && anim.mode === 'none') {
         const still = reducedMotion();

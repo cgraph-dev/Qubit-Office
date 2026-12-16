@@ -1,3 +1,4 @@
+import { canopyLights } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
 import { prisonWindows } from './prisonWindows';
 import type { SeasonalTheme } from '../../world/api';
@@ -133,6 +134,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
         c.restore();
       }
+      if (built) canopyLights(c,theme,t,w,h,cx);
       holiday(c, id, theme, t, w, h, visitors?.has(id));
       const drillPose = id === 'hospital' ? ambulanceAt(t) : undefined;
       const open = Math.max(openings.get(id) ?? 0, drillPose?.door ?? 0);

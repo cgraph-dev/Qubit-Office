@@ -286,3 +286,33 @@ export function drawSeasonalWindow(ctx: CanvasRenderingContext2D, theme: Seasona
   }
   ctx.restore();
 }
+
+// Keep the borders below furniture and leave the walking lane readable.
+export function seasonalFloor(c:CanvasRenderingContext2D,theme:SeasonalTheme,x:number,y:number,w:number,h:number,t:number,aisle:boolean){
+  if(theme==='none') return;
+  const winter=theme==='christmas';
+  c.save();
+  c.translate(x,y);
+  c.fillStyle=winter?'#277d8626':'#51166e45';
+  c.fillRect(0,0,w,h);
+  const mid=aisle?h/2:h-11;
+  const d=aisle?13:7;
+  c.fillStyle=winter?'#93203ee6':'#361646ee';
+  c.fillRect(0,mid-d,w,2*d);
+  c.fillStyle=winter?'#ffd790':'#f68138';
+  for(const s of [-1,1]) c.fillRect(0,mid+s*(d-2),w,1);
+  for(let i=14;i<w-7;i+=32){
+    c.save(); c.translate(i,mid);
+    c.globalAlpha*=.78+.21*Math.sin(t*2+i);
+    c.strokeStyle=winter?'#fffad3':'#ffb35a';
+    c.beginPath();
+    for(let k=0;k<(winter?6:8);k++){
+      c.rotate(Math.PI/(winter?3:4));
+      c.moveTo(0,0);c.lineTo(0,d*.74);
+      if(winter){c.moveTo(-2,d*.58);c.lineTo(0,d*.35);c.lineTo(2,d*.58)}
+      else {c.moveTo(0,d*.56);c.quadraticCurveTo(1,d*.32,d*.396,d*.396)}
+    }
+    c.stroke(); c.restore();
+  }
+  c.restore();
+}

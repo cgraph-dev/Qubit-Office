@@ -1,3 +1,4 @@
+import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
 import {resumedCity,saveCity} from '../cityResume';
 import { currentWeather } from '../../world/climate';
@@ -2548,7 +2549,9 @@ export function cityMap(
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
-    weather(c, currentWeather(), clock, quiet.checked, lowFx);
+    seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx);
+    const skyMode=currentWeather();
+    weather(c, streetTheme==='christmas' && skyMode==='clear' ? 'snow' : skyMode, clock, quiet.checked, lowFx);
     for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;

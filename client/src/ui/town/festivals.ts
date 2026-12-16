@@ -1,0 +1,78 @@
+import type { SeasonalTheme } from '../../world/api';
+import { pixelClip } from './pixel';
+import { impact } from './clips';
+type C = CanvasRenderingContext2D;
+
+// A second light rig for the street, anchored in world coordinates.
+export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,seed:number){
+  if(theme==='none')return;
+  const winter=theme==='christmas';
+  const span=w*.87;
+  c.save();
+  c.translate(0,-1.34*h);
+  const bulbs=winter?['#ffe68b','#71ffdb','#ff6b85','#fff6cf']:['#ffc461','#fa6c26','#dc82ff','#98ffad'];
+  const wire=(x:number)=>9*Math.abs(Math.sin(Math.PI*2*x/span));
+  c.lineJoin='round';
+  c.beginPath();
+  for(let i=-40;i<=40;i++){
+    const x=span*i/40;
+    c.lineTo(x,wire(x));
+  }
+  c.strokeStyle=winter?'#123e3c':'#251639';
+  c.lineWidth=winter?6:3;
+  c.stroke();
+  if(winter){
+    c.translate(0,-2);
+    c.strokeStyle='#e2f6ff';c.lineWidth=2;c.stroke();
+    c.translate(0,2);
+  }
+  for(let i=-16;i<=16;i++){
+    const x=span*i/16, y=wire(x)+2;
+    const light=bulbs[(i+16)%4];
+    if(winter){
+      c.fillStyle='#caeeffca';c.fillRect(x-1,y,2,3+(i*i%7));
+    }else if(i%2===0){
+      c.fillStyle=i%4?'#f27320':'#8347af';
+      c.beginPath();c.moveTo(x-4,y);c.lineTo(x+4,y);c.lineTo(x+Math.sin(t*2+i)*2,y+11);c.fill();
+    }
+    const hot=Math.sin(i*.72-t*3+seed)>.18;
+    c.fillStyle=light+(hot?'45':'19');c.fillRect(x-4,y-3,8,8);
+    c.fillStyle=hot?'#fffbd8':light;c.fillRect(x-1.5,y,3,3);
+  }
+  for(const s of [-1,1]){
+    c.save();c.translate(s*span*.88,h*.62);
+    c.fillStyle=winter?'#134d43':'#44184d';c.fillRect(-6,-19,12,42);
+    c.fillStyle=winter?'#bd2940':'#ee752a';c.fillRect(-4,-18,8,40);
+    c.fillStyle='#ffde89';c.fillRect(-8,-20,16,2);c.fillRect(-5,17,10,2);
+    if(winter){
+      for(const a of [0,Math.PI/3,Math.PI*2/3]){
+        c.save();c.rotate(a);c.fillRect(-1,-6,2,12);c.restore();
+      }
+    }else{
+      c.fillStyle='#281533';c.fillRect(-4,-5,8,9);
+      c.fillStyle='#ffea70';c.fillRect(-3,-3,2,2);c.fillRect(1,-3,2,2);
+    }
+    c.restore();
+  }
+  if(!winter && t && seed%3===0) pixelClip(c,'bat',Math.sin(t+seed)*span*.65,-12+4*Math.cos(t*3),t,.7);
+  const age=(t+seed)%7;
+  if(winter && t && age<.5) impact(c,span*.5,0,age,.42);
+  c.restore();
+}
+
+export function seasonalSky(c:C,theme:SeasonalTheme,t:number,sparse:boolean){
+  if(theme==='none')return;
+  c.save();c.resetTransform();
+  const {width:w,height:h}=c.canvas;
+  const winter=theme==='christmas';
+  const sky=c.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,winter?'#7dbfff50':'#44106b80');
+  sky.addColorStop(.58,winter?'#b4efff15':'#77205224');
+  sky.addColorStop(1,winter?'#d8fbff35':'#ff751539');
+  c.fillStyle=sky;c.fillRect(0,0,w,h);
+  if(!winter)for(let i=0;i<(sparse?20:70);i++){
+    const x=w*((i*.618+t*.004)%1),y=h*(1-(i*.371+t*.052)%1);
+    c.fillStyle=i%3?'#fb983887':'#fde595d0';c.fillRect(x+Math.sin(t*2+i)*12,y,2,3);
+  }
+  c.restore();
+}
