@@ -33,3 +33,17 @@ it('waits for a third gate before sending a pair straight back, with a bounded w
   move(13);
   expect(people.map(p=>p.target)).toEqual(['b','a']);
 });
+
+import { companions } from './companions';
+it('rotates seated friends and never reserves an unavailable partner', () => {
+  const ties = companions();
+  ties.completed('a','b');
+  ties.completed('a','b');
+  ties.completed('a','c');
+  expect(ties.invite('a',()=>true)).toBe('b');
+  ties.seated('a','b');
+  expect(ties.invite('a',()=>true)).toBe('c');
+  expect(ties.invite('a',x=>x!=='c')).toBe('b');
+  ties.seated('a','c');
+  expect(ties.invite('a',()=>true)).toBe('b');
+});

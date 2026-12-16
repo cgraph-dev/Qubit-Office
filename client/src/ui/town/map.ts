@@ -1134,6 +1134,9 @@ export function cityMap(
   window.addEventListener('pagehide',persist);
 
   const friends = companions();
+  // Pair tickets live only on the two reservations. Work takes priority and
+  // a replacement sitter cannot inherit another person's invitation.
+  const movie = new WeakMap<Reservation,Reservation>();
   const playing = new Map<string, Activity>();
   const nextBench = benchRotation();
   const pairedOutings = ['court', 'football', 'pingpong', 'garden', 'farm', 'park', 'beach', 'cafe', 'hall'];
@@ -2267,12 +2270,43 @@ export function cityMap(
           p.seated = true;
           p.satAt = clock;
           p.pause = clock + idleSitMs(() => restDraw(p.seed,p.visits), ctx.prefs.liveliness) / 1000;
-          for (const other of crowd.values()) {
+          for (const [otherId,other] of crowd) {
             if (other !== p && other.seated && other.reservation?.bench === p.reservation.bench) {
               other.pause = p.pause = Math.max(other.pause, p.pause);
+              if (friends.knows(id,otherId)) {
+                friends.seated(id,otherId);
+                if (!classic && !quiet.checked && ambient.hour >= 17 && !booked.has('cinema') &&
+                    other.reservation && !memory.get(id)?.has('cinema') && !memory.get(otherId)?.has('cinema')) {
+                  movie.set(p.reservation,other.reservation);
+                  movie.set(other.reservation,p.reservation);
+                  other.pause = p.pause = Math.max(p.pause,clock+11);
+                }
+              }
             }
           }
         } else if (clock >= p.pause) {
+          const ticket = movie.get(p.reservation);
+          const pair = ticket && Array.from(crowd).find(([,w]) => w.seated && w.reservation === ticket);
+          if (pair && !quiet.checked && !booked.has('cinema') && lots.cinema &&
+              !p.pending && !pair[1].pending && idle.has(id) && idle.has(pair[0]) &&
+              !returning(id) && !returning(pair[0])) {
+            const [x,y] = lots.cinema;
+            const both = [[id,p],pair] as const;
+            const paths = both.map(([,w]) => connectedWalk(directions,w.x,w.y,x,y));
+            if (paths.every(path=>path?.length)) {
+              both.forEach(([who,w],i) => {
+                w.seated = false;
+                w.reservation = undefined;
+                w.destination = 'cinema';
+                w.route = paths[i]!;
+                w.visits++;
+                const seen = memory.get(who) ?? new Set<string>();
+                seen.add('cinema');
+                memory.set(who,seen);
+              });
+              booked.add('cinema');
+            }
+          }
           p.reservation = undefined;
           p.seated = false;
         }
@@ -2518,7 +2552,7 @@ export function cityMap(
         else if (hello) dialogue.add(tr('Olá!'), x, head, true, focused);
         if (speaking) {
           const site = chatting && friends.knows(id,chatting[0]) && elapsed < 10
-            ? 'companions'
+            ? (p.reservation && movie.get(p.reservation) === chatting[1].reservation && chatting[1].reservation ? 'invite' : 'companions')
             : watching
             ? 'birds'
             : spot.bench[1] < 0
