@@ -1,4 +1,5 @@
-import { liveClimate } from './liveClimate';
+import { streetMusic } from './liveClimate';
+import { currentWeather } from '../../world/climate';
 import type { HeldItem as StreetItem } from '../../art';
 import { contact } from './airEffects';
 import { attractions } from './midway';
@@ -181,7 +182,7 @@ const visits = new WeakMap<
     zoom: number;
     cx: number;
     cy: number;
-    climate: string;
+
     labels: boolean;
     x: number;
     y: number;
@@ -376,10 +377,11 @@ export function cityMap(
   tools.setAttribute('aria-label', label);
   const settings = iconButton(ICONS.settings, label, () => {}, 'town-settings');
   settings.popoverTargetElement = tools;
-  parent.querySelector('header')!.append(settings);
+  ctx.root.querySelector('.ui-map-options')?.append(settings);
+  settings.append(document.createTextNode(label));
   map.append(tools);
   function anchorTools() {
-    const rect = settings.getBoundingClientRect();
+    const rect = ctx.root.querySelector('.ui-topbar')!.getBoundingClientRect();
     tools.style.top = rect.bottom + 7 + 'px';
     tools.style.right = Math.max(8, Math.min(innerWidth - 336, innerWidth - rect.right)) + 'px';
     tools.style.maxHeight = Math.max(80, innerHeight - rect.bottom - 18) + 'px';
@@ -523,9 +525,6 @@ export function cityMap(
     zoom = 1;
     camera();
   }
-  control('−', () => magnify(1 / 1.5)).setAttribute('aria-label', tr('Afastar (−)'));
-  control('+', () => magnify(1.5)).setAttribute('aria-label', tr('Aproximar (+)'));
-  control(tr('Visão geral'), overview);
   let browsing = false;
   function focusAt(x: number, y: number) {
     browsing = false;
@@ -546,10 +545,11 @@ export function cityMap(
     camera();
   }
   control(tr('Nível da rua'), () => focusAt(me.x, me.y));
-  const labels = control(tr('Nomes'), () => {
+  const labels = iconButton(ICONS.labels, tr('Nomes'), () => {
     labels.setAttribute('aria-pressed', String(world.classList.toggle('labels')));
     queueCaptions();
-  });
+  }, 'ui-map-labels');
+  ctx.root.querySelector('.ui-topbar__right .ui-btn-group')?.append(labels);
   const transit = document.createElement('select');
   transit.setAttribute('aria-label', tr('Transporte'));
   const stations: [string, number, number][] = [
@@ -669,30 +669,9 @@ export function cityMap(
     } else if (!rides.choose(transit.value)) subway.ride(Number(transit.value));
     transit.selectedIndex = 0;
   };
-  const climate = document.createElement('select');
-  climate.setAttribute('aria-label', tr('Clima'));
-  climate.add(new Option(tr('Céu limpo'), ''));
-  climate.add(new Option(tr('Chuva'), 'rain'));
-  climate.add(new Option(tr('Neve'), 'snow'));
-  climate.add(new Option(tr('Vaga-lumes'), 'fireflies'));
-  climate.add(new Option(tr('Folhas de outono'), 'leaves'));
-  climate.add(new Option(tr('Local · posição aproximada · Open-Meteo'), 'live'));
-  climate.onchange = () => {
-    ctx.citySound?.(
-      climate.value === 'rain'
-        ? 'drizzle'
-        : climate.value === 'leaves'
-          ? 'breeze'
-          : climate.value
-            ? 'sparkle'
-            : 'switch',
-    );
-  };
-  climate.value = saved?.climate ?? '';
   world.classList.toggle('labels', !!saved?.labels);
   labels.setAttribute('aria-pressed', String(!!saved?.labels));
-  tools.append(transit, follow, climate);
-  const localWeather = liveClimate(climate, tools);
+  tools.append(transit, follow);
   function preference(key: string, title: string) {
     const button = control(title, () => {
       const next = button.getAttribute('aria-pressed') !== 'true';
@@ -705,7 +684,7 @@ export function cityMap(
     return button;
   }
   const sparse = preference('city.lightFx', tr('Menos partículas'));
-  const melody = preference('city.music', tr('Música da rua'));
+
   const reduce = document.createElement('label');
   reduce.className = 'town-motion';
   const mirror = document.createElement('input');
@@ -1522,7 +1501,7 @@ export function cityMap(
     inventory?.sync();
     if (!quiet.checked) clock += dt;
     if ((draw || map.dataset.visiting === 'park') && !ctx.store.replaying && !quiet.checked && clock >= nextPhrase &&
-        melody.getAttribute('aria-pressed') === 'true') {
+        streetMusic) {
       const [px,py,pw,ph] = lots.park;
       const park = !draw || (Math.abs(cx-px)<pw*.65 && Math.abs(cy-py+ph/2)<ph*.85);
       ctx.citySound?.(park ? 'parkTheme' : phrase++ % 2 ? 'cityDusk' : 'cityDawn');
@@ -1792,7 +1771,7 @@ export function cityMap(
     visible.clear();
     activeFeet.clear();
     const ambient = cityAmbient(ctx.prefs.daylight);
-    if (draw && !classic) bankAndPuddles(c,stopBenches,localWeather.value() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
+    if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
     for (const sport of activities) {
@@ -2248,7 +2227,7 @@ export function cityMap(
         !p.route.length &&
         clock >= p.pause &&
         !parcels?.depart(id, p, clock) &&
-        !(p.visits % 3 === 1 && idle.has(id) && ((!classic && localWeather.value() === 'rain' && reserve(p, stopBenches)) || inviteOnBreak(id, p) || reserve(p)))
+        !(p.visits % 3 === 1 && idle.has(id) && ((!classic && currentWeather() === 'rain' && reserve(p, stopBenches)) || inviteOnBreak(id, p) || reserve(p)))
       ) {
         // Idle colleagues departing HQ together share a first outing. No work
         // is started and a session becoming busy immediately leaves the outing.
@@ -2531,7 +2510,7 @@ export function cityMap(
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
-    weather(c, localWeather.value(), clock, quiet.checked, lowFx);
+    weather(c, currentWeather(), clock, quiet.checked, lowFx);
     for (const [id,feet] of activeFeet) if (idle.has(id)) visible.set(id, feet);
     if (gesture) {
       const target = visible.get(gesture.id);
@@ -2576,7 +2555,7 @@ export function cityMap(
     if (rosterChanged) camera();
     if (finder && tools.matches(':popover-open')) finder.update(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
-      ambient.hour, climate.selectedOptions[0]?.text ?? '', visible, origin, rosterChanged,
+      ambient.hour, ctx.root.querySelector<HTMLSelectElement>('.ui-city-weather')?.selectedOptions[0]?.text ?? '', visible, origin, rosterChanged,
     );
     const tracked = crowd.get(follow.value);
     if (tracked && zoom > 1 && !touring) {
@@ -2665,14 +2644,14 @@ export function cityMap(
         zoom,
         cx,
         cy,
-        climate: climate.value,
+
         labels: world.classList.contains('labels'),
         x: me.route[0] ?? me.x,
         y: me.route[1] ?? me.y,
         dir: me.dir,
         seat: me.route.length ? undefined : seat,
       });
-      localWeather.dispose();
+      labels.remove();
       offLights.forEach(off => off());
       document.removeEventListener('visibilitychange', visibility);
       clearInterval(lightTimer);

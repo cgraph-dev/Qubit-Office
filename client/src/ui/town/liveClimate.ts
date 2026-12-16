@@ -33,3 +33,10 @@ export function liveClimate(select: HTMLSelectElement, tools: HTMLElement) {
     },
   };
 }
+
+export let streetMusic = false;
+try { streetMusic = localStorage.getItem('city.music') === '1'; } catch { /* private mode */ }
+export function toggleMusic() {
+  streetMusic = !streetMusic;
+  try { localStorage.setItem('city.music', streetMusic ? '1' : '0'); } catch { /* session only */ }
+}

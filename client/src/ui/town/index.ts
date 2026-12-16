@@ -544,6 +544,7 @@ function openHarbor(ctx: UiContext) {
     back.focus();
   });
   projects.dataset.projects = '';
+  dialog.querySelector('.town-tools')?.append(street, projects);
   const roster = roomRoster(dialog, header, work.present, work.assigned, (id) => {
     dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });

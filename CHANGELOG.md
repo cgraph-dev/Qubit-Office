@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: câmera e nomes na barra principal, clima e música nas configurações e mapa sem barra secundária.
 - Cidade: relógio local, clima compartilhado com as janelas no modo Automático, abertura sem medidor, dicas de interface, placa do parque livre e novas floreiras.
 - Cidade: emblema Q, horizonte com trem, abertura com Aura Clash, legenda do parque de diversões e escritório com menos vasos, luz de janela e reflexos das telas.
 - Cidade: iluminação de visita, parque de diversões separado e detalhes animados no escritório e nos demais locais. Em Configurações do mapa, o clima local opcional usa a hora do dispositivo e consulta a Open-Meteo a cada 30 minutos com coordenadas aproximadas.
