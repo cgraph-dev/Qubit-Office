@@ -21,7 +21,7 @@ const kinds = new Map(
 );
 
 export function nextAddress(sites: string[], seen: Set<string>, busy: Set<string>, random: () => number,
-  schedule?: { hour: number; minutes: number; distance: (site: string) => number }) {
+  schedule?: { hour: number; minutes: number; preference?: (site:string)=>number; distance: (site: string) => number }) {
   let pool = sites.filter((site) => !seen.has(site));
   if (!pool.length) {
     seen.clear();
@@ -40,7 +40,7 @@ export function nextAddress(sites: string[], seen: Set<string>, busy: Set<string
       : hour < 18 ? 'beach court football zoo'
       : 'cinema theatre restaurant').split(' ');
     const weights = pool.map(site => (IDLE_WEIGHTS[kind(site)] || 1) *
-      (preferred.includes(site) ? 3 : 1) / (1 + distance(site) / (Math.max(1, minutes) * 80)));
+      (schedule.preference?.(site) ?? (preferred.includes(site) ? 3 : 1)) / (1 + distance(site) / (Math.max(1, minutes) * 80)));
     let draw = random() * weights.reduce((sum, n) => sum + n, 0);
     return pool.find((_, i) => (draw -= weights[i]) < 0) ?? pool[pool.length - 1];
   }

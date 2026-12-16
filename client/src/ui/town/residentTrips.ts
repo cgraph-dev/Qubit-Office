@@ -8,7 +8,7 @@ type Directions = Parameters<typeof connectedWalk>[0];
 // priority over local scenery. Only choose routes that actually reach a gate.
 export function residentTrip(lots: Lots, find: Directions, x: number, y: number,
   seed: number, visits: number, recent: readonly string[], claimed: ReadonlySet<string>,
-  busy: ReadonlySet<string>, preferred?: string) {
+  busy: ReadonlySet<string>, preferred?: string, preference?: (site:string)=>number) {
   const candidates = Object.keys(lots).filter(site => !claimed.has(site));
   const order = candidates.map((site, i) => {
     const [tx, ty] = lots[site];
@@ -17,7 +17,7 @@ export function residentTrip(lots: Lots, find: Directions, x: number, y: number,
     if (site === preferred) return {site, tx, ty, rank: -1};
     const cost = Math.hypot(tx - x, ty - y) + 600 * jitter;
     return { site, tx, ty, rank: (busy.has(site) ? 100000 : 0) +
-      (recent.lastIndexOf(site) + 1) * 10000 + cost };
+      (recent.lastIndexOf(site) + 1) * 10000 + cost / (preference?.(site) ?? 1) };
   });
   for (const {site, tx, ty} of order.sort((a,b) => a.rank - b.rank)) {
     const route = connectedWalk(find, x, y, tx, ty);
@@ -31,7 +31,7 @@ type Traveler = {
   recent:string[];
 };
 
-export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>, hour = 12) {
+export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>, hour = 12, preference?: (person:Traveler["person"]) => (site:string)=>number) {
   const ready = people.filter(({person:p}) => !p.route.length && clock >= p.pause);
   if (ready.length === 1 && people.length === Object.keys(lots).length) return;
   if (!ready.length || (ready.length < 5 && !ready.some(({person:p}) => clock - p.pause >= 6))) return;
@@ -49,7 +49,7 @@ export function dispatchResidents(people: Traveler[], lots: Lots, find: Directio
     const lastGate = ready.length === 1 && !claimed.has(ready[0].target) ? ready[0].target : undefined;
     const plan = intention(local.target,p.seed,p.visits,hour);
     const goal = plan && !busy.has(plan[1]) && !local.recent.includes(plan[1]) ? plan[1] : undefined;
-    const trip = residentTrip(lots, find, p.x, p.y, p.seed, p.visits, local.recent, claimed, busy, lastGate ?? goal);
+    const trip = residentTrip(lots, find, p.x, p.y, p.seed, p.visits, local.recent, claimed, busy, lastGate ?? goal, preference?.(p));
     if (!trip) continue;
     claimed.add(trip.site);
     p.inside = p.outside = '';

@@ -1,3 +1,4 @@
+import { rhythms } from './rhythms';
 import { departure, intention, prepare, restDraw } from './errands';
 import { dispatchResidents, residentTrip } from './residentTrips';
 import { visitorScene } from './localVisits';
@@ -1127,13 +1128,18 @@ export function cityMap(
     frame = 0,
     clock = restore?.clock ?? 0;
   function persist(){
+    life.flush();
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
       walkers:locals.map(({name,target,person:p,recent})=>({name,target,recent,x:p.x,y:p.y,route:p.route,entered:p.entered,pause:p.pause,outside:p.outside,visits:p.visits})),
       x:me.x,y:me.y,route:me.route,dir:me.dir,venue:map.dataset.visiting});
   }
   window.addEventListener('pagehide',persist);
 
-  const friends = companions();
+  let storage: Storage | undefined;
+  try { storage = window.localStorage; } catch { /* private browsing */ }
+  const life = rhythms(storage, !!(ctx.store.mock || ctx.store.liveSnapshot?.meta.demo));
+  const friends = companions(life);
+  let nextSave = 0;
   // Pair tickets live only on the two reservations. Work takes priority and
   // a replacement sitter cannot inherit another person's invitation.
   const movie = new WeakMap<Reservation,Reservation>();
@@ -1177,6 +1183,7 @@ export function cityMap(
   const programs = new Map<string, number>();
   function beginVisit(site: string, id: string) {
     if (!crowd.has(id)) return;
+    if (!classic && !ctx.store.replaying && site !== 'tower') life.visit(id,site);
     const turn = turns.get(site) ?? 0;
     const visit = classic || ctx.store.replaying ? turn : stories.program(site, id, turn, parcels?.step(id));
     programs.set(id, visit);
@@ -1686,6 +1693,7 @@ export function cityMap(
       if (!accepted.has(a.id) || crowd.has(a.id)) continue;
       if (walkOut) {
         if (!gateOpen) break;
+        friends.remember(a.id);
         const entrant = walker(homeX, homeY, a.seed);
         entrant.outside = 'tower';
         entrant.exiting = true;
@@ -1698,6 +1706,7 @@ export function cityMap(
       const site = !restoring && autoStart && clock < 3 && !quiet.checked ? (circuit[demoArrivals++] ?? '') : '';
       const point = site ? { x: lots[site][0], y: lots[site][1] } : freeArrival(arrivals, occupied);
       if (!point) continue;
+      friends.remember(a.id);
       const entrant = walker(point.x, point.y, a.seed);
       entrant.destination = site;
       interrupted.delete(a.id);
@@ -1707,6 +1716,10 @@ export function cityMap(
     }
     if (crowd.size < accepted.size) ctx.world.townVisitors?.(new Set(crowd.keys()));
     const agents = candidates.filter((a) => crowd.has(a.id));
+    if (!classic && !ctx.store.replaying && now >= nextSave) {
+      life.flush();
+      nextSave = now + 10000;
+    }
     const idle = new Map(agents.map((a) => [a.id, a]));
     const rosterChanged =
       follow.options.length !== agents.length + 1 ||
@@ -1842,7 +1855,7 @@ export function cityMap(
         playing.delete(sport);
         // Only a finished round with two real participants creates a tie.
         let sharedBreak = false;
-        if (match.partner && match.joined !== undefined && clock - match.joined >= 1 &&
+        if (!ctx.store.replaying && match.partner && match.joined !== undefined && clock - match.joined >= 1 &&
             idle.has(match.id) && idle.has(match.partner)) {
           friends.completed(match.id, match.partner);
           const host = crowd.get(match.id);
@@ -1856,9 +1869,12 @@ export function cityMap(
           }
         }
       }
+      const previousPartner = playing.get(sport)?.partner;
       admitVisitors(sport, x, y, clock, crowd, playing, nextBench);
       const liveGame = playing.get(sport);
       if (liveGame && liveGame !== match) beginVisit(sport, liveGame.id);
+      if (!classic && !ctx.store.replaying && liveGame?.partner && !previousPartner)
+        life.visit(liveGame.partner,sport);
       const game = regular.stage(sport, clock, liveGame);
       if (!draw) continue;
       if (
@@ -2090,7 +2106,8 @@ export function cityMap(
     }
     // There are exactly as many walkers as doors. Release finished stops in
     // batches so they can exchange destinations without taking an occupied one.
-    if (!quiet.checked) dispatchResidents(residentsHere, lots, directions, clock, booked, ambient.hour);
+    if (!quiet.checked) dispatchResidents(residentsHere, lots, directions, clock, booked, ambient.hour,
+      classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'));
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       paintHosts(p.y);
@@ -2102,6 +2119,7 @@ export function cityMap(
           p.dir = advanceWalker(p, dt);
           if (!p.route.length) {
             beginStop(p, local.target, clock);
+            if (!classic && !ctx.store.replaying) life.visit('local/'+p.seed,local.target);
           }
         }
         const age = clock - p.entered;
@@ -2370,6 +2388,7 @@ export function cityMap(
           const target = storyStop || (joinCouncil ? 'hall'
             : first && (pair || !booked.has(outing)) ? outing : onwardSite || next || nextAddress(destinations, seen, booked, Math.random, classic ? undefined : {
               hour: ambient.hour,
+              preference: ctx.store.replaying ? undefined : life.prefer(id,ambient.hour,currentWeather()==='rain'),
               minutes: 15 - new Date().getMinutes() % 15,
               distance: site => Math.hypot(lots[site][0] - p.x, lots[site][1] - p.y),
             }));
@@ -2756,6 +2775,7 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
+      life.flush();
       disposeEffects();
       inventory?.dispose();
       recall.dispose();
