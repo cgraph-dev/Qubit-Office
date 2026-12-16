@@ -64,8 +64,8 @@ export function headlands() {
   stroke(river, 21, '#3089ac');
   c.lineCap = 'round';
   stroke(trail, 13, '#766c4a');
-  stroke(trail, 11, '#c5ad70');
-  stroke(trail, 8, '#dbc587');
+  stroke(trail, 13, '#c5ad70');
+  stroke(trail, 10, '#dbc587');
   for (const [x, y] of ridgeBenches) {
     c.fillStyle = '#dbc587';
     c.beginPath();

@@ -328,10 +328,17 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
       r(168, 130, 42, 36, '#efc88b');
     }
     if (id === 'garden') {
-      path(15, 35, 136, 9);
-      path(15, 43, 9, 90);
-      path(142, 43, 9, 90);
-      path(78, 43, 10, 90);
+      // Connect both planting courts to the main promenade and pool.
+      path(13, 33, 155, 12);
+      path(210, 33, 162, 12);
+      path(283, 112, 13, 20);
+      path(33, 164, 10, 28);
+      path(80, 164, 9, 28);
+      path(295, 164, 10, 28);
+      path(354, 164, 10, 28);
+      path(13, 43, 12, 90);
+      path(141, 43, 12, 90);
+      path(77, 43, 13, 90);
       for (const x of [30, 94])
         for (let j = 0; j < 3; j++) bed(g, x, 67 + 27 * j, 42, (j + (x === 30 ? 0 : 1)) % 4);
       // A circular lily pool set into a stone apron.
@@ -360,7 +367,13 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
         r(x - 2, y - 3, 4, 3, '#ffc4db');
       }
       for (const x of [224, 352]) for (const y of [59, 83, 107]) bed(g, x, y, 17, 2);
-      for (const x of [115, 227]) bed(g, x, 192, 37, 0);
+      // Four new parterres flank the entry. Keep the lamp and seat sockets open.
+      for (const x of [104, 221]) {
+        for (const y of [180, 198]) {
+          bed(g, x, y, 49, (x + y) % 4);
+        }
+      }
+      for (const x of [50, 315]) bed(g, x, 182, 18, 1);
     }
     cache.set(key, sheet);
   }

@@ -431,16 +431,16 @@ export function coast(
     [30, stone],
     [27, cream],
     [24, ink],
-    [22, '#484b5d'],
   ] as const)
     line(roads, n, col);
   // Pavement joints, gutters and aggregate are part of the ground, never over traffic.
   // Broken kerb stones and inset edge paint follow the road curves.
   line(roads, 28, '#796f6977', [0.55, 7.5]);
-  line(roads, 23, '#232d41');
-  line(roads, 21, '#d6d3bc');
-  line(roads, 20, '#414859');
-  line(roads, 17, '#505566');
+  // Keep the walk grid's 12-unit exclusion radius and existing curb line.
+  line(roads, 24, '#232d41');
+  line(roads, 23, '#d6d3bc');
+  line(roads, 22, '#414859');
+  line(roads, 19, '#505566');
   line(roads, 9, '#474c60');
   // Break the uniform bands with fine aggregate within the carriageway.
   // Local seed keeps the surrounding garden and prop layout unchanged.
@@ -449,7 +449,7 @@ export function coast(
     line(roads, n - 0.6, '#efdcba12', [0.8, 14 + n, 0.6, 3, 0.4, 8 + n]);
   }
   c.strokeStyle = roadGrain(c);
-  c.lineWidth = 19;
+  c.lineWidth = 21;
   c.stroke(roads);
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
@@ -457,16 +457,16 @@ export function coast(
     r(west, v, east - west, 3, ink);
     for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
   }
-  for (const [x, y] of junctions) disc(x, y, 10.8, '#484b5d');
+  for (const [x, y] of junctions) disc(x, y, 11.6, '#484b5d');
   for (const [x, y] of [...verticalCrossings, ...crossings]) {
     const vertical = verticalCrossings.some(([u, v]) => u === x && v === y);
     c.save();
     c.translate(x, y);
     if (vertical) c.rotate(Math.PI / 2);
-    r(-6, -10.5, 12, 21, '#424654');
+    r(-6, -11.5, 12, 23, '#424654');
     for (const side of [-1, 1]) {
-      r(-10,side*10-0.7,3,1.4,'#222637');
-      for(let j=0;j<3;j++)r(-9.8+j,side*10-0.5,.4,1,'#88929d');
+      r(-10,side*10.6-0.7,3,1.4,'#222637');
+      for(let j=0;j<3;j++)r(-9.8+j,side*10.6-0.5,.4,1,'#88929d');
       r(-5.6,side*12.5-1.3,11.2,2.6,'#87705f');
       r(-5, 12.5 * side - 1, 10, 2, '#d8a85f');
       for (let j = -4; j <= 4; j += 2) r(j, 12.5 * side - 0.5, 1, 1, '#ffe094');
