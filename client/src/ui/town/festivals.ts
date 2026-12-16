@@ -3,6 +3,21 @@ import { pixelClip } from '../../art/town/pixel';
 import { impact } from '../../art/town/clips';
 type C = CanvasRenderingContext2D;
 
+// Reuse vector geometry at native zoom. Animation still uses the live clock.
+const garlands = new Map<number, Path2D>();
+let brassStar: Path2D | undefined;
+function star() {
+  if (!brassStar) {
+    brassStar = new Path2D();
+    for (let j = 0; j < 10; j++) {
+      const angle = Math.PI * j / 5 - Math.PI / 2, radius = j % 2 ? 2.7 : 6;
+      brassStar.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+    brassStar.closePath();
+  }
+  return brassStar;
+}
+
 // A second light rig for the street, anchored in world coordinates.
 export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,seed:number){
   if(theme==='none')return;
@@ -24,12 +39,7 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
       c.rotate(.12*Math.sin(t*2+i));
       c.fillStyle='#dfa75a'; c.fillRect(-.6,-11,1.2,10);
       c.fillStyle='#ffdc71';
-      c.beginPath();
-      for(let j=0;j<10;j++){
-        const angle=Math.PI*j/5-Math.PI/2,r=j%2?2.7:6;
-        c.lineTo(Math.cos(angle)*r,Math.sin(angle)*r);
-      }
-      c.closePath(); c.fill();
+      c.fill(star());
       c.fillStyle='#fffbea';c.fillRect(-1,-1,2,2);
       c.restore();
     }
@@ -48,17 +58,22 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
   }
   const wire=(x:number)=>9*Math.abs(Math.sin(Math.PI*2*x/span));
   c.lineJoin='round';
-  c.beginPath();
-  for(let i=-40;i<=40;i++){
-    const x=span*i/40;
-    c.lineTo(x,wire(x));
+  let cable = garlands.get(span);
+  if (!cable) {
+    cable = new Path2D();
+    for (let i = -40; i <= 40; i++) {
+      const x = span * i / 40;
+      cable.lineTo(x, wire(x));
+    }
+    if (garlands.size >= 128) garlands.clear();
+    garlands.set(span, cable);
   }
   c.strokeStyle=winter?'#123e3c':'#251639';
   c.lineWidth=winter?6:3;
-  c.stroke();
+  c.stroke(cable);
   if(winter){
     c.translate(0,-2);
-    c.strokeStyle='#e2f6ff';c.lineWidth=2;c.stroke();
+    c.strokeStyle='#e2f6ff';c.lineWidth=2;c.stroke(cable);
     c.translate(0,2);
   }
   for(let i=-16;i<=16;i++){

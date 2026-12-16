@@ -224,6 +224,7 @@ export function hen(c: C, x: number, y: number, a: number, breed: number) {
 }
 
 // Scenic cable car cabins hang from the same sagging cable in opposite phases.
+const cables = new Map<number, Path2D>();
 export function gondolas(c: C, t: number) {
   c.save();
   c.lineJoin = 'round';
@@ -239,14 +240,18 @@ export function gondolas(c: C, t: number) {
     oval(c, x, y - 4, 1.8, 1.8, Math.sin(t * 4) > 0 ? '#ff6437' : '#891c3b');
   }
   for (const d of [-1, 1]) {
-    c.beginPath();
-    for (let i = 0; i <= 72; i++) {
-      const [x, y] = point(i / 72);
-      c.lineTo(x, y + d * 9);
+    let cable = cables.get(d);
+    if (!cable) {
+      cable = new Path2D();
+      for (let i = 0; i <= 72; i++) {
+        const [x, y] = point(i / 72);
+        cable.lineTo(x, y + d * 9);
+      }
+      cables.set(d, cable);
     }
     c.strokeStyle = '#253448';
     c.lineWidth = 1.1;
-    c.stroke();
+    c.stroke(cable);
     for (let i = 0; i < 3; i++) {
       const progress = (((t * 0.031 + i / 3) * d) % 1 + 1) % 1;
       const [x, y] = point(progress);
