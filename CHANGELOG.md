@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade: iluminação de visita, parque de diversões separado e detalhes animados no escritório e nos demais locais. Em Configurações do mapa, o clima local opcional usa a hora do dispositivo e consulta a Open-Meteo a cada 30 minutos com coordenadas aproximadas.
 - Cidade: chuva visível, dicas e destinos por distrito, abertura com horizonte animado e nove ambientes novos, incluindo um pavilhão onde os agentes tocam piano.
 - Cidade: os 48 locais ganharam novas alas públicas no lugar do deque vazio. A caverna tem cristais, lago e acampamento. A masmorra tem portão, tesouro e santuário. O escritório original conserva o deque.
 - Cidade: o impacto de Mapa fica centralizado no botão, inclusive em telas pequenas.
