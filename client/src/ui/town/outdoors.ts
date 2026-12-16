@@ -503,22 +503,19 @@ export function outdoorsScene(
   function restAtBench() {
     if (!rest) return;
     const dest = gardenSeats[rest.seat % 4];
-    const f = Math.min(1, rest.time / 1.6, (6 - rest.time) / 1.6);
-    const walk = id === 'park' ? parkBenchPath(dest, rest.time) : undefined;
-    const x = walk?.x ?? 192 + (dest - 192) * f,
-      y = walk?.y ?? 208 - 22 * f;
-    const facing = walk?.dir ?? ((dest < 192) === (rest.time < 3) ? 'left' : 'right');
     for (const d of [-1, 1]) {
       if (soloSide ? d !== soloSide : d === 1 && !rest.friend) continue;
-      const talking = rest.friend && d === speaker(rest.time - 1.6, 1.4);
-      if (talking && f === 1) say?.(d, x + d * 7, y);
-      const dir = d === -1 ? 'right' : 'left';
+      const who = d === -1 || soloSide ? a : rest.friend;
+      if (!who) continue;
+      const lane = rest.friend || soloSide ? d * 7 : 0;
+      const { x, y, dir, seated } = parkBenchPath(dest, rest.time, who.seed, lane);
+      const talking = seated && rest.friend && rest.time >= 2 && rest.time <= 4 && d === speaker(rest.time - 2, 1.4);
+      if (talking) say?.(d, x, y);
       actor(
-        x + (rest.friend || soloSide ? d * 7 : 0),
-        y,
-        f < 1 ? 'walk' : talking ? 'talk' : 'sit',
-        f < 1 ? facing : rest.friend ? dir : 'down',
-        d === -1 || soloSide ? a : rest.friend,
+        x, y,
+        !seated ? 'walk' : talking ? 'talk' : 'sit',
+        !seated ? dir : rest.friend ? (d === -1 ? 'right' : 'left') : 'down',
+        who,
       );
     }
   }

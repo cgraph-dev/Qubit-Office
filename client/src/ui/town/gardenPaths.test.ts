@@ -59,3 +59,21 @@ it('keeps runners moving continuously around the outside of the pond and stage',
     if (y > 65 && y < 130) expect(x < 35 || x > 353).toBe(true);
   }
 });
+
+it('varies walking time by distance and resident while preserving lanes and the return gate', () => {
+  for (const dest of gardenSeats) {
+    for (const lane of [-7, 0, 7]) {
+      const walk = (time: number) => parkBenchPath(dest, time, 7, lane);
+      expect(walk(0)).toMatchObject({ x: 192 + lane, y: 208, seated: false });
+      expect(walk(3)).toMatchObject({ x: dest + lane, y: 186, seated: true });
+      expect(walk(6)).toMatchObject({ x: 192 + lane, y: 208, seated: false });
+      for (let frame = 0; frame <= 180; frame++) {
+        const { x, y } = walk(frame / 30);
+        if (x !== 192 + lane && x !== dest + lane) expect(y).toBe(196);
+      }
+    }
+  }
+  expect(parkBenchPath(26, 1, 1).x).not.toBe(parkBenchPath(26, 1, 2).x);
+  expect(parkBenchPath(26, 1.5).seated).toBe(false);
+  expect(parkBenchPath(76, 1.5).seated).toBe(true);
+});

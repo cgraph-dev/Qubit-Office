@@ -26,16 +26,21 @@ export function gardenPath(site: string, elapsed: number, companion = false, joi
 // The music garden's seats face a second walk below the flower beds.
 // Approach from the gate along the path and turn back up at the bench.
 export const gardenSeats = [26, 76, 293, 352] as const;
-export function parkBenchPath(dest: number, elapsed: number) {
-  const phase = Math.max(0, Math.min(1, elapsed / 1.6, (6 - elapsed) / 1.6));
+export function parkBenchPath(dest: number, elapsed: number, seed = 0, lane = 0) {
+  // Follow the crosswalk at y=196. Nearer seats take less time and each
+  // walker keeps their own pace on both legs, even in a paired outing.
+  const start = 192 + lane;
   const across = Math.abs(dest - 192);
+  const speed = 96 + (Math.imul(seed, 0x9e3779b1) >>> 28);
+  const seconds = (22 + across) / speed;
+  const phase = Math.max(0, Math.min(1, elapsed / seconds, (6 - elapsed) / seconds));
   const distance = phase * (12 + across + 10);
-  const x = 192 + Math.sign(dest - 192) * Math.max(0, Math.min(across, distance - 12));
+  const x = start + Math.sign(dest - 192) * Math.max(0, Math.min(across, distance - 12));
   const y = 208 - Math.min(12, distance) - Math.max(0, distance - 12 - across);
   const dir: Dir = distance < 12 || distance > across + 12
     ? elapsed < 3 ? 'up' : 'down'
     : (dest < 192) === (elapsed < 3) ? 'left' : 'right';
-  return { x, y, dir };
+  return { x, y, dir, seated: phase === 1 };
 }
 
 // Use the same centreline for the gravel trail and the runners. The short
