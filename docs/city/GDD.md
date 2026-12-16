@@ -12,6 +12,12 @@ The office, streets and venue rooms are views of a local simulation. Online Worl
 
 Leave a real project desk, see who is out in town, enter a building and return to the same session. A local city works even with no provider account. A visitor can watch the whole day unfold without spending tokens. The [interactive atlas](atlas.html) is the original compact street study. Open the HTML locally. The expansion below adds neighborhoods beyond that sketch.
 
+## How an idle trip is chosen
+
+A work recall interrupts a trip. A planned social outing, transfer or story can already have a destination. For a free choice, hunger, rest, movement and company gain weight with elapsed time. Local meal and sleep windows vary by character. Rain lowers the appeal of exposed outdoor stops. Residents also respect reserved gates. The same venue can still host a deliberate pair.
+
+An arrival records the stop. A completed shared activity builds familiarity for later invitations. The browser stores bounded simulation state in separate demo and live histories, retaining up to 256 identities and discarding records older than seven days on load. The local memory is independent of the provider conversation.
+
 ## City, room and desk navigation
 
 Choose **Map** from the header. The camera controls sit beside Overview. Use the magnifying glass beside Labels, then click a venue to enter. Use Back to city or Escape to return. The office tower takes you back to your projects. Follow tracks eligible idle colleagues. Keep the same agent identity across these transitions.

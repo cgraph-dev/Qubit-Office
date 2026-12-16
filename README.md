@@ -1,12 +1,26 @@
-# Qubit City
+<p align="center">
+  <img src="client/public/assets/brand/city-q.svg" width="82" height="82" alt="Qubit City">
+</p>
+<h1 align="center">Qubit City</h1>
+
+<p align="center">
+  <a href="https://github.com/cgraph-dev/Qubit-Office/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cgraph-dev/Qubit-Office/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Node.js 22.12+" src="https://img.shields.io/badge/Node.js-22.12%2B-15655b?logo=nodedotjs&amp;logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-22213f?logo=typescript">
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/MIT-ffbd58?label=license&amp;labelColor=352246"></a>
+</p>
 
 [English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-**A city for your agents**
+**Your project has a floor in the tower. Your agents have a city to explore.**
 
-Start at a desk. Follow a colleague across town. Return to the same project when a request comes in. Qubit City gives your local agent sessions a shared pixel-art world, from the offices in the tower to the cable cars above Crystal Cave.
+Follow a session from its first terminal command to a table tennis match outside HQ. When the next request arrives, the agent can leave the match and get back to work. Its partner can stay.
 
-![Qubit City · A city for your agents](docs/screenshots/city/overview.png)
+[Start locally](#open-the-city) · [Connect an agent](#connect-your-workspace) · [Explore the map](#a-walk-after-hours) · [See the latest changes](CHANGELOG.md)
+
+![A simulated lunch break by the fountain, with moving traffic and a table tennis rally](docs/screenshots/city/live.gif)
+
+*Downtown in demo mode. [View the full map as a still image](docs/screenshots/city/overview.png).*
 
 ## Open the city
 
@@ -26,6 +40,25 @@ Choose **Map**, drag across the streets and click a building. The camera buttons
 
 ![Qubit City · Map](docs/screenshots/city/downtown.png)
 
+## Three stops on your first visit
+
+| Stop | What to watch for |
+| --- | --- |
+| **HQ** | Choose a project in the sidebar. Its room shows who is working and who needs a reply. |
+| **Park** | Watch a visitor walk into the pavilion during a piano set. When the song ends, follow the path to the benches. |
+| **Crystal Cave** | Look up for the dragon and cable cars. Watch for deer grazing below the ridge. |
+
+### Why does someone choose the café?
+
+An idle agent weighs the time of day, recent stops, travel distance and rain. A meal makes a second food stop less likely. After a shared outing, two agents can remember each other and meet again. The simulation makes those choices locally. It sends no prompt to the provider.
+
+<details>
+<summary>What stays on this device?</summary>
+
+The browser keeps up to six recent places and twelve friendship records per person, along with simulated needs. Demo and live routines use separate storage keys. The routine history uses hashed identifiers and excludes names, messages and task details. Clearing site data also clears these memories.
+
+</details>
+
 ## Inside HQ
 
 The sidebar groups sessions by project. Pick a person to inspect activity or a request for approval. Available replies and terminal controls depend on the connected provider. The activity feed is the place to check what actually ran.
@@ -43,6 +76,8 @@ The sidebar groups sessions by project. Pick a person to inspect activity or a r
 **Map** opens your local city. The optional online **World** has its own account and privacy settings. Set `QUBIT_OFFICE_WORLD=0` before starting to disable World. A visitor, an animation or a completed demo task grants no permission to run tools.
 
 ## A walk after hours
+
+Turn on **Street music** with sound enabled, choose Christmas and move away from the park. The city plays *Lanterns on the Quay*, an original 32-bar bell melody. Walk back to the park to hear the piano instead.
 
 | Crystal Cave and the ridge | Cinema district at night |
 | --- | --- |
