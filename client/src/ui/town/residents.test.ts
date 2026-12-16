@@ -138,6 +138,10 @@ it('keeps neighbouring farm and garden breaks apart and visits every bench', () 
     expect(Math.abs(a.start - b.start)).toBe(6);
     expect(clock - a.start >= 6).not.toBe(clock - b.start >= 6);
   }
+  for (const site of ['farm', 'garden']) {
+    expect(local.stage(site, 0)?.soloSide).toBeUndefined();
+    expect(local.stage(site, 12)?.soloSide).toBe(1);
+  }
   expect(farm.size).toBe(4);
   expect(garden.size).toBe(4);
   const live = { id: 'real', start: 48 };

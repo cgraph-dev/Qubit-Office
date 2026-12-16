@@ -60,6 +60,7 @@ export function localVisits() {
     const first = group[turn];
     const second = group.length > 1 ? group[(turn+1) % group.length] : undefined;
     const match = { id: first.id, partner: second?.id, start, joined: second && start,
+      soloSide: !second && (site === 'farm' || site === 'garden') && round % 2 === 1 ? 1 as const : undefined,
       bench: site === 'farm' ? (3 + round * 3) % 4
         : site === 'garden' || site === 'park' ? round % 4
         : hasBench(site) ? round % 2 : undefined };
