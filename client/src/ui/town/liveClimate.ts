@@ -12,7 +12,7 @@ export function liveClimate(select: HTMLSelectElement, tools: HTMLElement) {
   const note = document.createElement('small');
   note.style.gridColumn = '1 / -1';
   const status = document.createElement('span');
-  status.setAttribute('role','status');
+  status.setAttribute('role', 'status');
   const credit = document.createElement('a');
   credit.href = 'https://open-meteo.com/';
   credit.target = '_blank';
@@ -38,31 +38,45 @@ export function liveClimate(select: HTMLSelectElement, tools: HTMLElement) {
     window.clearTimeout(timer);
     timer = window.setTimeout(refresh, intervalMs);
     request?.abort();
-    const controller = request = new AbortController();
+    const controller = (request = new AbortController());
     const timeout = window.setTimeout(() => controller.abort(), 25000);
     status.textContent = tr('Consultando clima local…');
     try {
-      const {coords} = await new Promise<GeolocationPosition>((resolve,reject) =>
-        navigator.geolocation.getCurrentPosition(resolve,reject,{timeout:12000,maximumAge:300000}));
+      const { coords } = await new Promise<GeolocationPosition>((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 12000, maximumAge: 300000 }),
+      );
       if (request !== controller) return;
       const params = new URLSearchParams({
-        latitude: coords.latitude.toFixed(1), longitude: coords.longitude.toFixed(1), current:'weather_code',
+        latitude: coords.latitude.toFixed(1),
+        longitude: coords.longitude.toFixed(1),
+        current: 'weather_code',
       });
       const res = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {
-        signal:controller.signal, referrerPolicy:'no-referrer', credentials:'omit',
+        signal: controller.signal,
+        referrerPolicy: 'no-referrer',
+        credentials: 'omit',
       });
       if (!res.ok) throw Error();
       const code = (await res.json()).current.weather_code;
       if (!Number.isFinite(code)) throw Error();
       if (request !== controller) return;
       mode = conditions(code);
-      status.textContent = (mode === 'fog' ? tr('Neblina') : mode === 'clouds' ? tr('Nublado') :
-        Array.from(select.options).find(o => o.value === mode)?.text ?? '') +
-        ' · ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-      try { localStorage.setItem(key,'1'); } catch {}
+      status.textContent =
+        (mode === 'fog'
+          ? tr('Neblina')
+          : mode === 'clouds'
+            ? tr('Nublado')
+            : (Array.from(select.options).find((o) => o.value === mode)?.text ?? '')) +
+        ' · ' +
+        new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      try {
+        localStorage.setItem(key, '1');
+      } catch {}
     } catch {
       if (request === controller) status.textContent = tr('Clima indisponível. Nova tentativa em 30 min.');
-    } finally { window.clearTimeout(timeout); }
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }
   function change() {
     stop();
@@ -72,19 +86,23 @@ export function liveClimate(select: HTMLSelectElement, tools: HTMLElement) {
       void refresh();
     } else {
       mode = '';
-      try { localStorage.removeItem(key); } catch {}
+      try {
+        localStorage.removeItem(key);
+      } catch {}
     }
   }
-  try { if (localStorage.getItem(key) === '1') select.value = 'live'; } catch {}
+  try {
+    if (localStorage.getItem(key) === '1') select.value = 'live';
+  } catch {}
   change();
-  select.addEventListener('change',change);
-  document.addEventListener('visibilitychange',refresh);
+  select.addEventListener('change', change);
+  document.addEventListener('visibilitychange', refresh);
   return {
-    value: () => select.value === 'live' ? mode : select.value,
+    value: () => (select.value === 'live' ? mode : select.value),
     dispose() {
       stop();
-      select.removeEventListener('change',change);
-      document.removeEventListener('visibilitychange',refresh);
+      select.removeEventListener('change', change);
+      document.removeEventListener('visibilitychange', refresh);
     },
   };
 }

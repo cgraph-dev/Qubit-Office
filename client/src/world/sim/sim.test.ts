@@ -1408,3 +1408,38 @@ describe('street to venue and back', () => {
     expect(sim.chars.size).toBe(0);
   });
 });
+
+it('lights a visitor’s room, leaves quiet rooms dark and respects work on exit', () => {
+  const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit:true, cars:false });
+  const clock = { now:T0 };
+  const rooms = [room('/lights',0)];
+  sim.applySnapshot(snap(rooms, [agent('worker','/lights','idle')]),clock.now);
+  run(sim,clock,4);
+  const target = sim.rooms.get('/lights')!;
+  const guest = sim.setVisitor(agent('guest','/lights','idle'), clock.now)!;
+  run(sim,clock,4);
+  guest.queue.length = 0;
+  const enter = () => {
+    guest.placeAtTile(target.layout.rect.x + 3, target.layout.rect.y + 5);
+    run(sim,clock,0.5);
+    expect(target.light(clock.now)).toBe(1);
+  };
+  const leave = () => {
+    const hall = sim.building.corridor.rect;
+    guest.placeAtTile(hall.x+3,hall.y+1);
+    run(sim,clock,0.5);
+  };
+  target.setLight(false,clock.now-2000);
+  enter();
+  leave();
+  expect(target.light(clock.now)).toBe(0);
+  target.setLight(true,clock.now-2000);
+  enter();
+  leave();
+  expect(target.light(clock.now)).toBe(0);
+  sim.applySnapshot(snap(rooms,[agent('worker','/lights','working')],2),clock.now);
+  run(sim,clock,3);
+  enter();
+  leave();
+  expect(target.light(clock.now)).toBe(1);
+});
