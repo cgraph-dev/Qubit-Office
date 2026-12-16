@@ -19,14 +19,23 @@ export function coconut(c: CanvasRenderingContext2D,x:number,y:number,h:number,l
   c.translate(5*lean,-35);
   for(const s of [-1,1]) for(let i=0;i<4;i++){
     const span=[13,21,17,10][i], rise=[14,11,5,0][i];
+    // Batch the overlapping leaflets by layer. All tips still bend independently.
+    const bend = i * 5 - 3 + Math.sin(t * 1.9 + x + i + s) * 1.6;
+    const edge = new Path2D(), blade = new Path2D(), veins = new Path2D();
     for(let k=14;k>=0;k--){
       const f=k/14, u=s*span*f;
-      const v=-rise*Math.sin(2.6*f)+(i*5-3+Math.sin(t*1.9+x+i+s)*1.6)*f*f;
+      const v=-rise*Math.sin(2.6*f)+bend*f*f;
       const size=.6+Math.sin(f*Math.PI)*3.1;
-      oval(u,v+1,1.65,size+1,'#134539',-s*.52);
-      oval(u-.25,v,1.2,size,['#388540','#63a339','#34914a','#227657'][i],-s*.52);
-      oval(u,v-size*.47,1.1,.55,i<2?'#b6d84e':'#8fc847');
+      edge.moveTo(u,v+1);
+      edge.ellipse(u,v+1,1.65,size+1,-s*.52,0,Math.PI*2);
+      blade.moveTo(u-.25,v);
+      blade.ellipse(u-.25,v,1.2,size,-s*.52,0,Math.PI*2);
+      veins.moveTo(u,v-size*.47);
+      veins.ellipse(u,v-size*.47,1.1,.55,0,0,Math.PI*2);
     }
+    c.fillStyle='#134539'; c.fill(edge);
+    c.fillStyle=['#388540','#63a339','#34914a','#227657'][i]; c.fill(blade);
+    c.fillStyle=i<2?'#b6d84e':'#8fc847'; c.fill(veins);
     if(i===3) for(const j of [1,3]){
       oval(s*j,2+j%3,1.9,2.3,'#623624');
       oval(s*j-.5,1+j%3,1.2,1.3,'#db9435');

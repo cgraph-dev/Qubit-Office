@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Separamos as fachadas do café e do banco, alinhamos as calçadas do hotel e do restaurante e agrupamos o desenho das palmeiras e guirlandas.
+
 ## [1.1.0] — 2026-12-16
 
 - Primeira distribuição do Qubit City para computador. Ajustamos a circulação do bairro de entretenimento, o ritmo dos pedestres e a colisão nas salas.

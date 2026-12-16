@@ -18,6 +18,36 @@ function star() {
   return brassStar;
 }
 
+// Keep reusable snow and metalwork as vectors so zoom never resamples them.
+const caps = new Map<number,Path2D>();
+function snowCap(span:number) {
+  let cap = caps.get(span);
+  if (!cap) {
+    cap = new Path2D();
+    for(let i=-16;i<=16;i++){
+      const u=i*span/16;
+      cap.rect(u-span/32,9*Math.abs(Math.sin(Math.PI*i/8))-5,span/16+1,3);
+    }
+    if(caps.size>=128) caps.clear();
+    caps.set(span,cap);
+  }
+  return cap;
+}
+
+let wreathPaths: Map<string,Path2D> | undefined;
+function wreath(c:C){
+  if (!wreathPaths) {
+    wreathPaths = new Map();
+    for(let j=0;j<16;j++){
+      const color=j%3===0?'#ffcd59':j%2?'#399762':'#1f6849';
+      const p=wreathPaths.get(color) ?? new Path2D();
+      p.rect(8*Math.cos(j*Math.PI/8)-1.6,8*Math.sin(j*Math.PI/8)-1.6,3,3);
+      wreathPaths.set(color,p);
+    }
+  }
+  for(const [color,path] of wreathPaths){ c.fillStyle=color; c.fill(path); }
+}
+
 // A second light rig for the street, anchored in world coordinates.
 export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,seed:number){
   if(theme==='none')return;
@@ -28,12 +58,11 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
   const bulbs=winter?['#ffe68b','#71ffdb','#ff6b85','#fff6cf']:['#ffc461','#fa6c26','#dc82ff','#98ffad'];
   if(winter){
     // Scalloped snow caps and metal stars above the canopy.
-    for(let i=-16;i<=16;i++){
+    c.fillStyle='#cee7fa';
+    c.fill(snowCap(span));
+    for(let i=-14;i<=14;i+=4){
       const u=i*span/16;
-      const v=9*Math.abs(Math.sin(Math.PI*2*u/span));
-      c.fillStyle='#cee7fa';
-      c.fillRect(u-span/32,v-5,span/16+1,3);
-      if(i%4!==2 && i%4!==-2)continue;
+      const v=9*Math.abs(Math.sin(Math.PI*i/8));
       c.save();
       c.translate(u,v+12);
       c.rotate(.12*Math.sin(t*2+i));
@@ -48,10 +77,7 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
       c.translate(side*span*.75,12);
       c.strokeStyle='#12382c'; c.lineWidth=6;
       c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.stroke();
-      for(let j=0;j<16;j++){
-        const x=8*Math.cos(j*Math.PI/8),y=8*Math.sin(j*Math.PI/8);
-        c.fillStyle=j%3===0?'#ffcd59':j%2?'#399762':'#1f6849';c.fillRect(x-1.6,y-1.6,3,3);
-      }
+      wreath(c);
       c.fillStyle='#de2142'; c.fillRect(-6,-11,12,4);c.fillRect(-3,-8,2,6);c.fillRect(1,-8,2,5);
       c.restore();
     }
