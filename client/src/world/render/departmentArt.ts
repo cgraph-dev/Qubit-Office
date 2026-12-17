@@ -42,13 +42,6 @@ export function departmentArt(d: Department): FurnitureSprites {
     for (let i = 0; i < 8; i++) r(x - i, y - 3 + Math.floor(i / 2), i * 2 + 1, 2, white);
     r(x - 4, y + 5, 9, 2, white);
   }
-  function trunk(x: number, y: number, color: string) {
-    box(x + 4, y - 4, 8, 7, ink);
-    box(x, y, 16, 15, color);
-    r(x + 3, y + 1, 2, 13, '#fff7dd88');
-    r(x + 11, y + 1, 2, 13, '#17192a76');
-    r(x + 6, y + 4, 4, 3, white);
-  }
   function board() {
     box(4, 4, 88, 31, navy);
     box(7, 7, 20, 24, blue);
@@ -83,11 +76,11 @@ export function departmentArt(d: Department): FurnitureSprites {
         r(x + 2, 38, 1, 4, red);
       }
       for (let y = 0; y < 19; y++) {
-        const half = 6 + Math.floor(y * 1.8 + y * y / 40);
+        const half = 6 + Math.floor(y * 1.8 + (y * y) / 40);
         r(48 - half, y + 5, half * 2, 1, ink);
         r(50 - half, y + 5, half - 2, 1, '#1e8984');
         r(48, y + 5, half - 2, 1, '#14526b');
-        for (const k of [-.56, 0, .56]) r(47 + Math.round(half * k), y + 5, 2, 1, gold);
+        for (const k of [-0.56, 0, 0.56]) r(47 + Math.round(half * k), y + 5, 2, 1, gold);
       }
       box(42, 0, 12, 6, gold);
       box(1, 23, 94, 5, oak);
@@ -106,8 +99,8 @@ export function departmentArt(d: Department): FurnitureSprites {
       for (const x of [7, 77]) box(x, 25, 10, 32, oak);
       box(2, 44, 92, 7, oak);
       box(4, 17, 88, 23, oak);
-      for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++)
-        r(17 + 6 * i, 18 + j * 7, 6, 7, (i + j) % 2 ? white : red);
+      for (let i = 0; i < 10; i++)
+        for (let j = 0; j < 3; j++) r(17 + 6 * i, 18 + j * 7, 6, 7, (i + j) % 2 ? white : red);
       box(32, 10, 22, 16, gold);
       box(38, 6, 10, 6, oak);
       for (const x of [22, 58, 68]) box(x, 17, 6, 11, '#7db285');
@@ -125,25 +118,27 @@ export function departmentArt(d: Department): FurnitureSprites {
           if (d === 'orchard') r(u + 2, v + 3, 3, 4, i % 3 ? red : gold);
         }
       }
-      if (d === 'pasture') for (const x of [12, 50]) {
-        for (const u of [3, 21]) box(x + u, 39, 5, 15, khaki);
-        box(x, 26, 29, 18, white);
-        r(x + 4, 27, 9, 8, ink);
-        box(x + 17, 21, 16, 16, white);
-        r(x + 20, 25, 2, 3, ink);
-        r(x + 28, 25, 2, 3, ink);
-        r(x + 20, 31, 10, 4, pink);
-      }
+      if (d === 'pasture')
+        for (const x of [12, 50]) {
+          for (const u of [3, 21]) box(x + u, 39, 5, 15, khaki);
+          box(x, 26, 29, 18, white);
+          r(x + 4, 27, 9, 8, ink);
+          box(x + 17, 21, 16, 16, white);
+          r(x + 20, 25, 2, 3, ink);
+          r(x + 28, 25, 2, 3, ink);
+          r(x + 20, 31, 10, 4, pink);
+        }
       box(0, 47, 96, 6, oak);
       for (const x of [3, 45, 87]) box(x, 41, 5, 17, oak);
-      if (d === 'aviary') for (const x of [13, 33, 54, 74]) {
-        const plumage = x % 2 ? blue : red;
-        box(x, 29, 12, 18, plumage);
-        r(x + 2, 37, 6, 12, '#65c783');
-        r(x + 7, 32, 3, 3, white);
-        r(x + 8, 32, 2, 2, ink);
-        r(x + 11, 35, 4, 4, gold);
-      }
+      if (d === 'aviary')
+        for (const x of [13, 33, 54, 74]) {
+          const plumage = x % 2 ? blue : red;
+          box(x, 29, 12, 18, plumage);
+          r(x + 2, 37, 6, 12, '#65c783');
+          r(x + 7, 32, 3, 3, white);
+          r(x + 8, 32, 2, 2, ink);
+          r(x + 11, 35, 4, 4, gold);
+        }
       break;
     case 'rescue':
       for (const x of [21, 69]) box(x, 29, 6, 29, oak);
@@ -164,7 +159,7 @@ export function departmentArt(d: Department): FurnitureSprites {
         r(x + 5, 11, 9, 13, gold);
       }
       for (let i = 0; i < 9; i++) {
-        const y = Math.round(4 + 8 * Math.sin(i * Math.PI / 8));
+        const y = Math.round(4 + 8 * Math.sin((i * Math.PI) / 8));
         box(21 + i * 6, y, 6, 9, i % 2 ? red : gold);
       }
       break;
@@ -183,7 +178,7 @@ export function departmentArt(d: Department): FurnitureSprites {
       }
       box(23, 26, 50, 23, ink);
       for (let i = 0; i < 7; i++) {
-        const h = 8 + (i * 7) % 10;
+        const h = 8 + ((i * 7) % 10);
         r(27 + i * 6, 47 - h, 5, h, '#ff782f');
         r(28 + i * 6, 52 - h, 3, h - 5, gold);
       }
@@ -231,9 +226,6 @@ export function departmentArt(d: Department): FurnitureSprites {
       box(5, 17, 86, 29, ink);
       for (let x = 6; x < 88; x += 4) r(x, 18, 2, 26, '#56586a');
       box(18, 23, 60, 14, silver);
-      trunk(7, 14, red);
-      trunk(37, 27, blue);
-      trunk(70, 12, gold);
       break;
     case 'guard':
     case 'sport':
@@ -291,7 +283,15 @@ export function departmentArt(d: Department): FurnitureSprites {
               box(xx, y + 9, 12, 8, gold);
               box(xx + 2, y + 2, 9, 7, '#ebac42');
             }
-          else
+          else if (d === 'archive') {
+            for (let i = 0; i < 5; i++) {
+              const u = x + 3 + i * 8;
+              r(u, y + 1, 7, 17, i === 0 ? red : i % 2 ? blue : silver);
+              r(u + 1, y + 3, 5, 6, white);
+              r(u + 2, y + 5, 3, 1, ink);
+              r(u + 2, y + 13, 3, 2, ink);
+            }
+          } else
             for (let i = 0; i < 8; i++) {
               const h = 11 + ((i * 3 + y) % 6);
               r(x + 3 + 5 * i, y + 18 - h, 4, h, [red, blue, olive, khaki][(i + y) % 4]);
@@ -314,6 +314,16 @@ export function departmentArt(d: Department): FurnitureSprites {
           if (i % 6 === 0) r(33 + i, 34 - i, 4, 4, gold);
         }
         for (const x of [12, 47, 67]) box(x, 10 + (x % 17), 8, 7, khaki);
+      } else if (d === 'data') {
+        r(17, 21, 62, 2, ice);
+        for (const x of [13, 43, 73]) {
+          r(x + 4, 10, 2, 24, ice);
+          for (const y of [8, 27]) {
+            box(x - 3, y, 16, 10, blue);
+            r(x, y + 3, 8, 1, ice);
+            lights(x, y + 5, 2, gold);
+          }
+        }
       } else
         for (let i = 0; i < 19; i++) {
           const y = 30 - i + Math.round(6 * Math.sin(i));
@@ -400,36 +410,181 @@ export function departmentArt(d: Department): FurnitureSprites {
           }
         }
       } else if (d === 'tickets' || d === 'office') {
-        for (const x of [6, 35, 64]) box(x, 9, 26, 28, blue);
+        for (const x of [6, 35, 64]) {
+          box(x, 9, 26, 28, d === 'tickets' ? plum : blue);
+          if (d === 'tickets') {
+            r(x + 5, 12, 16, 8, gold);
+            r(x + 5, 15, 2, 2, plum);
+            r(x + 19, 15, 2, 2, plum);
+            for (let j = 12; j < 20; j += 2) r(x + 15, j, 1, 1, plum);
+          }
+        }
         lights(7, 6, 14, gold);
       } else if (d === 'clinic') {
         r(6, 7, 84, 29, white);
         r(42, 8, 11, 26, red);
         r(34, 16, 27, 10, red);
       } else
-        for (const x of [0, 48])
-          c.drawImage(exhibitSprite(d === 'bakery' ? 'cake' : 'produce').base.canvas, x, 1);
+        for (const x of [0, 48]) {
+          if (d === 'bakery') c.drawImage(exhibitSprite('cake').base.canvas, x, 1);
+          else {
+            box(x + 21, 10, 6, 6, gold);
+            for (let j = 0; j < 16; j++) {
+              const w = Math.round(Math.sqrt(256 - (15 - j) ** 2));
+              r(x + 24 - w, 15 + j, w * 2, 1, silver);
+              r(x + 24 - w, 15 + j, Math.ceil(w / 2), 1, white);
+              r(x + 24 + Math.floor(w * 0.6), 15 + j, Math.ceil(w * 0.4), 1, '#697894');
+            }
+            box(x + 5, 30, 38, 5, white);
+          }
+        }
       box(0, 35, 96, 20, d === 'bar' ? plum : oak);
       r(1, 36, 94, 4, d === 'bar' ? pink : gold);
       lights(6, 46, 14, gold);
       break;
-    default: {
-      const props = {
-        garden: 'flowers',
-        camp: 'camp',
-        water: 'fish',
-        surf: 'surf',
-        boats: 'boats',
-        produce: 'produce',
-        play: 'games',
-        sound: 'mixer',
-        gallery: 'model',
-        gems: 'gems',
-      } as const;
-      const sprite = exhibitSprite(props[d]).base;
-      c.imageSmoothingEnabled = false;
-      c.drawImage(sprite.canvas, 0, 0, 48, 37, 0, 0, 96, 56);
-    }
+    case 'garden':
+      for (let i = 0; i < 3; i++) {
+        const x = 3 + i * 30,
+          y = i === 1 ? 4 : 12;
+        box(x, y, 29, 53 - y, '#497d6d');
+        box(x + 3, y + 3, 23, 34 - y, '#9ccfbb');
+        r(x + 13, y + 3, 2, 34 - y, ink);
+        r(x + 3, y + 10, 23, 2, ink);
+        for (let j = 0; j < 4; j++) {
+          const u = x + 5 + j * 6,
+            v = 25 + ((i * 3 + j * 5) % 9);
+          r(u, v, 2, 40 - v, olive);
+          r(u - 2, v + 5, 6, 3, '#488654');
+          r(u - 2, v, 6, 4, [pink, gold, white][i]);
+          r(u, v - 1, 2, 6, [pink, gold, white][i]);
+          r(u, v + 1, 2, 2, red);
+        }
+        box(x, 38, 29, 14, oak);
+        r(x + 2, 41, 25, 2, khaki);
+        r(x + 9, 44, 11, 4, white);
+      }
+      break;
+    case 'camp':
+      for (let i = 0; i < 31; i++) {
+        const w = i + 1;
+        r(35 - w, 8 + i, 2 * w, 1, ink);
+        if (i > 1) r(36 - w, 8 + i, 2 * w - 2, 1, i % 6 === 0 ? '#d48b47' : gold);
+        r(35, 8 + i, w - 1, 1, '#b65138');
+        if (i > 9) r(35 - Math.floor((i - 9) / 2), 8 + i, i - 9, 1, navy);
+      }
+      box(3, 38, 65, 6, oak);
+      box(58, 30, 31, 11, olive);
+      box(72, 10, 9, 16, ink);
+      r(74, 13, 5, 9, gold);
+      for (let i = 0; i < 8; i++)
+        box(
+          68 + Math.round(17 * Math.cos((i * Math.PI) / 4)),
+          44 + Math.round(6 * Math.sin((i * Math.PI) / 4)),
+          8,
+          6,
+          silver,
+        );
+      break;
+    case 'water':
+      box(4, 5, 88, 49, navy);
+      box(7, 10, 82, 35, blue);
+      r(9, 12, 78, 2, ice);
+      for (let i = 0; i < 77; i++) {
+        const h = 3 + ((i * 37) % 5);
+        r(9 + i, 43 - h, 1, h, khaki);
+        if (i % 9 < 3) r(9 + i, 32 + (i % 7), 1, 8, '#286f65');
+      }
+      lights(38, 48, 4, ice);
+      break;
+    case 'boats':
+      box(3, 30, 90, 23, '#26768b');
+      for (let i = 0; i < 3; i++) {
+        const x = 7 + i * 28;
+        r(x + 11, 6 + i * 3, 2, 27 - i * 3, ink);
+        for (let j = 0; j < 18; j++) {
+          r(x + 13, 11 + j, 1 + Math.floor(j / 2), 1, [white, gold, pink][i]);
+          r(x + 10 - Math.floor(j / 2), 13 + j, 1 + Math.floor(j / 2), 1, white);
+        }
+        for (let j = 0; j < 6; j++) r(x + j, 32 + j, 24 - j * 2, 1, j === 0 ? white : navy);
+        r(x + 4, 39, 17, 1, ice);
+      }
+      break;
+    case 'surf':
+      box(7, 29, 82, 9, oak);
+      for (let i = 0; i < 5; i++) {
+        const x = 16 + i * 16;
+        for (let j = 0; j < 46; j++) {
+          const w = Math.round(6 * Math.sqrt(1 - ((j - 23) / 23) ** 2));
+          r(x - w, 5 + j, 2 * w + 1, 1, ink);
+          if (w > 1) r(x - w + 1, 5 + j, 2 * w - 1, 1, j % 19 < 4 ? white : [blue, gold, red, ice, pink][i]);
+        }
+        r(x, 7, 1, 41, '#ffffffaa');
+      }
+      box(5, 42, 86, 7, oak);
+      break;
+    case 'produce':
+      box(4, 12, 88, 41, oak);
+      for (let i = 0; i < 6; i++) {
+        const x = 6 + (i % 3) * 28,
+          y = i < 3 ? 15 : 32;
+        box(x, y, 27, 17, khaki);
+        r(x + 2, y + 2, 23, 11, ink);
+        for (let j = 0; j < 8; j++) {
+          const u = x + 3 + (j % 4) * 5,
+            v = y + (j < 4 ? 3 : 8);
+          r(u, v, 4, 4, [red, gold, '#70ae59', plum, '#f77e32', pink][i]);
+          r(u + 1, v, 2, 1, white);
+          r(u + 2, v - 1, 2, 1, olive);
+        }
+      }
+      for (let i = 0; i < 11; i++) box(4 + 8 * i, 5, 8, 9, i % 2 ? white : '#508953');
+      break;
+    case 'play':
+      for (let i = 0; i < 3; i++) {
+        const x = 4 + i * 30;
+        box(x, 6, 27, 48, [plum, navy, red][i]);
+        box(x + 3, 14, 21, 19, ink);
+        lights(x + 6, 10, 3, gold);
+        box(x - 1, 35, 29, 7, blue);
+        r(x + 6, 32, 2, 6, ink);
+        r(x + 5, 31, 4, 3, red);
+        lights(x + 14, 37, 2, gold);
+        box(x + 9, 44, 9, 6, ink);
+      }
+      break;
+    case 'sound':
+      box(5, 6, 80, 30, navy);
+      box(9, 9, 72, 23, ink);
+      box(3, 34, 90, 19, silver);
+      for (let i = 0; i < 12; i++) {
+        const u = 9 + 7 * i;
+        r(u, 37, 2, 12, ink);
+        r(u - 1, 38 + ((i * 3) % 8), 4, 3, i % 3 ? navy : red);
+      }
+      break;
+    case 'gallery':
+    case 'gems':
+      for (let i = 0; i < 3; i++) {
+        const x = 5 + i * 30,
+          y = i === 1 ? 5 : 12;
+        box(x, y, 26, 45 - y, navy);
+        r(x + 2, y + 2, 22, 40 - y, '#416785');
+        if (d === 'gallery') {
+          box(x + 4, y + 6, 18, 19, gold);
+          r(x + 6, y + 8, 14, 14, [plum, blue, olive][i]);
+          r(x + 8 + i * 3, y + 10, 5, 5, white);
+          r(x + 6, y + 18, 14, 4, oak);
+        } else {
+          for (let j = -10; j <= 10; j++) {
+            const w = 10 - Math.abs(j);
+            r(x + 13 - w, y + 15 + j, w, 1, [pink, gold, ice][i]);
+            r(x + 13, y + 15 + j, w, 1, [plum, oak, blue][i]);
+          }
+        }
+        box(x - 1, 42, 28, 11, oak);
+        r(x + 7, 45, 12, 4, gold);
+      }
+      break;
   }
   return { base: { canvas, ax: 48, ay: 58 } };
 }

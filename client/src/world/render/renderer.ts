@@ -554,7 +554,7 @@ export class Renderer {
         if (!visible(f.ax - 3 * TILE, f.ay - 4 * TILE, 6 * TILE, 4 * TILE + 4)) continue;
         const state = this.furnState(f, now);
         if (!inLayer) push(K.FurnBase, f.ay, f, vis, s);
-        else if (f.variant?.startsWith('department:') || f.kind === 'desk' || f.kind === 'arcade' || f.kind === 'coffee_machine' || f.kind === 'water_cooler' || f.kind === 'printer') push(K.FurnAnim, f.ay, f, vis, 1);
+        else if (f.variant?.startsWith('rock:department:') || f.variant?.startsWith('department:') || f.kind === 'desk' || f.kind === 'arcade' || f.kind === 'coffee_machine' || f.kind === 'water_cooler' || f.kind === 'printer') push(K.FurnAnim, f.ay, f, vis, 1);
         const fs = furnitureSprites(this.art, f, state);
         if (fs?.front) push(K.FurnFront, f.ay + 0.5, f, vis, s);
       }
