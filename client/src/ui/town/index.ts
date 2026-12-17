@@ -115,8 +115,7 @@ function openHarbor(ctx: UiContext) {
       (!local.hidden && ['pool','beach'].includes(venue) ? resort().guests.get(venue)?.find(a => visitorSession(a) === token) : undefined);
     if (!dialog.open || !guest || (local.hidden && work.selectedVisitor() !== guest.id)) return;
     if (guest.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
-    dialog.close();
-    ctx.select({ type: 'agent', id: guest.id }, { focus: true });
+    inspectAgent(guest.id);
   }
   bindAgentButton(open, () => displayedSession, inspectSession);
   const prefs = group(dialog, 'aside');
@@ -432,6 +431,7 @@ function openHarbor(ctx: UiContext) {
     if (id !== work.selectedVisitor() || !guest) return;
     agentId = id;
     showAgent(guest);
+    if (!id.startsWith('resident/')) inspectAgent(id);
   });
   function openOffice() {
     mode('native');
@@ -546,9 +546,15 @@ function openHarbor(ctx: UiContext) {
   });
   projects.dataset.projects = '';
   dialog.querySelector('.town-tools')?.append(street, projects);
-  const roster = roomRoster(dialog, header, work.present, work.assigned, (id) => {
-    if (!dialog.classList.contains("native-view")) dialog.close();
+  function inspectAgent(id: string) {
+    if (!dialog.classList.contains('native-view')) dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });
+  }
+  const roster = roomRoster(dialog, header, work.present, work.assigned, id => {
+    roster.back();
+    const guest = present().find(a => a.id === id);
+    if (guest?.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
+    inspectAgent(id);
   });
   const island = button(header, tr('Sede da ilha'), () => islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!]))));
   const mission = button(header, tr('Central de operações'), () => {
@@ -561,10 +567,7 @@ function openHarbor(ctx: UiContext) {
         enterSite(id, places.get(id)!, true);
         work.inspect(level);
       },
-      (id) => {
-        if (!dialog.classList.contains("native-view")) dialog.close();
-        ctx.select({ type: 'agent', id }, { focus: true });
-      },
+      inspectAgent,
     );
   });
   mission.dataset.mission = '';
