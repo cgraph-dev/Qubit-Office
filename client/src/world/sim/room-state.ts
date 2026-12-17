@@ -95,14 +95,13 @@ export class RoomState {
     }
   }
 
-  // Temporary occupancy is independent of queued wall-switch actions.
-  private visiting = false;
-  private leftQuiet = false;
+  // Once sampled, presence takes precedence over delayed wall-switch actions.
+  private visiting: boolean | undefined;
   private changedAt = -Infinity;
   private fromLevel = 0;
 
   get illuminated(): boolean {
-    return this.visiting || (!this.leftQuiet && this.lightOn);
+    return this.visiting ?? this.lightOn;
   }
 
   visitRoom(inside: boolean, now: number): void {
@@ -110,11 +109,9 @@ export class RoomState {
     this.fromLevel = this.light(now);
     this.changedAt = now;
     this.visiting = inside;
-    this.leftQuiet = !inside && (this.activity === 'rest' || this.activity === 'empty');
   }
 
   setLight(on: boolean, now: number): void {
-    this.leftQuiet = false;
     if (this.lightOn === on) return;
     this.lightOn = on;
     this.lightAt = now;
@@ -123,15 +120,13 @@ export class RoomState {
   setActivity(activity: RoomActivity, now: number): void {
     if (this.activity === activity) return;
     if ((activity === 'rest') !== (this.activity === 'rest')) this.restAt = now;
-    if (activity === 'busy' || activity === 'waiting') this.leftQuiet = false;
     this.activity = activity;
   }
 
-  /** Luz da sala: a do interruptor, mais fraca (meia-luz) quando todos estão ociosos. */
   light(now: number): number {
     const t = Math.min(1, Math.max(0, (now - this.restAt) / REST_FADE_MS));
     const dim = this.activity === 'rest' ? 1 - (1 - REST_LIGHT) * t : REST_LIGHT + (1 - REST_LIGHT) * t;
-    const target = this.visiting ? 1 : this.leftQuiet ? 0 : lightLevel(this.lightOn, now - this.lightAt) * dim;
+    const target = this.visiting === undefined ? lightLevel(this.lightOn, now - this.lightAt) * dim : Number(this.visiting);
     const fade = Math.max(0, Math.min(1, (now - this.changedAt) / 280));
     return fade === 1 ? target : this.fromLevel + (target - this.fromLevel) * fade;
   }

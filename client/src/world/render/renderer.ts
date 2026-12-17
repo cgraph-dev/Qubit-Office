@@ -706,7 +706,7 @@ export class Renderer {
       for (const vis of this.areas.values()) {
         if (vis.room && vis.room.phase !== 'ready') continue;
         if (!visible(vis.px.x, vis.px.y, vis.px.w, vis.px.h)) continue;
-        drawSeasonalLights(ctx, this.theme, vis.layout, vis.room ? vis.room.light(now) : 1, this.detailTime * 1000);
+        drawSeasonalLights(ctx, this.theme, vis.layout, this.lighting.level(vis, now), this.detailTime * 1000);
       }
     }
     // giroflex e balão "!" do alarme de CI (brilham também no escuro)
@@ -804,7 +804,7 @@ export class Renderer {
         return;
       }
       case 'light_switch': {
-        const on = vis.room ? vis.room.illuminated : true;
+        const on = this.lighting.level(vis, now) >= 0.3;
         const s = wallSprites(this.art, 'light_switch', on ? 'on' : 'off', 0, w.seed);
         if (!s) return;
         const o = wallItemOrigin(w, s.base);

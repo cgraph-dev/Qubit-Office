@@ -242,7 +242,7 @@ export class Lighting {
       this.occAt = now;
       for (const vis of scene.areas.values()) {
         if (vis.room || !this.presenceLit(vis)) continue;
-        this.coreBusy.set(vis.id, this.someoneIn(vis.layout.rect));
+        this.coreBusy.set(vis.id, this.sim.someoneIn(vis.layout.rect));
       }
     }
     const k = this.reduced ? 1 : Math.min(1, dt * 3.5);
@@ -253,18 +253,12 @@ export class Lighting {
     }
   }
 
-  /** Copa, lounge e banheiros: luz por presença. Recepção e corredor ficam sempre acesos. */
   private presenceLit(vis: AreaVis): boolean {
-    const kind = vis.layout.kind;
-    return kind === 'cafe' || kind === 'lounge' || kind === 'restroom';
+    return vis.layout.kind !== 'corridor';
   }
 
-  private someoneIn(r: { x: number; y: number; w: number; h: number }): boolean {
-    for (const c of this.sim.people()) {
-      if (c.gone || c.inside) continue;
-      if (c.tx >= r.x && c.ty >= r.y && c.tx < r.x + r.w && c.ty < r.y + r.h) return true;
-    }
-    return false;
+  level(vis: AreaVis, now: number): number {
+    return this.areaLight(vis, now).lit;
   }
 
   /** Luz (0..1) e cobertura (montagem/desmontagem) de uma área. */
@@ -355,8 +349,7 @@ export class Lighting {
     for (const vis of scene.areas.values()) {
       const l = this.areaLight(vis, now);
       if (l.cover <= 0.01) continue;
-      // quanto de luz a área "irradia" (janelas): salas pela luz, áreas comuns vazias na penumbra
-      lit.set(vis, vis.room ? l.lit * l.cover : this.presenceLit(vis) ? 0.4 + 0.6 * l.lit : 1);
+      lit.set(vis, l.lit * l.cover);
       const p = vis.px;
       const shade = vis.room ? vis.layout.shade : undefined;
       if (shade && l.cover >= 1) {
@@ -397,11 +390,8 @@ export class Lighting {
       m.drawImage(img, cx - w / 2, cy - h / 2, w, h);
     };
     for (const [vis, l] of lit) {
-      // nas salas, só com a luz acesa; nas áreas comuns, abajures e máquinas ficam sempre ligados
-      // (luz de vigia quando não há ninguém)
-      const on = vis.room ? vis.room.illuminated && l >= 0.3 : true;
-      if (!on) continue;
-      const a = vis.room ? k * l : k;
+      if (l < 0.3) continue;
+      const a = k * l;
       for (const f of vis.furniture) {
         if (f.kind === 'floor_lamp') halo(lamp, f.ax, f.ay - 6, 92, 66, a);
         else if (f.kind === 'vending_machine') halo(cool, f.ax, f.ay + 4, 52, 34, 0.9 * a);
@@ -484,7 +474,7 @@ export class Lighting {
           }
           ctx.globalAlpha = (live ? 0.38 + pulse : 0.16) * k;
           ctx.drawImage(cool, Math.round(f.ax - 24), Math.round(f.ay - 34));
-        } else if (f.kind === 'floor_lamp' && n > 0.2 && (!room || room.illuminated)) {
+        } else if (f.kind === 'floor_lamp' && n > 0.2 && this.level(vis, now) >= 0.3) {
           // bulbo aceso (o halo no chão está no mapa de luz)
           const g = this.lampHead(f);
           ctx.globalAlpha = 0.21 * n;

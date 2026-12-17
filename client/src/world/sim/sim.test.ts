@@ -1416,7 +1416,7 @@ describe('street to venue and back', () => {
   });
 });
 
-it('lights a visitor’s room, leaves quiet rooms dark and respects work on exit', () => {
+it('lights HQ until the last occupant leaves, even when idle or a switch action is late', () => {
   const sim = new Sim(art, () => DEFAULT_WORLD_OPTIONS, null, { visit:true, cars:false });
   const clock = { now:T0 };
   const rooms = [room('/lights',0)];
@@ -1436,19 +1436,23 @@ it('lights a visitor’s room, leaves quiet rooms dark and respects work on exit
     guest.placeAtTile(hall.x+3,hall.y+1);
     run(sim,clock,0.5);
   };
+  const worker = sim.chars.get('worker')!;
+  worker.queue.length = 0;
+  worker.step = null;
+  worker.thinkAt = Infinity;
+  worker.placeAtTile(target.layout.rect.x + 4, target.layout.rect.y + 5);
   target.setLight(false,clock.now-2000);
   enter();
   leave();
-  expect(target.light(clock.now)).toBe(0);
-  target.setLight(true,clock.now-2000);
-  enter();
-  leave();
-  expect(target.light(clock.now)).toBe(0);
-  sim.applySnapshot(snap(rooms,[agent('worker','/lights','working')],2),clock.now);
-  run(sim,clock,3);
-  enter();
-  leave();
   expect(target.light(clock.now)).toBe(1);
+  const hall = sim.building.corridor.rect;
+  worker.placeAtTile(hall.x+5,hall.y+1);
+  target.setLight(true,clock.now);
+  run(sim,clock,0.5);
+  expect(target.light(clock.now)).toBe(0);
+  enter();
+  leave();
+  expect(target.light(clock.now)).toBe(0);
 });
 
 it('local venue staff can leave their stations and perform a shift at every destination', () => {

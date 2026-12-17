@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A luz de cada sala acompanha a presença de agentes e visitantes, inclusive na sede. Ela se apaga quando a última pessoa sai.
 - Os 50 cenários de atividades ganharam detalhes animados e sombras ajustadas. Dez deles agora têm arte própria, incluindo o aquário, o acampamento e o fliperama.
 - Pardais nos bancos agora bicam, saltam e batem as asas sem saltos bruscos na volta do ciclo.
 - Paredes com rodapés, pisos com acabamento por material e detalhes animados no posto médico, na guarita e no santuário.
