@@ -60,7 +60,7 @@ These are smaller tests under W1–W12. They do not change the separate Qubit re
 
 - [x] A01 Save a company, its goal and enabled departments. Reopen the same revision in its own workspace. See the company store and Office business workspace tests.
 - [x] A02 Keep Qubit seats, Codex/Claude sessions, city visitors and demo activity distinct. Only real local Qubit worker seats qualify for task dispatch. See the town recruitment seat filter.
-- [ ] A03 Open Island HQ from the map and return to the same city view. Switch companies without carrying drafts, assignments or search results across them.
+- [x] A03 Open Island HQ from the map and return to the same city view. Switch companies without carrying drafts, assignments or search results across them. See `scripts/check-city-companies.cjs` for keyboard entry and return and `scripts/check-island-hq.mjs` for company isolation.
 - [ ] A04 Choose an assistant, prepare a proposal request, inspect the exact text, send deliberately and return to that seat's conversation.
 - [ ] A05 Ask two different departments for independent proposals. Show successes and failures separately. A failed second handoff must never resend the first.
 - [ ] A06 Bring a reviewed summary back to the assistant and export the decision to Markdown and Canvas. Confirm a fresh company has no prior notes.

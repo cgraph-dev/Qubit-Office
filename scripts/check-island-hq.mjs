@@ -29,6 +29,10 @@ const { outputFiles } = await build({
       }, document.createElement('dialog'), {
         async request(path) {
           if (!path) return empty ? [] : companies;
+          if (path.endsWith('/island-sources')) return {
+            paperclip: {state:'ok', issues:[{identifier:'N-1', title:'North-only result', status:'open'}]},
+            openviking: {state:'ok', memories:[]},
+          };
           const company = companies.find(c => '/' + c.id === path);
           return {...company, revision: window.stale ? 2 : 1};
         }, close(){ window.closedCount = (window.closedCount || 0) + 1; }
@@ -97,6 +101,10 @@ try {
   assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
   await tabs.last().click();
   await dialog.locator('textarea:visible').first().fill('Try the pilot');
+  const query = dialog.locator('input[type=search]');
+  await query.fill('North');
+  await query.press('Enter');
+  await dialog.getByText(/North-only result/).waitFor();
   await tabs.first().click();
   await buttons(/Add decision/).click();
   await review.click();
@@ -112,7 +120,10 @@ try {
   assert.equal(await dialog.locator('.island-log').innerText(),'');
   await tabs.last().click();
   assert.equal(await dialog.locator('textarea:visible').first().inputValue(),'');
+  assert.equal(await query.inputValue(), '');
+  assert.equal(await dialog.getByText(/North-only result/).count(), 0);
   await tabs.first().click();
+  assert.equal(await seats.first().inputValue(), '');
   await seats.first().selectOption({index:2});
   await alert.click();
   assert.equal(await page.evaluate(() => window.selected), 'qubit:test:1');

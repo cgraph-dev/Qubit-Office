@@ -66,7 +66,20 @@ const { setTimeout: pause } = require('node:timers/promises');
       ),
     );
     await p.goto(base + '/?city=1&lang=en');
-    await p.locator('.town-destinations').selectOption('hall');
+    if (!account) {
+      await p.locator('button[data-place=island]').press('Enter');
+      await p.getByRole('button', { name: 'Island HQ', exact: true }).click();
+      await p.locator('dialog.company-access').getByText('Open shared area').click();
+      const island = p.locator('dialog.island-hq');
+      await island.getByText('Getting started').waitFor();
+      await island.getByText(/Create your first company|^Assistant$/).first().waitFor();
+      await p.keyboard.press('Escape');
+      await island.waitFor({ state: 'detached' });
+      await p.getByRole('button', { name: 'Island HQ', exact: true }).waitFor();
+      await p.locator('[data-city-back]').click();
+      await p.locator('.town.overview').waitFor();
+    }
+    await p.locator('button[data-place=hall]').press('Enter');
     await p.locator('[data-mission]').click();
     return enter(account, register);
   }
