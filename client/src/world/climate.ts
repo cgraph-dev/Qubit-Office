@@ -19,6 +19,22 @@ export function currentWeather() {
   return choice === 'live' ? mode : choice ?? '';
 }
 let mode = '';
+let sun: { rise: number; set: number } | undefined;
+
+// Map local sunrise and sunset to the lighting palette's dawn and dusk.
+// Keep twilight close to an hour, even on short winter days.
+export function solarHour(date: Date, fallback: number): number {
+  if (!sun) return fallback;
+  const now = date.getTime() / 1000;
+  const { rise, set } = sun;
+  const noon = (rise + set) / 2;
+  if (Math.abs(now - noon) > 86400) return fallback;
+  const offset = ((now - noon + 129600) % 86400 - 43200) / 3600;
+  const halfDay = (set - rise) / 7200;
+  if (offset < -halfDay) return Math.max(0, 5.9 + (offset + halfDay) * 1.4);
+  if (offset > halfDay) return Math.min(24, 18.6 + (offset - halfDay) * 1.4);
+  return 12.25 + 6.35 * offset / halfDay;
+}
 let timer: number | undefined;
 let request: AbortController | undefined;
 let next = 0;
@@ -47,6 +63,10 @@ async function refresh() {
       latitude: coords.latitude.toFixed(1),
       longitude: coords.longitude.toFixed(1),
       current: 'weather_code',
+      daily: 'sunrise,sunset',
+      timezone: 'auto',
+      timeformat: 'unixtime',
+      forecast_days: '1',
     });
     const res = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {
       signal: controller.signal,
@@ -54,9 +74,14 @@ async function refresh() {
       credentials: 'omit',
     });
     if (!res.ok) throw Error();
-    const code = (await res.json()).current.weather_code;
+    const { current, daily } = await res.json();
+    const code = current.weather_code;
     if (!Number.isFinite(code)) throw Error();
     if (request !== controller) return;
+    const rise = daily?.sunrise?.[0];
+    const set = daily?.sunset?.[0];
+    sun = Number.isFinite(rise) && Number.isFinite(set) && set > rise && set - rise < 86400
+      ? { rise, set } : undefined;
     mode = conditions(code);
     message =
       (mode === 'fog'

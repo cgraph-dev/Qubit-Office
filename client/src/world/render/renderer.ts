@@ -1,3 +1,5 @@
+import { weather } from './weather';
+import { localHour } from './daylight';
 import { venueHorizon } from './venueHorizon';
 import {appearanceFromSeed,characterSprite} from '../../art';
 import { district, ground, curb } from './districtGround';
@@ -474,7 +476,8 @@ export class Renderer {
       this.date.setHours(Math.floor(min / 60) % 24, min % 60);
     }
     const hour = this.lighting.update(now, daylightModeOf(opts), this.hourOverride, this.date);
-    this.sim.street.hour = hour;
+    this.sim.street.hour = daylightModeOf(opts) === 'auto' && this.hourOverride === null
+      ? localHour(this.date) : hour;
     if (this.sim.street.busyIn(vx0, vy0, vx1, vy1)) this.motion = true;
     const t = now;
 
@@ -702,6 +705,18 @@ export class Renderer {
     // ---- luz: noite, salas apagadas, brilhos
     this.night = this.lighting.night;
     this.drawLighting(now, vx0, vy0, vx1, vy1);
+    const sky = currentWeather();
+    if (sky === 'rain' || sky === 'snow') {
+      // Clip in world space before drawing screen-sized precipitation.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+      for (const { px } of this.areas.values()) ctx.rect(px.x, px.y, px.w, px.h);
+      ctx.clip('evenodd');
+      weather(ctx, sky, this.detailTime, reducedMotion(), true);
+      ctx.restore();
+      if (!reducedMotion()) this.motion = true;
+    }
     if (this.theme !== 'none') {
       for (const vis of this.areas.values()) {
         if (vis.room && vis.room.phase !== 'ready') continue;

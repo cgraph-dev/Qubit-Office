@@ -1,3 +1,4 @@
+import { solarHour } from '../climate';
 // Ciclo dia/noite (puro): fase do dia, nível de luz e as cores de multiplicação do exterior e dos
 // interiores pela hora local, a hora efetiva (preferência, ?hora= da URL) e a leitura do parâmetro.
 // O desenho (mapa de luz, halos) fica em lighting.ts.
@@ -171,6 +172,10 @@ export function effectiveHour(mode: DaylightMode, override: number | null, date:
   if (override !== null && Number.isFinite(override)) return wrapHour(override);
   if (mode === 'day') return FIXED_DAY_HOUR;
   if (mode === 'night') return FIXED_NIGHT_HOUR;
+  return solarHour(date, localHour(date));
+}
+
+export function localHour(date: Date): number {
   return date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600;
 }
 
