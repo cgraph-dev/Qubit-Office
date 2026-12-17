@@ -1,3 +1,13 @@
+.island-controls:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  background: #211a34;
+  border-top: 2px solid #ec81ac;
+}
+.island-controls button:focus-visible { outline: 2px solid #ffda84; }
 .island-hq {
   color-scheme: dark;
   box-sizing: border-box;

@@ -137,6 +137,12 @@ Use Office's own panels and Qubit's existing workers. A file reader accepts an e
 
 This revision supersedes toolbar entry instructions. Keep people on the left, the room in the centre and decisions on the right. Clicking a person opens the existing Agent panel with their actual terminal, provider, model and approvals. Clicking a room object opens its work in an Office panel. Never display a visitor as a connected worker.
 
+**Room controls in the current build** · Click the Island assistant or use **Assistant** below the room. Choose an account, company and local worker, then use **Open agent** to talk without starting a job. Clicking the assistant again returns to that session until you leave the room, reopen company access or lose the seat. **Island HQ** lets you change the assignment.
+
+**Departments** opens the enabled teams directly. Enter the goal and any shared instructions, choose different workers and review each message separately. A failed request can be retried on its own. Receipts and duplicate protection last only while that company stays open. Check the queue before repeating an unconfirmed send.
+
+Browser evidence for A04–A05 uses simulated workers in `scripts/check-island-hq.mjs`. Live dispatch remains open.
+
 ### Build order and acceptance checks
 
 - [ ] Replace the venue action strip with room controls. Preserve Back, keyboard access and camera position. The Island assistant opens their conversation. The ledger opens company setup and the inbox.

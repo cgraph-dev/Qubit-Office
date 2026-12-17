@@ -1,4 +1,4 @@
-import { islandHQ } from './island-hq';
+import { islandHQ, islandWorkers } from './island-hq';
 import { activityPlan, activityTiles, type Footprint } from './walkways';
 import { roomWalker } from './walker';
 import { services } from './serviceDesks';
@@ -556,7 +556,25 @@ function openHarbor(ctx: UiContext) {
     if (guest?.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
     inspectAgent(id);
   });
-  const island = button(header, tr('Sede da ilha'), () => islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!]))));
+  // The host is a room shortcut. Only an explicitly chosen local seat can open a conversation.
+  let assistantSession = '';
+  function openHQ(section: 'assistant' | 'departments') {
+    assistantSession = '';
+    islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!])),
+      section, token => { assistantSession = token; });
+  }
+  function visitAssistant() {
+    if (venue !== 'island' || !dialog.classList.contains('native-view')) return;
+    const seat = islandWorkers(ctx).find(a => visitorSession(a) === assistantSession);
+    if (seat) inspectAgent(seat.id);
+    else openHQ('assistant');
+  }
+  const island = button(header, tr('Sede da ilha'), () => openHQ('assistant'));
+  const controls = group(dialog, 'div');
+  controls.className = 'island-controls';
+  button(controls, tr('Assistente'), visitAssistant);
+  button(controls, tr('Departamentos'), () => openHQ('departments'));
+  dialog.addEventListener('island-assistant', visitAssistant);
   const mission = button(header, tr('Central de operações'), () => {
     const places = new Map(buttons.map((b) => [b.dataset.place!, b.textContent!]));
     missionControl(
@@ -584,6 +602,8 @@ function openHarbor(ctx: UiContext) {
       passage.dataset.tunnel = venue === 'cave' ? 'dungeon' : 'cave';
       passage.textContent = tr('Túnel') + ' → ' + (venue === 'cave' ? tr('Masmorra') : tr('Caverna de cristal'));
     } else delete passage.dataset.tunnel;
+    controls.hidden = view !== 'native' || venue !== 'island';
+    assistantSession = '';
     island.hidden = view === 'map' || (venue !== 'island' && venue !== 'hall');
     mission.hidden = venue !== 'hall' || view === 'map';
     insight.removeAttribute('aria-live');

@@ -4962,6 +4962,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Mais rápido!": "Work faster!",
   "Desculpa, preciso respirar.": "Sorry, I need a breather.",
   "Já terminei. Dá licença!": "I finished. Give me space!",
+  "Orientação comum para os departamentos": "Shared instructions for departments",
+  "Escolha um agente diferente para cada departamento.": "Choose a different agent for each department.",
   "Sede da ilha": "Island HQ",
   "Criar ou editar empresa": "Create or edit company",
   "Como começar": "Getting started",

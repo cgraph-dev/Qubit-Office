@@ -19,6 +19,7 @@ const { setTimeout: pause } = require('node:timers/promises');
   const home = mkdtempSync(join(tmpdir(), 'office-company-'));
   let server, browser, p;
   const errors = [];
+  let testedHost = false;
   async function start() {
     server = spawn(process.execPath, ['dist/server/index.js'], {
       env: {
@@ -47,7 +48,7 @@ const { setTimeout: pause } = require('node:timers/promises');
   }
   async function open(account, register = false) {
     p = await browser.newPage({
-      viewport: { width: 1280, height: 840 },
+      viewport: { width: 1480, height: 910 },
       locale: 'en-US',
       serviceWorkers: 'block',
     });
@@ -65,14 +66,38 @@ const { setTimeout: pause } = require('node:timers/promises');
         ]),
       ),
     );
+    // Locate the actual room sprite from its rendered label at the current camera scale.
+    if (!account && !testedHost) await p.addInitScript(() => {
+      const proto = CanvasRenderingContext2D.prototype;
+      const draw = proto.fillText;
+      proto.fillText = function (text, x, y, ...args) {
+        if (text === 'Assistant' && this.canvas.classList?.contains('town-native')) {
+          const point = new DOMPoint(x + this.measureText(text).width / 2, y).matrixTransform(this.getTransform());
+          window.host = { x: point.x, y: point.y - 26 };
+        }
+        return draw.call(this, text, x, y, ...args);
+      };
+    });
     await p.goto(base + '/?city=1&lang=en');
     if (!account) {
       await p.locator('button[data-place=island]').press('Enter');
-      await p.getByRole('button', { name: 'Island HQ', exact: true }).click();
+      if (!testedHost) {
+        await p.waitForFunction(() => window.host);
+        await p.locator('.town-native').click({ position: await p.evaluate(() => window.host) });
+        await p.locator('dialog.company-access').waitFor();
+        await p.keyboard.press('Escape');
+        await p.locator('dialog.company-access').waitFor({ state: 'hidden' });
+        testedHost = true;
+        await p.locator('.island-controls').getByText('Assistant').press('Enter');
+      } else {
+        await p.locator('.island-controls').getByText('Departments').click();
+      }
       await p.locator('dialog.company-access').getByText('Open shared area').click();
       const island = p.locator('dialog.island-hq');
       await island.getByText('Getting started').waitFor();
-      await island.getByText(/Create your first company|^Assistant$/).first().waitFor();
+      await island.locator('details[open], .island-tabs button[aria-pressed=true]').first().waitFor();
+      if (await island.locator('.island-tabs').count())
+        await island.getByLabel('Shared instructions for departments').waitFor();
       await p.keyboard.press('Escape');
       await island.waitFor({ state: 'detached' });
       await p.getByRole('button', { name: 'Island HQ', exact: true }).waitFor();

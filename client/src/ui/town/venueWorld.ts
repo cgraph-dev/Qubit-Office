@@ -1,3 +1,4 @@
+import { tr } from '../../../../shared/i18n';
 import {localProfile} from './localVisits';
 import {exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
@@ -45,6 +46,7 @@ export function venueWorld(
     const hosts = hostIndex < 0 ? [] : [0,1,2].map(i => {
       const name = names[(hostIndex*3+i*5)%names.length];
       const actor=localProfile(name,400+hostIndex*4+i);
+      if (place === 'island' && i === 0) actor.name = tr('Assistente');
       actor.id='venue-host/'+place+'/'+i;
       actor.roomId='venue/'+place;
       if(place==='cabaret'||place==='redstreet'){
@@ -85,6 +87,10 @@ export function venueWorld(
       if (hit?.type === 'agent') {
         const guest = guests().find(a => a.id === hit.id);
         if (!guest) {
+          if (place === 'island' && hit.id === hosts[0]?.id) {
+            canvas.dispatchEvent(new CustomEvent('island-assistant', { bubbles: true }));
+            return;
+          }
           if(hosts.some(h=>h.id===hit.id))active?.focusAgent(hit.id,{follow:true});
           return;
         }

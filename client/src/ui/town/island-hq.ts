@@ -5,7 +5,7 @@ import type { UiContext } from '../context';
 import { h } from '../dom';
 import { businessConnection, chooseBusinessArea } from './business-access';
 import { editCompanies } from './companies';
-import type { Rooms } from './desks';
+import { session, type Rooms } from './desks';
 import { memoryPanel } from './island-memory';
 import { departments, signalLabel } from './mission';
 import { supervisor } from './recruit';
@@ -18,13 +18,22 @@ const field = (text: string, el: HTMLElement) => h('label', {}, h('span', { text
 const note = (text: string) => h('p', { text });
 const area = (rows: number) => h('textarea', { attrs: { rows, maxlength: 12000 } });
 
-export function islandHQ(ctx: UiContext, city: HTMLDialogElement, rooms: Rooms, places: Map<string, string>) {
+export function islandWorkers(ctx: UiContext) {
+  const permissions = access();
+  return !ctx.store.mock && permissions.local && permissions.messages && !permissions.remote
+    ? scopedSessions(ctx, false).filter(supervisor) : [];
+}
+
+type Section = 'assistant' | 'departments';
+export function islandHQ(ctx: UiContext, city: HTMLDialogElement, rooms: Rooms, places: Map<string, string>,
+  section: Section, remember: (token: string) => void) {
   chooseBusinessArea(login => openIsland(ctx, city, businessConnection(login), places,
-    connection => editCompanies(rooms, places, new Map(departments()), connection)));
+    connection => editCompanies(rooms, places, new Map(departments()), connection), section, remember));
 }
 
 export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: ReturnType<typeof businessConnection>,
-  places: Map<string, string>, manage: (account: ReturnType<typeof businessConnection>) => void) {
+  places: Map<string, string>, manage: (account: ReturnType<typeof businessConnection>) => void,
+  section: Section = 'assistant', remember?: (token: string) => void) {
   const title = tr('Sede da ilha');
   const dialog = h('dialog', { class: 'island-hq', attrs: { 'aria-label': title } });
   const list = h('select', { attrs: { 'aria-label': tr('Empresas') } });
@@ -69,6 +78,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     list.disabled = edit.disabled = close.disabled = value;
   }
   async function load() {
+    remember?.('');
     const req = ++loading;
     refresh = () => {};
     content.replaceChildren();
@@ -110,31 +120,39 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         }
       }), advice);
     const teams = new Map(departments());
-    const sections = [h('div', {}, intro), h('div'), h('div', {},
+    const brief = area(3);
+    const sections = [h('div'), h('div', {}, field(tr('Orientação comum para os departamentos'), brief)), h('div', {},
       field(tr('Decisão e próxima revisão'), report), memoryPanel(company, connection, report))];
     const tabs = [tr('Assistente'), tr('Departamentos'), tr('Memória')].map((name, i) =>
       button('0' + (i + 1) + '  ' + name, () => select(i)));
     function select(index: number) {
+      intro.hidden = index === 2;
       sections.forEach((s, i) => {
         s.hidden = i !== index;
         tabs[i].setAttribute('aria-pressed', String(i === index));
       });
     }
-    const available = () => !ctx.store.mock && access().local && access().messages && !access().remote
-      ? scopedSessions(ctx, false).filter(supervisor) : [];
+    const available = () => islandWorkers(ctx);
+    const departmentSeats: HTMLSelectElement[] = [];
     const cards: ((agents: ReturnType<typeof available>) => void)[] = [];
     const alerts = h('div', { class: 'island-alerts', attrs: { 'aria-live': 'polite' } });
     const watched = new Set<string>();
     let alertKey = '';
-    function focusAgent(id: string) {
-      if (busy) return;
+    function focusAgent(token: string) {
+      const current = available().find(a => session(a) === token);
+      if (busy || !current) {
+        refresh();
+        return;
+      }
       dialog.close();
-      city.close();
-      ctx.select({ type: 'agent', id }, { focus: true });
+      if (!city.classList.contains('native-view')) city.close();
+      ctx.select({ type: 'agent', id: current.id }, { focus: true });
     }
     const notice = note('');
     function card(name: string, plan: string, assistant = false) {
       const seat = h('select');
+      if (!assistant) departmentSeats.push(seat);
+      const conversation = button(tr('Abrir agente'), () => focusAgent(seat.value));
       const draft = area(4);
       const preview = h('pre', { hidden: true });
       const state = h('strong', { role: 'status' });
@@ -147,37 +165,39 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         review.hidden = true;
         confirmSend.focus();
       });
-      const text = () => [company.name + ' · ' + company.workspace, name, goal.value.trim(), draft.value.trim()].join('\n\n');
-      let last = '';
+      const text = () => [company.name + ' · ' + company.workspace, name, goal.value.trim(),
+        assistant ? '' : brief.value.trim(), draft.value.trim()].filter(Boolean).join('\n\n');
+      const sentRequests = new Set<string>();
+      const duplicate = () => !assistant && !!seat.value && departmentSeats.some(other => other !== seat && other.value === seat.value);
       let roster = '';
       const invalidate = () => {
         preview.hidden = confirmSend.hidden = true;
         review.hidden = false;
       };
       const confirmSend = button(tr('Enviar e executar'), async () => {
-        const id = seat.value;
+        const token = seat.value;
         const message = text();
-        const target = available().find(a => a.id === id);
-        if (busy || !target || preview.hidden || preview.textContent !== addressed() || id + ':' + message === last) return;
+        const target = available().find(a => session(a) === token);
+        if (busy || !target || preview.hidden || preview.textContent !== addressed() || duplicate() || sentRequests.has(token + ':' + message)) return;
         invalidate();
         lock(true);
         refresh();
         result.textContent = tr('Enviando…');
-        const open = button(tr('Abrir agente'), () => focusAgent(id));
+        const open = button(tr('Abrir agente'), () => focusAgent(token));
         const recipient = seat.selectedOptions[0].text;
         const row = h('div', { class: 'island-actions' }, h('strong', { text: name + ' · ' + target.name }));
         try {
           const current: Company = await connection.request('/' + company.id);
           if (current.revision !== company.revision || current.id !== company.id || !available().some(
-            a => a.id === id && a.name + ' · ' + a.account === recipient)) {
+            a => session(a) === token && a.name + ' · ' + a.account === recipient)) {
             result.textContent = tr('A empresa ou o agente mudou. Reabra a sede.');
             return;
           }
-          const sent = await ctx.store.sendMessage(id, message, [], true);
+          const sent = await ctx.store.sendMessage(target.id, message, [], true);
           if ('error' in sent) {
             row.append(tr('Falha') + ' · ' + sent.error);
           } else {
-            last = id + ':' + message;
+            sentRequests.add(token + ':' + message);
             row.append((sent.message.runState === 'scheduled' ? tr('Agendada') : tr('Na fila')) + ' · ' + sent.message.id);
           }
         } catch {
@@ -193,27 +213,32 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       invalidate();
       draft.value = plan;
       seat.onchange = draft.oninput = invalidate;
+      if (!assistant) brief.addEventListener('input', invalidate);
       goal.addEventListener('input', invalidate);
       report.addEventListener('input', () => { if (assistant) invalidate(); });
       cards.push(agents => {
-        const signature = JSON.stringify(agents.map(a => [a.id, a.name, a.account]));
+        const signature = JSON.stringify(agents.map(a => [session(a), a.name]));
         if (roster !== signature) {
           roster = signature;
           const previous = seat.value;
           seat.replaceChildren(new Option(tr('Escolha um agente'), ''));
-          for (const a of agents) seat.add(new Option(a.name + ' · ' + a.account, a.id));
-          seat.value = agents.some(a => a.id === previous) ? previous : '';
+          for (const a of agents) seat.add(new Option(a.name + ' · ' + a.account, session(a)));
+          seat.value = agents.some(a => session(a) === previous) ? previous : '';
           invalidate();
         }
-        const selected = agents.find(a => a.id === seat.value);
+        const selected = agents.find(a => session(a) === seat.value);
         if (selected) watched.add(selected.id);
-        const label = selected ? signalLabel(signal(selected)) : '';
+        if (assistant) remember?.(selected ? session(selected) : '');
+        conversation.disabled = busy || !selected;
+        const conflict = duplicate();
+        if (conflict) invalidate();
+        const label = conflict ? tr('Escolha um agente diferente para cada departamento.') : selected ? signalLabel(signal(selected)) : '';
         if (state.textContent !== label) {
           state.textContent = label;
           state.dataset.signal = selected ? signal(selected) : '';
         }
         seat.disabled = draft.disabled = busy;
-        review.disabled = busy || !selected || !goal.value.trim() || !draft.value.trim() || seat.value + ':' + text() === last;
+        review.disabled = busy || !selected || !goal.value.trim() || !draft.value.trim() || conflict || sentRequests.has(seat.value + ':' + text());
         confirmSend.disabled = busy;
         if (!preview.hidden && preview.textContent !== addressed()) invalidate();
       });
@@ -225,7 +250,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         }
       });
       copy.hidden = !assistant;
-      return h('div', { class: 'island-block' }, h('h3', { text: name }), field(tr('Agente'), seat), state,
+      return h('div', { class: 'island-block' }, h('h3', { text: name }), field(tr('Agente'), seat), state, conversation,
         field(tr('Pedido'), draft), copy, preview, review, confirmSend, result);
     }
     sections[0].append(card(tr('Assistente'), tr('Compare duas opções, riscos, custos e uma forma de medir o resultado. Aguarde minha decisão.'), true));
@@ -233,21 +258,21 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     if (!active.length) sections[1].append(note(tr('Ative departamentos ao editar a empresa.')));
     for (const d of active) sections[1].append(card([teams.get(d.place), places.get(d.place)].filter(Boolean).join(' · ') || d.place,
       d.plan || tr('Proponha um teste pequeno com critérios de sucesso. Aguarde minha decisão.')));
-    content.append(h('div', { class: 'island-actions island-tabs' }, ...tabs), alerts, receipts, notice, ...sections);
-    select(0);
+    content.append(h('div', { class: 'island-actions island-tabs' }, ...tabs), alerts, receipts, notice, intro, ...sections);
+    select(section === 'departments' ? 1 : 0);
     refresh = () => {
-      goal.disabled = report.disabled = busy;
+      brief.disabled = goal.disabled = report.disabled = busy;
       const agents = available();
       watched.clear();
       notice.textContent = agents.length ? '' : tr('Para enviar, conecte um agente Qubit local. Você pode preparar rascunhos agora.');
       for (const update of cards) update(agents);
       const urgent = agents.filter(a => watched.has(a.id) && ['waiting', 'blocked', 'decision'].includes(signal(a)));
-      const key = JSON.stringify(urgent.map(a => [a.id, a.name, signal(a)]));
+      const key = JSON.stringify(urgent.map(a => [session(a), a.name, signal(a)]));
       if (key !== alertKey) {
         alertKey = key;
         alerts.replaceChildren(...urgent.map(a => h('div', { class: 'island-actions' },
           h('strong', { text: a.name + ' · ' + signalLabel(signal(a)), attrs: { 'data-signal': signal(a) } }),
-          button(tr('Abrir agente'), () => focusAgent(a.id)))));
+          button(tr('Abrir agente'), () => focusAgent(session(a))))));
       }
     };
     content.oninput = content.onchange = refresh;

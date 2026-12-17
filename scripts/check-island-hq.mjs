@@ -18,7 +18,11 @@ const { outputFiles } = await build({
         name, id:'qubit:test:' + i, provider:'qubit', kind:'main', account:'local', status:'idle'
       }));
       window.calls = [];
-      window.launch = (empty, mock) => openIsland({
+      const city = window.city = document.createElement('dialog');
+      city.className = 'native-view';
+      document.body.append(city);
+      city.show();
+      window.launch = (empty, mock, section) => openIsland({
         dismissed: new Set(), select(a) { window.selected = a.id; },
         store: { mock, connection:'open', snapshot:{ agents },
           async sendMessage(...args) {
@@ -26,7 +30,7 @@ const { outputFiles } = await build({
             return window.fail ? {error:'test rejection'} : {message:{runState:'scheduled',id:'job-' + window.calls.length}};
           }
         }
-      }, document.createElement('dialog'), {
+      }, city, {
         async request(path) {
           if (!path) return empty ? [] : companies;
           if (path.endsWith('/island-sources')) return {
@@ -36,7 +40,8 @@ const { outputFiles } = await build({
           const company = companies.find(c => '/' + c.id === path);
           return {...company, revision: window.stale ? 2 : 1};
         }, close(){ window.closedCount = (window.closedCount || 0) + 1; }
-      }, new Map(first.departments.map(d => [d.place,d.place])), account => window.managed = account);
+      }, new Map(first.departments.map(d => [d.place,d.place])), account => window.managed = account,
+        section, token => window.assistant = token);
       window.launch(true, false);
     `,
   },
@@ -89,6 +94,16 @@ try {
   await dialog.getByText(/job-1/).waitFor();
   assert.ok(await review.isDisabled());
   await tabs.nth(1).click();
+  const brief = dialog.getByLabel('Shared instructions for departments');
+  await brief.fill('Do not publish');
+  await seats.first().selectOption({index:1});
+  await review.first().click();
+  await brief.fill('Synthetic data only');
+  assert.equal(await send.count(),0);
+  await seats.nth(1).selectOption({index:1});
+  assert.ok(await review.nth(1).isDisabled());
+  assert.ok(await review.first().isDisabled());
+  await seats.nth(1).selectOption({index:2});
   for (let i=0; i<2; i++) {
     await seats.nth(i).selectOption({index:i+1});
     await page.evaluate(fail => window.fail = fail, i===1);
@@ -97,7 +112,15 @@ try {
   }
   await dialog.getByText(/test rejection/).waitFor();
   assert.ok(await review.first().isDisabled());
-  assert.equal(await page.evaluate(() => window.calls.length),3);
+  await page.evaluate(() => window.fail = false);
+  await review.nth(1).click();
+  await send.click();
+  await dialog.getByText(/job-4/).waitFor();
+  const calls = await page.evaluate(() => window.calls);
+  assert.deepEqual(calls.map(call => call[0]), ['qubit:test:1','qubit:test:0','qubit:test:1','qubit:test:1']);
+  assert.match(calls[1][1], /Synthetic data only/);
+  assert.equal(calls[2][1], calls[3][1]);
+  assert.ok(await review.first().isDisabled());
   assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
   await tabs.last().click();
   await dialog.locator('textarea:visible').first().fill('Try the pilot');
@@ -116,6 +139,8 @@ try {
   await dialog.locator('select').first().selectOption('two');
   await alert.waitFor({state:'detached'});
   await dialog.getByText(/South ·/).waitFor();
+  assert.equal(await page.evaluate(() => window.assistant),'');
+  assert.equal(await brief.inputValue(),'');
   assert.equal(await dialog.locator('textarea').first().inputValue(),'');
   assert.equal(await dialog.locator('.island-log').innerText(),'');
   await tabs.last().click();
@@ -127,6 +152,16 @@ try {
   await seats.first().selectOption({index:2});
   await alert.click();
   assert.equal(await page.evaluate(() => window.selected), 'qubit:test:1');
+  assert.ok(await page.evaluate(() => city.open));
+  await dialog.waitFor({state:'detached'});
+  await page.evaluate(() => window.launch(false,false,'departments'));
+  await brief.waitFor();
+  await tabs.first().click();
+  await seats.first().selectOption({index:1});
+  await buttons('Open agent').click();
+  assert.equal(await page.evaluate(() => window.selected),'qubit:test:0');
+  assert.equal(await page.evaluate(() => JSON.parse(window.assistant)[2]),'qubit:test:0');
+  assert.equal(await page.evaluate(() => window.calls.length),4);
   assert.deepEqual(errors,[]);
   console.log('Island HQ browser checks passed');
 } finally { await browser.close(); }
