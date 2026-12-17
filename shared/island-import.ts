@@ -71,8 +71,52 @@ function project(text: string): Snapshot {
   return preview('OneManCompany', keys.filter(key => fields.has(key)).map(key => key + ': ' + fields.get(key)))
 }
 
+// Preserve the raw paper-test units. Keep holdout results separate from validation.
+function researchFold(fold: unknown, phase: 'validation' | 'holdout'): string {
+  if (!row(fold) || typeof fold.fold !== 'number' || !Number.isSafeInteger(fold.fold) || fold.fold < 1)
+    throw new TypeError('invalid_fold')
+  const name = field(fold.name, 50)
+  const start = field(fold.test_start, 32)
+  const end = field(fold.test_end, 32)
+  const metrics = row(fold.test) ? fold.test.metrics : null
+  if (!name || !start || !end || !row(metrics) || !Number.isFinite(metrics.total_return))
+    throw new TypeError('invalid_fold')
+  const lines = [phase + ' ' + fold.fold, name, start + ' – ' + end]
+  for (const key of ['total_return', 'max_drawdown', 'sharpe']) {
+    if (Number.isFinite(metrics[key])) lines.push(key + '=' + metrics[key])
+  }
+  return lines.join(' · ')
+}
+
+function classroom(data: Row): Snapshot {
+  if (data.formatVersion !== 1) throw new TypeError('invalid_version')
+  if (row(data.stage) && Array.isArray(data.scenes)) {
+    const name = field(data.stage.name)
+    if (!name) throw new TypeError('invalid_classroom')
+    const lines = [[name, field(data.stage.language, 32)].filter(Boolean).join(' · '), field(data.stage.description, 250)]
+    for (const scene of data.scenes.slice(0, 8)) {
+      if (!row(scene)) continue
+      const title = field(scene.title)
+      const kind = field(scene.type, 24)
+      if (title && kind) lines.push(kind + ' · ' + title)
+    }
+    return preview('OpenMAIC', lines)
+  }
+  const definition = data.definition
+  if (!row(definition) || !field(data.id) || data.id !== definition.id || !field(definition.title))
+    throw new TypeError('invalid_training_project')
+  return preview('OpenMAIC', [field(data.id), field(definition.title), field(definition.language, 32)])
+}
+
 function jsonSnapshot(data: unknown): Snapshot {
   if (!row(data)) throw new TypeError('invalid_snapshot')
+  if (data.kind === 'walk_forward') {
+    if (!Array.isArray(data.folds)) throw new TypeError('invalid_report')
+    const lines = data.folds.slice(-4).map(fold => researchFold(fold, 'validation'))
+    if (data.holdout != null) lines.push(researchFold(data.holdout, 'holdout'))
+    return preview('Vibe-Trading', lines)
+  }
+  if ('formatVersion' in data && ('stage' in data || 'definition' in data)) return classroom(data)
   const layout = row(data.layout) ? data.layout : null
   const map = row(data.map) ? data.map : data
   const station = layout ?? map

@@ -60,3 +60,45 @@ describe('readTeamSnapshot', () => {
     expect(() => readTeamSnapshot(filename, input)).toThrow(TypeError);
   });
 });
+
+describe('research and training snapshots', () => {
+  it('distinguishes the Vibe-Trading holdout from recent validations and omits strategy details', () => {
+    const folds = Array.from({ length: 6 }, (_, index) => ({
+      fold: index + 1, name: 'Paper A', test_start: '2026-03-01', test_end: '2026-03-08',
+      test: { metrics: { total_return: 0, max_drawdown: -0.02, sharpe: 0.1, unrelated: 5 } },
+      parameters: { model: 'private' }, strategy: 'hidden',
+    }));
+    const report = { kind: 'walk_forward', folds, holdout: { ...folds[0], fold: 7, name: 'Paper B' } };
+    const result = readTeamSnapshot('report.json', JSON.stringify(report));
+    const metrics = ' · 2026-03-01 – 2026-03-08 · total_return=0 · max_drawdown=-0.02 · sharpe=0.1';
+    expect(result.source).toBe('Vibe-Trading');
+    expect(result.summary.split('\n')).toEqual([
+      ...[3, 4, 5, 6].map(n => 'validation ' + n + ' · Paper A' + metrics),
+      'holdout 7 · Paper B' + metrics,
+    ]);
+    for (const holdout of [{}, { ...folds[0], test: { metrics: { total_return: 'bad' } } }]) {
+      expect(() => readTeamSnapshot('report.json', JSON.stringify({ ...report, holdout }))).toThrow(TypeError);
+    }
+  });
+
+  it('extracts an OpenMAIC classroom outline without voices, media, scripts or actions', () => {
+    const manifest = {
+      formatVersion: 1, stage: { name: 'Design', description: 'Learn\nlayout', language: 'en' },
+      scenes: [{ type: 'slide', title: 'Interface', actions: ['hidden'], content: { html: 'raw' } }],
+      agents: [{ persona: 'ignore' }], mediaIndex: { hidden: 'file' },
+    };
+    expect(readTeamSnapshot('manifest.json', JSON.stringify(manifest))).toEqual({
+      source: 'OpenMAIC', summary: 'Design · en\nLearn layout\nslide · Interface',
+    });
+    expect(() => readTeamSnapshot('manifest.json', JSON.stringify({ ...manifest, formatVersion: 2 }))).toThrow(TypeError);
+  });
+
+  it('previews an OpenMAIC PBL project without its runnable test command', () => {
+    const definition = { id: 'course', title: '教程', language: 'Python', testing: { runCmd: 'hidden' } };
+    const project = { formatVersion: 1, id: 'course', definition };
+    expect(readTeamSnapshot('project.json', JSON.stringify(project))).toEqual({
+      source: 'OpenMAIC', summary: 'course\n教程\nPython',
+    });
+    expect(() => readTeamSnapshot('project.json', JSON.stringify({ ...project, id: 'mismatch' }))).toThrow(TypeError);
+  });
+});
