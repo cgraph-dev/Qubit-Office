@@ -80,7 +80,7 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, onVenueFrame: place === 'island' ? () => island?.paint() : undefined, site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.visit.setVisitor(visitor);
     if (place === 'island') island = islandRoom(ctx, canvas, active.visit);

@@ -139,3 +139,8 @@
   border: 2px solid #ec81ac;
   border-radius: 8px;
 }
+.island-room.compact img { height: 32px; }
+.island-room.compact svg { height: 24px; width: 24px; }
+.town .island-room.compact button { min-width: 28px; min-height: 28px; }
+.island-room.compact button:not(:hover,:focus-visible) span { max-width: 46px; }
+.island-room span { pointer-events: none; }

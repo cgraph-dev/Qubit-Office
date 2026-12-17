@@ -52,6 +52,7 @@ export interface CreateWorldOptions {
   /** A local city room never uses the real Office wallet or street. */
   venue?: boolean;
   site?: import('./layout/venue').VenueStyle;
+  onVenueFrame?: () => void;
   enteringVenue?: (id: string) => boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): `Sim` sem nada que dependa do tempo do status (SimMode.visit), o
@@ -433,6 +434,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             }
           }
         }
+        o.onVenueFrame?.();
         overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover }, viewDpr);
       }
       renderer.pruneHeads();

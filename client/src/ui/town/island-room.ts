@@ -16,7 +16,7 @@ const objects = {
 
 // These are shortcuts in the private venue, never new sessions or assignments.
 export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: VisitWorld) {
-  const layer = h('div', { class: 'island-room' });
+  const layer = h('div', { class: 'island-room', hidden: true });
   canvas.after(layer);
   const props = (['ledger', 'board', 'guide'] as const).map((id, i) => {
     const title = [tr('Livro da empresa'), tr('Quadro de delegação'), tr('Guia da ilha')][i];
@@ -67,14 +67,20 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
       return b;
     });
   }
-  let frame = 0;
+  let lastView = '';
   function paint() {
-    frame = requestAnimationFrame(paint);
     const home = world.roomScreen?.('venue/island');
     const wing = world.roomScreen?.('venue/island/public-wing');
     if (!home || !wing) return;
-    layer.style.top = canvas.offsetTop + 'px';
-    layer.style.height = canvas.clientHeight + 'px';
+    const top = canvas.offsetTop;
+    const height = canvas.clientHeight;
+    const view = [top, height, home.x, home.y, home.w, wing.x, wing.y, signature].join('/');
+    if (lastView === view) return;
+    lastView = view;
+    layer.hidden = false;
+    layer.style.top = top + 'px';
+    layer.style.height = height + 'px';
+    layer.classList.toggle('compact', home.w < 150);
     function position(b: HTMLButtonElement, room: NonNullable<typeof home>, x: number, y: number) {
       b.style.left = Math.round(room.x + room.w * x) + 'px';
       b.style.top = Math.round(room.y + room.h * y) + 'px';
@@ -87,8 +93,8 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
   refresh();
   paint();
   return {
-    refresh,
+    refresh, paint,
     prefer(token: string) { preferred = token; refresh(); },
-    destroy() { cancelAnimationFrame(frame); layer.remove(); },
+    destroy() { layer.remove(); },
   };
 }
