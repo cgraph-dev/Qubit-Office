@@ -442,7 +442,10 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           if (!draft || (id ? !Number.isSafeInteger(revision) : revision !== undefined)) {
             return sendJson(res, 400, { code: 'invalid' });
           }
-          const saved = await store.save(draft, id ? { id, revision: revision as number } : undefined);
+          const { assignments, id: source } = body as { assignments?: unknown; id?: unknown };
+          if (assignments !== undefined && (!id || id !== source)) return sendJson(res, 400, { code: 'invalid' });
+          const saved = await store.save(draft, id ? { id, revision: revision as number, assignments } : undefined);
+          if (saved === 'invalid') return sendJson(res, 400, { code: saved });
           if (saved === 'missing') return sendJson(res, 404, { code: saved });
           if (saved === 'conflict') return sendJson(res, 409, { code: saved });
           sendJson(res, id ? 200 : 201, saved);

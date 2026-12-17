@@ -65,3 +65,33 @@ it('validates required fields, department identities and backup versions', () =>
   a.departments[3] = a.departments[1];
   expect(parseCompany(a)).toBeUndefined();
 });
+
+it('keeps session preferences scoped, revision checked and out of backups', async () => {
+  const tmp = tempDir();
+  try {
+    const store = new CompanyStore(tmp.dir);
+    const draft = example('Pier');
+    const original = await store.save(draft);
+    if (typeof original === 'string') throw Error('save');
+    const assistant = JSON.stringify(['qubit', 'local', 'qubit:test:0', 'a']);
+    const cinema = JSON.stringify(['qubit', 'local', 'qubit:test:1', 'b']);
+    const assignments = { assistant, cinema };
+    for (const invalid of [{ studio: cinema }, { assistant: 'demo:1' }, { cinema: '[]' }]) {
+      expect(await store.save(draft, { ...original, assignments: invalid })).toBe('invalid');
+    }
+    const saved = await store.save(draft, { ...original, assignments });
+    if (typeof saved === 'string') throw Error('save');
+    expect(await store.save(draft, original)).toBe('conflict');
+    expect((await new CompanyStore(tmp.dir).get(saved.id))?.assignments).toEqual(assignments);
+    expect(backupCompany(saved)).not.toContain('qubit:test');
+    expect(JSON.stringify(await store.list())).not.toContain('qubit:test');
+    expect(await store.save(restoreCompany(backupCompany(saved))!)).not.toHaveProperty('assignments');
+    draft.departments[0].enabled = true;
+    expect(await store.save(draft, { ...saved, assignments: { cinema, alley: cinema } })).toBe('invalid');
+    draft.departments[1].enabled = false;
+    expect(await store.save(draft, { id: saved.id, revision: saved.revision })).toMatchObject({ assignments: { assistant } });
+    expect((await store.get(saved.id))?.assignments).toEqual({ assistant });
+  } finally {
+    tmp.cleanup();
+  }
+});

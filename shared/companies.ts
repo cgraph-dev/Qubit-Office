@@ -20,7 +20,31 @@ export type CompanyDraft = {
   goal: string;
   departments: Department[];
 };
-export type Company = CompanyDraft & { id: string; revision: number };
+export type IslandSeat = 'assistant' | DepartmentId;
+export type Assignments = Partial<Record<IslandSeat, string>>;
+export type Company = CompanyDraft & { id: string; revision: number; assignments?: Assignments };
+
+// Only exact local session identities. These preferences never authorize a send.
+export function parseAssignments(value: unknown, draft: CompanyDraft): Assignments | undefined {
+  if (!record(value)) return;
+  const seats: Assignments = {};
+  const leads = new Set<string>();
+  for (const [key, token] of Object.entries(value)) {
+    if (key !== 'assistant' && !draft.departments.some(d => d.enabled && d.place === key)) return;
+    if (!text(token, 4096, true)) return;
+    let parts: unknown;
+    try { parts = JSON.parse(token); } catch { return; }
+    if (!Array.isArray(parts) || parts.length !== 4 || parts[0] !== 'qubit' ||
+        !text(parts[1], 512) || !text(parts[2], 1024, true) || !/^qubit:.+:\d+$/.test(parts[2]) ||
+        !text(parts[3], 1024, true) || JSON.stringify(parts) !== token) return;
+    if (key !== 'assistant') {
+      if (leads.has(parts[2])) return;
+      leads.add(parts[2]);
+    }
+    seats[key as IslandSeat] = token;
+  }
+  return seats;
+}
 export type CompanySummary = Pick<Company, 'id' | 'name' | 'workspace' | 'revision'>;
 export const companyLimit = 1024 * 1024;
 export const companyId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
