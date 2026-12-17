@@ -10,16 +10,17 @@ const { outputFiles } = await build({
     contents: `
       import { blankCompany } from './shared/companies';
       import { openIsland } from './client/src/ui/town/island-hq';
+      import { islandRoom } from './client/src/ui/town/island-room';
       const first = { ...blankCompany(), name: 'Pier', workspace: 'North', id: 'one', revision: 1 };
       first.departments.slice(0,2).forEach(d => d.enabled = true);
       const second = { ...blankCompany(), name: 'Dock', workspace: 'South', id: 'two', revision: 1 };
       const companies = [first, second];
       const agents = window.agents = ['Ana','Max'].map((name,i) => ({
-        name, id:'qubit:test:' + i, provider:'qubit', kind:'main', account:'local', status:'idle'
+        name, seed:i+1, look:'m', role:i?'Assistant':'CEO', id:'qubit:test:' + i, provider:'qubit', kind:'main', account:'local', status:'idle'
       }));
       window.calls = [];
       const city = window.city = document.createElement('dialog');
-      city.className = 'native-view';
+      city.className = 'town native-view';
       document.body.append(city);
       city.show();
       window.launch = (empty, mock, section) => openIsland({
@@ -42,7 +43,16 @@ const { outputFiles } = await build({
         }, close(){ window.closedCount = (window.closedCount || 0) + 1; }
       }, new Map(first.departments.map(d => [d.place,d.place])), account => window.managed = account,
         section, token => window.assistant = token);
-      window.launch(true, false);
+      const canvas = city.appendChild(document.createElement('canvas'));
+      canvas.width = 360;
+      canvas.height = 240;
+      const room = islandRoom({
+        dismissed:new Set(), store:{mock:false,connection:'open',snapshot:{agents}},
+        select(a) { window.selected = a.id; }
+      },canvas,{roomScreen:id=>({x:id.endsWith('wing')?180:0,y:0,w:180,h:200})});
+      canvas.addEventListener('island-object', e => window.object = e.detail);
+      window.refresh = room.refresh;
+
     `,
   },
 });
@@ -58,6 +68,21 @@ try {
     if (f.path.endsWith('.css')) await page.addStyleTag({content:f.text});
     else await page.addScriptTag({content:f.text});
   }
+  const assistant = page.locator('[data-island-seat="assistant"]');
+  const lead = page.locator('[data-island-seat="lead"]');
+  assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:1');
+  assert.equal(await lead.getAttribute('data-agent-id'),'qubit:test:0');
+  await assistant.click();
+  assert.equal(await page.evaluate(() => window.selected),'qubit:test:1');
+  await lead.press('Enter');
+  assert.equal(await page.evaluate(() => window.selected),'qubit:test:0');
+  for (const id of ['ledger','board','guide']) {
+    await page.locator('[data-island-object="'+id+'"]').click();
+    assert.equal(await page.evaluate(() => window.object),id);
+  }
+  await page.evaluate(() => { agents[1].role = ''; window.refresh(); });
+  assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:0');
+  await page.evaluate(() => window.launch(true,false));
   const dialog = page.locator('dialog.island-hq');
   const buttons = name => dialog.getByRole('button',{name});
   await dialog.locator('details[open]').waitFor();
