@@ -1,5 +1,7 @@
 # Running a business from the city
 
+[Island HQ plan and editable checklist](ISLAND-HQ-PLAN.md) · Add your ideas there and keep W1–W12 here as the business milestones.
+
 Use this plan for business workflows. The [city gallery](../README.md) uses demo sessions and provides no evidence of live approvals or spending.
 
 A room is where a team works on a goal. The desk points to an existing session. A room name is a label, never a grant of access or an instruction to an agent.

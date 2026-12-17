@@ -1,0 +1,109 @@
+# Island HQ · One city, several businesses
+
+**Owner's working checklist** · [Business milestones W1–W12](BUSINESS.md) · [Field guide](../README.md)
+
+Start here to add an idea. Copy the first empty line below, give it the next ID, and say what you should see when it works. Keep IDs stable when moving ideas into a milestone. Mark a box only when its specific test passes. Attach a test name, screenshot or redacted run ID. Leave the live run open if only a demo passed.
+
+## My improvements
+
+- [ ] **IDEA-001** I want … · In this building … · I will know it works when … · Priority … · Evidence …
+- [ ] **IDEA-002** I want … · In this building … · I will know it works when … · Priority … · Evidence …
+
+**My next three priorities**   1. ______   2. ______   3. ______
+
+## How I want to run the city
+
+I go to Billionaire Island and tell my assistant, “Customers keep asking where their orders are. How could we reduce those tickets?” She brings back two options with costs, assumptions and risks. I pick a small trial. Support drafts the FAQ, Product checks tracking data, and QA challenges the promises. Each supervisor can send work back with a reason. My assistant gives me one short report with evidence, exceptions and the decision I still need to make. Next week I can see whether tickets went down.
+
+The **company** owns its workspace, people, spending rules and memory. A **building** hosts a department with a particular capability. A **room** hosts a project or a meeting. This lets two businesses use the same hospital for QA without sharing customer records. A long-running project can get a dedicated building. Moving a sprite never grants access. The original office in the tower remains available for regular work.
+
+| Place | What I can do there | What I should see |
+| --- | --- | --- |
+| Billionaire Island | Discuss goals, select a company, approve a trial, pause work | Assistant, decisions, exceptions, next review |
+| City Hall | Follow work across departments | Goals, work in progress, owners, costs, review queue |
+| Neon Alley, Cinema, Studio, Central Station | Run marketing, creative, video and search teams | Campaign brief, variants, evidence and approvals |
+| Restaurant, Arcade, Hospital | Handle support, product and quality | Ticket, proposed change, failing check, corrected result |
+| Tech hub, School | Manage model capacity and train agents | Cost per accepted task, lesson, evaluation, supervisor sign-off |
+| Bank and exchange | Set limits, compare research, inspect receipts | Reserved and actual spending separately, paper results only |
+| Library, mail desk, newsroom | Find decisions, hand off files, read the daily summary | Source, date, revision, sender, recipient and open questions |
+
+## Build order and acceptance tests
+
+These are smaller tests under W1–W12. They do not change the separate Qubit release or city design counts. The first release target is **one supervised business loop**, then unattended maintenance. Each phase depends on the one above it.
+
+### A · A useful Island HQ today · W1–W3
+
+- [x] A01 Save a company, its goal and enabled departments. Reopen the same revision in its own workspace. See the company store and Office business workspace tests.
+- [x] A02 Keep Qubit seats, Codex/Claude sessions, city visitors and demo activity distinct. Only real local Qubit worker seats qualify for task dispatch. See the town recruitment seat filter.
+- [ ] A03 Open Island HQ from the map and return to the same city view. Switch companies without carrying drafts, assignments or search results across them.
+- [ ] A04 Choose an assistant, prepare a proposal request, inspect the exact text, send deliberately and return to that seat's conversation.
+- [ ] A05 Ask two different departments for independent proposals. Show successes and failures separately. A failed second handoff must never resend the first.
+- [ ] A06 Bring a reviewed summary back to the assistant and export the decision to Markdown and Canvas. Confirm a fresh company has no prior notes.
+- [ ] A07 See all 13 reference projects accounted for below. The base flow must work with none installed.
+
+### B · Real team meetings and review · W4–W6
+
+- [ ] B01 Save a server-side roster per company and department, with profile, seat, role, tools, model, supervisor, limits and substitutes. Deny cross-company assignments and supervisor cycles.
+- [ ] B02 Pin the assistant to the island. Start a scoped thread per goal. Switching companies and reopening the browser must preserve the right thread.
+- [ ] B03 Create a room from a meeting event. Invite the lead, two specialists and a critic. Collect separate options, costs, disagreement and missing evidence before the lead recommends a plan.
+- [ ] B04 Show one decision card with scope, deadline, allowed data, maximum cost, tests, external actions and a stop rule. Editing it invalidates earlier approval.
+- [ ] B05 Turn an approved revision into durable tasks with dependencies and unique dispatch IDs. Double-click, disconnect and retry must still create one task each.
+- [ ] B06 Associate every task with its real receipt and result ID. Never attribute a seat's latest message to a project by guesswork.
+- [ ] B07 Route work up the chain. Worker → supervisor → department lead → assistant → owner. Collapse duplicate levels. Reject self-review and escalate missing reviewers or conflicting decisions.
+- [ ] B08 Return a rejected task with the failing check. Preserve both versions, the evidence and reviewer identity. Only accepted dependencies unlock the next step.
+- [ ] B09 Let the owner pause a company, cancel a task and resolve uncertain charges. Never auto-approve payments, publishing, outreach, credential changes or destructive actions.
+
+### C · Shared knowledge, cost and control · W7–W8
+
+- [ ] C01 Give each company an approved knowledge folder and a decisions log. Show provenance and conflicting dates. Keep imports read-only until a person selects material.
+- [ ] C02 Search only mapped memory and board data. Distinguish an empty result from an unavailable service. Test isolation with two companies and a revoked login.
+- [ ] C03 Add daily, weekly and event-based maintenance with timezone, quiet hours, budgets, concurrency and a named reviewer. Show the next run before enabling it.
+- [ ] C04 Let the existing Qubit worker handle approved work with the browser closed. Test missed schedules, expired leases, retry limits, duplicate events and restart recovery.
+- [ ] C05 Deliver an island morning report with changes, evidence, budget spent vs reserved, unresolved issues and the next decision. Show unknown costs as unknown.
+- [ ] C06 Stop a recurring run during a failure. Confirm no new work starts, pending reviews survive and only an explicit resume restarts it.
+
+### D · Native city experience · apply throughout
+
+- [ ] D01 Build panels inside Office with the existing manga-style frames, pixel icons, keyboard navigation, readable focus, small-screen layout and reduced motion. Keep the map behind them.
+- [ ] D02 Keep chat, tasks, files, decisions and approval requests in Office. No separate Slack workspace or embedded third-party dashboard is required.
+- [ ] D03 Light a real occupied room, show an approval bubble for a waiting reviewer and animate a courier only during a tracked handoff. Clicking opens the matching record.
+- [ ] D04 Distinguish working, idle, review, blocked and needs-owner with icons and text as well as color. Test filters by company, department and blocked work.
+- [ ] D05 Show a time-stamped event trail and opt-in alert sounds. Weather and idle scenes remain visual. They never represent a provider outage or cause billable work.
+
+### E · Pilot before expanding · W9–W12
+
+- [ ] E01 Store pilot. Use synthetic orders. Introduce a refund promise missing from the policy. QA must reject it and accept the corrected FAQ. Keep publication off.
+- [ ] E02 SaaS pilot. Triage synthetic tickets, group duplicates, draft a fix and attach a reproducible test. Require review before deployment.
+- [ ] E03 Research pilot. Import a paper strategy with assumptions, fees and drawdown. Present a risk review. No brokerage credentials or live orders.
+- [ ] E04 Run an isolated overnight maintenance exercise with a fixed budget. Close the tab, restart the worker and reconcile tasks, receipts and the report. Leave existing queues alone.
+- [ ] E05 Repeat with a second company and different seats. Check that search, exports, task history, costs and notifications never cross tenants.
+
+## The 13 references and what to borrow
+
+Use Office's own panels and Qubit's existing workers. A file reader accepts an export. A search reads a configured service. Neither gives Office the other project's full runtime. The last column is a test for the deeper integration.
+
+| Source | First connection or design input | Next acceptance test |
+| --- | --- | --- |
+| [StarNet](https://github.com/androoAGI/starnet) | Preview station layouts. Use buildings for capabilities. | Route one authorized handoff between rooms and refuse an unrelated one. |
+| [Autonomous Company](https://github.com/maxmiksa/autonomous-company) | Preview consensus notes. Use bounded work cycles. | Resume an interrupted cycle from the last approved decision. |
+| [OneManCompany](https://github.com/1mancompany/OneManCompany) | Read project metadata. Use supervisor-led meetings. | Send a rejected plan back through its original reporting chain. |
+| [AgruAI](https://github.com/agruai/multiagent-business-automation) | Read timeline exports. Put review requests in Office. | Reopen a decision from the activity feed with the right evidence. |
+| [Paperclip](https://github.com/paperclipai/paperclip) | Search a mapped local company board. | Link a board issue to one goal, cap, worker and receipt without duplicating work. |
+| [Obsidian Skills](https://github.com/obsidianmd/obsidian-skills) | Export linked Markdown and Canvas files. | Reopen the vault and follow every plan and report link. |
+| [Obsidian Releases](https://github.com/obsidianmd/obsidian-releases) | Compatibility reference for the vault. | Test the pair on a recorded desktop version with community plugins disabled. |
+| [OpenViking](https://github.com/volcengine/OpenViking) | Search a scoped folder for short memory summaries. | Retrieve deeper context only on demand and show its source. |
+| [OpenCognit](https://github.com/OpenCognit/opencognit) | Index decisions in project instructions. | Cite the source line and flag a decision superseded by a newer one. |
+| [SleepyToken](https://github.com/erkamyaman/sleepytoken) | Preview usage and overnight reports. | Warn about low quota without overriding company spending caps. |
+| [Clipy](https://github.com/clipy-recorder/clipy) | Read recording event references. | Link a QA failure to the right moment without uploading private recordings. |
+| [Vibe-Trading](https://github.com/HKUDS/Vibe-Trading) | Preview paper research. | Compare two simulations with the same period, fees and baseline. |
+| [OpenMAIC](https://github.com/THU-MAIC/OpenMAIC) | Preview course and project manifests. | Turn a reviewed mistake into a lesson and evaluate a retry. |
+
+**Connection guides** · [Project exports](ISLAND-IMPORT.md) · [Evidence](ISLAND-EVIDENCE.md) · [Usage](ISLAND-USAGE.md) · [Local search](ISLAND-SOURCES.md) · [Vault](ISLAND-MEMORY.md)
+
+## Decision log
+
+| Date | Decision | Revisit when |
+| --- | --- | --- |
+| 2026-12-17 | Keep one city and one execution system. Use native Office panels and optional data exchange. No installation of the 13 projects. | A capability needs a new, explicitly approved dependency. |
+| 2026-12-17 | Begin with owner-directed handoffs. Move delegation to the worker after company permissions, correlation and replay protection are proven. | B01–B09 have live evidence. |
+| YYYY-MM-DD | Your change here | What would change your mind? |
