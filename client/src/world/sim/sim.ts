@@ -1,3 +1,4 @@
+import { visitActions } from './visitActions';
 import {duty,onShift} from './duties';
 // Simulação do escritório: concilia snapshots do servidor com os personagens e salas do mundo,
 // planeja comportamentos e executa as filas de passos a cada frame.
@@ -1918,7 +1919,7 @@ export class Sim {
         s.group?.startsWith('visit:') && this.spots.isFree(s.id));
     const practice = hall ? this.spots.ofKind('stand').filter(s =>
       s.areaId === hall && s.group?.startsWith('practice:') && this.spots.isFree(s.id)) : [];
-    const choices = practice.length && ch.rng() < 0.75 ? practice : seats;
+    const choices = practice.length && (!seats.length || ch.rng() < 0.75) ? practice : seats;
     const seat = choices[Math.floor(ch.rng() * choices.length)];
     if (!seat || !this.reserveTemp(ch, seat)) return false;
     const steps: Step[] = [];
@@ -1932,28 +1933,16 @@ export class Sim {
         steps.push({ t: 'act', pose: 'type', ms: ms * 0.6 }, { t: 'act', pose: 'wait', ms: 450 },
           { t: 'act', pose: 'type', ms: ms * 0.4 }); break;
       case 'bleachers': steps.push({ t: 'act', pose: 'cheer', ms }); break;
-      case 'pasture': case 'aviary': case 'orchard': case 'lanterns':
-        steps.push({ t: 'act', pose: 'read', held: 'phone', ms }); break;
-      case 'picnic': case 'kiln': steps.push({ t: 'act', pose: 'drink', held: 'coffee', ms }); break;
       case 'pingpong': steps.push({ t: 'act', pose: 'play', ms }); break;
       case 'court': case 'football':
         steps.push({ t: 'act', pose: 'stretch', ms: ms / 4 }, { t: 'act', pose: 'cheer', ms: ms * 3 / 4 }); break;
       case 'bridge': steps.push({ t: 'act', pose: 'read', held: 'phone', ms }); break;
       case 'hoops': case 'pitch': case 'net':
         steps.push({ t: 'act', pose: 'cheer', ms: ms / 2 }, { t: 'act', pose: 'raise_hand', ms: ms / 2 }); break;
-      case 'trees': case 'flowers': case 'beds': case 'fish': case 'gems':
+      case 'library': case 'books':
         steps.push({ t: 'act', pose: 'read', held: 'book', ms }); break;
-      case 'games': steps.push({ t: 'act', pose: 'game', held: 'controller', ms }); break;
-      case 'stage': case 'screen': case 'film': case 'curtain':
-        steps.push({ t: 'act', pose: 'wait', held: 'popcorn', ms }); break;
-      case 'bar': case 'booth': case 'dining': case 'bakery': case 'coffee': case 'cake': case 'drinks':
-        steps.push({ t: 'act', pose: 'drink', held: 'coffee', ms }); break;
-      case 'checkin': case 'flight': case 'gate': case 'platform': case 'bags':
-        steps.push({ t: 'act', pose: 'read', held: 'phone', ms }); break;
-      case 'guard': case 'brief': case 'supply': case 'archive': case 'library': case 'office':
-      case 'files': case 'books': case 'chart':
-        steps.push({ t: 'act', pose: 'read', held: 'book', ms }); break;
-      default: steps.push({ t: 'act', pose: seat.seated ? 'sit' : 'wait', ms });
+      default:
+        steps.push(...visitActions(seat.group?.split(':')[1] ?? '', ms, !!seat.seated));
     }
     steps.push({ t: 'exit' });
     ch.queue.push(...steps);

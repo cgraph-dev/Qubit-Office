@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Visitantes alternam gestos conforme o ambiente e usam áreas de prática mesmo quando os assentos estão ocupados.
 - Ao mover os visitantes, o mapa atualiza a visibilidade dos alvos sem recalcular o estilo de toda a lista de atividades. As animações dos nomes continuam ativas.
 - Gaivotas voam acima dos pedestres e projetam sombras na orla. Coelhos, tartarugas e girafas acompanham melhor o movimento.
 - Na visão geral da cidade, os bancos, o coreto e os semáforos reaproveitam o desenho quando a câmera para. Os sinais acompanham as travessias e a luz ambiente.
