@@ -61,6 +61,7 @@ const { outputFiles } = await build({
       },canvas,{roomScreen:id=>({x:id.endsWith('wing')?180:0,y:0,w:180,h:200})});
       canvas.addEventListener('island-object', e => window.object = e.detail);
       window.refresh = room.refresh;
+      window.prefer = room.prefer;
 
     `,
   },
@@ -91,7 +92,25 @@ try {
   }
   await page.evaluate(() => { agents[1].role = ''; window.refresh(); });
   assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:0');
-  await page.evaluate(() => window.launch(true,false));
+  await page.evaluate(() => {
+    agents.push(...[2,3].map(i => ({...agents[1], id:'qubit:test:'+i, sessionId:'test-'+i})));
+    const token = i => JSON.stringify(['qubit','local','qubit:test:'+i,'test-'+i]);
+    window.prefer(token(1),[token(3),token(2)]);
+  });
+  assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:1');
+  assert.deepEqual(await lead.evaluateAll(items => items.map(b => b.dataset.agentId)),['qubit:test:3','qubit:test:2']);
+  await page.evaluate(() => {
+    agents.length = 2;
+    agents[0].status = 'offline';
+    agents[1].id = 'demo:1';
+    window.refresh();
+  });
+  assert.equal(await page.locator('[data-island-seat]').count(),0);
+  await page.evaluate(() => {
+    agents[0].status = 'idle';
+    agents[1].id = 'qubit:test:1';
+    window.launch(true,false);
+  });
   const dialog = page.locator('dialog.island-hq');
   const buttons = name => dialog.getByRole('button',{name});
   await dialog.locator('details[open]').waitFor();
