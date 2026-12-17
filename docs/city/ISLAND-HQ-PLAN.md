@@ -29,11 +29,11 @@ The **company** owns its workspace, people, spending rules and memory. A **build
 
 ## First business walkthrough
 
-1. Open **Map → Billionaire Island → Island HQ**. City Hall also has an **Island HQ** button. Expand **Getting started** for help.
-2. Select your account. Choose **Create or edit company**, enter a name, workspace and goal, enable the departments you need and save. Reopen HQ with the same account and select your company.
+1. Open **Map → Billionaire Island**. Click a worker to open their Agent panel directly. For company setup, click the **Company ledger** or use **Island HQ** at City Hall.
+2. Choose the shared area or sign into a local account. Expand **Getting started** for help. Choose **Create or edit company**, enter a name, workspace and goal, enable the departments you need and save. Reopen HQ with the same account and select your company.
 3. In **Assistant**, choose **Use example** for a fictional delivery FAQ. Pick a local Qubit worker. Check its account and permissions. The company and workspace are included in the message and do not restrict the worker's access.
 4. Choose **Review message**. Check the recipient and exact request. **Send and run** starts a single job that may use credits. Without a local worker you can still prepare a draft.
-5. Open the agent to read the response. In **Departments**, ask two different workers for alternatives. For example, have Support draft the FAQ and have Quality flag unsupported promises. Send each request separately.
+5. Open the agent to read the response. Open the **Delegation board** in the room or choose **Departments** in HQ. Pick different workers and choose **Save assignments** to reuse the selections for this company. Ask the workers for alternatives. For example, have Support draft the FAQ and have Quality flag unsupported promises. Send each request separately.
 6. In **Memory**, record what you decided, who owns the next step and when to review it. Download Markdown and Canvas before leaving. Closing HQ, opening an agent or switching companies clears temporary drafts.
 7. Check City Hall for results at your next review. Bring the saved decision back to **Assistant** using **Add decision to request**. Recurring maintenance and supervisor routing remain on the checklist.
 
@@ -137,11 +137,15 @@ Use Office's own panels and Qubit's existing workers. A file reader accepts an e
 
 This revision supersedes toolbar entry instructions. Keep people on the left, the room in the centre and decisions on the right. Clicking a person opens the existing Agent panel with their actual terminal, provider, model and approvals. Clicking a room object opens its work in an Office panel. Never display a visitor as a connected worker.
 
-**Room controls in the current build** · Click the Island assistant or use **Assistant** below the room. Choose an account, company and local worker, then use **Open agent** to talk without starting a job. Clicking the assistant again returns to that session until you leave the room, reopen company access or lose the seat. **Island HQ** lets you change the assignment.
+**People** · Click a character or focus it and press Enter. The Agent panel opens over the room without a business login. Its conversation, terminal, model and character controls depend on local access. Before choosing a company, the assistant seat goes to an eligible assistant, then a CEO, then another local worker. Up to two other workers appear beside them. Empty seats stay empty.
 
-**Departments** opens the enabled teams directly. Enter the goal and any shared instructions, choose different workers and review each message separately. A failed request can be retried on its own. Receipts and duplicate protection last only while that company stays open. Check the queue before repeating an unconfirmed send.
+**Objects** · The ledger opens setup and the assistant tab. The board opens enabled departments. The guide offers exploration, the roster and the concierge. Back returns to the city.
 
-Browser evidence for A04–A05 uses simulated workers in `scripts/check-island-hq.mjs`. Live dispatch remains open.
+**Saved assignments** · Choose the company and select its workers. **Save assignments** stores the assistant and department selections together. Clearing a selection and saving removes it. Reopen that company to restore the same local sessions. A missing or replaced session appears as **Worker unavailable** until it returns or you change the selection. The room prioritizes available assigned leads in department order. Backups omit seat identities. Changing the workspace clears the saved roster, and disabling a department removes its assignment.
+
+**Delegation** · Saving assignments sends nothing. Enter a goal and shared instructions, then review each recipient and message separately. Retry only the failed request. Receipts and duplicate protection last while that company stays open. Check the queue before repeating an unconfirmed send.
+
+Browser checks in `scripts/check-island-hq.mjs` and `scripts/check-city-companies.cjs` use simulated workers. Live dispatch, per-goal threads, supervisor relationships, tool policies, limits and substitutes remain open.
 
 ### Build order and acceptance checks
 
