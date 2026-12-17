@@ -78,8 +78,9 @@ const { setTimeout: pause } = require('node:timers/promises');
         return listen.call(this,type,event => {
           const snap = JSON.parse(event.data);
           const now = Date.now();
+          snap.meta.terminal = snap.meta.messages = true;
           snap.agents = ['Ana','Max'].map((name,i) => ({
-            name, id:'qubit:test:'+i, provider:'qubit', kind:'main', account:'local', status:'idle',
+            name, canMessage:true, id:'qubit:test:'+i, provider:'qubit', kind:'main', account:'local', status:'idle',
             role:i?'Assistant':'CEO', sessionId:'test-'+i, seed:i+1, look:'m',
             roomId:snap.rooms[0]?.id ?? 'test', recent:[], tasks:[],
             startedAt:now, lastEventAt:now, statusSince:now,
@@ -102,6 +103,10 @@ const { setTimeout: pause } = require('node:timers/promises');
           if (id) await person.click();
           else await person.press('Enter');
           await p.locator('.ui-agent-view:visible .ui-hero__name').filter({hasText:name}).waitFor();
+          const panel = p.locator('.ui-agent-view:visible');
+          for (const selector of ['.ui-msg__input','.ui-term-cta','.ui-char-edit'])
+            await panel.locator(selector).first().waitFor();
+          await panel.getByRole('button',{name:'Model & provider'}).waitFor();
           assert.ok(await room.locator('canvas.town-native').isVisible());
           assert.equal(await p.locator('dialog.company-access[open]').count(),0);
           await p.locator('.ui-drawer__bar:visible button').click();
@@ -131,6 +136,19 @@ const { setTimeout: pause } = require('node:timers/promises');
       await ledger.waitFor();
       await p.locator('[data-city-back]').click();
       await p.locator('.town.overview').waitFor();
+      for (const action of [/Explore/i, /concierge/i]) {
+        await p.locator('button[data-place=island]').press('Enter');
+        await room.locator('[data-island-object="guide"]').press('Enter');
+        await room.locator('.island-guide').getByRole('button',{name:action}).click();
+        if (action.test('Explore')) await p.locator('.town.scene canvas[data-program]:visible').waitFor();
+        else {
+          const selected = p.locator('.town-work select').first();
+          await p.locator('.town-work:visible').waitFor();
+          assert.equal(await selected.inputValue(),'hotel:service:island');
+        }
+        await p.locator('[data-city-back]').click();
+        await p.locator('.town.overview').waitFor();
+      }
     }
     await p.locator('button[data-place=hall]').press('Enter');
     await p.locator('[data-mission]').click();
@@ -224,9 +242,22 @@ const { setTimeout: pause } = require('node:timers/promises');
     await create('South');
     const south = await submit();
     assert.notEqual(south, north);
+    const endpoint = id => base + '/api/companies/' + id;
+    const recordFor = async id => (await fetch(endpoint(id))).json();
+    const assigned = { assistant: JSON.stringify(['qubit','local','qubit:test:1','test-1']) };
+    const northRecord = await recordFor(north);
+    const saveSeats = id => fetch(endpoint(id), {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({...northRecord,assignments:assigned}),
+    });
+    assert.equal((await saveSeats(south)).status,400);
+    assert.ok((await saveSeats(north)).ok);
+    assert.equal((await saveSeats(north)).status,409);
     await p.close();
     await stop();
     await start();
+    assert.deepEqual((await recordFor(north)).assignments,assigned);
+    assert.equal((await recordFor(south)).assignments,undefined);
     panel = await open();
     assert.equal(await list().locator('option').count(), 3);
     await list().selectOption(north);
