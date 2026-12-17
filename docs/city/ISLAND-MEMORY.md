@@ -1,6 +1,6 @@
 # Keep an Island HQ project in Obsidian
 
-Save the company, then download the Markdown note and Canvas from Island HQ. Keep the same company, report and interface language selected for both downloads.
+Save the company, then open **Map → Island HQ → Memory**. Export **Markdown** and **Canvas**. Keep the same company, report and interface language selected for both downloads.
 
 The note contains the company name, owner, workspace, revision, current goal, brief and plans for enabled departments. A nonempty report gets its own section. The note records the company ID, revision and department IDs as properties. Plan and report text stays inside literal blocks so a pasted link or snippet remains an example.
 
@@ -14,7 +14,9 @@ Review the note before sharing it or placing it in a synced vault. A report can 
 
 The standalone note works in a text editor. For the visual board, get Obsidian from its [public releases](https://github.com/obsidianmd/obsidian-releases/releases). The [release repository](https://github.com/obsidianmd/obsidian-releases) also catalogs community extensions. This export uses the built-in Canvas feature.
 
-## Optional OpenViking import
+## Optional OpenViking search and import
+
+The OpenViking search in **Memory** is read-only. You can export the files without configuring it. Neither download sends your note to OpenViking.
 
 To index a reviewed copy separately, use an [OpenViking](https://github.com/volcengine/OpenViking) connection you trust. Check the configured account and any model providers that process uploads. The commands below send the Markdown note to that service. The Canvas only stores links and layout, so leave it in the vault.
 
