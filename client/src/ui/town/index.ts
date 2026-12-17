@@ -547,7 +547,7 @@ function openHarbor(ctx: UiContext) {
   projects.dataset.projects = '';
   dialog.querySelector('.town-tools')?.append(street, projects);
   const roster = roomRoster(dialog, header, work.present, work.assigned, (id) => {
-    dialog.close();
+    if (!dialog.classList.contains("native-view")) dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });
   });
   const island = button(header, tr('Sede da ilha'), () => islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!]))));
@@ -562,7 +562,7 @@ function openHarbor(ctx: UiContext) {
         work.inspect(level);
       },
       (id) => {
-        dialog.close();
+        if (!dialog.classList.contains("native-view")) dialog.close();
         ctx.select({ type: 'agent', id }, { focus: true });
       },
     );
