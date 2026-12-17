@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Paredes com rodapés, pisos com acabamento por material e detalhes animados no posto médico, na guarita e no santuário.
 - Visitantes alternam gestos conforme o ambiente e usam áreas de prática mesmo quando os assentos estão ocupados.
 - Ao mover os visitantes, o mapa atualiza a visibilidade dos alvos sem recalcular o estilo de toda a lista de atividades. As animações dos nomes continuam ativas.
 - Gaivotas voam acima dos pedestres e projetam sombras na orla. Coelhos, tartarugas e girafas acompanham melhor o movimento.

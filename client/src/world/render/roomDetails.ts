@@ -125,6 +125,29 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
       c.fillRect(x + u, y + v, w, h);
     };
     switch (part) {
+      case 'shrine':
+        for (let i = 0; i < 5; i++) {
+          const u = 28 + i * 10;
+          const flicker = Math.round(Math.sin(tick * 9 + i * 7));
+          pixel(u - 3, 17 + flicker, 8, 9, '#ffa43530');
+          pixel(u + flicker, 18 + flicker, 2, 5, '#ff962e');
+          pixel(u, 21, 2, 4, '#fffcc2');
+        }
+        break;
+      case 'guard':
+        pixel(39, 32, 1 + Math.round(13 * pulse), 2, '#caffad');
+        break;
+      case 'clinic': {
+        pixel(10, 12, 21, 16, ink);
+        const trace = [0,0,0,-1,0,0,2,-5,4,0,0,0,-1,0,0,0,0,0];
+        const head = Math.floor(tick * 12) % trace.length;
+        trace.forEach((v, i) => {
+          const prev = trace[i - 1] ?? 0;
+          pixel(11 + i, 20 + Math.min(v, prev), 1, Math.abs(v - prev) + 1,
+            (head - i + trace.length) % trace.length < 6 ? '#89ffbb' : '#377563');
+        });
+        break;
+      }
       case 'flight':
       case 'checkin':
         pixel(70, 9 + 6 * (Math.floor(tick * 0.6) % 4), 16, 3, pulse > 0.5 ? ivory : '#77dbdf');
@@ -204,6 +227,16 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     c.fillRect(left + 5, top + 2, 1, 1);
     c.fillStyle = '#fffbea9e';
     c.fillRect(left + 2 + Math.round(Math.sin(tick * 4)), top - 2 - (Math.floor(tick * 3) % 4), 1, 2);
+  } else if (kind === 'desk') {
+    const left = x + width - 10, top = f.ay - 12;
+    c.fillStyle = '#291d3f80';
+    c.fillRect(left + 1, top + 2, 8, 7);
+    c.fillStyle = f.seed % 2 ? '#f4c578' : '#7bacc5';
+    c.fillRect(left, top, 8, 8);
+    c.fillStyle = '#f6f1dc';
+    c.fillRect(left + 2, top, 6, 7);
+    c.fillStyle = '#67748a';
+    for (let i = 1; i < 6; i += 2) c.fillRect(left + 3, top + i, i === 5 ? 2 : 4, 1);
   } else if (kind === 'water_cooler') {
     c.fillStyle = '#c7f7ff';
     for (let i = 0; i < 2; i++)

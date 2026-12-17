@@ -239,6 +239,24 @@ export function drawWallFace(ctx: CanvasRenderingContext2D, x: number, y: number
   const cap = capColor(style);
   for (const [a, b] of segs) {
     drawTiled(ctx, a, b, y, WALL_FACE_H, tileFor);
+    // Recessed dado and light-catching trim stop at the door jambs.
+    const bottom = y + WALL_FACE_H;
+    if (!style.exterior) {
+      ctx.fillStyle = '#21172f29';
+      ctx.fillRect(a, bottom - 9, b - a, 9);
+      ctx.fillStyle = '#fff4cc66';
+      ctx.fillRect(a, bottom - 10, b - a, 1);
+      if (style.pattern === 'wood_panel' || style.pattern === 'plain' || style.pattern === 'stripes') {
+        for (let px = a + 3; px + 18 < b; px += 20) {
+          ctx.fillStyle = '#201a3438';
+          ctx.fillRect(px, bottom - 8, 17, 5);
+          ctx.fillStyle = jambLight;
+          ctx.fillRect(px + 1, bottom - 7, 16, 4);
+        }
+      }
+      ctx.fillStyle = '#1f122b55';
+      ctx.fillRect(a, bottom - 2, b - a, 2);
+    }
     // Batentes sombreados nas bordas que encostam numa passagem.
     if (b < x + w) {
       ctx.fillStyle = jamb;
