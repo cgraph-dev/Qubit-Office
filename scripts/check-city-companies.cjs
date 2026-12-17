@@ -66,31 +66,59 @@ const { setTimeout: pause } = require('node:timers/promises');
         ]),
       ),
     );
-    // Locate the actual room sprite from its rendered label at the current camera scale.
+    if (!account && !testedHost) {
+      await p.route('**/api/access', r => r.fulfill({ json: {local:true, remote:false, messages:true, permissions:true, terminal:true} }));
+      await p.route('**/api/agents/**', r => r.fulfill({status:404,json:{}}));
+    }
+    // Inject only into this page's incoming snapshot. Never register or run a worker.
     if (!account && !testedHost) await p.addInitScript(() => {
-      const proto = CanvasRenderingContext2D.prototype;
-      const draw = proto.fillText;
-      proto.fillText = function (text, x, y, ...args) {
-        if (text === 'Assistant' && this.canvas.classList?.contains('town-native')) {
-          const point = new DOMPoint(x + this.measureText(text).width / 2, y).matrixTransform(this.getTransform());
-          window.host = { x: point.x, y: point.y - 26 };
-        }
-        return draw.call(this, text, x, y, ...args);
+      const listen = EventSource.prototype.addEventListener;
+      EventSource.prototype.addEventListener = function(type, fn, options) {
+        if (type !== 'snapshot') return listen.call(this,type,fn,options);
+        return listen.call(this,type,event => {
+          const snap = JSON.parse(event.data);
+          const now = Date.now();
+          snap.agents = ['Ana','Max'].map((name,i) => ({
+            name, id:'qubit:test:'+i, provider:'qubit', kind:'main', account:'local', status:'idle',
+            role:i?'Assistant':'CEO', sessionId:'test-'+i, seed:i+1, look:'m',
+            roomId:snap.rooms[0]?.id ?? 'test', recent:[], tasks:[],
+            startedAt:now, lastEventAt:now, statusSince:now,
+            stats:{toolCalls:0,tokensIn:0,tokensOut:0,subagents:0}
+          }));
+          fn(new MessageEvent(type,{data:JSON.stringify(snap)}));
+        },options);
       };
     });
     await p.goto(base + '/?city=1&lang=en');
     if (!account) {
       await p.locator('button[data-place=island]').press('Enter');
+      const room = p.locator('.native-view[open]');
+      const ledger = room.locator('[data-island-object="ledger"]');
+      await ledger.waitFor();
+      assert.equal(await room.locator('.island-controls, [data-explore]:visible, [data-service]:visible, [data-roster]:visible').count(),0);
       if (!testedHost) {
-        await p.waitForFunction(() => window.host);
-        await p.locator('.town-native').click({ position: await p.evaluate(() => window.host) });
-        await p.locator('dialog.company-access').waitFor();
-        await p.keyboard.press('Escape');
-        await p.locator('dialog.company-access').waitFor({ state: 'hidden' });
+        for (const [seat,id,name] of [['assistant',1,'Max'],['lead',0,'Ana']]) {
+          const person = room.locator('[data-island-seat="'+seat+'"][data-agent-id="qubit:test:'+id+'"]');
+          if (id) await person.click();
+          else await person.press('Enter');
+          await p.locator('.ui-agent-view:visible .ui-hero__name').filter({hasText:name}).waitFor();
+          assert.ok(await room.locator('canvas.town-native').isVisible());
+          assert.equal(await p.locator('dialog.company-access[open]').count(),0);
+          await p.locator('.ui-drawer__bar:visible button').click();
+        }
+        await room.locator('[data-island-object="guide"]').click();
+        const guide = room.locator('.island-guide:visible');
+        assert.equal(await guide.locator('button').count(),3);
+        assert.match(await guide.innerText(),/Explore/i);
+        assert.match(await guide.innerText(),/concierge/i);
+        await guide.locator('[data-roster]').click();
+        await room.locator('.town-roster:visible').waitFor();
+        await room.locator('[data-island-object="guide"]').click();
+        await guide.locator('[data-roster]').click();
         testedHost = true;
-        await p.locator('.island-controls').getByText('Assistant').press('Enter');
+        await ledger.press('Enter');
       } else {
-        await p.locator('.island-controls').getByText('Departments').click();
+        await room.locator('[data-island-object="board"]').click();
       }
       await p.locator('dialog.company-access').getByText('Open shared area').click();
       const island = p.locator('dialog.island-hq');
@@ -100,7 +128,7 @@ const { setTimeout: pause } = require('node:timers/promises');
         await island.getByLabel('Shared instructions for departments').waitFor();
       await p.keyboard.press('Escape');
       await island.waitFor({ state: 'detached' });
-      await p.getByRole('button', { name: 'Island HQ', exact: true }).waitFor();
+      await ledger.waitFor();
       await p.locator('[data-city-back]').click();
       await p.locator('.town.overview').waitFor();
     }
