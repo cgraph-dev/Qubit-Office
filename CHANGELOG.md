@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- A Sede da ilha ganhou um guia de configuração, prévia de pedidos para agentes locais, alertas por empresa e exportação de decisões para Markdown e Canvas. Acesse pela Ilha dos Bilionários ou pela Prefeitura.
 - Com localização autorizada, o ciclo automático segue o nascer e o pôr do sol locais. Chuva e neve também aparecem no exterior das salas.
 - A luz de cada sala acompanha a presença de agentes e visitantes, inclusive na sede. Ela se apaga quando a última pessoa sai.
 - Os 50 cenários de atividades ganharam detalhes animados e sombras ajustadas. Dez deles agora têm arte própria, incluindo o aquário, o acampamento e o fliperama.

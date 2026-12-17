@@ -25,7 +25,7 @@ export function companyPanel(rooms: Rooms, locations: Map<string, string>, teams
   chooseBusinessArea((access) => editCompanies(rooms, locations, teams, businessConnection(access)));
 }
 
-function editCompanies(
+export function editCompanies(
   rooms: Rooms,
   locations: Map<string, string>,
   teams: Map<string, string>,

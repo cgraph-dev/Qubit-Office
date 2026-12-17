@@ -27,6 +27,31 @@ The **company** owns its workspace, people, spending rules and memory. A **build
 | Bank and exchange | Set limits, compare research, inspect receipts | Reserved and actual spending separately, paper results only |
 | Library, mail desk, newsroom | Find decisions, hand off files, read the daily summary | Source, date, revision, sender, recipient and open questions |
 
+## First business walkthrough
+
+1. Open **Map → Billionaire Island → Island HQ**. City Hall also has an **Island HQ** button. Expand **Getting started** for help.
+2. Select your account. Choose **Create or edit company**, enter a name, workspace and goal, enable the departments you need and save. Reopen HQ with the same account and select your company.
+3. In **Assistant**, choose **Use example** for a fictional delivery FAQ. Pick a local Qubit worker. Check its account and permissions. The company and workspace are included in the message and do not restrict the worker's access.
+4. Choose **Review message**. Check the recipient and exact request. **Send and run** starts a single job that may use credits. Without a local worker you can still prepare a draft.
+5. Open the agent to read the response. In **Departments**, ask two different workers for alternatives. For example, have Support draft the FAQ and have Quality flag unsupported promises. Send each request separately.
+6. In **Memory**, record what you decided, who owns the next step and when to review it. Download Markdown and Canvas before leaving. Closing HQ, opening an agent or switching companies clears temporary drafts.
+7. Check City Hall for results at your next review. Bring the saved decision back to **Assistant** using **Add decision to request**. Recurring maintenance and supervisor routing remain on the checklist.
+
+### What the signals mean
+
+| Signal | What to do |
+| --- | --- |
+| Idle or working | The worker is available or busy. Check the job record for the outcome. |
+| Scheduled or queued | Wait for execution. Avoid sending the same request again. |
+| Waiting, blocked or needs a decision | Open the agent from the alert. Read the request before approving anything. |
+| Failed | Check the error and retry just the affected department. |
+| No confirmation | Inspect the queue first. The job may already exist. |
+
+Alerts follow selected workers across the three tabs while HQ is open. They are in-app notices. The animated skyline is decorative.
+
+- [x] Show setup help for a first company and open the company editor with the current login. Browser fixture in `scripts/check-island-hq.mjs`.
+- [x] Surface a waiting worker once across tabs and clear the previous company's notices and drafts when switching. Same browser fixture with simulated workers.
+
 ## Build order and acceptance tests
 
 These are smaller tests under W1–W12. They do not change the separate Qubit release or city design counts. The first release target is **one supervised business loop**, then unattended maintenance. Each phase depends on the one above it.

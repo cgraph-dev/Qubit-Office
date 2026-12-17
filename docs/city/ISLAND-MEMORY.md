@@ -1,6 +1,6 @@
 # Keep an Island HQ project in Obsidian
 
-Save the company, then open **Map → Island HQ → Memory**. Export **Markdown** and **Canvas**. Keep the same company, report and interface language selected for both downloads.
+Save the company, then open **Map → Billionaire Island → Island HQ → Memory**. Export **Markdown** and **Canvas**. Keep the same company, report and interface language selected for both downloads.
 
 The note contains the company name, owner, workspace, revision, current goal, brief and plans for enabled departments. A nonempty report gets its own section. The note records the company ID, revision and department IDs as properties. Plan and report text stays inside literal blocks so a pasted link or snippet remains an example.
 

@@ -1,3 +1,4 @@
+import { islandHQ } from './island-hq';
 import { activityPlan, activityTiles, type Footprint } from './walkways';
 import { roomWalker } from './walker';
 import { services } from './serviceDesks';
@@ -549,6 +550,7 @@ function openHarbor(ctx: UiContext) {
     dialog.close();
     ctx.select({ type: 'agent', id }, { focus: true });
   });
+  const island = button(header, tr('Sede da ilha'), () => islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!]))));
   const mission = button(header, tr('Central de operações'), () => {
     const places = new Map(buttons.map((b) => [b.dataset.place!, b.textContent!]));
     missionControl(
@@ -579,6 +581,7 @@ function openHarbor(ctx: UiContext) {
       passage.dataset.tunnel = venue === 'cave' ? 'dungeon' : 'cave';
       passage.textContent = tr('Túnel') + ' → ' + (venue === 'cave' ? tr('Masmorra') : tr('Caverna de cristal'));
     } else delete passage.dataset.tunnel;
+    island.hidden = view === 'map' || (venue !== 'island' && venue !== 'hall');
     mission.hidden = venue !== 'hall' || view === 'map';
     insight.removeAttribute('aria-live');
     battle.hide();

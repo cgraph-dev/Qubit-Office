@@ -1,0 +1,121 @@
+// Run with CHROMIUM_PATH pointing to Chrome. No account, external requests or jobs.
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { chromium } from 'playwright-core';
+
+const { outputFiles } = await build({
+  write: false, bundle: true, outdir: 'out',
+  stdin: {
+    resolveDir: process.cwd(),
+    contents: `
+      import { blankCompany } from './shared/companies';
+      import { openIsland } from './client/src/ui/town/island-hq';
+      const first = { ...blankCompany(), name: 'Pier', workspace: 'North', id: 'one', revision: 1 };
+      first.departments.slice(0,2).forEach(d => d.enabled = true);
+      const second = { ...blankCompany(), name: 'Dock', workspace: 'South', id: 'two', revision: 1 };
+      const companies = [first, second];
+      const agents = window.agents = ['Ana','Max'].map((name,i) => ({
+        name, id:'qubit:test:' + i, provider:'qubit', kind:'main', account:'local', status:'idle'
+      }));
+      window.calls = [];
+      window.launch = (empty, mock) => openIsland({
+        dismissed: new Set(), select(a) { window.selected = a.id; },
+        store: { mock, connection:'open', snapshot:{ agents },
+          async sendMessage(...args) {
+            window.calls.push(args);
+            return window.fail ? {error:'test rejection'} : {message:{runState:'scheduled',id:'job-' + window.calls.length}};
+          }
+        }
+      }, document.createElement('dialog'), {
+        async request(path) {
+          if (!path) return empty ? [] : companies;
+          const company = companies.find(c => '/' + c.id === path);
+          return {...company, revision: window.stale ? 2 : 1};
+        }, close(){ window.closedCount = (window.closedCount || 0) + 1; }
+      }, new Map(first.departments.map(d => [d.place,d.place])), account => window.managed = account);
+      window.launch(true, false);
+    `,
+  },
+});
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+try {
+  const page = await browser.newPage({ locale: 'en-US', viewport: {width: 390, height: 800} });
+  page.setDefaultTimeout(3000);
+  const errors = [];
+  page.on('pageerror', e => { errors.push(e); console.error(e); });
+  await page.route('**/*', r => r.fulfill({ contentType:'text/html', body:'<!doctype html><body></body>' }));
+  await page.goto('http://127.0.0.1/');
+  for (const f of outputFiles) {
+    if (f.path.endsWith('.css')) await page.addStyleTag({content:f.text});
+    else await page.addScriptTag({content:f.text});
+  }
+  const dialog = page.locator('dialog.island-hq');
+  const buttons = name => dialog.getByRole('button',{name});
+  await dialog.locator('details[open]').waitFor();
+  await dialog.locator('.island-actions button').first().click();
+  await page.waitForFunction(() => !document.querySelector('.island-hq'));
+  assert.equal(await page.evaluate(() => window.closedCount || 0), 0);
+  await page.evaluate(() => window.managed.close());
+  assert.equal(await page.evaluate(() => window.closedCount), 1);
+  await dialog.waitFor({state:'detached'});
+  await page.evaluate(() => window.launch(false,true));
+  const seats = dialog.locator('.island-block:visible select');
+  await seats.first().waitFor();
+  assert.equal(await seats.first().locator('option').count(),1);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'detached'});
+  await page.evaluate(() => window.launch(false,false));
+  await buttons('Use example').click();
+  const tabs = dialog.locator('.island-tabs button');
+  const review = buttons('Review message');
+  const send = buttons('Send and run');
+  await seats.first().selectOption({index:1});
+  await review.click();
+  assert.match(await dialog.locator('pre:visible').innerText(),/Ana · local\n\nPier · North/);
+  await seats.first().selectOption({index:2});
+  assert.equal(await send.count(),0);
+  await page.evaluate(() => window.stale = true);
+  await review.click();
+  await send.click();
+  await dialog.getByText(/Reopen HQ/).waitFor();
+  assert.equal(await page.evaluate(() => window.calls.length),0);
+  await page.evaluate(() => window.stale = false);
+  await review.click();
+  await send.click();
+  await dialog.getByText(/job-1/).waitFor();
+  assert.ok(await review.isDisabled());
+  await tabs.nth(1).click();
+  for (let i=0; i<2; i++) {
+    await seats.nth(i).selectOption({index:i+1});
+    await page.evaluate(fail => window.fail = fail, i===1);
+    await review.nth(i).click();
+    await send.click();
+  }
+  await dialog.getByText(/test rejection/).waitFor();
+  assert.ok(await review.first().isDisabled());
+  assert.equal(await page.evaluate(() => window.calls.length),3);
+  assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await tabs.last().click();
+  await dialog.locator('textarea:visible').first().fill('Try the pilot');
+  await tabs.first().click();
+  await buttons(/Add decision/).click();
+  await review.click();
+  assert.match(await dialog.locator('pre:visible').innerText(),/Try the pilot/);
+  await page.evaluate(() => window.agents[1].status = 'waiting');
+  const alert = dialog.locator('.island-alerts button');
+  await alert.waitFor();
+  assert.equal(await alert.count(), 1);
+  await dialog.locator('select').first().selectOption('two');
+  await alert.waitFor({state:'detached'});
+  await dialog.getByText(/South ·/).waitFor();
+  assert.equal(await dialog.locator('textarea').first().inputValue(),'');
+  assert.equal(await dialog.locator('.island-log').innerText(),'');
+  await tabs.last().click();
+  assert.equal(await dialog.locator('textarea:visible').first().inputValue(),'');
+  await tabs.first().click();
+  await seats.first().selectOption({index:2});
+  await alert.click();
+  assert.equal(await page.evaluate(() => window.selected), 'qubit:test:1');
+  assert.deepEqual(errors,[]);
+  console.log('Island HQ browser checks passed');
+} finally { await browser.close(); }

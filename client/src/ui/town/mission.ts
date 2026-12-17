@@ -9,7 +9,7 @@ import { session, type Rooms } from './desks';
 import { connected, ledger, scopedSessions, reportedCost, type Signal } from './signals';
 import './mission.css';
 
-function departments(): [string, string][] {
+export function departments(): [string, string][] {
   return [
     ['alley', tr('Marketing')],
     ['cinema', tr('Criação')],
