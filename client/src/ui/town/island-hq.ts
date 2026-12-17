@@ -1,4 +1,4 @@
-import type { Company, CompanySummary } from '../../../../shared/companies';
+import type { Assignments, Company, CompanySummary, IslandSeat } from '../../../../shared/companies';
 import { tr } from '../../../../shared/i18n';
 import { access } from '../../net/access';
 import type { UiContext } from '../context';
@@ -26,14 +26,14 @@ export function islandWorkers(ctx: UiContext) {
 
 type Section = 'assistant' | 'departments';
 export function islandHQ(ctx: UiContext, city: HTMLDialogElement, rooms: Rooms, places: Map<string, string>,
-  section: Section, remember: (token: string) => void) {
+  section: Section, remember: (token: string, leads: string[]) => void) {
   chooseBusinessArea(login => openIsland(ctx, city, businessConnection(login), places,
     connection => editCompanies(rooms, places, new Map(departments()), connection), section, remember));
 }
 
 export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: ReturnType<typeof businessConnection>,
   places: Map<string, string>, manage: (account: ReturnType<typeof businessConnection>) => void,
-  section: Section = 'assistant', remember?: (token: string) => void) {
+  section: Section = 'assistant', remember?: (token: string, leads: string[]) => void) {
   const title = tr('Sede da ilha');
   const dialog = h('dialog', { class: 'island-hq', attrs: { 'aria-label': title } });
   const list = h('select', { attrs: { 'aria-label': tr('Empresas') } });
@@ -78,7 +78,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     list.disabled = edit.disabled = close.disabled = value;
   }
   async function load() {
-    remember?.('');
+    remember?.('', []);
     const req = ++loading;
     refresh = () => {};
     content.replaceChildren();
@@ -133,6 +133,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       });
     }
     const available = () => islandWorkers(ctx);
+    const choices = new Map<IslandSeat, HTMLSelectElement>();
     const departmentSeats: HTMLSelectElement[] = [];
     const cards: ((agents: ReturnType<typeof available>) => void)[] = [];
     const alerts = h('div', { class: 'island-alerts', attrs: { 'aria-live': 'polite' } });
@@ -149,8 +150,10 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       ctx.select({ type: 'agent', id: current.id }, { focus: true });
     }
     const notice = note('');
-    function card(name: string, plan: string, assistant = false) {
+    function card(name: string, plan: string, key: IslandSeat) {
+      const assistant = key === 'assistant';
       const seat = h('select');
+      choices.set(key, seat);
       if (!assistant) departmentSeats.push(seat);
       const conversation = button(tr('Abrir agente'), () => focusAgent(seat.value));
       const draft = area(4);
@@ -220,15 +223,19 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         const signature = JSON.stringify(agents.map(a => [session(a), a.name]));
         if (roster !== signature) {
           roster = signature;
-          const previous = seat.value;
+          const previous = seat.options.length ? seat.value : company.assignments?.[key];
           seat.replaceChildren(new Option(tr('Escolha um agente'), ''));
           for (const a of agents) seat.add(new Option(a.name + ' · ' + a.account, session(a)));
-          seat.value = agents.some(a => session(a) === previous) ? previous : '';
+          if (previous && !agents.some(a => session(a) === previous)) {
+            const unavailable = new Option(tr('Agente indisponível'), previous);
+            unavailable.disabled = true;
+            seat.add(unavailable);
+          }
+          seat.value = previous ?? '';
           invalidate();
         }
         const selected = agents.find(a => session(a) === seat.value);
         if (selected) watched.add(selected.id);
-        if (assistant) remember?.(selected ? session(selected) : '');
         conversation.disabled = busy || !selected;
         const conflict = duplicate();
         if (conflict) invalidate();
@@ -253,12 +260,33 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       return h('div', { class: 'island-block' }, h('h3', { text: name }), field(tr('Agente'), seat), state, conversation,
         field(tr('Pedido'), draft), copy, preview, review, confirmSend, result);
     }
-    sections[0].append(card(tr('Assistente'), tr('Compare duas opções, riscos, custos e uma forma de medir o resultado. Aguarde minha decisão.'), true));
+    sections[0].append(card(tr('Assistente'), tr('Compare duas opções, riscos, custos e uma forma de medir o resultado. Aguarde minha decisão.'), 'assistant'));
     const active = company.departments.filter(d => d.enabled);
     if (!active.length) sections[1].append(note(tr('Ative departamentos ao editar a empresa.')));
     for (const d of active) sections[1].append(card([teams.get(d.place), places.get(d.place)].filter(Boolean).join(' · ') || d.place,
-      d.plan || tr('Proponha um teste pequeno com critérios de sucesso. Aguarde minha decisão.')));
-    content.append(h('div', { class: 'island-actions island-tabs' }, ...tabs), alerts, receipts, notice, intro, ...sections);
+      d.plan || tr('Proponha um teste pequeno com critérios de sucesso. Aguarde minha decisão.'), d.place));
+    const save = button(tr('Salvar atribuições'), async () => {
+      if (busy || save.disabled) return;
+      const assignments: Assignments = {};
+      for (const [key, seat] of choices) if (seat.value) assignments[key] = seat.value;
+      lock(true);
+      refresh();
+      try {
+        const saved: Company = await connection.request('/' + company.id, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...company, assignments }),
+        });
+        if (saved.id !== company.id || saved.revision !== company.revision + 1) throw Error();
+        company = saved;
+        status.textContent = tr('Salvo no servidor · versão {0}', [saved.revision]);
+      } catch {
+        status.textContent = tr('Não foi possível salvar as atribuições. Reabra a sede.');
+      } finally {
+        lock(false);
+        refresh();
+      }
+    });
+    content.append(h('div', { class: 'island-actions island-tabs' }, ...tabs), save, alerts, receipts, notice, intro, ...sections);
     select(section === 'departments' ? 1 : 0);
     refresh = () => {
       brief.disabled = goal.disabled = report.disabled = busy;
@@ -266,6 +294,12 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       watched.clear();
       notice.textContent = agents.length ? '' : tr('Para enviar, conecte um agente Qubit local. Você pode preparar rascunhos agora.');
       for (const update of cards) update(agents);
+      const live = new Set(agents.map(session));
+      const assistant = choices.get('assistant')!.value;
+      const leads = departmentSeats.map(s => s.value).filter(Boolean);
+      remember?.(live.has(assistant) ? assistant : '', leads.filter(token => live.has(token)));
+      save.disabled = busy || leads.length !== new Set(leads).size ||
+        [...choices.values()].some(s => s.value && !live.has(s.value));
       const urgent = agents.filter(a => watched.has(a.id) && ['waiting', 'blocked', 'decision'].includes(signal(a)));
       const key = JSON.stringify(urgent.map(a => [session(a), a.name, signal(a)]));
       if (key !== alertKey) {

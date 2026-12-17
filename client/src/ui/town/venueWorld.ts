@@ -112,7 +112,7 @@ export function venueWorld(
     unsubscribe.push(() => document.removeEventListener('visibilitychange', visibility));
     visibility();
   }
-  return { hide, show, preferAssistant: (token: string) => island?.prefer(token), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
+  return { hide, show, preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
 }
 
 // Bind to the focused room only. An open editor, a hidden tab or a new venue

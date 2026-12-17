@@ -16,7 +16,7 @@ const { outputFiles } = await build({
       const second = { ...blankCompany(), name: 'Dock', workspace: 'South', id: 'two', revision: 1 };
       const companies = [first, second];
       const agents = window.agents = ['Ana','Max'].map((name,i) => ({
-        name, seed:i+1, look:'m', role:i?'Assistant':'CEO', id:'qubit:test:' + i, provider:'qubit', kind:'main', account:'local', status:'idle'
+        name, sessionId:'test-'+i, seed:i+1, look:'m', role:i?'Assistant':'CEO', id:'qubit:test:' + i, provider:'qubit', kind:'main', account:'local', status:'idle'
       }));
       window.calls = [];
       const city = window.city = document.createElement('dialog');
@@ -32,17 +32,26 @@ const { outputFiles } = await build({
           }
         }
       }, city, {
-        async request(path) {
+        async request(path, init) {
           if (!path) return empty ? [] : companies;
           if (path.endsWith('/island-sources')) return {
             paperclip: {state:'ok', issues:[{identifier:'N-1', title:'North-only result', status:'open'}]},
             openviking: {state:'ok', memories:[]},
           };
           const company = companies.find(c => '/' + c.id === path);
-          return {...company, revision: window.stale ? 2 : 1};
+          if (init?.method === 'PUT') {
+            const next = JSON.parse(init.body);
+            if (next.revision !== company.revision || window.stale) throw Error('conflict');
+            company.assignments = next.assignments;
+            company.revision++;
+          }
+          return {...company, revision: company.revision + (window.stale ? 1 : 0)};
         }, close(){ window.closedCount = (window.closedCount || 0) + 1; }
       }, new Map(first.departments.map(d => [d.place,d.place])), account => window.managed = account,
-        section, token => window.assistant = token);
+        section, (token, leads) => {
+          window.assistant = token;
+          room.prefer(token, leads);
+        });
       const canvas = city.appendChild(document.createElement('canvas'));
       canvas.width = 360;
       canvas.height = 240;
@@ -128,7 +137,12 @@ try {
   await seats.nth(1).selectOption({index:1});
   assert.ok(await review.nth(1).isDisabled());
   assert.ok(await review.first().isDisabled());
+  const save = buttons('Save assignments');
+  assert.ok(await save.isDisabled());
   await seats.nth(1).selectOption({index:2});
+  await save.click();
+  await dialog.getByText('Saved on server · version 2').waitFor();
+  assert.equal(await page.evaluate(() => window.calls.length),1);
   for (let i=0; i<2; i++) {
     await seats.nth(i).selectOption({index:i+1});
     await page.evaluate(fail => window.fail = fail, i===1);
@@ -181,7 +195,14 @@ try {
   await dialog.waitFor({state:'detached'});
   await page.evaluate(() => window.launch(false,false,'departments'));
   await brief.waitFor();
+  assert.deepEqual(await seats.evaluateAll(items => items.map(s => JSON.parse(s.value)[2])), ['qubit:test:0','qubit:test:1']);
+  assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:1');
+  await page.evaluate(() => agents[1].sessionId = 'replacement');
+  await dialog.locator('option:checked').filter({hasText:'Worker unavailable'}).first().waitFor({state:'attached'});
+  assert.ok(await save.isDisabled());
+  assert.ok(await buttons('Open agent').nth(1).isDisabled());
   await tabs.first().click();
+  assert.ok(await buttons('Open agent').isDisabled());
   await seats.first().selectOption({index:1});
   await buttons('Open agent').click();
   assert.equal(await page.evaluate(() => window.selected),'qubit:test:0');

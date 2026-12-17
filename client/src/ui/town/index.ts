@@ -558,7 +558,7 @@ function openHarbor(ctx: UiContext) {
   });
   function openHQ(section: 'assistant' | 'departments') {
     islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!])),
-      section, token => { if (venue === 'island') work.preferAssistant(token); });
+      section, (token, leads) => { if (venue === 'island') work.preferAssistant(token, leads); });
   }
   const island = button(header, tr('Sede da ilha'), () => openHQ('assistant'));
   const rosterToggle = header.querySelector<HTMLButtonElement>('[data-roster]')!;

@@ -28,6 +28,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     return b;
   });
   let preferred = '';
+  let leads: string[] = [];
   let signature = '';
   let people: HTMLButtonElement[] = [];
   function refresh() {
@@ -39,7 +40,14 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
       return /\b(assistant|assistente)\b/i.test(label) ? 1 : /\bceo\b/i.test(label) ? 2 : 3;
     };
     workers.sort((a,b) => rank(a) - rank(b) || a.id.localeCompare(b.id, undefined, { numeric: true }));
-    const seats = workers.slice(0, 3);
+    // Resolve the assistant first, then prioritize assigned leads in department order.
+    const others = workers.slice(1);
+    const order = (a: typeof workers[number]) => {
+      const i = leads.indexOf(session(a));
+      return i < 0 ? leads.length : i;
+    };
+    others.sort((a,b) => order(a) - order(b));
+    const seats = workers.slice(0, 1).concat(others.slice(0, 2));
     const key = JSON.stringify(seats.map(a => [session(a), a.name, a.role, a.seed, a.parts, a.look]));
     if (signature === key) return;
     signature = key;
@@ -94,7 +102,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
   paint();
   return {
     refresh, paint,
-    prefer(token: string) { preferred = token; refresh(); },
+    prefer(token: string, assigned: string[]) { preferred = token; leads = assigned; refresh(); },
     destroy() { layer.remove(); },
   };
 }

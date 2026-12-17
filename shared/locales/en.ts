@@ -2,6 +2,9 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const EN: Readonly<Record<string, string>> = {
+  "Agente indisponível": "Worker unavailable",
+  "Salvar atribuições": "Save assignments",
+  "Não foi possível salvar as atribuições. Reabra a sede.": "Could not save assignments. Reopen HQ.",
   "Livro da empresa": "Company ledger",
   "Quadro de delega\u00e7\u00e3o": "Delegation board",
   "Guia da ilha": "Island guide",
