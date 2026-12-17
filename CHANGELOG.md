@@ -2,6 +2,7 @@
 
 ## Não lançado
 - Ao mover os visitantes, o mapa atualiza a visibilidade dos alvos sem recalcular o estilo de toda a lista de atividades. As animações dos nomes continuam ativas.
+- Gaivotas voam acima dos pedestres e projetam sombras na orla. Coelhos, tartarugas e girafas acompanham melhor o movimento.
 - Na visão geral da cidade, os bancos, o coreto e os semáforos reaproveitam o desenho quando a câmera para. Os sinais acompanham as travessias e a luz ambiente.
 - A rua da sede mantém o ritmo dos pedestres e da van quando um quadro atrasa e pausa o relógio ao trocar de aba.
 - Na vista panorâmica, os pisca-piscas de Natal reaproveitam as combinações já desenhadas enquanto a câmera está parada. O movimento das estrelas e o ritmo das luzes continuam ao vivo.

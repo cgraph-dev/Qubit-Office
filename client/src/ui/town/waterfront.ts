@@ -1,6 +1,6 @@
 import { coconut } from './palm';
 import { gable, ledge } from '../../art/town/roofForms';
-import { buoys, gull, marker } from './seaLife';
+import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
 import { dockCart } from './localVisits';
@@ -420,11 +420,6 @@ export function sea(c: C, t: number) {
     crossing(c, t);
     quayLife(c, t);
     harborFleet(c, t);
-    for (let j = 0; j < 7; j++) {
-      const x = 359 + ((j * 101 + t * 13) % 540),
-        y = 737 + Math.sin(t + j) * 8;
-      gull(c,x,y,t*6+j,.78);
-    }
     for (const [x,y] of buoys) marker(c,x,y,t);
   }
   for (let i = 0; i < 15; i++) {

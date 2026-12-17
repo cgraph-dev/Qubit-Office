@@ -14,3 +14,17 @@ it('staggered dives touch down once per cycle and recover without reversing', ()
     }
   }
 });
+
+import { coastalFlight } from './seaLife';
+
+it('shore birds turn continuously and face their direction of travel', () => {
+  for (let i = 0; i < 7; i++) {
+    for (let t = 0; t < 75; t += .5) {
+      const pose = coastalFlight(t, i);
+      const dx = coastalFlight(t + .01, i).x - coastalFlight(t - .01, i).x;
+      expect(Math.sign(dx)).toBe(pose.direction);
+      expect(Math.abs(dx)).toBeLessThan(.36);
+      expect(pose.height).toBeGreaterThanOrEqual(12);
+    }
+  }
+});

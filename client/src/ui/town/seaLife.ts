@@ -74,3 +74,45 @@ export function marker(c: C, x: number, y: number, t: number) {
   c.fillRect(-1.5, -13, 3, 2.5);
   c.restore();
 }
+
+// Both passes sample the same orbit. Turning offshore avoids a visible wrap.
+export function coastalFlight(t: number, i: number) {
+  const phase = t * (.13 + i * .008) + i * 2.4;
+  const beat = t * (5.6 + i * .17) + i;
+  const height = 22 + 10 * Math.sin(phase * 2 + i);
+  return {
+    x: 450 + 57 * i + 94 * Math.sin(phase),
+    ground: 743 + 21 * Math.cos(phase) + 3 * i,
+    height, beat,
+    direction: Math.cos(phase) < 0 ? -1 : 1,
+    bank: -.32 * Math.sin(phase),
+  };
+}
+
+export function shoreFlock(c: C, t: number, shadows: boolean) {
+  const m = c.getTransform();
+  if (m.f + 1360 * m.d > c.canvas.height || m.f + 1600 * m.d < 0 ||
+      m.e + 680 * m.a > c.canvas.width || m.e + 1820 * m.a < 0) return;
+  for (let i = 0; i < 7; i++) {
+    const { x, ground, height, beat, direction, bank } = coastalFlight(t, i);
+    c.save();
+    c.scale(2, 2);
+    c.translate(x + (shadows ? height * .18 : 0), ground - (shadows ? 0 : height));
+    c.scale(direction, shadows ? .46 : 1);
+    c.rotate(bank);
+    if (shadows) {
+      const span = 8 + Math.sin(beat) * 1.4;
+      c.globalAlpha *= .41 - height * .006;
+      c.fillStyle = '#12243c';
+      c.beginPath();
+      c.moveTo(-span, -5);
+      c.quadraticCurveTo(-3, -6, 1, -2);
+      c.lineTo(7, 0);
+      c.lineTo(1, 2);
+      c.quadraticCurveTo(-3, 6, -span, 5);
+      c.lineTo(-4, 0);
+      c.fill();
+    } else gull(c, 0, 0, beat, .92);
+    c.restore();
+  }
+}

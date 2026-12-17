@@ -146,7 +146,7 @@ export function alpineLife(c: C, t: number) {
   c.restore();
 }
 
-export function flights(c: C, t: number, night: number) {
+export function flights(c: C, t: number, night: number, shadows = false) {
   const m = c.getTransform();
   c.save();
   c.scale(2, 2);
@@ -167,7 +167,11 @@ export function flights(c: C, t: number, night: number) {
       const ink=night>.7?'#252239':eagle?'#402834':'#30445a';
       const back=night>.7?'#72648d':eagle?'#a9673d':gull?'#e7f4ff':'#5794af';
       c.save();c.translate(x,y);
-      oval(c,4,43,11*size,3*size,'#18203642',turn+Math.PI/2);
+      if (shadows) {
+        oval(c, 4, 43, (11 + beat * 3) * size, 3 * size, "#18203642", turn + Math.PI / 2);
+        c.restore();
+        continue;
+      }
       c.rotate(turn);c.scale(size,size);
       for(const side of [-1,1]){
         c.save();c.scale(1,side*(1+.16*Math.cos(a)*side));

@@ -161,9 +161,10 @@ export function wildlife(c: C, t: number) {
   const spot = '#84412b',
     gold = '#efa846';
   // The head and neck share one pivot. Alternate the far and near legs.
-  oval(30, 40, 11, 2.4, '#6d473759');
+  const strideX = 30 + 2.4 * Math.sin(t * .85);
+  oval(strideX, 40, 11, 2.4, '#6d473759');
   c.save();
-  c.translate(30 + 2.4*Math.sin(t*.85), 40);
+  c.translate(strideX, 40);
   c.scale(1, 1 / groundPitch);
   c.lineCap = 'round';
   for (const x of [-6, -3, 4, 6]) {
@@ -240,23 +241,25 @@ export function wildlife(c: C, t: number) {
   ]) {
     oval(x, y, 5, 1, '#392c3f88');
     for (const k of [-1, 1]) box(x + k * 2, y - 1 + 0.5 * k * Math.sin(6 * t), 1.5, 1.5, ink);
-    oval(x + Math.sign(d) * 4, y - 2, 1.6, 1.4, '#accc5b', ink);
-    oval(x+Math.sign(d)*4.6,y-2.4,.4,.4,ink);
+    oval(x + (d < 0 ? -1 : 1) * 4, y - 2, 1.6, 1.4, '#accc5b', ink);
+    oval(x+(d < 0 ? -1 : 1)*4.6,y-2.4,.4,.4,ink);
     oval(x, y - 2, 3.6, 2.4, '#678348', ink);
     for (const k of [-2, 0, 2]) oval(x + k, y - 2.5, 0.8, 0.9, '#bfbc57');
   }
-  for (const d of [-1, 1]) {
-    const f = t * 1.8 + d,
-      x = 62 + d * (33 + 10 * Math.sin(f * 0.45)),
-      y = 78 - 3 * Math.max(0, Math.sin(f * 3));
-    oval(x, 78, 4, 1, '#24373199');
-    oval(x, y - 1.6, 3.6, 2.3, d > 0 ? '#d8b48e' : '#f6f2e7', ink);
+  for (const lane of [-1, 1]) {
+    const f = t * 1.8 + lane,
+      x = 62 + lane * (33 + 10 * Math.sin(f * 0.45)),
+      d = lane * Math.cos(f * .45) < 0 ? -1 : 1,
+      hop = Math.max(0, Math.sin(f * 3)),
+      y = 78 - 3 * hop;
+    oval(x, 78, 4 - hop, 1, '#24373199');
+    oval(x, y - 1.6, 3.6, 2.3, lane > 0 ? '#d8b48e' : '#f6f2e7', ink);
     for (const u of [2,4]) {
       const ear = y-6+.6*Math.sin(f*3+u);
       oval(x+d*u,ear,.95,2.6,'#ffe9cf',ink);
       oval(x+d*u,ear,.45,1.8,'#ea9d97');
     }
-    for (const u of [-2,2]) oval(x+u,y+.1,1.5,.7,'#fff4cf',ink);
+    for (const u of [-2,2]) oval(x+u*(1+.48*hop),y+.1-hop*.55,1.5,.7,'#fff4cf',ink);
     oval(x+d*5,y-2.4,.6,.5,'#d85c71');
     oval(x + d * 3, y - 3, 2.1, 2, '#fff6df', ink);
     oval(x + d * 3.6, y - 3.3, 0.45, 0.5, ink);

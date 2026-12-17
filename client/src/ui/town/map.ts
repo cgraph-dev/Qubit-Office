@@ -146,6 +146,7 @@ export const landmarks = () =>
 import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
 import type { UiContext } from '../context';
 import * as old from './streets';
+import { shoreFlock } from './seaLife';
 import * as bay from './harbor';
 import { sky } from './sky';
 import { landscape, benches as oldBenches } from './landscape';
@@ -2193,6 +2194,10 @@ export function cityMap(
           dialogue.say(visitorScene(site,clock), group.indexOf(person) ? 1 : -1, px, py - 31 / pitch, false);
       } });
     }
+    if (!classic) {
+      shoreFlock(c, clock, true);
+      flights(c, clock, ambient.night, true);
+    }
     hosts.sort((a,b) => a.depth - b.depth);
     let nextHost = 0;
     function paintHosts(until: number) {
@@ -2743,6 +2748,7 @@ export function cityMap(
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
     if (!classic) {
+      shoreFlock(c, clock, false);
       flights(c,clock,ambient.night);
       flurries(c,clock,lowFx);
     }
