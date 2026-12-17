@@ -501,6 +501,14 @@ describe('Office business workspaces', () => {
       draft.departments[0].enabled = true;
       const saved = await (await request('/private', a.token, draft)).json();
       const item = '/private/' + saved.id;
+      const search = item + '/island-sources';
+      expect((await request(search, undefined, { query: '' })).status).toBe(401);
+      expect((await request(search, b.token, { query: 'hello' })).status).toBe(404);
+      expect((await request(search, a.token, { query: 10 })).status).toBe(400);
+      expect((await request(search, a.token, { query: 'x'.repeat(201) })).status).toBe(400);
+      expect(await (await request(search, a.token, { query: '' })).json()).toMatchObject({
+        paperclip: { state: 'off' }, openviking: { state: 'off' },
+      });
       expect((await request(item)).status).toBe(401);
       expect((await request(item, b.token)).status).toBe(404);
       expect((await request(item, b.token, saved, 'PUT')).status).toBe(404);

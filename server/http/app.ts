@@ -1,3 +1,4 @@
+import { islandSources } from '../island-sources';
 import { BusinessAccounts } from '../model/business-accounts';
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
 import { companyId, companyLimit, parseCompany } from '../../shared/companies';
@@ -394,7 +395,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       const action = path.slice(prefix.length);
       const scoped = action === '/private' || action.startsWith('/private/');
       const suffix = scoped ? action.slice('/private'.length) : action;
-      const id = suffix === '' ? undefined : suffix.slice(1);
+      const sourceMatch = /^\/([^/]+)\/island-sources$/.exec(suffix);
+      const id = sourceMatch?.[1] ?? (suffix === '' ? undefined : suffix.slice(1));
       const auth = req.headers.authorization;
       const store = scoped ? businesses?.resolve(auth) : deps.companies;
       if (!businesses) {
@@ -419,6 +421,16 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       } else if (id !== undefined && !companyId.test(id)) {
         req.resume();
         sendJson(res, 404, { code: 'missing' });
+      } else if (sourceMatch && id) {
+        if (method !== 'POST') methodNotAllowed(res, 'POST');
+        else readJson(req, 4096).then(async input => {
+          const query = (input as { query?: unknown } | null)?.query;
+          if (typeof query !== 'string' || query.length > 200) return sendJson(res, 400, { code: 'invalid' });
+          if (!await store.get(id)) return sendJson(res, 404, { code: 'missing' });
+          const result = await islandSources(id, query);
+          if (scoped && businesses.resolve(auth) !== store) return sendJson(res, 401, { code: 'sign_in' });
+          sendJson(res, 200, result);
+        }).catch(e => fail(res, e));
       } else if (isRead) {
         if (!id) store.list().then(rows => sendJson(res, 200, rows)).catch(e => fail(res, e));
         else store.get(id).then(row => sendJson(res, row ? 200 : 404, row ?? { code: 'missing' })).catch(e => fail(res, e));
