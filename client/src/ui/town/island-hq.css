@@ -1,13 +1,3 @@
-.island-controls:not([hidden]) {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px;
-  background: #211a34;
-  border-top: 2px solid #ec81ac;
-}
-.island-controls button:focus-visible { outline: 2px solid #ffda84; }
 .island-hq {
   color-scheme: dark;
   box-sizing: border-box;
@@ -100,4 +90,52 @@
   padding: .5rem;
   justify-content: space-between;
   animation: island-in .2s ease-out;
+}
+
+.island-room {
+  position: absolute;
+  inset-inline: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.town .island-room button {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 1px #20152a99);
+}
+.island-room img { height: 48px; image-rendering: pixelated; }
+.island-room svg { width: 32px; height: 32px; }
+.island-room span {
+  position: absolute;
+  top: 95%;
+  white-space: nowrap;
+  max-width: 86px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 11px/1.3 system-ui, sans-serif;
+  color: #fff3dc;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #231933;
+}
+.island-room [data-island-seat=assistant] span { color: #ffda84; }
+.island-room [data-island-object] span { visibility: hidden; }
+.island-room button:is(:hover,:focus-visible) { z-index: 1; outline: 2px solid #ffda84; }
+.island-room button:is(:hover,:focus-visible) span { visibility: visible; max-width: 180px; }
+.town .island-guide:popover-open {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  background: #211a34;
+  color: #fff3e2;
+  border: 2px solid #ec81ac;
+  border-radius: 8px;
 }

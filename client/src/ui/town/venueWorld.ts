@@ -1,4 +1,4 @@
-import { tr } from '../../../../shared/i18n';
+import { islandRoom } from './island-room';
 import {localProfile} from './localVisits';
 import {exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
@@ -19,11 +19,14 @@ export function venueWorld(
   rooms: Rooms,
   enteringVenue: (id: string) => boolean,
 ) {
+  let island: ReturnType<typeof islandRoom> | undefined;
   let active: ReturnType<typeof createWorld> | undefined;
   let timer = 0, layoutRevision = 0;
   function hide() {
     window.clearInterval(timer);
     for (const off of unsubscribe.splice(0)) off();
+    island?.destroy();
+    island = undefined;
     active?.destroy();
     active = undefined;
     canvas.hidden = true;
@@ -43,10 +46,9 @@ export function venueWorld(
     // permission requests or task assignments are created in the live store.
     const hostIndex=Object.keys(exhibits).indexOf(place);
     const names = ['Mika','Sol','Nora','Rin','Luna','Mae','Lea','Yara','Noa','Aya','Ari','Tess','Zoe','Liv','Eva','Eli','Ivy'];
-    const hosts = hostIndex < 0 ? [] : [0,1,2].map(i => {
+    const hosts = hostIndex < 0 || place === 'island' ? [] : [0,1,2].map(i => {
       const name = names[(hostIndex*3+i*5)%names.length];
       const actor=localProfile(name,400+hostIndex*4+i);
-      if (place === 'island' && i === 0) actor.name = tr('Assistente');
       actor.id='venue-host/'+place+'/'+i;
       actor.roomId='venue/'+place;
       if(place==='cabaret'||place==='redstreet'){
@@ -58,6 +60,7 @@ export function venueWorld(
     canvas.dataset.hosts=String(hosts.length);
     let previous = '';
     function refresh() {
+      island?.refresh();
       const snap = ctx.store.snapshot;
       const here = guests();
       const key = JSON.stringify([snap?.rev, here.map(a => [session(a), a.roomId]), layoutRevision]);
@@ -80,6 +83,7 @@ export function venueWorld(
     active = createWorld(canvas, source, { venue: true, site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.visit.setVisitor(visitor);
+    if (place === 'island') island = islandRoom(ctx, canvas, active.visit);
     const keyboard = venueKeys(canvas, active.visit);
     canvas.focus({ preventScroll: true });
     active.onSelect((hit) => {
@@ -87,10 +91,6 @@ export function venueWorld(
       if (hit?.type === 'agent') {
         const guest = guests().find(a => a.id === hit.id);
         if (!guest) {
-          if (place === 'island' && hit.id === hosts[0]?.id) {
-            canvas.dispatchEvent(new CustomEvent('island-assistant', { bubbles: true }));
-            return;
-          }
           if(hosts.some(h=>h.id===hit.id))active?.focusAgent(hit.id,{follow:true});
           return;
         }
@@ -112,7 +112,7 @@ export function venueWorld(
     unsubscribe.push(() => document.removeEventListener('visibilitychange', visibility));
     visibility();
   }
-  return { hide, show, selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
+  return { hide, show, preferAssistant: (token: string) => island?.prefer(token), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
 }
 
 // Bind to the focused room only. An open editor, a hidden tab or a new venue

@@ -1,0 +1,94 @@
+import { tr } from '../../../../shared/i18n';
+import { appearanceFromSeed, characterSprite } from '../../art';
+import type { VisitWorld } from '../../world';
+import type { UiContext } from '../context';
+import { h } from '../dom';
+import { hudIcon } from '../icons';
+import { bindAgentButton } from './agentButton';
+import { session } from './desks';
+import { islandWorkers } from './island-hq';
+
+const objects = {
+  ledger: ['.kkkkkkkkk.', 'kvkwwwwwwok', 'kvkwooooowk', 'kvkwwwwwwwk', 'kvkwoooowwk', 'kvkwwwwwwwk', 'kvkwooooowk', 'kvkwwwwwwwk', 'kkkwwwwwrrk', '.kkkkkkkrk.'],
+  board: ['.....kk.....','....kook....','kkkkkkkkkkkk','kaaaaaaaaaak','kowwwowwwook','kowbbowrrook','kowwwowwwook','kooooowwwook','kkkkkkkkkkkk','..ko....ok..','..kk....kk..'],
+  guide: ['....kkk....','....kok....','kkkkkkkkk..','kttttttttk.','kkkkkkkkk..','....kok....','..kkkkkkkkk','.kaaaaaaaak','..kkkkkkkkk','....kok....','....kkk....'],
+};
+
+// These are shortcuts in the private venue, never new sessions or assignments.
+export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: VisitWorld) {
+  const layer = h('div', { class: 'island-room' });
+  canvas.after(layer);
+  const props = (['ledger', 'board', 'guide'] as const).map((id, i) => {
+    const title = [tr('Livro da empresa'), tr('Quadro de delegação'), tr('Guia da ilha')][i];
+    const b = h('button', { type: 'button', title, attrs: { 'aria-label': title, 'data-island-object': id } });
+    b.innerHTML = hudIcon(objects[id]);
+    b.append(h('span', { text: title }));
+    b.onclick = () => canvas.dispatchEvent(new CustomEvent('island-object', { detail: id, bubbles: true }));
+    layer.append(b);
+    return b;
+  });
+  let preferred = '';
+  let signature = '';
+  let people: HTMLButtonElement[] = [];
+  function refresh() {
+    const workers = islandWorkers(ctx);
+    if (!workers.some(a => session(a) === preferred)) preferred = '';
+    const rank = (a: typeof workers[number]) => {
+      if (session(a) === preferred) return 0;
+      const label = a.name + ' ' + a.role;
+      return /\b(assistant|assistente)\b/i.test(label) ? 1 : /\bceo\b/i.test(label) ? 2 : 3;
+    };
+    workers.sort((a,b) => rank(a) - rank(b) || a.id.localeCompare(b.id, undefined, { numeric: true }));
+    const seats = workers.slice(0, 3);
+    const key = JSON.stringify(seats.map(a => [session(a), a.name, a.role, a.seed, a.parts, a.look]));
+    if (signature === key) return;
+    signature = key;
+    const focused = people.find(b => b === document.activeElement)?.dataset.agentId;
+    for (const b of people) b.remove();
+    people = seats.map((a, i) => {
+      const token = session(a);
+      const label = i ? a.role : tr('Assistente');
+      const title = [label, a.name, a.account].filter(Boolean).join(' · ');
+      const b = h('button', { type: 'button', title, attrs: {
+        'aria-label': title, 'data-island-seat': i ? 'lead' : 'assistant', 'data-agent-id': a.id,
+      } });
+      const sprite = characterSprite({
+        appearance: appearanceFromSeed(a.seed, { look: a.look, parts: a.parts }),
+        pose: i ? 'read' : 'raise_hand', dir: 'down', held: i ? 'papers' : 'none', frame: 0,
+      });
+      const image = h('img', { attrs: { alt: '', src: sprite.canvas.toDataURL(), draggable: 'false' } });
+      b.append(image, h('span', { text: a.name }));
+      bindAgentButton(b, () => token, expected => {
+        const live = islandWorkers(ctx).find(worker => session(worker) === expected);
+        if (live && layer.isConnected) ctx.select({ type: 'agent', id: live.id }, { focus: true });
+      });
+      layer.append(b);
+      if (a.id === focused) b.focus({ preventScroll: true });
+      return b;
+    });
+  }
+  let frame = 0;
+  function paint() {
+    frame = requestAnimationFrame(paint);
+    const home = world.roomScreen?.('venue/island');
+    const wing = world.roomScreen?.('venue/island/public-wing');
+    if (!home || !wing) return;
+    layer.style.top = canvas.offsetTop + 'px';
+    layer.style.height = canvas.clientHeight + 'px';
+    function position(b: HTMLButtonElement, room: NonNullable<typeof home>, x: number, y: number) {
+      b.style.left = Math.round(room.x + room.w * x) + 'px';
+      b.style.top = Math.round(room.y + room.h * y) + 'px';
+    }
+    position(props[0], home, .19, .45);
+    position(props[1], home, .81, .45);
+    position(props[2], wing, .5, .28);
+    people.forEach((b, i) => position(b, i ? wing : home, [.5,.23,.77][i], .74));
+  }
+  refresh();
+  paint();
+  return {
+    refresh,
+    prefer(token: string) { preferred = token; refresh(); },
+    destroy() { cancelAnimationFrame(frame); layer.remove(); },
+  };
+}

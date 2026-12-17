@@ -42,6 +42,8 @@ export interface VisitWorld {
   exit(done: () => void): boolean;
   /** Posição do visitante na tela (px CSS), para a dica "Sair (E)"; null fora da tela ou sem visitante. */
   visitorScreen(): { x: number; y: number } | null;
+  /** Room bounds in CSS pixels relative to the venue canvas. */
+  roomScreen?(id: string): { x: number; y: number; w: number; h: number } | null;
   /** O quadro da parede da recepção na tela (px CSS): o lugar do quadro de carimbos da portaria; null fora da tela. */
   boardScreen(): { x: number; y: number; w: number; h: number } | null;
 }
@@ -689,6 +691,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         const p = camera.worldToScreen(h.x, h.y - 2);
         if (p.x < 0 || p.y < 0 || p.x > camera.viewW || p.y > camera.viewH) return null;
         return p;
+      },
+      roomScreen: id => {
+        const r = sim.rooms.get(id)?.layout.rect;
+        if (!r) return null;
+        const p = camera.worldToScreen(r.x * TILE, r.y * TILE);
+        return { ...p, w: r.w * TILE * camera.zoom, h: r.h * TILE * camera.zoom };
       },
       boardScreen: () => {
         const r = visitMode ? renderer.paintingRect(RECEPTION_ID) : null;

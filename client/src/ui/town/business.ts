@@ -595,6 +595,7 @@ export function business(
     back,
     rooms,
     native: office.show,
+    preferAssistant: office.preferAssistant,
     selectedVisitor: office.selected,
     present() {
       const guests = visitors();

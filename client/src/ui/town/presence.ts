@@ -52,6 +52,7 @@ export function roomRoster(
     panel.hidden = !on;
     toggle.setAttribute('aria-expanded', String(on));
     if (on) close.focus();
+    else if (toggle.closest('[popover]')) dialog.querySelector<HTMLButtonElement>('[data-island-object=guide]')?.focus({ preventScroll: true });
     else toggle.focus({ preventScroll: true });
   }
   toggle.onclick = () => expand(!!panel.hidden);

@@ -1,4 +1,4 @@
-import { islandHQ, islandWorkers } from './island-hq';
+import { islandHQ } from './island-hq';
 import { activityPlan, activityTiles, type Footprint } from './walkways';
 import { roomWalker } from './walker';
 import { services } from './serviceDesks';
@@ -556,25 +556,32 @@ function openHarbor(ctx: UiContext) {
     if (guest?.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
     inspectAgent(id);
   });
-  // The host is a room shortcut. Only an explicitly chosen local seat can open a conversation.
-  let assistantSession = '';
   function openHQ(section: 'assistant' | 'departments') {
-    assistantSession = '';
     islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!])),
-      section, token => { assistantSession = token; });
-  }
-  function visitAssistant() {
-    if (venue !== 'island' || !dialog.classList.contains('native-view')) return;
-    const seat = islandWorkers(ctx).find(a => visitorSession(a) === assistantSession);
-    if (seat) inspectAgent(seat.id);
-    else openHQ('assistant');
+      section, token => { if (venue === 'island') work.preferAssistant(token); });
   }
   const island = button(header, tr('Sede da ilha'), () => openHQ('assistant'));
-  const controls = group(dialog, 'div');
-  controls.className = 'island-controls';
-  button(controls, tr('Assistente'), visitAssistant);
-  button(controls, tr('Departamentos'), () => openHQ('departments'));
-  dialog.addEventListener('island-assistant', visitAssistant);
+  const rosterToggle = header.querySelector<HTMLButtonElement>('[data-roster]')!;
+  const guide = group(dialog);
+  guide.className = 'island-guide';
+  guide.popover = 'auto';
+  rosterToggle.addEventListener('click', () => guide.hidePopover());
+  guide.onkeydown = e => { if (e.key === 'Escape') e.stopPropagation(); };
+  for (const action of [explore, serviceDesk]) {
+    const shortcut = button(guide, '', () => {
+      guide.hidePopover();
+      action.click();
+    });
+    guide.addEventListener('beforetoggle', () => { shortcut.textContent = action.textContent; });
+  }
+  dialog.addEventListener('island-object', e => {
+    if (venue !== 'island' || !dialog.classList.contains('native-view')) return;
+    switch ((e as CustomEvent<string>).detail) {
+      case 'ledger': openHQ('assistant'); break;
+      case 'board': openHQ('departments'); break;
+      case 'guide': guide.showPopover(); guide.querySelector('button')?.focus(); break;
+    }
+  });
   const mission = button(header, tr('Central de operações'), () => {
     const places = new Map(buttons.map((b) => [b.dataset.place!, b.textContent!]));
     missionControl(
@@ -602,9 +609,9 @@ function openHarbor(ctx: UiContext) {
       passage.dataset.tunnel = venue === 'cave' ? 'dungeon' : 'cave';
       passage.textContent = tr('Túnel') + ' → ' + (venue === 'cave' ? tr('Masmorra') : tr('Caverna de cristal'));
     } else delete passage.dataset.tunnel;
-    controls.hidden = view !== 'native' || venue !== 'island';
-    assistantSession = '';
-    island.hidden = view === 'map' || (venue !== 'island' && venue !== 'hall');
+    const inIsland = view === 'native' && venue === 'island';
+    guide.hidePopover();
+    island.hidden = view === 'map' || venue !== 'hall';
     mission.hidden = venue !== 'hall' || view === 'map';
     insight.removeAttribute('aria-live');
     battle.hide();
@@ -612,10 +619,12 @@ function openHarbor(ctx: UiContext) {
     destinations.hidden = street.hidden = projects.hidden = view !== 'map';
     clearTimeout(timer);
     work.hide();
+    if (inIsland) guide.append(rosterToggle);
+    else if (rosterToggle.parentNode === guide) header.insertBefore(rosterToggle, island);
     roster.show(view === 'activity' || view === 'native');
     insight.hidden = true;
     insight.style.visibility = '';
-    explore.hidden = venue === 'fair' || (view !== 'native' && view !== 'office');
+    explore.hidden = inIsland || venue === 'fair' || (view !== 'native' && view !== 'office');
     dialog.classList.toggle('overview', view === 'map');
     dialog.classList.toggle('native-view', view === 'native');
     map.hidden = instruction.hidden = view !== 'map';
@@ -627,8 +636,8 @@ function openHarbor(ctx: UiContext) {
     desks.hidden = !hasWorkrooms(venue) || (view !== 'native' && view !== 'activity');
     lift.hidden = desks.hidden;
     const service = services[venue];
-    serviceDesk.hidden = !service || service.host === venue || (view !== 'activity' && view !== 'native');
-    if (!serviceDesk.hidden) {
+    serviceDesk.hidden = inIsland || !service || service.host === venue || (view !== 'activity' && view !== 'native');
+    if (service && (inIsland || !serviceDesk.hidden)) {
       serviceDesk.dataset.service = venue;
       serviceDesk.textContent = service.label() + ' → ' + buttons.find(b => b.dataset.place === service.host)?.textContent;
     } else delete serviceDesk.dataset.service;
