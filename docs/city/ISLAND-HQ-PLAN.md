@@ -132,3 +132,22 @@ Use Office's own panels and Qubit's existing workers. A file reader accepts an e
 | 2026-12-17 | Keep one city and one execution system. Use native Office panels and optional data exchange. No installation of the 13 projects. | A capability needs a new, explicitly approved dependency. |
 | 2026-12-17 | Begin with owner-directed handoffs. Move delegation to the worker after company permissions, correlation and replay protection are proven. | B01–B09 have live evidence. |
 | YYYY-MM-DD | Your change here | What would change your mind? |
+
+## Room-first revision · 17 December
+
+This revision supersedes toolbar entry instructions. Keep people on the left, the room in the centre and decisions on the right. Clicking a person opens the existing Agent panel with their actual terminal, provider, model and approvals. Clicking a room object opens its work in an Office panel. Never display a visitor as a connected worker.
+
+### Build order and acceptance checks
+
+- [ ] Replace the venue action strip with room controls. Preserve Back, keyboard access and camera position. The Island assistant opens their conversation. The ledger opens company setup and the inbox.
+- [ ] Group active work by building and department on the right. Select a request to return to its agent with evidence, cost, deadline and the original approval controls. Dismissal never approves.
+- [ ] Use StarNet's push-to-talk pattern. Preview the transcript before sending. Keep one voice per seat, offer local playback and optional server-side Gradium, stop on interruption and never read private approvals aloud automatically.
+- [ ] Factory manages one project. Register its root locally, then bind buildings to approved subfolders. Example for a channel project — Studio drafts scripts, Theatre reviews cuts, City Hall schedules, Island approves publication. Show the resolved scope before dispatch. Reject parent traversal, escaping symlinks and cross-company access. Coordinate shared edits with one writer per file and separate worktrees. Unlinking retains files.
+- [ ] Combine OneManCompany meetings, Autonomous Company checkpoints and Paperclip budgets. A lead splits the approved brief into tasks with owners, caps and review criteria. Failed work returns to its author. Resume from the last accepted checkpoint without duplicating external actions.
+- [ ] Use AgruAI's timeline pattern for the inbox. Show SleepyToken quota warnings separately from actual spend. Link Clipy moments locally. Require fresh owner confirmation for purchases, publication and identity checks. Keep payment and ID details out of conversations.
+- [ ] Give the library Obsidian Skills exports and OpenViking retrieval with citations. Use the Obsidian Releases registry for compatibility checks, OpenCognit for decision history, OpenMAIC for reviewed lessons and Vibe-Trading for simulation comparisons only.
+- [ ] Use the supplied Infinite Radio references for an original 2:1 cutaway. Project floors, doors, walls, furniture and hit targets from the same world coordinates. Start with Island terraces, warm window pools, shaded arcades, planted paths and an accessible meeting room. Door selection expands the connected floor and Back restores the camera. Test occlusion, busy doorways, night lighting and reduced motion before extending to each district.
+
+### Commercial experiment
+
+Keep self-hosted local work free. Test paid hosted uptime, backups and team access first. Offer optional department templates and metered voice separately with visible limits. Measure the first reviewed deliverable and repeat use before adding subscriptions. Review third-party redistribution and commercial voice rights before launch.
