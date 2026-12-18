@@ -4,6 +4,14 @@
 
 The handbook dated 18 December 2026 supersedes earlier product direction. Keep the downloaded original unchanged. This ledger records evidence against its IDs. An item without a passing result remains open. No owner acceptance, production promotion or commercial license clearance is inferred.
 
+## Follow-up on D, F, G and H
+
+- **D and H**. The map and Office share a speech painter. Embedded scenes pass their lines and head coordinates to the Office overlay, which draws them after camera scaling. This also covers café, lounge, stage and pool dialogue. Labels, signs and transit timetables remain separate. The browser check samples the map, prison, café and beach. The layout tests cover all 49 site definitions. Browser walkthroughs still exclude the three age-restricted destinations.
+- **D06–D08**. Local characters in active, reviewable and returned shared jobs receive deterministic room IDs with three places per room. A shared revision supersedes its source room. Accepted work releases the allocation. A remote session does not get a local avatar from the projection. Desks, meeting tables, gold and chart displays, whiteboards, printers, reception and bookcases route to existing panels. Task room objects can focus the matching record. This does not establish physical presence for remote workers.
+- **F and G**. Tasks offers a reviewed exercise on a returned shared task. The isolated Strata run created a lesson and a practical response with distinct specialist IDs, output hashes and separate review receipts. Both passed. They used the same local model. The exercise leaves the source decision unchanged. There was no external classroom or independent production worker test.
+- **G and H**. Automatic work supports a time zone, optional quiet hours and a daily run limit, with admission checked again in the server write queue. The default is four runs per office per local calendar day. Pre-existing schedules without a zone use UTC. A pending review or unresolved return blocks repetition. This counts jobs, not inference tokens or billing charges.
+- **Evidence**. The Office type check, build and 231 focused tests passed. The browser exercised 46 public floors, map and venue speech, hiring, the task room event, and demo isolation. The traffic check cleared three roundabouts in both directions, five bus routes and seven road and rail paths. The performance sweep covered 13,580 animation frames and 26 exchanges. Eight sound cues passed offline audio checks. No release verdict follows from these checks. Full provider failure recovery, independent implementation reviews, localization, visual approval, production-scale benchmarks, security and packaging checks, overnight reconciliation and commercial launch requirements remain open.
+
 ## City interaction and integration audit, 18 December 2026
 
 This is a local implementation review against handbook sections 7, 8 and 10. The upstream revisions in the integration records have not been independently re-audited. A native feature, imported document or matching label alone cannot establish upstream parity.
@@ -24,10 +32,10 @@ This is a local implementation review against handbook sections 7, 8 and 10. The
 | R07 Obsidian Releases | Read-only check of user-supplied manifest, plugin list, removal list and declared minimum version | Independently verified registry snapshots, release compatibility and actual app check |
 | R08 OpenViking | Search visible accepted work by receipt, author, text and hash. Reuse an excerpt with its job reference | No OpenViking index, semantic retrieval or cross-tenant service test |
 | R09 OpenCognit | Local repository inspection and an AGENTS.md decision summary in QA evidence | Concurrent isolated edits with enforced overlapping-file conflict resolution |
-| R10 SleepyToken | Reported tokens, persisted goal steps, stop and resume | Live quota pause and exactly-once resume under provider limits |
+| R10 SleepyToken | Daily job limits, quiet hours, reported tokens, persisted goal steps, stop and resume | Live quota pause and exactly-once resume under provider limits |
 | R11 Clipy | Local .arec timestamp summary can be attached to a review without sharing raw media | Consented recording, media playback and worker-accessible time-coded rejection evidence |
 | R12 Vibe-Trading | Paper research in demo. No live orders | Reproducible, reviewed historical scenarios with fixed inputs, baseline and costs |
-| R13 OpenMAIC | Scenario feedback and source-based lesson drafts | Rejected-task remediation with an independent evaluator and retained outcome |
+| R13 OpenMAIC | Reviewed lesson and practical response linked to a shared rejection, with retained files and checks | Independent evaluator beyond the same local model and external classroom evidence |
 
 The browser check in scripts/check-city-awareness.mjs uses local fixtures for job state and registry metadata. It tests decision branches, resume, follow, private-source reuse, incompatible and removed entries, QA attachments and a cross-room revision without posting a job. The separate visitor console test used an actual local Strata response on the isolated preview. Neither test establishes external integration acceptance.
 
