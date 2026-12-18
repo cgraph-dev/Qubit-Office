@@ -484,11 +484,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     queue.bind(null);
     body.replaceChildren();
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest?[['runtime','Qubit'],['mansion','Nora']]:[])]){
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Nora']]:[])]){
       const b=btn(name,()=>{tab=id;council=false;render();});
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
-    if(tab==='mansion'&&!team.guest)mansion(body,workspaceId,rooms,place,council);
+    if(tab==='mansion'&&!team.guest&&!ctx.store.mock)mansion(body,workspaceId,rooms,place,council);
     if(tab==='runtime')void showRuntime(body,workspaceId,(id,draft)=>{
       const worker=current().find(a=>a.id===id&&a.provider==='qubit'&&!a.qubitSession);
       if(!worker){notice.textContent=tr('Indisponível agora');return;}
@@ -534,7 +534,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     select, assigned,
     placement(a:AgentInfo){return assigned.get(actorKey(a))?.office;},
     agents(id:string){return current().filter(a=>assigned.get(actorKey(a))?.office===id);},
-    assistant(meeting=false){council=meeting;tab='mansion';toggle(true);},
+    assistant(meeting=false){council=meeting;tab=team.guest||ctx.store.mock?'people':'mansion';toggle(true);},
     people(){tab='people';toggle(true);},
     profile(m:Member){
       const actor=portraits.get(m.id);

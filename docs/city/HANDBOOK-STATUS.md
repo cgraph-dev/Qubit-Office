@@ -52,3 +52,30 @@ The profile inventory comes from Qubit-AIO 809d2a42b. A private default-profile 
 - The local CLI reported 10 seats, 264 enabled skills, 7/17 MCP servers invocable by policy, 2 plugin tools and no external plugin runtime. Autowork was enabled, dispatch off. A later sample had 464 unassigned tasks and one unresolved receipt. No backlog dispatch or ledger write occurred in this check.
 - Type checks, production build, translation check and 62 focused Office tests passed. The English runtime panel still needs translation. Qubit-AIO passed 207 focused checks.
 - scripts/check-city-runtime.mjs opened a real seat on 4747, checked the unsent draft and read the matching queue. scripts/check-city-background.mjs ran against isolated 4748 with the browser closed. Two proposals, a synthesis and a review persisted with separate local Strata calls and zero reported cost. This exercised the isolated path. Native production dispatch, effective per-seat grants, tool execution, automatic staffing and the remaining handbook gates are open.
+
+## Phase A–C pilot and W1–W3 recheck · 18 December 2026
+
+Use the local City sidebar. **Buildings → venue → Work desks** opens the room notebook and session picker. **Nora** opens the Mansion's private development profile. The Mansion's ledger opens the same conversation and its meeting object selects council mode. **Qubit** still addresses the connected profile. These are separate authorities. The pilot never imports or executes the default backlog.
+
+| Work | Observed behavior | Boundary |
+| --- | --- | --- |
+| W1 | check-city-workbooks.cjs used the visible building list. Hotel, station, court, City Hall, port and Mansion survived two passes. An unavailable session kept its reservation and had no launch action. | Desk reservations use the original local workroom store. |
+| W2 | The same check restored unsent text and three independent notes per room. Draft message copied the selected report without a write. check-city-runtime.mjs opened a real Qubit seat queue. | Drafting is separate from task approval. |
+| W3 | check-city-companies.cjs passed account isolation, two businesses, workspace overlap, conflict, stale save, mobile, backup and restart. check-mansion-notes.mjs copied one notebook after preview, displayed the changed field before restore, reloaded and preserved the local original. | The former account dialog stays out of normal City navigation. The legacy account adapter was exercised by the test harness. The Mansion uses a local owner capability. Its exported notebook backup does not restore authority. |
+| A02, A06 | Migrated a disposable copy of the pre-change office.db. SQLite quick_check returned ok. All 3,251 tasks, 10 seats and 19 receipts remained. Browser reconnect and the local Strata runs below used isolated data. | Production repo identification, external license verification and owner visual approval remain open. |
+| B01–B05 | Dedicated workspace home, separate owner proof, native Office tables and private v1 city-project route. SQLite atomically creates the task, trail and approval event. Revision, request fingerprint, unique event sequence, project correlation and replay cursor persist across requests. | This is a private local transport. Legacy company and Paperclip identifiers have no automatic mapping. |
+| B06–B10 | The profile uses native hire, claim, consent, budget, runner, ledger, receipts and supervisor review. Tests cover wrong workspace, duplicate approval, stale plan, revoked proof, traversal, symlinks, pause, stop, rejection and replay. | The sandbox's one-cent per-seat ledger adjustment is an admission allowance. The route has a fixed todo toolset. Pausing takes effect between turns. Cancelling discards late results. The owner must inspect interrupted work. No unattended retry after unknown spend. |
+| C01–C05 | The private Nora thread, explicit chat, letter and council modes, bounded meeting, owner comments and expiring plan approvals use actual seats. A greeting produced no task. The council stopped for approval. | Research, recurring operations and generalized intent routing remain outside this assistant. |
+| C06–C10 | A fixed editor, analyst and supervisor are provisioned in the dedicated profile. A letter proceeds through writing, native independent review and owner release. The generated file is versioned. The UI offers a download and a record export. | General hiring interviews, arbitrary task graphs, parallel dispatch and external publication are open. |
+
+### Live evidence
+
+The automated pilot supplied the test request and approvals. No email was sent. The City page closed during execution. After reopening, the first draft was rejected, a revision changed noon to 2 pm, the supervisor accepted it and the test owner released the letter. The private evidence copy is under the dated user-state audit folder as letter.md.
+
+| Check | Project or run | Evidence |
+| --- | --- | --- |
+| check-mansion.mjs | 1b93b420ef01499a88d1bd33b30985ed | run_8477f4b7693e4e83, run_fb4388bdbb1941e3, run_dd284932b4c541f6, run_ac23fd1477da470e. All four recorded zero cost. |
+| check-mansion-council.mjs | ab4560d973894f02b00936e23127d762 | Chat run_233a3b8caae849e7. Council run_2b651ce76712456a, run_297cb8afb2214908, run_71b4cee5709d41fb, run_71ff49b89dba45b2. Four distinct sessions. No task activation. |
+| Earlier failure | 8869f81ee99d4613bfb913527309f1c1 | The second review timed out after 165 seconds. Its isolated receipt remains unresolved. Subsequent runs used reasoning disabled and a 300-second timeout. |
+
+Qubit-AIO revisions 2e06698c3 and 0911127c3. Office base 83c8674. Focused tests passed in both repositories (49 Python, 54 Office), along with TypeScript, production build and translation catalog checks. New Mansion text is English. No full release gate claimed.

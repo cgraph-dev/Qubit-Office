@@ -22,7 +22,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
   const key='office.city.proof.'+workspace;
   const proof=localStorage.getItem(key)??crypto.randomUUID();
   localStorage.setItem(key,proof);
-  const title=h('strong',{text:'Nora · Mansion'});
+  const title=h('strong',{text:'Nora · Mansion · local profile'});
   const notice=h('small',{role:'status',text:'Connecting to Qubit…'});
   const main=h('div',{class:'mansion-flow'});
   const input=h('textarea',{attrs:{rows:4,maxlength:4000,placeholder:'Message Nora or describe a letter'}});
@@ -37,6 +37,12 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
   const draft='office.city.mansion.draft.'+workspace;
   input.value=sessionStorage.getItem(draft)??'';
   input.oninput=()=>sessionStorage.setItem(draft,input.value);
+  const modeKey=draft+'.mode';
+  if(!meeting&&['chat','plan','council'].includes(sessionStorage.getItem(modeKey)??''))
+    mode.value=sessionStorage.getItem(modeKey)!;
+  mode.onchange=()=>sessionStorage.setItem(modeKey,mode.value);
+  const scope=line('Dedicated Qubit seats · no production dispatch');
+  panel.insertBefore(scope,notice);
   let current:State|undefined;
   let busy=false;
   let timer=0;
@@ -79,10 +85,14 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
       log.append(card);
     }
     main.replaceChildren(log);
+    if(s.project)main.append(h('small',{text:'Project '+s.project.slice(0,8)}));
     log.scrollTop=log.scrollHeight;
     actions.replaceChildren();
     tabs.replaceChildren(button('Refresh',()=>void send('read')));
     input.hidden=mode.hidden=true;
+    if(s.unsettled&&!working){
+      main.append(line('Execution blocked. Check the receipt in this profile. A missing cost cannot be recorded as zero.'));
+    }
     if(s.stopped)actions.append(button('Reset stop',()=>void send('reset')));
     else if(working){
       actions.append(button(s.status==='paused'?'Resume':'Pause after turn',()=>void send(s.status==='paused'?'resume':'pause')),
@@ -96,6 +106,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
         line('Editor #'+s.plan.worker+' → Nora #'+s.plan.reviewer+' · two local turns · todo only · $0'),
         line('Approval expires '+new Date(s.expires*1000).toLocaleTimeString()));
       input.hidden=false;
+      main.append(line('Stops on a missing model, unresolved cost, rejected review or owner stop.'));
       actions.append(button('Approve this plan',()=>void send('approve',{grant:s.grant})),
         button('Edit goal',()=>{input.value=s.plan.goal;input.focus();}),
         button('Replace plan',()=>void send('plan',{},true)),button('Cancel',()=>void send('cancel')));
@@ -106,10 +117,11 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
       actions.append(button('Request revision',()=>void send('revise',{hash:s.hash},true)),
         button('Cancel',()=>void send('cancel')));
     }else{
-      mode.hidden=input.hidden=false;
-      actions.append(button('Send to Nora',()=>void send(mode.value,{},true)));
+      mode.hidden=input.hidden=!!s.unsettled;
+      if(!s.unsettled)actions.append(button('Send to Nora',()=>void send(mode.value,{},true)));
     }
-    if(s.artifact)main.append(button('Download '+(s.status==='accepted'?'letter':'draft'),()=>download('letter.md',s.artifact!)));
+    if(s.artifact)main.append(h('details',{},h('summary',{text:'Read letter'}),line(s.artifact)),
+      button('Download '+(s.status==='accepted'?'letter':'draft'),()=>download('letter.md',s.artifact!)));
     const evidence=h('details',{},h('summary',{text:'Work and receipts · revision '+s.revision}),
       ...s.work.map(w=>line('#'+w.id+' · '+w.status+' · '+(w.run_id||'—'))),
       ...s.events.map(e=>line(e.seq+' · '+e.kind+' · '+e.project.slice(0,8))),

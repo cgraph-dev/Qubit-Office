@@ -31,10 +31,10 @@ async function invoke(home:string,body:Payload):Promise<Payload>{
   const cli=join(homedir(),'.local/bin/qubit');
   const bin=dirname(resolve(dirname(cli),await readlink(cli).catch(()=>cli)));
   return new Promise((ok,fail)=>{
-    const child=execFile(join(bin,'python'),['-I','-m','voicebridge.office.city_project'],{
+    const child=execFile(join(bin,'python'),['-I','-m','voicebridge.office.city_gateway'],{
       cwd:home,env:{HOME:home,PATH:bin+':/usr/local/bin:/usr/bin:/bin',LANG:'C.UTF-8',
         QUBIT_HOME:join(home,'.qubit'),XDG_STATE_HOME:join(home,'.local/state')},
-      timeout:body.kind==='drain'?800000:15000,maxBuffer:8*1024*1024
+      timeout:body.kind==='drain'?1300000:15000,maxBuffer:8*1024*1024
     },(err,stdout)=>{
       if(err)return fail(Error('Qubit unavailable'));
       try{ok(JSON.parse(stdout));}catch{fail(Error('Invalid Qubit response'));}

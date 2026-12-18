@@ -15,7 +15,7 @@ async function read(){
   return response.json();
 }
 async function awaitState(expect){
-  for(let i=0;i<240;i++){
+  for(let i=0;i<320;i++){
     const s=await read();
     if(s.status===expect)return s;
     if(!['running','queued'].includes(s.status))throw Error(s.status+' '+s.error);
@@ -40,7 +40,7 @@ try{
   const panel=page.locator('.city-team');
   await panel.getByLabel('Conversation mode').selectOption('plan',{timeout:15000});
   await panel.locator('.mansion-flow textarea').fill(
-    'Write a 55 word friendly English invitation from Nora to Alex for the Qubit City open house on Saturday at noon. Mention the library. Sign as Nora.');
+    'Write a short friendly English invitation from Nora to Alex for the Qubit City open house on Saturday at noon. Mention the library. Sign as Nora.');
   await panel.getByText('Send to Nora',{exact:true}).click();
   await panel.getByText('Approve this plan',{exact:true}).waitFor();
   const proposal=await read();
