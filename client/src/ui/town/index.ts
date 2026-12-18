@@ -577,6 +577,9 @@ function openHarbor(ctx: UiContext) {
     });
     guide.addEventListener('beforetoggle', () => { shortcut.textContent = action.textContent; });
   }
+  dialog.addEventListener('district-meeting', () => {
+    if (venue && dialog.classList.contains('native-view')) openHQ('meeting');
+  });
   dialog.addEventListener('island-object', e => {
     if (venue !== 'island' || !dialog.classList.contains('native-view')) return;
     switch ((e as CustomEvent<string>).detail) {

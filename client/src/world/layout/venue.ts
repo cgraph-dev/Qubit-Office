@@ -86,6 +86,13 @@ const departments: Record<string, Exhibit> = {
   'bank:3': 'gold',
 };
 
+export function districtColors(place: string) {
+  const entry=exhibits[place as keyof typeof exhibits];
+  if (!entry) return;
+  const [,,accent,tile]=palettes[entry[0]];
+  return {accent,tile};
+}
+
 export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme) {
   const entry = exhibits[venue.place as keyof typeof exhibits];
   if (!entry) return base;

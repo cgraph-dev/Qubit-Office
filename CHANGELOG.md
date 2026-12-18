@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- As salas de reunião dos bairros usam as cores do local. Voltar retorna à mesma câmera e devolve o foco à porta.
 - Na sede da ilha, retome o objetivo da empresa, registre evidências por revisor e leve o resumo aprovado ao assistente e à memória. O painel da tarefa mostra apenas a execução vinculada ao recibo.
 - Ilha — Planos por etapa com revisão e limites, vínculos locais de projeto e gravação, leitura de fontes citadas, tarefas do Paperclip e alertas de cota. A sede pede confirmação para ações sensíveis reconhecidas.
 - Prepare convites de reunião e compare quatro propostas. Nos exercícios locais, baixe o teste de rascunhos e importe duas séries de preços para uma simulação sem ordens.

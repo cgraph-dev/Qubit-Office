@@ -1,6 +1,8 @@
+import { terrace } from './island-terrace';
+import { h } from '../dom';
 import { islandRoom } from './island-room';
 import {localProfile} from './localVisits';
-import {exhibits} from '../../world/layout/venue';
+import {districtColors,exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
 import { hasWorkrooms } from './venueLife';
 import { venueSnapshot } from './venueSnapshot';
@@ -19,12 +21,15 @@ export function venueWorld(
   rooms: Rooms,
   enteringVenue: (id: string) => boolean,
 ) {
+  let district: ReturnType<typeof districtMeeting>;
   let island: ReturnType<typeof islandRoom> | undefined;
   let active: ReturnType<typeof createWorld> | undefined;
   let timer = 0, layoutRevision = 0;
   function hide() {
     window.clearInterval(timer);
     for (const off of unsubscribe.splice(0)) off();
+    district?.destroy();
+    district=undefined;
     island?.destroy();
     island = undefined;
     active?.destroy();
@@ -80,10 +85,11 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, onVenueFrame: place === 'island' ? () => island?.paint() : undefined, site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
     active.visit.setVisitor(visitor);
     if (place === 'island') island = islandRoom(ctx, canvas, active.visit);
+    else district=districtMeeting(canvas,active.visit,place,label);
     const keyboard = venueKeys(canvas, active.visit);
     canvas.focus({ preventScroll: true });
     active.onSelect((hit) => {
@@ -113,6 +119,32 @@ export function venueWorld(
     visibility();
   }
   return { hide, show, preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
+}
+
+// Anchor the entrance to the main room without moving its camera or visitor.
+function districtMeeting(canvas:HTMLCanvasElement,world:VisitWorld,place:string,label:string) {
+  const colors=districtColors(place);
+  if(!colors) return;
+  const layer=h('div',{class:'island-room',hidden:true});
+  canvas.after(layer);
+  const {door,floor}=terrace(layer,()=>canvas.dispatchEvent(new CustomEvent('district-meeting',{bubbles:true})),{label,...colors});
+  door.dataset.district=place;
+  let previous='';
+  function paint() {
+    const room=world.roomScreen?.('venue/'+place);
+    if(!room) {layer.hidden=true;previous='';return;}
+    const x=Math.round(room.x+room.w*.5),y=Math.round(room.y+room.h*.18);
+    const top=canvas.offsetTop,height=canvas.clientHeight;
+    const frame=[x,y,top,height].join('/');
+    if(frame===previous) return;
+    previous=frame;
+    layer.hidden=false;
+    layer.style.top=floor.style.top=top+'px';
+    layer.style.height=floor.style.height=height+'px';
+    door.style.left=x+'px';
+    door.style.top=y+'px';
+  }
+  return {paint,destroy(){floor.remove();layer.remove();}};
 }
 
 // Bind to the focused room only. An open editor, a hidden tab or a new venue

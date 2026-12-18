@@ -2,10 +2,11 @@ import { tr } from '../../../../shared/i18n';
 import { h } from '../dom';
 
 // The terrace and its interactive objects share one 2:1 floor grid.
-export function terrace(layer:HTMLElement, enter:()=>void) {
-  const door=h('button',{type:'button',class:'island-door',text:'▥',title:tr('Sala de reunião'),
-    attrs:{'data-island-door':'terrace','aria-label':tr('Sala de reunião')}});
-  const floor=h('div',{class:'island-terrace',hidden:true,attrs:{'aria-label':tr('Sala de reunião')}});
+export function terrace(layer:HTMLElement, enter:()=>void, district?:{label:string;accent:string;tile:string}) {
+  const title=[district?.label,tr('Sala de reunião')].filter(Boolean).join(' · ');
+  const door=h('button',{type:'button',class:'island-door',text:'▥',title,
+    attrs:{'data-island-door':'terrace','aria-label':title}});
+  const floor=h('div',{class:'island-terrace',hidden:true,attrs:{'aria-label':title}});
   const canvas=h('canvas',{attrs:{width:960,height:540,'aria-hidden':true}});
   const g=canvas.getContext('2d')!;
   const point=(x:number,y:number,z=0)=>[480+(x-y)*42,90+(x+y)*21-z] as const;
@@ -29,11 +30,19 @@ export function terrace(layer:HTMLElement, enter:()=>void) {
       g.fillStyle=i%3?'#aefff72e':'#ffdf9844';
       g.fillRect(i*317%960,i*113%540,5+i%29,2);
     }
+    if(district) {
+      g.fillStyle=district.accent;
+      g.fillRect(0,0,960,56);
+      g.fillStyle='#fff';
+      g.font='bold 26px sans-serif';
+      g.textAlign='center';
+      g.fillText(district.label,480,37,880);
+    }
     box(.1,.1,-38,10,10,27,'#f1bc86','#235265','#163b50');
     box(0,0,-12,10,10,12,'#ffdea2','#a86862','#694961');
     for(let x=0;x<10;x++)for(let y=0;y<10;y++){
       const path=x===5||y===5;
-      box(x+.015,y+.015,0,.97,.97,1,path?'#fff1c3':(x+y)%2?'#e8ae80':'#f1bc8e','#bf7957','#814859');
+      box(x+.015,y+.015,0,.97,.97,1,path?'#fff1c3':(x+y)%2?(district?.tile??'#e8ae80'):(district?.accent??'#f1bc8e'),'#bf7957','#814859');
     }
     for(let i=0;i<5;i++){
       const x=i*2;
@@ -54,7 +63,7 @@ export function terrace(layer:HTMLElement, enter:()=>void) {
       }
     }
     for(const [x,y] of [[3,4],[3,6],[5,3],[6,3],[7,5],[5,7],[6,7]]){
-      box(x,y,0,.68,.68,22,'#76bca6','#337e77','#264b5b');
+      box(x,y,0,.68,.68,22,district?.tile??'#76bca6','#337e77','#264b5b');
     }
     box(4,4,0,2.7,2.7,34,'#c97e52','#784244','#593349');
     box(3.75,3.75,34,3.2,3.2,8,'#ffe5ab','#cf874d','#b3644e');
