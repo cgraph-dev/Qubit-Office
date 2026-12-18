@@ -52,3 +52,36 @@
 .mansion-flow article{margin-top:5px;padding:8px;background:#312848;border-left:2px solid #e981b2}
 .mansion-flow label{display:block;color:#ffdea4}
 .mansion-flow button:disabled{opacity:.55}
+.ui-root :is(.crew-left,.city-team) .crew-title{background:linear-gradient(90deg,#971c50,#b12959 37%,#59234d),#7f1945;border-bottom:3px solid #210f29;box-shadow:inset 0 2px #f17394,inset 0 -2px #591337;text-shadow:1px 2px #39112d;font:700 15px/1.35 var(--font-px);padding:7px 9px;min-height:40px}
+.ui-root :is(.crew-left,.city-team) .crew-title button{font:700 18px/1 var(--font-ui);width:29px;height:29px;padding:0;border:2px solid #26132e;background:#654070;box-shadow:inset 1px 2px #ae7dab,0 2px #290f28}
+.ui-root .crew-left{height:100%;box-sizing:border-box;padding:0 9px 16px}
+.ui-root .crew-left .crew-title{margin:0 -9px 10px}
+.crew-left input{border:2px solid #170d23;background:#20182f;color:#fff4db;font:15px var(--font-ui);padding:8px;width:100%;box-sizing:border-box;border-radius:4px;box-shadow:inset 0 0 0 1px #745181}
+.crew-section{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#ffe4a2;background:linear-gradient(90deg,#603856,#3c2a52);border:1px solid #80608d;border-radius:4px;padding:6px 9px;margin:12px 0 5px}
+.crew-section strong:last-child,.crew-mode{background:#21162e;color:#ffe4a2;padding:2px 6px;border-radius:3px;box-shadow:0 0 0 1px #825882;font:600 12px var(--font-ui)}
+.city-glyph{display:inline-flex;flex:0 0 22px;justify-content:center;align-items:center;pointer-events:none}
+.city-glyph svg{width:22px;height:20px;filter:drop-shadow(0 2px 0 #200f284a)}
+.crew-actions,.ui-root .city-team>.crew-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.crew-actions{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ui-root .city-team>.crew-tabs{background:#251830;border-bottom:2px solid #140f1d;padding:9px}
+.ui-root .city-team>.crew-tabs button,.ui-root .crew-left .crew-actions button,.ui-root .crew-left .crew-route button,.ui-root .crew-buildings button{display:flex;gap:6px;align-items:center;justify-content:flex-start;min-height:36px;border-radius:3px;box-shadow:0 2px #170e22,inset 0 2px #ffffff18,inset 0 -2px #1f102840}
+.ui-root .city-team>.crew-tabs button{font-size:13px;padding:6px 4px;gap:4px}
+.ui-root .crew-left .crew-route button,.ui-root .crew-buildings button{width:100%;margin:0 0 5px;text-align:left;background:#352644;border:1px solid #624775;padding-inline:9px}
+.crew-route small,.crew-buildings small{margin-left:auto;color:#ffdc91;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ui-root .crew-left .crew-person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 9px;padding:9px;background:#31243f;min-height:68px;margin-bottom:5px}
+.crew-left .crew-person>:first-child{grid-row:1/3;align-self:center}
+.crew-left .crew-person>span:nth-child(2){grid-column:2;grid-row:1/3;line-height:1.45}
+.crew-left .crew-person>small{grid-column:3;text-align:right;max-width:75px}
+.crew-left .crew-status{color:#ffdc94}.crew-left [data-state=working] .crew-status{color:#62ffc9}
+.ui-root :is(.crew-left,.city-team) :focus-visible{outline:2px solid #68f9d8;outline-offset:1px}
+.ui-root .city-team{background-color:#241b35;background-image:radial-gradient(#49335377 1px,transparent 1px);background-size:5px 5px}
+@media(max-height:660px){.ui-root .city-team>.crew-tabs button{min-height:28px;padding-block:2px}}
+.city-enable{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:28px}
+.ui-root .city-team .city-enable input{width:17px;height:17px;accent-color:#ffc86e}
+.ui-root .city-team>.crew-tabs:has(>button:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.ui-root .city-team>.crew-tabs:has(>button:nth-child(10)) button{flex-direction:column;gap:2px;padding:4px 1px}
+.ui-root .city-team>.crew-tabs button:nth-last-child(-n+2):nth-child(n+9){grid-column:span 2}
+.crew-destination{display:grid;grid-template-columns:minmax(0,1fr) 37px;gap:4px}
+.crew-district{padding:9px 3px 7px;color:#f5cc94;font:700 12px var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
+.ui-root .crew-buildings .crew-walk{justify-content:center;padding:0;background:#32253e}
+.ui-root .crew-buildings button[aria-current=true] small{color:#472637}

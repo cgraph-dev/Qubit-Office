@@ -1,3 +1,4 @@
+import {names as roomNames} from '../../world/layout/departments';
 import { terrace } from './island-terrace';
 import { h } from '../dom';
 import { ICONS } from '../icons';
@@ -86,6 +87,12 @@ export function venueWorld(
       refresh();
     };
     const dialog=canvas.closest('dialog');
+    const stage=dialog?.querySelector<HTMLCanvasElement>('.town-play canvas[data-wing="'+place+'"]')??undefined;
+    const focus=(event:Event)=>{
+      const id=(event as CustomEvent<string>).detail;
+      if(id)active?.focusRoom(id);else active?.overview();
+    };
+    dialog?.addEventListener('room-focus',focus);
     dialog?.addEventListener('team-hosts',onTeam);
     function refresh() {
       hosts=originalHosts.filter(a=>!assigned.has(a.id));
@@ -103,13 +110,24 @@ export function venueWorld(
       }
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
+      if(stage){
+        const title:Record<string,string>={fair:'Twilight midway',island:'Sunset lounge',hotel:'Sky suite',hall:'Council chamber',cinema:'Screening room',zoo:'Wildlife trail',beach:'Beach club',pool:'Pool deck',marina:'Fishing pier',cafe:'Coffee bar',football:'Match day',bank:'Vault',arcade:'Game floor',lab:'Research lab',school:'Classroom',stock:'Trading floor'};
+        const at=Math.min(2,local.rooms.length);
+        local.rooms.splice(at,0,{...local.rooms[0],id:'venue/'+place+'/scene',name:title[place]??label+' · Studio',path:label+' / Studio',slot:at});
+        local.rooms.forEach((room,i)=>room.slot=i);
+      }
+      if(local.rooms.length%2 && place in exhibits){
+        const suite=place==='island'?'library':place==='hospital'?'garden':place==='bank'?'archive':'gallery';
+        const title=roomNames[suite]();
+        local.rooms.push({...local.rooms[0],slot:local.rooms.length,id:'venue/'+place+'/retreat/'+suite,name:title,path:label+' / '+title});
+      }
       local.agents.push(...hosts);
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, venueMemory:memory, onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     const {followSelected,...settings}=ctx.world.getOptions();
     active.setOptions({ ...settings, carArrivals: false });
     active.visit.setVisitor(visitor);
@@ -132,7 +150,7 @@ export function venueWorld(
     });
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
-    unsubscribe = [()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
+    unsubscribe = [()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;
@@ -143,7 +161,7 @@ export function venueWorld(
     unsubscribe.push(() => document.removeEventListener('visibilitychange', visibility));
     visibility();
   }
-  return { hide, show, cast:()=>hosts, preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
+  return { hide, show, cast:()=>hosts, seats:()=>island?.seated()??[], preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
 }
 
 // Anchor the entrance to the main room without moving its camera or visitor.

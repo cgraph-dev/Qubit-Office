@@ -59,6 +59,7 @@ function venueSimulation(state:VenueMemory, site:CreateWorldOptions['site'], ent
 }
 
 export interface CreateWorldOptions {
+  venueStage?:HTMLCanvasElement;
   venueMemory?:VenueMemory;
   /** A local city room never uses the real Office wallet or street. */
   venue?: boolean;
@@ -83,6 +84,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     visit: visitMode || o.venue, cars: !visitMode && !o.venue, venue: o.venue, site: o.site, enteringVenue: o.enteringVenue,
   });
   let renderer = new Renderer(canvas, art, sim, camera);
+  renderer.venueStage=o.venueStage;
   /** Canvas da tela: sempre na densidade real (textos nítidos). */
   const view = renderer.ctx;
   /** Economia de energia: o mundo é desenhado neste canvas em 1× e ampliado no da tela (null fora da economia). */
@@ -206,7 +208,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     const f = overviewFrame(bounds, camera.viewW, camera.viewH, camera.insets);
     const fit = Math.max(camera.minZoom, f.zoom);
     const snapped = camera.snapZoom(fit, 'down');
-    const zoom = snapped >= fit * 0.82 ? snapped : fit;
+    const zoom = !o.venue && snapped >= fit * 0.82 ? snapped : fit;
     const z = Math.min(4, fitWholeOffice ? zoom : Math.max(2.5, zoom * 1.3));
     const c = camera.centerFor(f.cx, f.cy, z);
     // as margens de tela (pílulas acima, meio-fio abaixo) não são simétricas
@@ -256,10 +258,15 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
 
   const focusRoom = (id: string) => {
     const room = sim.rooms.get(id);
-    if (!room) return;
+    const layout=room?.layout??(o.venue?sim.building.core.find(area=>area.id===id):undefined);
+    if(!layout)return;
     userMoved = true;
     camera.follow = null;
-    const r = room.layout.rect;
+    const r = layout.rect;
+    if(o.venue && layout.door){
+      const door=layout.door;
+      sim.visitorWalkTo(Math.floor(door.x+door.w/2),door.y+(door.y>r.y+5?-2:2));
+    }
     const rect = { x: r.x * TILE, y: r.y * TILE - 8, w: r.w * TILE, h: r.h * TILE + 16 };
     const fit = camera.fitZoom(rect, 40);
     const zoom = Math.min(4, Math.max(camera.minZoom, camera.snapZoom(fit, 'down')));
@@ -306,6 +313,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     if (hit?.type === 'agent') return setSelection(hit);
     setSelection(null);
     const w = camera.screenToWorld(at.x, at.y);
+    if(o.venueStage && hit?.type==='room' && hit.id==='venue/'+o.site?.place+'/scene'){
+      const r=sim.rooms.get(hit.id)!.layout.rect;
+      const x=(w.x-r.x*TILE-7)*o.venueStage.width/(r.w*TILE-14);
+      const y=(w.y-r.y*TILE-2)*o.venueStage.height/(r.h*TILE-18);
+      if(!o.venueStage.dispatchEvent(new CustomEvent('scene-pick',{detail:{x,y},cancelable:true})))return;
+    }
     if (sim.visitorWalkTo(Math.floor(w.x / TILE), Math.floor(w.y / TILE))) followVisitor();
   };
   const followVisitor = () => {
@@ -361,6 +374,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       // No timelapse, os horários do snapshot vão para o relógio do mundo (world/playback.ts).
       if (playback) sim.applySnapshot(rebaseSnapshot(snap, worldNow - snap.serverTime), worldNow);
       else sim.applySnapshot(snap, Date.now());
+      if(o.venue){
+        canvas.dataset.route=JSON.stringify([...sim.building.core.map(area=>[area.id,area.title??area.kind]),
+          ...snap.rooms.map(room=>[room.id,room.name])]);
+      }
     } catch (err) {
       console.error('[mundo] snapshot inválido ignorado', err);
     }

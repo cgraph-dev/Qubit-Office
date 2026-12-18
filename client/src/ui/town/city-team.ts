@@ -1,3 +1,4 @@
+import {cityBadge} from './city-badges';
 import {operationsInbox} from './operations-inbox';
 import {mansion} from './mansion';
 import type {Rooms} from './desks';
@@ -40,7 +41,7 @@ const names:Record<string,string>={
 };
 
 export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectElement,
-  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],rooms:Rooms,openDesks:()=>void,navigate:(id:string)=>void) {
+  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],rooms:Rooms,openDesks:()=>void,navigate:(id:string)=>void,walk:(id:string)=>boolean) {
   const portraits=new Map(locals.map(a=>[a.id,a]));
   const destinations=Array.from(menu.options).filter(o=>o.value && !['classic','harbor','tower'].includes(o.value));
   const places=new Map(destinations.map(o=>[o.value,o.text]));
@@ -112,20 +113,54 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     button.append(h('small',{text:online?(a.provider??'Office'):m.office?places.get(m.office):tr('Visitante')}));
     return button;
   }
-  let signature='';
+  let signature='',query='';
+  const routes=()=>JSON.parse(city.querySelector<HTMLCanvasElement>('canvas.town-native')?.dataset.route||'[]') as [string,string][];
   function refreshLeft(){
     if(!place || left.hidden)return;
     const actors=scene();
-    const s=JSON.stringify([place,team.version,actors.map(a=>[actorKey(a),a.name,a.status])]);
+    const rooms=routes();
+    const s=JSON.stringify([place,team.version,rooms,actors.map(a=>[actorKey(a),a.name,a.status,a.role])]);
     if(signature===s)return;
     signature=s;
-    const head=h('div',{class:'crew-title'},label(places.get(place)??place),btn('×',()=>ctx.togglePanel('sidebar',false)));
-    left.replaceChildren(head);
-    for(const a of actors){
-      portraits.set(actorKey(a),a);
-      left.append(row(member(a),()=>select(actorKey(a))));
-    }
-    if(!actors.length)left.append(h('p',{text:tr('Sem visitantes')}));
+    const focused=left.querySelector('input:focus') as HTMLInputElement|null;
+    const head=h('div',{class:'crew-title'},cityBadge('mansion'),label(places.get(place)??place),btn('×',()=>ctx.togglePanel('sidebar',false)));
+    const find=h('input',{attrs:{type:'search',placeholder:'Search this building','aria-label':'Search this building'}});
+    find.value=query;
+    const list=h('div',{class:'crew-roster'});
+    const route=h('div',{class:'crew-route'});
+    const go=(id:string)=>{city.dispatchEvent(new CustomEvent('room-focus',{detail:id}));if(ctx.isNarrow())ctx.togglePanel('sidebar',false);};
+    const overview=btn('Floor plan',()=>go(''));
+    overview.prepend(cityBadge('buildings'));
+    const chat=btn('Room chat',()=>select(actors.length?actorKey(actors[0]):person,true));
+    chat.prepend(cityBadge('inbox'));
+    const tools=h('div',{class:'crew-actions'},overview,chat);
+    const filter=()=>{
+      query=find.value;
+      const match=(text:string)=>text.toLowerCase().includes(query.trim().toLowerCase());
+      route.replaceChildren();list.replaceChildren();
+      for(const a of actors){
+        const m=member(a);
+        if(!match(m.name+' '+m.role+' '+a.status))continue;
+        portraits.set(m.id,a);
+        const item=row(m,()=>select(m.id));
+        item.dataset.state=a.status;
+        item.append(h('small',{class:'crew-status',text:a.status}));
+        list.append(item);
+      }
+      if(!list.childElementCount)list.append(h('p',{text:query?'No matches':'Nobody here yet'}));
+      for(const [id,title] of rooms){
+        if(!match(title))continue;
+        const item=btn(title,()=>go(id));
+        item.dataset.room=id;
+        item.prepend(cityBadge(id.endsWith('/scene')?'sunset':'door'));
+        item.append(h('small',{text:'›'}));
+        route.append(item);
+      }
+    };
+    find.oninput=filter;filter();
+    left.replaceChildren(head,find,tools,h('div',{class:'crew-section'},label('In this building'),label(String(actors.length))),list,
+      h('div',{class:'crew-section'},label('Rooms'),label(String(rooms.length))),route);
+    if(focused){find.focus({preventScroll:true});find.setSelectionRange(focused.selectionStart,focused.selectionEnd);}
   }
   async function request(action?:TeamAction){
     if(busy || (!action && loading))return;
@@ -160,7 +195,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
-      else if(!aside.hidden&&tab!=='runtime'&&!['mansion','reports','saas','store','paper'].includes(tab))render();
+      else if(!aside.hidden&&tab!=='runtime'&&!['mansion','reports','saas','store','paper','workspace'].includes(tab))render();
     }catch{notice.textContent=tr('Indisponível agora');}
     finally{loading=false;busy=false;}
   }
@@ -271,14 +306,31 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const list=h('div',{class:'crew-buildings'});
     const filter=()=>{
       list.replaceChildren();
+      let previous='';
       for(const [id,name] of places){
         if(!name.toLowerCase().includes(find.value.toLowerCase()))continue;
+        const district=(destinations.find(d=>d.value===id)?.parentElement as HTMLOptGroupElement)?.label;
+        if(district&&district!==previous){
+          list.append(h('div',{class:'crew-district',text:district}));
+          previous=district;
+        }
         const office=team.members.filter(m=>m.office===id);
         const b=btn(name,()=>{if(ctx.isNarrow())toggle(false);navigate(id);});
         b.dataset.building=id;
+        const symbol=({island:'sunset',market:'store',bank:'reports',stock:'paper',exchange:'paper',hall:'mansion',cafe:'store',lab:'runtime',hotel:'mansion',hospital:'saas',school:'tasks'} as Record<string,string>)[id]??'buildings';
+        b.prepend(cityBadge(symbol));
         b.setAttribute('aria-current',String(place===id));
         b.append(h('small',{text:office.map(m=>m.name).join(', ')||'›'}));
-        list.append(b);
+        const route=btn('',()=>{
+          const found=walk(id);
+          notice.textContent=found?'Walking to '+name:'No walking route · '+name;
+          if(found&&ctx.isNarrow())toggle(false);
+        });
+        route.className='crew-walk';
+        route.title='Walk to '+name;
+        route.setAttribute('aria-label',route.title);
+        route.append(cityBadge('route'));
+        list.append(h('div',{class:'crew-destination'},b,route));
       }
     };
     find.oninput=filter;filter();
@@ -488,11 +540,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     queue.bind(null);
     body.replaceChildren();
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store'],...(demo?[['paper','Paper']]:[])]:[])]){
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store'],['workspace','Settings'],...(demo?[['paper','Paper']]:[])]:[])]){
       const b=btn(name,()=>{tab=id;council=false;render();});
-      b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
+      b.prepend(cityBadge(id));b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
-    if(['reports','saas','store','paper'].includes(tab)&&!team.guest&&!ctx.store.mock)operationsInbox(body,workspaceId,tab,demo);
+    if(['reports','saas','store','paper','workspace'].includes(tab)&&!team.guest&&!ctx.store.mock)operationsInbox(body,workspaceId,tab,demo);
     if(tab==='mansion'&&!team.guest&&!ctx.store.mock)mansion(body,workspaceId,rooms,place,council,demo);
     if(tab==='runtime')void showRuntime(body,workspaceId,(id,draft)=>{
       const worker=current().find(a=>a.id===id&&a.provider==='qubit'&&!a.qubitSession);
@@ -514,7 +566,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     }
   }
   const badge=h('span');badge.innerHTML=ICONS.city;
-  aside.append(h('div',{class:'crew-title'},badge,label(tr('Cidade Qubit')),btn('×',()=>toggle(false))),tabs,notice,body);
+  aside.append(h('div',{class:'crew-title'},badge,label(tr('Cidade Qubit')),h('small',{class:'crew-mode',text:mode?'Demo':'Workspace'}),btn('×',()=>toggle(false))),tabs,notice,body);
   root.append(aside,launch);
   function openMember(e:Event){select((e as CustomEvent<string>).detail);}
   city.addEventListener('team-member',openMember);
@@ -553,7 +605,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     },
     shared(){select(scene().map(a=>actorKey(a))[0]??person,true);},
     room(id:string,visible:boolean){
-      if(id!==place)prior='';
+      if(id!==place){prior='';query='';}
       place=id;syncTeam();
       left.hidden=!id||!visible;signature='';
       if(visible)refreshLeft();

@@ -36,6 +36,11 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
     }
   };
   return {
+    inspectAt(x:number,y:number){
+      const t=targets.slice().reverse().find(t=>Math.abs(t.x-x)<=11&&y>=t.y-2&&y<=t.y+30);
+      if(t)inspect(t.token);
+      return !!t;
+    },
     frame() { targets.length = 0; },
     reset() { targets.length = 0; down = undefined; canvas.style.cursor = ''; },
     mark(agent: AgentInfo, x: number, y: number) { targets.push({ token: session(agent), x, y }); },

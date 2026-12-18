@@ -1,3 +1,4 @@
+import {venueLight} from './venue-light';
 import { weather } from './weather';
 import { localHour } from './daylight';
 import { venueHorizon } from './venueHorizon';
@@ -108,6 +109,7 @@ const VIGNETTE_ALPHA = 0.2;
 const VIGNETTE_EDGE = `rgba(18,40,26,${VIGNETTE_ALPHA})`;
 
 export class Renderer {
+  venueStage?:HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   readonly areas = new Map<string, AreaVis>();
   readonly heads = new Map<string, HeadInfo>();
@@ -522,6 +524,18 @@ export class Renderer {
       if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN)) continue;
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       this.drawWalls(vis, anim, now, hour);
+      if(this.sim.site && anim.mode==='none'){
+        const stage=this.venueStage;
+        if(stage && vis.layout.id==='venue/'+this.sim.site.place+'/scene'){
+          ctx.save();
+          ctx.imageSmoothingEnabled=false;
+          ctx.drawImage(stage,p.x+7,p.y+2,p.w-14,p.h-18);
+          ctx.restore();
+          this.motion=true;
+        }else if(p.w>112 && p.h>116){
+          venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night);
+        }
+      }
     }
     const view = { x0: vx0, y0: vy0, x1: vx1, y1: vy1 };
     // alarme de CI: tom vermelho no piso (por baixo dos móveis e personagens)
@@ -1567,7 +1581,7 @@ export class Renderer {
       const strength = (room.phase === 'building' ? 0.5 : 0.74) + 0.1 * n;
       // durante a montagem/desmontagem, a escuridão acompanha o piso visível (o pátio não escurece)
       const cover = room.phase === 'building' || room.phase === 'dismantling' ? buildAnim(room.phase, room.progress(now)).floor : 1;
-      const dark = (1 - light) * strength * cover;
+      const dark = (1 - light) * strength * cover * (this.sim.site?.place ? .32 : 1);
       if (dark <= 0.01) continue;
       const s = vis.layout.shade;
       ctx.fillStyle = `rgba(8,12,36,${dark})`;

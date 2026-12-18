@@ -1203,3 +1203,4 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   .town.native-view .town-play .room-view {flex:1; aspect-ratio:auto;}
   .town.native-view .town-play footer {padding:2px; font-size:12px;}
 }
+.town.native-view .venue-floor .town-play{display:none}

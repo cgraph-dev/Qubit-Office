@@ -33,6 +33,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
   const extension=terrace(layer,()=>canvas.dispatchEvent(new CustomEvent('island-object',{detail:'meeting',bubbles:true})));
   let preferred = '';
   let leads: string[] = [];
+  let seated:ReturnType<typeof islandWorkers>=[];
   let signature = '';
   let people: HTMLButtonElement[] = [];
   function refresh() {
@@ -52,6 +53,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     };
     others.sort((a,b) => order(a) - order(b));
     const seats = workers.slice(0, 1).concat(others.slice(0, 2));
+    seated=seats;
     const key = JSON.stringify(seats.map(a => [session(a), a.name, a.role, a.seed, a.parts, a.look, signal(a)]));
     if (signature === key) return;
     signature = key;
@@ -113,7 +115,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
   }
   refresh();
   return {
-    refresh, paint,
+    refresh, paint, seated:()=>seated,
     prefer(token: string, assigned: string[]) { preferred = token; leads = assigned; refresh(); },
     destroy() { extension.floor.remove(); layer.remove(); },
   };

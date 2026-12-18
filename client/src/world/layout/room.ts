@@ -121,10 +121,23 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   area.door = north ? { x: rect.x + DOOR_X, y: rect.y + 11, w: DOOR_W, h: 1 } : { x: rect.x + DOOR_X, y: rect.y, w: DOOR_W, h: 2 };
   b.walk(area.door.x - rect.x, area.door.y - rect.y, area.door.w, area.door.h);
 
+  if(room.id==='venue/'+theme.grounds+'/scene'){
+    area.rugs.length=0;
+    area.signId=wallItem('sign',8,undefined,{order:.95});
+    return b.build();
+  }
   // ---- itens de parede
   const destination = theme.grounds;
   const section = destination && (room.id === 'venue/' + destination + '/public-wing'
     ? annex[destination] : room.id === 'venue/' + destination + '/civic-wing' ? civicWing[destination] : undefined);
+  if(destination && room.id.startsWith('venue/'+destination+'/retreat/')){
+    const suite=room.id.split('/').pop();
+    if(suite==='gallery'||suite==='library'||suite==='garden'||suite==='archive'){
+      const retreat=departmentRoom(area,suite,destination);
+      retreat.side=side;
+      return retreat;
+    }
+  }
   if (destination && section) {
     const wing = departmentRoom(area, section, destination);
     wing.side = side;

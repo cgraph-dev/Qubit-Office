@@ -210,7 +210,9 @@ export function cityMap(
   classic = visits.get(ctx)?.classic ?? resumedCity?.classic ?? false,
 ) {
   const { width, height, lots, directions } = classic ? old : bay;
-  const streetView=classic?undefined:streetWindow(site=>lots[site]);
+  // The midway is drawn outside the rectangular lots. Use the connected wheel gate.
+  const gate=(site:string)=>site==='fair'?[552,-24]:lots[site];
+  const streetView=classic?undefined:streetWindow(gate);
   if(streetView)streets.set(ctx,streetView.paint);
   const network = classic ? old.network : bay.walking;
   const restore = !visits.has(ctx) && resumedCity?.classic===classic ? resumedCity : undefined;
@@ -1717,21 +1719,32 @@ export function cityMap(
     }
     if (draw && !classic) dispatch(c, clock, false, incident);
     // Mark only the actual route returned by the pedestrian network.
-    if (draw && me.route.length && !quiet.checked) {
+    if (draw && me.route.length) {
       c.save();
       c.beginPath();
       c.moveTo(me.x, me.y);
       for (let i = 0; i < me.route.length; i += 2) c.lineTo(me.route[i], me.route[i + 1]);
       const unit = Math.min(7, 1 / scale);
       c.lineCap = 'round';
+      c.lineWidth=7*unit;
+      c.strokeStyle='#1f2749ae';
+      c.stroke();
+      c.lineWidth=4*unit;
+      c.strokeStyle='#19cec9b3';
+      c.stroke();
       c.setLineDash([unit, 7 * unit]);
-      c.lineDashOffset = -((clock * 16) % 8) * unit;
+      c.lineDashOffset = quiet.checked?0:-((clock * 16) % 8) * unit;
       c.lineWidth = 4 * unit;
       c.strokeStyle = '#281335a6';
       c.stroke();
       c.lineWidth = 2 * unit;
       c.strokeStyle = '#ffe381';
       c.stroke();
+      const dx=me.route.at(-2)!,dy=me.route.at(-1)!;
+      c.translate(dx,dy);c.scale(unit,unit);
+      c.fillStyle='#231632';c.fillRect(-6,-19,12,13);c.fillRect(-3,-6,6,3);c.fillRect(-1,-3,2,2);
+      c.fillStyle='#ffcb53';c.fillRect(-4,-17,8,9);c.fillRect(-1,-8,2,3);
+      c.fillStyle='#fff9c9';c.fillRect(-2,-15,4,4);
       c.restore();
     }
 
@@ -2853,6 +2866,18 @@ export function cityMap(
   return {
     map,
     buttons,
+    walkRoute(id:string){
+      const lot=gate(id);
+      if(!lot)return false;
+      const [x,y]=lot;
+      const route=walkTo(me,x,y,18);
+      if(!route||!cancelApproach())return false;
+      follow.value='';browsing=false;seat=undefined;
+      me.route=route;
+      pulseAt(x,y);
+      ctx.citySound?.('waypoint');
+      return true;
+    },
     visitorIdentity: visitor.identity,
     finishInOffice(done: () => void) {
       if (classic || quiet.checked || !crowd.size) return false;

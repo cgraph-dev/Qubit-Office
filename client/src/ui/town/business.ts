@@ -596,6 +596,7 @@ export function business(
     rooms,
     native: office.show,
     cast: office.cast,
+    seats:office.seats,
     preferAssistant: office.preferAssistant,
     selectedVisitor: office.selected,
     present() {

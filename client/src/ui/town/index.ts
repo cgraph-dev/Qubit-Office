@@ -1,3 +1,4 @@
+import {fairground} from '../../art/town/greenway';
 import { cityTeam } from './city-team';
 import { activityPlan, activityTiles, type Footprint } from './walkways';
 import { roomWalker } from './walker';
@@ -128,6 +129,10 @@ function openHarbor(ctx: UiContext) {
   check.type = 'checkbox';
   const walker = roomWalker(stage, check);
   const hits = visitorHits(stage, inspectSession, walker.go);
+  stage.addEventListener('scene-pick',event=>{
+    const {x,y}=(event as CustomEvent).detail;
+    if(hits.inspectAt(x,y))event.preventDefault();
+  });
   const osMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function syncMotion() {
     check.disabled = osMotion.matches;
@@ -265,7 +270,29 @@ function openHarbor(ctx: UiContext) {
     let plan = venue;
     let sceneKey = venue + '/base/' + stage.height;
     let obstacles: Footprint[] | undefined;
-    if (venue === 'cafe' && (coffee.length || !a)) {
+    if(venue==='fair'){
+      battle.hide();
+      insight.hidden=true;
+      const c=canvas!;
+      c.save();
+      const sky=c.createLinearGradient(0,0,0,146);
+      sky.addColorStop(0,'#2b2350');sky.addColorStop(.6,'#a04772');sky.addColorStop(1,'#ffb96a');
+      c.fillStyle=sky;c.fillRect(0,0,384,224);
+      for(let i=0;i<38;i++){
+        c.fillStyle=i%3?'#fff5cd':'#ffc4c0';
+        c.fillRect((i*73)%384,7+(i*19)%72,2,2);
+      }
+      for(let i=0;i<29;i++){
+        c.fillStyle=i%2?'#56385b':'#66415e';
+        c.fillRect(14*i,95+(i*17)%40,14,60);
+      }
+      c.fillStyle='#be826a';c.fillRect(0,140,384,84);
+      for(let i=0;i<7;i++){
+        c.fillStyle='#8c5958';c.fillRect(0,140+i*13,384,1);
+        for(let x=i%2*13;x<384;x+=26)c.fillRect(x,140+i*13,1,13);
+      }
+      c.translate(-202,205);c.scale(1.28,1.36);fairground(c,time);c.restore();
+    }else if (venue === 'cafe' && (coffee.length || !a)) {
       battle.hide();
       insight.hidden = true;
       paintCafe(canvas!, coffee, time, speak, ctx.prefs.bubbles === 'all', hits.mark);
@@ -377,8 +404,10 @@ function openHarbor(ctx: UiContext) {
       }
     }
     // A programme can replace the entire floor, including the shoreline.
-    walker.enter(plan, visitorIdentity, sceneKey, undefined, obstacles && activityTiles(plan, obstacles));
-    walker.draw(canvas!);
+    if(!dialog.classList.contains('native-view')){
+      walker.enter(plan, visitorIdentity, sceneKey, undefined, obstacles && activityTiles(plan, obstacles));
+      walker.draw(canvas!);
+    }
     if (vault && !cue && a && !check.checked) {
       const shade = doorwayShade(phase.elapsed, duration);
       if (shade > 0) {
@@ -464,6 +493,8 @@ function openHarbor(ctx: UiContext) {
   function openOffice() {
     mode('native');
     breadcrumb(venueTitle);
+    const hasStage=stops.some(id=>id===venue)||catalog.some(c=>c[0]===venue)||['football','fair','cave','dungeon','zoo','beach','pool','hall'].includes(venue);
+    stage.dataset.wing=hasStage?venue:'';
     work.native(venue, venueTitle, agentId, visitorIdentity());
     team?.room(venue,true);
     agentId=work.selectedVisitor() ?? agentId;
@@ -517,11 +548,11 @@ function openHarbor(ctx: UiContext) {
     choices = catalog.filter((c) => c[0] === venue);
     stage.dataset.program = String(choices.length);
     stage.setAttribute('aria-label', venueTitle);
-    local.hidden=primary<0 && !choices.length && !['cave','dungeon','zoo','beach','pool','hall'].includes(venue);
+    local.hidden=primary<0 && !choices.length && !['fair','cave','dungeon','zoo','beach','pool','hall'].includes(venue);
     dialog.classList.toggle('has-performance',!local.hidden);
     update();
   }
-  let { map, buttons, dispose, occupants, arrivingAt, localGuests, rideMetro, visitorIdentity, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+  let { map, buttons, walkRoute, dispose, occupants, arrivingAt, localGuests, rideMetro, visitorIdentity, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
     dialog,
     visit,
     ctx,
@@ -562,11 +593,11 @@ function openHarbor(ctx: UiContext) {
     destinations.value = '';
     site?.click();
   };
-  team=cityTeam(ctx,dialog,destinations,present,work.cast,work.rooms,()=>desks.click(),id=>{
+  team=cityTeam(ctx,dialog,destinations,present,()=>[...work.cast(),...work.seats()],work.rooms,()=>desks.click(),id=>{
     if(id==='city')return overview();
     const target=Array.from(destinations.options).find(o=>o.value===id);
     if(target)visit(id,target.text);
-  });
+  },id=>{if(map.hidden)overview();return walkRoute(id);});
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(
@@ -738,7 +769,7 @@ function openHarbor(ctx: UiContext) {
   function enterSite(id: string, name: string, office: boolean) {
     if (id === 'classic' || id === 'harbor') {
       dispose();
-      ({ map, buttons, dispose, occupants, arrivingAt, localGuests, rideMetro, visitorIdentity, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
+      ({ map, buttons, walkRoute, dispose, occupants, arrivingAt, localGuests, rideMetro, visitorIdentity, resort, visitAt, councilAt, allowVisit, finishInOffice, resumeMap } = cityMap(
         dialog,
         visit,
         ctx,
