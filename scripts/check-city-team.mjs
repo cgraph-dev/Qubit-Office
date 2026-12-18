@@ -42,7 +42,7 @@ try {
   await p.locator('.town.overview').waitFor();
   assert.ok(await left.isHidden());
   await tab('People').click();
-  await right.locator('input').first().fill('Delivery analyst');
+  await right.locator('.crew-sheet input').first().fill('Delivery analyst');
   await right.getByText('Delivery analyst',{exact:true}).first().click();
   assert.ok(await right.getByText('Direct message',{exact:true}).isVisible());
   await right.getByRole('button',{name:/^# /}).click();

@@ -1,4 +1,5 @@
-import {cityBadge} from './city-badges';
+import {identity,visitorConsole} from './visitor-console';
+import {cityBadge,districtView} from './city-badges';
 import {operationsInbox} from './operations-inbox';
 import {mansion} from './mansion';
 import type {Rooms} from './desks';
@@ -51,7 +52,33 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const assigned=new Map<string,Member>();
   const root=ctx.root;
   const aside=h('aside',{class:'ui-panel city-team',attrs:{'aria-label':tr('Caixa de entrada')}});
-  const body=h('div',{class:'crew-body'});
+  const directoryBody=h('div',{class:'crew-body crew-directory'});
+  const body=h('div',{class:'crew-body crew-content'});
+  const heading=h('div',{class:'crew-sheet-head'});
+  const sheet=h('section',{class:'crew-sheet ui-panel',hidden:true,attrs:{id:'city-sheet',role:'region',tabindex:-1}},heading,body);
+  const marker=h('small',{class:'crew-mode'});
+  let terminal:ReturnType<typeof visitorConsole>|undefined;
+  let drawerKey='',directoryKey='',filterValue='',version=0;
+  let opener:HTMLElement|null=null;
+  function closePanel(){
+    if(tab==='terminal'){tab='inbox';render();body.querySelector<HTMLElement>('.crew-profile .crew-actions button:last-child')?.focus();return;}
+    tab='buildings';sheet.hidden=true;queue.bind(null);
+    for(const child of tabs.children)child.setAttribute('aria-pressed',String(child.getAttribute('data-panel')==='buildings'));
+    if(opener?.isConnected)opener.focus({preventScroll:true});
+    else tabs.querySelector<HTMLElement>('[data-panel="'+(opener?.dataset.panel??'buildings')+'"]')?.focus({preventScroll:true});
+  }
+  function showPanel(id:string){
+    if(tab===id&&!sheet.hidden&&id!=='buildings'){
+      tab='buildings';closePanel();return;
+    }
+    if(id==='buildings'){tab=id;closePanel();return;}
+    tab=id;council=false;render();
+  }
+  function escape(e:KeyboardEvent){
+    if(aside.hidden||sheet.hidden||e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog:modal'))return;
+    e.preventDefault();e.stopPropagation();closePanel();
+  }
+  window.addEventListener('keydown',escape,true);
   const notice=h('small',{role:'status'});
   const launch=btn(tr('Caixa de entrada'),()=>toggle(true));
   launch.className='crew-launch';
@@ -66,8 +93,18 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const tabs=h('div',{class:'crew-tabs'});
   const drafts=new Map<string,string>();
   let mode=ctx.store.snapshot?.meta.demo;
-  const sharedKey=key+(mode?'.demo':'')+'.joined';
-  const workspaceId=localStorage.getItem(sharedKey)??workspace();
+  let sharedKey=key+(mode?'.demo':'')+'.joined';
+  let workspaceId=localStorage.getItem(sharedKey)??workspace();
+  function changeWorkspace(){
+    version++;sharedKey=key+(mode?'.demo':'')+'.joined';
+    workspaceId=localStorage.getItem(sharedKey)??workspace();
+    team={jobs:[],members:[],version:-1,guest:!!localStorage.getItem(sharedKey)};
+    tab='buildings';person='';prior='';filterValue=directoryKey=drawerKey='';
+    group=busy=loading=false;terminal=undefined;
+    thread.replaceChildren();body.replaceChildren();native.replaceChildren();queue.bind(null);
+    assigned.clear();drafts.clear();pendingDraft.clear();portraits.clear();signature='';
+    notice.textContent='';syncTeam();render();refreshLeft();void request();
+  }
   const scene=()=>[...visitors(),...cast()].filter((a,i,all)=>all.findIndex(b=>b.id===a.id)===i);
   const current=()=>ctx.store.snapshot?.agents.filter(a=>!ctx.dismissed.has(a.id))??[];
   const member=(a:AgentInfo):Member=>{
@@ -89,6 +126,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const rows=new Map<string,Member>();
     for(const a of [...locals,...current(),...(place?scene():[])]){portraits.set(actorKey(a),a);rows.set(actorKey(a),member(a));}
     for(const m of team.members) if(!rows.has(m.id))rows.set(m.id,m);
+    const last=portraits.get(person);
+    if(last&&!rows.has(person))rows.set(person,member(last));
     return rows;
   }
   const picked=()=>directory().get(person);
@@ -174,16 +213,19 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   }
   async function request(action?:TeamAction){
     if(busy || (!action && loading))return;
+    const generation=version;
+    const consoleRun=tab==='terminal';
     if(action)busy=true;
     loading=true;
     try{
       const response=await fetch('/api/city-team',{method:action?'POST':'GET',headers:{
         'Content-Type':'application/json','X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live'},
         body:action?JSON.stringify({version:team.version,action}):undefined});
+      if(generation!==version)return;
       if(response.status===409){
         const fresh=await fetch('/api/city-team',{headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live'}});
         if(fresh.ok){
-          team=await fresh.json();
+          const refreshed=await fresh.json();if(generation!==version)return;team=refreshed;
           assigned.clear();
           for(const m of team.members)assigned.set(m.id,m);
           syncTeam();
@@ -193,7 +235,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         return;
       }
       if(!response.ok)throw Error();
-      const next:Team=await response.json();
+      const next:Team=await response.json();if(generation!==version)return;
       notice.textContent='';
       if(team.version>=next.version && team.guest===next.guest)return;
       team=next;
@@ -202,12 +244,13 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       syncTeam();
       refreshLeft();
       if(action?.kind==='goal')drafts.delete('goal');
-      if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
+      if(action?.kind==='run') {if(!consoleRun)drafts.delete(action.channel);prior='';}
+      if(tab==='terminal'&&terminal){terminal.refresh();return;}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
       else if(!aside.hidden&&tab!=='runtime'&&!['mansion','reports','saas','store','paper','workspace'].includes(tab))render();
-    }catch{notice.textContent=tr('Indisponível agora');}
-    finally{loading=false;busy=false;}
+    }catch{if(generation===version)notice.textContent=tr('Indisponível agora');}
+    finally{if(generation===version){loading=false;busy=false;}}
   }
   function listPeople(){
     const search=h('input',{attrs:{placeholder:tr('Pesquisar pessoas e habilidades')}});
@@ -247,17 +290,17 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         const data=await r.json();
         if(kind==='invite'){code.value=data.code;code.select();return;}
         localStorage.setItem(sharedKey,data.token);
-        location.reload();
+        changeWorkspace();
       }catch{notice.textContent=tr('Confira os campos');}
     };
     if(localStorage.getItem(sharedKey)){
-      area.append(btn(tr('Voltar à minha equipe'),()=>{localStorage.removeItem(sharedKey);location.reload();}));
+      area.append(btn(tr('Voltar à minha equipe'),()=>{localStorage.removeItem(sharedKey);changeWorkspace();}));
     }else{
       area.append(h('small',{text:tr('Acesso às salas e funções. Mensagens privadas ficam separadas.')}),code,
         btn(tr('Criar convite de 10 minutos'),()=>void exchange('invite')),
         btn(tr('Entrar com código'),()=>void exchange('join')));
     }
-    body.append(area);
+    directoryBody.append(area);
   }
   function objective(){
     if(team.guest)return;
@@ -313,9 +356,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   }
   function buildings(){
     const find=h('input',{attrs:{placeholder:tr('Destinos')}});
+    find.value=filterValue;
     const list=h('div',{class:'crew-buildings'});
     const filter=()=>{
       list.replaceChildren();
+      filterValue=find.value;
       let previous='';
       for(const [id,name] of places){
         if(!name.toLowerCase().includes(find.value.toLowerCase()))continue;
@@ -328,7 +373,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         const b=btn(name,()=>{if(ctx.isNarrow())toggle(false);navigate(id);});
         b.dataset.building=id;
         const symbol=({island:'sunset',market:'store',bank:'reports',stock:'paper',exchange:'paper',hall:'mansion',cafe:'store',lab:'runtime',hotel:'mansion',hospital:'saas',school:'tasks'} as Record<string,string>)[id]??'buildings';
-        b.prepend(cityBadge(symbol));
+        b.prepend(cityBadge(symbol));b.append(districtView(id));
         b.setAttribute('aria-current',String(place===id));
         b.append(h('small',{text:office.map(m=>m.name).join(', ')||'›'}));
         const route=btn('',()=>{
@@ -344,7 +389,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       }
     };
     find.oninput=filter;filter();
-    body.append(find,list);
+    directoryBody.append(find,list);
   }
   function settings(m:Member){
     const role=h('input',{attrs:{maxlength:240,'aria-label':tr('Função')}});role.value=m.role;
@@ -437,12 +482,27 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const room=places.get(place)??tr('Cidade Qubit');
     const controls=h('div',{class:'crew-tabs'},btn(tr('Conversa privada'),()=>select(person)),btn('# '+room,()=>select(person,true)));
     controls.children[group?1:0].setAttribute('aria-pressed','true');
+    if(!group){
+      const worker=current().find(a=>actorKey(a)===person);
+      const here=scene().some(a=>actorKey(a)===person);
+      const where=places.get(m.office??(here?place:''))??(worker?'Office':'City');
+      const profile=identity(m,portraits.get(m.id),team,where,!!worker,title,()=>{
+        if(worker&&ctx.terminals?.available)ctx.terminals.open(worker.id);
+        else showPanel('terminal');
+      },()=>{
+        const editor=body.querySelector<HTMLTextAreaElement>('[data-city-draft]');
+        const detail=editor?.closest('details');
+        if(detail)detail.open=true;
+        editor?.focus();
+      });
+      body.append(profile);
+    }
     body.append(controls,choose,settings(m));
     if(!group){
       const worker=current().find(a=>actorKey(a)===person);
       if(worker){
         const actions=h('div',{class:'crew-tabs'},btn(tr('Abrir agente'),()=>ctx.select({type:'agent',id:worker.id},{focus:true})));
-        if(ctx.terminals?.available)actions.append(btn(tr('Terminal'),()=>ctx.terminals?.open(worker.id)));
+
         body.append(actions);
         const box=h('details',{},h('summary',{text:tr('Enviar à sessão')+' · '+worker.account}),composer.el);
         box.open=true;
@@ -547,12 +607,50 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function render(){
     const demo=!!ctx.store.snapshot?.meta.demo;
     if(!demo&&tab==='paper')tab='reports';
-    queue.bind(null);
-    body.replaceChildren();
+    marker.textContent=demo?'Demo':'Workspace';
+    const dirKey=JSON.stringify([place,team.version,team.guest,workspaceId]);
+    if(directoryKey!==dirKey){
+      directoryKey=dirKey;
+      const scroll=directoryBody.scrollTop;
+      directoryBody.replaceChildren();
+      if(place)directoryBody.append(btn(tr('Mesas de trabalho'),openDesks));
+      collaboration();buildings();
+      directoryBody.scrollTop=scroll;
+    }
+    const panels=[['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store'],['workspace','Settings'],...(demo?[['paper','Paper']]:[])]:[])];
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store'],['workspace','Settings'],...(demo?[['paper','Paper']]:[])]:[])]){
-      const b=btn(name,()=>{tab=id;council=false;render();});
+    for(const [id,name] of panels){
+      const b=btn(name,()=>{opener=b;showPanel(id);});
+      b.dataset.panel=id;
+      if(id!=='buildings')b.setAttribute('aria-controls','city-sheet');
+      b.title=name;
       b.prepend(cityBadge(id));b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
+    }
+    if(tab==='buildings'){sheet.hidden=true;return;}
+    const who=tab==='terminal'||tab==='inbox'?directory().get(person):undefined;
+    const name=tab==='terminal'?'Terminal · '+(who?.name??'Visitor'):tab==='inbox'&&!group&&who?'Agent · '+who.name:panels.find(x=>x[0]===tab)?.[1]??tab;
+    const nextKey=[tab,who?.id,group,council,workspaceId].join('/');
+    const switched=drawerKey!==nextKey||sheet.hidden;
+    const retain=drawerKey===nextKey&&['reports','saas','store','workspace','paper','terminal'].includes(tab)&&body.childElementCount>0;
+    drawerKey=nextKey;
+    sheet.hidden=false;sheet.dataset.panel=tab;sheet.setAttribute('aria-label',name);
+    const close=btn('×',()=>{tab='buildings';closePanel();});
+    close.setAttribute('aria-label','Close panel');
+    const expand=btn('⛶',()=>{sheet.classList.toggle('is-wide');expand.setAttribute('aria-pressed',String(sheet.classList.contains('is-wide')));});
+    expand.setAttribute('aria-label','Expand panel');expand.setAttribute('aria-pressed',String(sheet.classList.contains('is-wide')));
+    const back=btn('‹',closePanel);back.setAttribute('aria-label','Back to agent');
+    heading.replaceChildren(...(tab==='terminal'?[back]:[]),cityBadge(tab),label(name),expand,close);
+    if(switched){
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        sheet.animate([{opacity:.25,transform:'translateX(12px)'},{opacity:1,transform:'translateX(0)'}],{duration:160,easing:'cubic-bezier(.2,.8,.2,1)'});
+      sheet.focus({preventScroll:true});
+    }
+    if(retain){if(tab==='terminal')terminal?.refresh();return;}
+    terminal=undefined;queue.bind(null);body.replaceChildren();
+    if(switched)body.scrollTop=0;
+    if(tab==='terminal'&&who){
+      terminal=visitorConsole(who,()=>team,drafts,request,title);
+      body.append(terminal.el);terminal.refresh(true);terminal.input.focus({preventScroll:true});return;
     }
     if(['reports','saas','store','paper','workspace'].includes(tab)&&!team.guest&&!ctx.store.mock)operationsInbox(body,workspaceId,tab,demo);
     if(tab==='mansion'&&!team.guest&&!ctx.store.mock)mansion(body,workspaceId,rooms,place,council,demo);
@@ -562,7 +660,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(draft)pendingDraft.set(id,draft);
       select(actorKey(worker));
     });
-    if(tab==='buildings'){if(place)body.append(btn(tr('Mesas de trabalho'),openDesks));collaboration();buildings();}
+
     if(tab==='tasks'){objective();routines();}
     if(tab==='people')listPeople();
     if(tab==='inbox')inbox();
@@ -576,7 +674,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     }
   }
   const badge=h('span');badge.innerHTML=ICONS.city;
-  aside.append(h('div',{class:'crew-title'},badge,label(tr('Cidade Qubit')),h('small',{class:'crew-mode',text:mode?'Demo':'Workspace'}),btn('×',()=>toggle(false))),tabs,notice,body);
+  aside.append(h('div',{class:'crew-title'},badge,label(tr('Cidade Qubit')),marker,btn('×',()=>toggle(false))),tabs,notice,directoryBody,sheet);
   root.append(aside,launch);
   function openMember(e:Event){select((e as CustomEvent<string>).detail);}
   city.addEventListener('team-member',openMember);
@@ -587,8 +685,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     refreshLeft();
     if(team.jobs.some(j=>j.state==='working')||(++poll%3===0&&!document.hidden&&!body.querySelector('input:focus,textarea:focus,select:focus'))) void request();
     if(ctx.store.snapshot){
-      if(mode===undefined){mode=ctx.store.snapshot.meta.demo;render();}
-      else if(mode!==ctx.store.snapshot.meta.demo)location.reload();
+      if(mode===undefined){mode=ctx.store.snapshot.meta.demo;changeWorkspace();}
+      else if(mode!==ctx.store.snapshot.meta.demo){mode=ctx.store.snapshot.meta.demo;changeWorkspace();}
     }
     if(composer.el.isConnected)composer.render(current().find(a=>actorKey(a)===person));
   },1300);
@@ -625,7 +723,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!aside.hidden)render();
     },
     destroy(){
-      window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
+      window.removeEventListener('keydown',escape,true);window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
       root.classList.remove('city-team-open');
     }
   };

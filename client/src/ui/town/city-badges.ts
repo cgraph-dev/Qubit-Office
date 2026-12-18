@@ -1,7 +1,20 @@
+import {districtStyle} from '../../world/layout/roomStyle';
+import {vista} from '../../world/render/interiorArt';
+
+export function districtView(id:string){
+  const view=document.createElement('canvas');
+  view.width=72;view.height=20;view.className='crew-vista';
+  view.setAttribute('aria-hidden','true');
+  const c=view.getContext('2d');
+  if(c)vista(c,0,0,districtStyle(id),0,0,Array.from(id).reduce((n,ch)=>n+ch.charCodeAt(0),0));
+  return view;
+}
 import {hudIcon} from '../icons';
 import {h} from '../dom';
 
 const glyphs:Record<string,string[]> = {
+  terminal:['kkkkkkkkkkk','kwwwwwwwwwk','kbbbbbbbbbk','kkwkkkkkkkk','kkkwkkkkkkk','kkkkwkkkkkk','kkkwkkkkkkk','kkwkkktttkk','kkkkkkkkkkk'],
+  workspace:['....kkk....','.kk.ktk.kk.','kttkktkkttk','.ktwwwwwtk.','kkwwkkkwwkk','ktwwkakwwtk','kkwwkkkwwkk','.ktwwwwwtk.','kttkktkkttk','.kk.kkk.kk.'],
   route:['......kkkk.','.....kwwaak','.....kawaak','......kakk.','..kkk..k...','.ktttk.....','.ktkk......','..kttttttk.','....kkkkkk.'],
   buildings:['....kkk....','....kwk....','.kkkkakkkk.','.kwwakbbbk.','.kakakbwbbk.','.kawakbbbk.','.kakakbwbk.','.kaakkkbbk.','kkookwkbbkk','kkkkkkkkkkk'],
   people:['...kkkkk...','..kowwwok..','..kaaaaak..','..kwkwkwk..','..kwwwwwk..','...koook...','.kkbkwkbkk.','kbbbtwtbbbk','kbbbbtbbbbk','kkkkkkkkkkk'],
