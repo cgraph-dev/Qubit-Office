@@ -15,7 +15,7 @@ try{
     await route.fulfill({json:{version:10,members:[],jobs:[{
       state:'accepted',channel:'dm/'+id,at:1,id:'lesson',members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}],
       brief:'Training',outputs:[{member:id,answer:text,model:'fixture',receipt:'receipt-42',file:{text,name:'lesson.md',sha256:createHash('sha256').update(text).digest('hex')}}]
-    },{state:'ready',id:'review',at:2,channel:'room/bank',brief:'Bank memo',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]},
+    },{state:'ready',id:'review',at:2,channel:'room/prison',brief:'Bank memo',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]},
     {state:'returned',id:'revise',at:3,channel:'room/bank',brief:'Training memo',review:'Add citations',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]}]}});
   });
   await p.goto('http://127.0.0.1:4748/?city=1&lang=en');
@@ -23,6 +23,12 @@ try{
   const click=name=>panel.getByRole('button',{name,exact:true}).click();
   await p.locator('[data-building=prison]').click();
   await p.locator('.crew-left .crew-at').first().waitFor();
+  const workroom='venue/prison/job/review/0';
+  await p.locator('.crew-left [data-room="'+workroom+'"]').waitFor();
+  await p.locator('canvas.town-native').evaluate((canvas,room)=>canvas.dispatchEvent(new CustomEvent('venue-object',{bubbles:true,detail:{room,action:'tasks'}})),workroom);
+  await panel.locator('[data-job="review"]').waitFor();
+  assert.ok(await panel.locator('[data-job="review"]').evaluate(el=>el===document.activeElement));
+  await click('Close panel');
   await p.locator('.case-launch').click();
   await click('Start exercise');await click('Examine witness account');
   await click('Give the accused sole control of the complaint');

@@ -1,3 +1,4 @@
+import type {VenueAction} from '../../world/layout/venueActions';
 import {routineWindow} from '../../../../shared/routine-window';
 import {venueStaff} from './venue-staff';
 import {reviewEvidence} from './city-review';
@@ -441,6 +442,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function jobCard(job:TeamJob){
     const states={working:tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
     const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]}),h('p',{text:job.brief}));
+    el.dataset.job=job.id;el.tabIndex=-1;
     for(const [room,name] of routes().filter(([id])=>id.startsWith('venue/'+place+'/job/'+job.id+'/'))){
       el.append(btn('Locate · '+name,()=>city.dispatchEvent(new CustomEvent('room-focus',{detail:room}))));
     }
@@ -763,6 +765,26 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const badge=h('span');badge.innerHTML=ICONS.city;
   aside.append(h('div',{class:'crew-title'},badge,label(tr('Cidade Qubit')),marker,btn('×',()=>toggle(false))),tabs,notice,directoryBody,sheet);
   root.append(aside,launch);
+  function useObject(e:Event){
+    const {action,room}=(e as CustomEvent<{action:VenueAction;room:string}>).detail;
+    if(!place||!routes().some(([id])=>id===room))return;
+    if(action==='inbox'){
+      const at=locations();
+      const host=scene().find(a=>at[a.id]===room)??scene()[0];
+      select(host?actorKey(host):person,true);
+      return;
+    }
+    if(action==='meeting'||action==='reports'){
+      if(team.guest||ctx.store.mock){notice.textContent=tr('Indisponível agora');toggle(true);return;}
+    }
+    council=action==='meeting';
+    tab=council?'mansion':action;
+    toggle(true);
+    const id=room.split('/job/')[1]?.split('/')[0];
+    const record=id&&Array.from(body.querySelectorAll<HTMLElement>('[data-job]')).find(el=>el.dataset.job===id);
+    if(record){record.scrollIntoView({block:'nearest'});record.focus({preventScroll:true});}
+  }
+  city.addEventListener('venue-object',useObject);
   function openMember(e:Event){select((e as CustomEvent<string>).detail);}
   city.addEventListener('team-member',openMember);
   city.addEventListener('team-inbox',()=>{threadSite='';prior='';group=true;tab='inbox';toggle(true);});
@@ -811,6 +833,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!aside.hidden)render();
     },
     destroy(){
+      city.removeEventListener('venue-object',useObject);
       window.removeEventListener('keydown',escape,true);window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
       root.classList.remove('city-team-open');
     }

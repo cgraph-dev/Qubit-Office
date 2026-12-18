@@ -1,3 +1,4 @@
+import {actionAt} from './layout/venueActions';
 import {roomStyle,type Finish} from './layout/roomStyle';
 import { reaction, ribbonWhip, swingPoint, tears } from '../art/town/gesture';
 import { reducedMotion } from './render/github-fx';
@@ -311,6 +312,15 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     hoverCbs.forEach((cb) => cb(id));
   };
 
+  function venueObject(x:number,y:number){
+    if(!o.venue)return;
+    const find=(area:typeof sim.building.rooms[number])=>inRect(area.rect,Math.floor(x/TILE),Math.floor(y/TILE));
+    const area=sim.building.rooms.find(find)??sim.building.core.find(find);
+    if(!area)return;
+    const action=actionAt(area,x,y);
+    if(action)return {action,room:area.id};
+  }
+
   /** Visita: um toque no chão leva o visitante até lá (num agente, abre o cartão dele). */
   const visitClick = (hit: Hit, at: { x: number; y: number }) => {
     if (hit?.type === 'agent') return setSelection(hit);
@@ -321,6 +331,11 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       const x=(w.x-r.x*TILE-7)*o.venueStage.width/(r.w*TILE-14);
       const y=(w.y-r.y*TILE-2)*o.venueStage.height/(r.h*TILE-18);
       if(!o.venueStage.dispatchEvent(new CustomEvent('scene-pick',{detail:{x,y},cancelable:true})))return;
+    }
+    const object=venueObject(w.x,w.y);
+    if(object){
+      canvas.dispatchEvent(new CustomEvent('venue-object',{detail:object,bubbles:true}));
+      return;
     }
     if (sim.visitorWalkTo(Math.floor(w.x / TILE), Math.floor(w.y / TILE))) followVisitor();
   };
@@ -541,6 +556,13 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       if (mouse) {
         const hit = pick(mouse.x, mouse.y);
         setHover(hit?.type === 'agent' ? hit.id : null);
+        if(o.venue){
+          const world=camera.screenToWorld(mouse.x,mouse.y);
+          const target=hit?.type==='agent'?undefined:venueObject(world.x,world.y);
+          const title=target?'Open '+target.action:'';
+          if(canvas.title!==title)canvas.title=title;
+          canvas.style.cursor=hover||target?'pointer':'grab';
+        }
       }
       // seleção de quem já foi embora
       if (selection?.type === 'agent' && !sim.chars.has(selection.id)) setSelection(null);
