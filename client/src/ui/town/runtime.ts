@@ -38,7 +38,14 @@ export async function showRuntime(root:HTMLElement,workspace:string,open:(id:str
           tool.value&&'Request '+tool.value+' only if permitted. Report any missing access.'].filter(Boolean).join('\n');
         open('qubit:'+r.profile+':'+s.id,draft);
       };
-      panel.append(button);
+      const info=h('details',{},h('summary',{text:'Seat #'+s.id+' · '+(s.room||'No assigned room')}),
+        line((s.provider??'Unknown provider')+' / '+(s.model??'Unknown model')),
+        line('Supervisor · '+(lead?.slug??'Owner')+' · '+(s.autonomy||'Policy unknown')),
+        line('Daily turns · '+(s.turnLimit==null?'No turn cap':s.turnsUsed+' / '+s.turnLimit)),
+        line('Budget · '+(r.caps?Object.entries(r.caps).map(([k,v])=>k+' '+(v?v+'¢':'uncapped')).join(' · '):'Unavailable')),
+        line('Capabilities · '+(s.status==='active'?'Task assignment and run requests':'Inactive')+
+          (r.seats.some(x=>x.supervisor_id===s.id)?' · supervisor review':'')));
+      panel.append(button,info);
     }
   }catch{panel.textContent='Qubit inventory unavailable. Check the local profile and owner connection.';}
 }

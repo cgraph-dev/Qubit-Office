@@ -23,7 +23,7 @@ const title=(key:string)=>key.split('/')[1].replace(/[-_]/g,' ').replace(/^./,s=
 const btn=(text:string,click:()=>void)=>h('button',{type:'button',text,on:{click}});
 const label=(text:string)=>h('strong',{text});
 const actorKey=(a:AgentInfo)=>a.id.startsWith('resident/')||a.id.startsWith('venue-host/') ? a.id :
-  JSON.stringify([a.provider,a.account,a.sessionId||a.id,a.kind==='sub'?a.id:'']);
+  JSON.stringify([a.provider,a.account,a.provider==='qubit'&&!a.qubitSession?a.id:a.sessionId||a.id,a.kind==='sub'?a.id:'']);
 const locals=recruits.map(([name],i)=>localProfile(name,i));
 const key='office.city.workspace';
 function workspace(){

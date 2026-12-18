@@ -67,3 +67,13 @@ it('keeps visiting residents out of live project floors even on a room ID collis
   syncProjects(rooms, 'hotel', [{id: 'resident/Kira', account: '', sessionId: '', roomId: 'local', status: 'idle'}], new Map([['local', 'Desk']]));
   expect(rooms.size).toBe(0);
 });
+
+it('retains a Qubit seat across new chats and migrates a saved reservation',()=>{
+  const a={provider:'qubit' as const,id:'qubit:demo:3',account:'demo',sessionId:'old'};
+  const r=room('hotel');
+  r.desks[0]=JSON.stringify([a.provider,a.account,a.id,a.sessionId]);
+  expect(restore(JSON.stringify([['hotel:0',r]])).get('hotel:0')!.desks[0]).toBe(session({...a,sessionId:'new'}));
+  expect(session(a)).not.toBe(session({...a,id:'qubit:other:3'}));
+  const chat={...a,id:'qubit:demo:chat:3'};
+  expect(session(chat)).not.toBe(session({...chat,sessionId:'new'}));
+});

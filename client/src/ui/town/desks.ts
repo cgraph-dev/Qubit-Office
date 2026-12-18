@@ -10,6 +10,9 @@ export function room(place: string, title = ''): OfficeRoom {
   return { place, title, notes: ['', '', ''], desks: ['', '', ''] };
 }
 export function session(a: Pick<AgentInfo, 'provider' | 'account' | 'id' | 'sessionId'>) {
+  // The numeric seat is durable. A chat and a process still require an exact session.
+  if(a.provider==='qubit'&&/^qubit:.+:\d+$/.test(a.id)&&!a.id.includes(':chat:'))
+    return JSON.stringify([a.provider,a.account,a.id,null]);
   return JSON.stringify([a.provider ?? 'claude', a.account, a.id, a.sessionId]);
 }
 export function assign(rooms: Rooms, key: string, index: number, id: string) {
@@ -35,6 +38,14 @@ export function restore(raw: string | null): Rooms {
       )
     )
       throw Error('room');
+    r.desks=r.desks.map((v:string)=>{
+      if(!v.startsWith('["qubit",'))return v;
+      try{
+        const [provider,account,id,sessionId]=JSON.parse(v);
+        if(typeof id==='string')return session({provider,account,id,sessionId});
+      }catch{ /* Unknown reservations must remain unavailable. */ }
+      return v;
+    });
     result.set(k, r);
   }
   return result;
