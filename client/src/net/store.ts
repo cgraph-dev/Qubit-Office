@@ -320,7 +320,7 @@ export class OfficeStore {
    * (agente que não recebe mensagens, fila cheia, acesso que não é local...). Sem conexão com o servidor: lança.
    * No ?mock=1 a entrega é fictícia (o simulador põe a atividade no agente).
    */
-  async sendMessage(agentId: string, text: string, attachments: readonly string[] = [], run = false): Promise<{ message: OutboxMessage } | { error: string }> {
+  async sendMessage(agentId: string, text: string, attachments: readonly string[] = [], run = false): Promise<{ message: OutboxMessage } | { error: string; uncertain?: boolean }> {
     if (this.mock) return this.mockSend(agentId, text);
     if (this.agent(agentId)?.provider === 'qubit') {
       if (attachments.length) return { error: 'Qubit City tasks accept text.' };
@@ -337,7 +337,7 @@ export class OfficeStore {
       const result = await send(approval.confirmation_id);
       const message = await result.json().catch(() => ({}));
       if (result.status !== 201 || message.ok !== true || message.status !== 'delivered') {
-        return { error: message.error || message.detail || message.code || 'Qubit could not assign the task' };
+        return { error: message.error || message.detail || message.code || 'Qubit could not assign the task', uncertain: result.status >= 500 || result.ok };
       }
       if (run && message.runState !== 'scheduled') message.runState = 'queued';
       return { message: { ...message, agentId } };

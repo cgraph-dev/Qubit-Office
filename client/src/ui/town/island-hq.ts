@@ -1,3 +1,6 @@
+import { duplicate as alreadySent, type Work, type Action, type Task } from '../../../../shared/island-work';
+import { islandInbox } from './island-inbox';
+import { parseSupervisors } from '../../../../shared/companies';
 import type { Assignments, Company, CompanySummary, IslandSeat } from '../../../../shared/companies';
 import { tr } from '../../../../shared/i18n';
 import { access } from '../../net/access';
@@ -98,7 +101,8 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       const company: Company = await connection.request('/' + list.value);
       if (req !== loading || !dialog.open) return;
       status.textContent = company.workspace + ' · ' + company.owner;
-      show(company);
+      const work: Work = await connection.request('/' + company.id + '/work');
+      if (req === loading && dialog.open) show(company, work);
     } catch {
       if (req === loading) status.replaceChildren(tr('Não foi possível abrir a empresa.'), button(tr('Tentar novamente'), load));
     }
@@ -106,7 +110,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
   list.onchange = load;
   void load();
 
-  function show(company: Company) {
+  function show(company: Company, work: Work) {
     const goal = area(3);
     goal.value = company.goal;
     const report = area(5);
@@ -121,6 +125,69 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       }), advice);
     const teams = new Map(departments());
     const brief = area(3);
+    const dependency = h('select');
+    const limits = [tr('Prazo'), tr('Custo máximo'), tr('Dados permitidos'), tr('Testes de aceitação'),
+      tr('Ações externas permitidas'), tr('Quando parar')].map(title => ({ title, input: h('input', { attrs: { maxlength: 512 } }) }));
+    const criteria = h('details', {}, h('summary', { text: tr('Condições do pedido') }),
+      note(tr('Estas instruções fazem parte da mensagem. Confira os limites do agente antes de enviar.')),
+      ...limits.map(({ title, input }) => field(title, input)), field(tr('Depende de'), dependency));
+    intro.append(criteria);
+    const inbox = h('details', { class: 'island-history' });
+    inbox.open = window.matchMedia('(min-width: 1050px)').matches;
+    const revisions = new Map<IslandSeat, (task: Task) => void>();
+    const label = (key: IslandSeat) => key === 'assistant' ? tr('Assistente') :
+      [teams.get(key), places.get(key)].filter(Boolean).join(' · ') || key;
+    const pause = button('', () => change({kind: work.paused ? 'resume' : 'pause'}));
+    function renderWork() {
+      const drafts = new Map([...inbox.querySelectorAll<HTMLTextAreaElement>('article textarea')]
+        .map(t => [t.closest('article')!.dataset.task, t.value]));
+      const prior = dependency.value;
+      dependency.replaceChildren(new Option(tr('Sem dependência'), ''));
+      for (const t of work.tasks) dependency.add(new Option(label(t.seat) + ' · ' + t.goal.slice(0,40) + ' · ' + t.id.slice(0,8), t.id));
+      dependency.value = prior;
+      pause.textContent = work.paused ? tr('Retomar envios') : tr('Pausar envios');
+      inbox.replaceChildren(h('summary', { text: tr('Histórico por objetivo') + ' · ' + work.tasks.length }),
+        islandInbox(work, label, focusAgent, change, previous => {
+          if (goal.value.trim() && goal.value.trim() !== previous && !window.confirm(tr('Substituir o objetivo deste rascunho?'))) return;
+          select(0);
+          goal.value = previous;
+          goal.dispatchEvent(new Event('input', { bubbles:true }));
+          goal.focus();
+        }, task => {
+          const prepare = revisions.get(task.seat);
+          if (!prepare || !available().some(a => session(a) === task.token)) {
+            status.textContent = tr('Agente indisponível');
+            return;
+          }
+          prepare(task);
+          inbox.open = false;
+        }));
+      for (const t of inbox.querySelectorAll<HTMLTextAreaElement>('article textarea'))
+        t.value = drafts.get(t.closest('article')!.dataset.task) ?? '';
+    }
+    async function update(action: Action) {
+      const next: Work = await connection.request('/' + company.id + '/work', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({version:work.version, action}),
+      });
+      if (next.version !== work.version + 1) throw Error();
+      work = next;
+      renderWork();
+    }
+    async function change(action: Action) {
+      if (busy) return;
+      lock(true);
+      refresh();
+      try {
+        await update(action);
+        status.textContent = company.workspace + ' · ' + company.owner;
+      } catch {
+        status.textContent = tr('A empresa ou o agente mudou. Reabra a sede.');
+      } finally {
+        lock(false);
+        refresh();
+      }
+    }
     const sections = [h('div'), h('div', {}, field(tr('Orientação comum para os departamentos'), brief)), h('div', {},
       field(tr('Decisão e próxima revisão'), report), memoryPanel(company, connection, report))];
     const tabs = [tr('Assistente'), tr('Departamentos'), tr('Memória')].map((name, i) =>
@@ -142,6 +209,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     function focusAgent(token: string) {
       const current = available().find(a => session(a) === token);
       if (busy || !current) {
+        if (!current) status.textContent = tr('Agente indisponível');
         refresh();
         return;
       }
@@ -169,8 +237,27 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         confirmSend.focus();
       });
       const text = () => [company.name + ' · ' + company.workspace, name, goal.value.trim(),
-        assistant ? '' : brief.value.trim(), draft.value.trim()].filter(Boolean).join('\n\n');
-      const sentRequests = new Set<string>();
+        assistant ? '' : brief.value.trim(), draft.value.trim(),
+        ...limits.filter(l => l.input.value.trim()).map(l => l.title + ' · ' + l.input.value.trim()),
+        dependency.value && tr('Depende de') + ' · ' + dependency.value,
+        correction && tr('Correção de') + ' · ' + correction.id].filter(Boolean).join('\n\n');
+      let correction: Task | undefined;
+      const request = () => ({ seat: key, token: seat.value, recipient: seat.selectedOptions[0]?.text ?? '',
+        goal: goal.value.trim(), message: text(), dependency: dependency.value, correction: correction?.id ?? '' });
+      const blocked = () => work.paused || alreadySent(work, request()) ||
+        (!!dependency.value && !work.tasks.some(t => t.id === dependency.value && t.state === 'accepted')) ||
+        (!!correction && (correction.token !== seat.value || correction.goal !== goal.value.trim()));
+      revisions.set(key, task => {
+        select(assistant ? 0 : 1);
+        goal.value = task.goal;
+        seat.value = task.token;
+        correction = task;
+        dependency.value = task.dependency;
+        draft.value = task.message + '\n\n' + tr('Correção solicitada') + ' · ' + task.events.at(-1)!.note;
+        invalidate();
+        refresh();
+        draft.focus();
+      });
       const duplicate = () => !assistant && !!seat.value && departmentSeats.some(other => other !== seat && other.value === seat.value);
       let roster = '';
       const invalidate = () => {
@@ -178,10 +265,11 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         review.hidden = false;
       };
       const confirmSend = button(tr('Enviar e executar'), async () => {
+        const proposed = request();
         const token = seat.value;
         const message = text();
         const target = available().find(a => session(a) === token);
-        if (busy || !target || preview.hidden || preview.textContent !== addressed() || duplicate() || sentRequests.has(token + ':' + message)) return;
+        if (busy || !target || preview.hidden || preview.textContent !== addressed() || duplicate() || blocked()) return;
         invalidate();
         lock(true);
         refresh();
@@ -196,11 +284,20 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
             result.textContent = tr('A empresa ou o agente mudou. Reabra a sede.');
             return;
           }
+          await update({kind:'reserve', brief: proposed, revision: company.revision});
+          const id = work.tasks[0].id;
+          if (!dialog.open || !available().some(a => session(a) === token)) {
+            await update({kind:'failed', id, note: tr('Agente indisponível')});
+            result.textContent = tr('Agente indisponível');
+            return;
+          }
           const sent = await ctx.store.sendMessage(target.id, message, [], true);
           if ('error' in sent) {
-            row.append(tr('Falha') + ' · ' + sent.error);
+            if (!sent.uncertain) await update({kind:'failed', id, note: sent.error});
+            row.append((sent.uncertain ? tr('Sem confirmação. Confira a fila antes de repetir.') : tr('Falha')) + ' · ' + sent.error);
           } else {
-            sentRequests.add(token + ':' + message);
+            await update({kind:'queued', id, note:sent.message.id});
+            correction = undefined;
             row.append((sent.message.runState === 'scheduled' ? tr('Agendada') : tr('Na fila')) + ' · ' + sent.message.id);
           }
         } catch {
@@ -215,9 +312,10 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       });
       invalidate();
       draft.value = plan;
-      seat.onchange = draft.oninput = invalidate;
+      seat.onchange = () => { correction = undefined; invalidate(); };
+      draft.oninput = invalidate;
       if (!assistant) brief.addEventListener('input', invalidate);
-      goal.addEventListener('input', invalidate);
+      goal.addEventListener('input', () => { correction = undefined; invalidate(); });
       report.addEventListener('input', () => { if (assistant) invalidate(); });
       cards.push(agents => {
         const signature = JSON.stringify(agents.map(a => [session(a), a.name]));
@@ -245,8 +343,9 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
           state.dataset.signal = selected ? signal(selected) : '';
         }
         seat.disabled = draft.disabled = busy;
-        review.disabled = busy || !selected || !goal.value.trim() || !draft.value.trim() || conflict || sentRequests.has(seat.value + ':' + text());
-        confirmSend.disabled = busy;
+        review.disabled = busy || !selected || !goal.value.trim() || !draft.value.trim() || conflict || blocked();
+        confirmSend.disabled = busy || blocked();
+        if (blocked()) invalidate();
         if (!preview.hidden && preview.textContent !== addressed()) invalidate();
       });
       const copy = button(tr('Adicionar decisão ao pedido'), () => {
@@ -265,16 +364,28 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     if (!active.length) sections[1].append(note(tr('Ative departamentos ao editar a empresa.')));
     for (const d of active) sections[1].append(card([teams.get(d.place), places.get(d.place)].filter(Boolean).join(' · ') || d.place,
       d.plan || tr('Proponha um teste pequeno com critérios de sucesso. Aguarde minha decisão.'), d.place));
+    const routing = h('details', {}, h('summary', {text: tr('Supervisor')}));
+    const links = active.map(({place}) => {
+      const supervisor = h('select');
+      supervisor.add(new Option(tr('Assistente'), ''));
+      for (const d of active) if (place !== d.place) supervisor.add(new Option(label(d.place), d.place));
+      supervisor.value = company.supervisors?.[place] ?? '';
+      routing.append(field(label(place), supervisor));
+      return { place, supervisor };
+    });
+    const routingError = note('');
+    routing.append(routingError);
+    const assignments = (): Assignments => Object.fromEntries([...choices].filter(([,s]) => s.value).map(([k,s]) => [k,s.value]));
+    const supervisors = () => parseSupervisors(Object.fromEntries(links.filter(l => l.supervisor.value)
+      .map(l => [l.place, l.supervisor.value])), assignments());
     const save = button(tr('Salvar atribuições'), async () => {
       if (busy || save.disabled) return;
-      const assignments: Assignments = {};
-      for (const [key, seat] of choices) if (seat.value) assignments[key] = seat.value;
       lock(true);
       refresh();
       try {
         const saved: Company = await connection.request('/' + company.id, {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...company, assignments }),
+          body: JSON.stringify({ ...company, assignments: assignments(), supervisors: supervisors() }),
         });
         if (saved.id !== company.id || saved.revision !== company.revision + 1) throw Error();
         company = saved;
@@ -286,10 +397,15 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         refresh();
       }
     });
-    content.append(h('div', { class: 'island-actions island-tabs' }, ...tabs), save, alerts, receipts, notice, intro, ...sections);
+    renderWork();
+    const editor = h('div', {class:'island-editor'}, h('div', { class: 'island-actions island-tabs' }, ...tabs),
+      h('div', {class:'island-actions'}, save, pause), routing, alerts, receipts, notice, intro, ...sections);
+    content.append(editor, inbox);
     select(section === 'departments' ? 1 : 0);
     refresh = () => {
-      brief.disabled = goal.disabled = report.disabled = busy;
+      pause.disabled = dependency.disabled = brief.disabled = goal.disabled = report.disabled = busy;
+      for (const {input} of limits) input.disabled = busy;
+      for (const el of inbox.querySelectorAll('button,textarea')) el.toggleAttribute('disabled', busy);
       const agents = available();
       watched.clear();
       notice.textContent = agents.length ? '' : tr('Para enviar, conecte um agente Qubit local. Você pode preparar rascunhos agora.');
@@ -298,7 +414,10 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       const assistant = choices.get('assistant')!.value;
       const leads = departmentSeats.map(s => s.value).filter(Boolean);
       remember?.(live.has(assistant) ? assistant : '', leads.filter(token => live.has(token)));
-      save.disabled = busy || leads.length !== new Set(leads).size ||
+      for (const {supervisor} of links) supervisor.disabled = busy;
+      const invalid = !supervisors();
+      routingError.textContent = invalid ? tr('Escolha departamentos com agentes e evite ciclos de supervisão.') : '';
+      save.disabled = busy || invalid || leads.length !== new Set(leads).size ||
         [...choices.values()].some(s => s.value && !live.has(s.value));
       const urgent = agents.filter(a => watched.has(a.id) && ['waiting', 'blocked', 'decision'].includes(signal(a)));
       const key = JSON.stringify(urgent.map(a => [session(a), a.name, signal(a)]));

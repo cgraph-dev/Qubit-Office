@@ -144,3 +144,20 @@
 .town .island-room.compact button { min-width: 28px; min-height: 28px; }
 .island-room.compact button:not(:hover,:focus-visible) span { max-width: 46px; }
 .island-room span { pointer-events: none; }
+
+.island-history { border-top: 1px solid #675278; padding: 10px 0; }
+.island-inbox article { margin: 10px 0; padding: 12px; background: #171326; border-left: 3px solid #86bcff; }
+.island-inbox article:is([data-state=pending],[data-state=returned]) { border-color: #ffda84; }
+.island-inbox article[data-state=accepted] { border-color: #66ece6; }
+.island-inbox article small { color: #bfb2d2; }
+.island-hq details input { width: 100%; }
+@media (min-width: 1050px) {
+  .island-hq:has(.island-history) { width: min(74rem, 96vw); }
+  .island-content:has(.island-history) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .island-history { position: sticky; top: 0; max-height: 78dvh; overflow-y: auto; }
+}
