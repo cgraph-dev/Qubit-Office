@@ -15,7 +15,7 @@ try{
     await route.fulfill({json:{version:10,members:[],jobs:[{
       state:'accepted',channel:'dm/'+id,at:1,id:'lesson',members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}],
       brief:'Training',review:'Clipy · AREC 1.4 · Complete · 00:00:02.000\nKey moments · 1\n00:00:01.250 · click',outputs:[{member:id,answer:text,model:'fixture',receipt:'receipt-42',file:{text,name:'lesson.md',sha256:createHash('sha256').update(text).digest('hex')}}]
-    },{state:'ready',id:'review',at:2,channel:'room/prison',brief:'Bank memo',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]},
+    },{state:'ready',id:'review',at:Date.now(),channel:'room/prison',brief:'Bank memo',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]},
     {state:'returned',id:'revise',at:3,channel:'room/bank',brief:'Training memo',review:'Add citations',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]}]}});
   });
   await p.goto('http://127.0.0.1:4748/?city=1&lang=en');
@@ -44,15 +44,17 @@ try{
   await panel.locator('[data-job="review"]').waitFor();
   assert.ok(await panel.locator('[data-job="review"]').evaluate(el=>el===document.activeElement));
   await click('Close panel');
-  await p.locator('.case-launch').click();
-  await click('Start exercise');await click('Examine witness account');
-  await click('Give the accused sole control of the complaint');
-  await panel.locator('.case-risk').waitFor();
-  await click('Reconsider response');await click('Use an independent reporting channel');
-  await panel.locator('.case-safe').waitFor();
-  await click('Close panel');
-  await p.locator('.case-launch').click();await click('Resume exercise');
-  await click('Draft private debrief');
+  const story=p.locator('.venue-world .crew-case[data-site=prison]');
+  const respond=name=>story.getByRole('button',{name,exact:true}).click();
+  await respond('Give the accused sole control of the complaint');
+  await story.locator('.case-risk').waitFor();
+  await respond('Reconsider response');await respond('Use an independent reporting channel');
+  await story.locator('.case-safe').waitFor();
+  await p.locator('[data-building=cafe]').click();
+  await p.locator('.venue-world .crew-case[data-site=cafe]').waitFor();
+  await p.locator('[data-building=prison]').click();
+  await story.locator('.case-safe').waitFor();
+  await respond('Draft private debrief');
   const draft=panel.locator('[data-city-draft]');
   assert.match(await draft.inputValue(),/University training/);
   await click('Follow');

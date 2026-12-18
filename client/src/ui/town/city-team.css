@@ -144,20 +144,40 @@
 @media(max-height:520px){.ui-root .city-team>.crew-tabs:has(>button:nth-child(10)) button{flex-direction:row;font-size:12px}.crew-directory{min-height:90px}}
 .crew-left .crew-person .crew-at{display:block;color:#9be2e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ui-root .crew-left .crew-actions:has(button:nth-child(3)) button{justify-content:center;flex-direction:column;gap:4px;padding:6px 1px;font-size:13px}
-.ui-root .city-team .case-launch{display:flex;align-items:center;gap:9px;background:#452333;color:#ffc58c}
-.crew-case,.case-body{display:grid;gap:12px;line-height:1.45}
-.crew-case :is(p,h3,blockquote,ol){margin:0}
-.case-cover{background:#33243f;border:1px solid #73506c;display:grid;gap:7px;padding:10px}
-.case-cover .crew-vista{width:100%;height:auto}
-.case-cover strong{font:18px var(--font-px);color:#ffe19b}
-.case-cover small{color:#ffb28e;letter-spacing:.1em}
-.case-steps{display:flex;list-style:none;padding:0;gap:5px}
-.case-steps li{flex:1;padding:5px 0;color:#d9cce9;border-bottom:3px solid #614567}
-.case-steps [aria-current=step]{color:#ffda8b;border-color:#ffc168}
-.case-body blockquote,.case-safe,.case-risk{display:grid;gap:7px;background:#352b49;padding:12px;border-left:3px solid #baaaff}
+.town.native-view .venue-world:has(.crew-case){display:flex;flex-direction:column;container-type:inline-size}
+.town.native-view .venue-world:has(.crew-case) canvas.town-native{min-height:0;height:0;flex:1 1 0}
+.venue-world .crew-case{flex:0 0 auto;max-height:34%;overflow:auto;display:flex;gap:14px;align-items:center;padding:9px 14px;background:linear-gradient(115deg,#34223f,#15192e 68%);color:#fff3e1;border-top:2px solid #ca759f;box-shadow:inset 0 2px #4e294d;font:15px/1.35 var(--font-ui,sans-serif);text-align:left}
+.crew-case :is(p,blockquote){margin:0}
+.crew-case .case-cover{flex:0 0 165px;display:grid;gap:4px}
+.town.scene .crew-case .crew-vista{flex:none;width:100%;height:34px;object-fit:cover;image-rendering:pixelated}
+.crew-case strong{color:#ffdc95}
+.crew-case .case-cover small{font-size:11px;letter-spacing:.08em;color:#ffb6ac}
+.crew-case .case-cover strong:first-of-type{display:none}
+.crew-case .case-body{flex:1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(190px,1fr);align-items:center;gap:6px 16px}
+.case-statement{grid-row:span 5;display:grid;gap:4px}
+.crew-case[data-phase=incident] .case-statement{grid-column:1/-1}
+.crew-case blockquote,.case-safe,.case-risk{padding:5px 9px;border-left:3px solid #87d6ed;background:#21334b}
+.crew-case blockquote strong{color:#94edfa}
 .case-safe{border-color:#83eed0;background:#163843}
 .case-risk{border-color:#ff8f87;background:#472338}
-.ui-root .city-team .case-body button{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;min-height:44px;padding:10px}
+.crew-case :is(button,select){max-width:100%;min-width:0;white-space:normal;display:flex;align-items:center;gap:6px;text-align:left;background:#47345c;border:1px solid #9777b5;box-shadow:0 2px #100f21;border-radius:4px;color:#fff4db;font:inherit;cursor:pointer;padding:5px 9px}
+.crew-case button:is(:hover,:focus-visible){background:#ffc972;color:#231634}
+.crew-case .case-cover button{justify-self:start;background:transparent;border:0;box-shadow:none;padding:1px;font-size:13px;color:#a6e5f4}
+.crew-case .case-cover button:hover{color:#fff}
+.crew-case.folded .case-cover{display:flex;align-items:center;gap:16px;flex:auto}
+.crew-case.folded :is(.case-body,.crew-vista),.crew-case small:empty{display:none}
+.crew-case[data-phase=review] .case-body{grid-template-columns:1fr 1fr minmax(160px,.7fr)}
+.crew-case[data-phase=review] :is(.case-risk,.case-safe){grid-row:span 5}
+@container(max-width:850px){
+  .venue-world .crew-case{display:block;padding:7px 10px;font-size:14px}
+  .crew-case .case-cover{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .crew-case .crew-vista{display:none}
+  .crew-case[data-phase=review] .case-body{grid-template-columns:1fr 1fr}
+}
+@container(max-width:560px){
+  .crew-case .case-body,.crew-case[data-phase=review] .case-body{display:flex;align-items:stretch;flex-direction:column}
+  .crew-case .case-cover{flex-wrap:wrap}
+}
 .crew-library,.library-results{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .crew-library :is(pre,small,summary){display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .crew-library pre{max-height:215px;overflow:auto;background:#151523;padding:8px;font-size:13px}

@@ -663,6 +663,10 @@ export class Overlay {
 
   private bubbleFor(ch: Character, head: HeadInfo, now: number, opts: WorldOptions, selected: boolean, hovered: boolean): Bubble | null {
     if (opts.bubbles === 'none') return null;
+    const story=this.ctx.canvas?.dataset;
+    if(story?.caseActor===ch.id&&story.caseLine&&!ch.leaving){
+      return this.takeBubble(ch,head,'',story.caseLine,'say',76,1,now);
+    }
     if(ch.roomId.includes('/job/') && ch.info.activity && (opts.bubbles==='all'||selected||hovered||ch.mode==='work')){
       const act=ch.info.activity;
       return this.takeBubble(ch,head,act.icon,act.text,ch.mode==='work'?'info':'deliver',selected?80:60,1,act.at);

@@ -59,6 +59,8 @@ try{
     if(await p.locator('.town-advisory[open]').count()){await p.keyboard.press('Escape');continue;}
     await p.waitForTimeout(140);
     if(!await native.isVisible()||await native.getAttribute('data-venue')!==id){console.log('Separate destination',id);continue;}
+    assert.equal(await p.locator('.venue-world .crew-case[data-site="'+id+'"]:visible').count(),1,id);
+    assert.equal(await p.locator('.case-launch').count(),0);
     checked.push(id);
     const count=await left.locator('.crew-route button').count();
     assert.ok(count>=4,id);

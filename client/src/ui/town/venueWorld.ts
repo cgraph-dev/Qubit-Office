@@ -66,7 +66,7 @@ export function venueWorld(
     const source = new OfficeStore();
     // This roster stays in the private room simulation. No desks, sessions,
     // permission requests or task assignments are created in the live store.
-    hosts = !Object.hasOwn(exhibits,place)||place==='island'?[]:[0,1,2].map(slot=>venueStaff(place,slot));
+    hosts = !Object.hasOwn(exhibits,place)?[]:[0,1,2].map(slot=>venueStaff(place,slot));
     canvas.dataset.hosts=String(hosts.length);
     let previous = '';
     const originalHosts=hosts;

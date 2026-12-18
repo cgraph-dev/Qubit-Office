@@ -1,12 +1,13 @@
+import {SAY_FONT,SAY_MAX_W} from '../../world/render/officeBubble';
 import {briefing} from '../../world/layout/briefings';
 import {h} from '../dom';
 import {districtView,cityBadge} from './city-badges';
 import type {Member} from '../../../../shared/city-team';
 
-export function casePanel(site:string,name:string,workspace:string,people:Member[],draft:(id:string,text:string)=>void){
+export function casePanel(site:string,name:string,workspace:string,people:Member[],draft:(id:string,text:string)=>void,canvas:HTMLCanvasElement){
   const card=h('section',{class:'crew-case'});
   const data=briefing(site);
-  if(!data)return h('p',{text:'Visit a building to review its case.'});
+  if(!data)throw Error('Missing venue briefing');
   const key='city.case.v1.'+workspace+'.'+site;
   const {incident,clue,topic,options,safe}=data;
   const control=(text:string,go:()=>void)=>h('button',{type:'button',text,on:{click:go}});
@@ -14,26 +15,57 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
   const content=h('div',{class:'case-body',attrs:{'aria-live':'polite'}});
   const note=h('small',{role:'status'});
   const topics={labor:'Coercion and exploitation',custody:'Abuse of authority',fraud:'Financial coercion',privacy:'Image abuse and privacy',violence:'Violence and intimidation'};
-  card.append(heading,h('h3',{text:topics[topic]}),content,note);
+  card.dataset.site=site;
+  const fold=control('Minimize',()=>{
+    const folded=card.classList.toggle('folded');
+    fold.textContent=folded?'Show dialogue':'Minimize';
+    fold.setAttribute('aria-expanded',String(!folded));
+    if(folded)delete canvas.dataset.caseLine;
+    else narrate();
+  });
+  fold.setAttribute('aria-expanded','true');
+  heading.append(h('strong',{text:topics[topic]}),fold);
+  card.append(heading,content,note);
   let progress='';
   try{progress=localStorage.getItem(key)??'';}catch{/* session only */}
+  let tick=0;
+  let voice:string[]=[];
+  let cursor=0;
+  function narrate(){
+    if(card.classList.contains('folded')||document.hidden||!voice.length)return;
+    const speaker=progress==='start'?0:progress==='evidence'?1:2;
+    canvas.dataset.caseActor='venue-host/'+site+'/'+speaker;
+    if(cursor>=voice.length){delete canvas.dataset.caseLine;return;}
+    canvas.dataset.caseLine=voice[cursor++];
+  }
   function save(value:string){
     progress=value;
     try{localStorage.setItem(key,value);}catch{note.textContent='Progress lasts only while this panel stays open.';}
     draw();
-    content.querySelector('button')?.focus();
+
   }
   function draw(){
     const reveal=progress!=='start';
     const chosen=progress==='0'||progress==='1';
-    const stages=h('ol',{class:'case-steps'},...['Incident','Evidence','Review'].map((text,i)=>h('li',{text,attrs:{'aria-current':(chosen?2:reveal?1:0)===i?'step':'false'}})));
-    content.replaceChildren(stages,h('p',{text:incident}));
-    if(!reveal){
-      content.append(control('Examine witness account',()=>save('evidence')));
-      return;
+    delete canvas.dataset.caseLine;
+    card.dataset.phase=chosen?'review':reveal?'evidence':'incident';
+    const speaker=people.find(m=>m.id==='venue-host/'+site+'/0');
+    const label=speaker?speaker.name+' · '+speaker.role:data!.lead;
+    const line=chosen?options[2]:reveal?clue:incident;
+    const metrics=document.createElement('canvas').getContext('2d')!;
+    metrics.font=SAY_FONT;
+    voice=[];
+    for(const word of line.split(/\s+/)){
+      const longer=voice.at(-1)+' '+word;
+      if(!voice.length||metrics.measureText(longer).width>SAY_MAX_W-19)voice.push(word);
+      else voice[voice.length-1]=longer;
     }
+    cursor=0;narrate();
+    const statement=h('div',{class:'case-statement'},h('strong',{text:label}),h('p',{text:incident}));
+    content.replaceChildren(statement);
+    if(!reveal)return;
     const witness=people.find(m=>m.id==='venue-host/'+site+'/1');
-    content.append(h('blockquote',{},h('strong',{text:witness?witness.name+' · '+witness.role:'Witness account'}),h('p',{text:clue})));
+    statement.append(h('blockquote',{},h('strong',{text:witness?witness.name+' · '+witness.role:'Witness account'}),h('p',{text:clue})));
     if(!chosen){
       content.append(h('strong',{text:'Which response reduces risk?'}));
       for(const i of [0,1])content.append(control(options[i],()=>save(String(i))));
@@ -52,9 +84,23 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
       button.prepend(cityBadge('inbox'));
       content.append(who,button,h('small',{text:'Review the draft before sending. No automatic dispatch.'}));
     }
-    content.append(control('Start again',()=>save('start')));
+    content.append(control('Replay scene',()=>{save('start');advance()}));
   }
-  content.append(h('p',{text:'For adults. Contains descriptions of abuse, sexual coercion or violence. You can close the exercise at any time.'}),
-    control(progress?'Resume exercise':'Start exercise',()=>save(progress||'start')));
-  return card;
+  let advanceTimer=0;
+  function advance(){
+    clearTimeout(advanceTimer);
+    if(progress!=='start')return;
+    advanceTimer=window.setTimeout(()=>{
+      if(document.hidden||card.classList.contains('folded'))return advance();
+      save('evidence');
+    },Math.max(5000,voice.length*2900));
+  }
+  if(!['0','1','evidence'].includes(progress))progress='start';
+  draw();advance();
+  tick=window.setInterval(narrate,2900);
+  return {card,dispose(){
+    clearInterval(tick);clearTimeout(advanceTimer);
+    delete canvas.dataset.caseLine;delete canvas.dataset.caseActor;
+    card.remove();
+  }};
 }

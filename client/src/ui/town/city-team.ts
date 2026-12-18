@@ -17,7 +17,7 @@ import {tr} from '../../../../shared/i18n';
 import {recruits} from '../../../../shared/residents';
 import type {AgentInfo} from '../../../../shared/types';
 import {formats} from '../../../../shared/city-deliverables';
-import {staffOffice,type CityTool,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
+import {staffOffice,reviewExpired,type CityTool,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
 import catalog from '../../../../scripts/city-skills.lock.json';
 import {h} from '../dom';
 import {createAvatar} from '../avatar';
@@ -142,7 +142,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function toggle(open:boolean){
     root.classList.toggle('city-team-open',open);
     aside.hidden=!open;launch.hidden=open;
-    if(open) render();else {if(tab==='case')sheet.hidden=true;queue.bind(null);}
+    if(open) render();else {queue.bind(null);}
   }
   function select(id:string,shared=false,site='',parent=''){
     threadSite=site;
@@ -191,9 +191,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     overview.prepend(cityBadge('buildings'));
     const chat=btn('Room chat',()=>select(actors.length?actorKey(actors[0]):person,true));
     chat.prepend(cityBadge('inbox'));
-    const study=btn('18+ Case',()=>{tab='case';toggle(true);if(ctx.isNarrow())ctx.togglePanel('sidebar',false);});
-    study.prepend(cityBadge('case'));
-    const tools=h('div',{class:'crew-actions'},overview,chat,...(briefing(place)?[study]:[]));
+    const tools=h('div',{class:'crew-actions'},overview,chat);
     const filter=()=>{
       query=find.value;
       const match=(text:string)=>text.toLowerCase().includes(query.trim().toLowerCase());
@@ -495,13 +493,19 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       el.append(h('a',{text:b.label+' · '+b.status,attrs:{href:'http://127.0.0.1:3149/issues/'+encodeURIComponent(b.issue),target:'_blank',rel:'noreferrer'}}),
         h('small',{text:'Paperclip · $'+(b.spent/100).toFixed(2)+(b.budget?' / $'+(b.budget/100).toFixed(2):'')}));
     }
-    if(['ready','accepted','returned'].includes(job.state))el.append(btn(job.board?tr('Sincronizar revisão'):tr('Compartilhar tarefa com Paperclip'),()=>void request({kind:'sync',id:job.id})));
+    if(job.boardError)el.append(h('small',{text:job.boardError==='conflict'?'Board differs from this decision. Check both records before retrying.':'Board unavailable. Local work saved. Retry sync when connected.'}));
+    if(job.withdrawnAt)el.append(h('small',{text:'Withdrawn from Library and future worker context. Prior copies remain.'}));
+    if(!team.guest&&!job.withdrawnAt&&!reviewExpired(job)&&['ready','accepted','returned'].includes(job.state))el.append(btn(job.board?tr('Sincronizar revisão'):tr('Compartilhar tarefa com Paperclip'),()=>void request({kind:'sync',id:job.id})));
     if(job.review){
       el.append(h('p',{text:job.review}));
       const viewer=clipViewer(job.review);
       if(viewer)el.append(viewer);
     }
-    if(job.state==='ready'){
+    if(reviewExpired(job)){
+      el.append(h('small',{text:'Review expired. The owner can reopen it for 24 hours.'}));
+      if(!team.guest)el.append(btn('Reopen review',()=>void request({kind:'renew-review',id:job.id})));
+    }else if(job.state==='ready'&&(!team.guest||job.channel.startsWith('dm/'))){
+      if(job.reviewUntil)el.append(h('small',{text:'Review by '+new Date(job.reviewUntil).toLocaleString()}));
       const review=h('textarea',{attrs:{placeholder:tr('Evidência da revisão'),rows:3,maxlength:2000}});
       const decide=(accepted:boolean)=>{
         if(!review.value.trim())return review.focus();
@@ -509,7 +513,10 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       };
       el.append(review,reviewEvidence(review),btn(tr('Aprovar etapa'),()=>decide(true)),btn(tr('Pedir nova tentativa'),()=>decide(false)));
     }
-    if(job.state==='returned'||job.state==='accepted')el.append(btn(tr('Preparar próxima etapa'),()=>{
+    if(!team.guest&&job.state==='accepted'&&!job.withdrawnAt)el.append(btn('Withdraw from Library',()=>{
+      if(confirm('Remove this source from Library and future worker context? Existing copies and task history remain.'))void request({kind:'withdraw',id:job.id});
+    }));
+    if(!job.withdrawnAt&&(job.state==='returned'||job.state==='accepted'))el.append(btn(tr('Preparar próxima etapa'),()=>{
       const feedback=job.review??job.outputs.find(o=>o.check&&!o.check.passed)?.check?.reason??'';
       if(!drafts.get(job.channel))drafts.set(job.channel,feedback);
       const shared=job.channel.startsWith('room/');
@@ -673,10 +680,35 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       }),submit,thread);
     showThread();
   }
+    const prepare=(id:string,text:string)=>{
+        const key='dm/'+id;
+        const prior=drafts.get(key);
+        const combined=prior?prior+'\n\n'+text:text;
+        if(combined.length>6000){notice.textContent='Shorten your existing draft before adding this source.';return;}
+        drafts.set(key,combined);
+        select(id);
+        const editor=body.querySelector<HTMLTextAreaElement>('[data-city-draft]');
+        const detail=editor?.closest('details');
+        if(detail)detail.open=true;
+        editor?.focus();
+    };
+
+  let storyKey='',story:ReturnType<typeof casePanel>|undefined;
+  function roomStory(){
+    const world=city.querySelector<HTMLElement>('.venue-world');
+    const canvas=world?.querySelector<HTMLCanvasElement>('canvas.town-native');
+    const scope=(ctx.store.snapshot?.meta.demo?'demo':'live')+workspaceId;
+    const key=briefing(place)&&canvas?scope+'/'+place:'';
+    if(key===storyKey)return;
+    story?.dispose();story=undefined;storyKey=key;
+    if(!key||!world||!canvas)return;
+    story=casePanel(place,places.get(place)??place,scope,scene().map(member),prepare,canvas);
+    world.append(story.card);
+  }
   function render(){
+    roomStory();
     const demo=!!ctx.store.snapshot?.meta.demo;
     if(!demo&&tab==='paper')tab='reports';
-    if(tab==='case'&&!briefing(place))tab='buildings';
     marker.textContent=demo?'Demo':'Workspace';
     const dirKey=JSON.stringify([place,team.version,team.guest,workspaceId]);
     if(directoryKey!==dirKey){
@@ -684,10 +716,6 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       const scroll=directoryBody.scrollTop;
       directoryBody.replaceChildren();
       if(place)directoryBody.append(btn(tr('Mesas de trabalho'),openDesks));
-      if(briefing(place)){
-        const study=btn('18+ Awareness exercise',()=>showPanel('case'));
-        study.className='case-launch';study.prepend(cityBadge('case'));directoryBody.append(study);
-      }
       collaboration();buildings();
       directoryBody.scrollTop=scroll;
     }
@@ -703,10 +731,10 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(tab==='buildings'){sheet.hidden=true;return;}
     if(tab==='inbox'&&!directory().has(person))person=directory().keys().next().value??'';
     const who=tab==='terminal'||tab==='inbox'?directory().get(person):undefined;
-    const name=tab==='case'?'Case review':tab==='terminal'?'Terminal · '+(who?.name??'Visitor'):tab==='inbox'&&!group&&who?'Agent · '+who.name:panels.find(x=>x[0]===tab)?.[1]??tab;
-    const nextKey=[tab,who?.id,group,council,workspaceId,tab==='case'?place:'',tab==='library'?team.version:''].join('/');
+    const name=tab==='terminal'?'Terminal · '+(who?.name??'Visitor'):tab==='inbox'&&!group&&who?'Agent · '+who.name:panels.find(x=>x[0]===tab)?.[1]??tab;
+    const nextKey=[tab,who?.id,group,council,workspaceId,tab==='library'?team.version:''].join('/');
     const switched=drawerKey!==nextKey||sheet.hidden;
-    const retain=!(sheet.hidden&&tab==='case')&&drawerKey===nextKey&&['reports','saas','store','workspace','paper','terminal','case','library'].includes(tab)&&body.childElementCount>0;
+    const retain=drawerKey===nextKey&&['reports','saas','store','workspace','paper','terminal','library'].includes(tab)&&body.childElementCount>0;
     drawerKey=nextKey;
     sheet.hidden=false;sheet.dataset.panel=tab;sheet.setAttribute('aria-label',name);
     const close=btn('×',()=>{tab='buildings';closePanel();});
@@ -723,23 +751,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(retain){if(tab==='terminal')terminal?.refresh();return;}
     terminal=undefined;queue.bind(null);body.replaceChildren();
     if(switched)body.scrollTop=0;
-    const prepare=(id:string,text:string)=>{
-        const key='dm/'+id;
-        const prior=drafts.get(key);
-        const combined=prior?prior+'\n\n'+text:text;
-        if(combined.length>6000){notice.textContent='Shorten your existing draft before adding this source.';return;}
-        drafts.set(key,combined);
-        select(id);
-        const editor=body.querySelector<HTMLTextAreaElement>('[data-city-draft]');
-        const detail=editor?.closest('details');
-        if(detail)detail.open=true;
-        editor?.focus();
-    };
     if(tab==='library'){
       body.append(library(team,[...directory().values()],prepare));return;
-    }
-    if(tab==='case'){
-      body.append(casePanel(place,places.get(place)??place,(demo?'demo':'live')+workspaceId,scene().map(member),prepare));return;
     }
     if(tab==='terminal'&&who){
       terminal=visitorConsole(who,()=>team,drafts,request,title);
@@ -807,7 +820,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(!city.open)return;
     const pending=team.jobs.find(j=>j.board?.status==='pending'&&j.state==='ready'&&
       (tab==='tasks'||tab==='inbox'&&j.channel===channel()));
-    void request(pending?{kind:'sync',id:pending.id}:undefined);
+    void request(pending&&!team.guest&&!reviewExpired(pending)?{kind:'sync',id:pending.id}:undefined);
   };
   window.addEventListener('focus',focus);
   void request();
@@ -828,7 +841,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     shared(){select(scene().map(a=>actorKey(a))[0]??person,true);},
     room(id:string,visible:boolean){
       if(id!==place){threadSite='';prior='';query='';}
-      place=id;syncTeam();
+      place=id;syncTeam();roomStory();
       left.hidden=!id||!visible;signature='';
       if(visible)refreshLeft();
       aside.hidden=!visible||!root.classList.contains('city-team-open');
@@ -837,6 +850,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!aside.hidden)render();
     },
     destroy(){
+      story?.dispose();
       city.removeEventListener('venue-object',useObject);
       window.removeEventListener('keydown',escape,true);window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
       root.classList.remove('city-team-open');
