@@ -2,7 +2,7 @@ import {exhibits} from '../../world/layout/venue';
 import {tr} from '../../../../shared/i18n';
 import {recruits} from '../../../../shared/residents';
 import type {AgentInfo} from '../../../../shared/types';
-import type {Team,TeamAction,Member,TeamJob} from '../../../../shared/city-team';
+import {staffOffice,type CityTool,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
 import catalog from '../../../../scripts/city-skills.lock.json';
 import {h} from '../dom';
 import {createAvatar} from '../avatar';
@@ -161,7 +161,23 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       rows.replaceChildren(...all.map(m=>row(m,()=>select(m.id))));
     };
     search.oninput=filter;filter();
-    body.append(search,rows);
+    const office=h('select',{attrs:{'aria-label':tr('Escritório')}});
+    for(const [id,name] of places)office.add(new Option(name,id));
+    if(place && places.has(place))office.value=place;
+    const skill=h('select',{attrs:{'aria-label':tr('Habilidades')}});
+    for(const k of skills)skill.add(new Option(title(k)+' · '+k.split('/')[0],k));
+    const suggest=()=>{skill.value=names[office.value]??skills[0];};
+    office.onchange=suggest;suggest();
+    const assign=btn(tr('Contratação automática'),async()=>{
+      if(busy)return;
+      const hire=staffOffice([...directory().values()],office.value,skill.value,title(skill.value));
+      if(!hire){notice.textContent=tr('Nenhum resultado');return;}
+      await request({kind:'save',members:[hire]});
+      if(assigned.get(hire.id)?.office===hire.office&&assigned.get(hire.id)?.skills.includes(skill.value)){
+        navigate(office.value);select(hire.id,true);
+      }
+    });
+    body.append(h('details',{},h('summary',{text:tr('Encontrar especialista')}),office,skill,assign),search,rows);
   }
   function buildings(){
     const find=h('input',{attrs:{placeholder:tr('Destinos')}});
@@ -205,7 +221,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     for(const output of job.outputs){
       el.append(label(job.members.find(m=>m.id===output.member)?.name??''),h('p',{text:output.answer}),
         h('small',{text:output.model+' · '+output.receipt}));
+      if(output.usage)el.append(h('small',{text:output.usage.session+' · '+output.usage.tokens+' tokens · $'+output.usage.cost}));
     }
+    if(job.tool)el.append(h('small',{text:'Git · '+job.tool}));
+    if(job.board){
+      const b=job.board;
+      el.append(h('a',{text:b.label+' · '+b.status,attrs:{href:'http://127.0.0.1:3149/issues/'+encodeURIComponent(b.issue),target:'_blank',rel:'noreferrer'}}),
+        h('small',{text:'Paperclip · $'+(b.spent/100).toFixed(2)+(b.budget?' / $'+(b.budget/100).toFixed(2):'')}));
+    }
+    if(['ready','accepted','returned'].includes(job.state))el.append(btn(job.board?tr('Sincronizar revisão'):tr('Compartilhar tarefa com Paperclip'),()=>void request({kind:'sync',id:job.id})));
     if(job.review)el.append(h('p',{text:job.review}));
     if(job.state==='ready'){
       const review=h('input',{attrs:{placeholder:tr('Evidência da revisão'),maxlength:2000}});
@@ -270,14 +294,21 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const message=h('textarea',{attrs:{rows:3,maxlength:6000,placeholder:tr('Mensagem')}});
     message.value=drafts.get(target)??'';
     message.oninput=()=>{drafts.set(target,message.value);};
+    const tool=h('select',{attrs:{'aria-label':tr('Inspecionar repositório')}});
+    tool.add(new Option(tr('Sem ferramentas'),''));
+    tool.add(new Option('Git · status','git'));
+    tool.add(new Option('Git · ls-files','files'));
+    tool.add(new Option('Git · diff --stat','changes'));
+    const worker=h('input',{attrs:{type:'checkbox'}});
+    const route=h('label',{},worker,h('span',{text:' Qubit CLI · Strata'}));
     const send=()=>{
       if(!message.value.trim()||busy)return;
       const members=[m,...Array.from(add.selectedOptions,o=>people.get(o.value)!)];
       if(members.length>4){notice.textContent=tr('Convidar até 3 pessoas');return;}
-      void request({kind:'run',members,brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
+      void request({kind:'run',members,tool:(tool.value||undefined) as CityTool|undefined,worker:worker.checked,brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
     };
     message.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}};
-    body.append(label(tr('Strata local · somente texto · US$ 0')),message,
+    body.append(label('Strata · $0'),h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool,route),message,
       voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
         message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
       }),btn(tr('Enviar')+' · Strata',send),thread);
@@ -314,7 +345,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(team.jobs.some(j=>j.state==='working')) void request();
     if(composer.el.isConnected)composer.render(current().find(a=>actorKey(a)===person));
   },1300);
-  const focus=()=>{if(city.open)void request();};
+  const focus=()=>{
+    if(!city.open)return;
+    const pending=team.jobs.find(j=>j.board?.status==='pending'&&j.state==='ready'&&
+      (tab==='tasks'||tab==='inbox'&&j.channel===channel()));
+    void request(pending?{kind:'sync',id:pending.id}:undefined);
+  };
   window.addEventListener('focus',focus);
   void request();
   toggle(!ctx.isNarrow() && window.innerWidth>=1160);

@@ -1,12 +1,25 @@
 export type Member={id:string;name:string;role:string;skills:string[];office?:string};
 export type TeamJob={
-  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;
+  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean;
   state:'working'|'ready'|'accepted'|'returned'|'failed';
-  outputs:{member:string;answer:string;model:string;receipt:string}[];
+  outputs:{member:string;answer:string;model:string;receipt:string;usage?:{session:string;calls:number;tokens:number;cost:number}}[];
   review?:string;
+  board?:{issue:string;approval:string;label:string;status:string;spent:number;budget:number};
 };
 export type Team={version:number;members:Member[];jobs:TeamJob[]};
 export type TeamAction=
+  | {kind:'sync';id:string}
   | {kind:'save';members:Member[]}
-  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;approved:true}
+  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean;approved:true}
   | {kind:'review';id:string;review:string;accepted:boolean};
+
+export type CityTool='git'|'files'|'changes';
+export function staffOffice(roster:Member[],office:string,skill:string,specialty:string){
+  const local=roster.filter(m=>m.id.startsWith('resident/')&&(!m.office||m.office===office));
+  const match=local.find(m=>m.office===office&&m.skills.includes(skill))??
+    local.find(m=>!m.office&&m.skills.includes(skill));
+  if(match)return {...match,office};
+  const trainee=local.find(m=>!m.office&&m.skills.length<4);
+  if(!trainee)return;
+  return {...trainee,role:specialty,office,skills:[skill,...trainee.skills]};
+}
