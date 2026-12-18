@@ -1,3 +1,4 @@
+import {courseFor} from './city-training';
 import {routineWindow,validWindow} from '../shared/routine-window';
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdir,readFile,rename,writeFile} from 'node:fs/promises';
@@ -63,11 +64,11 @@ export class CityTeam {
     if(!member(m))return;
     return {text:await instructions(m)};
   }
-  private recruit(t:Team,office:string,skill:string,exclude:string[]=[]){
+  private recruit(t:Team,office:string,skill:string,exclude:string[]=[],distinct=false){
     const available=recruits.map(([name])=>t.members.find(m=>m.id==='resident/'+name)??{id:'resident/'+name,name,role:'',skills:[]});
     const role=skill.split('/')[1].replace(/[-_]/g,' ');
     const existing=t.members.find(m=>m.office===office&&m.skills.includes(skill)&&!exclude.includes(m.id));
-    return existing??staffOffice(available.filter(m=>!exclude.includes(m.id)),office,skill,role)??staffOffice(available,office,skill,role);
+    return existing??staffOffice(available.filter(m=>!exclude.includes(m.id)),office,skill,role)??(distinct?undefined:staffOffice(available,office,skill,role));
   }
   private async runGoal(job:TeamJob){
     if(await this.workspaceStopped())throw Error('Workspace paused');
@@ -81,7 +82,7 @@ export class CityTeam {
         const current=state.jobs.find(j=>j.id===job.id);
         if(!current?.goal||current.state!=='working'||current.goal.stop)return false;
         if(!index)current.goal=plan;
-        const person=this.recruit(state,office,step.skill,current.goal.steps.flatMap(s=>s.member?[s.member]:[]));
+        const person=this.recruit(state,office,step.skill,current.goal.steps.slice(0,index).flatMap(s=>s.member?[s.member]:[]),!!job.lessonOf);
         if(!person)throw Error('No available specialist');
         current.goal.steps[index].member=person.id;
         if(!current.members.some(m=>m.id===person.id))current.members.push(person);
@@ -168,7 +169,7 @@ export class CityTeam {
     const id=a?.kind==='resume'?a.id:randomUUID();
     const saved=await this.edit(async t=>{
       if(!a || t.version!==version) return false;
-      if(['resume','goal','routine','run'].includes(a.kind)&&await this.workspaceStopped())return false;
+      if(['resume','goal','lesson','routine','run'].includes(a.kind)&&await this.workspaceStopped())return false;
       if(a.kind==='discovery'){
         if(reader!=='owner'||typeof a.enabled!=='boolean'||!t.intake)return false;
         t.discovery=a.enabled;return true;
@@ -183,6 +184,16 @@ export class CityTeam {
         const job=t.jobs.find(j=>j.id===a.id);
         if(reader!=='owner'||!job?.goal||job.state!=='working')return false;
         job.goal.stop=true;job.state='failed';return true;
+      }
+      if(a.kind==='lesson'){
+        if(reader!=='owner'||a.approved!==true||t.jobs.some(j=>j.state==='working'))return false;
+        const course=courseFor(t,a.id);
+        if(!course)return false;
+        const instructor=this.recruit(t,course.channel.slice(5),'star/teach-me');
+        if(!instructor)return false;
+        t.members=[instructor,...t.members.filter(m=>m.id!==instructor.id)];
+        t.jobs.unshift({...course,id,at:Date.now(),state:'working',members:[instructor],outputs:[]});
+        return true;
       }
       if(a.kind==='goal'){
         if(reader!=='owner'||a.approved!==true||!text(a.office,48)||!/^[a-z0-9_-]+$/.test(a.office)||
@@ -253,7 +264,7 @@ export class CityTeam {
       for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
       return true;
     });
-    if(saved&&(a.kind==='goal'||a.kind==='resume')){
+    if(saved&&(a.kind==='goal'||a.kind==='lesson'||a.kind==='resume')){
       this.active.add(id);
       void this.runGoal(saved.jobs.find(j=>j.id===id)!).catch(error=>this.edit(t=>{
         const j=t.jobs.find(j=>j.id===id);

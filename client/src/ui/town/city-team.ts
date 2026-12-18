@@ -444,6 +444,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     for(const [room,name] of routes().filter(([id])=>id.startsWith('venue/'+place+'/job/'+job.id+'/'))){
       el.append(btn('Locate · '+name,()=>city.dispatchEvent(new CustomEvent('room-focus',{detail:room}))));
     }
+    if(job.lessonOf)el.prepend(label('Training · '+job.lessonOf.slice(0,8)));
+    const lesson=team.jobs.find(j=>j.lessonOf===job.id);
+    if(lesson)el.append(btn('Training · '+lesson.state,()=>select(lesson.members[0].id,true,lesson.channel.slice(5))));
+    if(!lesson&&!job.lessonOf&&!team.guest&&job.state==='returned'&&job.channel.startsWith('room/')){
+      const start=btn('Start reviewed exercise',()=>void request({kind:'lesson',id:job.id,approved:true}));
+      start.disabled=team.jobs.some(j=>j.state==='working');
+      el.append(h('details',{},h('summary',{text:'Learn from this review'}),
+        h('p',{text:'Two local specialists use the assignment, feedback and an excerpt of the result. Strata checks each step in a separate call. The original task stays open.'}),start));
+    }
     if(job.goal){
       const plan=h('ol',{class:'crew-plan'});
       for(const [i,step] of job.goal.steps.entries()){

@@ -1,6 +1,7 @@
 export type Member={id:string;name:string;role:string;skills:string[];office?:string};
 export type GoalStep={skill:string;task:string;member?:string};
 export type TeamJob={
+  lessonOf?:string;
   goal?:{steps:GoalStep[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
   id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';
   state:'working'|'ready'|'accepted'|'returned'|'failed';
@@ -12,6 +13,7 @@ export type TeamJob={
 export type Routine={daily?:number;zone?:string;quietStart?:string;quietEnd?:string;office:string;brief:string;skill:string;minutes:number;next:number;enabled:boolean};
 export type Team={guest?:boolean;routine?:Routine;routines?:Routine[];syncRooms?:boolean;intake?:boolean;discovery?:boolean;version:number;members:Member[];jobs:TeamJob[]};
 export type TeamAction=
+  | {kind:'lesson';id:string;approved:true}
   | {kind:'goal';office:string;brief:string;approved:true}
   | {kind:'resume';id:string}
   | {kind:'stop';id:string}
