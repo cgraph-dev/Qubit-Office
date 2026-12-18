@@ -4,6 +4,7 @@ import {openDesktop} from '../city-desktop';
 import {ptyRequestProblem} from './pty';
 import {CityAccess,inbox} from '../city-access';
 import {readdir as cityDirs} from 'node:fs/promises';
+import {semanticSearch} from '../city-ollama';
 import {CityTeam} from '../city-team';
 import { projectSearch } from '../island-project';
 import { islandSources, readIslandMemory } from '../island-sources';
@@ -478,6 +479,18 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           return sendJson(res,joined?200:400,joined??{code:'expired'});
         }
         const team=cityTeam(owner,base);
+        if(account?.kind==='semantic'){
+          const {version,action:{query,channel}}=data as {version:number;action:{query:string;channel:string}};
+          if(typeof query!=='string'||!query.trim()||query.length>512||typeof channel!=='string'||channel.length>256)return sendJson(res,400,{code:'invalid'});
+          const snapshot=await team.read();
+          if(snapshot.version!==version)return sendJson(res,409,{code:'refresh'});
+          try{
+            const result=await semanticSearch(inbox(snapshot,reader),query,channel);
+            const current=await access.resolve(workspace);
+            if(current.owner!==owner||current.reader!==reader||office.isDemo()!==demo||(await team.read()).version!==version)return sendJson(res,409,{code:'refresh'});
+            return sendJson(res,200,result);
+          }catch{return sendJson(res,503,{code:'local_search_unavailable'});}
+        }
         const body=data as {version:number;action:import('../../shared/city-team').TeamAction |
           {kind:'preview';profile:import('../../shared/city-team').Member}};
         if(body?.action?.kind==='preview'){

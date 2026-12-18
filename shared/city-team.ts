@@ -6,7 +6,7 @@ export type TeamJob={
   reviewUntil?:number;
   withdrawnAt?:number;
   boardError?:'conflict'|'offline';
-  goal?:{steps:GoalStep[];dispatch?:DispatchTurn[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
+  goal?:{steps:GoalStep[];reviewer?:'gemma';dispatch?:DispatchTurn[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
   id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';
   state:'working'|'ready'|'accepted'|'returned'|'failed';
   outputs:{member:string;answer:string;model:string;receipt:string;file?:{name:string;text:string;sha256:string};evidence?:string;
@@ -22,7 +22,7 @@ export type TeamAction=
   | {kind:'renew-review';id:string}
   | {kind:'withdraw';id:string}
   | {kind:'lesson';id:string;approved:true}
-  | {kind:'goal';executive?:boolean;office:string;brief:string;approved:true}
+  | {kind:'goal';reviewer?:'gemma';executive?:boolean;office:string;brief:string;approved:true}
   | {kind:'resume';id:string}
   | {kind:'stop';id:string}
   | {kind:'discovery';enabled:boolean}

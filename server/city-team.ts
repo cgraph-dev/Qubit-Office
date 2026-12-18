@@ -12,6 +12,7 @@ import {recruits} from '../shared/residents';
 import {staffOffice,reviewWindow,reviewExpired} from '../shared/city-team';
 import {visible} from './city-access';
 import {syncBoard,boardWork} from './city-paperclip';
+import {independentReview} from './city-ollama';
 import {cityWorker,inspectOffice,localCodex} from './city-worker';
 import {planGoal,executeStep,outputFile,measure} from './city-goal';
 import {contract} from '../shared/city-deliverables';
@@ -94,13 +95,14 @@ export class CityTeam {
     const turn=current.goal!.dispatch!.find(t=>t.key===key)!;
     const person=current.members.find(m=>m.id===turn.member)!;
     const reference=await instructions({...person,skills:[skill]},2400);
-    const result=await cityWorker(['You are the '+role+'. Provide a short internal handoff, maximum three sentences. No external actions.',
+    const worker=key==='risk'&&current.goal?.reviewer==='gemma'?independentReview:cityWorker;
+    const result=await worker(['You are the '+role+'. Provide a short internal handoff, maximum three sentences. No external actions.',
       reference,'Original request',job.brief,request].join('\n'));
     const recorded=await this.edit(state=>{
       const j=state.jobs.find(item=>item.id===job.id);
       const slot=j?.goal?.dispatch?.find(t=>t.key===key);
       if(!slot||slot.receipt||j?.state!=='working'||j.goal?.stop)return false;
-      Object.assign(slot,{answer:result.answer,receipt:result.receipt,usage:result.usage});
+      Object.assign(slot,{model:result.model,answer:result.answer,receipt:result.receipt,usage:result.usage});
       return true;
     });
     if(!recorded)throw Error('Paused');
@@ -247,12 +249,13 @@ export class CityTeam {
       if(a.kind==='goal'){
         if(reader!=='owner'||a.approved!==true||!text(a.office,48)||!/^[a-z0-9_-]+$/.test(a.office)||
           !text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working'))return false;
+        if(a.reviewer!==undefined&&(a.reviewer!=='gemma'||!a.executive||reader!=='owner'))return false;
         if(a.executive!==undefined&&(a.executive!==true||a.office!=='island'))return false;
         const lead=this.recruit(t,a.office,a.executive?'omc/strategy':'omc/task_routing');
         if(!lead)return false;
         t.members=[lead,...t.members.filter(m=>m.id!==lead.id)];
         t.jobs.unshift({id,source,at:Date.now(),state:'working',members:[lead],channel:'room/'+a.office,
-          brief:a.brief,goal:{steps:[],dispatch:a.executive?[]:undefined},outputs:[]});
+          brief:a.brief,goal:{steps:[],reviewer:a.reviewer,dispatch:a.executive?[]:undefined},outputs:[]});
         return true;
       }
       if(a.kind==='routine'){

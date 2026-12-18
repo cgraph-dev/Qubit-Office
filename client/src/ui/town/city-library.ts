@@ -9,7 +9,7 @@ import type {Team,Member} from '../../../../shared/city-team';
 const button=(text:string,go:()=>void)=>h('button',{text,type:'button',on:{click:go}});
 const line=(text:string)=>h('small',{text});
 
-export function library(team:Team,people:Member[],draft:(id:string,text:string)=>void){
+export function library(team:Team,people:Member[],draft:(id:string,text:string)=>void,semantic:(query:string,channel:string)=>Promise<{hits:{id:string;score:number}[];total:number}>){
   const search=h('input',{attrs:{type:'search',placeholder:'Search accepted work, people and receipts','aria-label':'Search library'}});
   const filter=h('select',{attrs:{'aria-label':'Channel'}});
   filter.add(new Option('All visible conversations',''));
@@ -19,14 +19,31 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
   for(const [id,title] of channels)filter.add(new Option(title,id));
   const metrics=team.jobs.flatMap(j=>j.outputs.flatMap(o=>o.usage?[o.usage]:[]));
   const totals=h('div',{class:'crew-stats'},line(data.length+' files'),line(channels.size+' channels'),line(metrics.length?metrics.reduce((n,u)=>n+u.tokens,0).toLocaleString()+' reported tokens':'Usage unavailable'));
-  function draw(){
+  let generation=0;
+  const notice=line('');
+  const rank=button('Search by meaning · local',async()=>{
+    if(!search.value.trim())return search.focus();
+    const id=++generation;
+    notice.textContent='Comparing accepted files…';
+    rank.disabled=true;
+    try{
+      const {hits,total}=await semantic(search.value.trim(),filter.value);
+      if(id!==generation)return;
+      notice.textContent='Ranked '+hits.length+' of '+total+' eligible files by similarity · Nomic';
+      draw(new Map(hits.map((hit,i)=>[hit.id,i])));
+    }catch{if(id===generation)notice.textContent='Refresh the Library or check local Ollama and nomic-embed-text.';}
+    finally{rank.disabled=false;}
+  });
+  function draw(order?:Map<string,number>){
     const terms=search.value.toLowerCase().split(/\s+/).filter(Boolean);
     list.replaceChildren();
-    for(const {job,out,file} of data){
+    const key=(d:typeof data[number])=>d.job.id+'/'+d.file.sha256;
+    const rows=order?data.filter(d=>order.has(key(d))).sort((a,b)=>order.get(key(a))!-order.get(key(b))!):data;
+    for(const {job,out,file} of rows){
       if(filter.value&&filter.value!==job.channel)continue;
       const author=job.members.find(m=>m.id===out.member);
       const text=[author?.name,job.brief,job.review,file.text,file.name,out.receipt,file.sha256].join(' ').toLowerCase();
-      if(!terms.every(q=>text.includes(q)))continue;
+      if(!order&&!terms.every(q=>text.includes(q)))continue;
       const details=h('details',{},h('summary',{text:file.name}),line((author?.name??'Team')+' · '+channels.get(job.channel)),h('p',{text:job.brief}),
         h('pre',{text:file.text}),line('SHA-256 · '+file.sha256),line('Receipt · '+out.receipt),h('p',{text:job.review??''}));
       const status=line('Checking source…');
@@ -75,7 +92,7 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
     }
     if(!list.childElementCount)list.append(h('p',{text:data.length?'No files match this search.':'Approve a worker deliverable in Tasks to add it here.'}));
   }
-  search.oninput=filter.onchange=draw;draw();
+  search.oninput=filter.onchange=()=>{generation++;notice.textContent='';draw();};draw();
   const file=h('input',{attrs:{type:'file',accept:'.arec,.md,.json,.yaml,.yml','aria-label':'Preview evidence'}});
   const result=h('pre',{role:'status'});
   file.onchange=async()=>{
@@ -95,6 +112,6 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
       throw Error();
     }catch{result.textContent='Unsupported evidence or file exceeds 256 KiB.';}
   };
-  return h('section',{class:'crew-library'},totals,search,filter,
+  return h('section',{class:'crew-library'},totals,search,filter,rank,notice,
     h('details',{},h('summary',{text:'Preview local evidence'}),line('Clipy .arec, AGENTS.md, team snapshots or usage reports. Stays in this panel.'),file,result),compatibility(),list);
 }

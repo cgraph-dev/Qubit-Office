@@ -14,6 +14,7 @@ try{
   await p.goto(origin+'/?city=1&lang=en');
   const sheet=p.locator('.crew-sheet');
   await p.locator('.crew-ceo').click();
+  if(process.env.CITY_REVIEWER==='gemma')await sheet.getByLabel(/Independent risk review/).check();
   await sheet.getByLabel('Message the CEO').fill('Create one short internal customer support checklist for delayed shipments. One step only, three bullet points. Do not contact anyone.');
   await sheet.getByText('Send to CEO and dispatch',{exact:true}).click();
   const read=async()=>await (await p.request.get(origin+'/api/city-team',{headers:{'X-City-Mode':'live','X-City-Workspace':workspace}})).json();
@@ -35,6 +36,7 @@ try{
   const speakers=job.goal.dispatch;
   assert.ok(speakers.length>=4);
   assert.deepEqual(speakers.slice(0,3).map(t=>t.key),['ceo','operations','risk']);
+  if(process.env.CITY_REVIEWER==='gemma')assert.equal(speakers[2].model,'Ollama · gemma4:e2b');
   const receipts=[...speakers,...job.outputs];
   assert.ok(receipts.every(t=>t.receipt&&t.usage?.calls>0&&t.usage.cost===0));
   assert.equal(new Set(receipts.map(t=>t.usage.session)).size,receipts.length);
@@ -46,6 +48,6 @@ try{
   await sheet.locator('[data-job="'+job.id+'"]').waitFor();
   await p.screenshot({path:'/tmp/dispatch.png'});
   assert.deepEqual(errors,[]);
-  await writeFile('/tmp/dispatch.json',JSON.stringify({workspace,id:job.id,state:job.state,turns:receipts.map(({member,receipt,usage})=>({member,receipt,usage})),office},null,2),{mode:0o600});
+  await writeFile('/tmp/dispatch.json',JSON.stringify({workspace,id:job.id,state:job.state,turns:receipts.map(({member,model,receipt,usage})=>({member,model,receipt,usage})),office},null,2),{mode:0o600});
   console.log(job.state,receipts.length,office);
 }finally{await browser.close()}

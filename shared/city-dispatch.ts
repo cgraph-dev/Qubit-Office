@@ -2,7 +2,7 @@ import type {TeamJob} from './city-team';
 
 export type DispatchTurn={
   key:string;role:string;office:string;member:string;skill:string;
-  answer?:string;receipt?:string;usage?:{session:string;calls:number;tokens:number;cost:number};
+  model?:string;answer?:string;receipt?:string;usage?:{session:string;calls:number;tokens:number;cost:number};
 };
 export function department(skill:string,task:string){
   const key=(skill+' '+task).toLowerCase();

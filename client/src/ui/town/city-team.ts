@@ -334,10 +334,13 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const message=h('textarea',{attrs:{rows:4,maxlength:6000,placeholder:'Describe the outcome, deadline and constraints', 'aria-label':'Message the CEO'}});
     message.value=drafts.get('executive')??'';
     message.oninput=()=>drafts.set('executive',message.value);
+    const independent=h('input',{attrs:{type:'checkbox'}});
+    independent.disabled=!!team.guest;
+    const review=h('label',{},independent,' Independent risk review · Ollama Gemma 4 (local)');
     const send=btn('Send to CEO and dispatch',()=>{
       if(!message.value.trim())return message.focus();
       send.disabled=true;
-      void request({kind:'goal',office:'island',brief:message.value.trim(),approved:true,executive:true}).finally(()=>{send.disabled=team.jobs.some(j=>j.state==='working')});
+      void request({kind:'goal',office:'island',brief:message.value.trim(),approved:true,executive:true,reviewer:independent.checked?'gemma':undefined}).finally(()=>{send.disabled=team.jobs.some(j=>j.state==='working')});
     });
     send.disabled=team.jobs.some(j=>j.state==='working');
     const history=team.jobs.filter(j=>j.goal?.dispatch);
@@ -357,8 +360,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     }
     const identity=h('div',{class:'exec-identity'},h('strong',{text:'CEO · Billionaire Island'}),
       h('small',{text:speakers.length?speakers.map(t=>history[0].members.find(m=>m.id===t.member)?.name).join(' · '):'Operations and review council'}));
-    body.append(h('section',{class:'exec-brief'},h('div',{class:'exec-header'},table,identity),message,send,
-      h('small',{text:'Shared internal brief. The CEO consults operations and review, then routes up to four assignments to departments. Local Strata only. Results return here for approval.'})));
+    body.append(h('section',{class:'exec-brief'},h('div',{class:'exec-header'},table,identity),message,review,send,
+      h('small',{text:'Shared internal brief. The CEO consults operations and review, then routes up to four assignments to departments. Strata handles all other work. Results return here for approval.'})));
     for(const job of history)body.append(jobCard(job));
   }
   function operations(){
@@ -535,7 +538,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
           const speaker=job.members.find(m=>m.id===turn.member);
           const visit=btn('Visit '+(places.get(turn.office)??turn.office),()=>{tab='buildings';closePanel();navigate(turn.office);});
           log.append(h('details',{attrs:{open:!turn.receipt}},h('summary',{text:(turn.receipt?'✓ ':'● ')+turn.role+' · '+speaker?.name}),
-            h('p',{text:turn.answer??(job.state==='working'?'Working…':'Interrupted')}),h('small',{text:turn.receipt??''}),visit,
+            h('p',{text:turn.answer??(job.state==='working'?'Working…':'Interrupted')}),h('small',{text:[turn.model,turn.receipt].filter(Boolean).join(' · ')}),visit,
             btn('Message '+speaker?.name,()=>select(turn.member))));
         }
         el.append(log);
@@ -851,7 +854,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(switched)body.scrollTop=0;
     if(tab==='executive'){executive();return;}
     if(tab==='library'){
-      body.append(library(team,[...directory().values()],prepare));return;
+      body.append(library(team,[...directory().values()],prepare,async(query,channel)=>{
+        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live','Content-Type':'application/json'},
+          body:JSON.stringify({version:team.version,action:{kind:'semantic',query,channel}})});
+        if(!r.ok)throw Error();
+        return r.json();
+      }));return;
     }
     if(tab==='terminal'&&who){
       terminal=visitorConsole(who,()=>team,drafts,request,title);
