@@ -734,7 +734,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     route.add(new Option('Codex CLI · Strata','codex'));
     const provider=providerPanel(route,tool,!!team.guest,group);
     const handoff=h('details',{},h('summary',{text:tr('Ferramentas locais')}));
-    const desktop=async(target:'terminal'|'vscode'|'browser')=>{
+    const desktop=async(target:'terminal'|'vscode'|'browser'|'qubit-cli'|'codex'|'opencode'|'claude-code')=>{
       if(target==='vscode'&&!message.value.trim())return message.focus();
       try{
         const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live','Content-Type':'application/json'},
@@ -749,6 +749,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     };
     handoff.append(drag);
     if(!team.guest&&!mode)handoff.append(btn(tr('Abrir navegador conectado'),()=>void desktop('browser')),btn(tr('Abrir terminal do sistema'),()=>void desktop('terminal')),
+      btn(tr('Abrir Qubit CLI'),()=>void desktop('qubit-cli')),btn(tr('Abrir Codex'),()=>void desktop('codex')),
+      btn(tr('Abrir OpenCode'),()=>void desktop('opencode')),btn(tr('Abrir Claude Code'),()=>void desktop('claude-code')),
       btn(tr('Abrir rascunho no VS Code'),()=>void desktop('vscode')));
     const file=h('input',{attrs:{type:'file',accept:'.txt,.md,.csv,.json,.ts,.js,.py,.log','aria-label':tr('Anexar texto')}});
     file.onchange=async()=>{

@@ -7,7 +7,7 @@ import {spawn} from 'node:child_process';
 // No browser-supplied executable, arguments, working directory or terminal input.
 export async function openDesktop(target:unknown,draft:unknown){
   if(process.platform!=='linux'||!process.env.DISPLAY&&!process.env.WAYLAND_DISPLAY)return false;
-  if(target!=='terminal'&&target!=='vscode'&&target!=='browser')return false;
+  if(!['terminal','vscode','browser','qubit-cli','codex','opencode','claude-code'].includes(String(target)))return false;
   if(target==='vscode'&&(typeof draft!=='string'||!draft.trim()||draft.length>24000))return false;
   let browser='';
   const extension=resolve('browser/city-link');
@@ -27,7 +27,9 @@ export async function openDesktop(target:unknown,draft:unknown){
         'http://127.0.0.1:4747/?city=1'],{env,detached:true,stdio:'ignore'})
       :target==='terminal'
       ?spawn('/usr/bin/x-terminal-emulator',[],{detached:true,stdio:'ignore'})
-      :spawn('code',['--reuse-window','-'],{detached:true,stdio:['pipe','ignore','ignore']});
+      :target==='vscode'
+      ?spawn('code',['--reuse-window','-'],{detached:true,stdio:['pipe','ignore','ignore']})
+      :spawn('/usr/bin/x-terminal-emulator',['-e',target==='qubit-cli'?'qubit':target==='claude-code'?'claude':String(target)],{detached:true,stdio:'ignore'});
     child.once('error',()=>resolve(false));
     child.stdin?.on('error',()=>resolve(false));
     child.once('spawn',()=>{
