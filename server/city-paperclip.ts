@@ -3,11 +3,12 @@ import type {TeamJob,Member,Team} from '../shared/city-team';
 import {maskSecrets} from '../shared/activity';
 
 const origin='http://127.0.0.1:3149';
-type Row={id:string;projectId?:string;assigneeUserId?:string;assigneeAgentId?:string;capabilities?:string;name?:string;title?:string;description?:string;status?:string;decisionNote?:string;
+type Row={companyId?:string;id:string;projectId?:string;assigneeUserId?:string;assigneeAgentId?:string;capabilities?:string;name?:string;title?:string;description?:string;status?:string;decisionNote?:string;
   identifier?:string;payload?:{cityJob?:string};budgetMonthlyCents?:number;spentMonthlyCents?:number};
 async function api<T=Row>(path:string,body?:object,method=body?'POST':'GET'):Promise<T>{
   const response=await fetch(origin+'/api/'+path,{method,signal:AbortSignal.timeout(15000),redirect:'error',
     headers:{origin,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if([409,422].includes(response.status))throw new BoardConflict();
   if(!response.ok)throw Error('Paperclip '+method+' '+path.split('/').at(-1)+' '+response.status);
   return response.json() as Promise<T>;
 }
@@ -55,8 +56,24 @@ export async function boardWork(workspace:string,t:Team){
     return {id:issue.id,person,brief:[issue.title,issue.description].filter(Boolean).join('\n').slice(0,6000)};
   }
 }
+class BoardConflict extends Error {}
+const fingerprint=(issue:Row)=>createHash('sha256').update(JSON.stringify([
+  issue.title,issue.description,issue.projectId,issue.assigneeAgentId,issue.assigneeUserId
+])).digest('hex');
 export async function syncBoard(workspace:string,job:TeamJob){
+  try{
+    await reconcile(workspace,job);
+    delete job.boardError;
+  }catch(error){
+    job.boardError=error instanceof BoardConflict?'conflict':'offline';
+  }
+}
+async function reconcile(workspace:string,job:TeamJob){
   const {company,base}=await localBoard(workspace);
+  const sourceId=job.board?.issue??job.source;
+  const source=sourceId?await api<Row>('issues/'+sourceId):undefined;
+  if(source&&(source.companyId!==company.id||source.id!==sourceId||
+    (job.board?.fingerprint&&job.board.fingerprint!==fingerprint(source))))throw new BoardConflict();
   const room=job.channel.startsWith('room/')?job.channel.slice(5):job.members[0].office||'direct';
   const root=await ensure(base+'goals',{title:'Qubit City',level:'company',status:'active'});
   const goal=await ensure(base+'goals',{title:'Office · '+room,parentId:root.id,level:'team',status:'active'});
@@ -64,28 +81,37 @@ export async function syncBoard(workspace:string,job:TeamJob){
   const agents=await directory(base,job.members);
   const title=job.brief.replace(/\s+/g,' ').slice(0,96)+' · '+job.id;
   const description=[job.brief,...job.outputs.map(o=>[job.members.find(m=>m.id===o.member)?.name,o.answer,o.receipt].join('\n'))].join('\n\n');
-  const source=job.source&&job.goal&&!job.board?await api<Row>('issues/'+job.source):undefined;
   const assignment=source&&!source.assigneeAgentId&&!source.assigneeUserId?{assigneeAgentId:agents[0].id}:{};
-  const issue=job.board?await api<Row>('issues/'+job.board.issue):job.source?
+  const issue=job.board?source!:job.source?
     await api<Row>('issues/'+job.source,{...assignment,status:'in_review',comment:description},'PATCH'):await ensure(base+'issues',{
     title,description,projectId:project.id,goalId:goal.id,assigneeAgentId:agents[0].id,status:'in_review'
   });
+  if(issue.companyId!==company.id||(!job.source&&!job.board&&issue.description!==description))throw new BoardConflict();
   const approvals=base+'approvals';
   let approval=job.board?await api<Row>('approvals/'+job.board.approval):
     (await api<Row[]>(approvals)).find(a=>a.payload?.cityJob===job.id)??
       await api<Row>(approvals,{type:'request_board_approval',issueIds:[issue.id],
         payload:{cityJob:job.id,title,description:job.brief,requestedAction:'Review the attached city result'}});
+  if(approval.companyId!==company.id||approval.payload?.cityJob!==job.id)throw new BoardConflict();
+  const expected=approval.status==='approved'?'done':['rejected','revision_requested'].includes(approval.status??'')?'backlog':undefined;
+  if(issue.status!=='in_review'&&(!expected||issue.status!==expected))throw new BoardConflict();
   if(approval.status==='pending'&&job.state!=='ready'&&job.review){
     approval=await api<Row>('approvals/'+approval.id+(job.state==='accepted'?'/approve':'/reject'),{decisionNote:job.review});
   }
   const decision=approval.status==='approved'?'accepted':['rejected','revision_requested'].includes(approval.status??'')?'returned':undefined;
-  if(decision && job.state!=='ready' && job.state!==decision)throw Error('Conflicting review');
+  if(decision && job.state!=='ready' && job.state!==decision)throw new BoardConflict();
   if(decision){
-    const status=decision==='accepted'?'done':'blocked';
-    if(issue.status!==status)await api<Row>('issues/'+issue.id,{status},'PATCH');
+    // A returned draft has no outstanding dependency. Backlog keeps it out
+    // of automatic todo intake without inventing a blocker.
+    const status=decision==='accepted'?'done':'backlog';
+    if(issue.status!==status){
+      const current=await api<Row>('issues/'+issue.id);
+      if(current.companyId!==company.id||fingerprint(current)!==fingerprint(issue)||current.status!==issue.status)throw new BoardConflict();
+      await api<Row>('issues/'+issue.id,{status},'PATCH');
+    }
     job.state=decision;
     job.review=job.review||maskSecrets(approval.decisionNote?.slice(0,2000)||'Paperclip · '+approval.status);
   }
-  job.board={issue:issue.id,approval:approval.id,label:issue.identifier||issue.id,
+  job.board={fingerprint:fingerprint(issue),issue:issue.id,approval:approval.id,label:issue.identifier||issue.id,
     status:approval.status??'pending',spent:company.spentMonthlyCents??0,budget:company.budgetMonthlyCents??0};
 }

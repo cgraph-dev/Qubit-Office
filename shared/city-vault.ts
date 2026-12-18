@@ -10,7 +10,7 @@ function literal(text:string){
 
 export async function vaultFiles(job:TeamJob,index:number){
   const out=job.outputs[index],file=out?.file;
-  if(job.state!=='accepted'||!file||!/^[-a-zA-Z0-9]{1,80}$/.test(job.id))throw Error('Unavailable source');
+  if(job.state!=='accepted'||job.withdrawnAt||!file||!/^[-a-zA-Z0-9]{1,80}$/.test(job.id))throw Error('Unavailable source');
   const bytes=new TextEncoder().encode(file.text);
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(digest!==file.sha256)throw Error('Source changed');

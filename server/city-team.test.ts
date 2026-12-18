@@ -71,3 +71,23 @@ it('respects the Mansion pause across restarts without pausing another workspace
     expect((await new CityTeam(join(path,id)).update(0,action))?.version).toBe(1);
   }finally{await rm(path,{recursive:true,force:true});}
 });
+
+it('requires a current owner review and prevents reuse after withdrawal',async()=>{
+  const path=await mkdtemp(join(tmpdir(),'office-expiry-'));
+  try{
+    const team=new CityTeam(path);
+    const job:TeamJob={id:'one',at:1,state:'ready',brief:'Example',channel:'room/studio',members:[visitor],outputs:[],reviewUntil:1};
+    await writeFile(join(path,'team.json'),JSON.stringify({jobs:[job],version:0,members:[visitor]}));
+    const review={kind:'review',id:job.id,review:'Reviewed',accepted:true} as const;
+    const renew={kind:'renew-review',id:job.id} as const;
+    expect(await team.update(0,review)).toBeUndefined();
+    expect(await team.update(0,renew,'guest')).toBeUndefined();
+    expect((await team.update(0,renew))?.jobs[0].reviewUntil).toBeGreaterThan(Date.now());
+    expect(await team.update(0,review)).toBeUndefined();
+    expect(await team.update(1,review,'guest')).toBeUndefined();
+    expect((await team.update(1,review))?.jobs[0].state).toBe('accepted');
+    expect((await team.update(2,{kind:'withdraw',id:job.id}))?.jobs[0].withdrawnAt).toBeTruthy();
+    expect(await team.update(3,{kind:'run',channel:job.channel,parent:job.id,brief:'Reuse',members:[visitor],approved:true})).toBeUndefined();
+    expect(await team.update(3,{kind:'sync',id:job.id})).toBeUndefined();
+  }finally{await rm(path,{recursive:true,force:true})}
+});

@@ -14,7 +14,7 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
   const filter=h('select',{attrs:{'aria-label':'Channel'}});
   filter.add(new Option('All visible conversations',''));
   const list=h('div',{class:'library-results'});
-  const data=team.jobs.filter(j=>j.state==='accepted').flatMap(job=>job.outputs.flatMap(out=>out.file?[{job,out,file:out.file}]:[]));
+  const data=team.jobs.filter(j=>j.state==='accepted'&&!j.withdrawnAt).flatMap(job=>job.outputs.flatMap(out=>out.file?[{job,out,file:out.file}]:[]));
   const channels=new Map(data.map(({job})=>[job.channel,job.channel.startsWith('dm/')?'Private · '+job.members[0]?.name:'# '+job.channel.slice(5)]));
   for(const [id,title] of channels)filter.add(new Option(title,id));
   const metrics=team.jobs.flatMap(j=>j.outputs.flatMap(o=>o.usage?[o.usage]:[]));

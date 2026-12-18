@@ -7,7 +7,7 @@ import catalog from '../scripts/city-skills.lock.json';
 import type {Member,Team,TeamAction,TeamJob} from '../shared/city-team';
 import {privateDetails} from '../shared/island-safety';
 import {recruits} from '../shared/residents';
-import {staffOffice} from '../shared/city-team';
+import {staffOffice,reviewWindow,reviewExpired} from '../shared/city-team';
 import {visible} from './city-access';
 import {syncBoard,boardWork} from './city-paperclip';
 import {cityWorker,inspectOffice,localCodex} from './city-worker';
@@ -100,7 +100,7 @@ export class CityTeam {
         if(!current?.goal||current.state!=='working'||current.goal.stop)return false;
         current.outputs.push({...result,member:person.id});
         if(!result.check.passed)current.state='returned';
-        else if(last)current.state='ready';
+        else if(last){current.state='ready';current.reviewUntil=Date.now()+reviewWindow;}
         return true;
       });
       if(!result.check.passed)return;
@@ -153,7 +153,7 @@ export class CityTeam {
           await this.edit(async state=>{
             if(!state.syncRooms)return false;
             const current=state.jobs.find(j=>j.id===job.id);
-            if(!current)return false;
+            if(!current||current.withdrawnAt||reviewExpired(current)||current.boardError==='conflict')return false;
             const before=JSON.stringify(current);
             await syncBoard(this.dir,current);
             return JSON.stringify(current)!==before;
@@ -228,15 +228,27 @@ export class CityTeam {
         if(reader!=='owner'||typeof a.enabled!=='boolean')return false;
         t.syncRooms=a.enabled;if(!a.enabled){t.intake=false;t.discovery=false;}return true;
       }
+      if(a.kind==='renew-review'||a.kind==='withdraw'){
+        const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
+        if(!job||reader!=='owner'||job.withdrawnAt)return false;
+        if(a.kind==='renew-review'){
+          if(!reviewExpired(job))return false;
+          job.reviewUntil=Date.now()+reviewWindow;
+        }else{
+          if(job.state!=='accepted')return false;
+          job.withdrawnAt=Date.now();
+        }
+        return true;
+      }
       if(a.kind==='sync'){
         const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
-        if(!job || !['ready','accepted','returned'].includes(job.state))return false;
+        if(!job || reader!=='owner'||job.withdrawnAt||reviewExpired(job)|| !['ready','accepted','returned'].includes(job.state))return false;
         await syncBoard(this.dir,job);
         return true;
       }
       if(a.kind==='review'){
         const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
-        if(job?.state!=='ready'||!text(a.review,2000)||typeof a.accepted!=='boolean'||privateDetails(a.review)) return false;
+        if(job?.state!=='ready'||reviewExpired(job)||reader!==(job.reader??'owner')||!text(a.review,2000)||typeof a.accepted!=='boolean'||privateDetails(a.review)) return false;
         job.review=a.review;
         job.state=a.accepted?'accepted':'returned';
         if(job.board)await syncBoard(this.dir,job);
@@ -251,7 +263,7 @@ export class CityTeam {
         if(a.approved!==true || !text(a.channel,550) || (a.channel!=='dm/'+people[0].id && !/^room\/[a-z0-9_-]+$/.test(a.channel)) || (a.channel.startsWith('dm/') && people.length!==1) ||!text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working')) return false;
         if(a.parent) {
           const previous=t.jobs.find(j=>j.id===a.parent && visible(j,reader) && j.channel===a.channel);
-          if(!previous || !['accepted','returned'].includes(previous.state) ||
+          if(!previous || previous.withdrawnAt || !['accepted','returned'].includes(previous.state) ||
              previous.state==='returned' && previous.members[0].id!==people[0].id)return false;
         }
         if(scheduled){
@@ -275,7 +287,7 @@ export class CityTeam {
     }
     if(saved && a.kind==='run'){
       this.active.add(id);
-      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>visible(j,reader)&&j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.finished(id,saved.syncRooms))
+      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>!j.withdrawnAt&&visible(j,reader)&&j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.finished(id,saved.syncRooms))
         .catch(()=>console.warn('City team result unavailable'));
     }
     return saved;
@@ -318,7 +330,7 @@ export class CityTeam {
       const job=t.jobs.find(j=>j.id===id);
       if(!job || job.state!=='working')return false;
       job.outputs.push({member,...result});
-      if(done)job.state='ready';
+      if(done){job.state='ready';job.reviewUntil=Date.now()+reviewWindow;}
       return true;
     });
   }
