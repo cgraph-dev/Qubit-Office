@@ -3,7 +3,7 @@
   "displayName":"Qubit City Inbox",
   "description":"Send selected text to local city agents and view their replies.",
   "publisher":"qubit-office-local",
-  "version":"1.0.0",
+  "version":"1.0.1",
   "engines":{"vscode":"^1.90.0"},
   "extensionKind":["ui"],
   "main":"./extension.cjs",

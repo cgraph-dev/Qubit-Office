@@ -61,7 +61,7 @@ function activate(context){
     if(!route)return;
     const request=await ui.showInputBox({title:'Message for '+person.label,prompt:selected?'Include the selected '+selected.length+' characters':'Enter a message',ignoreFocusOut:true});
     if(request===undefined)return;
-    const brief=[request,selected].filter(Boolean).join('\n\n').trim();
+    const brief=[selected?'Selected text from VS Code\n<selection>\n'+selected+'\n</selection>':'',request].filter(Boolean).join('\n\n').trim();
     if(!brief||brief.length>6000)throw Error('Use 1–6,000 characters including the selection.');
     if(await ui.showInformationMessage('Send '+brief.length+' characters to '+channel.label+' via '+route.label+'?',{modal:true},'Send')!=='Send')return;
     const saved=await call(token,{kind:'run',members:[person.m],approved:true,worker:route.worker,channel:channel.id,brief},team.version);
