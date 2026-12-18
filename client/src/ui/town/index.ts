@@ -159,6 +159,16 @@ function openHarbor(ctx: UiContext) {
   let choices = catalog.slice();
   let primary = -1;
   const showTimes=new Map<string,number>();
+  function startScene(id:string){
+    const key='office.scene.start.'+id;
+    const now=performance.now();
+    try{
+      const saved=Number(localStorage.getItem(key));
+      if(saved>0&&saved<=Date.now())return now-(Date.now()-saved);
+      localStorage.setItem(key,String(Date.now()));
+    }catch{/* Fall back to the open city session. */}
+    return now;
+  }
   let entered = 0;
   function update() {
     clearTimeout(timer);
@@ -167,7 +177,7 @@ function openHarbor(ctx: UiContext) {
     const here=guests.length ? guests : work.cast();
     const a = here.find((candidate) => candidate.id === agentId) ?? here[0];
     const now = performance.now();
-    if (!showTimes.has(venue)) showTimes.set(venue,now);
+    if (!showTimes.has(venue)) showTimes.set(venue,startScene(venue));
     entered=showTimes.get(venue)!;
     agentId = a?.id;
     const live = a && visitAt(venue, a.id);
@@ -500,7 +510,7 @@ function openHarbor(ctx: UiContext) {
   passage.hidden = true;
   function playVenue() {
     agentId = work.selectedVisitor() ?? agentId;
-    entered = showTimes.get(venue) ?? performance.now();
+    entered = showTimes.get(venue) ?? startScene(venue);
     showTimes.set(venue,entered);
     stage.dataset.started=String(entered);
     primary = venue === 'football' ? 2 : stops.findIndex((s) => s === venue);

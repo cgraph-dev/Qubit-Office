@@ -51,7 +51,7 @@ export function venueWorld(
     current=place;
     const here=guests();
     selected=here.find(a=>session(a)===picked.get(place)) ?? here.find(a=>a.id===preferred);
-    const memory=visits.get(place)??{};
+    const memory:VenueMemory=visits.get(place)??{checkpoint:'office.venue.2.'+place};
     visits.set(place,memory);
     canvas.dataset.venue=place;
     canvas.dataset.resumed=String(!!memory.sim);

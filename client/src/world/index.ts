@@ -52,7 +52,7 @@ export interface VisitWorld {
 // belong to a single visit and are released when the canvas is hidden.
 export type VenueMemory = {
   sim?:Sim; camera?:Camera; options?:WorldOptions; visitor?:string;
-  framed?:boolean; moved?:boolean;
+  framed?:boolean; moved?:boolean; checkpoint?:string;
 };
 function venueSimulation(state:VenueMemory, site:CreateWorldOptions['site'], enteringVenue:CreateWorldOptions['enteringVenue']) {
   return state.sim ??= new Sim(art,()=>state.options!,null,{visit:true,cars:false,venue:true,site,enteringVenue});
@@ -125,6 +125,39 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let cameraMoved = false;
   let userMoved = memory?.moved ?? false;
   let framed = memory?.framed ?? false;
+  const checkpoint=memory?.checkpoint;
+  let restored=framed;
+  let lastSave=0;
+  function saveVenue(){
+    if(!checkpoint||!sim.initialized||!restored)return;
+    const people=[...sim.chars.values()];
+    if(sim.visitor)people.push(sim.visitor);
+    const tiles=Object.fromEntries(people.map(c=>[c.id,[c.tx,c.ty]]));
+    try{localStorage.setItem(checkpoint,JSON.stringify({tiles,cols:sim.building.cols,
+      view:[camera.x,camera.y,camera.zoom],userMoved}));}catch{/* Storage is optional. */}
+  }
+  function restoreVenue(){
+    if(!checkpoint||!sim.initialized||restored)return;
+    restored=true;
+    try{
+      const data=JSON.parse(localStorage.getItem(checkpoint)??'null');
+      if(!data||data.cols!==sim.building.cols)return;
+      const people=[...sim.chars.values()];
+      if(sim.visitor)people.push(sim.visitor);
+      for(const c of people){
+        const point=data.tiles[c.id];
+        if(!Array.isArray(point)||!point.every(Number.isInteger)||!sim.building.grid.walkable(point[0],point[1]))continue;
+        c.placeAtTile(point[0],point[1]);
+        c.queue=[];c.step=null;c.stepStarted=false;c.stepT=0;
+      }
+      if(data.userMoved&&data.view.length===3&&data.view.every(Number.isFinite)&&data.view[2]>0&&data.view[2]<=16){
+        [camera.x,camera.y,camera.zoom]=data.view;
+        userMoved=true;
+      }
+      canvas.dataset.resumed='true';
+    }catch{/* Old or incomplete checkpoint. */}
+  }
+  if(checkpoint)window.addEventListener('pagehide',saveVenue);
   let lastCols = -1;
   const abort = new AbortController();
 
@@ -407,6 +440,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
           framed = true;
         } else if (!userMoved) overview(true);
       }
+      if(checkpoint){
+        restoreVenue();
+        if(now-lastSave>3000){saveVenue();lastSave=now;}
+      }
       // visita: andando pelo teclado, a câmera vai junto
       if (visitMode && sim.visitor && (sim.visitorIntent.dx || sim.visitorIntent.dy) && camera.follow !== VISITOR_ID) followVisitor();
       const followCh = camera.follow ? sim.person(camera.follow) : undefined;
@@ -677,6 +714,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     },
     destroy: () => {
       if(memory) {
+        saveVenue();
+        window.removeEventListener('pagehide',saveVenue);
         memory.framed=framed;
         memory.moved=userMoved;
         sim.visitorIntent={...NO_INTENT};
