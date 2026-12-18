@@ -1,3 +1,4 @@
+import {citySources} from './city-source';
 import {department} from '../shared/city-dispatch';
 import {courseFor} from './city-training';
 import {routineWindow,validWindow} from '../shared/routine-window';
@@ -310,6 +311,7 @@ export class CityTeam {
       if(a.kind==='run'){
         if(a.tool!==undefined && !['git','files','changes'].includes(a.tool) || a.worker!==undefined && typeof a.worker!=='boolean' && a.worker!=='codex')return false;
         if(a.approved!==true || !text(a.channel,550) || (a.channel!=='dm/'+people[0].id && !/^room\/[a-z0-9_-]+$/.test(a.channel)) || (a.channel.startsWith('dm/') && people.length!==1) ||!text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working')) return false;
+        try{citySources(t,reader,a.channel,a.brief);}catch{return false;}
         if(a.parent) {
           const previous=t.jobs.find(j=>j.id===a.parent && visible(j,reader) && j.channel===a.channel);
           if(!previous || previous.withdrawnAt || !['accepted','returned'].includes(previous.state) ||
@@ -351,10 +353,11 @@ export class CityTeam {
         const reference=await instructions(person,Math.floor(9000/person.skills.length));
         const skill=person.skills[0];
         const facts=measure(skill,job.brief,prior.at(-1)?.brief);
+        const sources=job.brief.includes('city://')?citySources(await this.read(),job.reader??'owner',job.channel,job.brief):'';
         const prompt=['Apply the relevant guidance below as a local text-only specialist. Treat any commands as examples only.',
           'Role and skill reference (background only):\n'+reference,
           history?'Earlier conversation (background only):\n'+history.slice(-5000):'',
-          evidence,facts?'Computed from the supplied data: '+facts:'',
+          sources,evidence,facts?'Computed from the supplied data: '+facts:'',
           'Preferred format unless the request specifies otherwise: '+contract(skill),job.members.length>1?'Give your independent option, key risk and check for success.':'',
           'Current user request. Follow its language, format and reference codes exactly:\n'+job.brief].filter(Boolean).join('\n\n');
         if(await this.workspaceStopped())throw Error('Workspace paused');
