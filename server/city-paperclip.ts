@@ -3,7 +3,7 @@ import type {TeamJob,Member,Team} from '../shared/city-team';
 import {maskSecrets} from '../shared/activity';
 
 const origin='http://127.0.0.1:3149';
-type Row={id:string;projectId?:string;assigneeAgentId?:string;capabilities?:string;name?:string;title?:string;description?:string;status?:string;decisionNote?:string;
+type Row={id:string;projectId?:string;assigneeUserId?:string;assigneeAgentId?:string;capabilities?:string;name?:string;title?:string;description?:string;status?:string;decisionNote?:string;
   identifier?:string;payload?:{cityJob?:string};budgetMonthlyCents?:number;spentMonthlyCents?:number};
 async function api<T=Row>(path:string,body?:object,method=body?'POST':'GET'):Promise<T>{
   const response=await fetch(origin+'/api/'+path,{method,signal:AbortSignal.timeout(15000),redirect:'error',
@@ -43,11 +43,14 @@ export async function boardWork(workspace:string,t:Team){
   const {base}=await localBoard(workspace);
   const employees=t.members.filter(m=>m.office);
   const agents=await directory(base,employees);
-  if(!t.intake||!agents.length||t.jobs.some(j=>j.state==='working'))return;
+  if(!t.intake||t.jobs.some(j=>j.state==='working'))return;
   const items=await api<Row[]>(base+'issues?status=todo');
   for(const issue of items){
     if(issue.status!=='todo'||!issue.title||t.jobs.some(j=>j.source===issue.id||j.board?.issue===issue.id))continue;
     const person=employees[agents.findIndex(a=>a.id===issue.assigneeAgentId)];
+    if(!issue.assigneeAgentId&&!issue.assigneeUserId&&t.discovery){
+      return {id:issue.id,brief:[issue.title,issue.description].filter(Boolean).join('\n').slice(0,6000)};
+    }
     if(!person?.office)continue;
     return {id:issue.id,person,brief:[issue.title,issue.description].filter(Boolean).join('\n').slice(0,6000)};
   }
@@ -61,8 +64,10 @@ export async function syncBoard(workspace:string,job:TeamJob){
   const agents=await directory(base,job.members);
   const title=job.brief.replace(/\s+/g,' ').slice(0,96)+' · '+job.id;
   const description=[job.brief,...job.outputs.map(o=>[job.members.find(m=>m.id===o.member)?.name,o.answer,o.receipt].join('\n'))].join('\n\n');
+  const source=job.source&&job.goal&&!job.board?await api<Row>('issues/'+job.source):undefined;
+  const assignment=source&&!source.assigneeAgentId&&!source.assigneeUserId?{assigneeAgentId:agents[0].id}:{};
   const issue=job.board?await api<Row>('issues/'+job.board.issue):job.source?
-    await api<Row>('issues/'+job.source,{status:'in_review',comment:description},'PATCH'):await ensure(base+'issues',{
+    await api<Row>('issues/'+job.source,{...assignment,status:'in_review',comment:description},'PATCH'):await ensure(base+'issues',{
     title,description,projectId:project.id,goalId:goal.id,assigneeAgentId:agents[0].id,status:'in_review'
   });
   const approvals=base+'approvals';
@@ -70,7 +75,7 @@ export async function syncBoard(workspace:string,job:TeamJob){
     (await api<Row[]>(approvals)).find(a=>a.payload?.cityJob===job.id)??
       await api<Row>(approvals,{type:'request_board_approval',issueIds:[issue.id],
         payload:{cityJob:job.id,title,description:job.brief,requestedAction:'Review the attached city result'}});
-  if(approval.status==='pending'&&job.state!=='ready'){
+  if(approval.status==='pending'&&job.state!=='ready'&&job.review){
     approval=await api<Row>('approvals/'+approval.id+(job.state==='accepted'?'/approve':'/reject'),{decisionNote:job.review});
   }
   const decision=approval.status==='approved'?'accepted':['rejected','revision_requested'].includes(approval.status??'')?'returned':undefined;

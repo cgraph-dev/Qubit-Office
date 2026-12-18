@@ -450,7 +450,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         }
         const saved=await team.update(body?.version,body?.action,reader);
         sendJson(res,saved?200:409,saved?inbox(saved,reader):{code:'conflict'});
-        if(saved && deps.cityClock && ['routine','pause','mirror','intake'].includes(body.action.kind))
+        if(saved && deps.cityClock && ['routine','pause','mirror','intake','discovery'].includes(body.action.kind))
           void team.tick().catch(()=>console.warn('City background check unavailable'));
       }).catch(e=>fail(res,e));
       else methodNotAllowed(res,'GET, POST');

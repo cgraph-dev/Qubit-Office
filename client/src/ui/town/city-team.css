@@ -33,3 +33,9 @@
 .ui-root .crew-launch{top:auto;bottom:calc(var(--gap) + 46px)}
 .ui-root.city-team-open:not(.has-drawer) .ui-feed{right:var(--gap)}
 }
+.crew-plan{margin:8px 0;padding-left:22px;line-height:1.35}
+.crew-plan li{padding:5px 0;border-bottom:1px solid #674670}
+.crew-plan li::marker{color:#ffd27d}
+.city-team .crew-goal{border:1px solid #a87db8;background:#39284b;padding:8px;border-radius:4px}
+.city-team .crew-goal summary{color:#ffdc94;font-weight:bold}
+.city-team article button{max-width:100%;overflow-wrap:anywhere}

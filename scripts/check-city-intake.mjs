@@ -5,6 +5,7 @@ import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as wait} from 'node:timers/promises';
 const key=randomUUID();
+const discover=process.env.CITY_DISCOVER==='1';
 const dir=join(process.env.QUBIT_OFFICE_DATA_DIR||join(homedir(),'.qubit-office'),'companies','city',key);
 const name='Qubit City '+createHash('sha256').update(dir).digest('hex').slice(0,12);
 const city='http://127.0.0.1:4747/api/city-team',pc='http://127.0.0.1:3149';
@@ -30,8 +31,9 @@ try{
     if(company)agent=(await board('companies/'+company.id+'/agents'))[0];
   }
   assert.ok(agent,'Local assignee missing');
-  const issue=await board('companies/'+company.id+'/issues',{title:'Reply with the reference CITY-947 in one sentence.',status:'todo',assigneeAgentId:agent.id});
+  const issue=await board('companies/'+company.id+'/issues',{title:discover?'Use one step to create a two-item checklist for opening a study room. Include the ticket CITY-947.':'Reply with the reference CITY-947 in one sentence.',status:'todo',assigneeAgentId:discover?undefined:agent.id});
   await change({kind:'intake',enabled:true});
+  if(discover)await change({kind:'discovery',enabled:true});
   for(let i=0;i<125;i++){
     const t=await state();
     if(t.jobs[0]?.board||t.jobs[0]?.state==='failed')break;
@@ -43,6 +45,12 @@ try{
   assert.equal(jobs[0].board?.issue,issue.id);
   assert.equal(jobs[0].state,'ready');
   assert.match(jobs[0].outputs[0].answer,/CITY-947/);
-  assert.equal((await board('issues/'+issue.id)).status,'in_review');
-  console.log('Assigned task imported once and returned for review',issue.identifier);
+  const current=await board('issues/'+issue.id);
+  assert.equal(current.status,'in_review');
+  if(discover){
+    assert.ok(current.assigneeAgentId);
+    assert.ok(jobs[0].goal.steps.length);
+    assert.ok(jobs[0].outputs.every(o=>o.check.passed));
+  }
+  console.log(discover?'Unassigned task planned, staffed and checked':'Assigned task imported once and returned for review',issue.identifier);
 }finally{await change({kind:'mirror',enabled:false});}

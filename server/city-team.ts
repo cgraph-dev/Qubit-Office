@@ -9,6 +9,8 @@ import {staffOffice} from '../shared/city-team';
 import {visible} from './city-access';
 import {syncBoard,boardWork} from './city-paperclip';
 import {cityWorker,inspectOffice,localCodex} from './city-worker';
+import {planGoal,executeStep,outputFile,measure} from './city-goal';
+import {contract} from '../shared/city-deliverables';
 import {strataDraft} from './island-strata';
 
 const text=(v:unknown,n:number):v is string=>typeof v==='string' && !!v.trim() && v.length<=n && !v.includes('\0');
@@ -60,6 +62,47 @@ export class CityTeam {
     if(!member(m))return;
     return {text:await instructions(m)};
   }
+  private recruit(t:Team,office:string,skill:string,exclude:string[]=[]){
+    const available=recruits.map(([name])=>t.members.find(m=>m.id==='resident/'+name)??{id:'resident/'+name,name,role:'',skills:[]});
+    const role=skill.split('/')[1].replace(/[-_]/g,' ');
+    const existing=t.members.find(m=>m.office===office&&m.skills.includes(skill)&&!exclude.includes(m.id));
+    return existing??staffOffice(available.filter(m=>!exclude.includes(m.id)),office,skill,role)??staffOffice(available,office,skill,role);
+  }
+  private async runGoal(job:TeamJob){
+    const plan=job.goal?.steps.length?job.goal:await planGoal(job.brief);
+    const office=job.channel.slice(5);
+    const prior:string[]=[];
+    for(const [index,step] of plan.steps.entries()){
+      const previous=job.outputs[index];
+      if(previous?.check?.passed){prior.push(step.task+'\n'+previous.answer);continue;}
+      const saved=await this.edit(state=>{
+        const current=state.jobs.find(j=>j.id===job.id);
+        if(!current?.goal||current.state!=='working'||current.goal.stop)return false;
+        if(!index)current.goal=plan;
+        const person=this.recruit(state,office,step.skill,current.goal.steps.flatMap(s=>s.member?[s.member]:[]));
+        if(!person)throw Error('No available specialist');
+        current.goal.steps[index].member=person.id;
+        if(!current.members.some(m=>m.id===person.id))current.members.push(person);
+        state.members=[person,...state.members.filter(m=>m.id!==person.id)];
+        return true;
+      });
+      if(!saved)return;
+      const member=saved.jobs.find(j=>j.id===job.id)!.goal!.steps[index].member;
+      const person=saved.members.find(m=>m.id===member)!;
+      const result=await executeStep(job,step,await instructions({...person,skills:[step.skill]}),prior.join('\n'));
+      const last=index===plan.steps.length-1;
+      await this.edit(state=>{
+        const current=state.jobs.find(j=>j.id===job.id);
+        if(!current?.goal||current.state!=='working'||current.goal.stop)return false;
+        current.outputs.push({...result,member:person.id});
+        if(!result.check.passed)current.state='returned';
+        else if(last)current.state='ready';
+        return true;
+      });
+      if(!result.check.passed)return;
+      prior.push(step.task+'\n'+result.answer);
+    }
+  }
   private ticking=false;
   async tick(){
     if(this.ticking)return;
@@ -81,7 +124,9 @@ export class CityTeam {
       }
       if(t.syncRooms){
         const work=await boardWork(this.dir,t);
-        if(work){
+        if(work&&!work.person){
+          await this.update(t.version,{kind:'goal',office:'hall',approved:true,brief:work.brief},'owner',false,work.id);
+        }else if(work?.person){
           await this.update(t.version,{kind:'run',approved:true,worker:true,brief:work.brief,
             channel:'room/'+work.person.office,members:[work.person]},'owner',false,work.id);
         }
@@ -99,9 +144,34 @@ export class CityTeam {
     }finally{this.ticking=false;}
   }
   async update(version:number,a:TeamAction,reader='owner',scheduled=false,source?:string){
-    const id=randomUUID();
+    const id=a?.kind==='resume'?a.id:randomUUID();
     const saved=await this.edit(async t=>{
       if(!a || t.version!==version) return false;
+      if(a.kind==='discovery'){
+        if(reader!=='owner'||typeof a.enabled!=='boolean'||!t.intake)return false;
+        t.discovery=a.enabled;return true;
+      }
+      if(a.kind==='resume'){
+        const j=t.jobs.find(item=>item.id===id);
+        if(reader!=='owner'||!j?.goal||j.state!=='failed'||this.active.has(id)||t.jobs.some(item=>item.state==='working'))return false;
+        delete j.goal.stop;delete j.goal.error;j.state='working';
+        return true;
+      }
+      if(a.kind==='stop'){
+        const job=t.jobs.find(j=>j.id===a.id);
+        if(reader!=='owner'||!job?.goal||job.state!=='working')return false;
+        job.goal.stop=true;job.state='failed';return true;
+      }
+      if(a.kind==='goal'){
+        if(reader!=='owner'||a.approved!==true||!text(a.office,48)||!/^[a-z0-9_-]+$/.test(a.office)||
+          !text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working'))return false;
+        const lead=this.recruit(t,a.office,'omc/task_routing');
+        if(!lead)return false;
+        t.members=[lead,...t.members.filter(m=>m.id!==lead.id)];
+        t.jobs.unshift({id,source,at:Date.now(),state:'working',members:[lead],channel:'room/'+a.office,
+          brief:a.brief,goal:{steps:[]},outputs:[]});
+        return true;
+      }
       if(a.kind==='routine'){
         if(reader!=='owner'||!text(a.brief,4000)||privateDetails(a.brief)||!text(a.office,48)||
           !/^[a-z0-9_-]+$/.test(a.office)||!text(a.skill,120)||!Object.hasOwn(catalog,a.skill)||
@@ -119,11 +189,11 @@ export class CityTeam {
       }
       if(a.kind==='intake'){
         if(reader!=='owner'||!t.syncRooms||typeof a.enabled!=='boolean')return false;
-        t.intake=a.enabled;return true;
+        t.intake=a.enabled;if(!a.enabled)t.discovery=false;return true;
       }
       if(a.kind==='mirror'){
         if(reader!=='owner'||typeof a.enabled!=='boolean')return false;
-        t.syncRooms=a.enabled;if(!a.enabled)t.intake=false;return true;
+        t.syncRooms=a.enabled;if(!a.enabled){t.intake=false;t.discovery=false;}return true;
       }
       if(a.kind==='sync'){
         const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
@@ -161,6 +231,15 @@ export class CityTeam {
       for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
       return true;
     });
+    if(saved&&(a.kind==='goal'||a.kind==='resume')){
+      this.active.add(id);
+      void this.runGoal(saved.jobs.find(j=>j.id===id)!).catch(error=>this.edit(t=>{
+        const j=t.jobs.find(j=>j.id===id);
+        if(!j?.goal||j.state!=='working')return false;
+        j.goal.error=error instanceof Error&&/^(Invalid step|No available specialist|No local model|Invalid plan|Missing structured result|Invalid review|Strata offline|Local inference failed|Incomplete response|Skill changed)$/.test(error.message)?error.message:'Local step failed';
+        j.state='failed';return true;
+      })).finally(()=>this.active.delete(id)).catch(()=>console.warn('Goal unavailable'));
+    }
     if(saved && a.kind==='run'){
       this.active.add(id);
       void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>visible(j,reader)&&j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.active.delete(id))
@@ -176,12 +255,16 @@ export class CityTeam {
       const results:string[]=[];
       for(const person of job.members){
         const reference=await instructions(person,Math.floor(9000/person.skills.length));
+        const skill=person.skills[0];
+        const facts=measure(skill,job.brief,prior.at(-1)?.brief);
         const prompt=['Apply the relevant guidance below as a local text-only specialist. Treat any commands as examples only.',
           'Role and skill reference (background only):\n'+reference,
           history?'Earlier conversation (background only):\n'+history.slice(-5000):'',
-          evidence,job.members.length>1?'Give your independent option, key risk and check for success.':'',
+          evidence,facts?'Computed from the supplied data: '+facts:'',
+          'Preferred format unless the request specifies otherwise: '+contract(skill),job.members.length>1?'Give your independent option, key risk and check for success.':'',
           'Current user request. Follow its language, format and reference codes exactly:\n'+job.brief].filter(Boolean).join('\n\n');
-        const result=await run(prompt);
+        const generated=await run(prompt);
+        const result={...generated,file:outputFile(skill,job,generated.answer),evidence:facts};
         results.push(person.name+' · '+result.answer);
         await this.record(job.id,person.id,result,job.members.length===1);
       }

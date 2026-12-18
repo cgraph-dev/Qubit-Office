@@ -2,6 +2,7 @@ import {exhibits} from '../../world/layout/venue';
 import {tr} from '../../../../shared/i18n';
 import {recruits} from '../../../../shared/residents';
 import type {AgentInfo} from '../../../../shared/types';
+import {formats} from '../../../../shared/city-deliverables';
 import {staffOffice,type CityTool,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
 import catalog from '../../../../scripts/city-skills.lock.json';
 import {h} from '../dom';
@@ -146,6 +147,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       for(const m of team.members)assigned.set(m.id,m);
       syncTeam();
       refreshLeft();
+      if(action?.kind==='goal')drafts.delete('goal');
       if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
@@ -203,6 +205,22 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     }
     body.append(area);
   }
+  function objective(){
+    if(team.guest)return;
+    const office=h('select',{attrs:{'aria-label':tr('Escritório do objetivo')}});
+    for(const [id,name] of places)office.add(new Option(name,id));
+    office.value=place&&places.has(place)?place:'hall';
+    const brief=h('textarea',{attrs:{rows:4,maxlength:6000,placeholder:tr('Descreva o resultado esperado')}});
+    brief.value=drafts.get('goal')??'';
+    brief.oninput=()=>{drafts.set('goal',brief.value);};
+    const start=btn(tr('Executar objetivo'),()=>{
+      if(!brief.value.trim())return brief.focus();
+      void request({kind:'goal',office:office.value,brief:brief.value.trim(),approved:true});
+    });
+    start.disabled=team.jobs.some(j=>j.state==='working');
+    body.append(h('details',{class:'crew-goal'},h('summary',{text:tr('Novo objetivo')}),
+      h('small',{text:tr('O Strata divide o trabalho, contrata especialistas e revisa até quatro etapas. Nenhum envio externo.')}),office,brief,start));
+  }
   function routines(){
     if(team.guest)return;
     const rules=team.routines??[];
@@ -235,6 +253,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       ()=>void request({kind:'mirror',enabled:!team.syncRooms})));
     if(team.syncRooms)area.append(btn(team.intake?tr('Parar entrada de tarefas'):tr('Executar tarefas atribuídas no Paperclip com Strata'),
       ()=>void request({kind:'intake',enabled:!team.intake})));
+    if(team.intake)area.append(btn(team.discovery?tr('Parar descoberta'):tr('Planejar e executar tarefas sem responsável do Paperclip'),
+      ()=>void request({kind:'discovery',enabled:!team.discovery})));
     body.append(area);
   }
   function buildings(){
@@ -262,7 +282,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     for(const [id,name] of places)office.add(new Option(name,id));
     office.value=m.office??'';
     const choices=h('select',{attrs:{multiple:true,size:7,'aria-label':tr('Habilidades')}});
-    for(const k of skills)choices.add(new Option(title(k)+' · '+(k.startsWith('omc/')?'OneManCompany':'StarNet'),k,false,m.skills.includes(k)));
+    for(const k of skills)choices.add(new Option(title(k)+' · '+formats.get(k)+' · '+(k.startsWith('omc/')?'OneManCompany':'StarNet'),k,false,m.skills.includes(k)));
     const save=btn(tr('Salvar'),()=>{
       const chosen=Array.from(choices.selectedOptions,o=>o.value);
       if(!role.value.trim()||!chosen.length||chosen.length>4){notice.textContent=tr('Escolha de 1 a 4 habilidades.');return;}
@@ -276,9 +296,33 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function jobCard(job:TeamJob){
     const states={working:tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
     const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]}),h('p',{text:job.brief}));
+    if(job.goal){
+      const plan=h('ol',{class:'crew-plan'});
+      for(const [i,step] of job.goal.steps.entries()){
+        const person=job.members.find(m=>m.id===step.member);
+        const result=job.outputs[i];
+        const marker=result?.check?.passed?'✓ ':result?'! ':person?'▶ ':'';
+        plan.append(h('li',{},label(marker+title(step.skill)+(person?' · '+person.name:'')),h('div',{text:step.task})));
+      }
+      el.append(label(tr('Plano de trabalho')),plan);
+      if(job.state==='working'&&!team.guest)el.append(btn(tr('Interromper objetivo'),()=>void request({kind:'stop',id:job.id})));
+      if(job.goal.error)el.append(h('small',{text:job.goal.error}));
+      if(job.state==='failed'&& !team.guest)el.append(btn(tr('Tentar novamente'),()=>{
+        void request({kind:'resume',id:job.id});
+      }));
+    }
     for(const output of job.outputs){
       el.append(label(job.members.find(m=>m.id===output.member)?.name??''),h('p',{text:output.answer}),
         h('small',{text:output.model+' · '+output.receipt}));
+      if(output.check)el.append(h('details',{},h('summary',{text:tr('Revisão local')+' · '+(output.check.passed?'✓':'!')}),
+        h('div',{text:output.check.reason}),h('small',{text:output.check.receipt})));
+      if(output.evidence)el.append(h('details',{},h('summary',{text:tr('Dados calculados')}),h('div',{text:output.evidence})));
+      const file=output.file;
+      if(file)el.append(btn('↓ '+file.name,()=>{
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(new Blob([file.text],{type:'application/octet-stream'}));
+        link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      }));
       if(output.usage)el.append(h('small',{text:output.usage.session+' · '+output.usage.tokens+' tokens · $'+output.usage.cost}));
     }
     if(job.outputs.length)el.append(btn(tr('Baixar resultado'),()=>{
@@ -420,7 +464,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
     if(tab==='buildings'){collaboration();buildings();}
-    if(tab==='tasks')routines();
+    if(tab==='tasks'){objective();routines();}
     if(tab==='people')listPeople();
     if(tab==='inbox')inbox();
     if(tab==='tasks' && !team.jobs.length)body.append(label(tr('Nenhum resultado')));

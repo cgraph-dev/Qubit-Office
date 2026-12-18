@@ -9,11 +9,12 @@ export async function loadedStrata(signal:AbortSignal) {
   if(typeof model!=='string' || !model || model.length>200) throw Error('No local model');
   return model as string;
 }
-export async function strataDraft(text:string) {
+export async function strataDraft(text:string,schema?:Record<string,unknown>) {
   const signal=AbortSignal.timeout(120000);
   const model=await loadedStrata(signal);
   const response=await fetch(base+'chat/completions',{method:'POST',signal,redirect:'error',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({model,stream:false,max_tokens:1536,
+      ...(schema?{temperature:0,response_format:{type:'json_schema',json_schema:{name:'city',strict:true,schema}}}:{}),
       chat_template_kwargs:{enable_thinking:false},messages:[
         {role:'system',content:'Produce only the requested draft for human review. No tools, no external actions. Never claim to have published, sent, purchased or modified anything. Reply in the language of the request.'},
         {role:'user',content:text}
