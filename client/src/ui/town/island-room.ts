@@ -55,6 +55,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     const key = JSON.stringify(seats.map(a => [session(a), a.name, a.role, a.seed, a.parts, a.look, signal(a)]));
     if (signature === key) return;
     signature = key;
+    layer.classList.toggle('has-workers',seats.length>0);
     const focused = people.find(b => b === document.activeElement)?.dataset.agentId;
     for (const b of people) b.remove();
     people = seats.map((a, i) => {
@@ -82,6 +83,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
       if (a.id === focused) b.focus({ preventScroll: true });
       return b;
     });
+    paint();
   }
   let lastView = '';
   function paint() {
@@ -110,7 +112,6 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     people.forEach((b, i) => position(b, i ? wing : home, [.5,.23,.77][i], .74));
   }
   refresh();
-  paint();
   return {
     refresh, paint,
     prefer(token: string, assigned: string[]) { preferred = token; leads = assigned; refresh(); },

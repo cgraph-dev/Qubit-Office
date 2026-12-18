@@ -1,5 +1,7 @@
 // Run with CHROMIUM_PATH pointing to Chrome. No account, external requests or jobs.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 
@@ -30,8 +32,9 @@ const { outputFiles } = await build({
         store: { mock, connection:'open', snapshot:{ agents },
           async sendMessage(...args) {
             window.calls.push(args);
+            if(window.calls.length===1) await new Promise(resolve=>window.release=resolve);
             if (window.disconnect) throw Error('Disconnected after submission');
-            return window.fail ? {error:'test rejection'} : {message:{runState:'scheduled',id:'job-' + window.calls.length}};
+            return window.fail ? {error:'test rejection'} : {message:{runState:'scheduled',id:'job-' + window.calls.length,task_id:window.calls.length===1?101:undefined}};
           }
         }
       }, city, {
@@ -90,6 +93,18 @@ try {
   const errors = [];
   page.on('pageerror', e => { errors.push(e); console.error(e); });
   await page.route('**/*', r => r.fulfill({ contentType:'text/html', body:'<!doctype html><body></body>' }));
+  const taskCalls=[];
+  await page.route('**/qubit-tasks',r=>{
+    if(r.request().method()==='GET') return r.fulfill({json:{
+      tasks:[{id:101,active:true,run_id:'r101',status:'running'},{id:102,active:true,run_id:'foreign-run'}],
+      receipts:[{run_id:'r101',started_at:1,cap_cents:42},{run_id:'foreign-run',started_at:1}],
+      tool_approvals:[{task_id:102,request_id:'x',description:'foreign-approval',command:'hidden'}],
+    }});
+    const body=r.request().postDataJSON();
+    if(!body.confirmation_id) return r.fulfill({status:409,json:{confirmation_id:'confirm'}});
+    taskCalls.push(body);
+    return r.fulfill({json:{ok:true}});
+  });
   await page.goto('http://127.0.0.1/');
   for (const f of outputFiles) {
     if (f.path.endsWith('.css')) await page.addStyleTag({content:f.text});
@@ -99,7 +114,12 @@ try {
   const lead = page.locator('[data-island-seat="lead"]');
   assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:1');
   assert.equal(await lead.getAttribute('data-agent-id'),'qubit:test:0');
-  await page.locator('[data-island-door]').press('Enter');
+  const door=page.locator('[data-island-door]');
+  const occupied=await door.evaluate(el=>getComputedStyle(el).boxShadow);
+  await page.evaluate(()=>{agents[1].permission={};window.refresh();});
+  assert.equal(await assistant.locator('b').innerText(),'!');
+  await page.evaluate(()=>{delete agents[1].permission;window.refresh();});
+  await door.press('Enter');
   const terrace=page.locator('.island-terrace');
   await terrace.getByText('Meeting room').waitFor();
   await page.keyboard.press('Escape');
@@ -128,6 +148,7 @@ try {
     window.refresh();
   });
   assert.equal(await page.locator('[data-island-seat]').count(),0);
+  assert.notEqual(await door.evaluate(el=>getComputedStyle(el).boxShadow),occupied);
   await page.evaluate(() => {
     agents[0].status = 'idle';
     agents[1].id = 'qubit:test:1';
@@ -158,6 +179,14 @@ try {
   assert.match(await pilot.locator('[role=status]').innerText(),/✓/);
   await pilot.getByText('Compare risk',{exact:true}).click();
   assert.match(await pilot.locator('pre').last().innerText(),/Maximum drawdown/);
+  assert.match(await pilot.locator('pre').first().innerText(),/A-17, C-41/);
+  const [testFile]=await Promise.all([page.waitForEvent('download'),pilot.getByText('Download test').click()]);
+  const source=await readFile(await testFile.path(),'utf8');
+  assert.match(execFileSync(process.execPath,['--input-type=module'],{input:source,encoding:'utf8'}),/pass 1/);
+  await pilot.locator('input[type=file]').setInputFiles({name:'simulation.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({assumptions:'Same four days',feeBps:20,strategy:[100,120,90,110],baseline:[100,105,100,104]}))});
+  await pilot.getByText(/Same four days/).waitFor();
+  assert.match(await pilot.locator('pre').last().innerText(),/9.80%.*25.00%/);
   await dialog.getByText('Local exercises',{exact:true}).click();
   await buttons('Use example').click();
   const tabs = dialog.locator('.island-tabs button');
@@ -176,7 +205,12 @@ try {
   await page.evaluate(() => window.stale = false);
   await review.click();
   await send.click();
+  await dialog.locator('.island-transit').click();
+  assert.ok(await dialog.locator('article[data-state=pending]').isVisible());
+  await page.evaluate(()=>window.release());
   await dialog.locator('.island-log').getByText(/job-1/).waitFor();
+  assert.equal(await dialog.locator('.island-transit').count(),0);
+  await dialog.locator('.island-history > summary').click();
   assert.ok(await review.isDisabled());
   await tabs.nth(1).click();
   const brief = dialog.getByLabel('Shared instructions for departments');
@@ -223,7 +257,26 @@ try {
   const history = dialog.locator('.island-history');
   await history.locator('summary').first().click();
   await history.locator('details summary').first().click();
+  const controls=history.locator('.ui-qubit-tasks');
+  await controls.locator('summary').click();
+  await controls.getByText('Stop task').waitFor();
+  assert.doesNotMatch(await controls.innerText(),/foreign/);
+  assert.equal(taskCalls.length,0);
+  page.once('dialog',d=>d.accept());
+  await controls.getByText('Stop task').click();
+  await controls.getByText('Stop requested.').waitFor();
+  page.once('dialog',d=>d.accept());
+  await controls.getByRole('button',{name:'Book cap for r101'}).click();
+  await controls.getByText('Recorded cap booked.').waitFor();
+  assert.deepEqual(taskCalls.map(t=>[t.action,t.task_id??t.run_id]),[['stop',101],['settle','r101']]);
+  await controls.locator('summary').click();
   const returned = history.locator('article').filter({hasText:'job-2'});
+  await history.getByLabel('Filter by department').selectOption('alley');
+  assert.ok(await returned.isVisible());
+  await history.getByLabel('Blocked only').check();
+  assert.ok(await returned.isHidden());
+  await history.getByLabel('Blocked only').uncheck();
+  await history.getByLabel('Filter by department').selectOption('');
   await returned.locator('textarea').fill('Missing refund policy evidence');
   await returned.getByText('Request correction').click();
   await history.locator('details summary').first().click();
@@ -237,7 +290,24 @@ try {
   await send.click();
   await dialog.locator('.island-log').getByText(/job-5/).waitFor();
   assert.equal(await page.evaluate(() => window.calls[4][0]),'qubit:test:0');
+  await history.locator('summary').first().click();
+  await history.locator('details summary').first().click();
+  const fixed=history.locator('article').filter({hasText:'job-5'});
+  await fixed.getByLabel('Review evidence').fill('Checked the delivery policy');
+  await fixed.getByText('Approve step').click();
+  await history.locator('details summary').first().click();
+  await fixed.locator('textarea').fill('Policy matches revised FAQ');
+  await fixed.getByText('Accept result').click();
+  await history.locator('details summary').first().click();
+  await fixed.getByText('Bring summary to assistant').click();
+  assert.match(await dialog.locator('.island-block:visible textarea:visible').last().inputValue(),/Policy matches revised FAQ/);
   await tabs.last().click();
+  for(const name of ['Download Markdown','Download Canvas']){
+    const [download]=await Promise.all([page.waitForEvent('download'),buttons(name).click()]);
+    const data=await readFile(await download.path(),'utf8');
+    if(name.endsWith('Markdown')) assert.match(data,/Policy matches revised FAQ/);
+    else assert.ok(JSON.parse(data).nodes.every(n=>n.file.endsWith('.md')));
+  }
   await dialog.locator('textarea:visible').first().fill('Try the pilot');
   const query = dialog.locator('input[type=search]');
   await query.fill('North');
@@ -333,6 +403,61 @@ try {
   await maintenance.getByText('Authorize next run only',{exact:true}).click();
   await maintenance.getByText('Withdraw approval',{exact:true}).click();
   assert.equal(await page.evaluate(()=>window.calls.length),6);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'detached'});
+  await page.evaluate(()=>{
+    for(const i of [2,3]) agents.push({...agents[0],name:'Specialist '+i,id:'qubit:test:'+i,sessionId:'test-'+i});
+    window.launch(false,false,'meeting');
+  });
+  const meeting=dialog.locator('[data-meeting]');
+  await meeting.locator('summary').first().waitFor();
+  const restoredGoal=await dialog.locator('textarea').first().inputValue();
+  assert.ok(restoredGoal.length>0);
+  await meeting.getByText('Create meeting').click();
+  const event=meeting.locator('details');
+  for(let i=0;i<4;i++){
+    await event.locator('summary').click();
+    assert.equal(await event.getByText('Ask lead for recommendation').count(),0);
+    if(i===0) {
+      page.once('dialog',d=>d.accept());
+      await event.getByText('Prepare invitation').first().click();
+      assert.match(await dialog.locator('.island-block:visible textarea:visible').last().inputValue(),/Meeting room/);
+    }
+    await event.getByLabel('Proposal',{exact:true}).first().fill('Option '+i);
+    await event.getByLabel('Risk and missing evidence').first().fill('Risk '+i);
+    await event.getByText('Record proposal').first().click();
+  }
+  await event.locator('summary').click();
+  page.once('dialog',d=>d.accept());
+  await event.getByText('Ask lead for recommendation').click();
+  const comparison=await dialog.locator('.island-block:visible textarea:visible').last().inputValue();
+  for(let i=0;i<4;i++) assert.ok(comparison.includes('Option '+i) && comparison.includes('Risk '+i));
+  await event.getByLabel('Recommendation',{exact:true}).fill('Choose option 1');
+  await event.getByText('Record decision').click();
+  await event.locator('summary').click();
+  await event.getByText('Choose option 1').waitFor();
+  await history.locator('summary').first().click();
+  await history.locator('details summary').first().click();
+  const activeThread=history.locator('.island-inbox > details[open]');
+  const notedGoal=await activeThread.locator('summary').first().innerText();
+  assert.notEqual(notedGoal,restoredGoal);
+  await activeThread.getByLabel('Goal note').fill('Thread-private marker');
+  await activeThread.getByText('Save note',{exact:true}).click();
+  await history.locator('details summary').first().click();
+  await history.getByText('Thread-private marker',{exact:false}).first().waitFor();
+  const assistantThread=history.locator('.island-inbox > details').filter({has:page.locator('article').filter({hasText:'job-1'})});
+  if(!await assistantThread.evaluate(el=>el.open)) await assistantThread.locator('summary').first().click();
+  await assistantThread.locator('article').filter({hasText:'job-1'}).getByRole('button',{name:'Open agent',exact:true}).click();
+  await dialog.waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.selected),'qubit:test:1');
+  assert.equal(await page.evaluate(()=>window.calls.length),6);
+  await page.evaluate(()=>window.launch(false,false));
+  await dialog.locator('.island-tabs').waitFor();
+  assert.equal(await dialog.locator('textarea').first().inputValue(),notedGoal);
+  assert.match(await history.textContent(),/Thread-private marker/);
+  await dialog.locator('select').first().selectOption('two');
+  await dialog.getByText(/South ·/).waitFor();
+  assert.doesNotMatch(await history.textContent(),/Thread-private marker/);
   assert.deepEqual(errors,[]);
   console.log('Island HQ browser checks passed');
 } finally { await browser.close(); }
