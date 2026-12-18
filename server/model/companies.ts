@@ -1,3 +1,4 @@
+import { strataDraft } from '../island-strata';
 import { maintainCompany, type MaintenanceBridge } from './island-dispatch';
 import { due } from '../../shared/island-operations';
 import { projectFolders, writableTarget } from '../island-project';
@@ -118,6 +119,20 @@ export class CompanyStore {
     });
   }
 
+  // The request can disconnect after approval. Keep inference outside the writer.
+  private async finishLocal(id:string, job:string, text:string) {
+    const result=await strataDraft(text).catch(()=>undefined);
+    await this.serialize(async()=>{
+      const work=await this.work(id);
+      const draft=work?.localDrafts?.find(d=>d.id===job);
+      if(!work || draft?.state!=='running') return;
+      draft.state=result?'ready':'failed';
+      draft.result=result;
+      work.version++;
+      await this.writeRecord(id+'.work',work);
+    });
+  }
+
   updateWork(id: string, version: number, action: Action) {
     return this.serialize(async () => {
       const company = await this.get(id);
@@ -143,6 +158,10 @@ export class CompanyStore {
         if (event) next = {...event,version:next.version};
       }
       await this.writeRecord(id + '.work', next);
+      if(action.kind==='strata') {
+        const job=next.localDrafts![0];
+        void this.finishLocal(id,job.id,job.text).catch(()=>console.warn('Island local result unavailable'));
+      }
       return next;
     });
   }

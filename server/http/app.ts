@@ -477,6 +477,9 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
             const saved=await store.recordRun(id,body.version,taskId,task.token,(result.data as {tasks?:unknown})?.tasks);
             return sendJson(res,saved?200:409,saved??{code:'conflict'});
           }
+          if (body.action?.kind==='strata' && (isRemote(req) ||
+              (req.headers.origin && req.headers.origin!==`http://${req.headers.host}`)))
+            return sendJson(res,403,{code:'local_only'});
           if (body.action?.kind==='approveNext' && (!deps.messages || !deps.qubit || isRemote(req) ||
               (req.headers.origin && req.headers.origin!==`http://${req.headers.host}`))) {
             return sendJson(res,403,{code:'local_only'});

@@ -1,3 +1,4 @@
+import {localWriter} from './island-strata';
 import {privateDetails,needsConfirmation} from '../../../../shared/island-safety';
 import { planning } from './island-plan';
 import { checkpoint } from '../../../../shared/island-plan';
@@ -179,7 +180,15 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     }
     intro.append(issueBar);
     let invite:(token:string,goal:string,body:string)=>void;
+    const local=localWriter(change,text=>{
+      if(report.value.trim() && !confirm(tr('Substituir o relatório pelo resumo revisado?'))) return;
+      report.value=text;
+      report.dispatchEvent(new Event('input',{bubbles:true}));
+      select(2);
+      report.focus();
+    });
     function renderWork() {
+      local.render(work);
       const currentTools = tools.querySelectorAll<HTMLDetailsElement>('.island-tools > details');
       const expanded = [...currentTools].map(d=>d.open);
       tools.replaceChildren(operations(company,work,goal,report,label,
@@ -576,14 +585,31 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     });
     renderWork();
     const editor = h('div', {class:'island-editor'}, h('div', { class: 'island-actions island-tabs' }, ...tabs),
-      h('div', {class:'island-actions'}, save, pause, audio), routing, alerts, receipts, notice, intro, ...sections, tools);
+      h('div', {class:'island-actions'}, save, pause, audio), routing, alerts, receipts, notice, intro, ...sections, local.panel, tools);
     content.append(editor, inbox);
     if(section==='meeting') {
       const room=tools.querySelector<HTMLDetailsElement>('[data-meeting]');
       if(room){room.open=true;room.scrollIntoView({block:'nearest'});}
     }
     select(section === 'departments' ? 1 : 0);
+    let polling=false;
     refresh = () => {
+      local.panel.inert=busy;
+      const pending=work.localDrafts?.find(d=>d.state==='running');
+      if(!busy && !polling && pending) {
+        if(Date.now()-pending.at>=150000) local.render(work);
+        else {
+          polling=true;
+          const before=work.version;
+          connection.request('/'+company.id+'/work').then((latest:Work)=>{
+            if(!local.panel.isConnected || busy || work.version!==before || latest.version<=before) return;
+            if(latest.version===before+1 && latest.localDrafts?.some(d=>d.id===pending.id && d.state!=='running')){
+              work=latest;
+              local.render(work);
+            } else status.textContent=tr('A empresa ou o agente mudou. Reabra a sede.');
+          }).catch(()=>{status.textContent=tr('Indisponível agora');}).finally(()=>{polling=false;});
+        }
+      }
       tools.inert = busy;
       pause.disabled = dependency.disabled = brief.disabled = goal.disabled = report.disabled = busy;
       for (const {input} of limits) input.disabled = busy;

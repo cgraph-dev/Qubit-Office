@@ -130,6 +130,8 @@ export const ES: Readonly<Record<string, string>> = {
   "Vincular momento": "Vincular momento",
   "Vincular tarefa": "Vincular tarea",
   "Vincule pastas no servidor local. Desvincular preserva os arquivos.": "Vincula carpetas en el servidor local. Desvincular conserva los archivos.",
+  "Strata local · somente texto · US$ 0": "Strata local · solo texto · USD 0",
+  "Gerar rascunho local": "Generar borrador local",
   "Prazo": "Fecha límite",
   "Custo máximo": "Coste máximo",
   "Dados permitidos": "Datos permitidos",

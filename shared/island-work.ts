@@ -44,9 +44,15 @@ export type Task = Brief & {
   scheduled?: boolean;
   events: { at: number; state: WorkState; note: string }[];
 };
+export type LocalDraft = {
+  id:string; at:number; text:string; state:'running'|'failed'|'ready'|'accepted'|'returned';
+  result?:{model:string;receipt:string;answer:string};
+  review?:{owner:string;at:number;note:string};
+};
 export type Work = Operations & {
   version: number; paused: boolean; tasks: Task[];
   plans?: Plan[];
+  localDrafts?:LocalDraft[];
   notes?: { task:string; at:number; text:string }[];
 };
 
@@ -68,6 +74,8 @@ export function linkRun(task:Task, items:unknown, at:number): RunEvidence|undefi
 }
 export const emptyWork = (): Work => ({ version: 0, paused: false, tasks: [] });
 export type Action = Operation | PlanAction
+  | {kind:'strata';text:string;confirmed:true}
+  | {kind:'strataReview';id:string;note:string;accepted:boolean}
   | {kind:'lesson';id:string;check:string;answer:string;passed:boolean}
   | {kind:'moment';id:string;name:string;offset:string}
   | { kind: 'approveNext'; seat:IslandSeat; token:string; revision:number; text:string; scope:string }
@@ -93,6 +101,20 @@ export function transition(company: Company, work: Work, action: Action, id: str
   const at = Date.now();
   if (!action || typeof action !== 'object') return;
   switch (action.kind) {
+    case 'strata': {
+      const drafts=work.localDrafts??[];
+      if(work.paused || action.confirmed!==true || !valid(action.text,6000) || privateDetails(action.text) ||
+        drafts.some(d=>d.state==='running' && at-d.at<150000)) return;
+      return {...next,localDrafts:[{id,at,text:action.text,state:'running'},
+        ...drafts.map(d=>d.state==='running'?{...d,state:'failed' as const}:d)]};
+    }
+    case 'strataReview': {
+      const draft=work.localDrafts?.find(d=>d.id===action.id);
+      if(draft?.state!=='ready' || !valid(action.note,2000) || typeof action.accepted!=='boolean') return;
+      const review={owner:company.owner,at,note:action.note};
+      return {...next,localDrafts:work.localDrafts!.map(d=>d===draft?
+        {...d,state:action.accepted?'accepted':'returned',review}:d)};
+    }
     case 'plan': return planSteps(company,work,action,id);
     case 'moment': case 'lesson': {
       const t=work.tasks.find(t=>t.id===action.id);

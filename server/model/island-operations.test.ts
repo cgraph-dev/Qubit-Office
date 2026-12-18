@@ -142,3 +142,19 @@ it('registers a local root, rejects cross-company overlap and unlinks without de
     expect(JSON.parse(await readFile(file,'utf8'))).toEqual({});
   } finally {tmp.cleanup();}
 });
+
+it('keeps local inference explicit, serial and separate from paid worker jobs',()=>{
+  const text='Draft a ticket reply';
+  const ask={kind:'strata' as const,confirmed:true as const,text};
+  expect(transition(company,{...emptyWork(),paused:true},ask,'d')).toBeUndefined();
+  expect(transition(company,emptyWork(),{...ask,text:'Passport AB12345'},'d')).toBeUndefined();
+  const running=transition(company,emptyWork(),ask,'d')!;
+  expect(running.tasks).toEqual([]);
+  expect(transition(company,running,ask,'repeat')).toBeUndefined();
+  const decision={kind:'strataReview' as const,id:'d',accepted:false,note:'Need a tracking number'};
+  expect(transition(company,running,decision,'early')).toBeUndefined();
+  running.localDrafts![0].state='ready';
+  const reviewed=transition(company,running,decision,'review')!;
+  expect(reviewed.localDrafts![0]).toMatchObject({state:'returned',review:{owner:company.owner}});
+  expect(transition(company,reviewed,decision,'again')).toBeUndefined();
+});
