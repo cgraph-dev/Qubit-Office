@@ -1,3 +1,7 @@
+import {openDesktop} from '../city-desktop';
+import {ptyRequestProblem} from './pty';
+import {CityAccess,inbox} from '../city-access';
+import {readdir as cityDirs} from 'node:fs/promises';
 import {CityTeam} from '../city-team';
 import { projectSearch } from '../island-project';
 import { islandSources, readIslandMemory } from '../island-sources';
@@ -36,6 +40,7 @@ import { HOST_WAIT_MS } from '../host-wait';
 
 export interface ApiDeps {
   companies?: CompanyStore;
+  cityClock?:boolean;
   office: Office;
   qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks' | 'preview' | 'hire'>;
   hub: Hub;
@@ -299,6 +304,18 @@ export function modSummary(
 export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: ServerResponse, url: URL) => boolean {
   const { office, hub, accounts } = deps;
   const teams=new Map<string,CityTeam>();
+  const root=deps.companies?.dir+'/city';
+  const access=new CityAccess(root);
+  function cityTeam(owner:string){
+    let team=teams.get(owner);
+    if(!team){team=new CityTeam(root+'/'+owner);teams.set(owner,team);}
+    return team;
+  }
+  if(deps.companies&&deps.cityClock){
+    const tick=()=>{for(const t of teams.values())void t.tick().catch(()=>console.warn('City background check unavailable'));};
+    void cityDirs(root).then(entries=>{for(const key of entries)if(companyId.test(key))cityTeam(key);tick();}).catch(()=>{});
+    setInterval(tick,30000).unref();
+  }
   const businesses = deps.companies && new BusinessAccounts(deps.companies.dir, Date.now, deps.companies);
   const terminals = deps.terminal ? deps.terminals : undefined;
   const codexHook: CodexHookAuth = { key: deps.codexHookKey, check: createProofChecker(deps.codexHookKey), inDocker: deps.inDocker };
@@ -400,24 +417,41 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         sendJson(res,403,{code:'workspace'});
         return true;
       }
-      const teamDir=deps.companies.dir+'/city/'+workspace;
-      const getTeam=()=>teams.get(workspace)??new CityTeam(teamDir);
       if(!trusted(req)||isRemote(req)||!isLoopbackAddress(req.socket.remoteAddress) ||
           (req.headers.origin && req.headers.origin!==`http://${req.headers.host}`)){
         req.resume();
         sendJson(res,403,{code:'local_only'});
-      } else if(isRead) getTeam().read().then(t=>sendJson(res,200,t)).catch(e=>fail(res,e));
+      } else if(isRead) access.resolve(workspace).then(async({owner,reader})=>{
+        const team=teams.get(owner)??new CityTeam(root+'/'+owner);
+        sendJson(res,200,inbox(await team.read(),reader));
+      }).catch(e=>fail(res,e));
       else if(method==='POST') readJson(req,32768).then(async data=>{
-        const team=getTeam();
+        const {owner,reader}=await access.resolve(workspace);
+        const account=(data as {action?:{kind:string;code:string;target:string;draft:string}})?.action;
+        if(account?.kind==='desktop'){
+          if(reader!=='owner'||!deps.terminal||!req.headers.origin||ptyRequestProblem(req))return sendJson(res,403,{code:'local_only'});
+          const ok=await openDesktop(account.target,account.draft);
+          return sendJson(res,ok?200:400,{ok});
+        }
+        if(account?.kind==='invite'){
+          if(reader!=='owner')return sendJson(res,403,{code:'owner'});
+          return sendJson(res,200,await access.invite(owner));
+        }
+        if(account?.kind==='join'){
+          const joined=await access.join(account.code);
+          return sendJson(res,joined?200:400,joined??{code:'expired'});
+        }
+        const team=cityTeam(owner);
         const body=data as {version:number;action:import('../../shared/city-team').TeamAction |
           {kind:'preview';profile:import('../../shared/city-team').Member}};
         if(body?.action?.kind==='preview'){
           const result=await team.preview(body.action.profile);
           return sendJson(res,result?200:400,result??{code:'invalid'});
         }
-        teams.set(workspace,team);
-        const saved=await team.update(body?.version,body?.action);
-        sendJson(res,saved?200:409,saved??{code:'conflict'});
+        const saved=await team.update(body?.version,body?.action,reader);
+        sendJson(res,saved?200:409,saved?inbox(saved,reader):{code:'conflict'});
+        if(saved && deps.cityClock && ['routine','pause','mirror','intake'].includes(body.action.kind))
+          void team.tick().catch(()=>console.warn('City background check unavailable'));
       }).catch(e=>fail(res,e));
       else methodNotAllowed(res,'GET, POST');
       return true;

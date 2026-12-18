@@ -4,7 +4,10 @@ import {join} from 'node:path';
 import catalog from '../scripts/city-skills.lock.json';
 import type {Member,Team,TeamAction,TeamJob} from '../shared/city-team';
 import {privateDetails} from '../shared/island-safety';
-import {syncBoard} from './city-paperclip';
+import {recruits} from '../shared/residents';
+import {staffOffice} from '../shared/city-team';
+import {visible} from './city-access';
+import {syncBoard,boardWork} from './city-paperclip';
 import {cityWorker,inspectOffice} from './city-worker';
 import {strataDraft} from './island-strata';
 
@@ -52,18 +55,76 @@ export class CityTeam {
     if(!member(m))return;
     return {text:await instructions(m)};
   }
-  async update(version:number,a:TeamAction){
+  private ticking=false;
+  async tick(){
+    if(this.ticking)return;
+    this.ticking=true;
+    try{
+      const t=await this.read();
+      const rule=t.routine;
+      if(rule?.enabled && rule.next<=Date.now()&&!t.jobs.some(j=>j.state==='working'||(j.routine&&j.state==='ready'))){
+        const roster=recruits.map(([name])=>t.members.find(m=>m.id==='resident/'+name)??
+          {id:'resident/'+name,name,role:'',skills:[]});
+        const title=rule.skill.split('/')[1].replace(/[-_]/g,' ');
+        const hire=staffOffice(roster,rule.office,rule.skill,title);
+        if(hire){
+          const reviewer=staffOffice(roster.filter(m=>m.id!==hire.id),rule.office,'omc/reviews','Review');
+          await this.update(t.version,{kind:'run',approved:true,worker:true,brief:rule.brief,
+            channel:'room/'+rule.office,members:reviewer?[hire,reviewer]:[hire]},'owner',true);
+        }
+      }
+      if(t.syncRooms){
+        const work=await boardWork(this.dir,t);
+        if(work){
+          await this.update(t.version,{kind:'run',approved:true,worker:true,brief:work.brief,
+            channel:'room/'+work.person.office,members:[work.person]},'owner',false,work.id);
+        }
+        for(const job of t.jobs.filter(j=>j.channel.startsWith('room/')&&['ready','accepted','returned'].includes(j.state)&&(!j.board||j.board.status==='pending'))){
+          await this.edit(async state=>{
+            if(!state.syncRooms)return false;
+            const current=state.jobs.find(j=>j.id===job.id);
+            if(!current)return false;
+            const before=JSON.stringify(current);
+            await syncBoard(this.dir,current);
+            return JSON.stringify(current)!==before;
+          });
+        }
+      }
+    }finally{this.ticking=false;}
+  }
+  async update(version:number,a:TeamAction,reader='owner',scheduled=false,source?:string){
     const id=randomUUID();
     const saved=await this.edit(async t=>{
       if(!a || t.version!==version) return false;
+      if(a.kind==='routine'){
+        if(reader!=='owner'||!text(a.brief,4000)||privateDetails(a.brief)||!text(a.office,48)||
+          !/^[a-z0-9_-]+$/.test(a.office)||!text(a.skill,120)||!Object.hasOwn(catalog,a.skill)||
+          !Number.isInteger(a.minutes)||a.minutes<5||a.minutes>10080)return false;
+        t.routine={office:a.office,brief:a.brief,skill:a.skill,minutes:a.minutes,next:Date.now(),enabled:true};
+        return true;
+      }
+      if(a.kind==='pause'){
+        if(reader!=='owner'||!t.routine||typeof a.paused!=='boolean')return false;
+        t.routine.enabled=!a.paused;
+        if(!a.paused)t.routine.next=Date.now();
+        return true;
+      }
+      if(a.kind==='intake'){
+        if(reader!=='owner'||!t.syncRooms||typeof a.enabled!=='boolean')return false;
+        t.intake=a.enabled;return true;
+      }
+      if(a.kind==='mirror'){
+        if(reader!=='owner'||typeof a.enabled!=='boolean')return false;
+        t.syncRooms=a.enabled;if(!a.enabled)t.intake=false;return true;
+      }
       if(a.kind==='sync'){
-        const job=t.jobs.find(j=>j.id===a.id);
+        const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
         if(!job || !['ready','accepted','returned'].includes(job.state))return false;
         await syncBoard(this.dir,job);
         return true;
       }
       if(a.kind==='review'){
-        const job=t.jobs.find(j=>j.id===a.id);
+        const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
         if(job?.state!=='ready'||!text(a.review,2000)||typeof a.accepted!=='boolean'||privateDetails(a.review)) return false;
         job.review=a.review;
         job.state=a.accepted?'accepted':'returned';
@@ -78,18 +139,19 @@ export class CityTeam {
         if(a.tool!==undefined && !['git','files','changes'].includes(a.tool) || a.worker!==undefined && typeof a.worker!=='boolean')return false;
         if(a.approved!==true || !text(a.channel,550) || (a.channel!=='dm/'+people[0].id && !/^room\/[a-z0-9_-]+$/.test(a.channel)) || (a.channel.startsWith('dm/') && people.length!==1) ||!text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working')) return false;
         if(a.parent) {
-          const previous=t.jobs.find(j=>j.id===a.parent && j.channel===a.channel);
+          const previous=t.jobs.find(j=>j.id===a.parent && visible(j,reader) && j.channel===a.channel);
           if(!previous || !['accepted','returned'].includes(previous.state) ||
              previous.state==='returned' && previous.members[0].id!==people[0].id)return false;
         }
-        t.jobs.unshift({id,at:Date.now(),state:'working',members:people,channel:a.channel,brief:a.brief,parent:a.parent,worker:a.worker,tool:a.tool,outputs:[]});
+        if(scheduled&&t.routine)t.routine.next=Date.now()+60000*t.routine.minutes;
+        t.jobs.unshift({id,source,reader:a.channel.startsWith('dm/')?reader:undefined,routine:scheduled?a.channel:undefined,at:Date.now(),state:'working',members:people,channel:a.channel,brief:a.brief,parent:a.parent,worker:a.worker,tool:a.tool,outputs:[]});
       }
       for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
       return true;
     });
     if(saved && a.kind==='run'){
       this.active.add(id);
-      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.active.delete(id))
+      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>visible(j,reader)&&j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.active.delete(id))
         .catch(()=>console.warn('City team result unavailable'));
     }
     return saved;
@@ -115,7 +177,7 @@ export class CityTeam {
         await this.record(job.id,lead.id,result,true);
       }
     } catch{
-      await this.edit(t=>{const j=t.jobs.find(j=>j.id===job.id);if(!j)return false;j.state='failed';return true;});
+      await this.edit(t=>{const j=t.jobs.find(j=>j.id===job.id);if(!j)return false;j.state='failed';if(j.routine&&t.routine)t.routine.enabled=false;return true;});
     }
   }
   private record(id:string,member:string,result:Awaited<ReturnType<typeof strataDraft>>,done:boolean){

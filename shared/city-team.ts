@@ -3,11 +3,16 @@ export type TeamJob={
   id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean;
   state:'working'|'ready'|'accepted'|'returned'|'failed';
   outputs:{member:string;answer:string;model:string;receipt:string;usage?:{session:string;calls:number;tokens:number;cost:number}}[];
-  review?:string;
+  review?:string;reader?:string;routine?:string;source?:string;
   board?:{issue:string;approval:string;label:string;status:string;spent:number;budget:number};
 };
-export type Team={version:number;members:Member[];jobs:TeamJob[]};
+export type Routine={office:string;brief:string;skill:string;minutes:number;next:number;enabled:boolean};
+export type Team={guest?:boolean;routine?:Routine;syncRooms?:boolean;intake?:boolean;version:number;members:Member[];jobs:TeamJob[]};
 export type TeamAction=
+  | {kind:'routine';office:string;brief:string;skill:string;minutes:number}
+  | {kind:'pause';paused:boolean}
+  | {kind:'intake';enabled:boolean}
+  | {kind:'mirror';enabled:boolean}
   | {kind:'sync';id:string}
   | {kind:'save';members:Member[]}
   | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean;approved:true}

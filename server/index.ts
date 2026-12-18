@@ -485,6 +485,7 @@ if (push) {
 
 const companies = new CompanyStore(join(config.dataDir, 'companies'));
 const api = createApiHandler({
+  cityClock:true,
   companies,
   qubit,
   renameRoom: (id, name) => {

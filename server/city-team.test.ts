@@ -21,3 +21,36 @@ describe('city staffing',()=>{
     await expect(inspectOffice('status;touch marker' as never)).rejects.toThrow('Unknown inspection');
   });
 });
+
+import {CityTeam} from './city-team';
+import {CityAccess,inbox} from './city-access';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomUUID} from 'node:crypto';
+import type {TeamJob} from '../shared/city-team';
+
+it('links a guest once, isolates private threads and protects automation',async()=>{
+  const path=await mkdtemp(join(tmpdir(),'office-access-'));
+  try{
+    const owner=randomUUID(),access=new CityAccess(path);
+    const {code}=await access.invite(owner);
+    const guest=await access.join(code);
+    expect(await access.join(code)).toBeUndefined();
+    const actor=await access.resolve(guest!.token);
+    expect(actor.owner).toBe(owner);
+    expect(actor.reader).not.toBe('owner');
+    const jobs=[{channel:'dm/Lee'},{channel:'dm/Lee',reader:actor.reader},{channel:'room/studio'}] as TeamJob[];
+    const t={members:[],version:0,jobs};
+    expect(inbox(t,actor.reader).jobs).toEqual(jobs.slice(1));
+    expect(inbox(t,'owner').jobs).toEqual([jobs[0],jobs[2]]);
+    const team=new CityTeam(join(path,owner));
+    expect(await team.update(0,{kind:'mirror',enabled:true},actor.reader)).toBeUndefined();
+    await team.update(0,{kind:'routine',brief:'Review local plans',skill:'omc/reviews',office:'school',minutes:10});
+    await team.update(1,{kind:'pause',paused:true});
+    const restored=new CityTeam(join(path,owner));
+    await restored.tick();
+    expect((await restored.read()).routine?.enabled).toBe(false);
+    expect((await restored.read()).jobs).toHaveLength(0);
+  }finally{await rm(path,{recursive:true,force:true});}
+});

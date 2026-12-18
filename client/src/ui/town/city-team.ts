@@ -55,7 +55,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const thread=h('div',{class:'crew-thread'});
   const tabs=h('div',{class:'crew-tabs'});
   const drafts=new Map<string,string>();
-  const workspaceId=workspace();
+  const sharedKey=key+'.joined';
+  const workspaceId=localStorage.getItem(sharedKey)??workspace();
   const scene=()=>[...visitors(),...cast()].filter((a,i,all)=>all.findIndex(b=>b.id===a.id)===i);
   const current=()=>ctx.store.snapshot?.agents.filter(a=>!ctx.dismissed.has(a.id))??[];
   const member=(a:AgentInfo):Member=>{
@@ -139,7 +140,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!response.ok)throw Error();
       const next:Team=await response.json();
       notice.textContent='';
-      if(team.version>=next.version)return;
+      if(team.version>=next.version && team.guest===next.guest)return;
       team=next;
       assigned.clear();
       for(const m of team.members)assigned.set(m.id,m);
@@ -178,6 +179,55 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       }
     });
     body.append(h('details',{},h('summary',{text:tr('Encontrar especialista')}),office,skill,assign),search,rows);
+  }
+  function collaboration(){
+    const area=h('details',{},h('summary',{text:tr('Equipe compartilhada')}));
+    const code=h('input',{attrs:{placeholder:tr('Código de convite'),autocomplete:'off'}});
+    const exchange=async(kind:'join'|'invite')=>{
+      try{
+        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'Content-Type':'application/json'},
+          body:JSON.stringify({action:{kind,code:code.value.trim()}})});
+        if(!r.ok)throw Error();
+        const data=await r.json();
+        if(kind==='invite'){code.value=data.code;code.select();return;}
+        localStorage.setItem(sharedKey,data.token);
+        location.reload();
+      }catch{notice.textContent=tr('Confira os campos');}
+    };
+    if(localStorage.getItem(sharedKey)){
+      area.append(btn(tr('Voltar à minha equipe'),()=>{localStorage.removeItem(sharedKey);location.reload();}));
+    }else{
+      area.append(h('small',{text:tr('Acesso às salas e funções. Mensagens privadas ficam separadas.')}),code,
+        btn(tr('Criar convite de 10 minutos'),()=>void exchange('invite')),
+        btn(tr('Entrar com código'),()=>void exchange('join')));
+    }
+    body.append(area);
+  }
+  function routines(){
+    if(team.guest)return;
+    const r=team.routine;
+    const area=h('details',{},h('summary',{text:tr('Trabalho automático')+(r?.enabled?' · '+r.minutes+' min':'')}));
+    const office=h('select',{attrs:{'aria-label':tr('Escritório')}});
+    for(const [id,name] of places)office.add(new Option(name,id));
+    office.value=r?.office||place||office.options[0]?.value;
+    const skill=h('select',{attrs:{'aria-label':tr('Habilidades')}});
+    for(const k of skills)skill.add(new Option(title(k)+' · '+k.split('/')[0],k));
+    skill.value=r?.skill||names[office.value]||skills[0];
+    const brief=h('textarea',{attrs:{placeholder:tr('Mensagem'),maxlength:4000,rows:3}});
+    brief.value=r?.brief??'';
+    const minutes=h('input',{attrs:{type:'number',min:5,max:10080,'aria-label':tr('Intervalo em minutos')}});
+    minutes.value=String(r?.minutes??60);
+    area.append(h('small',{text:tr('Contrata e executa com Strata. Aguarda revisão antes de repetir.')}),office,skill,brief,
+      label(tr('Intervalo em minutos')),minutes,btn(tr('Iniciar rotina'),()=>{
+        if(!brief.value.trim())return brief.focus();
+        void request({kind:'routine',office:office.value,skill:skill.value,brief:brief.value.trim(),minutes:minutes.valueAsNumber});
+      }));
+    if(r)area.append(btn(r.enabled?tr('Pausar rotina'):tr('Retomar rotina'),()=>void request({kind:'pause',paused:r.enabled})));
+    area.append(btn(team.syncRooms?tr('Parar sincronização'):tr('Sincronizar todas as tarefas das salas com Paperclip'),
+      ()=>void request({kind:'mirror',enabled:!team.syncRooms})));
+    if(team.syncRooms)area.append(btn(team.intake?tr('Parar entrada de tarefas'):tr('Executar tarefas atribuídas no Paperclip com Strata'),
+      ()=>void request({kind:'intake',enabled:!team.intake})));
+    body.append(area);
   }
   function buildings(){
     const find=h('input',{attrs:{placeholder:tr('Destinos')}});
@@ -223,6 +273,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         h('small',{text:output.model+' · '+output.receipt}));
       if(output.usage)el.append(h('small',{text:output.usage.session+' · '+output.usage.tokens+' tokens · $'+output.usage.cost}));
     }
+    if(job.outputs.length)el.append(btn(tr('Baixar resultado'),()=>{
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([job.outputs.map(o=>o.answer+'\n\n'+o.receipt).join('\n\n')],{type:'text/plain'}));
+      link.download='office-'+job.id+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    }));
     if(job.tool)el.append(h('small',{text:'Git · '+job.tool}));
     if(job.board){
       const b=job.board;
@@ -301,6 +356,30 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     tool.add(new Option('Git · diff --stat','changes'));
     const worker=h('input',{attrs:{type:'checkbox'}});
     const route=h('label',{},worker,h('span',{text:' Qubit CLI · Strata'}));
+    const handoff=h('details',{},h('summary',{text:tr('Ferramentas locais')}));
+    const desktop=async(target:'terminal'|'vscode')=>{
+      if(target==='vscode'&&!message.value.trim())return message.focus();
+      try{
+        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'Content-Type':'application/json'},
+          body:JSON.stringify({action:{kind:'desktop',target,draft:target==='vscode'?message.value:undefined}})});
+        if(!r.ok)throw Error();
+      }catch{notice.textContent=tr('Indisponível agora');}
+    };
+    if(!team.guest)handoff.append(btn(tr('Abrir terminal do sistema'),()=>void desktop('terminal')),
+      btn(tr('Abrir rascunho no VS Code'),()=>void desktop('vscode')));
+    const file=h('input',{attrs:{type:'file',accept:'.txt,.md,.csv,.json,.ts,.js,.py,.log','aria-label':tr('Anexar texto')}});
+    file.onchange=async()=>{
+      const f=file.files?.[0];
+      if(!f)return;
+      if(f.size>24000){notice.textContent=tr('Confira os campos');return;}
+      const text=message.value+'\n'+f.name+'\n'+await f.text();
+      if(text.length>6000||text.includes('\0')){notice.textContent=tr('Confira os campos');return;}
+      message.value=text;drafts.set(target,text);
+    };
+    handoff.append(file,btn(tr('Copiar mensagem'),async()=>{
+      try{await navigator.clipboard.writeText(message.value);}catch{message.select();}
+    }));
+    if(typeof navigator.share==='function')handoff.append(btn(tr('Compartilhar'),()=>{void navigator.share({text:message.value}).catch(()=>{});}));
     const send=()=>{
       if(!message.value.trim()||busy)return;
       const members=[m,...Array.from(add.selectedOptions,o=>people.get(o.value)!)];
@@ -308,7 +387,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       void request({kind:'run',members,tool:(tool.value||undefined) as CityTool|undefined,worker:worker.checked,brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
     };
     message.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}};
-    body.append(label('Strata · $0'),h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool,route),message,
+    body.append(label('Strata · $0'),h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool,route),message,handoff,
       voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
         message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
       }),btn(tr('Enviar')+' · Strata',send),thread);
@@ -321,7 +400,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       const b=btn(name,()=>{tab=id;render();});
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
-    if(tab==='buildings')buildings();
+    if(tab==='buildings'){collaboration();buildings();}
+    if(tab==='tasks')routines();
     if(tab==='people')listPeople();
     if(tab==='inbox')inbox();
     if(tab==='tasks' && !team.jobs.length)body.append(label(tr('Nenhum resultado')));
@@ -339,10 +419,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function openMember(e:Event){select((e as CustomEvent<string>).detail);}
   city.addEventListener('team-member',openMember);
   city.addEventListener('team-inbox',()=>{group=true;tab='inbox';toggle(true);});
+  let poll=0;
   const timer=setInterval(()=>{
     if(!city.open)return;
     refreshLeft();
-    if(team.jobs.some(j=>j.state==='working')) void request();
+    if(team.jobs.some(j=>j.state==='working')||(++poll%3===0&&!document.hidden&&!body.querySelector('input:focus,textarea:focus,select:focus'))) void request();
     if(composer.el.isConnected)composer.render(current().find(a=>actorKey(a)===person));
   },1300);
   const focus=()=>{
