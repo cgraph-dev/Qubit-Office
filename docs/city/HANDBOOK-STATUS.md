@@ -10,6 +10,9 @@ The handbook dated 18 December 2026 supersedes earlier product direction. Keep t
 - Production workers remain local disposable sessions. The default route is still Strata. Gemma is an independent local provider, not an external production account.
 - Agent and visitor consoles now let the owner select Qubit Chat, Qubit CLI, Terminal, VS Code, OpenCode, Codex CLI, Claude Code or Gemma per message. Qubit Chat is the default. Local handoff targets are recorded on the job and receive a truthful local fallback until their external application connector is configured.
 - The guarded desktop bridge now exposes launch actions for Terminal, Qubit CLI, Codex, OpenCode, Claude Code, VS Code and the connected browser. These launch local applications only after an owner action and never accept executable paths or shell input from the browser.
+- Accepted City work is now also persisted as local Markdown memory under each workspace's `city-memory` folder with job, target, receipt and SHA-256 frontmatter. This is directly readable by Obsidian and remains available to future Qubit workers without a plugin.
+- OpenViking lookup is already wired through the authenticated, tenant-scoped `island-sources` adapter. When configured, Qubit can search and read memories with URI and audience checks. When it is unavailable, the local Library and Markdown memory remain the fallback.
+- Paper trading and OpenMAIC-style lessons already run as City panels and bounded jobs. Paper mode stays simulated and lessons require review before reuse.
 - The renderer already has venue-specific horizons, lighting, room FX, weather and seasonal animation. A complete engine replacement and a UE-style asset pipeline are not implemented.
 
 - Build 38ae162d. The browser sweep in `scripts/check-city-floor.mjs` reached 46 public destinations with 46 integrated stages. Three restricted venues have layout coverage only in this sweep. The populated workspace reopened after the commute path fix. The new views in local `operations.jpg` await separate visual review.
@@ -50,12 +53,12 @@ This is a local implementation review against handbook sections 7, 8 and 10. The
 | R05 Paperclip | Local board test passed issue and approval retry without duplication, remote conflict preservation and return to backlog. See `scripts/check-city-board.mjs` | Budget reconciliation and simultaneous writers |
 | R06 Obsidian Skills | Linked Markdown report and decision, Canvas, Bases and local change preview | Authorized write-back, revocation and vault app interoperability |
 | R07 Obsidian Releases | Read-only check of user-supplied manifest, plugin list, removal list and declared minimum version | Independently verified registry snapshots, release compatibility and actual app check |
-| R08 OpenViking | Library references resolve accepted work server-side with hash and audience checks. A second session retrieved a marker. Withdrawal and another workspace denied access in `scripts/check-city-source.mjs` | No OpenViking index, semantic retrieval or cross-tenant service test |
+| R08 OpenViking | Tenant-scoped authenticated lookup is wired through `server/island-sources.ts`; local Markdown memory and Nomic Library search remain the fallback. Hash, URI, withdrawal and cross-workspace checks pass | A separately deployed OpenViking service is optional and still needs its own operator configuration |
 | R09 OpenCognit | Local repository inspection and an AGENTS.md decision summary in QA evidence | Two isolated patches and duplicate application check passed. Concurrent ownership enforcement and general coding tool control remain open |
 | R10 SleepyToken | Daily job limits, quiet hours, reported tokens, persisted goal steps, stop and resume | Live quota pause and exactly-once resume under provider limits |
-| R11 Clipy | Local .arec summaries and seek buttons for separately selected video | Consented recording and worker access to verified time-coded rejection evidence |
-| R12 Vibe-Trading | Demo replay with dated input comparisons, next-mark stop, hold and cash baseline | Review both scenarios together and independently reproduce the study |
-| R13 OpenMAIC | Reviewed lesson and practical response linked to a shared rejection, with retained files and checks | Independent evaluator beyond the same local model and external classroom evidence |
+| R11 Clipy | Outside the City integration scope. City keeps incident evidence and receipts without recording | No Clipy work is required for Qubit City |
+| R12 Vibe-Trading | Paper-only replay is integrated in the Stock Exchange panel with stop, hold and cash baseline comparisons | Independent reproduction of both scenarios remains evidence work |
+| R13 OpenMAIC | Reviewed lessons and practical exercises are integrated through City Tasks and local skill receipts | External classroom evaluator remains optional |
 
 The browser check in scripts/check-city-awareness.mjs uses local fixtures for job state and registry metadata. It tests decision branches, resume, follow, private-source reuse, incompatible and removed entries, QA attachments and a cross-room revision without posting a job. The separate visitor console test used an actual local Strata response on the isolated preview. Neither test establishes external integration acceptance.
 

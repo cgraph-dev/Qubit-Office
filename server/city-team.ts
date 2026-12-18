@@ -14,6 +14,7 @@ import {visible} from './city-access';
 import {syncBoard,boardWork} from './city-paperclip';
 import {independentReview,gemmaWorker} from './city-ollama';
 import {cityWorker,inspectOffice,localCodex} from './city-worker';
+import {persistCityMemory} from './city-memory';
 import {planGoal,executeStep,outputFile,measure} from './city-goal';
 import {contract} from '../shared/city-deliverables';
 import {strataDraft} from './island-strata';
@@ -333,6 +334,10 @@ export class CityTeam {
       for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
       return true;
     });
+    if(saved&&a.kind==='review'&&a.accepted){
+      const accepted=(await this.read()).jobs.find(j=>j.id===a.id);
+      if(accepted)await persistCityMemory(this.dir,accepted).catch(()=>{});
+    }
     if(saved&&(a.kind==='goal'||a.kind==='lesson'||a.kind==='resume')){
       this.active.add(id);
       void this.runGoal(saved.jobs.find(j=>j.id===id)!).catch(error=>this.edit(t=>{

@@ -1,0 +1,22 @@
+import {mkdir,writeFile,rename} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import type {TeamJob} from '../shared/city-team';
+import {maskSecrets} from '../shared/activity';
+import {privateDetails} from '../shared/island-safety';
+
+// Durable local memory for accepted City work. It is intentionally plain Markdown so
+// Obsidian can open it directly and agents can cite it without a plugin or daemon.
+export async function persistCityMemory(root:string,job:TeamJob){
+  if(job.state!=='accepted'||job.withdrawnAt||!/^[a-z0-9-]+$/.test(job.id))return;
+  const output=job.outputs.at(-1);
+  const text=maskSecrets(output?.answer??'').slice(0,16000);
+  if(!text||privateDetails(text))return;
+  const dir=join(root,'city-memory');
+  await mkdir(dir,{recursive:true,mode:0o700});
+  const digest=createHash('sha256').update(text).digest('hex');
+  const body=['---','city_job: '+job.id,'city_target: '+(job.target??'qubit-chat'),'sha256: '+digest,'receipt: '+(output?.receipt??''),'---','',`# ${job.brief.slice(0,180)}`,'',text,''].join('\n');
+  const tmp=join(dir,'.'+job.id+'.tmp');
+  await writeFile(tmp,body,{mode:0o600});
+  await rename(tmp,join(dir,job.id+'.md'));
+}
