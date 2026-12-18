@@ -25,10 +25,10 @@ The handbook dated 18 December 2026 supersedes earlier product direction. Keep t
 | --- | --- | --- |
 | W1, Island A | D01, D04, D06, D10 | check-city-rooms.cjs exercises existing worlds. Connected Mansion layout and allocation remain open. |
 | W2, Island A | B08, C02, E08 | Reviewed message preparation exists. Conversation and task creation still need full separation. |
-| W3, Island A | B01–B05, T10 | Local company backups and browser workspaces exist. Canonical tenant mapping and recovery remain open. |
+| W3, Island A | B01–B05, T10 | Settings stores workspace ID, named owner, access and enabled departments. Notebook import and restore are scoped to a workspace. |
 | W4, Island B | B02, B07, C06, E04 | Qubit bridge already hires residents. Local assignments alone are presentation state. |
-| W5, Island B | C01–C04, D05 | Background CLI sessions have evidence. A native multi-seat council needs participant receipts. |
-| W6, Island B | C05–C10, E08 | Local goal plans are drafts. No automatic import into real Qubit tasks. |
+| W5, Island B | C01–C04, D05 | The local council records speaker sessions, questions, dissent and its summary. See W5 below. |
+| W6, Island B | C05–C10, E08 | An approved Mansion plan creates a native task in its dedicated profile. See W6 below. |
 | W7, Island C | B09, G01–G02 | Distinguish the existing native scheduler from optional local routines. |
 | W8, Island C | E09, G03–G04 | Reports inbox tested with local task and receipt data. Production identity checks remain separate. |
 | Island D | D01–D10, E01–E10 | Preserve native renderer, drawer, terminal and movement through the new slice. |
@@ -92,7 +92,7 @@ The local inventory returned ten seats and 264 skills. check-city-runtime.mjs in
 
 ### W5 · Meetings
 
-Choose **Nora → Council**. Nora chairs and the owner invites Editor, Analyst or both. Attach text or a small Markdown or text reference. The worker treats references as evidence and does not fetch links. Meeting minutes retain the roster, source text, transcript, decision, dissent and open questions. Omitted headings point back to the transcript.
+Choose **Mansion → Council**. The assistant chairs and the owner invites Editor, Analyst or both. Attach text or a small Markdown or text reference. The worker treats references as evidence and does not fetch links. Meeting minutes retain the roster, source text, transcript, decision, dissent and open questions. Omitted headings point back to the transcript.
 
 check-mansion-council.mjs recorded meeting c38103d74fcd4a54be12c9fd6e5017d6 with four independent sessions, four dissent entries and four question entries. Runs were run_e9d7fd7071204bbd, run_dca3fbf3edc34545, run_c56a0175e57e4667 and run_140de4889c194b4a. The meeting produced a recommendation awaiting approval and no executable task.
 
@@ -125,7 +125,7 @@ The browser checks in `scripts/check-city-pilots.mjs` used fresh preview workspa
 Use Settings → Demo to switch the local server. The setting affects all connected browsers. The City team, task histories, imports, plans and receipts use separate directories. Demo does not synchronize Paperclip work or launch desktop handoffs. Local Strata is still used for drafting and independent review. Finish or pause existing work before switching modes. Previously saved pilot history stays in the original profile with its source identified.
 
 - **Demo** has the synthetic support queue, test catalog, order draft and Paper room. Select the corresponding sidebar tab to inspect evidence before starting a task.
-- **Regular City** accepts a JSON array of 1–10 records, up to 6,000 serialized characters, by paste or file. For SaaS supply text fields `id`, `priority`, `endpoint`, `issue`. For Store supply `sku`, `item`, `listing`, nonnegative integer `stock` and `reserved`, and supplier count `supplier` or null. Use unique IDs. Remove secrets and personal information. The snapshot is owner supplied. There is no automatic upstream sync, customer delivery, deployment, refund, purchase or publication. Approving a plan starts local work. Accepting a draft records an internal decision.
+- **Regular City** accepts a JSON array of 1–10 records, up to 6,000 serialized characters, by paste or file. For SaaS supply text fields `id`, `priority`, `endpoint`, `issue`. For Store supply `sku`, `item`, `listing`, nonnegative integer `stock` and `reserved`, and supplier count `supplier` or null. Use unique IDs. Remove secrets and personal information. The snapshot is owner supplied. Imports are manual. External actions require the separate owner approval below. Approving a plan starts local work. Accepting a draft records an internal decision.
 - **Paper** uses [ECB daily EUR/USD marks](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2024-01-02&endPeriod=2024-01-19&format=csvdata). It starts with USD 200 and permits one EUR 100 lot. Fees and adverse slippage are each one cent per fill. The Jan 16 stop signal executes at the next observation on Jan 17. Final simulated P&L is −48 cents, peak drawdown 112 cents and final exposure zero. No broker or commercial ledger receives an order.
 
 ## W12 overnight evidence
@@ -133,3 +133,33 @@ Use Settings → Demo to switch the local server. The setting affects all connec
 The short local Strata rehearsal used fresh gateway processes for commands, a pause and stop before resumption, duplicate approval requests, repeated drains after review, distinct marker checks across profiles and an untouched control task. The two jobs reached independent review. Four distinct receipts settled at zero. This rehearsal does not satisfy the overnight duration.
 
 The separate one-shot user service `qubit-city-w12-20261218` started on 2026-12-18 at 18:57 EET. The second profile is due at 04:00 and final checks at 07:00 on December 19, Europe/Bucharest. It needs the local machine, user service and Strata available. Its private directory is `~/.local/state/qubit-city/w12-20261218/`. Inspect `events.jsonl` for progress and `report.json` for the terminal event. A missing report, failed check or elapsed time below eight hours leaves W12 open. The test grants no ongoing authorization. The unrelated queue is a dedicated control profile. The test does not read or modify the production queue.
+
+## Workstream review and connections
+
+December 18, 2026. The checkboxes describe local scope. This review supersedes earlier gap notes for the features below.
+
+| Step | Current behavior and evidence | Limit |
+| --- | --- | --- |
+| W1 | Desk and presence tests check assigned sessions. The browser exercised 46 floor plans with integrated scenes and three occupied island seats. | The browser skipped three age-gated venues. |
+| W2 | Room notebooks separate ideas, plans and reports. The composer prepares a draft for review. Session activity comes from the connected worker. | A disconnected session cannot send. |
+| W3 | Settings stores a generated workspace ID, owner label, private or invited access and editable departments. Browser checks exercised snapshot import, conflict preview, notebook restore, workspace save and mode isolation. | An owner name is a label. Device proof still controls access. Workspace recovery on a replacement device is separate from restoring notes. |
+| W4 | Seat inventory and runtime tests cover the Qubit profile. A check on port 4747 showed ceo, lead-content and lead-quality on the island and in the roster. | Local Strata workers and connected production sessions have distinct identities. |
+| W5 | The council has attributed turns, sources, dissent, open questions and minutes. See the earlier meeting evidence. | Discussion needs a separate approved plan for execution. |
+| W6 | Approval creates a scoped task with an analyst or editor, reviewer, deadline, acceptance criteria and receipts. | No default queue dispatch. |
+| W7 | The bounded scheduler persists a time zone, missed-run rule, heartbeat and stop state. Focused Python tests cover replay and recovery. | The host must stay available. |
+| W8 | Reports show source records, time windows, provider charges, decisions and failures. The browser exercised empty, stale and unavailable states. | External action receipts are in Settings. |
+| W9 | Synthetic tickets and owner imports have separate profiles. A reviewed record can prepare a reply or deployment. | Provider-specific delivery needs a connection. |
+| W10 | Local stock and supplier checks support imported snapshots. Publication, purchase and refund require separate owner review. | No live provider transaction was tested. |
+| W11 | The recorded replay is available in Demo. The model reviewed the corrected signal and execution timing. | Paper execution only under W11. |
+| W12 | The two-profile short run passed. The isolated overnight service remains active. | Leave this unchecked until the morning report is reconciled. |
+
+### Operating a connection
+
+1. Open **Settings** in the City sidebar. Save the workspace name, owner and departments. Private access blocks guests. Invited access permits existing shared devices and new invitations.
+2. Expand **Connect an action** to see this profile's host directory. The operation names are `reply`, `deploy`, `publish`, `purchase` and `refund`. Only install connections the owner has authorized. Demo never dispatches externally.
+3. For an HTTPS endpoint implementing the protocol below, create a private directory owned by the Office service user and an owner-only file named for the operation, such as `reply.json`. Its two fields are `url` (HTTPS with no embedded credentials, query or fragment) and `bearer`. Keep credentials on the host. An owner-installed executable with the operation name and no extension can instead translate the contract to a provider API.
+4. Import records in **SaaS** or **Store**, approve the local work and inspect the reviewed draft. After internal acceptance, choose a record, operation and destination. Enter the exact content and, for monetary actions, the currency and positive integer amount in minor units. **Review action** displays the packet and connection. **Start live** authorizes just that packet. Demo uses **Simulate**.
+5. The endpoint receives JSON via POST with a bearer header and an Idempotency-Key matching the packet ID. The executable receives the same JSON on standard input. Fields are `id`, `workspace`, `project`, `artifact`, `operation`, `record`, `target`, `content`, and optionally `cents` and `currency`. The receiver must enforce provider authorization, deduplicate the ID and return JSON with the same `id`, `status` equal to `confirmed`, and a nonempty `receipt` only after completion.
+6. In Settings, inspect the receipt. A pending or unknown result blocks repeat dispatch for that project, record and operation. Reconcile with the provider before planning further work. A queued response alone never counts as confirmed.
+
+Focused checks passed on 194 Office and 60 Qubit tests. The action tests used temporary executables and a mocked HTTPS transport. The browser tests used fresh profiles. No customer data or funds were sent to an external provider.

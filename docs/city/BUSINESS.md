@@ -58,7 +58,7 @@ Use the same venue and room identifiers across overview, street view and Old tow
 
 ## Business roadmap
 
-W4–W7 apply to the [local Mansion pilot](HANDBOOK-STATUS.md#w4w7--local-mansion-workflow). The Qubit tab reads connected seats. Nora uses dedicated local Strata seats. This checklist does not authorize dispatch from the default profile.
+W4–W7 apply to the [local Mansion pilot](HANDBOOK-STATUS.md#w4w7--local-mansion-workflow). The Qubit tab reads connected seats. The meeting chair uses dedicated local Strata seats. This checklist does not authorize dispatch from the default profile.
 
 The operator should be able to ask what happened, inspect the evidence, change the plan and stop future work without searching the map. This track has its own acceptance checks alongside the [city checklist](CHECKLIST.md).
 
@@ -86,6 +86,8 @@ Open the workroom in Tech or Hotel. The project floors marked ● follow the sam
 The desk list uses visible connected main sessions. A replay or disconnect clears live occupancy. Project notebooks can persist locally, but automatic desk assignments are rebuilt from the snapshot. Changing place never starts or transfers work.
 
 ### Demo and regular City
+
+See the [W1–W12 audit and connection guide](HANDBOOK-STATUS.md#workstream-review-and-connections) for what runs locally, how to start an approved action and the outstanding overnight check.
 
 In Settings, turn on Demo for synthetic SaaS support, catalog and order scenarios and the Paper replay. Turn Demo off to import your own support tickets and supplier snapshots. Both modes use local workers, separate task histories and explicit review. See [the operating notes](HANDBOOK-STATUS.md#city-modes-and-paper-research) for import fields and overnight evidence.
 
