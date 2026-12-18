@@ -4,6 +4,33 @@
 
 The handbook dated 18 December 2026 supersedes earlier product direction. Keep the downloaded original unchanged. This ledger records evidence against its IDs. An item without a passing result remains open. No owner acceptance, production promotion or commercial license clearance is inferred.
 
+## City interaction and integration audit, 18 December 2026
+
+This is a local implementation review against handbook sections 7, 8 and 10. The upstream revisions in the integration records have not been independently re-audited. A native feature, imported document or matching label alone cannot establish upstream parity.
+
+- The roster previously listed an entire building without reporting physical room positions. The world now supplies character locations to the roster, with per-room counts, role badges, a follow action and distinct uniforms. Hosts use the hall or available work areas according to their duty. A host transferred to a different building no longer follows the original shift there. An NPC is a simulation. Only a submitted job with worker output supplies a real response.
+- Open **18+ Case** inside a destination. Each of the 49 venues has a fictional adult exercise with a warning, an incident, a witness account and consequences for two responses. Progress is browser-local and separated by workspace, mode and site. A debrief opens as a draft. These exercises do not place a report or contact a third party. They do not model an entire emergency response or provide clinical guidance.
+- **Library** searches accepted deliverables returned to the current reader. A matching SHA-256 enables Markdown export and a source-linked draft. Private sources are restricted to the original recipient in the picker. Hashes check consistency with the recorded output, not the truth of its contents.
+- **Tasks** now keeps the original channel and parent when preparing a revision. The earlier handler only updated a person ID and could use the current room by mistake. QA evidence is previewed before inclusion in a review.
+
+| Reference | Local implementation inspected | Remaining acceptance gap |
+| --- | --- | --- |
+| R01 StarNet | Private and room channels, assigned roles, visible outputs, visitor console and room projection | Independent handoff between two real Qubit workers in separate workspaces |
+| R02 Autonomous Company | Persisted routines, pause controls and local goal runner in server/city-team.ts | Multi-cycle recovery evidence and operator-reviewed unattended outcomes |
+| R03 OneManCompany | Pinned skill instructions, assigned office context, hiring, independent group responses and review | End-to-end native council seats bound to distinct authorized workers |
+| R04 AgruAI | Persisted decisions and revisions now reopen their source thread | Verify approval interrupts across disconnects and retries on real work |
+| R05 Paperclip | Explicit issue and approval sync through server/city-paperclip.ts | Demonstrate concurrent conflict handling, budget reconciliation and idempotent retries with a configured board |
+| R06 Obsidian Skills | Download a Markdown note with source metadata, review and accepted text | Linked vault graph, Canvas, Bases and controlled round trip |
+| R07 Obsidian Releases | Read-only check of user-supplied manifest, plugin list, removal list and declared minimum version | Independently verified registry snapshots, release compatibility and actual app check |
+| R08 OpenViking | Search visible accepted work by receipt, author, text and hash. Reuse an excerpt with its job reference | No OpenViking index, semantic retrieval or cross-tenant service test |
+| R09 OpenCognit | Local repository inspection and an AGENTS.md decision summary in QA evidence | Concurrent isolated edits with enforced overlapping-file conflict resolution |
+| R10 SleepyToken | Reported tokens, persisted goal steps, stop and resume | Live quota pause and exactly-once resume under provider limits |
+| R11 Clipy | Local .arec timestamp summary can be attached to a review without sharing raw media | Consented recording, media playback and worker-accessible time-coded rejection evidence |
+| R12 Vibe-Trading | Paper research in demo. No live orders | Reproducible, reviewed historical scenarios with fixed inputs, baseline and costs |
+| R13 OpenMAIC | Scenario feedback and source-based lesson drafts | Rejected-task remediation with an independent evaluator and retained outcome |
+
+The browser check in scripts/check-city-awareness.mjs uses local fixtures for job state and registry metadata. It tests decision branches, resume, follow, private-source reuse, incompatible and removed entries, QA attachments and a cross-room revision without posting a job. The separate visitor console test used an actual local Strata response on the isolated preview. Neither test establishes external integration acceptance.
+
 ## Phase A baseline on 18 December 2026
 
 | ID | Evidence and result | State |
