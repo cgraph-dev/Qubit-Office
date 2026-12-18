@@ -4,6 +4,14 @@
 
 The handbook dated 18 December 2026 supersedes earlier product direction. Keep the downloaded original unchanged. This ledger records evidence against its IDs. An item without a passing result remains open. No owner acceptance, production promotion or commercial license clearance is inferred.
 
+## December 18 production and visual review
+
+The owner approved six captured views on December 18, 2026. They show the city map, island, café, beach, prison and character panel. The local review folder is `~/Projects/Qubit-City-Review`. The contact sheet `overview.jpg` has SHA-256 `73db827c107dd89c9cb13d1c2355fd3ae1bfbab6e57496d9792b8f4aa83386ed`. Run `sha256sum -c approved-views.sha256` in that folder. Approval applies only to those captures. Later Library, QA and paper panels and other locations are outside that decision.
+
+- `scripts/check-city-references.mjs` checked 17 public Git trees across 13 repositories and matched 102 StarNet and 20 OneManCompany installed skill files to their upstream Git blob IDs. The local evidence file is `reference-trees.jsonl`. Tree checks do not prove licensing or behavior.
+- `scripts/check-city-production-workers.mjs` exercised the production loopback service on 4747 with synthetic work in a fresh City workspace. Two Qubit CLI sessions supplied arithmetic expressions. The harness restricted syntax, wrote separate detached worktrees, checked patches, rejected duplicate application and tested the combination. Automated reviews accepted only the test work. A separate local Codex session computed 58 from the accepted answers. Cross-room continuation was refused. See `handoff.json`. All three sessions used one local Strata model with zero reported charges. This does not demonstrate separate model providers or general autonomous repository editing.
+- The Library downloads a report, decision, Canvas and Bases file after verifying the output hash. Keep the four files at the vault root. Comparing a changed note reports the first conflicting line without writing it back. A Clipy review can seek in a separately selected local video. The browser test used a generated two-second video, sought to 1.250 seconds and released the file. The paper panel compares the recorded stop with holding the same lot to the final mark and cash. The demo check observed a difference of −10 US cents.
+
 ## Follow-up on D, F, G and H
 
 - **D and H**. The map and Office share a speech painter. Embedded scenes pass their lines and head coordinates to the Office overlay, which draws them after camera scaling. This also covers café, lounge, stage and pool dialogue. Labels, signs and transit timetables remain separate. The browser check samples the map, prison, café and beach. The layout tests cover all 49 site definitions. Browser walkthroughs still exclude the three age-restricted destinations.
@@ -14,7 +22,7 @@ The handbook dated 18 December 2026 supersedes earlier product direction. Keep t
 
 ## City interaction and integration audit, 18 December 2026
 
-This is a local implementation review against handbook sections 7, 8 and 10. The upstream revisions in the integration records have not been independently re-audited. A native feature, imported document or matching label alone cannot establish upstream parity.
+This is a local implementation review against handbook sections 7, 8 and 10. The upstream tree and skill hashes were checked separately from behavioral acceptance. A native feature, imported document or matching label alone cannot establish upstream parity.
 
 - The roster previously listed an entire building without reporting physical room positions. The world now supplies character locations to the roster, with per-room counts, role badges, a follow action and distinct uniforms. Hosts use the hall or available work areas according to their duty. A host transferred to a different building no longer follows the original shift there. An NPC is a simulation. Only a submitted job with worker output supplies a real response.
 - Open **18+ Case** inside a destination. Each of the 49 venues has a fictional adult exercise with a warning, an incident, a witness account and consequences for two responses. Progress is browser-local and separated by workspace, mode and site. A debrief opens as a draft. These exercises do not place a report or contact a third party. They do not model an entire emergency response or provide clinical guidance.
@@ -23,18 +31,18 @@ This is a local implementation review against handbook sections 7, 8 and 10. The
 
 | Reference | Local implementation inspected | Remaining acceptance gap |
 | --- | --- | --- |
-| R01 StarNet | Private and room channels, assigned roles, visible outputs, visitor console and room projection | Independent handoff between two real Qubit workers in separate workspaces |
+| R01 StarNet | Private and room channels, assigned roles, visible outputs, visitor console and room projection | CLI handoff passed within one team. Separate authorized workspace transfer and terminal, outbox and ledger correlation remain open |
 | R02 Autonomous Company | Persisted routines, pause controls and local goal runner in server/city-team.ts | Multi-cycle recovery evidence and operator-reviewed unattended outcomes |
 | R03 OneManCompany | Pinned skill instructions, assigned office context, hiring, independent group responses and review | End-to-end native council seats bound to distinct authorized workers |
-| R04 AgruAI | Persisted decisions and revisions now reopen their source thread | Verify approval interrupts across disconnects and retries on real work |
+| R04 AgruAI | Production policy fixture passed reconnect, stale review, rejection, correct-author revision and duplicate request checks. See `scripts/check-city-policy.mjs` and local `policy.json` | Expiring approval grants and authorized CRM sandbox |
 | R05 Paperclip | Explicit issue and approval sync through server/city-paperclip.ts | Demonstrate concurrent conflict handling, budget reconciliation and idempotent retries with a configured board |
-| R06 Obsidian Skills | Download a Markdown note with source metadata, review and accepted text | Linked vault graph, Canvas, Bases and controlled round trip |
+| R06 Obsidian Skills | Linked Markdown report and decision, Canvas, Bases and local change preview | Authorized write-back, revocation and vault app interoperability |
 | R07 Obsidian Releases | Read-only check of user-supplied manifest, plugin list, removal list and declared minimum version | Independently verified registry snapshots, release compatibility and actual app check |
 | R08 OpenViking | Search visible accepted work by receipt, author, text and hash. Reuse an excerpt with its job reference | No OpenViking index, semantic retrieval or cross-tenant service test |
-| R09 OpenCognit | Local repository inspection and an AGENTS.md decision summary in QA evidence | Concurrent isolated edits with enforced overlapping-file conflict resolution |
+| R09 OpenCognit | Local repository inspection and an AGENTS.md decision summary in QA evidence | Two isolated patches and duplicate application check passed. Concurrent ownership enforcement and general coding tool control remain open |
 | R10 SleepyToken | Daily job limits, quiet hours, reported tokens, persisted goal steps, stop and resume | Live quota pause and exactly-once resume under provider limits |
-| R11 Clipy | Local .arec timestamp summary can be attached to a review without sharing raw media | Consented recording, media playback and worker-accessible time-coded rejection evidence |
-| R12 Vibe-Trading | Paper research in demo. No live orders | Reproducible, reviewed historical scenarios with fixed inputs, baseline and costs |
+| R11 Clipy | Local .arec summaries and seek buttons for separately selected video | Consented recording and worker access to verified time-coded rejection evidence |
+| R12 Vibe-Trading | Demo replay with dated input comparisons, next-mark stop, hold and cash baseline | Review both scenarios together and independently reproduce the study |
 | R13 OpenMAIC | Reviewed lesson and practical response linked to a shared rejection, with retained files and checks | Independent evaluator beyond the same local model and external classroom evidence |
 
 The browser check in scripts/check-city-awareness.mjs uses local fixtures for job state and registry metadata. It tests decision branches, resume, follow, private-source reuse, incompatible and removed entries, QA attachments and a cross-room revision without posting a job. The separate visitor console test used an actual local Strata response on the isolated preview. Neither test establishes external integration acceptance.
@@ -52,7 +60,7 @@ The browser check in scripts/check-city-awareness.mjs uses local fixtures for jo
 | A06 | Prior local CLI and browser evidence in ISLAND-HQ-PLAN.md. Recheck real profile health, task identity, reconnect and one bounded local exercise independently. Never interpret local inference as a managed paid receipt. | IN_PROGRESS |
 | A07 | Gradium Infinite Radio rendered via Playwright. Private evidence in qubit-city-audit/2026-12-18/output/playwright. Hero 1920×1080, 1440×900, central detail crop and 14 room captures. The rooms file records relative paths under https://gradium.ai/infinite-radio/. No external art enters the product. | LIVE_VERIFIED |
 | A08 | Thirteen records link the supplied revision pins and license declarations to the workstreams. Independent license verification and live acceptance remain per record. | IN_PROGRESS |
-| A09 | Proposed pilot and boundaries below. Owner visual acceptance is pending. | IN_PROGRESS |
+| A09 | Proposed pilot and boundaries below. Six captured views approved. Remaining views and later changes await review. | IN_PROGRESS |
 
 ## Previous requirements and current evidence
 
@@ -164,6 +172,8 @@ Use Settings → Demo to switch the local server. The setting affects all connec
 - **Paper** uses [ECB daily EUR/USD marks](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2024-01-02&endPeriod=2024-01-19&format=csvdata). It starts with USD 200 and permits one EUR 100 lot. Fees and adverse slippage are each one cent per fill. The Jan 16 stop signal executes at the next observation on Jan 17. Final simulated P&L is −48 cents, peak drawdown 112 cents and final exposure zero. No broker or commercial ledger receives an order.
 
 ## W12 overnight evidence
+
+The first run's paper reviewer rejected ambiguous entry labels and incorrect stop timing. The original evidence is retained. The corrected v3 run started at 23:05 EET under `qubit-city-w12-20261218-v3`. Its first review passed. The second restart is due at 04:10 and the window ends at 07:10 on December 19. The one-shot morning checks read the journals at 07:05 and 07:20 and write `morning.json` and `morning-v3.json` in the local review folder. Check both the window and pilot verdicts. The systemd user services need to stay running. No ongoing work or release is authorized by those results.
 
 The short local Strata rehearsal used fresh gateway processes for commands, a pause and stop before resumption, duplicate approval requests, repeated drains after review, distinct marker checks across profiles and an untouched control task. The two jobs reached independent review. Four distinct receipts settled at zero. This rehearsal does not satisfy the overnight duration.
 

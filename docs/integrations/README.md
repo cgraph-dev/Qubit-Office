@@ -1,6 +1,6 @@
 # Reference integrations
 
-Each revision and license below comes from the supplied handbook, pending independent verification against the pinned tree. These files record design decisions, not permission to copy code or operate external services.
+The handbook supplies revision and license declarations. On December 18, 2026, `node scripts/check-city-references.mjs` resolved 17 pinned Git trees for all 13 references and matched all 122 installed skill blobs. License compatibility and behavioral acceptance require separate evidence. These files record design decisions, not permission to copy code or operate external services.
 
 | Reference | Capability | Evidence level |
 | --- | --- | --- |
