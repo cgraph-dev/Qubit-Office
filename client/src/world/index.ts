@@ -1,3 +1,4 @@
+import {roomStyle,type Finish} from './layout/roomStyle';
 import { reaction, ribbonWhip, swingPoint, tears } from '../art/town/gesture';
 import { reducedMotion } from './render/github-fx';
 // Mundo do escritório: liga a simulação (sim/), o desenho (render/), a câmera e a entrada,
@@ -65,6 +66,7 @@ export interface CreateWorldOptions {
   venue?: boolean;
   site?: import('./layout/venue').VenueStyle;
   onVenueFrame?: () => void;
+  onRoomEntry?: (style:Finish,pan:number)=>void;
   enteringVenue?: (id: string) => boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): `Sim` sem nada que dependa do tempo do status (SimMode.visit), o
@@ -125,6 +127,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let lastInputAt = 0;
   /** A câmera se mexeu no último quadro desenhado (animação, seguir, arrastar, pinça). */
   let cameraMoved = false;
+  let enteredRoom='',lastTile=-1;
   let userMoved = memory?.moved ?? false;
   let framed = memory?.framed ?? false;
   const checkpoint=memory?.checkpoint;
@@ -498,6 +501,23 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             if (snap.id && !snap.answered && age>.4) {
               sim.chars.get(snap.id)?.showBubble('💬',snap.reply,1900,sim.now);
               snap.answered = true;
+            }
+          }
+        }
+        if(o.onRoomEntry && sim.visitor){
+          const tx=Math.floor(sim.visitor.x/TILE),ty=Math.floor(sim.visitor.y/TILE);
+          const tile=ty*sim.building.cols*COL_W+tx;
+          if(tile!==lastTile){
+            lastTile=tile;
+            const area=sim.building.core.find(a=>inRect(a.rect,tx,ty))
+              ??sim.building.rooms.find(a=>inRect(a.rect,tx,ty));
+            if(area?.id!==enteredRoom){
+              enteredRoom=area?.id??'';
+              canvas.dataset.inside=enteredRoom;
+              if(area){
+                const x=camera.worldToScreen(sim.visitor.x,sim.visitor.y).x;
+                o.onRoomEntry(roomStyle(area,o.site?.place),Math.max(-.6,Math.min(.6,x/Math.max(1,camera.viewW)-.5)));
+              }
             }
           }
         }

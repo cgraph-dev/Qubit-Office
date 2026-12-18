@@ -1,3 +1,5 @@
+import {architecture,stageFrame} from './interiorArt';
+import {roomStyle} from '../layout/roomStyle';
 import {venueLight} from './venue-light';
 import { weather } from './weather';
 import { localHour } from './daylight';
@@ -530,6 +532,8 @@ export class Renderer {
           ctx.save();
           ctx.imageSmoothingEnabled=false;
           ctx.drawImage(stage,p.x+7,p.y+2,p.w-14,p.h-18);
+          ctx.translate(p.x,p.y);
+          stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime);
           ctx.restore();
           this.motion=true;
         }else if(p.w>112 && p.h>116){
@@ -805,6 +809,11 @@ export class Renderer {
     const rise = Math.round((1 - anim.walls) * 10);
     if (anim.walls < 1) ctx.globalAlpha = anim.walls;
     ctx.drawImage(vis.walls, p.x, p.y - WALL_MARGIN + rise);
+    if(anim.mode==='none'){
+      const v=this.sim.visitor;
+      const inside=!!v&&v.x>=p.x&&v.x<p.x+p.w&&v.y>=p.y&&v.y<p.y+p.h;
+      architecture(ctx,vis.layout,this.sim.site?.place,this.detailTime,this.lighting.night,inside);
+    }
     // itens de parede dinâmicos
     for (const w of vis.wallItems) this.drawWallItem(vis, w, now, hour, rise);
     ctx.globalAlpha = 1;

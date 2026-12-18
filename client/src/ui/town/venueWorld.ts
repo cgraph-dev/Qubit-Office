@@ -54,6 +54,7 @@ export function venueWorld(
     selected=here.find(a=>session(a)===picked.get(place)) ?? here.find(a=>a.id===preferred);
     const memory:VenueMemory=visits.get(place)??{checkpoint:'office.venue.2.'+place};
     visits.set(place,memory);
+    delete canvas.dataset.inside;
     canvas.dataset.venue=place;
     canvas.dataset.resumed=String(!!memory.sim);
     canvas.hidden = false;
@@ -127,7 +128,7 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan)=>ctx.citySound?.(`room-${style}`,pan), onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     const {followSelected,...settings}=ctx.world.getOptions();
     active.setOptions({ ...settings, carArrivals: false });
     active.visit.setVisitor(visitor);

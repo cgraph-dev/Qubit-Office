@@ -120,7 +120,16 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const actors=scene();
     const rooms=routes();
     const s=JSON.stringify([place,team.version,rooms,actors.map(a=>[actorKey(a),a.name,a.status,a.role])]);
-    if(signature===s)return;
+    const inside=city.querySelector<HTMLCanvasElement>('canvas.town-native')?.dataset.inside;
+    if(signature===s){
+      for(const b of left.querySelectorAll<HTMLButtonElement>('[data-room]')){
+        if((b.dataset.room===inside)!==b.hasAttribute('aria-current')){
+          if(b.dataset.room===inside)b.setAttribute('aria-current','location');
+          else b.removeAttribute('aria-current');
+        }
+      }
+      return;
+    }
     signature=s;
     const focused=left.querySelector('input:focus') as HTMLInputElement|null;
     const head=h('div',{class:'crew-title'},cityBadge('mansion'),label(places.get(place)??place),btn('×',()=>ctx.togglePanel('sidebar',false)));
@@ -152,6 +161,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         if(!match(title))continue;
         const item=btn(title,()=>go(id));
         item.dataset.room=id;
+        if(id===inside)item.setAttribute('aria-current','location');
         item.prepend(cityBadge(id.endsWith('/scene')?'sunset':'door'));
         item.append(h('small',{text:'›'}));
         route.append(item);

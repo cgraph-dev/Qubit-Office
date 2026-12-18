@@ -40,7 +40,7 @@ try{
   assert.ok(await left.locator('.crew-person').count()>=n);
   assert.equal(await p.locator('.town-play:visible').count(),0);
   await left.locator('[data-room$="/scene"]').click();
-  await p.waitForTimeout(650);
+  await p.waitForFunction(()=>document.querySelector('canvas.town-native').dataset.inside==='venue/island/scene',null,{timeout:45000});
   await p.screenshot({path:'/tmp/island-zoom.png'});
   await left.getByText('Floor plan',{exact:true}).click();
   await tab('Settings');

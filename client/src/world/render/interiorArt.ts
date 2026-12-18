@@ -1,0 +1,229 @@
+import {finishes,roomStyle,type Finish} from '../layout/roomStyle';
+import type {AreaLayout} from '../layout/types';
+import {TILE} from '../constants';
+
+type C=CanvasRenderingContext2D;
+const ink='#20192f';
+function box(c:C,x:number,y:number,w:number,h:number,fill:string){
+  c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h);
+}
+function glow(c:C,x:number,y:number,r:number,color:string,power:number){
+  const pool=c.createRadialGradient(x,y,0,x,y,r);
+  pool.addColorStop(0,color);pool.addColorStop(1,color+'00');
+  const old=c.globalAlpha;
+  c.globalAlpha=old*power;c.fillStyle=pool;c.fillRect(x-r,y-r,2*r,2*r);c.globalAlpha=old;
+}
+
+// Painted into the cached floor, underneath props, visitors and their shadows.
+export function parquet(c:C,a:AreaLayout,place?:string){
+  const style=roomStyle(a,place);
+  const [base,trim,gold]=finishes[style];
+  const w=a.rect.w*TILE,h=a.rect.h*TILE;
+  c.save();
+  c.translate(a.rect.x*TILE,a.rect.y*TILE);
+  if(a.kind==='corridor'){
+    for(const y of [5,h-8]){
+      box(c,0,y,w,3,base);box(c,0,y+1,w,1,gold);
+      for(let x=12;x<w;x+=32)box(c,x,y,6,3,trim);
+    }
+  }else if(!a.id.endsWith('/scene')){
+    // A wide, woven runner through the conversation area. Only paint under
+    // furniture so the original silhouettes and walkable seats stay intact.
+    if(a.department && !a.ground && !a.rugs.length){
+      const x=style==='transit'?23:style==='grove'?44:36;
+      const y=style==='civic'?76:65,width=w-2*x,height=h-y-47;
+      box(c,x-2,y-2,width+4,height+5,ink+'68');
+      box(c,x,y,width,height,base);
+      box(c,x+2,y+2,width-4,height-4,gold);
+      box(c,x+3,y+3,width-6,height-6,trim);
+      box(c,x+5,y+5,width-10,height-10,base+'a0');
+      for(let u=x+8;u<x+width-6;u+=8){
+        box(c,u,y+5,3,2,gold+'c0');box(c,u,y+height-7,3,2,gold+'c0');
+        for(let v=y+12;v<y+height-10;v+=8){
+          box(c,u,v,3,1,gold+'2b');box(c,u+1,v-1,1,3,gold+'33');
+        }
+      }
+      const mid=w/2;
+      for(let j=-17;j<=17;j++){
+        const span=style==='studio'||style==='transit'?Math.min(31,2*(22-Math.abs(j))):2*(17-Math.abs(j));
+        box(c,mid-span,y+height/2+j,span*2+1,1,Math.abs(j)%4===0?trim:base);
+        box(c,mid-span,y+height/2+j,2,1,gold);
+        box(c,mid+span,y+height/2+j,2,1,gold);
+      }
+    }
+    for(const x of [12,w-20]){
+      box(c,x,31,8,h-48,base+'60');
+      box(c,x+1,31,1,h-48,gold+'c0');box(c,x+6,31,1,h-48,trim);
+      for(let y=42;y<h-22;y+=24){
+        box(c,x+2,y,4,4,base);box(c,x+3,y+1,2,2,gold);
+      }
+    }
+    const south=a.door&&a.door.y<a.rect.y+5;
+    const y=south?h-26:35;
+    for(const x of [20,w-48]){
+      box(c,x,y,28,2,base);box(c,x+3,y,18,1,gold);
+      box(c,x+23,y-2,5,6,base);box(c,x+24,y-1,3,4,gold);
+    }
+    if(a.door){
+      const x=(a.door.x-a.rect.x+a.door.w/2)*TILE;
+      const v=south?32:h-34;
+      box(c,x-24,v,48,14,ink+'64');box(c,x-23,v,46,12,base);
+      box(c,x-22,v+1,44,10,trim);box(c,x-21,v+2,42,8,base);
+      for(let n=-18;n<=18;n+=6)box(c,x+n-1,v+5,3,2,gold);
+    }
+  }
+  c.restore();
+}
+
+// Small scenic friezes use the room's clock. Night illuminates an independent
+// layer of windows, and each district has a different horizon and moving subject.
+function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:number){
+  const [base,trim,brass,light]=finishes[style];
+  const water=style==='coast', forest=style==='grove', cave=style==='crystal';
+  c.save();c.translate(x,y);
+  box(c,-3,-3,78,26,ink);box(c,-2,-2,76,24,trim);box(c,-1,-1,74,22,brass);
+  c.beginPath();c.rect(0,0,72,20);c.clip();
+  const sky=c.createLinearGradient(0,0,0,20);
+  sky.addColorStop(0,night>.55||cave?base:water?'#b76486':forest?'#498b9b':'#6960a4');
+  sky.addColorStop(1,night>.55||cave?trim:water?'#ffcd70':forest?'#f7eaa0':'#ffb691');
+  c.fillStyle=sky;c.fillRect(0,0,72,20);
+  const sun=12+seed%42;
+  box(c,sun-3,5,6,8,brass);box(c,sun-4,6,8,6,brass);
+  if(night>.55)box(c,sun-1,4,6,6,base);
+  for(let i=0;i<5;i++){
+    const u=(i*17+seed+t*2)%84-9;
+    box(c,u,2+(i*7)%6,6+i,1,'#fffada8a');
+  }
+  if(water){
+    box(c,0,12,72,8,base);
+    for(let i=0;i<12;i++)box(c,(t*4+seed+i*13)%72,12+i%8,5,1,i%3?trim:brass);
+    const ship=(t*4+seed)%92-12;
+    box(c,ship,13,11,2,ink);box(c,ship+2,11,6,2,'#fff5cd');box(c,ship+4,8,1,3,ink);
+  }else if(forest||cave){
+    for(let i=0;i<12;i++){
+      const high=4+(seed+i*19)%10;
+      const x=6*i;
+      box(c,x+2,20-high,2,high,base);
+      box(c,x,23-high,6,high-3,i%2?trim:base);
+      box(c,x+1,21-high,4,high-3,i%2?trim:base);
+      box(c,x+2,20-high,2,2,light);
+    }
+  }else{
+    for(let i=0;i<9;i++){
+      const h=4+(i*7+seed)%11;
+      box(c,8*i,20-h,8,h,i%2?base:ink);
+      for(let j=0;j<h-2;j+=4)box(c,8*i+2,22-h+j,3,2,(i+j+seed)%3?light:brass);
+    }
+    if(style==='transit'){
+      const u=(t*21)%119-42;
+      box(c,u,12,42,7,trim);box(c,u,17,42,2,brass);
+      for(let j=0;j<6;j++)box(c,u+1+j*7,13,5,3,'#ffffce');
+    }
+  }
+  for(const u of [0,24,48]){
+    box(c,u,0,2,20,base);box(c,u+2,0,1,20,brass);
+    for(let i=0;i<9;i++)box(c,u+6+i,8-i,5,1,'#fffef329');
+  }
+  c.restore();box(c,x-5,y+21,82,3,ink);box(c,x-4,y+21,80,1,brass);
+}
+
+export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,night:number,occupied:boolean){
+  if(a.rect.w<12||a.rect.h<8||a.kind==='corridor'||a.id.endsWith('/scene'))return;
+  const w=a.rect.w*TILE,h=a.rect.h*TILE;
+  const style=roomStyle(a,place),[base,trim,brass,light]=finishes[style];
+  const seed=a.rect.x*7+a.rect.y*13+a.id.length*31+(a.department?.length??0);
+  c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
+  const south=a.door&&a.door.y<a.rect.y+5;
+  if(!south){
+    // Transom above the main work surface. Keep the elevator bay clear.
+    const lobby=a.kind==='reception';
+    const width=lobby?98:144;
+    c.save();
+    c.translate(lobby?w-122:(w-width)/2,-5);
+    c.scale(width/72,1.8);
+    vista(c,0,0,style,t,night,seed);
+    c.restore();
+    // Folded fabric valance and staggered brass curtain ties.
+    for(const x of lobby?[w-128,w-31]:[w/2-81,w/2+68]){
+      box(c,x,-8,14,44,ink);box(c,x+1,-7,12,42,base);
+      box(c,x+2,-7,4,42,trim);box(c,x+9,-7,2,42,trim);
+      box(c,x,20,14,4,brass);box(c,x+6,21,3,11,brass);
+    }
+  }else{
+    // Recessed bays on either side of the entrance.
+    for(const x of [13,w-93]){
+      box(c,x,2,80,27,base);box(c,x,1,80,2,brass);
+      box(c,x,26,80,4,ink);box(c,x,26,80,1,brass);
+      for(let i=0;i<8;i++){
+        box(c,x+2+i*10,4,7,21,trim);box(c,x+3+i*10,4,1,21,brass+'50');
+      }
+    }
+  }
+  for(const x of [16,w-18]){
+    const length=11+seed%9;
+    box(c,x,0,2,length,ink);box(c,x-3,length,8,2,ink);
+    box(c,x-5,length+2,12,11,base);box(c,x-4,length+3,10,9,brass);
+    box(c,x-2,length+3,6,9,'#fffae2');box(c,x-4,length+13,10,2,ink);
+    glow(c,x,length+8,28,brass,.58);
+  }
+  for(const edge of [0,w-8]){
+    box(c,edge,0,8,h,ink);box(c,edge+1,1,6,h-2,base);box(c,edge+2,1,2,h-2,trim);
+    for(const v of [3,31,h-22]){
+      box(c,edge,v,8,5,ink);box(c,edge+1,v+1,6,3,brass);box(c,edge+2,v+2,4,2,trim);
+    }
+    const u=edge+4;
+    box(c,u-4,13,8,15,ink);box(c,u-3,14,6,12,trim);box(c,u-2,15,4,10,light);
+    box(c,u-1,16,2,8,'#ffffd9');
+    glow(c,u,21,24,light,.25+night*.22+.04*Math.sin(t*2+seed));
+  }
+  if(a.door){
+    const x=(a.door.x-a.rect.x+a.door.w/2)*TILE,v=south?29:h-12;
+    for(const dx of [-21,21]){
+      box(c,x+dx-3,v-3,6,6,ink);box(c,x+dx-2,v-2,4,4,occupied?'#73ffcb':brass);
+      glow(c,x+dx,v,occupied?20:9,occupied?'#4efbce':brass,.38);
+    }
+  }
+  // Fireflies, falling petals, luminous motes or stage lights.
+  if(style==='theatre'||style==='studio'){
+    for(let i=0;i<2;i++){
+      const u=i?w-38:38;
+      const end=u+(i?-1:1)*(41+Math.sin(t*.64+seed)*23);
+      c.fillStyle=light+'15';c.beginPath();c.moveTo(u,25);c.lineTo(end-22,h-25);c.lineTo(end+22,h-25);c.fill();
+      glow(c,end,h-25,24,light,.14);
+    }
+  }
+  if(style==='grove'||style==='crystal'||style==='hearth'||style==='coast'){
+    for(let i=0;i<8;i++){
+      const k=i*29+seed;
+      const u=25+k%(w-58)+7*Math.sin(t*.94+k);
+      const v=style==='grove'?32+(t*11+k)%(h-51):54+k%(h-84)+8*Math.cos(t+k);
+      c.globalAlpha=.48+.31*Math.sin(t*1.6+k);
+      box(c,u,v,3,2,light);box(c,u+1,v-1,1,4,brass);
+    }
+  }
+  c.restore();
+}
+
+// A threshold in front of the scenic backdrop leaves the actors and the
+// center of the doorway clear. Reduced motion supplies a fixed clock.
+export function stageFrame(c:C,w:number,h:number,style:Finish,t:number){
+  const [base,trim,gold,light]=finishes[style];
+  for(const x of [0,w-9]){
+    box(c,x,0,9,h-16,ink);box(c,x+1,1,7,h-18,base);
+    box(c,x+2,1,2,h-18,trim);box(c,x+6,1,1,h-18,gold);
+    for(const y of [5,32,h-37]){
+      box(c,x,y,9,6,ink);box(c,x+1,y+1,7,3,gold);
+    }
+    const u=x+4;
+    box(c,x+2,14,5,14,light);
+    glow(c,u,21,30,light,.4+Math.sin(t*1.5)*.08);
+  }
+  for(const x of [13,w-53]){
+    box(c,x,h-21,40,4,base);box(c,x,h-21,40,1,gold);
+    for(let i=0;i<5;i++){
+      const u=x+3+i*8;
+      box(c,u,h-20,3,2,light);
+      glow(c,u,h-19,9,light,.25+.18*Math.cos(t*2-i));
+    }
+  }
+}

@@ -61,6 +61,41 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
   // Keep the notification mix stable and lift quieter environmental voices.
   const g = o.gain * (kind === 'chime' || kind === 'pop' ? 1 : 1.65);
   switch (kind) {
+    case 'room-coast':
+      tone(ac,out,'sine',554,t,.055*g,.018,.4,659);
+      tone(ac,out,'sine',830,t+.13,.045*g,.012,.52,987);
+      tone(ac,out,'sine',1318,t+.25,.023*g,.006,.42);
+      return;
+    case 'room-grove':
+      for(let j=0;j<2;j++){
+        tone(ac,out,'sine',1220+j*90,t+j*.18,.032*g,.01,.115,1840);
+        tone(ac,out,'sine',1840,t+.077+j*.18,.023*g,.008,.075,1410);
+      }
+      return;
+    case 'room-transit':
+      tone(ac,out,'triangle',660,t,.045*g,.006,.2);
+      tone(ac,out,'sine',494,t+.19,.064*g,.008,.38);
+      return;
+    case 'room-studio':
+      tone(ac,out,'triangle',392,t,.049*g,.004,.09,587);
+      tone(ac,out,'sine',784,t+.093,.04*g,.006,.16);
+      return;
+    case 'room-civic':
+      tone(ac,out,'sine',440,t,.058*g,.012,.46);
+      tone(ac,out,'sine',659,t+.097,.04*g,.01,.49);
+      return;
+    case 'room-hearth':
+      for(const [i,hz] of [247,330,415].entries())
+        tone(ac,out,'triangle',hz,t+i*.051,.037*g,.006,.32);
+      return;
+    case 'room-crystal':
+      for(const [i,hz] of [784,1175,1568].entries())
+        tone(ac,out,'sine',hz,t+i*.12,.035*g,.002,.81);
+      return;
+    case 'room-theatre':
+      for(const [i,hz] of [294,440,523,659].entries())
+        tone(ac,out,'triangle',hz,t+i*.062,.031*g,.019,.34);
+      return;
     case 'winterTheme': {
       const bar = winterBars.get(ac) ?? 0;
       winterBar(bar,(hz,offset,gain,length,voice)=>tone(ac,out,voice,hz,t+offset,gain*g,.009,length));

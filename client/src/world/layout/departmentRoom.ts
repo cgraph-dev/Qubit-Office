@@ -40,6 +40,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
   b.floor(floor, 0, 0, 16, 12, 101 + d.length);
   b.area.floorTint = lobby ? stone : departmentTrim;
   b.area.title = names[d]();
+  b.area.department=d;
   b.area.walls = shell.walls.map((w) => ({ ...w, style: { ...w.style, pattern, base, trim } }));
   b.area.walkable = shell.walkable.slice();
   b.area.door = shell.door;

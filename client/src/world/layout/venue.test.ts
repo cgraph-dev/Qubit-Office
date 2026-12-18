@@ -1,3 +1,4 @@
+import {finishes,roomStyle} from './roomStyle';
 import { expect, it } from 'vitest';
 import { roomTheme } from '../../art/theme';
 import { services } from '../../ui/town/serviceDesks';
@@ -37,6 +38,14 @@ it.each(Object.keys(exhibits))(
     const original = JSON.stringify(coreAreas());
     const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
+    for(const area of [...b.core,...b.rooms,b.corridor])expect(finishes[roomStyle(area,place)]).toBeDefined();
+    for(const level of ['scene','retreat/library']){
+      const id='venue/'+place+'/'+level;
+      const layout=layoutProjectRoom({id,slot:level==='scene'?2:3,seed:42},venueStyle(site,id,roomTheme(42)));
+      expect(layout.door).toBeDefined();
+      if(level==='scene')expect(layout.furniture).toHaveLength(0);
+      else expect(layout.department).toBe('library');
+    }
     expect(b.corridor.furniture.some(f => f.kind === 'water_cooler')).toBe(false);
     expect(b.corridor.spots.some(s => s.kind === 'water')).toBe(false);
     if (['cave','dungeon','cemetery','port','base'].includes(place))

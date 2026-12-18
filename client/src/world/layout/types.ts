@@ -128,6 +128,7 @@ export interface SpotDef {
 }
 
 export interface AreaLayout {
+  department?:import('./departments').Department;
   title?: string;
   promenade?: import('./grounds').Place;
   ground?: import('./grounds').Ground;

@@ -85,3 +85,7 @@
 .crew-district{padding:9px 3px 7px;color:#f5cc94;font:700 12px var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
 .ui-root .crew-buildings .crew-walk{justify-content:center;padding:0;background:#32253e}
 .ui-root .crew-buildings button[aria-current=true] small{color:#472637}
+
+.ui-root .crew-left .crew-route button[aria-current=location]{border-color:#6fdfc7;background:#244550;box-shadow:inset 4px 0 #69e8c1,0 2px #170e22}
+.crew-route [aria-current=location] small{font-size:0}
+.crew-route [aria-current=location] small::after{content:'Here';font-size:12px;color:#8effd7}

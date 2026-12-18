@@ -282,7 +282,7 @@ export class Lighting {
     } else if (vis.layout.kind === 'corridor') {
       c = mixRgb(amb.inside, amb.dim, 0.18);
     } else {
-      c = mixRgb(amb.dim, amb.inside, lit);
+      c = mixRgb(amb.dim, amb.inside, vis.layout.department ? .48+.52*lit : lit);
     }
     return cover >= 1 ? c : mixRgb(amb.outside, c, cover);
   }

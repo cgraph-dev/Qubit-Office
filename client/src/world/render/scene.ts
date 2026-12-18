@@ -1,3 +1,4 @@
+import {parquet} from './interiorArt';
 import { finishSurface } from './floorFinish';
 import { officeInlay, roomFinish } from './roomDetails';
 import { cavernSprite } from './cavern';
@@ -249,6 +250,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   }
   roomFinish(fctx, layout);
   officeInlay(fctx, layout);
+  parquet(fctx,layout,layout.promenade??layout.feature);
   for (const rug of layout.rugs) {
     const weave = {corridor:'#185066', room: ['#294f6c','#1c635f','#573956'][Math.abs(rug.seed)%3],
       reception:'#135366', lounge:'#633456', cafe:'#365771', restroom:'#396c76'}[layout.kind];

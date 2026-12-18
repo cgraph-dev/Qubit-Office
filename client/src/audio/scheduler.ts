@@ -5,12 +5,14 @@ import type { SoundCueKind } from '../world/api';
 /** Categorias que o usuário liga/desliga nas configurações. */
 export type SoundCategory = 'alerts' | 'keys' | 'elevator' | 'social' | 'street' | 'music';
 /** Sons: o sino de "precisa de você", o estalo de tarefa concluída e os do ambiente. */
-export type InterfaceCue = 'snap' | 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme' | 'winterTheme';
+export type RoomCue = `room-${import('../world/layout/roomStyle').Finish}`;
+export type InterfaceCue = RoomCue | 'snap' | 'tap' | 'switch' | 'openList' | 'waypoint' | 'sparkle' | 'drizzle' | 'breeze' | 'reward' | 'cityDawn' | 'cityDusk' | 'parkTheme' | 'winterTheme';
 export type SoundKind = InterfaceCue | 'chime' | 'pop' | SoundCueKind;
 
 export const SOUND_CATEGORIES: readonly SoundCategory[] = ['alerts', 'keys', 'elevator', 'social', 'street', 'music'];
 
 export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
+  'room-coast': 'street', 'room-grove': 'street', 'room-theatre': 'street', 'room-studio': 'street', 'room-hearth': 'street', 'room-civic': 'street', 'room-crystal': 'street', 'room-transit': 'street',
   tap: 'keys', switch: 'keys', openList: 'keys', waypoint: 'social',
   sparkle: 'social', drizzle: 'street', breeze: 'street', reward: 'social', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music', winterTheme: 'music',
   chime: 'alerts',
@@ -27,6 +29,7 @@ export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
 
 /** Intervalo mínimo (ms) entre dois sons do mesmo canal. */
 export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
+  'room-coast': 1400, 'room-grove': 1400, 'room-theatre': 1400, 'room-studio': 1400, 'room-hearth': 1400, 'room-civic': 1400, 'room-crystal': 1400, 'room-transit': 1400,
   tap: 100, switch: 130, openList: 160, waypoint: 220,
   sparkle: 400, drizzle: 500, breeze: 500, reward: 400, cityDawn: 1800, cityDusk: 1800, parkTheme: 1650, winterTheme: 1650,
   chime: 1_200,
@@ -43,6 +46,7 @@ export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
 
 /** O sino e o estalo dividem o mesmo canal (um não atropela o outro). */
 const CHANNEL: Readonly<Record<SoundKind, string>> = {
+  'room-coast': 'threshold', 'room-grove': 'threshold', 'room-theatre': 'threshold', 'room-studio': 'threshold', 'room-hearth': 'threshold', 'room-civic': 'threshold', 'room-crystal': 'threshold', 'room-transit': 'threshold',
   tap: 'ui', switch: 'ui', openList: 'menu', waypoint: 'path',
   sparkle: 'sparkle', drizzle: 'weather', breeze: 'weather', reward: 'reward', cityDawn: 'music', cityDusk: 'music', parkTheme: 'music', winterTheme: 'music',
   chime: 'alerts',

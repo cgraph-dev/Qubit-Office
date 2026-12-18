@@ -107,7 +107,7 @@ export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme) {
   return {
     ...base,
     feature: home ? (venue.place as keyof typeof exhibits) : undefined,
-    grounds: !venue.workplace || level === 'public-wing' || level === 'civic-wing' ? (venue.place as keyof typeof exhibits) : undefined,
+    grounds: !venue.workplace || level==='scene' || id.startsWith('venue/'+venue.place+'/retreat/') || level === 'public-wing' || level === 'civic-wing' ? (venue.place as keyof typeof exhibits) : undefined,
     carpet,
     carpet2: home ? '#efbc66' : base.carpet2,
     wall: { base: color, trim: carpet, pattern },
