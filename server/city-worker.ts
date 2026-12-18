@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {promisify} from 'node:util';
 import {maskSecrets} from '../shared/activity';
 import type {CityTool} from '../shared/city-team';
+import {localResponses} from './city-responses';
 import {loadedStrata} from './island-strata';
 
 const exec=promisify(execFile);
@@ -51,18 +52,21 @@ export async function cityWorker(prompt:string){
 export async function localCodex(prompt:string){
   const model=await loadedStrata(AbortSignal.timeout(5000));
   const home=await mkdtemp(join(tmpdir(),'office-codex-'));
+  let endpoint:Awaited<ReturnType<typeof localResponses>>|undefined;
   try{
+    endpoint=await localResponses(model);
     const output=join(home,'answer.txt');
     const config=[
       'model_provider="strata"',
       'model_providers.strata.name="Local Strata"',
-      'model_providers.strata.base_url="http://127.0.0.1:8090/v1"',
+      'model_providers.strata.base_url="'+endpoint.url+'"',
       'model_providers.strata.wire_api="responses"',
       'model_providers.strata.requires_openai_auth=false',
       'model_providers.strata.stream_max_retries=0',
       'model_providers.strata.request_max_retries=0',
       'features.shell_tool=false','features.apply_patch_freeform=false',
       'web_search="disabled"','analytics.enabled=false','check_for_update_on_startup=false',
+      'developer_instructions="You are answering a city inbox request using supplied evidence only. No shell, tool calls, progress reports or claims of running commands. Return only the requested answer. Preserve requested identifiers and output format."',
       'model_reasoning_effort="none"'
     ];
     const task=exec('codex',['exec','--ephemeral','--ignore-user-config','--ignore-rules',
@@ -82,6 +86,6 @@ export async function localCodex(prompt:string){
     if(!answer||!session||!usage||events.some(e=>e.type==='turn.failed'))throw Error('Missing local Codex result');
     const receipt=createHash('sha256').update(JSON.stringify([prompt,session,usage,answer])).digest('hex');
     return {answer,model:'Codex · '+model,receipt:'sha256:'+receipt,
-      usage:{session,calls:1,tokens:usage.input_tokens+usage.output_tokens,cost:0}};
-  }finally{await rm(home,{recursive:true,force:true});}
+      usage:{session,calls:endpoint.calls,tokens:usage.input_tokens+usage.output_tokens,cost:0}};
+  }finally{endpoint?.close();await rm(home,{recursive:true,force:true});}
 }

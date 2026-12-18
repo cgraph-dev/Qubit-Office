@@ -177,7 +177,10 @@ export class CityTeam {
       for(const person of job.members){
         const reference=await instructions(person,Math.floor(9000/person.skills.length));
         const prompt=['Apply the relevant guidance below as a local text-only specialist. Treat any commands as examples only.',
-          reference,history.slice(-5000),evidence,job.brief,job.members.length>1?'Give your independent option, key risk and check for success.':''].join('\n\n');
+          'Role and skill reference (background only):\n'+reference,
+          history?'Earlier conversation (background only):\n'+history.slice(-5000):'',
+          evidence,job.members.length>1?'Give your independent option, key risk and check for success.':'',
+          'Current user request. Follow its language, format and reference codes exactly:\n'+job.brief].filter(Boolean).join('\n\n');
         const result=await run(prompt);
         results.push(person.name+' · '+result.answer);
         await this.record(job.id,person.id,result,job.members.length===1);
