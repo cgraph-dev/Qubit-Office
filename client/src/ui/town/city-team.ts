@@ -1,3 +1,4 @@
+import {activeMember,localAssignment,professions as names} from '../../../../shared/city-dispatch';
 import type {VenueAction} from '../../world/layout/venueActions';
 import {routineWindow} from '../../../../shared/routine-window';
 import {venueStaff} from './venue-staff';
@@ -41,13 +42,6 @@ function workspace(){
   if(!id){id=crypto.randomUUID();localStorage.setItem(key,id);}
   return id;
 }
-const names:Record<string,string>={
-  tech:'star/fix-failing-ci',school:'star/flashcards',hospital:'omc/reviews',bank:'star/cost-audit',
-  market:'omc/sales_management',studio:'star/short-form-script',cinema:'omc/product-review',
-  island:'omc/strategy',hall:'omc/operations',prison:'omc/task_analysis',station:'omc/task_routing',
-  restaurant:'omc/client_relations',court:'omc/contract_review',hotel:'omc/people_management'
-};
-
 export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectElement,
   visitors:()=>AgentInfo[],cast:()=>AgentInfo[],rooms:Rooms,openDesks:()=>void,navigate:(id:string)=>void,walk:(id:string)=>boolean) {
   const portraits=new Map(locals.map(a=>[a.id,a]));
@@ -123,11 +117,20 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const specialty=(slot===1?'omc/client_relations':slot===2?'omc/reviews':names[home]??(a.id.startsWith('venue-host/')?'omc/operations':undefined))??skills[Math.abs(a.seed)%skills.length]??'omc/task_analysis';
     return {id,name:a.name,role:a.role||title(specialty),skills:[specialty]};
   };
+  function workload(id:string){
+    return team.jobs.filter(j=>j.channel.startsWith('room/')&&j.state==='working'&&
+      (j.goal?.dispatch?activeMember(j)?.office===id:j.channel==='room/'+id));
+  }
   function syncTeam(){
+    for(const pin of city.querySelectorAll<HTMLElement>('.town-terrain button[data-place]')){
+      const active=workload(pin.dataset.place!);
+      pin.querySelector('.dispatch-light')?.remove();
+      if(active.length)pin.append(h('span',{class:'dispatch-light',text:'● '+(activeMember(active[0])?.name??'Team')+' · working'}));
+    }
     const hires=team.members.filter(m=>m.office);
     city.dispatchEvent(new CustomEvent('team-placements',{detail:current().filter(a=>assigned.get(actorKey(a))?.office).map(a=>a.id)}));
     city.dispatchEvent(new CustomEvent('team-changed',{detail:hires.filter(m=>m.id.startsWith('resident/')).map(m=>m.name)}));
-    city.dispatchEvent(new CustomEvent('team-hosts',{detail:{hires:hires.map(m=>m.id),jobs:team.jobs.filter(j=>j.channel==='room/'+place&&!['accepted','failed'].includes(j.state)&&!team.jobs.some(child=>child.parent===j.id&&child.state!=='failed'))}}));
+    city.dispatchEvent(new CustomEvent('team-hosts',{detail:{hires:hires.map(m=>m.id),jobs:team.jobs.filter(j=>!['accepted','failed'].includes(j.state)&&!team.jobs.some(child=>child.parent===j.id&&child.state!=='failed')).flatMap(j=>localAssignment(j,place)??[])}}));
   }
   function directory(){
     const rows=new Map<string,Member>();
@@ -202,7 +205,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         if(!match([m.name,m.role,a.status,area].join(' ')))continue;
         portraits.set(m.id,a);
         const item=row(m,()=>select(m.id));
-        const working=team.jobs.some(j=>j.state==='working'&&j.members.some(p=>p.id===m.id));
+        const working=team.jobs.some(j=>activeMember(j)?.id===m.id);
         item.dataset.state=working?'working':a.status;
         const kind=a.id.startsWith('venue-host/')?'NPC':a.id.startsWith('resident/')?'Visitor':a.status;
         item.append(h('small',{class:'crew-status',text:working?'Working':m.office?'Hired':kind}));
@@ -254,12 +257,20 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       const next:Team=await response.json();if(generation!==version)return;
       notice.textContent='';
       if(team.version>=next.version && team.guest===next.guest)return;
+      if(team.version&&city.open){
+        const changed=next.jobs.find(j=>j.state==='ready'&&team.jobs.some(old=>old.id===j.id&&old.state==='working'));
+        if(changed)ctx.citySound?.('reward');
+        else if(next.jobs.some(j=>{
+          const old=team.jobs.find(o=>o.id===j.id);
+          return j.state==='working'&&(!old||activeMember(j)?.id!==activeMember(old)?.id);
+        }))ctx.citySound?.('switch');
+      }
       team=next;
       assigned.clear();
       for(const m of team.members)assigned.set(m.id,m);
       syncTeam();
       refreshLeft();
-      if(action?.kind==='goal')drafts.delete('goal');
+      if(action?.kind==='goal')drafts.delete(action.executive?'executive':'goal');
       if(action?.kind==='run') {if(!consoleRun)drafts.delete(action.channel);prior='';}
       if(tab==='terminal'&&terminal){terminal.refresh();return;}
       if(action && !aside.hidden)render();
@@ -317,6 +328,51 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         btn(tr('Entrar com código'),()=>void exchange('join')));
     }
     directoryBody.append(area);
+  }
+  function executive(){
+    const message=h('textarea',{attrs:{rows:4,maxlength:6000,placeholder:'Describe the outcome, deadline and constraints', 'aria-label':'Message the CEO'}});
+    message.value=drafts.get('executive')??'';
+    message.oninput=()=>drafts.set('executive',message.value);
+    const send=btn('Send to CEO and dispatch',()=>{
+      if(!message.value.trim())return message.focus();
+      send.disabled=true;
+      void request({kind:'goal',office:'island',brief:message.value.trim(),approved:true,executive:true}).finally(()=>{send.disabled=team.jobs.some(j=>j.state==='working')});
+    });
+    send.disabled=team.jobs.some(j=>j.state==='working');
+    const history=team.jobs.filter(j=>j.goal?.dispatch);
+    body.append(h('section',{class:'exec-brief'},h('strong',{text:'CEO · Billionaire Island'}),message,send,
+      h('small',{text:'Shared internal brief. The CEO consults operations and review, then routes up to four assignments to departments. Local Strata only. Results return here for approval.'})));
+    for(const job of history)body.append(jobCard(job));
+  }
+  function operations(){
+    const active=team.jobs.filter(j=>j.state==='working');
+    const pending=team.jobs.filter(j=>j.state==='ready');
+    const needs=team.jobs.filter(j=>j.state==='failed'||j.state==='returned'||j.boardError);
+    const block=h('section',{class:'crew-operations'});
+    if(!team.guest&&!ctx.store.mock){
+      const ceo=btn('Talk to CEO',()=>{tab='executive';toggle(true);body.querySelector('textarea')?.focus()});
+      ceo.prepend(cityBadge('mansion'));ceo.className='crew-ceo';block.append(ceo);
+    }
+    const jump=(job:TeamJob)=>{
+      tab='tasks';toggle(true);
+      const entry=Array.from(body.querySelectorAll<HTMLElement>('[data-job]')).find(el=>el.dataset.job===job.id);
+      if(entry){entry.scrollIntoView({block:'nearest'});entry.focus({preventScroll:true});}
+    };
+    const stats=h('div',{class:'ops-counts'});
+    for(const [name,items] of [['Running',active],['Review',pending],['Attention',needs]] as const){
+      const count=btn(name,()=>jump(items[0]));count.disabled=!items.length;
+      count.prepend(h('strong',{text:String(items.length)}));stats.append(count);
+    }
+    block.append(stats);
+    for(const j of [...active,...pending,...needs].slice(0,3)){
+      const turn=j.goal?.dispatch?.find(t=>!t.receipt);
+      const person=activeMember(j)??j.members.at(-1);
+      const status=j.boardError?'Sync '+j.boardError:j.state==='ready'?'Approval needed':j.state==='working'?turn?.role??(j.goal?.dispatch&&!activeMember(j)?'Planning':person?.role??'Running'):j.state;
+      const row=btn('',()=>jump(j));row.className='ops-row';row.dataset.state=j.state;
+      row.append(h('strong',{text:status+' · '+(person?.name??'Team')}),h('span',{text:j.brief.slice(0,80)}));
+      block.append(row);
+    }
+    return block;
   }
   function objective(){
     if(team.guest)return;
@@ -403,7 +459,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         const symbol=({island:'sunset',market:'store',bank:'reports',stock:'paper',exchange:'paper',hall:'mansion',cafe:'store',lab:'runtime',hotel:'mansion',hospital:'saas',school:'tasks'} as Record<string,string>)[id]??'buildings';
         b.prepend(cityBadge(symbol));b.append(districtView(id));
         b.setAttribute('aria-current',String(place===id));
-        b.append(h('small',{text:office.map(m=>m.name).join(', ')||'›'}));
+        const running=workload(id);
+        if(running.length)b.dataset.active='true';
+        b.append(h('small',{text:running.length?'● Live':office.length?office.length+' staff':'›'}));
         const route=btn('',()=>{
           const found=walk(id);
           notice.textContent=found?'Walking to '+name:'No walking route · '+name;
@@ -438,7 +496,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     return details;
   }
   function jobCard(job:TeamJob){
-    const states={working:tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
+    const states={working:job.goal?.dispatch?'In progress':tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
     const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]}),h('p',{text:job.brief}));
     el.dataset.job=job.id;el.tabIndex=-1;
     for(const [room,name] of routes().filter(([id])=>id.startsWith('venue/'+place+'/job/'+job.id+'/'))){
@@ -454,6 +512,21 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         h('p',{text:'Two local specialists use the assignment, feedback and an excerpt of the result. Strata checks each step in a separate call. The original task stays open.'}),start));
     }
     if(job.goal){
+      if(job.goal.dispatch){
+        const log=h('div',{class:'exec-log'});
+        for(const turn of job.goal.dispatch){
+          const speaker=job.members.find(m=>m.id===turn.member);
+          const visit=btn('Visit '+(places.get(turn.office)??turn.office),()=>{tab='buildings';closePanel();navigate(turn.office);});
+          log.append(h('details',{attrs:{open:!turn.receipt}},h('summary',{text:(turn.receipt?'✓ ':'● ')+turn.role+' · '+speaker?.name}),
+            h('p',{text:turn.answer??(job.state==='working'?'Working…':'Interrupted')}),h('small',{text:turn.receipt??''}),visit,
+            btn('Message '+speaker?.name,()=>select(turn.member))));
+        }
+        el.append(log);
+        for(const m of job.members.filter(m=>m.office&&job.goal?.steps.some(step=>step.member===m.id))){
+          const office=m.office!;
+          el.append(btn('Visit '+m.name+' · '+(places.get(office)??office),()=>{tab='buildings';closePanel();navigate(office);}));
+        }
+      }
       const plan=h('ol',{class:'crew-plan'});
       for(const [i,step] of job.goal.steps.entries()){
         const person=job.members.find(m=>m.id===step.member);
@@ -678,9 +751,17 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
         message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
       }),submit,thread);
+    if(!group&&!team.guest&&m.role==='CEO'&&m.office==='island'){
+      const discuss=btn('Prepare a shared council brief',()=>{
+        drafts.set('executive',message.value);
+        tab='executive';toggle(true);
+        body.querySelector('textarea')?.focus();
+      });
+      local.insertBefore(discuss,thread);
+    }
     showThread();
   }
-    const prepare=(id:string,text:string)=>{
+  const prepare=(id:string,text:string)=>{
         const key='dm/'+id;
         const prior=drafts.get(key);
         const combined=prior?prior+'\n\n'+text:text;
@@ -714,7 +795,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(directoryKey!==dirKey){
       directoryKey=dirKey;
       const scroll=directoryBody.scrollTop;
-      directoryBody.replaceChildren();
+      directoryBody.replaceChildren(operations());
       if(place)directoryBody.append(btn(tr('Mesas de trabalho'),openDesks));
       collaboration();buildings();
       directoryBody.scrollTop=scroll;
@@ -731,7 +812,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(tab==='buildings'){sheet.hidden=true;return;}
     if(tab==='inbox'&&!directory().has(person))person=directory().keys().next().value??'';
     const who=tab==='terminal'||tab==='inbox'?directory().get(person):undefined;
-    const name=tab==='terminal'?'Terminal · '+(who?.name??'Visitor'):tab==='inbox'&&!group&&who?'Agent · '+who.name:panels.find(x=>x[0]===tab)?.[1]??tab;
+    const name=tab==='executive'?'CEO · Council & dispatch':tab==='terminal'?'Terminal · '+(who?.name??'Visitor'):tab==='inbox'&&!group&&who?'Agent · '+who.name:panels.find(x=>x[0]===tab)?.[1]??tab;
     const nextKey=[tab,who?.id,group,council,workspaceId,tab==='library'?team.version:''].join('/');
     const switched=drawerKey!==nextKey||sheet.hidden;
     const retain=drawerKey===nextKey&&['reports','saas','store','workspace','paper','terminal','library'].includes(tab)&&body.childElementCount>0;
@@ -751,6 +832,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(retain){if(tab==='terminal')terminal?.refresh();return;}
     terminal=undefined;queue.bind(null);body.replaceChildren();
     if(switched)body.scrollTop=0;
+    if(tab==='executive'){executive();return;}
     if(tab==='library'){
       body.append(library(team,[...directory().values()],prepare));return;
     }
@@ -795,7 +877,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(team.guest||ctx.store.mock){notice.textContent=tr('Indisponível agora');toggle(true);return;}
     }
     council=action==='meeting';
-    tab=council?'mansion':action;
+    tab=council?'executive':action;
     toggle(true);
     const id=room.split('/job/')[1]?.split('/')[0];
     const record=id&&Array.from(body.querySelectorAll<HTMLElement>('[data-job]')).find(el=>el.dataset.job===id);
@@ -829,7 +911,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     select, assigned,
     placement(a:AgentInfo){return assigned.get(actorKey(a))?.office;},
     agents(id:string){return current().filter(a=>assigned.get(actorKey(a))?.office===id);},
-    assistant(meeting=false){council=meeting;tab=team.guest||ctx.store.mock?'people':'mansion';toggle(true);},
+    floorTools(el:HTMLElement){aside.insertBefore(el,directoryBody);},
+    assistant(meeting=false){council=meeting;tab=team.guest||ctx.store.mock?'people':meeting?'executive':'inbox';toggle(true);},
     people(){tab='people';toggle(true);},
     profile(m:Member){
       const actor=portraits.get(m.id);

@@ -111,15 +111,10 @@ const { setTimeout: pause } = require('node:timers/promises');
           assert.equal(await p.locator('dialog.company-access[open]').count(),0);
           await p.locator('.ui-drawer__bar:visible button').click();
         }
-        await room.locator('[data-island-object="guide"]').click();
-        const guide = room.locator('.island-guide:visible');
-        assert.doesNotMatch(await guide.innerText(),/Explore/i);
-        await room.locator('.town-play canvas[data-program]').waitFor();
-        assert.match(await guide.innerText(),/concierge/i);
-        await guide.locator('[data-roster]').click();
-        await room.locator('.town-roster:visible').waitFor();
-        await room.locator('[data-island-object="guide"]').click();
-        await guide.locator('[data-roster]').click();
+        assert.equal(await room.locator('[data-island-object=guide],.island-terrace').count(),0);
+        await p.locator('.venue-tools summary').click();
+        assert.match(await p.locator('.venue-tools').innerText(),/concierge/i);
+        await p.locator('.venue-tools summary').click();
         testedHost = true;
         await ledger.press('Enter');
       } else {
@@ -132,8 +127,8 @@ const { setTimeout: pause } = require('node:timers/promises');
       await p.locator('.town.overview').waitFor();
       for (const action of [/concierge/i]) {
         await p.locator('button[data-place=island]').press('Enter');
-        await room.locator('[data-island-object="guide"]').press('Enter');
-        await room.locator('.island-guide').getByRole('button',{name:action}).click();
+        await p.locator('.venue-tools summary').press('Enter');
+        await p.locator('.venue-tools').getByRole('button',{name:action}).click();
         {
           const selected = p.locator('.town-work select').first();
           await p.locator('.town-work:visible').waitFor();
@@ -144,7 +139,7 @@ const { setTimeout: pause } = require('node:timers/promises');
       }
     }
     await p.locator('button[data-place=hall]').press('Enter');
-    await p.locator('[data-venue-guide]').click();
+    await p.locator('.venue-tools summary').click();
     await p.locator('[data-mission]').click();
     assert.equal(await p.locator('[data-companies]').count(),0);
     await p.keyboard.press('Escape');
@@ -211,20 +206,11 @@ const { setTimeout: pause } = require('node:timers/promises');
     await site.waitFor({state:'attached',timeout:45000});
     await site.press('Enter');
     const room = p.locator('.native-view[open]');
-    const entrance=room.locator('[data-island-door]');
-    await entrance.click();
-    await room.locator('.island-terrace').getByText('Meeting room').waitFor();
-    await room.locator('[data-city-back]').click();
-    assert.ok(await room.locator('.island-terrace').isHidden());
-    assert.ok(await entrance.evaluate(el=>document.activeElement===el));
-    await room.locator('[data-venue-guide],[data-island-object=guide]').first().click();
-    await room.locator('[data-roster]').click();
-    const person = room.locator('.town-roster [data-agent-id]').first();
-    const name = await person.textContent();
+    assert.equal(await room.locator('[data-island-door],.island-terrace').count(),0);
+    const person=p.locator('.crew-left .crew-person').first();
+    const name=await person.locator('strong').first().innerText();
     await person.click();
-    assert.ok(await room.locator('.town-roster').isHidden());
-
-    await p.locator('.ui-agent-view:visible .ui-hero__name').filter({hasText:name}).waitFor();
+    await p.locator('.crew-sheet').getByText(name,{exact:true}).first().waitFor();
     assert.ok(await room.locator('canvas.town-native').isVisible());
     assert.deepEqual(errors,[]);
     console.log('Room and matching agent visible',name);

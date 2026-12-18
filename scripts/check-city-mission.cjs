@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
     const rows = panel.locator('.mission-list button');
     const open = async () => {
       await p.locator('.town-destinations').selectOption('hall');
-      await p.locator('[data-venue-guide], [data-island-object=guide]').first().click();
+      await p.locator('.venue-tools summary').click();
       await p.locator('[data-mission]').click();
       await panel.waitFor();
     };
@@ -62,7 +62,7 @@ const assert = require('node:assert/strict');
     if (process.env.CITY_SHEET) await panel.screenshot({ path: process.env.CITY_SHEET + '-compact.png' });
     await p.keyboard.press('Escape');
     await panel.waitFor({ state: 'detached' });
-    await p.locator('[data-venue-guide], [data-island-object=guide]').first().click();
+    await p.locator('.venue-tools summary').click();
     await p.locator('[data-mission]').click();
     await select.selectOption('cinema');
     await rows.first().click();

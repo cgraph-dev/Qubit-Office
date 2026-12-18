@@ -186,9 +186,16 @@ export function business(
   scene.insertBefore(lift.panel, toolbar);
   toolbar.append(actions);
   root.append(deskView);
+  const dismiss=btn(root,'Close work desks',()=>hide(true));
+  dismiss.className='close-work-desks';
+  root.prepend(dismiss);
   function back() {
     if (root.hidden) return false;
-    if (deskView.hidden) return lift.back();
+    if (deskView.hidden){
+      if(lift.back())return true;
+      hide(true);
+      return true;
+    }
     deskView.hidden = true;
     scene.hidden = false;
     inspect.focus({ preventScroll: true });
@@ -568,14 +575,14 @@ export function business(
   }
   if (storage) window.addEventListener('storage', receive);
   const off = [ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
-  function hide() {
+  function hide(keepWorld=false) {
     walker.reset();
     document.removeEventListener('visibilitychange', tick);
     automatic = undefined;
     bookmarks.clear();
     seating.clear();
     turns.clear();
-    office.hide();
+    if(!keepWorld)office.hide();
     if (root.hidden) return;
     root.hidden = true;
     scene.hidden = false;

@@ -135,17 +135,17 @@ const { chromium } = require('playwright-core');
         assert(count > 0, id);
         registered += count;
         assert.equal(await d.locator('[data-cue], [data-challenge], .town-cues button').count(),0);
-        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
-        const quiet = d.locator('aside input[type=checkbox]');
+        await p.locator('.venue-tools summary').click();
+        const quiet = p.locator('.venue-tools input[type=checkbox]');
         await quiet.check();
         await quiet.uncheck();
-        if (await d.locator('[data-desks]').isVisible()) {
+        if (await p.locator('.venue-tools [data-desks]').isVisible()) {
 
           const native = d.locator('canvas.town-native');
           await native.waitFor();
           assert.equal(await native.getAttribute('aria-label'), name);
           assert(Number(await native.getAttribute('data-rooms')) > 0);
-          await d.locator('[data-desks]').click();
+          await p.locator('.venue-tools [data-desks]').click();
           await d.locator('.town-desk-ui').waitFor();
           await d.locator('.town-desk-ui > button').first().click();
           await d.locator('.town-work').waitFor();

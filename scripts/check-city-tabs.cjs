@@ -26,8 +26,9 @@ const assert = require('node:assert/strict');
     return d;
   }
   async function desks(d) {
-    await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
-    await d.locator('[data-desks]').click();
+    const p=d.page();
+    await p.locator('.venue-tools summary').click();
+    await p.locator('.venue-tools [data-desks]').click();
     await d.locator('.town-work form').waitFor();
   }
   try {

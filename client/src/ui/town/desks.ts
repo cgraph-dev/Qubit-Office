@@ -9,11 +9,15 @@ export type Rooms = Map<string, OfficeRoom>;
 export function room(place: string, title = ''): OfficeRoom {
   return { place, title, notes: ['', '', ''], desks: ['', '', ''] };
 }
+export function exactSession(a: Pick<AgentInfo, 'provider' | 'account' | 'id' | 'sessionId'>) {
+  return JSON.stringify([a.provider ?? 'claude', a.account, a.id, a.sessionId]);
+}
+
 export function session(a: Pick<AgentInfo, 'provider' | 'account' | 'id' | 'sessionId'>) {
   // The numeric seat is durable. A chat and a process still require an exact session.
   if(a.provider==='qubit'&&/^qubit:.+:\d+$/.test(a.id)&&!a.id.includes(':chat:'))
     return JSON.stringify([a.provider,a.account,a.id,null]);
-  return JSON.stringify([a.provider ?? 'claude', a.account, a.id, a.sessionId]);
+  return exactSession(a);
 }
 export function assign(rooms: Rooms, key: string, index: number, id: string) {
   const target = rooms.get(key);

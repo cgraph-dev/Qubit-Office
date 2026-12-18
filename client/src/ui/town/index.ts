@@ -465,8 +465,7 @@ function openHarbor(ctx: UiContext) {
   ctx.root.append(notice);
   let focus: HTMLButtonElement | undefined;
   const back = button(header, '← ' + tr('Voltar à cidade'), () => {
-    const exit = dialog.querySelector<HTMLButtonElement>('.island-terrace:not([hidden]) button:last-child');
-    if (exit) exit.click(); else overview();
+    overview();
   });
   back.dataset.cityBack = '';
   back.setAttribute('aria-keyshortcuts', 'Escape');
@@ -631,26 +630,21 @@ function openHarbor(ctx: UiContext) {
   }
   const island = button(header,tr('Caixa de entrada'),()=>team?.shared());
   const rosterToggle = header.querySelector<HTMLButtonElement>('[data-roster]')!;
-  const guide = group(dialog);
-  guide.className = 'island-guide';
-  guide.popover = 'auto';
-  rosterToggle.addEventListener('click', () => guide.hidePopover());
-  guide.onkeydown = e => { if (e.key === 'Escape') e.stopPropagation(); };
-  guide.addEventListener('click',e=>{
-    if((e.target as Element).closest('button')) guide.hidePopover();
-  });
-  const guideItems=[rosterToggle,serviceDesk,desks,lift,platforms,passage,island,prefs];
-  dialog.addEventListener('venue-guide',()=>{guide.showPopover();guide.querySelector<HTMLButtonElement>('button:not([hidden])')?.focus();});
-  dialog.addEventListener('district-meeting', () => {
-    if (venue && dialog.classList.contains('native-view')) openHQ('meeting');
-  });
+  const guide=document.createElement('details');
+  guide.className='venue-tools';
+  const summary=document.createElement('summary');
+  summary.textContent='Floor tools';
+  guide.append(summary);
+  team.floorTools(guide);
+  const guideItems=[serviceDesk,desks,lift,platforms,passage,island,prefs];
+  rosterToggle.hidden=true;
   dialog.addEventListener('island-object', e => {
     if (venue !== 'island' || !dialog.classList.contains('native-view')) return;
     switch ((e as CustomEvent<string>).detail) {
       case 'meeting': openHQ('meeting'); break;
       case 'ledger': openHQ('assistant'); break;
       case 'board': openHQ('departments'); break;
-      case 'guide': guide.showPopover(); guide.querySelector<HTMLButtonElement>('button:not([hidden])')?.focus(); break;
+
     }
   });
   const mission = button(header, tr('Central de operações'), () => {
@@ -681,7 +675,7 @@ function openHarbor(ctx: UiContext) {
       passage.textContent = tr('Túnel') + ' → ' + (venue === 'cave' ? tr('Masmorra') : tr('Caverna de cristal'));
     } else delete passage.dataset.tunnel;
 
-    guide.hidePopover();
+    guide.open=false;
     island.hidden = view === 'map' || venue !== 'hall';
     mission.hidden = venue !== 'hall' || view === 'map';
     insight.removeAttribute('aria-live');
@@ -692,6 +686,7 @@ function openHarbor(ctx: UiContext) {
     team?.room('',false);
     work.hide();
     dialog.classList.remove('has-performance');
+    guide.hidden=view!=='native';
     if(view==='native') guide.append(...guideItems,mission);
     else {
       header.append(island,mission,platforms,passage);
@@ -791,19 +786,19 @@ function openHarbor(ctx: UiContext) {
     }
     ctx.citySound?.('door');
     const inside = occupants(id);
+    const sameRoom=venue===id&&dialog.classList.contains('native-view');
     const preferred = office && venue === id ? work.selectedVisitor() ?? agentId : undefined;
     agentId = preferred && inside.has(preferred) ? preferred : inside.values().next().value;
     venue = id;
     map.dataset.visiting = id;
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
-    // Every venue shares HQ's simulation. The desk editor remains a separate view.
-    if (!office) return openOffice();
-    mode('office');
-    breadcrumb(name);
-    work.show(id, name, agentId);
-    roster.show(true);
-    back.focus({ preventScroll: true });
+    if(!office||!sameRoom)openOffice();
+    if(office){
+      guide.open=false;
+      work.show(id,name,agentId);
+      dialog.querySelector<HTMLButtonElement>('.close-work-desks')?.focus({preventScroll:true});
+    }
   }
   dialog.onkeydown = (e) => {
     e.stopPropagation();

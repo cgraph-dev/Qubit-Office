@@ -2,12 +2,8 @@ import {projectJobs} from './job-rooms';
 import type {TeamJob} from '../../../../shared/city-team';
 import {venueStaff} from './venue-staff';
 import {names as roomNames} from '../../world/layout/departments';
-import { terrace } from './island-terrace';
-import { h } from '../dom';
-import { ICONS } from '../icons';
-import { tr } from '../../../../shared/i18n';
 import { islandRoom } from './island-room';
-import {districtColors,exhibits} from '../../world/layout/venue';
+import {exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
 import { hasWorkrooms } from './venueLife';
 import { venueSnapshot } from './venueSnapshot';
@@ -30,15 +26,12 @@ export function venueWorld(
   const picked=new Map<string,string>();
   let current='';
   let hosts:AgentInfo[]=[];
-  let district: ReturnType<typeof districtMeeting> | undefined;
   let island: ReturnType<typeof islandRoom> | undefined;
   let active: ReturnType<typeof createWorld> | undefined;
   let timer = 0, layoutRevision = 0;
   function hide() {
     window.clearInterval(timer);
     for (const off of unsubscribe.splice(0)) off();
-    district?.destroy();
-    district=undefined;
     island?.destroy();
     island = undefined;
     if(active && selected) picked.set(current,session(selected));
@@ -127,12 +120,11 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan)=>ctx.citySound?.(`room-${style}`,pan), onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan)=>ctx.citySound?.(`room-${style}`,pan), onVenueFrame: () => island?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
     const {followSelected,...settings}=ctx.world.getOptions();
     active.setOptions({ ...settings, carArrivals: false });
     active.visit.setVisitor(visitor);
     if (place === 'island') island = islandRoom(ctx, canvas, active.visit);
-    else district=districtMeeting(canvas,active.visit,place,label);
     const keyboard = venueKeys(canvas, active.visit);
     canvas.focus({ preventScroll: true });
     active.onSelect((hit) => {
@@ -162,38 +154,6 @@ export function venueWorld(
     visibility();
   }
   return { hide, show, cast:()=>hosts, seats:()=>island?.seated()??[], preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
-}
-
-// Anchor the entrance to the main room without moving its camera or visitor.
-function districtMeeting(canvas:HTMLCanvasElement,world:VisitWorld,place:string,label:string) {
-  const colors=districtColors(place)??{accent:'#355880',tile:'#f3e7d4'};
-  const layer=h('div',{class:'island-room'});
-  canvas.after(layer);
-  const {door,floor}=terrace(layer,()=>canvas.dispatchEvent(new CustomEvent('district-meeting',{bubbles:true})),{label,...colors});
-  door.dataset.district=place;
-  const guide=h('button',{type:'button',title:tr('Guia da sala'),attrs:{'data-venue-guide':'','aria-label':tr('Guia da sala')}});
-  guide.innerHTML=ICONS.roomGuide;
-  guide.onclick=()=>canvas.dispatchEvent(new CustomEvent('venue-guide',{bubbles:true}));
-  layer.append(guide);
-  layer.style.top='0';layer.style.height='100%';guide.style.left='32px';guide.style.top='36px';door.style.left='84px';door.style.top='36px';
-  let previous='';
-  function paint() {
-    const room=world.roomScreen?.('venue/'+place);
-    if(!room) {previous='';return;}
-    const x=Math.round(room.x+room.w*.5),y=Math.round(room.y+room.h*.18);
-    const top=canvas.offsetTop,height=canvas.clientHeight;
-    const frame=[x,y,top,height].join('/');
-    if(frame===previous) return;
-    previous=frame;
-    layer.hidden=false;
-    guide.style.left=Math.round(room.x+room.w*.19)+'px';
-    guide.style.top=Math.round(room.y+room.h*.46)+'px';
-    layer.style.top=floor.style.top=top+'px';
-    layer.style.height=floor.style.height=height+'px';
-    door.style.left=x+'px';
-    door.style.top=y+'px';
-  }
-  return {paint,destroy(){floor.remove();layer.remove();}};
 }
 
 // Bind to the focused room only. An open editor, a hidden tab or a new venue

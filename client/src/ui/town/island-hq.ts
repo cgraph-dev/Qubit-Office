@@ -15,7 +15,7 @@ import type { UiContext } from '../context';
 import { h } from '../dom';
 import { businessConnection, chooseBusinessArea } from './business-access';
 import { editCompanies } from './companies';
-import { session, type Rooms } from './desks';
+import { exactSession as session, type Rooms } from './desks';
 import { memoryPanel } from './island-memory';
 import { departments, signalLabel } from './mission';
 import { supervisor } from './recruit';

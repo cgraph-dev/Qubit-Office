@@ -1,4 +1,4 @@
-import { terrace } from './island-terrace';
+
 import { signal } from './signals';
 import { signalLabel } from './mission';
 import { tr } from '../../../../shared/i18n';
@@ -8,21 +8,20 @@ import type { UiContext } from '../context';
 import { h } from '../dom';
 import { hudIcon } from '../icons';
 import { bindAgentButton } from './agentButton';
-import { session } from './desks';
+import { exactSession as session } from './desks';
 import { islandWorkers } from './island-hq';
 
 const objects = {
   ledger: ['.kkkkkkkkk.', 'kvkwwwwwwok', 'kvkwooooowk', 'kvkwwwwwwwk', 'kvkwoooowwk', 'kvkwwwwwwwk', 'kvkwooooowk', 'kvkwwwwwwwk', 'kkkwwwwwrrk', '.kkkkkkkrk.'],
   board: ['.....kk.....','....kook....','kkkkkkkkkkkk','kaaaaaaaaaak','kowwwowwwook','kowbbowrrook','kowwwowwwook','kooooowwwook','kkkkkkkkkkkk','..ko....ok..','..kk....kk..'],
-  guide: ['....kkk....','....kok....','kkkkkkkkk..','kttttttttk.','kkkkkkkkk..','....kok....','..kkkkkkkkk','.kaaaaaaaak','..kkkkkkkkk','....kok....','....kkk....'],
 };
 
 // These are shortcuts in the private venue, never new sessions or assignments.
 export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: VisitWorld) {
   const layer = h('div', { class: 'island-room', hidden: true });
   canvas.after(layer);
-  const props = (['ledger', 'board', 'guide'] as const).map((id, i) => {
-    const title = [tr('Caixa de entrada'), tr('Pessoas'), tr('Guia da ilha')][i];
+  const props = (['ledger', 'board'] as const).map((id, i) => {
+    const title = [tr('Caixa de entrada'), tr('Pessoas')][i];
     const b = h('button', { type: 'button', title, attrs: { 'aria-label': title, 'data-island-object': id } });
     b.innerHTML = hudIcon(objects[id]);
     b.append(h('span', { text: title }));
@@ -30,7 +29,6 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     layer.append(b);
     return b;
   });
-  const extension=terrace(layer,()=>canvas.dispatchEvent(new CustomEvent('island-object',{detail:'meeting',bubbles:true})));
   let preferred = '';
   let leads: string[] = [];
   let seated:ReturnType<typeof islandWorkers>=[];
@@ -107,16 +105,12 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     }
     position(props[0], home, .19, .45);
     position(props[1], home, .81, .45);
-    position(props[2], wing, .5, .28);
-    position(extension.door,home,.5,.18);
-    extension.floor.style.top=top+'px';
-    extension.floor.style.height=height+'px';
     people.forEach((b, i) => position(b, i ? wing : home, [.5,.23,.77][i], .74));
   }
   refresh();
   return {
     refresh, paint, seated:()=>seated,
     prefer(token: string, assigned: string[]) { preferred = token; leads = assigned; refresh(); },
-    destroy() { extension.floor.remove(); layer.remove(); },
+    destroy() { layer.remove(); },
   };
 }

@@ -127,32 +127,16 @@ try {
   const lead = page.locator('[data-island-seat="lead"]');
   assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:1');
   assert.equal(await lead.getAttribute('data-agent-id'),'qubit:test:0');
-  const door=page.locator('[data-island-door]');
-  const occupied=await door.evaluate(el=>getComputedStyle(el).boxShadow);
+  assert.equal(await page.locator('[data-island-door],.island-terrace,[data-island-object=guide]').count(),0);
   await page.evaluate(()=>{agents[1].permission={};window.refresh();});
   assert.equal(await assistant.locator('b').innerText(),'!');
   await page.evaluate(()=>{delete agents[1].permission;window.refresh();});
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.evaluate(()=>{window.originalHour=Date.prototype.getHours; Date.prototype.getHours=()=>22;});
-  await door.press('Enter');
-  const terrace=page.locator('.island-terrace');
-  await terrace.getByText('Meeting room').waitFor();
-  await terrace.getByText('Meeting room').click({trial:true});
-  const sky=()=>terrace.locator('canvas').evaluate(el=>el.getContext('2d').getImageData(2,2,1,1).data[0]);
-  const night=await sky();
-  await page.keyboard.press('Escape');
-  assert.ok(await door.evaluate(el=>el===document.activeElement));
-  await page.evaluate(()=>Date.prototype.getHours=()=>12);
-  await door.press('Enter');
-  assert.notEqual(await sky(),night);
-  await page.evaluate(()=>Date.prototype.getHours=window.originalHour);
-  await page.keyboard.press('Escape');
-  assert.ok(await terrace.isHidden());
   await assistant.click();
   assert.equal(await page.evaluate(() => window.selected),'qubit:test:1');
   await lead.press('Enter');
   assert.equal(await page.evaluate(() => window.selected),'qubit:test:0');
-  for (const id of ['ledger','board','guide']) {
+  for (const id of ['ledger','board']) {
     await page.locator('[data-island-object="'+id+'"]').click();
     assert.equal(await page.evaluate(() => window.object),id);
   }
@@ -172,7 +156,7 @@ try {
     window.refresh();
   });
   assert.equal(await page.locator('[data-island-seat]').count(),0);
-  assert.notEqual(await door.evaluate(el=>getComputedStyle(el).boxShadow),occupied);
+  assert.equal(await page.locator('[data-island-door]').count(),0);
   await page.evaluate(() => {
     agents[0].status = 'idle';
     agents[1].id = 'qubit:test:1';

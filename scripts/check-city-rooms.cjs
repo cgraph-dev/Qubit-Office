@@ -22,29 +22,27 @@ const assert = require('node:assert/strict');
       if (['cabaret', 'vice', 'redstreet'].includes(id))
         await p.locator('.town-advisory[open] button').last().click();
 
-      const roster = d.locator('[data-roster]');
-      const guide = d.locator('[data-venue-guide],[data-island-object=guide]').first();
+      const guide = p.locator('.venue-tools summary');
       await guide.waitFor();
       assert.equal(await d.locator('header [data-roster],header [data-service],[data-explore]').count(),0);
       const native = d.locator('canvas.town-native');
       await native.waitFor();
       assert(await native.evaluate(el => document.activeElement === el), id);
       if (id === 'hotel') {
-        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
-        await roster.click();
-        await d.locator('.town-roster').waitFor();
+        await p.locator('.crew-left .crew-person').first().click();
+        await p.locator('.crew-profile').waitFor();
         await p.keyboard.press('Escape');
-        await d.locator('.town-roster').waitFor({ state: 'hidden' });
+        await p.locator('.crew-profile').waitFor({state:'hidden'});
       }
       assert(await p.locator('.ui-topbar').isVisible(), id);
       if (process.env.CITY_INTERIORS) await native.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
       if (id === 'cave' || id === 'dungeon') {
         const other = id === 'cave' ? 'dungeon' : 'cave';
-        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
-        await d.locator('[data-tunnel=' + other + ']').click();
+        await p.locator('.venue-tools summary').click();
+        await p.locator('.venue-tools [data-tunnel=' + other + ']').click();
         await d.locator('[data-visiting=' + other + ']').waitFor({state:'attached'});
-        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
-        await d.locator('[data-tunnel=' + id + ']').click();
+        await p.locator('.venue-tools summary').click();
+        await p.locator('.venue-tools [data-tunnel=' + id + ']').click();
         await d.locator('[data-visiting=' + id + ']').waitFor({state:'attached'});
       }
       if (id === 'fair') {
@@ -94,8 +92,8 @@ const assert = require('node:assert/strict');
       );
       assert.ok(await native.isVisible(),id);
       await guide.click();
-      if (await d.locator('[data-service]').isVisible()) {
-        const service = d.locator('[data-service="'+id+'"]');
+      if (await p.locator('.venue-tools [data-service]').isVisible()) {
+        const service = p.locator('.venue-tools [data-service="'+id+'"]');
         await service.click();
         const desk = d.locator('.town-desk-ui:visible');
         const key = await desk.locator('select').first().inputValue();
