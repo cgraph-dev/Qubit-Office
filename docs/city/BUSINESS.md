@@ -72,7 +72,7 @@ The operator should be able to ask what happened, inspect the evidence, change t
 - [x] W8 Add a report inbox with time window, sources, measured outcomes, failed jobs, provider charges, unresolved approvals and next decisions. Distinguish stale data and unavailable data from zero.
 - [x] W9 Pilot SaaS operations with synthetic support tickets. Triage, draft responses, reproduce issues locally and report on unresolved items. Require review before customer contact or deployment.
 - [x] W10 Pilot a store with a test catalog. Compare inventory and supplier availability, draft listing changes and flag exceptions. Keep purchases, refunds and publication behind explicit permissions.
-- [ ] W11 Pilot a trading research room using paper execution and recorded data. Audit each decision, simulated exposure and stop condition. Live trading is outside this pilot.
+- [x] W11 Pilot a trading research room using paper execution and recorded data. Audit each decision, simulated exposure and stop condition. Live trading is outside this pilot.
 - [ ] W12 Qualify a dedicated business test profile across an overnight window and a restart. Demonstrate no duplicate actions, unrelated queue changes or cross-business data leaks. Record evidence before enabling ongoing operation.
 
 ## Example meeting
@@ -84,6 +84,10 @@ At the hotel reception, collect recurring customer questions. Upstairs, the oper
 Open the workroom in Tech or Hotel. The project floors marked ● follow the same project IDs as the Office sidebar. Tech groups working and shell sessions. Hotel groups waiting, idle and finished sessions. Each floor has three desks, with overflow on additional floors. A manually assigned session keeps its chosen desk and stays out of these automatic groups. Choose a regular room to change assignments.
 
 The desk list uses visible connected main sessions. A replay or disconnect clears live occupancy. Project notebooks can persist locally, but automatic desk assignments are rebuilt from the snapshot. Changing place never starts or transfers work.
+
+### Demo and regular City
+
+In Settings, turn on Demo for synthetic SaaS support, catalog and order scenarios and the Paper replay. Turn Demo off to import your own support tickets and supplier snapshots. Both modes use local workers, separate task histories and explicit review. See [the operating notes](HANDBOOK-STATUS.md#city-modes-and-paper-research) for import fields and overnight evidence.
 
 ## One city for several businesses
 

@@ -34,8 +34,8 @@ The handbook dated 18 December 2026 supersedes earlier product direction. Keep t
 | Island D | D01–D10, E01–E10 | Preserve native renderer, drawer, terminal and movement through the new slice. |
 | W9, Island E | G08, T05 | Synthetic support pilot reviewed on local Strata. |
 | W10, Island E | G05–G07 | Test catalog and reviewed order draft exercised in an isolated workspace. |
-| W11, Island E | F13, G06 | Paper research only. No live trading. |
-| W12, Island E | G10–G12, H07–H08 | Overnight recovery, second tenant and release review pending. |
+| W11, Island E | F13, G06 | Demo replays recorded ECB rates, logs each mark and simulates fills. No live trading. |
+| W12, Island E | G10–G12, H07–H08 | Two-profile restart rehearsal passed. Overnight test started December 18. Await morning evidence. |
 
 ## Architecture and visual direction
 
@@ -119,3 +119,17 @@ Open **Reports**, **SaaS** or **Store** in the City sidebar. Each pilot starts w
 - **W10** compares available inventory with supplier stock, flags missing supplier data for LP-40 and corrects an unsupported refund promise. The draft in `catalog.md` cannot publish, purchase or issue refunds.
 
 The browser checks in `scripts/check-city-pilots.mjs` used fresh preview workspaces. Both drafts passed review and were accepted internally by the test. After reload, Reports showed SaaS runs `run_e91f5adb45b14bcf` and `run_13a344f7e3414004`, and Store runs `run_d057aae257404de3` and `run_d14c07e78cba4e73`. All four settled at $0.00. The separate `scripts/check-city-reports.mjs` check covered empty, stale and unavailable states.
+
+## City modes and paper research
+
+Use Settings → Demo to switch the local server. The setting affects all connected browsers. The City team, task histories, imports, plans and receipts use separate directories. Demo does not synchronize Paperclip work or launch desktop handoffs. Local Strata is still used for drafting and independent review. Finish or pause existing work before switching modes. Previously saved pilot history stays in the original profile with its source identified.
+
+- **Demo** has the synthetic support queue, test catalog, order draft and Paper room. Select the corresponding sidebar tab to inspect evidence before starting a task.
+- **Regular City** accepts a JSON array of 1–10 records, up to 6,000 serialized characters, by paste or file. For SaaS supply text fields `id`, `priority`, `endpoint`, `issue`. For Store supply `sku`, `item`, `listing`, nonnegative integer `stock` and `reserved`, and supplier count `supplier` or null. Use unique IDs. Remove secrets and personal information. The snapshot is owner supplied. There is no automatic upstream sync, customer delivery, deployment, refund, purchase or publication. Approving a plan starts local work. Accepting a draft records an internal decision.
+- **Paper** uses [ECB daily EUR/USD marks](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2024-01-02&endPeriod=2024-01-19&format=csvdata). It starts with USD 200 and permits one EUR 100 lot. Fees and adverse slippage are each one cent per fill. The Jan 16 stop signal executes at the next observation on Jan 17. Final simulated P&L is −48 cents, peak drawdown 112 cents and final exposure zero. No broker or commercial ledger receives an order.
+
+## W12 overnight evidence
+
+The short local Strata rehearsal used fresh gateway processes for commands, a pause and stop before resumption, duplicate approval requests, repeated drains after review, distinct marker checks across profiles and an untouched control task. The two jobs reached independent review. Four distinct receipts settled at zero. This rehearsal does not satisfy the overnight duration.
+
+The separate one-shot user service `qubit-city-w12-20261218` started on 2026-12-18 at 18:57 EET. The second profile is due at 04:00 and final checks at 07:00 on December 19, Europe/Bucharest. It needs the local machine, user service and Strata available. Its private directory is `~/.local/state/qubit-city/w12-20261218/`. Inspect `events.jsonl` for progress and `report.json` for the terminal event. A missing report, failed check or elapsed time below eight hours leaves W12 open. The test grants no ongoing authorization. The unrelated queue is a dedicated control profile. The test does not read or modify the production queue.
