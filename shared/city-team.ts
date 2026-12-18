@@ -1,7 +1,7 @@
 export type Member={id:string;name:string;role:string;skills:string[];office?:string};
 export type GoalStep={skill:string;task:string;member?:string};
 export type TeamJob={
-  goal?:{steps:GoalStep[];receipt?:string;stop?:boolean;error?:string};
+  goal?:{steps:GoalStep[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
   id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';
   state:'working'|'ready'|'accepted'|'returned'|'failed';
   outputs:{member:string;answer:string;model:string;receipt:string;file?:{name:string;text:string;sha256:string};evidence?:string;

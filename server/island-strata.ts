@@ -1,3 +1,4 @@
+import {setTimeout as delay} from 'node:timers/promises';
 import { maskSecrets } from '../shared/activity';
 
 // Keep local work independent of all configured cloud providers.
@@ -12,14 +13,20 @@ export async function loadedStrata(signal:AbortSignal) {
 export async function strataDraft(text:string,schema?:Record<string,unknown>) {
   const signal=AbortSignal.timeout(120000);
   const model=await loadedStrata(signal);
-  const response=await fetch(base+'chat/completions',{method:'POST',signal,redirect:'error',
+  const send=(structured:boolean)=>fetch(base+'chat/completions',{method:'POST',signal,redirect:'error',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({model,stream:false,max_tokens:1536,
-      ...(schema?{temperature:0,response_format:{type:'json_schema',json_schema:{name:'city',strict:true,schema}}}:{}),
+      ...(structured?{temperature:0,response_format:{type:'json_schema',json_schema:{name:'city',strict:true,schema}}}:{}),
       chat_template_kwargs:{enable_thinking:false},messages:[
         {role:'system',content:'Produce only the requested draft for human review. No tools, no external actions. Never claim to have published, sent, purchased or modified anything. Reply in the language of the request.'},
         {role:'user',content:text}
       ]})});
-  if(!response.ok) throw Error('Local inference failed');
+  let response=await send(!!schema);
+  if(response.status===429||response.status>=500||schema&&[400,422].includes(response.status)){
+    await response.body?.cancel();
+    await delay(700,undefined,{signal});
+    response=await send(!!schema&&response.status===429);
+  }
+  if(!response.ok)throw Error('Local inference failed');
   const data=await response.json();
   const answer=data.choices?.[0]?.message?.content;
   if(typeof data.id!=='string' || !data.id || typeof answer!=='string' || !answer.trim() ||

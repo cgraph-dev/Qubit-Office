@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Um objetivo recruta especialistas e verifica até quatro etapas com Strata. Baixe arquivos por habilidade, retome etapas interrompidas, capture dados estruturais da página e habilite a descoberta de tarefas sem responsável no Paperclip.
 - Cidade — Escolha Strata, Qubit ou Codex local na caixa de entrada. O navegador conectado transfere rascunhos em ambas as direções. A extensão do VS Code envia o texto selecionado com confirmação e abre respostas no editor.
 - Cidade — Compartilhe salas por convite com mensagens privadas separadas. A rotina local contrata especialistas, aguarda revisão e aceita tarefas do Paperclip quando ativada. As salas recuperam posição, câmera e tempo após recarregar. A caixa de entrada abre o terminal local, prepara rascunhos no VS Code e permite anexar texto e baixar resultados.
 - Cidade — A contratação automática escolhe um especialista por sala. O trabalhador Qubit local usa Strata e registra o consumo. As inspeções Git são somente leitura. Compartilhe uma tarefa com o Paperclip local para sincronizar a revisão.

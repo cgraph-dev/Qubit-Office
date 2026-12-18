@@ -36,7 +36,8 @@ try{
   if(discover)await change({kind:'discovery',enabled:true});
   for(let i=0;i<125;i++){
     const t=await state();
-    if(t.jobs[0]?.board||t.jobs[0]?.state==='failed')break;
+    if(t.jobs[0]?.state==='failed')throw Error(t.jobs[0]?.goal?.error??'Failed task');
+    if(t.jobs[0]?.board)break;
     await wait(2000);
   }
   const {jobs}=await state();

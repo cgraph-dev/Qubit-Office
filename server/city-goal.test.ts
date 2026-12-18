@@ -30,3 +30,7 @@ it('rejects invented skills and invalid plans',()=>{
   expect(()=>parsePlan('{"steps":[{"skill":"star/unknown","task":"x"}]}')).toThrow();
   expect(parsePlan('{"steps":[{"skill":"star/flashcards","task":"x"}]}')[0].skill).toBe('star/flashcards');
 });
+
+it('resolves catalog names with or without a source prefix',()=>{
+  expect(parsePlan(JSON.stringify({steps:[{skill:'flashcards',task:'Review'}]}))).toEqual([{skill:'star/flashcards',task:'Review'}]);
+});
