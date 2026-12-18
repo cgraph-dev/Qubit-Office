@@ -1,6 +1,6 @@
 import {architecture,stageFrame} from './interiorArt';
 import {roomStyle} from '../layout/roomStyle';
-import {venueLight} from './venue-light';
+import {workSignal,venueLight} from './venue-light';
 import { weather } from './weather';
 import { localHour } from './daylight';
 import { venueHorizon } from './venueHorizon';
@@ -746,6 +746,16 @@ export class Renderer {
       }
     }
     // giroflex e balão "!" do alarme de CI (brilham também no escuro)
+    if(this.sim.site){
+      for(const ch of this.sim.chars.values()){
+        if(!ch.roomId.includes('/job/'))continue;
+        const head=this.heads.get(ch.id);
+        if(!head?.visible)continue;
+        const working=ch.info.status==='working';
+        workSignal(ctx,head.x,head.feetY,reducedMotion()?0:now,working);
+        if(working&&!reducedMotion())this.motion=true;
+      }
+    }
     this.roomFx.drawLights(ctx, this.sim, this.heads, now, view);
 
     // ---- ícones sobre as cabeças (por cima da escuridão)

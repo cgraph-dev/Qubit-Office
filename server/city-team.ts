@@ -1,3 +1,4 @@
+import {department} from '../shared/city-dispatch';
 import {courseFor} from './city-training';
 import {routineWindow,validWindow} from '../shared/routine-window';
 import {createHash,randomUUID} from 'node:crypto';
@@ -70,19 +71,66 @@ export class CityTeam {
     const existing=t.members.find(m=>m.office===office&&m.skills.includes(skill)&&!exclude.includes(m.id));
     return existing??staffOffice(available.filter(m=>!exclude.includes(m.id)),office,skill,role)??(distinct?undefined:staffOffice(available,office,skill,role));
   }
+  // Journal each speaker before inference and keep their receipt on completion.
+  // A resumed project reuses completed turns instead of generating new opinions.
+  private async speak(job:TeamJob,key:string,role:string,office:string,skill:string,request:string){
+    const previous=job.goal?.dispatch?.find(turn=>turn.key===key);
+    if(previous?.receipt)return previous.answer!;
+    const saved=await this.edit(state=>{
+      const current=state.jobs.find(j=>j.id===job.id);
+      if(!current?.goal?.dispatch||current.goal.stop||current.state!=='working')return false;
+      if(current.goal.dispatch.some(turn=>turn.key===key))return true;
+      const lead=key==='ceo'?current.members[0]:this.recruit(state,office,skill,current.members.map(m=>m.id),true);
+      if(!lead)throw Error('No available specialist');
+      const member={...lead,role};
+      if(key!=='ceo')current.members.push(member);
+      state.members=[member,...state.members.filter(m=>m.id!==member.id)];
+      current.goal.dispatch.push({key,member:member.id,role,office,skill});
+      return true;
+    });
+    if(!saved||await this.workspaceStopped())throw Error('Paused');
+    const current=saved.jobs.find(j=>j.id===job.id)!;
+    const turn=current.goal!.dispatch!.find(t=>t.key===key)!;
+    const person=current.members.find(m=>m.id===turn.member)!;
+    const reference=await instructions({...person,skills:[skill]},2400);
+    const result=await cityWorker(['You are the '+role+'. Provide a short internal handoff, maximum three sentences. No external actions.',
+      reference,'Original request',job.brief,request].join('\n'));
+    const recorded=await this.edit(state=>{
+      const j=state.jobs.find(item=>item.id===job.id);
+      const slot=j?.goal?.dispatch?.find(t=>t.key===key);
+      if(!slot||slot.receipt||j?.state!=='working'||j.goal?.stop)return false;
+      Object.assign(slot,{answer:result.answer,receipt:result.receipt,usage:result.usage});
+      return true;
+    });
+    if(!recorded)throw Error('Paused');
+    return result.answer;
+  }
   private async runGoal(job:TeamJob){
     if(await this.workspaceStopped())throw Error('Workspace paused');
-    const plan=job.goal?.steps.length?job.goal:await planGoal(job.brief);
-    const office=job.channel.slice(5);
+    const executive=!!job.goal?.dispatch;
     const prior:string[]=[];
+    if(executive){
+      const intent=await this.speak(job,'ceo','CEO','island','omc/strategy','State the outcome, constraints and decision needed from council.');
+      const ops=await this.speak(job,'operations','Operations council','island','omc/operations','Identify dependencies and recommend a plan. CEO request: '+intent);
+      const risk=await this.speak(job,'risk','Review council','island','omc/reviews','Independently challenge assumptions and propose acceptance checks. CEO request: '+intent);
+      prior.push(intent,ops,risk);
+    }
+    if(await this.workspaceStopped())throw Error('Paused');
+    const plan=job.goal?.steps.length?job.goal:await planGoal([job.brief,...prior.map(s=>s.slice(0,1000))].join('\n'));
     for(const [index,step] of plan.steps.entries()){
+      const office=executive?department(step.skill,step.task):job.channel.slice(5);
       const previous=job.outputs[index];
       if(previous?.check?.passed){prior.push(step.task+'\n'+previous.answer);continue;}
+      if(executive){
+        const assignment=await this.speak(job,'lead-'+index,office+' department lead',office,'omc/task_routing',
+          'Assign this step to a specialist. Specify the deliverable and one check.\n'+step.task+'\nCouncil and earlier work\n'+prior.join('\n').slice(-2600));
+        prior.push(assignment);
+      }
       const saved=await this.edit(state=>{
         const current=state.jobs.find(j=>j.id===job.id);
         if(!current?.goal||current.state!=='working'||current.goal.stop)return false;
-        if(!index)current.goal=plan;
-        const person=this.recruit(state,office,step.skill,current.goal.steps.slice(0,index).flatMap(s=>s.member?[s.member]:[]),!!job.lessonOf);
+        if(!index)current.goal={...plan,dispatch:current.goal.dispatch};
+        const person=this.recruit(state,office,step.skill,executive?current.members.map(m=>m.id):current.goal.steps.slice(0,index).flatMap(s=>s.member?[s.member]:[]),!!job.lessonOf||executive);
         if(!person)throw Error('No available specialist');
         current.goal.steps[index].member=person.id;
         if(!current.members.some(m=>m.id===person.id))current.members.push(person);
@@ -198,11 +246,12 @@ export class CityTeam {
       if(a.kind==='goal'){
         if(reader!=='owner'||a.approved!==true||!text(a.office,48)||!/^[a-z0-9_-]+$/.test(a.office)||
           !text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working'))return false;
-        const lead=this.recruit(t,a.office,'omc/task_routing');
+        if(a.executive!==undefined&&(a.executive!==true||a.office!=='island'))return false;
+        const lead=this.recruit(t,a.office,a.executive?'omc/strategy':'omc/task_routing');
         if(!lead)return false;
         t.members=[lead,...t.members.filter(m=>m.id!==lead.id)];
         t.jobs.unshift({id,source,at:Date.now(),state:'working',members:[lead],channel:'room/'+a.office,
-          brief:a.brief,goal:{steps:[]},outputs:[]});
+          brief:a.brief,goal:{steps:[],dispatch:a.executive?[]:undefined},outputs:[]});
         return true;
       }
       if(a.kind==='routine'){

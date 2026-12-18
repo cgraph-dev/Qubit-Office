@@ -10,7 +10,9 @@ export function projectJobs(snapshot:OfficeSnapshot,place:string,jobs:TeamJob[])
     if(job.channel!=='room/'+place||!['working','ready','returned'].includes(job.state))continue;
     const participants=job.members.filter(m=>people.has(m.id)&&!occupied.has(m.id)&&
       (m.id.startsWith('resident/')||m.id.startsWith('venue-host/')));
-    const current=job.goal?.steps[job.outputs.length]?.member??job.members[job.outputs.length]?.id??job.members[0]?.id;
+    const turn=job.goal?.dispatch?.find(t=>!t.receipt);
+    const step=job.goal?.steps[job.outputs.length];
+    const current=turn?.member??step?.member??(job.goal?.dispatch?undefined:job.members[job.outputs.length]?.id??job.members[0]?.id);
     for(const [index,m] of participants.entries()){
       const a=people.get(m.id)!;
       const slot=Math.floor(index/3);
@@ -20,14 +22,14 @@ export function projectJobs(snapshot:OfficeSnapshot,place:string,jobs:TeamJob[])
       if(index%3===0){
         let seed=0;
         for(const letter of id)seed=(Math.imul(seed,31)+letter.charCodeAt(0))>>>0;
-        const name=(job.goal?'Project':job.members.length>1?'Council':'Work')+' · '+job.id.slice(0,6)+(slot?' / '+(slot+1):'');
+        const name=job.goal?.dispatch?(m.role+' · '+job.id.slice(0,4)):(job.goal?'Project':job.members.length>1?'Council':'Work')+' · '+job.id.slice(0,6)+(slot?' / '+(slot+1):'');
         snapshot.rooms.push({id,name,path:name,seed,slot:snapshot.rooms.length,createdAt:job.at});
       }
       occupied.add(m.id);
       // Replace the local projection, never the source agent or the production session.
       people.set(m.id,{...a,roomId:id,status:working?'working':'idle',
         activity:{id:job.id+'/'+job.state+'/'+job.outputs.length,at:job.at,kind:working?'think':'respond',
-          icon:working?'⚙':'✉',text:text+' · '+m.role.slice(0,32)}});
+          icon:working?'⚙':'✉',text:text+' · '+(working?turn?.role??step?.task??job.brief??m.role:m.role).slice(0,48)}});
     }
   }
   snapshot.agents=[...people.values()];
