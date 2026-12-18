@@ -93,3 +93,12 @@ describe('A* 4 direções', () => {
     expect(g.nearestWalkable(1, 1)).toEqual({ x: 1, y: 1 });
   });
 });
+
+it('rejects fractional starts without poisoning the next commute',()=>{
+  const finder=new PathFinder(gridFrom(['....','....']));
+  const path=[1,1];
+  expect(finder.find(0.5,0,3,1,path)).toBe(false);
+  expect(path).toEqual([]);
+  expect(finder.find(0,0,3,1,path)).toBe(true);
+  expect(path.slice(-2)).toEqual([3,1]);
+});

@@ -950,7 +950,7 @@ export function cityMap(
   const commuting=new Map<string,string>();
   let receivedStaff=false;
   const onStaff=(event:Event)=>{
-    const hires=(event as CustomEvent<{name:string;office:string}[]>).detail;
+    const {hires,loaded}=(event as CustomEvent<{hires:{name:string;office:string}[];loaded:boolean}>).detail;
     const assignments=new Map(hires.map(m=>[m.name,m.office]));
     for(const l of locals){
       const office=assignments.get(l.name);
@@ -967,7 +967,7 @@ export function cityMap(
       l.person.outside=l.person.inside='';
       commuting.set(l.name,buttons.find(b=>b.dataset.place===office)?.textContent?.trim()||office);
     }
-    receivedStaff=true;
+    receivedStaff=loaded;
     localStaff=assignments;
     syncResidents();
   };
@@ -1020,10 +1020,13 @@ export function cityMap(
   function walkTo(p: ReturnType<typeof walker>, x: number, y: number, radius: number) {
     const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), radius);
     if (!stop) return;
-    const a = p.route[0] ?? p.x, b = p.route[1] ?? p.y;
-    const path = connectedWalk(directions, a, b, stop.x * 8, stop.y * 8);
-    if (!path) return;
-    return p.route.length ? [a, b, ...path] : path;
+    const a=p.route[0]??p.x,b=p.route[1]??p.y;
+    const start=network.nearestWalkable(Math.round(a/8),Math.round(b/8),3);
+    if(!start)return;
+    const sx=start.x*8,sy=start.y*8;
+    const path=connectedWalk(directions,sx,sy,stop.x*8,stop.y*8);
+    if(!path)return;
+    return p.x!==sx||p.y!==sy?[sx,sy,...path]:path;
   }
   // The visitor uses the empty ID in the depth pass. Keep them out of the
   // live roster but include them in all seat counts and boarding queues.

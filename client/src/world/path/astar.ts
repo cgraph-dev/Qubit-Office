@@ -49,6 +49,9 @@ export class PathFinder {
   find(sx: number, sy: number, gx: number, gy: number, out: number[]): boolean {
     out.length = 0;
     const grid = this.grid;
+    // Typed-array predecessor links require integer grid indices. Fractional
+    // positions can truncate in the heap and make the start unreachable.
+    if(!Number.isInteger(sx)||!Number.isInteger(sy)||!Number.isInteger(gx)||!Number.isInteger(gy))return false;
     if (!grid.inside(sx, sy) || !grid.walkable(gx, gy)) return false;
     if (sx === gx && sy === gy) return true;
     const w = grid.w;
@@ -72,8 +75,7 @@ export class PathFinder {
     while (this.heapSize > 0) {
       const cur = this.pop();
       if (cur === goal) {
-        this.reconstruct(goal, start, w, out);
-        return true;
+        return this.reconstruct(goal, start, w, out);
       }
       if (this.closed[cur] === gen) continue;
       this.closed[cur] = gen;
@@ -106,9 +108,11 @@ export class PathFinder {
     return false;
   }
 
-  private reconstruct(goal: number, start: number, w: number, out: number[]): void {
+  private reconstruct(goal: number, start: number, w: number, out: number[]): boolean {
     let n = 0;
-    for (let i = goal; i !== start && i >= 0; i = this.from[i]) n++;
+    for(let i=goal;i!==start;i=this.from[i]){
+      if(this.stamp[i]!==this.gen||++n>this.from.length)return false;
+    }
     out.length = n * 2;
     let k = n - 1;
     for (let i = goal; i !== start && i >= 0; i = this.from[i]) {
@@ -117,6 +121,7 @@ export class PathFinder {
       out[k * 2 + 1] = (i - x) / w;
       k--;
     }
+    return true;
   }
 
   private push(i: number): void {

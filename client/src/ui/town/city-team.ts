@@ -130,7 +130,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     }
     const hires=team.members.filter(m=>m.office);
     city.dispatchEvent(new CustomEvent('team-placements',{detail:current().filter(a=>assigned.get(actorKey(a))?.office).map(a=>a.id)}));
-    city.dispatchEvent(new CustomEvent('team-changed',{detail:hires.filter(m=>m.id.startsWith('resident/')).map(m=>({name:m.id.slice(9),office:m.office}))}));
+    city.dispatchEvent(new CustomEvent('team-changed',{detail:{loaded:team.guest!==undefined,hires:hires.filter(m=>m.id.startsWith('resident/')).map(m=>({name:m.id.slice(9),office:m.office}))}}));
     city.dispatchEvent(new CustomEvent('team-hosts',{detail:{hires:hires.map(m=>m.id),jobs:team.jobs.filter(j=>!['accepted','failed'].includes(j.state)&&!team.jobs.some(child=>child.parent===j.id&&child.state!=='failed')).flatMap(j=>localAssignment(j,place)??[])}}));
   }
   function directory(){
