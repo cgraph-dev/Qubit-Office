@@ -37,6 +37,7 @@ const { outputFiles } = await build({
       }, city, {
         async request(path, init) {
           if (!path) return empty ? [] : companies;
+          if (path.endsWith('/project')) return {folders:{},hits:[]};
           if (path.endsWith('/work')) {
             const company = companies.find(c => '/' + c.id + '/work' === path);
             let work = history.get(path) || emptyWork();
@@ -98,6 +99,11 @@ try {
   const lead = page.locator('[data-island-seat="lead"]');
   assert.equal(await assistant.getAttribute('data-agent-id'),'qubit:test:1');
   assert.equal(await lead.getAttribute('data-agent-id'),'qubit:test:0');
+  await page.locator('[data-island-door]').press('Enter');
+  const terrace=page.locator('.island-terrace');
+  await terrace.getByText('Meeting room').waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await terrace.isHidden());
   await assistant.click();
   assert.equal(await page.evaluate(() => window.selected),'qubit:test:1');
   await lead.press('Enter');
@@ -143,6 +149,16 @@ try {
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});
   await page.evaluate(() => window.launch(false,false));
+  await dialog.getByText('Local exercises',{exact:true}).click();
+  const pilot=dialog.locator('details').filter({hasText:'FAQ · 017'}).last();
+  await pilot.getByText('Review FAQ',{exact:true}).click();
+  assert.match(await pilot.locator('[role=status]').innerText(),/×/);
+  await pilot.getByText('Prepare correction',{exact:true}).click();
+  await pilot.getByText('Review FAQ',{exact:true}).click();
+  assert.match(await pilot.locator('[role=status]').innerText(),/✓/);
+  await pilot.getByText('Compare risk',{exact:true}).click();
+  assert.match(await pilot.locator('pre').last().innerText(),/Maximum drawdown/);
+  await dialog.getByText('Local exercises',{exact:true}).click();
   await buttons('Use example').click();
   const tabs = dialog.locator('.island-tabs button');
   const review = buttons('Review message');

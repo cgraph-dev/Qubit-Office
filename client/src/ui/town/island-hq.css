@@ -161,3 +161,33 @@
   }
   .island-history { position: sticky; top: 0; max-height: 78dvh; overflow-y: auto; }
 }
+.island-tools > details[open] > * + *, .island-editor details[open] > label { margin-top: 9px; }
+.island-tools input, .island-tools select, .island-inbox input { box-sizing: border-box; max-width: 100%; }
+.island-inbox input[type=checkbox] { width: auto; margin-right: 8px; }
+.island-inbox [data-state=failed] { border-color: #fa7580; }
+.island-room [data-signal] b {
+  position: absolute; top: -12px; right: -8px; padding: 2px 6px; border-radius: 9px;
+  background: #ffda84; color: #281d38; font: bold 13px system-ui; box-shadow: 0 2px #402044;
+}
+.town .island-room button.island-door {
+  background: #804353; color: #ffe193; border: 2px solid #ffc783; border-radius: 16px 16px 2px 2px;
+  font-size: 19px; box-shadow: inset 0 0 0 3px #442742;
+}
+.island-terrace:not([hidden]) { position:absolute; inset-inline:0; z-index:4; background:#152538; overflow:hidden; }
+.island-terrace canvas { display:block; width:100%; height:100%; object-fit:fill; }
+.town .island-terrace button {
+  position:absolute; translate:-50% -50%; border:2px solid #ffdc91; color:#fff1d2;
+  background:#38203d; padding:8px; border-radius:6px; max-width:60%; font-weight:bold;
+}
+.island-terrace button:focus-visible { outline:3px solid #77fff5; }
+@media (prefers-reduced-motion:no-preference) {
+  .island-transit::after { content:'✉'; display:inline-block; animation: island-mail 1.2s ease-in-out infinite; }
+  @keyframes island-mail { from { transform:translateX(4px); } to { transform:translateX(48px); } }
+}
+.island-terrace:not([hidden]) { display:grid; place-items:center; container-type:size; }
+.island-terrace-stage { position:relative; width:min(100cqw,177.7778cqh); aspect-ratio:16/9; }
+.island-hq .island-actions input[type=checkbox] { width:auto; }
+.island-hq .island-actions label:has(input[type=checkbox]) { display:flex; gap:5px; width:auto; }
+.island-hq .island-tools > details[open] { display:grid; min-width:0; gap:4px; }
+.island-tools > details > strong { display:block; }
+.island-tools pre { overflow-wrap:anywhere; }

@@ -409,7 +409,10 @@ function openHarbor(ctx: UiContext) {
   notice.onkeydown = (e) => e.stopPropagation();
   ctx.root.append(notice);
   let focus: HTMLButtonElement | undefined;
-  const back = button(header, '← ' + tr('Voltar à cidade'), overview);
+  const back = button(header, '← ' + tr('Voltar à cidade'), () => {
+    const exit = dialog.querySelector<HTMLButtonElement>('.island-terrace:not([hidden]) button:last-child');
+    if (exit) exit.click(); else overview();
+  });
   back.dataset.cityBack = '';
   back.setAttribute('aria-keyshortcuts', 'Escape');
   heading.setAttribute('aria-live', 'polite');
@@ -556,7 +559,7 @@ function openHarbor(ctx: UiContext) {
     if (guest?.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
     inspectAgent(id);
   });
-  function openHQ(section: 'assistant' | 'departments') {
+  function openHQ(section: 'assistant' | 'departments' | 'meeting') {
     islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!])),
       section, (token, leads) => { if (venue === 'island') work.preferAssistant(token, leads); });
   }
@@ -577,6 +580,7 @@ function openHarbor(ctx: UiContext) {
   dialog.addEventListener('island-object', e => {
     if (venue !== 'island' || !dialog.classList.contains('native-view')) return;
     switch ((e as CustomEvent<string>).detail) {
+      case 'meeting': openHQ('meeting'); break;
       case 'ledger': openHQ('assistant'); break;
       case 'board': openHQ('departments'); break;
       case 'guide': guide.showPopover(); guide.querySelector('button')?.focus(); break;

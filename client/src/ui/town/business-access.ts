@@ -148,7 +148,7 @@ export function businessConnection(access?: Access) {
         headers: merged,
         cache: 'no-store',
         redirect: 'error',
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(path.endsWith('/voice') ? 25000 : 8000),
       });
       if (!response.ok) throw Error(String(response.status));
       return response.json();

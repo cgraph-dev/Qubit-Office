@@ -1,3 +1,6 @@
+import { terrace } from './island-terrace';
+import { signal } from './signals';
+import { signalLabel } from './mission';
 import { tr } from '../../../../shared/i18n';
 import { appearanceFromSeed, characterSprite } from '../../art';
 import type { VisitWorld } from '../../world';
@@ -27,6 +30,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     layer.append(b);
     return b;
   });
+  const extension=terrace(layer,()=>canvas.dispatchEvent(new CustomEvent('island-object',{detail:'meeting',bubbles:true})));
   let preferred = '';
   let leads: string[] = [];
   let signature = '';
@@ -48,7 +52,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     };
     others.sort((a,b) => order(a) - order(b));
     const seats = workers.slice(0, 1).concat(others.slice(0, 2));
-    const key = JSON.stringify(seats.map(a => [session(a), a.name, a.role, a.seed, a.parts, a.look]));
+    const key = JSON.stringify(seats.map(a => [session(a), a.name, a.role, a.seed, a.parts, a.look, signal(a)]));
     if (signature === key) return;
     signature = key;
     const focused = people.find(b => b === document.activeElement)?.dataset.agentId;
@@ -56,7 +60,9 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     people = seats.map((a, i) => {
       const token = session(a);
       const label = i ? a.role : tr('Assistente');
-      const title = [label, a.name, a.account].filter(Boolean).join(' · ');
+      const state=signal(a);
+      const mark={decision:'!',blocked:'×',waiting:'?',working:'▶',idle:'•'}[state];
+      const title = [label, a.name, a.account,signalLabel(state)].filter(Boolean).join(' · ');
       const b = h('button', { type: 'button', title, attrs: {
         'aria-label': title, 'data-island-seat': i ? 'lead' : 'assistant', 'data-agent-id': a.id,
       } });
@@ -65,7 +71,9 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
         pose: i ? 'read' : 'raise_hand', dir: 'down', held: i ? 'papers' : 'none', frame: 0,
       });
       const image = h('img', { attrs: { alt: '', src: sprite.canvas.toDataURL(), draggable: 'false' } });
-      b.append(image, h('span', { text: a.name }));
+      b.dataset.signal=state;
+      b.append(image, h('span', { text: mark+' '+a.name }));
+      if (['decision','blocked','waiting'].includes(state)) b.append(h('b',{text:mark,attrs:{'aria-hidden':true}}));
       bindAgentButton(b, () => token, expected => {
         const live = islandWorkers(ctx).find(worker => session(worker) === expected);
         if (live && layer.isConnected) ctx.select({ type: 'agent', id: live.id }, { focus: true });
@@ -96,6 +104,9 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
     position(props[0], home, .19, .45);
     position(props[1], home, .81, .45);
     position(props[2], wing, .5, .28);
+    position(extension.door,home,.5,.18);
+    extension.floor.style.top=top+'px';
+    extension.floor.style.height=height+'px';
     people.forEach((b, i) => position(b, i ? wing : home, [.5,.23,.77][i], .74));
   }
   refresh();
@@ -103,6 +114,6 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
   return {
     refresh, paint,
     prefer(token: string, assigned: string[]) { preferred = token; leads = assigned; refresh(); },
-    destroy() { layer.remove(); },
+    destroy() { extension.floor.remove(); layer.remove(); },
   };
 }
