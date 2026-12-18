@@ -1,3 +1,4 @@
+import {compatibility} from './city-review';
 import {h} from '../dom';
 import {readEvidence} from '../../../../shared/island-evidence';
 import {readTeamSnapshot} from '../../../../shared/island-import';
@@ -40,7 +41,7 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
         const reference=['Source: city://job/'+job.id+'/'+file.name,'SHA-256: '+file.sha256,'Receipt: '+out.receipt].join('\n');
         details.append(button('Save Markdown note',()=>{
           const a=document.createElement('a');
-          const note=['# '+file.name,reference,'## Review',job.review,'## Accepted work',...file.text.split('\n').map(s=>'> '+s)].join('\n\n');
+          const note=['---\nsource: '+JSON.stringify('city://job/'+job.id)+'\nsha256: '+file.sha256+'\n---','# '+file.name,reference,'## Review',job.review,'## Accepted work',...file.text.split('\n').map(s=>'> '+s)].join('\n\n');
           a.href=URL.createObjectURL(new Blob([note],{type:'text/markdown'}));
           a.download=file.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
         }));
@@ -76,5 +77,5 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
     }catch{result.textContent='Unsupported evidence or file exceeds 256 KiB.';}
   };
   return h('section',{class:'crew-library'},totals,search,filter,
-    h('details',{},h('summary',{text:'Preview local evidence'}),line('Clipy .arec, AGENTS.md, team snapshots or usage reports. Stays in this panel.'),file,result),list);
+    h('details',{},h('summary',{text:'Preview local evidence'}),line('Clipy .arec, AGENTS.md, team snapshots or usage reports. Stays in this panel.'),file,result),compatibility(),list);
 }

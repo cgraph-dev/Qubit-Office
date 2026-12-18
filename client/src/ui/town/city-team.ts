@@ -1,3 +1,4 @@
+import {reviewEvidence} from './city-review';
 import {library} from './city-library';
 import {casePanel} from './case-panel';
 import {briefing} from '../../world/layout/briefings';
@@ -51,7 +52,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const places=new Map(destinations.map(o=>[o.value,o.text]));
   let team:Team={jobs:[],members:[],version:0};
   let council=false;
-  let place='',person='',tab='buildings',group=false,prior='',busy=false,loading=false;
+  let threadSite='',place='',person='',tab='buildings',group=false,prior='',busy=false,loading=false;
   const assigned=new Map<string,Member>();
   const root=ctx.root;
   const aside=h('aside',{class:'ui-panel city-team',attrs:{'aria-label':tr('Caixa de entrada')}});
@@ -102,7 +103,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     version++;sharedKey=key+(mode?'.demo':'')+'.joined';
     workspaceId=localStorage.getItem(sharedKey)??workspace();
     team={jobs:[],members:[],version:-1,guest:!!localStorage.getItem(sharedKey)};
-    tab='buildings';person='';prior='';filterValue=directoryKey=drawerKey='';
+    tab='buildings';threadSite='';person='';prior='';filterValue=directoryKey=drawerKey='';
     group=busy=loading=false;terminal=undefined;
     thread.replaceChildren();body.replaceChildren();native.replaceChildren();queue.bind(null);
     assigned.clear();drafts.clear();pendingDraft.clear();portraits.clear();signature='';
@@ -134,14 +135,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     return rows;
   }
   const picked=()=>directory().get(person);
-  const channel=()=>group?'room/'+(place||'city'):'dm/'+person;
+  const channel=()=>group?'room/'+(threadSite||place||'city'):'dm/'+person;
   function toggle(open:boolean){
     root.classList.toggle('city-team-open',open);
     aside.hidden=!open;launch.hidden=open;
     if(open) render();else {if(tab==='case')sheet.hidden=true;queue.bind(null);}
   }
-  function select(id:string,shared=false){
-    person=id;group=shared;tab='inbox';prior='';
+  function select(id:string,shared=false,site='',parent=''){
+    threadSite=site;
+    person=id;group=shared;tab='inbox';prior=parent;
     toggle(true);
     if(ctx.isNarrow())ctx.togglePanel('sidebar',false);
   }
@@ -467,16 +469,22 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(['ready','accepted','returned'].includes(job.state))el.append(btn(job.board?tr('Sincronizar revisão'):tr('Compartilhar tarefa com Paperclip'),()=>void request({kind:'sync',id:job.id})));
     if(job.review)el.append(h('p',{text:job.review}));
     if(job.state==='ready'){
-      const review=h('input',{attrs:{placeholder:tr('Evidência da revisão'),maxlength:2000}});
+      const review=h('textarea',{attrs:{placeholder:tr('Evidência da revisão'),rows:3,maxlength:2000}});
       const decide=(accepted:boolean)=>{
         if(!review.value.trim())return review.focus();
         void request({kind:'review',id:job.id,review:review.value,accepted});
       };
-      el.append(review,btn(tr('Aprovar etapa'),()=>decide(true)),btn(tr('Pedir nova tentativa'),()=>decide(false)));
+      el.append(review,reviewEvidence(review),btn(tr('Aprovar etapa'),()=>decide(true)),btn(tr('Pedir nova tentativa'),()=>decide(false)));
     }
     if(job.state==='returned'||job.state==='accepted')el.append(btn(tr('Preparar próxima etapa'),()=>{
-      person=job.members[0].id;prior=job.id;
-      drafts.set(channel(),job.review??'');render();
+      const feedback=job.review??job.outputs.find(o=>o.check&&!o.check.passed)?.check?.reason??'';
+      if(!drafts.get(job.channel))drafts.set(job.channel,feedback);
+      const shared=job.channel.startsWith('room/');
+      select(job.members[0].id,shared,shared?job.channel.slice(5):'',job.id);
+      const editor=body.querySelector<HTMLTextAreaElement>('[data-city-draft]');
+      const detail=editor?.closest('details');
+      if(detail)detail.open=true;
+      editor?.focus();
     }));
     return el;
   }
@@ -490,9 +498,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(!m)return;
     const choose=h('select',{attrs:{'aria-label':tr('Agente')}});
     for(const item of people.values())choose.add(new Option(item.name+' · '+item.role,item.id));
-    choose.value=person;choose.onchange=()=>select(choose.value,group);
-    const room=places.get(place)??tr('Cidade Qubit');
-    const controls=h('div',{class:'crew-tabs'},btn(tr('Conversa privada'),()=>select(person)),btn('# '+room,()=>select(person,true)));
+    choose.value=person;choose.onchange=()=>select(choose.value,group,threadSite);
+    const room=places.get(threadSite||place)??tr('Cidade Qubit');
+    const controls=h('div',{class:'crew-tabs'},btn(tr('Conversa privada'),()=>select(person)),btn('# '+room,()=>select(person,true,threadSite)));
     controls.children[group?1:0].setAttribute('aria-pressed','true');
     if(!group){
       const worker=current().find(a=>actorKey(a)===person);
@@ -566,6 +574,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       body.append(h('details',{},h('summary',{text:tr('Convidar até 3 pessoas')}),add));
     }
     const target=channel();
+    if(prior){
+      const source=team.jobs.find(j=>j.id===prior&&j.channel===target);
+      if(source)body.append(h('small',{text:'Follow-up · '+source.brief.slice(0,100)}));
+      else prior='';
+    }
     const message=h('textarea',{attrs:{rows:3,maxlength:6000,placeholder:tr('Mensagem')}});
     message.dataset.cityDraft=group?'# '+room:m.name+' · '+m.role;
     message.value=drafts.get(target)??'';
@@ -715,8 +728,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(tab==='tasks')for(const job of team.jobs){
       const id=job.channel.slice(5);
       body.append(btn((job.channel.startsWith('dm/')?'':('# '+(places.get(id)??tr('Cidade Qubit'))+' · '))+job.members.map(m=>m.name).join(', '),()=>{
-        if(job.channel.startsWith('room/') && id!==(place||'city')) {navigate(id); }
-        select(job.members[0].id,job.channel.startsWith('room/'));
+        const shared=job.channel.startsWith('room/');
+        select(job.members[0].id,shared,shared?id:'');
       }),jobCard(job));
     }
   }
@@ -725,7 +738,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   root.append(aside,launch);
   function openMember(e:Event){select((e as CustomEvent<string>).detail);}
   city.addEventListener('team-member',openMember);
-  city.addEventListener('team-inbox',()=>{group=true;tab='inbox';toggle(true);});
+  city.addEventListener('team-inbox',()=>{threadSite='';prior='';group=true;tab='inbox';toggle(true);});
   let poll=0;
   const timer=setInterval(()=>{
     if(!city.open)return;
@@ -760,7 +773,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     },
     shared(){select(scene().map(a=>actorKey(a))[0]??person,true);},
     room(id:string,visible:boolean){
-      if(id!==place){prior='';query='';}
+      if(id!==place){threadSite='';prior='';query='';}
       place=id;syncTeam();
       left.hidden=!id||!visible;signature='';
       if(visible)refreshLeft();

@@ -15,7 +15,8 @@ try{
     await route.fulfill({json:{version:10,members:[],jobs:[{
       state:'accepted',channel:'dm/'+id,at:1,id:'lesson',members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}],
       brief:'Training',outputs:[{member:id,answer:text,model:'fixture',receipt:'receipt-42',file:{text,name:'lesson.md',sha256:createHash('sha256').update(text).digest('hex')}}]
-    }]}});
+    },{state:'ready',id:'review',at:2,channel:'room/bank',brief:'Bank memo',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]},
+    {state:'returned',id:'revise',at:3,channel:'room/bank',brief:'Training memo',review:'Add citations',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]}]}});
   });
   await p.goto('http://127.0.0.1:4748/?city=1&lang=en');
   const panel=p.locator('.crew-sheet');
@@ -35,12 +36,33 @@ try{
   assert.match(await draft.inputValue(),/University training/);
   await click('Follow');
   await p.locator('[data-panel=library]').first().click();
+  await panel.getByText('Obsidian compatibility').click();
+  await panel.getByLabel('Obsidian app version').fill('1.8.1');
+  const json=(name,data)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  const manifest=json('manifest.json',{id:'demo',minAppVersion:'1.9.0'});
+  const registry=json('community-plugins.json',[{id:'demo'}]);
+  for(const removed of [[],['demo']]){
+    await panel.getByLabel('Registry files').setInputFiles([manifest,registry,json('community-plugins-removed.json',removed)]);
+    await click('Check local metadata');
+    await panel.getByText(removed.length?/Removed from the supplied/:/Incompatible/).waitFor();
+  }
   await panel.getByLabel('Search library').fill('receipt-42');
   await panel.getByText('lesson.md',{exact:true}).click();
   await panel.getByText('File matches recorded hash').waitFor();
   assert.equal(await panel.getByLabel('Draft for').locator('option').count(),1);
   await click('Draft training exercise');
   assert.match(await draft.inputValue(),/University training[\s\S]*city:\/\/job\/lesson/);
+  await p.locator('.crew-tabs [data-panel=tasks]').first().click();
+  await panel.getByText('Attach QA evidence').click();
+  const raw=['<!-- arec','spec_version: 1.4','profile: recording','-->','','# Confidential','## Metadata','- Status: Partial','- Duration: 90000 ms','- Video: file:///private/video.mp4','## Key moments','','```json','[{"t_ms":2000,"source":"click"}]','```','## Interactions','private'].join('\n');
+  await panel.getByLabel('Choose review evidence').setInputFiles({name:'test.arec',mimeType:'text/plain',buffer:Buffer.from(raw)});
+  await click('Add summary to review');
+  const evidence=await panel.getByPlaceholder('Review evidence').inputValue();
+  assert.match(evidence,/Clipy/);assert.doesNotMatch(evidence,/private/);
+  await panel.getByRole('article').filter({hasText:'Training memo'}).getByText('Prepare next step').click();
+  await panel.getByText('Follow-up · Training memo').waitFor();
+  assert.equal(await draft.inputValue(),'Add citations');
+  assert.equal(await p.locator('canvas.town-native').getAttribute('data-venue'),'prison');
   assert.equal(posts,0);
   assert.deepEqual(errors,[]);
   console.log('Room presence, exercise branches, resume, follow and verified private source reuse passed.');
