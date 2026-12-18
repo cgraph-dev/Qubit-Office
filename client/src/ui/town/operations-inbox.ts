@@ -1,3 +1,4 @@
+import {comparePaper} from '../../../../shared/city-paper';
 import {workspacePanel,startPanel} from './city-start';
 import {h} from '../dom';
 import type {Team} from '../../../../shared/city-team';
@@ -20,6 +21,14 @@ const when=(ts:number)=>new Date(ts*1000).toLocaleString();
 const metrics=(e:Evidence)=>line(Object.entries(e.metrics).map(([k,v])=>v+' '+k).join(' · '));
 const cents=(v:number)=>'$'+(v/100).toFixed(2);
 function evidence(e:Evidence){
+  const study=e.kind==='paper'?comparePaper(e.rows,e.metrics['paper P&L cents']):undefined;
+  const compare=e.kind!=='paper'?[]:study?[section('Compare simulated exits',
+    line('EUR 100 bought on '+study.entry+'. Both cases use one tick of slippage and a 1¢ fee per fill.'),
+    line('40-tick stop · exit '+study.exit+' · '+study.stopped+'¢'),
+    line('Hold to end · exit '+study.end+' · '+study.held+'¢'),
+    line('Stop minus hold · '+study.difference+'¢. Cash baseline · 0¢.'),
+    line('Historical reference marks only. The stop executes on the next available mark.'))]:
+    [line('Scenario comparison unavailable. Check replay inputs and reported costs.')];
   const cards=e.rows.map(r=>{
     if(e.kind==='paper')return h('article',{},heading(r.day+' · '+r.decision),
       line('Mark '+r.mark+' · fill '+r.fill+' · fee '+r.fee+'¢ · stop '+r.stop),line(String(r.draft)));
@@ -30,7 +39,7 @@ function evidence(e:Evidence){
        line('Supplier · '+(r.supplier??'Unavailable')),line('Listed · '+r.listing)];
     return h('article',{},heading(title),...desc,heading(support?'Response draft':'Listing draft'),line(String(r.draft)));
   });
-  return h('div',{class:'mansion-flow'},heading(e.imported?'Workspace import':e.kind==='paper'?'Paper simulation':'Demo fixture'),metrics(e),line(e.boundary),...cards,
+  return h('div',{class:'mansion-flow'},heading(e.imported?'Workspace import':e.kind==='paper'?'Paper simulation':'Demo fixture'),metrics(e),line(e.boundary),...compare,...cards,
     heading('Local checks'),...e.tests.map(line),heading('Unresolved'),...e.unresolved.map(line),
     section('Sources',...e.sources.map(line),line(e.fingerprint)));
 }
