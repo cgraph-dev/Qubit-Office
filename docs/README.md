@@ -1,6 +1,6 @@
 # Qubit City field guide
 
-[Current implementation handbook](city/QUBIT_CITY_ULTIMATE_IMPLEMENTATION_PLAN.md) · [Evidence and migration status](city/HANDBOOK-STATUS.md)
+[Current implementation handbook](city/QUBIT_CITY_ULTIMATE_IMPLEMENTATION_PLAN.md) · [Evidence and migration status](city/HANDBOOK-STATUS.md) · [Remaining-work checklist](city/CITY-REMAINING-WORK.md)
 
 [Home](../README.md) · [Connect Qubit](../QUBIT-INTEGRATION.md) · [Operations manual](manual/en.md) · [Design reviews](city/GDD.md#milestones) · [Island HQ checklist](city/ISLAND-HQ-PLAN.md)
 
