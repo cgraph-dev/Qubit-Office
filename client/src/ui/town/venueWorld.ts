@@ -1,11 +1,10 @@
-import {hostRole} from '../../world/layout/briefings';
+import {venueStaff} from './venue-staff';
 import {names as roomNames} from '../../world/layout/departments';
 import { terrace } from './island-terrace';
 import { h } from '../dom';
 import { ICONS } from '../icons';
 import { tr } from '../../../../shared/i18n';
 import { islandRoom } from './island-room';
-import {localProfile} from './localVisits';
 import {districtColors,exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
 import { hasWorkrooms } from './venueLife';
@@ -65,20 +64,7 @@ export function venueWorld(
     const source = new OfficeStore();
     // This roster stays in the private room simulation. No desks, sessions,
     // permission requests or task assignments are created in the live store.
-    const hostIndex=Object.keys(exhibits).indexOf(place);
-    const names = ['Mika','Sol','Nora','Rin','Luna','Mae','Lea','Yara','Noa','Aya','Ari','Tess','Zoe','Liv','Eva','Eli','Ivy'];
-    hosts = hostIndex < 0 || place === 'island' ? [] : [0,1,2].map(i => {
-      const name = names[(hostIndex*3+i*5)%names.length];
-      const actor=localProfile(name,400+hostIndex*4+i);
-      actor.id='venue-host/'+place+'/'+i;
-      actor.roomId='venue/'+place;
-      actor.role=hostRole(place,i);
-      if(place==='cabaret'||place==='redstreet'){
-        actor.look='f';
-        actor.parts={hairStyle:i===0?'wavy':'long',topStyle:'blouse',accessory:'earrings'};
-      }
-      return actor;
-    });
+    hosts = !Object.hasOwn(exhibits,place)||place==='island'?[]:[0,1,2].map(slot=>venueStaff(place,slot));
     canvas.dataset.hosts=String(hosts.length);
     let previous = '';
     const originalHosts=hosts;

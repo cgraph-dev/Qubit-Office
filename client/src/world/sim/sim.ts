@@ -715,7 +715,7 @@ export class Sim {
     const home = this.spots.get(ch.homeSpot);
     // primeiro passeio só depois de alguns segundos: a carga inicial mostra todos no lugar
     ch.nextOutingAt = now + INITIAL_OUTING_DELAY_MS + idleSitMs(ch.rng, this.options().liveliness) * ch.rng();
-    if(this.site && onShift(ch))ch.nextOutingAt=now+800+ch.rng()*3400;
+    if(this.site && onShift(ch,this.site.place))ch.nextOutingAt=now+800+ch.rng()*3400;
     const relaxing =
       ch.mode === 'idle' &&
       !!home &&
@@ -1662,7 +1662,7 @@ export class Sim {
     // quem acabou de chegar anda (a não ser que precise do usuário); depois corre se estiver longe
     const run = shouldRun(dist, ch.mode) && (!ch.arriving || ch.mode === 'wait');
     steps.push({ t: 'go', tx: home.tx, ty: home.ty, run, held }, { t: 'enter', spot: home.id });
-    if (ch.mode === 'idle') steps.push({ t: 'do', fn: () => (ch.nextOutingAt = this.now + (this.site && onShift(ch) ? 2500 + ch.rng()*3500 : idleSitMs(ch.rng, this.options().liveliness))) });
+    if (ch.mode === 'idle') steps.push({ t: 'do', fn: () => (ch.nextOutingAt = this.now + (this.site && onShift(ch,this.site.place) ? 2500 + ch.rng()*3500 : idleSitMs(ch.rng, this.options().liveliness))) });
     void now;
     ch.queue.push(...steps);
     return true;
@@ -1922,7 +1922,7 @@ export class Sim {
     this.pushLeave(ch, steps);
     steps.push({ t: 'go', tx: seat.tx, ty: seat.ty }, { t: 'enter', spot: seat.id });
     const ms = seat.group === 'visit:pavilion' ? 60000 : between(ch.rng, 8000, 18000);
-    if (this.site && onShift(ch)) {
+    if (this.site && onShift(ch,this.site.place)) {
       steps.push(...duty(this.site.place,ch,()=>this.now));
     } else switch (seat.group?.split(':')[1]) {
       case 'pavilion':
@@ -1949,7 +1949,7 @@ export class Sim {
   private planOuting(ch: Character, now: number): boolean {
     const near = { tx: ch.tx, ty: ch.ty };
     const rng = ch.rng;
-    if(this.site && onShift(ch)){
+    if(this.site && onShift(ch,this.site.place)){
       ch.nextOutingAt=now+9000+ch.rng()*4500;
       const hall='venue/'+this.site.place;
       const slot=Number(ch.id.split('/')[2]);

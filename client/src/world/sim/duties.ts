@@ -76,8 +76,8 @@ const jobs = {
   castle: 17,
 } as const satisfies Record<Place,number>;
 
-export function onShift(ch: Character){
-  return ch.id.startsWith('venue-host/');
+export function onShift(ch: Character,site:string){
+  return ch.id.startsWith('venue-host/'+site+'/');
 }
 
 export function dutyLine(place:Place, id:string){

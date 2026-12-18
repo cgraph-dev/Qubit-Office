@@ -1,3 +1,4 @@
+import {venueStaff} from './venue-staff';
 import {reviewEvidence} from './city-review';
 import {library} from './city-library';
 import {casePanel} from './case-panel';
@@ -117,7 +118,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(saved)return {...saved,name:a.name};
     const home=a.id.startsWith('venue-host/')?a.id.split('/')[1]:recruits.find(([name])=>name===a.name)?.[1]??'';
     const slot=a.id.startsWith('venue-host/')?Number(a.id.split('/')[2]):0;
-    const specialty=(slot===1?'omc/operations':slot===2?'omc/reviews':names[home])??skills[Math.abs(a.seed)%skills.length]??'omc/task_analysis';
+    const specialty=(slot===1?'omc/client_relations':slot===2?'omc/reviews':names[home]??(a.id.startsWith('venue-host/')?'omc/operations':undefined))??skills[Math.abs(a.seed)%skills.length]??'omc/task_analysis';
     return {id,name:a.name,role:a.role||title(specialty),skills:[specialty]};
   };
   function syncTeam(){
@@ -201,9 +202,10 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         if(!match([m.name,m.role,a.status,area].join(' ')))continue;
         portraits.set(m.id,a);
         const item=row(m,()=>select(m.id));
-        item.dataset.state=a.status;
+        const working=team.jobs.some(j=>j.state==='working'&&j.members.some(p=>p.id===m.id));
+        item.dataset.state=working?'working':a.status;
         const kind=a.id.startsWith('venue-host/')?'NPC':a.id.startsWith('resident/')?'Visitor':a.status;
-        item.append(h('small',{class:'crew-status',text:m.office?'Hired':kind}));
+        item.append(h('small',{class:'crew-status',text:working?'Working':m.office?'Hired':kind}));
         if(area)item.querySelector('span:nth-child(2)')?.append(h('small',{class:'crew-at',text:area}));
         list.append(item);
       }
@@ -769,7 +771,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       const actor=portraits.get(m.id);
       if(actor)return actor;
       const [,id,index]=m.id.split('/');
-      return {...localProfile(m.name,400+Object.keys(exhibits).indexOf(id)*4+Number(index||0)),id:m.id};
+      if(m.id.startsWith('venue-host/')&&Object.hasOwn(exhibits,id)&&/^[012]$/.test(index))return venueStaff(id,Number(index),m.name);
+      return locals.find(a=>a.id===m.id)??{...localProfile(m.name,0),id:m.id};
     },
     shared(){select(scene().map(a=>actorKey(a))[0]??person,true);},
     room(id:string,visible:boolean){
