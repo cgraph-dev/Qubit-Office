@@ -1,3 +1,4 @@
+import {workspacePanel,startPanel} from './city-start';
 import {h} from '../dom';
 import type {Team} from '../../../../shared/city-team';
 
@@ -48,6 +49,10 @@ export function operationsInbox(body:HTMLElement,workspace:string,tab:string,dem
       demo,action:{kind:'mansion'},command:{kind,key:crypto.randomUUID(),...fields}})});
     if(!response.ok)throw Error('Unavailable');
     return response.json();
+  }
+  if(tab==='workspace'){
+    void workspacePanel(panel,command,demo).catch(()=>status.textContent='Workspace unavailable');
+    return;
   }
   if(tab==='reports'){
     const days=h('select',{attrs:{'aria-label':'Reporting window'}});
@@ -137,6 +142,8 @@ export function operationsInbox(body:HTMLElement,workspace:string,tab:string,dem
           void refresh('revise',{revision:s.revision,text:note.value.trim(),hash:s.hash});
         }),action('Cancel','cancel'));
       }else if(['idle','accepted','failed','cancelled'].includes(s.status)){
+        if(active&&s.status==='accepted'&&tab!=='paper'&&source&&!!source.imported!==demo)
+          contents.append(startPanel(s,command,demo));
         if(!demo)contents.append(line('Import 1–10 records as a JSON array. Omit credentials and personal information.'),
           line(tab==='store'?'Fields · sku, item, listing, stock, reserved, supplier (count or null)':'Fields · id, priority, endpoint, issue (all text)'),file,records);
         contents.append(note,button('Prepare review plan',()=>{

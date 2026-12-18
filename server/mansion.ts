@@ -1,3 +1,4 @@
+import {profile,release} from './city-release';
 import {execFile} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {homedir} from 'node:os';
@@ -6,7 +7,7 @@ import {lstat,mkdir,readdir,readFile,readlink,realpath,writeFile} from 'node:fs/
 import {companyId} from '../shared/companies';
 
 const active=new Map<string,Promise<void>>();
-const allowed=new Set(['read','reports','fixture','chat','council','comment','plan','approve','accept','revise','pause',
+const allowed=new Set(['connections','workspace','prepareAction','startAction','read','reports','fixture','chat','council','comment','plan','approve','accept','revise','pause',
   'resume','cancel','stop','reset','recover','unschedule','note','restore']);
 type Payload=Record<string,unknown>;
 async function prepare(root:string,id:string,proof:string){
@@ -44,9 +45,17 @@ async function invoke(home:string,body:Payload):Promise<Payload>{
   });
 }
 
-export async function mansion(root:string,id:string,proof:string,body:Payload){
+export async function mansion(root:string,id:string,proof:string,body:Payload):Promise<Payload>{
   if(!body||typeof body.kind!=='string'||!allowed.has(body.kind))throw Error('command');
   const home=await prepare(root,id,proof);
+  if(['connections','workspace','startAction','prepareAction'].includes(body.kind)){
+    const state=body.kind.endsWith('Action')?await invoke(home,{kind:'read'}):{};
+    return release(home,body,state);
+  }
+  if(body.kind==='plan'&&typeof body.pilot==='string'){
+    const p=await profile(home);
+    if(!p.departments.includes(body.pilot==='paper'?'research':body.pilot))return {errorCode:'department_disabled'};
+  }
   const data=await invoke(home,body);
   wake(home,data);
   return data;

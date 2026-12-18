@@ -1,3 +1,4 @@
+import {guestAllowed} from '../city-release';
 import {mansion,mansionClock} from '../mansion';
 import {openDesktop} from '../city-desktop';
 import {ptyRequestProblem} from './pty';
@@ -432,6 +433,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         req.resume();
         sendJson(res,403,{code:'local_only'});
       } else if(isRead) access.resolve(workspace).then(async({owner,reader})=>{
+        if(reader!=='owner'&&!await guestAllowed(base+'/mansion/'+owner))return sendJson(res,403,{code:'private'});
         const team=teams.get(base+'/'+owner)??new CityTeam(base+'/'+owner);
         sendJson(res,200,inbox(await team.read(),reader));
       }).catch(e=>fail(res,e));
@@ -441,6 +443,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         if(office.isDemo()!==demo)return sendJson(res,409,{code:'mode_changed'});
         if(demo&&['desktop','mirror','intake','discovery','sync'].includes(account?.kind??''))
           return sendJson(res,403,{code:'demo_local_only'});
+        if((reader!=='owner'||account?.kind==='invite')&&!await guestAllowed(base+'/mansion/'+owner))return sendJson(res,403,{code:'private'});
         if(account?.kind==='mansion'){
           const proof=req.headers['x-city-proof'];
           if(reader!=='owner'||typeof proof!=='string'||!companyId.test(proof)||!req.headers.origin||ptyRequestProblem(req))
