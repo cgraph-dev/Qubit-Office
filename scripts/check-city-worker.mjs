@@ -19,9 +19,9 @@ try{
   await panel.getByText('Inspect repository',{exact:true}).click();
   await panel.getByLabel('Inspect repository',{exact:true}).selectOption('git');
   const runner=process.env.CITY_CODEX==='1'?'Codex':'Qubit';
-  await panel.getByLabel(runner+' CLI · Strata').check();
+  await panel.getByLabel('Local worker').selectOption(runner.toLowerCase());
   await panel.getByPlaceholder('Message',{exact:true}).fill('Start with CITY-718. In one sentence, summarize the Git status supplied.');
-  await button('Send · Strata').click();
+  await button('Send · '+runner+' CLI · Strata').click();
   const job=panel.locator('article').first();
   await job.getByText(/sha256:/).waitFor({timeout:170000});
   assert.match(await job.locator('p').last().innerText(),/CITY-718/);

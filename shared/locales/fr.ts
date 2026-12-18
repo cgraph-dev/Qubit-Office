@@ -175,6 +175,7 @@ export const FR: Readonly<Record<string, string>> = {
   "Executar tarefas atribuídas no Paperclip com Strata": "Exécuter les tâches Paperclip attribuées avec Strata",
   "Arraste a mensagem para outro aplicativo": "Glisser le message vers une autre application",
   "Abrir navegador conectado": "Ouvrir le navigateur connecté",
+  "Trabalhador local": "Agent local",
   "Contratar e alocar": "Recruter et affecter",
   "Prazo": "Échéance",
   "Custo máximo": "Coût maximal",

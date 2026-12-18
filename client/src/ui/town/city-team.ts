@@ -363,12 +363,10 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     tool.add(new Option('Git · status','git'));
     tool.add(new Option('Git · ls-files','files'));
     tool.add(new Option('Git · diff --stat','changes'));
-    const worker=h('input',{attrs:{type:'checkbox'}});
-    const codex=h('input',{attrs:{type:'checkbox'}});
-    worker.onchange=()=>{if(worker.checked)codex.checked=false;};
-    codex.onchange=()=>{if(codex.checked)worker.checked=false;};
-    const local=h('label',{},codex,h('span',{text:' Codex CLI · Strata'}));
-    const route=h('label',{},worker,h('span',{text:' Qubit CLI · Strata'}));
+    const route=h('select',{attrs:{'aria-label':tr('Trabalhador local')}});
+    route.add(new Option('Strata','direct'));
+    route.add(new Option('Qubit CLI · Strata','qubit'));
+    route.add(new Option('Codex CLI · Strata','codex'));
     const handoff=h('details',{},h('summary',{text:tr('Ferramentas locais')}));
     const desktop=async(target:'terminal'|'vscode'|'browser')=>{
       if(target==='vscode'&&!message.value.trim())return message.focus();
@@ -403,13 +401,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!message.value.trim()||busy)return;
       const members=[m,...Array.from(add.selectedOptions,o=>people.get(o.value)!)];
       if(members.length>4){notice.textContent=tr('Convidar até 3 pessoas');return;}
-      void request({kind:'run',members,tool:(tool.value||undefined) as CityTool|undefined,worker:codex.checked?'codex':worker.checked,brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
+      void request({kind:'run',members,tool:(tool.value||undefined) as CityTool|undefined,worker:route.value==='codex'?'codex':route.value==='qubit',brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
     };
     message.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}};
-    body.append(label('Strata · $0'),h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool,route,local),message,handoff,
+    const submit=btn(tr('Enviar')+' · Strata',send);
+    route.onchange=()=>{submit.textContent=tr('Enviar')+' · '+route.selectedOptions[0].text;};
+    body.append(label(tr('Trabalhador local')+' · $0'),route,h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool),message,handoff,
       voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
         message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
-      }),btn(tr('Enviar')+' · Strata',send),thread);
+      }),submit,thread);
     showThread();
   }
   function render(){
