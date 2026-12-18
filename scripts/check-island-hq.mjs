@@ -317,10 +317,28 @@ try {
   await buttons(/Add decision/).click();
   await review.click();
   assert.match(await dialog.locator('pre:visible').innerText(),/Try the pilot/);
+  await page.evaluate(()=>{
+    window.chimes=0;
+    window.AudioContext=class {
+      state='running';currentTime=0;
+      createOscillator(){return {frequency:{},connect(node){return node;},start(){window.chimes++;},stop(){}};}
+      createGain(){return {gain:{exponentialRampToValueAtTime(){}},connect(){}};}
+      resume(){} close(){}
+    };
+  });
+  const sounds=dialog.getByLabel('Sound for new alerts');
+  assert.equal(await sounds.isChecked(),false);
+  await sounds.check();
   await page.evaluate(() => window.agents[1].status = 'waiting');
   const alert = dialog.locator('.island-alerts button');
   await alert.waitFor();
   assert.equal(await alert.count(), 1);
+  assert.equal(await page.evaluate(()=>window.chimes),1);
+  await sounds.uncheck();
+  await page.evaluate(()=>window.agents[1].permission={});
+  await dialog.locator('.island-alerts [data-signal=decision]').waitFor();
+  assert.equal(await page.evaluate(()=>window.chimes),1);
+  await page.evaluate(()=>delete window.agents[1].permission);
   await dialog.locator('select').first().selectOption('two');
   await alert.waitFor({state:'detached'});
   await dialog.getByText(/South ·/).waitFor();
