@@ -13,7 +13,7 @@
 // manda uma mensagem.
 // Node puro e sem dependências: também é importado pelo auxiliar do host (via tsx).
 import { execFile, execFileSync } from 'node:child_process';
-import { accessSync, constants, statSync } from 'node:fs';
+import { accessSync, constants, statSync, readdirSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { tr } from '../../shared/i18n';
 
@@ -64,6 +64,25 @@ export function findCodexBin(env: NodeJS.ProcessEnv, isExecutable: (p: string) =
     if (isExecutable(p)) return p;
   }
   return undefined;
+}
+
+// The CLI shipped in VS Code can support queue before the standalone CLI.
+// Never replace an explicitly configured binary or change the app-server binary.
+export function queueBinary(env:NodeJS.ProcessEnv, primary=findCodexBin(env)) {
+  if(primary && supportsCodexQueue(primary,env)) return primary;
+  if(env.QUBIT_OFFICE_CODEX_BIN?.trim() || !env.HOME || process.platform!=='linux') return;
+  const dir=join(env.HOME,'.vscode','extensions');
+  const arch=process.arch==='x64'?'x86_64':process.arch==='arm64'?'aarch64':'';
+  if(!arch)return;
+  try {
+    const versions=readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory() &&
+      /^openai\.chatgpt-[0-9.]+-linux-(x64|arm64)$/.test(e.name)).map(e=>e.name)
+      .sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));
+    for(const v of versions){
+      const path=join(dir,v,'bin','linux-'+arch,'codex');
+      if(canExecute(path) && supportsCodexQueue(path,env)) return path;
+    }
+  } catch {return;}
 }
 
 /** Older versions interpret `queue` as a prompt and print general CLI help. */

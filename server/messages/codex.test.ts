@@ -11,7 +11,7 @@ import { NameStore } from '../model/names';
 import { Office } from '../model/office';
 import { FAKE_CODEX_RUNS, fakeCodexCalls, writeFakeCodex } from '../test/fake-codex';
 import { tempDir } from '../test/fixtures';
-import { createCodexQueueRunner, findCodexBin, firstLine, queueArgs, supportsCodexQueue, type CodexQueueJob, type CodexQueueResult, type CodexQueueRunner } from './codex';
+import { createCodexQueueRunner, queueBinary, findCodexBin, firstLine, queueArgs, supportsCodexQueue, type CodexQueueJob, type CodexQueueResult, type CodexQueueRunner } from './codex';
 import {
   ERR_CODEX_HOME,
   ERR_CODEX_NOT_FETCHED,
@@ -81,6 +81,16 @@ describe('codex queue (binário falso)', () => {
     expect(findCodexBin({ QUBIT_OFFICE_CODEX_BIN: join(tmp.dir, 'nada'), PATH: tmp.dir })).toBeUndefined();
     expect(findCodexBin({ PATH: ['/nao/existe', 'relativo', tmp.dir].join(delimiter) })).toBe(bin);
     expect(findCodexBin({ PATH: '/nao/existe' })).toBeUndefined();
+  });
+
+  it.runIf(process.platform==='linux' && FAKE_CODEX_RUNS)('uses the VS Code queue only when the default CLI lacks it',()=>{
+    const dir=join(tmp.dir,'.vscode/extensions/openai.chatgpt-26.51215.22330-linux-x64/bin/linux-'+(process.arch==='arm64'?'aarch64':'x86_64'));
+    mkdirSync(dir,{recursive:true});
+    const extension=join(dir,'codex');
+    writeFileSync(extension,'#!/bin/sh\necho "Usage: codex queue --thread"\n',{mode:0o700});
+    const env={...process.env,HOME:tmp.dir,QUBIT_OFFICE_CODEX_BIN:'',FAKE_CODEX_LEGACY:'1'};
+    expect(queueBinary(env,bin)).toBe(extension);
+    expect(queueBinary({...env,QUBIT_OFFICE_CODEX_BIN:bin},bin)).toBeUndefined();
   });
 
   it.runIf(FAKE_CODEX_RUNS)('exige o help da fila, mesmo quando o Codex antigo sai com código zero', () => {
