@@ -104,8 +104,16 @@ export class CityTeam {
     }
   }
   private ticking=false;
+  private refreshPending=false;
+  private wake(){
+    void this.tick().catch(()=>console.warn('City background check unavailable'));
+  }
+  private finished(id:string,sync?:boolean){
+    this.active.delete(id);
+    if(sync)this.wake();
+  }
   async tick(){
-    if(this.ticking)return;
+    if(this.ticking){this.refreshPending=true;return;}
     this.ticking=true;
     try{
       const t=await this.read();
@@ -141,7 +149,10 @@ export class CityTeam {
           });
         }
       }
-    }finally{this.ticking=false;}
+    }finally{
+      this.ticking=false;
+      if(this.refreshPending){this.refreshPending=false;this.wake();}
+    }
   }
   async update(version:number,a:TeamAction,reader='owner',scheduled=false,source?:string){
     const id=a?.kind==='resume'?a.id:randomUUID();
@@ -238,11 +249,11 @@ export class CityTeam {
         if(!j?.goal||j.state!=='working')return false;
         j.goal.error=error instanceof Error&&/^(Invalid step|No available specialist|No local model|Invalid plan|Missing structured result|Invalid review|Strata offline|Local inference failed|Incomplete response|Skill changed)$/.test(error.message)?error.message:'Local step failed';
         j.state='failed';return true;
-      })).finally(()=>this.active.delete(id)).catch(()=>console.warn('Goal unavailable'));
+      })).finally(()=>this.finished(id,saved.syncRooms)).catch(()=>console.warn('Goal unavailable'));
     }
     if(saved && a.kind==='run'){
       this.active.add(id);
-      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>visible(j,reader)&&j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.active.delete(id))
+      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>visible(j,reader)&&j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.finished(id,saved.syncRooms))
         .catch(()=>console.warn('City team result unavailable'));
     }
     return saved;
