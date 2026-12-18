@@ -400,7 +400,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         sendJson(res,403,{code:'workspace'});
         return true;
       }
-      const getTeam=()=>teams.get(workspace)??new CityTeam(deps.companies.dir+'/city/'+workspace);
+      const teamDir=deps.companies.dir+'/city/'+workspace;
+      const getTeam=()=>teams.get(workspace)??new CityTeam(teamDir);
       if(!trusted(req)||isRemote(req)||!isLoopbackAddress(req.socket.remoteAddress) ||
           (req.headers.origin && req.headers.origin!==`http://${req.headers.host}`)){
         req.resume();

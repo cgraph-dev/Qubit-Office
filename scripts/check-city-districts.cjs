@@ -12,11 +12,10 @@ const { writeFileSync } = require('node:fs');
     const hour = process.env.CITY_NIGHT === '1' ? 23 : 13;
     await p.goto(`http://127.0.0.1:4747/?mock=1&city=1&lang=en&hora=${hour}&speed=0.001`);
     const town = p.locator('dialog.town:not(.subway)');
-    const menu = town.locator('.town-destinations');
     const views = new Set();
     const prefix = process.env.CITY_SHEET;
     for (const id of ['school', 'suburb', 'island', 'port']) {
-      await menu.selectOption(id);
+      await town.locator('button[data-place='+id+']').press('Enter');
       const stage = town.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
       const sample = () =>
