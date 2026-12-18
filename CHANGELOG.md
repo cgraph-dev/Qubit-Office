@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Na manutenção da ilha, autorize um único envio futuro com o navegador fechado. A sede reserva o valor, registra o recibo e pausa em caso de confirmação incerta. O relatório mostra a próxima decisão e os custos sem comprovação.
 - Na Ilha, abra a sala de reunião pela porta do terraço. Registre quatro propostas, escolha um substituto e filtre pedidos bloqueados.
 - A sede ganhou limites de reserva, comprovantes de custo, relatório da manhã e revisões agendadas no servidor. Revisões aguardam envio manual.
 - Consulte Markdown em pastas autorizadas, registre decisões com fontes e pratique com dados fictícios. Revise a transcrição antes de usá-la. A leitura opcional pelo Gradium exige confirmação.
