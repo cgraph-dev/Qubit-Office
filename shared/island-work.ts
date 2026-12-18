@@ -23,18 +23,21 @@ export type Task = Brief & {
   receipt?: string;
   cost?: { at:number; cents:number; evidence:string };
   taskId?: number;
+  scheduled?: boolean;
   events: { at: number; state: WorkState; note: string }[];
 };
 export type Work = Operations & { version: number; paused: boolean; tasks: Task[] };
 export const emptyWork = (): Work => ({ version: 0, paused: false, tasks: [] });
 export type Action = Operation
+  | { kind: 'approveNext'; seat:IslandSeat; token:string; revision:number; text:string; scope:string }
+  | { kind: 'withdraw' }
   | { kind: 'pause' | 'resume' }
   | { kind: 'reserve'; brief: Brief; revision: number }
   | { kind: 'queued' | 'failed' | 'accepted' | 'returned' | 'cancelled'; id: string; note: string; taskId?: number };
 
-export function duplicate(work: Work, b: Brief) {
+export function duplicate(work: Work, b: Brief, scheduled=false) {
   return work.tasks.some(t => t.state !== 'failed' && t.state !== 'cancelled' &&
-    t.token === b.token && t.message === b.message && t.correction === b.correction);
+    !(scheduled && t.scheduled && t.state==='accepted') && t.token === b.token && t.message === b.message && t.correction === b.correction);
 }
 
 function valid(s: unknown, limit: number, optional = false): s is string {
@@ -42,11 +45,31 @@ function valid(s: unknown, limit: number, optional = false): s is string {
 }
 
 // Called inside the same serialized writer as company edits. Nothing here runs an agent.
-export function transition(company: Company, work: Work, action: Action, id: string): Work | undefined {
+export function transition(company: Company, work: Work, action: Action, id: string, scheduled=false): Work | undefined {
   const next = { ...work, version: work.version + 1 };
   const at = Date.now();
   if (!action || typeof action !== 'object') return;
   switch (action.kind) {
+    case 'approveNext': {
+      const s=work.schedule;
+      if(!s || work.dispatch || work.paused || company.revision!==action.revision ||
+          !valid(action.text,6000) || !valid(action.scope,4096,true) || !valid(action.token,4096) ||
+          company.assignments?.[action.seat]!==action.token || company.assignments?.[s.reviewer]!==s.token ||
+          JSON.parse(action.token)[2]===JSON.parse(s.token)[2]) return;
+      const brief:Brief={seat:action.seat,token:action.token,recipient:JSON.parse(action.token)[2],
+        message:action.text,goal:s.goal,scope:action.scope,cap:s.cents,dependency:'',correction:''};
+      const reserved=transition(company,work,{kind:'reserve',brief,revision:action.revision},id,true);
+      if(!reserved) return;
+      reserved.tasks[0].scheduled=true;
+      reserved.tasks[0].reviewers=[s.token];
+      return {...reserved,dispatch:{task:id,revision:action.revision,phase:'approved',attempts:0,lease:0}};
+    }
+    case 'withdraw': {
+      const job=work.dispatch;
+      if(!job || job.phase==='confirming') return;
+      return {...next,dispatch:undefined,incident:{task:job.task,at,reason:'withdrawn'},
+        tasks:work.tasks.map(t=>t.id===job.task?{...t,state:'failed'}:t)};
+    }
     case 'pause': case 'resume':
       return { ...next, paused: action.kind === 'pause' };
     case 'reserve': {
@@ -54,7 +77,7 @@ export function transition(company: Company, work: Work, action: Action, id: str
       if (!b || work.paused || company.revision !== action.revision ||
           !valid(b.seat, 40) || !valid(b.recipient, 1024) || !valid(b.goal, 12000) ||
           !valid(b.message, 48000) || !valid(b.dependency, 64, true) || !valid(b.correction, 64, true) ||
-          !parseAssignments({ [b.seat]: b.token }, company) || duplicate(work, b)) return;
+          !parseAssignments({ [b.seat]: b.token }, company) || duplicate(work, b, scheduled)) return;
       if ((b.file !== undefined && !valid(b.file,512,true)) || (b.cap !== undefined && !money(b.cap)) || (b.scope !== undefined && !valid(b.scope,4096,true)) ||
           (b.deadline !== undefined && !valid(b.deadline,512,true))) return;
       const policy = work.policies?.[b.seat];
@@ -85,7 +108,7 @@ export function transition(company: Company, work: Work, action: Action, id: str
     }
     case 'queued': case 'failed': case 'accepted': case 'returned': case 'cancelled': {
       const task = work.tasks.find(t => t.id === action.id);
-      if (!task || !valid(action.note, 4000)) return;
+      if (work.dispatch?.task===action.id || !task || !valid(action.note, 4000)) return;
       const state = action.kind;
       if (state === 'queued' || state === 'failed') {
         if (task.state !== 'pending') return;

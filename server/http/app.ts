@@ -463,6 +463,10 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           if (scoped && businesses.resolve(auth) !== store) return sendJson(res, 401, { code: 'sign_in' });
           const body = input as { version: number; action: import('../../shared/island-work').Action };
           if (!Number.isSafeInteger(body?.version)) return sendJson(res, 400, { code: 'invalid' });
+          if (body.action?.kind==='approveNext' && (!deps.messages || !deps.qubit || isRemote(req) ||
+              (req.headers.origin && req.headers.origin!==`http://${req.headers.host}`))) {
+            return sendJson(res,403,{code:'local_only'});
+          }
           const work = await store.updateWork(id, body.version, body.action);
           sendJson(res, work ? 200 : 409, work ?? { code: 'conflict' });
         }).catch(e => fail(res, e));

@@ -4,13 +4,19 @@ import type { Task, Work } from './island-work';
 export type Schedule = {
   cadence: 'daily' | 'weekly' | 'event';
   zone: string; hour: number; weekday: number; quietFrom: number; quietTo: number;
-  reviewer: IslandSeat; goal: string; cents: number;
+  reviewer: IslandSeat; goal: string; cents: number; concurrency?: number;
 };
-export type Checkpoint = { id: string; at: number; goal: string; reviewer: string; cents: number; done?: number };
+export type Checkpoint = { id: string; task?: string; at: number; goal: string; reviewer: string; cents: number; done?: number };
 export type Opinion = { token: string; option: string; risk: string; cents: number };
 export type Meeting = { id: string; at: number; goal: string; members: string[]; opinions: Opinion[]; decision?: string };
 export type Policy = { role: string; model: string; tools: string; alternate: string; cents: number };
+export type Dispatch = {
+  task: string; revision: number; phase: 'approved'|'ready'|'staging'|'confirming';
+  attempts: number; lease: number; attempt?: string;
+};
 export type Operations = {
+  dispatch?: Dispatch;
+  incident?: { at:number; task:string; reason:'stale'|'retry'|'uncertain'|'withdrawn' };
   schedule?: Schedule & { next: number; token: string };
   checks?: Checkpoint[];
   events?: string[];
@@ -61,7 +67,7 @@ function quiet(s: Schedule, hour: number) {
 }
 // Walk real instants so daylight-saving gaps and half-hour offsets stay local.
 export function nextRun(s: Schedule, now: number): number | undefined {
-  if (!s || !text(s.zone) || s.zone.length > 80 || !text(s.goal) || !money(s.cents) ||
+  if (!s || ![1,2,3,4].includes(s.concurrency ?? 1) || !text(s.zone) || s.zone.length > 80 || !text(s.goal) || !money(s.cents) ||
       !['event','daily','weekly'].includes(s.cadence) || !Number.isInteger(s.weekday) ||
       s.weekday < 0 || s.weekday > 6 || ![s.hour,s.quietFrom,s.quietTo].every(h => Number.isInteger(h) && h>=0 && h<24)) return;
   try {
@@ -77,16 +83,21 @@ export function nextRun(s: Schedule, now: number): number | undefined {
   } catch { return; }
 }
 
+export function quietNow(s:Schedule,now:number) {
+  return quiet(s,localTime(s.zone)(now).hour);
+}
+
 export function due(company: Company, w: Work, now: number, event = ''): Work | undefined {
   const s = w.schedule;
   if (!s || w.paused || company.assignments?.[s.reviewer] !== s.token ||
-      (w.checks ?? []).some(c => !c.done) || quiet(s,localTime(s.zone)(now).hour)) return;
+      (w.checks ?? []).filter(c=>!c.done).length >= (s.concurrency ?? 1) || quietNow(s,now)) return;
   if (s.cadence==='event') event=event || w.events?.[0] || '';
   if (s.cadence === 'event' ? !event : !s.next || s.next > now) return;
   const id = event || String(s.next);
   if (w.checks?.some(c => c.id === id)) return;
-  const check = { id, at:now, goal:s.goal, reviewer:s.token, cents:s.cents };
-  return { ...w, version:w.version+1, events:w.events?.filter(e=>e!==id), schedule:{...s,next:nextRun(s,now) ?? 0}, checks:[check,...w.checks ?? []] };
+  const dispatch=w.dispatch?.phase==='approved' ? {...w.dispatch,phase:'ready' as const} : w.dispatch;
+  const check = { id, task:w.dispatch?.phase==='approved' ? w.dispatch.task : undefined, at:now, goal:s.goal, reviewer:s.token, cents:s.cents };
+  return { ...w, dispatch, version:w.version+1, events:w.events?.filter(e=>e!==id), schedule:{...s,next:nextRun(s,now) ?? 0}, checks:[check,...w.checks ?? []] };
 }
 
 export function operate(company: Company, w: Work, a: Operation, id: string): Work | undefined {
@@ -134,6 +145,7 @@ export function operate(company: Company, w: Work, a: Operation, id: string): Wo
       return {...next,meetings:w.meetings!.map(x=>x===m?changed:x)};
     }
     case 'schedule': {
+      if(w.dispatch) return;
       const s = a.schedule;
       const time = nextRun(s,at);
       if (time === undefined || !Object.hasOwn(company.assignments ?? {},s.reviewer)) return;
@@ -142,9 +154,12 @@ export function operate(company: Company, w: Work, a: Operation, id: string): Wo
       return {...next,events:[],schedule:{...s,token,next:time}};
     }
     case 'disableSchedule':
+      if(w.dispatch) return;
       return {...next,schedule:undefined,events:[]};
     case 'finishCheck':
-      if (!w.checks?.some(c=>c.id===a.id && !c.done)) return;
+      if (!w.checks) return;
+      const check=w.checks.find(c=>c.id===a.id && !c.done);
+      if (!check || (check.task && w.tasks.some(t=>t.id===check.task && ['pending','queued'].includes(t.state)))) return;
       return {...next,checks:w.checks.map(c=>c.id===a.id?{...c,done:at}:c)};
   }
 }

@@ -532,7 +532,11 @@ describe('Office business workspaces', () => {
       const other = await (await request('/private', b.token, draft)).json();
       expect(other.id).not.toBe(saved.id);
       expect(await (await request('/private', a.token)).json()).toMatchObject([{ id: saved.id }]);
+      expect((await request(item+'/project', b.token, {query:'secret'})).status).toBe(404);
       await request('/logout', a.token, {});
+      expect((await request(search,a.token,{query:'revoked'})).status).toBe(401);
+      expect((await request(item+'/project',a.token,{query:'revoked'})).status).toBe(401);
+      expect((await request(log,a.token)).status).toBe(401);
       expect((await request(item, a.token)).status).toBe(401);
       expect((await request('/private', b.token)).status).toBe(200);
       await env.close();

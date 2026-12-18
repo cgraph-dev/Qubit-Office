@@ -1,3 +1,4 @@
+import { maintainCompany, type MaintenanceBridge } from './island-dispatch';
 import { due } from '../../shared/island-operations';
 import { projectFolders, writableTarget } from '../island-project';
 import { emptyWork, transition, type Action, type Work } from '../../shared/island-work';
@@ -27,7 +28,7 @@ export class CompanyStore {
     return child;
   }
 
-  async maintenance(now = Date.now()) {
+  async maintenance(now = Date.now(), bridge?: MaintenanceBridge) {
     const stores: CompanyStore[] = [this];
     for (const dir of await readdir(join(this.dir,'private'),{withFileTypes:true}).catch(()=>[]))
       if (dir.isDirectory() && companyId.test(dir.name)) stores.push(this.account(dir.name));
@@ -35,13 +36,15 @@ export class CompanyStore {
       for (const file of await readdir(store.dir).catch(()=>[])) {
         if (!file.endsWith('.work') || !companyId.test(file.slice(0,-5))) continue;
         const id = file.slice(0,-5);
-        await store.serialize(async () => {
-          const w = await store.work(id);
-          if (!w?.schedule) return;
-          const company = await store.get(id);
-          const updated = company && due(company,w,now);
-          if (updated) await store.writeRecord(file,updated);
-        });
+        await maintainCompany(edit=>store.serialize(async () => {
+          const w=await store.work(id);
+          if(!w?.schedule) return;
+          const company=await store.get(id);
+          if(!company) return;
+          const updated=await edit(company,w);
+          if(updated) await store.writeRecord(file,updated);
+          return updated;
+        }),now,bridge);
       }
     }
   }
@@ -103,6 +106,10 @@ export class CompanyStore {
       const company = await this.get(id);
       const current = await this.work(id);
       if (!company || !current || current.version !== version) return;
+      if (action?.kind === 'approveNext') {
+        const folders=await projectFolders(company);
+        if ((folders[action.seat]??'')!==action.scope) return;
+      }
       if (action?.kind === 'reserve' && action.brief) {
         const folders = await projectFolders(company);
         const scope=folders[action.brief.seat] ?? '';

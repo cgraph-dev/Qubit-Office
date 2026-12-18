@@ -538,7 +538,17 @@ let scheduling = false;
 async function reviewMaintenance() {
   if (scheduling) return;
   scheduling = true;
-  try { await companies.maintenance(); }
+  try {
+    await companies.maintenance(Date.now(), qubit && config.messages ? {
+      connected(token) {
+        const id=JSON.parse(token)[2];
+        const a=office.detail(id)?.agent;
+        return !!a && a.provider==='qubit' && a.kind==='main' && !a.qubitSession && a.canMessage===true &&
+          a.status!=='offline' && JSON.stringify([a.provider,a.account,a.id,a.sessionId])===token;
+      },
+      send:(id,body)=>qubit.send(id,body),
+    } : undefined);
+  }
   catch { log.warn('Island maintenance unavailable'); }
   finally { scheduling = false; }
 }
