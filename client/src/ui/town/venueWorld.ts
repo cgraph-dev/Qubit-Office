@@ -1,3 +1,5 @@
+import {projectJobs} from './job-rooms';
+import type {TeamJob} from '../../../../shared/city-team';
 import {venueStaff} from './venue-staff';
 import {names as roomNames} from '../../world/layout/departments';
 import { terrace } from './island-terrace';
@@ -69,9 +71,12 @@ export function venueWorld(
     let previous = '';
     const originalHosts=hosts;
     const assigned=new Set<string>();
+    let jobs:TeamJob[]=[];
     const onTeam=(e:Event)=>{
       assigned.clear();
-      for(const id of (e as CustomEvent<string[]>).detail)assigned.add(id);
+      const update=(e as CustomEvent<{hires:string[];jobs:TeamJob[]}>).detail;
+      jobs=update.jobs;
+      for(const id of update.hires)assigned.add(id);
       previous='';
       refresh();
     };
@@ -110,12 +115,13 @@ export function venueWorld(
         local.rooms.splice(at,0,{...local.rooms[0],id:'venue/'+place+'/scene',name:title[place]??label+' · Studio',path:label+' / Studio',slot:at});
         local.rooms.forEach((room,i)=>room.slot=i);
       }
+      local.agents.push(...hosts);
+      projectJobs(local,place,jobs);
       if(local.rooms.length%2 && place in exhibits){
         const suite=place==='island'?'library':place==='hospital'?'garden':place==='bank'?'archive':'gallery';
         const title=roomNames[suite]();
         local.rooms.push({...local.rooms[0],slot:local.rooms.length,id:'venue/'+place+'/retreat/'+suite,name:title,path:label+' / '+title});
       }
-      local.agents.push(...hosts);
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
       canvas.dataset.present = String(here.length);

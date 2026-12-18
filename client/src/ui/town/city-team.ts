@@ -1,3 +1,4 @@
+import {routineWindow} from '../../../../shared/routine-window';
 import {venueStaff} from './venue-staff';
 import {reviewEvidence} from './city-review';
 import {library} from './city-library';
@@ -125,7 +126,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const hires=team.members.filter(m=>m.office);
     city.dispatchEvent(new CustomEvent('team-placements',{detail:current().filter(a=>assigned.get(actorKey(a))?.office).map(a=>a.id)}));
     city.dispatchEvent(new CustomEvent('team-changed',{detail:hires.filter(m=>m.id.startsWith('resident/')).map(m=>m.name)}));
-    city.dispatchEvent(new CustomEvent('team-hosts',{detail:hires.map(m=>m.id)}));
+    city.dispatchEvent(new CustomEvent('team-hosts',{detail:{hires:hires.map(m=>m.id),jobs:team.jobs.filter(j=>j.channel==='room/'+place&&!['accepted','failed'].includes(j.state)&&!team.jobs.some(child=>child.parent===j.id&&child.state!=='failed'))}}));
   }
   function directory(){
     const rows=new Map<string,Member>();
@@ -349,18 +350,30 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     brief.value=r?.brief??'';
     const minutes=h('input',{attrs:{type:'number',min:5,max:10080,'aria-label':tr('Intervalo em minutos')}});
     minutes.value=String(r?.minutes??60);
+    const daily=h('input',{attrs:{type:'number',min:1,max:24,'aria-label':'Daily run limit'}});
+    const zone=h('input',{attrs:{'aria-label':'Time zone',maxlength:80}});
+    const start=h('input',{attrs:{type:'time','aria-label':'Quiet from'}});
+    const end=h('input',{attrs:{type:'time','aria-label':'Quiet until'}});
+    const hours=(rule?:typeof r)=>{
+      daily.value=String(rule?.daily??4);
+      zone.value=rule?.zone??(rule?'UTC':Intl.DateTimeFormat().resolvedOptions().timeZone);
+      start.value=rule?.quietStart??'';
+      end.value=rule?.quietEnd??'';
+    };
+    hours(r);
     area.append(h('small',{text:tr('Contrata e executa com Strata. Aguarda revisão antes de repetir.')}),office,skill,brief,
-      label(tr('Intervalo em minutos')),minutes,btn(tr('Iniciar rotina'),()=>{
+      label(tr('Intervalo em minutos')),minutes,label('Daily run limit'),daily,label('Time zone'),zone,
+      label('Quiet hours · optional'),start,end,btn(tr('Iniciar rotina'),()=>{
         if(!brief.value.trim())return brief.focus();
-        void request({kind:'routine',office:office.value,skill:skill.value,brief:brief.value.trim(),minutes:minutes.valueAsNumber});
+        void request({kind:'routine',office:office.value,skill:skill.value,brief:brief.value.trim(),minutes:minutes.valueAsNumber,daily:daily.valueAsNumber,zone:zone.value.trim(),quietStart:start.value||undefined,quietEnd:end.value||undefined});
       }));
     office.onchange=()=>{
       const saved=rules.find(item=>item.office===office.value);
       brief.value=saved?.brief??'';
       skill.value=saved?.skill||names[office.value]||skills[0];
-      minutes.value=String(saved?.minutes??60);
+      minutes.value=String(saved?.minutes??60);hours(saved);
     };
-    for(const item of rules)area.append(btn((places.get(item.office)??item.office)+' · '+(item.enabled?tr('Pausar rotina'):tr('Retomar rotina')),
+    for(const item of rules)area.append(h('small',{text:routineWindow(item,team.jobs,Date.now())+' · '+(item.zone??'UTC')}),btn((places.get(item.office)??item.office)+' · '+(item.enabled?tr('Pausar rotina'):tr('Retomar rotina')),
       ()=>void request({kind:'pause',office:item.office,paused:item.enabled})));
     if(!mode)area.append(btn(team.syncRooms?tr('Parar sincronização'):tr('Sincronizar todas as tarefas das salas com Paperclip'),
       ()=>void request({kind:'mirror',enabled:!team.syncRooms})));
@@ -428,6 +441,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function jobCard(job:TeamJob){
     const states={working:tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
     const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]}),h('p',{text:job.brief}));
+    for(const [room,name] of routes().filter(([id])=>id.startsWith('venue/'+place+'/job/'+job.id+'/'))){
+      el.append(btn('Locate · '+name,()=>city.dispatchEvent(new CustomEvent('room-focus',{detail:room}))));
+    }
     if(job.goal){
       const plan=h('ol',{class:'crew-plan'});
       for(const [i,step] of job.goal.steps.entries()){

@@ -1,3 +1,4 @@
+import {routineWindow,validWindow} from '../shared/routine-window';
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdir,readFile,rename,writeFile} from 'node:fs/promises';
 import {join,dirname,basename} from 'node:path';
@@ -127,7 +128,7 @@ export class CityTeam {
     try{
       const t=await this.read();
       const rule=t.routines?.filter(r=>r.enabled&&r.next<=Date.now()&&
-        !t.jobs.some(j=>j.routine==='room/'+r.office&&j.state==='ready')).sort((a,b)=>a.next-b.next)[0];
+        routineWindow(r,t.jobs,Date.now())==='Due').sort((a,b)=>a.next-b.next)[0];
       if(rule&&!t.jobs.some(j=>j.state==='working')){
         const roster=recruits.map(([name])=>t.members.find(m=>m.id==='resident/'+name)??
           {id:'resident/'+name,name,role:'',skills:[]});
@@ -196,9 +197,9 @@ export class CityTeam {
       if(a.kind==='routine'){
         if(reader!=='owner'||!text(a.brief,4000)||privateDetails(a.brief)||!text(a.office,48)||
           !/^[a-z0-9_-]+$/.test(a.office)||!text(a.skill,120)||!Object.hasOwn(catalog,a.skill)||
-          !Number.isInteger(a.minutes)||a.minutes<5||a.minutes>10080)return false;
+          !validWindow(a)||!Number.isInteger(a.minutes)||a.minutes<5||a.minutes>10080)return false;
         const others=(t.routines??[]).filter(r=>r.office!==a.office);
-        t.routines=[{office:a.office,brief:a.brief,skill:a.skill,minutes:a.minutes,next:Date.now(),enabled:true},...others];
+        t.routines=[{office:a.office,brief:a.brief,skill:a.skill,minutes:a.minutes,daily:a.daily??4,zone:a.zone??'UTC',quietStart:a.quietStart,quietEnd:a.quietEnd,next:Date.now(),enabled:true},...others];
         return true;
       }
       if(a.kind==='pause'){
@@ -244,7 +245,7 @@ export class CityTeam {
         }
         if(scheduled){
           const rule=t.routines?.find(r=>a.channel==='room/'+r.office);
-          if(!rule?.enabled)return false;
+          if(!rule||routineWindow(rule,t.jobs,Date.now())!=='Due')return false;
           rule.next=Date.now()+60000*rule.minutes;
         }
         t.jobs.unshift({id,source,reader:a.channel.startsWith('dm/')?reader:undefined,routine:scheduled?a.channel:undefined,at:Date.now(),state:'working',members:people,channel:a.channel,brief:a.brief,parent:a.parent,worker:a.worker,tool:a.tool,outputs:[]});

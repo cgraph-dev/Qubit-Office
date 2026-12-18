@@ -9,14 +9,14 @@ export type TeamJob={
   review?:string;reader?:string;routine?:string;source?:string;
   board?:{issue:string;approval:string;label:string;status:string;spent:number;budget:number};
 };
-export type Routine={office:string;brief:string;skill:string;minutes:number;next:number;enabled:boolean};
+export type Routine={daily?:number;zone?:string;quietStart?:string;quietEnd?:string;office:string;brief:string;skill:string;minutes:number;next:number;enabled:boolean};
 export type Team={guest?:boolean;routine?:Routine;routines?:Routine[];syncRooms?:boolean;intake?:boolean;discovery?:boolean;version:number;members:Member[];jobs:TeamJob[]};
 export type TeamAction=
   | {kind:'goal';office:string;brief:string;approved:true}
   | {kind:'resume';id:string}
   | {kind:'stop';id:string}
   | {kind:'discovery';enabled:boolean}
-  | {kind:'routine';office:string;brief:string;skill:string;minutes:number}
+  | ({kind:'routine'} & Omit<Routine,'next'|'enabled'>)
   | {kind:'pause';office?:string;paused:boolean}
   | {kind:'intake';enabled:boolean}
   | {kind:'mirror';enabled:boolean}
