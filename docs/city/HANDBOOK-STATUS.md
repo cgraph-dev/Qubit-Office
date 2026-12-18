@@ -6,6 +6,10 @@ The handbook dated 18 December 2026 supersedes earlier product direction. Keep t
 
 ### 19 December · City operations
 
+- Build 663e5114 adds an independent local Ollama Gemma 4 reviewer for council risk turns and optional Nomic embeddings for semantic Library search. Visitor and agent consoles now share provider selection, activity history, terminal controls and a one-send full-permissions checkbox. Full permissions are restricted to owner private messages and expose read-only Git status, tracked files and diff summary.
+- Production workers remain local disposable sessions. The default route is still Strata. Gemma is an independent local provider, not an external production account.
+- The renderer already has venue-specific horizons, lighting, room FX, weather and seasonal animation. A complete engine replacement and a UE-style asset pipeline are not implemented.
+
 - Build 38ae162d. The browser sweep in `scripts/check-city-floor.mjs` reached 46 public destinations with 46 integrated stages. Three restricted venues have layout coverage only in this sweep. The populated workspace reopened after the commute path fix. The new views in local `operations.jpg` await separate visual review.
 - In `scripts/check-city-dispatch.mjs`, a private preview team sent a service brief through Mika, Theo, Nadia, Ravi and Iris. Five Qubit sessions used one local Strata model. The hotel checklist reached human review and remains unapproved. Local evidence is in `~/Projects/Qubit-City-Review/dispatch.json`. This bounded workflow routes up to four tasks and does not establish independent provider operation or unrestricted autonomy.
 
