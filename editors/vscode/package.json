@@ -1,0 +1,19 @@
+{
+  "name":"city-inbox",
+  "displayName":"Qubit City Inbox",
+  "description":"Send selected text to local city agents and view their replies.",
+  "publisher":"qubit-office-local",
+  "version":"1.0.0",
+  "engines":{"vscode":"^1.90.0"},
+  "extensionKind":["ui"],
+  "main":"./extension.cjs",
+  "contributes":{
+    "commands":[
+      {"command":"qubitCity.join","title":"Qubit City: Join Shared Team"},
+      {"command":"qubitCity.send","title":"Qubit City: Send to Agent"},
+      {"command":"qubitCity.inbox","title":"Qubit City: Open Inbox"},
+      {"command":"qubitCity.leave","title":"Qubit City: Disconnect Team"}
+    ],
+    "menus":{"editor/context":[{"command":"qubitCity.send","when":"editorHasSelection","group":"navigation@90"}]}
+  }
+}
