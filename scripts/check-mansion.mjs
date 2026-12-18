@@ -32,7 +32,7 @@ try{
       localStorage.setItem('office.city.proof.'+workspace,proof);
     },[workspace,proof]);
     await page.goto(url+'/?city=1&lang=en');
-    await page.locator('.city-team').getByRole('button',{name:'Nora',exact:true}).click();
+    await page.locator('.city-team').getByRole('button',{name:'Mansion',exact:true}).click();
     await page.locator('.mansion-flow > textarea').first().waitFor({state:'attached'});
     return page;
   };
@@ -41,7 +41,7 @@ try{
   await panel.getByLabel('Conversation mode').selectOption('plan',{timeout:15000});
   await panel.locator('.mansion-flow > textarea').fill(
     'Write a short friendly English invitation from Nora to Alex for the Qubit City open house on Saturday at noon. Mention the library. Sign as Nora.');
-  await panel.getByText('Send to Nora',{exact:true}).click();
+  await panel.getByText('Send request',{exact:true}).click();
   await panel.getByText('Approve this plan',{exact:true}).waitFor();
   const proposal=await read();
   assert.equal(proposal.work.length,0);

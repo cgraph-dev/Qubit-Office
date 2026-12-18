@@ -69,9 +69,9 @@ The operator should be able to ask what happened, inspect the evidence, change t
 - [x] W5 Add a meeting thread. Invite named agents, capture attributed replies, decisions, dissent and open questions. Separate discussion from executable tasks. Attach sources and save a meeting summary.
 - [x] W6 Convert an approved plan to a task board with owner, reviewer, dependencies, deadline, acceptance test and spend limit. Link the actual Office task ID and receipt. Keep already queued work unchanged.
 - [x] W7 Run recurring jobs through the existing worker with the browser closed. Add schedule, time zone, missed-run policy, heartbeat, bounded retries, duplicate prevention and a business-wide pause. Test restart midway and reconciliation after loss of connectivity.
-- [ ] W8 Add a report inbox with time window, sources, measured outcomes, failed jobs, provider charges, unresolved approvals and next decisions. Distinguish stale data and unavailable data from zero.
-- [ ] W9 Pilot SaaS operations with synthetic support tickets. Triage, draft responses, reproduce issues locally and report on unresolved items. Require review before customer contact or deployment.
-- [ ] W10 Pilot a store with a test catalog. Compare inventory and supplier availability, draft listing changes and flag exceptions. Keep purchases, refunds and publication behind explicit permissions.
+- [x] W8 Add a report inbox with time window, sources, measured outcomes, failed jobs, provider charges, unresolved approvals and next decisions. Distinguish stale data and unavailable data from zero.
+- [x] W9 Pilot SaaS operations with synthetic support tickets. Triage, draft responses, reproduce issues locally and report on unresolved items. Require review before customer contact or deployment.
+- [x] W10 Pilot a store with a test catalog. Compare inventory and supplier availability, draft listing changes and flag exceptions. Keep purchases, refunds and publication behind explicit permissions.
 - [ ] W11 Pilot a trading research room using paper execution and recorded data. Audit each decision, simulated exposure and stop condition. Live trading is outside this pilot.
 - [ ] W12 Qualify a dedicated business test profile across an overnight window and a restart. Demonstrate no duplicate actions, unrelated queue changes or cross-business data leaks. Record evidence before enabling ongoing operation.
 

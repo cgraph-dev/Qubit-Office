@@ -30,10 +30,10 @@ The handbook dated 18 December 2026 supersedes earlier product direction. Keep t
 | W5, Island B | C01–C04, D05 | Background CLI sessions have evidence. A native multi-seat council needs participant receipts. |
 | W6, Island B | C05–C10, E08 | Local goal plans are drafts. No automatic import into real Qubit tasks. |
 | W7, Island C | B09, G01–G02 | Distinguish the existing native scheduler from optional local routines. |
-| W8, Island C | E09, G03–G04 | Local downloads and reports exist. Verify real artifact and reviewer identity. |
+| W8, Island C | E09, G03–G04 | Reports inbox tested with local task and receipt data. Production identity checks remain separate. |
 | Island D | D01–D10, E01–E10 | Preserve native renderer, drawer, terminal and movement through the new slice. |
-| W9, Island E | G08, T05 | Synthetic support pilot pending. |
-| W10, Island E | G05–G07 | Store pilot needs scoped source and approval evidence. |
+| W9, Island E | G08, T05 | Synthetic support pilot reviewed on local Strata. |
+| W10, Island E | G05–G07 | Test catalog and reviewed order draft exercised in an isolated workspace. |
 | W11, Island E | F13, G06 | Paper research only. No live trading. |
 | W12, Island E | G10–G12, H07–H08 | Overnight recovery, second tenant and release review pending. |
 
@@ -109,3 +109,13 @@ The Node host must remain available, or restart to reconcile pending work. The s
 check-mansion-schedule.mjs closed Chromium before delivery. The first scheduled test delivered a revision request and correctly withheld release. A separate invitation test released tasks 1 and 2, with no browser or API wake-up during the scheduled slot. Their writer and reviewer receipts were run_523734fc6b964e3c, run_881f72c7140d4175, run_5d22853942b14e2b and run_99aca6eac9444813. Each recorded zero cost. No ongoing schedule remains from these checks.
 
 Qubit-AIO revisions 1606feb4a and 32a64cde6. The focused suites passed 54 Python tests and 56 Office tests. The production build and type checks passed. The added pilot controls use English. No external publication, paid run or production accounting change was performed.
+
+## W8–W10 local pilots (2026-12-18)
+
+Open **Reports**, **SaaS** or **Store** in the City sidebar. Each pilot starts with local checks. Prepare a plan, approve the local work and inspect the draft and supervisor review. Request changes or accept the internal draft when eligible. Approval here grants no external permissions.
+
+- **W8** covers 24 hours, 7 days or 30 days. Inspect source records, outcomes, failures and provider receipts. Pending decisions include older unresolved items. A stale snapshot, unavailable data and unknown charges carry separate labels.
+- **W9** groups synthetic tickets, drafts support replies and reproduces reload and edit conflicts locally. D-12 still needs browser evidence. The support draft in `support.md` does not contact customers or deploy fixes.
+- **W10** compares available inventory with supplier stock, flags missing supplier data for LP-40 and corrects an unsupported refund promise. The draft in `catalog.md` cannot publish, purchase or issue refunds.
+
+The browser checks in `scripts/check-city-pilots.mjs` used fresh preview workspaces. Both drafts passed review and were accepted internally by the test. After reload, Reports showed SaaS runs `run_e91f5adb45b14bcf` and `run_13a344f7e3414004`, and Store runs `run_d057aae257404de3` and `run_d14c07e78cba4e73`. All four settled at $0.00. The separate `scripts/check-city-reports.mjs` check covered empty, stale and unavailable states.

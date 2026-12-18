@@ -32,7 +32,7 @@ try{
   await page.goto(url+'/?city=1&lang=en');
   const panel=page.locator('.city-team');
   const click=name=>panel.getByRole('button',{name,exact:true}).click();
-  await click('Nora');
+  await click('Mansion');
   await panel.getByLabel('Conversation mode').selectOption('plan');
   await panel.getByText('Deadline and schedule',{exact:true}).click();
   await panel.getByLabel('Hours per delivery').fill('6');
@@ -40,9 +40,9 @@ try{
   await panel.getByLabel('Local time').fill(new Date(Date.now()+90000).toISOString().slice(11,16));
   await panel.getByLabel('Time zone').fill('UTC');
   await panel.getByLabel('If missed').selectOption('once');
-  await panel.getByPlaceholder('Message Nora or describe a letter').fill(
+  await panel.getByPlaceholder('Ask a question or describe a letter').fill(
     'Write a letter from Nora inviting Alex to a library event. Choose your own wording. Use the names Alex and Nora.');
-  await click('Send to Nora');
+  await click('Send request');
   await panel.getByText('Approve this plan',{exact:true}).waitFor();
   const proposal=await request();
   assert.equal(proposal.plan.hours,6);

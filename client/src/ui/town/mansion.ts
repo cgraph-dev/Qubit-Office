@@ -4,7 +4,7 @@ import type {Rooms} from './desks';
 
 type Turn={author:string;text:string;run?:string;seat?:number;cost?:number;session?:string};
 type State=Operations&{
-  revision:number;project:string;thread:Turn[];phase:string;status:string;stopped:boolean;lease?:string;
+  pilot?:string;revision:number;project:string;thread:Turn[];phase:string;status:string;stopped:boolean;lease?:string;
   expires:number;grant:string;
   error?:string;unsettled:number;artifact?:string;hash?:string;passed?:boolean;notes:Record<string,string[]>;
   work:{id:number;status:string;assignee_id:number;run_id:string}[];
@@ -23,10 +23,10 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
   const key='office.city.proof.'+workspace;
   const proof=localStorage.getItem(key)??crypto.randomUUID();
   localStorage.setItem(key,proof);
-  const title=h('strong',{text:'Nora · Mansion · local profile'});
+  const title=h('strong',{text:'Mansion · local profile'});
   const notice=h('small',{role:'status',text:'Connecting to Qubit…'});
   const main=h('div',{class:'mansion-flow'});
-  const input=h('textarea',{attrs:{rows:4,maxlength:4000,placeholder:'Message Nora or describe a letter'}});
+  const input=h('textarea',{attrs:{rows:4,maxlength:4000,placeholder:'Ask a question or describe a letter'}});
   const mode=h('select',{attrs:{'aria-label':'Conversation mode'}});
   for(const [id,name] of [['chat','Chat · no task'],['plan','Prepare a letter'],['council','Council · up to four local turns']])
     mode.add(new Option(name,id));
@@ -102,6 +102,10 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
     if(s.unsettled&&!working){
       main.append(line('Execution blocked. Check the receipt in this profile. A missing cost cannot be recorded as zero.'));
     }
+    if(s.pilot&&!s.stopped&&!['idle','accepted','cancelled','failed','interrupted'].includes(s.status)){
+      main.append(line('Open '+(s.pilot==='saas'?'SaaS':'Store')+' to review this work.'),workHistory(s));
+      return;
+    }
     if(s.stopped)actions.append(button('Reset stop',()=>void send('reset')));
     else if(working){
       actions.append(button(s.status==='paused'?'Resume':'Pause after turn',()=>void send(s.status==='paused'?'resume':'pause')),
@@ -115,7 +119,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
     }else if(s.status==='approval'){
       options.show('plan',s.plan);
       main.append(line(s.plan.goal),terms(s.plan),line(s.plan.steps.join(' → ')),line(s.plan.checks.join(' · ')),
-        line('Editor #'+s.plan.worker+' → Nora #'+s.plan.reviewer+' · two local turns · todo only · $0'),
+        line('Editor #'+s.plan.worker+' → reviewer #'+s.plan.reviewer+' · two local turns · todo only · $0'),
         line('Approval expires '+new Date(s.expires*1000).toLocaleTimeString()));
       input.hidden=false;
       main.append(line('Two connection retries before dispatch. Stops on unresolved cost, rejected review or owner stop.'));
@@ -135,9 +139,9 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
       mode.hidden=input.hidden=!!s.unsettled;
       if(s.schedule){mode.value='chat';mode.hidden=true;}
       if(!s.unsettled)options.show(mode.value);
-      if(!s.unsettled)actions.append(button('Send to Nora',()=>void send(mode.value,{},true)));
+      if(!s.unsettled)actions.append(button('Send request',()=>void send(mode.value,{},true)));
     }
-    if(s.artifact)main.append(h('details',{},h('summary',{text:'Read letter'}),line(s.artifact)),
+    if(s.artifact&&!s.pilot)main.append(h('details',{},h('summary',{text:'Read letter'}),line(s.artifact)),
       button('Download '+(s.status==='accepted'?'letter':'draft'),()=>download('letter.md',s.artifact!)));
     const evidence=h('details',{},h('summary',{text:'Work and receipts · revision '+s.revision}),
       ...s.work.map(w=>line('#'+w.id+' · '+w.status+' · '+(w.run_id||'—'))),

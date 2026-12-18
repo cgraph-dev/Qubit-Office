@@ -1,3 +1,4 @@
+import {operationsInbox} from './operations-inbox';
 import {mansion} from './mansion';
 import type {Rooms} from './desks';
 import {showRuntime} from './runtime';
@@ -158,7 +159,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
-      else if(!aside.hidden&&tab!=='runtime'&&tab!=='mansion')render();
+      else if(!aside.hidden&&tab!=='runtime'&&!['mansion','reports','saas','store'].includes(tab))render();
     }catch{notice.textContent=tr('Indisponível agora');}
     finally{loading=false;busy=false;}
   }
@@ -484,10 +485,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     queue.bind(null);
     body.replaceChildren();
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Nora']]:[])]){
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store']]:[])]){
       const b=btn(name,()=>{tab=id;council=false;render();});
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
+    if(['reports','saas','store'].includes(tab)&&!team.guest&&!ctx.store.mock)operationsInbox(body,workspaceId,tab);
     if(tab==='mansion'&&!team.guest&&!ctx.store.mock)mansion(body,workspaceId,rooms,place,council);
     if(tab==='runtime')void showRuntime(body,workspaceId,(id,draft)=>{
       const worker=current().find(a=>a.id===id&&a.provider==='qubit'&&!a.qubitSession);

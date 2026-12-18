@@ -11,7 +11,7 @@ try{
   const panel=page.locator('.city-team');
   const click=name=>panel.getByRole('button',{name,exact:true}).click();
   const notebooks=()=>panel.locator('summary').filter({hasText:'Room notebooks'}).click();
-  await click('Nora');
+  await click('Mansion');
   await notebooks();
   await panel.getByLabel('Source room').selectOption('hotel:0');
   await click('Preview changes');
@@ -21,11 +21,11 @@ try{
   await notebooks();
   await panel.getByLabel('Restore room notes').setInputFiles({name:'notes.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify({notes:{'hotel:0':['Idea A','Plan D','Report C']}}))});
-  assert.match(await panel.innerText(),/Plan B → Plan D/);
+  await panel.getByText('Plan B → Plan D').waitFor();
   await click('Restore this notebook');
   await panel.getByText('Work and receipts · revision 2').waitFor();
   await page.reload();
-  await click('Nora');
+  await click('Mansion');
   await notebooks();
   await panel.locator('summary').filter({hasText:'hotel:0'}).click();
   assert.match(await panel.innerText(),/Plan D/);

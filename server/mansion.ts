@@ -6,7 +6,7 @@ import {lstat,mkdir,readdir,readFile,readlink,realpath,writeFile} from 'node:fs/
 import {companyId} from '../shared/companies';
 
 const active=new Map<string,Promise<void>>();
-const allowed=new Set(['read','chat','council','comment','plan','approve','accept','revise','pause',
+const allowed=new Set(['read','reports','fixture','chat','council','comment','plan','approve','accept','revise','pause',
   'resume','cancel','stop','reset','recover','unschedule','note','restore']);
 type Payload=Record<string,unknown>;
 async function prepare(root:string,id:string,proof:string){

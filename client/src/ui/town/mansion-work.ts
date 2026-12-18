@@ -30,7 +30,7 @@ export function workOptions(){
     if(!value||value.length>4000){file.value='';file.setCustomValidity('Use at most 4,000 characters');file.reportValidity();return;}
     file.setCustomValidity('');sources.value=value.trim();
   };
-  const meeting=h('div',{class:'mansion-flow'},line('Nora chairs. Invite one or both specialists.'),
+  const meeting=h('div',{class:'mansion-flow'},line('The supervisor chairs. Invite one or both specialists.'),
     field('Editor · writing',editor),field('Analyst · evidence',analyst),field('References · text only',sources),file);
   const hours=h('input',{attrs:{type:'number',min:1,max:720,value:24}});
   const repeat=toggle(false);
@@ -75,7 +75,7 @@ export function workHistory(s:Operations){
     const receipt=(id:string,status:string,cost:number|null)=>id?
       id+' · '+(status||'unknown')+' · '+(cost==null?'cost unknown':cost+'¢'):'Awaiting run';
     board.append(h('article',{},h('strong',{text:'#'+c.task+' · '+(c.released?'Released':c.status)}),
-      line(c.scope.goal),line('Editor #'+c.owner+' → Nora #'+c.reviewer),
+      line(c.scope.goal),line('Owner #'+c.owner+' → reviewer #'+c.reviewer),
       line('Due '+when(c.due)+' · limit '+c.scope.cost+'¢'),line(c.scope.checks.join(' · ')),
       line('1. Write · '+receipt(c.run_id,c.receipt,c.cost)),
       line('2. Review after writing · '+receipt(c.review_run,c.review_receipt,c.review_cost)),
