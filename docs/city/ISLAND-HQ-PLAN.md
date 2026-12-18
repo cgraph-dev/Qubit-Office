@@ -1,4 +1,8 @@
-# Island HQ · One city, several businesses
+# Island HQ · City team
+
+**December 18, 2026** · The city now opens directly to buildings, people and conversations. The owner retired business setup and sign-in from this workflow. Older company milestones below describe the previous interface. Existing records stay on disk. See [City team](TEAM-SOURCES.md) for hiring, local work, session messaging and the remaining integration gaps.
+
+Room scenes resume while the city stays open. Hiring, roles, local messages and reviews survive reloads in the same browser profile. A successful local Strata run demonstrates the local workflow only. Production Qubit verification still requires a real Qubit worker to accept a job, deliver its result and record a matching receipt.
 
 **Owner's working checklist** · [Business milestones W1–W12](BUSINESS.md) · [Field guide](../README.md)
 
