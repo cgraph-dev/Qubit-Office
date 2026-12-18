@@ -50,3 +50,14 @@ it('prioritizes the followed speaker and keeps action captions off name tags', (
   chat.paint([{x: 200, y: 160, width: 80}]);
   expect(fillText.mock.calls.map(([text]) => text)).toEqual(['reply']);
 });
+
+it('projects stage lines without baking any speech into the low-resolution texture',async()=>{
+  const {sceneLines}=await import('../../world/render/officeBubble');
+  const canvas={} as HTMLCanvasElement;
+  sceneLines.set(canvas,[]);
+  const chat=conversations({canvas} as CanvasRenderingContext2D,1,0,0,384,224,true);
+  chat.add('Penthouse pitch',192,110,false);
+  chat.add('Hello',150,100,true);
+  chat.paint();
+  expect(sceneLines.get(canvas)).toMatchObject([{text:'Penthouse pitch',x:192,y:110,speech:false},{text:'Hello',speech:true}]);
+});

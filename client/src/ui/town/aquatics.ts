@@ -1,10 +1,11 @@
+import {conversations} from './conversation';
 import { lounger, swimmer } from './summer';
 import { tr } from '../../../../shared/i18n';
 import { tools } from '../../art/town/horticulture';
 import type { AgentInfo } from '../../../../shared/types';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const ink = '#30253f', white = '#fff6db', coral = '#f44765';
+const white = '#fff6db', coral = '#f44765';
 export function poolBeat(seconds: number) {
   const age = seconds % 64;
   if (age >= 10 && age < 15) return tr('Socorro! Chame o salva-vidas!');
@@ -77,13 +78,9 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
   if (incident && t>=39 && t<43) oval(target,183,17,4,'#f8dd3855');
   const text = speech && (alert || (incident && t>=39)) && poolBeat(t);
   if (text) {
-    c.save();
-    c.font='bold 11px system-ui';
-    c.textAlign='center';
-    const width=c.measureText(text).width+14;
-    box(192-width/2,115,width,17,ink);
-    c.fillStyle=white;
-    c.fillText(text,192,127);
-    c.restore();
+    const chat=conversations(c,1,0,0,384,224,true);
+    const speaker=t<15?x:t>=39&&t<43?target:guard+(target+20-guard)*meet;
+    chat.add(text,speaker,t>=39?151:117,true,true);
+    chat.paint();
   }
 }

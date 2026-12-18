@@ -1,3 +1,4 @@
+import {sceneLines as stageSpeech,paintOfficeBubble,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W} from '../../world/render/officeBubble';
 import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
@@ -102,9 +103,10 @@ export function conversations(
   }
   function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1) {
     if (!bubbles.length) return;
+    const scene=stageSpeech.get(c.canvas);
+    if(scene){scene.push(...bubbles);return;}
     c.save();
     c.scale(1 / scale, 1 / groundY);
-    c.font = 'bold 12px system-ui';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const used: { left: number; top: number; right: number }[] = [];
@@ -114,10 +116,25 @@ export function conversations(
     for (const bubble of bubbles.sort((a, b) => b.priority - a.priority)) {
       if (used.length >= limit) break;
       const x = Math.round(bubble.x * scale);
-      let top = Math.round(bubble.y * groundY) - 33;
-      const w = Math.min(width - 8, Math.ceil(c.measureText(bubble.text).width) + 20);
+      const speech=bubble.speech||bubble.priority===5;
+      const h=speech?SAY_H:BUBBLE_H;
+      c.font=speech?SAY_FONT:BUBBLE_FONT;
+      let top=Math.round(bubble.y*groundY)-h-7;
+      const max=Math.min(width-8,speech?SAY_MAX_W:BUBBLE_MAX_W);
+      let fitted=bubble.text;
+      if(c.measureText(fitted).width>max-14){
+        const chars=Array.from(fitted);
+        let lo=0,hi=chars.length;
+        while(lo<hi){
+          const mid=Math.ceil((lo+hi)/2);
+          if(c.measureText(chars.slice(0,mid).join('')+'…').width<=max-14)lo=mid;
+          else hi=mid-1;
+        }
+        fitted=chars.slice(0,lo).join('')+'…';
+      }
+      const w=Math.min(max,Math.round(c.measureText(fitted).width+14));
       if (bubble.priority===5) top=Math.max(3-oy,top);
-      if (w < 40 || top + oy < 2) continue;
+      if (w < 14 || top + oy < 2) continue;
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));
       if (
         bubble.priority!==5 && labels.some(
@@ -131,23 +148,9 @@ export function conversations(
       if (used.some((r) => Math.abs(top - r.top) < 34 && left < r.right + 4 && left + w + 4 > r.left))
         continue;
       used.push({ left, top, right: left + w });
-      const tip = Math.max(left + 12, Math.min(left + w - 12, x));
-      c.globalAlpha = bubble.alpha;
-      c.fillStyle = bubble.priority===5 ? '#ffffff' : bubble.speech ? '#fff3ce' : '#ccf5ff';
-      c.strokeStyle = '#352837';
-      c.lineWidth = 2;
-      c.beginPath();
-      c.roundRect(left, top, w, 24, 7);
-      c.fill();
-      c.stroke();
-      c.beginPath();
-      c.moveTo(tip - 5, top + 23);
-      c.lineTo(x, top + 30);
-      c.lineTo(tip + 5, top + 23);
-      c.stroke();
-      c.fill();
-      c.fillStyle = '#29213d';
-      c.fillText(bubble.text, left + w / 2, top + 12, w - 12);
+      c.textAlign='left';
+      paintOfficeBubble(c,{x:left,y:top,w,h,alpha:bubble.alpha,tone:speech?'say':'info',
+        chip:false,lifted:false,fitted,icon:''},x,0);
     }
     c.restore();
   }

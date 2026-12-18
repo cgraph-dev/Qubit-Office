@@ -1,3 +1,4 @@
+import {sceneLines} from '../../world/render/officeBubble';
 import {fairground} from '../../art/town/greenway';
 import { cityTeam } from './city-team';
 import { activityPlan, activityTiles, type Footprint } from './walkways';
@@ -178,6 +179,7 @@ function openHarbor(ctx: UiContext) {
   function update() {
     clearTimeout(timer);
     if (!dialog.open || local.hidden || document.hidden) return;
+    sceneLines.set(stage,[]);
     const guests=present();
     const here=guests.length ? guests : work.cast();
     const a = here.find((candidate) => candidate.id === agentId) ?? here[0];

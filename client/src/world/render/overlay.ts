@@ -1,3 +1,5 @@
+import {UI_FONT,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W,paintOfficeBubble,sceneLines,type Tone} from './officeBubble';
+export {SAY_MAX_W,BUBBLE_MAX_W} from './officeBubble';
 // Passada em ESPAÇO DE TELA (texto nítido na resolução do dispositivo): etiquetas de nome com a
 // conta, balões de atividade, nomes das salas, textos das placas e destaque da seleção.
 //
@@ -18,12 +20,9 @@ import { drawFxBanner } from './github-fx';
 import type { HeadInfo, Renderer } from './renderer';
 import { tr } from '../../../../shared/i18n';
 
-// A Pixelify Sans tem o "C" maiúsculo quase fechado (lê-se "Oopa" em vez de "Copa") em qualquer
-// peso/tamanho usado no canvas; os textos do mundo usam a fonte do sistema, sempre legível.
-const UI_FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif';
 const LABEL_FONT = `600 10.5px ${UI_FONT}`;
-const BUBBLE_FONT = `500 11.5px ${UI_FONT}`;
-const SAY_FONT = `500 10.5px ${UI_FONT}`;
+
+
 const FLOAT_FONT = `800 12px ${UI_FONT}`;
 const CHIP_FONT = `700 8px ${UI_FONT}`;
 const BADGE_FONT = `700 8px ${UI_FONT}`;
@@ -34,9 +33,9 @@ const CORE_FONT_SMALL = `600 9.5px ${UI_FONT}`;
 const signFont = (size: number) => `700 ${size}px ${UI_FONT}`;
 
 /** Largura máxima dos balões (o de alerta é maior: o motivo é a informação acionável). */
-export const BUBBLE_MAX_W = 220;
+
 export const ALERT_MAX_W = 340;
-const BUBBLE_H = 20;
+
 const LABEL_H = 15;
 const RECENT_MS = 4000;
 /** Altura mínima (px CSS) da placa na tela para escrever o nome nela. */
@@ -56,17 +55,12 @@ const CORE_NAMES: Record<string, string> = {
   'core:lounge': tr('Lounge'),
 };
 
-/** 'shell' = espera de shell: balão escuro de terminal com texto verde. 'say' = fala das rodas (papo, torcida, apostas). */
-type Tone = 'info' | 'alert' | 'deliver' | 'shell' | 'say';
-/** Largura máxima da fala das rodas (menor que a do balão de atividade). */
-export const SAY_MAX_W = 170;
-const SAY_H = 17;
 /** Ícone do balão de espera de shell. */
 export const SHELL_BUBBLE_ICON = '⏳';
 
 interface Bubble {
   type: 'bubble';
-  ch: Character;
+  ch: Character|null;
   head: HeadInfo;
   icon: string;
   text: string;
@@ -370,6 +364,18 @@ export class Overlay {
       }
     }
 
+    const stage=this.renderer.venueStage;
+    const rect=this.renderer.stageRect;
+    if(stage&&rect&&opts.bubbles!=='none'){
+      const lines=sceneLines.get(stage);
+      if(lines)for(const line of lines){
+        const x=rect.x+line.x*rect.w/stage.width;
+        const y=rect.y+line.y*rect.h/stage.height;
+        if(this.sx(x)<0||this.sx(x)>vw||this.sy(y)<0||this.sy(y)>vh+30)continue;
+        const head={x,y,feetY:y,visible:true,bx:x,by:y,bw:0,bh:0,depth:0};
+        items.push(this.takeBubble(null,head,line.speech?'💬':'',line.text,line.speech?'say':'info',55+line.priority,line.alpha,now));
+      }
+    }
     this.ration(zoom);
 
     // ---- posiciona (prioridade decrescente) e desenha (crescente: o mais importante por cima)
@@ -422,7 +428,7 @@ export class Overlay {
       if (it.type !== 'bubble' || (it.tone !== 'info' && it.tone !== 'shell' && it.tone !== 'say') || it.prio >= 75) continue;
       // por área FÍSICA (onde o personagem está agora), que é o que polui a tela
       const ch = it.ch;
-      rin.push({ room: `${Math.floor(ch.tx / COL_W)}:${ch.ty < CORRIDOR_Y ? 'n' : ch.ty < SOUTH_Y ? 'c' : 's'}`, prio: it.prio, changedAt: it.changedAt });
+      rin.push({ room: !ch?'venue-stage':`${Math.floor(ch.tx / COL_W)}:${ch.ty < CORRIDOR_Y ? 'n' : ch.ty < SOUTH_Y ? 'c' : 's'}`, prio: it.prio, changedAt: it.changedAt });
       idx.push(it);
     }
     if (!idx.length) return;
@@ -633,7 +639,7 @@ export class Overlay {
 
   // =================================================================== balões
 
-  private takeBubble(ch: Character, head: HeadInfo, icon: string, text: string, tone: Tone, prio: number, alpha: number, changedAt: number): Bubble {
+  private takeBubble(ch: Character|null, head: HeadInfo, icon: string, text: string, tone: Tone, prio: number, alpha: number, changedAt: number): Bubble {
     let b = this.bubblePool[this.nb];
     if (!b) {
       b = { type: 'bubble', ch, head, icon, text, tone, prio, alpha, chip: false, extraLift: 0, changedAt, x: 0, y: 0, w: 0, h: 0, fitted: '', lifted: false };
@@ -657,6 +663,10 @@ export class Overlay {
 
   private bubbleFor(ch: Character, head: HeadInfo, now: number, opts: WorldOptions, selected: boolean, hovered: boolean): Bubble | null {
     if (opts.bubbles === 'none') return null;
+    if(ch.roomId.includes('/job/') && ch.info.activity && (opts.bubbles==='all'||selected||hovered||ch.mode==='work')){
+      const act=ch.info.activity;
+      return this.takeBubble(ch,head,act.icon,act.text,ch.mode==='work'?'info':'deliver',selected?80:60,1,act.at);
+    }
     if (ch.mode === 'wait') return this.takeBubble(ch, head, '✋', this.sim.visit ? tr('Esperando o dono') : waitBubbleText(ch.info.waitingFor), 'alert', 100, 1, now);
     if (ch.bubbleText && now < ch.bubbleUntil) {
       const a = Math.min(1, (now - ch.bubbleAt) / 150, (ch.bubbleUntil - now) / 400);
@@ -718,7 +728,7 @@ export class Overlay {
   private layoutBubble(b: Bubble): void {
     const { camera } = this;
     // acima do ícone da cabeça (quando houver), que é desenhado em espaço de mundo
-    const lift = Math.max(1, this.iconLift(b.ch)) * this.zoom + b.extraLift;
+    const lift = Math.max(1, b.ch?this.iconLift(b.ch):1) * this.zoom + b.extraLift;
     const headX = this.sx(b.head.x);
     const headY = this.sy(b.head.y);
     const say = b.tone === 'say';
@@ -769,78 +779,7 @@ export class Overlay {
   }
 
   private drawBubble(b: Bubble, now: number): void {
-    const { ctx } = this;
-    const { x, y, w, h } = b;
-    const headX = this.sx(b.head.x);
-    const tone = b.tone;
-    const bg = tone === 'alert' ? '#ffcf4a' : tone === 'deliver' ? '#e2f0ff' : tone === 'shell' ? '#1d2433' : tone === 'say' ? '#ffffff' : '#fffdf8';
-    const border = tone === 'alert' ? '#c58f10' : tone === 'deliver' ? '#7aa7d9' : tone === 'shell' ? '#4b5d7e' : tone === 'say' ? 'rgba(40,48,66,0.38)' : 'rgba(40,48,66,0.22)';
-    const fg = tone === 'alert' ? '#3b2a00' : tone === 'deliver' ? '#17324f' : tone === 'shell' ? '#b9f6b4' : tone === 'say' ? '#1d2330' : '#232a36';
-    const pulse = tone === 'alert' ? 1 + Math.sin(now / 160) * 0.035 : 1;
-    ctx.save();
-    ctx.globalAlpha = b.alpha;
-    if (b.lifted) {
-      // conector até a posição normal do rabicho (o balão subiu para desviar de outro)
-      const tx = Math.max(x + 8, Math.min(x + w - 8, Math.round(headX)));
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(tx + 0.5, y + h);
-      ctx.lineTo(tx + 0.5, y + 2 * h + 11);
-      ctx.stroke();
-    }
-    if (pulse !== 1) {
-      ctx.translate(headX, y + h);
-      ctx.scale(pulse, pulse);
-      ctx.translate(-headX, -(y + h));
-    }
-    const tailX = Math.max(x + 8, Math.min(x + w - 8, Math.round(headX)));
-    // sombra
-    ctx.fillStyle = 'rgba(16,20,32,0.22)';
-    ctx.beginPath();
-    ctx.roundRect(x, y + 2, w, h, 7);
-    ctx.fill();
-    // corpo + rabicho
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = border;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 7);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(tailX - 4.5, y + h - 1);
-    ctx.lineTo(tailX, y + h + 5);
-    ctx.lineTo(tailX + 4.5, y + h - 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(tailX - 4.5, y + h - 0.5);
-    ctx.lineTo(tailX, y + h + 5);
-    ctx.lineTo(tailX + 4.5, y + h - 0.5);
-    ctx.stroke();
-    ctx.fillStyle = bg;
-    ctx.fillRect(tailX - 4, y + h - 2, 8, 2);
-    // conteúdo
-    ctx.font = tone === 'say' && !b.chip ? SAY_FONT : BUBBLE_FONT;
-    ctx.fillStyle = fg;
-    if (tone === 'say' && !b.chip && b.fitted) {
-      ctx.textAlign = 'center';
-      ctx.fillText(b.fitted, x + w / 2, y + h / 2 + 1);
-      ctx.textAlign = 'left';
-    } else if (b.chip || !b.fitted) {
-      ctx.textAlign = 'center';
-      ctx.fillText(b.icon || '…', x + w / 2, y + h / 2 + 1);
-      ctx.textAlign = 'left';
-    } else {
-      let tx = x + 7;
-      if (b.icon) {
-        ctx.fillText(b.icon, tx, y + h / 2 + 1);
-        tx += this.measure(BUBBLE_FONT, b.icon) + 4;
-      }
-      ctx.fillText(b.fitted, tx, y + h / 2 + 1);
-    }
-    ctx.restore();
+    paintOfficeBubble(this.ctx,b,this.sx(b.head.x),now);
   }
 
   /** Mini-balões das conversas (só emoji). */

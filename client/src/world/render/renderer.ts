@@ -112,6 +112,7 @@ const VIGNETTE_EDGE = `rgba(18,40,26,${VIGNETTE_ALPHA})`;
 
 export class Renderer {
   venueStage?:HTMLCanvasElement;
+  stageRect?:{x:number;y:number;w:number;h:number};
   ctx: CanvasRenderingContext2D;
   readonly areas = new Map<string, AreaVis>();
   readonly heads = new Map<string, HeadInfo>();
@@ -435,6 +436,7 @@ export class Renderer {
   frame(now: number, dt: number, opts: WorldOptions, sel: { agent: string | null; room: string | null; hover: string | null }): void {
     const { ctx, camera } = this;
     this.motion = false;
+    this.stageRect=undefined;
     this.detailTime = reducedMotion() ? 0 : now / 1000;
     this.date.setTime(this.clock());
     this.dt = dt;
@@ -531,7 +533,8 @@ export class Renderer {
         if(stage && vis.layout.id==='venue/'+this.sim.site.place+'/scene'){
           ctx.save();
           ctx.imageSmoothingEnabled=false;
-          ctx.drawImage(stage,p.x+7,p.y+2,p.w-14,p.h-18);
+          const bounds=this.stageRect={x:p.x+7,y:p.y+2,w:p.w-14,h:p.h-18};
+          ctx.drawImage(stage,bounds.x,bounds.y,bounds.w,bounds.h);
           ctx.translate(p.x,p.y);
           stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime);
           ctx.restore();
