@@ -6,6 +6,7 @@ import {
   companyId,
   parseCompany,
   parseAssignments,
+  parseSupervisors,
   type Company,
   type CompanyDraft,
   type CompanySummary,
@@ -33,6 +34,10 @@ export class CompanyStore {
     if (stored.assignments !== undefined) {
       company.assignments = parseAssignments(stored.assignments, draft);
       if (!company.assignments) throw Error('Invalid Island assignments');
+    }
+    if (stored.supervisors !== undefined) {
+      company.supervisors = parseSupervisors(stored.supervisors, company.assignments ?? {});
+      if (!company.supervisors) throw Error('Invalid Island supervisors');
     }
     return company;
   }
@@ -88,7 +93,7 @@ export class CompanyStore {
     }
   }
 
-  save(draft: CompanyDraft, target?: { id: string; revision: number; assignments?: unknown }) {
+  save(draft: CompanyDraft, target?: { id: string; revision: number; assignments?: unknown; supervisors?: unknown }) {
     return this.serialize(async () => {
       const id = target?.id ?? randomUUID();
       const old = await this.get(id);
@@ -102,6 +107,17 @@ export class CompanyStore {
       } else if (old?.assignments && old.workspace === draft.workspace) {
         next.assignments = { ...old.assignments };
         for (const d of draft.departments) if (!d.enabled) delete next.assignments[d.place];
+      }
+      if (target?.supervisors !== undefined) {
+        const links = parseSupervisors(target.supervisors, next.assignments ?? {});
+        if (!links) return 'invalid' as const;
+        next.supervisors = links;
+      } else if (old?.supervisors && next.assignments) {
+        next.supervisors = {};
+        for (const {place} of draft.departments) {
+          const to = old.supervisors[place];
+          if (to && next.assignments[place] && next.assignments[to]) next.supervisors[place] = to;
+        }
       }
       await this.writeRecord(id + '.json', next);
       return next;

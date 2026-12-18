@@ -22,7 +22,27 @@ export type CompanyDraft = {
 };
 export type IslandSeat = 'assistant' | DepartmentId;
 export type Assignments = Partial<Record<IslandSeat, string>>;
-export type Company = CompanyDraft & { id: string; revision: number; assignments?: Assignments };
+export type Supervisors = Partial<Record<DepartmentId, DepartmentId>>;
+export type Company = CompanyDraft & { id: string; revision: number; assignments?: Assignments; supervisors?: Supervisors };
+
+export function parseSupervisors(value: unknown, seats: Assignments): Supervisors | undefined {
+  if (!record(value)) return;
+  const links: Supervisors = {};
+  const assigned = (id: unknown): id is DepartmentId =>
+    departmentIds.some(key => id === key && !!seats[key]);
+  for (const [from,to] of Object.entries(value)) {
+    if (!assigned(from) || !assigned(to)) return;
+    links[from] = to;
+  }
+  for (const start of departmentIds) {
+    const seen = new Set<DepartmentId>();
+    for (let key: DepartmentId | undefined = start; key; key = links[key]) {
+      if (seen.has(key)) return;
+      seen.add(key);
+    }
+  }
+  return links;
+}
 
 // Only exact local session identities. These preferences never authorize a send.
 export function parseAssignments(value: unknown, draft: CompanyDraft): Assignments | undefined {

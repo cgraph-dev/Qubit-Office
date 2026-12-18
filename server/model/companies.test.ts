@@ -145,3 +145,24 @@ it('records one reservation across retries, restart, pause and owner review', as
     expect(JSON.stringify(await store.list())).not.toContain('Store pilot');
   } finally { tmp.cleanup(); }
 });
+
+it('rejects reporting cycles and drops links to departments when they close', async () => {
+  const tmp = tempDir();
+  try {
+    const store = new CompanyStore(tmp.dir);
+    const draft = example('Studio');
+    draft.departments[0].enabled = true;
+    const company = await store.save(draft);
+    if (typeof company === 'string') throw Error('save');
+    const assignments = { cinema: JSON.stringify(['qubit','local','qubit:test:0','s0']),
+      alley: JSON.stringify(['qubit','local','qubit:test:1','s1']) };
+    for (const supervisors of [{cinema:'alley',alley:'cinema'}, {cinema:'cinema'}, {cinema:'studio'}])
+      expect(await store.save(draft,{...company,assignments,supervisors})).toBe('invalid');
+    const saved = await store.save(draft,{...company,assignments,supervisors:{cinema:'alley'}});
+    if (typeof saved === 'string') throw Error('save');
+    expect((await store.get(saved.id))?.supervisors).toEqual({cinema:'alley'});
+    draft.departments[0].enabled = false;
+    await store.save(draft, {id:saved.id, revision:saved.revision});
+    expect((await store.get(saved.id))?.supervisors).toEqual({});
+  } finally { tmp.cleanup(); }
+});

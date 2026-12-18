@@ -453,9 +453,9 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           if (!draft || (id ? !Number.isSafeInteger(revision) : revision !== undefined)) {
             return sendJson(res, 400, { code: 'invalid' });
           }
-          const { assignments, id: source } = body as { assignments?: unknown; id?: unknown };
-          if (assignments !== undefined && (!id || id !== source)) return sendJson(res, 400, { code: 'invalid' });
-          const saved = await store.save(draft, id ? { id, revision: revision as number, assignments } : undefined);
+          const { assignments, supervisors, id: source } = body as { assignments?: unknown; supervisors?: unknown; id?: unknown };
+          if ((assignments !== undefined || supervisors !== undefined) && (!id || id !== source)) return sendJson(res, 400, { code: 'invalid' });
+          const saved = await store.save(draft, id ? { id, revision: revision as number, assignments, supervisors } : undefined);
           if (saved === 'invalid') return sendJson(res, 400, { code: saved });
           if (saved === 'missing') return sendJson(res, 404, { code: saved });
           if (saved === 'conflict') return sendJson(res, 409, { code: saved });

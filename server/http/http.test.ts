@@ -501,6 +501,20 @@ describe('Office business workspaces', () => {
       draft.departments[0].enabled = true;
       const saved = await (await request('/private', a.token, draft)).json();
       const item = '/private/' + saved.id;
+      const log = item + '/work';
+      expect((await request(log)).status).toBe(401);
+      expect((await request(log, b.token)).status).toBe(404);
+      const reserve = { version: 0, action: { kind: 'reserve', revision: saved.revision, brief: {
+        seat: 'alley', token: JSON.stringify(['qubit','local','qubit:test:0','session-0']),
+        recipient: 'QA', message: 'Synthetic policy check', goal: 'Store pilot', dependency: '', correction: '',
+      } } };
+      expect((await request(log, b.token, reserve)).ok).toBe(false);
+      expect((await request(log, a.token, reserve)).status).toBe(200);
+      expect((await request(log, a.token, reserve)).status).toBe(409);
+      const work = await (await request(log, a.token)).json();
+      expect(work.tasks).toHaveLength(1);
+      expect(work.tasks[0].state).toBe('pending');
+      expect(JSON.stringify(await snapshotOf(env.base))).not.toContain('Synthetic policy check');
       const search = item + '/island-sources';
       expect((await request(search, undefined, { query: '' })).status).toBe(401);
       expect((await request(search, b.token, { query: 'hello' })).status).toBe(404);

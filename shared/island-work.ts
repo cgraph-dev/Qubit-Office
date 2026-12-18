@@ -56,7 +56,15 @@ export function transition(company: Company, work: Work, action: Action, id: str
             work.tasks.some(t => t.correction === original.id && !['failed','cancelled'].includes(t.state))) return;
       }
       const { seat, token, recipient, goal, message, dependency, correction } = b;
-      const reviewers = [...new Set([company.assignments?.[seat], company.assignments?.assistant]
+      const chain = [];
+      if (seat !== 'assistant') {
+        let parent = company.supervisors?.[seat];
+        while (parent) {
+          chain.push(company.assignments?.[parent]);
+          parent = company.supervisors?.[parent];
+        }
+      }
+      const reviewers = [...new Set([...chain, company.assignments?.[seat], company.assignments?.assistant]
         .filter((s): s is string => !!s && JSON.parse(s)[2] !== JSON.parse(token)[2]))];
       const task: Task = { id, at, seat, token, recipient, goal, message, dependency, correction,
         reviewers, state: 'pending', events: [] };
