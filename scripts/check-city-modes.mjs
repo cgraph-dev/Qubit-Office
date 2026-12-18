@@ -23,6 +23,9 @@ try{
   await panel.getByText('Approve local work',{exact:true}).waitFor();
   assert.match(await panel.innerText(),/available 6/);
   await mode(true);
+  await click('Paper');
+  await panel.getByText('Compare simulated exits',{exact:true}).click();
+  assert.match(await panel.innerText(),/Stop minus hold · -10¢/);
   await click('Store');
   await panel.getByText('Local checks',{exact:true}).waitFor();
   assert.match(await panel.innerText(),/LP-40/);
