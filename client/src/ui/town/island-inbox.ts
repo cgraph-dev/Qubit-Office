@@ -1,3 +1,4 @@
+import { readEvidence } from '../../../../shared/island-evidence';
 import { QubitTaskPanel } from '../qubit-tasks';
 import { nextReviewer } from '../../../../shared/island-work';
 export type InboxAction = Action | {kind:'syncRun';id:string};
@@ -18,7 +19,27 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
   const root = h('div', { class:'island-inbox' });
   const filter = h('select',{attrs:{'aria-label':tr('Filtrar departamento')}});
   filter.add(new Option(tr('Todos os departamentos'),''));
-  for(const key of new Set(work.tasks.map(t=>t.seat))) filter.add(new Option(label(key),key));
+  const index=h('nav',{class:'island-actions'});
+  for(const key of new Set(work.tasks.map(t=>t.seat))) {
+    filter.add(new Option(label(key),key));
+    const active=work.tasks.filter(t=>t.seat===key && ['pending','queued','returned'].includes(t.state) &&
+      !work.tasks.some(next=>next.correction===t.id && !['cancelled','failed'].includes(next.state)));
+    if(!active.length) continue;
+    const section=h('div',{},h('strong',{text:label(key)}));
+    for(const task of active) section.append(button(task.goal+' · '+states[task.state],()=>{
+      filter.value=key;
+      blocked.checked=false;
+      apply();
+      const group=groups.get(task.goal)!;
+      group.open=true;
+      const row=Array.from(group.querySelectorAll('article')).find(el=>el.dataset.task===task.id)!;
+      row.tabIndex=-1;
+      row.focus();
+      row.scrollIntoView({block:'nearest'});
+    }));
+    index.append(section);
+  }
+  root.append(index);
   const blocked=h('input',{type:'checkbox'});
   const apply=()=>{
     for(const group of groups.values()){
@@ -30,7 +51,7 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
   };
   filter.onchange=blocked.onchange=apply;
   root.append(filter,h('label',{},blocked,tr('Somente bloqueios')));
-  const groups = new Map<string, HTMLElement>();
+  const groups = new Map<string, HTMLDetailsElement>();
   for (const task of work.tasks) {
     let group = groups.get(task.goal);
     if (!group) {
@@ -50,6 +71,8 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
       h('strong', { text: label(task.seat) + ' · ' + task.recipient }),
       h('p', { text: (work.dispatch?.task===task.id?tr('Envio autorizado'):states[task.state]) + ' · ' + new Date(task.at).toLocaleString() }),
       h('small', { text: task.id }), h('pre', { text: task.message }));
+    if(task.issue) card.append(note('Paperclip · '+task.issue));
+    if(task.plan) card.append(note(tr('Plano de execução')+' · '+task.plan+' · '+(task.step!+1)));
     if(task.deadline) card.append(note(tr('Prazo')+' · '+task.deadline));
     if(task.cap!==undefined) card.append(note(tr('Custo máximo')+' · USD '+(task.cap/100).toFixed(2)));
     if(task.cost) card.append(note(tr('Gasto registrado')+' · USD '+(task.cost.cents/100).toFixed(2)+' · '+task.cost.evidence));
@@ -116,6 +139,37 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
       if (pending) actions.append(record('queued', tr('Registrar recibo')), record('failed', tr('Confirmar que não foi enviado')));
       else actions.append(record('accepted', tr('Aceitar resultado')), record('returned', tr('Pedir correção')),
         record('cancelled', tr('Encerrar acompanhamento sem parar o agente')));
+    }
+    if(task.state==='returned'){
+      const picker=h('input',{type:'file',attrs:{accept:'.arec','aria-label':'Clipy'}});
+      const moments=h('select',{attrs:{'aria-label':tr('Momento da gravação')}});
+      const link=button(tr('Vincular momento'),()=>{
+        const file=picker.files?.[0];
+        if(file && moments.value) change({kind:'moment',id:task.id,name:file.name,offset:moments.value});
+      });
+      link.disabled=true;
+      picker.onchange=async()=>{
+        link.disabled=true;moments.replaceChildren();
+        const file=picker.files?.[0];
+        if(!file || file.size>262144) return;
+        try {
+          const preview=readEvidence(file.name,await file.text());
+          if(file!==picker.files?.[0] || preview.source!=='Clipy') return;
+          for(const row of preview.summary.split('\n')){
+            const stamp=row.match(/\d{2,4}:\d{2}:\d{2}\.\d{3}/)?.[0];
+            if(stamp && !row.includes('AREC')) moments.add(new Option(row,stamp));
+          }
+          link.disabled=!moments.length;
+        }catch{moments.add(new Option(tr('Confira os campos'),''));}
+      };
+      const check=h('input',{attrs:{placeholder:tr('Testes de aceitação'),maxlength:2000}});
+      const answer=h('input',{attrs:{placeholder:tr('Nova resposta'),maxlength:4000}});
+      const mark=(passed:boolean)=>change({kind:'lesson',id:task.id,check:check.value,answer:answer.value,passed});
+      const lesson=h('details',{},h('summary',{text:tr('Lição e evidência')}),note(task.events.at(-1)?.note??''),
+        picker,moments,link,check,answer,button(tr('Aprovar etapa'),()=>mark(true)),button(tr('Pedir nova tentativa'),()=>mark(false)));
+      if(task.moment) lesson.append(note(task.moment.name+' · '+task.moment.offset));
+      if(task.lesson) lesson.append(note([task.lesson.passed?'✓':'×',task.lesson.check,task.lesson.answer].join(' · ')));
+      card.append(lesson);
     }
     if (task.state === 'returned' && !work.tasks.some(t => t.correction === task.id && !['failed','cancelled'].includes(t.state)))
       actions.append(button(tr('Preparar correção'), () => revise(task)));

@@ -1,3 +1,5 @@
+import {privateDetails,needsConfirmation} from './island-safety';
+import {checkpoint, planSteps, type Plan, type PlanAction} from './island-plan';
 import { money, totals, operate, type Operation, type Operations } from './island-operations';
 import { parseAssignments, type Company, type IslandSeat } from './companies';
 
@@ -14,6 +16,9 @@ export type Brief = {
   scope?: string;
   file?: string;
   deadline?: string;
+  issue?: string;
+  plan?: string;
+  step?: number;
 };
 export type Review = {
   reviewer: string; verdict: 'pass'|'reject'|'missing'; evidence: string; at: number;
@@ -27,6 +32,8 @@ export type Task = Brief & {
   reviews?: Review[];
   runs?: RunEvidence[];
   decidedBy?: string;
+  lesson?: {at:number;check:string;answer:string;passed:boolean};
+  moment?: {at:number;name:string;offset:string};
   id: string;
   at: number;
   state: WorkState;
@@ -39,6 +46,7 @@ export type Task = Brief & {
 };
 export type Work = Operations & {
   version: number; paused: boolean; tasks: Task[];
+  plans?: Plan[];
   notes?: { task:string; at:number; text:string }[];
 };
 
@@ -59,13 +67,15 @@ export function linkRun(task:Task, items:unknown, at:number): RunEvidence|undefi
     receiptStatus:valid(row.receipt_status,128)?row.receipt_status:''};
 }
 export const emptyWork = (): Work => ({ version: 0, paused: false, tasks: [] });
-export type Action = Operation
+export type Action = Operation | PlanAction
+  | {kind:'lesson';id:string;check:string;answer:string;passed:boolean}
+  | {kind:'moment';id:string;name:string;offset:string}
   | { kind: 'approveNext'; seat:IslandSeat; token:string; revision:number; text:string; scope:string }
   | { kind: 'withdraw' }
   | { kind: 'threadNote'; id:string; text:string }
   | { kind: 'review'; id:string; reviewer:string; verdict:Review['verdict']; evidence:string }
   | { kind: 'pause' | 'resume' }
-  | { kind: 'reserve'; brief: Brief; revision: number }
+  | { kind: 'reserve'; brief: Brief; revision: number; confirmed?:boolean }
   | { kind: 'queued' | 'failed' | 'accepted' | 'returned' | 'cancelled'; id: string; note: string; taskId?: number };
 
 export function duplicate(work: Work, b: Brief, scheduled=false) {
@@ -83,6 +93,21 @@ export function transition(company: Company, work: Work, action: Action, id: str
   const at = Date.now();
   if (!action || typeof action !== 'object') return;
   switch (action.kind) {
+    case 'plan': return planSteps(company,work,action,id);
+    case 'moment': case 'lesson': {
+      const t=work.tasks.find(t=>t.id===action.id);
+      if(!t || t.state!=='returned') return;
+      const updated={...t};
+      if(action.kind==='moment') {
+        if(!valid(action.name,160) || !/^[^/\\]+\.arec$/i.test(action.name) ||
+          !/^\d{2,4}:[0-5]\d:[0-5]\d\.\d{3}$/.test(action.offset)) return;
+        updated.moment={at,name:action.name,offset:action.offset};
+      } else {
+        if(!valid(action.check,2000) || !valid(action.answer,4000) || typeof action.passed!=='boolean') return;
+        updated.lesson={at,check:action.check,answer:action.answer,passed:action.passed};
+      }
+      return {...next,tasks:work.tasks.map(task=>task===t?updated:task)};
+    }
     case 'threadNote': {
       if(!valid(action.text,4000) || !work.tasks.some(t=>t.id===action.id)) return;
       return {...next,notes:[...work.notes ?? [],{task:action.id,at,text:action.text.trim()}]};
@@ -123,8 +148,21 @@ export function transition(company: Company, work: Work, action: Action, id: str
           !valid(b.seat, 40) || !valid(b.recipient, 1024) || !valid(b.goal, 12000) ||
           !valid(b.message, 48000) || !valid(b.dependency, 64, true) || !valid(b.correction, 64, true) ||
           !parseAssignments({ [b.seat]: b.token }, company) || duplicate(work, b, scheduled)) return;
+      if (privateDetails(b.message) || privateDetails(b.goal) ||
+          ((needsConfirmation(b.message) || needsConfirmation(b.goal)) && (scheduled || action.confirmed!==true))) return;
       if ((b.file !== undefined && !valid(b.file,512,true)) || (b.cap !== undefined && !money(b.cap)) || (b.scope !== undefined && !valid(b.scope,4096,true)) ||
           (b.deadline !== undefined && !valid(b.deadline,512,true))) return;
+      if(b.issue!==undefined && (!valid(b.issue,64) || b.cap===undefined ||
+         work.tasks.some(t=>t.issue===b.issue && t.state!=='failed' && t.state!=='cancelled' &&
+          !(b.correction && t.state==='returned')))) return;
+      if(b.plan!==undefined || b.step!==undefined) {
+        const plan=work.plans?.find(p=>p.id===b.plan);
+        const point=plan && checkpoint(work,plan);
+        if(!point || b.step!==point.index || b.goal!==plan!.goal || b.token!==point.step.token ||
+          b.seat!==point.step.seat || b.cap!==point.step.cents || b.dependency!==point.dependency ||
+          !b.message.includes(point.step.check) || !b.message.includes(point.step.request) ||
+          (point.task && !['failed','cancelled'].includes(point.task.state) && point.task.id!==b.correction)) return;
+      }
       const policy = work.policies?.[b.seat];
       if (policy && (b.cap === undefined || b.cap > policy.cents)) return;
       const {spent,reserved,unknown} = totals(work.tasks);
@@ -133,7 +171,7 @@ export function transition(company: Company, work: Work, action: Action, id: str
       if (b.correction) {
         const original = work.tasks.find(t => t.id === b.correction);
         if (!original || original.state !== 'returned' || original.token !== b.token ||
-            original.goal !== b.goal || original.seat !== b.seat || original.message === b.message ||
+            original.goal !== b.goal || original.issue!==b.issue || original.plan!==b.plan || original.step!==b.step || original.seat !== b.seat || original.message === b.message ||
             work.tasks.some(t => t.correction === original.id && !['failed','cancelled'].includes(t.state))) return;
       }
       const { seat, token, recipient, goal, message, dependency, correction } = b;
@@ -150,7 +188,7 @@ export function transition(company: Company, work: Work, action: Action, id: str
       const previous=work.tasks.find(t=>t.goal===goal);
       const original=correction && work.tasks.find(t=>t.id===correction);
       const task: Task = { id, at, seat, token, recipient, goal, message, dependency, correction,
-        revision:company.revision,thread:previous?.thread ?? previous?.id ?? id,
+        issue:b.issue,plan:b.plan,step:b.step,revision:company.revision,thread:previous?.thread ?? previous?.id ?? id,
         cap:b.cap, scope:b.scope, file:b.file, deadline:b.deadline, reviewers:original ? original.reviewers : reviewers, state: 'pending', events: [] };
       return { ...next, tasks: [task, ...work.tasks] };
     }

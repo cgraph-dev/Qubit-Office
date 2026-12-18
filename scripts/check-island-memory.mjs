@@ -19,12 +19,14 @@ const { outputFiles } = await build({
       const panel = memoryPanel(company, {
         async request(path, init) {
           window.calls.push([path, init.method, JSON.parse(init.body)]);
+          const {uri}=JSON.parse(init.body);
+          if(uri) return {uri,content:'Cited detail'};
           return {
             paperclip: {state: 'ok', issues: [{identifier: 'A-1', title: '<b>Open</b>', status: 'todo'}]},
-            openviking: {state: 'off', memories: []},
+            openviking: {state:'ok', memories:[{uri:'viking://resources/demo/item',abstract:'Context'}]},
           };
         }
-      }, report);
+      }, report, id=>window.choice=id);
       document.body.append(report, panel);
     `,
   },
@@ -74,9 +76,13 @@ try {
   await input.fill('  harbor  ');
   await input.press('Enter');
   await page.getByText('A-1 · <b>Open</b> · todo').waitFor();
-  await page.getByText('Not configured for this company').waitFor();
+  await button('Link issue · A-1').click();
+  assert.equal(await page.evaluate(()=>window.choice),'A-1');
   assert.deepEqual(await calls(), [['/5370c845-47fe-46ea-aaef-460022228410/island-sources', 'POST', { query: 'harbor' }]]);
   assert.equal(await report.inputValue(), 'Edited text');
+  await button('Read source · viking://resources/demo/item').click();
+  await page.getByText('viking://resources/demo/item · Cited detail').waitFor();
+  assert.deepEqual((await calls())[1][2],{query:'harbor',uri:'viking://resources/demo/item'});
   console.log('Island memory review, downloads and scoped search passed.');
 } finally {
   await browser.close();

@@ -1,3 +1,6 @@
+import {privateDetails,needsConfirmation} from '../../../../shared/island-safety';
+import { planning } from './island-plan';
+import { checkpoint } from '../../../../shared/island-plan';
 import { operations, type Project } from './island-operations';
 import { voiceDraft } from './island-voice';
 import { totals } from '../../../../shared/island-operations';
@@ -165,12 +168,27 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
     const label = (key: IslandSeat) => key === 'assistant' ? tr('Assistente') :
       [teams.get(key), places.get(key)].filter(Boolean).join(' · ') || key;
     const pause = button('', () => change({kind: work.paused ? 'resume' : 'pause'}));
+    const stepEditors=new Map<IslandSeat,(id:string)=>void>();
+    const issue=h('input',{attrs:{readonly:true}});
+    const issueBar=h('div',{hidden:true},field('Paperclip',issue),button('×',()=>chooseIssue('')));
+    function chooseIssue(id:string) {
+      issue.value=id;
+      issueBar.hidden=!id;
+      issue.dispatchEvent(new Event('input',{bubbles:true}));
+      if(id) select(1);
+    }
+    intro.append(issueBar);
     let invite:(token:string,goal:string,body:string)=>void;
     function renderWork() {
       const currentTools = tools.querySelectorAll<HTMLDetailsElement>('.island-tools > details');
       const expanded = [...currentTools].map(d=>d.open);
       tools.replaceChildren(operations(company,work,goal,report,label,
         available().map(a=>[session(a),a.name+' · '+a.account]),change,focusAgent,project,mapping,invite));
+      tools.querySelector('.island-tools')!.append(planning(company,work,label,change,id=>{
+        const plan=work.plans?.find(p=>p.id===id);
+        const point=plan && checkpoint(work,plan);
+        if(point) stepEditors.get(point.step.seat)?.(id);
+      }));
       tools.querySelectorAll<HTMLDetailsElement>('.island-tools > details').forEach((d,i)=>d.open=!!expanded[i]);
       const drafts = new Map([...inbox.querySelectorAll<HTMLTextAreaElement>('article textarea')]
         .map(t => [t.closest('article')!.dataset.task, t.value]));
@@ -238,7 +256,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       }
     }
     const sections = [h('div'), h('div', {}, field(tr('Orientação comum para os departamentos'), brief)), h('div', {},
-      field(tr('Decisão e próxima revisão'), report), memoryPanel(company, connection, report))];
+      field(tr('Decisão e próxima revisão'), report), memoryPanel(company, connection, report,chooseIssue))];
     const tabs = [tr('Assistente'), tr('Departamentos'), tr('Memória')].map((name, i) =>
       button('0' + (i + 1) + '  ' + name, () => select(i)));
     function select(index: number) {
@@ -305,6 +323,25 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         draft.focus();
       };
       const decision=h('dl',{class:'island-decision',hidden:true});
+      let planId:string|undefined,stepIndex:number|undefined;
+      const planLabel=h('strong');
+      stepEditors.set(key,id=>{
+        const plan=work.plans?.find(p=>p.id===id);
+        const point=plan && checkpoint(work,plan);
+        if(!plan || !point || point.step.seat!==key) return;
+        if(!available().some(a=>session(a)===point.step.token)) {status.textContent=tr('Agente indisponível');return;}
+        select(assistant?0:1);
+        goal.value=plan.goal;
+        goal.dispatchEvent(new Event('input',{bubbles:true}));
+        seat.value=point.step.token;
+        dependency.value=point.dependency;
+        cap.value=String(point.step.cents/100);
+        limits[3].input.value=point.step.check;
+        draft.value=point.step.request;
+        planId=id;stepIndex=point.index;
+        planLabel.textContent=tr('Plano de execução')+' · '+(point.index+1);
+        invalidate();refresh();draft.focus();
+      });
       let reviewedRevision=0;
       const preview = h('pre', { hidden: true });
       const state = h('strong', { role: 'status' });
@@ -329,6 +366,8 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       });
       const text = () => [company.name + ' · ' + company.workspace, name, goal.value.trim(),
         assistant ? '' : brief.value.trim(), draft.value.trim(),
+        issue.value && 'Paperclip · '+issue.value,
+        planId && tr('Plano de execução')+' · '+planId+' · '+(stepIndex!+1),
         editFile.value.trim() && tr('Arquivo para edição na árvore de trabalho')+' · '+editFile.value.trim(),
         scope && tr('Pasta do projeto')+' · '+scope,
         profile()?.role && tr('Função')+' · '+profile()!.role,
@@ -339,7 +378,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         correction && tr('Correção de') + ' · ' + correction.id].filter(Boolean).join('\n\n');
       let correction: Task | undefined;
       const request = () => ({ seat: key, token: seat.value, recipient: seat.selectedOptions[0]?.text ?? '',
-        goal: goal.value.trim(), cap:cents(), file:editFile.value.trim(), deadline:limits[0].input.value, scope, message: text(), dependency: dependency.value, correction: correction?.id ?? '' });
+        goal: goal.value.trim(), issue:issue.value||undefined,plan:planId,step:stepIndex,cap:cents(), file:editFile.value.trim(), deadline:limits[0].input.value, scope, message: text(), dependency: dependency.value, correction: correction?.id ?? '' });
       const overBudget = () => {
         const amount=cents();
         if (!cap.validity.valid || (profile() && (amount===undefined || amount>profile()!.cents))) return true;
@@ -347,7 +386,8 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         const {spent,reserved,unknown}=totals(work.tasks);
         return unknown>0 || amount===undefined || spent+reserved+amount>work.budget;
       };
-      const blocked = () => !mapping || overBudget() || work.paused || alreadySent(work, request()) ||
+      const blocked = () => privateDetails(text()) || privateDetails(goal.value) || (!!issue.value && (cents()===undefined || work.tasks.some(t=>t.issue===issue.value &&
+        !['failed','cancelled'].includes(t.state) && !(correction && t.state==='returned')))) || !mapping || overBudget() || work.paused || alreadySent(work, request()) ||
         (!!dependency.value && !work.tasks.some(t => t.id === dependency.value && t.state === 'accepted')) ||
         (!!correction && (correction.token !== seat.value || correction.goal !== goal.value.trim()));
       revisions.set(key, task => {
@@ -355,6 +395,10 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         goal.value = task.goal;
         seat.value = task.token;
         correction = task;
+        planId=task.plan;stepIndex=task.step;
+        if(task.cap!==undefined) cap.value=String(task.cap/100);
+        chooseIssue(task.issue??'');
+        select(assistant?0:1);
         dependency.value = task.dependency;
         draft.value = task.message + '\n\n' + tr('Correção solicitada') + ' · ' + task.events.at(-1)!.note;
         invalidate();
@@ -374,6 +418,8 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         const message = text();
         const target = available().find(a => session(a) === token);
         if (busy || !target || preview.hidden || reviewedRevision!==company.revision || preview.textContent !== addressed() || duplicate() || blocked()) return;
+        const sensitive=needsConfirmation(proposed.message) || needsConfirmation(proposed.goal);
+        if(sensitive && !window.confirm(tr('Autorizar esta ação uma única vez?')+'\n\n'+addressed())) return;
         invalidate();
         lock(true);
         refresh();
@@ -388,7 +434,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
             result.textContent = tr('A empresa ou o agente mudou. Reabra a sede.');
             return;
           }
-          await update({kind:'reserve', brief: proposed, revision: company.revision});
+          await update({kind:'reserve', brief: proposed, confirmed:sensitive, revision: company.revision});
           const id = work.tasks[0].id;
           rememberThread();
           const showTask=()=>{
@@ -419,6 +465,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
             row.append(sent.message.id+' · ');
             await update({kind:'queued', id, note:sent.message.id, taskId});
             correction = undefined;
+            planId=undefined;stepIndex=undefined;planLabel.textContent='';
             row.append(sent.message.runState === 'scheduled' ? tr('Agendada') : tr('Na fila'));
           }
         } catch {
@@ -434,10 +481,14 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       });
       invalidate();
       draft.value = plan;
-      seat.onchange = () => { correction = undefined; invalidate(); };
+      function resetLink(){
+        planId=undefined;stepIndex=undefined;planLabel.textContent='';
+        correction=undefined;invalidate();
+      }
+      seat.onchange=resetLink;
       draft.oninput = invalidate;
       if (!assistant) brief.addEventListener('input', invalidate);
-      goal.addEventListener('input', () => { correction = undefined; invalidate(); });
+      goal.addEventListener('input',resetLink);
       report.addEventListener('input', () => { if (assistant) invalidate(); });
       cards.push(agents => {
         const signature = JSON.stringify(agents.map(a => [session(a), a.name]));
@@ -461,7 +512,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
         conversation.disabled = busy || !selected;
         const conflict = duplicate();
         if (conflict) invalidate();
-        const label = !mapping ? tr('Indisponível agora') : overBudget() ? tr('Confira o custo máximo e o saldo disponível.') : conflict ? tr('Escolha um agente diferente para cada departamento.') : selected ? signalLabel(signal(selected)) : '';
+        const label = privateDetails(text()) || privateDetails(goal.value) ? tr('Remova os dados de pagamento e identidade.') : issue.value && cents()===undefined ? tr('Defina o custo máximo para vincular a tarefa.') : !mapping ? tr('Indisponível agora') : overBudget() ? tr('Confira o custo máximo e o saldo disponível.') : conflict ? tr('Escolha um agente diferente para cada departamento.') : selected ? signalLabel(signal(selected)) : '';
         if (state.textContent !== label) {
           state.textContent = label;
           state.dataset.signal = selected ? signal(selected) : '';
@@ -482,7 +533,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       if(assistant) copy.dataset.addDecision='';
       copy.hidden = !assistant;
       return h('div', { class: 'island-block' }, h('h3', { text: name }), field(tr('Agente'), seat), state, conversation, replacement,
-        fileField,field(tr('Pedido'), draft), voice, copy, decision, preview, review, confirmSend, result);
+        fileField,planLabel,field(tr('Pedido'), draft), voice, copy, decision, preview, review, confirmSend, result);
     }
     sections[0].append(card(tr('Assistente'), tr('Compare duas opções, riscos, custos e uma forma de medir o resultado. Aguarde minha decisão.'), 'assistant'));
     const active = company.departments.filter(d => d.enabled);
@@ -536,7 +587,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       tools.inert = busy;
       pause.disabled = dependency.disabled = brief.disabled = goal.disabled = report.disabled = busy;
       for (const {input} of limits) input.disabled = busy;
-      for (const el of inbox.querySelectorAll('button,textarea')) el.toggleAttribute('disabled', busy);
+      inbox.inert = busy;
       const agents = available();
       watched.clear();
       notice.textContent = agents.length ? '' : tr('Para enviar, conecte um agente Qubit local. Você pode preparar rascunhos agora.');

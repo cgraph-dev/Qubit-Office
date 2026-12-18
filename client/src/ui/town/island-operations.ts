@@ -28,6 +28,12 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
   project:(query:string)=>Promise<Project>, mapping:Project|null, invite:(token:string,goal:string,body:string)=>void) {
   const panel=h('div',{class:'island-tools'});
   const seats=Object.keys(company.assignments ?? {}).map(id=>[id,label(id as IslandSeat)]);
+  const factory=section(tr('Fábrica'),note(company.name+' · '+company.workspace),note(company.id),
+    note(tr('Vincule pastas no servidor local. Desvincular preserva os arquivos.')));
+  for(const [seat,folder] of Object.entries(mapping?.folders??{}))
+    factory.append(note(label(seat as IslandSeat)+' · '+folder));
+  if(!mapping) factory.append(note(tr('Indisponível agora')));
+  else if(!Object.keys(mapping.folders).length) factory.append(note(tr('Sem configuração para esta empresa')));
   const {spent,reserved,unknown}=totals(work.tasks);
   const balance=number(work.budget ?? 0);
   const limit=tr('Limite em centavos de dólar');
@@ -60,7 +66,10 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
   for (const c of work.checks ?? []) history.push({at:c.done??c.at,text:(c.done?'✓ ':'… ')+c.goal+' · '+account(c.reviewer)});
   if(incident) history.push({at:incident.at,text:problem+' · '+incident.task});
   history.sort((a,b)=>b.at-a.at);
+  const accepted=work.tasks.filter(t=>t.state==='accepted');
+  const first=accepted.flatMap(t=>t.events.filter(e=>e.state==='accepted').map(e=>e.at)).sort((a,b)=>a-b)[0];
   const digest=[company.name+' · '+time(Date.now()),...summary,
+    tr('Entregas aceitas')+' · '+accepted.length+' · '+(first?time(first):'—'),
     tr('Próxima decisão')+' · '+nextDecision,
     tr('Revisão pendente')+' · '+pending.length,
     ...checks.map(c=>time(c.at)+' · '+account(c.reviewer)+' · '+c.goal+' · '+usd(c.cents)),
@@ -218,6 +227,6 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
       field(tr('Silêncio a partir de'),from),field(tr('Fim do silêncio'),to),field(limit,cents),field(tr('Revisões simultâneas'),concurrency),preview,enable);
     maintenance.oninput=show;show();
   }
-  panel.append(maintenance,pilots(append));
+  panel.append(maintenance,factory,pilots(append));
   return panel;
 }

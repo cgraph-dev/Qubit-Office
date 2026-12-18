@@ -133,7 +133,7 @@ export class CompanyStore {
         if (scope !== (action.brief.scope ?? '')) return;
         const file=action.brief.file;
         if(file && (!await writableTarget(scope,file) || current.tasks.some(t=>
-          t.file && join(t.scope!,t.file)===join(scope,file) && ['pending','queued'].includes(t.state)))) return;
+          t.file && (t.scope===scope || t.file===file) && ['pending','queued'].includes(t.state)))) return;
       }
       let next = transition(company, current, action, randomUUID());
       if (!next) return;

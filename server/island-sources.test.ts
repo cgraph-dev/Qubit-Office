@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { islandSources } from './island-sources';
+import { islandSources, readIslandMemory } from './island-sources';
 
 const env = 'QUBIT_OFFICE_ISLAND_SOURCES';
 const office = 'ae297000-833c-4c63-83db-2a236c108fe1';
@@ -173,3 +173,18 @@ it('times out a stalled response body', async () => {
   await configure({ paperclip: { port, companyId } });
   expect(await islandSources(office, 'test')).toEqual({ paperclip: unavailable.paperclip, openviking: off.openviking });
 }, 5000);
+
+it('reads only a current citation from the mapped collection',async()=>{
+  const uri=targetUri+'/brief';
+  let reads=0;
+  const port=await listen((req,res)=>{
+    if(req.method==='POST') return res.end(JSON.stringify({status:'ok',result:{resources:[{uri,abstract:'Item'}]}}));
+    reads++;
+    res.end(JSON.stringify({status:'ok',result:'Review'}));
+  });
+  await configure({openviking:{port,targetUri}});
+  expect(await readIslandMemory(office,'topic',uri)).toEqual({uri,content:'Review'});
+  expect(await readIslandMemory(office,'topic',uri+'2')).toBeUndefined();
+  expect(await readIslandMemory(office,'topic',uri+'/../other')).toBeUndefined();
+  expect(reads).toBe(1);
+});

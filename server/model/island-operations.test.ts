@@ -94,3 +94,51 @@ it('reads cited Markdown only inside the mapped company folder and rejects escap
     tmp.cleanup();
   }
 });
+
+it('requires a separate decision for sensitive requests and rejects pasted identifiers',()=>{
+  const brief={seat:'assistant' as const,token:token(0),recipient:'Worker',goal:'Check',message:'Publish article',dependency:'',correction:''};
+  const action={kind:'reserve' as const,brief,revision:2};
+  expect(transition(company,emptyWork(),action,'job')).toBeUndefined();
+  expect(transition(company,emptyWork(),{...action,confirmed:true},'job',true)).toBeUndefined();
+  expect(transition(company,emptyWork(),{...action,confirmed:true},'job')?.tasks).toHaveLength(1);
+  brief.message='Passport: AB123456';
+  expect(transition(company,emptyWork(),{...action,confirmed:true},'job')).toBeUndefined();
+});
+
+it('bounds all steps and resumes only after acceptance',async()=>{
+  const {checkpoint}=await import('../../shared/island-plan');
+  const work={...emptyWork(),budget:100,meetings:[{id:'m',goal:'Demo',at:1,decision:'Proceed',members:[token(0),token(1)],opinions:[]}]};
+  const step={seat:'assistant' as const,token:token(0),request:'Draft',check:'Read',cents:50};
+  const action={kind:'plan' as const,meeting:'m',steps:[step,{...step,request:'Revise'}]};
+  expect(transition(company,{...work,budget:99},action,'p')).toBeUndefined();
+  const next=transition(company,work,action,'p')!;
+  expect(transition(company,next,action,'repeat')).toBeUndefined();
+  const plan=next.plans![0];
+  expect(checkpoint(next,plan)?.index).toBe(0);
+  const brief={...step,recipient:'Worker',goal:'Demo',message:'Draft Read',dependency:'',correction:'',cap:50,plan:'p',step:0};
+  const pending=transition(company,next,{kind:'reserve',brief,revision:2},'task')!;
+  expect(checkpoint(pending,plan)?.index).toBe(0);
+  pending.tasks[0].state='accepted';
+  expect(checkpoint(pending,plan)).toMatchObject({index:1,dependency:'task'});
+});
+
+it('registers a local root, rejects cross-company overlap and unlinks without deleting files',async()=>{
+  const {registerProject}=await import('../../scripts/island-factory');
+  const {readFile}=await import('node:fs/promises');
+  const {randomUUID}=await import('node:crypto');
+  const tmp=tempDir();
+  try {
+    const file=join(tmp.dir,'map.json'),id=randomUUID(),root=join(tmp.dir,'root');
+    await mkdir(join(root,'room'),{recursive:true});
+    const note=join(root,'room','note.md');
+    await writeFile(note,'keep');
+    const link=['link',id,'Demo',root];
+    await expect(registerProject(file,[...link,'assistant=../root'])).rejects.toThrow();
+    await registerProject(file,[...link,'assistant=room']);
+    expect(JSON.parse(await readFile(file,'utf8'))[id].folders.assistant).toBe('room');
+    await expect(registerProject(file,['link',randomUUID(),'Demo',root,'assistant=room'])).rejects.toThrow();
+    await registerProject(file,['unlink',id]);
+    expect(await readFile(note,'utf8')).toBe('keep');
+    expect(JSON.parse(await readFile(file,'utf8'))).toEqual({});
+  } finally {tmp.cleanup();}
+});

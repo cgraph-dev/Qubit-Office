@@ -106,6 +106,19 @@ try {
     return r.fulfill({json:{ok:true}});
   });
   await page.goto('http://127.0.0.1/');
+  await page.evaluate(()=>{
+    window.SpeechRecognition=class {
+      processLocally=false;
+      start(){if(this.processLocally) this.onresult({results:[[{transcript:'Private preview'}]]});}
+      stop(){this.onend();}
+      abort(){}
+    };
+    window.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+    Object.defineProperty(window,'speechSynthesis',{value:{
+      getVoices:()=>[{voiceURI:'local',name:'Local',lang:'en',localService:true}],
+      speak:msg=>window.spoken=msg.text,cancel:()=>window.spoken=null
+    }});
+  });
   for (const f of outputFiles) {
     if (f.path.endsWith('.css')) await page.addStyleTag({content:f.text});
     else await page.addScriptTag({content:f.text});
@@ -119,9 +132,20 @@ try {
   await page.evaluate(()=>{agents[1].permission={};window.refresh();});
   assert.equal(await assistant.locator('b').innerText(),'!');
   await page.evaluate(()=>{delete agents[1].permission;window.refresh();});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>{window.originalHour=Date.prototype.getHours; Date.prototype.getHours=()=>22;});
   await door.press('Enter');
   const terrace=page.locator('.island-terrace');
   await terrace.getByText('Meeting room').waitFor();
+  await terrace.getByText('Meeting room').click({trial:true});
+  const sky=()=>terrace.locator('canvas').evaluate(el=>el.getContext('2d').getImageData(2,2,1,1).data[0]);
+  const night=await sky();
+  await page.keyboard.press('Escape');
+  assert.ok(await door.evaluate(el=>el===document.activeElement));
+  await page.evaluate(()=>Date.prototype.getHours=()=>12);
+  await door.press('Enter');
+  assert.notEqual(await sky(),night);
+  await page.evaluate(()=>Date.prototype.getHours=window.originalHour);
   await page.keyboard.press('Escape');
   assert.ok(await terrace.isHidden());
   await assistant.click();
@@ -170,6 +194,18 @@ try {
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'detached'});
   await page.evaluate(() => window.launch(false,false));
+  const voice=dialog.getByText('Voice and transcript',{exact:true}).first();
+  await voice.click();
+  const talk=dialog.getByText('Hold to talk',{exact:true}).first();
+  await talk.press('Space');
+  assert.equal(await dialog.locator('details[open] textarea:visible').first().inputValue(),'Private preview');
+  assert.equal(await page.evaluate(()=>window.spoken),undefined);
+  await dialog.getByText('Play preview',{exact:true}).first().click();
+  assert.equal(await page.evaluate(()=>window.spoken),'Private preview');
+  await talk.press('Space');
+  assert.equal(await page.evaluate(()=>window.spoken),null);
+  assert.equal(await page.evaluate(()=>window.calls.length),0);
+  await voice.click();
   await dialog.getByText('Local exercises',{exact:true}).click();
   const pilot=dialog.locator('details').filter({hasText:'FAQ · 017'}).last();
   await pilot.getByText('Review FAQ',{exact:true}).click();
@@ -454,6 +490,18 @@ try {
   await event.getByText('Record decision').click();
   await event.locator('summary').click();
   await event.getByText('Choose option 1').waitFor();
+  const plan=dialog.locator('.island-tools > details').filter({hasText:'Execution plan'}).last();
+  await plan.locator('summary').click();
+  for(let i=0;i<2;i++){
+    const step=plan.locator('fieldset').nth(i);
+    await step.locator('textarea').fill('Prepare phase '+i);
+    await step.locator('input').first().fill('Check phase '+i);
+    await step.locator('input').last().fill('1');
+  }
+  page.once('dialog',d=>d.accept());
+  await plan.getByText('Approve plan').click();
+  await plan.getByText('Prepare next step').waitFor();
+  await plan.locator('summary').click();
   await history.locator('summary').first().click();
   await history.locator('details summary').first().click();
   const activeThread=history.locator('.island-inbox > details[open]');

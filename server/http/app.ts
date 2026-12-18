@@ -1,5 +1,5 @@
 import { projectSearch } from '../island-project';
-import { islandSources } from '../island-sources';
+import { islandSources, readIslandMemory } from '../island-sources';
 import { BusinessAccounts } from '../model/business-accounts';
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
 import { companyId, companyLimit, parseCompany } from '../../shared/companies';
@@ -491,9 +491,11 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           const query = (input as { query?: unknown } | null)?.query;
           if (typeof query !== 'string' || query.length > 200) return sendJson(res, 400, { code: 'invalid' });
           if (!await store.get(id)) return sendJson(res, 404, { code: 'missing' });
-          const result = await islandSources(id, query);
+          const uri=(input as {uri?:unknown}).uri;
+          if(uri!==undefined && typeof uri!=='string') return sendJson(res,400,{code:'invalid'});
+          const result = typeof uri==='string' ? await readIslandMemory(id,query,uri).catch(()=>undefined) : await islandSources(id, query);
           if (scoped && businesses.resolve(auth) !== store) return sendJson(res, 401, { code: 'sign_in' });
-          sendJson(res, 200, result);
+          sendJson(res,result?200:404,result??{code:'unavailable'});
         }).catch(e => fail(res, e));
       } else if (isRead) {
         if (!id) store.list().then(rows => sendJson(res, 200, rows)).catch(e => fail(res, e));

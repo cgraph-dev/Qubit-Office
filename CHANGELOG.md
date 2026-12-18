@@ -2,6 +2,7 @@
 
 ## Não lançado
 - Na sede da ilha, retome o objetivo da empresa, registre evidências por revisor e leve o resumo aprovado ao assistente e à memória. O painel da tarefa mostra apenas a execução vinculada ao recibo.
+- Ilha — Planos por etapa com revisão e limites, vínculos locais de projeto e gravação, leitura de fontes citadas, tarefas do Paperclip e alertas de cota. A sede pede confirmação para ações sensíveis reconhecidas.
 - Prepare convites de reunião e compare quatro propostas. Nos exercícios locais, baixe o teste de rascunhos e importe duas séries de preços para uma simulação sem ordens.
 - Na manutenção da ilha, autorize um único envio futuro com o navegador fechado. A sede reserva o valor, registra o recibo e pausa em caso de confirmação incerta. O relatório mostra a próxima decisão e os custos sem comprovação.
 - Na Ilha, abra a sala de reunião pela porta do terraço. Registre quatro propostas, escolha um substituto e filtre pedidos bloqueados.

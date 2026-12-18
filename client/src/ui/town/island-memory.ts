@@ -19,7 +19,7 @@ function matches(name: string, state: IslandSourceState, rows: string[]) {
     rows.length ? h('ul', {}, ...rows.map(text => h('li', { text }))) : h('p', { text: empty[state] }));
 }
 
-function sourceSearch(company: Company, connection: ReturnType<typeof businessConnection>) {
+function sourceSearch(company: Company, connection: ReturnType<typeof businessConnection>, chooseIssue?:(id:string)=>void) {
   const input = h('input', { type: 'search', attrs: {
     maxlength: 200, required: true, autocomplete: 'off',
     placeholder: tr('Tarefa ou assunto'), 'aria-label': tr('Tarefa ou assunto'),
@@ -44,6 +44,24 @@ function sourceSearch(company: Company, connection: ReturnType<typeof businessCo
         matches('Paperclip', paperclip.state, paperclip.issues.map(i => [i.identifier, i.title, i.status].join(' · '))),
         matches('OpenViking', openviking.state, openviking.memories.map(m => m.uri + ' · ' + m.abstract)),
       );
+      if(chooseIssue) for(const issue of paperclip.issues)
+        results.append(h('button',{type:'button',text:tr('Vincular tarefa')+' · '+issue.identifier,
+          on:{click:()=>chooseIssue(issue.identifier)}}));
+      for(const memory of openviking.memories){
+        const full=h('p');
+        const read=h('button',{type:'button',text:tr('Ler fonte')+' · '+memory.uri});
+        read.onclick=async()=>{
+          read.disabled=true;
+          try {
+            const detail=await connection.request('/'+company.id+'/island-sources',{
+              method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,uri:memory.uri})});
+            if(detail.uri!==memory.uri || typeof detail.content!=='string') throw Error();
+            full.textContent=detail.uri+' · '+detail.content;
+          } catch {full.textContent=tr('Indisponível agora');}
+          finally {read.disabled=false;}
+        };
+        results.append(read,full);
+      }
     } catch {
       if (form.isConnected) results.textContent = tr('Não foi possível consultar as fontes desta empresa.');
     } finally {
@@ -90,7 +108,8 @@ function filePreview(report: HTMLTextAreaElement) {
       const { source, summary } = snapshot(file.name, bytes);
       preview.textContent = source + '\n' + summary;
       preview.hidden = add.hidden = false;
-      status.textContent = tr('Remova segredos e instruções suspeitas do relatório antes de usá-lo.');
+      const low=source.startsWith('sleepytoken') && [...summary.matchAll(/(?:weekly_)?left=([0-9.]+)%/g)].some(m=>Number(m[1])<=15);
+      status.textContent = (low?tr('Cota baixa. O limite da empresa continua em vigor.')+' ':'')+tr('Remova segredos e instruções suspeitas do relatório antes de usá-lo.');
     } catch {
       if (picker.isConnected && picker.files?.[0] === file)
         status.textContent = tr('Não foi possível ler o arquivo. Confira o formato e a codificação UTF-8.');
@@ -120,6 +139,7 @@ export function memoryPanel(
   company: Company,
   connection: ReturnType<typeof businessConnection>,
   report: HTMLTextAreaElement,
+  chooseIssue?:(id:string)=>void,
 ): HTMLElement {
   const status = h('div', { role: 'status' });
   function download(index: 0 | 1) {
@@ -135,7 +155,7 @@ export function memoryPanel(
     }
   }
   return h('div', { class: 'island-memory' },
-    sourceSearch(company, connection),
+    sourceSearch(company, connection,chooseIssue),
     filePreview(report),
     h('section', { class: 'island-block' },
       h('h3', { text: tr('Exportar para o Obsidian') }),

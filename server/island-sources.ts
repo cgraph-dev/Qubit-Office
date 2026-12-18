@@ -151,3 +151,20 @@ export async function islandSources(companyId: string, query: string): Promise<I
     openviking: { state: openviking.state, memories: openviking.rows },
   };
 }
+
+// Resolve the selected search hit again under the current mapping. A URI supplied
+// by the browser alone is never permission to read a different company folder.
+export async function readIslandMemory(id:string,query:string,uri:string) {
+  if(!officeId.test(id) || !query.trim() || query.length>200 || uri.length>512 ||
+    /[\\%?#\x00-\x1f\x7f]/.test(uri) || /\/{1,2}\.{1,2}(?:\/|$)/.test(uri)) return;
+  const config=await mapping(id);
+  const target=source(config.openviking,'targetUri');
+  if(!uri.startsWith(target.scope+'/') || !(await memories(target,query)).some(m=>m.uri===uri)) return;
+  const data=await localJson(target.port,'/api/v1/content/read?'+new URLSearchParams({uri}),
+    target.apiKey?{'X-API-Key':target.apiKey}:{});
+  if(!record(data) || data.status!=='ok') return;
+  const value=typeof data.result==='string'?data.result:
+    record(data.result) && (!data.result.uri || data.result.uri===uri)?data.result.content:undefined;
+  const content=display(value,4000,target.apiKey);
+  return content?{uri,content}:undefined;
+}

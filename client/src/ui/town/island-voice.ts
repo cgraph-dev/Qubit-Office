@@ -92,8 +92,18 @@ export function voiceDraft(dialog:HTMLDialogElement, seat:()=>string, preview:HT
   panel.append(status);
   panel.ontoggle=()=>{if(panel.open) load();else stop();};
   panel.oninput=()=>{if (!recognition) stop();};
-  const observer = new MutationObserver(()=>{if(!panel.isConnected){stop();observer.disconnect();}});
-  observer.observe(dialog,{childList:true,subtree:true});
-  dialog.addEventListener('close',()=>{stop();observer.disconnect();},{once:true});
+  const hidden=()=>{if(document.hidden) stop();};
+  document.addEventListener('visibilitychange',hidden);
+  const cleanup=()=>{
+    stop();
+    document.removeEventListener('visibilitychange',hidden);
+    observer.disconnect();
+  };
+  const observer = new MutationObserver(()=>{
+    if(!panel.isConnected) cleanup();
+    else if(panel.closest('[hidden]')) stop();
+  });
+  observer.observe(dialog,{childList:true,subtree:true,attributeFilter:['hidden']});
+  dialog.addEventListener('close',cleanup,{once:true});
   return panel;
 }
