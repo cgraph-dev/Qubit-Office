@@ -4,6 +4,12 @@
 
 The handbook dated 18 December 2026 supersedes earlier product direction. Keep the downloaded original unchanged. This ledger records evidence against its IDs. An item without a passing result remains open. No owner acceptance, production promotion or commercial license clearance is inferred.
 
+### 19 December · City operations
+
+- Build 38ae162d. The browser sweep in `scripts/check-city-floor.mjs` reached 46 public destinations with 46 integrated stages. Three restricted venues have layout coverage only in this sweep. The populated workspace reopened after the commute path fix. The new views in local `operations.jpg` await separate visual review.
+- In `scripts/check-city-dispatch.mjs`, a private preview team sent a service brief through Mika, Theo, Nadia, Ravi and Iris. Five Qubit sessions used one local Strata model. The hotel checklist reached human review and remains unapproved. Local evidence is in `~/Projects/Qubit-City-Review/dispatch.json`. This bounded workflow routes up to four tasks and does not establish independent provider operation or unrestricted autonomy.
+
+
 ## December 18 production and visual review
 
 The owner approved six captured views on December 18, 2026. They show the city map, island, café, beach, prison and character panel. The local review folder is `~/Projects/Qubit-City-Review`. The contact sheet `overview.jpg` has SHA-256 `73db827c107dd89c9cb13d1c2355fd3ae1bfbab6e57496d9792b8f4aa83386ed`. Run `sha256sum -c approved-views.sha256` in that folder. Approval applies only to those captures. Later Library, QA and paper panels and other locations are outside that decision.
@@ -25,20 +31,20 @@ The owner approved six captured views on December 18, 2026. They show the city m
 This is a local implementation review against handbook sections 7, 8 and 10. The upstream tree and skill hashes were checked separately from behavioral acceptance. A native feature, imported document or matching label alone cannot establish upstream parity.
 
 - The roster previously listed an entire building without reporting physical room positions. The world now supplies character locations to the roster, with per-room counts, role badges, a follow action and distinct uniforms. Hosts use the hall or available work areas according to their duty. A host transferred to a different building no longer follows the original shift there. An NPC is a simulation. Only a submitted job with worker output supplies a real response.
-- Open **18+ Case** inside a destination. Each of the 49 venues has a fictional adult exercise with a warning, an incident, a witness account and consequences for two responses. Progress is browser-local and separated by workspace, mode and site. A debrief opens as a draft. These exercises do not place a report or contact a third party. They do not model an entire emergency response or provide clinical guidance.
+- An in-room strip starts automatically on entry. Staff present the incident and timed witness dialogue. Minimize it or choose a response when ready. Each of the 49 venues has a fictional adult exercise with a warning, an incident, a witness account and consequences for two responses. Progress is browser-local and separated by workspace, mode and site. A debrief opens as a draft. These exercises do not place a report or contact a third party. They do not model an entire emergency response or provide clinical guidance.
 - **Library** searches accepted deliverables returned to the current reader. A matching SHA-256 enables Markdown export and a source-linked draft. Private sources are restricted to the original recipient in the picker. Hashes check consistency with the recorded output, not the truth of its contents.
 - **Tasks** now keeps the original channel and parent when preparing a revision. The earlier handler only updated a person ID and could use the current room by mistake. QA evidence is previewed before inclusion in a review.
 
 | Reference | Local implementation inspected | Remaining acceptance gap |
 | --- | --- | --- |
-| R01 StarNet | Private and room channels, assigned roles, visible outputs, visitor console and room projection | CLI handoff passed within one team. Separate authorized workspace transfer and terminal, outbox and ledger correlation remain open |
+| R01 StarNet | Private and room channels, assigned roles, visible outputs, visitor console and room projection with map commutes and active work indicators | CLI handoff passed within one team. Separate authorized workspace transfer and terminal, outbox and ledger correlation remain open |
 | R02 Autonomous Company | Persisted routines, pause controls and local goal runner in server/city-team.ts | Multi-cycle recovery evidence and operator-reviewed unattended outcomes |
-| R03 OneManCompany | Pinned skill instructions, assigned office context, hiring, independent group responses and review | End-to-end native council seats bound to distinct authorized workers |
-| R04 AgruAI | Production policy fixture passed reconnect, stale review, rejection, correct-author revision and duplicate request checks. See `scripts/check-city-policy.mjs` and local `policy.json` | Expiring approval grants and authorized CRM sandbox |
-| R05 Paperclip | Explicit issue and approval sync through server/city-paperclip.ts | Demonstrate concurrent conflict handling, budget reconciliation and idempotent retries with a configured board |
+| R03 OneManCompany | Pinned skill instructions, assigned office context, hiring, CEO, two council responses, department delegation and specialist delivery on local Strata | End-to-end native council seats bound to distinct authorized workers |
+| R04 AgruAI | Owner review windows expire after 24 hours and support renewal and withdrawal. Production policy fixture passed reconnect, stale review, rejection, correct-author revision and duplicate request checks. See `scripts/check-city-policy.mjs` and local `policy.json` | Authorized CRM sandbox |
+| R05 Paperclip | Local board test passed issue and approval retry without duplication, remote conflict preservation and return to backlog. See `scripts/check-city-board.mjs` | Budget reconciliation and simultaneous writers |
 | R06 Obsidian Skills | Linked Markdown report and decision, Canvas, Bases and local change preview | Authorized write-back, revocation and vault app interoperability |
 | R07 Obsidian Releases | Read-only check of user-supplied manifest, plugin list, removal list and declared minimum version | Independently verified registry snapshots, release compatibility and actual app check |
-| R08 OpenViking | Search visible accepted work by receipt, author, text and hash. Reuse an excerpt with its job reference | No OpenViking index, semantic retrieval or cross-tenant service test |
+| R08 OpenViking | Library references resolve accepted work server-side with hash and audience checks. A second session retrieved a marker. Withdrawal and another workspace denied access in `scripts/check-city-source.mjs` | No OpenViking index, semantic retrieval or cross-tenant service test |
 | R09 OpenCognit | Local repository inspection and an AGENTS.md decision summary in QA evidence | Two isolated patches and duplicate application check passed. Concurrent ownership enforcement and general coding tool control remain open |
 | R10 SleepyToken | Daily job limits, quiet hours, reported tokens, persisted goal steps, stop and resume | Live quota pause and exactly-once resume under provider limits |
 | R11 Clipy | Local .arec summaries and seek buttons for separately selected video | Consented recording and worker access to verified time-coded rejection evidence |
@@ -98,7 +104,7 @@ The profile inventory comes from Qubit-AIO 809d2a42b. A private default-profile 
 
 ## Phase A–C pilot and W1–W3 recheck · 18 December 2026
 
-Use the local City sidebar. **Buildings → venue → Work desks** opens the room notebook and session picker. **Nora** opens the Mansion's private development profile. The Mansion's ledger opens the same conversation and its meeting object selects council mode. **Qubit** still addresses the connected profile. These are separate authorities. The pilot never imports or executes the default backlog.
+Use **Talk to CEO** in the right sidebar or click the council table. The dispatch panel stays over the live floor. Send a shared internal brief for council review and department assignment, or use Inbox for a direct conversation. **Work desks** opens the room notebook and session picker. **Qubit** addresses the connected profile separately. The pilot never imports or executes the default backlog.
 
 | Work | Observed behavior | Boundary |
 | --- | --- | --- |
