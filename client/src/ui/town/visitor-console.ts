@@ -12,7 +12,7 @@ export function identity(m:Member,actor:AgentInfo|undefined,team:Team,where:stri
   const latest=jobs[0];
   const status=jobs.some(j=>j.state==='working')?'Working':live?actor?.status:'Available';
   const face=h('div',{class:'crew-face'},actor?createAvatar(actor,'lg'):cityBadge('people'));
-  const info=h('div',{class:'crew-bio'},h('small',{text:live?actor?.provider??'Agent':m.office?'Hired specialist':'Visitor'}),
+  const info=h('div',{class:'crew-bio'},h('small',{text:live?actor?.provider??'Agent':m.office?'Hired specialist':m.id.startsWith('venue-host/')?'NPC · Venue staff':m.id.startsWith('resident/')?'Visitor · Local candidate':'Offline agent'}),
     h('strong',{text:m.name}),line(m.role),line(where,'crew-location'));
   const message=button('Message',compose),terminal=button('Terminal',open);
   terminal.prepend(cityBadge('terminal'));message.prepend(cityBadge('inbox'));

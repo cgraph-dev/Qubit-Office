@@ -127,7 +127,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let lastInputAt = 0;
   /** A câmera se mexeu no último quadro desenhado (animação, seguir, arrastar, pinça). */
   let cameraMoved = false;
-  let enteredRoom='',lastTile=-1;
+  let enteredRoom='',lastTile=-1,nextRoster=0;
   let userMoved = memory?.moved ?? false;
   let framed = memory?.framed ?? false;
   const checkpoint=memory?.checkpoint;
@@ -503,6 +503,17 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
               snap.answered = true;
             }
           }
+        }
+        if(o.venue && performance.now()>=nextRoster){
+          nextRoster=performance.now()+500;
+          const areas=[...sim.building.core,...sim.building.rooms];
+          const locations:Record<string,string>={};
+          for(const ch of sim.chars.values()){
+            const area=areas.find(a=>inRect(a.rect,Math.floor(ch.x/TILE),Math.floor(ch.y/TILE)));
+            if(area)locations[ch.id]=area.id;
+          }
+          const snapshot=JSON.stringify(locations);
+          if(canvas.dataset.locations!==snapshot)canvas.dataset.locations=snapshot;
         }
         if(o.onRoomEntry && sim.visitor){
           const tx=Math.floor(sim.visitor.x/TILE),ty=Math.floor(sim.visitor.y/TILE);

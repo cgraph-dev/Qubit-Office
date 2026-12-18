@@ -915,13 +915,21 @@ export class Overlay {
   // =================================================================== etiquetas
 
   /** Larguras das partes da etiqueta. O selo da ferramenta ("CODEX", "GROK"), como o "SUB", só aparece fora do modo compacto. */
+  private identityBadge(l:Label){
+    const ch=l.ch;
+    if(ch===this.sim.visitor)return visitorBadge();
+    if(ch.id.startsWith('venue-host/'))return l.compact?'NPC':(['LEAD','LIAISON','REVIEW'][Number(ch.id.split('/')[2])]??'NPC');
+    if(ch.id.startsWith('resident/'))return l.compact?'':'LOCAL';
+    return ch.info.kind==='sub'&&!l.compact?'SUB':'';
+  }
+
   private labelWidth(l: Label): { nameW: number; chipW: number; badgeW: number; codexW: number } {
     const ch = l.ch;
     const acc = this.sim.accounts.get(ch.info.account);
     const nameW = this.measure(LABEL_FONT, ch.info.name);
     const chipW = acc ? 13 : 0;
-    const visitor = ch === this.sim.visitor;
-    const badgeW = visitor ? this.measure(BADGE_FONT, visitorBadge()) + 7 : ch.info.kind === 'sub' && !l.compact ? this.measure(BADGE_FONT, 'SUB') + 7 : 0;
+    const badge=this.identityBadge(l);
+    const badgeW=badge?this.measure(BADGE_FONT,badge)+7:0;
     const tool = l.compact ? undefined : toolBadge(ch.info.provider, acc?.name);
     const codexW = tool ? this.measure(BADGE_FONT, tool) + 7 : 0;
     return { nameW, chipW, badgeW, codexW };
@@ -1000,13 +1008,13 @@ export class Overlay {
     ctx.fillText(ch.info.name, cx + 1, y + h / 2 + 0.5);
     cx += nameW + 4;
     if (badgeW) {
-      ctx.fillStyle = ch.appearance.lanyard ?? '#f2b33d';
+      ctx.fillStyle = ch.id.startsWith('venue-host/')?(['#ffce78','#74edd4','#d9adff'][Number(ch.id.split('/')[2])]??'#ffce78'):ch.id.startsWith('resident/')?'#a1daff':ch.appearance.lanyard ?? '#f2b33d';
       ctx.beginPath();
       ctx.roundRect(cx, y + 3, badgeW, h - 6, 4);
       ctx.fill();
       ctx.font = BADGE_FONT;
       ctx.fillStyle = '#2a2000';
-      ctx.fillText(ch === this.sim.visitor ? visitorBadge() : 'SUB', cx + 3.5, y + h / 2 + 0.5);
+      ctx.fillText(this.identityBadge(l), cx + 3.5, y + h / 2 + 0.5);
       cx += badgeW + 3;
     } else if (sub) {
       // selo compacto: pontinho na cor do crachá

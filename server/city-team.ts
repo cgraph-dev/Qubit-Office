@@ -24,7 +24,7 @@ async function instructions(profile:Member,limit?:number) {
     if(createHash('sha1').update('blob '+file.length+'\0').update(file).digest('hex')!==ref[3]) throw Error('Skill changed');
     return key+'\n'+file.toString('utf8').slice(0,limit);
   }));
-  return [profile.name,profile.role,...sources].join('\n\n');
+  return [profile.name,profile.role,...(profile.office?['Assigned office: '+profile.office]:[]),...sources].join('\n\n');
 }
 
 // Local single-user team. No private accounts, wallet or worker credentials.

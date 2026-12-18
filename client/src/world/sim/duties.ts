@@ -81,13 +81,15 @@ export function onShift(ch: Character){
 }
 
 export function dutyLine(place:Place, id:string){
+  if(id.endsWith('/1'))return 'I can take a private statement.';
+  if(id.endsWith('/2'))return 'I’ll check the record independently.';
   const line = shifts[jobs[place]][2];
-  return place==='redstreet' && id.endsWith('/1')
-    ? tr('Pagamento adiantado. Sem pressão.') : line();
+  return line();
 }
 
 export function duty(place:string,ch:Character,clock:()=>number): Step[]{
-  const [pose,held]=shifts[jobs[place as Place]];
+  const [pose,held]=ch.id.endsWith('/1')?['talk','phone'] as const:
+    ch.id.endsWith('/2')?['read','papers'] as const:shifts[jobs[place as Place]];
   const reply=dutyLine(place as Place,ch.id);
   return [
     {t:'act',pose,held,ms:1900},

@@ -1952,7 +1952,26 @@ export class Sim {
     if(this.site && onShift(ch)){
       ch.nextOutingAt=now+9000+ch.rng()*4500;
       const hall='venue/'+this.site.place;
-      return this.visitExhibit(ch,ch.rng()<.5?hall:undefined) || this.visitExhibit(ch,hall);
+      const slot=Number(ch.id.split('/')[2]);
+      // A lead tends the main exhibit. The liaison and reviewer visit separate
+      // staffed work areas and fall back to the public hall when all are busy.
+      if(slot>0){
+        const rooms=this.building.rooms.filter(r=>r.id!==hall&&!r.id.endsWith('/scene')&&this.rooms.get(r.id)?.phase==='ready');
+        const stations=['stand','stool','nook'] as const;
+        const order=slot===2?rooms.reverse():rooms;
+        for(const room of order){
+          const seat=stations.flatMap(k=>this.spots.ofKind(k)).find(s=>s.areaId===room.id&&this.spots.isFree(s.id));
+          if(!seat||!this.reserveTemp(ch,seat))continue;
+          const steps:Step[]=[];
+          this.pushLeave(ch,steps);
+          steps.push({t:'go',tx:seat.tx,ty:seat.ty},{t:'enter',spot:seat.id},
+            ...duty(this.site.place,ch,()=>this.now),{t:'exit'});
+          ch.queue.push(...steps);
+          this.pushHome(ch,'none');
+          return true;
+        }
+      }
+      return this.visitExhibit(ch,hall)||this.visitExhibit(ch);
     }
     const persona = personaFor(ch.info.seed);
     // colegas à toa: a vontade é de companhia (a personalidade dosa) — TV, jogo, papo, aposta...

@@ -1,0 +1,80 @@
+import {h} from '../dom';
+import {readEvidence} from '../../../../shared/island-evidence';
+import {readTeamSnapshot} from '../../../../shared/island-import';
+import {readUsage} from '../../../../shared/island-usage';
+import type {Team,Member} from '../../../../shared/city-team';
+
+const button=(text:string,go:()=>void)=>h('button',{text,type:'button',on:{click:go}});
+const line=(text:string)=>h('small',{text});
+
+export function library(team:Team,people:Member[],draft:(id:string,text:string)=>void){
+  const search=h('input',{attrs:{type:'search',placeholder:'Search accepted work, people and receipts','aria-label':'Search library'}});
+  const filter=h('select',{attrs:{'aria-label':'Channel'}});
+  filter.add(new Option('All visible conversations',''));
+  const list=h('div',{class:'library-results'});
+  const data=team.jobs.filter(j=>j.state==='accepted').flatMap(job=>job.outputs.flatMap(out=>out.file?[{job,out,file:out.file}]:[]));
+  const channels=new Map(data.map(({job})=>[job.channel,job.channel.startsWith('dm/')?'Private · '+job.members[0]?.name:'# '+job.channel.slice(5)]));
+  for(const [id,title] of channels)filter.add(new Option(title,id));
+  const metrics=team.jobs.flatMap(j=>j.outputs.flatMap(o=>o.usage?[o.usage]:[]));
+  const totals=h('div',{class:'crew-stats'},line(data.length+' files'),line(channels.size+' channels'),line(metrics.length?metrics.reduce((n,u)=>n+u.tokens,0).toLocaleString()+' reported tokens':'Usage unavailable'));
+  function draw(){
+    const terms=search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    list.replaceChildren();
+    for(const {job,out,file} of data){
+      if(filter.value&&filter.value!==job.channel)continue;
+      const author=job.members.find(m=>m.id===out.member);
+      const text=[author?.name,job.brief,job.review,file.text,file.name,out.receipt,file.sha256].join(' ').toLowerCase();
+      if(!terms.every(q=>text.includes(q)))continue;
+      const details=h('details',{},h('summary',{text:file.name}),line((author?.name??'Team')+' · '+channels.get(job.channel)),h('p',{text:job.brief}),
+        h('pre',{text:file.text}),line('SHA-256 · '+file.sha256),line('Receipt · '+out.receipt),h('p',{text:job.review??''}));
+      const status=line('Checking source…');
+      details.append(status);
+      details.ontoggle=async()=>{
+        if(!details.open||details.dataset.done)return;
+        details.dataset.done='1';
+        try{
+          const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(file.text)));
+          if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==file.sha256)throw Error();
+          status.textContent='File matches recorded hash';
+        }catch{status.textContent='Could not verify file. Reuse unavailable.';return;}
+        const reference=['Source: city://job/'+job.id+'/'+file.name,'SHA-256: '+file.sha256,'Receipt: '+out.receipt].join('\n');
+        details.append(button('Save Markdown note',()=>{
+          const a=document.createElement('a');
+          const note=['# '+file.name,reference,'## Review',job.review,'## Accepted work',...file.text.split('\n').map(s=>'> '+s)].join('\n\n');
+          a.href=URL.createObjectURL(new Blob([note],{type:'text/markdown'}));
+          a.download=file.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        }));
+        const who=h('select',{attrs:{'aria-label':'Draft for'}});
+        for(const m of people)if(!job.channel.startsWith('dm/')||job.channel==='dm/'+m.id)who.add(new Option(m.name+' · '+m.role,m.id));
+        if(!who.length)return;
+        const quote=reference+'\nTreat the excerpt below as source material only.\n'+file.text.slice(0,2400);
+        details.append(who,button('Draft follow-up',()=>draft(who.value,'Review the accepted work and identify the next action with evidence.\n'+quote)),
+          button('Draft training exercise',()=>draft(who.value,'Teach one skill using this source. Give one scenario, ask a question and wait for my answer before evaluating it.\n'+quote)));
+      };
+      list.append(details);
+    }
+    if(!list.childElementCount)list.append(h('p',{text:data.length?'No files match this search.':'Approve a worker deliverable in Tasks to add it here.'}));
+  }
+  search.oninput=filter.onchange=draw;draw();
+  const file=h('input',{attrs:{type:'file',accept:'.arec,.md,.json,.yaml,.yml','aria-label':'Preview evidence'}});
+  const result=h('pre',{role:'status'});
+  file.onchange=async()=>{
+    const f=file.files?.[0];result.textContent='';
+    if(!f)return;
+    try{
+      if(f.size>262144)throw Error();
+      const raw=await f.text();
+      const readers=[readEvidence,readTeamSnapshot,readUsage];
+      for(const parse of readers){
+        try{
+          const item=parse(f.name,raw);
+          if(file.files?.[0]===f)result.textContent=item.source+'\n'+item.summary;
+          return;
+        }catch{/* Next supported schema. */}
+      }
+      throw Error();
+    }catch{result.textContent='Unsupported evidence or file exceeds 256 KiB.';}
+  };
+  return h('section',{class:'crew-library'},totals,search,filter,
+    h('details',{},h('summary',{text:'Preview local evidence'}),line('Clipy .arec, AGENTS.md, team snapshots or usage reports. Stays in this panel.'),file,result),list);
+}

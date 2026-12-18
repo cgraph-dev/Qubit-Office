@@ -13,6 +13,8 @@ import {hudIcon} from '../icons';
 import {h} from '../dom';
 
 const glyphs:Record<string,string[]> = {
+  library:['.kkk.......','.kwkkkkkkk.','.kaakwkkwk.','.kaaktkkbk.','.kwaktkkbk.','.kaaktkkwk.','.kaakwkkbk.','.kwaktkkbk.','kkkkkkkkkkk','kooaaaaaook'],
+  case:['....kkk....','...kaawk...','...kawak...','..kaakwak..','..kaakwak..','.kaakakwaak.','.kaaawaaak.','kaaaakwaaak','kaaaaaaaaak','kkkkkkkkkkk'],
   terminal:['kkkkkkkkkkk','kwwwwwwwwwk','kbbbbbbbbbk','kkwkkkkkkkk','kkkwkkkkkkk','kkkkwkkkkkk','kkkwkkkkkkk','kkwkkktttkk','kkkkkkkkkkk'],
   workspace:['....kkk....','.kk.ktk.kk.','kttkktkkttk','.ktwwwwwtk.','kkwwkkkwwkk','ktwwkakwwtk','kkwwkkkwwkk','.ktwwwwwtk.','kttkktkkttk','.kk.kkk.kk.'],
   route:['......kkkk.','.....kwwaak','.....kawaak','......kakk.','..kkk..k...','.ktttk.....','.ktkk......','..kttttttk.','....kkkkkk.'],

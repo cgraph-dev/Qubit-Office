@@ -1,3 +1,4 @@
+import {hostRole} from '../../world/layout/briefings';
 import {names as roomNames} from '../../world/layout/departments';
 import { terrace } from './island-terrace';
 import { h } from '../dom';
@@ -54,7 +55,7 @@ export function venueWorld(
     selected=here.find(a=>session(a)===picked.get(place)) ?? here.find(a=>a.id===preferred);
     const memory:VenueMemory=visits.get(place)??{checkpoint:'office.venue.2.'+place};
     visits.set(place,memory);
-    delete canvas.dataset.inside;
+    delete canvas.dataset.inside;delete canvas.dataset.locations;
     canvas.dataset.venue=place;
     canvas.dataset.resumed=String(!!memory.sim);
     canvas.hidden = false;
@@ -71,6 +72,7 @@ export function venueWorld(
       const actor=localProfile(name,400+hostIndex*4+i);
       actor.id='venue-host/'+place+'/'+i;
       actor.roomId='venue/'+place;
+      actor.role=hostRole(place,i);
       if(place==='cabaret'||place==='redstreet'){
         actor.look='f';
         actor.parts={hairStyle:i===0?'wavy':'long',topStyle:'blouse',accessory:'earrings'};
@@ -93,6 +95,11 @@ export function venueWorld(
       const id=(event as CustomEvent<string>).detail;
       if(id)active?.focusRoom(id);else active?.overview();
     };
+    const track=(e:Event)=>{
+      const id=(e as CustomEvent<string>).detail;
+      if([...hosts,...guests(),...(island?.seated()??[])].some(a=>a.id===id))active?.focusAgent(id,{follow:true});
+    };
+    dialog?.addEventListener('venue-track',track);
     dialog?.addEventListener('room-focus',focus);
     dialog?.addEventListener('team-hosts',onTeam);
     function refresh() {
@@ -151,7 +158,7 @@ export function venueWorld(
     });
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
-    unsubscribe = [()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
+    unsubscribe = [()=>dialog?.removeEventListener('venue-track',track),()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;
