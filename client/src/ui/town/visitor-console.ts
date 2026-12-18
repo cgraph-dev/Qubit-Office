@@ -1,3 +1,4 @@
+import {providerPanel} from './provider-panel';
 import {h} from '../dom';
 import {createAvatar} from '../avatar';
 import type {AgentInfo} from '../../../../shared/types';
@@ -16,12 +17,22 @@ export function identity(m:Member,actor:AgentInfo|undefined,team:Team,where:stri
     h('strong',{text:m.name}),line(m.role),line(where,'crew-location'));
   const message=button('Message',compose),terminal=button('Terminal',open);
   terminal.prepend(cityBadge('terminal'));message.prepend(cityBadge('inbox'));
+  const activity=h('details',{class:'crew-timeline'},h('summary',{text:'Activity · '+jobs.length+' assignments'}));
+  const partners=new Set<string>();
+  for(const job of jobs){
+    for(const partner of job.members)if(partner.id!==m.id)partners.add(partner.name);
+    const out=job.outputs.find(o=>o.member===m.id);
+    const turn=job.goal?.dispatch?.find(t=>t.member===m.id);
+    activity.append(line([new Date(job.at).toLocaleString(),job.state,out?.model??turn?.model].filter(Boolean).join(' · '),'crew-stamp'),
+      line(job.brief.slice(0,240)),line((out?.answer??turn?.answer??'').slice(0,480)));
+  }
+  activity.append(line('Worked with · '+([...partners].join(', ')||'No shared work yet')));
   const stats=h('div',{class:'crew-stats'},line(status??'Available'),line(jobs.length+' jobs'),line(jobs.filter(j=>j.state==='ready').length+' for review'));
   return h('section',{class:'crew-profile',attrs:{'aria-label':m.name+' profile'}},
     h('div',{class:'crew-profile-head'},face,info),stats,
     h('div',{class:'crew-skills'},...m.skills.map(key=>h('span',{text:title(key)}))),
     ...(latest?[line(latest.brief.slice(0,120),'crew-last')]:[]),
-    h('div',{class:'crew-actions'},message,terminal));
+    h('div',{class:'crew-actions'},message,terminal),activity);
 }
 
 export function visitorConsole(m:Member,team:()=>Team,drafts:Map<string,string>,send:(action:TeamAction)=>Promise<void>,
@@ -37,6 +48,7 @@ export function visitorConsole(m:Member,team:()=>Team,drafts:Map<string,string>,
   for(const [id,name] of [['strata','Strata'],['qubit','Qubit CLI · Strata'],['codex','Codex CLI · Strata']])route.add(new Option(name,id));
   const tool=h('select',{attrs:{'aria-label':'Repository evidence'}});
   for(const [id,name] of [['','No tool'],['git','Git status'],['files','Tracked files'],['changes','Diff summary']])tool.add(new Option(name,id));
+  const provider=providerPanel(route,tool,!!team().guest);
   const jobs=()=>team().jobs.filter(j=>j.members.some(v=>v.id===m.id)&&
     (j.channel===channel||j.channel.startsWith('room/')));
   let filter='All',cutoff=0,index=-1,previous='',posting=false;
@@ -98,7 +110,7 @@ export function visitorConsole(m:Member,team:()=>Team,drafts:Map<string,string>,
     const existing=new Set(jobs().map(j=>j.id));
     try{
       await send({kind:'run',members:[m],channel,brief,approved:true,
-        worker:route.value==='codex'?'codex':route.value==='qubit',tool:(tool.value||undefined) as CityTool|undefined});
+        ...provider.permissions()});
       const saved=jobs().some(j=>j.channel===channel&&!existing.has(j.id)&&j.brief===brief);
       if(saved){
         if(input.value.trim()===brief){input.value='';drafts.delete(key);}
@@ -117,7 +129,7 @@ export function visitorConsole(m:Member,team:()=>Team,drafts:Map<string,string>,
     e.preventDefault();index=Math.min(history.length-1,Math.max(-1,index+(e.key==='ArrowUp'?1:-1)));
     input.value=history[index]?.brief??'';
   };
-  const el=h('section',{class:'crew-console'},h('div',{class:'crew-controls'},route,tool),filters,stream,local,status,
+  const el=h('section',{class:'crew-console'},provider.el,filters,stream,local,status,
     h('div',{class:'crew-command'},input,run));
   return {el,refresh,input};
 }

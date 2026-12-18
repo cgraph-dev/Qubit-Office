@@ -10,10 +10,11 @@ async function local(path:'chat'|'embed',body:object,signal:AbortSignal){
   return r.json();
 }
 
-export async function independentReview(prompt:string){
+export const independentReview=(prompt:string)=>gemmaWorker(prompt,true);
+export async function gemmaWorker(prompt:string,review=false){
   const model='gemma4:e2b';
-  const reply=await local('chat',{model,stream:false,think:false,options:{temperature:0,num_predict:384,num_ctx:8192},
-    messages:[{role:'system',content:'Review this internal plan independently. Give one concrete risk and an acceptance test in three short sentences. No tools.'},
+  const reply=await local('chat',{model,stream:false,think:false,options:{temperature:0,num_predict:review?384:2048,num_ctx:16384},
+    messages:[{role:'system',content:review?'Review this internal plan independently. Give one concrete risk and an acceptance test in three short sentences. No tools.':'Act as the assigned City specialist. Use supplied evidence only. Return the requested result.'},
     {role:'user',content:prompt}]},AbortSignal.timeout(150000));
   const answer=typeof reply.message?.content==='string'?maskSecrets(reply.message.content.trim()):'';
   if(!answer||!reply.done||reply.done_reason!=='stop'||reply.model!==model||!Number.isInteger(reply.eval_count)||reply.eval_count<1||

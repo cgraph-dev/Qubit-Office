@@ -81,9 +81,10 @@ export function venueWorld(
     };
     const track=(e:Event)=>{
       const id=(e as CustomEvent<string>).detail;
-      if([...hosts,...guests(),...(island?.seated()??[])].some(a=>a.id===id))active?.focusAgent(id,{follow:true});
+      if([...hosts,...guests(),...(island?.seated()??[])].some(a=>a.id===id))active?.focusAgent(id,{follow:e.type==='venue-track'});
     };
     dialog?.addEventListener('venue-track',track);
+    dialog?.addEventListener('venue-center',track);
     dialog?.addEventListener('room-focus',focus);
     dialog?.addEventListener('team-hosts',onTeam);
     function refresh() {
@@ -142,7 +143,7 @@ export function venueWorld(
     });
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
-    unsubscribe = [()=>dialog?.removeEventListener('venue-track',track),()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
+    unsubscribe = [()=>dialog?.removeEventListener('venue-center',track),()=>dialog?.removeEventListener('venue-track',track),()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;

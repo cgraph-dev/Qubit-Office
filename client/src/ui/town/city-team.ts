@@ -1,3 +1,4 @@
+import {providerPanel} from './provider-panel';
 import {councilTable} from './island-terrace';
 import {activeMember,localAssignment,professions as names} from '../../../../shared/city-dispatch';
 import type {VenueAction} from '../../world/layout/venueActions';
@@ -656,7 +657,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
           if(ctx.isNarrow())toggle(false);
         });
         follow.prepend(cityBadge('route'));
-        profile.querySelector('.crew-actions')?.prepend(follow);
+        const center=btn('Center',()=>city.dispatchEvent(new CustomEvent('venue-center',{detail:actor.id})));
+        profile.querySelector('.crew-actions')?.prepend(follow,center);
         profile.classList.add('can-follow');
       }
       body.append(profile);
@@ -725,6 +727,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     route.add(new Option('Strata','direct'));
     route.add(new Option('Qubit CLI · Strata','qubit'));
     route.add(new Option('Codex CLI · Strata','codex'));
+    const provider=providerPanel(route,tool,!!team.guest,group);
     const handoff=h('details',{},h('summary',{text:tr('Ferramentas locais')}));
     const desktop=async(target:'terminal'|'vscode'|'browser')=>{
       if(target==='vscode'&&!message.value.trim())return message.focus();
@@ -759,15 +762,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(!message.value.trim()||busy)return;
       const members=[m,...Array.from(add.selectedOptions,o=>people.get(o.value)!)];
       if(members.length>4){notice.textContent=tr('Convidar até 3 pessoas');return;}
-      void request({kind:'run',members,tool:(tool.value||undefined) as CityTool|undefined,worker:route.value==='codex'?'codex':route.value==='qubit',brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
+      void request({kind:'run',members,...provider.permissions(),brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
     };
     message.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}};
     const submit=btn(tr('Enviar')+' · Strata',send);
     route.onchange=()=>{submit.textContent=tr('Enviar')+' · '+route.selectedOptions[0].text;};
     const local=h('details',{},h('summary',{text:tr('Trabalhador local')+' · $0'}));
-    local.open=group||!native.isConnected;
+    local.open=true;
     body.append(local);
-    local.append(route,h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool),message,handoff,
+    local.append(provider.el,message,handoff,
       voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
         message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
       }),submit,thread);

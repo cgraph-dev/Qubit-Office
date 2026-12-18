@@ -7,7 +7,7 @@ export type TeamJob={
   withdrawnAt?:number;
   boardError?:'conflict'|'offline';
   goal?:{steps:GoalStep[];reviewer?:'gemma';dispatch?:DispatchTurn[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
-  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';
+  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex'|'gemma';
   state:'working'|'ready'|'accepted'|'returned'|'failed';
   outputs:{member:string;answer:string;model:string;receipt:string;file?:{name:string;text:string;sha256:string};evidence?:string;
     check?:{passed:boolean;reason:string;receipt:string;attempt:number};usage?:{session:string;calls:number;tokens:number;cost:number}}[];
@@ -32,10 +32,10 @@ export type TeamAction=
   | {kind:'mirror';enabled:boolean}
   | {kind:'sync';id:string}
   | {kind:'save';members:Member[]}
-  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';approved:true}
+  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex'|'gemma';approved:true}
   | {kind:'review';id:string;review:string;accepted:boolean};
 
-export type CityTool='git'|'files'|'changes';
+export type CityTool='all'|'git'|'files'|'changes';
 export function staffOffice(roster:Member[],office:string,skill:string,specialty:string){
   const local=roster.filter(m=>m.id.startsWith('resident/')&&(!m.office||m.office===office));
   const match=local.find(m=>m.office===office&&m.skills.includes(skill))??

@@ -15,7 +15,11 @@ const tools={
   files:['ls-files','--','server','client/src','shared'],
   changes:['diff','--stat','--no-ext-diff','HEAD']
 };
-export async function inspectOffice(tool:CityTool){
+export async function inspectOffice(tool:CityTool):Promise<string>{
+  if(tool==='all'){
+    const parts=await Promise.all((['git','files','changes'] as const).map(async key=>key+'\n'+(await inspectOffice(key)).slice(0,2000)));
+    return parts.join('\n');
+  }
   if(!Object.hasOwn(tools,tool))throw Error('Unknown inspection');
   const {stdout}=await exec('git',['-c','core.fsmonitor=false',...tools[tool]],{timeout:10000,maxBuffer:4194304});
   return maskSecrets(stdout.trim().slice(0,6000)||'(empty)');
