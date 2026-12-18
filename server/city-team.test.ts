@@ -24,7 +24,7 @@ describe('city staffing',()=>{
 
 import {CityTeam} from './city-team';
 import {CityAccess,inbox} from './city-access';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,mkdir,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -54,5 +54,20 @@ it('links a guest once, isolates private threads and protects automation',async(
     await restored.update(2,{kind:'routine',brief:'Prepare options',skill:'omc/reviews',office:'studio',minutes:15});
     expect((await restored.read()).routines?.map(r=>[r.office,r.enabled])).toEqual([['studio',true],['school',false]]);
     expect((await restored.read()).jobs).toHaveLength(0);
+  }finally{await rm(path,{recursive:true,force:true});}
+});
+
+it('respects the Mansion pause across restarts without pausing another workspace',async()=>{
+  const path=await mkdtemp(join(tmpdir(),'office-schedule-'));
+  const id=randomUUID(),paused=join(path,'mansion',id);
+  const action={kind:'routine' as const,brief:'Review local plans',skill:'omc/reviews',office:'school',minutes:10};
+  try{
+    await mkdir(paused,{recursive:true});
+    await writeFile(join(paused,'clock.paused'),'');
+    const team=new CityTeam(join(path,id));
+    expect(await team.update(0,action)).toBeUndefined();
+    expect((await new CityTeam(join(path,randomUUID())).update(0,action))?.version).toBe(1);
+    await rm(join(paused,'clock.paused'));
+    expect((await new CityTeam(join(path,id)).update(0,action))?.version).toBe(1);
   }finally{await rm(path,{recursive:true,force:true});}
 });

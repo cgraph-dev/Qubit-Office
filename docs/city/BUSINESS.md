@@ -58,15 +58,17 @@ Use the same venue and room identifiers across overview, street view and Old tow
 
 ## Business roadmap
 
+W4–W7 apply to the [local Mansion pilot](HANDBOOK-STATUS.md#w4w7--local-mansion-workflow). The Qubit tab reads connected seats. Nora uses dedicated local Strata seats. This checklist does not authorize dispatch from the default profile.
+
 The operator should be able to ask what happened, inspect the evidence, change the plan and stop future work without searching the map. This track has its own acceptance checks alongside the [city checklist](CHECKLIST.md).
 
 - [x] W1 Create local rooms at each type of venue, assign a session to a desk and show unavailable sessions without substituting a different agent.
 - [x] W2 Separate ideas, plans and reports. Prepare a message with an explicit review step. Show assigned sessions' live task progress.
 - [x] W3 Give each business a durable server ID, named owner, workspace, access policy and editable departments. Migrate local notes with explicit destination and conflict preview. Verify account separation, export and restore.
-- [ ] W4 Connect stable Qubit worker seats to rooms independently of temporary chat sessions. Show provider, model, supervisor, capabilities and budget. Keep other providers optional.
-- [ ] W5 Add a meeting thread. Invite named agents, capture attributed replies, decisions, dissent and open questions. Separate discussion from executable tasks. Attach sources and save a meeting summary.
-- [ ] W6 Convert an approved plan to a task board with owner, reviewer, dependencies, deadline, acceptance test and spend limit. Link the actual Office task ID and receipt. Keep already queued work unchanged.
-- [ ] W7 Run recurring jobs through the existing worker with the browser closed. Add schedule, time zone, missed-run policy, heartbeat, bounded retries, duplicate prevention and a business-wide pause. Test restart midway and reconciliation after loss of connectivity.
+- [x] W4 Connect stable Qubit worker seats to rooms independently of temporary chat sessions. Show provider, model, supervisor, capabilities and budget. Keep other providers optional.
+- [x] W5 Add a meeting thread. Invite named agents, capture attributed replies, decisions, dissent and open questions. Separate discussion from executable tasks. Attach sources and save a meeting summary.
+- [x] W6 Convert an approved plan to a task board with owner, reviewer, dependencies, deadline, acceptance test and spend limit. Link the actual Office task ID and receipt. Keep already queued work unchanged.
+- [x] W7 Run recurring jobs through the existing worker with the browser closed. Add schedule, time zone, missed-run policy, heartbeat, bounded retries, duplicate prevention and a business-wide pause. Test restart midway and reconciliation after loss of connectivity.
 - [ ] W8 Add a report inbox with time window, sources, measured outcomes, failed jobs, provider charges, unresolved approvals and next decisions. Distinguish stale data and unavailable data from zero.
 - [ ] W9 Pilot SaaS operations with synthetic support tickets. Triage, draft responses, reproduce issues locally and report on unresolved items. Require review before customer contact or deployment.
 - [ ] W10 Pilot a store with a test catalog. Compare inventory and supplier availability, draft listing changes and flag exceptions. Keep purchases, refunds and publication behind explicit permissions.

@@ -17,6 +17,11 @@ try{
   const r=await response.json();
   assert.ok(r.seats.length && r.skills.length);
   const seat=r.seats.find(s=>s.status==='active'&&s.seat_type==='worker');
+  assert.ok(seat.model&&seat.provider&&r.caps);
+  const scope=panel.locator('.crew-runtime details').filter({hasText:'Seat #'+seat.id+' ·'}).first();
+  await scope.locator('summary').click();
+  const details=await scope.innerText();
+  assert.ok(details.includes(seat.model)&&details.includes(seat.provider)&&details.includes('Budget')&&details.includes('Supervisor'));
   await panel.getByLabel('Qubit skill').selectOption(r.skills[0]);
   await panel.locator('.crew-runtime textarea').fill('Review this test draft');
   await panel.locator('.crew-runtime button').filter({hasText:seat.slug+' ·'}).first().click();

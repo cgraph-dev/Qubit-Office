@@ -6,7 +6,7 @@ const url='http://127.0.0.1:4748';
 const headers={Origin:url,'Content-Type':'application/json','X-City-Workspace':randomUUID(),'X-City-Proof':randomUUID()};
 async function request(kind,revision,text){
   const r=await fetch(url+'/api/city-team',{method:'POST',headers,
-    body:JSON.stringify({action:{kind:'mansion'},command:{kind,revision,text,key:randomUUID()}})});
+    body:JSON.stringify({action:{kind:'mansion'},command:{kind,revision,text,key:randomUUID(),...(kind==="council"?{sources:"Library notice, 18 December",guests:["editor","analyst"]}:{})}})});
   const s=await r.json();
   assert.ok(r.ok,s.errorCode);
   return s;
@@ -33,3 +33,7 @@ assert.deepEqual(result.meeting.map(m=>m.author),['editor','analyst','editor','n
 assert.equal(new Set(result.meeting.map(m=>m.session)).size,4);
 assert.ok(result.meeting.every(m=>m.run&&m.cost===0));
 console.log('Council',result.project,result.meeting.map(m=>m.run).join(' '));
+assert.equal(result.minutes[0].sources,'Library notice, 18 December');
+assert.equal(result.minutes[0].thread.length,4);
+assert.ok(result.minutes[0].decision);
+console.log('Archived minutes',result.minutes[0].dissent.length,result.minutes[0].questions.length);

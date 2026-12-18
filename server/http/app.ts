@@ -1,4 +1,4 @@
-import {mansion} from '../mansion';
+import {mansion,mansionClock} from '../mansion';
 import {openDesktop} from '../city-desktop';
 import {ptyRequestProblem} from './pty';
 import {CityAccess,inbox} from '../city-access';
@@ -313,7 +313,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     return team;
   }
   if(deps.companies&&deps.cityClock){
-    const tick=()=>{for(const t of teams.values())void t.tick().catch(()=>console.warn('City background check unavailable'));};
+    const tick=()=>{void mansionClock(root);for(const t of teams.values())void t.tick().catch(()=>console.warn('City background check unavailable'));};
     void cityDirs(root).then(entries=>{for(const key of entries)if(companyId.test(key))cityTeam(key);tick();}).catch(()=>{});
     setInterval(tick,30000).unref();
   }

@@ -48,3 +48,7 @@
 .mansion-flow details{background:#211b36;border:1px solid #62557b;padding:6px}
 .mansion-flow summary{cursor:pointer;color:#ffdd82}
 .mansion-flow [hidden]{display:none}
+.ui-root .mansion-flow input[type=checkbox]{width:auto;margin-left:8px;accent-color:#ffc260}
+.mansion-flow article{margin-top:5px;padding:8px;background:#312848;border-left:2px solid #e981b2}
+.mansion-flow label{display:block;color:#ffdea4}
+.mansion-flow button:disabled{opacity:.55}

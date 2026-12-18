@@ -79,3 +79,33 @@ The automated pilot supplied the test request and approvals. No email was sent. 
 | Earlier failure | 8869f81ee99d4613bfb913527309f1c1 | The second review timed out after 165 seconds. Its isolated receipt remains unresolved. Subsequent runs used reasoning disabled and a 300-second timeout. |
 
 Qubit-AIO revisions 2e06698c3 and 0911127c3. Office base 83c8674. Focused tests passed in both repositories (49 Python, 54 Office), along with TypeScript, production build and translation catalog checks. New Mansion text is English. No full release gate claimed.
+
+## W4–W7 · Local Mansion workflow
+
+Rechecked on 18 December 2026. This section supersedes the earlier W4–W7 gap entries for the bounded local letter pilot. The broader handbook gates remain separate.
+
+### W4 · Seats
+
+In **Qubit**, expand a seat to see the native room, provider and model override or profile inheritance, supervisor, autonomy, turn usage, spending caps and task access. In **Buildings → venue → Work desks**, select the seat. The profile, account and numeric seat ID keep a reservation stable when a chat changes. Other providers and Qubit chats still match the exact session. Existing room notes and unknown reservations survive loading.
+
+The local inventory returned ten seats and 264 skills. check-city-runtime.mjs inspected the new fields and opened a matching queue. check-city-workbooks.cjs covered six venues twice. The native room is separate from the local desk placement. Connecting a desk grants no additional tool access.
+
+### W5 · Meetings
+
+Choose **Nora → Council**. Nora chairs and the owner invites Editor, Analyst or both. Attach text or a small Markdown or text reference. The worker treats references as evidence and does not fetch links. Meeting minutes retain the roster, source text, transcript, decision, dissent and open questions. Omitted headings point back to the transcript.
+
+check-mansion-council.mjs recorded meeting c38103d74fcd4a54be12c9fd6e5017d6 with four independent sessions, four dissent entries and four question entries. Runs were run_e9d7fd7071204bbd, run_dca3fbf3edc34545, run_c56a0175e57e4667 and run_140de4889c194b4a. The meeting produced a recommendation awaiting approval and no executable task.
+
+### W6 · Board
+
+Choose **Prepare a letter**, set a deadline and review the plan. Replace the plan to change its terms. Approval creates one native task and board record in the same transaction. The board distinguishes assignment, writing, review and owner release. It shows a delivery deadline, acceptance tests, zero spend limit, owner, supervisor, artifact and the two native run receipts. The fixed dependency order is writing, independent review, then owner release. The board shows the latest 30 pilot tasks. Prior production queues are untouched.
+
+### W7 · Scheduling
+
+In **Deadline and schedule**, choose a local time, IANA time zone, one to thirty additional runs and the missed-run policy. The first delivery begins on approval. Repeats wait for review and release. A revision cancels remaining repeats. Catch-up creates at most one delivery. Skip ignores a slot at least five minutes late. Nonexistent local times are skipped and a repeated hour fires once. **Pause workspace** stops future Mansion turns and blocks new City team work for this workspace. An in-flight provider call can finish. Reset the stop and resume paused work explicitly. **End schedule** cancels future slots.
+
+The Node host must remain available, or restart to reconcile pending work. The server checks marked workspaces every 30 seconds. Only a failure to locate Strata before admission is automatically retried, after 60 and 120 seconds. Uncertain execution is held for inspection. The tests killed a disposable worker after its receipt opened, reopened the profile, observed interruption and verified the same single receipt. Additional fixtures covered reconnection, duplicate ticks, workspace pause, missed runs and daylight saving.
+
+check-mansion-schedule.mjs closed Chromium before delivery. The first scheduled test delivered a revision request and correctly withheld release. A separate invitation test released tasks 1 and 2, with no browser or API wake-up during the scheduled slot. Their writer and reviewer receipts were run_523734fc6b964e3c, run_881f72c7140d4175, run_5d22853942b14e2b and run_99aca6eac9444813. Each recorded zero cost. No ongoing schedule remains from these checks.
+
+Qubit-AIO revisions 1606feb4a and 32a64cde6. The focused suites passed 54 Python tests and 56 Office tests. The production build and type checks passed. The added pilot controls use English. No external publication, paid run or production accounting change was performed.

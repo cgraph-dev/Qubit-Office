@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {mkdir,readFile,rename,writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join,dirname,basename} from 'node:path';
 import catalog from '../scripts/city-skills.lock.json';
 import type {Member,Team,TeamAction,TeamJob} from '../shared/city-team';
 import {privateDetails} from '../shared/island-safety';
@@ -69,6 +69,7 @@ export class CityTeam {
     return existing??staffOffice(available.filter(m=>!exclude.includes(m.id)),office,skill,role)??staffOffice(available,office,skill,role);
   }
   private async runGoal(job:TeamJob){
+    if(await this.workspaceStopped())throw Error('Workspace paused');
     const plan=job.goal?.steps.length?job.goal:await planGoal(job.brief);
     const office=job.channel.slice(5);
     const prior:string[]=[];
@@ -89,6 +90,7 @@ export class CityTeam {
       if(!saved)return;
       const member=saved.jobs.find(j=>j.id===job.id)!.goal!.steps[index].member;
       const person=saved.members.find(m=>m.id===member)!;
+      if(await this.workspaceStopped())throw Error('Workspace paused');
       const result=await executeStep(job,step,await instructions({...person,skills:[step.skill]}),prior.join('\n'));
       const last=index===plan.steps.length-1;
       await this.edit(state=>{
@@ -112,7 +114,14 @@ export class CityTeam {
     this.active.delete(id);
     if(sync)this.wake();
   }
+  private async workspaceStopped(){
+    try{
+      await readFile(join(dirname(this.dir),'mansion',basename(this.dir),'clock.paused'));
+      return true;
+    }catch(e){return (e as NodeJS.ErrnoException).code!=='ENOENT';}
+  }
   async tick(){
+    if(await this.workspaceStopped())return;
     if(this.ticking){this.refreshPending=true;return;}
     this.ticking=true;
     try{
@@ -158,6 +167,7 @@ export class CityTeam {
     const id=a?.kind==='resume'?a.id:randomUUID();
     const saved=await this.edit(async t=>{
       if(!a || t.version!==version) return false;
+      if(['resume','goal','routine','run'].includes(a.kind)&&await this.workspaceStopped())return false;
       if(a.kind==='discovery'){
         if(reader!=='owner'||typeof a.enabled!=='boolean'||!t.intake)return false;
         t.discovery=a.enabled;return true;
@@ -274,12 +284,14 @@ export class CityTeam {
           evidence,facts?'Computed from the supplied data: '+facts:'',
           'Preferred format unless the request specifies otherwise: '+contract(skill),job.members.length>1?'Give your independent option, key risk and check for success.':'',
           'Current user request. Follow its language, format and reference codes exactly:\n'+job.brief].filter(Boolean).join('\n\n');
+        if(await this.workspaceStopped())throw Error('Workspace paused');
         const generated=await run(prompt);
         const result={...generated,file:outputFile(skill,job,generated.answer),evidence:facts};
         results.push(person.name+' · '+result.answer);
         await this.record(job.id,person.id,result,job.members.length===1);
       }
       if(results.length>1){
+        if(await this.workspaceStopped())throw Error('Workspace paused');
         const lead=job.members[0];
         const result=await run([lead.name,lead.role,job.brief,...results.map(r=>r.slice(0,5000)),
           'Compare the proposals. Resolve disagreements, assign owners and acceptance checks. Return a recommendation for review.'].join('\n\n'));

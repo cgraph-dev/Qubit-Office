@@ -1,10 +1,11 @@
+import {workHistory,workOptions,terms,type Operations} from './mansion-work';
 import {h} from '../dom';
 import type {Rooms} from './desks';
 
 type Turn={author:string;text:string;run?:string;seat?:number;cost?:number;session?:string};
-type State={
+type State=Operations&{
   revision:number;project:string;thread:Turn[];phase:string;status:string;stopped:boolean;lease?:string;
-  plan:{goal:string;worker:number;reviewer:number;checks:string[];steps:string[]};expires:number;grant:string;
+  expires:number;grant:string;
   error?:string;unsettled:number;artifact?:string;hash?:string;passed?:boolean;notes:Record<string,string[]>;
   work:{id:number;status:string;assignee_id:number;run_id:string}[];
   events:{seq:number;kind:string;project:string;detail:string}[];
@@ -27,20 +28,22 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
   const main=h('div',{class:'mansion-flow'});
   const input=h('textarea',{attrs:{rows:4,maxlength:4000,placeholder:'Message Nora or describe a letter'}});
   const mode=h('select',{attrs:{'aria-label':'Conversation mode'}});
-  for(const [id,name] of [['chat','Chat · no task'],['plan','Prepare a letter'],['council','Council · four local turns']])
+  for(const [id,name] of [['chat','Chat · no task'],['plan','Prepare a letter'],['council','Council · up to four local turns']])
     mode.add(new Option(name,id));
   mode.value=meeting?'council':'chat';
   const actions=h('div',{class:'crew-tabs'});
   const tabs=h('div',{class:'crew-tabs'});
-  const panel=h('div',{class:'mansion-flow'},title,notice,main,mode,input,actions,tabs);
+  const options=workOptions();
+  const panel=h('div',{class:'mansion-flow'},title,notice,main,mode,options.el,input,actions,tabs);
   parent.append(panel);
   const draft='office.city.mansion.draft.'+workspace;
   input.value=sessionStorage.getItem(draft)??'';
-  input.oninput=()=>sessionStorage.setItem(draft,input.value);
+  let invalidate:(()=>void)|undefined;
+  input.oninput=()=>{sessionStorage.setItem(draft,input.value);invalidate?.();};
   const modeKey=draft+'.mode';
   if(!meeting&&['chat','plan','council'].includes(sessionStorage.getItem(modeKey)??''))
     mode.value=sessionStorage.getItem(modeKey)!;
-  mode.onchange=()=>sessionStorage.setItem(modeKey,mode.value);
+  mode.onchange=()=>{sessionStorage.setItem(modeKey,mode.value);options.show(mode.value);};
   const scope=line('Dedicated Qubit seats · no production dispatch');
   panel.insertBefore(scope,notice);
   let current:State|undefined;
@@ -56,7 +59,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
       const response=await fetch('/api/city-team',{method:'POST',headers:{'Content-Type':'application/json',
         'X-City-Workspace':workspace,'X-City-Proof':proof},
         body:JSON.stringify({action:{kind:'mansion'},command:{kind,revision:current?.revision,key:crypto.randomUUID(),
-          ...(clear?{text:value}:{}),...fields}})});
+          ...(clear?{text:value}:{}),...(['plan','council'].includes(kind)?options.payload(kind):{}),...fields}})});
       const result=await response.json();
       if(!panel.isConnected)return;
       if(!response.ok){
@@ -70,8 +73,8 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
     }catch{notice.textContent='Disconnected · reopen to inspect the last saved turn';}
     finally{
       busy=false;
-      if(panel.isConnected&&(!current||['running','queued','paused'].includes(current.status)))
-        timer=window.setTimeout(()=>void send('read'),3000);
+      if(panel.isConnected&&(!current||current.schedule||['running','queued','paused'].includes(current.status)))
+        timer=window.setTimeout(()=>void send('read'),current?.schedule&&current.status==='accepted'?30000:3000);
     }
   }
   function render(s:State){
@@ -89,25 +92,37 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
     log.scrollTop=log.scrollHeight;
     actions.replaceChildren();
     tabs.replaceChildren(button('Refresh',()=>void send('read')));
+    options.show('');
+    options.el.oninput=null;invalidate=undefined;
     input.hidden=mode.hidden=true;
+    if(!s.stopped){
+      tabs.append(button('Pause workspace',()=>void send('stop')));
+      if(s.schedule)tabs.append(button('End schedule',()=>void send('unschedule')));
+    }
     if(s.unsettled&&!working){
       main.append(line('Execution blocked. Check the receipt in this profile. A missing cost cannot be recorded as zero.'));
     }
     if(s.stopped)actions.append(button('Reset stop',()=>void send('reset')));
     else if(working){
       actions.append(button(s.status==='paused'?'Resume':'Pause after turn',()=>void send(s.status==='paused'?'resume':'pause')),
-        button('Cancel',()=>void send('cancel')),button('Stop all here',()=>void send('stop')));
-      if(['proposal','counterpoint','discussion','decision'].includes(s.phase)){
+        button('Cancel',()=>void send('cancel')));
+      if(['proposal','counterpoint','discussion'].includes(s.phase)){
         input.hidden=false;actions.append(button('Join discussion',()=>void send('comment',{},true)));
       }
       if(s.lease)tabs.append(button('Check interrupted turn',()=>void send('recover')));
+    }else if(s.status==='interrupted'){
+      actions.append(button('Cancel interrupted work',()=>void send('cancel')));
     }else if(s.status==='approval'){
-      main.append(line(s.plan.goal),line(s.plan.steps.join(' → ')),line(s.plan.checks.join(' · ')),
+      options.show('plan',s.plan);
+      main.append(line(s.plan.goal),terms(s.plan),line(s.plan.steps.join(' → ')),line(s.plan.checks.join(' · ')),
         line('Editor #'+s.plan.worker+' → Nora #'+s.plan.reviewer+' · two local turns · todo only · $0'),
         line('Approval expires '+new Date(s.expires*1000).toLocaleTimeString()));
       input.hidden=false;
-      main.append(line('Stops on a missing model, unresolved cost, rejected review or owner stop.'));
-      actions.append(button('Approve this plan',()=>void send('approve',{grant:s.grant})),
+      main.append(line('Two connection retries before dispatch. Stops on unresolved cost, rejected review or owner stop.'));
+      const approve=button('Approve this plan',()=>void send('approve',{grant:s.grant}));
+      invalidate=()=>{approve.disabled=true;notice.textContent='Replace the plan to review changes';};
+      options.el.oninput=()=>{invalidate?.();if(!input.value)input.value=s.plan.goal;};
+      actions.append(approve,
         button('Edit goal',()=>{input.value=s.plan.goal;input.focus();}),
         button('Replace plan',()=>void send('plan',{},true)),button('Cancel',()=>void send('cancel')));
     }else if(s.status==='review'){
@@ -118,6 +133,8 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
         button('Cancel',()=>void send('cancel')));
     }else{
       mode.hidden=input.hidden=!!s.unsettled;
+      if(s.schedule){mode.value='chat';mode.hidden=true;}
+      if(!s.unsettled)options.show(mode.value);
       if(!s.unsettled)actions.append(button('Send to Nora',()=>void send(mode.value,{},true)));
     }
     if(s.artifact)main.append(h('details',{},h('summary',{text:'Read letter'}),line(s.artifact)),
@@ -126,7 +143,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
       ...s.work.map(w=>line('#'+w.id+' · '+w.status+' · '+(w.run_id||'—'))),
       ...s.events.map(e=>line(e.seq+' · '+e.kind+' · '+e.project.slice(0,8))),
       button('Export record',()=>download('mansion.json',JSON.stringify(s,null,2))));
-    main.append(evidence);
+    main.append(workHistory(s),evidence);
     const notes=h('details',{},h('summary',{text:'Room notebooks · '+workspace.slice(0,8)}));
     const select=h('select',{attrs:{'aria-label':'Source room'}});
     const preview=h('div');

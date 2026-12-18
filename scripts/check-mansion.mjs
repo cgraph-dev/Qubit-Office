@@ -33,13 +33,13 @@ try{
     },[workspace,proof]);
     await page.goto(url+'/?city=1&lang=en');
     await page.locator('.city-team').getByRole('button',{name:'Nora',exact:true}).click();
-    await page.locator('.mansion-flow textarea').first().waitFor({state:'attached'});
+    await page.locator('.mansion-flow > textarea').first().waitFor({state:'attached'});
     return page;
   };
   const page=await open();
   const panel=page.locator('.city-team');
   await panel.getByLabel('Conversation mode').selectOption('plan',{timeout:15000});
-  await panel.locator('.mansion-flow textarea').fill(
+  await panel.locator('.mansion-flow > textarea').fill(
     'Write a short friendly English invitation from Nora to Alex for the Qubit City open house on Saturday at noon. Mention the library. Sign as Nora.');
   await panel.getByText('Send to Nora',{exact:true}).click();
   await panel.getByText('Approve this plan',{exact:true}).waitFor();
@@ -58,7 +58,7 @@ try{
   console.log('Draft',first.project,first.work[0].run_id,first.passed);
   const second=await open();
   const ui=second.locator('.city-team');
-  await ui.locator('.mansion-flow textarea').fill('Change the meeting time to 2 pm, replacing noon. Include the exact words "2 pm".');
+  await ui.locator('.mansion-flow > textarea').fill('Change the meeting time to 2 pm, replacing noon. Include the exact words "2 pm".');
   await ui.getByText('Request revision',{exact:true}).click();
   await ui.getByText('Approve this plan',{exact:true}).click();
   while((await read()).status==='approval')await wait(250);
