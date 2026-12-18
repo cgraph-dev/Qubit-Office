@@ -305,6 +305,34 @@ try {
   assert.equal(await page.evaluate(() => window.selected),'qubit:test:0');
   assert.equal(await page.evaluate(() => JSON.parse(window.assistant)[2]),'qubit:test:0');
   assert.equal(await page.evaluate(() => window.calls.length),6);
+  await dialog.waitFor({state:'detached'});
+  await page.evaluate(()=>{agents[1].sessionId='test-1';window.launch(false,false);});
+  await dialog.getByText('Morning report',{exact:true}).click();
+  const report=dialog.locator('.island-tools > details[open] pre');
+  assert.match(await report.innerText(),/Next decision/);
+  assert.match(await report.innerText(),/job-5/);
+  assert.match(await report.innerText(),/Unknown cost/);
+  assert.match(await report.innerText(),/Missing refund policy evidence/);
+  await dialog.getByText('Morning report',{exact:true}).click();
+  await tabs.last().click();
+  await dialog.getByText('Library and decisions',{exact:true}).click();
+  const library=dialog.locator('.island-tools > details[open]');
+  for(const entry of ['Policy January','Policy February']) {
+    await dialog.locator('textarea:visible').first().fill(entry);
+    await library.getByLabel('Source',{exact:true}).fill('policy.md:1');
+    await library.getByText('Record decision',{exact:true}).click();
+  }
+  assert.match(await library.innerText(),/Check the newer version/);
+  await dialog.getByText('Library and decisions',{exact:true}).click();
+  await dialog.getByText('Maintenance',{exact:true}).click();
+  const maintenance=dialog.locator('.island-tools > details[open]');
+  await maintenance.locator('input').first().fill('Check synthetic FAQ');
+  await maintenance.getByText('Enable schedule',{exact:true}).click();
+  await maintenance.locator('textarea').fill('Review only synthetic records');
+  page.once('dialog',d=>d.accept());
+  await maintenance.getByText('Authorize next run only',{exact:true}).click();
+  await maintenance.getByText('Withdraw approval',{exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.calls.length),6);
   assert.deepEqual(errors,[]);
   console.log('Island HQ browser checks passed');
 } finally { await browser.close(); }

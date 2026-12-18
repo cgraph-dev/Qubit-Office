@@ -38,7 +38,7 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
     }
     const card = h('article', { attrs: { 'data-seat':task.seat, 'data-state': task.state, 'data-task': task.id } },
       h('strong', { text: label(task.seat) + ' · ' + task.recipient }),
-      h('p', { text: states[task.state] + ' · ' + new Date(task.at).toLocaleString() }),
+      h('p', { text: (work.dispatch?.task===task.id?tr('Envio autorizado'):states[task.state]) + ' · ' + new Date(task.at).toLocaleString() }),
       h('small', { text: task.id }), h('pre', { text: task.message }));
     if(task.deadline) card.append(note(tr('Prazo')+' · '+task.deadline));
     if(task.cap!==undefined) card.append(note(tr('Custo máximo')+' · USD '+(task.cap/100).toFixed(2)));
@@ -76,7 +76,7 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
       const [, account, id] = JSON.parse(token);
       actions.append(button(tr('Abrir revisor') + ' · ' + account + ' · ' + id, () => open(token)));
     }
-    if (task.state === 'pending' || task.state === 'queued') {
+    if (work.dispatch?.task!==task.id && (task.state === 'pending' || task.state === 'queued')) {
       const evidence = h('textarea', { attrs: { rows: 2, maxlength: 4000 } });
       const pending = task.state === 'pending';
       card.append(h('label', {}, pending ? tr('Confira a fila antes de registrar o recibo ou confirmar a falha.') :

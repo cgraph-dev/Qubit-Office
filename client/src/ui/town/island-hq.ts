@@ -162,7 +162,7 @@ export function openIsland(ctx: UiContext, city: HTMLDialogElement, connection: 
       const currentTools = tools.querySelectorAll<HTMLDetailsElement>('.island-tools > details');
       const expanded = [...currentTools].map(d=>d.open);
       tools.replaceChildren(operations(company,work,goal,report,label,
-        available().map(a=>[session(a),a.name+' · '+a.account]),change,focusAgent,project));
+        available().map(a=>[session(a),a.name+' · '+a.account]),change,focusAgent,project,mapping));
       tools.querySelectorAll<HTMLDetailsElement>('.island-tools > details').forEach((d,i)=>d.open=!!expanded[i]);
       const drafts = new Map([...inbox.querySelectorAll<HTMLTextAreaElement>('article textarea')]
         .map(t => [t.closest('article')!.dataset.task, t.value]));

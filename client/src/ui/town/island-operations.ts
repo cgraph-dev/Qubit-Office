@@ -1,8 +1,8 @@
 import { pilots } from './island-pilots';
 import { tr } from '../../../../shared/i18n';
 import type { Company, IslandSeat } from '../../../../shared/companies';
-import { nextRun, totals, type Operation, type Schedule } from '../../../../shared/island-operations';
-import type { Work } from '../../../../shared/island-work';
+import { nextRun, totals, type Schedule } from '../../../../shared/island-operations';
+import type { Work, Action } from '../../../../shared/island-work';
 import { h } from '../dom';
 
 const field = (title:string, input:HTMLElement)=>h('label',{},h('span',{text:title}),input);
@@ -24,8 +24,8 @@ export type Project = {folders:Partial<Record<IslandSeat,string>>; voice?:boolea
   hits:{file:string;line:number;text:string;modified:string}[]};
 
 export function operations(company:Company, work:Work, goal:HTMLTextAreaElement, report:HTMLTextAreaElement,
-  label:(k:IslandSeat)=>string, agents:string[][], change:(a:Operation)=>void, open:(t:string)=>void,
-  project:(query:string)=>Promise<Project>) {
+  label:(k:IslandSeat)=>string, agents:string[][], change:(a:Action)=>void, open:(t:string)=>void,
+  project:(query:string)=>Promise<Project>, mapping:Project|null) {
   const panel=h('div',{class:'island-tools'});
   const seats=Object.keys(company.assignments ?? {}).map(id=>[id,label(id as IslandSeat)]);
   const {spent,reserved,unknown}=totals(work.tasks);
@@ -37,13 +37,29 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
     tr('Custo desconhecido')+' · '+unknown,
     tr('Custo máximo')+' · '+(work.budget===undefined?'—':usd(work.budget)),
   ];
-  const pending=work.tasks.filter(t=>['pending','queued','returned'].includes(t.state));
+  const pending=work.tasks.filter(t=>['pending','queued','returned','failed'].includes(t.state) &&
+    !work.tasks.some(x=>x.correction===t.id && x.state!=='failed'));
+  const checks=work.checks?.filter(c=>!c.done) ?? [];
+  const incident=work.incident;
+  const problem=incident ? ({
+    stale:tr('A empresa ou o agente mudou. Reabra a sede.'),retry:tr('Tentativas esgotadas'),
+    uncertain:tr('Confira a fila'),withdrawn:tr('Autorização retirada'),
+  })[incident.reason] : '';
+  const nextDecision = work.paused ? tr('Retomar envios') : checks.length ?
+    tr('Concluir revisão')+' · '+checks[0].goal : pending.length ?
+    tr('Confira a fila')+' · '+pending[0].recipient : '—';
   const history=work.tasks.flatMap(t=>[{at:t.at,text:label(t.seat)+' · '+t.goal},
     ...t.events.map(e=>({at:e.at,text:label(t.seat)+' · '+e.note})),
     ...t.cost?[{at:t.cost.at,text:usd(t.cost.cents)+' · '+t.cost.evidence}]:[]]);
   for (const d of work.decisions ?? []) history.push({at:d.at,text:d.source+' · '+d.text});
+  for (const c of work.checks ?? []) history.push({at:c.done??c.at,text:(c.done?'✓ ':'… ')+c.goal+' · '+account(c.reviewer)});
+  if(incident) history.push({at:incident.at,text:problem+' · '+incident.task});
   history.sort((a,b)=>b.at-a.at);
-  const digest=[company.name+' · '+time(Date.now()),...summary,tr('Revisão pendente')+' · '+pending.length,
+  const digest=[company.name+' · '+time(Date.now()),...summary,
+    tr('Próxima decisão')+' · '+nextDecision,
+    tr('Revisão pendente')+' · '+pending.length,
+    ...checks.map(c=>time(c.at)+' · '+account(c.reviewer)+' · '+c.goal+' · '+usd(c.cents)),
+    ...work.tasks.filter(t=>t.receipt && !t.cost).map(t=>t.receipt+' · '+tr('Custo desconhecido')),
     ...pending.map(t=>t.recipient+' · '+t.goal+' · '+(t.deadline || '—')),
     ...history.slice(0,20).map(e=>time(e.at)+' · '+e.text)].join('\n');
   panel.append(section(tr('Relatório da manhã'),h('pre',{text:digest}),
@@ -68,11 +84,11 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
         }
       } catch {results.replaceChildren(note(tr('Indisponível agora')));}
     }),results);
-  const seen=new Set<string>();
+  const seen=new Map<string,number>();
   for (const d of work.decisions ?? []) {
-    const prefix=seen.has(d.source)?tr('Verifique a versão mais recente')+' · ':'';
-    library.append(note(prefix+time(d.at)+' · '+d.source+' · '+d.text),button(tr('Adicionar à memória'),()=>append(d.text)));
-    seen.add(d.source);
+    const prefix=seen.has(d.source)?tr('Verifique a versão mais recente')+' · '+time(seen.get(d.source)!)+' → ':'';
+    library.append(note(prefix+time(d.at)+' · '+d.source+' · '+d.text),button(tr('Adicionar à memória'),()=>append(time(d.at)+' · '+d.source+' · '+d.text)));
+    if(!seen.has(d.source)) seen.set(d.source,d.at);
   }
   panel.append(library);
   if(seats.length){
@@ -121,20 +137,64 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
   for(const c of work.checks ?? []) {
     maintenance.append(note(time(c.at)+' · '+c.goal+' · '+usd(c.cents)),
       button(account(c.reviewer),()=>open(c.reviewer)));
+    const task=work.tasks.find(t=>t.id===c.task);
+    if(task) maintenance.append(note(task.receipt ?? task.id));
+    if(task && ['pending','queued'].includes(task.state)) continue;
     if (!c.done) maintenance.append(button(tr('Concluir revisão'),()=>change({kind:'finishCheck',id:c.id})));
     else maintenance.append(note('✓ '+time(c.done)));
   }
-  if(s) maintenance.append(note(s.goal+' · '+s.zone+' · '+(s.next?time(s.next):tr('Após aprovação'))),
-    button(tr('Desativar agenda'),()=>change({kind:'disableSchedule'})));
-  if(seats.length){
+  if(incident) maintenance.append(note(time(incident.at)+' · '+problem+' · '+incident.task));
+  if(s) {
+    maintenance.append(note(s.goal+' · '+s.zone+' · '+(s.next?time(s.next):tr('Após aprovação'))+
+      ' · '+account(s.token)+' · '+usd(s.cents)));
+    if(work.dispatch) {
+      const job=work.dispatch;
+      const task=work.tasks.find(t=>t.id===job.task)!;
+      maintenance.append(note(tr('Envio autorizado')+' · '+account(task.token)),h('pre',{text:task.message}));
+      if(job.phase!=='confirming') maintenance.append(button(tr('Retirar autorização'),()=>change({kind:'withdraw'})));
+    } else {
+      maintenance.append(button(tr('Desativar agenda'),()=>change({kind:'disableSchedule'})));
+      const candidates=seats.filter(([id])=>{
+        const token=company.assignments![id as IslandSeat]!;
+        return JSON.parse(token)[2]!==JSON.parse(s.token)[2] && agents.some(([t])=>t===token);
+      });
+      if(!candidates.length) maintenance.append(note(tr('Escolha um agente diferente do revisor.')));
+      else if(mapping && !work.paused) {
+        const worker=choice(candidates);
+        const body=h('textarea',{attrs:{rows:4,maxlength:3000}});
+        const preview=h('pre');
+        const approve=button(tr('Autorizar apenas a próxima execução'),()=>{
+          const seat=worker.value as IslandSeat;
+          const token=company.assignments![seat]!;
+          const text=preview.textContent!;
+          if(!body.value.trim() || !confirm(tr('Executar com o navegador fechado? Pode haver cobrança.')+'\n\n'+account(token)+'\n'+text)) return;
+          change({kind:'approveNext',seat,token,text,scope:mapping.folders[seat]??'',revision:company.revision});
+        });
+        const show=()=>{
+          const seat=worker.value as IslandSeat;
+          const policy=work.policies?.[seat];
+          preview.textContent=[company.name+' · '+company.workspace,s.goal,label(seat),mapping.folders[seat],
+            policy?.role,policy?.model,policy?.tools,body.value.trim(),tr('Custo máximo')+' · '+usd(s.cents),
+            tr('Somente leitura. Pare antes de ações externas e peça aprovação.')].filter(Boolean).join('\n\n');
+          approve.disabled=!body.value.trim() || preview.textContent.length>6000 ||
+            (policy!==undefined && policy.cents<s.cents) ||
+            (work.budget!==undefined && (unknown>0 || spent+reserved+s.cents>work.budget));
+        };
+        worker.onchange=body.oninput=show;show();
+        maintenance.append(field(tr('Agente'),worker),field(tr('Pedido'),body),preview,approve);
+      }
+    }
+  }
+  if(seats.length && !work.dispatch){
     const cadence=choice([['daily',tr('Diária')],['weekly',tr('Semanal')],['event',tr('Após aprovação')]],s?.cadence);
     const zone=input(s?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
     const reviewer=choice(seats,s?.reviewer),hour=number(s?.hour ?? 9,23),day=number(s?.weekday ?? 1,6);
     const from=number(s?.quietFrom ?? 22,23),to=number(s?.quietTo ?? 7,23),cents=number(s?.cents ?? 0);
+    const concurrency=number(s?.concurrency??1,4); concurrency.min='1';
     const subject=input(s?.goal ?? company.goal);
     const schedule=():Schedule=>({goal:subject.value,reviewer:reviewer.value as IslandSeat,zone:zone.value,
       hour:hour.valueAsNumber,weekday:day.valueAsNumber,quietFrom:from.valueAsNumber,quietTo:to.valueAsNumber,
-      cents:cents.valueAsNumber,cadence:cadence.value as Schedule['cadence']});
+      cents:cents.valueAsNumber,concurrency:concurrency.valueAsNumber,cadence:cadence.value as Schedule['cadence']});
     const preview=note('');
     const enable=button(tr('Ativar agenda'),()=>change({kind:'schedule',schedule:schedule()}));
     const show=()=>{
@@ -144,7 +204,7 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
     };
     maintenance.append(field(tr('Objetivo'),subject),field(tr('Supervisor'),reviewer),field(tr('Frequência'),cadence),
       field(tr('Fuso horário'),zone),field(tr('Hora local'),hour),field(tr('Dia da semana (0 = domingo)'),day),
-      field(tr('Silêncio a partir de'),from),field(tr('Fim do silêncio'),to),field(limit,cents),preview,enable);
+      field(tr('Silêncio a partir de'),from),field(tr('Fim do silêncio'),to),field(limit,cents),field(tr('Revisões simultâneas'),concurrency),preview,enable);
     maintenance.oninput=show;show();
   }
   panel.append(maintenance,pilots(append));
