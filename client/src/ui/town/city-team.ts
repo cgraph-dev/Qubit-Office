@@ -64,7 +64,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const thread=h('div',{class:'crew-thread'});
   const tabs=h('div',{class:'crew-tabs'});
   const drafts=new Map<string,string>();
-  const sharedKey=key+'.joined';
+  let mode=ctx.store.snapshot?.meta.demo;
+  const sharedKey=key+(mode?'.demo':'')+'.joined';
   const workspaceId=localStorage.getItem(sharedKey)??workspace();
   const scene=()=>[...visitors(),...cast()].filter((a,i,all)=>all.findIndex(b=>b.id===a.id)===i);
   const current=()=>ctx.store.snapshot?.agents.filter(a=>!ctx.dismissed.has(a.id))??[];
@@ -132,10 +133,10 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     loading=true;
     try{
       const response=await fetch('/api/city-team',{method:action?'POST':'GET',headers:{
-        'Content-Type':'application/json','X-City-Workspace':workspaceId},
+        'Content-Type':'application/json','X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live'},
         body:action?JSON.stringify({version:team.version,action}):undefined});
       if(response.status===409){
-        const fresh=await fetch('/api/city-team',{headers:{'X-City-Workspace':workspaceId}});
+        const fresh=await fetch('/api/city-team',{headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live'}});
         if(fresh.ok){
           team=await fresh.json();
           assigned.clear();
@@ -159,7 +160,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
-      else if(!aside.hidden&&tab!=='runtime'&&!['mansion','reports','saas','store'].includes(tab))render();
+      else if(!aside.hidden&&tab!=='runtime'&&!['mansion','reports','saas','store','paper'].includes(tab))render();
     }catch{notice.textContent=tr('Indisponível agora');}
     finally{loading=false;busy=false;}
   }
@@ -195,7 +196,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const code=h('input',{attrs:{placeholder:tr('Código de convite'),autocomplete:'off'}});
     const exchange=async(kind:'join'|'invite')=>{
       try{
-        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'Content-Type':'application/json'},
+        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live','Content-Type':'application/json'},
           body:JSON.stringify({action:{kind,code:code.value.trim()}})});
         if(!r.ok)throw Error();
         const data=await r.json();
@@ -257,7 +258,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     };
     for(const item of rules)area.append(btn((places.get(item.office)??item.office)+' · '+(item.enabled?tr('Pausar rotina'):tr('Retomar rotina')),
       ()=>void request({kind:'pause',office:item.office,paused:item.enabled})));
-    area.append(btn(team.syncRooms?tr('Parar sincronização'):tr('Sincronizar todas as tarefas das salas com Paperclip'),
+    if(!mode)area.append(btn(team.syncRooms?tr('Parar sincronização'):tr('Sincronizar todas as tarefas das salas com Paperclip'),
       ()=>void request({kind:'mirror',enabled:!team.syncRooms})));
     if(team.syncRooms)area.append(btn(team.intake?tr('Parar entrada de tarefas'):tr('Executar tarefas atribuídas no Paperclip com Strata'),
       ()=>void request({kind:'intake',enabled:!team.intake})));
@@ -385,7 +386,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         box.open=true;
         const prepare=btn(tr('Preparar mensagem'),async()=>{
           try{
-            const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'Content-Type':'application/json'},
+            const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live','Content-Type':'application/json'},
               body:JSON.stringify({action:{kind:'preview',profile:m}})});
             if(!r.ok||!box.isConnected||actorKey(worker)!==person)return;
             const source=await r.json();
@@ -437,7 +438,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const desktop=async(target:'terminal'|'vscode'|'browser')=>{
       if(target==='vscode'&&!message.value.trim())return message.focus();
       try{
-        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'Content-Type':'application/json'},
+        const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live','Content-Type':'application/json'},
           body:JSON.stringify({action:{kind:'desktop',target,draft:target==='vscode'?message.value:undefined}})});
         if(!r.ok)throw Error();
       }catch{notice.textContent=tr('Indisponível agora');}
@@ -448,7 +449,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',message.value);
     };
     handoff.append(drag);
-    if(!team.guest)handoff.append(btn(tr('Abrir navegador conectado'),()=>void desktop('browser')),btn(tr('Abrir terminal do sistema'),()=>void desktop('terminal')),
+    if(!team.guest&&!mode)handoff.append(btn(tr('Abrir navegador conectado'),()=>void desktop('browser')),btn(tr('Abrir terminal do sistema'),()=>void desktop('terminal')),
       btn(tr('Abrir rascunho no VS Code'),()=>void desktop('vscode')));
     const file=h('input',{attrs:{type:'file',accept:'.txt,.md,.csv,.json,.ts,.js,.py,.log','aria-label':tr('Anexar texto')}});
     file.onchange=async()=>{
@@ -482,15 +483,17 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     showThread();
   }
   function render(){
+    const demo=!!ctx.store.snapshot?.meta.demo;
+    if(!demo&&tab==='paper')tab='reports';
     queue.bind(null);
     body.replaceChildren();
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store']]:[])]){
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest&&!ctx.store.mock?[['runtime','Qubit'],['mansion','Mansion'],['reports','Reports'],['saas','SaaS'],['store','Store'],...(demo?[['paper','Paper']]:[])]:[])]){
       const b=btn(name,()=>{tab=id;council=false;render();});
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
-    if(['reports','saas','store'].includes(tab)&&!team.guest&&!ctx.store.mock)operationsInbox(body,workspaceId,tab);
-    if(tab==='mansion'&&!team.guest&&!ctx.store.mock)mansion(body,workspaceId,rooms,place,council);
+    if(['reports','saas','store','paper'].includes(tab)&&!team.guest&&!ctx.store.mock)operationsInbox(body,workspaceId,tab,demo);
+    if(tab==='mansion'&&!team.guest&&!ctx.store.mock)mansion(body,workspaceId,rooms,place,council,demo);
     if(tab==='runtime')void showRuntime(body,workspaceId,(id,draft)=>{
       const worker=current().find(a=>a.id===id&&a.provider==='qubit'&&!a.qubitSession);
       if(!worker){notice.textContent=tr('Indisponível agora');return;}
@@ -521,6 +524,10 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(!city.open)return;
     refreshLeft();
     if(team.jobs.some(j=>j.state==='working')||(++poll%3===0&&!document.hidden&&!body.querySelector('input:focus,textarea:focus,select:focus'))) void request();
+    if(ctx.store.snapshot){
+      if(mode===undefined){mode=ctx.store.snapshot.meta.demo;render();}
+      else if(mode!==ctx.store.snapshot.meta.demo)location.reload();
+    }
     if(composer.el.isConnected)composer.render(current().find(a=>actorKey(a)===person));
   },1300);
   const focus=()=>{

@@ -306,14 +306,16 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
   const { office, hub, accounts } = deps;
   const teams=new Map<string,CityTeam>();
   const root=deps.companies?.dir+'/city';
-  const access=new CityAccess(root);
-  function cityTeam(owner:string){
-    let team=teams.get(owner);
-    if(!team){team=new CityTeam(root+'/'+owner);teams.set(owner,team);}
+  const liveAccess=new CityAccess(root);
+  const demoAccess=new CityAccess(root+"-demo");
+  function cityTeam(owner:string,base=root){
+    const key=base+"/"+owner;
+    let team=teams.get(key);
+    if(!team){team=new CityTeam(key);teams.set(key,team);}
     return team;
   }
   if(deps.companies&&deps.cityClock){
-    const tick=()=>{void mansionClock(root);for(const t of teams.values())void t.tick().catch(()=>console.warn('City background check unavailable'));};
+    const tick=()=>{void mansionClock(root);if(office.isDemo())void mansionClock(root+"-demo");for(const t of teams.values())void t.tick().catch(()=>console.warn('City background check unavailable'));};
     void cityDirs(root).then(entries=>{for(const key of entries)if(companyId.test(key))cityTeam(key);tick();}).catch(()=>{});
     setInterval(tick,30000).unref();
   }
@@ -412,6 +414,13 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       return true;
     }
     if(path==='/api/city-team' && deps.companies){
+      const demo=office.isDemo();
+      const requested=req.headers['x-city-mode'];
+      if(requested!==undefined&&requested!==(demo?'demo':'live')){
+        req.resume();sendJson(res,409,{code:'mode_changed'});return true;
+      }
+      const base=demo?root+'-demo':root;
+      const access=demo?demoAccess:liveAccess;
       const workspace=req.headers['x-city-workspace'];
       if(typeof workspace!=='string'||!companyId.test(workspace)){
         req.resume();
@@ -423,18 +432,26 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         req.resume();
         sendJson(res,403,{code:'local_only'});
       } else if(isRead) access.resolve(workspace).then(async({owner,reader})=>{
-        const team=teams.get(owner)??new CityTeam(root+'/'+owner);
+        const team=teams.get(base+'/'+owner)??new CityTeam(base+'/'+owner);
         sendJson(res,200,inbox(await team.read(),reader));
       }).catch(e=>fail(res,e));
       else if(method==='POST') readJson(req,196608).then(async data=>{
         const {owner,reader}=await access.resolve(workspace);
         const account=(data as {action?:{kind:string;code:string;target:string;draft:string}})?.action;
+        if(office.isDemo()!==demo)return sendJson(res,409,{code:'mode_changed'});
+        if(demo&&['desktop','mirror','intake','discovery','sync'].includes(account?.kind??''))
+          return sendJson(res,403,{code:'demo_local_only'});
         if(account?.kind==='mansion'){
           const proof=req.headers['x-city-proof'];
           if(reader!=='owner'||typeof proof!=='string'||!companyId.test(proof)||!req.headers.origin||ptyRequestProblem(req))
             return sendJson(res,403,{code:'local_only'});
           try{
-            const value=await mansion(root,owner,proof,(data as {command:Record<string,unknown>}).command);
+            const command=(data as {command:Record<string,unknown>}).command;
+            if(((data as {demo?:boolean}).demo??false)!==demo || office.isDemo()!==demo)
+              return sendJson(res,409,{code:'mode_changed'});
+            if((!demo && (command.kind==='fixture'||command.pilot==='paper'||(command.pilot&&!Array.isArray(command.records)))) ||
+               (demo && command.records!==undefined))return sendJson(res,400,{code:'mode_mismatch'});
+            const value=await mansion(base,owner,proof,{...command,mode:demo?'demo':'live'});
             return sendJson(res,value.errorCode?409:200,value);
           }catch{return sendJson(res,403,{code:'mansion_unavailable'});}
         }
@@ -457,7 +474,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           const joined=await access.join(account.code);
           return sendJson(res,joined?200:400,joined??{code:'expired'});
         }
-        const team=cityTeam(owner);
+        const team=cityTeam(owner,base);
         const body=data as {version:number;action:import('../../shared/city-team').TeamAction |
           {kind:'preview';profile:import('../../shared/city-team').Member}};
         if(body?.action?.kind==='preview'){

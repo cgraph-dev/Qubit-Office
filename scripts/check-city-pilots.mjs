@@ -13,7 +13,7 @@ async function pilot(name){
   await click(name);
   await panel.getByText('Local checks',{exact:true}).waitFor();
   const fixture=await panel.innerText();
-  assert.match(fixture,name==='SaaS'?/404 → 200/:/Supplier · Unavailable/);
+  assert.match(fixture,name==='Paper'?/Sell · prior stop filled/:name==='SaaS'?/404 → 200/:/Supplier · Unavailable/);
   await click('Prepare review plan');
   await click('Approve local work');
   await panel.getByText('Task #1',{exact:true}).waitFor();
@@ -33,13 +33,17 @@ async function pilot(name){
   const text=await panel.innerText();
   assert.match(text,/1 tasks opened/);
   assert.match(text,/\$0.00 settled · 0 charges unknown/);
-  assert.match(text,name==='SaaS'?/D-12/:/LP-40/);
+  assert.match(text,name==='Paper'?/stop latched/:name==='SaaS'?/D-12/:/LP-40/);
   assert.equal(new Set(text.match(/run_[a-f0-9]+/g)).size,2);
   assert.deepEqual(errors,[]);
   console.log(name,accepted?'accepted internally':'held for correction',...new Set(text.match(/run_[a-f0-9]+/g)));
   await page.close();
 }
+const api=await browser.newContext();
+const setDemo=async enabled=>assert.ok((await api.request.post(url+'/api/demo',{data:{enabled},headers:{Origin:url}})).ok());
+const before=(await (await api.request.get(url+'/api/health')).json()).demo;
 try{
-  const results=await Promise.allSettled(['SaaS','Store'].map(pilot));
+  await setDemo(true);
+  const results=await Promise.allSettled((process.argv.includes('--paper')?['Paper']:['SaaS','Store','Paper']).map(pilot));
   for(const r of results)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1;}
-}finally{await browser.close();}
+}finally{await setDemo(before);await browser.close();}

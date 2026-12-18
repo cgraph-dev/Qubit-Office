@@ -19,7 +19,7 @@ function download(name:string,data:string){
   setTimeout(()=>URL.revokeObjectURL(href),30000);
 }
 
-export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:string,meeting=false){
+export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:string,meeting=false,demo=false){
   const key='office.city.proof.'+workspace;
   const proof=localStorage.getItem(key)??crypto.randomUUID();
   localStorage.setItem(key,proof);
@@ -58,7 +58,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
     try{
       const response=await fetch('/api/city-team',{method:'POST',headers:{'Content-Type':'application/json',
         'X-City-Workspace':workspace,'X-City-Proof':proof},
-        body:JSON.stringify({action:{kind:'mansion'},command:{kind,revision:current?.revision,key:crypto.randomUUID(),
+        body:JSON.stringify({demo,action:{kind:'mansion'},command:{kind,revision:current?.revision,key:crypto.randomUUID(),
           ...(clear?{text:value}:{}),...(['plan','council'].includes(kind)?options.payload(kind):{}),...fields}})});
       const result=await response.json();
       if(!panel.isConnected)return;
@@ -103,7 +103,7 @@ export function mansion(parent:HTMLElement,workspace:string,rooms:Rooms,place:st
       main.append(line('Execution blocked. Check the receipt in this profile. A missing cost cannot be recorded as zero.'));
     }
     if(s.pilot&&!s.stopped&&!['idle','accepted','cancelled','failed','interrupted'].includes(s.status)){
-      main.append(line('Open '+(s.pilot==='saas'?'SaaS':'Store')+' to review this work.'),workHistory(s));
+      main.append(line('Open '+(s.pilot==='paper'?'Paper':s.pilot==='saas'?'SaaS':'Store')+' to review this work.'),workHistory(s));
       return;
     }
     if(s.stopped)actions.append(button('Reset stop',()=>void send('reset')));

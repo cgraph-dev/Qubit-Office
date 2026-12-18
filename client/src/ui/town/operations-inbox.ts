@@ -1,7 +1,7 @@
 import {h} from '../dom';
 import type {Team} from '../../../../shared/city-team';
 
-type Evidence={kind:string;sources:string[];rows:Record<string,string|number|null>[];metrics:Record<string,number>;
+type Evidence={kind:string;imported?:boolean;sources:string[];rows:Record<string,string|number|null>[];metrics:Record<string,number>;
   tests:string[];unresolved:string[];boundary:string;fingerprint:string};
 type Report={asOf:number;start:number;sources:string[];decisions:string[];accepted:number;heartbeat?:number;
   scheduled:boolean;unknown:number;settled:number;failures:{state:string;project:string;event:number}[];
@@ -20,6 +20,8 @@ const metrics=(e:Evidence)=>line(Object.entries(e.metrics).map(([k,v])=>v+' '+k)
 const cents=(v:number)=>'$'+(v/100).toFixed(2);
 function evidence(e:Evidence){
   const cards=e.rows.map(r=>{
+    if(e.kind==='paper')return h('article',{},heading(r.day+' · '+r.decision),
+      line('Mark '+r.mark+' · fill '+r.fill+' · fee '+r.fee+'¢ · stop '+r.stop),line(String(r.draft)));
     const support=e.kind==='saas';
     const title=support?r.priority+' · '+r.ids:r.sku+' · '+r.item;
     const desc=support?[line(r.endpoint+' · '+r.issue),line(String(r.status))]:
@@ -27,23 +29,23 @@ function evidence(e:Evidence){
        line('Supplier · '+(r.supplier??'Unavailable')),line('Listed · '+r.listing)];
     return h('article',{},heading(title),...desc,heading(support?'Response draft':'Listing draft'),line(String(r.draft)));
   });
-  return h('div',{class:'mansion-flow'},metrics(e),line(e.boundary),...cards,
+  return h('div',{class:'mansion-flow'},heading(e.imported?'Workspace import':e.kind==='paper'?'Paper simulation':'Demo fixture'),metrics(e),line(e.boundary),...cards,
     heading('Local checks'),...e.tests.map(line),heading('Unresolved'),...e.unresolved.map(line),
     section('Sources',...e.sources.map(line),line(e.fingerprint)));
 }
 
-export function operationsInbox(body:HTMLElement,workspace:string,tab:string){
+export function operationsInbox(body:HTMLElement,workspace:string,tab:string,demo:boolean){
   const key='office.city.proof.'+workspace;
   const proof=localStorage.getItem(key)??crypto.randomUUID();
   localStorage.setItem(key,proof);
-  const headers={'Content-Type':'application/json','X-City-Workspace':workspace,'X-City-Proof':proof};
+  const headers={'Content-Type':'application/json','X-City-Workspace':workspace,'X-City-Mode':demo?'demo':'live','X-City-Proof':proof};
   const status=h('small',{role:'status',text:'Loading…'});
   const contents=h('div',{class:'mansion-flow'});
   const panel=h('div',{class:'mansion-flow'},status,contents);
   body.append(panel);
   async function command<T>(kind:string,fields={}):Promise<T>{
     const response=await fetch('/api/city-team',{method:'POST',headers,body:JSON.stringify({
-      action:{kind:'mansion'},command:{kind,key:crypto.randomUUID(),...fields}})});
+      demo,action:{kind:'mansion'},command:{kind,key:crypto.randomUUID(),...fields}})});
     if(!response.ok)throw Error('Unavailable');
     return response.json();
   }
@@ -88,15 +90,22 @@ export function operationsInbox(body:HTMLElement,workspace:string,tab:string){
       }catch{if(ticket===revision)status.textContent='Report unavailable · refresh to retry';}
     }
     days.onchange=()=>void refresh();
-    panel.prepend(heading('Report inbox'),days,button('Refresh reports',()=>void refresh()));
+    panel.prepend(heading(demo?'Demo report inbox':'Report inbox'),days,button('Refresh reports',()=>void refresh()));
     void refresh();return;
   }
 
-  const title=tab==='saas'?'SaaS support':'Store catalog';
-  const goal=tab==='saas'?'Triage synthetic tickets, verify the local fix and prepare support drafts.':
+  const title=tab==='paper'?'Paper research':tab==='saas'?'SaaS support':'Store catalog';
+  const goal=!demo?(tab==='store'?'Review imported inventory and supplier availability.':'Triage imported support tickets and draft replies.'):tab==='paper'?'Audit the recorded EUR/USD replay, simulated exposure and stop conditions.':tab==='saas'?'Triage synthetic tickets, verify the local fix and prepare support drafts.':
     'Compare test inventory with supplier availability and review listing and order drafts.';
   const note=h('textarea',{attrs:{rows:2,maxlength:1000,placeholder:'Optional review instructions'}});
-  panel.prepend(heading(title+' · synthetic data'));
+  const records=h('textarea',{attrs:{rows:6,maxlength:6000,'aria-label':'Workspace records',placeholder:'Paste a JSON array from your export'}});
+  const file=h('input',{attrs:{type:'file',accept:'.json','aria-label':'Import records'}});
+  file.onchange=async()=>{
+    const f=file.files?.[0];
+    if(f&&f.size<=24000)records.value=await f.text();
+    else status.textContent='Choose a JSON file up to 24 KB.';
+  };
+  panel.prepend(heading(title+(demo?(tab==='paper'?' · demo replay':' · demo data'):' · workspace records')));
   let busy=false;
   async function refresh(kind='read',fields={}){
     if(busy||!panel.isConnected)return;
@@ -106,7 +115,7 @@ export function operationsInbox(body:HTMLElement,workspace:string,tab:string){
       if(!panel.isConnected)return;
       const active=s.pilot===tab;
       const current=active&&s.plan?.evidence;
-      const source=current||await command<Evidence>('fixture',{pilot:tab});
+      const source=current||(demo?await command<Evidence>('fixture',{pilot:tab}):null);
       const action=(name:string,k:string,params={})=>button(name,()=>void refresh(k,{revision:s.revision,...params}));
       status.textContent=active?[s.status,s.phase,s.error].filter(Boolean).join(' · '):'Preview · no external actions';
       contents.replaceChildren();
@@ -128,12 +137,20 @@ export function operationsInbox(body:HTMLElement,workspace:string,tab:string){
           void refresh('revise',{revision:s.revision,text:note.value.trim(),hash:s.hash});
         }),action('Cancel','cancel'));
       }else if(['idle','accepted','failed','cancelled'].includes(s.status)){
-        contents.append(note,button('Prepare review plan',()=>void refresh('plan',{revision:s.revision,pilot:tab,
-          text:goal+(note.value.trim()?'\n'+note.value.trim():'')})));
-      }else contents.append(line('Current work needs attention in '+(s.pilot==='store'?'Store':s.pilot==='saas'?'SaaS':'Mansion')+'.'));
+        if(!demo)contents.append(line('Import 1–10 records as a JSON array. Omit credentials and personal information.'),
+          line(tab==='store'?'Fields · sku, item, listing, stock, reserved, supplier (count or null)':'Fields · id, priority, endpoint, issue (all text)'),file,records);
+        contents.append(note,button('Prepare review plan',()=>{
+          let data;
+          if(!demo){
+            try{data=JSON.parse(records.value);if(!Array.isArray(data)||!data.length||data.length>10)throw Error();}
+            catch{status.textContent='Enter a JSON array of 1–10 records.';return;}
+          }
+          void refresh('plan',{revision:s.revision,pilot:tab,records:data,
+          text:goal+(note.value.trim()?'\n'+note.value.trim():'')});}));
+      }else contents.append(line('Current work needs attention in '+(s.pilot==='paper'?'Paper':s.pilot==='store'?'Store':s.pilot==='saas'?'SaaS':'Mansion')+'.'));
       if(active&&s.artifact)contents.append(section('Internal draft · #'+s.tasks.at(-1),line(s.artifact)));
-      contents.append(evidence(source));
-    }catch{status.textContent='Workspace unavailable or changed. Refresh before retrying.';}
+      if(source)contents.append(evidence(source));
+    }catch{status.textContent='Check the record fields and workspace mode, then retry.';}
     finally{busy=false;}
   }
   panel.append(button('Refresh',()=>void refresh()));
