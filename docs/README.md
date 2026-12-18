@@ -1,5 +1,7 @@
 # Qubit City field guide
 
+[Current implementation handbook](city/QUBIT_CITY_ULTIMATE_IMPLEMENTATION_PLAN.md) · [Evidence and migration status](city/HANDBOOK-STATUS.md)
+
 [Home](../README.md) · [Connect Qubit](../QUBIT-INTEGRATION.md) · [Operations manual](manual/en.md) · [Design reviews](city/GDD.md#milestones) · [Island HQ checklist](city/ISLAND-HQ-PLAN.md)
 
 The tower is your workspace. The map shows where agents spend their breaks. The sidebar is the quickest way to get back to a real session, even when its character is across town.

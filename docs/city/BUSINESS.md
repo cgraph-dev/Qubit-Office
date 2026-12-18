@@ -1,5 +1,7 @@
 # Running a business from the city
 
+[Current implementation handbook](QUBIT_CITY_ULTIMATE_IMPLEMENTATION_PLAN.md) · [Evidence and migration status](HANDBOOK-STATUS.md)
+
 [Island HQ plan and editable checklist](ISLAND-HQ-PLAN.md) · Add your ideas there and keep W1–W12 here as the business milestones.
 
 Use this plan for business workflows. The [city gallery](../README.md) uses demo sessions and provides no evidence of live approvals or spending.

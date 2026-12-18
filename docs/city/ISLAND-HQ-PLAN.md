@@ -1,5 +1,7 @@
 # Island HQ · City team
 
+[Current implementation handbook](QUBIT_CITY_ULTIMATE_IMPLEMENTATION_PLAN.md) · [Evidence and migration status](HANDBOOK-STATUS.md)
+
 **December 18, 2026** · The city now opens directly to buildings, people and conversations. The owner retired business setup and sign-in from this workflow. Older company milestones below describe the previous interface. Existing records stay on disk. See [City team](TEAM-SOURCES.md) for hiring, local work, session messaging and the remaining integration gaps.
 
 Room scenes resume from browser checkpoints. Separate local browsers can join a shared roster and room history with a one-use invitation. Hiring, roles, local messages and reviews survive reloads in the same browser profile. The native Qubit CLI delivered work through Strata on the regular Office server. Its usage reports and Office result digests are separate from receipts issued by the default profile’s managed queue.
