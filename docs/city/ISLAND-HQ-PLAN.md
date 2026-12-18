@@ -35,7 +35,8 @@ The **company** owns its workspace, people, spending rules and memory. A **build
 4. Choose **Review message**. Check the recipient and exact request. **Send and run** starts a single job that may use credits. Without a local worker you can still prepare a draft.
 5. Open the agent to read the response. Open the **Delegation board** in the room or choose **Departments** in HQ. Pick different workers and choose **Save assignments** to reuse the selections for this company. Ask the workers for alternatives. For example, have Support draft the FAQ and have Quality flag unsupported promises. Send each request separately.
 6. In **Memory**, record what you decided, who owns the next step and when to review it. Download Markdown and Canvas before leaving. Closing HQ, opening an agent or switching companies clears temporary drafts.
-7. Check City Hall for results at your next review. Bring the saved decision back to **Assistant** using **Add decision to request**. Recurring maintenance and supervisor routing remain on the checklist.
+7. In **Goal history**, expand the goal, check each receipt and open the worker or reviewer to inspect the result. Enter the evidence before choosing **Accept result** or **Request correction**. **Prepare correction** returns the failed check to the original worker’s draft for another review.
+8. Select **Resume goal** to bring the goal back to the assistant. Use **Add decision to request** to include the decision from Memory. Review the new message before sending.
 
 ### What the signals mean
 
@@ -143,9 +144,13 @@ This revision supersedes toolbar entry instructions. Keep people on the left, th
 
 **Saved assignments** · Choose the company and select its workers. **Save assignments** stores the assistant and department selections together. Clearing a selection and saving removes it. Reopen that company to restore the same local sessions. A missing or replaced session appears as **Worker unavailable** until it returns or you change the selection. The room prioritizes available assigned leads in department order. Backups omit seat identities. Changing the workspace clears the saved roster, and disabling a department removes its assignment.
 
-**Delegation** · Saving assignments sends nothing. Enter a goal and shared instructions, then review each recipient and message separately. Retry only the failed request. Receipts and duplicate protection last while that company stays open. Check the queue before repeating an unconfirmed send.
+**Supervisor** · Select another assigned department as the first reviewer, then save assignments. Cycles and links to unassigned departments block saving. Each request records its reviewer list at dispatch. The list follows supervisors, the department lead and the assistant, skipping the author and repeated sessions. Open each reviewer manually. The owner records the decision.
 
-Browser checks in `scripts/check-island-hq.mjs` and `scripts/check-city-companies.cjs` use simulated workers. Live dispatch, per-goal threads, supervisor relationships, tool policies, limits and substitutes remain open.
+**Delegation** · Saving assignments sends nothing. Under **Request conditions**, add deadlines, cost guidance, allowed data, tests, external actions and a stop rule. These are instructions in the preview. Office does not enforce a spending limit through this form. A dependency must be accepted before review. Editing the message or recipient clears the preview. **Pause dispatch** blocks new Island reservations for this company. It leaves already reserved or running jobs alone.
+
+**Goal history** · The company keeps submitted messages, recipients, review routes, timestamps, receipts and owner notes on the Office server. A reservation is written before the worker request. If the browser loses confirmation, check the worker queue before recording a receipt or confirming that nothing was sent. A queued receipt does not establish a successful result. Closing tracking leaves the worker running. Company backups omit the work log. Anyone with access to the shared company area can read that area’s history.
+
+**Evidence** · `scripts/check-island-hq.mjs` uses simulated workers for retries, corrections, pause, goal recovery and lost confirmations. `scripts/check-city-companies.cjs` checks the native room and company restart. `server/model/companies.test.ts` covers concurrent reservations, dependency gates and supervisor cycles. `server/http/http.test.ts` checks private account boundaries. Live execution, automatic result matching, isolated worker threads, signed reviewer decisions, tool policies, enforced budgets, substitutes and worker-side cancellation remain open.
 
 ### Build order and acceptance checks
 

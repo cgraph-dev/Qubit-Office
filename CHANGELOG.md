@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Na sede da ilha, acompanhe pedidos por objetivo, confira recibos e devolva correções ao agente original. Uma confirmação perdida fica pendente até a conferência da fila.
+- Configure supervisores por departamento, vincule pedidos a resultados aceitos e pause novos envios da empresa. Prazo e custo máximo entram no texto revisado pelo responsável.
 - Na Ilha dos Bilionários, clique nos personagens para abrir o painel do agente sem entrar na conta da empresa nem sair da sala. O livro abre a sede, o quadro abre os departamentos e o guia reúne exploração, visitantes e concierge.
 - Salve o assistente e os responsáveis pelos departamentos de cada empresa. A sede reconhece a mesma sessão ao reabrir e sinaliza agentes indisponíveis. Revise e envie cada pedido separadamente.
 - Selecionar um agente na sala ou na lista de visitantes abre o painel do agente sem sair da sala.
