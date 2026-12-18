@@ -95,3 +95,53 @@ it('keeps session preferences scoped, revision checked and out of backups', asyn
     tmp.cleanup();
   }
 });
+
+it('records one reservation across retries, restart, pause and owner review', async () => {
+  const tmp = tempDir();
+  try {
+    let store = new CompanyStore(tmp.dir);
+    const draft = example('Studio');
+    const company = await store.save(draft);
+    const other = await store.save(example('South'));
+    if (typeof company === 'string' || typeof other === 'string') throw Error('save');
+    const {id} = company;
+    const token = (i: number) => JSON.stringify(['qubit','local','qubit:test:'+i,'session-'+i]);
+    const assignments = { cinema:token(1), assistant:token(2) };
+    const saved = await store.save(draft, { ...company, assignments });
+    if (typeof saved === 'string') throw Error('save');
+    const brief = { seat:'cinema', token:token(0), recipient:'QA', message:'Check refund policy',
+      goal:'Store pilot', dependency:'', correction:'' } as const;
+    const reserve = { kind:'reserve', revision:saved.revision, brief } as const;
+    const update = (version: number, action: Parameters<CompanyStore['updateWork']>[2]) =>
+      store.updateWork(id,version,action);
+    expect(await update(0,{...reserve, revision:1})).toBeUndefined();
+    const [first, repeated] = await Promise.all([update(0,reserve), update(0,reserve)]);
+    expect(repeated).toBeUndefined();
+    const original = first!.tasks[0];
+    expect(original.reviewers).toEqual([token(1),token(2)]);
+    store = new CompanyStore(tmp.dir);
+    expect(await store.work(id)).toEqual(first);
+    expect((await store.work(other.id))?.tasks).toEqual([]);
+    expect(await update(1,reserve)).toBeUndefined();
+    expect(await update(1,{kind:'accepted',id:original.id,note:'premature'})).toBeUndefined();
+    await update(1,{kind:'queued',id:original.id,note:'receipt-1'});
+    const next = {...reserve,brief:{...brief,dependency:original.id,message:'Draft FAQ'}};
+    expect(await update(2,next)).toBeUndefined();
+    await update(2,{kind:'returned',id:original.id,note:'Missing policy evidence'});
+    const correction = {...reserve,brief:{...brief,correction:original.id,message:'Check revised policy'}};
+    expect(await update(3,{...correction,brief:{...correction.brief,token:token(1)}})).toBeUndefined();
+    const fixed = (await update(3,correction))!.tasks[0];
+    expect(await update(4,{kind:'queued',id:fixed.id,note:'receipt-1'})).toBeUndefined();
+    await update(4,{kind:'queued',id:fixed.id,note:'receipt-2'});
+    await update(5,{kind:'accepted',id:fixed.id,note:'Policy section 4, test passed'});
+    const approved = {...next,brief:{...next.brief,dependency:fixed.id,token:token(1)}};
+    await update(6,{kind:'pause'});
+    expect(await update(7,approved)).toBeUndefined();
+    await update(7,{kind:'resume'});
+    const final = await update(8,approved);
+    expect(final?.tasks[0].reviewers).toEqual([token(2)]);
+    expect(final?.tasks.map(t => t.state)).toEqual(['pending','accepted','returned']);
+    expect(final?.tasks[2].events.at(-1)?.note).toBe('Missing policy evidence');
+    expect(JSON.stringify(await store.list())).not.toContain('Store pilot');
+  } finally { tmp.cleanup(); }
+});

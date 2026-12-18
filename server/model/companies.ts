@@ -1,3 +1,4 @@
+import { emptyWork, transition, type Action, type Work } from '../../shared/island-work';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -54,8 +55,41 @@ export class CompanyStore {
     }
     return result;
   }
+  async work(id: string): Promise<Work | undefined> {
+    if (!await this.get(id)) return;
+    try {
+      return JSON.parse(await readFile(join(this.dir, id + '.work'), 'utf8'));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return emptyWork();
+      throw e;
+    }
+  }
+
+  updateWork(id: string, version: number, action: Action) {
+    return this.serialize(async () => {
+      const company = await this.get(id);
+      const current = await this.work(id);
+      if (!company || !current || current.version !== version) return;
+      const next = transition(company, current, action, randomUUID());
+      if (!next) return;
+      await this.writeRecord(id + '.work', next);
+      return next;
+    });
+  }
+
+  private async writeRecord(file: string, data: Company | Work) {
+    await mkdir(this.dir, { recursive: true, mode: 0o700 });
+    const tmp = join(this.dir, randomUUID() + '.tmp');
+    try {
+      await writeFile(tmp, JSON.stringify(data), { flag: 'wx', mode: 0o600, flush: true });
+      await rename(tmp, join(this.dir, file));
+    } finally {
+      await rm(tmp, { force: true });
+    }
+  }
+
   save(draft: CompanyDraft, target?: { id: string; revision: number; assignments?: unknown }) {
-    const write = this.pending.then(async () => {
+    return this.serialize(async () => {
       const id = target?.id ?? randomUUID();
       const old = await this.get(id);
       if (target && !old) return 'missing' as const;
@@ -69,16 +103,13 @@ export class CompanyStore {
         next.assignments = { ...old.assignments };
         for (const d of draft.departments) if (!d.enabled) delete next.assignments[d.place];
       }
-      await mkdir(this.dir, { recursive: true, mode: 0o700 });
-      const tmp = join(this.dir, randomUUID() + '.tmp');
-      try {
-        await writeFile(tmp, JSON.stringify(next), { flag: 'wx', mode: 0o600, flush: true });
-        await rename(tmp, join(this.dir, id + '.json'));
-      } finally {
-        await rm(tmp, { force: true });
-      }
+      await this.writeRecord(id + '.json', next);
       return next;
     });
+  }
+
+  private serialize<T>(fn: () => Promise<T>) {
+    const write = this.pending.then(fn);
     this.pending = write.then(
       () => {},
       () => {},

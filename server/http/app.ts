@@ -396,7 +396,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       const scoped = action === '/private' || action.startsWith('/private/');
       const suffix = scoped ? action.slice('/private'.length) : action;
       const sourceMatch = /^\/([^/]+)\/island-sources$/.exec(suffix);
-      const id = sourceMatch?.[1] ?? (suffix === '' ? undefined : suffix.slice(1));
+      const workMatch = /^\/([^/]+)\/work$/.exec(suffix);
+      const id = workMatch?.[1] ?? sourceMatch?.[1] ?? (suffix === '' ? undefined : suffix.slice(1));
       const auth = req.headers.authorization;
       const store = scoped ? businesses?.resolve(auth) : deps.companies;
       if (!businesses) {
@@ -421,6 +422,16 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       } else if (id !== undefined && !companyId.test(id)) {
         req.resume();
         sendJson(res, 404, { code: 'missing' });
+      } else if (workMatch && id) {
+        if (isRead) store.work(id).then(work => sendJson(res, work ? 200 : 404, work ?? { code: 'missing' })).catch(e => fail(res, e));
+        else if (method === 'POST') readJson(req, companyLimit).then(async input => {
+          if (scoped && businesses.resolve(auth) !== store) return sendJson(res, 401, { code: 'sign_in' });
+          const body = input as { version: number; action: import('../../shared/island-work').Action };
+          if (!Number.isSafeInteger(body?.version)) return sendJson(res, 400, { code: 'invalid' });
+          const work = await store.updateWork(id, body.version, body.action);
+          sendJson(res, work ? 200 : 409, work ?? { code: 'conflict' });
+        }).catch(e => fail(res, e));
+        else methodNotAllowed(res, 'GET, POST');
       } else if (sourceMatch && id) {
         if (method !== 'POST') methodNotAllowed(res, 'POST');
         else readJson(req, 4096).then(async input => {
