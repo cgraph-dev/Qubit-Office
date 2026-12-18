@@ -39,3 +39,7 @@
 .city-team .crew-goal{border:1px solid #a87db8;background:#39284b;padding:8px;border-radius:4px}
 .city-team .crew-goal summary{color:#ffdc94;font-weight:bold}
 .city-team article button{max-width:100%;overflow-wrap:anywhere}
+.crew-runtime{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
+.crew-runtime button{text-align:left}
+.crew-runtime details{padding:7px;background:#171329}
+.crew-runtime summary{cursor:pointer;color:#ffdd82}

@@ -42,7 +42,7 @@ export interface ApiDeps {
   companies?: CompanyStore;
   cityClock?:boolean;
   office: Office;
-  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks' | 'preview' | 'hire'>;
+  qubit?: Pick<QubitSource, 'history' | 'model' | 'send' | 'session' | 'transcript' | 'tasks' | 'preview' | 'hire'> & Partial<Pick<QubitSource,'runtime'>>;
   hub: Hub;
   accounts: AccountsService;
   sources: () => SourceInfo[];
@@ -428,6 +428,12 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       else if(method==='POST') readJson(req,32768).then(async data=>{
         const {owner,reader}=await access.resolve(workspace);
         const account=(data as {action?:{kind:string;code:string;target:string;draft:string}})?.action;
+        if(account?.kind==='runtime'){
+          if(reader!=='owner'||!req.headers.origin||ptyRequestProblem(req))return sendJson(res,403,{code:'local_only'});
+          if(!deps.qubit?.runtime)return sendJson(res,503,{code:'qubit_offline'});
+          try{return sendJson(res,200,await deps.qubit.runtime());}
+          catch{return sendJson(res,503,{code:'runtime_unavailable'});}
+        }
         if(account?.kind==='desktop'){
           if(reader!=='owner'||!deps.terminal||!req.headers.origin||ptyRequestProblem(req))return sendJson(res,403,{code:'local_only'});
           const ok=await openDesktop(account.target,account.draft);

@@ -294,7 +294,7 @@ export class MessageComposer {
     setTitle(this.box, ready ? '' : mode.text);
     this.row.classList.toggle('is-disabled', !ready);
     setHidden(this.sendBtn, !ready);
-    setHidden(this.runBtn, !ready || !this.opts.onRun || this.provider !== 'qubit' || store.mock);
+    setHidden(this.runBtn, !ready || !this.opts.onRun || !!agent?.qubitSession || this.provider !== 'qubit' || store.mock);
     // Consulta em cache (30 s): o Mac pode instalar o Whisper ou parar o auxiliar com a página aberta.
     void dictationAvailable().then((ok) => {
       if (ok === this.canDictate) return;

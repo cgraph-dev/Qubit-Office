@@ -45,7 +45,7 @@ export function composerMode(agent: AgentInfo | undefined, env: ComposerEnv): Co
 
 /** Dica embaixo da caixa (gaveta): como a mensagem entra na sessão. */
 export function composerTip(provider: Provider = 'claude'): string {
-  if (provider === 'qubit') return 'Assign a task to this Qubit agent. The Office worker runs queued tasks.';
+  if (provider === 'qubit') return 'Assign a task to this Qubit agent. Execution depends on worker settings and approvals.';
   return provider === 'codex'
     ? tr('Entra na fila da sessão e vira o próximo prompt quando o Codex terminar o que está fazendo. Enter manda; Shift+Enter quebra a linha.')
     : tr('Entra na sessão como se você tivesse digitado. Enter manda; Shift+Enter quebra a linha.');

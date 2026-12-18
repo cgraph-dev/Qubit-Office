@@ -1,3 +1,8 @@
+import {execFile} from 'node:child_process';
+import {homedir} from 'node:os';
+import {join} from 'node:path';
+import {promisify} from 'node:util';
+import type {CityRuntime} from '../../shared/city-runtime';
 import { recruits, residentLook } from '../../shared/residents';
 import { maskSecrets } from '../../shared/activity';
 import type { Activity, AgentInfo, RoomInfo, SourceInfo, TerminalInit } from '../../shared/types';
@@ -101,6 +106,34 @@ export class QubitSource implements AgentSource {
     const response = await this.fetchBridge(path, signal);
     if (!response.ok) throw new Error(`Qubit bridge returned HTTP ${response.status}`);
     return await response.json() as T;
+  }
+
+  private reading?: Promise<CityRuntime>;
+
+  async runtime(): Promise<CityRuntime> {
+    const connection = this.connection;
+    if (!this.connected || this.manual || !connection?.socketPath) throw Error('Local Qubit required');
+    if (!this.reading) this.reading = this.readRuntime(connection).finally(() => { this.reading = undefined; });
+    const data = await this.reading;
+    if (!this.connected || connection.socketPath !== this.connection?.socketPath ||
+        data.profile !== connection.profile) throw Error('Qubit profile changed');
+    return data;
+  }
+
+  private async readRuntime(connection: QubitConnection): Promise<CityRuntime> {
+    const response = await this.fetchBridge('city-runtime', undefined, undefined, connection);
+    let data;
+    if (response.status === 404 && connection.profile === 'default') {
+      // Older local listeners can stay online during an upgrade. No arguments from HTTP.
+      const {stdout} = await promisify(execFile)(join(homedir(), '.local/bin/qubit'),
+        ['office','city-runtime'], {timeout:10000, maxBuffer:1024*1024});
+      data = JSON.parse(stdout);
+    } else {
+      if (!response.ok) throw Error('Runtime unavailable');
+      data = await response.json();
+    }
+    if (data?.schema !== 'city-runtime/1') throw Error('Unsupported runtime');
+    return data;
   }
 
   private seatId(agentId: string): string {

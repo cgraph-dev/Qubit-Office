@@ -1,3 +1,5 @@
+import {showRuntime} from './runtime';
+import {QubitTaskPanel} from '../qubit-tasks';
 import {exhibits} from '../../world/layout/venue';
 import {tr} from '../../../../shared/i18n';
 import {recruits} from '../../../../shared/residents';
@@ -51,7 +53,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   const left=h('div',{class:'crew-left',hidden:true});
   const sidebar=root.querySelector('.ui-sidebar');
   sidebar?.append(left);
-  const composer=new MessageComposer(ctx,'town');
+  const queue=new QubitTaskPanel();
+  const composer=new MessageComposer(ctx,'town',{onRun:()=>{queue.el.open=true;}});
+  const pendingDraft=new Map<string,string>();
   const native=h('div',{class:'crew-native'});
   const thread=h('div',{class:'crew-thread'});
   const tabs=h('div',{class:'crew-tabs'});
@@ -86,7 +90,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function toggle(open:boolean){
     root.classList.toggle('city-team-open',open);
     aside.hidden=!open;launch.hidden=open;
-    if(open) render();
+    if(open) render();else queue.bind(null);
   }
   function select(id:string,shared=false){
     person=id;group=shared;tab='inbox';prior='';
@@ -151,7 +155,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
-      else if(!aside.hidden)render();
+      else if(!aside.hidden&&tab!=='runtime')render();
     }catch{notice.textContent=tr('Indisponível agora');}
     finally{loading=false;busy=false;}
   }
@@ -390,6 +394,20 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         native.replaceChildren(box);
         composer.render(worker);
         body.append(native);
+        if(worker.provider==='qubit'&&!worker.qubitSession){
+          queue.bind(worker.id);
+          body.append(queue.el);
+          const draft=pendingDraft.get(worker.id);
+          if(draft){
+            if(composer.prepareDraft(worker.id,draft))pendingDraft.delete(worker.id);
+            else {
+              const copy=h('textarea',{attrs:{readonly:true,rows:4}});
+              copy.value=draft;
+              body.append(label(tr('Verifique o rascunho existente ou reduza o texto.')),copy,
+                btn(tr('Preparar mensagem'),()=>render()));
+            }
+          }
+        }
       }
     }
     const add=h('select',{attrs:{multiple:true,size:4,'aria-label':tr('Participantes')}});
@@ -450,19 +468,29 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     message.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}};
     const submit=btn(tr('Enviar')+' · Strata',send);
     route.onchange=()=>{submit.textContent=tr('Enviar')+' · '+route.selectedOptions[0].text;};
-    body.append(label(tr('Trabalhador local')+' · $0'),route,h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool),message,handoff,
+    const local=h('details',{},h('summary',{text:tr('Trabalhador local')+' · $0'}));
+    local.open=group||!native.isConnected;
+    body.append(local);
+    local.append(route,h('details',{},h('summary',{text:tr('Inspecionar repositório')}),tool),message,handoff,
       voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
         message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
       }),submit,thread);
     showThread();
   }
   function render(){
+    queue.bind(null);
     body.replaceChildren();
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')]]){
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest?[['runtime','Qubit']]:[])]){
       const b=btn(name,()=>{tab=id;render();});
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
+    if(tab==='runtime')void showRuntime(body,workspaceId,(id,draft)=>{
+      const worker=current().find(a=>a.id===id&&a.provider==='qubit'&&!a.qubitSession);
+      if(!worker){notice.textContent=tr('Indisponível agora');return;}
+      if(draft)pendingDraft.set(id,draft);
+      select(actorKey(worker));
+    });
     if(tab==='buildings'){collaboration();buildings();}
     if(tab==='tasks'){objective();routines();}
     if(tab==='people')listPeople();
@@ -516,11 +544,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       left.hidden=!id||!visible;signature='';
       if(visible)refreshLeft();
       aside.hidden=!visible||!root.classList.contains('city-team-open');
+      if(aside.hidden)queue.bind(null);
       launch.hidden=!visible||!aside.hidden;
       if(!aside.hidden)render();
     },
     destroy(){
-      window.removeEventListener('focus',focus);clearInterval(timer);composer.render(undefined);aside.remove();launch.remove();left.remove();
+      window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
       root.classList.remove('city-team-open');
     }
   };
