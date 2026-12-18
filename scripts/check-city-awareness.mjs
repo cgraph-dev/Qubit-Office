@@ -14,7 +14,7 @@ try{
     if(route.request().method()!=='GET')posts++;
     await route.fulfill({json:{version:10,members:[],jobs:[{
       state:'accepted',channel:'dm/'+id,at:1,id:'lesson',members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}],
-      brief:'Training',outputs:[{member:id,answer:text,model:'fixture',receipt:'receipt-42',file:{text,name:'lesson.md',sha256:createHash('sha256').update(text).digest('hex')}}]
+      brief:'Training',review:'Clipy · AREC 1.4 · Complete · 00:00:02.000\nKey moments · 1\n00:00:01.250 · click',outputs:[{member:id,answer:text,model:'fixture',receipt:'receipt-42',file:{text,name:'lesson.md',sha256:createHash('sha256').update(text).digest('hex')}}]
     },{state:'ready',id:'review',at:2,channel:'room/prison',brief:'Bank memo',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]},
     {state:'returned',id:'revise',at:3,channel:'room/bank',brief:'Training memo',review:'Add citations',outputs:[],members:[{id,name:'Reviewer',role:'Reviewer',skills:['omc/reviews']}]}]}});
   });
@@ -74,6 +74,15 @@ try{
   await click('Draft training exercise');
   assert.match(await draft.inputValue(),/University training[\s\S]*city:\/\/job\/lesson/);
   await p.locator('.crew-tabs [data-panel=tasks]').first().click();
+  if(process.env.CITY_VIDEO_FIXTURE){
+    await panel.getByText('Review local video').click();
+    await panel.getByLabel('Local QA video').setInputFiles(process.env.CITY_VIDEO_FIXTURE);
+    await click('00:00:01.250');
+    const video=panel.locator('video');
+    assert.equal(await video.evaluate(v=>v.currentTime),1.25);
+    await click('Remove video');
+    assert.equal(await video.getAttribute('src'),null);
+  }
   await panel.getByText('Attach QA evidence').click();
   const raw=['<!-- arec','spec_version: 1.4','profile: recording','-->','','# Confidential','## Metadata','- Status: Partial','- Duration: 90000 ms','- Video: file:///private/video.mp4','## Key moments','','```json','[{"t_ms":2000,"source":"click"}]','```','## Interactions','private'].join('\n');
   await panel.getByLabel('Choose review evidence').setInputFiles({name:'test.arec',mimeType:'text/plain',buffer:Buffer.from(raw)});

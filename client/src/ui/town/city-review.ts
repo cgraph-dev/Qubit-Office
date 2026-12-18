@@ -59,3 +59,51 @@ export function compatibility(){
   };
   return h('details',{},h('summary',{text:'Obsidian compatibility'}),h('small',{text:'Optional. Select manifest.json, community-plugins.json and community-plugins-removed.json together. Checks local copies only. Nothing is installed.'}),target,files,button,output);
 }
+
+// An attached timeline is untrusted text. Seek only in a video explicitly selected
+// on this device. Nothing in the review can supply a URL or start playback.
+export function clipViewer(review:string){
+  const block=review.split('Clipy · AREC ')[1];
+  if(!block)return;
+  const moments=Array.from(block.matchAll(/^(\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3})(?= · |$)/gm));
+  if(!moments.length)return;
+  const input=h('input',{attrs:{type:'file',accept:'video/mp4,video/webm','aria-label':'Local QA video'}});
+  const player=h('video',{style:'width:100%',hidden:true});
+  player.controls=true;player.muted=true;player.preload='metadata';
+  const status=h('small',{role:'status'});
+  const buttons=h('div');
+  let url='';
+  const clear=()=>{
+    player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+    if(url)URL.revokeObjectURL(url);
+    url='';input.value='';buttons.replaceChildren();status.textContent='';
+    observer.disconnect();
+  };
+  const box=h('details',{},h('summary',{text:'Review local video'}),
+    h('small',{text:'Choose the matching original video. Verify the source yourself. Closing this viewer releases it without uploading.'}),
+    input,player,status,buttons,h('button',{type:'button',text:'Remove video',on:{click:clear}}));
+  const observer=new MutationObserver(()=>{if(!box.isConnected)clear()});
+  box.ontoggle=()=>{if(!box.open)clear()};
+  input.onchange=()=>{
+    const file=input.files?.[0];
+    clear();
+    if(!file||!['video/mp4','video/webm'].includes(file.type))return;
+    url=URL.createObjectURL(file);
+    observer.observe(document.body,{childList:true,subtree:true});
+    player.onloadedmetadata=()=>{
+      if(!url||player.currentSrc!==url)return;
+      buttons.replaceChildren();
+      for(const [label,hours,minutes,seconds,ms] of moments){
+        const t=Number(hours)*3600+Number(minutes)*60+Number(seconds)+Number(ms)/1000;
+        const seek=h('button',{type:'button',text:label,on:{click:()=>{
+          player.pause();player.currentTime=t;status.textContent='Selected '+label;
+        }}});
+        seek.disabled=!Number.isFinite(t)||t>player.duration;
+        buttons.append(seek);
+      }
+    };
+    player.onerror=()=>{if(url)status.textContent='Unable to open this local video.'};
+    player.hidden=false;player.src=url;
+  };
+  return box;
+}

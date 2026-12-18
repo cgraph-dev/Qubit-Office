@@ -1,7 +1,7 @@
 import type {VenueAction} from '../../world/layout/venueActions';
 import {routineWindow} from '../../../../shared/routine-window';
 import {venueStaff} from './venue-staff';
-import {reviewEvidence} from './city-review';
+import {clipViewer,reviewEvidence} from './city-review';
 import {library} from './city-library';
 import {casePanel} from './case-panel';
 import {briefing} from '../../world/layout/briefings';
@@ -496,7 +496,11 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         h('small',{text:'Paperclip · $'+(b.spent/100).toFixed(2)+(b.budget?' / $'+(b.budget/100).toFixed(2):'')}));
     }
     if(['ready','accepted','returned'].includes(job.state))el.append(btn(job.board?tr('Sincronizar revisão'):tr('Compartilhar tarefa com Paperclip'),()=>void request({kind:'sync',id:job.id})));
-    if(job.review)el.append(h('p',{text:job.review}));
+    if(job.review){
+      el.append(h('p',{text:job.review}));
+      const viewer=clipViewer(job.review);
+      if(viewer)el.append(viewer);
+    }
     if(job.state==='ready'){
       const review=h('textarea',{attrs:{placeholder:tr('Evidência da revisão'),rows:3,maxlength:2000}});
       const decide=(accepted:boolean)=>{
