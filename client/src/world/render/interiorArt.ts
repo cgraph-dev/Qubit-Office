@@ -77,7 +77,7 @@ export function parquet(c:C,a:AreaLayout,place?:string){
 
 // Small scenic friezes use the room's clock. Night illuminates an independent
 // layer of windows, and each district has a different horizon and moving subject.
-function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:number){
+export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:number){
   const [base,trim,brass,light]=finishes[style];
   const water=style==='coast', forest=style==='grove', cave=style==='crystal';
   c.save();c.translate(x,y);
@@ -94,12 +94,52 @@ function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:num
     const u=(i*17+seed+t*2)%84-9;
     box(c,u,2+(i*7)%6,6+i,1,'#fffada8a');
   }
+  if(style==='hearth'||forest){
+    // Snow line behind the treetops and smoking chalet chimneys.
+    for(let i=0;i<72;i++){
+      const v=4+Math.floor(Math.abs((i+seed)%29-14)*.72);
+      box(c,i,v,1,20-v,v<7?'#fff3db':trim);
+      box(c,i,v+4,1,15-v,base);
+    }
+  }
   if(water){
+    const tower=seed%2?7:60;
+    box(c,tower-3,11,10,3,ink);box(c,tower,4,4,8,'#fff0c8');
+    box(c,tower,7,4,2,'#d95149');box(c,tower-1,3,6,2,ink);
+    box(c,tower+1,2,2,2,brass);box(c,tower+4,3,Math.round(7+5*Math.sin(t*2)),1,'#ffec9688');
     box(c,0,12,72,8,base);
     for(let i=0;i<12;i++)box(c,(t*4+seed+i*13)%72,12+i%8,5,1,i%3?trim:brass);
     const ship=(t*4+seed)%92-12;
     box(c,ship,13,11,2,ink);box(c,ship+2,11,6,2,'#fff5cd');box(c,ship+4,8,1,3,ink);
-  }else if(forest||cave){
+  }else if(cave){
+    for(let i=0;i<10;i++){
+      const x=i*8-2,depth=4+(i*7+seed)%12;
+      for(let j=0;j<7;j++){
+        const v=depth-Math.abs(3-j);
+        box(c,x+j,0,1,7-v%6,ink);
+        box(c,x+j,20-v,1,v,j===2?brass:j<4?light:trim);
+      }
+      if(Math.sin(t*2+i)>.7){box(c,x+1,19-depth,5,1,'white');box(c,x+3,17-depth,1,5,'white');}
+    }
+  }else if(style==='hearth'){
+    for(let i=0;i<4;i++){
+      const x=i*19;
+      box(c,x,14,16,6,ink);box(c,x+11,8,2,6,base);
+      for(let j=0;j<6;j++)box(c,x+j,14-j,16-2*j,1,j===5?brass:trim);
+      box(c,x+4,16,3,3,light);box(c,x+9,16,3,3,brass);
+      for(let j=0;j<3;j++)box(c,x+11+Math.sin(j+t),8-(j*3+t*2)%8,3,2,'#fffad991');
+    }
+  }else if(style==='studio'){
+    box(c,0,0,72,20,base);
+    for(let i=0;i<72;i+=4)box(c,i,0,1,20,trim);
+    for(let i=0;i<20;i+=4)box(c,0,i,72,1,trim);
+    for(let i=0;i<72;i++){
+      const phase=(i+72-Math.floor(t*13)%24)%24;
+      const v=phase===9?3:phase===10?16:phase===11?7:10+Math.sin(phase*.9);
+      box(c,i,v,1,2,light);
+      if(phase===9||phase===10)box(c,i,Math.min(v,10),1,7,light);
+    }
+  }else if(forest){
     for(let i=0;i<12;i++){
       const high=4+(seed+i*19)%10;
       const x=6*i;
@@ -113,6 +153,21 @@ function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:num
       const h=4+(i*7+seed)%11;
       box(c,8*i,20-h,8,h,i%2?base:ink);
       for(let j=0;j<h-2;j+=4)box(c,8*i+2,22-h+j,3,2,(i+j+seed)%3?light:brass);
+    }
+    if(style==='civic'){
+      box(c,29,5,15,15,base);box(c,35,0,2,5,brass);
+      for(let j=0;j<4;j++)box(c,29+j*2,5-j,15-j*4,1,brass);
+      box(c,32,7,9,9,brass);box(c,33,8,7,7,ink);
+      box(c,36,9,1,3,light);box(c,36,11,3,1,light);
+    }
+    if(style==='theatre'){
+      for(let j=0;j<10;j++){
+        const n=Math.floor(j*.65);
+        box(c,0,j,72,1,'#ff8baf22');
+        for(const x of [0,72-14+n])box(c,x,j,14-n,1,trim);
+      }
+      for(let i=0;i<18;i++)box(c,i*4,1,2,2,(Math.floor(t*4)+i)%4?brass:'white');
+      for(const x of [0,64]){box(c,x,9,8,11,trim);box(c,x,10,8,2,brass);}
     }
     if(style==='transit'){
       const u=(t*21)%119-42;
@@ -154,9 +209,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     for(const x of [13,w-93]){
       box(c,x,2,80,27,base);box(c,x,1,80,2,brass);
       box(c,x,26,80,4,ink);box(c,x,26,80,1,brass);
-      for(let i=0;i<8;i++){
-        box(c,x+2+i*10,4,7,21,trim);box(c,x+3+i*10,4,1,21,brass+'50');
-      }
+      vista(c,x+4,4,style,t,night,seed+x);
     }
   }
   for(const x of [16,w-18]){

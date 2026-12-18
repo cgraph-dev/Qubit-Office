@@ -28,6 +28,7 @@ const groups:Record<Finish,string>={
   civic:'prison police bank hall brokerage school',hearth:'cafe restaurant hotel market homes trailers square vice',
 };
 const places=new Map(Object.entries(groups).flatMap(([key,ids])=>ids.split(' ').map(id=>[id,key as Finish] as const)));
+export const districtStyle=(id:string):Finish=>places.get(id)??"civic";
 export function roomStyle(room:AreaLayout,place?:string):Finish{
   if(room.ground==='rock')return 'crystal';
   if(room.department)return departments[room.department];
