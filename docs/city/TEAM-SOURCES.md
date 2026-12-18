@@ -20,18 +20,28 @@ The install script pins each skill to the recorded revision and Git blob ID. The
 6. **Share task with Paperclip** copies the selected brief, roles, outputs and receipt IDs into a local project, issue and approval. The link opens the issue. Approving or returning a linked task in Office updates the board. Use **Sync review** to import a board decision. Refocusing the window also checks the first pending review in view. Direct conversation history is excluded.
 7. For a supported live agent, **Draft message** prepares the role, instructions and request for inspection. Check the destination and text before sending. Session sends use that worker's own account, tools and permissions. Terminal input queues a prompt where supported. It does not open a shell.
 
-For a fresh checkout run `node scripts/install-city-skills.mjs` in the repository. Local work needs the Strata endpoint on 127.0.0.1 port 8090. The browser workspace key links the profile to local server records. Clearing site data or switching browsers starts a separate workspace. Direct and room threads are separate histories within one workspace, without multi-user access controls.
+For a fresh checkout run `node scripts/install-city-skills.mjs` in the repository. Local work needs the Strata endpoint on 127.0.0.1 port 8090. The browser workspace key links the profile to local server records. A fresh browser starts with a separate workspace. Clearing site data removes its access key. Keep the original browser profile available.
 
 ## Scope of the integrations
 
 | Reference | In the city | Outside this implementation |
 | --- | --- | --- |
-| OneManCompany | 20 skill documents, hiring, office assignment, role instructions, task review and handoff | Persistent autonomous company management |
+| OneManCompany | 20 skill documents, hiring, office assignment, role instructions, task review and handoff | Unsupervised repeated work after a failed run or a pending review |
 | StarNet | 102 skill documents, searchable specialties and shared work | Running external tools, marketplace services and network peers |
-| [Paperclip documentation](https://paperclip.ing/docs) | Local project, parent and team goals, assignee, issue, approval, decision and budget display | Importing unrelated board work, paid execution and remote accounts |
+| [Paperclip documentation](https://paperclip.ing/docs) | Local project, parent and team goals, assignee, issue, approval, decision and budget display | Unassigned work outside the linked workspace, paid execution and remote accounts |
 | Icon Design | Pixel icons checked for readability at toolbar size | No external icon service |
 
 Local skills are text instructions. The available tools are the explicit inspections above and native task planning. A supported external session can use its own tools after the user sends the prepared prompt. City jobs never fall back to a hosted model. A zero estimate for local CLI calls is recorded from the report. It is not a reconciliation of the default profile's billing ledger.
+
+## Shared rooms and automatic work
+
+- **Buildings → Shared team** creates a single-use invitation valid for ten minutes. Enter it in another local browser on the same host. Room jobs, people and assignments are shared. Each invited browser receives a separate private history. **Return to my team** switches back to the original workspace. Leaving removes the joined device key from this profile. A new invitation creates a new private history.
+- **Tasks → Automatic work** accepts a standing brief, office, skill and interval from five minutes to one week. Start runs it immediately. Each office can have its own routine. The scheduler processes due offices in order and runs one job per workspace at a time. Each routine recruits an available specialist and a second contributor when available. They submit separate proposals and the lead combines them. The next cycle in that office waits for a decision. Other offices can proceed. A failed run pauses the routine. Pause stops future work without terminating a job in progress.
+- **Sync all room tasks to Paperclip** shares existing and future room jobs with the local board. Direct messages require separate, explicit sharing. **Run assigned Paperclip tasks with Strata** opts into incoming work. Assign a to-do issue to a linked staff member. Office checks every 30 seconds, runs the brief with the local CLI and posts the result to that issue for review. The stored issue ID prevents duplicate pickup. Stopping sync disables intake too.
+- **Inbox → Local tools** accepts a small text attachment within the 6,000-character brief limit. Copy the message, open a VS Code draft, use the browser share sheet when available or open a separate Linux terminal. Desktop launch is a local action. The browser supplies no terminal arguments. Use **Download result** to keep the answer and receipt as text.
+- The interactive terminal inside Office needs `QUBIT_OFFICE_PTY=1`, node-pty and a compatible Claude Code installation. The regular local service has this enabled for its current session. A native terminal uses its own account. Local Strata is the free city execution path.
+- Room checkpoints store walkable tiles and camera state in the browser, plus the start time of each activity. A reloaded room uses the current roster. Live animations and in-flight walks are reconstructed. Switching browsers does not copy the viewport.
+- Only share invitations with trusted people. The local browser has access to other Office features on this computer. Invitation separation applies to conversation data and does not provide an operating-system security boundary.
 
 ## Local services
 

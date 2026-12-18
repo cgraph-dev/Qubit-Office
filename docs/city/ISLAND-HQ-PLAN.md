@@ -2,7 +2,7 @@
 
 **December 18, 2026** · The city now opens directly to buildings, people and conversations. The owner retired business setup and sign-in from this workflow. Older company milestones below describe the previous interface. Existing records stay on disk. See [City team](TEAM-SOURCES.md) for hiring, local work, session messaging and the remaining integration gaps.
 
-Room scenes resume while the city stays open. Hiring, roles, local messages and reviews survive reloads in the same browser profile. The native Qubit CLI delivered work through Strata on the regular Office server. Its usage reports and Office result digests are separate from receipts issued by the default profile’s managed queue.
+Room scenes resume from browser checkpoints. Separate local browsers can join a shared roster and room history with a one-use invitation. Hiring, roles, local messages and reviews survive reloads in the same browser profile. The native Qubit CLI delivered work through Strata on the regular Office server. Its usage reports and Office result digests are separate from receipts issued by the default profile’s managed queue.
 
 **Owner's working checklist** · [Business milestones W1–W12](BUSINESS.md) · [Field guide](../README.md)
 
@@ -86,6 +86,7 @@ These are smaller tests under W1–W12. They do not change the separate Qubit re
 - [x] B09 Let the owner pause a company, cancel a task and resolve uncertain charges. Never auto-approve payments, publishing, outreach, credential changes or destructive actions. HQ fixture · scoped task 101 stop and cap settlement against a simulated queue. No action on the other task. Dispatch tests · pause and resume. Stopping a worker is separate from closing tracking.
 
 - [x] **A–B local native path** · On December 18, 2026, `scripts/check-city-background.mjs` ran four distinct Qubit CLI sessions on Strata. Studio and School proposed independently. The lead compared the options and a separate reviewer evaluated the recommendation. Office receipt prefixes were `dc7a99a10d75c`, `87e6e87a3ef1d`, `0c63b05e245bb` and `0fe4f7b78a559`. Each report recorded one model call. The test used synthetic roles and real inference.
+- [x] **Local team operations** · `scripts/check-city-sharing.mjs` joined two independent browser contexts, propagated a hire and recovered a room checkpoint. `scripts/check-city-routine.mjs` ran two specialists and a synthesis, then synced QUBAAA-1. `scripts/check-city-intake.mjs` ran the assigned QUBAA-1 once and sent its result back to that issue for review. These isolated test workspaces stopped sync after the checks.
 - [x] **Local board review** · `scripts/check-city-worker.mjs` assigned a specialist, inspected Git status and linked a native result to Paperclip issue QUBA-1. The board decision reached Office and survived reload. The opposite direction was checked on QUB-1.
 - [ ] **A–B live evidence** · A production owner-directed run must still verify worker conversations, independent proposals, real result IDs and reviewer provenance. No auto-delegation milestone follows from local checks.
 

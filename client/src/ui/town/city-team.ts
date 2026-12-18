@@ -205,7 +205,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   }
   function routines(){
     if(team.guest)return;
-    const r=team.routine;
+    const rules=team.routines??[];
+    const r=rules.find(item=>item.office===place)??rules[0];
     const area=h('details',{},h('summary',{text:tr('Trabalho automático')+(r?.enabled?' · '+r.minutes+' min':'')}));
     const office=h('select',{attrs:{'aria-label':tr('Escritório')}});
     for(const [id,name] of places)office.add(new Option(name,id));
@@ -222,7 +223,14 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         if(!brief.value.trim())return brief.focus();
         void request({kind:'routine',office:office.value,skill:skill.value,brief:brief.value.trim(),minutes:minutes.valueAsNumber});
       }));
-    if(r)area.append(btn(r.enabled?tr('Pausar rotina'):tr('Retomar rotina'),()=>void request({kind:'pause',paused:r.enabled})));
+    office.onchange=()=>{
+      const saved=rules.find(item=>item.office===office.value);
+      brief.value=saved?.brief??'';
+      skill.value=saved?.skill||names[office.value]||skills[0];
+      minutes.value=String(saved?.minutes??60);
+    };
+    for(const item of rules)area.append(btn((places.get(item.office)??item.office)+' · '+(item.enabled?tr('Pausar rotina'):tr('Retomar rotina')),
+      ()=>void request({kind:'pause',office:item.office,paused:item.enabled})));
     area.append(btn(team.syncRooms?tr('Parar sincronização'):tr('Sincronizar todas as tarefas das salas com Paperclip'),
       ()=>void request({kind:'mirror',enabled:!team.syncRooms})));
     if(team.syncRooms)area.append(btn(team.intake?tr('Parar entrada de tarefas'):tr('Executar tarefas atribuídas no Paperclip com Strata'),

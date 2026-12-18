@@ -34,7 +34,12 @@ export class CityTeam {
     let state:Team;
     try{state=JSON.parse(await readFile(join(this.dir,'team.json'),'utf8'));}
     catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT') throw e;return {version:0,members:[],jobs:[]};}
-    for(const job of state.jobs) if(job.state==='working' && !this.active.has(job.id)) job.state='failed';
+    if(state.routine){state.routines=[state.routine];delete state.routine;}
+    for(const job of state.jobs) if(job.state==='working' && !this.active.has(job.id)){
+      job.state='failed';
+      const rule=state.routines?.find(r=>job.routine==='room/'+r.office);
+      if(rule)rule.enabled=false;
+    }
     return state;
   }
   private edit(fn:(t:Team)=>boolean|Promise<boolean>){
@@ -61,8 +66,9 @@ export class CityTeam {
     this.ticking=true;
     try{
       const t=await this.read();
-      const rule=t.routine;
-      if(rule?.enabled && rule.next<=Date.now()&&!t.jobs.some(j=>j.state==='working'||(j.routine&&j.state==='ready'))){
+      const rule=t.routines?.filter(r=>r.enabled&&r.next<=Date.now()&&
+        !t.jobs.some(j=>j.routine==='room/'+r.office&&j.state==='ready')).sort((a,b)=>a.next-b.next)[0];
+      if(rule&&!t.jobs.some(j=>j.state==='working')){
         const roster=recruits.map(([name])=>t.members.find(m=>m.id==='resident/'+name)??
           {id:'resident/'+name,name,role:'',skills:[]});
         const title=rule.skill.split('/')[1].replace(/[-_]/g,' ');
@@ -100,13 +106,15 @@ export class CityTeam {
         if(reader!=='owner'||!text(a.brief,4000)||privateDetails(a.brief)||!text(a.office,48)||
           !/^[a-z0-9_-]+$/.test(a.office)||!text(a.skill,120)||!Object.hasOwn(catalog,a.skill)||
           !Number.isInteger(a.minutes)||a.minutes<5||a.minutes>10080)return false;
-        t.routine={office:a.office,brief:a.brief,skill:a.skill,minutes:a.minutes,next:Date.now(),enabled:true};
+        const others=(t.routines??[]).filter(r=>r.office!==a.office);
+        t.routines=[{office:a.office,brief:a.brief,skill:a.skill,minutes:a.minutes,next:Date.now(),enabled:true},...others];
         return true;
       }
       if(a.kind==='pause'){
-        if(reader!=='owner'||!t.routine||typeof a.paused!=='boolean')return false;
-        t.routine.enabled=!a.paused;
-        if(!a.paused)t.routine.next=Date.now();
+        const rule=t.routines?.find(r=>r.office===a.office||(!a.office&&t.routines?.length===1));
+        if(reader!=='owner'||!rule||typeof a.paused!=='boolean')return false;
+        rule.enabled=!a.paused;
+        if(!a.paused)rule.next=Date.now();
         return true;
       }
       if(a.kind==='intake'){
@@ -143,7 +151,11 @@ export class CityTeam {
           if(!previous || !['accepted','returned'].includes(previous.state) ||
              previous.state==='returned' && previous.members[0].id!==people[0].id)return false;
         }
-        if(scheduled&&t.routine)t.routine.next=Date.now()+60000*t.routine.minutes;
+        if(scheduled){
+          const rule=t.routines?.find(r=>a.channel==='room/'+r.office);
+          if(!rule?.enabled)return false;
+          rule.next=Date.now()+60000*rule.minutes;
+        }
         t.jobs.unshift({id,source,reader:a.channel.startsWith('dm/')?reader:undefined,routine:scheduled?a.channel:undefined,at:Date.now(),state:'working',members:people,channel:a.channel,brief:a.brief,parent:a.parent,worker:a.worker,tool:a.tool,outputs:[]});
       }
       for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
@@ -177,7 +189,7 @@ export class CityTeam {
         await this.record(job.id,lead.id,result,true);
       }
     } catch{
-      await this.edit(t=>{const j=t.jobs.find(j=>j.id===job.id);if(!j)return false;j.state='failed';if(j.routine&&t.routine)t.routine.enabled=false;return true;});
+      await this.edit(t=>{const j=t.jobs.find(j=>j.id===job.id);if(!j)return false;j.state='failed';const rule=t.routines?.find(r=>j.routine==='room/'+r.office);if(rule)rule.enabled=false;return true;});
     }
   }
   private record(id:string,member:string,result:Awaited<ReturnType<typeof strataDraft>>,done:boolean){

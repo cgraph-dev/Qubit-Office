@@ -7,10 +7,10 @@ export type TeamJob={
   board?:{issue:string;approval:string;label:string;status:string;spent:number;budget:number};
 };
 export type Routine={office:string;brief:string;skill:string;minutes:number;next:number;enabled:boolean};
-export type Team={guest?:boolean;routine?:Routine;syncRooms?:boolean;intake?:boolean;version:number;members:Member[];jobs:TeamJob[]};
+export type Team={guest?:boolean;routine?:Routine;routines?:Routine[];syncRooms?:boolean;intake?:boolean;version:number;members:Member[];jobs:TeamJob[]};
 export type TeamAction=
   | {kind:'routine';office:string;brief:string;skill:string;minutes:number}
-  | {kind:'pause';paused:boolean}
+  | {kind:'pause';office?:string;paused:boolean}
   | {kind:'intake';enabled:boolean}
   | {kind:'mirror';enabled:boolean}
   | {kind:'sync';id:string}

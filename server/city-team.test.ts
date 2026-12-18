@@ -50,7 +50,9 @@ it('links a guest once, isolates private threads and protects automation',async(
     await team.update(1,{kind:'pause',paused:true});
     const restored=new CityTeam(join(path,owner));
     await restored.tick();
-    expect((await restored.read()).routine?.enabled).toBe(false);
+    expect((await restored.read()).routines?.[0].enabled).toBe(false);
+    await restored.update(2,{kind:'routine',brief:'Prepare options',skill:'omc/reviews',office:'studio',minutes:15});
+    expect((await restored.read()).routines?.map(r=>[r.office,r.enabled])).toEqual([['studio',true],['school',false]]);
     expect((await restored.read()).jobs).toHaveLength(0);
   }finally{await rm(path,{recursive:true,force:true});}
 });
