@@ -1,3 +1,4 @@
+import { projectSearch } from '../island-project';
 import { islandSources } from '../island-sources';
 import { BusinessAccounts } from '../model/business-accounts';
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
@@ -296,7 +297,7 @@ export function modSummary(
 /** Devolve um handler que trata /api/* e responde false para o resto. */
 export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: ServerResponse, url: URL) => boolean {
   const { office, hub, accounts } = deps;
-  const businesses = deps.companies && new BusinessAccounts(deps.companies.dir);
+  const businesses = deps.companies && new BusinessAccounts(deps.companies.dir, Date.now, deps.companies);
   const terminals = deps.terminal ? deps.terminals : undefined;
   const codexHook: CodexHookAuth = { key: deps.codexHookKey, check: createProofChecker(deps.codexHookKey), inDocker: deps.inDocker };
 
@@ -397,7 +398,9 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       const suffix = scoped ? action.slice('/private'.length) : action;
       const sourceMatch = /^\/([^/]+)\/island-sources$/.exec(suffix);
       const workMatch = /^\/([^/]+)\/work$/.exec(suffix);
-      const id = workMatch?.[1] ?? sourceMatch?.[1] ?? (suffix === '' ? undefined : suffix.slice(1));
+      const projectMatch = /^\/([^/]+)\/project$/.exec(suffix);
+      const voiceMatch = /^\/([^/]+)\/voice$/.exec(suffix);
+      const id = voiceMatch?.[1] ?? projectMatch?.[1] ?? workMatch?.[1] ?? sourceMatch?.[1] ?? (suffix === '' ? undefined : suffix.slice(1));
       const auth = req.headers.authorization;
       const store = scoped ? businesses?.resolve(auth) : deps.companies;
       if (!businesses) {
@@ -422,6 +425,38 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       } else if (id !== undefined && !companyId.test(id)) {
         req.resume();
         sendJson(res, 404, { code: 'missing' });
+      } else if (voiceMatch && id) {
+        const key = process.env.QUBIT_OFFICE_GRADIUM_KEY;
+        if (method !== 'POST') methodNotAllowed(res,'POST');
+        else if (!key) sendJson(res,404,{code:'off'});
+        else readJson(req,8192).then(async input => {
+          const {text, voice, confirm} = (input ?? {}) as {text?:unknown;voice?:unknown;confirm?:unknown};
+          if (confirm !== true || typeof text !== 'string' || !text.trim() || text.length>1000 ||
+              typeof voice !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(voice))
+            return sendJson(res,400,{code:'invalid'});
+          if (!await store.get(id)) return sendJson(res,404,{code:'missing'});
+          if (scoped && businesses.resolve(auth)!==store) return sendJson(res,401,{code:'sign_in'});
+          const response = await fetch('https://api.gradium.ai/api/speech/tts',{
+            method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
+            headers:{'Content-Type':'application/json','x-api-key':key},
+            body:JSON.stringify({text,voice_id:voice,output_format:'wav',only_audio:true})
+          });
+          if (!response.ok) return sendJson(res,502,{code:'voice'});
+          const bytes = Buffer.from(await response.arrayBuffer());
+          if (bytes.length>12000000 || bytes.toString('ascii',0,4)!=='RIFF') return sendJson(res,502,{code:'voice'});
+          sendJson(res,200,{wav:bytes.toString('base64')});
+        }).catch(e=>fail(res,e));
+      } else if (projectMatch && id) {
+        if (method !== 'POST') methodNotAllowed(res, 'POST');
+        else readJson(req,4096).then(async input => {
+          const query = (input as {query?:unknown})?.query;
+          if (typeof query !== 'string' || query.length>200) return sendJson(res,400,{code:'invalid'});
+          const company = await store.get(id);
+          if (!company) return sendJson(res,404,{code:'missing'});
+          const result = await projectSearch(company,query).then(data=>({...data,voice:!!process.env.QUBIT_OFFICE_GRADIUM_KEY})).catch(()=>undefined);
+          if (scoped && businesses.resolve(auth) !== store) return sendJson(res,401,{code:'sign_in'});
+          sendJson(res,result ? 200 : 409,result ?? {code:'scope'});
+        }).catch(e=>fail(res,e));
       } else if (workMatch && id) {
         if (isRead) store.work(id).then(work => sendJson(res, work ? 200 : 404, work ?? { code: 'missing' })).catch(e => fail(res, e));
         else if (method === 'POST') readJson(req, companyLimit).then(async input => {

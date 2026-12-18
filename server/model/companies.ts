@@ -1,3 +1,5 @@
+import { due } from '../../shared/island-operations';
+import { projectFolders, writableTarget } from '../island-project';
 import { emptyWork, transition, type Action, type Work } from '../../shared/island-work';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -17,6 +19,32 @@ export class CompanyStore {
   // next complete revision even if the server stops during a save.
   private pending: Promise<void> = Promise.resolve();
   constructor(readonly dir: string) {}
+  private children = new Map<string, CompanyStore>();
+  account(id: string) {
+    if (!companyId.test(id)) throw Error('account');
+    const child = this.children.get(id) ?? new CompanyStore(join(this.dir,'private',id));
+    this.children.set(id,child);
+    return child;
+  }
+
+  async maintenance(now = Date.now()) {
+    const stores: CompanyStore[] = [this];
+    for (const dir of await readdir(join(this.dir,'private'),{withFileTypes:true}).catch(()=>[]))
+      if (dir.isDirectory() && companyId.test(dir.name)) stores.push(this.account(dir.name));
+    for (const store of stores) {
+      for (const file of await readdir(store.dir).catch(()=>[])) {
+        if (!file.endsWith('.work') || !companyId.test(file.slice(0,-5))) continue;
+        const id = file.slice(0,-5);
+        await store.serialize(async () => {
+          const w = await store.work(id);
+          if (!w?.schedule) return;
+          const company = await store.get(id);
+          const updated = company && due(company,w,now);
+          if (updated) await store.writeRecord(file,updated);
+        });
+      }
+    }
+  }
   async get(id: string): Promise<Company | undefined> {
     if (!companyId.test(id)) return;
     let raw: string;
@@ -75,8 +103,21 @@ export class CompanyStore {
       const company = await this.get(id);
       const current = await this.work(id);
       if (!company || !current || current.version !== version) return;
-      const next = transition(company, current, action, randomUUID());
+      if (action?.kind === 'reserve' && action.brief) {
+        const folders = await projectFolders(company);
+        const scope=folders[action.brief.seat] ?? '';
+        if (scope !== (action.brief.scope ?? '')) return;
+        const file=action.brief.file;
+        if(file && (!await writableTarget(scope,file) || current.tasks.some(t=>
+          t.file && join(t.scope!,t.file)===join(scope,file) && ['pending','queued'].includes(t.state)))) return;
+      }
+      let next = transition(company, current, action, randomUUID());
       if (!next) return;
+      if (action.kind === 'accepted' && next.schedule?.cadence === 'event') {
+        next.events=[...next.events ?? [],action.id];
+        const event = due(company,next,Date.now());
+        if (event) next = {...event,version:next.version};
+      }
       await this.writeRecord(id + '.work', next);
       return next;
     });

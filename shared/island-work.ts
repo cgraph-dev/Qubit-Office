@@ -1,3 +1,4 @@
+import { money, totals, operate, type Operation, type Operations } from './island-operations';
 import { parseAssignments, type Company, type IslandSeat } from './companies';
 
 export type WorkState = 'pending' | 'queued' | 'failed' | 'accepted' | 'returned' | 'cancelled';
@@ -9,6 +10,10 @@ export type Brief = {
   message: string;
   dependency: string;
   correction: string;
+  cap?: number;
+  scope?: string;
+  file?: string;
+  deadline?: string;
 };
 export type Task = Brief & {
   id: string;
@@ -16,14 +21,16 @@ export type Task = Brief & {
   state: WorkState;
   reviewers: string[];
   receipt?: string;
+  cost?: { at:number; cents:number; evidence:string };
+  taskId?: number;
   events: { at: number; state: WorkState; note: string }[];
 };
-export type Work = { version: number; paused: boolean; tasks: Task[] };
+export type Work = Operations & { version: number; paused: boolean; tasks: Task[] };
 export const emptyWork = (): Work => ({ version: 0, paused: false, tasks: [] });
-export type Action =
+export type Action = Operation
   | { kind: 'pause' | 'resume' }
   | { kind: 'reserve'; brief: Brief; revision: number }
-  | { kind: 'queued' | 'failed' | 'accepted' | 'returned' | 'cancelled'; id: string; note: string };
+  | { kind: 'queued' | 'failed' | 'accepted' | 'returned' | 'cancelled'; id: string; note: string; taskId?: number };
 
 export function duplicate(work: Work, b: Brief) {
   return work.tasks.some(t => t.state !== 'failed' && t.state !== 'cancelled' &&
@@ -48,6 +55,12 @@ export function transition(company: Company, work: Work, action: Action, id: str
           !valid(b.seat, 40) || !valid(b.recipient, 1024) || !valid(b.goal, 12000) ||
           !valid(b.message, 48000) || !valid(b.dependency, 64, true) || !valid(b.correction, 64, true) ||
           !parseAssignments({ [b.seat]: b.token }, company) || duplicate(work, b)) return;
+      if ((b.file !== undefined && !valid(b.file,512,true)) || (b.cap !== undefined && !money(b.cap)) || (b.scope !== undefined && !valid(b.scope,4096,true)) ||
+          (b.deadline !== undefined && !valid(b.deadline,512,true))) return;
+      const policy = work.policies?.[b.seat];
+      if (policy && (b.cap === undefined || b.cap > policy.cents)) return;
+      const {spent,reserved,unknown} = totals(work.tasks);
+      if (work.budget !== undefined && (unknown || b.cap === undefined || spent + reserved + b.cap > work.budget)) return;
       if (b.dependency && !work.tasks.some(t => t.id === b.dependency && t.state === 'accepted')) return;
       if (b.correction) {
         const original = work.tasks.find(t => t.id === b.correction);
@@ -67,7 +80,7 @@ export function transition(company: Company, work: Work, action: Action, id: str
       const reviewers = [...new Set([...chain, company.assignments?.[seat], company.assignments?.assistant]
         .filter((s): s is string => !!s && JSON.parse(s)[2] !== JSON.parse(token)[2]))];
       const task: Task = { id, at, seat, token, recipient, goal, message, dependency, correction,
-        reviewers, state: 'pending', events: [] };
+        cap:b.cap, scope:b.scope, file:b.file, deadline:b.deadline, reviewers, state: 'pending', events: [] };
       return { ...next, tasks: [task, ...work.tasks] };
     }
     case 'queued': case 'failed': case 'accepted': case 'returned': case 'cancelled': {
@@ -80,9 +93,12 @@ export function transition(company: Company, work: Work, action: Action, id: str
       } else if (task.state !== 'queued') return;
       const note = action.note.trim();
       const updated: Task = { ...task, state, events: [...task.events, { at, state, note }] };
-      if (state === 'queued') updated.receipt = note;
+      if (state === 'queued') {
+        updated.receipt = note;
+        if (Number.isSafeInteger(action.taskId) && action.taskId! > 0) updated.taskId = action.taskId;
+      }
       return { ...next, tasks: work.tasks.map(t => t === task ? updated : t) };
     }
-    default: return;
+    default: return operate(company,work,action,id);
   }
 }

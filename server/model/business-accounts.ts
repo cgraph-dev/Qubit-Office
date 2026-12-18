@@ -11,14 +11,15 @@ const lifetime = 8 * 60 * 60 * 1000;
 // Private plans belong to a server-issued account ID. The editable contact,
 // project, and workspace labels never determine access to a store.
 export class BusinessAccounts {
-  private stores = new Map<string, CompanyStore>();
+  private readonly companies: CompanyStore;
   private sessions = new Map<string, Session>();
   private attempts: number[] = [];
   private active = 0;
   constructor(
     private readonly root: string,
     private readonly now = Date.now,
-  ) {}
+    companies?: CompanyStore,
+  ) { this.companies = companies ?? new CompanyStore(root); }
 
   private expire() {
     const time = this.now();
@@ -94,8 +95,7 @@ export class BusinessAccounts {
         id = record.id;
       }
       // Multiple tabs of one account must share one write queue.
-      const store = this.stores.get(id) ?? new CompanyStore(join(this.root, 'private', id));
-      this.stores.set(id, store);
+      const store = this.companies.account(id);
       const token = randomBytes(32).toString('base64url');
       this.sessions.set(token, { store, until: this.now() + lifetime });
       return { status: 200, account, token };

@@ -483,8 +483,9 @@ if (push) {
   });
 }
 
+const companies = new CompanyStore(join(config.dataDir, 'companies'));
 const api = createApiHandler({
-  companies: new CompanyStore(join(config.dataDir, 'companies')),
+  companies,
   qubit,
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
@@ -533,6 +534,18 @@ const api = createApiHandler({
 });
 
 const server = http.createServer();
+let scheduling = false;
+async function reviewMaintenance() {
+  if (scheduling) return;
+  scheduling = true;
+  try { await companies.maintenance(); }
+  catch { log.warn('Island maintenance unavailable'); }
+  finally { scheduling = false; }
+}
+const maintenanceTimer = setInterval(reviewMaintenance,60000);
+maintenanceTimer.unref();
+server.once('listening',reviewMaintenance);
+server.once('close',()=>clearInterval(maintenanceTimer));
 let closeVite: (() => Promise<void>) | undefined;
 
 function parseUrl(req: http.IncomingMessage): URL {
