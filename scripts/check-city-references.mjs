@@ -1,10 +1,16 @@
 // Public metadata only. Never fetch or execute code from the reference projects.
 import {readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const dir=new URL('../docs/integrations/',import.meta.url);
 const files=readdirSync(dir).filter(f=>/^r\d\d-.*\.md$/.test(f)).sort();
 assert.equal(files.length,13);
 const pins=JSON.parse(readFileSync(new URL('city-skills.lock.json',import.meta.url)));
+for(const [id,[,,,expected]] of Object.entries(pins)){
+  assert.match(id,/^(star|omc)\/[a-zA-Z0-9_-]+$/);
+  const bytes=readFileSync(new URL('../.city-skills/'+id.replace('/','-')+'.md',import.meta.url));
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),expected,id);
+}
 const checked=new Set();
 for(const [i,file] of files.entries()){
   assert.equal(Number(file.slice(1,3)),i+1);
