@@ -26,6 +26,7 @@ const assert = require('node:assert/strict');
     return d;
   }
   async function desks(d) {
+    await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
     await d.locator('[data-desks]').click();
     await d.locator('.town-work form').waitFor();
   }

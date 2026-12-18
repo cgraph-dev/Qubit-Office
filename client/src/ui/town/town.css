@@ -1169,3 +1169,37 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   }
   .ui-root:has(> .town.overview[open]) .ui-topbar__right .ui-btn-group:first-child .ui-icon-btn { display:inline-flex !important; }
 }
+
+/* The performance and the walkable room share one visit and one Back action. */
+.town.native-view .venue-floor {
+  display:flex;
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+  background:#102433;
+}
+.venue-world { position:relative; flex:1; min-width:0; min-height:0; overflow:hidden; }
+.town.scene .venue-world canvas.town-native { height:100%; width:100%; }
+.town.native-view .venue-floor .town-play {
+  flex:0 0 36%;
+  min-width:0;
+  justify-content:center;
+  padding:0 8px;
+  background:linear-gradient(#17344b,#214e60 50%,#132838);
+  box-shadow:inset 3px 0 #182032,inset 5px 0 #77b5ae;
+}
+.town.native-view .town-play .room-view {flex:0 1 auto; aspect-ratio:12/7; width:100%;}
+.town.native-view .town-play .room-zoom {display:none;}
+.town.native-view .town-play footer { justify-content:center; text-align:center; font-size:14px; }
+.town .island-room [data-venue-guide] svg { width:32px; height:32px; }
+.town .island-room button.island-door svg {width:24px; height:24px;}
+.town .island-guide:popover-open {max-height:80dvh; overflow:auto;}
+.ui-root .ui-btn-town {display:inline-flex; align-items:center; gap:6px;}
+.ui-root .ui-btn-town svg {width:20px; height:20px;}
+@media(max-width:750px){.ui-root .ui-btn-town svg{display:none;}}
+@container (max-width:760px) {
+  .town.native-view .venue-floor {flex-direction:column;}
+  .town.native-view .venue-floor .town-play {flex:0 0 34%; box-shadow:inset 0 2px #77b5ae;}
+  .town.native-view .town-play .room-view {flex:1; aspect-ratio:auto;}
+  .town.native-view .town-play footer {padding:2px; font-size:12px;}
+}

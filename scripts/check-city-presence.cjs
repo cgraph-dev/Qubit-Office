@@ -33,6 +33,7 @@ const assert = require('node:assert/strict');
     assert.equal(await scene.getAttribute('data-rooms'), '2');
     // A named office remains when a temporary project has left. The second
     // building must never inherit the first one's empty custom rooms.
+    await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
     await d.locator('[data-desks]').click();
     const form = d.locator('.town-work form');
     await form.locator('input').fill('Route planning');

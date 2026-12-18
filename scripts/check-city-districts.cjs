@@ -17,8 +17,6 @@ const { writeFileSync } = require('node:fs');
     const prefix = process.env.CITY_SHEET;
     for (const id of ['school', 'suburb', 'island', 'port']) {
       await menu.selectOption(id);
-      const explore = town.locator('[data-explore]');
-      if (await explore.isVisible()) await explore.click();
       const stage = town.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
       const sample = () =>

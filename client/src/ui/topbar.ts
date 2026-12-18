@@ -173,6 +173,12 @@ export class TopBar implements UiComponent {
     );
     this.panelGroup = panelGroup;
 
+    const townButton=h('button',{
+      class:'ui-btn-town',type:'button',title:tr('Mapa da cidade'),attrs:{'aria-haspopup':'dialog'},
+      on:{click:ev=>void this.toggleMap(ev.currentTarget as HTMLButtonElement)}
+    });
+    townButton.innerHTML=ICONS.mapFold;
+    townButton.append(tr('Mapa'));
     this.el = h(
       'header',
       { class: 'ui-topbar', role: 'banner' },
@@ -180,11 +186,7 @@ export class TopBar implements UiComponent {
         'div',
         { class: 'ui-topbar__left' },
         this.sidebarBtn,
-        h('button', {
-          class: 'ui-btn-town', type: 'button', text: tr('Mapa'), title: tr('Mapa da cidade'),
-          attrs: { 'aria-haspopup': 'dialog' },
-          on: { click: (ev) => void this.toggleMap(ev.currentTarget as HTMLButtonElement) },
-        }),
+        townButton,
         h(
           'div',
           { class: 'ui-brand' },

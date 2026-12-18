@@ -23,11 +23,14 @@ const assert = require('node:assert/strict');
         await p.locator('.town-advisory[open] button').last().click();
 
       const roster = d.locator('[data-roster]');
-      await roster.waitFor();
+      const guide = d.locator('[data-venue-guide],[data-island-object=guide]').first();
+      await guide.waitFor();
+      assert.equal(await d.locator('header [data-roster],header [data-service],[data-explore]').count(),0);
       const native = d.locator('canvas.town-native');
       await native.waitFor();
       assert(await native.evaluate(el => document.activeElement === el), id);
       if (id === 'hotel') {
+        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
         await roster.click();
         await d.locator('.town-roster').waitFor();
         await p.keyboard.press('Escape');
@@ -37,8 +40,10 @@ const assert = require('node:assert/strict');
       if (process.env.CITY_INTERIORS) await native.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
       if (id === 'cave' || id === 'dungeon') {
         const other = id === 'cave' ? 'dungeon' : 'cave';
+        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
         await d.locator('[data-tunnel=' + other + ']').click();
         await d.locator('[data-visiting=' + other + ']').waitFor({state:'attached'});
+        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
         await d.locator('[data-tunnel=' + id + ']').click();
         await d.locator('[data-visiting=' + id + ']').waitFor({state:'attached'});
       }
@@ -47,14 +52,8 @@ const assert = require('node:assert/strict');
         await d.locator('[data-city-back]').click();
         continue;
       }
-      const explore = d.locator('[data-explore]');
-      if (await explore.isVisible()) {
-        const office = d.locator('canvas.town-native');
-        await office.waitFor();
-        assert(Number(await office.getAttribute('data-rooms')) > 0, id);
-        workplaces++;
-        await explore.click();
-      }
+      assert(Number(await native.getAttribute('data-rooms')) > 0, id);
+      workplaces++;
       const stage = d.locator('.town-play canvas[data-activity]');
       await stage.waitFor();
       await stage.evaluate(el => Promise.all(el.getAnimations().filter(a => a.id === 'city-tunnel').map(anim => anim.finished)));
@@ -93,15 +92,8 @@ const assert = require('node:assert/strict');
           .count(),
         0,
       );
-      const offices = d.locator('[data-offices]');
-      if (
-        ['zoo', 'forest', 'court', 'beach', 'garden', 'dungeon', 'pool', 'farm', 'park', 'marina'].includes(
-          id,
-        )
-      ) {
-        assert(await offices.isVisible(), id);
-        assert(!(await d.locator('[data-desks]').isVisible()), id);
-      }
+      assert.ok(await native.isVisible(),id);
+      await guide.click();
       if (await d.locator('[data-service]').isVisible()) {
         const service = d.locator('[data-service="'+id+'"]');
         await service.click();
@@ -111,7 +103,8 @@ const assert = require('node:assert/strict');
         assert.equal(await desk.locator('.town-actions button').count(),3);
         assert(await desk.locator('select').nth(1).isEnabled());
       } else {
-        await offices.click();
+        await p.keyboard.press('Escape');
+        await native.focus();
         await d.locator('canvas.town-native').waitFor();
         assert(Number(await d.locator('canvas.town-native').getAttribute('data-rooms')) >= 1, id);
         assert(await native.evaluate(el => document.activeElement === el), id);

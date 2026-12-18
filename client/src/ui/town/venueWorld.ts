@@ -1,5 +1,7 @@
 import { terrace } from './island-terrace';
 import { h } from '../dom';
+import { ICONS } from '../icons';
+import { tr } from '../../../../shared/i18n';
 import { islandRoom } from './island-room';
 import {localProfile} from './localVisits';
 import {districtColors,exhibits} from '../../world/layout/venue';
@@ -8,7 +10,7 @@ import { hasWorkrooms } from './venueLife';
 import { venueSnapshot } from './venueSnapshot';
 import type { AgentInfo } from '../../../../shared/types';
 import { OfficeStore } from '../../net/store';
-import { createWorld, type VisitWorld } from '../../world';
+import { createWorld, type VenueMemory, type VisitWorld } from '../../world';
 import type { UiContext } from '../context';
 import { session, syncProjects, type Rooms } from './desks';
 
@@ -21,7 +23,11 @@ export function venueWorld(
   rooms: Rooms,
   enteringVenue: (id: string) => boolean,
 ) {
-  let district: ReturnType<typeof districtMeeting>;
+  const visits=new Map<string,VenueMemory>();
+  const picked=new Map<string,string>();
+  let current='';
+  let hosts:AgentInfo[]=[];
+  let district: ReturnType<typeof districtMeeting> | undefined;
   let island: ReturnType<typeof islandRoom> | undefined;
   let active: ReturnType<typeof createWorld> | undefined;
   let timer = 0, layoutRevision = 0;
@@ -32,6 +38,7 @@ export function venueWorld(
     district=undefined;
     island?.destroy();
     island = undefined;
+    if(active && selected) picked.set(current,session(selected));
     active?.destroy();
     active = undefined;
     canvas.hidden = true;
@@ -41,7 +48,13 @@ export function venueWorld(
   function show(place: string, label: string, preferred: string | undefined,
     visitor: Parameters<VisitWorld['setVisitor']>[0]) {
     hide();
-    selected = guests().find(a => a.id === preferred);
+    current=place;
+    const here=guests();
+    selected=here.find(a=>session(a)===picked.get(place)) ?? here.find(a=>a.id===preferred);
+    const memory=visits.get(place)??{};
+    visits.set(place,memory);
+    canvas.dataset.venue=place;
+    canvas.dataset.resumed=String(!!memory.sim);
     canvas.hidden = false;
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D');
@@ -51,7 +64,7 @@ export function venueWorld(
     // permission requests or task assignments are created in the live store.
     const hostIndex=Object.keys(exhibits).indexOf(place);
     const names = ['Mika','Sol','Nora','Rin','Luna','Mae','Lea','Yara','Noa','Aya','Ari','Tess','Zoe','Liv','Eva','Eli','Ivy'];
-    const hosts = hostIndex < 0 || place === 'island' ? [] : [0,1,2].map(i => {
+    hosts = hostIndex < 0 || place === 'island' ? [] : [0,1,2].map(i => {
       const name = names[(hostIndex*3+i*5)%names.length];
       const actor=localProfile(name,400+hostIndex*4+i);
       actor.id='venue-host/'+place+'/'+i;
@@ -85,8 +98,9 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
-    active.setOptions({ ...ctx.world.getOptions(), carArrivals: false });
+    active = createWorld(canvas, source, { venue: true, venueMemory:memory, onVenueFrame: () => (island ?? district)?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    const {followSelected,...settings}=ctx.world.getOptions();
+    active.setOptions({ ...settings, carArrivals: false });
     active.visit.setVisitor(visitor);
     if (place === 'island') island = islandRoom(ctx, canvas, active.visit);
     else district=districtMeeting(canvas,active.visit,place,label);
@@ -118,27 +132,33 @@ export function venueWorld(
     unsubscribe.push(() => document.removeEventListener('visibilitychange', visibility));
     visibility();
   }
-  return { hide, show, preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
+  return { hide, show, cast:()=>hosts, preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };
 }
 
 // Anchor the entrance to the main room without moving its camera or visitor.
 function districtMeeting(canvas:HTMLCanvasElement,world:VisitWorld,place:string,label:string) {
-  const colors=districtColors(place);
-  if(!colors) return;
-  const layer=h('div',{class:'island-room',hidden:true});
+  const colors=districtColors(place)??{accent:'#355880',tile:'#f3e7d4'};
+  const layer=h('div',{class:'island-room'});
   canvas.after(layer);
   const {door,floor}=terrace(layer,()=>canvas.dispatchEvent(new CustomEvent('district-meeting',{bubbles:true})),{label,...colors});
   door.dataset.district=place;
+  const guide=h('button',{type:'button',title:tr('Guia da sala'),attrs:{'data-venue-guide':'','aria-label':tr('Guia da sala')}});
+  guide.innerHTML=ICONS.roomGuide;
+  guide.onclick=()=>canvas.dispatchEvent(new CustomEvent('venue-guide',{bubbles:true}));
+  layer.append(guide);
+  layer.style.top='0';layer.style.height='100%';guide.style.left='32px';guide.style.top='36px';door.style.left='84px';door.style.top='36px';
   let previous='';
   function paint() {
     const room=world.roomScreen?.('venue/'+place);
-    if(!room) {layer.hidden=true;previous='';return;}
+    if(!room) {previous='';return;}
     const x=Math.round(room.x+room.w*.5),y=Math.round(room.y+room.h*.18);
     const top=canvas.offsetTop,height=canvas.clientHeight;
     const frame=[x,y,top,height].join('/');
     if(frame===previous) return;
     previous=frame;
     layer.hidden=false;
+    guide.style.left=Math.round(room.x+room.w*.19)+'px';
+    guide.style.top=Math.round(room.y+room.h*.46)+'px';
     layer.style.top=floor.style.top=top+'px';
     layer.style.height=floor.style.height=height+'px';
     door.style.left=x+'px';

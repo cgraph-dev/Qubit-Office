@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — As salas preservam a simulação, o visitante e a câmera entre visitas. As cenas especiais aparecem na sala. O guia reúne os serviços e visitantes. O clique direito usa o chicote e o botão Mapa mantém a cidade aberta.
 - Strata local gera rascunhos na sede com confirmação, histórico, comprovante do modelo e revisão. Usa apenas o servidor local, sem serviço pago alternativo.
 - As salas de reunião dos bairros usam as cores do local. Voltar retorna à mesma câmera e devolve o foco à porta.
 - Na sede da ilha, retome o objetivo da empresa, registre evidências por revisor e leve o resumo aprovado ao assistente e à memória. O painel da tarefa mostra apenas a execução vinculada ao recibo.

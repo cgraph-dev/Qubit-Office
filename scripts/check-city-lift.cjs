@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
         const camera = () => map.locator('[data-place="hotel"]').boundingBox();
         const before = await camera();
         await menu.selectOption(place);
+        await d.locator('[data-venue-guide], [data-island-object=guide]').first().click();
         if (place === 'hotel') {
           await d.locator('[data-desks]').click();
           await d.locator('.town-desk-ui > button').first().click();

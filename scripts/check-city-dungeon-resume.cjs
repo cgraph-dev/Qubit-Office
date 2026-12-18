@@ -32,7 +32,6 @@ const assert = require('node:assert/strict');
       await page.reload();
       await room.waitFor();
       await page.waitForSelector('canvas.town-native[data-present="2"]');
-      await page.locator('[data-explore]').click();
       await page.waitForSelector('.town-play canvas[data-present="2"]');
       assert.equal(await page.evaluate(() => localStorage.getItem('qubit-city.relics.v1.demo')), pack);
       console.log('Dungeon pair present, inventory unchanged', pass);

@@ -1,3 +1,4 @@
+import {ribbonWhip,swingPoint} from '../../art/town/gesture';
 import type { Workroom } from './routes';
 import { appearanceFromSeed, characterSprite, type Dir } from '../../art';
 import { contact } from './airEffects';
@@ -25,6 +26,15 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   let dir: Dir = 'down';
   // The dialog owns these bookmarks. A return trip restores feet and facing,
   // never a stale movement queue or an agent's seat reservation.
+  let swing:{x:number;y:number;at:number}|undefined;
+  stage.addEventListener('contextmenu',e=>{
+    e.preventDefault();
+    const rect=stage.getBoundingClientRect();
+    if(!appearance || !rect.width || !rect.height) return;
+    const origin={x:pos%stride*4,y:Math.floor(pos/stride)*4};
+    const target=swingPoint(origin,{x:(e.clientX-rect.left)*stage.width/rect.width,y:(e.clientY-rect.top)*stage.height/rect.height},1);
+    swing={...target,at:performance.now()};
+  });
   const positions = new Map<string, { pos: number; dir: Dir }>();
   const route: number[] = [];
   stage.tabIndex = 0;
@@ -48,6 +58,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   return {
     clear() { positions.clear(); },
     reset() {
+      swing=undefined;
       key = '';
       appearance = undefined;
       route.length = 0;
@@ -100,6 +111,11 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       c.imageSmoothingEnabled = false;
       contact(c, x, y);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if(swing) {
+        const age=(performance.now()-swing.at)/1000;
+        if(age>.54) swing=undefined;
+        else ribbonWhip(c,{x,y},swing,1,age,reduced.checked);
+      }
       c.fillStyle = '#192141';
       for (let i = 0; i < 6; i++) c.fillRect(x - 6 + i, y - 38 + i, 13 - 2 * i, 1);
       c.fillStyle = '#60fbff';

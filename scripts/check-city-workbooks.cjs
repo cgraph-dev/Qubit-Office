@@ -25,6 +25,7 @@ const { chromium } = require('playwright-core');
     for(const pass of [0,1]){
       for(const site of route){
         await menu.selectOption(site);
+        await p.locator('[data-venue-guide], [data-island-object=guide]').first().click();
         await p.locator(site==='court'?'[data-service=court]':'[data-desks]').click();
         await desk.waitFor();
         if(site==='hall') await floor.selectOption('hall:3');

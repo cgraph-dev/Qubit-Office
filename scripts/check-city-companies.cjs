@@ -113,8 +113,8 @@ const { setTimeout: pause } = require('node:timers/promises');
         }
         await room.locator('[data-island-object="guide"]').click();
         const guide = room.locator('.island-guide:visible');
-        assert.equal(await guide.locator('button').count(),3);
-        assert.match(await guide.innerText(),/Explore/i);
+        assert.doesNotMatch(await guide.innerText(),/Explore/i);
+        await room.locator('.town-play canvas[data-program]').waitFor();
         assert.match(await guide.innerText(),/concierge/i);
         await guide.locator('[data-roster]').click();
         await room.locator('.town-roster:visible').waitFor();
@@ -136,12 +136,11 @@ const { setTimeout: pause } = require('node:timers/promises');
       await ledger.waitFor();
       await p.locator('[data-city-back]').click();
       await p.locator('.town.overview').waitFor();
-      for (const action of [/Explore/i, /concierge/i]) {
+      for (const action of [/concierge/i]) {
         await p.locator('button[data-place=island]').press('Enter');
         await room.locator('[data-island-object="guide"]').press('Enter');
         await room.locator('.island-guide').getByRole('button',{name:action}).click();
-        if (action.test('Explore')) await p.locator('.town.scene canvas[data-program]:visible').waitFor();
-        else {
+        {
           const selected = p.locator('.town-work select').first();
           await p.locator('.town-work:visible').waitFor();
           assert.equal(await selected.inputValue(),'hotel:service:island');
@@ -151,6 +150,7 @@ const { setTimeout: pause } = require('node:timers/promises');
       }
     }
     await p.locator('button[data-place=hall]').press('Enter');
+    await p.locator('[data-venue-guide]').click();
     await p.locator('[data-mission]').click();
     return enter(account, register);
   }
@@ -181,6 +181,27 @@ const { setTimeout: pause } = require('node:timers/promises');
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(base + '/?mock=1&city=demo&speed=0.001&sessions=24&seed=2&hora=13&lang=en');
     const site = p.locator('button[data-place][data-visitor]').first();
+    const prison=p.locator('button[data-place=prison]');
+    await prison.press('Enter',{timeout:45000});
+    const native=p.locator('.native-view[open] canvas.town-native');
+    const special=p.locator('.native-view[open] .town-play canvas[data-program]');
+    await special.waitFor();
+    assert.equal(await p.locator('.native-view header button:visible:not([data-city-back]), [data-explore]').count(),0);
+    const started=await special.getAttribute('data-started');
+    for(const canvas of [native,special]){
+      await canvas.evaluate(el=>el.addEventListener('contextmenu',e=>queueMicrotask(()=>el.dataset.blocked=String(e.defaultPrevented)),{once:true}));
+      await canvas.click({button:'right',position:{x:12,y:12}});
+      assert.equal(await canvas.getAttribute('data-blocked'),'true');
+    }
+    await p.locator('.ui-btn-town').click();
+    await p.locator('.town.overview[open]').waitFor();
+    await p.locator('.ui-btn-town').click();
+    await p.locator('.town.overview[open]').waitFor();
+    await prison.press('Enter');
+    await special.waitFor();
+    assert.equal(await native.getAttribute('data-resumed'),'true');
+    assert.equal(await special.getAttribute('data-started'),started);
+    await p.locator('[data-city-back]').click();
     await site.waitFor({state:'attached',timeout:45000});
     await site.press('Enter');
     const room = p.locator('.native-view[open]');
@@ -190,12 +211,13 @@ const { setTimeout: pause } = require('node:timers/promises');
     await room.locator('[data-city-back]').click();
     assert.ok(await room.locator('.island-terrace').isHidden());
     assert.ok(await entrance.evaluate(el=>document.activeElement===el));
+    await room.locator('[data-venue-guide],[data-island-object=guide]').first().click();
     await room.locator('[data-roster]').click();
     const person = room.locator('.town-roster [data-agent-id]').first();
     const name = await person.textContent();
     await person.click();
     assert.ok(await room.locator('.town-roster').isHidden());
-    await room.getByRole('button', { name: 'Open agent · ' + name, exact: true }).click();
+
     await p.locator('.ui-agent-view:visible .ui-hero__name').filter({hasText:name}).waitFor();
     assert.ok(await room.locator('canvas.town-native').isVisible());
     assert.deepEqual(errors,[]);

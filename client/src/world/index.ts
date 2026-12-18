@@ -1,4 +1,4 @@
-import { reaction, ribbonWhip, tears } from '../art/town/gesture';
+import { reaction, ribbonWhip, swingPoint, tears } from '../art/town/gesture';
 import { reducedMotion } from './render/github-fx';
 // Mundo do escritório: liga a simulação (sim/), o desenho (render/), a câmera e a entrada,
 // e implementa o contrato WorldApi consumido pela UI.
@@ -48,7 +48,18 @@ export interface VisitWorld {
   boardScreen(): { x: number; y: number; w: number; h: number } | null;
 }
 
+// A trip owns the simulation and camera. Renderers and browser listeners
+// belong to a single visit and are released when the canvas is hidden.
+export type VenueMemory = {
+  sim?:Sim; camera?:Camera; options?:WorldOptions; visitor?:string;
+  framed?:boolean; moved?:boolean;
+};
+function venueSimulation(state:VenueMemory, site:CreateWorldOptions['site'], enteringVenue:CreateWorldOptions['enteringVenue']) {
+  return state.sim ??= new Sim(art,()=>state.options!,null,{visit:true,cars:false,venue:true,site,enteringVenue});
+}
+
 export interface CreateWorldOptions {
+  venueMemory?:VenueMemory;
   /** A local city room never uses the real Office wallet or street. */
   venue?: boolean;
   site?: import('./layout/venue').VenueStyle;
@@ -64,9 +75,11 @@ export interface CreateWorldOptions {
 export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: CreateWorldOptions = {}): WorldApi & { debug: WorldDebug; visit: VisitWorld } {
   let options: WorldOptions = { ...DEFAULT_WORLD_OPTIONS };
   const visitMode = !!o.visit;
-  const camera = new Camera();
+  const memory=o.venue ? o.venueMemory : undefined;
+  if(memory) memory.options=options;
+  const camera=memory ? (memory.camera??=new Camera()) : new Camera();
   // Simulação e desenho são recriados quando o timelapse entra, pula ou sai (rebuild).
-  let sim = new Sim(art, () => options, o.venue ? null : undefined, {
+  let sim = memory ? venueSimulation(memory,o.site,o.enteringVenue) : new Sim(art, () => options, o.venue ? null : undefined, {
     visit: visitMode || o.venue, cars: !visitMode && !o.venue, venue: o.venue, site: o.site, enteringVenue: o.enteringVenue,
   });
   let renderer = new Renderer(canvas, art, sim, camera);
@@ -90,7 +103,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const roomMenuCbs = new Set<(roomId: string, at: { x: number; y: number }) => void>();
   let cues = new SoundCues(sim, camera);
   let selection: Selection = null;
-  let snap: {id:string; start:number; reply:string; answered:boolean} | undefined;
+  let snap: {id?:string; point?:{x:number;y:number}; start:number; reply:string; answered:boolean} | undefined;
   let snapTurn = 0;
   let hover: string | null = null;
   let mouse: { x: number; y: number } | null = null;
@@ -110,8 +123,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let lastInputAt = 0;
   /** A câmera se mexeu no último quadro desenhado (animação, seguir, arrastar, pinça). */
   let cameraMoved = false;
-  let userMoved = false;
-  let framed = false;
+  let userMoved = memory?.moved ?? false;
+  let framed = memory?.framed ?? false;
   let lastCols = -1;
   const abort = new AbortController();
 
@@ -414,10 +427,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         }
         if (snap) {
           const actor = sim.visitor;
-          const other = sim.chars.get(snap.id);
+          const other = snap.id ? sim.chars.get(snap.id) : snap.point;
           const age = (performance.now()-snap.start)/1000;
-          if (!actor || !other || playback || age >= 2 || !renderer.heads.get(snap.id)?.visible ||
-              Math.hypot(actor.x-other.x,actor.y-other.y)>48) snap = undefined;
+          if (!actor || !other || playback || age >= 2 || (snap.id && !renderer.heads.get(snap.id)?.visible) ||
+              Math.hypot(actor.x-other.x,actor.y-other.y)>49) snap = undefined;
           else {
             const pos = camera.worldToScreen(actor.x,actor.y);
             const z = camera.zoom;
@@ -426,10 +439,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             const target = {x:other.x-actor.x,y:other.y-actor.y};
             const quiet = reducedMotion();
             ribbonWhip(view,{x:0,y:0},target,1,age,quiet);
-            if (!quiet && age>.18) tears(view,target,1,age);
+            if (snap.id && !quiet && age>.18) tears(view,target,1,age);
             view.restore();
-            if (!snap.answered && age>.4) {
-              other.showBubble('💬',snap.reply,1900,sim.now);
+            if (snap.id && !snap.answered && age>.4) {
+              sim.chars.get(snap.id)?.showBubble('💬',snap.reply,1900,sim.now);
               snap.answered = true;
             }
           }
@@ -472,6 +485,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
 
   // Botão direito numa sala (ou num agente dentro dela): a UI oferece renomear a sala.
   const onContextMenu = (e: MouseEvent) => {
+    if(o.venue) e.preventDefault();
     if (!roomMenuCbs.size && !sim.visitor) return;
     const r = canvas.getBoundingClientRect();
     const sx = e.clientX - r.left;
@@ -492,6 +506,15 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
         return;
       }
+    }
+    if(o.venue && !playback && !e.shiftKey && sim.visitor) {
+      const start=performance.now();
+      if(snap && start-snap.start<650) return;
+      const point=swingPoint(sim.visitor,camera.screenToWorld(sx,sy),1);
+      snap={point,start,reply:'',answered:true};
+      lastInputAt=start;
+      soundCbs.forEach(cb=>cb({kind:'snap',gain:.75,pan:0}));
+      return;
     }
     if (!roomMenuCbs.size) return;
     const w = camera.screenToWorld(sx, sy);
@@ -570,6 +593,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     setOptions: (o) => {
       const wasPowerSave = !!options.powerSave;
       options = { ...options, ...o };
+      if(memory) memory.options=options;
       if (o.followSelected !== undefined) camera.follow = o.followSelected && selection?.type === 'agent' ? selection.id : null;
       // nova densidade: o zoom atual pode não ser mais um nível nítido
       if (!!options.powerSave !== wasPowerSave && framed) {
@@ -652,6 +676,11 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       wake();
     },
     destroy: () => {
+      if(memory) {
+        memory.framed=framed;
+        memory.moved=userMoved;
+        sim.visitorIntent={...NO_INTENT};
+      }
       cancelAnimationFrame(raf);
       clearTimeout(timer);
       abort.abort();
@@ -671,6 +700,11 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     visit: {
       setVisitor: (me) => {
         if (!visitMode) return;
+        if(memory) {
+          const identity=JSON.stringify(me);
+          if(memory.visitor===identity && sim.visitor) return;
+          memory.visitor=identity;
+        }
         sim.setVisitor(me ? visitorInfo(me, Date.now()) : null, Date.now());
       },
       setIntent: (intent) => {

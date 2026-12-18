@@ -1,3 +1,4 @@
+import { ICONS } from '../icons';
 import { tr } from '../../../../shared/i18n';
 import { h } from '../dom';
 
@@ -6,6 +7,7 @@ export function terrace(layer:HTMLElement, enter:()=>void, district?:{label:stri
   const title=[district?.label,tr('Sala de reunião')].filter(Boolean).join(' · ');
   const door=h('button',{type:'button',class:'island-door',text:'▥',title,
     attrs:{'data-island-door':'terrace','aria-label':title}});
+  door.innerHTML=ICONS.meeting;
   const floor=h('div',{class:'island-terrace',hidden:true,attrs:{'aria-label':title}});
   const canvas=h('canvas',{attrs:{width:960,height:540,'aria-hidden':true}});
   const g=canvas.getContext('2d')!;
