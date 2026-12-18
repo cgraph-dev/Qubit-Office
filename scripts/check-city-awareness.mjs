@@ -21,6 +21,21 @@ try{
   await p.goto('http://127.0.0.1:4748/?city=1&lang=en');
   const panel=p.locator('.crew-sheet');
   const click=name=>panel.getByRole('button',{name,exact:true}).click();
+  await p.getByRole('button',{name:'Library',exact:true}).click();
+  await panel.getByText('lesson.md',{exact:true}).click();
+  await panel.getByText('Linked vault files',{exact:true}).click();
+  const names=[];
+  for(const label of ['Save Markdown note','Save decision','Save Canvas','Save Bases table']){
+    const download=p.waitForEvent('download');
+    await click(label);
+    const file=await download;
+    assert.equal(await file.failure(),null);
+    names.push(file.suggestedFilename());
+  }
+  assert.equal(new Set(names).size,4);
+  await panel.getByLabel('Compare exported note').setInputFiles({name:names[0],mimeType:'text/markdown',buffer:Buffer.from('Edited')});
+  await panel.getByText(/Conflict on line 1/).waitFor();
+  await click('Close panel');
   await p.locator('[data-building=prison]').click();
   await p.locator('.crew-left .crew-at').first().waitFor();
   const workroom='venue/prison/job/review/0';

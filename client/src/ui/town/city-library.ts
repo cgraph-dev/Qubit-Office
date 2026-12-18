@@ -1,3 +1,4 @@
+import {vaultFiles,previewNote} from '../../../../shared/city-vault';
 import {compatibility} from './city-review';
 import {h} from '../dom';
 import {readEvidence} from '../../../../shared/island-evidence';
@@ -34,17 +35,35 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
         if(!details.open||details.dataset.done)return;
         details.dataset.done='1';
         try{
-          const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(file.text)));
-          if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==file.sha256)throw Error();
+          const files=await vaultFiles(job,job.outputs.indexOf(out));
           status.textContent='File matches recorded hash';
-        }catch{status.textContent='Could not verify file. Reuse unavailable.';return;}
+          const group=h('details',{},h('summary',{text:'Linked vault files'}),line('Save all four files together at the vault root. Anyone with access to that folder can read them.'));
+          const labels=['Save Markdown note','Save decision','Save Canvas','Save Bases table'];
+          let i=0;
+          for(const [name,body] of files){
+            const save=button(labels[i++],()=>{
+              const a=document.createElement('a');
+              a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+              a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+            });
+            group.append(save);
+          }
+          const picker=h('input',{attrs:{type:'file',accept:'.md','aria-label':'Compare exported note'}});
+          const result=h('p',{role:'status'});
+          picker.onchange=async()=>{
+            const f=picker.files?.[0];
+            result.textContent='';
+            if(!f)return;
+            try{
+              if(f.size>262144)throw Error();
+              const message=previewNote(files,f.name,await f.text());
+              if(f===picker.files?.[0])result.textContent=message;
+            }catch{result.textContent='Cannot read note or larger than 256 KiB.';}
+          };
+          group.append(line('Compare an exported note locally'),picker,result);
+          details.append(group);
+        }catch{status.textContent='Unverified or sensitive content. Reuse unavailable.';return;}
         const reference=['Source: city://job/'+job.id+'/'+file.name,'SHA-256: '+file.sha256,'Receipt: '+out.receipt].join('\n');
-        details.append(button('Save Markdown note',()=>{
-          const a=document.createElement('a');
-          const note=['---\nsource: '+JSON.stringify('city://job/'+job.id)+'\nsha256: '+file.sha256+'\n---','# '+file.name,reference,'## Review',job.review,'## Accepted work',...file.text.split('\n').map(s=>'> '+s)].join('\n\n');
-          a.href=URL.createObjectURL(new Blob([note],{type:'text/markdown'}));
-          a.download=file.name+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-        }));
         const who=h('select',{attrs:{'aria-label':'Draft for'}});
         for(const m of people)if(!job.channel.startsWith('dm/')||job.channel==='dm/'+m.id)who.add(new Option(m.name+' · '+m.role,m.id));
         if(!who.length)return;
