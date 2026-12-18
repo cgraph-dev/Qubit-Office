@@ -22,5 +22,8 @@
   },
   "done": {
     "message": "Brouillon mis à jour. Aucun envoi."
+  },
+  "audit": {
+    "message": "Ajouter un audit de la page"
   }
 }

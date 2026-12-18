@@ -17,6 +17,23 @@ const officeDraft=(mode,recipient,value)=>{
   return true;
 };
 const transfer=(mode,value)=>{
+  if(mode==='audit'){
+    const all=selector=>Array.from(document.querySelectorAll(selector));
+    const metrics={
+      origin:location.origin,
+      language:document.documentElement.lang,
+      title:document.title.slice(0,200),
+      descriptionPresent:!!document.querySelector('meta[name=description]')?.content,
+      headings:all('h1,h2,h3').map(h=>h.tagName).slice(0,100),
+      images:document.images.length,
+      missingAlt:all('img:not([alt])').length,
+      unlabeledControls:all('input:not([type=hidden]),textarea,select').filter(field=>
+        !field.labels?.length&&!field.getAttribute('aria-label')&&!field.getAttribute('aria-labelledby')).length,
+      unnamedLinks:all('a[href]').filter(link=>!link.textContent.trim()&&!link.getAttribute('aria-label')&&
+        !link.getAttribute('aria-labelledby')&&!link.querySelector('img[alt]')).length
+    };
+    return 'Page audit · '+JSON.stringify(metrics);
+  }
   const node=document.activeElement;
   const plain=node instanceof HTMLTextAreaElement||node instanceof HTMLInputElement&&['text','search'].includes(node.type);
   if(node instanceof HTMLInputElement&&!plain)return;
@@ -36,7 +53,7 @@ async function setup(){
   }
   if(!el('inbox').length)return status('missing');
   status('hint');
-  for(const mode of ['receive','insert']){
+  for(const mode of ['receive','insert','audit']){
     el(mode).disabled=false;
     el(mode).onclick=async()=>{
       const dest=el('inbox').selectedOptions[0];
@@ -44,8 +61,8 @@ async function setup(){
       try{
         const tab=await chrome.tabs.get(id);
         if(!/^http:\/\/(127\.0\.0\.1|localhost):4747\//.test(tab.url))return status('missing');
-        const read=mode==='receive';
-        const value=read?await run(page.id,transfer,'read'):await run(id,officeDraft,'read',dest.text);
+        const read=mode!=='insert';
+        const value=read?await run(page.id,transfer,mode==='audit'?'audit':'read'):await run(id,officeDraft,'read',dest.text);
         if(!value?.trim()||value.length>6000)return status('empty');
         const ok=read?await run(id,officeDraft,'append',dest.text,value):await run(page.id,transfer,'insert',value);
         status(ok?'done':'empty');
@@ -53,5 +70,5 @@ async function setup(){
     };
   }
 }
-for(const key of ['receive','insert'])el(key).textContent=text(key);
+for(const key of ['receive','insert','audit'])el(key).textContent=text(key);
 setup().catch(()=>status('unsupported'));

@@ -7,7 +7,7 @@ const dir=resolve('browser/city-link');
 const extension=createHash('sha256').update(dir).digest('hex').slice(0,32).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)));
 const context=await chromium.launchPersistentContext('',{headless:false,chromiumSandbox:true,executablePath:process.env.CHROMIUM_PATH,
   viewport:{width:1540,height:910},ignoreDefaultArgs:['--disable-extensions'],args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
-const server=createServer((_,res)=>{res.setHeader('content-type','text/html');res.end('<textarea>QA-283</textarea><input type=password>');});
+const server=createServer((_,res)=>{res.setHeader('content-type','text/html');res.end('<img><img alt=""><textarea>QA-283</textarea><input type=password>');});
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   context.setDefaultTimeout(15000);
@@ -26,6 +26,8 @@ try{
   console.log(await popup.locator('#status').innerText());
   await popup.locator('#receive').evaluate(b=>b.click());
   await city.waitForFunction(()=>document.querySelector('[data-city-draft]').value==='QA-283');
+  await popup.locator('#audit').evaluate(b=>b.click());
+  await city.waitForFunction(()=>document.querySelector('[data-city-draft]').value.includes('"missingAlt":1'));
   await draft.fill('QA-621');
   await page.bringToFront();
   await field.selectText();

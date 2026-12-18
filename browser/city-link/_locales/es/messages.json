@@ -22,5 +22,8 @@
   },
   "done": {
     "message": "Borrador actualizado. No se envió nada."
+  },
+  "audit": {
+    "message": "Añadir auditoría de página"
   }
 }

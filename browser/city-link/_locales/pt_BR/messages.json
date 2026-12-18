@@ -22,5 +22,8 @@
   },
   "done": {
     "message": "Rascunho atualizado. Nada enviado."
+  },
+  "audit": {
+    "message": "Adicionar auditoria da página"
   }
 }

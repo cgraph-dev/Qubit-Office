@@ -22,5 +22,8 @@
   },
   "done": {
     "message": "Draft updated. Nothing was sent."
+  },
+  "audit": {
+    "message": "Add page audit to draft"
   }
 }
