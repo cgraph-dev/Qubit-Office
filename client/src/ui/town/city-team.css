@@ -43,3 +43,8 @@
 .crew-runtime button{text-align:left}
 .crew-runtime details{padding:7px;background:#171329}
 .crew-runtime summary{cursor:pointer;color:#ffdd82}
+.mansion-flow,.mansion-log{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.mansion-log{max-height:34vh;overflow:auto;overscroll-behavior:contain}
+.mansion-flow details{background:#211b36;border:1px solid #62557b;padding:6px}
+.mansion-flow summary{cursor:pointer;color:#ffdd82}
+.mansion-flow [hidden]{display:none}

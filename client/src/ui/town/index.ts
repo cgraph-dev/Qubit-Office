@@ -562,7 +562,7 @@ function openHarbor(ctx: UiContext) {
     destinations.value = '';
     site?.click();
   };
-  team=cityTeam(ctx,dialog,destinations,present,work.cast,id=>{
+  team=cityTeam(ctx,dialog,destinations,present,work.cast,work.rooms,()=>desks.click(),id=>{
     if(id==='city')return overview();
     const target=Array.from(destinations.options).find(o=>o.value===id);
     if(target)visit(id,target.text);
@@ -594,7 +594,7 @@ function openHarbor(ctx: UiContext) {
   });
   function openHQ(section:'assistant'|'departments'|'meeting'){
     if(section==='departments')team?.people();
-    else team?.shared();
+    else team?.assistant(section==='meeting');
   }
   const island = button(header,tr('Caixa de entrada'),()=>team?.shared());
   const rosterToggle = header.querySelector<HTMLButtonElement>('[data-roster]')!;
@@ -765,7 +765,7 @@ function openHarbor(ctx: UiContext) {
     venueTitle = name;
     focus = buttons.find((b) => b.dataset.place === id);
     // Every venue shares HQ's simulation. The desk editor remains a separate view.
-    if (!office || !hasWorkrooms(id)) return openOffice();
+    if (!office) return openOffice();
     mode('office');
     breadcrumb(name);
     work.show(id, name, agentId);

@@ -1,0 +1,58 @@
+import {execFile} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {homedir} from 'node:os';
+import {dirname,join,resolve} from 'node:path';
+import {lstat,mkdir,readFile,readlink,realpath,writeFile} from 'node:fs/promises';
+import {companyId} from '../shared/companies';
+
+const active=new Map<string,Promise<void>>();
+const allowed=new Set(['read','chat','council','comment','plan','approve','accept','revise','pause',
+  'resume','cancel','stop','reset','recover','note','restore']);
+type Payload=Record<string,unknown>;
+async function prepare(root:string,id:string,proof:string){
+  if(!companyId.test(id)||!companyId.test(proof))throw Error('access');
+  const home=join(root,'mansion',id);
+  await mkdir(root,{recursive:true,mode:0o700});
+  if(await realpath(root)!==resolve(root))throw Error('root');
+  for(const path of [dirname(home),home]){
+    try{await mkdir(path,{mode:0o700});}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;}
+    const info=await lstat(path);
+    if(!info.isDirectory()||info.uid!==process.getuid?.()||(info.mode&0o077))throw Error('unsafe');
+  }
+  const auth=join(home,'owner.sha256');
+  const hash=createHash('sha256').update(proof).digest('hex');
+  try{await writeFile(auth,hash,{mode:0o600,flag:'wx'});}
+  catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;}
+  if(!(await lstat(auth)).isFile()||await readFile(auth,'utf8')!==hash)throw Error('owner');
+  return home;
+}
+
+async function invoke(home:string,body:Payload):Promise<Payload>{
+  const cli=join(homedir(),'.local/bin/qubit');
+  const bin=dirname(resolve(dirname(cli),await readlink(cli).catch(()=>cli)));
+  return new Promise((ok,fail)=>{
+    const child=execFile(join(bin,'python'),['-I','-m','voicebridge.office.city_project'],{
+      cwd:home,env:{HOME:home,PATH:bin+':/usr/local/bin:/usr/bin:/bin',LANG:'C.UTF-8',
+        QUBIT_HOME:join(home,'.qubit'),XDG_STATE_HOME:join(home,'.local/state')},
+      timeout:body.kind==='drain'?800000:15000,maxBuffer:8*1024*1024
+    },(err,stdout)=>{
+      if(err)return fail(Error('Qubit unavailable'));
+      try{ok(JSON.parse(stdout));}catch{fail(Error('Invalid Qubit response'));}
+    });
+    child.stdin?.on('error',()=>{});
+    child.stdin?.end(JSON.stringify(body));
+  });
+}
+
+export async function mansion(root:string,id:string,proof:string,body:Payload){
+  if(!body||typeof body.kind!=='string'||!allowed.has(body.kind))throw Error('command');
+  const home=await prepare(root,id,proof);
+  const data=await invoke(home,body);
+  // Only an already committed outbox item can be drained. The Office file
+  // lock also protects against simultaneous hosts and browser reconnects.
+  if(data.status==='queued'&&!active.has(home)){
+    const running=invoke(home,{kind:'drain'}).then(()=>{},()=>{}).finally(()=>active.delete(home));
+    active.set(home,running);
+  }
+  return data;
+}

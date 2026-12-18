@@ -1,3 +1,5 @@
+import {mansion} from './mansion';
+import type {Rooms} from './desks';
 import {showRuntime} from './runtime';
 import {QubitTaskPanel} from '../qubit-tasks';
 import {exhibits} from '../../world/layout/venue';
@@ -37,11 +39,12 @@ const names:Record<string,string>={
 };
 
 export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectElement,
-  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],navigate:(id:string)=>void) {
+  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],rooms:Rooms,openDesks:()=>void,navigate:(id:string)=>void) {
   const portraits=new Map(locals.map(a=>[a.id,a]));
   const destinations=Array.from(menu.options).filter(o=>o.value && !['classic','harbor','tower'].includes(o.value));
   const places=new Map(destinations.map(o=>[o.value,o.text]));
   let team:Team={jobs:[],members:[],version:0};
+  let council=false;
   let place='',person='',tab='buildings',group=false,prior='',busy=false,loading=false;
   const assigned=new Map<string,Member>();
   const root=ctx.root;
@@ -155,7 +158,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
       if(action && !aside.hidden)render();
       else if(tab==='inbox' && person)showThread();
-      else if(!aside.hidden&&tab!=='runtime')render();
+      else if(!aside.hidden&&tab!=='runtime'&&tab!=='mansion')render();
     }catch{notice.textContent=tr('Indisponível agora');}
     finally{loading=false;busy=false;}
   }
@@ -481,17 +484,18 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     queue.bind(null);
     body.replaceChildren();
     tabs.replaceChildren();
-    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest?[['runtime','Qubit']]:[])]){
-      const b=btn(name,()=>{tab=id;render();});
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')],...(!team.guest?[['runtime','Qubit'],['mansion','Nora']]:[])]){
+      const b=btn(name,()=>{tab=id;council=false;render();});
       b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
     }
+    if(tab==='mansion'&&!team.guest)mansion(body,workspaceId,rooms,place,council);
     if(tab==='runtime')void showRuntime(body,workspaceId,(id,draft)=>{
       const worker=current().find(a=>a.id===id&&a.provider==='qubit'&&!a.qubitSession);
       if(!worker){notice.textContent=tr('Indisponível agora');return;}
       if(draft)pendingDraft.set(id,draft);
       select(actorKey(worker));
     });
-    if(tab==='buildings'){collaboration();buildings();}
+    if(tab==='buildings'){if(place)body.append(btn(tr('Mesas de trabalho'),openDesks));collaboration();buildings();}
     if(tab==='tasks'){objective();routines();}
     if(tab==='people')listPeople();
     if(tab==='inbox')inbox();
@@ -530,6 +534,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     select, assigned,
     placement(a:AgentInfo){return assigned.get(actorKey(a))?.office;},
     agents(id:string){return current().filter(a=>assigned.get(actorKey(a))?.office===id);},
+    assistant(meeting=false){council=meeting;tab='mansion';toggle(true);},
     people(){tab='people';toggle(true);},
     profile(m:Member){
       const actor=portraits.get(m.id);

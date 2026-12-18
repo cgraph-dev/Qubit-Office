@@ -1,3 +1,4 @@
+import {mansion} from '../mansion';
 import {openDesktop} from '../city-desktop';
 import {ptyRequestProblem} from './pty';
 import {CityAccess,inbox} from '../city-access';
@@ -425,9 +426,18 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         const team=teams.get(owner)??new CityTeam(root+'/'+owner);
         sendJson(res,200,inbox(await team.read(),reader));
       }).catch(e=>fail(res,e));
-      else if(method==='POST') readJson(req,32768).then(async data=>{
+      else if(method==='POST') readJson(req,196608).then(async data=>{
         const {owner,reader}=await access.resolve(workspace);
         const account=(data as {action?:{kind:string;code:string;target:string;draft:string}})?.action;
+        if(account?.kind==='mansion'){
+          const proof=req.headers['x-city-proof'];
+          if(reader!=='owner'||typeof proof!=='string'||!companyId.test(proof)||!req.headers.origin||ptyRequestProblem(req))
+            return sendJson(res,403,{code:'local_only'});
+          try{
+            const value=await mansion(root,owner,proof,(data as {command:Record<string,unknown>}).command);
+            return sendJson(res,value.errorCode?409:200,value);
+          }catch{return sendJson(res,403,{code:'mansion_unavailable'});}
+        }
         if(account?.kind==='runtime'){
           if(reader!=='owner'||!req.headers.origin||ptyRequestProblem(req))return sendJson(res,403,{code:'local_only'});
           if(!deps.qubit?.runtime)return sendJson(res,503,{code:'qubit_offline'});
