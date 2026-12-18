@@ -1,14 +1,7 @@
-import { ICONS } from '../icons';
-import { tr } from '../../../../shared/i18n';
-import { h } from '../dom';
+import {h} from '../dom';
 
-// The terrace and its interactive objects share one 2:1 floor grid.
-export function terrace(layer:HTMLElement, enter:()=>void, district?:{label:string;accent:string;tile:string}) {
-  const title=[district?.label,tr('Sala de reunião')].filter(Boolean).join(' · ');
-  const door=h('button',{type:'button',class:'island-door',text:'▥',title,
-    attrs:{'data-island-door':'terrace','aria-label':title}});
-  door.innerHTML=ICONS.meeting;
-  const floor=h('div',{class:'island-terrace',hidden:true,attrs:{'aria-label':title}});
+// A miniature of the council table lives inside the conversation.
+export function councilTable(district?:{label:string;accent:string;tile:string}){
   const canvas=h('canvas',{attrs:{width:960,height:540,'aria-hidden':true}});
   const g=canvas.getContext('2d')!;
   const point=(x:number,y:number,z=0)=>[480+(x-y)*42,90+(x+y)*21-z] as const;
@@ -71,24 +64,6 @@ export function terrace(layer:HTMLElement, enter:()=>void, district?:{label:stri
     box(3.75,3.75,34,3.2,3.2,8,'#ffe5ab','#cf874d','#b3644e');
     box(4.6,4.6,42,1.2,1.2,3,'#fff7e2','#f5c69d','#c18d70');
   }
-  const stage=h('div',{class:'island-terrace-stage'},canvas);
-  floor.append(stage);
-  function target(x:number,y:number,z:number,title:string,click:()=>void) {
-    const [left,top]=point(x,y,z);
-    const button=h('button',{type:'button',text:title,on:{click}});
-    button.style.left=left/9.6+'%';button.style.top=top/5.4+'%';
-    stage.append(button);
-    return button;
-  }
-  const back=()=>{
-    if(floor.hidden) return false;
-    floor.hidden=true; layer.inert=false; door.focus({preventScroll:true});return true;
-  };
-  const meeting=target(5.35,5.35,42,tr('Sala de reunião'),()=>{back();enter();});
-  target(8.7,8.7,0,tr('Voltar'),back);
-  floor.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();back();}};
-  door.onclick=()=>{paint();layer.inert=true;floor.hidden=false;meeting.focus({preventScroll:true});};
-  layer.append(door);
-  layer.after(floor);
-  return {door,floor,back};
+  paint();
+  return canvas;
 }

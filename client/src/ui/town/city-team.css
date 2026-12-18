@@ -221,10 +221,20 @@
 .town.native-view .town-work:not([hidden]){position:absolute;inset:54px 7px 8px auto;z-index:18;width:min(470px,calc(100% - 14px));overflow:auto;display:flex;flex-direction:column;background:#211932;border:2px solid #9a7da6;box-shadow:0 6px 22px #09071bc9;max-height:calc(100% - 62px);padding:10px}
 .town.native-view .town-work .close-work-desks{align-self:flex-end;margin-bottom:8px}
 .town.native-view .town-work canvas{max-width:100%}
-.town-terrain [data-place] .dispatch-light{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:600 12px var(--font-ui);padding:3px 7px;color:#a6ffed;background:#11273b;border:1px solid #55dfc2;box-shadow:0 2px 0 #101123;border-radius:4px;z-index:4}
+.town-terrain [data-place][data-dispatch]::before{content:attr(data-dispatch);position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:600 12px var(--font-ui);padding:3px 7px;color:#a6ffed;background:#11273b;border:1px solid #55dfc2;box-shadow:0 2px 0 #101123;border-radius:4px;z-index:4}
 @media(prefers-reduced-motion:no-preference){
- .town:not(:has(.town-reduce:checked)) .dispatch-light,.ops-row[data-state=working] strong:before{animation:work-signal 2.4s ease-in-out infinite}
+ .town:not(:has(.town-reduce:checked)) [data-place][data-dispatch]::before,.ops-row[data-state=working] strong:before{animation:work-signal 2.4s ease-in-out infinite}
  .town.native-view .town-work:not([hidden]){animation:desk-in .18s ease-out}
 }
 @keyframes work-signal{50%{filter:brightness(1.35);text-shadow:0 0 8px #61ffd6}}
 @keyframes desk-in{from{transform:translateX(15px);opacity:.2}}
+.exec-header{display:flex;align-items:center;gap:12px}
+.exec-identity{display:grid;gap:6px;min-width:0}
+.exec-table{position:relative;flex:0 0 42%;border-radius:4px;overflow:hidden;border:1px solid #a48da1;background:#192645}
+.exec-table canvas{display:block;width:100%;height:auto}
+.ui-root .city-team .exec-table button{position:absolute;transform:translate(-50%,-50%);padding:0;border:1px solid #ddb783;box-shadow:0 2px 2px #0f122b;border-radius:4px;min-height:0}
+.exec-table button[data-seat="0"]{left:50%;top:33%}
+.exec-table button[data-seat="1"]{left:29%;top:56%}
+.exec-table button[data-seat="2"]{left:71%;top:56%}
+.ui-root .city-team .exec-table button[data-active=true]{border-color:#64ffdd;box-shadow:0 0 8px #42ffd7}
+.exec-table button>*{width:26px;height:26px}

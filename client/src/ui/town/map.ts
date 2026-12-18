@@ -946,19 +946,39 @@ export function cityMap(
   let placed=new Set<string>();
   const onPlacement=(event:Event)=>{placed=new Set((event as CustomEvent<string[]>).detail);};
   parent.addEventListener('team-placements',onPlacement);
-  let localStaff:string[]=[];
+  let localStaff=new Map<string,string>();
+  const commuting=new Map<string,string>();
+  let receivedStaff=false;
   const onStaff=(event:Event)=>{
-    localStaff=(event as CustomEvent<string[]>).detail;
+    const hires=(event as CustomEvent<{name:string;office:string}[]>).detail;
+    const assignments=new Map(hires.map(m=>[m.name,m.office]));
+    for(const l of locals){
+      const office=assignments.get(l.name);
+      if(!office||map.hidden||quiet.checked||ctx.store.replaying){
+        if(commuting.delete(l.name))l.person.route=[];
+        continue;
+      }
+      if(!receivedStaff||office===localStaff.get(l.name))continue;
+      const destination=gate(office);
+      const path=destination&&walkTo(l.person,destination[0],destination[1],18);
+      if(!path?.length){commuting.delete(l.name);continue;}
+      l.target=office;
+      l.person.route=path;
+      l.person.outside=l.person.inside='';
+      commuting.set(l.name,buttons.find(b=>b.dataset.place===office)?.textContent?.trim()||office);
+    }
+    receivedStaff=true;
+    localStaff=assignments;
     syncResidents();
   };
   parent.addEventListener('team-changed',onStaff);
   function syncResidents() {
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
-    for(const name of localStaff)hired.add(name);
+    for(const name of localStaff.keys())hired.add(name);
     regular.sync(hired, ctx.store.replaying);
     for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hidePin(hostPins.get(person.id)!, true);
     for (const l of locals) {
-      l.active = !ctx.store.replaying && !hired.has(l.name);
+      l.active = !ctx.store.replaying && (!hired.has(l.name)||commuting.has(l.name));
       if (!l.active) hidePin(l.pin, true);
     }
   }
@@ -2231,18 +2251,26 @@ export function cityMap(
     }
     // There are exactly as many walkers as doors. Release finished stops in
     // batches so they can exchange destinations without taking an occupied one.
-    if (!quiet.checked) dispatchResidents(residentsHere, lots, directions, clock, booked, ambient.hour,
+    if (!quiet.checked) dispatchResidents(commuting.size?residentsHere.filter(l=>!commuting.has(l.name)):residentsHere, lots, directions, clock, booked, ambient.hour,
       classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'));
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       paintHosts(p.y);
       const local = localByWalker.get(p);
       if (local) {
-        const errand = !quiet.checked && departure(p.route, clock);
+        const toWork=commuting.has(local.name);
+        const errand = !toWork && !quiet.checked && departure(p.route, clock);
         p.walk = !errand && !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
+        if(toWork&&(quiet.checked||!draw)){
+          commuting.delete(local.name);p.route=[];local.active=false;hidePin(local.pin,true);continue;
+        }
         if (p.walk) {
           p.dir = advanceWalker(p, dt, false, hold);
           if (!p.route.length) {
+            if(toWork){
+              commuting.delete(local.name);local.active=false;hidePin(local.pin,true);
+              pulseAt(p.x,p.y);continue;
+            }
             beginStop(p, local.target, clock);
             if (!classic && !ctx.store.replaying) life.visit('local/'+p.seed,local.target);
           }
@@ -2267,7 +2295,8 @@ export function cityMap(
         foreground(y);
         const parcel = streetProps[local.target];
         visible.set(id,{x,y});
-        if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
+        if(toWork)caption(local.name+' → '+commuting.get(local.name),x,y-18,true);
+        else if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
         const recoil = gesture?.id === id && now - gesture.start > 180 && now - gesture.start < 550 && !quiet.checked;
         const sprite = characterSprite({
           appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),

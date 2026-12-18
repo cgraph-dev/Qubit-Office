@@ -1,3 +1,4 @@
+import {councilTable} from './island-terrace';
 import {activeMember,localAssignment,professions as names} from '../../../../shared/city-dispatch';
 import type {VenueAction} from '../../world/layout/venueActions';
 import {routineWindow} from '../../../../shared/routine-window';
@@ -124,12 +125,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   function syncTeam(){
     for(const pin of city.querySelectorAll<HTMLElement>('.town-terrain button[data-place]')){
       const active=workload(pin.dataset.place!);
-      pin.querySelector('.dispatch-light')?.remove();
-      if(active.length)pin.append(h('span',{class:'dispatch-light',text:'● '+(activeMember(active[0])?.name??'Team')+' · working'}));
+      if(active.length)pin.dataset.dispatch='● '+(activeMember(active[0])?.name??'Team')+' · working';
+      else delete pin.dataset.dispatch;
     }
     const hires=team.members.filter(m=>m.office);
     city.dispatchEvent(new CustomEvent('team-placements',{detail:current().filter(a=>assigned.get(actorKey(a))?.office).map(a=>a.id)}));
-    city.dispatchEvent(new CustomEvent('team-changed',{detail:hires.filter(m=>m.id.startsWith('resident/')).map(m=>m.name)}));
+    city.dispatchEvent(new CustomEvent('team-changed',{detail:hires.filter(m=>m.id.startsWith('resident/')).map(m=>({name:m.id.slice(9),office:m.office}))}));
     city.dispatchEvent(new CustomEvent('team-hosts',{detail:{hires:hires.map(m=>m.id),jobs:team.jobs.filter(j=>!['accepted','failed'].includes(j.state)&&!team.jobs.some(child=>child.parent===j.id&&child.state!=='failed')).flatMap(j=>localAssignment(j,place)??[])}}));
   }
   function directory(){
@@ -340,7 +341,23 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     });
     send.disabled=team.jobs.some(j=>j.state==='working');
     const history=team.jobs.filter(j=>j.goal?.dispatch);
-    body.append(h('section',{class:'exec-brief'},h('strong',{text:'CEO · Billionaire Island'}),message,send,
+    const table=h('div',{class:'exec-table'},councilTable());
+    const speakers=history[0]?.goal?.dispatch?.slice(0,3)??[];
+    for(const [index,speaker] of speakers.entries()){
+      const member=history[0].members.find(m=>m.id===speaker.member);
+      const actor=portraits.get(speaker.member);
+      if(!member||!actor)continue;
+      const seat=btn('',()=>select(member.id));
+      seat.title=member.name+' · '+speaker.role;
+      seat.setAttribute('aria-label','Message '+seat.title);
+      seat.dataset.seat=String(index);
+      seat.dataset.active=String(activeMember(history[0])?.id===speaker.member);
+      seat.append(createAvatar(actor,'sm'));
+      table.append(seat);
+    }
+    const identity=h('div',{class:'exec-identity'},h('strong',{text:'CEO · Billionaire Island'}),
+      h('small',{text:speakers.length?speakers.map(t=>history[0].members.find(m=>m.id===t.member)?.name).join(' · '):'Operations and review council'}));
+    body.append(h('section',{class:'exec-brief'},h('div',{class:'exec-header'},table,identity),message,send,
       h('small',{text:'Shared internal brief. The CEO consults operations and review, then routes up to four assignments to departments. Local Strata only. Results return here for approval.'})));
     for(const job of history)body.append(jobCard(job));
   }
