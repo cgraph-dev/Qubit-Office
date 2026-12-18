@@ -1,6 +1,9 @@
 # Changelog
 
 ## Não lançado
+- Na Ilha, abra a sala de reunião pela porta do terraço. Registre quatro propostas, escolha um substituto e filtre pedidos bloqueados.
+- A sede ganhou limites de reserva, comprovantes de custo, relatório da manhã e revisões agendadas no servidor. Revisões aguardam envio manual.
+- Consulte Markdown em pastas autorizadas, registre decisões com fontes e pratique com dados fictícios. Revise a transcrição antes de usá-la. A leitura opcional pelo Gradium exige confirmação.
 - Na sede da ilha, acompanhe pedidos por objetivo, confira recibos e devolva correções ao agente original. Uma confirmação perdida fica pendente até a conferência da fila.
 - Configure supervisores por departamento, vincule pedidos a resultados aceitos e pause novos envios da empresa. Prazo e custo máximo entram no texto revisado pelo responsável.
 - Na Ilha dos Bilionários, clique nos personagens para abrir o painel do agente sem entrar na conta da empresa nem sair da sala. O livro abre a sede, o quadro abre os departamentos e o guia reúne exploração, visitantes e concierge.
