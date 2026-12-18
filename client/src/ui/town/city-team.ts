@@ -1,0 +1,347 @@
+import {exhibits} from '../../world/layout/venue';
+import {tr} from '../../../../shared/i18n';
+import {recruits} from '../../../../shared/residents';
+import type {AgentInfo} from '../../../../shared/types';
+import type {Team,TeamAction,Member,TeamJob} from '../../../../shared/city-team';
+import catalog from '../../../../scripts/city-skills.lock.json';
+import {h} from '../dom';
+import {createAvatar} from '../avatar';
+import type {UiContext} from '../context';
+import {localProfile} from './localVisits';
+import {voiceDraft} from './island-voice';
+import {MessageComposer} from '../composer';
+import {ICONS} from '../icons';
+import './city-team.css';
+
+const skills=Object.keys(catalog);
+const title=(key:string)=>key.split('/')[1].replace(/[-_]/g,' ').replace(/^./,s=>s.toUpperCase());
+const btn=(text:string,click:()=>void)=>h('button',{type:'button',text,on:{click}});
+const label=(text:string)=>h('strong',{text});
+const actorKey=(a:AgentInfo)=>a.id.startsWith('resident/')||a.id.startsWith('venue-host/') ? a.id :
+  JSON.stringify([a.provider,a.account,a.sessionId||a.id,a.kind==='sub'?a.id:'']);
+const locals=recruits.map(([name],i)=>localProfile(name,i));
+const key='office.city.workspace';
+function workspace(){
+  let id=localStorage.getItem(key);
+  if(!id){id=crypto.randomUUID();localStorage.setItem(key,id);}
+  return id;
+}
+const names:Record<string,string>={
+  tech:'star/fix-failing-ci',school:'star/flashcards',hospital:'omc/reviews',bank:'star/cost-audit',
+  market:'omc/sales_management',studio:'star/short-form-script',cinema:'omc/product-review',
+  island:'omc/strategy',hall:'omc/operations',prison:'omc/task_analysis',station:'omc/task_routing',
+  restaurant:'omc/client_relations',court:'omc/contract_review',hotel:'omc/people_management'
+};
+
+export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectElement,
+  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],navigate:(id:string)=>void) {
+  const portraits=new Map(locals.map(a=>[a.id,a]));
+  const destinations=Array.from(menu.options).filter(o=>o.value && !['classic','harbor','tower'].includes(o.value));
+  const places=new Map(destinations.map(o=>[o.value,o.text]));
+  let team:Team={jobs:[],members:[],version:0};
+  let place='',person='',tab='buildings',group=false,prior='',busy=false,loading=false;
+  const assigned=new Map<string,Member>();
+  const root=ctx.root;
+  const aside=h('aside',{class:'ui-panel city-team',attrs:{'aria-label':tr('Caixa de entrada')}});
+  const body=h('div',{class:'crew-body'});
+  const notice=h('small',{role:'status'});
+  const launch=btn(tr('Caixa de entrada'),()=>toggle(true));
+  launch.className='crew-launch';
+  const left=h('div',{class:'crew-left',hidden:true});
+  const sidebar=root.querySelector('.ui-sidebar');
+  sidebar?.append(left);
+  const composer=new MessageComposer(ctx,'town');
+  const native=h('div',{class:'crew-native'});
+  const thread=h('div',{class:'crew-thread'});
+  const tabs=h('div',{class:'crew-tabs'});
+  const drafts=new Map<string,string>();
+  const workspaceId=workspace();
+  const scene=()=>[...visitors(),...cast()].filter((a,i,all)=>all.findIndex(b=>b.id===a.id)===i);
+  const current=()=>ctx.store.snapshot?.agents.filter(a=>!ctx.dismissed.has(a.id))??[];
+  const member=(a:AgentInfo):Member=>{
+    const id=actorKey(a);
+    const saved=assigned.get(id);
+    if(saved)return {...saved,name:a.name};
+    const home=a.id.startsWith('venue-host/')?a.id.split('/')[1]:recruits.find(([name])=>name===a.name)?.[1]??'';
+    const slot=a.id.startsWith('venue-host/')?Number(a.id.split('/')[2]):0;
+    const specialty=(slot===1?'omc/operations':slot===2?'omc/reviews':names[home])??skills[Math.abs(a.seed)%skills.length]??'omc/task_analysis';
+    return {id,name:a.name,role:a.role||title(specialty),skills:[specialty]};
+  };
+  function syncTeam(){
+    const hires=team.members.filter(m=>m.office);
+    city.dispatchEvent(new CustomEvent('team-placements',{detail:current().filter(a=>assigned.get(actorKey(a))?.office).map(a=>a.id)}));
+    city.dispatchEvent(new CustomEvent('team-changed',{detail:hires.filter(m=>m.id.startsWith('resident/')).map(m=>m.name)}));
+    city.dispatchEvent(new CustomEvent('team-hosts',{detail:hires.map(m=>m.id)}));
+  }
+  function directory(){
+    const rows=new Map<string,Member>();
+    for(const a of [...locals,...current(),...(place?scene():[])]){portraits.set(actorKey(a),a);rows.set(actorKey(a),member(a));}
+    for(const m of team.members) if(!rows.has(m.id))rows.set(m.id,m);
+    return rows;
+  }
+  const picked=()=>directory().get(person);
+  const channel=()=>group?'room/'+(place||'city'):'dm/'+person;
+  function toggle(open:boolean){
+    root.classList.toggle('city-team-open',open);
+    aside.hidden=!open;launch.hidden=open;
+    if(open) render();
+  }
+  function select(id:string,shared=false){
+    person=id;group=shared;tab='inbox';prior='';
+    toggle(true);
+    if(ctx.isNarrow())ctx.togglePanel('sidebar',false);
+  }
+  function row(m:Member,click:()=>void){
+    const button=btn('',click);
+    button.className='crew-person';
+    const a=portraits.get(m.id);
+    if(a)button.append(createAvatar(a,'sm'));
+    button.append(h('span',{},label(m.name),h('small',{text:m.role})));
+    const online=a && current().some(v=>actorKey(v)===m.id);
+    button.append(h('small',{text:online?(a.provider??'Office'):m.office?places.get(m.office):tr('Visitante')}));
+    return button;
+  }
+  let signature='';
+  function refreshLeft(){
+    if(!place || left.hidden)return;
+    const actors=scene();
+    const s=JSON.stringify([place,team.version,actors.map(a=>[actorKey(a),a.name,a.status])]);
+    if(signature===s)return;
+    signature=s;
+    const head=h('div',{class:'crew-title'},label(places.get(place)??place),btn('×',()=>ctx.togglePanel('sidebar',false)));
+    left.replaceChildren(head);
+    for(const a of actors){
+      portraits.set(actorKey(a),a);
+      left.append(row(member(a),()=>select(actorKey(a))));
+    }
+    if(!actors.length)left.append(h('p',{text:tr('Sem visitantes')}));
+  }
+  async function request(action?:TeamAction){
+    if(busy || (!action && loading))return;
+    if(action)busy=true;
+    loading=true;
+    try{
+      const response=await fetch('/api/city-team',{method:action?'POST':'GET',headers:{
+        'Content-Type':'application/json','X-City-Workspace':workspaceId},
+        body:action?JSON.stringify({version:team.version,action}):undefined});
+      if(response.status===409){
+        const fresh=await fetch('/api/city-team',{headers:{'X-City-Workspace':workspaceId}});
+        if(fresh.ok){
+          team=await fresh.json();
+          assigned.clear();
+          for(const m of team.members)assigned.set(m.id,m);
+          syncTeam();
+          render();
+        }
+        notice.textContent=tr('Confira os campos');
+        return;
+      }
+      if(!response.ok)throw Error();
+      const next:Team=await response.json();
+      notice.textContent='';
+      if(team.version>=next.version)return;
+      team=next;
+      assigned.clear();
+      for(const m of team.members)assigned.set(m.id,m);
+      syncTeam();
+      refreshLeft();
+      if(action?.kind==='run') {drafts.delete(action.channel);prior='';}
+      if(action && !aside.hidden)render();
+      else if(tab==='inbox' && person)showThread();
+      else if(!aside.hidden)render();
+    }catch{notice.textContent=tr('Indisponível agora');}
+    finally{loading=false;busy=false;}
+  }
+  function listPeople(){
+    const search=h('input',{attrs:{placeholder:tr('Pesquisar pessoas e habilidades')}});
+    const rows=h('div');
+    const filter=()=>{
+      const q=search.value.toLowerCase();
+      const all=[...directory().values()].filter(m=>[m.name,m.role,...m.skills.map(title)].join(' ').toLowerCase().includes(q));
+      rows.replaceChildren(...all.map(m=>row(m,()=>select(m.id))));
+    };
+    search.oninput=filter;filter();
+    body.append(search,rows);
+  }
+  function buildings(){
+    const find=h('input',{attrs:{placeholder:tr('Destinos')}});
+    const list=h('div',{class:'crew-buildings'});
+    const filter=()=>{
+      list.replaceChildren();
+      for(const [id,name] of places){
+        if(!name.toLowerCase().includes(find.value.toLowerCase()))continue;
+        const office=team.members.filter(m=>m.office===id);
+        const b=btn(name,()=>{if(ctx.isNarrow())toggle(false);navigate(id);});
+        b.dataset.building=id;
+        b.setAttribute('aria-current',String(place===id));
+        b.append(h('small',{text:office.map(m=>m.name).join(', ')||'›'}));
+        list.append(b);
+      }
+    };
+    find.oninput=filter;filter();
+    body.append(find,list);
+  }
+  function settings(m:Member){
+    const role=h('input',{attrs:{maxlength:240,'aria-label':tr('Função')}});role.value=m.role;
+    const office=h('select',{attrs:{'aria-label':tr('Escritório')}});
+    office.add(new Option(tr('Visitante'),''));
+    for(const [id,name] of places)office.add(new Option(name,id));
+    office.value=m.office??'';
+    const choices=h('select',{attrs:{multiple:true,size:7,'aria-label':tr('Habilidades')}});
+    for(const k of skills)choices.add(new Option(title(k)+' · '+(k.startsWith('omc/')?'OneManCompany':'StarNet'),k,false,m.skills.includes(k)));
+    const save=btn(tr('Salvar'),()=>{
+      const chosen=Array.from(choices.selectedOptions,o=>o.value);
+      if(!role.value.trim()||!chosen.length||chosen.length>4){notice.textContent=tr('Escolha de 1 a 4 habilidades.');return;}
+      void request({kind:'save',members:[{...m,role:role.value.trim(),skills:chosen,office:office.value||undefined}]});
+    });
+    office.onchange=()=>{save.textContent=office.value?tr('Contratar e alocar'):tr('Salvar');};
+    const details=h('details',{},h('summary',{text:tr('Função e contratação')}),label(tr('Função')),role,
+      label(tr('Escritório')),office,label(tr('Habilidades')+' · '+skills.length),choices,save);
+    return details;
+  }
+  function jobCard(job:TeamJob){
+    const states={working:tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
+    const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]}),h('p',{text:job.brief}));
+    for(const output of job.outputs){
+      el.append(label(job.members.find(m=>m.id===output.member)?.name??''),h('p',{text:output.answer}),
+        h('small',{text:output.model+' · '+output.receipt}));
+    }
+    if(job.review)el.append(h('p',{text:job.review}));
+    if(job.state==='ready'){
+      const review=h('input',{attrs:{placeholder:tr('Evidência da revisão'),maxlength:2000}});
+      const decide=(accepted:boolean)=>{
+        if(!review.value.trim())return review.focus();
+        void request({kind:'review',id:job.id,review:review.value,accepted});
+      };
+      el.append(review,btn(tr('Aprovar etapa'),()=>decide(true)),btn(tr('Pedir nova tentativa'),()=>decide(false)));
+    }
+    if(job.state==='returned'||job.state==='accepted')el.append(btn(tr('Preparar próxima etapa'),()=>{
+      person=job.members[0].id;prior=job.id;
+      drafts.set(channel(),job.review??'');render();
+    }));
+    return el;
+  }
+  function showThread(){
+    thread.replaceChildren(...team.jobs.filter(j=>j.channel===channel()).map(jobCard));
+  }
+  function inbox(){
+    const people=directory();
+    if(!people.has(person))person=people.keys().next().value??'';
+    const m=people.get(person);
+    if(!m)return;
+    const choose=h('select',{attrs:{'aria-label':tr('Agente')}});
+    for(const item of people.values())choose.add(new Option(item.name+' · '+item.role,item.id));
+    choose.value=person;choose.onchange=()=>select(choose.value,group);
+    const room=places.get(place)??tr('Cidade Qubit');
+    const controls=h('div',{class:'crew-tabs'},btn(tr('Conversa privada'),()=>select(person)),btn('# '+room,()=>select(person,true)));
+    controls.children[group?1:0].setAttribute('aria-pressed','true');
+    body.append(controls,choose,settings(m));
+    if(!group){
+      const worker=current().find(a=>actorKey(a)===person);
+      if(worker){
+        const actions=h('div',{class:'crew-tabs'},btn(tr('Abrir agente'),()=>ctx.select({type:'agent',id:worker.id},{focus:true})));
+        if(ctx.terminals?.available)actions.append(btn(tr('Terminal'),()=>ctx.terminals?.open(worker.id)));
+        body.append(actions);
+        const box=h('details',{},h('summary',{text:tr('Enviar à sessão')+' · '+worker.account}),composer.el);
+        box.open=true;
+        const prepare=btn(tr('Preparar mensagem'),async()=>{
+          try{
+            const r=await fetch('/api/city-team',{method:'POST',headers:{'X-City-Workspace':workspaceId,'Content-Type':'application/json'},
+              body:JSON.stringify({action:{kind:'preview',profile:m}})});
+            if(!r.ok||!box.isConnected||actorKey(worker)!==person)return;
+            const source=await r.json();
+            const prompt=message.value.trim()+'\n\n'+source.text;
+            if(!composer.prepareDraft(worker.id,prompt))
+              notice.textContent=tr('Verifique o rascunho existente ou reduza o texto.');
+          }catch{notice.textContent=tr('Indisponível agora');}
+        });
+        box.append(prepare);
+        native.replaceChildren(box);
+        composer.render(worker);
+        body.append(native);
+      }
+    }
+    const add=h('select',{attrs:{multiple:true,size:4,'aria-label':tr('Participantes')}});
+    if(group) {
+      for(const p of people.values())if(p.id!==person)add.add(new Option(p.name+' · '+p.role,p.id));
+      body.append(h('details',{},h('summary',{text:tr('Convidar até 3 pessoas')}),add));
+    }
+    const target=channel();
+    const message=h('textarea',{attrs:{rows:3,maxlength:6000,placeholder:tr('Mensagem')}});
+    message.value=drafts.get(target)??'';
+    message.oninput=()=>{drafts.set(target,message.value);};
+    const send=()=>{
+      if(!message.value.trim()||busy)return;
+      const members=[m,...Array.from(add.selectedOptions,o=>people.get(o.value)!)];
+      if(members.length>4){notice.textContent=tr('Convidar até 3 pessoas');return;}
+      void request({kind:'run',members,brief:message.value.trim(),channel:target,parent:prior||undefined,approved:true});
+    };
+    message.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}};
+    body.append(label(tr('Strata local · somente texto · US$ 0')),message,
+      voiceDraft(city,()=>workspaceId+target,h('textarea',{attrs:{rows:2}}),v=>{
+        message.value+=(message.value?' ':'')+v;drafts.set(target,message.value);message.focus();
+      }),btn(tr('Enviar')+' · Strata',send),thread);
+    showThread();
+  }
+  function render(){
+    body.replaceChildren();
+    tabs.replaceChildren();
+    for(const [id,name] of [['buildings',tr('Edifícios')],['people',tr('Pessoas')],['inbox',tr('Caixa de entrada')],['tasks',tr('Tarefas')]]){
+      const b=btn(name,()=>{tab=id;render();});
+      b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
+    }
+    if(tab==='buildings')buildings();
+    if(tab==='people')listPeople();
+    if(tab==='inbox')inbox();
+    if(tab==='tasks' && !team.jobs.length)body.append(label(tr('Nenhum resultado')));
+    if(tab==='tasks')for(const job of team.jobs){
+      const id=job.channel.slice(5);
+      body.append(btn((job.channel.startsWith('dm/')?'':('# '+(places.get(id)??tr('Cidade Qubit'))+' · '))+job.members.map(m=>m.name).join(', '),()=>{
+        if(job.channel.startsWith('room/') && id!==(place||'city')) {navigate(id); }
+        select(job.members[0].id,job.channel.startsWith('room/'));
+      }),jobCard(job));
+    }
+  }
+  const badge=h('span');badge.innerHTML=ICONS.city;
+  aside.append(h('div',{class:'crew-title'},badge,label(tr('Cidade Qubit')),btn('×',()=>toggle(false))),tabs,notice,body);
+  root.append(aside,launch);
+  function openMember(e:Event){select((e as CustomEvent<string>).detail);}
+  city.addEventListener('team-member',openMember);
+  city.addEventListener('team-inbox',()=>{group=true;tab='inbox';toggle(true);});
+  const timer=setInterval(()=>{
+    if(!city.open)return;
+    refreshLeft();
+    if(team.jobs.some(j=>j.state==='working')) void request();
+    if(composer.el.isConnected)composer.render(current().find(a=>actorKey(a)===person));
+  },1300);
+  const focus=()=>{if(city.open)void request();};
+  window.addEventListener('focus',focus);
+  void request();
+  toggle(!ctx.isNarrow() && window.innerWidth>=1160);
+  return {
+    select, assigned,
+    placement(a:AgentInfo){return assigned.get(actorKey(a))?.office;},
+    agents(id:string){return current().filter(a=>assigned.get(actorKey(a))?.office===id);},
+    people(){tab='people';toggle(true);},
+    profile(m:Member){
+      const actor=portraits.get(m.id);
+      if(actor)return actor;
+      const [,id,index]=m.id.split('/');
+      return {...localProfile(m.name,400+Object.keys(exhibits).indexOf(id)*4+Number(index||0)),id:m.id};
+    },
+    shared(){select(scene().map(a=>actorKey(a))[0]??person,true);},
+    room(id:string,visible:boolean){
+      if(id!==place)prior='';
+      place=id;syncTeam();
+      left.hidden=!id||!visible;signature='';
+      if(visible)refreshLeft();
+      aside.hidden=!visible||!root.classList.contains('city-team-open');
+      launch.hidden=!visible||!aside.hidden;
+      if(!aside.hidden)render();
+    },
+    destroy(){
+      window.removeEventListener('focus',focus);clearInterval(timer);composer.render(undefined);aside.remove();launch.remove();left.remove();
+      root.classList.remove('city-team-open');
+    }
+  };
+}

@@ -1,6 +1,4 @@
 import { civicDirectory } from './floors';
-import { access } from '../../net/access';
-import { companyPanel } from './companies';
 import { tr } from '../../../../shared/i18n';
 import type { UiContext } from '../context';
 import { h } from '../dom';
@@ -82,12 +80,10 @@ export function missionControl(
       },
     },
   });
-  const companies = h('button', {
-    type: 'button',
-    text: tr('Empresas'),
-    attrs: { 'data-companies': true },
-    on: { click: () => companyPanel(rooms, locations, new Map(departments())) },
-  });
+  const inbox=h('button',{type:'button',text:tr('Caixa de entrada'),on:{click:()=>{
+    dialog.close();
+    ctx.root.querySelector<HTMLDialogElement>('dialog.town')?.dispatchEvent(new Event('team-inbox'));
+  }}});
   const plans = h('div', { class: 'mission-plans' });
   const directory = h('details', {class:'mission-directory'}, h('summary', {text:tr('Serviços municipais')}));
   for (const section of civicDirectory()) {
@@ -97,7 +93,7 @@ export function missionControl(
     }));
   }
   dialog.append(
-    h('header', {}, h('div', {}, source, h('strong', { text: title })), companies, close),
+    h('header', {}, h('div', {}, source, h('strong', { text: title })), inbox, close),
     h('div', { class: 'mission-filter' }, team, simulation, filter, go),
     directory,
     summary,
@@ -111,7 +107,6 @@ export function missionControl(
     const online = connected(ctx);
     simulation.hidden = ctx.store.mock || !ctx.store.snapshot?.meta.demo;
     if (simulation.hidden) demo = ctx.store.mock;
-    companies.hidden = demo || !online || access().remote || !access().local;
     simulation.setAttribute('aria-pressed', String(demo));
     source.textContent = !online
       ? tr('Sessões indisponíveis')

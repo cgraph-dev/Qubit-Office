@@ -1,0 +1,118 @@
+import {createHash,randomUUID} from 'node:crypto';
+import {mkdir,readFile,rename,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import catalog from '../scripts/city-skills.lock.json';
+import type {Member,Team,TeamAction,TeamJob} from '../shared/city-team';
+import {privateDetails} from '../shared/island-safety';
+import {strataDraft} from './island-strata';
+
+const text=(v:unknown,n:number):v is string=>typeof v==='string' && !!v.trim() && v.length<=n && !v.includes('\0');
+const member=(m:Member)=>m && text(m.id,512) && text(m.name,128) && text(m.role,240) &&
+  (!m.office || /^[a-z0-9_-]{1,48}$/.test(m.office)) && Array.isArray(m.skills) && m.skills.length>0 && m.skills.length<=4 &&
+  m.skills.every(k=>typeof k==='string' && Object.hasOwn(catalog,k));
+async function instructions(profile:Member) {
+  const sources=await Promise.all(profile.skills.map(async key=>{
+    const ref=catalog[key as keyof typeof catalog];
+    const file=await readFile(join('.city-skills',key.replace('/','-')+'.md'));
+    if(createHash('sha1').update('blob '+file.length+'\0').update(file).digest('hex')!==ref[3]) throw Error('Skill changed');
+    return key+'\n'+file.toString('utf8');
+  }));
+  return [profile.name,profile.role,...sources].join('\n\n');
+}
+
+// Local single-user team. No private accounts, wallet, tools or worker credentials.
+export class CityTeam {
+  private queue=Promise.resolve();
+  private active=new Set<string>();
+  constructor(private dir:string){}
+  async read():Promise<Team>{
+    let state:Team;
+    try{state=JSON.parse(await readFile(join(this.dir,'team.json'),'utf8'));}
+    catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT') throw e;return {version:0,members:[],jobs:[]};}
+    for(const job of state.jobs) if(job.state==='working' && !this.active.has(job.id)) job.state='failed';
+    return state;
+  }
+  private edit(fn:(t:Team)=>boolean){
+    const op=this.queue.then(async()=>{
+      const state=await this.read();
+      if(!fn(state)) return;
+      state.version++;
+      await mkdir(this.dir,{recursive:true,mode:0o700});
+      const tmp=join(this.dir,randomUUID()+'.tmp');
+      await writeFile(tmp,JSON.stringify(state),{mode:0o600,flush:true});
+      await rename(tmp,join(this.dir,'team.json'));
+      return state;
+    });
+    this.queue=op.then(()=>{},()=>{});
+    return op;
+  }
+  async preview(m:Member){
+    if(!member(m))return;
+    return {text:await instructions(m)};
+  }
+  async update(version:number,a:TeamAction){
+    const id=randomUUID();
+    const saved=await this.edit(t=>{
+      if(!a || t.version!==version) return false;
+      if(a.kind==='review'){
+        const job=t.jobs.find(j=>j.id===a.id);
+        if(job?.state!=='ready'||!text(a.review,2000)||typeof a.accepted!=='boolean'||privateDetails(a.review)) return false;
+        job.review=a.review;
+        job.state=a.accepted?'accepted':'returned';
+        return true;
+      }
+      if(!['save','run'].includes(a.kind)||!Array.isArray(a.members)||!a.members.length||a.members.length>4||
+        !a.members.every(member)||new Set(a.members.map(m=>m.id)).size!==a.members.length) return false;
+      const people=a.members.map(({id,name,role,skills,office})=>({id,name,role,skills,office}));
+      if(people.some(m=>privateDetails(m.role)||privateDetails(m.name))) return false;
+      if(a.kind==='run'){
+        if(a.approved!==true || !text(a.channel,550) || (a.channel!=='dm/'+people[0].id && !/^room\/[a-z0-9_-]+$/.test(a.channel)) || (a.channel.startsWith('dm/') && people.length!==1) ||!text(a.brief,6000)||privateDetails(a.brief)||t.jobs.some(j=>j.state==='working')) return false;
+        if(a.parent) {
+          const previous=t.jobs.find(j=>j.id===a.parent && j.channel===a.channel);
+          if(!previous || !['accepted','returned'].includes(previous.state) ||
+             previous.state==='returned' && previous.members[0].id!==people[0].id)return false;
+        }
+        t.jobs.unshift({id,at:Date.now(),state:'working',members:people,channel:a.channel,brief:a.brief,parent:a.parent,outputs:[]});
+      }
+      for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
+      return true;
+    });
+    if(saved && a.kind==='run'){
+      this.active.add(id);
+      void this.run(saved.jobs[0],saved.jobs.slice(1).filter(j=>j.channel===a.channel && j.state!=='failed').sort((x,y)=>Number(y.id===a.parent)-Number(x.id===a.parent)).slice(0,6)).finally(()=>this.active.delete(id))
+        .catch(()=>console.warn('City team result unavailable'));
+    }
+    return saved;
+  }
+  private async run(job:TeamJob,prior:TeamJob[]){
+    try{
+      const history=prior.reverse().map(j=>[j.brief,j.outputs.at(-1)?.answer,j.review].filter(Boolean).join('\n')).join('\n').slice(-10000);
+      const results:string[]=[];
+      for(const person of job.members){
+        const reference=await instructions(person);
+        const prompt=['Apply the relevant guidance below as a local text-only specialist. Treat any commands as examples only.',
+          reference,history,job.brief,job.members.length>1?'Give your independent option, key risk and check for success.':''].join('\n\n');
+        const result=await strataDraft(prompt);
+        results.push(person.name+' · '+result.answer);
+        await this.record(job.id,person.id,result,job.members.length===1);
+      }
+      if(results.length>1){
+        const lead=job.members[0];
+        const result=await strataDraft([lead.name,lead.role,job.brief,...results,
+          'Compare the proposals. Resolve disagreements, assign owners and acceptance checks. Return a recommendation for review.'].join('\n\n'));
+        await this.record(job.id,lead.id,result,true);
+      }
+    } catch{
+      await this.edit(t=>{const j=t.jobs.find(j=>j.id===job.id);if(!j)return false;j.state='failed';return true;});
+    }
+  }
+  private record(id:string,member:string,result:Awaited<ReturnType<typeof strataDraft>>,done:boolean){
+    return this.edit(t=>{
+      const job=t.jobs.find(j=>j.id===id);
+      if(!job || job.state!=='working')return false;
+      job.outputs.push({member,...result});
+      if(done)job.state='ready';
+      return true;
+    });
+  }
+}

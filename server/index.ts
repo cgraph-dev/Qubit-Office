@@ -36,7 +36,7 @@ import { createPushService } from './push/service';
 import { PermissionRegistry } from './permissions/registry';
 import { codexAccountOf } from './codex/http';
 import { HOOK_KEY_FILE, loadHookKey } from './codex/key';
-import { codexQueueUnsupported, createCodexQueueRunner, findCodexBin, supportsCodexQueue } from './messages/codex';
+import { codexQueueUnsupported, createCodexQueueRunner, findCodexBin, queueBinary } from './messages/codex';
 import { createMessageRoutes } from './messages/http';
 import { MessageRegistry } from './messages/registry';
 import { CodexAppServerService } from './sources/codex/appserver/service';
@@ -355,8 +355,8 @@ permissions?.setParallelSink(codexAppServer);
 // seguem a mesma trava (e QUBIT_OFFICE_MENSAGENS=0 desliga só elas). Ao Codex vão por `codex queue` (messages/codex.ts):
 // fora do Docker o próprio servidor roda o comando (QUBIT_OFFICE_CODEX_BIN ou `codex` do PATH); no Docker, o auxiliar do
 // host (npm run codex:bridge).
-const codexBin = config.messages && codex && !config.inDocker ? findCodexBin(process.env) : undefined;
-const codexQueue = codexBin && supportsCodexQueue(codexBin, { ...process.env, CODEX_HOME: codexDirs[0] })
+const codexBin = config.messages && codex && !config.inDocker ? queueBinary({...process.env,CODEX_HOME:codexDirs[0]}) : undefined;
+const codexQueue = codexBin
   ? createCodexQueueRunner(codexBin)
   : undefined;
 // Terminal interativo e Novo agente: os dois rodam o Claude Code neste computador, então pedem a mesma liberação,

@@ -1,0 +1,52 @@
+import {chromium} from 'playwright-core';
+import assert from 'node:assert/strict';
+const url=process.env.CITY_URL||'http://127.0.0.1:4748';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+const context=await browser.newContext({locale:'en-US',viewport:{width:1540,height:910}});
+const p=await context.newPage();
+p.setDefaultTimeout(13000);
+const errors=[];
+p.on('pageerror',e=>errors.push(e.message));
+const right=p.locator('.city-team');
+const tab=name=>right.getByRole('button',{name,exact:true});
+try {
+  await p.goto(url+'/?city=1&lang=en');
+  await right.locator('[data-building=prison]').click();
+  const left=p.locator('.crew-left');
+  await left.locator('.crew-person').first().click();
+  const settings=right.getByText('Role and hiring',{exact:true});
+  await settings.click();
+  const skills=right.getByLabel('Skills',{exact:true});
+  assert.equal(await skills.locator('option').count(),122);
+  await skills.selectOption(['omc/task_analysis','star/work-splitting']);
+  await right.getByLabel('Role',{exact:true}).fill('Delivery analyst');
+  await right.getByLabel('Office',{exact:true}).selectOption('studio');
+  await tab('Hire and assign').click();
+  await settings.locator('..').evaluate(el=>el.open);
+  await p.waitForFunction(()=>document.querySelector('.city-team select')?.selectedOptions[0]?.textContent.includes('Delivery analyst'));
+  await tab('Buildings').click();
+  await right.locator('[data-building=studio]').click();
+  await left.getByText('Delivery analyst',{exact:true}).click();
+  if(process.env.CITY_LIVE_STRATA){
+    await right.locator('textarea[placeholder=Message]').fill('Give two short steps to check a fictional delivery ticket HQ-718. Include HQ-718.');
+    await tab('Send · Strata').click();
+    await right.locator('article').first().waitFor();
+    await p.reload();
+    await tab('Tasks').click();
+    await right.locator('article small').filter({hasText:'chatcmpl-'}).first().waitFor({timeout:135000});
+    await right.getByPlaceholder('Review evidence').fill('Ticket ID present');
+    await tab('Approve step').click();
+    await right.getByText(/Accepted by owner/).waitFor();
+  }
+  await p.locator('.ui-btn-town').click();
+  await p.locator('.town.overview').waitFor();
+  assert.ok(await left.isHidden());
+  await tab('People').click();
+  await right.locator('input').first().fill('Delivery analyst');
+  await right.getByText('Delivery analyst',{exact:true}).first().click();
+  assert.ok(await right.getByText('Direct message',{exact:true}).isVisible());
+  await right.getByRole('button',{name:/^# /}).click();
+  assert.equal(await right.locator('.crew-thread article').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('Room roster, role, office transfer, skills, inbox and thread isolation passed.');
+}finally{await browser.close();}

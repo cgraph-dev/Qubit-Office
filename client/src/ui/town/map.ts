@@ -18,7 +18,6 @@ import { setback } from '../../art/town/forecourt';
 import { aquatics } from './aquatics';
 import { indoorSeconds, localProfile, stopPhase, localVisits, streetShift } from './localVisits';
 import { residents, residentLook } from '../../../../shared/residents';
-import { recruit } from './recruit';
 import { seasonalThemeFor } from '../../world/api';
 import { councilBoard } from './council';
 import { canVisit } from './presence';
@@ -857,7 +856,7 @@ export function cityMap(
     pin.title = tr('Visitante') + ' · ' + name;
     pin.setAttribute('aria-label', pin.title);
     hidePin(pin, true);
-    pin.onclick = () => recruit(ctx, parent, name);
+    pin.onclick=()=>parent.dispatchEvent(new CustomEvent('team-member',{detail:'resident/'+name}));
     map.append(pin);
     return pin;
   }
@@ -942,8 +941,18 @@ export function cityMap(
   }
   const localById = new Map(locals.map(l => [l.profile.id, l]));
   const localByWalker = new Map(locals.map(l => [l.person, l]));
+  let placed=new Set<string>();
+  const onPlacement=(event:Event)=>{placed=new Set((event as CustomEvent<string[]>).detail);};
+  parent.addEventListener('team-placements',onPlacement);
+  let localStaff:string[]=[];
+  const onStaff=(event:Event)=>{
+    localStaff=(event as CustomEvent<string[]>).detail;
+    syncResidents();
+  };
+  parent.addEventListener('team-changed',onStaff);
   function syncResidents() {
     const hired = new Set(ctx.store.snapshot?.agents.map(a => a.cityResident));
+    for(const name of localStaff)hired.add(name);
     regular.sync(hired, ctx.store.replaying);
     for (const { person } of regular.cast) if (hired.has(person.name) || ctx.store.replaying) hidePin(hostPins.get(person.id)!, true);
     for (const l of locals) {
@@ -1592,7 +1601,7 @@ export function cityMap(
     const before = crowd.size;
     for (const [id, token] of identities) {
       const agent = ctx.agent(id);
-      if (!suspended && agent && canVisit(agent, ctx.dismissed) && session(agent) === token) continue;
+      if (!suspended && agent && !placed.has(id) && canVisit(agent, ctx.dismissed) && session(agent) === token) continue;
       if (!suspended) ctx.world.revokeTownVisitor?.(id);
       release(id);
     }
@@ -1730,7 +1739,7 @@ export function cityMap(
       !connected(ctx)
         ? []
         : (ctx.store.snapshot?.agents.filter(
-            (a) => canVisit(a, ctx.dismissed),
+            (a) => !placed.has(a.id) && canVisit(a, ctx.dismissed),
           ) ?? []);
     // A completed coffee break hands the same identity back to Office.
     // Keep idle agents at their desks for a while instead of immediately
@@ -2892,6 +2901,8 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
+      parent.removeEventListener('team-placements',onPlacement);
+      parent.removeEventListener('team-changed',onStaff);
       life.flush();
       disposeForest?.();
       disposeEffects();

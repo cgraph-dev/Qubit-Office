@@ -125,14 +125,8 @@ const { setTimeout: pause } = require('node:timers/promises');
       } else {
         await room.locator('[data-island-object="board"]').click();
       }
-      await p.locator('dialog.company-access').getByText('Open shared area').click();
-      const island = p.locator('dialog.island-hq');
-      await island.getByText('Getting started').waitFor();
-      await island.locator('details[open], .island-tabs button[aria-pressed=true]').first().waitFor();
-      if (await island.locator('.island-tabs').count())
-        await island.getByLabel('Shared instructions for departments').waitFor();
-      await p.keyboard.press('Escape');
-      await island.waitFor({ state: 'detached' });
+      await p.locator('.city-team:visible').waitFor();
+      assert.equal(await p.locator('dialog.company-access,dialog.island-hq').count(),0);
       await ledger.waitFor();
       await p.locator('[data-city-back]').click();
       await p.locator('.town.overview').waitFor();
@@ -152,10 +146,22 @@ const { setTimeout: pause } = require('node:timers/promises');
     await p.locator('button[data-place=hall]').press('Enter');
     await p.locator('[data-venue-guide]').click();
     await p.locator('[data-mission]').click();
+    assert.equal(await p.locator('[data-companies]').count(),0);
+    await p.keyboard.press('Escape');
+    // Exercise retained records separately. The production city has no login entry.
+    const {outputFiles}=await require('esbuild').build({bundle:true,write:false,outdir:'out',stdin:{
+      resolveDir:process.cwd(),contents:`
+        import {companyPanel} from './client/src/ui/town/companies';
+        import {departments} from './client/src/ui/town/mission';
+        import {restore} from './client/src/ui/town/desks';
+        window.openSavedRecords=()=>companyPanel(restore(localStorage.getItem('qubit-office:workrooms:v1')),
+          new Map([...document.querySelectorAll('button[data-place]')].map(b=>[b.dataset.place,b.textContent])),new Map(departments()));
+      `}});
+    for(const f of outputFiles)if(f.path.endsWith('.css'))await p.addStyleTag({content:f.text});else await p.addScriptTag({content:f.text});
     return enter(account, register);
   }
   async function enter(account, register) {
-    await p.locator('[data-companies]').click();
+    await p.evaluate(()=>window.openSavedRecords());
     const area = p.locator('dialog.company-access');
     await area.waitFor();
     assert.ok(await area.evaluate((d) => d.scrollWidth <= d.clientWidth));

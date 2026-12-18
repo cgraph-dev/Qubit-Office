@@ -1,10 +1,9 @@
-import { islandHQ } from './island-hq';
+import { cityTeam } from './city-team';
 import { activityPlan, activityTiles, type Footprint } from './walkways';
 import { roomWalker } from './walker';
 import { services } from './serviceDesks';
 import { connected } from './signals';
 import { aquatics } from './aquatics';
-import { recruit } from './recruit';
 import { visitorHits } from './visitorHits';
 import type { AgentInfo } from '../../../../shared/types';
 import { session as visitorSession } from './desks';
@@ -52,7 +51,7 @@ export function openTown(ctx: UiContext) {
   if (existing) {
     const returnMap = existing.querySelector<HTMLButtonElement>('[data-harbor]');
     if (returnMap) returnMap.click();
-    else if (!existing.classList.contains('overview')) existing.querySelector<HTMLButtonElement>('[data-city-back]')?.click();
+    else if (!existing.classList.contains('overview')) existing.dispatchEvent(new Event('city-map'));
     return;
   }
   if (ctx.root.querySelector('dialog.town')) return;
@@ -114,10 +113,10 @@ function openHarbor(ctx: UiContext) {
     if (open.getAttribute('aria-label') !== label) open.setAttribute('aria-label', label);
   }
   function inspectSession(token: string) {
-    const guest = present().find(a => visitorSession(a) === token) ??
+    const guest = [...present(),...work.cast()].find(a => visitorSession(a) === token) ??
       (!local.hidden && ['pool','beach'].includes(venue) ? resort().guests.get(venue)?.find(a => visitorSession(a) === token) : undefined);
     if (!dialog.open || !guest || (local.hidden && work.selectedVisitor() !== guest.id)) return;
-    if (guest.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
+    if (guest.id.startsWith('resident/')||guest.id.startsWith('venue-host/')) return team?.select(guest.id);
     inspectAgent(guest.id);
   }
   bindAgentButton(open, () => displayedSession, inspectSession);
@@ -145,10 +144,14 @@ function openHarbor(ctx: UiContext) {
   let lastChime = '';
   let agentId: string | undefined,
     timer = 0;
+  let team:ReturnType<typeof cityTeam>|undefined;
   function present() {
-    if (!connected(ctx)) return [];
-    const staff = visitors(ctx.store.snapshot?.agents ?? [], occupants(venue), ctx.dismissed);
-    return staff.length ? staff : localGuests(venue);
+    const staff=connected(ctx)?visitors(ctx.store.snapshot?.agents??[],occupants(venue),ctx.dismissed):[];
+    const people=staff.length?staff:localGuests(venue);
+    if(!team)return people;
+    const hired=[...team.assigned.values()].filter(m=>m.office===venue && (m.id.startsWith('resident/')||m.id.startsWith('venue-host/')));
+    const saved=hired.map(m=>({...team!.profile(m),role:m.role,roomId:'venue/'+venue}));
+    return [...team.agents(venue),...saved,...people.filter(a=>!team?.placement(a))];
   }
   const catalog = repertoire();
   let venue = '',
@@ -445,12 +448,14 @@ function openHarbor(ctx: UiContext) {
     if (id !== work.selectedVisitor() || !guest) return;
     agentId = id;
     showAgent(guest);
-    if (!id.startsWith('resident/')) inspectAgent(id);
+    if(id.startsWith('resident/')||id.startsWith('venue-host/')) team?.select(id);
+    else inspectAgent(id);
   });
   function openOffice() {
     mode('native');
     breadcrumb(venueTitle);
     work.native(venue, venueTitle, agentId, visitorIdentity());
+    team?.room(venue,true);
     agentId=work.selectedVisitor() ?? agentId;
     playVenue();
     name.textContent = venueTitle;
@@ -547,6 +552,11 @@ function openHarbor(ctx: UiContext) {
     destinations.value = '';
     site?.click();
   };
+  team=cityTeam(ctx,dialog,destinations,present,work.cast,id=>{
+    if(id==='city')return overview();
+    const target=Array.from(destinations.options).find(o=>o.value===id);
+    if(target)visit(id,target.text);
+  });
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(
@@ -569,14 +579,14 @@ function openHarbor(ctx: UiContext) {
   const roster = roomRoster(dialog, header, work.present, work.assigned, id => {
     roster.back();
     const guest = present().find(a => a.id === id);
-    if (guest?.id.startsWith('resident/')) return recruit(ctx, dialog, guest.name);
+    if (guest?.id.startsWith('resident/')||guest?.id.startsWith('venue-host/')) return team?.select(guest.id);
     inspectAgent(id);
   });
-  function openHQ(section: 'assistant' | 'departments' | 'meeting') {
-    islandHQ(ctx, dialog, work.rooms, new Map(buttons.map(b => [b.dataset.place!, b.textContent!])),
-      section, (token, leads) => { if (venue === 'island') work.preferAssistant(token, leads); });
+  function openHQ(section:'assistant'|'departments'|'meeting'){
+    if(section==='departments')team?.people();
+    else team?.shared();
   }
-  const island = button(header, tr('Sede da ilha'), () => openHQ('assistant'));
+  const island = button(header,tr('Caixa de entrada'),()=>team?.shared());
   const rosterToggle = header.querySelector<HTMLButtonElement>('[data-roster]')!;
   const guide = group(dialog);
   guide.className = 'island-guide';
@@ -636,6 +646,7 @@ function openHarbor(ctx: UiContext) {
     skyline.hide();
     destinations.hidden = street.hidden = projects.hidden = view !== 'map';
     clearTimeout(timer);
+    team?.room('',false);
     work.hide();
     dialog.classList.remove('has-performance');
     if(view==='native') guide.append(...guideItems,mission);
@@ -651,6 +662,7 @@ function openHarbor(ctx: UiContext) {
     dialog.classList.toggle('overview', view === 'map');
     dialog.classList.toggle('native-view', view === 'native');
     floor.hidden=view!=='native';
+    if(view!=='native')team?.room('',view==='map');
     map.hidden = instruction.hidden = view !== 'map';
     dialog.classList.toggle('scene', view !== 'map');
     hq.hidden = view !== 'map';
@@ -678,6 +690,7 @@ function openHarbor(ctx: UiContext) {
     ctx.world.setCovered?.(true);
     dialog.scrollTop = 0;
   }
+  dialog.addEventListener('city-map',()=>overview());
   function overview() {
     delete map.dataset.visiting;
     mode('map');
@@ -776,12 +789,14 @@ function openHarbor(ctx: UiContext) {
       return;
     }
     clearTimeout(timer);
+    team?.room('',false);
     work.hide();
     ctx.world.setCovered?.(false);
     roster.show(false);
     skyline.hide();
     function release() {
       document.removeEventListener('visibilitychange', update);
+      team?.destroy();
       returningToOffice.delete(ctx);
       osMotion.removeEventListener('change', syncMotion);
       dispose();

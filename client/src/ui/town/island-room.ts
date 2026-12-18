@@ -22,7 +22,7 @@ export function islandRoom(ctx: UiContext, canvas: HTMLCanvasElement, world: Vis
   const layer = h('div', { class: 'island-room', hidden: true });
   canvas.after(layer);
   const props = (['ledger', 'board', 'guide'] as const).map((id, i) => {
-    const title = [tr('Livro da empresa'), tr('Quadro de delegação'), tr('Guia da ilha')][i];
+    const title = [tr('Caixa de entrada'), tr('Pessoas'), tr('Guia da ilha')][i];
     const b = h('button', { type: 'button', title, attrs: { 'aria-label': title, 'data-island-object': id } });
     b.innerHTML = hudIcon(objects[id]);
     b.append(h('span', { text: title }));

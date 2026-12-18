@@ -77,7 +77,18 @@ export function venueWorld(
     });
     canvas.dataset.hosts=String(hosts.length);
     let previous = '';
+    const originalHosts=hosts;
+    const assigned=new Set<string>();
+    const onTeam=(e:Event)=>{
+      assigned.clear();
+      for(const id of (e as CustomEvent<string[]>).detail)assigned.add(id);
+      previous='';
+      refresh();
+    };
+    const dialog=canvas.closest('dialog');
+    dialog?.addEventListener('team-hosts',onTeam);
     function refresh() {
+      hosts=originalHosts.filter(a=>!assigned.has(a.id));
       island?.refresh();
       const snap = ctx.store.snapshot;
       const here = guests();
@@ -111,7 +122,7 @@ export function venueWorld(
       if (hit?.type === 'agent') {
         const guest = guests().find(a => a.id === hit.id);
         if (!guest) {
-          if(hosts.some(h=>h.id===hit.id))active?.focusAgent(hit.id,{follow:true});
+          if(hosts.some(h=>h.id===hit.id))canvas.dispatchEvent(new CustomEvent('team-member',{detail:hit.id,bubbles:true}));
           return;
         }
         selected = guest;
@@ -121,7 +132,7 @@ export function venueWorld(
     });
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
-    unsubscribe = [keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
+    unsubscribe = [()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;

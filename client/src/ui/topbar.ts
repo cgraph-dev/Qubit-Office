@@ -59,6 +59,12 @@ export class TopBar implements UiComponent {
 
   private async toggleMap(button: HTMLButtonElement) {
     if (button.hasAttribute('aria-busy')) return;
+    const city=this.ctx.root.querySelector<HTMLDialogElement>('dialog.town[open]');
+    if(city?.classList.contains('overview') && !city.querySelector('[data-harbor]'))return;
+    if(city?.classList.contains('native-view')){
+      city.dispatchEvent(new Event('city-map'));
+      return;
+    }
     if (this.ctx.root.querySelector('dialog.town')) {
       (await import('./town')).openTown(this.ctx);
       return;
