@@ -1,0 +1,26 @@
+{
+  "description": {
+    "message": "Move selected text and drafts between a web page and the local city inbox."
+  },
+  "receive": {
+    "message": "Add selection to inbox draft"
+  },
+  "insert": {
+    "message": "Insert draft in focused field"
+  },
+  "hint": {
+    "message": "Choose a conversation. Review the draft before sending."
+  },
+  "unsupported": {
+    "message": "Choose a regular web page."
+  },
+  "missing": {
+    "message": "Open the city inbox on port 4747 in another tab and select a conversation."
+  },
+  "empty": {
+    "message": "Select text or focus an editable field. Limit 6,000 characters."
+  },
+  "done": {
+    "message": "Draft updated. Nothing was sent."
+  }
+}

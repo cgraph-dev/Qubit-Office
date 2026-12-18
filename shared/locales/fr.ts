@@ -173,6 +173,8 @@ export const FR: Readonly<Record<string, string>> = {
   "Baixar resultado": "Télécharger le résultat",
   "Parar entrada de tarefas": "Arrêter la réception des tâches",
   "Executar tarefas atribuídas no Paperclip com Strata": "Exécuter les tâches Paperclip attribuées avec Strata",
+  "Arraste a mensagem para outro aplicativo": "Glisser le message vers une autre application",
+  "Abrir navegador conectado": "Ouvrir le navigateur connecté",
   "Contratar e alocar": "Recruter et affecter",
   "Prazo": "Échéance",
   "Custo máximo": "Coût maximal",

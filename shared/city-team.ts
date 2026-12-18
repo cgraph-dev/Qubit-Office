@@ -1,6 +1,6 @@
 export type Member={id:string;name:string;role:string;skills:string[];office?:string};
 export type TeamJob={
-  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean;
+  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';
   state:'working'|'ready'|'accepted'|'returned'|'failed';
   outputs:{member:string;answer:string;model:string;receipt:string;usage?:{session:string;calls:number;tokens:number;cost:number}}[];
   review?:string;reader?:string;routine?:string;source?:string;
@@ -15,7 +15,7 @@ export type TeamAction=
   | {kind:'mirror';enabled:boolean}
   | {kind:'sync';id:string}
   | {kind:'save';members:Member[]}
-  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean;approved:true}
+  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex';approved:true}
   | {kind:'review';id:string;review:string;accepted:boolean};
 
 export type CityTool='git'|'files'|'changes';

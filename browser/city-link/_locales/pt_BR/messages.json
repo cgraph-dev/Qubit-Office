@@ -1,0 +1,26 @@
+{
+  "description": {
+    "message": "Mova texto e rascunhos entre uma página e a caixa local."
+  },
+  "receive": {
+    "message": "Adicionar seleção ao rascunho"
+  },
+  "insert": {
+    "message": "Inserir no campo em foco"
+  },
+  "hint": {
+    "message": "Escolha uma conversa e revise antes de enviar."
+  },
+  "unsupported": {
+    "message": "Escolha uma página comum."
+  },
+  "missing": {
+    "message": "Abra a caixa da cidade na porta 4747 em outra aba e escolha uma conversa."
+  },
+  "empty": {
+    "message": "Selecione texto ou um campo editável. Limite de 6.000 caracteres."
+  },
+  "done": {
+    "message": "Rascunho atualizado. Nada enviado."
+  }
+}

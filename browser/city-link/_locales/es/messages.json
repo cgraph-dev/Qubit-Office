@@ -1,0 +1,26 @@
+{
+  "description": {
+    "message": "Intercambia texto y borradores con la ciudad local."
+  },
+  "receive": {
+    "message": "Añadir selección al borrador"
+  },
+  "insert": {
+    "message": "Insertar en el campo activo"
+  },
+  "hint": {
+    "message": "Elige una conversación y revisa antes de enviar."
+  },
+  "unsupported": {
+    "message": "Elige una página normal."
+  },
+  "missing": {
+    "message": "Abre la bandeja de la ciudad en el puerto 4747 en otra pestaña y elige una conversación."
+  },
+  "empty": {
+    "message": "Selecciona texto o un campo editable. Límite de 6000 caracteres."
+  },
+  "done": {
+    "message": "Borrador actualizado. No se envió nada."
+  }
+}

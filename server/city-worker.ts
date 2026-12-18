@@ -45,3 +45,43 @@ export async function cityWorker(prompt:string){
     return {answer,model:'Qubit · '+model,receipt:'sha256:'+receipt,usage:{session:report.session_id,calls:report.api_calls,tokens:report.total_tokens,cost:report.estimated_cost_usd}};
   }finally{await rm(home,{recursive:true,force:true});}
 }
+
+// A fresh Codex thread, confined to the Strata responses endpoint. Never resume the
+// user's interactive session or load its credentials, hooks, plugins or MCP servers.
+export async function localCodex(prompt:string){
+  const model=await loadedStrata(AbortSignal.timeout(5000));
+  const home=await mkdtemp(join(tmpdir(),'office-codex-'));
+  try{
+    const output=join(home,'answer.txt');
+    const config=[
+      'model_provider="strata"',
+      'model_providers.strata.name="Local Strata"',
+      'model_providers.strata.base_url="http://127.0.0.1:8090/v1"',
+      'model_providers.strata.wire_api="responses"',
+      'model_providers.strata.requires_openai_auth=false',
+      'model_providers.strata.stream_max_retries=0',
+      'model_providers.strata.request_max_retries=0',
+      'features.shell_tool=false','features.apply_patch_freeform=false',
+      'web_search="disabled"','analytics.enabled=false','check_for_update_on_startup=false',
+      'model_reasoning_effort="none"'
+    ];
+    const task=exec('codex',['exec','--ephemeral','--ignore-user-config','--ignore-rules',
+      '--skip-git-repo-check','--sandbox','read-only','--json','-m',model,
+      ...config.flatMap(c=>['-c',c]),'-o',output,'-'],{
+      cwd:home,timeout:180000,killSignal:'SIGKILL',maxBuffer:2097152,
+      env:{PATH:process.env.PATH,HOME:home,CODEX_HOME:home,LANG:'C.UTF-8',
+        HTTP_PROXY:'http://127.0.0.1:1',HTTPS_PROXY:'http://127.0.0.1:1',NO_PROXY:'127.0.0.1,localhost'}
+    });
+    task.child.stdin?.on('error',()=>{});
+    task.child.stdin?.end(prompt);
+    const {stdout}=await task;
+    const events=stdout.trim().split('\n').map(line=>JSON.parse(line));
+    const session=events.find(e=>e.type==='thread.started')?.thread_id;
+    const usage=events.find(e=>e.type==='turn.completed')?.usage;
+    const answer=maskSecrets((await readFile(output,'utf8')).trim().slice(0,16000));
+    if(!answer||!session||!usage||events.some(e=>e.type==='turn.failed'))throw Error('Missing local Codex result');
+    const receipt=createHash('sha256').update(JSON.stringify([prompt,session,usage,answer])).digest('hex');
+    return {answer,model:'Codex · '+model,receipt:'sha256:'+receipt,
+      usage:{session,calls:1,tokens:usage.input_tokens+usage.output_tokens,cost:0}};
+  }finally{await rm(home,{recursive:true,force:true});}
+}

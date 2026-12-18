@@ -1,0 +1,26 @@
+{
+  "description": {
+    "message": "Transférez les sélections et brouillons avec la ville locale."
+  },
+  "receive": {
+    "message": "Ajouter la sélection au brouillon"
+  },
+  "insert": {
+    "message": "Insérer dans le champ actif"
+  },
+  "hint": {
+    "message": "Sélectionnez une conversation et vérifiez avant l’envoi."
+  },
+  "unsupported": {
+    "message": "Choisissez une page web ordinaire."
+  },
+  "missing": {
+    "message": "Ouvrez une conversation dans un autre onglet de la ville sur le port 4747."
+  },
+  "empty": {
+    "message": "Sélectionnez du texte ou un champ modifiable. Limite de 6 000 caractères."
+  },
+  "done": {
+    "message": "Brouillon mis à jour. Aucun envoi."
+  }
+}

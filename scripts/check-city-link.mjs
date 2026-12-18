@@ -1,0 +1,40 @@
+import {chromium} from 'playwright-core';
+import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {createServer} from 'node:http';
+import assert from 'node:assert/strict';
+const dir=resolve('browser/city-link');
+const extension=createHash('sha256').update(dir).digest('hex').slice(0,32).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)));
+const context=await chromium.launchPersistentContext('',{headless:false,chromiumSandbox:true,executablePath:process.env.CHROMIUM_PATH,
+  viewport:{width:1540,height:910},ignoreDefaultArgs:['--disable-extensions'],args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
+const server=createServer((_,res)=>{res.setHeader('content-type','text/html');res.end('<textarea>QA-283</textarea><input type=password>');});
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  context.setDefaultTimeout(15000);
+  const city=await context.newPage();
+  await city.goto('http://127.0.0.1:4747/?city=1&lang=en');
+  const panel=city.locator('.city-team');
+  await panel.getByRole('button',{name:'Inbox',exact:true}).click();
+  const draft=panel.locator('textarea[data-city-draft]');
+  await draft.waitFor();
+  const popup=await context.newPage(),page=await context.newPage();
+  await page.goto('http://127.0.0.1:'+server.address().port);
+  const field=page.locator('textarea');
+  await field.selectText();
+  await popup.goto('chrome-extension://'+extension+'/popup.html');
+  await popup.waitForFunction(()=>!!document.querySelector('#status')?.textContent);
+  console.log(await popup.locator('#status').innerText());
+  await popup.locator('#receive').evaluate(b=>b.click());
+  await city.waitForFunction(()=>document.querySelector('[data-city-draft]').value==='QA-283');
+  await draft.fill('QA-621');
+  await page.bringToFront();
+  await field.selectText();
+  await popup.locator('#insert').evaluate(b=>b.click());
+  await page.waitForFunction(()=>document.querySelector('textarea').value==='QA-621');
+  await page.locator('input').focus();
+  await popup.locator('#insert').evaluate(b=>b.click());
+  await popup.waitForFunction(()=>document.querySelector('#status').textContent.includes('6,000'));
+  assert.equal(await page.locator('input').inputValue(),'');
+  assert.equal(await panel.locator('article').count(),0);
+  console.log('Both draft directions passed. Password field unchanged. No task sent.');
+}finally{server.close();await context.close();}

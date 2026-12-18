@@ -18,7 +18,8 @@ try{
   await button('Auto hire').click();
   await panel.getByText('Inspect repository',{exact:true}).click();
   await panel.getByLabel('Inspect repository',{exact:true}).selectOption('git');
-  await panel.getByLabel('Qubit CLI · Strata').check();
+  const runner=process.env.CITY_CODEX==='1'?'Codex':'Qubit';
+  await panel.getByLabel(runner+' CLI · Strata').check();
   await panel.getByPlaceholder('Message',{exact:true}).fill('Start with CITY-718. In one sentence, summarize the Git status supplied.');
   await button('Send · Strata').click();
   const job=panel.locator('article').first();
@@ -31,6 +32,7 @@ try{
   const j=state.jobs[0];
   assert.equal(j.channel,'room/studio');
   assert.equal(j.members[0].office,'studio');
+  assert.ok(j.outputs[0].model.startsWith(runner+' · '));
   assert.equal(j.outputs[0].usage.cost,0);
   assert.ok(j.outputs[0].usage.calls>=1);
   const board='http://127.0.0.1:3149';
@@ -44,5 +46,5 @@ try{
   await panel.getByText('CITY-718 checked',{exact:true}).waitFor();
   assert.equal((await read()).jobs[0].state,'accepted');
   assert.deepEqual(errors,[]);
-  console.log('Auto hire, Git, Qubit CLI, Strata, Paperclip approval and reload passed',j.board.label,j.outputs[0].receipt.slice(0,20));
+  console.log('Auto hire, Git, '+runner+' CLI, Strata, Paperclip approval and reload passed',j.board.label,j.outputs[0].receipt.slice(0,20));
 }finally{await browser.close();}
