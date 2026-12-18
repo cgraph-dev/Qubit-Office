@@ -25,7 +25,7 @@ export type Project = {folders:Partial<Record<IslandSeat,string>>; voice?:boolea
 
 export function operations(company:Company, work:Work, goal:HTMLTextAreaElement, report:HTMLTextAreaElement,
   label:(k:IslandSeat)=>string, agents:string[][], change:(a:Action)=>void, open:(t:string)=>void,
-  project:(query:string)=>Promise<Project>, mapping:Project|null) {
+  project:(query:string)=>Promise<Project>, mapping:Project|null, invite:(token:string,goal:string,body:string)=>void) {
   const panel=h('div',{class:'island-tools'});
   const seats=Object.keys(company.assignments ?? {}).map(id=>[id,label(id as IslandSeat)]);
   const {spent,reserved,unknown}=totals(work.tasks);
@@ -51,6 +51,11 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
   const history=work.tasks.flatMap(t=>[{at:t.at,text:label(t.seat)+' · '+t.goal},
     ...t.events.map(e=>({at:e.at,text:label(t.seat)+' · '+e.note})),
     ...t.cost?[{at:t.cost.at,text:usd(t.cost.cents)+' · '+t.cost.evidence}]:[]]);
+  for(const task of work.tasks) {
+    for(const review of task.reviews??[]) history.push({at:review.at,text:account(review.reviewer)+' · '+review.evidence});
+    for(const run of task.runs??[]) history.push({at:run.at,text:run.runId+' · '+run.result});
+  }
+  for(const meeting of work.meetings??[]) history.push({at:meeting.at,text:tr('Sala de reunião')+' · '+meeting.goal});
   for (const d of work.decisions ?? []) history.push({at:d.at,text:d.source+' · '+d.text});
   for (const c of work.checks ?? []) history.push({at:c.done??c.at,text:(c.done?'✓ ':'… ')+c.goal+' · '+account(c.reviewer)});
   if(incident) history.push({at:incident.at,text:problem+' · '+incident.task});
@@ -116,6 +121,9 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
     m.members.forEach((token,i)=>{
       const entry=m.opinions.find(o=>o.token===token);
       room.append(button(titles[i]+' · '+account(token),()=>open(token)));
+      if(!entry) room.append(button(tr('Preparar convite'),()=>invite(token,m.goal,[
+        tr('Sala de reunião')+' · '+m.id,titles[i],tr('Proponha uma opção com custo, divergências, riscos e evidências ausentes.'),
+      ].join('\n'))));
       if(entry) room.append(note(entry.option+' · '+entry.risk+' · '+usd(entry.cents)));
       else {
         const option=input(),risk=input(),cost=number(0);
@@ -126,7 +134,10 @@ export function operations(company:Company, work:Work, goal:HTMLTextAreaElement,
     if(m.decision) room.append(note(m.decision),button(tr('Adicionar à memória'),()=>append(m.decision!)));
     else if(m.opinions.length===4) {
       const decision=input();
-      room.append(field(tr('Recomendação'),decision),button(tr('Registrar decisão'),()=>change({kind:'recommend',id:m.id,decision:decision.value})));
+      room.append(button(tr('Pedir recomendação ao líder'),()=>invite(m.members[0],m.goal,[
+        tr('Sala de reunião')+' · '+m.id,tr('Recomendação'),
+        ...m.opinions.map(o=>[titles[m.members.indexOf(o.token)],o.option,o.risk,usd(o.cents)].join(' · '))
+      ].join('\n'))),field(tr('Recomendação'),decision),button(tr('Registrar decisão'),()=>change({kind:'recommend',id:m.id,decision:decision.value})));
     }
     meetings.append(room);
   }

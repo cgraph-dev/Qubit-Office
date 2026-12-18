@@ -51,7 +51,7 @@ export class QubitTaskPanel {
   private revision = '';
   private busy = false;
 
-  constructor() {
+  constructor(private readonly scope?: {taskId:number; live:()=>boolean}) {
     this.el.addEventListener('toggle', () => this.restart());
   }
 
@@ -81,6 +81,10 @@ export class QubitTaskPanel {
 
   private async poll(id: string, signal: AbortSignal): Promise<void> {
     try {
+      if(this.scope && (!this.el.isConnected || !this.scope.live())) {
+        this.bind(null);
+        return;
+      }
       if (!this.busy) {
         const response = await fetch(this.url(id), { signal, cache: 'no-store' });
         if (!response.ok) throw new Error('Office tasks are unavailable.');
@@ -88,7 +92,12 @@ export class QubitTaskPanel {
           tasks: Task[]; receipts?: Receipt[]; tool_approvals?: ToolApproval[];
         };
         if (signal.aborted || this.busy) return;
-        this.render(tasks, receipts, tool_approvals);
+        if(this.scope){
+          const rows=tasks.filter(t=>t.id===this.scope!.taskId);
+          const match=rows.length===1 ? rows[0] : undefined;
+          this.render(match?[match]:[],receipts.filter(r=>!!match?.run_id && r.run_id===match.run_id),
+            tool_approvals.filter(a=>a.task_id===match?.id));
+        } else this.render(tasks, receipts, tool_approvals);
       }
     } catch (error) {
       if (!signal.aborted) setText(this.status, error instanceof Error ? error.message : 'Office tasks are unavailable.');
@@ -135,7 +144,7 @@ export class QubitTaskPanel {
           h('button', { type: 'button', class: 'ui-btn', text: tr('Recusar execução'),
             on: { click: () => void this.decide(approval, 'deny') } }),
         )),
-      !task.active && !task.run_id && !task.turns_used && RUNNABLE.has(task.status) && button('Run task', task, 'run'),
+      !this.scope && !task.active && !task.run_id && !task.turns_used && RUNNABLE.has(task.status) && button('Run task', task, 'run'),
       task.status === 'review' && task.reviewer_id === null && button('Accept', task, 'accept'),
       task.status === 'review' && task.reviewer_id === null && button('Reject', task, 'reject'),
     )));
@@ -190,6 +199,7 @@ export class QubitTaskPanel {
   }
 
   private async submit(id: string, payload: TaskChange, message: string): Promise<void> {
+    if(this.scope && (!this.el.isConnected || !this.scope.live())) return;
     const signal = this.controller.signal;
     const post = (approval?: string) => fetch(this.url(id), {
       method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
@@ -203,6 +213,7 @@ export class QubitTaskPanel {
       if (stage.status !== 409 || typeof approval.confirmation_id !== 'string') {
         throw new Error(approval.code || approval.error || 'Could not prepare the task action.');
       }
+      if(this.scope && (!this.el.isConnected || !this.scope.live())) return;
       const result = await post(approval.confirmation_id);
       const data = await result.json();
       if (!result.ok || !data.ok) throw new Error(data.detail || data.code || data.error || 'Could not submit the task action.');

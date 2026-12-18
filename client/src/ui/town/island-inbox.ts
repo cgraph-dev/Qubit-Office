@@ -1,3 +1,6 @@
+import { QubitTaskPanel } from '../qubit-tasks';
+import { nextReviewer } from '../../../../shared/island-work';
+export type InboxAction = Action | {kind:'syncRun';id:string};
 import { tr } from '../../../../shared/i18n';
 import type { IslandSeat } from '../../../../shared/companies';
 import type { Action, Task, Work } from '../../../../shared/island-work';
@@ -7,7 +10,7 @@ const note = (text:string)=>h('p',{text});
 const button = (text: string, click: () => void) => h('button', { type:'button', text, on:{ click } });
 
 export function islandInbox(work: Work, label: (seat: IslandSeat) => string, open: (token: string) => void,
-  change: (action: Action) => void, resume: (goal: string) => void, revise: (task: Task) => void) {
+  change: (action: InboxAction) => void, live:(token:string)=>boolean, summary:(task:Task)=>void, resume: (goal: string) => void, revise: (task: Task) => void) {
   const states = {
     pending: tr('Confira a fila'), queued: tr('Na fila'), failed: tr('Falha'),
     accepted: tr('Aceito pelo responsável'), returned: tr('Correção solicitada'), cancelled: tr('Encerrado na sede'),
@@ -33,6 +36,13 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
     if (!group) {
       group = h('details', {}, h('summary', { text: task.goal }),
         button(tr('Retomar objetivo'), () => resume(task.goal)));
+      const entry=h('input',{attrs:{maxlength:4000,'aria-label':tr('Nota do objetivo')}});
+      const ids=new Set(work.tasks.filter(t=>t.goal===task.goal).map(t=>t.id));
+      for(const post of work.notes??[]) if(ids.has(post.task))
+        group.append(note(new Date(post.at).toLocaleString()+' · '+post.text));
+      group.append(entry,button(tr('Salvar nota'),()=>{
+        if(entry.value.trim()) change({kind:'threadNote',id:task.id,text:entry.value});
+      }));
       groups.set(task.goal, group);
       root.append(group);
     }
@@ -53,19 +63,36 @@ export function islandInbox(work: Work, label: (seat: IslandSeat) => string, ope
         })));
     }
     if(task.taskId) {
-      const result=note('#'+task.taskId);
-      card.append(result,button(tr('Consultar execução'),async()=>{
-        const [, , id]=JSON.parse(task.token);
-        try {
-          const res=await fetch('/api/agents/'+encodeURIComponent(id)+'/qubit-tasks',{cache:'no-store'});
-          if(!res.ok) throw Error();
-          const data=await res.json();
-          const item=data.tasks.find((t:{id:number})=>t.id===task.taskId);
-          if(!item) throw Error();
-          result.textContent=['#'+task.taskId,item.status,item.run_id,item.run_result,item.receipt_status].filter(Boolean).join(' · ');
-        } catch { result.textContent=tr('Indisponível agora'); }
-      }));
+      card.append(note('#'+task.taskId),button(tr('Consultar execução'),()=>change({kind:'syncRun',id:task.id})));
+      for(const run of task.runs??[]) card.append(note([new Date(run.at).toLocaleString(),run.runId,
+        run.status,run.result,run.receiptStatus].filter(Boolean).join(' · ')));
+      if(live(task.token)){
+        const controls=new QubitTaskPanel({taskId:task.taskId,live:()=>live(task.token)});
+        controls.bind(JSON.parse(task.token)[2]);
+        controls.el.querySelector('summary')!.textContent=tr('Controles da tarefa')+' #'+task.taskId;
+        card.append(controls.el);
+      }
     }
+    if(task.decidedBy) card.append(note(tr('Responsável')+' · '+task.decidedBy));
+    if(task.state==='accepted') card.append(button(tr('Levar resumo ao assistente'),()=>summary(task)));
+    const verdicts={pass:tr('Aprovar etapa'),reject:tr('Contestar etapa'),missing:tr('Revisor indisponível')};
+    for(const r of task.reviews??[]) card.append(note([
+      new Date(r.at).toLocaleString(),JSON.parse(r.reviewer)[2],verdicts[r.verdict],r.evidence
+    ].join(' · ')));
+    const reviewer=nextReviewer(task);
+    if(task.state==='queued' && reviewer) {
+      const record=h('input',{attrs:{maxlength:4000,'aria-label':tr('Evidência da revisão')}});
+      const stage=h('div',{class:'island-review'},note(tr('Próximo revisor')+' · '+JSON.parse(reviewer)[2]),record);
+      for(const verdict of ['pass','reject','missing'] as const) {
+        if(verdict!=='missing' && !live(reviewer)) continue;
+        stage.append(button(verdicts[verdict],()=>{
+          if(!record.value.trim()){record.focus();return;}
+          if(verdict!=='missing' && !live(reviewer)) return;
+          change({kind:'review',id:task.id,reviewer,verdict,evidence:record.value});
+        }));
+      }
+      card.append(stage);
+    } else if(task.state==='queued') card.append(note('! '+tr('Precisa de você')));
     if (task.correction) card.append(h('p', { text: tr('Correção de') + ' · ' + task.correction }));
     for (const event of task.events) card.append(h('p', {
       text: new Date(event.at).toLocaleString() + ' · ' + states[event.state] + ' · ' + event.note,
