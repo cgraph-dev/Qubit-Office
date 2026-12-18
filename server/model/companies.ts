@@ -1,7 +1,7 @@
 import { maintainCompany, type MaintenanceBridge } from './island-dispatch';
 import { due } from '../../shared/island-operations';
 import { projectFolders, writableTarget } from '../island-project';
-import { emptyWork, transition, type Action, type Work } from '../../shared/island-work';
+import { emptyWork, linkRun, transition, type Action, type Work } from '../../shared/island-work';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -99,6 +99,23 @@ export class CompanyStore {
       if ((e as NodeJS.ErrnoException).code === 'ENOENT') return emptyWork();
       throw e;
     }
+  }
+
+  recordRun(id:string, version:number, taskId:string, token:string, tasks:unknown) {
+    return this.serialize(async()=>{
+      const work=await this.work(id);
+      const task=work?.tasks.find(t=>t.id===taskId && t.token===token);
+      if (!work || work.version!==version || !task) return;
+      const run=linkRun(task,tasks,Date.now());
+      if (!run || work.tasks.some(t=>t!==task && t.runs?.some(r=>r.runId===run.runId))) return;
+      const previous=task.runs?.at(-1);
+      if (!previous || previous.runId!==run.runId || previous.status!==run.status ||
+          previous.result!==run.result || previous.receiptStatus!==run.receiptStatus)
+        task.runs=[...task.runs ?? [],run];
+      work.version++;
+      await this.writeRecord(id+'.work',work);
+      return work;
+    });
   }
 
   updateWork(id: string, version: number, action: Action) {

@@ -166,3 +166,69 @@ it('rejects reporting cycles and drops links to departments when they close', as
     expect((await store.get(saved.id))?.supervisors).toEqual({});
   } finally { tmp.cleanup(); }
 });
+
+it('binds exact run evidence and routes conflicts to the owner without self review', async () => {
+  const tmp=tempDir();
+  try {
+    const store=new CompanyStore(tmp.dir), draft=example('Pier');
+    draft.departments[0].enabled=true;
+    const c=await store.save(draft);
+    if(typeof c==='string') throw Error('save');
+    const token=(i:number)=>JSON.stringify(['qubit','local','qubit:test:'+i,'s'+i]);
+    const assignments={cinema:token(1),alley:token(2),assistant:token(3)};
+    const stored=await store.save(draft,{...c,assignments,supervisors:{cinema:'alley'}});
+    if(typeof stored==='string') throw Error('save');
+    const action=async(a:Parameters<CompanyStore['updateWork']>[2])=>
+      store.updateWork(c.id,(await store.work(c.id))!.version,a);
+    const brief={seat:'cinema',token:token(0),recipient:'Worker',message:'Review FAQ',goal:'Store',
+      dependency:'',correction:''} as const;
+    const reserved=await action({kind:'reserve',brief,revision:stored.revision});
+    const {id,reviewers}=reserved!.tasks[0];
+    expect(reviewers).toEqual([token(2),token(1),token(3)]);
+    await action({kind:'threadNote',id,text:'Company discussion'});
+    const queued=await action({kind:'queued',id,note:'job-5',taskId:5});
+    const sync=(rows:unknown)=>store.recordRun(c.id,queued!.version,id,token(0),rows);
+    expect(await sync([{id:6,run_id:'latest',status:'review'}])).toBeUndefined();
+    const row={id:5,run_id:'r-5',status:'review',run_result:'OK'};
+    expect(await sync([row,row])).toBeUndefined();
+    const synced=await sync([{id:6,run_id:'latest'},row]);
+    expect(synced?.tasks[0].runs?.[0]).toMatchObject({runId:'r-5',result:'OK'});
+    const vote=(i:number,verdict:'pass'|'reject'|'missing')=>action({kind:'review',id,reviewer:token(i),verdict,evidence:'Proof '+i});
+    expect(await vote(0,'pass')).toBeUndefined();
+    expect(await vote(3,'pass')).toBeUndefined();
+    expect(await vote(2,'pass')).toBeDefined();
+    expect(await vote(1,'reject')).toBeDefined();
+    expect(await vote(3,'pass')).toBeUndefined();
+    await action({kind:'returned',id,note:'Missing policy reference'});
+    const revised=await action({kind:'reserve',brief:{...brief,correction:id,message:'Review revision 2'},revision:stored.revision});
+    expect(revised?.tasks[0].thread).toBe(id);
+    expect(revised?.tasks[0].reviewers).toEqual(reviewers);
+    expect(revised?.tasks[1].decidedBy).toBe(draft.owner);
+    expect(revised?.tasks[1].reviews?.map(r=>r.reviewer)).toEqual([token(2),token(1)]);
+    expect((await new CompanyStore(tmp.dir).work(c.id))?.notes?.[0].text).toBe('Company discussion');
+    const fixed=revised!.tasks[0].id;
+    await action({kind:'queued',id:fixed,note:'job-6',taskId:6});
+    await action({kind:'review',id:fixed,reviewer:token(2),verdict:'missing',evidence:'Disconnected'});
+    expect(await action({kind:'review',id:fixed,reviewer:token(1),verdict:'pass',evidence:'Skip'})).toBeUndefined();
+  } finally {tmp.cleanup();}
+});
+
+it('keeps the saved seat profile and substitute private to the assigned company',async()=>{
+  const tmp=tempDir();
+  try {
+    const store=new CompanyStore(tmp.dir), draft=example('Pier');
+    const north=await store.save(draft),south=await store.save({...draft,name:'South'});
+    if(typeof north==='string'||typeof south==='string') throw Error('save');
+    const token=(i:number)=>JSON.stringify(['qubit','local','qubit:test:'+i,'s'+i]);
+    await store.save(draft,{...north,assignments:{cinema:token(0)}});
+    const policy={role:'QA',model:'test-only',tools:'reader',alternate:token(1),cents:100};
+    const save={kind:'policy' as const,seat:'cinema' as const,policy};
+    expect(await store.updateWork(south.id,0,save)).toBeUndefined();
+    expect(await store.updateWork(north.id,0,{...save,policy:{...policy,alternate:token(0)}})).toBeUndefined();
+    await store.updateWork(north.id,0,save);
+    const restart=new CompanyStore(tmp.dir);
+    expect((await restart.work(north.id))?.policies?.cinema).toEqual(policy);
+    expect((await restart.work(south.id))?.policies).toBeUndefined();
+    expect(backupCompany(north)).not.toContain('test-only');
+  } finally {tmp.cleanup();}
+});

@@ -15,7 +15,18 @@ export type Brief = {
   file?: string;
   deadline?: string;
 };
+export type Review = {
+  reviewer: string; verdict: 'pass'|'reject'|'missing'; evidence: string; at: number;
+};
+export type RunEvidence = {
+  at: number; status: string; runId: string; result: string; receiptStatus: string;
+};
 export type Task = Brief & {
+  thread?: string;
+  revision?: number;
+  reviews?: Review[];
+  runs?: RunEvidence[];
+  decidedBy?: string;
   id: string;
   at: number;
   state: WorkState;
@@ -26,11 +37,33 @@ export type Task = Brief & {
   scheduled?: boolean;
   events: { at: number; state: WorkState; note: string }[];
 };
-export type Work = Operations & { version: number; paused: boolean; tasks: Task[] };
+export type Work = Operations & {
+  version: number; paused: boolean; tasks: Task[];
+  notes?: { task:string; at:number; text:string }[];
+};
+
+export function nextReviewer(task:Task) {
+  const reviews=task.reviews ?? [];
+  if (reviews.some(r=>r.verdict==='missing') || new Set(reviews.map(r=>r.verdict)).size>1) return;
+  return task.reviewers[reviews.length];
+}
+
+export function linkRun(task:Task, items:unknown, at:number): RunEvidence|undefined {
+  if(!task.receipt || !task.taskId || !Array.isArray(items)) return;
+  const matches=items.filter(t=>t?.id===task.taskId);
+  if(matches.length!==1) return;
+  const row=matches[0];
+  if(!valid(row.run_id,256) || !valid(row.status,128)) return;
+  return {at,runId:row.run_id,status:row.status,
+    result:valid(row.run_result,256)?row.run_result:'',
+    receiptStatus:valid(row.receipt_status,128)?row.receipt_status:''};
+}
 export const emptyWork = (): Work => ({ version: 0, paused: false, tasks: [] });
 export type Action = Operation
   | { kind: 'approveNext'; seat:IslandSeat; token:string; revision:number; text:string; scope:string }
   | { kind: 'withdraw' }
+  | { kind: 'threadNote'; id:string; text:string }
+  | { kind: 'review'; id:string; reviewer:string; verdict:Review['verdict']; evidence:string }
   | { kind: 'pause' | 'resume' }
   | { kind: 'reserve'; brief: Brief; revision: number }
   | { kind: 'queued' | 'failed' | 'accepted' | 'returned' | 'cancelled'; id: string; note: string; taskId?: number };
@@ -50,6 +83,18 @@ export function transition(company: Company, work: Work, action: Action, id: str
   const at = Date.now();
   if (!action || typeof action !== 'object') return;
   switch (action.kind) {
+    case 'threadNote': {
+      if(!valid(action.text,4000) || !work.tasks.some(t=>t.id===action.id)) return;
+      return {...next,notes:[...work.notes ?? [],{task:action.id,at,text:action.text.trim()}]};
+    }
+    case 'review': {
+      const t=work.tasks.find(t=>t.id===action.id);
+      if(!t || t.state!=='queued' || !valid(action.reviewer,4096) || nextReviewer(t)!==action.reviewer ||
+        JSON.parse(t.token)[2]===JSON.parse(action.reviewer)[2] || !valid(action.evidence,4000) ||
+        !['pass','reject','missing'].includes(action.verdict)) return;
+      const review={at,reviewer:action.reviewer,verdict:action.verdict,evidence:action.evidence.trim()};
+      return {...next,tasks:work.tasks.map(task=>task===t?{...task,reviews:[...task.reviews ?? [],review]}:task)};
+    }
     case 'approveNext': {
       const s=work.schedule;
       if(!s || work.dispatch || work.paused || company.revision!==action.revision ||
@@ -102,8 +147,11 @@ export function transition(company: Company, work: Work, action: Action, id: str
       }
       const reviewers = [...new Set([...chain, company.assignments?.[seat], company.assignments?.assistant]
         .filter((s): s is string => !!s && JSON.parse(s)[2] !== JSON.parse(token)[2]))];
+      const previous=work.tasks.find(t=>t.goal===goal);
+      const original=correction && work.tasks.find(t=>t.id===correction);
       const task: Task = { id, at, seat, token, recipient, goal, message, dependency, correction,
-        cap:b.cap, scope:b.scope, file:b.file, deadline:b.deadline, reviewers, state: 'pending', events: [] };
+        revision:company.revision,thread:previous?.thread ?? previous?.id ?? id,
+        cap:b.cap, scope:b.scope, file:b.file, deadline:b.deadline, reviewers:original ? original.reviewers : reviewers, state: 'pending', events: [] };
       return { ...next, tasks: [task, ...work.tasks] };
     }
     case 'queued': case 'failed': case 'accepted': case 'returned': case 'cancelled': {
@@ -116,7 +164,9 @@ export function transition(company: Company, work: Work, action: Action, id: str
       } else if (task.state !== 'queued') return;
       const note = action.note.trim();
       const updated: Task = { ...task, state, events: [...task.events, { at, state, note }] };
+      if (['accepted','returned','cancelled'].includes(state)) updated.decidedBy=company.owner;
       if (state === 'queued') {
+        if(action.taskId && work.tasks.some(t=>t.taskId===action.taskId && t.token===task.token)) return;
         updated.receipt = note;
         if (Number.isSafeInteger(action.taskId) && action.taskId! > 0) updated.taskId = action.taskId;
       }

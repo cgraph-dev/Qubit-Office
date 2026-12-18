@@ -461,8 +461,22 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
         if (isRead) store.work(id).then(work => sendJson(res, work ? 200 : 404, work ?? { code: 'missing' })).catch(e => fail(res, e));
         else if (method === 'POST') readJson(req, companyLimit).then(async input => {
           if (scoped && businesses.resolve(auth) !== store) return sendJson(res, 401, { code: 'sign_in' });
-          const body = input as { version: number; action: import('../../shared/island-work').Action };
+          const body = input as { version: number; action: import('../../shared/island-work').Action | {kind:'syncRun';id:string} };
           if (!Number.isSafeInteger(body?.version)) return sendJson(res, 400, { code: 'invalid' });
+          if(body.action?.kind==='syncRun'){
+            if(!deps.qubit || isRemote(req)) return sendJson(res,403,{code:'local_only'});
+            const taskId=body.action.id;
+            const task=(await store.work(id))?.tasks.find(t=>t.id===taskId);
+            if(!task?.taskId || !task.receipt) return sendJson(res,404,{code:'missing'});
+            const agent=office.detail(JSON.parse(task.token)[2])?.agent;
+            if(!agent || agent.provider!=='qubit' || JSON.stringify([agent.provider,agent.account,agent.id,agent.sessionId])!==task.token)
+              return sendJson(res,409,{code:'session'});
+            const result=await deps.qubit.tasks(agent.id);
+            if(scoped && businesses.resolve(auth)!==store) return sendJson(res,401,{code:'sign_in'});
+            if(result.status!==200) return sendJson(res,409,{code:'unavailable'});
+            const saved=await store.recordRun(id,body.version,taskId,task.token,(result.data as {tasks?:unknown})?.tasks);
+            return sendJson(res,saved?200:409,saved??{code:'conflict'});
+          }
           if (body.action?.kind==='approveNext' && (!deps.messages || !deps.qubit || isRemote(req) ||
               (req.headers.origin && req.headers.origin!==`http://${req.headers.host}`))) {
             return sendJson(res,403,{code:'local_only'});
