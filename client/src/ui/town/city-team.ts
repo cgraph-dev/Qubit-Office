@@ -338,10 +338,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const independent=h('input',{attrs:{type:'checkbox'}});
     independent.disabled=!!team.guest;
     const review=h('label',{},independent,' Independent risk review · Ollama Gemma 4 (local)');
+    const targetRoute=h('select',{attrs:{'aria-label':'CEO work target'}});
+    const targetTool=h('select',{attrs:{'aria-label':'CEO repository tools'}});
+    targetTool.add(new Option('No repository tools',''));
+    const targetProvider=providerPanel(targetRoute,targetTool,!!team.guest);
     const send=btn('Send to CEO and dispatch',()=>{
       if(!message.value.trim())return message.focus();
       send.disabled=true;
-      void request({kind:'goal',office:'island',brief:message.value.trim(),approved:true,executive:true,reviewer:independent.checked?'gemma':undefined}).finally(()=>{send.disabled=team.jobs.some(j=>j.state==='working')});
+      const selected=targetProvider.permissions();
+      void request({kind:'goal',office:'island',brief:message.value.trim(),approved:true,executive:true,reviewer:independent.checked?'gemma':undefined,target:selected.target}).finally(()=>{send.disabled=team.jobs.some(j=>j.state==='working')});
     });
     send.disabled=team.jobs.some(j=>j.state==='working');
     const history=team.jobs.filter(j=>j.goal?.dispatch);
@@ -361,7 +366,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     }
     const identity=h('div',{class:'exec-identity'},h('strong',{text:'CEO · Billionaire Island'}),
       h('small',{text:speakers.length?speakers.map(t=>history[0].members.find(m=>m.id===t.member)?.name).join(' · '):'Operations and review council'}));
-    body.append(h('section',{class:'exec-brief'},h('div',{class:'exec-header'},table,identity),message,review,send,
+    body.append(h('section',{class:'exec-brief'},h('div',{class:'exec-header'},table,identity),message,targetProvider.el,review,send,
       h('small',{text:'Shared internal brief. The CEO consults operations and review, then routes up to four assignments to departments. Strata handles all other work. Results return here for approval.'})));
     for(const job of history)body.append(jobCard(job));
   }

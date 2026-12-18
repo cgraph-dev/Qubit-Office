@@ -1,5 +1,6 @@
 import type {DispatchTurn} from './city-dispatch';
 export type Member={id:string;name:string;role:string;skills:string[];office?:string};
+export type WorkTarget='qubit-chat'|'qubit-cli'|'terminal'|'vscode'|'opencode'|'codex'|'claude-code'|'gemma';
 export type GoalStep={skill:string;task:string;member?:string};
 export type TeamJob={
   lessonOf?:string;
@@ -7,7 +8,7 @@ export type TeamJob={
   withdrawnAt?:number;
   boardError?:'conflict'|'offline';
   goal?:{steps:GoalStep[];reviewer?:'gemma';dispatch?:DispatchTurn[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
-  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex'|'gemma';
+  id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;target?:WorkTarget;worker?:boolean|'codex'|'gemma';
   state:'working'|'ready'|'accepted'|'returned'|'failed';
   outputs:{member:string;answer:string;model:string;receipt:string;file?:{name:string;text:string;sha256:string};evidence?:string;
     check?:{passed:boolean;reason:string;receipt:string;attempt:number};usage?:{session:string;calls:number;tokens:number;cost:number}}[];
@@ -22,7 +23,7 @@ export type TeamAction=
   | {kind:'renew-review';id:string}
   | {kind:'withdraw';id:string}
   | {kind:'lesson';id:string;approved:true}
-  | {kind:'goal';reviewer?:'gemma';executive?:boolean;office:string;brief:string;approved:true}
+  | {kind:'goal';reviewer?:'gemma';target?:WorkTarget;executive?:boolean;office:string;brief:string;approved:true}
   | {kind:'resume';id:string}
   | {kind:'stop';id:string}
   | {kind:'discovery';enabled:boolean}
@@ -32,7 +33,7 @@ export type TeamAction=
   | {kind:'mirror';enabled:boolean}
   | {kind:'sync';id:string}
   | {kind:'save';members:Member[]}
-  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;worker?:boolean|'codex'|'gemma';approved:true}
+  | {kind:'run';members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;target?:WorkTarget;worker?:boolean|'codex'|'gemma';approved:true}
   | {kind:'review';id:string;review:string;accepted:boolean};
 
 export type CityTool='all'|'git'|'files'|'changes';

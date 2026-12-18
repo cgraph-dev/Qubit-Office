@@ -67,7 +67,7 @@ export function visitorConsole(m:Member,team:()=>Team,drafts:Map<string,string>,
       if(job.at<=cutoff)continue;
       const scope=job.channel===channel?'Private':'# '+job.channel.slice(5);
       const time=new Date(job.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-      rows.push(line([time,scope,job.state].join(' · '),'crew-stamp'),line('› '+job.brief,'crew-prompt'));
+      rows.push(line([time,scope,job.state,'Work target · '+(job.target??'qubit-chat')].join(' · '),'crew-stamp'),line('› '+job.brief,'crew-prompt'));
       if(filter==='Prompts')continue;
       for(const out of job.outputs.filter(o=>o.member===m.id)){
         if(filter!=='Receipts'){
