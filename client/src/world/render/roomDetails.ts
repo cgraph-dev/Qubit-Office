@@ -473,7 +473,7 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     c.fillStyle = brass;
     c.fillRect(x + Math.round(width / 2) - 3, y + (kind === 'plant_tall' ? 16 : 12), 7, 2);
     c.restore();
-  } else if (kind === 'office_chair' || kind === 'office_chair_front' || kind === 'cafe_chair' || kind === 'armchair' || kind === 'bench') {
+  } else if (kind === 'office_chair' || kind === 'office_chair_front' || kind === 'cafe_chair' || kind === 'armchair' || kind === 'bench' || kind === 'sofa') {
     const [, trim, brass, light] = finishes[style];
     const shimmer = Math.sin(tick * 2.2 + f.seed) > .25;
     c.save();
@@ -484,6 +484,11 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     c.fillRect(x + 1, y + 5, Math.max(4, width - 3), 1);
     c.fillStyle = trim;
     c.fillRect(x + 3, y + 7, Math.max(2, width - 7), 1);
+    if (kind === 'sofa' || kind === 'bench') {
+      c.globalAlpha = .42 + .18 * Math.sin(tick * 1.7 + f.seed);
+      c.fillStyle = brass;
+      for (let u = x + 7; u < x + width - 4; u += 10) c.fillRect(u, y + 4, 1, 3);
+    }
     c.restore();
   }
 }
