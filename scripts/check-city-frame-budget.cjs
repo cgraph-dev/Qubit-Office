@@ -65,7 +65,9 @@ const assert = require('node:assert/strict');
         await map.waitFor();
       }
     await d.locator('button[data-place=zoo]').press('Enter');
-    await d.locator('.town-play canvas[data-activity]').waitFor();
+    // Activity canvases are kept mounted while the selected venue changes.
+    // Attachment is the stable contract for the frame-budget probe.
+    await d.locator('.town-play canvas[data-activity]').first().waitFor({ state: 'attached' });
     const after = await heap();
     // Headless Chromium keeps every tab foreground. Emulate the visibility
     // notification without freezing the JS scheduler, to expose lingering timers.

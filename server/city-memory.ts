@@ -1,4 +1,4 @@
-import {mkdir,writeFile,rename,stat} from 'node:fs/promises';
+import {mkdir,writeFile,rename,stat,unlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import type {TeamJob} from '../shared/city-team';
@@ -31,4 +31,11 @@ export async function persistCityMemory(root:string,job:TeamJob){
       await rename(vaultTmp,join(target,job.id+'.md'));
     }catch{/* local memory remains authoritative when the optional vault is unavailable */}
   }
+}
+
+export async function revokeCityMemory(root:string,id:string){
+  if(!/^[a-z0-9-]+$/.test(id))return;
+  await unlink(join(root,'city-memory',id+'.md')).catch(()=>{});
+  const vault=process.env.QUBIT_OFFICE_OBSIDIAN_VAULT;
+  if(vault&&vault.startsWith('/')&&vault.length<512)await unlink(join(vault,'Qubit-City',id+'.md')).catch(()=>{});
 }

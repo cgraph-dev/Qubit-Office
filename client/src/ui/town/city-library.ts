@@ -45,7 +45,8 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
       const text=[author?.name,job.brief,job.review,file.text,file.name,out.receipt,file.sha256].join(' ').toLowerCase();
       if(!order&&!terms.every(q=>text.includes(q)))continue;
       const details=h('details',{},h('summary',{text:file.name}),line((author?.name??'Team')+' · '+channels.get(job.channel)),h('p',{text:job.brief}),
-        h('pre',{text:file.text}),line('SHA-256 · '+file.sha256),line('Receipt · '+out.receipt),h('p',{text:job.review??''}));
+        line('Source · City job '+job.id+' · '+(job.target??'qubit-chat')),line('Audience · '+(job.channel.startsWith('dm/')?'Private conversation':'Shared room')),
+        line('Revision · '+file.sha256.slice(0,12)+' · supersedes '+(job.parent??'none')),h('pre',{text:file.text}),line('SHA-256 · '+file.sha256),line('Receipt · '+out.receipt),h('p',{text:job.review??''}));
       const status=line('Checking source…');
       details.append(status);
       details.ontoggle=async()=>{
