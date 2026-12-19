@@ -119,7 +119,10 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       held,
       frame: motion?.frame ?? Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
-    const actorScale = id === 'studio' ? 1.35 : 1;
+    // The court venue's room is labelled "Studio" in the building layout, but
+    // its repertoire cue is named `court`. Keep both identifiers at the same
+    // readable scale as ordinary room agents.
+    const actorScale = id === 'studio' || id === 'court' ? 1.35 : 1;
     r(x - 8, ground - 2, 16, 4, '#1b183c55');
     if (actorScale === 1) c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
     else {
