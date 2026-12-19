@@ -190,6 +190,82 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const seed=a.rect.x*7+a.rect.y*13+a.id.length*31+(a.department?.length??0);
   const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
+  // Gradium-inspired room depth pass. The canvas remains pixel-art, but every
+  // room now has a ceiling rail, a material-specific floor grid and one
+  // deterministic focal work zone. These are painted behind the existing
+  // furniture so collision, seats and character silhouettes stay untouched.
+  const pulse = .5 + .5 * Math.sin(t * (style === 'crystal' ? .72 : 1.2) + variant.seed);
+  const edge = variant.accent;
+  c.save();
+  c.globalAlpha = .24;
+  c.fillStyle = base;
+  c.fillRect(7, 7, w - 14, Math.max(12, h * .12));
+  c.globalAlpha = .72;
+  c.fillStyle = edge;
+  c.fillRect(9, 8, w - 18, 2);
+  c.fillStyle = trim;
+  for (let x = 14; x < w - 12; x += 16 + (variant.seed % 7)) c.fillRect(x, 12, 7, 2);
+  c.globalAlpha = .32;
+  c.fillStyle = light;
+  for (let y = 33; y < h - 24; y += 18) {
+    const inset = Math.min(20, Math.round((y - 33) * .06));
+    c.fillRect(10 + inset, y, Math.max(1, w - 20 - inset * 2), 1);
+  }
+  c.restore();
+
+  // The focal zone is intentionally different per art pack. It gives each
+  // room a readable purpose at a glance even when its furniture is small.
+  const fx = Math.round(w * (.5 + (variant.flip ? .08 : -.08)));
+  const fy = Math.round(h * .56);
+  const zoneW = Math.min(104, Math.max(54, Math.round(w * .34)));
+  c.save();
+  c.globalAlpha = .34;
+  c.fillStyle = edge;
+  c.fillRect(fx - zoneW / 2, fy - 16, zoneW, 2);
+  c.fillRect(fx - zoneW / 2, fy + 18, zoneW, 2);
+  c.globalAlpha = .18;
+  c.fillStyle = light;
+  c.fillRect(fx - zoneW / 2 + 5, fy - 11, zoneW - 10, 28);
+  c.globalAlpha = .75;
+  c.fillStyle = edge;
+  switch (style) {
+    case 'studio':
+      c.fillRect(fx - 22, fy - 7, 44, 13);
+      c.fillStyle = light;
+      c.fillRect(fx - 17, fy - 4, 9, 3); c.fillRect(fx - 4, fy - 4, 13, 3); c.fillRect(fx + 12, fy - 4, 5, 3);
+      break;
+    case 'civic':
+      c.fillRect(fx - 24, fy - 4, 48, 8);
+      c.fillStyle = brass; c.fillRect(fx - 15, fy - 2, 30, 2);
+      break;
+    case 'theatre':
+      c.fillRect(fx - 25, fy + 3, 50, 4);
+      c.fillStyle = brass; c.fillRect(fx - 19, fy - 8, 38, 2);
+      break;
+    case 'coast':
+      c.fillRect(fx - 20, fy - 3, 40, 7);
+      c.fillStyle = light; c.fillRect(fx - 15, fy - 1, 30, 2);
+      break;
+    case 'grove':
+      c.fillRect(fx - 15, fy - 3, 30, 6);
+      c.fillStyle = light; c.fillRect(fx - 7, fy - 12, 14, 7);
+      break;
+    case 'crystal':
+      c.fillRect(fx - 17, fy - 5, 34, 10);
+      c.fillStyle = light; c.fillRect(fx - 4, fy - 12, 8, 7); c.fillRect(fx - 1, fy - 17, 2, 5);
+      break;
+    case 'transit':
+      c.fillRect(fx - 24, fy - 3, 48, 6);
+      c.fillStyle = brass; for (let i = -18; i <= 18; i += 9) c.fillRect(fx + i, fy - 1, 5, 2);
+      break;
+    case 'hearth':
+      c.fillRect(fx - 18, fy - 4, 36, 8);
+      c.fillStyle = light; c.fillRect(fx - 10, fy - 2, 20, 2);
+      break;
+  }
+  c.globalAlpha = .18 + pulse * .16;
+  glow(c, fx, fy - 8, Math.min(38, zoneW / 2), light, 1);
+  c.restore();
   const south=a.door&&a.door.y<a.rect.y+5;
   if(!south){
     // Transom above the main work surface. Keep the elevator bay clear.
