@@ -34,7 +34,8 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
   function narrate(){
     if(card.classList.contains('folded')||document.hidden||!voice.length)return;
     const speaker=progress==='start'?0:progress==='evidence'?1:2;
-    canvas.dataset.caseActor='venue-host/'+site+'/'+speaker;
+    const actor=people[speaker]??people[0];
+    if(actor)canvas.dataset.caseActor=actor.id;
     if(cursor>=voice.length){delete canvas.dataset.caseLine;return;}
     canvas.dataset.caseLine=voice[cursor++];
   }
@@ -49,7 +50,7 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
     const chosen=progress==='0'||progress==='1';
     delete canvas.dataset.caseLine;
     card.dataset.phase=chosen?'review':reveal?'evidence':'incident';
-    const speaker=people.find(m=>m.id==='venue-host/'+site+'/0');
+    const speaker=people[0];
     const label=speaker?speaker.name+' · '+speaker.role:data!.lead;
     const line=chosen?options[2]:reveal?clue:incident;
     const metrics=document.createElement('canvas').getContext('2d')!;
@@ -64,7 +65,7 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
     const statement=h('div',{class:'case-statement'},h('strong',{text:label}),h('p',{text:incident}));
     content.replaceChildren(statement);
     if(!reveal)return;
-    const witness=people.find(m=>m.id==='venue-host/'+site+'/1');
+    const witness=people[1]??people[0];
     statement.append(h('blockquote',{},h('strong',{text:witness?witness.name+' · '+witness.role:'Witness account'}),h('p',{text:clue})));
     if(!chosen){
       content.append(h('strong',{text:'Which response reduces risk?'}));
@@ -77,7 +78,7 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
     else if(people.length){
       const who=h('select',{attrs:{'aria-label':'Debrief with'}});
       for(const m of people)who.add(new Option(m.name+' · '+m.role,m.id));
-      const reviewer=people.find(m=>m.id==='venue-host/'+site+'/2');
+      const reviewer=people[2]??people[0];
       if(reviewer)who.value=reviewer.id;
       const button=control('Draft private debrief',()=>draft(who.value,
         'University training exercise, fictional adults at '+name+'. '+incident+' Witness account: '+clue+' My choice: '+options[safe]+'. Evaluate the risks, missing evidence and a safer response. Do not send reports or contact anyone.'));

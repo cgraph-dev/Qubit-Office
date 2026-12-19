@@ -1,6 +1,5 @@
 import {projectJobs} from './job-rooms';
 import type {TeamJob} from '../../../../shared/city-team';
-import {venueStaff} from './venue-staff';
 import {names as roomNames} from '../../world/layout/departments';
 import { islandRoom } from './island-room';
 import {exhibits} from '../../world/layout/venue';
@@ -62,9 +61,10 @@ export function venueWorld(
     canvas.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D');
     canvas.setAttribute('aria-label', label);
     const source = new OfficeStore();
-    // This roster stays in the private room simulation. No desks, sessions,
-    // permission requests or task assignments are created in the live store.
-    hosts = !Object.hasOwn(exhibits,place)?[]:[0,1,2].map(slot=>venueStaff(place,slot));
+    // Scene participants come from the live City roster. Generated venue-host
+    // NPCs are deliberately excluded so every visible participant is a real
+    // agent or visitor with a stable session and clickable panel.
+    hosts = guests().filter(a=>!a.id.startsWith('venue-host/'));
     canvas.dataset.hosts=String(hosts.length);
     let previous = '';
     const originalHosts=hosts;
@@ -93,7 +93,7 @@ export function venueWorld(
     dialog?.addEventListener('room-focus',focus);
     dialog?.addEventListener('team-hosts',onTeam);
     function refresh() {
-      hosts=originalHosts.filter(a=>!assigned.has(a.id));
+      hosts=originalHosts;
       island?.refresh();
       const snap = ctx.store.snapshot;
       const here = guests();
@@ -114,7 +114,6 @@ export function venueWorld(
         local.rooms.splice(at,0,{...local.rooms[0],id:'venue/'+place+'/scene',name:title[place]??label+' · Studio',path:label+' / Studio',slot:at});
         local.rooms.forEach((room,i)=>room.slot=i);
       }
-      local.agents.push(...hosts);
       projectJobs(local,place,jobs);
       if(local.rooms.length%2 && place in exhibits){
         const suite=place==='island'?'library':place==='hospital'?'garden':place==='bank'?'archive':'gallery';
