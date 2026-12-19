@@ -44,8 +44,7 @@ import {
 } from './fireworks';
 import { BalloonBook, GreetingWheel, pickGreetTarget, RateGate, REPLY_WINDOW_MS, suggestedReply, type WheelTarget } from './greetings';
 import { doorActions, doorTarget, HEART_PIXELS, heartAt, KnockBook, KNOCK_DISTANCE, LIKE_DISTANCE, type HeartFlight } from './likes';
-import type { BuildingVis, CityFx, CityFxProp, CityScreenMap, CityView } from './scene';
-import type { LayeredCityRenderer as CityRenderer } from './layeredCityRenderer';
+import type { BuildingVis, CityFx, CityFxProp, CityRenderer, CityScreenMap, CityView } from './scene';
 import type { CityState } from './state';
 import { TeleportFade, TeleportPanel } from './teleport';
 import { drawMeter, drawMeterGlow, drawSignGlow, meterBars, meterRect, shiftEnded, signGlowLevel } from './tokens-facade';

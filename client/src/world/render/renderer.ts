@@ -1,4 +1,4 @@
-import {architecture,isometricRoomShell,stageFrame} from './interiorArt';
+import {architecture,stageFrame} from './interiorArt';
 import {roomStyle} from '../layout/roomStyle';
 import {workSignal,venueLight} from './venue-light';
 import { weather } from './weather';
@@ -503,7 +503,6 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
-      if (anim.mode === 'none') isometricRoomShell(ctx, vis.layout, this.sim.site?.place, this.detailTime, this.lighting.night);
       if (anim.mode === 'none') seasonalFloor(ctx,this.theme,p.x,p.y,p.w,p.h,this.detailTime,vis.layout.id===this.sim.building.corridor.id);
       if (anim.mode === 'none') roomAir(ctx, vis.layout, this.detailTime, (1 - this.lighting.night) * (isOvercast() ? .15 : 1));
       if (vis.layout.feature && anim.mode === 'none') {
