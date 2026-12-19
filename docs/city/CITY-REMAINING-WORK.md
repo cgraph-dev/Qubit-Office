@@ -10,6 +10,7 @@ Updated 19 December 2026. This is the execution checklist after the local City i
 - [x] Agent and visitor panels share messages, activity history, skills, terminals and work-target selection.
 - [x] Qubit Chat is the default target. Qubit CLI, Terminal, VS Code, OpenCode, Codex, Claude Code and Gemma can be selected.
 - [x] Accepted work is saved as local Markdown memory with a receipt and SHA-256 hash.
+- [x] Agent prompts include Obsidian Markdown, Bases and JSON Canvas rules for properties, wikilinks, stable revisions and graph-safe IDs.
 - [x] Obsidian-readable report, decision, Canvas and Bases exports exist.
 - [x] Tenant-scoped OpenViking lookup exists through `server/island-sources.ts`.
 - [x] Paper trading is available in the Stock Exchange panel.

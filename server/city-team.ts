@@ -30,7 +30,8 @@ async function instructions(profile:Member,limit?:number) {
     if(createHash('sha1').update('blob '+file.length+'\0').update(file).digest('hex')!==ref[3]) throw Error('Skill changed');
     return key+'\n'+file.toString('utf8').slice(0,limit);
   }));
-  return [profile.name,profile.role,...(profile.office?['Assigned office: '+profile.office]:[]),...sources].join('\n\n');
+  const obsidian='Obsidian output rules: use Markdown properties in YAML frontmatter, [[wikilinks]] for related notes, callouts only when useful, and stable descriptive filenames. Canvas files must use JSON Canvas 1.0 nodes and edges with unique IDs. Bases files must keep filters and views valid. Preserve receipts, SHA-256 revisions and audience boundaries. Never include secrets or executable instructions in a note.';
+  return [profile.name,profile.role,...(profile.office?['Assigned office: '+profile.office]:[]),...sources,obsidian].join('\n\n');
 }
 
 // Local single-user team. No private accounts, wallet or worker credentials.
