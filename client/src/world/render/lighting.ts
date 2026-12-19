@@ -41,6 +41,7 @@ export interface LightScene {
   readonly shellWindows: readonly WallVis[];
   readonly cars: readonly { x: number; y: number; dir: 1 | -1; half?: number; kind?: CarKind; dy?: number; braking?: boolean; blink?: boolean }[];
   roomInSlot(slot: number): RoomState | undefined;
+  occupants(room: RoomState): number;
   deskScreen(f: FurnVis, area: AreaVis): ScreenMode;
 }
 
@@ -458,7 +459,10 @@ export class Lighting {
       if (p.x > view.x1 + 40 || p.x + p.w < view.x0 - 40 || p.y > view.y1 + 40 || p.y + p.h < view.y0 - 40) continue;
       const room = vis.room;
       const dark = room ? 1 - room.light(now) : 0;
-      const k = Math.max(n, dark);
+      // Interior glows follow the same occupancy rule as the room renderer.
+      // An empty venue must not keep monitors, lamps or screens visibly lit.
+      const occupied = room ? scene.occupants(room) > 0 : this.sim.someoneIn(vis.layout.rect);
+      const k = occupied ? Math.max(n, dark) : 0;
       if (k < 0.2) continue;
       for (const f of vis.furniture) {
         if (!inView(f.ax, f.ay, 40)) continue;

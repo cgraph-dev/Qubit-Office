@@ -923,6 +923,10 @@ export class Renderer {
     }
   }
 
+  occupants(room: RoomState): number {
+    return this.sim.occupants(room);
+  }
+
   private drawWindow(w: WallVis, hour: number, _now: number, alpha: number, rise = 0): void {
     const { ctx } = this;
     const s = wallSprites(this.art, 'window', w.variant, 0, w.seed);
