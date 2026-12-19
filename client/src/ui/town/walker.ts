@@ -37,11 +37,13 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
   });
   const positions = new Map<string, { pos: number; dir: Dir }>();
   const route: number[] = [];
+  let fromPos=0,moveAt=-Infinity;
   stage.tabIndex = 0;
   stage.setAttribute('role', 'group');
   stage.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowDown ArrowUp W A S D');
   function step(next: number) {
     const delta = next - pos;
+    fromPos=pos;moveAt=performance.now();
     dir = delta === 1 ? 'right' : delta === -1 ? 'left' : delta > 0 ? 'down' : 'up';
     pos = next;
     positions.set(key, {pos, dir});
@@ -62,6 +64,7 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
       key = '';
       appearance = undefined;
       route.length = 0;
+      fromPos=0;moveAt=-Infinity;
       delete stage.dataset.feet;
     },
     changed(id: string) { return key !== id; },
@@ -105,8 +108,11 @@ export function roomWalker(stage: HTMLCanvasElement, reduced: HTMLInputElement) 
         pose: walking ? 'walk' : 'stand',
         frame: walking ? Math.floor(now / 110) : 0,
       });
-      const x = (pos % stride) * 4,
-        y = Math.floor(pos / stride) * 4;
+      const progress=reduced.checked?1:Math.min(1,Math.max(0,(now-moveAt)/180));
+      const eased=progress*progress*(3-2*progress);
+      const fromX=(fromPos%stride)*4,fromY=Math.floor(fromPos/stride)*4;
+      const toX=(pos%stride)*4,toY=Math.floor(pos/stride)*4;
+      const x=fromX+(toX-fromX)*eased,y=fromY+(toY-fromY)*eased;
       c.save();
       c.imageSmoothingEnabled = false;
       contact(c, x, y);
