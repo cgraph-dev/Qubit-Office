@@ -817,7 +817,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     story?.dispose();story=undefined;storyKey=key;
     if(!key||!world||!canvas)return;
     story=casePanel(place,places.get(place)??place,scope,scene().map(member),prepare,canvas);
-    world.append(story.card);
+    // Awareness cases live in the room's real speech bubbles. The old bottom
+    // card exposed manual scene controls and made every building look like a
+    // separate page. Keep the engine mounted headlessly so it can continue to
+    // drive real occupants without rendering that panel.
+    story.card.hidden=true;
+    story.card.setAttribute('aria-hidden','true');
   }
   function render(){
     roomStory();

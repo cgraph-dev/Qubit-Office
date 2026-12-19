@@ -27,22 +27,30 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
   heading.append(h('strong',{text:topics[topic]}),fold);
   card.append(heading,content,note);
   let progress='';
-  try{progress=localStorage.getItem(key)??'';}catch{/* session only */}
+  let cycle=0;
+  try{
+    progress=localStorage.getItem(key)??'';
+    cycle=Number(localStorage.getItem(key+'.cycle')??0)||0;
+  }catch{/* session only */}
   let tick=0;
   let voice:string[]=[];
   let cursor=0;
   function narrate(){
     if(card.classList.contains('folded')||document.hidden||!voice.length)return;
     const speaker=progress==='start'?0:progress==='evidence'?1:2;
-    const actor=people[speaker]??people[0];
+    const actor=people.length ? people[(speaker+cycle)%people.length] : people[0];
     if(actor)canvas.dataset.caseActor=actor.id;
     if(cursor>=voice.length){delete canvas.dataset.caseLine;return;}
     canvas.dataset.caseLine=voice[cursor++];
   }
   function save(value:string){
     progress=value;
-    try{localStorage.setItem(key,value);}catch{note.textContent='Progress lasts only while this panel stays open.';}
+    try{
+      localStorage.setItem(key,value);
+      localStorage.setItem(key+'.cycle',String(cycle));
+    }catch{note.textContent='Progress lasts only while this room is open.';}
     draw();
+    advance();
 
   }
   function draw(){
@@ -50,7 +58,7 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
     const chosen=progress==='0'||progress==='1';
     delete canvas.dataset.caseLine;
     card.dataset.phase=chosen?'review':reveal?'evidence':'incident';
-    const speaker=people[0];
+    const speaker=people.length ? people[cycle%people.length] : people[0];
     const label=speaker?speaker.name+' · '+speaker.role:data!.lead;
     const line=chosen?options[2]:reveal?clue:incident;
     const metrics=document.createElement('canvas').getContext('2d')!;
@@ -91,11 +99,24 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
   let advanceTimer=0;
   function advance(){
     clearTimeout(advanceTimer);
-    if(progress!=='start')return;
+    const delay = progress==='start'
+      ? Math.max(5000,voice.length*2900)
+      : progress==='evidence' ? 11000 : 17000;
     advanceTimer=window.setTimeout(()=>{
       if(document.hidden||card.classList.contains('folded'))return advance();
-      save('evidence');
-    },Math.max(5000,voice.length*2900));
+      if(progress==='start') save('evidence');
+      else if(progress==='evidence') save(String(safe));
+      else {
+        cycle++;
+        progress='start';
+        try{
+          localStorage.setItem(key,'start');
+          localStorage.setItem(key+'.cycle',String(cycle));
+        }catch{/* session only */}
+        draw();
+        advance();
+      }
+    },delay);
   }
   if(!['0','1','evidence'].includes(progress))progress='start';
   draw();advance();
