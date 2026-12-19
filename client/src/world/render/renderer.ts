@@ -545,7 +545,7 @@ export class Renderer {
           stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime);
           ctx.restore();
           this.motion=true;
-        }else if(p.w>112 && p.h>116){
+        }else if(p.w>112 && p.h>116 && this.roomHasOccupants(vis)){
           venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night);
         }
       }
@@ -829,8 +829,7 @@ export class Renderer {
     if (anim.walls < 1) ctx.globalAlpha = anim.walls;
     ctx.drawImage(vis.walls, p.x, p.y - WALL_MARGIN + rise);
     if(anim.mode==='none'){
-      const v=this.sim.visitor;
-      const inside=!!v&&v.x>=p.x&&v.x<p.x+p.w&&v.y>=p.y&&v.y<p.y+p.h;
+      const inside=this.roomHasOccupants(vis);
       architecture(ctx,vis.layout,this.sim.site?.place,this.detailTime,this.lighting.night,inside);
     }
     // itens de parede dinâmicos
@@ -842,6 +841,12 @@ export class Renderer {
       this.drawSign(vis, vis.sign, slide);
       ctx.globalAlpha = 1;
     }
+  }
+
+  /** Occupancy is the single source of truth for room activity and lighting. */
+  private roomHasOccupants(vis: AreaVis): boolean {
+    if (vis.room) return this.sim.occupants(vis.room) > 0;
+    return this.sim.someoneIn(vis.layout.rect);
   }
 
   private drawWallItem(vis: AreaVis, w: WallVis, now: number, hour: number, rise: number): void {
@@ -861,7 +866,7 @@ export class Renderer {
         return;
       }
       case 'light_switch': {
-        const on = this.lighting.level(vis, now) >= 0.3;
+        const on = this.roomHasOccupants(vis) && this.lighting.level(vis, now) >= 0.3;
         const s = wallSprites(this.art, 'light_switch', on ? 'on' : 'off', 0, w.seed);
         if (!s) return;
         const o = wallItemOrigin(w, s.base);

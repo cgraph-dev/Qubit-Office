@@ -228,6 +228,11 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
   const south=a.door&&a.door.y<a.rect.y+5;
+  // Pixel wall windows are authoritative. Scenic panes are only an accent for
+  // a wall that has no existing window sprites, so the two systems can never
+  // occupy the same wall slot.
+  const hasFaceWindows=a.wallItems.some(it=>it.kind==='window'&&it.on==='face');
+  const hasSouthWindows=a.wallItems.some(it=>it.kind==='window'&&it.on==='south');
   if(!south){
     // Transom above the main work surface. Keep the elevator bay clear.
     const lobby=a.kind==='reception';
@@ -235,7 +240,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     const oldWindows=a.wallItems.filter(it=>it.kind==='window'&&it.on==='face').map(it=>it.cx-a.rect.x*TILE);
     const candidates=lobby?[w-122] as number[]:[12,(w-width)/2,Math.max(12,w-width-12)];
     const clear=(left:number)=>oldWindows.every(windowX=>windowX<left-24||windowX>left+width+24);
-    const vistaX=candidates.find(clear);
+    const vistaX=hasFaceWindows?undefined:candidates.find(clear);
     // Existing pixel windows remain the source of truth when the room has no
     // gap large enough for a scenic pane. Never stack two window systems.
     if(vistaX!==undefined){
@@ -253,18 +258,19 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     }
   }else{
     // Recessed bays on either side of the entrance.
-    for(const x of [13,w-93]){
+    if(!hasSouthWindows) for(const x of [13,w-93]){
       box(c,x,2,80,27,base);box(c,x,1,80,2,brass);
       box(c,x,26,80,4,ink);box(c,x,26,80,1,brass);
       vista(c,x+4,4,style,t,night,seed+x);
     }
   }
+  const fixturePower=occupied?1:.02;
   for(const x of [16,w-18]){
     const length=11+seed%9;
     box(c,x,0,2,length,ink);box(c,x-3,length,8,2,ink);
     box(c,x-5,length+2,12,11,base);box(c,x-4,length+3,10,9,brass);
     box(c,x-2,length+3,6,9,'#fffae2');box(c,x-4,length+13,10,2,ink);
-    glow(c,x,length+8,28,brass,.58);
+    glow(c,x,length+8,28,brass,.58*fixturePower);
   }
   for(const edge of [0,w-8]){
     box(c,edge,0,8,h,ink);box(c,edge+1,1,6,h-2,base);box(c,edge+2,1,2,h-2,trim);
@@ -274,7 +280,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     const u=edge+4;
     box(c,u-4,13,8,15,ink);box(c,u-3,14,6,12,trim);box(c,u-2,15,4,10,light);
     box(c,u-1,16,2,8,'#ffffd9');
-    glow(c,u,21,24,light,.25+night*.22+.04*Math.sin(t*2+seed));
+    glow(c,u,21,24,light,(.25+night*.22+.04*Math.sin(t*2+seed))*fixturePower);
   }
   if(a.door){
     const x=(a.door.x-a.rect.x+a.door.w/2)*TILE,v=south?29:h-12;
@@ -284,7 +290,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     }
   }
   // Fireflies, falling petals, luminous motes or stage lights.
-  if(style==='theatre'||style==='studio'){
+  if(occupied&&(style==='theatre'||style==='studio')){
     for(let i=0;i<2;i++){
       const u=i?w-38:38;
       const end=u+(i?-1:1)*(41+Math.sin(t*.64+seed)*23);
@@ -292,7 +298,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
       glow(c,end,h-25,24,light,.14);
     }
   }
-  if(style==='grove'||style==='crystal'||style==='hearth'||style==='coast'){
+  if(occupied&&(style==='grove'||style==='crystal'||style==='hearth'||style==='coast')){
     for(let i=0;i<8;i++){
       const k=i*29+seed;
       const u=25+k%(w-58)+7*Math.sin(t*.94+k);
