@@ -11,7 +11,6 @@ import { roomAir, furnishings } from './roomDetails';
 import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
-import { drawIsometricAssets } from './isometricAssets';
 // Desenho do mundo por frame: camada externa -> pisos -> paredes/itens de parede -> entidades
 // ordenadas por profundidade -> luz/escuridão -> ícones. A passada em espaço de tela (texto
 // nítido) fica em overlay.ts.
@@ -642,13 +641,6 @@ export class Renderer {
       const x1 = Math.min(l.x + l.c.width, Math.ceil(vx1));
       const y1 = Math.min(l.y + l.c.height, Math.ceil(vy1));
       if (x1 > x0 && y1 > y0) ctx.drawImage(l.c, x0 - l.x, y0 - l.y, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
-    }
-    // Replacement authored asset family. It sits above the legacy furniture
-    // cache and below agents, so every room visibly uses the new style while
-    // characters and interaction hit-testing remain unchanged.
-    for (const vis of this.areas.values()) {
-      if (!visible(vis.px.x, vis.px.y, vis.px.w, vis.px.h)) continue;
-      drawIsometricAssets(ctx, vis.layout, this.sim.site?.place, this.detailTime);
     }
     this.iconCount = 0;
     for (const e of ents) {

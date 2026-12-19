@@ -4,7 +4,6 @@ import type { Camera as CityCamera } from '../camera';
 import type { CityState } from './state';
 import type { LocalPlayer } from './players';
 import type { WorldSceneMe } from '../../../../shared/world/api';
-import { drawCitySurface } from './citySurface';
 import type { WorldOptions } from '../api';
 
 /** Layered presentation pipeline for the full-city map. */
@@ -45,7 +44,6 @@ export class LayeredCityRenderer {
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, w, h);
     c.drawImage(this.scene, 0, 0, w, h);
-    drawCitySurface(c, w, h, now, opts.powerSave === true || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches));
     this.grade(c, w, h, now, opts.powerSave === true);
   }
 
