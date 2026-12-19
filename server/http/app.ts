@@ -8,6 +8,7 @@ import {semanticSearch} from '../city-ollama';
 import {CityTeam} from '../city-team';
 import { projectSearch } from '../island-project';
 import { islandSources, readIslandMemory } from '../island-sources';
+import {cityTargetAvailability} from '../city-targets';
 import { BusinessAccounts } from '../model/business-accounts';
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
 import { companyId, companyLimit, parseCompany } from '../../shared/companies';
@@ -413,6 +414,10 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (isRemote(req) && isLocalOnlyPath(path)) {
       req.resume();
       sendJson(res, 403, { error: tr('rota só do próprio computador (hooks, plugins e o auxiliar do host)') });
+      return true;
+    }
+    if(path==='/api/city-targets'&&req.method==='GET'){
+      void cityTargetAvailability().then(value=>sendJson(res,200,value)).catch(()=>sendJson(res,503,{code:'target_probe_unavailable'}));
       return true;
     }
     if(path==='/api/city-team' && deps.companies){
