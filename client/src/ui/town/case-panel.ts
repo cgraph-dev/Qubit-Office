@@ -85,7 +85,8 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
       button.prepend(cityBadge('inbox'));
       content.append(who,button,h('small',{text:'Review the draft before sending. No automatic dispatch.'}));
     }
-    content.append(control('Replay scene',()=>{save('start');advance()}));
+    // Scene progression is automatic. There is deliberately no replay action
+    // in the room panel, so the building keeps its live activity loop.
   }
   let advanceTimer=0;
   function advance(){

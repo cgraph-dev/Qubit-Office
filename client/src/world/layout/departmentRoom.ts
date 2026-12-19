@@ -214,5 +214,10 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
     b.furn('floor_lamp', 5, 4);
     pair(7, 8);
   }
+  // Every department keeps two visible operational positions. They give
+  // on-shift agents a stable place to work, present equipment or coordinate,
+  // even when a room has no special exhibit furniture.
+  b.spot('stand', 7, 10, 'up', { group: 'practice:' + d });
+  b.spot('stand', 8, 10, 'up', { group: 'practice:' + d });
   return b.build();
 }

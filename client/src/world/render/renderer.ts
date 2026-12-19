@@ -1609,7 +1609,9 @@ export class Renderer {
       const strength = (room.phase === 'building' ? 0.5 : 0.74) + 0.1 * n;
       // durante a montagem/desmontagem, a escuridão acompanha o piso visível (o pátio não escurece)
       const cover = room.phase === 'building' || room.phase === 'dismantling' ? buildAnim(room.phase, room.progress(now)).floor : 1;
-      const dark = (1 - light) * strength * cover * (this.sim.site?.place ? .32 : 1);
+      // Venue interiors should read as genuinely unlit. Keep a little sprite
+      // detail for navigation, while pushing the room into clear penumbra.
+      const dark = (1 - light) * strength * cover * (this.sim.site?.place ? .72 : 1);
       if (dark <= 0.01) continue;
       const s = vis.layout.shade;
       ctx.fillStyle = `rgba(8,12,36,${dark})`;

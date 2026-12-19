@@ -1,4 +1,5 @@
 import { sceneAt } from './idle';
+import { hash32 } from '../../../../shared/hash';
 
 // A room is a workplace only where visitors could reasonably sit down to work.
 // Room notes are preserved even when a venue no longer advertises a desk floor.
@@ -19,8 +20,23 @@ export function venueSequence(
   dedicated: boolean,
   count: number,
   visit: number,
+  randomSeed?: number,
 ) {
   if (!count || (dedicated && visit % 2 === 0)) return { index: -1, elapsed: age };
+  if (randomSeed !== undefined) {
+    const length = Math.max(1, duration);
+    let remaining = Math.max(0, age);
+    let slot = 0;
+    while (remaining > 0) {
+      const seconds = 6 + (hash32(`${randomSeed}:${visit}:${slot}`) % 7);
+      if (remaining < seconds) return { index: (slot + visit) % count, elapsed: remaining };
+      remaining -= seconds;
+      slot++;
+      if (remaining >= length) remaining %= length;
+      if (slot > 120) break;
+    }
+    return { index: (slot + visit) % count, elapsed: remaining };
+  }
   return sceneAt(age, count, duration, dedicated ? Math.floor(visit / 2) : visit);
 }
 

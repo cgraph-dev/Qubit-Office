@@ -1950,13 +1950,38 @@ export class Sim {
     return true;
   }
 
+  /** A short, non-graphic restroom break that also visits a sink afterwards. */
+  private planBathroomBreak(ch: Character): boolean {
+    const stall = this.spots.findFree('stall', { by: ch.id, rng: ch.rng });
+    if (!stall || !this.reserveTemp(ch, stall)) return false;
+    const steps: Step[] = [];
+    this.pushLeave(ch, steps);
+    steps.push({ t: 'go', tx: stall.tx, ty: stall.ty }, { t: 'stall', spot: stall.id, ms: between(ch.rng, 5000, 12000), phase: 0 });
+    steps.push({ t: 'do', fn: () => this.spots.release(stall.id, ch.id) });
+    const sink = this.spots.findFree('sink', { near: { tx: stall.tx, ty: stall.ty }, by: ch.id, rng: ch.rng });
+    if (sink && this.reserveTemp(ch, sink)) {
+      steps.push(
+        { t: 'go', tx: sink.tx, ty: sink.ty, fx: sink.x, fy: sink.y, dir: sink.dir },
+        { t: 'act', pose: 'use', ms: 2200 },
+        { t: 'do', fn: () => this.spots.release(sink.id, ch.id) },
+      );
+    }
+    ch.queue.push(...steps);
+    this.pushHome(ch, 'none');
+    return true;
+  }
+
   private planOuting(ch: Character, now: number): boolean {
     const near = { tx: ch.tx, ty: ch.ty };
     const rng = ch.rng;
     if(this.site && onShift(ch,this.site.place)){
-      ch.nextOutingAt=now+9000+ch.rng()*4500;
+      ch.nextOutingAt=now+4500+ch.rng()*3500;
       const hall='venue/'+this.site.place;
       const slot=Number(ch.id.split('/')[2]);
+      // Real workplaces have short private breaks during a shift. Keep the
+      // behavior observable and non-graphic, with the same stall and sink
+      // actions used by the normal office simulation.
+      if (ch.rng() < 0.2 && this.planBathroomBreak(ch)) return true;
       // A lead tends the main exhibit. The liaison and reviewer visit separate
       // staffed work areas and fall back to the public hall when all are busy.
       if(slot>0){

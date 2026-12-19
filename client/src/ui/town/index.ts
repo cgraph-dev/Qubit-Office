@@ -28,6 +28,7 @@ import { zooTour } from './excursions';
 import { beachAt, beachDuration, volleyDuration } from './idle';
 import { beachMessage } from './beachVisit';
 import { hasWorkrooms, programme, stayLength, venueSequence } from './venueLife';
+import { hash32 } from '../../../../shared/hash';
 import { exchange } from './dialogue';
 import { roomRoster, visitors } from './presence';
 import { roomView } from './roomView';
@@ -199,6 +200,7 @@ function openHarbor(ctx: UiContext) {
       primary >= 0,
       choices.length,
       live?.visit ?? Math.floor(clock / duration),
+      hash32(venue),
     );
     // A frozen clock cannot reach the second scene on a dedicated waterfront stage.
     const stillCatch = check.checked && (venue === 'marina' || venue === 'beach')

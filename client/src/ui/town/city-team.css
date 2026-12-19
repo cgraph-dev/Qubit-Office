@@ -74,7 +74,7 @@
 .crew-actions{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ui-root .city-team>.crew-tabs{background:#251830;border-bottom:2px solid #140f1d;padding:9px}
 .ui-root .city-team>.crew-tabs button,.ui-root .crew-left .crew-actions button,.ui-root .crew-left .crew-route button,.ui-root .crew-buildings button{display:flex;gap:6px;align-items:center;justify-content:flex-start;min-height:36px;border-radius:3px;box-shadow:0 2px #170e22,inset 0 2px #ffffff18,inset 0 -2px #1f102840}
-.ui-root .city-team>.crew-tabs button{font-size:13px;padding:6px 4px;gap:4px}
+.ui-root .city-team>.crew-tabs button{font-size:13px;padding:7px 6px;gap:6px;min-height:40px}
 .ui-root .crew-left .crew-route button,.ui-root .crew-buildings button{width:100%;margin:0 0 5px;text-align:left;background:#352644;border:1px solid #624775;padding-inline:9px}
 .crew-route small,.crew-buildings small{margin-left:auto;color:#ffdc91;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ui-root .crew-left .crew-person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 9px;padding:9px;background:#31243f;min-height:68px;margin-bottom:5px}
@@ -131,6 +131,11 @@
 .crew-profile .crew-actions,.crew-command,.crew-console .crew-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .crew-profile .crew-actions{padding:0 9px 10px}
 .ui-root .crew-profile .crew-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px}
+.ui-root .city-team>.crew-tabs button svg,.ui-root .city-team>.crew-tabs button .city-badge,
+.ui-root .crew-profile button svg,.ui-root .crew-profile button .city-badge{flex:0 0 18px;width:18px;height:18px;object-fit:contain;display:inline-grid;place-items:center}
+.ui-root .crew-directory{gap:8px;padding:8px}
+.ui-root .crew-directory [data-building]{min-height:54px;padding:7px 9px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px}
+.ui-root .crew-profile{margin:8px 0}
 .ui-root .crew-profile .crew-actions button:last-child{background:#1d4650;color:#9cffee;border-color:#509e9e}
 .crew-console{display:flex;flex-direction:column;min-height:340px;flex:1;gap:9px}
 .crew-filters{display:flex;gap:6px}
