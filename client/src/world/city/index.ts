@@ -31,7 +31,7 @@ import { Minimap } from './minimap';
 import { noticeText, type NoticePlace } from './notice';
 import { createVisitScene, type VisitScene } from '../visit';
 import { LocalPlayer, MoveSender, pathPoints } from './players';
-import { CityRenderer } from './scene';
+import { LayeredCityRenderer as CityRenderer } from './layeredCityRenderer';
 import { resumePlacement, type CityResume } from './resume';
 import { CitySocial } from './social';
 import { CityState, type CityEffect } from './state';

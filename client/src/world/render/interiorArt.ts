@@ -348,6 +348,54 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   c.restore();
 }
 
+/**
+ * Full room shell used by the replacement presentation pipeline. It is an
+ * opaque, pseudo-isometric floor and wall set painted before furniture and
+ * characters. The old tile floor remains underneath as a collision-safe
+ * fallback, while this pass supplies the visible room identity.
+ */
+export function isometricRoomShell(c:C,a:AreaLayout,place:string|undefined,t:number,night:number){
+  if(a.kind==='corridor'||a.id.endsWith('/scene')||a.rect.w<12||a.rect.h<8)return;
+  const w=a.rect.w*TILE,h=a.rect.h*TILE;
+  const style=roomStyle(a,place),[base,trim,brass,light]=finishes[style];
+  const variant=roomArtVariant(a.id,style);
+  const seed=variant.seed;
+  c.save(); c.translate(a.rect.x*TILE,a.rect.y*TILE);
+  const inset=5, top=8, bottom=h-7;
+  c.fillStyle='#100d24'; c.globalAlpha=.92; c.fillRect(inset,top,w-inset*2,bottom-top);
+  c.globalAlpha=.95;
+  // Two receding side walls create the reference's compact isometric read.
+  c.fillStyle=base;
+  c.beginPath(); c.moveTo(inset,top); c.lineTo(w*.22,top+18); c.lineTo(w*.22,bottom-18); c.lineTo(inset,bottom); c.closePath(); c.fill();
+  c.fillStyle=trim;
+  c.beginPath(); c.moveTo(w-inset,top); c.lineTo(w*.78,top+18); c.lineTo(w*.78,bottom-18); c.lineTo(w-inset,bottom); c.closePath(); c.fill();
+  // The working floor is a skewed stage with a material-specific border.
+  c.fillStyle=brass;
+  c.beginPath(); c.moveTo(w*.22,top+18); c.lineTo(w*.78,top+18); c.lineTo(w*.88,bottom-18); c.lineTo(w*.12,bottom-18); c.closePath(); c.fill();
+  c.fillStyle=style==='studio'||style==='crystal'?'#17254b':style==='hearth'?'#5c2e38':style==='grove'?'#234a3b':'#173e50';
+  c.beginPath(); c.moveTo(w*.24,top+21); c.lineTo(w*.76,top+21); c.lineTo(w*.84,bottom-21); c.lineTo(w*.16,bottom-21); c.closePath(); c.fill();
+  c.globalAlpha=.38; c.strokeStyle=light; c.lineWidth=1;
+  for(let i=0;i<6;i++){
+    const u=(i+1)/7;
+    c.beginPath(); c.moveTo(w*(.24+.52*u),top+21); c.lineTo(w*(.16+.68*u),bottom-21); c.stroke();
+  }
+  for(let i=1;i<5;i++){
+    const u=i/5, y=top+21+(bottom-top-42)*u;
+    c.beginPath(); c.moveTo(w*(.24-.08*u),y); c.lineTo(w*(.76+.08*u),y); c.stroke();
+  }
+  c.globalAlpha=.8; c.fillStyle=light;
+  const railY=top+3;
+  c.fillRect(inset+3,railY,w-inset*2-6,2);
+  for(let x=inset+12;x<w-inset-8;x+=18+(seed%5))c.fillRect(x,railY+4,6,2);
+  // A single overhead key light anchors the room without hiding agents.
+  const lx=variant.flip?w*.68:w*.32, ly=top+22;
+  const glow=c.createRadialGradient(lx,ly,0,lx,ly,Math.min(70,w*.32));
+  glow.addColorStop(0,light+'7c'); glow.addColorStop(1,light+'00');
+  c.globalAlpha=.35+.12*Math.sin(t*.8+seed); c.fillStyle=glow; c.fillRect(0,0,w,h);
+  c.globalAlpha=.95; c.fillStyle=brass; c.fillRect(lx-8,ly-2,16,3); c.fillStyle=light; c.fillRect(lx-3,ly+2,6,3);
+  c.restore();
+}
+
 // A threshold in front of the scenic backdrop leaves the actors and the
 // center of the doorway clear. Reduced motion supplies a fixed clock.
 export function stageFrame(c:C,w:number,h:number,style:Finish,t:number){
