@@ -2,6 +2,7 @@ import { recital } from './performance';
 import { FURNITURE, TILE } from '../../art/api';
 import type { AreaLayout } from '../layout/types';
 import type { FurnVis } from './scene';
+import { finishes, type Finish } from '../layout/roomStyle';
 
 type C = CanvasRenderingContext2D;
 const ink = '#30283e',
@@ -145,7 +146,7 @@ export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
 }
 
 // Sprite-local props. Never draw over the monitor or over a seated character.
-export function furnishings(c: C, f: FurnVis, x: number, y: number, width: number, t: number) {
+export function furnishings(c: C, f: FurnVis, x: number, y: number, width: number, t: number, style: Finish = 'civic') {
   const tick = t + (f.seed % 73);
   const kind = f.kind;
   if (f.variant?.startsWith('rock:')) {
@@ -441,6 +442,35 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
   } else if (kind === 'printer' || kind === 'arcade' || kind === 'coffee_machine') {
     c.fillStyle = Math.sin(tick * 3) > 0.4 ? '#a2ffe4' : '#3e8983';
     c.fillRect(x + width - 5, y + 5, 2, 1);
+  } else if (kind === 'plant_small' || kind === 'plant_tall') {
+    const [, trim, brass, light] = finishes[style];
+    const sway = Math.sin(tick * 1.8 + f.seed) * (kind === 'plant_tall' ? 2 : 1);
+    c.save();
+    c.globalAlpha = .78;
+    c.fillStyle = light;
+    c.fillRect(x + Math.round(width / 2 + sway), y + 3, 2, kind === 'plant_tall' ? 10 : 6);
+    c.fillStyle = trim;
+    for (let i = 0; i < (kind === 'plant_tall' ? 4 : 3); i++) {
+      const leaf = Math.sin(tick * 1.4 + f.seed + i * 1.7) * (3 + i);
+      const yy = y + 5 + i * 4;
+      c.fillRect(x + Math.round(width / 2 + leaf) - 3, yy, 5, 2);
+      c.fillRect(x + Math.round(width / 2 - leaf) - 1, yy + 2, 4, 1);
+    }
+    c.fillStyle = brass;
+    c.fillRect(x + Math.round(width / 2) - 3, y + (kind === 'plant_tall' ? 16 : 12), 7, 2);
+    c.restore();
+  } else if (kind === 'office_chair' || kind === 'office_chair_front' || kind === 'cafe_chair' || kind === 'armchair' || kind === 'bench') {
+    const [, trim, brass, light] = finishes[style];
+    const shimmer = Math.sin(tick * 2.2 + f.seed) > .25;
+    c.save();
+    c.globalAlpha = shimmer ? .72 : .34;
+    c.fillStyle = light;
+    c.fillRect(x + 2, y + 3, Math.max(3, width - 5), 1);
+    c.fillStyle = brass;
+    c.fillRect(x + 1, y + 5, Math.max(4, width - 3), 1);
+    c.fillStyle = trim;
+    c.fillRect(x + 3, y + 7, Math.max(2, width - 7), 1);
+    c.restore();
   }
 }
 

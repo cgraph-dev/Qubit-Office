@@ -1135,7 +1135,7 @@ export class Renderer {
     }
     if (!overlayOnly) ctx.drawImage(hard ? this.opaqueOnly(s.canvas) : s.canvas, dx, dy);
     if (!front) {
-      furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime);
+      furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime,roomStyle(area.layout,this.sim.site?.place));
       if (f.variant === 'department:screen') {
         this.safe(() => this.art.drawScreen(ctx, { x: dx + 15, y: dy + 8, w: 66, h: 33 }, 'show', this.detailTime * 1000, f.seed + Math.floor(this.detailTime / 150)));
       } else if (f.kind === 'desk' && s.rects?.screen) {

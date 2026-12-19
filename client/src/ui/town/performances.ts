@@ -119,8 +119,16 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       held,
       frame: motion?.frame ?? Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
+    const actorScale = id === 'studio' ? 1.35 : 1;
     r(x - 8, ground - 2, 16, 4, '#1b183c55');
-    c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
+    if (actorScale === 1) c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
+    else {
+      c.save();
+      c.translate(Math.round(x), Math.round(y));
+      c.scale(actorScale, actorScale);
+      c.drawImage(s.canvas, -s.ax, -s.ay);
+      c.restore();
+    }
   }
   function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {
     const { base, front } = furnitureSprites(kind);
@@ -437,7 +445,8 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
         r(x, 46, 12, 4, cream);
         r(x + 2, 43, 4, 5, pink);
       }
-      if (id === 'studio') person(2, 193, 101, 'talk');
+      // Studio scenes use the real first cast member, never a placeholder NPC.
+      if (id === 'studio' && cast.length) person(0, 193, 101, 'talk');
     } else {
       for (const d of [-1, 1])
         for (let i = 0; i < 70; i++)
