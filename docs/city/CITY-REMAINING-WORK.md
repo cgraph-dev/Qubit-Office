@@ -52,6 +52,8 @@ Each room now derives a stable unique variant from its room ID. Variants select 
 
 Every public place now has a concise world-logic record with department, purpose, inputs, outputs, roles and interactions. Building directory entries expose that purpose, and entered rooms publish the same department and interaction contract to the room UI.
 
+Habblaud-style purpose rooms are now created from active work. Brainstorming briefs create an Idea Studio, debugging and QA briefs create a Debug Lab, and urgent or safety briefs create Incident Response. The assigned agents and work outputs stay attached to the generated room.
+
 ### P1.3 Make work targets real
 
 - [x] Record the selected target on every job.
