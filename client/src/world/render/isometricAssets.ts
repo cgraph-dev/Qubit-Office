@@ -9,7 +9,15 @@ const rect=(c:C,x:number,y:number,w:number,h:number,fill:string)=>{c.fillStyle=f
 
 /** A deterministic asset family that replaces the visual furniture layer. */
 export function drawIsometricAssets(c:C,a:AreaLayout,place:string|undefined,t:number){
-  if(a.kind==='corridor'||a.id.endsWith('/scene')||a.rect.w<12||a.rect.h<8)return;
+  if(a.kind==='corridor'){
+    const w=a.rect.w*TILE,h=a.rect.h*TILE;c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
+    for(let x=18;x<w-12;x+=48){
+      rect(c,x,8,18,3,'#0b1021');rect(c,x+2,9,14,1,'#73f4ec');
+      rect(c,x+5,h-18,8,6,'#0b1021');rect(c,x+6,h-17,6,3,'#f3d37a');
+    }
+    c.globalAlpha=.5;c.fillStyle='#9cf8ff';c.fillRect(0,12,w,1);c.restore();return;
+  }
+  if(a.id.endsWith('/scene')||a.rect.w<12||a.rect.h<8)return;
   const style=roomStyle(a,place),v=roomArtVariant(a.id,style);
   const w=a.rect.w*TILE,h=a.rect.h*TILE; c.save(); c.translate(a.rect.x*TILE,a.rect.y*TILE);
   const ink='#0b1021', edge=v.accent, light=style==='crystal'?'#d9b8ff':style==='studio'?'#9cf8ff':'#ffe19a';

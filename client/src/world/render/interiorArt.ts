@@ -355,7 +355,18 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
  * fallback, while this pass supplies the visible room identity.
  */
 export function isometricRoomShell(c:C,a:AreaLayout,place:string|undefined,t:number,night:number){
-  if(a.kind==='corridor'||a.id.endsWith('/scene')||a.rect.w<12||a.rect.h<8)return;
+  if(a.kind==='corridor'){
+    const w=a.rect.w*TILE,h=a.rect.h*TILE;
+    c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
+    c.fillStyle='#101b35';c.fillRect(0,0,w,h);
+    c.fillStyle='#1f4160';c.fillRect(0,4,w,h-8);
+    c.fillStyle='#55e2e4';c.globalAlpha=.6;c.fillRect(0,5, w,2);c.fillRect(0,h-7,w,2);
+    c.globalAlpha=.35;c.fillStyle='#d9bb78';c.fillRect(0,h*.48,w,3);
+    for(let x=10;x<w;x+=24){c.fillStyle='#73f4ec';c.globalAlpha=.38;c.fillRect(x,10,3,h-20);c.fillStyle='#f7d779';c.globalAlpha=.65;c.fillRect(x+4,h*.48-3,10,2);}
+    c.globalAlpha=.2;c.fillStyle='#b9ffff';for(let y=16;y<h-12;y+=18)c.fillRect(0,y,w,1);
+    c.restore();return;
+  }
+  if(a.id.endsWith('/scene')||a.rect.w<12||a.rect.h<8)return;
   const w=a.rect.w*TILE,h=a.rect.h*TILE;
   const style=roomStyle(a,place),[base,trim,brass,light]=finishes[style];
   const variant=roomArtVariant(a.id,style);
