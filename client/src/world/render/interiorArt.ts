@@ -107,6 +107,27 @@ export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,s
   }else{
     box(c,sun-3,5,6,8,brass);box(c,sun-4,6,8,6,brass);
   }
+  // Animated glass reflections stay clipped to the pane. They add depth to
+  // every district without introducing a second window sprite or changing
+  // the placement of the original pixel frames.
+  c.save();
+  c.globalAlpha = night > .55 ? .18 : .24;
+  c.strokeStyle = '#fff8d8';
+  c.lineWidth = 1;
+  const sweep = (t * 9 + seed) % 92 - 18;
+  for (const offset of [0, 27]) {
+    c.beginPath();
+    c.moveTo(sweep + offset, 1);
+    c.lineTo(sweep + offset - 8, 18);
+    c.stroke();
+  }
+  c.globalAlpha = night > .55 ? .16 : .2;
+  c.fillStyle = '#fff4bd';
+  for (let i = 0; i < 6; i++) {
+    const u = (seed + i * 19 + Math.floor(t * 3)) % 70;
+    c.fillRect(u, 18 - (i % 3), 5 + (i % 2) * 3, 1);
+  }
+  c.restore();
   for(let i=0;i<5;i++){
     const u=(i*17+seed+t*2)%84-9;
     box(c,u,2+(i*7)%6,6+i,1,'#fffada8a');
