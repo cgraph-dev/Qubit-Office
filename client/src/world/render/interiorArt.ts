@@ -190,6 +190,82 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const seed=a.rect.x*7+a.rect.y*13+a.id.length*31+(a.department?.length??0);
   const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
+  // Gradium-inspired room depth pass. The canvas remains pixel-art, but every
+  // room now has a ceiling rail, a material-specific floor grid and one
+  // deterministic focal work zone. These are painted behind the existing
+  // furniture so collision, seats and character silhouettes stay untouched.
+  const pulse = .5 + .5 * Math.sin(t * (style === 'crystal' ? .72 : 1.2) + variant.seed);
+  const edge = variant.accent;
+  c.save();
+  c.globalAlpha = .24;
+  c.fillStyle = base;
+  c.fillRect(7, 7, w - 14, Math.max(12, h * .12));
+  c.globalAlpha = .72;
+  c.fillStyle = edge;
+  c.fillRect(9, 8, w - 18, 2);
+  c.fillStyle = trim;
+  for (let x = 14; x < w - 12; x += 16 + (variant.seed % 7)) c.fillRect(x, 12, 7, 2);
+  c.globalAlpha = .32;
+  c.fillStyle = light;
+  for (let y = 33; y < h - 24; y += 18) {
+    const inset = Math.min(20, Math.round((y - 33) * .06));
+    c.fillRect(10 + inset, y, Math.max(1, w - 20 - inset * 2), 1);
+  }
+  c.restore();
+
+  // The focal zone is intentionally different per art pack. It gives each
+  // room a readable purpose at a glance even when its furniture is small.
+  const fx = Math.round(w * (.5 + (variant.flip ? .08 : -.08)));
+  const fy = Math.round(h * .56);
+  const zoneW = Math.min(104, Math.max(54, Math.round(w * .34)));
+  c.save();
+  c.globalAlpha = .34;
+  c.fillStyle = edge;
+  c.fillRect(fx - zoneW / 2, fy - 16, zoneW, 2);
+  c.fillRect(fx - zoneW / 2, fy + 18, zoneW, 2);
+  c.globalAlpha = .18;
+  c.fillStyle = light;
+  c.fillRect(fx - zoneW / 2 + 5, fy - 11, zoneW - 10, 28);
+  c.globalAlpha = .75;
+  c.fillStyle = edge;
+  switch (style) {
+    case 'studio':
+      c.fillRect(fx - 22, fy - 7, 44, 13);
+      c.fillStyle = light;
+      c.fillRect(fx - 17, fy - 4, 9, 3); c.fillRect(fx - 4, fy - 4, 13, 3); c.fillRect(fx + 12, fy - 4, 5, 3);
+      break;
+    case 'civic':
+      c.fillRect(fx - 24, fy - 4, 48, 8);
+      c.fillStyle = brass; c.fillRect(fx - 15, fy - 2, 30, 2);
+      break;
+    case 'theatre':
+      c.fillRect(fx - 25, fy + 3, 50, 4);
+      c.fillStyle = brass; c.fillRect(fx - 19, fy - 8, 38, 2);
+      break;
+    case 'coast':
+      c.fillRect(fx - 20, fy - 3, 40, 7);
+      c.fillStyle = light; c.fillRect(fx - 15, fy - 1, 30, 2);
+      break;
+    case 'grove':
+      c.fillRect(fx - 15, fy - 3, 30, 6);
+      c.fillStyle = light; c.fillRect(fx - 7, fy - 12, 14, 7);
+      break;
+    case 'crystal':
+      c.fillRect(fx - 17, fy - 5, 34, 10);
+      c.fillStyle = light; c.fillRect(fx - 4, fy - 12, 8, 7); c.fillRect(fx - 1, fy - 17, 2, 5);
+      break;
+    case 'transit':
+      c.fillRect(fx - 24, fy - 3, 48, 6);
+      c.fillStyle = brass; for (let i = -18; i <= 18; i += 9) c.fillRect(fx + i, fy - 1, 5, 2);
+      break;
+    case 'hearth':
+      c.fillRect(fx - 18, fy - 4, 36, 8);
+      c.fillStyle = light; c.fillRect(fx - 10, fy - 2, 20, 2);
+      break;
+  }
+  c.globalAlpha = .18 + pulse * .16;
+  glow(c, fx, fy - 8, Math.min(38, zoneW / 2), light, 1);
+  c.restore();
   const south=a.door&&a.door.y<a.rect.y+5;
   if(!south){
     // Transom above the main work surface. Keep the elevator bay clear.
@@ -269,6 +345,54 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   c.globalAlpha=.36;
   c.fillStyle=light;
   c.fillRect(variant.flip?w-12:8,34,4,Math.max(18,h-70));
+  c.restore();
+}
+
+/**
+ * Full room shell used by the replacement presentation pipeline. It is an
+ * opaque, pseudo-isometric floor and wall set painted before furniture and
+ * characters. The old tile floor remains underneath as a collision-safe
+ * fallback, while this pass supplies the visible room identity.
+ */
+export function isometricRoomShell(c:C,a:AreaLayout,place:string|undefined,t:number,night:number){
+  if(a.kind==='corridor'||a.id.endsWith('/scene')||a.rect.w<12||a.rect.h<8)return;
+  const w=a.rect.w*TILE,h=a.rect.h*TILE;
+  const style=roomStyle(a,place),[base,trim,brass,light]=finishes[style];
+  const variant=roomArtVariant(a.id,style);
+  const seed=variant.seed;
+  c.save(); c.translate(a.rect.x*TILE,a.rect.y*TILE);
+  const inset=5, top=8, bottom=h-7;
+  c.fillStyle='#100d24'; c.globalAlpha=.92; c.fillRect(inset,top,w-inset*2,bottom-top);
+  c.globalAlpha=.95;
+  // Two receding side walls create the reference's compact isometric read.
+  c.fillStyle=base;
+  c.beginPath(); c.moveTo(inset,top); c.lineTo(w*.22,top+18); c.lineTo(w*.22,bottom-18); c.lineTo(inset,bottom); c.closePath(); c.fill();
+  c.fillStyle=trim;
+  c.beginPath(); c.moveTo(w-inset,top); c.lineTo(w*.78,top+18); c.lineTo(w*.78,bottom-18); c.lineTo(w-inset,bottom); c.closePath(); c.fill();
+  // The working floor is a skewed stage with a material-specific border.
+  c.fillStyle=brass;
+  c.beginPath(); c.moveTo(w*.22,top+18); c.lineTo(w*.78,top+18); c.lineTo(w*.88,bottom-18); c.lineTo(w*.12,bottom-18); c.closePath(); c.fill();
+  c.fillStyle=style==='studio'||style==='crystal'?'#17254b':style==='hearth'?'#5c2e38':style==='grove'?'#234a3b':'#173e50';
+  c.beginPath(); c.moveTo(w*.24,top+21); c.lineTo(w*.76,top+21); c.lineTo(w*.84,bottom-21); c.lineTo(w*.16,bottom-21); c.closePath(); c.fill();
+  c.globalAlpha=.38; c.strokeStyle=light; c.lineWidth=1;
+  for(let i=0;i<6;i++){
+    const u=(i+1)/7;
+    c.beginPath(); c.moveTo(w*(.24+.52*u),top+21); c.lineTo(w*(.16+.68*u),bottom-21); c.stroke();
+  }
+  for(let i=1;i<5;i++){
+    const u=i/5, y=top+21+(bottom-top-42)*u;
+    c.beginPath(); c.moveTo(w*(.24-.08*u),y); c.lineTo(w*(.76+.08*u),y); c.stroke();
+  }
+  c.globalAlpha=.8; c.fillStyle=light;
+  const railY=top+3;
+  c.fillRect(inset+3,railY,w-inset*2-6,2);
+  for(let x=inset+12;x<w-inset-8;x+=18+(seed%5))c.fillRect(x,railY+4,6,2);
+  // A single overhead key light anchors the room without hiding agents.
+  const lx=variant.flip?w*.68:w*.32, ly=top+22;
+  const glow=c.createRadialGradient(lx,ly,0,lx,ly,Math.min(70,w*.32));
+  glow.addColorStop(0,light+'7c'); glow.addColorStop(1,light+'00');
+  c.globalAlpha=.35+.12*Math.sin(t*.8+seed); c.fillStyle=glow; c.fillRect(0,0,w,h);
+  c.globalAlpha=.95; c.fillStyle=brass; c.fillRect(lx-8,ly-2,16,3); c.fillStyle=light; c.fillRect(lx-3,ly+2,6,3);
   c.restore();
 }
 
