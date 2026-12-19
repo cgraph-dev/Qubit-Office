@@ -1,6 +1,7 @@
 import {providerPanel} from './provider-panel';
 import {councilTable} from './island-terrace';
 import {activeMember,localAssignment,professions as names} from '../../../../shared/city-dispatch';
+import {cityPlaceLogic} from '../../../../shared/city-world-logic';
 import type {VenueAction} from '../../world/layout/venueActions';
 import {routineWindow} from '../../../../shared/routine-window';
 import {venueStaff} from './venue-staff';
@@ -487,7 +488,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         b.setAttribute('aria-current',String(place===id));
         const running=workload(id);
         if(running.length)b.dataset.active='true';
-        b.append(h('small',{text:running.length?'● Live':office.length?office.length+' staff':'›'}));
+        const logic=cityPlaceLogic(id);
+        b.title=logic.purpose+' · '+logic.interactions.join(', ');
+        b.append(h('small',{text:running.length?'● Live':office.length?office.length+' staff':'›'}),h('small',{text:logic.department+' · '+logic.purpose}));
         const route=btn('',()=>{
           const found=walk(id);
           notice.textContent=found?'Walking to '+name:'No walking route · '+name;

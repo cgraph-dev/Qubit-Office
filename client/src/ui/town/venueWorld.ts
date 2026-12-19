@@ -12,6 +12,7 @@ import { OfficeStore } from '../../net/store';
 import { createWorld, type VenueMemory, type VisitWorld } from '../../world';
 import type { UiContext } from '../context';
 import { session, syncProjects, type Rooms } from './desks';
+import {cityPlaceLogic} from '../../../../shared/city-world-logic';
 
 // A private, disconnected snapshot source feeds the original Office room
 // builder, pathfinder, social planner and renderer. Never publish venue state.
@@ -51,6 +52,10 @@ export function venueWorld(
     visits.set(place,memory);
     delete canvas.dataset.inside;delete canvas.dataset.locations;
     canvas.dataset.venue=place;
+    const logic=cityPlaceLogic(place);
+    canvas.dataset.department=logic.department;
+    canvas.dataset.purpose=logic.purpose;
+    canvas.setAttribute('data-interactions',logic.interactions.join(' · '));
     canvas.dataset.resumed=String(!!memory.sim);
     canvas.hidden = false;
     canvas.tabIndex = 0;
