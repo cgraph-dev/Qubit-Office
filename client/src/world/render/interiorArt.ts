@@ -320,6 +320,18 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   c.fillRect(crestX - 2, headerY, 5, 3);
   c.fillStyle = variant.accent;
   c.fillRect(crestX - 1, headerY + 1, 3, 1);
+  // Occupied rooms advertise activity in the same header band. The beacon is
+  // deliberately tiny so it reads as a status light rather than a new prop.
+  if (occupied) {
+    const pulse = .38 + .42 * (0.5 + 0.5 * Math.sin(t * 4 + variant.seed));
+    c.globalAlpha = pulse;
+    c.fillStyle = '#73ffcb';
+    const beaconX = variant.flip ? 10 : w - 15;
+    c.fillRect(beaconX, headerY - 1, 5, 1);
+    c.fillRect(beaconX + 1, headerY - 2, 3, 1);
+    c.fillStyle = brass;
+    c.fillRect(beaconX + 2, headerY - 1, 1, 1);
+  }
   c.globalAlpha=.36;
   c.fillStyle=light;
   c.fillRect(variant.flip?w-12:8, south ? 46 : 34, 4, Math.max(18,h-70));
