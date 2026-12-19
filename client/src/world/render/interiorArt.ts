@@ -233,21 +233,23 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     const lobby=a.kind==='reception';
     const width=lobby?98:86;
     const oldWindows=a.wallItems.filter(it=>it.kind==='window'&&it.on==='face').map(it=>it.cx-a.rect.x*TILE);
-    let vistaX=lobby?w-122:(w-width)/2;
-    // Keep the animated vista in the largest visual gap instead of painting
-    // over the original pixel window frames.
-    if(!lobby&&oldWindows.some(x=>x>vistaX-12&&x<vistaX+width+12))
-      vistaX=variant.flip?12:Math.max(12,w-width-12);
-    c.save();
-    c.translate(vistaX,-5);
-    c.scale(width/72,1.8);
-    vista(c,0,0,style,t,night,seed);
-    c.restore();
-    // Folded fabric valance and staggered brass curtain ties.
-    for(const x of lobby?[w-128,w-31]:[vistaX-3,vistaX+width-11]){
-      box(c,x,-8,14,44,ink);box(c,x+1,-7,12,42,base);
-      box(c,x+2,-7,4,42,trim);box(c,x+9,-7,2,42,trim);
-      box(c,x,20,14,4,brass);box(c,x+6,21,3,11,brass);
+    const candidates=lobby?[w-122] as number[]:[12,(w-width)/2,Math.max(12,w-width-12)];
+    const clear=(left:number)=>oldWindows.every(windowX=>windowX<left-24||windowX>left+width+24);
+    const vistaX=candidates.find(clear);
+    // Existing pixel windows remain the source of truth when the room has no
+    // gap large enough for a scenic pane. Never stack two window systems.
+    if(vistaX!==undefined){
+      c.save();
+      c.translate(vistaX,-5);
+      c.scale(width/72,1.8);
+      vista(c,0,0,style,t,night,seed);
+      c.restore();
+      // Folded fabric valance and staggered brass curtain ties.
+      for(const x of lobby?[w-128,w-31]:[vistaX-3,vistaX+width-11]){
+        box(c,x,-8,14,44,ink);box(c,x+1,-7,12,42,base);
+        box(c,x+2,-7,4,42,trim);box(c,x+9,-7,2,42,trim);
+        box(c,x,20,14,4,brass);box(c,x+6,21,3,11,brass);
+      }
     }
   }else{
     // Recessed bays on either side of the entrance.
