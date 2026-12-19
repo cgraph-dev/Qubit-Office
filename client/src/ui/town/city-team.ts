@@ -812,11 +812,13 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const world=city.querySelector<HTMLElement>('.venue-world');
     const canvas=world?.querySelector<HTMLCanvasElement>('canvas.town-native');
     const scope=(ctx.store.snapshot?.meta.demo?'demo':'live')+workspaceId;
-    const key=briefing(place)&&canvas?scope+'/'+place:'';
+    const members=scene().map(member);
+    const rosterKey=members.map(m=>m.id).sort().join(',');
+    const key=briefing(place)&&canvas?scope+'/'+place+'/'+rosterKey:'';
     if(key===storyKey)return;
     story?.dispose();story=undefined;storyKey=key;
     if(!key||!world||!canvas)return;
-    story=casePanel(place,places.get(place)??place,scope,scene().map(member),prepare,canvas);
+    story=casePanel(place,places.get(place)??place,scope,members,prepare,canvas);
     // Awareness cases live in the room's real speech bubbles. The old bottom
     // card exposed manual scene controls and made every building look like a
     // separate page. Keep the engine mounted headlessly so it can continue to

@@ -33,8 +33,28 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
     cycle=Number(localStorage.getItem(key+'.cycle')??0)||0;
   }catch{/* session only */}
   let tick=0;
+  let activityTick=0;
+  let activityCursor=0;
   let voice:string[]=[];
   let cursor=0;
+  const activityLine=(actor:Member, index:number)=>{
+    const skill=(actor.skills[index%Math.max(1,actor.skills.length)]??'').toLowerCase();
+    if(skill.includes('review')||skill.includes('quality'))return 'Reviewing the evidence queue and recording the next check.';
+    if(skill.includes('client')||skill.includes('relations'))return 'Preparing a private visitor check-in and routing the follow-up.';
+    if(skill.includes('operations')||skill.includes('dispatch'))return 'Checking room handoffs and assigning the next work item.';
+    if(skill.includes('research')||skill.includes('analysis'))return 'Comparing the latest findings before sharing a concise brief.';
+    if(skill.includes('design')||skill.includes('creative'))return 'Drafting a new proposal on the work surface.';
+    if(skill.includes('code')||skill.includes('technical'))return 'Testing the current build and logging the result.';
+    return `${actor.role} is preparing the next work item.`;
+  };
+  function roomActivity(){
+    if(document.hidden||!people.length)return;
+    const actor=people[(activityCursor+cycle)%people.length];
+    if(!actor)return;
+    canvas.dataset.caseActor=actor.id;
+    canvas.dataset.caseLine=activityLine(actor,activityCursor+cycle);
+    activityCursor++;
+  }
   function narrate(){
     if(card.classList.contains('folded')||document.hidden||!voice.length)return;
     const speaker=progress==='start'?0:progress==='evidence'?1:2;
@@ -121,8 +141,11 @@ export function casePanel(site:string,name:string,workspace:string,people:Member
   if(!['0','1','evidence'].includes(progress))progress='start';
   draw();advance();
   tick=window.setInterval(narrate,2900);
+  roomActivity();
+  activityTick=window.setInterval(roomActivity,8500);
   return {card,dispose(){
     clearInterval(tick);clearTimeout(advanceTimer);
+    clearInterval(activityTick);
     delete canvas.dataset.caseLine;delete canvas.dataset.caseActor;
     card.remove();
   }};
