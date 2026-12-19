@@ -89,8 +89,24 @@ export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,s
   sky.addColorStop(1,night>.55||cave?trim:water?'#ffcd70':forest?'#f7eaa0':'#ffb691');
   c.fillStyle=sky;c.fillRect(0,0,72,20);
   const sun=12+seed%42;
-  box(c,sun-3,5,6,8,brass);box(c,sun-4,6,8,6,brass);
-  if(night>.55)box(c,sun-1,4,6,6,base);
+  if(night>.55){
+    // Night windows use a readable pixel crescent instead of darkening the
+    // daytime sun sprite. The phase is stable per room so revisiting a room
+    // never changes its horizon unexpectedly.
+    const moonX=12+seed%42;
+    box(c,moonX-3,5,7,8,'#fff0bd');
+    box(c,moonX-1,4,5,10,'#fff0bd');
+    box(c,moonX+1,4,5,2,trim);
+    box(c,moonX+2,6,5,6,trim);
+    box(c,moonX+1,12,5,2,trim);
+    for(let i=0;i<9;i++){
+      const sx=(seed*17+i*23)%70+1;
+      const sy=2+(seed+i*11)%10;
+      box(c,sx,sy,(i%3===0?2:1),1,i%4===0?'#fffbd9':light);
+    }
+  }else{
+    box(c,sun-3,5,6,8,brass);box(c,sun-4,6,8,6,brass);
+  }
   for(let i=0;i<5;i++){
     const u=(i*17+seed+t*2)%84-9;
     box(c,u,2+(i*7)%6,6+i,1,'#fffada8a');
