@@ -22,3 +22,19 @@ export const CITY_ART_MANIFEST:Record<CityArtStyle,CityArtPack>={
 };
 
 export const CITY_ART_MANIFEST_VERSION='2026.12.19.1';
+
+const hash=(value:string)=>{let n=2166136261;for(const c of value){n^=c.charCodeAt(0);n=Math.imul(n,16777619);}return n>>>0;};
+export function roomArtVariant(roomId:string,style:CityArtStyle){
+  const pack=CITY_ART_MANIFEST[style],seed=hash(roomId+'|'+style);
+  return {
+    seed,
+    furniture:pack.furniture[seed%pack.furniture.length],
+    material:pack.materials[(seed>>>3)%pack.materials.length],
+    particle:pack.particles[(seed>>>7)%pack.particles.length],
+    sound:pack.sounds[(seed>>>11)%pack.sounds.length],
+    fx:pack.roomFx[(seed>>>15)%pack.roomFx.length],
+    accent:pack.palette[(seed>>>19)%pack.palette.length],
+    flip:(seed&1)===1,
+    density:2+(seed%4),
+  } as const;
+}

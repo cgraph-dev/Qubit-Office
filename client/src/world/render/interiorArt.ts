@@ -1,6 +1,7 @@
 import {finishes,roomStyle,type Finish} from '../layout/roomStyle';
 import type {AreaLayout} from '../layout/types';
 import {TILE} from '../constants';
+import {roomArtVariant} from '../../../../shared/city-art-manifest';
 
 type C=CanvasRenderingContext2D;
 const ink='#20192f';
@@ -187,6 +188,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const w=a.rect.w*TILE,h=a.rect.h*TILE;
   const style=roomStyle(a,place),[base,trim,brass,light]=finishes[style];
   const seed=a.rect.x*7+a.rect.y*13+a.id.length*31+(a.department?.length??0);
+  const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
   const south=a.door&&a.door.y<a.rect.y+5;
   if(!south){
@@ -254,6 +256,19 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
       box(c,u,v,3,2,light);box(c,u+1,v-1,1,4,brass);
     }
   }
+  // Every room gets a deterministic signature motif. This is deliberately tied
+  // to the room ID, so two rooms in one district keep the same language while
+  // receiving different accents, density and furniture emphasis.
+  c.globalAlpha=.72;
+  c.fillStyle=variant.accent;
+  const motifY=38+(variant.seed%(Math.max(1,h-76)));
+  for(let i=0;i<variant.density;i++){
+    const x=variant.flip?Math.max(16,w-24-i*13):16+i*13;
+    c.fillRect(x,motifY+(i%2)*3,6+(variant.seed%7),2);
+  }
+  c.globalAlpha=.36;
+  c.fillStyle=light;
+  c.fillRect(variant.flip?w-12:8,34,4,Math.max(18,h-70));
   c.restore();
 }
 
