@@ -228,42 +228,10 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
   const south=a.door&&a.door.y<a.rect.y+5;
-  // Pixel wall windows are authoritative. Scenic panes are only an accent for
-  // a wall that has no existing window sprites, so the two systems can never
-  // occupy the same wall slot.
-  const hasFaceWindows=a.wallItems.some(it=>it.kind==='window'&&it.on==='face');
-  const hasSouthWindows=a.wallItems.some(it=>it.kind==='window'&&it.on==='south');
-  if(!south){
-    // Transom above the main work surface. Keep the elevator bay clear.
-    const lobby=a.kind==='reception';
-    const width=lobby?98:86;
-    const oldWindows=a.wallItems.filter(it=>it.kind==='window'&&it.on==='face').map(it=>it.cx-a.rect.x*TILE);
-    const candidates=lobby?[w-122] as number[]:[12,(w-width)/2,Math.max(12,w-width-12)];
-    const clear=(left:number)=>oldWindows.every(windowX=>windowX<left-24||windowX>left+width+24);
-    const vistaX=hasFaceWindows?undefined:candidates.find(clear);
-    // Existing pixel windows remain the source of truth when the room has no
-    // gap large enough for a scenic pane. Never stack two window systems.
-    if(vistaX!==undefined){
-      c.save();
-      c.translate(vistaX,-5);
-      c.scale(width/72,1.8);
-      vista(c,0,0,style,t,night,seed);
-      c.restore();
-      // Folded fabric valance and staggered brass curtain ties.
-      for(const x of lobby?[w-128,w-31]:[vistaX-3,vistaX+width-11]){
-        box(c,x,-8,14,44,ink);box(c,x+1,-7,12,42,base);
-        box(c,x+2,-7,4,42,trim);box(c,x+9,-7,2,42,trim);
-        box(c,x,20,14,4,brass);box(c,x+6,21,3,11,brass);
-      }
-    }
-  }else{
-    // Recessed bays on either side of the entrance.
-    if(!hasSouthWindows) for(const x of [13,w-93]){
-      box(c,x,2,80,27,base);box(c,x,1,80,2,brass);
-      box(c,x,26,80,4,ink);box(c,x,26,80,1,brass);
-      vista(c,x+4,4,style,t,night,seed+x);
-    }
-  }
+  // The original pixel window sprites are the single source of truth. The
+  // scenic vista experiment was removed because it competed with the authored
+  // frames and produced stacked panes in narrow rooms. Window weather, time
+  // and reflections still animate through drawWindow in the wall-item pass.
   const fixturePower=occupied?1:.02;
   for(const x of [16,w-18]){
     const length=11+seed%9;
