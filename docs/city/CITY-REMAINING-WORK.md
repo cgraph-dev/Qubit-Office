@@ -50,6 +50,8 @@ The deterministic asset pipeline now ships eight validated room-theme packs with
 
 Each room now derives a stable unique variant from its room ID. Variants select their own furniture emphasis, material, particle, sound, effect, accent, orientation and density. This prevents identical rooms while keeping district themes coherent.
 
+Every public place now has a concise world-logic record with department, purpose, inputs, outputs, roles and interactions. Building directory entries expose that purpose, and entered rooms publish the same department and interaction contract to the room UI.
+
 ### P1.3 Make work targets real
 
 - [x] Record the selected target on every job.
