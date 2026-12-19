@@ -30,3 +30,9 @@ export const cityPlaceLogic=(place:string):CityPlaceLogic=>{
   return {department,...templates[department]};
 };
 export const cityDepartments=placeSets;
+export const cityUseCases={
+  brainstorming:{purpose:'Generate and compare options before committing work.',roles:['facilitator','ideator','synthesizer'],outputs:['option map','decision brief']},
+  'debug-lab':{purpose:'Reproduce a failure, test a fix and record the evidence.',roles:['investigator','implementer','reviewer'],outputs:['reproduction','patch evidence']},
+  'incident-response':{purpose:'Coordinate an urgent response with safety and clear ownership.',roles:['incident lead','safety reviewer','communications lead'],outputs:['timeline','mitigation plan','handoff']},
+  'review-room':{purpose:'Review a deliverable against acceptance criteria before release.',roles:['author','reviewer','approver'],outputs:['review record','acceptance decision']},
+} as const;
