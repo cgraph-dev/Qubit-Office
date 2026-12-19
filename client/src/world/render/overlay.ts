@@ -17,7 +17,8 @@ import { shellAgeKey, shellBubbleAlpha, shellBubbleText, STORM_LIFT, unitHash } 
 import type { Sim } from '../sim/sim';
 import { buildAnim } from './anim';
 import { drawFxBanner } from './github-fx';
-import type { HeadInfo, Renderer } from './renderer';
+import type { HeadInfo } from './renderer';
+import type { LayeredRenderer as Renderer } from './layeredRenderer';
 import { tr } from '../../../../shared/i18n';
 
 const LABEL_FONT = `600 10.5px ${UI_FONT}`;

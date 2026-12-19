@@ -19,7 +19,7 @@ import type { AgentInfo } from '../../../shared/types';
 import { rebaseSnapshot } from './playback';
 import { onlyProject } from '../../../shared/projects';
 import { Overlay } from './render/overlay';
-import { Renderer } from './render/renderer';
+import { LayeredRenderer as Renderer } from './render/layeredRenderer';
 import { Sim, type VisitLight } from './sim/sim';
 import { NO_INTENT, VISITOR_ID, visitorInfo, type VisitorIntent } from './sim/visitor';
 import { SoundCues } from './sound-cues';

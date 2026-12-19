@@ -6,7 +6,7 @@ import { SPECIAL, type ShellOutcome } from '../../../shared/activity';
 import { hash32 } from '../../../shared/hash';
 import { TILE } from '../art/api';
 import type { Camera } from './camera';
-import type { Renderer } from './render/renderer';
+import type { LayeredRenderer as Renderer } from './render/layeredRenderer';
 import type { CarKind } from './render/traffic';
 import { oldestShell } from './sim/shell';
 import type { Sim } from './sim/sim';
