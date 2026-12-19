@@ -492,8 +492,12 @@ export class Sim {
     } catch {
       theme = FALLBACK_THEME;
     }
-    // a primeira vaga livre do prédio (o slot do servidor só dá a ordem de chegada)
-    const slot = this.freeSlot();
+    // Keep the published venue slot when it is usable. Venue snapshots assign
+    // stable slots to named rooms, and preserving them prevents a refresh from
+    // making the studio or another room inherit a neighbour's layout.
+    const preferred = this.site && r.id.startsWith('venue/') && Number.isInteger(r.slot) && r.slot >= 0 && r.slot < 64 ? r.slot : -1;
+    const occupied = preferred >= 0 && [...this.rooms.values()].some((room) => room.phase !== 'gone' && room.slot === preferred);
+    const slot = preferred >= 0 && !occupied ? preferred : this.freeSlot();
     if (this.site) theme = venueStyle(this.site, r.id, theme);
     const layout = layoutProjectRoom({ id: r.id, slot, seed: r.seed }, theme);
     const rs = new RoomState(r, theme, layout, first ? 'ready' : 'building', now, first, slot);

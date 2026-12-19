@@ -12,6 +12,7 @@ import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
 import { drawPixelFloor } from './pixelFloor';
+import { hash32 } from '../../../../shared/hash';
 // Desenho do mundo por frame: camada externa -> pisos -> paredes/itens de parede -> entidades
 // ordenadas por profundidade -> luz/escuridão -> ícones. A passada em espaço de tela (texto
 // nítido) fica em overlay.ts.
@@ -518,7 +519,10 @@ export class Renderer {
         ctx.translate(p.x + 2 * TILE, p.y + 3 * TILE);
         animateFeature(ctx, vis.layout.feature, still ? 0 : now / 1000, seat ? seat.x - p.x - 2 * TILE : null);
         if (vis.layout.feature === 'cinema' || vis.layout.feature === 'studio') {
-          const seed = Math.floor(this.detailTime / 150) + (vis.layout.feature === 'studio' ? 1 : 0);
+          // Keep the room's screen identity tied to the room id. The animation
+          // may move with time, while a quiet refresh cannot turn Studio into a
+          // different room presentation.
+          const seed = hash32(vis.layout.id + ':feature-screen');
           this.safe(() => this.art.drawScreen(ctx, { x: 63, y: 8, w: 66, h: 33 }, 'show', this.detailTime * 1000, seed));
         }
         ctx.restore();
