@@ -1,16 +1,8 @@
 import type {AreaLayout} from './types';
 import type {Department} from './departments';
+import {CITY_ART_MANIFEST,type CityArtStyle} from '../../../../shared/city-art-manifest';
 
-export const finishes={
-  coast:['#124752','#36a6a4','#ffcb87','#84fff2'],
-  grove:['#203c36','#559565','#ffd488','#c5f988'],
-  theatre:['#471d45','#b93466','#ffcd72','#ff8ec0'],
-  studio:['#192956','#365ca5','#9ce9fd','#5cffe3'],
-  hearth:['#522739','#b05c3a','#ffe091','#ff995e'],
-  civic:['#233750','#34638c','#ffd58a','#82d6ff'],
-  crystal:['#30204c','#614a9d','#ffc7fe','#a592ff'],
-  transit:['#243446','#44646d','#ffcd5b','#ff965c'],
-} as const;
+export const finishes=Object.fromEntries(Object.entries(CITY_ART_MANIFEST).map(([key,value])=>[key,value.palette])) as Record<CityArtStyle,[string,string,string,string]>;
 export type Finish=keyof typeof finishes;
 const departments:Record<Department,Finish>={
   pavilion:'theatre',picnic:'grove',orchard:'grove',rescue:'coast',pasture:'grove',aviary:'grove',
