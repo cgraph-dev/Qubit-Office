@@ -284,6 +284,11 @@
   max-width: 31vw;
   padding: 4px;
 }
+.town-map-search{display:grid;gap:5px;min-width:min(280px,70vw);padding:6px;border:1px solid #5ccdc6;border-radius:7px;background:#102131ee;box-shadow:0 6px 20px #020711aa}
+.town-map-search input{width:100%;box-sizing:border-box;background:#0b1725;color:#e8ffff;border:1px solid #477f89;border-radius:5px;padding:7px}
+.town-map-search-results{display:grid;gap:3px;max-height:180px;overflow:auto}
+.town-map-search-results button{padding:6px;text-align:left;background:#213e4b;color:#e9ffff;border:1px solid #397681;border-radius:4px}
+.town-map-search-results button:hover,.town-map-search-results button:focus-visible{background:#ffcf79;color:#21182c}
 @media (max-width: 500px) {
   .town-tools button {
     min-width: 27px;

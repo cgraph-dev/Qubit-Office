@@ -395,9 +395,26 @@ export function cityMap(
   const label = tr('Configurações do mapa');
   tools.setAttribute('role', 'group');
   tools.setAttribute('aria-label', label);
-  const settings = iconButton(ICONS.search, tr('Buscar lugar ou agente'), () => {}, 'town-settings');
+  const settings = iconButton(ICONS.search, tr('Buscar lugar ou agent'), () => {
+    searchBox.hidden=!searchBox.hidden;
+    if(!searchBox.hidden){search.focus();search.select();}
+  }, 'town-settings');
   settings.popoverTargetElement = tools;
   map.append(tools);
+  const searchBox=document.createElement('div');
+  searchBox.className='town-map-search';
+  const search=document.createElement('input');
+  search.type='search';search.placeholder=tr('Buscar prédio ou destino');search.setAttribute('aria-label',tr('Buscar prédio ou destino'));
+  const results=document.createElement('div');results.className='town-map-search-results';
+  searchBox.append(search,results);searchBox.hidden=true;tools.append(searchBox);
+  search.oninput=()=>{
+    const q=search.value.trim().toLocaleLowerCase();results.replaceChildren();
+    if(!q)return;
+    for(const [id,name] of sites.filter(([id,name])=>[id,name].some(v=>v.toLocaleLowerCase().includes(q))).slice(0,8)){
+      const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{searchBox.hidden=true;enter(id,name);};results.append(b);
+    }
+    if(!results.childElementCount){const empty=document.createElement('small');empty.textContent=tr('Nenhum destino encontrado');results.append(empty);}
+  };
   function anchorTools() {
     const rect = ctx.root.querySelector('.ui-topbar')!.getBoundingClientRect();
     tools.style.top = rect.bottom + 7 + 'px';
