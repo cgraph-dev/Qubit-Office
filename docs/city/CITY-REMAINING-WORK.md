@@ -46,6 +46,8 @@ Completion requires the focused renderer checks, frame budget check and a fresh 
 
 The current visual pass adds the shared deep-space glass, cyan edge lighting, layered headers, work-state glow and responsive panel treatment across the City. Bespoke replacement art for every room is still a separate asset-production pass.
 
+The deterministic asset pipeline now ships eight validated room-theme packs with palette, furniture, materials, particles, sounds and room effects. `node --import tsx scripts/assets/build-city-art-manifest.mjs` regenerates `client/public/assets/city-art-manifest.json`, and `node scripts/check-city-art-pipeline.mjs` validates it. The map now has a searchable destination control instead of an empty search button.
+
 ### P1.3 Make work targets real
 
 - [x] Record the selected target on every job.
