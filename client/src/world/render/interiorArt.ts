@@ -262,19 +262,30 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
       box(c,u,v,3,2,light);box(c,u+1,v-1,1,4,brass);
     }
   }
-  // Every room gets a deterministic signature motif. This is deliberately tied
-  // to the room ID, so two rooms in one district keep the same language while
-  // receiving different accents, density and furniture emphasis.
+  // Every room gets a deterministic signature motif. Keep it in the reserved
+  // header band so it can never cross furniture, visitors or interaction spots.
+  // The room ID still controls the language, accent and density.
+  const headerY = south ? Math.max(34, h - 34) : 34;
   c.globalAlpha=.72;
   c.fillStyle=variant.accent;
-  const motifY=38+(variant.seed%(Math.max(1,h-76)));
+  const start = variant.flip ? Math.max(18, w - 24 - (variant.density - 1) * 13) : 18;
   for(let i=0;i<variant.density;i++){
-    const x=variant.flip?Math.max(16,w-24-i*13):16+i*13;
-    c.fillRect(x,motifY+(i%2)*3,6+(variant.seed%7),2);
+    const x=variant.flip ? start + i * 13 : start + i * 13;
+    const y = headerY + (i % 2) * 3;
+    c.fillRect(x,y,6+(variant.seed%7),2);
+    c.fillRect(x+2,y-2,2,1);
   }
+  // A small heraldic diamond sits between the header marks. It is intentionally
+  // pixel-sized and uses the same accent as the room's deterministic art pack.
+  const crestX = Math.round(w / 2);
+  c.fillStyle = brass;
+  c.fillRect(crestX - 3, headerY + 1, 7, 1);
+  c.fillRect(crestX - 2, headerY, 5, 3);
+  c.fillStyle = variant.accent;
+  c.fillRect(crestX - 1, headerY + 1, 3, 1);
   c.globalAlpha=.36;
   c.fillStyle=light;
-  c.fillRect(variant.flip?w-12:8,34,4,Math.max(18,h-70));
+  c.fillRect(variant.flip?w-12:8, south ? 46 : 34, 4, Math.max(18,h-70));
   c.restore();
 }
 
