@@ -16,6 +16,8 @@ Updated 19 December 2026. This is the execution checklist after the local City i
 - [x] Reviewed lessons and practical exercises are available in City Tasks.
 - [x] Local Paperclip board retry and conflict handling has evidence.
 - [x] Type checks, builds and focused City tests pass.
+- [x] Local target availability is probed before sending through `/api/city-targets`.
+- [x] Accepted work writes atomically to `QUBIT_OFFICE_OBSIDIAN_VAULT/Qubit-City` when the owner configures that local vault.
 
 ## Priority 1 · finish the Qubit-native product
 
@@ -47,7 +49,7 @@ Completion requires the focused renderer checks, frame budget check and a fresh 
 - [x] Launch local Terminal, Qubit CLI, VS Code, Codex, OpenCode and Claude Code through the guarded bridge.
 - [ ] Add one shared message protocol for Qubit Chat, Qubit CLI and each installed local application.
 - [ ] Return the external session identifier and live status to the City activity feed.
-- [ ] Show unavailable targets before sending instead of discovering failure afterward.
+- [x] Show unavailable targets before sending instead of discovering failure afterward.
 - [ ] Keep local fallback explicit in the job receipt.
 
 Completion requires a real send and response through every installed target, with no false success when an application is absent.
@@ -56,7 +58,7 @@ Completion requires a real send and response through every installed target, wit
 
 - [x] Save accepted work as local Markdown with hashes and receipts.
 - [x] Search local accepted work with local embeddings.
-- [ ] Add automatic Obsidian vault write-back behind an owner grant.
+- [x] Add automatic Obsidian vault write-back behind the owner-configured `QUBIT_OFFICE_OBSIDIAN_VAULT` setting.
 - [ ] Add vault conflict preview, revision selection and revoke behavior.
 - [ ] Add a City Library view for memory source, revision, author, audience and supersession.
 - [ ] Add OpenViking service health, indexed revision and unavailable-state indicators to the same panel.
