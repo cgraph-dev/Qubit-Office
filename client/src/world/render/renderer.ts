@@ -11,6 +11,7 @@ import { roomAir, furnishings } from './roomDetails';
 import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
+import { drawPixelFloor } from './pixelFloor';
 // Desenho do mundo por frame: camada externa -> pisos -> paredes/itens de parede -> entidades
 // ordenadas por profundidade -> luz/escuridão -> ícones. A passada em espaço de tela (texto
 // nítido) fica em overlay.ts.
@@ -504,6 +505,7 @@ export class Renderer {
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
       if (anim.mode === 'none') seasonalFloor(ctx,this.theme,p.x,p.y,p.w,p.h,this.detailTime,vis.layout.id===this.sim.building.corridor.id);
+      if (anim.mode === 'none') drawPixelFloor(ctx, vis.layout, this.sim.site?.place);
       if (anim.mode === 'none') roomAir(ctx, vis.layout, this.detailTime, (1 - this.lighting.night) * (isOvercast() ? .15 : 1));
       if (vis.layout.feature && anim.mode === 'none') {
         const still = reducedMotion();
