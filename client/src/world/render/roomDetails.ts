@@ -32,6 +32,22 @@ export function roomFinish(c: C, area: AreaLayout) {
     shade.addColorStop(1, '#1b142c00');
     c.fillStyle = shade;
     c.fillRect(0, 0, w * TILE, 52);
+    // Regal filigree sits in the floor cache, below furniture and visitors.
+    // It gives every room a distinct jewel-box finish without changing sprite
+    // footprints or the original pixel-art silhouettes.
+    const gold = area.floorTint || '#f4c96b';
+    const cyan = '#78e6e2';
+    const corners = [[12, 34], [w * TILE - 13, 34], [12, h * TILE - 30], [w * TILE - 13, h * TILE - 30]] as const;
+    for (const [cx, cy] of corners) {
+      c.fillStyle = gold;
+      c.fillRect(cx - 4, cy, 9, 1);
+      c.fillRect(cx, cy - 4, 1, 9);
+      c.fillStyle = cyan;
+      c.fillRect(cx, cy, 2, 2);
+    }
+    c.fillStyle = gold;
+    c.fillRect(w * TILE / 2 - 10, 29, 20, 1);
+    c.fillRect(w * TILE / 2 - 5, 27, 10, 1);
   }
   for (const f of area.furniture) {
     const def = FURNITURE[f.kind];

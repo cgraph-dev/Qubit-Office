@@ -13,16 +13,16 @@ export interface VenueStyle {
 // Two three-tile installations occupy the same blocked footprint as the
 // original desk island. The surrounding seats and corridor remain reachable.
 const palettes = {
-  tide: ['wood', 'wood_panel', '#277e8c', '#dcf2ea'],
-  grove: ['wood', 'brick', '#447356', '#efe6c0'],
-  stage: ['carpet', 'stripes', '#902f61', '#eac3be'],
-  civic: ['marble', 'marble', '#355880', '#f3e7d4'],
-  depot: ['concrete', 'brick', '#995232', '#ddd0c2'],
-  clinic: ['tile_white', 'tiles', '#278884', '#daeeee'],
-  inn: ['wood', 'wood_panel', '#a55134', '#f6d5aa'],
-  vault: ['concrete', 'brick', '#604b82', '#cbbfd9'],
-  sport: ['wood', 'glass', '#2f648a', '#c8e4ed'],
-  lab: ['tile_check', 'glass', '#36548a', '#d2dded'],
+  tide: ['wood', 'wood_panel', '#167d91', '#d7f8f2'],
+  grove: ['wood', 'brick', '#2d8a61', '#f1e4b7'],
+  stage: ['carpet', 'stripes', '#8c285c', '#f1c1cf'],
+  civic: ['marble', 'marble', '#2d5f9a', '#f5e8ca'],
+  depot: ['concrete', 'brick', '#8d4a3b', '#e5d6bd'],
+  clinic: ['tile_white', 'tiles', '#238c8b', '#d9f3ed'],
+  inn: ['wood', 'wood_panel', '#963f45', '#f8d8a7'],
+  vault: ['concrete', 'brick', '#5b3aa1', '#d9c9ee'],
+  sport: ['wood', 'glass', '#315d76', '#ccecf2'],
+  lab: ['tile_check', 'glass', '#304ea0', '#d6e5f5'],
 } satisfies Record<string, [FloorKind, WallPattern, string, string]>;
 
 export const exhibits = {
