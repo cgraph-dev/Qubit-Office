@@ -48,6 +48,8 @@ The current visual pass adds the shared deep-space glass, cyan edge lighting, la
 
 The deterministic asset pipeline now ships eight validated room-theme packs with palette, furniture, materials, particles, sounds and room effects. `node --import tsx scripts/assets/build-city-art-manifest.mjs` regenerates `client/public/assets/city-art-manifest.json`, and `node scripts/check-city-art-pipeline.mjs` validates it. The map now has a searchable destination control instead of an empty search button.
 
+Each room now derives a stable unique variant from its room ID. Variants select their own furniture emphasis, material, particle, sound, effect, accent, orientation and density. This prevents identical rooms while keeping district themes coherent.
+
 ### P1.3 Make work targets real
 
 - [x] Record the selected target on every job.
