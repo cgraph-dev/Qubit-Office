@@ -7,7 +7,7 @@ import { venueHorizon } from './venueHorizon';
 import {appearanceFromSeed,characterSprite} from '../../art';
 import { district, ground, curb } from './districtGround';
 import { currentWeather, isOvercast } from '../climate';
-import { roomAir, furnishings } from './roomDetails';
+import { roomAir, furnishings, styledFurnitureVariant } from './roomDetails';
 import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
@@ -1120,7 +1120,10 @@ export class Renderer {
   private drawFurniture(f: FurnVis, area: AreaVis, scale: number, front: boolean, now: number, overlayOnly = false, hard = false): void {
     const { ctx } = this;
     const state = this.furnState(f, now);
-    const fs = furnitureSprites(this.art, f, state);
+    const style = roomStyle(area.layout, this.sim.site?.place);
+    const variant = styledFurnitureVariant(f.kind, f.variant, style);
+    const styled = variant === f.variant ? f : { ...f, variant, states: [] };
+    const fs = furnitureSprites(this.art, styled, state);
     if (!fs) return;
     const s = front ? fs.front : seasonalFurniture(this.theme, f.kind, area.layout, f.seed, fs.base) ?? fs.base;
     if (!s) return;
@@ -1135,7 +1138,7 @@ export class Renderer {
     }
     if (!overlayOnly) ctx.drawImage(hard ? this.opaqueOnly(s.canvas) : s.canvas, dx, dy);
     if (!front) {
-      furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime,roomStyle(area.layout,this.sim.site?.place));
+      furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime,style);
       if (f.variant === 'department:screen') {
         this.safe(() => this.art.drawScreen(ctx, { x: dx + 15, y: dy + 8, w: 66, h: 33 }, 'show', this.detailTime * 1000, f.seed + Math.floor(this.detailTime / 150)));
       } else if (f.kind === 'desk' && s.rects?.screen) {

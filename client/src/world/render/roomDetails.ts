@@ -9,6 +9,20 @@ const ink = '#30283e',
   brass = '#ffc465',
   ivory = '#fff2c0';
 
+/** Choose an authored pixel variant from the room's district language. */
+export function styledFurnitureVariant(kind: FurnVis['kind'], current: string | undefined, style: Finish): string | undefined {
+  if (kind === 'plant_small') {
+    return ({ coast: 'flower', grove: 'fern', theatre: 'flower', studio: 'succulent', crystal: 'succulent', transit: 'fern', civic: 'fern', hearth: 'flower' } as const)[style];
+  }
+  if (kind === 'plant_tall') {
+    return ({ coast: 'palm', grove: 'monstera', theatre: 'ficus', studio: 'bonsai', crystal: 'bonsai', transit: 'ficus', civic: 'ficus', hearth: 'monstera' } as const)[style];
+  }
+  if (kind === 'office_chair' || kind === 'office_chair_front') {
+    return ({ coast: 'blue', grove: 'green', theatre: 'red', studio: 'gray', crystal: 'gray', transit: 'black', civic: 'blue', hearth: 'red' } as const)[style];
+  }
+  return current;
+}
+
 // Grounded accents share the existing footprints, including movable desks.
 export function roomFinish(c: C, area: AreaLayout) {
   const { x, y, w, h } = area.rect;
