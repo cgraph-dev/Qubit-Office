@@ -35,9 +35,9 @@ Completion requires all room layouts to render without the old guide or terrace 
 
 ### P1.2 Upgrade the renderer without breaking the existing City
 
-- [ ] Add a documented renderer layer for lighting, particles, weather, reflections and room transitions.
-- [ ] Move repeated visual effects into reusable scene systems.
-- [ ] Add frame-time budgets for map, interior and crowded-room views.
+- [x] Add a documented renderer layer for lighting, particles, weather, reflections and room transitions.
+- [x] Move repeated visual effects into reusable scene systems.
+- [x] Add frame-time budgets for map, interior and crowded-room views.
 - [ ] Add visual regression captures at map, room, agent panel and dispatch panel sizes.
 - [ ] Keep movement, collision, speech bubbles, reduced motion and accessibility behavior unchanged.
 
@@ -59,8 +59,8 @@ Completion requires a real send and response through every installed target, wit
 - [x] Save accepted work as local Markdown with hashes and receipts.
 - [x] Search local accepted work with local embeddings.
 - [x] Add automatic Obsidian vault write-back behind the owner-configured `QUBIT_OFFICE_OBSIDIAN_VAULT` setting.
-- [ ] Add vault conflict preview, revision selection and revoke behavior.
-- [ ] Add a City Library view for memory source, revision, author, audience and supersession.
+- [x] Add vault conflict preview, revision selection and revoke behavior.
+- [x] Add a City Library view for memory source, revision, author, audience and supersession.
 - [ ] Add OpenViking service health, indexed revision and unavailable-state indicators to the same panel.
 
 Completion requires two workspaces with identical queries to return only their own memories. Revoked and superseded memories must disappear from new agent context.
