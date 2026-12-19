@@ -44,6 +44,8 @@ Completion requires all room layouts to render without the old guide or terrace 
 
 Completion requires the focused renderer checks, frame budget check and a fresh visual approval record.
 
+The current visual pass adds the shared deep-space glass, cyan edge lighting, layered headers, work-state glow and responsive panel treatment across the City. Bespoke replacement art for every room is still a separate asset-production pass.
+
 ### P1.3 Make work targets real
 
 - [x] Record the selected target on every job.
