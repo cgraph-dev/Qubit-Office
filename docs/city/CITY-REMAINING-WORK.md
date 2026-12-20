@@ -5,7 +5,7 @@ Updated 20 December 2026. This is the execution checklist after the local City i
 ## Review record · 20 December 2026
 
 - Owner approved the loading artwork in `Qubit-City-Review/title-dec20` for desktop, phone, landscape and reduced motion. Reproduce with `node scripts/check-city-boot.mjs`. The earlier approval at `420bfbec` covers lighting and windows only.
-- Obsidian 1.14.5 opened an isolated vault created with `QUBIT_OFFICE_OBSIDIAN_VAULT`. The editor saved a personal annotation on `Qubit-City/cityprobe.md`. A second accepted answer merged successfully and revocation left the annotation intact. The personal vault was untouched.
+- Obsidian 1.14.5 opened an isolated vault created with `QUBIT_OFFICE_OBSIDIAN_VAULT`. The editor saved a personal annotation on `Qubit-City/cityprobe.md`. A second accepted answer merged successfully and revocation left the annotation intact. A separate process pointed at the registered personal vault created a temporary note, merged an accepted revision, verified that withdrawal retained exactly the manual annotation and cleaned up its own test files. The running server configuration stayed unchanged.
 - Run `node scripts/check-city-fleet.cjs` with CHROMIUM_PATH set to compare lane samples with browser SVG geometry and audit fleet frames.
 
 ## Local functionality and prior evidence
@@ -32,11 +32,18 @@ Updated 20 December 2026. This is the execution checklist after the local City i
 
 - [ ] Redesign every room in every building, lot and island venue.
 - [ ] Give each district a distinct wall, floor, furniture, lighting and signage system.
-- [ ] Replace placeholder or repeated furniture with role-specific workstations.
-- [ ] Add consistent character scale, uniforms, work poses and room activity markers.
-- [ ] Add room-specific sound loops, interaction sounds and transition sounds.
-- [ ] Add reduced-motion and audio controls for every new effect.
+- [x] Replace placeholder or repeated furniture with role-specific workstations.
+- [x] Add consistent character scale, uniforms, work poses and room activity markers.
+- [x] Add room-specific sound loops, interaction sounds and transition sounds.
+- [x] Add reduced-motion and audio controls for every new effect.
 - [ ] Capture one approved screenshot for each building family and each island venue.
+
+Review build `b0f36741` in `~/Projects/Qubit-City-Review/regal-dec20/`. The owner requested revisions to the door review. This pass awaits a separate decision.
+
+- `stations.png` and `stations.mp4` show all 49 department fixtures. Set `CITY_SHEET` and `CITY_VIDEO` to output paths when running `node scripts/check-city-stations.mjs` with Chromium and FFmpeg. The check compares base images and samples five animation times per fixture.
+- `furniture.png` shows HQ pieces. `live/office.png` and `live/venues/` cover HQ and 49 destinations in simulation. `stations/` contains 147 standard and seasonal renders. The capture count measures coverage, not approval.
+- The eight themes share components. Staff use the Office character renderer and role-based outfits. Door proximity drives five mechanisms with distinct cues. Venue entry starts a recurring ambient cue with timing based on the room. Movement and audio use existing preferences.
+- The artwork still shares some silhouettes and materials. The remaining review includes bespoke art for repeated props and district variation across all layouts.
 
 Completion requires all room layouts to render without the old guide or terrace controls, agents to remain visible, and the visual review record to contain the approved views.
 
@@ -56,7 +63,7 @@ The deterministic asset pipeline now ships eight validated room-theme packs with
 
 The earlier dispatch capture showed the town shell. The revised `node scripts/city-visual-regression.mjs` opens the CEO form in an isolated workspace and checks the dispatch button before capture. It sends no work. Set `CITY_ALL=1` and `CITY_VISUAL_OUT` to capture every destination through the map. Layout tests now compare frame widths with doors and other fixtures in world pixels. These checks cover placement. Individual artwork, audio, accessibility and visual approval remain separate review items.
 
-Upper rooms face the corridor and have animated windows on the northern exterior wall. Lower rooms have low panoramic glazing along the southern exterior wall. The two wall heights are 32 and 16 pixels. The lit area covers the frame. Project and common rooms use visible occupants, excluding hidden or offsite characters. The corridor stays lit. These changes use the existing Canvas renderer.
+Upper rooms face the corridor and have animated windows on the northern exterior wall. Lower rooms have panoramic glazing on the southern exterior wall. Both window walls now measure 32 pixels, with 30 pixels for the frame and glazing. The lit area covers the frame. Project and common rooms use visible occupants, excluding hidden or offsite characters. The corridor stays lit. These changes use the existing Canvas renderer.
 
 An activity with eligible idle participants adds an Office room keyed by venue and activity. The simulation handles seating and removal through snapshots. The original scene plays on the board. Characters use the normal Office click targets. Assigned work takes priority. A browser check saw two participants in the court Studio and no empty Studio in three venues with no cast.
 
@@ -137,7 +144,7 @@ Completion requires a fresh overnight receipt and a morning report. A scheduled 
 
 These are useful when the corresponding service is installed. They do not block Qubit-native work.
 
-- [ ] Configure and verify a real Obsidian vault.
+- [x] Configure and verify a real Obsidian vault for the file-level round trip described above.
 - [ ] Configure and verify a real OpenViking service.
 - [ ] Configure Paperclip budget reconciliation and simultaneous writers.
 - [ ] Verify Obsidian registry and release compatibility.
@@ -163,11 +170,11 @@ Build `747f0621` passed TypeScript and 364 tests across 38 focused files. It was
 
 | Area | Source and evidence | Remaining gap |
 | --- | --- | --- |
-| Wall geometry and lighting | `layout/venue.test.ts` under `client/src/world` checks doors and openings. `scripts/check-city-wall-clearance.mjs` measured 16,986 window comparisons in 738 configurations with zero conflicts. The probe includes seasonal furniture bounds. | These are sampled configurations. Animated characters, speech, every possible runtime layout and custom wall art still need visual review. |
+| Wall geometry and lighting | `layout/venue.test.ts` under `client/src/world` checks doors and openings. `scripts/check-city-wall-clearance.mjs` measured 17,874 window and fixture comparisons in 738 configurations with zero conflicts. The probe includes seasonal furniture bounds. | These are sampled configurations. Animated characters, speech, every possible runtime layout and custom wall art still need visual review. |
 | Visual checks | The owner approved lighting and windows in HQ and all 49 destination captures in `/home/trick/Projects/Qubit-City-Review/interiors-420bfbec`. The build used simulated people. A separate live CEO form check submitted no job. Build `747f0621` adds individually drawn doorway crests and location palettes for upholstery and flowers. Its samples are in the sibling directory `interiors-747f0621`. | Approval of the lighting and window placement covers those elements only. The furniture silhouettes, floors and poses still share source assets. |
 | Performance and input | `scripts/check-city-frame-budget.cjs` recorded map p95 values of 50.1, 50 and 50 ms and stopped hidden-stage painting. `scripts/check-city-boot.mjs` sampled the title at desktop, portrait and landscape widths. `scripts/check-city-arcade.cjs` checked touch, keyboard, reduced motion, repeated Map and HQ. | There is no enforced timing threshold across map, interior and crowded-room workloads. |
-| Targets | `server/city-delivery.ts` routes inbox replies and goal steps. `server/city-applications.ts` returned local Strata test replies through OpenCode and Claude Code with distinct session IDs. Terminal/nano and VS Code returned saved test replies in isolated virtual displays. Editor receipts identify the handoff. No external account or charge was used. | These are one-turn replies. No bidirectional attachment to an existing external conversation, live tool stream from every app or per-target browser end-to-end verdict. The CEO council still coordinates locally. Editor replies are manual. The availability check does not establish that a model is loaded. |
-| Memory | `server/city-memory.test.ts` checked appended annotations, divergent edits, a separate accepted copy and withdrawal in a temporary vault. The owner can preserve a divergent note or save a sibling from the job. The Library lets the user compare an exported Markdown file, choose either revision, edit it and download a resolved copy. | Changed vault text stays separate from accepted evidence. Writes are limited to 16,000 answer characters. Concurrent third-party writes, live Obsidian and OpenViking interoperability, supersession and vault outage recovery need further testing. |
+| Targets | `server/city-delivery.ts` routes inbox replies and goal steps. `server/city-applications.ts` returned local Strata test replies through OpenCode and Claude Code with distinct session IDs. Terminal/nano and VS Code returned saved test replies in isolated virtual displays. Editor receipts identify the handoff. No external account or charge was used. | For shared updates, run `npm run city:inbox` in an existing terminal and enter a single-use Shared team invitation. This read-only feed excludes private messages. Provider replies remain single-turn. No bidirectional attachment to an existing external conversation, live tool stream from every app or per-target browser end-to-end verdict. The CEO council still coordinates locally. Editor replies are manual. The availability check does not establish that a model is loaded. |
+| Memory | `server/city-memory.test.ts` checked appended annotations, divergent edits, a separate accepted copy and withdrawal in a temporary vault. The owner can preserve a divergent note or save a sibling from the job. The Library lets the user compare an exported Markdown file, choose either revision, edit it and download a resolved copy. | Changed vault text stays separate from accepted evidence. Writes are limited to 16,000 answer characters. Concurrent third-party writes, personal-vault desktop interaction and OpenViking interoperability, supersession and vault outage recovery need further testing. |
 | Dispatch and rooms | `server/city-team.ts` implements CEO, operations, risk, department lead and specialist turns. `client/src/ui/town/job-rooms.ts` projects eligible local members of shared jobs into groups of three. Tests cover two simultaneous jobs in each of the idea, incident and debug categories. | Assignment status is projected. Full artifacts, independent worker delivery, shift lifecycle, escalation and voice parity remain open. |
 | Recovery | [W12 journal reconciliation](HANDBOOK-STATUS.md#w12-overnight-evidence) confirms the corrected two-profile run. The first pilot failed in the earlier run. | A bounded restart exercise cannot establish exactly-once behavior across arbitrary outages. |
 | Trading and school | `shared/city-paper.ts` recomputes comparison values. `client/src/ui/town/city-team.ts` redirects paper to reports outside demo. `server/city-training.ts` creates two steps for returned shared work. `server/city-goal.ts` uses local review. | Independent saved-input reproduction, external assessment, classroom export, learner tracking and reviewed skill promotion remain open. |
