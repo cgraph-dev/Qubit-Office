@@ -8,7 +8,7 @@ Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED_FIXTURE`, `LIV
 | --- | --- | --- | --- |
 | A01 | IN_PROGRESS | BASELINE-2026-12-20.md | Repository baseline recorded. |
 | A02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| A03 | IN_PROGRESS | PLAN-REVIEW.md | Ultimate handbook imported as the controlling plan. |
+| A03 | IN_PROGRESS | TRACEABILITY.md | Ultimate handbook imported as the controlling plan. |
 | A04 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | A05 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | A06 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
