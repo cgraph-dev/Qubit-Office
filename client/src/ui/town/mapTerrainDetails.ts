@@ -17,25 +17,35 @@ export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D): void
     c.fill(shore);
     c.globalAlpha = 1;
   }
+  // The material pass is deliberately authored at world resolution. The
+  // previous sparse blade pass disappeared under the camera's downsample and
+  // left the island reading as a flat green fill.
   let seed = 42817;
   const next = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   c.lineCap = 'round';
-  for (let i = 0; i < 2200; i++) {
+  for (let i = 0; i < 5200; i++) {
     const x = next() * cityWidth;
     const y = 16 + next() * 735;
-    const h = 2.2 + next() * 7.5;
-    const lean = (next() - .5) * 2.2;
-    c.strokeStyle = i % 11 === 0 ? '#e5cf7d65' : i % 4 ? '#315e4668' : '#9dca6760';
-    c.lineWidth = i % 7 === 0 ? 1.05 : .62;
-    c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x + lean * .35, y - h * .58, x+lean,y-h); c.stroke();
-    if (i % 37 === 0) {
-      c.fillStyle = i % 2 ? '#f2a5b8c0' : '#ffd36dbb';
-      c.fillRect(x-1,y-h-1,2,2);
+    const h = 2.5 + next() * 10;
+    const lean = (next() - .5) * 3.2;
+    c.strokeStyle = '#173b2a52'; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(x - 1.5, y + 1.5); c.quadraticCurveTo(x + lean * .2, y - h * .25, x + lean, y - h + 1); c.stroke();
+    c.strokeStyle = i % 13 === 0 ? '#e9d889d0' : i % 4 ? '#2b6848c0' : '#8dbd61c8';
+    c.lineWidth = i % 7 === 0 ? 1.25 : .78;
+    c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x + lean * .35, y - h * .58, x + lean,y-h); c.stroke();
+    if (i % 3 === 0) {
+      c.strokeStyle = '#c9e78b84'; c.lineWidth = .55;
+      c.beginPath(); c.moveTo(x + 1.2,y); c.quadraticCurveTo(x + lean * .5 + 2,y - h * .5,x + lean + 2,y - h * .78); c.stroke();
+    }
+    if (i % 31 === 0) {
+      c.fillStyle = i % 2 ? '#ff9fb8e0' : '#ffe37de0';
+      c.beginPath(); c.arc(x + lean, y - h - 1, 1.35, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff6c8c0'; c.fillRect(x + lean - .4, y - h - 1.4, .8, .8);
     }
   }
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 260; i++) {
     const x = next() * cityWidth, y = 20 + next() * 730;
-    c.fillStyle = i % 2 ? '#274d3d24' : '#f5dc8e22';
+    c.fillStyle = i % 3 ? '#274d3d32' : '#f5dc8e38';
     c.beginPath(); c.ellipse(x,y,10+next()*18,3+next()*6, next()*Math.PI,0,Math.PI*2); c.fill();
   }
   c.restore();

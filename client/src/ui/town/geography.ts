@@ -173,6 +173,13 @@ export const roads = [
   'M1030 535H1136V605',
   'M976 605H1220 Q1260 605 1260 565 V410 Q1260 380 1284 356 L1312 328 Q1324 316 1324 286 V165',
 ];
+// Road hierarchy used by the exterior renderer and the path audit. The first
+// spine keeps cross-island traffic predictable while collectors feed districts
+// and local streets remain visually quieter.
+export const roadHierarchy = {
+  primary: [roads[0], roads[4], roads[5]],
+  collector: [roads[1], roads[2], roads[6], roads[7], roads[8], roads[9], roads[10]],
+} as const;
 // Eleven evenly spaced cars keep the two passes through the civic junction out of phase.
 export const fleetSizes = [10, 11, 10, 10, 8] as const;
 export const vehicleLanes = [

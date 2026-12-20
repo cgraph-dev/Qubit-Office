@@ -33,6 +33,7 @@ import {
   lighthouseBase,
   riverBridge,
   tunnel,
+  roadHierarchy,
 } from './geography';
 import { dock, pier } from './waterfront';
 import { accessLanes, serviceRoads } from './dispatch';
@@ -73,6 +74,8 @@ export function* coast(
   };
   const markings = new Path2D(centerlines.join(' '));
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
+  const primary = new Path2D(roadHierarchy.primary.join(' '));
+  const collectors = new Path2D(roadHierarchy.collector.join(' '));
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
   const driveways = accessLanes();
   const water = new Path2D(river);
@@ -463,6 +466,27 @@ export function* coast(
   line(roads, 20, '#4d5668');
   line(roads, 18.5, '#434c5d');
   line(roads, 17.5, '#596374');
+  // High-resolution asphalt grain and wet specular flecks are baked into the
+  // settled coast tile. This replaces the broad gradient-strip appearance at
+  // close zoom while keeping the route geometry unchanged.
+  c.save();
+  c.clip(roads);
+  let asphalt = 9361;
+  const noise = () => { asphalt = (asphalt * 16807) % 2147483647; return asphalt / 2147483647; };
+  for (let i = 0; i < 3600; i++) {
+    const x = noise() * cityWidth, y = 12 + noise() * 620;
+    const light = noise() > .78;
+    c.fillStyle = light ? '#d9e3eb38' : '#0c12202e';
+    c.fillRect(x, y, light ? 1.3 : 1, light ? .55 : .8);
+  }
+  c.globalCompositeOperation = 'screen';
+  c.strokeStyle = '#e9f2ff24'; c.lineWidth = 1.1;
+  c.setLineDash([18, 30]); c.stroke(roads); c.setLineDash([]);
+  // A restrained hierarchy cue gives the arterial a readable edge and keeps
+  // collectors from looking like accidental duplicate lanes.
+  c.strokeStyle = '#f6d98955'; c.lineWidth = .85; c.setLineDash([22, 38]); c.stroke(primary); c.setLineDash([]);
+  c.strokeStyle = '#b7c8d02b'; c.lineWidth = .55; c.setLineDash([10, 28]); c.stroke(collectors); c.setLineDash([]);
+  c.restore();
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {

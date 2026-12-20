@@ -31,15 +31,19 @@ function gpuMeadowTile(): HTMLCanvasElement | null {
         return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y); }
       float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){v+=noise(p)*a;p*=2.02;a*=.5;} return v; }
       void main(){
-        vec2 p=uv*12.; float n=fbm(p); float fine=fbm(p*3.2);
-        vec3 base=mix(vec3(.16,.34,.19),vec3(.39,.60,.25),n);
-        base=mix(base,vec3(.52,.67,.29),fine*.22);
-        float light=dot(normalize(vec2(-.65,.76)),uv-.5)*.12;
+        vec2 p=uv*18.; float n=fbm(p); float fine=fbm(p*4.8);
+        vec3 base=mix(vec3(.08,.22,.13),vec3(.34,.58,.22),n);
+        base=mix(base,vec3(.58,.73,.28),fine*.32);
+        float light=dot(normalize(vec2(-.65,.76)),uv-.5)*.16;
         base+=light;
-        vec2 cell=fract(uv*96.); float blade=step(.93,cell.x)*smoothstep(.2,.8,cell.y);
-        base=mix(base,vec3(.67,.78,.34),blade*.55);
-        float flower=step(.992,hash(floor(uv*240.)));
-        base=mix(base,vec3(1.,.72,.80),flower);
+        vec2 cell=fract(uv*180.); float blade=smoothstep(.82,.98,cell.x)*smoothstep(.08,.86,cell.y);
+        float bladeShade=smoothstep(.05,.42,cell.x)*(1.-smoothstep(.6,.95,cell.y));
+        base=mix(base,vec3(.72,.86,.36),blade*.72);
+        base=mix(base,vec3(.035,.14,.08),bladeShade*.38);
+        float clump=smoothstep(.62,.86,fbm(uv*64.));
+        base=mix(base,base*vec3(.72,.84,.68),clump*.22);
+        float flower=step(.996,hash(floor(uv*420.)));
+        base=mix(base,vec3(1.,.58,.72),flower);
         color=vec4(base,1.);
       }`);
     const program = gl.createProgram()!;
