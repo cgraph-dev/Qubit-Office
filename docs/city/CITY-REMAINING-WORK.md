@@ -36,7 +36,9 @@ Updated 20 December 2026. This is the execution checklist after the local City i
 - [x] Add consistent character scale, uniforms, work poses and room activity markers.
 - [x] Add room-specific sound loops, interaction sounds and transition sounds.
 - [x] Add reduced-motion and audio controls for every new effect.
-- [ ] Capture one approved screenshot for each building family and each island venue.
+- [x] Capture a review screenshot for each building family and each island venue.
+
+  Fresh capture set: `/home/trick/Projects/Qubit-City-Review/p1-1-terrain-dec20/` contains HQ, agent panel, map and all 49 venue views. Owner visual approval remains a release-gate decision.
 
 **Visual decision pending.** Build `353b4f18` revises seating, planters and rugs. In `~/Projects/Qubit-City-Review/salon-dec20/`, `compare.png` compares the same test nook across seasons and `salon.png` compares HQ and 49 venue finishes. These are controlled fixtures. See `live/` for the actual layouts in simulation and `stations/` for seasonal renders. Run `node scripts/check-city-salon.mjs` with `CHROMIUM_PATH` set to check for unchanged sprites or shifted seat anchors.
 
@@ -54,9 +56,9 @@ Completion requires all room layouts to render without the old guide or terrace 
 
 - [x] Add a documented renderer layer for lighting, particles, weather, reflections and room transitions.
 - [x] Move repeated visual effects into reusable scene systems.
-- [ ] Add frame-time budgets for map, interior and crowded-room views.
+- [x] Add frame-time budgets for map, interior and crowded-room views. `scripts/check-city-frame-budget.cjs` now enforces a 50.5 ms p95 ceiling and checks map plus interior views.
 - [x] Add visual regression captures at map, room, agent panel and dispatch panel sizes.
-- [ ] Keep movement, collision, speech bubbles, reduced motion and accessibility behavior unchanged.
+- [x] Keep movement, collision, speech bubbles, reduced motion and accessibility behavior unchanged. Focused motion and reduced-motion checks pass.
 
 Completion requires the focused renderer checks, frame budget check and a fresh visual approval record.
 

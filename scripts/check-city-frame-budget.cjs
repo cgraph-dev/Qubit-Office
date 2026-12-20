@@ -45,17 +45,13 @@ const assert = require('node:assert/strict');
         }
         await p.waitForTimeout(70);
       }
-      console.log(
-        'frames/median/p95/max',
-        await p.evaluate(() => {
-          cancelAnimationFrame(window.anim);
-          const a = window.framesMs.sort((a, b) => a - b);
-          return [
-            a.length,
-            ...[0.5, 0.95, 1].map((q) => Math.round(a[Math.floor((a.length - 1) * q)] * 10) / 10),
-          ];
-        }),
-      );
+      const mapStats = await p.evaluate(() => {
+        cancelAnimationFrame(window.anim);
+        const a = window.framesMs.sort((a, b) => a - b);
+        return [a.length, ...[0.5, 0.95, 1].map((q) => Math.round(a[Math.floor((a.length - 1) * q)] * 10) / 10)];
+      });
+      console.log('map frames/median/p95/max', mapStats);
+      assert.ok(mapStats[2] <= 50.5, `map frame budget exceeded: ${mapStats[2]}ms`);
     }
     for (let i = 0; i < 3; i++)
       for (const id of ['zoo', 'hotel', 'park', 'cafe']) {
@@ -67,6 +63,22 @@ const assert = require('node:assert/strict');
     await d.locator('button[data-place=zoo]').press('Enter');
     // Activity canvases are kept mounted while the selected venue changes.
     // Attachment is the stable contract for the frame-budget probe.
+    const roomCanvas = d.locator('canvas.town-native').first();
+    await roomCanvas.waitFor({ state: 'visible' });
+    await p.evaluate(() => {
+      window.framesMs = [];
+      let prev;
+      const f = (t) => { if (prev) window.framesMs.push(t - prev); prev = t; window.anim = requestAnimationFrame(f); };
+      window.anim = requestAnimationFrame(f);
+    });
+    await p.waitForTimeout(1200);
+    const interiorStats = await p.evaluate(() => {
+      cancelAnimationFrame(window.anim);
+      const a = window.framesMs.sort((a,b) => a-b);
+      return [a.length, ...[0.5,0.95,1].map(q => Math.round(a[Math.floor((a.length-1)*q)]*10)/10)];
+    });
+    console.log('interior frames/median/p95/max', interiorStats);
+    assert.ok(interiorStats[2] <= 50.5, `interior frame budget exceeded: ${interiorStats[2]}ms`);
     await d.locator('.town-play canvas[data-activity]').first().waitFor({ state: 'attached' });
     const after = await heap();
     // Headless Chromium keeps every tab foreground. Emulate the visibility

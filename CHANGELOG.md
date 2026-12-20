@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Terreno — Materiais determinísticos de grama, areia, água, gelo, pedra, madeira, praça e ruas ganharam padrões próprios, bordas e detalhes de superfície. A revisão P1.1 foi capturada para os 49 locais.
 - Sede — Clique no nome de uma sala comum ou use o botão direito sobre o piso para dar um apelido local.
 - Iluminação — A sombra interna respeita a mureta, a verga e os batentes da porta junto ao corredor.
 - Visitas — As duplas reservam lugares e começam a conversar depois que ambas chegam. Clique no nome da sala ou use F2 na lista para definir um apelido local. Apague o texto para restaurar o nome original.
