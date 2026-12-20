@@ -931,6 +931,10 @@ export class Renderer {
     const { ctx } = this;
     const s = wallSprites(this.art, 'window', w.variant, 0, w.seed);
     if (!s) return;
+    // Keep the original pixel window asset, with a larger native presentation
+    // so every room gets a readable pair of panes at the room zoom. The anchor
+    // stays fixed, so the two authored placements remain evenly spaced.
+    const scale = 1.35;
     const o = wallItemOrigin(w, s.base);
     let r = s.base.rects?.glass;
     if (!r) {
@@ -938,11 +942,13 @@ export class Renderer {
       r = { x: b.x + 2, y: b.y + 2, w: b.w - 4, h: b.h - 4 };
     }
     ctx.globalAlpha *= alpha;
-    const glass = { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h };
+    const x = Math.round(o.x - (scale - 1) * s.base.ax);
+    const y = Math.round(o.y + rise - (scale - 1) * s.base.ay);
+    const glass = { x: x + r.x * scale, y: y + r.y * scale, w: r.w * scale, h: r.h * scale };
     const time = this.detailTime * 1000;
     this.safe(() => this.art.drawWindowView(ctx, glass, hour, time, w.seed, this.sim.site?.place, currentWeather()));
     drawSeasonalWindow(ctx, this.theme, glass, time, w.seed);
-    ctx.drawImage(s.base.canvas, o.x, o.y + rise);
+    ctx.drawImage(s.base.canvas, x, y, s.base.canvas.width * scale, s.base.canvas.height * scale);
   }
 
   /** Placa com o nome (o texto nítido é escrito pelo overlay em espaço de tela). */
