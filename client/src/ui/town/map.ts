@@ -240,7 +240,10 @@ export function cityMap(
   canvas.height = height;
   world.append(canvas);
   const c = canvas.getContext('2d')!;
-  c.imageSmoothingEnabled = false;
+  // The exterior renderer now supplies high-resolution terrain materials.
+  // Keep the map canvas smooth during close-up camera transforms instead of
+  // forcing the old pixel-art resampler.
+  c.imageSmoothingEnabled = true;
   const {
     ground: terrain,
     disposeForest,

@@ -221,7 +221,7 @@
   image-rendering: auto;
 }
 .town-terrain.close-up canvas {
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 .town-terrain button {
   position: absolute;
