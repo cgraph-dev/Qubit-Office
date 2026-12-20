@@ -8,6 +8,7 @@ import {semanticSearch} from '../city-ollama';
 import {CityTeam} from '../city-team';
 import { projectSearch } from '../island-project';
 import { islandSources, readIslandMemory } from '../island-sources';
+import {isApplication} from '../city-applications';
 import {cityTargetAvailability} from '../city-targets';
 import { BusinessAccounts } from '../model/business-accounts';
 // Rotas da API (/api/*). Respostas JSON; rotas desconhecidas -> 404 JSON.
@@ -502,6 +503,8 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           const result=await team.preview(body.action.profile);
           return sendJson(res,result?200:400,result??{code:'invalid'});
         }
+        if(demo&&body?.action&&'target' in body.action&&isApplication(body.action.target))
+          return sendJson(res,403,{code:'demo_local_only'});
         const saved=await team.update(body?.version,body?.action,reader);
         sendJson(res,saved?200:409,saved?inbox(saved,reader):{code:'conflict'});
         if(saved && deps.cityClock && ['routine','pause','mirror','intake','discovery'].includes(body.action.kind))

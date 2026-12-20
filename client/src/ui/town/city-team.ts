@@ -342,7 +342,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     const targetRoute=h('select',{attrs:{'aria-label':'CEO work target'}});
     const targetTool=h('select',{attrs:{'aria-label':'CEO repository tools'}});
     targetTool.add(new Option('No repository tools',''));
-    const targetProvider=providerPanel(targetRoute,targetTool,!!team.guest);
+    const targetProvider=providerPanel(targetRoute,targetTool,!!team.guest,false,true);
     const send=btn('Send to CEO and dispatch',()=>{
       if(!message.value.trim())return message.focus();
       send.disabled=true;
@@ -526,7 +526,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   }
   function jobCard(job:TeamJob){
     const states={working:job.goal?.dispatch?'In progress':tr('Na fila'),failed:tr('Falha'),ready:tr('Registrar decisão'),accepted:tr('Aceito pelo responsável'),returned:tr('Correção solicitada')};
-    const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]}),h('p',{text:job.brief}));
+    const el=h('article',{},h('small',{text:new Date(job.at).toLocaleString()+' · '+states[job.state]+' · '+(job.target??'Local')}),h('p',{text:job.brief}));
     el.dataset.job=job.id;el.tabIndex=-1;
     for(const [room,name] of routes().filter(([id])=>id.startsWith('venue/'+place+'/job/'+job.id+'/'))){
       el.append(btn('Locate · '+name,()=>city.dispatchEvent(new CustomEvent('room-focus',{detail:room}))));

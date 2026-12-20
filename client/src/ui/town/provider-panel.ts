@@ -1,8 +1,11 @@
 import {h} from '../dom';
 import type {CityTool,WorkTarget} from '../../../../shared/city-team';
 
-export function providerPanel(route:HTMLSelectElement,tool:HTMLSelectElement,guest:boolean,group=false){
-  route.replaceChildren(new Option('Qubit · Chat (default)','qubit-chat'),new Option('Qubit CLI agent · Strata','qubit-cli'),new Option('Terminal · local handoff','terminal'),new Option('VS Code · local handoff','vscode'),new Option('OpenCode · local handoff','opencode'),new Option('Codex CLI · Strata','codex'),new Option('Claude Code · local handoff','claude-code'),new Option('Ollama · Gemma 4 E2B','gemma'));
+export function providerPanel(route:HTMLSelectElement,tool:HTMLSelectElement,guest:boolean,group=false,automated=false){
+  route.replaceChildren(new Option('Qubit · Chat (default)','qubit-chat'),new Option('Qubit CLI agent · Strata','qubit-cli'),new Option('Terminal · save reply in nano','terminal'),new Option('VS Code · save reply and close','vscode'),new Option('OpenCode · Strata','opencode'),new Option('Codex CLI · Strata','codex'),new Option('Claude Code · Strata','claude-code'),new Option('Ollama · Gemma 4 E2B','gemma'));
+  for(const option of Array.from(route.options)){
+    if((guest||automated)&&['terminal','vscode'].includes(option.value)||guest&&['opencode','claude-code'].includes(option.value))option.remove();
+  }
   const all=h('input',{attrs:{type:'checkbox'}});
   all.disabled=guest||group;
   all.onchange=()=>{tool.disabled=all.checked;};
