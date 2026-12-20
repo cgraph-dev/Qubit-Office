@@ -220,6 +220,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         if(!match(title))continue;
         const item=btn(title,()=>go(id));
         item.dataset.room=id;
+        const rename=()=>{
+          const rect=item.getBoundingClientRect();
+          city.dispatchEvent(new CustomEvent('rename-venue-room',{detail:{id,x:rect.left,y:rect.bottom}}));
+        };
+        item.oncontextmenu=e=>{e.preventDefault();rename();};
+        item.onkeydown=e=>{if(e.key==='F2'){e.preventDefault();rename();}};
         if(id===inside)item.setAttribute('aria-current','location');
         item.prepend(cityBadge(id.includes('/scene/')?'sunset':'door'));
         const occupants=actors.filter(a=>at[a.id]===id);

@@ -6,7 +6,8 @@ import { localProfile } from '../../ui/town/localVisits';
 import { ensureFloors } from '../../ui/town/floors';
 import { assign, session, type Rooms } from '../../ui/town/desks';
 import { hasWorkrooms } from '../../ui/town/venueLife';
-import { venueSnapshot } from '../../ui/town/venueSnapshot';
+import {VenueGathering, exchangeLines} from './venueGathering';
+import { projectScene, venueSnapshot } from '../../ui/town/venueSnapshot';
 import { visitors as townVisitors } from '../../ui/town/presence';
 
 import { lots, directions } from '../../ui/town/harbor';
@@ -1585,4 +1586,60 @@ it('lights a room only for people visible on its floor', () => {
     Object.assign(c,{inside:false,alpha:1,hiddenUntil:0,gone:false},patch);
     expect(sim.someoneIn(rect)).toBe(false);
   }
+});
+
+it.each(Object.keys(cityExhibits))('waits for two physical arrivals in every %s wing and a newly built scene',place=>{
+  const clock={now:T0};
+  const sim=new Sim(art,()=>DEFAULT_WORLD_OPTIONS,null,{
+    visit:true,venue:true,cars:false,site:{place,label:place,workplace:hasWorkrooms(place)}
+  });
+  const people=['A','B'].map((name,i)=>({...localProfile(name,300+i),roomId:'venue/'+place}));
+  const ids=people.map(a=>a.id);
+  const local=venueSnapshot(snap([],people),place,place,people,new Map());
+  sim.applySnapshot(local,T0);
+  run(sim,clock,1);
+  projectScene(local,place,'test','Test',ids);
+  sim.applySnapshot({...local,rev:2},clock.now);
+  const scene=local.rooms.at(-1)!;
+  expect(scene.id).toMatch(/scene\/test$/);
+  for(const id of [scene.id,...sim.building.core.map(area=>area.id),...local.rooms.slice(0,-1).map(r=>r.id)]){
+    const area=[...sim.building.core,...sim.building.rooms].find(a=>a.id===id)!;
+    const pair=sim.venueGathering=new VenueGathering(id,ids,exchangeLines(place,area,1));
+    let finished=false;
+    const heard=new Set<string>();
+    run(sim,clock,65,()=>{
+      finished=pair.tick(sim);
+      if(pair.ready){
+        for(const who of ids){
+          const ch=sim.chars.get(who)!;
+          if(ch.bubbleUntil>sim.now)heard.add(who);
+          if(ch.atSpot!==pair.mark(who)||sim.spots.get(ch.atSpot)?.areaId!==id)throw Error('Missing actor in '+id);
+        }
+      }
+      return finished;
+    });
+    expect(finished,id+' '+ids.map(i=>[sim.chars.get(i)?.tx,sim.chars.get(i)?.ty,sim.chars.get(i)?.step?.t,pair.mark(i)])).toBe(true);
+    expect(heard.size).toBe(2);
+    pair.release(sim);
+    sim.venueGathering=undefined;
+  }
+});
+
+it.each(['work','departure'])('cancels a venue exchange on %s and frees both places',reason=>{
+  const site={place:'bank',label:'Bank',workplace:true};
+  const sim=new Sim(art,()=>DEFAULT_WORLD_OPTIONS,null,{visit:true,venue:true,cars:false,site});
+  const clock={now:T0};
+  const agents=['A','B'].map((name,i)=>({...localProfile(name,300+i),roomId:'venue/bank'}));
+  const local=venueSnapshot(snap([],agents),'bank','Bank',agents,new Map());
+  sim.applySnapshot(local,T0);
+  const target=sim.building.core[0];
+  const pair=sim.venueGathering=new VenueGathering(target.id,agents.map(a=>a.id),['First','Second']);
+  run(sim,clock,35,()=>{pair.tick(sim);return pair.ready;});
+  expect(pair.ready).toBe(true);
+  const marks=agents.map(a=>pair.mark(a.id)!);
+  const changed=reason==='work'?local.agents.map((a,i)=>i?{...a,status:'working' as const}:a):local.agents.slice(0,1);
+  sim.applySnapshot({...local,rev:2,agents:changed},clock.now);
+  pair.tick(sim);
+  expect(pair.ready).toBe(false);
+  for(const id of marks)expect(sim.spots.ownerOf(id)).toBeUndefined();
 });

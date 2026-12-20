@@ -197,6 +197,10 @@ export function rationBubbles(items: readonly { room: string; prio: number; chan
 }
 
 export class Overlay {
+  private labels:{id:string,x:number,y:number,w:number,h:number}[]=[];
+  roomLabelAt(x:number,y:number){
+    return this.labels.find(r=>x>=r.x && x<r.x+r.w && y>=r.y && y<r.y+r.h)?.id;
+  }
   private widths = new Map<string, number>();
   private fitted = new Map<string, string>();
   private placed: number[] = [];
@@ -322,6 +326,7 @@ export class Overlay {
     }
 
     // placas e pílulas primeiro: são fixas e grandes; balões e etiquetas desviam delas
+    this.labels.length=0;
     this.drawRoomTexts(now, zoom);
     this.drawFxBanners(now, zoom);
 
@@ -368,7 +373,7 @@ export class Overlay {
 
     const stage=this.renderer.venueStage;
     const rect=this.renderer.stageRect;
-    if(stage&&rect&&opts.bubbles!=='none'){
+    if(stage&&rect&&(!this.sim.venueGathering || (this.sim.venueGathering.ids.length===1 && this.sim.venueGathering.ready))&&opts.bubbles!=='none'){
       const lines=sceneLines.get(stage);
       if (lines) for (const line of lines) {
         const speaker = line.speaker;
@@ -452,7 +457,7 @@ export class Overlay {
       const anim = room ? buildAnim(room.phase, room.progress(now)) : null;
       // texto da placa quando ela fica grande o bastante para ler; senão, o nome flutuante
       const rect = this.renderer.signRect(vis);
-      const text = room ? room.info.name : vis.id === 'core:recepcao' ? (this.sim.site?.label ?? 'Qubit Office') : null;
+      const text = this.sim.site?.roomNames?.get(vis.id) ?? (room ? room.info.name : vis.id === 'core:recepcao' ? (this.sim.site?.label ?? 'Qubit Office') : null);
       const readable = !!rect && rect.h * zoom >= SIGN_MIN_PX;
       if (readable && rect && text && (!anim || anim.sign >= 1)) {
         const ax = this.sx(rect.x);
@@ -464,7 +469,7 @@ export class Overlay {
           this.place(ax, ay, w, h);
         }
       }
-      if (room ? readable : zoom >= 1.4) continue;
+      if (!this.sim.site && (room ? readable : zoom >= 1.4)) continue;
       const cx = this.sx((r.x + r.w / 2) * TILE);
       const cy = this.sy(r.y * TILE + 6);
       if (cx < -200 || cx > vw + 200 || cy < -40 || cy > vh + 40) continue;
@@ -473,7 +478,7 @@ export class Overlay {
         if (!room.present || room.ghost || (anim && anim.walls < 0.6)) continue;
         this.drawRoomPill(room, cx, cy, colW - 8, now, houseStyle(vis.layout,this.sim.site?.place));
       } else if (vis.layout.title || CORE_NAMES[vis.id]) {
-        this.drawCorePill(vis.layout.title ?? CORE_NAMES[vis.id], cx, cy, colW - 8, houseStyle(vis.layout,this.sim.site?.place));
+        this.drawCorePill(vis.id,this.sim.site?.roomNames?.get(vis.id) ?? vis.layout.title ?? CORE_NAMES[vis.id], cx, cy, colW - 8, houseStyle(vis.layout,this.sim.site?.place));
       }
     }
   }
@@ -544,7 +549,7 @@ export class Overlay {
 
   private drawRoomPill(room: RoomState, cx: number, cy: number, maxW: number, now: number, house: Finish): void {
     const { ctx } = this;
-    const name = room.info.name;
+    const name = this.sim.site?.roomNames?.get(room.id) ?? room.info.name;
     const count = this.countIn(room.id);
     let dots = room.accounts.filter((a) => this.sim.accounts.has(a));
     let countText = count > 0 ? String(count) : '';
@@ -569,6 +574,7 @@ export class Overlay {
     const h = 22;
     const x = Math.round(cx - w / 2);
     const y = Math.round(cy - h - 4);
+    if(this.sim.site)this.labels.push({id:room.id,x,y,w,h});
     ctx.save();
     ctx.globalAlpha = room.illuminated ? 1 : 0.8;
     ctx.fillStyle = 'rgba(16,20,32,0.28)';
@@ -620,17 +626,18 @@ export class Overlay {
     ctx.restore();
   }
 
-  private drawCorePill(name: string, cx: number, cy: number, maxW: number, house: Finish): void {
+  private drawCorePill(id:string,name: string, cx: number, cy: number, maxW: number, house: Finish): void {
     const { ctx } = this;
     // fonte um pouco menor antes de cortar o nome
     const font = this.measure(CORE_FONT, name) <= maxW - 25 ? CORE_FONT : CORE_FONT_SMALL;
     const text = this.fit(font, name, maxW - 25);
-    if (text.length < 3) return;
+    if (!text.length || (!this.sim.site && text.length < 3)) return;
     const tw = this.measure(font, text);
     const w = Math.round(tw + 25);
     const h = 18;
     const x = Math.round(cx - w / 2);
     const y = Math.round(cy - h - 4);
+    if(this.sim.site)this.labels.push({id,x,y,w,h});
     ctx.fillStyle = finishes[house][0]+'f5';
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 6);
@@ -672,7 +679,7 @@ export class Overlay {
   private bubbleFor(ch: Character, head: HeadInfo, now: number, opts: WorldOptions, selected: boolean, hovered: boolean): Bubble | null {
     if (opts.bubbles === 'none') return null;
     const story=this.ctx.canvas?.dataset;
-    if(story?.caseActor===ch.id&&story.caseLine&&!ch.leaving){
+    if(story?.caseActor===ch.id&&story.caseLine&&ch.atSpot&&!this.sim.venueGathering?.ids.includes(ch.id)&&!ch.leaving){
       return this.takeBubble(ch,head,'',story.caseLine,'say',76,1,now);
     }
     if((ch.roomId.includes('/job/') || ch.roomId.includes('/usecase/')) && ch.info.activity && (opts.bubbles==='all'||selected||hovered||ch.mode==='work')){

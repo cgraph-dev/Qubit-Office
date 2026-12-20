@@ -523,6 +523,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     breadcrumb(venueTitle);
     const hasStage=stops.some(id=>id===venue)||catalog.some(c=>c[0]===venue)||['football','fair','cave','dungeon','zoo','beach','pool','hall'].includes(venue);
     delete stage.dataset.cast;
+    delete stage.dataset.activity;
     stage.dataset.wing=hasStage?venue:'';
     work.native(venue, venueTitle, agentId, visitorIdentity());
     team?.room(venue,true);

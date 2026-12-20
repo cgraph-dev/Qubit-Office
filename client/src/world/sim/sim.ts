@@ -114,6 +114,7 @@ function between(rng: () => number, a: number, b: number): number {
 const lookSig = (a: AgentInfo): string => `${a.seed}|${a.look}|${partsKey(a.parts)}`;
 
 export class Sim {
+  venueGathering?:import('./venueGathering').VenueGathering;
   readonly chars = new Map<string, Character>();
   readonly rooms = new Map<string, RoomState>();
   readonly spots = new SpotRegistry();
@@ -1238,6 +1239,11 @@ export class Sim {
       s.path = [];
       s.i = 0;
       if (!this.findPath(ch.tx, ch.ty, s.tx, s.ty, s.path)) {
+        if(this.venueGathering?.mark(ch.id)){
+          ch.queue.length=0;
+          ch.thinkAt=this.now+400;
+          return true;
+        }
         // sem caminho (não deveria acontecer): teletransporta para não travar
         ch.placeAtTile(s.tx, s.ty);
         s.path.length = 0;
@@ -1610,6 +1616,18 @@ export class Sim {
     if (ch.gone) return false;
     if (ch.mode === 'leave') return this.planLeave(ch, now);
     if (ch.mode === 'deliver') return this.planDeliver(ch, now);
+    const pair = this.venueGathering;
+    const mark = pair && ch.mode === 'idle' && this.spots.get(pair.mark(ch.id) ?? null);
+    if (mark && this.spots.ownerOf(mark.id) === ch.id) {
+      if (ch.atSpot !== mark.id) {
+        this.pushLeave(ch, ch.queue);
+        ch.queue.push({t:'go',tx:mark.tx,ty:mark.ty}, {t:'enter',spot:mark.id});
+      } else {
+        ch.arriving=false;
+        ch.queue.push({t:'act',...pair!.gesture(ch.id,ch.seated),ms:320});
+      }
+      return true;
+    }
     const room = this.rooms.get(ch.roomId);
     if (!room || !room.present) return this.planLobby(ch);
     this.assignHome(ch);

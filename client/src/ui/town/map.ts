@@ -400,7 +400,7 @@ export function cityMap(
   const label = tr('Configurações do mapa');
   tools.setAttribute('role', 'group');
   tools.setAttribute('aria-label', label);
-  const settings = iconButton(ICONS.search, tr('Buscar lugar ou agent'), () => {
+  const settings = iconButton(ICONS.search, tr('Buscar lugar ou agente'), () => {
     searchBox.hidden=!searchBox.hidden;
     if(!searchBox.hidden){search.focus();search.select();}
   }, 'town-settings');

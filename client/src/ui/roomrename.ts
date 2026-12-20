@@ -45,7 +45,10 @@ export class RoomRenamer {
     if (!this.el.contains(e.target as Node)) void this.commit();
   };
 
-  constructor(private ctx: UiContext) {
+  constructor(private ctx: UiContext, private local?: {
+    room(id:string):{name:string,path:string}|undefined;
+    save(id:string,name:string):void;
+  }) {
     this.input = h('input', { class: 'ui-rename__input', type: 'text', attrs: { maxlength: NAME_MAX, 'aria-label': tr('Nome da sala'), spellcheck: 'false' } });
     this.hint = h('p', { class: 'ui-rename__hint' });
     this.el = h('div', { class: 'ui-rename', role: 'dialog', hidden: true, attrs: { 'aria-label': tr('Renomear sala') } }, h('label', { class: 'ui-rename__label', text: tr('Renomear sala') }), this.input, this.hint);
@@ -64,7 +67,7 @@ export class RoomRenamer {
 
   /** Abre o campo para a sala, perto do ponto (px da janela). */
   open(roomId: string, at: { x: number; y: number }): void {
-    const room = this.ctx.store.room(roomId);
+    const room = this.local ? this.local.room(roomId) : this.ctx.store.room(roomId);
     if (!room) return;
     this.roomId = roomId;
     this.original = room.name;
@@ -92,7 +95,8 @@ export class RoomRenamer {
     const name = this.input.value.trim();
     if (!id || name === this.original) return this.close();
     try {
-      await renameRequest(id, name);
+      if (this.local) this.local.save(id,name);
+      else await renameRequest(id, name);
       if (this.roomId === id) this.close();
       this.ctx.announce(name ? tr('Sala renomeada para {0}.', [name]) : tr('A sala voltou ao nome da pasta.'));
     } catch (err) {

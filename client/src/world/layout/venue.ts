@@ -7,6 +7,7 @@ export interface VenueStyle {
   place: string;
   label: string;
   workplace: boolean;
+  roomNames?: Map<string,string>;
   frontage?:(c:CanvasRenderingContext2D,place:string,mid:number,top:number,h:number)=>void;
 }
 

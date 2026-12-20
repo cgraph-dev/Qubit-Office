@@ -1,3 +1,5 @@
+import {VenueGathering, exchangeLines} from '../../world/sim/venueGathering';
+import {RoomRenamer} from '../roomrename';
 import {projectJobs} from './job-rooms';
 import type {TeamJob} from '../../../../shared/city-team';
 import {names as roomNames, venueWings} from '../../world/layout/departments';
@@ -23,6 +25,7 @@ export function venueWorld(
   enteringVenue: (id: string) => boolean,
 ) {
   const visits=new Map<string,VenueMemory>();
+  const progress=new Map<string,{round:number,nextWing:number}>();
   const picked=new Map<string,string>();
   let current='';
   let hosts:AgentInfo[]=[];
@@ -66,7 +69,52 @@ export function venueWorld(
     // agent or visitor with a stable session and clickable panel.
     hosts = guests().filter(a=>!a.id.startsWith('venue-host/'));
     canvas.dataset.hosts=String(hosts.length);
+    const names=memory.sim?.site?.roomNames ?? new Map<string,string>();
+    const storageKey=(id:string)=>'office.venue.name.'+place+'/'+id;
+    const defaults=new Map<string,string>();
+    const renamer=new RoomRenamer(ctx,{
+      room(id){
+        const path=defaults.get(id);
+        return path ? {path,name:names.get(id)??path} : undefined;
+      },
+      save(id,name){
+        if(name)localStorage.setItem(storageKey(id),name);
+        else localStorage.removeItem(storageKey(id));
+        if(name)names.set(id,name);else names.delete(id);
+        layoutRevision++;
+        refresh();
+      },
+    });
+    ctx.root.append(renamer.el);
+    function rename(event:Event){
+      const at=(event as CustomEvent<{id:string,x:number,y:number}>).detail;
+      renamer.open(at.id,at);
+    }
     let previous = '';
+    let {round,nextWing}=progress.get(place)??{round:0,nextWing:0};
+    let plan:{ids:string[],activity?:string,title?:string,target:string,since:number}|undefined;
+    function finishRound(){
+      const sim=memory.sim;
+      if(sim?.venueGathering){
+        sim.venueGathering.release(sim);
+        sim.venueGathering=undefined;
+      }
+      plan=undefined;
+      previous='';
+      round++;
+    }
+    function advance(){
+      const sim=memory.sim;
+      if(!sim || !plan)return;
+      const area=[...sim.building.core,...sim.building.rooms].find(a=>a.id===plan!.target);
+      if(area && !sim.venueGathering){
+        sim.venueGathering=new VenueGathering(area.id,plan.ids,
+          plan.ids.length===1 ? [] : exchangeLines(place,area,round));
+      }
+      // A stalled route may be retried elsewhere, never reported as a conversation.
+      if(sim.venueGathering?.tick(sim) || sim.now-plan.since>90000)finishRound();
+    }
+
     const originalHosts=hosts;
     const assigned=new Set<string>();
     let jobs:TeamJob[]=[];
@@ -106,7 +154,8 @@ export function venueWorld(
       const snap = ctx.store.snapshot;
       const here = guests();
       const scene = stage?.dataset.wing === place ? stage.dataset : undefined;
-      const key = JSON.stringify([scene?.activity, scene?.cast, snap?.rev, here.map(a => [session(a), a.roomId]), layoutRevision]);
+      advance();
+      const key = JSON.stringify([plan ? plan.target : [scene?.activity,scene?.cast], snap?.rev, here.map(a => [a.id,session(a),a.roomId,a.status]), layoutRevision]);
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
@@ -118,18 +167,49 @@ export function venueWorld(
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
       projectJobs(local,place,jobs);
-      if (scene) projectScene(local, place, scene.activity, scene.title, JSON.parse(scene.cast || '[]'));
+      const home='venue/'+place;
+      const idle=[...new Set(local.agents.filter(a=>a.status==='idle' && a.roomId===home).map(a=>a.id))];
+      if(plan && !plan.activity && !plan.target.startsWith('core:') &&
+          !local.rooms.some(r=>r.id===plan!.target) &&
+          !(plan.target.includes('/retreat/') && local.rooms.length%2))finishRound();
+      if(plan && (!plan.ids.every(id=>idle.includes(id)) || (plan.ids.length===1 && idle.length>1)))finishRound();
+      if(!plan && idle.length && memory.sim && (!scene || scene.cast)){
+        const sim=memory.sim;
+        const cast:string[]=JSON.parse(scene?.cast || '[]');
+        const available=[...new Set([...cast.filter(id=>idle.includes(id)),...idle])];
+        const ids=Array.from({length:Math.min(2,available.length)},(_,i)=>available[(round+i)%available.length]);
+        const wings=[...sim.building.core,...local.rooms.filter(r=>!r.id.includes('/job/') && !r.id.includes('/usecase/'))];
+        if(local.rooms.length%2 && place in venueWings){
+          const suite=venueWings[place as keyof typeof venueWings][1];
+          wings.push({...local.rooms[0],id:home+'/retreat/'+suite});
+        }
+        const activity=round%3===0 ? scene?.activity : undefined;
+        const target=activity ? home+'/scene/'+encodeURIComponent(activity) : wings[nextWing++%wings.length]?.id;
+        if(target)plan={ids,activity,target,title:scene?.title,since:sim.now};
+      }
+      if(plan?.activity)projectScene(local,place,plan.activity,plan.title,plan.ids);
       if(local.rooms.length%2 && place in exhibits){
         const suite=venueWings[place as keyof typeof venueWings][1];
         const title=roomNames[suite]();
         local.rooms.push({...local.rooms[0],slot:local.rooms.length,id:'venue/'+place+'/retreat/'+suite,name:title,path:label+' / '+title});
+      }
+      for(const room of local.rooms)defaults.set(room.id,room.name);
+      for(const id of defaults.keys()){
+        if(names.has(id))continue;
+        try{
+          const saved=localStorage.getItem(storageKey(id));
+          if(saved)names.set(id,saved);
+        }catch{/* Storage is optional for visits. */}
       }
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan,ambient)=>ctx.citySound?.(`room-${style}`,pan,ambient ? .16 : 1), onVenueFrame: () => island?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan,ambient)=>ctx.citySound?.(`room-${style}`,pan,ambient ? .16 : 1), onVenueFrame: () => island?.paint(), site: { place, label, roomNames:names, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    for(const a of memory.sim?.building.core??[])defaults.set(a.id,a.title??a.kind);
+    active.onRoomContextMenu?.((id,at)=>renamer.open(id,at));
+    dialog?.addEventListener('rename-venue-room',rename);
     active.onSound?.(cue=>{
       if(cue.kind.startsWith('pass-'))ctx.citySound?.(cue.kind,cue.pan,cue.gain);
     });
@@ -154,7 +234,7 @@ export function venueWorld(
     });
     // Session changes preempt idle visits immediately. The local walking
     // clock still needs polling between snapshots for threshold crossings.
-    unsubscribe = [()=>dialog?.removeEventListener('venue-center',track),()=>dialog?.removeEventListener('venue-track',track),()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
+    unsubscribe = [()=>{progress.set(place,{round,nextWing});finishRound();},()=>{renamer.close();renamer.el.remove();dialog?.removeEventListener('rename-venue-room',rename);},()=>dialog?.removeEventListener('venue-center',track),()=>dialog?.removeEventListener('venue-track',track),()=>dialog?.removeEventListener('room-focus',focus),()=>dialog?.removeEventListener('team-hosts',onTeam),keyboard, ctx.store.on('snapshot', refresh), ctx.store.on('connection', refresh)];
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;
@@ -163,6 +243,7 @@ export function venueWorld(
     }
     document.addEventListener('visibilitychange', visibility);
     unsubscribe.push(() => document.removeEventListener('visibilitychange', visibility));
+    previous='';
     visibility();
   }
   return { hide, show, cast:()=>hosts, seats:()=>island?.seated()??[], preferAssistant: (token: string, leads: string[]) => island?.prefer(token, leads), selected: () => active ? selected?.id : undefined, invalidate: () => layoutRevision++ };

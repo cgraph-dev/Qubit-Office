@@ -303,6 +303,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     if (best) return { type: 'agent', id: best };
     const tx = Math.floor(w.x / TILE);
     const ty = Math.floor(w.y / TILE);
+    if (o.venue) for(const area of sim.building.core) if(inRect(area.rect,tx,ty))return {type:'room',id:area.id};
     for (const room of sim.rooms.values()) if (room.present && !room.ghost && inRect(room.layout.rect, tx, ty)) return { type: 'room', id: room.id };
     return null;
   };
@@ -329,6 +330,14 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     setSelection(null);
     const w = camera.screenToWorld(at.x, at.y);
 
+    if(o.venue && roomMenuCbs.size){
+      const label=overlay.roomLabelAt(at.x,at.y);
+      if(label){
+        const bounds=canvas.getBoundingClientRect();
+        roomMenuCbs.forEach(cb=>cb(label,{x:at.x+bounds.left,y:at.y+bounds.top}));
+        return;
+      }
+    }
     const object=venueObject(w.x,w.y);
     if(object){
       canvas.dispatchEvent(new CustomEvent('venue-object',{detail:object,bubbles:true}));
@@ -390,8 +399,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       if (playback) sim.applySnapshot(rebaseSnapshot(snap, worldNow - snap.serverTime), worldNow);
       else sim.applySnapshot(snap, Date.now());
       if(o.venue){
-        canvas.dataset.route=JSON.stringify([...sim.building.core.map(area=>[area.id,area.title??area.kind]),
-          ...snap.rooms.map(room=>[room.id,room.name])]);
+        canvas.dataset.route=JSON.stringify([...sim.building.core.map(area=>[area.id,sim.site?.roomNames?.get(area.id)??area.title??area.kind]),
+          ...snap.rooms.map(room=>[room.id,sim.site?.roomNames?.get(room.id)??room.name])]);
       }
     } catch (err) {
       console.error('[mundo] snapshot inválido ignorado', err);
@@ -613,6 +622,11 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     const sx = e.clientX - r.left;
     const sy = e.clientY - r.top;
     const hit = pick(sx, sy);
+    const label = o.venue && overlay.roomLabelAt(sx,sy);
+    if(label && hit?.type!=='agent'){
+      roomMenuCbs.forEach(cb=>cb(label,{x:e.clientX,y:e.clientY}));
+      return;
+    }
     // Shift always leaves the existing room menu accessible.
     if (!playback && !e.shiftKey && sim.visitor && hit?.type === 'agent' && hit.id !== VISITOR_ID) {
       const other = sim.chars.get(hit.id);
@@ -646,7 +660,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         : hit?.type === 'agent'
           ? (sim.chars.get(hit.id)?.roomId ?? null)
           : ([...sim.rooms.values()].find((room) => room.present && !room.ghost && inRect(room.layout.rect, Math.floor(w.x / TILE), Math.floor(w.y / TILE)))?.id ?? null);
-    if (!roomId || !sim.rooms.has(roomId)) return;
+    if (!roomId || (!sim.rooms.has(roomId) && !(o.venue && sim.building.core.some(a=>a.id===roomId)))) return;
     e.preventDefault();
     roomMenuCbs.forEach((cb) => cb(roomId, { x: e.clientX, y: e.clientY }));
   };
