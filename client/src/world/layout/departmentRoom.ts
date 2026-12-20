@@ -109,7 +109,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
     // One keyboard, one musician. Leave the central approach open.
     b.seat('cafe_seat', 'cafe_chair', 7, 6, 'up', 'up', { group: 'visit:pavilion', dx: 8 });
     for (const x of [2, 13]) {
-      plant(x, 4);
+      plant(x, 5);
       b.furn('floor_lamp', x, 7);
       b.seat('nook', 'armchair', x, 9, 'up', 'up');
     }
@@ -153,7 +153,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
     for (const x of [2, 11]) {
       b.furn('coffee_table', x, 7, 'venue:drinks');
       chairs(x, 8, 2);
-      plant(x, 4);
+      plant(x, 5);
     }
     pair(7, 8);
   } else if (['screen', 'stage', 'brief', 'gate', 'platform'].includes(d)) {
@@ -185,7 +185,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
   } else if (['bar', 'bakery', 'dining', 'suite', 'camp'].includes(d)) {
     fixture(1, 3);
     b.rug(9, 3, 5, 6, trim, 32);
-    drink(14, 3);
+    drink(14, 4);
     chairs(2, 6, 3, 'cafe_seat');
     for (const y of [4, 7]) {
       b.furn('coffee_table', 10, y, 'venue:' + (d === 'camp' ? 'camp' : 'drinks'));
@@ -220,7 +220,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
         )[d] ?? 'books'),
     );
     chairs(2, 7, 2, 'cafe_seat');
-    plant(1, 3);
+    plant(1, 5);
     b.furn('floor_lamp', 5, 4);
     pair(7, 8);
   }

@@ -52,7 +52,7 @@ export function layoutReception(): AreaLayout {
   b.wall('sign', 9.5, undefined, { order: 0.9 });
   b.wall('window', 13.125, 'office', { order: 0.6 });
 
-  b.furn('plant_tall', 14, 4, 'ficus', { order: 0.21 });
+  b.furn('plant_tall', 14, 4, 'ficus', { dy: 6, order: 0.21 });
   b.furn('reception_desk', 9, 5, undefined, { order: 0.4 });
   b.furn('filing_cabinet', 8, 5, undefined, { order: 0.42 });
   // cantinho de espera com poltronas

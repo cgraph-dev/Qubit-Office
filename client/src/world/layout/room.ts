@@ -230,20 +230,21 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   const shelfX = north ? 1 : 4;
   furn('bookshelf', shelfX, 2, undefined, { order: 0.25 });
   spot('shelf', shelfX, 3, 'up', { dx: 8, dy: -2 });
-  furn('plant_tall', 14, 2, tall, { order: 0.2 });
+  // Tall crowns and seasonal replacements need two clear rows below the sill.
+  furn('plant_tall', 14, 4, tall, { order: 0.2 });
   const column = Math.floor(rng() * 3);
   if (theme.installations) {
-    furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
+    furn('floor_lamp', 14, 7, undefined, { order: 0.3 });
   } else if (column === 0) {
-    furn('binder_shelf', 14, 4, undefined, { order: 0.3 });
+    furn('binder_shelf', 14, 2, undefined, { dx: 2, order: 0.3 });
     furn('printer', 14, 6, undefined, { order: 0.32 });
     furn('floor_lamp', 14, 8, undefined, { order: 0.34 });
   } else if (column === 1) {
-    furn('binder_shelf', 14, 4, undefined, { order: 0.3 });
+    furn('binder_shelf', 14, 2, undefined, { dx: 2, order: 0.3 });
     furn('floor_lamp', 14, 8, undefined, { order: 0.34 });
   } else {
-    furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
-    furn('filing_cabinet', 14, 6, undefined, { order: 0.32 });
+    furn('floor_lamp', 14, 7, undefined, { order: 0.3 });
+    furn('filing_cabinet', 14, 2, undefined, { order: 0.32 });
   }
 
   // ---- cantos da parte de baixo (linhas 9–10; a passagem da porta, colunas 6–9, fica livre)
