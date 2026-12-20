@@ -45,3 +45,20 @@ runtime checks also passed on 2026-12-20:
 
 These passes strengthen the fixture evidence. They still do not satisfy the
 plan's live provider, owner approval or production release gates.
+
+## Acceptance recheck after UI contract repair
+
+Commit `03ebb3fd` updates the browser checks to the current automatic-scene
+and agent-drawer contract. The following runs passed against the isolated
+server on 2026-12-20:
+
+- `check-city-rooms.cjs` — 48 Office worlds, 49 venues, no retired manual scene controls.
+- `check-city-map.cjs` at 1440×900, 390×844 and 844×390 — all 48 playable worlds, 49 venues, automatic activity stages, no page errors or writes.
+- `check-city-zoom.cjs` — all three viewport sizes, six zoom transitions each, stable draw transforms and no runaway oversized draw count.
+- `check-city-recruit.cjs` — resident pin opens the shared agent drawer with Message and Terminal, no mock hiring write.
+- `npm run city:ultimate-check -- --run-gates` — ledger and type/build/access gates passed.
+- `python3 /home/trick/Projects/Repos/Qubit/scripts/verify_doc_citations.py` — every cited path resolved.
+
+The acceptance runs are live local evidence. They do not promote the 41 rows
+because provider credentials, external application sessions, owner approvals,
+production verification and overnight evidence remain separate requirements.
