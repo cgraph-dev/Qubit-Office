@@ -1,6 +1,6 @@
 import {projectJobs} from './job-rooms';
 import type {TeamJob} from '../../../../shared/city-team';
-import {names as roomNames} from '../../world/layout/departments';
+import {names as roomNames, venueWings} from '../../world/layout/departments';
 import { islandRoom } from './island-room';
 import {exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
@@ -118,12 +118,12 @@ export function venueWorld(
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
       projectJobs(local,place,jobs);
+      if (scene) projectScene(local, place, scene.activity, scene.title, JSON.parse(scene.cast || '[]'));
       if(local.rooms.length%2 && place in exhibits){
-        const suite=place==='island'?'library':place==='hospital'?'garden':place==='bank'?'archive':'gallery';
+        const suite=venueWings[place as keyof typeof venueWings][1];
         const title=roomNames[suite]();
         local.rooms.push({...local.rooms[0],slot:local.rooms.length,id:'venue/'+place+'/retreat/'+suite,name:title,path:label+' / '+title});
       }
-      if (scene) projectScene(local, place, scene.activity, scene.title, JSON.parse(scene.cast || '[]'));
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
       canvas.dataset.present = String(here.length);

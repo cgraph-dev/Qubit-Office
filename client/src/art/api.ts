@@ -312,6 +312,8 @@ export type ScreenMode =
   | 'game'; // videogame (dois jogadores); mapeamento FIXO pelo `seed`: seed % 2 === 0 corrida em tela dividida (dois carrinhos na pista), 1 luta (dois bonecos e barras de vida)
 
 export interface RoomTheme {
+  sceneVenue?: import('../world/layout/grounds').Place;
+  workPurpose?: 'brainstorming' | 'incident-response' | 'debug-lab';
   floor?: FloorKind;
   feature?: import('../world/layout/grounds').Place;
   grounds?: import('../world/layout/grounds').Place;

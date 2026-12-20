@@ -252,3 +252,26 @@
 .exec-table button[data-seat="2"]{left:71%;top:56%}
 .ui-root .city-team .exec-table button[data-active=true]{border-color:#64ffdd;box-shadow:0 0 8px #42ffd7}
 .exec-table button>*{width:26px;height:26px}
+
+/* On desktop the visit roster and activity log share the left rail.
+   Keep the building and its south windows clear even with the log expanded. */
+@media (min-width:1160px) and (min-height:600px) {
+  .ui-root.city-team-open:not(.has-drawer) > .town.native-view[open] {
+    right:calc(390px + 2 * var(--gap));
+  }
+  .ui-root.has-sidebar:has(> .town.native-view[open]) .ui-sidebar {
+    bottom:var(--free-bottom);
+  }
+  .ui-root.has-sidebar:has(> .town.native-view[open]) .ui-feed {
+    left:var(--gap);
+    right:auto;
+    width:var(--side-w);
+  }
+  .ui-root.has-sidebar:has(> .town.native-view[open]) .ui-feed__row {
+    grid-template-columns:20px minmax(0,64px) 16px 16px minmax(0,1fr);
+    gap:4px;
+  }
+  .ui-root.has-sidebar:has(> .town.native-view[open]) :is(.ui-feed__time,.ui-feed__room) {
+    display:none;
+  }
+}

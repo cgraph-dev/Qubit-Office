@@ -166,3 +166,25 @@ export const civicWing: Partial<Record<keyof typeof plans, Department>> = {
   hall: 'tickets',
   school: 'garden',
 };
+
+// A working set for the cast and a companion room for the last open bay.
+// Neither consumes a worker's desk or changes the existing project slots.
+export const venueWings = {
+  airport:['checkin','supply'], base:['brief','tools'], redstreet:['booth','office'],
+  cabaret:['stage','sound'], alley:['sound','vanity'], vice:['booth','office'],
+  cinema:['screen','play'], theatre:['stage','booth'], studio:['sound','gallery'],
+  station:['platform','supply'], hotel:['suite','office'], zoo:['aviary','supply'],
+  marina:['boats','supply'], pool:['rescue','supply'], beach:['surf','picnic'],
+  island:['booth','library'], garden:['garden','picnic'], fair:['play','supply'],
+  park:['pavilion','garden'], forest:['camp','tools'], farm:['produce','supply'],
+  port:['supply','office'], trailers:['camp','supply'], homes:['suite','garden'],
+  suburb:['play','library'], market:['produce','office'], cafe:['bakery','supply'],
+  restaurant:['dining','supply'], arcade:['play','tools'], borough:['sound','gallery'],
+  police:['brief','guard'], prison:['office','archive'], hospital:['clinic','garden'],
+  fire:['brief','supply'], depot:['tools','archive'], bank:['office','data'],
+  exchange:['trade','archive'], brokerage:['trade','library'], hall:['brief','data'],
+  square:['pavilion','picnic'], school:['brief','gallery'], tech:['data','supply'],
+  pingpong:['sport','supply'], court:['brief','supply'], football:['brief','supply'],
+  castle:['gallery','archive'], cemetery:['shrine','office'], dungeon:['gems','archive'],
+  cave:['gems','supply'],
+} as const satisfies Record<keyof typeof plans, readonly [Department, Department]>;

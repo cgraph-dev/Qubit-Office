@@ -1,4 +1,4 @@
-import { annex, civicWing } from './departments';
+import { annex, civicWing, venueWings, type Department } from './departments';
 import { departmentRoom } from './departmentRoom';
 // Layout de uma sala de projeto (16x12 tiles com paredes próprias).
 //
@@ -73,6 +73,9 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   const rng = mulberry32(room.seed ^ 0x5eed);
   const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rng() * arr.length) % arr.length];
   const v = roomVariant(room.seed);
+  if (theme.workPurpose === 'brainstorming') Object.assign(v, {meeting:'lounge', left:'rest', right:'green'});
+  if (theme.workPurpose === 'incident-response') Object.assign(v, {meeting:'table', left:'print', right:'stands'});
+  if (theme.workPurpose === 'debug-lab') Object.assign(v, {meeting:'table', left:'standdesk', right:'print'});
   const b = new AreaBuilder(room.id, 'room', rect);
   const area = b.area;
   area.side = side;
@@ -125,13 +128,20 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   area.shade = north ? { x: p.x, y: p.y, w: p.w, h: p.h - TILE } : { x: p.x, y: p.y, w: p.w, h: p.h };
 
   // ---- itens de parede
+  if (theme.sceneVenue) {
+    const venue = theme.sceneVenue;
+    const set = departmentRoom(area, venueWings[venue][0], venue);
+    set.side = side;
+    set.title = undefined; // Keep the activity title from the live snapshot.
+    return set;
+  }
   const destination = theme.grounds;
   const section = destination && (room.id === 'venue/' + destination + '/public-wing'
     ? annex[destination] : room.id === 'venue/' + destination + '/civic-wing' ? civicWing[destination] : undefined);
   if(destination && room.id.startsWith('venue/'+destination+'/retreat/')){
     const suite=room.id.split('/').pop();
-    if(suite==='gallery'||suite==='library'||suite==='garden'||suite==='archive'){
-      const retreat=departmentRoom(area,suite,destination);
+    if(suite==='gallery'||suite==='library'||suite==='garden'||suite==='archive'||suite===venueWings[destination][1]){
+      const retreat=departmentRoom(area,suite as Department,destination);
       retreat.side=side;
       return retreat;
     }

@@ -210,9 +210,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   let fitWholeOffice = !!o.venue;
   const overviewTarget = () => {
     const bounds = buildingRect();
-    if (sim.site) { bounds.y -= 86; bounds.h += 86; }
     const f = overviewFrame(bounds, camera.viewW, camera.viewH, camera.insets);
-    // A venue also needs space for its roof, labels and live dialogue strip.
     if(o.venue)camera.minZoom=Math.min(camera.minZoom,f.zoom);
     const fit = Math.max(camera.minZoom, f.zoom);
     const snapped = camera.snapZoom(fit, 'down');

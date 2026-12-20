@@ -10,7 +10,7 @@ import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
 import { assembleBuilding, coreAreas } from './building';
 import { layoutProjectRoom } from './room';
 import { columnsFor, scenicWindowWidth } from './geometry';
-import { annex, civicWing, plans } from './departments';
+import { annex, civicWing, plans, venueWings } from './departments';
 import { exhibits, venueStyle } from './venue';
 
 it('covers every destination with a distinct installation pair', () => {
@@ -151,3 +151,49 @@ it.each(Object.keys(exhibits))(
     expect(JSON.stringify(coreAreas())).toBe(original);
   },
 );
+
+it.each(Object.keys(exhibits) as (keyof typeof exhibits)[])('%s keeps both orientations of live rooms accessible', place => {
+  const site = {place, label:place, workplace:hasWorkrooms(place)};
+  const [set, support] = venueWings[place];
+  for (const order of [['scene/test','retreat/'+support],['retreat/'+support,'scene/test']]) {
+    const rooms = order.map((path,slot)=>{
+      const id = 'venue/'+place+'/'+path;
+      const area = layoutProjectRoom({id,slot,seed:42},venueStyle(site,id,roomTheme(42)));
+      expect(area.department).toBe(path.startsWith('scene/') ? set : support);
+      if (path.startsWith('scene/')) expect(area.wallItems.some(w=>w.kind==='whiteboard')).toBe(true);
+      checkFace(area);
+      return area;
+    });
+    const b = assembleBuilding(columnsFor([0,1]), rooms, 1, site);
+    const lift = b.spots.find(s=>s.kind==='elevator')!;
+    const reach = b.grid.reachableFrom(lift.tx,lift.ty);
+    expect(b.spots.filter(s=>!reach[s.ty*b.grid.w+s.tx]).map(s=>s.id)).toEqual([]);
+    for (const area of [...b.core,...rooms]) {
+      const tiles = new Map<number,string>();
+      for (const f of area.furniture) {
+        const {w,h}=FURNITURE[f.kind].footprint;
+        for(let i=0;i<w;i++) for(let j=0;j<h;j++){
+          const tile=(f.ty+j)*b.grid.w+f.tx+i;
+          expect(tiles.get(tile), area.id+' '+f.kind+' '+tile).toBeUndefined();
+          tiles.set(tile,f.kind);
+        }
+      }
+    }
+  }
+});
+
+it.each(['tech','beach'])('provides actual work seats and task equipment in %s',place=>{
+  const site={place,label:place,workplace:hasWorkrooms(place)};
+  const rooms = ['brainstorming','incident-response','debug-lab'].map((task,slot)=>{
+    const id='venue/'+place+'/usecase/'+task+'/example/0';
+    const area=layoutProjectRoom({id,slot,seed:42},venueStyle(site,id,roomTheme(42)));
+    expect(area.spots.filter(s=>s.kind==='desk')).toHaveLength(6);
+    expect(area.furniture.some(f=>f.variant==='venue:'+['model','monitor','tools'][slot])).toBe(true);
+    checkFace(area);
+    return area;
+  });
+  const b=assembleBuilding(columnsFor([0,1,2]),rooms,1,site);
+  const lift=b.spots.find(s=>s.kind==='elevator')!;
+  const reach=b.grid.reachableFrom(lift.tx,lift.ty);
+  expect(b.spots.filter(s=>!reach[s.ty*b.grid.w+s.tx]).map(s=>s.id)).toEqual([]);
+});

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Interiores — A visita ocupa a área disponível. Em telas grandes, a atividade fica sob a lista de visitantes. A fachada inferior permanece visível com a luz apagada. Salas de atendimento, estudo, trabalho e descanso ganharam móveis e passagens conforme a função.
 - Iluminação — O mapa, as janelas e os arredores dos edifícios acompanham o nascer e o pôr do sol. Chuva, neve, neblina e nuvens suavizam os raios. No Natal, estrelas e luzes realçam as entradas ao anoitecer.
 - Temas — Salas e lotes acompanham o tema ativo sem precisar sair. Poltronas laterais, pufes, mesas de centro, lixeiras e tapetes agora usam o acabamento do local e as cores da estação.
 - Interiores — Oito estilos de bairro agora orientam as paredes, os pisos, as placas, os bordados e a iluminação. A galeria de revisão mostra a fachada inferior inteira.

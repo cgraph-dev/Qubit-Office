@@ -1144,10 +1144,8 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   bottom: calc(100% + 3px);
 }
 
-/* The native canvas shares the same safe area as HQ, including the live feed. */
-.ui-root > .town.native-view[open] {
-  bottom: min(var(--free-bottom, 0px), 30dvh);
-}
+/* The activity drawer floats over the venue like it does on the map. */
+.ui-root > .town.native-view[open] { bottom: 0; }
 
 .ui-root .town:is(.overview,.scene) header select.town-destinations {
   appearance:none;

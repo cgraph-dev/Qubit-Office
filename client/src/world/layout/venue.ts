@@ -93,13 +93,16 @@ export function districtColors(place: string) {
   return {accent,tile};
 }
 
-export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme) {
+export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme): RoomTheme {
   const entry = exhibits[venue.place as keyof typeof exhibits];
   if (!entry) return base;
   const [family, left, right] = entry;
   const [floor, pattern, carpet, color] = palettes[family];
   const home = id === 'venue/' + venue.place;
   const level = id.startsWith('venue/' + venue.place + '/') ? id.slice(id.lastIndexOf('/') + 1) : '';
+  const scene = id.startsWith('venue/'+venue.place+'/scene/');
+  const purpose = id.startsWith('venue/'+venue.place+'/usecase/') ? id.split('/')[3] : '';
+  const workPurpose = purpose === 'brainstorming' || purpose === 'incident-response' || purpose === 'debug-lab' ? purpose : undefined;
   const service = level.split(':service:')[1];
   const display = service
     ? exhibits[service as keyof typeof exhibits]?.[1]
@@ -107,13 +110,16 @@ export function venueStyle(venue: VenueStyle, id: string, base: RoomTheme) {
   return {
     ...base,
     feature: home ? (venue.place as keyof typeof exhibits) : undefined,
-    grounds: id.startsWith('venue/'+venue.place+'/scene/') ? undefined : !venue.workplace || id.startsWith('venue/'+venue.place+'/retreat/') || level === 'public-wing' || level === 'civic-wing' ? (venue.place as keyof typeof exhibits) : undefined,
+    sceneVenue: scene ? venue.place as keyof typeof exhibits : undefined,
+    workPurpose,
+    grounds: scene ? undefined : !venue.workplace || id.startsWith('venue/'+venue.place+'/retreat/') || level === 'public-wing' || level === 'civic-wing' ? (venue.place as keyof typeof exhibits) : undefined,
     carpet,
     carpet2: home ? '#efbc66' : base.carpet2,
     wall: { base: color, trim: carpet, pattern },
     floor,
-    display: venue.workplace && !home ? display : undefined,
-    installations: home || !venue.workplace ? ([left, right] as const) : undefined,
+    display: workPurpose ? ({brainstorming:'model','incident-response':'monitor','debug-lab':'tools'} as const)[workPurpose]
+      : venue.workplace && !home ? display : undefined,
+    installations: home || (!venue.workplace && !workPurpose) ? ([left, right] as const) : undefined,
   };
 }
 
