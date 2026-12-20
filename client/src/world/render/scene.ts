@@ -1,3 +1,5 @@
+import { salon } from './salon';
+import { mix } from '../../art/core/color';
 import {houseStyle, mosaic, panel, miniature, motif} from './districtArt';
 import {venueDye} from './venueCrests';
 import {parquet} from './interiorArt';
@@ -29,6 +31,7 @@ const DYNAMIC_WALL: ReadonlySet<FurnitureKind> = new Set<FurnitureKind>(['window
 
 export interface FurnVis {
   house?: Finish;
+  season?: SeasonalTheme;
   dye?: string;
   id: string;
   kind: FurnitureKind;
@@ -109,7 +112,7 @@ function upholstered(sprite:Sprite,dye:string,house:Finish|undefined,emblemY?:nu
   return result;
 }
 
-export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; house?:Finish; dye?:string; variant?: string; seed: number; states: (FurnitureSprites | null | undefined)[] }, state = 0): FurnitureSprites | null {
+export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; season?:SeasonalTheme; house?:Finish; dye?:string; variant?: string; seed: number; states: (FurnitureSprites | null | undefined)[] }, state = 0): FurnitureSprites | null {
   const hit = f.states[state];
   if (hit !== undefined) return hit;
   let s: FurnitureSprites | null = null;
@@ -126,6 +129,10 @@ export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; house
     const cushioned = f.kind === 'armchair' || f.kind === 'sofa';
     const crest = cushioned && (f.variant === 'down' || !f.variant) ? -24 : f.kind === 'office_chair_front' ? -20 : undefined;
     s={base:upholstered(s.base,f.dye,f.house,crest),front:s.front&&upholstered(s.front,f.dye,f.house,cushioned ? -11 : undefined)};
+  }
+  if (s && f.house && f.dye) {
+    const base=salon(s.base,f.kind,f.variant,f.house,f.dye,f.season ?? 'none',f.seed);
+    if(base!==s.base)s={...s,base};
   }
   f.states[state] = s;
   return s;
@@ -289,19 +296,29 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     fctx.restore();
   }
   const house = houseStyle(layout, place);
+  const style = roomStyle(layout, place);
+  const dye = venueDye(place) ?? (finishes[style][1].slice(1)+' '+finishes[style][3].slice(1));
+  const fabric = theme === 'none' ? dye : mix('#'+dye.slice(0,6), seasonalRugColor(theme,''),.55).slice(1)+dye.slice(6);
   roomFinish(fctx, layout);
   officeInlay(fctx, layout);
   parquet(fctx,layout,place??layout.promenade??layout.feature);
   mosaic(fctx,layout,house,place);
   for (const rug of layout.rugs) {
-    const weave = {corridor:'#185066', room: ['#294f6c','#1c635f','#573956'][Math.abs(rug.seed)%3],
-      reception:'#135366', lounge:'#633456', cafe:'#365771', restroom:'#396c76'}[layout.kind];
-    const color = layout.title ? rug.color : seasonalRugColor(theme, weave);
+    const [ground,,gold] = finishes[house];
+    const weave = mix(ground,'#'+dye.slice(0,6),.54);
+    const color = mix(weave,seasonalRugColor(theme,weave),.68);
     try {
       art.drawRug(fctx, rug.x, rug.y, rug.w, rug.h, color, rug.seed);
     } catch {
       fctx.fillStyle = color;
       fctx.fillRect(rug.x, rug.y, rug.w, rug.h);
+    }
+    if(layout.kind!=='corridor' && rug.w>=40 && rug.h>=32){
+      const x=Math.round(rug.x),y=Math.round(rug.y),w=Math.floor(rug.w),h=Math.floor(rug.h);
+      fctx.fillStyle=gold;
+      for(const u of [x+3,x+w-4]) fctx.fillRect(u,y+4,1,h-8);
+      for(const v of [y+3,y+h-4]) fctx.fillRect(x+4,v,w-8,1);
+      for(const u of [x+5,x+w-12])for(const v of [y+5,y+h-12])motif(fctx,house,u,v,gold);
     }
     decorateSeasonalRug(fctx, theme, rug);
   }
@@ -356,7 +373,6 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   }
 
   // ---- móveis
-  const style = roomStyle(layout, place);
   const furniture: FurnVis[] = layout.furniture.map((f) => {
     const def = FURNITURE[f.kind];
     const ax = (f.tx + def.footprint.w / 2) * TILE + (f.dx ?? 0);
@@ -365,7 +381,8 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
       id: f.id,
       kind: f.kind,
       house,
-      dye: venueDye(place) ?? (finishes[style][1].slice(1)+' '+finishes[style][3].slice(1)),
+      dye: fabric,
+      season: theme,
       variant: styledFurnitureVariant(f.kind, f.variant, style),
       seed: hash32(f.id),
       ax,

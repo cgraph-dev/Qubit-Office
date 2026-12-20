@@ -92,7 +92,13 @@ export function venueWorld(
     dialog?.addEventListener('venue-center',track);
     dialog?.addEventListener('room-focus',focus);
     dialog?.addEventListener('team-hosts',onTeam);
+    let appliedTheme = ctx.prefs.theme;
     function refresh() {
+      // A theme change need not produce a new roster snapshot.
+      if(active && appliedTheme !== ctx.prefs.theme){
+        appliedTheme=ctx.prefs.theme;
+        active.setOptions({theme:appliedTheme});
+      }
       hosts=originalHosts;
       island?.refresh();
       const snap = ctx.store.snapshot;
@@ -126,7 +132,7 @@ export function venueWorld(
       if(cue.kind.startsWith('pass-'))ctx.citySound?.(cue.kind,cue.pan,cue.gain);
     });
     const {followSelected,...settings}=ctx.world.getOptions();
-    active.setOptions({ ...settings, carArrivals: false });
+    active.setOptions({ ...settings, theme:appliedTheme, carArrivals: false });
     active.visit.setVisitor(visitor);
     if (place === 'island') island = islandRoom(ctx, canvas, active.visit);
     const keyboard = venueKeys(canvas, active.visit);

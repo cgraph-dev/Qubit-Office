@@ -85,8 +85,35 @@ export function toyGuard(area: AreaLayout, seed: number) {
 }
 
 /** Reutiliza footprints de plantas: nenhuma nova colisão ou mudança de caminhos. */
+const trimmedPlants = new WeakMap<Sprite,Partial<Record<SeasonalTheme,Sprite>>>();
+function holidayPlant(base: Sprite, theme: SeasonalTheme):Sprite {
+  let cache=trimmedPlants.get(base);
+  if(!cache)trimmedPlants.set(base,cache={});
+  const placed=cache[theme];
+  if(placed)return placed;
+  const canvas=document.createElement('canvas');
+  canvas.width=base.canvas.width; canvas.height=base.canvas.height;
+  const c=canvas.getContext('2d')!;
+  c.drawImage(base.canvas,0,0);
+  c.globalCompositeOperation='source-atop';
+  for(let i=0;i<5;i++){
+    const x=base.ax-6+i*3;
+    const y=Math.round(base.ay*.44)+Math.round(Math.sin(i*.9)*3);
+    c.fillStyle=i%2?'#ffde7a':theme==='christmas'?'#ff3455':'#ff8213';
+    c.fillRect(x,y,3,2);c.fillRect(x+1,y-1,1,4);
+    c.fillStyle='#fff9cb';c.fillRect(x,y,1,1);
+  }
+  return cache[theme]={...base,canvas};
+}
+
 export function seasonalFurniture(theme: SeasonalTheme, kind: FurnitureKind, area: AreaLayout, seed: number, base?: Sprite): Sprite | null {
-  if (theme === 'none' || area.title || area.kind === 'restroom') return null;
+  if (theme === 'none' || area.kind === 'restroom') return null;
+  // Large HQ-only replacements need surveyed space. Venue decorations
+  // stay inside the original sprite bounds, including on outdoor lots.
+  if(area.title && base){
+    if(kind!=='plant_tall' && kind!=='plant_small')return null;
+    return holidayPlant(base,theme);
+  }
   if (theme === 'christmas' && kind === 'reception_desk' && base) return festiveDesk(base);
   if (theme === 'christmas') {
     if (kind === 'coffee_table' && area.kind === 'reception') return prop('santaTable');

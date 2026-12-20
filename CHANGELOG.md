@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Temas — Salas e lotes acompanham o tema ativo sem precisar sair. Poltronas laterais, pufes, mesas de centro, lixeiras e tapetes agora usam o acabamento do local e as cores da estação.
 - Interiores — Oito estilos de bairro agora orientam as paredes, os pisos, as placas, os bordados e a iluminação. A galeria de revisão mostra a fachada inferior inteira.
 - Mobiliário — Os 49 postos ganharam detalhes próprios e reflexos animados. Mesas, estantes, cadeiras, luminárias e molduras da sede e dos locais da cidade receberam novos acabamentos.
 - Postos de trabalho — Bagagens na esteira, medidores de áudio, monitor clínico, agenda de atendimento e consoles para operações, dados e negociação.

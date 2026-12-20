@@ -506,7 +506,7 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
 
 // Vertical offset from the sprite's seat tile, not its transparent margin.
 const seatRows: Partial<Record<FurnVis['kind'], number>> = {
-  office_chair: 7, office_chair_front: -5, armchair: 5,
+  office_chair: 7, office_chair_front: -5, armchair: 5, beanbag: 7,
   cafe_chair: 4, stool: 4, bench: -6, sofa: 5,
 };
 // Reflective rail length and offset from the sprite's contact point.
@@ -525,7 +525,7 @@ export function seatGlint(c: C, f: FurnVis, t: number, style: Finish) {
   if (!t) return;
   const phase = Math.sin(t * 1.65 + f.seed);
   const x = f.ax + Math.round(phase * (f.kind === 'bench' ? 11 : 3));
-  const y = f.ay - TILE + (f.kind === 'sofa' && f.variant !== 'up' ? -11 : row);
+  const y = f.ay - TILE + (f.kind==='armchair' && (f.variant==='left'||f.variant==='right') ? 8 : f.kind === 'sofa' && f.variant !== 'up' ? -11 : row);
   c.save();
   c.globalAlpha *= .75 - .52 * phase * phase;
   c.fillStyle = finishes[style][3];
