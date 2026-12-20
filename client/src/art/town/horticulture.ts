@@ -1,3 +1,4 @@
+import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { tools } from '../../world/render/drawingTools';
 export { tools };
 import { crown, ledge } from './roofForms';
@@ -51,23 +52,31 @@ export function turf(c:C,x:number,y:number,w:number,h:number){
   c.fillRect(x,y,w,h);
   c.restore();
 }
-export function seat(c: C, x: number, y: number) {
+export function seat(c: C, x: number, y: number, finish: Finish = 'grove') {
+  const [ink, enamel, brass, light] = finishes[finish];
   const r = brush(c);
   r(x - 15, y - 2, 31, 3, '#30213755');
   for (const a of [x - 13, x + 10]) {
-    r(a, y - 16, 3, 16, '#292c42');
+    r(a, y - 16, 3, 16, ink);
     r(a + 1, y - 15, 1, 14, '#718191');
   }
   for (const b of [y - 16, y - 12, y - 7, y - 5]) {
     r(x - 15, b, 30, 4, '#483041');
-    r(x - 14, b, 28, 2, '#bc6740');
-    r(x - 14, b, 28, 1, '#ffc47b');
+    r(x - 14, b, 28, 2, enamel);
+    r(x - 14, b, 28, 1, brass);
     for (const a of [x - 12, x + 11]) r(a, b + 1, 1, 1, '#4e3843');
   }
   for (const a of [x - 15, x + 12]) {
     r(a, y - 9, 3, 6, '#32384a');
-    r(a, y - 9, 3, 1, '#a4a8ae');
+    r(a, y - 9, 3, 1, light);
   }
+  for (const dx of [-13, 10]) {
+    r(x + dx, y - 17, 3, 2, brass);
+    r(x + dx + 1, y - 17, 1, 1, light);
+  }
+  r(x - 3, y - 16, 6, 6, ink);
+  r(x - 1, y - 15, 2, 4, brass);
+  r(x - 2, y - 14, 4, 2, brass);
 }
 // These boxes also sit in the moving depth queue in front of HQ.
 const planters = new Map<string, HTMLCanvasElement>();

@@ -79,39 +79,3 @@ export function validateInfrastructure(
   add('ferry:fallback', known.has(ferryRoute.emergencyFallback), 'emergency fallback facility exists');
   return checks;
 }
-
-/** Paints the audit's missing city systems into the settled exterior tile. */
-export function paintInfrastructure(c: CanvasRenderingContext2D): void {
-  const fill = (color: string, x: number, y: number, w: number, h: number) => {
-    c.fillStyle = color; c.fillRect(x, y, w, h);
-  };
-  const stroke = (color: string, width: number, path: Path2D) => {
-    c.strokeStyle = color; c.lineWidth = width; c.stroke(path);
-  };
-  // Formal civic forecourt and pedestrian-first downtown square.
-  c.save();
-  c.fillStyle = '#d7c6a45e';
-  c.beginPath(); c.roundRect(472, 292, 168, 48, 10); c.fill();
-  c.strokeStyle = '#f6e8bd9e'; c.lineWidth = 2; c.stroke();
-  for (let x = 484; x < 632; x += 24) { fill('#5d8f8b', x, 306, 8, 8); fill('#e4bf70', x + 2, 304, 4, 3); }
-  c.restore();
-  // Airport drop-off loop, taxi/bus bays and marked parking.
-  const airport = new Path2D('M1640 182 H1900 Q1930 182 1930 212 V258 Q1930 288 1900 288 H1640');
-  stroke('#263044', 18, airport); stroke('#c7bca4', 21, airport); stroke('#30384c', 14, airport);
-  for (let x = 1660; x < 1880; x += 26) { fill('#f1d77d', x, 226, 12, 2); fill('#8ca4b4', x, 246, 16, 5); }
-  // Flood-control berms and retention ponds keep the low waterfront legible.
-  for (const [x, y, w, h] of [[120, 642, 210, 14], [980, 650, 180, 12], [1810, 748, 210, 12]]) {
-    fill('#536f68', x, y, w, h); fill('#9ac9a0', x + 4, y + 3, w - 8, 3);
-  }
-  for (const [x, y, w, h] of [[300, 704, 46, 26], [520, 704, 54, 28]]) {
-    c.fillStyle = '#4c9baa'; c.beginPath(); c.ellipse(x, y, w, h, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = '#d8e6bd'; c.lineWidth = 2; c.stroke();
-  }
-  // Small utility compounds communicate power, water, waste and maintenance.
-  for (const site of utilitySites) {
-    const [x, y] = site.at;
-    fill('#273044', x - 12, y - 10, 24, 18);
-    fill(site.kind === 'power' ? '#e2b55a' : site.kind === 'water' ? '#68c6d0' : site.kind === 'waste' ? '#99b36c' : '#c78d62', x - 9, y - 7, 18, 12);
-    fill('#f8e6a3', x - 3, y - 4, 6, 4);
-  }
-}

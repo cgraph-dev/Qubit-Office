@@ -1,3 +1,8 @@
+import { districtStyle, finishes } from '../../world/layout/roomStyle';
+import { embroider } from '../../world/render/venueCrests';
+import { pavingStone } from './exteriorPlans';
+import { bed } from './horticulture';
+
 // Depth in harbor units. The two vehicle bays and bespoke plots have their
 // own drives. The public gate stays on the sidewalk when the facade moves.
 const depths: Record<string, number> = {
@@ -38,31 +43,46 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
     c.fillStyle = col;
     c.fillRect(u, v, width, h);
   };
-  const cool = ['studio', 'cabaret', 'alley', 'cinema', 'tower', 'castle'].includes(id);
-  tile(-half, -d, 2 * half, d + 2, cool ? '#73657b' : '#9c8979');
-  for (let i = 0; i < d + 2; i += 3)
-    for (let j = -half; j < half; j += 6) {
-      const fill = (i * 17 + j) % 5 === 0;
-      tile(
-        j,
-        -d + i,
-        Math.min(5.8, half - j),
-        Math.min(2.8, d + 2 - i),
-        cool ? (fill ? '#ae9a9d' : '#bfaeac') : fill ? '#d7c6a9' : '#e5d4ba',
-      );
+  const style = districtStyle(id);
+  const [ink, enamel, brass, light] = finishes[style];
+  const stone = pavingStone[style];
+  c.beginPath();
+  c.rect(-half, -d, half * 2, d + 2);
+  c.clip();
+  tile(-half, -d, half * 2, d + 2, ink);
+  const pitch = style === 'hearth' ? 12 : style === 'theatre' ? 4 : 6;
+  for (let i = 0; i < d + 2; i += 4) {
+    for (let j = -half; j < half; j += pitch) {
+      tile(j, i - d, pitch - .25, 3.75, stone[((j + half) / pitch + i / 4) & 1]);
+      tile(j, i - d, pitch - .25, .45, '#fff8dd99');
     }
-  for (const side of [-1, 1]) {
-    const left = side < 0 ? -half : half - 8;
-    tile(left, -d + 1, 8, d - 3, '#493847');
-    tile(left + 0.6, -d + 1, 6.8, d - 4, '#e7c780');
-    tile(left + 1, -d + 1.6, 6, d - 5, '#345c42');
-    for (let i = 0; i < d - 6; i++) {
-      const u = left + 1 + ((i * 7) % 5),
-        v = -d + 2 + i;
-      tile(u, v, 2, 1.5, i % 2 ? '#84af55' : '#5a924c');
-      if (i % 2 === 0) tile(u + 0.3, v - 0.4, 1.3, 1.2, i % 4 ? '#ffe478' : cool ? '#fa8abb' : '#ff8466');
+  }
+  // The door steps cover the first five units. Keep the centre passable.
+  tile(-11, -d, 22, d + 2, enamel);
+  for (const sign of [-1, 1]) {
+    tile(sign * 10 - .5, -d, 1, d + 2, brass);
+    tile(sign * 9 - .25, -d, .5, d + 2, ink);
+    const x = sign * (half - 6);
+    if (style === 'studio' || style === 'transit') {
+      // Paired recessed guide lights and protective bollards.
+      for (const u of [x - 3, x + 3]) {
+        tile(u - 2, -6, 4, 5, ink);
+        tile(u - 1, -6, 2, 4, enamel);
+        tile(u - 2, -6, 4, 1, light);
+        tile(u - 2, -4, 4, .75, brass);
+      }
+    } else {
+      c.save();
+      c.translate(x, 0);
+      c.scale(.5, Math.min(.5, d / 18));
+      bed(c, -11, 0, 22, { civic: 3, theatre: 2, hearth: 1, grove: 0, coast: 3, crystal: 2 }[style]);
+      c.restore();
     }
-    tile(side * 9, -d, 1, d + 2, cool ? '#eed69c' : '#ac8161');
+  }
+  if (d >= 10) {
+    c.translate(0, -5);
+    c.scale(.48, .6);
+    embroider(c, id, 0, 0, brass, light);
   }
   c.restore();
 }

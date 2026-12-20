@@ -1,3 +1,4 @@
+import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
 import { settledPaint } from './settledPaint';
 import { facadeHeight } from '../../art/town/projection';
@@ -535,8 +536,10 @@ function* buildHarbor() {
     },
   });
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
+  const district = exteriorDistrict(doors);
   for (const [x, y] of benches) {
-    const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y));
+    const finish = district(x / 2, y / 2);
+    const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y, finish));
     layers.push({ x, y, paint: (c) => stamp(c) });
   }
   layers.sort((a, b) => a.y - b.y);

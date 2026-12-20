@@ -43,7 +43,7 @@ import { propSprite } from '../../world/render/props';
 import { meadowMaterial } from './mapTerrainDetails';
 import type { ExteriorProp } from '../../world/layout/types';
 import { outdoors } from './outdoors';
-import { paintInfrastructure } from './cityInfrastructure';
+import { exteriorDistrict, pavingStone } from '../../art/town/exteriorPlans';
 
 import type { WalkGrid } from '../../world/path/grid';
 export function* coast(
@@ -52,6 +52,7 @@ export function* coast(
   network: WalkGrid,
   signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
 ) {
+  const district = exteriorDistrict(doors);
   const layers: StreetLayer[] = residentialLayers();
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
@@ -422,6 +423,8 @@ export function* coast(
       if (network.walkable(x, y)) {
         const u = x * 4 - 2,
           v = y * 4 - 2;
+        const stone = pavingStone[district(u + 2, v + 2)];
+        r(u, v, 4, 4, stone[(x + y) & 1]);
         r(u, v, 4, 4, paving(u, v));
         r(u, v, 4, 0.4, '#75543644');
         r(u, v, 0.4, 4, '#75543644');
@@ -488,7 +491,6 @@ export function* coast(
   c.strokeStyle = '#f6d98955'; c.lineWidth = .85; c.setLineDash([22, 38]); c.stroke(primary); c.setLineDash([]);
   c.strokeStyle = '#b7c8d02b'; c.lineWidth = .55; c.setLineDash([10, 28]); c.stroke(collectors); c.setLineDash([]);
   c.restore();
-  paintInfrastructure(c);
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {

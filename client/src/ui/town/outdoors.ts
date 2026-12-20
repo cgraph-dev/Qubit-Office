@@ -64,7 +64,7 @@ function landscape(id: string) {
     }
   }
   // Leave the central approach and all bench fronts clear.
-  for (const x of gardenSeats) seat(c, x, 186);
+  for (const x of gardenSeats) seat(c, x, 186, 'grove');
   rail(3, 211, 144);
   rail(237, 211, 144);
   for (const x of [6, 64, 126, 236, 295, 352]) roses(x, 211, 28, x % 3);

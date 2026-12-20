@@ -3,6 +3,7 @@
 ## Não lançado
 
 - Abertura — O trem agora percorre o viaduto abaixo do título, com céu contínuo e movimento reduzido.
+- Cidade — Calçadas, bancos e entradas usam as cores dos ambientes internos. Os acessos mantêm o caminho central livre.
 
 - Verificação — W1–W5 e Island A–C: browser, worker, sharing, memory, model e visual regression evidence recorded in `docs/new-city-plan/evidence/W1-W5-ISLAND-ABC-RESULTS.md`.
 - Mapa — O passe de terreno agora também cobre o mapa principal, com material de prado acelerado por WebGL quando disponível, fallback Canvas e granulação de ruas mais legível.
