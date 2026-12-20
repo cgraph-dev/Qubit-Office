@@ -17,3 +17,15 @@ it('creates stable shared rooms with overflow without projecting private or remo
   expect(project([{...job,state:'accepted'}]).rooms).toHaveLength(0);
   expect(agents[0].status).toBe('idle');
 });
+
+it.each(['brainstorm options','debug crash','urgent outage'])('keeps %s rooms unique by job and overflow', brief => {
+  const agents=['A','B','C','D','E'].map(localProfile);
+  const snapshot={ rooms:[], agents } as unknown as OfficeSnapshot;
+  const job={id:'one',brief,channel:'room/bank',state:'working',at:10,outputs:[],members:agents.slice(0,4)} as unknown as TeamJob;
+  projectJobs(snapshot,'bank',[job,{...job,id:'two',members:agents.slice(4)}]);
+  const ids=snapshot.rooms.map(r=>r.id);
+  expect(ids).toHaveLength(3);
+  expect(new Set(ids).size).toBe(3);
+  expect(ids.every(id=>id.startsWith('venue/bank/usecase/'))).toBe(true);
+  expect(ids.map(id=>snapshot.agents.filter(a=>a.roomId===id).length)).toEqual([3,1,1]);
+});
