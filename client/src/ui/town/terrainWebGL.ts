@@ -1,9 +1,31 @@
 let tile: HTMLCanvasElement | null | undefined;
+let atlas: HTMLImageElement | null = null;
+let atlasLoading = false;
+
+function requestAtlas() {
+  if (atlas || atlasLoading) return;
+  atlasLoading = true;
+  const image = new Image();
+  image.onload = () => { atlas = image; atlasLoading = false; tile = undefined; };
+  image.onerror = () => { atlasLoading = false; };
+  image.src = new URL('../../assets/city-terrain-sprite-atlas.png', import.meta.url).href;
+}
 
 /** Optional GPU material tile. It is decorative only and has a deterministic
  * Canvas fallback, so paths and hit testing never depend on WebGL support. */
 export function terrainMaterialTile(): HTMLCanvasElement | null {
+  requestAtlas();
   if (tile !== undefined) return tile;
+  if (atlas) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = true;
+    // Enhanced atlas grass tile. A large crop avoids the old low-resolution
+    // turf texture while keeping the material repeatable and transparent-safe.
+    ctx.drawImage(atlas, 0, 338, 148, 148, 0, 0, 512, 512);
+    return (tile = canvas);
+  }
   try {
     const canvas = document.createElement('canvas'); canvas.width=canvas.height=512;
     const gl = canvas.getContext('webgl2', { alpha:true, antialias:false }) as WebGL2RenderingContext | null;
