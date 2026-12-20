@@ -4,6 +4,7 @@ import { AreaBuilder } from './builder';
 import type { AreaLayout } from './types';
 import type { FloorKind, WallPattern } from '../../art/api';
 import { names, type Department } from './departments';
+import { TILE } from '../constants';
 
 const styles = {
   terminal: ['tile_white', 'glass', '#195884', '#dce9ef'],
@@ -46,9 +47,18 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
   b.area.door = shell.door;
   b.area.wallItems = shell.wallItems.filter((w) => ['door_frame', 'elevator', 'sign'].includes(w.kind));
   b.area.spots = shell.spots.filter((s) => s.kind === 'elevator');
-  if (!lobby) {
-    b.wall('window', 3);
-    b.wall('window', 13);
+  // North/top rooms face the outside and get windows. South/bottom rooms face
+  // the working corridor and get operational boards, panels and clocks. Keep
+  // every wall item away from the actual door opening.
+  const topRoom = shell.rect.y < 6;
+  const doorX = shell.door ? (shell.door.x - shell.rect.x) / TILE + shell.door.w / TILE / 2 : -99;
+  if (!lobby && topRoom) {
+    const windowXs = [3, 8, 13].filter((x) => Math.abs(x - doorX) > 2.2).slice(0, 2);
+    for (const x of windowXs) b.wall('window', x);
+  } else if (!lobby) {
+    b.wall('whiteboard', 3);
+    b.wall('tv', 8);
+    b.wall('clock', 13);
   }
   // 6 x 3 tiled fixture. Its front row participates in depth sorting.
   function fixture(x: number, y: number, part = d) {

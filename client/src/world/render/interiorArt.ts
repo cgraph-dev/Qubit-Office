@@ -231,11 +231,14 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   // Keep the original pixel frames as the anchors, then use the largest clear
   // gap for one larger animated vista. This gives rooms the richer horizon
   // treatment without ever painting a second window over an authored frame.
+  const topRoom=a.rect.y<6;
   const oldWindows=a.wallItems.filter(it=>it.kind==='window'&&it.on==='face').map(it=>it.cx-a.rect.x*TILE);
   const vistaWidth=a.kind==='reception'?104:96;
   const candidates=[12,(w-vistaWidth)/2,Math.max(12,w-vistaWidth-12)];
   const clear=(left:number)=>oldWindows.every(windowX=>windowX<left-24||windowX>left+vistaWidth+24);
-  const vistaX=candidates.find(clear);
+  const doorX=a.door ? (a.door.x-a.rect.x+a.door.w/2)*TILE : -999;
+  const clearDoor=(left:number)=>!a.door||Math.abs(left+vistaWidth/2-doorX)>vistaWidth/2+24;
+  const vistaX=topRoom?candidates.find(left=>clear(left)&&clearDoor(left)):undefined;
   if(vistaX!==undefined){
     c.save();
     c.translate(vistaX,-5);
