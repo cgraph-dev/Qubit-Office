@@ -10,6 +10,18 @@ function wallShadow(b: import('../core/pixbuf').PixelBuf, x: number, y: number, 
   for (let xx = x + 1; xx <= x + w; xx++) b.under(xx, y + h, 'rgba(30,34,52,0.16)');
 }
 
+function giltFrame(b: import('../core/pixbuf').PixelBuf, x: number, y: number, w: number, h: number) {
+  b.hline(x, x + w - 1, y, '#ffd187');
+  b.hline(x, x + w - 1, y + h - 1, '#985046');
+  for (const u of [x, x + w - 1]) {
+    b.vline(u, y + 1, y + h - 2, u === x ? '#da8a4d' : '#78384b');
+    for (const v of [y, y + h - 1]) {
+      b.rect(u === x ? u : u - 1, v === y ? v : v - 1, 2, 2, '#edac5f');
+      b.set(u, v, '#fff8b6');
+    }
+  }
+}
+
 export function whiteboard(): BufFurniture {
   const s = wallSheet(3);
   const b = s.buf;
@@ -35,6 +47,7 @@ export function whiteboard(): BufFurniture {
   }
   b.rect(x + w - 14, y + h - 2, 5, 2, '#3a3f4b');
   b.hline(x + w - 14, x + w - 10, y + h - 2, '#f2efe6');
+  giltFrame(b, x, y, w, h);
   b.outline();
   wallShadow(b, x - 1, y - 1, w + 2, h + 3);
   s.rects = { board: rectAt(s, x + 2, y + 2, w - 4, h - 4) };
@@ -84,8 +97,8 @@ export function clock(): BufFurniture {
   const b = s.buf;
   const cx = 8;
   const cy = -21.5;
-  b.ellipse(cx, cy, 6.5, 6.5, '#3a3f4b');
-  b.ellipse(cx, cy, 5.5, 5.5, '#fbfbf8');
+  b.ellipse(cx, cy, 6.5, 6.5, '#ffbd60');
+  b.ellipse(cx, cy, 5.5, 5.5, '#ffeac1');
   b.ellipse(cx - 1, cy - 1, 3, 3, '#ffffff');
   // Marcações das horas.
   for (const [dx, dy] of [[0, -5], [5, 0], [0, 4], [-5, 0]] as const) b.set(Math.floor(cx + dx), Math.floor(cy + dy), '#5a6070');
@@ -177,6 +190,7 @@ export function poster(variant: string | undefined): BufFurniture {
       break;
     }
   }
+  giltFrame(b, x, y, w, h);
   b.outline();
   wallShadow(b, x - 1, y - 1, w + 2, h + 2);
   return { base: s };
@@ -212,6 +226,7 @@ export function painting(seed: number): BufFurniture {
   }
   b.rect(ax, ay + ah - 4, aw, 4, warm ? '#4f8a6a' : '#3f7fb0');
   b.hline(ax + 3, ax + 9, ay + ah - 3, 'rgba(255,255,255,0.5)');
+  giltFrame(b, x, y, w, h);
   b.outline();
   wallShadow(b, x - 1, y - 1, w + 2, h + 2);
   s.rects = { art: rectAt(s, ax, ay, aw, ah) };
@@ -232,6 +247,7 @@ export function tv(): BufFurniture {
   b.line(x + 20, y + 1, x + 12, y + h - 3, 'rgba(255,255,255,0.08)');
   b.line(x + 22, y + 1, x + 14, y + h - 3, 'rgba(255,255,255,0.05)');
   b.set(x + w - 3, y + h - 2, '#e05a5a');
+  giltFrame(b, x, y, w, h);
   b.outline();
   wallShadow(b, x - 1, y - 1, w + 2, h + 2);
   s.rects = { tv: rectAt(s, x + 1, y + 1, w - 2, h - 3) };
@@ -347,6 +363,7 @@ export function sign(): BufFurniture {
   b.set(x + w - 3, y + 2, '#b9c0ca');
   b.set(x + 2, y + h - 3, '#b9c0ca');
   b.set(x + w - 3, y + h - 3, '#b9c0ca');
+  giltFrame(b, x, y, w, h);
   b.outline();
   wallShadow(b, x - 1, y - 1, w + 2, h + 2);
   s.rects = { sign: rectAt(s, x + 4, y + 2, w - 8, h - 4) };
@@ -367,6 +384,7 @@ export function mirror(): BufFurniture {
   b.rect(x + 1, y + 1, w - 2, h - 2, '#cfe6f2');
   glass(b, x + 1, y + 1, w - 2, h - 2, { alpha: 0.5 });
   b.line(x + 8, y + 1, x + 3, y + h - 2, 'rgba(255,255,255,0.75)');
+  giltFrame(b, x, y, w, h);
   b.outline();
   wallShadow(b, x - 1, y - 1, w + 2, h + 2);
   // Vidro (sem a moldura): o mundo pode desenhar ali o reflexo de quem está diante da pia.

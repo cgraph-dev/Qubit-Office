@@ -1,3 +1,5 @@
+import { stationLight } from './stationTrim';
+import type { Department } from '../layout/departments';
 import { recital } from './performance';
 import { FURNITURE, TILE } from '../../art/api';
 import type { AreaLayout } from '../layout/types';
@@ -426,7 +428,28 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
           );
         break;
     }
+    stationLight(c, part as Department, x, y, t ? tick : 0);
     return;
+  }
+  const rail = rails[kind];
+  if (rail && t && !f.variant?.startsWith('venue:')) {
+    const [span, height] = rail;
+    const phase = (t * .32 + (f.seed % 61) / 61) % 1;
+    if (phase < .46) {
+      const k = phase / .46;
+      const u = f.ax + Math.round((k - .5) * span);
+      const v = f.ay + height;
+      c.save();
+      c.globalAlpha *= Math.sin(k * Math.PI) ** 2;
+      c.fillStyle = '#fff8c5';
+      c.fillRect(u - 1, v, 3, 1);
+      if (kind === 'floor_lamp') {
+        c.fillRect(u, v - 2, 1, 5);
+        c.fillStyle = '#fffad26b';
+        c.fillRect(f.ax - 3, v - 6, 6, 5);
+      }
+      c.restore();
+    }
   }
   if (kind === 'desk' && f.seed % 3 === 0) {
     const left = x + width - 7,
@@ -486,17 +509,23 @@ const seatRows: Partial<Record<FurnVis['kind'], number>> = {
   office_chair: 7, office_chair_front: -5, armchair: 5,
   cafe_chair: 4, stool: 4, bench: -6, sofa: 5,
 };
+// Reflective rail length and offset from the sprite's contact point.
+const rails: Partial<Record<FurnVis['kind'], [number, number]>> = {
+  meeting_table: [42, -13], coffee_table: [24, -7], cafe_table: [6, -8],
+  floor_lamp: [8, -33], bookshelf: [27, -36], binder_shelf: [11, -36],
+  filing_cabinet: [9, -20], desk: [27, -10], desk_back: [27, -10],
+};
 export function hasDetail(f: FurnVis) {
-  return f.kind === 'plant_small' || f.kind === 'plant_tall' || seatRows[f.kind] !== undefined;
+  return rails[f.kind] !== undefined || f.kind === 'plant_small' || f.kind === 'plant_tall' || seatRows[f.kind] !== undefined;
 }
 
 export function seatGlint(c: C, f: FurnVis, t: number, style: Finish) {
   const row = seatRows[f.kind];
   if (row === undefined || f.variant?.startsWith('rock:')) return;
-  if ((f.kind === 'armchair' || f.kind === 'cafe_chair' || f.kind === 'sofa') && f.variant !== 'up') return;
+  if (!t) return;
   const phase = Math.sin(t * 1.65 + f.seed);
   const x = f.ax + Math.round(phase * (f.kind === 'bench' ? 11 : 3));
-  const y = f.ay - TILE + row;
+  const y = f.ay - TILE + (f.kind === 'sofa' && f.variant !== 'up' ? -11 : row);
   c.save();
   c.globalAlpha *= .75 - .52 * phase * phase;
   c.fillStyle = finishes[style][3];

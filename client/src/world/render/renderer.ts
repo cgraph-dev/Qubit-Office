@@ -831,7 +831,20 @@ export class Renderer {
       architecture(ctx,vis.layout,this.sim.site?.place,this.detailTime,this.lighting.night,inside);
     }
     // itens de parede dinâmicos
-    for (const w of vis.wallItems) this.drawWallItem(vis, w, now, hour, rise);
+    for (const w of vis.wallItems) {
+      this.drawWallItem(vis, w, now, hour, rise);
+      if (!this.detailTime || w.on === 'south') continue;
+      const span = w.kind === 'whiteboard' ? 39 : w.kind === 'painting' ? 21 : w.kind === 'tv' ? 25 : 0;
+      if (!span) continue;
+      const phase = (this.detailTime * .24 + (w.seed % 37) / 37) % 1;
+      if (phase >= .36) continue;
+      const k = phase / .36;
+      ctx.save();
+      ctx.globalAlpha *= Math.sin(Math.PI * k) ** 2;
+      ctx.fillStyle = '#fff9bd';
+      ctx.fillRect(w.cx + Math.round((k - .5) * span) - 1, w.baseY + rise - 27, 3, 1);
+      ctx.restore();
+    }
     if (vis.layout.door && anim.mode === 'none') {
       let door = this.doors.get(vis);
       if (!door) this.doors.set(vis, door = new DoorMotion());

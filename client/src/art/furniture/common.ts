@@ -6,8 +6,8 @@ import { M, contact, foliage, frontFace, glass, monitorBack, mug, papers, pick, 
 
 // ------------------------------------------------------------------ copa
 
-const CAB = ramp('#d8b98f', 0.06);
-const TOP = ramp('#eceae5', 0.04);
+const CAB = ramp('#814347', 0.06);
+const TOP = ramp('#ffefd4', 0.04);
 
 /** Remove o contorno lateral (x = -1 e x = 16) para módulos que se encaixam lado a lado. */
 function seamless(b: PixelBuf, w = 16): void {
@@ -30,19 +30,19 @@ function counterBase(b: PixelBuf, kind: 'plain' | 'drawers' | 'doors'): void {
       b.hline(1, 14, y, CAB.dd);
       b.hline(1, 14, y + 1, CAB.lt);
     }
-    for (const y of [6, 9, 12]) b.rect(6, y, 4, 1, '#8b939f');
+    for (const y of [6, 9, 12]) b.rect(6, y, 4, 1, '#ffcc74');
   } else if (kind === 'doors') {
     b.vline(7, 6, 13, CAB.dd);
     b.vline(8, 6, 13, CAB.lt);
-    b.rect(5, 8, 1, 3, '#8b939f');
-    b.rect(10, 8, 1, 3, '#8b939f');
+    b.rect(5, 8, 1, 3, '#ffcc74');
+    b.rect(10, 8, 1, 3, '#ffcc74');
   } else {
-    b.rect(12, 8, 1, 3, '#8b939f');
+    b.rect(12, 8, 1, 3, '#ffcc74');
     b.hline(1, 14, 6, CAB.lt);
   }
   // Tampo de pedra clara com borda.
   topFace(b, 0, -3, 16, 7, TOP);
-  b.hline(0, 15, 4, TOP.dk);
+  b.hline(0, 15, 4, '#eda650');
   b.hline(0, 15, 3, TOP.hi);
   for (const [x, y] of [[3, -1], [11, 1], [7, 0]] as const) b.set(x, y, TOP.base);
 }
@@ -225,6 +225,10 @@ export function cafeTable(): BufFurniture {
   b.ellipse(8, 4.8, 7, 3.2, t.lt);
   b.set(4, 3, t.hi);
   b.set(5, 3, t.hi);
+  b.hline(4, 11, 8, '#d78d4b');
+  b.rect(7, 9, 2, 4, '#a35c43');
+  b.hline(6, 9, 11, '#ffd076');
+  b.hline(5, 10, 14, '#e1a557');
   // Vasinho com flor.
   b.rect(7, 2, 2, 2, '#8fc8f0');
   b.set(7, 1, '#4cae6a');
@@ -235,7 +239,7 @@ export function cafeTable(): BufFurniture {
   return { base: s };
 }
 
-const CAFE_SEAT = ramp('#e0a84a', 0.07);
+const CAFE_SEAT = ramp('#b34758', 0.07);
 
 export function cafeChair(variant: string | undefined): BufFurniture {
   const v = variant ?? 'down';
@@ -294,7 +298,7 @@ export function cafeChair(variant: string | undefined): BufFurniture {
 
 // ------------------------------------------------------------------ lounge
 
-const SOFA = ramp('#5b7fbd', 0.07);
+const SOFA = ramp('#54479c', 0.07);
 const PILLOW = ramp('#ee8d3e', 0.07);
 
 function pillow(b: PixelBuf, x: number, y: number): void {
@@ -443,6 +447,13 @@ function backPanel(f: PixelBuf, x0: number, x1: number): void {
   f.hline(x0, x1, 6, mix(back, SOFA.base, 0.2));
   f.vline(x0, 4, 12, SOFA.base);
   f.vline(x1, 3, 12, deep);
+  f.hline(x0 + 1, x1 - 1, 4, '#d6935a');
+  for (const u of [x0 + 2, x1 - 2]) {
+    f.hline(u - 1, u + 1, 6, '#f6c683');
+    f.set(u, 5, '#fff3bf');
+    f.set(u, 7, '#c37d55');
+    f.set(u, 10, '#d9a570');
+  }
   // Base mais escura (sombra embaixo do estofado).
   f.hline(x0, x1, 12, deep);
   f.hline(x0, x1, 13, shade(deep, -0.05));
@@ -526,7 +537,7 @@ export function armchair(variant: string | undefined): BufFurniture {
 export function coffeeTable(seed: number): BufFurniture {
   const s = floorSheet(2, 1, 6);
   const b = s.buf;
-  const w = ramp('#5d4637', 0.06);
+  const w = ramp('#873f43', 0.06);
   for (const x of [2, 28]) {
     b.rect(x, 9, 2, 5, w.dd);
   }
@@ -534,6 +545,10 @@ export function coffeeTable(seed: number): BufFurniture {
   woodGrain(b, 2, 2, 28, 6, w, seed);
   b.hline(1, 30, 9, w.base);
   b.hline(1, 30, 10, w.dk);
+  b.rect(6, 1, 11, 10, '#184356');
+  for (const x of [6, 16]) b.vline(x, 1, 10, '#f1aa54');
+  b.hline(1, 30, 9, '#f7bd78');
+  for (const x of [2, 28]) b.rect(x, 12, 2, 2, '#c67f47');
   // Fruteira.
   b.ellipse(11, 4, 4, 2, '#f4f2ee');
   b.ellipse(11, 4.6, 3, 1.3, '#d6d2c8');

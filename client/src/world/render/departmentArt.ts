@@ -1,3 +1,4 @@
+import { finishStation } from './stationTrim';
 import type { FurnitureSprites } from '../../art/api';
 import type { Department } from '../layout/departments';
 import { exhibitSprite } from './exhibits';
@@ -8,19 +9,19 @@ export function departmentArt(d: Department): FurnitureSprites {
   canvas.width = 96;
   canvas.height = 58;
   const c = canvas.getContext('2d')!;
-  const ink = '#201d33',
-    silver = '#a7bacc',
-    navy = '#274067',
-    blue = '#4392c4',
-    ice = '#80eef2',
+  const ink = '#191334',
+    silver = '#bfc8ed',
+    navy = '#283469',
+    blue = '#377ec4',
+    ice = '#6afff0',
     gold = '#ffd276',
-    red = '#bc3853',
+    red = '#b62354',
     pink = '#ff78bc',
-    plum = '#662050',
+    plum = '#651844',
     white = '#fff7e2',
-    olive = '#576044',
-    khaki = '#c4b887',
-    oak = '#95593c';
+    olive = '#35655c',
+    khaki = '#d7ae71',
+    oak = '#99493e';
   function r(x: number, y: number, w: number, h: number, color: string) {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
@@ -29,7 +30,13 @@ export function departmentArt(d: Department): FurnitureSprites {
     r(x, y, w, h, ink);
     r(x + 1, y + 1, w - 2, h - 2, color);
     r(x + 2, y + 1, w - 4, 1, '#ffffff77');
-    r(x + 1, y + h - 4, w - 2, 3, '#10142750');
+    const bevel = Math.min(3, h - 2);
+    r(x + 1, y + h - bevel - 1, w - 2, bevel, '#170c385e');
+    if (w >= 12 && h >= 10) {
+      r(x + 1, y + 2, 1, h - 4, '#fff6db55');
+      r(x + w - 3, y + 2, 2, h - 3, '#1e0a4055');
+      r(x + 2, y + 1, 3, 1, '#fff5cb');
+    }
   }
   function lights(x: number, y: number, n: number, color: string) {
     for (let i = 0; i < n; i++) {
@@ -632,5 +639,6 @@ export function departmentArt(d: Department): FurnitureSprites {
       }
       break;
   }
+  finishStation(c,d);
   return { base: { canvas, ax: 48, ay: 58 } };
 }

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Mobiliário — Os 49 postos ganharam detalhes próprios e reflexos animados. Mesas, estantes, cadeiras, luminárias e molduras da sede e dos locais da cidade receberam novos acabamentos.
 - Postos de trabalho — Bagagens na esteira, medidores de áudio, monitor clínico, agenda de atendimento e consoles para operações, dados e negociação.
 - Terminal — `npm run city:inbox` acompanha as tarefas compartilhadas por convite, sem exibir mensagens privadas.
 - Interiores — Portas de correr, portas de abrir, cortinas, persianas e portões acompanham a passagem dos personagens. As janelas inferiores têm uma parede mais alta. Sons de passagem e ambiente respeitam o volume e as preferências de áudio.

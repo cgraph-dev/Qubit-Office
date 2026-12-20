@@ -69,6 +69,21 @@ function deskBody(s: BufSprite, m: DeskMats, seed: number, back: boolean): void 
   woodGrain(b, 1, -5, 30, 10, m.top, seed);
   b.hline(0, 31, 6, m.edge.base);
   b.hline(0, 31, 7, m.edge.dk);
+  b.hline(1, 30, 6, '#ffd083');
+  b.hline(1, 30, 7, '#743a38');
+  for (const x of [0, 29]) {
+    b.rect(x, 8, 3, 7, '#342444');
+    b.vline(x, 9, 13, '#88605b');
+    for (const y of [8, 14]) b.hline(x, x + 2, y, '#efac55');
+  }
+  if (back) {
+    b.rect(4, 8, 24, 5, '#223452');
+    b.hline(6, 25, 12, '#b47748');
+    b.hline(12, 19, 10, '#ffc879');
+    b.rect(15, 9, 2, 3, '#65f4e3');
+  } else {
+    for (const y of [9, 13]) b.hline(22, 25, y, '#ffd48e');
+  }
   b.set(0, 6, m.edge.lt);
 }
 
@@ -197,11 +212,11 @@ export function deskBack(variant: string | undefined, seed: number): BufFurnitur
 // ------------------------------------------------------------------ cadeiras
 
 const CHAIR_COLORS: Readonly<Record<string, string>> = {
-  black: '#41465a',
-  blue: '#3f62a3',
-  red: '#b44a4a',
-  green: '#3f8a62',
-  gray: '#8b929e',
+  black: '#383055',
+  blue: '#394ca4',
+  red: '#a42e53',
+  green: '#12676e',
+  gray: '#706484',
 };
 
 function chairRamp(variant: string | undefined): Ramp {
@@ -255,6 +270,12 @@ export function officeChair(variant: string | undefined): BufFurniture {
   f.rect(7, 7, 2, 3, c.lt);
   f.hline(6, 9, 11, '#ebbc73');
   f.set(7, 11, '#fff2b5');
+  for (const x of [3, 11]) {
+    f.rect(x, 7, 2, 5, '#945044');
+    f.hline(x, x + 1, 7, '#ffdc85');
+    f.set(x, 10, '#ed9851');
+  }
+  f.rect(7, 8, 2, 2, '#60e1d7');
   f.outline();
   return { base, front };
 }
@@ -287,6 +308,13 @@ export function officeChairFront(variant: string | undefined): BufFurniture {
     b.rect(x, 3, 2, 5, '#3a3f4b');
     b.set(x, 3, '#5a6070');
   }
+  b.hline(3, 12, -5, '#efaa54');
+  b.hline(6, 9, -6, '#fff0af');
+  for (const x of [3, 12]) b.vline(x, -4, 1, '#b06d49');
+  b.hline(5, 10, -2, '#39214a');
+  b.rect(7, -3, 2, 3, '#facc79');
+  b.hline(7, 8, -2, '#78ffe5');
+  for (const x of [1, 13]) b.hline(x, x + 1, 3, '#ffd584');
   b.outline();
   contact(b, 1, 13, 14, 3, 0.22);
   return { base: s };
@@ -357,6 +385,16 @@ export function bookshelf(seed: number): BufFurniture {
       }
     }
   });
+  b.hline(0, 31, -20, '#ffce80');
+  b.hline(0, 31, -19, '#68313b');
+  for (const x of [0, 30]) {
+    b.rect(x, -18, 2, 34, '#44213a');
+    b.vline(x, -16, 13, '#b77047');
+    for (const y of [-18, -6, 5, 14]) b.rect(x, y, 2, 2, '#ffc774');
+  }
+  b.hline(2, 29, 14, '#965248');
+  b.hline(13, 18, -19, '#ffdd91');
+  b.rect(15, -20, 2, 3, '#47ddd9');
   b.outline();
   contact(b, -1, 13, 34, 4, 0.22);
   return { base: s };
@@ -405,6 +443,16 @@ export function binderShelf(seed: number): BufFurniture {
       if (r() < 0.12) x += 1;
     }
   });
+  b.hline(0, 15, -20, '#ffce80');
+  b.hline(0, 15, -19, '#68313b');
+  for (const x of [0, 14]) {
+    b.rect(x, -18, 2, 34, '#44213a');
+    b.vline(x, -16, 13, '#b77047');
+    for (const y of [-18, -6, 5, 14]) b.rect(x, y, 2, 2, '#ffc774');
+  }
+  b.hline(2, 13, 14, '#965248');
+  b.hline(5, 10, -19, '#ffdd91');
+  b.rect(7, -20, 2, 3, '#47ddd9');
   b.outline();
   contact(b, 0, 13, 16, 4, 0.22);
   return { base: s };
@@ -413,7 +461,7 @@ export function binderShelf(seed: number): BufFurniture {
 export function filingCabinet(): BufFurniture {
   const s = floorSheet(1, 1, 8);
   const b = s.buf;
-  const m = ramp('#c3c9d2', 0.06);
+  const m = ramp('#50577a', 0.07);
   topFace(b, 1, -7, 14, 4, m);
   frontFace(b, 1, -3, 14, 19, m);
   for (const y of [3, 9]) {
@@ -428,6 +476,11 @@ export function filingCabinet(): BufFurniture {
   b.set(2, -3, m.hi);
   // Planta pequena em cima.
   smallSucculent(b, 9, -9);
+  b.hline(1, 14, -4, '#ffc974');
+  for (const y of [0, 6, 12]) {
+    b.hline(5, 10, y, '#352443');
+    b.hline(6, 9, y, '#ffcf7e');
+  }
   b.outline();
   contact(b, 0, 13, 16, 4, 0.22);
   return { base: s };
@@ -710,11 +763,28 @@ export function meetingTable(seed: number): BufFurniture {
   topFace(b, 0, -4, 48, 24, m);
   b.hline(0, 47, 20, m.base);
   b.hline(0, 47, 21, m.dk);
-  // Faixa central de madeira.
-  b.rect(4, 2, 40, 10, M.oak.lt);
-  b.hline(4, 43, 2, M.oak.base);
-  b.hline(4, 43, 11, M.oak.hi);
-  woodGrain(b, 4, 3, 40, 8, M.oak, seed);
+  // Laca, filete de latão e couro verde.
+  b.rect(0, -4, 48, 24, '#632d3c');
+  woodGrain(b, 1, -3, 46, 22, ramp('#984944', 0.07), seed);
+  b.rect(2, -2, 44, 20, '#fbc477');
+  b.rect(3, -1, 42, 18, '#194056');
+  b.rect(5, 0, 38, 16, '#24616a');
+  b.rect(7, 2, 34, 12, '#28757a');
+  b.hline(8, 39, 2, '#418987');
+  b.rect(0, 19, 48, 4, '#271d3b');
+  b.hline(0, 47, 19, '#ffd48b');
+  for (const x of [2, 43]) {
+    b.rect(x, 22, 3, 10, '#452339');
+    b.vline(x, 22, 30, '#af6143');
+    for (const y of [22, 30]) b.hline(x, x + 2, y, '#e99e54');
+    for (const y of [-2, 15]) {
+      b.rect(x, y, 3, 3, '#ffcf72');
+      b.set(x + 1, y + 1, '#fff7b5');
+    }
+  }
+  b.hline(19, 28, 21, '#ae654f');
+  b.rect(22, 20, 4, 3, '#e19850');
+  b.hline(23, 24, 21, '#87fff2');
   // Caixa de tomadas/viva-voz no centro.
   b.rect(21, 5, 6, 3, '#3a404d');
   b.rect(22, 5, 4, 1, '#5a6070');
@@ -776,20 +846,31 @@ export function stool(): BufFurniture {
 export function floorLamp(): BufFurniture {
   const s = floorSheet(1, 1, 26);
   const b = s.buf;
-  b.ellipse(8, 14, 4, 1.5, '#3a3f4b');
-  b.hline(6, 9, 13, '#5a6070');
-  b.vline(8, -17, 13, '#4a505c');
-  b.vline(7, -17, 13, '#6b7282');
-  // Cúpula de tecido creme (luz acesa).
-  const sh = ramp('#f3e6c8', 0.05);
-  for (let i = 0; i < 7; i++) {
-    const half = 3 + Math.floor(i / 2);
-    b.hline(8 - half, 7 + half, -24 + i, i === 0 ? sh.hi : sh.lt);
-    b.set(8 - half, -24 + i, sh.hi);
-    b.set(7 + half, -24 + i, sh.dk);
+  b.ellipse(8, 14, 5, 1.5, '#42253b');
+  b.hline(4, 11, 13, '#ffc968');
+  b.rect(6, 11, 4, 2, '#995343');
+  b.vline(8, -17, 12, '#9f5243');
+  b.vline(7, -17, 12, '#ffd476');
+  for (const y of [-14, 7]) {
+    b.rect(6, y, 4, 3, '#b45b49');
+    b.rect(7, y, 2, 3, '#39b8bc');
+    b.set(7, y, '#aefff0');
   }
-  b.hline(3, 12, -17, sh.dk);
-  b.hline(5, 10, -16, '#fff6d8');
+  b.rect(7, -25, 2, 2, '#ffcf68');
+  for (let i = 0; i < 8; i++) {
+    const half = 3 + Math.floor(i / 2);
+    const y = -24 + i;
+    b.hline(8 - half, 7 + half, y, '#df8253');
+    b.hline(9 - half, 6 + half, y, '#ffd486');
+    b.hline(6, 8, y, '#fff7bf');
+    if (i > 3) b.set(10, y, '#ffad57');
+  }
+  b.hline(2, 13, -17, '#ae5543');
+  b.hline(4, 11, -16, '#fff8c4');
+  for (const x of [2, 13]) {
+    b.vline(x, -16, -13, '#ffd476');
+    b.set(x, -12, '#54f1d9');
+  }
   b.outline();
   contact(b, 3, 13, 10, 3, 0.22);
   s.rects = { glow: rectAt(s, 4, -20, 8, 6) };
