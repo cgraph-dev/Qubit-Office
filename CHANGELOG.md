@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Móveis — Sofás, poltronas, cadeiras, banquetas e bancos receberam novos acabamentos. O bonsai floresce e as plantas altas ganharam vasos esmaltados.
 - VS Code — A caixa de entrada atualiza as tarefas abertas a cada três segundos. Fechar a última aba encerra a consulta e sair da equipe limpa o conteúdo.
 - Abertura — O trem ganhou farol, as torres ganharam reflexos e dois arcos giram ao redor do título. O mapa libera a interface entre etapas de construção e reaproveita o traçado das ruas.
 - Arte — Cada um dos 49 destinos ganhou um brasão de sete pixels, cores de estofamento próprias e flores animadas. Os assentos mantêm os encaixes e as camadas dos personagens.

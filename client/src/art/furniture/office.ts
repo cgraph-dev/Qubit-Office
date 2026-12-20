@@ -251,6 +251,10 @@ export function officeChair(variant: string | undefined): BufFurniture {
   f.hline(5, 10, 10, c.dk);
   f.hline(4, 11, 12, c.dd);
   f.rect(7, 13, 2, 1, '#4a505c');
+  f.rect(6, 7, 4, 4, c.dd);
+  f.rect(7, 7, 2, 3, c.lt);
+  f.hline(6, 9, 11, '#ebbc73');
+  f.set(7, 11, '#fff2b5');
   f.outline();
   return { base, front };
 }
@@ -268,6 +272,12 @@ export function officeChairFront(variant: string | undefined): BufFurniture {
   b.vline(12, -6, 3, c.dk);
   b.hline(3, 12, 3, c.dd);
   b.rect(7, 4, 2, 2, '#4a505c');
+  b.hline(5, 10, -7, '#f2be6b');
+  for (const x of [5, 7, 9]) {
+    b.vline(x, -4, 0, c.dk);
+    b.set(x + 1, -3, c.hi);
+  }
+  b.hline(5, 10, 1, c.base);
   // Assento.
   b.rect(2, 5, 12, 5, c.lt);
   b.hline(3, 12, 5, c.hi);
@@ -546,6 +556,13 @@ export function plantTall(variant: string | undefined, seed: number): BufFurnitu
     foliage(b, 4, -6.5, 3.6, 2.2, M.leafDark, seed + 3);
     foliage(b, 12.5, -7.5, 3.2, 2, M.leafDark, seed + 4);
     foliage(b, 8.5, -10.5, 4, 2.4, M.leaf, seed + 5);
+    // A flowering miniature cherry, with blossom clusters at the branch tips.
+    for (const [x,y] of [[2,-7],[5,-8],[9,-12],[7,-10],[13,-9],[11,-7]]) {
+      b.rect(x-1,y,3,2,'#d96089');
+      b.rect(x,y-1,2,2,'#ffb3cb');
+      b.set(x,y,'#fff2ca');
+    }
+    b.hline(4,11,6,'#ecb76d');
   } else if (v === 'palm') {
     pot(b, 3, 6, 10, 10, M.ceramic);
     b.rect(4, 6, 8, 1, '#5b4636');
@@ -582,6 +599,18 @@ export function plantTall(variant: string | undefined, seed: number): BufFurnitu
     foliage(b, 6, -13, 4.6, 3.6, M.leaf, seed + 8);
     foliage(b, 11.5, -9, 3.8, 3.2, M.leaf, seed + 9);
     foliage(b, 4, -7, 3.2, 2.6, M.leaf, seed + 10);
+    for (const [x,y] of [[4,-11],[8,-13],[12,-9],[5,-6]]) {
+      b.rect(x,y,2,2,'#ff9142');
+      b.set(x,y,'#fff196');
+      b.set(x-1,y-1,'#aae492');
+    }
+  }
+  if (v !== 'bonsai') {
+    b.hline(4, 11, 8, '#ffe5a0');
+    b.hline(5, 10, 13, '#a47154');
+    b.rect(7, 9, 2, 4, '#206575');
+    b.rect(6, 10, 4, 2, '#45afad');
+    b.set(7, 10, '#fff2b3');
   }
   b.outline();
   contact(b, 2, 14, 12, 3, 0.24);
@@ -736,6 +765,9 @@ export function stool(): BufFurniture {
   b.ellipse(8, 5.4, 5.5, 2.6, seat.lt);
   b.set(5, 4, seat.hi);
   b.set(6, 4, seat.hi);
+  b.hline(4, 11, 7, '#b87544');
+  b.hline(6, 9, 7, '#ffdf8a');
+  b.hline(7, 8, 10, '#fff0b4');
   b.outline();
   contact(b, 3, 13, 10, 3, 0.22);
   return { base: s };

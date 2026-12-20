@@ -259,6 +259,10 @@ export function cafeChair(variant: string | undefined): BufFurniture {
   if (v === 'down') {
     for (const x of [4, 11]) b.vline(x, -3, 5, legs);
     backPanel(3, -6, 10, 5, CAFE_SEAT);
+    b.hline(5, 10, -7, '#ac5d33');
+    b.hline(6, 9, -8, '#ffd38a');
+    for (const x of [5, 7, 9]) b.vline(x, -5, -3, CAFE_SEAT.dk);
+    b.rect(7, -6, 2, 2, '#fff0ae');
     seat();
     b.outline();
   contact(b, 2, 13, 12, 3, 0.2);
@@ -357,6 +361,22 @@ export function sofa(variant: string | undefined): BufFurniture {
     legs(b, [1, 45], 14);
     pillow(b, 7, -5);
     pillow(b, 35, -5);
+    // Scalloped frame, cabochons and tufted velvet. Leave seat anchors clear.
+    for (const x of [12, 24, 36]) {
+      b.hline(x - 5, x + 4, -11, '#b57447');
+      b.hline(x - 3, x + 2, -12, '#ffe2a4');
+      b.rect(x - 1, -11, 2, 2, '#f8ae5f');
+      b.set(x - 1, -11, '#fff7be');
+      b.hline(x - 4, x + 3, 11, '#b27546');
+    }
+    for (const x of [20, 24, 28]) {
+      b.set(x, -5, SOFA.dd);
+      b.set(x, -4, SOFA.hi);
+    }
+    for (const x of [2, 44]) {
+      b.rect(x, -3, 2, 9, SOFA.lt);
+      b.rect(x, 6, 2, 2, '#ffdc91');
+    }
     b.outline();
     contact(b, -1, 13, 50, 4, 0.24);
     return { base: s };
@@ -373,6 +393,10 @@ export function sofa(variant: string | undefined): BufFurniture {
   const front = floorSheet(3, 1, 14);
   const f = front.buf;
   backPanel(f, 0, 47);
+  f.hline(2, 45, 5, '#d79960');
+  f.hline(2, 45, 11, SOFA.dd);
+  f.rect(21, 3, 6, 4, '#a86945');
+  f.rect(22, 4, 4, 2, '#ffde8a');
   darkLegs(f, [2, 23, 44], 14);
   f.outline();
   return { base: s, front };
@@ -446,6 +470,13 @@ export function armchair(variant: string | undefined): BufFurniture {
       rollArm(b, 0, -4, 4, 13);
       rollArm(b, 12, -4, 4, 13);
       legs(b, [1, 13], 14);
+      b.hline(4, 11, -10, '#bd7542');
+      b.hline(6, 9, -11, '#ffda85');
+      b.rect(7, -9, 2, 2, '#ffe28c');
+      for (const x of [1, 13]) {
+        b.rect(x, -4, 2, 2, '#ffde8c');
+        b.rect(x, 7, 2, 3, '#ad6037');
+      }
       b.outline();
       contact(b, -1, 13, 18, 4, 0.24);
       return { base: s };
@@ -793,6 +824,15 @@ export function bench(): BufFurniture {
   b.rect(4, 2, 24, 5, '#265267');
   b.hline(4,27,2,'#70c6bd');
   b.hline(4,27,6,'#18364e');
+  for (const x of [6, 12, 18, 24]) {
+    b.vline(x, -5, -2, '#754737');
+    b.set(x, -5, '#ffdf9a');
+    b.set(x + 1, 4, '#73bdb4');
+  }
+  b.hline(10, 21, -7, '#b97c48');
+  b.rect(13, -8, 6, 5, '#74473d');
+  b.rect(14, -7, 4, 3, '#ffcd72');
+  b.rect(15, -6, 2, 1, '#fff4bd');
   for(const x of [1,28]){
     b.rect(x,-1,3,10,'#252539');
     b.rect(x,-1,3,2,'#ffc471');
