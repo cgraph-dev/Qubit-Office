@@ -1,11 +1,6 @@
 # Changelog
 
 ## Não lançado
-- Cidade — O comando `npm run city:access-audit` verifica os percursos da rede
-  de pedestres entre três origens e todos os 49 lotes antes de uma mudança de
-  geometria.
-- Cidade — O traçado exterior agora diferencia visualmente avenidas primárias e
-  vias coletoras, mantendo a geometria existente e os percursos dos veículos.
 - Mapa — O passe de terreno agora também cobre o mapa principal, com material de prado acelerado por WebGL quando disponível, fallback Canvas e granulação de ruas mais legível.
 - Terreno — Materiais determinísticos de grama, areia, água, gelo, pedra, madeira, praça e ruas ganharam padrões próprios, bordas e detalhes de superfície. A revisão P1.1 foi capturada para os 49 locais.
 - Sede — Clique no nome de uma sala comum ou use o botão direito sobre o piso para dar um apelido local.

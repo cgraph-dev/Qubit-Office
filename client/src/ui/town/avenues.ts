@@ -10,10 +10,7 @@ export const circuits = [
   'M 356 328 H 420 Q 484 328 484 395 V 534 Q 484 620 420 620 H 365 Q 306 620 306 548 V 390 Q 306 328 356 328 Z',
   'M 1360 328 L 1550 317 Q 1611 317 1611 385 L 1611 510 Q 1611 600 1540 594 L 1370 592 Q 1278 592 1278 510 L 1278 410 Q 1278 328 1360 328 Z',
 ];
-// The audit uses four route classes. The current exterior has two drawable
-// classes already, so keep the geometry stable and make the distinction
-// visible through markings instead of redrawing the city into a grid.
-export const links = [
+const links = [
   'M0 328H130 M885 328H1050 M1810 317H1920',
   'M0 620H140 M900 608Q972 608 1040 592 M1820 608H1920',
   'M972 192V748',
@@ -74,18 +71,9 @@ export function drive(i: number, j: number, time: number) {
 export function streetSurface() {
   return new Path2D([...circuits, ...links].join(' '));
 }
-
-export function roadHierarchy() {
-  return {
-    primary: new Path2D(circuits.join(' ')),
-    collector: new Path2D(links.join(' ')),
-  } as const;
-}
-
 export function avenues(c: CanvasRenderingContext2D) {
   c.save();
   const all = streetSurface();
-  const hierarchy = roadHierarchy();
   c.lineJoin = 'round';
   for (const [w, color] of [
     [53, '#564e51'],
@@ -105,18 +93,10 @@ export function avenues(c: CanvasRenderingContext2D) {
   c.strokeStyle = '#45485c';
   c.lineWidth = 33;
   c.stroke(all);
-  // Primary routes receive a longer centre cadence. Collectors use a shorter
-  // cadence and a cooler edge tint, which makes the hierarchy readable at a
-  // glance while preserving the smooth road material at close zoom.
-  c.setLineDash([18, 13]);
-  c.lineWidth = 1.55;
-  c.strokeStyle = '#f2e7c7d9';
-  c.stroke(hierarchy.primary);
-  c.setLineDash([6, 12]);
-  c.lineWidth = 1.05;
-  c.strokeStyle = '#d7e2d59c';
-  c.stroke(hierarchy.collector);
-  c.setLineDash([]);
+  c.setLineDash([9, 9]);
+  c.lineWidth = 1.5;
+  c.strokeStyle = '#ede8cb';
+  c.stroke(all);
   c.setLineDash([]);
   for (const x of crossings) {
     for (const y of roads) {
