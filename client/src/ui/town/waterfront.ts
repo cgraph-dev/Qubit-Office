@@ -610,7 +610,8 @@ export function ocean() {
     c.globalCompositeOperation = 'screen';
     c.lineCap = 'round';
     const seed = Math.floor(t * 11);
-    for (let i = 0; i < 96; i++) {
+    const detail = Math.min(3, Math.max(1, c.getTransform().a / 1.2));
+    for (let i = 0; i < Math.floor(96 * detail); i++) {
       const x = ((i * 173 + seed * 9) % (cityWidth + 180)) - 90;
       const y = 650 + ((i * 47 + seed * 3) % Math.max(1, cityHeight - 650));
       const drift = Math.sin(t * .7 + i) * 5;

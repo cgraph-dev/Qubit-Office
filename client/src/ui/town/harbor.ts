@@ -582,8 +582,8 @@ function* buildHarbor() {
     } else paintLand(c);
     c.save();
     c.scale(2, 2);
-    drawTrees(c, t);
     drawTerrainFx(c, t);
+    drawTrees(c, t);
     // Bounds are in half-scale art coordinates. Cull only entire effects
     // including the widest drift, keeping the global phase on re-entry.
     const visible = (x: number, y: number, right: number, bottom: number) =>
