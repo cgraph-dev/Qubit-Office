@@ -40,6 +40,7 @@ import { accessLanes, serviceRoads } from './dispatch';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
 import { propSprite } from '../../world/render/props';
+import { meadowMaterial } from './mapTerrainDetails';
 import type { ExteriorProp } from '../../world/layout/types';
 import { outdoors } from './outdoors';
 
@@ -168,6 +169,8 @@ export function* coast(
   c.restore();
   c.fillStyle = '#82ad59';
   c.fill(shore);
+  // Distinct meadow material below lots and roads. The clip keeps the path mask unchanged.
+  meadowMaterial(c, shore);
   c.save();
   c.clip();
   line(shore, 8, '#525267');

@@ -20,9 +20,9 @@ export function roadGrain(c: C) {
       n = (n * 16807) % 2147483647;
       return n / 2147483647;
     }
-    for (let i = 0; i < 215; i++) {
-      g.fillStyle = i % 3 === 0 ? '#f0d9b21f' : '#1d173334';
-      g.fillRect(random() * 32, random() * 32, random() + .2, .4);
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = i % 5 === 0 ? '#ffe4a47d' : i % 2 ? '#17142970' : '#bed1d957';
+      g.fillRect(random() * 32, random() * 32, 1 + random() * 2.5, .7);
     }
   });
 }
