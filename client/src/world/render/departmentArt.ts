@@ -226,6 +226,15 @@ export function departmentArt(d: Department): FurnitureSprites {
       box(5, 17, 86, 29, ink);
       for (let x = 6; x < 88; x += 4) r(x, 18, 2, 26, '#56586a');
       box(18, 23, 60, 14, silver);
+      // Hard-shell luggage with brass buckles and a paper tag.
+      for (const [i,x] of [9,40,67].entries()) {
+        const y=i===1 ? 14 : 27;
+        box(x+7,y-4,9,6,khaki);
+        box(x,y,22,15,[blue,red,olive][i]);
+        for (const dx of [4,16]) r(x+dx,y+1,2,13,gold);
+        r(x+11,y+4,4,6,white);
+        r(x+11,y+7,3,1,ink);
+      }
       break;
     case 'guard':
     case 'sport':
@@ -330,7 +339,15 @@ export function departmentArt(d: Department): FurnitureSprites {
           r(9 + i * 4, y, 3, 5, i % 3 ? ice : red);
         }
       box(7, 40, 82, 15, d === 'brief' ? oak : silver);
-      for (const x of [15, 43, 70]) box(x, 42, 10, 8, white);
+      for (const x of [15, 43, 70]) {
+        box(x,42,10,8,white);
+        if(d==='brief')r(x+4,43,1,6,khaki);
+        if(d==='data')for(let j=0;j<3;j++)r(x+2,43+j*2,6,1,navy);
+        if(d==='trade'){
+          box(x-3,40,16,10,ink);
+          r(x,43,10,2,x===43 ? red : ice);r(x,46,6,1,gold);
+        }
+      }
       break;
     case 'velvet':
     case 'stage':
@@ -417,6 +434,22 @@ export function departmentArt(d: Department): FurnitureSprites {
             r(x + 5, 15, 2, 2, plum);
             r(x + 19, 15, 2, 2, plum);
             for (let j = 12; j < 20; j += 2) r(x + 15, j, 1, 1, plum);
+          } else {
+            // Service terminals show appointments, a floor plan and a queue.
+            box(x+2,12,22,16,navy);
+            if(x===6){
+              for(let i=0;i<4;i++) for(let j=0;j<3;j++)
+                r(x+5+4*i,15+3*j,3,2,i===j ? gold : ice);
+            } else if(x===35){
+              r(x+6,15,12,9,blue);r(x+8,17,8,5,navy);
+              r(x+10,15,1,8,ice);r(x+14,18,3,3,gold);
+            } else {
+              for(let j=0;j<3;j++){
+                r(x+5,15+j*3,2,2,j===0 ? gold : ice);
+                r(x+9,15+j*3,10-j*2,1,white);
+              }
+            }
+            r(x+11,28,4,4,ink);r(x+7,31,12,2,silver);
           }
         }
         lights(7, 6, 14, gold);
@@ -424,6 +457,14 @@ export function departmentArt(d: Department): FurnitureSprites {
         r(6, 7, 84, 29, white);
         r(42, 8, 11, 26, red);
         r(34, 16, 27, 10, red);
+        box(8,11,23,17,navy);
+        for(const [i,y] of [0,0,1,-1,0,0,-2,-5,4,1,0,0,-1,0,0,0].entries())
+          r(11+i,18+Math.min(y,0),1,Math.abs(y)+1,ice);
+        r(16,28,6,6,silver);
+        for (const x of [68,75,82]){
+          box(x,17,6,14,silver);
+          r(x+1,15,4,4,x===75 ? red : blue);r(x+1,23,4,3,white);
+        }
       } else
         for (const x of [0, 48]) {
           if (d === 'bakery') c.drawImage(exhibitSprite('cake').base.canvas, x, 1);
@@ -555,6 +596,11 @@ export function departmentArt(d: Department): FurnitureSprites {
     case 'sound':
       box(5, 6, 80, 30, navy);
       box(9, 9, 72, 23, ink);
+      for (const [i,v] of [3,6,4,8,7,3,2,5,8,9,6,7,3,4,2,1].entries()) {
+        r(13+4*i,20-v,2,2*v, i<8 ? ice : pink);
+        r(13+4*i,19-v,2,1,white);
+      }
+      r(41,10,1,20,gold);
       box(3, 34, 90, 19, silver);
       for (let i = 0; i < 12; i++) {
         const u = 9 + 7 * i;
