@@ -6,7 +6,7 @@ import { swimmer } from './summer';
 import { dockCart } from './localVisits';
 import { dispatchAt } from './dispatch';
 import { crossing } from './yacht';
-import { cityHeight, cityWidth } from './geography';
+import { beachPier, cityHeight, cityWidth } from './geography';
 import { propSprite } from '../../world/render/props';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
@@ -394,16 +394,16 @@ function bayLife(c: C, t: number) {
     c.restore();
   }
 
-  if (!visible(887, 812, 144, 32)) return;
+  if (!visible(887, beachPier + 28, 144, 32)) return;
   for (let j = 0; j <= 12; j++) {
     const u = 767 + j * 20;
-    const v = 829 + Math.sin(t * 3 + j);
+    const v = beachPier + 45 + Math.sin(t * 3 + j);
     r(u - 3, v, 6, 2, '#236888');
     r(u - 2, v - 3, 4, 4, j % 2 ? pale : '#fa6432');
   }
   for (const [i, cap] of ['#f35549', '#ffbd35', '#88fcbd'].entries()) {
     const u = 806 + i * 78 + 29 * Math.sin(t * 0.38 + i);
-    const v = 802 + (i % 2) * 12 + Math.sin(t * 4 + i);
+    const v = beachPier + 18 + (i % 2) * 12 + Math.sin(t * 4 + i);
     c.save();
     c.translate(u,v);
     c.scale(.72,.72);

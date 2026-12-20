@@ -75,7 +75,7 @@ export function volleyball(
     const lean = (slot % 2 ? -1 : 1) * (.5 * dig + .32 * chase);
     actor(pxNow, pyNow, dig ? 'use' : pose, front ? 'up' : 'down', guest ?? 9100 + slot, lean);
   }
-  scoreBoard(c, 41, 16, score, .9);
+  scoreBoard(c, 35, 14, score, .6);
   if (scored) {
     impact(c, x, y, elapsed - 5, .82);
   } else {

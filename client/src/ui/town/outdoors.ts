@@ -10,7 +10,7 @@ import { volleyball } from './volleyball';
 import { pasture, apiary, koi } from './meadowLife';
 import { drawCatch } from './fishing';
 import { beachAt, beachClock, volleyDuration } from './idle';
-import { beachBar, beachLife, beachAction } from './beach';
+import { beachBar, beachLife, beachAction, beachFacilities, beachSignals } from './beach';
 import { pixelClip } from '../../art/town/pixel';
 import { parkGuestAge, parkSet } from './match';
 import { gardenPath, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
@@ -356,6 +356,7 @@ function beachSand() {
   // A coral starfish and striped buoy ring beside the bar.
   stroke('M54 157l7 6 -2 -8 -4 7 9 -3Z', 2, '#ea7951');
   beachBar(g);
+  beachFacilities(g);
   oval(278, 134, 13, 9, '#be9154');
   oval(278, 132, 13, 9, '#ed5a42');
   box(275, 123, 6, 18, '#fff2dc');
@@ -365,8 +366,8 @@ function beachSand() {
   g.globalCompositeOperation = 'destination-in';
   const rim = g.createLinearGradient(0, 0, 384, 0);
   rim.addColorStop(0, 'transparent');
-  rim.addColorStop(0.08, 'white');
-  rim.addColorStop(0.92, 'white');
+  rim.addColorStop(0.015, 'white');
+  rim.addColorStop(0.985, 'white');
   rim.addColorStop(1, 'transparent');
   g.fillStyle = rim;
   g.fillRect(0, 0, 384, 168);
@@ -570,6 +571,7 @@ export function outdoorsScene(
     prop('parasol', 355, 133);
     beachLife(c);
     wetlands(c, t);
+    beachSignals(c, t);
     lastFerry(c, cityHour, t, true);
     const receiver = soloSide === 1 ? a : partner;
     if (a && elapsed >= volleyDuration && Number.isFinite(elapsed)) {

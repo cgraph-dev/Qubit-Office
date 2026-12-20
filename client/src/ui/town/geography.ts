@@ -3,8 +3,10 @@ export const cityWidth = 2324;
 export const cityHeight = 1000;
 export const estateShore =
   'M1816 877 Q1804 804 1860 780 Q1920 760 2018 773 Q2130 752 2186 795 Q2240 870 2190 952 Q2154 991 2016 980 Q1850 996 1828 942Z';
+export const beachPier = 816;
+export const beachShore = 774;
 export const shoreline =
-  'M0 0H2324V550Q2324 650 2224 650C2136 671 2056 639 1988 648S1824 642 1752 650V728Q1752 752 1728 752H1600Q1580 752 1580 730V650Q1432 650 1300 728Q1288 748 1250 748H1020Q1008 748 1000 749H744V642H420L318 672V773H0Z ' +
+  'M0 0H2324V550Q2324 650 2224 650C2136 671 2056 639 1988 648S1824 642 1752 650V728Q1752 752 1728 752H1600Q1580 752 1580 730V650Q1432 650 1300 728Q1288 748 1250 748H1020Q1000 748 1000 ' + beachShore + 'H744V642H420L318 672V773H0Z ' +
   estateShore;
 export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
 // Shared by the transit timetable, the waiting bays and the promenade bypasses.
@@ -32,10 +34,10 @@ export const boardwalks = [
   [240, 768, 240, 832],
   [716, 632, 716, 712],
   [716, 712, 632, 712],
-  [736, 632, 736, 784],
-  [736, 784, 872, 784],
-  [872, 784, 1008, 784],
-  [1008, 740, 1008, 784],
+  [736, 632, 736, beachPier],
+  [736, beachPier, 872, beachPier],
+  [872, beachPier, 1008, beachPier],
+  [1008, 740, 1008, beachPier],
 ] as const;
 export const riverBridge = [40, 16, 90, 16] as const;
 

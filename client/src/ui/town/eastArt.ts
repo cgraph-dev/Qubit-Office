@@ -368,9 +368,44 @@ function terminal(c: C) {
     box(x, 55, 4, 4, ink);
     box(x + 1, 56, 2, 2, '#b7bac2');
   }
+  // Copper-framed boarding galleries with individual glass skylights.
+  for (const x of [70, 210]) {
+    panel(x, 101, 60, 8, '#193957');
+    for (let j = 0; j < 5; j++) {
+      const u = x + 3 + j * 11;
+      box(u, 103, 8, 3, '#80e7e2');
+      box(u + 1, 103, 3, 1, ivory);
+      box(u - 1, 109, 1, 6, '#e1a354');
+    }
+    box(x, 108, 60, 1, '#ffc96c');
+    for (let j = 0; j < 3; j++) {
+      panel(x + 24 + j * 11, 64, 10, 9, '#21567d');
+      box(x + 25 + j * 11, 65, 8, 2, '#89d8ec');
+    }
+  }
   // Mast on the control tower.
   box(42, 36, 1, 10, ink);
   c.restore();
+  // Paired approach-light bars and touchdown threshold markers.
+  for (const x of [63, 463]) {
+    panel(x, 1, 19, 5, '#26304a');
+    for (let i = 0; i < 4; i++) box(x + 2 + i * 4, 2, 3, 3, i < 2 ? '#ff6154' : ivory);
+  }
+  for (const x of [4, 537]) {
+    for (let y = 12; y <= 43; y += 4) box(x, y, 2, 2, x === 4 ? '#63ffd1' : '#ff6954');
+  }
+  // A glazed elevated corridor joins baggage reclaim and departures.
+  panel(435, 93, 14, 14, '#215371');
+  for (let i = 0; i < 3; i++) box(437 + i * 4, 95, 3, 8, '#95dcde');
+  box(435, 104, 14, 2, '#ffc76f');
+  // Gold canopy and paired arrivals boards leave the central door clear.
+  for (const x of [231, 294]) {
+    panel(x, 113, 19, 11, '#112342');
+    for (let j = 0; j < 3; j++) {
+      box(x + 2, 115 + j * 3, 4, 1, '#ffd378');
+      box(x + 8, 115 + j * 3, 9 - j, 1, '#72e2d7');
+    }
+  }
 }
 
 function depot(c: C) {
@@ -1037,6 +1072,14 @@ function motion(c: C, id: string, t: number, night: number) {
     lamp(c, 64, 39, 17, pulse, 'ice');
     c.restore();
   } else if (id === 'airport') {
+    // Landing sequence runs inward from both thresholds.
+    for (const x of [63, 463]) {
+      const k = Math.floor(t * 3) % 4;
+      box(x + 2 + 4 * (x === 63 ? k : 3 - k), 2, 3, 3, '#fffde8');
+    }
+    for (const x of [231, 294]) {
+      box(x + 8, 115 + Math.floor(t * .7) % 3 * 3, 8, 1, '#fff5c3');
+    }
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
     for (let i = 0; i < 35; i++)

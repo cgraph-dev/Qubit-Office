@@ -1,3 +1,4 @@
+import { beachPier } from './geography';
 type C = CanvasRenderingContext2D;
 
 // A glide interrupts each burst of wingbeats. The shoulder stays fixed
@@ -34,7 +35,7 @@ export function gull(c: C, x: number, y: number, phase: number, scale = 1) {
 
 export const buoys = [
   [431, 753],
-  [983, 779],
+  [983, beachPier - 15],
   [1268, 773],
   [1565, 763],
   [2244, 757],

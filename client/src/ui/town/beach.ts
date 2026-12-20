@@ -149,3 +149,101 @@ export function beachAction(c: C, action: BeachAction, t: number, elapsed: numbe
     shouting(c, x + 5, 135, t);
   }
 }
+
+// Keep the volleyball rectangle, rescue landing and swim trail unobstructed.
+// Static art is baked with the sand, moving parts use the existing scene clock.
+export function beachFacilities(c: C) {
+  const { box, oval, stroke } = tools(c);
+  // Two curtained day beds with a scalloped awning on the back terrace.
+  for (const x of [51, 101]) {
+    oval(x + 21, 26, 23, 3, '#86403563');
+    box(x, 6, 43, 21, ink);
+    box(x + 2, 8, 39, 17, '#186377');
+    for (const dx of [3, 32]) {
+      box(x + dx, 9, 8, 16, '#6dd9ce');
+      box(x + dx + 2, 9, 2, 15, cream);
+      box(x + dx, 16, 8, 2, '#ffc35d');
+    }
+    box(x + 10, 20, 23, 6, bark);
+    box(x + 10, 18, 23, 5, cream);
+    box(x + 12, 16, 7, 5, '#fd7966');
+    box(x + 23, 16, 7, 5, '#ffa05b');
+    box(x - 1, 2, 45, 8, ink);
+    for (let j = 0; j < 7; j++) {
+      const col = j % 2 ? cream : '#ed6258';
+      box(x + j * 6, 3, 6, 6, col);
+      oval(x + j * 6 + 3, 9, 3, 2, col);
+    }
+  }
+  // An accessible timber approach and brass beach compass.
+  for (let i = 0; i < 13; i++) {
+    box(158, i * 2, 31, 2, bark);
+    box(159, i * 2, 29, 1.65, i % 2 ? '#f5bc76' : '#dda365');
+  }
+  oval(173, 13, 9, 9, ink);
+  oval(173, 13, 8, 8, '#20848e');
+  stroke('M173 5L175 11L180 13L175 15L173 21L171 15L166 13L171 11Z', 1.3, cream);
+  // Waxed longboards in a timber rack below the west palm.
+  for (const x of [7, 29]) box(x, 71, 3, 21, bark);
+  for (const [j, col] of [aqua, '#ef554b', '#ffbc49'].entries()) {
+    const x = 12 + j * 7;
+    oval(x, 76, 4, 15, ink);
+    oval(x, 76, 3, 14, col);
+    box(x, 64, 1, 24, cream);
+    box(x - 3, 70 + j, 6, 3, cream);
+  }
+  box(6, 83, 27, 4, bark);
+  box(6, 83, 27, 1, '#ffc469');
+  // Rescue kayak, double paddle and a folded picnic blanket with cooler.
+  oval(54, 158, 21, 5, '#96514a88');
+  oval(53, 156, 20, 5, ink);
+  oval(53, 155, 19, 4, '#fa6432');
+  oval(53, 155, 8, 3, '#50394b');
+  stroke('M39 149L66 162', 1.4, cream);
+  for (const [x, y] of [[39, 149], [66, 162]]) oval(x, y, 3, 1.8, '#1b777d');
+  box(73, 149, 21, 12, '#a95850');
+  for (let i = 0; i < 7; i++) box(73 + i * 3, 148, 3, 12, i % 2 ? cream : '#ed6056');
+  box(87, 147, 11, 9, ink);
+  box(88, 149, 9, 6, '#2da7b7');
+  box(87, 147, 11, 3, cream);
+  box(91, 149, 3, 3, '#ffbe49');
+  // Outdoor rinse station and slatted drain on the east edge.
+  box(362, 96, 19, 9, bark);
+  for (let i = 0; i < 6; i++) box(363 + i * 3, 97, 2, 7, '#daa568');
+  stroke('M377 98V72H367V76', 3, ink);
+  stroke('M376 98V73H367', 1, cream);
+  box(363, 75, 9, 3, '#29768c');
+  box(375, 86, 4, 3, '#ef6358');
+  // Twin nautical lanterns on the bar terrace.
+  for (const x of [229, 356]) {
+    box(x - 1, 45, 2, 39, bark);
+    box(x - 4, 43, 8, 12, ink);
+    box(x - 3, 45, 6, 8, '#ffaf45');
+    box(x - 1, 45, 2, 8, cream);
+    box(x - 5, 42, 10, 2, '#1c6f7a');
+  }
+}
+
+export function beachSignals(c: C, t: number) {
+  const { box, oval } = tools(c);
+  box(9, 85, 1.5, 22, ink);
+  for (let i = 0; i < 13; i++) {
+    const y = 86 + Math.sin(t * 3 - i * .45) * i * .14;
+    box(10 + i, y, 1.1, 4, '#eb4946');
+    box(10 + i, y + 4, 1.1, 3, '#ffe180');
+  }
+  for (let i = 0; i < 8; i++) {
+    const fall = (i * 7 + t * 22) % 20;
+    box(364 + i % 6, 79 + fall, 1, 2, '#c2faff');
+  }
+  // A pair of hermit crabs scuttle along the tideline.
+  for (const x of [153, 206]) {
+    const u = x + Math.sin(t * .7 + x) * 7;
+    oval(u, 161, 4, 1, '#914a43aa');
+    oval(u, 159, 3, 2, '#c93b30');
+    for (const d of [-1, 1]) {
+      box(u + d, 156, 1, 2, ink);
+      box(u + d * 4, 157 + Math.sin(t * 5 + d), 2, 2, '#f14d39');
+    }
+  }
+}

@@ -21,7 +21,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade } from './highlands';
 import { drivingLine } from './driving';
-import { boardwalks, lighthouseSeat, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { beachPier, boardwalks, lighthouseSeat, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -71,7 +71,7 @@ const doors: Record<string, Lot> = {
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 516, 80, 148],
   cave: [1124, 108, 150, 106],
-  beach: [872, 784, 256, 136],
+  beach: [872, beachPier, 256, beachPier - 648],
   marina: [632, 712, 167, 76],
   port: [148, 760, 223, 105],
   depot: serviceLots.depot,
@@ -336,7 +336,8 @@ street(1100, 576, 1100, 624, 1184, 624);
 // Keep the authored pavements where possible. Bridge cut segments on buildable ground.
 // East bank. Keep the two sidewalks separate except at marked crossings.
 street(1576, 236, 1628, 236, 1628, 188, 1792, 188, 1792, 576);
-street(1712, 188, 1712, 148, 1696, 148, 1696, 136);
+street(1712, 188, 1712, 148, 1740, 148, 1740, 136);
+street(1740, 144, 2188, 144, 2188, 28);
 street(1628, 236, 1628, 344, 1932, 344);
 street(1904, eastLots.base.lot[1], 1904, 344);
 street(1712, 332, 1712, 344);

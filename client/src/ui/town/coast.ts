@@ -285,32 +285,47 @@ export function* coast(
   // with two drop-off lanes and pedestrian islands between the bays.
   c.save();
   c.beginPath();
-  c.roundRect(2020, 28, 246, 112, 18);
+  c.roundRect(2108, 19, 162, 121, 10);
   c.clip();
-  r(2020, 28, 246, 112, '#beb9a4');
-  r(2024, 32, 238, 104, '#535363');
-  for (const row of [44, 118]) {
-    for (let i = 0; i < 8; i++) {
-      const u = 2030 + 28 * i;
-      r(u, row - 8, 1, 16, cream);
-      r(u, row + 8, 28, 1, cream);
-      if ((i + row) % 3 === 0) continue;
+  r(2108, 19, 162, 121, '#e8c889');
+  r(2111, 22, 156, 115, '#39425b');
+  // Two ranks of parking, with a central pedestrian spine.
+  for (const row of [39, 114]) {
+    for (const u of [2116, 2144, 2205, 2233]) {
+      r(u, row - 10, 1, 21, cream);
+      r(u, row + 10, 27, 1, cream);
+      if (u === 2144 && row === 114) continue;
       c.save();
-      c.translate(u + 14, row);
-      sideCar(c, (i + row) % 5, row === 44, 0, false);
+      c.translate(u + 13, row);
+      sideCar(c, (u + row) % 5, row === 39, 0, false);
       c.restore();
     }
   }
-  for (const lane of [65, 98]) {
-    for (let i = 0; i < 14; i++) r(2036 + i * 16, lane, 7, 1, '#ffecbc');
+  for (const y of [56, 95]) {
+    for (const x of [2116, 2130, 2144, 2158, 2206, 2220, 2234, 2248]) r(x, y, 7, 1, '#ffecbc');
+    for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
   }
-  for (const u of [2042, 2160]) {
-    r(u, 75, 84, 14, '#dbc79b');
-    r(u + 2, 77, 80, 10, '#699847');
-    for (let a = 0; a < 4; a++) prop('tree', u + 10 + a * 21, 84, 0.5);
+  for (const u of [2116, 2204]) {
+    r(u, 70, 56, 14, '#e6b866');
+    r(u + 1, 71, 54, 12, '#277566');
+    // Glazed charging canopy, segmented solar glass and cable pedestals.
+    for (let j = 0; j < 4; j++) {
+      const x = u + 2 + j * 13;
+      r(x, 65, 12, 12, '#152849');
+      r(x + 1, 66, 10, 8, '#387096');
+      r(x + 1, 69, 10, 1, '#80cfda');
+      r(x + 5, 66, 1, 8, '#80cfda');
+      r(x + 4, 76, 4, 6, '#14243c');
+      r(x + 5, 77, 2, 2, '#81ffd7');
+    }
   }
   c.restore();
-  for (const u of [2076, 2216]) r(u - 8, 128, 16, 23, '#535363');
+  for (const x of [2144, 2232]) r(x - 8, 128, 16, 23, '#535363');
+  for (const y of [25, 65, 104]) {
+    const end = y === 25 ? 49 : y === 65 ? 87 : 149;
+    for (let v = y; v < end; v += 4) r(2180, v, 16, 3.8, '#e2d4b8');
+  }
+  // Protected walk between the terminal and arrivals parking.
   promenadeGround(c);
   for (const x of [1780, 1856, 1948, 2020, 2120, 2212]) {
     prop('lamp', x, 639, 0.55);
