@@ -165,6 +165,7 @@ export class Sim {
   /** Visita a um prédio do mundo (SimMode.visit). */
   readonly visit: boolean;
   readonly site?: SimMode['site'];
+  stageOccupied = false;
   private readonly venue: boolean;
   private readonly enteringVenue?: SimMode['enteringVenue'];
   /** Visita: o meu personagem (fora de `chars`: nem snapshot, nem vida social, nem lugar reservado). */
@@ -875,7 +876,8 @@ export class Sim {
     }
     if (this.visitor) this.runVisitor(this.visitor, dt, now);
     for (const room of this.rooms.values()) {
-      room.visitRoom(room.phase === 'ready' && this.someoneIn(room.layout.rect), now);
+      const cast = this.stageOccupied && room.id === 'venue/' + this.site?.place + '/scene';
+      room.visitRoom(room.phase === 'ready' && (cast || this.someoneIn(room.layout.rect)), now);
     }
     for (const [id, ch] of this.chars) {
       if (ch.gone) {

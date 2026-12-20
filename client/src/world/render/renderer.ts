@@ -547,7 +547,7 @@ export class Renderer {
           };
           ctx.drawImage(stage,bounds.x,bounds.y,bounds.w,bounds.h);
           ctx.translate(p.x,p.y);
-          stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime);
+          stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime,this.sim.stageOccupied || this.roomHasOccupants(vis));
           ctx.restore();
           this.motion=true;
         }else if(p.w>112 && p.h>116 && this.roomHasOccupants(vis)){

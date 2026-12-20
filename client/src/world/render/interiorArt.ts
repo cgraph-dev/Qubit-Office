@@ -275,24 +275,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   if(a.door){
     const x=(a.door.x-a.rect.x+a.door.w/2)*TILE,v=south?29:h-12;
     const jamb=a.door.w*TILE/2;
-    if(!south){
-      // Front elevation in section. Keep the centre clear for actors.
-      for (const [left,span] of [[8,x-jamb-8],[x+jamb,w-8-x-jamb]]) {
-        box(c,left,h-16,span,16,ink);
-        box(c,left,h-14,span,12,base);
-        box(c,left,h-14,span,1,brass);
-        for(let u=left+4;u<left+span-10;u+=16) {
-          box(c,u,h-11,11,7,trim);
-          box(c,u+1,h-10,9,5,base);
-        }
-        box(c,left,h-3,span,1,trim);
-      }
-      for(const u of [x-jamb-6,x+jamb]){
-        box(c,u,h-21,6,21,ink);box(c,u+1,h-19,4,17,trim);
-        box(c,u+1,h-19,4,2,brass);box(c,u+1,h-5,4,2,brass);
-      }
-      box(c,x-jamb,h-2,2*jamb,2,brass);
-    }
+    if(!south) frontWall(c,w,h,x,jamb,base,trim,brass);
     for(const dx of [-jamb-3,jamb+3]){
       box(c,x+dx-3,v-3,6,6,ink);box(c,x+dx-2,v-2,4,4,occupied?'#73ffcb':brass);
       glow(c,x+dx,v,occupied?20:9,occupied?'#4efbce':brass,.38);
@@ -357,8 +340,9 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
 
 // A threshold in front of the scenic backdrop leaves the actors and the
 // center of the doorway clear. Reduced motion supplies a fixed clock.
-export function stageFrame(c:C,w:number,h:number,style:Finish,t:number){
+export function stageFrame(c:C,w:number,h:number,style:Finish,t:number,occupied:boolean){
   const [base,trim,gold,light]=finishes[style];
+  frontWall(c,w,h,w/2,TILE,base,trim,gold);
   for(const x of [0,w-9]){
     box(c,x,0,9,h-16,ink);box(c,x+1,1,7,h-18,base);
     box(c,x+2,1,2,h-18,trim);box(c,x+6,1,1,h-18,gold);
@@ -366,15 +350,34 @@ export function stageFrame(c:C,w:number,h:number,style:Finish,t:number){
       box(c,x,y,9,6,ink);box(c,x+1,y+1,7,3,gold);
     }
     const u=x+4;
-    box(c,x+2,14,5,14,light);
-    glow(c,u,21,30,light,.4+Math.sin(t*1.5)*.08);
+    box(c,x+2,14,5,14,occupied?light:trim);
+    if(occupied) glow(c,u,21,30,light,.4+Math.sin(t*1.5)*.08);
   }
   for(const x of [13,w-53]){
     box(c,x,h-21,40,4,base);box(c,x,h-21,40,1,gold);
     for(let i=0;i<5;i++){
       const u=x+3+i*8;
-      box(c,u,h-20,3,2,light);
-      glow(c,u,h-19,9,light,.25+.18*Math.cos(t*2-i));
+      box(c,u,h-20,3,2,occupied?light:trim);
+      if(occupied) glow(c,u,h-19,9,light,.25+.18*Math.cos(t*2-i));
     }
   }
+}
+
+function frontWall(c:C,w:number,h:number,x:number,jamb:number,base:string,trim:string,brass:string) {
+  // Front elevation in section. Keep the centre clear for actors.
+  for (const [left,span] of [[8,x-jamb-8],[x+jamb,w-8-x-jamb]]) {
+    box(c,left,h-16,span,16,ink);
+    box(c,left,h-14,span,12,base);
+    box(c,left,h-14,span,1,brass);
+    for(let u=left+4;u<left+span-10;u+=16) {
+      box(c,u,h-11,11,7,trim);
+      box(c,u+1,h-10,9,5,base);
+    }
+    box(c,left,h-3,span,1,trim);
+  }
+  for(const u of [x-jamb-6,x+jamb]){
+    box(c,u,h-21,6,21,ink);box(c,u+1,h-19,4,17,trim);
+    box(c,u+1,h-19,4,2,brass);box(c,u+1,h-5,4,2,brass);
+  }
+  box(c,x-jamb,h-2,2*jamb,2,brass);
 }

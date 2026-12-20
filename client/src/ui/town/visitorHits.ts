@@ -1,4 +1,4 @@
-import { castScale } from '../../world/render/stageSpace';
+import { castScale, occupiedStages } from '../../world/render/stageSpace';
 import type { AgentInfo } from '../../../../shared/types';
 import { session } from './desks';
 
@@ -46,8 +46,8 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
       if(t)inspect(t.token);
       return !!t;
     },
-    frame() { targets.length = 0; },
-    reset() { targets.length = 0; down = undefined; canvas.style.cursor = ''; },
-    mark(agent: AgentInfo, x: number, y: number) { targets.push({ token: session(agent), x, y }); },
+    frame() { targets.length = 0; occupiedStages.delete(canvas); },
+    reset() { targets.length = 0; occupiedStages.delete(canvas); down = undefined; canvas.style.cursor = ''; },
+    mark(agent: AgentInfo, x: number, y: number) { occupiedStages.add(canvas); targets.push({ token: session(agent), x, y }); },
   };
 }

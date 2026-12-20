@@ -21,6 +21,8 @@ try {
     await locator.screenshot({ path: `${out}/${name}.png` });
   };
 
+  await page.keyboard.press('o');
+  await page.waitForTimeout(500);
   await shot('office');
   const agent = page.locator('.ui-agent').first();
   if (!(await agent.count())) throw new Error('agent panel fixture missing');
