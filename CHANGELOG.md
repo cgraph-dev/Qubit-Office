@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Paisagem — Novas copas e coníferas, prados com flores, dunas e areia molhada. A serra usa as cores dos salões de cristal.
 - Cidade — Passeios mais largos entre os edifícios, com lajes e mosaicos por bairro. As vias recebem novos meios-fios e cruzamentos sem discos escuros.
 
 - Abertura — O trem agora percorre o viaduto abaixo do título, com céu contínuo e movimento reduzido.

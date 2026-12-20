@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../../../shared/hash';
 import { datePalm } from './regional';
-import { foliage } from '../../art/town/horticulture';
+import { finishes } from '../../world/layout/roomStyle';
 
 type C = CanvasRenderingContext2D;
 type Sprite = { canvas: HTMLCanvasElement; ax: number; ay: number };
@@ -65,98 +65,88 @@ export function snowfield(c: C, north: boolean) {
 }
 
 const trees = new Map<string, HTMLCanvasElement>();
-const volumetricTrees = new Map<string, HTMLCanvasElement>();
-
-// Preserve the existing sprite footprint while adding a high-resolution
-// volumetric treatment. The original bitmap remains the silhouette and these
-// passes add contact shadow, rounded light, rim light and depth bands.
-function volumetricTree(base: HTMLCanvasElement, s: Sprite, pine: boolean, variant: number) {
-  const key = [base, s.ax, s.ay, pine, variant].join(':');
-  const cached = volumetricTrees.get(key);
-  if (cached) return cached;
-  const canvas = document.createElement('canvas');
-  canvas.width = base.width; canvas.height = base.height;
-  const c = canvas.getContext('2d')!;
-  c.imageSmoothingEnabled = true;
-  c.drawImage(base, 0, 0);
-  c.save();
-  c.globalCompositeOperation = 'multiply';
-  c.fillStyle = '#09152555';
-  c.beginPath(); c.ellipse(s.ax + 2, s.ay - 1, Math.max(6, s.ax * .68), Math.max(1.7, s.ay * .075), 0, 0, Math.PI * 2); c.fill();
-  c.restore();
-  const top = Math.max(2, s.ay * .12), center = s.ax;
-  c.save();
-  c.globalCompositeOperation = 'screen';
-  if (pine) {
-    for (let layer = 0; layer < 4; layer++) {
-      const y = top + layer * (s.ay * .15);
-      const w = Math.max(4, s.ax * (.22 + layer * .13));
-      const g = c.createLinearGradient(center - w, y, center + w, y + s.ay * .28);
-      g.addColorStop(0, '#d7ffd02d'); g.addColorStop(.46, '#b7f5a00d'); g.addColorStop(1, '#071f2d3d');
-      c.fillStyle = g;
-      c.beginPath(); c.moveTo(center, y - 3); c.lineTo(center - w, y + s.ay * .27); c.lineTo(center + w, y + s.ay * .27); c.closePath(); c.fill();
-    }
-  } else {
-    const g = c.createRadialGradient(center - s.ax * .3, top + s.ay * .2, 0, center, top + s.ay * .3, s.ax * .9);
-    g.addColorStop(0, variant % 2 ? '#fff5bd62' : '#f9ffd05b');
-    g.addColorStop(.42, '#c7ff9a20'); g.addColorStop(1, '#12282d00');
-    c.fillStyle = g; c.beginPath(); c.ellipse(center, top + s.ay * .24, s.ax * .82, s.ay * .38, 0, 0, Math.PI * 2); c.fill();
-  }
-  c.restore();
-  c.save(); c.globalCompositeOperation = 'screen'; c.strokeStyle = '#f9ffd03d'; c.lineWidth = .7;
-  c.beginPath(); c.moveTo(center - s.ax * .45, top + 2); c.quadraticCurveTo(center - s.ax * .18, top - 1, center + s.ax * .18, top + 1); c.stroke(); c.restore();
-  volumetricTrees.set(key, canvas);
-  return canvas;
-}
-function deciduous(s: Sprite, birch: boolean, variant: number) {
+// Draw the canopy at three samples per sprite pixel. Its world footprint
+// and foot anchor stay fixed for culling, wind and door clearance.
+export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
+  const n = Math.abs(Math.sin(x * 13.42 + y * 38.1) * 4331) % 1;
+  const depth = snowDepth(x, y);
+  if (aridity(x, y) > .12 + n * .7) return datePalm(s, n > .5 ? 1 : -1);
+  const frost = depth > 4 + 16 * n;
+  const variant = Math.floor(n * 7);
+  const kind = pine ? (frost ? 'snow' : 'fir') :
+    x < 480 && y < 285 && n < .28 ? 'maple' : n < .31 && !frost ? 'cherry' : 'grove';
   const { width, height } = s.canvas;
-  const key = [width, height, s.ax, s.ay, birch, variant].join('/');
+  const key = [kind, variant, width, height, s.ax, s.ay].join('/');
   const cached = trees.get(key);
   if (cached) return cached;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * 3;
+  canvas.height = height * 3;
   const c = canvas.getContext('2d')!;
+  c.scale(3, 3);
   c.translate(s.ax, s.ay);
   c.scale(Math.min(s.ax, width - s.ax) / 16, s.ay / 42);
-  c.fillStyle = '#1c203846';
-  c.beginPath();
-  c.ellipse(0, -1, 10, 2.2, 0, 0, Math.PI * 2);
-  c.fill();
-  const palette = birch
-    ? ['#214855', '#35635d', '#548365', '#9cba65', '#e1dc8a']
-    : ['#562c47', '#932f41', '#c7472f', '#ed7e2a', '#ffbc51'];
   const rand = mulberry32(42 + variant);
-  for (let i = 0; i < 30; i++) {
-    const x = Math.round(Math.sin(i / 7) * (variant - 1));
-    c.fillStyle = '#422f3c';
-    c.fillRect(x - 2, -i - 1, 5, 1);
-    c.fillStyle = birch ? '#bbbfd0' : '#815040';
-    c.fillRect(x - 1, -i - 1, 3, 1);
-    c.fillStyle = birch ? '#fff7df' : '#c4824e';
-    c.fillRect(x - 1, -i - 1, 1, 1);
-    if (i % 4 === 1) {
-      c.fillStyle = '#473441';
-      c.fillRect(x - (i % 8 === 1 ? 2 : 0), -i - 1, 2, 1);
-    }
-    if (i >= 7 && i < 17) {
-      c.fillStyle = birch ? '#eee5c6' : '#694041';
-      c.fillRect(Math.floor((i - 7) * 0.75) - 1, -i - 1, 2, 1);
-      c.fillRect(-Math.floor((i - 7) * 0.75), -i - 4, 2, 1);
+  function oval(u: number, v: number, w: number, h: number, color: string) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(u, v, w, h, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  oval(2, -1, 12, 1.8, '#17233d49');
+  oval(0, -1, 6, 1.3, '#13224068');
+  for (const d of [-1, 0, 1]) {
+    c.beginPath();
+    c.moveTo(d * 3, -1);
+    c.lineTo(0, -5);
+    c.lineTo(0, -12);
+    c.lineTo(d * 9, -23);
+    for (const [w, color] of [[4, '#362338'], [2.4, '#85503c'], [.7, '#ecad6b']] as const) {
+      c.lineWidth = w;
+      c.strokeStyle = color;
+      c.stroke();
     }
   }
-  for (let row = 0; row < 5; row++) {
-    const span = (birch ? 6 : 9) * (1 - row / 5);
-    for (let j = -2; j <= 2; j++) {
-      const x = Math.round((j / 2) * span + rand() * 2 - 1);
-      const y = Math.round(-17 - row * 4.5 + Math.abs(j) + rand() * 2);
-      const r = (birch ? 4 : 5) + Math.floor(rand() * 2);
-      for (let k = -r; k <= r; k++) {
-        const half = Math.floor(Math.sqrt(r * r - k * k) + rand());
-        c.fillStyle = palette[k > r - 2 ? 0 : k > 1 ? 1 : k > -2 ? 2 : 3];
-        c.fillRect(x - half, y + k, half * 2 + 1, 1);
-        c.fillStyle = palette[k < -1 ? 4 : 2];
-        c.fillRect(x - half, y + k, 1 + Math.floor(rand() * 2), 1);
+  if (pine) {
+    const tiers = 3 + variant % 2;
+    for (let row = 0; row < tiers; row++) {
+      const t = row / (tiers - 1), base = -5 - t * 21;
+      for (const d of [-1, 1]) {
+        const w = 13 - t * 7 + rand() * 1.8;
+        const tip = base - 15 - rand();
+        const edge = Array.from({ length: 10 }, (_, j) =>
+          base - j * .36 + (j % 2 ? -rand() * 3 : rand()));
+        for (let layer = 0; layer < 3; layer++) {
+          const lift = layer === 0 ? 0 : layer === 1 ? 1 : 2 + rand();
+          c.fillStyle = layer === 0 ? '#183148' : layer === 1 ? (d < 0 ? '#27816a' : '#1f4c51') :
+            frost ? (d < 0 ? '#fffaf0' : '#a1c8ea') : (d < 0 ? '#6bb77d' : '#379272');
+          c.beginPath();
+          c.moveTo(0, tip);
+          c.quadraticCurveTo(d * w * .5, base - 5 - lift, d * w, base - 3 - lift);
+          for (let j = 9; j >= 0; j--) c.lineTo(d * w * j / 10, edge[j] - lift);
+          c.closePath();
+          c.fill();
+        }
+      }
+    }
+  } else {
+    const colors = kind === 'maple' ? ['#652e40', '#bf4436', '#f68435', '#ffda72'] :
+      kind === 'cherry' ? ['#762e58', '#d65778', '#ff9fa9', '#ffedf0'] :
+      [finishes.grove[0], '#28765a', '#69a952', finishes.grove[3]];
+    for (let row = 0; row < 5; row++) {
+      const count = [3, 4, 4, 3, 2][row];
+      for (let j = 0; j < count; j++) {
+        const u = (j - (count - 1) / 2) * 6 + rand() - .5;
+        const v = -15 - row * 4.65 + Math.abs(u) * .22 + rand();
+        const r = 4.7 + rand();
+        oval(u, v, r, r, colors[0]);
+        oval(u, v - .65, r - .3, r - .4, colors[1]);
+        oval(u - 1, v - 2, r - 1.3, r - 1.6, colors[2]);
+        for (let k = 0; k < 18; k++) {
+          const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * (r - .7);
+          const a = Math.cos(angle) * radius, b = Math.sin(angle) * radius;
+          oval(u + a, v + b, .48 + rand(), .65, colors[b + a * .38 < -2 ? 3 : b < 1 ? 2 : 1]);
+        }
       }
     }
   }
@@ -164,47 +154,38 @@ function deciduous(s: Sprite, birch: boolean, variant: number) {
   return canvas;
 }
 
-// Keep each original tree's foot, wind animation, bounds and clearance checks.
-export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
-  const n = Math.abs(Math.sin(x * 13.42 + y * 38.1) * 4331) % 1;
-  const depth = snowDepth(x, y);
-  let base: HTMLCanvasElement;
-  if (depth > 4 + 16 * n && pine) base = foliage(s.canvas, 'snow');
-  else if (depth > -110 * n && depth < 22) base = deciduous(s, true, Math.floor(3 * n));
-  else if (aridity(x, y) > 0.12 + n * 0.7) base = datePalm(s, n > 0.5 ? 1 : -1);
-  else if (x < 480 && y < 285 && n < 0.28) base = deciduous(s, false, Math.floor(10 * n));
-  else if (pine) base = s.canvas;
-  else base = foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : n < 0.31 ? 'blossom' : 'leaf');
-  return volumetricTree(base, s, pine, Math.floor(n * 7));
-}
-
 // Dry grass first, then windblown sand. The caller clips to its own land
 // outline, so neither the dunes nor the shadows end at the tile boundary.
 export function dryCoast(c: C) {
   c.save();
-  for (let y = 132; y < 760; y += 8) {
-    for (let x = 1384; x < 2496; x += 8) {
-      const t = aridity(x, y);
-      if (!t) continue;
-      c.globalAlpha = t;
-      c.fillStyle = '#d7bd73';
-      c.fillRect(x, y, 8, 8);
-      c.globalAlpha = t * t * 0.86;
-      c.fillStyle = '#edb777';
-      c.fillRect(x, y, 8, 8);
-    }
-  }
+  const sand = c.createRadialGradient(2090, 698, 120, 2090, 698, 585);
+  sand.addColorStop(0, '#f5bc83');
+  sand.addColorStop(.4, '#fad293ed');
+  sand.addColorStop(.74, '#dcbe7788');
+  sand.addColorStop(1, '#dfba7100');
+  c.fillStyle = sand;
+  c.fillRect(1400, 110, 1250, 670);
   const rng = mulberry32(721);
   for (let i = 0; i < 7200; i++) {
     const x = 1410 + rng() * 1070, y = 160 + rng() * 560;
     const t = aridity(x, y);
     if (t < 0.05) continue;
     c.globalAlpha = t * 0.68;
-    const length = i % 23 === 0 ? 12 : 2 + i % 4;
-    c.fillStyle = '#ab6c44';
-    c.fillRect(x, y, length, 0.65);
-    c.fillStyle = '#ffe4a0';
-    c.fillRect(x - 1, y + 0.7, length + 1, 0.7);
+    if (i % 29 === 0) {
+      const w = 12 + rng() * 23;
+      c.beginPath();
+      c.moveTo(x - w, y);
+      c.quadraticCurveTo(x, y - 9, x + w, y - 2);
+      c.quadraticCurveTo(x, y - 4, x - w, y);
+      c.fillStyle = '#bc724540';
+      c.fill();
+      c.strokeStyle = '#fff1be7a';
+      c.lineWidth = .45;
+      c.stroke();
+    } else {
+      c.fillStyle = i % 2 ? '#9d624976' : '#fff1ba';
+      c.fillRect(x, y, .5 + rng(), .55);
+    }
     if (i % 7 === 0 && t < 0.93) {
       c.globalAlpha = 0.84;
       for (let j = -2; j <= 2; j++) {

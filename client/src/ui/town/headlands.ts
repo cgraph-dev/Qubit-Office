@@ -1,3 +1,4 @@
+import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
 import { forestLayer } from './forestLayer';
 import { ridgePaving, roadGrain } from './streetMaterials';
@@ -55,6 +56,7 @@ export function* headlands() {
   c.fill(land);
   yield;
   turf(c, -margin.side, -margin.north, tile.width, tile.height);
+  meadowMaterial(c, land);
   yield;
   snowfield(c, true);
   yield;
@@ -235,7 +237,8 @@ export function* headlands() {
       const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
       if (a > 886 && a < 974 && b > -9 && b < 77) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
-      forest.push({ x: a, y: b, k, ax: s.ax, ay: s.ay, canvas });
+      const density = canvas.width / s.canvas.width;
+      forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }
   }
   c.globalAlpha = 1;

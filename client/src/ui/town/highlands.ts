@@ -1,3 +1,4 @@
+import { finishes } from '../../world/layout/roomStyle';
 type Context = CanvasRenderingContext2D;
 
 // Carved snow faces on the northern ridge. Keep the trail at y=128 open.
@@ -30,13 +31,13 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
     }
     // Each summit has its own skyline. The intermediate notches feed
     // continuous ribs of rock down to the snow apron, with colder east faces.
-    let seed = 113 * x + 17 * y;
+    let seed = Math.abs(113 * x + 17 * y) + 1;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     random(); // Scramble neighbouring coordinates before choosing the silhouette.
     const summit = Math.round(random() * 34 - 17);
     const height = 72 + Math.round(random() * 21);
-    const cold = ['#738fb1', '#57769b', '#405b82', '#354c70', '#293d61'];
-    const warm = ['#becdd8', '#abbace', '#8ba5c1', '#718bae', '#52688f'];
+    const cold = ['#849bd2', '#6169a6', '#484b88', '#393567', finishes.crystal[0]];
+    const warm = ['#ffeacd', '#dbcbe3', '#b5b4df', '#8a8fc7', '#585788'];
     face('#48639544', -39, -6, 9, -33, 75, 2, 45, 8, -20, 6);
     for (const d of [-1, 1]) {
       const rock = d === 1 ? cold : warm;
@@ -135,6 +136,14 @@ export function highlands(c: Context, peaks?: readonly [number, number, number][
       face('#aac8dd', u, v, u + size, v - size, u + size, v);
       c.fillStyle = '#759dc880';
       c.fillRect(u + 2, v + 1, size * 2, 1);
+    }
+    // Faceted amethyst occurs on the shaded side of the snow apron.
+    if (random() < .6) {
+      for (const [u, h, lean] of [[27, 11, 3], [20, 7, -2], [24, 15, 0]]) {
+        face('#413864', u - 3, -1, u - 2 + lean, 3 - h, u + lean, -h, u + 3, -4, u + 2, 0);
+        face(finishes.crystal[3], u - 2, -2, u + lean, 1 - h, u, -4, u + 2, -1);
+        face('#fff3ef', u + lean, -h, u + lean - 2, 3 - h, u + lean, 5 - h);
+      }
     }
     c.restore();
   }

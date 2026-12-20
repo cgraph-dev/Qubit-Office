@@ -146,7 +146,7 @@ export function* coast(
           ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
           ctx.imageSmoothingEnabled = true;
           if(kind==='flowers') bed(ctx,-15,0,30,Math.floor(x+y)%4);
-          else ctx.drawImage(crown, -s.ax, -s.ay);
+          else ctx.drawImage(crown, -s.ax, -s.ay, s.canvas.width, s.canvas.height);
           ctx.restore();
         },
       });
@@ -274,6 +274,7 @@ export function* coast(
   line(island, 8, '#eab571');
   c.fillStyle = '#81b15d';
   c.fill(island);
+  meadowMaterial(c, island);
   line(island, 2, '#c7ce79');
   for (let j = 0; j < 3100; j++) {
     const x = 1810 + ((j * 47) % 414),

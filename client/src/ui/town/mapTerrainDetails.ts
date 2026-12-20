@@ -1,52 +1,63 @@
-import { cityWidth } from './geography';
+import { mulberry32 } from '../../../../shared/hash';
+import { finishes } from '../../world/layout/roomStyle';
 import { terrainMaterialTile } from './terrainWebGL';
 
-/** A cached, world-space material pass for the map land mask.
- * It is deliberately painted below roads and lots, so it cannot change paths
- * or hit testing. The fixed seed keeps captures and camera movement stable.
- */
-export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D): void {
+// Bake the fine leaf clusters at the same density as the mainland cache.
+// World-space patterns join across the headlands and the central map.
+let meadow: CanvasPattern | undefined;
+function meadowPattern(c: CanvasRenderingContext2D) {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 1152;
+  const g = tile.getContext('2d')!;
+  g.scale(3, 3);
+  const rand = mulberry32(42817);
+  const [ink, jade, gold, lime] = finishes.grove;
+  for (let i = 0; i < 1750; i++) {
+    const x = 4 + rand() * 376, y = 4 + rand() * 376;
+    const h = .5 + rand() * 1.8;
+    g.fillStyle = ink + '40';
+    g.beginPath();
+    g.ellipse(x, y, h, h * .29, 0, 0, Math.PI * 2);
+    g.fill();
+    for (const d of [-1, 1, 0]) {
+      const u = x + d * h * .85, v = y - h * (d ? .68 : 1.25);
+      g.fillStyle = d === 1 ? jade : d ? '#497b47' : '#659a4a';
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(u - .7, v, u, v);
+      g.quadraticCurveTo(u + .7, v, x, y);
+      g.fill();
+      g.fillStyle = i % 4 ? lime : '#f3e7a1';
+      g.fillRect(u - .25, v, .52, .45);
+    }
+    if (i % 22 === 0) {
+      g.fillStyle = i % 3 ? '#fffae5' : '#ffb8cb';
+      g.fillRect(x - 1.3, y - 2.4, 2.6, .9);
+      g.fillRect(x - .5, y - 3.2, 1, 2.6);
+      g.fillStyle = gold;
+      g.fillRect(x - .5, y - 2.4, 1, .9);
+    }
+  }
+  const pattern = c.createPattern(tile, 'repeat')!;
+  pattern.setTransform(new DOMMatrix().scale(1 / 3));
+  return pattern;
+}
+
+export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D) {
   c.save();
-  c.clip(shore);
+  c.fillStyle = '#6aa56d9c';
+  c.fill(shore);
   const gpu = terrainMaterialTile();
   if (gpu) {
-    // The enhanced atlas is the primary meadow material. Keep it strong
-    // enough to be visibly different from the legacy turf at map zoom.
-    c.globalAlpha = .9;
-    c.fillStyle = c.createPattern(gpu, 'repeat')!;
+    const texture = c.createPattern(gpu, 'repeat')!;
+    texture.setTransform(new DOMMatrix().scale(192 / gpu.width));
+    c.globalAlpha = .11;
+    c.fillStyle = texture;
     c.fill(shore);
     c.globalAlpha = 1;
   }
-  // The material pass is deliberately authored at world resolution. The
-  // previous sparse blade pass disappeared under the camera's downsample and
-  // left the island reading as a flat green fill.
-  let seed = 42817;
-  const next = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  c.lineCap = 'round';
-  for (let i = 0; i < 5200; i++) {
-    const x = next() * cityWidth;
-    const y = 16 + next() * 735;
-    const h = 2.5 + next() * 10;
-    const lean = (next() - .5) * 3.2;
-    c.strokeStyle = '#173b2a52'; c.lineWidth = 2.2;
-    c.beginPath(); c.moveTo(x - 1.5, y + 1.5); c.quadraticCurveTo(x + lean * .2, y - h * .25, x + lean, y - h + 1); c.stroke();
-    c.strokeStyle = i % 13 === 0 ? '#e9d889d0' : i % 4 ? '#2b6848c0' : '#8dbd61c8';
-    c.lineWidth = i % 7 === 0 ? 1.25 : .78;
-    c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x + lean * .35, y - h * .58, x + lean,y-h); c.stroke();
-    if (i % 3 === 0) {
-      c.strokeStyle = '#c9e78b84'; c.lineWidth = .55;
-      c.beginPath(); c.moveTo(x + 1.2,y); c.quadraticCurveTo(x + lean * .5 + 2,y - h * .5,x + lean + 2,y - h * .78); c.stroke();
-    }
-    if (i % 31 === 0) {
-      c.fillStyle = i % 2 ? '#ff9fb8e0' : '#ffe37de0';
-      c.beginPath(); c.arc(x + lean, y - h - 1, 1.35, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#fff6c8c0'; c.fillRect(x + lean - .4, y - h - 1.4, .8, .8);
-    }
-  }
-  for (let i = 0; i < 260; i++) {
-    const x = next() * cityWidth, y = 20 + next() * 730;
-    c.fillStyle = i % 3 ? '#274d3d32' : '#f5dc8e38';
-    c.beginPath(); c.ellipse(x,y,10+next()*18,3+next()*6, next()*Math.PI,0,Math.PI*2); c.fill();
-  }
+  meadow ??= meadowPattern(c);
+  c.fillStyle = meadow;
+  c.fill(shore);
   c.restore();
 }

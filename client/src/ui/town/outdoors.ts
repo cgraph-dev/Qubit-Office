@@ -1,3 +1,4 @@
+import { mulberry32 } from '../../../../shared/hash';
 import { settledPaint } from './settledPaint';
 
 import { hen } from './ridgeWildlife';
@@ -294,21 +295,35 @@ let dunes: HTMLCanvasElement | undefined;
 function beachSand() {
   if (dunes) return dunes;
   dunes = document.createElement('canvas');
-  dunes.width = 384;
-  dunes.height = 168;
+  dunes.width = 384 * 3;
+  dunes.height = 168 * 3;
   const g = dunes.getContext('2d')!;
+  g.scale(3, 3);
   const { box, oval, stroke } = tools(g);
   const sand = g.createLinearGradient(0, 0, 0, 168);
-  sand.addColorStop(0, '#deb977');
-  sand.addColorStop(0.58, '#ffdb93');
-  sand.addColorStop(1, '#eebe70');
+  sand.addColorStop(0, '#d99465');
+  sand.addColorStop(.24, '#f4c78c');
+  sand.addColorStop(.74, '#ffe2ad');
+  sand.addColorStop(1, '#d48b67');
   g.fillStyle = sand;
   g.fillRect(0, 0, 384, 168);
-  for (let i = 0; i < 470; i++) {
-    const x = (i * 53) % 382,
-      y = (i * 31) % 167;
-    box(x, y, 2, 1, i % 3 ? '#ffe9ac' : '#c89158');
-    if (i % 11 === 0) box(x - 1, y + 1, 5, 1, '#dc9f5a');
+  const grain = mulberry32(131);
+  for (let i = 0; i < 4600; i++) {
+    const x = grain() * 384, y = grain() * 168;
+    box(x, y, .3 + grain() * .66, .38, i % 3 ? '#fff6ccaa' : '#91514060');
+  }
+  for (let i = 0; i < 4; i++) {
+    g.beginPath();
+    for (let x = 0; x <= 384; x++) {
+      g.lineTo(x, 145 + 6 * i + 3 * Math.sin(x / 17 + .25 * i) + 2 * Math.cos(x / 6));
+    }
+    g.lineTo(384, 168);
+    g.lineTo(0, 168);
+    g.fillStyle = i === 3 ? '#fff2d584' : '#b6644c26';
+    g.fill();
+    g.strokeStyle = '#fff6dbbb';
+    g.lineWidth = .65;
+    g.stroke();
   }
   for (const [x, y] of [
     [22, 125],
@@ -542,7 +557,7 @@ export function outdoorsScene(
       r(0, 0, 384, 167, '#edbb73');
       waves(167);
     }
-    c.drawImage(beachSand(), 0, 0);
+    c.drawImage(beachSand(), 0, 0, 384, 168);
     surf(c, t);
     for (const x of [44, 178]) r(x, 31, 2, 113, '#ea7951');
     for (const y of [31, 143]) r(44, y, 136, 2, '#ea7951');
