@@ -276,10 +276,19 @@ export function drawSeasonalLights(ctx: CanvasRenderingContext2D, theme: Seasona
       const start = Math.round(wall.x + 3);
       for (let x = start + 6; x + 1 < wall.x + wall.w - 3; x += 12) {
         if (wall.doorways?.some(d => x >= d.x - 2 && x < d.x + d.w + 1)) continue;
-        if (layout.wallItems.some(it => it.on === 'face' && Math.abs(it.cx - x) <= 17 && Math.abs(it.baseY - wall.y - 32) < 8)) continue;
+        if (layout.wallItems.some(it => it.on === 'face' && Math.abs(it.cx - x) <= (it.kind==='window'?45:it.kind==='whiteboard'||it.kind==='sign'?26:17) && Math.abs(it.baseY - wall.y - 32) < 8)) continue;
         const y = Math.round(wall.y + 8) + Math.round(Math.sin(((x - start) % 48) / 48 * Math.PI) * 3);
-        ctx.globalAlpha = light * (0.44 + 0.22 * Math.sin(now / 710 + x * .06));
+        const shimmer=.5+.5*Math.sin(now/620+x*.07);
+        ctx.globalAlpha = light * (.50+.45*shimmer);
         ctx.drawImage(glowSprite(theme), x - 16, y - 16);
+        ctx.fillStyle=['#ffd250','#7fffdf','#ff5475','#c1efff'][Math.floor((x-start)/12)%4];
+        ctx.fillRect(x-1,y-1,3,4);
+        ctx.fillStyle='#fffee0';
+        ctx.fillRect(x,y,1,1);
+        if(shimmer>.85){
+          ctx.fillRect(x-3,y,7,1);
+          ctx.fillRect(x,y-3,1,7);
+        }
         if ((x-start-6)%48===12 && x+6<wall.x+wall.w &&
             !wall.doorways?.some(d=>x>=d.x-6 && x<d.x+d.w+6)) {
           ctx.globalAlpha=light;

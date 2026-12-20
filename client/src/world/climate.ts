@@ -21,12 +21,34 @@ export function currentWeather() {
 let mode = '';
 let sun: { rise: number; set: number } | undefined;
 
+// Regional clock fallback, never a geolocation request. A live forecast has
+// precedence. Unknown time zones keep the ordinary civil-hour cycle.
+let bucharest = false;
+let cached: { day:number; rise:number; set:number } | undefined;
+export function bucharestSun(date: Date) {
+  const day=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
+  if (cached?.day===day) return cached;
+  const n=(day-Date.UTC(date.getFullYear(),0,0))/86400000;
+  const rad=Math.PI/180;
+  const b=(n-81)*360/365*rad;
+  const equation=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b);
+  const dec=23.44*rad*Math.sin(b);
+  const lat=44.43*rad;
+  const halfDay=Math.acos((Math.sin(-.833*rad)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))/rad*240;
+  const noon=day/1000+(720-4*26.1-equation)*60;
+  return cached={day,rise:noon-halfDay,set:noon+halfDay};
+}
+function regionalSun(date:Date){
+  return bucharest ? bucharestSun(date) : undefined;
+}
+
 // Map local sunrise and sunset to the lighting palette's dawn and dusk.
 // Keep twilight close to an hour, even on short winter days.
 export function solarHour(date: Date, fallback: number): number {
-  if (!sun) return fallback;
+  const times = sun && Math.abs(date.getTime()/1000-sun.rise)<86400 ? sun : regionalSun(date);
+  if (!times) return fallback;
   const now = date.getTime() / 1000;
-  const { rise, set } = sun;
+  const { rise, set } = times;
   const noon = (rise + set) / 2;
   if (Math.abs(now - noon) > 86400) return fallback;
   const offset = ((now - noon + 129600) % 86400 - 43200) / 3600;
@@ -93,7 +115,7 @@ async function refresh() {
       new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   } catch {
-    if (request === controller) message = tr('Clima indisponível. Nova tentativa em 30 min.');
+    if (request === controller) { mode=''; message = tr('Clima indisponível. Nova tentativa em 30 min.'); }
   } finally {
     window.clearTimeout(timeout);
     if (request === controller) notify();
@@ -103,6 +125,7 @@ export function choose(value: string) {
   if (choice === value) return;
   stop();
   choice = value;
+  sun = undefined;
   mode = message = '';
   next = 0;
   try {
@@ -120,6 +143,7 @@ export function weatherForCycle(cycle: string) {
   else if (choice === 'live' || choice === undefined) choose('');
 }
 export function initClimate(cycle: string) {
+  bucharest=Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Bucharest';
   if (choice !== undefined) return;
   let stored: string | null = null;
   try { stored = localStorage.getItem(key); } catch {}

@@ -1,3 +1,6 @@
+import type {skyLight} from './skyLight';
+import type {SeasonalTheme} from '../api';
+import {drawSeasonalWindow} from './seasonal';
 import {embroider} from './venueCrests';
 import {currentWeather} from '../climate';
 import {finishes,roomStyle,type Finish} from '../layout/roomStyle';
@@ -80,17 +83,20 @@ export function parquet(c:C,a:AreaLayout,place?:string){
 
 // Small scenic friezes use the room's clock. Night illuminates an independent
 // layer of windows, and each district has a different horizon and moving subject.
-export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:number){
+export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,seed:number,skyline:ReturnType<typeof skyLight>,theme:SeasonalTheme){
   const [base,trim,brass,light]=finishes[style];
   const water=style==='coast', forest=style==='grove', cave=style==='crystal';
   c.save();c.translate(x,y);
   box(c,-3,-3,78,26,ink);box(c,-2,-2,76,24,trim);box(c,-1,-1,74,22,brass);
   c.beginPath();c.rect(0,0,72,20);c.clip();
   const sky=c.createLinearGradient(0,0,0,20);
-  sky.addColorStop(0,night>.55||cave?base:water?'#b76486':forest?'#498b9b':'#6960a4');
-  sky.addColorStop(1,night>.55||cave?trim:water?'#ffcd70':forest?'#f7eaa0':'#ffb691');
+  sky.addColorStop(0,cave?base:skyline.top);
+  sky.addColorStop(1,cave?trim:skyline.horizon);
   c.fillStyle=sky;c.fillRect(0,0,72,20);
-  const sun=12+seed%42;
+  const sun=Math.round(6+60*skyline.progress);
+  const high=Math.round(14-11*skyline.elevation);
+  c.save();
+  c.globalAlpha *= (1-skyline.cloud);
   if(night>.55){
     // Night windows use a readable pixel crescent instead of darkening the
     // daytime sun sprite. The phase is stable per room so revisiting a room
@@ -107,8 +113,10 @@ export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,s
       box(c,sx,sy,(i%3===0?2:1),1,i%4===0?'#fffbd9':light);
     }
   }else{
-    box(c,sun-3,5,6,8,brass);box(c,sun-4,6,8,6,brass);
+    glow(c,sun,high,14,skyline.direct,.68);
+    box(c,sun-3,high-3,6,7,'#fffada');box(c,sun-4,high-2,8,5,'#fffada');
   }
+  c.restore();
   // Animated glass reflections stay clipped to the pane. They add depth to
   // every district without introducing a second window sprite or changing
   // the placement of the original pixel frames.
@@ -224,6 +232,8 @@ export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,s
       box(c,u,v,snow?2:1,snow?2:4,snow?'#fffdfa':'#bbdcff9e');
     }
   } else if(weather==='fog'||weather==='clouds') box(c,0,0,72,20,weather==='fog'?'#dce4ef68':'#75849944');
+  if(theme==='halloween'||(theme==='christmas'&&!weather))
+    drawSeasonalWindow(c,theme,{x:0,y:0,w:72,h:20},t*1000,seed);
   for(const u of [0,24,48]){
     box(c,u,0,2,20,base);box(c,u+2,0,1,20,brass);
     for(let i=0;i<9;i++)box(c,u+6+i,8-i,5,1,'#fffef329');

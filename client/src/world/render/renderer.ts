@@ -1,5 +1,6 @@
+import {skyLight,sunlight} from './skyLight';
 import {houseStyle} from './districtArt';
-import { doorStyle, DoorMotion, approaching, paintDoor, facade, FACADE_EXTENSION } from './threshold';
+import { doorStyle, DoorMotion, approaching, paintDoor, facade, southExtension, FACADE_EXTENSION } from './threshold';
 
 import { scenicWindowWidth } from '../layout/geometry';
 import {architecture,vista} from './interiorArt';
@@ -154,6 +155,7 @@ export class Renderer {
    */
   motion = false;
   private detailTime = 0;
+  private skyLight = skyLight(12);
   private ents: Ent[] = [];
   private pool: Ent[] = [];
   private date = new Date();
@@ -489,6 +491,7 @@ export class Renderer {
       this.date.setHours(Math.floor(min / 60) % 24, min % 60);
     }
     const hour = this.lighting.update(now, daylightModeOf(opts), this.hourOverride, this.date);
+    this.skyLight = skyLight(hour);
     this.sim.street.hour = daylightModeOf(opts) === 'auto' && this.hourOverride === null
       ? localHour(this.date) : hour;
     if (this.sim.street.busyIn(vx0, vy0, vx1, vy1)) this.motion = true;
@@ -541,7 +544,7 @@ export class Renderer {
       this.drawWalls(vis, anim, now, hour);
       if(anim.mode==='none' && vis.layout.kind!=='corridor'){
         if(p.w>112 && p.h>116 && this.roomHasOccupants(vis)){
-          venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night,houseStyle(vis.layout,this.sim.site?.place),roomStyle(vis.layout,this.sim.site?.place));
+          venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night,houseStyle(vis.layout,this.sim.site?.place),roomStyle(vis.layout,this.sim.site?.place),this.skyLight,vis.wallItems);
         }
       }
     }
@@ -728,16 +731,19 @@ export class Renderer {
     this.night = this.lighting.night;
     this.drawLighting(now, vx0, vy0, vx1, vy1);
     const sky = currentWeather();
-    if (sky === 'rain' || sky === 'snow') {
+    if (this.skyLight.warmth>.01 || sky === 'rain' || sky === 'snow' || sky === 'fog' || sky === 'clouds') {
       // Clip in world space before drawing screen-sized precipitation.
       ctx.save();
       ctx.beginPath();
       ctx.rect(vx0, vy0, vx1 - vx0, vy1 - vy0);
-      for (const { px } of this.areas.values()) ctx.rect(px.x, px.y, px.w, px.h);
+      for (const { px, layout } of this.areas.values()) {
+        if(!layout.ground) ctx.rect(px.x, px.y, px.w, px.h + southExtension(layout));
+      }
       ctx.clip('evenodd');
-      weather(ctx, sky, this.detailTime, reducedMotion(), true);
+      sunlight(ctx,hour);
+      if(sky) weather(ctx, sky, this.detailTime, reducedMotion(), true);
       ctx.restore();
-      if (!reducedMotion()) this.motion = true;
+      if (sky && !reducedMotion()) this.motion = true;
     }
     if (this.theme !== 'none') {
       for (const vis of this.areas.values()) {
@@ -885,7 +891,7 @@ export class Renderer {
           const sill = w.on === 'south' ? FACADE_EXTENSION : 0;
           ctx.translate(w.cx - width / 2, w.baseY + rise + sill - height - 1);
           ctx.scale(width / 82, height / 27);
-          vista(ctx,5,3,roomStyle(vis.layout,this.sim.site?.place),this.detailTime,this.lighting.night,w.seed);
+          vista(ctx,5,3,roomStyle(vis.layout,this.sim.site?.place),this.detailTime,this.lighting.night,w.seed,this.skyLight,this.theme);
           ctx.restore();
           return;
         }

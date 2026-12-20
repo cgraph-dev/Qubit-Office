@@ -4,7 +4,7 @@ import { rhythms } from './rhythms';
 import { departure, intention, prepare, restDraw } from './errands';
 import { dispatchResidents, residentTrip } from './residentTrips';
 import { visitorScene } from './localVisits';
-import { seasonalSky } from './festivals';
+import { seasonalSky, winterLights } from './festivals';
 import {streetWindow,streets} from './streetWindow';
 import {resumedCity,saveCity} from '../cityResume';
 import { frameGate } from '../../world/pacing';
@@ -508,7 +508,7 @@ export function cityMap(
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
     // Paint the outer islands once per viewport. The zoomed town covers this layer.
-    const key = [w, h, map.clientHeight, ctx.prefs.daylight].join('/');
+    const key = [w, h, map.clientHeight, ctx.prefs.daylight, Math.floor(Date.now()/60000),currentWeather()].join('/');
     if (classic && key !== backdrop) {
       backdrop = key;
       const fit = Math.min(w / width, h / height);
@@ -2832,9 +2832,10 @@ export function cityMap(
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
-    seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx);
+    if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
+    seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
-    weather(c, streetTheme==='christmas' && skyMode==='clear' ? 'snow' : skyMode, clock, quiet.checked, lowFx);
+    weather(c, skyMode, clock, quiet.checked, lowFx);
     for (const [id,feet] of activeFeet) if (idle.has(id) || id.startsWith('resident/')) visible.set(id, feet);
     if (gesture) {
       const target = gesture.id ? visible.get(gesture.id) : gesture.point;

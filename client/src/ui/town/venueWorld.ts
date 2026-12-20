@@ -93,11 +93,13 @@ export function venueWorld(
     dialog?.addEventListener('room-focus',focus);
     dialog?.addEventListener('team-hosts',onTeam);
     let appliedTheme = ctx.prefs.theme;
+    let daylight = ctx.prefs.daylight;
     function refresh() {
       // A theme change need not produce a new roster snapshot.
-      if(active && appliedTheme !== ctx.prefs.theme){
+      if(active && (appliedTheme !== ctx.prefs.theme || daylight !== ctx.prefs.daylight)){
         appliedTheme=ctx.prefs.theme;
-        active.setOptions({theme:appliedTheme});
+        daylight=ctx.prefs.daylight;
+        active.setOptions({theme:appliedTheme,daylight,dayNight:daylight!=='day'});
       }
       hosts=originalHosts;
       island?.refresh();

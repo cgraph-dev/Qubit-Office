@@ -1,12 +1,18 @@
+import {cityAmbient} from './weather';
+import {skyLight} from '../../world/render/skyLight';
+import {seasonalThemeFor, type WorldOptions} from '../../world/api';
 import {districtStyle} from '../../world/layout/roomStyle';
 import {vista} from '../../world/render/interiorArt';
 
-export function districtView(id:string){
+export function districtView(id:string,prefs?:Pick<WorldOptions,'daylight'|'theme'>){
   const view=document.createElement('canvas');
   view.width=72;view.height=20;view.className='crew-vista';
   view.setAttribute('aria-hidden','true');
   const c=view.getContext('2d');
-  if(c)vista(c,0,0,districtStyle(id),0,0,Array.from(id).reduce((n,ch)=>n+ch.charCodeAt(0),0));
+  if(c){
+    const light=cityAmbient(prefs?.daylight??'auto');
+    vista(c,0,0,districtStyle(id),0,light.night,Array.from(id).reduce((n,ch)=>n+ch.charCodeAt(0),0),skyLight(light.solar),seasonalThemeFor(prefs?.theme,new Date()));
+  }
   return view;
 }
 import {hudIcon} from '../icons';

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Iluminação — O mapa, as janelas e os arredores dos edifícios acompanham o nascer e o pôr do sol. Chuva, neve, neblina e nuvens suavizam os raios. No Natal, estrelas e luzes realçam as entradas ao anoitecer.
 - Temas — Salas e lotes acompanham o tema ativo sem precisar sair. Poltronas laterais, pufes, mesas de centro, lixeiras e tapetes agora usam o acabamento do local e as cores da estação.
 - Interiores — Oito estilos de bairro agora orientam as paredes, os pisos, as placas, os bordados e a iluminação. A galeria de revisão mostra a fachada inferior inteira.
 - Mobiliário — Os 49 postos ganharam detalhes próprios e reflexos animados. Mesas, estantes, cadeiras, luminárias e molduras da sede e dos locais da cidade receberam novos acabamentos.

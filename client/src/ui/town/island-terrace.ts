@@ -1,7 +1,10 @@
+import {cityAmbient} from './weather';
+import {skyLight} from '../../world/render/skyLight';
+import type {DaylightMode} from '../../world/api';
 import {h} from '../dom';
 
 // A miniature of the council table lives inside the conversation.
-export function councilTable(district?:{label:string;accent:string;tile:string}){
+export function councilTable(district?:{label:string;accent:string;tile:string}, mode:DaylightMode="auto"){
   const canvas=h('canvas',{attrs:{width:960,height:540,'aria-hidden':true}});
   const g=canvas.getContext('2d')!;
   const point=(x:number,y:number,z=0)=>[480+(x-y)*42,90+(x+y)*21-z] as const;
@@ -17,9 +20,11 @@ export function councilTable(district?:{label:string;accent:string;tile:string})
     face(top,a,b,c,e);
   }
   function paint() {
-    const night=new Date().getHours()<7 || new Date().getHours()>=19;
+    const ambient=cityAmbient(mode);
+    const night=ambient.night>.55;
+    const sky=skyLight(ambient.solar);
     const sea=g.createLinearGradient(0,0,0,540);
-    sea.addColorStop(0,night?'#171936':'#217fa0');sea.addColorStop(1,night?'#204966':'#7ae1d2');
+    sea.addColorStop(0,sky.top);sea.addColorStop(.45,sky.horizon);sea.addColorStop(1,night?'#204966':'#279caa');
     g.fillStyle=sea;g.fillRect(0,0,960,540);
     for(let i=0;i<190;i++){
       g.fillStyle=i%3?'#aefff72e':'#ffdf9844';

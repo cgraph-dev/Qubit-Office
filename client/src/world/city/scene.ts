@@ -1,3 +1,4 @@
+import {outdoorAmbient} from '../render/skyLight';
 // Desenho da cidade por quadro: chão das células visíveis (uma imagem por quarteirão) -> jardins dos lotes vazios
 // -> prédios, decoração e personagens ordenados pela profundidade -> noite (multiplica a cena pelo tom do céu e
 // redesenha o que brilha: janelas acesas, letreiros, postes) -> passada em espaço de tela (placas com o nome do
@@ -303,7 +304,7 @@ export class CityRenderer {
       const first = this.mode === '';
       this.mode = key;
       this.ambientAt = now;
-      this.target = ambientAt(effectiveHour(mode, this.hourOverride, new Date()));
+      this.target = outdoorAmbient(effectiveHour(mode, this.hourOverride, new Date()));
       if (first) this.ambient = this.target;
     }
     const dt = Math.max(0, Math.min(250, now - this.lastNow));

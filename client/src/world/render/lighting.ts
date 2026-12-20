@@ -1,3 +1,4 @@
+import {outdoorAmbient} from '../render/skyLight';
 import { southExtension } from './threshold';
 import { scenicWindowWidth } from '../layout/geometry';
 import { isOvercast } from '../climate';
@@ -185,7 +186,7 @@ export class Lighting {
       this.mode = mode;
       this.override = override;
       this.calcAt = now;
-      this.target = ambientAt(hour);
+      this.target = outdoorAmbient(hour);
       if (first || this.reduced) this.ambient = this.target;
     }
     const dt = Math.max(0, Math.min(250, now - this.lastNow));

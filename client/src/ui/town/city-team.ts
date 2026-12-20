@@ -351,7 +351,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     });
     send.disabled=team.jobs.some(j=>j.state==='working');
     const history=team.jobs.filter(j=>j.goal?.dispatch);
-    const table=h('div',{class:'exec-table'},councilTable());
+    const table=h('div',{class:'exec-table'},councilTable(undefined,ctx.prefs.daylight));
     const speakers=history[0]?.goal?.dispatch?.slice(0,3)??[];
     for(const [index,speaker] of speakers.entries()){
       const member=history[0].members.find(m=>m.id===speaker.member);
@@ -484,7 +484,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         const b=btn(name,()=>{if(ctx.isNarrow())toggle(false);navigate(id);});
         b.dataset.building=id;
         const symbol=({island:'sunset',market:'store',bank:'reports',stock:'paper',exchange:'paper',hall:'mansion',cafe:'store',lab:'runtime',hotel:'mansion',hospital:'saas',school:'tasks'} as Record<string,string>)[id]??'buildings';
-        b.prepend(cityBadge(symbol));b.append(districtView(id));
+        b.prepend(cityBadge(symbol));b.append(districtView(id,ctx.prefs));
         b.setAttribute('aria-current',String(place===id));
         const running=workload(id);
         if(running.length)b.dataset.active='true';

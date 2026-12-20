@@ -1,6 +1,7 @@
+import {outdoorAmbient,sunlight} from '../../world/render/skyLight';
 import { entryLight } from './lamplight';
 import {
-  ambientAt,
+
   effectiveHour,
   localHour,
   parseHourParam,
@@ -11,7 +12,8 @@ export { weather } from '../../world/render/weather';
 const override = parseHourParam(typeof location === 'undefined' ? null : location.search);
 export function cityAmbient(mode: DaylightMode) {
   const date = new Date();
-  const ambient = ambientAt(effectiveHour(mode, override, date));
+  const solar = effectiveHour(mode, override, date);
+  const ambient = {...outdoorAmbient(solar),solar};
   // Schedules and the clock use civil time, even when the sun sets early.
   if (mode === 'auto' && override === null) ambient.hour = localHour(date);
   return ambient;
@@ -25,9 +27,10 @@ export function cityLight(
   c.save();
   c.globalCompositeOperation = 'multiply';
   c.fillStyle = rgbCss(a.outside);
-  c.globalAlpha = 0.37;
+  c.globalAlpha = .90;
   const view = c.getTransform();
   c.fillRect(-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d);
+  sunlight(c,a.solar);
   if (a.night > 0.01) {
     c.globalCompositeOperation = 'screen';
     c.globalAlpha = 0.73 * a.night;

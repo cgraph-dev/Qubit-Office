@@ -1,3 +1,4 @@
+import {entryLight, lamp} from './lamplight';
 import type { SeasonalTheme } from '../../world/api';
 import { pixelClip } from '../../art/town/pixel';
 import { impact } from '../../art/town/clips';
@@ -176,6 +177,17 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
   }
   const phase = seed - t * 3;
   if (!winter || !strip(c, phase)) paintBulbs(c, span, winter, t, phase);
+  if(winter){
+    for(let n=-2;n<=2;n++){
+      const x=n*span*.42;
+      const y=wireHeights[n*6+16]+5;
+      const wave=.5+.5*Math.cos(t*2.6+n+seed);
+      lamp(c,x,y,12+wave*9,.45+wave*.5,n===0?'amber':Math.abs(n)===1?'rose':'ice');
+      if(wave>.65){
+        c.fillStyle='#fffee2';c.fillRect(x-4,y,9,1);c.fillRect(x,y-4,1,9);
+      }
+    }
+  }
   for(const s of [-1,1]){
     c.save();c.translate(s*span*.88,h*.62);
     c.fillStyle=winter?'#134d43':'#44184d';c.fillRect(-6,-19,12,42);
@@ -238,19 +250,83 @@ export function canopyLights(c:C,theme:SeasonalTheme,t:number,w:number,h:number,
   c.restore();
 }
 
-export function seasonalSky(c:C,theme:SeasonalTheme,t:number,sparse:boolean){
+export function seasonalSky(c:C,theme:SeasonalTheme,t:number,sparse:boolean,night:number){
   if(theme==='none')return;
   c.save();c.resetTransform();
   const {width:w,height:h}=c.canvas;
   const winter=theme==='christmas';
   const sky=c.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,winter?'#7dbfff50':'#44106b80');
-  sky.addColorStop(.58,winter?'#b4efff15':'#77205224');
-  sky.addColorStop(1,winter?'#d8fbff35':'#ff751539');
+  sky.addColorStop(0,winter?'#7dbfff20':'#44106b80');
+  sky.addColorStop(.58,winter?'#b4efff04':'#77205224');
+  sky.addColorStop(1,winter?'#d8fbff15':'#ff751539');
   c.fillStyle=sky;c.fillRect(0,0,w,h);
+  if(winter){
+    // Boreal ribbons at the northern skyline. Two low-resolution curves
+    // retain the pixel silhouettes of the mountains and the readable streets.
+    if(night>.05){
+      c.save();
+      c.globalCompositeOperation='screen';
+      for(let j=0;j<2;j++){
+        const veil=c.createLinearGradient(0,0,0,h*.27);
+        veil.addColorStop(0,'#00000000');
+        veil.addColorStop(.42,j?'#8f6efd':'#32edca');
+        veil.addColorStop(1,'#00000000');
+        c.globalAlpha=night*(j?.19:.25);
+        c.fillStyle=veil;c.beginPath();c.moveTo(0,0);
+        for(let i=0;i<=72;i++){
+          const u=i/72;
+          c.lineTo(w*u,h*(.12+j*.035+.042*Math.sin(u*11+j+t*.44)+.023*Math.cos(u*22-t*.56)));
+        }
+        c.lineTo(w,0);c.closePath();c.fill();
+      }
+      c.restore();
+    }
+    // Glints are decorations, distinct from forecast precipitation.
+    for(let i=0;i<(sparse?12:42);i++){
+      const u=Math.round(w*((i*.618+.04)%1)),v=Math.round(h*((i*.3313+.05)%1));
+      const pulse=Math.max(0,Math.sin(t*1.65+i*17.53))**6;
+      if(pulse<.09)continue;
+      c.globalAlpha=pulse*.85;
+      c.fillStyle=i%3?'#fff7c0':'#b8ffff';
+      const n=1+Math.round(3*pulse);
+      c.fillRect(u-n,v,2*n+1,1);c.fillRect(u,v-n,1,2*n+1);
+    }
+  }
   if(!winter)for(let i=0;i<(sparse?20:70);i++){
     const x=w*((i*.618+t*.004)%1),y=h*(1-(i*.371+t*.052)%1);
     c.fillStyle=i%3?'#fb983887':'#fde595d0';c.fillRect(x+Math.sin(t*2+i)*12,y,2,3);
+  }
+  c.restore();
+}
+
+// Emissive ornaments sit above the night tint. Keep the entrance itself clear.
+export function winterLights(c:C, lots:Record<string,number[]>, t:number, night:number, sparse:boolean) {
+  const {a,d,e,f}=c.getTransform();
+  c.save();
+  c.globalCompositeOperation='screen';
+  for(const [id,lot] of Object.entries(lots)){
+    const {x,y,radius}=entryLight(id,lot);
+    if(x*a+e < -100*a || x*a+e > c.canvas.width+100*a ||
+       y*d+f < -100*d || y*d+f > c.canvas.height+100*d) continue;
+    const span=Math.min(lot[2]*.34, Math.max(34,radius*1.6));
+    const wave=.5+.5*Math.sin(t*.002+x*.1);
+    for(const side of [-1,1]){
+      const tip=x+side*span;
+      c.globalAlpha=1;
+      lamp(c,tip,y-25,24+wave*8,.28+.65*night,side===1?'amber':'rose');
+      c.globalAlpha=.5+.45*night;
+      for(let j=0;j<=4;j+=sparse?2:1){
+        const u=j/4;
+        c.fillStyle=winterBulbs[(j+(side===1?0:1))%4];
+        c.fillRect(Math.round(tip-side*u*span*.68)-3,Math.round(y-23+u*5+9*Math.sin(Math.PI*u)),6,6);
+      }
+      c.save();
+      c.translate(tip,y-29);
+      c.scale(1.3+wave*.4,1.3+wave*.4);
+      c.fillStyle='#ffeca1';
+      c.fill(star());
+      c.restore();
+    }
   }
   c.restore();
 }
