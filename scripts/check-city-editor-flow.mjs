@@ -23,9 +23,13 @@ const ui={
   showTextDocument:async doc=>docs.push(doc.content)
 };
 const module={exports:{}};
-const vscode={commands:{registerCommand:(id,fn)=>commands.set(id,fn)},window:ui,
-  ProgressLocation:{Notification:1},workspace:{openTextDocument:async opt=>opt}};
-runInNewContext(await readFile('editors/vscode/extension.cjs','utf8'),{module,fetch,AbortSignal,setTimeout,
+let provider;
+const vscode={EventEmitter:class{fire(){}},Uri:{from:uri=>uri},commands:{registerCommand:(id,fn)=>commands.set(id,fn)},window:ui,
+  ProgressLocation:{Notification:1},workspace:{
+    registerTextDocumentContentProvider:(_,value)=>{provider=value;},
+    onDidCloseTextDocument:()=>{},
+    openTextDocument:async uri=>({content:provider.provideTextDocumentContent(uri)})}};
+runInNewContext(await readFile('editors/vscode/extension.cjs','utf8'),{module,fetch,AbortSignal,setTimeout,clearTimeout,
   require:name=>name==='vscode'?vscode:{randomUUID}});
 module.exports.activate({subscriptions:[],secrets:{get:k=>storage.get(k),store:(k,v)=>storage.set(k,v),delete:k=>storage.delete(k)}});
 for(const command of ['join','send','inbox','leave'])await commands.get('qubitCity.'+command)();
