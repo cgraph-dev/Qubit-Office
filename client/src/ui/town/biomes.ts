@@ -65,6 +65,49 @@ export function snowfield(c: C, north: boolean) {
 }
 
 const trees = new Map<string, HTMLCanvasElement>();
+const volumetricTrees = new Map<string, HTMLCanvasElement>();
+
+// Preserve the existing sprite footprint while adding a high-resolution
+// volumetric treatment. The original bitmap remains the silhouette and these
+// passes add contact shadow, rounded light, rim light and depth bands.
+function volumetricTree(base: HTMLCanvasElement, s: Sprite, pine: boolean, variant: number) {
+  const key = [base, s.ax, s.ay, pine, variant].join(':');
+  const cached = volumetricTrees.get(key);
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  canvas.width = base.width; canvas.height = base.height;
+  const c = canvas.getContext('2d')!;
+  c.imageSmoothingEnabled = true;
+  c.drawImage(base, 0, 0);
+  c.save();
+  c.globalCompositeOperation = 'multiply';
+  c.fillStyle = '#09152555';
+  c.beginPath(); c.ellipse(s.ax + 2, s.ay - 1, Math.max(6, s.ax * .68), Math.max(1.7, s.ay * .075), 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+  const top = Math.max(2, s.ay * .12), center = s.ax;
+  c.save();
+  c.globalCompositeOperation = 'screen';
+  if (pine) {
+    for (let layer = 0; layer < 4; layer++) {
+      const y = top + layer * (s.ay * .15);
+      const w = Math.max(4, s.ax * (.22 + layer * .13));
+      const g = c.createLinearGradient(center - w, y, center + w, y + s.ay * .28);
+      g.addColorStop(0, '#d7ffd02d'); g.addColorStop(.46, '#b7f5a00d'); g.addColorStop(1, '#071f2d3d');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(center, y - 3); c.lineTo(center - w, y + s.ay * .27); c.lineTo(center + w, y + s.ay * .27); c.closePath(); c.fill();
+    }
+  } else {
+    const g = c.createRadialGradient(center - s.ax * .3, top + s.ay * .2, 0, center, top + s.ay * .3, s.ax * .9);
+    g.addColorStop(0, variant % 2 ? '#fff5bd62' : '#f9ffd05b');
+    g.addColorStop(.42, '#c7ff9a20'); g.addColorStop(1, '#12282d00');
+    c.fillStyle = g; c.beginPath(); c.ellipse(center, top + s.ay * .24, s.ax * .82, s.ay * .38, 0, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+  c.save(); c.globalCompositeOperation = 'screen'; c.strokeStyle = '#f9ffd03d'; c.lineWidth = .7;
+  c.beginPath(); c.moveTo(center - s.ax * .45, top + 2); c.quadraticCurveTo(center - s.ax * .18, top - 1, center + s.ax * .18, top + 1); c.stroke(); c.restore();
+  volumetricTrees.set(key, canvas);
+  return canvas;
+}
 function deciduous(s: Sprite, birch: boolean, variant: number) {
   const { width, height } = s.canvas;
   const key = [width, height, s.ax, s.ay, birch, variant].join('/');
@@ -125,12 +168,14 @@ function deciduous(s: Sprite, birch: boolean, variant: number) {
 export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
   const n = Math.abs(Math.sin(x * 13.42 + y * 38.1) * 4331) % 1;
   const depth = snowDepth(x, y);
-  if (depth > 4 + 16 * n && pine) return foliage(s.canvas, 'snow');
-  if (depth > -110 * n && depth < 22) return deciduous(s, true, Math.floor(3 * n));
-  if (aridity(x, y) > 0.12 + n * 0.7) return datePalm(s, n > 0.5 ? 1 : -1);
-  if (x < 480 && y < 285 && n < 0.28) return deciduous(s, false, Math.floor(10 * n));
-  if (pine) return s.canvas;
-  return foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : n < 0.31 ? 'blossom' : 'leaf');
+  let base: HTMLCanvasElement;
+  if (depth > 4 + 16 * n && pine) base = foliage(s.canvas, 'snow');
+  else if (depth > -110 * n && depth < 22) base = deciduous(s, true, Math.floor(3 * n));
+  else if (aridity(x, y) > 0.12 + n * 0.7) base = datePalm(s, n > 0.5 ? 1 : -1);
+  else if (x < 480 && y < 285 && n < 0.28) base = deciduous(s, false, Math.floor(10 * n));
+  else if (pine) base = s.canvas;
+  else base = foliage(s.canvas, x > 1280 && y > 170 ? 'orchard' : n < 0.31 ? 'blossom' : 'leaf');
+  return volumetricTree(base, s, pine, Math.floor(n * 7));
 }
 
 // Dry grass first, then windblown sand. The caller clips to its own land

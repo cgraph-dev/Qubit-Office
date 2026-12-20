@@ -286,6 +286,7 @@ export function* headlands() {
       if (y > y1) break;
       if (y < y0 || x < x0 || x > x1) continue;
       ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.a * k, m.e + x * m.a, m.f + y * m.d);
+      ctx.imageSmoothingEnabled = true;
       ctx.drawImage(canvas, -ax, -ay);
     }
     ctx.restore();

@@ -137,6 +137,7 @@ export function* coast(
           const drift = wind(x, y, t);
           ctx.save();
           ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
+          ctx.imageSmoothingEnabled = true;
           if(kind==='flowers') bed(ctx,-15,0,30,Math.floor(x+y)%4);
           else ctx.drawImage(crown, -s.ax, -s.ay);
           ctx.restore();
