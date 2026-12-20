@@ -95,7 +95,7 @@ The browser check in scripts/check-city-awareness.mjs uses local fixtures for jo
 | W9, Island E | G08, T05 | Synthetic support pilot reviewed on local Strata. |
 | W10, Island E | G05–G07 | Test catalog and reviewed order draft exercised in an isolated workspace. |
 | W11, Island E | F13, G06 | Demo replays recorded ECB rates, logs each mark and simulates fills. No live trading. |
-| W12, Island E | G10–G12, H07–H08 | Two-profile restart rehearsal passed. Overnight test started December 18. Await morning evidence. |
+| W12, Island E | G10–G12, H07–H08 | Corrected two-profile overnight run reconciled December 20. Both reviews passed. |
 
 ## Architecture and visual direction
 
@@ -190,11 +190,9 @@ Use Settings → Demo to switch the local server. The setting affects all connec
 
 ## W12 overnight evidence
 
-The first run's paper reviewer rejected ambiguous entry labels and incorrect stop timing. The original evidence is retained. The corrected v3 run started at 23:05 EET under `qubit-city-w12-20261218-v3`. Its first review passed. The second restart is due at 04:10 and the window ends at 07:10 on December 19. The one-shot morning checks read the journals at 07:05 and 07:20 and write `morning.json` and `morning-v3.json` in the local review folder. Check both the window and pilot verdicts. The systemd user services need to stay running. No ongoing work or release is authorized by those results.
+Reconciled 20 December 2026 against the two morning summaries and the v3 journal. The first 12.04-hour window ended with one failed pilot. The corrected run started at 23:05 on December 18, restarted profiles at 23:05 and 04:10, and ended at 07:10 on December 19, Europe/Bucharest. Both reviews passed. The v3 summary records 21 audits, four runs and 8.08 elapsed hours. Its final timestamp and elapsed duration match the journal. The journal ends with ongoing work off.
 
-The short local Strata rehearsal used fresh gateway processes for commands, a pause and stop before resumption, duplicate approval requests, repeated drains after review, distinct marker checks across profiles and an untouched control task. The two jobs reached independent review. Four distinct receipts settled at zero. This rehearsal does not satisfy the overnight duration.
-
-The separate one-shot user service `qubit-city-w12-20261218` started on 2026-12-18 at 18:57 EET. The second profile is due at 04:00 and final checks at 07:00 on December 19, Europe/Bucharest. It needs the local machine, user service and Strata available. Its private directory is `~/.local/state/qubit-city/w12-20261218/`. Inspect `events.jsonl` for progress and `report.json` for the terminal event. A missing report, failed check or elapsed time below eight hours leaves W12 open. The test grants no ongoing authorization. The unrelated queue is a dedicated control profile. The test does not read or modify the production queue.
+Local evidence lives in `~/Projects/Qubit-City-Review/morning-v3.json` and `~/.local/state/qubit-city/w12-20261218-v3/report.json`. This was a bounded two-profile exercise. General unattended recovery across service failures, independent provider evaluation and release approval remain open.
 
 ## Workstream review and connections
 
@@ -213,7 +211,7 @@ December 18, 2026. The checkboxes describe local scope. This review supersedes e
 | W9 | Synthetic tickets and owner imports have separate profiles. A reviewed record can prepare a reply or deployment. | Provider-specific delivery needs a connection. |
 | W10 | Local stock and supplier checks support imported snapshots. Publication, purchase and refund require separate owner review. | No live provider transaction was tested. |
 | W11 | The recorded replay is available in Demo. The model reviewed the corrected signal and execution timing. | Paper execution only under W11. |
-| W12 | The two-profile short run passed. The isolated overnight service remains active. | Leave this unchecked until the morning report is reconciled. |
+| W12 | Corrected overnight run reconciled. Both reviews passed in 8.08 hours. | Broader autonomous recovery remains open. |
 
 ### Operating a connection
 

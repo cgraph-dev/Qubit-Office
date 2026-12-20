@@ -1,8 +1,8 @@
 # Qubit City remaining-work checklist
 
-Updated 19 December 2026. This is the execution checklist after the local City integration work. The handbook and generated evidence remain authoritative. A checked item means that the local Qubit path exists. It does not claim external-product parity.
+Updated 20 December 2026. This is the execution checklist after the local City integration work. The handbook and generated evidence remain authoritative. A checked item means that the local Qubit path exists. It does not claim external-product parity.
 
-## Already complete
+## Local functionality and prior evidence
 
 - [x] Room scenes start automatically when a venue opens.
 - [x] Public venue layouts, room agents, speech bubbles, lighting, weather and room effects are connected.
@@ -13,12 +13,12 @@ Updated 19 December 2026. This is the execution checklist after the local City i
 - [x] Agent prompts include Obsidian Markdown, Bases and JSON Canvas rules for properties, wikilinks, stable revisions and graph-safe IDs.
 - [x] Obsidian-readable report, decision, Canvas and Bases exports exist.
 - [x] Tenant-scoped OpenViking lookup exists through `server/island-sources.ts`.
-- [x] Paper trading is available in the Stock Exchange panel.
+- [x] Demo mode offers a paper replay and stop, hold and cash comparisons.
 - [x] Reviewed lessons and practical exercises are available in City Tasks.
 - [x] Local Paperclip board retry and conflict handling has evidence.
 - [x] Type checks, builds and focused City tests pass.
-- [x] Local target availability is probed before sending through `/api/city-targets`.
-- [x] Accepted work writes atomically to `QUBIT_OFFICE_OBSIDIAN_VAULT/Qubit-City` when the owner configures that local vault.
+- [x] Executable availability for local launchers is probed through `/api/city-targets`.
+- [x] Eligible accepted text has a best-effort atomic mirror in `QUBIT_OFFICE_OBSIDIAN_VAULT/Qubit-City` when the owner configures that local vault.
 
 ## Priority 1 · finish the Qubit-native product
 
@@ -38,8 +38,8 @@ Completion requires all room layouts to render without the old guide or terrace 
 
 - [x] Add a documented renderer layer for lighting, particles, weather, reflections and room transitions.
 - [x] Move repeated visual effects into reusable scene systems.
-- [x] Add frame-time budgets for map, interior and crowded-room views.
-- [ ] Add visual regression captures at map, room, agent panel and dispatch panel sizes.
+- [ ] Add frame-time budgets for map, interior and crowded-room views.
+- [x] Add visual regression captures at map, room, agent panel and dispatch panel sizes.
 - [ ] Keep movement, collision, speech bubbles, reduced motion and accessibility behavior unchanged.
 
 Completion requires the focused renderer checks, frame budget check and a fresh visual approval record.
@@ -50,21 +50,17 @@ The deterministic asset pipeline now ships eight validated room-theme packs with
 
 The earlier dispatch capture showed the town shell. The revised `node scripts/city-visual-regression.mjs` opens the CEO form in an isolated workspace and checks the dispatch button before capture. It sends no work. Set `CITY_ALL=1` and `CITY_VISUAL_OUT` to capture every destination through the map. Layout tests now compare frame widths with doors and other fixtures in world pixels. These checks cover placement. Individual artwork, audio, accessibility and visual approval remain separate review items.
 
-Room orientation now follows building logic. Top rooms receive outward-facing windows. Bottom rooms retain south-facing windows plus corridor-facing whiteboards, status panels, monitors and clocks. Door openings are excluded from both window and panel placement, and seating gets a restrained animated highlight without changing its footprint.
+The upper rooms have a framed cutaway facing the corridor. Lower department rooms keep a bay window and a board on opposite sides of the entrance. HQ uses narrower panes in furnished bays. The reception lifts and the whiteboards retain their own wall space. The lighting mask now survives department conversion. Selectable performers count toward studio occupancy. The scene uses the existing Canvas renderer.
 
-Each room now derives a stable unique variant from its room ID. Variants select their own furniture emphasis, material, particle, sound, effect, accent, orientation and density. This prevents identical rooms while keeping district themes coherent.
-
-Every public place now has a concise world-logic record with department, purpose, inputs, outputs, roles and interactions. Building directory entries expose that purpose, and entered rooms publish the same department and interaction contract to the room UI.
-
-Habblaud-style purpose rooms are now created from active work. Brainstorming briefs create an Idea Studio, debugging and QA briefs create a Debug Lab, and urgent or safety briefs create Incident Response. The assigned agents and work outputs stay attached to the generated room.
+Room IDs select deterministic accents from eight shared themes. The manifest tests check coverage and stability. They cannot establish that every room has original art, poses or audio.
 
 ### P1.3 Make work targets real
 
-- [x] Record the selected target on every job.
+- [ ] Record the selected target on every job.
 - [x] Launch local Terminal, Qubit CLI, VS Code, Codex, OpenCode and Claude Code through the guarded bridge.
 - [ ] Add one shared message protocol for Qubit Chat, Qubit CLI and each installed local application.
 - [ ] Return the external session identifier and live status to the City activity feed.
-- [x] Show unavailable targets before sending instead of discovering failure afterward.
+- [ ] Show unavailable targets before sending instead of discovering failure afterward.
 - [ ] Keep local fallback explicit in the job receipt.
 
 Completion requires a real send and response through every installed target, with no false success when an application is absent.
@@ -74,7 +70,7 @@ Completion requires a real send and response through every installed target, wit
 - [x] Save accepted work as local Markdown with hashes and receipts.
 - [x] Search local accepted work with local embeddings.
 - [x] Add automatic Obsidian vault write-back behind the owner-configured `QUBIT_OFFICE_OBSIDIAN_VAULT` setting.
-- [x] Add vault conflict preview, revision selection and revoke behavior.
+- [ ] Add vault conflict preview, revision selection and revoke behavior.
 - [x] Add a City Library view for memory source, revision, author, audience and supersession.
 - [ ] Add OpenViking service health, indexed revision and unavailable-state indicators to the same panel.
 
@@ -99,7 +95,7 @@ Completion requires a request to create a project to move an available specialis
 - [x] Stop, resume and pause controls exist.
 - [ ] Run multi-cycle unattended recovery with a persisted heartbeat.
 - [ ] Verify quiet hours, daily limits, retry behavior and exactly-once resume.
-- [ ] Reconcile the corrected W12 morning report.
+- [x] Reconcile the corrected W12 morning report.
 
 Completion requires a fresh overnight receipt and a morning report. A scheduled job without that report is still pending.
 
@@ -115,7 +111,7 @@ Completion requires a fresh overnight receipt and a morning report. A scheduled 
 
 ### P3.1 Stock Exchange and paper research
 
-- [x] Paper-only replay, stop, hold and cash baseline are shown in the Stock Exchange panel.
+- [x] Paper-only replay, stop, hold and cash baseline are shown in the demo paper panel.
 - [ ] Add fixed dataset, date range, inputs, cost model and baseline to every study receipt.
 - [ ] Add two-scenario comparison and independent reproduction from the saved inputs.
 - [ ] Keep paper balance isolated from real City revenue and approvals.
@@ -124,7 +120,7 @@ Completion requires a fresh overnight receipt and a morning report. A scheduled 
 ### P3.2 School and OpenMAIC-style lessons
 
 - [x] Returned work can produce a reviewed practical exercise.
-- [x] A second worker can complete the exercise with an objective check.
+- [ ] A second worker can complete the exercise with an objective check.
 - [ ] Add lesson versions, learner progress and instructor review to the room panel.
 - [ ] Add safe classroom export with a clear compatibility result.
 - [ ] Require review before a lesson changes a shared skill.
@@ -141,18 +137,30 @@ These are useful when the corresponding service is installed. They do not block 
 - [ ] Verify SleepyToken provider limits.
 - [ ] Reproduce both Vibe-Trading studies independently.
 - [ ] Run an OpenMAIC evaluation outside the local model.
-- [ ] Keep Clipy outside City scope unless a separate recording project explicitly needs it.
+- [x] Keep Clipy outside City scope unless a separate recording project explicitly needs it.
 
 ## Release gate
 
 - [ ] P1 visual review approved for all building families and islands.
 - [ ] P1 work-target sends verified for every installed local application.
 - [ ] P1 memory isolation, revoke and supersession verified.
-- [ ] P2 overnight report reconciled.
+- [x] P2 overnight report reconciled.
 - [ ] P3 paper and lesson receipts independently reproduced.
 - [ ] Focused tests pass after the final implementation freeze.
 - [ ] Full release matrix passes once after implementation is complete.
 
-## Current interpretation
+## Source audit · 20 December 2026
 
-Qubit City is usable as a local agent workspace today. The largest unfinished part is the visual and renderer upgrade. The next largest part is live session parity across installed applications. External services and Clipy are optional interoperability work, not prerequisites for Qubit agents to work inside City.
+The visual captures use build `29fd23dd`. The later job-room fix is in `8f45befd`. The 35 focused test files passed 356 tests. The release matrix remains open. The sections above repeat some requirements, so a fraction of checked rows would overstate progress.
+
+| Area | Source and evidence | Remaining gap |
+| --- | --- | --- |
+| Wall geometry and lighting | `layout/venue.test.ts` under `client/src/world` checks doors and openings. `scripts/check-city-wall-clearance.mjs` measured 14,111 window comparisons in 640 configurations with zero conflicts. The probe includes seasonal furniture bounds. | These are sampled configurations. Animated characters, speech, every possible runtime layout and custom wall art still need visual review. |
+| Visual checks | `scripts/city-visual-regression.mjs` reached 49 destinations in Chromium with mock data and separately opened the real CEO form without dispatch. See [HQ](../screenshots/city/regression/office.png), [island](../screenshots/city/regression/island.png), [street](../screenshots/city/regression/redstreet.png), [dispatch](../screenshots/city/regression/dispatch-panel.png) and [loading frames](../screenshots/city/regression/loading-frames.jpg). | Captures record what rendered. The earlier six approvals apply only to the earlier images. |
+| Performance and input | `scripts/check-city-frame-budget.cjs` recorded map p95 values of 50, 50 and 33.4 ms and stopped hidden-stage painting. `scripts/check-city-boot.mjs` sampled the title at desktop, portrait and landscape widths. `scripts/check-city-arcade.cjs` checked touch, keyboard, reduced motion, repeated Map and HQ. | There is no enforced timing threshold across map, interior and crowded-room workloads. |
+| Targets | `server/city-targets.ts` checks executable access. `server/city-desktop.ts` launches applications. `client/src/ui/town/provider-panel.ts` maps direct worker choices and `server/city-team.ts` runs them. | Chat, Gemma and browser readiness are assumed. Terminal, VS Code, OpenCode and Claude Code selections can still execute a local Strata draft. CEO dispatch uses its own worker path. Lesson creation omits the target. No common session or delivery guarantee. |
+| Memory | `server/city-memory.ts` mirrored a temporary note, hash and receipt and removed both copies in a disposable test. `server/city-ollama.ts` embeds eligible output files. `client/src/ui/town/city-library.ts` compares a selected note. `server/island-sources.test.ts` checks scoped lookup and withdrawal is covered by `server/city-source.test.ts`. | The mirror truncates at 16,000 characters, may overwrite edits and can fail silently. Comparison does not choose or merge revisions. Real vault and OpenViking app interoperability, supersession filtering and revocation failure handling remain open. |
+| Dispatch and rooms | `server/city-team.ts` implements CEO, operations, risk, department lead and specialist turns. `client/src/ui/town/job-rooms.ts` projects eligible local members of shared jobs into groups of three. Tests cover two simultaneous jobs in each of the idea, incident and debug categories. | Assignment status is projected. Full artifacts, independent worker delivery, shift lifecycle, escalation and voice parity remain open. |
+| Recovery | [W12 journal reconciliation](HANDBOOK-STATUS.md#w12-overnight-evidence) confirms the corrected two-profile run. The first pilot failed in the earlier run. | A bounded restart exercise cannot establish exactly-once behavior across arbitrary outages. |
+| Trading and school | `shared/city-paper.ts` recomputes comparison values. `client/src/ui/town/city-team.ts` redirects paper to reports outside demo. `server/city-training.ts` creates two steps for returned shared work. `server/city-goal.ts` uses local review. | Independent saved-input reproduction, external assessment, classroom export, learner tracking and reviewed skill promotion remain open. |
+| External services | `server/city-paperclip.ts` implements board sync and conflict reporting. Existing handbook evidence covers a local retry. | No fresh external-service verdicts. The P4 rows above identify the outstanding service, concurrency and dataset checks. Clipy stays outside scope. |
