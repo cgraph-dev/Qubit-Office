@@ -1,4 +1,5 @@
 import type { Place } from '../layout/grounds';
+import { paintRoad, paintTerrain, type TerrainKind } from './terrainRenderer';
 
 const districts = {
   beach:'sand', marina:'pier', pool:'pool', island:'pier', port:'pier', prison:'pier',
@@ -27,36 +28,15 @@ export function district(place: string) {
 }
 export function ground(c:CanvasRenderingContext2D, place:string, x:number,y:number,street:number) {
   const {kind,grove,road}=district(place);
+  paintTerrain(c,kind as TerrainKind,x,y,c.canvas.width,c.canvas.height);
   const [base,accent]=colors[kind];
-  const tile=document.createElement('canvas');
-  tile.width=tile.height=64;
-  const g=tile.getContext('2d')!;
-  g.fillStyle=base; g.fillRect(0,0,64,64);
-  for(let i=0;i<32;i++){
-    const u=(i*17+i*i*5)%64, v=i*13%64;
-    g.fillStyle=i%2?'#ffffff19':'#12112c24';
-    g.fillRect(u,v,kind==='pier'?10:3,1);
-    if(grove)g.fillRect(u+1,v-2,1,2);
-  }
-  if(!grove && !['sand','pier','ice'].includes(kind)){
-    for(let j=0;j<64;j+=16) for(let i=0;i<64;i+=32){
-      const offset=(i+j)%32+i;
-      g.fillStyle='#100e264f';g.fillRect(i,j,32,1);g.fillRect(offset,j,1,16);
-      g.fillStyle='#ffffff22';g.fillRect(i,j+1,32,1);g.fillRect(offset+3,j+4,2,1);
-    }
-  }
-  c.fillStyle=c.createPattern(tile,'repeat')!;
-  c.fillRect(x,y,c.canvas.width,c.canvas.height);
   if(grove)return;
   for(let i=x;i<x+c.canvas.width;i+=32){
     if(kind==='pier'||kind==='sand'){
-      c.fillStyle='#945d44';c.fillRect(i,street,32,35);
-      for(let j=0;j<32;j+=8){
-        c.fillStyle='#ca9365';c.fillRect(i+j,street,7,31);
-        c.fillStyle='#624238';c.fillRect(i+j+3,street+3,1,1);
-      }
-      c.fillStyle='#553748';c.fillRect(i,street+27,6,12);
+      paintRoad(c,i,street,32,35,kind as TerrainKind);
       c.fillStyle='#f0c287';c.fillRect(i,street+26,6,4);
+    }else if(road){
+      paintRoad(c,i,street,32,35,kind as TerrainKind);
     }else if(!road){
       if(kind==='pool')continue;
       const h=12+Math.abs(i*13)%21;
