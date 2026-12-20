@@ -1,14 +1,22 @@
 let tile: HTMLCanvasElement | null | undefined;
 let atlas: HTMLImageElement | null = null;
 let atlasLoading = false;
+const atlasWaiters: (() => void)[] = [];
 
 function requestAtlas() {
   if (atlas || atlasLoading) return;
   atlasLoading = true;
   const image = new Image();
-  image.onload = () => { atlas = image; atlasLoading = false; tile = undefined; };
-  image.onerror = () => { atlasLoading = false; };
+  image.onload = () => { atlas = image; atlasLoading = false; tile = undefined; atlasWaiters.splice(0).forEach(resolve => resolve()); };
+  image.onerror = () => { atlasLoading = false; atlasWaiters.splice(0).forEach(resolve => resolve()); };
   image.src = new URL('../../assets/city-terrain-sprite-atlas.png', import.meta.url).href;
+}
+
+/** Decode the enhanced atlas before the static coast tile is sliced. */
+export function prepareTerrainAtlas(): Promise<void> {
+  requestAtlas();
+  if (atlas || !atlasLoading) return Promise.resolve();
+  return new Promise(resolve => atlasWaiters.push(resolve));
 }
 
 /** Optional GPU material tile. It is decorative only and has a deterministic
