@@ -1727,7 +1727,11 @@ export function cityMap(
       stopIndex++;
       nextStop = clock + 10;
     }
-    if (!classic) c.imageSmoothingEnabled = scale < 1;
+    // Exterior terrain is authored as a high-resolution material layer. Keep
+    // interpolation enabled at close zoom so roads, grass and paths do not
+    // become nearest-neighbour blocks. Character sprites set their own mode
+    // immediately before drawing.
+    if (!classic) c.imageSmoothingEnabled = true;
     dirty = false;
     c.save();
     if (draw && !classic) {

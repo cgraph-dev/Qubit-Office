@@ -553,7 +553,7 @@ function* buildHarbor() {
   coastView.addEventListener('contextrestored', () => { cached = ''; });
   const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = []) => {
     c.save();
-    c.imageSmoothingEnabled = c.getTransform().a < 1.5;
+    c.imageSmoothingEnabled = true;
     c.save();
     c.scale(2, 2);
     water(c, t);
@@ -569,7 +569,7 @@ function* buildHarbor() {
       g.resetTransform();
       g.clearRect(0, 0, w, h);
       g.setTransform(view);
-      g.imageSmoothingEnabled = c.imageSmoothingEnabled;
+      g.imageSmoothingEnabled = true;
       paintLand(g);
       cached = key;
     }
