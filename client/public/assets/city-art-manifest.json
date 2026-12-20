@@ -1,23 +1,23 @@
 {
-  "version": "2026.12.19.1",
+  "version": "2026.12.19.2",
   "styles": {
     "coast": {
       "palette": [
-        "#124752",
-        "#36a6a4",
-        "#ffcb87",
-        "#84fff2"
+        "#102d4f",
+        "#167d91",
+        "#f7c96b",
+        "#78e6e2"
       ],
       "furniture": [
-        "blue-sofa",
+        "sapphire-sofa",
         "marina-bench",
-        "glass-table",
+        "gold-glass-table",
         "potted-palm"
       ],
       "materials": [
         "tile",
         "glass",
-        "brass"
+        "gold"
       ],
       "particles": [
         "water-glint",
@@ -34,15 +34,15 @@
     },
     "grove": {
       "palette": [
-        "#203c36",
-        "#559565",
-        "#ffd488",
-        "#c5f988"
+        "#173c35",
+        "#2d8a61",
+        "#f4c96b",
+        "#a9e681"
       ],
       "furniture": [
-        "wood-desk",
+        "walnut-desk",
         "leaf-chair",
-        "planter",
+        "jeweled-planter",
         "canopy-lamp"
       ],
       "materials": [
@@ -65,20 +65,20 @@
     },
     "theatre": {
       "palette": [
-        "#471d45",
-        "#b93466",
-        "#ffcd72",
-        "#ff8ec0"
+        "#35183f",
+        "#8c285c",
+        "#f6c45f",
+        "#ff86b4"
       ],
       "furniture": [
-        "velvet-seat",
+        "royal-velvet-seat",
         "stage-desk",
         "spotlight",
-        "poster-frame"
+        "ornate-frame"
       ],
       "materials": [
         "velvet",
-        "paint",
+        "lacquer",
         "gold"
       ],
       "particles": [
@@ -96,21 +96,21 @@
     },
     "studio": {
       "palette": [
-        "#192956",
-        "#365ca5",
-        "#9ce9fd",
-        "#5cffe3"
+        "#111b45",
+        "#304ea0",
+        "#f0c86c",
+        "#66e8e4"
       ],
       "furniture": [
-        "console-desk",
+        "regal-console",
         "monitor-wall",
-        "rolling-chair",
-        "cable-tray"
+        "sapphire-chair",
+        "gold-cable-tray"
       ],
       "materials": [
         "steel",
         "glass",
-        "led"
+        "gold"
       ],
       "particles": [
         "screen-flicker",
@@ -127,21 +127,21 @@
     },
     "crystal": {
       "palette": [
-        "#30204c",
-        "#614a9d",
-        "#ffc7fe",
-        "#a592ff"
+        "#24163f",
+        "#5b3aa1",
+        "#f5c5ff",
+        "#b89cff"
       ],
       "furniture": [
         "stone-table",
         "archive-shelf",
-        "lantern",
+        "royal-lantern",
         "crystal-seat"
       ],
       "materials": [
         "stone",
         "crystal",
-        "iron"
+        "gold"
       ],
       "particles": [
         "spark",
@@ -158,10 +158,10 @@
     },
     "transit": {
       "palette": [
-        "#243446",
-        "#44646d",
-        "#ffcd5b",
-        "#ff965c"
+        "#172a46",
+        "#315d76",
+        "#f3c45f",
+        "#ff9d67"
       ],
       "furniture": [
         "ticket-counter",
@@ -172,7 +172,7 @@
       "materials": [
         "metal",
         "rubber",
-        "paint"
+        "gold"
       ],
       "particles": [
         "steam",
@@ -189,15 +189,15 @@
     },
     "civic": {
       "palette": [
-        "#233750",
-        "#34638c",
-        "#ffd58a",
-        "#82d6ff"
+        "#182b4b",
+        "#2d5f9a",
+        "#f6ce73",
+        "#82d8ff"
       ],
       "furniture": [
         "briefing-table",
         "filing-cabinet",
-        "blue-chair",
+        "sapphire-chair",
         "wall-map"
       ],
       "materials": [
@@ -220,14 +220,14 @@
     },
     "hearth": {
       "palette": [
-        "#522739",
-        "#b05c3a",
-        "#ffe091",
-        "#ff995e"
+        "#401b35",
+        "#963f45",
+        "#ffd875",
+        "#ff9b63"
       ],
       "furniture": [
         "cafe-table",
-        "booth",
+        "royal-booth",
         "counter",
         "warm-lamp"
       ],
