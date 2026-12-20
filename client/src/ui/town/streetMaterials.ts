@@ -23,7 +23,7 @@ export function roadGrain(c: C) {
     for (let i = 0; i < 150; i++) {
       g.fillStyle = i % 5 === 0 ? '#ffe4a438' : i % 2 ? '#17142930' : '#bed1d92b';
       g.beginPath();
-      g.roundRect(random() * 32, random() * 32, 1 + random() * 1.8, .45, .25);
+      g.roundRect(random() * 32, random() * 32, .23 + random() * .52, .35, .16);
       g.fill();
     }
   });

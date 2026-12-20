@@ -436,6 +436,27 @@ function connect() {
     network.set(x, y, FREE);
     queue.push(x - 1, y, x + 1, y, x, y - 1, x, y + 1);
   }
+  // Expand only along connected runs. Read from the original grid so a
+  // shoulder cannot grow another shoulder or turn a pier into a plaza.
+  const spine = network.cells.slice();
+  const w = network.w;
+  for (let y = 6; y <= 147; y++) {
+    for (let x = 39; x <= 565; x++) {
+      const i = y * w + x;
+      if (!spine[i]) continue;
+      for (const step of [1, w]) {
+        if (!spine[i - step] || !spine[i + step]) continue;
+        const lateral = step === w ? 1 : w;
+        for (const j of [i - lateral, i + lateral]) {
+          if (plan.cells[j] !== SEAT) continue;
+          const u = (j % w) * 4, v = Math.floor(j / w) * 4;
+          if (u <= 408 && v >= 244 && v <= 320 && (v >= 296 || u >= 380)) continue;
+          if (u >= 752 && u <= 1000 && Math.abs(v - 135) < 12) continue;
+          network.cells[j] = FREE;
+        }
+      }
+    }
+  }
 }
 street(464, 0, 464, 36, 480, 36);
 street(684, 0, 684, 36);

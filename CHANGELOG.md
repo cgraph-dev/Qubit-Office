@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Passeios mais largos entre os edifícios, com lajes e mosaicos por bairro. As vias recebem novos meios-fios e cruzamentos sem discos escuros.
+
 - Abertura — O trem agora percorre o viaduto abaixo do título, com céu contínuo e movimento reduzido.
 - Cidade — Calçadas, bancos e entradas usam as cores dos ambientes internos. Os acessos mantêm o caminho central livre.
 

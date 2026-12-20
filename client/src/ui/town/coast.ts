@@ -1,3 +1,6 @@
+import { roadGrain } from './streetMaterials';
+import { motif } from '../../world/render/districtArt';
+import { finishes } from '../../world/layout/roomStyle';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { ruinCourt } from './ruinCourt';
@@ -423,18 +426,30 @@ export function* coast(
       if (network.walkable(x, y)) {
         const u = x * 4 - 2,
           v = y * 4 - 2;
-        const stone = pavingStone[district(u + 2, v + 2)];
-        r(u, v, 4, 4, stone[(x + y) & 1]);
-        r(u, v, 4, 4, paving(u, v));
-        r(u, v, 4, 0.4, '#75543644');
-        r(u, v, 0.4, 4, '#75543644');
-        r(u + 0.5, v + 0.5, 3.5, 0.4, '#fffbdd99');
-        // Occasional mosaic set into the paving, with the same deterministic joints.
-        if ((x + 2 * y) % 11 === 0) {
-          r(u + 1.1, v + 1.1, 2.2, 2.2, "#98755377");
-          r(u + 1.5, v + 1.5, 1.4, 1.4, "#ffe8a6cc");
-        } else if ((x * 7 + y) % 5 === 0) {
-          r(u + 1, v + 3, 1.2, .3, "#9d70473a");
+        const style = district(u + 2, v + 2);
+        const [ink, enamel, brass] = finishes[style];
+        // Stagger the joints of adjacent courses. Each eight-unit block is
+        // painted in two halves so the edge still follows narrow alleys.
+        const first = (x + y) % 2 === 0;
+        const block = Math.floor((x + y) / 2);
+        r(u, v, 4, 4, pavingStone[style][(block + y) % 2]);
+        r(u, v, 4, .38, '#5740546b');
+        r(u, v + .38, 4, .35, '#fffbe295');
+        if (first) {
+          r(u, v, .38, 4, '#51446066');
+          r(u + .38, v + .4, .35, 3.6, '#fff4db88');
+        }
+        if (first && (block + 3 * y) % 7 === 0 && network.walkable(x + 1, y)) {
+          c.save();
+          c.translate(u + 4, v + 2);
+          c.rotate(Math.PI / 4);
+          r(-1.5, -1.5, 3, 3, ink);
+          r(-1.2, -1.2, 2.4, 2.4, brass);
+          r(-1, -1, 2, 2, enamel);
+          c.rotate(-Math.PI / 4);
+          c.scale(.25, .25);
+          motif(c, style, -3.5, -3.5, brass);
+          c.restore();
         }
       }
   }
@@ -453,51 +468,29 @@ export function* coast(
   }
   c.restore();
   c.lineJoin = 'round';
-  for (const [n, col] of [
-    [31, ink],
-    [30, stone],
-    [27, cream],
-    [24, ink],
-  ] as const)
-    line(roads, n, col);
-  // Keep the carriageway as one continuous anti-aliased surface. The old
-  // stack of dashed bands and repeated grain made every bend look striped at
-  // close zoom. A restrained bevel gives depth without painting lines across
-  // the traffic lane.
-  line(roads, 28, '#242b3d');
-  line(roads, 25, '#d8d5c2');
-  line(roads, 22, '#394252');
-  line(roads, 20, '#4d5668');
-  line(roads, 18.5, '#434c5d');
-  line(roads, 17.5, '#596374');
-  // High-resolution asphalt grain and wet specular flecks are baked into the
-  // settled coast tile. This replaces the broad gradient-strip appearance at
-  // close zoom while keeping the route geometry unchanged.
+  line(roads, 32, '#343049');
+  line(roads, 30, '#ceb490');
+  line(primary, 30, '#eab675');
+  line(collectors, 30, '#b8c2c9');
+  line(roads, 27, '#fff0d3');
+  line(roads, 25, '#25263d');
+  line(roads, 23, '#42475d');
   c.save();
-  c.clip(roads);
-  let asphalt = 9361;
-  const noise = () => { asphalt = (asphalt * 16807) % 2147483647; return asphalt / 2147483647; };
-  for (let i = 0; i < 3600; i++) {
-    const x = noise() * cityWidth, y = 12 + noise() * 620;
-    const light = noise() > .78;
-    c.fillStyle = light ? '#d9e3eb38' : '#0c12202e';
-    c.fillRect(x, y, light ? 1.3 : 1, light ? .55 : .8);
-  }
-  c.globalCompositeOperation = 'screen';
-  c.strokeStyle = '#e9f2ff24'; c.lineWidth = 1.1;
-  c.setLineDash([18, 30]); c.stroke(roads); c.setLineDash([]);
-  // A restrained hierarchy cue gives the arterial a readable edge and keeps
-  // collectors from looking like accidental duplicate lanes.
-  c.strokeStyle = '#f6d98955'; c.lineWidth = .85; c.setLineDash([22, 38]); c.stroke(primary); c.setLineDash([]);
-  c.strokeStyle = '#b7c8d02b'; c.lineWidth = .55; c.setLineDash([10, 28]); c.stroke(collectors); c.setLineDash([]);
+  c.strokeStyle = roadGrain(c);
+  c.lineWidth = 23;
+  c.stroke(roads);
+  // Clip only the paint, leaving the continuous asphalt intact at junctions.
+  const paint = new Path2D();
+  paint.rect(0, 0, cityWidth, cityHeight);
+  for (const [x, y] of junctions) paint.rect(x - 11, y - 11, 22, 22);
+  c.clip(paint, 'evenodd');
+  line(markings, 1, '#ffe4a0', [6, 5]);
   c.restore();
-  line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {
     r(west, v, east - west, 3, ink);
     for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
   }
-  for (const [x, y] of junctions) disc(x, y, 11.6, '#484b5d');
   for (const [x, y] of [...verticalCrossings, ...crossings]) {
     const vertical = verticalCrossings.some(([u, v]) => u === x && v === y);
     c.save();
