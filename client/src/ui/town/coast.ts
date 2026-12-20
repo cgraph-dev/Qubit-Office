@@ -1,5 +1,4 @@
 import { terrainProbe } from './pathMask';
-import { roadGrain } from './streetMaterials';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
@@ -454,24 +453,16 @@ export function* coast(
     [24, ink],
   ] as const)
     line(roads, n, col);
-  // Pavement joints, gutters and aggregate are part of the ground, never over traffic.
-  // Broken kerb stones and inset edge paint follow the road curves.
-  line(roads, 28, '#796f6977', [0.55, 7.5]);
-  // Keep the walk grid's 12-unit exclusion radius and existing curb line.
-  line(roads, 24, '#232d41');
-  line(roads, 23, '#d6d3bc');
-  line(roads, 22, '#414859');
-  line(roads, 19, '#505566');
-  line(roads, 9, '#474c60');
-  // Break the uniform bands with fine aggregate within the carriageway.
-  // Local seed keeps the surrounding garden and prop layout unchanged.
-  for (const n of [4, 8, 11, 14, 17]) {
-    line(roads, n, '#352f492a', [0.6, 11 + n, 0.8, 4 + n, 0.4, 3]);
-    line(roads, n - 0.6, '#efdcba12', [0.8, 14 + n, 0.6, 3, 0.4, 8 + n]);
-  }
-  c.strokeStyle = roadGrain(c);
-  c.lineWidth = 21;
-  c.stroke(roads);
+  // Keep the carriageway as one continuous anti-aliased surface. The old
+  // stack of dashed bands and repeated grain made every bend look striped at
+  // close zoom. A restrained bevel gives depth without painting lines across
+  // the traffic lane.
+  line(roads, 28, '#242b3d');
+  line(roads, 25, '#d8d5c2');
+  line(roads, 22, '#394252');
+  line(roads, 20, '#4d5668');
+  line(roads, 18.5, '#434c5d');
+  line(roads, 17.5, '#596374');
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {

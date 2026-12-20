@@ -3,6 +3,61 @@ let atlas: HTMLImageElement | null = null;
 let atlasLoading = false;
 const atlasWaiters: (() => void)[] = [];
 
+/** Build the exterior material on the GPU. The old atlas is intentionally a
+ * fallback only. Its 148px meadow crop became visibly soft and tiled when the
+ * map camera zoomed in. This material is generated at 1024px and uses smooth
+ * value noise, directional blades and a soft sun gradient so the same tile
+ * remains crisp at every camera scale. */
+function gpuMeadowTile(): HTMLCanvasElement | null {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1024;
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) as WebGL2RenderingContext | null;
+    if (!gl) return null;
+    const compile = (type: number, source: string) => {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error('terrain shader');
+      return shader;
+    };
+    const vertex = compile(gl.VERTEX_SHADER, `#version 300 es
+      in vec2 position; out vec2 uv;
+      void main(){ uv=position*.5+.5; gl_Position=vec4(position,0.,1.); }`);
+    const fragment = compile(gl.FRAGMENT_SHADER, `#version 300 es
+      precision highp float; in vec2 uv; out vec4 color;
+      float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123); }
+      float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y); }
+      float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){v+=noise(p)*a;p*=2.02;a*=.5;} return v; }
+      void main(){
+        vec2 p=uv*12.; float n=fbm(p); float fine=fbm(p*3.2);
+        vec3 base=mix(vec3(.16,.34,.19),vec3(.39,.60,.25),n);
+        base=mix(base,vec3(.52,.67,.29),fine*.22);
+        float light=dot(normalize(vec2(-.65,.76)),uv-.5)*.12;
+        base+=light;
+        vec2 cell=fract(uv*96.); float blade=step(.93,cell.x)*smoothstep(.2,.8,cell.y);
+        base=mix(base,vec3(.67,.78,.34),blade*.55);
+        float flower=step(.992,hash(floor(uv*240.)));
+        base=mix(base,vec3(1.,.72,.80),flower);
+        color=vec4(base,1.);
+      }`);
+    const program = gl.createProgram()!;
+    gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error('terrain link');
+    const buffer = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    gl.useProgram(program);
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(.2, .4, .24, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return canvas;
+  } catch { return null; }
+}
+
 function requestAtlas() {
   if (atlas || atlasLoading) return;
   atlasLoading = true;
@@ -24,14 +79,16 @@ export function prepareTerrainAtlas(): Promise<void> {
 export function terrainMaterialTile(): HTMLCanvasElement | null {
   requestAtlas();
   if (tile !== undefined) return tile;
+  const generated = gpuMeadowTile();
+  if (generated) return (tile = generated);
   if (atlas) {
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 512;
+    canvas.width = canvas.height = 1024;
     const ctx = canvas.getContext('2d')!;
     ctx.imageSmoothingEnabled = true;
     // Enhanced atlas grass tile. A large crop avoids the old low-resolution
     // turf texture while keeping the material repeatable and transparent-safe.
-    ctx.drawImage(atlas, 0, 338, 148, 148, 0, 0, 512, 512);
+    ctx.drawImage(atlas, 0, 338, 148, 148, 0, 0, 1024, 1024);
     return (tile = canvas);
   }
   try {
