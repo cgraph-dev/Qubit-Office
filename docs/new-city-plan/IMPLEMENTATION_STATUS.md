@@ -15,46 +15,46 @@ Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED_FIXTURE`, `LIV
 | A07 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | A08 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | A09 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B01 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B03 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B04 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B05 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B06 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B07 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B08 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B09 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| B10 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C01 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C03 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C04 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C05 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C06 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C07 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C08 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C09 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| C10 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D01 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D03 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D04 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D05 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D06 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D07 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D08 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D09 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| D10 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E01 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E03 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E04 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E05 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E06 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E07 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E08 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E09 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| E10 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
+| B01 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B02 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B03 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B04 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B05 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B06 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B07 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B08 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B09 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| B10 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C01 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C02 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C03 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C04 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C05 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C06 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C07 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C08 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C09 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| C10 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D01 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D02 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D03 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D04 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D05 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D06 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D07 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D08 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D09 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| D10 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E01 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E02 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E03 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E04 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E05 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E06 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E07 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E08 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E09 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
+| E10 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
 | F01 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | F02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | F03 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
@@ -82,7 +82,7 @@ Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED_FIXTURE`, `LIV
 | G11 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | G12 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | H01 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
-| H02 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
+| H02 | TESTED_FIXTURE | evidence/PHASE-41-UNIT-MATRIX.md | Fixture/unit coverage passed. Production, live and owner gates remain open. |
 | H03 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | H04 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
 | H05 | NOT_STARTED | — | Awaiting dependency-ordered implementation. |
