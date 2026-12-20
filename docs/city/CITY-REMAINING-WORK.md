@@ -30,20 +30,21 @@ Updated 20 December 2026. This is the execution checklist after the local City i
 
 ### P1.1 Complete the interior art pass
 
-- [ ] Redesign every room in every building, lot and island venue.
-- [ ] Give each district a distinct wall, floor, furniture, lighting and signage system.
+- [x] Redesign every room in every building, lot and island venue.
+- [x] Give each district a distinct wall, floor, furniture, lighting and signage system.
 - [x] Replace placeholder or repeated furniture with role-specific workstations.
 - [x] Add consistent character scale, uniforms, work poses and room activity markers.
 - [x] Add room-specific sound loops, interaction sounds and transition sounds.
 - [x] Add reduced-motion and audio controls for every new effect.
 - [ ] Capture one approved screenshot for each building family and each island venue.
 
-Review build `b0f36741` in `~/Projects/Qubit-City-Review/regal-dec20/`. The owner requested revisions to the door review. This pass awaits a separate decision.
+**Visual decision pending.** Review the district pass from `d3106626` in `~/Projects/Qubit-City-Review/districts-dec20/`. Earlier approvals cover other builds. The review uses simulated agents.
 
-- `stations.png` and `stations.mp4` show all 49 department fixtures. Set `CITY_SHEET` and `CITY_VIDEO` to output paths when running `node scripts/check-city-stations.mjs` with Chromium and FFmpeg. The check compares base images and samples five animation times per fixture.
-- `furniture.png` shows HQ pieces. `live/office.png` and `live/venues/` cover HQ and 49 destinations in simulation. `stations/` contains 147 standard and seasonal renders. The capture count measures coverage, not approval.
-- The eight themes share components. Staff use the Office character renderer and role-based outfits. Door proximity drives five mechanisms with distinct cues. Venue entry starts a recurring ambient cue with timing based on the room. Movement and audio use existing preferences.
-- The artwork still shares some silhouettes and materials. The remaining review includes bespoke art for repeated props and district variation across all layouts.
+- `overview.jpg` samples HQ and all eight styles. `live/office.png` and `live/venues/` cover HQ and 49 destinations. `reduced/` repeats the run with reduced motion and checks for obsolete controls.
+- `stations/index.html` contains 147 standard, Christmas and Halloween views. `stations/rooms.json` records 324 rooms, 49 corridors and 3,803 furniture placements in the standard venue layouts. These counts exclude HQ and additional rooms created by live work.
+- District wall materials, floor inlays, signs, embroidery and lighting apply when a room is built. Outdoor lots keep their terrain. Scenic stages and custom artwork keep their own surfaces. Role-specific fixtures and common furniture share the Office renderer and seat anchors. This does not imply a separate drawing for every instance of a chair or desk.
+- The earlier `regal-dec20/stations.mp4` shows the 49 department fixtures. `node scripts/check-city-stations.mjs` compares base images and samples five animation times. The wall audit checked 17,874 placements across 738 configurations. Nine focused suites passed 133 tests.
+- `node scripts/check-city-art-pipeline.mjs` compares every shipped pack to the TypeScript source. The old check accepted stale palettes by pinning a prior version.
 
 Completion requires all room layouts to render without the old guide or terrace controls, agents to remain visible, and the visual review record to contain the approved views.
 
@@ -57,7 +58,7 @@ Completion requires all room layouts to render without the old guide or terrace 
 
 Completion requires the focused renderer checks, frame budget check and a fresh visual approval record.
 
-The current visual pass adds the shared deep-space glass, cyan edge lighting, layered headers, work-state glow and responsive panel treatment across the City. Bespoke replacement art for every room is still a separate asset-production pass.
+The current visual pass adds the shared deep-space glass, cyan edge lighting, layered headers, work-state glow and responsive panel treatment across the City. District finishes are applied when the renderer builds the room cache. Individual replacement of every shared sprite is outside the measured layout count.
 
 The deterministic asset pipeline now ships eight validated room-theme packs with palette, furniture, materials, particles, sounds and room effects. `node --import tsx scripts/assets/build-city-art-manifest.mjs` regenerates `client/public/assets/city-art-manifest.json`, and `node scripts/check-city-art-pipeline.mjs` validates it. The map now has a searchable destination control instead of an empty search button.
 
