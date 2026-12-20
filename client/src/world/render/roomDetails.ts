@@ -462,6 +462,17 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     const u = f.ax + Math.round(2 * Math.sin(tick * 1.6));
     const v = f.ay - (kind === 'plant_small' ? 12 : 21);
     c.save();
+    if(f.dye){
+      const petal='#'+f.dye.slice(7);
+      const spread=kind==='plant_tall'?5:3;
+      for(const side of [-1,0,1]){
+        const x=f.ax+side*spread+Math.round(Math.sin(tick*1.6+side));
+        const y=v+(side===0?-3:side);
+        c.fillStyle='#175342';c.fillRect(x-2,y,5,2);
+        c.fillStyle=petal;c.fillRect(x-1,y-1,3,1);c.fillRect(x,y-2,1,3);
+        c.fillStyle=ivory;c.fillRect(x,y-1,1,1);
+      }
+    }
     c.globalAlpha *= .36 + .23 * Math.sin(tick * 1.9);
     c.fillStyle = finishes[style][3];
     c.fillRect(u - 2, v, 2, 1);

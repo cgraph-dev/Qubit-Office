@@ -1,3 +1,4 @@
+import {embroider} from './venueCrests';
 import {currentWeather} from '../climate';
 import {finishes,roomStyle,type Finish} from '../layout/roomStyle';
 import type {AreaLayout} from '../layout/types';
@@ -71,7 +72,7 @@ export function parquet(c:C,a:AreaLayout,place?:string){
       const v=south?32:h-34;
       box(c,x-24,v,48,14,ink+'64');box(c,x-23,v,46,12,base);
       box(c,x-22,v+1,44,10,trim);box(c,x-21,v+2,42,8,base);
-      for(let n=-18;n<=18;n+=6)box(c,x+n-1,v+5,3,2,gold);
+      embroider(c,place,x,v+3,gold,'#fff5cd');
     }
   }
   c.restore();

@@ -1,3 +1,4 @@
+import {venueDye} from './venueCrests';
 import {parquet} from './interiorArt';
 import { finishSurface } from './floorFinish';
 import { roomStyle } from '../layout/roomStyle';
@@ -26,6 +27,7 @@ export const WALL_MARGIN = 16;
 const DYNAMIC_WALL: ReadonlySet<FurnitureKind> = new Set<FurnitureKind>(['window', 'clock', 'whiteboard', 'tv', 'elevator', 'light_switch', 'sign', 'mirror']);
 
 export interface FurnVis {
+  dye?: string;
   id: string;
   kind: FurnitureKind;
   variant?: string;
@@ -76,7 +78,30 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
 }
 
 /** Sprites de um móvel com tolerância a falhas da arte (stub, variante desconhecida...). */
-export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; variant?: string; seed: number; states: (FurnitureSprites | null | undefined)[] }, state = 0): FurnitureSprites | null {
+const dyedSprites = new WeakMap<Sprite,Map<string,Sprite>>();
+function upholstered(sprite:Sprite,dye:string){
+  let variants=dyedSprites.get(sprite);
+  if(!variants)dyedSprites.set(sprite,variants=new Map());
+  const cached=variants.get(dye);
+  if(cached)return cached;
+  const [canvas,c]=makeCanvas(sprite.canvas.width,sprite.canvas.height);
+  c.drawImage(sprite.canvas,0,0);
+  // Preserve the artist's original shading, metal feet and transparent edges.
+  const pixels=c.getImageData(0,0,canvas.width,canvas.height);
+  const bytes=pixels.data;
+  const rgb=[0,2,4].map(n=>parseInt(dye.slice(n,n+2),16));
+  for(let i=0;i<bytes.length;i+=4){
+    const value=Math.max(bytes[i],bytes[i+1],bytes[i+2]);
+    if(bytes[i+3]<230||value<66||value>230||bytes[i]>215&&bytes[i+1]>144)continue;
+    for(let n=0;n<3;n++)bytes[i+n]=bytes[i+n]*.18+rgb[n]*value/165*.82+Math.max(0,value-140)*.65;
+  }
+  c.putImageData(pixels,0,0);
+  const result={...sprite,canvas};
+  variants.set(dye,result);
+  return result;
+}
+
+export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; dye?:string; variant?: string; seed: number; states: (FurnitureSprites | null | undefined)[] }, state = 0): FurnitureSprites | null {
   const hit = f.states[state];
   if (hit !== undefined) return hit;
   let s: FurnitureSprites | null = null;
@@ -87,6 +112,10 @@ export function furnitureSprites(art: ArtModule, f: { kind: FurnitureKind; varia
     if (s && !s.base?.canvas) s = null;
   } catch {
     s = null;
+  }
+  if(s && f.dye && !f.variant?.startsWith('rock:') &&
+      ['armchair','sofa','bench','office_chair','office_chair_front','cafe_chair','stool','cafe_seat'].includes(f.kind)){
+    s={base:upholstered(s.base,f.dye),front:s.front&&upholstered(s.front,f.dye)};
   }
   f.states[state] = s;
   return s;
@@ -251,7 +280,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   }
   roomFinish(fctx, layout);
   officeInlay(fctx, layout);
-  parquet(fctx,layout,layout.promenade??layout.feature);
+  parquet(fctx,layout,place??layout.promenade??layout.feature);
   for (const rug of layout.rugs) {
     const weave = {corridor:'#185066', room: ['#294f6c','#1c635f','#573956'][Math.abs(rug.seed)%3],
       reception:'#135366', lounge:'#633456', cafe:'#365771', restroom:'#396c76'}[layout.kind];
@@ -322,6 +351,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     return {
       id: f.id,
       kind: f.kind,
+      dye: venueDye(place),
       variant: styledFurnitureVariant(f.kind, f.variant, style),
       seed: hash32(f.id),
       ax,
