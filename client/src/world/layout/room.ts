@@ -154,10 +154,13 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
     spot('switch', DOOR_X - 1, north ? 10 : 2, north ? 'down' : 'up');
     return featureRoom(b, theme.feature, theme.installations);
   }
+  // Consume the same decoration seed and reserve the same number of IDs
+  // on both sides. A relocating project must retain its desk assignments.
+  const poster = pick(POSTERS);
   if (north) {
     wallItem('whiteboard', 4.5, undefined, { order: 0.6 });
     wallItem('clock', 10, undefined, { order: 0.7 });
-    wallItem('poster', 11.1, pick(POSTERS), { order: 0.5 });
+    wallItem('poster', 11.1, poster, { order: 0.5 });
     wallItem('window', 12.75, undefined, { order: 0.4 });
     // interruptor ao lado da porta, na mureta (por dentro)
     wallItem('light_switch', DOOR_X - 0.5, 'on', { ly: 12, on: 'south', order: 0.8 });
@@ -166,6 +169,7 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
     wallItem('whiteboard', 2.5, undefined, { order: 0.6 });
     wallItem('light_switch', DOOR_X - 0.5, 'on', { order: 0.8 });
     wallItem('window', 13, undefined, { order: 0.4 });
+    spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
     spot('switch', DOOR_X - 1, 2, 'up', { dy: -3 });
   }
   spot('whiteboard', north ? 4 : 2, 2, 'up', { dx: 8, dy: 2 });
@@ -224,7 +228,7 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   furn('bookshelf', shelfX, 2, undefined, { order: 0.25 });
   spot('shelf', shelfX, 3, 'up', { dx: 8, dy: -2 });
   furn('plant_tall', 14, 2, tall, { order: 0.2 });
-  spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
+  if (north) spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
   const column = Math.floor(rng() * 3);
   if (theme.installations) {
     furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
