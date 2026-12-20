@@ -46,80 +46,77 @@
     <canvas id="world"></canvas>
     <div id="city-boot" class="ui-splash" role="status" aria-live="polite">
       <i class="city-speed" aria-hidden="true"></i>
-      <svg class="city-horizon" viewBox="0 0 1080 440" preserveAspectRatio="none" aria-hidden="true">
+      <svg class="city-horizon" aria-hidden="true" viewBox="0 0 1440 340" preserveAspectRatio="none">
         <defs>
-          <linearGradient id="loader-sky" x2="0" y2="1">
-            <stop stop-color="#0a1028"/>
-            <stop offset=".58" stop-color="#202854"/>
-            <stop offset="1" stop-color="#6c416c"/>
-          </linearGradient>
-          <pattern id="loader-windows" width="18" height="24" patternUnits="userSpaceOnUse">
-            <rect width="18" height="24" fill="#182044"/>
-            <rect x="3" y="4" width="4" height="7" rx="1" fill="#ffd98a"/>
-            <rect x="11" y="14" width="4" height="7" rx="1" fill="#75cbd0"/>
+          <pattern id="qc-lit" width="47" height="39" patternUnits="userSpaceOnUse">
+            <rect width="47" height="39" fill="#222146"/>
+            <path fill="#48406b" d="M2 3h42v5H2zm0 10h42v5H2zm0 10h42v5H2zm0 10h42v5H2z"/>
+            <path fill="#ffa783" d="M2 3h7v5H2zm19 0h15v5H21zM12 13h7v5h-7zM2 23h18v5H2zm28 10h6v5h-6z"/>
+            <path fill="#85dede" d="M38 13h6v5h-6zM22 23h6v5h-6z"/>
           </pattern>
-          <filter id="loader-soft-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="8" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
+          <pattern id="qc-span" width="160" height="58" patternUnits="userSpaceOnUse">
+            <path fill="#110f29" d="M0 0h160v9q-68 0-68 49H68Q68 9 0 9Z"/>
+            <path fill="#41305a" d="M65 19l10 27v12h-5V44L48 16z"/>
+          </pattern>
+          <g id="qc-tower">
+            <path fill="#14142f" d="M0 220V48h10V23h18V11h6V0h2v11h6v12h14v25h11v172z"/>
+            <path fill="url(#qc-lit)" d="M4 220V52h11V28h35v24h12v168z"/>
+            <path fill="#151637" d="M37 24h18v24h11v172H37Z" opacity=".8"/>
+            <path stroke="#ffa67a" stroke-width="2" d="M10 24h27M0 49h37M2 50v152"/>
+            <circle class="beacons" cx="35" cy="0" r="2" fill="#ff537f"/>
+          </g>
+          <g id="qc-block">
+            <path fill="#141432" d="M0 160V68h27V45h14v23h16v30h8V22h8V7h22v15h9v61h33V53h39v107z"/>
+            <path fill="url(#qc-lit)" d="M4 160V72h47v88zm65 0V26h30v134zm73 0V57h28v103z"/>
+            <path fill="#ed867d" d="M65 21h39v2H65zm72 31h39v2h-39z"/>
+          </g>
+          <pattern id="qc-glass" y="5" width="14" height="12" patternUnits="userSpaceOnUse">
+            <rect width="11" height="10" rx="1" fill="#ffdb99"/>
+            <path fill="#fff6cd" d="M0 0h11v2H0z"/>
+          </pattern>
+          <g id="qc-car">
+            <rect x="7" y="24" width="115" height="4" fill="#111126"/>
+            <path stroke="#16172b" stroke-width="8" stroke-linecap="round" d="M16 28h8m79 0h8"/>
+            <rect width="128" height="25" rx="4" fill="#b3d4e5"/>
+            <path fill="#252444" d="M0 4h128v13H0zM34-3h49v3H34z"/>
+            <path fill="url(#qc-glass)" d="M2 5h124v11H2z"/>
+            <path fill="#e64367" d="M0 18h128v5H0z"/>
+            <path stroke="#55789a" stroke-width="11" d="M19 3v22m90 0V3"/>
+            <path stroke="#fff1ba" stroke-width="6" d="M19 6v10m90 0V6"/>
+          </g>
         </defs>
-        <rect width="1080" height="440" fill="url(#loader-sky)"/>
-        <circle cx="870" cy="116" r="92" fill="#ffb876" opacity=".1"/>
-        <circle cx="870" cy="116" r="54" fill="#ffd794" opacity=".86" filter="url(#loader-soft-glow)"/>
-        <g fill="#d5b6d2" opacity=".48">
-          <circle cx="92" cy="82" r="1.5"/><circle cx="176" cy="124" r="1"/><circle cx="274" cy="68" r="1.4"/>
-          <circle cx="764" cy="70" r="1.2"/><circle cx="952" cy="64" r="1.4"/><circle cx="1010" cy="142" r="1"/>
+        <path fill="#a05076" d="M0 70l91 28 107-78 93 86 55-18 134 76 129-33 113 52 148-62 56 10 101-64 63 18 105-73 97 82 66-15 82 38v223H0Z"/>
+        <path fill="#ffbe92" d="M128 71l70-51 49 45-36-16-6 10-13-21-19 18 1-9zM1113 69l82-57 60 51-51-28 9 19-24-21-23 23 5-15z"/>
+        <path fill="#633e71" d="M0 129l185-44 168 69 60-10 143 43 257-21 180-58 126 36 201-61 120 33v224H0Z"/>
+        <g opacity=".57">
+          <use href="#qc-block" x="30" y="84"/><use href="#qc-block" x="206" y="77"/>
+          <use href="#qc-block" x="382" y="120"/><use href="#qc-block" x="558" y="152"/>
+          <use href="#qc-block" x="734" y="144"/><use href="#qc-block" x="910" y="112"/>
+          <use href="#qc-block" x="1086" y="88"/><use href="#qc-block" x="1262" y="64"/>
         </g>
-        <path fill="#3a2a57" d="M0 282 130 214 252 276 392 208 528 282 684 206 816 272 954 196 1080 252V440H0Z"/>
-        <g stroke="#8ed8de" stroke-width="2" opacity=".45">
-          <path d="M0 286H1080"/><path d="M0 326H1080"/><path d="M0 366H1080"/>
-        </g>
-        <g>
-          <path fill="#101831" d="M70 440V188h34v-34h62v34h28v252Z"/>
-          <path fill="url(#loader-windows)" d="M84 430V202h98v228Z"/>
-          <path fill="#26365c" d="M74 188h112v10H74Zm54-34h20v34h-20Z"/>
-          <path fill="#101831" d="M250 440V144h42v-42h72v42h35v296Z"/>
-          <path fill="url(#loader-windows)" d="M266 430V160h116v270Z"/>
-          <path fill="#26365c" d="M250 144h149v11H250Zm65-42h28v42h-28Z"/>
-          <path fill="#101831" d="M820 440V166h38v-30h74v30h32v274Z"/>
-          <path fill="url(#loader-windows)" d="M836 430V182h112v248Z"/>
-          <path fill="#26365c" d="M820 166h144v10H820Zm60-30h26v30h-26Z"/>
-          <path fill="#101831" d="M990 440V214h28v-34h42v260Z"/>
-          <path fill="url(#loader-windows)" d="M1002 430V228h66v202Z"/>
-        </g>
-        <path fill="#0b1026" d="M0 430h1080v10H0Z"/>
-        <path stroke="#f5cb91" stroke-width="3" opacity=".8" d="M0 430h1080"/>
-        <g class="night-train" transform="translate(390 392)">
-          <rect width="190" height="24" rx="5" fill="#16213e" stroke="#8ce4e2" stroke-width="2"/>
-          <rect x="12" y="6" width="28" height="8" rx="2" fill="#f7d58a"/>
-          <rect x="48" y="6" width="28" height="8" rx="2" fill="#f7d58a"/>
-          <rect x="84" y="6" width="28" height="8" rx="2" fill="#f7d58a"/>
-          <rect x="120" y="6" width="28" height="8" rx="2" fill="#f7d58a"/>
-          <path fill="#f65e82" d="M0 19h190v5H0Z"/>
+        <use href="#qc-tower" x="98" y="43"/><use href="#qc-tower" x="1324" y="36"/>
+        <use href="#qc-block" y="110"/><use href="#qc-block" x="176" y="122"/>
+        <use href="#qc-block" x="352" y="157"/><use href="#qc-block" x="528" y="191"/>
+        <use href="#qc-block" x="704" y="176"/><use href="#qc-block" x="880" y="169"/>
+        <use href="#qc-block" x="1056" y="125"/><use href="#qc-block" x="1232" y="134"/>
+        <use href="#qc-tower" x="302" y="79"/><use href="#qc-tower" x="1112" y="61"/>
+        <path fill="#302043" d="M0 265h1440v75H0z"/>
+        <path stroke="#ffac83" d="M0 306h1440M420 315h212m123 8h260m-840 6h155"/>
+        <path fill="url(#qc-span)" d="M0 290h1440v50H0z"/>
+        <path fill="#111129" d="M0 268h1440v23H0z"/>
+        <path stroke="#746587" stroke-width="3" d="M0 270h1440M0 278h1440"/>
+        <path stroke="#ffbd87" stroke-width="2" d="M0 268h1440"/>
+        <path stroke="#ffbf88" stroke-dasharray="6 74" stroke-width="3" d="M0 285h1440"/>
+        <g transform="translate(0 236)">
+          <g class="night-train">
+            <use href="#qc-car"/><use href="#qc-car" x="130"/><use href="#qc-car" x="260"/>
+            <path fill="#e0e9ed" d="M382 0h9q5 0 21 18v7h-30z"/>
+            <path fill="#181c37" d="M385 4h10l10 11h-20z"/>
+            <path fill="#ffecb8" d="M405 19h7v3h-7z"/>
+          </g>
         </g>
       </svg>
       <div class="city-loader">
-        <svg class="city-impact" viewBox="0 0 1200 480" aria-hidden="true">
-          <g class="aura" stroke="#100c28" stroke-width="6" stroke-linejoin="bevel">
-            <path fill="#28eaf9" d="M624 235 276 14 437 170 174 99 266 173 -182 94 197 220 0 248 207 264 -120 442 373 311 300 397Z"/>
-            <path fill="#ff387b" d="M547 248 845 30 807 122 1290 0 985 166 1186 154 991 228 1380 304 939 289 1060 357 764 292 908 441Z"/>
-            <path fill="#fff5c3" d="M113 186 424 208 325 145 552 205 509 88 633 196 953 94 852 187 1154 154 926 221 1122 276 843 261 931 326 652 274 668 380 574 286 317 359 354 302 76 342 345 239Z"/>
-            <path fill="#ffc34e" d="M624 200 744 4 671 162 762 126 542 425 604 271 526 315Z"/>
-          </g>
-          <g transform="translate(600 240) rotate(-6) scale(1 .34)" fill="none">
-            <g class="shock">
-              <path stroke="#29faff" stroke-width="9" d="M-456 0a456 456 0 0 1 456-456"/>
-              <path stroke="#fffacc" stroke-width="4" d="M-456 0a456 456 0 0 1 800-299"/>
-              <path stroke="#ff3980" stroke-width="12" d="M456 0A456 456 0 0 1 0 456"/>
-              <path stroke="#fffacc" stroke-width="4" d="M456 0A456 456 0 0 1-344 299"/>
-              <path fill="#fffdf3" d="M0-456l-52-15 17 15-17 15zM0 456l52 15-17-15 17-15z"/>
-            </g>
-          </g>
-          <g class="shards" fill="#ffdf77" stroke="#110d28" stroke-width="3">
-            <path d="m229 148 45 12 -18 13zM337 94l15 5 18 27zM691 70l18 -25 -4 23zM923 125l56 -32 -24 27zM1072 310l55 24 -41 -4zM812 359l34 25 -15 -26zM276 348l-81 55 42 -45z"/>
-            <path fill="#fff" d="M394 64l6 23 25 6 -25 6 -6 22 -6 -22 -23 -6 23 -6zM962 299l5 22 21 5 -21 5 -5 22 -5 -22 -22 -5 22 -5zM178 235l6 18 17 6 -17 5 -6 20 -5 -20 -17 -5 17 -6z"/>
-          </g>
-        </svg>
         <strong aria-label="Qubit City">
           <span class="city-kana" aria-hidden="true" lang="ja">キュービット・シティ</span>
           <svg class="city-wordmark" aria-hidden="true" viewBox="0 0 884 166">

@@ -1,79 +1,71 @@
-/* Painted before the client bundle starts. The map reuses the same title card. */
+/* One sky for startup and the map transition. The bridge occupies the lower third. */
 #city-boot, .ui-town-loading {
   position: fixed; inset: 0; isolation: isolate; overflow: hidden;
   display: grid; place-items: center; color: #ffda84;
-  background: #0a1028;
+  background: radial-gradient(ellipse at 48% 95%, #ffdc96, transparent 47%),
+    linear-gradient(#080e2a, #223361 32%, #915084 57%, #ff916c 75%, #ffc58b);
 }
 #city-boot { z-index: 9999 }
 #city-boot.is-hidden, .ui-town-loading.is-hidden { opacity: 0; pointer-events: none }
 :is(#city-boot,.ui-town-loading) .city-horizon {
-  position:absolute; bottom:0; width:100%; height:min(66%,78vw); z-index:-1;
+  position:absolute; bottom:0; width:max(100%,144vh); height:max(23.61vw,34vh); left:50%; translate:-50% 0; z-index:-1;
 }
 .city-speed {
   position:absolute; inset:0; pointer-events:none; z-index:-2;
-  background:radial-gradient(ellipse at 50% 75%, #ffb87622, transparent 52%),
-             linear-gradient(180deg, #0a1028 0%, #101a39 58%, #302347 100%);
+  background:radial-gradient(circle,#fff6c1 1px, transparent 1.4px) 0 0/193px 137px,
+             radial-gradient(circle,#90cffa 1px, transparent 1.3px) 0 0/107px 167px;
+  mask-image:linear-gradient(black,transparent 58%);
+}
+.city-speed::before {
+  content:""; position:absolute; left:14%; top:13%; width:min(8vw,10vh); aspect-ratio:1;
+  border-radius:50%; box-shadow:inset min(1.3vw,1.8vh) -.5vh #fff7ce;
+  transform:rotate(-30deg);
 }
 .city-loader {
-  position:relative; text-align:center; width:min(72vw,104vh,820px);
-  transform:translateY(-4vh); isolation:isolate; line-height:1;
+  position:absolute; top:34%; left:50%; translate:-50% -50%;
+  display:grid; justify-items:center; gap:clamp(8px,2vh,20px);
+  text-align:center; width:92vw; line-height:1;
 }
-.city-loader::before {
-  content:""; position:absolute; inset:-12% -8%; border:1px solid #8ce4e277;
-  border-radius:50%; pointer-events:none; z-index:-1;
-  box-shadow:0 0 42px #58d8e522, inset 0 0 32px #ff719b12;
-}
-.city-loader .city-impact {
-  position:absolute; top:50%; left:50%; width:122%; height:auto;
-  translate:-50% -50%; overflow:visible; pointer-events:none; z-index:-1; display:none;
-}
-.city-loader strong {display:block;position:relative;transform:rotate(-2deg);line-height:0}
+.city-loader strong {display:block;width:min(78vw,86vh,860px);line-height:0}
 .city-loader .city-wordmark {width:100%;height:auto;overflow:visible}
 .city-wordmark use {stroke-linejoin:bevel;paint-order:stroke fill}
 .city-loader .city-kana {
-  display:block;position:absolute;left:50%;top:-6%;transform:translate(-50%,-100%) skew(-10deg);
-  font:900 clamp(11px,1.3vw,18px)/1.3 system-ui,sans-serif;
-  letter-spacing:.22em; padding:.19em .8em;white-space:nowrap;
-  color:#fff1b1;background:#110d28;box-shadow:-5px 0 #50f6ff,5px 0 #ff4280;
+  display:flex; align-items:center; justify-content:center; gap:1em; margin-bottom:2vh;
+  font:700 clamp(11px,1.4vw,18px)/1.3 system-ui,sans-serif;
+  letter-spacing:.3em; color:#ffe7ae;
 }
+.city-kana::before,.city-kana::after {content:""; width:9%;height:1px;background:#ffdd96}
 .city-loader p {
-  position:absolute; top:calc(100% + clamp(15px,4vh,40px)); left:50%; translate:-50% 0;
-  font:700 clamp(12px,1.3vw,16px)/1.45 system-ui,sans-serif;
-  color:#fffbea; width:max-content; max-width:min(86vw,540px);margin:0;
-  background:#101a35e8; border:1px solid #8ce4e2; padding:.55em 1.3em;
-  box-shadow:0 10px 28px #05081688; backdrop-filter:blur(8px);
+  font:600 clamp(12px,1.2vw,16px)/1.45 system-ui,sans-serif;
+  color:#fffbea; max-width:min(86vw,540px);margin:0;
+  background:#161432e6; border-radius:5px; padding:.45em 1em;
 }
 .city-loader p:empty {display:none}
 .city-loader .city-charge {
-  position:absolute; left:50%; translate:-50% 0; top:106%; width:30%; height:5px;
-  transform:skew(-28deg); background:repeating-linear-gradient(90deg,#ffdf81 0 8px,#191431 8px 11px);
-  border:1px solid #8ce4e2;
+  width:min(42vw,224px);height:3px;overflow:hidden;background:#17173388;border-radius:4px;
+}
+.city-charge::after {
+  content:"";display:block;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,#ffcb68,#fffce4,#ffcb68,transparent);
+}
+.city-horizon .night-train {transform:translateX(514px)}
+@media (min-aspect-ratio: 2/1) {
+  :is(#city-boot,.ui-town-loading) .city-horizon {height:min(53vh,23.61vw); width:100%}
+  .city-loader {top:30%}
 }
 @media (max-height:450px) {
-  .city-loader{transform:translateY(-6vh);width:min(78vw,103vh)}
-  .city-loader p{top:calc(100% + 24px)}
+  .city-loader strong {width:min(60vw,65vh)}
+  .city-loader {gap:5px;top:31%}
+  .city-loader p {font-size:11px;padding:.3em .6em}
 }
 @media (prefers-reduced-motion:no-preference) {
   #city-boot.is-hidden, .ui-town-loading.is-hidden {transition:opacity .12s}
-  .city-loader strong {animation:city-hit .7s both}
-  .city-loader::before {animation:loader-ring 8s linear infinite}
-  .city-impact .shock {display:none}
-  .city-impact .shards {transform-origin:center;animation:city-sparks .58s both}
-  .city-loader .city-charge {animation:city-charge .56s linear infinite}
-  .city-horizon .night-train {animation:commute 4.2s -1.35s linear infinite}
-  .city-horizon .beacons {animation:beacons 1.8s alternate infinite}
-  @keyframes city-hit {
-    0% {transform:rotate(-2deg) scale(.94);opacity:.2}
-    45% {transform:rotate(-2deg) scale(1.02);opacity:1}
-    100% {transform:rotate(-2deg) scale(1)}
-  }
-  @keyframes loader-ring {to {transform:rotate(360deg)}}
-  @keyframes city-sparks {
-    0%,19% {transform:scale(0)}
-    34% {transform:scale(.88) rotate(-8deg)}
-    100% {transform:scale(1.22) rotate(4deg)}
-  }
-  @keyframes city-charge {to{background-position:33px 0}}
-  @keyframes commute {from{transform:translateX(-270px)}to{transform:translateX(1100px)}}
-  @keyframes beacons {from{opacity:.4}to{opacity:1}}
+  .city-loader strong {animation:qc-arrive .42s ease-out}
+  .city-charge::after {animation:qc-sweep 1.6s ease-in-out infinite}
+  .city-horizon .night-train {animation:qc-commute 8s -3.2s linear infinite}
+  .city-horizon .beacons {animation:qc-beacons 1.8s alternate infinite}
+  @keyframes qc-arrive {from{transform:translateY(8px);opacity:.5}}
+  @keyframes qc-sweep {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  @keyframes qc-commute {from{transform:translateX(-420px)}to{transform:translateX(1444px)}}
+  @keyframes qc-beacons {from{opacity:.4}to{opacity:1}}
 }
