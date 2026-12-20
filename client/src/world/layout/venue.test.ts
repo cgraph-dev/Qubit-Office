@@ -41,7 +41,7 @@ function checkFace(area: AreaLayout) {
     const wall = door.y === area.rect.y ? 'face' : 'south';
     const segments = area.walls.filter(w => w.kind === wall);
     const start = door.x * TILE, end = (door.x + door.w) * TILE;
-    const cutout = segments.some(w => w.doorways?.some(o => o.x === start && o.w === end - start));
+    const cutout = segments.some(w => w.kind !== 'cap' && w.doorways?.some(o => o.x === start && o.w === end - start));
     // The lounge has a masonry wall on the left and glass on the right.
     const gap = segments.some(w => w.x + w.w === start) && segments.some(w => w.x === end)
       && segments.every(w => w.x + w.w <= start || w.x >= end);
