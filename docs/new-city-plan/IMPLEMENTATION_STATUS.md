@@ -1,6 +1,6 @@
 # Ultimate implementation status
 
-Updated 2026-12-20. This is the single work ledger for the ultimate handbook.
+Updated 2026-12-21. This is the single work ledger for the ultimate handbook.
 
 Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED_FIXTURE`, `LIVE_VERIFIED`, `OWNER_ACCEPTED`, `BLOCKED`, or `NOT_APPLICABLE`.
 
@@ -97,3 +97,25 @@ Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED_FIXTURE`, `LIV
 - `OWNER_ACCEPTED` requires an owner approval record.
 - A failed gate blocks dependent phases.
 - The checker must report missing IDs, duplicate IDs, invalid statuses, and missing evidence files.
+
+## Eastern district review · 2026-12-21
+
+Commit `880f38b4` expands the default outdoor map. The original mainland
+street plan still serves the former sites. Two footbridges and a shuttle
+connect the new district. The classic map and interior layouts are unchanged.
+
+`client/src/ui/town/lotAccess.test.ts` checks the parcel areas against the
+previous dimensions, the estate boundary, garden seats, zoo annex clearance,
+beach pier and terminal access. The estate comparison uses the sum of all
+three previous plots. The zoo multiplier covers the main plot. Its separate
+western habitat walk has its own bounds.
+
+The client build and typecheck passed. The focused run passed 112 tests
+across 16 files. The sidewalk check reached 2,352 ordered destination pairs.
+The separate infrastructure audit passed 28 route pairs and 47 crossings.
+
+Local browser captures are in `~/Projects/Qubit-City-Review/districts-dec21/`.
+They use mock occupants with the clock fixed at noon or 23:00. Start with
+`district.png`, `zoo.png`, `estate.png`, `mountain.png` and `fair-night.png`.
+The original activities continue on the resized sports and leisure plots.
+Owner review is pending. No handbook-wide acceptance is implied.
