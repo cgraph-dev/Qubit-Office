@@ -1,4 +1,3 @@
-import { roadGrain } from './streetMaterials';
 import { crossings, roads } from './streets';
 
 // Keep kerbs, centre markings and traffic on the same centre lines.
@@ -88,7 +87,10 @@ export function avenues(c: CanvasRenderingContext2D) {
     c.lineWidth = w;
     c.stroke(all);
   }
-  c.strokeStyle = roadGrain(c);
+  // Keep the road surface continuous and smooth at close zoom. Fine grain is
+  // provided by the animated exterior material pass instead of a repeating
+  // pixel texture over the whole street network.
+  c.strokeStyle = '#45485c';
   c.lineWidth = 33;
   c.stroke(all);
   c.setLineDash([9, 9]);

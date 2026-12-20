@@ -170,8 +170,6 @@ export function* coast(
   c.restore();
   c.fillStyle = '#82ad59';
   c.fill(shore);
-  // Distinct meadow material below lots and roads. The clip keeps the path mask unchanged.
-  meadowMaterial(c, shore);
   c.save();
   c.clip();
   line(shore, 8, '#525267');
@@ -194,6 +192,10 @@ export function* coast(
   }
   yield;
   turf(c, 0, 0, cityWidth, 763);
+  // Apply the high-resolution meadow after the legacy turf fill. The former
+  // order painted the old tile over this pass, which made close zoom appear
+  // unchanged.
+  meadowMaterial(c, shore);
   yield;
   dryCoast(c);
   yield;
