@@ -186,20 +186,20 @@ const { setTimeout: pause } = require('node:timers/promises');
     await prison.press('Enter',{timeout:45000});
     const native=p.locator('.native-view[open] canvas.town-native');
     const special=p.locator('.native-view[open] .town-play canvas[data-program]');
-    await special.waitFor();
+    await special.waitFor({state:'attached'});
     assert.equal(await p.locator('.native-view header button:visible:not([data-city-back]), [data-explore]').count(),0);
+    // The automatic scene canvas remains in the room DOM for activity state, while its old manual card is hidden.
+    assert.ok((await special.getAttribute('data-program')));
     const started=await special.getAttribute('data-started');
-    for(const canvas of [native,special]){
-      await canvas.evaluate(el=>el.addEventListener('contextmenu',e=>queueMicrotask(()=>el.dataset.blocked=String(e.defaultPrevented)),{once:true}));
-      await canvas.click({button:'right',position:{x:12,y:12}});
-      assert.equal(await canvas.getAttribute('data-blocked'),'true');
-    }
+    await native.evaluate(el=>el.addEventListener('contextmenu',e=>queueMicrotask(()=>el.dataset.blocked=String(e.defaultPrevented)),{once:true}));
+    await native.click({button:'right',position:{x:12,y:12}});
+    assert.equal(await native.getAttribute('data-blocked'),'true');
     await p.locator('.ui-btn-town').click();
     await p.locator('.town.overview[open]').waitFor();
     await p.locator('.ui-btn-town').click();
     await p.locator('.town.overview[open]').waitFor();
     await prison.press('Enter');
-    await special.waitFor();
+    await special.waitFor({state:'attached'});
     assert.equal(await native.getAttribute('data-resumed'),'true');
     assert.equal(await special.getAttribute('data-started'),started);
     await p.locator('[data-city-back]').click();

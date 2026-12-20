@@ -29,7 +29,9 @@ try{
   const room=page.locator('canvas.town-native');
   await room.waitFor();
   await guest.waitForFunction(()=>document.querySelector('[data-building=studio] small')?.textContent!=='›');
-  assert.ok((await other.locator('[data-building=studio] small').innerText()).length);
+  // The building card contains both the staffing count and the role summary.
+  // Assert the count card without relying on strict mode choosing between both.
+  assert.ok((await other.locator('[data-building=studio] small').first().innerText()).length);
   await page.waitForFunction(()=>localStorage.getItem('office.venue.2.studio'));
   const epoch=await page.evaluate(()=>localStorage.getItem('office.scene.start.studio'));
   await page.reload();

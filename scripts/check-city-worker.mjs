@@ -16,12 +16,13 @@ try{
   await panel.getByLabel('Office',{exact:true}).selectOption('studio');
   await panel.getByLabel('Skills',{exact:true}).selectOption('omc/reviews');
   await button('Auto hire').click();
-  await panel.getByText('Inspect repository',{exact:true}).click();
-  await panel.getByLabel('Inspect repository',{exact:true}).selectOption('git');
-  const runner=process.env.CITY_CODEX==='1'?'Codex':'Qubit';
-  await panel.getByLabel('Local worker').selectOption(runner.toLowerCase());
+  await panel.locator('summary').filter({hasText:/Local tools|Ferramentas locais/}).click();
+  const repository = panel.getByLabel('Inspect repository',{exact:true});
+  await repository.selectOption('git');
+  const runner=process.env.CITY_CODEX==='1'?'Codex CLI':'Qubit CLI agent';
+  await panel.getByLabel('Local worker').selectOption(process.env.CITY_CODEX==='1'?'codex':'qubit-cli');
   await panel.getByPlaceholder('Message',{exact:true}).fill('Start with CITY-718. In one sentence, summarize the Git status supplied.');
-  await button('Send · '+runner+' CLI · Strata').click();
+  await button('Send · '+runner+' · Strata').click();
   const job=panel.locator('article').first();
   await job.getByText(/sha256:/).waitFor({timeout:170000});
   assert.match(await job.locator('p').last().innerText(),/CITY-718/);
@@ -32,7 +33,7 @@ try{
   const j=state.jobs[0];
   assert.equal(j.channel,'room/studio');
   assert.equal(j.members[0].office,'studio');
-  assert.ok(j.outputs[0].model.startsWith(runner+' · '));
+  assert.ok(j.outputs[0].model.startsWith(process.env.CITY_CODEX==='1'?'Codex · ':'Qubit · '));
   assert.equal(j.outputs[0].usage.cost,0);
   assert.ok(j.outputs[0].usage.calls>=1);
   const board='http://127.0.0.1:3149';
