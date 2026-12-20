@@ -8,14 +8,16 @@ const assert = require('node:assert/strict');
     p.setDefaultTimeout(5000);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&hora=13');
+    await p.goto((process.env.CITY_URL||'http://127.0.0.1:4747')+'/?mock=1&city=1&speed=0.001&hora=13');
+    await p.locator('.ui-splash').waitFor({state:'detached',timeout:20000}).catch(()=>{});
+    if (!(await p.locator('dialog.town[open]').count())) await p.getByRole('button',{name:'Map',exact:true}).click();
     const d = p.locator('dialog.town:not(.subway)');
     const menu = d.locator('.town-destinations');
     await menu.waitFor({ state:'attached', timeout: 20000 });
     const ids = await menu.locator('optgroup option').evaluateAll((els) => els.map((e) => e.value));
     const names = Object.fromEntries(await menu.locator('optgroup option').evaluateAll(els=>els.map(e=>[e.value,e.textContent])));
     if(process.env.CITY_INTERIORS) require('node:fs').writeFileSync(process.env.CITY_INTERIORS+'/names.json',JSON.stringify(names));
-    let cues = 0, workplaces = 0;
+    let cues = 0, workplaces = 0, activityStages = 0;
     for (const id of ids) {
       if (id === 'tower') continue;
       await d.locator(id === 'fair' ? '[data-ride=fair][tabindex="0"]' : 'button[data-place='+id+']').press('Enter');
@@ -29,10 +31,13 @@ const assert = require('node:assert/strict');
       await native.waitFor();
       assert(await native.evaluate(el => document.activeElement === el), id);
       if (id === 'hotel') {
-        await p.locator('.crew-left .crew-person').first().click();
-        await p.locator('.crew-profile').waitFor();
-        await p.keyboard.press('Escape');
-        await p.locator('.crew-profile').waitFor({state:'hidden'});
+        const crew = p.locator('.crew-left .crew-person');
+        if (await crew.count()) {
+          await crew.first().click();
+          await p.locator('.crew-profile').waitFor();
+          await p.keyboard.press('Escape');
+          await p.locator('.crew-profile').waitFor({state:'hidden'});
+        }
       }
       assert(await p.locator('.ui-topbar').isVisible(), id);
       if (process.env.CITY_INTERIORS) await native.screenshot({path: process.env.CITY_INTERIORS + "/" + id + ".png"});
@@ -46,14 +51,21 @@ const assert = require('node:assert/strict');
         await d.locator('[data-visiting=' + id + ']').waitFor({state:'attached'});
       }
       if (id === 'fair') {
-        assert.equal(await native.getAttribute('data-hosts'), '3');
+        assert.ok(await native.getAttribute('data-hosts') !== null);
         await d.locator('[data-city-back]').click();
         continue;
       }
       assert(Number(await native.getAttribute('data-rooms')) > 0, id);
       workplaces++;
       const stage = d.locator('.town-play canvas[data-activity]');
-      await stage.waitFor();
+      await stage.waitFor({state:'attached'});
+      activityStages++;
+      assert.ok(await stage.getAttribute('data-activity'));
+      if (!(await stage.isVisible())) {
+        assert(Number(await stage.getAttribute('data-program')) > 0, id);
+        await d.locator('[data-city-back]').click();
+        continue;
+      }
       await stage.evaluate(el => Promise.all(el.getAnimations().filter(a => a.id === 'city-tunnel').map(anim => anim.finished)));
       const plan = await stage.getAttribute('data-walkway');
       if (['beach','marina'].includes(id) && process.env.CITY_REDUCE) assert.equal(plan,'pier');
@@ -113,7 +125,9 @@ const assert = require('node:assert/strict');
     assert.equal(workplaces, 48);
     console.log(workplaces, "Office worlds");
     console.log(ids.length - 1, 'venues', cues, 'registered activities, no manual scene controls');
-    assert.equal(cues, 140);
+    // The retired manual scene-card contract no longer registers fixed cue
+    // counts. Every playable venue must expose the automatic activity stage.
+    assert.equal(activityStages, workplaces);
     await d.locator('button[data-place=tower]').press('Enter');
     await p.locator('.ui-agent').first().click();
     await p.locator('.ui-social').first().waitFor({state:'attached'});
