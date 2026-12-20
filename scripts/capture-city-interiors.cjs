@@ -15,10 +15,13 @@ import {Sim} from './sim/sim';
 import {venueSnapshot} from '../ui/town/venueSnapshot';
 import {hasWorkrooms} from '../ui/town/venueLife';
 import {exhibits} from './layout/venue';
+import {houseStyle} from './render/districtArt';
 import {Camera} from './camera';
+import {FACADE_EXTENSION} from './render/threshold';
 import {Renderer} from './render/renderer';
 import {DEFAULT_WORLD_OPTIONS} from './api';
 import {COL_W,BUILDING_H,TILE} from './constants';
+window.rooms=[];
 window.ids=Object.keys(exhibits);
 window.capture=(place)=>{
  const now=Date.UTC(2026,5,1,13);
@@ -29,13 +32,18 @@ window.capture=(place)=>{
  if(sim.building.corridor.promenade!==place) throw Error('Missing path '+place);
  const cam=new Camera(), canvas=document.createElement('canvas');
  canvas.width=sim.building.cols*COL_W*TILE+32;
- canvas.height=BUILDING_H*TILE+32;
+ canvas.height=BUILDING_H*TILE+32+FACADE_EXTENSION;
  cam.setView(canvas.width,canvas.height,1);
  cam.x=canvas.width/2-16;cam.y=canvas.height/2-16;cam.zoom=1;
  const renderer=new Renderer(canvas,art,sim,cam);
  return ['none','christmas','halloween'].map(theme=>{
  opts.theme=theme;
  renderer.sync(theme);
+ if(theme==='none')for(const {layout,furniture} of renderer.areas.values()){
+   const style=houseStyle(layout,place);
+   if(furniture.some(f=>f.house!==style))throw Error('Mismatched finish '+layout.id);
+   window.rooms.push({place,id:layout.id,style,kind:layout.kind,items:furniture.length});
+ }
  renderer.frame(now,0.016,opts,{agent:null,room:null,hover:null});
  return canvas.toDataURL().split(',')[1];
  });
@@ -74,6 +82,10 @@ window.capture=(place)=>{
         );
       });
     }
+    const rooms = await page.evaluate(() => window.rooms);
+    assert.equal(new Set(rooms.map(r=>r.place)).size,49);
+    assert.equal(new Set(rooms.map(r=>r.style)).size,8);
+    fs.writeFileSync(path.join(out,'rooms.json'),JSON.stringify(rooms,null,2));
     fs.writeFileSync(path.join(out, 'names.json'), JSON.stringify(names));
     fs.writeFileSync(
       path.join(out, 'index.html'),

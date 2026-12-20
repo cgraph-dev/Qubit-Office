@@ -1,3 +1,5 @@
+import {houseStyle, motif} from './districtArt';
+import {finishes, type Finish} from '../layout/roomStyle';
 import {UI_FONT,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W,paintOfficeBubble,sceneLines,type Tone} from './officeBubble';
 export {SAY_MAX_W,BUBBLE_MAX_W} from './officeBubble';
 // Passada em ESPAÇO DE TELA (texto nítido na resolução do dispositivo): etiquetas de nome com a
@@ -469,9 +471,9 @@ export class Overlay {
       if (room) {
         // endereço antigo de uma mudança: o nome já está na sala nova
         if (!room.present || room.ghost || (anim && anim.walls < 0.6)) continue;
-        this.drawRoomPill(room, cx, cy, colW - 8, now);
-      } else if (CORE_NAMES[vis.id]) {
-        this.drawCorePill(vis.layout.title ?? CORE_NAMES[vis.id], cx, cy, colW - 8);
+        this.drawRoomPill(room, cx, cy, colW - 8, now, houseStyle(vis.layout,this.sim.site?.place));
+      } else if (vis.layout.title || CORE_NAMES[vis.id]) {
+        this.drawCorePill(vis.layout.title ?? CORE_NAMES[vis.id], cx, cy, colW - 8, houseStyle(vis.layout,this.sim.site?.place));
       }
     }
   }
@@ -540,7 +542,7 @@ export class Overlay {
     }
   }
 
-  private drawRoomPill(room: RoomState, cx: number, cy: number, maxW: number, now: number): void {
+  private drawRoomPill(room: RoomState, cx: number, cy: number, maxW: number, now: number, house: Finish): void {
     const { ctx } = this;
     const name = room.info.name;
     const count = this.countIn(room.id);
@@ -573,10 +575,12 @@ export class Overlay {
     ctx.beginPath();
     ctx.roundRect(x, y + 2, w, h, 7);
     ctx.fill();
-    ctx.fillStyle = 'rgba(22,27,40,0.9)';
+    ctx.fillStyle = finishes[house][0]+'f5';
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 7);
     ctx.fill();
+    ctx.fillStyle = finishes[house][2];
+    ctx.fillRect(x+6,y,Math.max(0,w-12),1);
     this.drawActivityBar(room.activity, x, y, h, now);
     let dx = x + 10;
     if (!compact) {
@@ -616,24 +620,28 @@ export class Overlay {
     ctx.restore();
   }
 
-  private drawCorePill(name: string, cx: number, cy: number, maxW: number): void {
+  private drawCorePill(name: string, cx: number, cy: number, maxW: number, house: Finish): void {
     const { ctx } = this;
     // fonte um pouco menor antes de cortar o nome
-    const font = this.measure(CORE_FONT, name) <= maxW - 14 ? CORE_FONT : CORE_FONT_SMALL;
-    const text = this.fit(font, name, maxW - 14);
+    const font = this.measure(CORE_FONT, name) <= maxW - 25 ? CORE_FONT : CORE_FONT_SMALL;
+    const text = this.fit(font, name, maxW - 25);
     if (text.length < 3) return;
     const tw = this.measure(font, text);
-    const w = Math.round(tw + 14);
+    const w = Math.round(tw + 25);
     const h = 18;
     const x = Math.round(cx - w / 2);
     const y = Math.round(cy - h - 4);
-    ctx.fillStyle = 'rgba(22,27,40,0.62)';
+    ctx.fillStyle = finishes[house][0]+'f5';
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 6);
     ctx.fill();
+    const brass = finishes[house][2];
+    ctx.fillStyle=brass;
+    ctx.fillRect(x+6,y,w-12,1);
+    motif(ctx,house,x+6,y+6,brass);
     ctx.font = font;
     ctx.fillStyle = '#e8ecf5';
-    ctx.fillText(text, x + 7, y + h / 2 + 1);
+    ctx.fillText(text, x + 18, y + h / 2 + 1);
     this.place(x, y, w, h);
   }
 

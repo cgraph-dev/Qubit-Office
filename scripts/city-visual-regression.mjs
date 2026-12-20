@@ -50,6 +50,8 @@ try {
       await canvas.waitFor();
       if (id !== 'fair' && !(Number(await canvas.getAttribute('data-rooms')) > 0))
         throw new Error('Empty interior ' + id);
+      if (await town.locator('[data-venue-guide], [data-island-door], .island-terrace, .island-guide, .case-launch, .town-play:visible').count())
+        throw new Error('Legacy controls in ' + id);
       await shot('venues/' + id, canvas);
       await town.locator('[data-city-back]').click();
       await canvas.waitFor({ state: 'hidden' });

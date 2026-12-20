@@ -1,3 +1,4 @@
+import {houseStyle} from './districtArt';
 import { doorStyle, DoorMotion, approaching, paintDoor, facade, FACADE_EXTENSION } from './threshold';
 
 import { scenicWindowWidth } from '../layout/geometry';
@@ -538,9 +539,9 @@ export class Renderer {
       if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN + FACADE_EXTENSION)) continue;
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       this.drawWalls(vis, anim, now, hour);
-      if(this.sim.site && anim.mode==='none'){
+      if(anim.mode==='none' && vis.layout.kind!=='corridor'){
         if(p.w>112 && p.h>116 && this.roomHasOccupants(vis)){
-          venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night);
+          venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night,houseStyle(vis.layout,this.sim.site?.place),roomStyle(vis.layout,this.sim.site?.place));
         }
       }
     }

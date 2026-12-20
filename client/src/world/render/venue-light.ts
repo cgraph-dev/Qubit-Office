@@ -1,21 +1,24 @@
+import { houses } from './districtArt';
+import { finishes, type Finish } from '../layout/roomStyle';
 // Interior light falls behind the furniture and actors. Use building coordinates so
 // the floor pattern, the reflected light and the room move as a single layer.
-export function venueLight(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,seed:number,t:number,night:number){
-  const cool=seed%3===0;
-  const accent=cool?'#69edff':'#ffce75';
+export function venueLight(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,seed:number,t:number,night:number,house:Finish,room:Finish){
+  const accent=finishes[house][3], task=finishes[room][3];
+  const tilt=houses[house].beam;
+  const direction=tilt<0?-1:1;
   c.save();
   c.translate(x,y);
   c.beginPath();c.rect(8,21,w-16,h-30);c.clip();
-  const a=32+seed%Math.max(1,w-109);
+  const a=Math.round((w-52)/2-tilt/2)+seed%19-9;
   c.globalCompositeOperation='screen';
   c.fillStyle=accent;c.globalAlpha=.035+.02*night;
   for(const [offset,width] of [[0,20],[23,6],[32,20]]){
-    c.beginPath();c.moveTo(a+offset,26);c.lineTo(a+offset+width,26);c.lineTo(a+offset+width+43,h-18);c.lineTo(a+offset+32,h-18);c.fill();
+    c.beginPath();c.moveTo(a+offset,26);c.lineTo(a+offset+width,26);c.lineTo(a+offset+width+tilt+direction*4,h-18);c.lineTo(a+offset+tilt-direction*4,h-18);c.fill();
   }
   const pool=c.createRadialGradient(a+26,37,2,a+26,37,98);
-  pool.addColorStop(0,accent);pool.addColorStop(1,'transparent');
+  pool.addColorStop(0,task);pool.addColorStop(1,'transparent');
   c.globalAlpha=.12;c.fillStyle=pool;c.fillRect(0,0,w,h);
-  c.fillStyle='#fff7bc';
+  c.fillStyle=finishes[room][2];
   for(let i=0;i<9;i++){
     const phase=t*.0009+i*2+seed%83;
     c.globalAlpha=.25+.23*Math.sin(phase);
