@@ -163,6 +163,20 @@ export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
 export function furnishings(c: C, f: FurnVis, x: number, y: number, width: number, t: number, style: Finish = 'civic') {
   const tick = t + (f.seed % 73);
   const kind = f.kind;
+  if (kind === 'armchair' || kind === 'office_chair' || kind === 'office_chair_front' || kind === 'bench' || kind === 'sofa' || kind === 'nook') {
+    // Animate the original seating sprite with a restrained cushion sheen and
+    // jewel-tone edge trim. The footprint and collision box stay unchanged.
+    const pulse = .5 + .5 * Math.sin(tick * 2.2);
+    const accent = style === 'coast' || style === 'transit' ? '#9feeff' : style === 'grove' ? '#b7f4c2' : '#ffd98a';
+    c.save();
+    c.globalAlpha = .08 + .1 * pulse;
+    c.fillStyle = accent;
+    c.fillRect(x + 4 + Math.round(pulse * 2), y + 5, Math.max(4, width - 10), 2);
+    c.globalAlpha = .18 + .12 * pulse;
+    c.fillRect(x + 2, y + 2, 2, 6);
+    c.fillRect(x + width - 4, y + 2, 2, 6);
+    c.restore();
+  }
   if (f.variant?.startsWith('rock:')) {
     if (f.variant === 'rock:department:water') {
       c.fillStyle = '#ddffffbb';

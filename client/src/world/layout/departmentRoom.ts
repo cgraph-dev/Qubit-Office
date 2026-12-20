@@ -50,15 +50,21 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
   // North/top rooms face the outside and get windows. South/bottom rooms face
   // the working corridor and get operational boards, panels and clocks. Keep
   // every wall item away from the actual door opening.
-  const topRoom = shell.rect.y < 6;
+  // A north/top room opens onto the corridor from its south wall. A
+  // south/bottom room opens from its north wall. Door orientation is stable
+  // across building widths, while row numbers can change with a floor plan.
+  const topRoom = shell.door ? shell.door.y >= shell.rect.y + shell.rect.h - 2 : shell.rect.y < 6;
   const doorX = shell.door ? (shell.door.x - shell.rect.x) / TILE + shell.door.w / TILE / 2 : -99;
   if (!lobby && topRoom) {
     const windowXs = [3, 8, 13].filter((x) => Math.abs(x - doorX) > 2.2).slice(0, 2);
     for (const x of windowXs) b.wall('window', x);
   } else if (!lobby) {
-    b.wall('whiteboard', 3);
-    b.wall('tv', 8);
-    b.wall('clock', 13);
+    for (const [kind, x] of [['whiteboard', 3], ['tv', 8], ['clock', 13] ] as const) {
+      if (Math.abs(x - doorX) > 2.2) b.wall(kind, x);
+    }
+    for (const x of [3, 8, 13].filter((value) => Math.abs(value - doorX) > 2.2).slice(0, 2)) {
+      b.wall('window', x, undefined, { on: 'south', ly: 11 });
+    }
   }
   // 6 x 3 tiled fixture. Its front row participates in depth sorting.
   function fixture(x: number, y: number, part = d) {
