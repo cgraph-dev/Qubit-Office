@@ -398,3 +398,6 @@ upstream app; this entry records the product and identity changes.
 - Kept the upstream MIT licence, copyright and attribution. See
   [`PROVENANCE.md`](PROVENANCE.md) and
   [`UPSTREAM-CHANGELOG.md`](UPSTREAM-CHANGELOG.md).
+- Cidade — O handbook definitivo agora tem um ledger único em
+  `docs/new-city-plan/IMPLEMENTATION_STATUS.md`, com evidência obrigatória por
+  etapa e bloqueio explícito entre fases.

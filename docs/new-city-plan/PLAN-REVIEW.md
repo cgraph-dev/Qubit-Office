@@ -122,6 +122,17 @@ This import and review covers the city map, terrain, roads, lots, landmarks,
 and asset pipeline. Interior room redesign is outside this review and was not
 changed.
 
+## Ultimate handbook control
+
+`QUBIT_CITY_ULTIMATE_IMPLEMENTATION_PLAN.md` is now the controlling product
+handbook for implementation. Its 83 checklist IDs are mirrored in
+`IMPLEMENTATION_STATUS.md`. The strict gate command is
+`npm run city:ultimate-check -- --run-gates`.
+
+The initial baseline has two items in progress, A01 and A03. The other 81
+items remain `NOT_STARTED`. This is intentional. The handbook requires live
+evidence before a phase can be marked complete.
+
 ## Source reading order
 
 For future work, read the design package `README.md` and `ASSET_MANIFEST.md`
