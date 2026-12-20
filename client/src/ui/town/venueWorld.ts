@@ -5,7 +5,7 @@ import { islandRoom } from './island-room';
 import {exhibits} from '../../world/layout/venue';
 import {streets} from './streetWindow';
 import { hasWorkrooms } from './venueLife';
-import { venueSnapshot } from './venueSnapshot';
+import { projectScene, venueSnapshot } from './venueSnapshot';
 import type { AgentInfo } from '../../../../shared/types';
 import { OfficeStore } from '../../net/store';
 import { createWorld, type VenueMemory, type VisitWorld } from '../../world';
@@ -97,7 +97,8 @@ export function venueWorld(
       island?.refresh();
       const snap = ctx.store.snapshot;
       const here = guests();
-      const key = JSON.stringify([snap?.rev, here.map(a => [session(a), a.roomId]), layoutRevision]);
+      const scene = stage?.dataset.wing === place ? stage.dataset : undefined;
+      const key = JSON.stringify([scene?.activity, scene?.cast, snap?.rev, here.map(a => [session(a), a.roomId]), layoutRevision]);
       if (key === previous) return;
       previous = key;
       if (!snap && !source.snapshot) return;
@@ -108,18 +109,13 @@ export function venueWorld(
       }
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
-      if(stage){
-        const title:Record<string,string>={fair:'Twilight midway',island:'Sunset lounge',hotel:'Sky suite',hall:'Council chamber',cinema:'Screening room',zoo:'Wildlife trail',beach:'Beach club',pool:'Pool deck',marina:'Fishing pier',cafe:'Coffee bar',football:'Match day',bank:'Vault',arcade:'Game floor',lab:'Research lab',school:'Classroom',stock:'Trading floor'};
-        const at=Math.min(2,local.rooms.length);
-        local.rooms.splice(at,0,{...local.rooms[0],id:'venue/'+place+'/scene',name:title[place]??label+' · Studio',path:label+' / Studio',slot:at});
-        local.rooms.forEach((room,i)=>room.slot=i);
-      }
       projectJobs(local,place,jobs);
       if(local.rooms.length%2 && place in exhibits){
         const suite=place==='island'?'library':place==='hospital'?'garden':place==='bank'?'archive':'gallery';
         const title=roomNames[suite]();
         local.rooms.push({...local.rooms[0],slot:local.rooms.length,id:'venue/'+place+'/retreat/'+suite,name:title,path:label+' / '+title});
       }
+      if (scene) projectScene(local, place, scene.activity, scene.title, JSON.parse(scene.cast || '[]'));
       source.pushReplay(local);
       canvas.dataset.rooms = String(local.rooms.length);
       canvas.dataset.present = String(here.length);

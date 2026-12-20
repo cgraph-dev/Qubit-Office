@@ -1573,3 +1573,16 @@ describe('room and worker lifecycle across partial provider updates', () => {
     expect(sim.rooms.size).toBe(0);
   });
 });
+
+it('lights a room only for people visible on its floor', () => {
+  const sim = newSim();
+  sim.applySnapshot(snap([room('/a', 0)], [agent('worker', '/a', 'working')]), T0);
+  const c = sim.chars.get('worker')!;
+  const rect = sim.rooms.get('/a')!.layout.rect;
+  Object.assign(c, {tx:rect.x+4,ty:rect.y+5,inside:false,alpha:1,hiddenUntil:0});
+  expect(sim.someoneIn(rect)).toBe(true);
+  for (const patch of [{inside:true},{alpha:0},{hiddenUntil:T0+500},{gone:true},{inTown:true}]) {
+    Object.assign(c,{inside:false,alpha:1,hiddenUntil:0,gone:false},patch);
+    expect(sim.someoneIn(rect)).toBe(false);
+  }
+});

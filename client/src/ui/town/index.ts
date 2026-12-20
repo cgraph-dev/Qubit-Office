@@ -253,6 +253,8 @@ function openHarbor(ctx: UiContext) {
     const heads: {x: number; y: number}[] = [];
     hits.frame();
     const participants = board?.cast ?? (a ? [a, ...others] : []);
+    stage.dataset.cast = JSON.stringify(participants.map(person => person.id));
+    stage.dataset.title = board ? tr('Reunião na prefeitura') : trail?.title ?? cue?.[5] ?? '';
     const mark = (index: number, x: number, y: number) => {
       heads[index] = { x, y };
       const guest = participants[index];
@@ -407,6 +409,16 @@ function openHarbor(ctx: UiContext) {
         chat.paint();
       }
     }
+    for (const line of sceneLines.get(stage) ?? []) {
+      let nearest = Infinity;
+      heads.forEach((head, index) => {
+        const distance = Math.hypot(line.x - head.x, line.y - head.y);
+        if (distance < nearest) {
+          line.speaker = participants[index]?.id;
+          nearest = distance;
+        }
+      });
+    }
     // A programme can replace the entire floor, including the shoreline.
     if(!dialog.classList.contains('native-view')){
       walker.enter(plan, visitorIdentity, sceneKey, undefined, obstacles && activityTiles(plan, obstacles));
@@ -497,6 +509,7 @@ function openHarbor(ctx: UiContext) {
     mode('native');
     breadcrumb(venueTitle);
     const hasStage=stops.some(id=>id===venue)||catalog.some(c=>c[0]===venue)||['football','fair','cave','dungeon','zoo','beach','pool','hall'].includes(venue);
+    delete stage.dataset.cast;
     stage.dataset.wing=hasStage?venue:'';
     work.native(venue, venueTitle, agentId, visitorIdentity());
     team?.room(venue,true);

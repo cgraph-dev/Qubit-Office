@@ -26,7 +26,7 @@ const MAP_SCALE = 2;
 /** Duração (ms) da transição ao trocar a preferência ou a hora forçada. */
 const FADE_MS = 1_200;
 /** Ocupação das áreas comuns (luz por presença) reavaliada a cada isto (ms). */
-const OCCUPANCY_MS = 250;
+
 const LAMP_WARM: Rgb = [255, 236, 196];
 const STREET_WARM: Rgb = [255, 214, 150];
 const SCREEN_COOL: Rgb = [196, 222, 255];
@@ -157,7 +157,7 @@ export class Lighting {
   /** Luz por presença das áreas comuns (0 = penumbra, 1 = acesa), com transição. */
   private coreLevel = new Map<string, number>();
   private coreBusy = new Map<string, boolean>();
-  private occAt = 0;
+
   private flies: Firefly[] = [];
   private fliesFor: ExteriorLayout | null = null;
   private reduced = prefersReducedMotion();
@@ -206,7 +206,7 @@ export class Lighting {
   /** Multiplica o mapa de luz sobre o que está visível (nada de dia). */
   drawAmbient(ctx: CanvasRenderingContext2D, scene: LightScene, view: View, now: number, dt: number): void {
     const amb = this.ambient;
-    this.updateOccupancy(scene, now, dt);
+    this.updateOccupancy(scene, dt);
     if (isNeutral(amb)) return;
     const map = this.ensureMap(scene, now);
     if (!map) return;
@@ -238,9 +238,8 @@ export class Lighting {
   }
 
   /** Áreas comuns acendem com gente dentro (banheiro com sensor de presença, copa, lounge). */
-  private updateOccupancy(scene: LightScene, now: number, dt: number): void {
-    if (now - this.occAt >= OCCUPANCY_MS) {
-      this.occAt = now;
+  private updateOccupancy(scene: LightScene, dt: number): void {
+    {
       for (const vis of scene.areas.values()) {
         if (vis.room || !this.presenceLit(vis)) continue;
         this.coreBusy.set(vis.id, this.sim.someoneIn(vis.layout.rect));
@@ -283,7 +282,7 @@ export class Lighting {
     } else if (vis.layout.kind === 'corridor') {
       c = mixRgb(amb.inside, amb.dim, 0.18);
     } else {
-      c = mixRgb(amb.dim, amb.inside, lit);
+      c = mixRgb(WHITE, amb.inside, lit);
     }
     return cover >= 1 ? c : mixRgb(amb.outside, c, cover);
   }

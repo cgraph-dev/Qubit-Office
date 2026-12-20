@@ -23,7 +23,8 @@ export function projectJobs(snapshot:OfficeSnapshot,place:string,jobs:TeamJob[])
       const slot=Math.floor(index/3);
       const id='venue/'+place+'/'+family+'/'+job.id+'/'+slot;
       const working=job.state==='working'&&current===m.id;
-      const text=job.state==='ready'?'Review requested':job.state==='returned'?'Revision requested':working?'Working':'Awaiting handoff';
+      const delivered=job.outputs.find(o=>o.member===m.id);
+      const text=job.state==='ready'?'Review requested':job.state==='returned'?'Revision requested':working?(job.tool?'Inspecting · '+job.tool:'Working · '+(job.target??'Qubit')):delivered?'Delivered · '+delivered.model:'Awaiting handoff';
       if(index%3===0 && !snapshot.rooms.some(room => room.id === id)){
         let seed=0;
         for(const letter of id)seed=(Math.imul(seed,31)+letter.charCodeAt(0))>>>0;
@@ -35,7 +36,7 @@ export function projectJobs(snapshot:OfficeSnapshot,place:string,jobs:TeamJob[])
       // Replace the local projection, never the source agent or the production session.
       people.set(m.id,{...a,roomId:id,status:working?'working':'idle',
         activity:{id:job.id+'/'+job.state+'/'+job.outputs.length,at:job.at,kind:working?'think':'respond',
-          icon:working?'⚙':'✉',text:text+' · '+(working?turn?.role??step?.task??job.brief??m.role:m.role).slice(0,48)}});
+          icon:working?'⚙':'✉',text:text+' · '+(working?step?.task??job.brief??turn?.role??m.role:m.role).slice(0,48)}});
     }
   }
   snapshot.agents=[...people.values()];

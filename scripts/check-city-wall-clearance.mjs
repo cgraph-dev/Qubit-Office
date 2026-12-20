@@ -27,10 +27,11 @@ const code = buildSync({
         items.push({kind,x:x+b.x,y:y+b.y,w:b.w,h:b.h});
       };
       for(const item of a.wallItems){
-        if(item.on !== 'face') continue;
+        if(item.on !== 'face' && item.kind !== 'window') continue;
         const w=toWallVis(item,a.id);
         const width=scenicWindowWidth(w.variant);
-        if(width) items.push({kind:'window',x:w.cx-width/2,y:w.baseY-31,w:width,h:30});
+        const h=w.on==='south'?14:30;
+        if(width) items.push({kind:'window',x:w.cx-width/2,y:w.baseY-h-1,w:width,h,south:w.on==='south'});
         else {
           const s=wallSprites(art,w.kind,w.variant,0,w.seed)?.base;
           if(!s) throw Error('Missing fixture '+w.kind);
@@ -49,7 +50,7 @@ const code = buildSync({
       rooms++;
       for(const pane of items.filter(i=>i.kind==='window')){
         const shade=a.shade??vis.px;
-        if(pane.x<shade.x||pane.x+pane.w>shade.x+shade.w||pane.y<shade.y||pane.y+pane.h>shade.y+2*TILE)
+        if(pane.x<shade.x||pane.x+pane.w>shade.x+shade.w||pane.y<shade.y||pane.y+pane.h>shade.y+(pane.south?shade.h:2*TILE))
           throw Error('Frame outside lit wall '+a.id);
         for(const b of items){
           if(b===pane) continue;
@@ -67,7 +68,7 @@ const code = buildSync({
       const site={place,label:place,workplace:hasWorkrooms(place)};
       const b=assembleBuilding(4,[],1,site);
       for(const a of b.core) inspect(a,place);
-      for(const [slot,tail] of ['home','public-wing','civic-wing','retreat/library','retreat/gallery','retreat/archive','retreat/garden','team'].entries()){
+      for(const [slot,tail] of ['home','public-wing','civic-wing','retreat/library','retreat/gallery','retreat/archive','retreat/garden','team','scene/visit','scene/discussion'].entries()){
         const id='venue/'+place+(tail==='home'?'':'/'+tail);
         inspect(layoutProjectRoom({id,slot,seed:42},venueStyle(site,id,roomTheme(42))),place);
       }

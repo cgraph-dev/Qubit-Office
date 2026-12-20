@@ -50,7 +50,7 @@ export function layoutReception(): AreaLayout {
     b.spot('elevator', lx, 2, 'up', { x: b.px(cx), y: b.py(2) + 2, group: `elevator:${i}` });
   });
   b.wall('sign', 9.5, undefined, { order: 0.9 });
-  b.wall('window', 13.125, 'office', { order: 0.6 });
+  b.wall('window', 13.25, 'bay', { order: 0.6 });
 
   b.furn('plant_tall', 14, 4, 'ficus', { dy: 6, order: 0.21 });
   b.furn('reception_desk', 9, 5, undefined, { order: 0.4 });
@@ -85,6 +85,7 @@ export function layoutRestroom(): AreaLayout {
   b.face(0.5, 15, wall, [{ lx: 7, w: 2 }]);
   b.wall('door_frame', 8, undefined, { order: 0.05 });
   b.south(0.5, 15, 11, { ...wall, exterior: true });
+  b.wall('window', 8, 'panorama', { on: 'south', ly: 12 });
   b.cap(0, 0, 0.5, 12, wall);
   b.cap(15.5, 0, 0.5, 12, wall);
   b.walk(1, 2, 14, 9);
@@ -148,7 +149,7 @@ export function layoutCafe(): AreaLayout {
   b.furn('water_cooler', 10, 2, undefined, { order: 0.36 });
   b.spot('water', 10, 3, 'up', { dy: -3 });
   // janelas (nada alto na frente delas)
-  b.wall('window', 13.125, 'office', { order: 0.4 });
+  b.wall('window', 13.25, 'bay', { order: 0.4 });
   b.spot('window', 11, 2, 'up', { dx: 8, dy: 1 });
   b.spot('window', 13, 2, 'up', { dx: 12, dy: 1 });
 
@@ -191,6 +192,7 @@ export function layoutLounge(): AreaLayout {
   b.face(0.5, 6.5, wall);
   b.face(10, 5.5, CORE_WALLS.glass);
   b.south(0.5, 15, 11, { ...wall, exterior: true });
+  b.wall('window', 8, 'panorama', { on: 'south', ly: 12 });
   b.cap(0, 0, 0.5, 12, wall);
   b.cap(15.5, 0, 0.5, 12, wall);
   b.walk(1, 2, 14, 9);
@@ -251,6 +253,7 @@ export function layoutBreakRoom(): AreaLayout {
   b.face(0.5, 6.5, CORE_WALLS.cafeSplash);
   b.face(10, 5.5, wall);
   b.south(0.5, 15, 11, { ...wall, exterior: true });
+  b.wall('window', 8, 'panorama', { on: 'south', ly: 12 });
   b.cap(0, 0, 0.5, 12, wall);
   b.cap(15.5, 0, 0.5, 12, wall);
   b.walk(1, 2, 14, 9);

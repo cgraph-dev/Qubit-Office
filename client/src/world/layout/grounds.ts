@@ -89,7 +89,7 @@ export function featureRoom(b: AreaBuilder, place: Place, items: readonly string
   }
   for (const x of [3, 5, 10, 12]) b.seat('nook', 'armchair', x, 10, 'up', 'up');
   const { x, y, w, h } = a.rect;
-  a.shade = { x: x * TILE, y: y * TILE, w: w * TILE, h: (h - 1) * TILE };
+  a.shade = { x: x * TILE, y: y * TILE, w: w * TILE, h: (h - (y === 0 ? 1 : 0)) * TILE };
   landscape(a, place);
   return b.build();
 }

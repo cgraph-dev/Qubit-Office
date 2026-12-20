@@ -29,3 +29,19 @@ it.each(['brainstorm options','debug crash','urgent outage'])('keeps %s rooms un
   expect(ids.every(id=>id.startsWith('venue/bank/usecase/'))).toBe(true);
   expect(ids.map(id=>snapshot.agents.filter(a=>a.roomId===id).length)).toEqual([3,1,1]);
 });
+
+import {projectScene} from './venueSnapshot';
+it('creates separate activity rooms without moving active workers or changing fixed wings',()=>{
+  const home='venue/bank';
+  const people=['A','B'].map(localProfile).map(a=>({...a,roomId:home}));
+  people[1].status='working';
+  function project(activity?:string){
+    const s={meta:{startedAt:1},rooms:[{id:home,name:'Bank'}],agents:people} as unknown as OfficeSnapshot;
+    projectScene(s,'bank',activity,'Studio',people.map(a=>a.id));
+    return s;
+  }
+  expect(project().rooms).toHaveLength(1);
+  expect(project('tour').agents.map(a=>a.roomId)).toEqual([home+'/scene/tour',home]);
+  expect(project('review').rooms.map(r=>r.id)).toEqual([home,home+'/scene/review']);
+  expect(people[0].roomId).toBe(home);
+});

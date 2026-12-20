@@ -58,3 +58,18 @@ export function venueSnapshot(
   for (const r of snapshot.rooms) if (projects.has(r.id)) local.push({ ...r, slot: local.length });
   return { ...snapshot, rooms: local, agents, ptys: [] };
 }
+
+// Append a real Office room after fixed wings and jobs. Its identity belongs to
+// this activity, so normal snapshot teardown handles the previous cast and desks.
+export function projectScene(local: OfficeSnapshot, place: string, activity: string | undefined, title: string | undefined, cast: string[]) {
+  if (!activity || !cast.length) return;
+  const home = 'venue/' + place;
+  const id = home + '/scene/' + encodeURIComponent(activity);
+  const participants = local.agents.filter(a => a.status === 'idle' && cast.includes(a.id) && a.roomId === home);
+  if (!participants.length) return;
+  const name = title || local.rooms[0].name + ' · Studio';
+  let seed = 0;
+  for (const letter of id) seed = (Math.imul(seed, 31) + letter.charCodeAt(0)) >>> 0;
+  local.rooms.push({id, name, path:name, slot:local.rooms.length, seed, createdAt:local.meta.startedAt});
+  local.agents = local.agents.map(a => participants.includes(a) ? {...a, roomId:id} : a);
+}

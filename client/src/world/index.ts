@@ -1,4 +1,4 @@
-import { occupiedStages, stageInset } from './render/stageSpace';
+
 import {actionAt} from './layout/venueActions';
 import {roomStyle,type Finish} from './layout/roomStyle';
 import { reaction, ribbonWhip, swingPoint, tears } from '../art/town/gesture';
@@ -329,12 +329,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     if (hit?.type === 'agent') return setSelection(hit);
     setSelection(null);
     const w = camera.screenToWorld(at.x, at.y);
-    if(o.venueStage && hit?.type==='room' && hit.id==='venue/'+o.site?.place+'/scene'){
-      const r=sim.rooms.get(hit.id)!.layout.rect;
-      const x=(w.x-r.x*TILE-stageInset.x)*o.venueStage.width/(r.w*TILE-2*stageInset.x);
-      const y=(w.y-r.y*TILE-stageInset.y)*o.venueStage.height/(r.h*TILE-stageInset.y-stageInset.bottom);
-      if(!o.venueStage.dispatchEvent(new CustomEvent('scene-pick',{detail:{x,y},cancelable:true})))return;
-    }
+
     const object=venueObject(w.x,w.y);
     if(object){
       canvas.dispatchEvent(new CustomEvent('venue-object',{detail:object,bubbles:true}));
@@ -464,7 +459,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       }
       // Bound movement and collision steps without drawing intermediate frames.
       // Keep time-lapse on its existing playback clock.
-      sim.stageOccupied = !!o.venueStage && o.venueStage.dataset.wing === o.site?.place && occupiedStages.has(o.venueStage);
+
       const slices = playback ? 1 : Math.max(1, Math.ceil(dt / 0.075));
       for (let i = slices - 1; i >= 0; i--)
         sim.update(dt / slices, now - Math.round(i * dt * 1000 / slices));

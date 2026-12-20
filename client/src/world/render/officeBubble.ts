@@ -11,7 +11,7 @@ type PaintBubble={
   x:number;y:number;w:number;h:number;tone:Tone;alpha:number;
   lifted:boolean;chip:boolean;icon:string;fitted:string;
 };
-export type SceneLine={x:number;y:number;text:string;speech:boolean;priority:number;alpha:number};
+export type SceneLine={speaker?:string;x:number;y:number;text:string;speech:boolean;priority:number;alpha:number};
 // Scene artwork is a texture, so send captions to the final screen-space overlay.
 export const sceneLines=new WeakMap<HTMLCanvasElement,SceneLine[]>();
 

@@ -124,11 +124,6 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   const p = { x: rect.x * TILE, y: rect.y * TILE, w: rect.w * TILE, h: rect.h * TILE };
   area.shade = north ? { x: p.x, y: p.y, w: p.w, h: p.h - TILE } : { x: p.x, y: p.y, w: p.w, h: p.h };
 
-  if(room.id==='venue/'+theme.grounds+'/scene'){
-    area.rugs.length=0;
-    area.signId=wallItem('sign',north ? 8 : 11,undefined,{order:.95});
-    return b.build();
-  }
   // ---- itens de parede
   const destination = theme.grounds;
   const section = destination && (room.id === 'venue/' + destination + '/public-wing'
@@ -147,11 +142,11 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
     landscape(wing, destination);
     return wing;
   }
-  const signCx = north ? 7.75 : theme.feature && theme.installations ? 4 : 10.5;
+  const signCx = north ? (theme.feature && theme.installations ? 6 : 7.75) : theme.feature && theme.installations ? 4 : 10.5;
   area.signId = wallItem('sign', signCx, undefined, { order: 0.95 });
   if (theme.feature && theme.installations) {
     if (north) wallItem('clock', 3, undefined, { order: 0.7 });
-    wallItem('window', 12.75, 'bay', { order: 0.4 });
+    wallItem('window', north ? 12 : 8, 'panorama', north ? { order: 0.4 } : { on: 'south', ly: 12 });
     spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
     wallItem('light_switch', DOOR_X - 0.5, 'on', north ? { ly: 12, on: 'south', order: 0.8 } : { order: 0.8 });
     spot('switch', DOOR_X - 1, north ? 10 : 2, north ? 'down' : 'up');
@@ -162,8 +157,8 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   rng(); // preserve the previous poster draw in the furniture seed sequence
   if (north) {
     wallItem('whiteboard', 4.5, undefined, { order: 0.6 });
-    wallItem('clock', 9.75, undefined, { order: 0.7 });
-    wallItem('window', 12.125, 'office', { order: 0.4 });
+    spot('window', 10, 2, 'up', { dx: 8, dy: 1 });
+    wallItem('window', 11.625, 'bay', { order: 0.4 });
     spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
     // interruptor ao lado da porta, na mureta (por dentro)
     wallItem('light_switch', DOOR_X - 0.5, 'on', { ly: 12, on: 'south', order: 0.8 });
@@ -171,8 +166,8 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   } else {
     wallItem('whiteboard', 2.5, undefined, { order: 0.6 });
     wallItem('light_switch', DOOR_X - 0.5, 'on', { order: 0.8 });
-    wallItem('window', 13, undefined, { order: 0.4 });
-    spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
+    wallItem('window', 8, 'panorama', { on: 'south', ly: 12 });
+    spot('window', 8, 10, 'down');
     spot('switch', DOOR_X - 1, 2, 'up', { dy: -3 });
   }
   spot('whiteboard', north ? 4 : 2, 2, 'up', { dx: 8, dy: 2 });

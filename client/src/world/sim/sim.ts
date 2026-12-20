@@ -165,7 +165,7 @@ export class Sim {
   /** Visita a um prédio do mundo (SimMode.visit). */
   readonly visit: boolean;
   readonly site?: SimMode['site'];
-  stageOccupied = false;
+
   private readonly venue: boolean;
   private readonly enteringVenue?: SimMode['enteringVenue'];
   /** Visita: o meu personagem (fora de `chars`: nem snapshot, nem vida social, nem lugar reservado). */
@@ -876,8 +876,7 @@ export class Sim {
     }
     if (this.visitor) this.runVisitor(this.visitor, dt, now);
     for (const room of this.rooms.values()) {
-      const cast = this.stageOccupied && room.id === 'venue/' + this.site?.place + '/scene';
-      room.visitRoom(room.phase === 'ready' && (cast || this.someoneIn(room.layout.rect)), now);
+      room.visitRoom(room.phase === 'ready' && this.someoneIn(room.layout.rect), now);
     }
     for (const [id, ch] of this.chars) {
       if (ch.gone) {
@@ -1062,7 +1061,7 @@ export class Sim {
   /** Use the same occupants as the renderer, including guests and local staff. */
   someoneIn(rect: TileRect): boolean {
     for (const ch of this.people()) {
-      if (!ch.gone && inRect(rect, ch.tx, ch.ty)) return true;
+      if (!ch.gone && !ch.inside && ch.alpha > .01 && this.now >= ch.hiddenUntil && inRect(rect, ch.tx, ch.ty)) return true;
     }
     return false;
   }
@@ -1987,7 +1986,7 @@ export class Sim {
       // A lead tends the main exhibit. The liaison and reviewer visit separate
       // staffed work areas and fall back to the public hall when all are busy.
       if(slot>0){
-        const rooms=this.building.rooms.filter(r=>r.id!==hall&&!r.id.endsWith('/scene')&&this.rooms.get(r.id)?.phase==='ready');
+        const rooms=this.building.rooms.filter(r=>r.id!==hall&&this.rooms.get(r.id)?.phase==='ready');
         const stations=['stand','stool','nook'] as const;
         const order=slot===2?rooms.reverse():rooms;
         for(const room of order){

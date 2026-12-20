@@ -1,6 +1,6 @@
-import { stageInset } from './stageSpace';
+
 import { scenicWindowWidth } from '../layout/geometry';
-import {architecture,stageFrame,vista} from './interiorArt';
+import {architecture,vista} from './interiorArt';
 import {roomStyle} from '../layout/roomStyle';
 import {workSignal,venueLight} from './venue-light';
 import { weather } from './weather';
@@ -537,20 +537,7 @@ export class Renderer {
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       this.drawWalls(vis, anim, now, hour);
       if(this.sim.site && anim.mode==='none'){
-        const stage=this.venueStage;
-        if(stage && vis.layout.id==='venue/'+this.sim.site.place+'/scene'){
-          ctx.save();
-          ctx.imageSmoothingEnabled=false;
-          const bounds = this.stageRect = {
-            x: p.x + stageInset.x, y: p.y + stageInset.y,
-            w: p.w - 2 * stageInset.x, h: p.h - stageInset.y - stageInset.bottom,
-          };
-          ctx.drawImage(stage,bounds.x,bounds.y,bounds.w,bounds.h);
-          ctx.translate(p.x,p.y);
-          stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime,this.sim.stageOccupied || this.roomHasOccupants(vis));
-          ctx.restore();
-          this.motion=true;
-        }else if(p.w>112 && p.h>116 && this.roomHasOccupants(vis)){
+        if(p.w>112 && p.h>116 && this.roomHasOccupants(vis)){
           venueLight(ctx,p.x,p.y,p.w,p.h,Math.abs(p.x+3*p.y+vis.layout.id.length*31),reducedMotion()?0:now,this.lighting.night);
         }
       }
@@ -598,7 +585,7 @@ export class Renderer {
     for (const ch of this.sim.people()) {
       const head = this.headOf(ch);
       head.visible = false;
-      if (ch.inside || ch.alpha <= 0.01 || now < ch.hiddenUntil) continue;
+      if (ch.gone || ch.inside || ch.alpha <= 0.01 || now < ch.hiddenUntil) continue;
       if (!visible(ch.x - 24, ch.y - 48, 48, 56)) {
         head.x = ch.x;
         head.y = ch.y - 26;
@@ -862,8 +849,9 @@ export class Renderer {
           // The entire 82 × 27 sprite, including the sill, fits the
           // allocated wall interval. No clipping into the next floor.
           ctx.save();
-          ctx.translate(w.cx - width / 2, w.baseY + rise - 31);
-          ctx.scale(width / 82, 30 / 27);
+          const height = w.on === 'south' ? TILE - 2 : 2 * TILE - 2;
+          ctx.translate(w.cx - width / 2, w.baseY + rise - height - 1);
+          ctx.scale(width / 82, height / 27);
           vista(ctx,5,3,roomStyle(vis.layout,this.sim.site?.place),this.detailTime,this.lighting.night,w.seed);
           ctx.restore();
           return;
@@ -904,6 +892,14 @@ export class Renderer {
         const o = wallItemOrigin(w, s.base);
         ctx.drawImage(s.base.canvas, o.x, o.y + rise);
         const r = s.base.rects?.board;
+        const stage = this.venueStage;
+        if (r && stage && stage.dataset.wing === this.sim.site?.place && stage.dataset.activity &&
+            vis.id === 'venue/' + stage.dataset.wing + '/scene/' + encodeURIComponent(stage.dataset.activity)) {
+          this.stageRect = vis.px;
+          ctx.drawImage(stage, o.x + r.x, o.y + rise + r.y, r.w, r.h);
+          this.motion = true;
+          return;
+        }
         if (r) this.safe(() => this.art.drawBoard(ctx, { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h }, vis.room?.board ?? [], now));
         return;
       }
@@ -1441,7 +1437,7 @@ export class Renderer {
   private drawReflection(w: WallVis, gx: number, gy: number, gw: number, gh: number): void {
     const { ctx } = this;
     for (const ch of this.sim.chars.values()) {
-      if (ch.inside || ch.alpha < 0.5 || ch.dir !== 'up' || ch.seated) continue;
+      if (ch.gone || ch.inside || ch.alpha < 0.5 || ch.dir !== 'up' || ch.seated) continue;
       if (Math.abs(ch.x - w.cx) > 5) continue;
       const dy = ch.y - w.baseY;
       if (dy < 14 || dy > 30) continue;
@@ -1627,16 +1623,16 @@ export class Renderer {
     // salas com a luz apagada (e a transição de acender/apagar)
     for (const vis of this.areas.values()) {
       const room = vis.room;
-      if (!room || !vis.layout.shade) continue;
-      const light = room.light(now);
-      const strength = (room.phase === 'building' ? 0.5 : 0.74) + 0.1 * n;
+      if (vis.layout.kind === 'corridor') continue;
+      const light = this.lighting.level(vis, now);
+      const strength = (room?.phase === 'building' ? 0.5 : 0.74) + 0.1 * n;
       // durante a montagem/desmontagem, a escuridão acompanha o piso visível (o pátio não escurece)
-      const cover = room.phase === 'building' || room.phase === 'dismantling' ? buildAnim(room.phase, room.progress(now)).floor : 1;
+      const cover = room?.phase === 'building' || room?.phase === 'dismantling' ? buildAnim(room.phase, room.progress(now)).floor : 1;
       // Venue interiors should read as genuinely unlit. Keep a little sprite
       // detail for navigation, while pushing the room into clear penumbra.
-      const dark = (1 - light) * strength * cover * (this.sim.site?.place ? .72 : 1);
+      const dark = (1 - light) * strength * cover;
       if (dark <= 0.01) continue;
-      const s = vis.layout.shade;
+      const s = vis.layout.shade ?? vis.px;
       ctx.fillStyle = `rgba(8,12,36,${dark})`;
       ctx.fillRect(s.x, s.y, s.w, s.h);
     }

@@ -368,12 +368,12 @@ export class Overlay {
     const rect=this.renderer.stageRect;
     if(stage&&rect&&opts.bubbles!=='none'){
       const lines=sceneLines.get(stage);
-      if(lines)for(const line of lines){
-        const x=rect.x+line.x*rect.w/stage.width;
-        const y=rect.y+line.y*rect.h/stage.height;
-        if(this.sx(x)<0||this.sx(x)>vw||this.sy(y)<0||this.sy(y)>vh+30)continue;
-        const head={x,y,feetY:y,visible:true,bx:x,by:y,bw:0,bh:0,depth:0};
-        items.push(this.takeBubble(null,head,line.speech?'💬':'',line.text,line.speech?'say':'info',55+line.priority,line.alpha,now));
+      if (lines) for (const line of lines) {
+        const speaker = line.speaker;
+        const head = speaker && heads.get(speaker);
+        if (!head || !head.visible || head.x < rect.x || head.x >= rect.x + rect.w ||
+            head.feetY < rect.y || head.feetY >= rect.y + rect.h) continue;
+        items.push(this.takeBubble(null, head, line.speech?'💬':'',line.text,line.speech?'say':'info',55+line.priority,line.alpha,now));
       }
     }
     this.ration(zoom);
@@ -667,7 +667,7 @@ export class Overlay {
     if(story?.caseActor===ch.id&&story.caseLine&&!ch.leaving){
       return this.takeBubble(ch,head,'',story.caseLine,'say',76,1,now);
     }
-    if(ch.roomId.includes('/job/') && ch.info.activity && (opts.bubbles==='all'||selected||hovered||ch.mode==='work')){
+    if((ch.roomId.includes('/job/') || ch.roomId.includes('/usecase/')) && ch.info.activity && (opts.bubbles==='all'||selected||hovered||ch.mode==='work')){
       const act=ch.info.activity;
       return this.takeBubble(ch,head,act.icon,act.text,ch.mode==='work'?'info':'deliver',selected?80:60,1,act.at);
     }

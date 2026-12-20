@@ -30,7 +30,11 @@ function checkFace(area: AreaLayout) {
   expect(area.door, area.id).toBeDefined();
   if (area.kind === 'room') expect(area.shade, area.id).toBeDefined();
   const face = area.wallItems.filter(item => item.on === 'face');
-  const windows = face.filter(item => item.kind === 'window');
+  const windows = area.wallItems.filter(item => item.kind === 'window');
+  for (const w of windows) {
+    expect(w.on, area.id).toBe(area.rect.y === 0 ? 'face' : 'south');
+    expect(w.baseY).toBe((area.rect.y + (w.on === 'south' ? area.rect.h : 2)) * TILE);
+  }
   if (area.department) expect(windows.length, area.id).toBeGreaterThan(0);
   const door = area.door;
   const spans = face.filter(item => item.kind !== 'door_frame').map(item => {
@@ -97,11 +101,11 @@ it.each(Object.keys(exhibits))(
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
     for (const area of [...b.core, ...b.rooms]) checkFace(area);
     for(const area of [...b.core,...b.rooms,b.corridor])expect(finishes[roomStyle(area,place)]).toBeDefined();
-    for(const level of ['scene','retreat/library','retreat/garden','retreat/archive','retreat/gallery']){
+    for(const level of ['scene/test','retreat/library','retreat/garden','retreat/archive','retreat/gallery']){
       const id='venue/'+place+'/'+level;
-      const layout=layoutProjectRoom({id,slot:level==='scene'?2:3,seed:42},venueStyle(site,id,roomTheme(42)));
+      const layout=layoutProjectRoom({id,slot:level==='scene/test'?2:3,seed:42},venueStyle(site,id,roomTheme(42)));
       expect(layout.door).toBeDefined();
-      if(level==='scene')expect(layout.furniture).toHaveLength(0);
+      if(level==='scene/test')expect(layout.furniture.length).toBeGreaterThan(0);
       else expect(layout.department).toBe(level.split('/')[1]);
       checkFace(layout);
     }

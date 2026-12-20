@@ -53,7 +53,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
     b.area.wallItems = b.area.wallItems.filter(item => item.kind !== 'sign');
     b.wall('window', 11.25, 'panorama');
   } else if (shell.door?.y === shell.rect.y) {
-    b.wall('window', 4, 'bay');
+    b.wall('window', 8, 'panorama', { on: 'south', ly: 12 });
     b.wall('whiteboard', 12);
     b.wall('clock', 14.25);
   } else {

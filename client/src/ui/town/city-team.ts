@@ -221,7 +221,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         const item=btn(title,()=>go(id));
         item.dataset.room=id;
         if(id===inside)item.setAttribute('aria-current','location');
-        item.prepend(cityBadge(id.endsWith('/scene')?'sunset':'door'));
+        item.prepend(cityBadge(id.includes('/scene/')?'sunset':'door'));
         const occupants=actors.filter(a=>at[a.id]===id);
         item.title=occupants.map(a=>a.name).join(', ')||title;
         item.append(h('small',{text:occupants.length?String(occupants.length):'›'}));
