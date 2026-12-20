@@ -25,6 +25,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "city:inbox": "node scripts/city-inbox.mjs",
     "dev": "tsx watch --clear-screen=false --exclude \"./client/**\" server/index.ts --dev",
     "dev:client": "vite --config vite.config.ts",
     "demo": "npm run dev -- --demo",
