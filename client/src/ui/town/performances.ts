@@ -1,3 +1,4 @@
+import { castScale } from '../../world/render/stageSpace';
 import type { Footprint } from './walkways';
 import { lanternFlight } from './lanternFlight';
 import { gesture } from './gestures';
@@ -96,6 +97,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
     c.stroke();
   }
   const contact = sportContact(act, p);
+  const size = castScale(c.canvas);
   function person(i: number, x: number, y: number, pose: Pose, dir: Dir = 'down', held: HeldItem = 'none', motion?: ReturnType<typeof gesture>) {
     // A solo visitor can still face a local opponent and a courtside fan.
     // Only the real cast can be selected or attached to a speech bubble.
@@ -107,7 +109,7 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       y -= motion.lift;
       ({ pose, dir, held } = motion);
     }
-    if (a) mark?.(i, x, y - 28);
+    if (a) mark?.(i, x, y - 28 * size.y);
     const s = characterSprite({
       appearance: appearanceFromSeed(a?.seed ?? 8100 + i, {
         look: a?.look,
@@ -119,19 +121,13 @@ export function perform(c: C, cue: Cue, time: number, seconds: number, cast: Age
       held,
       frame: motion?.frame ?? Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
-    // The court venue's room is labelled "Studio" in the building layout, but
-    // its repertoire cue is named `court`. Keep both identifiers at the same
-    // readable scale as ordinary room agents.
-    const actorScale = id === 'studio' || id === 'court' ? 1.35 : 1;
-    r(x - 8, ground - 2, 16, 4, '#1b183c55');
-    if (actorScale === 1) c.drawImage(s.canvas, Math.round(x) - s.ax, Math.round(y) - s.ay);
-    else {
-      c.save();
-      c.translate(Math.round(x), Math.round(y));
-      c.scale(actorScale, actorScale);
-      c.drawImage(s.canvas, -s.ax, -s.ay);
-      c.restore();
-    }
+    r(x - 8 * size.x, ground - 2, 16 * size.x, 4, '#1b183c55');
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.imageSmoothingEnabled = false;
+    c.scale(size.x, size.y);
+    c.drawImage(s.canvas, -s.ax, -s.ay);
+    c.restore();
   }
   function prop(kind: Parameters<typeof furnitureSprites>[0], x: number, y: number) {
     const { base, front } = furnitureSprites(kind);

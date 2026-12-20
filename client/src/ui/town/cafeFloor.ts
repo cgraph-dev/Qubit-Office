@@ -1,3 +1,4 @@
+import { castScale } from '../../world/render/stageSpace';
 import { cityEffect } from './cityEffect';
 import { tr } from '../../../../shared/i18n';
 import type { AgentInfo } from '../../../../shared/types';
@@ -158,6 +159,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
       for (const dx of [-2, 1]) r(x + dx, 129, 1, 2, cream);
     }
   }
+  const size = castScale(c.canvas);
   for (const { agent, trip, age, step } of visitors.sort((a, b) => a.step.y - b.step.y)) {
     const x = Math.round(step.x),
       y = Math.round(step.y);
@@ -175,10 +177,15 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
       held: step.parcel ? 'box' : step.cup && !toast ? 'coffee' : 'none',
       frame: Math.floor((time * 1000) / poseFrameDuration(pose)),
     });
-    if (step.alpha > 0.5) mark?.(agent, x, y - 28);
+    if (step.alpha > 0.5) mark?.(agent, x, y - 28 * size.y);
     c.globalAlpha = step.alpha;
     r(x - 7, y - 2, 14, 4, '#291d3455');
-    c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+    c.save();
+    c.translate(x, y);
+    c.imageSmoothingEnabled = false;
+    c.scale(size.x, size.y);
+    c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
+    c.restore();
     c.globalAlpha = 1;
     if (toast) {
       const side = trip.seat ? -1 : 1;
@@ -205,7 +212,7 @@ export function paintCafe(c: C, guests: Guest[], time: number, speak: boolean, c
         : step.tray
           ? tr('Obrigado pelo café!')
           : '';
-    if (line || captions) chat.add(line || coffeeLabel(trip, age), x, y - 28, !!line, false, step.alpha);
+    if (line || captions) chat.add(line || coffeeLabel(trip, age), x, y - 28 * size.y, !!line, false, step.alpha);
   }
   chat.paint();
   c.restore();

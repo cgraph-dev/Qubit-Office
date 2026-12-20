@@ -1,3 +1,4 @@
+import { castScale } from '../../world/render/stageSpace';
 import type { AgentInfo } from '../../../../shared/types';
 import { session } from './desks';
 
@@ -6,6 +7,10 @@ import { session } from './desks';
 export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) => void, walk?: (x: number, y: number) => void) {
   const targets: { token: string; x: number; y: number }[] = [];
   let down: { token: string; pointer: number; x: number; y: number } | undefined;
+  function contains(t: { x: number; y: number }, x: number, y: number) {
+    const size = castScale(canvas);
+    return Math.abs(t.x - x) <= 11 * size.x && y >= t.y - 2 && y <= t.y + 30 * size.y;
+  }
   function hit(e: PointerEvent) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -13,7 +18,7 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
     const y = (e.clientY - rect.top) * canvas.height / rect.height;
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
-      if (Math.abs(t.x - x) <= 11 && y >= t.y - 2 && y <= t.y + 30) return t.token;
+      if (contains(t, x, y)) return t.token;
     }
   }
   canvas.onpointerdown = e => {
@@ -37,7 +42,7 @@ export function visitorHits(canvas: HTMLCanvasElement, inspect: (token: string) 
   };
   return {
     inspectAt(x:number,y:number){
-      const t=targets.slice().reverse().find(t=>Math.abs(t.x-x)<=11&&y>=t.y-2&&y<=t.y+30);
+      const t=targets.slice().reverse().find(t=>contains(t, x, y));
       if(t)inspect(t.token);
       return !!t;
     },

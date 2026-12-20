@@ -1,3 +1,4 @@
+import { stageInset } from './stageSpace';
 import { scenicWindowWidth } from '../layout/geometry';
 import {architecture,stageFrame,vista} from './interiorArt';
 import {roomStyle} from '../layout/roomStyle';
@@ -540,7 +541,10 @@ export class Renderer {
         if(stage && vis.layout.id==='venue/'+this.sim.site.place+'/scene'){
           ctx.save();
           ctx.imageSmoothingEnabled=false;
-          const bounds=this.stageRect={x:p.x+7,y:p.y+2,w:p.w-14,h:p.h-18};
+          const bounds = this.stageRect = {
+            x: p.x + stageInset.x, y: p.y + stageInset.y,
+            w: p.w - 2 * stageInset.x, h: p.h - stageInset.y - stageInset.bottom,
+          };
           ctx.drawImage(stage,bounds.x,bounds.y,bounds.w,bounds.h);
           ctx.translate(p.x,p.y);
           stageFrame(ctx,p.w,p.h,roomStyle(vis.layout,this.sim.site.place),this.detailTime);
