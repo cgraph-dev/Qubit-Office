@@ -2,6 +2,12 @@
 
 Updated 20 December 2026. This is the execution checklist after the local City integration work. The handbook and generated evidence remain authoritative. A checked item means that the local Qubit path exists. It does not claim external-product parity.
 
+## Review record · 20 December 2026
+
+- Owner approved the loading artwork in `Qubit-City-Review/title-dec20` for desktop, phone, landscape and reduced motion. Reproduce with `node scripts/check-city-boot.mjs`. The earlier approval at `420bfbec` covers lighting and windows only.
+- Obsidian 1.14.5 opened an isolated vault created with `QUBIT_OFFICE_OBSIDIAN_VAULT`. The editor saved a personal annotation on `Qubit-City/cityprobe.md`. A second accepted answer merged successfully and revocation left the annotation intact. The personal vault was untouched.
+- Run `node scripts/check-city-fleet.cjs` with CHROMIUM_PATH set to compare lane samples with browser SVG geometry and audit fleet frames.
+
 ## Local functionality and prior evidence
 
 - [x] Room scenes start automatically when a venue opens.

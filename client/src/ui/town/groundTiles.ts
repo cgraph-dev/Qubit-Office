@@ -1,8 +1,8 @@
 // The authored 3× land surface is wider than some GPU texture limits. Keep
 // its construction on the CPU and only upload bounded, visible pieces.
-export function groundTiles(source: HTMLCanvasElement) {
+export function* groundTiles(source: HTMLCanvasElement) {
   const size = 1536;
-  const src = source.getContext('2d')!;
+
   const tiles: { tile: HTMLCanvasElement; x: number; y: number }[] = [];
   for (let y = 0; y < source.height; y += size) {
     for (let x = 0; x < source.width; x += size) {
@@ -10,7 +10,8 @@ export function groundTiles(source: HTMLCanvasElement) {
       tile.width = Math.min(size, source.width - x);
       tile.height = Math.min(size, source.height - y);
       const ctx = tile.getContext('2d', { willReadFrequently: true })!;
-      ctx.putImageData(src.getImageData(x, y, tile.width, tile.height), 0, 0);
+      ctx.drawImage(source,x,y,tile.width,tile.height,0,0,tile.width,tile.height);
+      yield;
       tiles.push({ tile, x, y });
     }
   }

@@ -90,7 +90,7 @@ export class TopBar implements UiComponent {
         new Promise<void>((ready) => requestAnimationFrame(() => requestAnimationFrame(() => ready()))),
       ]);
       if (!button.isConnected) return;
-      town.openTown(this.ctx);
+      await town.openTown(this.ctx);
       const townView = this.ctx.root.querySelector('dialog.town[open]');
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (button.isConnected && townView?.matches('[open]') && townView.isConnected)

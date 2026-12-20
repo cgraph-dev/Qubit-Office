@@ -7,16 +7,11 @@ import { tr } from '../../../shared/i18n';
 /** Depois de quanto tempo sem conexão o aviso aparece. */
 const DISCONNECTED_BANNER_MS = 8_000;
 
-// Allow the impact to finish on a warm cache. No extra hold when loading
-// itself took longer, and no animation when motion is reduced.
+// Release input as soon as the world is ready.
 export function retireTitle(el: HTMLElement): void {
   if (prefersReducedMotion()) { el.remove(); return; }
-  const impact = el.querySelector('strong')?.getAnimations().find(a =>
-    a instanceof CSSAnimation && a.animationName === 'city-hit');
-  const hold = impact ? Math.max(0, 520 - Number(impact.currentTime)) : 0;
-  el.style.setProperty('--hold', hold + 'ms');
   el.classList.add('is-hidden');
-  setTimeout(() => el.remove(), hold + 200);
+  setTimeout(() => el.remove(), 140);
 }
 
 export class Splash implements UiComponent {

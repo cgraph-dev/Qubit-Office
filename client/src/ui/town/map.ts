@@ -201,6 +201,10 @@ const visits = new WeakMap<
     seat?: Reservation;
   }
 >();
+export function prepareMap(ctx: UiContext) {
+  if (visits.get(ctx)?.classic ?? resumedCity?.classic) return;
+  return bay.prepareHarbor();
+}
 export function cityMap(
   parent: HTMLDialogElement,
   enter: (id: string, name: string) => void,
@@ -208,6 +212,7 @@ export function cityMap(
   quiet: HTMLInputElement,
   rooms: Rooms,
   classic = visits.get(ctx)?.classic ?? resumedCity?.classic ?? false,
+  prepared?: ReturnType<typeof bay.harbor>,
 ) {
   const { width, height, lots, directions } = classic ? old : bay;
   // The midway is drawn outside the rectangular lots. Use the connected wheel gate.
@@ -242,7 +247,7 @@ export function cityMap(
     passingCars,
     layers,
     vehicles,
-  } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined } : bay.harbor();
+  } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined } : prepared ?? bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = 1;

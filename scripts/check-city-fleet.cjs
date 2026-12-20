@@ -10,12 +10,24 @@ const path = require('node:path');
       stdin: {
         resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
         contents: `
- import {shoreline,boardwalks} from './geography';
+ import {track} from './streetTrack';
+ import {vehicleRoutes,shoreline,boardwalks} from './geography';
  import {sailings,outline,sailingAt,model,vessel,paradeDisplay} from './harborFleet';
  import {buoys} from './seaLife';
  import {roadVehicle} from './vehicles';
  import {railCar} from './rollingStock';
  window.audit=()=>{
+ let maxError=0;
+ for(const d of vehicleRoutes){
+   const lane=document.createElementNS('http://www.w3.org/2000/svg','path');
+   lane.setAttribute('d',d);
+   const points=track(d);
+   if(Math.abs(points.length-lane.getTotalLength())>1.1)throw Error('Route length changed');
+   for(let i=0;i<points.length;i+=37){
+     const ref=lane.getPointAtLength(i);
+     maxError=Math.max(maxError,Math.hypot(points[i].x-ref.x,points[i].y-ref.y));
+   }
+ }
  const canvas=document.createElement('canvas');
  canvas.width=960;canvas.height=18*100;
  document.body.append(canvas);
@@ -72,7 +84,7 @@ const path = require('node:path');
  c.globalCompositeOperation='destination-over';
  c.fillStyle='#267795';c.fillRect(0,1200,960,400);
  c.fillStyle='#56586b';c.fillRect(0,0,960,1800);
- return {frames, hits:[...hits], missing};
+ return {frames, maxError, hits:[...hits], missing};
  };`,
       },
       bundle: true,
@@ -83,6 +95,7 @@ const path = require('node:path');
     if (process.env.CITY_SHEET)
       await p.locator('canvas').screenshot({ path: process.env.CITY_SHEET + '-fleet.png' });
     console.log(result);
+    assert.ok(result.maxError < 0.25);
     assert.deepEqual(result.hits, []);
     assert.deepEqual(result.missing, []);
   } finally {

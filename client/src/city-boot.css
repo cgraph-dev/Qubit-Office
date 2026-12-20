@@ -8,7 +8,7 @@
 #city-boot { z-index: 9999 }
 #city-boot.is-hidden, .ui-town-loading.is-hidden { opacity: 0; pointer-events: none }
 :is(#city-boot,.ui-town-loading) .city-horizon {
-  position:absolute; bottom:0; width:100%; height:min(64%,63vw); z-index:-1;
+  position:absolute; bottom:0; width:100%; height:min(66%,78vw); z-index:-1;
 }
 .city-speed {
   position:absolute; inset:0; pointer-events:none; z-index:-2;
@@ -57,13 +57,13 @@
   .city-loader p{top:calc(100% + 24px)}
 }
 @media (prefers-reduced-motion:no-preference) {
-  #city-boot.is-hidden, .ui-town-loading.is-hidden {transition:opacity .18s var(--hold,0ms)}
-  .city-loader strong {animation:city-hit .87s both}
-  .city-impact .aura {transform-origin:center;animation:city-aura .84s both}
-  .city-impact .shock {transform-origin:center;animation:city-shock .59s .18s both}
-  .city-impact .shards {transform-origin:center;animation:city-sparks .88s both}
+  #city-boot.is-hidden, .ui-town-loading.is-hidden {transition:opacity .12s}
+  .city-loader strong {animation:city-hit .54s both}
+  .city-impact .aura {transform-origin:center;animation:city-aura .51s both}
+  .city-impact .shock {transform-origin:0 0;animation:city-shock 1.15s linear infinite}
+  .city-impact .shards {transform-origin:center;animation:city-sparks .58s both}
   .city-loader .city-charge {animation:city-charge .56s linear infinite}
-  .city-horizon .night-train {animation:commute 9s -3s linear infinite}
+  .city-horizon .night-train {animation:commute 4.2s -1.35s linear infinite}
   .city-horizon .beacons {animation:beacons 1.8s alternate infinite}
   @keyframes city-hit {
     0% {transform:rotate(-5deg) scale(.8)}
@@ -80,11 +80,7 @@
     47% {transform:scale(.94,.91)}
     100% {transform:scale(1)}
   }
-  @keyframes city-shock {
-    0% {transform:scale(.1);stroke-width:0}
-    18% {stroke-width:46}
-    100% {transform:scale(2.5);stroke-width:0}
-  }
+  @keyframes city-shock {to {transform:rotate(360deg)}}
   @keyframes city-sparks {
     0%,19% {transform:scale(0)}
     34% {transform:scale(.88) rotate(-8deg)}

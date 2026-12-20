@@ -1,3 +1,4 @@
+import { terrainProbe } from './pathMask';
 import { roadGrain } from './streetMaterials';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { ruinCourt } from './ruinCourt';
@@ -43,7 +44,7 @@ import type { ExteriorProp } from '../../world/layout/types';
 import { outdoors } from './outdoors';
 
 import type { WalkGrid } from '../../world/path/grid';
-export function coast(
+export function* coast(
   doors: Record<string, [number, number, number, number]>,
   lanes: string[],
   network: WalkGrid,
@@ -75,10 +76,12 @@ export function coast(
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
   const driveways = accessLanes();
   const water = new Path2D(river);
+  const probe = terrainProbe(c);
   function near(path: Path2D, x: number, y: number, width: number) {
     c.lineWidth = width;
-    return c.isPointInStroke(path, x * 3, y * 3);
+    return probe(path, x * 3, y * 3);
   }
+
   const aprons = (['depot', 'fire'] as const).map((id) => {
     const [x, y] = serviceLots[id];
     return { x, y, ...bays[id] };
@@ -185,11 +188,15 @@ export function coast(
         n % 3 ? '#285b4612' : '#f1da6615',
       );
   }
+  yield;
   turf(c, 0, 0, cityWidth, 763);
+  yield;
   dryCoast(c);
+  yield;
   snowfield(c, false);
   // Preserve the prop generator's sequence from the former snow tile grid.
   for (let j = 0; j < 158; j += 6) for (let i = 0; i < 1184; i += 9) rand(2);
+  yield;
   for (const [x, y, w, h, color] of [
     [290, 149, 744, 474, '#bdb39b'],
     [2016, 181, 252, 171, '#b2aaa1'],
@@ -242,10 +249,12 @@ export function coast(
     }
   }
   c.restore();
+  yield;
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
   // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
   r(1580, 621, 172, 131, '#936a5f');
   for (let y = 622; y < 752; y += 6) for (let x = 1580; x < 1752; x += 12) r(x, y, 11.5, 5.5, '#bf9479');
+  yield;
   const island = new Path2D(estateShore);
   line(island, 14, '#acebdb');
   line(island, 11, '#fff0bd');
@@ -317,8 +326,10 @@ export function coast(
       if (x < 1043 || x > 1203) prop('pine', x, y, 0.38 + (k % 4) * 0.08);
     }
   }
+  yield;
   spring(c);
-  for (let row = 0; row < 780; row += 11)
+  for (let row = 0; row < 780; row += 11) {
+    yield;
     for (let col = rand(14); col < cityWidth; col += 14) {
       const x = col + rand(9) - 4,
         y = row + rand(7) - 3;
@@ -342,6 +353,7 @@ export function coast(
         prop(y < 160 || (x > 1020 && rand(4)) ? 'pine' : 'tree', x, y, 0.4 + rand(30) / 100);
       else prop(rand(2) ? 'flowers' : 'bush', x, y);
     }
+  }
   for (const x of [368, 412]) {
     for (const y of [168, 194, 220]) prop('tree', x, y, 0.63);
     prop('lamp', x, 256, 0.56);
@@ -395,7 +407,8 @@ export function coast(
       for (let x = 0; x < network.w; x++)
         if (network.walkable(x, y)) c.fillRect(4 * x - radius, 4 * y - radius, 2 * radius, 2 * radius);
   }
-  for (let y = 0; y < network.h; y++)
+  for (let y = 0; y < network.h; y++) {
+    if (y % 8 === 0) yield;
     for (let x = 0; x < network.w; x++)
       if (network.walkable(x, y)) {
         const u = x * 4 - 2,
@@ -412,6 +425,8 @@ export function coast(
           r(u + 1, v + 3, 1.2, .3, "#9d70473a");
         }
       }
+  }
+  yield;
   for (const [x, y] of quayStops) {
     // Match the eight-unit bypass to the curb without paving over the sea.
     r(x - 18, y - 3, 36, 13, '#75665f');
@@ -709,6 +724,7 @@ export function coast(
     for (const u of [left, left + width - 0.75]) r(u, y, 0.75, 10, cream);
     for (let j = 0; j < width; j += 2) r(left + j, y + 9, 1, 1, '#e4bb69');
   }
+  yield;
   for (const [id, [x, y, w, h]] of Object.entries(doors)) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({

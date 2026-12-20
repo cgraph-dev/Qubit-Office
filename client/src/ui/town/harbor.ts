@@ -1,3 +1,4 @@
+import {track} from './streetTrack';
 import { settledPaint } from './settledPaint';
 import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
@@ -473,19 +474,6 @@ export function directions(x: number, y: number, tx: number, ty: number) {
   return result.map((v, i) => (v - (i % 2 ? northRows : 0)) * 8);
 }
 
-function track(d: string) {
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', d);
-  const n = Math.floor(p.getTotalLength());
-  // Adjacent samples share one endpoint. SVG sampling walks the entire path.
-  let a = p.getPointAtLength(0);
-  return Array.from({ length: n }, (_, i) => {
-    const b = p.getPointAtLength(i + 1);
-    const sample = { x: a.x, y: a.y, angle: Math.atan2(b.y - a.y, b.x - a.x) };
-    a = b;
-    return sample;
-  });
-}
 export const laneCatalog: Lane[] = [
   ...vehicleLanes,
   { id: 'rail-west', path: 'M 10 308 H372 Q396 308 396 284 V254' },
@@ -512,9 +500,29 @@ export function streetFleet() {
 }
 
 export function harbor() {
+  const build = buildHarbor();
+  let step = build.next();
+  while (!step.done) step = build.next();
+  return step.value;
+}
+
+export async function prepareHarbor() {
+  const build = buildHarbor();
+  let deadline = performance.now() + 12;
+  for (;;) {
+    const step = build.next();
+    if (step.done) return step.value;
+    if (performance.now() < deadline) continue;
+    // Release the main thread for input, style and compositor updates.
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    deadline = performance.now() + 12;
+  }
+}
+
+function* buildHarbor() {
   const { vehicles, northbound, paths } = streetFleet();
-  const { tile, layers } = coast(doors, lanes, network, vehicles);
-  const paintCoast = groundTiles(tile);
+  const { tile, layers } = yield* coast(doors, lanes, network, vehicles);
+  const paintCoast = yield* groundTiles(tile);
 
   layers.push({
     y: doors.zoo[1] * 2 - 1,
@@ -530,7 +538,7 @@ export function harbor() {
   }
   layers.sort((a, b) => a.y - b.y);
   const water = ocean();
-  const { tile: rim, drawTrees, disposeForest } = headlands();
+  const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2, rim.height * 2);
     paintCoast(ctx);

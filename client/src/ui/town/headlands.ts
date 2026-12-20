@@ -1,3 +1,4 @@
+import { terrainProbe } from './pathMask';
 import { forestLayer } from './forestLayer';
 import { ridgePaving, roadGrain } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
@@ -31,12 +32,13 @@ const borders = [
   [402, -13, 30], [236, -8, 48], [292, -12, 42], [344, -12, 42], [426, -14, 36],
 ];
 
-export function headlands() {
+export function* headlands() {
   const tile = document.createElement('canvas');
   tile.width = cityWidth + 2 * margin.side;
   tile.height = margin.north + 800;
   const c = tile.getContext('2d', { willReadFrequently: true })!;
   c.translate(margin.side, margin.north);
+  const probe = terrainProbe(c);
   const land = new Path2D(ridgeLand);
   function stroke(path: Path2D, width: number, color: string) {
     c.strokeStyle = color;
@@ -51,8 +53,11 @@ export function headlands() {
   c.clip(land);
   c.fillStyle = '#82ad59';
   c.fill(land);
+  yield;
   turf(c, -margin.side, -margin.north, tile.width, tile.height);
+  yield;
   snowfield(c, true);
+  yield;
   dryCoast(c);
   const river = new Path2D(ridgeRiver);
   const trail = new Path2D();
@@ -100,14 +105,15 @@ export function headlands() {
   let grass = 251;
   const jitter = () => (grass = (grass * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 6200; i++) {
+    if (i%256===0) yield;
     const x = jitter() * 868,
       y = -jitter() * 220;
     const px = x + margin.side,
       py = y + margin.north;
     c.lineWidth = 35;
-    if (c.isPointInStroke(river, px, py) || snowDepth(x, y) > 0) continue;
+    if (probe(river, px, py) || snowDepth(x, y) > 0) continue;
     c.lineWidth = 12;
-    if (c.isPointInStroke(trail, px, py)) {
+    if (probe(trail, px, py)) {
       if (i % 4 === 0) {
         c.fillStyle = '#ab834766';
         c.fillRect(x, y, 1.3, 0.65);
@@ -185,21 +191,23 @@ export function headlands() {
     [1540, -6, 0.62],
   ];
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
+  yield;
   const trees = Array.from({ length: 10 }, (_, i) =>
     propSprite({ kind: i < 7 ? 'pine' : 'tree', x: 0, y: 0, seed: i }),
   );
   for (let y = -286; y < 770; y += 9) {
+    yield;
     for (let x = -140; x < 2460; x += 10) {
       if (y > 5 && x > 10 && x < 2310) continue;
       const a = x + rand() * 9,
         b = y + rand() * 8;
       const px = a + margin.side,
         py = b + margin.north;
-      if (!c.isPointInPath(land, px, py)) continue;
+      if (!probe(land, px, py, true)) continue;
       c.lineWidth = 45;
-      if (c.isPointInStroke(river, px, py)) continue;
+      if (probe(river, px, py)) continue;
       c.lineWidth = 27;
-      if (c.isPointInStroke(trail, px, py)) continue;
+      if (probe(trail, px, py)) continue;
       if (attractions.some(([x,y,w,h])=>a>x-4 && a<x+w+4 && b>y && b<y+h+8)) continue;
       if (a > 456 && a < 530 && b > -146 && b < -65) continue;
       if (Math.hypot(a - 536, b + 174) < 23) continue;
@@ -212,7 +220,7 @@ export function headlands() {
       const k = 0.35 + rand() * 0.44;
       // A trunk can clear the path while its crown still hides the walker.
       c.lineWidth = 15 + k * s.canvas.width;
-      if (c.isPointInStroke(trail, px, py - s.ay * k * 0.6)) continue;
+      if (probe(trail, px, py - s.ay * k * 0.6)) continue;
       if (
         peaks.some(
           ([x, y, size]) =>

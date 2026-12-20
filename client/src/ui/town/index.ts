@@ -42,12 +42,12 @@ import type { UiContext } from '../context';
 
 import { paint, stops } from './scene';
 import './town.css';
-import { cityMap } from './map';
+import { cityMap, prepareMap } from './map';
 import { business } from './business';
 
 const returningToOffice = new WeakMap<UiContext, () => void>();
 
-export function openTown(ctx: UiContext) {
+export async function openTown(ctx: UiContext) {
   const resume = returningToOffice.get(ctx);
   if (resume) return resume();
   const existing = ctx.root.querySelector<HTMLDialogElement>('dialog.town:is(.overview,.native-view)[open]');
@@ -58,9 +58,22 @@ export function openTown(ctx: UiContext) {
     return;
   }
   if (ctx.root.querySelector('dialog.town')) return;
-  openHarbor(ctx);
+  if (ctx.root.hasAttribute('data-preparing-map')) return;
+  ctx.root.setAttribute('data-preparing-map','');
+  ctx.world.setSuspended?.(true);
+  try {
+    const prepared = await prepareMap(ctx);
+    if (!ctx.root.isConnected || ctx.root.querySelector('dialog.town')) {
+      prepared?.disposeForest();
+      return;
+    }
+    openHarbor(ctx, prepared);
+  } finally {
+    ctx.root.removeAttribute('data-preparing-map');
+    ctx.invalidate();
+  }
 }
-function openHarbor(ctx: UiContext) {
+function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepareMap>>) {
   const dialog = document.createElement('dialog');
   dialog.className = 'town';
   dialog.addEventListener('contextmenu',e=>{
@@ -573,7 +586,7 @@ function openHarbor(ctx: UiContext) {
     visit,
     ctx,
     check,
-    work.rooms,
+    work.rooms, undefined, prepared,
   );
   // Resolve the current button at selection time, including after switching maps.
   const districts: [string, string][] = [
