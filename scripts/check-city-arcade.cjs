@@ -126,12 +126,14 @@ for (const [path, hash] of Object.entries(pins)) {
       assert.equal(await p.locator('aura-meter').count(), 0);
       await p.emulateMedia({ reducedMotion: 'reduce' });
       await map.press('Enter');
+      // Map is idempotent on the overview. HQ is the explicit Office route.
+      await p.locator('dialog.town.overview[open] button[data-place=tower]').press('Enter');
       await p.locator('dialog.town[open]').waitFor({ state: 'hidden' });
       assert.equal(await p.locator('aura-button').count(), 0);
       assert.deepEqual(errors, []);
       console.log(
         width,
-        'boot, transition, first Map burst, keyboard close and reduced motion passed',
+        'boot, transition, first Map burst, repeated Map, keyboard HQ and reduced motion passed',
         hits.length,
         'frames',
       );

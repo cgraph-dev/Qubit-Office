@@ -22,7 +22,7 @@ it.each(['brainstorm options','debug crash','urgent outage'])('keeps %s rooms un
   const agents=['A','B','C','D','E'].map(localProfile);
   const snapshot={ rooms:[], agents } as unknown as OfficeSnapshot;
   const job={id:'one',brief,channel:'room/bank',state:'working',at:10,outputs:[],members:agents.slice(0,4)} as unknown as TeamJob;
-  projectJobs(snapshot,'bank',[job,{...job,id:'two',members:agents.slice(4)}]);
+  projectJobs(snapshot,'bank',[job,{...job,id:'two',members:agents.slice(4).map(a=>({id:a.id,name:a.name,role:'reviewer',skills:[]}))}]);
   const ids=snapshot.rooms.map(r=>r.id);
   expect(ids).toHaveLength(3);
   expect(new Set(ids).size).toBe(3);
