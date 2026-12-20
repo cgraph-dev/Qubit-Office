@@ -10,7 +10,9 @@ export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D): void
   c.clip(shore);
   const gpu = terrainMaterialTile();
   if (gpu) {
-    c.globalAlpha = .38;
+    // The enhanced atlas is the primary meadow material. Keep it strong
+    // enough to be visibly different from the legacy turf at map zoom.
+    c.globalAlpha = .9;
     c.fillStyle = c.createPattern(gpu, 'repeat')!;
     c.fill(shore);
     c.globalAlpha = 1;
