@@ -273,6 +273,8 @@ export function cafeChair(variant: string | undefined): BufFurniture {
     f.rect(3, 3, 10, 5, CAFE_SEAT.base);
     f.hline(3, 12, 3, CAFE_SEAT.hi);
     f.hline(3, 12, 7, CAFE_SEAT.dk);
+    f.hline(4, 11, 4, '#ffd88b');
+    for (const x of [4, 7, 10]) f.vline(x, 5, 6, '#83442e');
     f.vline(12, 3, 7, CAFE_SEAT.dk);
     f.outline();
     return { base: s, front };
@@ -457,6 +459,15 @@ export function armchair(variant: string | undefined): BufFurniture {
     const front = floorSheet(1, 1, 14);
     const f = front.buf;
     backPanel(f, 0, 15);
+    // Velvet channels and a gilt clasp on the camera-facing backrest.
+    f.hline(1, 14, 5, '#eab576');
+    for (const x of [2, 5, 10, 13]) {
+      f.vline(x, 6, 11, '#283761');
+      f.vline(x + 1, 6, 10, '#6988c6');
+    }
+    f.rect(7, 7, 2, 4, '#e19d63');
+    f.rect(6, 8, 4, 2, '#ffdc88');
+    f.rect(7, 8, 2, 2, '#90fcf1');
     darkLegs(f, [1, 13], 14);
     f.outline();
     return { base: s, front };

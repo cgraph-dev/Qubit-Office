@@ -4,7 +4,6 @@ import { AreaBuilder } from './builder';
 import type { AreaLayout } from './types';
 import type { FloorKind, WallPattern } from '../../art/api';
 import { names, type Department } from './departments';
-import { TILE } from '../constants';
 
 const styles = {
   terminal: ['tile_white', 'glass', '#195884', '#dce9ef'],
@@ -47,24 +46,18 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
   b.area.door = shell.door;
   b.area.wallItems = shell.wallItems.filter((w) => ['door_frame', 'elevator', 'sign'].includes(w.kind));
   b.area.spots = shell.spots.filter((s) => s.kind === 'elevator');
-  // North/top rooms face the outside and get windows. South/bottom rooms face
-  // the working corridor and get operational boards, panels and clocks. Keep
-  // every wall item away from the actual door opening.
-  // A north/top room opens onto the corridor from its south wall. A
-  // south/bottom room opens from its north wall. Door orientation is stable
-  // across building widths, while row numbers can change with a floor plan.
-  const topRoom = shell.door ? shell.door.y >= shell.rect.y + shell.rect.h - 2 : shell.rect.y < 6;
-  const doorX = shell.door ? (shell.door.x - shell.rect.x) / TILE + shell.door.w / TILE / 2 : -99;
-  if (!lobby && topRoom) {
-    const windowXs = [3, 8, 13].filter((x) => Math.abs(x - doorX) > 2.2).slice(0, 2);
-    for (const x of windowXs) b.wall('window', x);
-  } else if (!lobby) {
-    for (const [kind, x] of [['whiteboard', 3], ['tv', 8], ['clock', 13] ] as const) {
-      if (Math.abs(x - doorX) > 2.2) b.wall(kind, x);
-    }
-    for (const x of [3, 8, 13].filter((value) => Math.abs(value - doorX) > 2.2).slice(0, 2)) {
-      b.wall('window', x, undefined, { on: 'south', ly: 11 });
-    }
+  // Coordinates here are local tiles. The lift bank ends at 7.5. The
+  // corridor door spans 7..9 or 7..10, including the open lounge passage.
+  if (lobby) {
+    b.area.wallItems = b.area.wallItems.filter(item => item.kind !== 'sign');
+    b.wall('window', 11.25, 'panorama');
+  } else if (shell.door?.y === shell.rect.y) {
+    b.wall('window', 4, 'bay');
+    b.wall('whiteboard', 12);
+    b.wall('clock', 14.25);
+  } else {
+    b.wall('window', 4.5, 'panorama');
+    b.wall('window', 11.5, 'panorama');
   }
   // 6 x 3 tiled fixture. Its front row participates in depth sorting.
   function fixture(x: number, y: number, part = d) {
@@ -197,7 +190,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
       b.furn('coffee_table', 10, y, 'venue:' + (d === 'camp' ? 'camp' : 'drinks'));
       chairs(10, y + 1, 2);
     }
-    b.furn('floor_lamp', 9, 3);
+    b.furn('floor_lamp', 9, 4);
     plant(1, 9);
     pair(4, 9);
   } else {

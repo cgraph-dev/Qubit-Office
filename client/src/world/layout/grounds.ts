@@ -51,7 +51,11 @@ export function landscape(area: AreaLayout, place: Place) {
   area.spots = area.spots.filter(
     ({ kind }) => kind !== 'switch' && kind !== 'whiteboard' && kind !== 'window',
   );
-  area.wallItems = area.wallItems.filter((item) => item.kind === 'elevator');
+  // The terrain replaces masonry, but the access frames and scenic
+  // openings are still part of the pavilion.
+  area.wallItems = area.wallItems.filter(({kind}) =>
+    kind === 'elevator' || kind === 'door_frame' || kind === 'window' ||
+    (area.department && (kind === 'whiteboard' || kind === 'clock')));
 }
 
 // Keep the entry aisle, six reservable viewing positions and two passing lanes.

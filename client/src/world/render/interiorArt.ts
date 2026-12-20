@@ -1,3 +1,4 @@
+import {currentWeather} from '../climate';
 import {finishes,roomStyle,type Finish} from '../layout/roomStyle';
 import type {AreaLayout} from '../layout/types';
 import {TILE} from '../constants';
@@ -213,6 +214,15 @@ export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,s
       for(let j=0;j<6;j++)box(c,u+1+j*7,13,5,3,'#ffffce');
     }
   }
+  const weather=currentWeather();
+  if (weather==='rain'||weather==='snow') {
+    const snow=weather==='snow';
+    for(let i=0;i<18;i++){
+      const u=(seed+i*23+Math.floor(t*(snow?3:12)))%72;
+      const v=(seed+i*17+Math.floor(t*(snow?7:38)))%23-3;
+      box(c,u,v,snow?2:1,snow?2:4,snow?'#fffdfa':'#bbdcff9e');
+    }
+  } else if(weather==='fog'||weather==='clouds') box(c,0,0,72,20,weather==='fog'?'#dce4ef68':'#75849944');
   for(const u of [0,24,48]){
     box(c,u,0,2,20,base);box(c,u+2,0,1,20,brass);
     for(let i=0;i<9;i++)box(c,u+6+i,8-i,5,1,'#fffef329');
@@ -228,36 +238,26 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
   const south=a.door&&a.door.y<a.rect.y+5;
-  // Keep the original pixel frames as the anchors, then use the largest clear
-  // gap for one larger animated vista. This gives rooms the richer horizon
-  // treatment without ever painting a second window over an authored frame.
-  const topRoom=a.door ? a.door.y>=a.rect.y+a.rect.h-2 : a.rect.y<6;
-  const oldWindows=a.wallItems.filter(it=>it.kind==='window'&&it.on==='face').map(it=>it.cx-a.rect.x*TILE);
-  const vistaWidth=a.kind==='reception'?104:96;
-  const candidates=[12,(w-vistaWidth)/2,Math.max(12,w-vistaWidth-12)];
-  const clear=(left:number)=>oldWindows.every(windowX=>windowX<left-24||windowX>left+vistaWidth+24);
-  const doorX=a.door ? (a.door.x-a.rect.x+a.door.w/2)*TILE : -999;
-  const doorOnFace=!!a.door&&a.door.y<=a.rect.y+1;
-  const clearDoor=(left:number)=>!doorOnFace||Math.abs(left+vistaWidth/2-doorX)>vistaWidth/2+24;
-  const vistaX=topRoom?candidates.find(left=>clear(left)&&clearDoor(left)):undefined;
-  if(vistaX!==undefined){
-    c.save();
-    c.translate(vistaX,-5);
-    c.scale(vistaWidth/72,1.8);
-    vista(c,0,0,style,t,night,seed);
-    c.restore();
-    for(const x of [vistaX-3,vistaX+vistaWidth-11]){
-      box(c,x,-8,14,44,ink);box(c,x+1,-7,12,42,base);
-      box(c,x+2,-7,4,42,trim);box(c,x+9,-7,2,42,trim);
-      box(c,x,20,14,4,brass);box(c,x+6,21,3,11,brass);
+  // Wide panes are wall items. Painting an independent backdrop here
+  // used to put a second window behind elevators, clocks and door frames.
+  if (south && a.door) {
+    const x=(a.door.x-a.rect.x)*TILE, span=a.door.w*TILE;
+    // Open passages may be two or three tiles wide, even on outdoor lots.
+    box(c,x,0,span,32,'#1c20366e');
+    for (const u of [x-3,x+span]) {
+      box(c,u,0,3,32,ink);
+      box(c,u+1,2,1,29,brass);
     }
+    box(c,x-3,0,span+6,3,ink);
+    box(c,x-2,1,span+4,1,brass);
+    box(c,x,30,span,2,trim);
   }
-  const fixturePower=occupied?1:.02;
+  const fixturePower=occupied?1:0;
   for(const x of [16,w-18]){
     const length=11+seed%9;
     box(c,x,0,2,length,ink);box(c,x-3,length,8,2,ink);
     box(c,x-5,length+2,12,11,base);box(c,x-4,length+3,10,9,brass);
-    box(c,x-2,length+3,6,9,'#fffae2');box(c,x-4,length+13,10,2,ink);
+    box(c,x-2,length+3,6,9,occupied?'#fffae2':trim);box(c,x-4,length+13,10,2,ink);
     glow(c,x,length+8,28,brass,.58*fixturePower);
   }
   for(const edge of [0,w-8]){
@@ -266,8 +266,8 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
       box(c,edge,v,8,5,ink);box(c,edge+1,v+1,6,3,brass);box(c,edge+2,v+2,4,2,trim);
     }
     const u=edge+4;
-    box(c,u-4,13,8,15,ink);box(c,u-3,14,6,12,trim);box(c,u-2,15,4,10,light);
-    box(c,u-1,16,2,8,'#ffffd9');
+    box(c,u-4,13,8,15,ink);box(c,u-3,14,6,12,trim);box(c,u-2,15,4,10,occupied?light:base);
+    box(c,u-1,16,2,8,occupied?'#ffffd9':trim);
     glow(c,u,21,24,light,(.25+night*.22+.04*Math.sin(t*2+seed))*fixturePower);
   }
   if(a.door){

@@ -1,3 +1,4 @@
+import { scenicWindowWidth } from '../layout/geometry';
 import { isOvercast } from '../climate';
 // Iluminação do ciclo dia/noite: um mapa de luz em cache (exterior escurecido e azulado, interiores
 // acesos, halos de postes e luminárias) multiplicado sobre a cena, e os brilhos por frame (monitores,
@@ -41,7 +42,6 @@ export interface LightScene {
   readonly shellWindows: readonly WallVis[];
   readonly cars: readonly { x: number; y: number; dir: 1 | -1; half?: number; kind?: CarKind; dy?: number; braking?: boolean; blink?: boolean }[];
   roomInSlot(slot: number): RoomState | undefined;
-  occupants(room: RoomState): number;
   deskScreen(f: FurnVis, area: AreaVis): ScreenMode;
 }
 
@@ -283,7 +283,7 @@ export class Lighting {
     } else if (vis.layout.kind === 'corridor') {
       c = mixRgb(amb.inside, amb.dim, 0.18);
     } else {
-      c = mixRgb(amb.dim, amb.inside, vis.layout.department ? .48+.52*lit : lit);
+      c = mixRgb(amb.dim, amb.inside, lit);
     }
     return cover >= 1 ? c : mixRgb(amb.outside, c, cover);
   }
@@ -461,7 +461,7 @@ export class Lighting {
       const dark = room ? 1 - room.light(now) : 0;
       // Interior glows follow the same occupancy rule as the room renderer.
       // An empty venue must not keep monitors, lamps or screens visibly lit.
-      const occupied = room ? scene.occupants(room) > 0 : this.sim.someoneIn(vis.layout.rect);
+      const occupied = this.sim.someoneIn(vis.layout.rect);
       const k = occupied ? Math.max(n, dark) : 0;
       if (k < 0.2) continue;
       for (const f of vis.furniture) {
@@ -558,6 +558,11 @@ export class Lighting {
 
   /** Retângulo do vidro de uma janela (px de mundo, só x e largura importam). */
   private windowGlass(w: WallVis): { x: number; w: number } | null {
+    const frame = scenicWindowWidth(w.variant);
+    if (frame) {
+      const width = Math.round(frame * 72 / 82);
+      return { x: w.cx - width / 2, w: width };
+    }
     const s = wallSprites(this.art, 'window', w.variant, 0, w.seed);
     if (!s) return null;
     const o = wallItemOrigin(w, s.base);

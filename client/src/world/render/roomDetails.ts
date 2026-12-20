@@ -11,6 +11,7 @@ const ink = '#30283e',
 
 /** Choose an authored pixel variant from the room's district language. */
 export function styledFurnitureVariant(kind: FurnVis['kind'], current: string | undefined, style: Finish): string | undefined {
+  if (current?.startsWith('rock:')) return current;
   if (kind === 'plant_small') {
     return ({ coast: 'flower', grove: 'fern', theatre: 'flower', studio: 'succulent', crystal: 'succulent', transit: 'fern', civic: 'fern', hearth: 'flower' } as const)[style];
   }
@@ -163,20 +164,6 @@ export function roomAir(c: C, a: AreaLayout, t: number, daylight = 0) {
 export function furnishings(c: C, f: FurnVis, x: number, y: number, width: number, t: number, style: Finish = 'civic') {
   const tick = t + (f.seed % 73);
   const kind = f.kind;
-  if (kind === 'armchair' || kind === 'office_chair' || kind === 'office_chair_front' || kind === 'bench' || kind === 'sofa') {
-    // Animate the original seating sprite with a restrained cushion sheen and
-    // jewel-tone edge trim. The footprint and collision box stay unchanged.
-    const pulse = .5 + .5 * Math.sin(tick * 2.2);
-    const accent = style === 'coast' || style === 'transit' ? '#9feeff' : style === 'grove' ? '#b7f4c2' : '#ffd98a';
-    c.save();
-    c.globalAlpha = .08 + .1 * pulse;
-    c.fillStyle = accent;
-    c.fillRect(x + 4 + Math.round(pulse * 2), y + 5, Math.max(4, width - 10), 2);
-    c.globalAlpha = .18 + .12 * pulse;
-    c.fillRect(x + 2, y + 2, 2, 6);
-    c.fillRect(x + width - 4, y + 2, 2, 6);
-    c.restore();
-  }
   if (f.variant?.startsWith('rock:')) {
     if (f.variant === 'rock:department:water') {
       c.fillStyle = '#ddffffbb';
@@ -471,40 +458,40 @@ export function furnishings(c: C, f: FurnVis, x: number, y: number, width: numbe
     c.fillStyle = Math.sin(tick * 3) > 0.4 ? '#a2ffe4' : '#3e8983';
     c.fillRect(x + width - 5, y + 5, 2, 1);
   } else if (kind === 'plant_small' || kind === 'plant_tall') {
-    const [, trim, brass, light] = finishes[style];
-    const sway = Math.sin(tick * 1.8 + f.seed) * (kind === 'plant_tall' ? 2 : 1);
+    // Animate within the crown, independent of the sprite's clear padding.
+    const u = f.ax + Math.round(2 * Math.sin(tick * 1.6));
+    const v = f.ay - (kind === 'plant_small' ? 12 : 21);
     c.save();
-    c.globalAlpha = .78;
-    c.fillStyle = light;
-    c.fillRect(x + Math.round(width / 2 + sway), y + 3, 2, kind === 'plant_tall' ? 10 : 6);
-    c.fillStyle = trim;
-    for (let i = 0; i < (kind === 'plant_tall' ? 4 : 3); i++) {
-      const leaf = Math.sin(tick * 1.4 + f.seed + i * 1.7) * (3 + i);
-      const yy = y + 5 + i * 4;
-      c.fillRect(x + Math.round(width / 2 + leaf) - 3, yy, 5, 2);
-      c.fillRect(x + Math.round(width / 2 - leaf) - 1, yy + 2, 4, 1);
-    }
-    c.fillStyle = brass;
-    c.fillRect(x + Math.round(width / 2) - 3, y + (kind === 'plant_tall' ? 16 : 12), 7, 2);
-    c.restore();
-  } else if (kind === 'office_chair' || kind === 'office_chair_front' || kind === 'cafe_chair' || kind === 'armchair' || kind === 'bench' || kind === 'sofa') {
-    const [, trim, brass, light] = finishes[style];
-    const shimmer = Math.sin(tick * 2.2 + f.seed) > .25;
-    c.save();
-    c.globalAlpha = shimmer ? .72 : .34;
-    c.fillStyle = light;
-    c.fillRect(x + 2, y + 3, Math.max(3, width - 5), 1);
-    c.fillStyle = brass;
-    c.fillRect(x + 1, y + 5, Math.max(4, width - 3), 1);
-    c.fillStyle = trim;
-    c.fillRect(x + 3, y + 7, Math.max(2, width - 7), 1);
-    if (kind === 'sofa' || kind === 'bench') {
-      c.globalAlpha = .42 + .18 * Math.sin(tick * 1.7 + f.seed);
-      c.fillStyle = brass;
-      for (let u = x + 7; u < x + width - 4; u += 10) c.fillRect(u, y + 4, 1, 3);
-    }
+    c.globalAlpha *= .36 + .23 * Math.sin(tick * 1.9);
+    c.fillStyle = finishes[style][3];
+    c.fillRect(u - 2, v, 2, 1);
+    c.fillRect(u, v - 1, 1, 1);
     c.restore();
   }
+}
+
+// Vertical offset from the sprite's seat tile, not its transparent margin.
+const seatRows: Partial<Record<FurnVis['kind'], number>> = {
+  office_chair: 7, office_chair_front: -5, armchair: 5,
+  cafe_chair: 4, stool: 4, bench: -6, sofa: 5,
+};
+export function hasDetail(f: FurnVis) {
+  return f.kind === 'plant_small' || f.kind === 'plant_tall' || seatRows[f.kind] !== undefined;
+}
+
+export function seatGlint(c: C, f: FurnVis, t: number, style: Finish) {
+  const row = seatRows[f.kind];
+  if (row === undefined || f.variant?.startsWith('rock:')) return;
+  if ((f.kind === 'armchair' || f.kind === 'cafe_chair' || f.kind === 'sofa') && f.variant !== 'up') return;
+  const phase = Math.sin(t * 1.65 + f.seed);
+  const x = f.ax + Math.round(phase * (f.kind === 'bench' ? 11 : 3));
+  const y = f.ay - TILE + row;
+  c.save();
+  c.globalAlpha *= .75 - .52 * phase * phase;
+  c.fillStyle = finishes[style][3];
+  c.fillRect(x - 1, y, 3, 1);
+  c.fillRect(x, y - 1, 1, 1);
+  c.restore();
 }
 
 // Inlaid stone and brass details are baked into the floor cache. The moving

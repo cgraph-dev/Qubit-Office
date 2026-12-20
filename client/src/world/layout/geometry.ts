@@ -50,3 +50,8 @@ export function rectPx(r: TileRect): { x: number; y: number; w: number; h: numbe
 export function inRect(r: TileRect, tx: number, ty: number): boolean {
   return tx >= r.x && ty >= r.y && tx < r.x + r.w && ty < r.y + r.h;
 }
+
+/** Full outer width in pixels, including both jambs and the projecting sill. */
+export function scenicWindowWidth(variant?: string): number | undefined {
+  return variant === 'panorama' ? 96 : variant === 'bay' ? 72 : undefined;
+}

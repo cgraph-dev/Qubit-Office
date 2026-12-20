@@ -1,6 +1,7 @@
 import {parquet} from './interiorArt';
 import { finishSurface } from './floorFinish';
-import { officeInlay, roomFinish } from './roomDetails';
+import { roomStyle } from '../layout/roomStyle';
+import { officeInlay, roomFinish, styledFurnitureVariant } from './roomDetails';
 import { cavernSprite } from './cavern';
 import { paintPromenade } from './promenade';
 import { paintGround, paintFeature } from './grounds';
@@ -220,7 +221,7 @@ function tintFloor(ctx: CanvasRenderingContext2D, px: { x: number; y: number; w:
   ctx.restore();
 }
 
-export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState | undefined, assets: WorldAssets | null, theme: SeasonalTheme = 'none'): AreaVis {
+export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState | undefined, assets: WorldAssets | null, theme: SeasonalTheme = 'none', place?: string): AreaVis {
   const r = layout.rect;
   const px = { x: r.x * TILE, y: r.y * TILE, w: r.w * TILE, h: r.h * TILE };
 
@@ -313,6 +314,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
   }
 
   // ---- móveis
+  const style = roomStyle(layout, place);
   const furniture: FurnVis[] = layout.furniture.map((f) => {
     const def = FURNITURE[f.kind];
     const ax = (f.tx + def.footprint.w / 2) * TILE + (f.dx ?? 0);
@@ -320,7 +322,7 @@ export function buildAreaVis(art: ArtModule, layout: AreaLayout, room: RoomState
     return {
       id: f.id,
       kind: f.kind,
-      variant: f.variant,
+      variant: styledFurnitureVariant(f.kind, f.variant, style),
       seed: hash32(f.id),
       ax,
       ay,

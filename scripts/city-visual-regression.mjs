@@ -1,5 +1,6 @@
 // Capture the four product surfaces used by the City visual gate.
-// The script is local-only and never uses a signed-in browser or a live feed.
+// Mock visuals plus a read-only view of the real dispatch form in an isolated workspace.
+import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
 import { mkdir } from 'node:fs/promises';
 
@@ -32,6 +33,28 @@ try {
   await town.waitFor();
   await shot('map', town);
 
+  // Exercise the real map and embedded scenes, including open-air venues.
+  if (process.env.CITY_ALL) {
+    await mkdir(out + '/venues', { recursive: true });
+    const options = town.locator('.town-destinations optgroup option');
+    const ids = await options.evaluateAll(nodes => nodes.map(n => n.value).filter(id => id !== 'tower'));
+    if (new Set(ids).size !== 49) throw new Error('Expected 49 distinct venues');
+    for (const id of ids) {
+      const target = id === 'fair' ? '[data-ride=fair][tabindex="0"]' : 'button[data-place="' + id + '"]';
+      await town.locator(target).press('Enter');
+      if (['cabaret', 'vice', 'redstreet'].includes(id))
+        await page.locator('.town-advisory[open] button').last().click();
+      const canvas = town.locator('canvas.town-native');
+      await canvas.waitFor();
+      if (id !== 'fair' && !(Number(await canvas.getAttribute('data-rooms')) > 0))
+        throw new Error('Empty interior ' + id);
+      await shot('venues/' + id, canvas);
+      await town.locator('[data-city-back]').click();
+      await canvas.waitFor({ state: 'hidden' });
+      if (errors.length) throw errors[0];
+    }
+  }
+
   const hospital = town.locator('button[data-place="hospital"]');
   if (!(await hospital.count())) throw new Error('room destination fixture missing');
   await hospital.press('Enter');
@@ -39,10 +62,16 @@ try {
   await roomCanvas.waitFor();
   await shot('room', roomCanvas);
 
-  // Dispatch is represented by the same room surface after entering a
-  // workplace. Capture the full town shell so its roster and work controls are
-  // included in the visual regression record.
-  await shot('dispatch-panel', page.locator('dialog.town:not(.subway):visible').first());
+  // The executive form is absent in demo mode. Never submit the form.
+  const live = await browser.newPage({ viewport: { width: 1840, height: 950 }, locale: 'en-US' });
+  live.setDefaultTimeout(15000);
+  live.on('pageerror', error => errors.push(error));
+  await live.addInitScript(id => localStorage.setItem('office.city.workspace', id), randomUUID());
+  await live.goto('http://127.0.0.1:4747/?city=1&lang=en');
+  await live.locator('.crew-ceo').click();
+  const panel = live.locator('.crew-sheet[data-panel="executive"]');
+  await panel.getByText('Send to CEO and dispatch', { exact: true }).waitFor();
+  await shot('dispatch-panel', panel);
   if (errors.length) throw errors[0];
   console.log(`visual regression captures written to ${out}`);
 } finally {

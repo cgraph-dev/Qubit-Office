@@ -1,3 +1,5 @@
+import { FURNITURE, TILE } from '../../art/api';
+import type { AreaLayout } from './types';
 import {finishes,roomStyle} from './roomStyle';
 import { expect, it } from 'vitest';
 import { roomTheme } from '../../art/theme';
@@ -7,7 +9,7 @@ import { venueSnapshot } from '../../ui/town/venueSnapshot';
 import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
 import { assembleBuilding, coreAreas } from './building';
 import { layoutProjectRoom } from './room';
-import { columnsFor } from './geometry';
+import { columnsFor, scenicWindowWidth } from './geometry';
 import { annex, civicWing, plans } from './departments';
 import { exhibits, venueStyle } from './venue';
 
@@ -18,6 +20,42 @@ it('covers every destination with a distinct installation pair', () => {
 
 it('assigns a different set of four wings to every destination', () => {
   expect(new Set(Object.values(plans).map((p) => p.join('/'))).size).toBe(49);
+});
+
+// Wall item centres are world pixels. Doors are world tiles. Include the
+// complete painted frame, since the generic window footprint is only 2 tiles.
+function checkFace(area: AreaLayout) {
+  const face = area.wallItems.filter(item => item.on === 'face');
+  const windows = face.filter(item => item.kind === 'window');
+  if (area.department) expect(windows.length, area.id).toBeGreaterThan(0);
+  const door = area.door;
+  const spans = face.filter(item => item.kind !== 'door_frame').map(item => {
+    const width = scenicWindowWidth(item.variant) ?? FURNITURE[item.kind].footprint.w * TILE;
+    return { kind: item.kind as string, l: item.cx - width / 2, r: item.cx + width / 2 };
+  });
+  if (door && door.y === area.rect.y) {
+    spans.push({ kind: 'door', l: door.x * TILE, r: (door.x + door.w) * TILE });
+  }
+  for (const a of spans) {
+    if (a.kind !== 'window' && a.kind !== 'door') continue;
+    expect(a.l).toBeGreaterThanOrEqual(area.rect.x * TILE);
+    expect(a.r).toBeLessThanOrEqual((area.rect.x + area.rect.w) * TILE);
+    for (const b of spans) {
+      if (a === b) continue;
+      expect(a.r <= b.l || a.l >= b.r, area.id + ' ' + a.kind + ' overlaps ' + b.kind).toBe(true);
+    }
+  }
+}
+
+it('keeps HQ windows clear of entrances on both sides of the corridor', () => {
+  for (const area of coreAreas()) checkFace(area);
+  for (const slot of [0, 1]) {
+    for (let seed = 0; seed < 24; seed++) {
+      const room = layoutProjectRoom({ id: 'office', slot, seed }, roomTheme(seed));
+      checkFace(room);
+      expect(room.wallItems.some(item => item.kind === 'window')).toBe(true);
+    }
+  }
 });
 
 it.each(Object.keys(exhibits))(
@@ -38,13 +76,15 @@ it.each(Object.keys(exhibits))(
     const original = JSON.stringify(coreAreas());
     const rooms = here.rooms.map((r) => layoutProjectRoom(r, venueStyle(site, r.id, roomTheme(r.seed))));
     const b = assembleBuilding(columnsFor(here.rooms.map((r) => r.slot)), rooms, 1, site);
+    for (const area of [...b.core, ...b.rooms]) checkFace(area);
     for(const area of [...b.core,...b.rooms,b.corridor])expect(finishes[roomStyle(area,place)]).toBeDefined();
-    for(const level of ['scene','retreat/library']){
+    for(const level of ['scene','retreat/library','retreat/garden','retreat/archive','retreat/gallery']){
       const id='venue/'+place+'/'+level;
       const layout=layoutProjectRoom({id,slot:level==='scene'?2:3,seed:42},venueStyle(site,id,roomTheme(42)));
       expect(layout.door).toBeDefined();
       if(level==='scene')expect(layout.furniture).toHaveLength(0);
-      else expect(layout.department).toBe('library');
+      else expect(layout.department).toBe(level.split('/')[1]);
+      checkFace(layout);
     }
     expect(b.corridor.furniture.some(f => f.kind === 'water_cooler')).toBe(false);
     expect(b.corridor.spots.some(s => s.kind === 'water')).toBe(false);

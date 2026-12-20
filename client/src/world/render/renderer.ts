@@ -1,4 +1,5 @@
-import {architecture,stageFrame} from './interiorArt';
+import { scenicWindowWidth } from '../layout/geometry';
+import {architecture,stageFrame,vista} from './interiorArt';
 import {roomStyle} from '../layout/roomStyle';
 import {workSignal,venueLight} from './venue-light';
 import { weather } from './weather';
@@ -7,7 +8,7 @@ import { venueHorizon } from './venueHorizon';
 import {appearanceFromSeed,characterSprite} from '../../art';
 import { district, ground, curb } from './districtGround';
 import { currentWeather, isOvercast } from '../climate';
-import { roomAir, furnishings, styledFurnitureVariant } from './roomDetails';
+import { roomAir, furnishings, seatGlint, hasDetail } from './roomDetails';
 import { animateFeature } from './grounds';
 import { reducedMotion } from './github-fx';
 import { drawRallyBall } from './rallyBall';
@@ -214,7 +215,7 @@ export class Renderer {
       for (const a of [...sim.building.core, sim.building.corridor]) {
         want.add(a.id);
         const cur = this.areas.get(a.id);
-        if (!cur || cur.layout !== a || assetsChanged) this.areas.set(a.id, buildAreaVis(this.art, a, undefined, this.assets, theme));
+        if (!cur || cur.layout !== a || assetsChanged) this.areas.set(a.id, buildAreaVis(this.art, a, undefined, this.assets, theme, this.sim.site?.place));
       }
       for (const room of sim.rooms.values()) {
         if (!room.present) continue;
@@ -230,7 +231,7 @@ export class Renderer {
       this.occupiedSlots.add(room.slot);
       const cur = this.areas.get(room.id);
       if (!cur || cur.layout !== room.layout || cur.version !== room.version || assetsChanged) {
-        this.areas.set(room.id, buildAreaVis(this.art, room.layout, room, this.assets, theme));
+        this.areas.set(room.id, buildAreaVis(this.art, room.layout, room, this.assets, theme, this.sim.site?.place));
       } else cur.room = room;
     }
     for (const [id, vis] of this.areas) if (vis.room && !vis.room.present) this.areas.delete(id);
@@ -584,7 +585,7 @@ export class Renderer {
         if (!visible(f.ax - 3 * TILE, f.ay - 4 * TILE, 6 * TILE, 4 * TILE + 4)) continue;
         const state = this.furnState(f, now);
         if (!inLayer) push(K.FurnBase, f.ay, f, vis, s);
-        else if (f.variant?.startsWith('rock:department:') || f.variant?.startsWith('department:') || f.kind === 'desk' || f.kind === 'arcade' || f.kind === 'coffee_machine' || f.kind === 'water_cooler' || f.kind === 'printer') push(K.FurnAnim, f.ay, f, vis, 1);
+        else if (hasDetail(f) || f.variant?.startsWith('rock:department:') || f.variant?.startsWith('department:') || f.kind === 'desk' || f.kind === 'arcade' || f.kind === 'coffee_machine' || f.kind === 'water_cooler' || f.kind === 'printer') push(K.FurnAnim, f.ay, f, vis, 1);
         const fs = furnitureSprites(this.art, f, state);
         if (fs?.front) push(K.FurnFront, f.ay + 0.5, f, vis, s);
       }
@@ -845,16 +846,27 @@ export class Renderer {
 
   /** Occupancy is the single source of truth for room activity and lighting. */
   private roomHasOccupants(vis: AreaVis): boolean {
-    if (vis.room) return this.sim.occupants(vis.room) > 0;
     return this.sim.someoneIn(vis.layout.rect);
   }
 
   private drawWallItem(vis: AreaVis, w: WallVis, now: number, hour: number, rise: number): void {
     const { ctx } = this;
     switch (w.kind) {
-      case 'window':
+      case 'window': {
+        const width = scenicWindowWidth(w.variant);
+        if (width) {
+          // The entire 82 × 27 sprite, including the sill, fits the
+          // allocated wall interval. No clipping into the next floor.
+          ctx.save();
+          ctx.translate(w.cx - width / 2, w.baseY + rise - 31);
+          ctx.scale(width / 82, 30 / 27);
+          vista(ctx,5,3,roomStyle(vis.layout,this.sim.site?.place),this.detailTime,this.lighting.night,w.seed);
+          ctx.restore();
+          return;
+        }
         this.drawWindow(w, hour, now, 1, rise);
         return;
+      }
       case 'elevator': {
         const idx = this.elevatorVis.indexOf(w);
         const state = this.sim.elevators[idx]?.state ?? 0;
@@ -923,18 +935,10 @@ export class Renderer {
     }
   }
 
-  occupants(room: RoomState): number {
-    return this.sim.occupants(room);
-  }
-
   private drawWindow(w: WallVis, hour: number, _now: number, alpha: number, rise = 0): void {
     const { ctx } = this;
     const s = wallSprites(this.art, 'window', w.variant, 0, w.seed);
     if (!s) return;
-    // Keep the original pixel window asset, with a larger native presentation
-    // so every room gets a readable pair of panes at the room zoom. The anchor
-    // stays fixed, so the two authored placements remain evenly spaced.
-    const scale = 1.7;
     const o = wallItemOrigin(w, s.base);
     let r = s.base.rects?.glass;
     if (!r) {
@@ -942,13 +946,11 @@ export class Renderer {
       r = { x: b.x + 2, y: b.y + 2, w: b.w - 4, h: b.h - 4 };
     }
     ctx.globalAlpha *= alpha;
-    const x = Math.round(o.x - (scale - 1) * s.base.ax);
-    const y = Math.round(o.y + rise - (scale - 1) * s.base.ay);
-    const glass = { x: x + r.x * scale, y: y + r.y * scale, w: r.w * scale, h: r.h * scale };
+    const glass = { x: o.x + r.x, y: o.y + rise + r.y, w: r.w, h: r.h };
     const time = this.detailTime * 1000;
     this.safe(() => this.art.drawWindowView(ctx, glass, hour, time, w.seed, this.sim.site?.place, currentWeather()));
     drawSeasonalWindow(ctx, this.theme, glass, time, w.seed);
-    ctx.drawImage(s.base.canvas, x, y, s.base.canvas.width * scale, s.base.canvas.height * scale);
+    ctx.drawImage(s.base.canvas, o.x, o.y + rise);
   }
 
   /** Placa com o nome (o texto nítido é escrito pelo overlay em espaço de tela). */
@@ -1136,9 +1138,7 @@ export class Renderer {
     const { ctx } = this;
     const state = this.furnState(f, now);
     const style = roomStyle(area.layout, this.sim.site?.place);
-    const variant = styledFurnitureVariant(f.kind, f.variant, style);
-    const styled = variant === f.variant ? f : { ...f, variant, states: [] };
-    const fs = furnitureSprites(this.art, styled, state);
+    const fs = furnitureSprites(this.art, f, state);
     if (!fs) return;
     const s = front ? fs.front : seasonalFurniture(this.theme, f.kind, area.layout, f.seed, fs.base) ?? fs.base;
     if (!s) return;
@@ -1152,6 +1152,7 @@ export class Renderer {
       ctx.translate(-f.ax, -f.ay);
     }
     if (!overlayOnly) ctx.drawImage(hard ? this.opaqueOnly(s.canvas) : s.canvas, dx, dy);
+    if (front || !fs.front) seatGlint(ctx, f, this.detailTime, style);
     if (!front) {
       furnishings(ctx,f,dx,dy,s.canvas.width,this.detailTime,style);
       if (f.variant === 'department:screen') {
