@@ -596,6 +596,13 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         h('small',{text:'Paperclip · $'+(b.spent/100).toFixed(2)+(b.budget?' / $'+(b.budget/100).toFixed(2):'')}));
     }
     if(job.boardError)el.append(h('small',{text:job.boardError==='conflict'?'Board differs from this decision. Check both records before retrying.':'Board unavailable. Local work saved. Retry sync when connected.'}));
+    if(!team.guest&&job.vault){
+      const messages={conflict:'Vault note changed. Your edits were kept.',unavailable:'Vault sync failed. Check the vault folder.',separate:'Accepted version saved as '+job.id+'-accepted.md',preserved:'The edited vault note was kept.'};
+      el.append(h('small',{text:messages[job.vault]}));
+      if(job.vault==='conflict'&&!job.withdrawnAt)for(const copy of [false,true]){
+        el.append(btn(copy?'Save accepted copy alongside':'Keep vault version',()=>void request({kind:'resolve-vault',id:job.id,copy})));
+      }
+    }
     if(job.withdrawnAt)el.append(h('small',{text:'Withdrawn from Library and future worker context. Prior copies remain.'}));
     if(!team.guest&&!job.withdrawnAt&&!reviewExpired(job)&&['ready','accepted','returned'].includes(job.state))el.append(btn(job.board?tr('Sincronizar revisão'):tr('Compartilhar tarefa com Paperclip'),()=>void request({kind:'sync',id:job.id})));
     if(job.review){

@@ -70,12 +70,26 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
           const result=h('p',{role:'status'});
           picker.onchange=async()=>{
             const f=picker.files?.[0];
-            result.textContent='';
+            result.replaceChildren();
             if(!f)return;
             try{
               if(f.size>262144)throw Error();
-              const message=previewNote(files,f.name,await f.text());
-              if(f===picker.files?.[0])result.textContent=message;
+              const incoming=await f.text();
+              if(f!==picker.files?.[0])return;
+              result.textContent=previewNote(files,f.name,incoming);
+              const accepted=files.get(f.name);
+              if(!accepted||!f.name.endsWith('.md')||accepted===incoming)return;
+              const editor=h('textarea',{attrs:{rows:'10','aria-label':'Resolved Markdown'}});
+              editor.value=incoming;
+              result.append(button('Use vault revision',()=>{editor.value=incoming;}),
+                button('Use accepted revision',()=>{editor.value=accepted;}),editor,
+                button('Save resolved copy',()=>{
+                  const link=document.createElement('a');
+                  link.href=URL.createObjectURL(new Blob([editor.value],{type:'text/markdown'}));
+                  link.download=f.name.replace(/\.md$/,'.resolved.md');
+                  link.click();
+                  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+                }),line('Local copy only. Editing a copy does not change accepted evidence.'));
             }catch{result.textContent='Cannot read note or larger than 256 KiB.';}
           };
           group.append(line('Compare an exported note locally'),picker,result);
@@ -97,7 +111,7 @@ export function library(team:Team,people:Member[],draft:(id:string,text:string)=
   const file=h('input',{attrs:{type:'file',accept:'.arec,.md,.json,.yaml,.yml','aria-label':'Preview evidence'}});
   const result=h('pre',{role:'status'});
   file.onchange=async()=>{
-    const f=file.files?.[0];result.textContent='';
+    const f=file.files?.[0];result.replaceChildren();
     if(!f)return;
     try{
       if(f.size>262144)throw Error();

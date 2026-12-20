@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Memória — A sincronização preserva notas anexadas e oferece uma cópia separada se a revisão do cofre divergir. A Biblioteca permite editar uma cópia durante a comparação.
 - Cidade — Salas comuns e de trabalho usam a presença visível para acender as luzes. As janelas inferiores ficam na fachada externa. Atividades ganham salas temporárias com participantes selecionáveis e projeção no quadro.
 - Cidade — A abertura ganhou um letreiro desenhado à mão, faíscas e um impacto em estilo mangá, com versão estática para quem prefere menos movimento. Recepção e copa agora têm paredes com passagens alinhadas à circulação.
 - Cidade — Janelas panorâmicas com clima e iluminação ocupam espaços próprios, sem cobrir os elevadores ou as portas. As salas do lado de baixo preservam as passagens e os quadros. As cadeiras e plantas mantêm seus detalhes animados após o carregamento.

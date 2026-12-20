@@ -6,6 +6,7 @@ export type TeamJob={
   lessonOf?:string;
   reviewUntil?:number;
   withdrawnAt?:number;
+  vault?:'conflict'|'unavailable'|'separate'|'preserved';
   boardError?:'conflict'|'offline';
   goal?:{steps:GoalStep[];reviewer?:'gemma';dispatch?:DispatchTurn[];receipt?:string;stop?:boolean;direct?:boolean;error?:string};
   id:string;at:number;members:Member[];channel:string;brief:string;parent?:string;tool?:CityTool;target?:WorkTarget;worker?:boolean|'codex'|'gemma';
@@ -22,6 +23,7 @@ export const reviewExpired=(job:TeamJob)=>job.state==='ready'&&Date.now()>=(job.
 export type TeamAction=
   | {kind:'renew-review';id:string}
   | {kind:'withdraw';id:string}
+  | {kind:'resolve-vault';id:string;copy:boolean}
   | {kind:'lesson';id:string;approved:true}
   | {kind:'goal';reviewer?:'gemma';target?:WorkTarget;executive?:boolean;office:string;brief:string;approved:true}
   | {kind:'resume';id:string}

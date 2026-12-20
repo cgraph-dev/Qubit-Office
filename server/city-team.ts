@@ -14,7 +14,7 @@ import {visible} from './city-access';
 import {syncBoard,boardWork} from './city-paperclip';
 import {independentReview,gemmaWorker} from './city-ollama';
 import {cityWorker,inspectOffice,localCodex} from './city-worker';
-import {persistCityMemory,revokeCityMemory} from './city-memory';
+import {forkCityMemory,persistCityMemory,revokeCityMemory} from './city-memory';
 import {planGoal,executeStep,outputFile,measure} from './city-goal';
 import {contract} from '../shared/city-deliverables';
 import {strataDraft} from './island-strata';
@@ -283,6 +283,13 @@ export class CityTeam {
         if(reader!=='owner'||typeof a.enabled!=='boolean')return false;
         t.syncRooms=a.enabled;if(!a.enabled){t.intake=false;t.discovery=false;}return true;
       }
+      if(a.kind==='resolve-vault'){
+        const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
+        if(reader!=='owner'||typeof a.copy!=='boolean'||job?.vault!=='conflict'||job.withdrawnAt||job.state!=='accepted')return false;
+        if(a.copy)await forkCityMemory(this.dir,job.id);
+        job.vault=a.copy?'separate':'preserved';
+        return true;
+      }
       if(a.kind==='renew-review'||a.kind==='withdraw'){
         const job=t.jobs.find(j=>j.id===a.id&&visible(j,reader));
         if(!job||reader!=='owner'||job.withdrawnAt)return false;
@@ -335,11 +342,19 @@ export class CityTeam {
       for(const m of people)t.members=[m,...t.members.filter(old=>old.id!==m.id)];
       return true;
     });
-    if(saved&&a.kind==='review'&&a.accepted){
-      const accepted=(await this.read()).jobs.find(j=>j.id===a.id);
-      if(accepted)await persistCityMemory(this.dir,accepted).catch(()=>{});
+    if(saved&&((a.kind==='review'&&a.accepted)||a.kind==='withdraw')){
+      const job=saved.jobs.find(j=>j.id===a.id)!;
+      const status=await (a.kind==='withdraw'?revokeCityMemory(this.dir,a.id):persistCityMemory(this.dir,job))
+        .catch(()=>'unavailable' as const);
+      if(status==='conflict'||status==='unavailable'||job.vault){
+        return this.edit(t=>{
+          const current=t.jobs.find(j=>j.id===job.id);
+          if(!current||current.withdrawnAt!==job.withdrawnAt)return false;
+          current.vault=status==='conflict'||status==='unavailable'?status:undefined;
+          return true;
+        });
+      }
     }
-    if(saved&&a.kind==='withdraw')await revokeCityMemory(this.dir,a.id).catch(()=>{});
     if(saved&&(a.kind==='goal'||a.kind==='lesson'||a.kind==='resume')){
       this.active.add(id);
       void this.runGoal(saved.jobs.find(j=>j.id===id)!).catch(error=>this.edit(t=>{
