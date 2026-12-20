@@ -934,7 +934,7 @@ export class Renderer {
     // Keep the original pixel window asset, with a larger native presentation
     // so every room gets a readable pair of panes at the room zoom. The anchor
     // stays fixed, so the two authored placements remain evenly spaced.
-    const scale = 1.35;
+    const scale = 1.7;
     const o = wallItemOrigin(w, s.base);
     let r = s.base.rects?.glass;
     if (!r) {

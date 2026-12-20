@@ -228,10 +228,26 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   const variant=roomArtVariant(a.id,style);
   c.save();c.translate(a.rect.x*TILE,a.rect.y*TILE);
   const south=a.door&&a.door.y<a.rect.y+5;
-  // The original pixel window sprites are the single source of truth. The
-  // scenic vista experiment was removed because it competed with the authored
-  // frames and produced stacked panes in narrow rooms. Window weather, time
-  // and reflections still animate through drawWindow in the wall-item pass.
+  // Keep the original pixel frames as the anchors, then use the largest clear
+  // gap for one larger animated vista. This gives rooms the richer horizon
+  // treatment without ever painting a second window over an authored frame.
+  const oldWindows=a.wallItems.filter(it=>it.kind==='window'&&it.on==='face').map(it=>it.cx-a.rect.x*TILE);
+  const vistaWidth=a.kind==='reception'?104:96;
+  const candidates=[12,(w-vistaWidth)/2,Math.max(12,w-vistaWidth-12)];
+  const clear=(left:number)=>oldWindows.every(windowX=>windowX<left-24||windowX>left+vistaWidth+24);
+  const vistaX=candidates.find(clear);
+  if(vistaX!==undefined){
+    c.save();
+    c.translate(vistaX,-5);
+    c.scale(vistaWidth/72,1.8);
+    vista(c,0,0,style,t,night,seed);
+    c.restore();
+    for(const x of [vistaX-3,vistaX+vistaWidth-11]){
+      box(c,x,-8,14,44,ink);box(c,x+1,-7,12,42,base);
+      box(c,x+2,-7,4,42,trim);box(c,x+9,-7,2,42,trim);
+      box(c,x,20,14,4,brass);box(c,x+6,21,3,11,brass);
+    }
+  }
   const fixturePower=occupied?1:.02;
   for(const x of [16,w-18]){
     const length=11+seed%9;
