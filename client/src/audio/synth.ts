@@ -215,6 +215,32 @@ export function playVoice(ac: AudioContext, dest: AudioNode, kind: SoundKind, t:
       src.stop(t + 1.15);
       return;
     }
+    case 'pass-swing':
+      tone(ac,out,'triangle',370,t,.043*g,.002,.048,220);
+      tone(ac,out,'sine',125,t+.024,.07*g,.006,.12,80);
+      return;
+    case 'pass-gate':
+      tone(ac,out,'triangle',248,t,.055*g,.003,.08,186);
+      tone(ac,out,'sine',353,t+.07,.04*g,.003,.075);
+      return;
+    case 'pass-shutter':
+      for(let j=0;j<4;j++)tone(ac,out,'triangle',184+j*23,t+j*.04,.036*g,.002,.038,112);
+      return;
+    case 'pass-drape':
+    case 'pass-slide': {
+      if(!o.noise)return;
+      const fabric=kind==='pass-drape';
+      const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+      source.buffer=o.noise;
+      filter.type='bandpass';
+      filter.frequency.setValueAtTime(fabric ? 2200 : 680,t);
+      filter.frequency.exponentialRampToValueAtTime(fabric ? 720 : 1350,t+.21);
+      env(gain,t,.047*g,.055,.18);
+      source.connect(filter).connect(gain).connect(out);
+      source.start(t);source.stop(t+.26);
+      if(!fabric)tone(ac,out,'sine',170,t+.18,.042*g,.003,.055);
+      return;
+    }
     case 'door':
       // porta batendo: tum grave e curto
       tone(ac, out, 'sine', 150, t, 0.1 * g, 0.003, 0.14, 70);

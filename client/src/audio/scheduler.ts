@@ -25,6 +25,7 @@ export const CATEGORY_OF: Readonly<Record<SoundKind, SoundCategory>> = {
   arcade: 'social',
   car: 'street',
   door: 'street',
+  'pass-slide': 'street', 'pass-drape': 'street', 'pass-gate': 'street', 'pass-swing': 'street', 'pass-shutter': 'street',
 };
 
 /** Intervalo mínimo (ms) entre dois sons do mesmo canal. */
@@ -42,6 +43,7 @@ export const MIN_GAP_MS: Readonly<Record<SoundKind, number>> = {
   arcade: 450,
   car: 2_500,
   door: 1_200,
+  'pass-slide': 600, 'pass-drape': 600, 'pass-gate': 600, 'pass-swing': 600, 'pass-shutter': 600,
 };
 
 /** O sino e o estalo dividem o mesmo canal (um não atropela o outro). */
@@ -59,6 +61,7 @@ const CHANNEL: Readonly<Record<SoundKind, string>> = {
   arcade: 'arcade',
   car: 'car',
   door: 'door',
+  'pass-slide': 'door', 'pass-drape': 'door', 'pass-gate': 'door', 'pass-swing': 'door', 'pass-shutter': 'door',
 };
 
 /** Teto global: no máximo isto de sons por segundo (o sino de alerta sempre passa). */

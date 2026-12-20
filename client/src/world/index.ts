@@ -68,7 +68,7 @@ export interface CreateWorldOptions {
   venue?: boolean;
   site?: import('./layout/venue').VenueStyle;
   onVenueFrame?: () => void;
-  onRoomEntry?: (style:Finish,pan:number)=>void;
+  onRoomEntry?: (style:Finish,pan:number,ambient?:boolean)=>void;
   enteringVenue?: (id: string) => boolean;
   /**
    * Visita a um prédio do mundo (cena Visita): `Sim` sem nada que dependa do tempo do status (SimMode.visit), o
@@ -130,6 +130,7 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   /** A câmera se mexeu no último quadro desenhado (animação, seguir, arrastar, pinça). */
   let cameraMoved = false;
   let enteredRoom='',lastTile=-1,nextRoster=0;
+  let ambience: { style:Finish; pan:number; next:number; interval:number } | undefined;
   let userMoved = memory?.moved ?? false;
   let framed = memory?.framed ?? false;
   const checkpoint=memory?.checkpoint;
@@ -494,6 +495,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
       cameraMoved = Math.abs(camera.x - cx) + Math.abs(camera.y - cy) > 0.01 || Math.abs(camera.zoom - cz) > 1e-4;
       if (!covered) {
         renderer.frame(now, dt, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover });
+        const passage = renderer.doorCue;
+        if (passage && !playback) soundCbs.forEach(cb=>cb({...passage,gain:.45}));
         if (scene) {
           // economia: o mundo (1×) é ampliado sem suavizar; os textos vêm depois, na densidade da tela
           view.setTransform(1, 0, 0, 1, 0, 0);
@@ -543,12 +546,23 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
             if(area?.id!==enteredRoom){
               enteredRoom=area?.id??'';
               canvas.dataset.inside=enteredRoom;
+              ambience=undefined;
               if(area){
                 const x=camera.worldToScreen(sim.visitor.x,sim.visitor.y).x;
-                o.onRoomEntry(roomStyle(area,o.site?.place),Math.max(-.6,Math.min(.6,x/Math.max(1,camera.viewW)-.5)));
+                const style=roomStyle(area,o.site?.place);
+                const pan=Math.max(-.6,Math.min(.6,x/Math.max(1,camera.viewW)-.5));
+                if (!playback) o.onRoomEntry(style,pan);
+                if (area.door) {
+                  const interval=10000+(area.door.x*379+area.door.y*247)%6000;
+                  ambience={style,pan,next:now+interval,interval};
+                }
               }
             }
           }
+        }
+        if (ambience && now >= ambience.next && !playback && sim.visitor && !sim.visitor.inside) {
+          ambience.next=now+ambience.interval;
+          o.onRoomEntry?.(ambience.style,ambience.pan,true);
         }
         o.onVenueFrame?.();
         overlay.draw(now, options, { agent: selection?.type === 'agent' ? selection.id : null, room: selection?.type === 'room' ? selection.id : null, hover }, viewDpr);

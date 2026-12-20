@@ -15,13 +15,32 @@ const code = buildSync({
     import { scenicWindowWidth } from './layout/geometry';
     import { buildAreaVis, wallItemOrigin, wallSprites, toWallVis, furnitureSprites, opaqueBounds } from './render/scene';
     import { seasonalFurniture } from './render/seasonal';
+    import {southExtension,doorStyle,paintDoor,approaching} from './render/threshold';
     import { TILE } from './constants';
 
     const errors = new Map();
-    let rooms = 0, checks = 0;
+    let rooms = 0, checks = 0; const styles={};
     function inspect(a, place) {
       const vis = buildAreaVis(art, a, undefined, null, 'none', place);
       const items = [];
+      if (a.door) {
+        const d=a.door, top=d.y>a.rect.y;
+        const h=top?21:30;
+        const kind=doorStyle(a,place);
+        styles[kind]=(styles[kind]??0)+1;
+        const x=d.x*TILE, w=d.w*TILE, y=(d.y+d.h)*TILE-h-1;
+        items.push({kind:'passage',x:x-2,y,w:w+4,h});
+        const person={x:x+w/2,y:y+h/2,gone:false,inside:false,alpha:1,hiddenUntil:0};
+        if(!approaching(a,[person],100)) throw Error('Door missed '+a.id);
+        const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+        c.translate(-x,-y);
+        for (const stage of [0,.5,1]) {
+          c.clearRect(x,y,w,h);
+          paintDoor(c,a,place,stage);
+          const pixels=c.getImageData(w/2-2,h/2,4,4).data;
+          if (stage!==.5 && pixels.some(Boolean)===(stage===1)) throw Error('Blocked or empty '+kind+' '+a.id);
+        }
+      } else if(a.kind!=='corridor')throw Error('Missing door '+a.id);
       const add = (kind,s,x,y)=>{
         const b=opaqueBounds(s.canvas);
         items.push({kind,x:x+b.x,y:y+b.y,w:b.w,h:b.h});
@@ -30,8 +49,8 @@ const code = buildSync({
         if(item.on !== 'face' && item.kind !== 'window') continue;
         const w=toWallVis(item,a.id);
         const width=scenicWindowWidth(w.variant);
-        const h=w.on==='south'?14:30;
-        if(width) items.push({kind:'window',x:w.cx-width/2,y:w.baseY-h-1,w:width,h,south:w.on==='south'});
+        const h=2*TILE-2, extension=w.on==='south'?southExtension(a):0;
+        if(width) items.push({kind:'window',x:w.cx-width/2,y:w.baseY+extension-h-1,w:width,h,south:w.on==='south'});
         else {
           const s=wallSprites(art,w.kind,w.variant,0,w.seed)?.base;
           if(!s) throw Error('Missing fixture '+w.kind);
@@ -50,7 +69,7 @@ const code = buildSync({
       rooms++;
       for(const pane of items.filter(i=>i.kind==='window')){
         const shade=a.shade??vis.px;
-        if(pane.x<shade.x||pane.x+pane.w>shade.x+shade.w||pane.y<shade.y||pane.y+pane.h>shade.y+(pane.south?shade.h:2*TILE))
+        if(pane.x<shade.x||pane.x+pane.w>shade.x+shade.w||pane.y<shade.y||pane.y+pane.h>shade.y+(pane.south?shade.h+southExtension(a):2*TILE))
           throw Error('Frame outside lit wall '+a.id);
         for(const b of items){
           if(b===pane) continue;
@@ -73,15 +92,15 @@ const code = buildSync({
         inspect(layoutProjectRoom({id,slot,seed:42},venueStyle(site,id,roomTheme(42))),place);
       }
     }
-    window.result={rooms,checks,errors:[...errors]};
+    window.result={rooms,checks,styles,errors:[...errors]};
   `}, bundle:true, format:'iife',write:false,
 }).outputFiles[0].text;
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 try {
   const page=await browser.newPage();
   await page.evaluate(code);
-  const {rooms,checks,errors}=await page.evaluate(()=>window.result);
-  console.log({rooms,checks,conflicts:errors.length});
+  const {rooms,checks,styles,errors}=await page.evaluate(()=>window.result);
+  console.log({rooms,checks,styles,conflicts:errors.length});
   for(const entry of errors.slice(0,12)) console.log(JSON.stringify(entry));
   assert.equal(errors.length,0);
 } finally { await browser.close(); }

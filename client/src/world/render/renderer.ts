@@ -1,3 +1,4 @@
+import { doorStyle, DoorMotion, approaching, paintDoor, facade, FACADE_EXTENSION } from './threshold';
 
 import { scenicWindowWidth } from '../layout/geometry';
 import {architecture,vista} from './interiorArt';
@@ -441,6 +442,7 @@ export class Renderer {
     const { ctx, camera } = this;
     this.motion = false;
     this.stageRect=undefined;
+    this.doorCue=undefined;
     this.detailTime = reducedMotion() ? 0 : now / 1000;
     this.date.setTime(this.clock());
     this.dt = dt;
@@ -503,7 +505,7 @@ export class Renderer {
     // ---- áreas: piso, paredes e itens de parede
     for (const vis of this.areas.values()) {
       const p = vis.px;
-      if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN)) continue;
+      if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN + FACADE_EXTENSION)) continue;
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       if (anim.mode !== 'none') this.motion = true;
       this.drawFloor(vis, anim);
@@ -533,7 +535,7 @@ export class Renderer {
     }
     for (const vis of this.areas.values()) {
       const p = vis.px;
-      if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN)) continue;
+      if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN + FACADE_EXTENSION)) continue;
       const anim = vis.room ? buildAnim(vis.room.phase, vis.room.progress(now)) : NO_ANIM;
       this.drawWalls(vis, anim, now, hour);
       if(this.sim.site && anim.mode==='none'){
@@ -813,6 +815,9 @@ export class Renderer {
     }
   }
 
+  doorCue?: {kind: `pass-${import('./threshold').Mechanism}`; pan:number};
+  private readonly doors = new WeakMap<AreaVis, DoorMotion>();
+
   private drawWalls(vis: AreaVis, anim: BuildAnim, now: number, hour: number): void {
     const { ctx } = this;
     const p = vis.px;
@@ -822,10 +827,23 @@ export class Renderer {
     ctx.drawImage(vis.walls, p.x, p.y - WALL_MARGIN + rise);
     if(anim.mode==='none'){
       const inside=this.roomHasOccupants(vis);
+      facade(ctx,vis.layout,this.sim.site?.place);
       architecture(ctx,vis.layout,this.sim.site?.place,this.detailTime,this.lighting.night,inside);
     }
     // itens de parede dinâmicos
     for (const w of vis.wallItems) this.drawWallItem(vis, w, now, hour, rise);
+    if (vis.layout.door && anim.mode === 'none') {
+      let door = this.doors.get(vis);
+      if (!door) this.doors.set(vis, door = new DoorMotion());
+      const amount = door.step(now, approaching(vis.layout,this.sim.people(),now), reducedMotion());
+      paintDoor(ctx,vis.layout,this.sim.site?.place,amount);
+      if (door.moving) this.motion = true;
+      if (door.started && !this.doorCue) {
+        const d = vis.layout.door;
+        const x = this.camera.worldToScreen((d.x+d.w/2)*TILE,d.y*TILE).x;
+        this.doorCue={kind:`pass-${doorStyle(vis.layout,this.sim.site?.place)}`,pan:Math.max(-1,Math.min(1,2*x/Math.max(1,this.camera.viewW)-1))};
+      }
+    }
     ctx.globalAlpha = 1;
     if (vis.sign && anim.sign > 0) {
       const slide = Math.round((1 - anim.sign) * -18);
@@ -849,8 +867,9 @@ export class Renderer {
           // The entire 82 × 27 sprite, including the sill, fits the
           // allocated wall interval. No clipping into the next floor.
           ctx.save();
-          const height = w.on === 'south' ? TILE - 2 : 2 * TILE - 2;
-          ctx.translate(w.cx - width / 2, w.baseY + rise - height - 1);
+          const height = 2*TILE-2;
+          const sill = w.on === 'south' ? FACADE_EXTENSION : 0;
+          ctx.translate(w.cx - width / 2, w.baseY + rise + sill - height - 1);
           ctx.scale(width / 82, height / 27);
           vista(ctx,5,3,roomStyle(vis.layout,this.sim.site?.place),this.detailTime,this.lighting.night,w.seed);
           ctx.restore();

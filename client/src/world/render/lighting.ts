@@ -1,3 +1,4 @@
+import { southExtension } from './threshold';
 import { scenicWindowWidth } from '../layout/geometry';
 import { isOvercast } from '../climate';
 // Iluminação do ciclo dia/noite: um mapa de luz em cache (exterior escurecido e azulado, interiores
@@ -351,16 +352,17 @@ export class Lighting {
       if (l.cover <= 0.01) continue;
       lit.set(vis, l.lit * l.cover);
       const p = vis.px;
+      const extra = southExtension(vis.layout);
       const shade = vis.room ? vis.layout.shade : undefined;
       if (shade && l.cover >= 1) {
         // a mureta das salas ao norte (fora da sombra) recebe a luz do corredor
         m.fillStyle = corridorLit;
-        m.fillRect(p.x, p.y, p.w, p.h);
+        m.fillRect(p.x, p.y, p.w, p.h + extra);
         m.fillStyle = rgbCss(this.areaColor(vis, l.lit, l.cover));
-        m.fillRect(shade.x, shade.y, shade.w, shade.h);
+        m.fillRect(shade.x, shade.y, shade.w, shade.h + extra);
       } else {
         m.fillStyle = rgbCss(this.areaColor(vis, l.lit, l.cover));
-        m.fillRect(p.x, p.y, p.w, p.h);
+        m.fillRect(p.x, p.y, p.w, p.h + extra);
       }
       // à noite, o centro das salas acesas fica mais claro que os cantos (luz do teto)
       const glow = (vis.room ? l.lit : this.presenceLit(vis) ? l.lit : vis.layout.kind === 'corridor' ? 0 : 1) * l.cover * n;

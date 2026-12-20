@@ -121,7 +121,10 @@ export function venueWorld(
       canvas.dataset.present = String(here.length);
     }
     refresh();
-    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan)=>ctx.citySound?.(`room-${style}`,pan), onVenueFrame: () => island?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active = createWorld(canvas, source, { venue: true, venueMemory:memory,venueStage:stage, onRoomEntry:(style,pan,ambient)=>ctx.citySound?.(`room-${style}`,pan,ambient ? .16 : 1), onVenueFrame: () => island?.paint(), site: { place, label, frontage:streets.get(ctx), workplace: hasWorkrooms(place) }, visit: true, enteringVenue });
+    active.onSound?.(cue=>{
+      if(cue.kind.startsWith('pass-'))ctx.citySound?.(cue.kind,cue.pan,cue.gain);
+    });
     const {followSelected,...settings}=ctx.world.getOptions();
     active.setOptions({ ...settings, carArrivals: false });
     active.visit.setVisitor(visitor);
