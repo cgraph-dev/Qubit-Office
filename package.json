@@ -31,6 +31,7 @@
     "demo": "npm run dev -- --demo",
     "demo:timeline": "tsx scripts/demo-timeline.ts",
     "shots:world": "node scripts/world-shots.mjs",
+    "city:access-audit": "tsx scripts/check-city-access.ts",
     "build": "npm run build:client && npm run build:server",
     "prebuild:client": "tsx scripts/check-town-catalog.ts",
     "build:client": "vite build --config vite.config.ts",
