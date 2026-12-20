@@ -30,3 +30,18 @@ phase-gate evidence remain open.
 | D01–D10 | route, room, allocator, object, HQ, visual and geography fixtures | golden Mansion art approval and full playable spatial gate |
 | E01–E10 | terminal, worker, visitor, panel, report, responsive and zoom fixtures | host application sessions and complete native-panel acceptance |
 | H02 | road/access/geography and 147-route audit | full city geometry review and owner visual approval |
+
+## Live local runtime recheck
+
+Against an isolated local server at `http://127.0.0.1:4750`, the following
+runtime checks also passed on 2026-12-20:
+
+- `check-city-geography.cjs` — 19 paths, 6,697 walking cells, 49 sites and 66 footprints with no geometry errors.
+- `check-city-visitor.cjs` — appearance, name, persistence, room entry, walking and Escape.
+- `check-city-hq-objects.cjs` — HQ seats, shelf, coffee phases and cancellation.
+- `check-city-companies.cjs` — room/agent matching, account isolation, backup and restart.
+- `check-city-sharing.mjs` — two profiles, invitation, staffing sync, room checkpoint and scene timing.
+- `check-city-worker.mjs` — Qubit CLI/Strata worker, Git inspection, Paperclip approval and reload.
+
+These passes strengthen the fixture evidence. They still do not satisfy the
+plan's live provider, owner approval or production release gates.
