@@ -43,6 +43,7 @@ import { propSprite } from '../../world/render/props';
 import { meadowMaterial } from './mapTerrainDetails';
 import type { ExteriorProp } from '../../world/layout/types';
 import { outdoors } from './outdoors';
+import { paintInfrastructure } from './cityInfrastructure';
 
 import type { WalkGrid } from '../../world/path/grid';
 export function* coast(
@@ -487,6 +488,7 @@ export function* coast(
   c.strokeStyle = '#f6d98955'; c.lineWidth = .85; c.setLineDash([22, 38]); c.stroke(primary); c.setLineDash([]);
   c.strokeStyle = '#b7c8d02b'; c.lineWidth = .55; c.setLineDash([10, 28]); c.stroke(collectors); c.setLineDash([]);
   c.restore();
+  paintInfrastructure(c);
   line(markings, 0.9, '#fff0bd', [6, 5]);
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 14, mid + 12]) {

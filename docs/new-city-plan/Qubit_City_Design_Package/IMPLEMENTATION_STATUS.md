@@ -1,6 +1,6 @@
 # City design audit implementation status
 
-Updated 2026-12-20 after the first renderer pass.
+Updated 2026-12-20 after the terrain and infrastructure renderer pass.
 
 ## Applied in code
 
@@ -12,20 +12,37 @@ Updated 2026-12-20 after the first renderer pass.
   `client/src/ui/town/geography.ts`.
 - The map remains on the existing city geometry and preserves its district
   identity, coastline and landmark placement.
+- The audit's district plan is now a runtime contract in
+  `client/src/ui/town/cityInfrastructure.ts` with eight districts, critical
+  access alternates, four utility compounds, three flood zones, a ferry
+  schedule and seven visible system anchors.
+- The settled map now paints a station interchange, a transit spine, civic
+  forecourt, airport loop, waterfront promenade, ferry terminal, freight gate,
+  coast-guard marker, flood-control berms, retention ponds and utility sites.
+- The road hierarchy remains explicit in the renderer and the audit now checks
+  28 critical route pairs, 47 crossings, destination presence and system
+  coverage.
 
 ## Verified
 
 - `npm run typecheck`
 - `npm run build:client`
+- `npm run city:infrastructure-check` — 40 infrastructure checks
+- `npm run city:audit-check` — 28 route pairs, 47 crossings and 7 map systems
 - Local desktop and close-zoom captures at `/tmp/qubit-city-audit-pass.png` and
   `/tmp/qubit-city-audit-zoom.png`
+- Current infrastructure capture at `/tmp/qubit-city-infrastructure-wide.png`
 
 ## Still requiring implementation or editor evidence
 
-The audit package contains planning requirements that cannot be honestly
-marked complete from a screenshot or a renderer pass. Road-node connectivity,
-turning radii, emergency alternate routes, airport/harbor service separation,
-ferry or bridge engineering, utility systems, flood evacuation, and the full
-district masterplan still need explicit code or editor changes and dedicated
-tests. This status file keeps those items open instead of treating visual
-styling as infrastructure completion.
+## Still requiring live/editor evidence
+
+- Vehicle-specific turning-radius and emergency dispatch runs in the editor.
+- Live ferry movement, airport service vehicles and harbor freight simulation.
+- Utility failure, flood evacuation and alternate-route behavior under a
+  running simulation.
+- Owner approval of the latest visual capture at full and close zoom.
+
+The Qubit-native map contract and its visible systems are implemented and
+covered by focused checks. These live/editor gates remain open because a
+static renderer test cannot prove them.

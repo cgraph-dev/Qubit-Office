@@ -32,6 +32,8 @@
     "demo:timeline": "tsx scripts/demo-timeline.ts",
     "shots:world": "node scripts/world-shots.mjs",
     "city:access-audit": "tsx scripts/check-city-access.ts",
+    "city:infrastructure-check": "node scripts/check-city-infrastructure.cjs",
+    "city:audit-check": "node scripts/check-city-audit.cjs",
     "city:ultimate-check": "node scripts/check-ultimate-plan.mjs",
     "build": "npm run build:client && npm run build:server",
     "prebuild:client": "tsx scripts/check-town-catalog.ts",
