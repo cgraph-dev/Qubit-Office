@@ -138,21 +138,22 @@ it('carries idle visitors toward unlisted venues and preserves the last walk', (
   const served = new Set<number>();
   const extra = new Set<string>();
   for (const [site, [u, v]] of Object.entries(lots)) {
-    for (const { stops } of lines) for (const [a, b] of stops) {
+    for (const { stops } of lines) for (const [a, b] of stops) for(const now of [0,5]) {
       const direct = directions(2*a, 2*b, u, v);
-      const ride = rideToDoor(2*a, 2*b, site, 'taxi', lots, directions, direct, 5);
+      // A nearby bus can beat walking only during part of its timetable.
+      const ride = rideToDoor(2*a, 2*b, site, 'taxi', lots, directions, direct, now);
       if (!ride) continue;
       const { plan, route } = ride;
       served.add(plan.line);
       if (!named.has(site)) extra.add(site);
       expect(route.length ? route.slice(-2) : [2*a, 2*b]).toEqual(platform(plan));
-      reserveDeparture(plan, 5, []);
+      reserveDeparture(plan, now, []);
       expect(plan.arrival!).toBeGreaterThan(plan.departure!);
       const last = onward(plan, lots, directions);
       expect(last.destination).toBe(site);
       expect(last.route.length ? last.route.slice(-2) : platform(plan, true)).toEqual([u,v]);
       expect(route.length + last.route.length).toBeLessThan(direct.length);
-      expect(rideToDoor(2*a, 2*b, site, 'bus', lots, () => [], direct, 5)).toBeUndefined();
+      expect(rideToDoor(2*a, 2*b, site, 'bus', lots, () => [], direct, now)).toBeUndefined();
     }
   }
   expect([...served].sort()).toEqual(lines.map((_,i) => i));

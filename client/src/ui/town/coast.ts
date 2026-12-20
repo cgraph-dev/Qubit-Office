@@ -1,9 +1,11 @@
+import { commons, lake } from './districtGround';
 import { lotCourts } from '../../art/town/lotCourts';
 import { roadGrain } from './streetMaterials';
 import { motif } from '../../world/render/districtArt';
 import { finishes } from '../../world/layout/roomStyle';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
+import { expanded } from './expansion';
 import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
@@ -14,7 +16,7 @@ import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
-import { memorial, memorialGarden, sanctuary } from './sanctuary';
+import { memorial, sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
 import { bed, wind, turf } from '../../art/town/horticulture';
@@ -752,8 +754,21 @@ export function* coast(
   }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
+  // The waterfront cove retains its small boardwalk and swimming buoys.
+  for(const [x,y,w,h,kind] of [
+    [62,369,116,82,1],[190,350,92,44,0],[190,409,68,58,1],
+    [170,40,266,80,2],[520,38,70,62,1],[602,44,74,60,2],
+    [1306,426,124,150,0],[1456,426,124,150,1],
+    [1038,350,72,68,2],[1130,270,66,74,1],[1130,382,66,110,2],
+    [750,650,244,96,0],
+  ]) commons(c,x,y,w,h,kind);
+  lake(c);
+  for(let j=0;j<29;j++){
+    const x=1392+j*24;
+    if([1540,1740,1952].every(u=>Math.abs(u-x)>16))prop(j%3?'tree':'pine',x,116+j%3*3,.52);
+  }
   layers.push(beacon(...lighthouseBase));
-  layers.push(memorialGarden(c));
+
   serviceRoads(c, driveways);
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
@@ -764,7 +779,7 @@ export function* coast(
     for (let j = 0; j < width; j += 2) r(left + j, y + 9, 1, 1, '#e4bb69');
   }
   yield;
-  for (const [id, [x, y, w, h]] of Object.entries(doors)) {
+  for (const [id, [x, y, w, h]] of Object.entries({...doors,...expanded})) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
         y: 2 * y,
@@ -784,6 +799,11 @@ export function* coast(
           ctx.restore();
         },
       });
+      continue;
+    }
+    if (id in expanded) {
+      if(id==='dungeon') layers.push(frontage(id,x,y-66,w,68));
+      if(id==='school'||id==='castle') layers.push(frontage(id,x,y-setback(id),w,h));
       continue;
     }
     c.save();

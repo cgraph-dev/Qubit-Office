@@ -77,7 +77,7 @@ it('crosses below Hotel on the straight and connects the new eastern trails', ()
   const lookouts = bay.benches.filter(([a]) => a > 2400);
   expect(lookouts.filter(([a]) => a < 2704)).toHaveLength(3);
   expect(lookouts.filter(([a]) => a >= 2704 && a < 3500)).toHaveLength(3);
-  expect(lookouts.filter(([a]) => a >= 3500)).toHaveLength(4);
+  expect(lookouts.filter(([a]) => a >= 3500 && a < 4900)).toHaveLength(4);
   for (const [a, b] of lookouts) expect(bay.directions(x, y, a, b).slice(-2)).toEqual([a, b]);
 });
 
@@ -150,7 +150,7 @@ it('reserves the plaza perimeter and the new boulevard crossings for pedestrians
   ]) {
     expect(bay.network.walkable(Math.round(u / 4), Math.round(v / 4)), u + ',' + v).toBe(true);
   }
-  expect(bay.lots.cinema[0]).toBeGreaterThan(bay.lots.airport[0]);
+  expect(bay.lots.airport[0]-bay.lots.airport[2]/2).toBeGreaterThan(bay.lots.cinema[0]+bay.lots.cinema[2]/2);
   expect(bay.lots.cabaret[0]).toBeGreaterThan(bay.lots.redstreet[0]);
 });
 
@@ -259,9 +259,9 @@ it('keeps both seats usable on all city benches without double booking', () => {
 
 it('keeps both garden crossings open from curb to curb without a mountain detour', () => {
   for (const [a, b, maxSteps, crossX, crossY] of [
-    ['tower', 'garden', 270, 1260, 468],
+    ['tower', 'garden', 760, 2360, 556],
     ['tower', 'farm', 260, 1260, 468],
-    ['garden', 'borough', 120, 1608, 540],
+    ['garden', 'borough', 480, 2360, 556],
   ] as const) {
     for (const [from, to] of [[a, b], [b, a]]) {
       const [x, y] = bay.lots[from];

@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Cidade — Novo distrito oriental com duas passarelas e transporte para o aeroporto. Praia, parque, escola, quadras, jardins, piscina e zoológico ampliados. Mansão, cemitério e masmorra passam a compartilhar um jardim com bancos e caminhos.
+- Paisagem — A serra ganha relevo e trilhas em resolução tripla, e as luzes da roda-gigante e das barracas acendem ao anoitecer.
+
 - Cidade — Novas praças de acesso, mosaicos, canteiros, canais de irrigação e acabamentos no jardim, parque, piscina e marina.
 - Cidade — Praia ampliada com cabanas e equipamentos de lazer, píeres reposicionados e aeroporto maior com galerias, painéis de chegada e estacionamento com recarga.
 - Paisagem — Novas copas e coníferas, prados com flores, dunas e areia molhada. A serra usa as cores dos salões de cristal.

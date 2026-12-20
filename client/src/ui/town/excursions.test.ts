@@ -1,3 +1,4 @@
+import { annexOffset, annexPitch } from './expansion';
 import { overlooks, bridgeY, boardwalkX } from './zooPath';
 import { memorial } from './sanctuary';
 import { expect, it } from 'vitest';
@@ -68,11 +69,11 @@ it('keeps walkers on both sides of each frontage and returns open air visitors w
     if (!hasExcursion(id)) continue;
     const len = visitLength(id);
     let prev = gardenVisit(id, 0)!;
-    for (let i = 1; i <= 600; i++) {
-      const pt = gardenVisit(id, (len * i) / 600)!;
+    for (let i = 1; i <= 1200; i++) {
+      const pt = gardenVisit(id, (len * i) / 1200)!;
       expect(Math.hypot(pt.x - prev.x, pt.y - prev.y), id).toBeLessThan(10);
       if (id === 'zoo' && pt.x < -w / 2) {
-        const u=(x+pt.x)/2, v=(y+pt.y)/2;
+        const u=(x+pt.x)/2-annexOffset[0], v=((y+pt.y)/2-annexOffset[1])/annexPitch;
         const bridge = Math.abs(v-bridgeY)<1e-6 && u>=boardwalkX;
         const spine = Math.abs(u-boardwalkX)<1e-6 && v>=bridgeY && v<=overlooks[3][1];
         const branch = overlooks.some(([a,b])=>Math.abs(v-b)<1e-6 && u>=a && u<=boardwalkX);
@@ -106,8 +107,8 @@ it('times the recovery and skills to the encounter', () => {
 });
 
 it('takes a zoo photo at the pond and feeds the animals from the opposite path', () => {
-  expect(gardenVisit('zoo', 4)).toMatchObject({ pose: 'use', dir: 'up', x: 53, y: -55 });
-  expect(gardenVisit('zoo', 10)).toMatchObject({ pose: 'raise_hand', dir: 'up', x: -62, y: -55 });
+  expect(gardenVisit('zoo', 4)).toMatchObject({ pose: 'use', dir: 'up', x: 106, y: -111 });
+  expect(gardenVisit('zoo', 13)).toMatchObject({ pose: 'raise_hand', dir: 'up', x: -124, y: -111 });
   expect(gardenVisit('zoo', visitLength('zoo'))).toMatchObject({ x: 0, y: 0 });
 });
 
@@ -212,7 +213,7 @@ it('reaches all four feeding rails on one automatic visit and returns via the br
     const stop=zooTour(t);
     if(stop?.index === undefined) continue;
     const [x,y]=overlooks[stop.index];
-    expect(stop.feet).toMatchObject({x:x*2-lots.zoo[0],y:y*2-lots.zoo[1],pose:'raise_hand'});
+    expect(stop.feet).toMatchObject({x:(x+annexOffset[0])*2-lots.zoo[0],y:(y*annexPitch+annexOffset[1])*2-lots.zoo[1],pose:'raise_hand'});
     stops.add(stop.index);
   }
   expect([...stops]).toEqual([0,1,2,3]);

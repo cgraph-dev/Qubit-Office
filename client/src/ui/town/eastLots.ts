@@ -1,3 +1,4 @@
+import { expanded } from './expansion';
 // The artist works on a local canvas. Walkers use twice the street coordinates.
 // Keep the painted opening and the last step of a visit on the same threshold.
 type Plot = {
@@ -8,7 +9,7 @@ type Plot = {
 export const eastLots: Record<string, Plot> = {
   vice: { lot: [1664, 732, 162, 116], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
   island: { lot: [2016, 944, 288, 150], art: [224, 108], door: [112, 67, 10, 22] },
-  airport: { lot: [1740, 136, 720, 134], art: [544, 132], door: [272, 126, 10, 22] },
+  airport: { lot: expanded.airport, art: [544, 132], door: [272, 126, 10, 22] },
   base: { lot: [1904, 340, 158, 158], art: [148, 140], door: [74, 122 * 0.78, 10, 17] },
   trailers: { lot: [1712, 332, 156, 142], art: [148, 128], door: [107, 68, 6, 23] },
   borough: { lot: [1712, 552, 156, 164], art: [148, 150], door: [74, 144, 10, 22] },

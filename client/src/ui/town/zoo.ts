@@ -106,15 +106,15 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
     }
   }
   // An elevated pedestrian deck spans the coast road. The cable runs to its north.
-  r(boardwalkX,bridgeY+4,74,7,'#16213665');
-  r(boardwalkX,bridgeY-6,77,13,ink);
-  for(let x=boardwalkX;x<64;x+=3){
+  r(boardwalkX,bridgeY+4,92,7,'#16213665');
+  r(boardwalkX,bridgeY-6,92,13,ink);
+  for(let x=boardwalkX;x<78;x+=3){
     r(x,bridgeY-5,2.8,10,'#c38c69');
     r(x,bridgeY-5,.6,10,'#f3c894');
   }
   for(const y of [bridgeY-7,bridgeY+4]){
-    r(boardwalkX,y,77,1.5,ink);
-    r(boardwalkX,y,77,.6,'#e3b580');
+    r(boardwalkX,y,92,1.5,ink);
+    r(boardwalkX,y,92,.6,'#e3b580');
     for(let x=boardwalkX;x<64;x+=8) {
       r(x-1,y-1,2,4,ink);
       r(x-1,y-1,2,1,gold);

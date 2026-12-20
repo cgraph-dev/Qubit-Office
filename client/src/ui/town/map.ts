@@ -1,3 +1,4 @@
+import { fairNeon } from '../../art/town/greenway';
 import { stationPanel } from './stationPanel';
 import { trailGate } from './regional';
 import { rhythms } from './rhythms';
@@ -46,7 +47,9 @@ import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
-import { zooActions, zooWest } from './zoo';
+import { annexOffset, annexPitch } from './expansion';
+import { zooActions, zooWest as habitat } from './zoo';
+const zooWest = {...habitat, x:habitat.x+annexOffset[0], y:habitat.y*annexPitch+annexOffset[1], h:habitat.h*annexPitch};
 import type { WindowVisit } from './windows';
 import { ICONS } from '../icons';
 import { iconButton } from '../dom';
@@ -267,8 +270,8 @@ export function cityMap(
     suburb: { x: 1290, y: 54, w: 752, h: 460 },
     homes: { x: 2432, y: 488, w: 458, h: 360 },
     // Include the western boardwalk and its four habitats in the gate view.
-    zoo: { x: 94, y: 948, w: 620, h: 524 },
-    cemetery: { x: 2152, y: 868, w: 286, h: 442 },
+    zoo: { x: 6308, y: 1120, w: 900, h: 640 },
+    cemetery: { x: 5440, y: 1092, w: 952, h: 660 },
   };
   const sites = landmarks();
   const namesBySite = new Map<string, string>(sites);
@@ -2839,6 +2842,7 @@ export function cityMap(
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
+    if (!classic) fairNeon(c, clock, ambient.night);
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();

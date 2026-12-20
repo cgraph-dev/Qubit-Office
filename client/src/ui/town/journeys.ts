@@ -1,3 +1,4 @@
+import { shuttleRoad } from './expansion';
 import { landings, sailing, voyage, project, shuttle } from './yacht';
 import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
@@ -61,6 +62,10 @@ export const lines: { path: string; stops: Stop[] }[] = [
       [2208, 576, 'alley'], [2204, 344, 'cinema'], [2076, 344, 'studio'],
       [1932, 352, 'base'], [1680, 344, 'trailers'],
     ],
+  },
+  {
+    path: shuttleRoad,
+    stops: [[2280,148,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'], [3228,388,'airport']],
   },
 ];
 const dwell = 2;
@@ -157,7 +162,7 @@ export function reachableRide(
 // if either pier is unreachable or the visitor is already on that shore.
 export function islandTrip(x: number, y: number, destination: string,
   lots: Record<string, readonly number[]>, find: Directions) {
-  const from = x >= 2 * 1816 && y >= 2 * 760 ? 1 : 0;
+  const from = x >= 2 * 1816 && x < 2 * 2324 && y >= 2 * 760 ? 1 : 0;
   if ((destination === 'island') === !!from || !lots[destination]) return;
   const plan: Journey = { line: lines.length + railLines.length, from, to: 1-from, service: 'yacht', destination };
   const route = connectedWalk(find, x, y, ...platform(plan));

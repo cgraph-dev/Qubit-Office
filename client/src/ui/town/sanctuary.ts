@@ -330,10 +330,10 @@ function castleWalk(c: CanvasRenderingContext2D) {
 
 // A second garden across the cemetery gate. Leave the public east-west path
 // at y=480 intact and align the private paving with the visitor's footsteps.
-export const memorial = { x: 1051, y: 440, w: 50, h: 70 };
+export const memorial = { x: 2635, y: 596, w: 50, h: 70 };
 export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
-  castleWalk(c);
+  c.save(); c.translate(1584,156); castleWalk(c); c.restore();
   c.translate(memorial.x + memorial.w / 2 - 20, memorial.y);
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
@@ -436,8 +436,8 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
       // Wisps travel between the castle steps and the graveyard gate.
       for (let j = 0; j < 4; j++) {
         const d = 152 * ((t / 13 + j / 4) % 1);
-        const x = 2 * (1160 - Math.min(40, d) - Math.max(0, d - 108));
-        const y = 2 * (356 + Math.min(68, Math.max(0, d - 40))) - 9 + Math.sin(t * 3 + j) * 3;
+        const x = 2 * (2744 - Math.min(40, d) - Math.max(0, d - 108));
+        const y = 2 * (512 + Math.min(68, Math.max(0, d - 40))) - 9 + Math.sin(t * 3 + j) * 3;
         ctx.fillStyle = '#86f7ff33';
         ctx.beginPath();
         ctx.arc(x, y, 6, 0, Math.PI * 2);

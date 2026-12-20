@@ -269,3 +269,30 @@ export function parkRunners(c: C, t: number, size?: readonly [number, number]) {
     c.restore();
   }
 }
+
+// Relight the moving rides after the daylight wash, using the same clock.
+export function fairNeon(c:C,t:number,night:number){
+  const m=c.getTransform();
+  if(night<=0 || m.f<0 || 348*m.a+m.e>c.canvas.width || 888*m.a+m.e<0)return;
+  c.save();
+  c.scale(2,2);
+  c.globalCompositeOperation='lighter';
+  const {oval}=tools(c);
+  const palette=['#ff4789','#71fbff','#ffd774','#ae89ff'];
+  function bulb(x:number,y:number,i:number){
+    const glow=.62+.38*Math.cos(t*4-i*.64);
+    const color=palette[i%4];
+    c.globalAlpha=night*glow;
+    oval(x,y,5,5,color+'22');oval(x,y,2.6,2.6,color+'55');oval(x,y,1,1,color);
+  }
+  for(let i=0;i<32;i++)bulb(281+30*Math.cos(i*Math.PI/16),-76+30*Math.sin(i*Math.PI/16),i);
+  fairgroundAt(t).cabins.forEach(({x,y},i)=>bulb(281+x,-80+y,i));
+  for(const [l,r,y] of [[177,248,-102],[313,354,-104],[388,440,-98]]){
+    const n=Math.round((r-l)/6);
+    for(let i=0;i<=n;i++){
+      const u=i/n;
+      bulb(l+(r-l)*u,y+32*u*(1-u)+1,i);
+    }
+  }
+  c.restore();
+}

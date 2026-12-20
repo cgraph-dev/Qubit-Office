@@ -35,11 +35,13 @@ const borders = [
 
 export function* headlands() {
   const tile = document.createElement('canvas');
-  tile.width = cityWidth + 2 * margin.side;
-  tile.height = margin.north + 800;
+  tile.width = 3*(cityWidth + 2 * margin.side);
+  tile.height = 3*(margin.north + 800);
   const c = tile.getContext('2d', { willReadFrequently: true })!;
+  c.scale(3,3);
   c.translate(margin.side, margin.north);
-  const probe = terrainProbe(c);
+  const mask = terrainProbe(c);
+  const probe=(p:Path2D,x:number,y:number,fill=false)=>mask(p,x*3,y*3,fill);
   const land = new Path2D(ridgeLand);
   function stroke(path: Path2D, width: number, color: string) {
     c.strokeStyle = color;
@@ -55,7 +57,7 @@ export function* headlands() {
   c.fillStyle = '#82ad59';
   c.fill(land);
   yield;
-  turf(c, -margin.side, -margin.north, tile.width, tile.height);
+  turf(c, -margin.side, -margin.north, tile.width/3, tile.height/3);
   meadowMaterial(c, land);
   yield;
   snowfield(c, true);
@@ -84,6 +86,7 @@ export function* headlands() {
   c.strokeStyle = roadGrain(c);
   c.lineWidth = 10;
   c.stroke(trail);
+  c.save(); c.lineCap="butt"; c.setLineDash([.4,5.6]); stroke(trail,10,"#8d633d66"); c.restore();
   c.fillRect(32, -51, 69, 18);
   for (let x = 32; x <= 98; x += 3) {
     c.fillStyle = x % 2 ? '#915c39' : '#c08e52';
@@ -128,8 +131,7 @@ export function* headlands() {
     c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
     c.fillRect(x, y - 2, 1.1, 1.1);
   }
-  // Keep the 3x finish local to the fair. Increasing the entire ridge
-  // canvas would allocate nine times as much memory for empty sea.
+  // The midway overlay fades into the surrounding gravel paths.
   const pad = document.createElement('canvas');
   pad.width = 288 * 3;
   pad.height = 96 * 3;
@@ -200,6 +202,7 @@ export function* headlands() {
   for (let y = -286; y < 770; y += 9) {
     yield;
     for (let x = -140; x < 2460; x += 10) {
+      if (x>2300 && (Math.abs(y-138)<46 || Math.abs(y-556)<30)) continue;
       if (y > 5 && x > 10 && x < 2310) continue;
       const a = x + rand() * 9,
         b = y + rand() * 8;
@@ -289,7 +292,7 @@ export function* headlands() {
       if (y > y1) break;
       if (y < y0 || x < x0 || x > x1) continue;
       ctx.setTransform(m.a * k, 0, m.a * k * wind(x, y, t), m.a * k, m.e + x * m.a, m.f + y * m.d);
-      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingEnabled = m.a < 3;
       ctx.drawImage(canvas, -ax, -ay);
     }
     ctx.restore();

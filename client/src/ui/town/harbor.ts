@@ -1,3 +1,5 @@
+import { annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
 import { settledPaint } from './settledPaint';
@@ -21,7 +23,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade } from './highlands';
 import { drivingLine } from './driving';
-import { beachPier, boardwalks, lighthouseSeat, quayStops, cityHeight, cityWidth, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -31,9 +33,9 @@ import { drawTerrainFx } from './terrainFx';
 import { prepareTerrainAtlas } from './terrainWebGL';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
-export const width = cityWidth * 2,
-  height = cityHeight * 2;
-const doors: Record<string, Lot> = {
+export const width = 4176 * 2,
+  height = 1112 * 2;
+const mainland: Record<string, Lot> = {
   tower: [736, 596, 120, 150],
   market: [600, 504, 80, 74],
   hall: [532, 260, 112, 101],
@@ -48,6 +50,7 @@ const doors: Record<string, Lot> = {
   school: [556, 108, 74, 74],
   cinema: [2212, 312, 96, 108],
   ...Object.fromEntries(Object.entries(eastLots).map(([id, plot]) => [id, plot.lot])),
+  airport: [1740,136,720,134],
   cabaret: [2080, 536, 96, 130],
   arcade: [972, 536, 68, 90],
   alley: [2212, 536, 88, 122],
@@ -78,6 +81,7 @@ const doors: Record<string, Lot> = {
   prison: [1072, 712, 136, 86],
   fire: serviceLots.fire,
 };
+const doors = {...mainland,...expanded};
 export const policeHeight = facadeHeight('police', doors);
 export const prisonHeight = facadeHeight('prison', doors);
 export const lots: typeof doors = Object.fromEntries(
@@ -113,6 +117,7 @@ export const benches = [
   [4096, 1264],
   [4368, 1264],
   ...gardenSeats,
+  ...publicSeats.map(([x,y])=>[x*2,y*2] as const),
   [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
 ] as const;
 export const network = new WalkGrid(width / 8, height / 8);
@@ -371,7 +376,7 @@ street(424, 276, 424, 252, 460, 252, 460, 276);
 street(904, 556, 940, 556, 940, 632);
 street(1016, 480, 1052, 480, 1100, 480);
 // Connect each shopfront before pruning road crossings and blocked parcels.
-for (const [id, [x, y, w]] of Object.entries(doors)) {
+for (const [id, [x, y, w]] of Object.entries(mainland)) {
   if (!frontageStop(id)) continue;
   const r = Math.min(24, Math.floor(w / 12) * 4);
   street(x - r, y, x + r, y);
@@ -379,7 +384,7 @@ for (const [id, [x, y, w]] of Object.entries(doors)) {
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
-  for (const [x, y, w, h] of Object.values(doors)) {
+  for (const [x, y, w, h] of Object.values(mainland)) {
     const l = Math.ceil((x - w / 2) / 4),
       top = Math.ceil((y - h) / 4);
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
@@ -408,13 +413,13 @@ function connect() {
   for (let row = 168; row < plan.h; row++)
     for (let col = 0; col < 128; col++)
       if ((row >= 194 || col >= 80) && plan.cells[row * plan.w + col] === SEAT) plan.set(col, row, BLOCKED);
-  const routed = [doors.vice, doors.island, doors.farm, doors.garden, doors.beach, doors.prison, doors.fire];
+  const routed = [mainland.vice, mainland.island, mainland.farm, mainland.garden, mainland.beach, mainland.prison, mainland.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
   for (const [x, y] of [
-    ...Object.values(doors),
+    ...Object.values(mainland),
     ...railLines.flatMap(line => line.stops.map(([x, y]) => [x, y])),
-    ...benches.filter(([, y]) => y >= 0).map(([x, y]) => [x / 2, y / 2]),
+    ...benches.filter(([x, y]) => y >= 0 && x < 4900).map(([x, y]) => [x / 2, y / 2]),
   ]) {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
     // These sites have continuous authored paths around the mountain road
@@ -425,11 +430,11 @@ function connect() {
       routed.some(([u, v]) => x === u && y === v)
     )
       continue;
-    routing.find(Math.round(x / 4), Math.round(y / 4), doors.tower[0] / 4, doors.tower[1] / 4, path);
+    routing.find(Math.round(x / 4), Math.round(y / 4), mainland.tower[0] / 4, mainland.tower[1] / 4, path);
     for (let i = 0; i < path.length; i += 2) plan.set(path[i], path[i + 1], FREE);
   }
   network.cells.fill(BLOCKED);
-  const queue = [doors.tower[0] / 4, doors.tower[1] / 4];
+  const queue = [mainland.tower[0] / 4, mainland.tower[1] / 4];
   for (let i = 0; i < queue.length; i += 2) {
     const x = queue[i],
       y = queue[i + 1];
@@ -478,6 +483,7 @@ street(608, 592, 608, 604);
 for (const [x, y] of benches) {
   if (y === 1200 && x >= 1152 && x <= 1336) street(x / 2, 600, x / 2, 604);
 }
+for (const path of avenues) street(...path);
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);
@@ -547,14 +553,19 @@ export async function prepareHarbor() {
 
 function* buildHarbor() {
   const { vehicles, northbound, paths } = streetFleet();
-  const { tile, layers } = yield* coast(doors, lanes, network, vehicles);
+  const { tile, layers } = yield* coast(mainland, lanes, network, vehicles);
+  const drawDistrict = districtGround(layers);
   const paintCoast = yield* groundTiles(tile);
 
   layers.push({
     y: doors.zoo[1] * 2 - 1,
     paint(c, t, _doors, _night, _drill, _visitors, age) {
       const current = age === undefined ? undefined : zooTour(age);
+      c.save();
+      c.translate(annexOffset[0]*2,annexOffset[1]*2);
+      c.scale(1,annexPitch);
       zooAnnex(c, t, current?.index, current?.elapsed, _night);
+      c.restore();
     },
   });
   for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
@@ -568,8 +579,10 @@ function* buildHarbor() {
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   function paintLand(ctx: CanvasRenderingContext2D) {
-    ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2, rim.height * 2);
+    ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
+    ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2/3, rim.height * 2/3);
     paintCoast(ctx);
+    ctx.save();ctx.scale(2,2);drawDistrict(ctx);ctx.restore();
   }
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.
@@ -633,6 +646,7 @@ function* buildHarbor() {
 
     sea(c, t);
     if (visible(1270, 218, 1306, 276)) cascade(c, t);
+    c.save();c.translate(1584,156);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;
       c.fillStyle = '#ffae4180';
@@ -649,6 +663,7 @@ function* buildHarbor() {
         c.fillStyle = '#291935';
         c.fillRect(bx + d * i, by + Math.sin(t * 10) * i * 0.68, 1.5, 5 - i * 0.5);
       }
+    c.restore();
     for (const [i, path] of paths.entries()) {
       if (i < fleetSizes.length) continue;
       const line = i - fleetSizes.length;

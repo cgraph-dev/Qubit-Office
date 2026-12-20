@@ -1,36 +1,85 @@
+import { zooWest } from './zooPath';
 import { expect, it } from 'vitest';
 import { beachPier, beachShore, boardwalks } from './geography';
 import { directions, lots, network } from './harbor';
 import { lines } from './journeys';
 import { buoys } from './seaLife';
+import { annexOffset, annexPitch, estate, expanded, publicSeats } from './expansion';
 
-it('aligns the expanded sand, swimming water and both ends of the pier', () => {
-  const [x, y, w, h] = lots.beach.map(v => v / 2);
-  expect(h).toBeGreaterThan(136);
-  expect(y - h).toBe(648);
-  expect(y - h + h * 168 / 224).toBe(beachShore);
-  expect(y).toBe(beachPier);
-  for (const edge of [x - w / 2 - 8, x + w / 2 + 8]) {
-    expect(boardwalks.some(([a,b,u,v]) => b === y && v === y && (a === edge || u === edge))).toBe(true);
-    for (let i = Math.min(edge, x); i <= Math.max(edge, x); i += 4)
-      expect(network.walkable(i / 4, y / 4)).toBe(true);
+it('retains the original cove and the swimming buoys inside its piers', () => {
+  for (const edge of [736, 1008])
+    expect(boardwalks.some(([a, b, u, v]) => b === beachPier && v === b && (a === edge || u === edge))).toBe(
+      true,
+    );
+  for (const [u, v] of buoys)
+    if (u > 744 && u < 1000) {
+      expect(v).toBeGreaterThan(beachShore);
+      expect(v).toBeLessThan(beachPier - 8);
+    }
+});
+
+it('meets the minimum area multipliers against the previous production plots', () => {
+  for (const [id, area] of Object.entries({
+    airport: 720 * 134 * 5,
+    beach: 256 * 168 * 10,
+    garden: 288 * 168 * 3,
+    school: 74 * 74 * 1.5,
+    football: 86 * 76 * 3,
+    park: 288 * 104 * 2,
+    pool: 104 * 54 * 4,
+    court: 80 * 64 * 4,
+    zoo: 124 * 96 * 4,
+  })) {
+    const [, , w, h] = lots[id];
+    expect((w * h) / 4, id).toBeGreaterThanOrEqual(area);
   }
-  for (const [u,v] of buoys) if (Math.abs(u-x) < w/2) {
-    expect(v).toBeGreaterThan(beachShore);
-    expect(v).toBeLessThan(y - 8);
+  const [x, y, w, h] = estate;
+  expect(w * h).toBeGreaterThanOrEqual(5 * (84 * 98 + 81 * 80 + 80 * 148));
+  for (const id of ['castle', 'cemetery', 'dungeon']) {
+    const [a, b, u, v] = expanded[id];
+    expect(a - u / 2 >= x && a + u / 2 <= x + w && b - v >= y && b <= y + h, id).toBe(true);
   }
 });
 
-it('links the terminal, shelter and parking without walking through the runway', () => {
+it('separates all relocated lots and connects the two bridges and garden seats', () => {
+  for (const [id, [x, y, w, h]] of Object.entries(expanded)) {
+    for (const [other, [a, b, u, v]] of Object.entries(expanded)) {
+      if (id === other) continue;
+      expect(Math.abs(a - x) * 2 >= w + u || b <= y - h || y <= b - v, id + ' / ' + other).toBe(true);
+    }
+  }
+  for (const y of [148, 556])
+    for (let x = 2260; x <= 2480; x += 4) expect(network.walkable(x / 4, y / 4)).toBe(true);
+  for (const [x, y] of publicSeats)
+    expect(directions(lots.castle[0], lots.castle[1], 2 * x, 2 * y).slice(-2)).toEqual([2 * x, 2 * y]);
+});
+
+it('aligns the new beach with both pier returns', () => {
+  const [x, y, w] = expanded.beach;
+  for (let i = x - w / 2 - 8; i <= x + w / 2 + 8; i += 4) expect(network.walkable(i / 4, y / 4)).toBe(true);
+  for (const a of [3008, 4144])
+    for (let b = 696; b <= y; b += 4) expect(network.walkable(a / 4, b / 4)).toBe(true);
+});
+
+it('links the terminal, express stop and mainland parking without walking through the runway', () => {
   const [x, y, w] = lots.airport;
-  expect(w / 2).toBeGreaterThan(632);
-  expect((x + w / 2) / 2).toBeLessThan(2108);
-  const [stop, curb] = lines[3].stops[0];
-  expect(Math.abs(stop - x / 2)).toBeGreaterThan(12);
-  for (const [u, v] of [[stop, curb], [2188, 28]]) {
+  const [stop, curb] = lines.at(-1)!.stops.at(-1)!;
+  expect(Math.hypot(stop - x / 2, curb - y / 2)).toBeLessThan(80);
+  for (const [u, v] of [
+    [stop, curb],
+    [2188, 28],
+  ]) {
     const route = directions(x, y, 2 * u, 2 * v);
     expect(route.slice(-2)).toEqual([2 * u, 2 * v]);
     for (let i = 0; i < route.length; i += 2)
-      expect(route[i+1] >= y || Math.abs(route[i] - x) > w / 2).toBe(true);
+      expect(route[i + 1] >= y || Math.abs(route[i] - x) > w / 2).toBe(true);
   }
+});
+
+it('keeps the entire western zoo clear of the promenade and estate', () => {
+  const x = annexOffset[0] + zooWest.x;
+  const bottom = annexOffset[1] + (zooWest.y + zooWest.h)*annexPitch;
+  expect(x).toBeGreaterThan(estate[0] + estate[2]);
+  expect(bottom).toBeLessThan(684 - 10);
+  expect(x + zooWest.w).toBeLessThan(expanded.zoo[0] - expanded.zoo[2]/2);
 });

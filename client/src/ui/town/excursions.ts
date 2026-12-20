@@ -1,3 +1,4 @@
+import { annexPitch } from './expansion';
 import { benchProp } from './yardBreak';
 import { setback } from '../../art/town/forecourt';
 import { boardwalkX, bridgeY, overlooks } from './zooPath';
@@ -14,8 +15,8 @@ const trails: Record<string, [number, number][]> = {
   ],
   zoo: [
     [0, 0],
-    [0, -55],
-    [53, -55],
+    [0, -111],
+    [106, -111],
   ],
   forest: [
     [0, 0],
@@ -146,7 +147,8 @@ export function excursion(site: string, elapsed: number, remaining: number) {
   if (!path) return;
   // Share the 2.8 second approach across segments by distance, so adding
   // a bend around a planter never accelerates the long part of a path.
-  const fraction = Math.min(1, Math.max(0, Math.min(elapsed, remaining)) / 2.8);
+  const span = Math.min(elapsed,remaining);
+  const fraction = span < 1e-9 ? 0 : Math.min(1,span/2.8);
   const at = fraction * path.length;
   const { x, y, dx, dy, end, distance } = path.segments.find(seg => seg.end >= at)!;
   const progress = 1 - (end - at) / distance;
@@ -343,7 +345,7 @@ const yards: Record<string, Pause> = {
     held: 'coffee',
     seconds: 4,
   },
-  zoo: { via: [[-62, -55]], pose: 'raise_hand', held: 'none', seconds: 4 },
+  zoo: { via: [[-124, -111]], pose: 'raise_hand', held: 'none', seconds: 4 },
   forest: {
     via: [
       [43, -73],
@@ -389,9 +391,9 @@ function courtyardTime(site: string) {
 // Continue from the main zoo's feeding rail, across the pedestrian bridge.
 // The paths are also edges in the redirect graph, including each short spur.
 function westPoint(x: number, y: number): Point {
-  return [(x - 120) * 2, (y - 460) * 2];
+  return [(x - 184) * 2, (y - bridgeY)*2*annexPitch - 111];
 }
-const crossing = drivePath([[-62, -55], westPoint(boardwalkX, bridgeY)]);
+const crossing = drivePath([[-124, -111], westPoint(boardwalkX, bridgeY)]);
 const westSpine = drivePath([westPoint(boardwalkX, bridgeY), westPoint(boardwalkX, overlooks[3][1])]);
 const stops = overlooks.map(([x, y]) => drivePath([westPoint(boardwalkX, y), westPoint(x, y)]));
 const feeding = 4;
@@ -402,7 +404,7 @@ const westDuration = (crossing.length + westSpine.length + stops.reduce((n, d) =
 // seconds since arrival so the feeding rail and map agree on contact.
 const feedTimes = stops.map((path, i) => {
   const prior = stops.slice(0, i).reduce((sum, p) => sum + 2 * p.length / walkingSpeed + feeding, 0);
-  const approach = crossing.length + 2 * (overlooks[i][1] - bridgeY) + path.length;
+  const approach = crossing.length + 2 * annexPitch * (overlooks[i][1] - bridgeY) + path.length;
   return westStart + prior + approach / walkingSpeed;
 });
 
@@ -423,7 +425,7 @@ export function zooTour(age: number) {
   if (t < cross) return { elapsed: age, feet: position(crossing,t,false) };
   t -= cross;
   for (const [index, path] of stops.entries()) {
-    const start = (overlooks[index][1] - bridgeY) * 2 / walkingSpeed;
+    const start = (overlooks[index][1] - bridgeY) * 2 * annexPitch / walkingSpeed;
     if (t < start) return { elapsed: age, feet: position(westSpine,t,false) };
     const walk = path.length / walkingSpeed;
     if (t < start + walk) return { elapsed: age, feet: position(path,t-start,false) };

@@ -1,0 +1,299 @@
+import { bed, seat, tools, turf } from '../../art/town/horticulture';
+import { ledge } from '../../art/town/roofForms';
+import { avenues, estate, shuttleRoad } from './expansion';
+import type { StreetLayer } from './frontage';
+import { ruinCourt } from './ruinCourt';
+import { memorialGarden } from './sanctuary';
+
+type C = CanvasRenderingContext2D;
+
+// Public gardens take over the old sites without moving their street crossings.
+export function commons(c: C, x: number, y: number, w: number, h: number, kind: number) {
+  const { box, oval } = tools(c);
+  box(x, y, w, h, '#58764c');
+  box(x + 1, y + 1, w - 2, h - 2, kind === 2 ? '#638975' : '#92b964');
+  turf(c, x + 1, y + 1, w - 2, h - 2);
+  const a = x + w / 2,
+    b = y + h / 2;
+  for (const [d, color] of [
+    [6, '#977858'],
+    [5, '#efd29c'],
+    [3, '#f9dfb4'],
+  ] as const) {
+    box(x, b - d, w, 2 * d, color);
+    box(a - d, y, 2 * d, h, color);
+  }
+  for (const u of [x + 6, a + 10]) {
+    for (const v of [y + 8, y + h - 5]) bed(c, u, v, Math.floor(w / 2 - 16), kind);
+  }
+  for (const u of [x + w * 0.25, x + w * 0.75]) seat(c, u, b - 6);
+  if (h < 66) return;
+  for (const [r, color] of [
+    [21, '#856959'],
+    [20, '#ffdea6'],
+    [16, '#805e54'],
+    [14, '#39919e'],
+    [12, '#72d6cf'],
+  ] as const)
+    oval(a, b, r, r * 0.79, color);
+  for (let i = 0; i < 8; i++) {
+    const t = (i * Math.PI) / 4;
+    oval(a + Math.cos(t) * 10, b + Math.sin(t) * 8, 2, 1.3, '#50854a');
+  }
+  oval(a, b, 6, 4, '#fff2cd');
+  oval(a, b - 2, 4, 3, '#84aaa4');
+  oval(a, b - 6, 2, 6, '#f0ffff');
+}
+
+export function districtGround(layers: StreetLayer[]) {
+  // Bake just the shrine and its paths. The coast and boulevards stay vector.
+  const tile = document.createElement('canvas');
+  tile.width = estate[2] * 3;
+  tile.height = estate[3] * 3;
+  const g = tile.getContext('2d')!;
+  g.scale(3, 3);
+  g.translate(-estate[0], -estate[1]);
+  layers.push(memorialGarden(g), ruinCourt(g, 2748, 672));
+  layers.push({
+    y: 704,
+    paint(c, t, _doors, night) {
+      const m = c.getTransform();
+      if (4500 * m.a + m.e > c.canvas.width) return;
+      c.save();
+      c.scale(2, 2);
+      districtLife(c, t, night ?? 0);
+      c.restore();
+    },
+  });
+  const shore = new Path2D(
+    'M2460 112 Q2460 6 2580 6 H3980 Q4130 6 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1000 Q3016 1060 2950 1060 H2560 Q2456 1060 2456 968 Z',
+  );
+  const walks = new Path2D();
+  for (const [x, y, ...rest] of avenues) {
+    walks.moveTo(x, y);
+    for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
+  }
+  return (c: C) => {
+    const m = c.getTransform();
+    if (2250 * m.a + m.e > c.canvas.width) return;
+    const { box, oval, stroke } = tools(c);
+    c.lineJoin = c.lineCap = 'round';
+    for (const [w, color] of [
+      [24, '#96fcdf50'],
+      [13, '#fff3c4'],
+      [9, '#876651'],
+      [6, '#edc589'],
+    ] as const) {
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      c.stroke(shore);
+    }
+    c.fillStyle = '#92ba68';
+    c.fill(shore);
+    c.save();
+    c.clip(shore);
+    turf(c, 2456, 6, 1700, 1054);
+    c.restore();
+    box(...estate, '#353047');
+    box(2499, 399, 442, 294, '#6a8372');
+    turf(c, 2499, 399, 442, 294);
+    // Yew cloisters, rose walks and moon pools around the central sanctuary.
+    for (const x of [2506, 2810]) {
+      const w = x === 2506 ? 104 : 122;
+      for (const y of [416, 562]) {
+        const u = x + w / 2;
+        for (const [d, color] of [
+          [0, '#38324b'],
+          [2, '#b49777'],
+          [4, '#335548'],
+        ] as const)
+          box(x + d, y + d, w - 2 * d, 114 - 2 * d, color);
+        for (let i = 0; i < 4; i++) {
+          bed(c, x + 8, y + 18 + i * 27, 18, 2);
+          bed(c, x + w - 26, y + 18 + i * 27, 18, 2);
+        }
+        for (const v of [y + 24, y + 87]) {
+          // East entrances run north/south. Leave a dry approach to each bench.
+          if (x === 2810 && (y === 416 ? v < 462 : v > 612)) continue;
+          oval(u, v, 23, 17, '#251f37');
+          oval(u, v - 2, 22, 16, '#c29d6c');
+          oval(u, v - 2, 20, 14, '#566187');
+          oval(u, v - 4, 17, 11, '#648d99');
+          for (let i = 0; i < 6; i++)
+            oval(u + Math.cos(i) * 12, v - 3 + Math.sin(i) * 7, 2, 1.5, i % 2 ? '#fbabce' : '#a2bf67');
+        }
+      }
+      for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 548, 15, 2);
+    }
+
+    // Ground under the zoo annex and the school's entrance square.
+    box(2952, 420, 148, 300, '#759956');
+    turf(c, 2952, 420, 148, 300);
+    commons(c, 2958, 404, 138, 88, 0);
+    commons(c, 3072, 630, 126, 42, 1);
+    commons(c, 3890, 558, 144, 106, 0);
+    box(3368, 390, 96, 138, '#ddc39c');
+    for (let j = 0; j < 6; j++) box(3369, 393 + j * 22, 94, 1, '#b99c82');
+    for (const u of [3370, 3436]) bed(c, u, 522, 26, 0);
+    for (let i = 0; i < 4; i++) {
+      const y = 114 + i * 62;
+      box(4024, y - 42, 62, 46, '#3f4b60');
+      for (let j = 0; j < 5; j++) {
+        box(4026 + j * 12, y - 39, 1, 16, '#fff3d4');
+        box(4026 + j * 12, y - 14, 1, 16, '#fff3d4');
+        if ((i + j) % 3 === 0) continue;
+        box(4029 + j * 12, y - 38, 7, 13, j % 2 ? '#e09545' : '#75c1cc');
+        box(4030 + j * 12, y - 31, 5, 3, '#34425a');
+      }
+    }
+    for (const [w, color] of [
+      [20, '#69554e'],
+      [18, '#ffdfa2'],
+      [15, '#af906e'],
+      [14, '#e1c49c'],
+    ] as const) {
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      c.stroke(walks);
+    }
+    c.setLineDash([0.6, 7.4]);
+    c.lineWidth = 14;
+    c.strokeStyle = '#76695350';
+    c.stroke(walks);
+    c.setLineDash([]);
+    for (const level of [148, 556]) {
+      c.save();
+      c.translate(0, level - 148);
+      for (let x = 2270; x < 2466; x += 4) {
+        box(x, 139, 3.8, 18, '#af6441');
+        box(x, 139, 1, 18, '#f6b972');
+        if ((x - 2270) % 24 === 0)
+          for (const y of [139, 157]) {
+            box(x - 2, y - 6, 4, 8, '#412f41');
+            oval(x, y - 6, 3, 2, '#ffdf87');
+          }
+      }
+      c.restore();
+    }
+    for (const [w, color] of [
+      [20, '#253145'],
+      [18, '#d1b294'],
+      [16, '#475165'],
+    ] as const)
+      stroke(shuttleRoad, w, color);
+    c.setLineDash([5, 5]);
+    stroke(shuttleRoad, 0.8, '#ffe9b7');
+    c.setLineDash([]);
+    for (let y = 353; y < 386; y += 3) box(3265, y, 14, 1.65, '#fff3cd');
+    // Planked deck around the swim zone, open at both shore approaches.
+    for (const x of [3008, 4144]) {
+      for (let y = 984; y < 1072; y += 4) {
+        box(x - 9, y, 18, 4, '#744536');
+        box(x - 8, y, 16, 3.4, '#d39055');
+      }
+    }
+    for (let x = 3000; x < 4152; x += 4) {
+      box(x, 1072, 4, 17, '#704734');
+      box(x, 1073, 3.5, 15, '#cf854c');
+      box(x, 1073, .7, 15, '#fed28b');
+      if ((x - 3000) % 32 === 0) {
+        box(x, 1084, 4, 7, '#492f39');
+        box(x, 1084, 4, 2, '#fce8b9');
+      }
+    }
+    for (const x of [3460, 3760, 4000]) {
+      for (const u of [x - 36, x + 16]) bed(c, u, 364, 20, 1);
+      box(x - 12, 350, 24, 12, '#548591');
+      seat(c, x, 362);
+      ledge(c, x - 15, 353, 30, 7, '#336079', '#f7bc6c');
+    }
+    for (const x of [3380, 3430]) {
+      box(x - 8, 574, 16, 55, '#73573d');
+      for (let i = 0; i < 4; i++) bed(c, x - 7, 586 + i * 13, 14, 1);
+    }
+    c.drawImage(tile, ...estate);
+  };
+}
+
+// A reed lake and a continuous walking circuit reuse the old airstrip.
+export function lake(c: C) {
+  const { oval, stroke } = tools(c);
+  const shore =
+    'M1450 39 Q1510 13 1580 40 T1740 39 Q1780 18 1850 39 T2040 32 Q2096 33 2052 74 Q2014 112 1920 84 T1756 91 Q1688 111 1640 82 Q1608 63 1548 86 Q1452 118 1423 78 Q1405 54 1450 39Z';
+  for (const [w, color] of [
+    [37, '#567849'],
+    [34, '#f9d597'],
+    [21, '#88b360'],
+    [8, '#558052'],
+    [5, '#fff0bb'],
+  ] as const)
+    stroke(shore, w, color);
+  c.fillStyle = '#56bec1';
+  c.fill(new Path2D(shore));
+  stroke(shore, 2, '#acede0');
+  for (let i = 0; i < 38; i++) {
+    const x = 1448 + i * 15,
+      v = 60 + Math.sin(i * 1.72) * 8;
+    oval(x, v, 5, 0.65, '#d4f7dd');
+    if (i % 5 === 0) {
+      oval(x, v, 8, 4, '#37777a');
+      oval(x, v - 1, 7, 3, '#87b151');
+      oval(x, v - 3, 2, 2, '#ffc3cd');
+    }
+  }
+  for (const x of [1540, 1740, 1952]) {
+    stroke('M' + x + ' 18V134', 15, '#653d37');
+    c.fillStyle = '#c58854';
+    for (let i = 18; i < 134; i += 4) c.fillRect(x - 6, i, 12, 3.55);
+    for (const u of [x - 8, x + 6])
+      for (let y = 18; y < 130; y += 16) {
+        c.fillStyle = '#432e3a';
+        c.fillRect(u, y, 3, 6);
+        c.fillStyle = '#ffdb74';
+        c.fillRect(u, y, 3, 2);
+      }
+  }
+}
+
+export function districtLife(c: C, t: number, night: number) {
+  const { box, oval } = tools(c);
+  for (const [x, y] of [
+    [2544, 472],
+    [2544, 612],
+    [2868, 468],
+    [2868, 612],
+  ]) {
+    for (let i = 0; i < 8; i++) {
+      const u = x + Math.sin(i * 4 + t * 0.6) * 26,
+        v = y + Math.cos(i * 3 + t) * 28;
+      oval(u, v, 3, 3, '#a4ffdc33');
+      oval(u, v, 0.8, 0.8, i % 2 ? '#e7ffd1' : '#c6fbff');
+    }
+  }
+  // Taxiing baggage carts pause at the loading bays and reverse.
+  for (const x of [2570, 3680]) {
+    const phase = t * 0.32 + x;
+    const u = x + 120 * (1 + Math.sin(phase));
+    const sign = Math.cos(phase) > 0 ? 1 : -1;
+    c.save();
+    c.translate(u, 342);
+    c.scale(sign, 1);
+    for (let i = 0; i < 3; i++) {
+      const a = -13 * i;
+      box(a - 7, 0, 14, 2, '#22263c');
+      box(a - 6, -6, 11, 6, '#424865');
+      box(a - 5, -5, 9, 4, i ? '#c37841' : '#ffb753');
+      if (!i) {
+        box(a - 3, -9, 6, 6, '#2c415f');
+        box(a - 2, -8, 4, 4, '#85dbed');
+      }
+      for (const d of [-4, 3]) oval(a + d, 1, 1.6, 1.6, '#212238');
+    }
+    c.restore();
+  }
+  for (const y of [148, 556])
+    for (let x = 2270; x < 2466; x += 24) {
+      oval(x, y - 15, 2, 2, '#ffec9d');
+      if (night > 0.1) oval(x, y - 15, 8, 8, '#ffdc7355');
+    }
+}
