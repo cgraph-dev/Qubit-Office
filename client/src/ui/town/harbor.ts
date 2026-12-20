@@ -26,6 +26,7 @@ import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { propSprite } from '../../world/render/props';
+import { drawTerrainFx } from './terrainFx';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = cityWidth * 2,
@@ -582,6 +583,7 @@ function* buildHarbor() {
     c.save();
     c.scale(2, 2);
     drawTrees(c, t);
+    drawTerrainFx(c, t);
     // Bounds are in half-scale art coordinates. Cull only entire effects
     // including the widest drift, keeping the global phase on re-entry.
     const visible = (x: number, y: number, right: number, bottom: number) =>

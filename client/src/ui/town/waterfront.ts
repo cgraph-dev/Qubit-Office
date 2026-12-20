@@ -6,7 +6,7 @@ import { swimmer } from './summer';
 import { dockCart } from './localVisits';
 import { dispatchAt } from './dispatch';
 import { crossing } from './yacht';
-import { cityHeight } from './geography';
+import { cityHeight, cityWidth } from './geography';
 import { propSprite } from '../../world/render/props';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
@@ -603,6 +603,27 @@ export function ocean() {
     c.fillRect(...bounds);
     c.fillStyle = patterns[f] ??= c.createPattern(tiles[f], 'repeat')!;
     c.fillRect(...bounds);
+    // Vector reflections remain crisp at maximum map zoom. The cached tile
+    // supplies the base texture while these long glints provide water depth,
+    // specular highlights and a readable wind direction.
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    c.lineCap = 'round';
+    const seed = Math.floor(t * 11);
+    for (let i = 0; i < 96; i++) {
+      const x = ((i * 173 + seed * 9) % (cityWidth + 180)) - 90;
+      const y = 650 + ((i * 47 + seed * 3) % Math.max(1, cityHeight - 650));
+      const drift = Math.sin(t * .7 + i) * 5;
+      const len = 9 + (i % 5) * 6;
+      const g = c.createLinearGradient(x, y, x + len, y);
+      g.addColorStop(0, '#dfffff00'); g.addColorStop(.42, i % 4 ? '#b9ffff58' : '#fffbdc78'); g.addColorStop(1, '#dfffff00');
+      c.strokeStyle = g; c.lineWidth = i % 7 === 0 ? 2 : 1;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + len * .5, y + drift, x + len, y); c.stroke();
+      if (i % 9 === 0) {
+        c.fillStyle = '#f2ffff9b'; c.beginPath(); c.arc(x + len * .5, y + drift * .5, 1.15, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
   };
 }
 
