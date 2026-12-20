@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Mapa — O passe de terreno agora também cobre o mapa principal, com material de prado acelerado por WebGL quando disponível, fallback Canvas e granulação de ruas mais legível.
 - Terreno — Materiais determinísticos de grama, areia, água, gelo, pedra, madeira, praça e ruas ganharam padrões próprios, bordas e detalhes de superfície. A revisão P1.1 foi capturada para os 49 locais.
 - Sede — Clique no nome de uma sala comum ou use o botão direito sobre o piso para dar um apelido local.
 - Iluminação — A sombra interna respeita a mureta, a verga e os batentes da porta junto ao corredor.

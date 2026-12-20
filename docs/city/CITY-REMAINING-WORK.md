@@ -55,6 +55,7 @@ Completion requires all room layouts to render without the old guide or terrace 
 ### P1.2 Upgrade the renderer without breaking the existing City
 
 - [x] Add a documented renderer layer for lighting, particles, weather, reflections and room transitions.
+- [x] Apply the terrain material pass to the actual city map. Commit `4f23f514` adds GPU-assisted meadow detail with a Canvas fallback, stronger road grain and the map review capture at `/home/trick/Projects/Qubit-City-Review/map-terrain-final-dec20/`.
 - [x] Move repeated visual effects into reusable scene systems.
 - [x] Add frame-time budgets for map, interior and crowded-room views. `scripts/check-city-frame-budget.cjs` now enforces a 50.5 ms p95 ceiling and checks map plus interior views.
 - [x] Add visual regression captures at map, room, agent panel and dispatch panel sizes.
