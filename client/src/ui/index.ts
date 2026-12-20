@@ -1,3 +1,4 @@
+import { coreRoom, saveCoreName } from '../world/coreNames';
 import {resumedCity,saveCity} from './cityResume';
 // Interface do Qubit Office (painéis DOM sobre o canvas do escritório).
 // Recebe o OfficeStore (dados) e o WorldApi (canvas) e monta: barra superior com uso por conta,
@@ -327,8 +328,9 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   topbar.addStatus(projectCity.chip);
   // Botão direito numa sala (lista lateral ou escritório): renomear.
   const renamer = new RoomRenamer(ctx);
-  ctx.renameRoom = (id, at) => renamer.open(id, at);
-  world.onRoomContextMenu?.((id, at) => renamer.open(id, at));
+  const common = new RoomRenamer(ctx, {room:coreRoom,save:saveCoreName});
+  ctx.renameRoom = (id, at) => (coreRoom(id) ? common : renamer).open(id, at);
+  world.onRoomContextMenu?.(ctx.renameRoom);
   const empty = new EmptyState(ctx);
   const banner = new ConnectionBanner(ctx);
   const update = new UpdateBanner(store);
@@ -343,7 +345,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
   const scrim = h('div', { class: 'ui-scrim', attrs: { 'aria-hidden': 'true' }, on: { click: () => ctx.togglePanel('sidebar', false) } });
 
   root.classList.add('ui-root');
-  root.append(topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, projectCity.el, help.el, renamer.el, live);
+  root.append(topbar.el, sidebar.el, scrim, feed.el, drawer.el, terminal.el, pty.el, toasts.el, banner.el, update.el, empty.el, popups.el, tip.el, settings.el, worldDialog.el, history.el, deliveries.el, projectCity.el, help.el, renamer.el, common.el, live);
   installFeedback(root, ctx.citySound);
   area = new FreeArea(world, { root, topbar: topbar.el, sidebar: sidebar.el, drawer: drawer.el, feed: feed.el }, () => ({
     sidebar: panels.sidebar,

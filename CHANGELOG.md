@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Sede — Clique no nome de uma sala comum ou use o botão direito sobre o piso para dar um apelido local.
 - Iluminação — A sombra interna respeita a mureta, a verga e os batentes da porta junto ao corredor.
 - Visitas — As duplas reservam lugares e começam a conversar depois que ambas chegam. Clique no nome da sala ou use F2 na lista para definir um apelido local. Apague o texto para restaurar o nome original.
 - Interiores — A visita ocupa a área disponível. Em telas grandes, a atividade fica sob a lista de visitantes. A fachada inferior permanece visível com a luz apagada. Salas de atendimento, estudo, trabalho e descanso ganharam móveis e passagens conforme a função.

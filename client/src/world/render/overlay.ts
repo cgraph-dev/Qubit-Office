@@ -1,3 +1,4 @@
+import { coreRoom } from '../coreNames';
 import {houseStyle, motif} from './districtArt';
 import {finishes, type Finish} from '../layout/roomStyle';
 import {UI_FONT,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W,paintOfficeBubble,sceneLines,type Tone} from './officeBubble';
@@ -50,12 +51,7 @@ export const TINY_ZOOM = 0.6;
 const OVERVIEW_PER_ROOM = 1;
 const OVERVIEW_TOTAL = 4;
 
-const CORE_NAMES: Record<string, string> = {
-  'core:recepcao': tr('Recepção'),
-  'core:banheiros': tr('Banheiros'),
-  'core:copa': tr('Copa'),
-  'core:lounge': tr('Lounge'),
-};
+
 
 /** Ícone do balão de espera de shell. */
 export const SHELL_BUBBLE_ICON = '⏳';
@@ -457,7 +453,8 @@ export class Overlay {
       const anim = room ? buildAnim(room.phase, room.progress(now)) : null;
       // texto da placa quando ela fica grande o bastante para ler; senão, o nome flutuante
       const rect = this.renderer.signRect(vis);
-      const text = this.sim.site?.roomNames?.get(vis.id) ?? (room ? room.info.name : vis.id === 'core:recepcao' ? (this.sim.site?.label ?? 'Qubit Office') : null);
+      const core = coreRoom(vis.id);
+      const text = this.sim.site?.roomNames?.get(vis.id) ?? (room ? room.info.name : vis.id === 'core:recepcao' ? (this.sim.site?.label ?? (core?.name !== core?.path ? core?.name : 'Qubit Office')) : null);
       const readable = !!rect && rect.h * zoom >= SIGN_MIN_PX;
       if (readable && rect && text && (!anim || anim.sign >= 1)) {
         const ax = this.sx(rect.x);
@@ -469,7 +466,7 @@ export class Overlay {
           this.place(ax, ay, w, h);
         }
       }
-      if (!this.sim.site && (room ? readable : zoom >= 1.4)) continue;
+      if (!this.sim.site && room && readable) continue;
       const cx = this.sx((r.x + r.w / 2) * TILE);
       const cy = this.sy(r.y * TILE + 6);
       if (cx < -200 || cx > vw + 200 || cy < -40 || cy > vh + 40) continue;
@@ -477,8 +474,8 @@ export class Overlay {
         // endereço antigo de uma mudança: o nome já está na sala nova
         if (!room.present || room.ghost || (anim && anim.walls < 0.6)) continue;
         this.drawRoomPill(room, cx, cy, colW - 8, now, houseStyle(vis.layout,this.sim.site?.place));
-      } else if (vis.layout.title || CORE_NAMES[vis.id]) {
-        this.drawCorePill(vis.id,this.sim.site?.roomNames?.get(vis.id) ?? vis.layout.title ?? CORE_NAMES[vis.id], cx, cy, colW - 8, houseStyle(vis.layout,this.sim.site?.place));
+      } else if (vis.layout.title || core?.name) {
+        this.drawCorePill(vis.id,this.sim.site?.roomNames?.get(vis.id) ?? (!this.sim.site ? core?.name : undefined) ?? vis.layout.title ?? core!.name, cx, cy, colW - 8, houseStyle(vis.layout,this.sim.site?.place));
       }
     }
   }
@@ -631,13 +628,13 @@ export class Overlay {
     // fonte um pouco menor antes de cortar o nome
     const font = this.measure(CORE_FONT, name) <= maxW - 25 ? CORE_FONT : CORE_FONT_SMALL;
     const text = this.fit(font, name, maxW - 25);
-    if (!text.length || (!this.sim.site && text.length < 3)) return;
+    if (!text.length) return;
     const tw = this.measure(font, text);
     const w = Math.round(tw + 25);
     const h = 18;
     const x = Math.round(cx - w / 2);
     const y = Math.round(cy - h - 4);
-    if(this.sim.site)this.labels.push({id,x,y,w,h});
+    this.labels.push({id,x,y,w,h});
     ctx.fillStyle = finishes[house][0]+'f5';
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 6);

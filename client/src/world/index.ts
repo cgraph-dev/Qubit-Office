@@ -330,14 +330,6 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     setSelection(null);
     const w = camera.screenToWorld(at.x, at.y);
 
-    if(o.venue && roomMenuCbs.size){
-      const label=overlay.roomLabelAt(at.x,at.y);
-      if(label){
-        const bounds=canvas.getBoundingClientRect();
-        roomMenuCbs.forEach(cb=>cb(label,{x:at.x+bounds.left,y:at.y+bounds.top}));
-        return;
-      }
-    }
     const object=venueObject(w.x,w.y);
     if(object){
       canvas.dispatchEvent(new CustomEvent('venue-object',{detail:object,bubbles:true}));
@@ -353,7 +345,15 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
 
   const detachInput = attachInput(canvas, camera, {
     pick,
-    click: (hit, at) => (visitMode ? visitClick(hit, at) : setSelection(hit)),
+    click: (hit, at) => {
+      const label = hit?.type !== 'agent' && overlay.roomLabelAt(at.x,at.y);
+      if (label && roomMenuCbs.size) {
+        const bounds=canvas.getBoundingClientRect();
+        roomMenuCbs.forEach(cb=>cb(label,{x:at.x+bounds.left,y:at.y+bounds.top}));
+        return;
+      }
+      return visitMode ? visitClick(hit, at) : setSelection(hit);
+    },
     doubleClick: (hit) => {
       if (hit?.type === 'agent') {
         setSelection(hit);
@@ -622,8 +622,9 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     const sx = e.clientX - r.left;
     const sy = e.clientY - r.top;
     const hit = pick(sx, sy);
-    const label = o.venue && overlay.roomLabelAt(sx,sy);
+    const label = overlay.roomLabelAt(sx,sy);
     if(label && hit?.type!=='agent'){
+      e.preventDefault();
       roomMenuCbs.forEach(cb=>cb(label,{x:e.clientX,y:e.clientY}));
       return;
     }
@@ -659,8 +660,8 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
         ? hit.id
         : hit?.type === 'agent'
           ? (sim.chars.get(hit.id)?.roomId ?? null)
-          : ([...sim.rooms.values()].find((room) => room.present && !room.ghost && inRect(room.layout.rect, Math.floor(w.x / TILE), Math.floor(w.y / TILE)))?.id ?? null);
-    if (!roomId || (!sim.rooms.has(roomId) && !(o.venue && sim.building.core.some(a=>a.id===roomId)))) return;
+          : ([...sim.rooms.values()].find((room) => room.present && !room.ghost && inRect(room.layout.rect, Math.floor(w.x / TILE), Math.floor(w.y / TILE)))?.id ?? sim.building.core.find(a=>inRect(a.rect,Math.floor(w.x/TILE),Math.floor(w.y/TILE)))?.id ?? null);
+    if (!roomId || (!sim.rooms.has(roomId) && !sim.building.core.some(a=>a.id===roomId))) return;
     e.preventDefault();
     roomMenuCbs.forEach((cb) => cb(roomId, { x: e.clientX, y: e.clientY }));
   };
