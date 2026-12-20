@@ -474,9 +474,8 @@ body .city-flare {
   z-index: 101;
   pointer-events: none;
   display: grid;
-  place-content: center;
+  place-items: center;
   text-align: center;
-  background: #10091bdc;
   color: #ffe495;
   font: 700 clamp(20px, 5vw, 36px)/1.2 var(--font-px);
 }

@@ -1,4 +1,5 @@
 // Barra superior: marca, conexão, contadores, uso por conta e botões de controle.
+import { retireTitle } from './overlays';
 import { access } from '../net/access';
 import { SpawnPanel } from './spawn';
 import type { UiComponent, UiContext } from './context';
@@ -29,7 +30,8 @@ const COUNTERS: { key: Exclude<keyof Counters, 'shells'>; singular: string; plur
 const WAITING_HINT = COUNTERS.find((c) => c.key === 'waiting')!.hint;
 
 // Save the skyline before the boot screen is retired. The map uses the
-// same artwork and its own meter, without mounting a second boot screen.
+// same title and artwork, without mounting a second boot screen.
+const titleCard = typeof document === 'undefined' ? null : document.querySelector('#city-boot .city-loader');
 const skyline = typeof document === 'undefined' ? null : document.querySelector('#city-boot .city-horizon');
 
 export class TopBar implements UiComponent {
@@ -70,10 +72,16 @@ export class TopBar implements UiComponent {
       return;
     }
     const loading = h('div', { class: 'ui-town-loading', role: 'status' },
-      h('strong', { text: tr('Mapa da cidade') }),
+      h('i', { class: 'city-speed', attrs: { 'aria-hidden': 'true' } }),
     );
     button.setAttribute('aria-busy', 'true');
-    if (skyline && !skyline.isConnected) loading.prepend(skyline.cloneNode(true));
+    if (titleCard && skyline && !skyline.isConnected) {
+      const card = titleCard.cloneNode(true) as HTMLElement;
+      card.querySelector('p')!.textContent = tr('Mapa da cidade');
+      loading.append(skyline.cloneNode(true), card);
+    } else {
+      loading.append(h('strong', { text: tr('Mapa da cidade') }));
+    }
     this.ctx.root.append(loading);
     try {
       // Paint the skyline before the first synchronous terrain pass.
@@ -89,7 +97,7 @@ export class TopBar implements UiComponent {
           button.dispatchEvent(new Event('city-map-ready', { bubbles: true }));
       }));
     } finally {
-      loading.remove();
+      retireTitle(loading);
       button.removeAttribute('aria-busy');
     }
   }

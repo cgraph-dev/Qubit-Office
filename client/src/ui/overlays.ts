@@ -7,6 +7,18 @@ import { tr } from '../../../shared/i18n';
 /** Depois de quanto tempo sem conexão o aviso aparece. */
 const DISCONNECTED_BANNER_MS = 8_000;
 
+// Allow the impact to finish on a warm cache. No extra hold when loading
+// itself took longer, and no animation when motion is reduced.
+export function retireTitle(el: HTMLElement): void {
+  if (prefersReducedMotion()) { el.remove(); return; }
+  const impact = el.querySelector('strong')?.getAnimations().find(a =>
+    a instanceof CSSAnimation && a.animationName === 'city-hit');
+  const hold = impact ? Math.max(0, 520 - Number(impact.currentTime)) : 0;
+  el.style.setProperty('--hold', hold + 'ms');
+  el.classList.add('is-hidden');
+  setTimeout(() => el.remove(), hold + 200);
+}
+
 export class Splash implements UiComponent {
   readonly el: HTMLElement;
   private text: HTMLElement;
@@ -15,7 +27,7 @@ export class Splash implements UiComponent {
   private tick: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private ctx: UiContext, private loadingMap: () => boolean) {
-    // Keep the original loader and Aura meter connected during hydration.
+    // Keep the title animation running during hydration.
     this.el = document.getElementById('city-boot')!;
     this.text = this.el.querySelector('.ui-splash__text')!;
   }
@@ -27,10 +39,7 @@ export class Splash implements UiComponent {
       if (this.loadingMap()) return;
       if (this.tick !== null) clearTimeout(this.tick);
       this.done = true;
-      this.el.classList.add('is-hidden');
-      const remove = () => this.el.remove();
-      if (prefersReducedMotion()) remove();
-      else setTimeout(remove, 600);
+      retireTitle(this.el);
       return;
     }
     const waited = performance.now() - this.startedAt;
