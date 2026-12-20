@@ -25,6 +25,10 @@ it('assigns a different set of four wings to every destination', () => {
 // Wall item centres are world pixels. Doors are world tiles. Include the
 // complete painted frame, since the generic window footprint is only 2 tiles.
 function checkFace(area: AreaLayout) {
+  expect(area.walls.some(w => w.kind === 'face'), area.id).toBe(true);
+  expect(area.walls.filter(w => w.kind === 'cap'), area.id).toHaveLength(2);
+  expect(area.door, area.id).toBeDefined();
+  if (area.kind === 'room') expect(area.shade, area.id).toBeDefined();
   const face = area.wallItems.filter(item => item.on === 'face');
   const windows = face.filter(item => item.kind === 'window');
   if (area.department) expect(windows.length, area.id).toBeGreaterThan(0);
@@ -33,6 +37,21 @@ function checkFace(area: AreaLayout) {
     const width = scenicWindowWidth(item.variant) ?? FURNITURE[item.kind].footprint.w * TILE;
     return { kind: item.kind as string, l: item.cx - width / 2, r: item.cx + width / 2 };
   });
+  if (door) {
+    const wall = door.y === area.rect.y ? 'face' : 'south';
+    const segments = area.walls.filter(w => w.kind === wall);
+    const start = door.x * TILE, end = (door.x + door.w) * TILE;
+    const cutout = segments.some(w => w.doorways?.some(o => o.x === start && o.w === end - start));
+    // The lounge has a masonry wall on the left and glass on the right.
+    const gap = segments.some(w => w.x + w.w === start) && segments.some(w => w.x === end)
+      && segments.every(w => w.x + w.w <= start || w.x >= end);
+    expect(cutout || gap, area.id + ' missing passage').toBe(true);
+  }
+  for (const f of area.furniture) {
+    if (f.ty !== area.rect.y + 2 || !['plant_tall', 'bookshelf', 'fridge', 'arcade', 'water_cooler', 'vending_machine', 'toilet_stall'].includes(f.kind)) continue;
+    const l = f.tx * TILE + (f.dx ?? 0);
+    spans.push({kind: f.kind, l, r: l + FURNITURE[f.kind].footprint.w * TILE});
+  }
   if (door && door.y === area.rect.y) {
     spans.push({ kind: 'door', l: door.x * TILE, r: (door.x + door.w) * TILE });
   }
@@ -119,7 +138,7 @@ it.each(Object.keys(exhibits))(
     }
     for (const publicArea of [...b.core, b.corridor]) {
       expect(publicArea.ground).toBe(hall.ground);
-      if (hall.ground) expect(publicArea.walls).toHaveLength(0);
+      if (hall.ground && publicArea === b.corridor) expect(publicArea.walls).toHaveLength(0);
     }
     expect(rooms[0].spots.filter((s) => s.group?.startsWith('exhibit:'))).toHaveLength(6);
     expect(b.spots.filter((s) => s.areaId === 'team' && s.kind === 'desk')).toHaveLength(

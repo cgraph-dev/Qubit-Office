@@ -958,7 +958,7 @@ export class Renderer {
     const { ctx } = this;
     if (!this.sim.site && !vis.room && this.assets?.signage && vis.id === 'core:recepcao') {
       const a = this.assets.signage;
-      const maxW = 5 * TILE;
+      const maxW = 3 * TILE;
       const maxH = 24;
       // escala inteira (pixels nítidos) sempre que couber
       const fit = Math.min(maxW / a.w, maxH / a.h);

@@ -23,6 +23,16 @@ export const CORE_WALLS = {
 /** Centros (em tiles locais) dos dois elevadores na face norte da recepção. */
 export const ELEVATOR_CX = [3, 6.5] as const;
 
+// A cutaway wall faces the hall. Its only walkable cells are the open
+// double doors. A full-height face here would hide the front row of seats.
+function corridorEntrance(b: AreaBuilder, wall: WallStyle) {
+  const { x, y, h } = b.area.rect;
+  b.south(.5, 15, h - 1, wall, [{ lx: 7, w: 2 }]);
+  b.walk(1, 2, 14, h - 3);
+  b.walk(7, h - 1, 2, 1);
+  b.area.door = { x: x + 7, y: y + h - 1, w: 2, h: 1 };
+}
+
 export function layoutReception(): AreaLayout {
   const b = new AreaBuilder(RECEPTION_ID, 'reception', { x: 0, y: NORTH_Y, w: COL_W, h: ROOM_H });
   const wall = CORE_WALLS.reception;
@@ -39,9 +49,8 @@ export function layoutReception(): AreaLayout {
     const lx = Math.floor(cx - 0.5);
     b.spot('elevator', lx, 2, 'up', { x: b.px(cx), y: b.py(2) + 2, group: `elevator:${i}` });
   });
-  b.wall('sign', 11, undefined, { order: 0.9 });
-  b.wall('clock', 8.15, undefined, { order: 0.7 });
-  b.wall('painting', 14.25, undefined, { order: 0.6 });
+  b.wall('sign', 9.5, undefined, { order: 0.9 });
+  b.wall('window', 13.125, 'office', { order: 0.6 });
 
   b.furn('plant_tall', 14, 4, 'ficus', { order: 0.21 });
   b.furn('reception_desk', 9, 5, undefined, { order: 0.4 });
@@ -58,9 +67,7 @@ export function layoutReception(): AreaLayout {
   b.furn('water_cooler', 1, 7, undefined, { order: 0.53 });
   b.spot('water', 1, 8, 'up', { dy: -3 });
 
-  // Low brass rails preserve the open view from the corridor.
-  for (const lx of [1, 2, 3, 12, 13, 14]) b.furn('glass_partition', lx, 11, 'rail', { order: 0.15 });
-  b.walk(1, 2, 14, 10);
+  corridorEntrance(b, wall);
   b.spot('talk', 6, 9, 'right', { group: 'talk:recepcao', dx: -1 });
   b.spot('talk', 7, 9, 'left', { group: 'talk:recepcao', dx: 1 });
 
@@ -141,8 +148,7 @@ export function layoutCafe(): AreaLayout {
   b.furn('water_cooler', 10, 2, undefined, { order: 0.36 });
   b.spot('water', 10, 3, 'up', { dy: -3 });
   // janelas (nada alto na frente delas)
-  b.wall('window', 12, undefined, { order: 0.4 });
-  b.wall('window', 14.25, undefined, { order: 0.45 });
+  b.wall('window', 13.125, 'office', { order: 0.4 });
   b.spot('window', 11, 2, 'up', { dx: 8, dy: 1 });
   b.spot('window', 13, 2, 'up', { dx: 12, dy: 1 });
 
@@ -168,9 +174,7 @@ export function layoutCafe(): AreaLayout {
   b.furn('plant_tall', 1, 10, 'monstera', { order: 0.2 });
   b.furn('trash_bin', 1, 6, undefined, { order: 0.6 });
 
-  // aberta para o corredor com vidro
-  for (const lx of [1, 2, 3, 4, 5, 10, 11, 12, 13, 14]) b.furn('glass_partition', lx, 11, 'h', { order: 0.15 });
-  b.walk(1, 2, 14, 10);
+  corridorEntrance(b, wall);
   b.spot('talk', 7, 9, 'right', { group: 'talk:copa', dx: -1 });
   b.spot('talk', 8, 9, 'left', { group: 'talk:copa', dx: 1 });
   b.area.shade = undefined;

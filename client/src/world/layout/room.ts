@@ -26,7 +26,6 @@ export interface RoomInput {
 }
 
 const PLANTS_TALL = ['ficus', 'bonsai'] as const;
-const POSTERS = ['code', 'coffee', 'rocket', 'cat', 'bug', 'ship_it'] as const;
 const BEANBAGS = ['red', 'blue', 'yellow', 'green'] as const;
 
 /** Canto de reunião (assentos extras para subagentes). */
@@ -121,6 +120,10 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   area.door = north ? { x: rect.x + DOOR_X, y: rect.y + 11, w: DOOR_W, h: 1 } : { x: rect.x + DOOR_X, y: rect.y, w: DOOR_W, h: 2 };
   b.walk(area.door.x - rect.x, area.door.y - rect.y, area.door.w, area.door.h);
 
+  // ---- sombreamento quando a luz está apagada (salas ao norte: a mureta sul fica clara)
+  const p = { x: rect.x * TILE, y: rect.y * TILE, w: rect.w * TILE, h: rect.h * TILE };
+  area.shade = north ? { x: p.x, y: p.y, w: p.w, h: p.h - TILE } : { x: p.x, y: p.y, w: p.w, h: p.h };
+
   if(room.id==='venue/'+theme.grounds+'/scene'){
     area.rugs.length=0;
     area.signId=wallItem('sign',north ? 8 : 11,undefined,{order:.95});
@@ -144,7 +147,7 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
     landscape(wing, destination);
     return wing;
   }
-  const signCx = north ? 8 : theme.feature && theme.installations ? 4 : 10.5;
+  const signCx = north ? 7.75 : theme.feature && theme.installations ? 4 : 10.5;
   area.signId = wallItem('sign', signCx, undefined, { order: 0.95 });
   if (theme.feature && theme.installations) {
     if (north) wallItem('clock', 3, undefined, { order: 0.7 });
@@ -156,12 +159,12 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   }
   // Consume the same decoration seed and reserve the same number of IDs
   // on both sides. A relocating project must retain its desk assignments.
-  const poster = pick(POSTERS);
+  rng(); // preserve the previous poster draw in the furniture seed sequence
   if (north) {
     wallItem('whiteboard', 4.5, undefined, { order: 0.6 });
-    wallItem('clock', 10, undefined, { order: 0.7 });
-    wallItem('poster', 11.1, poster, { order: 0.5 });
-    wallItem('window', 12.75, undefined, { order: 0.4 });
+    wallItem('clock', 9.75, undefined, { order: 0.7 });
+    wallItem('window', 12.125, 'office', { order: 0.4 });
+    spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
     // interruptor ao lado da porta, na mureta (por dentro)
     wallItem('light_switch', DOOR_X - 0.5, 'on', { ly: 12, on: 'south', order: 0.8 });
     spot('switch', DOOR_X - 1, 10, 'down', { dy: -1 });
@@ -228,7 +231,6 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   furn('bookshelf', shelfX, 2, undefined, { order: 0.25 });
   spot('shelf', shelfX, 3, 'up', { dx: 8, dy: -2 });
   furn('plant_tall', 14, 2, tall, { order: 0.2 });
-  if (north) spot('window', 12, 2, 'up', { dx: 12, dy: 1 });
   const column = Math.floor(rng() * 3);
   if (theme.installations) {
     furn('floor_lamp', 14, 4, undefined, { order: 0.3 });
@@ -294,9 +296,6 @@ export function layoutProjectRoom(room: RoomInput, theme: RoomTheme): AreaLayout
   spot('stand', 1, 7, 'right');
   spot('stand', 13, 9, 'up', { dy: -2 });
 
-  // ---- sombreamento quando a luz está apagada (salas ao norte: a mureta sul fica clara)
-  const p = { x: rect.x * TILE, y: rect.y * TILE, w: rect.w * TILE, h: rect.h * TILE };
-  area.shade = north ? { x: p.x, y: p.y, w: p.w, h: p.h - TILE } : { x: p.x, y: p.y, w: p.w, h: p.h };
   if (theme.grounds) landscape(area, theme.grounds);
   return b.build();
 }

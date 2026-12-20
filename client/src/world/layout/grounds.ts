@@ -46,13 +46,13 @@ export function landscape(area: AreaLayout, place: Place) {
     }
   }
   area.rugs = [];
-  area.walls = [];
+  // Retain room walls on terrain. Only the connecting walk is open.
+  if (area.kind === 'corridor') area.walls = [];
   delete area.signId;
   area.spots = area.spots.filter(
     ({ kind }) => kind !== 'switch' && kind !== 'whiteboard' && kind !== 'window',
   );
-  // The terrain replaces masonry, but the access frames and scenic
-  // openings are still part of the pavilion.
+  // Outdoor pavilions keep the access frames and scenic openings.
   area.wallItems = area.wallItems.filter(({kind}) =>
     kind === 'elevator' || kind === 'door_frame' || kind === 'window' ||
     (area.department && (kind === 'whiteboard' || kind === 'clock')));

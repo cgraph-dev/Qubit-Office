@@ -44,6 +44,7 @@ export function departmentRoom(shell: AreaLayout, d: Department, place: Place): 
   b.area.walls = shell.walls.map((w) => ({ ...w, style: { ...w.style, pattern, base, trim } }));
   b.area.walkable = shell.walkable.slice();
   b.area.door = shell.door;
+  b.area.shade = shell.shade;
   b.area.wallItems = shell.wallItems.filter((w) => ['door_frame', 'elevator', 'sign'].includes(w.kind));
   b.area.spots = shell.spots.filter((s) => s.kind === 'elevator');
   // Coordinates here are local tiles. The lift bank ends at 7.5. The

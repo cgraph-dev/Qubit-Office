@@ -253,7 +253,9 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
     box(c,x,30,span,2,trim);
   }
   const fixturePower=occupied?1:0;
-  for(const x of [16,w-18]){
+  // Keep the lights on the end pilasters wherever a wider frame, clock,
+  // lift or shelf already occupies the pendant position.
+  for(const x of a.department ? [16,w-18] : []){
     const length=11+seed%9;
     box(c,x,0,2,length,ink);box(c,x-3,length,8,2,ink);
     box(c,x-5,length+2,12,11,base);box(c,x-4,length+3,10,9,brass);
@@ -272,7 +274,26 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   }
   if(a.door){
     const x=(a.door.x-a.rect.x+a.door.w/2)*TILE,v=south?29:h-12;
-    for(const dx of [-21,21]){
+    const jamb=a.door.w*TILE/2;
+    if(!south){
+      // Front elevation in section. Keep the centre clear for actors.
+      for (const [left,span] of [[8,x-jamb-8],[x+jamb,w-8-x-jamb]]) {
+        box(c,left,h-16,span,16,ink);
+        box(c,left,h-14,span,12,base);
+        box(c,left,h-14,span,1,brass);
+        for(let u=left+4;u<left+span-10;u+=16) {
+          box(c,u,h-11,11,7,trim);
+          box(c,u+1,h-10,9,5,base);
+        }
+        box(c,left,h-3,span,1,trim);
+      }
+      for(const u of [x-jamb-6,x+jamb]){
+        box(c,u,h-21,6,21,ink);box(c,u+1,h-19,4,17,trim);
+        box(c,u+1,h-19,4,2,brass);box(c,u+1,h-5,4,2,brass);
+      }
+      box(c,x-jamb,h-2,2*jamb,2,brass);
+    }
+    for(const dx of [-jamb-3,jamb+3]){
       box(c,x+dx-3,v-3,6,6,ink);box(c,x+dx-2,v-2,4,4,occupied?'#73ffcb':brass);
       glow(c,x+dx,v,occupied?20:9,occupied?'#4efbce':brass,.38);
     }

@@ -53,5 +53,5 @@ export function inRect(r: TileRect, tx: number, ty: number): boolean {
 
 /** Full outer width in pixels, including both jambs and the projecting sill. */
 export function scenicWindowWidth(variant?: string): number | undefined {
-  return variant === 'panorama' ? 96 : variant === 'bay' ? 72 : undefined;
+  return variant === 'panorama' ? 96 : variant === 'bay' ? 72 : variant === 'office' ? 56 : undefined;
 }
