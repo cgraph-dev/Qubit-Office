@@ -1,0 +1,1904 @@
+{
+  "project": "Qubit City",
+  "version": "1.0",
+  "asset_count": 315,
+  "asset_ids": [
+    {
+      "id": "buildings_civic_city_hall",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "City Hall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_hospital",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Hospital",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_police_station",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Police station",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_fire_station",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Fire station",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_school",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "School",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_university",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "University",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_library",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Library",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_museum",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Museum",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_courthouse",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Courthouse",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_post_office",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Post office",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_town_hall",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Town hall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_community_center",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Community center",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_clinic",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Local clinic",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_ambulance_depot",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Ambulance depot",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_civic_emergency_shelter",
+      "category": "BUILDINGS_CIVIC",
+      "display_name": "Emergency shelter",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_small_house",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Small house",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_suburban_house",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Suburban house",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_townhouse",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Townhouse",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_cottage",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Cottage",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_villa",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Villa",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_apartment_low",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Low-rise apartment",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_apartment_mid",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Mid-rise apartment",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_apartment_tower",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Apartment tower",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_luxury_mansion",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Luxury mansion",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_waterfront_home",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Waterfront home",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_trailer_home",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Trailer home",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_student_housing",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Student housing",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_worker_housing",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Worker housing",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_modern_residence",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Modern residence",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_residential_residential_block",
+      "category": "BUILDINGS_RESIDENTIAL",
+      "display_name": "Residential block",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_corner_cafe",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Corner café",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_restaurant",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Restaurant",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_bakery",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Bakery",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_market",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Market",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_supermarket",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Supermarket",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_shopping_mall",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Shopping mall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_small_shop",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Small shop",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_bank",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Bank",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_stock_exchange",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Stock exchange",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_hotel",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Hotel",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_motel",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Motel",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_office_building",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Office building",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_arcade",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Arcade",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_cinema",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Cinema",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_theatre",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Theatre",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_studio",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Studio",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_nightclub",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Nightclub",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_bar",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Bar",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_aquarium",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Aquarium",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_commercial_casino",
+      "category": "BUILDINGS_COMMERCIAL",
+      "display_name": "Casino",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_factory",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Factory",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_warehouse",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Warehouse",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_logistics_depot",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Logistics depot",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_distribution_center",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Distribution center",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_power_plant",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Power plant",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_solar_farm",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Solar farm",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_wind_turbine",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Wind turbine",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_substation",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Power substation",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_water_tower",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Water tower",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_water_treatment",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Water treatment plant",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_sewage_plant",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Sewage treatment plant",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_recycling_center",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Recycling center",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_waste_transfer",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Waste transfer station",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_maintenance_depot",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Maintenance depot",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_farm_barn",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Farm barn",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_greenhouse",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Greenhouse",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_silo",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Silo",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "buildings_industrial_utility_oil_storage",
+      "category": "BUILDINGS_INDUSTRIAL_UTILITY",
+      "display_name": "Oil storage",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_airport_terminal",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Airport terminal",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_train_station",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Train station",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_bus_terminal",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Bus terminal",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_stadium",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Stadium",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_sports_center",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Sports center",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_swimming_pool",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Swimming pool",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_amusement_park_gate",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Amusement park gate",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_ferris_wheel",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Ferris wheel",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_roller_coaster",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Roller coaster",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_zoo_entrance",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Zoo entrance",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_crystal_cave",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Crystal cave",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_haunted_castle",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Haunted castle",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_lighthouse",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Lighthouse",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_observatory",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Observatory",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_marina_club",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Marina club",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_ferry_terminal",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Ferry terminal",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_cable_car_station",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Cable car station",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "landmarks_recreation_mountain_visitor_center",
+      "category": "LANDMARKS_RECREATION",
+      "display_name": "Mountain visitor center",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_straight",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Straight road",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_curve_left",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Left curve",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_curve_right",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Right curve",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_t_junction",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "T-junction",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_four_way",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Four-way intersection",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_roundabout",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Roundabout",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_crosswalk",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Crosswalk",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_one_way",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "One-way road",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_avenue",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Avenue",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_highway",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Highway",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_bridge",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Road bridge",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_tunnel",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Road tunnel",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_ramp",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Road ramp",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_pedestrian",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Pedestrian street",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_cycle_lane",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Cycle lane",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_bus_lane",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Bus lane",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_parking_bay",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Parking bay",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_road_loading_bay",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Loading bay",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_rail_track_straight",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Straight rail track",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_rail_track_curve",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Curved rail track",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_tram_track",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Tram track",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "roads_infrastructure_platform",
+      "category": "ROADS_INFRASTRUCTURE",
+      "display_name": "Transit platform",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_traffic_light_red",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Traffic light red",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_traffic_light_amber",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Traffic light amber",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_traffic_light_green",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Traffic light green",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_traffic_light_pedestrian",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Pedestrian signal",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_stop_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Stop sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_give_way_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Give-way sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_speed_limit_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Speed-limit sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_parking_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Parking sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_bus_stop_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Bus-stop sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_street_name_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Street-name sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_direction_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Direction sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_crossing_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Pedestrian-crossing sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_road_cone",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Traffic cone",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_road_barrier",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Road barrier",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_bollard",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Bollard",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_street_lamp",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Street lamp",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_hydrant",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Fire hydrant",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_parking_meter",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Parking meter",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_ticket_machine",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Ticket machine",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_bus_shelter",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Bus shelter",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_taxi_stand_sign",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Taxi stand sign",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "traffic_street_equipment_bike_rack",
+      "category": "TRAFFIC_STREET_EQUIPMENT",
+      "display_name": "Bicycle rack",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_sedan",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Sedan",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_taxi",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Taxi",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_compact_car",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Compact car",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_sports_car",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Sports car",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_delivery_van",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Delivery van",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_box_truck",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Box truck",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_garbage_truck",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Garbage truck",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_city_bus",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "City bus",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_school_bus",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "School bus",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_tram",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Tram",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_metro_train",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Metro train",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_passenger_train",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Passenger train",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_ambulance",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Ambulance",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_fire_engine",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Fire engine",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_police_car",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Police car",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_motorcycle",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Motorcycle",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_bicycle",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Bicycle",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_scooter",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Scooter",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_helicopter",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Helicopter",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_passenger_airplane",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Passenger airplane",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_cargo_airplane",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Cargo airplane",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_ferry",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Ferry",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_sailboat",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Sailboat",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_yacht",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Yacht",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_fishing_boat",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Fishing boat",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vehicles_transport_speedboat",
+      "category": "VEHICLES_TRANSPORT",
+      "display_name": "Speedboat",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_park_bench",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Park bench",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_picnic_table",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Picnic table",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_street_bin",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Street bin",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_recycling_bin",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Recycling bin",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_planter_box",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Planter box",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_flower_pot",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Flower pot",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_fountain_small",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Small fountain",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_statue",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Statue",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_information_kiosk",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Information kiosk",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_vending_machine",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Vending machine",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_phone_booth",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Phone booth",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_newspaper_stand",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Newspaper stand",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_street_clock",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Street clock",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_bus_shelter_prop",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Bus shelter prop",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_cafe_table",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Café table",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_cafe_chair",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Café chair",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_market_stall",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Market stall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_awning",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Shop awning",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_banner",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Street banner",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_flag_pole",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Flag pole",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_fence_wood",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Wooden fence",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_fence_iron",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Iron fence",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_stone_wall",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Stone wall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_gate",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Gate",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_mailbox",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Mailbox",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_street_signpost",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Signpost",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_hydrant_prop",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Hydrant prop",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "furniture_props_sculpture",
+      "category": "FURNITURE_PROPS",
+      "display_name": "Public sculpture",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_oak_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Oak tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_pine_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Pine tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_birch_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Birch tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_cherry_blossom_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Cherry blossom tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_palm_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Palm tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_autumn_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Autumn tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_snow_pine_tree",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Snow-covered pine",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_small_bush",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Small bush",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_flower_bed",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Flower bed",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_hedge_segment",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Hedge segment",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_grass_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Grass tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_meadow_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Meadow tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_dirt_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Dirt tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_sand_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Sand tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_cobblestone_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Cobblestone tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_paving_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Paving tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_asphalt_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Asphalt tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_snow_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Snow tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_ice_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Ice tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_rock_small",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Small rock",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_boulder",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Boulder",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_cliff_edge",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Cliff edge",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_shoreline_sand",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Sandy shoreline",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_shoreline_rock",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Rocky shoreline",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_water_tile",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Water tile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_pond",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Pond",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_waterfall",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Waterfall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "vegetation_terrain_flower_shrub",
+      "category": "VEGETATION_TERRAIN",
+      "display_name": "Flowering shrub",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_dog",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Dog",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_cat",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Cat",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_deer",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Deer",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_fox",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Fox",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_rabbit",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Rabbit",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_squirrel",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Squirrel",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_horse",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Horse",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_cow",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Cow",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_sheep",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Sheep",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_pig",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Pig",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_chicken",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Chicken",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_duck",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Duck",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_goose",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Goose",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_swan",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Swan",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_pigeon",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Pigeon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_seagull",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Seagull",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_owl",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Owl",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_bear",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Bear",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_wolf",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Wolf",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_penguin",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Penguin",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_fish",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Fish",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_dolphin",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Dolphin",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_turtle",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Turtle",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_zookeeper",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Zookeeper",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_pedestrian_adult",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Adult pedestrian",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_pedestrian_child",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Child pedestrian",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_construction_worker",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Construction worker",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_police_officer",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Police officer",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_paramedic",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Paramedic",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_firefighter",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Firefighter",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_shopkeeper",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Shopkeeper",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "animals_people_tourist",
+      "category": "ANIMALS_PEOPLE",
+      "display_name": "Tourist",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_pumpkin_small",
+      "category": "HALLOWEEN",
+      "display_name": "Small pumpkin",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_pumpkin_carved",
+      "category": "HALLOWEEN",
+      "display_name": "Carved jack-o-lantern",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_pumpkin_cluster",
+      "category": "HALLOWEEN",
+      "display_name": "Pumpkin cluster",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_ghost",
+      "category": "HALLOWEEN",
+      "display_name": "Ghost decoration",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_skeleton",
+      "category": "HALLOWEEN",
+      "display_name": "Skeleton decoration",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_witch_hat",
+      "category": "HALLOWEEN",
+      "display_name": "Witch hat",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_witch_cauldron",
+      "category": "HALLOWEEN",
+      "display_name": "Witch cauldron",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_haunted_tree",
+      "category": "HALLOWEEN",
+      "display_name": "Haunted tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_dead_tree",
+      "category": "HALLOWEEN",
+      "display_name": "Dead tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_spider_web",
+      "category": "HALLOWEEN",
+      "display_name": "Spider web",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_giant_spider",
+      "category": "HALLOWEEN",
+      "display_name": "Giant spider",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_bat_swarm",
+      "category": "HALLOWEEN",
+      "display_name": "Bat swarm",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_black_cat",
+      "category": "HALLOWEEN",
+      "display_name": "Black cat",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_tombstone",
+      "category": "HALLOWEEN",
+      "display_name": "Tombstone",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_grave_marker",
+      "category": "HALLOWEEN",
+      "display_name": "Grave marker",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_haunted_gate",
+      "category": "HALLOWEEN",
+      "display_name": "Haunted gate",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_haunted_house",
+      "category": "HALLOWEEN",
+      "display_name": "Haunted house",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_witch_cottage",
+      "category": "HALLOWEEN",
+      "display_name": "Witch cottage",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_purple_lantern",
+      "category": "HALLOWEEN",
+      "display_name": "Purple lantern",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_candy_bucket",
+      "category": "HALLOWEEN",
+      "display_name": "Candy bucket",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_cobweb_bundle",
+      "category": "HALLOWEEN",
+      "display_name": "Cobweb bundle",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_halloween_banner",
+      "category": "HALLOWEEN",
+      "display_name": "Halloween banner",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_scarecrow",
+      "category": "HALLOWEEN",
+      "display_name": "Scarecrow",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "halloween_fog_effect",
+      "category": "HALLOWEEN",
+      "display_name": "Spooky fog effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_christmas_tree_small",
+      "category": "CHRISTMAS",
+      "display_name": "Small Christmas tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_christmas_tree_large",
+      "category": "CHRISTMAS",
+      "display_name": "Large Christmas tree",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_snowman",
+      "category": "CHRISTMAS",
+      "display_name": "Snowman",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_santa_figure",
+      "category": "CHRISTMAS",
+      "display_name": "Santa figure",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_reindeer",
+      "category": "CHRISTMAS",
+      "display_name": "Reindeer",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_sleigh",
+      "category": "CHRISTMAS",
+      "display_name": "Santa sleigh",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_gift_box_small",
+      "category": "CHRISTMAS",
+      "display_name": "Small gift box",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_gift_box_large",
+      "category": "CHRISTMAS",
+      "display_name": "Large gift box",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_wreath",
+      "category": "CHRISTMAS",
+      "display_name": "Christmas wreath",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_garland",
+      "category": "CHRISTMAS",
+      "display_name": "Garland",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_candy_cane",
+      "category": "CHRISTMAS",
+      "display_name": "Candy cane",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_string_lights",
+      "category": "CHRISTMAS",
+      "display_name": "String lights",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_snow_globe",
+      "category": "CHRISTMAS",
+      "display_name": "Snow globe",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_ice_sculpture",
+      "category": "CHRISTMAS",
+      "display_name": "Ice sculpture",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_gingerbread_house",
+      "category": "CHRISTMAS",
+      "display_name": "Gingerbread house",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_christmas_market_stall",
+      "category": "CHRISTMAS",
+      "display_name": "Christmas market stall",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_holiday_banner",
+      "category": "CHRISTMAS",
+      "display_name": "Holiday banner",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_star_topper",
+      "category": "CHRISTMAS",
+      "display_name": "Tree star topper",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_ornament_cluster",
+      "category": "CHRISTMAS",
+      "display_name": "Christmas ornaments",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_snow_pile",
+      "category": "CHRISTMAS",
+      "display_name": "Snow pile",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_icicle_roof",
+      "category": "CHRISTMAS",
+      "display_name": "Roof icicles",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_sled",
+      "category": "CHRISTMAS",
+      "display_name": "Sled",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_winter_lamppost",
+      "category": "CHRISTMAS",
+      "display_name": "Winter lamppost",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "christmas_holiday_train",
+      "category": "CHRISTMAS",
+      "display_name": "Holiday train",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_coin_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Coin icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_gem_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Gem icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_star_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Star icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_quest_marker",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Quest marker",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_map_pin",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Map pin",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_selection_ring",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Selection ring",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_building_footprint",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Building footprint overlay",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_construction_dust",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Construction dust effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_smoke_puff",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Smoke puff",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_steam_puff",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Steam puff",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_fire_effect",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Fire effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_water_splash",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Water splash",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_sparkle_effect",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Sparkle effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_snowfall_effect",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Snowfall effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_rain_effect",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Rain effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_lightning_effect",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Lightning effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_portal_effect",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Portal effect",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_warning_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Warning icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_info_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Information icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_settings_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Settings icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_check_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Check icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_close_icon",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Close icon",
+      "status": "planned_name_visual_reference_only"
+    },
+    {
+      "id": "ui_effects_misc_loading_spinner",
+      "category": "UI_EFFECTS_MISC",
+      "display_name": "Loading spinner",
+      "status": "planned_name_visual_reference_only"
+    }
+  ],
+  "source_atlases": [
+    "QUBIT_ATLAS_01_COMPLETE_OVERVIEW.png",
+    "QUBIT_ATLAS_02_CITY_SYSTEMS_AND_DISTRICTS.png",
+    "QUBIT_ATLAS_03_BUILDINGS_AND_CITY_PROPS.png",
+    "QUBIT_ATLAS_04_FULL_ASSET_COLLECTION.png",
+    "QUBIT_ATLAS_05_COMPLETE_CATEGORY_REFERENCE.png"
+  ]
+}
