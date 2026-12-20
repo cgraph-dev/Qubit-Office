@@ -232,6 +232,7 @@ export function business(
   }
   let unsaved = false;
   function save() {
+    office.invalidate();
     try {
       if (!storage || damaged || storage.getItem(key) !== raw) throw Error();
       const next = JSON.stringify(localRooms(rooms));
@@ -503,25 +504,38 @@ export function business(
       inspect.click();
     } else walker.go(x, y);
   };
+  function openDeskRoom(id:string,name:string) {
+    if (!rooms.has(id)) {
+      rooms.set(id,room(place,name));
+      list.add(new Option(name,id));
+      save();
+    }
+    list.value=id;
+    enter();
+  }
+
+  function newOffice(name:string) {
+    const id = place + ':custom:' + crypto.getRandomValues(new Uint32Array(4)).join('-');
+    openDeskRoom(id,name);
+  }
   create.onsubmit = (e) => {
     e.preventDefault();
     const name = input.value.trim();
     if (!name) return;
     const existing = [...list.options].find((o) => o.text === name);
-    if (existing) {
-      list.value = existing.value;
-      input.value = '';
-      enter();
-      return;
-    }
-    const id = place + ':custom:' + crypto.getRandomValues(new Uint32Array(4)).join('-');
-    rooms.set(id, room(place, name));
-    list.add(new Option(name, id));
-    list.value = id;
+    if (existing) openDeskRoom(existing.value,name);
+    else newOffice(name);
     input.value = '';
-    save();
-    enter();
   };
+  const expand = btn(header,'+ 3 · '+tr('Mesas de trabalho'),()=>{
+    const base = list.selectedOptions[0].text.replace(/ · #\d+$/, '').slice(0,50);
+    const titles = new Set([...list.options].map(o=>o.text));
+    let n=2;
+    while (titles.has(base+' · #'+n)) n++;
+    newOffice(base+' · #'+n);
+  });
+  expand.dataset.expandDesks='';
+
   function tick() {
     clearTimeout(timer);
     if (root.hidden || !dialog.open || document.hidden) return;
@@ -609,6 +623,14 @@ export function business(
     present() {
       const guests = visitors();
       return root.hidden ? guests : deck ? [] : floorVisitors(guests, place, list.value, assignments);
+    },
+    roomDesks(id:string,title:string) {
+      const prefix='venue/'+place;
+      const key=id===prefix ? place+':0' : id.slice(prefix.length+1);
+      const direct=id.startsWith(prefix) && [...list.options].some(o=>o.value===key);
+      openDeskRoom(direct ? key : place+':custom:'+encodeURIComponent(id),
+        title.slice(0,36)+' · '+tr('Escritório'));
+      inspect.click();
     },
     inspectService(site: string) {
       const key = place + ':service:' + site;

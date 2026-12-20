@@ -231,7 +231,13 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         const occupants=actors.filter(a=>at[a.id]===id);
         item.title=occupants.map(a=>a.name).join(', ')||title;
         item.append(h('small',{text:occupants.length?String(occupants.length):'›'}));
-        route.append(item);
+        const desk=btn('+',()=>city.dispatchEvent(new CustomEvent('room-desks',{detail:{id,title}})));
+        desk.title=tr('Mesas de trabalho')+' · '+title;
+        desk.setAttribute('aria-label',desk.title);
+        desk.dataset.roomDesks=id;
+        const row=h('div',{class:'crew-room-row'});
+        row.append(item,desk);
+        route.append(row);
       }
     };
     find.oninput=filter;filter();

@@ -536,6 +536,11 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     enterSite(venue, venueTitle, true);
     work.inspect();
   });
+  dialog.addEventListener('room-desks',event=>{
+    const {id,title}=(event as CustomEvent<{id:string,title:string}>).detail;
+    enterSite(venue,venueTitle,true);
+    work.roomDesks(id,title);
+  });
   const serviceDesk = button(header, '', () => {
     const service = services[venue];
     const host = buttons.find(b => b.dataset.place === service?.host);
@@ -736,8 +741,8 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     local.hidden = hint.hidden = view !== 'activity';
     platforms.hidden = venue !== 'station' || view !== 'native';
     offices.hidden = view !== 'activity' && view !== 'office';
-    desks.hidden = !hasWorkrooms(venue) || (view !== 'native' && view !== 'activity');
-    lift.hidden = desks.hidden;
+    desks.hidden = (view !== 'native' && view !== 'activity');
+    lift.hidden = desks.hidden || !hasWorkrooms(venue);
     const service = services[venue];
     serviceDesk.hidden = !service || service.host === venue || (view !== 'activity' && view !== 'native');
     if (service && !serviceDesk.hidden) {

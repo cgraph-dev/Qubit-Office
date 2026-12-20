@@ -275,3 +275,5 @@
     display:none;
   }
 }
+.crew-room-row{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:4px}
+.ui-root .crew-left .crew-route button[data-room-desks]{justify-content:center;text-align:center;padding:0;color:#ffdc91;font-size:19px}
