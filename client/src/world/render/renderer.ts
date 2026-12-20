@@ -1,6 +1,6 @@
 import {skyLight,sunlight} from './skyLight';
 import {houseStyle} from './districtArt';
-import { doorStyle, DoorMotion, approaching, paintDoor, facade, southExtension, FACADE_EXTENSION } from './threshold';
+import { fillInterior, doorStyle, DoorMotion, approaching, paintDoor, facade, southExtension, FACADE_EXTENSION } from './threshold';
 
 import { scenicWindowWidth } from '../layout/geometry';
 import {architecture,vista} from './interiorArt';
@@ -1672,11 +1672,8 @@ export class Renderer {
       const dark = (1 - light) * strength * cover;
       if (dark <= 0.01) continue;
       const s = vis.layout.shade ?? vis.px;
-      // The outside face starts one tile above the floor boundary.
-      const height = this.sim.site && southExtension(vis.layout)
-        ? Math.min(s.h, vis.px.y + vis.px.h - TILE - s.y) : s.h;
       ctx.fillStyle = `rgba(8,12,36,${dark})`;
-      ctx.fillRect(s.x, s.y, s.w, height);
+      fillInterior(ctx, vis.layout, s);
     }
     this.lighting.drawGlows(ctx, this, view, now);
   }

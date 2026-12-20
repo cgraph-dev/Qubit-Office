@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {DoorMotion,approaching} from './threshold';
+import {DoorMotion,approaching,fillInterior} from './threshold';
 import {coreAreas} from '../layout/building';
 import {TILE} from '../constants';
 
@@ -32,4 +32,21 @@ it('uses visible feet at each opening and excludes corridor traffic and hidden a
     for(const override of [{gone:true},{inside:true},{alpha:0},{hiddenUntil:20},{x:p.x-30},{y:p.y+60}])
       expect(approaching(a,[{...p,...override}],10)).toBe(false);
   }
+});
+
+it('keeps shadows off the hall-facing wall and full door frame',()=>{
+  let checked=0;
+  for(const a of coreAreas()){
+    const d=a.door;
+    if(!d || d.y<=a.rect.y) continue;
+    const r=a.rect;
+    const c={fillRect(x:number,y:number,w:number,h:number){
+      expect(y+h).toBeLessThanOrEqual(d.y*TILE);
+      if(x<(d.x+d.w)*TILE+2 && x+w>d.x*TILE-2)
+        expect(y+h).toBeLessThanOrEqual((d.y+d.h)*TILE-22);
+    }} as CanvasRenderingContext2D;
+    fillInterior(c,a,{x:r.x*TILE,y:r.y*TILE,w:r.w*TILE,h:r.h*TILE});
+    checked++;
+  }
+  expect(checked).toBeGreaterThan(0);
 });

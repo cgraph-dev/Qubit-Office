@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Iluminação — A sombra interna respeita a mureta, a verga e os batentes da porta junto ao corredor.
 - Visitas — As duplas reservam lugares e começam a conversar depois que ambas chegam. Clique no nome da sala ou use F2 na lista para definir um apelido local. Apague o texto para restaurar o nome original.
 - Interiores — A visita ocupa a área disponível. Em telas grandes, a atividade fica sob a lista de visitantes. A fachada inferior permanece visível com a luz apagada. Salas de atendimento, estudo, trabalho e descanso ganharam móveis e passagens conforme a função.
 - Iluminação — O mapa, as janelas e os arredores dos edifícios acompanham o nascer e o pôr do sol. Chuva, neve, neblina e nuvens suavizam os raios. No Natal, estrelas e luzes realçam as entradas ao anoitecer.

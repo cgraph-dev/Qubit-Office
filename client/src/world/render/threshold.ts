@@ -7,6 +7,27 @@ export function southExtension(area: AreaLayout) {
   return area.wallItems.some(item => item.on === 'south' && item.kind === 'window') ? FACADE_EXTENSION : 0;
 }
 
+const FRONT_HEIGHT = 21;
+
+// Both the ambient light map and the final shadow must stop at the same masonry.
+// The lintel projects above the cutaway wall. Split the last strip around it.
+export function fillInterior(c: CanvasRenderingContext2D, a: AreaLayout,
+  r: {x:number,y:number,w:number,h:number}) {
+  const d = a.door;
+  const front = d && d.y > a.rect.y;
+  const edge = (a.rect.y + a.rect.h - 1) * TILE;
+  const bottom = front || southExtension(a) ? Math.min(edge, r.y + r.h) : r.y + r.h;
+  if (!front) {
+    c.fillRect(r.x,r.y,r.w,bottom-r.y);
+    return;
+  }
+  const lintel = Math.min(bottom, (d.y+d.h)*TILE - FRONT_HEIGHT - 1);
+  c.fillRect(r.x,r.y,r.w,lintel-r.y);
+  const right = (d.x+d.w)*TILE+2;
+  c.fillRect(r.x,lintel,d.x*TILE-2-r.x,bottom-lintel);
+  c.fillRect(right,lintel,r.x+r.w-right,bottom-lintel);
+}
+
 export type Mechanism = 'slide' | 'swing' | 'drape' | 'shutter' | 'gate';
 export function doorStyle(a: AreaLayout, place?: string): Mechanism {
   const d = a.department;
@@ -84,7 +105,7 @@ export function paintDoor(c:CanvasRenderingContext2D,a:AreaLayout,place:string|u
   const d=a.door;
   if (!d) return;
   const north=d.y>a.rect.y;
-  const h=north?21:30, w=d.w*TILE;
+  const h=north?FRONT_HEIGHT:30, w=d.w*TILE;
   const [base,trim,gold,light]=finishes[roomStyle(a,place)];
   const kind=doorStyle(a,place);
   c.save();
