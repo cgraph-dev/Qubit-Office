@@ -1,3 +1,4 @@
+import { lotCourts } from '../../art/town/lotCourts';
 import { roadGrain } from './streetMaterials';
 import { motif } from '../../world/render/districtArt';
 import { finishes } from '../../world/layout/roomStyle';
@@ -294,7 +295,7 @@ export function* coast(
     for (const u of [2116, 2144, 2205, 2233]) {
       r(u, row - 10, 1, 21, cream);
       r(u, row + 10, 27, 1, cream);
-      if (u === 2144 && row === 114) continue;
+      if (row === 114 && (u === 2144 || u === 2205)) continue;
       c.save();
       c.translate(u + 13, row);
       sideCar(c, (u + row) % 5, row === 39, 0, false);
@@ -303,7 +304,6 @@ export function* coast(
   }
   for (const y of [56, 95]) {
     for (const x of [2116, 2130, 2144, 2158, 2206, 2220, 2234, 2248]) r(x, y, 7, 1, '#ffecbc');
-    for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
   }
   for (const u of [2116, 2204]) {
     r(u, 70, 56, 14, '#e6b866');
@@ -320,12 +320,6 @@ export function* coast(
     }
   }
   c.restore();
-  for (const x of [2144, 2232]) r(x - 8, 128, 16, 23, '#535363');
-  for (const y of [25, 65, 104]) {
-    const end = y === 25 ? 49 : y === 65 ? 87 : 149;
-    for (let v = y; v < end; v += 4) r(2180, v, 16, 3.8, '#e2d4b8');
-  }
-  // Protected walk between the terminal and arrivals parking.
   promenadeGround(c);
   for (const x of [1780, 1856, 1948, 2020, 2120, 2212]) {
     prop('lamp', x, 639, 0.55);
@@ -425,6 +419,7 @@ export function* coast(
         disc(a + Math.cos(j * 2.4) * 2, y - 1 + Math.sin(j * 2.4) * 2, 0.7, j % 2 ? '#ffe19a' : '#fa858e');
     }
   }
+  lotCourts(c, doors, network);
   // Paint every path border before the paving, otherwise every new grid
   // cell cuts a dark seam across the previous one, especially on bends.
   for (const [radius, color] of [
@@ -470,6 +465,16 @@ export function* coast(
       }
   }
   yield;
+  // Continue the drive aisles through the two unoccupied parking bays.
+  // Paint pedestrian crossings above both the asphalt and the paving.
+  for (const x of [2158, 2219]) {
+    r(x - 9, 124, 18, 30, '#39425b');
+    for (let i = 0; i < 6; i++) r(x - 8 + i * 3, 140, 1.5, 10, cream);
+  }
+  for (const y of [56, 95]) {
+    r(2177, y - 7, 22, 14, '#39425b');
+    for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
+  }
   for (const [x, y] of quayStops) {
     // Match the eight-unit bypass to the curb without paving over the sea.
     r(x - 18, y - 3, 36, 13, '#75665f');

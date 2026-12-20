@@ -1,3 +1,6 @@
+import { regionalTree } from './biomes';
+import { finishes } from '../../world/layout/roomStyle';
+import { motif } from '../../world/render/districtArt';
 import { mulberry32 } from '../../../../shared/hash';
 import { settledPaint } from './settledPaint';
 
@@ -31,9 +34,10 @@ function landscape(id: string) {
   const cached = scenery.get(id);
   if (cached) return cached;
   const sprite = document.createElement('canvas');
-  sprite.width = 384;
-  sprite.height = 224;
+  sprite.width = 384 * 3;
+  sprite.height = 224 * 3;
   const c = sprite.getContext('2d')!;
+  c.scale(3, 3);
   const { box: r, oval, stroke } = tools(c);
   const ink = '#393246',
     cream = '#fff0c8';
@@ -70,18 +74,24 @@ function landscape(id: string) {
   rail(237, 211, 144);
   for (const x of [6, 64, 126, 236, 295, 352]) roses(x, 211, 28, x % 3);
   if (id !== 'park') {
-    // Finish the missing paving at the junction, plus individual inlaid stones.
-    for (let j = 0; j < 6; j++) {
-      for (let i = 0; i < 5; i++) {
-        r(168 + i * 9, 130 + j * 6, i === 4 ? 6 : 9, 6, '#cb9559');
-        r(168 + i * 9, 130 + j * 6, i === 4 ? 5 : 8, 5, (i + j) % 3 ? '#edbf85' : '#f6d69d');
-      }
+    const house = farm ? 'hearth' : 'grove';
+    const [rim, enamel, gold, light] = finishes[house];
+    // Flush enamel roundel where the market walk meets the garden axis.
+    for (const [radius, color] of [[17, rim], [16, gold], [14, enamel], [12, rim]] as const)
+      oval(189, 148, radius, radius, color);
+    c.save();
+    c.translate(189, 148);
+    c.scale(2, 2);
+    motif(c, house, -3.5, -3.5, light);
+    c.restore();
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      oval(189 + Math.cos(a) * 13, 148 + Math.sin(a) * 13, 1, 1, gold);
     }
-    for (let i = 0; i < 27; i++) {
-      const x = 5 + i * 14;
-      if (x < 165 || x > 211) {
-        r(x, 133, 4, 1, '#fff1c8');
-        r(x + 4, 161, 4, 1, '#b67e50');
+    for (const y of [134, 161]) {
+      for (let x = 7; x < 384; x += 16) {
+        if (x > 163 && x < 215) continue;
+        r(x, y, 4, 2, gold);
       }
     }
     for (const x of [163, 215])
@@ -211,6 +221,19 @@ function landscape(id: string) {
     rail(13, 42, 132);
     rail(13, 12, 132);
     farmBuildings(c);
+    // Irrigation channels feed four terraced beds from the west sluice.
+    for (let row = 0; row < 4; row++) {
+      const y = 60 + row * 20;
+      r(16, y, 133, 3, '#322c42');
+      r(17, y, 131, 2, '#358c94');
+      for (let x = 19; x < 147; x += 14) r(x, y, 6, 1, '#88eada');
+    }
+    for (const x of [226, 342]) {
+      r(x, 58, 8, 12, '#432943');
+      r(x + 1, 60, 6, 8, '#fb9c39');
+      r(x + 3, 60, 2, 8, cream);
+      r(x - 1, 57, 10, 2, '#eab459');
+    }
     // Produce stall beside the lane, with a striped scalloped awning.
     for (const x of [107, 152]) r(x, 174, 3, 19, '#673c32');
     r(105, 185, 52, 9, '#5a3739');
@@ -240,6 +263,14 @@ function landscape(id: string) {
         roses(x + 5, y - 12, 36, (i + x) % 3);
         roses(x + 8, y - 9, 31, (i + 1 + x) % 3);
       }
+    // A brass compass rim with eight enamel lobes around the koi basin.
+    for (let i = 0; i < 32; i++) {
+      const a = i * Math.PI / 16;
+      const x = 289 + 41 * Math.cos(a), y = 80 + 32 * Math.sin(a);
+      oval(x, y, i % 4 ? 1.8 : 4, i % 4 ? 1.5 : 3.5, '#16505b');
+      oval(x, y - .5, i % 4 ? 1 : 3, i % 4 ? 1 : 2.5, '#ffd17c');
+      if (!(i % 4)) oval(x, y - 1, 1.7, 1.5, '#40bcb3');
+    }
     // Rose arbor over the far end of the garden walk.
     for (const x of [62, 100]) {
       r(x, 25, 5, 23, ink);
@@ -258,10 +289,6 @@ function landscape(id: string) {
       }
     }
     for (const x of [222, 339]) roses(x, 122, 33, 0);
-    for (let i = 0; i < 16; i++) {
-      const angle = (Math.PI * i) / 8;
-      oval(289 + 41 * Math.cos(angle), 80 + 32 * Math.sin(angle), 2, 1.5, '#bc906a');
-    }
     oval(289, 80, 10, 5, '#186781');
     oval(289, 79, 9, 4, '#eab783');
     oval(289, 78, 8, 3, cream);
@@ -404,9 +431,10 @@ let landing: HTMLCanvasElement | undefined;
 function jetty() {
   if (landing) return landing;
   landing = document.createElement('canvas');
-  landing.width = 384;
-  landing.height = 104;
+  landing.width = 384 * 3;
+  landing.height = 104 * 3;
   const c = landing.getContext('2d')!;
+  c.scale(3, 3);
   const { box, oval, stroke } = tools(c);
   const navy = '#233148',
     cream = '#fff0c8';
@@ -418,6 +446,7 @@ function jetty() {
   ]) {
     box(x + 3, 0, 35, h + 6, '#153f6466');
     box(x, 0, 34, h, navy);
+    for (const u of [x, x + 32]) box(u, 1, 2, h - 2, '#ffd282');
     for (let i = 0; i < h - 4; i += 5) {
       box(x + 2, i, 30, 4, i % 2 ? '#b77247' : '#c48854');
       box(x + 2, i, 30, 1, '#efbd76');
@@ -479,7 +508,10 @@ export function outdoorsScene(
     c.translate(x, y);
     if (kind === 'tree' || kind === 'pine') c.transform(1, 0, 0.045 * Math.sin(x + t * 1.7), 1, 0, 0);
     if (kind === 'pine') c.scale(0.65, 0.65);
-    c.drawImage(s.canvas, -s.ax, -s.ay);
+    const canopy = onMap && (kind === 'tree' || kind === 'pine')
+      ? regionalTree(s, kind === 'pine', x + (id === 'farm' ? 1280 : 520), y + 230)
+      : s.canvas;
+    c.drawImage(canopy, -s.ax, -s.ay, s.canvas.width, s.canvas.height);
     c.restore();
   }
   function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a, lean = 0) {
@@ -633,9 +665,9 @@ export function outdoorsScene(
     c.beginPath();
     c.roundRect(0, 0, 384, 224, 18);
     c.clip();
-    r(0, 0, 384, 224, '#deccad');
-    for (let i = 0; i < 16; i++) r(i * 24, 0, 1, 224, '#b29b8d');
-    for (let y = 16; y < 224; y += 16) r(0, y, 384, 1, '#bea993');
+    r(0, 0, 384, 224, '#a3cfd0');
+    for (let i = 0; i < 16; i++) r(i * 24, 0, 1, 224, '#548993');
+    for (let y = 16; y < 224; y += 16) r(0, y, 384, 1, '#def3d8');
     // Keep the entry apron between the bleachers clear for arrivals.
     for (const x of [32, 262]) {
       r(x + 2, 210, 89, 11, '#815e4c66');
@@ -703,7 +735,7 @@ export function outdoorsScene(
     }
   } else if (id === 'marina') {
     if (!onMap) waves(0);
-    c.drawImage(jetty(), 0, 0);
+    c.drawImage(jetty(), 0, 0, 384, 104);
     lastFerry(c, cityHour, t, false);
     // Step off the returned boat onto the western pier before casting.
     // The angler uses the same appearance and clock as the sailing visitor.
@@ -774,10 +806,14 @@ export function outdoorsScene(
     for (const x of gardenSeats) {
       prop('lamp', x + 16, 186);
     }
-    c.drawImage(landscape(id), 0, 0);
+    c.drawImage(landscape(id), 0, 0, 384, 224);
     if (id === 'farm') {
       pasture(c, t);
       farmMarket(c, t, actor);
+      for (let j = 0; j < 4; j++) {
+        const x = 18 + (j * 33 + t * 11) % 121;
+        r(x, 60 + j * 20, 7, 1, '#e1ffed');
+      }
       // Wind vane, galvanized blades and a brass hub.
       c.save();
       c.translate(286, 10);

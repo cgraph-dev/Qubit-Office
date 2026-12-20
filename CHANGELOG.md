@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Novas praças de acesso, mosaicos, canteiros, canais de irrigação e acabamentos no jardim, parque, piscina e marina.
 - Cidade — Praia ampliada com cabanas e equipamentos de lazer, píeres reposicionados e aeroporto maior com galerias, painéis de chegada e estacionamento com recarga.
 - Paisagem — Novas copas e coníferas, prados com flores, dunas e areia molhada. A serra usa as cores dos salões de cristal.
 - Cidade — Passeios mais largos entre os edifícios, com lajes e mosaicos por bairro. As vias recebem novos meios-fios e cruzamentos sem discos escuros.

@@ -313,28 +313,43 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
   let sheet = cache.get(key);
   if (!sheet) {
     sheet = document.createElement('canvas');
-    sheet.width = 384;
-    sheet.height = 224;
+    sheet.width = 384 * 3;
+    sheet.height = 224 * 3;
     const g = sheet.getContext('2d')!,
       r = brush(g);
+    g.scale(3, 3);
     if (!sharedTerrain) {
       r(0, 0, 384, 224, id === 'park' ? '#82ad59' : '#63aa58');
       turf(g, 0, 0, 384, 224);
     }
     const path = (x: number, y: number, w: number, h: number) => {
-      r(x - 2, y - 2, w + 4, h + 4, '#497441');
-      r(x - 1, y - 1, w + 2, h + 2, '#af8054');
-      r(x, y, w, h, '#dbaf74');
-      for (let j = 0; j < h - 1; j += 6)
-        for (let i = 0; i < w - 1; i += 9) {
-          r(x + i, y + j, Math.min(w - i, 8), Math.min(h - j, 5), (i + j) % 4 ? '#efc88b' : '#eec18a');
+      const garden = id === 'garden';
+      const stones = garden ? ['#99c8b3', '#bee0c6'] : ['#d19762', '#e7b77d'];
+      const [ink, enamel, brass] = finishes[garden ? 'grove' : 'hearth'];
+      r(x - 2, y - 2, w + 4, h + 4, ink);
+      r(x - 1, y - 1, w + 2, h + 2, brass);
+      r(x, y, w, h, enamel);
+      g.save();
+      g.beginPath();
+      g.rect(x, y, w, h);
+      g.clip();
+      for (let j = 0; j < h; j += 6)
+        for (let i = (j % 12 ? -5 : 0); i < w; i += 10) {
+          r(x + i, y + j, 9.7, 5.7, stones[(Math.floor(i / 10) + j / 6) & 1]);
+          r(x + i, y + j, 9.7, .6, '#fff3d4a0');
         }
+      if (Math.min(w,h) > 20) {
+        for (const k of [1, 4, w < h ? w - 5 : h - 5, w < h ? w - 2 : h - 2]) {
+          r(x + (w < h ? k : 0), y + (w < h ? 0 : k), w < h ? 1 : w, w < h ? h : 1, enamel);
+        }
+      }
+      g.restore();
     };
     if (id === 'park') parkGround(g);
     else {
       path(168, 0, 42, 224);
       path(0, 132, 384, 32);
-      r(168, 130, 42, 36, '#efc88b');
+
     }
     if (id === 'garden') {
       // Connect both planting courts to the main promenade and pool.
@@ -386,7 +401,7 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
     }
     cache.set(key, sheet);
   }
-  c.drawImage(sheet, 0, 0);
+  c.drawImage(sheet, 0, 0, 384, 224);
 }
 
 // Keep Office sprites immutable. Tint and detail each unique silhouette once,
