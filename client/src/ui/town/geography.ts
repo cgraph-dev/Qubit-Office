@@ -226,7 +226,7 @@ export const roads = [
   'M962 325V396',
   // Station approach below the tram and an exchange connection west
   // of the S bend. Neither cuts across the central fountain square.
-  'M312 366L346 319H397Q412 319 412 304V280Q412 256 436 256H442',
+  'M312 360L328 319H452Q468 319 468 303V284',
   'M798 308V423',
 ];
 // Road hierarchy used by the exterior renderer and the path audit. The first
@@ -268,7 +268,7 @@ export const junctions = [
   [534, 537],
   [534, 618],
   [734, 308],
-  [312, 366], [442, 256], [798, 308], [798, 423],
+  [312, 360], [468, 284], [798, 308], [798, 423],
   [496, 16],
   [496, 138],
   [1031, 535], [1136,535], [1260,535],

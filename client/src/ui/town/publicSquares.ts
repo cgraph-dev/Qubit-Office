@@ -5,7 +5,7 @@ import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
 export const squareWalks = [
-  [736,700,1008,700,1008,740],
+  [736,700,992,700,992,744,1008,744],
   [304,144,304,104,200,104,200,144],
   [304,104,420,104,420,144],
   [1444,420,1444,588],

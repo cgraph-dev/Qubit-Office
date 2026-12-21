@@ -1,4 +1,4 @@
-import { shuttleRoad } from './expansion';
+import { terminalExpress } from './expansion';
 import { landings, sailing, voyage, project, shuttle } from './yacht';
 import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
@@ -64,11 +64,11 @@ export const lines: { path: string; stops: Stop[] }[] = [
     ],
   },
   {
-    path: shuttleRoad,
+    path: terminalExpress,
     stops: [
       [2324,132,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'],
       [2560,388,'garden'], [3320,388,'zoo'], [3432,388,'school'],
-      [3572,388,'football'], [3916,388,'park'], [3228,388,'airport'],
+      [3572,388,'football'], [3916,388,'park'], [3240,164,'airport'],
     ],
   },
 ];
@@ -83,7 +83,7 @@ function schedule({ path, stops }: (typeof lines)[number]) {
     points.push({ x, y, angle: 0 });
   });
   points[points.length - 1].angle = points[0].angle;
-  const lane = drivingLine(points, 0, true, path === shuttleRoad).reverse();
+  const lane = drivingLine(points, 0, true, path === terminalExpress).reverse();
   const calls = stops.map(([x, y], stop) => {
     let best = Infinity, at = 0;
     lane.forEach((p, i) => {

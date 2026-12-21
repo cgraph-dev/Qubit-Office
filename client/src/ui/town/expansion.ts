@@ -86,8 +86,10 @@ export const terminalParking = 'M4036 358V86Q4036 64 4058 64H4068Q4080 64 4080 7
 export const beachRescue = 'M4048 358H4100Q4118 358 4118 376V624Q4118 636 4122 644Q4134 656 4125 665Q4116 674 4116 655Q4116 647 4118 624';
 
 // Separate inbound and outbound lanes on the airport viaduct.
-export const shuttleRoad =
-  'M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88';
+const viaduct = "M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 ";
+const shuttleReturn = " H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88";
+export const shuttleRoad = viaduct + shuttleReturn;
+export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V168 Q2800 144 2824 144 H3688 Q3712 144 3712 168 V334 Q3712 358 3736 358" + shuttleReturn;
 
 // World coordinates. Keep the surf line at 3/4 depth while bounding the
 // size of furniture independently of the size of the surrounding resort.
