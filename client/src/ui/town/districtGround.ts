@@ -154,19 +154,19 @@ export function districtGround(layers: StreetLayer[]) {
     stroke(aisle,16,'#424d62');
     for(let i=0;i<4;i++){
       const y=[92,156,216,280][i];
-      box(4034,y-24,53,48,'#424d62');
-      for(const d of [-1,1]){
-        for(let j=0;j<=3;j++)box(4048+j*12,y+(d<0?-22:7),.8,15,'#feebbc');
-        for(let j=0;j<3;j++){
-          if((i+d+j)%3===0)continue;
-          c.save();
-          c.translate(4054+j*12,y+d*15);
-          c.scale(.72,.72);
-          roadVehicle(c,[1,2,4,0][(i+j)%4],-d*Math.PI/2,0,false);
-          c.restore();
-        }
+      // Two full-size bays on the south side. Keep a continuous turning
+      // aisle and a separate strip for the foot exit at the east edge.
+      box(4034,y-9,53,54,'#424d62');
+      for(let j=0;j<=2;j++)box(4048+j*18,y+10,1,33,'#feebbc');
+      for(let j=0;j<2;j++){
+        box(4052+j*18,y+41,10,2,'#e5af54');
+        if(i===j)continue;
+        c.save();
+        c.translate(4057+j*18,y+30);
+        roadVehicle(c,[1,2,4,0][(i+j)%4],Math.PI/2,0,false,true);
+        c.restore();
       }
-      for(let j=0;j<5;j++)box(4077,y-6+2.6*j,7,1.3,'#ffecbb');
+      for(let j=0;j<5;j++)box(4069,y-6+2.6*j,7,1.3,'#ffecbb');
     }
     for(let y=98;y<339;y+=12)box(4035.5,y,1,6,'#ffe8b3');
     // Paired butterfly beds beside the zoo exit, between the two through paths.
