@@ -1,10 +1,9 @@
 import { settledPaint } from './settledPaint';
 import { lamp } from './lamplight';
-import { turnSignal, type StreetVehicle } from './vehicles';
+import { roadVehicle, turnSignal, type StreetVehicle } from './vehicles';
 import { serviceDiversions } from './relief';
 import { journeyPhase, lines, timetable, ridingPose, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
-import { roadVehicle } from './vehicles';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { crests } from '../../world/render/venueCrests';
 import type { StreetLayer } from './frontage';
@@ -97,7 +96,8 @@ export function roadTransit(
   arrive: (x: number, y: number) => void,
   station?: (x?:number,y?:number)=>void,
 ) {
-  const relief = serviceDiversions();
+  const fleetState = scheduledTraffic();
+  const { models } = fleetState;
   const modes = [
     ['bus', tr('Ônibus'), 3],
     ['taxi', tr('Táxi'), 0],
@@ -213,7 +213,6 @@ export function roadTransit(
     return true;
   }
 
-  const passengers = new Map<string, Journey>();
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     for (const [x, y,site] of shelters) {
       const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site));
@@ -236,6 +235,12 @@ export function roadTransit(
     layers.sort((a, b) => a.y - b.y);
   }
   // Merge this short moving list with the static street layers by depth.
+  return { choose, stops, modes, ...fleetState };
+}
+
+export function scheduledTraffic(){
+  const relief = serviceDiversions();
+  const passengers = new Map<string, Journey>();
   // A passenger and their vehicle use exactly the same circuit and clock.
   const models = { bus: 5, taxi: 0, sedan: 4, hatch: 1 };
   function fleet(t: number): StreetVehicle[] {
@@ -291,5 +296,5 @@ export function roadTransit(
   function rider(j:Journey,t:number){
     return j.line===2 && j.service!=='yacht' ? relief.pose(j.line,t,j.vehicle!) : ridingPose(j,t);
   }
-  return { choose, stops, passengers, modes, fleet, forecast, divert, rider };
+  return { models, passengers, fleet, forecast, divert, rider };
 }

@@ -20,7 +20,8 @@ for (const path of terminalAccess) traceStreet(path,(x,y)=>{
     assert(Math.hypot(Math.max(0,left-x,x-right),Math.max(0,Math.abs(y-level)-9))>9);
   assert(x<=2324 && y>=0, 'mainland access outside land');
 });
-for (const closure of [null, [2158,123], [2219,123], [496, 80], [1064, 163], [962, 360], [1324, 216], [1136, 565], [534, 576]]) {
+const scenarios = [null, [385,332], [798,366], [1192,535], [2158,123], [2219,123], [496, 80], [1064, 163], [962, 360], [1324, 216], [1136, 565], [534, 576]];
+for (const closure of scenarios) {
   const remaining = new Set(network);
   if (closure) {
     for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++)
@@ -37,4 +38,4 @@ for (const closure of [null, [2158,123], [2219,123], [496, 80], [1064, 163], [96
   const first = remaining.values().next().value;
   assert.equal(remaining.size, 0, 'Disconnected after ' + closure + ' at ' + [first % stride, Math.floor(first / stride)]);
 }
-console.log(network.size, 'centerline cells connected under normal conditions and eight single closures');
+console.log(network.size, 'centerline cells connected under normal conditions and', scenarios.length-1, 'single closures');

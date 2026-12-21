@@ -1,0 +1,56 @@
+const {buildSync}=require('esbuild');
+const {chromium}=require('playwright-core');
+const fs=require('node:fs/promises');
+const assert=require('node:assert/strict');
+
+async function review(){
+  const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
+    resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+      export {streetProp} from './streetProps';
+      export {shelter} from './transit';
+      export {lines} from './journeys';
+      export {roofProfiles} from './materials';
+      export {residences} from './residential';
+    `
+  }});
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  try{
+    const page=await browser.newPage();
+    await page.addScriptTag({content:bundle.outputFiles[0].text});
+    const result=await page.evaluate(()=>{
+      const {lines,streetProp,shelter,roofProfiles,residences}=cityArt;
+      const sites=[...new Set(lines.flatMap(line=>line.stops.map(stop=>stop[2])))];
+      const labels=['tree','pine','parasol','flowers','rock','lamp','bush',...sites];
+      const sheet=document.createElement('canvas');
+      sheet.width=1400;sheet.height=Math.ceil(labels.length/7)*192;
+      const g=sheet.getContext('2d');
+      const art=new Set();
+      for(const [i,name] of labels.entries()){
+        const tile=document.createElement('canvas');
+        tile.width=200;tile.height=164;
+        const c=tile.getContext('2d');
+        c.translate(100,145);c.scale(3,3);
+        if(i<7){
+          const p=streetProp(name,500,310,i);
+          c.drawImage(p.canvas,-p.ax,-p.ay,p.width,p.height);
+        }else shelter(c,0,0,0,name);
+        const pixels=c.getImageData(0,0,200,164).data;
+        if(!pixels.some(n=>n))throw Error('Missing artwork '+name);
+        const key=tile.toDataURL();
+        if(art.has(key))throw Error('Duplicate artwork '+name);
+        art.add(key);
+        const x=i%7*200,y=Math.floor(i/7)*192;
+        g.fillStyle=(i+Math.floor(i/7))%2?'#203347':'#24394e';g.fillRect(x,y,200,192);
+        g.drawImage(tile,x,y);
+        g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
+      }
+      return {unique:art.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+    });
+    const {image,...counts}=result;
+    assert.equal(counts.unique,counts.stops+7);
+    assert.equal(counts.profiles,counts.houses);
+    if(process.argv[2])await fs.writeFile(process.argv[2],Buffer.from(image.split(',')[1],'base64'));
+    console.log(counts);
+  }finally{await browser.close()}
+}
+review().catch(error=>{console.error(error);process.exitCode=1});

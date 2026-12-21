@@ -1806,7 +1806,7 @@ export function cityMap(
     if (draw && !classic) {
       c.clearRect(-ox / scale, -oy / groundY, canvas.width / scale, canvas.height / groundY);
     }
-    if (vehicles) rides.divert(clock, fire.responding);
+    if (vehicles) rides.divert(clock, fire.closeWaterfront);
     const scheduled = vehicles ? rides.fleet(clock) : [];
     const residentsHere = locals.filter(l => l.active);
     const passenger=rides.passengers.get('');

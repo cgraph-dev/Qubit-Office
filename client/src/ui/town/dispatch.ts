@@ -113,6 +113,7 @@ const crossings: [Site, number, number][] = [
   ['depot', 222, 624],
   ['depot', 275, 624],
   ['fire', 1184, 605],
+  ['fire', 1216, 535],
   ['fire', 1100, 605],
 ];
 export function serviceTraffic(t: number, incident: Incident | null = inspection(t)) {
@@ -152,6 +153,13 @@ export const motorShoulder = { x: 1168, y: 574 };
 const motor = trip([...drives.fire, [1165, 605]], 10, 'motor');
 const hydrant = trip([...drives.fire, [1078, 605]], 14, 'hydrant');
 const prison = trip([...drives.fire, ...secureDrive], 23, 'prison');
+// Avoid the waterfront queue when a vehicle is already on the prison
+// approach. Join the same secure gate on the far side of the crossing.
+const prisonRelief = trip([
+  ...drives.fire.slice(0,-2), [1270,602],[1263,596],[1260,585],
+  [1260,552],[1255,541],[1245,535],[1050,535],[1036,541],
+  [1018,560],[998,582],[990,597],[990,686],
+], 29, 'prison');
 const cargo = trip(drives.depot, 5, 'cargo');
 export const servicePeriod = { fire: motor.cycle + hydrant.cycle, depot: cargo.cycle };
 function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
@@ -163,9 +171,10 @@ function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
   return [x + f * (path[i + 1][0] - x), y + f * (path[i + 1][1] - y)];
 }
 type Call = 'motor' | 'hydrant' | 'prison';
-type Incident = { call: Call; start: number };
+type Incident = { call: Call; start: number; relief?: boolean };
 type Position = { x: number; y: number };
 const runs = { motor, hydrant, prison };
+const responseRoute = (incident:Incident) => incident.call === 'prison' && incident.relief ? prisonRelief : runs[incident.call];
 
 // The geometry sampler needs a reproducible sweep of both driveways.
 // The live map always passes its own active incident, or null while idle.
@@ -198,7 +207,7 @@ export function fireControl(random = Math.random) {
         (car.x - x) * (car.returning ? -1 : 1) > 0 && Math.abs(car.x - x) < 20 &&
         walkers.some(p => Math.abs(p.x / 2 - x) < 4 && Math.abs(p.y / 2 - y) < 10)
       )) active = { ...active, start: active.start + dt };
-      if (t - active.start >= runs[active.call].cycle) active = null;
+      if (t - active.start >= responseRoute(active).cycle) active = null;
     }
     // Local simulated reports. Passing traffic and witnesses increase the
     // chance of a report. Sample once per city second, never per repaint.
@@ -212,15 +221,17 @@ export function fireControl(random = Math.random) {
     if (!active && pending.size) {
       const call = pending.values().next().value!;
       pending.delete(call);
-      active = { call, start: t };
+      const blocked = call === 'prison' && vehicles.some(p =>
+        p.x >= 2010 && p.x <= 2440 && Math.abs(p.y - 1210) <= 24);
+      active = blocked ? {call,start:t,relief:true} : {call,start:t};
     }
     return active;
   }
-  return { report, advance, get responding() { return active !== null; } };
+  return { report, advance, get closeWaterfront() { return active !== null && !active.relief; } };
 }
 
 export function dispatchAt(id: Site, t: number, incident: Incident | null = inspection(t)) {
-  const route = id === 'depot' ? cargo : runs[incident?.call ?? 'motor'];
+  const route = id === 'depot' ? cargo : incident ? responseRoute(incident) : motor;
   const { run, length, end, call } = route;
   const phase = id === 'depot' ? t % cargo.cycle : incident ? t - incident.start : 0;
   const out = phase - 1,
