@@ -194,13 +194,41 @@ Verification on the local mock city at 2000 by 850 in Chrome
   and 49–62 ms at street zoom. This remains a performance issue. No hardware
   frame-rate guarantee or owner sign-off.
 
-Open design work
+## Eastern campus and landscape follow-up · 2026-12-21
 
-Keep the airport shuttle and nightlife service traffic separate from the
-pedestrian bridges. A proposed next layout groups the school and sports
-courts around a pedestrian square with the airport stop on its perimeter.
-Use the north collector for through trips and reserve the market waterfront
-for walking and deliveries. Test the service entrances, swept turns and
-pedestrian connections before moving blocks. A citywide street replan,
-individual replacement of every plant and creature, and full animation
-review at every address remain open.
+The school and sports courts share a pedestrian square. The shuttle uses
+the north collector and a terminal loop with a separate parking aisle.
+The school, pitches, park, zoo, garden and terminal stops now use the
+eastern district coordinates. A parking bay fits a city car at road scale.
+The forest, orchard, deer, hares, ducks and koi use revised silhouettes.
+This pass changes only exteriors.
+
+Local checks
+
+- The production client build, typecheck and 455 town tests in 79 files passed
+  with three workers.
+  Two additional tests cover bus connections and walks to the square,
+  courts and parking exits. The sidewalk check covered 2,352 directed pairs.
+  The traffic check passed six bus routes, seven road and rail paths and
+  three classic roundabouts. The infrastructure audit passed its nine-site fixture.
+- scripts/check-city-zoom.cjs passed with 50 hit targets at 1440×900,
+  390×844 and 844×390. This caught a marina obstruction by the player
+  button and oversized terrain draws. The fixes preserve the original
+  browser assertions. Three marker tests and a tile seam test cover them.
+- The contact sheet and 49 individual mock views are in
+  ~/Projects/Qubit-City-Review/campus-dec21. The airport and parking views
+  were refreshed after widening stalls. The contact sheet predates the
+  pin and tiling changes. The overview, forest, campus, mainland and night
+  captures were refreshed after tiling.
+- Run CHROMIUM_PATH=/usr/bin/google-chrome node scripts/check-city-exterior-motion.cjs
+  with the local client on port 4747. The test samples six frames at noon
+  and six at night. All 49 regions changed at both hours. A moving vehicle can satisfy a region, so a passing
+  result does not certify every animation.
+- Chrome callback intervals for 32 samples at 2000 by 850 were variable.
+  Overview and street medians were 155 and 60 ms initially, 87 and 47 ms
+  after caching the forest, and 166 and 65 ms before the marker and tiling changes. This does
+  not establish a sustained speedup. The overview remains slow.
+
+Open work includes the citywide street replan beyond the campus, service
+vehicle swept turns, individual replacement of remaining plant and animal
+art, per-animation inspection and owner acceptance.

@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Mapa — O marcador do jogador muda de posição para liberar a entrada da marina em telas pequenas. O terreno do litoral e das montanhas é carregado em blocos menores.
+- Cidade — A escola e as quadras agora compartilham uma praça. O ônibus do aeroporto atende o campus e os jardins. As vagas do terminal usam as mesmas dimensões dos carros em circulação.
+- Paisagem — Novas copas, cervos, lebres, patos e carpas. A vista distante reaproveita a floresta e os quadros da cachoeira.
+
 - Cidade — Portas residenciais com medidas comuns, novas fachadas e calçadas, travessia alinhada ao aeroporto e acesso desobstruído à passarela leste. O mercado junto ao mar ganhou piso e acabamentos do distrito.
 - Mapa — Placas de destino, conversas e tarefas ganharam estilos distintos. Atualizamos a vegetação, os animais da fazenda e do zoológico, a carroceria dos carros e o avião em voo.
 
