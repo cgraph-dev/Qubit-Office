@@ -563,7 +563,7 @@ export async function prepareHarbor() {
 }
 
 function* buildHarbor() {
-  const { vehicles, northbound, paths } = streetFleet();
+  const { vehicles, paths } = streetFleet();
   const { tile, layers } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);
   const paintCoast = yield* groundTiles(tile);
@@ -746,8 +746,8 @@ function* buildHarbor() {
         const path = car.lane.points;
         const u = Math.floor(car.position);
         const reverse = i === 3 && j % 2 === 1;
-        const { x, y, angle } = reverse ? northbound[path.length - 1 - u] : path[u];
-        const ahead = reverse ? northbound[Math.max(0, path.length - 1 - u - 24)]
+        const { x, y, angle } = reverse ? path[path.length - 1 - u] : path[u];
+        const ahead = reverse ? path[Math.max(0, path.length - 1 - u - 24)]
           : path[i === 3 ? Math.min(path.length - 1, u + 24) : (u + 24) % path.length];
         cars.push({
           x: x * 2, y: y * 2, angle, model: styles[(i + j) % styles.length],

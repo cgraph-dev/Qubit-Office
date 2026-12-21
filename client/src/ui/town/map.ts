@@ -1,3 +1,4 @@
+import { roadAt, type StreetPoint } from './diversions';
 import { lotLighting } from './lotLighting';
 import { prepareLights, illuminate } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
@@ -1734,6 +1735,25 @@ export function cityMap(
     frame = requestAnimationFrame(render);
   }
   const fire = fireControl();
+  // Local to the open map. Publish the entire plan or leave every fleet alone.
+  let closures:StreetPoint[]=[];
+  if(vehicles)map.addEventListener('click',e=>{
+    if(!e.shiftKey||moved||!world.contains(e.target as Node))return;
+    const rect=map.getBoundingClientRect();
+    const p=roadAt({x:(e.clientX-rect.left-ox)/(2*scale),y:(e.clientY-rect.top-oy)/(2*groundY)});
+    if(!p)return;
+    e.stopPropagation();
+    e.preventDefault();
+    let next=closures.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)>24);
+    if(next.length===closures.length)next.push(p);
+    const street=vehicles.planClosures(next);
+    const service=rides.planClosures(next);
+    const engine=fire.planClosures(next);
+    if(!street||!service||!engine)return;
+    street(); service(); engine();
+    closures=next;
+    dirty=true;
+  },true);
   const captionWidths = new Map<string, number>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
   for(const {x,y} of residences){
@@ -1838,6 +1858,16 @@ export function cityMap(
       terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
     }
     if (draw && !classic) {
+      for(const {x,y} of closures){
+        c.save();c.translate(x*2,y*2);
+        c.fillStyle='#25223a';c.fillRect(-18,-5,36,12);
+        c.fillStyle='#ffefd0';c.fillRect(-17,-4,34,8);
+        c.fillStyle='#d84942';
+        for(let i=-16;i<16;i+=8)c.fillRect(i,-4,4,8);
+        c.fillStyle='#ffbe56';
+        for(const i of [-16,12])c.fillRect(i,-10,4,5);
+        c.restore();
+      }
       lightStreets(c, ambient.night, 'fixtures');
       dispatch(c, clock, false, incident);
     }

@@ -1,3 +1,4 @@
+import { reroute, type StreetPoint } from './diversions';
 import { crossings, verticalCrossings } from './geography';
 
 type Point = { x: number; y: number };
@@ -134,12 +135,37 @@ export function traffic<T extends Point>(
       gap: forward.length,
     }));
   });
+  type Road = ReturnType<typeof lane>;
+  const originals = new Set([...routes,...fleets.flat().map(car=>car.lane)]);
+  if(quay)originals.add(quay);
+  if(bypass)originals.add(bypass);
+  const source=new WeakMap<Road,Road>();
+  let changes=new Map<Road,Road>();
+  function planClosures(closed:StreetPoint[]) {
+    const next=new Map<Road,Road>();
+    for(const road of originals){
+      const path=reroute(road.points,closed,[],road.reverse);
+      if(!path)return;
+      if(path!==road.points){
+        const replacement=lane(path,road.reverse);
+        source.set(replacement,road);
+        next.set(road,replacement);
+      }
+    }
+    return ()=>{
+      changes=next;
+      served.clear();
+      for(const i of baseSignals)served.add(i);
+      for(const replacement of next.values())for(const stop of replacement.stops)served.add(stop.zebra);
+    };
+  }
   const served = new Set<number>();
   for (const route of new Set(fleets.flat().map((car) => car.lane))) {
     for (const s of route.stops) served.add(s.zebra);
   }
   for (const s of bypass?.stops ?? []) served.add(s.zebra);
   for (const s of quay?.stops ?? []) served.add(s.zebra);
+  const baseSignals=[...served];
   const requests = new Set<number>(),
     occupied = new Set<number>(),
     clearing = new Set<number>();
@@ -296,7 +322,14 @@ export function traffic<T extends Point>(
         if (i === 2 && quay && decision >= 0 && car.position <= decision) {
           // Keep the fire approach free during dispatch. Once committed, finish
           // the turn even when the call clears or a second call comes in.
-          car.lane = emergency ? routes[i] : quay;
+          const chosen=emergency ? routes[i] : quay;
+          if(!source.has(car.lane))car.lane=chosen;
+        }
+        const original=source.get(car.lane)??car.lane;
+        const desired=changes.get(original)??original;
+        if(desired!==car.lane){
+          const u=Math.floor(car.position), k=original.reverse?original.length-1-u:u;
+          if(car.lane.points[k]===desired.points[k])car.lane=desired;
         }
         const { length, stops } = car.lane;
         const leader = cars[(j + (i === 3 ? 2 : 1)) % cars.length];
@@ -346,7 +379,7 @@ export function traffic<T extends Point>(
     }
     return waiting;
   }
-  return { advance, fleets, phase, served, get elapsed() { return elapsed; } };
+  return { planClosures, advance, fleets, phase, served, get elapsed() { return elapsed; } };
 }
 
 // Reserve the next few directed steps, including bends. Opposing walkers

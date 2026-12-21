@@ -1,37 +1,48 @@
-import { expect, it } from 'vitest';
+import { expect,it } from 'vitest';
+import { streetRoute,reroute,roadAt } from './diversions';
 import { streetFleet } from './harbor';
-import { roads } from './geography';
-import { traceStreet } from './pavement';
+import { scheduledTraffic } from './transit';
+import { dispatchAt,fireControl } from './dispatch';
+import { lines,timetable } from './journeys';
 
-it('routes moving cars around the fire approach without hopping lanes or leaving the road', () => {
-  const { vehicles, paths } = streetFleet();
-  const cars = vehicles.fleets[2];
-  const pose = (car: typeof cars[number]) => car.lane.points[Math.floor(car.position)];
-  const cells = new Set<number>();
-  for (const road of roads) traceStreet(road, (x,y) => {
-    if (x < 980 || x > 1170 || y < 430) return;
-    for (let i=-16;i<=16;i++) for (let j=-16;j<=16;j++)
-      if (i*i+j*j <= 256) cells.add((Math.round(y)+j)*4096+Math.round(x)+i);
-  });
-  const visits = [0,0,0];
-  let maxStep = 0;
-  let gap = Infinity;
-  for (let frame=0;frame<5400;frame++) {
-    const phase = Math.floor(frame/1800);
-    const before = cars.map(pose);
-    vehicles.advance(.05, [], [], undefined, phase === 1);
-    for (const [j,car] of cars.entries()) {
-      const {x,y} = pose(car);
-      maxStep = Math.max(maxStep,Math.hypot(x-before[j].x,y-before[j].y));
-      if (x>1080 && y>500 && frame%1800>600) visits[phase]++;
-      if (x>1020 && y>500) expect(cells.has(Math.round(y)*4096+Math.round(x))).toBe(true);
-      for (let k=0;k<j;k++) gap = Math.min(gap,Math.hypot(x-pose(cars[k]).x,y-pose(cars[k]).y));
-    }
-    if (phase===1 && frame%1800>1200) expect(cars.every(c=>c.lane.points===paths[2])).toBe(true);
+it.each([[534,578],[798,365],[2800,246],[3712,246],[1808,255],[2148,481]])('finds a road-only bypass for %i,%i',(x,y)=>{
+  const path=streetRoute({x,y:y-26},{x,y:y+26},[{x,y}])!;
+  expect(path.length).toBeGreaterThan(52);
+  expect(path.every(p=>Math.hypot(p.x-x,p.y-y)>=18)).toBe(true);
+  expect(path.every((p,i)=>!i||Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y)<1.5)).toBe(true);
+});
+
+it('can close and reopen streets in different districts without changing original lanes',()=>{
+  const {vehicles}=streetFleet(),rides=scheduledTraffic();
+  const closed=[{x:3712,y:246},{x:2148,y:481}];
+  const apply=vehicles.planClosures(closed)!,service=rides.planClosures(closed)!;
+  apply();service();
+  const original=timetable(lines.length-1).lane;
+  const path=reroute(original,closed,timetable(lines.length-1).calls.map(c=>c.at))!;
+  expect(path).not.toBe(original);
+  expect(path.every(p=>Math.hypot(p.x-3712,p.y-246)>10)).toBe(true);
+  for(const stop of timetable(lines.length-1).calls)expect(path[stop.at]).toBe(original[stop.at]);
+  for(let t=0;t<270;t++){
+    rides.divert(t,false);
+    if(t>120)expect(rides.fleet(t).every(p=>Math.hypot(p.x/2-3712,p.y/2-246)>10)).toBe(true);
   }
-  expect(visits[0]).toBeGreaterThan(0);
-  expect(visits[1]).toBe(0);
-  expect(visits[2]).toBeGreaterThan(0);
-  expect(maxStep).toBeLessThan(6);
-  expect(gap).toBeGreaterThan(28);
+  vehicles.planClosures([])!();rides.planClosures([])!();
+  expect(reroute(original,[])).toBe(original);
+  expect(roadAt({x:3200,y:1000})).toBeUndefined();
+});
+
+it('refuses to strand a boarding platform',()=>{
+  const {lane,calls}=timetable(1);
+  expect(scheduledTraffic().planClosures([lane[calls[0].at]])).toBeUndefined();
+});
+
+it('sends an engine to the hydrant around a closed waterfront block',()=>{
+  const control=fireControl(()=>1);
+  control.planClosures([{x:1120,y:605}])!();
+  control.report('hydrant');
+  const run=control.advance(0,[],[]);
+  expect(run?.alternate).toBeDefined();
+  const samples=Array.from({length:3000},(_,i)=>dispatchAt('fire',i/60,run));
+  expect(samples.some(p=>p.x===1078&&p.y===605)).toBe(true);
+  expect(samples.every(p=>Math.hypot(p.x-1120,p.y-605)>10)).toBe(true);
 });

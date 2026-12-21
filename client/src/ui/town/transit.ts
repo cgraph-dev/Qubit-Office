@@ -1,3 +1,4 @@
+import { reroute, type StreetPoint } from './diversions';
 import { settledPaint } from './settledPaint';
 import { lamp } from './lamplight';
 import { roadVehicle, turnSignal, type StreetVehicle } from './vehicles';
@@ -240,6 +241,26 @@ export function roadTransit(
 
 export function scheduledTraffic(){
   const relief = serviceDiversions();
+  type Path = ReturnType<typeof timetable>['lane'];
+  let plans = new Map<number,Path>();
+  const current = new Map<number,Path>();
+  function planClosures(closed:StreetPoint[]){
+    const next = new Map<number,Path>();
+    for(const line of lines.keys()){
+      const {lane,calls}=timetable(line);
+      const path=reroute(lane,closed,calls.map(c=>c.at));
+      if(!path)return;
+      if(path!==lane)next.set(line,path);
+    }
+    return ()=>{plans=next;predictions.clear();};
+  }
+  function position(line:number,t:number,vehicle:number){
+    const pose=relief.pose(line,t,vehicle);
+    const path=current.get(line*1000+vehicle);
+    if(!path)return pose;
+    const p=path[pose.index];
+    return {...pose,x:p.x*2,y:p.y*2,angle:p.angle};
+  }
   const passengers = new Map<string, Journey>();
   // A passenger and their vehicle use exactly the same circuit and clock.
   const models = { bus: 5, taxi: 0, sedan: 4, hatch: 1 };
@@ -248,7 +269,7 @@ export function scheduledTraffic(){
     for (const line of lines.keys()) {
       const { count, lane } = timetable(line);
       for (let vehicle = 0; vehicle < count; vehicle++) {
-        const pose = relief.pose(line, t, vehicle);
+        const pose = position(line, t, vehicle);
         let kind: Journey['service'] = 'bus';
         let seats = 0, countOnboard = 0;
         for (const j of passengers.values()) {
@@ -264,7 +285,7 @@ export function scheduledTraffic(){
           }
         }
         const index = (pose.index + 24) % lane.length;
-        const ahead = line === 2 ? relief.point(index,vehicle) : lane[index];
+        const ahead = current.get(line*1000+vehicle)?.[index] ?? (line === 2 ? relief.point(index,vehicle) : lane[index]);
         const bus = kind === 'bus' ? {
           line, seats, countOnboard, stop: lines[line].stops[pose.nextStop][2],
         } : undefined;
@@ -283,7 +304,7 @@ export function scheduledTraffic(){
       points = [];
       for (const line of lines.keys()) {
         const { count } = timetable(line);
-        for (let vehicle = 0; vehicle < count; vehicle++) points.push(relief.pose(line, slot / 4, vehicle));
+        for (let vehicle = 0; vehicle < count; vehicle++) points.push(position(line, slot / 4, vehicle));
       }
       if (predictions.size >= 12) predictions.delete(predictions.keys().next().value!);
       predictions.set(slot, points);
@@ -292,9 +313,22 @@ export function scheduledTraffic(){
   }
   function divert(now:number,active:boolean){
     if(relief.update(now,active)) predictions.clear();
+    if(!plans.size&&!current.size)return;
+    for(const line of lines.keys()){
+      const {lane,count}=timetable(line);
+      for(let i=0;i<count;i++){
+        const key=line*1000+i, before=current.get(key),after=plans.get(line);
+        if(before===after)continue;
+        const index=relief.pose(line,now,i).index;
+        const normal=line===2?relief.point(index,i):lane[index];
+        if((before??lane)[index]!==normal||(after??lane)[index]!==normal)continue;
+        if(after)current.set(key,after);else current.delete(key);
+        predictions.clear();
+      }
+    }
   }
   function rider(j:Journey,t:number){
-    return j.line===2 && j.service!=='yacht' ? relief.pose(j.line,t,j.vehicle!) : ridingPose(j,t);
+    return j.line<lines.length && j.service!=='yacht' ? position(j.line,t,j.vehicle!) : ridingPose(j,t);
   }
-  return { models, passengers, fleet, forecast, divert, rider };
+  return { planClosures, models, passengers, fleet, forecast, divert, rider };
 }

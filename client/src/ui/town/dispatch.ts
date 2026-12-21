@@ -1,3 +1,4 @@
+import { streetRoute, type StreetPoint } from './diversions';
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
 import { groundPitch } from '../../art/town/projection';
 import { roadVehicle } from './vehicles';
@@ -172,10 +173,10 @@ function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
   return [x + f * (path[i + 1][0] - x), y + f * (path[i + 1][1] - y)];
 }
 type Call = 'motor' | 'hydrant' | 'prison';
-type Incident = { call: Call; start: number; relief?: boolean };
+type Incident = { call: Call; start: number; relief?: boolean; alternate?: ReturnType<typeof trip> };
 type Position = { x: number; y: number };
 const runs = { motor, hydrant, prison };
-const responseRoute = (incident:Incident) => incident.call === 'prison' && incident.relief ? prisonRelief : runs[incident.call];
+const responseRoute = (incident:Incident) => incident.alternate ?? (incident.call === 'prison' && incident.relief ? prisonRelief : runs[incident.call]);
 
 // The geometry sampler needs a reproducible sweep of both driveways.
 // The live map always passes its own active incident, or null while idle.
@@ -191,6 +192,22 @@ function inspection(t: number): Incident {
 export function fireControl(random = Math.random) {
   const pending = new Set<Call>();
   let active: Incident | null = null;
+  let alternatives=new Map<Call, ReturnType<typeof trip>>();
+  function planClosures(closed:StreetPoint[]){
+    const next=new Map<Call, ReturnType<typeof trip>>();
+    for(const call of Object.keys(runs) as Call[]){
+      const dest=call==='prison'?1016:call==='motor'?1165:1078;
+      if(!closed.some(p=>p.x>=dest-18 && p.x<=1280 && Math.abs(p.y-605)<18))continue;
+      const path=streetRoute({x:1256,y:585},{x:dest,y:605},closed);
+      if(!path)return;
+      const via:Point[]=[...drives.fire.slice(0,-2),[1270,602],[1263,596]];
+      for(let i=0;i<path.length;i+=5)via.push([path[i].x,path[i].y]);
+      via.push([dest,605]);
+      if(call==='prison')via.push(...secureDrive.slice(1));
+      next.set(call,trip(via,Math.ceil(trip(via,1,call).length/18),call));
+    }
+    return ()=>{alternatives=next;};
+  }
   let previous = 0;
   let sampled = 0;
   function report(call: Call) {
@@ -224,11 +241,11 @@ export function fireControl(random = Math.random) {
       pending.delete(call);
       const blocked = call === 'prison' && vehicles.some(p =>
         p.x >= 2010 && p.x <= 2440 && Math.abs(p.y - 1210) <= 24);
-      active = blocked ? {call,start:t,relief:true} : {call,start:t};
+      active = alternatives.has(call)?{call,start:t,alternate:alternatives.get(call)}:blocked ? {call,start:t,relief:true} : {call,start:t};
     }
     return active;
   }
-  return { report, advance, get closeWaterfront() { return active !== null && !active.relief; } };
+  return { planClosures, report, advance, get closeWaterfront() { return active !== null && !active.relief; } };
 }
 
 export function dispatchAt(id: Site, t: number, incident: Incident | null = inspection(t)) {
