@@ -56,6 +56,13 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   for (const sign of [-1, 1]) {
     tile(sign * 10 - .5, -d, 1, d + 2, brass);
     tile(sign * 9 - .25, -d, .5, d + 2, ink);
+    // Slotted drain and tactile approach tiles sit flush with each entrance.
+    if(half>19){
+      const start=sign>0 ? 12 : -half+1;
+      tile(start,-1.5,half-13,1.8,ink);
+      for(let i=1;i<half-14;i+=2)tile(start+i,-1.3,.65,1.3,brass);
+      for(let i=0;i<4;i++)tile(sign*(4+i)-.3,-1.5,.65,.7,light);
+    }
     const x = sign * (half - 6);
     if (style === 'studio' || style === 'transit') {
       // Paired recessed guide lights and protective bollards.

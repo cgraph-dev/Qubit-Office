@@ -1005,6 +1005,15 @@ export function building(
       r(91 + i, a, 1, 96 - a, '#19152c55');
     }
     r(4, 96, 92, 1.3, '#16112680');
+    // Brass shoes and recessed end posts flank the public threshold.
+    for(const x of [6,91]){
+      r(x,74,3,22,ink);
+      r(x+.4,75,2.1,19,civic?'#88634c':'#385064');
+      r(x+.6,76,.5,16,'#ffe9b2');
+      for(const y of [74,92,95]) r(x-.65,y,4.3,.85,gold);
+      r(x+.65,78,1.7,3,'#ffcb64');
+      r(x+.9,78,1,2.3,'#fff6cd');
+    }
   }
   c.restore();
 }

@@ -1,4 +1,4 @@
-import { cityScale } from './cityScale';
+import { cityScale, porchScale } from './cityScale';
 import { bed } from '../../art/town/horticulture';
 import { slidingDoors } from './automaticDoor';
 import { residentialRoof } from './materials';
@@ -17,14 +17,14 @@ const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
 }));
 const terraces = [
   // Stagger the roofs and reserve a full path width beside the spring.
-  [1240, 216, 220, 26],
-  [1272, 216, 220, 29],
-  [1304, 212, 220, 30],
-  [1236, 264, 268, 32],
-  [1236, 308, 316, 32],
-  [1268, 312, 316, 23],
-  [1296, 308, 316, 26],
-].map(([x, y, lane, width]) => ({ x, y, lane, width, district: 'homes' as const }));
+  [1240, 216, 220],
+  [1272, 216, 220],
+  [1304, 212, 220],
+  [1236, 264, 268],
+  [1236, 308, 316],
+  [1268, 312, 316],
+  [1296, 308, 316],
+].map(([x, y, lane]) => ({ x, y, lane, width: cityScale.terrace, district: 'homes' as const }));
 // Vertical extent is shared by the roof, pointer target and walk checks.
 export const residences = [...cottages, ...terraces].map((house) => ({
   ...house,
@@ -132,6 +132,10 @@ function elevation(house: House, variant: number) {
     ledge(c, u - 1, 52, 23, 5, shade, cream);
     bed(c, u - 1, 92, 23, variant % 4);
   }
+  c.save();
+  c.translate(50,0);
+  c.scale(porchScale(house.width),1);
+  c.translate(-50,0);
   const lintel = 96 - entrance;
   r(34, lintel - 3, 32, entrance + 4, ink);
   r(35, lintel - 2, 30, entrance + 2, door);
@@ -147,6 +151,7 @@ function elevation(house: House, variant: number) {
   ledge(c, 31, lintel, 38, 7, sun, '#ffdc87');
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
   for (let i = 0; i < 3; i++) r(35 - i * 2, 96 + i * 1.6, 30 + i * 4, 1.6, i === 1 ? ink : cream);
+  c.restore();
   const bounce = c.createLinearGradient(7, 0, 93, 0);
   bounce.addColorStop(0, '#ffefab26');
   bounce.addColorStop(0.42, '#ffdb9700');
@@ -211,10 +216,10 @@ export function residentialLayers(): StreetLayer[] {
           }
           c.globalAlpha = night * 0.8;
           c.fillStyle = '#fff1aa';
-          for (const x of [43, 52]) c.fillRect(x, 100 - houseEntry(house), 5, 5);
+          for (const x of [43, 52]) c.fillRect(50+(x-50)*porchScale(width), 100 - houseEntry(house), 5*porchScale(width), 5);
           c.globalAlpha = 1;
         }
-        slidingDoors(c, 50, 96, 13, houseEntry(house), openings.get('home/' + x + '/' + y) ?? 0);
+        slidingDoors(c, 50, 96, 13*porchScale(width), houseEntry(house), openings.get('home/' + x + '/' + y) ?? 0);
         // Keep the cat and blinds behind the sill and porch railings.
         const [u, v] = windows[i % windows.length];
         if (i % 2 === 0) {

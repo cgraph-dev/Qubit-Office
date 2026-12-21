@@ -29,3 +29,10 @@ it('opens before passage and closes afterwards without overriding a second visit
   }
   expect(doors.has('hotel')).toBe(false);
 });
+
+it('projects identical door openings on both residential modules', async () => {
+  const { porchScale } = await import('./cityScale');
+  for(const w of [cityScale.terrace, cityScale.cottage]){
+    expect(w * cityScale.plan * .26 * porchScale(w)).toBeCloseTo(cityScale.homeOpening);
+  }
+});

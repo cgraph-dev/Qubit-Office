@@ -131,8 +131,16 @@ function plant(c: C, w: number, kind: number) {
     const y=4.2+rand()*4.1;
     const colors=petals[Math.abs(Math.floor(kind+(rand()<.28?1:0)))%4];
     r(i-.35,y,.7,10-y,'#2d6735');
-    oval(i-1,y+2,1.6,.64,.65,'#afcc53');
-    oval(i+1,y+3,1.4,.74,-.7,'#629f34');
+    for(const d of [-1,1]){
+      c.save();
+      c.translate(i,y+3.6+d*.48);
+      c.scale(d,1);
+      c.fillStyle='#194f38';
+      c.fill(new Path2D('M0 0Q0 -2.3 3.2 -2.6Q2.7 .45 0 0'));
+      c.fillStyle=d<0?'#b8da60':'#86bd48';
+      c.fill(new Path2D('M0 0Q0 -2 3 -2.5L1.5 -1.5Z'));
+      c.restore();
+    }
     oval(i,y+.45,2.45,2.1,0,colors[0]);
     for(let k=0;k<5;k++) {
       const a=k*2*Math.PI/5;

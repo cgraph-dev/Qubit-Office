@@ -245,6 +245,8 @@ export function* headlands() {
       const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
       if (a > 886 && a < 974 && b > -9 && b < 77) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
+      // Allow for the canopy above the final jittered foot, including both landings.
+      if (a >= 2240 && [148,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
       const density = canvas.width / s.canvas.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

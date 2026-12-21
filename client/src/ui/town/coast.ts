@@ -193,6 +193,19 @@ export function* coast(
   meadowMaterial(c, shore);
   yield;
   dryCoast(c);
+  // Sandstone courses transition into the market's copper and terracotta paving.
+  // Clip under the pedestrian network so the street retains its kerbs.
+  c.save();
+  const quay=new Path2D('M1578 609H2230Q2228 630 2198 637L2050 645 1760 642 1746 730H1578Z');
+  c.clip(quay);
+  c.fillStyle=groundFinish(c,'hearth');
+  c.fillRect(1578,609,660,122);
+  const glaze=c.createLinearGradient(0,614,0,647);
+  glaze.addColorStop(0,'#5e35467a');
+  glaze.addColorStop(1,'#ffcb7f55');
+  c.fillStyle=glaze;
+  c.fillRect(1578,609,660,122);
+  c.restore();
   yield;
   snowfield(c, false);
   // Preserve the prop generator's sequence from the former snow tile grid.
@@ -414,7 +427,7 @@ export function* coast(
       if (network.walkable(x, y)) {
         const u = x * 4 - 2,
           v = y * 4 - 2;
-        const style = district(u + 2, v + 2);
+        const style = v>=618 && u>1578 && u<2224 ? 'hearth' : district(u + 2, v + 2);
         const [ink, enamel, brass] = finishes[style];
         const first = (x+y)%2===0;
         const block = Math.floor((x+y)/2);

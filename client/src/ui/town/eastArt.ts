@@ -1,3 +1,4 @@
+import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
 import {bed} from '../../art/town/horticulture';
 import {groundFinish} from '../../art/town/surfaces';
@@ -581,6 +582,18 @@ function courtyard(c: C, id: string) {
   box(2, h - 34, w - 4, 33, base ? '#888984' : '#756771');
   for (let i = 3; i < w - 9; i += 10)
     for (let y = h - 30; y < h - 5; y += 6) box(i, y, 9.5, 5.5, (i + y) % 3 ? '#ffffff14' : '#2f223323');
+  if(!base){
+    const material=districtStyle(id);
+    const [rim, enamel, brass]=finishes[material];
+    c.fillStyle=groundFinish(c,material);
+    c.fillRect(2,h-34,w-4,33);
+    box(w/2-14,h-22,28,21,rim);
+    box(w/2-13,h-22,26,21,enamel);
+    for(const d of [-1,1]){
+      box(w/2+d*11,h-22,.8,21,brass);
+      for(let y=h-19;y<h-2;y+=4) box(w/2+d*9,y,1,1,brass);
+    }
+  }
   for (const x of [4, w - 38]) {
     panel(x, h - 9, 34, 8, '#56535a');
     for (let i = 0; i < 8; i++) box(x + 1 + i * 4, h - 8, 1, 6, '#c2b9a2');
