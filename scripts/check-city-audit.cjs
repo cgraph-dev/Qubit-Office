@@ -8,17 +8,16 @@ const infra = load('cityInfrastructure');
 const names = new Set(Object.keys(harbor.lots));
 const centre = (id) => harbor.lots[id].slice(0, 2);
 const path = (from, to) => harbor.directions(...centre(from), ...centre(to));
-const reachable = (from, to) => path(from, to).length > 2;
-
-for (const id of ['station', 'hall', 'hospital', 'fire', 'airport', 'port', 'beach', 'cave', 'island'])
-  assert(names.has(id), `critical destination missing: ${id}`);
-const routeTargets = ['station', 'hall', 'hospital', 'fire', 'airport', 'port', 'beach', 'cave'];
+const routeTargets = new Set(['hall', ...Object.values(infra.criticalAccess).map(site => site.primary)]);
+for (const id of routeTargets) assert(names.has(id), 'critical destination missing: ' + id);
 let routePairs = 0;
-for (const from of ['station', 'hall', 'hospital', 'port'])
+for (const from of routeTargets)
   for (const to of routeTargets) {
     if (from === to) continue;
+    const points = path(from, to);
+    assert(points.length > 2 && points.length % 2 === 0, 'missing route ' + from + ' -> ' + to);
+    assert.deepEqual(points.slice(-2), centre(to), 'wrong threshold ' + from + ' -> ' + to);
     routePairs++;
-    assert(reachable(from, to), `unreachable route ${from} -> ${to}`);
   }
 
 assert(geography.roadHierarchy.primary.length >= 3, 'primary hierarchy is incomplete');
@@ -31,7 +30,7 @@ assert(infra.floodZones.every((zone) => zone.shelters.length >= 2), 'flood shelt
 assert(infra.ferryRoute.periodSeconds > 0, 'ferry schedule is missing');
 
 console.log('city audit passed:', {
-  destinations: 9,
+  destinations: routeTargets.size,
   routePairs,
   primaryRoads: geography.roadHierarchy.primary.length,
   collectors: geography.roadHierarchy.collector.length,

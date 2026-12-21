@@ -19,6 +19,10 @@ export const districtPlan = {
 } as const;
 
 export const criticalAccess = {
+  police: { primary: 'police', alternates: ['hall', 'hospital', 'station'] },
+  station: { primary: 'station', alternates: ['hall', 'airport', 'port'] },
+  beach: { primary: 'beach', alternates: ['pool', 'airport', 'marina'] },
+  estate: { primary: 'island', alternates: ['vice', 'marina', 'airport'] },
   hospital: { primary: 'hospital', alternates: ['hall', 'police', 'station'] },
   fire: { primary: 'fire', alternates: ['depot', 'port', 'beach'] },
   airport: { primary: 'airport', alternates: ['station', 'cave', 'borough'] },
@@ -66,17 +70,19 @@ export function validateInfrastructure(
 ): InfrastructureCheck[] {
   const checks: InfrastructureCheck[] = [];
   const add = (id: string, ok: boolean, detail: string) => checks.push({ id, ok, detail });
+  const connected = (from: string, to: string) =>
+    known.has(from) && known.has(to) && route(from, to).length > 2;
   for (const [id, plan] of Object.entries(criticalAccess)) {
-    add(id + ':primary', known.has(plan.primary) && route('tower', plan.primary).length > 2,
-      known.has(plan.primary) ? 'primary route reachable' : 'primary facility missing');
+    add(id + ':primary', connected('tower', plan.primary),
+      'HQ access to ' + plan.primary);
     for (const alt of plan.alternates)
-      add(id + ':alternate:' + alt, known.has(alt) && route(plan.primary, alt).length > 2,
-        known.has(alt) ? 'alternate access reachable' : 'alternate facility missing');
+      add(id + ':alternate:' + alt, connected(plan.primary, alt) && connected(alt, plan.primary),
+        'two-way access between ' + plan.primary + ' and ' + alt);
   }
   for (const site of utilitySites)
-    add('utility:' + site.id, site.serves.length >= 2, 'service coverage declared for ' + site.serves.join(', '));
+    add('utility:' + site.id, site.serves.length >= 2 && site.serves.every(id => Object.hasOwn(districtPlan, id)), 'service coverage declared for ' + site.serves.join(', '));
   for (const zone of floodZones)
-    add('flood:' + zone.id, zone.shelters.length >= 2, 'evacuation shelters declared');
+    add('flood:' + zone.id, zone.shelters.length >= 2 && zone.shelters.every(id => known.has(id)), 'evacuation shelters declared');
   for (const system of citySystems)
     add('system:' + system.id, system.label.length > 0, system.label + ' map anchor configured');
   add('ferry:terminal', ferryRoute.periodSeconds > 0, 'scheduled ferry terminal configured');
