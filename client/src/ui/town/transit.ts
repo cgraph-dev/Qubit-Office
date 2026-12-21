@@ -1,3 +1,4 @@
+import { glazing } from './facadeGlass';
 import { reroute, type StreetPoint } from './diversions';
 import { settledPaint } from './settledPaint';
 import { lamp } from './lamplight';
@@ -104,16 +105,35 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
   }
   for (const u of [-17, 3]) r(u, -6, 2, 6, ink);
   r(-19, -11, 26, 8, ink);
-  for (const v of [-10, -8, -6]) r(-18, v, 24, 1.6, v === -6 ? '#ffc76b' : '#b56e43');
+  for (const start of [-18,-10,-2]) {
+    r(start,-10,7.5,5,fascia);
+    r(start,-10,7.5,1,light);
+    r(start+1,-9,5.5,2,trim);
+    r(start+3,-8,1.5,1,accent);
+    r(start,-6,7.5,1,accent);
+  }
+  for(const u of [-20,6]){
+    r(u,-9,2,6,trim);
+    r(u,-9,2,1,accent);
+  }
   r(12, -38, 13, 13, ink);
-  r(13, -37, 11, 11, '#2973bd');
+  r(13, -37, 11, 11, fascia);
   r(15, -35, 7, 6, '#fff3cb');
   r(16, -34, 5, 2, ink);
   for (const u of [16, 20]) r(u, -29, 1, 2, ink);
   r(14, -23, 9, 8, ink);
-  r(15, -22, 7, 6, '#f4ddb3');
-  for (const v of [-21, -19, -17]) r(16, v, 4, 0.8, '#476881');
+  r(15, -22, 7, 6, light);
+  for (const v of [-21, -19, -17]) r(16, v, 4, 0.8, trim);
   shelterLights(c, x, y, night);
+}
+
+export function shelterEffects(c:C,x:number,y:number,t:number,night=0) {
+  const phase=t+x*.017+y*.023;
+  glazing(c,x-18,y-29,11,3,phase,night);
+  glazing(c,x-18,y-14,11,2,phase,night);
+  c.fillStyle=Math.sin(phase*2)>.4?'#87ffd4':'#34ac9f';
+  c.fillRect(x+20,y-22,1.5,1.5);
+  shelterLights(c,x,y,night);
 }
 
 function shelterLights(c: C, x: number, y: number, night = 0) {
@@ -255,7 +275,7 @@ export function roadTransit(
       const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site,x,y));
       layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
         body(c);
-        shelterLights(c, x * 2, y * 2, night);
+        shelterEffects(c, x * 2, y * 2, _t, night);
       } });
       const stop = document.createElement('button');
       stop.type = 'button';

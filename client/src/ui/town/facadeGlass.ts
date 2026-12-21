@@ -1,0 +1,53 @@
+import { finishes, type Finish } from '../../world/layout/roomStyle';
+import { motif } from '../../world/render/districtArt';
+
+type C = CanvasRenderingContext2D;
+
+// A recessed enamel tile with the same seven-pixel inlay as the rooms.
+export function enamel(c:C, style:Finish, x:number, y:number) {
+  const [ink, face, gold, light] = finishes[style];
+  c.fillStyle=ink;
+  c.fillRect(x-6,y-6,12,12);
+  c.fillStyle=gold;
+  c.fillRect(x-5,y-5,10,10);
+  c.fillStyle=face;
+  c.fillRect(x-4,y-4,8,8);
+  motif(c,style,x-3.5,y-3.5,light);
+}
+
+// Draw only the inside of a pane. Leave its mullions and sill in front.
+export function glazing(c:C,x:number,y:number,w:number,h:number,phase:number,night:number) {
+  const sweep = (phase % 8) * 0.6 - 1;
+  if (night <= 0 && (sweep < -0.5 || sweep > 1.4)) return;
+  c.save();
+  if (night > 0) {
+    c.globalAlpha *= night * (.66 + .09 * Math.sin(phase*1.3));
+    c.fillStyle='#ffb456';
+    c.fillRect(x,y,w,h);
+    c.fillStyle='#fff3be';
+    c.fillRect(x,y,w,h*.36);
+  } else {
+    c.beginPath();
+    c.rect(x,y,w,h);
+    c.clip();
+    const u=x+w*sweep;
+    c.fillStyle='#e7ffff52';
+    c.beginPath();
+    c.moveTo(u,y);
+    c.lineTo(u+w*.32,y);
+    c.lineTo(u-w*.08,y+h);
+    c.lineTo(u-w*.4,y+h);
+    c.fill();
+  }
+  c.restore();
+}
+
+export function sconce(c:C,x:number,y:number,night:number) {
+  c.fillStyle='#332636';
+  c.fillRect(x-2.5,y-4,5,8);
+  c.fillStyle='#e7ad5f';
+  c.fillRect(x-3,y-3,6,1);
+  c.fillRect(x-2,y+2,4,1);
+  c.fillStyle=night>0?'#fff7c0':'#ffce87';
+  c.fillRect(x-1.5,y-2,3,4);
+}

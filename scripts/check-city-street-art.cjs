@@ -7,8 +7,9 @@ async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
       export {streetProp} from './streetProps';
-      export {shelter,shelters} from './transit';
-      export {parasol,pavilion} from './resort';
+      export {shelter,shelters,shelterEffects} from './transit';
+      export {dockLights} from './waterfront';
+      export {parasol,pavilion,resortLights} from './resort';
       export {lines} from './journeys';
       export {roofProfiles} from './materials';
       export {residences} from './residential';
@@ -20,6 +21,26 @@ async function review(){
     await page.addScriptTag({content:bundle.outputFiles[0].text});
     const result=await page.evaluate(()=>{
       const {shelters,parasol,pavilion,streetProp,shelter,roofProfiles,residences}=cityArt;
+      const fx=document.createElement('canvas');
+      fx.width=160;fx.height=160;
+      const ctx=fx.getContext('2d');
+      const layers=[...cityArt.resortLights(),...cityArt.dockLights(),
+        ...shelters.map(([x,y])=>({x:x*2,y:y*2,paint(c,t,_,night){
+          cityArt.shelterEffects(c,x*2,y*2,t,night);
+        }}))];
+      for(const layer of layers){
+        const frame=(time,night)=>{
+          ctx.reset();
+          ctx.translate(80-layer.x,110-layer.y);
+          layer.paint(ctx,time,new Map(),night);
+          return fx.toDataURL();
+        };
+        const key=layer.x+','+layer.y;
+        const lit=frame(0,1);
+        if(lit===frame(0,0))throw Error('Missing night lighting at '+key);
+        if(![.5,1,1.5,2].some(t=>frame(t,1)!==lit))throw Error('Static animation at '+key);
+        if(lit!==frame(0,1))throw Error('Drift with paused clock at '+key);
+      }
       const sites=shelters.map(([x,y,name])=>name+' '+x);
       const shades=Array.from({length:28},(_,i)=>'resort '+i);
       const props=['tree','pine',...['parasol','flowers','rock','lamp','bush'].flatMap(name=>[0,1,2,3].map(i=>name+' '+i))];
@@ -58,9 +79,10 @@ async function review(){
         g.drawImage(tile,x,y);
         g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
       }
-      return {unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+      return {effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
     const {image,...counts}=result;
+    assert.equal(counts.effects,counts.stops+6+28+6);
     assert.equal(counts.canopies,counts.stops);
     assert.equal(counts.shadeShapes,28);
     assert.equal(counts.unique,counts.stops+22+28+6);

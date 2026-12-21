@@ -1,3 +1,4 @@
+import { lamp } from './lamplight';
 import { publicSquares } from './publicSquares';
 import { groundFinish } from '../../art/town/surfaces';
 import { lake } from './districtGround';
@@ -43,7 +44,7 @@ import {
   tunnel,
   roadHierarchy,
 } from './geography';
-import { dock, pier } from './waterfront';
+import { dock, dockLights, pier } from './waterfront';
 import { accessLanes, serviceRoads } from './dispatch';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
@@ -164,6 +165,12 @@ export function* coast(
       return;
     }
     if (kind !== 'lamp' && near(roads, x, y, 26)) return;
+    if(kind==='lamp'){
+      layers.push({x:x*2,y:y*2,paint(ctx,t,_doors,night=0){
+        if(!night)return;
+        lamp(ctx,x*2,(y-25*k)*2,32*k,night*(.78+.04*Math.sin(t*2+x)));
+      }});
+    }
     c.drawImage(s.canvas, x - s.ax * k, y - s.ay * k, s.width * k, s.height * k);
   }
   function line(path: Path2D, width: number, color: string, dash: number[] = []) {
@@ -852,6 +859,7 @@ export function* coast(
       // Live activity areas are composed after the static terrain.
     } else if (id === 'port') {
       dock(c);
+      layers.push(...dockLights());
     } else if (id === 'dungeon') {
       layers.push(ruinCourt(c, x, y), frontage(id, x, y - 66, w, 68));
     } else if (id === 'square') {

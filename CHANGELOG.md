@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Abrigos, pavilhões, guarda-sóis, armazéns e mobiliário de rua acompanham os acabamentos dos interiores, com reflexos, luzes e franjas ao vento.
 - Arte — Fachadas próprias nos pavilhões e armazéns, novos modelos de guarda-sol e detalhes distintos para abrigos do mesmo destino.
 - Interdições — Próximo de um ponto de embarque, a barreira procura um trecho livre. Um escudo identifica os acessos que precisam permanecer abertos.
 - Porto — Uma segunda faixa liga o depósito à doca. Shift + clique seleciona a faixa em obras para a próxima saída do caminhão.

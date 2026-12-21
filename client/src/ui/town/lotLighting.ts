@@ -1,6 +1,7 @@
+import { shops, shades, tasselOffset } from './resortLayout';
 import { lamp } from '../../art/town/lamp';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
-import { shoreActivity } from './expansion';
+import { expanded, shoreActivity } from './expansion';
 
 type C = CanvasRenderingContext2D;
 type Hue = Parameters<typeof lamp>[5];
@@ -13,6 +14,27 @@ export const openPlots = ['farm','pool','beach','garden','park','marina','footba
 export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:number) {
   if(night<=.02)return;
   const m=c.getTransform();
+  // The promenade extends well beyond the small playable volleyball stage.
+  if(lots.beach){
+    const [cx,base,width,height]=expanded.beach;
+    const left=(cx-width/2)*2,top=(base-height)*2;
+    if((left+width*2)*m.a+m.e>=0 && left*m.a+m.e<c.canvas.width &&
+       (top+height*2)*m.d+m.f>=0 && top*m.d+m.f<c.canvas.height){
+      c.save();
+      c.translate(left,top);
+      c.scale(2,2);
+      for(const [i,x] of shops.entries()){
+        const strength=night*(.78+.07*Math.sin((time+i)*2));
+        for(const side of [-1,1])lamp(c,x+side*16,58,14,strength);
+        lamp(c,x,77,21,night*.55);
+      }
+      for(const {x,y,index} of shades)for(const d of [-8,8]){
+        const tip=tasselOffset(time,index,d);
+        lamp(c,x+tip,y-8,7,night*.66);
+      }
+      c.restore();
+    }
+  }
   for(const id of openPlots){
     if(!lots[id])continue;
     const [x,y,w,h]=id==='beach'?shoreActivity(lots[id]):lots[id];
@@ -33,15 +55,15 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
     }
     c.globalAlpha=night;
     if(id==='port'){
-      // Project warehouse dormers and six-pane stall windows from dock().
+      // Lower panes are already lit by dockLights. Only the brick hall retains exposed dormers.
       c.translate(w/2-148*2,h-760*2);
       c.scale(2,2);
       c.globalCompositeOperation='screen';
       for(const mid of [72,148,240])for(const side of [-1,1]){
         const u=mid+23*side;
         c.fillStyle=gold;
-        for(let i=0;i<3;i++)for(let j=0;j<2;j++)c.fillRect(u-6+i*4,705+j*6,3,5);
-        for(let i=0;i<3;i++)c.fillRect(mid+side*22-5+i*3.5,676,3,6);
+        if(mid===148)for(let i=0;i<3;i++)c.fillRect(mid+side*22-5+i*3.5,676,3,6);
+        lamp(c,mid+14*side,708,10,.78);
         lamp(c,u,710,15,.55+.13*Math.cos(time+mid));
       }
     } else if(id==='square'){

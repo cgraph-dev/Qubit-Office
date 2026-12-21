@@ -2,7 +2,7 @@ import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
-import { resort } from './resort';
+import { resort, resortLights } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
@@ -32,7 +32,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(fountainLayer(3027,448));
+  layers.push(fountainLayer(3027,448), ...resortLights());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;

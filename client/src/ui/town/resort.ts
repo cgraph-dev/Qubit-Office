@@ -1,3 +1,8 @@
+import { shops, shades, tasselOffset } from './resortLayout';
+import { enamel, glazing, sconce } from './facadeGlass';
+import type { StreetLayer } from './frontage';
+import { finishes } from '../../world/layout/roomStyle';
+import { motif } from '../../world/render/districtArt';
 import { mulberry32 } from '../../../../shared/hash';
 import { bed, seat, tools } from '../../art/town/horticulture';
 import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
@@ -9,6 +14,8 @@ type C = CanvasRenderingContext2D;
 const ink = '#473346',
   linen = '#fff3cd';
 const colors = ['#15858d', '#cc5449', '#4673a3', '#e49838'];
+
+const styles=['coast','hearth','crystal','grove','theatre','studio'] as const;
 
 export function parasol(c: C, x: number, y: number, index:number) {
   const dining=index>=24;
@@ -29,6 +36,17 @@ export function parasol(c: C, x: number, y: number, index:number) {
       box(x + dx - 4, y - 8, 8, 21, linen);
       for (let i = 0; i < 4; i++) box(x + dx - 4, y - 2 + i * 4, 8, 2, color);
     }
+  if(dining){
+    for(const d of [-4,4]){
+      oval(x+d,y-2,2.4,1.6,'#a97a42');
+      oval(x+d,y-2.5,2,1.3,'#fff6d5');
+      oval(x+d,y-3,1,.75,'#ad5041');
+    }
+  } else for(const dx of [-8,8]){
+    box(x+dx-4,y-6,8,7,color);
+    motif(c,'coast',x+dx-3.5,y-6,linen);
+    box(x+dx-4,y+12,8,1,'#da9a55');
+  }
   box(x - 1, y - 16, 2, 16, ink);
   oval(x, y - 13, 14, 7, '#352f4666');
   c.save();
@@ -73,10 +91,12 @@ export function parasol(c: C, x: number, y: number, index:number) {
   }
   c.restore();
   oval(x, y - 19, 2, 1.5, ink);
+  oval(x,y-20,1.5,1.3,'#ffcb71');
+  oval(x-.5,y-20.5,.7,.5,linen);
 }
 
 export function pavilion(c: C, x: number, style:number) {
-  const color=colors[style%4];
+  const [frame,color,brass,glint]=finishes[styles[style]];
   const { box } = tools(c);
   box(x - 56, 60, 118, 27, '#56383359');
   box(x - 52, 37, 104, 42, ink);
@@ -143,6 +163,23 @@ export function pavilion(c: C, x: number, style:number) {
   }
   ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
+  // Brass kick plates and recessed transoms keep the shopfront legible at map zoom.
+  box(x-15,53,30,25,frame);
+  for(const d of [-14,1]){
+    box(x+d,54,13,23,color);
+    box(x+d+1,55,11,14,frame);
+    box(x+d+2,56,9,12,'#458298');
+    box(x+d+2,56,9,3,'#a1dae2');
+    box(x+d+1,70,11,5,frame);
+    box(x+d+2,71,9,3,brass);
+    box(x+d+(d<0?10:2),64,1,6,glint);
+  }
+  for(const d of [-52,48,-18,14]){
+    box(x+d,46,4,32,frame);
+    box(x+d+1,47,2,30,color);
+    for(const v of [47,72,75])box(x+d,v,4,1,brass);
+  }
+  enamel(c,styles[style],x,42);
   for (const u of [-48, 24]) bed(c, x + u, 82, 24, 1);
   if (style === 5 || style === 2) for (const u of [-39, 24]) {
     box(x + u, 25, 16, 11, ink);
@@ -197,7 +234,7 @@ export function resort(c: C) {
     c.stroke();
   }
   floor(0, 0, w, 109, 'grass');
-  for (const [i, u] of [86, 264, 442, 678, 856, 1034].entries()) {
+  for (const [i, u] of shops.entries()) {
     floor(u - 68, 24, 136, 68, 'coast');
     floor(u - 11, 86, 22, 26, 'civic');
     pavilion(c, u, i);
@@ -223,13 +260,8 @@ export function resort(c: C) {
       coconut(c, left + 75, 163, 38, i % 2 ? 1 : -1, 0);
     }
     if (u > 500) floor(u + 220, 170, 174, 88, 'coast');
-    for (let j = 0; j < 2; j++)
-      for (let i = 0; i < 8; i++) {
-        const px = u + 21 + 46 * i + (i >= 4 ? 40 : 0);
-        if (u === 18 && i < 2) continue;
-        parasol(c, px, 196 + j * 45 + 8*Math.sin(i*.94), u===18?j*6+i-2:12+i*2+j);
-      }
   }
+  for(const site of shades) parasol(c,site.x,site.y,site.index);
   floor(24, 175, 84, 86, 'coast');
   for (let i = 0; i < 5; i++) {
     const u = 36 + i * 15;
@@ -246,4 +278,41 @@ export function resort(c: C) {
   floor(678, 133, 14, 244, 'coast');
   for (let i = 0; i < 8; i++) box(676, 292 + i * 11, 3, 3, ink);
   c.restore();
+}
+
+export function resortLights():StreetLayer[] {
+  const [cx,base,w,h]=expanded.beach;
+  const layers:StreetLayer[]=[];
+  function at(u:number,v:number,paint:(c:C,t:number,n:number)=>void){
+    const x=(cx-w/2+u)*2,y=(base-h+v)*2;
+    layers.push({x,y,paint(c,t,_doors,night=0){
+      c.save();
+      c.translate(x,y);
+      c.scale(2,2);
+      paint(c,t,night);
+      c.restore();
+    }});
+  }
+  shops.forEach((u,i)=>at(u,78,(c,t,n)=>{
+    for(const side of [-1,1]){
+      glazing(c,side<0?-12:3,-22,9,12,t+i*1.72,n);
+      sconce(c,side*16,-20,n);
+    }
+
+  }));
+  for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{
+    for(const d of [-8,8]){
+      const tip=tasselOffset(t,index,d);
+      c.strokeStyle='#8c543b';
+      c.lineWidth=.85;
+      c.beginPath();
+      c.moveTo(d,-13);
+      c.lineTo(tip,-8);
+      c.stroke();
+      c.fillStyle=n>.2?'#fff5b0':'#ffb549';
+      c.fillRect(tip-1,-9,2,2);
+
+    }
+  });
+  return layers;
 }

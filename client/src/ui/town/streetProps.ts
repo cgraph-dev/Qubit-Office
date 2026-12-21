@@ -1,3 +1,5 @@
+import { motif } from '../../world/render/districtArt';
+import { finishes } from '../../world/layout/roomStyle';
 import { regionalTree } from './biomes';
 import { silhouette } from '../../art/town/silhouette';
 import { bed } from '../../art/town/horticulture';
@@ -51,6 +53,9 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
       silhouette(c,'M-3 -28H-.5V-21H-1.6Z',light);
       silhouette(c,'M-5 -29L0 -33L5 -29Z','#536c82',ink);
       r(-.7,-34,1.4,2,gold);}
+      r(-1.7,-16,3.4,1,gold);
+      r(-1.7,-15,3.4,.6,light);
+      r(-1,-6,2,2,gold);
       r(-2,-19,4,1,gold);r(-3,-3,6,.7,gold);
     }else if(kind==='parasol'){
       const shade=['#ba4140','#14666c','#414792','#bd601f'][variation];
@@ -70,6 +75,12 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
         r(a+1,-14,3,1,j%2?'#deac76':shade);
       }
       r(-1,-29,2,3,gold);
+      r(-2,-14,4,1,gold);
+      r(-2,-2,4,2,ink);
+      c.save();
+      c.scale(.72,.72);
+      motif(c,'coast',-3.5,-31,light);
+      c.restore();
     }else if(kind==='rock'){
       if(variation===2){
         silhouette(c,'M-7 0L-6 -5L-2 -10L1 -10L3 -5L6 -6L7 0Z','#626c7d',ink);
@@ -86,8 +97,19 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
       silhouette(c,'M-6 -2L-4 -6L-2 -3L2 -4L0 -1Z','#a39ca0');
       r(2,-3,4,1,'#697849');r(4,-4,2,1,'#adbd70');
       }
+      silhouette(c,'M-6 -1L-4 -4L-1 -3L1 -1L-1 0Z','#48734d');
+      r(-4,-3,1.5,1,'#bbd87c');
+      r(-1,-2,1,1,'#87b56a');
     }else if(kind==='flowers'){
       bed(c,-15,0,30,variation);
+      const [edge,panel,trim,inlay]=finishes.grove;
+      r(-4,-6,8,6,edge);
+      r(-3.5,-5.5,7,5,trim);
+      r(-3,-5,6,4,panel);
+      c.save();
+      c.scale(.6,.6);
+      motif(c,'grove',-3.5,-8.5,inlay);
+      c.restore();
     }else{
       const tones=['#95c957','#79b68c','#91ba48','#56b394'];
       silhouette(c,'M-10 -2Q-11 -7 -7 -8Q-6 -13 -2 -11Q2 -15 5 -10Q10 -10 9 -5L10 -2L6 0H-6Z','#205847','#163443',1);
@@ -95,6 +117,7 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
         c.save();c.translate(u,v);
         silhouette(c,'M-4 1Q-6 -3 -2 -2Q-1 -5 1 -2Q6 -3 4 1L0 3Z','#418858');
         silhouette(c,'M-4 0Q-2 -4 0 -1L1 -3L3 -1L0 1Z',tones[variation]);
+        silhouette(c,'M-4 0L-3 -1L-1 0L-3 1ZM1 1L4 -1L3 1L1 2Z','#a7d66c');
         if(variation!==2){
           r(-1,-1,3,1,variation===1?'#f998ab':light);
           r(0,-2,1,3,variation===1?'#ffd3cd':gold);

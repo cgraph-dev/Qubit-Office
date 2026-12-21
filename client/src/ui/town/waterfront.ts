@@ -1,3 +1,6 @@
+import { glazing, sconce } from './facadeGlass';
+import type { StreetLayer } from './frontage';
+import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
 import { gable, ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
@@ -33,6 +36,25 @@ export function tide(c: C, w: number, h: number, t: number) {
     }
   }
 }
+const sheds=[72,148,240];
+
+export function dockLights():StreetLayer[] {
+  return sheds.flatMap(x=>[-1,1].map(side=>({
+    x:(x+side*23)*2,y:719*2,
+    paint(c:C,t:number,_doors:Map<string,number>,night=0){
+      c.save();
+      c.scale(2,2);
+      const u=x+side*23;
+      const phase=t+u*.14;
+      for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+        glazing(c,u-6+j*4,705+k*6,3,5,phase+j*.32,night);
+      }
+      sconce(c,x+side*14,708,night);
+      c.restore();
+    }
+  })));
+}
+
 export function dock(c: C) {
   const r = pen(c);
   // The receiving yard opens onto a continuous timber apron. Keep the centre
@@ -40,7 +62,7 @@ export function dock(c: C) {
   r(4, 659, 308, 113, '#544959');
   for (let y = 660; y < 769; y += 7)
     for (let x = 5; x < 306; x += 14) r(x, y, 13.7, 6.6, (x + y) % 3 ? '#a69988' : '#b2a593');
-  for (const x of [72, 148, 240]) {
+  for (const x of sheds) {
     r(x - 37, 691, 76, 45, '#46304255');
     r(x - 36, 683, 72, 48, ink);
     r(x - 35, 685, 70, 44, x===72?'#30747b':x===240?'#aa8054':'#985449');
@@ -53,7 +75,16 @@ export function dock(c: C) {
       r(u - 7, 704, 14, 13, ink);
       for (let j = 0; j < 3; j++)
         for (let k = 0; k < 2; k++) r(u - 6 + j * 4, 705 + k * 6, 3, 5, k ? '#6da4b1' : '#bad7d4');
-      r(u - 8, 717, 16, 2, '#d7ab7b');
+      const [edge,panel,gold,light]=finishes[x===72?'coast':x===148?'hearth':'transit'];
+      r(u-8,717,16,6,edge);
+      r(u-7,718,14,4,panel);
+      r(u-8,717,16,1,gold);
+      for(const a of [-6,-1,4]){
+        r(u+a,719,2,2,gold);
+        r(u+a,719,1,1,light);
+      }
+      r(u-7,703,14,1,gold);
+      r(u-7,723,14,1,'#291c314d');
     }
     r(x - 13, 703, 26, 27, ink);
     // Recessed loading bay. The shutter moves on the same clock as its porter.
@@ -218,7 +249,7 @@ function quayLife(c: C, t: number) {
   const pickup = Math.max(0, 1 - Math.abs(call - 2) / 4);
   cart(224 + pickup * 39, 659, call >= 2 && pickup > 0);
   // A wind front travels east across the three warehouse pennants.
-  for (const x of [72, 148, 240]) {
+  for (const x of sheds) {
     const mast = x - 28;
     r(mast, 652, 1.5, 17, ink);
     r(mast - 0.5, 651, 2.5, 2, sun);
