@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Zoológico — Pinguins com marcações faciais, elefante jovem sem presas e perfis próprios para zebras e leões no mapa.
 - Paisagismo — Quinze telhados residenciais com perfis próprios, copas recortadas de bordo e ramos floridos de cerejeira.
 - Serviços — O caminhão dos bombeiros atende a entrada lateral da prisão. As cancelas da prisão e do cais acompanham a passagem dos veículos autorizados.
 - Trânsito — Durante chamados dos bombeiros, os carros desviam pela diagonal antes da avenida da prisão. Quem já entrou termina a curva e dá preferência na junção.

@@ -150,13 +150,20 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
       oval(x, y - 10, 6, 8, '#b8c5dc');
       oval(x-1, y - 11, 5, 7, ivory);
       oval(x-4, y-15, 2, 3, '#ffba53');
-      oval(x, y - 20, 7, 6, ink);
-      for (const d of [-1, 1]) r(x + d * 3 - 1, y - 22, 2, rest > .5 ? 1 : 2, 'white');
+      if (exterior) {
+        c.save();
+        c.translate(x,y);
+        silhouette(c,'M-7 -18Q-9 -26 -2 -27L0 -29L1 -27Q8 -27 7 -18L3 -15H-3Z',ink);
+        silhouette(c,'M-6 -19Q-6 -26 0 -21Q6 -26 6 -19L4 -16H-4Z',ivory);
+        c.restore();
+      } else oval(x, y - 20, 7, 6, ink);
+      for (const d of [-1, 1]) r(x + d * 3 - 1, y - 22, 2, rest > .5 ? 1 : 2, exterior ? ink : 'white');
       r(x - 2, y - 19, 5, 3, gold);
       r(x-1,y-19,3,1,ivory);
       if(exterior){
-        r(x-4,y-15,8,1,'#ffa857');
-        r(x+2,y-14,2,4,'#d96348');
+        const scarf = ['#d96348','#127d82','#8545a6','#c63b5d'][j];
+        r(x-4,y-15,8,1,scarf);
+        r(x+2,y-14,2,4,scarf);
         r(x-1,y-13,2,2,'#fff4be');
       }
       oval(x-3,y-24,2,1,'#646683');
@@ -188,8 +195,13 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
         r(d * 14 - 4, -20, 10, 19, ink);
         r(d * 14 - 3, -20, 8, 18, '#8894b0');
       }
-      oval(0, -24, 24, 18, ink);
-      oval(0, -25, 23, 16, '#7f8da9');
+      if(exterior) {
+        silhouette(c,'M-20 -9L-23 -22Q-27 -43 -3 -42Q23 -44 22 -21L20 -10Q0 -6 -20 -9Z','#7f8da9',ink,2);
+        silhouette(c,'M-20 -24L-16 -14L-4 -9L-19 -9Z','#59647e');
+      } else {
+        oval(0, -24, 24, 18, ink);
+        oval(0, -25, 23, 16, '#7f8da9');
+      }
       for (const d of [-1, 1]) {
         if(exterior){
           c.save();
@@ -214,7 +226,7 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
         if (rest < .5) oval(d*7-.5,-27,.8,.8,ivory);
         c.save();
         c.scale(d,1);
-        silhouette(c,'M5 -19Q4 -10 13 -12Q9 -13 9 -20Z',ivory,'#685043',.65);
+        if(!exterior || k===1) silhouette(c,'M5 -19Q4 -10 13 -12Q9 -13 9 -20Z',ivory,'#685043',.65);
         c.restore();
       }
       if(exterior)for(const d of [-1,1]){
@@ -294,9 +306,21 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
         oval(dx, -8, 3, 4, coat);
         oval(dx,-9,2,2,'#b96955');
       }
-      oval(0, 0, 10, 10, ink);
-      oval(0, 0, 9, 9, coat);
-      oval(4, 4, 7, 4, lion ? '#ffe9b7' : '#62515a');
+      if (exterior && lion) {
+        silhouette(c,'M-9 -3Q-7 -11 1 -9L8 -7L10 0L7 6L3 10H-3L-9 4Z',coat,ink,1.3);
+        silhouette(c,'M-6 -3L-4 -6L0 -4L-1 -2ZM3 -4L7 -6L8 -3L4 -2Z','#a14a27');
+        silhouette(c,'M-3 5Q-4 0 3 2Q10 0 10 5Q9 9 4 8Q0 10 -3 5Z','#ffe9b7');
+        if(k<1) for(const u of [-5,0,5])r(u-1,-7,2,1.4,'#bb6727');
+      } else if(exterior) {
+        silhouette(c,'M-8 -7L-10 -15L-5 -12L-3 -8L4 -9L7 -15L8 -11L6 -6L10 3L6 10L0 8L-8 1Z',ivory,ink,1.4);
+        silhouette(c,'M-2 -8L3 -7L1 -1ZM4 -7L6 -6L3 -3Z',ink);
+        silhouette(c,'M-1 5Q2 1 9 1Q14 5 9 10L3 10Z','#635462',ink,1.1);
+        r(4,7,5,.9,'#c7a290');
+      } else {
+        oval(0, 0, 10, 10, ink);
+        oval(0, 0, 9, 9, coat);
+        oval(4, 4, 7, 4, lion ? '#ffe9b7' : '#62515a');
+      }
       for (const dx of [-3, 5]) r(dx, -3, 2, rest > .5 ? 1 : 3, ink);
       r(6, 2, 3, 2, ink);
       if (lion) {
