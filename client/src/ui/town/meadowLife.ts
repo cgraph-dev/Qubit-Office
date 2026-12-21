@@ -154,9 +154,17 @@ export function apiary(c: C, t: number) {
   }
 }
 
+// Separate dorsal patterns stay attached to the spine as each fish turns.
+const carp = [
+  { fin: '#ff9256', body: '#fff5db', scale: '#d44027', marks: 'M-4 0L-2 -1L-1 1ZM0 -1L3 -2L4 0L2 2L1 1Z' },
+  { fin: '#bedcde', body: '#eaf7ed', scale: '#df4225', marks: 'M2 -1Q5 -2 5 0Q5 2 2 1Z' },
+  { fin: '#efb34d', body: '#ffda68', scale: '#47334a', marks: 'M-4 0L-2 -1L-2 1ZM-1 -1L1 -2L2 0L0 1ZM2 2L3 0L4 1Z' },
+] as const;
+
 export function koi(c: C, t: number) {
   const { box, oval } = tools(c);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < carp.length; i++) {
+    const fish = carp[i];
     const a = i * 2.094 + t * 0.7;
     const dx = -22 * Math.sin(a), dy = 15 * Math.cos(a);
     c.save();
@@ -166,11 +174,15 @@ export function koi(c: C, t: number) {
     c.save();
     c.translate(-5, 0);
     c.rotate(.53 * Math.sin(9 * t + i));
-    silhouette(c, 'M1 0Q-2 -3 -5 -3L-3 0L-5 3Q-2 3 1 0', '#ff9354', '#b54d37');
+    silhouette(c, 'M1 0Q-2 -3 -5 -3L-3 0L-5 3Q-2 3 1 0', fish.fin, '#954336');
     c.restore();
-    silhouette(c, 'M3 -1L-1 -4L0 -1V1L-1 4L3 1Z', '#fff3ce');
-    silhouette(c, 'M-6 0Q4 -5 6 -1V1Q4 5 -6 0Z', '#fff3ce', '#186877');
-    silhouette(c, 'M-4 0L-2 -1L-1 1ZM0 -1L3 -2L4 0L2 2L1 1Z', i === 1 ? '#d34a35' : '#ff872d');
+    c.save();
+    c.scale(1, .9 + .19 * Math.cos(7*t+i));
+    silhouette(c, 'M3 -1Q2 -4 -1 -4L0 -1V1L-1 4Q2 4 3 1Z', fish.fin);
+    c.restore();
+    silhouette(c, 'M-6 0Q4 -5 6 -1V1Q4 5 -6 0Z', fish.body, '#186877');
+    silhouette(c, fish.marks, fish.scale);
+    silhouette(c, 'M-3 0L0 -1L2 0Z', '#ffffffaa');
     box(4, -1, 1, 1, '#352f43');
     box(4, 1, 1, 1, '#352f43');
     c.restore();
