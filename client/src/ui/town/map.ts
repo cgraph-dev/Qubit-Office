@@ -1689,7 +1689,7 @@ export function cityMap(
     const cached = captionWidths.get(text);
     if (cached !== undefined) return cached;
     c.font = captionFont;
-    const width = Math.min(160, c.measureText(text).width + 8);
+    const width = Math.min(160, c.measureText(text).width + 16);
     if (captionWidths.size >= 256) captionWidths.clear();
     captionWidths.set(text, width);
     return width;
@@ -1995,7 +1995,7 @@ export function cityMap(
       classic ? map.clientWidth : canvas.width,
       classic ? map.clientHeight : canvas.height,
       ctx.prefs.bubbles !== 'none' && !quiet.checked,
-      groundY,
+      groundY, clock,
     );
     const atPrison = [...crowd].flatMap(([id, walker]) => {
       const agent = idle.get(id);
@@ -2903,10 +2903,17 @@ export function cityMap(
     c.textAlign = 'center';
     for (const box of captions) {
       c.globalAlpha = box.alpha;
-      c.fillStyle = '#16253f';
-      c.fillRect(box.x - box.width / 2, box.y, box.width, 14);
-      c.fillStyle = box.speaking ? '#ffd777' : '#8cffe7';
-      c.fillText(box.text, box.x, box.y + 11, box.width - 8);
+      const left = box.x-box.width/2;
+      c.fillStyle='#161b32f5';
+      c.beginPath();
+      c.roundRect(left,box.y,box.width,15,5);
+      c.fill();
+      c.strokeStyle=box.speaking?'#f5b960':'#56b4b1';
+      c.lineWidth=.85;
+      c.stroke();
+      c.fillStyle=box.speaking?'#ffda88':'#9dffe5';
+      c.fillRect(left+4,box.y+5,3,5);
+      c.fillText(box.text,box.x+3,box.y+11,box.width-14);
     }
     c.restore();
     dialogue.paint(captions, scale * labelScale);

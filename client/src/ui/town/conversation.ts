@@ -1,4 +1,4 @@
-import {sceneLines as stageSpeech,paintOfficeBubble,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W} from '../../world/render/officeBubble';
+import {sceneLines as stageSpeech,SAY_FONT,BUBBLE_FONT,SAY_H,BUBBLE_H,SAY_MAX_W,BUBBLE_MAX_W} from '../../world/render/officeBubble';
 import { tr } from '../../../../shared/i18n';
 
 // Resolve lazily, after the active language pack loads.
@@ -86,6 +86,7 @@ export function conversations(
   height: number,
   enabled: boolean,
   groundY = scale,
+  clock = 0,
 ) {
   const bubbles: { x: number; y: number; text: string; speech: boolean; priority: number; alpha: number }[] =
     [];
@@ -117,22 +118,22 @@ export function conversations(
       if (used.length >= limit) break;
       const x = Math.round(bubble.x * scale);
       const speech=bubble.speech||bubble.priority===5;
-      const h=speech?SAY_H:BUBBLE_H;
+      const h=Math.max(23,speech?SAY_H:BUBBLE_H);
       c.font=speech?SAY_FONT:BUBBLE_FONT;
       let top=Math.round(bubble.y*groundY)-h-7;
       const max=Math.min(width-8,speech?SAY_MAX_W:BUBBLE_MAX_W);
       let fitted=bubble.text;
-      if(c.measureText(fitted).width>max-14){
+      if(c.measureText(fitted).width>max-30){
         const chars=Array.from(fitted);
         let lo=0,hi=chars.length;
         while(lo<hi){
           const mid=Math.ceil((lo+hi)/2);
-          if(c.measureText(chars.slice(0,mid).join('')+'…').width<=max-14)lo=mid;
+          if(c.measureText(chars.slice(0,mid).join('')+'…').width<=max-30)lo=mid;
           else hi=mid-1;
         }
         fitted=chars.slice(0,lo).join('')+'…';
       }
-      const w=Math.min(max,Math.round(c.measureText(fitted).width+14));
+      const w=Math.min(max,Math.round(c.measureText(fitted).width+30));
       if (bubble.priority===5) top=Math.max(3-oy,top);
       if (w < 14 || top + oy < 2) continue;
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));
@@ -149,8 +150,39 @@ export function conversations(
         continue;
       used.push({ left, top, right: left + w });
       c.textAlign='left';
-      paintOfficeBubble(c,{x:left,y:top,w,h,alpha:bubble.alpha,tone:speech?'say':'info',
-        chip:false,lifted:false,fitted,icon:''},x,0);
+      const chat = speech || bubble.priority === 5;
+      const mid = top+h/2;
+      const tip = Math.max(left+10,Math.min(left+w-10,x));
+      c.save();
+      c.globalAlpha *= bubble.alpha;
+      c.translate(0, 3*(1-bubble.alpha));
+      c.beginPath();
+      c.roundRect(left,top,w,h,chat?10:4);
+      c.fillStyle = chat?'#fff9e8':'#13243c';
+      c.strokeStyle = chat?'#392e44':'#7ee8d7';
+      c.lineWidth=1.5;
+      c.stroke();
+      c.fill();
+      if(chat){
+        c.beginPath();
+        c.moveTo(tip-4,top+h-1);
+        c.lineTo(tip,top+h+4);
+        c.lineTo(tip+4,top+h-1);
+        c.stroke();
+        c.fill();
+        c.fillStyle='#ab4061';
+        for(let i=0;i<3;i++) c.fillRect(left+6+i*4,mid-1-Math.sin(clock*5-i),2.6,3);
+      }else{
+        c.strokeStyle='#ffce79';
+        c.strokeRect(left+7,mid-5,9,11);
+        c.fillStyle='#ffce79';
+        c.fillRect(left+9,mid-7,5,3);
+        c.fillRect(left+9,mid-1,5,1);
+        c.fillRect(left+9,mid+2,3,1);
+      }
+      c.fillStyle=chat?'#25203a':'#efffff';
+      c.fillText(fitted,left+22,mid+.5);
+      c.restore();
     }
     c.restore();
   }
