@@ -15,7 +15,10 @@ const renderer = buildSync({
         const source = document.createElement('canvas');
         source.width = source.height = 1800;
         source.getContext('2d').fillRect(0, 0, 1800, 1800);
-        const draw = groundTiles(source);
+        const tiles = groundTiles(source);
+        let result = tiles.next();
+        while (!result.done) result = tiles.next();
+        const draw = result.value;
         const screen = document.createElement('canvas');
         screen.width = screen.height = 96;
         const c = screen.getContext('2d', { willReadFrequently: true });

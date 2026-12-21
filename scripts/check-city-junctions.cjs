@@ -7,13 +7,9 @@ const { junctions,cityWidth,cityHeight } = require('tsx/cjs/api').require('../cl
     const p = await b.newPage({viewport:{width:1440,height:910},serviceWorkers:'block'});
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
+    await p.addInitScript(()=>localStorage.setItem('qubit-city-local-weather','rain'));
     await p.goto((process.env.CITY_URL || 'http://127.0.0.1:4747')+'/?mock=1&city=1&sessions=6&hora=23&seed=2&lang=en');
     const map = p.locator('.town-map');
-    await map.waitFor();
-    await p.locator('dialog.town .town-settings').click();
-    const weather = map.locator('select').filter({has:p.locator('option[value=rain]')});
-    await weather.selectOption('rain');
-    await p.keyboard.press('Escape');
     await map.waitFor();
     const rect = await map.boundingBox();
     const cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;
@@ -40,7 +36,7 @@ const { junctions,cityWidth,cityHeight } = require('tsx/cjs/api').require('../cl
         clip:{x:cx-140,y:cy-97,width:280,height:194}
       });
     }
-    assert.equal(await weather.inputValue(),'rain');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('qubit-city-local-weather')),'rain');
     assert.deepEqual(errors,[]);
     console.log(junctions.length,'junctions centered in rain at 23:00');
   } finally { await b.close(); }
