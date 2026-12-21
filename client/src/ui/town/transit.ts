@@ -1,7 +1,8 @@
 import { settledPaint } from './settledPaint';
 import { lamp } from './lamplight';
 import { turnSignal, type StreetVehicle } from './vehicles';
-import { journeyPhase, lines, timetable, vehicleAt, type Journey } from './journeys';
+import { serviceDiversions } from './relief';
+import { journeyPhase, lines, timetable, ridingPose, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
 import { carSprite } from '../../world/render/props';
 import type { StreetLayer } from './frontage';
@@ -72,6 +73,7 @@ export function roadTransit(
   arrive: (x: number, y: number) => void,
   station?: (x?:number,y?:number)=>void,
 ) {
+  const relief = serviceDiversions();
   const modes = [
     ['bus', tr('Ônibus'), 3],
     ['taxi', tr('Táxi'), 0],
@@ -216,7 +218,7 @@ export function roadTransit(
     for (const line of lines.keys()) {
       const { count, lane } = timetable(line);
       for (let vehicle = 0; vehicle < count; vehicle++) {
-        const pose = vehicleAt(line, t, vehicle);
+        const pose = relief.pose(line, t, vehicle);
         let kind: Journey['service'] = 'bus';
         let seats = 0, countOnboard = 0;
         for (const j of passengers.values()) {
@@ -231,7 +233,8 @@ export function roadTransit(
             }
           }
         }
-        const ahead = lane[(pose.index + 24) % lane.length];
+        const index = (pose.index + 24) % lane.length;
+        const ahead = line === 2 ? relief.point(index,vehicle) : lane[index];
         const bus = kind === 'bus' ? {
           line, seats, countOnboard, stop: lines[line].stops[pose.nextStop][2],
         } : undefined;
@@ -250,12 +253,18 @@ export function roadTransit(
       points = [];
       for (const line of lines.keys()) {
         const { count } = timetable(line);
-        for (let vehicle = 0; vehicle < count; vehicle++) points.push(vehicleAt(line, slot / 4, vehicle));
+        for (let vehicle = 0; vehicle < count; vehicle++) points.push(relief.pose(line, slot / 4, vehicle));
       }
       if (predictions.size >= 12) predictions.delete(predictions.keys().next().value!);
       predictions.set(slot, points);
     }
     return points;
   }
-  return { choose, stops, passengers, modes, fleet, forecast };
+  function divert(now:number,active:boolean){
+    if(relief.update(now,active)) predictions.clear();
+  }
+  function rider(j:Journey,t:number){
+    return j.line===2 && j.service!=='yacht' ? relief.pose(j.line,t,j.vehicle!) : ridingPose(j,t);
+  }
+  return { choose, stops, passengers, modes, fleet, forecast, divert, rider };
 }

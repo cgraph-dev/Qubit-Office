@@ -82,7 +82,7 @@ export function* coast(
     c.arc(x, y, s, 0, Math.PI * 2);
     c.fill();
   };
-  const markings = new Path2D(centerlines.join(' '));
+  const local = new Path2D(roadHierarchy.local.join(' '));
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
   // The north express uses 11.5-unit offsets and 15-unit-wide coaches.
   // Leave one unit beyond each mirror along the whole through route.
@@ -490,7 +490,11 @@ export function* coast(
   line(roads, 34, '#25263d');
   line(express, 42, '#25263d');
   line(roads, 32, '#42475d');
-  line(express, 40, '#42475d');
+  // Local streets are warm stone, the main freight spine slate blue.
+  // Lay all surfaces before the crossing and signal passes.
+  line(local, 32, '#696070');
+  line(primary, 32, '#374861');
+  line(express, 40, '#374861');
   c.save();
   c.strokeStyle = roadGrain(c);
   c.lineWidth = 32;
@@ -506,7 +510,9 @@ export function* coast(
     paint.rect(x - 16, y - 16, 32, 32);
     c.clip(paint, 'evenodd');
   }
-  line(markings, 1, '#ffe4a0', [6, 5]);
+  line(primary, 1.15, '#ffcb79', [9, 5]);
+  line(collectors, 1, '#fff0cc', [6, 6]);
+  line(local, .85, '#e8d4b8', [2, 7]);
   c.restore();
   // The curb must be cut after the expressway strokes. Keep the raised
   // pedestrian strip on the parking side of the through lanes.

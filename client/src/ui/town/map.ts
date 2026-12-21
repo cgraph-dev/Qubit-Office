@@ -83,7 +83,7 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, ridingPose, returnTrip, type Journey } from './journeys';
+import { busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from '../../art/town/horticulture';
 import { cityPulse } from '../feedback';
@@ -1806,6 +1806,7 @@ export function cityMap(
     if (draw && !classic) {
       c.clearRect(-ox / scale, -oy / groundY, canvas.width / scale, canvas.height / groundY);
     }
+    if (vehicles) rides.divert(clock, fire.responding);
     const scheduled = vehicles ? rides.fleet(clock) : [];
     const residentsHere = locals.filter(l => l.active);
     const passenger=rides.passengers.get('');
@@ -2030,7 +2031,7 @@ export function cityMap(
         p.dir = step.dir;
         p.doorAlpha = step.alpha;
       } else if (phase === 'riding') {
-        const vehicle = ridingPose(j, clock);
+        const vehicle = rides.rider(j, clock);
         if (j.service === 'yacht') p.dir = j.from ? 'left' : 'right';
         p.x = vehicle.x;
         p.y = vehicle.y;
@@ -2974,7 +2975,7 @@ export function cityMap(
         if (!riders || journeyPhase(trip, clock) !== 'riding') continue;
         manifests.delete(trip.line);
         const { count } = riders;
-        const pos = ridingPose(trip, clock);
+        const pos = rides.rider(trip, clock);
         const stop = railFor(trip).stops[trip.to][2];
         caption(`${railFor(trip).code} → ${namesBySite.get(stop) ?? stop}  ${count}/${busSeats}`, pos.x, pos.y, false);
       }

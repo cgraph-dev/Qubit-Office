@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Novas ligações na estação, na bolsa e na orla. Ônibus, táxis e carros de aplicativo desviam de chamados dos bombeiros sem mudar os pontos de embarque.
 - Mapa — O minimapa usa as vias físicas, a orla e as pontes de pedestres. A via de resgate contorna o parque e termina antes do calçadão da praia.
 - Zoológico — Pinguins com marcações faciais, elefante jovem sem presas e perfis próprios para zebras e leões no mapa.
 - Paisagismo — Quinze telhados residenciais com perfis próprios, copas recortadas de bordo e ramos floridos de cerejeira.

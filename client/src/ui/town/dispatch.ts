@@ -216,7 +216,7 @@ export function fireControl(random = Math.random) {
     }
     return active;
   }
-  return { report, advance };
+  return { report, advance, get responding() { return active !== null; } };
 }
 
 export function dispatchAt(id: Site, t: number, incident: Incident | null = inspection(t)) {

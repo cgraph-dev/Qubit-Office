@@ -138,6 +138,8 @@ export function wayfinder(
     c.stroke(new Path2D(river));
     c.stroke(new Path2D(ridgeRiver));
     c.strokeStyle = '#91b2b5';
+    c.lineWidth = 7;
+    for (const lane of roadHierarchy.local) c.stroke(new Path2D(lane));
     c.lineWidth = 10;
     // Show physical streets, including service links. Train tracks and
     // fleet trajectories are not interchangeable with public roads.

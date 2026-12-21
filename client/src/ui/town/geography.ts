@@ -219,18 +219,23 @@ export const roads = [
   'M510 537H558 M510 618H558 M534 537V618',
   'M734 284V308 M862 308H911 M911 275V308',
   'M496 16V138',
-  'M1030 535H1136V605',
+  'M1030 535H1260 M1136 535V605',
   'M976 605H1220 Q1260 605 1260 565 V410 Q1260 380 1284 356 L1312 328 Q1324 316 1324 286 V165',
   // Precinct relief streets on either side of the police approach.
   'M1064 134V190',
   'M962 325V396',
+  // Station approach below the tram and an exchange connection west
+  // of the S bend. Neither cuts across the central fountain square.
+  'M312 358V332H416Q442 332 442 306V265',
+  'M798 308V423',
 ];
 // Road hierarchy used by the exterior renderer and the path audit. The first
 // spine keeps cross-island traffic predictable while collectors feed districts
 // and local streets remain visually quieter.
 export const roadHierarchy = {
-  primary: [roads[0], roads[4], roads[5]],
-  collector: [roads[1], roads[2], roads[3], roads[6], roads[7], roads[8], roads[9], roads[10], roads[11], roads[12], roads[13], roads[14]],
+  primary: [roads[4], roads[5], roads[7], roads[12]],
+  collector: [roads[0], roads[1], roads[2], roads[3], roads[6], roads[10], roads[11]],
+  local: [roads[8], roads[9], roads[13], roads[14], roads[15], roads[16]],
 } as const;
 // Seven evenly spaced cars keep the two passes through the civic junction out of phase.
 export const fleetSizes = [10, 7, 10, 10, 8] as const;
@@ -263,9 +268,10 @@ export const junctions = [
   [534, 537],
   [534, 618],
   [734, 308],
+  [312, 332], [442, 265], [798, 308], [798, 423],
   [496, 16],
   [496, 138],
-  [1031, 535],
+  [1031, 535], [1136,535], [1260,535],
   [1136, 605],
   [976, 605],
   [911, 308],
@@ -273,6 +279,7 @@ export const junctions = [
 export const verticalCrossings = [
   [496, 112],
   [442, 252],
+  [798, 360],
   [1034, 480],
   [2000, 344],
   [2000, 576],
@@ -310,7 +317,7 @@ export const crossings = [
   [656, 308],
   [1224, 165],
   [1364, 165],
-  [1184, 605],
+  [1184, 605], [1216, 535],
   [824, 308],
   [128, 491],
   [1100, 605],
@@ -318,7 +325,7 @@ export const crossings = [
   [616, 618],
   [736, 618],
   [500, 618],
-  [108, 328],
+  [108, 328], [356, 332],
   [684, 138],
   [568, 537],
 ] as const;
