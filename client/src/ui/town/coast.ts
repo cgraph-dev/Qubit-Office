@@ -84,6 +84,10 @@ export function* coast(
   };
   const markings = new Path2D(centerlines.join(' '));
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
+  // The north express uses 11.5-unit offsets and 15-unit-wide coaches.
+  // Leave one unit beyond each mirror along the whole through route.
+  const express = new Path2D(centerlines[4]);
+  const crossingRadius = (y: number) => y === 16 || y === 165 ? 20 : 16;
   const primary = new Path2D(roadHierarchy.primary.join(' '));
   const collectors = new Path2D(roadHierarchy.collector.join(' '));
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
@@ -125,6 +129,7 @@ export function* coast(
         [0, 0.5, 1].some(
           (f) =>
             near(roads, x, y - (f * s.ay * k) / groundPitch, clearance) ||
+            near(express, x, y - (f * s.ay * k) / groundPitch, clearance + 8) ||
             near(rail, x, y - (f * s.ay * k) / groundPitch, clearance - 12),
         )
       )
@@ -474,16 +479,23 @@ export function* coast(
   c.restore();
   c.lineJoin = 'round';
   line(roads, 40, '#343049');
+  line(express, 48, '#343049');
   line(roads, 38, '#ceb490');
   line(primary, 38, '#eab675');
+  line(express, 46, '#eab675');
   line(collectors, 38, '#b8c2c9');
   line(roads, 36, '#fff0d3');
+  line(express, 44, '#fff0d3');
   line(roads, 34, '#25263d');
+  line(express, 42, '#25263d');
   line(roads, 32, '#42475d');
+  line(express, 40, '#42475d');
   c.save();
   c.strokeStyle = roadGrain(c);
   c.lineWidth = 32;
   c.stroke(roads);
+  c.lineWidth = 40;
+  c.stroke(express);
   // Clip only the paint, leaving the continuous asphalt intact at junctions.
   const paint = new Path2D();
   paint.rect(0, 0, cityWidth, cityHeight);
@@ -492,7 +504,7 @@ export function* coast(
   line(markings, 1, '#ffe4a0', [6, 5]);
   c.restore();
   const [west, mid, east] = riverBridge;
-  for (const v of [mid - 18, mid + 16]) {
+  for (const v of [mid - 23, mid + 20]) {
     r(west, v, east - west, 3, ink);
     for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
   }
@@ -501,27 +513,29 @@ export function* coast(
     c.save();
     c.translate(x, y);
     if (vertical) c.rotate(Math.PI / 2);
-    r(-6, -16, 12, 32, '#424654');
+    const radius = crossingRadius(y);
+    r(-6, -radius, 12, radius * 2, '#424654');
     for (const side of [-1, 1]) {
-      r(-10,side*15-0.7,3,1.4,'#222637');
-      for(let j=0;j<3;j++)r(-9.8+j,side*15-0.5,.4,1,'#88929d');
-      r(-5.6,side*17-1.3,11.2,2.6,'#87705f');
-      r(-5, 17 * side - 1, 10, 2, '#d8a85f');
-      for (let j = -4; j <= 4; j += 2) r(j, 17 * side - 0.5, 1, 1, '#ffe094');
+      r(-10,side*(radius-1)-0.7,3,1.4,'#222637');
+      for(let j=0;j<3;j++)r(-9.8+j,side*(radius-1)-0.5,.4,1,'#88929d');
+      r(-5.6,side*(radius+1)-1.3,11.2,2.6,'#87705f');
+      r(-5, (radius+1) * side - 1, 10, 2, '#d8a85f');
+      for (let j = -4; j <= 4; j += 2) r(j, (radius+1) * side - 0.5, 1, 1, '#ffe094');
       r(8 * side, side > 0 ? -9 : 1, 1, 8, cream);
     }
     c.restore();
   }
   for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
     const vertical = index >= crossings.length;
-    for (let j = -15; j <= 15; j += 2.5) {
+    const radius = crossingRadius(y);
+    for (let j = 1-radius; j <= radius-1; j += (radius-1)/6) {
       if (vertical) r(x + j, y - 5, 1.3, 10, cream);
       else r(x - 5, y + j, 10, 1.3, cream);
     }
     const served = signals.served.has(index);
     if (vertical && !served) continue;
     for (const side of [-1, 1]) {
-      const curb = side < 0 ? -18 : 18;
+      const curb = side * (radius + 2);
       for (const offset of [8, -8, 14, -14]) {
         const col = x + (vertical ? curb : side * offset);
         const row = y + (vertical ? side * offset : curb);
