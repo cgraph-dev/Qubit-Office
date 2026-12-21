@@ -7,6 +7,7 @@ const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc'
 const ink = '#162036',
   chrome = '#d6e5f1';
 const bearings = 16;
+export const fleetArt = { models: paints.length, headings: bearings * 4 } as const;
 const sprites = new Map<number, { sprite: HTMLCanvasElement; hubs: Point[]; lamps: Point[][] }>();
 
 // Compare actual lane headings across the angle seam. Positive is a right
@@ -108,6 +109,10 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     beam(p(1,-5,54),p(1,5,54),3,'#ff512d');
     beam(p(9,-5,49),p(9,5,49),7,ink);
     beam(p(10,-4,51),p(10,4,51),2,'#86e7fc');
+    // Rear courier pannier with reflective binding.
+    beam(p(-22,0,29),p(-17,0,29),13,ink);
+    beam(p(-22,0,30),p(-17,0,30),10,'#da552b');
+    beam(p(-24,0,32),p(-15,0,32),2,'#ffe599');
     if(step>=0) {
       beam(p(17,0,23),p(17,0,25),9,ink);
       beam(p(18,-2,24),p(18,2,24),5,'#fffbd1');
@@ -313,6 +318,57 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     }
   } else {
     for (const sign of [-1,1]) top(roofStart+3,roofEnd-3,sign*(r-5),sign*(r-4),height,'#ffffff66');
+  }
+  // Place livery in vehicle coordinates so it follows the cabin through turns.
+  const mid = (roofStart + roofEnd) / 2;
+  if (taxi) {
+    for (let i = 0; i < 10; i++) {
+      const x = i * 3 - 15;
+      side(x, x + 3, 5, 11, '#fff0bd');
+      side(x, x + 3, 5 + i % 2 * 3, 8 + i % 2 * 3, ink);
+    }
+    top(-5, 2, -5, 5, height + 4, '#ff9622');
+  } else if (k === 1) {
+    // Pearl two-tone coupe, split skylight.
+    top(roofStart+2, roofEnd-2, -r+2, r-2, height, '#fff5db');
+    top(roofStart+4, mid-1, -8, 8, height, '#23415a');
+    top(mid+1, roofEnd-4, -8, 8, height, '#437491');
+    side(rear, nose, 6, 8, '#d6ffec');
+  } else if (k === 2) {
+    for (const y of [-6, 3]) top(nose+1, a-3, y, y+3, 14, '#ffebc5');
+    side(12-a, a-12, 5, 8, '#992e37');
+  } else if (k === 3) {
+    side(-33, -10, 16, 29, '#295587');
+    for (let i = 0; i < 3; i++) side(-30+i*6, -26+i*6, 18, 21+i*3, '#92f0e2');
+    top(-10, 6, -8, 8, height+1, '#285580');
+    top(-8, 4, -2, 2, height+1, '#9ff2e1');
+  } else if (k === 4) {
+    top(roofStart+1, roofStart+4, -r, r, height+1, '#f5cbef');
+    side(-8, 8, 6, 9, '#542d79');
+  } else if (bus) {
+    top(-10, 10, -11, 11, height+1, ink);
+    for (const i of [-8, 1]) top(i, i+7, -9, 9, height+1, '#669db6');
+    for (const i of [-40, 30]) {
+      side(i, i+10, 5, 14, ink);
+      side(i+1, i+9, 6, 8, '#ffd870');
+    }
+  } else if (k === 6) {
+    for (let i = -36; i < 0; i += 10) {
+      side(i, i+4, 20, 22, ink);
+      side(i, i+4, 22, 23, chrome);
+    }
+  } else if (pickup) {
+    for (const y of [-9, 5]) {
+      top(8-a, rear-3, y, y+4, 15, '#bd783e');
+      top(9-a, rear-4, y, y+1, 15, '#ffd697');
+    }
+    top(16-a, 19-a, -10, 10, 16, ink);
+  } else if (limo) {
+    top(mid-1, mid+1, -10, 10, height, chrome);
+    side(rear, nose, 10, 11, '#ffdc9b');
+  } else if (medical) {
+    side(-30, -10, 21, 27, '#16887e');
+    side(-23, -17, 15, 33, '#16887e');
   }
   for (const x of [11 - a, a - 11]) {
     const [u, v] = p(x, b, 6);
