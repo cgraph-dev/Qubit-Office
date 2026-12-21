@@ -1792,6 +1792,7 @@ export function cityMap(
       terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
     }
     if (draw && !classic) {
+      lightStreets(c, ambient.night, 'fixtures');
       dispatch(c, clock, false, incident);
     }
     // Mark only the actual route returned by the pedestrian network.
@@ -2890,7 +2891,7 @@ export function cityMap(
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     if (!classic) {
-      lightStreets(c, ambient.night);
+      lightStreets(c, ambient.night, 'glow');
       fairNeon(c, clock, ambient.night);
     }
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);

@@ -122,8 +122,23 @@ function plant(c: C, w: number, kind: number) {
   r(.5,8,w-1,4,'#774838');
   for(let i=1;i<w-1;i+=1.35) {
     const y=8+rand()*2;
-    oval(i,y,1.3,2.4,rand()*2-1,'#19473a');
-    oval(i,y-.8,.92,1.9,rand()*2-1,rand()<.5?'#4b903e':'#87bb49');
+    c.save();
+    c.translate(i,y+1);
+    c.rotate(rand()*1.9-.95);
+    const tip = 3.2+rand()*1.7;
+    c.fillStyle='#19473a';
+    c.beginPath();
+    c.moveTo(0,0);
+    c.quadraticCurveTo(-2.6,-1.7,0,-tip);
+    c.quadraticCurveTo(2.4,-1.5,0,0);
+    c.fill();
+    c.fillStyle=rand()<.5?'#53a24e':'#99c950';
+    c.beginPath();
+    c.moveTo(0,-.3);
+    c.quadraticCurveTo(-2,-1.9,0,-tip);
+    c.lineTo(.22,-1.4);
+    c.fill();
+    c.restore();
   }
   r(.5,11.4,w-1,1.1,'#efaa6e');
   r(1,11.4,w-2,.4,'#ffdf95');

@@ -1,4 +1,4 @@
-import { vehicleLanes } from './geography';
+import { boardwalks, roads, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { avenues, shuttleRoad } from './expansion';
 import { lamp } from './lamplight';
@@ -10,7 +10,8 @@ type Point = { x: number; y: number; path: boolean };
 // kerb, clear of crossing lanes, tight bends and duplicate route segments.
 export function lightSites() {
   const sites: Point[] = [];
-  const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad)];
+  const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad),
+    ...roads.flatMap(line=>line.split(/(?=M)/).filter(Boolean).map(segment=>track(segment.trim())))];
   const occupied = new Set<number>();
   const key = (x:number,y:number) => Math.round(x/4)+2048*Math.round(y/4);
   for (const path of paths) for (const p of path) occupied.add(key(p.x,p.y));
@@ -36,6 +37,10 @@ export function lightSites() {
     const length=Math.hypot(dx,dy);
     for(let d=38;d<length-14;d+=78)place(x+(dx*d-8*dy)/length,y+(dy*d+8*dx)/length,true);
   }
+  for(const [x,y,a,b] of boardwalks){
+    const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
+    for(let d=15;d<length-5;d+=52)place(x+(dx*d-5*dy)/length,y+(dy*d+5*dx)/length,true);
+  }
   return sites;
 }
 
@@ -43,10 +48,32 @@ let sites: Point[] | undefined;
 export function streetLighting(){
   let cache: HTMLCanvasElement | undefined;
   let previous='';
-  return (c:CanvasRenderingContext2D, night:number)=>{
+  return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow')=>{
     if(night<.02)return;
     const {width,height}=c.canvas;
     const m=c.getTransform();
+    // Solid fixtures sit behind traffic. Only the light crosses the night tint.
+    if(pass==='fixtures'){
+      c.save();
+      c.scale(2,2);
+      c.globalAlpha=night;
+      for(const {x,y,path} of sites ??= lightSites()){
+        const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
+        if(u < -6*m.a || u > width+6*m.a || v < 0 || v > height+36*m.d)continue;
+        const h=path?9:15;
+        c.fillStyle='#19263c';
+        c.fillRect(x-1,y-h,2,h);
+        c.fillRect(x-2,y-2,4,2);
+        c.fillStyle='#a88c72';
+        c.fillRect(x-.65,y-h,.7,h-2);
+        c.fillStyle='#243044';
+        c.fillRect(x-3,y-h-2,6,5);
+        c.fillStyle=path?'#d1ffff':'#fff3b5';
+        c.fillRect(x-2,y-h-1,4,3);
+      }
+      c.restore();
+      return;
+    }
     const key=[width,height,m.a,m.d,m.e,m.f].join('/');
     cache ??= document.createElement('canvas');
     const g=cache.getContext('2d')!;
@@ -66,13 +93,6 @@ export function streetLighting(){
         g.scale(1,.58);
         lamp(g,0,0,path?22:34,.63,path?'ice':'amber');
         g.restore();
-        g.fillStyle='#19263c';
-        g.fillRect(x-1,y-h,2,h);
-        g.fillRect(x-2,y-2,4,2);
-        g.fillStyle='#a88c72';
-        g.fillRect(x-.65,y-h,.7,h-2);
-        g.fillStyle='#243044';
-        g.fillRect(x-3,y-h-2,6,5);
         g.fillStyle=path?'#d1ffff':'#fff3b5';
         g.fillRect(x-2,y-h-1,4,3);
         lamp(g,x,y-h,path?11:16,.95,path?'ice':'amber');
