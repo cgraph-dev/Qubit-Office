@@ -47,7 +47,7 @@ import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
-import { annexOffset, annexPitch } from './expansion';
+import { annexOffset, annexPitch, shoreActivity } from './expansion';
 import { zooActions, zooWest as habitat } from './zoo';
 const zooWest = {...habitat, x:habitat.x+annexOffset[0], y:habitat.y*annexPitch+annexOffset[1], h:habitat.h*annexPitch};
 import type { WindowVisit } from './windows';
@@ -2061,8 +2061,10 @@ export function cityMap(
       };
       // paintActivity only looks up the current match's two IDs.
       const players = liveGame ? idle : game && !occupiedByAgent(sport) ? regular.players : nobody;
-      paintActivity(c, sport, lots[sport], clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
+      const stage = !classic && sport === 'beach' ? shoreActivity(lots[sport]) : lots[sport];
+      paintActivity(c, sport, stage, clock, game, players, activeFeet, say, pitch, streetScale, classic, ambient.hour);
       if (sport === 'pool' || sport === 'beach') {
+        const [x,y,w,h]=stage;
         c.save();
         c.translate(x-w/2, y-h);
         c.scale(w/384,h/224);

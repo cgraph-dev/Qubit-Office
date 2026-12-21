@@ -1,3 +1,4 @@
+import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
 // Base map units. Each anchor is the public entrance, at bottom centre.
@@ -59,3 +60,11 @@ export const publicSeats = [
 // Separate inbound and outbound lanes on the airport viaduct.
 export const shuttleRoad =
   'M2280 106 H2496 Q2520 106 2520 130 V332 Q2520 358 2546 358 H3336 Q3354 358 3354 368 Q3354 378 3336 378 H2530 Q2500 378 2500 348 V148 Q2500 126 2478 126 H2280 Q2266 126 2266 116 Q2266 106 2280 106';
+
+// World coordinates. Keep the surf line at 3/4 depth while bounding the
+// size of furniture independently of the size of the surrounding resort.
+export function shoreActivity([x,y,w,h]:readonly number[]) {
+  const scale=Math.min(1.2,w/384,h*groundPitch/224);
+  const height=224*scale/groundPitch;
+  return [x,y-h/4+height/4,384*scale,height] as const;
+}

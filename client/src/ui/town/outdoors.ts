@@ -393,12 +393,12 @@ function beachSand() {
   g.globalCompositeOperation = 'destination-in';
   const rim = g.createLinearGradient(0, 0, 384, 0);
   rim.addColorStop(0, 'transparent');
-  rim.addColorStop(0.015, 'white');
-  rim.addColorStop(0.985, 'white');
+  rim.addColorStop(0.05, 'white');
+  rim.addColorStop(0.95, 'white');
   rim.addColorStop(1, 'transparent');
   g.fillStyle = rim;
   g.fillRect(0, 0, 384, 168);
-  const rimTop = g.createLinearGradient(0, 0, 0, 10);
+  const rimTop = g.createLinearGradient(0, 0, 0, 22);
   rimTop.addColorStop(0, 'transparent');
   rimTop.addColorStop(1, 'white');
   g.fillStyle = rimTop;

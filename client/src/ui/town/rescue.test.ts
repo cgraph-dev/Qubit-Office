@@ -1,3 +1,4 @@
+import { shoreActivity } from './expansion';
 import { it, expect } from 'vitest';
 import { lots } from './harbor';
 import { groundPitch } from '../../art/town/projection';
@@ -16,9 +17,9 @@ it('boards on the trail and on clear sand, returning to the projected hospital p
     }
     const pickup = pose(14);
     expect(pickup.beach).toBe(start === 32);
-    expect(pickup.x).toBeCloseTo(start === 32 ? lots.beach[0] + (94 * lots.beach[2]) / 384 : 2060);
+    expect(pickup.x).toBeCloseTo(start === 32 ? lots.beach[0] + 94 * 1.2 : 2060);
     expect(pickup.y).toBeCloseTo(
-      (start === 32 ? lots.beach[1] - (75 * lots.beach[3]) / 224 : 172) * groundPitch,
+      (start === 32 ? lots.beach[1] - lots.beach[3] / 4 - (19 * 1.2) / groundPitch : 172) * groundPitch,
     );
     expect(pickup.altitude).toBeGreaterThan(50);
     expect(pickup.cable).toBe(1);
@@ -46,4 +47,13 @@ it('separates the projected shadow smoothly at liftoff and reunites it with the 
       alpha = flight.shadow.alpha;
     }
   }
+});
+
+it('anchors the play area to the tide and keeps beach furniture at pedestrian scale', () => {
+  const [x, y, w, h] = shoreActivity(lots.beach);
+  expect(x).toBe(lots.beach[0]);
+  expect(y - h / 4).toBeCloseTo(lots.beach[1] - lots.beach[3] / 4);
+  expect(w / 384).toBeCloseTo((h * groundPitch) / 224);
+  expect((w / 384) * 20).toBeLessThan(30);
+  expect(shoreActivity([0, 0, 192, 224])[2]).toBe(192);
 });

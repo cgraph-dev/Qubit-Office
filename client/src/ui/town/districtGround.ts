@@ -1,3 +1,4 @@
+import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
@@ -203,6 +204,7 @@ export function districtGround(layers: StreetLayer[]) {
     stroke(shuttleRoad, 0.8, '#ffe9b7');
     c.setLineDash([]);
     for (let y = 353; y < 386; y += 3) box(3265, y, 14, 1.65, '#fff3cd');
+    resort(c);
     // Planked deck around the swim zone, open at both shore approaches.
     for (const x of [3008, 4144]) {
       for (let y = 984; y < 1072; y += 4) {

@@ -1,3 +1,4 @@
+import { shoreActivity } from './expansion';
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
 import { groundPitch } from '../../art/town/projection';
@@ -16,7 +17,7 @@ const smooth = (v: number) => {
 // The helipad is centred at (56,15) on the hospital's 100-unit elevation.
 export function rescueFlight(clock: number, sites: Sites) {
   const [hx, hy, hw, hh] = sites.hospital;
-  const [bx, by, bw, bh] = sites.beach;
+  const [bx, by, bw, bh] = shoreActivity(sites.beach);
   const padX = hx + hw * 0.06,
     padY = hy * groundPitch - hh * 0.85;
   const beach = clock % 64 >= 32;

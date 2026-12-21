@@ -1,0 +1,158 @@
+import { mulberry32 } from '../../../../shared/hash';
+import { bed, seat, tools } from '../../art/town/horticulture';
+import { ledge } from '../../art/town/roofForms';
+import { groundFinish } from '../../art/town/surfaces';
+import { expanded } from './expansion';
+import { coconut } from './palm';
+
+type C = CanvasRenderingContext2D;
+const ink = '#473346',
+  linen = '#fff3cd';
+const colors = ['#15858d', '#cc5449', '#4673a3', '#e49838'];
+
+function parasol(c: C, x: number, y: number, color: string, dining: boolean) {
+  const { box, oval } = tools(c);
+  oval(x + 3, y, 17, 6, '#49243936');
+  if (dining) {
+    for (const dx of [-11, 11]) {
+      box(x + dx - 3, y - 3, 6, 7, ink);
+      box(x + dx - 2, y - 2, 4, 4, '#edab66');
+    }
+    oval(x, y, 9, 5, ink);
+    oval(x, y - 2, 8, 4, linen);
+  } else
+    for (const dx of [-8, 8]) {
+      box(x + dx - 5, y - 7, 10, 22, ink);
+      box(x + dx - 4, y - 8, 8, 21, linen);
+      for (let i = 0; i < 4; i++) box(x + dx - 4, y - 2 + i * 4, 8, 2, color);
+    }
+  box(x - 1, y - 16, 2, 16, ink);
+  oval(x, y - 14, 16, 9, ink);
+  c.save();
+  c.translate(x, y - 16);
+  c.scale(1, 0.56);
+  for (let i = 0; i < 12; i++) {
+    c.beginPath();
+    c.moveTo(0, -5);
+    c.arc(0, 0, 16, (i * Math.PI) / 6, ((i + 1) * Math.PI) / 6);
+    c.closePath();
+    c.fillStyle = i % 2 ? color : linen;
+    c.fill();
+  }
+  c.restore();
+  oval(x, y - 19, 2, 1.5, ink);
+}
+
+function pavilion(c: C, x: number, color: string) {
+  const { box } = tools(c);
+  box(x - 56, 60, 118, 27, '#56383359');
+  box(x - 52, 37, 104, 42, ink);
+  box(x - 51, 38, 102, 39, '#de9d63');
+  for (let u = -47; u < 48; u += 16) {
+    box(x + u, 46, 15, 29, ink);
+    box(x + u + 1, 47, 13, 22, '#316079');
+    box(x + u + 2, 48, 11, 7, '#86d2d6');
+    box(x + u + 7, 47, 1, 25, linen);
+    box(x + u, 58, 14, 1, '#e5af78');
+  }
+  ledge(c, x - 57, 44, 114, 25, color, linen);
+  for (let i = -42; i < 45; i += 6) box(x + i, 21, 1, 21, '#17173547');
+  ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
+  for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
+  for (const u of [-48, 24]) bed(c, x + u, 82, 24, 1);
+  for (const u of [-39, 24]) {
+    box(x + u, 25, 16, 11, ink);
+    box(x + u + 1, 26, 14, 9, '#354f76');
+    for (let i = 0; i < 3; i++) box(x + u + 4 + i * 4, 26, 0.6, 9, '#8dc6df');
+    box(x + u + 1, 30, 14, 0.6, '#a4dbe3');
+  }
+  for (let i = 0; i < 3; i++) box(x - 18 - i * 2, 78 + i * 3, 36 + i * 4, 2.4, '#f6d19c');
+}
+
+export function resort(c: C) {
+  const [x, y, w, h] = expanded.beach;
+  c.save();
+  c.translate(x - w / 2, y - h);
+  const { box, oval } = tools(c);
+  const rand = mulberry32(340);
+  const floor = (u: number, v: number, a: number, b: number, style: Parameters<typeof groundFinish>[1]) => {
+    c.fillStyle = groundFinish(c, style);
+    c.fillRect(u, v, a, b);
+  };
+  const tide = (i: number) =>
+    288 +
+    Math.min(1, Math.max(0, (Math.abs(i - w / 2) - 115) / 48)) *
+      (5 * Math.sin(i / 30) + 3 * Math.sin(i / 12));
+  for (const [dy, col] of [
+    [8, '#cffffc88'],
+    [4, linen],
+    [2, '#daa06c'],
+    [-5, '#ffdb98'],
+  ] as const) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(w, 0);
+    for (let i = w; i >= 0; i -= 2) c.lineTo(i, tide(i) + dy);
+    c.fill();
+  }
+  const sand = c.createLinearGradient(0, 170, 0, 288);
+  sand.addColorStop(0, '#ffdb98');
+  sand.addColorStop(0.24, '#f4c78c');
+  sand.addColorStop(0.74, '#ffe2ad');
+  sand.addColorStop(1, '#d48b67');
+  c.fillStyle = sand;
+  c.fillRect(0, 133, w, 141);
+  for (let i = 0; i < 2300; i++)
+    box(rand() * w, 132 + rand() * 141, rand() * 1.7 + 0.3, 0.7, i % 2 ? '#b0694542' : '#fff8c4ac');
+  for (let i = 0; i < 3; i++) {
+    c.beginPath();
+    for (let u = 0; u <= w; u += 2) c.lineTo(u, tide(u) - 17 + 5 * i + 2 * Math.cos(u / 7 + i * 0.3));
+    c.strokeStyle = '#fff5d5aa';
+    c.lineWidth = 0.6;
+    c.stroke();
+  }
+  floor(0, 0, w, 109, 'grass');
+  for (const [i, u] of [86, 264, 442, 678, 856, 1034].entries()) {
+    floor(u - 68, 24, 136, 68, 'coast');
+    floor(u - 11, 86, 22, 26, 'civic');
+    pavilion(c, u, colors[i % 4]);
+    coconut(c, u - 69, 93, 43, -1, 0);
+    coconut(c, u + 68, 92, 37, 1, 0);
+  }
+  box(0, 108, w, 26, ink);
+  floor(0, 109, w, 24, 'coast');
+  floor(547, 0, 26, 180, 'civic');
+  for (const u of [530, 590]) {
+    for (let v = 22; v < 104; v += 24) bed(c, u - 10, v, 20, 2);
+  }
+  for (const u of [18, 700]) {
+    floor(u + 192, 133, 16, 136, 'coast');
+    for (let i = 0; i < 4; i++) {
+      const left = u + i * 110;
+      bed(c, left, 151, 28, i);
+      seat(c, left + 49, 150, 'coast');
+      coconut(c, left + 75, 163, 38, i % 2 ? 1 : -1, 0);
+    }
+    if (u > 500) floor(u + 220, 170, 174, 88, 'coast');
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 8; i++) {
+        const px = u + 21 + 46 * i + (i >= 4 ? 40 : 0);
+        if (u === 18 && i < 2) continue;
+        parasol(c, px, 200 + j * 45, colors[(i + j) % 4], u > 500 && i >= 4);
+      }
+  }
+  floor(24, 175, 84, 86, 'coast');
+  for (let i = 0; i < 5; i++) {
+    const u = 36 + i * 15;
+    oval(u + 2, 221, 6, 33, ink);
+    oval(u, 219, 6, 33, colors[i % 4]);
+    oval(u, 219, 4, 12, linen);
+    oval(u, 219, 3, 9, '#354658');
+    box(u - 5, 196, 10, 2, linen);
+  }
+  // Link the outer pier without running planks through the swim court.
+  floor(678, 133, 14, 244, 'coast');
+  for (let i = 0; i < 8; i++) box(676, 292 + i * 11, 3, 3, ink);
+  c.restore();
+}
