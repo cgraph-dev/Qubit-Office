@@ -1,6 +1,6 @@
 import { fleetDimensions } from '../../art/town/cityScale';
 import { lamp } from './lamplight';
-import { cityWidth } from './geography';
+import { cityWidth, roadLip } from './geography';
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
 const paints = ['#ffc542', '#58bfc2', '#ec5949', '#dce9ff', '#a185db', '#418ecc', '#db3738', '#599866', '#ff884a', '#303549', '#f4f6ef'];
@@ -429,7 +429,7 @@ export function paintVehicle(c: C, v: StreetVehicle, night=0) {
   c.save();
   if (v.north) {
     c.beginPath();
-    c.rect(20, 0, (cityWidth - 20) * 2, 400);
+    c.rect(roadLip * 2, -24, (cityWidth - roadLip * 2) * 2, 424);
     c.clip();
   }
   c.translate(v.x, v.y);

@@ -24,7 +24,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade } from './highlands';
 import { drivingLine } from './driving';
-import { beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -593,7 +593,7 @@ function* buildHarbor() {
     paintRim(ctx);
     ctx.restore();
     paintCoast(ctx);
-    ctx.save();ctx.scale(2,2);drawDistrict(ctx);ctx.restore();
+    ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
   }
   // Resample the large coast once per settled camera. Keep the water behind
   // its transparent shoreline and all animated layers on their original clocks.

@@ -41,6 +41,48 @@ export const boardwalks = [
 ] as const;
 export const riverBridge = [40, 16, 90, 16] as const;
 
+// The expressway mouths span both terrain caches. Paint after joining
+// the two surfaces and stop the traffic layer at the edge of the roof.
+export const roadLip = 10;
+export function roadPortals(c: CanvasRenderingContext2D) {
+  for (const [x, y, side] of [[0, 16, 1], [cityWidth, 165, -1]]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(side, 1);
+    const block = (x:number,y:number,w:number,h:number,color:string) => {
+      c.fillStyle = color;
+      c.fillRect(x,y,w,h);
+    };
+    block(-16,-24,roadLip+16,48,'#252537');
+    block(roadLip,-20,10,40,'#151826');
+    for(let i=0;i<10;i++)block(roadLip+i,-20,1,40,`rgba(69,75,94,${i/10})`);
+    for (const edge of [-24,20]) {
+      block(-17,edge,37,4,'#272639');
+      for (let j=-16;j<19;j+=5)block(j,edge+.5,4.6,2.7,'#c7af91');
+      block(17,edge+1,2,1.5,'#fff2a1');
+    }
+    // Grass over the cut, ribbed copper cap and two lit lane indicators.
+    block(-15,-19,16,38,'#385948');
+    for(let j=0;j<20;j++){
+      const u=-14+(j*7)%13, v=-18+(j*11)%34;
+      block(u,v,2,2,'#597b4b');
+      block(u,v,1.4,.65,'#a4bf63');
+    }
+    for(let j=-19;j<20;j+=5) {
+      block(2,j,6,4.5,'#687384');
+      block(2,j,1,4.5,'#b5cad0');
+      block(7,j,1,4.5,'#455263');
+      block(9,j,1,2.4,'#f1bc64');
+    }
+    for(const lane of [-11,11]){
+      block(4,lane-3,6,6,'#151729');
+      block(5,lane-2,3.8,4,lane*side<0?'#fc7856':'#69f6ca');
+      block(5,lane-1.6,3,.8,'#ffffce');
+    }
+    c.restore();
+  }
+}
+
 // A portal faces the track. Draw the recessed mouth below the train and the
 // retaining wall above it. Clip cars at the lip, including the last carriage.
 export const portals = [

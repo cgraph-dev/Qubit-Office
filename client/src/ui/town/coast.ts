@@ -557,22 +557,6 @@ export function* coast(
   line(rail, 6, '#b0a998');
   line(rail, 4, '#353441');
   tunnel(c, false);
-  // Road cuts at the edge end under a retaining wall, never in the ocean.
-  for (const [x, y, side] of [
-    [0, 16, 1],
-    [cityWidth, 165, -1],
-  ]) {
-    c.save();
-    c.translate(x, y);
-    c.scale(side, 1);
-    r(0, -16, 10, 32, ink);
-    for (let i = 0; i < 8; i++) {
-      r(0, -15 + i * 4, 7, 3, i % 2 ? '#73695a' : '#948975');
-      r(8, -16 + i * 4, 1, 3, i % 2 ? '#ffc653' : ink);
-    }
-    for (const j of [-16, 12]) r(9, j, 8, 4, stone);
-    c.restore();
-  }
   // Path aprons taper from the matching local garden paths to the sidewalks.
   for (const id of ['garden', 'farm']) {
     const [x, y, , h] = doors[id];
