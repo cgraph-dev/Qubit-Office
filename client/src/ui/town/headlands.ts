@@ -5,7 +5,7 @@ import { ridgePaving, roadGrain } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot } from './residential';
-import { bed, turf, wind } from '../../art/town/horticulture';
+import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth } from './geography';
@@ -57,7 +57,6 @@ export function* headlands() {
   c.fillStyle = '#82ad59';
   c.fill(land);
   yield;
-  turf(c, -margin.side, -margin.north, tile.width/3, tile.height/3);
   meadowMaterial(c, land);
   yield;
   snowfield(c, true);
@@ -125,11 +124,17 @@ export function* headlands() {
       }
       continue;
     }
-    c.fillStyle = '#486e34';
-    c.fillRect(x - 1, y, 2, 0.8);
-    c.fillRect(x - 0.6, y - 1.6, 0.7, 2);
-    c.fillStyle = i % 13 === 0 ? '#ffe87e' : i % 11 === 0 ? '#ffbfdb' : '#aad466';
-    c.fillRect(x, y - 2, 1.1, 1.1);
+    // Snap to the three-sample terrain cache so stems retain hard edges.
+    const u=Math.round(x*3)/3, v=Math.round(y*3)/3;
+    c.fillStyle='#386134';
+    c.fillRect(u-1,v,2,1/3);
+    c.fillRect(u-1/3,v-5/3,2/3,5/3);
+    c.fillStyle='#568543';
+    c.fillRect(u-1,v-1,2/3,2/3);
+    c.fillRect(u+1/3,v-4/3,2/3,1);
+    c.fillStyle=i%13===0?'#ffe87e':i%11===0?'#ffbfdb':'#aad466';
+    c.fillRect(u-1/3,v-2,2/3,2/3);
+    c.fillRect(u+2/3,v-5/3,1/3,2/3);
   }
   // The midway overlay fades into the surrounding gravel paths.
   const pad = document.createElement('canvas');

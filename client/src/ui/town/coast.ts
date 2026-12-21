@@ -190,23 +190,6 @@ export function* coast(
   c.restore();
   c.save();
   c.clip(shore);
-  // Soft, irregular meadow patches beneath the tufts, cached with the ground.
-  for (let n = 0; n < 860; n++) {
-    const x = (n * 1039) % cityWidth,
-      y = (n * 293) % 750;
-    for (let i = 0; i < 5; i++)
-      disc(
-        x + Math.sin(i + n) * 10,
-        y + Math.cos(i * 3 + n) * 7,
-        5 + ((i * n) % 12),
-        n % 3 ? '#285b4612' : '#f1da6615',
-      );
-  }
-  yield;
-  turf(c, 0, 0, cityWidth, 763);
-  // Apply the high-resolution meadow after the legacy turf fill. The former
-  // order painted the old tile over this pass, which made close zoom appear
-  // unchanged.
   meadowMaterial(c, shore);
   yield;
   dryCoast(c);

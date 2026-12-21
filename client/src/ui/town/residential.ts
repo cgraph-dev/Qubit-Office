@@ -22,8 +22,8 @@ const terraces = [
   [1304, 212, 220, 30],
   [1236, 264, 268, 32],
   [1236, 308, 316, 32],
-  [1272, 312, 316, 29],
-  [1304, 308, 316, 30],
+  [1268, 312, 316, 23],
+  [1296, 308, 316, 26],
 ].map(([x, y, lane, width]) => ({ x, y, lane, width, district: 'homes' as const }));
 // Vertical extent is shared by the roof, pointer target and walk checks.
 export const residences = [...cottages, ...terraces].map((house) => ({
@@ -37,7 +37,7 @@ export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
 export const terracePaths = [
   [1256, 220, 1304, 220],
   [1216, 268, 1256, 268],
-  [1216, 316, 1304, 316],
+  [1216, 316, 1296, 316],
   ...terraces.map(spur),
 ];
 
@@ -97,6 +97,23 @@ function elevation(house: House, variant: number) {
   c.scale(1, 0.86);
   residentialRoof(c, sun, shade, wall, variant % 4 !== 2);
   c.restore();
+  // Gable medallion and brass drip moulding above the front bay.
+  for (const [radius, col] of [
+    [6, ink],
+    [5, cream],
+    [4, shade],
+  ] as const) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(50, 32, radius, 0, Math.PI * 2);
+    c.fill();
+  }
+  for (const offset of [-2, 1]) r(50 + offset, 30, 1.4, 4, variant % 2 ? '#93edf4' : '#ffce87');
+  for (const side of [-1, 1])
+    for (let n = 0; n < 5; n++) {
+      r(49 + side * (9 + n * 5), 33 + n * 1.6, 2, 2, shade);
+      r(49 + side * (9 + n * 5), 33 + n * 1.6, 1, 1, cream);
+    }
   for (const u of [4, 92, 31, 66]) {
     r(u, 44, 4, 52, ink);
     r(u + 0.8, 44, 2.4, 51, shade);

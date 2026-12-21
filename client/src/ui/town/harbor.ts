@@ -31,7 +31,6 @@ import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { propSprite } from '../../world/render/props';
 import { drawTerrainFx } from './terrainFx';
-import { prepareTerrainAtlas } from './terrainWebGL';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = 4176 * 2,
@@ -545,7 +544,6 @@ export function harbor() {
 }
 
 export async function prepareHarbor() {
-  await prepareTerrainAtlas();
   const build = buildHarbor();
   let deadline = performance.now() + 12;
   for (;;) {

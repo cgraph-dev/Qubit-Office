@@ -34,8 +34,7 @@ export function commons(c: C, x: number, y: number, w: number, h: number, kind: 
   for (const u of [x + 6, a + 10]) {
     for (const v of [y + 8, y + h - 5]) bed(c, u, v, Math.floor(w / 2 - 16), kind);
   }
-  if(w>=112) for(const u of [x+17,x+w-17])seat(c,u,b-6);
-  else if(h>=94)seat(c,a,b-25);
+  if (w >= 112 && h >= 66) for (const u of [x + 17, x + w - 17]) seat(c, u, b - 6);
   if (h < 66) return;
   basin(c,a,b);
 }

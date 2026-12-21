@@ -13,29 +13,25 @@ function meadowPattern(c: CanvasRenderingContext2D) {
   const rand = mulberry32(42817);
   const [ink, jade, gold, lime] = finishes.grove;
   for (let i = 0; i < 1750; i++) {
-    const x = 4 + rand() * 376, y = 4 + rand() * 376;
-    const h = .5 + rand() * 1.8;
-    g.fillStyle = ink + '40';
-    g.beginPath();
-    g.ellipse(x, y, h, h * .29, 0, 0, Math.PI * 2);
-    g.fill();
+    const x = Math.floor(4 + rand() * 376),
+      y = Math.floor(4 + rand() * 376);
+    const h = 2 + Math.floor(rand() * 5);
+    g.fillStyle = ink + '66';
+    g.fillRect(x - 1, y, 3, 1 / 3);
     for (const d of [-1, 1, 0]) {
-      const u = x + d * h * .85, v = y - h * (d ? .68 : 1.25);
+      const u = x + (d * 2) / 3,
+        v = y - (d ? h : h + 2) / 3;
       g.fillStyle = d === 1 ? jade : d ? '#497b47' : '#659a4a';
-      g.beginPath();
-      g.moveTo(x, y);
-      g.quadraticCurveTo(u - .7, v, u, v);
-      g.quadraticCurveTo(u + .7, v, x, y);
-      g.fill();
+      g.fillRect(u, v, 2 / 3, y - v);
       g.fillStyle = i % 4 ? lime : '#f3e7a1';
-      g.fillRect(u - .25, v, .52, .45);
+      g.fillRect(u, v, 2 / 3, 1 / 3);
     }
     if (i % 22 === 0) {
       g.fillStyle = i % 3 ? '#fffae5' : '#ffb8cb';
-      g.fillRect(x - 1.3, y - 2.4, 2.6, .9);
-      g.fillRect(x - .5, y - 3.2, 1, 2.6);
+      g.fillRect(x - 1.3, y - 2.4, 2.6, 0.9);
+      g.fillRect(x - 0.5, y - 3.2, 1, 2.6);
       g.fillStyle = gold;
-      g.fillRect(x - .5, y - 2.4, 1, .9);
+      g.fillRect(x - 0.5, y - 2.4, 1, 0.9);
     }
   }
   const pattern = c.createPattern(tile, 'repeat')!;
@@ -45,11 +41,11 @@ function meadowPattern(c: CanvasRenderingContext2D) {
 
 export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D) {
   c.save();
-  c.imageSmoothingEnabled=false;
-  c.fillStyle = groundFinish(c,'grass');
+  c.imageSmoothingEnabled = false;
+  c.fillStyle = groundFinish(c, 'grass');
   c.fill(shore);
   meadow ??= meadowPattern(c);
-  c.globalAlpha = .42;
+  c.globalAlpha = 0.42;
   c.fillStyle = meadow;
   c.fill(shore);
   c.restore();

@@ -2135,7 +2135,7 @@ export function cityMap(
       openAt(openings,door,clock-(p.exitAt??p.pause));
     }
     // Cottage gates are individual addresses even though they share a district panel.
-    const nearby=[...outdoorLocals,...crowd.values()];
+    const nearby = [...pedestrians, ...crowd.values()];
     for(const {x,y} of residences){
       for(const p of nearby){
         if(Math.abs(p.x-2*x)>7||p.y<2*y-2||p.y>2*y+12)continue;
@@ -2180,7 +2180,7 @@ export function cityMap(
           (ox + (layer.x + 60) * scale < 0 ||
             ox + (layer.x - 60) * scale > canvas.width ||
             oy + (layer.y + 20) * groundY < 0 ||
-            oy + (layer.y - 100) * groundY > canvas.height)
+            oy + (layer.y - 128) * groundY > canvas.height)
         )
           continue;
         layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift);
