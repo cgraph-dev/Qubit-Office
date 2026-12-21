@@ -354,3 +354,12 @@ and span the fixes in this pass. They have no owner approval.
   exercised 48 workspaces. The browser accepted 6,221 and 5,373
   distinct canvas color strings respectively. This checks syntax
   and silent brush fallback. It does not measure contrast.
+
+## 2026-12-21 · Exterior lighting and street connections through ae23123c
+
+- Added northern precinct and southern commercial links and joined the airport loop to the mainland through two parking aisles. The final street check reached all 16,761 sampled centerline cells with each of eight single closures. The Chrome geography check found no violations across 21 paths, 14,678 walking cells, 49 sites and 66 footprints. The infrastructure suite passed 56 checks. Earlier routing runs covered 110 ordered critical trips and 2,352 venue trips.
+- Ground lighting now composites before aircraft. The overflight check captured the plane crossing a lit road. Eight interior palettes inform exterior lighting. The elevation tests covered 33 venue facades, 15 houses and the 16 open-air sites, including nighttime changes and repeatability.
+- Updated 11 road vehicle designs and three koi. Sampled 25,344 vehicle renders, 2,424 door renders, 15,808 gesture renders and 20 isolated animation sets. These counts measure programmatic coverage. Visual review is sampled.
+- Client build, strict type check and 1,819 client tests passed after the parking changes. Before the final parking adjustment the three night map runs measured 30, 30 and 28 ms p95 against 50.5 ms. Long-duration performance remains unverified.
+- Local evidence is in ~/Projects/Qubit-City-Review/masterplan21/index.html including overflight, elevations, fleet, transfer and terminal captures.
+- Open work includes restricted prison and harbor service routing, live vehicle diversions and dispatch, individual replacement of shared vegetation, animal and structural art, and visual inspection of remaining weather, theme and animation combinations. No final artwork approval recorded for this revision.
