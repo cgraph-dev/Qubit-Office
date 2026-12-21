@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Gramados, praças e calçadas usam os pisos dos interiores. Fachadas maiores preservam os acessos. O bar, os banhistas e o resgate compartilham a escala da praia, com novos quiosques, espreguiçadeiras e passarelas.
 - Cidade — Novo distrito oriental com duas passarelas e transporte para o aeroporto. Praia, parque, escola, quadras, jardins, piscina e zoológico ampliados. Mansão, cemitério e masmorra passam a compartilhar um jardim com bancos e caminhos.
 - Paisagem — A serra ganha relevo e trilhas em resolução tripla, e as luzes da roda-gigante e das barracas acendem ao anoitecer.
 

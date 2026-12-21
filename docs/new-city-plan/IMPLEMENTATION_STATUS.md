@@ -119,3 +119,19 @@ They use mock occupants with the clock fixed at noon or 23:00. Start with
 `district.png`, `zoo.png`, `estate.png`, `mountain.png` and `fair-night.png`.
 The original activities continue on the resized sports and leisure plots.
 Owner review is pending. No handbook-wide acceptance is implied.
+
+### Outdoor surfaces and pedestrian scale · 21 December
+
+The mainland and eastern district now use the room floor renderer for turf
+and paved approaches. The original street character is the reference unit.
+Nineteen façade widths changed within the existing street network. The
+hospital retains its helipad height. The beach keeps its 1120 × 384 footprint
+in map units. Its activity area has independent dimensions shared by players,
+bathers and rescue pickups. Pavilions and outer seating are scenery.
+
+Focused checks passed for 119 tests in 19 files, 2,352 directed sidewalk
+pairs and 28 infrastructure route pairs. Desktop mock captures under
+`~/Projects/Qubit-City-Review/materials-dec21/` use the same noon clock and
+district camera as `districts-dec21/`. See `district.png`, `beach.png`,
+`bar.png`, `downtown.png` and `east.png`. Visual approval remains open.
+These are game proportions. No surveyed metric scale is implied.
