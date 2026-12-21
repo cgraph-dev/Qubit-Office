@@ -1,3 +1,4 @@
+import { streetLighting } from './nightNetwork';
 import {activityScale,cityScale} from './cityScale';
 import {openAt} from './automaticDoor';
 import { fairNeon } from '../../art/town/greenway';
@@ -262,6 +263,7 @@ export function cityMap(
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = cityScale.person;
+  const lightStreets = streetLighting();
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.
   const pitch = classic ? 1 : groundPitch;
@@ -1716,6 +1718,7 @@ export function cityMap(
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
     const draw = !map.hidden;
+    const ambient = cityAmbient(ctx.prefs.daylight);
     if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : draw ? 30 : 1000 / 75, dirty)) return;
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
@@ -1788,7 +1791,9 @@ export function cityMap(
       }
       terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
     }
-    if (draw && !classic) dispatch(c, clock, false, incident);
+    if (draw && !classic) {
+      dispatch(c, clock, false, incident);
+    }
     // Mark only the actual route returned by the pedestrian network.
     if (draw && me.route.length) {
       c.save();
@@ -2030,7 +2035,6 @@ export function cityMap(
     }
     visible.clear();
     activeFeet.clear();
-    const ambient = cityAmbient(ctx.prefs.daylight);
     if (draw && !classic) bankAndPuddles(c,stopBenches,currentWeather() === 'rain',quiet.checked ? 0 : clock,ambient.night,sparse.getAttribute('aria-pressed') === 'true');
     if (draw && chapelPath) duskTrail(c, chapelPath.path, ambient.night, clock);
     const streetTheme = seasonalThemeFor(ctx.prefs.theme, new Date());
@@ -2184,7 +2188,7 @@ export function cityMap(
         if (vehicle && (depth === layers.length || vehicle.y <= layers[depth].y)) {
           if (vehicle.y > y) break;
           nextVehicle++;
-          paintVehicle(c, vehicle);
+          paintVehicle(c, vehicle, ambient.night);
           continue;
         }
         if (layers[depth].y > y) break;
@@ -2881,11 +2885,14 @@ export function cityMap(
       flights(c,clock,ambient.night);
       flurries(c,clock,lowFx);
     }
-    sky(c, clock, lots.airport, width, height);
+    sky(c, clock, lots.airport, width, height, ambient.night);
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
-    if (!classic) fairNeon(c, clock, ambient.night);
+    if (!classic) {
+      lightStreets(c, ambient.night);
+      fairNeon(c, clock, ambient.night);
+    }
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();

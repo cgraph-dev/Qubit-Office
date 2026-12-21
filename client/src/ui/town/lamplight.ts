@@ -22,7 +22,7 @@ export function lamp(
   y: number,
   radius: number,
   strength: number,
-  color: 'amber' | 'ice' | 'rose' = 'amber',
+  color: 'amber' | 'ice' | 'rose' | 'mint' = 'amber',
 ) {
   if (strength <= 0.01) return;
   let bulb = bulbs.get(color);
@@ -30,7 +30,7 @@ export function lamp(
     bulb = document.createElement('canvas');
     bulb.width = bulb.height = 64;
     const g = bulb.getContext('2d')!;
-    const shade = { amber: '#ffac3a', ice: '#68dbff', rose: '#ff5b83' }[color];
+    const shade = { amber: '#ffac3a', ice: '#68dbff', rose: '#ff5b83', mint: '#46ffc0' }[color];
     const glow = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     glow.addColorStop(0, '#fffce7');
     glow.addColorStop(0.17, shade + 'cd');

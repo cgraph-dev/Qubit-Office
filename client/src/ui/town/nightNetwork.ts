@@ -1,0 +1,90 @@
+import { vehicleLanes } from './geography';
+import { track } from './streetTrack';
+import { avenues, shuttleRoad } from './expansion';
+import { lamp } from './lamplight';
+import { residences } from './residential';
+
+type Point = { x: number; y: number; path: boolean };
+
+// Build from centre lines, in half-sized plan units. Keep poles on the
+// kerb, clear of crossing lanes, tight bends and duplicate route segments.
+export function lightSites() {
+  const sites: Point[] = [];
+  const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad)];
+  const occupied = new Set<number>();
+  const key = (x:number,y:number) => Math.round(x/4)+2048*Math.round(y/4);
+  for (const path of paths) for (const p of path) occupied.add(key(p.x,p.y));
+  function place(x:number,y:number,path:boolean) {
+    for(let i=-8;i<=8;i+=4) for(let j=-8;j<=8;j+=4)
+      if(occupied.has(key(x+i,y+j)))return;
+    if(sites.some(p=>Math.hypot(p.x-x,p.y-y)<44))return;
+    sites.push({x,y,path});
+  }
+  for(const path of paths) {
+    for(let i=32;i<path.length-12;i+=72){
+      const {x,y,angle}=path[i];
+      if(Math.cos(angle-path[i+12].angle)<.97)continue;
+      for(const side of [-1,1]){
+        const count=sites.length;
+        place(x-side*16*Math.sin(angle),y+side*16*Math.cos(angle),false);
+        if(sites.length>count)break;
+      }
+    }
+  }
+  for(const line of avenues) for(let i=2;i<line.length;i+=2){
+    const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
+    const length=Math.hypot(dx,dy);
+    for(let d=38;d<length-14;d+=78)place(x+(dx*d-8*dy)/length,y+(dy*d+8*dx)/length,true);
+  }
+  return sites;
+}
+
+let sites: Point[] | undefined;
+export function streetLighting(){
+  let cache: HTMLCanvasElement | undefined;
+  let previous='';
+  return (c:CanvasRenderingContext2D, night:number)=>{
+    if(night<.02)return;
+    const {width,height}=c.canvas;
+    const m=c.getTransform();
+    const key=[width,height,m.a,m.d,m.e,m.f].join('/');
+    cache ??= document.createElement('canvas');
+    const g=cache.getContext('2d')!;
+    if(key!==previous || g.isContextLost?.()){
+      if(cache.width!==width)cache.width=width;
+      if(cache.height!==height)cache.height=height;
+      g.resetTransform();
+      g.clearRect(0,0,width,height);
+      g.setTransform(m);
+      g.scale(2,2);
+      for(const {x,y,path} of sites ??= lightSites()){
+        const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
+        if(u < -70*m.a || u > width+70*m.a || v < -65*m.d || v > height+90*m.d)continue;
+        const h=path?9:15;
+        g.save();
+        g.translate(x,y);
+        g.scale(1,.58);
+        lamp(g,0,0,path?22:34,.63,path?'ice':'amber');
+        g.restore();
+        g.fillStyle='#19263c';
+        g.fillRect(x-1,y-h,2,h);
+        g.fillRect(x-2,y-2,4,2);
+        g.fillStyle='#a88c72';
+        g.fillRect(x-.65,y-h,.7,h-2);
+        g.fillStyle='#243044';
+        g.fillRect(x-3,y-h-2,6,5);
+        g.fillStyle=path?'#d1ffff':'#fff3b5';
+        g.fillRect(x-2,y-h-1,4,3);
+        lamp(g,x,y-h,path?11:16,.95,path?'ice':'amber');
+      }
+      // Warm spill from the porches and the court lights onto the public ways.
+      for(const {x,y} of residences)lamp(g,x,y-4,15,.88);
+      previous=key;
+    }
+    c.save();
+    c.resetTransform();
+    c.globalAlpha=night;
+    c.drawImage(cache,0,0);
+    c.restore();
+  };
+}

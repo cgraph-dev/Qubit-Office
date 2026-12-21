@@ -27,7 +27,7 @@ export function cityLight(
   c.save();
   c.globalCompositeOperation = 'multiply';
   c.fillStyle = rgbCss(a.outside);
-  c.globalAlpha = .90;
+  c.globalAlpha = .90 - .29 * a.night;
   const view = c.getTransform();
   c.fillRect(-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d);
   sunlight(c,a.solar);

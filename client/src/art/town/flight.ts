@@ -1,3 +1,4 @@
+import { lamp } from '../../ui/town/lamplight';
 // The terminal artwork uses a 544 × 132 grid, with runway 09 at y=28.
 // Alternate the training pass with a scheduled service at stand 02.
 // Join the runway's quadratic speed curve at the same position and velocity.
@@ -77,7 +78,7 @@ export function flight(t: number, [cx, bottom, w, h]: readonly number[], width: 
   };
 }
 
-export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number) {
+export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, night = 0) {
   const { x, y, angle, scale, height, serviceTime } = flight(t, airport, width);
   const view = c.getTransform();
   const margin = 96 * scale * view.a;
@@ -87,10 +88,10 @@ export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly nu
   // Ease to a bounded screen span on overflights, preserving stand scale at touchdown.
   const airborne = Math.min(scale,c.canvas.width*.23/(90*view.a));
   const blend = height*height*(3-2*height);
-  jet(c,x,y,angle,scale+(airborne-scale)*blend,height,serviceTime,t);
+  jet(c,x,y,angle,scale+(airborne-scale)*blend,height,serviceTime,t,night);
 }
 
-export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,scale:number,height:number,serviceTime=-1,t=0){
+export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,scale:number,height:number,serviceTime=-1,t=0,night=0){
   c.save();
   c.translate(x, y);
   c.scale(scale, scale);
@@ -141,6 +142,7 @@ export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,sc
     c.fillRect(0,9.5,.7,1);
     c.fillStyle = side < 0 ? '#ff5550' : '#5dffa8';
     c.fillRect(-17, 16, 4, 2);
+    lamp(c,-18,21,t%1.2<.12?11:6,night,side<0?'rose':'mint');
     if (t % 1.2 < 0.12) {
       c.fillStyle = '#ffffd3';
       c.fillRect(-16, 16, 2, 2);
@@ -193,6 +195,15 @@ export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,sc
       c.fillStyle = '#f59d57';
       c.fillRect(16, 5 + walk * 9, 2, 2);
     }
+  }
+  if(night>.02){
+    lamp(c,30,0,11,night,'ice');
+    lamp(c,-35,0,8,night,'ice');
+    lamp(c,-4,0,9,night*(.5+.5*Math.cos(t*6)),'rose');
+    c.fillStyle='#fff4a8';
+    c.globalAlpha=night;
+    for(let i=-16;i<=20;i+=4)for(const y of [-3,2])c.fillRect(i,y,2,1.5);
+    c.globalAlpha=1;
   }
   panel('#ec5944', -35, 0, -29, -2, -18, 0, -29, 2);
   c.restore();

@@ -120,7 +120,8 @@ export function paintWindows(
     const sun = Math.sin(t * 0.36 + phase);
     const brightness = actor
       ? 1
-      : !visit?.atWork && night > 0.4 ? 0
+      // Fixed circuits prevent whole facades from blinking together at dusk.
+      : night > .4 ? (visit?.atWork || warm || Math.cos(phase) > -.15 ? 1 : .12)
       : Math.max(0, Math.min(1, 0.5 + 6 * (sun + (warm ? 0.74 : -0.95) + night * 0.65)));
     const lit = brightness > 0.5;
     if (brightness < 1) {
@@ -130,7 +131,7 @@ export function paintWindows(
     if (brightness > 0) {
       const alpha = c.globalAlpha;
       c.globalAlpha = alpha * brightness;
-      c.fillStyle = night > 0.4 ? '#ffb859' : '#ffda89';
+      c.fillStyle = night > 0.4 ? (warm || Math.sin(phase)>0 ? '#ffe393' : '#c1faff') : '#ffda89';
       c.fillRect(x - 0.7, y - 0.7, w + 1.4, h + 1.4);
       c.globalAlpha = alpha;
     }

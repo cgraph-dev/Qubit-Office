@@ -1,3 +1,4 @@
+import { lamp } from './lamplight';
 import { cityWidth } from './geography';
 type C = CanvasRenderingContext2D;
 type Point = [number, number];
@@ -400,7 +401,25 @@ export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[],
   return visible.sort((a, b) => a.y - b.y);
 }
 
-export function paintVehicle(c: C, v: StreetVehicle) {
+let beam: HTMLCanvasElement | undefined;
+function headlights(c: C) {
+  if (!beam) {
+    beam=document.createElement('canvas');
+    beam.width=96;
+    beam.height=64;
+    const g=beam.getContext('2d')!;
+    const light=g.createLinearGradient(0,0,96,0);
+    light.addColorStop(0,'#fffae5c4');
+    light.addColorStop(.38,'#ffe9b657');
+    light.addColorStop(1,'#c7eaff00');
+    g.fillStyle=light;
+    g.beginPath();
+    g.moveTo(0,28);g.lineTo(96,0);g.lineTo(96,64);g.lineTo(0,36);g.fill();
+  }
+  c.drawImage(beam,0,-8,24,16);
+}
+
+export function paintVehicle(c: C, v: StreetVehicle, night=0) {
   c.save();
   if (v.north) {
     c.beginPath();
@@ -409,6 +428,24 @@ export function paintVehicle(c: C, v: StreetVehicle) {
   }
   c.translate(v.x, v.y);
   c.scale(2, 2);
+  if(night>.02){
+    c.save();
+    c.scale(1,.86);
+    c.rotate(v.angle);
+    const reach=v.model===5?16:v.model===8?8:v.model===4?12:14;
+    c.translate(reach-1,0);
+    c.globalCompositeOperation='screen';
+    c.globalAlpha=night;
+    for(const side of [-1,1]){
+      c.save();
+      c.translate(0,side*(v.model===8?.65:3.6));
+      headlights(c);
+      lamp(c,0,0,7,1,'ice');
+      lamp(c,-2*reach+2,0,v.braking?9:5,v.braking?1:.76,'rose');
+      c.restore();
+    }
+    c.restore();
+  }
   roadVehicle(c, v.model, v.angle, (v.distance ?? v.index) / 2, v.braking, true, v.signal, v.bus?.seats);
   c.restore();
 }

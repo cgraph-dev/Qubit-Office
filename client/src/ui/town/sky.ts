@@ -107,7 +107,7 @@ export function gullFlight(t: number, i: number, width: number) {
   return { x, height, phase };
 }
 
-export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, mapHeight: number) {
+export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, mapHeight: number, night = 0) {
   const a = ghostOffset(t);
   const x = (t * 32 + 815) % (width + 120) - 60;
   const swoop = Math.max(0, Math.sin(t * .49)) ** 4;
@@ -157,5 +157,5 @@ export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly nu
     }
     c.restore();
   }
-  fly(c, t, airport, width);
+  fly(c, t, airport, width, night);
 }
