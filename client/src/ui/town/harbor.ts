@@ -1,3 +1,4 @@
+import { squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
 import { annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
@@ -491,6 +492,7 @@ street(608, 592, 608, 604);
 for (const [x, y] of benches) {
   if (y === 1200 && x >= 1152 && x <= 1336) street(x / 2, 600, x / 2, 604);
 }
+for(const path of squareWalks)street(...path);
 for (const path of avenues) street(...path);
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);

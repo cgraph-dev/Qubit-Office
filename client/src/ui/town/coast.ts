@@ -1,3 +1,4 @@
+import { publicSquares } from './publicSquares';
 import {fountainLayer} from './fountain';
 import { groundFinish } from '../../art/town/surfaces';
 import { commons, lake } from './districtGround';
@@ -753,15 +754,14 @@ export function* coast(
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
   // The waterfront cove retains its small boardwalk and swimming buoys.
   for(const [x,y,w,h,kind] of [
-    [62,369,116,82,1],[190,350,92,44,0],[190,409,68,58,1],
-    [170,40,266,80,2],[520,38,70,62,1],[602,44,74,60,2],
-    [1306,426,124,150,0],[1456,426,124,150,1],
+    [190,350,92,44,0],[190,409,68,58,1],
+    [520,38,70,62,1],[602,44,74,60,2],
     [1038,350,72,68,2],[1130,448,66,44,2],
-    [750,650,222,96,0],
   ]){
     commons(c,x,y,w,h,kind);
     if(h>=66) layers.push(fountainLayer(x+w/2,y+h/2));
   }
+  publicSquares(c);
   lake(c);
   for(let j=0;j<29;j++){
     const x=1392+j*24;

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Ruas — Novos caminhos na serra, praças de música no oeste, estufas no bairro agrícola e feira no cais.
+
 - Arquipélago — Aeroporto deslocado para norte, com quatro bacias, acessos transversais, jardins e passarelas até o terminal.
 
 - Emergências — Quando o acesso à prisão está ocupado, o caminhão segue pela nova rua paralela até a cancela.
