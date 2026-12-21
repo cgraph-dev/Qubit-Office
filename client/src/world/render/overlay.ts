@@ -872,7 +872,7 @@ export class Overlay {
   /** Larguras das partes da etiqueta. O selo da ferramenta ("CODEX", "GROK"), como o "SUB", só aparece fora do modo compacto. */
   private identityBadge(l:Label){
     const ch=l.ch;
-    if(ch===this.sim.visitor)return visitorBadge();
+    if(ch===this.sim.visitor)return visitorBadge(ch.info.name);
     if(ch.id.startsWith('venue-host/'))return l.compact?'NPC':(['LEAD','LIAISON','REVIEW'][Number(ch.id.split('/')[2])]??'NPC');
     if(ch.id.startsWith('resident/'))return l.compact?'':'LOCAL';
     return ch.info.kind==='sub'&&!l.compact?'SUB':'';
@@ -997,6 +997,7 @@ export function sayIcon(text: string): string {
 }
 
 /** Selo da etiqueta do visitante (cena Visita), no lugar do "SUB". */
-export function visitorBadge(): string {
-  return tr('visitante').toLocaleUpperCase();
+export function visitorBadge(name = ''): string {
+  const badge = tr('visitante').toLocaleUpperCase();
+  return name.trim().toLocaleUpperCase() === badge ? '' : badge;
 }

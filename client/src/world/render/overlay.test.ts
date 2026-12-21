@@ -1,9 +1,14 @@
 // Regras puras da camada de texto do mundo (balões e enquadramento).
 import { describe, expect, it } from 'vitest';
 import { overviewFrame } from '../camera';
-import { rationBubbles, waitBubbleText } from './overlay';
+import { visitorBadge, rationBubbles, waitBubbleText } from './overlay';
 
 describe('balões', () => {
+  it('omits a repeated visitor name but keeps the badge for named players', () => {
+    expect(visitorBadge('  '+visitorBadge().toLocaleLowerCase()+' ')).toBe('');
+    expect(visitorBadge('Ada')).toBeTruthy();
+  });
+
   it('espera: só o motivo, sem o prefixo redundante', () => {
     expect(waitBubbleText('aprovar uma permissão')).toBe('Aprovar uma permissão');
     expect(waitBubbleText('Precisa de você: escolher uma opção')).toBe('Escolher uma opção');
