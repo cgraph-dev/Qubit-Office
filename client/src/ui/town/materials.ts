@@ -272,16 +272,34 @@ export function windowBay(c: C, x: number, y: number, w: number, h: number, lit 
 
 // Shared south-facing gable. Both standing-seam planes recede 25 units
 // behind the carved verge. Keep all fittings within the 100-unit elevation.
-export function residentialRoof(c: C, sun: string, shade: string, plaster: string, solar: boolean) {
+// Heights at the eaves, break points and ridge. Eight cottages, then
+// seven townhouses in lot order. All share a 100-unit frontage.
+export const roofProfiles = [
+  [19,14,9,4,0,4,9,14,19], [19,7,3,1,0,1,3,7,19],
+  [18,9,0,6,12,6,0,9,18], [16,12,8,4,0,0,0,8,16],
+  [18,16,10,2,0,2,10,16,18], [19,10,0,3,6,9,12,15,18],
+  [19,10,6,0,5,0,6,10,19], [17,5,4,3,0,3,4,5,17],
+  [18,6,0,0,0,0,0,6,18], [14,10,6,3,0,3,6,10,14],
+  [16,8,0,0,0,4,8,12,16], [19,9,6,3,0,3,6,9,19],
+  [12,6,0,4,8,4,0,6,12], [18,15,12,9,6,3,0,10,19],
+  [18,10,2,0,0,0,2,10,18],
+] as const;
+export function residentialRoof(c: C, sun: string, shade: string, plaster: string, solar: boolean, house?: number) {
+  const profile = house === undefined ? undefined : roofProfiles[house];
+  function roofY(x: number) {
+    if (!profile) return Math.abs(x - 50) * .44;
+    const u = Math.max(0, x - 3) * 8 / 94, k = Math.min(7, Math.floor(u));
+    return profile[k] + (profile[k+1]-profile[k]) * (u-k);
+  }
   const bar = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
   const ink = '#25233d';
   for (let x = 3; x <= 97; x++) {
-    const y = Math.abs(x - 50) * 0.44;
+    const y = roofY(x);
     bar(x, y, 1.1, 28, ink);
-    bar(x, y + 1, 1.1, 24, x < 50 ? sun : shade);
+    bar(x, y + 1, 1.1, 24, x === 3 || roofY(x-1) > y ? sun : shade);
     if ((x - 3) % 5 === 0) {
       bar(x, y, 1, 25, '#15243cac');
       bar(x + 1, y + 1, 0.8, 24, '#c7fcff88');
@@ -292,8 +310,8 @@ export function residentialRoof(c: C, sun: string, shade: string, plaster: strin
       bar(x, y + 28, 1.1, 2.4, '#592e4255');
     }
   }
-  bar(48, 0, 4, 26, ink);
-  bar(49, 1, 2, 24, '#d7c68b');
+  bar(48, roofY(50), 4, 26, ink);
+  bar(49, roofY(50)+1, 2, 24, '#d7c68b');
   // Brick chimney, cap, flue and shadow on the west slope.
   bar(22, 14, 11, 5, '#25162e55');
   bar(19, 5, 9, 14, ink);
@@ -303,7 +321,7 @@ export function residentialRoof(c: C, sun: string, shade: string, plaster: strin
   bar(18, 5, 11, 4, '#ce926b');
   bar(19, 5, 9, 2, ink);
   if (solar) for (let j = 0; j < 12; j++) {
-    const y = 9 + j * 0.44;
+    const y = roofY(64+j)+3;
     bar(64 + j, y, 1.1, 12, ink);
     bar(64 + j, y + 1, 0.8, 10, j % 4 ? '#5a84bb' : '#afcfff');
     bar(64 + j, y + 6, 1.1, 0.7, '#c4e6f8');

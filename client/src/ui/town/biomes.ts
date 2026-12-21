@@ -140,16 +140,25 @@ export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
       kind === 'cherry' ? ['#762e58', '#d65778', '#ff9fa9', '#ffedf0'] :
       [finishes.grove[0], '#28765a', '#69a952', finishes.grove[3]];
     for (let row = 0; row < 5; row++) {
-      const count = [3, 4, 4, 3, 2][row];
+      const count = (kind === 'maple' ? [2,4,4,3,1] :
+        kind === 'cherry' ? [3,4,4,4,3] : [3,4,4,3,2])[row];
       for (let j = 0; j < count; j++) {
         const u = (j - (count - 1) / 2) * 6 + rand() - .5;
         const v = -15 - row * 4.65 + Math.abs(u) * .22 + rand();
-        const r = 4.7 + rand();
+        const r = (kind === 'maple' ? 4.4 : 4.7) + rand();
         c.save();
         c.translate(u, v);
         c.scale(j % 2 ? r : -r, r);
+        if (kind === 'maple') {
+          silhouette(c,'M0 1L-.37 .52L-1 .61L-.8 .16L-1 -.21L-.54 -.19L-.65 -.76L-.25 -.53L0 -1.12L.28 -.56L.81 -.77L.62 -.16L1 -.24L.77 .22L.94 .55L.31 .63Z',colors[1],colors[0],.15);
+          silhouette(c,'M-.9 -.1L-.45 -.06L-.51 -.56L-.16 -.35L0 -.94L.22 -.31L.63 -.58L.44 -.04L.8 -.1L.12 .29L0 .78L-.08 .21Z',colors[2]);
+        } else if (kind === 'cherry') {
+          silhouette(c,'M-.89 .18Q-1.23 -.49 -.62 -.56Q-.38 -1.16 .05 -.77Q.67 -1.12 .68 -.49Q1.22 -.21 .88 .3Q.74 .92 .1 .74Q-.61 1.16 -.89 .18Z',colors[1],colors[0],.14);
+          silhouette(c,'M-.88 -.08Q-.83 -.63 -.52 -.45Q-.31 -1 .07 -.62Q.62 -.89 .55 -.36Q.91 -.28 .82 .02Q.33 -.24 .17 .17Q-.11 -.13 -.37 .26Q-.5 -.23 -.88 -.08Z',colors[2]);
+        } else {
         silhouette(c, 'M-1 .35L-.86 -.08L-1 -.18L-.62 -.7L-.46 -.67L-.22 -1L0 -.87L.35 -1L.56 -.68L.84 -.63L.8 -.43L1 -.18L.88 .05L1 .41L.7 .43L.64 .74L.34 .68L.13 .98L-.15 .82L-.49 .96L-.54 .63L-.87 .62L-.72 .39Z', colors[1], colors[0], .14);
         silhouette(c, 'M-.9 -.18L-.53 -.64L-.22 -.91L.05 -.74L.33 -.9L.79 -.37L.43 -.45L.6 -.08L.2 -.24L-.03 .21L-.24 -.12L-.72 .15L-.57 -.27Z', colors[2]);
+        }
         c.restore();
         for (let k = 0; k < 18; k++) {
           const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * (r - .7);

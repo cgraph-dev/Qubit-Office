@@ -100,7 +100,7 @@ function elevation(house: House, variant: number) {
   }
   c.save();
   c.scale(1, 0.86);
-  residentialRoof(c, sun, shade, wall, variant % 4 !== 2);
+  residentialRoof(c, sun, shade, wall, variant % 4 !== 2, variant);
   c.restore();
   soffit(c,7,43,86);
   // Gable medallion and brass drip moulding above the front bay.
