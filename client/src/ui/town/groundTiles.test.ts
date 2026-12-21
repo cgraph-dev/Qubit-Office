@@ -6,8 +6,9 @@ afterEach(() => vi.unstubAllGlobals());
 it('uploads bounded chunks and shares rounded edges at a fractional camera offset', () => {
   const putImageData = vi.fn();
   const getImageData = vi.fn();
+  const preview = vi.fn();
   const drawImage = vi.fn();
-  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ putImageData }) }) });
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ putImageData, drawImage: preview }) }) });
   const source = { width: 4200, height: 900, getContext: () => ({ getImageData }) };
   const tiles = groundTiles(source as unknown as HTMLCanvasElement);
   let result = tiles.next();
@@ -26,4 +27,14 @@ it('uploads bounded chunks and shares rounded edges at a fractional camera offse
   const [left, right] = drawImage.mock.calls;
   expect(left[1] + left[3]).toBe(right[1]);
   expect(left[2]).toBe(right[2]);
+  expect(left[0].width).toBe(1536);
+  expect(preview).toHaveBeenCalledTimes(3);
+  drawImage.mockClear();
+  result.value({
+    getTransform: () => ({ a:.2,d:.172,e:0,f:0 }),
+    canvas:{width:800,height:600},
+    drawImage,save:vi.fn(),restore:vi.fn(),resetTransform:vi.fn(),
+  } as unknown as CanvasRenderingContext2D);
+  expect(drawImage.mock.calls.map(([tile])=>tile.width)).toEqual([384,384,282]);
+  expect(drawImage.mock.calls[0][3]).toBe(drawImage.mock.calls[1][1]);
 });

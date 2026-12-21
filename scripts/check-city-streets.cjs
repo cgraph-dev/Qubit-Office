@@ -13,8 +13,8 @@ const renderer = buildSync({
       window.doorOffset = id => (setback(id) + 5) * 2 / lots[id][3];
       window.checkSeams = () => {
         const source = document.createElement('canvas');
-        source.width = source.height = 1800;
-        source.getContext('2d').fillRect(0, 0, 1800, 1800);
+        source.width = source.height = 2400;
+        source.getContext('2d').fillRect(0, 0, 2400, 2400);
         const tiles = groundTiles(source);
         let result = tiles.next();
         while (!result.done) result = tiles.next();
@@ -23,7 +23,7 @@ const renderer = buildSync({
         screen.width = screen.height = 96;
         const c = screen.getContext('2d', { willReadFrequently: true });
         let frames = 0;
-        for (const scale of [0.63, 1, 1.37, 2, 3]) {
+        for (const scale of [0.25, 0.375, 0.63, 1, 1.37, 2, 3]) {
           const pitch = scale * groundPitch;
           for (let i = 0; i < 32; i++) {
             c.resetTransform();

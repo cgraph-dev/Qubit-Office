@@ -6,7 +6,7 @@ export function* groundTiles(source: HTMLCanvasElement) {
   // Read only one tile at a time from the CPU-backed construction surface.
   const pixels = source.getContext('2d')!;
 
-  const tiles: { tile: HTMLCanvasElement; x: number; y: number }[] = [];
+  const tiles: { tile: HTMLCanvasElement; preview: HTMLCanvasElement; x: number; y: number }[] = [];
   for (let y = 0; y < source.height; y += size) {
     for (let x = 0; x < source.width; x += size) {
       const tile = document.createElement('canvas');
@@ -14,8 +14,16 @@ export function* groundTiles(source: HTMLCanvasElement) {
       tile.height = Math.min(size, source.height - y);
       const ctx = tile.getContext('2d', { willReadFrequently: true })!;
       ctx.putImageData(pixels.getImageData(x, y, tile.width, tile.height), 0, 0);
+      // Downsample once while the tile is resident. The overview samples
+      // 1/16 of its pixels, with identical projected seams at both levels.
+      const preview = document.createElement('canvas');
+      preview.width = Math.ceil(tile.width/4);
+      preview.height = Math.ceil(tile.height/4);
+      const small = preview.getContext('2d')!;
+      small.imageSmoothingQuality = 'medium';
+      small.drawImage(tile,0,0,preview.width,preview.height);
+      tiles.push({ tile, preview, x, y });
       yield;
-      tiles.push({ tile, x, y });
     }
   }
   source.width = source.height = 0;
@@ -27,12 +35,13 @@ export function* groundTiles(source: HTMLCanvasElement) {
     ctx.save();
     ctx.resetTransform();
     ctx.imageSmoothingEnabled=Math.max(a,d)*2<3;
-    for (const { tile, x, y } of tiles) {
+    const distant = Math.max(a,d) <= 3/8;
+    for (const { tile, preview, x, y } of tiles) {
       const left = u(x), top = v(y);
       if (left >= ctx.canvas.width || top >= ctx.canvas.height) continue;
       const right = u(x + tile.width), bottom = v(y + tile.height);
       if (right <= 0 || bottom <= 0) continue;
-      ctx.drawImage(tile, left, top, right - left, bottom - top);
+      ctx.drawImage(distant ? preview : tile, left, top, right - left, bottom - top);
     }
     ctx.restore();
   };
