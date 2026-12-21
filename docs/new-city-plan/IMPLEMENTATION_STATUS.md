@@ -135,3 +135,27 @@ pairs and 28 infrastructure route pairs. Desktop mock captures under
 district camera as `districts-dec21/`. See `district.png`, `beach.png`,
 `bar.png`, `downtown.png` and `east.png`. Visual approval remains open.
 These are game proportions. No surveyed metric scale is implied.
+
+### Exterior detail and entry motion · 21 December
+
+HQ standing sprites are the scale reference. Activity transforms cancel the
+lot stretch and ground pitch. Swimming and reclining retain their custom
+illustrations. All 15 residential addresses retain pedestrian access. Their
+single-storey façades reserve a 33-unit door height. Street doors use arrival
+and departure timing, while individual cottages use threshold proximity.
+
+The refreshed exterior includes ridge grass, residential and commercial
+planters, caravan decks, fountain jets and farm and zoo animal art. The new
+path on the east side of the pool fixes the park detour without changing
+the walking distance limit.
+
+The client build and typecheck passed. Focused Vitest coverage passed 226
+tests in 23 files. The sidewalk check covered 2,352 directed pairs and the
+infrastructure audit covered 28 route pairs and 47 crossings.
+
+Local noon mock captures are in `~/Projects/Qubit-City-Review/exterior-dec21/`.
+Review `grass.png`, `terraces.png`, `trailers.png`, `hotel.png`, `farm.png`,
+`zoo.png`, `spring.png` and `pool-path.png`. The separate `motion.png` strip
+uses five controlled frames of the cottage renderer and fountain. The closed
+frames matched exactly. This does not verify each live doorway or constitute
+owner approval.

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Chalés com entradas na escala do escritório, portas deslizantes, gramados mais nítidos, vasos do escritório, fontes com jatos e reflexos, novos detalhes nos animais e no camping. A praça da piscina agora tem uma ligação direta com o parque.
 - Cidade — Gramados, praças e calçadas usam os pisos dos interiores. Fachadas maiores preservam os acessos. O bar, os banhistas e o resgate compartilham a escala da praia, com novos quiosques, espreguiçadeiras e passarelas.
 - Cidade — Novo distrito oriental com duas passarelas e transporte para o aeroporto. Praia, parque, escola, quadras, jardins, piscina e zoológico ampliados. Mansão, cemitério e masmorra passam a compartilhar um jardim com bancos e caminhos.
 - Paisagem — A serra ganha relevo e trilhas em resolução tripla, e as luzes da roda-gigante e das barracas acendem ao anoitecer.
