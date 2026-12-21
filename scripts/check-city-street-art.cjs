@@ -20,7 +20,8 @@ async function review(){
     const result=await page.evaluate(()=>{
       const {lines,streetProp,shelter,roofProfiles,residences}=cityArt;
       const sites=[...new Set(lines.flatMap(line=>line.stops.map(stop=>stop[2])))];
-      const labels=['tree','pine','parasol','flowers','rock','lamp','bush',...sites];
+      const props=['tree','pine',...['parasol','flowers','rock','lamp','bush'].flatMap(name=>[0,1,2,3].map(i=>name+' '+i))];
+      const labels=[...props,...sites];
       const sheet=document.createElement('canvas');
       sheet.width=1400;sheet.height=Math.ceil(labels.length/7)*192;
       const g=sheet.getContext('2d');
@@ -30,8 +31,8 @@ async function review(){
         tile.width=200;tile.height=164;
         const c=tile.getContext('2d');
         c.translate(100,145);c.scale(3,3);
-        if(i<7){
-          const p=streetProp(name,500,310,i);
+        if(i<props.length){
+          const [kind,index='0']=name.split(' ');const p=streetProp(kind,500,310,+index);
           c.drawImage(p.canvas,-p.ax,-p.ay,p.width,p.height);
         }else shelter(c,0,0,0,name);
         const pixels=c.getImageData(0,0,200,164).data;
@@ -47,7 +48,7 @@ async function review(){
       return {unique:art.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
     const {image,...counts}=result;
-    assert.equal(counts.unique,counts.stops+7);
+    assert.equal(counts.unique,counts.stops+22);
     assert.equal(counts.profiles,counts.houses);
     if(process.argv[2])await fs.writeFile(process.argv[2],Buffer.from(image.split(',')[1],'base64'));
     console.log(counts);

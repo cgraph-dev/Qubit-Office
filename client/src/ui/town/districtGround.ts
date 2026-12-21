@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
@@ -103,6 +104,50 @@ export function districtGround(layers: StreetLayer[]) {
         for (const v of [y + 24, y + 87]) {
           // East entrances run north/south. Leave a dry approach to each bench.
           if (x === 2810 && (y === 416 ? v < 462 : v > 612)) continue;
+          // Distinct landmarks for each side of the cloister.
+          if(x===2810){
+            c.save();c.translate(u,v);
+            if(y===416){
+              // Bell pavilion
+              for(const dx of [-16,12])box(dx,-10,4,27,'#803743');
+              ledge(c,-22,-9,44,12,'#414362','#ffc67e');
+              silhouette(c,'M-2 -8H2V-5Q9 -5 9 5L12 9H-12L-9 5Q-9 -5 -2 -5Z','#c39552','#302639');
+              box(-7,1,3,6,'#ffd991');oval(0,10,3,2,'#432d36');
+              box(-21,17,42,3,'#b59279');
+            }else{
+              // Stone labyrinth
+              for(let i=0;i<4;i++){
+                const w=24-i*5;
+                box(-w,-w*.7,w*2,w*1.4,'#c7ab8c');
+                box(-w+2,-w*.7+2,w*2-4,w*1.4-4,'#382f4a');
+                box(i%2?-6:2,-w*.7,4,3,'#382f4a');
+              }
+              oval(0,0,3,3,'#ffb161');
+            }
+            c.restore();continue;
+          }
+          if(y===562){
+            if(v===586){
+              // Sun dial
+              oval(u,v,21,15,'#342c43');oval(u,v-2,19,13,'#c8af7c');
+              for(let i=0;i<12;i++)oval(u+15*Math.cos(i*Math.PI/6),v-2+10*Math.sin(i*Math.PI/6),1,1,'#62413f');
+              c.save();c.translate(u,v);silhouette(c,'M-9 0L3 -15L3 1Z','#485576','#f4e3a8');c.restore();
+            }else{
+              for(const dx of [-15,0,15]){
+                const h=dx?18:32;
+                box(u+dx-5,v+14-h,10,h,'#353047');box(u+dx-4,v+15-h,5,h-2,'#84799b');
+                box(u+dx-6,v+14-h,12,2,'#e1ba7b');box(u+dx-2,v+20-h,4,4,'#ffdb85');
+              }
+            }
+            continue;
+          }
+          if(v===440){
+            for(const dx of [-10,10]){
+              const pine=streetProp('pine',u+dx,v);
+              c.drawImage(pine.canvas,u+dx-11,v-20,22,36);
+            }
+            continue;
+          }
           oval(u, v, 23, 17, '#251f37');
           oval(u, v - 2, 22, 16, '#c29d6c');
           oval(u, v - 2, 20, 14, '#566187');
@@ -264,10 +309,27 @@ export function districtGround(layers: StreetLayer[]) {
         for(let v=174;v<245;v+=4) box(u-4,v,8,3.5,'#c68652');
         for(const y of [190,242])for(const dx of [-5,4])box(u+dx,y,2,3,'#ffda88');
         if(j%3===2)continue;
-        oval(u+15,244,8,21,'#12385580');
-        oval(u+14,241,7,21,'#fff1c8');
-        oval(u+14,241,5,17,j%2?'#ce5047':'#235074');
-        box(u+9,238,10,5,'#edb265');
+        c.save();c.translate(u+15,240);
+        if(x===2620){
+          // Rowing club racing shells.
+          for(const d of [-4,4]){
+            oval(d,0,3,20,d===4?'#ea8736':'#ffce5e');
+            oval(d,1,1.8,6,'#32374b');
+            box(d-1,-14,2,6,'#fff8e4');
+          }
+        }else if(x===3800){
+          // Cabin launches at the eastern pier.
+          silhouette(c,'M-8 17V-8Q-6 -19 0 -21Q6 -19 8 -8V17Z','#fff2cd','#22415e',1);
+          box(-7,8,14,7,'#bd7953');box(-6,-9,12,16,'#30607c');
+          box(-5,-5,10,10,j===0?'#d97547':'#def2ed');box(-4,-8,8,2,'#9bdae3');
+          box(-3,17,6,4,'#36364c');
+        }else{
+          // Sailing school with furled canvas.
+          silhouette(c,'M-6 15Q-10 -10 0 -20Q10 -10 6 15Z',j%2?'#ee8b63':'#bde6ec','#284761',1);
+          box(-4,-4,8,15,'#234765');box(-1,-18,2,28,'#fff0c8');box(-6,1,12,2,'#fff0c8');
+        }
+        c.restore();
+
       }
     }
     // A terraced island on the east approach, reached from the north walk.
