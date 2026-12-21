@@ -162,13 +162,20 @@ export function flurries(c: Context, t: number, sparse=false) {
     c.lineWidth=layer?1.05:.56;
     c.lineCap='round';
     c.strokeStyle='#f9ffff';
+    const bands=Array.from({length:8},()=>new Path2D());
     for(let i=0;i<(sparse?124:612);i++){
       const x=848+((i*137.33+wind+900+layer*151)%880)+3*Math.cos(t+i);
       const y=-206+((i*37.77+t*(speed+i%6))%323);
       const fade=Math.min(1,(y+206)/54,(117-y)/36,(x-841)/68,(1733-x)/126,(116-y+(1510-x)*.35)/90);
       if(fade<=0 || x*2*m.a+m.e < -10 || x*2*m.a+m.e>c.canvas.width) continue;
-      c.globalAlpha=fade*(layer?.72:.51)*(.37+.62*squall);
-      c.beginPath(); c.moveTo(x,y); c.lineTo(x+(.28+squall)*(layer?2:.8),y+(layer?2:1)); c.stroke();
+      if(y*2*m.d+m.f < -10 || y*2*m.d+m.f > c.canvas.height+10) continue;
+      const path=bands[Math.ceil(fade*8)-1];
+      path.moveTo(x,y);
+      path.lineTo(x+(.28+squall)*(layer?2:.8),y+(layer?2:1));
+    }
+    for(const [index,path] of bands.entries()){
+      c.globalAlpha=(index+1)/8*(layer?.72:.51)*(.37+.62*squall);
+      c.stroke(path);
     }
   }
   c.restore();

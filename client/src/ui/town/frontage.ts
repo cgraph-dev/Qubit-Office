@@ -100,6 +100,9 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   reduced.imageSmoothingQuality='high';
   reduced.drawImage(sprite,0,0,overview.width,overview.height);
   const strip = winterStrip(w * .87);
+  // Distant eave details share a small looping strip. Keep all interactive
+  // features (doors, window occupants and the lights below) on the live clock.
+  const eaves = new Map<number,HTMLCanvasElement>();
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
     y,
@@ -144,7 +147,23 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
         c.restore();
       }
-      if (built) canopyLights(c,theme,t,w,h,cx,strip);
+      if (built && theme!=='none') {
+        if (m.a<.32 && theme==='christmas') {
+          const index=Math.floor(t*6)%12;
+          let stamp=eaves.get(index);
+          if(!stamp){
+            stamp=document.createElement('canvas');
+            stamp.width=Math.ceil(w+24);
+            stamp.height=Math.ceil(h+24);
+            const g=stamp.getContext('2d')!;
+            g.translate(stamp.width/2,h+12);
+            g.scale(.5,.5);
+            canopyLights(g,theme,index*Math.PI/18,w,h,cx,strip);
+            eaves.set(index,stamp);
+          }
+          c.drawImage(stamp,-stamp.width,-2*h-24,stamp.width*2,stamp.height*2);
+        } else canopyLights(c,theme,t,w,h,cx,strip);
+      }
       holiday(c, id, theme, t, w, h, visitors?.has(id));
       const drillPose = id === 'hospital' ? ambulanceAt(t) : undefined;
       const open = Math.max(openings.get(id) ?? 0, drillPose?.door ?? 0);

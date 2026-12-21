@@ -1,3 +1,4 @@
+import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
 import { forestLayer } from './forestLayer';
@@ -270,6 +271,18 @@ export function* headlands() {
   // The ground can be cached across frames. Draw only the visible rows of
   // canopy, rooted to the same wind field as the trees inside the city.
   forest.sort((a, b) => a.y - b.y);
+  // At overview the maximum wind excursion is subpixel. Bake this LOD
+  // once in map space instead of replaying every tree while the camera pans.
+  const distant = document.createElement('canvas');
+  distant.width = cityWidth + 2*margin.side;
+  distant.height = margin.north + 800;
+  const grove = distant.getContext('2d')!;
+  grove.scale(1,groundPitch ** -1);
+  for (const [i,{x,y,k,ax,ay,canvas}] of forest.entries()) {
+    if(i%512===0) yield;
+    grove.drawImage(canvas,margin.side+x-ax*k,(margin.north+y)*groundPitch-ay*k,
+      canvas.width*k,canvas.height*k);
+  }
   const canopy = forestLayer(forest);
   function drawTrees(ctx: CanvasRenderingContext2D, t: number) {
     const m = ctx.getTransform(),
@@ -284,6 +297,11 @@ export function* headlands() {
       ctx.imageSmoothingEnabled = m.a < 3;
       ctx.drawImage(pad, 164, -96, 288, 96);
       ctx.restore();
+    }
+    if (m.a<=.48 && !grove.isContextLost?.()) {
+      ctx.drawImage(distant,-margin.side,-margin.north);
+      ctx.restore();
+      return;
     }
     if (canopy.draw(ctx,m,t)) { ctx.restore(); return; }
     // The trees are sorted by foot height. Skip the entire north forest
