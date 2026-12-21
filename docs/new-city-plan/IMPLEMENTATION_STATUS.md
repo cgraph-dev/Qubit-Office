@@ -373,3 +373,12 @@ and span the fixes in this pass. They have no owner approval.
 - New local captures in ~/Projects/Qubit-City-Review/masterplan21 include secured.png, cargo.png, rescue.png, cottages.png, new-houses.png and new-frames.png.
 - Remaining scope includes general closure-aware routing for scheduled vehicles, interchange and individual access reviews beyond these corridors, and an exhaustive inventory and replacement of shared artwork. The rescue lane is physical access, without a scheduled ambulance service. Visual review is sampled.
 - Chrome navigation passed at 1440×900, 390×844 and 844×390 after scoping the search assertion to the map finder. The tools panel also contains a separate destination search.
+
+## 2026-12-21 · Mainland and terminal district through 466670aa
+
+- The airport moved 208 map units north. Its check-in, flight path, two causeways, express stop, landscaped basins and public walks share the new site. The north ridge gained two paths. Western music courts, greenhouse gardens and a quay market replace repeated commons. The station, exchange and prison waterfront gained street connections.
+- Scheduled buses, taxis, sedans and hatchbacks take the bypass during waterfront dispatch. The fire engine can select a second prison approach when traffic occupies the direct route. These are corridor-specific choices. The closure flood fill tests graph connectivity, not live routing for arbitrary closures.
+- The production client build, type check and 1,876 client tests passed. The geometry scan covered 16,099 walking cells, 49 sites and 66 footprints. The network retained connectivity across 19,581 centerline cells and 14 single closures. The audit covered 110 walking pairs. Traffic, infrastructure, nine door targets and 224 panning frames passed.
+- The art check distinguished 42 outputs including 35 destination shelters. The animation check sampled 20 effects. Local demo captures and contact sheets are in ~/Projects/Qubit-City-Review/streets-final/index.html. Shared drawing parts remain. These checks do not certify every individual asset or every animation combination.
+- IN_PROGRESS for the entire masterplan. The resort and leisure parcels still retain their previous overall grid. No owner approval is recorded for this layout.
+- Navigation timed out at startup during concurrent runs. The unchanged standalone check passed at 1440×900, 390×844 and 844×390.
