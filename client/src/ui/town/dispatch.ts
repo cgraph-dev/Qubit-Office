@@ -44,7 +44,7 @@ const link: Point[] = [
 
 // Restricted spur off the waterfront collector. The public forecourt
 // stays on the far side of the fence, with no through traffic.
-const secureDrive: Point[] = [[1016,605],[1004,606],[996,611],[992,620],[992,686]];
+const secureDrive: Point[] = [[1016,605],[1004,606],[996,611],[990,620],[990,686]];
 const roadLines = [...Object.values(drives), link, secureDrive.slice(3)];
 export function accessLanes() {
   const path = new Path2D();
@@ -70,23 +70,23 @@ export function serviceRoads(c: C, path: Path2D) {
     c.stroke(path);
   }
   c.fillStyle = '#484757';
-  c.fillRect(984, 610, 16, 14);
-  c.fillRect(982, 667, 20, 34);
+  c.fillRect(982, 610, 16, 14);
+  c.fillRect(976, 667, 28, 34);
   c.fillStyle='#ffda89';
-  for(const x of [985,998]) c.fillRect(x,670,1,29);
-  c.fillRect(985,698,14,1);
+  for(const x of [983,996]) c.fillRect(x,670,1,29);
+  c.fillRect(983,698,14,1);
   c.fillStyle='#b9ac9c';
-  c.fillRect(982,701,22,4);
+  c.fillRect(976,701,28,4);
   for(let i=0;i<5;i++){
     c.fillStyle='#25243d';
-    c.fillRect(983+i*4,701,4,2);
+    c.fillRect(980+i*4,701,4,2);
     c.fillStyle='#ffc24e';
-    c.fillRect(983+i*4,701,2,2);
+    c.fillRect(980+i*4,701,2,2);
   }
-  for (const x of [981,1002]) {
+  for (const x of [979,1000]) {
     c.fillStyle='#25243d';
-    c.fillRect(x,642,2,61);
-    for(let y=642;y<704;y+=10) {
+    c.fillRect(x,642,2,25);
+    for(let y=642;y<667;y+=10) {
       c.fillRect(x-1,y-2,4,4);
       c.fillStyle='#cca366';
       c.fillRect(x-1,y-2,4,1);
@@ -307,7 +307,7 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   c.restore();
 }
 export function serviceGate(id: Site, t: number, incident: Incident | null) {
-  const x = id === 'fire' ? 992 : 275;
+  const x = id === 'fire' ? 990 : 275;
   const y = id === 'fire' ? 648 : 643;
   const unit = dispatchAt(id, t, incident);
   const distance = Math.hypot(unit.x-x,unit.y-y);

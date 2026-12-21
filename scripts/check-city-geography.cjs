@@ -9,6 +9,10 @@ const calls = ['fire','depot'].flatMap(id => Array.from({length: servicePeriod[i
   const { x, y, angle } = dispatchAt(id, i / 60);
   return [id,x,y,angle];
 }));
+for(let i=0;i<58*60;i++){
+  const {x,y,angle}=dispatchAt("fire",i/60,{call:"prison",start:0});
+  calls.push(["fire",x,y,angle]);
+}
 const voyage = Array.from({length: 320}, (_, i) =>
   hull.map(([u, v]) => project(shuttle(i / 10), u, v)),
 );

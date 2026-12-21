@@ -127,7 +127,7 @@ it('opens restricted gates only for the assigned truck and clears both axles on 
   const fire = fireControl(() => 1);
   fire.report('prison');
   const incident = fire.advance(0, [], []);
-  expect(dispatchAt('fire',26,incident)).toMatchObject({x:992,y:686});
+  expect(dispatchAt('fire',26,incident)).toMatchObject({x:990,y:686});
   expect(fire.advance(58,[],[])).toBeNull();
   for(const id of ['fire','depot'] as const) {
     let count = 0;
