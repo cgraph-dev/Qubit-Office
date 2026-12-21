@@ -1,6 +1,6 @@
 import { effectiveHour, ambientAt } from '../../world/render/daylight';
 import { cityAmbient } from './weather';
-import { choose } from '../../world/climate';
+import { choose, weatherLabel } from '../../world/climate';
 import { expect, it, vi } from 'vitest';
 import { conditions, intervalMs, liveClimate, weatherForCycle } from './liveClimate';
 
@@ -84,4 +84,11 @@ it('limits requests to half-hour intervals and never sends full coordinates', as
     vi.unstubAllGlobals();
     vi.useRealTimers();
   }
+});
+
+it('labels actual map conditions without a mounted settings panel', () => {
+  const values = ['', 'rain', 'snow', 'clouds', 'fog', 'leaves', 'fireflies'];
+  const labels = values.map(weatherLabel);
+  expect(labels.every(Boolean)).toBe(true);
+  expect(new Set(labels).size).toBe(values.length);
 });

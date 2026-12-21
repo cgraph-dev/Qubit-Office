@@ -18,6 +18,17 @@ function notify() {
 export function currentWeather() {
   return choice === 'live' ? mode : choice ?? '';
 }
+export function weatherLabel(value = currentWeather()) {
+  switch(value) {
+    case 'fog': return tr('Neblina');
+    case 'clouds': return tr('Nublado');
+    case 'rain': return tr('Chuva');
+    case 'snow': return tr('Neve');
+    case 'leaves': return tr('Folhas de outono');
+    case 'fireflies': return tr('Vaga-lumes');
+    default: return tr('Céu limpo');
+  }
+}
 let mode = '';
 let sun: { rise: number; set: number } | undefined;
 
@@ -106,11 +117,7 @@ async function refresh() {
       ? { rise, set } : undefined;
     mode = conditions(code);
     message =
-      (mode === 'fog'
-        ? tr('Neblina')
-        : mode === 'clouds'
-          ? tr('Nublado')
-          : mode === 'rain' ? tr('Chuva') : mode === 'snow' ? tr('Neve') : tr('Céu limpo')) +
+      weatherLabel(mode) +
       ' · ' +
       new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 

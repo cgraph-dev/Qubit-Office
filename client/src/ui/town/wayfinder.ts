@@ -1,3 +1,4 @@
+import { weatherLabel } from '../../world/climate';
 import { createAvatar, updateAvatar } from '../avatar';
 import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
@@ -152,7 +153,7 @@ export function wayfinder(
     input.value = '';
     sync();
   });
-  function update(view: View, hour: number, weather: string, people: Map<string, Point>, me: Point, changed: boolean) {
+  function update(view: View, hour: number, people: Map<string, Point>, me: Point, changed: boolean) {
     if (!tools.matches(':popover-open')) return;
     if (changed) sync();
     const now = performance.now();
@@ -173,7 +174,7 @@ export function wayfinder(
     c.lineWidth = 3;
     c.strokeRect(px(view.x-view.w/2),py(view.y-view.h/2),view.w*k,view.h*k);
     const time = [Math.floor(hour), Math.floor(hour*60)%60].map(n => String(n).padStart(2,'0')).join(':');
-    const text = time + ' · ' + weather + ' · ' + (view.w >= bounds.w ? tr('Visão geral') : names.get(closest(view.x,view.y)));
+    const text = [time, weatherLabel(), view.w >= bounds.w ? tr('Visão geral') : names.get(closest(view.x,view.y))].filter(Boolean).join(' · ');
     if (info.textContent !== text) info.textContent = text;
   }
   function openSearch() {

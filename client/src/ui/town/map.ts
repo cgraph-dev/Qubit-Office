@@ -2957,7 +2957,7 @@ export function cityMap(
     if (rosterChanged) camera();
     if (finder && tools.matches(':popover-open')) finder.update(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
-      ambient.hour, ctx.root.querySelector('.ui-city-weather [aria-checked=true]')?.textContent ?? '', visible, origin, rosterChanged,
+      ambient.hour, visible, origin, rosterChanged,
     );
     const approachingStop = seat && stopBenches.includes(seat.bench) && me.route.length;
     const tracked = crowd.get(follow.value) ?? (rides.passengers.has('') || approachingStop ? me : undefined);
