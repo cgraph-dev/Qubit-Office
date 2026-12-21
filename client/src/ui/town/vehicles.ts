@@ -1,3 +1,4 @@
+import { fleetDimensions } from './cityScale';
 import { lamp } from './lamplight';
 import { cityWidth } from './geography';
 type C = CanvasRenderingContext2D;
@@ -123,8 +124,10 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     taxi = k === 0;
   // Use the available lane envelope (14 × 5 half-extents after projection).
   // Keep the smaller parked and service vehicles aligned to their own bays.
-  const a = bus || limo ? 55 : city ? (van ? 52 : k === 4 ? 43 : 49) : van ? 48 : k === 4 ? 33 : 39;
-  const b = city ? (bus || van ? 20 : 19) : bus ? 18 : van ? 17 : 16;
+  const dimensions = fleetDimensions(k);
+  const a = city ? dimensions.length / (2 * modelScale(k)) :
+    bus || limo ? 55 : van ? 48 : k === 4 ? 33 : 39;
+  const b = city ? dimensions.width / (2 * modelScale(k)) : bus ? 18 : van ? 17 : 16;
   const body = paints[k];
   const front = step > 0;
   const e = front ? 1 : -1;
@@ -329,6 +332,10 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   return { sprite, hubs, lamps };
 }
 
+function modelScale(model: number) {
+  return model === 5 ? .32 : model === 8 ? .36 : model === 9 ? .31 : .29;
+}
+
 export function roadVehicle(c: C, k: number, angle: number, phase: number, braking: boolean, city = false, signal = 0, seats = 0) {
   const step = Math.round(Math.asin(Math.sin(angle)) * ((2 * bearings) / Math.PI));
   const key = (k * 4 + Number(city) * 2 + Number(braking)) * (2 * bearings + 1) + step + bearings;
@@ -338,7 +345,7 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
     sprites.set(key, sprite);
   }
   c.save();
-  const scale = city ? (k === 5 ? .295 : k === 8 ? .36 : .28) : .25;
+  const scale = city ? modelScale(k) : .25;
   c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
   c.drawImage(sprite.sprite, -68, -100);
   if (seats && Math.abs(step) < bearings * .72) {
@@ -432,13 +439,14 @@ export function paintVehicle(c: C, v: StreetVehicle, night=0) {
     c.save();
     c.scale(1,.86);
     c.rotate(v.angle);
-    const reach=v.model===5?16:v.model===8?8:v.model===4?12:14;
+    const vehicle = fleetDimensions(v.model);
+    const reach = vehicle.length/2;
     c.translate(reach-1,0);
     c.globalCompositeOperation='screen';
     c.globalAlpha=night;
     for(const side of [-1,1]){
       c.save();
-      c.translate(0,side*(v.model===8?.65:3.6));
+      c.translate(0,side * vehicle.width * .34);
       headlights(c);
       lamp(c,0,0,7,1,'ice');
       lamp(c,-2*reach+2,0,v.braking?9:5,v.braking?1:.76,'rose');

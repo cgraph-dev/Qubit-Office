@@ -1,3 +1,5 @@
+import { speciesHeight } from './cityScale';
+import { groundPitch } from '../../art/town/projection';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
 import { tools } from '../../art/town/horticulture';
@@ -29,7 +31,7 @@ export function sanctuary(
   const fps=zoo?16:8;
   const frame = Math.floor(t * fps);
   if (plot.frame !== frame) {
-    paint(plot.canvas.getContext('2d')!, zoo, width, height, frame / fps);
+    paint(plot.canvas.getContext('2d')!, zoo, width, height, frame / fps, [width/(2*w),height/(2*h*groundPitch)]);
     plot.frame = frame;
   }
   c.save();
@@ -38,7 +40,10 @@ export function sanctuary(
   c.restore();
 }
 
-function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, t: number) {
+// Inverse of the two axes used by the park canvas. The pens stay
+// projected, but a change in plot proportions must not stretch animals.
+
+function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, t: number, zooUnits: readonly [number,number]) {
   const ink = '#29243b',
     sun = '#fff0bb',
     mid = Math.floor(w / 2);
@@ -65,7 +70,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
   if (zoo) {
     c.save();
     c.translate(2, 16);
-    wildlife(c, t);
+    wildlife(c, t, zooUnits);
     c.restore();
     // Macaws perch on the upper fence, clear of the northwestern road bend.
     for (let i = 0; i < 6; i++) {
@@ -84,7 +89,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       c.translate(px, 0);
       if (i % 2) c.scale(-1, 1);
       c.translate(0,py);
-      c.scale(.72,.72);
+      c.scale(zooUnits[0]*speciesHeight.macaw/11,zooUnits[1]*speciesHeight.macaw/11);
       c.rotate(.09*Math.sin(t*2+i));
       function feather(x:number,y:number,a:number,b:number,color:string,angle=0){
         c.fillStyle=color;

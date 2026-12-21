@@ -1,13 +1,14 @@
+import { speciesHeight } from './cityScale';
 import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import { tools } from '../../art/town/horticulture';
 type C = CanvasRenderingContext2D;
 
-export function pasture(c: C, t: number) {
+export function pasture(c: C, t: number, unit?: readonly [number, number]) {
   const {box}=tools(c);
   const oval=pixelOval(c);
   const dark = '#34283b', milk = '#fff6db';
-  for (const [i, species] of ['cow', 'sheep', 'pig'].entries()) {
+  for (const [i, species] of (['cow', 'sheep', 'pig'] as const).entries()) {
     const phase = t * 0.53 + i * 2;
     const x = 33 + i * 48 + Math.round(9 * Math.sin(phase));
     const y = 31 + Math.round(2 * Math.cos(phase));
@@ -17,6 +18,10 @@ export function pasture(c: C, t: number) {
     const graze = Math.max(0, Math.sin(phase * 3)) * legs;
     c.save();
     c.translate(x, y);
+    if (unit) {
+      const k = speciesHeight[species] / (legs + 12);
+      c.scale(k * unit[0], k * unit[1]);
+    }
     c.scale(Math.cos(phase) > 0 ? 1 : -1, 1);
     oval(0, 0, 14, 3, '#25413277');
     for (const side of [-1, 1]) {

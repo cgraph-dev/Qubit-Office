@@ -22,8 +22,8 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
           const c = Math.abs(a.cos * b.cos + a.sin * b.sin);
           const s = Math.abs(a.sin * b.cos - a.cos * b.sin);
           return [a, b].every(({ cos, sin }) =>
-            Math.abs(dx * cos + dy * sin) < 14 * (1 + c) + 5 * s &&
-            Math.abs(dy * cos - dx * sin) < 5 * (1 + c) + 14 * s);
+            Math.abs(dx * cos + dy * sin) < 14 * (1 + c) + 5.6 * s &&
+            Math.abs(dy * cos - dx * sin) < 5.6 * (1 + c) + 14 * s);
         }
         const ctx = document.createElement('canvas').getContext('2d');
         ctx.lineWidth = 22;
@@ -49,7 +49,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         }
         // Timetables already contain the actual offset lane, unlike the road centrelines.
         for (const [index, lane] of buses.entries())
-          for (const point of lane) checkFootprint('bus ' + index, point, 14, 5);
+          for (const point of lane) checkFootprint('bus ' + index, point, 14, 5.6);
         // The coastal bus and the eastbound cars meet on the diagonal by
         // the cemetery. Verify their footprints at every relative phase.
         const bend = buses[0].filter(b => b.x >= 894 && b.x < 1050 && b.y > 350 && b.y < 477)

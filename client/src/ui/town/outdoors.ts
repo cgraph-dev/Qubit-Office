@@ -806,7 +806,7 @@ export function outdoorsScene(
     }
     c.drawImage(landscape(id), 0, 0, 384, 224);
     if (id === 'farm') {
-      pasture(c, t);
+      pasture(c, t, onMap ? size : undefined);
       farmMarket(c, t, actor);
       for (let j = 0; j < 4; j++) {
         const x = 18 + (j * 33 + t * 11) % 121;

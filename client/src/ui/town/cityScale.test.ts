@@ -36,3 +36,21 @@ it('projects identical door openings on both residential modules', async () => {
     expect(w * cityScale.plan * .26 * porchScale(w)).toBeCloseTo(cityScale.homeOpening);
   }
 });
+
+it('fits every road vehicle in the swept envelope without stretching', async () => {
+  const { fleetDimensions } = await import('./cityScale');
+  for (let model=0;model<=10;model++){
+    const {length,width}=fleetDimensions(model);
+    expect(length).toBeLessThanOrEqual(28.00001);
+    expect(width).toBeLessThanOrEqual(11.20001);
+    expect(length).toBeGreaterThan(width);
+  }
+  expect(fleetDimensions(1).length/fleetDimensions(1).width).toBeCloseTo(3.4/1.48);
+});
+
+it('anchors zoo and grazing animal heights to the same standing adult', async () => {
+  const { speciesHeight } = await import('./cityScale');
+  expect(speciesHeight.giraffe/cityScale.standingHeight).toBeCloseTo(5.1/1.8);
+  expect(speciesHeight.cow).toBeGreaterThan(speciesHeight.sheep);
+  expect(speciesHeight.pig).toBeLessThan(cityScale.standingHeight/2);
+});

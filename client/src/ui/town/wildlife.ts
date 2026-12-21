@@ -1,3 +1,4 @@
+import { speciesHeight } from './cityScale';
 import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import {bed} from '../../art/town/horticulture';
@@ -139,7 +140,7 @@ function grounds() {
   return tile;
 }
 
-export function wildlife(c: C, t: number) {
+export function wildlife(c: C, t: number, unit: readonly [number,number]) {
   const { box, line } = brush(c);
   const oval=pixelOval(c);
   c.drawImage(grounds(), 0, 0, 124, 92);
@@ -165,7 +166,7 @@ export function wildlife(c: C, t: number) {
   oval(strideX, 40, 11, 2.4, '#6d473759');
   c.save();
   c.translate(strideX, 40);
-  c.scale(1, 1 / groundPitch);
+  c.scale(unit[0]*speciesHeight.giraffe/32,unit[1]*speciesHeight.giraffe/32);
   c.lineCap = 'round';
   for (const x of [-6, -3, 4, 6]) {
     c.save();
@@ -218,7 +219,7 @@ export function wildlife(c: C, t: number) {
       k = j === 0 ? 1 : 0.64;
     c.save();
     c.translate(92 + 10 * Math.sin(phase), 32 + j * 5 + Math.cos(phase));
-    c.scale(dir * k, k);
+    c.scale(dir * k * unit[0]*speciesHeight.duck/7, k * unit[1]*speciesHeight.duck/7);
     oval(0, 1, 5, 1.3, '#277089', '#94dcdd');
     silhouette(c,'M-5 -3Q-3 -1 -1 -2.6L2 -3L4 -2Q4 2 -2 1Z',color,'#6e5946');
     // Ducklings dip their bills in turn, with a ripple around the tip.
@@ -243,14 +244,23 @@ export function wildlife(c: C, t: number) {
     [31 + 6 * Math.sin(t), 48, Math.cos(t)],
     [95 + 5 * Math.cos(t), 50, -Math.sin(t)],
   ]) {
+    c.save();
+    c.translate(x,y);
+    c.scale(unit[0]*speciesHeight.tortoise/4.5,unit[1]*speciesHeight.tortoise/4.5);
+    c.translate(-x,-y);
     oval(x, y, 5, 1, '#392c3f88');
     for (const k of [-1, 1]) box(x + k * 2, y - 1 + 0.5 * k * Math.sin(6 * t), 1.5, 1.5, ink);
     oval(x + (d < 0 ? -1 : 1) * 4, y - 2, 1.6, 1.4, '#accc5b', ink);
     oval(x+(d < 0 ? -1 : 1)*4.6,y-2.4,.4,.4,ink);
-    oval(x, y - 2, 3.6, 2.4, '#678348', ink);
+    c.save();
+    c.translate(x,y);
+    silhouette(c,'M-4 -1Q-3 -5 0 -4.5Q3 -5 4 -1L2 0L-3 0Z','#678348',ink);
+    silhouette(c,'M-3 -1L-2 -3L-1 -2L-1 -1ZM0 -4L1 -3L0 -2L-1 -3ZM1 -1L2 -3L3 -1Z','#aac964');
+    c.restore();
     box(x-3,y-1.6,6,.7,'#edca76');
-    for (const k of [-2, 0, 2]) oval(x + k, y - 2.8, .83, .92, '#c5d569','#335542');
+
     box(x-1,y-4.1,2,.6,'#fff2a1');
+    c.restore();
   }
   for (const lane of [-1, 1]) {
     const f = t * 1.8 + lane,
@@ -258,6 +268,10 @@ export function wildlife(c: C, t: number) {
       d = lane * Math.cos(f * .45) < 0 ? -1 : 1,
       hop = Math.max(0, Math.sin(f * 3)),
       y = 78 - 3 * hop;
+    c.save();
+    c.translate(x,78);
+    c.scale(unit[0]*speciesHeight.rabbit/8,unit[1]*speciesHeight.rabbit/8);
+    c.translate(-x,-78);
     oval(x, 78, 4 - hop, 1, '#24373199');
     c.save();
     c.translate(x,y);
@@ -276,6 +290,7 @@ export function wildlife(c: C, t: number) {
     box(x+d*2.7-.5,y-2.7,1,.6,'#ff9990');
     oval(x - d * 3, y - 2, 1.2, 1.2, '#fff6dd',ink);
     box(x-2,y-2.9,2,1,'#d39b7c');
+    c.restore();
   }
   for (let i = 0; i < 5; i++) {
     const x = (i % 2 ? 14 : 108) + 6 * Math.sin(t + i * 4),

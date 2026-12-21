@@ -4,11 +4,13 @@ type Sample = { x: number; y: number; angle: number };
 
 export function drivingLine(path: Sample[], route: number, reverse = false): Sample[] {
   const open = route === 3;
-  const offset = (open ? 8 : 6.6) * (reverse ? -1 : 1);
-  const lane = path.map(({ x, y, angle }) => ({
-    x: x - offset * Math.sin(angle),
-    y: y + offset * Math.cos(angle),
-  }));
+  const lane = path.map(({ x, y, angle }) => {
+    // The coastal bus and the eastern circuit meet on the S bend.
+    // Open out both approaches gradually, keeping the same centre line.
+    const relief = Math.max(0, Math.min(1, (x-875)/36, (1070-x)/30, (y-323)/28, (513-y)/36));
+    const offset = (open ? 8 : 6.6 + 1.45 * relief) * (reverse ? -1 : 1);
+    return { x: x - offset * Math.sin(angle), y: y + offset * Math.cos(angle) };
+  });
   function point(i: number) {
     const n = lane.length;
     return lane[open ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n];
