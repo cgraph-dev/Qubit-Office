@@ -1,3 +1,4 @@
+import {pixelOval} from '../../art/town/pelt';
 import { tools } from './drawingTools';
 
 export function animalCycle(id: number, time: number, progress: number) {
@@ -114,8 +115,9 @@ function habitat(id: number) {
 }
 
 // Coordinates within a habitat are shared by the map and room view.
-export function animals(c: C, id: number, t: number, progress: number) {
-  const { box: r, oval, stroke } = tools(c);
+export function animals(c: C, id: number, t: number, progress: number, exterior=false) {
+  const oval=exterior?pixelOval(c):tools(c).oval;
+  const { box: r, stroke } = tools(c);
   const { respond, rest } = animalCycle(id, t, progress);
   c.drawImage(habitat(id), 0, 0);
   if (id < 2)
@@ -142,6 +144,11 @@ export function animals(c: C, id: number, t: number, progress: number) {
       for (const d of [-1, 1]) r(x + d * 3 - 1, y - 22, 2, rest > .5 ? 1 : 2, 'white');
       r(x - 2, y - 19, 5, 3, gold);
       r(x-1,y-19,3,1,ivory);
+      if(exterior){
+        r(x-4,y-15,8,1,'#ffa857');
+        r(x+2,y-14,2,4,'#d96348');
+        r(x-1,y-13,2,2,'#fff4be');
+      }
       oval(x-3,y-24,2,1,'#646683');
       for (const d of [-1,1]) oval(x+d*5,y-18,1.4,1,'#fa9e73');
     }
@@ -189,6 +196,11 @@ export function animals(c: C, id: number, t: number, progress: number) {
         if (rest < .5) oval(d*7-.5,-27,.8,.8,ivory);
         oval(d * 7, -17, 2, 5, ivory);
       }
+      if(exterior)for(const d of [-1,1]){
+        for(let i=0;i<3;i++)r(d*14+i*2-3,-5,1.5,2,ivory);
+        r(d*20-2,-38,5,1,'#fed2ad');
+        r(d*18-2,-23,4,1,'#a76d88');
+      }
       const trunk =
         'M0 -21 Q-1 -5 10 -7 T' + (21 + Math.round(Math.sin(t * 3) * 3 * (1-rest))) + ' ' + (-16 - respond * 19 + rest * 11);
       c.lineCap = 'round';
@@ -222,6 +234,10 @@ export function animals(c: C, id: number, t: number, progress: number) {
       for (const dx of [-13, -7, 7, 13]) {
         r(dx - 2, -15, 5, 15, ink);
         r(dx - 1, -14, 3, 12, coat);
+      }
+      if(exterior){
+        r(-11,-27,13,1,lion?'#ffe397':'#fffef3');
+        for(const u of [-13,-7,7,13])r(u-1,-9,3,2,lion?'#bc6327':'#513952');
       }
       const tail=-24+4*Math.sin(t*3+x)*(1-rest);
       stroke('M-15 -19Q-26 -21 '+tail+' -8',2,ink);

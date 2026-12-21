@@ -222,7 +222,9 @@ export function hen(c: C, x: number, y: number, a: number, breed: number) {
   for (let i = 0; i < 3; i++) oval(c, i * 1.48, -6.3, 1, 1.95 - i * 0.33, '#c92636');
   oval(c, 3, -1, 1.2, 1.6, '#d33f39');
   mark(c, '#e39825', 1.6, 4, -3, 6, -2.5);
-  oval(c, 2.45, -4, 0.79, 0.87, '#221933');
+  mark(c,'#fff8df',.8,-.4,-5,1.5,-5.7,3,-5.7);
+  for(let i=0;i<3;i++)oval(c,-.8+i,-.45+i*.25,.55,1,shade);
+  oval(c, 2.45, -4, .94, a%4<.16?.25:.99, '#221933');
   oval(c, 2.7, -4.3, 0.28, 0.28, 'white');
   c.restore();
 }

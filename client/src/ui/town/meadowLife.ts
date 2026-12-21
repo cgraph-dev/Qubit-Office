@@ -1,8 +1,10 @@
+import {pixelOval} from '../../art/town/pelt';
 import { tools } from '../../art/town/horticulture';
 type C = CanvasRenderingContext2D;
 
 export function pasture(c: C, t: number) {
-  const { box, oval } = tools(c);
+  const {box}=tools(c);
+  const oval=pixelOval(c);
   const dark = '#34283b', milk = '#fff6db';
   for (const [i, species] of ['cow', 'sheep', 'pig'].entries()) {
     const phase = t * 0.53 + i * 2;
@@ -53,6 +55,24 @@ export function pasture(c: C, t: number) {
       box(-12, back - 3, 2, 2, '#ffc9aa');
       box(-6, back - 4, 7, 2, '#ffcab3');
     }
+    // Warm key light, cool belly shade and staggered coat markings.
+    oval(-1,back+3,8,2,sheep?'#bf9982':cow?'#bcafae':'#da727d');
+    box(-5,back-5,8,1,sheep||cow?'#fffef4':'#ffe6c6');
+    if(sheep){
+      for(let j=0;j<5;j++){
+        const u=j*3.5-8,v=back+(j%2);
+        oval(u,v,2.4,2.6,'#d7c3ac');oval(u,v-1,2.3,2.2,milk);
+        box(u-1,v-2,2,1,'white');
+      }
+    }else if(cow){
+      oval(-5,back,3.8,4,dark);oval(-2,back+2,2,2,dark);
+      box(-7,back-3,3,1,'#705567');
+    }else{
+      const wag=Math.sin(6*t);
+      oval(-12,back-3+wag,2,2,'#ffb598',dark);
+      oval(-12,back-3+wag,1,1,'#b44562');
+      for(const u of [-7,-4,-1])box(u,back-.5,1.4,1.4,'#e36d70');
+    }
     const chew = Math.max(0, graze / legs - .45) * 2;
     const head = back - 3 + Math.round(graze) + chew * Math.sin(t * 11);
     if (chew > 0) {
@@ -69,6 +89,8 @@ export function pasture(c: C, t: number) {
     }
     const blink = (t + i*.46)%3.6 < .16;
     oval(10,head-1,1.4,blink?.4:1.55,sheep?milk:dark);
+    box(6,head-5,2,2,sheep?'#ffc9a9':'#ef886a');
+    box(7,head+1,2,1,'#f0796f');
     if (!blink) box(10,head-2,.8,.8,sheep?dark:milk);
     if (cow) {
       box(5,head+3,3,2,'#ac312f');

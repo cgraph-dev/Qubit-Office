@@ -88,7 +88,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
     c.lineWidth=5;c.strokeStyle=i===0?'#99bacc':'#b49462';c.stroke(rim);
     c.clip(rim);
     c.translate(-90,-45);
-    animals(c,i,t,i===stop?feedingRail(i, elapsed).progress:0);
+    animals(c,i,t,i===stop?feedingRail(i, elapsed).progress:0,true);
     c.restore();
     for(let j=-4;j<=4;j++){
       const u=x+j*5, v=y-4-j*j*.23;

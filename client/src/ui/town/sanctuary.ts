@@ -25,9 +25,10 @@ export function sanctuary(
     plot = { canvas, frame: -1 };
     plots.set(id, plot);
   }
-  const frame = Math.floor(t * 8);
+  const fps=zoo?16:8;
+  const frame = Math.floor(t * fps);
   if (plot.frame !== frame) {
-    paint(plot.canvas.getContext('2d')!, zoo, width, height, frame / 8);
+    paint(plot.canvas.getContext('2d')!, zoo, width, height, frame / fps);
     plot.frame = frame;
   }
   c.save();
@@ -105,6 +106,8 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       feather(.8,.3,1.7,1.9,sun);
       feather(1,-.2,.69,(t+i)%4<.16?.12:.82,ink);
       feather(.8,-.52,.23,.23,'white');
+      feather(-1,-1.5,.9,.42,'#fff8bc');
+      feather(.15,1.25,1.5,.45,chest);
       feather(2.9,.8,1.3,1.65,ink,-.5);
       feather(2.8,.4,.7,.8,'#ffb84b');
       feather(3.9,2,.42,.94,ink,.25);

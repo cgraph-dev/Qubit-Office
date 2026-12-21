@@ -1,3 +1,5 @@
+import {pixelOval} from '../../art/town/pelt';
+import {bed} from '../../art/town/horticulture';
 import { propSprite } from '../../world/render/props';
 import { groundPitch } from '../../art/town/projection';
 
@@ -119,13 +121,9 @@ function grounds() {
         box(x + j - 0.3, y - 9, 3.6, 1.3, '#f9d496');
       }
     }
-    for (let j = 0; j < 20; j++) {
-      const u = x + 2 + j * 2.35,
-        v = 83 + Math.sin(j) * 1.5;
-      oval(u, v, 2, 1.8, '#38543b');
-      oval(u, v - 1, 1.7, 1.4, '#629348');
-      oval(u - 0.2, v - 1.8, 0.8, 0.7, j % 2 ? '#f78773' : '#ffeeb9');
-    }
+    c.save();c.translate(x,88);c.scale(.66,.53);
+    bed(c,0,0,74,x===5?1:2);
+    c.restore();
   }
   // Twin brick piers and warm lamps frame the unobstructed central approach.
   for (const x of [53, 71]) {
@@ -141,7 +139,8 @@ function grounds() {
 }
 
 export function wildlife(c: C, t: number) {
-  const { box, oval, line } = brush(c);
+  const { box, line } = brush(c);
+  const oval=pixelOval(c);
   c.drawImage(grounds(), 0, 0, 124, 92);
   for (const [x, y, k] of [
     [12, 28, 0.55],
@@ -184,6 +183,9 @@ export function wildlife(c: C, t: number) {
   oval(0, -12, 7.8, 4.4, gold, ink);
   oval(-1, -10, 5.6, 1.9, '#ffe6a5');
   for (const x of [-5, -2, 1, 4]) oval(x, -13 + Math.sin(x), 1.2, 1.35, spot);
+  box(-4,-15.7,6,.7,'#ffdea2');
+  box(-6,-9.6,8,.7,'#9b5031');
+  for(const u of [-5,-1,3])box(u,-11.8,1,1,'#b86a36');
   c.translate(5, -13);
   // Reach for a fresh sprig, then chew while lifting the head.
   const nibble = Math.max(0, Math.sin(t * .85)) ** 4;
@@ -200,6 +202,9 @@ export function wildlife(c: C, t: number) {
   oval(3.2, -13, 2.7, 1.6, '#ffe0a0', spot);
   oval(2,-16,.68,t%4.6<.15?.15:.85,ink);
   for (let j=0;j<6;j++) box(-2.6,-12+j*2,.85,1.4,'#653442');
+  box(-.8,-17.6,2,.6,'#ffe997');
+  if(t%4.6>=.15)box(1.65,-16.5,.5,.5,'#fffde0');
+  box(1,-14.5,1.3,.7,'#e47149');
   oval(-3,-16,1,.4,'#ffb490');
   oval(4.5, -13.6, 0.35, 0.4, ink);
   if (nibble > .35) {
@@ -231,7 +236,8 @@ export function wildlife(c: C, t: number) {
     c.restore();
     const wing = Math.max(0, Math.sin(phase*3))**6;
     oval(-1,-1.2-wing,2.4,1.2+wing,color,'#b67349');
-    box(-2,-1.6-wing,2,.5,'#fff9ce');
+    for(let n=0;n<3;n++)box(-3+n,-1.6-wing+.45*n,1.5,.55,n===1?'#e59253':'#fff9ce');
+    box(1,-2,1.5,.6,'#ffb254');
     for(let i=0;i<2;i++) box(-6-i*2,1+i*.7,1.5,.5,'#d7ffef');
     c.restore();
   }
@@ -244,7 +250,9 @@ export function wildlife(c: C, t: number) {
     oval(x + (d < 0 ? -1 : 1) * 4, y - 2, 1.6, 1.4, '#accc5b', ink);
     oval(x+(d < 0 ? -1 : 1)*4.6,y-2.4,.4,.4,ink);
     oval(x, y - 2, 3.6, 2.4, '#678348', ink);
-    for (const k of [-2, 0, 2]) oval(x + k, y - 2.5, 0.8, 0.9, '#bfbc57');
+    box(x-3,y-1.6,6,.7,'#edca76');
+    for (const k of [-2, 0, 2]) oval(x + k, y - 2.8, .83, .92, '#c5d569','#335542');
+    box(x-1,y-4.1,2,.6,'#fff2a1');
   }
   for (const lane of [-1, 1]) {
     const f = t * 1.8 + lane,
@@ -263,7 +271,9 @@ export function wildlife(c: C, t: number) {
     oval(x+d*5,y-2.4,.6,.5,'#d85c71');
     oval(x + d * 3, y - 3, 2.1, 2, '#fff6df', ink);
     oval(x + d * 3.6, y - 3.3, 0.45, 0.5, ink);
-    oval(x - d * 3, y - 2, 1.2, 1.2, '#fff6dd');
+    box(x+d*2.7-.5,y-2.7,1,.6,'#ff9990');
+    oval(x - d * 3, y - 2, 1.2, 1.2, '#fff6dd',ink);
+    box(x-2,y-2.9,2,1,'#d39b7c');
   }
   for (let i = 0; i < 5; i++) {
     const x = (i % 2 ? 14 : 108) + 6 * Math.sin(t + i * 4),
