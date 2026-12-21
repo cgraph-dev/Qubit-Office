@@ -1,0 +1,35 @@
+import { drawFloor, type FloorKind } from '../index';
+import type { Finish } from '../../world/layout/roomStyle';
+import { pavingStone } from './exteriorPlans';
+
+// One room tile spans eight landscape units (sixteen simulation pixels).
+// Use a repeating chunk set instead of allocating a world-sized floor.
+const materials = new Map<string, CanvasPattern>();
+const paving: Record<Finish, FloorKind> = {
+  civic: 'marble', theatre: 'marble', crystal: 'marble', studio: 'tile_white',
+  coast: 'wood', hearth: 'wood', grove: 'sidewalk', transit: 'concrete',
+};
+
+export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass') {
+  const cached = materials.get(style);
+  if (cached) return cached;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = style === 'grass' ? 512 : 256;
+  const g = tile.getContext('2d')!;
+  drawFloor(g, style === 'grass' ? 'grass' : paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
+  if (style !== 'grass') {
+    const [stone, light] = pavingStone[style];
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = stone;
+    g.globalAlpha = .52;
+    g.fillRect(0,0,tile.width,tile.height);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = light;
+    g.globalAlpha = .19;
+    g.fillRect(0,0,tile.width,tile.height);
+  }
+  const pattern = c.createPattern(tile,'repeat')!;
+  pattern.setTransform(new DOMMatrix().scale(.5));
+  materials.set(style,pattern);
+  return pattern;
+}

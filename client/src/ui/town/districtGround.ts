@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
 import { avenues, estate, shuttleRoad } from './expansion';
@@ -12,6 +13,11 @@ export function commons(c: C, x: number, y: number, w: number, h: number, kind: 
   const { box, oval } = tools(c);
   box(x, y, w, h, '#58764c');
   box(x + 1, y + 1, w - 2, h - 2, kind === 2 ? '#638975' : '#92b964');
+  c.save();
+  c.globalAlpha=.72;
+  c.fillStyle=groundFinish(c,'grass');
+  c.fillRect(x+1,y+1,w-2,h-2);
+  c.restore();
   turf(c, x + 1, y + 1, w - 2, h - 2);
   const a = x + w / 2,
     b = y + h / 2;
@@ -88,14 +94,16 @@ export function districtGround(layers: StreetLayer[]) {
       c.lineWidth = w;
       c.stroke(shore);
     }
-    c.fillStyle = '#92ba68';
+    c.fillStyle = groundFinish(c,'grass');
     c.fill(shore);
     c.save();
     c.clip(shore);
     turf(c, 2456, 6, 1700, 1054);
     c.restore();
     box(...estate, '#353047');
-    box(2499, 399, 442, 294, '#6a8372');
+    c.fillStyle=groundFinish(c,'grass');
+    c.fillRect(2499,399,442,294);
+    box(2499,399,442,294,'#37305d76');
     turf(c, 2499, 399, 442, 294);
     // Yew cloisters, rose walks and moon pools around the central sanctuary.
     for (const x of [2506, 2810]) {
@@ -127,12 +135,13 @@ export function districtGround(layers: StreetLayer[]) {
     }
 
     // Ground under the zoo annex and the school's entrance square.
-    box(2952, 420, 148, 300, '#759956');
+
     turf(c, 2952, 420, 148, 300);
     commons(c, 2958, 404, 138, 88, 0);
     commons(c, 3072, 630, 126, 42, 1);
     commons(c, 3890, 558, 144, 106, 0);
-    box(3368, 390, 96, 138, '#ddc39c');
+    c.fillStyle=groundFinish(c,'civic');
+    c.fillRect(3368,398,96,130);
     for (let j = 0; j < 6; j++) box(3369, 393 + j * 22, 94, 1, '#b99c82');
     for (const u of [3370, 3436]) bed(c, u, 522, 26, 0);
     for (let i = 0; i < 4; i++) {
@@ -156,11 +165,20 @@ export function districtGround(layers: StreetLayer[]) {
       c.lineWidth = w;
       c.stroke(walks);
     }
-    c.setLineDash([0.6, 7.4]);
-    c.lineWidth = 14;
-    c.strokeStyle = '#76695350';
+    // Lay continuous stone through the junctions, with a brass edge.
+    c.lineWidth=14;
+    c.strokeStyle=groundFinish(c,'civic');
     c.stroke(walks);
-    c.setLineDash([]);
+    for(const [x,y,w,h,style] of [
+      [2460,382,492,330,'crystal'],[2952,390,410,310,'grove'],
+      [2450,720,560,334,'grove'],[3000,676,1160,420,'coast'],
+      [2460,80,1640,305,'transit'],
+    ] as const){
+      c.save();
+      c.beginPath();c.rect(x,y,w,h);c.clip();
+      c.strokeStyle=groundFinish(c,style);c.stroke(walks);
+      c.restore();
+    }
     for (const level of [148, 556]) {
       c.save();
       c.translate(0, level - 148);

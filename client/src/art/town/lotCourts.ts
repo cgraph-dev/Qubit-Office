@@ -1,7 +1,7 @@
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { tools } from '../../world/render/drawingTools';
-import { pavingStone } from './exteriorPlans';
+import { groundFinish } from './surfaces';
 import { bed } from './horticulture';
 import type { WalkGrid } from '../../world/path/grid';
 import type { Lot } from '../../world/town/catalog';
@@ -25,7 +25,6 @@ export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
     const [x, y, w, h] = doors[id];
     const style = districtStyle(id);
     const [ink, enamel, brass, light] = finishes[style];
-    const stone = pavingStone[style];
     const half = w / 2 + extra;
     const deep = id === 'borough' || id === 'redstreet';
     c.save();
@@ -35,12 +34,8 @@ export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
     c.roundRect(-half, top, half * 2, depth - top, deep ? 10 : 4);
     c.clip();
     box(-half, top, half * 2, depth - top, ink);
-    for (let v = top + 1; v < depth; v += 5) {
-      for (let u = -half - (v % 2 ? 5 : 0); u < half; u += 10) {
-        box(u, v, 9.75, 4.75, stone[Math.abs(Math.floor((u + v) / 10)) % 2]);
-        box(u, v, 9.75, .4, '#fff3d4a0');
-      }
-    }
+    c.fillStyle = groundFinish(c,style);
+    c.fillRect(-half+1,top+1,half*2-2,depth-top-2);
     for (const d of [-1, 1]) {
       const rail = d * (half - 3);
       box(rail - 1.5, top, 3, depth - top, enamel);

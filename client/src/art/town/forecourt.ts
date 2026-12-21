@@ -1,6 +1,6 @@
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { embroider } from '../../world/render/venueCrests';
-import { pavingStone } from './exteriorPlans';
+import { groundFinish } from './surfaces';
 import { bed } from './horticulture';
 
 // Depth in harbor units. The two vehicle bays and bespoke plots have their
@@ -45,18 +45,12 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   };
   const style = districtStyle(id);
   const [ink, enamel, brass, light] = finishes[style];
-  const stone = pavingStone[style];
   c.beginPath();
   c.rect(-half, -d, half * 2, d + 2);
   c.clip();
   tile(-half, -d, half * 2, d + 2, ink);
-  const pitch = style === 'hearth' ? 12 : style === 'theatre' ? 4 : 6;
-  for (let i = 0; i < d + 2; i += 4) {
-    for (let j = -half; j < half; j += pitch) {
-      tile(j, i - d, pitch - .25, 3.75, stone[((j + half) / pitch + i / 4) & 1]);
-      tile(j, i - d, pitch - .25, .45, '#fff8dd99');
-    }
-  }
+  c.fillStyle=groundFinish(c,style);
+  c.fillRect(-half,-d,half*2,d+2);
   // The door steps cover the first five units. Keep the centre passable.
   tile(-11, -d, 22, d + 2, enamel);
   for (const sign of [-1, 1]) {

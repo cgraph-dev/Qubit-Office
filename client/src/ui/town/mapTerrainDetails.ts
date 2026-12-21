@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { mulberry32 } from '../../../../shared/hash';
 import { finishes } from '../../world/layout/roomStyle';
 import { terrainMaterialTile } from './terrainWebGL';
@@ -45,18 +46,19 @@ function meadowPattern(c: CanvasRenderingContext2D) {
 
 export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D) {
   c.save();
-  c.fillStyle = '#6aa56d9c';
+  c.fillStyle = groundFinish(c,'grass');
   c.fill(shore);
   const gpu = terrainMaterialTile();
   if (gpu) {
     const texture = c.createPattern(gpu, 'repeat')!;
     texture.setTransform(new DOMMatrix().scale(192 / gpu.width));
-    c.globalAlpha = .11;
+    c.globalAlpha = .045;
     c.fillStyle = texture;
     c.fill(shore);
     c.globalAlpha = 1;
   }
   meadow ??= meadowPattern(c);
+  c.globalAlpha = .42;
   c.fillStyle = meadow;
   c.fill(shore);
   c.restore();

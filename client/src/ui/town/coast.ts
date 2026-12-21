@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { commons, lake } from './districtGround';
 import { lotCourts } from '../../art/town/lotCourts';
 import { roadGrain } from './streetMaterials';
@@ -49,7 +50,7 @@ import { propSprite } from '../../world/render/props';
 import { meadowMaterial } from './mapTerrainDetails';
 import type { ExteriorProp } from '../../world/layout/types';
 import { outdoors } from './outdoors';
-import { exteriorDistrict, pavingStone } from '../../art/town/exteriorPlans';
+import { exteriorDistrict } from '../../art/town/exteriorPlans';
 
 import type { WalkGrid } from '../../world/path/grid';
 export function* coast(
@@ -231,29 +232,19 @@ export function* coast(
     c.lineWidth = 1.4;
     c.stroke();
     c.clip();
-    r(x, y, w, h, color);
-    for (let j = 0; j < h; j += 6)
-      for (let k = 0; k < w + 4; k += 9) {
-        const light = k < w ? rand(2) : 1;
-        const u = x + k - ((j / 6) % 2) * 4;
-        r(u, y + j, 8.7, 5.7, light ? '#fffcd729' : '#31263312');
-        r(u, y + j, 8.7, 0.5, '#fff6dd40');
-        r(u, y + j + 5.4, 8.7, 0.5, '#32284034');
-      }
+    c.fillStyle=groundFinish(c,x===290?'civic':x===2016?'theatre':'transit');
+    c.fillRect(x,y,w,h);
+    r(x,y,w,h,color+'33');
+    // Keep vegetation locations stable when changing the material.
+    for(let j=0;j<h;j+=6)for(let k=0;k<w;k+=9)rand(2);
     c.restore();
   }
   // The civic paving used to end halfway through the police station.
   // Close the street centreline beneath the asphalt to meet its curved kerb.
   c.save();
   c.clip(new Path2D(precinct + ' Z'));
-  r(910, 190, 192, 138, '#998f84');
-  for (let j = 0; j < 23; j++)
-    for (let i = 0; i < 23; i++) {
-      const x = 907 + 9 * i - (j % 2) * 4,
-        y = 191 + j * 6;
-      r(x, y, 8.7, 5.7, (i + j * 5) % 7 ? '#cabea9' : '#d6cbb9');
-      r(x, y, 8.7, 0.6, '#fff6dd55');
-    }
+  c.fillStyle=groundFinish(c,'civic');
+  c.fillRect(910,190,192,138);
   for (const x of [940, 1052]) {
     const strip = new Path2D('M' + x + ' 222v53');
     line(strip, 10, '#7b6858');
@@ -441,17 +432,10 @@ export function* coast(
           v = y * 4 - 2;
         const style = district(u + 2, v + 2);
         const [ink, enamel, brass] = finishes[style];
-        // Stagger the joints of adjacent courses. Each eight-unit block is
-        // painted in two halves so the edge still follows narrow alleys.
-        const first = (x + y) % 2 === 0;
-        const block = Math.floor((x + y) / 2);
-        r(u, v, 4, 4, pavingStone[style][(block + y) % 2]);
-        r(u, v, 4, .38, '#5740546b');
-        r(u, v + .38, 4, .35, '#fffbe295');
-        if (first) {
-          r(u, v, .38, 4, '#51446066');
-          r(u + .38, v + .4, .35, 3.6, '#fff4db88');
-        }
+        const first = (x+y)%2===0;
+        const block = Math.floor((x+y)/2);
+        c.fillStyle=groundFinish(c,style);
+        c.fillRect(u,v,4,4);
         if (first && (block + 3 * y) % 7 === 0 && network.walkable(x + 1, y)) {
           c.save();
           c.translate(u + 4, v + 2);
