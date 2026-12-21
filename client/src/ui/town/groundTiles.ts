@@ -2,6 +2,9 @@
 // its construction on the CPU and only upload bounded, visible pieces.
 export function* groundTiles(source: HTMLCanvasElement) {
   const size = 1536;
+  // Some devices reject even a cropped drawImage from an oversized source.
+  // Read only one tile at a time from the CPU-backed construction surface.
+  const pixels = source.getContext('2d')!;
 
   const tiles: { tile: HTMLCanvasElement; x: number; y: number }[] = [];
   for (let y = 0; y < source.height; y += size) {
@@ -10,7 +13,7 @@ export function* groundTiles(source: HTMLCanvasElement) {
       tile.width = Math.min(size, source.width - x);
       tile.height = Math.min(size, source.height - y);
       const ctx = tile.getContext('2d', { willReadFrequently: true })!;
-      ctx.drawImage(source,x,y,tile.width,tile.height,0,0,tile.width,tile.height);
+      ctx.putImageData(pixels.getImageData(x, y, tile.width, tile.height), 0, 0);
       yield;
       tiles.push({ tile, x, y });
     }

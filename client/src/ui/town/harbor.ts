@@ -583,9 +583,13 @@ function* buildHarbor() {
   layers.sort((a, b) => a.y - b.y);
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
+  const paintRim = yield* groundTiles(rim);
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
-    ctx.drawImage(rim, -margin.side * 2, -margin.north * 2, rim.width * 2/3, rim.height * 2/3);
+    ctx.save();
+    ctx.translate(-margin.side * 2, -margin.north * 2);
+    paintRim(ctx);
+    ctx.restore();
     paintCoast(ctx);
     ctx.save();ctx.scale(2,2);drawDistrict(ctx);ctx.restore();
   }
