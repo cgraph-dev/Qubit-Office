@@ -2926,15 +2926,17 @@ export function cityMap(
       flights(c,clock,ambient.night);
       flurries(c,clock,lowFx);
     }
-    sky(c, clock, lots.airport, width, height, ambient.night);
-    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
-    if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     if (!classic) {
       lightStreets(c, ambient.night, 'glow');
       fairNeon(c, clock, ambient.night);
     }
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
+    // Finish ground illumination before the airborne pass. Ground fixtures
+    // must never screen-blend over an aircraft or its navigation lights.
+    sky(c, clock, lots.airport, width, height, ambient.night);
+    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
+    if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
     weather(c, skyMode, clock, quiet.checked, lowFx);
