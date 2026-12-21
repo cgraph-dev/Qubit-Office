@@ -241,8 +241,11 @@ export function cityMap(
   world.className = 'town-terrain';
   map.append(world);
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  // The expanded map sizes the backing store to the viewport in layout.
+  if (classic) {
+    canvas.width = width;
+    canvas.height = height;
+  }
   world.append(canvas);
   const c = canvas.getContext('2d')!;
   // The exterior renderer now supplies high-resolution terrain materials.
@@ -882,6 +885,7 @@ export function cityMap(
   // provider roster, task counters or office reservations.
   // A [hidden] change can invalidate the entire UI via header :has() rules.
   // Keep high-frequency pin visibility changes local to the map.
+  const pinBounds = new WeakMap<HTMLButtonElement, { w: number; h: number; x: number; y: number }>();
   function hidePin(pin: HTMLButtonElement, hidden: boolean) {
     pin.classList.toggle('is-off-map', hidden);
   }
@@ -2255,9 +2259,17 @@ export function cityMap(
           return true;
         }
         hidePin(pin, false);
-        pin.style.width = w + 'px';
-        pin.style.height = h + 'px';
-        pin.style.transform = 'translate(' + (left - w / 2) + 'px,' + (bottom - h) + 'px)';
+        // Only the invisible hit target is snapped. Keep the actor and
+        // speech anchors on the continuous simulation coordinates.
+        const px = Math.round((left - w / 2) * 2) / 2;
+        const py = Math.round((bottom - h) * 2) / 2;
+        const old = pinBounds.get(pin);
+        if (old?.w !== w) pin.style.width = w + 'px';
+        if (old?.h !== h) pin.style.height = h + 'px';
+        if (old?.x !== px || old.y !== py)
+          pin.style.transform = 'translate(' + px + 'px,' + py + 'px)';
+        if (!old || old.x !== px || old.y !== py || old.w !== w || old.h !== h)
+          pinBounds.set(pin, { w, h, x: px, y: py });
         if (scale >= 1.4 && (!compactLabel || pin.matches(':hover,:focus-visible'))) caption(pin.getAttribute('aria-label') ?? '', x, y - 6, true);
         return true;
     }

@@ -412,6 +412,8 @@ function bayLife(c: C, t: number) {
   }
 }
 
+const sprayFrames: HTMLCanvasElement[] = [];
+
 export function sea(c: C, t: number) {
   const r = pen(c);
   const view = c.getTransform();
@@ -434,6 +436,30 @@ export function sea(c: C, t: number) {
   // their full spray bounds and keep the fountain above on its own clock.
   if (view.e + 116 * view.a < 0 || view.e + 36 * view.a > c.canvas.width ||
       view.f + 96 * view.d < 0 || view.f + 34 * view.d > c.canvas.height) return;
+  // At overview the waterfall is only a few dozen pixels. Its falling
+  // highlights repeat every 19 steps, but the foam has an independent phase.
+  if (view.a <= 1) {
+    const frame = Math.floor(t * 25) % 19;
+    let tile = sprayFrames[frame];
+    if (!tile) {
+      tile = document.createElement('canvas');
+      tile.width = 80;
+      tile.height = 64;
+      const g = tile.getContext('2d')!;
+      g.translate(-36, -34);
+      headrace(g, (frame + .5) / 25);
+      sprayFrames[frame] = tile;
+    }
+    c.drawImage(tile, 36, 34);
+  } else headrace(c, t);
+  for (const [cx, cy] of [[67, 42], [78, 59]]) {
+    for (let i = 0; i < 16; i++)
+      r(cx - 2 + i * 1.5, cy + 18 + Math.sin(t * 4 + i) * 2, 4, 2, i % 2 ? '#eeffff' : '#9ae6ea');
+  }
+}
+
+function headrace(c: C, t: number) {
+  const r = pen(c);
   // The headrace follows the bend of the stream, then pours over two
   // rock shelves. Each moving ribbon starts at the lip and ends in foam.
   for (const [cx, cy] of [
@@ -459,10 +485,9 @@ export function sea(c: C, t: number) {
         r(x - 8 + j * 3, cy + i, 2, 2, i < 2 || Math.abs(i - f) < 3 ? '#d8fcff' : '#76dcee');
       }
     }
-    for (let i = 0; i < 16; i++)
-      r(cx - 2 + i * 1.5, cy + 18 + Math.sin(t * 4 + i) * 2, 4, 2, i % 2 ? '#eeffff' : '#9ae6ea');
   }
 }
+
 // Fixed scenery outside the playable city. Paint only on camera changes.
 export function outskirts(c: C, left: number, top: number, w: number, h: number) {
   const W = c.canvas.width,
@@ -614,6 +639,8 @@ export function ocean() {
     for (let i = 0; i < Math.floor(96 * detail); i++) {
       const x = ((i * 173 + seed * 9) % (cityWidth + 180)) - 90;
       const y = 650 + ((i * 47 + seed * 3) % Math.max(1, cityHeight - 650));
+      if (x + 36 < bounds[0] || x - 2 > bounds[0] + bounds[2] ||
+          y + 6 < bounds[1] || y - 6 > bounds[1] + bounds[3]) continue;
       const drift = Math.sin(t * .7 + i) * 5;
       const len = 9 + (i % 5) * 6;
       const g = c.createLinearGradient(x, y, x + len, y);
