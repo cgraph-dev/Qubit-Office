@@ -7,7 +7,7 @@ type Plot = {
   door: [number, number, number, number];
 };
 export const eastLots: Record<string, Plot> = {
-  vice: { lot: [1664, 732, 162, 116], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
+  vice: { lot: [1664, 732, 162, 112], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
   island: { lot: [2016, 944, 288, 150], art: [224, 108], door: [112, 67, 10, 22] },
   airport: { lot: expanded.airport, art: [544, 132], door: [272, 126, 10, 22] },
   base: { lot: [1904, 340, 158, 154], art: [148, 140], door: [74, 122 * 0.78, 10, 17] },

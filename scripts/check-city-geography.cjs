@@ -102,7 +102,7 @@ for (let j = -northRows; j < network.h; j++)
           if (c.isPointInStroke(surface, x / 2, y / 2)) issue('bench in road', x / 2, y / 2);
         for (const [i, d] of paths.entries()) {
           const path = new Path2D(d);
-          c.lineWidth = i >= roads.length + turningBays.length ? 12 : 30;
+          c.lineWidth = i >= roads.length + turningBays.length ? 12 : i === 4 ? 40 : 32;
           for (const [id, [x, y, w, h]] of Object.entries(lots)) {
             for (let a = (x - w / 2) / 2; a <= (x + w / 2) / 2; a += 2)
               for (let v = (y - h) / 2; v < y / 2; v += 2)
