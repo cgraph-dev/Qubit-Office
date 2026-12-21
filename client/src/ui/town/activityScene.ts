@@ -1,4 +1,4 @@
-import {activityScale} from './cityScale';
+import {activityScale} from '../../art/town/cityScale';
 import { activityDuration } from './activities';
 import { breakAt, courtLine } from './match';
 import type { AgentInfo } from '../../../../shared/types';

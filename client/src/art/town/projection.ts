@@ -1,4 +1,4 @@
-import { elevationTarget } from '../../ui/town/cityScale';
+import { elevationTarget } from './cityScale';
 import { setback } from './forecourt';
 // North/south ground foreshortening. West/east distances and vertical art
 // keep their native scale. Both hit tests and culling use the same camera.

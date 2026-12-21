@@ -1,4 +1,4 @@
-import { lamp } from '../../ui/town/lamplight';
+import { lamp } from './lamp';
 // The terminal artwork uses a 544 × 132 grid, with runway 09 at y=28.
 // Alternate the training pass with a scheduled service at stand 02.
 // Join the runway's quadratic speed curve at the same position and velocity.

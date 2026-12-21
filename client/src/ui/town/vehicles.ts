@@ -1,4 +1,4 @@
-import { fleetDimensions } from './cityScale';
+import { fleetDimensions } from '../../art/town/cityScale';
 import { lamp } from './lamplight';
 import { cityWidth } from './geography';
 type C = CanvasRenderingContext2D;

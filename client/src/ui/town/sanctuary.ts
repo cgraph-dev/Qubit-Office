@@ -1,4 +1,4 @@
-import { speciesHeight } from './cityScale';
+import { speciesHeight } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';

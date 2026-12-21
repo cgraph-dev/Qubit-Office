@@ -1,4 +1,4 @@
-import type { Cue } from '../../ui/town/repertoire';
+import type { Cue } from './repertoire';
 
 export type Lot = [x: number, y: number, width: number, height: number];
 export type Floor = { key: string; name: string };

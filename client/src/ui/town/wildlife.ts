@@ -1,4 +1,4 @@
-import { speciesHeight } from './cityScale';
+import { speciesHeight } from '../../art/town/cityScale';
 import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import {bed} from '../../art/town/horticulture';

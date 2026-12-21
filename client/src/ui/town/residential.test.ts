@@ -20,7 +20,7 @@ for (const district of ['suburb', 'homes'] as const) {
 }
 
 it('uses one habitable cottage module without overlapping the next yard', async () => {
-  const { planMetres, cityScale, metres } = await import('./cityScale');
+  const { planMetres, cityScale, metres } = await import('../../art/town/cityScale');
   expect(metres(1.8)).toBe(cityScale.standingHeight);
   expect(cityScale.doorHeight).toBeCloseTo(metres(2.1));
   for (const [i, home] of residences.entries()) {

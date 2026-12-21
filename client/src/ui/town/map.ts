@@ -1,5 +1,5 @@
 import { streetLighting } from './nightNetwork';
-import {activityScale,cityScale} from './cityScale';
+import {activityScale,cityScale} from '../../art/town/cityScale';
 import {openAt} from './automaticDoor';
 import { fairNeon } from '../../art/town/greenway';
 import { stationPanel } from './stationPanel';

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { activityScale, cityScale, entranceScale } from './cityScale';
+import { activityScale, cityScale, entranceScale } from '../../art/town/cityScale';
 import { apertureAt, openAt } from './automaticDoor';
 import { groundPitch } from '../../art/town/projection';
 import { lots } from './harbor';
@@ -31,14 +31,14 @@ it('opens before passage and closes afterwards without overriding a second visit
 });
 
 it('projects identical door openings on both residential modules', async () => {
-  const { porchScale } = await import('./cityScale');
+  const { porchScale } = await import('../../art/town/cityScale');
   for(const w of [cityScale.terrace, cityScale.cottage]){
     expect(w * cityScale.plan * .26 * porchScale(w)).toBeCloseTo(cityScale.homeOpening);
   }
 });
 
 it('fits every road vehicle in the swept envelope without stretching', async () => {
-  const { fleetDimensions } = await import('./cityScale');
+  const { fleetDimensions } = await import('../../art/town/cityScale');
   for (let model=0;model<=10;model++){
     const {length,width}=fleetDimensions(model);
     expect(length).toBeLessThanOrEqual(37.50001);
@@ -51,7 +51,7 @@ it('fits every road vehicle in the swept envelope without stretching', async () 
 });
 
 it('anchors zoo and grazing animal heights to the same standing adult', async () => {
-  const { speciesHeight } = await import('./cityScale');
+  const { speciesHeight } = await import('../../art/town/cityScale');
   expect(speciesHeight.giraffe/cityScale.standingHeight).toBeCloseTo(5.1/1.8);
   expect(speciesHeight.cow).toBeGreaterThan(speciesHeight.sheep);
   expect(speciesHeight.pig).toBeLessThan(cityScale.standingHeight/2);

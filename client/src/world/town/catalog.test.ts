@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { auditTown, catalog, type Lot } from './catalog';
 import { floorsFor, ensureFloors } from '../../ui/town/floors';
 import { restore } from '../../ui/town/desks';
-import { repertoire } from '../../ui/town/repertoire';
+import { repertoire } from './repertoire';
 
 const lots: Record<string, Lot> = {tower:[0,0,8,8], hotel:[8,8,8,8]};
 const cues = repertoire().filter(c => c[0] === 'hotel');

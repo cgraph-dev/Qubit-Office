@@ -1,4 +1,4 @@
-import { cityScale, porchScale } from './cityScale';
+import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed } from '../../art/town/horticulture';
 import { slidingDoors } from './automaticDoor';
 import { residentialRoof } from './materials';

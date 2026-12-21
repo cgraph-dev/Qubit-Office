@@ -49,7 +49,7 @@ it('fits expanded storefronts between neighbouring entrances', () => {
 });
 
 it('keeps projected double doors at adult scale even on shallow lots',async()=>{
-  const { entranceScale, cityScale, elevationTarget } = await import('./cityScale');
+  const { entranceScale, cityScale, elevationTarget } = await import('../../art/town/cityScale');
   const sites: typeof lots = {};
   for(const [id,[x,y,w,h]] of Object.entries(lots))sites[id]=[x/2,y/2,w/2,h/2];
   for(const [id,lot] of Object.entries(sites)){
