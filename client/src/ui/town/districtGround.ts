@@ -52,7 +52,7 @@ export function commons(c: C, x: number, y: number, w: number, h: number, kind: 
   basin(c,a,b);
 }
 
-const easternCommons=[[2958,404,138,88,0],[3072,630,126,42,1],[3890,558,144,106,0]] as const;
+const easternCommons=[[2958,404,138,88,0],[3072,630,126,42,1]] as const;
 export function districtGround(layers: StreetLayer[]) {
   for(const [x,y,w,h] of easternCommons)if(h>=66)layers.push(fountainLayer(x+w/2,y+h/2));
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
@@ -148,6 +148,21 @@ export function districtGround(layers: StreetLayer[]) {
     c.fillStyle=groundFinish(c,'civic');
     c.fillRect(3368,522,98,154);
     for(const x of [3370,3461])box(x,526,1.4,148,'#ad774a');
+    // A spectator court between the school gyms and the swimming hall.
+    c.fillStyle=groundFinish(c,'civic');
+    c.fillRect(3664,398,184,124);
+    for(const x of [3674,3832])for(const y of [431,501]) {
+      const tree=streetProp('tree',x,y);
+      c.drawImage(tree.canvas,x-tree.ax,y-tree.ay,tree.width,tree.height);
+    }
+    for(const y of [446,492]){
+      for(const x of [3728,3784])seat(c,x,y,'coast');
+    }
+    for(const x of [3720,3748,3776]) {
+      ledge(c,x,463,24,12,'#386685','#fbd689');
+      box(x+1,465,22,7,'#533848');
+      box(x+2,466,20,2,'#efa65a');
+    }
     // The parking aisle joins the terminal loop on its north side.
     // The four foot exits are all on the opposite side of the stalls.
     const aisle=terminalParking;

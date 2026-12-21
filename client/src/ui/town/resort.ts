@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../../../shared/hash';
 import { bed, seat, tools } from '../../art/town/horticulture';
-import { ledge } from '../../art/town/roofForms';
+import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
 import { groundFinish } from '../../art/town/surfaces';
 import { expanded } from './expansion';
 import { coconut } from './palm';
@@ -43,7 +43,7 @@ function parasol(c: C, x: number, y: number, color: string, dining: boolean) {
   oval(x, y - 19, 2, 1.5, ink);
 }
 
-function pavilion(c: C, x: number, color: string) {
+function pavilion(c: C, x: number, color: string, style:number) {
   const { box } = tools(c);
   box(x - 56, 60, 118, 27, '#56383359');
   box(x - 52, 37, 104, 42, ink);
@@ -55,12 +55,32 @@ function pavilion(c: C, x: number, color: string) {
     box(x + u + 7, 47, 1, 25, linen);
     box(x + u, 58, 14, 1, '#e5af78');
   }
-  ledge(c, x - 57, 44, 114, 25, color, linen);
-  for (let i = -42; i < 45; i += 6) box(x + i, 21, 1, 21, '#17173547');
+  // Silhouettes remain distinct at island zoom. Keep all eaves above the deck.
+  switch(style){
+    case 0:
+      gable(c,x-56,11,112,34,'#5794a2','#245461','#cfa356',linen,10);
+      break;
+    case 1:
+      for(const u of [-56,0]) crown(c,x+u,13,56,31,color,linen);
+      break;
+    case 2:
+      ledge(c,x-57,44,114,19,color,linen);
+      cupola(c,x,27,24,20,'#b3efe8','#377f93','#234359',linen);
+      break;
+    case 3:
+      crown(c,x-56,10,112,34,'#28515e','#ffba51');
+      break;
+    case 4:
+      for(let j=0;j<3;j++)gable(c,x-57+38*j,16,38,28,'#d6784f','#804050','#f8c46b',linen);
+      break;
+    default:
+      ledge(c,x-57,44,114,22,color,linen);
+      ledge(c,x-36,24,72,14,'#413858','#ffbd62');
+  }
   ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
   for (const u of [-48, 24]) bed(c, x + u, 82, 24, 1);
-  for (const u of [-39, 24]) {
+  if (style === 5 || style === 2) for (const u of [-39, 24]) {
     box(x + u, 25, 16, 11, ink);
     box(x + u + 1, 26, 14, 9, '#354f76');
     for (let i = 0; i < 3; i++) box(x + u + 4 + i * 4, 26, 0.6, 9, '#8dc6df');
@@ -82,7 +102,7 @@ export function resort(c: C) {
   const tide = (i: number) =>
     288 +
     Math.min(1, Math.max(0, (Math.abs(i - w / 2) - 115) / 48)) *
-      (5 * Math.sin(i / 30) + 3 * Math.sin(i / 12));
+      (15 * (1 + Math.cos(i / 47)) + 3 * Math.sin(i / 12));
   for (const [dy, col] of [
     [8, '#cffffc88'],
     [4, linen],
@@ -116,13 +136,17 @@ export function resort(c: C) {
   for (const [i, u] of [86, 264, 442, 678, 856, 1034].entries()) {
     floor(u - 68, 24, 136, 68, 'coast');
     floor(u - 11, 86, 22, 26, 'civic');
-    pavilion(c, u, colors[i % 4]);
+    pavilion(c, u, colors[i % 4], i);
     coconut(c, u - 69, 93, 43, -1, 0);
     coconut(c, u + 68, 92, 37, 1, 0);
   }
   box(0, 108, w, 26, ink);
   floor(0, 109, w, 24, 'coast');
   floor(547, 0, 26, 180, 'civic');
+  for(const x of [174,352,766,946]){
+    floor(x-6,0,12,108,'coast');
+    for(const y of [18,46,74])bed(c,x-18,y,10,1);
+  }
   for (const u of [530, 590]) {
     for (let v = 22; v < 104; v += 24) bed(c, u - 10, v, 20, 2);
   }
@@ -139,7 +163,7 @@ export function resort(c: C) {
       for (let i = 0; i < 8; i++) {
         const px = u + 21 + 46 * i + (i >= 4 ? 40 : 0);
         if (u === 18 && i < 2) continue;
-        parasol(c, px, 200 + j * 45, colors[(i + j) % 4], u > 500 && i >= 4);
+        parasol(c, px, 196 + j * 45 + 8*Math.sin(i*.94), colors[(i + j) % 4], u > 500 && i >= 4);
       }
   }
   floor(24, 175, 84, 86, 'coast');

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Leste — Piscina e quadra junto à escola, parque na orla, praça de espectadores e seis pavilhões distintos.
 - Ruas — Novos caminhos na serra, praças de música no oeste, estufas no bairro agrícola e feira no cais.
 
 - Arquipélago — Aeroporto deslocado para norte, com quatro bacias, acessos transversais, jardins e passarelas até o terminal.
