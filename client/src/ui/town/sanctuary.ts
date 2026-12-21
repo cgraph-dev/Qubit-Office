@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
 import { tools } from '../../art/town/horticulture';
 import { wildlife } from './wildlife';
@@ -83,6 +84,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       c.translate(px, 0);
       if (i % 2) c.scale(-1, 1);
       c.translate(0,py);
+      c.scale(.72,.72);
       c.rotate(.09*Math.sin(t*2+i));
       function feather(x:number,y:number,a:number,b:number,color:string,angle=0){
         c.fillStyle=color;
@@ -95,9 +97,8 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
         feather(-3+d,-1,.42,3.8,crown,.49);
         feather(d,-.2,1.1,.55,'#ed923c');
       }
-      feather(0,-4,3.3,4,ink);
-      feather(0,-4,3,3.8,crown);
-      feather(.85,-3.3,2.1,2.6,chest);
+      silhouette(c,'M-4 1Q-3 -10 1 -8Q5 -3 1 0L-1 -1Z',crown,ink);
+      silhouette(c,'M0 -6L2.5 -5Q3 -1 0 -.5L-1 -2Z',chest);
       feather(-1.6-flap,-4.2-flap*2,1.8,3.3,wing,.48+flap);
       for(let j=0;j<3;j++) feather(-3+j*.8-flap,-4-j*.4-flap*2,.4,1.6,j===2?chest:crown,.58+flap);
       c.translate(1,-7.7);
@@ -108,7 +109,7 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       feather(.8,-.52,.23,.23,'white');
       feather(-1,-1.5,.9,.42,'#fff8bc');
       feather(.15,1.25,1.5,.45,chest);
-      feather(2.9,.8,1.3,1.65,ink,-.5);
+      silhouette(c,'M2 -.7Q5 -.2 3 2.7L2.7 1L1.6 .8Z',ink);
       feather(2.8,.4,.7,.8,'#ffb84b');
       feather(3.9,2,.42,.94,ink,.25);
       c.restore();

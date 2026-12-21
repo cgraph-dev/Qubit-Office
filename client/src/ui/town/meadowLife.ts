@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import { tools } from '../../art/town/horticulture';
 type C = CanvasRenderingContext2D;
@@ -37,8 +38,11 @@ export function pasture(c: C, t: number) {
       c.stroke();
       oval(end,back+6,1.6,2.4,dark);
     }
-    oval(0, back, 12, 7, dark);
-    oval(0, back, 11, 6, coat);
+    c.save();
+    c.translate(0,back);
+    silhouette(c,cow?'M-11 5L-12 -4L-9 -7L3 -6L8 -7L12 -3L9 5L6 4Q0 8 -6 4Z':sheep?'M-10 4Q-15 -1 -10 -4Q-8 -9 -3 -7Q0 -9 6 -6Q14 -5 10 4Q4 8 -10 4Z':'M-11 2C-14 -7 -1 -10 8 -5L12 0L9 5L-7 6Z',coat,dark,1);
+    if(cow) silhouette(c,'M-10 -5L-6 -6L-4 -3L-6 2L-9 0ZM1 -5L4 -6L5 -3L3 1L0 -2Z',dark);
+    c.restore();
     if (cow) {
       box(-12, back - 2, 2, 7, dark);
       box(-13, back + 4, 3, 3, dark);
@@ -81,8 +85,10 @@ export function pasture(c: C, t: number) {
         box(14 + j, -1 + f * (head + 5), 1, 2, j % 2 ? '#c1e457' : '#588535');
       }
     }
-    oval(10, head, 6, 6, dark);
-    oval(10, head, 5, 5, sheep ? '#63515d' : coat);
+    c.save();
+    c.translate(10,head);
+    silhouette(c,cow?'M-5 -4L0 -6L4 -4L6 3L4 6L0 6L-4 2Z':'M-5 -3L0 -6Q5 -5 6 3L1 5L-4 3Z',sheep?'#63515d':coat,dark,1);
+    c.restore();
     for (const u of [5, 12]) {
       box(u, head - 6, 4, 4, cow || sheep ? dark : '#de616c');
       if (cow) box(u + 1, head - 8, 2, 3, '#facc82');

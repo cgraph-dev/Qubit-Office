@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import { tools } from './drawingTools';
 
@@ -136,7 +137,12 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
         oval(x+d*(8+beat),y-10-respond*6-beat*2,3,5,ink);
         oval(x+d*(8+beat),y-9-respond*6-beat*2,1.5,2.8,'#535276');
       }
-      oval(x, y - 12, 8, 11, ink);
+      if(exterior){
+        c.save();
+        c.translate(x,y);
+        silhouette(c,'M-5 -20Q-13 -2 -3 -1H5Q12 -7 5 -20Z',ink);
+        c.restore();
+      }else oval(x, y - 12, 8, 11, ink);
       oval(x, y - 10, 6, 8, '#b8c5dc');
       oval(x-1, y - 11, 5, 7, ivory);
       oval(x-4, y-15, 2, 3, '#ffba53');
@@ -181,8 +187,15 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
       oval(0, -24, 24, 18, ink);
       oval(0, -25, 23, 16, '#7f8da9');
       for (const d of [-1, 1]) {
-        oval(d * 16, -28, 13, 16, ink);
-        oval(d * 16, -28, 12, 15, '#a1adc3');
+        if(exterior){
+          c.save();
+          c.scale(d,1);
+          silhouette(c,'M6 -34Q23 -55 30 -38L28 -26L21 -12L13 -15Z','#a1adc3',ink,2);
+          c.restore();
+        }else{
+          oval(d * 16, -28, 13, 16, ink);
+          oval(d * 16, -28, 12, 15, '#a1adc3');
+        }
         const flutter = Math.sin(t*3+x)*2*(1-rest);
         oval(d * (17+flutter), -28, 8, 11, '#bc818f');
         oval(d * (17+flutter), -30, 6, 8, '#edb9ac');
@@ -242,8 +255,12 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
       const tail=-24+4*Math.sin(t*3+x)*(1-rest);
       stroke('M-15 -19Q-26 -21 '+tail+' -8',2,ink);
       oval(tail,-7,2,3,ink);
-      oval(0, -18, 19, 11, ink);
-      oval(0, -18, 18, 10, coat);
+      if(exterior){
+        silhouette(c,lion?'M-17 -9Q-23 -29 -11 -27L3 -26L15 -30L18 -16L11 -8Q-4 -13 -9 -11Z':'M-17 -8Q-23 -30 -10 -28L2 -27L14 -37L18 -20L12 -9L-6 -11Z',coat,ink,1.6);
+      }else{
+        oval(0, -18, 19, 11, ink);
+        oval(0, -18, 18, 10, coat);
+      }
       oval(-2,-13,13,4,lion?'#ffe4a0':'#bcbacf');
       if (!lion) for (const dx of [-13,-7,0,6,12]) {
         stroke('M' + dx + ' -26q-3 5 2 13', 2.5, ink);

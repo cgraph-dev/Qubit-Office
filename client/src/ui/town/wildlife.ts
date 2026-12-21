@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import {bed} from '../../art/town/horticulture';
 import { propSprite } from '../../world/render/props';
@@ -172,34 +173,31 @@ export function wildlife(c: C, t: number) {
     const step = Math.sin(t*3 + (x===-6 || x===4 ? Math.PI : 0));
     c.rotate(step*.19*Math.cos(t*.85));
     c.translate(-x,10);
-    box(x - 1, -10, 2, 10, spot);
-    box(x - 0.6, -9, 1, 8, Math.abs(x) === 6 ? gold : '#bd6a35');
-    box(x - 0.9, -1, 2.4, 1.3, ink);
+    c.translate(x,0);
+    silhouette(c,x<0?'M-1 -12L-1.6 -9L-1 -6L-1.8 -4L-.9 -.5H.2L-.5 -4L1 -7L1 -12Z':'M-1 -12L-.7 -6L-1 -5L-.5 -.4H.6L.4 -5L.8 -6L1 -12Z', Math.abs(x)===6?gold:'#bd6a35',spot,.48);
+    silhouette(c,'M-1 -1L.5 -1L1.3 .25H-1.2Z',ink);
     c.restore();
   }
   const flick = -10 + 2.2 * Math.sin(t*3);
   line(new Path2D('M-6 -13 Q-10 -10 '+flick+' -6'), 0.8, spot);
   oval(flick,-5,1.1,1.8,ink);
-  oval(0, -12, 7.8, 4.4, gold, ink);
-  oval(-1, -10, 5.6, 1.9, '#ffe6a5');
-  for (const x of [-5, -2, 1, 4]) oval(x, -13 + Math.sin(x), 1.2, 1.35, spot);
-  box(-4,-15.7,6,.7,'#ffdea2');
-  box(-6,-9.6,8,.7,'#9b5031');
-  for(const u of [-5,-1,3])box(u,-11.8,1,1,'#b86a36');
+  silhouette(c,'M-7 -10Q-9 -15 -5 -15L3 -17Q8 -18 7 -12L6 -8L4 -9Q0 -7 -4 -10L-6 -8Z',gold,ink);
+  silhouette(c,'M-4 -11Q2 -9 6 -12L4 -9Q0 -8 -4 -11','#ffe6a5');
+  silhouette(c,'M-7 -13L-5 -14.6L-4 -12L-6 -11ZM-3 -14L-.7 -15L0 -12L-2 -11ZM.4 -15L3 -16L3 -14L1 -13ZM2 -12L4 -13L5 -11L3 -10Z',spot);
   c.translate(5, -13);
   // Reach for a fresh sprig, then chew while lifting the head.
   const nibble = Math.max(0, Math.sin(t * .85)) ** 4;
   c.rotate(0.22 + 0.16 * Math.sin(t * 1.6) + nibble * .8);
-  box(-2.2, -14, 4, 14, spot);
-  box(-1.3, -14, 3.2, 15, gold);
+  silhouette(c,'M-3 -2L-1.4 -15L1 -15Q1 -5 2.4 0L1 2Z',gold,spot);
+  silhouette(c,'M-3 -3L-2 -13L-1 -14L-1.6 -7Z','#823b29');
   for (let j = 0; j < 4; j++) oval((j % 2) - 1, -2 - j * 3, 1, 1.2, spot);
   for (const x of [-1, 1.6]) {
     box(x, -19, 0.7, 5, spot);
     oval(x + 0.3, -19, 0.8, 0.8, spot);
   }
   oval(-3, -16, 1.9, 1, gold, spot);
-  oval(0.7, -15, 3.1, 3, gold, ink);
-  oval(3.2, -13, 2.7, 1.6, '#ffe0a0', spot);
+  silhouette(c,'M-2 -15Q-2 -19 2 -18L5.7 -14Q7 -11 4 -11.5L0 -12Z',gold,ink);
+  silhouette(c,'M3 -14L5 -14Q7 -12 4 -12L2 -12.4Z','#ffe0a0');
   oval(2,-16,.68,t%4.6<.15?.15:.85,ink);
   for (let j=0;j<6;j++) box(-2.6,-12+j*2,.85,1.4,'#653442');
   box(-.8,-17.6,2,.6,'#ffe997');
@@ -222,7 +220,7 @@ export function wildlife(c: C, t: number) {
     c.translate(92 + 10 * Math.sin(phase), 32 + j * 5 + Math.cos(phase));
     c.scale(dir * k, k);
     oval(0, 1, 5, 1.3, '#277089', '#94dcdd');
-    oval(0, -1, 4, 2.3, color, '#6e5946');
+    silhouette(c,'M-5 -3Q-3 -1 -1 -2.6L2 -3L4 -2Q4 2 -2 1Z',color,'#6e5946');
     // Ducklings dip their bills in turn, with a ripple around the tip.
     const dip = Math.max(0, Math.sin(phase*1.6))**9;
     if(dip>.65) oval(5,1.3,1+dip*2,.55,'#acfff7');
@@ -261,7 +259,11 @@ export function wildlife(c: C, t: number) {
       hop = Math.max(0, Math.sin(f * 3)),
       y = 78 - 3 * hop;
     oval(x, 78, 4 - hop, 1, '#24373199');
-    oval(x, y - 1.6, 3.6, 2.3, lane > 0 ? '#d8b48e' : '#f6f2e7', ink);
+    c.save();
+    c.translate(x,y);
+    c.scale(d,1);
+    silhouette(c,'M-3 .2Q-4 -5 0 -4L3 -3L3 0Z',lane>0?'#d8b48e':'#f6f2e7',ink);
+    c.restore();
     for (const u of [2,4]) {
       const ear = y-6+.6*Math.sin(f*3+u);
       oval(x+d*u,ear,.95,2.6,'#ffe9cf',ink);
