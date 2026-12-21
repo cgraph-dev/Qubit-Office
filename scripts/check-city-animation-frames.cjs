@@ -7,6 +7,10 @@ async function run(){
   const {outputFiles} = buildSync({bundle:true,write:false,globalName:'framesArt',stdin:{
     resolveDir: process.cwd()+'/client/src',
     contents:`
+      export {pasture,apiary,koi} from './ui/town/meadowLife';
+      export {groundPitch} from './art/town/projection';
+      export {expanded} from './ui/town/expansion';
+      export {wildlife} from './ui/town/wildlife';
       export {animals} from './world/render/habitats';
       export {paintDoor,doorStyle} from './world/render/threshold';
       export {TILE} from './world/constants';
@@ -46,6 +50,14 @@ async function run(){
       }
       for(const [id,name] of ['Penguins','Elephants','Zebras','Lions'].entries())
         inspect(name,(c,t)=>a.animals(c,id,t,t,true));
+      for(const [index,name] of ['Cow','Sheep','Pig'].entries())
+        inspect(name,(c,t)=>{
+          c.translate(90,76);c.scale(3,3);c.translate(-33-index*48-Math.round(9*Math.sin(t*.53+index*2)),-31);
+          a.pasture(c,t);
+        });
+      inspect('Bee flight',(c,t)=>{c.translate(90,50);c.scale(1.7,1.7);c.translate(-226,-78);a.apiary(c,t)});
+      inspect('Koi',(c,t)=>{c.translate(90,50);c.scale(2,2);c.translate(-289,-80);a.koi(c,t)});
+      inspect('Zoo path',(c,t)=>{c.translate(28,10);a.wildlife(c,t,[128/(2*a.expanded.zoo[2]),108/(2*a.expanded.zoo[3]*a.groundPitch)])});
       for(const department of ['suite','stage','supply','clinic','garden']){
         const room={department,rect:{y:0},door:{x:0,y:0,w:2,h:1}};
         inspect(a.doorStyle(room),(c,t)=>{

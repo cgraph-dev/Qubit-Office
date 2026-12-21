@@ -139,9 +139,17 @@ export function apiary(c: C, t: number) {
     for (let i = 0; i < 4; i++) {
       const a = i * 1.57 + t * 1.4;
       const u = x + Math.cos(a) * 12, v = 70 + Math.sin(a * 2 + i) * 17;
-      box(u, v, 5, 3, '#473040');
-      box(u + 1, v, 2, 3, '#ffcd37');
-      box(u, v - 1, 3, Math.sin(t * 20 + i) > 0 ? 1 : 2, '#fffada');
+      c.save();
+      c.translate(u,v);
+      c.scale(Math.sin(a)>0 ? -1 : 1, 1);
+      const lift = 1.2 + .75 * Math.cos(t * 22 + i);
+      oval(-.6, -lift, .95, lift, '#c9faffd9');
+      silhouette(c,'M-3 0L-1.7 -1.4H.8L2.3 0L.6 1.5H-1Z','#482635');
+      box(-1.6,-1,.86,2,'#ffac29');
+      box(.1,-1.2,.9,2.4,'#ffda45');
+      oval(1.7,0,1.08,1.12,'#342b42');
+      oval(2,-.33,.32,.32,'#fffada');
+      c.restore();
     }
   }
 }

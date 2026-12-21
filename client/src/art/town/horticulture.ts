@@ -156,12 +156,35 @@ function plant(c: C, w: number, kind: number) {
       c.fill(new Path2D('M0 0Q0 -2 3 -2.5L1.5 -1.5Z'));
       c.restore();
     }
-    oval(i,y+.45,2.45,2.1,0,colors[0]);
-    for(let k=0;k<5;k++) {
-      const a=k*2*Math.PI/5;
-      oval(i+Math.cos(a)*1.12,y+Math.sin(a)*1.12,1.18,.88,a,colors[k>2?2:1]);
+    // Distinct silhouettes still fit the same planter and leaf canopy.
+    const bloom = Math.abs(kind) % 4;
+    if (bloom === 0) {
+      // Cupped tulip, split crown and shaded outer petals.
+      c.save();
+      c.translate(i,y);
+      c.fillStyle=colors[0];
+      c.fill(new Path2D('M-2.2 -1.7L-1 -.8L0 -2.6L1 -.8L2.2 -1.7Q2.6 2.2 0 2.4Q-2.6 2.2 -2.2 -1.7'));
+      c.fillStyle=colors[1];
+      c.fill(new Path2D('M-1.8 -1.2Q.5 -.2 1 1.7Q-1.6 2 -1.8 -1.2'));
+      oval(-.7,.45,.33,.77,-.65,colors[2]);
+      c.restore();
+    } else if (bloom === 2) {
+      // Spires of paired lavender florets.
+      for(let j=0;j<4;j++) {
+        const d=j%2 ? .54 : -.54;
+        oval(i+d,y+1-j,1.14-j*.1,.85,d,colors[0]);
+        oval(i+d,y+.65-j,.84-j*.1,.55,d,colors[1]);
+      }
+      oval(i,y-2.8,.52,.73,0,colors[2]);
+    } else {
+      const petals = bloom === 1 ? 9 : 5;
+      for(let k=0;k<petals;k++) {
+        const a=k*2*Math.PI/petals;
+        oval(i+Math.cos(a)*1.12,y+Math.sin(a)*1.12,1.18,bloom===1?.55:.93,a,colors[k>petals/2?2:1]);
+      }
+      oval(i,y,.91,.91,0,colors[0]);
+      oval(i,y-.22,.7,.7,0,'#ffdd61');
     }
-    oval(i,y,.83,.83,0,'#ffdd61');
     if(rand()<.4) {
       oval(i,11.4,.6,1.55,-.4,'#4e8d46');
       oval(i+1,12.7,.58,1.25,.8,'#9cc753');
