@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+- Mapa — Ao arrastar ou usar o zoom, a câmera reaproveita a imagem anterior e recompõe os detalhes ao parar. A simulação continua durante o movimento.
+- Cidade — A via expressa ganhou acostamentos e túneis. A passarela do cinema fica separada do ônibus do aeroporto. A orla da praia tem um deque contínuo.
+- Visitas — As entradas ficam livres quando alguém passa. A lista da sala acompanha chegadas e saídas. O nome padrão do visitante aparece uma vez só.
+- Jardins — Novas tulipas, lavandas e margaridas nas floreiras e abelhas com asas animadas.
+
 - Trânsito — Vias e faixas de pedestres mais largas, curvas revistas perto da delegacia e da orla e pista própria para o ônibus do aeroporto. Os veículos usam as dimensões de cada modelo.
 - Mapa — A busca mostra o clima atual mesmo com as configurações fechadas. A visão geral usa uma textura menor e preserva os detalhes ao aproximar.
 - Cidade — Novas silhuetas no zoológico e folhagens diferentes para flores e frutas. O painel da equipe interrompe consultas em abas ocultas e evita repetir uma leitura recusada ao trocar de modo.

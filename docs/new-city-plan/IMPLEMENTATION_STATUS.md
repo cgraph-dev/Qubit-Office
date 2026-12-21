@@ -310,3 +310,47 @@ fixed clocks. It is not owner approval.
   type check passed. A fixed-clock demo browser connected to a live
   server recorded one mode rejection instead of four during startup.
   The server mode guard remains in effect.
+
+## 2026-12-21 · City and venue regression review
+
+Implementation through `5bda1ae7`. Review captures and logs are local to
+`~/Projects/Qubit-City-Review/audit21/index.html`. Captures use mock data
+and span the fixes in this pass. They have no owner approval.
+
+- The 40-unit northern expressway now clears the cinema footbridge and
+  airport shuttle. A marked crossing connects the south bridge. Two houses
+  moved west and three parcels were trimmed to clear the road. Both
+  terrain caches draw the northern curb. The eastern beach has a continuous
+  wooden deck. The geography check now includes the expansion shoreline,
+  bridge decks and actual 32/40-unit road widths for parcel clearance.
+- Chrome reported zero geography conflicts for 19 paths, 14,678 walking
+  cells, 49 destinations and 66 footprints. Sidewalk routing passed for
+  2,352 pairs. Traffic checks covered six bus routes and 11,520 fleet
+  frames. The infrastructure smoke test exercised 28 critical route pairs.
+  These checks leave the full street masterplan and vehicle interactions
+  on the outer shoulders open.
+- Resident and player targets yield to entrance points. The Market
+  passed 12 consecutive frame checks per street run. Nine street doors,
+  224 tile seam frames and three zoom viewport sizes passed. Venue rosters
+  refresh during visits. The default visitor name no longer repeats in
+  the badge. Renaming works in memory when storage rejects writes.
+- Chromium on the local demo measured map p95 of 16.8 ms in each of
+  three wheel and pan cycles, compared with the earlier 183.3 ms.
+  Interior p95 was 50.0 ms and its maximum was 66.7 ms. The unchanged
+  50.5 ms p95 gate passed. During continuous gestures the map projects
+  the previous frame, advances simulation and redraws after 240 ms
+  without input. The test measures browser frame delivery during gestures.
+  It cannot establish a full-detail redraw rate or hours-long stability.
+- The build, strict unused-symbol checks and 1,819 client tests passed.
+  The room sweep found no window conflicts in 17,121 checks over 738
+  layouts. Eight audio cues passed. The animation checks exercised
+  1,000 pose samples, 310 effect samples, 20 isolated frame comparisons
+  and all 49 exterior regions at noon and 23:00. Regional motion can
+  include passing traffic. Individual replacements include planter
+  flowers and bees. The full artwork inventory, per-animation visual
+  inspection and all combinations of overlays, lighting and themes
+  remain open.
+- Normal and reduced-motion room runs both opened 49 venues and
+  exercised 48 workspaces. The browser accepted 6,221 and 5,373
+  distinct canvas color strings respectively. This checks syntax
+  and silent brush fallback. It does not measure contrast.
