@@ -1,3 +1,4 @@
+import { silhouette } from './silhouette';
 import { midway } from './midway';
 import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
@@ -102,8 +103,13 @@ export function parkLife(c: C, t: number) {
       y = 85 + i * 6 + Math.sin(t * 2 + i);
     const d = Math.cos(t * 0.7 + i * 0.49) > 0 ? 1 : -1;
     oval(x, y + 1, 6, 2, '#256f82');
-    oval(x, y - 1, 4, 3, i ? '#ffd972' : '#fff7da');
-    oval(x + 3 * d, y - 4, 2.5, 2.5, i ? '#ffe593' : '#345548');
+    c.save();
+    c.translate(x, y);
+    c.scale(d, 1);
+    silhouette(c, 'M-6 -4L-3 -3Q0 -4 2 -4L4 -3Q6 2 0 2Q-4 2 -6 -4Z', i ? '#ffd972' : '#fff7da', '#70433e');
+    silhouette(c, 'M-5 -3Q2 -4 1 0Q-3 1 -5 -3Z', i ? '#ef9d45' : '#997455');
+    silhouette(c, 'M1 -3Q0 -7 3 -7Q6 -7 5 -3L3 -2Z', i ? '#ffe593' : '#345548');
+    c.restore();
     box(x + 3 * d, y - 5, 1, 1, '#242433');
     box(x + 5 * d - 1, y - 4, 3, 1.5, '#f69248');
   }

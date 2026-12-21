@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import { mulberry32 } from '../../../../shared/hash';
 import { datePalm } from './regional';
 import { finishes } from '../../world/layout/roomStyle';
@@ -127,6 +128,11 @@ export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
           c.closePath();
           c.fill();
         }
+        c.save();
+        c.translate(0, tip);
+        c.scale(d * w / 12, 1);
+        silhouette(c, 'M0 4L5 10L2 8L4 12L0 8ZM5 9L10 12L7 11Z', frost ? '#678ac780' : '#10354588');
+        c.restore();
       }
     }
   } else {
@@ -139,13 +145,23 @@ export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
         const u = (j - (count - 1) / 2) * 6 + rand() - .5;
         const v = -15 - row * 4.65 + Math.abs(u) * .22 + rand();
         const r = 4.7 + rand();
-        oval(u, v, r, r, colors[0]);
-        oval(u, v - .65, r - .3, r - .4, colors[1]);
-        oval(u - 1, v - 2, r - 1.3, r - 1.6, colors[2]);
+        c.save();
+        c.translate(u, v);
+        c.scale(j % 2 ? r : -r, r);
+        silhouette(c, 'M-1 .35L-.86 -.08L-1 -.18L-.62 -.7L-.46 -.67L-.22 -1L0 -.87L.35 -1L.56 -.68L.84 -.63L.8 -.43L1 -.18L.88 .05L1 .41L.7 .43L.64 .74L.34 .68L.13 .98L-.15 .82L-.49 .96L-.54 .63L-.87 .62L-.72 .39Z', colors[1], colors[0], .14);
+        silhouette(c, 'M-.9 -.18L-.53 -.64L-.22 -.91L.05 -.74L.33 -.9L.79 -.37L.43 -.45L.6 -.08L.2 -.24L-.03 .21L-.24 -.12L-.72 .15L-.57 -.27Z', colors[2]);
+        c.restore();
         for (let k = 0; k < 18; k++) {
           const angle = rand() * Math.PI * 2, radius = Math.sqrt(rand()) * (r - .7);
           const a = Math.cos(angle) * radius, b = Math.sin(angle) * radius;
-          oval(u + a, v + b, .48 + rand(), .65, colors[b + a * .38 < -2 ? 3 : b < 1 ? 2 : 1]);
+          const x = u + a, y = v + b, span = .7 + rand();
+          c.fillStyle = colors[b + a * .38 < -2 ? 3 : b < 1 ? 2 : 1];
+          c.beginPath();
+          c.moveTo(x - span, y + .5);
+          c.lineTo(x, y - .78);
+          c.lineTo(x + span, y - .5);
+          c.lineTo(x, y + .7);
+          c.fill();
         }
       }
     }

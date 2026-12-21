@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 type C = CanvasRenderingContext2D;
 function oval(c: C, x: number, y: number, w: number, h: number, ink: string, angle = 0) {
   c.beginPath();
@@ -47,8 +48,11 @@ export function orchard(c: C, t: number) {
         const a = k * 2.4,
           u = Math.cos(a) * 4,
           v = Math.sin(a) * 3;
-        oval(c, u, v, 3.8, 3.5, v > 0 ? '#377448' : '#57923c');
-        oval(c, u - 0.9, v - 1.7, 2.1, 1.1, '#92ba47');
+        c.save();
+        c.translate(u, v);
+        silhouette(c, 'M-4 0L-3 -2L-2 -2L0 -4L1 -3L3 -3L4 0L3 1L3 3L1 2L0 4L-2 2L-4 2Z', v > 0 ? '#377448' : '#57923c', '#214c39');
+        silhouette(c, 'M-3 0L-2 -2L0 -3L-1 -1ZM0 -1L1 -2L3 -2L2 -1Z', '#92ba47');
+        c.restore();
       }
       for (let k = 0; k < 6; k++) {
         const u = Math.sin(k * 2.3 + j) * 5,
@@ -96,16 +100,15 @@ export function alpineLife(c: C, t: number) {
       mark(c, '#4b3540', 1.65, i, -9, i + 0.5, -5, foot, -lift);
       mark(c, '#f8deb4', 0.65, i, -9, foot, -3);
     }
-    oval(c, 0, -10, 10, 5, '#53303a');
-    oval(c, -0.3, -11, 9, 4, '#a25c3c');
-    oval(c, -2, -12, 6, 2, '#c6864e');
-    oval(c, -8, -10, 2, 3, '#fff3d4');
+    silhouette(c, 'M-10 -10Q-9 -16 -5 -15L3 -14L7 -15L9 -10L7 -6L5 -5L-4 -7L-6 -5L-9 -6Z', '#a25c3c', '#53303a', 1);
+    silhouette(c, 'M-9 -11Q-8 -15 -5 -14L5 -13L2 -11L-6 -12L-7 -8ZM-4 -7L4 -8L6 -6Z', '#d99959');
+    silhouette(c, 'M-8 -13L-7 -10L-8 -7L-9 -10L-11 -9Z', '#fff3d4');
     if(size<1) for(let j=0;j<5;j++) oval(c,-6+j*2,-12+(j%2)*2,.65,.6,'#ffeabd');
     c.translate(6, -11);
     c.rotate(1.53 * dip);
     mark(c, '#834436', 5, 0, 0, 3, -8);
     mark(c, '#ffe2b6', 1.4, 2, 0, 5, -7);
-    oval(c, 5, -9, 4.7, 2.6, '#99523b', 0.25);
+    silhouette(c, 'M1 -10L3 -12L6 -11L9 -8.7L9 -7L5 -7L3 -6Z', '#99523b', '#553038');
     const breath=(t*.56+phase*.31)%1;
     if(dip<.2) {
       c.save();
@@ -133,9 +136,8 @@ export function alpineLife(c: C, t: number) {
     c.save();
     c.translate(u, v - hop);
     c.scale(Math.sign(Math.cos(a)) || 1, 1);
-    oval(c, 0, -3, 4, 3, '#899ab8');
-    oval(c, -0.4, -3.6, 3.7, 2.5, 'white');
-    oval(c, 3, -5, 2.4, 2.4, '#f3fbff');
+    silhouette(c, 'M-4 0C-6 -6 -2 -6 0 -6L3 -8L5 -6L6 -4L3 -3L2 0Z', '#f3fbff', '#66769e');
+    silhouette(c, 'M-4 -1Q-2 -6 0 -3L-2 -3L0 -1Z', '#bdcff0');
     oval(c, 4, -5, 0.55, 0.55, '#232942');
     for (const x of [1, 3]) oval(c, x, -8, 1, 2.8, '#e1ebff', -0.25 - hop * 0.12);
     oval(c, -4, -3, 1.4, 1.4, 'white');

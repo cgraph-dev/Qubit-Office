@@ -150,10 +150,16 @@ export function koi(c: C, t: number) {
     c.translate(289 + 22 * Math.cos(a), 80 + 15 * Math.sin(a));
     c.rotate(Math.atan2(dy, dx));
     oval(0, 1, 6, 3, '#166280');
-    oval(0, 0, 6, 2.5, '#fff3ce');
-    oval(2, 0, 2, 2, '#f76c3d');
+    c.save();
+    c.translate(-5, 0);
+    c.rotate(.53 * Math.sin(9 * t + i));
+    silhouette(c, 'M1 0Q-2 -3 -5 -3L-3 0L-5 3Q-2 3 1 0', '#ff9354', '#b54d37');
+    c.restore();
+    silhouette(c, 'M3 -1L-1 -4L0 -1V1L-1 4L3 1Z', '#fff3ce');
+    silhouette(c, 'M-6 0Q4 -5 6 -1V1Q4 5 -6 0Z', '#fff3ce', '#186877');
+    silhouette(c, 'M-4 0L-2 -1L-1 1ZM0 -1L3 -2L4 0L2 2L1 1Z', i === 1 ? '#d34a35' : '#ff872d');
     box(4, -1, 1, 1, '#352f43');
-    box(-8, -2 + Math.sin(9 * t + i), 4, 4, '#fa8653');
+    box(4, 1, 1, 1, '#352f43');
     c.restore();
   }
 }
