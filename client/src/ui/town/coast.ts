@@ -13,7 +13,7 @@ import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
 import { dryCoast, regionalTree, snowfield, paving } from './biomes';
-import { facadeHeight, groundPitch } from '../../art/town/projection';
+import { facadeHeight, groundPitch, frontageWidth } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
@@ -787,7 +787,7 @@ export function* coast(
     }
     if (id in expanded) {
       if(id==='dungeon') layers.push(frontage(id,x,y-66,w,68));
-      if(id==='school'||id==='castle') layers.push(frontage(id,x,y-setback(id),w,h));
+      if(id==='school'||id==='castle') layers.push(frontage(id,x,y-setback(id),frontageWidth(id,w),facadeHeight(id, doors)));
       continue;
     }
     c.save();
@@ -870,17 +870,19 @@ export function* coast(
         });
       const depth = setback(id);
       const doorstep = y - depth;
-      forecourt(c, id, x, y, w);
-      layers.push(frontage(id, x, doorstep, w, facadeHeight(id, doors)));
+      const span = frontageWidth(id, w);
+      const height = facadeHeight(id, doors);
+      forecourt(c, id, x, y, span);
+      layers.push(frontage(id, x, doorstep, span, height));
       // Buildings shade a rectangular footprint, with a short cast shadow
       // on the east edge. Keep steps and the pedestrian approach centred.
       if (!['cave', 'dungeon', 'zoo'].includes(id)) {
-        const half = w * 0.457;
+        const half = span * 0.457;
         const shade = c.createLinearGradient(x + half - 2, 0, x + half + 5, 0);
         shade.addColorStop(0, '#24183155');
         shade.addColorStop(1, '#24183100');
         c.fillStyle = shade;
-        c.fillRect(x + half, doorstep - h * 0.69, 7, h * 0.69);
+        c.fillRect(x + half, doorstep - height * 0.69, 7, height * 0.69);
         r(x - half, doorstep - 3, half * 2 + 3, 4, '#34243655');
         r(x - half + 1, doorstep + 1, half * 2 + 3, 1, '#34243633');
         for (let j = 0; j < 3; j++) {
