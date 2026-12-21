@@ -1,7 +1,8 @@
-import {cityScale} from './cityScale';
-import {bed} from '../../art/town/horticulture';
-import {slidingDoors} from './automaticDoor';
-import { building } from './architecture';
+import { cityScale } from './cityScale';
+import { bed } from '../../art/town/horticulture';
+import { slidingDoors } from './automaticDoor';
+import { residentialRoof } from './materials';
+import { ledge } from '../../art/town/roofForms';
 import type { StreetLayer } from './frontage';
 import { groundPitch } from '../../art/town/projection';
 
@@ -25,9 +26,9 @@ const terraces = [
   [1304, 308, 316, 30],
 ].map(([x, y, lane, width]) => ({ x, y, lane, width, district: 'homes' as const }));
 // Vertical extent is shared by the roof, pointer target and walk checks.
-export const residences = [...cottages, ...terraces].map(house => ({
+export const residences = [...cottages, ...terraces].map((house) => ({
   ...house,
-  height: house.district==='suburb' ? 44 : house.y>300?32:34,
+  height: house.district === 'suburb' ? 44 : house.y > 300 ? 32 : 34,
 }));
 type House = (typeof residences)[number];
 
@@ -57,6 +58,7 @@ const schemes = [
 ];
 const ink = '#33283e',
   cream = '#fff2ca';
+const houseEntry = (house: House) => (100 * cityScale.doorHeight) / (cityScale.plan * house.height);
 function elevation(house: House, variant: number) {
   const sprite = document.createElement('canvas');
   // Cache a high-resolution elevation. One 100-unit facade spans the
@@ -82,7 +84,52 @@ function elevation(house: House, variant: number) {
   c.lineTo(99, 98);
   c.lineTo(18, 101);
   c.fill();
-  building(c, 'suburb', 50, 100, 100, 100, undefined, { wall, sun, shade, door, solar: variant % 4 !== 2, porch: variant % 3 });
+  // Single-storey cottages with an attic. Reserve a full-height entry
+  // even on the narrow terraces instead of miniaturising two stories.
+  const entrance = houseEntry(house);
+  r(4, 32, 92, 65, ink);
+  r(5, 33, 90, 62, wall);
+  for (let v = 38; v < 94; v += 5) {
+    r(5, v, 90, 0.9, '#633f4a80');
+    r(5, v + 1, 90, 0.8, '#fffada96');
+  }
+  c.save();
+  c.scale(1, 0.86);
+  residentialRoof(c, sun, shade, wall, variant % 4 !== 2);
+  c.restore();
+  for (const u of [4, 92, 31, 66]) {
+    r(u, 44, 4, 52, ink);
+    r(u + 0.8, 44, 2.4, 51, shade);
+    r(u + 1, 45, 0.8, 49, cream);
+  }
+  for (const u of [9, 70]) {
+    r(u, 52, 21, 28, ink);
+    r(u + 1, 53, 19, 26, cream);
+    for (const dx of [2, 11])
+      for (const dy of [2, 14]) {
+        r(u + dx, 52 + dy, 8, 11, '#1c344f');
+        r(u + dx + 1, 53 + dy, 6, 9, variant % 2 ? '#5086a2' : '#cd8151');
+        r(u + dx + 1, 53 + dy, 6, 4, variant % 2 ? '#aedede' : '#ffce87');
+        r(u + dx + 2, 53 + dy, 1, 7, '#fff9dfaa');
+      }
+    ledge(c, u - 1, 52, 23, 5, shade, cream);
+    bed(c, u - 1, 92, 23, variant % 4);
+  }
+  const lintel = 96 - entrance;
+  r(34, lintel - 3, 32, entrance + 4, ink);
+  r(35, lintel - 2, 30, entrance + 2, door);
+  for (const dx of [37, 50]) {
+    r(dx, lintel, 13, entrance, ink);
+    r(dx + 1, lintel + 1, 11, entrance - 2, door);
+    r(dx + 2, lintel + 3, 9, entrance * 0.42, '#93cbe1');
+    r(dx + 3, lintel + 3, 2, entrance * 0.35, cream);
+    r(dx + 1, lintel + entrance * 0.53, 11, 1.5, '#ffcb71');
+    r(dx + 3, lintel + entrance * 0.62, 7, entrance * 0.27, shade);
+    r(dx === 37 ? 47 : 51, lintel + entrance * 0.54, 2, 4, cream);
+  }
+  ledge(c, 31, lintel, 38, 7, sun, '#ffdc87');
+  if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
+  for (let i = 0; i < 3; i++) r(35 - i * 2, 96 + i * 1.6, 30 + i * 4, 1.6, i === 1 ? ink : cream);
   const bounce = c.createLinearGradient(7, 0, 93, 0);
   bounce.addColorStop(0, '#ffefab26');
   bounce.addColorStop(0.42, '#ffdb9700');
@@ -102,7 +149,11 @@ function elevation(house: House, variant: number) {
   }
   // Raised beds and mailboxes sit inside the fence, out of the walking lane.
   if (cottage) {
-    bed(c,variant%2?6:-17,4,11,variant%4);
+    c.save();
+    c.translate(variant % 2 ? 7 : -17, 4);
+    c.scale(0.7, 0.57);
+    bed(c, 0, 0, 14, variant % 4);
+    c.restore();
     const post = variant % 2 ? -8 : 8;
     r(post, -3, 1, 7, ink);
     r(post - 2, -4, 5, 4, ink);
@@ -112,8 +163,11 @@ function elevation(house: House, variant: number) {
   return sprite;
 }
 
-// Left and right pairs of casements on both floors of the Suburbs house.
-const windows = [[13, 48], [66, 48], [13, 76], [66, 76]] as const;
+// Casements flank the full-height entry.
+const windows = [
+  [9, 54],
+  [70, 54],
+] as const;
 
 export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
@@ -126,7 +180,7 @@ export function residentialLayers(): StreetLayer[] {
         c.save();
         c.translate(x * 2, y * 2);
         c.scale(width / 18, height / (18 * groundPitch));
-        c.imageSmoothingEnabled=c.getTransform().a<6;
+        c.imageSmoothingEnabled = c.getTransform().a < 6;
         c.drawImage(sprite, -20, -40, 40, 48);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
@@ -140,10 +194,10 @@ export function residentialLayers(): StreetLayer[] {
           }
           c.globalAlpha = night * 0.8;
           c.fillStyle = '#fff1aa';
-          for (const x of [43, 52]) c.fillRect(x, 85, 5, 5);
+          for (const x of [43, 52]) c.fillRect(x, 100 - houseEntry(house), 5, 5);
           c.globalAlpha = 1;
         }
-        slidingDoors(c,50,96,12.8,20,openings.get('home/'+x+'/'+y)??0);
+        slidingDoors(c, 50, 96, 13, houseEntry(house), openings.get('home/' + x + '/' + y) ?? 0);
         // Keep the cat and blinds behind the sill and porch railings.
         const [u, v] = windows[i % windows.length];
         if (i % 2 === 0) {
