@@ -20,7 +20,7 @@ for (const path of terminalAccess) traceStreet(path,(x,y)=>{
     assert(Math.hypot(Math.max(0,left-x,x-right),Math.max(0,Math.abs(y-level)-9))>9);
   assert(x<=2324 && y>=0, 'mainland access outside land');
 });
-const scenarios = [null, [385,332], [798,366], [1192,535], [2158,123], [2219,123], [496, 80], [1064, 163], [962, 360], [1324, 216], [1136, 565], [534, 576]];
+const scenarios = [null, [385,319], [798,366], [1192,535], [2158,123], [2219,123], [496, 80], [1064, 163], [962, 360], [1324, 216], [1136, 565], [534, 576]];
 for (const closure of scenarios) {
   const remaining = new Set(network);
   if (closure) {

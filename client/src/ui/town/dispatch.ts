@@ -164,6 +164,7 @@ const cargo = trip(drives.depot, 5, 'cargo');
 export const servicePeriod = { fire: motor.cycle + hydrant.cycle, depot: cargo.cycle };
 function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
   const { path, lengths } = route;
+  if (distance >= route.length) return path[path.length - 1];
   let i = 0;
   while (i < lengths.length - 1 && distance > lengths[i]) distance -= lengths[i++];
   const [x, y] = path[i],
