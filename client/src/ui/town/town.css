@@ -1254,3 +1254,21 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .town-map:not(.camera-moving) > .town-fringe.camera-backdrop {
   visibility: hidden;
 }
+
+/* These are contiguous map layers. A panel border shifts all hit tests
+   by one pixel and a scaled panel shadow leaks across the viewport edge. */
+.town .town-map canvas:is(.town-fringe, .town-terrain > canvas) {
+  border: 0;
+  box-shadow: none;
+}
+.town-map.camera-moving .town-terrain > canvas,
+.town-map.camera-moving .town-fringe {
+  will-change: transform;
+}
+.town-map.camera-moving .town-place-caption {
+  visibility: hidden;
+}
+.ui-root:has(> .town.overview[open]) :is(.ui-panel, .ui-topbar) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

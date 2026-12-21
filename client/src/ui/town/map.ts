@@ -521,18 +521,10 @@ export function cityMap(
   type View = { scale: number; ox: number; oy: number };
   let painted: View | undefined, overviewFrame: View | undefined;
   let previewUntil = 0;
-  function project(layer: HTMLCanvasElement, from: View) {
-    const k = scale / from.scale;
-    if (layer === canvas) {
-      const dx = ox - from.ox*k, dy = oy - from.oy*k;
-      fringe.style.visibility = dx <= 0 && dy <= 0 && dx + canvas.width*k >= canvas.width &&
-        dy + canvas.height*k >= canvas.height ? 'hidden' : '';
-    }
-    layer.style.transformOrigin = '0 0';
-    layer.style.transform = `translate(${ox - from.ox*k}px,${oy - from.oy*k}px) scale(${k})`;
-  }
+  // Scale the existing hit grid and canvas as a single layer. Reflowing
+  // every percentage-positioned site for each wheel event stalls input.
+  world.style.transformOrigin = fringe.style.transformOrigin = '0 0';
   function camera(gesture = false) {
-    queueCaptions();
     dirty = true;
     const w = map.clientWidth,
       h = map.clientHeight;
@@ -554,6 +546,23 @@ export function cityMap(
     }
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
+    if (!classic && gesture && painted && overviewFrame) {
+      previewUntil = performance.now() + 240;
+      const k = scale / painted.scale;
+      world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
+      const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
+      const covered = dx <= 0 && dy <= 0 && dx + w*k >= w && dy + h*k >= h;
+      fringe.style.visibility = covered ? 'hidden' : '';
+      if (!covered) {
+        const f = scale / overviewFrame.scale;
+        fringe.style.transform = `translate(${ox - overviewFrame.ox*f}px,${oy - overviewFrame.oy*f}px) scale(${f})`;
+      }
+      map.classList.add('camera-moving');
+      return;
+    }
+    previewUntil = 0;
+    map.classList.remove('camera-moving');
+    queueCaptions();
     // Paint the outer islands once per viewport. The zoomed town covers this layer.
     const key = [w, h, map.clientHeight, ctx.prefs.daylight, Math.floor(Date.now()/60000),currentWeather()].join('/');
     if (classic && key !== backdrop) {
@@ -581,12 +590,6 @@ export function cityMap(
         height: h + 'px',
       });
       c.setTransform(scale, 0, 0, groundY, ox, oy);
-      if (gesture && painted && overviewFrame) {
-        previewUntil = performance.now() + 240;
-        project(canvas, painted);
-        project(fringe, overviewFrame);
-        map.classList.add('camera-moving');
-      } else previewUntil = 0;
     }
   }
   function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2, gesture = false) {
@@ -813,7 +816,6 @@ export function cityMap(
   map.onwheel = (e) => {
     e.preventDefault();
     if (!e.deltaY) return;
-    if (!classic && painted && overviewFrame) previewUntil = performance.now() + 240;
     factor *= e.deltaY < 0 ? 1.18 : 1 / 1.18;
     wheelX = e.clientX;
     wheelY = e.clientY;
@@ -1758,6 +1760,7 @@ export function cityMap(
     const moving = previewUntil > now;
     const draw = !map.hidden && !moving;
     if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : moving ? 12 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
+    if (draw && map.classList.contains('camera-moving')) camera();
     const ambient = cityAmbient(ctx.prefs.daylight);
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
@@ -2993,11 +2996,6 @@ export function cityMap(
     c.restore();
     if (!classic) {
       painted = { scale, ox, oy };
-      if (previewUntil || canvas.style.transform) {
-        previewUntil = 0;
-        canvas.style.transform = '';
-        map.classList.remove('camera-moving');
-      }
       if (!overviewFrame) {
         const outer = fringe.getContext('2d')!;
         if (zoom === 1) {
