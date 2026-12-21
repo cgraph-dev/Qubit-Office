@@ -43,7 +43,7 @@ export function dock(c: C) {
   for (const x of [72, 148, 240]) {
     r(x - 37, 691, 76, 45, '#46304255');
     r(x - 36, 683, 72, 48, ink);
-    r(x - 35, 685, 70, 44, '#985449');
+    r(x - 35, 685, 70, 44, x===72?'#30747b':x===240?'#aa8054':'#985449');
     for (let i = 0; i < 10; i++) {
       r(x - 34, 689 + 4 * i, 68, 0.65, '#582f42');
       for (let j = 0; j < 6; j++) r(x - 33 + j * 11 + (i % 2) * 4, 690 + 4 * i, 0.7, 3, '#562d3e99');
@@ -79,8 +79,24 @@ export function dock(c: C) {
       r(x + dx, 675, 12, 9, ink);
       for (let j = 0; j < 3; j++) r(x + dx + 1 + j * 3.5, 676, 3, 6, '#95c5d6');
     }
+    if(x===72){
+      // Fish hall with a scalloped awning and a raised ice house.
+      ledge(c,x-27,678,54,15,'#2c6e7c','#dcfcfe');
+      for(let j=0;j<14;j++)r(x-35+j*5,694,5,8+j%2,j%2?'#307586':'#f9efce');
+      for(const u of [-12,0,12]){
+        r(x+u-5,668,10,7,ink);r(x+u-4,669,8,4,'#a5e5e9');
+      }
+      continue;
+    }
+    if(x===240){
+      // Customs shed with paired sawtooth roofs and a cargo scale.
+      for(const dx of [-35,0])gable(c,x+dx,665,35,27,'#ac6547','#6b4841','#d5935b','#ffd77b',5);
+      r(x-17,690,34,11,ink);r(x-16,691,32,8,'#376578');
+      for(let j=0;j<7;j++)r(x-13+j*4,692,2,j%3===0?5:3,'#ffdd9e');
+      continue;
+    }
     // Stepped brick gables let the hoist beam project over the loading door.
-    const tiers = x===148 ? 7 : 5;
+    const tiers = 7;
     for(let i=0;i<tiers;i++){
       const u=x-17+i*2, y=694-i*4, w=34-i*4;
       r(u+3,y+1,w,5,'#11143355');
@@ -116,6 +132,10 @@ export function dock(c: C) {
     r(x, y, 26, 14, ink);
     r(x + 1, y + 1, 24, 12, ['#c65037', '#177b7d', '#dc8b37', '#37628c'][i]);
     for (let j = 0; j < 8; j++) r(x + 1 + j * 3, y + 1, 1, 11, '#21152f66');
+    if(i===1||i===3)for(const d of [4,20])r(x+d,y+1,2,12,'#ffc471');
+    if(i===2)for(let k=0;k<4;k++)r(x+3,y+7+k,17-k*2,.65,ink);
+    if(i===0){r(x+5,y+7,15,4,ink);r(x+7,y+8,11,2,pale);}
+    r(x+(y>745?3:18),y+7,4,3,pale);
     r(x + 1, y + 1, 24, 4, '#ffe9c555');
     r(x + 1, y + 5, 24, 1, ink);
   }

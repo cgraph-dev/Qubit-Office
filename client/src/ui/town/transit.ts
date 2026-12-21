@@ -13,11 +13,11 @@ type Station = [string, number, number];
 type C = CanvasRenderingContext2D;
 
 // Shelter seats share their anchors with the pedestrian reservation system.
-const shelters = [...new Map(lines.flatMap(({ stops }) =>
+export const shelters = [...new Map(lines.flatMap(({ stops }) =>
   stops.map(([x, y, site]) => [x + ',' + y, [x, y,site]] as const),
 )).values()];
 export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
-export function shelter(c: C, x: number, y: number, night = 0, site='station') {
+export function shelter(c: C, x: number, y: number, night = 0, site='station', location=0) {
   const district = districtStyle(site);
   const [trim, fascia, accent, light] = finishes[district];
   const ink = '#182a42';
@@ -58,6 +58,27 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station') {
     r(u,-29,1,23,trim);
     r(u-1,-27,3,2,accent);
     r(u-1,-6,3,2,accent);
+  }
+  // Individual interchange fittings distinguish the second stop for a venue.
+  switch(location){
+    case 692: // ticker glass facing the civic exchange
+      r(-5,-26,13,10,ink);
+      for(let j=0;j<5;j++)r(-4+j*2,-20-j%3,1,2+j%3,j%2?'#ee9061':'#78ffe1');
+      break;
+    case 1756: // timber rain screen
+      for(const u of [-5,-1,3,7])r(u,-29,1.5,17,'#915439');
+      r(-5,-25,13,2,'#ffc478');
+      break;
+    case 1680: // market interchange awning
+      for(let j=0;j<8;j++)r(-20+4*j,-31,4,5+j%2,j%2?'#fff5cf':'#be5d40');
+      break;
+    case 2076: // soundstage light banks
+      for(let j=0;j<4;j++){r(-4+3*j,-28,3,5,ink);r(-3.5+3*j,-27,2,2,'#ffe992');}
+      break;
+    case 2324: // film strip at the terminal transfer
+      r(-5,-27,12,12,ink);r(-3,-25,8,7,'#e28e92');
+      for(const v of [-26,-17])for(let u=-4;u<7;u+=3)r(u,v,1.5,1,light);
+      break;
   }
   const crest=crests[site as keyof typeof crests];
   if(crest){
@@ -216,7 +237,7 @@ export function roadTransit(
 
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     for (const [x, y,site] of shelters) {
-      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site));
+      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site,x));
       layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
         body(c);
         shelterLights(c, x * 2, y * 2, night);

@@ -10,7 +10,10 @@ const ink = '#473346',
   linen = '#fff3cd';
 const colors = ['#15858d', '#cc5449', '#4673a3', '#e49838'];
 
-function parasol(c: C, x: number, y: number, color: string, dining: boolean) {
+export function parasol(c: C, x: number, y: number, index:number) {
+  const dining=index>=24;
+  const color=colors[index%4];
+  const design=Math.floor(index/4);
   const { box, oval } = tools(c);
   oval(x + 3, y, 17, 6, '#49243936');
   if (dining) {
@@ -31,19 +34,31 @@ function parasol(c: C, x: number, y: number, color: string, dining: boolean) {
   c.save();
   c.translate(x, y - 16);
   c.scale(1, 0.56);
-  for (let i = 0; i < 12; i++) {
+  // Sail shades, ribbed cabanas, beach umbrellas and cafe canopies.
+  const sides=[6,8,4,10,12,8,6][design];
+  const radius=[16,15,19,16,15,17,14][design];
+  c.rotate([0,.39,.785,0,.26,0,.52][design]);
+  for (let i = 0; i < sides; i++) {
     c.beginPath();
-    c.moveTo(0, -5);
-    c.arc(0, 0, 16, (i * Math.PI) / 6, ((i + 1) * Math.PI) / 6);
+    const start=i*2*Math.PI/sides,end=(i+1)*2*Math.PI/sides;
+    c.moveTo(0,0);
+    c.lineTo(radius*Math.cos(start),radius*Math.sin(start));
+    if(design===0||design===2||design===5)c.lineTo(radius*Math.cos(end),radius*Math.sin(end));
+    else c.arc(0,0,radius,start,end);
     c.closePath();
-    c.fillStyle = i % 2 ? color : linen;
+    c.fillStyle = i % 2 || design===5 ? color : linen;
     c.fill();
+  }
+  if(design===3||design===5||design===6){
+    c.strokeStyle=design===3?ink:linen;c.lineWidth=1.6;
+    c.beginPath();c.arc(0,0,radius-3,0,Math.PI*2);c.stroke();
   }
   c.restore();
   oval(x, y - 19, 2, 1.5, ink);
 }
 
-function pavilion(c: C, x: number, color: string, style:number) {
+export function pavilion(c: C, x: number, style:number) {
+  const color=colors[style%4];
   const { box } = tools(c);
   box(x - 56, 60, 118, 27, '#56383359');
   box(x - 52, 37, 104, 42, ink);
@@ -54,6 +69,37 @@ function pavilion(c: C, x: number, color: string, style:number) {
     box(x + u + 2, 48, 11, 7, '#86d2d6');
     box(x + u + 7, 47, 1, 25, linen);
     box(x + u, 58, 14, 1, '#e5af78');
+  }
+  // Fit each shop window around the common central entrance.
+  for(const side of [-1,1]){
+    const a=x+side*32;
+    if(style===0){
+      for(const d of [-7,0,7]){
+        const {oval}=tools(c);
+        oval(a+d,62,3,12,ink);oval(a+d,61,2.2,11,d===0?linen:'#fa7451');
+        box(a+d-1,59,2,3,'#378798');
+      }
+    }else if(style===1){
+      for(const y of [59,69]){
+        box(a-14,y,28,2,'#a65f4c');
+        for(let i=0;i<5;i++)box(a-12+i*5,y-5,4,5,colors[(i+y)%4]);
+      }
+    }else if(style===2){
+      const {oval}=tools(c);
+      oval(a,60,11,11,ink);oval(a,60,9,9,'#fed073');oval(a,60,7,7,'#3f7f99');
+      box(a-7,59,14,1,linen);box(a,53,1,14,linen);
+    }else if(style===3){
+      for(let j=0;j<7;j++)box(a-13+j*4,45,2,30,'#82513e');
+      for(const y of [52,65])box(a-13,y,26,2,'#f2ba6c');
+    }else if(style===4){
+      for(let j=0;j<8;j++)box(a-16+4*j,45,4,8+j%2,j%2?linen:'#ba5142');
+      box(a-14,66,28,6,'#91513d');box(a-14,66,28,1,'#ffcb71');
+      for(let j=0;j<5;j++)box(a-12+5*j,61,3,5,'#ffde82');
+    }else{
+      box(a-13,48,26,20,ink);box(a-12,49,24,18,'#257d83');
+      for(let j=0;j<4;j++)box(a-10,52+j*4,12+(j%3)*3,1,linen);
+      bed(c,a-10,76,20,3);
+    }
   }
   // Silhouettes remain distinct at island zoom. Keep all eaves above the deck.
   switch(style){
@@ -136,7 +182,7 @@ export function resort(c: C) {
   for (const [i, u] of [86, 264, 442, 678, 856, 1034].entries()) {
     floor(u - 68, 24, 136, 68, 'coast');
     floor(u - 11, 86, 22, 26, 'civic');
-    pavilion(c, u, colors[i % 4], i);
+    pavilion(c, u, i);
     coconut(c, u - 69, 93, 43, -1, 0);
     coconut(c, u + 68, 92, 37, 1, 0);
   }
@@ -163,7 +209,7 @@ export function resort(c: C) {
       for (let i = 0; i < 8; i++) {
         const px = u + 21 + 46 * i + (i >= 4 ? 40 : 0);
         if (u === 18 && i < 2) continue;
-        parasol(c, px, 196 + j * 45 + 8*Math.sin(i*.94), colors[(i + j) % 4], u > 500 && i >= 4);
+        parasol(c, px, 196 + j * 45 + 8*Math.sin(i*.94), u===18?j*6+i-2:12+i*2+j);
       }
   }
   floor(24, 175, 84, 86, 'coast');
@@ -174,6 +220,9 @@ export function resort(c: C) {
     oval(u, 219, 4, 12, linen);
     oval(u, 219, 3, 9, '#354658');
     box(u - 5, 196, 10, 2, linen);
+    if(i===4)for(let y=201;y<238;y+=7)box(u-4,y,8,2,'#1c5a62');
+    if(i===3)for(const d of [-1,1])box(u+3*d,202,1,31,linen);
+    if(i===2)box(u-1,194,2,49,'#cc5342');
   }
   // Link the outer pier without running planks through the swim court.
   floor(678, 133, 14, 244, 'coast');

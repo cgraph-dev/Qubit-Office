@@ -7,7 +7,8 @@ async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
       export {streetProp} from './streetProps';
-      export {shelter} from './transit';
+      export {shelter,shelters} from './transit';
+      export {parasol,pavilion} from './resort';
       export {lines} from './journeys';
       export {roofProfiles} from './materials';
       export {residences} from './residential';
@@ -18,10 +19,11 @@ async function review(){
     const page=await browser.newPage();
     await page.addScriptTag({content:bundle.outputFiles[0].text});
     const result=await page.evaluate(()=>{
-      const {lines,streetProp,shelter,roofProfiles,residences}=cityArt;
-      const sites=[...new Set(lines.flatMap(line=>line.stops.map(stop=>stop[2])))];
+      const {shelters,parasol,pavilion,streetProp,shelter,roofProfiles,residences}=cityArt;
+      const sites=shelters.map(([x,y,name])=>name+' '+x);
+      const shades=Array.from({length:28},(_,i)=>'resort '+i);
       const props=['tree','pine',...['parasol','flowers','rock','lamp','bush'].flatMap(name=>[0,1,2,3].map(i=>name+' '+i))];
-      const labels=[...props,...sites];
+      const labels=[...props,...sites,...shades,...Array.from({length:6},(_,i)=>'pavilion '+i)];
       const sheet=document.createElement('canvas');
       sheet.width=1400;sheet.height=Math.ceil(labels.length/7)*192;
       const g=sheet.getContext('2d');
@@ -34,7 +36,12 @@ async function review(){
         if(i<props.length){
           const [kind,index='0']=name.split(' ');const p=streetProp(kind,500,310,+index);
           c.drawImage(p.canvas,-p.ax,-p.ay,p.width,p.height);
-        }else shelter(c,0,0,0,name);
+        }else if(i<props.length+sites.length){
+          const [x,,site]=shelters[i-props.length];
+          shelter(c,0,0,0,site,x);
+         }else if(name.startsWith('pavilion')){
+          c.setTransform(1.6,0,0,1.6,100,5);pavilion(c,0,+name.split(' ')[1]);
+        }else parasol(c,0,-12,i-props.length-sites.length);
         const pixels=c.getImageData(0,0,200,164).data;
         if(!pixels.some(n=>n))throw Error('Missing artwork '+name);
         const key=tile.toDataURL();
@@ -48,7 +55,7 @@ async function review(){
       return {unique:art.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
     const {image,...counts}=result;
-    assert.equal(counts.unique,counts.stops+22);
+    assert.equal(counts.unique,counts.stops+22+28+6);
     assert.equal(counts.profiles,counts.houses);
     if(process.argv[2])await fs.writeFile(process.argv[2],Buffer.from(image.split(',')[1],'base64'));
     console.log(counts);
