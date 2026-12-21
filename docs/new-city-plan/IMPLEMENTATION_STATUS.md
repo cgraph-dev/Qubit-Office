@@ -159,3 +159,48 @@ Review `grass.png`, `terraces.png`, `trailers.png`, `hotel.png`, `farm.png`,
 uses five controlled frames of the cottage renderer and fountain. The closed
 frames matched exactly. This does not verify each live doorway or constitute
 owner approval.
+
+### Exterior scale, street clearances and legibility · 21 December
+
+IN_PROGRESS. The exterior changes through 8e69559a and the subsequent caption
+fix use HQ pixels as the human reference. Cottages and terraces use the same
+21 by 33 opening. All seven terraces use a 28 by 32 plan. Larger buildings
+remain compressed game elevations. The shared entrance dimensions do not
+establish a metric scale for the entire island.
+
+The vehicle sweep identified three terrace roofs in the northern road envelope
+and a shuttle cutting the terminal corner. The revised northern path runs at
+y=224. The terminal gate, zebra crossing and public walk share x=3284. The
+shuttle still turns back on its dedicated loop. Both tree placement passes
+exclude the east bridge approaches. Hospital planting moved off the unloading
+bay. The market quay uses the hearth finish. Interiors retain their existing art.
+
+Verification on the local mock city at 2000 by 850 in Chrome
+
+- Typecheck and production client build passed. Town Vitest passed 449 tests
+  in 77 files. The light test now measures distance to four actual properties
+  and checks that the glow ends before the shuttle lane.
+- The sidewalk check passed 2,352 directed pairs. The traffic check passed
+  six bus routes, seven road and rail paths and three classic roundabouts.
+  The infrastructure fixture covers nine destinations, 28 route pairs and
+  47 crossings. It cannot certify every intersection or unscripted journey.
+- Local captures in ~/Projects/Qubit-City-Review/streets-dec21 include overview,
+  labels, hotel, traffic, terraces, houses, coast, bridge, airport, gate, fair,
+  farm and zoo. Overview and labels were recaptured after caption placement.
+  The separate bubble-check fixture compares chat with a task. A covering
+  destination rectangle suppressed both messages in the fixture.
+- Headless frame intervals varied substantially. Before the last caption
+  change, repeated 32-frame samples had medians of 122–155 ms at overview
+  and 49–62 ms at street zoom. This remains a performance issue. No hardware
+  frame-rate guarantee or owner sign-off.
+
+Open design work
+
+Keep the airport shuttle and nightlife service traffic separate from the
+pedestrian bridges. A proposed next layout groups the school and sports
+courts around a pedestrian square with the airport stop on its perimeter.
+Use the north collector for through trips and reserve the market waterfront
+for walking and deliveries. Test the service entrances, swept turns and
+pedestrian connections before moving blocks. A citywide street replan,
+individual replacement of every plant and creature, and full animation
+review at every address remain open.

@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Cidade — Portas residenciais com medidas comuns, novas fachadas e calçadas, travessia alinhada ao aeroporto e acesso desobstruído à passarela leste. O mercado junto ao mar ganhou piso e acabamentos do distrito.
+- Mapa — Placas de destino, conversas e tarefas ganharam estilos distintos. Atualizamos a vegetação, os animais da fazenda e do zoológico, a carroceria dos carros e o avião em voo.
+
 - Cidade — Chalés com entradas na escala do escritório, portas deslizantes, gramados mais nítidos, vasos do escritório, fontes com jatos e reflexos, novos detalhes nos animais e no camping. A praça da piscina agora tem uma ligação direta com o parque.
 - Cidade — Gramados, praças e calçadas usam os pisos dos interiores. Fachadas maiores preservam os acessos. O bar, os banhistas e o resgate compartilham a escala da praia, com novos quiosques, espreguiçadeiras e passarelas.
 - Cidade — Novo distrito oriental com duas passarelas e transporte para o aeroporto. Praia, parque, escola, quadras, jardins, piscina e zoológico ampliados. Mansão, cemitério e masmorra passam a compartilhar um jardim com bancos e caminhos.
