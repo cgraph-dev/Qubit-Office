@@ -121,7 +121,7 @@ function trip(path: Point[], run: number, call: 'motor' | 'hydrant' | 'cargo') {
 // Stage the engine beyond each zebra crossing. Allow a full body length
 // between the firefighter and the truck's turnaround at the end of the call.
 // Pull off the avenue, clear of the northbound turn and the prison crossing.
-export const motorShoulder = { x: 1168, y: 578 };
+export const motorShoulder = { x: 1168, y: 574 };
 const motor = trip([...drives.fire, [1165, 605]], 10, 'motor');
 const hydrant = trip([...drives.fire, [1078, 605]], 14, 'hydrant');
 const cargo = trip(drives.depot, 5, 'cargo');

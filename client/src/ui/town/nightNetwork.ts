@@ -27,7 +27,7 @@ export function lightSites() {
       if(Math.cos(angle-path[i+12].angle)<.97)continue;
       for(const side of [-1,1]){
         const count=sites.length;
-        place(x-side*16*Math.sin(angle),y+side*16*Math.cos(angle),false);
+        place(x-side*19*Math.sin(angle),y+side*19*Math.cos(angle),false);
         if(sites.length>count)break;
       }
     }

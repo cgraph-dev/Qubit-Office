@@ -41,10 +41,12 @@ it('fits every road vehicle in the swept envelope without stretching', async () 
   const { fleetDimensions } = await import('./cityScale');
   for (let model=0;model<=10;model++){
     const {length,width}=fleetDimensions(model);
-    expect(length).toBeLessThanOrEqual(28.00001);
-    expect(width).toBeLessThanOrEqual(11.20001);
+    expect(length).toBeLessThanOrEqual(37.50001);
+    expect(width).toBeLessThanOrEqual(15.00001);
     expect(length).toBeGreaterThan(width);
   }
+  expect(fleetDimensions(5).length * cityScale.plan / cityScale.standingHeight).toBeCloseTo(4.5 / 1.8);
+  expect(fleetDimensions(5).width * cityScale.plan).toBeCloseTo(cityScale.standingHeight);
   expect(fleetDimensions(1).length/fleetDimensions(1).width).toBeCloseTo(3.4/1.48);
 });
 

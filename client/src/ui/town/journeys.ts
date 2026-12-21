@@ -56,7 +56,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
     stops: [[1756, 148, 'trailers'], [1920, 148, 'studio'], [1932, 352, 'base'], [1680, 344, 'farm']],
   },
   {
-    path: 'M1632 368 H2256 Q2284 368 2284 396 V534 Q2284 600 2218 600 H1648 Q1608 600 1608 560 V392 Q1608 368 1632 368',
+    path: 'M1632 368 H2256 Q2284 368 2284 396 V534 Q2284 600 2218 600 H1740 Q1730 600 1710 598 H1648 Q1608 598 1608 560 V392 Q1608 368 1632 368',
     stops: [
       [1728, 576, 'borough'], [1868, 576, 'island'], [2056, 576, 'cabaret'],
       [2208, 576, 'alley'], [2204, 344, 'cinema'], [2076, 344, 'studio'],
@@ -83,7 +83,7 @@ function schedule({ path, stops }: (typeof lines)[number]) {
     points.push({ x, y, angle: 0 });
   });
   points[points.length - 1].angle = points[0].angle;
-  const lane = drivingLine(points, 0, true).reverse();
+  const lane = drivingLine(points, 0, true, path === shuttleRoad).reverse();
   const calls = stops.map(([x, y], stop) => {
     let best = Infinity, at = 0;
     lane.forEach((p, i) => {

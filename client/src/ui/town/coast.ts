@@ -473,26 +473,26 @@ export function* coast(
   }
   c.restore();
   c.lineJoin = 'round';
-  line(roads, 32, '#343049');
-  line(roads, 30, '#ceb490');
-  line(primary, 30, '#eab675');
-  line(collectors, 30, '#b8c2c9');
-  line(roads, 27, '#fff0d3');
-  line(roads, 25, '#25263d');
-  line(roads, 23, '#42475d');
+  line(roads, 40, '#343049');
+  line(roads, 38, '#ceb490');
+  line(primary, 38, '#eab675');
+  line(collectors, 38, '#b8c2c9');
+  line(roads, 36, '#fff0d3');
+  line(roads, 34, '#25263d');
+  line(roads, 32, '#42475d');
   c.save();
   c.strokeStyle = roadGrain(c);
-  c.lineWidth = 23;
+  c.lineWidth = 32;
   c.stroke(roads);
   // Clip only the paint, leaving the continuous asphalt intact at junctions.
   const paint = new Path2D();
   paint.rect(0, 0, cityWidth, cityHeight);
-  for (const [x, y] of junctions) paint.rect(x - 11, y - 11, 22, 22);
+  for (const [x, y] of junctions) paint.rect(x - 16, y - 16, 32, 32);
   c.clip(paint, 'evenodd');
   line(markings, 1, '#ffe4a0', [6, 5]);
   c.restore();
   const [west, mid, east] = riverBridge;
-  for (const v of [mid - 14, mid + 12]) {
+  for (const v of [mid - 18, mid + 16]) {
     r(west, v, east - west, 3, ink);
     for (let i = west; i < east; i += 5) r(i, v, 4, 2, cream);
   }
@@ -501,31 +501,31 @@ export function* coast(
     c.save();
     c.translate(x, y);
     if (vertical) c.rotate(Math.PI / 2);
-    r(-6, -11.5, 12, 23, '#424654');
+    r(-6, -16, 12, 32, '#424654');
     for (const side of [-1, 1]) {
-      r(-10,side*10.6-0.7,3,1.4,'#222637');
-      for(let j=0;j<3;j++)r(-9.8+j,side*10.6-0.5,.4,1,'#88929d');
-      r(-5.6,side*12.5-1.3,11.2,2.6,'#87705f');
-      r(-5, 12.5 * side - 1, 10, 2, '#d8a85f');
-      for (let j = -4; j <= 4; j += 2) r(j, 12.5 * side - 0.5, 1, 1, '#ffe094');
+      r(-10,side*15-0.7,3,1.4,'#222637');
+      for(let j=0;j<3;j++)r(-9.8+j,side*15-0.5,.4,1,'#88929d');
+      r(-5.6,side*17-1.3,11.2,2.6,'#87705f');
+      r(-5, 17 * side - 1, 10, 2, '#d8a85f');
+      for (let j = -4; j <= 4; j += 2) r(j, 17 * side - 0.5, 1, 1, '#ffe094');
       r(8 * side, side > 0 ? -9 : 1, 1, 8, cream);
     }
     c.restore();
   }
   for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
     const vertical = index >= crossings.length;
-    for (let j = -10; j <= 10; j += 2.5) {
+    for (let j = -15; j <= 15; j += 2.5) {
       if (vertical) r(x + j, y - 5, 1.3, 10, cream);
       else r(x - 5, y + j, 10, 1.3, cream);
     }
     const served = signals.served.has(index);
     if (vertical && !served) continue;
     for (const side of [-1, 1]) {
-      const curb = side < 0 ? -13 : 14;
+      const curb = side < 0 ? -18 : 18;
       for (const offset of [8, -8, 14, -14]) {
         const col = x + (vertical ? curb : side * offset);
         const row = y + (vertical ? side * offset : curb);
-        if (near(roads, col, row, 24) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;
+        if (near(roads, col, row, 34) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;
         if (Object.values(doors).some(([a, b]) => Math.abs(col - a) < 10 && Math.abs(row - b) < 15)) continue;
         if (network.walkable(Math.round(col / 4), Math.round(row / 4))) continue;
         if (served) {

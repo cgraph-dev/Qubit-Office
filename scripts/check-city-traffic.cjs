@@ -18,15 +18,15 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         // Separating axes for the largest vehicle body (excluding its shadow).
         function overlaps(a, b) {
           const dx = a.x - b.x, dy = a.y - b.y;
-          if (Math.abs(dx) > 31 || Math.abs(dy) > 31) return false;
+          if (Math.abs(dx) > 42 || Math.abs(dy) > 42) return false;
           const c = Math.abs(a.cos * b.cos + a.sin * b.sin);
           const s = Math.abs(a.sin * b.cos - a.cos * b.sin);
           return [a, b].every(({ cos, sin }) =>
-            Math.abs(dx * cos + dy * sin) < 14 * (1 + c) + 5.6 * s &&
-            Math.abs(dy * cos - dx * sin) < 5.6 * (1 + c) + 14 * s);
+            Math.abs(dx * cos + dy * sin) < 18.75 * (1 + c) + 7.5 * s &&
+            Math.abs(dy * cos - dx * sin) < 7.5 * (1 + c) + 18.75 * s);
         }
         const ctx = document.createElement('canvas').getContext('2d');
-        ctx.lineWidth = 22;
+        ctx.lineWidth = 32;
         ctx.lineJoin = 'round';
         const surface = new Path2D([...roads, ...turningBays].join(' '));
         function checkFootprint(i, a, L, W) {
@@ -49,7 +49,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
         }
         // Timetables already contain the actual offset lane, unlike the road centrelines.
         for (const [index, lane] of buses.entries())
-          for (const point of lane) checkFootprint('bus ' + index, point, 14, 5.6);
+          for (const point of lane) checkFootprint('bus ' + index, point, 18.75, 7.5);
         // The coastal bus and the eastbound cars meet on the diagonal by
         // the cemetery. Verify their footprints at every relative phase.
         const bend = buses[0].filter(b => b.x >= 894 && b.x < 1050 && b.y > 350 && b.y < 477)
@@ -80,6 +80,7 @@ const { fleetSizes, roads, turningBays } = require('tsx/cjs/api').require('../cl
             }));
             for (let k = 0; k < length; k++) {
               const a = line[k], b = line[(k + 1) % length];
+              checkFootprint("ambient " + i, { ...a, angle: Math.atan2(a.sin,a.cos) }, 18.75, 7.5);
               if (!ctx.isPointInStroke(surface, a.x, a.y))
                 conflicts.add('off road ' + i + ' near ' + Math.round(a.x) + ',' + Math.round(a.y));
               if ((!open || k + 1 < length) && Math.hypot(a.x - b.x, a.y - b.y) > 2)

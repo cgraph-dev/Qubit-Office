@@ -41,8 +41,8 @@ export function excludeTraffic(grid: WalkGrid) {
   for (let i = 0; i < asphalt.length; i++) {
     if (!asphalt[i]) continue;
     const x = (i % grid.w) * size, y = Math.floor(i / grid.w) * size;
-    if (crossings.some(([a,b]) => a === x && Math.abs(y-b) <= 14)) continue;
-    if (verticalCrossings.some(([a,b]) => b === y && Math.abs(x-a) <= 14)) continue;
+    if (crossings.some(([a,b]) => a === x && Math.abs(y-b) <= 18)) continue;
+    if (verticalCrossings.some(([a,b]) => b === y && Math.abs(x-a) <= 18)) continue;
     grid.cells[i] = BLOCKED;
   }
 }

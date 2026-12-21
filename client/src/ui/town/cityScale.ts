@@ -43,10 +43,7 @@ export function fleetDimensions(model: number) {
   const [length, width] = model === 8 ? [1.95,.72] :
     model === 5 ? [4.5,1.8] : model === 9 ? [4.25,1.65] :
     [3,6,10].includes(model) ? [3.9,1.6] : model === 4 ? [3.1,1.4] : [3.4,1.48];
-  // Conservative swept envelope verified by check-city-traffic.cjs.
-  // Uniform fit retains aspect ratio through the narrow mainland bends.
-  const fit = Math.min(1,28/planMetres(length),11.2/planMetres(width));
-  return { length: planMetres(length)*fit, width: planMetres(width)*fit };
+  return { length: planMetres(length), width: planMetres(width) };
 }
 
 export const speciesHeight = {

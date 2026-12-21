@@ -153,11 +153,11 @@ export const west =
 export const east =
   'M558 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V352 Q836 325 883 351 L1009 422 Q1034 441 1034 479 V519 Q1034 544 1018 560 L976 605 Q963 618 944 618 H558';
 const civic =
-  'M862 308 H638 C615 308 615 288 573 288 H478 Q442 288 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
+  'M862 308 H638 C621 308 616 284 573 284 H478 Q442 284 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
 export const precinct =
-  'M911 275 V217 Q911 192 942 192 H1040 Q1100 192 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
+  'M911 275 V217 Q911 187 942 187 H1040 Q1100 187 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
 const north =
-  'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H974 Q1000 94 1029 127 L1064 153 Q1080 165 1100 165 H2364';
+  'M-40 16 H784 Q822 16 830 67 Q837 94 869 94 H967 Q992 94 1012 117 Q1027 134 1058 134 H1098 Q1117 134 1138 150 Q1158 165 1186 165 H2364';
 
 export const roads = [
   west,
@@ -165,7 +165,7 @@ export const roads = [
   civic,
   precinct,
   north,
-  'M1808 165V600 M1608 165V560Q1608 600 1648 600H2000 M2000 600V165 M1608 368H2000',
+  'M1808 165V600 M1608 165V560Q1608 598 1648 598H1710Q1730 600 1740 600H2000 M2000 600V165 M1608 368H2000',
   // Two distributor streets join the airport approach, studios and night waterfront.
   'M2000 368H2284 M2284 368V165 M2284 368V534Q2284 600 2218 600H2000 M2148 165V600',
   'M1262 396H1608',
@@ -182,14 +182,14 @@ export const roadHierarchy = {
   primary: [roads[0], roads[4], roads[5]],
   collector: [roads[1], roads[2], roads[6], roads[7], roads[8], roads[9], roads[10]],
 } as const;
-// Eleven evenly spaced cars keep the two passes through the civic junction out of phase.
-export const fleetSizes = [10, 11, 10, 10, 8] as const;
+// Seven evenly spaced cars keep the two passes through the civic junction out of phase.
+export const fleetSizes = [10, 7, 10, 10, 8] as const;
 export const vehicleLanes = [
   { id: 'west', path: west + ' Q534 537 534 561 V594 Q534 618 510 618 Z' },
   { id: 'civic', path: 'M870 308 H862 ' +
     civic.slice('M862 308 '.length) +
     ' Q734 308 758 308 H870 ' +
-    'H911 Q942 326 974 326 H1035 Q1100 326 1100 253 Q1100 192 1040 192 H942 Q911 192 911 217 V284 Q911 308 887 308 H870 Z' },
+    'H911 Q942 326 974 326 H1035 Q1100 326 1100 253 Q1100 187 1040 187 H942 Q911 187 911 217 V284 Q911 308 887 308 H870 Z' },
   { id: 'east', path: east + ' Q534 618 534 594 V561 Q534 537 558 537 Z' },
   { id: 'north', path: north },
   { id: 'outer', path: 'M2028 368H2256Q2284 368 2284 396V534Q2284 600 2218 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z' },
@@ -253,7 +253,7 @@ export const crossings = [
   [1712, 165],
   [1792, 368],
   [1824, 368],
-  [532, 288],
+  [532, 284],
   [996, 326],
   [656, 308],
   [1224, 165],

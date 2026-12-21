@@ -20,10 +20,10 @@ export function turnSignal(angle: number, ahead: number, seconds: number) {
 // vehicle keeps its roof above the tyres even as it crosses a diagonal lane.
 function render(k: number, step: number, brake: boolean, city: boolean) {
   const sprite = document.createElement('canvas');
-  sprite.width = 136;
-  sprite.height = 164;
+  sprite.width = 156;
+  sprite.height = 174;
   const c = sprite.getContext('2d')!;
-  c.translate(68, 100);
+  c.translate(78, 100);
   const theta = (step * Math.PI) / (2 * bearings);
   const dx = Math.cos(theta),
     dy = Math.sin(theta);
@@ -122,7 +122,6 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
     medical = k === 10,
     van = k === 3 || k === 6 || medical,
     taxi = k === 0;
-  // Use the available lane envelope (14 × 5 half-extents after projection).
   // Keep the smaller parked and service vehicles aligned to their own bays.
   const dimensions = fleetDimensions(k);
   const a = city ? dimensions.length / (2 * modelScale(k)) :
@@ -347,7 +346,7 @@ export function roadVehicle(c: C, k: number, angle: number, phase: number, braki
   c.save();
   const scale = city ? modelScale(k) : .25;
   c.scale(Math.cos(angle) < 0 ? -scale : scale, scale);
-  c.drawImage(sprite.sprite, -68, -100);
+  c.drawImage(sprite.sprite, -78, -100);
   if (seats && Math.abs(step) < bearings * .72) {
     // Draw occupants in the side panes without caching a sprite for every manifest.
     const theta = step * Math.PI / (2 * bearings);
@@ -397,13 +396,13 @@ export type StreetVehicle = {
 type View = { left: number; top: number; right: number; bottom: number };
 
 export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[], view?: View) {
-  // At maximum scale the 136×164 sprite extends 49 units sideways,
-  // 72 above and 47 below its anchor. Leave room for subpixel filtering.
+  // At maximum scale the 156×174 sprite extends 57 units sideways,
+  // 72 above and 54 below its anchor. Leave room for subpixel filtering.
   // Never cull the simulation or the fleet published to venue windows.
   const fleet = cars.concat(scheduled);
   const visible = view ? fleet.filter(v =>
-    v.x + 52 >= view.left && v.x - 52 <= view.right &&
-    v.y + 50 >= view.top && v.y - 75 <= view.bottom
+    v.x + 58 >= view.left && v.x - 58 <= view.right &&
+    v.y + 55 >= view.top && v.y - 75 <= view.bottom
   ) : fleet;
   return visible.sort((a, b) => a.y - b.y);
 }
