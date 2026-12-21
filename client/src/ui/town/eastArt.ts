@@ -1,3 +1,4 @@
+import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
 import {bed} from '../../art/town/horticulture';
@@ -57,6 +58,7 @@ function brushes(c: C) {
     }
     box(x + 7, y + 1, w - 14, 1, '#ffffff77');
     panel(x, y + h - 1, w, 5, color);
+    soffit(c,x+1,y+h+1,w-2);
     const run = Math.min(w * .3, h + 4);
     for (const d of [-1, 1]) {
       const a = d < 0 ? x : x+w;

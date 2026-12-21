@@ -1,8 +1,9 @@
+import { registerElevation, recordLight, backlight } from '../../art/town/facadeLights';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
-type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean };
+type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
 type Windows = { phase: number; panes: Pane[]; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
@@ -13,6 +14,7 @@ const facades = new WeakMap<HTMLCanvasElement, Windows>();
 export function beginWindows(sprite: HTMLCanvasElement, id: string) {
   let phase = 0;
   for (const ch of id) phase = (31 * phase + ch.charCodeAt(0)) % 997;
+  registerElevation(sprite,id);
   facades.set(sprite, { phase: phase / 100, panes: [] });
 }
 
@@ -23,7 +25,8 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   if (!facade) return;
   const m = c.getTransform();
   if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
-  facade.panes.push({ x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small });
+  const light = recordLight(c,x,y,w,h,warm);
+  facade.panes.push({ x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small, light });
   c.clearRect(x, y, w, h);
 }
 
@@ -101,10 +104,11 @@ export function paintWindows(
   party = false,
 ) {
   const windows = facades.get(sprite);
-  if (!windows?.panes.length) return;
+  if (!windows) return;
   c.save();
   c.translate(left, top);
   c.scale(width / sprite.width, height / sprite.height);
+  backlight(c,sprite,night);
   const m = c.getTransform();
   const active = visit && visit.elapsed < 5.8 ? lookout(sprite, windows) : null;
   let phase = windows.phase;
@@ -123,6 +127,9 @@ export function paintWindows(
       // Fixed circuits prevent whole facades from blinking together at dusk.
       : night > .4 ? (visit?.atWork || warm || Math.cos(phase) > -.15 ? 1 : .12)
       : Math.max(0, Math.min(1, 0.5 + 6 * (sun + (warm ? 0.74 : -0.95) + night * 0.65)));
+    // Use the glass circuit itself for the light pass, including dark
+    // apartments and an unobstructed view of anyone waving at the window.
+    if (pane.light) pane.light.intensity = actor ? 0 : brightness;
     const lit = brightness > 0.5;
     if (brightness < 1) {
       c.fillStyle = night > 0.4 ? '#324a70' : '#82b8d2';
@@ -142,6 +149,16 @@ export function paintWindows(
     c.fillRect(x, y, w, h * 0.18);
     c.fillStyle = '#28153055';
     c.fillRect(x, y, w * 0.1, h);
+    if (lit && !small && !actor) {
+      // Split curtains and a brass pelmet inside the recess. The folds
+      // breathe gently while the middle remains clear for a visitor.
+      const fold = w*(.105+.035*Math.sin(t*.92+phase));
+      c.fillStyle = warm ? '#92364e' : '#276075';
+      for(const u of [x,x+w-fold]) c.fillRect(u,y,fold,h);
+      c.fillStyle = '#fff2aa';
+      c.fillRect(x,y+h*.12,w,h*.065);
+      for(const u of [x,x+w-fold]) c.fillRect(u,y+h*.67,fold,h*.08);
+    }
     if (actor) {
       c.fillStyle = '#673e45';
       c.fillRect(x, y, w, h);

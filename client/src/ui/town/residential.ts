@@ -1,3 +1,5 @@
+import { beginWindows, cutPane, paintWindows } from './windows';
+import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed } from '../../art/town/horticulture';
 import { slidingDoors } from './automaticDoor';
@@ -67,6 +69,7 @@ function elevation(house: House, variant: number) {
   // same 36 local units as the clickable lot, with the steps at y = 0.
   sprite.width = 240;
   sprite.height = 288;
+  beginWindows(sprite,house.district);
   const c = sprite.getContext('2d')!;
   c.scale(6, 6);
   c.translate(20, 40);
@@ -99,6 +102,7 @@ function elevation(house: House, variant: number) {
   c.scale(1, 0.86);
   residentialRoof(c, sun, shade, wall, variant % 4 !== 2);
   c.restore();
+  soffit(c,7,43,86);
   // Gable medallion and brass drip moulding above the front bay.
   for (const [radius, col] of [
     [6, ink],
@@ -129,7 +133,7 @@ function elevation(house: House, variant: number) {
         r(u + dx, 52 + dy, 8, 11, '#1c344f');
         r(u + dx + 1, 53 + dy, 6, 9, variant % 2 ? '#5086a2' : '#cd8151');
         r(u + dx + 1, 53 + dy, 6, 4, variant % 2 ? '#aedede' : '#ffce87');
-        r(u + dx + 2, 53 + dy, 1, 7, '#fff9dfaa');
+        cutPane(c,u+dx+1,53+dy,6,9,(variant+dx+dy)%3!==1,true);
       }
     ledge(c, u - 1, 52, 23, 5, shade, cream);
     bed(c, u - 1, 92, 23, variant % 4);
@@ -205,17 +209,12 @@ export function residentialLayers(): StreetLayer[] {
         c.translate(x * 2, y * 2);
         c.scale(width / 18, height / (18 * groundPitch));
         c.imageSmoothingEnabled = c.getTransform().a < 6;
+        paintWindows(c,sprite,-20,-40,40,48,t+i,night);
         c.drawImage(sprite, -20, -40, 40, 48);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
         const phase = (t * 0.19 + i * 0.37) % 1;
         if (night > 0) {
-          c.fillStyle = '#ffcb6b';
-          for (const [j, [u, v]] of windows.entries()) {
-            if ((i + j) % 3 === 1) continue;
-            c.globalAlpha = night * (0.58 + 0.12 * Math.sin(t + i + j));
-            for (const dx of [1.5, 12]) c.fillRect(u + dx, v + 2, 7.5, 9);
-          }
           c.globalAlpha = night * 0.8;
           c.fillStyle = '#fff1aa';
           for (const x of [43, 52]) c.fillRect(50+(x-50)*porchScale(width), 100 - houseEntry(house), 5*porchScale(width), 5);

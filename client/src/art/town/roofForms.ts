@@ -1,3 +1,4 @@
+import { soffit } from './facadeLights';
 // Orthographic architectural forms. Local y increases towards the street.
 // Draw the visible top first, then its front fascia and cast shadow.
 type C = CanvasRenderingContext2D;
@@ -22,6 +23,7 @@ export function ledge(c: C, x: number, y: number, w: number, depth: number, face
   c.fillRect(0.6,0,w-1.2,0.9);
   c.fillStyle = '#17132e66';
   c.fillRect(1,2,w-2,depth*0.4);
+  if(depth>=3)soffit(c,1,0,w-2);
   c.restore();
 }
 
@@ -47,6 +49,7 @@ export function crown(c: C, x: number, y: number, w: number, h: number, tile: st
     c.lineTo(mid+(mid-1)*k,i-rise*k);
     c.stroke();
   }
+  soffit(c,w*.22,h,w*.56);
   for (const [a,b] of [[1,h-rise],[w*.22,h],[w*.78,h],[w-1,h-rise]]) {
     c.strokeStyle=a<mid ? edge : '#38233a';
     c.beginPath();
@@ -102,6 +105,7 @@ export function gable(c: C, x: number, y: number, w: number, h: number,
   c.fillRect(1,h-1,w-2,1.4);
   c.fillStyle = '#260d2c50';
   c.fillRect(2,h+.4,w-4,1.5);
+  soffit(c,2,h-1,w-4);
   c.restore();
 }
 

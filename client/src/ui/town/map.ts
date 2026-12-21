@@ -1,3 +1,4 @@
+import { prepareLights, illuminate } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
 import {activityScale,cityScale} from '../../art/town/cityScale';
@@ -1831,6 +1832,7 @@ export function cityMap(
         riders.count++;
         manifests.set(trip.line, riders);
       }
+      prepareLights(c);
       terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
     }
     if (draw && !classic) {
@@ -2928,6 +2930,7 @@ export function cityMap(
     }
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     if (!classic) {
+      illuminate(c, clock, ambient.night);
       lightStreets(c, ambient.night, 'glow');
       fairNeon(c, clock, ambient.night);
     }

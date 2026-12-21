@@ -1,3 +1,4 @@
+import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
@@ -124,6 +125,7 @@ export function building(
     r(x, y + h, w, 2, ink);
     r(x, y + h + 2, w, 2, '#24173840');
     r(x + 1, y + h, w - 2, 0.8, gold);
+    soffit(c,x+1,y+h,w-2);
   }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
     const light = lit ? '#efa650' : '#396b91';
@@ -141,6 +143,7 @@ export function building(
     } else {
       box(x, y, w, h, light);
       r(x + 1, y + 1, w - 2, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
+      if (w >= 4 && h >= 4) cutPane(c,x+1,y+1,w-2,h-2,lit,true);
       if (w >= 5) r(x + w / 2, y + 1, 0.8, h - 1, ink);
       r(x - 1, y + h, w + 2, 1.6, cream);
     }

@@ -1,3 +1,4 @@
+import { soffit } from '../../art/town/facadeLights';
 import { cutPane } from './windows';
 type C = CanvasRenderingContext2D;
 // Draw courses in the local coordinates of either the street study or city facade.
@@ -226,6 +227,7 @@ export function roofDeck(c: C, id: string) {
     bar(x+1,eave+1,3,3,trim);
     bar(x+1,eave+2,1.5,3,'#fff5ce');
   }
+  soffit(c,10,eave+1,80);
   if (hip || financial || metal) {
     for (let x = 5; x < 95; x += 6) {
       bar(x, eave + 2, 3, 2.5, ink);

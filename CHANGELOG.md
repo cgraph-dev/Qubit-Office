@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Fachadas — Vidraças com cortinas, luzes embutidas nos beirais e reflexos noturnos usam as paletas dos ambientes internos. As luzes acompanham as janelas acesas.
 - Cidade — A iluminação das ruas e dos telhados fica atrás dos aviões e helicópteros.
 - Jardins — As três carpas agora têm padrões de escamas próprios e nadadeiras que acompanham o movimento da cauda.
 - Trânsito — Cada um dos onze modelos ganhou detalhes próprios, como teto panorâmico, faixas refletivas e compartimentos de serviço.
