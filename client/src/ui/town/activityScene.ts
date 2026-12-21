@@ -1,3 +1,4 @@
+import {activityScale} from './cityScale';
 import { activityDuration } from './activities';
 import { breakAt, courtLine } from './match';
 import type { AgentInfo } from '../../../../shared/types';
@@ -70,7 +71,7 @@ export function paintActivity(
       game ? clock - game.start : (clock + x) % (sport === 'beach' ? activityDuration(sport) : sport === 'marina' ? 12 : 8),
       game ? idle.get(game.id) : undefined,
       !classic,
-      [(streetScale * 384) / w, (streetScale * 224) / (h * pitch)],
+      activityScale(w,h,pitch),
       rest,
       game?.partner ? idle.get(game.partner) : undefined,
       (side, u, v) => say(sport, side, x - w / 2 + (u * w) / 384, y - h + (v * h) / 224 - 29 * streetScale),

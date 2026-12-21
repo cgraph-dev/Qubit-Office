@@ -11,10 +11,9 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-export function entranceScale(w: number, h: number) {
-  // Keep the doorway close to pedestrian scale on both sheds and thin towers.
-  return { sx: Math.max(0.52, Math.min(1.35, 91 / w)), sy: Math.max(0.7, Math.min(1.35, 86 / h)) };
-}
+import { entranceScale } from './cityScale';
+import {bed} from '../../art/town/horticulture';
+export {entranceScale};
 
 export type Sign = { label: string; width: number; v: number; size: number };
 export function building(
@@ -147,14 +146,11 @@ export function building(
     r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
     // Recessed windows with projecting flower boxes on residential floors.
     if (w >= 8 && h >= 8 && ['hotel', 'homes', 'suburb', 'cafe', 'restaurant'].includes(id)) {
-      r(x, y + h, w, 2.4, '#633e42');
-      r(x + 0.5, y + h + 0.35, w - 1, 1, '#cf8055');
-      for (let j = 1; j < w - 0.7; j += 1.4) {
-        const lift = Math.sin(j * 3 + x) * 0.6;
-        r(x + j - 0.7, y + h - 1.3 + lift, 1.6, 1.8, '#285a42');
-        r(x + j - 0.5, y + h - 1.8 + lift, 1.1, 1.2, '#80b640');
-        if (j % 4 < 2) r(x + j, y + h - 2.2 + lift, 0.9, 0.9, j % 3 < 1 ? '#fff1aa' : '#ff7596');
-      }
+      c.save();
+      c.translate(x,y+h+2);
+      c.scale(.5,.4);
+      bed(c,0,0,Math.round(w*2),id==='hotel'?2:1);
+      c.restore();
     }
     if (w >= 9 && h >= 10) {
       for (const u of [x + 0.6, x + w - 2]) {
@@ -181,7 +177,7 @@ export function building(
     r(x, y + 5, span, 2, '#4d28465c');
   }
   function door() {
-    const { sx, sy } = entranceScale(w, h);
+    const { sx, sy } = house ? {sx:1.28,sy:1.32} : entranceScale(w, h);
     c.save();
     c.translate(50, 97);
     c.scale(sx, sy);
@@ -950,12 +946,7 @@ export function building(
     c.fillStyle = marble;
     c.fillRect(6, 43, 88, 54);
     for (const x of [10, 77]) {
-      box(x, 92, 14, 6, '#ad6845');
-      for (let j = 0; j < 7; j++) {
-        const y = 92 + Math.cos(j * 2.7) * 1.5;
-        disc(x + 2 * j, y, 2.4, j % 2 ? '#347142' : '#599443');
-        disc(x + 2 * j, y - 1, 1, j % 3 === 0 ? cream : '#ff6071');
-      }
+      bed(c,x,97,15,x===10?1:3);
     }
     if (id === 'homes' || id === 'hotel') {
       for (const x of [9, 74])

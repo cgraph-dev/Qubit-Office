@@ -1,3 +1,4 @@
+import {groundPitch} from '../../art/town/projection';
 import { annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
@@ -5,7 +6,7 @@ import {track} from './streetTrack';
 import { settledPaint } from './settledPaint';
 import { facadeHeight } from '../../art/town/projection';
 import type { Lane, Lot } from '../../world/town/catalog';
-import { terracePaths } from './residential';
+import { residences, terracePaths } from './residential';
 import { zooAnnex } from './zoo';
 import { eastLots } from './eastLots';
 import { groundTiles } from './groundTiles';
@@ -388,6 +389,12 @@ function connect() {
     const l = Math.ceil((x - w / 2) / 4),
       top = Math.ceil((y - h) / 4);
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
+  }
+  // A widened sidewalk must stop at a residential wall.
+  for(const {x,y,width,height} of residences){
+    if(y<0)continue;
+    const left=Math.ceil((x-width/2)/4),top=Math.ceil((y-height/groundPitch)/4);
+    plan.fill(left,top,Math.floor((x+width/2)/4)-left+1,y/4-top,BLOCKED);
   }
   // Reserve the warehouse side returns and crane rails beyond the catalog parcel.
   plan.fill(7, 165, 65, 20, BLOCKED);

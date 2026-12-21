@@ -1,7 +1,6 @@
 import { groundFinish } from '../../art/town/surfaces';
 import { mulberry32 } from '../../../../shared/hash';
 import { finishes } from '../../world/layout/roomStyle';
-import { terrainMaterialTile } from './terrainWebGL';
 
 // Bake the fine leaf clusters at the same density as the mainland cache.
 // World-space patterns join across the headlands and the central map.
@@ -46,17 +45,9 @@ function meadowPattern(c: CanvasRenderingContext2D) {
 
 export function meadowMaterial(c: CanvasRenderingContext2D, shore: Path2D) {
   c.save();
+  c.imageSmoothingEnabled=false;
   c.fillStyle = groundFinish(c,'grass');
   c.fill(shore);
-  const gpu = terrainMaterialTile();
-  if (gpu) {
-    const texture = c.createPattern(gpu, 'repeat')!;
-    texture.setTransform(new DOMMatrix().scale(192 / gpu.width));
-    c.globalAlpha = .045;
-    c.fillStyle = texture;
-    c.fill(shore);
-    c.globalAlpha = 1;
-  }
   meadow ??= meadowPattern(c);
   c.globalAlpha = .42;
   c.fillStyle = meadow;

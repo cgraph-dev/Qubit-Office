@@ -533,10 +533,7 @@ export function outdoorsScene(
     c.translate(Math.round(x), Math.round(y));
     c.imageSmoothingEnabled = false;
     if (size) {
-      const enter = id==='park' && x===288 ? Math.min(1,Math.max(0,(149-y)/29)) : 0;
-      const fit=Math.min(1,49/(s.ay*size[1]));
-      const ratio=1-(1-fit)*enter;
-      c.scale(size[0]*ratio,size[1]*ratio);
+      c.scale(size[0],size[1]);
     }
     if (id !== 'pool' && !(id === 'beach' && y > 167)) {
       c.fillStyle = '#2223414d';

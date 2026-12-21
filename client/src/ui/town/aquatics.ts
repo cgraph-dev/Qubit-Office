@@ -19,25 +19,26 @@ export function poolBeat(seconds: number) {
 
 // Adults in summer outfits. Keep roles fixed when another guest gets hired.
 export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: number,
-  guests: readonly AgentInfo[], mark: (id: string, x: number, y: number) => void, speech: boolean) {
+  guests: readonly AgentInfo[], mark: (id: string, x: number, y: number) => void, speech: boolean, size:readonly [number,number]=[1,1]) {
   const { box, oval } = tools(c);
   const t = seconds % 64;
   function sun(name: string, x: number, y: number, color: string, hair: string, skin: string) {
     const guest = guests.find(a => a.name === name);
     if (!guest) return;
-    mark(guest.id, x, y+14);
-    lounger(c, x, y, seconds + guest.seed, color, hair, skin, name === 'Alba' || name === 'Nova');
+    mark(guest.id,x,y+14*size[1]);
+    c.save();c.translate(x,y);c.scale(...size);
+    lounger(c, 0, 0, seconds + guest.seed, color, hair, skin, name === 'Alba' || name === 'Nova');
+    c.restore();
   }
   function swim(name: string, x: number, y: number, cap: string, panic=false) {
     const guest = guests.find(a=>a.name===name);
     if (!guest) return;
     const wave = Math.sin(seconds*5+guest.seed);
     y += wave * (panic ? 3 : 1);
-    mark(guest.id,x,y+9);
+    mark(guest.id,x,y+9*size[1]);
     c.save();
     c.translate(x, y);
-    const scale = site === 'pool' ? 1.48 : 1.15;
-    c.scale(scale, scale);
+    c.scale(...size);
     swimmer(c, 0, 0, seconds*5+guest.seed, cap, panic);
     c.restore();
   }

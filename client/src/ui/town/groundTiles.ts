@@ -23,6 +23,7 @@ export function* groundTiles(source: HTMLCanvasElement) {
     const v = (y: number) => Math.round(f + y * 2 * d / 3);
     ctx.save();
     ctx.resetTransform();
+    ctx.imageSmoothingEnabled=Math.max(a,d)*2<3;
     for (const { tile, x, y } of tiles) {
       const left = u(x), top = v(y);
       if (left >= ctx.canvas.width || top >= ctx.canvas.height) continue;

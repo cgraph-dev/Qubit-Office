@@ -1,3 +1,4 @@
+import { slidingDoors } from './automaticDoor';
 import { coconut } from './palm';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
 import { paradeDisplay } from './harborFleet';
@@ -1315,20 +1316,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   if (open > 0) {
     const [u, v, span, high] = doorway;
     c.globalAlpha = 1;
-    const { box, shape } = brushes(c);
-    box(u - span * open, v - high, 2 * span * open, high, '#34253d');
-    box(u - span * open, v - high, 1, high, ivory);
-    shape(
-      '#ffcb6a92',
-      u - span * open,
-      v,
-      u + span * open,
-      v,
-      u + span * 1.6 * open,
-      v + 5,
-      u - span * 1.6 * open,
-      v + 5,
-    );
+    slidingDoors(c,u,v,span,high,open);
   }
   c.restore();
   if (id === 'vice' || id === 'redstreet') {

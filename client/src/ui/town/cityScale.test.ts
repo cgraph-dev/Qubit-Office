@@ -1,0 +1,31 @@
+import { expect, it } from 'vitest';
+import { activityScale, cityScale, entranceScale } from './cityScale';
+import { apertureAt, openAt } from './automaticDoor';
+import { groundPitch } from '../../art/town/projection';
+import { lots } from './harbor';
+import { shoreActivity } from './expansion';
+
+it('keeps HQ sprite pixels upright over differently sized lots', () => {
+  for (const id of ['beach', 'garden', 'farm', 'park', 'pool']) {
+    const [, , w, h] = id === 'beach' ? shoreActivity(lots[id]) : lots[id];
+    const [x, y] = activityScale(w, h, groundPitch);
+    expect((x * w) / 384).toBeCloseTo(1);
+    expect((y * h * groundPitch) / 224).toBeCloseTo(1);
+  }
+  for (const height of [80, 102, 140]) {
+    const { sy } = entranceScale(100, height);
+    expect(sy * height * 0.16 * cityScale.plan).toBeGreaterThan(cityScale.standingHeight);
+  }
+});
+it('opens before passage and closes afterwards without overriding a second visitor', () => {
+  const doors = new Map<string, number>();
+  for (const d of [-1, 1]) {
+    expect(apertureAt(d * 0.7)).toBe(0);
+    expect(apertureAt(d * 0.4)).toBeGreaterThan(0);
+    expect(apertureAt(d * 0.4)).toBeLessThan(1);
+    openAt(doors, 'school', d * 0.1);
+    openAt(doors, 'school', d * 0.45);
+    expect(doors.get('school')).toBe(1);
+  }
+  expect(doors.has('hotel')).toBe(false);
+});

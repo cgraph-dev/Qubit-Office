@@ -1,3 +1,4 @@
+import { slidingDoors } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
 import { prisonWindows } from './prisonWindows';
@@ -139,21 +140,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       holiday(c, id, theme, t, w, h, visitors?.has(id));
       const drillPose = id === 'hospital' ? ambulanceAt(t) : undefined;
       const open = Math.max(openings.get(id) ?? 0, drillPose?.door ?? 0);
-      if (built && open > 0) {
-        const half = w * sx * 0.18 * open,
-          high = h * sy * 0.31;
-        c.fillStyle = '#241f34';
-        c.fillRect(-half, -high - 4, half * 2, high);
-        c.fillStyle = '#ffcb75';
-        for (const side of [-1, 1]) c.fillRect(side * half - 1, -high - 4, 2, high);
-        c.fillStyle = '#ffd28299';
-        c.beginPath();
-        c.moveTo(-half, -4);
-        c.lineTo(half, -4);
-        c.lineTo(half * 1.6, 6);
-        c.lineTo(-half * 1.6, 6);
-        c.fill();
-      }
+      if(built) slidingDoors(c,0,-.08*h,w*sx*.2,h*sy*.30,open);
       if (built) {
         // Warm entrance sconces pulse independently of the door animation.
         for (const side of [-1, 1]) {

@@ -1,45 +1,48 @@
+import {cityScale} from './cityScale';
+import {bed} from '../../art/town/horticulture';
+import {slidingDoors} from './automaticDoor';
 import { building } from './architecture';
 import type { StreetLayer } from './frontage';
 import { groundPitch } from '../../art/town/projection';
 
 // Thresholds live on the same four-unit grid as the two district entrances.
 // A broader cottage lane follows the ridge. Smaller terraces wrap the spring.
-const cottages = [492, 532, 572, 612, 652, 712, 752, 792].map((x, i) => ({
+const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
   x,
   y: i % 3 === 2 ? -28 : -24,
   lane: -12,
-  width: 38,
+  width: cityScale.cottage,
   district: 'suburb' as const,
 }));
 const terraces = [
   // Stagger the roofs and reserve a full path width beside the spring.
   [1240, 216, 220, 26],
-  [1268, 216, 220, 26],
-  [1296, 212, 220, 24],
+  [1272, 216, 220, 29],
+  [1304, 212, 220, 30],
   [1236, 264, 268, 32],
   [1236, 308, 316, 32],
-  [1268, 312, 316, 23],
-  [1292, 308, 316, 23],
+  [1272, 312, 316, 29],
+  [1304, 308, 316, 30],
 ].map(([x, y, lane, width]) => ({ x, y, lane, width, district: 'homes' as const }));
 // Vertical extent is shared by the roof, pointer target and walk checks.
 export const residences = [...cottages, ...terraces].map(house => ({
   ...house,
-  height: Math.max(house.width, house.y > 300 ? 30 : 27),
+  height: house.district==='suburb' ? 44 : house.y>300?32:34,
 }));
 type House = (typeof residences)[number];
 
 const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane];
-export const cottagePaths = [[492, -12, 792, -12], ...cottages.map(spur)];
+export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
 export const terracePaths = [
-  [1256, 220, 1296, 220],
+  [1256, 220, 1304, 220],
   [1216, 268, 1256, 268],
-  [1216, 316, 1296, 316],
+  [1216, 316, 1304, 316],
   ...terraces.map(spur),
 ];
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
-  return y < 0 ? x >= 456 && x <= 824 && y >= -74 : x >= 1208 && x <= 1316 && y >= 176 && y <= 342;
+  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : x >= 1208 && x <= 1316 && y >= 176 && y <= 342;
 }
 
 const schemes = [
@@ -99,13 +102,7 @@ function elevation(house: House, variant: number) {
   }
   // Raised beds and mailboxes sit inside the fence, out of the walking lane.
   if (cottage) {
-    const bed = variant % 2 ? 6 : -16;
-    r(bed, 1, 10, 3, '#653d37');
-    for (let j = 0; j < 5; j++) {
-      const px = bed + j * 2;
-      r(px, 0, 2, 2, '#357054');
-      r(px, -1, 1.5, 1.5, j % 2 ? '#fb795b' : '#f9d657');
-    }
+    bed(c,variant%2?6:-17,4,11,variant%4);
     const post = variant % 2 ? -8 : 8;
     r(post, -3, 1, 7, ink);
     r(post - 2, -4, 5, 4, ink);
@@ -125,10 +122,11 @@ export function residentialLayers(): StreetLayer[] {
     return {
       x: x * 2,
       y: y * 2,
-      paint(c, t, _openings, night = 0) {
+      paint(c, t, openings, night = 0) {
         c.save();
         c.translate(x * 2, y * 2);
         c.scale(width / 18, height / (18 * groundPitch));
+        c.imageSmoothingEnabled=c.getTransform().a<6;
         c.drawImage(sprite, -20, -40, 40, 48);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
@@ -145,6 +143,7 @@ export function residentialLayers(): StreetLayer[] {
           for (const x of [43, 52]) c.fillRect(x, 85, 5, 5);
           c.globalAlpha = 1;
         }
+        slidingDoors(c,50,96,12.8,20,openings.get('home/'+x+'/'+y)??0);
         // Keep the cat and blinds behind the sill and porch railings.
         const [u, v] = windows[i % windows.length];
         if (i % 2 === 0) {

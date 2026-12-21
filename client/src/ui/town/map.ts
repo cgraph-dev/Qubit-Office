@@ -1,3 +1,5 @@
+import {activityScale,cityScale} from './cityScale';
+import {openAt} from './automaticDoor';
 import { fairNeon } from '../../art/town/greenway';
 import { stationPanel } from './stationPanel';
 import { trailGate } from './regional';
@@ -256,7 +258,7 @@ export function cityMap(
   } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined } : prepared ?? bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
-  const streetScale = 1;
+  const streetScale = cityScale.person;
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.
   const pitch = classic ? 1 : groundPitch;
@@ -2070,7 +2072,7 @@ export function cityMap(
         c.scale(w/384,h/224);
         aquatics(c, sport, clock, regular.extras.get(sport) ?? [], (id,u,v) => {
           activeFeet.set(id, {x: x-w/2+u*w/384, y:y-h+v*h/224});
-        }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280);
+        }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280,activityScale(w,h,pitch));
         c.restore();
       }
       if (game) for (const id of [game.id, game.partner]) {
@@ -2114,20 +2116,31 @@ export function cityMap(
         else visitors.set(site, { agent: light.agent, elapsed: Infinity, atWork: true });
       }
     }
+    for(const {person:p} of residentsHere){
+      if(!p.outside || p.route.length)continue;
+      const dt=clock-p.entered-visitLength(p.outside);
+      openAt(openings,p.outside,dt);
+      openAt(openings,p.outside,dt-stayLength(p.outside,indoorSeconds));
+    }
     for (const p of crowd.values()) {
+      if(p.outside && !p.exiting && !p.route.length && !staysOutside(p.outside))openAt(openings,p.outside,clock-p.pause);
       if (p.homebound && p.outside === 'tower')
         openings.set('tower', Math.max(openings.get('tower') ?? 0, 1 - Math.max(0, p.pause - clock) * 2));
       if (p.exiting && !p.retreat && p.outside) {
-        const aperture = Math.max(0, 1 - (clock - p.entered) * 2.5);
-        openings.set(p.outside, Math.max(aperture, openings.get(p.outside) ?? 0));
+        openAt(openings,p.outside,clock-p.entered);
       }
-      const door = p.inside;
-      if (!door || p.route.length) continue;
-      const dt = !classic && approachTime(door)
-        ? p.exitAt !== undefined ? 0 : clock - p.entered
-        : Math.min(clock - p.entered, p.pause - clock);
-      const aperture = Math.min(1, Math.max(0, 2 - 3 * dt));
-      openings.set(door, Math.max(aperture, openings.get(door) ?? 0));
+      const door=p.inside;
+      if(!door||p.route.length)continue;
+      openAt(openings,door,clock-p.entered);
+      openAt(openings,door,clock-(p.exitAt??p.pause));
+    }
+    // Cottage gates are individual addresses even though they share a district panel.
+    const nearby=[...outdoorLocals,...crowd.values()];
+    for(const {x,y} of residences){
+      for(const p of nearby){
+        if(Math.abs(p.x-2*x)>7||p.y<2*y-2||p.y>2*y+12)continue;
+        openAt(openings,'home/'+x+'/'+y,(p.y-2*y)/20);
+      }
     }
     const keeper = localGuests('zoo')[0];
     let zooAge = keeper && (clock + keeper.seed % 9) % visitLength('zoo');
@@ -2264,7 +2277,7 @@ export function cityMap(
         });
         c.save();
         c.translate(px, py);
-        c.scale(1, 1 / pitch);
+        c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
@@ -2342,7 +2355,7 @@ export function cityMap(
         });
         c.save();
         c.translate(x, y);
-        c.scale(1, 1 / pitch);
+        c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
