@@ -8,6 +8,7 @@ async function run() {
     stdin: {
       resolveDir: process.cwd() + '/client/src',
       contents: `
+        export { lotLighting, openPlots } from './ui/town/lotLighting';
         export { frontage } from './ui/town/frontage';
         export { eastArt, isEast } from './ui/town/eastArt';
         export { lots } from './ui/town/harbor';
@@ -23,7 +24,7 @@ async function run() {
     await page.addScriptTag({content:bundle.outputFiles[0].text});
     const result = await page.evaluate(()=>{
       const doors = Object.fromEntries(Object.entries(art.lots).map(([id,v])=>[id,v.map(n=>n/2)]));
-      const outdoor = new Set('forest garden park farm marina port zoo cemetery cave dungeon square court football pingpong pool beach'.split(' '));
+      const outdoor = new Set(art.openPlots);
       const canvas = document.createElement('canvas');
       canvas.width=400; canvas.height=320;
       const c=canvas.getContext('2d',{willReadFrequently:true});
@@ -72,9 +73,29 @@ async function run() {
         }
       }
       houses.forEach((layer,i)=>check('house-'+i,layer.x/2,layer.y/2,50,54,t=>layer.paint(c,t,new Map(),1)));
-      return { samples,image:gallery.toDataURL() };
+      const plots = {};
+      for (const id of outdoor) {
+        const [x,y,w,h] = art.lots[id];
+        const scale = Math.min(380/w,300/h);
+        const snapshot = (t,night) => {
+          c.resetTransform();
+          c.clearRect(0,0,400,320);
+          c.translate(200,160);
+          c.scale(scale,scale);
+          c.translate(-x,-y+h/2);
+          art.lotLighting(c,{[id]:art.lots[id]},t,night);
+          return read();
+        };
+        const day=snapshot(0,0), first=snapshot(0,1), next=snapshot(1.33,1), repeat=snapshot(0,1);
+        if (day.some(Boolean) || first.some((p,i)=>p!==repeat[i])) throw Error('Day light leak or drift at '+id);
+        plots[id]=first.filter((p,i)=>p!==next[i]).length;
+        if(!plots[id]) throw Error('No changing lights at '+id);
+      }
+      return { plots,samples,image:gallery.toDataURL() };
     });
     if(process.argv[2])await fs.writeFile(process.argv[2],Buffer.from(result.image.split(',')[1],'base64'));
+    console.log(Object.keys(result.plots).length,'animated open plots');
+    assert.equal(Object.keys(result.plots).length,16);
     const failures=Object.entries(result.samples).filter(([,v])=>!v.lit||!v.motion||v.drift);
     console.log(Object.keys(result.samples).length, 'elevations',failures);
     assert.deepEqual(failures,[]);

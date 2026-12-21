@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- À noite, os galpões do porto, o celeiro, os trapiches e as áreas de lazer recebem luzes nos pontos de uso.
 - Fachadas — Vidraças com cortinas, luzes embutidas nos beirais e reflexos noturnos usam as paletas dos ambientes internos. As luzes acompanham as janelas acesas.
 - Cidade — A iluminação das ruas e dos telhados fica atrás dos aviões e helicópteros.
 - Jardins — As três carpas agora têm padrões de escamas próprios e nadadeiras que acompanham o movimento da cauda.

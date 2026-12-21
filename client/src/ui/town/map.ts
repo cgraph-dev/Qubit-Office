@@ -1,3 +1,4 @@
+import { lotLighting } from './lotLighting';
 import { prepareLights, illuminate } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
@@ -2931,6 +2932,7 @@ export function cityMap(
     cityLight(c, ctx.prefs.daylight, lots, ambient);
     if (!classic) {
       illuminate(c, clock, ambient.night);
+      lotLighting(c, lots, clock, ambient.night);
       lightStreets(c, ambient.night, 'glow');
       fairNeon(c, clock, ambient.night);
     }
