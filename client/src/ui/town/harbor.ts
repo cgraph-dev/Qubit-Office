@@ -274,7 +274,7 @@ street(
   608,
 );
 street(1444, 608, 1444, 640);
-street(1224, 128, 1224, 224, 1256, 224, 1256, 316, 1228, 344, 1216, 344, 1216, 416);
+street(1224, 128, 1224, 240, 1216, 240, 1216, 416);
 street(1164, 356, 1216, 356);
 street(1216, 416, 1216, 528, 1184, 560, 1184, 624, 1212, 624);
 street(1164, 516, 1216, 516);
@@ -384,7 +384,9 @@ for (const [id, [x, y, w]] of Object.entries(mainland)) {
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
-  for (const [x, y, w, h] of Object.values(mainland)) {
+  for (const [id, [x, y, w, h]] of Object.entries(mainland)) {
+    // These old destinations now hold the two residential lanes.
+    if (id === 'castle' || id === 'dungeon') continue;
     const l = Math.ceil((x - w / 2) / 4),
       top = Math.ceil((y - h) / 4);
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);

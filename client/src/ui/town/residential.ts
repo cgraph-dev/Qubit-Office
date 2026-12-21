@@ -7,7 +7,7 @@ import type { StreetLayer } from './frontage';
 import { groundPitch } from '../../art/town/projection';
 
 // Thresholds live on the same four-unit grid as the two district entrances.
-// A broader cottage lane follows the ridge. Smaller terraces wrap the spring.
+// Both districts use the same one-storey plus attic module.
 const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
   x,
   y: i % 3 === 2 ? -28 : -24,
@@ -16,34 +16,36 @@ const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
   district: 'suburb' as const,
 }));
 const terraces = [
-  // Stagger the roofs and reserve a full path width beside the spring.
-  [1240, 220, 224],
-  [1272, 220, 224],
-  [1304, 220, 224],
-  [1236, 264, 268],
-  [1236, 308, 316],
-  [1268, 312, 316],
-  [1296, 308, 316],
+  // The spring stays open on the east. Two short shared lanes on the
+  // west take four houses out of the cramped three-across block.
+  [1248, 232, 240],
+  [1292, 232, 240],
+  [1244, 296, 304],
+  [1144, 320, 328],
+  [1188, 320, 328],
+  [1144, 420, 428],
+  [1188, 420, 428],
 ].map(([x, y, lane]) => ({ x, y, lane, width: cityScale.terrace, district: 'homes' as const }));
 // Vertical extent is shared by the roof, pointer target and walk checks.
 export const residences = [...cottages, ...terraces].map((house) => ({
   ...house,
-  height: house.district === 'suburb' ? 44 : 32,
+  height: cityScale.ridge,
 }));
 type House = (typeof residences)[number];
 
 const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane];
 export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
 export const terracePaths = [
-  [1256, 224, 1304, 224],
-  [1216, 268, 1256, 268],
-  [1216, 316, 1296, 316],
+  [1216, 240, 1292, 240],
+  [1216, 304, 1244, 304],
+  [1120, 328, 1216, 328],
+  [1120, 428, 1216, 428],
   ...terraces.map(spur),
 ];
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
-  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : x >= 1208 && x <= 1316 && y >= 176 && y <= 342;
+  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-h.height/groundPitch-6 && y <= h.y+12);
 }
 
 const schemes = [
