@@ -9,6 +9,19 @@ const key = 'qubit-city.visitor.v1';
 
 // The mouse-controlled visitor is local to this browser. Never send its edits to
 // the project character endpoint, even if a real session has the same name.
+// Keep the editor near the player while leaving a tap through to each
+// destination centre. Test both sides before moving the chevron sideways.
+export function visitorOffset(width: number, height: number, foot: number,
+  clear: (dx: number, top: number, width: number, height: number) => boolean) {
+  for (const dx of [0, -5, 5, -10, 10, -15, 15, -20, 20]) {
+    for (const below of [true, false]) {
+      const top = below ? -foot : -height;
+      if (clear(dx, top, width, height)) return { dx, below };
+    }
+  }
+  return { dx: 0, below: true };
+}
+
 export function visitorEditor(map: HTMLElement, seed: number) {
   const base = appearanceFromSeed(seed);
   let look = base;
@@ -110,13 +123,16 @@ export function visitorEditor(map: HTMLElement, seed: number) {
     get look() {
       return look;
     },
-    place(x: number, y: number, scale: number, quiet: boolean) {
+    place(x: number, y: number, scale: number, quiet: boolean,
+      clear: Parameters<typeof visitorOffset>[3]) {
       const width = Math.max(19, Math.round(19 * scale));
       const height = Math.round(31 * scale) + 22;
       // At overview scale a full chevron above the visitor covers HQ's click target.
-      const below = scale < 0.32;
+      const { dx, below } = scale < 0.32
+        ? visitorOffset(width, height, height - 22, clear)
+        : { dx: 0, below: false };
       pin.classList.toggle('below', below);
-      const transform = 'translate(' + Math.round(x - width / 2) + 'px,' + Math.round(y - height + (below ? 22 : 0)) + 'px)';
+      const transform = 'translate(' + Math.round(x + dx - width / 2) + 'px,' + Math.round(y - height + (below ? 22 : 0)) + 'px)';
       if (pin.style.transform !== transform) pin.style.transform = transform;
       if (pin.style.height !== height + 'px') pin.style.height = height + 'px';
       if (pin.style.width !== width + 'px') pin.style.width = width + 'px';

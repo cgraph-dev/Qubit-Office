@@ -2849,7 +2849,10 @@ export function cityMap(
       if (a && (phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
       if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
-      if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked);
+      if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,
+        (dx, top, w, h) => !entranceCenters.some(([a, b]) =>
+          Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
+          Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2));
       c.restore();
     }
     publishVisitors(idle);
