@@ -1,3 +1,4 @@
+import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
 import {activityScale,cityScale} from '../../art/town/cityScale';
 import {openAt} from './automaticDoor';
@@ -291,6 +292,10 @@ export function cityMap(
   // The door is inset from the front edge, well below the lot centre.
   const doors = sites.map(([id]) => {
     const [x, y] = lots[id];
+    if (!classic && Object.hasOwn(eastLots, id)) {
+      const [dx, dy] = eastThreshold(id);
+      return [x + dx, y + dy - 5] as const;
+    }
     return [x, y - 2 * (setback(id) + 5)] as const;
   });
   const protectedPoints = doors.concat(entranceCenters);
@@ -1749,7 +1754,8 @@ export function cityMap(
     }
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
-    const moving = previewUntil > now && !map.hidden;
+    if (map.hidden) previewUntil = 0;
+    const moving = previewUntil > now;
     const draw = !map.hidden && !moving;
     if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : moving ? 12 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
     const ambient = cityAmbient(ctx.prefs.daylight);
