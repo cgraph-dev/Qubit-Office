@@ -12,7 +12,7 @@ const { chromium } = require('playwright-core');
       await p.goto('http://127.0.0.1:4747/?mock=1&city=demo&sessions=24&speed=0.001&lang=en&seed=2');
       const map = p.locator('.town-map');
       const tools = map.locator('.town-tools');
-      const input = tools.getByRole('searchbox');
+      const input = tools.locator('.town-finder').getByRole('searchbox');
       const follow = tools.locator('.town-follow');
       const cards = tools.locator('.town-portraits button:visible');
       const garden = map.locator('[data-place=garden]');
