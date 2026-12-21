@@ -1,3 +1,4 @@
+import { silhouette } from '../../art/town/silhouette';
 import { gable, ledge } from '../../art/town/roofForms';
 import { tools } from '../../art/town/horticulture';
 import type { Dir, Pose } from '../../art';
@@ -69,6 +70,33 @@ export function harvestAt(t: number) {
   };
 }
 
+const orchardCrowns = new Map<number, HTMLCanvasElement>();
+function branchCrown(seed:number){
+  const cached=orchardCrowns.get(seed);
+  if(cached) return cached;
+  const tile=document.createElement('canvas');
+  tile.width=84;
+  tile.height=96;
+  const c=tile.getContext('2d')!;
+  c.scale(3,3);
+  c.translate(14,15);
+  silhouette(c,'M-2 15L-3 10L-9 4L-6 4L-1 8L1 4L7 1L4 7L2 10L2 15Z','#ae6642',ink,1);
+  silhouette(c,'M-12 5L-10 -4L-6 -6L-7 -9L-1 -12L5 -10L6 -7L11 -5L12 3L9 8L3 7L1 10L-6 9Z','#225749','#213844',1.2);
+  for(let i=0;i<60;i++){
+    const a=2.4*i+seed, radius=Math.sqrt(i/60);
+    const x=Math.cos(a)*radius*9,y=Math.sin(a)*radius*8-2;
+    c.save();
+    c.translate(x,y);
+    c.rotate(a*.8);
+    const green=y+x*.4;
+    silhouette(c,'M-3 0Q-1 -4 3 -.8Q2 2 -3 0',green>2?'#367443':green>-5?'#619d40':'#a6c94b','#285835',.42);
+    silhouette(c,'M-3 0L1 -1L0 0Z',green>0?'#84b642':'#d6ec74');
+    c.restore();
+  }
+  orchardCrowns.set(seed,tile);
+  return tile;
+}
+
 export function farmMarket(c: C, t: number, actor: (x: number, y: number, pose: Pose, dir: Dir, seed: number) => void) {
   const { box, oval } = tools(c);
   const fruit = fruitColor(new Date().getMonth());
@@ -83,11 +111,10 @@ export function farmMarket(c: C, t: number, actor: (x: number, y: number, pose: 
     oval(x, 189, 10, 3, '#24463166');
     box(x - 2, 175, 5, 14, ink);
     box(x - 1, 175, 2, 14, '#ba7340');
-    oval(x, 170, 12, 12, '#244b43');
-    oval(x, 166, 11, 11, '#478638');
-    oval(x - 3, 162, 7, 6, '#82b743');
-    produce(x + 4, 164);
-    produce(x - 4, 173);
+    const sway=.75*Math.sin(t*1.6+x);
+    c.drawImage(branchCrown(x),x-14+sway,153,28,32);
+    produce(x + 4+sway, 164);
+    produce(x - 4+sway, 173);
   }
   actor(h.x, h.y, h.pose, h.dir, 731);
   const x = h.x + 7, y = h.y - 7;

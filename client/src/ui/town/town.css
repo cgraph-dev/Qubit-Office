@@ -1221,6 +1221,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 .town.native-view .venue-floor .town-play{display:none}
 
 .town-terrain button[data-place] .town-place-caption {
+  color: #fff4d8;
   background: linear-gradient(#343450,#1d203b);
   border: 1px solid #ffdc99;
   border-left: 3px solid #79e0ce;

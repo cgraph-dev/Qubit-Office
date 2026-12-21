@@ -31,6 +31,17 @@ export function commons(c: C, x: number, y: number, w: number, h: number, kind: 
     box(x, b - d, w, 2 * d, color);
     box(a - d, y, 2 * d, h, color);
   }
+  // Inlaid cross walks share the same room tile scale as the adjoining courts.
+  c.fillStyle=groundFinish(c,kind===0?'grove':kind===1?'hearth':'crystal');
+  c.fillRect(x,b-4,w,8);
+  c.fillRect(a-4,y,8,h);
+  for(const d of [-1,1]){
+    for(let i=5;i<w-5;i+=8){
+      if(Math.abs(x+i-a)<8) continue;
+      box(x+i,b+d*4.5,2,.8,'#946345');
+      box(x+i,b+d*4.5,1,.6,'#ffe68f');
+    }
+  }
   for (const u of [x + 6, a + 10]) {
     for (const v of [y + 8, y + h - 5]) bed(c, u, v, Math.floor(w / 2 - 16), kind);
   }
@@ -217,7 +228,12 @@ export function districtGround(layers: StreetLayer[]) {
         box(x, 1084, 4, 2, '#fce8b9');
       }
     }
+    // Connect each shelter to the concourse without extending the vehicle loop.
     for (const x of [3460, 3760, 4000]) {
+      c.fillStyle=groundFinish(c,'transit');
+      c.fillRect(x-16,348,32,18);
+      c.fillRect(x-5,366,10,16);
+      for(const d of [-1,1])box(x+d*5,366,.65,16,'#ba8144');
       for (const u of [x - 36, x + 16]) bed(c, u, 364, 20, 1);
       box(x - 12, 350, 24, 12, '#548591');
       seat(c, x, 362);

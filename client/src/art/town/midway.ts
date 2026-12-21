@@ -11,6 +11,30 @@ export const attractions = [
   [247,-114,68,81], [355,-82,32,45], [178,-117,60,57], [398,-104,40,52],
 ] as const;
 
+let stall: HTMLCanvasElement|undefined;
+function tossStall(){
+  if(stall) return stall;
+  stall=document.createElement('canvas');
+  stall.width=176;
+  stall.height=152;
+  const c=stall.getContext('2d')!;
+  c.scale(4,4);
+  c.translate(22,28);
+  const {box,oval}=tools(c);
+  box(-18,-18,36,26,navy);
+  box(-16,-17,32,23,'#623858');
+  for(let i=-1;i<=1;i++){
+    const x=10*i;
+    oval(x,-11,4,4,navy);oval(x,-11,3,3,[gilt,teal,red][i+1]);
+    box(x-1,-13,1,1,pearl);
+    box(x-1,-8,2,6,gilt);
+  }
+  ledge(c,-19,0,38,3,'#9b5062',pearl);
+  ledge(c,-20,-18,40,8,teal,gilt);
+  for(let x=-18;x<19;x+=6)box(x,-18,3,4,pearl);
+  return stall;
+}
+
 export function midway(c:C,t:number,visitor:Rider) {
   const {box,oval,stroke}=tools(c);
   c.save();
@@ -58,17 +82,7 @@ export function midway(c:C,t:number,visitor:Rider) {
 
   c.save();
   c.translate(418,-73);
-  box(-18,-18,36,26,navy);
-  box(-16,-17,32,23,'#623858');
-  for(let i=-1;i<=1;i++){
-    const x=10*i;
-    oval(x,-11,4,4,navy);oval(x,-11,3,3,[gilt,teal,red][i+1]);
-    box(x-1,-13,1,1,pearl);
-    box(x-1,-8,2,6,gilt);
-  }
-  ledge(c,-19,0,38,3,'#9b5062',pearl);
-  ledge(c,-20,-18,40,8,teal,gilt);
-  for(let x=-18;x<19;x+=6)box(x,-18,3,4,pearl);
+  c.drawImage(tossStall(),-22,-28,44,38);
   const shot=tossAt(t);
   for(let j=0;j<2;j++)visitor(2981+j,j?10:-10,18,'up',shot.player===j&&!shot.hit?'raise_hand':'stand');
   c.strokeStyle=shot.hit?'#ffffa4':'#ffb434';
