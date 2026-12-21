@@ -456,13 +456,16 @@ export function cityMap(
     dirty = true;
   // Only cull captions. Every lot stays clickable and keyboard accessible.
   let captionFrame = 0;
+  let plates: DOMRect[] = [];
   function arrangeCaptions() {
     captionFrame = 0;
-    if (!world.classList.contains('labels')) return;
+    const all=world.classList.contains('labels');
     const bounds = map.getBoundingClientRect();
     const bottom = bounds.bottom;
     const accepted: DOMRect[] = [];
-    const captions = captionTargets.map((b) => ({
+    const candidates=all ? captionTargets : captionTargets.filter(b =>
+      b.matches(':hover,:focus-visible') || (b.dataset.place==='tower' && !world.classList.contains('close-up')));
+    const captions = candidates.map((b) => ({
       b,
       rect: b.firstElementChild!.getBoundingClientRect(),
       priority: b.matches(':hover,:focus-visible') ? 2 : b.dataset.place === 'tower' ? 1 : 0,
@@ -482,9 +485,10 @@ export function cityMap(
       b.classList.toggle('caption-hidden', hide);
       if (!hide) accepted.push(rect);
     }
+    plates=classic ? [] : accepted.map(r=>new DOMRect(r.left-bounds.left,r.top-bounds.top-4,r.width,r.height+8));
   }
   function queueCaptions() {
-    if (!captionFrame && world.classList.contains('labels')) {
+    if (!captionFrame) {
       captionFrame = requestAnimationFrame(arrangeCaptions);
     }
   }
@@ -2208,6 +2212,9 @@ export function cityMap(
       const labelX = x / labelScale + side * Math.max(0, width / 2 - 7);
       const anchor = (y * pitch - 27) / labelScale - 12;
       for (let labelY = anchor; labelY > anchor - 64; labelY -= 16) {
+        const unit=scale*labelScale;
+        if(plates.some(r=>ox+(labelX+width/2)*unit>r.left && ox+(labelX-width/2)*unit<r.right &&
+          oy+(labelY+16)*unit>r.top && oy+labelY*unit<r.bottom)) continue;
         if (captions.some(
           (box) => Math.abs(box.x - labelX) < (box.width + width) / 2 + 2 && Math.abs(box.y - labelY) < 15,
         )) continue;
@@ -2922,7 +2929,7 @@ export function cityMap(
       c.fillText(box.text,box.x+3,box.y+11,box.width-14);
     }
     c.restore();
-    dialogue.paint(captions, scale * labelScale);
+    dialogue.paint(captions, scale * labelScale, plates);
     c.restore();
     if (rosterChanged) camera();
     if (finder && tools.matches(':popover-open')) finder.update(

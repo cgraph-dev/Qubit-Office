@@ -102,7 +102,7 @@ export function conversations(
     const lines = chats[alternate ?? site]();
     add(lines[side < 0 ? 0 : 1] ?? lines[0], x, y, true, focused);
   }
-  function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1) {
+  function paint(labels: { x: number; y: number; width: number }[] = [], unit = 1, plates:DOMRect[] = []) {
     if (!bubbles.length) return;
     const scene=stageSpeech.get(c.canvas);
     if(scene){scene.push(...bubbles);return;}
@@ -146,6 +146,7 @@ export function conversations(
         )
       )
         continue;
+      if (plates.some(r=>left+ox+w>r.left && left+ox<r.right && top+oy+h+5>r.top && top+oy<r.bottom)) continue;
       if (used.some((r) => Math.abs(top - r.top) < 34 && left < r.right + 4 && left + w + 4 > r.left))
         continue;
       used.push({ left, top, right: left + w });

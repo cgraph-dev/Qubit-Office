@@ -14,8 +14,14 @@ it('keeps the light at each eastern entrance, even on a deep or off-centre lot',
   }
 });
 
-it('does not light the trailer park from the runway across the street', () => {
-  const { y, radius } = entryLight('airport', lots.airport);
-  const [, gate, , height] = lots.trailers;
-  expect(y + radius).toBeLessThan(gate - height);
+it('keeps the airport glow off the shuttle lane and adjacent properties', () => {
+  const { x,y,radius } = entryLight('airport', lots.airport);
+  // The terminal moved east. The trailers are no longer directly south.
+  expect(y+radius).toBeLessThan(2*(358-10));
+  for (const id of ['trailers','zoo','school','football']) {
+    const [cx,gate,w,h]=lots[id];
+    const dx=Math.max(0,Math.abs(cx-x)-w/2);
+    const dy=Math.max(0,gate-h-y,y-gate);
+    expect(Math.hypot(dx,dy),id).toBeGreaterThan(radius);
+  }
 });
