@@ -1,3 +1,4 @@
+import {fountain} from './fountain';
 import { regionalTree } from './biomes';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
@@ -843,13 +844,11 @@ export function outdoorsScene(
         const a = t * 1.6 + j * 2.4;
         r(287 + Math.cos(a) * 20, 80 + Math.sin(j * 8) * 14, 4, 1, '#b4ffff');
       }
-      r(285, 74, 9, 8, '#446a75');
-      r(286, 73, 6, 7, '#e1cea8');
-      r(282, 71, 14, 3, cream);
-      for (let i = 0; i < 10; i++) {
-        const f = (t * 1.3 + i / 10) % 1;
-        r(288 + (i % 2 ? 1 : -1) * 15 * f, 70 + 12 * f - 16 * Math.sin(f * Math.PI), 2, 3, '#daffff');
-      }
+      c.save();
+      c.translate(288,80);
+      c.scale(1.35,1.35);
+      fountain(c,t,0);
+      c.restore();
       for (let i = 0; i < 5; i++) {
         const a = 40 + i * 19 + Math.sin(t + i) * 11,
           b = 54 + i * 13 + Math.cos(t * 2 + i) * 6;

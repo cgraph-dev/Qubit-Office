@@ -1,3 +1,4 @@
+import {fountainLayer} from './fountain';
 import { groundFinish } from '../../art/town/surfaces';
 import { commons, lake } from './districtGround';
 import { lotCourts } from '../../art/town/lotCourts';
@@ -745,7 +746,10 @@ export function* coast(
     [1306,426,124,150,0],[1456,426,124,150,1],
     [1038,350,72,68,2],[1130,270,66,74,1],[1130,382,66,110,2],
     [750,650,244,96,0],
-  ]) commons(c,x,y,w,h,kind);
+  ]){
+    commons(c,x,y,w,h,kind);
+    if(h>=66) layers.push(fountainLayer(x+w/2,y+h/2));
+  }
   lake(c);
   for(let j=0;j<29;j++){
     const x=1392+j*24;

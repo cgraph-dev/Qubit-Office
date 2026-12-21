@@ -1,3 +1,4 @@
+import {basin,fountainLayer} from './fountain';
 import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
@@ -11,7 +12,7 @@ type C = CanvasRenderingContext2D;
 
 // Public gardens take over the old sites without moving their street crossings.
 export function commons(c: C, x: number, y: number, w: number, h: number, kind: number) {
-  const { box, oval } = tools(c);
+  const { box } = tools(c);
   box(x, y, w, h, '#58764c');
   box(x + 1, y + 1, w - 2, h - 2, kind === 2 ? '#638975' : '#92b964');
   c.save();
@@ -35,24 +36,12 @@ export function commons(c: C, x: number, y: number, w: number, h: number, kind: 
   }
   for (const u of [x + w * 0.25, x + w * 0.75]) seat(c, u, b - 6);
   if (h < 66) return;
-  for (const [r, color] of [
-    [21, '#856959'],
-    [20, '#ffdea6'],
-    [16, '#805e54'],
-    [14, '#39919e'],
-    [12, '#72d6cf'],
-  ] as const)
-    oval(a, b, r, r * 0.79, color);
-  for (let i = 0; i < 8; i++) {
-    const t = (i * Math.PI) / 4;
-    oval(a + Math.cos(t) * 10, b + Math.sin(t) * 8, 2, 1.3, '#50854a');
-  }
-  oval(a, b, 6, 4, '#fff2cd');
-  oval(a, b - 2, 4, 3, '#84aaa4');
-  oval(a, b - 6, 2, 6, '#f0ffff');
+  basin(c,a,b);
 }
 
+const easternCommons=[[2958,404,138,88,0],[3072,630,126,42,1],[3890,558,144,106,0]] as const;
 export function districtGround(layers: StreetLayer[]) {
+  for(const [x,y,w,h] of easternCommons)if(h>=66)layers.push(fountainLayer(x+w/2,y+h/2));
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -138,9 +127,7 @@ export function districtGround(layers: StreetLayer[]) {
     // Ground under the zoo annex and the school's entrance square.
 
     turf(c, 2952, 420, 148, 300);
-    commons(c, 2958, 404, 138, 88, 0);
-    commons(c, 3072, 630, 126, 42, 1);
-    commons(c, 3890, 558, 144, 106, 0);
+    for(const [x,y,w,h,k] of easternCommons)commons(c,x,y,w,h,k);
     c.fillStyle=groundFinish(c,'civic');
     c.fillRect(3368,398,96,130);
     for (let j = 0; j < 6; j++) box(3369, 393 + j * 22, 94, 1, '#b99c82');

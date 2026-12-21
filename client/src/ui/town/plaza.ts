@@ -1,3 +1,4 @@
+import {fountain} from './fountain';
 import { holiday } from './holiday';
 import type { StreetLayer } from './frontage';
 
@@ -78,23 +79,10 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
     paint(ctx, t, _open, _night, _drill, _visitors, _age, theme = 'none') {
       ctx.save();
       ctx.translate(x * 2, cy * 2);
-      for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI) / 5;
-        for (let j = 0; j < 12; j++) {
-          const f = (t * 0.86 + j / 12 + i * 0.137) % 1;
-          const u = Math.cos(a) * f * 36,
-            v = Math.sin(a) * f * 36 - 16 * (1 - f) - 18 * Math.sin(f * Math.PI);
-          ctx.fillStyle = j % 3 ? '#e1ffff' : '#9ae8ff';
-          ctx.fillRect(u, v, 2, 2);
-        }
-      }
-      ctx.fillStyle = '#a57d55';
-      ctx.fillRect(-5, -19, 10, 21);
-      ctx.fillStyle = '#ffeab0';
-      ctx.fillRect(-4, -19, 6, 20);
-      ctx.fillRect(-11, -20, 22, 4);
-      ctx.fillStyle = '#bffaff';
-      for (let i = 0; i < 6; i++) ctx.fillRect(-5 + 2 * i, -25 - 5 * Math.sin(t * 5 + i), 2, 7);
+      ctx.save();
+      ctx.scale(2.7,3.7);
+      fountain(ctx,t,_night??0);
+      ctx.restore();
       holiday(ctx, 'square', theme, t, w, h);
       ctx.restore();
     },
