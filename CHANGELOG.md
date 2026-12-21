@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Trânsito — Vias e faixas de pedestres mais largas, curvas revistas perto da delegacia e da orla e pista própria para o ônibus do aeroporto. Os veículos usam as dimensões de cada modelo.
+- Mapa — A busca mostra o clima atual mesmo com as configurações fechadas. A visão geral usa uma textura menor e preserva os detalhes ao aproximar.
+- Cidade — Novas silhuetas no zoológico e folhagens diferentes para flores e frutas. O painel da equipe interrompe consultas em abas ocultas e evita repetir uma leitura recusada ao trocar de modo.
+
 - Cidade — Iluminação noturna nas vias, passarelas e fachadas. Os faróis acompanham as curvas, as lanternas respondem à frenagem e o avião ganhou luzes de navegação.
 - Escala — As casas da serra e do bairro residencial agora têm as mesmas dimensões. Duas passagens ligam as novas quadras. Ajustamos a altura das fachadas e portas, os animais e a circulação na curva do cemitério.
 

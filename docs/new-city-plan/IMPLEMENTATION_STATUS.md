@@ -264,3 +264,49 @@ braking, then the same aircraft by day and at two beacon phases.
   of 134/298 ms on a heavily loaded host. A browser-only trial replacing
   screen blending with additive blending gave 254/360 and 144/296 ms.
   This mixed result does not justify switching blend modes.
+
+## 21 December 2026 · Road clearances and renderer audit
+
+Supersedes the vehicle cap in the earlier entry. The 11 models now use
+their dimensions in client/src/art/town/cityScale.ts without a fitting
+factor. The largest is a short 4.5 by 1.8 m shuttle. The change does
+not simulate a full-length transit coach. Mainland asphalt spans 32
+plan units, formerly 23. The pedestrian exclusion core stays at radius
+12 to retain access to kerbside stops. Check the outer shoulders when
+moving stops. The civic loop runs seven vehicles instead of eleven to
+separate the two passes through its junction. The airport already has
+separate directions and no longer applies a second lane offset.
+
+The browser traffic check now tests the 37.5 by 15 plan-unit body
+against lots on both scheduled and ambient paths. The endpoint and
+lane checks do not prove every corner stays on asphalt or every
+possible mixed traffic phase is safe. The northern approach, precinct,
+civic and coastal turns changed. Network-wide replanning is still open.
+
+Local evidence is in ~/Projects/Qubit-City-Review/clearances/index.html.
+The gallery combines captures from this pass, with mock sessions and
+fixed clocks. It is not owner approval.
+
+- The client suite passed 1,817 tests in 175 files before the final
+  polling adjustment. Unused-symbol checks found five unused declarations.
+  The visit isolation test caught UI imports from shared art and catalog
+  code. The city audit and the revised isolation test passed.
+- Chrome opened 49 destinations and exercised 48 workspaces. The
+  clearance sweep covered 738 rooms and 17,121 checks with zero conflicts.
+  Eight room audio cues passed. The full review of individual color
+  combinations and every possible overlay remains open.
+- The browser ran 224 tile seam frames, 24 rainy junctions, 11,520
+  fleet frames, 13,580 frames for 26 exchanges and 14 isolated animation
+  comparisons. It sampled 1,000 poses and 310 effects. One street run
+  missed the market door. The instrumented rerun hit all nine landmarks.
+  This intermittent miss remains under observation.
+- The 50.5 ms p95 pan and zoom limit failed. Before and after adding
+  overview tiles, headless Chrome measured 199.9 and 183.3 ms respectively.
+  The runner exited before the hidden-stage and heap checks. Results
+  on this loaded host do not demonstrate sustained performance.
+- Individual animal and vegetation artwork and animation checks cover
+  selected assets. A complete replacement inventory remains open.
+- After the final polling change, the build and strict unused-symbol
+  type check passed. A fixed-clock demo browser connected to a live
+  server recorded one mode rejection instead of four during startup.
+  The server mode guard remains in effect.
