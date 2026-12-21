@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Serviços — O caminhão dos bombeiros atende a entrada lateral da prisão. As cancelas da prisão e do cais acompanham a passagem dos veículos autorizados.
 - Trânsito — Durante chamados dos bombeiros, os carros desviam pela diagonal antes da avenida da prisão. Quem já entrou termina a curva e dá preferência na junção.
 - Aeroporto — As duas saídas do estacionamento dão acesso ao viaduto. As faixas de pedestres ficam livres e a passarela termina na calçada.
 - À noite, os galpões do porto, o celeiro, os trapiches e as áreas de lazer recebem luzes nos pontos de uso.

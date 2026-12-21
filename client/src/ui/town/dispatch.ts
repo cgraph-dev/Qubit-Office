@@ -42,7 +42,10 @@ const link: Point[] = [
   [275, 510],
 ];
 
-const roadLines = [...Object.values(drives), link];
+// Restricted spur off the waterfront collector. The public forecourt
+// stays on the far side of the fence, with no through traffic.
+const secureDrive: Point[] = [[1016,605],[1004,606],[996,611],[992,620],[992,686]];
+const roadLines = [...Object.values(drives), link, secureDrive.slice(3)];
 export function accessLanes() {
   const path = new Path2D();
   for (const [first, ...rest] of roadLines) {
@@ -67,6 +70,30 @@ export function serviceRoads(c: C, path: Path2D) {
     c.stroke(path);
   }
   c.fillStyle = '#484757';
+  c.fillRect(984, 610, 16, 14);
+  c.fillRect(982, 667, 20, 34);
+  c.fillStyle='#ffda89';
+  for(const x of [985,998]) c.fillRect(x,670,1,29);
+  c.fillRect(985,698,14,1);
+  c.fillStyle='#b9ac9c';
+  c.fillRect(982,701,22,4);
+  for(let i=0;i<5;i++){
+    c.fillStyle='#25243d';
+    c.fillRect(983+i*4,701,4,2);
+    c.fillStyle='#ffc24e';
+    c.fillRect(983+i*4,701,2,2);
+  }
+  for (const x of [981,1002]) {
+    c.fillStyle='#25243d';
+    c.fillRect(x,642,2,61);
+    for(let y=642;y<704;y+=10) {
+      c.fillRect(x-1,y-2,4,4);
+      c.fillStyle='#cca366';
+      c.fillRect(x-1,y-2,4,1);
+      c.fillStyle='#25243d';
+    }
+  }
+  c.fillStyle='#484757';
   c.fillRect(268, 509, 14, 10);
   c.fillRect(1219, 598, 20, 14);
   c.fillStyle = '#fff0d4';
@@ -113,7 +140,7 @@ export function serviceTraffic(t: number, incident: Incident | null = inspection
 }
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const dwell = 6;
-function trip(path: Point[], run: number, call: 'motor' | 'hydrant' | 'cargo') {
+function trip(path: Point[], run: number, call: Call | 'cargo') {
   const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]));
   const end = 2 + 2 * run + dwell;
   return { path, lengths, run, end, cycle: end + 4, call, length: lengths.reduce((a, b) => a + b, 0) };
@@ -124,6 +151,7 @@ function trip(path: Point[], run: number, call: 'motor' | 'hydrant' | 'cargo') {
 export const motorShoulder = { x: 1168, y: 574 };
 const motor = trip([...drives.fire, [1165, 605]], 10, 'motor');
 const hydrant = trip([...drives.fire, [1078, 605]], 14, 'hydrant');
+const prison = trip([...drives.fire, ...secureDrive], 23, 'prison');
 const cargo = trip(drives.depot, 5, 'cargo');
 export const servicePeriod = { fire: motor.cycle + hydrant.cycle, depot: cargo.cycle };
 function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
@@ -134,10 +162,10 @@ function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
     f = clamp(distance / lengths[i]);
   return [x + f * (path[i + 1][0] - x), y + f * (path[i + 1][1] - y)];
 }
-type Call = 'motor' | 'hydrant';
+type Call = 'motor' | 'hydrant' | 'prison';
 type Incident = { call: Call; start: number };
 type Position = { x: number; y: number };
-const runs = { motor, hydrant };
+const runs = { motor, hydrant, prison };
 
 // The geometry sampler needs a reproducible sweep of both driveways.
 // The live map always passes its own active incident, or null while idle.
@@ -179,7 +207,7 @@ export function fireControl(random = Math.random) {
       const near = (x: number) => (p: Position) =>
         Math.abs(p.x / 2 - x) < 55 && Math.abs(p.y / 2 - 605) < 35;
       if (random() < (vehicles.some(near(motorShoulder.x)) ? 0.06 : 0.012)) report('motor');
-      if (random() < (walkers.some(near(1052)) ? 0.06 : 0.012)) report('hydrant');
+      if (random() < (walkers.some(near(1052)) ? 0.06 : 0.012)) report(sampled % 3 === 0 ? 'prison' : 'hydrant');
     }
     if (!active && pending.size) {
       const call = pending.values().next().value!;
@@ -278,12 +306,44 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   }
   c.restore();
 }
+export function serviceGate(id: Site, t: number, incident: Incident | null) {
+  const x = id === 'fire' ? 992 : 275;
+  const y = id === 'fire' ? 648 : 643;
+  const unit = dispatchAt(id, t, incident);
+  const distance = Math.hypot(unit.x-x,unit.y-y);
+  const authorized = unit.call === 'prison' || unit.call === 'cargo';
+  return {x,y,open: authorized ? clamp((36-distance)/16) : 0};
+}
+
 export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null) {
   c.save();
   c.scale(2, 2);
   for (const id of ['fire', 'depot'] as const) {
     const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t, incident);
-    if (id === 'fire' && !foreground) response(c, t, stop, call === 'hydrant');
+    if (id === 'fire' && !foreground && call !== 'prison') response(c, t, stop, call === 'hydrant');
+    if (!foreground) {
+      const gate = serviceGate(id, t, incident);
+      c.save();
+      c.translate(gate.x, gate.y);
+      for (const d of [-1,1]) {
+        c.fillStyle = '#242339';
+        c.fillRect(d*10-1.6,-7,3.2,9);
+        c.fillStyle = gate.open === 1 ? '#60efc4' : '#ff8159';
+        c.fillRect(d*10-1,-6,2,2);
+        c.save();
+        c.translate(d*9,-3);
+        c.scale(-d,1);
+        c.rotate(-gate.open * Math.PI/2);
+        c.fillStyle='#302239';
+        c.fillRect(0,-1.5,9,3);
+        for(let i=0;i<4;i++){
+          c.fillStyle=i%2?'#fff1c4':id==='fire'?'#d34639':'#eaa63c';
+          c.fillRect(i*2.15,-1,2.15,2);
+        }
+        c.restore();
+      }
+      c.restore();
+    }
     // Keep the avenue behind the firehouse roof. The driveway is open
     // beside the facade, so switch layers there before reaching the door.
     if ((id === 'depot' || y > 664) !== foreground) continue;

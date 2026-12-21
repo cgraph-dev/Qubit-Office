@@ -2,7 +2,7 @@ import { bays, parkedDepth, serviceLots } from './serviceDoors';
 import { groundPitch } from '../../art/town/projection';
 import { it, expect } from 'vitest';
 import { lines, timetable } from './journeys';
-import { motorShoulder, dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
+import { serviceGate, motorShoulder, dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
 
 it('opens each shutter, drives continuously, stays to work and returns before closing', () => {
   for (const site of ['fire', 'depot'] as const) {
@@ -120,5 +120,27 @@ it('keeps the stalled car out of scheduled bus turns for the entire call', () =>
     const gap = timetable(line).lane.reduce((min, p) =>
       Math.min(min, Math.hypot(p.x - motorShoulder.x, p.y - motorShoulder.y)), Infinity);
     expect(gap).toBeGreaterThan(20);
+  }
+});
+
+it('opens restricted gates only for the assigned truck and clears both axles on return', () => {
+  const fire = fireControl(() => 1);
+  fire.report('prison');
+  const incident = fire.advance(0, [], []);
+  expect(dispatchAt('fire',26,incident)).toMatchObject({x:992,y:686});
+  expect(fire.advance(58,[],[])).toBeNull();
+  for(const id of ['fire','depot'] as const) {
+    let count = 0;
+    for(let frame=0;frame<58*30;frame++) {
+      const t=frame/30;
+      const truck = dispatchAt(id,t,incident);
+      const gate = serviceGate(id,t,incident);
+      if(Math.hypot(truck.x-gate.x,truck.y-gate.y)<19) {
+        expect(gate.open).toBe(1);
+        count++;
+      }
+      expect(serviceGate('fire',t,null).open).toBe(0);
+    }
+    expect(count).toBeGreaterThan(60);
   }
 });
