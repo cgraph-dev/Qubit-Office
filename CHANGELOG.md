@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Arquipélago — Aeroporto deslocado para norte, com quatro bacias, acessos transversais, jardins e passarelas até o terminal.
+
 - Emergências — Quando o acesso à prisão está ocupado, o caminhão segue pela nova rua paralela até a cancela.
 - Arte urbana — Abrigos com emblemas dos destinos e coberturas por bairro, novos animais de fazenda e vegetação própria nas quadras, no zoológico e na orla.
 - Cidade — Novas ligações na estação, na bolsa e na orla. Ônibus, táxis e carros de aplicativo desviam de chamados dos bombeiros sem mudar os pontos de embarque.

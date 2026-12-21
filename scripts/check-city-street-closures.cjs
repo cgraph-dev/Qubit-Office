@@ -6,11 +6,11 @@ assert.deepEqual(Object.values(roadHierarchy).flat().sort(), [...roads].sort());
 
 // Flood fill actual centerlines, including separate M subpaths. Do not infer
 // connectivity from street names, shared SVG paths or pedestrian shortcuts.
-const { beachRescue, terminalAccess, shuttleRoad, terminalParking, footbridges } = load('expansion');
+const { beachRescue, terminalAccess, shuttleRoad, airportLink, terminalParking, footbridges } = load('expansion');
 const stride = 8192;
 const key = (x, y) => Math.round(y) * stride + Math.round(x);
 const network = new Set();
-for (const path of [...roads,...terminalAccess,shuttleRoad,terminalParking,beachRescue]) traceStreet(path, (x, y) => network.add(key(x, y)));
+for (const path of [...roads,...terminalAccess,shuttleRoad,airportLink, terminalParking,beachRescue]) traceStreet(path, (x, y) => network.add(key(x, y)));
 traceStreet(beachRescue,(x,y)=>{
   if (y>380) assert(x>=4116 && x<=4136 && y<674, 'rescue lane outside shore corridor');
 });
@@ -20,7 +20,7 @@ for (const path of terminalAccess) traceStreet(path,(x,y)=>{
     assert(Math.hypot(Math.max(0,left-x,x-right),Math.max(0,Math.abs(y-level)-9))>9);
   assert(x<=2324 && y>=0, 'mainland access outside land');
 });
-const scenarios = [null, [385,319], [798,366], [1192,535], [2158,123], [2219,123], [496, 80], [1064, 163], [962, 360], [1324, 216], [1136, 565], [534, 576]];
+const scenarios = [null, [2800,240], [3712,240], [3100,144], [385,319], [798,366], [1192,535], [2158,123], [2219,123], [496, 80], [1064, 163], [962, 360], [1324, 216], [1136, 565], [534, 576]];
 for (const closure of scenarios) {
   const remaining = new Set(network);
   if (closure) {

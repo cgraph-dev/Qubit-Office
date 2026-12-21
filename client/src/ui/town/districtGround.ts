@@ -1,10 +1,11 @@
+import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
-import { beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, terminalParking, shuttleRoad } from './expansion';
+import { beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -100,7 +101,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.fill(shore);
     c.save();
     c.clip(shore);
-    turf(c, 2456, 6, 1700, 1054);
+    turf(c, 2456, -278, 1700, 1338);
     c.restore();
     box(...estate, '#353047');
     c.fillStyle=groundFinish(c,'grass');
@@ -192,7 +193,7 @@ export function districtGround(layers: StreetLayer[]) {
     for(const [x,y,w,h,style] of [
       [2460,382,492,330,'crystal'],[2952,390,410,310,'grove'],
       [2450,720,560,334,'grove'],[3000,676,1160,420,'coast'],
-      [2460,80,1640,305,'transit'],
+      [2460,128,1640,305,'transit'],
     ] as const){
       c.save();
       c.beginPath();c.rect(x,y,w,h);c.clip();
@@ -244,6 +245,52 @@ export function districtGround(layers: StreetLayer[]) {
     box(2286,99,1,7,'#fff0c4');
     box(4028,346,16,12,'#475165');
     box(4037,345,7,1,'#fff0c4');
+    // Waterside airport approaches. Roads occupy the west side of each
+    // causeway, the east side carries the continuous public footpath.
+    for(const [w,color] of [[16,'#423447'],[14,'#ddbc91'],[12,'#475165']] as const)
+      stroke(airportLink,w,color);
+    c.setLineDash([6,5]);
+    stroke(airportLink,.8,'#fff0bb');
+    c.setLineDash([]);
+    for(const x of [2800,3712]){
+      for(const y of [164,328])for(let i=-3;i<=3;i++)
+        box(x-6,y+2*i,12,1,'#ffecbb');
+    }
+    for(const x of [3284,4012])for(let i=-3;i<=3;i++)box(x+i*2,138,1,12,'#fff2bf');
+    for(const [left,right] of [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]){
+      for(let x=left;x<right;x+=38){
+        const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
+        c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
+        bed(c,x,183,22,x%3);
+      }
+    }
+    // Finger piers with moored skiffs. Keep their hulls inside the basin.
+    for(const [x,count] of [[2620,3],[2912,7],[3800,4]]){
+      for(let j=0;j<count;j++){
+        const u=x+j*36;
+        box(u-5,173,10,75,'#533846');
+        for(let v=174;v<245;v+=4) box(u-4,v,8,3.5,'#c68652');
+        for(const y of [190,242])for(const dx of [-5,4])box(u+dx,y,2,3,'#ffda88');
+        if(j%3===2)continue;
+        oval(u+15,244,8,21,'#12385580');
+        oval(u+14,241,7,21,'#fff1c8');
+        oval(u+14,241,5,17,j%2?'#ce5047':'#235074');
+        box(u+9,238,10,5,'#edb265');
+      }
+    }
+    // A terraced island on the east approach, reached from the north walk.
+    oval(3500,250,104,40,'#34586a');
+    oval(3500,247,103,39,'#e6be83');
+    oval(3500,246,97,36,'#74a259');
+    for(const x of [3428,3456,3544,3572]){
+      const {canvas,width,height,ax,ay}=streetProp('tree',x,256);
+      c.drawImage(canvas,x-ax,256-ay,width,height);
+    }
+    box(3493,172,14,54,"#643d32"); for(let y=172;y<226;y+=3)box(3494,y,12,2.5,"#c07c46");
+    bed(c,3480,272,40,2);
+    ledge(c,3472,247,56,22,'#245d69','#fdce7a');
+    for(const x of [3478,3520])box(x,247,3,14,'#713944');
+    box(3474,261,52,3,'#fcd391');
     const [gate, apron, span]=expanded.airport;
     // The airport forecourt and crossing always follow the public entrance.
     c.fillStyle=groundFinish(c,'transit');

@@ -3,7 +3,7 @@ import type { Lot } from '../../world/town/catalog';
 
 // Base map units. Each anchor is the public entrance, at bottom centre.
 export const expanded: Record<string, Lot> = {
-  airport: [3284, 336, 1480, 328],
+  airport: [3284, 128, 1480, 328],
   castle: [2748, 512, 84, 98],
   cemetery: [2660, 580, 81, 80],
   dungeon: [2748, 672, 80, 148],
@@ -42,7 +42,12 @@ export const avenues = [
   [3228, 620, 3360, 620],
   [3228, 660, 3360, 660],
   [4100, 612, 4052, 612],
-  [3284, 336, 3284, 388],
+  [3284, 128, 3284, 388],
+  [2480, 164, 4012, 164, 4012, 388],
+  [2480, 328, 4012, 328],
+  [3500,164,3500,216],
+  [2816, 164, 2816, 328],
+  [3728, 164, 3728, 328],
   [2704, 704, 2704, 512, 2748, 512],
   [2660, 580, 2704, 580],
   [2704, 672, 2748, 672],
@@ -60,6 +65,7 @@ export const avenues = [
 ];
 
 export const publicSeats = [
+  [3500,216],
   [2544, 472],
   [2544, 612],
   [2868, 468],
@@ -92,7 +98,14 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2460 6 2544 6 H4024 Q4130 6 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z';
+  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4130 -292 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z ' +
+  // Negative winding cuts four tidal basins through the airport embankment.
+  'M2560 220 V266 Q2560 306 2630 306 H2752 Q2780 306 2780 260 V210 Q2780 186 2748 186 H2620 Q2560 186 2560 220 Z ' +
+  'M2824 224 Q2824 302 2920 302 H3208 Q3260 302 3260 246 Q3260 188 3192 188 H2860 Q2824 188 2824 224 Z ' +
+  'M3308 222 V260 Q3308 306 3360 306 H3640 Q3688 306 3688 228 Q3688 188 3640 188 H3350 Q3308 188 3308 222 Z ' +
+  'M3744 248 Q3744 306 3780 306 H3950 Q3990 306 3990 238 Q3990 184 3930 184 H3800 Q3736 184 3736 248 Z';
+
+export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358';
 
 // First plank, last plank and centre of each public footbridge.
 export const footbridges = [[2296,2466,132],[2302,2466,556]] as const;

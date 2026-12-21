@@ -140,6 +140,7 @@ for (let j = -northRows; j < network.h; j++)
         c.lineWidth = 24;
         const decks = [
           ...boardwalks,
+          [3500,172,3500,226],
           ...footbridges.map(([start,end,y])=>[start,y,end,y]),
           ...resortSides.map(([x,start])=>[x,start,x,1080]),
           [3008,1080,4144,1080],
