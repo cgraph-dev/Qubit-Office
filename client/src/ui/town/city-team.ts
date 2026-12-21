@@ -99,7 +99,9 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   let mode=ctx.store.snapshot?.meta.demo;
   let sharedKey=key+(mode?'.demo':'')+'.joined';
   let workspaceId=localStorage.getItem(sharedKey)??workspace();
+  let retryReadAt=0;
   function changeWorkspace(){
+    retryReadAt=0;
     version++;sharedKey=key+(mode?'.demo':'')+'.joined';
     workspaceId=localStorage.getItem(sharedKey)??workspace();
     team={jobs:[],members:[],version:-1,guest:!!localStorage.getItem(sharedKey)};
@@ -245,7 +247,7 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(focused){find.focus({preventScroll:true});find.setSelectionRange(focused.selectionStart,focused.selectionEnd);}
   }
   async function request(action?:TeamAction){
-    if(busy || (!action && loading))return;
+    if(mode===undefined || busy || (!action && (loading || Date.now()<retryReadAt)))return;
     const generation=version;
     const consoleRun=tab==='terminal';
     if(action)busy=true;
@@ -256,6 +258,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         body:action?JSON.stringify({version:team.version,action}):undefined});
       if(generation!==version)return;
       if(response.status===409){
+        // A demo client cannot read a live workspace. Only stale writes
+        // benefit from fetching the latest version immediately.
+        const conflict=await response.json().catch(()=>null);
+        if(generation!==version)return;
+        if(!action || conflict?.code==='mode_changed'){
+          retryReadAt=Date.now()+30000;
+          notice.textContent=tr('Indisponível agora');
+          return;
+        }
         const fresh=await fetch('/api/city-team',{headers:{'X-City-Workspace':workspaceId,'X-City-Mode':mode?'demo':'live'}});
         if(fresh.ok){
           const refreshed=await fresh.json();if(generation!==version)return;team=refreshed;
@@ -264,11 +275,12 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
           syncTeam();
           render();
         }
-        notice.textContent=tr('Confira os campos');
+        if(generation===version)notice.textContent=tr('Confira os campos');
         return;
       }
       if(!response.ok)throw Error();
       const next:Team=await response.json();if(generation!==version)return;
+      retryReadAt=0;
       notice.textContent='';
       if(team.version>=next.version && team.guest===next.guest)return;
       if(team.version&&city.open){
