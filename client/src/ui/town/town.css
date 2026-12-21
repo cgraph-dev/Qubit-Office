@@ -219,9 +219,8 @@
   max-height: none;
   cursor: crosshair;
   image-rendering: auto;
-}
-.town-terrain.close-up canvas {
-  image-rendering: auto;
+  background: transparent;
+  border-radius: 0;
 }
 .town-terrain button {
   position: absolute;
@@ -479,10 +478,6 @@
 .ui-root:has(> .town:is(.overview,.native-view)[open]) .ui-toasts {
   max-width: calc(100vw - 16px);
   max-height: min(392px, 100dvh - var(--toast-bottom, 12px) - var(--free-top) - 48px);
-}
-.town-terrain canvas {
-  background: transparent;
-  border-radius: 0;
 }
 .town.overview header,
 .town.scene header {

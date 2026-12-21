@@ -75,12 +75,15 @@ const renderer = buildSync({
         el.querySelector('[data-place=' + target + ']').focus({ preventScroll: true });
       }, id);
       await p.waitForTimeout(270);
-      const target = await map.locator('[data-place=' + id + ']').evaluate(b => {
-        const { x, y, width, height } = b.getBoundingClientRect();
-        const top = document.elementFromPoint(x + width / 2, y + height * (1 - window.doorOffset(b.dataset.place)));
-        return top?.closest('[data-place]')?.dataset.place;
-      });
-      assert.equal(target, id, 'Door hit test for ' + id);
+      for (let frame = 0; frame < (id === 'market' ? 12 : 1); frame++) {
+        await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+        const target = await map.locator('[data-place=' + id + ']').evaluate(b => {
+          const { x, y, width, height } = b.getBoundingClientRect();
+          const top = document.elementFromPoint(x + width / 2, y + height * (1 - window.doorOffset(b.dataset.place)));
+          return top?.closest('[data-place]')?.dataset.place;
+        });
+        assert.equal(target, id, 'Door hit test for ' + id + ' frame ' + frame);
+      }
       if (prefix) await map.screenshot({ path: prefix + '-' + id + '.png' });
     }
     assert.deepEqual(errors, []);

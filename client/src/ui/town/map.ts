@@ -287,6 +287,12 @@ export function cityMap(
     const [x,y,,h] = lots[id];
     return [x, y - h / 2] as const;
   });
+  // The door is inset from the front edge, well below the lot centre.
+  const doors = sites.map(([id]) => {
+    const [x, y] = lots[id];
+    return [x, y - 2 * (setback(id) + 5)] as const;
+  });
+  const protectedPoints = doors.concat(entranceCenters);
   const actions = actionTiming();
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
@@ -2256,13 +2262,11 @@ export function cityMap(
           return false;
         }
         const w = Math.max(12, 20 * scale), h = Math.max(14, 34 * scale);
-        // Keep painting the visitor when their enlarged overview target would
-        // steal an entrance. Street-scale portraits always remain interactive.
-        if (scale < .78 && entranceCenters.some(([a,b]) =>
-          Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + h/2) < h/2 + 2)) {
-          hidePin(pin, true);
-          return true;
-        }
+        // A passing resident must not steal a door click. Keep keyboard
+        // access and the portrait even when its transparent target overlaps.
+        const blocked = (scale < .78 ? protectedPoints : doors).some(([a, b]) =>
+          Math.abs(a-x)*scale < w/2 + 2 && Math.abs((b-y)*groundY + h/2) < h/2 + 2);
+        pin.style.pointerEvents = blocked ? 'none' : '';
         hidePin(pin, false);
         // Only the invisible hit target is snapped. Keep the actor and
         // speech anchors on the continuous simulation coordinates.
@@ -2855,7 +2859,7 @@ export function cityMap(
       if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
       if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,
-        (dx, top, w, h) => !entranceCenters.some(([a, b]) =>
+        (dx, top, w, h) => !protectedPoints.some(([a, b]) =>
           Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
           Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2));
       c.restore();
