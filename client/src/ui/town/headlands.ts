@@ -1,3 +1,4 @@
+import { shuttleRoad } from './expansion';
 import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
@@ -203,6 +204,7 @@ export function* headlands() {
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
   const north = new Path2D(roads[4]);
+  const viaduct = new Path2D(shuttleRoad);
   c.save();
   c.beginPath();
   c.rect(0, -10, 850, 11);
@@ -265,9 +267,11 @@ export function* headlands() {
       if (a > 886 && a < 974 && b > -9 && b < 77) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
-      if (a >= 2240 && [148,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
+      if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
       c.lineWidth = 48 + k * s.canvas.width;
       if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;
+      c.lineWidth = 24 + k * s.canvas.width;
+      if (a > 2260 && (probe(viaduct, px, py) || probe(viaduct, px, py - s.ay*k))) continue;
       const density = canvas.width / s.canvas.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

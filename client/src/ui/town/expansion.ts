@@ -21,7 +21,7 @@ export const estate = [2496, 396, 448, 300] as const;
 export const annexPitch = 7/8;
 export const annexOffset = [expanded.zoo[0]-184, expanded.zoo[1]-55.5-432.5*annexPitch] as const;
 export const avenues = [
-  [2260, 148, 2480, 148, 2480, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
+  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
   [2476, 260, 2480, 260],
   [3400, 516, 3432, 516],
@@ -69,7 +69,7 @@ export const publicSeats = [
 ] as const;
 // Separate inbound and outbound lanes on the airport viaduct.
 export const shuttleRoad =
-  'M2280 106 H2496 Q2520 106 2520 130 V332 Q2520 358 2546 358 H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V148 Q2500 126 2478 126 H2280 Q2266 126 2266 116 Q2266 106 2280 106';
+  'M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88';
 
 // World coordinates. Keep the surf line at 3/4 depth while bounding the
 // size of furniture independently of the size of the surrounding resort.
@@ -83,5 +83,5 @@ export const districtShore =
   'M2460 112 Q2460 6 2544 6 H4024 Q4130 6 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z';
 
 // First plank, last plank and centre of each public footbridge.
-export const footbridges = [[2270,2466,148],[2302,2466,556]] as const;
+export const footbridges = [[2296,2466,132],[2302,2466,556]] as const;
 export const resortSides = [[3008,984],[4144,712]] as const;

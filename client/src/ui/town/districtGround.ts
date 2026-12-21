@@ -204,7 +204,7 @@ export function districtGround(layers: StreetLayer[]) {
         box(x, 139, 3.8, 18, '#af6441');
         box(x, 139, 1, 18, '#f6b972');
         if ((x - start) % 24 === 0)
-          for (const y of [139, 157]) {
+          for (const y of level === 132 ? [157] : [139, 157]) {
             box(x - 2, y - 6, 4, 8, '#412f41');
             oval(x, y - 6, 3, 2, '#ffdf87');
           }
@@ -360,7 +360,7 @@ export function districtLife(c: C, t: number, night: number) {
   }
   for (const [start,end,y] of footbridges)
     for (let x = start; x < end; x += 24) {
-      oval(x, y - 15, 2, 2, '#ffec9d');
-      if (night > 0.1) oval(x, y - 15, 8, 8, '#ffdc7355');
+      oval(x, y === 132 ? y + 3 : y - 15, 2, 2, '#ffec9d');
+      if (night > 0.1) oval(x, y === 132 ? y + 3 : y - 15, 8, 8, '#ffdc7355');
     }
 }

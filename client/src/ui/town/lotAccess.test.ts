@@ -1,10 +1,11 @@
+import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
 import { expect, it } from 'vitest';
 import { beachPier, beachShore, boardwalks } from './geography';
 import { directions, lots, network } from './harbor';
 import { lines } from './journeys';
 import { buoys } from './seaLife';
-import { annexOffset, annexPitch, estate, expanded, publicSeats } from './expansion';
+import { annexOffset, annexPitch, estate, expanded, footbridges, publicSeats, shuttleRoad } from './expansion';
 
 it('retains the original cove and the swimming buoys inside its piers', () => {
   for (const edge of [736, 1008])
@@ -48,10 +49,24 @@ it('separates all relocated lots and connects the two bridges and garden seats',
       expect(Math.abs(a - x) * 2 >= w + u || b <= y - h || y <= b - v, id + ' / ' + other).toBe(true);
     }
   }
-  for (const y of [148, 556])
+  expect(footbridges.map(([, , y]) => y)).toEqual([132, 556]);
+  for (let y = 132; y <= 148; y += 4) expect(network.walkable(2260 / 4, y / 4)).toBe(true);
+  for (const [, , y] of footbridges)
     for (let x = 2260; x <= 2480; x += 4) expect(network.walkable(x / 4, y / 4)).toBe(true);
   for (const [x, y] of publicSeats)
     expect(directions(lots.castle[0], lots.castle[1], 2 * x, 2 * y).slice(-2)).toEqual([2 * x, 2 * y]);
+});
+
+it('leaves room for the footbridge between the airport shuttle and expressway', () => {
+  const [west, east, y] = footbridges[0];
+  const edge = 9;
+  let gap = Infinity;
+  traceStreet(shuttleRoad, (x, v) => {
+    gap = Math.min(gap, Math.hypot(Math.max(west-x, 0, x-east), Math.max(0, Math.abs(y-v)-edge)));
+  });
+  expect(gap).toBeGreaterThan(10);
+  expect(y + edge).toBeLessThan(165 - 20);
+  expect(lines.at(-1)!.stops[0].slice(0,2)).toEqual([2324,y]);
 });
 
 it('aligns the new beach with both pier returns', () => {

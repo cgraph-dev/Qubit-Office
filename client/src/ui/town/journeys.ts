@@ -66,7 +66,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: shuttleRoad,
     stops: [
-      [2280,148,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'],
+      [2324,132,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'],
       [2560,388,'garden'], [3320,388,'zoo'], [3432,388,'school'],
       [3572,388,'football'], [3916,388,'park'], [3228,388,'airport'],
     ],
