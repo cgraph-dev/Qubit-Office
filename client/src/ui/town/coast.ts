@@ -13,7 +13,7 @@ import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
-import { dryCoast, regionalTree, snowfield, paving } from './biomes';
+import { dryCoast, snowfield, paving } from './biomes';
 import { facadeHeight, groundPitch, frontageWidth } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
@@ -21,7 +21,7 @@ import { plaza } from './plaza';
 import { memorial, sanctuary } from './sanctuary';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
-import { bed, wind, turf } from '../../art/town/horticulture';
+import { wind, turf } from '../../art/town/horticulture';
 import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
@@ -47,9 +47,9 @@ import { dock, pier } from './waterfront';
 import { accessLanes, serviceRoads } from './dispatch';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
-import { propSprite } from '../../world/render/props';
+import { streetProp } from './streetProps';
 import { meadowMaterial } from './mapTerrainDetails';
-import type { ExteriorProp } from '../../world/layout/types';
+import type { StreetProp } from './streetProps';
 import { outdoors } from './outdoors';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 
@@ -103,13 +103,13 @@ export function* coast(
     const [x, y] = serviceLots[id];
     return { x, y, ...bays[id] };
   });
-  function prop(kind: ExteriorProp['kind'], x: number, y: number, k = 0.55) {
-    const s = propSprite({ kind, x, y, seed: rand(100) });
+  function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
+    const s = streetProp(kind,x,y,rand(100));
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
     if (near(driveways, x, y, 32)) return;
     if (aprons.some((site) =>
       y >= site.y && y - site.y <= s.ay * k / groundPitch + 3 &&
-      Math.abs(Math.abs(x - site.x) - site.offset) < (site.width + k * s.canvas.width) / 2 + 2
+      Math.abs(Math.abs(x - site.x) - site.offset) < (site.width + k * s.width) / 2 + 2
     )) return;
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
@@ -121,11 +121,11 @@ export function* coast(
       // The tree base may clear a gate while its crown still masks the entrance.
       if (kind === 'pine' || kind === 'tree') {
         for (const [a, b] of [doors.cemetery, doors.dungeon]) {
-          if (y >= b && y - b < s.ay * k / groundPitch + 6 && Math.abs(x - a) < 10 + k * s.canvas.width / 2)
+          if (y >= b && y - b < s.ay * k / groundPitch + 6 && Math.abs(x - a) < 10 + k * s.width / 2)
             return;
         }
       }
-      const clearance = 32 + k * s.canvas.width;
+      const clearance = 32 + k * s.width;
       if (
         [0, 0.5, 1].some(
           (f) =>
@@ -145,7 +145,7 @@ export function* coast(
       )
         return;
       if ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y)) return;
-      const crown = kind === 'pine' || kind === 'tree' ? regionalTree(s, kind === 'pine', x, y) : s.canvas;
+      const crown = s.canvas;
       const X = 2 * x,
         Y = 2 * y,
         K = 2 * k;
@@ -157,15 +157,14 @@ export function* coast(
           ctx.save();
           ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
           ctx.imageSmoothingEnabled = true;
-          if(kind==='flowers') bed(ctx,-15,0,30,Math.floor(x+y)%4);
-          else ctx.drawImage(crown, -s.ax, -s.ay, s.canvas.width, s.canvas.height);
+          ctx.drawImage(crown, -s.ax, -s.ay, s.width, s.height);
           ctx.restore();
         },
       });
       return;
     }
     if (kind !== 'lamp' && near(roads, x, y, 26)) return;
-    c.drawImage(s.canvas, x - s.ax * k, y - s.ay * k, s.canvas.width * k, s.canvas.height * k);
+    c.drawImage(s.canvas, x - s.ax * k, y - s.ay * k, s.width * k, s.height * k);
   }
   function line(path: Path2D, width: number, color: string, dash: number[] = []) {
     c.setLineDash(dash);

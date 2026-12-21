@@ -4,7 +4,7 @@ import { matchAt, lockerAt, period, finalWhistle } from './match';
 import { speaker } from './conversation';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
-import { propSprite } from '../../world/render/props';
+import { streetProp } from './streetProps';
 import { impact } from '../../art/town/clips';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -334,11 +334,11 @@ export function sports(
   // Keep the seat rows and court clear as the tree crowns sway.
   for (const x of football ? [8, 376] : [16, 36, 349, 369])
     for (let y = 12; y <= 340; y += 31) {
-      const tree = propSprite({ kind: x === 16 || x === 369 ? 'pine' : 'tree', x, y, seed: x + y });
+      const tree = streetProp(x === 16 || x === 369 ? 'pine' : 'tree',x+500,y+300);
       c.save();
       c.translate(x, y);
       c.transform(1, 0, Math.sin(t * 1.7 + x * 0.07 + y * 0.04) * 0.045, 1, 0, 0);
-      c.drawImage(tree.canvas, -tree.ax, -tree.ay);
+      c.drawImage(tree.canvas, -tree.ax, -tree.ay,tree.width,tree.height);
       c.restore();
     }
   const r = rect.bind(null, c);

@@ -2,7 +2,7 @@ import { speciesHeight } from '../../art/town/cityScale';
 import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
 import {bed} from '../../art/town/horticulture';
-import { propSprite } from '../../world/render/props';
+import { streetProp } from './streetProps';
 import { groundPitch } from '../../art/town/projection';
 
 type C = CanvasRenderingContext2D;
@@ -152,11 +152,11 @@ export function wildlife(c: C, t: number, unit: readonly [number,number]) {
     [110, 26, 0.55],
     [118, 42, 0.37],
   ]) {
-    const tree = propSprite({ kind: 'tree', x, y, seed: x * 47 });
+    const tree = streetProp('tree',x+300,y+300);
     c.save();
     c.translate(x, y);
     c.transform(k, 0, 0.026 * Math.sin(t * 1.6 + x), k / groundPitch, 0, 0);
-    c.drawImage(tree.canvas, -tree.ax, -tree.ay);
+    c.drawImage(tree.canvas, -tree.ax, -tree.ay,tree.width,tree.height);
     c.restore();
   }
   const spot = '#84412b',

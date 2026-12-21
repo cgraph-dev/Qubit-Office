@@ -7,7 +7,7 @@ import { dockCart } from './localVisits';
 import { dispatchAt } from './dispatch';
 import { crossing } from './yacht';
 import { beachPier, cityHeight, cityWidth } from './geography';
-import { propSprite } from '../../world/render/props';
+import { streetProp } from './streetProps';
 type C = CanvasRenderingContext2D;
 const ink = '#192a49',
   pale = '#fff4d1',
@@ -510,9 +510,9 @@ export function outskirts(c: C, left: number, top: number, w: number, h: number)
   c.scale(k, k);
   const tree = (x: number, y: number, d: number) => {
     const seed = Math.round(Math.abs(x + y));
-    const p = propSprite({ kind: seed % 4 ? 'pine' : 'tree', x, y, seed: seed % 8 });
+    const p = streetProp(seed % 4 ? 'pine' : 'tree',x,y+300);
     const size = d * 0.84;
-    c.drawImage(p.canvas, x - p.ax * size, y - p.ay * size, p.canvas.width * size, p.canvas.height * size);
+    c.drawImage(p.canvas, x - p.ax * size, y - p.ay * size, p.width * size, p.height * size);
   };
   for (const side of [-1, 1]) {
     c.save();

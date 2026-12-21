@@ -1,5 +1,4 @@
 import {fountain} from './fountain';
-import { regionalTree } from './biomes';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { mulberry32 } from '../../../../shared/hash';
@@ -23,8 +22,8 @@ import { bandstand, seat, grounds, tools } from '../../art/town/horticulture';
 import { tide } from './waterfront';
 import { appearanceFromSeed, characterSprite, poseFrameDuration, type Pose, type Dir } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
-import { propSprite } from '../../world/render/props';
-import type { ExteriorProp } from '../../world/layout/types';
+import { streetProp } from './streetProps';
+import type { StreetProp } from './streetProps';
 import { parkLife, parkRunners } from '../../art/town/greenway';
 import { ghostOffset } from './effects';
 
@@ -503,16 +502,13 @@ export function outdoorsScene(
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  function prop(kind: ExteriorProp['kind'], x: number, y: number) {
-    const s = propSprite({ kind, x, y, seed: x + y });
+  function prop(kind: StreetProp, x: number, y: number) {
+    const s = streetProp(kind,x+(id==='farm'?1280:520),y+230,x+y);
     c.save();
     c.translate(x, y);
     if (kind === 'tree' || kind === 'pine') c.transform(1, 0, 0.045 * Math.sin(x + t * 1.7), 1, 0, 0);
     if (kind === 'pine') c.scale(0.65, 0.65);
-    const canopy = onMap && (kind === 'tree' || kind === 'pine')
-      ? regionalTree(s, kind === 'pine', x + (id === 'farm' ? 1280 : 520), y + 230)
-      : s.canvas;
-    c.drawImage(canopy, -s.ax, -s.ay, s.canvas.width, s.canvas.height);
+    c.drawImage(s.canvas,-s.ax,-s.ay,s.width,s.height);
     c.restore();
   }
   function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a, lean = 0) {

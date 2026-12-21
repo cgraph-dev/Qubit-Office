@@ -4,7 +4,7 @@ import { datePalm } from './regional';
 import { finishes } from '../../world/layout/roomStyle';
 
 type C = CanvasRenderingContext2D;
-type Sprite = { canvas: HTMLCanvasElement; ax: number; ay: number };
+type Sprite = { canvas: {width:number;height:number}; ax: number; ay: number };
 
 // Use the same signed distances on both sides of the headland tile. The
 // shoulders follow the valley west of the cave and the airport access road.

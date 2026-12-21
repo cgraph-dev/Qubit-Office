@@ -8,11 +8,11 @@ import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot } from './residential';
 import { bed, wind } from '../../art/town/horticulture';
-import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
+import { dryCoast, snowfield, snowDepth, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
 import { cityWidth, roads, riverBridge } from './geography';
 import { highlands } from './highlands';
-import { propSprite } from '../../world/render/props';
+import { streetProp } from './streetProps';
 
 // Scenic land beyond the road tunnels, in the same half-scale units as coast.
 // The contour returns along the inside edge, leaving the town and docks clear.
@@ -222,9 +222,6 @@ export function* headlands() {
   c.restore();
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   yield;
-  const trees = Array.from({ length: 10 }, (_, i) =>
-    propSprite({ kind: i < 7 ? 'pine' : 'tree', x: 0, y: 0, seed: i }),
-  );
   for (let y = -286; y < 770; y += 9) {
     yield;
     for (let x = -140; x < 2460; x += 10) {
@@ -247,10 +244,10 @@ export function* headlands() {
         continue;
       const frost = snowDepth(a, b) > 0;
       if (frost && rand() < 0.38) continue;
-      const s = trees[Math.floor(rand() * (frost ? 7 : 10))];
+      const s = streetProp(rand() * (frost ? 7 : 10) < 7 ? 'pine':'tree',a,b);
       const k = 0.35 + rand() * 0.44;
       // A trunk can clear the path while its crown still hides the walker.
-      c.lineWidth = 15 + k * s.canvas.width;
+      c.lineWidth = 15 + k * s.width;
       if (probe(trail, px, py - s.ay * k * 0.6)) continue;
       if (
         peaks.some(
@@ -263,16 +260,16 @@ export function* headlands() {
       const clearing = Math.sin(a / 26 + b / 31) * 0.13 + Math.cos(a / 14 - b / 42) * 0.11;
       const gap = a > cityWidth ? 0.25 + 0.63 * aridity(a, b) : 0.16;
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
-      const canvas = regionalTree(s, trees.indexOf(s) < 7, a, b);
+      const canvas = s.canvas;
       if (a > 886 && a < 974 && b > -9 && b < 77) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
       if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
-      c.lineWidth = 48 + k * s.canvas.width;
+      c.lineWidth = 48 + k * s.width;
       if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;
-      c.lineWidth = 24 + k * s.canvas.width;
+      c.lineWidth = 24 + k * s.width;
       if (a > 2260 && (probe(viaduct, px, py) || probe(viaduct, px, py - s.ay*k))) continue;
-      const density = canvas.width / s.canvas.width;
+      const density = canvas.width / s.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }
   }

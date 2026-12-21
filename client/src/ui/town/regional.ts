@@ -139,15 +139,16 @@ export function lanterns(c: C, id: string, t: number, night: number, w: number, 
 
 // Reuse the host tree's checked footprint, wind pivot and shadow position.
 const palms = new Map<string, HTMLCanvasElement>();
-export function datePalm(sprite: { canvas: HTMLCanvasElement; ax: number; ay: number }, lean: number) {
+export function datePalm(sprite: { canvas: {width:number;height:number}; ax: number; ay: number }, lean: number) {
   const { width, height } = sprite.canvas;
   const key = [width, height, sprite.ax, sprite.ay, lean].join('/');
   let crown = palms.get(key);
   if (crown) return crown;
   crown = document.createElement('canvas');
-  crown.width = width;
-  crown.height = height;
+  crown.width = width * 4;
+  crown.height = height * 4;
   const g = crown.getContext('2d')!;
+  g.scale(4,4);
   g.translate(sprite.ax, sprite.ay);
   g.scale(Math.min(sprite.ax, width - sprite.ax) / 17, sprite.ay / 40);
   g.fillStyle = '#37233b50';

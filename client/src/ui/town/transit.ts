@@ -4,7 +4,9 @@ import { turnSignal, type StreetVehicle } from './vehicles';
 import { serviceDiversions } from './relief';
 import { journeyPhase, lines, timetable, ridingPose, type Journey } from './journeys';
 import { tr } from '../../../../shared/i18n';
-import { carSprite } from '../../world/render/props';
+import { roadVehicle } from './vehicles';
+import { districtStyle, finishes } from '../../world/layout/roomStyle';
+import { crests } from '../../world/render/venueCrests';
 import type { StreetLayer } from './frontage';
 
 type Station = [string, number, number];
@@ -12,10 +14,12 @@ type C = CanvasRenderingContext2D;
 
 // Shelter seats share their anchors with the pedestrian reservation system.
 const shelters = [...new Map(lines.flatMap(({ stops }) =>
-  stops.map(([x, y]) => [x + ',' + y, [x, y]] as const),
+  stops.map(([x, y, site]) => [x + ',' + y, [x, y,site]] as const),
 )).values()];
 export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
-function shelter(c: C, x: number, y: number, night = 0) {
+export function shelter(c: C, x: number, y: number, night = 0, site='station') {
+  const district = districtStyle(site);
+  const [trim, fascia, accent, light] = finishes[district];
   const ink = '#182a42';
   const r = (u: number, v: number, w: number, h: number, color: string) => {
     c.fillStyle = color;
@@ -36,12 +40,32 @@ function shelter(c: C, x: number, y: number, night = 0) {
     r(u - 1, -3, 4, 3, ink);
     r(u, -29, 0.6, 25, '#6194a1');
   }
-  for (let i = 0; i < 4; i++) {
-    r(-23 + i, -34 - i, 37 - 2 * i, 2, ink);
-    r(-22 + i, -34 - i, 35 - 2 * i, 1, i === 3 ? '#96ded5' : '#358693');
+  // The roof profile stays inside the same 38-unit vertical clearance.
+  for(let i=0;i<37;i++){
+    const u=Math.abs(i-18)/18;
+    const rise=Math.round(district==='coast'? 2+1.6*Math.cos(i*.38):
+      district==='hearth'? 4-u*4 : district==='grove'? 4-4*u*u :
+      district==='theatre'? 2+1.5*Math.cos(i*.68) :
+      district==='crystal'? 4*Math.abs(1-2*u) :
+      district==='studio'? i/10 : district==='transit'? 2+(i<6||i>30?0:2) : u<.6?4:1);
+    r(i-23,-34-rise,1,4+rise,ink);
+    r(i-23,-33-rise,1,2+rise,fascia);
+    r(i-23,-33-rise,1,1,light);
+    if(i%5===1) r(i-23,-32-rise,1,1+rise,accent);
   }
-  r(-23, -33, 37, 3, ink);
-  r(-22, -33, 35, 1, '#45bdbb');
+  r(-22,-32,35,1,accent);
+  for(const u of [-20,9]){
+    r(u,-29,1,23,trim);
+    r(u-1,-27,3,2,accent);
+    r(u-1,-6,3,2,accent);
+  }
+  const crest=crests[site as keyof typeof crests];
+  if(crest){
+    r(-17,-25,10,10,ink);
+    r(-16,-24,8,8,trim);
+    for(const [row,bits] of crest.entries())
+      for(let j=0;j<7;j++)if(bits & (64>>j)) r(-15.5+j,-23.5+row,1,1,light);
+  }
   for (const u of [-17, 3]) r(u, -6, 2, 6, ink);
   r(-19, -11, 26, 8, ink);
   for (const v of [-10, -8, -6]) r(-18, v, 24, 1.6, v === -6 ? '#ffc76b' : '#b56e43');
@@ -89,7 +113,7 @@ export function roadTransit(
     if(kind==="bus" && station){ station(); return true; }
     const mode = modes.find(([id]) => id === kind);
     if (!mode) return false;
-    const [vehicle, label, color] = mode;
+    const [vehicle, label] = mode;
     const dialog = document.createElement('dialog');
     dialog.className = 'town subway';
     const title = document.createElement('strong');
@@ -159,8 +183,9 @@ export function roadTransit(
       c.save();
       c.scale(2, 2);
       for (let j = 0; j < 5; j++) shelter(c, Math.round(41 + j * 80 - distance / 2), 64);
-      const sprite = carSprite(vehicle, color, false, Math.floor(distance / 6));
-      c.drawImage(sprite.canvas, 96 - sprite.ax, 82 - sprite.ay);
+      c.translate(96,82);
+      c.scale(1.6,1.6);
+      roadVehicle(c, models[vehicle], 0, distance, progress>.9, true);
       c.restore();
       r(0, 189, 384 * progress, 3, '#4acdc5');
       if (destination) frame = requestAnimationFrame(draw);
@@ -190,8 +215,8 @@ export function roadTransit(
 
   const passengers = new Map<string, Journey>();
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
-    for (const [x, y] of shelters) {
-      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2));
+    for (const [x, y,site] of shelters) {
+      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site));
       layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
         body(c);
         shelterLights(c, x * 2, y * 2, night);
