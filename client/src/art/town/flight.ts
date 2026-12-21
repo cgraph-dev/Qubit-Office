@@ -84,7 +84,10 @@ export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly nu
   const px = x * view.a + view.e,
     py = y * view.d + view.f;
   if (px < -margin || px > c.canvas.width + margin || py < -margin || py > c.canvas.height + margin) return;
-  jet(c,x,y,angle,scale,height,serviceTime,t);
+  // Ease to a bounded screen span on overflights, preserving stand scale at touchdown.
+  const airborne = Math.min(scale,c.canvas.width*.23/(90*view.a));
+  const blend = height*height*(3-2*height);
+  jet(c,x,y,angle,scale+(airborne-scale)*blend,height,serviceTime,t);
 }
 
 export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,scale:number,height:number,serviceTime=-1,t=0){

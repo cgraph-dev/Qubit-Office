@@ -29,7 +29,7 @@ import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
-import { propSprite } from '../../world/render/props';
+import { pot } from './roomPlants';
 import { drawTerrainFx } from './terrainFx';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
@@ -573,7 +573,7 @@ function* buildHarbor() {
       c.restore();
     },
   });
-  for (const { x, y } of promenade) layers.push({ y, paint: (c, t) => canopy(c, x, y, t) });
+  for (const { x, y } of promenade) layers.push({ x, y, paint: (c, t) => canopy(c, x, y, t) });
   const district = exteriorDistrict(doors);
   for (const [x, y] of benches) {
     const finish = district(x / 2, y / 2);
@@ -756,7 +756,7 @@ export const promenade = [
   [498, 264],
   [570, 264],
   [686, 266],
-  [784, 273],
+  [755, 253],
   [866, 273],
   [955, 280],
   [1030, 280],
@@ -770,7 +770,7 @@ export const promenade = [
   [305, 257],
 ].map(([x, y]) => ({ x: x * 2, y: y * 2 }));
 export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: number) {
-  const s = propSprite({ kind: 'tree', x, y, seed: x % 11 });
+
   c.save();
   c.translate(x, y);
   c.fillStyle = '#192e4655';
@@ -778,6 +778,6 @@ export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: num
   c.ellipse(4, 1, 13, 4, 0, 0, Math.PI * 2);
   c.fill();
   c.transform(0.89, 0, Math.sin(t * 1.7 + x) * 0.032, 0.89, 0, 0);
-  c.drawImage(s.canvas, -s.ax, -s.ay);
+  pot(c,0,0,30,x%3===0?'monstera':'ficus',x%11);
   c.restore();
 }

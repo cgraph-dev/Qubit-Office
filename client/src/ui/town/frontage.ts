@@ -91,6 +91,14 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const width = (sprite.width * 2) / density,
     height = (sprite.height * 2) / density;
   const { sx, sy } = entranceScale(w, h);
+  // Keep the full elevation for street zoom. Avoid shrinking 4x art
+  // on every frame when a facade occupies only a few dozen pixels.
+  const overview=document.createElement('canvas');
+  overview.width=Math.ceil(width/2);
+  overview.height=Math.ceil(height/2);
+  const reduced=overview.getContext('2d')!;
+  reduced.imageSmoothingQuality='high';
+  reduced.drawImage(sprite,0,0,overview.width,overview.height);
   const strip = winterStrip(w * .87);
   const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
   return {
@@ -110,7 +118,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.translate(x, y);
       c.scale(1, m.a / m.d);
       paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
-      c.drawImage(sprite, left - x, top - y, width, height);
+      c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       roofLife(c, id, w, h, t);

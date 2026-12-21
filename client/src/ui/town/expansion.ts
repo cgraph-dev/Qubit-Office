@@ -3,7 +3,7 @@ import type { Lot } from '../../world/town/catalog';
 
 // Base map units. Each anchor is the public entrance, at bottom centre.
 export const expanded: Record<string, Lot> = {
-  airport: [3284, 332, 1480, 328],
+  airport: [3284, 336, 1480, 328],
   castle: [2748, 512, 84, 98],
   cemetery: [2660, 580, 81, 80],
   dungeon: [2748, 672, 80, 148],
@@ -32,7 +32,7 @@ export const avenues = [
   [2868, 704, 2868, 612],
   [3360, 604, 3404, 604],
   [4100, 612, 4052, 612],
-  [3284, 332, 3284, 388],
+  [3284, 336, 3284, 388],
   [2704, 704, 2704, 512, 2748, 512],
   [2660, 580, 2704, 580],
   [2704, 672, 2748, 672],

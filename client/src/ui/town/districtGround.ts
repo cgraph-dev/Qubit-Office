@@ -3,7 +3,7 @@ import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
-import { avenues, estate, shuttleRoad } from './expansion';
+import { avenues, estate, expanded, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -190,7 +190,16 @@ export function districtGround(layers: StreetLayer[]) {
     c.setLineDash([5, 5]);
     stroke(shuttleRoad, 0.8, '#ffe9b7');
     c.setLineDash([]);
-    for (let y = 353; y < 386; y += 3) box(3265, y, 14, 1.65, '#fff3cd');
+    const [gate, apron, span]=expanded.airport;
+    // The airport forecourt and crossing always follow the public entrance.
+    c.fillStyle=groundFinish(c,'transit');
+    c.fillRect(gate-span/2,apron,span,12);
+    for(const d of [-1,1]){
+      const start=d<0?gate-span/2:gate+12;
+      box(start,apron+10,span/2-12,1.5,'#ffde82');
+      for(let x=start;x<start+span/2-12;x+=8)box(x,apron+10,.8,1.5,'#835650');
+    }
+    for (let y=349;y<386;y+=3) box(gate-7,y,14,1.65,'#fff3cd');
     resort(c);
     // Planked deck around the swim zone, open at both shore approaches.
     for (const x of [3008, 4144]) {

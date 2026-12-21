@@ -32,7 +32,15 @@ export function ambulance(c: CanvasRenderingContext2D, clock: number, p: ReturnT
   };
   c.save();
   c.scale(2, 2);
-  box(-60, 7, 46, 14, '#525466');
+  box(-60, 7, 46, 14, '#8096ac');
+  for(let x=-59;x<-16;x+=5){
+    box(x,8,4.7,11.8,'#b3c2ca');
+    box(x,8,4.7,.45,'#eef5ef');
+  }
+  for(const x of [-58,-54,-50]){
+    box(x,11,1.6,6,'#557590');
+    box(x+.4,12,.8,4,ice);
+  }
   for (const y of [7, 20]) {
     box(-60, y, 46, 1, '#fcecbe');
     for (let x = -59; x < -16; x += 6) box(x, y, 3, 1, coral);
