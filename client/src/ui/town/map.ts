@@ -1684,6 +1684,12 @@ export function cityMap(
   }
   const fire = fireControl();
   const captionWidths = new Map<string, number>();
+  const homeGates=new Map<number,{x:number;y:number;id:string}>();
+  for(const {x,y} of residences){
+    const gate={x:x*2,y:y*2,id:'home/'+x+'/'+y};
+    for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
+      homeGates.set(Math.floor(u/32)+Math.floor(v/32)*1024,gate);
+  }
   const captionFont = 'bold 11px system-ui';
   function captionWidth(text: string) {
     const cached = captionWidths.get(text);
@@ -2135,13 +2141,13 @@ export function cityMap(
       openAt(openings,door,clock-(p.exitAt??p.pause));
     }
     // Cottage gates are individual addresses even though they share a district panel.
-    const nearby = [...pedestrians, ...crowd.values()];
-    for(const {x,y} of residences){
-      for(const p of nearby){
-        if(Math.abs(p.x-2*x)>7||p.y<2*y-2||p.y>2*y+12)continue;
-        openAt(openings,'home/'+x+'/'+y,(p.y-2*y)/20);
-      }
+    function approachHome(p: {x:number;y:number}){
+      const house = homeGates.get(Math.floor(p.x/32)+Math.floor(p.y/32)*1024);
+      if(!house || Math.abs(p.x-house.x)>7 || p.y<house.y-2 || p.y>house.y+12)return;
+      openAt(openings,house.id,(p.y-house.y)/20);
     }
+    for(const p of pedestrians) approachHome(p);
+    for(const p of crowd.values()) approachHome(p);
     const keeper = localGuests('zoo')[0];
     let zooAge = keeper && (clock + keeper.seed % 9) % visitLength('zoo');
     for (const w of [...crowd.values()]) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;

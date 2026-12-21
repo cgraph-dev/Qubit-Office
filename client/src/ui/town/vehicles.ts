@@ -130,8 +130,8 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
   const height = (bus ? 37 : van ? 34 : k === 2 ? 28 : 25) + (city ? (bus ? 16 : 12) : 0);
   const rear = pickup ? -6 : limo ? 7 - a : bus || van ? 2 - a : k === 2 || k === 4 ? 5 - a : 12 - a;
   const nose = bus ? a - 1 : a - 11;
-  const roofStart = rear + (van || bus ? 0 : 6);
-  const roofEnd = nose - (bus ? 1 : van ? 5 : 10);
+  const roofStart = rear + (van || bus ? 0 : pickup ? 6 : 12);
+  const roofEnd = nose - (bus ? 1 : van ? 5 : pickup ? 10 : 16);
   function side(x: number, end: number, z: number, high: number, color: string) {
     poly(color, [p(x, b, z), p(end, b, z), p(end, b, high), p(x, b, high)]);
   }
@@ -261,11 +261,20 @@ function render(k: number, step: number, brake: boolean, city: boolean) {
       side(-28, -12, 20, 26, '#16887e');
     } else if (k !== 6) poly('#518cc7', [p(-31, b, 25), p(-9, b, 25), p(-20, b, 16)]);
   }
-  poly(
-    body,
-    [p(roofStart, -r, height), p(roofEnd, -r, height), p(roofEnd, r, height), p(roofStart, r, height)],
-    ink,
-  );
+  const bevel = bus || van ? 1 : 4;
+  poly(body,[
+    p(roofStart,-r+bevel,height),p(roofStart+bevel,-r,height),
+    p(roofEnd-bevel,-r,height),p(roofEnd,-r+bevel,height),
+    p(roofEnd,r-bevel,height),p(roofEnd-bevel,r,height),
+    p(roofStart+bevel,r,height),p(roofStart,r-bevel,height)
+  ],ink);
+  if(!bus&&!van){
+    for(const sign of [-1,1]){
+      poly('#ffffff85',[p(nose,sign*10,14),p(nose,sign*13,14),p(a-2,sign*8,14)]);
+      top(nose-4,nose,sign*(b-1),sign*(b+3),17,ink);
+      top(nose-3,nose,sign*b,sign*(b+2),18,body);
+    }
+  }
   top(roofStart + 1, roofEnd - 1, 1 - r, 3 - r, height, '#ffffffca');
   top(roofStart + 2, roofEnd - 1, r - 3, r, height, '#26345344');
   if (taxi) {

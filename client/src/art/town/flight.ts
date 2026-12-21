@@ -103,7 +103,7 @@ export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,sc
   c.restore();
 
   c.rotate(angle);
-  c.scale(1 + height * 0.65, 1 + height * 0.65);
+  c.scale(1 + height * 0.18, 1 + height * 0.18);
   const ink = '#233752';
   function panel(color: string, ...points: number[]) {
     c.beginPath();
@@ -118,13 +118,24 @@ export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,sc
   for (const side of [-1, 1]) {
     c.save();
     c.scale(1, side);
-    panel('#d0e0e9', -10, 4, -18, 18, -13, 18, 10, 4);
+    panel('#b5cddb', -8, 4, -19, 21, -15, 21, 11, 4);
+    panel('#eefaff', -5, 4, -16, 20, -14, 20, 10, 4);
+    panel('#519bb3', -19, 21, -21, 23, -15, 21, -13, 19);
+    for(const j of [0,4]) panel('#8eaabc',-9-j,9+j,-11-j,12+j,-8-j,12+j,-5-j,9+j);
     panel('#257cb4', -34, 1, -37, 10, -33, 10, -22, 2);
     panel('#207dab', -9, 8, 0, 8, 1, 12, -9, 12, -12, 10);
     c.fillStyle = '#93e4eb';
     c.fillRect(-8, 9, 7, 1);
     c.fillStyle = ink;
     c.fillRect(-1, 9, 2, 3);
+    c.beginPath();
+    c.ellipse(.4,10,1.3,2,0,0,Math.PI*2);
+    c.fill();
+    c.strokeStyle='#e2ffff';
+    c.lineWidth=.55;
+    c.stroke();
+    c.fillStyle='#92adbc';
+    c.fillRect(0,9.5,.7,1);
     c.fillStyle = side < 0 ? '#ff5550' : '#5dffa8';
     c.fillRect(-17, 16, 4, 2);
     if (t % 1.2 < 0.12) {
@@ -133,7 +144,24 @@ export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,sc
     }
     c.restore();
   }
-  panel('#faffff', -35, 0, -19, -5, 21, -5, 30, -3, 35, 0, 30, 3, 21, 5, -19, 5);
+  const skin=c.createLinearGradient(0,-5,0,5);
+  skin.addColorStop(0,'#83adc7');
+  skin.addColorStop(.35,'#ffffff');
+  skin.addColorStop(.7,'#e1f3ff');
+  skin.addColorStop(1,'#789ab7');
+  c.beginPath();
+  c.moveTo(-35,0);
+  c.quadraticCurveTo(-26,-5,-16,-5);
+  c.lineTo(21,-5);
+  c.bezierCurveTo(39,-5,39,5,21,5);
+  c.lineTo(-16,5);
+  c.quadraticCurveTo(-26,5,-35,0);
+  c.fillStyle=skin;
+  c.fill();
+  c.strokeStyle=ink;
+  c.lineWidth=.8;
+  c.stroke();
+  panel('#146c95',-35,0,-38,-2,-26,-1,-20,0,-29,1);
   c.fillStyle = '#aac2d4';
   c.fillRect(-19, 2, 40, 2);
   c.fillStyle = '#167cb6';
