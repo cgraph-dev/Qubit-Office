@@ -1247,3 +1247,10 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   position: absolute;
   bottom: 94%;
 }
+
+.town-map.camera-moving > :is(.town-resident,.town-player) {
+  visibility: hidden;
+}
+.town-map:not(.camera-moving) > .town-fringe.camera-backdrop {
+  visibility: hidden;
+}

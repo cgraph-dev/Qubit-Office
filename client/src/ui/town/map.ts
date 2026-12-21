@@ -237,6 +237,7 @@ export function cityMap(
   if(restore?.venue)map.dataset.resumeVenue=restore.venue;
   const fringe = document.createElement('canvas');
   fringe.className = 'town-fringe';
+  if (!classic) fringe.classList.add('camera-backdrop');
   map.append(fringe);
   const world = document.createElement('div');
   world.className = 'town-terrain';
@@ -510,7 +511,22 @@ export function cityMap(
   const top = classic ? 0 : margin.north * 2;
   const extentW = width + left * 2;
   const extentH = height + top + (classic ? 0 : margin.south * 2);
-  function camera() {
+  // Keep the last full frame registered to world coordinates during input.
+  // An overview behind it fills newly exposed edges when panning or zooming out.
+  type View = { scale: number; ox: number; oy: number };
+  let painted: View | undefined, overviewFrame: View | undefined;
+  let previewUntil = 0;
+  function project(layer: HTMLCanvasElement, from: View) {
+    const k = scale / from.scale;
+    if (layer === canvas) {
+      const dx = ox - from.ox*k, dy = oy - from.oy*k;
+      fringe.style.visibility = dx <= 0 && dy <= 0 && dx + canvas.width*k >= canvas.width &&
+        dy + canvas.height*k >= canvas.height ? 'hidden' : '';
+    }
+    layer.style.transformOrigin = '0 0';
+    layer.style.transform = `translate(${ox - from.ox*k}px,${oy - from.oy*k}px) scale(${k})`;
+  }
+  function camera(gesture = false) {
     queueCaptions();
     dirty = true;
     const w = map.clientWidth,
@@ -527,6 +543,9 @@ export function cityMap(
     if (!classic && Number.isInteger(scale)) {
       ox = Math.round(ox);
       oy = Math.round(oy);
+    }
+    if (!classic && (fringe.width !== w || fringe.height !== h)) {
+      painted = overviewFrame = undefined;
     }
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
@@ -557,9 +576,15 @@ export function cityMap(
         height: h + 'px',
       });
       c.setTransform(scale, 0, 0, groundY, ox, oy);
+      if (gesture && painted && overviewFrame) {
+        previewUntil = performance.now() + 240;
+        project(canvas, painted);
+        project(fringe, overviewFrame);
+        map.classList.add('camera-moving');
+      } else previewUntil = 0;
     }
   }
-  function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2) {
+  function magnify(f: number, x = map.clientWidth / 2, y = map.clientHeight / 2, gesture = false) {
     const px = (x - ox) / scale,
       py = (y - oy) / groundY;
     const old = zoom;
@@ -567,7 +592,7 @@ export function cityMap(
     zoom = Math.max(1, Math.min(48, zoom * f));
     cx = px + ((cx - px) * old) / zoom;
     cy = py + ((cy - py) * old) / zoom;
-    camera();
+    camera(gesture);
   }
   function cancelWheel() {
     cancelAnimationFrame(wheel);
@@ -580,7 +605,7 @@ export function cityMap(
     const change = factor;
     cancelWheel();
     const bounds = map.getBoundingClientRect();
-    magnify(change, wheelX - bounds.left, wheelY - bounds.top);
+    magnify(change, wheelX - bounds.left, wheelY - bounds.top, true);
   }
   function overview() {
     cancelWheel();
@@ -783,6 +808,7 @@ export function cityMap(
   map.onwheel = (e) => {
     e.preventDefault();
     if (!e.deltaY) return;
+    if (!classic && painted && overviewFrame) previewUntil = performance.now() + 240;
     factor *= e.deltaY < 0 ? 1.18 : 1 / 1.18;
     wheelX = e.clientX;
     wheelY = e.clientY;
@@ -816,7 +842,7 @@ export function cityMap(
       if (before) {
         const [a, b] = Array.from(pointers.values()),
           box = map.getBoundingClientRect();
-        magnify(separation() / before, (a[0] + b[0]) / 2 - box.left, (a[1] + b[1]) / 2 - box.top);
+        magnify(separation() / before, (a[0] + b[0]) / 2 - box.left, (a[1] + b[1]) / 2 - box.top, true);
         return;
       }
     }
@@ -829,7 +855,7 @@ export function cityMap(
       map.setPointerCapture(e.pointerId);
       cx = drag.cx - dx / scale;
       cy = drag.cy - dy / groundY;
-      camera();
+      camera(true);
     }
   };
   map.onpointercancel = map.onpointerup = (e: PointerEvent) => {
@@ -1723,16 +1749,17 @@ export function cityMap(
     }
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
-    const draw = !map.hidden;
-    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : draw ? 30 : 1000 / 75, dirty)) return;
+    const moving = previewUntil > now && !map.hidden;
+    const draw = !map.hidden && !moving;
+    if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : moving ? 12 : !map.hidden ? 30 : 1000 / 75, !moving && (dirty || !!previewUntil))) return;
     const ambient = cityAmbient(ctx.prefs.daylight);
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
     inventory?.sync();
     if (!quiet.checked) clock += dt;
-    if ((draw || map.dataset.visiting === 'park') && !ctx.store.replaying && ctx.prefs.sound && ctx.prefs.sounds.music && now >= nextPhrase) {
+    if ((!map.hidden || map.dataset.visiting === 'park') && !ctx.store.replaying && ctx.prefs.sound && ctx.prefs.sounds.music && now >= nextPhrase) {
       const [px,py,pw,ph] = lots.park;
-      const park = !draw || (Math.abs(cx-px)<pw*.65 && Math.abs(cy-py+ph/2)<ph*.85);
+      const park = map.hidden || (Math.abs(cx-px)<pw*.65 && Math.abs(cy-py+ph/2)<ph*.85);
       ctx.citySound?.(seasonalThemeFor(ctx.prefs.theme,new Date())==='christmas' && !park ? 'winterTheme' : park ? 'parkTheme' : phrase++ % 2 ? 'cityDusk' : 'cityDawn');
       nextPhrase = now + 2000;
     }
@@ -2345,7 +2372,7 @@ export function cityMap(
         const toWork=commuting.has(local.name);
         const errand = !toWork && !quiet.checked && departure(p.route, clock);
         p.walk = !errand && !!p.route.length && !quiet.checked && !queued.has(p) && !waiting?.has(p) && !hold?.(p);
-        if(toWork&&(quiet.checked||!draw)){
+        if(toWork&&(quiet.checked||map.hidden)){
           commuting.delete(local.name);p.route=[];local.active=false;hidePin(local.pin,true);continue;
         }
         if (p.walk) {
@@ -2865,7 +2892,7 @@ export function cityMap(
       c.restore();
     }
     publishVisitors(idle);
-    if (!draw && passingCars && streetView) {
+    if (map.hidden && passingCars && streetView) {
       streetView.update(streetTraffic(passingCars(),scheduled),[
         ...residentsHere.map(l=>({p:l.person,info:l.profile})),
         ...Array.from(crowd,([id,p])=>({p,info:idle.get(id)})).filter(({p,info})=>info && !rides.passengers.has(info.id) && !p.homebound)
@@ -2958,6 +2985,32 @@ export function cityMap(
     c.restore();
     dialogue.paint(captions, scale * labelScale, plates);
     c.restore();
+    if (!classic) {
+      painted = { scale, ox, oy };
+      if (previewUntil || canvas.style.transform) {
+        previewUntil = 0;
+        canvas.style.transform = '';
+        map.classList.remove('camera-moving');
+      }
+      if (!overviewFrame) {
+        const outer = fringe.getContext('2d')!;
+        if (zoom === 1) {
+          outer.drawImage(canvas, 0, 0);
+          overviewFrame = painted;
+        } else {
+          // A restored camera or district tour can start at street scale.
+          const fit = scale / zoom;
+          const x = (canvas.width - width * fit) / 2;
+          const y = (canvas.height - extentH * fit * pitch) / 2 + top * fit * pitch;
+          outer.save();
+          outer.setTransform(fit, 0, 0, fit * pitch, x, y);
+          terrain(outer, clock);
+          cityLight(outer, ctx.prefs.daylight, lots, ambient);
+          outer.restore();
+          overviewFrame = { scale: fit, ox: x, oy: y };
+        }
+      }
+    }
     if (rosterChanged) camera();
     if (finder && tools.matches(':popover-open')) finder.update(
       { x: cx, y: cy, w: map.clientWidth / scale, h: map.clientHeight / groundY },
