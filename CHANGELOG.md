@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Cidade — Iluminação noturna nas vias, passarelas e fachadas. Os faróis acompanham as curvas, as lanternas respondem à frenagem e o avião ganhou luzes de navegação.
+- Escala — As casas da serra e do bairro residencial agora têm as mesmas dimensões. Duas passagens ligam as novas quadras. Ajustamos a altura das fachadas e portas, os animais e a circulação na curva do cemitério.
+
 - Mapa — O marcador do jogador muda de posição para liberar a entrada da marina em telas pequenas. O terreno do litoral e das montanhas é carregado em blocos menores.
 - Cidade — A escola e as quadras agora compartilham uma praça. O ônibus do aeroporto atende o campus e os jardins. As vagas do terminal usam as mesmas dimensões dos carros em circulação.
 - Paisagem — Novas copas, cervos, lebres, patos e carpas. A vista distante reaproveita a floresta e os quadros da cachoeira.

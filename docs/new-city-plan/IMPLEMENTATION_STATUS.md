@@ -232,3 +232,35 @@ Local checks
 Open work includes the citywide street replan beyond the campus, service
 vehicle swept turns, individual replacement of remaining plant and animal
 art, per-animation inspection and owner acceptance.
+
+## 21 December 2026 · Exterior lighting and dimensions
+
+The exterior uses a 30-unit adult as 1.8 m. The 3 m storey and 2.1 m
+door are design assumptions. The two housing groups share a 4.8 m
+frontage and ridge height. The facade schedule still respects the back
+footpath. Four cottages moved to two new residential lanes. The street
+fleet fits a 3.36 by 1.344 m envelope on the tightest roads. Larger
+vehicles still need wider turns and junctions. The coastal bend now
+separates the opposing approaches.
+
+Review captures are in ~/Projects/Qubit-City-Review/lights-dec21.
+Compare day.png and night.png, village.png and ridge.png, then civic.png
+and runway.png. The browser used mock traffic and fixed local time.
+The isolated lights.png sheet shows the same car by day, at night and
+braking, then the same aircraft by day and at two beacon phases.
+
+- The client build, type checks, city audit, traffic and zoom checks passed.
+  The sidewalk check covered 2,352 directed pairs. Of 460 town tests,
+  458 passed initially. Two hit the five-second timeout during concurrent
+  capture. Both affected files passed on a focused rerun with a 30 s limit.
+- scripts/check-city-lights.cjs verified beam, brake, navigation and
+  beacon pixel changes in isolation. All 49 exterior regions showed
+  motion at noon and 23:00. This leaves individual animation review open.
+- Remaining work includes the full road and parcel redesign, uncapped
+  vehicles, species and plant artwork outside this pass, and sustained
+  frame pacing. Interior assets were unchanged.
+- At 2000 by 850 in headless Chrome at 23:00, 32 callback intervals
+  per view gave overview median/p95 of 326/574 ms and street median/p95
+  of 134/298 ms on a heavily loaded host. A browser-only trial replacing
+  screen blending with additive blending gave 254/360 and 144/296 ms.
+  This mixed result does not justify switching blend modes.
