@@ -13,7 +13,9 @@ const assert = require('node:assert/strict');
       Object.fromEntries(
         (await session.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]),
       );
-    await p.goto('http://127.0.0.1:4747/?mock=1&city=demo&lang=en&speed=0.001&sessions=60&seed=2&hora=13');
+    const hour = process.env.CITY_NIGHT === '1' ? 23 : 13;
+    if (hour === 23) await p.clock.setFixedTime(new Date('2026-12-21T' + hour + ':00:00+02:00'));
+    await p.goto('http://127.0.0.1:4747/?mock=1&city=demo&lang=en&speed=0.001&sessions=60&seed=2&hora=' + hour);
     const d = p.locator('dialog.town:not(.subway)');
     const map = d.locator('.town-map');
     await map.waitFor();
