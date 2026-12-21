@@ -92,7 +92,7 @@ import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
-import { dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
+import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
@@ -1735,12 +1735,17 @@ export function cityMap(
     frame = requestAnimationFrame(render);
   }
   const fire = fireControl();
+  const cargo = cargoControl();
   // Local to the open map. Publish the entire plan or leave every fleet alone.
   let closures:StreetPoint[]=[];
   if(vehicles)map.addEventListener('click',e=>{
     if(!e.shiftKey||moved||!world.contains(e.target as Node))return;
     const rect=map.getBoundingClientRect();
-    const p=roadAt({x:(e.clientX-rect.left-ox)/(2*scale),y:(e.clientY-rect.top-oy)/(2*groundY)});
+    const point={x:(e.clientX-rect.left-ox)/(2*scale),y:(e.clientY-rect.top-oy)/(2*groundY)};
+    if(cargo.toggle(point,clock)){
+      e.stopPropagation();e.preventDefault();dirty=true;return;
+    }
+    const p=roadAt(point);
     if(!p)return;
     e.stopPropagation();
     e.preventDefault();
@@ -1842,6 +1847,7 @@ export function cityMap(
         pedestrians.push(p);
       }
     }
+    const bypass=cargo.advance(clock);
     const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
       seconds => rides.forecast(clock + seconds), incident !== null);
@@ -1858,6 +1864,16 @@ export function cityMap(
       terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
     }
     if (draw && !classic) {
+      if(cargo.barrier){
+        const {x,y}=cargo.barrier;
+        c.save();c.translate(x*2,y*2);
+        c.fillStyle='#242438';c.fillRect(-4,-10,8,20);
+        for(let i=0;i<4;i++){
+          c.fillStyle=i%2?'#fff5ce':cargo.pending?'#ffaa34':'#e24838';
+          c.fillRect(-3,i*4-8,6,4);
+        }
+        c.restore();
+      }
       for(const {x,y} of closures){
         c.save();c.translate(x*2,y*2);
         c.fillStyle='#25223a';c.fillRect(-18,-5,36,12);
@@ -1869,7 +1885,7 @@ export function cityMap(
         c.restore();
       }
       lightStreets(c, ambient.night, 'fixtures');
-      dispatch(c, clock, false, incident);
+      dispatch(c, clock, false, incident,bypass);
     }
     // Mark only the actual route returned by the pedestrian network.
     if (draw && me.route.length) {
@@ -2307,7 +2323,7 @@ export function cityMap(
         return;
       }
     }
-    const hold = classic ? undefined : serviceTraffic(clock, incident);
+    const hold = classic ? undefined : serviceTraffic(clock, incident,bypass);
     const walkers = [...crowd.values()];
     const queued = queueWalkers([...walkers, ...outdoorLocals]);
     if (boarding.size) {
@@ -2952,7 +2968,7 @@ export function cityMap(
     if (!classic && ox+264*scale>0 && ox+180*scale<canvas.width &&
         oy+358*groundY>0 && oy+300*groundY<canvas.height)
       trailGate(c, clock, ambient.night, true);
-    if (!classic) dispatch(c, clock, true, incident);
+    if (!classic) dispatch(c, clock, true, incident,bypass);
     const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
     if (!classic) {

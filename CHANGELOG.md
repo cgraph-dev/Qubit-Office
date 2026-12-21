@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Porto — Uma segunda faixa liga o depósito à doca. Shift + clique seleciona a faixa em obras para a próxima saída do caminhão.
 - Paisagismo — Jardins do santuário, embarcações dos três cais e versões de luminárias, pedras e guarda-sóis com silhuetas próprias.
 - Arte — Sebos, tabuleiro de xadrez, relógio, praça de lanternas, ponte e mesas de piquenique substituem os jardins repetidos.
 - Trânsito — Shift + clique fecha ou reabre vias no mapa local. A rede preserva os pontos de embarque e só aceita planos com acesso aos destinos.

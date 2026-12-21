@@ -2,7 +2,7 @@ import { expect,it } from 'vitest';
 import { streetRoute,reroute,roadAt } from './diversions';
 import { streetFleet } from './harbor';
 import { scheduledTraffic } from './transit';
-import { dispatchAt,fireControl } from './dispatch';
+import { cargoControl,serviceGate,servicePeriod,dispatchAt,fireControl } from './dispatch';
 import { lines,timetable } from './journeys';
 
 it.each([[534,578],[798,365],[2800,246],[3712,246],[1808,255],[2148,481]])('finds a road-only bypass for %i,%i',(x,y)=>{
@@ -66,4 +66,26 @@ it('drains traffic through a west-side closure and rejoins the original lane wit
   expect(jump).toBeLessThan(12);
   expect(clearance).toBeGreaterThan(10);
   expect(cars.every(car=>car.lane.points===paths[0])).toBe(true);
+});
+
+it('holds a cargo diversion until the truck parks, then clears the closed lane in both directions',()=>{
+  const controller=cargoControl();
+  controller.advance(0);
+  expect(controller.toggle({x:241,y:636},3)).toBe(true);
+  expect(controller.pending).toBe(true);
+  expect(controller.advance(6)).toBe(false);
+  const t=servicePeriod.depot;
+  expect(controller.advance(t)).toBe(true);
+  expect(controller.pending).toBe(false);
+  let min=Infinity;
+  for(let frame=0;frame<t*60;frame++){
+    const now=t+frame/60;
+    const p=dispatchAt('depot',now,null,controller.advance(now));
+    min=Math.min(min,Math.hypot(p.x-241,p.y-636));
+    if(p.progress===1)expect([p.x,p.y]).toEqual([275,654]);
+    if(Math.hypot(p.x-275,p.y-643)<19)expect(serviceGate('depot',now,null,true).open).toBe(1);
+  }
+  expect(min).toBeGreaterThan(12);
+  controller.toggle({x:241,y:636},2*t);
+  expect(controller.advance(2*t)).toBe(false);
 });

@@ -46,7 +46,33 @@ const link: Point[] = [
 // Restricted spur off the waterfront collector. The public forecourt
 // stays on the far side of the fence, with no through traffic.
 const secureDrive: Point[] = [[1016,605],[1004,606],[996,611],[990,620],[990,686]];
-const roadLines = [...Object.values(drives), link, secureDrive.slice(3)];
+// Only depot traffic can enter this apron. Both branches share the gate,
+// crossing and loading stop, so the dock crane keeps its existing schedule.
+const apron: Point[] = [[222,633],[222,641],[225,646],[231,649],[249,649],
+  [255,647],[261,639],[265,636]];
+const roadLines = [...Object.values(drives), link, secureDrive.slice(3), apron];
+export const cargoBarriers = [{x:241,y:636},{x:241,y:649}] as const;
+export function cargoControl(){
+  let current = false, requested:number|null=null, cycle=-1;
+  function advance(t:number){
+    const next=Math.floor(t/servicePeriod.depot);
+    if(next!==cycle || t%servicePeriod.depot>=cargo.end || t%servicePeriod.depot<1){
+      current=requested===0;
+      cycle=next;
+    }
+    return current;
+  }
+  function toggle(p:StreetPoint,t:number){
+    if(p.x<228||p.x>255||p.y<629||p.y>656)return false;
+    const branch=p.y<642.5?0:1;
+    requested=requested===branch?null:branch;
+    advance(t);
+    return true;
+  }
+  return {advance,toggle,get barrier(){
+    return requested===null?undefined:cargoBarriers[requested];
+  },get pending(){return requested!==null && current===(requested===1);}};
+}
 export function accessLanes() {
   const path = new Path2D();
   for (const [first, ...rest] of roadLines) {
@@ -117,12 +143,12 @@ const crossings: [Site, number, number][] = [
   ['fire', 1216, 535],
   ['fire', 1100, 605],
 ];
-export function serviceTraffic(t: number, incident: Incident | null = inspection(t)) {
+export function serviceTraffic(t: number, incident: Incident | null = inspection(t), bypass=false) {
   // Each pair of crossings shares a vehicle. Sample its approach once.
   const closed: typeof crossings = [];
   for (const site of ['fire', 'depot'] as const) {
     for (const lead of [0, 0.5, 1, 1.5]) {
-      const car = dispatchAt(site, t + lead, incident);
+      const car = dispatchAt(site, t + lead, incident,bypass);
       if (!car.progress && !car.lift) continue;
       for (const crossing of crossings) {
         const [id, x, y] = crossing;
@@ -162,6 +188,7 @@ const prisonRelief = trip([
   [1018,560],[998,582],[990,597],[990,686],
 ], 29, 'prison');
 const cargo = trip(drives.depot, 5, 'cargo');
+const cargoBypass = trip([parked('depot'), ...apron,...drives.depot.slice(5)],cargo.run,'cargo');
 export const servicePeriod = { fire: motor.cycle + hydrant.cycle, depot: cargo.cycle };
 function onDrive(route: ReturnType<typeof trip>, distance: number): Point {
   const { path, lengths } = route;
@@ -248,8 +275,8 @@ export function fireControl(random = Math.random) {
   return { planClosures, report, advance, get closeWaterfront() { return active !== null && !active.relief; } };
 }
 
-export function dispatchAt(id: Site, t: number, incident: Incident | null = inspection(t)) {
-  const route = id === 'depot' ? cargo : incident ? responseRoute(incident) : motor;
+export function dispatchAt(id: Site, t: number, incident: Incident | null = inspection(t), bypass=false) {
+  const route = id === 'depot' ? (bypass?cargoBypass:cargo) : incident ? responseRoute(incident) : motor;
   const { run, length, end, call } = route;
   const phase = id === 'depot' ? t % cargo.cycle : incident ? t - incident.start : 0;
   const out = phase - 1,
@@ -335,23 +362,23 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   }
   c.restore();
 }
-export function serviceGate(id: Site, t: number, incident: Incident | null) {
+export function serviceGate(id: Site, t: number, incident: Incident | null,bypass=false) {
   const x = id === 'fire' ? 990 : 275;
   const y = id === 'fire' ? 648 : 643;
-  const unit = dispatchAt(id, t, incident);
+  const unit = dispatchAt(id, t, incident,bypass);
   const distance = Math.hypot(unit.x-x,unit.y-y);
   const authorized = unit.call === 'prison' || unit.call === 'cargo';
   return {x,y,open: authorized ? clamp((36-distance)/16) : 0};
 }
 
-export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null) {
+export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null,bypass=false) {
   c.save();
   c.scale(2, 2);
   for (const id of ['fire', 'depot'] as const) {
-    const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t, incident);
+    const { x, y, lift, angle, progress, stop, returning, call } = dispatchAt(id, t, incident,bypass);
     if (id === 'fire' && !foreground && call !== 'prison') response(c, t, stop, call === 'hydrant');
     if (!foreground) {
-      const gate = serviceGate(id, t, incident);
+      const gate = serviceGate(id, t, incident,bypass);
       c.save();
       c.translate(gate.x, gate.y);
       for (const d of [-1,1]) {
