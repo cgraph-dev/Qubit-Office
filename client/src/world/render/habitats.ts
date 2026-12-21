@@ -134,8 +134,12 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
       for (const d of [-1, 1]) {
         r(x + d * 5 - 3, y - 3, 6, 3, gold);
         const beat = (1-rest)*Math.sin(t*7+j);
-        oval(x+d*(8+beat),y-10-respond*6-beat*2,3,5,ink);
-        oval(x+d*(8+beat),y-9-respond*6-beat*2,1.5,2.8,'#535276');
+        c.save();
+        c.translate(x+d*5,y-16-respond*5);
+        c.scale(d,1);
+        c.rotate(-.25-.38*beat);
+        silhouette(c,'M0 0 Q7 1 4 13 Q1 12 0 6Z','#535276',ink,1.5);
+        c.restore();
       }
       if(exterior){
         c.save();
@@ -201,13 +205,17 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
         oval(d * (17+flutter), -30, 6, 8, '#edb9ac');
         for (let j=0;j<3;j++) r(d*14-3,-7+j*2,5,1,'#657493');
       }
-      oval(0, -28, 15, 16, '#97a2bd');
+      silhouette(c,'M-15 -32Q-14 -46 0 -45Q16 -46 15 -31L11 -19Q7 -11 0 -12Q-10 -12 -15 -32Z','#97a2bd','#59647e',1);
+      silhouette(c,'M-12 -32Q-6 -21 -7 -17L-13 -23Z','#7989a9');
       oval(-3,-36,9,5,'#bac9dc');
       for(let j=0;j<3;j++) r(-3,-35+j*2,7-j,1,'#7387a6');
       for (const d of [-1, 1]) {
         oval(d * 7, -26, 2, rest > .5 ? .6 : 2, ink);
         if (rest < .5) oval(d*7-.5,-27,.8,.8,ivory);
-        oval(d * 7, -17, 2, 5, ivory);
+        c.save();
+        c.scale(d,1);
+        silhouette(c,'M5 -19Q4 -10 13 -12Q9 -13 9 -20Z',ivory,'#685043',.65);
+        c.restore();
       }
       if(exterior)for(const d of [-1,1]){
         for(let i=0;i<3;i++)r(d*14+i*2-3,-5,1.5,2,ivory);
@@ -245,8 +253,10 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
       const coat = lion ? '#eda333' : ivory;
       oval(0, 0, 25, 4, '#70493666');
       for (const dx of [-13, -7, 7, 13]) {
-        r(dx - 2, -15, 5, 15, ink);
-        r(dx - 1, -14, 3, 12, coat);
+        c.save();
+        c.translate(dx,0);
+        silhouette(c,dx<0?'M-3 -17L-4 -9L-1 -5L-2 0H2L2 -7L0 -10L4 -16Z':'M-3 -17L-2 -9L-1 0H3L2 -10L4 -17Z',coat,ink,1.25);
+        c.restore();
       }
       if(exterior){
         r(-11,-27,13,1,lion?'#ffe397':'#fffef3');
@@ -269,15 +279,16 @@ export function animals(c: C, id: number, t: number, progress: number, exterior=
       for (const dx of [-13,-7,7,13]) r(dx-2,-3,5,2,lion?'#995130':ink);
       c.translate(15,-22+respond*11+rest*9+Math.sin(t*2+x));
       c.rotate(.1*Math.sin(t*1.7+x)*(1-rest));
-      if (lion && k === 1)
-        for (let j = 0; j < 10; j++) oval(10 * Math.cos(j * 0.63), 10 * Math.sin(j * 0.63), 6, 6, '#8e3f2a');
+      if (lion && k === 1) {
+        silhouette(c,'M-15 -3L-17 -10L-12 -9L-10 -15L-5 -13L-1 -18L5 -14L10 -15L11 -10L16 -9L14 -4L17 2L13 5L14 10L8 10L5 15L1 14L-4 18L-8 12L-14 11L-13 6L-18 2Z','#963e29',ink,1.2);
+        for(let j=0;j<12;j++){
+          c.rotate(Math.PI/6);
+          silhouette(c,'M-4 -7L0 -14L4 -6Z',j%2?'#b45028':'#dc792d');
+        }
+      }
       if (!lion) {
         r(-5, -17, 6, 17, ink);
         r(2, -16, 3, 9, ink);
-      }
-      if (lion && k===1) for(let j=0;j<12;j++) {
-        const angle=j*Math.PI/6;
-        oval(10*Math.cos(angle),10*Math.sin(angle),3,4,j%2?'#b45028':'#d67227');
       }
       for (const dx of [-6, 6]) {
         oval(dx, -8, 3, 4, coat);

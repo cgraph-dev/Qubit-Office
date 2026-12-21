@@ -476,9 +476,22 @@ export function foliage(base: HTMLCanvasElement, kind: Foliage) {
       const fruit = kind === 'orchard' && i % 5 === 0;
       const pink = kind === 'blossom';
       r(x - 1, y + 1, 3, 2, pink ? '#94345a84' : '#10373495');
-      r(x - 1, y, 3, 2, pink ? '#f68daa' : fruit ? '#ec5037' : '#6aa444');
-      r(x, y - 1, 2, 2, pink ? '#ffd3e0' : fruit ? '#ff8b38' : '#93bf51');
-      r(x, y - 1, 1, 1, pink ? '#fffeee' : fruit ? '#ffe386' : '#cfe87e');
+      if (pink) {
+        r(x-1,y,3,1,'#ffb9cf');
+        r(x,y-1,1,3,'#fff0ef');
+        r(x,y,1,1,'#ffc251');
+      } else if (fruit) {
+        r(x-1,y,3,2,'#d33e2d');
+        r(x,y+2,1,1,'#bb3922');
+        r(x,y-1,2,1,'#6aa444');
+        r(x-1,y,1,1,'#ffe386');
+      } else {
+        const d = i%2 ? 1 : -1;
+        r(x-1,y,3,1,'#6aa444');
+        r(x+d,y-1,1,1,'#cfe87e');
+        r(x-d,y+1,1,1,'#467d41');
+        r(x,y,1,1,'#93bf51');
+      }
     }
   }
   variants[kind] = tile;
