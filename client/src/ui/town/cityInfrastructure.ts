@@ -1,16 +1,20 @@
+import { landings, voyage } from './yacht';
+
 /** Shared infrastructure contract for the city audit and runtime validators.
  * Coordinates are in the harbor map's world units. This is deliberately data
  * first so the map, path tests and future editor can consume one plan. */
 export type InfrastructurePoint = readonly [number, number];
 
 export const districtPlan = {
-  northwest: ['forest', 'zoo', 'park', 'pool', 'football'],
+  northwest: ['forest', 'suburb'],
   culture: ['station', 'theatre', 'cafe', 'square'],
-  civic: ['school', 'hall', 'hotel', 'hospital', 'police'],
-  downtown: ['exchange', 'brokerage', 'market', 'restaurant', 'tower', 'arcade', 'pingpong'],
-  alpine: ['cave', 'castle', 'cemetery', 'dungeon', 'airport'],
-  east: ['homes', 'farm', 'garden', 'trailers', 'base', 'borough', 'studio', 'cinema', 'cabaret', 'redstreet', 'vice'],
-  waterfront: ['fire', 'depot', 'port', 'marina', 'beach', 'prison'],
+  civic: ['hall', 'hotel', 'hospital', 'police'],
+  downtown: ['exchange', 'brokerage', 'market', 'restaurant', 'tower', 'bank', 'tech', 'arcade', 'pingpong'],
+  alpine: ['cave', 'homes'],
+  east: ['farm', 'alley', 'trailers', 'base', 'borough', 'studio', 'cinema', 'cabaret', 'redstreet', 'vice'],
+  waterfront: ['fire', 'depot', 'port', 'marina', 'prison'],
+  recreation: ['airport', 'school', 'park', 'zoo', 'court', 'football', 'pool', 'beach', 'garden'],
+  memorial: ['castle', 'cemetery', 'dungeon'],
   offshore: ['island'],
 } as const;
 
@@ -26,7 +30,7 @@ export const criticalAccess = {
 export const utilitySites = [
   { id: 'power-substation', kind: 'power', at: [368, 680] as InfrastructurePoint, serves: ['civic', 'downtown', 'culture'] },
   { id: 'water-treatment', kind: 'water', at: [520, 724] as InfrastructurePoint, serves: ['civic', 'downtown', 'waterfront'] },
-  { id: 'waste-recycling', kind: 'waste', at: [300, 742] as InfrastructurePoint, serves: ['west', 'culture', 'waterfront'] },
+  { id: 'waste-recycling', kind: 'waste', at: [300, 742] as InfrastructurePoint, serves: ['northwest', 'culture', 'waterfront'] },
   { id: 'road-maintenance', kind: 'maintenance', at: [240, 720] as InfrastructurePoint, serves: ['northwest', 'culture', 'civic'] },
 ] as const;
 
@@ -37,10 +41,10 @@ export const floodZones = [
 ] as const;
 
 export const ferryRoute = {
-  terminal: [1720, 700] as InfrastructurePoint,
-  island: [1952, 88] as InfrastructurePoint,
+  terminal: landings[0],
+  island: landings[1],
   emergencyFallback: 'airport',
-  intervalMinutes: 20,
+  periodSeconds: 2 * voyage,
 } as const;
 
 /** Systems called out by the audit package that need a visible map anchor. */
@@ -66,7 +70,7 @@ export function validateInfrastructure(
     add(id + ':primary', known.has(plan.primary) && route('tower', plan.primary).length > 2,
       known.has(plan.primary) ? 'primary route reachable' : 'primary facility missing');
     for (const alt of plan.alternates)
-      add(id + ':alternate:' + alt, known.has(alt) && route('tower', alt).length > 2,
+      add(id + ':alternate:' + alt, known.has(alt) && route(plan.primary, alt).length > 2,
         known.has(alt) ? 'alternate access reachable' : 'alternate facility missing');
   }
   for (const site of utilitySites)
@@ -75,7 +79,7 @@ export function validateInfrastructure(
     add('flood:' + zone.id, zone.shelters.length >= 2, 'evacuation shelters declared');
   for (const system of citySystems)
     add('system:' + system.id, system.label.length > 0, system.label + ' map anchor configured');
-  add('ferry:terminal', ferryRoute.intervalMinutes > 0, 'scheduled ferry terminal configured');
+  add('ferry:terminal', ferryRoute.periodSeconds > 0, 'scheduled ferry terminal configured');
   add('ferry:fallback', known.has(ferryRoute.emergencyFallback), 'emergency fallback facility exists');
   return checks;
 }

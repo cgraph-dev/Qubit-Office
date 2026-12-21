@@ -210,19 +210,22 @@ export const roads = [
   'M1808 165V600 M1608 165V560Q1608 598 1648 598H1710Q1730 600 1740 600H2000 M2000 600V165 M1608 368H2000',
   // Two distributor streets join the airport approach, studios and night waterfront.
   'M2000 368H2284 M2284 368V165 M2284 368V534Q2284 600 2218 600H2000 M2148 165V600',
-  'M1262 396H1608',
+  'M1261 396H1608',
   'M510 537H558 M510 618H558 M534 537V618',
   'M734 284V308 M862 308H911 M911 275V308',
   'M496 16V138',
   'M1030 535H1136V605',
   'M976 605H1220 Q1260 605 1260 565 V410 Q1260 380 1284 356 L1312 328 Q1324 316 1324 286 V165',
+  // Precinct relief streets on either side of the police approach.
+  'M1064 134V190',
+  'M962 325V396',
 ];
 // Road hierarchy used by the exterior renderer and the path audit. The first
 // spine keeps cross-island traffic predictable while collectors feed districts
 // and local streets remain visually quieter.
 export const roadHierarchy = {
   primary: [roads[0], roads[4], roads[5]],
-  collector: [roads[1], roads[2], roads[6], roads[7], roads[8], roads[9], roads[10]],
+  collector: [roads[1], roads[2], roads[3], roads[6], roads[7], roads[8], roads[9], roads[10], roads[11], roads[12], roads[13], roads[14]],
 } as const;
 // Seven evenly spaced cars keep the two passes through the civic junction out of phase.
 export const fleetSizes = [10, 7, 10, 10, 8] as const;
@@ -242,8 +245,9 @@ export const junctions = [
     [x, 165],
     [x, 368],
   ]),
+  [1064, 134], [1064, 190], [962, 325], [962, 396], [1324, 165],
   [1808, 600],
-  [1264, 396],
+  [1261, 396],
   [1608, 396],
   [2148, 165],
   [2148, 368],

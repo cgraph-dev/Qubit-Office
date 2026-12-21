@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Duas novas ligações viárias perto da delegacia conectam o centro à via expressa e ao distrito comercial. As faixas centrais param antes dos cruzamentos.
 - Mapa — Ao arrastar ou usar o zoom, a câmera reaproveita a imagem anterior e recompõe os detalhes ao parar. A simulação continua durante o movimento.
 - Cidade — A via expressa ganhou acostamentos e túneis. A passarela do cinema fica separada do ônibus do aeroporto. A orla da praia tem um deque contínuo.
 - Visitas — As entradas ficam livres quando alguém passa. A lista da sala acompanha chegadas e saídas. O nome padrão do visitante aparece uma vez só.

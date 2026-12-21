@@ -22,5 +22,7 @@ for (const [district, sites] of Object.entries(districtPlan)) {
 assert.equal(utilitySites.length, 4);
 assert.equal(floodZones.length, 3);
 for (const system of citySystems) assert(system.id && system.label, 'map system missing label');
-assert(ferryRoute.intervalMinutes <= 30);
+assert.deepEqual(Object.values(districtPlan).flat().sort(), [...names].sort());
+assert.deepEqual([ferryRoute.terminal, ferryRoute.island], load("yacht").landings);
+assert.equal(ferryRoute.periodSeconds, 32);
 console.log('infrastructure plan passed:', checks.length, 'checks,', Object.keys(districtPlan).length, 'districts,', utilitySites.length, 'utilities,', floodZones.length, 'flood zones,', citySystems.length, 'map systems');

@@ -498,10 +498,14 @@ export function* coast(
   c.lineWidth = 40;
   c.stroke(express);
   // Clip only the paint, leaving the continuous asphalt intact at junctions.
-  const paint = new Path2D();
-  paint.rect(0, 0, cityWidth, cityHeight);
-  for (const [x, y] of junctions) paint.rect(x - 16, y - 16, 32, 32);
-  c.clip(paint, 'evenodd');
+  // Intersect exclusions separately. A single even-odd path brings paint
+  // back where two nearby junctions overlap (notably the farm approach).
+  for (const [x, y] of junctions) {
+    const paint = new Path2D();
+    paint.rect(0, 0, cityWidth, cityHeight);
+    paint.rect(x - 16, y - 16, 32, 32);
+    c.clip(paint, 'evenodd');
+  }
   line(markings, 1, '#ffe4a0', [6, 5]);
   c.restore();
   const [west, mid, east] = riverBridge;

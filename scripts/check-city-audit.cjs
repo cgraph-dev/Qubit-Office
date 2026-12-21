@@ -1,3 +1,4 @@
+require("./check-city-street-closures.cjs");
 const assert = require('node:assert/strict');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
 const harbor = load('harbor');
@@ -27,7 +28,7 @@ assert(geography.verticalCrossings.length >= 3, 'vertical crossing coverage is i
 assert(infra.citySystems.length >= 7, 'masterplan system anchors are incomplete');
 assert(infra.utilitySites.length === 4, 'utility compounds are incomplete');
 assert(infra.floodZones.every((zone) => zone.shelters.length >= 2), 'flood shelter coverage is incomplete');
-assert(infra.ferryRoute.intervalMinutes > 0, 'ferry schedule is missing');
+assert(infra.ferryRoute.periodSeconds > 0, 'ferry schedule is missing');
 
 console.log('city audit passed:', {
   destinations: 9,
