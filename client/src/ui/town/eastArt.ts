@@ -1,3 +1,6 @@
+import {pot} from './roomPlants';
+import {bed} from '../../art/town/horticulture';
+import {groundFinish} from '../../art/town/surfaces';
 import { slidingDoors } from './automaticDoor';
 import { coconut } from './palm';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
@@ -8,7 +11,7 @@ import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { windowBay } from './materials';
 import { eastLots, yardCart } from './eastLots';
-import { propSprite } from '../../world/render/props';
+
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
 type C = CanvasRenderingContext2D;
@@ -450,18 +453,27 @@ function depot(c: C) {
 
 function park(c: C) {
   const { box, panel, shape, roof, vent, glass } = brushes(c);
-  panel(2, 27, 144, 91, '#789957');
-  for (let i = 0; i < 120; i++)
-    box(5 + ((i * 79) % 138), 30 + ((i * 31) % 85), 2, 1, i % 2 ? '#b9bd74' : '#5c793f');
-  for (let i = 0; i < 24; i++) panel(2 + i * 6, 16, 6, 21, '#b88552');
-  box(2, 31, 144, 2, '#744630');
+  panel(1,10,146,112,'#443347');
+  c.fillStyle=groundFinish(c,'grass');c.fillRect(2,11,144,110);
+  c.fillStyle=groundFinish(c,'coast');c.fillRect(4,12,140,66);
+  for(const x of [4,83]){
+    panel(x,84,61,28,'#785344');
+    c.fillStyle=groundFinish(c,'hearth');c.fillRect(x+1,85,59,26);
+    for(const y of [86,109])box(x+1,y,59,.8,'#ffdea2');
+  }
+  for(let i=0;i<24;i++)panel(2+i*6,7,6,12,'#905539');
+  for(const y of [8,17])box(2,y,144,1,'#ffce87');
   for (const x of [11, 76]) {
     const stripe = x === 11 ? '#c55749' : '#318798';
     box(x - 1, 66, 62, 8, '#34283866');
     panel(x + 3, 63, 52, 7, '#485267');
     panel(x, 30, 58, 38, '#f1dfbf');
     returns(c, x, 33, 58, 34, 4);
-    roof(x - 1, 14, 60, 18, '#7b94a6');
+    roof(x-1,14,60,18,x===11?'#904354':'#316273');
+    for(let n=0;n<8;n++)box(x+3+n*7,19,1,11,'#fff8dd44');
+    for(const u of [x+2,x+55]){
+      box(u,34,2,30,'#ae805e');box(u,35,.75,27,'#ffe8b6');
+    }
     ledge(c, x + 1, 33, 56, 4, stripe, ivory);
     for (const u of [x+29,x+42]) {
       panel(u, 17, 11, 10, '#385270');
@@ -494,11 +506,13 @@ function park(c: C) {
     box(x + 36, 54, 1, 3, ivory);
     box(x + 25, 55, 1, 9, '#b28661');
     // A window box, two little reflectors and a radio aerial.
-    panel(x + 41, 52, 14, 4, '#a46042');
-    for (let j = 0; j < 5; j++) {
-      box(x + 42 + j * 2.4, 50, 2.3, 3, j % 2 ? '#66994a' : '#246143');
-      box(x + 42 + j * 2.4, 49 + j % 2, 1.6, 1.5, j % 2 ? '#ffe974' : '#fe95a3');
+    bed(c,x+40,57,15,x===11?0:2);
+    for(const u of [x+5,x+18,x+42,x+52]){
+      box(u,39,2,9,'#ffdfaa');
+      box(u,40,1,6,stripe);
     }
+    for(const u of [x+26,x+34])box(u,56,2,8,'#f5ba66');
+    box(x+25,53,12,1,ivory);
     box(x + 31, 12, 1, 12, ink);
     for (let j = 0; j < 3; j++) box(x + 26 + j, 13 + j * 2, 11 - 2 * j, 1, ink);
   }
@@ -510,9 +524,9 @@ function park(c: C) {
     [99, 69, 16, 12],
     [54, 95, 46, 9],
   ]) {
-    box(x, y, w, h, '#ceb47c');
-    for (let i = 0; i < 24; i++)
-      box(x + ((i * 29) % w), y + ((i * 7) % h), 1.4, 1, i % 2 ? '#e4ca94' : '#b18c60');
+    box(x-1,y-1,w+2,h+2,'#93755e');
+    c.fillStyle=groundFinish(c,'civic');
+    c.fillRect(x,y,w,h);
   }
   for (const x of [10, 76]) {
     for (let i = 0; i < 3; i++) panel(x + 21 - i, 66 + i * 2, 18 + i * 2, 3, '#c69965');
@@ -536,13 +550,14 @@ function park(c: C) {
     for (let i = 0; i < 10; i++) panel(x + i * 5, 112, 5, 9, '#b77a48');
     box(x, 116, 50, 2, '#764236');
   }
-  // Weathered stepping stones from the table to the fire ring.
-  for (let i = 0; i < 7; i++) {
-    const x = 55 + i * 6;
-    const y = 97 + (i % 2);
-    box(x, y, 5, 3, '#ad8669');
-    box(x, y, 5, 2, '#eed7a9');
+  for(const x of [12,133])pot(c,x,107,17,x===12?'ficus':'monstera');
+  for(const x of [22,121])bed(c,x-8,83,16,2);
+  for(const x of [56,91])pot(c,x,76,10,'flower',x);
+  for(const x of [55,91]){
+    box(x-2,105,4,8,ink);box(x-1,105,2,7,'#aa6549');
+    panel(x-3,100,6,7,'#ffbe57');box(x-1,101,2,4,ivory);
   }
+  for(const x of [12,93])bed(c,x,119,38,x===12?3:1);
   // Fire ring, picnic bench, enamel mugs and cooler.
   for (let i = 0; i < 12; i++)
     panel(40 + 11 * Math.cos(i * 0.524), 98 + 6 * Math.sin(i * 0.524), 5, 4, i % 2 ? '#ab9b88' : '#82767c');
@@ -1225,14 +1240,7 @@ function motion(c: C, id: string, t: number, night: number) {
       box(41 + 5 * v + Math.sin(v * 8), 89 - 13 * v, 2 + v * 3, 2, '#efe2cd68');
       box(106 + Math.cos(v * 6), 88 - 5 * v, 1, 1.4, '#ffffedbb');
     }
-    for (const x of [12, 135]) {
-      const tree = propSprite({ kind: 'tree', x, y: 102, seed: x });
-      c.save();
-      c.translate(x, 106);
-      c.transform(0.88, 0, 0.065 * Math.sin(t * 1.9 + x), 0.93, 0, 0);
-      c.drawImage(tree.canvas, -tree.ax, -tree.ay);
-      c.restore();
-    }
+    for(const x of [55,91])lamp(c,x,103,10,night*(.9+.1*Math.sin(t*5+x)));
     for (let i = 0; i < 7; i++) {
       const u = (i / 7 + t * 0.85) % 1;
       box(40 + Math.sin(7 * u + i) * 3, 99 - u * 13, 5 - u * 4, 6 - 4 * u, u < 0.46 ? '#fa6431' : '#ffe987');

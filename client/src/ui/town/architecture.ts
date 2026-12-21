@@ -1,3 +1,4 @@
+import {pot} from './roomPlants';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
@@ -946,7 +947,8 @@ export function building(
     c.fillStyle = marble;
     c.fillRect(6, 43, 88, 54);
     for (const x of [10, 77]) {
-      bed(c,x,97,15,x===10?1:3);
+      pot(c,x+4,97,10,x===10?'ficus':'monstera',x);
+      pot(c,x+12,97,8,'flower',x);
     }
     if (id === 'homes' || id === 'hotel') {
       for (const x of [9, 74])
