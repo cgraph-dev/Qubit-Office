@@ -17,9 +17,9 @@ const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
 }));
 const terraces = [
   // Stagger the roofs and reserve a full path width beside the spring.
-  [1240, 216, 220],
-  [1272, 216, 220],
-  [1304, 212, 220],
+  [1240, 220, 224],
+  [1272, 220, 224],
+  [1304, 220, 224],
   [1236, 264, 268],
   [1236, 308, 316],
   [1268, 312, 316],
@@ -28,14 +28,14 @@ const terraces = [
 // Vertical extent is shared by the roof, pointer target and walk checks.
 export const residences = [...cottages, ...terraces].map((house) => ({
   ...house,
-  height: house.district === 'suburb' ? 44 : house.y > 300 ? 32 : 34,
+  height: house.district === 'suburb' ? 44 : 32,
 }));
 type House = (typeof residences)[number];
 
 const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane];
 export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
 export const terracePaths = [
-  [1256, 220, 1304, 220],
+  [1256, 224, 1304, 224],
   [1216, 268, 1256, 268],
   [1216, 316, 1296, 316],
   ...terraces.map(spur),

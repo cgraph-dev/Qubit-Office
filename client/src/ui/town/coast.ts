@@ -110,6 +110,7 @@ export function* coast(
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       if (residentialPlot(x, y)) return;
+      if (x >= 2240 && [148,556].some(lane => y >= lane-14 && y-s.ay*k/groundPitch <= lane+14)) return;
       if (x >= memorial.x - 3 && x <= memorial.x + memorial.w + 3 &&
           y > memorial.y - 16 && y < memorial.y + memorial.h + s.ay * k / groundPitch) return;
       // The tree base may clear a gate while its crown still masks the entrance.
