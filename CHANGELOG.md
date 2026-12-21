@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Aeroporto — As duas saídas do estacionamento dão acesso ao viaduto. As faixas de pedestres ficam livres e a passarela termina na calçada.
 - À noite, os galpões do porto, o celeiro, os trapiches e as áreas de lazer recebem luzes nos pontos de uso.
 - Fachadas — Vidraças com cortinas, luzes embutidas nos beirais e reflexos noturnos usam as paletas dos ambientes internos. As luzes acompanham as janelas acesas.
 - Cidade — A iluminação das ruas e dos telhados fica atrás dos aviões e helicópteros.

@@ -67,6 +67,14 @@ export const publicSeats = [
   [3392, 604],
   [4052, 612],
 ] as const;
+// Two low-speed accesses use the vacant stalls. Keep the platform on the
+// south side and turn into the existing bus loop on dry land.
+export const terminalAccess = [
+  'M2158 165V110Q2158 95 2173 95H2256Q2272 95 2282 98H2298',
+  'M2219 165V110Q2219 95 2234 95',
+] as const;
+export const terminalParking = 'M4036 358V86Q4036 64 4058 64H4068Q4080 64 4080 78V92';
+
 // Separate inbound and outbound lanes on the airport viaduct.
 export const shuttleRoad =
   'M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88';

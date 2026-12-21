@@ -1,4 +1,4 @@
-import { shuttleRoad } from './expansion';
+import { shuttleRoad, terminalAccess } from './expansion';
 import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
@@ -204,7 +204,7 @@ export function* headlands() {
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
   const north = new Path2D(roads[4]);
-  const viaduct = new Path2D(shuttleRoad);
+  const viaduct = new Path2D([shuttleRoad,...terminalAccess].join(' '));
   c.save();
   c.beginPath();
   c.rect(0, -10, 850, 11);

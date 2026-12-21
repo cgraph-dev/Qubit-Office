@@ -4,7 +4,7 @@ import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
-import { footbridges, resortSides, districtShore, avenues, estate, expanded, shuttleRoad } from './expansion';
+import { footbridges, resortSides, districtShore, avenues, estate, expanded, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -76,7 +76,9 @@ export function districtGround(layers: StreetLayer[]) {
   const shore = new Path2D(districtShore);
   const walks = new Path2D();
   for (const [x, y, ...rest] of avenues) {
-    walks.moveTo(x === 2260 && y === 556 ? 2302 : x, y);
+    // The bridge apron stops at the sidewalk. A round cap centred on
+    // the crossing at 148 previously covered the expressway's north lane.
+    walks.moveTo(x === 2260 && y === 556 ? 2302 : x, x === 2260 && y === 148 ? 132 : y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
   }
   return (c: C) => {
@@ -147,7 +149,7 @@ export function districtGround(layers: StreetLayer[]) {
     for(const x of [3370,3461])box(x,526,1.4,148,'#ad774a');
     // The parking aisle joins the terminal loop on its north side.
     // The four foot exits are all on the opposite side of the stalls.
-    const aisle='M4036 358V86Q4036 64 4058 64H4068Q4080 64 4080 78V92';
+    const aisle=terminalParking;
     stroke(aisle,19,'#ecd194');
     stroke(aisle,16,'#424d62');
     for(let i=0;i<4;i++){
@@ -220,6 +222,12 @@ export function districtGround(layers: StreetLayer[]) {
     c.setLineDash([5, 5]);
     stroke(shuttleRoad, 0.8, '#ffe9b7');
     c.setLineDash([]);
+    // Break the raised kerb at each driveway. Stop lines stay outside
+    // the turning envelope of the scheduled bus.
+    box(2287,90,13,16,'#424d62');
+    box(2286,99,1,7,'#fff0c4');
+    box(4028,346,16,12,'#475165');
+    box(4037,345,7,1,'#fff0c4');
     const [gate, apron, span]=expanded.airport;
     // The airport forecourt and crossing always follow the public entrance.
     c.fillStyle=groundFinish(c,'transit');

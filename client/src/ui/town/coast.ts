@@ -7,7 +7,7 @@ import { motif } from '../../world/render/districtArt';
 import { finishes } from '../../world/layout/roomStyle';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
-import { expanded } from './expansion';
+import { expanded, terminalAccess } from './expansion';
 import { ruinCourt } from './ruinCourt';
 import { residentialPlot, residentialLayers } from './residential';
 import { bays, serviceLots } from './serviceDoors';
@@ -455,12 +455,12 @@ export function* coast(
       }
   }
   yield;
-  // Continue the drive aisles through the two unoccupied parking bays.
-  // Paint pedestrian crossings above both the asphalt and the paving.
-  for (const x of [2158, 2219]) {
-    r(x - 9, 124, 18, 30, '#39425b');
-    for (let i = 0; i < 6; i++) r(x - 8 + i * 3, 140, 1.5, 10, cream);
-  }
+  // The local aisle has a narrower section than the through road. Maintain
+  // a clear surface across the former grass gap at the transfer loop.
+  const access = new Path2D(terminalAccess.join(' '));
+  line(access,18,'#283245');
+  line(access,16,'#424d62');
+  line(access,.75,'#efd997',[4,5]);
   for (const y of [56, 95]) {
     r(2177, y - 7, 22, 14, '#39425b');
     for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
@@ -508,6 +508,13 @@ export function* coast(
   }
   line(markings, 1, '#ffe4a0', [6, 5]);
   c.restore();
+  // The curb must be cut after the expressway strokes. Keep the raised
+  // pedestrian strip on the parking side of the through lanes.
+  for (const x of [2158, 2219]) {
+    r(x - 8, 125, 16, 22, '#424d62');
+    for (let i = 0; i < 5; i++) r(x - 7 + i * 3, 135, 1.5, 9, cream);
+    r(x - 7, 132, 6, 1, cream);
+  }
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 23, mid + 20]) {
     r(west, v, east - west, 3, ink);

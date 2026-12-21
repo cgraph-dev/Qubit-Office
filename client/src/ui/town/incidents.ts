@@ -173,9 +173,11 @@ export function parkingIncident(c: C, time: number) {
   const roll = unit(t / 3),
     bounce = Math.sin(unit((t - 3) / 0.6) * Math.PI);
   const away = unit((t - 6) / 4);
-  const gap = 13 + 66 * (1 - roll) ** 1.4 + 4 * bounce + 65 * away;
+  // The west aisle spans 2111–2177. Both cars must clear the solar
+  // canopy, the parking boundary and the striped pedestrian spine.
+  const gap = 9 + 12 * (1 - roll) ** 1.4 + 2 * bounce + 12 * away;
   c.save();
-  c.translate(2140, 65);
+  c.translate(2144, 59);
   c.globalAlpha = Math.min(unit(t * 2), unit(10 - t));
   for (const sign of [-1, 1]) {
     c.save();
