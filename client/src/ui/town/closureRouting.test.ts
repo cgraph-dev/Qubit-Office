@@ -46,3 +46,24 @@ it('sends an engine to the hydrant around a closed waterfront block',()=>{
   expect(samples.some(p=>p.x===1078&&p.y===605)).toBe(true);
   expect(samples.every(p=>Math.hypot(p.x-1120,p.y-605)>10)).toBe(true);
 });
+
+it('drains traffic through a west-side closure and rejoins the original lane without jumping',()=>{
+  const {vehicles,paths}=streetFleet();
+  const cars=vehicles.fleets[0];
+  const pose=(car:typeof cars[number])=>car.lane.points[Math.floor(car.position)];
+  let previous=cars.map(pose),jump=0,clearance=Infinity;
+  vehicles.planClosures([{x:312,y:400}])!();
+  for(let i=0;i<6400;i++){
+    if(i===3400)vehicles.planClosures([])!();
+    vehicles.advance(.05,[]);
+    const next=cars.map(pose);
+    next.forEach((p,j)=>{
+      jump=Math.max(jump,Math.hypot(previous[j].x-p.x,previous[j].y-p.y));
+      if(i>2400&&i<3400)clearance=Math.min(clearance,Math.hypot(p.x-312,p.y-400));
+    });
+    previous=next;
+  }
+  expect(jump).toBeLessThan(12);
+  expect(clearance).toBeGreaterThan(10);
+  expect(cars.every(car=>car.lane.points===paths[0])).toBe(true);
+});
