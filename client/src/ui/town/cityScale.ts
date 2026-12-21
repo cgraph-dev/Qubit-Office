@@ -28,7 +28,7 @@ export function entranceScale(w: number, h: number) {
   // The model's double door spans 20 by 16 on a 100-unit elevation.
   return {
     sx: Math.max(0.52, Math.min(1.35, (cityScale.doorWidth * 100) / (20 * w * cityScale.plan))),
-    sy: Math.max(0.7, Math.min(1.35, (cityScale.doorHeight * 100) / (16 * h * cityScale.plan))),
+    sy: (cityScale.doorHeight * 100) / (16 * h * cityScale.plan),
   };
 }
 
@@ -53,3 +53,18 @@ export const speciesHeight = {
   giraffe: metres(5.1), cow: metres(1.42), pig: metres(.78), sheep: metres(.93),
   rabbit: metres(.43), duck: metres(.42), macaw: metres(.69), tortoise: metres(.32),
 };
+
+// Occupied levels and the roof volume above them, in metres. The parcel
+// projects north from the threshold. The next street can limit that rise.
+const skyline: Record<string, [number, number]> = {
+  tower: [5, 3], hotel: [3, 4], hall: [3, 3.6], theatre: [3, 3.6],
+  cinema: [3, 4], studio: [3, 3.6], alley: [4, 2.4], cabaret: [4, 3.6],
+  market: [2, 2.4], cafe: [3, 3], restaurant: [1, 2.8], station: [2, 2],
+  bank: [3, 3], exchange: [2, 3.6], brokerage: [2, 3.6], tech: [3, 3.6],
+  arcade: [3, 2.1], police: [3, 1.5], prison: [3, 2.7], school: [2, 5],
+  homes: [2, 3.6], suburb: [2, 4.2], castle: [2, 5.8],
+};
+export function elevationTarget(id: string) {
+  const section = skyline[id];
+  return section && Math.round(section[0] * cityScale.floor + planMetres(section[1]));
+}

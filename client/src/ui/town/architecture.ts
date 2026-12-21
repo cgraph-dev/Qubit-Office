@@ -767,7 +767,7 @@ export function building(
   } else if(id==='restaurant'){
     box(5,23,90,74,'#73342c');
     for(let x=7;x<95;x+=3) r(x,24,1,71,'#a85737');
-    for(const x of [10,29,53,72]) glass(x,30,17,19,true);
+    for(const x of [10,29,53,72]) glass(x,29,17,11,true);
     for(const x of [9,67]){
       glass(x,70,24,22,true);
       for(let j=1;j<5;j++) r(x+j*5,73,1,18,'#683636');
@@ -776,9 +776,9 @@ export function building(
     }
     for(const x of [5,36,61,92]) box(x,25,3,72,'#b15533');
     roofDeck(c,id);
-    ledge(c,3,50,94,5,'#48252b',gold);
+    ledge(c,3,41,94,4,'#48252b',gold);
     door();
-    banner(names[id],'#812135',53);
+    banner(names[id],'#812135',44);
     for(const x of [10,90]){
       r(x-1,51,2,16,ink);
       disc(x,60,5,ink); disc(x,60,4,red);

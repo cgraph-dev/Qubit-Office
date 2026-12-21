@@ -47,3 +47,15 @@ it('fits expanded storefronts between neighbouring entrances', () => {
     expect(lots[right][0] - lots[left][0] - span(left) - span(right), left).toBeGreaterThanOrEqual(2);
   }
 });
+
+it('keeps projected double doors at adult scale even on shallow lots',async()=>{
+  const { entranceScale, cityScale, elevationTarget } = await import('./cityScale');
+  const sites: typeof lots = {};
+  for(const [id,[x,y,w,h]] of Object.entries(lots))sites[id]=[x/2,y/2,w/2,h/2];
+  for(const [id,lot] of Object.entries(sites)){
+    if(!elevationTarget(id))continue;
+    const h=facadeHeight(id,sites);
+    expect(h,id).toBeGreaterThan(40);
+    expect(entranceScale(frontageWidth(id,lot[2]),h).sy*h*.32,id).toBeCloseTo(cityScale.doorHeight);
+  }
+});

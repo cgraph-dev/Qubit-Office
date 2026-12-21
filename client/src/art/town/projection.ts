@@ -1,3 +1,4 @@
+import { elevationTarget } from '../../ui/town/cityScale';
 import { setback } from './forecourt';
 // North/south ground foreshortening. West/east distances and vertical art
 // keep their native scale. Both hit tests and culling use the same camera.
@@ -16,9 +17,7 @@ export function facadeHeight(id: string, lots: Record<string, [number, number, n
   h -= Math.round(d * 0.53);
   // The airport promenade and the east-west roads run immediately
   // behind these plots, independently of the next northern doorway.
-  if (id === 'school') return 92;
-  if (id === 'castle') return 98;
-  if (['tower', 'police', 'station', 'tech', 'homes', 'prison'].includes(id)) h += 9;
+  h = elevationTarget(id) ?? h;
   for (const [otherX, otherY] of Object.values(lots)) {
     if (otherY >= y || Math.abs(otherX - x) >= w / 2 + 10) continue;
     h = Math.min(h, Math.floor((y - d - otherY - 10) * groundPitch));
