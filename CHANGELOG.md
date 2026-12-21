@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Arte — Sebos, tabuleiro de xadrez, relógio, praça de lanternas, ponte e mesas de piquenique substituem os jardins repetidos.
 - Trânsito — Shift + clique fecha ou reabre vias no mapa local. A rede preserva os pontos de embarque e só aceita planos com acesso aos destinos.
 - Leste — Piscina e quadra junto à escola, parque na orla, praça de espectadores e seis pavilhões distintos.
 - Ruas — Novos caminhos na serra, praças de música no oeste, estufas no bairro agrícola e feira no cais.

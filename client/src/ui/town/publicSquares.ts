@@ -1,6 +1,6 @@
 import { tools, bed, seat } from '../../art/town/horticulture';
 import { groundFinish } from '../../art/town/surfaces';
-import { ledge } from '../../art/town/roofForms';
+import { ledge, gable, cupola } from '../../art/town/roofForms';
 import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
@@ -35,6 +35,41 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     const {canvas,width,height,ax,ay}=streetProp('tree',x,y);
     c.drawImage(canvas,x-ax,y-ay,width,height);
   };
+  // Station bookstalls and an open-air chess court.
+  floor(190,350,92,44,'coast');
+  for(const [i,x] of [194,223,252].entries()){
+    box(x,366,24,21,'#453244');
+    gable(c,x-2,352,28,16,'#367883','#2d4056','#f3c774','#fef1d4');
+    for(let j=0;j<6;j++)box(x+2+j*3.4,371+(j+i)%3,2.7,8,['#ed8651','#8acbc0','#efc468'][(i+j)%3]);
+    box(x+1,382,22,2,'#deac76');
+  }
+  floor(190,409,68,58,'hearth');
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    box(200+6*i,414+6*j,6,6,(i+j)%2?'#435162':'#ffdfaa');
+    if(j===1||j===6)oval(203+6*i,417+6*j,2.4,2,j===1?'#ba4135':'#3aa394');
+  }
+  // Old campus grounds, a clock pavilion and a stepped reading terrace.
+  floor(520,38,70,62,'civic');
+  for(const x of [530,568])box(x,64,6,25,'#773c37');
+  ledge(c,525,66,55,14,'#347073','#ffce71');
+  cupola(c,552,54,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
+  oval(552,65,8,8,'#533143');oval(552,65,7,7,'#ffecbc');
+  box(551,60,1,6,'#50334b');box(551,65,5,1,'#50334b');
+  bed(c,526,95,20,1);bed(c,563,95,20,2);
+  floor(602,44,74,60,'grove');
+  for(const x of [621,657]){seat(c,x,69);seat(c,x,96,'coast');}
+  // Stone lantern courtyard and arched bridge at the residential spring.
+  floor(1038,350,72,68,'crystal');
+  for(const x of [1052,1092]){
+    box(x,370,6,31,'#645977');box(x-4,365,14,13,'#453754');
+    box(x-2,367,10,9,'#ffca73');ledge(c,x-6,365,18,8,'#473a68','#ffcf72');
+    bed(c,x-8,410,22,2);
+  }
+  oval(1163,470,32,21,'#445868');oval(1163,469,30,19,'#2ba3ad');
+  for(let j=-8;j<=8;j++){
+    const v=460+j*j*.12;
+    box(1162+j*4,v,3.8,12,'#e1a361');box(1162+j*4,v,3.8,2,'#973f3c');
+  }
   // Two rows of fishmongers and produce awnings face the quay arcade.
   for(const [j,x] of [764,804,844,884,924,964].entries()){
     for(const y of [686,743]){

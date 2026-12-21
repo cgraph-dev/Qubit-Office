@@ -12,49 +12,26 @@ import { memorialGarden } from './sanctuary';
 
 type C = CanvasRenderingContext2D;
 
-// Public gardens take over the old sites without moving their street crossings.
-export function commons(c: C, x: number, y: number, w: number, h: number, kind: number) {
-  const { box } = tools(c);
-  box(x, y, w, h, '#58764c');
-  box(x + 1, y + 1, w - 2, h - 2, kind === 2 ? '#638975' : '#92b964');
-  c.save();
-  c.globalAlpha=.72;
-  c.fillStyle=groundFinish(c,'grass');
-  c.fillRect(x+1,y+1,w-2,h-2);
-  c.restore();
-  turf(c, x + 1, y + 1, w - 2, h - 2);
-  const a = x + w / 2,
-    b = y + h / 2;
-  for (const [d, color] of [
-    [6, '#977858'],
-    [5, '#efd29c'],
-    [3, '#f9dfb4'],
-  ] as const) {
-    box(x, b - d, w, 2 * d, color);
-    box(a - d, y, 2 * d, h, color);
+// A walled fountain court and a separate timber picnic deck at the aviary.
+function zooCourts(c:C){
+  const {box}=tools(c);
+  c.fillStyle=groundFinish(c,'grove');
+  c.fillRect(2958,404,138,88);
+  for(const x of [2964,3060]){
+    seat(c,x+15,454);
+    for(const y of [424,484])bed(c,x,y,30,2);
   }
-  // Inlaid cross walks share the same room tile scale as the adjoining courts.
-  c.fillStyle=groundFinish(c,kind===0?'grove':kind===1?'hearth':'crystal');
-  c.fillRect(x,b-4,w,8);
-  c.fillRect(a-4,y,8,h);
-  for(const d of [-1,1]){
-    for(let i=5;i<w-5;i+=8){
-      if(Math.abs(x+i-a)<8) continue;
-      box(x+i,b+d*4.5,2,.8,'#946345');
-      box(x+i,b+d*4.5,1,.6,'#ffe68f');
-    }
+  basin(c,3027,448);
+  c.fillStyle=groundFinish(c,'hearth');
+  c.fillRect(3072,630,126,42);
+  for(const x of [3080,3120,3160]){
+    box(x,644,28,14,'#573a44');
+    for(let j=0;j<4;j++)box(x+1,645+3*j,26,2.5,'#e3a362');
+    for(const y of [638,661])box(x+2,y,24,4,'#a85b42');
   }
-  for (const u of [x + 6, a + 10]) {
-    for (const v of [y + 8, y + h - 5]) bed(c, u, v, Math.floor(w / 2 - 16), kind);
-  }
-  if (w >= 112 && h >= 66) for (const u of [x + 17, x + w - 17]) seat(c, u, b - 6);
-  if (h < 66) return;
-  basin(c,a,b);
 }
-
-const easternCommons=[[2958,404,138,88,0],[3072,630,126,42,1]] as const;
 export function districtGround(layers: StreetLayer[]) {
-  for(const [x,y,w,h] of easternCommons)if(h>=66)layers.push(fountainLayer(x+w/2,y+h/2));
+  layers.push(fountainLayer(3027,448));
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -140,7 +117,7 @@ export function districtGround(layers: StreetLayer[]) {
     // Ground under the zoo annex and the school's entrance square.
 
     turf(c, 2952, 420, 148, 300);
-    for(const [x,y,w,h,k] of easternCommons)commons(c,x,y,w,h,k);
+    zooCourts(c);
     c.fillStyle=groundFinish(c,'civic');
     c.fillRect(3368,398,96,130);
     for (let j = 0; j < 6; j++) box(3369, 393 + j * 22, 94, 1, '#b99c82');
