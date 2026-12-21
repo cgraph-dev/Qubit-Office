@@ -2,7 +2,7 @@ import {providerPanel} from './provider-panel';
 import {h} from '../dom';
 import {createAvatar} from '../avatar';
 import type {AgentInfo} from '../../../../shared/types';
-import type {Member,Team,TeamAction,CityTool} from '../../../../shared/city-team';
+import type {Member,Team,TeamAction} from '../../../../shared/city-team';
 import {cityBadge} from './city-badges';
 
 const button=(text:string,click:()=>void)=>h('button',{type:'button',text,on:{click}});

@@ -29,7 +29,7 @@ export function district(place: string) {
 export function ground(c:CanvasRenderingContext2D, place:string, x:number,y:number,street:number) {
   const {kind,grove,road}=district(place);
   paintTerrain(c,kind as TerrainKind,x,y,c.canvas.width,c.canvas.height);
-  const [base,accent]=colors[kind];
+  const [,accent]=colors[kind];
   if(grove)return;
   for(let i=x;i<x+c.canvas.width;i+=32){
     if(kind==='pier'||kind==='sand'){
@@ -37,7 +37,7 @@ export function ground(c:CanvasRenderingContext2D, place:string, x:number,y:numb
       c.fillStyle='#f0c287';c.fillRect(i,street+26,6,4);
     }else if(road){
       paintRoad(c,i,street,32,35,kind as TerrainKind);
-    }else if(!road){
+    }else{
       if(kind==='pool')continue;
       const h=12+Math.abs(i*13)%21;
       c.fillStyle='#17172c';c.beginPath();c.moveTo(i,street+h);c.lineTo(i+13,street);c.lineTo(i+26,street+h);c.fill();

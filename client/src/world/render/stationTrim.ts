@@ -57,8 +57,7 @@ const accents: Record<Department, [number, number, string]> = {
 const gold = '#ffc771',
   gleam = '#fff0b5',
   bronze = '#995138',
-  jade = '#47d3cf',
-  indigo = '#241c41';
+  jade = '#47d3cf';
 export function finishStation(c: CanvasRenderingContext2D, d: Department) {
   const r = (x: number, y: number, w: number, h: number, color: string) => {
     c.fillStyle = color;

@@ -21,7 +21,7 @@ import {tr} from '../../../../shared/i18n';
 import {recruits} from '../../../../shared/residents';
 import type {AgentInfo} from '../../../../shared/types';
 import {formats} from '../../../../shared/city-deliverables';
-import {staffOffice,reviewExpired,type CityTool,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
+import {staffOffice,reviewExpired,type Team,type TeamAction,type Member,type TeamJob} from '../../../../shared/city-team';
 import catalog from '../../../../scripts/city-skills.lock.json';
 import {h} from '../dom';
 import {createAvatar} from '../avatar';
@@ -143,7 +143,6 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     if(last&&!rows.has(person))rows.set(person,member(last));
     return rows;
   }
-  const picked=()=>directory().get(person);
   const channel=()=>group?'room/'+(threadSite||place||'city'):'dm/'+person;
   function toggle(open:boolean){
     root.classList.toggle('city-team-open',open);
