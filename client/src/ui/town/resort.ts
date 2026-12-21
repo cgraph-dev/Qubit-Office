@@ -30,24 +30,42 @@ export function parasol(c: C, x: number, y: number, index:number) {
       for (let i = 0; i < 4; i++) box(x + dx - 4, y - 2 + i * 4, 8, 2, color);
     }
   box(x - 1, y - 16, 2, 16, ink);
-  oval(x, y - 14, 16, 9, ink);
+  oval(x, y - 13, 14, 7, '#352f4666');
   c.save();
   c.translate(x, y - 16);
   c.scale(1, 0.56);
   // Sail shades, ribbed cabanas, beach umbrellas and cafe canopies.
-  const sides=[6,8,4,10,12,8,6][design];
+  const sides=[
+    6,5,8,7, 8,10,12,6, 4,4,4,4, 10,12,8,6,
+    12,14,10,8, 8,6,10,12, 6,8,10,12,
+  ][index];
+  const cut=index%4;
+  const scallop=[0,2,3,1.5][cut];
+  c.scale([1,.88,1,.94][cut],[1,1.08,.88,1.16][cut]);
+
   const radius=[16,15,19,16,15,17,14][design];
-  c.rotate([0,.39,.785,0,.26,0,.52][design]);
+  c.rotate([0,.39,.785,0,.26,0,.52][design]+[0,.12,-.12,.22][cut]);
   for (let i = 0; i < sides; i++) {
     c.beginPath();
     const start=i*2*Math.PI/sides,end=(i+1)*2*Math.PI/sides;
     c.moveTo(0,0);
     c.lineTo(radius*Math.cos(start),radius*Math.sin(start));
-    if(design===0||design===2||design===5)c.lineTo(radius*Math.cos(end),radius*Math.sin(end));
+    if(scallop){
+      const midpoint=(start+end)/2;
+      const r=radius+scallop*(cut===2?-2:1);
+      c.quadraticCurveTo(r*Math.cos(midpoint),r*Math.sin(midpoint),radius*Math.cos(end),radius*Math.sin(end));
+    }else if(design===0||design===2||design===5)c.lineTo(radius*Math.cos(end),radius*Math.sin(end));
     else c.arc(0,0,radius,start,end);
     c.closePath();
     c.fillStyle = i % 2 || design===5 ? color : linen;
     c.fill();
+  }
+  if(cut===1||cut===3){
+    c.fillStyle=ink;
+    for(let i=0;i<sides;i++){
+      const a=i*2*Math.PI/sides;
+      c.beginPath();c.arc((radius-1)*Math.cos(a),(radius-1)*Math.sin(a),1.2,0,Math.PI*2);c.fill();
+    }
   }
   if(design===3||design===5||design===6){
     c.strokeStyle=design===3?ink:linen;c.lineWidth=1.6;

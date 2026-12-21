@@ -27,7 +27,7 @@ async function review(){
       const sheet=document.createElement('canvas');
       sheet.width=1400;sheet.height=Math.ceil(labels.length/7)*192;
       const g=sheet.getContext('2d');
-      const art=new Set();
+      const art=new Set(), shapes=new Set(), roofs=new Set();
       for(const [i,name] of labels.entries()){
         const tile=document.createElement('canvas');
         tile.width=200;tile.height=164;
@@ -37,13 +37,19 @@ async function review(){
           const [kind,index='0']=name.split(' ');const p=streetProp(kind,500,310,+index);
           c.drawImage(p.canvas,-p.ax,-p.ay,p.width,p.height);
         }else if(i<props.length+sites.length){
-          const [x,,site]=shelters[i-props.length];
-          shelter(c,0,0,0,site,x);
+          const [x,y,site]=shelters[i-props.length];
+          shelter(c,0,0,0,site,x,y);
          }else if(name.startsWith('pavilion')){
           c.setTransform(1.6,0,0,1.6,100,5);pavilion(c,0,+name.split(' ')[1]);
         }else parasol(c,0,-12,i-props.length-sites.length);
         const pixels=c.getImageData(0,0,200,164).data;
         if(!pixels.some(n=>n))throw Error('Missing artwork '+name);
+        if(i>=props.length && i<props.length+sites.length+shades.length){
+          const mask=Array.from(pixels.filter((_,k)=>k%4===3),a=>a>127?1:0).join('');
+          const set=name.startsWith('resort ')?shapes:roofs;
+          if(set.has(mask))throw Error('Repeated silhouette '+name);
+          set.add(mask);
+        }
         const key=tile.toDataURL();
         if(art.has(key))throw Error('Duplicate artwork '+name);
         art.add(key);
@@ -52,9 +58,11 @@ async function review(){
         g.drawImage(tile,x,y);
         g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
       }
-      return {unique:art.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+      return {unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
     const {image,...counts}=result;
+    assert.equal(counts.canopies,counts.stops);
+    assert.equal(counts.shadeShapes,28);
     assert.equal(counts.unique,counts.stops+22+28+6);
     assert.equal(counts.profiles,counts.houses);
     if(process.argv[2])await fs.writeFile(process.argv[2],Buffer.from(image.split(',')[1],'base64'));

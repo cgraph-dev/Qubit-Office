@@ -17,7 +17,25 @@ export const shelters = [...new Map(lines.flatMap(({ stops }) =>
   stops.map(([x, y, site]) => [x + ',' + y, [x, y,site]] as const),
 )).values()];
 export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
-export function shelter(c: C, x: number, y: number, night = 0, site='station', location=0) {
+// Eave heights at five-unit intervals, west to east. Interchanges use
+// their actual curb coordinates, including the two stops for each line.
+const canopies:Record<string,string>={
+  '168/344':'123444321', '168/472':'440044004', '460/600':'012343210',
+  '788/632':'032103210', '844/632':'104404401', '912/632':'011223344',
+  '768/444':'122444221', '604/524':'414141414', '448/524':'041204120',
+  '568/120':'023202320', '712/272':'214444412', '568/304':'223343322',
+  '692/324':'012041234', '852/284':'222444222', '996/304':'411444114',
+  '1144/624':'422222224', '1000/556':'404040404', '1400/416':'042004200',
+  '1520/416':'024202420', '1584/236':'442200224', '1360/212':'001434100',
+  '1756/148':'123432100', '1920/148':'444333222', '1932/352':'221414122',
+  '1680/344':'332112233', '1728/576':'034303430', '1868/576':'013414310',
+  '2056/576':'142414241', '2208/576':'404222404', '2204/344':'432101234',
+  '2076/344':'440330220', '2324/132':'222333444', '2480/260':'014131410',
+  '2856/388':'441141144', '2560/388':'024323420', '3320/388':'124212421',
+  '3432/388':'012444210', '3572/388':'112343211', '3916/388':'013333310',
+  '3240/164':'444210000',
+};
+export function shelter(c: C, x: number, y: number, night = 0, site='station', location=0, curb=0) {
   const district = districtStyle(site);
   const [trim, fascia, accent, light] = finishes[district];
   const ink = '#182a42';
@@ -41,13 +59,10 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
     r(u, -29, 0.6, 25, '#6194a1');
   }
   // The roof profile stays inside the same 38-unit vertical clearance.
+  const profile=canopies[location+'/'+curb];
   for(let i=0;i<37;i++){
-    const u=Math.abs(i-18)/18;
-    const rise=Math.round(district==='coast'? 2+1.6*Math.cos(i*.38):
-      district==='hearth'? 4-u*4 : district==='grove'? 4-4*u*u :
-      district==='theatre'? 2+1.5*Math.cos(i*.68) :
-      district==='crystal'? 4*Math.abs(1-2*u) :
-      district==='studio'? i/10 : district==='transit'? 2+(i<6||i>30?0:2) : u<.6?4:1);
+    const k=Math.min(7,Math.floor(i/4.5)),t=i/4.5-k;
+    const rise=profile?Math.round(+profile[k]*(1-t)+ +profile[k+1]*t):2;
     r(i-23,-34-rise,1,4+rise,ink);
     r(i-23,-33-rise,1,2+rise,fascia);
     r(i-23,-33-rise,1,1,light);
@@ -237,7 +252,7 @@ export function roadTransit(
 
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     for (const [x, y,site] of shelters) {
-      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site,x));
+      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site,x,y));
       layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
         body(c);
         shelterLights(c, x * 2, y * 2, night);
