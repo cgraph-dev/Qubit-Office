@@ -6,6 +6,26 @@ const assert = require('node:assert/strict');
   try {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: process.env.CITY_REDUCE ? 'reduce' : 'no-preference' });
     p.setDefaultTimeout(5000);
+    // Invalid assignments silently retain the preceding brush. Check each
+    // distinct color once, including atlas work on detached canvases.
+    await p.addInitScript(() => {
+      const checked = new Set(), invalid = new Set();
+      window.cityBrushes = () => ({ count: checked.size, invalid: [...invalid] });
+      for (const key of ['fillStyle', 'strokeStyle', 'shadowColor']) {
+        const proto = CanvasRenderingContext2D.prototype;
+        const desc = Object.getOwnPropertyDescriptor(proto, key);
+        Object.defineProperty(proto, key, {
+          ...desc,
+          set(value) {
+            if (typeof value === 'string' && !checked.has(value)) {
+              checked.add(value);
+              if (!CSS.supports('color', value)) invalid.add(value);
+            }
+            desc.set.call(this, value);
+          },
+        });
+      }
+    });
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto((process.env.CITY_URL||'http://127.0.0.1:4747')+'/?mock=1&city=1&speed=0.001&hora=13');
@@ -132,6 +152,10 @@ const assert = require('node:assert/strict');
     await p.locator('.ui-agent').first().click();
     await p.locator('.ui-social').first().waitFor({state:'attached'});
     assert.equal(await p.locator('.office-practice').count(),0);
+    const brushes = await p.evaluate(() => window.cityBrushes());
+    console.log(brushes.count, 'distinct canvas color strings');
+    assert.ok(brushes.count > 0);
+    assert.deepEqual(brushes.invalid, []);
     assert.deepEqual(errors, []);
   } finally {
     await b.close();
