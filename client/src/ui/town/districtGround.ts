@@ -1,3 +1,4 @@
+import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
@@ -143,16 +144,36 @@ export function districtGround(layers: StreetLayer[]) {
     c.fillRect(3368,398,96,130);
     for (let j = 0; j < 6; j++) box(3369, 393 + j * 22, 94, 1, '#b99c82');
     for (const u of [3370, 3436]) bed(c, u, 522, 26, 0);
-    for (let i = 0; i < 4; i++) {
-      const y = 114 + i * 62;
-      box(4024, y - 42, 62, 46, '#3f4b60');
-      for (let j = 0; j < 5; j++) {
-        box(4026 + j * 12, y - 39, 1, 16, '#fff3d4');
-        box(4026 + j * 12, y - 14, 1, 16, '#fff3d4');
-        if ((i + j) % 3 === 0) continue;
-        box(4029 + j * 12, y - 38, 7, 13, j % 2 ? '#e09545' : '#75c1cc');
-        box(4030 + j * 12, y - 31, 5, 3, '#34425a');
+    c.fillStyle=groundFinish(c,'civic');
+    c.fillRect(3368,522,98,154);
+    for(const x of [3370,3461])box(x,526,1.4,148,'#ad774a');
+    // The parking aisle joins the terminal loop on its north side.
+    // The four foot exits are all on the opposite side of the stalls.
+    const aisle='M4036 358V86Q4036 64 4058 64H4068Q4080 64 4080 78V92';
+    stroke(aisle,19,'#ecd194');
+    stroke(aisle,16,'#424d62');
+    for(let i=0;i<4;i++){
+      const y=[92,156,216,280][i];
+      box(4034,y-24,53,48,'#424d62');
+      for(const d of [-1,1]){
+        for(let j=0;j<=3;j++)box(4048+j*12,y+(d<0?-22:7),.8,15,'#feebbc');
+        for(let j=0;j<3;j++){
+          if((i+d+j)%3===0)continue;
+          c.save();
+          c.translate(4054+j*12,y+d*15);
+          c.scale(.72,.72);
+          roadVehicle(c,[1,2,4,0][(i+j)%4],-d*Math.PI/2,0,false);
+          c.restore();
+        }
       }
+      for(let j=0;j<5;j++)box(4077,y-6+2.6*j,7,1.3,'#ffecbb');
+    }
+    for(let y=98;y<339;y+=12)box(4035.5,y,1,6,'#ffe8b3');
+    // Paired butterfly beds beside the zoo exit, between the two through paths.
+    for(const x of [3248,3304]){
+      box(x,630,44,20,'#34563e');
+      box(x+1,631,42,18,'#8faa50');
+      bed(c,x+3,646,38,x===3248?2:1);
     }
     for (const [w, color] of [
       [20, '#69554e'],
@@ -228,20 +249,26 @@ export function districtGround(layers: StreetLayer[]) {
         box(x, 1084, 4, 2, '#fce8b9');
       }
     }
-    // Connect each shelter to the concourse without extending the vehicle loop.
-    for (const x of [3460, 3760, 4000]) {
+    // Each bus platform stays on the pedestrian side of the loop.
+    for(const x of [2560,2856,3228,3320,3432,3572,3916]){
       c.fillStyle=groundFinish(c,'transit');
-      c.fillRect(x-16,348,32,18);
-      c.fillRect(x-5,366,10,16);
-      for(const d of [-1,1])box(x+d*5,366,.65,16,'#ba8144');
-      for (const u of [x - 36, x + 16]) bed(c, u, 364, 20, 1);
-      box(x - 12, 350, 24, 12, '#548591');
-      seat(c, x, 362);
-      ledge(c, x - 15, 353, 30, 7, '#336079', '#f7bc6c');
+      c.fillRect(x-16,386,32,8);
+      for(let j=-12;j<=12;j+=3)box(x+j,389,1.8,1.5,'#ffcb71');
     }
-    for (const x of [3380, 3430]) {
-      box(x - 8, 574, 16, 55, '#73573d');
-      for (let i = 0; i < 4; i++) bed(c, x - 7, 586 + i * 13, 14, 1);
+    // Sheltered courts around a shared pedestrian square. Keep the centre
+    // and all four through routes free, including the reserved west seat.
+    for(const x of [3389,3440]){
+      for(const y of [564,636,672]){
+        box(x-17,y-14,34,16,'#3f664d');
+        box(x-16,y-13,32,14,'#87a75d');
+        bed(c,x-14,y,28,x===3389?2:1);
+      }
+    }
+    for(const x of [3376,3452]){
+      box(x-1,586,2,12,'#423447');
+      box(x-3,582,6,6,'#382741');
+      box(x-2,583,4,4,'#ffdc84');
+      ledge(c,x-4,582,8,2,'#326262','#ffca72');
     }
     c.drawImage(tile, ...estate);
   };
@@ -301,6 +328,16 @@ export function districtLife(c: C, t: number, night: number) {
       oval(u, v, 3, 3, '#a4ffdc33');
       oval(u, v, 0.8, 0.8, i % 2 ? '#e7ffd1' : '#c6fbff');
     }
+  }
+  for(let i=0;i<9;i++){
+    const x=3268+(i%2)*54+17*Math.sin(t*.8+i*12);
+    const y=633+7*Math.cos(t*1.35+i*2.7);
+    for(const d of [-1,1]){
+      const wing=.5+1.4*Math.abs(Math.sin(t*7+i));
+      oval(x+d*wing,y,wing,1.8,i%2?'#ffbf45':'#8d70e3');
+      oval(x+d*wing,y-.6,.6,.7,'#fff6d8');
+    }
+    box(x-.4,y-1,.8,3,'#402443');
   }
   // Taxiing baggage carts pause at the loading bays and reverse.
   for (const x of [2570, 3680]) {

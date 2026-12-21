@@ -83,3 +83,28 @@ it('keeps the entire western zoo clear of the promenade and estate', () => {
   expect(bottom).toBeLessThan(684 - 10);
   expect(x + zooWest.w).toBeLessThan(expanded.zoo[0] - expanded.zoo[2]/2);
 });
+
+it('serves relocated destinations from eastern platforms and keeps routes out of the runway', () => {
+  for (const id of ['zoo','airport','school','garden','football','park']) {
+    const stops = lines.flatMap(line=>line.stops.filter(stop=>stop[2]===id));
+    expect(stops.length,id).toBeGreaterThan(0);
+    for (const [x,y] of stops) {
+      expect(x,id).toBeGreaterThan(2456);
+      const [u,v]=lots[id];
+      const route=directions(x*2,y*2,u,v);
+      expect(route.slice(-2),id).toEqual([u,v]);
+      for(let i=0;i<route.length;i+=2){
+        const [a,b,w]=lots.airport;
+        expect(route[i+1]>=b || Math.abs(route[i]-a)>w/2,id).toBe(true);
+      }
+    }
+  }
+});
+
+it('links the terminal, both school approaches, courts and parking exits',()=>{
+  const [x,y]=lots.airport;
+  for(const [u,v] of [[3472,424],[3652,416],[3644,620],[3416,604],
+    ...[92,156,216,280].map(row=>[4088,row])]){
+    expect(directions(x,y,u*2,v*2).slice(-2)).toEqual([u*2,v*2]);
+  }
+});

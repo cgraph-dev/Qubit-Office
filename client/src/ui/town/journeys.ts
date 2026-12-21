@@ -32,7 +32,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: west + ' H558 ' + east.slice('M558 537 '.length) + ' H510',
     stops: [
-      [168, 344, 'station'], [168, 472, 'zoo'], [460, 600, 'port'],
+      [168, 344, 'station'], [168, 472, 'depot'], [460, 600, 'port'],
       ...quayStops,
       [768, 444, 'exchange'], [604, 524, 'market'], [448, 524, 'restaurant'],
     ],
@@ -40,8 +40,8 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: vehicleRoutes[1].slice(0, -1),
     stops: [
-      [568, 120, 'school'], [712, 272, 'suburb'], [568, 304, 'hall'],
-      [692, 324, 'hotel'], [852, 284, 'hospital'], [996, 304, 'police'],
+      [568, 120, 'suburb'], [712, 272, 'hotel'], [568, 304, 'hall'],
+      [692, 324, 'exchange'], [852, 284, 'hospital'], [996, 304, 'police'],
     ],
   },
   {
@@ -49,11 +49,11 @@ export const lines: { path: string; stops: Stop[] }[] = [
       'V286 Q1324 316 1312 328 L1284 356 Q1260 380 1260 410 V565 Q1260 605 1220 605 ' +
       'H1004 Q982 605 998 582 L1018 560 Q1034 535 1052 535 H1116 Q1136 535 1136 555 ' +
       'V585 Q1136 605 1156 605 H1220 Q1260 605 1260 565 V420 Q1260 396 1284 396',
-    stops: [[1144, 624, 'prison'], [1000, 556, 'arcade'], [1400, 416, 'farm'], [1520, 416, 'garden'], [1584, 236, 'airport'], [1360, 212, 'cave']],
+    stops: [[1144, 624, 'prison'], [1000, 556, 'arcade'], [1400, 416, 'homes'], [1520, 416, 'farm'], [1584, 236, 'trailers'], [1360, 212, 'cave']],
   },
   {
     path: 'M1632 368 Q1608 368 1608 344 V189 Q1608 165 1632 165 H1976 Q2000 165 2000 189 V344 Q2000 368 1976 368 H1632',
-    stops: [[1756, 148, 'airport'], [1920, 148, 'studio'], [1932, 352, 'base'], [1680, 344, 'trailers']],
+    stops: [[1756, 148, 'trailers'], [1920, 148, 'studio'], [1932, 352, 'base'], [1680, 344, 'farm']],
   },
   {
     path: 'M1632 368 H2256 Q2284 368 2284 396 V534 Q2284 600 2218 600 H1648 Q1608 600 1608 560 V392 Q1608 368 1632 368',
@@ -65,7 +65,11 @@ export const lines: { path: string; stops: Stop[] }[] = [
   },
   {
     path: shuttleRoad,
-    stops: [[2280,148,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'], [3228,388,'airport']],
+    stops: [
+      [2280,148,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'],
+      [2560,388,'garden'], [3320,388,'zoo'], [3432,388,'school'],
+      [3572,388,'football'], [3916,388,'park'], [3228,388,'airport'],
+    ],
   },
 ];
 const dwell = 2;
