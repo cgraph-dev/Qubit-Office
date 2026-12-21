@@ -1484,7 +1484,7 @@ export function cityMap(
     frameDestination(area, 48, 3.8);
   }
   const finder = classic ? undefined : wayfinder(
-    tools, { x: -left, y: -top, w: extentW, h: extentH }, bay.lanes, lots, namesBySite, follow, id => ctx.agent(id),
+    tools, { x: -left, y: -top, w: extentW, h: extentH }, lots, namesBySite, follow, id => ctx.agent(id),
     id => {
       touring = false;
       tour?.setAttribute('aria-pressed', 'false');

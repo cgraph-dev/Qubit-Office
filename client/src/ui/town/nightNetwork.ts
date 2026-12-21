@@ -1,6 +1,6 @@
 import { boardwalks, roads, vehicleLanes } from './geography';
 import { track } from './streetTrack';
-import { avenues, shuttleRoad, terminalAccess } from './expansion';
+import { beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { residences } from './residential';
 
@@ -17,7 +17,7 @@ export function lightSites() {
   for (const path of paths) for (const p of path) occupied.add(key(p.x,p.y));
   // Reserve the short parking approaches without adding a row of lamps
   // across the charging bays.
-  for(const path of terminalAccess)for(const p of track(path))occupied.add(key(p.x,p.y));
+  for(const path of [...terminalAccess, beachRescue])for(const p of track(path))occupied.add(key(p.x,p.y));
   function place(x:number,y:number,path:boolean) {
     for(let i=-8;i<=8;i+=4) for(let j=-8;j<=8;j+=4)
       if(occupied.has(key(x+i,y+j)))return;

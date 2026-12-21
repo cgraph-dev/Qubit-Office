@@ -4,7 +4,7 @@ import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
-import { footbridges, resortSides, districtShore, avenues, estate, expanded, terminalParking, shuttleRoad } from './expansion';
+import { beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -222,6 +222,22 @@ export function districtGround(layers: StreetLayer[]) {
     c.setLineDash([5, 5]);
     stroke(shuttleRoad, 0.8, '#ffe9b7');
     c.setLineDash([]);
+    // The promenade remains continuous at the entrance. Leave the
+    // seaward turning pad clear of the boardwalk and beach furniture.
+    for(const [w,color] of [[18,'#383346'],[16,'#e1c49b'],[14,'#555469']] as const)
+      stroke(beachRescue,w,color);
+    box(4038,351,16,14,"#555469");
+    c.fillStyle=groundFinish(c,"civic");
+    c.fillRect(4115,667,10,10);
+    oval(4120,655,13,16,'#555469');
+    for(let i=0;i<6;i++) box(4093+i*2.5,351,1.4,14,'#fff2ce');
+    for(const x of [4089,4109])box(x,352,1,12,'#ffc866');
+    for(let y=385;y<618;y+=12) {
+      box(4112,y,1,5,'#ffde8c');
+      box(4123,y,1,5,'#ffde8c');
+    }
+    box(4115,653,10,4,'#ffe9d0');
+    box(4118,650,4,10,'#ffe9d0');
     // Break the raised kerb at each driveway. Stop lines stay outside
     // the turning envelope of the scheduled bus.
     box(2287,90,13,16,'#424d62');

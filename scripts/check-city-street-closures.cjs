@@ -6,11 +6,14 @@ assert.deepEqual(Object.values(roadHierarchy).flat().sort(), [...roads].sort());
 
 // Flood fill actual centerlines, including separate M subpaths. Do not infer
 // connectivity from street names, shared SVG paths or pedestrian shortcuts.
-const { terminalAccess, shuttleRoad, terminalParking, footbridges } = load('expansion');
+const { beachRescue, terminalAccess, shuttleRoad, terminalParking, footbridges } = load('expansion');
 const stride = 8192;
 const key = (x, y) => Math.round(y) * stride + Math.round(x);
 const network = new Set();
-for (const path of [...roads,...terminalAccess,shuttleRoad,terminalParking]) traceStreet(path, (x, y) => network.add(key(x, y)));
+for (const path of [...roads,...terminalAccess,shuttleRoad,terminalParking,beachRescue]) traceStreet(path, (x, y) => network.add(key(x, y)));
+traceStreet(beachRescue,(x,y)=>{
+  if (y>380) assert(x>=4116 && x<=4136 && y<674, 'rescue lane outside shore corridor');
+});
 for (const [x, y] of junctions) assert(network.has(key(x, y)), 'off center: ' + [x, y]);
 for (const path of terminalAccess) traceStreet(path,(x,y)=>{
   for (const [left,right,level] of footbridges)

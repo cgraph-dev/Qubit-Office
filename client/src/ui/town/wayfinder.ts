@@ -2,14 +2,16 @@ import { weatherLabel } from '../../world/climate';
 import { createAvatar, updateAvatar } from '../avatar';
 import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
-import { shoreline, river } from './geography';
+import { districtShore, beachRescue, terminalAccess, shuttleRoad, terminalParking, footbridges } from './expansion';
+import { ridgeLand, ridgeRiver } from './headlands';
+import { shoreline, river, roadHierarchy } from './geography';
 
 type Point = { x: number; y: number };
 type View = Point & { w: number; h: number };
 
 // Camera-only navigation. The search results never dispatch a walking or entry event.
 export function wayfinder(
-  tools: HTMLElement, bounds: View, roads: readonly string[],
+  tools: HTMLElement, bounds: View,
   lots: Record<string, number[]>, names: Map<string, string>,
   follow: HTMLSelectElement, agent: (id: string) => AgentInfo | undefined, jump: (site: string) => void,
 ) {
@@ -130,13 +132,22 @@ export function wayfinder(
     c.fillRect(0,0,base.width,base.height);
     c.setTransform(k*2,0,0,k*2,px(0),py(0));
     c.fillStyle = '#285a53';
-    c.fill(new Path2D(shoreline));
+    for(const land of [ridgeLand, shoreline, districtShore]) c.fill(new Path2D(land));
     c.strokeStyle = '#11324b';
     c.lineWidth = 28;
     c.stroke(new Path2D(river));
+    c.stroke(new Path2D(ridgeRiver));
     c.strokeStyle = '#91b2b5';
     c.lineWidth = 10;
-    for (const lane of roads) c.stroke(new Path2D(lane));
+    // Show physical streets, including service links. Train tracks and
+    // fleet trajectories are not interchangeable with public roads.
+    for(const lane of [...roadHierarchy.collector,...terminalAccess,terminalParking,beachRescue])
+      c.stroke(new Path2D(lane));
+    c.lineWidth=15;
+    c.strokeStyle='#c9d8d0';
+    for(const lane of [...roadHierarchy.primary,shuttleRoad]) c.stroke(new Path2D(lane));
+    c.fillStyle='#cc9559';
+    for(const [a,b,y] of footbridges) c.fillRect(a,y-4,b-a,8);
     c.resetTransform();
     for (const id of sites) {
       const [x,y,w,h] = lots[id];

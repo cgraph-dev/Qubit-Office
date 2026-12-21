@@ -1,7 +1,7 @@
 const { chromium } = require('playwright-core');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
 const { lanes, lots, network, walking, northRows, benches } = load('harbor');
-const { districtShore, footbridges, resortSides } = load('expansion');
+const { beachRescue, districtShore, footbridges, resortSides } = load('expansion');
 const { shuttle, project, hull } = load('yacht');
 // One full voyage including both turns, sampled ten times a second.
 const { dispatchAt, servicePeriod } = load('dispatch');
@@ -24,7 +24,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, calls, voyage, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -33,6 +33,17 @@ for (let j = -northRows; j < network.h; j++)
         function issue(id, x, y) {
           if (!issues.has(id)) issues.set(id, [Math.round(x), Math.round(y), 0]);
           issues.get(id)[2]++;
+        }
+        const rescue = document.createElementNS('http://www.w3.org/2000/svg','path');
+        rescue.setAttribute('d',beachRescue);
+        const length = rescue.getTotalLength();
+        for(let i=0;i<=length;i+=.5){
+          const {x,y} = rescue.getPointAtLength(i);
+          for (let k=0;k<16;k++){
+            const u=x+9*Math.cos(k*Math.PI/8), v=y+9*Math.sin(k*Math.PI/8);
+            if(!c.isPointInPath(coast,u,v)) issue('rescue curb off shore',u,v);
+            if(v>=388 && v<=684 && u<4107) issue('rescue curb on promenade',u,v);
+          }
         }
         for (const [site,x,y,angle] of calls) {
           for (const u of [-12, 12]) for (const v of [-4.25, 4.25]) {
@@ -160,7 +171,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, districtShore, footbridges, resortSides, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,
