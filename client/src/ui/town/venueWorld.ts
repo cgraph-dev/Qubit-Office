@@ -40,6 +40,8 @@ export function venueWorld(
     if(active && selected) picked.set(current,session(selected));
     active?.destroy();
     active = undefined;
+    hosts = [];
+    selected = undefined;
     canvas.hidden = true;
   }
   let unsubscribe: (() => void)[] = [];
@@ -67,8 +69,7 @@ export function venueWorld(
     // Scene participants come from the live City roster. Generated venue-host
     // NPCs are deliberately excluded so every visible participant is a real
     // agent or visitor with a stable session and clickable panel.
-    hosts = guests().filter(a=>!a.id.startsWith('venue-host/'));
-    canvas.dataset.hosts=String(hosts.length);
+    const renamed = new Set<string>();
     const names=memory.sim?.site?.roomNames ?? new Map<string,string>();
     const storageKey=(id:string)=>'office.venue.name.'+place+'/'+id;
     const defaults=new Map<string,string>();
@@ -78,8 +79,11 @@ export function venueWorld(
         return path ? {path,name:names.get(id)??path} : undefined;
       },
       save(id,name){
-        if(name)localStorage.setItem(storageKey(id),name);
-        else localStorage.removeItem(storageKey(id));
+        renamed.add(id);
+        try {
+          if(name)localStorage.setItem(storageKey(id),name);
+          else localStorage.removeItem(storageKey(id));
+        } catch { /* Continue with the in-memory name when storage is denied. */ }
         if(name)names.set(id,name);else names.delete(id);
         layoutRevision++;
         refresh();
@@ -115,14 +119,10 @@ export function venueWorld(
       if(sim.venueGathering?.tick(sim) || sim.now-plan.since>90000)finishRound();
     }
 
-    const originalHosts=hosts;
-    const assigned=new Set<string>();
     let jobs:TeamJob[]=[];
     const onTeam=(e:Event)=>{
-      assigned.clear();
       const update=(e as CustomEvent<{hires:string[];jobs:TeamJob[]}>).detail;
       jobs=update.jobs;
-      for(const id of update.hires)assigned.add(id);
       previous='';
       refresh();
     };
@@ -134,7 +134,7 @@ export function venueWorld(
     };
     const track=(e:Event)=>{
       const id=(e as CustomEvent<string>).detail;
-      if([...hosts,...guests(),...(island?.seated()??[])].some(a=>a.id===id))active?.focusAgent(id,{follow:e.type==='venue-track'});
+      if([...guests(),...(island?.seated()??[])].some(a=>a.id===id))active?.focusAgent(id,{follow:e.type==='venue-track'});
     };
     dialog?.addEventListener('venue-track',track);
     dialog?.addEventListener('venue-center',track);
@@ -149,10 +149,11 @@ export function venueWorld(
         daylight=ctx.prefs.daylight;
         active.setOptions({theme:appliedTheme,daylight,dayNight:daylight!=='day'});
       }
-      hosts=originalHosts;
       island?.refresh();
       const snap = ctx.store.snapshot;
       const here = guests();
+      hosts = here.filter(a=>!a.id.startsWith('venue-host/'));
+      if (canvas.dataset.hosts !== String(hosts.length)) canvas.dataset.hosts = String(hosts.length);
       const scene = stage?.dataset.wing === place ? stage.dataset : undefined;
       advance();
       const key = JSON.stringify([plan ? plan.target : [scene?.activity,scene?.cast], snap?.rev, here.map(a => [a.id,session(a),a.roomId,a.status]), layoutRevision]);
@@ -195,7 +196,7 @@ export function venueWorld(
       }
       for(const room of local.rooms)defaults.set(room.id,room.name);
       for(const id of defaults.keys()){
-        if(names.has(id))continue;
+        if(names.has(id) || renamed.has(id))continue;
         try{
           const saved=localStorage.getItem(storageKey(id));
           if(saved)names.set(id,saved);
@@ -223,10 +224,7 @@ export function venueWorld(
       if (hit?.type === 'room') active?.focusRoom(hit.id);
       if (hit?.type === 'agent') {
         const guest = guests().find(a => a.id === hit.id);
-        if (!guest) {
-          if(hosts.some(h=>h.id===hit.id))canvas.dispatchEvent(new CustomEvent('team-member',{detail:hit.id,bubbles:true}));
-          return;
-        }
+        if (!guest) return;
         selected = guest;
         active?.focusAgent(hit.id, { follow: true });
         canvas.dispatchEvent(new CustomEvent('venue-select', { detail: hit.id, bubbles: true }));
