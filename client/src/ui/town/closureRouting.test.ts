@@ -1,0 +1,48 @@
+import { expect,it } from 'vitest';
+import { streetRoute,reroute,roadAt } from './diversions';
+import { streetFleet } from './harbor';
+import { scheduledTraffic } from './transit';
+import { dispatchAt,fireControl } from './dispatch';
+import { lines,timetable } from './journeys';
+
+it.each([[534,578],[798,365],[2800,246],[3712,246],[1808,255],[2148,481]])('finds a road-only bypass for %i,%i',(x,y)=>{
+  const path=streetRoute({x,y:y-26},{x,y:y+26},[{x,y}])!;
+  expect(path.length).toBeGreaterThan(52);
+  expect(path.every(p=>Math.hypot(p.x-x,p.y-y)>=18)).toBe(true);
+  expect(path.every((p,i)=>!i||Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y)<1.5)).toBe(true);
+});
+
+it('can close and reopen streets in different districts without changing original lanes',()=>{
+  const {vehicles}=streetFleet(),rides=scheduledTraffic();
+  const closed=[{x:3712,y:246},{x:2148,y:481}];
+  const apply=vehicles.planClosures(closed)!,service=rides.planClosures(closed)!;
+  apply();service();
+  const original=timetable(lines.length-1).lane;
+  const path=reroute(original,closed,timetable(lines.length-1).calls.map(c=>c.at))!;
+  expect(path).not.toBe(original);
+  expect(path.every(p=>Math.hypot(p.x-3712,p.y-246)>10)).toBe(true);
+  for(const stop of timetable(lines.length-1).calls)expect(path[stop.at]).toBe(original[stop.at]);
+  for(let t=0;t<270;t++){
+    rides.divert(t,false);
+    if(t>120)expect(rides.fleet(t).every(p=>Math.hypot(p.x/2-3712,p.y/2-246)>10)).toBe(true);
+  }
+  vehicles.planClosures([])!();rides.planClosures([])!();
+  expect(reroute(original,[])).toBe(original);
+  expect(roadAt({x:3200,y:1000})).toBeUndefined();
+});
+
+it('refuses to strand a boarding platform',()=>{
+  const {lane,calls}=timetable(1);
+  expect(scheduledTraffic().planClosures([lane[calls[0].at]])).toBeUndefined();
+});
+
+it('sends an engine to the hydrant around a closed waterfront block',()=>{
+  const control=fireControl(()=>1);
+  control.planClosures([{x:1120,y:605}])!();
+  control.report('hydrant');
+  const run=control.advance(0,[],[]);
+  expect(run?.alternate).toBeDefined();
+  const samples=Array.from({length:3000},(_,i)=>dispatchAt('fire',i/60,run));
+  expect(samples.some(p=>p.x===1078&&p.y===605)).toBe(true);
+  expect(samples.every(p=>Math.hypot(p.x-1120,p.y-605)>10)).toBe(true);
+});
