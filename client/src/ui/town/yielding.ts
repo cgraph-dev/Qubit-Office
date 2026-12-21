@@ -98,6 +98,7 @@ export function traffic<T extends Point>(
   counts: readonly number[],
   reverseNorth: T[],
   eastBypass?: T[],
+  waterfront?: T[],
 ) {
   // Cache stop positions on the actual curved, offset lanes. A loop can pass
   // the same zebra twice, once in each direction.
@@ -116,6 +117,9 @@ export function traffic<T extends Point>(
     }
     return { stops, length: points.length, points, reverse };
   }
+  const quay = waterfront && lane(waterfront, false);
+  // Pick a route on the shared straight, before the front axle begins to turn.
+  const decision = waterfront?.findIndex(p => p.x > 1010 && p.y >= 470) ?? -1;
   const bypass = eastBypass && lane(eastBypass, false);
   const routes = counts.map((_, i) => lane(lines[i], false));
   const fleets = counts.map((count, i) => {
@@ -135,6 +139,7 @@ export function traffic<T extends Point>(
     for (const s of route.stops) served.add(s.zebra);
   }
   for (const s of bypass?.stops ?? []) served.add(s.zebra);
+  for (const s of quay?.stops ?? []) served.add(s.zebra);
   const requests = new Set<number>(),
     occupied = new Set<number>(),
     clearing = new Set<number>();
@@ -185,7 +190,7 @@ export function traffic<T extends Point>(
 
   // Both eastern circuits start at the same seam. Compare distance from
   // the seam before the fork and distance to it on the common return.
-  function easternGap(car: Car, cars: Car[]) {
+  function forkGap(car: Car, cars: Car[], fork: number, merge: number, yielding: typeof bypass) {
     let gap = car.lane.length;
     const remaining = car.lane.length - car.position;
     for (const other of cars) {
@@ -193,12 +198,12 @@ export function traffic<T extends Point>(
       const ahead = other.position - car.position;
       const otherRemaining = other.lane.length - other.position;
       gap = Math.min(gap, remaining + other.position);
-      if ((car.lane === other.lane || car.position < 120) && ahead > 0) gap = Math.min(gap, ahead);
-      if (car.lane !== other.lane && remaining < 510 && otherRemaining < 510) {
+      if ((car.lane === other.lane || car.position < fork) && ahead > 0) gap = Math.min(gap, ahead);
+      if (car.lane !== other.lane && remaining < merge + 85 && otherRemaining < merge + 85) {
         const lead = remaining - otherRemaining;
         // Hold the later arrival before the turn until the first has merged.
-        if (lead > 0 || (lead === 0 && car.lane === bypass)) {
-          gap = Math.min(gap, Math.max(remaining - 425 + following, lead));
+        if (lead > 0 || (lead === 0 && car.lane === yielding)) {
+          gap = Math.min(gap, Math.max(remaining - merge + following, lead));
         }
       }
     }
@@ -242,10 +247,11 @@ export function traffic<T extends Point>(
     walkers: Pedestrian[],
     transit: readonly Service[] = [],
     forecast?: (seconds: number) => readonly Point[],
+    emergency = false,
   ): Set<Pedestrian> {
     // Substep braking and stop-line checks during slow frames.
     while (dt > 0.05) {
-      advance(0.05, walkers, transit, forecast);
+      advance(0.05, walkers, transit, forecast, emergency);
       dt -= 0.05;
     }
     elapsed += dt;
@@ -287,11 +293,17 @@ export function traffic<T extends Point>(
       [...requests].some((i) => zebras[i].x === 2260 && zebras[i].y === 368);
     for (const [i, cars] of fleets.entries()) {
       for (const [j, car] of cars.entries()) {
+        if (i === 2 && quay && decision >= 0 && car.position <= decision) {
+          // Keep the fire approach free during dispatch. Once committed, finish
+          // the turn even when the call clears or a second call comes in.
+          car.lane = emergency ? routes[i] : quay;
+        }
         const { length, stops } = car.lane;
         const leader = cars[(j + (i === 3 ? 2 : 1)) % cars.length];
         const ambientGap =
           i === 4 && bypass
-            ? easternGap(car, cars)
+            ? forkGap(car, cars, 120, 425, bypass)
+            : i === 2 && quay ? forkGap(car, cars, decision + 36, 605, quay)
             : leader === car
               ? length
               : (leader.position - car.position + length) % length;

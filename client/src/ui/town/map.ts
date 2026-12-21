@@ -1823,7 +1823,7 @@ export function cityMap(
     }
     const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
-      seconds => rides.forecast(clock + seconds));
+      seconds => rides.forecast(clock + seconds), incident !== null);
     const manifests = new Map<number, { mask: number; count: number }>();
     if (draw) {
       for (const trip of rides.passengers.values()) {

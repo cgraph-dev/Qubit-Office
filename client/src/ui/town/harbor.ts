@@ -24,7 +24,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade } from './highlands';
 import { drivingLine } from './driving';
-import { roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -521,6 +521,7 @@ export const laneCatalog: Lane[] = [
 export const lanes = laneCatalog.map(lane => lane.path);
 let reverseNorth: ReturnType<typeof track> | undefined;
 let tracks: ReturnType<typeof track>[] | undefined;
+let waterfront: ReturnType<typeof track> | undefined;
 let eastBypass: ReturnType<typeof track> | undefined;
 export function streetFleet() {
   tracks ??= lanes.map((d, i) => {
@@ -534,7 +535,8 @@ export function streetFleet() {
   eastBypass ??= drivingLine(track(
     'M2028 368H2120Q2148 368 2148 396V572Q2148 600 2120 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z',
   ), 4);
-  const vehicles = traffic(paths, fleetSizes, northbound, eastBypass);
+  waterfront ??= drivingLine(track(waterfrontCircuit), 2);
+  const vehicles = traffic(paths, fleetSizes, northbound, eastBypass, waterfront);
   return { vehicles, northbound, paths };
 }
 

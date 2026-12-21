@@ -192,8 +192,13 @@ export function tunnel(c: CanvasRenderingContext2D, front: boolean, t = 0) {
 // Paths start/end at junction centres. Vehicle-only turns stay inside these nodes.
 export const west =
   'M510 618 H448 Q415 618 396 606 L264 500 Q253 491 230 491 H62 Q18 491 18 448 V399 Q18 366 74 328 H282 Q312 328 312 358 V441 Q312 457 332 472 L392 529 Q400 537 426 537 H510';
-export const east =
-  'M558 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V352 Q836 325 883 351 L1009 422 Q1034 441 1034 479 V519 Q1034 544 1018 560 L976 605 Q963 618 944 618 H558';
+const commercialApproach =
+  'M558 537 H624 Q660 537 660 496 V448 Q660 424 691 424 H790 Q836 424 836 379 V352 Q836 325 883 351 L1009 422 Q1034 441 1034 479 V519';
+const commercialReturn = ' Q963 618 944 618 H558';
+export const east = commercialApproach + ' Q1034 544 1018 560 L976 605' + commercialReturn;
+export const waterfrontCircuit = commercialApproach +
+  ' Q1034 535 1050 535 H1116 Q1136 535 1136 555 V585 Q1136 605 1116 605 H976' + commercialReturn +
+  ' Q534 618 534 594 V561 Q534 537 558 537 Z';
 const civic =
   'M862 308 H638 C621 308 616 284 573 284 H478 Q442 284 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
 export const precinct =
