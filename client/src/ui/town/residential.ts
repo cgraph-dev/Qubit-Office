@@ -18,8 +18,8 @@ const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
 const terraces = [
   // The spring stays open on the east. Two short shared lanes on the
   // west take four houses out of the cramped three-across block.
-  [1248, 232, 240],
-  [1292, 232, 240],
+  [1240, 232, 240],
+  [1284, 232, 240],
   [1244, 296, 304],
   [1144, 320, 328],
   [1188, 320, 328],
@@ -36,7 +36,7 @@ type House = (typeof residences)[number];
 const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane];
 export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
 export const terracePaths = [
-  [1216, 240, 1292, 240],
+  [1216, 240, 1284, 240],
   [1216, 304, 1244, 304],
   [1120, 328, 1216, 328],
   [1120, 428, 1216, 428],

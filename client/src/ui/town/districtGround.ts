@@ -4,7 +4,7 @@ import { resort } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge } from '../../art/town/roofForms';
-import { avenues, estate, expanded, shuttleRoad } from './expansion';
+import { footbridges, resortSides, districtShore, avenues, estate, expanded, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -73,12 +73,10 @@ export function districtGround(layers: StreetLayer[]) {
       c.restore();
     },
   });
-  const shore = new Path2D(
-    'M2460 112 Q2460 6 2580 6 H3980 Q4130 6 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1000 Q3016 1060 2950 1060 H2560 Q2456 1060 2456 968 Z',
-  );
+  const shore = new Path2D(districtShore);
   const walks = new Path2D();
   for (const [x, y, ...rest] of avenues) {
-    walks.moveTo(x, y);
+    walks.moveTo(x === 2260 && y === 556 ? 2302 : x, y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
   }
   return (c: C) => {
@@ -199,13 +197,13 @@ export function districtGround(layers: StreetLayer[]) {
       c.strokeStyle=groundFinish(c,style);c.stroke(walks);
       c.restore();
     }
-    for (const level of [148, 556]) {
+    for (const [start,end,level] of footbridges) {
       c.save();
       c.translate(0, level - 148);
-      for (let x = 2270; x < 2466; x += 4) {
+      for (let x = start; x < end; x += 4) {
         box(x, 139, 3.8, 18, '#af6441');
         box(x, 139, 1, 18, '#f6b972');
-        if ((x - 2270) % 24 === 0)
+        if ((x - start) % 24 === 0)
           for (const y of [139, 157]) {
             box(x - 2, y - 6, 4, 8, '#412f41');
             oval(x, y - 6, 3, 2, '#ffdf87');
@@ -234,8 +232,8 @@ export function districtGround(layers: StreetLayer[]) {
     for (let y=349;y<386;y+=3) box(gate-7,y,14,1.65,'#fff3cd');
     resort(c);
     // Planked deck around the swim zone, open at both shore approaches.
-    for (const x of [3008, 4144]) {
-      for (let y = 984; y < 1072; y += 4) {
+    for (const [x,start] of resortSides) {
+      for (let y = start; y < 1072; y += 4) {
         box(x - 9, y, 18, 4, '#744536');
         box(x - 8, y, 16, 3.4, '#d39055');
       }
@@ -360,8 +358,8 @@ export function districtLife(c: C, t: number, night: number) {
     }
     c.restore();
   }
-  for (const y of [148, 556])
-    for (let x = 2270; x < 2466; x += 24) {
+  for (const [start,end,y] of footbridges)
+    for (let x = start; x < end; x += 24) {
       oval(x, y - 15, 2, 2, '#ffec9d');
       if (night > 0.1) oval(x, y - 15, 8, 8, '#ffdc7355');
     }

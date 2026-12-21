@@ -78,3 +78,10 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
   const height=224*scale/groundPitch;
   return [x,y-h/4+height/4,384*scale,height] as const;
 }
+
+export const districtShore =
+  'M2460 112 Q2460 6 2544 6 H4024 Q4130 6 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z';
+
+// First plank, last plank and centre of each public footbridge.
+export const footbridges = [[2270,2466,148],[2302,2466,556]] as const;
+export const resortSides = [[3008,984],[4144,712]] as const;

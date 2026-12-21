@@ -9,7 +9,7 @@ import { residentialPlot } from './residential';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowfield, snowDepth, regionalTree, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
-import { cityWidth } from './geography';
+import { cityWidth, roads, riverBridge } from './geography';
 import { highlands } from './highlands';
 import { propSprite } from '../../world/render/props';
 
@@ -200,6 +200,24 @@ export function* headlands() {
     [990, -8, 0.58],
     [1540, -6, 0.62],
   ];
+  // The northern half of the expressway crosses the terrain cache seam.
+  // Continue the same pavement to its curb on the ridge side.
+  const north = new Path2D(roads[4]);
+  c.save();
+  c.beginPath();
+  c.rect(0, -10, 850, 11);
+  c.clip();
+  for (const [w, color] of [[48,'#343049'],[46,'#eab675'],[44,'#fff0d3'],[42,'#25263d'],[40,'#42475d']] as const)
+    stroke(north, w, color);
+  c.strokeStyle = roadGrain(c);
+  c.lineWidth = 40;
+  c.stroke(north);
+  const [west, mid, east] = riverBridge;
+  c.fillStyle = '#242437';
+  c.fillRect(west, mid-23, east-west, 3);
+  c.fillStyle = '#fff0c8';
+  for(let x=west;x<east;x+=5)c.fillRect(x, mid-23, 4, 2);
+  c.restore();
   const forest: { x: number; y: number; k: number; ax: number; ay: number; canvas: HTMLCanvasElement }[] = [];
   yield;
   const trees = Array.from({ length: 10 }, (_, i) =>
@@ -248,6 +266,8 @@ export function* headlands() {
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
       if (a >= 2240 && [148,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
+      c.lineWidth = 48 + k * s.canvas.width;
+      if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;
       const density = canvas.width / s.canvas.width;
       forest.push({ x: a, y: b, k: k / density, ax: s.ax * density, ay: s.ay * density, canvas });
     }

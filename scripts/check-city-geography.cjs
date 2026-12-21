@@ -1,6 +1,7 @@
 const { chromium } = require('playwright-core');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
 const { lanes, lots, network, walking, northRows, benches } = load('harbor');
+const { districtShore, footbridges, resortSides } = load('expansion');
 const { shuttle, project, hull } = load('yacht');
 // One full voyage including both turns, sampled ten times a second.
 const { dispatchAt, servicePeriod } = load('dispatch');
@@ -19,10 +20,11 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, calls, voyage, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ lanes, lots, benches, routes, calls, voyage, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
+        coast.addPath(new Path2D(districtShore));
         const issues = new Map();
         function issue(id, x, y) {
           if (!issues.has(id)) issues.set(id, [Math.round(x), Math.round(y), 0]);
@@ -121,6 +123,12 @@ for (let j = -northRows; j < network.h; j++)
           }
         }
         c.lineWidth = 24;
+        const decks = [
+          ...boardwalks,
+          ...footbridges.map(([start,end,y])=>[start,y,end,y]),
+          ...resortSides.map(([x,start])=>[x,start,x,1080]),
+          [3008,1080,4144,1080],
+        ];
         for (const [x, y] of routes) {
           if (y < 0) {
             if (!c.isPointInPath(hills, x, y)) issue('trail over sea', x, y);
@@ -128,7 +136,7 @@ for (let j = -northRows; j < network.h; j++)
               issue('trail off bridge', x, y);
             continue;
           }
-          const deck = boardwalks.some(
+          const deck = decks.some(
             ([a, b, u, v]) =>
               x >= Math.min(a, u) - 5 &&
               x <= Math.max(a, u) + 5 &&
@@ -148,7 +156,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, districtShore, footbridges, resortSides, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,
