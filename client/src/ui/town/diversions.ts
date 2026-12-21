@@ -103,3 +103,50 @@ export function reroute<T extends StreetPoint>(lane:T[], closed:readonly StreetP
   }
   return result;
 }
+
+// Search outward along the clicked road, never across a block to a parallel
+// street. Stop at a junction instead of silently closing a different street.
+function* placements(point:StreetPoint){
+  yield point;
+  const start=snap(point);
+  if(start===undefined)return;
+  const queue=[start],seen=new Set(queue);
+  const candidates:StreetPoint[]=[];
+  for(const u of queue){
+    for(const dy of [-stride,0,stride])for(const dx of [-1,0,1]){
+      const v=u+dx+dy;
+      if(seen.has(v)||!network.has(v))continue;
+      seen.add(v);
+      const q=unpack(v),d=distance(q,point);
+      if(d>56)continue;
+      // Preserve the initial heading once the search has left the junction.
+      if(d>10){
+        const p=unpack(u);
+        if((q.x-p.x)*(p.x-point.x)+(q.y-p.y)*(p.y-point.y)<-1)continue;
+      }
+      queue.push(v);
+      if(d>=12 && candidates.every(c=>distance(c,q)>=10))candidates.push(q);
+    }
+  }
+  for(const p of candidates.sort((a,b)=>distance(a,point)-distance(b,point)))yield p;
+}
+
+type Plan=(points:StreetPoint[]) => (()=>void)|undefined;
+export function changeClosure(existing:StreetPoint[],point:StreetPoint,planners:Plan[]){
+  const nearest=existing.reduce<StreetPoint|undefined>((best,q)=>
+    distance(point,q)<(best?distance(point,best):20)?q:best,undefined);
+  for(const candidate of nearest?[point]:placements(point)){
+    if(!nearest&&existing.some(q=>distance(q,candidate)<32))continue;
+    const next=nearest?existing.filter(q=>q!==nearest):[...existing,candidate];
+    const commits:Array<()=>void>=[];
+    for(const plan of planners){
+      const apply=plan(next);
+      if(!apply)break;
+      commits.push(apply);
+    }
+    if(commits.length!==planners.length)continue;
+    commits.forEach(apply=>apply());
+    return next;
+  }
+  return existing;
+}

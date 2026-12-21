@@ -1,4 +1,4 @@
-import { roadAt, type StreetPoint } from './diversions';
+import { changeClosure, roadAt, type StreetPoint } from './diversions';
 import { lotLighting } from './lotLighting';
 import { prepareLights, illuminate } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
@@ -1738,6 +1738,7 @@ export function cityMap(
   const cargo = cargoControl();
   // Local to the open map. Publish the entire plan or leave every fleet alone.
   let closures:StreetPoint[]=[];
+  let protectedRoad:StreetPoint|undefined;
   if(vehicles)map.addEventListener('click',e=>{
     if(!e.shiftKey||moved||!world.contains(e.target as Node))return;
     const rect=map.getBoundingClientRect();
@@ -1749,13 +1750,8 @@ export function cityMap(
     if(!p)return;
     e.stopPropagation();
     e.preventDefault();
-    let next=closures.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)>24);
-    if(next.length===closures.length)next.push(p);
-    const street=vehicles.planClosures(next);
-    const service=rides.planClosures(next);
-    const engine=fire.planClosures(next);
-    if(!street||!service||!engine)return;
-    street(); service(); engine();
+    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures]);
+    protectedRoad=next===closures?p:undefined;
     closures=next;
     dirty=true;
   },true);
@@ -1864,6 +1860,15 @@ export function cityMap(
       terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
     }
     if (draw && !classic) {
+      if(protectedRoad){
+        // A shield marks protected access. Never claim an impossible closure.
+        c.save();c.translate(protectedRoad.x*2,protectedRoad.y*2);
+        c.fillStyle='#15364b';c.strokeStyle='#ffdc8a';c.lineWidth=2;
+        const shield=new Path2D('M-10 -9L0 -12L10 -9V0Q9 8 0 12Q-9 8 -10 0Z');
+        c.fill(shield);c.stroke(shield);
+        c.fillStyle='#ffdc8a';c.fillRect(-1,-6,2,7);c.fillRect(-1,4,2,2);
+        c.restore();
+      }
       if(cargo.barrier){
         const {x,y}=cargo.barrier;
         c.save();c.translate(x*2,y*2);

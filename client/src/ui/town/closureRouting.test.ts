@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest';
-import { streetRoute,reroute,roadAt } from './diversions';
+import { changeClosure,streetRoute,reroute,roadAt } from './diversions';
 import { streetFleet } from './harbor';
 import { scheduledTraffic } from './transit';
 import { cargoControl,serviceGate,servicePeriod,dispatchAt,fireControl } from './dispatch';
@@ -88,4 +88,18 @@ it('holds a cargo diversion until the truck parks, then clears the closed lane i
   expect(min).toBeGreaterThan(12);
   controller.toggle({x:241,y:636},2*t);
   expect(controller.advance(2*t)).toBe(false);
+});
+
+it.each([[1670,368],[910,618]])('keeps boarding open and places a nearby barrier at %i,%i',(x,y)=>{
+  const plans=[scheduledTraffic().planClosures,fireControl().planClosures,streetFleet().vehicles.planClosures];
+  const next=changeClosure([],{x,y},plans);
+  expect(next.length).toBe(1);
+  expect(Math.hypot(next[0].x-x,next[0].y-y)).toBeLessThanOrEqual(56);
+  expect(changeClosure(next,next[0],plans)).toEqual([]);
+});
+it('does not publish a partial diversion if no legal fallback exists',()=>{
+  let changed=false;
+  const before=[{x:3712,y:246}];
+  expect(changeClosure(before,{x:534,y:578},[()=>()=>{changed=true;},()=>undefined])).toBe(before);
+  expect(changed).toBe(false);
 });

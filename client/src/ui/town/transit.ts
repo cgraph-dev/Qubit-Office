@@ -245,6 +245,11 @@ export function scheduledTraffic(){
   let plans = new Map<number,Path>();
   const current = new Map<number,Path>();
   function planClosures(closed:StreetPoint[]){
+    // Reject a blocked boarding position before routing the rest of the city.
+    for(const line of lines.keys()){
+      const {lane,calls}=timetable(line);
+      if(calls.some(({at})=>closed.some(p=>Math.hypot(p.x-lane[at].x,p.y-lane[at].y)<18)))return;
+    }
     const next = new Map<number,Path>();
     for(const line of lines.keys()){
       const {lane,calls}=timetable(line);
