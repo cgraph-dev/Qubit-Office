@@ -612,16 +612,20 @@ export function ocean() {
   });
   const patterns: CanvasPattern[] = [];
   return (c: C, t: number) => {
+    // The solid inner mainland fully hides the animated sea. Keep the
+    // river, coast, islands and camera edges on the normal water pass.
+    const view = c.getTransform();
+    const left = -view.e/view.a, top = -view.f/view.d;
+    const right = left+c.canvas.width/view.a, bottom = top+c.canvas.height/view.d;
+    if(left>380 && right<2180 && top>40 && bottom<590)return;
     const f = Math.floor(t * 7) % tiles.length;
     const g = c.createLinearGradient(0, 633, 0, cityHeight);
     g.addColorStop(0, '#31c8c0');
     g.addColorStop(0.42, '#0e99c7');
     g.addColorStop(1, '#095caa');
     c.fillStyle = g;
-    const view = c.getTransform();
     const bounds = [
-      -view.e / view.a,
-      -view.f / view.d,
+      left, top,
       c.canvas.width / view.a,
       c.canvas.height / view.d,
     ] as const;

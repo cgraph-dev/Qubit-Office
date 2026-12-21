@@ -949,15 +949,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
   city.addEventListener('venue-object',useObject);
   function openMember(e:Event){select((e as CustomEvent<string>).detail);}
   city.addEventListener('team-member',openMember);
-  city.addEventListener('team-inbox',()=>{threadSite='';prior='';group=true;tab='inbox';toggle(true);});
+  function openInbox(){threadSite='';prior='';group=true;tab='inbox';toggle(true);}
+  city.addEventListener('team-inbox',openInbox);
   let poll=0;
   const timer=setInterval(()=>{
-    if(!city.open)return;
+    if(!city.open || document.hidden)return;
     refreshLeft();
-    if(team.jobs.some(j=>j.state==='working')||(++poll%3===0&&!document.hidden&&!body.querySelector('input:focus,textarea:focus,select:focus'))) void request();
+    if(team.jobs.some(j=>j.state==='working')||(++poll%3===0&&!body.querySelector('input:focus,textarea:focus,select:focus'))) void request();
     if(ctx.store.snapshot){
-      if(mode===undefined){mode=ctx.store.snapshot.meta.demo;changeWorkspace();}
-      else if(mode!==ctx.store.snapshot.meta.demo){mode=ctx.store.snapshot.meta.demo;changeWorkspace();}
+      if(mode!==ctx.store.snapshot.meta.demo){mode=ctx.store.snapshot.meta.demo;changeWorkspace();}
     }
     if(composer.el.isConnected)composer.render(current().find(a=>actorKey(a)===person));
   },1300);
@@ -998,6 +998,8 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
     destroy(){
       story?.dispose();
       city.removeEventListener('venue-object',useObject);
+      city.removeEventListener('team-member',openMember);
+      city.removeEventListener('team-inbox',openInbox);
       window.removeEventListener('keydown',escape,true);window.removeEventListener('focus',focus);clearInterval(timer);queue.bind(null);composer.render(undefined);aside.remove();launch.remove();left.remove();
       root.classList.remove('city-team-open');
     }

@@ -1718,8 +1718,8 @@ export function cityMap(
     frame = requestAnimationFrame(render);
     // Continue the model behind a building, but never render a hidden city.
     const draw = !map.hidden;
-    const ambient = cityAmbient(ctx.prefs.daylight);
     if (document.hidden || !due(now, quiet.checked ? 1000 / 300 : draw ? 30 : 1000 / 75, dirty)) return;
+    const ambient = cityAmbient(ctx.prefs.daylight);
     const dt = Math.min(quiet.checked ? 0.35 : 0.25, Math.max(0, now - last) / 1000);
     last = now;
     inventory?.sync();
