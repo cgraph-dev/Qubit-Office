@@ -1,0 +1,187 @@
+{
+  "effects": {
+    "clips": {
+      "portal": {
+        "frames": 36,
+        "visible": 36,
+        "changes": 35
+      },
+      "rain": {
+        "frames": 120,
+        "visible": 120,
+        "changes": 119
+      },
+      "snow": {
+        "frames": 180,
+        "visible": 180,
+        "changes": 179
+      },
+      "leaves": {
+        "frames": 150,
+        "visible": 150,
+        "changes": 149
+      },
+      "fireflies": {
+        "frames": 180,
+        "visible": 180,
+        "changes": 179
+      },
+      "bat": {
+        "frames": 36,
+        "visible": 36,
+        "changes": 35
+      },
+      "butterfly": {
+        "frames": 48,
+        "visible": 48,
+        "changes": 47
+      },
+      "slime": {
+        "frames": 27,
+        "visible": 27,
+        "changes": 26
+      },
+      "fish": {
+        "frames": 72,
+        "visible": 72,
+        "changes": 71
+      },
+      "strike": {
+        "frames": 15,
+        "visible": 14,
+        "changes": 14
+      },
+      "guard": {
+        "frames": 33,
+        "visible": 33,
+        "changes": 32
+      },
+      "potion": {
+        "frames": 57,
+        "visible": 52,
+        "changes": 52
+      }
+    },
+    "pairs": 224
+  },
+  "phone": {
+    "name": "phone",
+    "width": 390,
+    "height": 844,
+    "dpr": 2,
+    "sky": "clear",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory"
+    ]
+  },
+  "landscape": {
+    "name": "landscape",
+    "width": 844,
+    "height": 390,
+    "dpr": 2,
+    "sky": "rain",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory"
+    ]
+  },
+  "tablet": {
+    "name": "tablet",
+    "width": 768,
+    "height": 1024,
+    "dpr": 2,
+    "sky": "snow",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory"
+    ]
+  },
+  "laptop": {
+    "name": "laptop",
+    "width": 1280,
+    "height": 720,
+    "dpr": 1,
+    "sky": "leaves",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory",
+      "tools",
+      "mission"
+    ]
+  },
+  "wide": {
+    "name": "wide",
+    "width": 2560,
+    "height": 1080,
+    "dpr": 1,
+    "sky": "fireflies",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory",
+      "tools",
+      "mission"
+    ]
+  },
+  "desktop": {
+    "name": "desktop",
+    "width": 1920,
+    "height": 1080,
+    "dpr": 1,
+    "sky": "clouds",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory",
+      "tools",
+      "mission"
+    ]
+  },
+  "small": {
+    "name": "small",
+    "width": 320,
+    "height": 568,
+    "dpr": 1,
+    "sky": "fog",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory"
+    ]
+  },
+  "uhd": {
+    "name": "uhd",
+    "width": 3840,
+    "height": 2160,
+    "dpr": 1,
+    "sky": "clear",
+    "screens": [
+      "map",
+      "labels",
+      "search",
+      "hospital",
+      "advisory",
+      "tools",
+      "mission"
+    ]
+  }
+}
