@@ -410,3 +410,8 @@ and span the fixes in this pass. They have no owner approval.
 - 0bcf2859 draws light spill after dusk shading and before aircraft. The street art test checks daylight movement and glow separately for all 33 plaza layers. All 113 effect samples passed night and paused-clock comparisons.
 - Production build, type check and 1,890 client tests passed. Geography covered 16,207 walking cells, 49 sites and 66 footprints. The street audit passed 224 pan frames and nine door targets.
 - Local mock review at ~/Projects/Qubit-City-Review/squares/index.html contains seven views before and after at noon and after at night. This sample does not certify every lot or imply owner approval.
+
+### Asphalt continuity · 2026-12-22 · TESTED_FIXTURE
+
+- 2f98dfb0 removes rectangular road-class color overlays and uses opaque asphalt on mainland streets, northern approaches, service lanes and resort roads. Markings retain their road hierarchy.
+- Type check, production build and 1,890 client tests passed. The browser street check compared 11 opaque pavement samples, 224 panning frames and nine door targets. Local captures in ~/Projects/Qubit-City-Review/asphalt show the lab intersection, east and north before the change and in daylight and darkness afterward.
