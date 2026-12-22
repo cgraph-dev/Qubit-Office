@@ -1,6 +1,8 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
-const { junctions,cityWidth,cityHeight } = require('tsx/cjs/api').require('../client/src/ui/town/geography.ts', __filename);
+const { junctions } = require('tsx/cjs/api').require('../client/src/ui/town/geography.ts', __filename);
+const { width, height } = require('tsx/cjs/api').require('../client/src/ui/town/harbor.ts', __filename);
+const cityWidth=width/2, cityHeight=height/2;
 (async () => {
   const b = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
