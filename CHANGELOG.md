@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Sinalização — Traços centrais inteiros nas curvas e vias locais, faixas de pedestres centralizadas e linhas de retenção ajustadas à largura das pistas.
 - Ruas — Asfalto contínuo nos cruzamentos, acessos de serviço e vias do aeroporto. A sinalização distingue as categorias de vias.
 - Iluminação — O brilho das praças permanece visível após o anoitecer, abaixo das aeronaves.
 - Praças — Calçadas contínuas, canteiros, plateias e 33 animações nas praças. A antiga passagem do jardim já não atravessa as estufas.

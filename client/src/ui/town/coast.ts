@@ -1,3 +1,4 @@
+import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
 import { publicSquares } from './publicSquares';
 import { groundFinish } from '../../art/town/surfaces';
@@ -35,7 +36,6 @@ import {
   river,
   roads as centerlines,
   turningBays,
-  junctions,
   crossings,
   verticalCrossings,
   boardwalks,
@@ -83,7 +83,6 @@ export function* coast(
     c.arc(x, y, s, 0, Math.PI * 2);
     c.fill();
   };
-  const local = new Path2D(roadHierarchy.local.join(' '));
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
   // The north express uses 11.5-unit offsets and 15-unit-wide coaches.
   // Leave one unit beyond each mirror along the whole through route.
@@ -501,20 +500,7 @@ export function* coast(
   // Road class changes the kerb and markings, never the asphalt at a join.
   line(roads, 32, pavement);
   line(express, 40, pavement);
-  c.save();
-  // Clip only the paint, leaving the continuous asphalt intact at junctions.
-  // Intersect exclusions separately. A single even-odd path brings paint
-  // back where two nearby junctions overlap (notably the farm approach).
-  for (const [x, y] of junctions) {
-    const paint = new Path2D();
-    paint.rect(0, 0, cityWidth, cityHeight);
-    paint.rect(x - 16, y - 16, 32, 32);
-    c.clip(paint, 'evenodd');
-  }
-  line(primary, 1.15, '#ffcb79', [9, 5]);
-  line(collectors, 1, '#fff0cc', [6, 6]);
-  line(local, .85, '#e8d4b8', [2, 7]);
-  c.restore();
+  paintRoadDashes(c);
   // The curb must be cut after the expressway strokes. Keep the raised
   // pedestrian strip on the parking side of the through lanes.
   for (const x of [2158, 2219]) {
@@ -533,21 +519,24 @@ export function* coast(
     c.translate(x, y);
     if (vertical) c.rotate(Math.PI / 2);
     const radius = crossingRadius(y);
-    r(-6, -radius, 12, radius * 2, '#424654');
     for (const side of [-1, 1]) {
       r(-10,side*(radius-1)-0.7,3,1.4,'#222637');
       for(let j=0;j<3;j++)r(-9.8+j,side*(radius-1)-0.5,.4,1,'#88929d');
       r(-5.6,side*(radius+1)-1.3,11.2,2.6,'#87705f');
       r(-5, (radius+1) * side - 1, 10, 2, '#d8a85f');
       for (let j = -4; j <= 4; j += 2) r(j, (radius+1) * side - 0.5, 1, 1, '#ffe094');
-      r(8 * side, side > 0 ? -9 : 1, 1, 8, cream);
+      // End each approach at its own lane, short of the pedestrian stripes.
+      const offset=side*8;
+      if(!insideJunction(x+(vertical?0:offset),y+(vertical?offset:0)))
+        r(offset-.6,side>0?1-radius:1,1.2,radius-2,cream);
     }
     c.restore();
   }
   for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
     const vertical = index >= crossings.length;
     const radius = crossingRadius(y);
-    for (let j = 1-radius; j <= radius-1; j += (radius-1)/6) {
+    for (let stripe = -6; stripe <= 6; stripe++) {
+      const j = stripe * (radius-1.6)/6 - .65;
       if (vertical) r(x + j, y - 5, 1.3, 10, cream);
       else r(x - 5, y + j, 10, 1.3, cream);
     }
