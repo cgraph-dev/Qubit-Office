@@ -1,13 +1,11 @@
-import { paintSidewalks } from './sidewalks';
+import { streetSurface, paintSurface } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
 import { publicSquares } from './publicSquares';
 import { groundFinish } from '../../art/town/surfaces';
 import { lake } from './districtGround';
 import { lotCourts } from '../../art/town/lotCourts';
-import { asphalt } from './streetMaterials';
-import { motif } from '../../world/render/districtArt';
-import { finishes } from '../../world/layout/roomStyle';
+import { asphalt, sidewalkStone } from './streetMaterials';
 import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { expanded, terminalAccess } from './expansion';
@@ -43,7 +41,6 @@ import {
   lighthouseBase,
   riverBridge,
   tunnel,
-  roadHierarchy,
 } from './geography';
 import { dock, dockLights, pier } from './waterfront';
 import { accessLanes, serviceRoads } from './dispatch';
@@ -53,7 +50,6 @@ import { streetProp } from './streetProps';
 import { meadowMaterial } from './mapTerrainDetails';
 import type { StreetProp } from './streetProps';
 import { outdoors } from './outdoors';
-import { exteriorDistrict } from '../../art/town/exteriorPlans';
 
 import type { WalkGrid } from '../../world/path/grid';
 export function* coast(
@@ -62,7 +58,6 @@ export function* coast(
   network: WalkGrid,
   signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
 ) {
-  const district = exteriorDistrict(doors);
   const layers: StreetLayer[] = residentialLayers();
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
@@ -89,8 +84,6 @@ export function* coast(
   // Leave one unit beyond each mirror along the whole through route.
   const express = new Path2D(centerlines[4]);
   const crossingRadius = (y: number) => y === 16 || y === 165 ? 20 : 16;
-  const primary = new Path2D(roadHierarchy.primary.join(' '));
-  const collectors = new Path2D(roadHierarchy.collector.join(' '));
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
   const driveways = accessLanes();
   const water = new Path2D(river);
@@ -436,53 +429,25 @@ export function* coast(
     }
   }
   lotCourts(c, doors, network);
-  const pavingFinish = groundFinish(c,'civic');
+  const pavingFinish = sidewalkStone(c);
+  const walks = streetSurface(cityWidth,cityHeight,g=>{
+    g.lineWidth=78;g.stroke(roads);
+    g.lineWidth=86;g.stroke(express);
+    for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
+      if(network.walkable(x,y)) g.fillRect(x*4-9,y*4-9,18,18);
+    }
+  },7);
   c.save();
   c.clip(shore);
-  // One continuous paved margin follows both sides of each road, including
-  // the inside of curves where the navigation lattice has very few samples.
-  c.lineCap=c.lineJoin='round';
-  for(const [w,color] of [[62,'#937f67'],[60,'#ffecbf'],[58,pavingFinish]] as const){
-    line(roads,w,color);
-    line(express,w+8,color);
-  }
-  paintSidewalks(c,network,Math.ceil(cityWidth/4),pavingFinish);
+  paintSurface(c,walks,pavingFinish,false);
   c.restore();
-  for (let y = 0; y < network.h; y++) {
-    if (y % 8 === 0) yield;
-    for (let x = 0; x < network.w; x++)
-      if (network.walkable(x, y)) {
-        const u = x * 4 - 2,
-          v = y * 4 - 2;
-        const first = (x+y)%2===0;
-        const block = Math.floor((x+y)/2);
-
-        if (first && (block + 3 * y) % 13 === 0 && network.walkable(x + 1, y) && network.walkable(x, y+1) && network.walkable(x, y-1)) {
-          c.save();
-          // Keep the shared pavement continuous. Only the inset belongs to the nearest venue.
-          const style = district(u+2,v+2);
-          const [ink,enamel,brass] = finishes[style];
-          c.translate(u + 4, v + 2);
-          c.rotate(Math.PI / 4);
-          r(-1.5, -1.5, 3, 3, ink);
-          r(-1.2, -1.2, 2.4, 2.4, brass);
-          r(-1, -1, 2, 2, enamel);
-          c.rotate(-Math.PI / 4);
-          c.scale(.25, .25);
-          motif(c, style, -3.5, -3.5, brass);
-          c.restore();
-        }
-      }
-  }
   yield;
   layers.push(...publicSquares(c));
   // The local aisle has a narrower section than the through road. Maintain
   // a clear surface across the former grass gap at the transfer loop.
   const pavement = asphalt(c);
   const access = new Path2D(terminalAccess.join(' '));
-  line(access,18,'#283245');
-  line(access,16,pavement);
-  line(access,.75,'#efd997',[4,5]);
+
   for (const y of [56, 95]) {
     r(2177, y - 7, 22, 14, '#39425b');
     for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
@@ -501,24 +466,18 @@ export function* coast(
   }
   c.restore();
   c.lineJoin = 'round';
-  line(roads, 40, '#343049');
-  line(express, 48, '#343049');
-  line(roads, 38, '#ceb490');
-  line(primary, 38, '#eab675');
-  line(express, 46, '#eab675');
-  line(collectors, 38, '#b8c2c9');
-  line(roads, 36, '#fff0d3');
-  line(express, 44, '#fff0d3');
-  line(roads, 34, '#25263d');
-  line(express, 42, '#25263d');
-  // Road class changes the kerb and markings, never the asphalt at a join.
-  line(roads, 32, pavement);
-  line(express, 40, pavement);
+  const carriageway = streetSurface(cityWidth,cityHeight,g=>{
+    g.lineWidth=32;g.stroke(roads);
+    g.lineWidth=40;g.stroke(express);
+    g.lineWidth=16;g.stroke(access);
+  },6);
+  paintSurface(c,carriageway,pavement,true);
+  line(access,.75,'#efd997',[4,5]);
   paintRoadDashes(c);
   // The curb must be cut after the expressway strokes. Keep the raised
   // pedestrian strip on the parking side of the through lanes.
   for (const x of [2158, 2219]) {
-    r(x - 8, 125, 16, 22, pavement);
+
     for (let i = 0; i < 5; i++) r(x - 7 + i * 3, 135, 1.5, 9, cream);
     r(x - 7, 132, 6, 1, cream);
   }

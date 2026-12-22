@@ -347,7 +347,7 @@ function returns(x:number,y:number,arms:string) {
 export const turningBays = [
   ...[1608,2148].map(x=>returns(x,165,'WES')),
   returns(2284,165,'WS'),
-  returns(798,424,'WEN'),
+  returns(798,424,'WN'),
   returns(1136,535,'WES'), returns(1136,605,'WEN'),
   returns(1260,535,'WNS'), returns(1608,368,'ENS'),
   returns(1608,396,'WNS'),

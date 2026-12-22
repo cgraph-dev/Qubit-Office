@@ -1,3 +1,4 @@
+import { sidewalkStone } from './streetMaterials';
 import { shops, shades, tasselOffset } from './resortLayout';
 import { enamel, glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
@@ -197,7 +198,7 @@ export function resort(c: C) {
   const { box, oval } = tools(c);
   const rand = mulberry32(340);
   const floor = (u: number, v: number, a: number, b: number, style: Parameters<typeof groundFinish>[1]) => {
-    c.fillStyle = groundFinish(c, style);
+    c.fillStyle = style === 'civic' ? sidewalkStone(c) : groundFinish(c, style);
     c.fillRect(u, v, a, b);
   };
   const tide = (i: number) =>
@@ -245,14 +246,14 @@ export function resort(c: C) {
   floor(0, 109, w, 24, 'coast');
   floor(547, 0, 26, 180, 'civic');
   for(const x of [174,352,766,946]){
-    floor(x-6,0,12,108,'coast');
+    floor(x-10,-1,20,110,'civic');
     for(const y of [18,46,74])bed(c,x-18,y,10,1);
   }
   for (const u of [530, 590]) {
     for (let v = 22; v < 104; v += 24) bed(c, u - 10, v, 20, 2);
   }
   for (const u of [18, 700]) {
-    floor(u + 192, 133, 16, 136, 'coast');
+    floor(u + 190, 133, 20, 136, 'civic');
     for (let i = 0; i < 4; i++) {
       const left = u + i * 110;
       bed(c, left, 151, 28, i);

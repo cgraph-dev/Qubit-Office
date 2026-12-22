@@ -1,3 +1,4 @@
+import { sidewalkStone } from './streetMaterials';
 import { coffeeStand, patioTable, koiBridge, koi, stall } from './courtDetails';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
@@ -65,12 +66,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const walks=new Path2D(squareWalks.map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
   c.save();
   walks.moveTo(120,460);walks.lineTo(120,414);
-  c.lineCap=c.lineJoin='round';
-  for(const [width,finish] of [[14,'#745643'],[12,'#e1ba82'],[10,groundFinish(c,'civic')]] as const){
-    c.lineWidth=width;
-    c.strokeStyle=finish;
-    c.stroke(walks);
-  }
+  c.lineCap='butt';
+  c.lineJoin='round';
+  c.lineWidth=16;
+  c.strokeStyle=sidewalkStone(c);
+  c.stroke(walks);
   c.restore();
   const tree=(x:number,y:number,scale=1)=>{
     const {canvas,width,height,ax,ay}=streetProp('tree',x,y);

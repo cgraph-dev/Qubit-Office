@@ -2,9 +2,9 @@
 // coordinates so intersections, slopes and camera tile boundaries join up.
 type C = CanvasRenderingContext2D;
 
-function texture(c: C, paint: (tile: C) => void) {
+function texture(c: C, paint: (tile: C) => void, span = 32) {
   const tile = document.createElement('canvas');
-  tile.width = tile.height = 96;
+  tile.width = tile.height = span * 3;
   const g = tile.getContext('2d')!;
   g.scale(3, 3);
   paint(g);
@@ -13,18 +13,44 @@ function texture(c: C, paint: (tile: C) => void) {
   return pattern;
 }
 
-// Opaque, world-aligned asphalt makes an overlap identical to one coat.
-// The ridge trail uses the same flecks without the asphalt underneath.
+// World-aligned, opaque materials. Use the same origin at every approach.
 export function asphalt(c: C) {
-  return roadGrain(c, true);
+  return texture(c,g=>{
+    g.fillStyle='#41465a';
+    g.fillRect(0,0,64,64);
+    // Fine, low-contrast aggregate at the native cache resolution.
+    const pixels=g.getImageData(0,0,192,192);
+    let seed=127;
+    for(let i=0;i<pixels.data.length;i+=4){
+      seed=(seed*16807)%2147483647;
+      const grain=(seed%9)-4;
+      for(let j=0;j<3;j++) pixels.data[i+j]+=grain;
+    }
+    g.putImageData(pixels,0,0);
+  },64);
 }
 
-export function roadGrain(c: C, paved = false) {
-  return texture(c, (g) => {
-    if (paved) {
-      g.fillStyle = '#42475d';
-      g.fillRect(0, 0, 32, 32);
+export function sidewalkStone(c:C) {
+  return texture(c,g=>{
+    const slabs=['#e5d6be','#e8dac5','#e3d4bc','#e7d8c0','#e2d2ba'];
+    g.fillStyle='#bba98f';
+    g.fillRect(0,0,96,96);
+    for(let row=0;row<12;row++) for(let col=-1;col<6;col++){
+      const x=16*col+(row%2)*8,y=row*8;
+      const i=(col+6)%6;
+      g.fillStyle=slabs[(i*3+row*7+row*i*i)%slabs.length];
+      g.fillRect(x,y,15+2/3,7+2/3);
+      g.fillStyle='#fff4dc99';
+      g.fillRect(x,y,15+2/3,1/3);
+      g.fillRect(x,y,1/3,7+2/3);
+      g.fillStyle='#8c76542b';
+      g.fillRect(x,y+7+1/3,15+2/3,1/3);
     }
+  },96);
+}
+
+export function roadGrain(c: C) {
+  return texture(c, (g) => {
     let n = 773;
     function random() {
       n = (n * 16807) % 2147483647;

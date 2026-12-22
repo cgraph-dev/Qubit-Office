@@ -1,4 +1,4 @@
-import { FREE, SEAT, type WalkGrid } from '../../world/path/grid';
+import { FREE, SEAT, WalkGrid } from '../../world/path/grid';
 import { roads, turningBays } from './geography';
 import { traceStreet } from './pavement';
 import { campusCrossings, expanded } from './expansion';
@@ -14,8 +14,8 @@ export function joinVerges(grid: WalkGrid, plan: WalkGrid) {
     traceStreet(path,(x,y)=>{
       if(Math.abs(x-lastX)+Math.abs(y-lastY)<1)return;
       lastX=x;lastY=y;
-      for(let j=Math.max(0,Math.ceil((y-36)/4));j<=(y+36)/4;j++){
-        for(let i=Math.max(0,Math.ceil((x-36)/4));i<=(x+36)/4;i++){
+      for(let j=Math.max(0,Math.ceil((y-40)/4));j<=(y+40)/4;j++){
+        for(let i=Math.max(0,Math.ceil((x-40)/4));i<=(x+40)/4;i++){
           const k=j*w+i;
           const d=Math.sqrt((x-4*i)**2+(y-4*j)**2)-radius;
           if(d<clearance[k])clearance[k]=d;
@@ -28,7 +28,7 @@ export function joinVerges(grid: WalkGrid, plan: WalkGrid) {
   const queue:number[]=[];
   for(let j=7;j<=147;j++)for(let i=33;i<=571;i++){
     const k=j*w+i;
-    if(clearance[k]<0 || clearance[k]>11 || plan.cells[k]!==SEAT || cells[k])continue;
+    if(clearance[k]<0 || clearance[k]>16 || plan.cells[k]!==SEAT || cells[k])continue;
     const x=i*4,y=j*4;
     // Keep station tracks, service yards, forest, bridge abutments and the
     // spectator row separate from the public sidewalk.
@@ -80,7 +80,7 @@ export function widenPromenades(grid:WalkGrid) {
 type Point={x:number;y:number};
 // Trace only exposed edges of the cell union. At a diagonal contact the
 // clockwise turn keeps the two loops separate. Interior holes wind backwards.
-export function outlines(grid:WalkGrid,limit:number) {
+export function outlines(grid:WalkGrid,limit:number,scale=4,offset=2) {
   const stride=grid.w+1;
   const edges=new Map<number,number[]>();
   function edge(a:number,b:number){
@@ -101,7 +101,7 @@ export function outlines(grid:WalkGrid,limit:number) {
       let k=start,prev=0;
       const points:Point[]=[];
       do{
-        points.push({x:k%stride*4-2,y:Math.floor(k/stride)*4-2});
+        points.push({x:k%stride*scale-offset,y:Math.floor(k/stride)*scale-offset});
         const next=edges.get(k)!;
         const right=Math.abs(prev)===1?prev*stride:-prev/stride;
         const target=next.splice(next.length>1 && next[1]===k+right?1:0,1)[0];
@@ -114,29 +114,60 @@ export function outlines(grid:WalkGrid,limit:number) {
   return loops;
 }
 
-export function paintSidewalks(c:CanvasRenderingContext2D,grid:WalkGrid,limit:number,stone:CanvasPattern){
+// Merge the actual coverage before tracing the curb. Stroking each route in
+// isolation leaves end caps and double borders inside the next junction.
+export function streetSurface(width:number,height:number,draw:(g:CanvasRenderingContext2D)=>void, radius:number) {
+  const tile=document.createElement('canvas');
+  const pad=48;
+  tile.width=width+2*pad;
+  tile.height=height+2*pad;
+  const g=tile.getContext('2d',{willReadFrequently:true})!;
+  g.translate(pad,pad);
+  g.lineJoin=g.lineCap='round';
+  draw(g);
+  const mask=new WalkGrid(tile.width,tile.height);
+  const alpha=g.getImageData(0,0,tile.width,tile.height).data;
+  for(let i=0;i<mask.cells.length;i++) mask.cells[i]=Number(alpha[i*4+3]>=128);
+  tile.width=tile.height=0;
   const boundary=new Path2D();
-  for(const loop of outlines(grid,limit)){
-    // Symmetric smoothing removes the grid staircase without moving straight runs.
+  for(const loop of outlines(mask,mask.w,1,pad)){
     const n=loop.length;
-    const smooth=loop.map((p,i)=>{
-      const a=loop[(i+n-1)%n],b=loop[(i+1)%n],d=loop[(i+n-2)%n],e=loop[(i+2)%n];
-      return {x:(d.x+4*a.x+6*p.x+4*b.x+e.x)/16,y:(d.y+4*a.y+6*p.y+4*b.y+e.y)/16};
-    });
-    const first=smooth[0],last=smooth[n-1];
+    if(n<radius*4) continue;
+    // Two box filters give a triangular kernel. Straight edges stay fixed,
+    // while inside corners acquire a tangent rather than a pointed cusp.
+    let points=loop;
+    for(let pass=0;pass<2;pass++){
+      const src=points;
+      points=src.map((_,i)=>{
+        let x=0,y=0;
+        for(let j=-radius;j<=radius;j++){
+          const p=src[(i+j+n)%n];
+          x+=p.x;y+=p.y;
+        }
+        return {x:x/(2*radius+1),y:y/(2*radius+1)};
+      });
+    }
+    const last=points[n-2],first=points[0];
     boundary.moveTo((first.x+last.x)/2,(first.y+last.y)/2);
-    smooth.forEach((p,i)=>{
-      const q=smooth[(i+1)%n];
+    for(let i=0;i<n;i+=2){
+      const p=points[i],q=points[(i+2)%n];
       boundary.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2);
-    });
+    }
     boundary.closePath();
   }
+  return boundary;
+}
+
+export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:CanvasPattern,road:boolean){
   c.save();
   c.lineJoin='round';
-  for(const [width,tone] of [[7,'#826952'],[5.5,'#ffecbf'],[4,stone]] as const){
-    c.strokeStyle=tone;c.lineWidth=width;c.stroke(boundary);
+  const rim: [number,string][] = road
+    ? [[8,'#353047'],[6.4,'#c8af90'],[5,'#fff0ce'],[2.2,'#26293b']]
+    : [[4,'#987f67'],[2.6,'#ffeaca'],[1,'#cdb99f']];
+  for(const [width,tone] of rim){
+    c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);
   }
-  c.fillStyle=stone;c.fill(boundary,'evenodd');
+  c.fillStyle=finish;c.fill(path,'evenodd');
   c.restore();
 }
 
