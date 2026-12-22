@@ -1,5 +1,4 @@
 import { gull } from './seaLife';
-import { fly } from '../../art/town/flight';
 import { ghostOffset } from './effects';
 export function dragon(c: CanvasRenderingContext2D, x: number, y: number, t: number, size = 1, jaw = 0) {
   c.save();
@@ -107,7 +106,7 @@ export function gullFlight(t: number, i: number, width: number) {
   return { x, height, phase };
 }
 
-export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, mapHeight: number, night = 0) {
+export function sky(c: CanvasRenderingContext2D, t: number, width: number, mapHeight: number) {
   const a = ghostOffset(t);
   const x = (t * 32 + 815) % (width + 120) - 60;
   const swoop = Math.max(0, Math.sin(t * .49)) ** 4;
@@ -157,5 +156,4 @@ export function sky(c: CanvasRenderingContext2D, t: number, airport: readonly nu
     }
     c.restore();
   }
-  fly(c, t, airport, width, night);
 }

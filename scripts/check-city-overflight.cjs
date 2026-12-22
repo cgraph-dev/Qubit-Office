@@ -4,6 +4,9 @@ const { chromium } = require('playwright-core');
 const fs = require('node:fs/promises');
 const assert = require('node:assert/strict');
 
+const load = require('tsx/cjs/api').require;
+const { lots, width, height } = load('../client/src/ui/town/harbor.ts', __filename);
+const { flight } = load('../client/src/art/town/flight.ts', __filename);
 async function run(){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
@@ -27,7 +30,8 @@ async function run(){
       proto.ellipse=function(...args){
         if(args[2]===33 && args[3]===5 && this.canvas.isConnected && !window.overflight){
           const m=this.getTransform();
-          const x=m.e-25*m.a,y=m.f-47*m.d;
+          // Recover the aircraft center from its rotated shadow transform.
+          const x=m.e-25*Math.hypot(m.a,m.c),y=m.f-47*Math.hypot(m.b,m.d);
           if(x>210&&x<this.canvas.width-210&&y>130&&y<this.canvas.height-130&&m.a>2){
             const cache=glow.get(this);
             if(!cache)window.outOfOrder=true;
@@ -50,12 +54,16 @@ async function run(){
     await map.waitFor();
     await page.locator('.ui-town-loading').waitFor({state:'detached'});
     const r=await page.locator('.town-terrain').boundingBox();
-    await map.evaluate((el,r)=>{
+    // Frame the inbound flight over downtown using the live airport geometry.
+    const target=flight(1,lots.airport,width);
+    await map.evaluate((el,{r,u,v})=>{
+      const view=el.getBoundingClientRect();
+      const cx=view.x+view.width/2, cy=view.y+view.height/2;
       const n=10,z=1.18**n;
-      const clientX=800+(r.x+r.width*1770/4176-800)*z/(z-1);
-      const clientY=425+(r.y+r.height*185/1112-425)*z/(z-1);
+      const clientX=cx+(r.x+r.width*u-cx)*z/(z-1);
+      const clientY=cy+(r.y+r.height*v-cy)*z/(z-1);
       for(let i=0;i<n;i++)el.dispatchEvent(new WheelEvent('wheel',{clientX,clientY,deltaY:-1}));
-    },r);
+    },{r,u:target.x/width,v:target.y/height});
     await page.waitForFunction(()=>window.overflight||window.outOfOrder,null,{timeout:100000});
     assert.deepEqual(errors,[]);
     const image=await page.evaluate(()=>window.overflight);

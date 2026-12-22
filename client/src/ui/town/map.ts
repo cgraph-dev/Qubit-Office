@@ -161,6 +161,7 @@ import * as old from './streets';
 import { shoreFlock } from './seaLife';
 import * as bay from './harbor';
 import { sky } from './sky';
+import { fly } from '../../art/town/flight';
 import { landscape, benches as oldBenches } from './landscape';
 
 type Bench = readonly [number, number];
@@ -3016,9 +3017,11 @@ export function cityMap(
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
-    sky(c, clock, lots.airport, width, height, ambient.night);
+    sky(c, clock, width, height);
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
+    // Airliners pass above the rescue and patrol helicopters.
+    fly(c, clock, lots.airport, width, ambient.night);
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
     weather(c, skyMode, clock, quiet.checked, lowFx);
