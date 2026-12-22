@@ -38,3 +38,13 @@ Date: 2026-12-22
 - The shared terrain renderer now accepts pairwise transitions and the district ground call site supplies one. A static exhaustive audit of every material-pair boundary remains open.
 - Artwork coverage is exhaustive across the 49 mainland/annex/harbor lot IDs in the source registry, but this is a deterministic role-selection system. Individually authored bitmap replacement for every shared component and owner visual approval remain open.
 - Owner visual approval is still absent.
+
+## Street and airport review, December 22
+
+- [x] Production build and type checks passed at b663f5b2. The largest JS file was 407,521 bytes, the largest town file 207.27 kB and app 258.81 kB. Vite's 500 kB threshold is unchanged. The separate native config extension advisory remains.
+- [x] Vitest ran client/src/ui/town and client/src/art/town with 514 tests passing across 94 files at b663f5b2.
+- [x] Geography checked 38 paths, 27,442 walking cells, 49 sites and 66 footprints. Sidewalks checked 6,142 wide cells and 2,352 pairs. Infrastructure passed 56 checks. The network audit covered 19,581 cells and 14 single closures. Street art and 34 facades passed at day, dusk and night for the facade suite.
+- [x] Chromium on the mock production client centered [35 rainy junctions](streets/junctions.jpg) at 23:00 on 5fcf7567. The landmark sweep passed for 49 destinations on fd05d749. Traffic checked six bus routes, seven paths and three classic roundabouts. These checks do not prove every possible vehicle pairing clears at every instant.
+- [x] Inspected the [avenue](streets/avenue.png), [hospital approach](streets/approach.png) and [terminal](streets/terminal.png) on fd05d749. Inspected [parking](streets/parking.png) and [causeway](streets/causeway.png) again after the final curb fix on b663f5b2. The static server returned 404 for the unrelated city-team API. Live team data was outside these mock captures.
+- [ ] Owner approval of road and airport art was requested separately. Neither approval has been recorded.
+- [ ] Remaining limits include frame budget, exhaustive pixel review and dedicated surface track geometry for the through-tram. Its timetable still interpolates between stops. The painted police mini-roundabout does not change traffic routing.
