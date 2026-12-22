@@ -1,4 +1,4 @@
-import { circle } from './precinctCircle';
+import { apron, circle } from './precinctCircle';
 import { streetSurface, paintSurface } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
@@ -470,7 +470,7 @@ export function* coast(
   c.lineJoin = 'round';
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=32;g.stroke(roads);
-    g.beginPath();g.arc(circle.x,circle.y,circle.apron,0,Math.PI*2);g.fill();
+    g.fill(new Path2D(apron));
     g.lineWidth=40;g.stroke(express);
     g.lineWidth=16;g.stroke(access);
   },6);

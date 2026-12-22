@@ -7,6 +7,10 @@ const fs = require('node:fs');
 const out = process.env.CITY_FRAMES;
 const code = buildSync({bundle:true,write:false,globalName:'scene',format:'iife',
   stdin:{resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export { roads } from './geography';
+    export { apron,circle } from './precinctCircle';
+    export { timetable } from './journeys';
+    export { streetFleet } from './harbor';
     export { harbor, width, height } from './harbor';
     export { margin } from './headlands';
     export { groundPitch } from '../../art/town/projection';
@@ -40,6 +44,24 @@ const code = buildSync({bundle:true,write:false,globalName:'scene',format:'iife'
         }
         while(i<cars.length)paintVehicle(c,cars[i++],night);
         c.restore();
+      }
+      // Verify the sweep, including the rear overhang where the bus
+      // transitions between the northern arm and the circular lane.
+      const pavement = new Path2D(scene.roads.join(' '));
+      const apron = new Path2D(scene.apron);
+      c.resetTransform();c.lineWidth=32;c.lineCap=c.lineJoin='round';
+      let corners=0;
+      for(const lane of [scene.streetFleet().paths[1],scene.timetable(1).lane]){
+        for(const {x,y,angle} of lane){
+          if(Math.hypot(x-scene.circle.x,y-scene.circle.y)>45)continue;
+          for(const l of [-18.75,18.75])for(const w of [-7.5,7.5]){
+            const u=x+l*Math.cos(angle)-w*Math.sin(angle);
+            const v=y+l*Math.sin(angle)+w*Math.cos(angle);
+            if(!c.isPointInStroke(pavement,u,v) && !c.isPointInPath(apron,u,v))
+              throw Error('off precinct asphalt '+u+','+v);
+            corners++;
+          }
+        }
       }
       for(const theme of ['none','christmas','halloween']) for(const night of [0,.5,1]){
         let changed=0,holes=0,pixels=0;
@@ -109,14 +131,14 @@ const code = buildSync({bundle:true,write:false,globalName:'scene',format:'iife'
         if(!visible) throw Error('missing surface pass');
       }
       city.disposeForest();
-      return {rows,crops,w,h,tramFrames};
+      return {rows,crops,w,h,tramFrames,corners};
     });
     if(out){
       fs.mkdirSync(out,{recursive:true});
       for(const [name,data] of Object.entries(result.crops))
         fs.writeFileSync(out+'/'+name+'.png',Buffer.from(data.split(',')[1],'base64'));
     }
-    console.log(result.w,result.h,result.tramFrames,result.rows);
+    console.log(result.w,result.h,result.tramFrames,result.corners,result.rows);
     assert.deepEqual(errors,[]);
     for(const row of result.rows){
       assert.equal(row.pixels,result.w*result.h);

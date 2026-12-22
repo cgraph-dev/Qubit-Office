@@ -1,6 +1,11 @@
 import { track } from './streetTrack';
 
-export const circle = {x:911, y:308, island:4, apron:21};
+export const circle = {x:911, y:308, island:4};
+// Flare the three entries for the swept rear corners of long vehicles.
+// Merge into the road mask before the sidewalk curb is traced.
+export const apron = 'M858 292 C880 292 895 284 895 269 H927 ' +
+  'C927 282 950 310 974 310 V342 C869 342 905 324 858 324 Z';
+
 type Pose = {x:number; y:number; angle:number};
 
 // The west arm is traversed twice, once from the north and once to the
