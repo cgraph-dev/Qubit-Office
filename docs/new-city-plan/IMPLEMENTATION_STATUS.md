@@ -423,3 +423,8 @@ and span the fixes in this pass. They have no owner approval.
 - The street art check sampled 137 effects including 24 water and garden layers and compared four wing poses per species. Twenty animation samples changed over time and held still at fixed time. The street check covered 11 asphalt samples, 224 panning frames and nine door targets.
 - Local mock comparisons at `~/Projects/Qubit-City-Review/courts/index.html` cover ten views. Moving traffic, visitors and their labels can vary across captures. Owner review remains open.
 - Type checking and the production client build passed. All 1,892 client tests passed with a 15-second per-test timeout. The visitor routing test passed separately at the default five seconds but exceeded that limit during concurrent runs.
+
+### Neighborhood replacements · 2026-12-22 · TESTED_FIXTURE
+
+- 7a6f236a supersedes the earlier music, chess, bookstall and lantern courts. A café, florist, two seating gardens and a theatre fountain replace them. These are outdoor scenery with no new enterable venues.
+- Type checking, production client build, 24 focused tests and the 137-effect street art check passed. The mock comparison in `~/Projects/Qubit-City-Review/neighborhood/index.html` includes the station, park and theatre before the change and at noon and night afterward.
