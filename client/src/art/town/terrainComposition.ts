@@ -5,6 +5,14 @@ type C = CanvasRenderingContext2D;
 const tiles = new Map<Kind, HTMLCanvasElement>();
 const patterns = new WeakMap<C, Map<Kind, CanvasPattern>>();
 
+// Shared edge mask for autotile-style transitions. The mask is deterministic
+// and world-relative so adjacent chunks produce the same blend at their seam.
+export function terrainBlendMask(x: number, y: number, w: number, h: number, seed = 0) {
+  const edge = Math.min(x - seed, y - seed, seed + w - x, seed + h - y);
+  const wave = Math.sin((x + y + seed) * .17) * .08;
+  return Math.max(0, Math.min(1, edge / 18 + wave));
+}
+
 function tile(kind: Kind) {
   const cached = tiles.get(kind);
   if (cached) return cached;
@@ -86,6 +94,12 @@ export function paintOrganicGround(c: C, x: number, y: number, w: number, h: num
   c.save();
   c.imageSmoothingEnabled = false;
   c.fillStyle = terrainPattern(c, kind);
+  c.fillRect(x, y, w, h);
+  const edge = c.createLinearGradient(x, y, x + w, y + h);
+  edge.addColorStop(0, kind === 'sand' ? '#fff1be16' : '#d6e5ad12');
+  edge.addColorStop(.5, 'transparent');
+  edge.addColorStop(1, kind === 'rock' ? '#1b263616' : '#102d1612');
+  c.fillStyle = edge;
   c.fillRect(x, y, w, h);
   c.restore();
 }

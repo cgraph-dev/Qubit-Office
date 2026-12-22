@@ -98,6 +98,7 @@ import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
 import { wayfinder } from './wayfinder';
 import { tr } from '../../../../shared/i18n';
+import { nonStreetControl } from './nonStreetTraffic';
 
 export const landmarks = () =>
   [
@@ -1737,6 +1738,7 @@ export function cityMap(
   }
   const fire = fireControl();
   const cargo = cargoControl();
+  const nonStreet = nonStreetControl();
   // Local to the open map. Publish the entire plan or leave every fleet alone.
   let closures:StreetPoint[]=[];
   let protectedRoad:StreetPoint|undefined;
@@ -1751,7 +1753,7 @@ export function cityMap(
     if(!p)return;
     e.stopPropagation();
     e.preventDefault();
-    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures,cargo.planClosures]);
+    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures,cargo.planClosures,nonStreet.planClosures]);
     protectedRoad=next===closures?p:undefined;
     closures=next;
     dirty=true;

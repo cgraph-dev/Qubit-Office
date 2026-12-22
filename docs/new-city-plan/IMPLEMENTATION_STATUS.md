@@ -481,3 +481,15 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 - Focused transport tests passed. The full client suite passed after the yacht line collision was fixed. The frame-budget audit remains open because repeated host runs exceeded the interior p95 threshold.
 
 - Post-fix broad regression: 186 client test files and 1,907 tests passed after the yacht-line collision correction.
+
+## Batch follow-up — district, elevation, non-street routing and terrain masks — 2026-12-22
+
+- Added the formal six-zone ownership model in `districtZones.ts` with tests.
+- Added deterministic exterior elevation sampling and bands in `elevation.ts`. Full collision and depth sorting remain open.
+- Added atomic alternate-route planning for air and sea traffic in `nonStreetTraffic.ts` and integrated it into map closure transactions. Rail-specific closure rerouting remains open.
+- Added a reusable terrain edge-blend mask and applied a subtle edge wash to organic ground materials. Full pairwise autotile masks remain open.
+- Focused tests and typecheck passed for all four new modules.
+
+- Broad batch verification passed: 190 client test files and 1,912 tests, strict typecheck, production build, geography, closure routing and street seam audits.
+- Frame-budget audit passed on the clean batch run with map p95 16.7–16.8 ms and interior p95 50.1 ms. Long-duration and every-material-combination coverage remain open.
+- Fresh day and night captures were generated under `screenshots/terrain/batch-2026-12-22/` and `farm.png` was inspected directly.

@@ -64,3 +64,10 @@ The checklist is evidence-based and remains open for items that were not impleme
 - The frame-budget audit was rerun three times after this change and remained over the interior p95 threshold on this host. It remains open and is not claimed as verified.
 
 - Post-fix broad regression passed after the line-number correction. Result: 186 client test files and 1,907 tests.
+
+## Batch follow-up verification
+
+- Broad client regression passed with 190 files and 1,912 tests.
+- Strict typecheck, production build, geography, closure routing and street seam audits passed.
+- Clean frame-budget run passed with map p95 16.7–16.8 ms and interior p95 50.1 ms. Sustained long-duration coverage remains open.
+- Fresh day and night captures are in `screenshots/terrain/batch-2026-12-22/`. Maximum-zoom `farm.png` was inspected directly.

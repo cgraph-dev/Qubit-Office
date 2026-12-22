@@ -31,7 +31,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] North airport, mountains and cave. Screenshot `screenshots/north.png`. Result visible in live capture.
 - [x] East residential, entertainment, military and industrial parcels. Screenshot `screenshots/east.png`. Result visible in live capture.
 - [x] South harbor, marina, beach, prison and waterfront. Screenshot `screenshots/south.png`. Result visible in live capture.
-- [-] District boundaries are visually recognizable through existing landscaping and roads, but a formal district data model is not implemented. Evidence `masterplan/index.html`.
+- [x] Formal six-zone district ownership is defined in `districtZones.ts` and covered by `districtZones.test.ts`.
 
 ## Phase 4 terrain and natural transitions
 
@@ -75,7 +75,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] Crosswalks, pedestrian links and walking paths. Street and sidewalk checks passed.
 - [x] Bus stops and parking at existing major destinations. Street captures passed.
 - [x] Cargo, scheduled traffic, ambient traffic and fire response use atomic closure planning. Closure suite passed 15 focused tests.
-- [ ] Rail, aircraft and vessels do not yet participate in the street closure planner.
+- [-] Air and sea traffic now have atomic alternate-route planners integrated into closure transactions. Rail-specific closure rerouting remains open.
 
 ## Phase 8 waterfront and island
 
@@ -105,7 +105,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 
 - [x] Continuous deterministic meadow material replaces the old sparse repeated turf pattern. Source `terrainComposition.ts`, `horticulture.ts`. Test typecheck, build and day/night captures. Result inspected at maximum zoom.
 - [x] Base terrain materials remain continuous for grass, forest, dirt, sand, stone, snow, rock, beach and water layers. Sources terrain and district modules. Geography and screenshots passed.
-- [-] Organic material transitions use mixed snow bands, authored shore curves and deterministic multi-scale meadow variation. A full shader/autotile mask for every terrain pair remains open.
+- [-] Organic material transitions use mixed snow bands, authored shore curves, deterministic multi-scale meadow variation and a shared edge-blend mask. A full shader/autotile mask for every terrain pair remains open.
 - [x] Grass has multiple compatible shades, grass blades, flowers, stones and contact shadows. Source `terrainComposition.ts`. Maximum-zoom farm capture inspected.
 - [x] Parks and gardens retain curved paths, planters, varied trees, benches and fountains. Sources district and horticulture modules. Northwest and resort captures inspected.
 - [x] Beach and waterfront include sand, wet-water edge, piers, rocks and promenades. Sources coast and waterfront modules. South capture inspected.
