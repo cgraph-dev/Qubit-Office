@@ -9,11 +9,12 @@ import { shoreline, river, roadHierarchy } from './geography';
 type Point = { x: number; y: number };
 type View = Point & { w: number; h: number };
 
-// Camera-only navigation. The search results never dispatch a walking or entry event.
+// Enter on the search field moves the camera. Only the explicit visit button enters a site.
 export function wayfinder(
   tools: HTMLElement, bounds: View,
   lots: Record<string, number[]>, names: Map<string, string>,
   follow: HTMLSelectElement, agent: (id: string) => AgentInfo | undefined, jump: (site: string) => void,
+  visit: (site: string, name: string) => void,
 ) {
   const box = document.createElement('div');
   box.className = 'town-finder';
@@ -24,6 +25,7 @@ export function wayfinder(
   chart.height = Math.round(chart.width * bounds.h / bounds.w);
   const input = document.createElement('input');
   input.type = 'search';
+  input.autofocus = true;
   input.placeholder = tr('Buscar lugar ou agente');
   input.setAttribute('aria-label', input.placeholder);
   const results = document.createElement('div');
@@ -95,7 +97,14 @@ export function wayfinder(
     recent.hidden = !!query;
     if (!query) return;
     for (const [site, name] of names) {
-      if (normalize(name).includes(query)) results.append(choice(name, () => jump(site)));
+      if (!normalize(name).includes(query) && !normalize(site).includes(query)) continue;
+      const row = document.createElement('div');
+      row.className = 'town-destination-actions';
+      const open = choice(tr('Abrir'), () => visit(site, name));
+      open.dataset.visit = site;
+      open.setAttribute('aria-label', tr('Abrir') + ' · ' + name);
+      row.append(choice(name, () => jump(site)), open);
+      results.append(row);
     }
     if (rail.hidden && !results.childElementCount) results.textContent = tr('Nenhum resultado no mapa');
   }

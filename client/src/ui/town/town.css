@@ -1023,6 +1023,12 @@ dialog.town-character {
   padding: 2px;
 }
 .town-finder > div:empty { display: none }
+.town-destination-actions {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+}
 .town-finder button {
   max-width: 100%;
   white-space: normal;
