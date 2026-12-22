@@ -25,7 +25,7 @@ Date: 2026-12-22
 
 ## Open gates
 
-- Static interior backgrounds are now cached by layout, palette and desk row. The final frame-budget probe passed with map p95 16.7–16.8 ms, interior p95 50.0 ms, no page errors and 403 ms hidden-task work.
+- Static interior backgrounds are now cached by layout, palette and desk row. One probe passed with interior p95 50.0 ms, but three subsequent probes reached 66.7–199.9 ms. The sustained performance gate remains open and is not waived.
 - Rail closures now publish an active stop sequence and bypass closed platforms in `trainAt`. Alternate track topology beyond the existing line remains open.
 - Pairwise terrain materials have deterministic code and unit coverage, but all terrain call sites have not been migrated to the pair pattern.
 - Artwork variants are explicit and deterministic, but this does not prove every shared plant, animal and structural component has been individually replaced.

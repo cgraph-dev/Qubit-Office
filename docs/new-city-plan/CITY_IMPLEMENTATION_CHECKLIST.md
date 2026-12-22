@@ -97,7 +97,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] Maximum-zoom and day/night captures. Evidence gallery and screenshots directory generated.
 - [x] Production build and strict typecheck passed.
 - [x] Client suite passed 185 files and 1,903 tests.
-- [x] Frame budget passes after static interior background caching. Map p95 16.7–16.8 ms and interior p95 50.0 ms, with no page errors and hidden-task work 403 ms.
+- [-] Static interior background caching produced one passing probe at map p95 16.7–16.8 ms and interior p95 50.0 ms, but three subsequent probes reached interior p95 66.7–199.9 ms. The gate remains open because the result is not sustained.
 - [-] Exterior artwork now has explicit plant, animal and structural variant manifests and forecourt variant selection. Exhaustive replacement of every shared component remains incomplete.
 - [ ] Owner visual approval is not recorded.
 
