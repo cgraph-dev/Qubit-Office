@@ -2,6 +2,9 @@
 
 ## Não lançado
 
+- Cidade — A avenida leste-oeste, a praça do City Hall, a entrada de emergência do hospital, a rotatória da polícia e o estacionamento do hotel agora compartilham geometria com as calçadas e o asfalto contínuos. As transições de ruas foram suavizadas e os marcadores de piso antigos foram removidos.
+- Verificação — A galeria `~/Projects/Qubit-City-Review/masterplan/index.html` reúne capturas diurnas e noturnas de nove áreas. O passe final passou em 1.902 testes, tipos, build, geografia, 224 panorâmicas, 11 amostras de asfalto e nove portas.
+
 - Cidade — Novos retornos para pedestres, passarelas conectadas no porto e iluminação animada nas cancelas e nos píeres. A luz verde indica quando a passarela da balsa está aberta.
 - Cidade — Calçadas mais largas e contínuas, curvas mais suaves e novas travessias entre o aeroporto e os parques. Os pontos de ônibus do cais saíram da pista.
 - Bairro — Um café com mesas externas, uma floricultura e um jardim substituem as arquibancadas, bancas e o tabuleiro da estação. A praça residencial ganhou árvores e banco, e o passeio do teatro ganhou uma fonte.

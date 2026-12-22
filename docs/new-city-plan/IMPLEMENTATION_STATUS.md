@@ -444,3 +444,11 @@ Changes 01a91712 and 631eb836 connect the cargo fingers and provide return paths
 The geography check covered 26,186 cells including the ridge, 38 paths, 49 sites and 66 footprints. No issues were reported. All 2,352 ordered destination pairs passed. Client build, typecheck and 1,900 client tests passed with a 25-second test timeout. Browser checks passed for 224 pan frames, 11 asphalt samples and nine entrances.
 
 Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six earlier views, nine simulated noon and nine simulated night views plus isolated gate and ferry states. Boarding signals follow the deployed gangway. Owner approval is pending.
+
+### 2026-12-22 · Civic masterplan surface pass · TESTED_FIXTURE
+
+- The civic district now shares explicit geometry for the east-west avenue, City Hall forecourt, hospital emergency approach, police roundabout and hotel parking and bus stop. The paths are rendered below venue doors and use the same opaque asphalt and merged sidewalk surfaces as the rest of the map.
+- Road and sidewalk coverage now rasterizes into one connected surface per layer, smooths junction edges and removes the obsolete diamond floor inlays that read as stray dots. Airport, estate, school, resort and waterfront approaches use the same pavement material. The snow edge has a mixed foothill band instead of a hard color boundary.
+- Final local evidence is in `~/Projects/Qubit-City-Review/masterplan/index.html`, with nine day captures, nine night captures and two contact sheets. The captures cover civic, market, east, farm, theatre, airport, resort and waterfront views.
+- Verification passed with 185 client test files and 1,902 tests, strict type checking, production client build, the city geography scan, sidewalk pair checks, 224 panning frames, 11 asphalt samples and nine landmark door targets. `python3 scripts/verify_doc_citations.py` remains part of the repository gate.
+- This pass implements the visual civic and surface geometry. It does not claim that every larger planning idea is a finished simulation. Scheduled rail and tram service, unrestricted closure-aware routing for every vehicle class, and a one-to-one replacement for every remaining shared artwork component remain open and are not marked complete.

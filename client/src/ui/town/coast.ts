@@ -27,6 +27,7 @@ import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
   quayStops,
+  civicAvenue, policeRoundabout, hospitalEmergency, hotelParking,
   precinct,
   fleetSizes,
   cityHeight,
@@ -472,6 +473,39 @@ export function* coast(
     g.lineWidth=16;g.stroke(access);
   },6);
   paintSurface(c,carriageway,pavement,true);
+  // Masterplan overlays stay out of the traffic mask but share its curved geometry.
+  for(const [path,width,tone] of [[civicAvenue,42,'#41465a'],[hospitalEmergency,22,'#41465a'],[hospitalEmergency,15,pavement],[hotelParking,2,'#9a816c'],[policeRoundabout,3,'#9a816c']] as const){
+    c.lineCap=c.lineJoin='round';c.lineWidth=width;c.strokeStyle=tone;c.stroke(new Path2D(path));
+  }
+  // Civic masterplan details use the same vector paths as the road mask.
+  c.save();
+  c.lineCap=c.lineJoin='round';
+  // City Hall forecourt, planted symmetrically around the public entrance.
+  const hallPlaza=new Path2D('M470 270 Q470 266 474 266 H590 Q594 266 594 270 V302 H470Z');
+  c.fillStyle=sidewalkStone(c);c.fill(hallPlaza);
+  c.strokeStyle='#8c7564';c.lineWidth=1.5;c.stroke(hallPlaza);
+  for(const x of [486,578]){
+    c.fillStyle='#376a53';c.beginPath();c.arc(x,280,6,0,Math.PI*2);c.fill();
+    c.fillStyle='#78a95b';c.beginPath();c.arc(x,278,5,0,Math.PI*2);c.fill();
+  }
+  c.fillStyle='#e2b45e';c.fillRect(522,291,20,2);
+  // Hospital emergency approach, red kerb and ambulance bay hatchings.
+  const emergency=new Path2D(hospitalEmergency);
+  for(const [w,tone] of [[22,'#363348'],[18,'#d7c09d'],[15,pavement]] as const){c.lineWidth=w;c.strokeStyle=tone;c.stroke(emergency);}
+  c.setLineDash([3,3]);c.strokeStyle='#f0d47c';c.lineWidth=.8;c.stroke(emergency);c.setLineDash([]);
+  c.fillStyle='#cf4b4d';c.fillRect(904,278,2,18);c.fillRect(912,342,22,2);
+  // Hotel parking and a compact bus stop on the civic avenue.
+  const parking=new Path2D(hotelParking);
+  c.fillStyle=sidewalkStone(c);c.fill(parking);c.strokeStyle='#9a816c';c.lineWidth=1;c.stroke(parking);
+  for(const [x,y] of [[610,285],[674,285]]){c.fillStyle='#29354b';c.fillRect(x-8,y-4,16,8);c.fillStyle='#72b5c7';c.fillRect(x-5,y-3,10,2);}
+  c.fillStyle='#2d5366';c.fillRect(625,266,25,3);c.fillStyle='#ffd987';c.fillRect(628,267,19,1);
+  // Police roundabout has a planted centre and a continuous inner curb.
+  const circle=new Path2D(policeRoundabout);
+  c.fillStyle=sidewalkStone(c);c.fill(circle);c.strokeStyle='#9a816c';c.lineWidth=2;c.stroke(circle);
+  c.fillStyle='#42754c';c.beginPath();c.arc(1116,368,15,0,Math.PI*2);c.fill();
+  c.fillStyle='#8dae63';c.beginPath();c.arc(1116,365,12,0,Math.PI*2);c.fill();
+  c.fillStyle='#f4d18c';c.fillRect(1115,350,2,18);
+
   line(access,.75,'#efd997',[4,5]);
   paintRoadDashes(c);
   // The curb must be cut after the expressway strokes. Keep the raised

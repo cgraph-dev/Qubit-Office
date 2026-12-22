@@ -26,12 +26,12 @@ export function aridity(x: number, y: number) {
 export function snowfield(c: C, north: boolean) {
   const first = north ? -308 : 0;
   const end = north ? 4 : 184;
-  const palette = ['#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', '#c8e4f5'];
+  const palette = ['#6f9c6955','#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', '#c8e4f5'];
   for (let y = first; y < end; y += 4) {
     let last = -1, start = 740;
     for (let x = 740; x <= 2080; x += 4) {
       const d = snowDepth(x, y);
-      const band = Math.max(-1, Math.min(5, Math.floor((d + 28) / 9)));
+      const band = Math.max(-1, Math.min(5, Math.floor((d + 38) / 10)));
       if (band === last) continue;
       if (last >= 0) {
         c.fillStyle = palette[last];

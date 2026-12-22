@@ -4,12 +4,17 @@ import { BLOCKED, type WalkGrid } from '../../world/path/grid';
 // Rasterize the same absolute SVG commands as the road renderer, including
 // corner fillets. Works in Node as well as browsers without canvas readback.
 export function traceStreet(path: string, mark: (x: number, y: number) => void) {
-  let x = 0, y = 0;
+  let x = 0, y = 0, startX = 0, startY = 0;
   for (const [, cmd, args] of path.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
     const n = args.trim().split(/[ ,]+/).map(Number);
     if (cmd === 'M') {
-      [x, y] = n;
+      [x, y] = n; startX=x; startY=y;
       continue;
+    }
+    if (cmd === 'Z') {
+      const u=startX,v=startY,steps=Math.ceil(Math.hypot(u-x,v-y)*2)+1;
+      for(let j=0;j<=steps;j++){const t=j/steps;mark(x+(u-x)*t,y+(v-y)*t);}
+      x=u;y=v;continue;
     }
     if (!['H', 'V', 'L', 'Q', 'C'].includes(cmd)) throw Error('Unsupported street command ' + cmd);
     const u = cmd === 'V' ? x : cmd === 'H' ? n[0] : n[n.length - 2];
