@@ -12,7 +12,7 @@ import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
 export const squareWalks = [
-  [736,700,992,700,992,744,1008,744],
+  [736,716,992,716,992,744,1008,744],
   [304,144,304,104,200,104,200,144],
   [304,104,420,104,420,144],
   [1444,420,1444,588],
@@ -57,7 +57,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     c.restore();
   };
-  floor(750,650,228,108,'coast');
+  floor(750,670,228,102,'coast');
   floor(170,40,266,96,'civic');
   floor(1306,426,274,160,'grove');
   floor(62,370,116,82,'civic');
@@ -163,7 +163,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   });
   // Two rows of fishmongers and produce awnings face the quay arcade.
   for(const [j,x] of [770,808,846,884,922,960].entries()){
-    for(const y of [686,743]){
+    for(const y of [702,757]){
       const dye=stall(c,x,y,j);
       live(x,y,[[-11,-10,12,.87],[11,-10,12,.87]],(g,t)=>{
         const {box}=tools(g);

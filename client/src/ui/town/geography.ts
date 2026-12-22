@@ -11,7 +11,7 @@ export const shoreline =
 export const river = 'M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228';
 // Shared by the transit timetable, the waiting bays and the promenade bypasses.
 export const quayStops = [
-  [788, 632, 'marina'], [844, 632, 'tower'], [912, 632, 'tech'],
+  [788, 656, 'marina'], [844, 656, 'tower'], [912, 656, 'tech'],
 ] as const;
 // Both sides of the old fishing jetty meet the lighthouse approach.
 // Turn south west of the tug's turning circle, then pass below the buoy.
@@ -330,8 +330,32 @@ export const crossings = [
   [568, 537],
 ] as const;
 
+// A quarter turn tangent to both legs. The centre path must bend more
+// gently than the outer kerb radius or the inner sidewalk forms a cusp.
+function returns(x:number,y:number,arms:string) {
+  const turns:string[]=[];
+  for(const [h,dx] of [['W',-1],['E',1]] as const)
+    for(const [v,dy] of [['N',-1],['S',1]] as const){
+      if(!arms.includes(h)||!arms.includes(v))continue;
+      const a=27*dx,b=(y===165?31:27)*dy;
+      turns.push('M'+(x+a)+' '+y+'C'+(x+a*.45)+' '+y+' '+x+' '+(y+b*.45)+' '+x+' '+(y+b));
+    }
+  return turns.join(' ');
+}
+
 // Round the inside kerbs without drawing extra centre lines at the turning bays.
 export const turningBays = [
+  ...[1608,2148].map(x=>returns(x,165,'WES')),
+  returns(2284,165,'WS'),
+  returns(798,424,'WEN'),
+  returns(1136,535,'WES'), returns(1136,605,'WEN'),
+  returns(1260,535,'WNS'), returns(1608,368,'ENS'),
+  returns(1608,396,'WNS'),
+  returns(2000,368,'ENS'), returns(2148,368,'WENS'),
+  returns(2284,368,'WNS'),
+  returns(2148,600,'WEN'), returns(2000,600,'EN'),
+  // The orchard approach branches off the diagonal, before the straight.
+  'M1304 396Q1260 396 1260 440 M1320 396Q1255 396 1298 342',
   'M2256 368Q2284 368 2284 396 M2028 600Q2000 600 2000 572 M2000 396Q2000 368 2028 368',
   'M496 537 Q534 537 534 575 M572 537 Q534 537 534 575',
   'M496 618 Q534 618 534 580 M572 618 Q534 618 534 580',

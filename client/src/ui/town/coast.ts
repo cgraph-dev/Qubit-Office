@@ -1,3 +1,4 @@
+import { paintSidewalks } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
 import { publicSquares } from './publicSquares';
@@ -125,7 +126,9 @@ export function* coast(
             return;
         }
       }
-      const clearance = 32 + k * s.width;
+      // Reserve the passing lane as well as the asphalt below a canopy.
+      if (network.nearestWalkable(Math.round(x/4),Math.round(y/4),1)) return;
+      const clearance = 43 + k * s.width;
       if (
         [0, 0.5, 1].some(
           (f) =>
@@ -433,18 +436,18 @@ export function* coast(
     }
   }
   lotCourts(c, doors, network);
-  // Paint every path border before the paving, otherwise every new grid
-  // cell cuts a dark seam across the previous one, especially on bends.
   const pavingFinish = groundFinish(c,'civic');
-  for (const [radius, color] of [
-    [4.5, '#937f67'],
-    [3.5, pavingFinish],
-  ] as const) {
-    c.fillStyle = color;
-    for (let y = 0; y < network.h; y++)
-      for (let x = 0; x < network.w; x++)
-        if (network.walkable(x, y)) c.fillRect(4 * x - radius, 4 * y - radius, 2 * radius, 2 * radius);
+  c.save();
+  c.clip(shore);
+  // One continuous paved margin follows both sides of each road, including
+  // the inside of curves where the navigation lattice has very few samples.
+  c.lineCap=c.lineJoin='round';
+  for(const [w,color] of [[62,'#937f67'],[60,'#ffecbf'],[58,pavingFinish]] as const){
+    line(roads,w,color);
+    line(express,w+8,color);
   }
+  paintSidewalks(c,network,Math.ceil(cityWidth/4),pavingFinish);
+  c.restore();
   for (let y = 0; y < network.h; y++) {
     if (y % 8 === 0) yield;
     for (let x = 0; x < network.w; x++)
@@ -454,7 +457,7 @@ export function* coast(
         const first = (x+y)%2===0;
         const block = Math.floor((x+y)/2);
 
-        if (first && (block + 3 * y) % 7 === 0 && network.walkable(x + 1, y)) {
+        if (first && (block + 3 * y) % 13 === 0 && network.walkable(x + 1, y) && network.walkable(x, y+1) && network.walkable(x, y-1)) {
           c.save();
           // Keep the shared pavement continuous. Only the inset belongs to the nearest venue.
           const style = district(u+2,v+2);
@@ -634,14 +637,16 @@ export function* coast(
     [830, 58],
     [922, 42],
   ]) {
+    // Leave the full curb and crossing approach free below the flower beds.
+    c.save();
+    c.translate(0,563);
+    c.scale(1,.77);
+    c.translate(0,-565);
     r(x - 1, 565, w + 2, 37, '#826449');
     r(x, 566, w, 34, '#ead2a3');
     r(x + 1, 567, w - 2, 32, '#64954b');
     turf(c, x + 1, 567, w - 2, 32);
-    for (const u of [x + 8, x + w - 8]) {
-      prop('tree', u, 582, 0.56);
-      prop('flowers', u, 597, 0.57);
-    }
+
     // Two winding perennial borders around a stone birdbath.
     const mid = x + w / 2;
     for (let i = 0; i < 42; i++) {
@@ -665,13 +670,15 @@ export function* coast(
     disc(mid, 583, 3.8, '#efd5ae');
     disc(mid, 582.7, 2.8, '#44a8ae');
     disc(mid - 1, 581.8, 1, '#bdffef');
+    c.restore();
+    for(const u of [x+8,x+w-8])prop('tree',u,576,.5);
     layers.push({
       x: mid * 2,
-      y: 1166,
+      y: 1154,
       paint(ctx, t) {
         for (const d of [-1, 1]) {
           const u = mid * 2 + d * 14 * Math.sin(t * 0.7 + mid),
-            v = 1151 + Math.cos(t * 1.7 + d) * 7;
+            v = 1142 + Math.cos(t * 1.7 + d) * 7;
           ctx.fillStyle = d === 1 ? '#ffe784' : '#ffd1f4';
           for (const side of [-1, 1]) ctx.fillRect(u, v, side * (1.6 + Math.sin(14 * t)), 2);
         }

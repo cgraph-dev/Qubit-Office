@@ -1,0 +1,66 @@
+import { expect, it } from 'vitest';
+import { FREE, WalkGrid } from '../../world/path/grid';
+import { airportLink, campusCrossings, shuttleRoad } from './expansion';
+import { roads, turningBays } from './geography';
+import { network } from './harbor';
+import { traceStreet } from './pavement';
+import { outlines } from './sidewalks';
+import { shelters, stopBounds } from './transit';
+
+it('keeps garden holes and diagonal contacts separate when rounding paving', () => {
+  const grid = new WalkGrid(3, 3);
+  grid.cells.fill(FREE);
+  grid.cells[4] = 0;
+  expect(outlines(grid, 3).map(loop => loop.length).sort((a,b) => a-b)).toEqual([4,12]);
+  grid.cells.fill(0);
+  grid.cells[0] = grid.cells[4] = FREE;
+  expect(outlines(grid, 3).map(loop => loop.length)).toEqual([4,4]);
+});
+
+it('connects the expanded walking space without disconnected strips or extra stubs', () => {
+  const { cells, w } = network;
+  const seen = new Set([cells.findIndex(Boolean)]);
+  let ends = 0;
+  for (const i of seen) {
+    let count = 0;
+    for (const d of [-1, 1, -w, w]) {
+      if (Math.abs(d) === 1 && Math.floor(i/w) !== Math.floor((i+d)/w)) continue;
+      if (cells[i+d]) {
+        seen.add(i+d);
+        count++;
+      }
+    }
+    if (count === 1) ends++;
+  }
+  expect(seen.size).toBe(cells.filter(Boolean).length);
+  expect(seen.size).toBeGreaterThan(24000);
+  expect(ends).toBeLessThan(144);
+});
+
+it('keeps each airport crossing and the estate through path open', () => {
+  for (const x of campusCrossings) {
+    for (let y=328; y<=388; y+=4) expect(network.walkable(x/4,y/4)).toBe(true);
+  }
+  for (let y=388; y<=704; y+=4) expect(network.walkable(738,y/4)).toBe(true);
+});
+
+it('keeps boarding shelters outside the traffic surface', () => {
+  const boxes = shelters.map(([x,y,id]) => {
+    const [l,t,w,h] = stopBounds(x,y);
+    return { id, left:x+l/2, right:x+(l+w)/2, top:y+t/2, bottom:y+(t+h)/2 };
+  });
+  const conflicts = new Set<string>();
+  for (const path of [...roads,...turningBays,airportLink,shuttleRoad]) {
+    const radius = path === roads[4] ? 20 : path === airportLink ? 6 : path === shuttleRoad ? 8 : 16;
+    traceStreet(path, (x,y) => {
+      for (const b of boxes) {
+        const dx = Math.max(0,b.left-x,x-b.right);
+        if (dx >= radius) continue;
+        const dy = Math.max(0,b.top-y,y-b.bottom);
+        // Allow one sprite pixel for the outline touching the curb.
+        if (dx*dx + dy*dy < (radius-.5)**2) conflicts.add(b.id);
+      }
+    });
+  }
+  expect([...conflicts]).toEqual([]);
+});

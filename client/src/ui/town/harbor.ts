@@ -1,3 +1,4 @@
+import { joinVerges, widenPromenades } from './sidewalks';
 import { squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
 import { annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
@@ -281,7 +282,7 @@ street(1216, 416, 1216, 556, 1184, 556, 1184, 624, 1212, 624);
 street(1164, 516, 1216, 516);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
 street(532, 260, 652, 260);
-street(652, 260, 652, 324, 756, 324);
+street(652, 260, 656, 260, 656, 324, 756, 324);
 street(824, 268, 824, 284);
 street(996, 284, 996, 304);
 street(996, 304, 996, 340, 1120, 340);
@@ -293,6 +294,7 @@ for (const {
   walk,
 } of courtyards)
   street(x / 2, y / 2, x / 2, walk);
+
 street(108, 292, 108, 344, 288, 344, 292, 356, 292, 416, 332, 416, 332, 448, 400, 524, 516, 524, 532, 524, 532, 420);
 street(332, 416, 332, 348, 356, 348, 356, 276);
 street(120, 460, 120, 472, 128, 472);
@@ -312,6 +314,7 @@ street(736, 404, 736, 412);
 street(772, 360, 820, 360, 824, 320);
 street(820, 360, 820, 408);
 street(756, 412, 756, 444, 816, 444, 816, 556, 1016, 556, 1016, 448, 944, 432, 944, 412, 836, 412);
+
 street(888, 520, 888, 556);
 street(972, 536, 972, 556);
 
@@ -325,6 +328,7 @@ street(904, 556, 904, 592, 816, 592);
 street(616, 600, 616, 632);
 street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
+
 // Follow the public edge of the sand to the waterfront promenade.
 street(1008, 740, 1008, 728, 1072, 728);
 // Continue around the depot's west wall after the zoo crossing.
@@ -335,7 +339,9 @@ street(340, 448, 340, 456, 348, 464, 348, 468, 400, 520, 412, 520, 412, 524);
 street(128, 472, 128, 512, 196, 512, 196, 532, 296, 532, 296, 624, 196, 624, 148, 624, 148, 648, 24, 648, 24, 760, 148, 760);
 street(296, 624, 328, 624, 352, 584, 424, 600, 500, 600, 500, 632);
 street(500, 632, 716, 632);
-street(716, 632, 768, 632, 820, 632, 956, 632, 1016, 576, 1016, 540);
+street(716, 632, 736, 632);
+street(940, 632, 940, 644, 956, 644);
+street(956, 644, 1016, 576, 1016, 540);
 
 street(1016, 576, 1100, 576, 1100, 472, 1104, 472);
 street(1100, 576, 1100, 624, 1184, 624);
@@ -472,10 +478,14 @@ function connect() {
       }
     }
   }
+  joinVerges(network,plan);
 }
 street(464, 0, 464, 36, 480, 36);
 street(684, 0, 684, 36);
 connect();
+// The former beach parcel was excluded during island migration. Its new
+// quay walk links both pier and zebra after the old parcel mask is cleared.
+street(736, 656, 956, 656, 956, 644, 940, 644, 940, 632);
 // Only riders should approach the bench. Through traffic uses the paved
 // seaward edge, connected back to the existing sidewalk on both sides.
 for (const [x, y] of quayStops) {
@@ -493,7 +503,10 @@ for (const [x, y] of benches) {
   if (y === 1200 && x >= 1152 && x <= 1336) street(x / 2, 600, x / 2, 604);
 }
 for(const path of squareWalks)street(...path);
+street(152,344,152,352,164,352,164,344);
+street(1728,144,1920,144);
 for (const path of avenues) street(...path);
+widenPromenades(network);
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);

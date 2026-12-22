@@ -21,21 +21,34 @@ export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const)
 // Eave heights at five-unit intervals, west to east. Interchanges use
 // their actual curb coordinates, including the two stops for each line.
 const canopies:Record<string,string>={
-  '168/344':'123444321', '168/472':'440044004', '460/600':'012343210',
-  '788/632':'032103210', '844/632':'104404401', '912/632':'011223344',
-  '768/444':'122444221', '604/524':'414141414', '448/524':'041204120',
-  '568/120':'023202320', '712/272':'214444412', '568/304':'223343322',
-  '692/324':'012041234', '852/284':'222444222', '996/304':'411444114',
-  '1144/624':'422222224', '1000/556':'404040404', '1400/416':'042004200',
-  '1520/416':'024202420', '1584/236':'442200224', '1360/212':'001434100',
-  '1756/148':'123432100', '1920/148':'444333222', '1932/352':'221414122',
+  '420/224':'441232144', '160/352':'123444321', '168/472':'440044004', '460/600':'012343210',
+  '788/656':'032103210', '844/656':'104404401', '912/656':'011223344',
+  '792/444':'122444221', '604/516':'414141414', '448/516':'041204120',
+  '568/120':'023202320', '704/284':'214444412', '560/304':'223343322',
+  '692/288':'012041234', '852/288':'222444222', '996/304':'411444114',
+  '1144/624':'422222224', '984/556':'404040404', '1380/416':'042004200',
+  '1516/416':'024202420', '1584/236':'442200224', '1360/212':'001434100',
+  '1756/140':'123432100', '1920/140':'444333222', '1932/352':'221414122',
   '1680/344':'332112233', '1728/576':'034303430', '1868/576':'013414310',
   '2056/576':'142414241', '2208/576':'404222404', '2204/344':'432101234',
   '2076/344':'440330220', '2324/132':'222333444', '2480/260':'014131410',
-  '2856/388':'441141144', '2560/388':'024323420', '3320/388':'124212421',
-  '3432/388':'012444210', '3572/388':'112343211', '3916/388':'013333310',
-  '3240/164':'444210000',
+  '2856/348':'441141144', '2560/348':'024323420', '3320/348':'124212421',
+  '3432/348':'012444210', '3572/348':'112343211', '3916/348':'013333310',
+  '3240/176':'444210000',
 };
+// Narrow pavements have low boarding benches and a luminous route tablet.
+// Width and height are in sprite pixels. Coordinates match the boarding anchor.
+const curbSeats: Record<string,readonly [number,number]> = {
+  '420/224':[21,14],
+  '1144/624':[22,6], '160/352':[26,13], '792/444':[23,7], '560/304':[21,7], '1380/416':[24,7],
+  '1516/416':[26,7], '1584/236':[20,13], '2324/132':[28,19],
+  '1680/344':[27,16], '1932/352':[25,15],
+};
+export function stopBounds(x:number,y:number){
+  const size=curbSeats[x+'/'+y];
+  return size ? [-15,-size[1],size[0]+5,size[1]+1] as const : [-23,-38,48,41] as const;
+}
+
 export function shelter(c: C, x: number, y: number, night = 0, site='station', location=0, curb=0) {
   const district = districtStyle(site);
   const [trim, fascia, accent, light] = finishes[district];
@@ -44,6 +57,22 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
     c.fillStyle = color;
     c.fillRect(x + u, y + v, w, h);
   };
+  const seat=curbSeats[location+'/'+curb];
+  if(seat){
+    const [width,h]=seat;
+    r(-15,-6,width,6,ink);
+    for(const dy of [-5,-3])r(-14,dy,width-2,1.5,dy===-5?accent:'#d5985b');
+    for(const u of [-13,width-19])r(u,-2,2,3,ink);
+    const post=width-15;
+    r(post,-h,5,h,ink);
+    r(post+1,1-h,3,4,light);
+    if(h>10){
+      r(-15,-h,width,h-6,ink);
+      r(-14,1-h,width-2,h-8,fascia);
+      r(-14,1-h,width-2,1,accent);
+    }
+    return;
+  }
   // Keep the roof higher than a seated passenger, even at street pitch.
   r(-22, -2, 45, 5, '#24345266');
   r(-21, -32, 32, 30, ink);
@@ -129,6 +158,14 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
 
 export function shelterEffects(c:C,x:number,y:number,t:number,night=0) {
   const phase=t+x*.017+y*.023;
+  const seat=curbSeats[(x/2)+'/'+(y/2)];
+  if(seat){
+    const u=x+seat[0]-13,v=y-seat[1]+3;
+    c.fillStyle=Math.sin(phase*2)>.4?'#87ffd4':'#248982';
+    c.fillRect(u-1,v-1,3,2);
+    lamp(c,u,v,12,night*.78);
+    return;
+  }
   glazing(c,x-18,y-29,11,3,phase,night);
   glazing(c,x-18,y-14,11,2,phase,night);
   c.fillStyle=Math.sin(phase*2)>.4?'#87ffd4':'#34ac9f';
@@ -272,7 +309,8 @@ export function roadTransit(
 
   function stops(world: HTMLElement, layers: StreetLayer[], width: number, height: number) {
     for (const [x, y,site] of shelters) {
-      const body = settledPaint(x * 2 - 23, y * 2 - 38, 48, 41, ctx => shelter(ctx, x * 2, y * 2,0,site,x,y));
+      const [dx,dy,w,h]=stopBounds(x,y);
+      const body = settledPaint(x*2+dx,y*2+dy,w,h, ctx => shelter(ctx, x * 2, y * 2,0,site,x,y));
       layers.push({ x: x * 2, y: y * 2, paint(c, _t, _doors, night) {
         body(c);
         shelterEffects(c, x * 2, y * 2, _t, night);
@@ -281,10 +319,10 @@ export function roadTransit(
       stop.type = 'button';
       stop.setAttribute('aria-label', tr('Ônibus'));
       Object.assign(stop.style, {
-        left: ((2 * x - 23) * 100) / width + '%',
-        top: ((2 * y - 38) * 100) / height + '%',
-        width: 4800 / width + '%',
-        height: 4100 / height + '%',
+        left: ((2 * x + dx) * 100) / width + '%',
+        top: ((2 * y + dy) * 100) / height + '%',
+        width: w * 100 / width + '%',
+        height: h * 100 / height + '%',
       });
       stop.onclick = () => station?.(x*2,y*2);
       world.append(stop);

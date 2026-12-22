@@ -9,7 +9,7 @@ import { resort, resortLights } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -367,7 +367,10 @@ export function districtGround(layers: StreetLayer[]) {
       box(start,apron+10,span/2-12,1.5,'#ffde82');
       for(let x=start;x<start+span/2-12;x+=8)box(x,apron+10,.8,1.5,'#835650');
     }
-    for (let y=349;y<386;y+=3) box(gate-7,y,14,1.65,'#fff3cd');
+    for (const x of campusCrossings) {
+      for (let y=349;y<386;y+=3) box(x-7,y,14,1.65,"#fff3cd");
+      for (const y of [345,386]) box(x-7,y,14,2,"#f1bb59");
+    }
     resort(c);
     // Planked deck around the swim zone, open at both shore approaches.
     for (const [x,start] of resortSides) {

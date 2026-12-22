@@ -32,16 +32,16 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: west + ' H558 ' + east.slice('M558 537 '.length) + ' H510',
     stops: [
-      [168, 344, 'station'], [168, 472, 'depot'], [460, 600, 'port'],
+      [160, 352, 'station'], [168, 472, 'depot'], [460, 600, 'port'],
       ...quayStops,
-      [768, 444, 'exchange'], [604, 524, 'market'], [448, 524, 'restaurant'],
+      [792, 444, 'exchange'], [604, 516, 'market'], [448, 516, 'restaurant'],
     ],
   },
   {
     path: vehicleRoutes[1].slice(0, -1),
     stops: [
-      [568, 120, 'suburb'], [712, 272, 'hotel'], [568, 304, 'hall'],
-      [692, 324, 'exchange'], [852, 284, 'hospital'], [996, 304, 'police'],
+      [420, 224, 'theatre'], [568, 120, 'suburb'], [704, 284, 'hotel'], [560, 304, 'hall'],
+      [692, 288, 'exchange'], [852, 288, 'hospital'], [996, 304, 'police'],
     ],
   },
   {
@@ -49,11 +49,11 @@ export const lines: { path: string; stops: Stop[] }[] = [
       'V286 Q1324 316 1312 328 L1284 356 Q1260 380 1260 410 V565 Q1260 605 1220 605 ' +
       'H1004 Q982 605 998 582 L1018 560 Q1034 535 1052 535 H1116 Q1136 535 1136 555 ' +
       'V585 Q1136 605 1156 605 H1220 Q1260 605 1260 565 V420 Q1260 396 1284 396',
-    stops: [[1144, 624, 'prison'], [1000, 556, 'arcade'], [1400, 416, 'homes'], [1520, 416, 'farm'], [1584, 236, 'trailers'], [1360, 212, 'cave']],
+    stops: [[1144, 624, 'prison'], [984, 556, 'arcade'], [1380, 416, 'homes'], [1516, 416, 'farm'], [1584, 236, 'trailers'], [1360, 212, 'cave']],
   },
   {
     path: 'M1632 368 Q1608 368 1608 344 V189 Q1608 165 1632 165 H1976 Q2000 165 2000 189 V344 Q2000 368 1976 368 H1632',
-    stops: [[1756, 148, 'trailers'], [1920, 148, 'studio'], [1932, 352, 'base'], [1680, 344, 'farm']],
+    stops: [[1756, 140, 'trailers'], [1920, 140, 'studio'], [1932, 352, 'base'], [1680, 344, 'farm']],
   },
   {
     path: 'M1632 368 H2256 Q2284 368 2284 396 V534 Q2284 600 2218 600 H1740 Q1730 600 1710 598 H1648 Q1608 598 1608 560 V392 Q1608 368 1632 368',
@@ -66,9 +66,9 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: terminalExpress,
     stops: [
-      [2324,132,'cinema'], [2480,260,'cemetery'], [2856,388,'castle'],
-      [2560,388,'garden'], [3320,388,'zoo'], [3432,388,'school'],
-      [3572,388,'football'], [3916,388,'park'], [3240,164,'airport'],
+      [2324,132,'cinema'], [2480,260,'cemetery'], [2856, 348,'castle'],
+      [2560, 348,'garden'], [3320, 348,'zoo'], [3432, 348,'school'],
+      [3572, 348,'football'], [3916, 348,'park'], [3240, 176,'airport'],
     ],
   },
 ];
