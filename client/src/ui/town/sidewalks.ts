@@ -139,3 +139,28 @@ export function paintSidewalks(c:CanvasRenderingContext2D,grid:WalkGrid,limit:nu
   c.fillStyle=stone;c.fill(boundary,'evenodd');
   c.restore();
 }
+
+// Give a walker at the end of an approach a second way out via a passing
+// pocket. Prefer joining existing paving over cutting a new strip of land.
+export function linkApproaches(grid: WalkGrid, plan: WalkGrid) {
+  const {w,cells}=grid;
+  const steps=[1,-1,w,-w];
+  for(let i=0;i<cells.length;i++){
+    if(!cells[i]) continue;
+    const adjacent=steps.filter(d=>cells[i+d]);
+    if(adjacent.length!==1) continue;
+    const forward=adjacent[0];
+    const side=Math.abs(forward)===1?w:1;
+    const options=[side,-side].map(d=>[i+d,i+d+forward].filter(k=>!cells[k]));
+    options.sort((a,b)=>a.length-b.length);
+    const pocket=options.find(option=>option.every(k=>{
+      const x=k%w*4,y=Math.floor(k/w)*4;
+      if(k<0 || k>=cells.length || Math.abs(x-i%w*4)>4) return false;
+      if(x>=2472) return !Object.values(expanded).some(([a,b,width,height])=>
+        Math.abs(a-x)<=width/2 && y>=b-height && y<b);
+      if(y>628 || (x>=380 && x<=412 && y>=248 && y<=304)) return false;
+      return plan.cells[k]===SEAT;
+    }));
+    if(pocket) for(const k of pocket) cells[k]=FREE;
+  }
+}

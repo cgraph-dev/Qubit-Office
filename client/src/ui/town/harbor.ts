@@ -1,4 +1,4 @@
-import { joinVerges, widenPromenades } from './sidewalks';
+import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
 import { annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
@@ -479,10 +479,11 @@ function connect() {
     }
   }
   joinVerges(network,plan);
+  return plan;
 }
 street(464, 0, 464, 36, 480, 36);
 street(684, 0, 684, 36);
-connect();
+const reserved = connect();
 // The former beach parcel was excluded during island migration. Its new
 // quay walk links both pier and zebra after the old parcel mask is cleared.
 street(736, 656, 956, 656, 956, 644, 940, 644, 940, 632);
@@ -492,7 +493,7 @@ for (const [x, y] of quayStops) {
   for (let dx = -12; dx <= 12; dx += 4) network.set((x + dx) / 4, y / 4, BLOCKED);
   street(x - 16, y, x - 16, y + 8, x + 16, y + 8, x + 16, y);
   street(x, y, x, y + 8);
-  street(x - 4, y, x, y);
+  street(x, y, x - 4, y, x - 4, y + 8);
 }
 // Separate the plaza's spectator row from the promenade. Each seat has a
 // short spur, leaving the gate and the zebra crossing free for through walks.
@@ -500,18 +501,47 @@ for (let x = 564; x <= 680; x += 4) network.set(x / 4, 600 / 4, BLOCKED);
 street(560, 600, 560, 604, 684, 604, 684, 600);
 street(608, 592, 608, 604);
 for (const [x, y] of benches) {
-  if (y === 1200 && x >= 1152 && x <= 1336) street(x / 2, 600, x / 2, 604);
+  if (y === 1200 && x >= 1152 && x <= 1336) {
+    const outer = x / 2 + (x < 1232 ? -4 : 4);
+    street(x / 2, 604, x / 2, 600, outer, 600, outer, 604);
+  }
 }
 for(const path of squareWalks)street(...path);
 street(152,344,152,352,164,352,164,344);
 street(1728,144,1920,144);
 for (const path of avenues) street(...path);
 widenPromenades(network);
+// The timber header joins all three cargo fingers. Keep the cranes inland.
+street(72, 760, 72, 768, 240, 768);
+// Twin approaches on the deck itself. Keep both ferry gangways centred.
+street(1816, 672, 1820, 672, 1820, 656, 1816, 656);
+street(2112, 760, 2116, 760, 2116, 776, 2112, 776);
+street(632, 712, 632, 716, 652, 716, 652, 712);
+street(400, 756, 404, 756, 404, 780, 400, 780);
+street(384, 780, 384, 784, 400, 784, 400, 780);
+street(1664, 732, 1668, 732, 1668, 740);
+// Return the two frontage walks to their shared waterfront promenade.
+for (const x of [1048, 1096, 1192, 1240]) {
+  const centre = x < 1150 ? 1072 : 1216;
+  street(x, 712, x, 720, centre, 720);
+}
+linkApproaches(network,reserved);
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
 for (const points of ridgePaths) trace(routes, northRows, points);
+// The ten-unit ridge paths fit a second four-unit return beside the seats
+// and cottage thresholds. Keep the creek bridge on its existing deck.
+for (const [x,y] of [[788,-156],[740,-144],[216,-116],[172,-108],[332,-80],
+  [208,-60],[420,-56],[244,-36],[280,-36],[580,-28],[720,-28],
+  [492,-24],[536,-24],[624,-24],[676,-24],[764,-24],[808,-24]]) {
+  trace(routes,northRows,[x,y,x+4,y,x+4,y+4,x,y+4]);
+}
+for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
+  trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
+}
+trace(routes,northRows,[20,-44,20,-48,24,-48,24,-44]);
 export const walking = {
   walkable(x: number, y: number) {
     return routes.walkable(x, y + northRows);

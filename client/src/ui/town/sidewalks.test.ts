@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { FREE, WalkGrid } from '../../world/path/grid';
 import { airportLink, campusCrossings, shuttleRoad } from './expansion';
 import { roads, turningBays } from './geography';
-import { network } from './harbor';
+import { network, northRows, walking } from './harbor';
 import { traceStreet } from './pavement';
 import { outlines } from './sidewalks';
 import { shelters, stopBounds } from './transit';
@@ -34,7 +34,7 @@ it('connects the expanded walking space without disconnected strips or extra stu
   }
   expect(seen.size).toBe(cells.filter(Boolean).length);
   expect(seen.size).toBeGreaterThan(24000);
-  expect(ends).toBeLessThan(144);
+  expect(ends).toBe(0);
 });
 
 it('keeps each airport crossing and the estate through path open', () => {
@@ -63,4 +63,12 @@ it('keeps boarding shelters outside the traffic surface', () => {
     });
   }
   expect([...conflicts]).toEqual([]);
+});
+
+it('keeps the ridge approaches connected on both sides of each landing', () => {
+  for (let y=-northRows;y<0;y++) for (let x=0;x<network.w;x++) {
+    if (!walking.walkable(x,y)) continue;
+    const exits = [[1,0],[-1,0],[0,1],[0,-1]].filter(([u,v]) => walking.walkable(x+u,y+v));
+    expect(exits.length, [x,y].join(',')).toBeGreaterThanOrEqual(2);
+  }
 });
