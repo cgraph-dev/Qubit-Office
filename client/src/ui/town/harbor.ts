@@ -34,7 +34,7 @@ import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { pot } from './roomPlants';
 import { drawTerrainFx } from './terrainFx';
-import { throughTramAt, throughTramStops } from './throughTram';
+import { paintThroughTram } from './throughTram';
 import { elevationSortKey } from './elevation';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
@@ -783,11 +783,7 @@ function* buildHarbor() {
       c.restore();
     }
     tunnel(c, true, t);
-    // The stop sequence is a timetable, not surface track geometry. Draw
-    // only the vehicle. The couplers extrapolate along this pose's tangent.
-    const tram = throughTramAt(t);
-    const stopped = throughTramStops.some(([x,y]) => tram.x === x && tram.y === y);
-    railCar(c, [tram], 0, 0, true, stopped);
+    paintThroughTram(c, t);
     c.restore();
   };
   const styles = [0, 1, 2, 3, 4, 5, 7, 8, 9];

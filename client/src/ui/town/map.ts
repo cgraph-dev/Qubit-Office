@@ -2509,7 +2509,7 @@ export function cityMap(
       const phase = trip && journeyPhase(trip, clock);
       const rail = trip && railFor(trip);
       const yacht = trip?.service === 'yacht';
-      const mode = yacht ? tr('Iate') : rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
+      const mode = yacht ? tr('Iate') : trip?.service === 'tram' && !rail ? tr('Bonde') : rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
       if (phase === 'riding' && !yacht) {
         if (!draw) continue;
         foreground(p.y);

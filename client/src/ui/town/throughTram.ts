@@ -1,3 +1,6 @@
+import { track } from './streetTrack';
+import { railCar } from './rollingStock';
+
 // The citywide tram is a continuous loop linking the central station,
 // civic downtown, airport forecourt and beach promenade. Stop coordinates are
 // authored in the same half-scale map units used by the walking graph.
@@ -8,49 +11,87 @@ export const throughTramStops = [
   [3576, 1080, 'beach'],
 ] as const;
 
-type Point = { x: number; y: number; angle: number };
-const route = throughTramStops.map(([x, y]) => ({ x, y }));
+// Platform entrances above the tunnel remain at the walking graph nodes.
+// The beach platform is on the seaward side of the promenade.
+const alignments = [
+  'M108 292 H276 C380 292 390 260 478 260 H532',
+  'M532 260 H1020 C1190 260 1200 218 1430 218 H2600 C2870 218 2870 128 3150 128 H3284',
+  'M3284 128 H3450 Q3630 128 3630 308 V790 Q3630 870 3710 870 H3930 C4080 870 4080 1097 3930 1097 H3576',
+  'M3576 1097 H3030 Q2890 1097 2790 997 C2600 807 2460 886 2130 886 H520 Q38 886 38 404 V362 Q38 292 108 292',
+];
+const tracks = alignments.map(path => track(path));
 const speed = 54;
 const dwell = 2;
-
-const legLengths = route.map((p, i) => {
-  const next = route[(i + 1) % route.length];
-  return Math.hypot(next.x - p.x, next.y - p.y);
-});
+const legLengths = tracks.map(path => path.length);
 export const throughTramPeriod = legLengths.reduce((sum, length) => sum + length / speed + dwell, 0);
 export const throughTramCalls = throughTramStops.map((_, stop) => {
-  let departure = 0;
+  let departure = dwell;
   for (let i = 0; i < stop; i++) departure += legLengths[i] / speed + dwell;
   return { stop, departure, duration: legLengths[stop] / speed };
 });
 
 export function throughTramTravel(from: number, to: number) {
   let duration = 0;
-  for (let stop = from; stop !== to; stop = (stop + 1) % route.length) {
+  for (let stop = from; stop !== to; stop = (stop + 1) % tracks.length) {
     duration += legLengths[stop] / speed + dwell;
   }
   return Math.max(0, duration - dwell);
 }
 
-export function throughTramAt(clock: number): Point {
-  let time = ((clock % throughTramPeriod) + throughTramPeriod) % throughTramPeriod;
-  for (let i = 0; i < route.length; i++) {
-    const start = route[i];
-    const next = route[(i + 1) % route.length];
-    const travel = legLengths[i] / speed;
-    if (time <= dwell) return { x: start.x, y: start.y, angle: Math.atan2(next.y - start.y, next.x - start.x) };
-    time -= dwell;
-    if (time <= travel) {
-      const progress = time / travel;
-      return {
-        x: start.x + (next.x - start.x) * progress,
-        y: start.y + (next.y - start.y) * progress,
-        angle: Math.atan2(next.y - start.y, next.x - start.x),
-      };
+export function throughTramAt(clock: number) {
+  const phase = ((clock % throughTramPeriod) + throughTramPeriod) % throughTramPeriod;
+  const call = throughTramCalls.findLast(c => phase >= c.departure - dwell) ?? throughTramCalls[0];
+  const path = tracks[call.stop];
+  const distance = Math.max(0, (phase - call.departure) * speed);
+  const index = Math.min(path.length - 1, Math.floor(distance));
+  const a = path[index], b = path[index+1] ?? tracks[(call.stop+1)%tracks.length][0];
+  const f = distance - index;
+  return { x:a.x+(b.x-a.x)*f, y:a.y+(b.y-a.y)*f, angle:a.angle,
+    stopped: phase < call.departure, leg:call.stop };
+}
+
+// Only the channel viaduct and seafront trestle break the surface. Clip
+// the carriage at the tunnel mouths, including its leading and trailing ends.
+export const tramSpans = [
+  {left:2310, right:2472, y:218},
+  {left:3072, right:3900, y:1097},
+] as const;
+
+export function paintThroughTram(c: CanvasRenderingContext2D, clock:number) {
+  const tram = throughTramAt(clock);
+  for (const {left,right,y} of tramSpans) {
+    const width = right-left;
+    c.save();
+    c.translate(left,y);
+    const bar = (x:number,v:number,w:number,h:number,color:string) => {
+      c.fillStyle=color;
+      c.fillRect(x,v,w,h);
+    };
+    bar(0,-6,width,17,'#16263d66');
+    bar(0,-8,width,16,'#202940');
+    bar(0,-7,width,13,'#6a6870');
+    for(let i=2;i<width;i+=5) bar(i,-5,2,10,'#383342');
+    for(const side of [-1,1]){
+      bar(0,side*3-1,width,2,'#26293b');
+      bar(0,side*3-1,width,.8,'#e1ddc2');
     }
-    time -= travel;
+    for(let i=8;i<width;i+=32){
+      bar(i,6,4,4,'#28354c');
+      bar(i,6,3,1,'#ffd181');
+    }
+    if(tram.y===y && tram.x>left-18 && tram.x<right+18){
+      c.save();
+      c.beginPath();c.rect(0,-20,width,28);c.clip();
+      c.translate(-left,-y);
+      railCar(c,[tram],0,0,true,tram.stopped);
+      c.restore();
+    }
+    for(const x of [0,width-6]){
+      bar(x,-15,6,23,'#18263d');
+      bar(x+1,-14,4,20,'#48627a');
+      bar(x+1,-13,4,2,'#ffdb8d');
+      bar(x+1,3,4,2,'#6cf1d9');
+    }
+    c.restore();
   }
-  const last = route.at(-1)!;
-  const first = route[0];
-  return { x: last.x, y: last.y, angle: Math.atan2(first.y - last.y, first.x - last.x) };
 }

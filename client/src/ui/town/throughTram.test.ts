@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { directions, lots } from './harbor';
 import { connectedWalk, connectRide, onward, platform, reserveDeparture, throughTramLine, type Journey, lines } from './journeys';
-import { throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
+import { tramSpans, throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
 
 it('keeps the citywide tram in the required order and reaches each destination door', () => {
   expect(throughTramStops.map(stop => stop[2])).toEqual(['station', 'hall', 'airport', 'beach']);
@@ -41,4 +41,33 @@ it('offers the through-tram as a real transfer from the central bus circuit', ()
   const first: Journey = { line: 0, from: 1, to: 2, service: 'bus', destination: lines[0].stops[2][2] };
   const transfers = Array.from({ length: 64 }, (_, seed) => connectRide(first, seed, lots, directions));
   expect(transfers.some(ride => ride.next?.line === throughTramLine)).toBe(true);
+});
+
+it('synchronizes the boarding dwell and arrival on every leg including wraparound', () => {
+  for (const {stop, departure, duration} of throughTramCalls) {
+    const next = (stop + 1) % throughTramStops.length;
+    const at = throughTramAt(departure - 1);
+    expect(at.stopped).toBe(true);
+    expect(at.x).toBe(throughTramStops[stop][0]);
+    expect(Math.abs(at.y - throughTramStops[stop][1])).toBeLessThanOrEqual(17);
+    expect(throughTramAt(departure + duration + .01)).toMatchObject({leg:next,stopped:true});
+    expect(throughTramAt(departure + .1).stopped).toBe(false);
+  }
+});
+
+it('traverses each exposed rail end to end without a jump or off-axis wheels', () => {
+  const rails = tramSpans.map(() => new Set<number>());
+  let prev = throughTramAt(0);
+  for(let i=1;i<=Math.ceil(throughTramPeriod*60);i++){
+    const p = throughTramAt(i/60);
+    if(Math.hypot(p.x-prev.x,p.y-prev.y)>2) throw Error('tram discontinuity at '+i);
+    tramSpans.forEach(({left,right,y},j)=>{
+      if(p.x>=left && p.x<=right && p.y===y){
+        expect(Math.sin(p.angle)).toBeCloseTo(0);
+        rails[j].add(Math.floor(p.x));
+      }
+    });
+    prev=p;
+  }
+  tramSpans.forEach(({left,right},j)=>expect(rails[j].size).toBeGreaterThanOrEqual(right-left));
 });
