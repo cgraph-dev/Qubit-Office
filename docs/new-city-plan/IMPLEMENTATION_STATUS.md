@@ -403,3 +403,10 @@ and span the fixes in this pass. They have no owner approval.
 - Commit ba6d3108 applies interior palettes and inlays to the six promenade shops, 28 beach shades, transit shelters, dock buildings and street furniture. The city clock drives moving glass reflections, tassels and lighting. The post-tint pass preserves the glow without repainting warehouse panes.
 - Production build, type check and 1,890 client tests passed. The street art browser check found 96 distinct samples. It compared day, night, advancing and paused-clock frames for 40 stops, six entrances, 28 shades and six warehouse window groups. Motion and animation frame checks passed. Street checks passed 224 panning frames and nine door targets.
 - Local mock city review at ~/Projects/Qubit-City-Review/interior-style/index.html contains six views at noon, night and reduced motion plus two contact sheets. The review covers these exterior families. It does not establish owner approval or individual artwork for every object on the map.
+
+### Roadside plazas · 2026-12-22 · TESTED_FIXTURE
+
+- 3365e444 uses a common civic sidewalk surface with district inlays, draws plazas beneath roads and removes the obsolete garden path across the glasshouses. The stages, clock, bookshops, chess court, tea terrace, lanterns, pond, market and orchard district now have 33 animated layers.
+- 0bcf2859 draws light spill after dusk shading and before aircraft. The street art test checks daylight movement and glow separately for all 33 plaza layers. All 113 effect samples passed night and paused-clock comparisons.
+- Production build, type check and 1,890 client tests passed. Geography covered 16,207 walking cells, 49 sites and 66 footprints. The street audit passed 224 pan frames and nine door targets.
+- Local mock review at ~/Projects/Qubit-City-Review/squares/index.html contains seven views before and after at noon and after at night. This sample does not certify every lot or imply owner approval.
