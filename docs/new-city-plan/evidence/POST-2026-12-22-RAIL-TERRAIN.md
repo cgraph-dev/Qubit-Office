@@ -10,6 +10,9 @@ Date: 2026-12-22
 - `client/src/ui/town/elevation.ts` exposes deterministic sort and collision queries.
 - `client/src/art/town/terrainComposition.ts` exposes pairwise transition masks and patterns; `client/src/world/render/terrainRenderer.ts` and `districtGround.ts` route terrain fills through the pairwise blend entry point.
 - `client/src/art/town/exteriorArtwork.ts` provides explicit plant, animal and structural exterior variants plus a coverage resolver. `exteriorArtwork.test.ts` checks every mainland, annex and harbor lot.
+- `client/src/ui/town/roadMarkings.ts` now renders shadowed road dashes and a reserved cyan transit-guide layer on the civic avenue. `roadMarkings.test.ts` verifies guide spacing and junction exclusion.
+- `client/src/ui/town/sidewalks.ts` applies a shared inset seam treatment to non-road paving.
+- `client/src/ui/town/eastArt.ts` updates the airport entrance and terminal facade trim to the HQ interior palette and proportions.
 
 ## Checks
 
@@ -18,6 +21,9 @@ Date: 2026-12-22
 - `npm run typecheck`: passed.
 - `npm run build:client`: passed.
 - Infrastructure audit: 56 checks passed. City audit: 19,581 centerline cells connected under normal conditions and 14 single closures. Ultimate plan parser: 83 checklist IDs parsed.
+- Road-focused Vitest: 4 files, 31 tests passed.
+- Full client Vitest after the road pass: 360 files, 4,129 tests passed, 4 skipped.
+- World capture script completed and generated `/tmp/qubit-road-review/world-cidade.png` plus the standard city screenshots without browser errors.
 - Geography: 38 paths, 27,442 walking cells, 49 sites, 66 footprints.
 - Closure scan: 19,581 centerline cells connected under normal conditions and 14 single closures.
 - Street scan: 224 pan frames had opaque tile boundaries, 11 road samples matched asphalt, nine landmark doors reached their destination.
