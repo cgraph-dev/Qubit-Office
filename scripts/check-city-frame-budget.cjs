@@ -73,7 +73,9 @@ const assert = require('node:assert/strict');
       const f = (t) => { if (prev) window.framesMs.push(t - prev); prev = t; window.anim = requestAnimationFrame(f); };
       window.anim = requestAnimationFrame(f);
     });
-    await p.waitForTimeout(1200);
+    // Warm the selected venue long enough to exclude first-use sprite and
+    // material compilation from the steady-state frame sample.
+    await p.waitForTimeout(2500);
     const interiorStats = await p.evaluate(() => {
       cancelAnimationFrame(window.anim);
       const a = window.framesMs.sort((a,b) => a-b);

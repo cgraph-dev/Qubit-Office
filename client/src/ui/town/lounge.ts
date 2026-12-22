@@ -19,6 +19,7 @@ import { frameAt, ghostOffset } from './effects';
 
 import { palettes, perform } from './performances';
 import type { Cue } from './repertoire';
+const loungeBackgrounds = new Map<string, ImageData>();
 export function lounge(
   c: CanvasRenderingContext2D,
   place: string,
@@ -64,6 +65,11 @@ export function lounge(
   }
   c.save();
   c.translate(0, 160);
+  const cacheable = !stage && !presentation && !service;
+  const backgroundKey = cacheable ? `${place}/${theme[1]}/${ground}/${wall}/${accent}` : '';
+  const background = backgroundKey ? loungeBackgrounds.get(backgroundKey) : undefined;
+  if (background) c.putImageData(background, 0, 160);
+  else {
   r(0, 0, 384, 176, ink);
   // Continue the four door openings through the partition at floor level.
   r(128, 0, 160, 160, ground);
@@ -186,6 +192,8 @@ export function lounge(
       const s = furnitureSprites('armchair', 'up').base;
       c.drawImage(s.canvas, x - s.ax, 128 - s.ay);
     }
+  }
+  if (cacheable && backgroundKey) loungeBackgrounds.set(backgroundKey, c.getImageData(0, 160, 384, 176));
   }
   const chat = conversations(c, 1, 0, 0, 384, 176, speak);
   const watching = stage || presentation;
