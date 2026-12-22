@@ -3,13 +3,13 @@
 // Puro (sem DOM): testado em pacing.test.ts.
 
 /** Algo andando na tela (personagem, montagem de sala, partículas), janela com foco. */
-export const IDLE_FPS = 30;
+export const IDLE_FPS = 60;
 /** Algo andando na tela, janela sem foco (ex.: num segundo monitor). */
-export const UNFOCUSED_FPS = 15;
+export const UNFOCUSED_FPS = 30;
 /** Nada andando na tela, ou economia de energia; janela com foco (digitar troca de pose a cada 120 ms). */
-export const STILL_FPS = 10;
+export const STILL_FPS = 30;
 /** Nada andando na tela, ou economia de energia; janela sem foco. */
-export const STILL_UNFOCUSED_FPS = 5;
+export const STILL_UNFOCUSED_FPS = 15;
 /** Por quanto tempo depois de uma entrada (mouse, roda, toque, teclado) o laço segue no ritmo do monitor. */
 export const ACTIVE_GRACE_MS = 1000;
 
@@ -31,7 +31,7 @@ export function frameCapFor(s: { uiCap: number; active: boolean; focused: boolea
  * página 60 vezes por segundo mesmo sem desenhar (medido: ~8% de CPU a 1 qps).
  */
 export function sleepsBetweenFrames(cap: number): boolean {
-  return cap > 0 && cap < IDLE_FPS;
+  return cap > 0 && cap < 30;
 }
 
 // Keep fractional refresh intervals on displays whose refresh rate isn't a

@@ -8,41 +8,41 @@ describe('frameCapFor', () => {
   it('ativo com limite da interface mantém o limite', () => {
     expect(frameCapFor({ uiCap: 30, active: true, focused: true, powerSave: false, motion: true })).toBe(30);
   });
-  it('parado com foco e movimento desenha a 30', () => {
-    expect(frameCapFor({ uiCap: 0, active: false, focused: true, powerSave: false, motion: true })).toBe(30);
+  it('parado com foco e movimento desenha a 60', () => {
+    expect(frameCapFor({ uiCap: 0, active: false, focused: true, powerSave: false, motion: true })).toBe(60);
   });
-  it('parado sem foco e com movimento desenha a 15', () => {
-    expect(frameCapFor({ uiCap: 0, active: false, focused: false, powerSave: false, motion: true })).toBe(15);
+  it('parado sem foco e com movimento desenha a 30', () => {
+    expect(frameCapFor({ uiCap: 0, active: false, focused: false, powerSave: false, motion: true })).toBe(30);
   });
-  it('parado sem foco com movimento e limite 30 vale o menor (15)', () => {
-    expect(frameCapFor({ uiCap: 30, active: false, focused: false, powerSave: false, motion: true })).toBe(15);
+  it('parado sem foco com movimento e limite 30 vale o menor (30)', () => {
+    expect(frameCapFor({ uiCap: 30, active: false, focused: false, powerSave: false, motion: true })).toBe(30);
   });
   it('parado com foco e limite 10 vale o menor (10)', () => {
     expect(frameCapFor({ uiCap: 10, active: false, focused: true, powerSave: false, motion: true })).toBe(10);
   });
-  it('economia, parado, com foco e com movimento desenha a 10 (ignora o movimento)', () => {
-    expect(frameCapFor({ uiCap: 0, active: false, focused: true, powerSave: true, motion: true })).toBe(10);
+  it('economia, parado, com foco e com movimento desenha a 30 (ignora o movimento)', () => {
+    expect(frameCapFor({ uiCap: 0, active: false, focused: true, powerSave: true, motion: true })).toBe(30);
   });
-  it('economia, parado, sem foco desenha a 5', () => {
-    expect(frameCapFor({ uiCap: 0, active: false, focused: false, powerSave: true, motion: true })).toBe(5);
+  it('economia, parado, sem foco desenha a 15', () => {
+    expect(frameCapFor({ uiCap: 0, active: false, focused: false, powerSave: true, motion: true })).toBe(15);
   });
   it('economia, ativo, sem limite da interface usa o ritmo do monitor', () => {
     expect(frameCapFor({ uiCap: 0, active: true, focused: true, powerSave: true, motion: true })).toBe(0);
   });
-  it('economia, parado, com foco e limite 30 da interface vale 10', () => {
-    expect(frameCapFor({ uiCap: 30, active: false, focused: true, powerSave: true, motion: true })).toBe(10);
+  it('economia, parado, com foco e limite 30 da interface vale 30', () => {
+    expect(frameCapFor({ uiCap: 30, active: false, focused: true, powerSave: true, motion: true })).toBe(30);
   });
-  it('sem movimento, com foco, sem economia desenha a 10', () => {
-    expect(frameCapFor({ uiCap: 0, active: false, focused: true, powerSave: false, motion: false })).toBe(10);
+  it('sem movimento, com foco, sem economia desenha a 30', () => {
+    expect(frameCapFor({ uiCap: 0, active: false, focused: true, powerSave: false, motion: false })).toBe(30);
   });
-  it('sem movimento, sem foco, sem economia desenha a 5', () => {
-    expect(frameCapFor({ uiCap: 0, active: false, focused: false, powerSave: false, motion: false })).toBe(5);
+  it('sem movimento, sem foco, sem economia desenha a 15', () => {
+    expect(frameCapFor({ uiCap: 0, active: false, focused: false, powerSave: false, motion: false })).toBe(15);
   });
   it('ativo sem movimento e sem limite da interface segue o monitor', () => {
     expect(frameCapFor({ uiCap: 0, active: true, focused: true, powerSave: false, motion: false })).toBe(0);
   });
-  it('sem movimento com limite 30 da interface (terminal aberto) vale 10', () => {
-    expect(frameCapFor({ uiCap: 30, active: false, focused: true, powerSave: false, motion: false })).toBe(10);
+  it('sem movimento com limite 30 da interface (terminal aberto) vale 30', () => {
+    expect(frameCapFor({ uiCap: 30, active: false, focused: true, powerSave: false, motion: false })).toBe(30);
   });
 });
 

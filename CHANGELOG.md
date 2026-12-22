@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Desempenho — O ritmo normal das salas usa 60 FPS com foco e 30 FPS em segundo plano. O teste de orçamento passou com p95 de 50,1 ms no interior e 16,7–16,8 ms no mapa.
+
 - Trânsito — O corredor privado de carga agora participa da transação de interdições. Uma barreira pública que cruza o pátio é rejeitada antes de alterar qualquer frota.
 
 - Cidade — A avenida leste-oeste, a praça do City Hall, a entrada de emergência do hospital, a rotatória da polícia e o estacionamento do hotel agora compartilham geometria com as calçadas e o asfalto contínuos. As transições de ruas foram suavizadas e os marcadores de piso antigos foram removidos.

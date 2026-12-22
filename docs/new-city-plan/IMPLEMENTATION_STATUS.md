@@ -457,3 +457,8 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 
 - Cargo now participates in the same closure transaction as scheduled traffic, ambient traffic and fire response. A public closure that intersects the private freight apron is rejected before any planner commits, while the existing two-finger cargo diversion remains available through its dedicated control.
 - The focused closure suite passed 15 tests, strict type checking passed and the production client build passed. The full city closure browser check remains the gate for live visual review.
+
+### 2026-12-22 · Interior frame pacing · TESTED_FIXTURE
+
+- Normal interior rendering now keeps a 60 FPS focused target, 30 FPS unfocused target and 30 FPS still target. Power-save and reduced-motion paths retain lower caps. The timer gate remains below 30 FPS so 30 FPS no longer loses frames through a second scheduler.
+- The frame-budget browser check passed with map p95 intervals of 16.7, 16.8 and 16.8 ms and interior p95 of 50.1 ms against the 50.5 ms gate. Heap and hidden-stage checks also passed.
