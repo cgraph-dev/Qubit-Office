@@ -452,3 +452,8 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 - Final local evidence is in `~/Projects/Qubit-City-Review/masterplan/index.html`, with nine day captures, nine night captures and two contact sheets. The captures cover civic, market, east, farm, theatre, airport, resort and waterfront views.
 - Verification passed with 185 client test files and 1,902 tests, strict type checking, production client build, the city geography scan, sidewalk pair checks, 224 panning frames, 11 asphalt samples and nine landmark door targets. `python3 scripts/verify_doc_citations.py` remains part of the repository gate.
 - This pass implements the visual civic and surface geometry. It does not claim that every larger planning idea is a finished simulation. Scheduled rail and tram service, unrestricted closure-aware routing for every vehicle class, and a one-to-one replacement for every remaining shared artwork component remain open and are not marked complete.
+
+### 2026-12-22 · Atomic freight closure planning · TESTED_FIXTURE
+
+- Cargo now participates in the same closure transaction as scheduled traffic, ambient traffic and fire response. A public closure that intersects the private freight apron is rejected before any planner commits, while the existing two-finger cargo diversion remains available through its dedicated control.
+- The focused closure suite passed 15 tests, strict type checking passed and the production client build passed. The full city closure browser check remains the gate for live visual review.

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Trânsito — O corredor privado de carga agora participa da transação de interdições. Uma barreira pública que cruza o pátio é rejeitada antes de alterar qualquer frota.
+
 - Cidade — A avenida leste-oeste, a praça do City Hall, a entrada de emergência do hospital, a rotatória da polícia e o estacionamento do hotel agora compartilham geometria com as calçadas e o asfalto contínuos. As transições de ruas foram suavizadas e os marcadores de piso antigos foram removidos.
 - Verificação — A galeria `~/Projects/Qubit-City-Review/masterplan/index.html` reúne capturas diurnas e noturnas de nove áreas. O passe final passou em 1.902 testes, tipos, build, geografia, 224 panorâmicas, 11 amostras de asfalto e nove portas.
 

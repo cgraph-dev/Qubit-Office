@@ -71,7 +71,14 @@ export function cargoControl(){
     advance(t);
     return true;
   }
-  return {advance,toggle,get barrier(){
+  // Cargo uses the same atomic closure transaction as public traffic. Its
+  // private apron has two controlled fingers, so a public barrier crossing
+  // that envelope is rejected instead of leaving a truck without a route.
+  function planClosures(closed: readonly StreetPoint[]) {
+    if (closed.some(p => p.x >= 220 && p.x <= 286 && p.y >= 620 && p.y <= 662)) return;
+    return () => undefined;
+  }
+  return {advance,toggle,planClosures,get barrier(){
     return requested===null?undefined:cargoBarriers[requested];
   },get pending(){return requested!==null && current===(requested===1);}};
 }

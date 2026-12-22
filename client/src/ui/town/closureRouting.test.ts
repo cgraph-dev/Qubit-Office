@@ -97,6 +97,11 @@ it.each([[1670,368],[910,618]])('keeps boarding open and places a nearby barrier
   expect(Math.hypot(next[0].x-x,next[0].y-y)).toBeLessThanOrEqual(56);
   expect(changeClosure(next,next[0],plans)).toEqual([]);
 });
+it('keeps the cargo apron inside the atomic closure transaction',()=>{
+  const cargo=cargoControl();
+  expect(cargo.planClosures([{x:240,y:640}])).toBeUndefined();
+  expect(cargo.planClosures([{x:420,y:640}])).toEqual(expect.any(Function));
+});
 it('does not publish a partial diversion if no legal fallback exists',()=>{
   let changed=false;
   const before=[{x:3712,y:246}];
