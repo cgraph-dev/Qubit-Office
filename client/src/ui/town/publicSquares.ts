@@ -1,3 +1,8 @@
+import { finishes } from '../../world/layout/roomStyle';
+import { motif } from '../../world/render/districtArt';
+import { glazing } from './facadeGlass';
+import { lamp } from './lamplight';
+import type { StreetLayer } from './frontage';
 import { tools, bed, seat } from '../../art/town/horticulture';
 import { groundFinish } from '../../art/town/surfaces';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
@@ -16,21 +21,49 @@ export const squareWalks = [
 ];
 
 export function publicSquares(c: CanvasRenderingContext2D) {
-  const {box,oval,stroke}=tools(c);
-  const floor=(x:number,y:number,w:number,h:number,kind:Parameters<typeof groundFinish>[1])=>{
-    c.fillStyle=groundFinish(c,kind);
-    c.fillRect(x,y,w,h);
+  const {box,oval}=tools(c);
+  const layers:StreetLayer[]=[];
+  // Art is in landscape units. The sorted street layer and actors use double units.
+  function live(x:number,y:number,draw:(g:CanvasRenderingContext2D,t:number,n:number)=>void){
+    layers.push({x:x*2,y:y*2,paint(g,t,_doors,n=0){
+      g.save();
+      g.translate(x*2,y*2);
+      g.scale(2,2);
+      draw(g,t,n);
+      g.restore();
+    }});
+  }
+  const floor=(x:number,y:number,w:number,h:number,kind:keyof typeof finishes)=>{
+    const [ink,edge,gold,light]=finishes[kind];
+    c.save();
+    c.beginPath();
+    c.roundRect(x,y,w,h,5);
+    c.clip();
+    for(const [inset,tone] of [[0,ink],[1,edge],[3,gold],[4,groundFinish(c,kind)]] as const){
+      c.fillStyle=tone;
+      c.fillRect(x+inset,y+inset,w-inset*2,h-inset*2);
+    }
+    for(const u of [x+6,x+w-6])for(const v of [y+6,y+h-6]){
+      box(u-4,v-4,8,8,edge);
+      motif(c,kind,u-3.5,v-3.5,light);
+    }
+    c.restore();
   };
   floor(748,650,236,108,'coast');
   floor(170,40,266,96,'civic');
   floor(1306,426,274,160,'grove');
   floor(62,370,116,82,'hearth');
-  for(const [x,y,a,b,...rest] of squareWalks){
-    const line='M'+x+' '+y+' L'+[a,b,...rest].join(' ');
-    stroke(line,14,'#916957');
-    stroke(line,12,'#f6d69d');
-    stroke(line,9,'#ffecbf');
+  // Stroke joined walks together so crossing paths never cap each other.
+  const walks=new Path2D(squareWalks.map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
+  c.save();
+  walks.moveTo(120,460);walks.lineTo(120,430);
+  c.lineCap=c.lineJoin='round';
+  for(const [width,finish] of [[14,'#745643'],[12,'#e1ba82'],[10,groundFinish(c,'civic')]] as const){
+    c.lineWidth=width;
+    c.strokeStyle=finish;
+    c.stroke(walks);
   }
+  c.restore();
   const tree=(x:number,y:number)=>{
     const {canvas,width,height,ax,ay}=streetProp('tree',x,y);
     c.drawImage(canvas,x-ax,y-ay,width,height);
@@ -42,34 +75,97 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     gable(c,x-2,352,28,16,'#367883','#2d4056','#f3c774','#fef1d4');
     for(let j=0;j<6;j++)box(x+2+j*3.4,371+(j+i)%3,2.7,8,['#ed8651','#8acbc0','#efc468'][(i+j)%3]);
     box(x+1,382,22,2,'#deac76');
+    for(let k=0;k<6;k++)box(x+2+k*3.4,373+(k+i)%3,2.7,.7,'#ffecb3');
+    live(x+12,387,(g,t,n)=>{
+      const {box}=tools(g);
+      const turn=Math.cos(t*2+i);
+      box(-5,-6,10,3,'#78433a');
+      box(-4,-7,8,3,'#ffeabd');
+      box(-.5,-7,1,3,'#b39071');
+      box(Math.min(0,turn*4),-7.5,Math.abs(turn*4),3,'#fff8dc');
+      lamp(g,0,-13,15,n*.85);
+    });
   }
   floor(190,409,68,58,'hearth');
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){
     box(200+6*i,414+6*j,6,6,(i+j)%2?'#435162':'#ffdfaa');
-    if(j===1||j===6)oval(203+6*i,417+6*j,2.4,2,j===1?'#ba4135':'#3aa394');
+    if(j===1||j===6){
+      if((j===1&&i===4)||(j===6&&i===3))continue;
+      piece(c,203+6*i,417+6*j,j===1);
+    }
   }
+  function piece(g:CanvasRenderingContext2D,x:number,y:number,red:boolean){
+    const {oval}=tools(g);
+    oval(x,y+1,2.5,1.8,'#38243b');
+    oval(x,y,2.3,1.8,red?'#c94946':'#238779');
+    oval(x,y-1.6,1.6,1.6,red?'#ff9160':'#62dec1');
+    oval(x-.4,y-2,.6,.5,'#fff2c9');
+  }
+  live(224,463,(g,t,n)=>{
+    const step=(delay:number)=>Math.min(1,Math.max(0,2.5*Math.sin(t*.56-delay)));
+    piece(g,3,-40+12*step(0),true);
+    piece(g,-3,-10-12*step(.6),false);
+    for(const d of [-22,22])lamp(g,d,-23,23,n*.48);
+  });
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   floor(520,38,70,62,'civic');
   for(const x of [530,568])box(x,64,6,25,'#773c37');
   ledge(c,525,66,55,14,'#347073','#ffce71');
   cupola(c,552,54,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
   oval(552,65,8,8,'#533143');oval(552,65,7,7,'#ffecbc');
-  box(551,60,1,6,'#50334b');box(551,65,5,1,'#50334b');
+  for(let j=0;j<12;j++)oval(552+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
+  live(552,73,(g,t,n)=>{
+    g.translate(0,-8);
+    for(const [angle,len,weight] of [[t*.105,5,1],[t*.00875+2,3.8,1.5]]){
+      g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(angle)*len,-Math.cos(angle)*len);
+      g.lineWidth=weight;g.strokeStyle='#352439';g.stroke();
+    }
+    lamp(g,0,0,14,n*.65);
+  });
   bed(c,526,95,20,1);bed(c,563,95,20,2);
   floor(602,44,74,60,'grove');
   for(const x of [621,657]){seat(c,x,69);seat(c,x,96,'coast');}
+  for(const x of [621,657])live(x,84,(g,t,n)=>{
+    const {box,oval}=tools(g);
+    oval(0,0,9,3,'#422a39');
+    oval(0,-2,9,3,'#b37445');
+    oval(0,-3,8,2,'#f7cb87');
+    box(-2,-6,4,3,'#245260');box(-2,-6,4,1,'#fff3bb');
+    for(let i=0;i<3;i++){
+      const p=(t*.5+i/3)%1;
+      oval(Math.sin(t*2+p*4),-7-p*5,.8+p,.6,'rgba(255,255,255,'+(.8-p*.8)+')');
+    }
+    lamp(g,0,-3,14,n*.58);
+  });
   // Stone lantern courtyard and arched bridge at the residential spring.
   floor(1038,350,72,68,'crystal');
   for(const x of [1052,1092]){
     box(x,370,6,31,'#645977');box(x-4,365,14,13,'#453754');
     box(x-2,367,10,9,'#ffca73');ledge(c,x-6,365,18,8,'#473a68','#ffcf72');
     bed(c,x-8,410,22,2);
+    for(const u of [-1,3,7])box(x+u,367,1,10,'#9b573d');
+    for(const v of [379,395,398])box(x-1,v,8,2,'#d9aa67');
+    live(x+3,401,(g,t,n)=>{
+      lamp(g,0,-29,9+14*n,.46+.2*Math.sin(2*t+x)+.31*n);
+      lamp(g,0,-2,15,n*.6);
+    });
   }
   oval(1163,470,32,21,'#445868');oval(1163,469,30,19,'#2ba3ad');
   for(let j=-8;j<=8;j++){
     const v=460+j*j*.12;
     box(1162+j*4,v,3.8,12,'#e1a361');box(1162+j*4,v,3.8,2,'#973f3c');
   }
+  for(const d of [-1,1])live(1163,470+d*13,(g,t,n)=>{
+    const {oval}=tools(g);
+    for(let i=0;i<3;i++){
+      const a=i*2.1+t*.7;
+      const x=Math.sin(a)*16,y=Math.cos(a)*2;
+      oval(x,y,3,1.4,i===1?'#fff5ce':'#ff9952');
+      oval(x-2*Math.cos(a),y,1,1.3,'#e75139');
+      oval(x+3,y+2,2+.8*Math.cos(a),.35,'#c9ffff');
+    }
+    lamp(g,0,0,19,n*.52,'ice');
+  });
   // Two rows of fishmongers and produce awnings face the quay arcade.
   for(const [j,x] of [764,804,844,884,924,964].entries()){
     for(const y of [686,743]){
@@ -77,6 +173,21 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x-14,y-19,28,13,'#254356');
       box(x-15,y-4,30,4,'#c37a56');
       const dye=['#c34641','#167873','#ce8545'][(j+(y===743?1:0))%3];
+      for(const u of [-16,13]){
+        box(x+u,y-14,3,15,'#632f36');
+        box(x+u,y-14,1,15,'#ffcc7a');
+      }
+      for(let k=-13;k<=10;k+=6)box(x+k,y-3,5,3,'#774335');
+      live(x,y,(g,t,n)=>{
+        const {box}=tools(g);
+        for(let i=0;i<6;i++){
+          const v=1.5+Math.sin(t*3+i*.7+x+y);
+          box(-18+6*i,-11,6,v,i%2?dye:'#fff2d6');
+          box(-18+6*i,-11+v,6,.6,'#e9ad59');
+        }
+        lamp(g,-11,-10,10,n*.84);
+        lamp(g,11,-10,10,n*.84);
+      });
       ledge(c,x-18,y-16,36,13,dye,'#ffe79e');
       for(let i=0;i<6;i++){
         box(x-18+6*i,y-16,6,5,i%2?dye:'#fff2d6');
@@ -89,12 +200,46 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     if((x<1444)===(y===484)){
       for(const d of [-12,12])tree(x+d,y);
       bed(c,x-19,y+6,38,1);
+      live(x,y,(g,t,n)=>{
+        for(const d of [-12,12]){
+          const {oval}=tools(g);
+          for(let k=0;k<3;k++){
+            const phase=(t*.23+k/3+x+d)%1;
+            oval(d+Math.sin(phase*7)*4,-21+17*phase,1.1,.65,'#ffeab1');
+          }
+          lamp(g,d,-10,15,n*.52,'mint');
+        }
+      });
       continue;
     }
     box(x-23,y-34,46,36,'#294559');
     box(x-21,y-32,42,30,'#7dbfb1');
     ledge(c,x-25,y-24,50,24,'#478690','#f5d992');
+    // Ribbed roof lights follow the taper of the glasshouse.
+    for(let j=-2;j<=2;j++){
+      c.beginPath();
+      c.moveTo(x+j*5,y-46);
+      c.lineTo(x+j*8,y-25);
+      c.lineWidth=1;
+      c.strokeStyle='#d5f4dd';
+      c.stroke();
+    }
+    for(const v of [-40,-33,-25]){
+      const half=14+(v+40)*.46;
+      box(x-half,y+v,half*2,1,'#234859');
+      box(x-half,y+v+1,half*2,.7,'#93ccc5');
+    }
     for(let i=-16;i<=16;i+=8)box(x+i,y-22,1,20,'#f6ebbc');
+    box(x-21,y-14,42,1,'#435e67');
+    for(let i=-16;i<16;i+=8){
+      box(x+i+1,y-21,7,1,'#c9ffff');
+      box(x+i+1,y-13,7,5,'#30666b');
+      oval(x+i+4,y-10,3,3,'#59a862');
+    }
+    live(x,y,(g,t,n)=>{
+      for(let i=-16;i<16;i+=8)glazing(g,i+1,-20,7,6,t+x+i*.04,n);
+      lamp(g,0,-16,23,n*.53,'mint');
+    });
     bed(c,x-20,y,40,2);
   }
   // Outdoor music shell with fan-shaped seating and a pair of tea gardens.
@@ -105,13 +250,42 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   for(const x of [120,304]){
     const y=x===120?385:52;
+    const [frame,velvet,brass,linen]=finishes.theatre;
     for(let i=0;i<4;i++){
-      c.beginPath();
-      c.ellipse(x,y,20+i*9,13+i*8,0,.2,Math.PI-.2);
-      c.lineWidth=6;c.strokeStyle='#553748';c.stroke();
-      c.lineWidth=4;c.strokeStyle=i%2?'#d78344':'#eab15f';c.stroke();
+      const rx=20+i*9,ry=13+i*8;
+      const seats=4+i*2;
+      for(const side of [-1,1])for(let j=0;j<seats;j++){
+        const angle=.24+1.18*(j+.5)/seats;
+        c.save();
+        c.translate(x+side*rx*Math.cos(angle),y+ry*Math.sin(angle));
+        c.rotate(-side*Math.atan2(ry*Math.cos(angle),rx*Math.sin(angle)));
+        box(-3,-2,6,6,frame);
+        box(-2.5,-1.5,5,4,velvet);
+        box(-2.5,1.5,5,1,brass);
+        box(-2,-1,1,.6,linen);
+        c.restore();
+      }
+    }
+    if(x===120){
+      for(const u of [75,137])bed(c,u,441,28,2);
     }
     oval(x,y+3,17,8,'#894044');
+    oval(x,y+2,16,6,'#ecad60');
+    box(x-15,y-4,30,7,'#392b47');
+    for(const d of [-16,11]){
+      box(x+d,y-5,5,10,'#81223e');
+      box(x+d+1,y-5,2,9,'#e14b56');
+      box(x+d,y,5,1,'#ffce67');
+    }
+    live(x,y+7,(g,t,n)=>{
+      const {box}=tools(g);
+      for(let j=-4;j<=4;j++){
+        const h=2+3*Math.pow(Math.sin(j*1.35+t*3),2);
+        box(j*2.3,-4-h,1.6,h,j%2?'#ffb051':'#68e1de');
+      }
+      for(const d of [-13,13])lamp(g,d,-10,17,n*(.7+.2*Math.sin(t*2+d)),d<0?'rose':'ice');
+    });
     ledge(c,x-20,y,40,11,'#385276','#f6c371');
   }
+  return layers;
 }

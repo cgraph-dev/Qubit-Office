@@ -425,9 +425,10 @@ export function* coast(
   lotCourts(c, doors, network);
   // Paint every path border before the paving, otherwise every new grid
   // cell cuts a dark seam across the previous one, especially on bends.
+  const pavingFinish = groundFinish(c,'civic');
   for (const [radius, color] of [
     [4.5, '#937f67'],
-    [3.5, '#e7d4b0'],
+    [3.5, pavingFinish],
   ] as const) {
     c.fillStyle = color;
     for (let y = 0; y < network.h; y++)
@@ -440,14 +441,14 @@ export function* coast(
       if (network.walkable(x, y)) {
         const u = x * 4 - 2,
           v = y * 4 - 2;
-        const style = v>=618 && u>1578 && u<2224 ? 'hearth' : district(u + 2, v + 2);
-        const [ink, enamel, brass] = finishes[style];
         const first = (x+y)%2===0;
         const block = Math.floor((x+y)/2);
-        c.fillStyle=groundFinish(c,style);
-        c.fillRect(u,v,4,4);
+
         if (first && (block + 3 * y) % 7 === 0 && network.walkable(x + 1, y)) {
           c.save();
+          // Keep the shared pavement continuous. Only the inset belongs to the nearest venue.
+          const style = district(u+2,v+2);
+          const [ink,enamel,brass] = finishes[style];
           c.translate(u + 4, v + 2);
           c.rotate(Math.PI / 4);
           r(-1.5, -1.5, 3, 3, ink);
@@ -461,6 +462,7 @@ export function* coast(
       }
   }
   yield;
+  layers.push(...publicSquares(c));
   // The local aisle has a narrower section than the through road. Maintain
   // a clear surface across the former grass gap at the transfer loop.
   const access = new Path2D(terminalAccess.join(' '));
@@ -581,24 +583,13 @@ export function* coast(
   line(rail, 6, '#b0a998');
   line(rail, 4, '#353441');
   tunnel(c, false);
-  // Path aprons taper from the matching local garden paths to the sidewalks.
-  for (const id of ['garden', 'farm']) {
-    const [x, y, , h] = doors[id];
-    const left = id === 'garden' ? 1292 : 1352,
-      right = id === 'garden' ? 1592 : 1576;
-    const row = y - (h * 76) / 224;
-    for (const [weight, color] of [
-      [11, '#aa845d'],
-      [9, '#e9c38b'],
-    ] as const) {
-      line(new Path2D('M' + left + ' ' + row + 'H' + right), weight, color);
-      line(
-        new Path2D('M' + x + ' ' + (id === 'garden' ? 416 : 208) + 'V' + (id === 'garden' ? 608 : y)),
-        weight,
-        color,
-      );
-    }
-  }
+  // The garden moved to the resort. Only the farm still uses the original
+  // 384 × 224 activity stage. Its old neighbour is now the glasshouse walk.
+  const [farmX,farmY,,farmHeight]=doors.farm;
+  const farmRow=farmY-farmHeight*76/224;
+  const farmPath=new Path2D('M1352 '+farmRow+'H1576 M'+farmX+' 208V'+farmY);
+  line(farmPath,11,'#aa845d');
+  line(farmPath,9,'#e9c38b');
   // Two planted strips separate the music venues from the main road.
   for (const x of [2038, 2174]) {
     for (const y of [398, 562]) {
@@ -758,7 +749,6 @@ export function* coast(
   }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
   for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
-  publicSquares(c);
   lake(c);
   for(let j=0;j<29;j++){
     const x=1392+j*24;

@@ -7,6 +7,7 @@ async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
       export {streetProp} from './streetProps';
+      export {publicSquares} from './publicSquares';
       export {shelter,shelters,shelterEffects} from './transit';
       export {dockLights} from './waterfront';
       export {parasol,pavilion,resortLights} from './resort';
@@ -24,7 +25,8 @@ async function review(){
       const fx=document.createElement('canvas');
       fx.width=160;fx.height=160;
       const ctx=fx.getContext('2d');
-      const layers=[...cityArt.resortLights(),...cityArt.dockLights(),
+      const squares=cityArt.publicSquares(ctx);
+      const layers=[...squares,...cityArt.resortLights(),...cityArt.dockLights(),
         ...shelters.map(([x,y])=>({x:x*2,y:y*2,paint(c,t,_,night){
           cityArt.shelterEffects(c,x*2,y*2,t,night);
         }}))];
@@ -79,10 +81,11 @@ async function review(){
         g.drawImage(tile,x,y);
         g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
       }
-      return {effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+      return {squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
     const {image,...counts}=result;
-    assert.equal(counts.effects,counts.stops+6+28+6);
+    assert.equal(counts.squares,33);
+    assert.equal(counts.effects,counts.stops+6+28+6+counts.squares);
     assert.equal(counts.canopies,counts.stops);
     assert.equal(counts.shadeShapes,28);
     assert.equal(counts.unique,counts.stops+22+28+6);
