@@ -1,11 +1,12 @@
 import { drawFloor, type FloorKind } from '../index';
 import type { Finish } from '../../world/layout/roomStyle';
 import { pavingStone } from './exteriorPlans';
-import { terrainPattern } from './terrainComposition';
+import { terrainPairPattern, terrainPattern, type TerrainKind } from './terrainComposition';
 
 // One room tile spans eight landscape units (sixteen simulation pixels).
 // Use a repeating chunk set instead of allocating a world-sized floor.
 const materials = new Map<string, CanvasPattern>();
+const transitions = new Map<string, CanvasPattern>();
 const paving: Record<Finish, FloorKind> = {
   civic: 'marble', theatre: 'marble', crystal: 'marble', studio: 'tile_white',
   coast: 'wood', hearth: 'wood', grove: 'sidewalk', transit: 'concrete',
@@ -34,5 +35,15 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
   const pattern = c.createPattern(tile,'repeat')!;
   pattern.setTransform(new DOMMatrix().scale(.5));
   materials.set(style,pattern);
+  return pattern;
+}
+
+/** Use the same pairwise material system at authored biome boundaries. */
+export function groundTransition(c: CanvasRenderingContext2D, from: TerrainKind, to: TerrainKind, seed = 0) {
+  const key = `${from}:${to}:${seed}`;
+  const cached = transitions.get(key);
+  if (cached) return cached;
+  const pattern = terrainPairPattern(c, from, to, .5, seed);
+  transitions.set(key, pattern);
   return pattern;
 }

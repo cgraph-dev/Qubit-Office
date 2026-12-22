@@ -7,7 +7,7 @@ import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
-import { groundFinish } from '../../art/town/surfaces';
+import { groundFinish, groundTransition } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
 import { campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
@@ -112,6 +112,11 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.fillStyle = groundFinish(c,'grass');
     c.fill(shore);
+    c.save();
+    c.globalAlpha = .3;
+    c.fillStyle = groundTransition(c, 'meadow', 'sand', 23);
+    c.fill(shore);
+    c.restore();
     c.save();
     c.clip(shore);
     turf(c, 2456, -278, 1700, 1338);
