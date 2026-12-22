@@ -9,7 +9,7 @@ const { chromium } = require('playwright-core');
       p.setDefaultTimeout(7500);
       const errors = [];
       p.on('pageerror', e => errors.push(e.message));
-      await p.goto('http://127.0.0.1:4747/?mock=1&city=demo&sessions=24&speed=0.001&lang=en&seed=2');
+      await p.goto((process.env.CITY_URL || 'http://127.0.0.1:4747') + '/?mock=1&city=demo&sessions=24&speed=0.001&lang=en&seed=2');
       const map = p.locator('.town-map');
       const tools = map.locator('.town-tools');
       const input = tools.locator('.town-finder').getByRole('searchbox');

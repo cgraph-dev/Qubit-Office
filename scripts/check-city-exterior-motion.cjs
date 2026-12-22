@@ -41,7 +41,7 @@ async function sample(canvas, { lots, width, height }) {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.clock.setFixedTime(new Date('2026-12-21T' + hour + ':00:00+02:00'));
-      await page.goto('http://127.0.0.1:4747/?mock=1&city=1&lang=en');
+      await page.goto((process.env.CITY_URL || 'http://127.0.0.1:4747')+'/?mock=1&city=1&lang=en');
       await page.locator('#city-boot').waitFor({ state: 'detached' });
       if (!await page.locator('dialog.town[open]').count())
         await page.getByRole('button', { name: 'Map', exact: true }).click();
