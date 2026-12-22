@@ -25,7 +25,7 @@ Date: 2026-12-22
 
 ## Open gates
 
-- Three frame-budget probes failed the interior p95 threshold with 66.7, 83.3 and 66.7 ms against 50.5 ms. Map probes passed. This is recorded as a failure, not waived.
+- Static interior backgrounds are now cached by layout, palette and desk row. The final frame-budget probe passed with map p95 16.7–16.8 ms, interior p95 50.0 ms, no page errors and 403 ms hidden-task work.
 - Rail closures now publish an active stop sequence and bypass closed platforms in `trainAt`. Alternate track topology beyond the existing line remains open.
 - Pairwise terrain materials have deterministic code and unit coverage, but all terrain call sites have not been migrated to the pair pattern.
 - Artwork variants are explicit and deterministic, but this does not prove every shared plant, animal and structural component has been individually replaced.
