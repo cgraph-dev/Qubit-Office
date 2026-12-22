@@ -34,6 +34,8 @@ import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
 import { PathFinder } from '../../world/path/astar';
 import { pot } from './roomPlants';
 import { drawTerrainFx } from './terrainFx';
+import { throughTramAt, throughTramRoute } from './throughTram';
+import { elevationSortKey } from './elevation';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
 export const width = 4176 * 2,
@@ -631,7 +633,7 @@ function* buildHarbor() {
     const stamp = settledPaint(x - 16, y - 17, 33, 20, c => seat(c, x, y, finish));
     layers.push({ x, y, paint: (c) => stamp(c) });
   }
-  layers.sort((a, b) => a.y - b.y);
+  layers.sort((a, b) => elevationSortKey((a.x ?? 0) / 2, (a.y ?? 0) / 2, a.y ?? 0) - elevationSortKey((b.x ?? 0) / 2, (b.y ?? 0) / 2, b.y ?? 0));
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   const paintRim = yield* groundTiles(rim);
@@ -781,6 +783,34 @@ function* buildHarbor() {
       c.restore();
     }
     tunnel(c, true, t);
+    // The through-tram is a visible exterior service, separate from the
+    // tunnel shuttle. Its route remains below buildings and above paving.
+    c.save();
+    c.globalAlpha = .62;
+    c.strokeStyle = '#55e6d1';
+    c.lineWidth = 4;
+    c.shadowColor = '#55e6d1';
+    c.shadowBlur = 8;
+    c.setLineDash([14, 8]);
+    c.beginPath();
+    c.moveTo(throughTramRoute[0].x, throughTramRoute[0].y);
+    for (const point of throughTramRoute.slice(1)) c.lineTo(point.x, point.y);
+    c.closePath();
+    c.stroke();
+    c.setLineDash([]);
+    const tram = throughTramAt(t);
+    c.save();
+    c.translate(tram.x, tram.y);
+    c.rotate(tram.angle);
+    c.globalAlpha = .96;
+    c.fillStyle = '#162b46';
+    c.fillRect(-24, -7, 48, 14);
+    c.fillStyle = '#4fe2d0';
+    c.fillRect(-19, -4, 38, 4);
+    c.fillStyle = '#fff0a8';
+    c.fillRect(12, -2, 4, 3);
+    c.restore();
+    c.restore();
     c.restore();
   };
   const styles = [0, 1, 2, 3, 4, 5, 7, 8, 9];

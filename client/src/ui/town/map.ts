@@ -99,6 +99,7 @@ import { metro } from './metro';
 import { wayfinder } from './wayfinder';
 import { tr } from '../../../../shared/i18n';
 import { nonStreetControl } from './nonStreetTraffic';
+import { railClosurePlanner } from './railSchedule';
 
 export const landmarks = () =>
   [
@@ -698,10 +699,10 @@ export function cityMap(
     }
     transit.insertBefore(outings, transit.querySelector('optgroup'));
   }
-  const rail = document.createElement('optgroup');
-  rail.label = tr('Metrô');
-  transit.append(rail);
-  stations.forEach(([name], i) => rail.append(new Option(name, String(i))));
+  const railGroup = document.createElement('optgroup');
+  railGroup.label = tr('Metrô');
+  transit.append(railGroup);
+  stations.forEach(([name], i) => railGroup.append(new Option(name, String(i))));
   transit.add(new Option(classic ? tr('Cidade portuária') : tr('Bairro antigo'), 'switch'));
   const subway = metro(parent, stations, quiet, () => enter('station', tr('Estação central')), arrive, () => visitor.look, classic ? undefined : () => clock);
   transit.onchange = () => {
@@ -1739,6 +1740,7 @@ export function cityMap(
   const fire = fireControl();
   const cargo = cargoControl();
   const nonStreet = nonStreetControl();
+  const railPlanner = railClosurePlanner();
   // Local to the open map. Publish the entire plan or leave every fleet alone.
   let closures:StreetPoint[]=[];
   let protectedRoad:StreetPoint|undefined;
@@ -1753,7 +1755,7 @@ export function cityMap(
     if(!p)return;
     e.stopPropagation();
     e.preventDefault();
-    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures,cargo.planClosures,nonStreet.planClosures]);
+    const next=changeClosure(closures,p,[rides.planClosures,fire.planClosures,vehicles.planClosures,cargo.planClosures,nonStreet.planClosures,railPlanner]);
     protectedRoad=next===closures?p:undefined;
     closures=next;
     dirty=true;

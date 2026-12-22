@@ -10,6 +10,7 @@ export const throughTramStops = [
 
 type Point = { x: number; y: number; angle: number };
 const route = throughTramStops.map(([x, y]) => ({ x, y }));
+export const throughTramRoute = route.map(point => ({ ...point }));
 const speed = 54;
 const dwell = 2;
 

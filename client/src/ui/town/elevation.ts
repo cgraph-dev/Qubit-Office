@@ -14,3 +14,11 @@ export function elevationBand(x: number, y: number) {
   const height = elevationAt(x, y);
   return height > 18 ? 'alpine' : height > 8 ? 'foothill' : height > 2 ? 'upland' : 'coastal';
 }
+
+export function elevationSortKey(x: number, y: number, base = y) {
+  return base + elevationAt(x, y) * .35;
+}
+
+export function elevationCollision(x: number, y: number, threshold = 1) {
+  return elevationAt(x, y) >= threshold;
+}

@@ -19,6 +19,22 @@ function callsFor(track: typeof railLines[number], reverse: boolean) {
 }
 export const railCalls = railLines.map(track => [callsFor(track, false), callsFor(track, true)]);
 
+let closedRailStops = new Set<string>();
+export function railClosurePlanner() {
+  return (closed: readonly { x: number; y: number }[]) => {
+    const next = new Set<string>();
+    for (const track of railLines) {
+      for (const [x, y, site] of track.stops) {
+        if (closed.some(point => Math.hypot(point.x - x, point.y - y) < 24)) next.add(`${track.code}:${site}`);
+      }
+    }
+    return () => { closedRailStops = next; };
+  };
+}
+export function railStopClosed(code: string, site: string) {
+  return closedRailStops.has(`${code}:${site}`);
+}
+
 export function trainAt(line: number, clock: number) {
   const { period } = railLines[line];
   const time = ((clock % period) + period) % period;

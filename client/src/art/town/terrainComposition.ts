@@ -1,6 +1,7 @@
 import { mulberry32 } from '../../../../shared/hash';
 
-type Kind = 'meadow' | 'forest' | 'sand' | 'rock';
+export type TerrainKind = 'meadow' | 'forest' | 'sand' | 'rock';
+type Kind = TerrainKind;
 type C = CanvasRenderingContext2D;
 const tiles = new Map<Kind, HTMLCanvasElement>();
 const patterns = new WeakMap<C, Map<Kind, CanvasPattern>>();
@@ -11,6 +12,51 @@ export function terrainBlendMask(x: number, y: number, w: number, h: number, see
   const edge = Math.min(x - seed, y - seed, seed + w - x, seed + h - y);
   const wave = Math.sin((x + y + seed) * .17) * .08;
   return Math.max(0, Math.min(1, edge / 18 + wave));
+}
+
+/**
+ * Pairwise autotile mask. The same world coordinate always gets the same
+ * result, so a transition remains continuous when neighbouring chunks are
+ * painted independently. Direction is encoded by the edge that receives the
+ * destination material.
+ */
+export function terrainPairMask(x: number, y: number, w: number, h: number, from: TerrainKind, to: TerrainKind, seed = 0) {
+  if (from === to) return 1;
+  const pairSeed = seed + from.length * 17 + to.length * 31;
+  const edge = terrainBlendMask(x, y, w, h, pairSeed);
+  const grain = (Math.sin((x * .071 + y * .043 + pairSeed) * 1.7) + 1) * .5;
+  return Math.max(0, Math.min(1, edge * .72 + grain * .28));
+}
+
+export function terrainPairPattern(c: C, from: TerrainKind, to: TerrainKind, scale = 1 / 3, seed = 0) {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const g = canvas.getContext('2d')!;
+  g.fillStyle = terrainPattern(g, from, 1);
+  g.fillRect(0, 0, size, size);
+  const image = g.createImageData(size, size);
+  for (let y = 0; y < size; y += 2) for (let x = 0; x < size; x += 2) {
+    const alpha = Math.round(terrainPairMask(x, y, size, size, from, to, seed) * 255);
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const i = ((y + dy) * size + x + dx) * 4;
+      image.data[i] = 255; image.data[i + 1] = 255; image.data[i + 2] = 255; image.data[i + 3] = alpha;
+    }
+  }
+  const mask = document.createElement('canvas');
+  mask.width = mask.height = size;
+  mask.getContext('2d')!.putImageData(image, 0, 0);
+  const overlay = document.createElement('canvas');
+  overlay.width = overlay.height = size;
+  const o = overlay.getContext('2d')!;
+  o.fillStyle = terrainPattern(o, to, 1);
+  o.fillRect(0, 0, size, size);
+  o.globalCompositeOperation = 'destination-in';
+  o.drawImage(mask, 0, 0);
+  g.drawImage(overlay, 0, 0);
+  const pattern = c.createPattern(canvas, 'repeat')!;
+  pattern.setTransform(new DOMMatrix().scale(scale));
+  return pattern;
 }
 
 function tile(kind: Kind) {

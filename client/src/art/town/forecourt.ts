@@ -2,6 +2,7 @@ import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { embroider } from '../../world/render/venueCrests';
 import { groundFinish } from './surfaces';
 import { bed } from './horticulture';
+import { exteriorArtworkVariant } from './exteriorArtwork';
 
 // Depth in harbor units. The two vehicle bays and bespoke plots have their
 // own drives. The public gate stays on the sidewalk when the facade moves.
@@ -45,6 +46,7 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   };
   const style = districtStyle(id);
   const [ink, enamel, brass, light] = finishes[style];
+  const plantVariant = exteriorArtworkVariant(id, 'plant');
   c.beginPath();
   c.rect(-half, -d, half * 2, d + 2);
   c.clip();
@@ -76,7 +78,9 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
       c.save();
       c.translate(x, 0);
       c.scale(.5, Math.min(.5, d / 18));
-      bed(c, -11, 0, 22, { civic: 3, theatre: 2, hearth: 1, grove: 0, coast: 3, crystal: 2 }[style]);
+      const styleKind = { civic: 3, theatre: 2, hearth: 1, grove: 0, coast: 3, crystal: 2 }[style];
+      const variantKind = plantVariant === 'coast-palm' ? 3 : plantVariant === 'crystal-pine' ? 2 : plantVariant === 'hearth-orchard' ? 1 : 0;
+      bed(c, -11, 0, 22, styleKind === undefined ? variantKind : (styleKind + variantKind) % 4);
       c.restore();
     }
   }
