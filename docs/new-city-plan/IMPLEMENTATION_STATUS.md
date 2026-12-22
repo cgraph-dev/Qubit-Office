@@ -460,5 +460,7 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 
 ### 2026-12-22 · Interior frame pacing · TESTED_FIXTURE
 
+
+- Release checklist is maintained in `docs/new-city-plan/MASTERPLAN_CHECKLIST.md`. It separates verified implementation from the through-tram, non-street vehicle routing, exhaustive artwork and owner-approval gates that remain open.
 - Normal interior rendering now keeps a 60 FPS focused target, 30 FPS unfocused target and 30 FPS still target. Power-save and reduced-motion paths retain lower caps. The timer gate remains below 30 FPS so 30 FPS no longer loses frames through a second scheduler.
 - The frame-budget browser check passed with map p95 intervals of 16.7, 16.8 and 16.8 ms and interior p95 of 50.1 ms against the 50.5 ms gate. Heap and hidden-stage checks also passed.

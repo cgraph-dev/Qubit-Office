@@ -440,7 +440,10 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
   const loop = (ts: number) => {
     if (suspended || document.hidden) return;
     const cap = frameCapFor({
-      uiCap: frameCap,
+      // Venue interiors contain active room animation and should not inherit a
+      // low office UI cap. Keep the explicit power-save branch below, while
+      // guaranteeing a 30 FPS floor for normal venue playback.
+      uiCap: o.venue ? Math.max(frameCap, 30) : frameCap,
       active: cameraMoved || camera.animating || !!playback || performance.now() - lastInputAt < ACTIVE_GRACE_MS,
       focused: document.hasFocus(),
       powerSave: !!options.powerSave,
