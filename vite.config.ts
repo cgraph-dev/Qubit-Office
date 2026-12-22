@@ -24,7 +24,23 @@ export default defineConfig({
     // para client/public (nomes fixos, revalidados a cada acesso). Ver server/http/static.ts.
     assetsDir: 'bundle',
     assetsInlineLimit: 0,
-    rollupOptions: { input: { main: r('./client/index.html') } },
+    rolldownOptions: {
+      input: { main: r('./client/index.html') },
+      output: {
+        // Bound each feature independently without pulling lazy dependencies into startup.
+        strictExecutionOrder: true,
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          maxSize: 420_000,
+          groups: [
+            { name: 'town', test: /\/client\/src\/(ui|art)\/town\// },
+            { name: 'world', test: /\/client\/src\/world\// },
+            { name: 'art', test: /\/client\/src\/art\// },
+            { name: 'vendor', test: /\/node_modules\// },
+          ],
+        },
+      },
+    },
   },
   server: {
     port: Number(process.env.VITE_PORT ?? 5173),
