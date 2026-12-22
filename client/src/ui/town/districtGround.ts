@@ -253,7 +253,6 @@ export function districtGround(layers: StreetLayer[]) {
       }
       for(let j=0;j<5;j++)box(4069,y-6+2.6*j,7,1.3,'#ffecbb');
     }
-    for(let y=98;y<339;y+=12)box(4035.5,y,1,6,'#ffe8b3');
     // Paired butterfly beds beside the zoo exit, between the two through paths.
     for(const x of [3248,3304]){
       box(x,630,44,20,'#34563e');
@@ -284,9 +283,25 @@ export function districtGround(layers: StreetLayer[]) {
       c.restore();
     }
     paintSurface(c,airportRoads,pavement,true);
+    // Reserve the entire crossing and turning envelope before painting any
+    // centre lines. The parking spur used to be hidden under the road fill.
+    const causeways = [2800,3712];
+    const forecourt = [3284,4012];
+    const stripes = [164,328];
+    c.save();
+    const paintArea = new Path2D();
+    paintArea.rect(2280,0,1880,704);
+    for(const x of [2520,...causeways,4036]) paintArea.rect(x-9,135,18,18);
+    for(const x of [...causeways,4036]) paintArea.rect(x-9,349,18,18);
+    for(const x of forecourt) paintArea.rect(x-8,137,16,14);
+    for(const x of causeways) for(const y of stripes) paintArea.rect(x-7,y-8,14,16);
+    c.clip(paintArea,'evenodd');
     c.setLineDash([5, 5]);
     stroke(shuttleRoad, 0.8, '#ffe9b7');
-    c.setLineDash([]);
+    c.setLineDash([6,5]);
+    stroke(airportLink,.8,'#fff0bb');
+    stroke(terminalParking,.8,'#ffe8b3');
+    c.restore();
     for(let i=0;i<6;i++) box(4093+i*2.5,351,1.4,14,'#fff2ce');
     for(const x of [4089,4109])box(x,352,1,12,'#ffc866');
     for(let y=385;y<618;y+=12) {
@@ -304,14 +319,11 @@ export function districtGround(layers: StreetLayer[]) {
     // Waterside airport approaches. Roads occupy the west side of each
     // causeway, the east side carries the continuous public footpath.
 
-    c.setLineDash([6,5]);
-    stroke(airportLink,.8,'#fff0bb');
-    c.setLineDash([]);
-    for(const x of [2800,3712]){
-      for(const y of [164,328])for(let i=-3;i<=3;i++)
+    for(const x of causeways){
+      for(const y of stripes)for(let i=-3;i<=3;i++)
         box(x-6,y+2*i,12,1,'#ffecbb');
     }
-    for(const x of [3284,4012])for(let i=-3;i<=3;i++)box(x+i*2,138,1,12,'#fff2bf');
+    for(const x of forecourt)for(let i=-3;i<=3;i++)box(x+i*2,138,1,12,'#fff2bf');
     for(const [left,right] of [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]){
       for(let x=left;x<right;x+=38){
         const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
