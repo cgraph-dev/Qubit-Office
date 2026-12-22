@@ -47,12 +47,19 @@ export function roadDashes() {
 
 /** Cyan transit guides use the same authored civic avenue as the traffic mask. */
 export function roadTransitGuides() {
+  // Offset each direction along its normal so the amber centre line remains readable.
   const path = track(civicAvenue);
   const guides: Point[][] = [];
-  for (let start = 0; start < path.length; start += 22) {
-    const points = path.slice(start, Math.min(path.length, start + 11));
-    if (points.length < 2 || points.some(reserved)) continue;
-    guides.push(points);
+  for (const side of [-1, 1]) {
+    const lane = path.map(({x,y,angle}) => ({
+      x: x - side * 11 * Math.sin(angle),
+      y: y + side * 11 * Math.cos(angle),
+    }));
+    for (let start = 0; start + 10 < lane.length; start += 14) {
+      const points = lane.slice(start, start + 11);
+      if (points.some(reserved)) continue;
+      guides.push(points);
+    }
   }
   return guides;
 }

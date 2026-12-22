@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { crossings, junctions, verticalCrossings } from './geography';
+import { track } from './streetTrack';
+import { roads, crossings, junctions, verticalCrossings } from './geography';
 import { roadDashes, roadTransitGuides } from './roadMarkings';
 
 const stripes = roadDashes();
@@ -39,3 +40,15 @@ function insideBand(x: number, y: number) {
     crossings.some(([u, v]) => Math.abs(x - u) <= 9 && Math.abs(y - v) <= 20) ||
     verticalCrossings.some(([u, v]) => Math.abs(x - u) <= 16 && Math.abs(y - v) <= 9);
 }
+
+it('keeps both guide lanes on asphalt and clear of centre paint', () => {
+  const centre = roads.flatMap(road => road.split(/(?=M)/).flatMap(track));
+  const guides = roadTransitGuides().flat();
+  for (const y of [297,319]) expect(guides.some(p=>p.y===y)).toBe(true);
+  for (const {x,y} of guides) {
+    let nearest = Infinity;
+    for (const p of centre) nearest = Math.min(nearest,(x-p.x)**2+(y-p.y)**2);
+    expect(nearest).toBeLessThan(12**2);
+    expect(nearest).toBeGreaterThan(3**2);
+  }
+});

@@ -9,7 +9,7 @@ const path = require('node:path');
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.addInitScript(theme=>localStorage.setItem('qubit-office:prefs',JSON.stringify({theme,daylight:'day'})),process.env.CITY_THEME || 'none');
-    await p.goto('http://127.0.0.1:4747/?mock=1&city=1&sessions=24&speed=0.001&lang=en&seed=2&hora=13');
+    await p.goto((process.env.CITY_URL || 'http://127.0.0.1:4747')+'/?mock=1&city=1&sessions=24&speed=0.001&lang=en&seed=2&hora=13');
     const map = p.locator('.town-map');
     await map.waitFor();
     await p.addStyleTag({content:'.town-map [data-place] {opacity:0!important} .ui-toast, .ui-feed{visibility:hidden!important}'});
@@ -23,6 +23,8 @@ const path = require('node:path');
     const sites = await map.locator('[data-place]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.dataset.place))]);
     assert.equal(sites.length,49);
     for (const id of sites) {
+      // Reset the zoom cap after wide destinations such as the airport.
+      await map.locator('.town-tools button').filter({hasText:/^Street level$/i}).first().evaluate(el=>el.click());
       const door = map.locator('[data-place='+id+']').first();
       await door.focus();
       await p.waitForFunction(id => {

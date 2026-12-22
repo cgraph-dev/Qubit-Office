@@ -199,13 +199,15 @@ export const east = commercialApproach + ' Q1034 544 1018 560 L976 605' + commer
 export const waterfrontCircuit = commercialApproach +
   ' Q1034 535 1050 535 H1116 Q1136 535 1136 555 V585 Q1136 605 1116 605 H976' + commercialReturn +
   ' Q534 618 534 594 V561 Q534 537 558 537 Z';
-const civic =
-  'M862 308 H638 C621 308 616 284 573 284 H478 Q442 284 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
-// Masterplan spine and civic access geometry share the same centreline as the traffic mask.
-export const civicAvenue = 'M96 368 H2284';
-export const policeRoundabout = 'M1116 340 C1132 340 1144 352 1144 368 C1144 384 1132 396 1116 396 C1100 396 1088 384 1088 368 C1088 352 1100 340 1116 340 Z';
-export const hospitalEmergency = 'M900 268 V332 Q900 344 912 344 H940';
-export const hotelParking = 'M600 272 H640 V300 H600 Z M664 272 H704 V300 H664 Z';
+// Shared westbound approach through the hospital, hotel and City Hall.
+const civicFrontage = ' H638 C621 308 616 284 573 284 H478';
+export const civicAvenue = 'M911 308 H862' + civicFrontage;
+const civic = 'M862 308' + civicFrontage +
+  ' Q442 284 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
+// Flush mini-roundabout at the actual precinct junction. No raised obstruction.
+export const policeRoundabout = 'M911 302 C919 302 919 314 911 314 C903 314 903 302 911 302 Z';
+export const hospitalEmergency = 'M764 282 H784 Q792 282 792 290 V308';
+export const hotelParking = 'M610 269 H638 V284 H610 Z M674 269 H702 V284 H674 Z';
 export const precinct =
   'M911 275 V217 Q911 187 942 187 H1040 Q1100 187 1100 253 Q1100 326 1035 326 H974 Q942 326 911 308';
 const north =

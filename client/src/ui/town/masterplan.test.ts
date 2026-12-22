@@ -11,8 +11,8 @@ it('keeps the civic masterplan geometry on the four-unit walking lattice',()=>{
  }
 });
 it('keeps the avenue endpoints connected to the walking graph',()=>{
- for(const x of [96,532,824,996,2284]) {
-  const p=network.nearestWalkable(Math.round(x/4),92,20);
+ for(const [x,y] of [[478,284],[532,284],[824,308],[911,308]]) {
+  const p=network.nearestWalkable(Math.round(x/4),y/4,20);
   expect(p).not.toBeNull();
   expect(Number.isFinite(p!.x)&&Number.isFinite(p!.y)).toBe(true);
  }
