@@ -28,7 +28,12 @@ export function district(place: string) {
 }
 export function ground(c:CanvasRenderingContext2D, place:string, x:number,y:number,street:number) {
   const {kind,grove,road}=district(place);
-  paintTerrain(c,kind as TerrainKind,x,y,c.canvas.width,c.canvas.height);
+  const transition: Partial<Record<TerrainKind, TerrainKind>> = {
+    green: 'sand', suburb: 'green', sand: 'green', pier: 'sand', pool: 'green',
+    ice: 'green', base: 'plaza', plaza: 'green', show: 'plaza', neon: 'plaza', brick: 'plaza', blue: 'plaza',
+  };
+  paintTerrain(c, kind as TerrainKind, x, y, c.canvas.width, c.canvas.height,
+    transition[kind as TerrainKind], x + y + place.length * 17);
   const [,accent]=colors[kind];
   if(grove)return;
   for(let i=x;i<x+c.canvas.width;i+=32){

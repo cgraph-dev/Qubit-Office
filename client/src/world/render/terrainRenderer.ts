@@ -4,6 +4,9 @@
  *  the single generic noise wash used by the first terrain pass.
  */
 export type TerrainKind = 'sand'|'pier'|'pool'|'green'|'suburb'|'base'|'plaza'|'show'|'neon'|'brick'|'blue'|'ice'|'crystal'|'gothic';
+import { groundTransition } from '../../art/town/surfaces';
+import type { TerrainKind as PairTerrainKind } from '../../art/town/terrainComposition';
+
 type Palette = readonly [string,string,string,string];
 const palettes: Record<TerrainKind,Palette> = {
   green:['#587b52','#86ac61','#314d43','#c2d879'], suburb:['#668958','#a8bf70','#3d5a45','#e4df94'],
@@ -50,8 +53,25 @@ function material(kind:TerrainKind):HTMLCanvasElement {
   cache.set(kind,c);return c;
 }
 
-export function paintTerrain(c:CanvasRenderingContext2D,kind:TerrainKind,x:number,y:number,w:number,h:number):void {
-  c.save();c.imageSmoothingEnabled=false;c.fillStyle=c.createPattern(material(kind),'repeat')!;c.fillRect(x,y,w,h);c.restore();
+const pairKind: Partial<Record<TerrainKind, PairTerrainKind>> = {
+  green: 'meadow', suburb: 'meadow', sand: 'sand', pier: 'sand', pool: 'meadow',
+  ice: 'rock', crystal: 'rock', gothic: 'rock', base: 'rock', plaza: 'rock',
+};
+
+/** Paint a material and, when supplied, its deterministic pairwise edge blend. */
+export function paintTerrain(
+  c:CanvasRenderingContext2D, kind:TerrainKind, x:number, y:number, w:number, h:number,
+  transitionTo?: TerrainKind, seed = 0,
+):void {
+  c.save(); c.imageSmoothingEnabled=false;
+  c.fillStyle=c.createPattern(material(kind),'repeat')!; c.fillRect(x,y,w,h);
+  const from = pairKind[kind], to = transitionTo && pairKind[transitionTo];
+  if (from && to && from !== to) {
+    c.globalAlpha = .34;
+    c.fillStyle = groundTransition(c, from, to, seed);
+    c.fillRect(x,y,w,h);
+  }
+  c.restore();
 }
 
 export function paintRoad(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,kind:TerrainKind):void {
