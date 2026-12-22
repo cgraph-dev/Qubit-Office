@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — A busca abre com foco e ocupa a largura do painel. Neblina e céu nublado são restaurados ao reabrir a cidade.
 - Cidade — O bonde segue trilhos próprios e respeita os horários de embarque. A frota e os ônibus contornam a ilha da delegacia.
 
 - Cidade — A sinalização cívica acompanha as curvas, as calçadas e faixas ficam livres de sobreposições e o bonde usa a carroceria ferroviária sem traçar linhas sobre os prédios.

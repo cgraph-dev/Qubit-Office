@@ -155,7 +155,7 @@ export function initClimate(cycle: string) {
   let stored: string | null = null;
   try { stored = localStorage.getItem(key); } catch {}
   if (stored === '1') choose('live');
-  else if (stored !== null) choose(['rain','snow','leaves','fireflies'].includes(stored) ? stored : '');
+  else if (stored !== null) choose(['rain','snow','leaves','fireflies','clouds','fog'].includes(stored) ? stored : '');
   else if (cycle === 'auto') {
     // Don't prompt on first launch. Selecting Automatic requests location.
     void navigator.permissions?.query({name:'geolocation'}).then(permission => {
