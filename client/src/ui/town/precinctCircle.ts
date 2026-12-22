@@ -21,7 +21,7 @@ export function circulate(lane:Pose[], reverse:boolean) {
     // sample indices used by signals, scheduled stops and diversion logic.
     const curve = east
       ? reverse ? 'C891 300 896 295 911 295 C929 295 930 312'
-                : 'C892 316 897 321 911 321 C927 321 934 328'
+                : 'C892 316 896 324 911 324 C927 324 937 329'
       : reverse ? 'C919 291 924 295 924 308 C924 315.18 918.18 321 911 321 C897 321 892 316'
                 : 'C903 296 895 300';
     const path = track(`M${a.x} ${a.y} ${curve} ${b.x} ${b.y}`);

@@ -783,7 +783,7 @@ function* buildHarbor() {
       c.restore();
     }
     tunnel(c, true, t);
-    paintThroughTram(c, t);
+    paintThroughTram(c, t, passengers[2]);
     c.restore();
   };
   const styles = [0, 1, 2, 3, 4, 5, 7, 8, 9];

@@ -1,3 +1,4 @@
+import { tramSpans } from './throughTram';
 import { shuttleRoad, terminalAccess } from './expansion';
 import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
@@ -265,6 +266,8 @@ export function* headlands() {
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
       if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
+      if (tramSpans.some(({left,right,y}) => a+s.width*k/2>=left && a-s.width*k/2<=right &&
+        b>=y-17 && b-s.ay*k<=y+11)) continue;
       c.lineWidth = 48 + k * s.width;
       if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;
       c.lineWidth = 24 + k * s.width;

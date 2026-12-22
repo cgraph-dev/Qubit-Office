@@ -57,7 +57,11 @@ export const tramSpans = [
   {left:3072, right:3900, y:1097},
 ] as const;
 
-export function paintThroughTram(c: CanvasRenderingContext2D, clock:number) {
+export function onTramSpan(x:number,y:number) {
+  return tramSpans.some(span => y===span.y && x>=span.left && x<=span.right);
+}
+
+export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seats=0) {
   const tram = throughTramAt(clock);
   for (const {left,right,y} of tramSpans) {
     const width = right-left;
@@ -83,7 +87,7 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number) {
       c.save();
       c.beginPath();c.rect(0,-20,width,28);c.clip();
       c.translate(-left,-y);
-      railCar(c,[tram],0,0,true,tram.stopped);
+      railCar(c,[tram],0,0,true,tram.stopped,seats);
       c.restore();
     }
     for(const x of [0,width-6]){

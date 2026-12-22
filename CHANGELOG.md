@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — O bonde segue trilhos próprios e respeita os horários de embarque. A frota e os ônibus contornam a ilha da delegacia.
+
 - Cidade — A sinalização cívica acompanha as curvas, as calçadas e faixas ficam livres de sobreposições e o bonde usa a carroceria ferroviária sem traçar linhas sobre os prédios.
 
 - Planejamento — O checklist verificável do mapa foi consolidado em `docs/new-city-plan/MASTERPLAN_CHECKLIST.md`, separando itens implementados, evidências e pendências de trânsito e arte.

@@ -84,7 +84,8 @@ import {
   staysOutside,
   hasExcursion,
 } from './excursions';
-import { busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, returnTrip, type Journey } from './journeys';
+import { onTramSpan } from './throughTram';
+import { throughTramLine, busSeats, lines, connectedWalk, doorStep, journeyPhase, rideToDoor, reachableRide, platform, reserveDeparture, services, connectRide, islandTrip, onward, railFor, returnTrip, type Journey } from './journeys';
 import { paintActivity } from './activityScene';
 import { seat as plazaSeat } from '../../art/town/horticulture';
 import { cityPulse } from '../feedback';
@@ -1855,14 +1856,14 @@ export function cityMap(
     const manifests = new Map<number, { mask: number; count: number }>();
     if (draw) {
       for (const trip of rides.passengers.values()) {
-        if (!railFor(trip) || journeyPhase(trip, clock) !== 'riding') continue;
+        if ((!railFor(trip) && trip.line !== throughTramLine) || journeyPhase(trip, clock) !== 'riding') continue;
         const riders = manifests.get(trip.line) ?? { mask: 0, count: 0 };
         riders.mask |= 1 << (trip.seat ?? 0);
         riders.count++;
         manifests.set(trip.line, riders);
       }
       prepareLights(c);
-      terrain(c, clock, [0, 1].map(i => manifests.get(lines.length + i)?.mask ?? 0));
+      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0));
     }
     if (draw && !classic) {
       if(protectedRoad){
@@ -2511,7 +2512,7 @@ export function cityMap(
       const yacht = trip?.service === 'yacht';
       const mode = yacht ? tr('Iate') : trip?.service === 'tram' && !rail ? tr('Bonde') : rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
       if (phase === 'riding' && !yacht) {
-        if (!draw) continue;
+        if (!draw || (trip?.line === throughTramLine && !onTramSpan(p.x/2,p.y/2))) continue;
         foreground(p.y);
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
         if ((!rail && trip?.service !== 'bus') || follow.value === id) {
@@ -3036,7 +3037,7 @@ export function cityMap(
     if (scale >= 1.4) {
       for (const trip of rides.passengers.values()) {
         const riders = manifests.get(trip.line);
-        if (!riders || journeyPhase(trip, clock) !== 'riding') continue;
+        if (trip.line === throughTramLine || !riders || journeyPhase(trip, clock) !== 'riding') continue;
         manifests.delete(trip.line);
         const { count } = riders;
         const pos = rides.rider(trip, clock);
