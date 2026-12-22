@@ -7,6 +7,33 @@ export const railLines = [
   { code: 'R1', origin: 765, y: 135, period: 30, eastEntry: 224, cars: 5,
     stops: [[824,116,'suburb'],[940,156,'police']] },
 ] as const;
+export type RailNode = { id: string; x: number; y: number; line: string; site?: string };
+export type RailEdge = { from: string; to: string; alternate?: boolean };
+
+// Every line has a protected bypass track. A closure removes a platform from
+// service, while the consist remains connected through the alternate alignment.
+export const railNodes: readonly RailNode[] = [
+  { id: 'T1:station', x: 108, y: 292, line: 'T1', site: 'station' },
+  { id: 'T1:civic', x: 180, y: 292, line: 'T1' },
+  { id: 'T1:theatre', x: 256, y: 292, line: 'T1', site: 'theatre' },
+  { id: 'T1:alt-west', x: 180, y: 324, line: 'T1' },
+  { id: 'T1:alt-east', x: 256, y: 324, line: 'T1' },
+  { id: 'R1:suburb', x: 824, y: 116, line: 'R1', site: 'suburb' },
+  { id: 'R1:civic', x: 882, y: 136, line: 'R1' },
+  { id: 'R1:police', x: 940, y: 156, line: 'R1', site: 'police' },
+  { id: 'R1:alt-west', x: 882, y: 180, line: 'R1' },
+  { id: 'R1:alt-east', x: 940, y: 200, line: 'R1' },
+] as const;
+export const railEdges: readonly RailEdge[] = [
+  { from: 'T1:station', to: 'T1:civic' }, { from: 'T1:civic', to: 'T1:theatre' },
+  { from: 'T1:station', to: 'T1:alt-west', alternate: true },
+  { from: 'T1:alt-west', to: 'T1:alt-east', alternate: true },
+  { from: 'T1:alt-east', to: 'T1:theatre', alternate: true },
+  { from: 'R1:suburb', to: 'R1:civic' }, { from: 'R1:civic', to: 'R1:police' },
+  { from: 'R1:suburb', to: 'R1:alt-west', alternate: true },
+  { from: 'R1:alt-west', to: 'R1:alt-east', alternate: true },
+  { from: 'R1:alt-east', to: 'R1:police', alternate: true },
+] as const;
 const speed = 42;
 const dwell = 2;
 const ramp = .75;
@@ -35,11 +62,48 @@ export function railStopClosed(code: string, site: string) {
   return closedRailStops.has(`${code}:${site}`);
 }
 
-/** Return the active stop sequence for a line, bypassing a closed platform. */
+function railPath(line: string, from: string, to: string, preferAlternate: boolean) {
+  const nodes = railNodes.filter(node => node.line === line);
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const queue = [{ id: from, distance: 0, path: [from], alternate: false }];
+  const best = new Map<string, number>();
+  while (queue.length) {
+    queue.sort((a, b) => a.distance - b.distance || a.path.join().localeCompare(b.path.join()));
+    const current = queue.shift()!;
+    if (current.id === to) return { nodes: current.path.map(id => byId.get(id)!), alternate: current.alternate };
+    if (best.has(current.id) && best.get(current.id)! <= current.distance) continue;
+    best.set(current.id, current.distance);
+    for (const edge of railEdges) {
+      if (edge.from !== current.id || (preferAlternate !== Boolean(edge.alternate) && preferAlternate)) continue;
+      const target = byId.get(edge.to);
+      if (!target) continue;
+      const previous = byId.get(current.id)!;
+      queue.push({
+        id: edge.to,
+        distance: current.distance + Math.hypot(target.x - previous.x, target.y - previous.y),
+        path: [...current.path, edge.to],
+        alternate: current.alternate || Boolean(edge.alternate),
+      });
+    }
+  }
+  return { nodes: [], alternate: false };
+}
+
+/** Return the connected topology used by a line, bypassing closed platforms. */
 export function railReroute(line: number) {
   const track = railLines[line];
   const stops = track.stops.filter(([, , site]) => !closedRailStops.has(`${track.code}:${site}`));
-  return { code: track.code, stops, bypassed: track.stops.length - stops.length };
+  const bypassed = track.stops.length - stops.length;
+  const start = `${track.code}:${track.stops[0][2]}`;
+  const end = `${track.code}:${track.stops[1][2]}`;
+  const topology = railPath(track.code, start, end, bypassed > 0);
+  return {
+    code: track.code,
+    stops,
+    bypassed,
+    alternateTrack: bypassed > 0 && topology.alternate,
+    path: topology.nodes.map(node => [node.x, node.y] as const),
+  };
 }
 
 export function trainAt(line: number, clock: number) {
