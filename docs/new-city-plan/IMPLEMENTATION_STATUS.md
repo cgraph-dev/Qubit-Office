@@ -479,3 +479,5 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 - Integrated the route into `journeys.ts` with platform resolution, transfer selection, timed reservations, rider poses and final-door validation.
 - Added `throughTram.test.ts` covering stop order, door reachability, timing, all destinations and bus-to-tram transfer selection.
 - Focused transport tests passed. The full client suite passed after the yacht line collision was fixed. The frame-budget audit remains open because repeated host runs exceeded the interior p95 threshold.
+
+- Post-fix broad regression: 186 client test files and 1,907 tests passed after the yacht-line collision correction.

@@ -62,3 +62,5 @@ The checklist is evidence-based and remains open for items that were not impleme
 - Integrated a four-stop through-tram transfer into `client/src/ui/town/journeys.ts`.
 - Focused through-tram tests passed with four tests. The broad client suite passed after correcting the line-number collision with the yacht connector.
 - The frame-budget audit was rerun three times after this change and remained over the interior p95 threshold on this host. It remains open and is not claimed as verified.
+
+- Post-fix broad regression passed after the line-number correction. Result: 186 client test files and 1,907 tests.
