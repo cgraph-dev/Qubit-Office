@@ -83,8 +83,13 @@ export function districtGround(layers: StreetLayer[]) {
   const parkingRows = [92,156,216,280];
   const approach = streetSurface(1880,704,ctx=>{
     ctx.translate(-2280,0);
+    // The parallel shuttle tracks are 20 units apart. Unite their inner
+    // edges before tracing the curb, including the two U-turns.
+    ctx.lineWidth=20;
+    ctx.stroke(new Path2D('M2308 98H2487Q2510 98 2510 121V340Q2510 368 2538 368H4055'));
     ctx.lineWidth=16;
     ctx.stroke(new Path2D(shuttleRoad));
+    ctx.stroke(new Path2D('M2268 98H2312'));
     ctx.stroke(new Path2D(terminalParking));
     // Include each parking apron in the union so the curb follows the
     // perimeter instead of sealing off the turning aisle.
@@ -270,7 +275,22 @@ export function districtGround(layers: StreetLayer[]) {
       }
       c.restore();
     }
+    // The forecourt ends at the north curb. Paint it before the road so
+    // the terminal cannot cover the carriageway or the stop lines.
+    const [gate, apron, span]=expanded.airport;
+    c.fillStyle=groundFinish(c,'transit');
+    c.fillRect(gate-span/2,apron,span,10);
+    for(const d of [-1,1]){
+      const start=d<0?gate-span/2:gate+12;
+      box(start,apron+4,span/2-12,1.5,'#ffde82');
+      for(let x=start;x<start+span/2-12;x+=8)box(x,apron+4,.8,1.5,'#835650');
+    }
+    c.save();
+    c.beginPath();
+    c.rect(2280,0,1880,704);
+    c.clip();
     paintSurface(c,airportRoads,pavement,true);
+    c.restore();
     for(const [i,y] of parkingRows.entries()){
       // Two full-size bays on the south side. Keep a continuous turning
       // aisle and a separate strip for the foot exit at the east edge.
@@ -291,22 +311,27 @@ export function districtGround(layers: StreetLayer[]) {
     const forecourt = [3284,4012];
     const stripes = [164,328];
     c.save();
-    const paintArea = new Path2D();
-    paintArea.rect(2280,0,1880,704);
-    for(const x of [2520,...causeways,4036]) paintArea.rect(x-9,135,18,18);
-    for(const x of [...causeways,4036]) paintArea.rect(x-9,349,18,18);
-    for(const x of forecourt) paintArea.rect(x-8,137,16,14);
-    for(const x of causeways){
-      // These short approaches cannot accommodate even one full dash.
-      paintArea.rect(x-7,153,14,20);
-      paintArea.rect(x-7,319,14,30);
-    }
-    c.clip(paintArea,'evenodd');
-    c.setLineDash([5, 5]);
-    stroke(shuttleRoad, 0.8, '#ffe9b7');
+    // One divider between opposed lanes. Leave both turning heads,
+    // crossings, and T junctions unmarked. Never use overlapping even-odd
+    // cutouts here, as their intersection would restore the paint.
+    c.lineCap='butt';
     c.setLineDash([6,5]);
-    stroke(airportLink,.8,'#fff0bb');
-    stroke(terminalParking,.8,'#ffe8b3');
+    stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 156V342Q2510 368 2536 368',.9,'#ffe9b7');
+    function divider(left:number,right:number,y:number,gaps:number[]){
+      let start=left;
+      for(const end of [...gaps.map(x=>x-12),right]){
+        const count=Math.floor((end-start+5)/11);
+        if(count>0){
+          const inset=(end-start-(count*11-5))/2;
+          stroke('M'+(start+inset)+' '+y+'H'+(end-inset),.9,'#ffe9b7');
+        }
+        start=end+24;
+      }
+    }
+    divider(2536,4030,368,[...campusCrossings,...causeways].sort((a,b)=>a-b));
+    divider(2530,4026,144,[...causeways,...forecourt].sort((a,b)=>a-b));
+    for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');
+    stroke('M4036 344V157 M4036 132V102',.8,'#ffe8b3');
     c.restore();
     for(let i=0;i<6;i++) box(4093+i*2.5,351,1.4,14,'#fff2ce');
     for(const x of [4089,4109])box(x,352,1,12,'#ffc866');
@@ -318,7 +343,6 @@ export function districtGround(layers: StreetLayer[]) {
     box(4118,650,4,10,'#ffe9d0');
     // Break the raised kerb at each driveway. Stop lines stay outside
     // the turning envelope of the scheduled bus.
-    box(2287,90,13,16,pavement);
     box(2286,99,1,7,'#fff0c4');
 
     box(4037,345,7,1,'#fff0c4');
@@ -366,15 +390,6 @@ export function districtGround(layers: StreetLayer[]) {
     for(const u of [3476,3524])enamel(c,'coast',u,246);
     for(const x of [3478,3520])box(x,247,3,14,'#713944');
     box(3474,261,52,3,'#fcd391');
-    const [gate, apron, span]=expanded.airport;
-    // The airport forecourt and crossing always follow the public entrance.
-    c.fillStyle=groundFinish(c,'transit');
-    c.fillRect(gate-span/2,apron,span,12);
-    for(const d of [-1,1]){
-      const start=d<0?gate-span/2:gate+12;
-      box(start,apron+10,span/2-12,1.5,'#ffde82');
-      for(let x=start;x<start+span/2-12;x+=8)box(x,apron+10,.8,1.5,'#835650');
-    }
     for (const x of campusCrossings) {
       for (let y=349;y<386;y+=3) box(x-7,y,14,1.65,"#fff3cd");
       for (const y of [345,386]) box(x-7,y,14,2,"#f1bb59");

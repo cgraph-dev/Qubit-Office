@@ -10,6 +10,8 @@ const paint = {
 };
 
 export function insideJunction(x:number,y:number) {
+  // Include the two narrower transfer lanes at the north expressway.
+  if (Math.abs(y-165)<=21 && (Math.abs(x-2158)<=10 || Math.abs(x-2219)<=10)) return true;
   return junctions.some(([u,v]) =>
     Math.abs(x-u) <= 17 && Math.abs(y-v) <= (v===16 || v===165 ? 21 : 17));
 }

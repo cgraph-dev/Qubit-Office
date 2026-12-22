@@ -18,6 +18,10 @@ export function facadeHeight(id: string, lots: Record<string, [number, number, n
   // The airport promenade and the east-west roads run immediately
   // behind these plots, independently of the next northern doorway.
   h = elevationTarget(id) ?? h;
+  // Measure from the projected door to the far sidewalk, including roof trim.
+  const northCurb = id === 'studio' || id === 'cinema' ? 185
+    : id === 'cabaret' || id === 'alley' ? 384 : undefined;
+  if (northCurb !== undefined) h = Math.min(h, Math.floor((y-d-northCurb-12)*groundPitch));
   for (const [otherX, otherY] of Object.values(lots)) {
     if (otherY >= y || Math.abs(otherX - x) >= w / 2 + 10) continue;
     h = Math.min(h, Math.floor((y - d - otherY - 10) * groundPitch));
@@ -33,15 +37,15 @@ const spans: Record<string, number> = {
   police: 126,
   station: 112,
   cafe: 71,
-  cinema: 110,
-  cabaret: 110,
+  cinema: 90,
+  cabaret: 98,
   arcade: 70,
-  alley: 110,
+  alley: 90,
   exchange: 94,
   brokerage: 76,
   bank: 79,
   tech: 96,
-  studio: 112,
+  studio: 98,
   restaurant: 112,
   suburb: 112,
   homes: 118,

@@ -292,30 +292,25 @@ export function* coast(
   r(2111, 22, 156, 115, '#39425b');
   // Brass wheel stops and shaded pavers leave the through aisle clear.
   for (const x of [2116,2144,2205,2233]) {
-    for (const y of [26,130]) {
-      r(x,y-2,27,5,'#262c44');
-      for (let j=0;j<3;j++) {
-        r(x+1+9*j,y-1,7,3,'#937564');
-        r(x+1+9*j,y-1,7,1,'#eee0ba');
-      }
-      r(x+7,y,13,2,'#fcc868');
+    const y=26;
+    r(x,y-2,27,5,'#262c44');
+    for (let j=0;j<3;j++) {
+      r(x+1+9*j,y-1,7,3,'#937564');
+      r(x+1+9*j,y-1,7,1,'#eee0ba');
     }
+    r(x+7,y,13,2,'#fcc868');
   }
-  // Two ranks of parking, with a central pedestrian spine.
-  for (const row of [39, 114]) {
-    for (const u of [2116, 2144, 2205, 2233]) {
-      r(u, row - 10, 1, 21, cream);
-      r(u, row + 10, 27, 1, cream);
-      if (row === 114 && (u === 2144 || u === 2205)) continue;
-      c.save();
-      c.translate(u + 13, row);
-      sideCar(c, (u + row) % 5, row === 39, 0, false);
-      c.restore();
-    }
+  // Keep the south apron clear for vehicles entering from the avenue.
+  const row=39;
+  for (const u of [2116, 2144, 2205, 2233]) {
+    r(u, row - 10, 1, 21, cream);
+    r(u, row + 10, 27, 1, cream);
+    c.save();
+    c.translate(u + 13, row);
+    sideCar(c, (u + row) % 5, true, 0, false);
+    c.restore();
   }
-  for (const y of [56, 95]) {
-    for (const x of [2116, 2130, 2144, 2158, 2206, 2220, 2234, 2248]) r(x, y, 7, 1, '#ffecbc');
-  }
+  for (const x of [2116, 2130, 2144, 2158, 2206, 2220, 2234, 2248]) r(x, 56, 7, 1, '#ffecbc');
   for (const u of [2116, 2204]) {
     r(u, 70, 56, 14, '#e6b866');
     r(u + 1, 71, 54, 12, '#277566');
@@ -435,6 +430,12 @@ export function* coast(
   const walks = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=78;g.stroke(roads);
     g.lineWidth=86;g.stroke(express);
+    // Keep the transfer car park out of the expressway sidewalk.
+    g.clearRect(2108,19,162,88);
+    // Continuous paved blocks prevent narrow grass spurs between the
+    // building apron, the pedestrian grid and each of the four curbs.
+    g.fillRect(1608,165,2284-1608,368-165);
+    g.fillRect(1608,368,2148-1608,598-368);
     for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
       if(network.walkable(x,y)) g.fillRect(x*4-9,y*4-9,18,18);
     }
@@ -450,7 +451,7 @@ export function* coast(
   const pavement = asphalt(c);
   const access = new Path2D(terminalAccess.join(' '));
 
-  for (const y of [56, 95]) {
+  for (const y of [56]) {
     r(2177, y - 7, 22, 14, '#39425b');
     for (let i = 0; i < 5; i++) r(2180, y - 6 + 3 * i, 16, 1.5, cream);
   }
@@ -505,14 +506,16 @@ export function* coast(
   c.fillStyle="#547457";c.fill();c.setLineDash([]);c.strokeStyle="#fada98";c.stroke();
   c.restore();
 
-  line(access,.75,'#efd997',[4,5]);
+  // Separate approach markings from both junctions and pedestrian bars.
+  for(let i=0;i<6;i++)r(2180+i*3,91,1.5,14,cream);
+  line(new Path2D('M2158 125V113Q2158 98 2173 98H2176 M2200 98H2208 M2230 98H2284 M2219 125V109'),.75,'#efd997',[4,5]);
   paintRoadDashes(c);
   // The curb must be cut after the expressway strokes. Keep the raised
   // pedestrian strip on the parking side of the through lanes.
   for (const x of [2158, 2219]) {
 
-    for (let i = 0; i < 5; i++) r(x - 7 + i * 3, 135, 1.5, 9, cream);
-    r(x - 7, 132, 6, 1, cream);
+    for (let i = 0; i < 6; i++) r(x - 7.5 + i * 2.7, 133, 1.5, 8, cream);
+    r(x - 7, 130, 6, 1, cream);
   }
   const [west, mid, east] = riverBridge;
   for (const v of [mid - 23, mid + 20]) {

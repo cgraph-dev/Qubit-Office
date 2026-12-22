@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Calçadas contínuas nas quadras do cinema e do estúdio, faixas livres nos acessos e pista unificada no terminal.
 - Cidade — Aviões passam acima dos helicópteros de patrulha e resgate.
 - Cidade — A busca abre com foco e ocupa a largura do painel. Neblina e céu nublado são restaurados ao reabrir a cidade.
 - Cidade — O bonde segue trilhos próprios e respeita os horários de embarque. A frota e os ônibus contornam a ilha da delegacia.

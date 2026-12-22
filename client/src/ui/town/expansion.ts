@@ -85,8 +85,8 @@ export const publicSeats = [
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.
 export const terminalAccess = [
-  'M2158 165V110Q2158 95 2173 95H2256Q2272 95 2282 98H2298',
-  'M2219 165V110Q2219 95 2234 95',
+  'M2158 165V113Q2158 98 2173 98H2298',
+  'M2219 165V98',
 ] as const;
 export const terminalParking = 'M4036 358V86Q4036 64 4058 64H4068Q4080 64 4080 78V92';
 

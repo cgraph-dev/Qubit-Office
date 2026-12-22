@@ -59,3 +59,15 @@ it('keeps projected double doors at adult scale even on shallow lots',async()=>{
     expect(entranceScale(frontageWidth(id,lot[2]),h).sy*h*.32,id).toBeCloseTo(cityScale.doorHeight);
   }
 });
+
+it('reserves the rear sidewalk and side curb at the entertainment blocks', () => {
+  const sites: typeof lots = {};
+  for (const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
+  for (const id of ['studio','cinema','cabaret','alley']) {
+    const [x,y,w]=sites[id];
+    const roof=y-setback(id)-facadeHeight(id,sites)/groundPitch;
+    expect(roof-(y<368?185:384),id).toBeGreaterThanOrEqual(12);
+    const edge=Math.min(...[2000,2148,2284].map(u=>Math.abs(x-u)))-16;
+    expect(edge-frontageWidth(id,w)/2,id).toBeGreaterThanOrEqual(3);
+  }
+});

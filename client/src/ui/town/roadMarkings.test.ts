@@ -52,3 +52,10 @@ it('keeps both guide lanes on asphalt and clear of centre paint', () => {
     expect(nearest).toBeGreaterThan(3**2);
   }
 });
+
+it('reserves both transfer mouths even where the south arm is offset', () => {
+  const approach = stripes.flatMap(d=>d.points).filter(p=>p.y===165);
+  for (const x of [2158,2219]) {
+    expect(approach.filter(p=>Math.abs(p.x-x)<=10)).toEqual([]);
+  }
+});

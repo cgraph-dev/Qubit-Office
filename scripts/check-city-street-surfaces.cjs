@@ -1,0 +1,113 @@
+// Exercise the production ground, then add actors, moving effects and weather.
+const {chromium}=require('playwright-core');
+const {buildSync}=require('esbuild');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
+const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
+  resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {harbor,width,height,lots} from './harbor';
+    export {circle} from './precinctCircle';
+    export {roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
+    export {airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
+    export {traceStreet} from './pavement';
+    export {weather} from './weather';
+    export {groundPitch} from '../../art/town/projection';
+    export {streetTraffic,paintVehicle} from './vehicles';
+    export {sky} from './sky';
+    export {fly} from '../../art/town/flight';
+    export {streetLighting} from './nightNetwork';
+  `}}).outputFiles[0].text;
+(async()=>{
+  fs.mkdirSync(out,{recursive:true});
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  try{
+    const page=await browser.newPage();
+    await page.goto('about:blank');
+    await page.addScriptTag({content:code});
+    const result=await page.evaluate(()=>{
+      const {harbor,width,height,lots,roads,turningBays,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,traceStreet}=town;
+      const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
+      const crops={}, lightStreets=town.streetLighting();
+      canvas.width=width/2+96; canvas.height=height/2+96;
+      c.setTransform(.5,0,0,.5,48,48);
+      city.ground(c,0);
+      const data=c.getImageData(0,0,canvas.width,canvas.height).data;
+      const roadPixels=(x,y)=>{
+        let count=0;
+        for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
+          const i=4*((Math.floor(y)+48+v)*canvas.width+Math.floor(x)+48+u);
+          if(Math.abs(data[i]-65)<13 && Math.abs(data[i+1]-70)<13 && Math.abs(data[i+2]-90)<13)count++;
+        }
+        return count;
+      };
+      const misses=new Map(), samples=new Set();
+      let covered=0;
+      const routes=[...roads,...turningBays,airportLink,...terminalAccess,terminalParking,shuttleRoad,beachRescue];
+      for(const path of routes)traceStreet(path,(x,y)=>{
+        const id=Math.round(x)+','+Math.round(y);
+        if(samples.has(id))return;
+        samples.add(id);
+        // Tunnel roofs extend beyond the shoreline. The central planted
+        // island deliberately replaces the road at the police junction.
+        if(path===roads[4] && (x<town.roadLip+10 || x>town.cityWidth-town.roadLip-10) ||
+           Math.hypot(x-town.circle.x,y-town.circle.y)<=town.circle.island){
+          covered++;
+          return;
+        }
+        if(roadPixels(x,y)<5){
+          const block=Math.round(x/10)*10+','+Math.round(y/10)*10;
+          misses.set(block,(misses.get(block)||0)+1);
+        }
+      });
+      const positions={transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+        base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
+      function paint(x,y,time,theme,night){
+        const scale=canvas.width/640;
+        c.setTransform(scale,0,0,scale*town.groundPitch,canvas.width/2-2*x*scale,canvas.height/2-2*y*scale*town.groundPitch);
+        c.save();
+        city.ground(c,time);
+        const cars=town.streetTraffic(city.passingCars(),[]);
+        let i=0;
+        for(const layer of city.layers){
+          while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
+          layer.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,0);
+        }
+        while(i<cars.length)town.paintVehicle(c,cars[i++],night);
+        if(night)lightStreets(c,night,'glow');
+        town.sky(c,time,width,height);
+        town.fly(c,time,lots.airport,width,night);
+        c.restore();
+      }
+      canvas.width=960;canvas.height=600;
+      for(const [name,[x,y]] of Object.entries(positions)){
+        paint(x,y,4,'none',0);
+        crops[name]=canvas.toDataURL();
+      }
+      canvas.width=400;canvas.height=220;
+      let combinations=0;
+      for(const theme of ['none','christmas','halloween'])for(const night of [0,.5,1])
+        for(const quiet of [false,true])for(const sparse of [false,true])for(const t of [0,1.1,8.5]){
+          const time=quiet?0:t;
+          paint(2148,206,time,theme,night);
+          const base=c.getImageData(0,0,canvas.width,canvas.height);
+          for(const mode of ['clear','rain','snow','fireflies','leaves','fog','clouds']){
+            c.putImageData(base,0,0);
+            town.weather(c,mode,time,quiet,sparse);
+            const frame=c.getImageData(0,0,canvas.width,canvas.height).data;
+            if(frame.some((v,i)=>i%4===3 && v!==255))throw Error('gap '+mode);
+            if(frame.some((v,i)=>v!==base.data[i])!==(mode!=='clear'))throw Error('weather '+mode);
+            combinations++;
+          }
+        }
+      city.disposeForest();
+      return {crops,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+    });
+    const {crops,...stats}=result;
+    for(const [name,image] of Object.entries(crops))
+      fs.writeFileSync(out+'/'+name+'.png',Buffer.from(image.split(',')[1],'base64'));
+    console.log(JSON.stringify(stats));
+    assert.equal(stats.combinations,756);
+    assert.deepEqual(stats.misses,[]);
+  }finally{await browser.close();}
+})();
