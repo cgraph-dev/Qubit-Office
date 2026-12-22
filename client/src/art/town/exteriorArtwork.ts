@@ -19,6 +19,29 @@ export function exteriorArtworkVariant(site: string, role: ExteriorArtworkRole) 
   return set[hash(`${role}:${site}`) % set.length];
 }
 
+export type ExteriorArtworkSet = Record<ExteriorArtworkRole, string>;
+
+/** Resolve all authored exterior roles for a site in one deterministic pass. */
+export function exteriorArtworkForSite(site: string): ExteriorArtworkSet {
+  return {
+    plant: exteriorArtworkVariant(site, 'plant'),
+    animal: exteriorArtworkVariant(site, 'animal'),
+    structure: exteriorArtworkVariant(site, 'structure'),
+  };
+}
+
+/** Coverage manifest used by the renderer gate. Empty or duplicate site IDs are invalid. */
+export function exteriorArtworkCoverage(sites: readonly string[]) {
+  const seen = new Set<string>();
+  const coverage = new Map<string, ExteriorArtworkSet>();
+  for (const site of sites) {
+    if (!site || seen.has(site)) continue;
+    seen.add(site);
+    coverage.set(site, exteriorArtworkForSite(site));
+  }
+  return coverage;
+}
+
 export function exteriorArtworkManifest() {
   return Object.fromEntries((['plant', 'animal', 'structure'] as const).map(role => [role, [...variants[role]]]));
 }
