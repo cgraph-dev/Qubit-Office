@@ -4,19 +4,20 @@ Date: 2026-12-22
 
 ## Source changes
 
-- `client/src/ui/town/railSchedule.ts` publishes rail stop closure state.
+- `client/src/ui/town/railSchedule.ts` now publishes a typed alternate-track graph and closure-aware deterministic topology routes.
 - `client/src/ui/town/map.ts` includes the rail closure planner in atomic closure updates.
 - `client/src/ui/town/harbor.ts` draws the through-tram route and vehicle and applies elevation-aware layer sorting.
 - `client/src/ui/town/elevation.ts` exposes deterministic sort and collision queries.
-- `client/src/art/town/terrainComposition.ts` exposes pairwise transition masks and patterns.
-- `client/src/art/town/exteriorArtwork.ts` provides explicit plant, animal and structural exterior variants. `forecourt.ts` consumes the plant variants.
+- `client/src/art/town/terrainComposition.ts` exposes pairwise transition masks and patterns; `client/src/world/render/terrainRenderer.ts` and `districtGround.ts` route terrain fills through the pairwise blend entry point.
+- `client/src/art/town/exteriorArtwork.ts` provides explicit plant, animal and structural exterior variants plus a coverage resolver. `exteriorArtwork.test.ts` checks every mainland, annex and harbor lot.
 
 ## Checks
 
-- Focused Vitest: 5 files, 9 tests passed.
-- Full client Vitest: 192 files, 1,915 tests passed.
+- Focused Vitest: rail and artwork tests, 5 tests passed.
+- Full client Vitest: 360 files, 4,128 tests passed, 4 skipped, with `--testTimeout=20000` to avoid worker-startup false timeouts.
 - `npm run typecheck`: passed.
 - `npm run build:client`: passed.
+- Infrastructure audit: 56 checks passed. City audit: 19,581 centerline cells connected under normal conditions and 14 single closures. Ultimate plan parser: 83 checklist IDs parsed.
 - Geography: 38 paths, 27,442 walking cells, 49 sites, 66 footprints.
 - Closure scan: 19,581 centerline cells connected under normal conditions and 14 single closures.
 - Street scan: 224 pan frames had opaque tile boundaries, 11 road samples matched asphalt, nine landmark doors reached their destination.
@@ -26,7 +27,8 @@ Date: 2026-12-22
 ## Open gates
 
 - Static interior and ordinary lounge backgrounds are now cached, and the frame probe warms the selected venue for 2.5 seconds. The latest probe reached interior p95 83.4 ms. The sustained performance gate remains open and is not waived.
-- Rail closures now publish an active stop sequence and bypass closed platforms in `trainAt`. Alternate track topology beyond the existing line remains open.
-- Pairwise terrain materials have deterministic code and unit coverage, but all terrain call sites have not been migrated to the pair pattern.
-- Artwork variants are explicit and deterministic, but this does not prove every shared plant, animal and structural component has been individually replaced.
+- The runtime frame-budget probe remains open. With the installed Chromium binary, the map sample reached p95 66.6 ms on one run and the interior sample reached p95 116.7 ms on another, above the 50.5 ms gate. These are recorded failures, not waived.
+- Rail alternate-track topology is implemented and unit-tested. A live visual capture of a closure switching to the alternate rail alignment remains open.
+- The shared terrain renderer now accepts pairwise transitions and the district ground call site supplies one. A static exhaustive audit of every material-pair boundary remains open.
+- Artwork coverage is exhaustive across the 49 mainland/annex/harbor lot IDs in the source registry, but this is a deterministic role-selection system. Individually authored bitmap replacement for every shared component and owner visual approval remain open.
 - Owner visual approval is still absent.

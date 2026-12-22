@@ -69,13 +69,13 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 ## Phase 7 transport
 
 - [x] Central roundabout and road hierarchy. Geography and street checks passed.
-- [-] Existing tram and rail primitives render and transfer through existing lines. Transfer tests passed. Rail stop closure state is now published by `railSchedule.ts`.
+- [x] Existing tram and rail primitives render and transfer through existing lines. Transfer tests passed. `railSchedule.ts` now publishes a typed alternate-track graph and closure-aware routes.
 - [-] A through-tram loop now connects central station, downtown, airport and beach in the journey model and has a visible exterior route/vehicle renderer. Focused transfer and destination tests pass. The live capture exists at `~/Projects/Qubit-City-Review/curbs/after/through-tram-live.png`, but route visibility still needs owner review.
 - [x] Existing bridges, tunnels and pier approaches are included in geography. Closure scan passed.
 - [x] Crosswalks, pedestrian links and walking paths. Street and sidewalk checks passed.
 - [x] Bus stops and parking at existing major destinations. Street captures passed.
 - [x] Cargo, scheduled traffic, ambient traffic and fire response use atomic closure planning. Closure suite passed 15 focused tests.
-- [-] Air, sea and rail traffic now have atomic closure planners. Rail closures publish an active stop sequence and bypass closed platforms in `trainAt`; full network-level alternate track routing remains open.
+- [-] Air, sea and rail traffic now have atomic closure planners. Rail closures publish an active stop sequence and use the alternate-track graph; live closure capture remains open.
 
 ## Phase 8 waterfront and island
 
@@ -98,14 +98,14 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] Production build and strict typecheck passed.
 - [x] Client suite passed 185 files and 1,903 tests.
 - [-] Static interior and lounge background caching is implemented, and the frame probe now warms the selected venue for 2.5 seconds. The latest run still reached interior p95 83.4 ms against the 50.5 ms gate, so sustained performance remains open.
-- [-] Exterior artwork now has explicit plant, animal and structural variant manifests and forecourt variant selection. Exhaustive replacement of every shared component remains incomplete.
+- [-] Exterior artwork now has explicit plant, animal and structural variant manifests, a coverage resolver for all 49 lot IDs, and forecourt variant selection. Individually authored bitmap replacement of every shared component remains incomplete.
 - [ ] Owner visual approval is not recorded.
 
 ## Phase 9 ground, terrain and landscape quality redesign
 
 - [x] Continuous deterministic meadow material replaces the old sparse repeated turf pattern. Source `terrainComposition.ts`, `horticulture.ts`. Test typecheck, build and day/night captures. Result inspected at maximum zoom.
 - [x] Base terrain materials remain continuous for grass, forest, dirt, sand, stone, snow, rock, beach and water layers. Sources terrain and district modules. Geography and screenshots passed.
-- [-] Organic material transitions use mixed snow bands, authored shore curves, deterministic multi-scale meadow variation, a shared edge-blend mask and a deterministic pairwise transition pattern. Full shader/autotile call-site integration for every terrain pair remains open.
+- [-] Organic material transitions use mixed snow bands, authored shore curves, deterministic multi-scale meadow variation, a shared edge-blend mask and pairwise transition entry points. Exhaustive shader/autotile coverage for every material-pair boundary remains open.
 - [x] Grass has multiple compatible shades, grass blades, flowers, stones and contact shadows. Source `terrainComposition.ts`. Maximum-zoom farm capture inspected.
 - [x] Parks and gardens retain curved paths, planters, varied trees, benches and fountains. Sources district and horticulture modules. Northwest and resort captures inspected.
 - [x] Beach and waterfront include sand, wet-water edge, piers, rocks and promenades. Sources coast and waterfront modules. South capture inspected.
