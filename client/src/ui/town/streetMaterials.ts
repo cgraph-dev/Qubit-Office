@@ -13,8 +13,18 @@ function texture(c: C, paint: (tile: C) => void) {
   return pattern;
 }
 
-export function roadGrain(c: C) {
+// Opaque, world-aligned asphalt makes an overlap identical to one coat.
+// The ridge trail uses the same flecks without the asphalt underneath.
+export function asphalt(c: C) {
+  return roadGrain(c, true);
+}
+
+export function roadGrain(c: C, paved = false) {
   return texture(c, (g) => {
+    if (paved) {
+      g.fillStyle = '#42475d';
+      g.fillRect(0, 0, 32, 32);
+    }
     let n = 773;
     function random() {
       n = (n * 16807) % 2147483647;

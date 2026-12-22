@@ -3,7 +3,7 @@ import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
 import { forestLayer } from './forestLayer';
-import { ridgePaving, roadGrain } from './streetMaterials';
+import { asphalt, ridgePaving, roadGrain } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot } from './residential';
@@ -209,9 +209,9 @@ export function* headlands() {
   c.beginPath();
   c.rect(0, -10, 850, 11);
   c.clip();
-  for (const [w, color] of [[48,'#343049'],[46,'#eab675'],[44,'#fff0d3'],[42,'#25263d'],[40,'#42475d']] as const)
+  for (const [w, color] of [[48,'#343049'],[46,'#eab675'],[44,'#fff0d3'],[42,'#25263d']] as const)
     stroke(north, w, color);
-  c.strokeStyle = roadGrain(c);
+  c.strokeStyle = asphalt(c);
   c.lineWidth = 40;
   c.stroke(north);
   const [west, mid, east] = riverBridge;

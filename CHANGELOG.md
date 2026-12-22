@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Ruas — Asfalto contínuo nos cruzamentos, acessos de serviço e vias do aeroporto. A sinalização distingue as categorias de vias.
 - Iluminação — O brilho das praças permanece visível após o anoitecer, abaixo das aeronaves.
 - Praças — Calçadas contínuas, canteiros, plateias e 33 animações nas praças. A antiga passagem do jardim já não atravessa as estufas.
 - Cidade — Abrigos, pavilhões, guarda-sóis, armazéns e mobiliário de rua acompanham os acabamentos dos interiores, com reflexos, luzes e franjas ao vento.

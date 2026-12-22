@@ -1,3 +1,4 @@
+import { asphalt } from './streetMaterials';
 import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
@@ -187,14 +188,15 @@ export function districtGround(layers: StreetLayer[]) {
     }
     // The parking aisle joins the terminal loop on its north side.
     // The four foot exits are all on the opposite side of the stalls.
+    const pavement = asphalt(c);
     const aisle=terminalParking;
     stroke(aisle,19,'#ecd194');
-    stroke(aisle,16,'#424d62');
+    stroke(aisle,16,pavement);
     for(let i=0;i<4;i++){
       const y=[92,156,216,280][i];
       // Two full-size bays on the south side. Keep a continuous turning
       // aisle and a separate strip for the foot exit at the east edge.
-      box(4034,y-9,53,54,'#424d62');
+      box(4034,y-9,53,54,pavement);
       for(let j=0;j<=2;j++)box(4048+j*18,y+10,1,33,'#feebbc');
       for(let j=0;j<2;j++){
         box(4052+j*18,y+41,10,2,'#e5af54');
@@ -254,7 +256,7 @@ export function districtGround(layers: StreetLayer[]) {
     for (const [w, color] of [
       [20, '#253145'],
       [18, '#d1b294'],
-      [16, '#475165'],
+      [16, pavement],
     ] as const)
       stroke(shuttleRoad, w, color);
     c.setLineDash([5, 5]);
@@ -262,12 +264,12 @@ export function districtGround(layers: StreetLayer[]) {
     c.setLineDash([]);
     // The promenade remains continuous at the entrance. Leave the
     // seaward turning pad clear of the boardwalk and beach furniture.
-    for(const [w,color] of [[18,'#383346'],[16,'#e1c49b'],[14,'#555469']] as const)
+    for(const [w,color] of [[18,'#383346'],[16,'#e1c49b'],[14,pavement]] as const)
       stroke(beachRescue,w,color);
-    box(4038,351,16,14,"#555469");
+    box(4038,351,16,14,pavement);
     c.fillStyle=groundFinish(c,"civic");
     c.fillRect(4115,667,10,10);
-    oval(4120,655,13,16,'#555469');
+    oval(4120,655,13,16,pavement);
     for(let i=0;i<6;i++) box(4093+i*2.5,351,1.4,14,'#fff2ce');
     for(const x of [4089,4109])box(x,352,1,12,'#ffc866');
     for(let y=385;y<618;y+=12) {
@@ -278,13 +280,13 @@ export function districtGround(layers: StreetLayer[]) {
     box(4118,650,4,10,'#ffe9d0');
     // Break the raised kerb at each driveway. Stop lines stay outside
     // the turning envelope of the scheduled bus.
-    box(2287,90,13,16,'#424d62');
+    box(2287,90,13,16,pavement);
     box(2286,99,1,7,'#fff0c4');
-    box(4028,346,16,12,'#475165');
+    box(4028,346,16,12,pavement);
     box(4037,345,7,1,'#fff0c4');
     // Waterside airport approaches. Roads occupy the west side of each
     // causeway, the east side carries the continuous public footpath.
-    for(const [w,color] of [[16,'#423447'],[14,'#ddbc91'],[12,'#475165']] as const)
+    for(const [w,color] of [[16,'#423447'],[14,'#ddbc91'],[12,pavement]] as const)
       stroke(airportLink,w,color);
     c.setLineDash([6,5]);
     stroke(airportLink,.8,'#fff0bb');

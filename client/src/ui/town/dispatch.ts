@@ -1,3 +1,4 @@
+import { asphalt } from './streetMaterials';
 import { streetRoute, type StreetPoint } from './diversions';
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
 import { groundPitch } from '../../art/town/projection';
@@ -82,13 +83,14 @@ export function accessLanes() {
   return path;
 }
 export function serviceRoads(c: C, path: Path2D) {
+  const pavement = asphalt(c);
   c.save();
   c.lineJoin = 'round';
   c.lineCap = 'butt';
   for (const [width, color] of [
     [19, '#524956'],
     [17, '#d1b798'],
-    [15, '#484757'],
+    [15, pavement],
     [0.7, '#f3d288'],
   ] as const) {
     c.strokeStyle = color;
@@ -96,7 +98,7 @@ export function serviceRoads(c: C, path: Path2D) {
     if (width < 1) c.setLineDash([4, 4]);
     c.stroke(path);
   }
-  c.fillStyle = '#484757';
+  c.fillStyle = pavement;
   c.fillRect(982, 610, 16, 14);
   c.fillRect(976, 667, 28, 34);
   c.fillStyle='#ffda89';
@@ -120,7 +122,7 @@ export function serviceRoads(c: C, path: Path2D) {
       c.fillStyle='#25243d';
     }
   }
-  c.fillStyle='#484757';
+  c.fillStyle=pavement;
   c.fillRect(268, 509, 14, 10);
   c.fillRect(1219, 598, 20, 14);
   c.fillStyle = '#fff0d4';

@@ -3,7 +3,7 @@ import { publicSquares } from './publicSquares';
 import { groundFinish } from '../../art/town/surfaces';
 import { lake } from './districtGround';
 import { lotCourts } from '../../art/town/lotCourts';
-import { roadGrain } from './streetMaterials';
+import { asphalt } from './streetMaterials';
 import { motif } from '../../world/render/districtArt';
 import { finishes } from '../../world/layout/roomStyle';
 import { terrainProbe } from './pathMask';
@@ -73,7 +73,7 @@ export function* coast(
     seed = (seed * 16807) % 2147483647;
     return seed % n;
   }
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
+  const r = (x: number, y: number, w: number, h: number, color: string | CanvasPattern) => {
     c.fillStyle = color;
     c.fillRect(x, y, w, h);
   };
@@ -173,7 +173,7 @@ export function* coast(
     }
     c.drawImage(s.canvas, x - s.ax * k, y - s.ay * k, s.width * k, s.height * k);
   }
-  function line(path: Path2D, width: number, color: string, dash: number[] = []) {
+  function line(path: Path2D, width: number, color: string | CanvasPattern, dash: number[] = []) {
     c.setLineDash(dash);
     c.lineWidth = width;
     c.strokeStyle = color;
@@ -465,9 +465,10 @@ export function* coast(
   layers.push(...publicSquares(c));
   // The local aisle has a narrower section than the through road. Maintain
   // a clear surface across the former grass gap at the transfer loop.
+  const pavement = asphalt(c);
   const access = new Path2D(terminalAccess.join(' '));
   line(access,18,'#283245');
-  line(access,16,'#424d62');
+  line(access,16,pavement);
   line(access,.75,'#efd997',[4,5]);
   for (const y of [56, 95]) {
     r(2177, y - 7, 22, 14, '#39425b');
@@ -497,18 +498,10 @@ export function* coast(
   line(express, 44, '#fff0d3');
   line(roads, 34, '#25263d');
   line(express, 42, '#25263d');
-  line(roads, 32, '#42475d');
-  // Local streets are warm stone, the main freight spine slate blue.
-  // Lay all surfaces before the crossing and signal passes.
-  line(local, 32, '#696070');
-  line(primary, 32, '#374861');
-  line(express, 40, '#374861');
+  // Road class changes the kerb and markings, never the asphalt at a join.
+  line(roads, 32, pavement);
+  line(express, 40, pavement);
   c.save();
-  c.strokeStyle = roadGrain(c);
-  c.lineWidth = 32;
-  c.stroke(roads);
-  c.lineWidth = 40;
-  c.stroke(express);
   // Clip only the paint, leaving the continuous asphalt intact at junctions.
   // Intersect exclusions separately. A single even-odd path brings paint
   // back where two nearby junctions overlap (notably the farm approach).
@@ -525,7 +518,7 @@ export function* coast(
   // The curb must be cut after the expressway strokes. Keep the raised
   // pedestrian strip on the parking side of the through lanes.
   for (const x of [2158, 2219]) {
-    r(x - 8, 125, 16, 22, '#424d62');
+    r(x - 8, 125, 16, 22, pavement);
     for (let i = 0; i < 5; i++) r(x - 7 + i * 3, 135, 1.5, 9, cream);
     r(x - 7, 132, 6, 1, cream);
   }

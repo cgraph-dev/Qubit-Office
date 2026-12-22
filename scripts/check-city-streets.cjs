@@ -8,7 +8,27 @@ const renderer = buildSync({
       import { groundTiles } from './groundTiles';
       import { setback } from '../../art/town/forecourt';
       import { groundPitch } from "../../art/town/projection";
-      import { lots } from './harbor';
+      import { harbor, lots } from './harbor';
+      // Sample actual ground without cars, daylight filters or labels. Compare
+      // median RGB off the lane stripes so individual aggregate flecks are safe.
+      window.checkAsphalt = () => {
+        const {ground,disposeForest} = harbor();
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=120;
+        const c=canvas.getContext('2d',{willReadFrequently:true});
+        const samples=[[770,315],[805,343],[805,391],[885,315],[969,350],
+          [969,375],[843,372],[1615,480],[1815,480],[2007,480],[2155,480]];
+        try {
+          return samples.map(([x,y])=>{
+            c.setTransform(1.5,0,0,1.5,60-x*3,60-y*3);
+            ground(c,0);
+            const pixels=c.getImageData(54,54,12,12).data;
+            if(pixels.some((v,i)=>i%4===3 && v!==255))throw Error('Missing ground at '+x+','+y);
+            const rgb=[0,1,2].map(channel=>pixels.filter((_,i)=>i%4===channel).sort()[72]);
+            return {x,y,rgb};
+          });
+        } finally { disposeForest?.(); }
+      };
       // Sample five harbor units above the threshold, inside the door.
       window.doorOffset = id => (setback(id) + 5) * 2 / lots[id][3];
       window.checkSeams = () => {
@@ -52,6 +72,12 @@ const renderer = buildSync({
     p.on('pageerror', (e) => errors.push(e.message));
     await p.evaluate(renderer);
     console.log('Opaque tile boundaries across', await p.evaluate(() => window.checkSeams()), 'pan frames');
+    const asphalt=await p.evaluate(()=>window.checkAsphalt());
+    for(const {x,y,rgb} of asphalt){
+      assert.ok(rgb.every((value,i)=>Math.abs(value-asphalt[0].rgb[i])<=3),
+        'Asphalt changed at '+x+','+y+' '+JSON.stringify(asphalt));
+    }
+    console.log('Matching asphalt across',asphalt.length,'road samples');
     const hour = process.env.CITY_NIGHT === '1' ? 23 : 13;
     await p.goto(`${process.env.CITY_URL || 'http://127.0.0.1:4747'}/?mock=1&city=1&lang=en&hora=${hour}&speed=0.001`);
     const town = p.locator('dialog.town:not(.subway)');
