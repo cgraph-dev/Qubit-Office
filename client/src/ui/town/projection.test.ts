@@ -71,3 +71,29 @@ it('reserves the rear sidewalk and side curb at the entertainment blocks', () =>
     expect(edge-frontageWidth(id,w)/2,id).toBeGreaterThanOrEqual(3);
   }
 });
+
+it('keeps projected street elevations clear of both traffic lanes and curb edges', async()=>{
+  const {roads}=await import('./geography');
+  const {track}=await import('./streetTrack');
+  const streets=roads.map(path=>path.split(/(?=M)/).flatMap(track));
+  const sites:typeof lots={};
+  for(const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
+  const checked=[];
+  for(const [id,[x,y,w]] of Object.entries(sites)){
+    if(!setback(id)&&!['depot','fire'].includes(id))continue;
+    const bottom=y-setback(id), top=bottom-facadeHeight(id,sites)/groundPitch;
+    const half=frontageWidth(id,w)/2;
+    let nearest=Infinity;
+    for(const [i,points] of streets.entries()){
+      const radius=i===4?20:16;
+      for(const p of points){
+        const dx=Math.max(0,Math.abs(p.x-x)-half);
+        const dy=Math.max(0,top-p.y,p.y-bottom);
+        nearest=Math.min(nearest,Math.hypot(dx,dy)-radius);
+      }
+    }
+    expect(nearest,id).toBeGreaterThanOrEqual(2);
+    checked.push(id);
+  }
+  expect(checked.length).toBeGreaterThanOrEqual(24);
+});

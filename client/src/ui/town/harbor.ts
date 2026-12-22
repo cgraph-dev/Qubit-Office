@@ -41,7 +41,7 @@ import { elevationSortKey } from './elevation';
 export const width = 4176 * 2,
   height = 1112 * 2;
 const mainland: Record<string, Lot> = {
-  tower: [736, 596, 108, 150],
+  tower: [736, 596, 108, 136],
   market: [600, 504, 80, 74],
   hall: [532, 260, 112, 94],
   hotel: [652, 260, 110, 96],

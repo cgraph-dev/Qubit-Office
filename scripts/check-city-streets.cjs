@@ -17,7 +17,7 @@ const renderer = buildSync({
         canvas.width=canvas.height=120;
         const c=canvas.getContext('2d',{willReadFrequently:true});
         const samples=[[770,315],[805,343],[805,391],[885,315],[969,350],
-          [969,375],[843,372],[1615,480],[1815,480],[2007,480],[2155,480]];
+          [969,375],[843,372],[1615,480],[1815,480],[2007,480],[2155,480],[2155,466],[2155,494]];
         try {
           return samples.map(([x,y])=>{
             c.setTransform(1.5,0,0,1.5,60-x*3,60-y*3);
@@ -74,10 +74,16 @@ const renderer = buildSync({
     console.log('Opaque tile boundaries across', await p.evaluate(() => window.checkSeams()), 'pan frames');
     const asphalt=await p.evaluate(()=>window.checkAsphalt());
     for(const {x,y,rgb} of asphalt){
+      // The northbound arrow occupies the original sample. Check its
+      // enamel and the bare asphalt on both sides of the arrow separately.
+      if(x===2155 && y===480){
+        assert.deepEqual(rgb,[255,239,208]);
+        continue;
+      }
       assert.ok(rgb.every((value,i)=>Math.abs(value-asphalt[0].rgb[i])<=3),
         'Asphalt changed at '+x+','+y+' '+JSON.stringify(asphalt));
     }
-    console.log('Matching asphalt across',asphalt.length,'road samples');
+    console.log('Matching asphalt across',asphalt.length-1,'road samples and one painted arrow');
     const hour = process.env.CITY_NIGHT === '1' ? 23 : 13;
     await p.goto(`${process.env.CITY_URL || 'http://127.0.0.1:4747'}/?mock=1&city=1&lang=en&hora=${hour}&speed=0.001`);
     const town = p.locator('dialog.town:not(.subway)');
