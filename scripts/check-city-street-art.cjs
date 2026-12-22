@@ -31,14 +31,20 @@ async function review(){
           cityArt.shelterEffects(c,x*2,y*2,t,night);
         }}))];
       for(const layer of layers){
-        const frame=(time,night)=>{
+        const frame=(time,night,spill=true)=>{
           ctx.reset();
           ctx.translate(80-layer.x,110-layer.y);
           layer.paint(ctx,time,new Map(),night);
+          if(night && spill)layer.glow?.(ctx,time,night);
           return fx.toDataURL();
         };
         const key=layer.x+','+layer.y;
         const lit=frame(0,1);
+        if(squares.includes(layer)){
+          if(lit===frame(0,1,false))throw Error('Missing post-tint glow at '+key);
+          const day=frame(0,0);
+          if(![.5,1,1.5,2,3,4,5,6,7,8].some(t=>frame(t,0)!==day))throw Error('Static daylight square at '+key);
+        }
         if(lit===frame(0,0))throw Error('Missing night lighting at '+key);
         if(![.5,1,1.5,2].some(t=>frame(t,1)!==lit))throw Error('Static animation at '+key);
         if(lit!==frame(0,1))throw Error('Drift with paused clock at '+key);

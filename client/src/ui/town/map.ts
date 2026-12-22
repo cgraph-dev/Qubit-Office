@@ -267,6 +267,7 @@ export function cityMap(
   } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined } : prepared ?? bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
+  const luminous = layers.filter(layer=>layer.glow);
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
   // Parallel projection: foreshorten north/south ground distances only.
@@ -2985,6 +2986,13 @@ export function cityMap(
     if (!classic) {
       illuminate(c, clock, ambient.night);
       lotLighting(c, lots, clock, ambient.night);
+      if(ambient.night>.01)for(const layer of luminous){
+        if(layer.x===undefined)continue;
+        const x=ox+layer.x*scale,y=oy+layer.y*groundY;
+        if(x < -100*scale || x > canvas.width+100*scale ||
+           y < -60*groundY || y > canvas.height+120*groundY)continue;
+        layer.glow?.(c,clock,ambient.night);
+      }
       lightStreets(c, ambient.night, 'glow');
       fairNeon(c, clock, ambient.night);
     }

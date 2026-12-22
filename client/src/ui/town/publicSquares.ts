@@ -24,13 +24,19 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const {box,oval}=tools(c);
   const layers:StreetLayer[]=[];
   // Art is in landscape units. The sorted street layer and actors use double units.
-  function live(x:number,y:number,draw:(g:CanvasRenderingContext2D,t:number,n:number)=>void){
+  type Bulb = [dx:number,dy:number,radius:number,power:number,hue?:Parameters<typeof lamp>[5]];
+  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number)=>void){
     layers.push({x:x*2,y:y*2,paint(g,t,_doors,n=0){
       g.save();
       g.translate(x*2,y*2);
       g.scale(2,2);
       draw(g,t,n);
       g.restore();
+    },glow(g,t,n){
+      for(const [dx,dy,r,power,hue] of bulbs){
+        const pulse=.94+.06*Math.sin(t*2+x+dx);
+        lamp(g,2*(x+dx),2*(y+dy),2*r,n*power*pulse,hue);
+      }
     }});
   }
   const floor=(x:number,y:number,w:number,h:number,kind:keyof typeof finishes)=>{
@@ -76,14 +82,13 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     for(let j=0;j<6;j++)box(x+2+j*3.4,371+(j+i)%3,2.7,8,['#ed8651','#8acbc0','#efc468'][(i+j)%3]);
     box(x+1,382,22,2,'#deac76');
     for(let k=0;k<6;k++)box(x+2+k*3.4,373+(k+i)%3,2.7,.7,'#ffecb3');
-    live(x+12,387,(g,t,n)=>{
+    live(x+12,387,[[0,-13,16,.86]],(g,t)=>{
       const {box}=tools(g);
       const turn=Math.cos(t*2+i);
       box(-5,-6,10,3,'#78433a');
       box(-4,-7,8,3,'#ffeabd');
       box(-.5,-7,1,3,'#b39071');
       box(Math.min(0,turn*4),-7.5,Math.abs(turn*4),3,'#fff8dc');
-      lamp(g,0,-13,15,n*.85);
     });
   }
   floor(190,409,68,58,'hearth');
@@ -101,11 +106,10 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     oval(x,y-1.6,1.6,1.6,red?'#ff9160':'#62dec1');
     oval(x-.4,y-2,.6,.5,'#fff2c9');
   }
-  live(224,463,(g,t,n)=>{
+  live(224,463,[[-22,-23,23,.64],[22,-23,23,.64]],(g,t)=>{
     const step=(delay:number)=>Math.min(1,Math.max(0,2.5*Math.sin(t*.56-delay)));
     piece(g,3,-40+12*step(0),true);
     piece(g,-3,-10-12*step(.6),false);
-    for(const d of [-22,22])lamp(g,d,-23,23,n*.48);
   });
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   floor(520,38,70,62,'civic');
@@ -114,18 +118,17 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   cupola(c,552,54,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
   oval(552,65,8,8,'#533143');oval(552,65,7,7,'#ffecbc');
   for(let j=0;j<12;j++)oval(552+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
-  live(552,73,(g,t,n)=>{
+  live(552,73,[[0,-8,15,.78]],(g,t)=>{
     g.translate(0,-8);
     for(const [angle,len,weight] of [[t*.105,5,1],[t*.00875+2,3.8,1.5]]){
       g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(angle)*len,-Math.cos(angle)*len);
       g.lineWidth=weight;g.strokeStyle='#352439';g.stroke();
     }
-    lamp(g,0,0,14,n*.65);
   });
   bed(c,526,95,20,1);bed(c,563,95,20,2);
   floor(602,44,74,60,'grove');
   for(const x of [621,657]){seat(c,x,69);seat(c,x,96,'coast');}
-  for(const x of [621,657])live(x,84,(g,t,n)=>{
+  for(const x of [621,657])live(x,84,[[0,-3,15,.72]],(g,t)=>{
     const {box,oval}=tools(g);
     oval(0,0,9,3,'#422a39');
     oval(0,-2,9,3,'#b37445');
@@ -135,7 +138,6 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       const p=(t*.5+i/3)%1;
       oval(Math.sin(t*2+p*4),-7-p*5,.8+p,.6,'rgba(255,255,255,'+(.8-p*.8)+')');
     }
-    lamp(g,0,-3,14,n*.58);
   });
   // Stone lantern courtyard and arched bridge at the residential spring.
   floor(1038,350,72,68,'crystal');
@@ -145,9 +147,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     bed(c,x-8,410,22,2);
     for(const u of [-1,3,7])box(x+u,367,1,10,'#9b573d');
     for(const v of [379,395,398])box(x-1,v,8,2,'#d9aa67');
-    live(x+3,401,(g,t,n)=>{
-      lamp(g,0,-29,9+14*n,.46+.2*Math.sin(2*t+x)+.31*n);
-      lamp(g,0,-2,15,n*.6);
+    live(x+3,401,[[0,-29,22,.95],[0,-2,15,.6]],(g,t,n)=>{
+      lamp(g,0,-29,9,(1-n)*(.46+.2*Math.sin(2*t+x)));
     });
   }
   oval(1163,470,32,21,'#445868');oval(1163,469,30,19,'#2ba3ad');
@@ -155,7 +156,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     const v=460+j*j*.12;
     box(1162+j*4,v,3.8,12,'#e1a361');box(1162+j*4,v,3.8,2,'#973f3c');
   }
-  for(const d of [-1,1])live(1163,470+d*13,(g,t,n)=>{
+  for(const d of [-1,1])live(1163,470+d*13,[[0,0,19,.62,'ice']],(g,t)=>{
     const {oval}=tools(g);
     for(let i=0;i<3;i++){
       const a=i*2.1+t*.7;
@@ -164,7 +165,6 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       oval(x-2*Math.cos(a),y,1,1.3,'#e75139');
       oval(x+3,y+2,2+.8*Math.cos(a),.35,'#c9ffff');
     }
-    lamp(g,0,0,19,n*.52,'ice');
   });
   // Two rows of fishmongers and produce awnings face the quay arcade.
   for(const [j,x] of [764,804,844,884,924,964].entries()){
@@ -178,15 +178,13 @@ export function publicSquares(c: CanvasRenderingContext2D) {
         box(x+u,y-14,1,15,'#ffcc7a');
       }
       for(let k=-13;k<=10;k+=6)box(x+k,y-3,5,3,'#774335');
-      live(x,y,(g,t,n)=>{
+      live(x,y,[[-11,-10,12,.87],[11,-10,12,.87]],(g,t)=>{
         const {box}=tools(g);
         for(let i=0;i<6;i++){
           const v=1.5+Math.sin(t*3+i*.7+x+y);
           box(-18+6*i,-11,6,v,i%2?dye:'#fff2d6');
           box(-18+6*i,-11+v,6,.6,'#e9ad59');
         }
-        lamp(g,-11,-10,10,n*.84);
-        lamp(g,11,-10,10,n*.84);
       });
       ledge(c,x-18,y-16,36,13,dye,'#ffe79e');
       for(let i=0;i<6;i++){
@@ -200,14 +198,13 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     if((x<1444)===(y===484)){
       for(const d of [-12,12])tree(x+d,y);
       bed(c,x-19,y+6,38,1);
-      live(x,y,(g,t,n)=>{
+      live(x,y,[[-12,-10,16,.55,'mint'],[12,-10,16,.55,'mint']],(g,t)=>{
         for(const d of [-12,12]){
           const {oval}=tools(g);
           for(let k=0;k<3;k++){
             const phase=(t*.23+k/3+x+d)%1;
             oval(d+Math.sin(phase*7)*4,-21+17*phase,1.1,.65,'#ffeab1');
           }
-          lamp(g,d,-10,15,n*.52,'mint');
         }
       });
       continue;
@@ -236,9 +233,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x+i+1,y-13,7,5,'#30666b');
       oval(x+i+4,y-10,3,3,'#59a862');
     }
-    live(x,y,(g,t,n)=>{
+    live(x,y,[[0,-16,26,.76,'mint']],(g,t,n)=>{
       for(let i=-16;i<16;i+=8)glazing(g,i+1,-20,7,6,t+x+i*.04,n);
-      lamp(g,0,-16,23,n*.53,'mint');
     });
     bed(c,x-20,y,40,2);
   }
@@ -277,13 +273,12 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x+d+1,y-5,2,9,'#e14b56');
       box(x+d,y,5,1,'#ffce67');
     }
-    live(x,y+7,(g,t,n)=>{
+    live(x,y+7,[[-13,-10,21,.85,'rose'],[13,-10,21,.85,'ice']],(g,t)=>{
       const {box}=tools(g);
       for(let j=-4;j<=4;j++){
         const h=2+3*Math.pow(Math.sin(j*1.35+t*3),2);
         box(j*2.3,-4-h,1.6,h,j%2?'#ffb051':'#68e1de');
       }
-      for(const d of [-13,13])lamp(g,d,-10,17,n*(.7+.2*Math.sin(t*2+d)),d<0?'rose':'ice');
     });
     ledge(c,x-20,y,40,11,'#385276','#f6c371');
   }

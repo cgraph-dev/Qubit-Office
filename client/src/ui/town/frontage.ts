@@ -15,6 +15,8 @@ import { facade } from './facades';
 
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
+  /** Light spill only, composited after the night wash and before aircraft. */
+  glow?: (c:C, time:number, night:number)=>void;
   x?: number;
   y: number;
   paint: (c: C, time: number, openings: Map<string, number>, night?: number, drill?: number,
