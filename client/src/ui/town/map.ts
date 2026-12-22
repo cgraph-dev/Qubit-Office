@@ -92,7 +92,7 @@ import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
-import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
+import { cargoControl, serviceLights, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
@@ -2994,6 +2994,7 @@ export function cityMap(
         layer.glow?.(c,clock,ambient.night);
       }
       lightStreets(c, ambient.night, 'glow');
+      if (ambient.night > .01) serviceLights(c, clock, ambient.night, incident, bypass);
       fairNeon(c, clock, ambient.night);
     }
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);

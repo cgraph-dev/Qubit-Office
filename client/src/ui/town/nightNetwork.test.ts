@@ -1,3 +1,4 @@
+import { pierEntrances } from './landingLights';
 import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
 import { vehicleLanes } from './geography';
@@ -12,5 +13,12 @@ it('keeps poles out of traffic and serves the campus and central streets',()=>{
   for(const [i,s] of sites.entries()){
     expect(sites.slice(i+1).every(p=>Math.hypot(s.x-p.x,s.y-p.y)>=44)).toBe(true);
     expect(lanes.every(p=>(p.x-s.x)**2+(p.y-s.y)**2>64)).toBe(true);
+  }
+});
+
+it('reserves the pier mouths for their own navigation lamps',()=>{
+  const poles=lightSites().filter(site=>site.path);
+  for(const [x,y] of pierEntrances) {
+    expect(poles.every(p=>Math.hypot(p.x-x,p.y-y)>=20)).toBe(true);
   }
 });

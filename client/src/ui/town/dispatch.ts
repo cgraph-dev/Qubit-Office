@@ -1,3 +1,4 @@
+import { lamp } from './lamplight';
 import { asphalt } from './streetMaterials';
 import { streetRoute, type StreetPoint } from './diversions';
 import { bays, parkedDepth, serviceLots, type ServiceSite as Site } from './serviceDoors';
@@ -125,6 +126,25 @@ export function serviceRoads(c: C, path: Path2D) {
   c.fillStyle=pavement;
   c.fillRect(268, 509, 14, 10);
   c.fillRect(1219, 598, 20, 14);
+  // Recessed channels and reflective kerb studs leave the zebras clear.
+  for (const [x,start,end] of [[275,542,616],[990,628,666],[1295,630,710]]) {
+    for (const d of [-1,1]) {
+      const u=x+d*6.5;
+      c.fillStyle='#25263c';
+      c.fillRect(u-.65,start,1.3,end-start);
+      for(let y=start;y<end-2;y+=8) {
+        c.fillStyle='#9e8d81';
+        c.fillRect(u-.5,y,1,6);
+        c.fillStyle=x===1295?'#ff8570':'#ffe19b';
+        c.fillRect(u-.7,y,1.4,1.6);
+      }
+    }
+  }
+  for(const [x,y] of [[275,633],[990,638],[990,658]]) {
+    c.fillStyle='#ffe2a1';
+    c.fillRect(x-6,y,12,1);
+    for(let i=0;i<6;i++) c.fillRect(x-6+i*2,y+1.6,1,1);
+  }
   c.fillStyle = '#fff0d4';
   for (const [x, y] of [
     [222, 624],
@@ -383,22 +403,44 @@ export function dispatch(c: C, t: number, foreground: boolean, incident: Inciden
       const gate = serviceGate(id, t, incident,bypass);
       c.save();
       c.translate(gate.x, gate.y);
+      const angle=gate.open*gate.open*(3-2*gate.open)*Math.PI/2;
       for (const d of [-1,1]) {
-        c.fillStyle = '#242339';
-        c.fillRect(d*10-1.6,-7,3.2,9);
-        c.fillStyle = gate.open === 1 ? '#60efc4' : '#ff8159';
-        c.fillRect(d*10-1,-6,2,2);
+        const u=d*10;
+        const lit=gate.open===1?'#70ffd0':gate.open>0?'#ffbc46':'#ff6458';
+        c.fillStyle='#171d3299';
+        c.fillRect(u-2,0,6,3);
+        c.fillStyle='#192137';
+        c.fillRect(u-2.5,-11,5,13);
+        c.fillStyle='#777d92';
+        c.fillRect(u-1.7,-8,3.4,8);
+        c.fillStyle='#38415b';
+        c.fillRect(u,-8,1.7,8);
+        c.fillStyle='#ffc672';
+        c.fillRect(u-2.5,-12,5,1.3);
+        c.fillStyle=lit;
+        c.fillRect(u-1.6,-10,3.2,2);
+        // Amber warning sweeps while the arm is in motion.
+        if(gate.open>0 && gate.open<1) {
+          c.fillStyle='#ffffdb';
+          c.fillRect(u-1.6+(t*7%1)*2.2,-10,1,2);
+        }
         c.save();
         c.translate(d*9,-3);
         c.scale(-d,1);
-        c.rotate(-gate.open * Math.PI/2);
-        c.fillStyle='#302239';
-        c.fillRect(0,-1.5,9,3);
-        for(let i=0;i<4;i++){
-          c.fillStyle=i%2?'#fff1c4':id==='fire'?'#d34639':'#eaa63c';
-          c.fillRect(i*2.15,-1,2.15,2);
+        c.rotate(-angle);
+        c.fillStyle='#151a32';
+        c.fillRect(-1,-1.7,10,3.4);
+        c.fillStyle='#fff3ce';
+        c.fillRect(0,-1.1,8.7,2.2);
+        c.fillStyle=id==='fire'?'#d34639':'#eaa63c';
+        for(let i=0;i<3;i++){
+          const a=1+i*2.7;
+          c.beginPath();c.moveTo(a,-1.1);c.lineTo(a+1.5,-1.1);
+          c.lineTo(a+.7,1.1);c.lineTo(a-.8,1.1);c.fill();
         }
         c.restore();
+        c.fillStyle='#e2d4b8';
+        c.fillRect(u-1,-4,2,2);
       }
       c.restore();
     }
@@ -430,4 +472,21 @@ export function dispatch(c: C, t: number, foreground: boolean, incident: Inciden
     c.restore();
   }
   c.restore();
+}
+
+
+// Composite after the night wash, below aircraft and UI.
+export function serviceLights(c:C,t:number,night:number,incident:Incident|null,bypass:boolean) {
+  for (const id of ['fire','depot'] as const) {
+    const {x,y,open}=serviceGate(id,t,incident,bypass);
+    const moving=open>0 && open<1;
+    const hue=moving?'amber':open===1?'mint':'rose';
+    for (const d of [-1,1]) {
+      lamp(c,(x+d*10)*2,(y-9)*2,22,night*(moving?.8+.18*Math.sin(t*9):.7),hue);
+      for(let i=0;i<3;i++){
+        const pulse=moving?.6+.35*Math.cos(t*7-i*1.6):.36;
+        lamp(c,(x+d*6.5)*2,(y-8-i*4)*2,7,night*pulse,hue);
+      }
+    }
+  }
 }

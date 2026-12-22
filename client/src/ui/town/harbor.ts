@@ -1,3 +1,4 @@
+import { landingLights } from './landingLights';
 import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
@@ -517,7 +518,7 @@ street(72, 760, 72, 768, 240, 768);
 street(1816, 672, 1820, 672, 1820, 656, 1816, 656);
 street(2112, 760, 2116, 760, 2116, 776, 2112, 776);
 street(632, 712, 632, 716, 652, 716, 652, 712);
-street(400, 756, 404, 756, 404, 780, 400, 780);
+street(400, 756, 404, 756, 404, 764, 400, 764);
 street(384, 780, 384, 784, 400, 784, 400, 780);
 street(1664, 732, 1668, 732, 1668, 740);
 // Return the two frontage walks to their shared waterfront promenade.
@@ -609,6 +610,7 @@ function* buildHarbor() {
   const { vehicles, paths } = streetFleet();
   const { tile, layers } = yield* coast(mainland, lanes, network, vehicles);
   const drawDistrict = districtGround(layers);
+  layers.push(...landingLights());
   const paintCoast = yield* groundTiles(tile);
 
   layers.push({
