@@ -428,3 +428,11 @@ and span the fixes in this pass. They have no owner approval.
 
 - 7a6f236a supersedes the earlier music, chess, bookstall and lantern courts. A café, florist, two seating gardens and a theatre fountain replace them. These are outdoor scenery with no new enterable venues.
 - Type checking, production client build, 24 focused tests and the 137-effect street art check passed. The mock comparison in `~/Projects/Qubit-City-Review/neighborhood/index.html` includes the station, park and theatre before the change and at noon and night afterward.
+
+### 2026-12-22 · Street transitions and walking space
+
+Commit 661667cd rounds the sidewalk boundaries and junctions, opens more space along the curbs, moves quay shelters off the roadway and connects the airport, estate and school walks. Restricted loading roads and piers retain their termini.
+
+- The four-neighbor street and promenade network grew from 15,264 to 24,989 walkable cells in one connected component. Single-neighbor endpoints fell from 144 to 121. This counts access spurs as well as dead ends. The separate geography check includes trails and reports 25,932 cells, 38 paths, 49 sites and 66 footprints.
+- Typecheck, client build and 1,896 client tests passed with a 25-second per-test timeout. Sidewalk checks covered 2,352 ordered pairs. Street checks passed for 224 pan frames, 11 asphalt samples and nine landmark entrances. The shelter clearance test allows a one-pixel outline at the curb.
+- Local simulated browser review at ~/Projects/Qubit-City-Review/walks/index.html includes eight before, noon and night comparisons. No owner approval or exhaustive live traffic verification is implied.
