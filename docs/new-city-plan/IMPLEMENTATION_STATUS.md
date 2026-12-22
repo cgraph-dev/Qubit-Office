@@ -1,6 +1,6 @@
 # Ultimate implementation status
 
-Updated 2026-12-21. This is the single work ledger for the ultimate handbook.
+Updated 2026-12-22. This is the single work ledger for the ultimate handbook.
 
 Statuses are `NOT_STARTED`, `IN_PROGRESS`, `IMPLEMENTED`, `TESTED_FIXTURE`, `LIVE_VERIFIED`, `OWNER_ACCEPTED`, `BLOCKED`, or `NOT_APPLICABLE`.
 
@@ -415,3 +415,11 @@ and span the fixes in this pass. They have no owner approval.
 
 - 2f98dfb0 removes rectangular road-class color overlays and uses opaque asphalt on mainland streets, northern approaches, service lanes and resort roads. Markings retain their road hierarchy.
 - Type check, production build and 1,890 client tests passed. The browser street check compared 11 opaque pavement samples, 224 panning frames and nine door targets. Local captures in ~/Projects/Qubit-City-Review/asphalt show the lab intersection, east and north before the change and in daylight and darkness afterward.
+
+### Road markings and outdoor courts · 2026-12-22 · TESTED_FIXTURE
+
+- 3f2dcc2a fits full dashes around junctions and pedestrian crossings. 7cc43c23 corrects camera alignment for 35 junction captures in rain at 23:00. Local review files are in `~/Projects/Qubit-City-Review/markings`.
+- 8ee65fc5 adds planted courts, new stall and greenhouse details, a separate house approach and spring, articulated wings for three bird species and animated lagoon boats. 9b5a5e52 separates planting from zoo viewing decks and varies the habitat borders.
+- The street art check sampled 137 effects including 24 water and garden layers and compared four wing poses per species. Twenty animation samples changed over time and held still at fixed time. The street check covered 11 asphalt samples, 224 panning frames and nine door targets.
+- Local mock comparisons at `~/Projects/Qubit-City-Review/courts/index.html` cover ten views. Moving traffic, visitors and their labels can vary across captures. Owner review remains open.
+- Type checking and the production client build passed. All 1,892 client tests passed with a 15-second per-test timeout. The visitor routing test passed separately at the default five seconds but exceeded that limit during concurrent runs.

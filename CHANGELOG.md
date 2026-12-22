@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Praças, estufas, feira, lago, marina e recintos do zoológico ganharam novos detalhes. Ajustamos os acessos das casas e o voo de águias, gaivotas e andorinhas.
 - Sinalização — Traços centrais inteiros nas curvas e vias locais, faixas de pedestres centralizadas e linhas de retenção ajustadas à largura das pistas.
 - Ruas — Asfalto contínuo nos cruzamentos, acessos de serviço e vias do aeroporto. A sinalização distingue as categorias de vias.
 - Iluminação — O brilho das praças permanece visível após o anoitecer, abaixo das aeronaves.
