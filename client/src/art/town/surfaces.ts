@@ -1,6 +1,7 @@
 import { drawFloor, type FloorKind } from '../index';
 import type { Finish } from '../../world/layout/roomStyle';
 import { pavingStone } from './exteriorPlans';
+import { terrainPattern } from './terrainComposition';
 
 // One room tile spans eight landscape units (sixteen simulation pixels).
 // Use a repeating chunk set instead of allocating a world-sized floor.
@@ -16,7 +17,9 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
   const tile = document.createElement('canvas');
   tile.width = tile.height = style === 'grass' ? 512 : 256;
   const g = tile.getContext('2d')!;
-  drawFloor(g, style === 'grass' ? 'grass' : paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
+  if (style === 'grass') g.fillStyle = terrainPattern(g, 'meadow');
+  if (style === 'grass') g.fillRect(0, 0, tile.width, tile.height);
+  else drawFloor(g, paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
   if (style !== 'grass') {
     const [stone, light] = pavingStone[style];
     g.globalCompositeOperation = 'multiply';

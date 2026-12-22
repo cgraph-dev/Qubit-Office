@@ -4,6 +4,7 @@ export { tools };
 import { crown, ledge } from './roofForms';
 import { gardenSeats, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
+import { paintOrganicGround } from './terrainComposition';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
 type C = CanvasRenderingContext2D;
 function brush(c: C) {
@@ -14,43 +15,8 @@ function brush(c: C) {
 }
 // Paint a seamless transparent meadow once. Tile-sized calls at HQ sample the
 // same world coordinates as their neighbours, so the tufts cross tile seams.
-let meadow: CanvasPattern | null = null;
-function meadowPattern() {
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = 768;
-  const g = tile.getContext('2d')!, rand = mulberry32(227);
-  // Fine, broken strokes with space between clumps. Wrap at both seams.
-  function dot(x:number,y:number,w:number,h:number,color:string) {
-    g.fillStyle=color;
-    g.fillRect((Math.round(x)+768)%768,(Math.round(y)+768)%768,w,h);
-  }
-  for(let i=0;i<5500;i++){
-    const x=rand()*768,y=rand()*768;
-    dot(x,y,1+Math.floor(rand()*5),2,i%3?'#154d3a28':'#f8ea8147');
-    if(i>=455) continue;
-    dot(x-4,y,10,2,'#12493240');
-    for(let j=-1;j<=1;j++){
-      const h=3+Math.floor(rand()*4);
-      dot(x+3*j,y-h,2,h,'#376d39a1');
-      dot(x+4*j,y-h,2,2,'#c7e77da8');
-    }
-    if(i%18===0){
-      dot(x-3,y-7,7,2,'#fff6d2');
-      dot(x-1,y-9,3,6,'#fff8df');
-      dot(x-1,y-7,3,2,'#ffa748');
-    }
-  }
-  const p=g.createPattern(tile,'repeat')!;
-  p.setTransform(new DOMMatrix().scale(1/3));
-  return p;
-}
 export function turf(c:C,x:number,y:number,w:number,h:number){
-  meadow ??= meadowPattern();
-  c.save();
-  c.imageSmoothingEnabled=false;
-  c.fillStyle=meadow;
-  c.fillRect(x,y,w,h);
-  c.restore();
+  paintOrganicGround(c,x,y,w,h,'meadow');
 }
 export function seat(c: C, x: number, y: number, finish: Finish = 'grove') {
   const [ink, enamel, brass, light] = finishes[finish];

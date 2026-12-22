@@ -464,3 +464,11 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 - Release checklist is maintained in `docs/new-city-plan/MASTERPLAN_CHECKLIST.md`. It separates verified implementation from the through-tram, non-street vehicle routing, exhaustive artwork and owner-approval gates that remain open.
 - Normal interior rendering now keeps a 60 FPS focused target, 30 FPS unfocused target and 30 FPS still target. Power-save and reduced-motion paths retain lower caps. The timer gate remains below 30 FPS so 30 FPS no longer loses frames through a second scheduler.
 - The frame-budget browser check passed with map p95 intervals of 16.7, 16.8 and 16.8 ms and interior p95 of 50.1 ms against the 50.5 ms gate. Heap and hidden-stage checks also passed.
+
+## Phase 9 terrain verification — 2026-12-22
+
+- `terrainComposition.ts` now supplies a cached deterministic 1024px ground material for meadow, forest, sand and rock with multi-scale colour variation, grass blades, flowers, grit, stone detail and contact shadows.
+- `horticulture.ts` and `surfaces.ts` use that shared material for exterior ground rendering. Interior room rendering was not changed.
+- Visual evidence was regenerated under `docs/new-city-plan/screenshots/terrain/` for day, night, maximum-zoom and a montage. The farm maximum-zoom capture was inspected directly.
+- Verification passed with 185 client test files and 1,903 tests, strict typecheck, production build, geography, closure routing, road seam and frame-budget checks.
+- Open limitations remain explicit in `CITY_IMPLEMENTATION_CHECKLIST.md`. Full shader/autotile masks, exhaustive material combinations, long-duration performance, complete individual artwork replacement and owner visual approval are not claimed.
