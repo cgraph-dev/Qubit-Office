@@ -436,3 +436,11 @@ Commit 661667cd rounds the sidewalk boundaries and junctions, opens more space a
 - The four-neighbor street and promenade network grew from 15,264 to 24,989 walkable cells in one connected component. Single-neighbor endpoints fell from 144 to 121. This counts access spurs as well as dead ends. The separate geography check includes trails and reports 25,932 cells, 38 paths, 49 sites and 66 footprints.
 - Typecheck, client build and 1,896 client tests passed with a 25-second per-test timeout. Sidewalk checks covered 2,352 ordered pairs. Street checks passed for 224 pan frames, 11 asphalt samples and nine landmark entrances. The shelter clearance test allows a one-pixel outline at the curb.
 - Local simulated browser review at ~/Projects/Qubit-City-Review/walks/index.html includes eight before, noon and night comparisons. No owner approval or exhaustive live traffic verification is implied.
+
+### 2026-12-22 · Pedestrian returns, service gates and pier lighting
+
+Changes 01a91712 and 631eb836 connect the cargo fingers and provide return paths at seats, walk ends, doors and boarding areas. The 25,202-cell street and promenade graph is connected and has zero single-neighbor cells, down from 121. The northern paths also passed the two-neighbor check. A local turning pocket still requires a return along its approach. Restricted drives remain restricted.
+
+The geography check covered 26,186 cells including the ridge, 38 paths, 49 sites and 66 footprints. No issues were reported. All 2,352 ordered destination pairs passed. Client build, typecheck and 1,900 client tests passed with a 25-second test timeout. Browser checks passed for 224 pan frames, 11 asphalt samples and nine entrances.
+
+Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six earlier views, nine simulated noon and nine simulated night views plus isolated gate and ferry states. Boarding signals follow the deployed gangway. Owner approval is pending.
