@@ -87,7 +87,7 @@ function schedule({ path, stops }: (typeof lines)[number]) {
     points.push({ x, y, angle: 0 });
   });
   points[points.length - 1].angle = points[0].angle;
-  const lane = drivingLine(points, 0, true, path === terminalExpress).reverse();
+  const lane = drivingLine(points, path === lines[1].path ? 1 : 0, true, path === terminalExpress).reverse();
   const calls = stops.map(([x, y], stop) => {
     let best = Infinity, at = 0;
     lane.forEach((p, i) => {

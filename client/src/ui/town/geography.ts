@@ -204,7 +204,7 @@ const civicFrontage = ' H638 C621 308 616 284 573 284 H478';
 export const civicAvenue = 'M911 308 H862' + civicFrontage;
 const civic = 'M862 308' + civicFrontage +
   ' Q442 284 442 265 V203 Q442 138 504 138 H690 Q734 138 734 165 V284';
-// Flush mini-roundabout at the actual precinct junction. No raised obstruction.
+// Painted clearance ring outside the precinct island.
 export const policeRoundabout = 'M911 302 C919 302 919 314 911 314 C903 314 903 302 911 302 Z';
 export const hospitalEmergency = 'M764 282 H784 Q792 282 792 290 V308';
 export const hotelParking = 'M610 269 H638 V284 H610 Z M674 269 H702 V284 H674 Z';

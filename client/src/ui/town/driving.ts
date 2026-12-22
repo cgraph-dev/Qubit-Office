@@ -1,3 +1,4 @@
+import { circulate } from './precinctCircle';
 function distanceToLink(x:number,y:number){return Math.max(0,Math.abs(x-534)-24,Math.abs(y-578)-42)}
 // Cache the midpoint and bearing between two points on the offset lane.
 // A single tangent at the vehicle centre swings the rear into oncoming traffic.
@@ -17,7 +18,7 @@ export function drivingLine(path: Sample[], route: number, reverse = false, divi
     const n = lane.length;
     return lane[open ? Math.max(0, Math.min(n - 1, i)) : (i + n) % n];
   }
-  return lane.map(({ x, y }, i) => {
+  const poses = lane.map(({ x, y }, i) => {
     const distance = Math.max(Math.abs(x - 534) - 30, Math.abs(y - 578) - 50, 0);
     const span = 11 + Math.max(0, 9 - Math.floor(distance / 4));
     const a = point(i - span), b = point(i + span);
@@ -27,4 +28,5 @@ export function drivingLine(path: Sample[], route: number, reverse = false, divi
       angle: Math.atan2(b.y - a.y, b.x - a.x) + (reverse ? Math.PI : 0),
     };
   });
+  return route === 1 ? circulate(poses,reverse) : poses;
 }

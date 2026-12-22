@@ -1,3 +1,4 @@
+import { circle } from './precinctCircle';
 import { streetSurface, paintSurface } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
@@ -469,6 +470,7 @@ export function* coast(
   c.lineJoin = 'round';
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=32;g.stroke(roads);
+    g.beginPath();g.arc(circle.x,circle.y,circle.apron,0,Math.PI*2);g.fill();
     g.lineWidth=40;g.stroke(express);
     g.lineWidth=16;g.stroke(access);
   },6);
@@ -499,6 +501,8 @@ export function* coast(
   c.save();
   c.strokeStyle=cream;c.lineWidth=1.2;
   c.setLineDash([3,2]);c.stroke(new Path2D(policeRoundabout));
+  c.beginPath();c.arc(circle.x,circle.y,circle.island,0,Math.PI*2);
+  c.fillStyle="#547457";c.fill();c.setLineDash([]);c.strokeStyle="#fada98";c.stroke();
   c.restore();
 
   line(access,.75,'#efd997',[4,5]);
