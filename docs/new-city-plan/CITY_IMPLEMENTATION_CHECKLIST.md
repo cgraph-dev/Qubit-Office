@@ -70,7 +70,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 
 - [x] Central roundabout and road hierarchy. Geography and street checks passed.
 - [-] Existing tram and rail primitives render and transfer through existing lines. Transfer tests passed.
-- [ ] A new through-tram line connecting central station, downtown, airport and beach is not yet implemented as a distinct rail route.
+- [-] A through-tram loop now connects central station, downtown, airport and beach in the journey model. Focused transfer and destination tests pass. A dedicated live exterior vehicle capture remains open.
 - [x] Existing bridges, tunnels and pier approaches are included in geography. Closure scan passed.
 - [x] Crosswalks, pedestrian links and walking paths. Street and sidewalk checks passed.
 - [x] Bus stops and parking at existing major destinations. Street captures passed.

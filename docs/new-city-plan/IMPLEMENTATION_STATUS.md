@@ -472,3 +472,10 @@ Local review at ~/Projects/Qubit-City-Review/landings/index.html contains six ea
 - Visual evidence was regenerated under `docs/new-city-plan/screenshots/terrain/` for day, night, maximum-zoom and a montage. The farm maximum-zoom capture was inspected directly.
 - Verification passed with 185 client test files and 1,903 tests, strict typecheck, production build, geography, closure routing, road seam and frame-budget checks.
 - Open limitations remain explicit in `CITY_IMPLEMENTATION_CHECKLIST.md`. Full shader/autotile masks, exhaustive material combinations, long-duration performance, complete individual artwork replacement and owner visual approval are not claimed.
+
+## Through-tram route — 2026-12-22
+
+- Added `client/src/ui/town/throughTram.ts` with a four-stop loop for central station, City Hall, airport and beach.
+- Integrated the route into `journeys.ts` with platform resolution, transfer selection, timed reservations, rider poses and final-door validation.
+- Added `throughTram.test.ts` covering stop order, door reachability, timing, all destinations and bus-to-tram transfer selection.
+- Focused transport tests passed. The full client suite passed after the yacht line collision was fixed. The frame-budget audit remains open because repeated host runs exceeded the interior p95 threshold.

@@ -481,3 +481,4 @@ upstream app; this entry records the product and identity changes.
   etapa e bloqueio explícito entre fases.
 - Paisagem — A composição determinística de terreno agora cobre gramados, áreas de floresta, areia e rocha com variação em múltiplas escalas, flores, pedras, granulação e sombras de contato. As capturas diurnas, noturnas e em zoom máximo ficam em `docs/new-city-plan/screenshots/terrain/`.
 - Verificação — Depois do passe de terreno, 185 arquivos de teste e 1.903 testes, typecheck estrito, build, geografia, interdições, costuras das ruas e orçamento de frames passaram. O passe continua sem alegar máscaras completas de autotile ou aprovação visual do proprietário.
+- Transporte — Um circuito de bonde com quatro paradas liga a estação central, o City Hall, o aeroporto e a praia. As reservas e transferências usam as portas reais de cada destino e têm cobertura dedicada em `throughTram.test.ts`.

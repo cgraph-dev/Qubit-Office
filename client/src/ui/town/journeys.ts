@@ -4,6 +4,7 @@ import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
 import { east, quayStops, vehicleRoutes, west } from './geography';
 import { traceStreet } from './pavement';
+import { throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops, throughTramTravel } from './throughTram';
 
 export const services = ['bus', 'taxi', 'sedan', 'hatch'] as const;
 export type Service = (typeof services)[number];
@@ -72,6 +73,9 @@ export const lines: { path: string; stops: Stop[] }[] = [
     ],
   },
 ];
+// Keep the through-tram line distinct from the yacht connector, which uses
+// the first slot after the scheduled rail lines.
+export const throughTramLine = lines.length + railLines.length + 1;
 const dwell = 2;
 const speed = 36;
 function schedule({ path, stops }: (typeof lines)[number]) {
@@ -130,6 +134,10 @@ export function platform(j: Journey, arrival = false) {
     const [x,y] = landings[arrival ? j.to : j.from];
     return [2*x, 2*y] as const;
   }
+  if (j.line === throughTramLine) {
+    const [x, y] = throughTramStops[arrival ? j.to : j.from];
+    return [2 * x, 2 * y] as const;
+  }
   const [x, y] = (lines[j.line] ?? railLines[j.line - lines.length]).stops[arrival ? j.to : j.from];
   return [2 * x, 2 * y] as const;
 }
@@ -183,6 +191,10 @@ export function ridingPose(j: Journey, now: number) {
     const [x,y] = project(boat, j.seat ? -21 : 18, 0, 7);
     return { x: 2*x, y: 2*(y + Math.sin(now*2.7)*.55), angle: boat.angle };
   }
+  if (j.line === throughTramLine) {
+    const tram = throughTramAt(now);
+    return { x: 2 * tram.x, y: 2 * tram.y, angle: tram.angle };
+  }
   const rail = railFor(j);
   if (!rail) return vehicleAt(j.line, now, j.vehicle!);
   const { index, dir } = trainAt(j.line - lines.length, now);
@@ -209,6 +221,24 @@ export function connectRide(first: Journey, seed: number,
       next: { line: first.line, service: 'bus', from: to, to: first.from, destination: origin },
     };
     if (next.destination !== origin) options.push({ ...first, to, destination: stops[to][2], next });
+  }
+  const station = stops.findIndex(s => s[2] === throughTramStops[0][2]);
+  if (station >= 0) {
+    const to = 1 + ((seed >>> 0) % (throughTramStops.length - 1));
+    const next: Journey = {
+      line: throughTramLine, from: 0, to,
+      service: 'tram', destination: throughTramStops[to][2],
+    };
+    next.afterVisit = {
+      line: throughTramLine, service: 'tram', from: to, to: 0,
+      destination: stops[station][2],
+    };
+    const door = lots[next.destination];
+    const feederPlatform = platform({ ...first, to: station }, true);
+    if (door && connectedWalk(find, ...feederPlatform, ...platform(next))
+      && connectedWalk(find, ...platform(next, true), door[0], door[1])) {
+      options.push({ ...first, to: station, destination: stops[station][2], next });
+    }
   }
   for (const [line, other] of lines.entries()) {
     if (line === first.line) continue;
@@ -260,6 +290,20 @@ export function onward(j: Journey, lots: Record<string, readonly number[]>, find
 export function reserveDeparture(j: Journey, now: number, others: Iterable<Journey>) {
   const rail = railFor(j);
   const boat = j.service === 'yacht';
+  if (j.line === throughTramLine) {
+    const call = throughTramCalls[j.from];
+    const othersHere = [...others].filter(o => o !== j && o.line === j.line);
+    let slot = Math.ceil((now + 1.25 - call.departure) / throughTramPeriod);
+    for (;; slot++) {
+      const departure = call.departure + slot * throughTramPeriod;
+      const seats = new Set(othersHere.filter(o => o.departure === departure).map(o => o.seat));
+      let seat = 0;
+      while (seats.has(seat)) seat++;
+      if (seat >= busSeats) continue;
+      Object.assign(j, { vehicle: 0, seat, departure, arrival: departure + throughTramTravel(j.from, j.to) });
+      return;
+    }
+  }
   if (rail || boat) {
     const period = boat ? 2 * voyage : rail.period;
     const call = boat ? { departure: j.from * voyage, arrival: j.from * voyage + sailing }

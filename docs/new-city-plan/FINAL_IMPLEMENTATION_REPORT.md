@@ -55,3 +55,10 @@ Terrain captures are in `docs/new-city-plan/screenshots/terrain/`. The broader c
 ## Remaining incomplete work
 
 The checklist is evidence-based and remains open for items that were not implemented or independently approved. These include the distinct through-tram route, non-street closure routing for rail, aircraft and vessels, a complete shader/autotile mask for every terrain pair, full height-field collision and sorting, exhaustive replacement of every shared plant, animal and structural artwork component, long-duration performance under every material combination, and owner visual approval. No release or 100% completion claim is made for those items.
+
+## Follow-up transport implementation
+
+- Added `client/src/ui/town/throughTram.ts` and `client/src/ui/town/throughTram.test.ts`.
+- Integrated a four-stop through-tram transfer into `client/src/ui/town/journeys.ts`.
+- Focused through-tram tests passed with four tests. The broad client suite passed after correcting the line-number collision with the yacht connector.
+- The frame-budget audit was rerun three times after this change and remained over the interior p95 threshold on this host. It remains open and is not claimed as verified.
