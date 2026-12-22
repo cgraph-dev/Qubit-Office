@@ -1,0 +1,174 @@
+{
+  "fps": 30,
+  "frames": 360,
+  "report": [
+    {
+      "mode": "clear",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "clear",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "clear",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "clear",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    },
+    {
+      "mode": "rain",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "rain",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "rain",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "rain",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    },
+    {
+      "mode": "snow",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "snow",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "snow",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "snow",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    },
+    {
+      "mode": "leaves",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "leaves",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "leaves",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "leaves",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    },
+    {
+      "mode": "fireflies",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "fireflies",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "fireflies",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "fireflies",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    },
+    {
+      "mode": "clouds",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "clouds",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "clouds",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "clouds",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    },
+    {
+      "mode": "fog",
+      "quiet": true,
+      "sparse": false,
+      "changes": 0
+    },
+    {
+      "mode": "fog",
+      "quiet": true,
+      "sparse": true,
+      "changes": 0
+    },
+    {
+      "mode": "fog",
+      "quiet": false,
+      "sparse": false,
+      "changes": 359
+    },
+    {
+      "mode": "fog",
+      "quiet": false,
+      "sparse": true,
+      "changes": 359
+    }
+  ]
+}
