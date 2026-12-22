@@ -80,11 +80,15 @@ export function districtGround(layers: StreetLayer[]) {
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
+  const parkingRows = [92,156,216,280];
   const approach = streetSurface(1880,704,ctx=>{
     ctx.translate(-2280,0);
     ctx.lineWidth=16;
     ctx.stroke(new Path2D(shuttleRoad));
     ctx.stroke(new Path2D(terminalParking));
+    // Include each parking apron in the union so the curb follows the
+    // perimeter instead of sealing off the turning aisle.
+    for(const y of parkingRows) ctx.fillRect(4036,y-9,51,54);
     ctx.lineWidth=12;
     ctx.stroke(new Path2D(airportLink));
     ctx.lineWidth=14;
@@ -237,22 +241,6 @@ export function districtGround(layers: StreetLayer[]) {
     // The parking aisle joins the terminal loop on its north side.
     // The four foot exits are all on the opposite side of the stalls.
     const pavement = asphalt(c);
-    for(let i=0;i<4;i++){
-      const y=[92,156,216,280][i];
-      // Two full-size bays on the south side. Keep a continuous turning
-      // aisle and a separate strip for the foot exit at the east edge.
-      box(4034,y-9,53,54,pavement);
-      for(let j=0;j<=2;j++)box(4048+j*18,y+10,1,33,'#feebbc');
-      for(let j=0;j<2;j++){
-        box(4052+j*18,y+41,10,2,'#e5af54');
-        if(i===j)continue;
-        c.save();
-        c.translate(4057+j*18,y+30);
-        roadVehicle(c,[1,2,4,0][(i+j)%4],Math.PI/2,0,false,true);
-        c.restore();
-      }
-      for(let j=0;j<5;j++)box(4069,y-6+2.6*j,7,1.3,'#ffecbb');
-    }
     // Paired butterfly beds beside the zoo exit, between the two through paths.
     for(const x of [3248,3304]){
       box(x,630,44,20,'#34563e');
@@ -283,6 +271,20 @@ export function districtGround(layers: StreetLayer[]) {
       c.restore();
     }
     paintSurface(c,airportRoads,pavement,true);
+    for(const [i,y] of parkingRows.entries()){
+      // Two full-size bays on the south side. Keep a continuous turning
+      // aisle and a separate strip for the foot exit at the east edge.
+      for(let j=0;j<=2;j++)box(4048+j*18,y+10,1,33,'#feebbc');
+      for(let j=0;j<2;j++){
+        box(4052+j*18,y+41,10,2,'#e5af54');
+        if(i===j)continue;
+        c.save();
+        c.translate(4057+j*18,y+30);
+        roadVehicle(c,[1,2,4,0][(i+j)%4],Math.PI/2,0,false,true);
+        c.restore();
+      }
+      for(let j=0;j<5;j++)box(4069,y-6+2.6*j,7,1.3,'#ffecbb');
+    }
     // Reserve the entire crossing and turning envelope before painting any
     // centre lines. The parking spur used to be hidden under the road fill.
     const causeways = [2800,3712];
@@ -294,7 +296,11 @@ export function districtGround(layers: StreetLayer[]) {
     for(const x of [2520,...causeways,4036]) paintArea.rect(x-9,135,18,18);
     for(const x of [...causeways,4036]) paintArea.rect(x-9,349,18,18);
     for(const x of forecourt) paintArea.rect(x-8,137,16,14);
-    for(const x of causeways) for(const y of stripes) paintArea.rect(x-7,y-8,14,16);
+    for(const x of causeways){
+      // These short approaches cannot accommodate even one full dash.
+      paintArea.rect(x-7,153,14,20);
+      paintArea.rect(x-7,319,14,30);
+    }
     c.clip(paintArea,'evenodd');
     c.setLineDash([5, 5]);
     stroke(shuttleRoad, 0.8, '#ffe9b7');
