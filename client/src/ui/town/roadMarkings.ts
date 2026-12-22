@@ -10,6 +10,7 @@ const paint = {
 };
 
 export function insideJunction(x:number,y:number) {
+  if(Math.abs(x-2148)<23 && Math.abs(y-368)<23)return true;
   // Include the two narrower transfer lanes at the north expressway.
   if (Math.abs(y-165)<=21 && (Math.abs(x-2158)<=10 || Math.abs(x-2219)<=10)) return true;
   return junctions.some(([u,v]) =>
@@ -84,6 +85,14 @@ export function paintRoadDashes(c:CanvasRenderingContext2D) {
     c.lineWidth=paint[kind].width;
     c.stroke(paths[kind]);
   }
+  // Lane arrows follow each sampled tangent. Keep short links, transit
+  // lanes and the last turning length before each crossing clear.
+  c.fillStyle='#ffefd0';
+  for(const {x,y,angle} of laneArrows()){
+    c.save(); c.translate(x,y); c.rotate(angle);
+    c.fill(new Path2D('M-6 -0.75H1V-2.6L6 0L1 2.6V0.75H-6Z'));
+    c.restore();
+  }
   const transit = new Path2D();
   for (const points of roadTransitGuides()) {
     transit.moveTo(points[0].x, points[0].y);
@@ -97,4 +106,28 @@ export function paintRoadDashes(c:CanvasRenderingContext2D) {
   c.lineWidth=.85;
   c.stroke(transit);
   c.restore();
+}
+
+export function laneArrows(){
+  const marks:{x:number;y:number;angle:number}[]=[];
+  for(const road of [...roadHierarchy.primary,...roadHierarchy.collector]){
+    for(const segment of road.split(/(?=M)/)){
+      const path=track(segment);
+      for(let i=32;i<path.length-32;i++){
+        const {x,y,angle}=path[i];
+        if(y<0 || x<20 || x>2260 || (x>455&&x<930&&y>=258&&y<=340))continue;
+        if(Math.abs(path[i-16].angle-angle)>.015 || Math.abs(path[i+16].angle-angle)>.015)continue;
+        if(path.slice(i-16,i+17).some(reserved))continue;
+        if(marks.some(p=>Math.hypot(p.x-x,p.y-y)<112))continue;
+        const pair=[-1,1].map(side=>({
+          x:x-side*8*Math.sin(angle),y:y+side*8*Math.cos(angle),
+          angle:angle+(side<0?Math.PI:0),
+        }));
+        if(pair.some(reserved))continue;
+        marks.push(...pair);
+        i+=110;
+      }
+    }
+  }
+  return marks;
 }

@@ -1,4 +1,5 @@
-import { apron, circle } from './precinctCircle';
+import { plantingSpace, overlaps } from './planting';
+import { apron, circle, entertainmentCircle, paintCircle } from './precinctCircle';
 import { streetSurface, paintSurface } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
@@ -28,7 +29,7 @@ import { highlands, spring, refuge } from './highlands';
 import {
   cityWidth,
   quayStops,
-  policeRoundabout, hospitalEmergency, hotelParking,
+  hospitalEmergency, hotelParking,
   precinct,
   fleetSizes,
   cityHeight,
@@ -99,6 +100,12 @@ export function* coast(
     const [x, y] = serviceLots[id];
     return { x, y, ...bays[id] };
   });
+  const planted=plantingSpace();
+  const facades=Object.entries(doors).flatMap(([id,[x,y,w]])=>{
+    if(id in expanded || !setback(id))return [];
+    const half=frontageWidth(id,w)/2+1;
+    return [{left:x-half,right:x+half,top:y-setback(id)-facadeHeight(id,doors)/groundPitch,bottom:y}];
+  });
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
     const s = streetProp(kind,x,y,rand(100));
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
@@ -143,6 +150,9 @@ export function* coast(
       )
         return;
       if ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y)) return;
+      const reach=k*(s.width/2+s.ay*.05);
+      const bounds={left:x-reach,right:x+reach,top:y-s.ay*k/groundPitch,bottom:y+(s.height-s.ay)*k/groundPitch};
+      if(facades.some(f=>overlaps(f,bounds)) || !planted(bounds))return;
       const crown = s.canvas;
       const X = 2 * x,
         Y = 2 * y,
@@ -428,9 +438,16 @@ export function* coast(
   lotCourts(c, doors, network);
   const pavingFinish = sidewalkStone(c);
   const walks = streetSurface(cityWidth,cityHeight,g=>{
-    g.lineWidth=78;g.stroke(roads);
+    g.lineWidth=84;g.stroke(roads);
+    // Connect each facade to its public entrance with the same paving bond.
+    for(const [id,[x,y,w]] of Object.entries(doors)){
+      if(id in expanded || !setback(id)) continue;
+      const half=frontageWidth(id,w)/2+7;
+      g.fillRect(x-half,y-setback(id)-3,half*2,setback(id)+13);
+    }
     g.lineWidth=86;g.stroke(express);
     // Keep the transfer car park out of the expressway sidewalk.
+    g.lineWidth=40;g.stroke(new Path2D(terminalAccess.join(' ')));
     g.clearRect(2108,19,162,88);
     // Continuous paved blocks prevent narrow grass spurs between the
     // building apron, the pedestrian grid and each of the four curbs.
@@ -472,6 +489,11 @@ export function* coast(
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=32;g.stroke(roads);
     g.fill(new Path2D(apron));
+    g.beginPath();
+    g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
+    g.fill();
+    g.lineWidth=42;
+    g.stroke(new Path2D('M2098 368h100'));
     g.lineWidth=40;g.stroke(express);
     g.lineWidth=16;g.stroke(access);
   },6);
@@ -499,12 +521,8 @@ export function* coast(
   c.restore();
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
-  c.save();
-  c.strokeStyle=cream;c.lineWidth=1.2;
-  c.setLineDash([3,2]);c.stroke(new Path2D(policeRoundabout));
-  c.beginPath();c.arc(circle.x,circle.y,circle.island,0,Math.PI*2);
-  c.fillStyle="#547457";c.fill();c.setLineDash([]);c.strokeStyle="#fada98";c.stroke();
-  c.restore();
+  paintCircle(c,circle);
+  paintCircle(c,entertainmentCircle);
 
   // Separate approach markings from both junctions and pedestrian bars.
   for(let i=0;i<6;i++)r(2180+i*3,91,1.5,14,cream);

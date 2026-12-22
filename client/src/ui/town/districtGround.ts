@@ -1,3 +1,4 @@
+import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
 import { bridges, docks, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
@@ -94,6 +95,11 @@ export function districtGround(layers: StreetLayer[]) {
     // Include each parking apron in the union so the curb follows the
     // perimeter instead of sealing off the turning aisle.
     for(const y of parkingRows) ctx.fillRect(4036,y-9,51,54);
+    ctx.beginPath();
+    ctx.arc(terminalCircle.x,terminalCircle.y,22,0,2*Math.PI);
+    ctx.fill();
+    ctx.lineWidth=44;
+    ctx.stroke(new Path2D('M2750 368h100'));
     ctx.lineWidth=12;
     ctx.stroke(new Path2D(airportLink));
     ctx.lineWidth=14;
@@ -261,6 +267,13 @@ export function districtGround(layers: StreetLayer[]) {
       c.stroke(walks);
     }
     c.restore();
+    // Carry the footways all the way to the kerb on both sides.
+    c.save();c.clip(shore);
+    c.fillStyle=sidewalkStone(c);
+    c.fillRect(2516,326,1520,70);
+    c.fillRect(2516,137,1520,37);
+    c.fillRect(2478,150,55,238);
+    c.restore();
     for (const [start,end,level] of footbridges) {
       c.save();
       c.translate(0, level - 148);
@@ -309,6 +322,7 @@ export function districtGround(layers: StreetLayer[]) {
     // centre lines. The parking spur used to be hidden under the road fill.
     const causeways = [2800,3712];
     const forecourt = [3284,4012];
+    paintCircle(c,terminalCircle);
     const stripes = [164,328];
     c.save();
     // One divider between opposed lanes. Leave both turning heads,
@@ -316,6 +330,7 @@ export function districtGround(layers: StreetLayer[]) {
     // cutouts here, as their intersection would restore the paint.
     c.lineCap='butt';
     c.setLineDash([6,5]);
+    stroke('M4076 358H4090 M4118 380V620',.8,'#fff0bb');
     stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 156V342Q2510 368 2536 368',.9,'#ffe9b7');
     function divider(left:number,right:number,y:number,gaps:number[]){
       let start=left;
@@ -328,7 +343,8 @@ export function districtGround(layers: StreetLayer[]) {
         start=end+24;
       }
     }
-    divider(2536,4030,368,[...campusCrossings,...causeways].sort((a,b)=>a-b));
+    divider(2536,terminalCircle.x-26,368,campusCrossings.filter(x=>x<terminalCircle.x));
+    divider(terminalCircle.x+26,4030,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712].sort((a,b)=>a-b));
     divider(2530,4026,144,[...causeways,...forecourt].sort((a,b)=>a-b));
     for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');
     stroke('M4036 344V157 M4036 132V102',.8,'#ffe8b3');
@@ -414,8 +430,8 @@ export function districtGround(layers: StreetLayer[]) {
     // Each bus platform stays on the pedestrian side of the loop.
     for(const x of [2560,2856,3228,3320,3432,3572,3916]){
       c.fillStyle=groundFinish(c,'transit');
-      c.fillRect(x-16,386,32,8);
-      for(let j=-12;j<=12;j+=3)box(x+j,389,1.8,1.5,'#ffcb71');
+      c.fillRect(x-16,x===2856?394:391,32,5);
+      for(let j=-12;j<=12;j+=3)box(x+j,x===2856?396:393,1.8,1.5,'#ffcb71');
     }
     // Sheltered courts around a shared pedestrian square. Keep the centre
     // and all four through routes free, including the reserved west seat.
@@ -500,12 +516,12 @@ export function districtLife(c: C, t: number, night: number) {
     box(x-.4,y-1,.8,3,'#402443');
   }
   // Taxiing baggage carts pause at the loading bays and reverse.
-  for (const x of [2570, 3680]) {
+  for (const x of [2630, 3790]) {
     const phase = t * 0.32 + x;
-    const u = x + 120 * (1 + Math.sin(phase));
+    const u = x + 54 * (1 + Math.sin(phase));
     const sign = Math.cos(phase) > 0 ? 1 : -1;
     c.save();
-    c.translate(u, 342);
+    c.translate(u, 132);
     c.scale(sign, 1);
     for (let i = 0; i < 3; i++) {
       const a = -13 * i;

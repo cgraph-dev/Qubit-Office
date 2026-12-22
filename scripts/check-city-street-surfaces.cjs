@@ -7,7 +7,7 @@ const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {harbor,width,height,lots} from './harbor';
-    export {circle} from './precinctCircle';
+    export {trafficCircles} from './precinctCircle';
     export {roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
     export {airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
     export {traceStreet} from './pavement';
@@ -49,9 +49,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         if(samples.has(id))return;
         samples.add(id);
         // Tunnel roofs extend beyond the shoreline. The central planted
-        // island deliberately replaces the road at the police junction.
+        // island deliberately replaces the road at the three junctions.
         if(path===roads[4] && (x<town.roadLip+10 || x>town.cityWidth-town.roadLip-10) ||
-           Math.hypot(x-town.circle.x,y-town.circle.y)<=town.circle.island){
+           town.trafficCircles.some(site=>Math.hypot(x-site.x,y-site.y)<=site.island)){
           covered++;
           return;
         }
@@ -60,7 +60,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           misses.set(block,(misses.get(block)||0)+1);
         }
       });
-      const positions={transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+      const positions={eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;

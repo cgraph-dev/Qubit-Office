@@ -1,4 +1,4 @@
-import { circulate } from './precinctCircle';
+import { circulate, deflectThroughTraffic } from './precinctCircle';
 function distanceToLink(x:number,y:number){return Math.max(0,Math.abs(x-534)-24,Math.abs(y-578)-42)}
 // Cache the midpoint and bearing between two points on the offset lane.
 // A single tangent at the vehicle centre swings the rear into oncoming traffic.
@@ -28,5 +28,5 @@ export function drivingLine(path: Sample[], route: number, reverse = false, divi
       angle: Math.atan2(b.y - a.y, b.x - a.x) + (reverse ? Math.PI : 0),
     };
   });
-  return route === 1 ? circulate(poses,reverse) : poses;
+  return route === 1 ? circulate(poses,reverse) : deflectThroughTraffic(poses, reverse);
 }
