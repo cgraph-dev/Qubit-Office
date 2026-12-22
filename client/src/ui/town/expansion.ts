@@ -22,15 +22,19 @@ export const annexPitch = 7/8;
 export const annexOffset = [expanded.zoo[0]-184, expanded.zoo[1]-55.5-432.5*annexPitch] as const;
 export const campusCrossings = [2592, 2892, 3284, 3464, 3604, 3952, 4012] as const;
 
+// Shared by the foot graph, crosswalk paint and lane divider breaks.
+export const shuttleCrossings = [164,328] as const;
+export const terminalApron = { left:2750, right:2850, radius:22 } as const;
+
 export const avenues = [
-  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
+  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
-  [2476, 260, 2480, 260],
+  [2540, 164, 2540, 328],
   [3360, 516, 3472, 516],
   [2732, 512, 2764, 512],
   [2480, 472, 2544, 472],
   [2480, 612, 2544, 612],
-  [2868, 388, 2868, 468],
+  [2868, 392, 2868, 468],
   [2868, 704, 2868, 612],
   [3360, 604, 3464, 604],
   // Campus side streets stop at the public concourse, clear of the runway.
@@ -47,8 +51,8 @@ export const avenues = [
   [3284, 128, 3284, 328],
   ...campusCrossings.map(x => [x, 328, x, 388]),
   [2952, 388, 2952, 704],
-  [2480, 164, 4012, 164, 4012, 328],
-  [2480, 328, 4012, 328],
+  ...shuttleCrossings.map(y=>[2480,y,4012,y]),
+  [4012,164,4012,328],
   // Boarding patios open onto the north side of the airport loop.
   ...[2856,2560,3320,3432,3572,3916].map(x=>[x-12,328,x-12,348,x+12,348,x+12,328]),
   [3228,164,3228,176,3252,176,3252,164],

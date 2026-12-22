@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { FREE, WalkGrid } from '../../world/path/grid';
-import { airportLink, campusCrossings, shuttleRoad } from './expansion';
+import { airportLink, campusCrossings, shuttleRoad, shuttleCrossings, terminalApron } from './expansion';
 import { roads, turningBays } from './geography';
 import { network, northRows, walking } from './harbor';
 import { traceStreet } from './pavement';
@@ -70,5 +70,21 @@ it('keeps the ridge approaches connected on both sides of each landing', () => {
     if (!walking.walkable(x,y)) continue;
     const exits = [[1,0],[-1,0],[0,1],[0,-1]].filter(([u,v]) => walking.walkable(x+u,y+v));
     expect(exits.length, [x,y].join(',')).toBeGreaterThanOrEqual(2);
+  }
+});
+
+it('keeps walkers on the south curb around the airport truck apron', () => {
+  for (let x=terminalApron.left; x<=terminalApron.right; x+=4) {
+    const col=Math.round(x/4);
+    expect(network.walkable(col,388/4)).toBe(false);
+    expect(network.walkable(col,392/4)).toBe(true);
+  }
+  for(let y=164;y<=328;y+=4) {
+    for(const x of [2480,2540])expect(network.walkable(x/4,y/4)).toBe(true);
+    for(const x of [2500,2520])expect(network.walkable(x/4,y/4))
+      .toBe(shuttleCrossings.some(row=>Math.abs(row-y)<=4));
+  }
+  for(const y of shuttleCrossings) {
+    for(let x=2480;x<=2540;x+=4) expect(network.walkable(x/4,y/4)).toBe(true);
   }
 });

@@ -9,7 +9,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {harbor,width,height,lots} from './harbor';
     export {trafficCircles} from './precinctCircle';
     export {roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
-    export {airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
+    export {shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
     export {traceStreet} from './pavement';
     export {weather} from './weather';
     export {groundPitch} from '../../art/town/projection';
@@ -41,6 +41,17 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
         return count;
       };
+      // Count distinct bands on both lanes, with visible asphalt between.
+      for(const y of town.shuttleCrossings)for(const x of [2500,2520]){
+        let bands=0,painted=false;
+        for(let dy=-8;dy<=8;dy++){
+          const i=4*((y+dy+48)*canvas.width+x+48);
+          const light=data[i]>220 && data[i+1]>210 && data[i+2]>165;
+          if(light&&!painted)bands++;
+          painted=light;
+        }
+        if(bands!==5)throw Error('Shuttle zebra at '+x+','+y+' has '+bands+' stripes');
+      }
       const misses=new Map(), samples=new Set();
       let covered=0;
       const routes=[...roads,...turningBays,airportLink,...terminalAccess,terminalParking,shuttleRoad,beachRescue];
@@ -60,7 +71,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           misses.set(block,(misses.get(block)||0)+1);
         }
       });
-      const positions={skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+      const positions={westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;

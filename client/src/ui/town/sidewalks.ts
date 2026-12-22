@@ -1,7 +1,7 @@
 import { FREE, SEAT, WalkGrid } from '../../world/path/grid';
 import { roads, turningBays } from './geography';
 import { traceStreet } from './pavement';
-import { campusCrossings, expanded } from './expansion';
+import { campusCrossings, expanded, terminalApron } from './expansion';
 
 // Grow the two verges independently. The nearest centreline wins at a junction,
 // so a verge cannot continue across a second road or an unmarked turning bay.
@@ -68,6 +68,10 @@ export function widenPromenades(grid:WalkGrid) {
       const across=along===1?w:1;
       for(const j of [k-across,k+across]){
         const u=(j%w)*4,v=Math.floor(j/w)*4;
+        // The circular junction has a wider, flush truck apron. Keep the
+        // inside passing lane on the pavement, even at the rounded ends.
+        if (u >= terminalApron.left-terminalApron.radius && u <= terminalApron.right+terminalApron.radius &&
+            Math.abs(v-368)<=terminalApron.radius) continue;
         if (v >= 352 && v <= 384 && u > 2520 && u < 4068 && !campusCrossings.some(x => Math.abs(x-u)<=4)) continue;
         if(v<160 || (u>=3008 && v>688) || (u<3008 && v>1044))continue;
         if(lots.some(([a,b,width,height])=>Math.abs(a-u)<=width/2 && v>=b-height && v<b))continue;

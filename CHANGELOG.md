@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Travessias sinalizadas no acesso oeste do aeroporto e passeio fora da área de manobra dos ônibus.
 - Cidade — Efeitos dos controles aguardam o início da animação para evitar erros de desenho em quadros atrasados.
 - Cidade — Recuos dos telhados e fachadas ajustados à largura das ruas, sem deslocar as portas.
 - Cidade — Rotatórias no acesso ao aeroporto e no bairro dos cinemas, setas por sentido, calçadas ampliadas e espaço reservado para as copas das árvores.

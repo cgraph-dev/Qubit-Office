@@ -11,7 +11,7 @@ import { resort, resortLights } from './resort';
 import { groundFinish, groundTransition } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -98,8 +98,8 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.beginPath();
     ctx.arc(terminalCircle.x,terminalCircle.y,22,0,2*Math.PI);
     ctx.fill();
-    ctx.lineWidth=44;
-    ctx.stroke(new Path2D('M2750 368h100'));
+    ctx.lineWidth=terminalApron.radius*2;
+    ctx.stroke(new Path2D(`M${terminalApron.left} 368H${terminalApron.right}`));
     ctx.lineWidth=12;
     ctx.stroke(new Path2D(airportLink));
     ctx.lineWidth=14;
@@ -321,9 +321,9 @@ export function districtGround(layers: StreetLayer[]) {
     // Reserve the entire crossing and turning envelope before painting any
     // centre lines. The parking spur used to be hidden under the road fill.
     const causeways = [2800,3712];
-    const forecourt = [3284,4012];
+    const forecourt = [3284];
     paintCircle(c,terminalCircle);
-    const stripes = [164,328];
+
     c.save();
     // One divider between opposed lanes. Leave both turning heads,
     // crossings, and T junctions unmarked. Never use overlapping even-odd
@@ -331,7 +331,8 @@ export function districtGround(layers: StreetLayer[]) {
     c.lineCap='butt';
     c.setLineDash([6,5]);
     stroke('M4076 358H4090 M4118 380V620',.8,'#fff0bb');
-    stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 156V342Q2510 368 2536 368',.9,'#ffe9b7');
+    stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 340Q2510 368 2536 368',.9,'#ffe9b7');
+    stroke(`M2510 ${shuttleCrossings[0]+12}V${shuttleCrossings[1]-12}`,.9,'#ffe9b7');
     function divider(left:number,right:number,y:number,gaps:number[]){
       let start=left;
       for(const end of [...gaps.map(x=>x-12),right]){
@@ -365,9 +366,15 @@ export function districtGround(layers: StreetLayer[]) {
     // Waterside airport approaches. Roads occupy the west side of each
     // causeway, the east side carries the continuous public footpath.
 
-    for(const x of causeways){
-      for(const y of stripes)for(let i=-3;i<=3;i++)
+    for(const y of shuttleCrossings){
+      for(const x of causeways)for(let i=-3;i<=3;i++)
         box(x-6,y+2*i,12,1,'#ffecbb');
+      // Cross both shuttle lanes from the west promenade to the basins.
+      for(let i=-2;i<=2;i++)box(2492,y+3*i-1,36,1.5,'#fff2cd');
+      for(const side of [-1,1]){
+        box(2501+side*9,y-side*10,16,1,'#fff2cd');
+        box(2509+side*20,y-7,2,14,'#efb651');
+      }
     }
     for(const x of forecourt)for(let i=-3;i<=3;i++)box(x+i*2,138,1,12,'#fff2bf');
     for(const [left,right] of [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]){
