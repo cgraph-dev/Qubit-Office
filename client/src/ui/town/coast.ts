@@ -292,6 +292,17 @@ export function* coast(
   c.clip();
   r(2108, 19, 162, 121, '#e8c889');
   r(2111, 22, 156, 115, '#39425b');
+  // Brass wheel stops and shaded pavers leave the through aisle clear.
+  for (const x of [2116,2144,2205,2233]) {
+    for (const y of [26,130]) {
+      r(x,y-2,27,5,'#262c44');
+      for (let j=0;j<3;j++) {
+        r(x+1+9*j,y-1,7,3,'#937564');
+        r(x+1+9*j,y-1,7,1,'#eee0ba');
+      }
+      r(x+7,y,13,2,'#fcc868');
+    }
+  }
   // Two ranks of parking, with a central pedestrian spine.
   for (const row of [39, 114]) {
     for (const u of [2116, 2144, 2205, 2233]) {

@@ -1,3 +1,4 @@
+import { flightArt } from './flightArt';
 import { silhouette } from '../../art/town/silhouette';
 type C = CanvasRenderingContext2D;
 function oval(c: C, x: number, y: number, w: number, h: number, ink: string, angle = 0) {
@@ -165,9 +166,9 @@ export function flights(c: C, t: number, night: number, shadows = false) {
         Math.abs(m.f+2*m.d*y-c.canvas.height/2)>c.canvas.height/2+160*m.d)continue;
       const size=eagle?1.18:gull?.68:.55;
       const turn=Math.atan2(-(58+j*8)*Math.sin(a),r*Math.cos(a));
-      const beat=Math.sin(t*(eagle?5:9)+i+j*1.7)*(.15+.85*Math.max(0,Math.sin(a*4)));
-      const ink=night>.7?'#252239':eagle?'#402834':'#30445a';
-      const back=night>.7?'#72648d':eagle?'#a9673d':gull?'#e7f4ff':'#5794af';
+      const stroke=t*(eagle?5:9)+i+j*1.7;
+      const effort=.15+.85*Math.max(0,Math.sin(a*4));
+      const beat=Math.sin(stroke)*effort;
       c.save();c.translate(x,y);
       if (shadows) {
         oval(c, 4, 43, (11 + beat * 3) * size, 3 * size, "#18203642", turn + Math.PI / 2);
@@ -175,20 +176,7 @@ export function flights(c: C, t: number, night: number, shadows = false) {
         continue;
       }
       c.rotate(turn);c.scale(size,size);
-      for(const side of [-1,1]){
-        c.save();c.scale(1,side*(1+.16*Math.cos(a)*side));
-        const span=14+beat*4;
-        c.fillStyle=ink;c.beginPath();c.moveTo(4,0);c.quadraticCurveTo(6,9,-7,span);
-        c.lineTo(-4,7);c.lineTo(-5,1);c.fill();
-        c.fillStyle=back;c.beginPath();c.moveTo(3,0);c.quadraticCurveTo(4,7,-4,span-3);c.lineTo(-3,4);c.lineTo(-4,0);c.fill();
-        for(let k=0;k<4;k++)mark(c,ink,.85,1-k,7+k,-4-k,span-3+k);
-        mark(c,'#fff5ceaa',.7,3,1,2,6,-1,9);
-        c.restore();
-      }
-      oval(c,-7,0,3.8,2.4,eagle?'#f2dfbb':ink);
-      oval(c,0,0,7,2.8,ink);oval(c,0,-.5,6,1.9,back);
-      oval(c,6,0,3,2.1,night>.7?back:'#fff8de');
-      oval(c,9,0,1.9,.85,'#ffb441');oval(c,7,-.85,.65,.65,ink);
+      flightArt(c,eagle?'eagle':gull?'gull':'swallow',beat,Math.sin(stroke-.72)*effort,Math.cos(a),night);
       c.restore();
     }
   }

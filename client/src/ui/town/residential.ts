@@ -1,3 +1,4 @@
+import { enamel } from './facadeGlass';
 import { beginWindows, cutPane, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
@@ -47,7 +48,7 @@ export const terracePaths = [
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
-  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-h.height/groundPitch-6 && y <= h.y+12);
+  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-h.height/groundPitch-6 && y <= h.y+32);
 }
 
 const schemes = [
@@ -158,6 +159,18 @@ function elevation(house: House, variant: number) {
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
   for (let i = 0; i < 3; i++) r(35 - i * 2, 96 + i * 1.6, 30 + i * 4, 1.6, i === 1 ? ink : cream);
   c.restore();
+  if(!cottage){
+    for(const x of [7,93]){
+      for(const v of [47,76,90]){
+        r(x-3,v,6,3,ink);r(x-2,v,4,1,'#ffcf76');
+      }
+    }
+    for(const u of [19,80]){
+      r(u-10,46,20,3,ink);
+      for(let j=0;j<5;j++)r(u-9+j*4,46,2,2,sun);
+    }
+    enamel(c,'hearth',50,32);
+  }
   const bounce = c.createLinearGradient(7, 0, 93, 0);
   bounce.addColorStop(0, '#ffefab26');
   bounce.addColorStop(0.42, '#ffdb9700');

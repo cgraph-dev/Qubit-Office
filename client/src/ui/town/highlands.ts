@@ -183,8 +183,8 @@ export function flurries(c: Context, t: number, sparse=false) {
 
 function atSpring(c: Context) {
   c.save();
-  c.translate(1288, 251);
-  c.scale(0.58, 0.58);
+  c.translate(1284, 272);
+  c.scale(0.51, 0.51);
   c.translate(-1300, -475);
 }
 // A sheltered spring between the forest footpath and the eastern ridge road.

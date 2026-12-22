@@ -1,3 +1,5 @@
+import { bridges, docks, jetty, waterFeatures } from './gardenWater';
+import { enamel } from './facadeGlass';
 import { asphalt } from './streetMaterials';
 import { silhouette } from '../../art/town/silhouette';
 import { streetProp } from './streetProps';
@@ -6,7 +8,7 @@ import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
 import { groundFinish } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
-import { ledge } from '../../art/town/roofForms';
+import { ledge, gable, cupola } from '../../art/town/roofForms';
 import { beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
@@ -19,6 +21,11 @@ function zooCourts(c:C){
   const {box}=tools(c);
   c.fillStyle=groundFinish(c,'grove');
   c.fillRect(2958,404,138,88);
+  for(const [inset,color] of [[0,'#2d4342'],[2,'#d7a051'],[3,'#467769']] as const){
+    c.strokeStyle=color;c.lineWidth=inset===0?2:1;
+    c.strokeRect(2958+inset,404+inset,138-2*inset,88-2*inset);
+  }
+  for(const x of [2965,3089])for(const y of [411,485])enamel(c,'grove',x,y);
   for(const x of [2964,3060]){
     seat(c,x+15,454);
     for(const y of [424,484])bed(c,x,y,30,2);
@@ -26,14 +33,24 @@ function zooCourts(c:C){
   basin(c,3027,448);
   c.fillStyle=groundFinish(c,'hearth');
   c.fillRect(3072,630,126,42);
+  for(const v of [630,670]){
+    box(3072,v,126,2,'#644044');
+    box(3072,v,126,.6,'#ffe2a1');
+  }
   for(const x of [3080,3120,3160]){
     box(x,644,28,14,'#573a44');
     for(let j=0;j<4;j++)box(x+1,645+3*j,26,2.5,'#e3a362');
-    for(const y of [638,661])box(x+2,y,24,4,'#a85b42');
+    for(const y of [638,661]){
+      box(x+1,y,26,5,'#4c3341');box(x+2,y,24,3,'#c47942');box(x+2,y,24,.8,'#ffcb71');
+    }
+    for(let i=0;i<4;i++)box(x+10,645+i*3,8,3,i%2?'#ffebc5':'#bc4450');
+    for(const u of [x+5,x+22]){
+      tools(c).oval(u,650,3,2,'#f8eaca');tools(c).oval(u,650,2,1.3,'#629088');
+    }
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(fountainLayer(3027,448), ...resortLights());
+  layers.push(fountainLayer(3027,448), ...resortLights(), ...waterFeatures());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -98,6 +115,12 @@ export function districtGround(layers: StreetLayer[]) {
           [4, '#335548'],
         ] as const)
           box(x + d, y + d, w - 2 * d, 114 - 2 * d, color);
+        c.fillStyle=groundFinish(c,'crystal');
+        c.fillRect(u-26,y+5,52,104);
+        for(const d of [-1,1]){
+          box(u+d*26,y+5,1,104,'#d8ae6e');
+          for(const v of [y+8,y+106])enamel(c,'crystal',u+d*26,v);
+        }
         for (let i = 0; i < 4; i++) {
           bed(c, x + 8, y + 18 + i * 27, 18, 2);
           bed(c, x + w - 26, y + 18 + i * 27, 18, 2);
@@ -111,7 +134,10 @@ export function districtGround(layers: StreetLayer[]) {
             if(y===416){
               // Bell pavilion
               for(const dx of [-16,12])box(dx,-10,4,27,'#803743');
-              ledge(c,-22,-9,44,12,'#414362','#ffc67e');
+              gable(c,-23,-25,46,16,'#566285','#26324e','#be7752','#ffcf81');
+              for(const d of [-16,12]){
+                box(d+1,-8,1,24,'#ed9150');box(d-1,12,6,3,'#e1ae6e');
+              }
               silhouette(c,'M-2 -8H2V-5Q9 -5 9 5L12 9H-12L-9 5Q-9 -5 -2 -5Z','#c39552','#302639');
               box(-7,1,3,6,'#ffd991');oval(0,10,3,2,'#432d36');
               box(-21,17,42,3,'#b59279');
@@ -300,38 +326,19 @@ export function districtGround(layers: StreetLayer[]) {
       for(let x=left;x<right;x+=38){
         const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
         c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
-        bed(c,x,183,22,x%3);
+        if(x+22<right && Math.abs(x+11-3500)>20 &&
+           !docks.some(([start,count])=>Array.from({length:count},(_,i)=>start+36*i).some(u=>Math.abs(u-x-11)<19)))
+          bed(c,x,183,22,x%3);
       }
     }
-    // Finger piers with moored skiffs. Keep their hulls inside the basin.
-    for(const [x,count] of [[2620,3],[2912,7],[3800,4]]){
-      for(let j=0;j<count;j++){
-        const u=x+j*36;
-        box(u-5,173,10,75,'#533846');
-        for(let v=174;v<245;v+=4) box(u-4,v,8,3.5,'#c68652');
-        for(const y of [190,242])for(const dx of [-5,4])box(u+dx,y,2,3,'#ffda88');
-        if(j%3===2)continue;
-        c.save();c.translate(u+15,240);
-        if(x===2620){
-          // Rowing club racing shells.
-          for(const d of [-4,4]){
-            oval(d,0,3,20,d===4?'#ea8736':'#ffce5e');
-            oval(d,1,1.8,6,'#32374b');
-            box(d-1,-14,2,6,'#fff8e4');
-          }
-        }else if(x===3800){
-          // Cabin launches at the eastern pier.
-          silhouette(c,'M-8 17V-8Q-6 -19 0 -21Q6 -19 8 -8V17Z','#fff2cd','#22415e',1);
-          box(-7,8,14,7,'#bd7953');box(-6,-9,12,16,'#30607c');
-          box(-5,-5,10,10,j===0?'#d97547':'#def2ed');box(-4,-8,8,2,'#9bdae3');
-          box(-3,17,6,4,'#36364c');
-        }else{
-          // Sailing school with furled canvas.
-          silhouette(c,'M-6 15Q-10 -10 0 -20Q10 -10 6 15Z',j%2?'#ee8b63':'#bde6ec','#284761',1);
-          box(-4,-4,8,15,'#234765');box(-1,-18,2,28,'#fff0c8');box(-6,1,12,2,'#fff0c8');
-        }
-        c.restore();
-
+    // The moving hulls share these pier positions with the dry deck.
+    for(const [x,count] of docks)for(let j=0;j<count;j++){
+      const u=x+j*36;
+      jetty(c,u,174,248,10);
+      if(j%3===2){
+        box(u-9,233,18,14,'#482f39');
+        box(u-8,234,16,12,'#d39352');
+        enamel(c,'coast',u,240);
       }
     }
     // A terraced island on the east approach, reached from the north walk.
@@ -342,9 +349,13 @@ export function districtGround(layers: StreetLayer[]) {
       const {canvas,width,height,ax,ay}=streetProp('tree',x,256);
       c.drawImage(canvas,x-ax,256-ay,width,height);
     }
-    box(3493,172,14,54,"#643d32"); for(let y=172;y<226;y+=3)box(3494,y,12,2.5,"#c07c46");
-    bed(c,3480,272,40,2);
-    ledge(c,3472,247,56,22,'#245d69','#fdce7a');
+    jetty(c,3500,173,227,14);
+    c.fillStyle=groundFinish(c,'hearth');c.fillRect(3468,230,64,40);
+    bed(c,3469,278,22,2);bed(c,3509,278,22,1);
+    gable(c,3469,225,62,22,'#347684','#263955','#b25f46','#fdce7a');
+    cupola(c,3500,227,16,10,'#8bd7c9','#387d7b','#254358','#ffcf71');
+    for(const u of [3484,3508])seat(c,u,260,'coast');
+    for(const u of [3476,3524])enamel(c,'coast',u,246);
     for(const x of [3478,3520])box(x,247,3,14,'#713944');
     box(3474,261,52,3,'#fcd391');
     const [gate, apron, span]=expanded.airport;
@@ -412,7 +423,10 @@ export function lake(c: C) {
     [5, '#fff0bb'],
   ] as const)
     stroke(shore, w, color);
-  c.fillStyle = '#56bec1';
+  const depth=c.createLinearGradient(0,20,0,103);
+  depth.addColorStop(0,'#88dfbf');depth.addColorStop(.4,'#248f9c');
+  depth.addColorStop(.67,'#277c92');depth.addColorStop(1,'#70d6b9');
+  c.fillStyle=depth;
   c.fill(new Path2D(shore));
   stroke(shore, 2, '#acede0');
   for (let i = 0; i < 38; i++) {
@@ -425,17 +439,12 @@ export function lake(c: C) {
       oval(x, v - 3, 2, 2, '#ffc3cd');
     }
   }
-  for (const x of [1540, 1740, 1952]) {
-    stroke('M' + x + ' 18V134', 15, '#653d37');
-    c.fillStyle = '#c58854';
-    for (let i = 18; i < 134; i += 4) c.fillRect(x - 6, i, 12, 3.55);
-    for (const u of [x - 8, x + 6])
-      for (let y = 18; y < 130; y += 16) {
-        c.fillStyle = '#432e3a';
-        c.fillRect(u, y, 3, 6);
-        c.fillStyle = '#ffdb74';
-        c.fillRect(u, y, 3, 2);
-      }
+  for(const x of bridges){
+    jetty(c,x,18,134,15);
+    for(const v of [26,108]){
+      c.fillStyle=groundFinish(c,'hearth');c.fillRect(x-11,v-5,22,10);
+      enamel(c,'coast',x,v);
+    }
   }
 }
 

@@ -6,6 +6,8 @@ const assert=require('node:assert/strict');
 async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+      export {waterFeatures} from './gardenWater';
+      export {flightArt} from './flightArt';
       export {streetProp} from './streetProps';
       export {publicSquares} from './publicSquares';
       export {shelter,shelters,shelterEffects} from './transit';
@@ -26,7 +28,24 @@ async function review(){
       fx.width=160;fx.height=160;
       const ctx=fx.getContext('2d');
       const squares=cityArt.publicSquares(ctx);
-      const layers=[...squares,...cityArt.resortLights(),...cityArt.dockLights(),
+      const birds=document.createElement('canvas');
+      birds.width=640;birds.height=480;
+      const brush=birds.getContext('2d');
+      for(const [row,species] of ['eagle','gull','swallow'].entries()){
+        const poses=new Set();
+        for(let i=0;i<4;i++){
+          ctx.reset();
+          ctx.fillStyle='#9dcfe6';ctx.fillRect(0,0,160,160);
+          ctx.translate(80,80);ctx.scale(3.2,3.2);
+          const phase=i*Math.PI/2;
+          cityArt.flightArt(ctx,species,Math.sin(phase),Math.sin(phase-.45),.15,0);
+          poses.add(fx.toDataURL());
+          brush.drawImage(fx,160*i,160*row);
+        }
+        if(poses.size!==4)throw Error('Missing wing pose for '+species);
+      }
+      const water=cityArt.waterFeatures();
+      const layers=[...water,...squares,...cityArt.resortLights(),...cityArt.dockLights(),
         ...shelters.map(([x,y])=>({x:x*2,y:y*2,paint(c,t,_,night){
           cityArt.shelterEffects(c,x*2,y*2,t,night);
         }}))];
@@ -40,7 +59,7 @@ async function review(){
         };
         const key=layer.x+','+layer.y;
         const lit=frame(0,1);
-        if(squares.includes(layer)){
+        if(squares.includes(layer)||water.includes(layer)){
           if(lit===frame(0,1,false))throw Error('Missing post-tint glow at '+key);
           const day=frame(0,0);
           if(![.5,1,1.5,2,3,4,5,6,7,8].some(t=>frame(t,0)!==day))throw Error('Static daylight square at '+key);
@@ -87,11 +106,13 @@ async function review(){
         g.drawImage(tile,x,y);
         g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
       }
-      return {squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+      return {birdSheet:birds.toDataURL(),water:water.length,squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
-    const {image,...counts}=result;
+    const {image,birdSheet,...counts}=result;
+    if(process.argv[3])await fs.writeFile(process.argv[3],Buffer.from(birdSheet.split(',')[1],'base64'));
+    assert.equal(counts.water,24);
     assert.equal(counts.squares,33);
-    assert.equal(counts.effects,counts.stops+6+28+6+counts.squares);
+    assert.equal(counts.effects,counts.stops+6+28+6+counts.squares+counts.water);
     assert.equal(counts.canopies,counts.stops);
     assert.equal(counts.shadeShapes,28);
     assert.equal(counts.unique,counts.stops+22+28+6);

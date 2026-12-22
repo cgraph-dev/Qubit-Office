@@ -660,7 +660,7 @@ function* buildHarbor() {
     c.scale(2, 2);
 
     sea(c, t);
-    if (visible(1270, 218, 1306, 276)) cascade(c, t);
+    if (visible(1264, 246, 1304, 298)) cascade(c, t);
     c.save();c.translate(1584,156);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;
