@@ -9,9 +9,16 @@ const pins = {
   'select/select.js': '0661e4d6001735bdaa6176727278224fea3999ec83b3be9bca4c61c55e8c0dc3',
 };
 for (const [path, hash] of Object.entries(pins)) {
+  let source = readFileSync('client/public/assets/arcade/' + path, 'utf8');
+  if (path === 'aura.js') {
+    // Verify the exact local patch and still check the original upstream digest.
+    const patched = 'y=(je-w.t0)/w.dur;if(y<0)continue;if(y>=1)';
+    assert.equal(source.split(patched).length - 1, 4);
+    source = source.replaceAll(patched, 'y=(je-w.t0)/w.dur;if(y>=1)');
+  }
   assert.equal(
     createHash('sha256')
-      .update(readFileSync('client/public/assets/arcade/' + path))
+      .update(source)
       .digest('hex'),
     hash,
   );

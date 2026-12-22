@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Efeitos dos controles aguardam o início da animação para evitar erros de desenho em quadros atrasados.
 - Cidade — Recuos dos telhados e fachadas ajustados à largura das ruas, sem deslocar as portas.
 - Cidade — Rotatórias no acesso ao aeroporto e no bairro dos cinemas, setas por sentido, calçadas ampliadas e espaço reservado para as copas das árvores.
 - Cidade — Os controles de nível da rua e de partículas ocupam metade da largura do painel para evitar quebras de palavras.

@@ -1,5 +1,5 @@
 https://github.com/finktheartist/aura-clash-ui @ 5097316240b75a64fe9958ef4700c2f141d59bc3
-aura-clash.js shipped byte-for-byte as aura.js.
+aura-clash.js shipped as aura.js with a local guard control timing fix. Four persistent particle loops skip frames before their scheduled start.
 https://github.com/finktheartist/sakuga-vfx @ 7528b254aad27dbb60273ad37961457139da6680
 button/button.js and select/select.js shipped byte-for-byte.
 Both packages use the MIT license below. Local controls.js adapts placement, event delivery and motion preferences outside the vendor files.
