@@ -1,4 +1,5 @@
-import { lanternGarden, koiBridge, koi, stall } from './courtDetails';
+import { coffeeStand, patioTable, koiBridge, koi, stall } from './courtDetails';
+import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { enamel, glazing } from './facadeGlass';
@@ -59,11 +60,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   floor(750,650,228,108,'coast');
   floor(170,40,266,96,'civic');
   floor(1306,426,274,160,'grove');
-  floor(62,370,116,82,'hearth');
+  floor(62,370,116,82,'civic');
   // Stroke joined walks together so crossing paths never cap each other.
   const walks=new Path2D(squareWalks.map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
   c.save();
-  walks.moveTo(120,460);walks.lineTo(120,430);
+  walks.moveTo(120,460);walks.lineTo(120,414);
   c.lineCap=c.lineJoin='round';
   for(const [width,finish] of [[14,'#745643'],[12,'#e1ba82'],[10,groundFinish(c,'civic')]] as const){
     c.lineWidth=width;
@@ -71,61 +72,45 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     c.stroke(walks);
   }
   c.restore();
-  const tree=(x:number,y:number)=>{
+  const tree=(x:number,y:number,scale=1)=>{
     const {canvas,width,height,ax,ay}=streetProp('tree',x,y);
-    c.drawImage(canvas,x-ax,y-ay,width,height);
+    c.drawImage(canvas,x-ax*scale,y-ay*scale,width*scale,height*scale);
   };
-  // Station bookstalls and an open-air chess court.
-  floor(190,350,92,44,'coast');
-  for(const [i,x] of [194,223,252].entries()){
-    box(x,366,24,21,'#453244');
-    const roof=['#27706e','#85526b','#345583'][i];
-    gable(c,x-2,352,28,16,roof,'#2d4056','#f3c774','#fef1d4');
-    for(const u of [x,x+22]){
-      box(u,368,2,18,'#ae653e');box(u,368,.7,18,'#f8c071');
-    }
-    for(let k=0;k<8;k++)box(x+k*3,367,3,3,k%2?roof:'#fceebf');
-    for(let j=0;j<6;j++)box(x+2+j*3.4,371+(j+i)%3,2.7,8,['#ed8651','#8acbc0','#efc468'][(i+j)%3]);
-    box(x+1,382,22,2,'#deac76');
-    for(let k=0;k<6;k++)box(x+2+k*3.4,373+(k+i)%3,2.7,.7,'#ffecb3');
-    live(x+12,387,[[0,-13,16,.86]],(g,t)=>{
-      const {box}=tools(g);
-      const turn=Math.cos(t*2+i);
-      box(-5,-6,10,3,'#78433a');
-      box(-4,-7,8,3,'#ffeabd');
-      box(-.5,-7,1,3,'#b39071');
-      box(Math.min(0,turn*4),-7.5,Math.abs(turn*4),3,'#fff8dc');
+  function butterflies(x:number,y:number){
+    live(x,y,[[0,-5,10,.56]],(g,t,n)=>{
+      const {oval}=tools(g);
+      const u=5*Math.cos(t*1.6+x),v=-6+Math.sin(t*2+y)*2;
+      const span=.5+Math.abs(Math.sin(t*9))*1.2;
+      for(const d of [-1,1])oval(u+d*span,v,span,1.5,n>.5?'#ffed94':'#f38930');
+      oval(u,v,.4,1.4,'#532e40');
     });
   }
-  floor(190,409,68,58,'hearth');
-  box(198,412,52,52,'#412938');box(199,413,50,50,'#e7b369');
-  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
-
-    box(200+6*i,414+6*j,6,6,(i+j)%2?'#435162':'#ffdfaa');
-    if(j===0||j===7){
-      const u=203+6*i, v=417+6*j, tint=j?'#59d6be':'#ff8059';
-      oval(u,v+1,2.4,1.3,'#39243a');box(u-1.6,v-1,3.2,2,tint);
-      if(i===0||i===7)box(u-2,v-2,4,1,tint);
-      else if(i===3||i===4){box(u-.5,v-3,1,3,tint);box(u-1.5,v-2,3,1,tint);}
-      else oval(u+(i%2?.6:-.6),v-1.5,1.4,1.3,tint);
-    }
-    if(j===1||j===6){
-      if((j===1&&i===4)||(j===6&&i===3))continue;
-      piece(c,203+6*i,417+6*j,j===1);
-    }
+  // The florist faces the east-west walk. Leave a door-width gap between displays.
+  floor(190,350,92,44,'grove');
+  box(201,359,70,28,'#413347');
+  box(203,360,66,26,'#d68a5c');
+  gable(c,198,350,76,15,'#367775','#1e384b','#ebbb6d','#fff3c9');
+  for(const [i,x] of [205,247].entries()){
+    box(x-1,366,22,16,'#3b3040');
+    box(x,367,20,14,'#438195');
+    live(x+10,381,[[0,-8,14,.83]],(g,t,n)=>{
+      glazing(g,-10,-14,20,10,t+i,n);
+      tools(g).box(-.5,-14,1,10,'#543443');
+    });
+    bed(c,x-3,389,26,i+1);
   }
-  function piece(g:CanvasRenderingContext2D,x:number,y:number,red:boolean){
-    const {oval}=tools(g);
-    oval(x,y+1,2.5,1.8,'#38243b');
-    oval(x,y,2.3,1.8,red?'#c94946':'#238779');
-    oval(x,y-1.6,1.6,1.6,red?'#ff9160':'#62dec1');
-    oval(x-.4,y-2,.6,.5,'#fff2c9');
-  }
-  live(224,463,[[-22,-23,23,.64],[22,-23,23,.64]],(g,t)=>{
-    const step=(delay:number)=>Math.min(1,Math.max(0,2.5*Math.sin(t*.56-delay)));
-    piece(g,3,-40+12*step(0),true);
-    piece(g,-3,-10-12*step(.6),false);
-  });
+  box(228,366,16,21,'#483039');box(230,368,12,17,'#136166');
+  box(231,369,10,10,'#91d5ce');box(239,380,2,1,'#ffd57f');
+  for(let j=0;j<18;j++)box(200+j*4,364,4,4,j%2?'#ffedbc':'#b95467');
+  for(let j=0;j<5;j++)oval(236+3*Math.sin(j*1.257),358+3*Math.cos(j*1.257),2,2,'#fff7dd');
+  oval(236,358,1.9,1.9,'#ffad38');
+  butterflies(214,383);
+  // A shaded rest area across the footpath from the florist.
+  floor(190,409,68,58,'grove');
+  tree(224,440,.76);
+  seat(c,224,459,'hearth');
+  for(const u of [195,242])bed(c,u,460,11,1);
+  butterflies(247,456);
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   floor(520,38,70,62,'civic');
   for(const x of [530,568])box(x,64,6,25,'#773c37');
@@ -154,14 +139,18 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       oval(Math.sin(t*2+p*4),-7-p*5,.8+p,.6,'rgba(255,255,255,'+(.8-p*.8)+')');
     }
   });
-  // Stone lantern courtyard and arched bridge at the residential spring.
-  floor(1038,350,72,68,'crystal');
-  lanternGarden(c);
-  for(const x of [1052,1092]){
-    live(x+3,401,[[0,-29,22,.95],[0,-2,15,.6]],(g,t,n)=>{
-      lamp(g,0,-29,9,(1-n)*(.46+.2*Math.sin(2*t+x)));
-    });
+  // Pocket park. The paved entrance opens onto the southern sidewalk.
+  box(1040,353,68,63,'#597b4b');
+  box(1041,354,66,61,'#94bf68');
+  c.fillStyle=groundFinish(c,'civic');
+  c.fillRect(1067,392,14,39);
+  c.fillRect(1050,387,48,15);
+  for(const x of [1058,1090]){
+    tree(x,381,.82);
+    bed(c,x-9,414,18,x===1058?2:1);
+    butterflies(x,410);
   }
+  seat(c,1074,397,'hearth');
   koiBridge(c);
   for(const d of [-1,1])live(1163,470+d*13,[[0,0,19,.62,'ice']],(g,t)=>{
     const {oval}=tools(g);
@@ -248,54 +237,25 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     enamel(c,'grove',x,y-32);
   }
-  // Outdoor music shell with fan-shaped seating and a pair of tea gardens.
+  // Theatre promenade with a fountain between the tree crowns.
   for(const x of [224,262,350,393]){
     tree(x,88);
     bed(c,x-14,93,28,2);
     seat(c,x,131);
   }
-  for(const x of [120,304]){
-    const y=x===120?385:52;
-    const [frame,velvet,brass,linen]=finishes.theatre;
-    for(let i=0;i<4;i++){
-      const rx=20+i*9,ry=13+i*8;
-      const seats=4+i*2;
-      for(const side of [-1,1])for(let j=0;j<seats;j++){
-        const angle=.24+1.18*(j+.5)/seats;
-        c.save();
-        c.translate(x+side*rx*Math.cos(angle),y+ry*Math.sin(angle));
-        c.rotate(-side*Math.atan2(ry*Math.cos(angle),rx*Math.sin(angle)));
-        box(-3,-2,6,6,frame);
-        box(-2.5,-1.5,5,4,velvet);
-        box(-2.5,1.5,5,1,brass);
-        box(-2,-1,1,.6,linen);
-        c.restore();
-      }
-    }
-    if(x===120){
-      for(const u of [75,137])bed(c,u,441,28,2);
-    }
-    oval(x,y+3,17,8,'#894044');
-    oval(x,y+2,16,6,'#ecad60');
-    box(x-15,y-4,30,7,'#392b47');
-    for(const d of [-16,11]){
-      box(x+d,y-5,5,10,'#81223e');
-      box(x+d+1,y-5,2,9,'#e14b56');
-      box(x+d,y,5,1,'#ffce67');
-    }
-    live(x,y+7,[[-13,-10,21,.85,'rose'],[13,-10,21,.85,'ice']],(g,t)=>{
-      const {box}=tools(g);
-      for(let j=-4;j<=4;j++){
-        const h=2+3*Math.pow(Math.sin(j*1.35+t*3),2);
-        box(j*2.3,-4-h,1.6,h,j%2?'#ffb051':'#68e1de');
-      }
-    });
-    gable(c,x-20,y-12,40,12,'#396281','#222f52','#f6c371','#fff0bc');
-    for(const side of [-1,1]){
-      const u=x+side*19;
-      box(u-2,y,4,9,'#292039');
-      for(const v of [2,6])oval(u,y+v,1.4,1.4,'#c6975f');
-    }
+  basin(c,304,73);
+  live(304,73,[[0,-5,20,.75,'ice']],fountain);
+  coffeeStand(c,120,405);
+  for(const x of [91,149]){
+    patioTable(c,x,420);
+    bed(c,x-13,446,26,2);
   }
+  live(120,420,[[-24,-26,19,.78],[24,-26,19,.78]],(g,t)=>{
+    const {oval}=tools(g);
+    for(const x of [-33,-25,25,33])for(let i=0;i<3;i++){
+      const p=(t*.65+i/3+x+40)%1;
+      oval(x+Math.sin(p*5+x),-3-7*p,.55+p,.9+p,'rgba(255,255,255,'+(.88*(1-p))+')');
+    }
+  });
   return layers;
 }

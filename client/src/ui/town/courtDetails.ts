@@ -1,33 +1,56 @@
 import { tools, bed } from '../../art/town/horticulture';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, gable } from '../../art/town/roofForms';
-import { finishes } from '../../world/layout/roomStyle';
 import { enamel } from './facadeGlass';
 
 type C=CanvasRenderingContext2D;
 
-export function lanternGarden(c:C){
-  const {box,oval}=tools(c);
-  const [ink,wall,gold,light]=finishes.crystal;
-  for(const x of [1055,1095]){
-    oval(x,396,12,5,'#34244852');
+// Street-facing counter with a folded canvas awning and a cup sign.
+export function coffeeStand(c:C,x:number,y:number){
+  const {box,oval,stroke}=tools(c);
+  c.save();
+  c.translate(x,y);
+  box(-34,-20,68,24,'#382b37');
+  box(-32,-18,64,17,'#614139');
+  for(const u of [-30,-14,2,18]){
+    box(u,-16,13,9,'#292337');
+    box(u,-14,13,1,'#c18256');
     for(let i=0;i<3;i++){
-      box(x-9+i*2,395-i*2,18-i*4,2,ink);
-      box(x-8+i*2,395-i*2,16-i*4,1,gold);
+      box(u+1+i*4,-11,3,4,i===1?'#70b3a5':'#ffd78b');
+      box(u+1+i*4,-12,3,1,'#fdf2d9');
     }
-    box(x-4,375,8,17,ink);box(x-3,376,6,14,wall);
-    for(const d of [-3,2])box(x+d,377,1,13,gold);
-    box(x-8,364,16,14,ink);
-    box(x-6,365,12,11,'#eb884b');box(x-5,366,10,8,'#ffe79d');
-    for(const d of [-6,-2,2,6])box(x+d,365,.8,11,'#924b34');
-    for(const v of [365,373,376])box(x-7,v,14,1,'#763c42');
-    crown(c,x-13,353,26,12,'#423768',gold);
-    box(x-1,351,2,5,gold);oval(x,353,1,1,light);
-    bed(c,x-11,411,22,x===1055?1:2);
   }
-  for(const y of [365,397]){
-    c.save();c.translate(1075,y);c.rotate(Math.PI/4);
-    enamel(c,'crystal',0,0);c.restore();
+  box(-34,-6,68,9,'#402639');
+  for(let i=-32;i<32;i+=4)box(i,-5,3.5,7,'#aa563c');
+  box(-35,-7,70,2,'#f5bd75');
+  for(const u of [-31,25]){box(u,-6,6,8,"#663934");box(u+1,-6,1,7,"#da915b");}
+  box(-9,-5,18,7,"#412d35");box(-8,-4,16,5,"#196363");
+  for(const u of [-5,0,5]) oval(u,-1.5,1,1,"#ffcf78");
+  box(-36,-25,72,10,'#482942');
+  for(let i=0;i<12;i++){
+    box(-36+i*6,-24,6,7,i%2?'#ffebc1':'#c44544');
+    box(-36+i*6,-17,6,3,i%2?'#e7b784':'#912745');
+  }
+  oval(0,-22,10,9,'#38283b');oval(0,-22,9,8,'#ffc16b');oval(0,-22,8,7,'#66323a');
+  stroke('M3 -23 Q9 -23 3 -20',1.3,'#fff2d6');
+  box(-4,-24,8,5,'#fff2d6');box(-3,-19,6,1,'#ffb065');box(-5,-17,10,.7,'#ffefcc');
+  c.restore();
+}
+
+export function patioTable(c:C,x:number,y:number){
+  const {box,oval}=tools(c);
+  oval(x,y+5,16,5,'#40233944');
+  for(const dx of [-13,13]){
+    box(x+dx-4,y-4,8,10,'#4b3540');
+    box(x+dx-3,y-3,6,7,'#297679');
+    box(x+dx-3,y-3,6,1,'#8bd2ba');
+    box(x+dx-2,y+5,1,3,'#653a31');
+    box(x+dx+2,y+5,1,3,'#653a31');
+  }
+  oval(x,y+2,9,7,'#54303b');oval(x,y,9,7,'#b67748');oval(x,y,8,6,'#ffe0a2');
+  for(const u of [-4,4]){
+    oval(x+u,y,2.4,1.8,'#bb8364');oval(x+u,y-.6,2.3,1.7,'#fffbe6');
+    oval(x+u,y-1,1.4,1,'#703931');
   }
 }
 

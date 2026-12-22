@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Bairro — Um café com mesas externas, uma floricultura e um jardim substituem as arquibancadas, bancas e o tabuleiro da estação. A praça residencial ganhou árvores e banco, e o passeio do teatro ganhou uma fonte.
 - Cidade — Praças, estufas, feira, lago, marina e recintos do zoológico ganharam novos detalhes. Ajustamos os acessos das casas e o voo de águias, gaivotas e andorinhas.
 - Sinalização — Traços centrais inteiros nas curvas e vias locais, faixas de pedestres centralizadas e linhas de retenção ajustadas à largura das pistas.
 - Ruas — Asfalto contínuo nos cruzamentos, acessos de serviço e vias do aeroporto. A sinalização distingue as categorias de vias.
