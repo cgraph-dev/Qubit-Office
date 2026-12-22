@@ -75,7 +75,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] Crosswalks, pedestrian links and walking paths. Street and sidewalk checks passed.
 - [x] Bus stops and parking at existing major destinations. Street captures passed.
 - [x] Cargo, scheduled traffic, ambient traffic and fire response use atomic closure planning. Closure suite passed 15 focused tests.
-- [-] Air and sea traffic now have atomic alternate-route planners integrated into closure transactions. Rail stop closure state is integrated, but physical rail-specific rerouting remains open.
+- [-] Air, sea and rail traffic now have atomic closure planners. Rail closures publish an active stop sequence and bypass closed platforms in `trainAt`; full network-level alternate track routing remains open.
 
 ## Phase 8 waterfront and island
 

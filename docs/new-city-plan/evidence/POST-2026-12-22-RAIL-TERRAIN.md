@@ -26,7 +26,7 @@ Date: 2026-12-22
 ## Open gates
 
 - Three frame-budget probes failed the interior p95 threshold with 66.7, 83.3 and 66.7 ms against 50.5 ms. Map probes passed. This is recorded as a failure, not waived.
-- Physical rail rerouting around a closure is not implemented. The current rail planner publishes closed stops only.
+- Rail closures now publish an active stop sequence and bypass closed platforms in `trainAt`. Alternate track topology beyond the existing line remains open.
 - Pairwise terrain materials have deterministic code and unit coverage, but all terrain call sites have not been migrated to the pair pattern.
 - Artwork variants are explicit and deterministic, but this does not prove every shared plant, animal and structural component has been individually replaced.
 - Owner visual approval is still absent.

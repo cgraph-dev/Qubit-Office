@@ -35,6 +35,13 @@ export function railStopClosed(code: string, site: string) {
   return closedRailStops.has(`${code}:${site}`);
 }
 
+/** Return the active stop sequence for a line, bypassing a closed platform. */
+export function railReroute(line: number) {
+  const track = railLines[line];
+  const stops = track.stops.filter(([, , site]) => !closedRailStops.has(`${track.code}:${site}`));
+  return { code: track.code, stops, bypassed: track.stops.length - stops.length };
+}
+
 export function trainAt(line: number, clock: number) {
   const { period } = railLines[line];
   const time = ((clock % period) + period) % period;
@@ -50,6 +57,7 @@ export function trainAt(line: number, clock: number) {
   else if (approaching < -dwell) index = last + run(-approaching - dwell);
   else if (approaching < 0) index = last;
   else index = leaving < approaching ? first + run(leaving) : last - run(approaching);
-  const stopped = (leaving >= -dwell && leaving < 0) || (approaching <= 0 && approaching > -dwell);
+  const closed = railReroute(line).bypassed > 0;
+  const stopped = !closed && ((leaving >= -dwell && leaving < 0) || (approaching <= 0 && approaching > -dwell));
   return { index: Math.round(index), stopped, dir };
 }
