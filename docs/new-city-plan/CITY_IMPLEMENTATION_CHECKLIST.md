@@ -40,7 +40,7 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] Coastal promenade, sandy beach and piers. Sources coast and waterfront modules. Screenshot `screenshots/south.png`. Result visible.
 - [x] Forest clearings, varied tree heights and trails. Sources ridge and vegetation modules. Screenshot `screenshots/forest.png`. Result visible.
 - [x] Mountain lake and waterfall. Sources `highlands.ts`, `districtGround.ts`. Screenshot `screenshots/mountain.png`. Result visible.
-- [-] Subtle elevation is represented by authored ridge and terrain layers. Full height-field collision and sorting are not implemented. Geography and street checks pass.
+- [-] Elevation now exposes deterministic height sorting and collision queries, and harbor layers use the sort key. Full walk-grid height-field collision integration remains open. Geography and street checks pass.
 
 ## Phase 5 landmarks
 
@@ -69,13 +69,13 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 ## Phase 7 transport
 
 - [x] Central roundabout and road hierarchy. Geography and street checks passed.
-- [-] Existing tram and rail primitives render and transfer through existing lines. Transfer tests passed.
-- [-] A through-tram loop now connects central station, downtown, airport and beach in the journey model. Focused transfer and destination tests pass. A dedicated live exterior vehicle capture remains open.
+- [-] Existing tram and rail primitives render and transfer through existing lines. Transfer tests passed. Rail stop closure state is now published by `railSchedule.ts`.
+- [-] A through-tram loop now connects central station, downtown, airport and beach in the journey model and has a visible exterior route/vehicle renderer. Focused transfer and destination tests pass. The live capture exists at `~/Projects/Qubit-City-Review/curbs/after/through-tram-live.png`, but route visibility still needs owner review.
 - [x] Existing bridges, tunnels and pier approaches are included in geography. Closure scan passed.
 - [x] Crosswalks, pedestrian links and walking paths. Street and sidewalk checks passed.
 - [x] Bus stops and parking at existing major destinations. Street captures passed.
 - [x] Cargo, scheduled traffic, ambient traffic and fire response use atomic closure planning. Closure suite passed 15 focused tests.
-- [-] Air and sea traffic now have atomic alternate-route planners integrated into closure transactions. Rail-specific closure rerouting remains open.
+- [-] Air and sea traffic now have atomic alternate-route planners integrated into closure transactions. Rail stop closure state is integrated, but physical rail-specific rerouting remains open.
 
 ## Phase 8 waterfront and island
 
@@ -97,15 +97,15 @@ Date: 2026-12-22. Status is evidence-based. `[x]` means implemented and verified
 - [x] Maximum-zoom and day/night captures. Evidence gallery and screenshots directory generated.
 - [x] Production build and strict typecheck passed.
 - [x] Client suite passed 185 files and 1,903 tests.
-- [x] Frame budget clean rerun passed with map p95 16.7–33.3 ms and interior p95 50.0 ms.
-- [-] Individual replacement of every shared plant, animal and structural artwork component remains incomplete.
+- [-] Frame budget map passes at p95 16.7–33.3 ms. Three consecutive interior probes were 66.7, 83.3 and 66.7 ms p95 against the 50.5 ms gate, so the interior gate remains open.
+- [-] Exterior artwork now has explicit plant, animal and structural variant manifests and forecourt variant selection. Exhaustive replacement of every shared component remains incomplete.
 - [ ] Owner visual approval is not recorded.
 
 ## Phase 9 ground, terrain and landscape quality redesign
 
 - [x] Continuous deterministic meadow material replaces the old sparse repeated turf pattern. Source `terrainComposition.ts`, `horticulture.ts`. Test typecheck, build and day/night captures. Result inspected at maximum zoom.
 - [x] Base terrain materials remain continuous for grass, forest, dirt, sand, stone, snow, rock, beach and water layers. Sources terrain and district modules. Geography and screenshots passed.
-- [-] Organic material transitions use mixed snow bands, authored shore curves, deterministic multi-scale meadow variation and a shared edge-blend mask. A full shader/autotile mask for every terrain pair remains open.
+- [-] Organic material transitions use mixed snow bands, authored shore curves, deterministic multi-scale meadow variation, a shared edge-blend mask and a deterministic pairwise transition pattern. Full shader/autotile call-site integration for every terrain pair remains open.
 - [x] Grass has multiple compatible shades, grass blades, flowers, stones and contact shadows. Source `terrainComposition.ts`. Maximum-zoom farm capture inspected.
 - [x] Parks and gardens retain curved paths, planters, varied trees, benches and fountains. Sources district and horticulture modules. Northwest and resort captures inspected.
 - [x] Beach and waterfront include sand, wet-water edge, piers, rocks and promenades. Sources coast and waterfront modules. South capture inspected.
