@@ -24,6 +24,7 @@ const ink = '#30293d',
   ivory = '#fff4d8',
   gold = '#ffae34';
 // Cache the foliage and the walk separately from the animated inhabitants.
+const habitatTrim=['#a2e3ec','#69c3be','#f5d378','#df8d59'];
 let westGround: HTMLCanvasElement | undefined;
 function westGarden() {
   if (westGround) return westGround;
@@ -36,20 +37,28 @@ function westGarden() {
   const {box:r, oval, stroke} = tools(g);
   g.lineCap='round';
   g.lineJoin='round';
-  for (const [x,y] of overlooks) {
-    oval(x,y-17,40,26,'#284533');
-    oval(x,y-19,39,25,'#6a9347');
-    oval(x+28,y-7,14,18,'#699756');
-  }
-  for(let i=0;i<148;i++){
-    const x=-84+(i*29)%80, y=395+(i*57)%184;
-    const a=overlooks[Math.floor((y-395)/48)];
-    if (x < -77 && y>553 || x > -19 && x < -7) continue;
-    if(Math.hypot((x-a[0])*.65,y-a[1]+18)>27) continue;
-    oval(x,y,4,3,'#294f42');
-    oval(x-.3,y-1.6,3.8,2.7,i%3?'#388046':'#677b39');
-    oval(x-.7,y-2.8,2.7,1.6,i%3?'#72a448':'#afbc53');
-    if(i%4===0) r(x,y-4,1.6,1.4,i%8?'#fff5b4':'#ffb194');
+  // Keep the full deck and the adjacent viewing rail free of foliage.
+  // Vary the coping and planting with the habitat, from ice to savanna.
+  for (const [i,[x,y]] of overlooks.entries()) {
+    const trim=habitatTrim[i];
+    oval(x,y-20,38,22,'#253843');
+    oval(x,y-21,37,21,trim);
+    oval(x,y-21,36,20,'#3b5552');
+    for(let j=0;j<20;j++){
+      const a=j*Math.PI/10;
+      const u=x+35*Math.cos(a), v=y-21+19*Math.sin(a);
+      if(u>-21 || v>y-8)continue;
+      if(i===0){
+        stroke(`M${u-2} ${v}l2 -3 2 3`,2,'#d7f8ff');
+        r(u-2,v,4,1,'#6ea7c5');
+      }else{
+        for(let l=-1;l<=1;l++){
+          const h=2+((j+i+l)%3);
+          stroke(`M${u} ${v}l${l*2} -${h}`,1.5,l===1?'#365431':'#8cba54');
+        }
+        if(j%2)r(u-.75,v-3,1.5,1.5,trim);
+      }
+    }
   }
   const route = 'M-13 416V576 '+overlooks.map(([x,y])=>'M-13 '+y+'H'+x).join(' ');
   for(const [w,col] of [[12,ink],[11,'#926352'],[9,'#fed89c'],[8,'#ce9965']] as const) stroke(route,w,col);
@@ -85,7 +94,7 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
     c.scale(.38,.39);
     const rim=new Path2D('M-80 -8 Q-83 -36 -45 -37 Q30 -52 68 -28 Q99 -1 70 28 Q53 46 -18 40 Q-89 41 -80 -8Z');
     c.lineWidth=9;c.strokeStyle='#263c37';c.stroke(rim);
-    c.lineWidth=5;c.strokeStyle=i===0?'#99bacc':'#b49462';c.stroke(rim);
+    c.lineWidth=5;c.strokeStyle=habitatTrim[i];c.stroke(rim);
     c.clip(rim);
     c.translate(-90,-45);
     animals(c,i,t,i===stop?feedingRail(i, elapsed).progress:0,true);
