@@ -1,4 +1,4 @@
-import { crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
+import { civicAvenue, crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
 import { track } from './streetTrack';
 
 type Point = { x:number; y:number };
@@ -45,6 +45,18 @@ export function roadDashes() {
   return dashes;
 }
 
+/** Cyan transit guides use the same authored civic avenue as the traffic mask. */
+export function roadTransitGuides() {
+  const path = track(civicAvenue);
+  const guides: Point[][] = [];
+  for (let start = 0; start < path.length; start += 22) {
+    const points = path.slice(start, Math.min(path.length, start + 11));
+    if (points.length < 2 || points.some(reserved)) continue;
+    guides.push(points);
+  }
+  return guides;
+}
+
 export function paintRoadDashes(c:CanvasRenderingContext2D) {
   c.save();
   c.lineCap='butt';
@@ -56,9 +68,24 @@ export function paintRoadDashes(c:CanvasRenderingContext2D) {
     for(let i=1;i<points.length;i++)path.lineTo(points[i].x,points[i].y);
   }
   for(const kind of Object.keys(paths) as Class[]){
+    c.strokeStyle='#161a2b80';
+    c.lineWidth=paint[kind].width+1.4;
+    c.stroke(paths[kind]);
     c.strokeStyle=paint[kind].color;
     c.lineWidth=paint[kind].width;
     c.stroke(paths[kind]);
   }
+  const transit = new Path2D();
+  for (const points of roadTransitGuides()) {
+    transit.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) transit.lineTo(points[i].x, points[i].y);
+  }
+  c.strokeStyle='#122536b0';
+  c.lineWidth=2.2;
+  c.stroke(transit);
+  c.setLineDash([]);
+  c.strokeStyle='#58e6e2';
+  c.lineWidth=.85;
+  c.stroke(transit);
   c.restore();
 }

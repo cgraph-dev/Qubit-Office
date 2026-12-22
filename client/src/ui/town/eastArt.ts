@@ -299,7 +299,9 @@ function terminal(c: C) {
   panel(124, 76, 92, 40, '#d7d9d4');
   roof(120, 54, 100, 21, '#537591');
   for (const x of [129, 141, 188, 200]) glass(x, 84, 11, 20);
-  entry(170, 116, '#254364');
+  // Match the HQ interior palette with a deep teal entrance, warm brass trim
+  // and paired recessed glass bays.
+  entry(170, 116, '#247573');
   // The central hall has a carved timber gable. The wings retain their
   // roof glazing and keep the runway and baggage lanes visible.
   for (const x of [126, 154, 183, 211]) {
@@ -412,6 +414,17 @@ function terminal(c: C) {
       box(x + 2, 115 + j * 3, 4, 1, '#ffd378');
       box(x + 8, 115 + j * 3, 9 - j, 1, '#72e2d7');
     }
+  }
+  panel(145, 121, 50, 3, '#24253b');
+  box(147, 122, 46, 1, '#ffd589');
+  for (const x of [151, 188]) {
+    box(x, 109, 8, 5, '#24253b');
+    box(x + 1, 110, 6, 3, '#efa650');
+    box(x + 1, 110, 2, 1, '#fff5b4');
+  }
+  for (const x of [133, 207]) {
+    box(x, 69, 2, 43, '#24253b');
+    box(x + 1, 70, .7, 40, '#ffd589');
   }
 }
 

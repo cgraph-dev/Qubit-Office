@@ -168,6 +168,18 @@ export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:Canva
     c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);
   }
   c.fillStyle=finish;c.fill(path,'evenodd');
+  if (!road) {
+    // Shared HQ-style paving seam. It gives every pedestrian surface a clear
+    // edge without adding a second geometry layer over the road mask.
+    c.strokeStyle='#6f627050';
+    c.lineWidth=.85;
+    c.setLineDash([3,5]);
+    c.stroke(path);
+    c.setLineDash([]);
+    c.strokeStyle='#fff4d040';
+    c.lineWidth=.45;
+    c.stroke(path);
+  }
   c.restore();
 }
 
