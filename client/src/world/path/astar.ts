@@ -46,7 +46,7 @@ export class PathFinder {
    * de partida e COM o destino. O ponto de partida pode estar bloqueado (ex.: personagem num assento).
    * Retorna false se não houver caminho.
    */
-  find(sx: number, sy: number, gx: number, gy: number, out: number[]): boolean {
+  find(sx: number, sy: number, gx: number, gy: number, out: number[], penalty?: (from: number, to: number) => number): boolean {
     out.length = 0;
     const grid = this.grid;
     // Typed-array predecessor links require integer grid indices. Fractional
@@ -92,6 +92,7 @@ export class PathFinder {
         if (cell === BLOCKED) continue;
         if (this.closed[ni] === gen) continue;
         let cost = cell === SEAT && ni !== goal ? SEAT_COST : 1;
+        if (penalty) cost += penalty(cur, ni);
         if (dIn >= 0 && dIn !== k) cost += TURN_COST;
         const ng = gCur + cost;
         if (this.stamp[ni] === gen && ng >= this.g[ni]) continue;

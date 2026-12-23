@@ -33,3 +33,26 @@ it('keeps the airport approach clear of the north expressway lane between zebras
     expect(walking.walkable(x/4,34)).toBe(true);
   }
 });
+
+it('routes the visitor between selected doors, with walking transfers and an unchanged walking fallback', async () => {
+  const { bikeNetwork, lots } = await import('./harbor');
+  for(const [from,to] of [['tower','airport'],['airport','tower'],['tower','farm'],['tower','bank']]){
+    let [x,y]=lots[from];
+    const [u,v]=lots[to];
+    const path=directions(x,y,u,v,true);
+    let riding=0;
+    for(let i=0;i<path.length;i+=2){
+      const a=path[i],b=path[i+1];
+      expect(Math.abs(a-x)+Math.abs(b-y)).toBe(8);
+      expect(walking.walkable(a/8,b/8)).toBe(true);
+      const lane=bikeNetwork.lane(x,y,a,b);
+      if(lane!==undefined){
+        expect(cycleSections().some(s=>s.y*2===lane && Math.min(a,x)>=2*s.left && Math.max(a,x)<=2*s.right)).toBe(true);
+        riding++;
+      }
+      x=a;y=b;
+    }
+    expect([x,y]).toEqual([u,v]);
+    expect(riding>0).toBe(to!=='bank');
+  }
+});

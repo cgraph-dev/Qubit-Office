@@ -1,3 +1,4 @@
+import { bikePaths } from './bikePaths';
 import { cycleRoute, cyclistAt } from './cycling';
 import { reserveStreetFeet } from './streetClearance';
 import { landingLights } from './landingLights';
@@ -605,9 +606,10 @@ export const walking = {
   },
 };
 const finder = new PathFinder(routes);
-export function directions(x: number, y: number, tx: number, ty: number) {
+export const bikeNetwork = bikePaths(routes, northRows);
+export function directions(x: number, y: number, tx: number, ty: number, bike = false) {
   const result: number[] = [];
-  finder.find(x / 8, y / 8 + northRows, tx / 8, ty / 8 + northRows, result);
+  finder.find(x / 8, y / 8 + northRows, tx / 8, ty / 8 + northRows, result, bike ? bikeNetwork.penalty : undefined);
   return result.map((v, i) => (v - (i % 2 ? northRows : 0)) * 8);
 }
 

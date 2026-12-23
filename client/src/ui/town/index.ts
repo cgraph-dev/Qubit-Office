@@ -632,7 +632,7 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
     if(id==='city')return overview();
     const target=Array.from(destinations.options).find(o=>o.value===id);
     if(target)visit(id,target.text);
-  },id=>{if(map.hidden)overview();return walkRoute(id);});
+  },(id,bike)=>{if(map.hidden)overview();return walkRoute(id,bike);});
   const instruction = group(dialog, 'p');
   instruction.className = 'town-help';
   instruction.textContent = tr(

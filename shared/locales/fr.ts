@@ -2,6 +2,15 @@
 // As lacunas {0}, {1}... (e as nomeadas, como {sala}) precisam aparecer na tradução, em qualquer ordem.
 // Chave ausente = o texto fica em PT. `npm run i18n:check` lista os textos sem tradução e as chaves que sobraram.
 export const FR: Readonly<Record<string, string>> = {
+  "Modo de viagem": "Mode de déplacement",
+  "A pé": "À pied",
+  "Bicicleta + caminhada": "Vélo et marche",
+  "Sem rota para {0}": "Aucun itinéraire vers {0}",
+  "Pedalando e caminhando até {0}": "À vélo et à pied vers {0}",
+  "Sem ciclovia nesta rota. Caminhando até {0}": "Pas de piste cyclable. À pied vers {0}",
+  "Caminhando até {0}": "À pied vers {0}",
+  "Ir de bicicleta até {0}": "Aller à vélo vers {0}",
+  "Caminhar até {0}": "Aller à pied vers {0}",
   "Abrir Qubit CLI": "Ouvrir Qubit CLI",
   "Abrir Codex": "Ouvrir Codex",
   "Abrir OpenCode": "Ouvrir OpenCode",

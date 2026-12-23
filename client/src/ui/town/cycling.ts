@@ -61,26 +61,24 @@ export function cyclistAt(stops: Stop[], seconds:number) {
 
 export type Cyclist = ReturnType<typeof cyclistAt>;
 
-export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) {
-  const {box,disc,oval}=tools(c);
-  const [ink,coat,gold,light]=finishes.grove;
-  const k=cityScale.standingHeight/30;
-  c.save();
-  c.translate(p.x,p.y);
-  c.scale(k*p.dir,k/groundPitch);
-  oval(1,0,p.vertical?7:14,3,'#22203d48');
-  const step=Math.sin(p.pedal);
-  c.lineCap='round';
-  c.lineJoin='round';
-  function line(color:string,width:number,...pts:number[]) {
+function bikeLine(c:CanvasRenderingContext2D,color:string,width:number,...pts:number[]) {
     c.strokeStyle=color;
     c.lineWidth=width;
     c.beginPath();
     for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
     c.stroke();
   }
+
+// Local coordinates, facing right, origin at tire contact.
+export function bicycle(c:CanvasRenderingContext2D, vertical:boolean, night:number) {
+  const {box,disc}=tools(c);
+  const [ink,,gold,light]=finishes.grove;
+  const line=bikeLine.bind(null,c);
   c.save();
-  const frameWidth=p.vertical ? .4 : 1;
+  c.lineCap='round';
+  c.lineJoin='round';
+  c.save();
+  const frameWidth=vertical ? .4 : 1;
   c.scale(frameWidth,1);
   for(const x of [-9,9]){
     disc(x,-5,5.5,ink);
@@ -97,6 +95,22 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
   disc(9,-11,1.6,night>.2?'#fffbd1':light);
   disc(-12,-10,1.4,'#ff5773');
   c.restore();
+  c.restore();
+}
+
+export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) {
+  const {box,disc,oval}=tools(c);
+  const [ink,coat,gold,light]=finishes.grove;
+  const k=cityScale.standingHeight/30;
+  c.save();
+  c.translate(p.x,p.y);
+  c.scale(k*p.dir,k/groundPitch);
+  oval(1,0,p.vertical?7:14,3,'#22203d48');
+  const step=Math.sin(p.pedal);
+  c.lineCap='round';
+  c.lineJoin='round';
+  const line=bikeLine.bind(null,c);
+  bicycle(c,p.vertical,night);
   const dx=p.ride?0:-3,dy=p.ride?1:-2;
   c.translate(dx,dy);
   for(const side of [-1,1]){

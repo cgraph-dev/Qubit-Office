@@ -1,3 +1,4 @@
+import { bicycle } from './cycling';
 import { changeClosure, roadAt, type StreetPoint } from './diversions';
 import { cityLighting } from './cityLighting';
 import { prepareLights } from '../../art/town/facadeLights';
@@ -1113,14 +1114,18 @@ export function cityMap(
   }
   // A route may be empty both when already there and when disconnected.
   // Keep the current stride and reservation intact on an unreachable click.
-  function walkTo(p: ReturnType<typeof walker>, x: number, y: number, radius: number) {
+  // The route array belongs to one trip. A click, bus reservation or
+  // replacement itinerary changes its identity and ends cycling immediately.
+  let bikeTrip: number[] | undefined;
+  function walkTo(p: ReturnType<typeof walker>, x: number, y: number, radius: number, bike=false) {
     const stop = network.nearestWalkable(Math.round(x / 8), Math.round(y / 8), radius);
     if (!stop) return;
     const a=p.route[0]??p.x,b=p.route[1]??p.y;
     const start=network.nearestWalkable(Math.round(a/8),Math.round(b/8),3);
     if(!start)return;
     const sx=start.x*8,sy=start.y*8;
-    const path=connectedWalk(directions,sx,sy,stop.x*8,stop.y*8);
+    const find=bike && !classic ? (x:number,y:number,u:number,v:number)=>bay.directions(x,y,u,v,true) : directions;
+    const path=connectedWalk(find,sx,sy,stop.x*8,stop.y*8);
     if(!path)return;
     return p.x!==sx||p.y!==sy?[sx,sy,...path]:path;
   }
@@ -2773,7 +2778,8 @@ export function cityMap(
           p.y = p.route.at(-1)!;
           p.route = [];
         } else {
-          p.dir = advanceWalker(p, dt, p === me, hold);
+          const riding=p===me && p.route===bikeTrip && bay.bikeNetwork.lane(p.x,p.y,p.route[0],p.route[1])!==undefined;
+          p.dir = advanceWalker(p, riding ? dt*1.6 : dt, p === me, hold);
           p.walk = true;
         }
       }
@@ -2824,18 +2830,20 @@ export function cityMap(
       const carrying = received || delivery === 2 ? 'papers' : delivery === 1 ? 'box' : undefined;
       const stairs = doorstep && !quiet.checked ? stairPose(entry) : undefined;
       const opacity = crossingDoor ? p.doorAlpha : stairs?.alpha ?? 1 - entry;
+      const lane=p===me && p.route===bikeTrip && p.route.length
+        ? bay.bikeNetwork.lane(p.x,p.y,p.route[0],p.route[1]) : undefined;
       const sprite = characterSprite({
         appearance: p === me ? visitor.look : appearanceFromSeed(p.seed, { look: a?.look, parts: a?.parts, sub: a?.kind === 'sub' }),
         held: errand ? errand.held : carrying ?? outing?.held,
         dir: swing ? ((gesture!.point.x) < p.x ? 'left' : 'right') : outing?.dir ?? (chatting ? (spot.side < 0 ? 'right' : 'left') : watchingFair ? 'up' : resting ? 'down' : p.dir),
-        seated: !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
-        pose: swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
+        seated: lane!==undefined || !!resting || !!(outing && 'seated' in outing && outing.seated) || outing?.pose === 'sit' || outing?.pose === 'wait',
+        pose: lane!==undefined ? 'sit' : swing || react || (hello && !quiet.checked) ? 'raise_hand' : errand ? errand.pose : outing?.pose ?? (speaking ? 'talk' : resting ? 'sit' : p.walk || p.inside ? 'walk' : 'stand'),
         frame: stairs?.frame ?? (p.walk ? strideFrame(p) : Math.floor(clock * (outing?.pose === 'walk' ? 9 : 2))),
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
           : Math.round(p.x + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
-        y = resting?.[1] ?? Math.round(p.y + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
+        y = lane ?? resting?.[1] ?? Math.round(p.y + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       c.globalAlpha = opacity;
       {
@@ -2867,7 +2875,14 @@ export function cityMap(
           c.fillRect(x + 6 + i, y - 4 - (i % 3) * 1.5, 2, 2);
         }
       }
-      c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay);
+      if(lane!==undefined){
+        c.save();
+        c.translate(x,y);
+        c.scale(p.route[0]<p.x?-1:1,1);
+        bicycle(c,false,ambient.night);
+        c.restore();
+      }
+      c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay - (lane!==undefined ? 6 : 0));
       if (typeof photo==='number' && photo>1 && photo<3) {
         c.fillStyle='#24304c';
         c.fillRect(x+5,y-23,9,7);
@@ -3124,17 +3139,20 @@ export function cityMap(
   return {
     map,
     buttons,
-    walkRoute(id:string){
+    walkRoute(id:string,bike=false): false | "bike" | "walk" {
       const lot=gate(id);
       if(!lot)return false;
       const [x,y]=lot;
-      const route=walkTo(me,x,y,18);
+      const route=walkTo(me,x,y,18,bike);
       if(!route||!cancelApproach())return false;
       follow.value='';browsing=false;seat=undefined;
+      const riding=bike && !classic && route.some((u,i) => i%2===0 &&
+        bay.bikeNetwork.lane(i?route[i-2]:me.x,i?route[i-1]:me.y,u,route[i+1])!==undefined);
+      bikeTrip=riding?route:undefined;
       me.route=route;
       pulseAt(x,y);
       ctx.citySound?.('waypoint');
-      return true;
+      return riding?'bike':'walk';
     },
     visitorIdentity: visitor.identity,
     finishInOffice(done: () => void) {

@@ -46,7 +46,7 @@ function workspace(){
   return id;
 }
 export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectElement,
-  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],rooms:Rooms,openDesks:()=>void,navigate:(id:string)=>void,walk:(id:string)=>boolean) {
+  visitors:()=>AgentInfo[],cast:()=>AgentInfo[],rooms:Rooms,openDesks:()=>void,navigate:(id:string)=>void,walk:(id:string,bike:boolean)=>false | "bike" | "walk") {
   const portraits=new Map(locals.map(a=>[a.id,a]));
   const destinations=Array.from(menu.options).filter(o=>o.value && !['classic','harbor','tower'].includes(o.value));
   const places=new Map(destinations.map(o=>[o.value,o.text]));
@@ -488,9 +488,15 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
       ()=>void request({kind:'discovery',enabled:!team.discovery})));
     body.append(area);
   }
+  let byBike=false;
   function buildings(){
     const find=h('input',{attrs:{placeholder:tr('Destinos')}});
     find.value=filterValue;
+    const mode=h('select',{attrs:{'aria-label':tr('Modo de viagem')}});
+    mode.add(new Option(tr('A pé'),'walk'));
+    mode.add(new Option(tr('Bicicleta + caminhada'),'bike'));
+    mode.value=byBike?'bike':'walk';
+    mode.onchange=()=>{byBike=mode.value==='bike';filter();};
     const list=h('div',{class:'crew-buildings'});
     const filter=()=>{
       list.replaceChildren();
@@ -515,19 +521,21 @@ export function cityTeam(ctx:UiContext,city:HTMLDialogElement,menu:HTMLSelectEle
         b.title=logic.purpose+' · '+logic.interactions.join(', ');
         b.append(h('small',{text:running.length?'● Live':office.length?office.length+' staff':'›'}),h('small',{text:logic.department+' · '+logic.purpose}));
         const route=btn('',()=>{
-          const found=walk(id);
-          notice.textContent=found?'Walking to '+name:'No walking route · '+name;
+          const found=walk(id,byBike);
+          notice.textContent=!found ? tr('Sem rota para {0}',[name]) :
+            found==='bike' ? tr('Pedalando e caminhando até {0}',[name]) :
+            byBike ? tr('Sem ciclovia nesta rota. Caminhando até {0}',[name]) : tr('Caminhando até {0}',[name]);
           if(found&&ctx.isNarrow())toggle(false);
         });
         route.className='crew-walk';
-        route.title='Walk to '+name;
+        route.title=byBike?tr('Ir de bicicleta até {0}',[name]):tr('Caminhar até {0}',[name]);
         route.setAttribute('aria-label',route.title);
         route.append(cityBadge('route'));
         list.append(h('div',{class:'crew-destination'},b,route));
       }
     };
     find.oninput=filter;filter();
-    directoryBody.append(find,list);
+    directoryBody.append(h('div',{class:'crew-route-search'},find,mode),list);
   }
   function settings(m:Member){
     const role=h('input',{attrs:{maxlength:240,'aria-label':tr('Função')}});role.value=m.role;
