@@ -14,16 +14,23 @@ const paving: Record<Finish, FloorKind> = {
   coast: 'wood', hearth: 'wood', grove: 'sidewalk', transit: 'concrete',
 };
 
-export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass' | 'promenade') {
+export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass' | 'promenade' | 'street') {
   const cached = materials.get(style);
   if (cached) return cached;
   const tile = document.createElement('canvas');
   tile.width = tile.height = TILE * (style === 'grass' ? 32 : 16);
   const g = tile.getContext('2d')!;
-  if (style === 'grass') g.fillStyle = terrainPattern(g, 'meadow');
-  if (style === 'grass') g.fillRect(0, 0, tile.width, tile.height);
-  else drawFloor(g, style === 'promenade' ? 'sidewalk' : paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
-  if (style !== 'grass') {
+  if (style === 'grass') {
+    g.fillStyle = terrainPattern(g, 'meadow');
+    g.fillRect(0,0,tile.width,tile.height);
+  } else if (style === 'street') {
+    // Let HQ's seeded aggregate show through a common bitumen wash. Keep
+    // contrast below the level of lane paint and remove random overlay dots.
+    drawFloor(g,'street',0,0,tile.width,tile.height,{seed:227});
+    g.fillStyle='#40445be8';
+    g.fillRect(0,0,tile.width,tile.height);
+  } else {
+    drawFloor(g, style === 'promenade' ? 'sidewalk' : paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
     const [stone, light] = pavingStone[style === 'promenade' ? 'civic' : style];
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = stone;

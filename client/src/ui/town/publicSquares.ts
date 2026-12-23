@@ -1,3 +1,5 @@
+import { pot } from './roomPlants';
+import { streetDoor } from './automaticDoor';
 import { sidewalkStone } from './streetMaterials';
 import { coffeeStand, patioTable, koiBridge, koi, stall } from './courtDetails';
 import { fountain, basin } from './fountain';
@@ -212,7 +214,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     for(let i=-16;i<16;i+=8){
       box(x+i+1,y-21,7,1,'#c9ffff');
       box(x+i+1,y-13,7,5,'#30666b');
-      oval(x+i+4,y-10,3,3,'#59a862');
+      pot(c,x+i+4,y-5,7,i<0?'fern':'flower',x+i);
     }
     live(x,y,[[0,-16,26,.76,'mint']],(g,t,n)=>{
       for(const i of [-16,8])glazing(g,i+1,-20,7,6,t+x+i*.04,n);
@@ -222,11 +224,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x+side*22-1,y-22,2,23,'#b27a44');
     }
     box(x-6,y-17,12,18,'#352438');
-    for(const u of [-5,1]){
-      box(x+u,y-16,4,15,'#97744c');
-      box(x+u,y-15,4,10,'#86cdce');
-      box(x+u,y-7,4,1,'#ffecae');
-    }
+    streetDoor(c,'garden',x,y,5.5,16,0);
     enamel(c,'grove',x,y-32);
   }
   // Theatre promenade with a fountain between the tree crowns.

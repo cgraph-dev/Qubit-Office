@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Entradas revelam vestíbulos mobiliados, estufas recebem vasos da sede e ruas usam o piso externo do escritório.
+
 - Cidade — Janelas, luminárias, passadeiras e piso do passeio usam os detalhes arquitetônicos da sede.
 
 - Cidade — Portas, portões e persianas das fachadas usam as animações e acabamentos das salas da sede.

@@ -4,7 +4,7 @@ import { groundPitch } from '../../art/town/projection';
 import { meadowMaterial } from './mapTerrainDetails';
 import { terrainProbe } from './pathMask';
 import { forestLayer } from './forestLayer';
-import { asphalt, ridgePaving, roadGrain } from './streetMaterials';
+import { asphalt, ridgePaving } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
 import { residentialPlot } from './residential';
@@ -75,7 +75,7 @@ export function* headlands() {
   stroke(river, 26, '#96dad1');
   stroke(river, 21, '#3089ac');
   c.lineCap = 'round';
-  stroke(trail, 13, '#766c4a');
+  stroke(trail, 14, '#766c4a');
   stroke(trail, 13, '#c5ad70');
   stroke(trail, 10, '#dbc587');
   for (const [x, y] of ridgeBenches) {
@@ -85,10 +85,6 @@ export function* headlands() {
     c.fill();
   }
   c.fillStyle = '#24324688';
-  c.strokeStyle = roadGrain(c);
-  c.lineWidth = 10;
-  c.stroke(trail);
-  c.save(); c.lineCap="butt"; c.setLineDash([.4,5.6]); stroke(trail,10,"#8d633d66"); c.restore();
   c.fillRect(32, -51, 69, 18);
   for (let x = 32; x <= 98; x += 3) {
     c.fillStyle = x % 2 ? '#915c39' : '#c08e52';

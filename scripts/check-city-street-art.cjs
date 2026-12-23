@@ -15,7 +15,9 @@ async function review(){
       export {parasol,pavilion,resortLights} from './resort';
       export {lines} from './journeys';
       export {roofProfiles} from './materials';
-      export {residences} from './residential';
+      export {groundPitch} from '../../art/town/projection';
+      export {cityScale} from '../../art/town/cityScale';
+      export {residences,residentialLayers} from './residential';
     `
   }});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -68,6 +70,37 @@ async function review(){
         if(![.5,1,1.5,2].some(t=>frame(t,1)!==lit))throw Error('Static animation at '+key);
         if(lit!==frame(0,1))throw Error('Drift with paused clock at '+key);
       }
+      // Isolate only the opening amount at one clock time. Check that the
+      // entrance remains under the centre of each actual house sprite.
+      const homes=document.createElement('canvas');
+      homes.width=240;homes.height=240;
+      const houseCanvas=homes.getContext('2d',{willReadFrequently:true});
+      const gallery=document.createElement('canvas');
+      gallery.width=720;gallery.height=residences.length*240;
+      const galleryContext=gallery.getContext('2d');
+      for(const [i,home] of cityArt.residentialLayers().entries()) {
+        const {x,y,height}=residences[i];
+        const anchor=207-4*height*.04;
+        const top=anchor-cityArt.cityScale.doorHeight*2;
+        const poses=[0,.5,1,0].map((amount,j)=>{
+          houseCanvas.resetTransform();
+          houseCanvas.clearRect(0,0,240,240);
+          houseCanvas.setTransform(2,0,0,2*cityArt.groundPitch,120-x*4,207-y*4*cityArt.groundPitch);
+          home.paint(houseCanvas,3,new Map([['home/'+x+'/'+y,amount]]),.5);
+          if(j<3)galleryContext.drawImage(homes,j*240,i*240);
+          return new Uint32Array(houseCanvas.getImageData(0,0,240,240).data.buffer);
+        });
+        let changes=0;
+        for(let k=0;k<poses[0].length;k++){
+          if(poses[3][k]!==poses[0][k])throw Error('Door did not close at '+x+','+y);
+          if(poses[0][k]===poses[2][k])continue;
+          if(Math.abs(k%240-120)>cityArt.cityScale.homeOpening+1 || Math.floor(k/240)<Math.floor(top) || Math.floor(k/240)>Math.floor(anchor))
+            throw Error('Door outside entry at '+x+','+y+' pixel '+k%240+','+Math.floor(k/240));
+          changes++;
+        }
+        if(changes<100 || !poses[1].some((v,k)=>v!==poses[0][k]) || !poses[1].some((v,k)=>v!==poses[2][k]))
+          throw Error('Static house door at '+x+','+y);
+      }
       const sites=shelters.map(([x,y,name])=>name+' '+x);
       const shades=Array.from({length:28},(_,i)=>'resort '+i);
       const props=['tree','pine',...['parasol','flowers','rock','lamp','bush'].flatMap(name=>[0,1,2,3].map(i=>name+' '+i))];
@@ -106,9 +139,10 @@ async function review(){
         g.drawImage(tile,x,y);
         g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
       }
-      return {birdSheet:birds.toDataURL(),water:water.length,squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+      return {homeSheet:gallery.toDataURL(),birdSheet:birds.toDataURL(),water:water.length,squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
-    const {image,birdSheet,...counts}=result;
+    const {image,birdSheet,homeSheet,...counts}=result;
+    if(process.argv[4])await fs.writeFile(process.argv[4],Buffer.from(homeSheet.split(',')[1],'base64'));
     if(process.argv[3])await fs.writeFile(process.argv[3],Buffer.from(birdSheet.split(',')[1],'base64'));
     assert.equal(counts.water,24);
     assert.equal(counts.squares,33);
