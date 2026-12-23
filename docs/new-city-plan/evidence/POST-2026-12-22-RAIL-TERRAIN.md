@@ -101,3 +101,10 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - [x] Inspected the rendered sheet. The initial paint check found clipped stripes at the northern boundary and collisions with rail and pier art. Adding street layers exposed three more covered samples at waterfront lamps and flags. Moved the fixtures down the piers and moved the fire station bench across the street. Final run passed all 1,989 samples (13 stripes × three points × 51 crossings) and 756 east district compositions. All 42 paths passed with 146 intentional exclusions among 20,920 positions.
 - [x] 62 tests in nine suites, geography, 2,352 destination pairs, typecheck and client build passed. The built mock app passed 224 pan frames, 12 asphalt samples, one arrow and nine door hits. Traffic and 14 closure checks passed before the final bench move.
 - [ ] The contact sheet uses time zero and daytime lighting with street layers. It excludes moving traffic. Independent resort markings and arbitrary animation, weather and UI timing still need separate coverage.
+
+## Eastern crossing review · 7b026727
+
+- [x] Connected all 15 eastern markings to the traffic controller. Verified waiting and release at 30 approaches with a simulated vehicle. The campus test also samples an actual express shuttle timetable over a full period for approaching buses at (3284, 368).
+- [x] Inspected the [30 crossing views](streets-dec23/eastern.png). The bottom half includes lamp fixtures on the same daylight ground for obstruction checks. Verified 852 expected stripe runs across three scan lines per view and repeated 1,989 mainland paint samples. All 42 paths and 756 east district combinations passed.
+- [x] Passed 102 tests in 11 focused suites, client build, typecheck, geography, 2,352 destination pairs, traffic, 14 single closures and the built street checks including 224 pan frames and nine door hits.
+- [ ] These captures isolate fixtures. Full night compositing, unscheduled diversions, every vehicle phase, weather and UI timing are outside this check.
