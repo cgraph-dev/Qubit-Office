@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Vitrines e entradas com móveis da sede por endereço, acesso às quatro estufas e novos pisos nas áreas de lazer.
+
 - Cidade — Fazenda na península rural com ônibus e praça no antigo terreno. Pisos da sede com bordas graduais, pátios mobiliados e acessos às seis lojas da praia.
 
 - Cidade — Escolha um destino a pé ou de bicicleta. O visitante usa as ciclovias e segue a pé nas travessias.

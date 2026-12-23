@@ -9,6 +9,8 @@ const renderer = buildSync({
   stdin: {
     resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
     contents: `
+import {streetRoom,streetPlans} from './streetRooms';
+import {FURNITURE} from '../../art/api';
 import {frontage} from './frontage';
 import {lots} from './harbor';
 import {isEast,eastArt} from './eastArt';
@@ -22,6 +24,29 @@ frame.width=400;frame.height=300;
 const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
 sheet.width=frame.width*5;sheet.height=Math.ceil(sites.length/5)*frame.height;
 
+window.rooms=()=>{
+  const plans=[...sites,'garden','beach'];
+  const gallery=document.createElement('canvas'),ctx=gallery.getContext('2d');
+  gallery.width=6*280;gallery.height=6*132;
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#182033';ctx.fillRect(0,0,gallery.width,gallery.height);
+  ctx.fillStyle='#fff3c8';ctx.font='bold 14px monospace';
+  const rooms=new Set();
+  for(const [i,id] of plans.entries()){
+    const [,,left,centre,right]=streetPlans[id];
+    if([left,right].some(k=>FURNITURE[k].footprint.w>1)||FURNITURE[centre].footprint.w>3)
+      throw Error('Aisle encroachment '+id);
+    const x=i%6*280+8,y=Math.floor(i/6)*132+6;
+    const door=streetRoom(id,'door'),pane=streetRoom(id,'window');
+    if(door!==streetRoom(id,'door')||pane!==streetRoom(id,'window'))throw Error('Cache '+id);
+    ctx.drawImage(door,x,y,96,96);
+    ctx.drawImage(pane,x+100,y,160,96);
+    ctx.fillText(id,x,y+115);
+    rooms.add(pane.toDataURL());
+  }
+  if(rooms.size!==plans.length)throw Error('Duplicate display rooms');
+  return {count:rooms.size,sheet:gallery.toDataURL()};
+};
 window.inspectFacades=(night,save)=>{
   const failures=[];
   for(const [i,id] of sites.entries()){
@@ -83,6 +108,9 @@ window.inspectFacades=(night,save)=>{
   try {
     const p = await b.newPage();
     await p.evaluate(renderer);
+    const rooms=await p.evaluate(()=>window.rooms());
+    console.log(rooms.count,'distinct HQ displays');
+    if(process.env.CITY_SHEET)writeFileSync(process.env.CITY_SHEET+'-rooms.png',Buffer.from(rooms.sheet.split(',')[1],'base64'));
     for (const light of ['day', 'dusk', 'night']) {
       const { count, failures, sheet } = await p.evaluate(
         ([night, save]) => window.inspectFacades(night, save),

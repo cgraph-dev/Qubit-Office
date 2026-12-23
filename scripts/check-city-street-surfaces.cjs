@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {greenhouseGates} from './publicSquares';
     export {harbor,width,height,lots} from './harbor';
     export {farmRoad,shoreActivity} from './expansion';
     export {shelter,scheduledTraffic} from './transit';
@@ -91,14 +92,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           misses.set(block,(misses.get(block)||0)+1);
         }
       });
-      const positions={parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[4344,517],farmBus:[4270,625],squareCourt:[1464,292],campus:[3410,564],swim:[3756,466],zooCourt:[3125,578],beachRow:[3278,787],gardens:[2730,841],shrine:[2640,507],terminal:[3284,80],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+      const positions={
+        ...Object.fromEntries(Object.entries(lots).map(([id,[x,y,,h]])=>['venue-'+id,[x/2,y/2-h/4]])),
+        parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[4344,517],farmBus:[4270,625],squareCourt:[1464,292],campus:[3410,564],swim:[3756,466],zooCourt:[3125,578],beachRow:[3278,787],gardens:[2730,841],shrine:[2640,507],terminal:[3284,80],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;
         c.setTransform(scale,0,0,scale*town.groundPitch,canvas.width/2-2*x*scale,canvas.height/2-2*y*scale*town.groundPitch);
         c.save();
         city.ground(c,time);
-        for(const id of ['farm','garden','park','court','pool','football','beach']){
+        for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
           const [a,b,w,h]=stage;
           if(Math.abs(x*2-a)>w/2+320 || y*2<b-h-250 || y*2>b+250)continue;
@@ -130,6 +133,18 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           town.paintVehicle(c,{...bus,model:town.scheduledTraffic().models.bus});
         }
         crops[name]=canvas.toDataURL();
+        if(name==='orchard'){
+          for(const gate of town.greenhouseGates){
+            const layer=city.layers.find(l=>Math.abs(l.x-2*gate.x)<=4 && Math.abs(l.y-2*gate.y)<=4);
+            if(!layer)throw Error('Missing greenhouse '+gate.x);
+            paint(layer.x/2,layer.y/2,4,'none',0);
+            const closed=c.getImageData(465,256,30,44).data;
+            layer.paint(c,4,new Map([['home/'+gate.x+'/'+gate.y,1]]),0);
+            const open=c.getImageData(465,256,30,44).data;
+            if(!closed.some((v,i)=>v!==open[i]))throw Error('Static greenhouse '+gate.x);
+            crops['glasshouse-'+gate.x]=canvas.toDataURL();
+          }
+        }
         if(name==='beachRow'){
           const closed=c.getImageData(432,216,96,116).data;
           for(const layer of city.layers)if(layer.x===6560 && layer.y===1548)

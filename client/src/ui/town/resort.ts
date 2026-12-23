@@ -1,3 +1,4 @@
+import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
@@ -99,16 +100,20 @@ export function parasol(c: C, x: number, y: number, index:number) {
   oval(x-.5,y-20.5,.7,.5,linen);
 }
 
+// Surf rental, provisions, observatory, nursery, café and visitor desk.
+const shopRooms=['beach','market','tech','garden','cafe','hotel'] as const;
 export function pavilion(c: C, x: number, style:number) {
   const [frame,color,brass,glint]=finishes[styles[style]];
   const { box } = tools(c);
   box(x - 56, 60, 118, 27, '#56383359');
   box(x - 52, 37, 104, 42, ink);
   box(x - 51, 38, 102, 39, '#de9d63');
+  const display=streetRoom(shopRooms[style],'window');
   for (let u = -47; u < 48; u += 16) {
     box(x + u, 46, 15, 29, ink);
     box(x + u + 1, 47, 13, 22, '#316079');
-    box(x + u + 2, 48, 11, 7, '#86d2d6');
+    c.drawImage(display,u<0?0:display.width/2,0,display.width/2,display.height,x+u+1,47,13,22);
+    box(x + u + 2, 48, 11, 7, '#86d2d655');
     box(x + u + 7, 47, 1, 25, linen);
     box(x + u, 58, 14, 1, '#e5af78');
   }
@@ -168,7 +173,7 @@ export function pavilion(c: C, x: number, style:number) {
   ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
   box(x-15,53,30,25,frame);
-  streetDoor(c,'beach',x,78,13,24,0);
+  streetDoor(c,shopRooms[style],x,78,13,24,0);
   for(const d of [-52,48,-18,14]){
     box(x+d,46,4,32,frame);
     box(x+d+1,47,2,30,color);
@@ -293,7 +298,7 @@ export function resortLights():StreetLayer[] {
   shops.forEach((u,i)=>at(u,78,(c,t,n,doors)=>{
     const {x,y}=beachGates[i];
     const open=doors.get('home/'+x+'/'+y);
-    if(open)streetDoor(c,'beach',0,0,13,24,open);
+    if(open)streetDoor(c,shopRooms[i],0,0,13,24,open);
     for(const side of [-1,1])sconce(c,side*16,-20,n);
   }));
   for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{

@@ -136,3 +136,12 @@ it('links every beach threshold to the airport without stepping into another sho
     }
   }
 });
+
+it('reaches each orchard glasshouse from the garden along its south apron',async()=>{
+  const {greenhouseGates}=await import('./publicSquares');
+  expect(greenhouseGates).toHaveLength(4);
+  for(const {x,y} of greenhouseGates){
+    const path=directions(lots.garden[0],lots.garden[1],x*2,y*2);
+    expect(path.slice(-4)).toEqual([x*2,y*2+8,x*2,y*2]);
+  }
+});

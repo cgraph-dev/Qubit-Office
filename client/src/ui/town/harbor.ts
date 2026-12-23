@@ -3,7 +3,7 @@ import { cycleRoute, cyclistAt } from './cycling';
 import { reserveStreetFeet } from './streetClearance';
 import { landingLights } from './landingLights';
 import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
-import { squareWalks } from './publicSquares';
+import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
 import { beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
@@ -584,7 +584,8 @@ linkApproaches(network,reserved);
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
-// Shop aisles belong to the beach parcel, beyond the public street grid.
+// One-way-in shop aisles terminate at doors, off the through street grid.
+for(const points of greenhouseWalks) trace(routes,northRows,points);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats

@@ -1,3 +1,4 @@
+import { greenhouseGates } from './publicSquares';
 import { bicycle } from './cycling';
 import { changeClosure, roadAt, type StreetPoint } from './diversions';
 import { cityLighting } from './cityLighting';
@@ -1779,7 +1780,7 @@ export function cityMap(
   },true);
   const captionWidths = new Map<string, number>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
-  for(const {x,y} of (classic?residences:[...residences,...beachGates])){
+  for(const {x,y} of (classic?residences:[...residences,...beachGates,...greenhouseGates])){
     const gate={x:x*2,y:y*2,id:'home/'+x+'/'+y};
     for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
       homeGates.set(Math.floor(u/32)+Math.floor(v/32)*1024,gate);

@@ -14,6 +14,11 @@ import { ledge, gable, cupola } from '../../art/town/roofForms';
 import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
+export const greenhouseGates = [
+  {x:1480,y:484}, {x:1552,y:484}, {x:1336,y:572}, {x:1404,y:572},
+];
+export const greenhouseWalks = greenhouseGates.map(({x,y}) =>
+  y===484 ? [x,y,x,504] : [x,y,x,592,1368,592]);
 export const squareWalks = [
   [736,716,992,716,992,744,1008,744],
   [304,144,304,104,200,104,200,144],
@@ -30,12 +35,12 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   const layers:StreetLayer[]=[];
   // Art is in landscape units. The sorted street layer and actors use double units.
   type Bulb = [dx:number,dy:number,radius:number,power:number,hue?:Parameters<typeof lamp>[5]];
-  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number)=>void){
+  function live(x:number,y:number,bulbs:Bulb[],draw:(g:CanvasRenderingContext2D,t:number,n:number,doors:Map<string,number>)=>void){
     layers.push({x:x*2,y:y*2,paint(g,t,_doors,n=0){
       g.save();
       g.translate(x*2,y*2);
       g.scale(2,2);
-      draw(g,t,n);
+      draw(g,t,n,_doors);
       g.restore();
     },glow(g,t,n){
       for(const [dx,dy,r,power,hue] of bulbs){
@@ -55,7 +60,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     for(const y of [484,570])floor(x-26,y-54,52,64,'grove');
   floor(62,370,116,82,'civic');
   // Stroke joined walks together so crossing paths never cap each other.
-  const walks=new Path2D(squareWalks.map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
+  const walks=new Path2D([...squareWalks,...greenhouseWalks].map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
   c.save();
   walks.moveTo(120,460);walks.lineTo(120,414);
   c.lineCap='butt';
@@ -212,7 +217,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x+i+1,y-13,7,5,'#30666b');
       pot(c,x+i+4,y-5,7,i<0?'fern':'flower',x+i);
     }
-    live(x,y,[[0,-16,26,.76,'mint']],(g,t,n)=>{
+    const gate=greenhouseGates.find(p=>Math.abs(p.x-x)<=2 && Math.abs(p.y-y)<=2)!;
+    const address='home/'+gate.x+'/'+gate.y;
+    live(x,y,[[0,-16,26,.76,'mint']],(g,t,n,doors)=>{
+      const open=doors.get(address);
+      if(open)streetDoor(g,'garden',0,0,5.5,16,open);
       for(const i of [-16,8])glazing(g,i+1,-20,7,6,t+x+i*.04,n);
     });
     for(const side of [-1,1]){

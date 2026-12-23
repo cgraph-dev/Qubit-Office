@@ -1,3 +1,4 @@
+import { streetRoom } from './streetRooms';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle, finishes, type Finish } from '../../world/layout/roomStyle';
 import { registerElevation, recordLight, backlight } from '../../art/town/facadeLights';
@@ -6,7 +7,7 @@ import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
 type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
-type Windows = { style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
+type Windows = { id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
@@ -17,7 +18,7 @@ export function beginWindows(sprite: HTMLCanvasElement, id: string) {
   let phase = 0;
   for (const ch of id) phase = (31 * phase + ch.charCodeAt(0)) % 997;
   registerElevation(sprite,id);
-  facades.set(sprite, { style: districtStyle(id), phase: phase / 100, panes: [] });
+  facades.set(sprite, { id, style: districtStyle(id), phase: phase / 100, panes: [] });
 }
 
 // Record apertures in backing pixels so nested scales, inset walls and the
@@ -148,6 +149,18 @@ export function paintWindows(
     // Narrow wings still need glazing at street zoom. Keep them out of
     // the visitor selection, and skip fine reflections at overview scale.
     if (Math.min(m.a * w, m.d * h) < (small ? 10 : 4)) continue;
+    // Crop in screen proportions so narrow sashes never compress furniture.
+    const size = Math.min(m.a*w,m.d*h);
+    if (!actor && size>12 && m.e+m.a*(x+w)>0 && m.e+m.a*x<c.canvas.width &&
+        m.f+m.d*(y+h)>0 && m.f+m.d*y<c.canvas.height) {
+      const room=streetRoom(windows.id,'window');
+      const scale=Math.max(m.a*w/room.width,m.d*h/room.height);
+      const sw=m.a*w/scale, sh=m.d*h/scale;
+      const alpha=c.globalAlpha;
+      c.globalAlpha=alpha*Math.min(1,(size-12)/9)*(.48+.32*brightness);
+      c.drawImage(room,(room.width-sw)/2,room.height-sh,sw,sh,x,y,w,h);
+      c.globalAlpha=alpha;
+    }
     c.fillStyle = lit ? '#a45636' : '#314566';
     c.fillRect(x, y, w, h * 0.18);
     c.fillStyle = '#28153055';
