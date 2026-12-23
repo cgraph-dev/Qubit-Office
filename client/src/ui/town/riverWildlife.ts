@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { contact } from './airEffects';
 import type { DayPhase } from '../../world/render/daylight';
 
@@ -36,10 +37,7 @@ export function paintWildlife(c: CanvasRenderingContext2D, phase: DayPhase, t: n
 export function wildlifeSprite(c: CanvasRenderingContext2D, kind: Species, t: number) {
   const ink = '#322635',
     cream = '#fff0cc';
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   c.save();
 
   if (kind !== 'otter') contact(c, 0, 0, kind === 'fox' ? 10 : 6);

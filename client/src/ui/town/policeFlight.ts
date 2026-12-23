@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
 import { setback } from '../../art/town/forecourt';
@@ -76,10 +77,7 @@ function oval(c: C, x: number, y: number, w: number, h: number, color: string) {
 }
 
 function helicopter(c: C, f: ReturnType<typeof policeFlight>) {
-  const box = (x: number, y: number, w: number, h: number, col: string) => {
-    c.fillStyle = col;
-    c.fillRect(x, y, w, h);
-  };
+  const { box } = tools(c);
   const panel = (col: string, ...points: number[]) => {
     c.beginPath();
     for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
@@ -153,10 +151,7 @@ function helicopter(c: C, f: ReturnType<typeof policeFlight>) {
 
 // Both locals walk between real doorsteps and the sliding passenger door.
 function walker(c: C, x: number, y: number, officer: boolean, t: number, alpha: number) {
-  const box = (u: number, v: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(u, v, w, h);
-  };
+  const { box } = tools(c);
   c.save();
   c.translate(x, y);
   c.globalAlpha *= alpha;

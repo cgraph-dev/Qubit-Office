@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { paintCycleways } from './cycleways';
 import { plantingSpace, overlaps } from './planting';
 import { apron, circle, entertainmentCircle, paintCircle } from './precinctCircle';
@@ -75,16 +76,7 @@ export function* coast(
     seed = (seed * 16807) % 2147483647;
     return seed % n;
   }
-  const r = (x: number, y: number, w: number, h: number, color: string | CanvasPattern) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
-  const disc = (x: number, y: number, s: number, color: string) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.arc(x, y, s, 0, Math.PI * 2);
-    c.fill();
-  };
+  const { box: r, disc } = tools(c);
   const roads = new Path2D([...centerlines, ...turningBays].join(' '));
   // The north express uses 11.5-unit offsets and 15-unit-wide coaches.
   // Leave one unit beyond each mirror along the whole through route.

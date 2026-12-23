@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { track } from './streetTrack';
 import { railCar } from './rollingStock';
 
@@ -67,10 +68,7 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seat
     const width = right-left;
     c.save();
     c.translate(left,y);
-    const bar = (x:number,v:number,w:number,h:number,color:string) => {
-      c.fillStyle=color;
-      c.fillRect(x,v,w,h);
-    };
+    const { box: bar } = tools(c);
     bar(0,-6,width,17,'#16263d66');
     bar(0,-8,width,16,'#202940');
     bar(0,-7,width,13,'#6a6870');

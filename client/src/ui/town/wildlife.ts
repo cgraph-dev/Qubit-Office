@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
 import { silhouette } from '../../art/town/silhouette';
 import {pixelOval} from '../../art/town/pelt';
@@ -9,10 +10,7 @@ type C = CanvasRenderingContext2D;
 const ink = '#362939',
   sand = '#e7c283';
 function brush(c: C) {
-  const box = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box } = tools(c);
   const oval = (x: number, y: number, w: number, h: number, color: string, edge = '') => {
     c.beginPath();
     c.ellipse(x, y, w, h, 0, 0, Math.PI * 2);

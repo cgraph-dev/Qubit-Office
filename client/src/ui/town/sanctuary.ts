@@ -1,8 +1,8 @@
+import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
-import { tools } from '../../art/town/horticulture';
 import { wildlife } from './wildlife';
 // Keep the little masonry courses and animal silhouettes aligned at every map zoom.
 const plots = new Map<string, { canvas: HTMLCanvasElement; frame: number }>();
@@ -344,10 +344,7 @@ export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
   c.save(); c.translate(1584,156); castleWalk(c); c.restore();
   c.translate(memorial.x + memorial.w / 2 - 20, memorial.y);
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   // Side cloisters meet the crosswalk at y=480. The north end of
   // each walk has a little arched shrine, clear of the main candle aisle.
   for (const center of [-2, 42]) {

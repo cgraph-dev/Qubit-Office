@@ -1,18 +1,11 @@
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { tools } from '../../world/render/drawingTools';
-export { tools };
 import { crown, ledge } from './roofForms';
 import { gardenSeats, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
 import { paintOrganicGround } from './terrainComposition';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
 type C = CanvasRenderingContext2D;
-function brush(c: C) {
-  return (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
-}
 // Paint a seamless transparent meadow once. Tile-sized calls at HQ sample the
 // same world coordinates as their neighbours, so the tufts cross tile seams.
 export function turf(c:C,x:number,y:number,w:number,h:number){
@@ -20,7 +13,7 @@ export function turf(c:C,x:number,y:number,w:number,h:number){
 }
 export function seat(c: C, x: number, y: number, finish: Finish = 'grove') {
   const [ink, enamel, brass, light] = finishes[finish];
-  const r = brush(c);
+  const r = tools(c).box;
   r(x - 15, y - 2, 31, 3, '#30213755');
   for (const a of [x - 13, x + 10]) {
     r(a, y - 16, 3, 16, ink);
@@ -76,7 +69,7 @@ function plant(c: C, w: number, kind: number) {
     c.ellipse(x,y,a,b,r,0,Math.PI*2);
     c.fill();
   }
-  const r = brush(c);
+  const r = tools(c).box;
   r(1,9,w-2,9,'#3b2b38');
   r(2,12,w-4,5,teal?'#316570':'#914932');
   for(let i=3;i<w-3;i+=7) {
@@ -328,7 +321,7 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
     sheet.width = 384 * 3;
     sheet.height = 224 * 3;
     const g = sheet.getContext('2d')!,
-      r = brush(g);
+      r = tools(g).box;
     g.scale(3, 3);
     if (!sharedTerrain) {
       r(0, 0, 384, 224, id === 'park' ? '#82ad59' : '#63aa58');

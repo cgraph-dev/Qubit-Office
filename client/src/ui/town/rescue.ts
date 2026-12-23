@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { shoreActivity } from './expansion';
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
@@ -52,10 +53,7 @@ function oval(c: C, x: number, y: number, w: number, h: number, color: string) {
 
 function airframe(c: C, flight: ReturnType<typeof rescueFlight>) {
   const { t, rotor, cruise, spin, unloading, beach } = flight;
-  const box = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box } = tools(c);
   const panel = (color: string, ...pts: number[]) => {
     c.beginPath();
     for (let i = 0; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);

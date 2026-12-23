@@ -1,6 +1,6 @@
 import { silhouette } from '../../art/town/silhouette';
 import { gable, ledge } from '../../art/town/roofForms';
-import { tools } from '../../art/town/horticulture';
+import { tools } from '../../world/render/drawingTools';
 import type { Dir, Pose } from '../../art';
 
 type C = CanvasRenderingContext2D;

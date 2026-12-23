@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { setback } from '../../art/town/forecourt';
 import { groundPitch } from '../../art/town/projection';
 import { serviceDoors } from './serviceDoors';
@@ -12,10 +13,7 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
   const ink = '#282638',
     gold = '#ffd483',
     white = '#ffefc4';
-  const r = (x: number, y: number, a: number, b: number, col: string) => {
-    c.fillStyle = col;
-    c.fillRect(x, y, a, b);
-  };
+  const { box: r } = tools(c);
   const rect = (x: number, y: number, a: number, b: number, col: string) => {
     r(x, y, a, b, ink);
     r(x + 1, y + 1, a - 2, b - 2, col);

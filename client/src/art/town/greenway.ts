@@ -4,7 +4,8 @@ import { groundPitch } from './projection';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { fairgroundAt } from './rides';
 import { joggerAt } from './gardenPaths';
-import { bed, turf, tools } from './horticulture';
+import { tools } from '../../world/render/drawingTools';
+import { bed, turf } from './horticulture';
 type C = CanvasRenderingContext2D;
 
 // One continuous promenade between the station and the theatre. Boundaries

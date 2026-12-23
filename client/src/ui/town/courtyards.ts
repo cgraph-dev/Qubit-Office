@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { creekSeats } from './ridge';
 // Service buildings have a short setback for visitors. The seat backs clear
 // the front steps and their access spurs stop before the pedestrian throughway.
@@ -33,10 +34,7 @@ export function sparrows(c: CanvasRenderingContext2D, elapsed: number, x: number
     c.save();
     c.translate(Math.round(x + pose.x), Math.round(y + pose.y));
     c.scale(side, 1);
-    const box = (u: number, v: number, w: number, h: number, color: string) => {
-      c.fillStyle = color;
-      c.fillRect(u, v, w, h);
-    };
+    const { box } = tools(c);
     const shadow = Math.round(6 - pose.y);
     box(-3, shadow, 7, 2, pose.flight > .4 ? '#26263526' : '#26263550');
     if (pose.flight < .05) {

@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { settledPaint } from './settledPaint';
 import { groundPitch } from '../../art/town/projection';
 import type { StreetLayer } from './frontage';
@@ -16,10 +17,7 @@ export function crossingSignal(col: number, row: number, phase: () => SignalPhas
     c.save();
     c.translate(x, y);
     c.scale(1, 1 / groundPitch);
-    const rect = (left: number, top: number, width: number, height: number, color: string) => {
-      c.fillStyle = color;
-      c.fillRect(left, top, width, height);
-    };
+    const { box: rect } = tools(c);
     rect(-4, -1, 12, 3, '#20192c66');
     rect(-4, -3, 8, 4, '#242137');
     rect(-2, -17, 4, 15, '#262440');

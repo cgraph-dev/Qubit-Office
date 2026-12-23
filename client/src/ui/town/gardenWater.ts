@@ -1,4 +1,4 @@
-import { tools } from '../../art/town/horticulture';
+import { tools } from '../../world/render/drawingTools';
 import { silhouette } from '../../art/town/silhouette';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';

@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
 import { gangway, landings } from './yacht';
 import { docks } from './gardenWater';
@@ -30,10 +31,7 @@ export function landingLights(): StreetLayer[] {
         c.save();
         c.scale(2,2);
         c.translate(x,y);
-        const box=(a:number,b:number,w:number,h:number,tone:string)=>{
-          c.fillStyle=tone;
-          c.fillRect(a,b,w,h);
-        };
+        const { box } = tools(c);
         const boarding=open(t);
         const lens=ferry ? boarding?'#6affc0':'#ff995d' : '#ffdf86';
         for(const side of [-1,1]){

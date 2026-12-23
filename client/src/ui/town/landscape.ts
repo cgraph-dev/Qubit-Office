@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { eastArt, isEast } from './eastArt';
 import { avenues, drive, carBounds, fleets, islands, streetSurface } from './avenues';
 import { district, train } from './district';
@@ -13,10 +14,7 @@ export function landscape() {
   land.height = height;
   const c = land.getContext('2d')!;
   c.imageSmoothingEnabled = false;
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   const plants: ((out: CanvasRenderingContext2D, t: number) => void)[] = [];
   const pavement = streetSurface();
   const prop = (kind: ExteriorProp['kind'], x: number, y: number) => {

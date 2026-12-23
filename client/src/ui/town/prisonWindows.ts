@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { characterSprite, appearanceFromSeed } from '../../art';
 import type { WindowVisit } from './windows';
 import { tr } from '../../../../shared/i18n';
@@ -25,10 +26,7 @@ export function prisonWindows(c: CanvasRenderingContext2D, w: number, h: number,
   c.save();
   c.scale(w / 50, h / 50);
   c.translate(-50, -100);
-  const rect = (x:number,y:number,a:number,b:number,color:string) => {
-    c.fillStyle = color;
-    c.fillRect(x,y,a,b);
-  };
+  const { box: rect } = tools(c);
   windows.forEach((x,i) => {
     const speaking = call?.speaker === i;
     const occupant = i ? visit.companion : visit.agent;

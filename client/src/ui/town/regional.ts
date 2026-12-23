@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
@@ -31,10 +32,7 @@ export function eaves(c: C, x: number, y: number, width: number, height: number,
 }
 
 export function timberStation(c: C) {
-  const bar = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: bar } = tools(c);
   for (const x of [6, 73]) {
     for (let i = 0; i < 5; i++) bar(x + 3 + i * 3.6, 51, 0.9, 37, '#573440');
     for (const y of [62, 78, 87]) bar(x, y, 21, 1, '#573440');
@@ -192,10 +190,7 @@ export function datePalm(sprite: { canvas: {width:number;height:number}; ax: num
 // A small trail gate at the bend in the forest path. The path remains
 // visible through the posts, with the lanterns mounted on their outer faces.
 export function trailGate(c: C, t: number, night: number, canopy = false) {
-  const block = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: block } = tools(c);
   c.save();
   c.scale(2, 2);
   c.translate(111, 179);
@@ -238,10 +233,7 @@ export function trailGate(c: C, t: number, night: number, canopy = false) {
 
 // Folded slate and glass clerestories above the repair bays.
 export function coachHouse(c: C) {
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   for (const x of [6, 73]) {
     gable(c, x-2, 0, 25, 21, '#586d82', '#324054', '#934633', '#f1cc98', 4);
     r(x + 4, 13, 13, 7, '#292e45');
@@ -269,10 +261,7 @@ export function coachHouse(c: C) {
 // clear for the original clock, shop signs, moving doors and direction lights.
 export function neighbourhood(c: C, id: string) {
   const ink = '#29243b', cream = '#fff0bd';
-  const bar = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: bar } = tools(c);
   // Blade signs hang clear of the venue names and central doorway. Two
   // separate wires sag between the arcade's bracket and its service mast.
   if (id === 'arcade' || id === 'restaurant' || id === 'cafe') {

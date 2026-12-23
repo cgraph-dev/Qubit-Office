@@ -1,4 +1,5 @@
-import { tools, bed } from '../../art/town/horticulture';
+import { tools } from '../../world/render/drawingTools';
+import { bed } from '../../art/town/horticulture';
 import { silhouette } from '../../art/town/silhouette';
 import { crown, gable } from '../../art/town/roofForms';
 import { enamel } from './facadeGlass';

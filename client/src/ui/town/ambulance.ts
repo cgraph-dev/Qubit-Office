@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { roadVehicle } from './vehicles';
 
 const smooth = (value: number) => {
@@ -26,10 +27,7 @@ export function ambulanceAt(clock: number) {
 
 export function ambulance(c: CanvasRenderingContext2D, clock: number, p: ReturnType<typeof ambulanceAt>) {
   const ink = '#182a42', ice = '#f2faff', coral = '#da4142';
-  const box = (x: number, y: number, w: number, h: number, fill: string) => {
-    c.fillStyle = fill;
-    c.fillRect(x, y, w, h);
-  };
+  const { box } = tools(c);
   c.save();
   c.scale(2, 2);
   box(-60, 7, 46, 14, '#8096ac');

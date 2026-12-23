@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { finishes } from '../../world/layout/roomStyle';
 type Context = CanvasRenderingContext2D;
 
@@ -308,10 +309,7 @@ export function refuge(c: Context, x: number, y: number, t: number, night: numbe
   c.translate(x, y);
   c.scale(1.38, 1.48);
   const wood = '#593945';
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   const path = (color: string, ...points: number[]) => {
     c.fillStyle = color;
     c.beginPath();

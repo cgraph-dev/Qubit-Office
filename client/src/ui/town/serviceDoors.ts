@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { groundPitch } from '../../art/town/projection';
 import { roadVehicle } from './vehicles';
 
@@ -22,10 +23,7 @@ export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
   const { offset, width, height, vehicle } = bays[id];
   const ink = '#292739',
     trim = id === 'fire' ? '#ba3e38' : '#327886';
-  const fill = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: fill } = tools(c);
   c.save();
   c.scale(2, 2);
   for (const side of [-1, 1]) {

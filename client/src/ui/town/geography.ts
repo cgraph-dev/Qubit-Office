@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 // Authored in harbor units. The renderer and Chromium geometry audit consume the same paths.
 export const cityWidth = 2324;
 export const cityHeight = 1000;
@@ -49,10 +50,7 @@ export function roadPortals(c: CanvasRenderingContext2D) {
     c.save();
     c.translate(x, y);
     c.scale(side, 1);
-    const block = (x:number,y:number,w:number,h:number,color:string) => {
-      c.fillStyle = color;
-      c.fillRect(x,y,w,h);
-    };
+    const { box: block } = tools(c);
     block(-16,-24,roadLip+16,48,'#252537');
     block(roadLip,-20,10,40,'#151826');
     for(let i=0;i<10;i++)block(roadLip+i,-20,1,40,`rgba(69,75,94,${i/10})`);

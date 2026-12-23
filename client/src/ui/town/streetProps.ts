@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { motif } from '../../world/render/districtArt';
 import { finishes } from '../../world/layout/roomStyle';
 import { regionalTree } from './biomes';
@@ -30,9 +31,7 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
     const c=canvas.getContext('2d')!;
     c.scale(4,4);
     c.translate(ax,ay);
-    const r=(u:number,v:number,w:number,h:number,color:string)=>{
-      c.fillStyle=color;c.fillRect(u,v,w,h);
-    };
+    const { box: r } = tools(c);
     c.fillStyle='#1921374c';
     c.beginPath();c.ellipse(0,0,ax*.88,1.6,0,0,Math.PI*2);c.fill();
     if(kind==='lamp'){

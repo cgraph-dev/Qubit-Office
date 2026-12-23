@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import { cutPane } from './windows';
 type C = CanvasRenderingContext2D;
@@ -53,10 +54,7 @@ export function roofDeck(c: C, id: string) {
     c.closePath();
     c.fill();
   };
-  const bar = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: bar } = tools(c);
   const slate = id === 'restaurant';
   const metal = id === 'hotel' || id === 'market' || ridge;
   const financial = ['bank', 'exchange', 'brokerage'].includes(id);
@@ -244,10 +242,7 @@ export function windowBay(c: C, x: number, y: number, w: number, h: number, lit 
   c.save();
   c.translate(x, y);
   c.scale(w / 30, h / 31);
-  const r = (u: number, v: number, width: number, height: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(u, v, width, height);
-  };
+  const { box: r } = tools(c);
   function panel(u: number, v: number, width: number, height: number, color: string, highlight = '#fff0cd') {
     r(u, v, width, height, ink);
     r(u + 1, v + 1, width - 2, height - 2, color);
@@ -291,10 +286,7 @@ export function residentialRoof(c: C, sun: string, shade: string, plaster: strin
     const u = Math.max(0, x - 3) * 8 / 94, k = Math.min(7, Math.floor(u));
     return profile[k] + (profile[k+1]-profile[k]) * (u-k);
   }
-  const bar = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: bar } = tools(c);
   const ink = '#25233d';
   for (let x = 3; x <= 97; x++) {
     const y = roofY(x);

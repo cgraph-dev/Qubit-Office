@@ -14,5 +14,11 @@ export function tools(c: CanvasRenderingContext2D) {
     c.lineWidth = width;
     c.stroke(new Path2D(path));
   }
-  return { box, oval, stroke };
+  function disc(x: number, y: number, radius: number, col: string | CanvasPattern) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(x, y, radius, 0, Math.PI * 2);
+    c.fill();
+  }
+  return { box, oval, stroke, disc };
 }

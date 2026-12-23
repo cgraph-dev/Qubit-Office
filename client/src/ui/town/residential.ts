@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
 import { enamel } from './facadeGlass';
 import { beginWindows, cutPane, paintWindows } from './windows';
@@ -77,10 +78,7 @@ function elevation(house: House, variant: number) {
   c.translate(20, 40);
   const [wall, sun, shade, door] = schemes[variant % schemes.length];
   const cottage = house.district === 'suburb';
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   c.save();
   c.scale(0.36, 0.36);
   c.translate(-50, -100);

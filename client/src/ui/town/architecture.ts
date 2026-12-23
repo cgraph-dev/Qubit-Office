@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
@@ -31,10 +32,7 @@ export function building(
   c.save();
   c.translate(x - w / 2, y - h);
   c.scale(w / 100, h / 100);
-  const r = (x: number, y: number, w: number, h: number, color: string) => {
-    c.fillStyle = color;
-    c.fillRect(x, y, w, h);
-  };
+  const { box: r } = tools(c);
   const box = (x: number, y: number, w: number, h: number, color: string) => {
     r(x, y, w, h, ink);
     r(x + 1, y + 1, w - 2, h - 2, color);
@@ -42,12 +40,7 @@ export function building(
     r(x + w - 3, y + 1, 2, h - 2, '#24173045');
     r(x + 1, y + h - 3, w - 2, 2, '#1b163544');
   };
-  const disc = (x: number, y: number, s: number, color: string) => {
-    c.fillStyle = color;
-    c.beginPath();
-    c.arc(x, y, s, 0, Math.PI * 2);
-    c.fill();
-  };
+  const { disc } = tools(c);
   function oval(x: number, y: number, rx: number, ry: number, col: string) {
     c.fillStyle = col;
     c.beginPath();
