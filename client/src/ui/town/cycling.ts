@@ -69,6 +69,7 @@ function bikeLine(c:CanvasRenderingContext2D,color:string,width:number,...pts:nu
     c.stroke();
   }
 
+const bicycleWidth=(vertical:boolean)=>vertical ? .4 : 1;
 // Local coordinates, facing right, origin at tire contact.
 export function bicycle(c:CanvasRenderingContext2D, vertical:boolean, night:number) {
   const {box,disc}=tools(c);
@@ -78,7 +79,7 @@ export function bicycle(c:CanvasRenderingContext2D, vertical:boolean, night:numb
   c.lineCap='round';
   c.lineJoin='round';
   c.save();
-  const frameWidth=vertical ? .4 : 1;
+  const frameWidth=bicycleWidth(vertical);
   c.scale(frameWidth,1);
   for(const x of [-9,9]){
     disc(x,-5,5.5,ink);
@@ -123,7 +124,7 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
   line(ink,10,-4,-16,-4+lean,-20);
   line(coat,7,-4,-16,-4+lean,-20);
   // Transform the handlebar grip back into the rider's local coordinates.
-  const grip=7*frameWidth-dx, height=-15-dy;
+  const grip=7*bicycleWidth(p.vertical)-dx, height=-15-dy;
   line(ink,4,-3+lean,-20,1,-16,grip,height);
   line(gold,2,-3+lean,-20,1,-16,grip,height);
   disc(grip,height,1.3,'#ffcc91');
