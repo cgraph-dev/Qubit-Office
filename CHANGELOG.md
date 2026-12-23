@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Travessias ligadas às duas calçadas e passeio contínuo junto à marina.
 - Cidade — Travessias sinalizadas no acesso oeste do aeroporto e passeio fora da área de manobra dos ônibus.
 - Cidade — Efeitos dos controles aguardam o início da animação para evitar erros de desenho em quadros atrasados.
 - Cidade — Recuos dos telhados e fachadas ajustados à largura das ruas, sem deslocar as portas.

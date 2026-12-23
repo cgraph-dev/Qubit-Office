@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { FREE, WalkGrid } from '../../world/path/grid';
 import { airportLink, campusCrossings, shuttleRoad, shuttleCrossings, terminalApron } from './expansion';
-import { roads, turningBays } from './geography';
+import { roads, turningBays, crossings, verticalCrossings, crossingRadius } from './geography';
 import { network, northRows, walking } from './harbor';
 import { traceStreet } from './pavement';
 import { outlines } from './sidewalks';
@@ -87,4 +87,19 @@ it('keeps walkers on the south curb around the airport truck apron', () => {
   for(const y of shuttleCrossings) {
     for(let x=2480;x<=2540;x+=4) expect(network.walkable(x/4,y/4)).toBe(true);
   }
+});
+
+it('connects every mainland zebra to paving beyond both curbs', () => {
+  const gaps: number[][] = [];
+  for (const [x,y] of [...crossings,...verticalCrossings]) {
+    const across = verticalCrossings.some(([u,v]) => u===x && v===y);
+    const center = across ? x : y;
+    const radius = crossingRadius(y);
+    for(let i=Math.ceil((center-radius)/4)-1;i<=Math.floor((center+radius)/4)+1;i++){
+      const col=across ? i : x/4;
+      const row=across ? y/4 : i;
+      if(!walking.walkable(col,row)) gaps.push([x,y,col*4,row*4]);
+    }
+  }
+  expect(gaps).toEqual([]);
 });

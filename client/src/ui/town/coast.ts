@@ -40,6 +40,8 @@ import {
   turningBays,
   crossings,
   verticalCrossings,
+  crossingRadius,
+  stripeOffset,
   boardwalks,
   lighthouseBase,
   riverBridge,
@@ -86,7 +88,6 @@ export function* coast(
   // The north express uses 11.5-unit offsets and 15-unit-wide coaches.
   // Leave one unit beyond each mirror along the whole through route.
   const express = new Path2D(centerlines[4]);
-  const crossingRadius = (y: number) => y === 16 || y === 165 ? 20 : 16;
   const rail = new Path2D(lanes.slice(fleetSizes.length).join(' '));
   const driveways = accessLanes();
   const water = new Path2D(river);
@@ -563,7 +564,7 @@ export function* coast(
     const vertical = index >= crossings.length;
     const radius = crossingRadius(y);
     for (let stripe = -6; stripe <= 6; stripe++) {
-      const j = stripe * (radius-1.6)/6 - .65;
+      const j = stripeOffset(x,y,stripe) - .65;
       if (vertical) r(x + j, y - 5, 1.3, 10, cream);
       else r(x - 5, y + j, 10, 1.3, cream);
     }
@@ -761,7 +762,12 @@ export function* coast(
     }
   }
   // WalkGrid turns at these same points. Keep the deck beneath the feet.
-  for (const [x, y, u, v] of boardwalks) pier(c, x, y, u, v);
+  for (const [x, y, u, v] of boardwalks) {
+    // The pier end cap projects five units inland. Start its timber
+    // beyond the paved promenade, leaving the full landing unobstructed.
+    const start = y===632 && x<=736 && x===u && v>y ? 644 : y;
+    pier(c,x,start,u,v);
+  }
   lake(c);
   for(let j=0;j<29;j++){
     const x=1392+j*24;

@@ -8,7 +8,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {harbor,width,height,lots} from './harbor';
     export {trafficCircles} from './precinctCircle';
-    export {roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
+    export {stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
     export {shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
     export {traceStreet} from './pavement';
     export {weather} from './weather';
@@ -95,6 +95,40 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         paint(x,y,4,'none',0);
         crops[name]=canvas.toDataURL();
       }
+      // Check the paint after the complete static ground pass. Exclude
+      // vehicles and people that can legitimately cross the stripes.
+      const blocked=[];
+      const sites=[...town.crossings,...town.verticalCrossings];
+      const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d');
+      sheet.width=6*210;sheet.height=Math.ceil(sites.length/6)*180;
+      canvas.width=210;canvas.height=152;
+      for(const [index,[x,y]] of sites.entries()){
+        const across=index>=town.crossings.length;
+
+        c.setTransform(1.5,0,0,1.5*town.groundPitch,105-3*x,76-3*y*town.groundPitch);
+        c.save();
+        city.ground(c,0);
+        for(const layer of city.layers) layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
+        c.restore();
+        const pixels=c.getImageData(0,0,210,152).data;
+        for(let band=-6;band<=6;band++){
+          const d=town.stripeOffset(x,y,band);
+          for(const offset of [-3,0,3]){
+            const u=Math.floor(105+3*(across?d:offset));
+            const v=Math.floor(76+3*town.groundPitch*(across?offset:d));
+            const i=4*(210*v+u);
+            if(pixels[i]<220 || pixels[i+1]<210 || pixels[i+2]<165)
+              blocked.push([x,y,band,offset]);
+          }
+        }
+        const left=index%6*210,top=Math.floor(index/6)*180;
+        ctx.fillStyle='#192132';ctx.fillRect(left,top,210,180);
+        ctx.drawImage(canvas,left,top);
+        ctx.fillStyle='white';ctx.font='14px monospace';
+        ctx.fillText(x+', '+y,left+8,top+171);
+      }
+      crops.crossings=sheet.toDataURL();
+      const stripeSamples=sites.length*39;
       canvas.width=400;canvas.height=220;
       let combinations=0;
       for(const theme of ['none','christmas','halloween'])for(const night of [0,.5,1])
@@ -112,7 +146,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {crops,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+      return {crops,blocked,stripeSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
     });
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))
@@ -120,5 +154,6 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     console.log(JSON.stringify(stats));
     assert.equal(stats.combinations,756);
     assert.deepEqual(stats.misses,[]);
+    assert.deepEqual(stats.blocked,[]);
   }finally{await browser.close();}
 })();

@@ -8,10 +8,10 @@ type C = CanvasRenderingContext2D;
 type Landing = readonly [number, number, number];
 const ink = '#182741';
 
-// Each pair stands just outside the clear deck width. Move the shore end
-// one plank inland from the waterline and leave the gangway unobstructed.
+// Each pair stands just outside the clear deck width. Place the shore end
+// far enough down the pier to keep the 22-unit pennants clear of traffic.
 export const pierEntrances: Landing[] = [
-  [508,644,7],[540,644,7],[716,644,7],[736,654,7],[1008,752,7],
+  [508,660,7],[540,660,7],[716,660,7],[736,668,7],[1008,752,7],
   [400,764,7],[1752,744,7],[3500,184,7],
   ...[72,148,240].map(x => [x,772,7] as const),
   ...resortSides.map(([x,start]) => [x,start+8,10] as const),

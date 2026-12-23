@@ -283,6 +283,18 @@ export const junctions = [
   [976, 605],
   [911, 308],
 ] as const;
+// The two expressways carry wider coaches. Paint and walking routes
+// must agree on where the outer curb begins.
+export const crossingRadius = (y: number) => y === 16 || y === 165 ? 20 : 16;
+
+// Limit the painted span to the exposed asphalt. The northern expressway
+// meets the ridge at row zero and the station has a rail bed to its north.
+export function stripeOffset(x:number, y:number, stripe:number) {
+  const end = crossingRadius(y) - 1.6;
+  const start = x === 108 && y === 328 ? -12 : Math.max(-end, 1.5 - y);
+  return start + (stripe + 6) * (end - start) / 12;
+}
+
 export const verticalCrossings = [
   [496, 112],
   [442, 252],
@@ -322,17 +334,17 @@ export const crossings = [
   [532, 284],
   [996, 326],
   [656, 308],
-  [1224, 165],
+  [1216, 165],
   [1364, 165],
   [1184, 605], [1216, 535],
   [824, 308],
   [128, 491],
   [1100, 605],
   [756, 424],
-  [616, 618],
+  [608, 618],
   [736, 618],
   [500, 618],
-  [108, 328], [356, 319],
+  [108, 328], [420, 319],
   [684, 138],
   [568, 537],
 ] as const;

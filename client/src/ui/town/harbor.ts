@@ -27,7 +27,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade } from './highlands';
 import { drivingLine } from './driving';
-import { waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -46,7 +46,7 @@ const mainland: Record<string, Lot> = {
   hall: [532, 260, 112, 94],
   hotel: [652, 260, 110, 96],
   police: [996, 284, 120, 75],
-  hospital: [824, 268, 140, 108],
+  hospital: [824, 268, 132, 108],
   theatre: [256, 252, 183, 101],
   station: [108, 292, 100, 65],
   cafe: [368, 448, 65, 98],
@@ -59,14 +59,14 @@ const mainland: Record<string, Lot> = {
   cabaret: [2080, 536, 96, 130],
   arcade: [972, 536, 68, 90],
   alley: [2212, 536, 88, 122],
-  exchange: [648, 404, 90, 78],
+  exchange: [648, 404, 90, 74],
   brokerage: [736, 404, 68, 78],
-  bank: [444, 432, 70, 96],
+  bank: [444, 432, 70, 88],
   tech: [888, 520, 94, 94],
   studio: [2080, 312, 96, 104],
   restaurant: [460, 504, 93, 58],
   square: [540, 420, 112, 112],
-  garden: [1444, 588, 288, 168],
+  garden: [1444, 588, 280, 168],
   pingpong: [608, 592, 84, 31],
   suburb: [732, 116, 90, 79],
   homes: [1168, 252, 94, 66],
@@ -80,7 +80,7 @@ const mainland: Record<string, Lot> = {
   dungeon: [1164, 516, 80, 148],
   cave: [1124, 108, 150, 106],
   beach: [872, beachPier, 256, beachPier - 648],
-  marina: [632, 712, 167, 76],
+  marina: [632, 712, 167, 72],
   port: [148, 760, 223, 105],
   depot: serviceLots.depot,
   prison: [1072, 712, 136, 86],
@@ -116,7 +116,7 @@ export const benches = [
   [1296, 1200],
   [2560, 256],
   [2432, 832],
-  [2424, 1248],
+  [2424, 1160],
   [3632, 1264],
   [3840, 1256],
   [4096, 1264],
@@ -279,9 +279,10 @@ street(
   608,
 );
 street(1444, 608, 1444, 640);
-street(1224, 128, 1224, 240, 1216, 240, 1216, 416);
+street(1224, 128, 1216, 128, 1216, 416);
 street(1164, 356, 1216, 356);
-street(1216, 416, 1216, 556, 1184, 556, 1184, 624, 1212, 624);
+street(1216, 416, 1216, 556, 1184, 556, 1184, 624);
+street(1184, 580, 1212, 580);
 street(1164, 516, 1216, 516);
 street(1216, 712, 1216, 728, 1072, 728, 1072, 712);
 street(532, 260, 652, 260);
@@ -299,7 +300,8 @@ for (const {
   street(x / 2, y / 2, x / 2, walk);
 
 street(108, 292, 108, 344, 288, 344, 292, 356, 292, 416, 332, 416, 332, 448, 400, 524, 516, 524, 532, 524, 532, 420);
-street(332, 416, 332, 348, 356, 348, 356, 276);
+// Pass east of the rail curve. Cross the street beyond the station portal.
+street(332,416,332,348,356,348,356,340,420,340,420,276,424,276);
 street(120, 460, 120, 472, 128, 472);
 for (const path of terracePaths) street(...path);
 street(1168, 252, 1216, 252, 1216, 344);
@@ -328,7 +330,7 @@ street(532, 524, 656, 524, 656, 504);
 street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
 street(736, 596, 736, 632);
 street(904, 556, 904, 592, 816, 592);
-street(616, 600, 616, 632);
+street(608, 600, 608, 632);
 street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
 
@@ -486,6 +488,19 @@ function connect() {
 }
 street(464, 0, 464, 36, 480, 36);
 street(684, 0, 684, 36);
+// End each marked walk on paving beyond the curb, rounding outward on
+// the four-unit routing grid. The ridge owns the negative rows.
+for (const [x,y] of crossings) {
+  const reach = crossingRadius(y) + 1;
+  street(x, Math.max(0, 4*Math.floor((y-reach)/4)), x, 4*Math.ceil((y+reach)/4));
+}
+for (const [x,y] of verticalCrossings) {
+  const reach = crossingRadius(y) + 1;
+  street(4*Math.floor((x-reach)/4), y, 4*Math.ceil((x+reach)/4), y);
+}
+// Run the dry-side promenade past both marina crossings instead of
+// forcing pedestrians to turn along the edge of the traffic lane.
+street(404,632,404,636,716,636,716,632);
 const reserved = connect();
 // The former beach parcel was excluded during island migration. Its new
 // quay walk links both pier and zebra after the old parcel mask is cleared.
