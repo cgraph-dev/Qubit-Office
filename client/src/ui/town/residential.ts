@@ -1,3 +1,5 @@
+import { groundFinish } from '../../art/town/surfaces';
+import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
 import { enamel } from './facadeGlass';
@@ -47,6 +49,28 @@ export const terracePaths = [
   [1120, 428, 1216, 428],
   ...terraces.map(spur),
 ];
+
+// The home footprint, front walk and lane share the door's centreline.
+// Keep planting flush here. Mailboxes and fences belong to the elevation.
+export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
+  const tile=TILE/cityScale.plan;
+  const lawn=groundFinish(c,'grass');
+  const paving=groundFinish(c,'hearth');
+  c.save();
+  for(const {x,y,lane,width,height} of residences) {
+    if((y<0)!==north)continue;
+    const inset=width/2+1;
+    const bottom=Math.min(lane-tile/2,y+tile);
+    const rear=y-height*.68;
+    c.beginPath();
+    c.roundRect(x-inset,rear,2*inset,bottom-rear,tile*.6);
+    c.fillStyle=lawn;
+    c.fill();
+    c.fillStyle=paving;
+    c.fillRect(x-tile,y-2,tile*2,lane-y+2);
+  }
+  c.restore();
+}
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {

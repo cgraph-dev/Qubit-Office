@@ -8,7 +8,7 @@ import type { Lot } from '../../world/town/catalog';
 
 type C = CanvasRenderingContext2D;
 
-// Laid before the walkway mask. Runners and borders are flush with the ground.
+// Laid over the walkway bond and under street markings. Runners and borders are flush with the ground.
 // Raised elements occupy only the side pockets outside the public grid.
 export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
   const { oval } = tools(c);
@@ -17,7 +17,7 @@ export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
   }
   for (const [id, depth, extra] of [
     ['borough', 29, 8], ['redstreet', 29, 8], ['studio', 37, 5], ['cinema', 37, 7],
-    ['alley', 46, 9], ['cabaret', 46, 6], ['trailers', 17, 4], ['base', 14, 4],
+    ['alley', 46, 9], ['cabaret', 46, 6],
     ['tech', 20, 2], ['arcade', 19, 3], ['hospital', 17, 2], ['hotel', 17, 2],
     ['exchange', 12, 1], ['brokerage', 12, 1], ['bank', 15, 2], ['cafe', 14, 2],
     ['school', 14, 3], ['theatre', 16, 1], ['hall', 14, 2], ['market', 16, 1],

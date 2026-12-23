@@ -7,7 +7,7 @@ import { forestLayer } from './forestLayer';
 import { asphalt, ridgePaving } from './streetMaterials';
 import { attractions } from '../../art/town/midway';
 import { fairground } from '../../art/town/greenway';
-import { residentialPlot } from './residential';
+import { residentialPlot, residentialGround } from './residential';
 import { bed, wind } from '../../art/town/horticulture';
 import { dryCoast, snowfield, snowDepth, aridity } from './biomes';
 import { ridgePaths, ridgeBenches } from './ridge';
@@ -198,6 +198,7 @@ export function* headlands() {
     [990, -8, 0.58],
     [1540, -6, 0.62],
   ];
+  residentialGround(c,true);
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
   const north = new Path2D(roads[4]);

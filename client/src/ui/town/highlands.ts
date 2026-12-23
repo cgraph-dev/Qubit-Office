@@ -182,10 +182,12 @@ export function flurries(c: Context, t: number, sparse=false) {
   c.restore();
 }
 
+// The water and live cascade share a single footprint west of the east sidewalk.
+export const springSite = {x:1275,y:269,scale:.25} as const;
 function atSpring(c: Context) {
   c.save();
-  c.translate(1284, 272);
-  c.scale(0.51, 0.51);
+  c.translate(springSite.x,springSite.y);
+  c.scale(springSite.scale,springSite.scale);
   c.translate(-1300, -475);
 }
 // A sheltered spring between the forest footpath and the eastern ridge road.

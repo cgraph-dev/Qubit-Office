@@ -1,3 +1,6 @@
+import { residences } from './residential';
+import { groundPitch } from '../../art/town/projection';
+import { springSite } from './highlands';
 import { expect, it } from 'vitest';
 import { FREE, WalkGrid } from '../../world/path/grid';
 import { airportLink, campusCrossings, shuttleRoad, shuttleCrossings, terminalApron } from './expansion';
@@ -107,4 +110,15 @@ it('connects every mainland zebra to paving beyond both curbs', () => {
 it('opens six through rows between the farm and the orchard road', () => {
   for(let y=356;y<=376;y+=4)for(let x=1352;x<=1576;x+=4)
     expect(network.walkable(x/4,y/4),x+','+y).toBe(true);
+});
+
+it('keeps the spring basin and reeds off the eastern residential sidewalk', () => {
+  const {x,y,scale}=springSite;
+  for (const home of residences) {
+    if (home.y < y-46*scale || home.y-home.height/groundPitch > y+49*scale) continue;
+    expect(Math.abs(home.x-x)).toBeGreaterThan(home.width/2+36*scale+1);
+  }
+  for(let j=Math.floor((y-32*scale)/4);j<=(y+49*scale)/4;j++)
+    for(let i=Math.floor((x-34*scale)/4);i<=(x+36*scale+2)/4;i++)
+      expect(network.walkable(i,j), i*4+','+j*4).toBe(false);
 });

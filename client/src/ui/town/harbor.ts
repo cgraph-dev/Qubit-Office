@@ -25,7 +25,7 @@ import { turnSignal, type StreetVehicle } from './vehicles';
 import { seat } from '../../art/town/horticulture';
 import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
-import { cascade } from './highlands';
+import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
 import { crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
@@ -726,7 +726,7 @@ function* buildHarbor() {
     c.scale(2, 2);
 
     sea(c, t);
-    if (visible(1264, 246, 1304, 298)) cascade(c, t);
+    if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();c.translate(1584,156);
     for (const x of [1068, 1093, 1138, 1168]) {
       const y = x > 1100 ? 355 : 420;

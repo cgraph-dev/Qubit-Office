@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Pátios sobre o passeio, jardins residenciais e nascente fora da faixa de pedestres.
+
 - Cidade — Entradas revelam vestíbulos mobiliados, estufas recebem vasos da sede e ruas usam o piso externo do escritório.
 
 - Cidade — Janelas, luminárias, passadeiras e piso do passeio usam os detalhes arquitetônicos da sede.

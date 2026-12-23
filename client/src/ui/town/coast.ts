@@ -14,7 +14,7 @@ import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { expanded, terminalAccess } from './expansion';
 import { ruinCourt } from './ruinCourt';
-import { residentialPlot, residentialLayers } from './residential';
+import { residentialPlot, residentialLayers, residentialGround } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
@@ -360,7 +360,6 @@ export function* coast(
     }
   }
   yield;
-  spring(c);
   for (let row = 0; row < 780; row += 11) {
     yield;
     for (let col = rand(14); col < cityWidth; col += 14) {
@@ -429,7 +428,6 @@ export function* coast(
         disc(a + Math.cos(j * 2.4) * 2, y - 1 + Math.sin(j * 2.4) * 2, 0.7, j % 2 ? '#ffe19a' : '#fa858e');
     }
   }
-  lotCourts(c, doors, network);
   const pavingFinish = sidewalkStone(c);
   const walks = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=92;g.stroke(roads);
@@ -460,6 +458,11 @@ export function* coast(
   c.save();
   c.clip(shore);
   paintSurface(c,walks,pavingFinish,false);
+  // Courtyards replace the paving within their parcel only. Carriageways,
+  // accessible crossings and cycle tracks are cut over the ground later.
+  lotCourts(c, doors, network);
+  residentialGround(c,false);
+  spring(c);
   c.restore();
   yield;
   layers.push(...publicSquares(c));
