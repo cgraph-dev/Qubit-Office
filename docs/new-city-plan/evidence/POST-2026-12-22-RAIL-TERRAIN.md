@@ -115,3 +115,29 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - [x] A north-road closure diverted a car across (1712,165) between x=1709.95 and x=1712.15. Verified braking and release on that route, sparse diagonal intersection detection, open-route resets and quarter-second scheduled approach prediction.
 - [x] 121 tests in 12 suites, typecheck, traffic, 19,567 connected cells with 14 single closures, client build and built mock app passed. Inspected 224 pan frames by opacity check, 12 asphalt samples, one arrow and nine door targets. Street surface checks passed 42 paths and 756 eastern weather and effects combinations.
 - [ ] Verify moving actors with overlapping UI and weather on more routes and devices. The stills do not establish visibility at all times or cover arbitrary simultaneous detours.
+
+## Street and parcel continuity
+
+- [x] Set the farm back from the street, restore meadow and connect the gate to the orchard approach.
+- [x] Remove broken plot frames and inspect the new courtyard draw order in the [street gallery](streets-dec23/hq-streets.jpg).
+- [x] Widen public paths and check routes between all 49 destinations.
+- [x] Check dividers, direction arrows and designated cycle sections in the [mainland](streets-dec23/crossings.jpg), [east](streets-dec23/eastern.jpg) and [night](streets-dec23/nightCrossings.jpg) views.
+- [ ] Check clear walking width beside each individual prop. Destination connectivity alone cannot establish that clearance.
+- [ ] Connect the marked cycle sections into a routable bicycle network.
+
+## Shared HQ rendering
+
+- [x] Replace duplicated drawing helpers with HQ primitives. The isolated refactor preserved 30 reference renders byte for byte.
+- [x] Use HQ threshold geometry for exterior doors. Inspect [animation frames](streets-dec23/thresholds.png) and [houses](streets-dec23/houses.png).
+- [x] Share HQ floor, pendant and window details. Inspect [day](streets-dec23/buildings-day.jpg), [dusk](streets-dec23/buildings-dusk.jpg), [night](streets-dec23/buildings-night.jpg) and [street furniture](streets-dec23/props.jpg).
+- [x] Recheck routes, artwork, motion and production navigation.
+- [ ] Review remaining custom site layouts, plants, animal and structure art individually against HQ. Shared drawing code does not establish visual parity.
+- [ ] Review simultaneous UI, weather and animation states on target devices.
+
+### Evidence for 51f124d8
+
+- TypeScript and Vite client build passed. Vitest passed 587 tests across 104 files in art/town, world/render and ui/town.
+- check-city-sidewalks and check-city-geography passed 2,352 ordered destination routes and inventoried 38 paths, 28,084 walking cells, 49 sites and 66 footprints.
+- check-city-street-surfaces sampled 42 paths and 20,920 points with 146 covered locations counted separately. No paint misses among 699 divider, 102 arrow and 585 cycle samples. The 756 combinations exercise the eastern camera, not every location.
+- Chromium against the built client with demo data passed check-city-streets (224 pan frames, 12 asphalt samples, one arrow, nine door targets) and check-city-exterior-motion (49 regions each at noon and 23:00). Motion checks detect frame differences, not artistic approval or performance.
+- Focused art checks during implementation covered eight themes, 34 facades, 15 houses, 27 animation rows and 24 door palette cases. These captures are local review evidence. No approval of the new art is recorded.
