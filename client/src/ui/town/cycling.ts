@@ -80,7 +80,8 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
     c.stroke();
   }
   c.save();
-  if(p.vertical)c.scale(.4,1);
+  const frameWidth=p.vertical ? .4 : 1;
+  c.scale(frameWidth,1);
   for(const x of [-9,9]){
     disc(x,-5,5.5,ink);
     disc(x,-5,4,'#afd6dc');
@@ -96,7 +97,8 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
   disc(9,-11,1.6,night>.2?'#fffbd1':light);
   disc(-12,-10,1.4,'#ff5773');
   c.restore();
-  c.translate(p.ride?0:-6,p.ride?1:-2);
+  const dx=p.ride?0:-3,dy=p.ride?1:-2;
+  c.translate(dx,dy);
   for(const side of [-1,1]){
     const x=side*step*3;
     const foot=p.ride?-6+side*Math.cos(p.pedal)*2:1;
@@ -106,13 +108,18 @@ export function paintCyclist(c:CanvasRenderingContext2D,p:Cyclist,night:number) 
   const lean=p.ride?3:0;
   line(ink,10,-4,-16,-4+lean,-20);
   line(coat,7,-4,-16,-4+lean,-20);
-  line(ink,4,-3+lean,-20,1,-16,p.ride?6:8,-15);
-  line(gold,2,-3+lean,-20,1,-16,p.ride?6:8,-15);
+  // Transform the handlebar grip back into the rider's local coordinates.
+  const grip=7*frameWidth-dx, height=-15-dy;
+  line(ink,4,-3+lean,-20,1,-16,grip,height);
+  line(gold,2,-3+lean,-20,1,-16,grip,height);
+  disc(grip,height,1.3,'#ffcc91');
+  box(-7,-17,5,1,light);
   c.translate(-3+lean,-25);
   disc(0,0,5.2,ink);
   box(-1,-1,5,5,'#ffcc91');
   box(2,0,1.3,1.8,ink);
   oval(0,-2,5,3,gold);
+  box(-2,-4,4,1,light);
   box(-4,-2,10,1.5,light);
   c.restore();
 }

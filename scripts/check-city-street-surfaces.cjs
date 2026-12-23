@@ -9,6 +9,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {harbor,width,height,lots} from './harbor';
     export {paintActivity} from './activityScene';
     export {roadDashes,laneArrows} from './roadMarkings';
+    export {paintCyclist} from './cycling';
     export {cycleSections} from './cycleways';
     export {trafficCircles} from './precinctCircle';
     export {stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
@@ -102,6 +103,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         paint(x,y,4,'none',0);
         crops[name]=canvas.toDataURL();
       }
+      canvas.width=960;canvas.height=480;
+      c.fillStyle='#efe0ca';
+      c.fillRect(0,0,canvas.width,canvas.height);
+      for(let i=0;i<18;i++){
+        c.setTransform(4,0,0,4*town.groundPitch,(i%6+.5)*160,Math.floor(i/6)*160+142);
+        town.paintCyclist(c,{x:0,y:0,ride:i<6,dir:i%6<3?1:-1,vertical:i>=12,pedal:i*1.6},0);
+      }
+      crops.riders=canvas.toDataURL();
+      canvas.width=960;canvas.height=600;
       // Probe actual cached road paint with facades and fixed props present.
       // Batch nearby samples so this never allocates a world-sized framebuffer.
       const bins=new Map(),paintMisses=[];
