@@ -108,3 +108,10 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - [x] Inspected the [30 crossing views](streets-dec23/eastern.png). The bottom half includes lamp fixtures on the same daylight ground for obstruction checks. Verified 852 expected stripe runs across three scan lines per view and repeated 1,989 mainland paint samples. All 42 paths and 756 east district combinations passed.
 - [x] Passed 102 tests in 11 focused suites, client build, typecheck, geography, 2,352 destination pairs, traffic, 14 single closures and the built street checks including 224 pan frames and nine door hits.
 - [ ] These captures isolate fixtures. Full night compositing, unscheduled diversions, every vehicle phase, weather and UI timing are outside this check.
+
+## Night visibility and diversion review · c40bace2
+
+- [x] Inspected the [66 night views](streets-dec23/nightCrossings.png). The first run found 24 weak or obscured gaps at (2020,165), (2260,165), (2032,368), (1792,368), (2260,368) and (2148,344). Extended the pole and glare exclusion to both networks. The shared city lighting pass at fixed night, time zero, without moving actors passed 2,217 stripe-gap comparisons. The minimum weighted brightness difference was 62 on a 0–255 scale against a threshold of 40.
+- [x] A north-road closure diverted a car across (1712,165) between x=1709.95 and x=1712.15. Verified braking and release on that route, sparse diagonal intersection detection, open-route resets and quarter-second scheduled approach prediction.
+- [x] 121 tests in 12 suites, typecheck, traffic, 19,567 connected cells with 14 single closures, client build and built mock app passed. Inspected 224 pan frames by opacity check, 12 asphalt samples, one arrow and nine door targets. Street surface checks passed 42 paths and 756 eastern weather and effects combinations.
+- [ ] Verify moving actors with overlapping UI and weather on more routes and devices. The stills do not establish visibility at all times or cover arbitrary simultaneous detours.
