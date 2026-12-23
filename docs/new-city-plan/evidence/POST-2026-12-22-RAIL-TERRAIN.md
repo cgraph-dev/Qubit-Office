@@ -94,3 +94,10 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - [x] The first paint pass failed the asphalt check. Increased stripe spacing and verified five distinct bands across each lane at both crossings. The rerun found no misses across 42 paths and 20,920 positions including 146 intentional exclusions. All 756 east district compositions passed.
 - [x] Six sidewalk tests, geography, 2,352 destination pairs, typecheck and client build passed. On that build, 224 pan frames, 12 asphalt samples, one arrow and nine door hits passed.
 - [ ] These additional checks cover airport approaches. Other districts still need equivalent crossing-by-crossing pixel and walking-route comparisons.
+
+## Mainland crossings · e5ae290f
+
+- [x] [All 51 mainland crossings](streets-dec23/crossings.png) labelled by map coordinates. Each walk spans the first grid cell beyond both curbs, including the ridge. Adjusted the bank, hospital, exchange, former garden and marina footprint bounds to leave room for pedestrians. Moved three zebras to line up with their approaches.
+- [x] Inspected the rendered sheet. The initial paint check found clipped stripes at the northern boundary and collisions with rail and pier art. Adding street layers exposed three more covered samples at waterfront lamps and flags. Moved the fixtures down the piers and moved the fire station bench across the street. Final run passed all 1,989 samples (13 stripes × three points × 51 crossings) and 756 east district compositions. All 42 paths passed with 146 intentional exclusions among 20,920 positions.
+- [x] 62 tests in nine suites, geography, 2,352 destination pairs, typecheck and client build passed. The built mock app passed 224 pan frames, 12 asphalt samples, one arrow and nine door hits. Traffic and 14 closure checks passed before the final bench move.
+- [ ] The contact sheet uses time zero and daytime lighting with street layers. It excludes moving traffic. Independent resort markings and arbitrary animation, weather and UI timing still need separate coverage.
