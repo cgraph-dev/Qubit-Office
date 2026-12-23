@@ -1,7 +1,7 @@
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { tools } from '../../world/render/drawingTools';
-import { groundFinish } from './surfaces';
+import { lotFloor } from './surfaces';
 import { bed } from './horticulture';
 import type { WalkGrid } from '../../world/path/grid';
 import type { Lot } from '../../world/town/catalog';
@@ -34,8 +34,7 @@ export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
     c.roundRect(-half, top, half * 2, depth - top, deep ? 10 : 4);
     c.clip();
 
-    c.fillStyle = groundFinish(c,style);
-    c.fillRect(-half,top,half*2,depth-top);
+    lotFloor(c,style,-half,top,half*2,depth-top,6);
     for (const d of [-1, 1]) {
       if (deep) {
         for (let v = top + 12; v < 0; v += 18) {

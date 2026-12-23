@@ -9,7 +9,7 @@ import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
-import { groundFinish } from '../../art/town/surfaces';
+import { lotFloor } from '../../art/town/surfaces';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
 import { streetProp } from './streetProps';
 
@@ -46,10 +46,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   const floor=(x:number,y:number,w:number,h:number,kind:keyof typeof finishes)=>{
     // Flush public surfaces, without a decorative frame across entrances.
-    const inset=new Path2D();
-    inset.roundRect(x,y,w,h,7);
-    c.fillStyle=groundFinish(c,kind==='grove'?'grass':kind);
-    c.fill(inset);
+    lotFloor(c,kind==='grove'?'grass':kind,x,y,w,h);
   };
   floor(750,670,228,102,'coast');
   floor(170,40,266,96,'civic');
@@ -136,9 +133,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   });
   // Pocket park. The paved entrance opens onto the southern sidewalk.
   floor(1040,353,68,63,'grove');
-  c.fillStyle=groundFinish(c,'civic');
-  c.fillRect(1067,392,14,39);
-  c.fillRect(1050,387,48,15);
+  lotFloor(c,'civic',1067,392,14,39,3);
+  lotFloor(c,'civic',1050,387,48,15,3);
   for(const x of [1058,1090]){
     tree(x,381,.82);
     bed(c,x-9,414,18,x===1058?2:1);

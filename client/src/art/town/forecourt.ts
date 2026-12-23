@@ -2,7 +2,7 @@ import { wovenRunner } from '../../world/render/architectureDetails';
 import { tools } from '../../world/render/drawingTools';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { embroider } from '../../world/render/venueCrests';
-import { groundFinish } from './surfaces';
+import { lotFloor } from './surfaces';
 import { bed } from './horticulture';
 import { exteriorArtworkVariant } from './exteriorArtwork';
 
@@ -49,9 +49,7 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   c.beginPath();
   c.rect(-half, -d, half * 2, d + 2);
   c.clip();
-  tile(-half, -d, half * 2, d + 2, ink);
-  c.fillStyle=groundFinish(c,style);
-  c.fillRect(-half,-d,half*2,d+2);
+  lotFloor(c,style,-half,-d-4,half*2,d+6,3);
   // The door steps cover the first five units. Keep the centre passable.
   c.save();
   c.translate(-11,-d);

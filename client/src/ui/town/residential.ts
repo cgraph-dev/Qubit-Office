@@ -1,4 +1,4 @@
-import { groundFinish } from '../../art/town/surfaces';
+import { lotFloor } from '../../art/town/surfaces';
 import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -54,20 +54,15 @@ export const terracePaths = [
 // Keep planting flush here. Mailboxes and fences belong to the elevation.
 export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
   const tile=TILE/cityScale.plan;
-  const lawn=groundFinish(c,'grass');
-  const paving=groundFinish(c,'hearth');
+
   c.save();
   for(const {x,y,lane,width,height} of residences) {
     if((y<0)!==north)continue;
     const inset=width/2+1;
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
-    c.beginPath();
-    c.roundRect(x-inset,rear,2*inset,bottom-rear,tile*.6);
-    c.fillStyle=lawn;
-    c.fill();
-    c.fillStyle=paving;
-    c.fillRect(x-tile,y-2,tile*2,lane-y+2);
+    lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
+    lotFloor(c,'hearth',x-tile,y-4,tile*2,lane-y+6,3);
   }
   c.restore();
 }

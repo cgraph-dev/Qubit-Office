@@ -1,3 +1,4 @@
+import { groundFinish, lotFloor } from './surfaces';
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge } from './roofForms';
@@ -249,19 +250,14 @@ export function parkGround(c: C) {
   c.lineCap = 'round';
   c.lineJoin = 'round';
   const trails = runningTrail + ' M190 224V50 M288 149V112';
-  for (const [w, color] of [
-    [23, '#497241'],
-    [20, '#b98754'],
-    [17, '#e6bf83'],
-  ] as const)
-    stroke(trails, w, color);
   const promenade = 'M26 196H352 ' + gardenSeats.map(x => 'M' + x + ' 196V186').join(' ');
-  stroke(promenade, 12, '#a47652');
-  stroke(promenade, 10, '#eac68b');
-  stroke('M192 208V184', 15, '#e6bf83');
-  c.setLineDash([2, 10]);
-  stroke(trails, 2, '#fff1c088');
-  c.setLineDash([]);
+  for(const [path,width] of [[trails,17],[promenade,11]] as const){
+    const line=new Path2D(path);
+    c.strokeStyle=groundFinish(c,'grove');
+    for(const [extra,opacity] of [[7,.18],[4,.45],[0,1]]){
+      c.lineWidth=width+extra;c.globalAlpha=opacity;c.stroke(line);
+    }
+  }
   const pond = new Path2D('M38 92Q46 60 92 70C138 54 175 76 160 105Q151 136 100 123C72 137 22 125 38 92Z');
   for (const [w, col] of [
     [10, '#4e8340'],
@@ -324,31 +320,11 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
       r = tools(g).box;
     g.scale(3, 3);
     if (!sharedTerrain) {
-      r(0, 0, 384, 224, id === 'park' ? '#82ad59' : '#63aa58');
-      turf(g, 0, 0, 384, 224);
+      g.fillStyle=groundFinish(g,'grass');
+      g.fillRect(0,0,384,224);
     }
     const path = (x: number, y: number, w: number, h: number) => {
-      const garden = id === 'garden';
-      const stones = garden ? ['#99c8b3', '#bee0c6'] : ['#d19762', '#e7b77d'];
-      const [ink, enamel, brass] = finishes[garden ? 'grove' : 'hearth'];
-      r(x - 2, y - 2, w + 4, h + 4, ink);
-      r(x - 1, y - 1, w + 2, h + 2, brass);
-      r(x, y, w, h, enamel);
-      g.save();
-      g.beginPath();
-      g.rect(x, y, w, h);
-      g.clip();
-      for (let j = 0; j < h; j += 6)
-        for (let i = (j % 12 ? -5 : 0); i < w; i += 10) {
-          r(x + i, y + j, 9.7, 5.7, stones[(Math.floor(i / 10) + j / 6) & 1]);
-          r(x + i, y + j, 9.7, .6, '#fff3d4a0');
-        }
-      if (Math.min(w,h) > 20) {
-        for (const k of [1, 4, w < h ? w - 5 : h - 5, w < h ? w - 2 : h - 2]) {
-          r(x + (w < h ? k : 0), y + (w < h ? 0 : k), w < h ? 1 : w, w < h ? h : 1, enamel);
-        }
-      }
-      g.restore();
+      lotFloor(g,id==='garden'?'grove':'hearth',x-3,y-3,w+6,h+6,Math.min(6,w/3,h/3));
     };
     if (id === 'park') parkGround(g);
     else {
