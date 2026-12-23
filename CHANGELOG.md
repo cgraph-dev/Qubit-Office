@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Passeios mais largos, ciclovias, sinalização de aproximação, canteiros sem molduras e entrada da fazenda recuada.
 - Cidade — Postes e reflexos reposicionados para manter as faixas de pedestres visíveis à noite.
 - Cidade — Pedestres aguardam veículos desviados mesmo quando o trajeto cruza a faixa entre duas posições previstas.
 - Cidade — Travessias do aeroporto e do litoral agora aguardam a passagem dos ônibus previstos antes de liberar pedestres.

@@ -74,7 +74,7 @@ const mainland: Record<string, Lot> = {
   pool: [236, 400, 104, 54],
   zoo: [120, 460, 124, 96],
   forest: [92, 196, 136, 158],
-  farm: [1464, 372, 212, 154],
+  farm: [1464, 352, 212, 136],
   castle: [1164, 356, 84, 98],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 516, 80, 148],
@@ -242,8 +242,8 @@ street(
   416,
   1464,
   416,
-  1464,
-  372,
+  mainland.farm[0],
+  mainland.farm[1],
 );
 street(1364, 208, 1352, 220, 1352, 416, 1464, 416);
 street(1444, 416, 1444, 420);
@@ -427,7 +427,7 @@ function connect() {
   ]) {
     for (let y = 224; y <= 288; y += 4) if (y !== cy) plan.fill(cx / 4 - 3, y / 4, 7, 1, BLOCKED);
   }
-  excludeTraffic(plan);
+  const curb = excludeTraffic(plan);
   // The cargo pier and lighthouse are separated by an open shipping channel.
   // Auto-connectors may only cross this channel along the shore.
   for (let row = 168; row < plan.h; row++)
@@ -474,7 +474,7 @@ function connect() {
         if (!spine[i - step] || !spine[i + step]) continue;
         const lateral = step === w ? 1 : w;
         for (const j of [i - lateral, i + lateral]) {
-          if (plan.cells[j] !== SEAT) continue;
+          if (plan.cells[j] !== SEAT || curb[j]) continue;
           const u = (j % w) * 4, v = Math.floor(j / w) * 4;
           if (u <= 408 && v >= 244 && v <= 320 && (v >= 296 || u >= 380)) continue;
           if (u >= 752 && u <= 1000 && Math.abs(v - 135) < 12) continue;
@@ -484,6 +484,10 @@ function connect() {
     }
   }
   joinVerges(network,plan);
+  // A full passing aisle links the farm gate to the zebra and both side walks.
+  const [gate,front]=mainland.farm;
+  for(let y=front+4;y<=376;y+=4) street(1352,y,1576,y);
+  street(gate,front,gate,376);
   return plan;
 }
 street(464, 0, 464, 36, 480, 36);

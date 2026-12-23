@@ -1,3 +1,4 @@
+import { paintCycleways } from './cycleways';
 import { plantingSpace, overlaps } from './planting';
 import { apron, circle, entertainmentCircle, paintCircle } from './precinctCircle';
 import { streetSurface, paintSurface } from './sidewalks';
@@ -439,23 +440,29 @@ export function* coast(
   lotCourts(c, doors, network);
   const pavingFinish = sidewalkStone(c);
   const walks = streetSurface(cityWidth,cityHeight,g=>{
-    g.lineWidth=84;g.stroke(roads);
+    g.lineWidth=92;g.stroke(roads);
     // Connect each facade to its public entrance with the same paving bond.
     for(const [id,[x,y,w]] of Object.entries(doors)){
       if(id in expanded || !setback(id)) continue;
       const half=frontageWidth(id,w)/2+7;
       g.fillRect(x-half,y-setback(id)-3,half*2,setback(id)+13);
     }
-    g.lineWidth=86;g.stroke(express);
+    g.lineWidth=96;g.stroke(express);
     // Keep the transfer car park out of the expressway sidewalk.
     g.lineWidth=40;g.stroke(new Path2D(terminalAccess.join(' ')));
     g.clearRect(2108,19,162,88);
     // Continuous paved blocks prevent narrow grass spurs between the
     // building apron, the pedestrian grid and each of the four curbs.
+    // Fill the complete blocks. Isolated gaps between curb strokes used
+    // to show up as leaf-shaped scraps of terrain beside the houses.
+    g.fillRect(1034,174,290,361);
+    g.fillRect(1260,396,348,202);
+    g.fillRect(1324,165,284,231);
+    g.fillRect(160,36,336,104);
     g.fillRect(1608,165,2284-1608,368-165);
     g.fillRect(1608,368,2148-1608,598-368);
     for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
-      if(network.walkable(x,y)) g.fillRect(x*4-9,y*4-9,18,18);
+      if(network.walkable(x,y)) g.fillRect(x*4-11,y*4-11,22,22);
     }
   },7);
   c.save();
@@ -464,6 +471,7 @@ export function* coast(
   c.restore();
   yield;
   layers.push(...publicSquares(c));
+  paintCycleways(c,false);
   // The local aisle has a narrower section than the through road. Maintain
   // a clear surface across the former grass gap at the transfer loop.
   const pavement = asphalt(c);
@@ -593,13 +601,14 @@ export function* coast(
   line(rail, 6, '#b0a998');
   line(rail, 4, '#353441');
   tunnel(c, false);
-  // The garden moved to the resort. Only the farm still uses the original
-  // 384 × 224 activity stage. Its old neighbour is now the glasshouse walk.
-  const [farmX,farmY,,farmHeight]=doors.farm;
-  const farmRow=farmY-farmHeight*76/224;
-  const farmPath=new Path2D('M1352 '+farmRow+'H1576 M'+farmX+' 208V'+farmY);
-  line(farmPath,11,'#aa845d');
-  line(farmPath,9,'#e9c38b');
+  // The animated farm is transparent between fields. Reserve its entire
+  // footprint for soil, with a continuous public footway beyond the gate.
+  const [farmX,farmY,farmWidth,farmHeight]=doors.farm;
+  const field=new Path2D();
+  field.roundRect(farmX-farmWidth/2,farmY-farmHeight,farmWidth,farmHeight,6);
+  meadowMaterial(c,field);
+  c.fillStyle=pavingFinish;
+  c.fillRect(farmX-11,farmY,22,20);
   // Two planted strips separate the music venues from the main road.
   for (const x of [2038, 2174]) {
     for (const y of [398, 562]) {
@@ -775,7 +784,13 @@ export function* coast(
   }
   layers.push(beacon(...lighthouseBase));
 
+  // Service mouths cut the outer curb but never repaint through traffic.
+  c.save();
+  const serviceArea=new Path2D(carriageway);
+  serviceArea.rect(-64,-64,cityWidth+128,cityHeight+128);
+  c.clip(serviceArea,"evenodd");
   serviceRoads(c, driveways);
+  c.restore();
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
     const left = x - offset - width / 2;
@@ -815,6 +830,7 @@ export function* coast(
     c.save();
     if (id === 'forest') {
       // A winding dirt trail leads from the pedestrian network to a fire ring.
+      c.lineCap="round";
       const clearing = new Path2D('M92 196 Q116 192 113 176 Q108 154 133 146');
       line(clearing, 12, '#7d7843');
       line(clearing, 10, '#d4a867');

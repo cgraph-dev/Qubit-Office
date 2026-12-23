@@ -1,3 +1,4 @@
+import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
 import { bridges, docks, jetty, waterFeatures } from './gardenWater';
@@ -261,7 +262,8 @@ export function districtGround(layers: StreetLayer[]) {
     // A single, staggered paving bond continues through every district.
     c.save();
     c.clip(shore);
-    for(const [w,color] of [[28,'#987f67'],[26,'#ffeaca'],[24,sidewalkStone(c)]] as const) {
+    c.lineJoin=c.lineCap='round';
+    for(const [w,color] of [[31,'#ac977c'],[29,sidewalkStone(c)]] as const) {
       c.strokeStyle=color;
       c.lineWidth=w;
       c.stroke(walks);
@@ -302,6 +304,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.beginPath();
     c.rect(2280,0,1880,704);
     c.clip();
+    paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);
     c.restore();
     for(const [i,y] of parkingRows.entries()){
@@ -347,7 +350,13 @@ export function districtGround(layers: StreetLayer[]) {
     divider(terminalCircle.x+26,4030,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712].sort((a,b)=>a-b));
     divider(2530,4026,144,[...causeways,terminalGate].sort((a,b)=>a-b));
     for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');
-    stroke('M4036 344V157 M4036 132V102',.8,'#ffe8b3');
+    stroke('M4036 344V157 M4036 132V86 Q4036 64 4058 64H4068Q4080 64 4080 78V87',.8,'#ffe8b3');
+    c.setLineDash([]);
+    for(const x of causeways){
+      for(const y of [177,318])box(x-5,y,4.5,1,'#fff0cc');
+    }
+    for(const x of campusCrossings)for(const d of [-1,1])
+      box(x+d*10-.5,d>0?351:369,1,16,'#fff0cc');
     c.restore();
     for(const x of [rescueWalk-10,rescueWalk+10])box(x,352,1,12,'#ffc866');
     for(let y=385;y<618;y+=12) {

@@ -7,6 +7,9 @@ const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {harbor,width,height,lots} from './harbor';
+    export {paintActivity} from './activityScene';
+    export {roadDashes,laneArrows} from './roadMarkings';
+    export {cycleSections} from './cycleways';
     export {trafficCircles} from './precinctCircle';
     export {stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
     export {resortCrossings,shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
@@ -74,13 +77,14 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           misses.set(block,(misses.get(block)||0)+1);
         }
       });
-      const positions={westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+      const positions={farm:[1464,292],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;
         c.setTransform(scale,0,0,scale*town.groundPitch,canvas.width/2-2*x*scale,canvas.height/2-2*y*scale*town.groundPitch);
         c.save();
         city.ground(c,time);
+        town.paintActivity(c,'farm',lots.farm,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false);
         const cars=town.streetTraffic(city.passingCars(),[]);
         let i=0;
         for(const layer of city.layers){
@@ -97,6 +101,44 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       for(const [name,[x,y]] of Object.entries(positions)){
         paint(x,y,4,'none',0);
         crops[name]=canvas.toDataURL();
+      }
+      // Probe actual cached road paint with facades and fixed props present.
+      // Batch nearby samples so this never allocates a world-sized framebuffer.
+      const bins=new Map(),paintMisses=[];
+      const totals={divider:0,arrow:0,cycle:0};
+      function probe(x,y,kind){
+        if(x<0 || y<0 || x>town.cityWidth && kind!=='cycle')return;
+        const key=Math.floor(x/300)+','+Math.floor(y/192);
+        if(!bins.has(key))bins.set(key,[]);
+        bins.get(key).push({x,y,kind});
+      }
+      for(const {points} of town.roadDashes()){
+        const {x,y}=points[Math.floor(points.length/2)];
+        probe(x,y,'divider');
+      }
+      for(const {x,y} of town.laneArrows())probe(x,y,'arrow');
+      for(const {left,right,y} of town.cycleSections())
+        for(let x=left+2;x<right-1;x+=4)probe(x,y,'cycle');
+      for(const [key,checks] of bins){
+        const [i,j]=key.split(',').map(Number);
+        const pitch=town.groundPitch;
+        c.setTransform(1.5,0,0,1.5*pitch,20-900*i,20-576*pitch*j);
+        c.save();
+        city.ground(c,0);
+        for(const layer of city.layers)layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
+        c.restore();
+        const pixels=c.getImageData(0,0,960,600).data;
+        for(const {x,y,kind} of checks){
+          const u=Math.floor(20+3*(x-300*i)),v=Math.floor(20+3*pitch*(y-192*j));
+          let found=false;
+          for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+            const start=4*((v+b)*960+u+a);
+            const r=pixels[start],g=pixels[start+1],blue=pixels[start+2];
+            if(kind==='cycle'?g>108 && g-r>50 && blue>65:r>202 && g>164 && blue>92)found=true;
+          }
+          totals[kind]++;
+          if(!found)paintMisses.push([kind,Math.round(x),Math.round(y)]);
+        }
       }
       // Check the paint after the complete static ground pass. Exclude
       // vehicles and people that can legitimately cross the stripes.
@@ -229,7 +271,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {crops,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+      return {crops,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
     });
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))
@@ -238,5 +280,6 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     assert.equal(stats.combinations,756);
     assert.deepEqual(stats.misses,[]);
     assert.deepEqual(stats.blocked,[]);
+    assert.deepEqual(stats.paintMisses,[]);
   }finally{await browser.close();}
 })();

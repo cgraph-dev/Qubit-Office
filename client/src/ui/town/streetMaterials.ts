@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 // Applied to cached ground layers only. Repeating patterns stay in world
 // coordinates so intersections, slopes and camera tile boundaries join up.
 type C = CanvasRenderingContext2D;
@@ -31,22 +32,7 @@ export function asphalt(c: C) {
 }
 
 export function sidewalkStone(c:C) {
-  return texture(c,g=>{
-    const slabs=['#e5d6be','#e8dac5','#e3d4bc','#e7d8c0','#e2d2ba'];
-    g.fillStyle='#bba98f';
-    g.fillRect(0,0,96,96);
-    for(let row=0;row<12;row++) for(let col=-1;col<6;col++){
-      const x=16*col+(row%2)*8,y=row*8;
-      const i=(col+6)%6;
-      g.fillStyle=slabs[(i*3+row*7+row*i*i)%slabs.length];
-      g.fillRect(x,y,15+2/3,7+2/3);
-      g.fillStyle='#fff4dc99';
-      g.fillRect(x,y,15+2/3,1/3);
-      g.fillRect(x,y,1/3,7+2/3);
-      g.fillStyle='#8c76542b';
-      g.fillRect(x,y+7+1/3,15+2/3,1/3);
-    }
-  },96);
+  return groundFinish(c,'promenade');
 }
 
 export function roadGrain(c: C) {

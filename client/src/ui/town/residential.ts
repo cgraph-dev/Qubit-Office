@@ -1,3 +1,4 @@
+import { entranceSteps } from '../../art/town/forecourt';
 import { enamel } from './facadeGlass';
 import { beginWindows, cutPane, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
@@ -157,7 +158,7 @@ function elevation(house: House, variant: number) {
   }
   ledge(c, 31, lintel, 38, 7, sun, '#ffdc87');
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
-  for (let i = 0; i < 3; i++) r(35 - i * 2, 96 + i * 1.6, 30 + i * 4, 1.6, i === 1 ? ink : cream);
+  entranceSteps(c,house.district,50,100,15,1.35);
   c.restore();
   if(!cottage){
     for(const x of [7,93]){

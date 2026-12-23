@@ -2,7 +2,6 @@ import { sidewalkStone } from './streetMaterials';
 import { coffeeStand, patioTable, koiBridge, koi, stall } from './courtDetails';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
-import { motif } from '../../world/render/districtArt';
 import { enamel, glazing } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
@@ -43,24 +42,17 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }});
   }
   const floor=(x:number,y:number,w:number,h:number,kind:keyof typeof finishes)=>{
-    const [ink,edge,gold,light]=finishes[kind];
-    c.save();
-    c.beginPath();
-    c.roundRect(x,y,w,h,5);
-    c.clip();
-    for(const [inset,tone] of [[0,ink],[1,edge],[3,gold],[4,groundFinish(c,kind)]] as const){
-      c.fillStyle=tone;
-      c.fillRect(x+inset,y+inset,w-inset*2,h-inset*2);
-    }
-    for(const u of [x+6,x+w-6])for(const v of [y+6,y+h-6]){
-      box(u-4,v-4,8,8,edge);
-      motif(c,kind,u-3.5,v-3.5,light);
-    }
-    c.restore();
+    // Flush public surfaces, without a decorative frame across entrances.
+    const inset=new Path2D();
+    inset.roundRect(x,y,w,h,7);
+    c.fillStyle=groundFinish(c,kind==='grove'?'grass':kind);
+    c.fill(inset);
   };
   floor(750,670,228,102,'coast');
   floor(170,40,266,96,'civic');
-  floor(1306,426,274,160,'grove');
+  // Keep the beds off the path edges, even at the orchard's four corners.
+  for(const x of [1336,1404,1480,1550])
+    for(const y of [484,570])floor(x-26,y-54,52,64,'grove');
   floor(62,370,116,82,'civic');
   // Stroke joined walks together so crossing paths never cap each other.
   const walks=new Path2D(squareWalks.map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
@@ -68,7 +60,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   walks.moveTo(120,460);walks.lineTo(120,414);
   c.lineCap='butt';
   c.lineJoin='round';
-  c.lineWidth=16;
+  c.lineWidth=19;
   c.strokeStyle=sidewalkStone(c);
   c.stroke(walks);
   c.restore();
@@ -140,8 +132,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   });
   // Pocket park. The paved entrance opens onto the southern sidewalk.
-  box(1040,353,68,63,'#597b4b');
-  box(1041,354,66,61,'#94bf68');
+  floor(1040,353,68,63,'grove');
   c.fillStyle=groundFinish(c,'civic');
   c.fillRect(1067,392,14,39);
   c.fillRect(1050,387,48,15);
@@ -179,9 +170,9 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   for(const x of [1336,1404,1480,1550])for(const y of [484,570]){
     if((x<1444)===(y===484)){
       for(const d of [-13,13]){
-        tree(x+d,y-3);
+        tree(x+d,y-3,.86);
         for(let i=0;i<6;i++){
-          const a=x+d+8*Math.cos(i*2.4),v=y-28+8*Math.sin(i*2.4);
+          const a=x+d+8*Math.cos(i*2.4),v=y-25+8*Math.sin(i*2.4);
           oval(a,v,1.8,1.8,d<0?'#ef7443':'#ffda79');
           oval(a-.5,v-.7,.6,.6,'#fff8c5');
         }

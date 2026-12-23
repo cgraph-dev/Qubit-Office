@@ -1,3 +1,4 @@
+import { entranceSteps } from '../../art/town/forecourt';
 import { slidingDoors } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
@@ -78,13 +79,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     g.fillRect(0, 0, w, h);
     g.restore();
     // Recessed plinth, top-lit stairs and threshold at the physical path endpoint.
-    for (let i = 0; i < 3; i++) {
-      const r = Math.min(13, w * 0.13) + i;
-      g.fillStyle = '#373248';
-      g.fillRect(w / 2 - r, h - 3 + i, 2 * r, 1.4);
-      g.fillStyle = i % 2 ? '#cfb99a' : '#f6dfb6';
-      g.fillRect(w / 2 - r + 0.5, h - 3 + i, 2 * r - 1, 0.65);
-    }
+    entranceSteps(g,id,w/2,h,Math.min(13,w*.13));
   }
   const x = cx * 2,
     y = base * 2;

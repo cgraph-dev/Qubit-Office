@@ -1,6 +1,7 @@
+import { cycleSections } from './cycleways';
 import { expect, it } from 'vitest';
 import { track } from './streetTrack';
-import { roads, crossings, junctions, verticalCrossings } from './geography';
+import { roads, turningBays, crossings, junctions, verticalCrossings } from './geography';
 import { roadDashes, roadTransitGuides } from './roadMarkings';
 
 const stripes = roadDashes();
@@ -57,5 +58,18 @@ it('reserves both transfer mouths even where the south arm is offset', () => {
   const approach = stripes.flatMap(d=>d.points).filter(p=>p.y===165);
   for (const x of [2158,2219]) {
     expect(approach.filter(p=>Math.abs(p.x-x)<=10)).toEqual([]);
+  }
+});
+
+it('keeps cycle paths outside motor lanes, turning bays and pedestrian stripes', () => {
+  const edges = [...roads,...turningBays].map(path=>path.split(/(?=M)/).flatMap(track));
+  const sections=cycleSections();
+  expect(sections.reduce((sum,s)=>sum+s.right-s.left,0)).toBeGreaterThan(1200);
+  for(const {left,right,y} of sections){
+    for(const [i,lane] of edges.entries()){
+      const clearance=i===4?24:20;
+      const conflict=lane.find(p=>Math.hypot(p.y-y,Math.max(left-p.x,p.x-right,0))<clearance+4);
+      expect(conflict, left+','+y+' road '+i).toBeUndefined();
+    }
   }
 });

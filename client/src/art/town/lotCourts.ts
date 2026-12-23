@@ -11,7 +11,7 @@ type C = CanvasRenderingContext2D;
 // Laid before the walkway mask. Runners and borders are flush with the ground.
 // Raised elements occupy only the side pockets outside the public grid.
 export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
-  const { box, oval } = tools(c);
+  const { oval } = tools(c);
   function open(x: number, y: number, radius = 3) {
     return !grid.nearestWalkable(Math.round(x / 4), Math.round(y / 4), radius);
   }
@@ -33,13 +33,10 @@ export function lotCourts(c: C, doors: Record<string, Lot>, grid: WalkGrid) {
     c.beginPath();
     c.roundRect(-half, top, half * 2, depth - top, deep ? 10 : 4);
     c.clip();
-    box(-half, top, half * 2, depth - top, ink);
+
     c.fillStyle = groundFinish(c,style);
-    c.fillRect(-half+1,top+1,half*2-2,depth-top-2);
+    c.fillRect(-half,top,half*2,depth-top);
     for (const d of [-1, 1]) {
-      const rail = d * (half - 3);
-      box(rail - 1.5, top, 3, depth - top, enamel);
-      box(rail - .45, top, .9, depth - top, brass);
       if (deep) {
         for (let v = top + 12; v < 0; v += 18) {
           const u = d * (half - 8);

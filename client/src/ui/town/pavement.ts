@@ -37,17 +37,28 @@ export function traceStreet(path: string, mark: (x: number, y: number) => void) 
 export function excludeTraffic(grid: WalkGrid) {
   const size = 4;
   const asphalt = new Uint8Array(grid.cells.length);
+  // Keep the kerb strip distinct from the vehicle core. Existing door and
+  // crossing landings can use it, ordinary passing lanes must stay outside.
+  const curb = new Uint8Array(grid.cells.length);
+  let radius = 16;
   function mark(x: number, y: number) {
-    for (let j = Math.max(0, Math.ceil((y - 12) / size)); j <= (y + 12) / size && j < grid.h; j++)
-      for (let i = Math.max(0, Math.ceil((x - 12) / size)); i <= (x + 12) / size && i < grid.w; i++)
-        if ((i * size - x) ** 2 + (j * size - y) ** 2 <= 144) asphalt[j * grid.w + i] = 1;
+    for (let j = Math.max(0, Math.ceil((y - radius) / size)); j <= (y + radius) / size && j < grid.h; j++)
+      for (let i = Math.max(0, Math.ceil((x - radius) / size)); i <= (x + radius) / size && i < grid.w; i++) {
+        const d2=(i*size-x)**2+(j*size-y)**2;
+        if(d2<=12**2)asphalt[j*grid.w+i]=1;
+        if(d2<=radius**2)curb[j*grid.w+i]=1;
+      }
   }
-  for (const path of [...roads, ...turningBays]) traceStreet(path, mark);
+  for (const path of [...roads, ...turningBays]) {
+    radius = path === roads[4] ? 20 : 16;
+    traceStreet(path, mark);
+  }
   for (let i = 0; i < asphalt.length; i++) {
     if (!asphalt[i]) continue;
     const x = (i % grid.w) * size, y = Math.floor(i / grid.w) * size;
-    if (crossings.some(([a,b]) => a === x && Math.abs(y-b) <= 18)) continue;
+    if (crossings.some(([a,b]) => a === x && Math.abs(y-b) <= 22)) continue;
     if (verticalCrossings.some(([a,b]) => b === y && Math.abs(x-a) <= 18)) continue;
     grid.cells[i] = BLOCKED;
   }
+  return curb;
 }

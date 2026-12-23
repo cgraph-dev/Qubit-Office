@@ -1,3 +1,4 @@
+import { entranceSteps } from '../../art/town/forecourt';
 import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
@@ -1309,6 +1310,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     beginWindows(sprite, id);
     const g = sprite.getContext('2d')!;
     g.scale(3, 3);
+    g.save();
     if (id === 'base' || id === 'vice') {
       courtyard(g, id);
       g.scale(1, id === 'base' ? 0.78 : marketScale);
@@ -1341,6 +1343,9 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
       default:
         return;
     }
+    g.restore();
+    const [u,v,span] = doorway;
+    entranceSteps(g,id,u,v+3,span+1);
     walls.set(id, sprite);
   }
   c.save();

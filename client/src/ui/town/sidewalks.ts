@@ -14,8 +14,8 @@ export function joinVerges(grid: WalkGrid, plan: WalkGrid) {
     traceStreet(path,(x,y)=>{
       if(Math.abs(x-lastX)+Math.abs(y-lastY)<1)return;
       lastX=x;lastY=y;
-      for(let j=Math.max(0,Math.ceil((y-40)/4));j<=(y+40)/4;j++){
-        for(let i=Math.max(0,Math.ceil((x-40)/4));i<=(x+40)/4;i++){
+      for(let j=Math.max(0,Math.ceil((y-44)/4));j<=(y+44)/4;j++){
+        for(let i=Math.max(0,Math.ceil((x-44)/4));i<=(x+44)/4;i++){
           const k=j*w+i;
           const d=Math.sqrt((x-4*i)**2+(y-4*j)**2)-radius;
           if(d<clearance[k])clearance[k]=d;
@@ -28,13 +28,13 @@ export function joinVerges(grid: WalkGrid, plan: WalkGrid) {
   const queue:number[]=[];
   for(let j=7;j<=147;j++)for(let i=33;i<=571;i++){
     const k=j*w+i;
-    if(clearance[k]<0 || clearance[k]>16 || plan.cells[k]!==SEAT || cells[k])continue;
+    if(clearance[k]<0 || clearance[k]>20 || plan.cells[k]!==SEAT || cells[k])continue;
     const x=i*4,y=j*4;
     // Keep station tracks, service yards, forest, bridge abutments and the
     // spectator row separate from the public sidewalk.
     if((x<416 && y>=236 && y<=324) || (x<296 && y>=504) ||
        (x>=748 && x<=1016 && Math.abs(y-135)<14) ||
-       (y===372 && x>=1356 && x<=1572) || (x>=556 && x<=692 && y>=580) || (x>2260 && y<156))continue;
+       (x>=556 && x<=692 && y>=580) || (x>2260 && y<156))continue;
     verge[k]=1;
     if(steps.some(s=>cells[k+s]))queue.push(k);
   }
@@ -167,23 +167,11 @@ export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:Canva
   c.lineJoin='round';
   const rim: [number,string][] = road
     ? [[8,'#353047'],[6.4,'#c8af90'],[5,'#fff0ce'],[2.2,'#26293b']]
-    : [[4,'#987f67'],[2.6,'#ffeaca'],[1,'#cdb99f']];
+    : [[1.6,'#ac977c']];
   for(const [width,tone] of rim){
     c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);
   }
   c.fillStyle=finish;c.fill(path,'evenodd');
-  if (!road) {
-    // Shared HQ-style paving seam. It gives every pedestrian surface a clear
-    // edge without adding a second geometry layer over the road mask.
-    c.strokeStyle='#6f627050';
-    c.lineWidth=.85;
-    c.setLineDash([3,5]);
-    c.stroke(path);
-    c.setLineDash([]);
-    c.strokeStyle='#fff4d040';
-    c.lineWidth=.45;
-    c.stroke(path);
-  }
   c.restore();
 }
 

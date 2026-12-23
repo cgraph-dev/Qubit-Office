@@ -12,7 +12,7 @@ const paving: Record<Finish, FloorKind> = {
   coast: 'wood', hearth: 'wood', grove: 'sidewalk', transit: 'concrete',
 };
 
-export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass') {
+export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass' | 'promenade') {
   const cached = materials.get(style);
   if (cached) return cached;
   const tile = document.createElement('canvas');
@@ -20,9 +20,9 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
   const g = tile.getContext('2d')!;
   if (style === 'grass') g.fillStyle = terrainPattern(g, 'meadow');
   if (style === 'grass') g.fillRect(0, 0, tile.width, tile.height);
-  else drawFloor(g, paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
+  else drawFloor(g, style === 'promenade' ? 'sidewalk' : paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
   if (style !== 'grass') {
-    const [stone, light] = pavingStone[style];
+    const [stone, light] = pavingStone[style === 'promenade' ? 'civic' : style];
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = stone;
     g.globalAlpha = .52;
@@ -33,7 +33,7 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
     g.fillRect(0,0,tile.width,tile.height);
   }
   const pattern = c.createPattern(tile,'repeat')!;
-  pattern.setTransform(new DOMMatrix().scale(.5));
+  pattern.setTransform(new DOMMatrix().scale(style === 'promenade' ? 1 : .5));
   materials.set(style,pattern);
   return pattern;
 }

@@ -1,12 +1,12 @@
-import { civicAvenue, crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
+import { civicAvenue, cityWidth, roadLip, crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
 import { track } from './streetTrack';
 
 type Point = { x:number; y:number };
 type Class = keyof typeof roadHierarchy;
 const paint = {
-  primary: { color:'#ffce82', width:1.15, length:9, gap:5 },
-  collector: { color:'#fff0cc', width:1, length:7, gap:5 },
-  local: { color:'#fff0cc', width:1, length:7, gap:5 },
+  primary: { color:'#ffce82', width:1.25, length:9, gap:5 },
+  collector: { color:'#fff0cc', width:1.1, length:7, gap:5 },
+  local: { color:'#fff0cc', width:1.1, length:7, gap:5 },
 };
 
 export function insideJunction(x:number,y:number) {
@@ -19,6 +19,7 @@ export function insideJunction(x:number,y:number) {
 
 function reserved({x,y}:Point) {
   return insideJunction(x,y) ||
+    (y===16 && x<roadLip+12) || (y===165 && x>cityWidth-roadLip-12) ||
     crossings.some(([u,v])=>Math.abs(x-u)<=10 && Math.abs(y-v)<=21) ||
     verticalCrossings.some(([u,v])=>Math.abs(x-u)<=17 && Math.abs(y-v)<=10);
 }
@@ -35,10 +36,13 @@ export function roadDashes() {
       for(let end=0;end<=path.length;end++){
         if(end<path.length && !reserved(path[end]))continue;
         const span=end-start-1;
-        const count=Math.floor((span+gap)/(length+gap));
-        const first=start+Math.floor((span-count*length-(count-1)*gap)/2);
+        // A fixed dash period used to leave most of a dash unpainted at
+        // both ends. Fit the gaps too, especially on short intersection links.
+        const count=span<length ? 0 : Math.floor((span+gap+1)/(length+gap));
+        const spacing=count>1 ? Math.min(gap+2,(span-count*length)/(count-1)) : 0;
+        const inset=(span-count*length-(count-1)*spacing)/2;
         for(let i=0;i<count;i++){
-          const from=first+i*(length+gap);
+          const from=start+Math.round(inset+i*(length+spacing));
           dashes.push({kind,points:path.slice(from,from+length+1)});
         }
         start=end+1;
@@ -110,12 +114,13 @@ export function paintRoadDashes(c:CanvasRenderingContext2D) {
 
 export function laneArrows(){
   const marks:{x:number;y:number;angle:number}[]=[];
-  for(const road of [...roadHierarchy.primary,...roadHierarchy.collector]){
+  for(const road of Object.values(roadHierarchy).flat()){
     for(const segment of road.split(/(?=M)/)){
       const path=track(segment);
-      for(let i=32;i<path.length-32;i++){
+      const margin=path.length>100?32:18;
+      for(let i=margin;i<path.length-margin;i++){
         const {x,y,angle}=path[i];
-        if(y<0 || x<20 || x>2260 || (x>455&&x<930&&y>=258&&y<=340))continue;
+        if((x<410 && Math.abs(y-319)<14) || y<0 || x<20 || x>2260 || (x>455&&x<930&&y>=258&&y<=340))continue;
         if(Math.abs(path[i-16].angle-angle)>.015 || Math.abs(path[i+16].angle-angle)>.015)continue;
         if(path.slice(i-16,i+17).some(reserved))continue;
         if(marks.some(p=>Math.hypot(p.x-x,p.y-y)<112))continue;

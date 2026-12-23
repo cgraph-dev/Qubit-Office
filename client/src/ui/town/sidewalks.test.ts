@@ -103,3 +103,8 @@ it('connects every mainland zebra to paving beyond both curbs', () => {
   }
   expect(gaps).toEqual([]);
 });
+
+it('opens six through rows between the farm and the orchard road', () => {
+  for(let y=356;y<=376;y+=4)for(let x=1352;x<=1576;x+=4)
+    expect(network.walkable(x/4,y/4),x+','+y).toBe(true);
+});

@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { embroider } from '../../world/render/venueCrests';
 import { groundFinish } from './surfaces';
@@ -88,6 +89,28 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
     c.translate(0, -5);
     c.scale(.48, .6);
     embroider(c, id, 0, 0, brass, light);
+  }
+  c.restore();
+}
+
+// Cached into the facade, in its own local art units. The bottom tread
+// reaches the door anchor without extending the hit area onto the sidewalk.
+export function entranceSteps(c:CanvasRenderingContext2D,id:string,x:number,base:number,half:number,rise=1) {
+  const [ink,enamel,brass,shine]=finishes[districtStyle(id)];
+  const {box}=tools(c);
+  c.save();
+  c.translate(x,base);
+  c.scale(1,rise);
+  for(let i=0;i<3;i++){
+    const r=half+i*rise;
+    const y=i-3;
+    box(-r,y,r*2,1,ink);
+    box(-r+.4,y,2*r-.8,.68,i===1?'#c9b396':'#f6dfb6');
+    box(-half*.5,y,half,1,enamel);
+    for(const d of [-1,1]){
+      box(d*half*.44-.35,y,.7,1,brass);
+      box(d*(r-1),y,.55,.55,shine);
+    }
   }
   c.restore();
 }
