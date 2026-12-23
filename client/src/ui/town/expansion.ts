@@ -1,8 +1,10 @@
+import { shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
 // Base map units. Each anchor is the public entrance, at bottom centre.
 export const expanded: Record<string, Lot> = {
+  farm: [4344, 604, 304, 184],
   airport: [3284, 128, 1480, 328],
   castle: [2748, 512, 84, 98],
   cemetery: [2660, 580, 81, 80],
@@ -37,9 +39,20 @@ export const resortCrossings = [
   ...causeways.flatMap(x => shuttleCrossings.map(y =>
     ({ x, y, verticalRoad:true, reach:6, bands:7, width:12, horizontalBars:true, spacing:2 }))),
   { x:terminalGate, y:144, verticalRoad:false, reach:6, bands:7, width:12, horizontalBars:false, spacing:2 },
+  ...[532,636].map(y=>({x:4118,y,verticalRoad:true,reach:8,bands:7,width:14,horizontalBars:true,spacing:2})),
   { x:rescueWalk, y:358, verticalRoad:false, reach:7, bands:6, width:14, horizontalBars:false, spacing:2.5 },
 ];
 
+// The entrances and the agent grid use the same snapped foot positions.
+export const beachGates=shops.map(u=>({
+  x:expanded.beach[0]-expanded.beach[2]/2+4*Math.round(u/4),
+  y:expanded.beach[1]-expanded.beach[3]+80,
+}));
+export const beachWalks=[
+  [3008,816,4144,816],
+  ...beachGates.map(({x,y})=>[x,y,x,816]),
+  ...[3192,3368,3784,3964].map(x=>[x,684,x,816]),
+];
 export const avenues = [
   [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
@@ -80,7 +93,12 @@ export const avenues = [
   [2744, 1020, 2744, 1040],
   [3360, 388, 3360, 684],
   [3228, 596, 3228, 684],
-  [3360, 532, 4100, 532],
+  // The park and pool share a gateway to the rural loop. Neither path
+  // crosses the livestock pens. Only the short gate spur enters the farm.
+  [3360, 532, 4160, 532, 4160, 636, 4520, 636, 4520, 400, 4160, 400, 4160, 532],
+  [4100, 684, 4100, 636, 4160, 636],
+  [4344, 636, 4344, 604],
+  [4312,636,4312,648,4336,648,4336,636],
   [3652,460,3696,460,3696,416,3816,416,3816,460,3852,460],
   [3696,460,3696,504,3816,504,3816,460],
   [3416, 516, 3416, 532],
@@ -116,7 +134,11 @@ export const beachRescue = 'M4048 358H4100Q4118 358 4118 376V624Q4118 636 4122 6
 const viaduct = "M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 ";
 const shuttleReturn = " H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88";
 export const shuttleRoad = viaduct + shuttleReturn;
-export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V168 Q2800 144 2824 144 H3688 Q3712 144 3712 168 V334 Q3712 358 3736 358" + shuttleReturn;
+const loadingLoop='V630 Q4118 660 4152 660 H4352 Q4368 660 4368 670 Q4368 680 4352 680 H4156 Q4118 680 4118 630';
+export const farmRoad='M4118 618 '+loadingLoop;
+const farmTurn=' H4100 Q4118 358 4118 376 '+loadingLoop+' V376 Q4118 358 4100 358 H4048';
+// The express uses the existing rescue approach, then turns in a farm loading bay.
+export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V168 Q2800 144 2824 144 H3688 Q3712 144 3712 168 V334 Q3712 358 3736 358" + farmTurn + shuttleReturn;
 
 // World coordinates. Keep the surf line at 3/4 depth while bounding the
 // size of furniture independently of the size of the surrounding resort.
@@ -127,7 +149,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4130 -292 4130 142 V560 Q4130 635 4154 680 L4154 716 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z ' +
+  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4130 -292 4130 142 V346 Q4130 406 4220 382 C4452 326 4572 334 4572 476 Q4580 728 4380 706 Q4260 710 4154 704 L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z ' +
   // Negative winding cuts four tidal basins through the airport embankment.
   'M2560 220 V266 Q2560 306 2630 306 H2752 Q2780 306 2780 260 V210 Q2780 186 2748 186 H2620 Q2560 186 2560 220 Z ' +
   'M2824 224 Q2824 302 2920 302 H3208 Q3260 302 3260 246 Q3260 188 3192 188 H2860 Q2824 188 2824 224 Z ' +

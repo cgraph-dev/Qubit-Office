@@ -5,8 +5,10 @@ import { apron, circle, entertainmentCircle, paintCircle } from './precinctCircl
 import { streetSurface, paintSurface } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
+import { fountainLayer } from './fountain';
+import { neighborhoodSquare } from './courtyardFurniture';
 import { publicSquares } from './publicSquares';
-import { groundFinish } from '../../art/town/surfaces';
+import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { lake } from './districtGround';
 import { lotCourts } from '../../art/town/lotCourts';
 import { asphalt, sidewalkStone } from './streetMaterials';
@@ -111,6 +113,7 @@ export function* coast(
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       if (residentialPlot(x, y)) return;
+      if (Math.abs(x-1464)<106+s.width*k/2 && y>215 && y-s.ay*k/groundPitch<354) return;
       if (x > 2270 && y >= 76 && y - s.ay*k/groundPitch < 122) return;
       if (x >= 2240 && [132,556].some(lane => y >= lane-14 && y-s.ay*k/groundPitch <= lane+14)) return;
       if (x >= memorial.x - 3 && x <= memorial.x + memorial.w + 3 &&
@@ -225,27 +228,18 @@ export function* coast(
   // Preserve the prop generator's sequence from the former snow tile grid.
   for (let j = 0; j < 158; j += 6) for (let i = 0; i < 1184; i += 9) rand(2);
   yield;
-  for (const [x, y, w, h, color] of [
-    [290, 149, 744, 474, '#bdb39b'],
-    [2016, 181, 252, 171, '#b2aaa1'],
-    [2016, 384, 252, 200, '#a97d68'],
-    [0, 505, 312, 258, '#7f7976'],
-    [1008, 620, 270, 117, '#848388'],
+  for (const [x, y, w, h] of [
+    [290, 149, 744, 474],
+    [2016, 181, 252, 171],
+    [2016, 384, 252, 200],
+    [0, 505, 312, 258],
+    [1008, 620, 270, 117],
   ] as const) {
     c.save();
     c.beginPath();
     c.roundRect(x, y, w, h, Math.min(24, h / 4));
-    // Recessed mortar and the sunlit outer lip of each block.
-    c.strokeStyle = '#554f4944';
-    c.lineWidth = 3;
-    c.stroke();
-    c.strokeStyle = '#ffecc0b0';
-    c.lineWidth = 1.4;
-    c.stroke();
     c.clip();
-    c.fillStyle=groundFinish(c,x===290?'civic':x===2016?'theatre':'transit');
-    c.fillRect(x,y,w,h);
-    r(x,y,w,h,color+'33');
+    lotFloor(c,x===290?'civic':x===2016?'theatre':'transit',x,y,w,h,16);
     // Keep vegetation locations stable when changing the material.
     for(let j=0;j<h;j+=6)for(let k=0;k<w;k+=9)rand(2);
     c.restore();
@@ -596,14 +590,8 @@ export function* coast(
   line(rail, 6, '#b0a998');
   line(rail, 4, '#353441');
   tunnel(c, false);
-  // The animated farm is transparent between fields. Reserve its entire
-  // footprint for soil, with a continuous public footway beyond the gate.
-  const [farmX,farmY,farmWidth,farmHeight]=doors.farm;
-  const field=new Path2D();
-  field.roundRect(farmX-farmWidth/2,farmY-farmHeight,farmWidth,farmHeight,6);
-  meadowMaterial(c,field);
-  c.fillStyle=pavingFinish;
-  c.fillRect(farmX-11,farmY,22,20);
+  neighborhoodSquare(c);
+  layers.push(fountainLayer(1518,272));
   // Two planted strips separate the music venues from the main road.
   for (const x of [2038, 2174]) {
     for (const y of [398, 562]) {

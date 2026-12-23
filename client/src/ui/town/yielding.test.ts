@@ -261,7 +261,7 @@ it('rechecks driveways and yields before an unrequested crossing on delayed fram
 
 it('protects both approaches of each eastern zebra and releases after transit clears', () => {
   const sim = traffic([], [], []);
-  expect(resortCrossings).toHaveLength(15);
+  expect(resortCrossings).toHaveLength(17);
   for (const {x,y,verticalRoad,reach} of resortCrossings) {
     for(const sign of [-1,1]){
       const center = verticalRoad ? x : y;

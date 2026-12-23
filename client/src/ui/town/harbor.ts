@@ -5,7 +5,7 @@ import { landingLights } from './landingLights';
 import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -41,7 +41,7 @@ import { paintThroughTram } from './throughTram';
 import { elevationSortKey } from './elevation';
 
 // Art coordinates are authored against a 1620 x 800 proof, doubled for Office sprites.
-export const width = 4176 * 2,
+export const width = 4592 * 2,
   height = 1112 * 2;
 const mainland: Record<string, Lot> = {
   tower: [736, 596, 108, 136],
@@ -77,7 +77,7 @@ const mainland: Record<string, Lot> = {
   pool: [236, 400, 104, 54],
   zoo: [120, 460, 124, 96],
   forest: [92, 196, 136, 158],
-  farm: [1464, 352, 212, 136],
+
   castle: [1164, 356, 84, 98],
   cemetery: [1076, 424, 81, 80],
   dungeon: [1164, 516, 80, 148],
@@ -262,8 +262,8 @@ street(
   416,
   1464,
   416,
-  mainland.farm[0],
-  mainland.farm[1],
+  1464,
+  208,
 );
 street(1364, 208, 1352, 220, 1352, 416, 1464, 416);
 street(1444, 416, 1444, 420);
@@ -423,6 +423,7 @@ function connect() {
       top = Math.ceil((y - h) / 4);
     plan.fill(l, top, Math.floor((x + w / 2) / 4) - l + 1, y / 4 - top, BLOCKED);
   }
+  for(const left of [1364,1472])plan.fill(left/4,55,23,33,BLOCKED);
   // A widened sidewalk must stop at a residential wall.
   for(const {x,y,width,height} of residences){
     if(y<0)continue;
@@ -453,7 +454,7 @@ function connect() {
   for (let row = 168; row < plan.h; row++)
     for (let col = 0; col < 128; col++)
       if ((row >= 194 || col >= 80) && plan.cells[row * plan.w + col] === SEAT) plan.set(col, row, BLOCKED);
-  const routed = [mainland.vice, mainland.island, mainland.farm, mainland.garden, mainland.beach, mainland.prison, mainland.fire];
+  const routed = [mainland.vice, mainland.island, mainland.garden, mainland.beach, mainland.prison, mainland.fire];
   const routing = new PathFinder(plan);
   const path: number[] = [];
   for (const [x, y] of [
@@ -504,8 +505,8 @@ function connect() {
     }
   }
   joinVerges(network,plan);
-  // A full passing aisle links the farm gate to the zebra and both side walks.
-  const [gate,front]=mainland.farm;
+  // The market arcade opens onto the original zebra and both side walks.
+  const [gate,front]=[1464,352];
   for(let y=front+4;y<=376;y+=4) street(1352,y,1576,y);
   street(gate,front,gate,376);
   return plan;
@@ -583,6 +584,8 @@ linkApproaches(network,reserved);
 export const northRows = Math.ceil(margin.north / 4);
 const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
+// Shop aisles belong to the beach parcel, beyond the public street grid.
+for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.

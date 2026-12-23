@@ -600,11 +600,11 @@ function openHarbor(ctx: UiContext, prepared?: Awaited<ReturnType<typeof prepare
       tr('Centro e finanças'),
       'tower market exchange brokerage bank tech square restaurant cafe pingpong arcade',
     ],
-    [tr('Distrito cívico'), 'hall hotel hospital police school football suburb'],
-    [tr('Parque oeste'), 'forest park fair zoo pool court station theatre'],
-    [tr('Serra e vale'), 'cave homes castle dungeon cemetery garden farm'],
+    [tr('Distrito cívico'), 'hall hotel hospital police suburb'],
+    [tr('Parque oeste'), 'forest fair station theatre'],
+    [tr('Serra e vale'), 'cave homes castle dungeon cemetery garden'],
     [tr('Orla sul'), 'port marina beach prison fire depot'],
-    [tr('Bairros do aeroporto'), 'airport trailers base borough'],
+    [tr('Bairros do aeroporto'), 'airport school football court pool park zoo farm trailers base borough'],
     [tr('Avenida neon e ilhas'), 'cinema studio alley cabaret redstreet vice island'],
   ];
   const remaining = new Map(buttons.map((b) => [b.dataset.place!, b.textContent!]));

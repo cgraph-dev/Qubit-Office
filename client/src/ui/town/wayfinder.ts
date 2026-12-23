@@ -2,7 +2,7 @@ import { weatherLabel } from '../../world/climate';
 import { createAvatar, updateAvatar } from '../avatar';
 import type { AgentInfo } from '../../../../shared/types';
 import { tr } from '../../../../shared/i18n';
-import { districtShore, beachRescue, terminalAccess, shuttleRoad, airportLink, terminalParking, footbridges } from './expansion';
+import { districtShore, farmRoad, beachRescue, terminalAccess, shuttleRoad, airportLink, terminalParking, footbridges } from './expansion';
 import { ridgeLand, ridgeRiver } from './headlands';
 import { shoreline, river, roadHierarchy } from './geography';
 
@@ -152,7 +152,7 @@ export function wayfinder(
     c.lineWidth = 10;
     // Show physical streets, including service links. Train tracks and
     // fleet trajectories are not interchangeable with public roads.
-    for(const lane of [...roadHierarchy.collector,...terminalAccess,airportLink, terminalParking,beachRescue])
+    for(const lane of [...roadHierarchy.collector,...terminalAccess,airportLink, terminalParking,beachRescue,farmRoad])
       c.stroke(new Path2D(lane));
     c.lineWidth=15;
     c.strokeStyle='#c9d8d0';

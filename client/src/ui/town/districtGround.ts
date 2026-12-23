@@ -9,11 +9,12 @@ import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
-import { groundFinish, groundTransition } from '../../art/town/surfaces';
+import { courtyardFurniture } from './courtyardFurniture';
+import { groundFinish, groundTransition, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -23,24 +24,13 @@ type C = CanvasRenderingContext2D;
 // A walled fountain court and a separate timber picnic deck at the aviary.
 function zooCourts(c:C){
   const {box}=tools(c);
-  c.fillStyle=groundFinish(c,'grove');
-  c.fillRect(2958,404,138,88);
-  for(const [inset,color] of [[0,'#2d4342'],[2,'#d7a051'],[3,'#467769']] as const){
-    c.strokeStyle=color;c.lineWidth=inset===0?2:1;
-    c.strokeRect(2958+inset,404+inset,138-2*inset,88-2*inset);
-  }
-  for(const x of [2965,3089])for(const y of [411,485])enamel(c,'grove',x,y);
+  lotFloor(c,'grove',2958,404,138,88,9);
   for(const x of [2964,3060]){
     seat(c,x+15,454);
     for(const y of [424,484])bed(c,x,y,30,2);
   }
   basin(c,3027,448);
-  c.fillStyle=groundFinish(c,'hearth');
-  c.fillRect(3072,630,126,42);
-  for(const v of [630,670]){
-    box(3072,v,126,2,'#644044');
-    box(3072,v,126,.6,'#ffe2a1');
-  }
+  lotFloor(c,'hearth',3072,630,126,42,5);
   for(const x of [3080,3120,3160]){
     box(x,644,28,14,'#573a44');
     for(let j=0;j<4;j++)box(x+1,645+3*j,26,2.5,'#e3a362');
@@ -84,7 +74,7 @@ export function districtGround(layers: StreetLayer[]) {
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
   const parkingRows = [92,156,216,280];
-  const approach = streetSurface(1880,704,ctx=>{
+  const approach = streetSurface(2120,704,ctx=>{
     ctx.translate(-2280,0);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
     // edges before tracing the curb, including the two U-turns.
@@ -106,6 +96,9 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.stroke(new Path2D(airportLink));
     ctx.lineWidth=14;
     ctx.stroke(new Path2D(beachRescue));
+    ctx.stroke(new Path2D(farmRoad));
+    ctx.lineWidth=24;
+    ctx.stroke(new Path2D('M4152 670H4356'));
     ctx.beginPath();
     ctx.ellipse(4120,655,13,16,0,0,2*Math.PI);
     ctx.fill();
@@ -136,30 +129,28 @@ export function districtGround(layers: StreetLayer[]) {
     c.restore();
     c.save();
     c.clip(shore);
-    turf(c, 2456, -278, 1700, 1338);
+    turf(c, 2456, -278, 2112, 1338);
+    const [fx,fy,fw,fh]=expanded.farm;
+    lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
+    for(const x of [4416,4456,4496]){
+      const tree=streetProp('tree',x,683);
+      c.drawImage(tree.canvas,x-tree.ax,683-tree.ay,tree.width,tree.height);
+    }
     c.restore();
-    box(...estate, '#353047');
-    c.fillStyle=groundFinish(c,'grass');
-    c.fillRect(2499,399,442,294);
-    box(2499,399,442,294,'#37305d76');
-    turf(c, 2499, 399, 442, 294);
+    lotFloor(c,'crystal',...estate,16);
+    lotFloor(c,'grass',2500,400,440,292,20);
+    const shade=c.createRadialGradient(2720,546,60,2720,546,229);
+    shade.addColorStop(0,'#34295388');
+    shade.addColorStop(1,'#34295300');
+    c.fillStyle=shade;
+    c.fillRect(...estate);
     // Yew cloisters, rose walks and moon pools around the central sanctuary.
     for (const x of [2506, 2810]) {
       const w = x === 2506 ? 104 : 122;
       for (const y of [416, 562]) {
         const u = x + w / 2;
-        for (const [d, color] of [
-          [0, '#38324b'],
-          [2, '#b49777'],
-          [4, '#335548'],
-        ] as const)
-          box(x + d, y + d, w - 2 * d, 114 - 2 * d, color);
-        c.fillStyle=groundFinish(c,'crystal');
-        c.fillRect(u-26,y+5,52,104);
-        for(const d of [-1,1]){
-          box(u+d*26,y+5,1,104,'#d8ae6e');
-          for(const v of [y+8,y+106])enamel(c,'crystal',u+d*26,v);
-        }
+        lotFloor(c,'grass',x,y,w,114,10);
+        lotFloor(c,'crystal',u-33,y,66,114,9);
         for (let i = 0; i < 4; i++) {
           bed(c, x + 8, y + 18 + i * 27, 18, 2);
           bed(c, x + w - 26, y + 18 + i * 27, 18, 2);
@@ -227,30 +218,10 @@ export function districtGround(layers: StreetLayer[]) {
 
     // Ground under the zoo annex and the school's entrance square.
 
-    turf(c, 2952, 420, 148, 300);
+    lotFloor(c,'studio',3364,396,104,286,12);
+    lotFloor(c,'coast',3656,394,200,138,12);
+    lotFloor(c,'grove',3060,542,155,134,14);
     zooCourts(c);
-    c.fillStyle=groundFinish(c,'civic');
-    c.fillRect(3368,398,96,130);
-    for (let j = 0; j < 6; j++) box(3369, 393 + j * 22, 94, 1, '#b99c82');
-    for (const u of [3370, 3436]) bed(c, u, 522, 26, 0);
-    c.fillStyle=groundFinish(c,'civic');
-    c.fillRect(3368,522,98,154);
-    for(const x of [3370,3461])box(x,526,1.4,148,'#ad774a');
-    // A spectator court between the school gyms and the swimming hall.
-    c.fillStyle=groundFinish(c,'civic');
-    c.fillRect(3664,398,184,124);
-    for(const x of [3674,3832])for(const y of [431,501]) {
-      const tree=streetProp('tree',x,y);
-      c.drawImage(tree.canvas,x-tree.ax,y-tree.ay,tree.width,tree.height);
-    }
-    for(const y of [446,492]){
-      for(const x of [3728,3784])seat(c,x,y,'coast');
-    }
-    for(const x of [3720,3748,3776]) {
-      ledge(c,x,463,24,12,'#386685','#fbd689');
-      box(x+1,465,22,7,'#533848');
-      box(x+2,466,20,2,'#efa65a');
-    }
     // The parking aisle joins the terminal loop on its north side.
     // The four foot exits are all on the opposite side of the stalls.
     const pavement = asphalt(c);
@@ -264,8 +235,9 @@ export function districtGround(layers: StreetLayer[]) {
     c.save();
     c.clip(shore);
     c.lineJoin=c.lineCap='round';
-    for(const [w,color] of [[31,'#ac977c'],[29,sidewalkStone(c)]] as const) {
-      c.strokeStyle=color;
+    c.strokeStyle=sidewalkStone(c);
+    for(const [w,alpha] of [[36,.15],[33,.38],[31,.64],[29,1]]) {
+      c.globalAlpha=alpha;
       c.lineWidth=w;
       c.stroke(walks);
     }
@@ -303,7 +275,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     c.save();
     c.beginPath();
-    c.rect(2280,0,1880,704);
+    c.rect(2280,0,2120,704);
     c.clip();
     paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);
@@ -333,7 +305,7 @@ export function districtGround(layers: StreetLayer[]) {
     // cutouts here, as their intersection would restore the paint.
     c.lineCap='butt';
     c.setLineDash([6,5]);
-    stroke('M4076 358H4090 M4118 380V620',.8,'#fff0bb');
+    stroke('M4076 358H4090 M4118 380V520 M4118 544V620 M4160 670H4340',.8,'#fff0bb');
     stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 340Q2510 368 2536 368',.9,'#ffe9b7');
     stroke(`M2510 ${shuttleCrossings[0]+12}V${shuttleCrossings[1]-12}`,.9,'#ffe9b7');
     function divider(left:number,right:number,y:number,gaps:number[]){
@@ -361,6 +333,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.restore();
     for(const x of [rescueWalk-10,rescueWalk+10])box(x,352,1,12,'#ffc866');
     for(let y=385;y<618;y+=12) {
+      if(Math.abs(y-532)<12)continue;
       box(4112,y,1,5,'#ffde8c');
       box(4123,y,1,5,'#ffde8c');
     }
@@ -422,7 +395,10 @@ export function districtGround(layers: StreetLayer[]) {
     }
     for(const x of campusCrossings)
       for(const y of [345,386])box(x-7,y,14,2,'#f1bb59');
+    lotFloor(c,'transit',4300,638,48,13,3);
+    seat(c,4294,646,'coast');
     resort(c);
+    courtyardFurniture(c);
     // Planked deck around the swim zone, open at both shore approaches.
     for (const [x,start] of resortSides) {
       for (let y = start; y < 1072; y += 4) {
@@ -448,7 +424,7 @@ export function districtGround(layers: StreetLayer[]) {
     // Sheltered courts around a shared pedestrian square. Keep the centre
     // and all four through routes free, including the reserved west seat.
     for(const x of [3389,3440]){
-      for(const y of [564,636,672]){
+      for(const y of [564,672]){
         box(x-17,y-14,34,16,'#3f664d');
         box(x-16,y-13,32,14,'#87a75d');
         bed(c,x-14,y,28,x===3389?2:1);

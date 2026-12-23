@@ -100,7 +100,7 @@ it('keeps the entire western zoo clear of the promenade and estate', () => {
 });
 
 it('serves relocated destinations from eastern platforms and keeps routes out of the runway', () => {
-  for (const id of ['zoo','airport','school','garden','football','park']) {
+  for (const id of ['farm','zoo','airport','school','garden','football','park']) {
     const stops = lines.flatMap(line=>line.stops.filter(stop=>stop[2]===id));
     expect(stops.length,id).toBeGreaterThan(0);
     for (const [x,y] of stops) {
@@ -121,5 +121,18 @@ it('links the terminal, both school approaches, courts and parking exits',()=>{
   for(const [u,v] of [[3472,424],[3652,416],[3644,620],[3416,604],
     ...[92,156,216,280].map(row=>[4088,row])]){
     expect(directions(x,y,u*2,v*2).slice(-2)).toEqual([u*2,v*2]);
+  }
+});
+
+it('links every beach threshold to the airport without stepping into another shop',async()=>{
+  const {beachGates}=await import('./expansion');
+  expect(beachGates).toHaveLength(6);
+  for(const {x,y} of beachGates){
+    const path=directions(lots.airport[0],lots.airport[1],x*2,y*2);
+    expect(path.slice(-4)).toEqual([x*2,y*2+8,x*2,y*2]);
+    for(let i=0;i<path.length;i+=2){
+      const u=path[i]/2,v=path[i+1]/2;
+      if(v>696&&v<774)expect(beachGates.every(g=>Math.abs(g.x-u)>56)).toBe(true);
+    }
   }
 });

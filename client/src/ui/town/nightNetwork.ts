@@ -2,7 +2,7 @@ import { pierEntrances } from './landingLights';
 import { boardwalks, roads, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { zebras } from './yielding';
-import { beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { farmRoad, beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { residences } from './residential';
 
@@ -19,7 +19,7 @@ export function lightSites() {
   for (const path of paths) for (const p of path) occupied.add(key(p.x,p.y));
   // Reserve the short parking approaches without adding a row of lamps
   // across the charging bays.
-  for(const path of [...terminalAccess, beachRescue])for(const p of track(path))occupied.add(key(p.x,p.y));
+  for(const path of [...terminalAccess, beachRescue, farmRoad])for(const p of track(path))occupied.add(key(p.x,p.y));
   function place(x:number,y:number,path:boolean) {
     // A pole just south of the curb can still cover the stripes with its head.
     const top = y - (path ? 11 : 17);

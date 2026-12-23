@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Fazenda na península rural com ônibus e praça no antigo terreno. Pisos da sede com bordas graduais, pátios mobiliados e acessos às seis lojas da praia.
+
 - Cidade — Escolha um destino a pé ou de bicicleta. O visitante usa as ciclovias e segue a pé nas travessias.
 - Cidade — Ciclistas percorrem as ciclovias, descem da bicicleta nos acessos e atravessam pela rede de pedestres.
 - Cidade — Pedestres preferem contornar bancos, abrigos e vasos, mantendo o acesso aos assentos.

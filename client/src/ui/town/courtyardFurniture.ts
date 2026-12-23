@@ -1,0 +1,68 @@
+import { furnitureSprites } from '../../art';
+import type { FurnitureKind } from '../../art/api';
+import { tools } from '../../world/render/drawingTools';
+import { bed, seat } from '../../art/town/horticulture';
+import { lotFloor } from '../../art/town/surfaces';
+import { basin } from './fountain';
+import { streetProp } from './streetProps';
+
+type C = CanvasRenderingContext2D;
+
+// One HQ tile is eight ground units. Place sprites by their feet, after the
+// pavement pass, so a path's soft edge never cuts through a chair or trunk.
+export function furnish(c:C,kind:FurnitureKind,x:number,y:number,variant?:string) {
+  const {canvas}=furnitureSprites(kind,variant,0,{seed:227}).base;
+  c.drawImage(canvas,x-canvas.width/4,y-canvas.height/2,canvas.width/2,canvas.height/2);
+}
+function cafe(c:C,x:number,y:number) {
+  furnish(c,'cafe_chair',x-10,y,'right');
+  furnish(c,'cafe_chair',x+10,y,'left');
+  furnish(c,'cafe_table',x,y+1);
+}
+function kiosk(c:C,x:number,y:number,trim:string) {
+  const {box}=tools(c);
+  box(x-22,y-23,44,23,'#382e42');
+  box(x-20,y-21,40,19,'#84514c');
+  for(let j=0;j<10;j++) box(x-20+j*4,y-8,3,7,'#c1865b');
+  box(x-23,y-10,46,3,'#ffcb86');
+  for(let j=0;j<9;j++){
+    const u=x-22.5+j*5;
+    box(u,y-26,5,8,j%2?'#ffebc1':trim);
+    box(u,y-18,5,2,j%2?'#e4b979':'#334456');
+  }
+  furnish(c,'coffee_machine',x-10,y-9);
+  furnish(c,'plant_small',x+12,y-9,'flower');
+}
+export function courtyardFurniture(c:C) {
+  lotFloor(c,'coast',3709,424,94,71,9);
+  kiosk(c,3756,454,'#288889');
+  for(const x of [3731,3781]) cafe(c,x,479);
+  for(const x of [3674,3832])for(const y of [439,491]) {
+    const tree=streetProp('tree',x,y);
+    c.drawImage(tree.canvas,x-tree.ax,y-tree.ay,tree.width,tree.height);
+  }
+  for(const x of [3389,3440]){
+    lotFloor(c,'hearth',x-17,614,34,22,4);
+    furnish(c,'bookshelf',x-6,628);
+    furnish(c,'armchair',x+8,630,'left');
+  }
+  kiosk(c,3092,585,'#c45544');
+  cafe(c,3092,607);
+  bed(c,3062,603,12,2);
+  bed(c,3110,602,14,1);
+  for(const x of [3140,3179])seat(c,x,615,'grove');
+}
+
+// Quiet gardens on the old farm block. The central arcade and both ends
+// remain open to pedestrians approaching the street crossing.
+export function neighborhoodSquare(c:C) {
+  for(const x of [1410,1518]){
+    lotFloor(c,'grass',x-48,222,96,132,11);
+    lotFloor(c,'grove',x-38,245,76,86,9);
+    for(const y of [241,344])bed(c,x-27,y,54,1);
+    if(x===1410) kiosk(c,x,277,'#386f79');
+    else basin(c,x,272);
+    for(const dx of [-19,19])cafe(c,x+dx,307);
+    for(const dx of [-32,32])furnish(c,'plant_tall',x+dx,274,'ficus');
+  }
+}

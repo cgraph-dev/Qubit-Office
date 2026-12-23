@@ -3,7 +3,8 @@ import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
 import {bed} from '../../art/town/horticulture';
-import {groundFinish} from '../../art/town/surfaces';
+import { furnish } from './courtyardFurniture';
+import {lotFloor,groundFinish} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
@@ -157,8 +158,7 @@ function terminal(c: C) {
   sign(29, 32, '09', 11);
   sign(513, 32, '27', 11);
   panel(2, 49, 540, 81, '#99a8af', '#718392');
-  for (let i = 8; i < 540; i += 12) box(i, 50, 1, 79, '#72869a55');
-  for (let i = 61; i < 129; i += 12) box(3, i, 537, 1, '#72869a55');
+  lotFloor(c,'transit',2,49,540,81,5);
   for (const x of [45, 490]) {
     box(x - 9, 48, 19, 26, '#686d79');
     box(x, 48, 1, 26, '#feda70');
@@ -303,6 +303,10 @@ function terminal(c: C) {
   // Match the HQ interior palette with a deep teal entrance, warm brass trim
   // and paired recessed glass bays.
   entry(170, 116, '#247573');
+  for(const side of [-1,1]){
+    furnish(c,'bench',170+side*30,116);
+    furnish(c,'plant_tall',170+side*42,116,'ficus');
+  }
   // The central hall has a carved timber gable. The wings retain their
   // roof glazing and keep the runway and baggage lanes visible.
   for (const x of [126, 154, 183, 211]) {

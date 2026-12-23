@@ -7,6 +7,10 @@ const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {harbor,width,height,lots} from './harbor';
+    export {farmRoad,shoreActivity} from './expansion';
+    export {shelter,scheduledTraffic} from './transit';
+    export {lines,vehicleAt,timetable} from './journeys';
+    export {lotFloor} from '../../art/town/surfaces';
     export {paintActivity} from './activityScene';
     export {roadDashes,laneArrows} from './roadMarkings';
     export {paintCyclist} from './cycling';
@@ -34,6 +38,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     const result=await page.evaluate(()=>{
       const {harbor,width,height,lots,roads,turningBays,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,traceStreet}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
+      for(const finish of ['civic','grove','hearth','coast','crystal','transit','studio','theatre','grass','promenade']){
+        c.clearRect(0,0,80,80);
+        town.lotFloor(c,finish,0,0,80,80,12);
+        const alpha=(x,y)=>c.getImageData(x,y,1,1).data[3];
+        for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+          const a=Array.from({length:14},(_,i)=>alpha(40+dx*(39-i)-(dx>0?1:0),40+dy*(39-i)-(dy>0?1:0)));
+          if(a[0]>54||a.at(-1)<248||a.some((n,i)=>i&&n<a[i-1]))throw Error(finish+' '+a);
+        }
+      }
       const crops={}, lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       canvas.width=width/2+96; canvas.height=height/2+96;
@@ -61,7 +74,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       const misses=new Map(), samples=new Set();
       let covered=0;
-      const routes=[...roads,...turningBays,airportLink,...terminalAccess,terminalParking,shuttleRoad,beachRescue];
+      const routes=[...roads,...turningBays,airportLink,...terminalAccess,terminalParking,shuttleRoad,beachRescue,town.farmRoad];
       for(const path of routes)traceStreet(path,(x,y)=>{
         const id=Math.round(x)+','+Math.round(y);
         if(samples.has(id))return;
@@ -78,14 +91,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           misses.set(block,(misses.get(block)||0)+1);
         }
       });
-      const positions={parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[1464,292],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+      const positions={parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[4344,517],farmBus:[4270,625],squareCourt:[1464,292],campus:[3410,564],swim:[3756,466],zooCourt:[3125,578],beachRow:[3278,787],gardens:[2730,841],shrine:[2640,507],terminal:[3284,80],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;
         c.setTransform(scale,0,0,scale*town.groundPitch,canvas.width/2-2*x*scale,canvas.height/2-2*y*scale*town.groundPitch);
         c.save();
         city.ground(c,time);
-        town.paintActivity(c,'farm',lots.farm,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false);
+        for(const id of ['farm','garden','park','court','pool','football','beach']){
+          const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
+          const [a,b,w,h]=stage;
+          if(Math.abs(x*2-a)>w/2+320 || y*2<b-h-250 || y*2>b+250)continue;
+          town.paintActivity(c,id,stage,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false);
+        }
         const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
         let i=0;
         for(const layer of city.layers){
@@ -101,7 +119,25 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=600;
       for(const [name,[x,y]] of Object.entries(positions)){
         paint(x,y,4,'none',0);
+        if(name==='farmBus'){
+          const line=town.lines.findIndex(l=>l.stops.some(s=>s[2]==='farm'));
+          const stop=town.lines[line].stops.findIndex(s=>s[2]==='farm');
+          const [a,b]=town.lines[line].stops[stop];
+          const call=town.timetable(line).calls.find(c=>c.stop===stop);
+          const bus=town.vehicleAt(line,call.departure,0);
+          if(Math.hypot(bus.x-a*2,bus.y-b*2)>32)throw Error('Shuttle misses farm');
+          town.shelter(c,2*a,2*b,0,'farm',a,b);
+          town.paintVehicle(c,{...bus,model:town.scheduledTraffic().models.bus});
+        }
         crops[name]=canvas.toDataURL();
+        if(name==='beachRow'){
+          const closed=c.getImageData(432,216,96,116).data;
+          for(const layer of city.layers)if(layer.x===6560 && layer.y===1548)
+            layer.paint(c,4,new Map([['home/3280/776',1]]),0);
+          const opened=c.getImageData(432,216,96,116).data;
+          if(!closed.some((v,i)=>v!==opened[i]))throw Error('Beach entrance failed to open');
+          crops.beachOpen=canvas.toDataURL();
+        }
       }
       canvas.width=960;canvas.height=480;
       c.fillStyle='#efe0ca';
@@ -186,7 +222,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const stripeSamples=sites.length*39;
       let easternSamples=0;
       sheet.width=5*210;
-      sheet.height=6*180;
+      const rows=Math.ceil(town.resortCrossings.length/5);sheet.height=rows*2*180;
       for(const night of [0,1]) for(const [index,site] of town.resortCrossings.entries()){
         const {x,y,verticalRoad}=site;
         c.setTransform(1.5,0,0,1.5*town.groundPitch,105-3*x,76-3*y*town.groundPitch);
@@ -213,7 +249,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           if(count!==expected)blocked.push({x,y,night,offset,count,expected});
           easternSamples+=expected;
         }
-        const left=index%5*210,top=(Math.floor(index/5)+3*night)*180;
+        const left=index%5*210,top=(Math.floor(index/5)+rows*night)*180;
         ctx.fillStyle='#192132';ctx.fillRect(left,top,210,180);
         ctx.drawImage(canvas,left,top);
         ctx.fillStyle='white';ctx.font='14px monospace';

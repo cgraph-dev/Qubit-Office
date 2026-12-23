@@ -60,7 +60,7 @@ export function widenPromenades(grid:WalkGrid) {
   const {w,cells}=grid;
   const lots=Object.values(expanded);
   const original=cells.slice();
-  for(let y=40;y<=261;y++)for(let x=620;x<=1025;x++){
+  for(let y=40;y<=261;y++)for(let x=620;x<=1130;x++){
     const k=y*w+x;
     if(!original[k])continue;
     for(const along of [1,w]){
@@ -73,6 +73,7 @@ export function widenPromenades(grid:WalkGrid) {
         if (u >= terminalApron.left-terminalApron.radius && u <= terminalApron.right+terminalApron.radius &&
             Math.abs(v-368)<=terminalApron.radius) continue;
         if (v >= 352 && v <= 384 && u > 2520 && u < 4068 && !campusCrossings.some(x => Math.abs(x-u)<=4)) continue;
+        if(u>=4104 && u<=4132 && v!==532 && v!==636)continue;
         if(v<160 || (u>=3008 && v>688) || (u<3008 && v>1044))continue;
         if(lots.some(([a,b,width,height])=>Math.abs(a-u)<=width/2 && v>=b-height && v<b))continue;
         cells[j]=FREE;
@@ -167,7 +168,14 @@ export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:Canva
   c.lineJoin='round';
   const rim: [number,string][] = road
     ? [[8,'#353047'],[6.4,'#c8af90'],[5,'#fff0ce'],[2.2,'#26293b']]
-    : [[1.6,'#ac977c']];
+    : [];
+  if(!road){
+    c.strokeStyle=finish;
+    for(const [width,alpha] of [[8,.16],[5,.32],[2,.56]]){
+      c.globalAlpha=alpha;c.lineWidth=width;c.stroke(path);
+    }
+    c.globalAlpha=1;
+  }
   for(const [width,tone] of rim){
     c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);
   }

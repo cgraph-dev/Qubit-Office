@@ -81,11 +81,11 @@ it('crosses below Hotel on the straight and connects the new eastern trails', ()
   for (const [a, b] of lookouts) expect(bay.directions(x, y, a, b).slice(-2)).toEqual([a, b]);
 });
 
-it('walks from the cave to the coastal farm via the mountain zebra, reaching the gate from the south', () => {
+it('keeps the mountain zebra connected to the new market arcade', () => {
   const [x, y] = bay.lots.cave;
-  const [u, v] = bay.lots.farm;
+  const [u, v] = [2928,704];
   const route = bay.directions(x, y, u, v);
-  expect(route.slice(-4)).toEqual([u, v + 8, u, v]);
+  expect(route.slice(-2)).toEqual([u, v]);
   const lane: number[] = [];
   for (let i = 0; i < route.length; i += 2)
     if (route[i] > 2648 && Math.abs(route[i + 1] - 330) < 22) lane.push(route[i]);
@@ -260,7 +260,7 @@ it('keeps both seats usable on all city benches without double booking', () => {
 it('keeps both garden crossings open from curb to curb without a mountain detour', () => {
   for (const [a, b, maxSteps, crossX, crossY] of [
     ['tower', 'garden', 760, 2360, 556],
-    ['tower', 'farm', 260, 1260, 468],
+    ['tower', 'farm', 1100, 4116, 636],
     ['garden', 'borough', 480, 2360, 556],
   ] as const) {
     for (const [from, to] of [[a, b], [b, a]]) {

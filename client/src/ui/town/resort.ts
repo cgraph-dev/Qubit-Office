@@ -1,6 +1,8 @@
-import { sidewalkStone } from './streetMaterials';
+
+import { streetDoor } from './automaticDoor';
+import { furnish } from './courtyardFurniture';
 import { shops, shades, tasselOffset } from './resortLayout';
-import { enamel, glazing, sconce } from './facadeGlass';
+import { enamel, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
@@ -8,8 +10,8 @@ import { mulberry32 } from '../../../../shared/hash';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
 import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
-import { groundFinish } from '../../art/town/surfaces';
-import { expanded } from './expansion';
+import { groundFinish, lotFloor } from '../../art/town/surfaces';
+import { expanded, beachGates } from './expansion';
 import { coconut } from './palm';
 
 type C = CanvasRenderingContext2D;
@@ -165,17 +167,8 @@ export function pavilion(c: C, x: number, style:number) {
   }
   ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
-  // Brass kick plates and recessed transoms keep the shopfront legible at map zoom.
   box(x-15,53,30,25,frame);
-  for(const d of [-14,1]){
-    box(x+d,54,13,23,color);
-    box(x+d+1,55,11,14,frame);
-    box(x+d+2,56,9,12,'#458298');
-    box(x+d+2,56,9,3,'#a1dae2');
-    box(x+d+1,70,11,5,frame);
-    box(x+d+2,71,9,3,brass);
-    box(x+d+(d<0?10:2),64,1,6,glint);
-  }
+  streetDoor(c,'beach',x,78,13,24,0);
   for(const d of [-52,48,-18,14]){
     box(x+d,46,4,32,frame);
     box(x+d+1,47,2,30,color);
@@ -199,8 +192,7 @@ export function resort(c: C) {
   const { box, oval } = tools(c);
   const rand = mulberry32(340);
   const floor = (u: number, v: number, a: number, b: number, style: Parameters<typeof groundFinish>[1]) => {
-    c.fillStyle = style === 'civic' ? sidewalkStone(c) : groundFinish(c, style);
-    c.fillRect(u, v, a, b);
+    lotFloor(c,style==='civic'?'promenade':style,u,v,a,b,Math.min(9,a/4,b/4));
   };
   const tide = (i: number) =>
     288 +
@@ -240,11 +232,14 @@ export function resort(c: C) {
     floor(u - 68, 24, 136, 68, 'coast');
     floor(u - 11, 86, 22, 26, 'civic');
     pavilion(c, u, i);
+    for(const d of [-1,1]){
+      furnish(c,'plant_tall',u+d*47,95,i%2?'ficus':'palm');
+      furnish(c,'bench',u+d*29,96);
+    }
     coconut(c, u - 69, 93, 43, -1, 0);
     coconut(c, u + 68, 92, 37, 1, 0);
   }
-  box(0, 108, w, 26, ink);
-  floor(0, 109, w, 24, 'coast');
+  floor(0, 101, w, 40, 'coast');
   floor(547, 0, 26, 180, 'civic');
   for(const x of [174,352,766,946]){
     floor(x-10,-1,20,110,'civic');
@@ -285,22 +280,21 @@ export function resort(c: C) {
 export function resortLights():StreetLayer[] {
   const [cx,base,w,h]=expanded.beach;
   const layers:StreetLayer[]=[];
-  function at(u:number,v:number,paint:(c:C,t:number,n:number)=>void){
+  function at(u:number,v:number,paint:(c:C,t:number,n:number,doors:Map<string,number>)=>void){
     const x=(cx-w/2+u)*2,y=(base-h+v)*2;
     layers.push({x,y,paint(c,t,_doors,night=0){
       c.save();
       c.translate(x,y);
       c.scale(2,2);
-      paint(c,t,night);
+      paint(c,t,night,_doors);
       c.restore();
     }});
   }
-  shops.forEach((u,i)=>at(u,78,(c,t,n)=>{
-    for(const side of [-1,1]){
-      glazing(c,side<0?-12:3,-22,9,12,t+i*1.72,n);
-      sconce(c,side*16,-20,n);
-    }
-
+  shops.forEach((u,i)=>at(u,78,(c,t,n,doors)=>{
+    const {x,y}=beachGates[i];
+    const open=doors.get('home/'+x+'/'+y);
+    if(open)streetDoor(c,'beach',0,0,13,24,open);
+    for(const side of [-1,1])sconce(c,side*16,-20,n);
   }));
   for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{
     for(const d of [-8,8]){

@@ -54,7 +54,7 @@ import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
-import { annexOffset, annexPitch, shoreActivity } from './expansion';
+import { beachGates, annexOffset, annexPitch, shoreActivity } from './expansion';
 import { zooActions, zooWest as habitat } from './zoo';
 const zooWest = {...habitat, x:habitat.x+annexOffset[0], y:habitat.y*annexPitch+annexOffset[1], h:habitat.h*annexPitch};
 import type { WindowVisit } from './windows';
@@ -1779,7 +1779,7 @@ export function cityMap(
   },true);
   const captionWidths = new Map<string, number>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
-  for(const {x,y} of residences){
+  for(const {x,y} of (classic?residences:[...residences,...beachGates])){
     const gate={x:x*2,y:y*2,id:'home/'+x+'/'+y};
     for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
       homeGates.set(Math.floor(u/32)+Math.floor(v/32)*1024,gate);

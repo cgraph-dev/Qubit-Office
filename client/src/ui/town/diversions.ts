@@ -1,5 +1,5 @@
 import { roads } from './geography';
-import { airportLink, beachRescue, shuttleRoad, terminalAccess, terminalParking } from './expansion';
+import { airportLink, farmRoad, beachRescue, shuttleRoad, terminalAccess, terminalParking } from './expansion';
 import { traceStreet } from './pavement';
 
 export type StreetPoint = {x:number;y:number};
@@ -9,7 +9,7 @@ const unpack=(n:number)=>({x:n%stride-128,y:Math.floor(n/stride)});
 const distance=(a:StreetPoint,b:StreetPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const network=new Set<number>();
 function snap(p:StreetPoint){
-  if(!network.size)for(const d of [...roads,...terminalAccess,airportLink,shuttleRoad,beachRescue,terminalParking])
+  if(!network.size)for(const d of [...roads,...terminalAccess,airportLink,shuttleRoad,beachRescue,farmRoad,terminalParking])
     traceStreet(d,(x,y)=>network.add(key(x,y)));
   let best=17, node:number|undefined;
   for(let dx=-16;dx<=16;dx++)for(let dy=-16;dy<=16;dy++){
