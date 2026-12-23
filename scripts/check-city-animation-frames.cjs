@@ -15,7 +15,7 @@ async function run(){
       export {paintDoor,doorStyle} from './world/render/threshold';
       export {TILE} from './world/constants';
       export {fountain,basin} from './ui/town/fountain';
-      export {slidingDoors} from './ui/town/automaticDoor';
+      export {streetDoor} from './ui/town/automaticDoor';
       export {dragon} from './ui/town/sky';
       export {midway} from './art/town/midway';
     `,
@@ -65,7 +65,8 @@ async function run(){
           a.paintDoor(c,room,undefined,t);
         });
       }
-      inspect('Entrance',(c,t)=>a.slidingDoors(c,90,70,30,55,t));
+      for(const id of ['suburb','hall','airport','fire','base','cinema','island','trailers'])
+        inspect('Street '+id,(c,t)=>a.streetDoor(c,id,90,79,id==='trailers'?14:30,55,t));
       inspect('Fountain',(c,t)=>{c.translate(90,65);c.scale(2,2);a.basin(c,0,0);a.fountain(c,t,1)});
       inspect('Dragon',(c,t)=>a.dragon(c,90,50,t,1,t));
       for(const [name,x] of [['Carousel',208],['Ring toss',418]])

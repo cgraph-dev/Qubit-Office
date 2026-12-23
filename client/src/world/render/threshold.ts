@@ -1,5 +1,5 @@
 import { TILE } from '../constants';
-import { finishes, roomStyle } from '../layout/roomStyle';
+import { finishes, roomStyle, type Finish } from '../layout/roomStyle';
 import type { AreaLayout } from '../layout/types';
 
 export const FACADE_EXTENSION = TILE;
@@ -106,10 +106,18 @@ export function paintDoor(c:CanvasRenderingContext2D,a:AreaLayout,place:string|u
   if (!d) return;
   const north=d.y>a.rect.y;
   const h=north?FRONT_HEIGHT:30, w=d.w*TILE;
-  const [base,trim,gold,light]=finishes[roomStyle(a,place)];
-  const kind=doorStyle(a,place);
+
   c.save();
   c.translate(d.x*TILE,(d.y+d.h)*TILE-h-1);
+  doorLeaves(c,w,h,roomStyle(a,place),doorStyle(a,place),open);
+  c.restore();
+}
+
+// One leaf mechanism for room thresholds and street elevations. The caller
+// owns the jamb transform and the space visible behind the opening.
+export function doorLeaves(c:CanvasRenderingContext2D,w:number,h:number,style:Finish,kind:Mechanism,open:number,street=false) {
+  const [base,trim,gold,light]=finishes[style];
+  c.save();
   const r=(x:number,y:number,b:number,k:number,color:string)=>{
     if (b>0 && k>0) {c.fillStyle=color;c.fillRect(x,y,b,k);}
   };
@@ -139,6 +147,11 @@ export function paintDoor(c:CanvasRenderingContext2D,a:AreaLayout,place:string|u
       const u=n-span;
       r(u,2,span,h-3,dark);r(u+1,3,span-2,h-5,trim);
       r(u+2,4,span-4,h-10,'#234060');r(u+3,4,2,h-10,'#80e5ef');
+      if(street) {
+        r(u+5,4,span-8,h-12,'#599ab3');
+        r(u+5,4,span-8,2,'#b3eced');
+        r(u+2,h-6,span-4,1,base);
+      }
       r(u+2,h-8,span-4,1,gold);r(n-2,5,1,3,light);
     } else if(n>0){
       const offset=Math.round(5*Math.sin(open*Math.PI/2));
@@ -150,6 +163,11 @@ export function paintDoor(c:CanvasRenderingContext2D,a:AreaLayout,place:string|u
         r(0,2,n,h-3,dark);r(1,3,n-2,h-5,trim);
         r(2,4,n-4,h-7,base);r(3,5,n-6,1,gold);
         r(2,h-7,n-4,1,trim);
+        if(street && n>7){
+          r(3,6,n-6,8,'#5087a4');r(3,6,n-6,2,'#aae5e5');
+          r(4,6,1,8,'#eeffff');
+          r(3,14,n-6,1,gold);r(3,17,n-6,4,trim);
+        }
       }
       if(n>4)r(n-4,Math.floor(h*.62),2,2,gold);
     }

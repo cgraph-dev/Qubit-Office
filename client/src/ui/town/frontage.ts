@@ -1,5 +1,5 @@
 import { entranceSteps } from '../../art/town/forecourt';
-import { slidingDoors } from './automaticDoor';
+import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
 import { prisonWindows } from './prisonWindows';
@@ -164,7 +164,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       holiday(c, id, theme, t, w, h, visitors?.has(id));
       const drillPose = id === 'hospital' ? ambulanceAt(t) : undefined;
       const open = Math.max(openings.get(id) ?? 0, drillPose?.door ?? 0);
-      if(built) slidingDoors(c,0,-.06*h,w*sx*.2,h*sy*.32,open);
+      if(built && open>0) streetDoor(c,id,0,-.06*h,w*sx*.2,h*sy*.32,open);
       if (built) {
         // Warm entrance sconces pulse independently of the door animation.
         for (const side of [-1, 1]) {

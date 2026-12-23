@@ -28,15 +28,15 @@ window.inspectFacades=(night,save)=>{
     const [x,y,w,raw]=doors[id],east=isEast(id),h=east?raw:facadeHeight(id,doors);
     const layer=east?null:frontage(id,x,y,w,h);
     const scale=Math.min(188/w,124/h);
-    function paint(seed,elapsed=2.5,time=4,atWork=false) {
+    function paint(seed,elapsed=2.5,time=4,atWork=false,open=0) {
       const visitor=seed?{agent:{id:'demo',seed},elapsed,atWork}:undefined;
       c.save();
       c.fillStyle=night?'#263346':'#8fa68c';c.fillRect(0,0,400,300);
       c.translate(200,265);c.scale(scale,scale*groundPitch);c.translate(-x*2,-y*2);
       if(east) {
         c.scale(2,2);
-        eastArt(c,id,x,y,w,h,4,0,night,visitor);
-      } else layer.paint(c,time,new Map(),night,-1,visitor?new Map([[id,visitor]]):undefined);
+        eastArt(c,id,x,y,w,h,time,open,night,visitor);
+      } else layer.paint(c,time,new Map([[id,open]]),night,-1,visitor?new Map([[id,visitor]]):undefined);
       c.restore();
       return new Uint32Array(c.getImageData(0,0,400,300).data.buffer);
     }
@@ -46,6 +46,9 @@ window.inspectFacades=(night,save)=>{
       g.drawImage(frame,u,v);g.fillStyle=night?'#ffdeaa':'#162436';
       g.font='bold 14px monospace';g.fillText(id,u+172,v+287);
     }
+    const opening=paint(0,0,4,false,.5),entered=paint(0,0,4,false,1);
+    if(!opening.some((pixel,k)=>pixel!==empty[k]) || !entered.some((pixel,k)=>pixel!==opening[k]))
+      failures.push({id,door:'static'});
     // Prison occupants remain at the bars for the entire visit. Recall them on work.
     const other=paint(79),closed=paint(42,6,4,id==="prison"),recalled=paint(0);
     if(id==='studio'||id==='tech'){

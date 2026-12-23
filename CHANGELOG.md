@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Portas, portões e persianas das fachadas usam as animações e acabamentos das salas da sede.
+
 - Cidade — Passeios mais largos, ciclovias, sinalização de aproximação, canteiros sem molduras e entrada da fazenda recuada.
 - Cidade — Postes e reflexos reposicionados para manter as faixas de pedestres visíveis à noite.
 - Cidade — Pedestres aguardam veículos desviados mesmo quando o trajeto cruza a faixa entre duas posições previstas.

@@ -4,7 +4,7 @@ import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
 import {bed} from '../../art/town/horticulture';
 import {groundFinish} from '../../art/town/surfaces';
-import { slidingDoors } from './automaticDoor';
+import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
 import { paradeDisplay } from './harborFleet';
@@ -1344,7 +1344,8 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
         return;
     }
     g.restore();
-    const [u,v,span] = doorway;
+    const [u,v,span,high] = doorway;
+    streetDoor(g,id,u,v,span,high,0);
     entranceSteps(g,id,u,v+3,span+1);
     walls.set(id, sprite);
   }
@@ -1357,7 +1358,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   if (open > 0) {
     const [u, v, span, high] = doorway;
     c.globalAlpha = 1;
-    slidingDoors(c,u,v,span,high,open);
+    streetDoor(c,id,u,v,span,high,open);
   }
   c.restore();
   if (id === 'vice' || id === 'redstreet') {

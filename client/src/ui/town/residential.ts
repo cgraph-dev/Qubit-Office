@@ -5,7 +5,7 @@ import { beginWindows, cutPane, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed } from '../../art/town/horticulture';
-import { slidingDoors } from './automaticDoor';
+import { streetDoor } from './automaticDoor';
 import { residentialRoof } from './materials';
 import { ledge } from '../../art/town/roofForms';
 import type { StreetLayer } from './frontage';
@@ -145,15 +145,7 @@ function elevation(house: House, variant: number) {
   const lintel = 96 - entrance;
   r(34, lintel - 3, 32, entrance + 4, ink);
   r(35, lintel - 2, 30, entrance + 2, door);
-  for (const dx of [37, 50]) {
-    r(dx, lintel, 13, entrance, ink);
-    r(dx + 1, lintel + 1, 11, entrance - 2, door);
-    r(dx + 2, lintel + 3, 9, entrance * 0.42, '#93cbe1');
-    r(dx + 3, lintel + 3, 2, entrance * 0.35, cream);
-    r(dx + 1, lintel + entrance * 0.53, 11, 1.5, '#ffcb71');
-    r(dx + 3, lintel + entrance * 0.62, 7, entrance * 0.27, shade);
-    r(dx === 37 ? 47 : 51, lintel + entrance * 0.54, 2, 4, cream);
-  }
+  streetDoor(c,house.district,50,96,13,entrance,0);
   ledge(c, 31, lintel, 38, 7, sun, '#ffdc87');
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
   entranceSteps(c,house.district,50,100,15,1.35);
@@ -232,7 +224,8 @@ export function residentialLayers(): StreetLayer[] {
           for (const x of [43, 52]) c.fillRect(50+(x-50)*porchScale(width), 100 - houseEntry(house), 5*porchScale(width), 5);
           c.globalAlpha = 1;
         }
-        slidingDoors(c, 50, 96, 13*porchScale(width), houseEntry(house), openings.get('home/' + x + '/' + y) ?? 0);
+        const open=openings.get('home/' + x + '/' + y) ?? 0;
+        if(open>0) streetDoor(c,house.district,50,96,13*porchScale(width),houseEntry(house),open);
         // Keep the cat and blinds behind the sill and porch railings.
         const [u, v] = windows[i % windows.length];
         if (i % 2 === 0) {

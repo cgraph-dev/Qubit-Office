@@ -1,3 +1,4 @@
+import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
@@ -207,21 +208,7 @@ export function building(
       c.fillRect(x - 7, 77, 14, 14);
     }
     box(39, 80, 22, 17, ink);
-    for (const d of [40, 50]) {
-      const frame = ['castle', 'hall', 'theatre', 'cafe', 'restaurant'].includes(id)
-        ? '#9a482f'
-        : id === 'tower' || id === 'hospital' || id === 'police'
-          ? '#235579'
-          : house?.door ?? teal;
-      box(d, 81, 10, 16, frame);
-      r(d + 2, 83, 6, 6, '#82c8da');
-      r(d + 2, 83, 6, 1, '#fff7c0');
-      r(d + 3, 84, 1, 5, '#ffffff8c');
-      r(d + 1, 89, 8, 0.75, gold);
-      r(d + 2, 90, 6, 4, '#150c2c66');
-      r(d + 2, 94, 6, 0.6, '#ffe8ba99');
-      r(d + (d === 40 ? 7 : 2), 90, 1, 3, gold);
-    }
+    streetDoor(c,id,50,97,10,16,0);
     c.restore();
     for (let i = 0; i < 3; i++) r(38 - i * 2, 96 + i, 24 + 4 * i, 1, i % 2 ? ink : cream);
   }
