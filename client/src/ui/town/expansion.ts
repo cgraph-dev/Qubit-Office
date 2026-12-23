@@ -26,6 +26,20 @@ export const campusCrossings = [2592, 2892, 3284, 3464, 3604, 3952, 4012] as con
 export const shuttleCrossings = [164,328] as const;
 export const terminalApron = { left:2750, right:2850, radius:22 } as const;
 
+// Ground units. The same spans drive the paint, crossing reservations and
+// forecast checks. The shuttle loop has two lanes with no central refuge.
+export const causeways = [2800,3712] as const;
+export const terminalGate = 3284;
+export const rescueWalk = 4100;
+export const resortCrossings = [
+  ...campusCrossings.map(x => ({ x, y:368, verticalRoad:false, reach:18, bands:13, width:14, horizontalBars:true, spacing:3 })),
+  ...shuttleCrossings.map(y => ({ x:2510, y, verticalRoad:true, reach:18, bands:5, width:36, horizontalBars:true, spacing:3 })),
+  ...causeways.flatMap(x => shuttleCrossings.map(y =>
+    ({ x, y, verticalRoad:true, reach:6, bands:7, width:12, horizontalBars:true, spacing:2 }))),
+  { x:terminalGate, y:144, verticalRoad:false, reach:6, bands:7, width:12, horizontalBars:false, spacing:2 },
+  { x:rescueWalk, y:358, verticalRoad:false, reach:7, bands:6, width:14, horizontalBars:false, spacing:2.5 },
+];
+
 export const avenues = [
   [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
@@ -43,12 +57,12 @@ export const avenues = [
   [3416, 532, 3416, 684],
   [3464, 576, 3360, 576],
   [3464, 644, 3360, 644],
-  [4100, 388, 4100, 92],
+  [rescueWalk, 388, rescueWalk, 92],
   ...[92,156,216,280].map(y=>[4100,y,4088,y]),
   [3228, 620, 3360, 620],
   [3228, 660, 3360, 660],
   [3852, 388, 3852, 532],
-  [3284, 128, 3284, 328],
+  [terminalGate, 128, terminalGate, 328],
   ...campusCrossings.map(x => [x, 328, x, 388]),
   [2952, 388, 2952, 704],
   ...shuttleCrossings.map(y=>[2480,y,4012,y]),

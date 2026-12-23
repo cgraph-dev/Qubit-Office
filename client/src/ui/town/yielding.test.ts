@@ -1,3 +1,6 @@
+import { resortCrossings, terminalExpress } from './expansion';
+import { lines, timetable, vehicleAt } from './journeys';
+
 import { it, expect } from 'vitest';
 import { network } from './harbor';
 import { advanceWalker, traffic, zebras } from './yielding';
@@ -254,4 +257,38 @@ it('rechecks driveways and yields before an unrequested crossing on delayed fram
   advanceWalker(q, .25, true);
   expect(q.x).toBe(24);
   expect(q.route).toEqual([]);
+});
+
+it('protects both approaches of each eastern zebra and releases after transit clears', () => {
+  const sim = traffic([], [], []);
+  expect(resortCrossings).toHaveLength(15);
+  for (const {x,y,verticalRoad,reach} of resortCrossings) {
+    for(const sign of [-1,1]){
+      const center = verticalRoad ? x : y;
+      const curb = sign * 4 * (Math.floor((sign*center+reach)/4)+1);
+      const point = (n:number) => verticalRoad ? [n*2,y*2] : [x*2,n*2];
+      const [u,v] = point(curb);
+      const pedestrian = {x:u,y:v,route:point(curb-sign*4)};
+      const label = [x,y,sign].join('/');
+      expect(network.walkable(u/8,v/8),label).toBe(true);
+      expect(sim.advance(0,[pedestrian],[{x:x*2,y:y*2}]).has(pedestrian),label).toBe(true);
+      expect(sim.advance(0,[pedestrian]).has(pedestrian),label).toBe(false);
+    }
+  }
+});
+
+it('reserves the campus crossing before the real express shuttle arrives', () => {
+  const sim = traffic([], [], []);
+  const line = lines.findIndex(service => service.path===terminalExpress);
+  const {period} = timetable(line);
+  const p = {x:3284*2,y:388*2,route:[3284*2,384*2]};
+  let arrivals = 0;
+  for(let t=0;t<period;t+=.25){
+    const bus=vehicleAt(line,t,0);
+    const later=vehicleAt(line,t+1,0);
+    if(Math.abs(later.y/2-368)>12 || Math.abs(later.x/2-3284)>6 || Math.abs(bus.x/2-3284)<=24)continue;
+    expect(sim.advance(0,[p],[bus],dt=>[vehicleAt(line,t+dt,0)]).has(p)).toBe(true);
+    arrivals++;
+  }
+  expect(arrivals).toBeGreaterThan(0);
 });

@@ -9,7 +9,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {harbor,width,height,lots} from './harbor';
     export {trafficCircles} from './precinctCircle';
     export {stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
-    export {shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
+    export {resortCrossings,shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
     export {traceStreet} from './pavement';
     export {weather} from './weather';
     export {groundPitch} from '../../art/town/projection';
@@ -129,6 +129,42 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       crops.crossings=sheet.toDataURL();
       const stripeSamples=sites.length*39;
+      let easternSamples=0;
+      sheet.width=5*210;
+      sheet.height=6*180;
+      for(const night of [0,1]) for(const [index,site] of town.resortCrossings.entries()){
+        const {x,y,verticalRoad}=site;
+        c.setTransform(1.5,0,0,1.5*town.groundPitch,105-3*x,76-3*y*town.groundPitch);
+        c.save();
+        city.ground(c,0);
+        for(const layer of city.layers) layer.paint(c,0,new Map(),night,undefined,new Map(),undefined,'none',0);
+        lightStreets(c,night,'fixtures');
+        c.restore();
+        // Count separate stripe runs independently of the paint coordinates.
+        const pixels=c.getImageData(0,0,210,152).data;
+        const expected = site.reach===18 ? (verticalRoad?5:13) : site.reach===7?6:7;
+        for(const offset of [-3,0,3]){
+          let count=0,last=false;
+          const extent=expected===13?57:expected===6?21:20;
+          for(let d=-extent;d<=extent;d++){
+            const alongY=verticalRoad || expected===13;
+            const u=105+(alongY?offset*3:d);
+            const v=76+Math.round(town.groundPitch*(alongY?d:offset*3));
+            const i=4*(210*v+u);
+            const paint=pixels[i]>215 && pixels[i+1]>202 && pixels[i+2]>158;
+            if(paint&&!last)count++;
+            last=paint;
+          }
+          if(count!==expected)blocked.push({x,y,night,offset,count,expected});
+          easternSamples+=expected;
+        }
+        const left=index%5*210,top=(Math.floor(index/5)+3*night)*180;
+        ctx.fillStyle='#192132';ctx.fillRect(left,top,210,180);
+        ctx.drawImage(canvas,left,top);
+        ctx.fillStyle='white';ctx.font='14px monospace';
+        ctx.fillText(x+', '+y+(night?'  lamps':'  day'),left+8,top+171);
+      }
+      crops.eastern=sheet.toDataURL();
       canvas.width=400;canvas.height=220;
       let combinations=0;
       for(const theme of ['none','christmas','halloween'])for(const night of [0,.5,1])
@@ -146,7 +182,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {crops,blocked,stripeSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+      return {crops,blocked,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
     });
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))

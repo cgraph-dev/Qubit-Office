@@ -1,3 +1,4 @@
+import { resortCrossings } from './expansion';
 import { reroute, type StreetPoint } from './diversions';
 import { crossings, verticalCrossings } from './geography';
 
@@ -65,24 +66,25 @@ function walkStep(p: Pedestrian, step: number, hold?: (p: Pedestrian) => boolean
 }
 
 export const zebras = [
-  ...crossings.map(([x, y]) => ({ x, y, verticalRoad: false })),
-  ...verticalCrossings.map(([x, y]) => ({ x, y, verticalRoad: true })),
+  ...crossings.map(([x, y]) => ({ x, y, verticalRoad: false, reach: 13 })),
+  ...verticalCrossings.map(([x, y]) => ({ x, y, verticalRoad: true, reach: 13 })),
+  ...resortCrossings,
 ];
 
 // Coordinates in the street simulation are half the walking sprite coordinates.
 function occupies(z: (typeof zebras)[number], x: number, y: number) {
   const dx = Math.abs(x / 2 - z.x),
     dy = Math.abs(y / 2 - z.y);
-  return z.verticalRoad ? dx <= 13 && dy <= 5 : dx <= 5 && dy <= 13;
+  return z.verticalRoad ? dx <= z.reach && dy <= 5 : dx <= 5 && dy <= z.reach;
 }
 
 // Grid in sprite units. Index every bucket touched by the zebra rectangle,
 // so checking both feet and next waypoint also covers bucket boundaries.
 const byCell = new Map<number, number[]>();
 const bucket = (x: number,y: number) => Math.floor(x/64) + 1024*Math.floor(y/64);
-zebras.forEach(({x,y},i) => {
-  for (let u=Math.floor((2*x-26)/64);u<=Math.floor((2*x+26)/64);u++)
-    for (let v=Math.floor((2*y-26)/64);v<=Math.floor((2*y+26)/64);v++) {
+zebras.forEach(({x,y,reach},i) => {
+  for (let u=Math.floor((2*x-2*reach)/64);u<=Math.floor((2*x+2*reach)/64);u++)
+    for (let v=Math.floor((2*y-2*reach)/64);v<=Math.floor((2*y+2*reach)/64);v++) {
       const key=bucket(u*64,v*64);
       const list=byCell.get(key) ?? [];
       list.push(i);
@@ -308,7 +310,8 @@ export function traffic<T extends Point>(
           poses.some((p) => {
             const dx = Math.abs(p.x / 2 - z.x),
               dy = Math.abs(p.y / 2 - z.y);
-            return z.verticalRoad ? dx <= 12 && dy <= 24 : dy <= 12 && dx <= 24;
+            const span = Math.max(12,z.reach);
+            return z.verticalRoad ? dx <= span && dy <= 24 : dy <= span && dx <= 24;
           })
         )
           clearing.add(i);

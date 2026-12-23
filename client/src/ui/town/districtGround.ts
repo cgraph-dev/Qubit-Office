@@ -11,7 +11,7 @@ import { resort, resortLights } from './resort';
 import { groundFinish, groundTransition } from '../../art/town/surfaces';
 import { bed, seat, tools, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -320,8 +320,7 @@ export function districtGround(layers: StreetLayer[]) {
     }
     // Reserve the entire crossing and turning envelope before painting any
     // centre lines. The parking spur used to be hidden under the road fill.
-    const causeways = [2800,3712];
-    const forecourt = [3284];
+
     paintCircle(c,terminalCircle);
 
     c.save();
@@ -346,12 +345,11 @@ export function districtGround(layers: StreetLayer[]) {
     }
     divider(2536,terminalCircle.x-26,368,campusCrossings.filter(x=>x<terminalCircle.x));
     divider(terminalCircle.x+26,4030,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712].sort((a,b)=>a-b));
-    divider(2530,4026,144,[...causeways,...forecourt].sort((a,b)=>a-b));
+    divider(2530,4026,144,[...causeways,terminalGate].sort((a,b)=>a-b));
     for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');
     stroke('M4036 344V157 M4036 132V102',.8,'#ffe8b3');
     c.restore();
-    for(let i=0;i<6;i++) box(4093+i*2.5,351,1.4,14,'#fff2ce');
-    for(const x of [4089,4109])box(x,352,1,12,'#ffc866');
+    for(const x of [rescueWalk-10,rescueWalk+10])box(x,352,1,12,'#ffc866');
     for(let y=385;y<618;y+=12) {
       box(4112,y,1,5,'#ffde8c');
       box(4123,y,1,5,'#ffde8c');
@@ -363,20 +361,10 @@ export function districtGround(layers: StreetLayer[]) {
     box(2286,99,1,7,'#fff0c4');
 
     box(4037,345,7,1,'#fff0c4');
-    // Waterside airport approaches. Roads occupy the west side of each
-    // causeway, the east side carries the continuous public footpath.
-
-    for(const y of shuttleCrossings){
-      for(const x of causeways)for(let i=-3;i<=3;i++)
-        box(x-6,y+2*i,12,1,'#ffecbb');
-      // Cross both shuttle lanes from the west promenade to the basins.
-      for(let i=-2;i<=2;i++)box(2492,y+3*i-1,36,1.5,'#fff2cd');
-      for(const side of [-1,1]){
-        box(2501+side*9,y-side*10,16,1,'#fff2cd');
-        box(2509+side*20,y-7,2,14,'#efb651');
-      }
+    for(const y of shuttleCrossings)for(const side of [-1,1]){
+      box(2501+side*9,y-side*10,16,1,'#fff2cd');
+      box(2509+side*20,y-7,2,14,'#efb651');
     }
-    for(const x of forecourt)for(let i=-3;i<=3;i++)box(x+i*2,138,1,12,'#fff2bf');
     for(const [left,right] of [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]){
       for(let x=left;x<right;x+=38){
         const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
@@ -413,10 +401,17 @@ export function districtGround(layers: StreetLayer[]) {
     for(const u of [3476,3524])enamel(c,'coast',u,246);
     for(const x of [3478,3520])box(x,247,3,14,'#713944');
     box(3474,261,52,3,'#fcd391');
-    for (const x of campusCrossings) {
-      for (let y=349;y<386;y+=3) box(x-7,y,14,1.65,"#fff3cd");
-      for (const y of [345,386]) box(x-7,y,14,2,"#f1bb59");
+    for(const {x,y,horizontalBars,bands,width,spacing:step} of resortCrossings){
+      // Snap the narrowest stripes to whole units to retain asphalt gaps at map scale.
+      const thickness = step === 2 ? 1 : step*.55;
+      for(let i=0;i<bands;i++){
+        const d=(i-(bands-1)/2)*step-(step===2 ? 0 : thickness/2);
+        if(horizontalBars)box(x-width/2,y+d,width,thickness,'#fff2cd');
+        else box(x+d,y-width/2,thickness,width,'#fff2cd');
+      }
     }
+    for(const x of campusCrossings)
+      for(const y of [345,386])box(x-7,y,14,2,'#f1bb59');
     resort(c);
     // Planked deck around the swim zone, open at both shore approaches.
     for (const [x,start] of resortSides) {

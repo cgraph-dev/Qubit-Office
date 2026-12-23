@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Travessias do aeroporto e do litoral agora aguardam a passagem dos ônibus previstos antes de liberar pedestres.
 - Cidade — Travessias ligadas às duas calçadas e passeio contínuo junto à marina.
 - Cidade — Travessias sinalizadas no acesso oeste do aeroporto e passeio fora da área de manobra dos ônibus.
 - Cidade — Efeitos dos controles aguardam o início da animação para evitar erros de desenho em quadros atrasados.

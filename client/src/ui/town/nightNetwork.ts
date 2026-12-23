@@ -1,7 +1,7 @@
 import { pierEntrances } from './landingLights';
 import { boardwalks, roads, vehicleLanes } from './geography';
 import { track } from './streetTrack';
-import { beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { resortCrossings, beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { residences } from './residential';
 
@@ -20,6 +20,13 @@ export function lightSites() {
   // across the charging bays.
   for(const path of [...terminalAccess, beachRescue])for(const p of track(path))occupied.add(key(p.x,p.y));
   function place(x:number,y:number,path:boolean) {
+    // A pole just south of the curb can still cover the stripes with its head.
+    const top = y - (path ? 11 : 17);
+    if(resortCrossings.some(z => {
+      const dx = z.verticalRoad ? z.reach : 7;
+      const dy = z.verticalRoad ? 7 : z.reach;
+      return Math.abs(x-z.x)<=dx+4 && top<=z.y+dy && y>=z.y-dy;
+    })) return;
     if (path && pierEntrances.some(([u,v]) => Math.hypot(u-x,v-y)<20)) return;
     for(let i=-8;i<=8;i+=4) for(let j=-8;j<=8;j+=4)
       if(occupied.has(key(x+i,y+j)))return;
