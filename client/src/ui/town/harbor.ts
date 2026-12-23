@@ -1,3 +1,4 @@
+import { cycleRoute, cyclistAt } from './cycling';
 import { reserveStreetFeet } from './streetClearance';
 import { landingLights } from './landingLights';
 import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
@@ -551,6 +552,17 @@ street(152,344,152,352,164,352,164,344);
 street(1728,144,1920,144);
 for (const path of avenues) street(...path);
 widenPromenades(network);
+// Shared landings at the park and garrison. The northern edge of each
+// boulevard is reached only via its zebra, never across unmarked lanes.
+for (const y of [44,48]) street(164,y,464,y,464,36);
+for (const y of [192,196]) street(1840,y,1968,y);
+street(1872,140,1872,196);
+// At 148 pedestrian feet sat three units inside the expressway. Keep
+// both through rows north of the curb. Only the marked zebras enter it.
+for (const y of [136,140]) street(1712,y,2260,y);
+for (let x=1712;x<=2260;x+=4) {
+  if (!crossings.some(([u,v]) => u===x && v===165)) network.set(x/4,37,BLOCKED);
+}
 // The timber header joins all three cargo fingers. Keep the cranes inland.
 street(72, 760, 72, 768, 240, 768);
 // Twin approaches on the deck itself. Keep both ferry gangways centred.
@@ -825,6 +837,11 @@ function* buildHarbor() {
     c.restore();
   };
   const styles = [0, 1, 2, 3, 4, 5, 7, 8, 9];
+  const tour = cycleRoute(walking, directions);
+  const duration = tour[tour.length-1].at;
+  function cyclists(t:number) {
+    return Array.from({length:6}, (_, i) => cyclistAt(tour, t + duration * i / 6));
+  }
   function passingCars() {
     const cars: StreetVehicle[] = [];
     for (const [i, fleet] of vehicles.fleets.entries()) {
@@ -844,7 +861,7 @@ function* buildHarbor() {
     }
     return cars;
   }
-  return { ground, layers, vehicles, passingCars, disposeForest };
+  return { ground, layers, vehicles, passingCars, cyclists, disposeForest };
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.

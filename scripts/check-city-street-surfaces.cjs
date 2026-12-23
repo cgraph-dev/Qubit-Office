@@ -77,7 +77,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           misses.set(block,(misses.get(block)||0)+1);
         }
       });
-      const positions={ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[1464,292],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
+      const positions={parkLane:[290,46],garrisonLane:[1916,194],ridgeHomes:[634,-27],cityHomes:[1200,272],farm:[1464,292],orchard:[1444,502],quay:[510,580],northPark:[301,87],valley:[1150,400],cycle:[3400,344],westGate:[2510,248],southGate:[2820,390],skyline:[569,230],finance:[623,352],rescue:[1142,650],eastRing:[2148,368],airportRing:[2800,368],police:[911,308],forest:[123,170],transfer:[2206,120],studios:[2148,239],apron:[2540,144],turn:[4036,365],
         base:[1904,265],civic:[798,324],coast:[1650,585],port:[265,552],market:[630,516]};
       function paint(x,y,time,theme,night){
         const scale=canvas.width/640;
@@ -85,7 +85,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         c.save();
         city.ground(c,time);
         town.paintActivity(c,'farm',lots.farm,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false);
-        const cars=town.streetTraffic(city.passingCars(),[]);
+        const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
         let i=0;
         for(const layer of city.layers){
           while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);

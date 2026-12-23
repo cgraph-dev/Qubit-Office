@@ -1,3 +1,4 @@
+import { paintCyclist, type Cyclist } from './cycling';
 import { fleetDimensions } from '../../art/town/cityScale';
 import { lamp } from './lamplight';
 import { cityWidth, roadLip } from './geography';
@@ -451,11 +452,15 @@ export type StreetVehicle = {
 
 type View = { left: number; top: number; right: number; bottom: number };
 
-export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[], view?: View) {
+type Rider = {x:number; y:number; cyclist:Cyclist};
+export function streetTraffic(cars:StreetVehicle[], scheduled:StreetVehicle[], view?:View): StreetVehicle[];
+export function streetTraffic(cars:StreetVehicle[], scheduled:StreetVehicle[], view:View|undefined, cyclists:Cyclist[]|undefined): (StreetVehicle|Rider)[];
+export function streetTraffic(cars: StreetVehicle[], scheduled: StreetVehicle[], view?: View, cyclists?: Cyclist[]) {
   // At maximum scale the 156×174 sprite extends 57 units sideways,
   // 72 above and 54 below its anchor. Leave room for subpixel filtering.
   // Never cull the simulation or the fleet published to venue windows.
-  const fleet = cars.concat(scheduled);
+  const fleet: (StreetVehicle|Rider)[] = cars.concat(scheduled);
+  for(const cyclist of cyclists ?? []) fleet.push({x:cyclist.x,y:cyclist.y,cyclist});
   const visible = view ? fleet.filter(v =>
     v.x + 58 >= view.left && v.x - 58 <= view.right &&
     v.y + 55 >= view.top && v.y - 75 <= view.bottom
@@ -481,7 +486,8 @@ function headlights(c: C) {
   c.drawImage(beam,0,-8,24,16);
 }
 
-export function paintVehicle(c: C, v: StreetVehicle, night=0) {
+export function paintVehicle(c: C, v: StreetVehicle|Rider, night=0) {
+  if ("cyclist" in v) return paintCyclist(c,v.cyclist,night);
   c.save();
   if (v.north) {
     c.beginPath();

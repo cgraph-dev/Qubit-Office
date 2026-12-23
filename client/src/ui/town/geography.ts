@@ -345,6 +345,7 @@ export const crossings = [
   [108, 328], [420, 319],
   [684, 138],
   [568, 537],
+  [1872, 165],
 ] as const;
 
 // A quarter turn tangent to both legs. The centre path must bend more

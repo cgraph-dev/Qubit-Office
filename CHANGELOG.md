@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Ciclistas percorrem as ciclovias, descem da bicicleta nos acessos e atravessam pela rede de pedestres.
 - Cidade — Pedestres preferem contornar bancos, abrigos e vasos, mantendo o acesso aos assentos.
 - Cidade — Pátios sobre o passeio, jardins residenciais e nascente fora da faixa de pedestres.
 

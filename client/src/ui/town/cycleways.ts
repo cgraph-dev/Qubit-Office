@@ -4,11 +4,11 @@ import { campusCrossings } from './expansion';
 // Off-carriageway paths in plan units. Interrupt the enamel at pedestrian
 // landings, driveways, bus bays and bridges, keeping the underlying stone.
 const cycleways = [
-  {from: 118, to: 434, y: 46, exits:[200,304,420]},
+  {from: 164, to: 434, y: 46, exits:[200,304,420]},
   {from: 1352, to: 1576, y: 194, exits:[1364]},
   {from: 1348, to: 1576, y: 370, exits:[1352,1464,1576]},
   {from: 1640, to: 1778, y: 194, exits:[1712]},
-  {from: 1838, to: 1970, y: 194, exits:[1916]},
+  {from: 1836, to: 1970, y: 194, exits:[1872]},
   {from: 2030, to: 2118, y: 194, exits:[]},
   {from: 2180, to: 2254, y: 194, exits:[]},
   {from: 1768, to: 2200, y: 626, exits:[1816,1916,2048,2096,2184]},
