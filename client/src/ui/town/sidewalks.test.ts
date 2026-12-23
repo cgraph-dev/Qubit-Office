@@ -2,7 +2,7 @@ import { residences } from './residential';
 import { groundPitch } from '../../art/town/projection';
 import { springSite } from './highlands';
 import { expect, it } from 'vitest';
-import { FREE, WalkGrid } from '../../world/path/grid';
+import { BLOCKED, FREE, SEAT, WalkGrid } from '../../world/path/grid';
 import { airportLink, campusCrossings, shuttleRoad, shuttleCrossings, terminalApron } from './expansion';
 import { roads, turningBays, crossings, verticalCrossings, crossingRadius } from './geography';
 import { network, northRows, walking } from './harbor';
@@ -135,4 +135,31 @@ it('routes past street furniture without closing a requested seat or boarding po
   for (let i=0; i<route.length; i+=2) expect(grid.get(route[i],route[i+1])).toBe(FREE);
   expect(finder.find(0, 2, 8, 2, route)).toBe(true);
   expect(route.slice(-2)).toEqual([8,2]);
+});
+
+it('retains a bypass to every address with all street seats and planters occupied', async () => {
+  const { reserveStreetFeet } = await import('./streetClearance');
+  const { lots, benches, promenade, directions } = await import('./harbor');
+  const grid = new WalkGrid(network.w,network.h+northRows);
+  for(let i=0;i<grid.cells.length;i++){
+    if(walking.walkable(i%grid.w, Math.floor(i/grid.w)-northRows)) grid.cells[i]=FREE;
+  }
+  reserveStreetFeet(grid,northRows,benches,promenade);
+  let occupied=0;
+  for(let i=0;i<grid.cells.length;i++){
+    if(grid.cells[i]===SEAT){
+      grid.cells[i]=BLOCKED;
+      occupied++;
+    }
+  }
+  expect(occupied).toBeGreaterThan(400);
+  const [u,v]=lots.tower;
+  const seen=grid.reachableFrom(u/8,v/8+northRows);
+  for(const [id,[x,y]] of Object.entries(lots)){
+    expect(seen[(y/8+northRows)*grid.w+x/8],id).toBeTruthy();
+  }
+  // With the ordinary soft reservations a visit to each seat is still possible.
+  for(const [x,y] of [...benches,...shelters.map(([a,b])=>[a*2,b*2])]){
+    expect(directions(u,v,x,y).slice(-2)).toEqual([x,y]);
+  }
 });
