@@ -123,7 +123,9 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - [x] Widen public paths and check routes between all 49 destinations.
 - [x] Check dividers, direction arrows and designated cycle sections in the [mainland](streets-dec23/crossings.jpg), [east](streets-dec23/eastern.jpg) and [night](streets-dec23/nightCrossings.jpg) views.
 - [ ] Check clear walking width beside each individual prop. Destination connectivity alone cannot establish that clearance.
-- [ ] Connect the marked cycle sections into a routable bicycle network.
+- [x] Connect 24 marked sections on a two-way cycling tour with dismounted pavement transfers.
+- [ ] Provide arbitrary origin and destination selection and protected riding links between districts.
+- [x] Verify access to every address with the modeled bench, shelter and planter footprints blocked.
 
 ## Shared HQ rendering
 
@@ -141,3 +143,10 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - check-city-street-surfaces sampled 42 paths and 20,920 points with 146 covered locations counted separately. No paint misses among 699 divider, 102 arrow and 585 cycle samples. The 756 combinations exercise the eastern camera, not every location.
 - Chromium against the built client with demo data passed check-city-streets (224 pan frames, 12 asphalt samples, one arrow, nine door targets) and check-city-exterior-motion (49 regions each at noon and 23:00). Motion checks detect frame differences, not artistic approval or performance.
 - Focused art checks during implementation covered eight themes, 34 facades, 15 houses, 27 animation rows and 24 door palette cases. These captures are local review evidence. No approval of the new art is recorded.
+
+### Cycling and furniture clearance
+
+- The [park](streets-dec23/parkLane.png), [garrison](streets-dec23/garrisonLane.png) and [bridge approach](streets-dec23/transfer.png) show the production renderer with demo traffic. The [rider sheet](streets-dec23/riders.png) samples 18 pedaling and walking poses. Six ambient cyclists share the route.
+- The city and renderer Vitest run passed 590 tests across 105 files. The built demo passed 224 pans, 12 asphalt samples, one arrow, nine door targets and motion detection across 49 regions at 12 and 23 hours. Geography reported 28,221 walking cells and all 2,352 destination pairs connected.
+- After the grip adjustment, 44 focused tests, TypeScript, Vite and the street capture script passed. Street paint checks found zero misses among 698 divider, 102 arrow and 573 cycle samples across the sampled network. The script covered 756 combinations at the eastern camera.
+- An additional regression test blocks 419 furniture cells simultaneously. All 49 addresses remained reachable from HQ. Normal routing could reach 49 benches and 41 shelter anchors. All 11 sidewalk tests and type checking passed after adding this test. The clearance measurement excludes decorative props outside these registries.
