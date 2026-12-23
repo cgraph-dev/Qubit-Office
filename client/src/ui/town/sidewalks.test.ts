@@ -122,3 +122,17 @@ it('keeps the spring basin and reeds off the eastern residential sidewalk', () =
     for(let i=Math.floor((x-34*scale)/4);i<=(x+36*scale+2)/4;i++)
       expect(network.walkable(i,j), i*4+','+j*4).toBe(false);
 });
+
+it('routes past street furniture without closing a requested seat or boarding point', async () => {
+  const { reserveStreetFeet } = await import('./streetClearance');
+  const { PathFinder } = await import('../../world/path/astar');
+  const grid = new WalkGrid(22, 6);
+  grid.cells.fill(FREE);
+  reserveStreetFeet(grid, 3, [[64, -8]], [{ x: 120, y: -8 }]);
+  const finder = new PathFinder(grid);
+  const route: number[] = [];
+  expect(finder.find(0, 2, 20, 2, route)).toBe(true);
+  for (let i=0; i<route.length; i+=2) expect(grid.get(route[i],route[i+1])).toBe(FREE);
+  expect(finder.find(0, 2, 8, 2, route)).toBe(true);
+  expect(route.slice(-2)).toEqual([8,2]);
+});

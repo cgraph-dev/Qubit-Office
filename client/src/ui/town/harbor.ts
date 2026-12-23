@@ -1,3 +1,4 @@
+import { reserveStreetFeet } from './streetClearance';
 import { landingLights } from './landingLights';
 import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { squareWalks } from './publicSquares';
@@ -125,6 +126,23 @@ export const benches = [
   ...publicSeats.map(([x,y])=>[x*2,y*2] as const),
   [2 * lighthouseSeat[0], 2 * lighthouseSeat[1]],
 ] as const;
+export const promenade = [
+  [498, 264],
+  [570, 264],
+  [686, 266],
+  [755, 253],
+  [866, 273],
+  [955, 280],
+  [1030, 280],
+  [345, 453],
+  [399, 453],
+  [568, 509],
+  [628, 509],
+  [694, 600],
+  [782, 600],
+  [198, 257],
+  [305, 257],
+].map(([x, y]) => ({ x: x * 2, y: y * 2 }));
 export const network = new WalkGrid(width / 8, height / 8);
 function trace(grid: WalkGrid, offset: number, points: readonly number[]) {
   if (points.some((n) => !Number.isInteger(n / 4)))
@@ -564,6 +582,7 @@ for (const [x,y] of [[364,-40],[276,-12],[484,-4]]) {
   trace(routes,northRows,[x,y,x+4,y,x+4,y-4,x,y-4]);
 }
 trace(routes,northRows,[20,-44,20,-48,24,-48,24,-44]);
+reserveStreetFeet(routes, northRows, benches, promenade);
 export const walking = {
   walkable(x: number, y: number) {
     return routes.walkable(x, y + northRows);
@@ -829,23 +848,6 @@ function* buildHarbor() {
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.
-export const promenade = [
-  [498, 264],
-  [570, 264],
-  [686, 266],
-  [755, 253],
-  [866, 273],
-  [955, 280],
-  [1030, 280],
-  [345, 453],
-  [399, 453],
-  [568, 509],
-  [628, 509],
-  [694, 600],
-  [782, 600],
-  [198, 257],
-  [305, 257],
-].map(([x, y]) => ({ x: x * 2, y: y * 2 }));
 export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: number) {
 
   c.save();

@@ -2,6 +2,7 @@
 
 ## Não lançado
 
+- Cidade — Pedestres preferem contornar bancos, abrigos e vasos, mantendo o acesso aos assentos.
 - Cidade — Pátios sobre o passeio, jardins residenciais e nascente fora da faixa de pedestres.
 
 - Cidade — Entradas revelam vestíbulos mobiliados, estufas recebem vasos da sede e ruas usam o piso externo do escritório.
