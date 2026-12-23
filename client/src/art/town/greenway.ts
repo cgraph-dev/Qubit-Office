@@ -1,3 +1,4 @@
+import { groundFinish } from './surfaces';
 import { silhouette } from './silhouette';
 import { midway } from './midway';
 import { groundPitch } from './projection';
@@ -28,12 +29,8 @@ export function promenadeGround(c: C) {
   c.lineWidth = 3;
   c.stroke(apron);
   c.clip(apron);
-  box(45, 115, 425, 192, '#b5a68c');
-  for (let y = 116; y < 301; y += 5)
-    for (let x = 45 + (y % 2) * 4; x < 470; x += 8) {
-      box(x, y, 7.6, 4.7, (x * 7 + y) % 11 < 4 ? '#d1c4a8' : '#d9cdb5');
-      box(x, y, 7.6, 0.5, '#fffada88');
-    }
+  c.fillStyle=groundFinish(c,'promenade');
+  c.fillRect(45,115,425,192);
   for (const x of [165, 271]) {
     box(x, 257, 76, 15, '#7e7259');
     box(x + 1, 258, 74, 13, '#719c50');

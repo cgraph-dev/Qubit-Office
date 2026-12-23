@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Janelas, luminárias, passadeiras e piso do passeio usam os detalhes arquitetônicos da sede.
+
 - Cidade — Portas, portões e persianas das fachadas usam as animações e acabamentos das salas da sede.
 
 - Cidade — Passeios mais largos, ciclovias, sinalização de aproximação, canteiros sem molduras e entrada da fazenda recuada.

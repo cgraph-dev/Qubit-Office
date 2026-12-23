@@ -1,3 +1,5 @@
+import { TILE } from '../api';
+import { cityScale } from './cityScale';
 import { drawFloor, type FloorKind } from '../index';
 import type { Finish } from '../../world/layout/roomStyle';
 import { pavingStone } from './exteriorPlans';
@@ -16,7 +18,7 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
   const cached = materials.get(style);
   if (cached) return cached;
   const tile = document.createElement('canvas');
-  tile.width = tile.height = style === 'grass' ? 512 : 256;
+  tile.width = tile.height = TILE * (style === 'grass' ? 32 : 16);
   const g = tile.getContext('2d')!;
   if (style === 'grass') g.fillStyle = terrainPattern(g, 'meadow');
   if (style === 'grass') g.fillRect(0, 0, tile.width, tile.height);
@@ -33,7 +35,7 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
     g.fillRect(0,0,tile.width,tile.height);
   }
   const pattern = c.createPattern(tile,'repeat')!;
-  pattern.setTransform(new DOMMatrix().scale(style === 'promenade' ? 1 : .5));
+  pattern.setTransform(new DOMMatrix().scale(style === 'promenade' ? 1 : 1/cityScale.plan));
   materials.set(style,pattern);
   return pattern;
 }

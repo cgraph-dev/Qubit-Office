@@ -1,3 +1,5 @@
+import { pendant } from '../../world/render/architectureDetails';
+import { districtStyle } from '../../world/layout/roomStyle';
 import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
@@ -199,8 +201,11 @@ export function building(
       }
     }
     for (const x of [34, 66]) {
-      box(x - 2, 81, 4, 7, ink);
-      r(x - 1, 82, 2, 4, '#ffe680');
+      c.save();
+      c.translate(x,78);
+      c.scale(.44,.5);
+      pendant(c,districtStyle(id),0,4,true);
+      c.restore();
       const g = c.createRadialGradient(x, 84, 0, x, 84, 7);
       g.addColorStop(0, '#ffec8980');
       g.addColorStop(1, '#ffb30000');

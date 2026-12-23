@@ -1,3 +1,4 @@
+import { wovenRunner } from '../../world/render/architectureDetails';
 import { tools } from '../../world/render/drawingTools';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { embroider } from '../../world/render/venueCrests';
@@ -41,10 +42,7 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   c.save();
   c.translate(x, y);
   const half = Math.floor(w * 0.46);
-  const tile = (u: number, v: number, width: number, h: number, col: string) => {
-    c.fillStyle = col;
-    c.fillRect(u, v, width, h);
-  };
+  const {box:tile}=tools(c);
   const style = districtStyle(id);
   const [ink, enamel, brass, light] = finishes[style];
   const plantVariant = exteriorArtworkVariant(id, 'plant');
@@ -55,10 +53,12 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   c.fillStyle=groundFinish(c,style);
   c.fillRect(-half,-d,half*2,d+2);
   // The door steps cover the first five units. Keep the centre passable.
-  tile(-11, -d, 22, d + 2, enamel);
+  c.save();
+  c.translate(-11,-d);
+  c.scale(22/88,(d+2)/48);
+  wovenRunner(c,style,2,2,84,43);
+  c.restore();
   for (const sign of [-1, 1]) {
-    tile(sign * 10 - .5, -d, 1, d + 2, brass);
-    tile(sign * 9 - .25, -d, .5, d + 2, ink);
     // Slotted drain and tactile approach tiles sit flush with each entrance.
     if(half>19){
       const start=sign>0 ? 12 : -half+1;

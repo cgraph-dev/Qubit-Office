@@ -1,10 +1,12 @@
+import { paneDetail } from '../../world/render/architectureDetails';
+import { districtStyle, finishes, type Finish } from '../../world/layout/roomStyle';
 import { registerElevation, recordLight, backlight } from '../../art/town/facadeLights';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
 type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
-type Windows = { phase: number; panes: Pane[]; lookout?: Pane | null };
+type Windows = { style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
@@ -15,7 +17,7 @@ export function beginWindows(sprite: HTMLCanvasElement, id: string) {
   let phase = 0;
   for (const ch of id) phase = (31 * phase + ch.charCodeAt(0)) % 997;
   registerElevation(sprite,id);
-  facades.set(sprite, { phase: phase / 100, panes: [] });
+  facades.set(sprite, { style: districtStyle(id), phase: phase / 100, panes: [] });
 }
 
 // Record apertures in backing pixels so nested scales, inset walls and the
@@ -111,6 +113,7 @@ export function paintWindows(
   backlight(c,sprite,night);
   const m = c.getTransform();
   const active = visit && visit.elapsed < 5.8 ? lookout(sprite, windows) : null;
+  const [frame,trim,brass]=finishes[windows.style];
   let phase = windows.phase;
   for (const pane of windows.panes) {
     const { x, y, w, h, warm, small } = pane;
@@ -153,9 +156,9 @@ export function paintWindows(
       // Split curtains and a brass pelmet inside the recess. The folds
       // breathe gently while the middle remains clear for a visitor.
       const fold = w*(.105+.035*Math.sin(t*.92+phase));
-      c.fillStyle = warm ? '#92364e' : '#276075';
+      c.fillStyle = warm ? trim : frame;
       for(const u of [x,x+w-fold]) c.fillRect(u,y,fold,h);
-      c.fillStyle = '#fff2aa';
+      c.fillStyle = brass;
       c.fillRect(x,y+h*.12,w,h*.065);
       for(const u of [x,x+w-fold]) c.fillRect(u,y+h*.67,fold,h*.08);
     }
@@ -172,11 +175,16 @@ export function paintWindows(
         c.fillStyle = '#c1eaff44';
         c.fillRect(x, y, w, sash);
       }
-      c.fillStyle = lit ? '#fff1b1' : '#c8eeff';
-      c.fillRect(x + w * (0.2 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
-      c.fillRect(x + w * (0.69 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
-      c.fillStyle = '#28304b';
-      c.fillRect(x + 0.455 * w, y, w * 0.09, sash);
+      if (!small && !actor && m.a*w>=13 && m.d*sash>=9) {
+        for(const offset of [0,.5]) paneDetail(c,windows.style,x+offset*w,y,w*.5,sash,2*sun);
+      } else {
+        c.fillStyle = lit ? '#fff1b1' : '#c8eeff';
+        c.fillRect(x + w * (0.2 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
+        c.fillRect(x + w * (0.69 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
+        c.fillStyle = frame;
+        c.fillRect(x + 0.455 * w, y, w * 0.09, sash);
+      }
+      c.fillStyle=frame;
       const rail = Math.min(sash, h * 0.1);
       c.fillRect(x, y + sash - rail, w, rail);
     }

@@ -1,3 +1,4 @@
+import { pixelBox as box, pendant, wovenRunner, paneDetail } from './architectureDetails';
 import type {skyLight} from './skyLight';
 import type {SeasonalTheme} from '../api';
 import {drawSeasonalWindow} from './seasonal';
@@ -10,9 +11,6 @@ import {roomArtVariant} from '../../../../shared/city-art-manifest';
 
 type C=CanvasRenderingContext2D;
 const ink='#20192f';
-function box(c:C,x:number,y:number,w:number,h:number,fill:string){
-  c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h);
-}
 function glow(c:C,x:number,y:number,r:number,color:string,power:number){
   const pool=c.createRadialGradient(x,y,0,x,y,r);
   pool.addColorStop(0,color);pool.addColorStop(1,color+'00');
@@ -38,24 +36,7 @@ export function parquet(c:C,a:AreaLayout,place?:string){
     if(a.department && !a.ground && !a.rugs.length){
       const x=style==='transit'?23:style==='grove'?44:36;
       const y=style==='civic'?76:65,width=w-2*x,height=h-y-47;
-      box(c,x-2,y-2,width+4,height+5,ink+'68');
-      box(c,x,y,width,height,base);
-      box(c,x+2,y+2,width-4,height-4,gold);
-      box(c,x+3,y+3,width-6,height-6,trim);
-      box(c,x+5,y+5,width-10,height-10,base+'a0');
-      for(let u=x+8;u<x+width-6;u+=8){
-        box(c,u,y+5,3,2,gold+'c0');box(c,u,y+height-7,3,2,gold+'c0');
-        for(let v=y+12;v<y+height-10;v+=8){
-          box(c,u,v,3,1,gold+'2b');box(c,u+1,v-1,1,3,gold+'33');
-        }
-      }
-      const mid=w/2;
-      for(let j=-17;j<=17;j++){
-        const span=style==='studio'||style==='transit'?Math.min(31,2*(22-Math.abs(j))):2*(17-Math.abs(j));
-        box(c,mid-span,y+height/2+j,span*2+1,1,Math.abs(j)%4===0?trim:base);
-        box(c,mid-span,y+height/2+j,2,1,gold);
-        box(c,mid+span,y+height/2+j,2,1,gold);
-      }
+      wovenRunner(c,style,x,y,width,height);
     }
     for(const x of [12,w-20]){
       box(c,x,31,8,h-48,base+'60');
@@ -235,8 +216,7 @@ export function vista(c:C,x:number,y:number,style:Finish,t:number,night:number,s
   if(theme==='halloween'||(theme==='christmas'&&!weather))
     drawSeasonalWindow(c,theme,{x:0,y:0,w:72,h:20},t*1000,seed);
   for(const u of [0,24,48]){
-    box(c,u,0,2,20,base);box(c,u+2,0,1,20,brass);
-    for(let i=0;i<9;i++)box(c,u+6+i,8-i,5,1,'#fffef329');
+    paneDetail(c,style,u,0,24,20);
   }
   c.restore();box(c,x-5,y+21,82,3,ink);box(c,x-4,y+21,80,1,brass);
 }
@@ -268,9 +248,7 @@ export function architecture(c:C,a:AreaLayout,place:string|undefined,t:number,ni
   // lift or shelf already occupies the pendant position.
   for(const x of a.department ? [16,w-18] : []){
     const length=11+seed%9;
-    box(c,x,0,2,length,ink);box(c,x-3,length,8,2,ink);
-    box(c,x-5,length+2,12,11,base);box(c,x-4,length+3,10,9,brass);
-    box(c,x-2,length+3,6,9,occupied?'#fffae2':trim);box(c,x-4,length+13,10,2,ink);
+    pendant(c,style,x,length,occupied);
     glow(c,x,length+8,28,brass,.58*fixturePower);
   }
   for(const edge of [0,w-8]){
