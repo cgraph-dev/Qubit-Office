@@ -150,3 +150,16 @@ Reproduce with a static server serving dist/client at 127.0.0.1 port 17923, CHRO
 - The city and renderer Vitest run passed 590 tests across 105 files. The built demo passed 224 pans, 12 asphalt samples, one arrow, nine door targets and motion detection across 49 regions at 12 and 23 hours. Geography reported 28,221 walking cells and all 2,352 destination pairs connected.
 - After the grip adjustment, 44 focused tests, TypeScript, Vite and the street capture script passed. Street paint checks found zero misses among 698 divider, 102 arrow and 573 cycle samples across the sampled network. The script covered 756 combinations at the eastern camera.
 - An additional regression test blocks 419 furniture cells simultaneously. All 49 addresses remained reachable from HQ. Normal routing could reach 49 benches and 41 shelter anchors. All 11 sidewalk tests and type checking passed after adding this test. The clearance measurement excludes decorative props outside these registries.
+
+### Eastern peninsula and HQ materials · 23 December
+
+Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jpg) and [built demo after choosing the farm by bike](streets-dec23/farm-trip.jpg).
+
+- [x] Move the farm beyond the eastern park. Its plot grew from 212 × 136 to 304 × 184 plan units. The former block contains a café and fountain court. Review images include the express at its new stop, sampled at the scheduled departure.
+- [x] Connect the six beach thresholds to the walking grid. The route test checks all six from the airport. The picture pair tests one forced open pose against its closed pose. It does not show a live visit.
+- [x] Blend the floor material around courts, gardens, promenade and entrances. The browser check samples alpha on four edges of ten materials. Check the school reading spots, zoo seating and pool café in the gallery.
+- [x] Test bike and walking transfers. Chromium reported “Biking and walking to Airport” and “Biking and walking to Farm” in the demo. These are departure checks. The route tests cover paths through arrival.
+- [x] Run the focused city, renderer and town art suites (593 tests in 105 files), type checks, eight-theme art check and translations (4,958 strings per language). The sidewalk check connected 2,352 ordered pairs. Geography checked 29,673 walking cells and 66 footprints. The street script found no misses in 21,483 ground samples on 43 paths, 698 dividers, 102 arrows and 573 cycle samples. Its 756 weather and theme combinations target one camera.
+- [ ] Review and rebuild the remaining standalone facades, outdoor activities and parcels individually. The shared material pass does not establish parity for each of the 49 venues.
+- [ ] Follow live visitors through every shop entrance and check all animation and overlay combinations. Verify the running personal instance separately from the built mock.
+- [x] Built demo passed 224 pan frames, 12 asphalt samples, one arrow, nine door targets and motion in all 49 exterior regions at noon and 23:00. Regional changes can include passing traffic.
