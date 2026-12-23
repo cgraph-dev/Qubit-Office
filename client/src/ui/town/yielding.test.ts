@@ -2,7 +2,7 @@ import { resortCrossings, terminalExpress } from './expansion';
 import { lines, timetable, vehicleAt } from './journeys';
 
 import { it, expect } from 'vitest';
-import { network } from './harbor';
+import { network, streetFleet } from './harbor';
 import { advanceWalker, traffic, zebras } from './yielding';
 
 it('connects each painted crossing to both curbs', () => {
@@ -291,4 +291,39 @@ it('reserves the campus crossing before the real express shuttle arrives', () =>
     arrivals++;
   }
   expect(arrivals).toBeGreaterThan(0);
+});
+
+it('reserves sparse diversion segments at their crossing, excluding the open route reset', () => {
+  const index = zebras.findIndex(z => z.x === 500 && z.y === 618);
+  const served = (points: {x:number;y:number}[]) => traffic([points], [1], []).served.has(index);
+  expect(served([{x:494,y:604},{x:506,y:632}])).toBe(true);
+  expect(served([{x:494,y:600},{x:506,y:604}])).toBe(false);
+  expect(served([{x:460,y:618},{x:500,y:560},{x:540,y:618}])).toBe(false);
+  const sim = traffic([Array.from({length:100}, (_,i) => ({x:300+4*i,y:618}))], [1], []);
+  for (let i=0;i<100;i++) sim.advance(.05,[walker]);
+  expect(sim.fleets[0][0].position).toBeCloseTo(25);
+});
+
+it('holds the curb when a diverted service crosses between half-second forecasts', () => {
+  const sim = traffic([], [], []);
+  const forecast = (dt:number) => [{x:1000+240*(dt-.25),y:1236}];
+  expect(sim.advance(0,[walker],forecast(0),forecast).has(walker)).toBe(true);
+  expect(sim.advance(0,[walker],forecast(1),dt=>forecast(1+dt)).has(walker)).toBe(false);
+});
+
+it('stops a diverted north-road car before the 1712 crossing and releases it', () => {
+  const { vehicles, paths } = streetFleet();
+  const car = vehicles.fleets[3][0];
+  const normal = car.lane;
+  vehicles.planClosures([paths[3][1500]])!();
+  vehicles.advance(0, []);
+  expect(car.lane).not.toBe(normal);
+  const k = car.lane.points.findIndex((p,i,lane) => p.x < 1712 && lane[i+1]?.x >= 1712 && Math.abs(p.y-165)<12);
+  expect(k).toBeGreaterThan(40);
+  car.position = k - 40;
+  const person = {x:3424,y:300,route:[3424,308]};
+  for (let i=0;i<100;i++) vehicles.advance(.05,[person]);
+  expect(car.position).toBeCloseTo(k-24);
+  vehicles.advance(.05,[]);
+  expect(car.position).toBeGreaterThan(k-24);
 });

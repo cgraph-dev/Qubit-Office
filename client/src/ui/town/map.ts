@@ -1,11 +1,10 @@
 import { changeClosure, roadAt, type StreetPoint } from './diversions';
-import { lotLighting } from './lotLighting';
-import { prepareLights, illuminate } from '../../art/town/facadeLights';
+import { cityLighting } from './cityLighting';
+import { prepareLights } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
 import {activityScale,cityScale} from '../../art/town/cityScale';
 import {openAt} from './automaticDoor';
-import { fairNeon } from '../../art/town/greenway';
 import { stationPanel } from './stationPanel';
 import { trailGate } from './regional';
 import { rhythms } from './rhythms';
@@ -93,7 +92,7 @@ import { outskirts } from './waterfront';
 import { outdoors } from './outdoors';
 import { bankAndPuddles, cityAmbient, cityLight, weather } from './weather';
 import { idleSitMs } from '../../world/sim/behavior';
-import { cargoControl, serviceLights, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
+import { cargoControl, dispatch, dispatchAt, fireControl, serviceTraffic } from './dispatch';
 import { cityEffects, cityControls } from './effects';
 import { roadTransit, stopBenches } from './transit';
 import { metro } from './metro';
@@ -271,9 +270,9 @@ export function cityMap(
   } = classic ? { ground: landscape(), disposeForest: undefined, layers: [], vehicles: undefined, passingCars: undefined } : prepared ?? bay.harbor();
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
-  const luminous = layers.filter(layer=>layer.glow);
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
+  const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.
   const pitch = classic ? 1 : groundPitch;
@@ -2999,21 +2998,8 @@ export function cityMap(
       flights(c,clock,ambient.night);
       flurries(c,clock,lowFx);
     }
-    cityLight(c, ctx.prefs.daylight, lots, ambient);
-    if (!classic) {
-      illuminate(c, clock, ambient.night);
-      lotLighting(c, lots, clock, ambient.night);
-      if(ambient.night>.01)for(const layer of luminous){
-        if(layer.x===undefined)continue;
-        const x=ox+layer.x*scale,y=oy+layer.y*groundY;
-        if(x < -100*scale || x > canvas.width+100*scale ||
-           y < -60*groundY || y > canvas.height+120*groundY)continue;
-        layer.glow?.(c,clock,ambient.night);
-      }
-      lightStreets(c, ambient.night, 'glow');
-      if (ambient.night > .01) serviceLights(c, clock, ambient.night, incident, bypass);
-      fairNeon(c, clock, ambient.night);
-    }
+    if (classic) cityLight(c, ctx.prefs.daylight, lots, ambient);
+    else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass);
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.

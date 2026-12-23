@@ -1,3 +1,4 @@
+import { zebras } from './yielding';
 import { pierEntrances } from './landingLights';
 import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
@@ -20,5 +21,15 @@ it('reserves the pier mouths for their own navigation lamps',()=>{
   const poles=lightSites().filter(site=>site.path);
   for(const [x,y] of pierEntrances) {
     expect(poles.every(p=>Math.hypot(p.x-x,p.y-y)>=20)).toBe(true);
+  }
+});
+
+it('keeps lamp heads and poles clear of every pedestrian crossing', () => {
+  const sites = lightSites();
+  for (const {x, y, reach, verticalRoad} of zebras) {
+    const halfWidth = verticalRoad ? reach : 5;
+    const halfHeight = verticalRoad ? 5 : reach;
+    expect(sites.filter(p => Math.abs(p.x-x) <= halfWidth+3 &&
+      p.y >= y-halfHeight && p.y-(p.path ? 11 : 17) <= y+halfHeight), x+','+y).toEqual([]);
   }
 });

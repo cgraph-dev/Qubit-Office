@@ -11,7 +11,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {stripeOffset,roads,turningBays,cityWidth,roadLip,crossings,verticalCrossings} from './geography';
     export {resortCrossings,shuttleCrossings,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,avenues,campusCrossings} from './expansion';
     export {traceStreet} from './pavement';
-    export {weather} from './weather';
+    export {cityLighting} from './cityLighting';
+    export {prepareLights} from '../../art/town/facadeLights';
+    export {weather,cityAmbient} from './weather';
     export {groundPitch} from '../../art/town/projection';
     export {streetTraffic,paintVehicle} from './vehicles';
     export {sky} from './sky';
@@ -29,6 +31,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const {harbor,width,height,lots,roads,turningBays,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,traceStreet}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       const crops={}, lightStreets=town.streetLighting();
+      const lightCity=town.cityLighting(lots,city.layers,lightStreets);
       canvas.width=width/2+96; canvas.height=height/2+96;
       c.setTransform(.5,0,0,.5,48,48);
       city.ground(c,0);
@@ -165,6 +168,50 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         ctx.fillText(x+', '+y+(night?'  lamps':'  day'),left+8,top+171);
       }
       crops.eastern=sheet.toDataURL();
+      // Exercise the same ambient and emission pass as the map. At high zoom
+      // resolve even the half-unit gaps between the narrowest stripes.
+      const ambient=town.cityAmbient('night');
+      const nightSites=[
+        ...sites.map(([x,y],i)=>({x,y,horizontalBars:i<town.crossings.length,
+          centers:Array.from({length:13},(_,k)=>town.stripeOffset(x,y,k-6))})),
+        ...town.resortCrossings.map(({x,y,horizontalBars,bands,spacing})=>({x,y,horizontalBars,
+          centers:Array.from({length:bands},(_,i)=>(i-(bands-1)/2)*spacing+(spacing===2?.5:0))})),
+      ];
+      sheet.width=6*210;sheet.height=Math.ceil(nightSites.length/6)*180;
+      canvas.width=420;canvas.height=304;
+      let minContrast=255,nightSamples=0;
+      for(const [index,{x,y,horizontalBars,centers}] of nightSites.entries()){
+        c.setTransform(3,0,0,3*town.groundPitch,210-6*x,152-6*y*town.groundPitch);
+        c.save();
+        town.prepareLights(c);
+        city.ground(c,0);
+        lightStreets(c,ambient.night,'fixtures');
+        for(const layer of city.layers) layer.paint(c,0,new Map(),ambient.night,undefined,new Map(),undefined,'none',0);
+        lightCity(c,'night',ambient,0,null,false);
+        c.restore();
+        const pixels=c.getImageData(0,0,420,304).data;
+        for(const offset of [-3,0,3]){
+          const brightness=d=>{
+            const u=Math.floor(210+6*(horizontalBars?offset:d));
+            const v=Math.floor(152+6*town.groundPitch*(horizontalBars?d:offset));
+            const i=4*(420*v+u);
+            return Math.round(.213*pixels[i]+.715*pixels[i+1]+.072*pixels[i+2]);
+          };
+          for(let k=1;k<centers.length;k++){
+            const l=centers[k-1],r=centers[k];
+            const contrast=Math.min(brightness(l),brightness(r))-brightness((l+r)/2);
+            if(contrast<40)blocked.push({x,y,k,offset,contrast});
+            minContrast=Math.min(minContrast,contrast);
+            nightSamples++;
+          }
+        }
+        const left=index%6*210,top=Math.floor(index/6)*180;
+        ctx.fillStyle='#192132';ctx.fillRect(left,top,210,180);
+        ctx.drawImage(canvas,left,top,210,152);
+        ctx.fillStyle='white';ctx.font='14px monospace';
+        ctx.fillText(x+', '+y,left+8,top+171);
+      }
+      crops.nightCrossings=sheet.toDataURL();
       canvas.width=400;canvas.height=220;
       let combinations=0;
       for(const theme of ['none','christmas','halloween'])for(const night of [0,.5,1])
@@ -182,7 +229,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {crops,blocked,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+      return {crops,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
     });
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))

@@ -1,0 +1,34 @@
+import { illuminate } from '../../art/town/facadeLights';
+import { fairNeon } from '../../art/town/greenway';
+import { serviceLights } from './dispatch';
+import { lotLighting } from './lotLighting';
+import type { streetLighting } from './nightNetwork';
+import { cityLight } from './weather';
+
+type C = CanvasRenderingContext2D;
+type Layer = { x?: number; y: number; glow?: (c: C, time: number, night: number) => void };
+
+// Fixtures belong below actors. Apply this pass after actors and before aircraft.
+export function cityLighting(lots: Record<string, number[]>, layers: Layer[], streets: ReturnType<typeof streetLighting>) {
+  const luminous = layers.filter(layer => layer.glow);
+  return (c: C, mode: Parameters<typeof cityLight>[1], ambient: NonNullable<Parameters<typeof cityLight>[3]>,
+          clock: number, incident: Parameters<typeof serviceLights>[3], bypass: boolean) => {
+    cityLight(c, mode, lots, ambient);
+    const { night } = ambient;
+    illuminate(c, clock, night);
+    lotLighting(c, lots, clock, night);
+    if (night > .01) {
+      const { a, d, e, f } = c.getTransform();
+      for (const layer of luminous) {
+        if (layer.x === undefined) continue;
+        const x = e + layer.x * a, y = f + layer.y * d;
+        if (x < -100*a || x > c.canvas.width + 100*a ||
+            y < -60*d || y > c.canvas.height + 120*d) continue;
+        layer.glow?.(c, clock, night);
+      }
+    }
+    streets(c, night, 'glow');
+    if (night > .01) serviceLights(c, clock, night, incident, bypass);
+    fairNeon(c, clock, night);
+  };
+}

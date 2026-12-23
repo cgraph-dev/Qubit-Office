@@ -110,11 +110,17 @@ export function traffic<T extends Point>(
     for (let k = 0; k < points.length; k++) {
       const p = points[k],
         q = points[(k + 1) % points.length];
+      // Open routes wrap the simulation clock, not the physical road.
+      if (k === points.length - 1 && Math.hypot(q.x - p.x, q.y - p.y) > 32) continue;
       for (const [zebra, z] of zebras.entries()) {
         const a = z.verticalRoad ? p.y - z.y : p.x - z.x;
         const b = z.verticalRoad ? q.y - z.y : q.x - z.x;
-        if (Math.abs(a) > 2 || a < 0 === b < 0) continue;
-        if (Math.abs(z.verticalRoad ? p.x - z.x : p.y - z.y) > 12) continue;
+        if ((a < 0) === (b < 0)) continue;
+        // A diversion resamples a longer path into the original timetable.
+        // Test the actual intersection, even between widely spaced samples.
+        const u = a / (a - b);
+        const lateral = z.verticalRoad ? p.x + u * (q.x - p.x) - z.x : p.y + u * (q.y - p.y) - z.y;
+        if (Math.abs(lateral) > Math.max(12, z.reach)) continue;
         stops.push({ index: reverse ? points.length - 1 - k : k, zebra });
       }
     }
@@ -301,8 +307,8 @@ export function traffic<T extends Point>(
     }
     // Timetabled vehicles and riders share a clock. Reserve a walker's
     // full crossing interval, including starts from nearby bus stops.
-    for (let step = 0; step <= 4 && requests.size > clearing.size; step++) {
-      const poses = step ? forecast?.(step * 0.5) : transit;
+    for (let step = 0; step <= 8 && requests.size > clearing.size; step++) {
+      const poses = step ? forecast?.(step * 0.25) : transit;
       if (!poses) break;
       for (const i of requests) {
         const z = zebras[i];

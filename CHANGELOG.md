@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Postes e reflexos reposicionados para manter as faixas de pedestres visíveis à noite.
+- Cidade — Pedestres aguardam veículos desviados mesmo quando o trajeto cruza a faixa entre duas posições previstas.
 - Cidade — Travessias do aeroporto e do litoral agora aguardam a passagem dos ônibus previstos antes de liberar pedestres.
 - Cidade — Travessias ligadas às duas calçadas e passeio contínuo junto à marina.
 - Cidade — Travessias sinalizadas no acesso oeste do aeroporto e passeio fora da área de manobra dos ônibus.
