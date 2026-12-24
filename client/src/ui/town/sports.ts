@@ -337,7 +337,7 @@ export function sports(
   say?: (side: number, x: number, y: number) => void,
   pitch = 1,
   onMap = false,
-  mark?: (id: string, x: number, y: number) => void,
+  mark?: (id: string, x: number, y: number, onBench: boolean) => void,
   round = 0,
   unpaired = false,
 ) {
@@ -371,7 +371,7 @@ export function sports(
   const { bx, by } = match;
   function actor(a: AgentInfo | number | undefined, x: number, y: number, pose: Pose, dir: Dir, j = 0, lean = 0) {
     if (!a) return;
-    if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j));
+    if (typeof a !== 'number') mark?.(a.id, Math.round(x), Math.round(y - j), !!rest && (pose === 'sit' || pose === 'talk'));
     const s = characterSprite({
       appearance: typeof a === 'number' ? appearanceFromSeed(a) : appearanceFromSeed(a.seed, {
         look: a?.look,

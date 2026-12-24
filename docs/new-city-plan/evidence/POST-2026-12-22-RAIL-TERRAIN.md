@@ -450,4 +450,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Rebuilt barn with HQ room views, scaled sliding doors, synchronized lights and a farmhand feeding the hens. Separated shed and window, moved lamps and reduced harvest crate.
 - [x] 713 tests in 119 files passed including 720 feeding samples. Client/server typecheck and production build passed.
 - [x] Inspected ~/Projects/Qubit-City-Review/barn-dec25/review.jpg (nine views including isolated lights) and farm-live.png (Chromium main-BNOFjKRq.js, no page errors).
-- [ ] Investigate resting visitor below orchard. Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Bench activity labels
+
+- [x] Traced the visitor below the orchard to the approach walk. Only show bench rest for seated and talking poses during the break.
+- [x] Checked two visitors at 0.4, 3 and 5.6 seconds in five venues with ~/Projects/Qubit-City-Review/barn-dec25/bench.cjs. Inspected bench.jpg. All 30 state checks passed. The isolated actor views omit base terrain and UI.
+- [x] 713 tests in 119 files, client/server typecheck and production build passed. Refreshed farm-live.png on main-CxuOnMse.js without page errors.

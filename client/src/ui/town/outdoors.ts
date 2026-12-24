@@ -452,7 +452,7 @@ export function outdoorsScene(
   partner?: AgentInfo,
   say?: (side: number, x: number, y: number) => void,
   joined = 0,
-  mark?: (id: string, x: number, y: number) => void,
+  mark?: (id: string, x: number, y: number, onBench: boolean) => void,
   soloSide?: -1 | 1,
   cityHour = 13,
 ) {
@@ -472,7 +472,7 @@ export function outdoorsScene(
   }
   function actor(x: number, y: number, pose: Pose, dir: Dir, who: AgentInfo | number | null | undefined = a, lean = 0) {
     if (!who) return;
-    if (typeof who !== 'number') mark?.(who.id, Math.round(x), Math.round(y));
+    if (typeof who !== 'number') mark?.(who.id, Math.round(x), Math.round(y), !!rest && (pose === 'sit' || pose === 'talk'));
     const s = characterSprite({
       appearance: typeof who === 'number' ? appearanceFromSeed(who) : appearanceFromSeed(who.seed, {
         look: who?.look,

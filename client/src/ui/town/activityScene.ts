@@ -18,7 +18,7 @@ export function paintActivity(
   clock: number,
   game: Activity | undefined,
   idle: ReadonlyMap<string, AgentInfo>,
-  activeFeet: Map<string, { x: number; y: number }>,
+  activeFeet: Map<string, { x: number; y: number; onBench?: boolean }>,
   say: (site: string, side: number, x: number, y: number) => void,
   pitch: number,
   streetScale: number,
@@ -77,8 +77,9 @@ export function paintActivity(
       game?.partner ? idle.get(game.partner) : undefined,
       (side, u, v) => say(sport, side, x - w / 2 + (u * w) / 384, y - h + (v * h) / 224 - 29 * streetScale),
       game?.joined === undefined ? 0 : game.joined - game.start,
-      (id, u, v) =>
+      (id, u, v, onBench) =>
         activeFeet.set(id, {
+          onBench,
           x: x - w / 2 + (u * w) / 384,
           y: y - h + (v * h) / 224,
         }),
@@ -114,8 +115,9 @@ export function paintActivity(
       ),
     pitch,
     true,
-    (id, u, v) =>
+    (id, u, v, onBench) =>
       activeFeet.set(id, {
+        onBench,
         x: x + ((u - (fieldWidth/2)) * h) / fieldHeight,
         y: y - h + (v * h) / fieldHeight,
       }),

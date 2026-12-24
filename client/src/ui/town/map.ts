@@ -984,7 +984,7 @@ export function cityMap(
     if (p.exiting) return approach(p.outside, elapsed, true);
     return gardenVisit(p.outside, elapsed);
   }
-  const activeFeet = new Map<string, { x: number; y: number }>();
+  const activeFeet = new Map<string, { x: number; y: number; onBench?: boolean }>();
   // Keep the observer beside reception, clear of the single-file exit.
   const sidewalk = classic ? undefined : (arrivals.find(s => s.y === homeY) ?? arrivals[0]);
   const me = walker(saved?.x ?? sidewalk?.x ?? homeX, saved?.y ?? sidewalk?.y ?? homeY, 224),
@@ -2273,7 +2273,9 @@ export function cityMap(
         if (!id) continue;
         const feet = activeFeet.get(id);
         if (!feet) continue;
-        const activity = game.bench !== undefined && clock - game.start >= breakAt(sport) ? tr('Pausa no banco')
+        const activity = feet.onBench ? tr('Pausa no banco')
+          : game.bench !== undefined && clock - game.start >= breakAt(sport)
+            ? tr('Visitando {0}', [namesBySite.get(sport) ?? sport])
           : sport === 'court' ? tr('Jogando basquete')
           : sport === 'football' ? tr('Jogando futebol')
           : sport === 'pingpong' ? tr('Jogando pingue-pongue')
