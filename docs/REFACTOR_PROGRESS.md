@@ -26,8 +26,8 @@ Baseline c2bf20bf. Open boxes require further evidence.
 - [ ] The entire existing map has been migrated.
 - [ ] Gameplay functionality remains intact.
 - [ ] Automated checks pass.
-- [ ] The actual rendered game has been inspected.
-- [ ] Before-and-after screenshots are available.
+- [x] The actual rendered game has been inspected.
+- [x] Before-and-after screenshots are available.
 - [ ] Documentation reflects the implemented architecture.
 
 Ground pass. Inspected ground/grid.jpg and downtown at 0.7. Identified false turning heads. Scale cache fix pending final comparison.
@@ -37,3 +37,15 @@ Street pass. Removed three disconnected paint rings from connected intersections
 Block pass. Inspected passages/downtown-0.7.png and 1.65. Narrow detached display bays were widened and the HQ lighting silhouette now follows the terraces. Awaiting final QA.
 
 Rendering pass. Inspected the running compact HQ and airport. First airport capture showed blurred type. After changing cache resolution the gate number was sharp, but local floor scale was still wrong.
+
+## 25 December • commercial benchmark
+
+See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY_CHECKLIST.md). Follow the open global checks above after benchmark review.
+
+- [x] Survey four commercial doors and test round trips from all public gates.
+- [x] Inspect compact HQ after shortening the gallery.
+- [x] Verify four live rainy-night entries and remove duplicate airborne decorations.
+- [x] Measure final night frame intervals and hide/resume behavior.
+- [ ] Resolve remaining sightlines and district review notes.
+- [ ] Obtain benchmark art approval before the full migration.
+- [ ] Complete wider play, audio, animation and long-session verification.
