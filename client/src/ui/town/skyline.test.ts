@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { cityScale, elevationTarget } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { apronShuttle, terminalEntry, eastLots } from './eastLots';
-import { docks, pierCenters } from './gardenWater';
+import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
 it('keeps HQ above the hotel in the skyline and the airport door at pedestrian scale', () => {

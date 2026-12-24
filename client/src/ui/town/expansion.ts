@@ -1,3 +1,4 @@
+import { inlet, islandSeat } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
 import { deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
@@ -123,7 +124,7 @@ export const avenues = [
   // Boarding patios open onto the north side of the airport loop.
   ...[2856,2560,3320,3432,3572,3916].map(x=>[x-12,328,x-12,348,x+12,348,x+12,328]),
   [3228,164,3228,176,3252,176,3252,164],
-  [3500,164,3500,216],
+  [3500,164,3500,244,3476,244,3476,232,3500,232],
   [2816, 164, 2816, 328],
   [3728, 164, 3728, 328],
   [2480, 704, 2480, 1040, 3008, 1040, 3008, 704],
@@ -163,7 +164,7 @@ export const estateWalks = [
   [2704,672,2704,704],
 ];
 export const publicSeats = [
-  [3500,216],
+  islandSeat,
   ...estateSeats,
   ...readingSeats,
   ...studySeats,
@@ -200,12 +201,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4130 -292 4130 142 V346 Q4130 406 4220 382 C4452 326 4572 334 4572 476 Q4580 728 4380 706 Q4260 710 4154 704 L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 Z ' +
-  // Negative winding cuts four tidal basins through the airport embankment.
-  'M2560 220 V266 Q2560 306 2630 306 H2752 Q2780 306 2780 260 V210 Q2780 186 2748 186 H2620 Q2560 186 2560 220 Z ' +
-  'M2824 224 Q2824 302 2920 302 H3208 Q3260 302 3260 246 Q3260 188 3192 188 H2860 Q2824 188 2824 224 Z ' +
-  'M3308 222 V260 Q3308 306 3360 306 H3640 Q3688 306 3688 228 Q3688 188 3640 188 H3350 Q3308 188 3308 222 Z ' +
-  'M3744 248 Q3744 306 3780 306 H3950 Q3990 306 3990 238 Q3990 184 3930 184 H3800 Q3736 184 3736 248 Z';
+  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4130 -292 4130 142 V346 Q4130 406 4220 382 C4452 326 4572 334 4572 476 Q4580 728 4380 706 Q4260 710 4154 704 L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358';
 

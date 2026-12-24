@@ -1,3 +1,4 @@
+import { dockWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
 import { cycleRoute, cyclistAt } from './cycling';
 import { reserveStreetFeet } from './streetClearance';
@@ -554,7 +555,7 @@ street(152,344,152,352,164,352,164,344);
 street(1728,144,1920,144);
 for (const path of avenues) street(...path);
 widenPromenades(network);
-for (const path of [...campusWalks,...estateWalks,...zooLinks,...zooDecks]) street(...path);
+for (const path of [...dockWalks,...campusWalks,...estateWalks,...zooLinks,...zooDecks]) street(...path);
 // Shared landings at the park and garrison. The northern edge of each
 // boulevard is reached only via its zebra, never across unmarked lanes.
 for (const y of [44,48]) street(164,y,464,y,464,36);

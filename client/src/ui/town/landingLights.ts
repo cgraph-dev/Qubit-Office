@@ -1,7 +1,7 @@
 import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
 import { gangway, landings } from './yacht';
-import { pierCenters } from './gardenWater';
+import { pierCenters } from './marinaPlan';
 import { resortSides } from './expansion';
 import type { StreetLayer } from './frontage';
 
@@ -13,10 +13,10 @@ const ink = '#182741';
 // far enough down the pier to keep the 22-unit pennants clear of traffic.
 export const pierEntrances: Landing[] = [
   [508,660,7],[540,660,7],[716,660,7],[736,668,7],[1008,752,7],
-  [400,764,7],[1752,744,7],[3500,184,7],
+  [400,764,7],[1752,744,7],[3500,184,10],
   ...[72,148,240].map(x => [x,772,7] as const),
   ...resortSides.map(([x,start]) => [x,start+8,10] as const),
-  ...pierCenters.map(x => [x,181,7] as const),
+  ...pierCenters.map(x => [x,181,10] as const),
   ...landings.map(([x,y],i) => [x,y+(i?6:-6),7] as const),
 ];
 

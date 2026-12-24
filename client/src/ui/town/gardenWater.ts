@@ -1,3 +1,5 @@
+import { sailings, vessel } from './harborFleet';
+import { docks, marinaSpans, fairway, marinaLaunch } from './marinaPlan';
 import { tools } from '../../world/render/drawingTools';
 import { silhouette } from '../../art/town/silhouette';
 import { lamp } from './lamplight';
@@ -5,13 +7,6 @@ import type { StreetLayer } from './frontage';
 
 type C=CanvasRenderingContext2D;
 
-// Paired berths leave an open turning channel between each pair of piers.
-export const docks = [
-  { club: 2620, piers: [2620, 2716], end: 238 },
-  { club: 2912, piers: [2896, 2992, 3088, 3184], end: 252 },
-  { club: 3800, piers: [3810, 3912], end: 246 },
-] as const;
-export const pierCenters = docks.flatMap(({piers}) => [...piers]);
 export const bridges=[1540,1740,1952];
 
 export function jetty(c:C,x:number,top:number,bottom:number,width:number){
@@ -89,6 +84,35 @@ export function waterFeatures():StreetLayer[]{
       oval(1,2,9,21,'#123b5552');
       moored(g,club,j);
     },'ice');
+  }
+  const launch = sailings.find(([kind])=>kind==='launch')!;
+  layers.push({y:fairway[1]*2,paint(g,t){
+    const {x,y,heading}=marinaLaunch(t);
+    const m=g.getTransform();
+    if ((x+24)*2*m.a+m.e<0 || (x-24)*2*m.a+m.e>g.canvas.width) return;
+    g.save();
+    g.scale(2,2);
+    // Occlude the hull progressively at the two edges of each span.
+    g.beginPath();
+    g.rect(2408,242,1570,60);
+    for(const {left,right} of marinaSpans) g.rect(left-1,242,right-left+2,60);
+    g.clip('evenodd');
+    g.translate(x,y);
+    g.scale(.38,.38);
+    vessel(g,launch,heading,t);
+    g.restore();
+  }});
+  // Small lateral marks pick out the passage under the bridges.
+  for(const {right} of marinaSpans) for(const [i,y] of fairway.entries()){
+    at(right+7,y,(g,t)=>{
+      const {box,oval}=tools(g);
+      const bob=Math.sin(t*2+y+right)*.65;
+      oval(0,1,4,1.3,'#c8ffffae');
+      oval(0,bob,2.4,1.4,'#1d3349');
+      box(-1.5,bob-4,3,4,i?'#df523c':'#168471');
+      box(-1.5,bob-3,3,1,'#fff7cd');
+      oval(0,bob-5,1.1,1.1,'#fff7ab');
+    },i?'amber':'mint');
   }
   for(const x of bridges)for(const y of [26,108]){
     at(x,y,(g,t)=>{

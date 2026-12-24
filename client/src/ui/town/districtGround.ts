@@ -1,7 +1,8 @@
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
-import { bridges, docks, pierCenters, jetty, waterFeatures } from './gardenWater';
+import { docks, pierCenters, marinaSpans, islandSeat } from './marinaPlan';
+import { bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { silhouette } from '../../art/town/silhouette';
@@ -293,6 +294,20 @@ export function districtGround(layers: StreetLayer[]) {
       }
       c.restore();
     }
+    // Bridge decks sit below the road surface. Their outside rails stop
+    // short of both promenades so the pedestrian crossings stay open.
+    for(const {left,right} of marinaSpans) {
+      box(left+3,193,right-left+3,110,'#18314e66');
+      box(left,174,right-left,143,sidewalkStone(c));
+      for(const x of [left,right-2]){
+        box(x,180,2,130,'#214054');
+        box(x+.4,180,.7,130,'#efba69');
+        for(let y=180;y<=310;y+=13){
+          box(x-1,y-2,4,5,'#243249');
+          box(x-.5,y-2,3,2,'#ffde97');
+        }
+      }
+    }
     // The forecourt ends at the north curb. Paint it before the road so
     // the terminal cannot cover the carriageway or the stop lines.
     const [gate, apron, span]=expanded.airport;
@@ -398,7 +413,7 @@ export function districtGround(layers: StreetLayer[]) {
       }
     }
     for (const {piers,end} of docks) for (const u of piers) {
-      jetty(c,u,174,end,12);
+      jetty(c,u,174,end,16);
       // Short hammerhead with two mooring cleats and a ladder.
       box(u-10,end-5,20,9,'#482f39');
       for(let row=0;row<3;row++) box(u-9,end-4+row*2.4,18,2,'#d39352');
@@ -409,23 +424,27 @@ export function districtGround(layers: StreetLayer[]) {
       }
       for(const v of [4,6])box(u-2,end+v,5,.75,'#547282');
     }
-    // A terraced island on the east approach, reached from the north walk.
-    oval(3500,250,104,40,'#34586a');
-    oval(3500,247,103,39,'#e6be83');
-    oval(3500,246,97,36,'#74a259');
-    for(const x of [3428,3456,3544,3572]){
-      const {canvas,width,height,ax,ay}=streetProp('tree',x,256);
-      c.drawImage(canvas,x-ax,256-ay,width,height);
+    // A narrow garden shelf leaves the southern channel clear for boats.
+    oval(3512,231,103,27,'#265064');
+    oval(3512,229,102,26,'#dca969');
+    oval(3512,228,99,24,'#ffde99');
+    oval(3512,227,96,23,'#759553');
+    for(const x of [3429,3450,3590]){
+      const {canvas,width,height,ax,ay}=streetProp('tree',x,232);
+      const scale=x===3450 ? .72 : .93;
+      c.drawImage(canvas,x-ax*scale,232-ay*scale,width*scale,height*scale);
     }
-    jetty(c,3500,173,227,14);
-    c.fillStyle=groundFinish(c,'hearth');c.fillRect(3468,230,64,40);
-    bed(c,3469,278,22,2);bed(c,3509,278,22,1);
-    gable(c,3469,225,62,22,'#347684','#263955','#b25f46','#fdce7a');
-    cupola(c,3500,227,16,10,'#8bd7c9','#387d7b','#254358','#ffcf71');
-    for(const u of [3484,3508])seat(c,u,260,'coast');
-    for(const u of [3476,3524])enamel(c,'coast',u,246);
-    for(const x of [3478,3520])box(x,247,3,14,'#713944');
-    box(3474,261,52,3,'#fcd391');
+    jetty(c,3500,173,221,18);
+    lotFloor(c,'hearth',3460,219,104,30,4);
+    seat(c,...islandSeat,'coast');
+    for(const x of [3516,3556]){
+      box(x,220,4,24,'#653737');
+      box(x+1,222,1,20,'#d6884e');
+      enamel(c,'coast',x+2,230);
+    }
+    gable(c,3509,204,58,18,'#347684','#263955','#b25f46','#fdce7a');
+    cupola(c,3538,208,14,9,'#8bd7c9','#387d7b','#254358','#ffcf71');
+    bed(c,3526,247,24,2);
     for(const {x,y,horizontalBars,bands,width,spacing:step} of resortCrossings){
       // Snap the narrowest stripes to whole units to retain asphalt gaps at map scale.
       const thickness = step === 2 ? 1 : step*.55;

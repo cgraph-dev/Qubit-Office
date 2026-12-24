@@ -1,3 +1,4 @@
+import { docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
 import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
 import { expect, it } from 'vitest';
@@ -234,4 +235,37 @@ it('walks the five resort passages, both shore loops and the pier without detour
     expect(route.slice(-2)).toEqual([u*2,v*2]);
     for(let i=0;i<route.length;i+=2)expect(x===u?route[i]:route[i+1]).toBe(2*(x===u?x:y));
   }
+});
+
+it('routes from the airport to both edges of every floating pier and back', () => {
+  for (const {piers,end} of docks) for (const u of piers) {
+    expect(end+8).toBeLessThan(fairway[0]);
+    for (const x of [u-4,u+4]) {
+      for (let y=164;y<=end;y+=4) expect(network.walkable(x/4,y/4)).toBe(true);
+      const [a,b]=lots.airport;
+      expect(directions(a,b,x*2,end*2).slice(-2)).toEqual([x*2,end*2]);
+      expect(directions(x*2,end*2,a,b).slice(-2)).toEqual([a,b]);
+    }
+  }
+});
+
+it('carries each marina footway over the inlet between the bridge rails', () => {
+  for(const {left,right,walks} of marinaSpans) for(const x of walks){
+    expect(Math.min(x-left,right-x)).toBeGreaterThanOrEqual(10);
+    for(let y=164;y<=328;y+=4) expect(network.walkable(x/4,y/4)).toBe(true);
+  }
+});
+
+it('takes the launch through all four bridges in both directions inside the clear channel',()=>{
+  const crossed = new Set<string>();
+  for(let n=0;n<2000;n++){
+    const {x,y,heading}=marinaLaunch(launchPeriod*n/2000);
+    expect(y-5).toBeGreaterThan(fairway[0]);
+    expect(y+5).toBeLessThan(fairway[1]);
+    for(const {left,right} of marinaSpans){
+      if(x>=left && x<=right) crossed.add(left+'/'+Math.sign(Math.cos(heading)));
+    }
+  }
+  expect(crossed.size).toBe(2*marinaSpans.length);
+  expect(marinaLaunch(launchPeriod)).toEqual(marinaLaunch(0));
 });

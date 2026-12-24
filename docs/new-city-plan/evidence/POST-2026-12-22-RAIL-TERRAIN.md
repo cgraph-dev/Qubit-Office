@@ -407,3 +407,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Client build and typecheck passed. All 701 tests across 119 town and world files passed including 361 shuttle samples and door clearance. Vite still warns about locale import extensions.
 - [x] Inspected ~/Projects/Qubit-City-Review/airfield-dec25/review.jpg (16 controlled frames including open doors, winter and isolated lights), apron.png and the live Chromium terminal on main-CeH4255v.js in airport-live.png. No recorded page errors.
 - [ ] Marina layout, remaining custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Airport marina
+
+- [x] Opened a western inlet through the four basins, pulled the woodland shoreline back from the mouth, bridged three road links and the pedestrian approach, and registered eight pier loops. Moved the island seat off the gangway and attached the cupola after first capture.
+- [x] Added a small animated launch and channel buoys. Checked 2,000 route samples, both directions across each span, the five pedestrian crossings and routes to both sides of each pier from the terminal and back. The launch is scenery, not passenger transport.
+- [x] All 704 Vitest tests in 119 town and world files, client/server typecheck and client build passed. Inspected ~/Projects/Qubit-City-Review/marina-dec25/marina.jpg (day and isolated lights), passages.jpg (five frames per bridge) and airport-live.png (desktop Chromium demo on main-Blr8BUu4.js, no recorded page errors).
+- [ ] Remaining custom buildings, physical devices, exhaustive combinations and visual approval remain open.

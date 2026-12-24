@@ -1,3 +1,4 @@
+import { marinaSpans } from './marinaPlan';
 import { weatherLabel } from '../../world/climate';
 import { createAvatar, updateAvatar } from '../avatar';
 import type { AgentInfo } from '../../../../shared/types';
@@ -142,6 +143,10 @@ export function wayfinder(
     c.setTransform(k*2,0,0,k*2,px(0),py(0));
     c.fillStyle = '#285a53';
     for(const land of [ridgeLand, shoreline, districtShore]) c.fill(new Path2D(land));
+    for(const {left,right} of marinaSpans) c.fillRect(left,174,right-left,143);
+    c.beginPath();
+    c.ellipse(3512,229,102,26,0,0,Math.PI*2);
+    c.fill();
     c.strokeStyle = '#11324b';
     c.lineWidth = 28;
     c.stroke(new Path2D(river));
