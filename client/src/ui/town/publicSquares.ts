@@ -1,7 +1,8 @@
 import { greenhouseGates, conservatory, houseLights } from './conservatory';
 export { greenhouseGates } from './conservatory';
 import { sidewalkStone } from './streetMaterials';
-import { coffeeStand, patioTable, koiBridge, koi, stall } from './courtDetails';
+import { coffeeStand, patioTable, koiBridge, koi } from './courtDetails';
+import { quayStalls, drawStall, stallMotion } from './quayMarket';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
 import { glazing } from './facadeGlass';
@@ -153,19 +154,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       oval(x+3,y+2,2+.8*Math.cos(a),.35,'#c9ffff');
     }
   });
-  // Two rows of fishmongers and produce awnings face the quay arcade.
-  for(const [j,x] of [770,808,846,884,922,960].entries()){
-    for(const y of [702,757]){
-      const dye=stall(c,x,y,j);
-      live(x,y,[[-11,-10,12,.87],[11,-10,12,.87]],(g,t)=>{
-        const {box}=tools(g);
-        for(let i=0;i<6;i++){
-          const v=1.5+Math.sin(t*3+i*.7+x+y);
-          box(-16+5.33*i,-12,5.4,v,i%2?dye:'#fff2d6');
-          box(-16+5.33*i,-12+v,5.4,.6,'#e9ad59');
-        }
-      });
-    }
+  for(const stall of quayStalls){
+    drawStall(c,stall);
+    live(stall.x,stall.y,[[-13,-11,11,.72],[13,-11,11,.72]],(g,t,n)=>{
+      stallMotion(g,stall,t,n);
+    });
   }
   // Formal glasshouses open onto a central orchard on the farm bank.
   for(const x of [1336,1404,1480,1552]){

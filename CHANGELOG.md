@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Mercado do cais com seis bancas de pescado e seis de produtos locais, placas próprias, toldos ao vento e luminárias da sede. Os toldos das seis lojas da praia também acompanham o vento. A parada da fazenda ganhou cobertura própria.
+
 - Cidade — Quatro estufas com coberturas próprias, plantas da sede, vitrines iluminadas e salas de cultivo distintas.
 
 - Cidade — Moradores seguem para a próxima parada sem espera extra quando há vagas e priorizam locais há muito tempo sem visitas.

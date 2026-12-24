@@ -34,7 +34,7 @@ const canopies:Record<string,string>={
   '2076/344':'440330220', '2324/132':'222333444', '2480/260':'014131410',
   '2856/348':'441141144', '2560/348':'024323420', '3320/348':'124212421',
   '3432/348':'012444210', '3572/348':'112343211', '3916/348':'013333310',
-  '4324/648':'012343210', '3240/176':'444210000',
+  '4324/648':'023444320', '3240/176':'444210000',
 };
 // Narrow pavements have low boarding benches and a luminous route tablet.
 // Width and height are in sprite pixels. Coordinates match the boarding anchor.

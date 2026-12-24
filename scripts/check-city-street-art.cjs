@@ -9,6 +9,7 @@ async function review(){
       export {waterFeatures} from './gardenWater';
       export {flightArt} from './flightArt';
       export {streetProp} from './streetProps';
+      export {drawStall,stallMotion,quayStalls} from './quayMarket';
       export {publicSquares} from './publicSquares';
       export {shelter,shelters,shelterEffects} from './transit';
       export {dockLights} from './waterfront';
@@ -30,6 +31,19 @@ async function review(){
       fx.width=160;fx.height=160;
       const ctx=fx.getContext('2d');
       const squares=cityArt.publicSquares(ctx);
+      const stalls=new Set();
+      for(const shop of cityArt.quayStalls){
+        ctx.reset();
+        ctx.scale(4,4);
+        ctx.translate(20,33);
+        cityArt.drawStall(ctx,{...shop,x:0,y:0});
+        stalls.add(fx.toDataURL());
+        cityArt.stallMotion(ctx,shop,0,1);
+        // Include plinth shadows, awning ends and lamp swings in the footprint.
+        for(const [x,y,w,h] of [[0,0,8,160],[152,0,8,160],[0,0,160,8],[0,144,160,16]])
+          if(ctx.getImageData(x,y,w,h).data.some(v=>v)) throw Error('Overflow '+shop.goods);
+      }
+      if(stalls.size!==12)throw Error('Missing or repeated market front');
       const birds=document.createElement('canvas');
       birds.width=640;birds.height=480;
       const brush=birds.getContext('2d');
@@ -139,7 +153,7 @@ async function review(){
         g.drawImage(tile,x,y);
         g.font='16px sans-serif';g.textAlign='center';g.fillStyle='#ffedbd';g.fillText(name,x+100,y+178);
       }
-      return {homeSheet:gallery.toDataURL(),birdSheet:birds.toDataURL(),water:water.length,squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
+      return {stalls:stalls.size,homeSheet:gallery.toDataURL(),birdSheet:birds.toDataURL(),water:water.length,squares:squares.length,effects:layers.length,unique:art.size,canopies:roofs.size,shadeShapes:shapes.size,stops:sites.length,profiles:new Set(roofProfiles.map(p=>p.join())).size,houses:residences.length,image:sheet.toDataURL()};
     });
     const {image,birdSheet,homeSheet,...counts}=result;
     if(process.argv[4])await fs.writeFile(process.argv[4],Buffer.from(homeSheet.split(',')[1],'base64'));

@@ -299,6 +299,16 @@ export function resortLights():StreetLayer[] {
     const {x,y}=beachGates[i];
     const open=doors.get('home/'+x+'/'+y);
     if(open)streetDoor(c,shopRooms[i],0,0,13,24,open);
+    // The valance starts at the lower hem of the baked striped canopy.
+    // Keep its swing above the door opening, even at full extension.
+    const [,cloth,brass]=finishes[styles[i]];
+    for(let k=0;k<8;k++){
+      const drop=.55+.4*Math.sin(t*2.7+u*.07+k*.65);
+      c.fillStyle=k%2?linen:cloth;
+      c.fillRect(k*5-20,-25,5,drop);
+      c.fillStyle=brass;
+      c.fillRect(k*5-20,-25+drop-.25,5,.25);
+    }
     for(const side of [-1,1])sconce(c,side*16,-20,n);
   }));
   for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{

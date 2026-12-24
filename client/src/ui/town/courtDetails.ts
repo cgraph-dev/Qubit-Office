@@ -1,8 +1,6 @@
 import { tools } from '../../world/render/drawingTools';
 import { bed } from '../../art/town/horticulture';
 import { silhouette } from '../../art/town/silhouette';
-import { crown, gable } from '../../art/town/roofForms';
-import { enamel } from './facadeGlass';
 
 type C=CanvasRenderingContext2D;
 
@@ -96,39 +94,4 @@ export function koi(c:C,x:number,y:number,angle:number,phase:number,white:boolea
   c.rotate(.45*Math.sin(phase));
   silhouette(c,'M-1 0L-4 -1.6L-3 0L-4 1.6Z','#ffe5bb');
   c.restore();
-}
-
-export function stall(c:C,x:number,y:number,index:number){
-  const {box,oval}=tools(c);
-  const fish=y===686;
-  const dye=['#9d3841','#166b69','#bd6835','#414377','#803259','#347557'][index];
-  c.save();c.translate(x,y);
-  box(-15,-18,32,22,'#30203955');
-  box(-15,-19,30,20,'#392937');
-  for(const d of [-14,12]){
-    box(d,-17,2,17,'#b0603f');box(d,-16,.6,15,'#ffca73');
-  }
-  for(let j=-12;j<12;j+=4)box(j,-13,3.5,8,'#68404a');
-  box(-15,-6,30,6,'#793e34');box(-15,-6,30,1,'#f4c27a');
-  for(let j=-1;j<=1;j++){
-    const a=j*9;
-    box(a-4,-4,8,3,dye);box(a-3,-3,6,.6,'#ffbd77');
-    if(fish){
-      box(a-4,-9,8,3,'#a6d9db');
-      c.save();c.translate(a,-8);c.rotate(-.27);
-      silhouette(c,'M-2 0L-4 -2V2ZM-2 0Q1 -3 3 0Q1 3 -2 0Z',index%2?'#ff9b72':'#5295ae','#264258');
-      oval(1.7,-.2,.4,.4,'#20233e');c.restore();
-    }else{
-      const tone=['#f76345','#fcc84b','#83bd54'][(index+j+1)%3];
-      for(const d of [-2,0,2]){
-        oval(a+d,d?-7:-9,1.8,1.8,tone);oval(a+d-.5,d?-7.7:-9.7,.6,.5,'#fff6b8');
-      }
-    }
-  }
-  if(index%2) crown(c,-17,-30,34,15,dye,'#ffcf88');
-  else gable(c,-17,-31,34,16,dye,'#37354f','#d89a57','#ffedb9');
-  for(let i=0;i<6;i++)box(-16+i*5.33,-16,5.4,4,i%2?dye:'#fff2d6');
-  c.scale(.64,.64);enamel(c,fish?'coast':'grove',0,-32);
-  c.restore();
-  return dye;
 }
