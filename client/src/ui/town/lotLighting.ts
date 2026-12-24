@@ -1,3 +1,4 @@
+import { barn } from './barn';
 import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { shopEntry, pierX, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { lamp } from '../../art/town/lamp';
@@ -95,12 +96,16 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
     } else {
       c.scale(w/384,h/224);
       if(id==='farm'){
-        for(const u of [234,320]){
-          c.fillStyle='#ffdc8a';
-          for(const dx of [2,10])for(const dy of [75,84])c.fillRect(u+dx,dy,7,7);
-          lamp(c,u+9,83,24,.6);
+        for(const x of barn.windows){
+          c.fillStyle='#ffcd7899';
+          for(const dx of [0,10]){
+            c.fillRect(x+dx,barn.glassTop,9,6);
+            c.fillRect(x+dx,barn.glassTop+7,9,10);
+          }
+          lamp(c,x+9,barn.glassTop+8,18,.48);
         }
-        for(const u of [261,287,313])lens(u,66,'amber',14,5);
+        for(const x of barn.lanterns)lamp(c,x,62,15,.8);
+        lamp(c,barn.centre,barn.sill-barn.height-4,17,.55);
       } else if(id==='marina'){
         for(const [u,end] of [[23,92],[128,61],[282,50]])
           for(const dx of [1,31])for(const v of [10,end-6])lens(u+dx,v,dx===1?'mint':'rose',15);

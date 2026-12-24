@@ -1,5 +1,5 @@
 import { furnitureSprites } from '../../art';
-import { groundFinish } from '../../art/town/surfaces';
+import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import {fountain} from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
@@ -8,7 +8,7 @@ import { settledPaint } from './settledPaint';
 
 import { hen } from './ridgeWildlife';
 import { coconut } from './palm';
-import { gable, ledge, returns } from '../../art/town/roofForms';
+import { barnWall, feedingRound } from './barn';
 import { farmBuildings, farmMarket } from './harvest';
 import { lastFerry, wetlands, wetlandAt } from './littoral';
 import { volleyball } from './volleyball';
@@ -105,54 +105,10 @@ function landscape(id: string) {
       }
   }
   if (farm) {
-    // Worn apron and split rails either side of the barn doors.
-    for (let i = 0; i < 6; i++) oval(238 + i * 19, 123, 20, 7, '#c79855');
-    for (let i = 0; i < 52; i++)
-      r(226 + ((i * 67) % 114), 119 + ((i * 13) % 9), 2, 1, i % 2 ? '#eeca82' : '#a66d44');
-    rail(222, 127, 24);
-    rail(331, 127, 36);
-    r(222, 47, 131, 72, ink);
-    r(225, 50, 125, 66, '#aa463b');
-    for (let i = 0; i < 22; i++) r(226 + i * 6, 49, 1, 68, '#732e35');
-    returns(c,222,52,131,66,8);
-    gable(c,215,3,145,55,'#4e6f80','#293858','#a23f36',cream,12);
-    for(const x of [224,336]) {
-      r(x,52,12,5,ink);
-      for(let j=0;j<3;j++)r(x+1+4*j,53,2,3,'#edb554');
-    }
-    ledge(c,256,66,62,7,'#713c37',cream);
-    // A slatted loft vent, glazed stalls and sill shadows break up the barn wall.
-    for (const x of [234, 320]) {
-      r(x - 2, 72, 23, 26, ink);
-      r(x, 73, 19, 21, cream);
-      r(x + 2, 75, 15, 16, '#54859a');
-      r(x + 2, 75, 15, 5, '#335069');
-      r(x + 9, 75, 1, 16, cream);
-      r(x + 2, 83, 15, 1, cream);
-      r(x - 3, 93, 25, 3, '#e4b47d');
-    }
-    for (const x of [224, 348]) r(x, 58, 3, 59, cream);
-    r(263, 68, 49, 51, cream);
-    r(266, 71, 43, 45, '#723937');
-    for (let k = 0; k < 43; k++) {
-      r(266 + k, 71 + k, 2, 2, cream);
-      r(308 - k, 71 + k, 2, 2, cream);
-    }
-
-    for (const x of [222, 237, 330]) {
-      r(x, 108, 14, 11, '#804e28');
-      r(x + 1, 108, 12, 9, '#d9932f');
-      r(x + 1, 108, 12, 3, '#fadb73');
-      for (const d of [3, 10]) r(x + d, 108, 1, 10, '#724634');
-      r(x + 5, 113, 3, 1, '#ffe493');
-    }
-    for(const x of [270,301]){
-      r(x,75,3,38,'#4e2639');
-      r(x,78,3,6,'#cd995e');
-      r(x,105,3,6,'#cd995e');
-    }
-    r(285, 6, 3, 22, ink);
-    r(286, 7, 1, 17, '#e2b363');
+    lotFloor(c,'hearth',250,117,77,16);
+    rail(216,127,24);
+    rail(370,127,12);
+    barnWall(c);
     // Keep both sides of the irrigation furrows inside their timber borders.
     r(15, 41, 135, 84, '#653c2d');
     for (let j = 0; j < 4; j++) {
@@ -230,12 +186,6 @@ function landscape(id: string) {
       r(16, y, 133, 3, '#322c42');
       r(17, y, 131, 2, '#358c94');
       for (let x = 19; x < 147; x += 14) r(x, y, 6, 1, '#88eada');
-    }
-    for (const x of [226, 342]) {
-      r(x, 58, 8, 12, '#432943');
-      r(x + 1, 60, 6, 8, '#fb9c39');
-      r(x + 3, 60, 2, 8, cream);
-      r(x - 1, 57, 10, 2, '#eab459');
     }
     // Produce stall beside the lane, with a striped scalloped awning.
     for (const x of [107, 152]) r(x, 174, 3, 14, '#673c32');
@@ -810,12 +760,13 @@ export function outdoorsScene(
       if (id !== 'park' && ((id !== 'farm' && x < 159) || x > 222)) prop('tree', x, 41);
     }
     for (const x of gardenSeats) {
-      prop('lamp', x + 16, benchRow);
+      prop('lamp', x + (id === 'farm' ? 20 : 16), benchRow);
     }
     c.drawImage(landscape(id), 0, 0, 384, 224);
     if (id === 'farm') {
       pasture(c, t, onMap ? size : undefined);
       farmMarket(c, t, actor);
+      feedingRound(c,t,actor);
       for (let j = 0; j < 4; j++) {
         const x = 18 + (j * 33 + t * 11) % 121;
         r(x, 60 + j * 20, 7, 1, '#e1ffed');
@@ -841,8 +792,8 @@ export function outdoorsScene(
       // Hens peck at the grassy strip between the barn and the lane.
       for (let j = 0; j < 3; j++) {
         const a = t * 0.7 + j * 2,
-          x = 237 + 42 * j + 12 * Math.sin(a),
-          y = 126 + 3 * Math.sin(a * 2);
+          x = [264,312,334][j] + 4 * Math.sin(a),
+          y = 130 + 2 * Math.sin(a * 2);
         hen(c, x,y,a,j);
       }
     } else if (id === 'garden') {

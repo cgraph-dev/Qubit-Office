@@ -36,13 +36,21 @@ export function farmBuildings(c: C) {
     box(x - 2, y + 4, w + 4, 2, cream);
   }
   // Tractor with an open cab, exhaust stack and unequal wheels.
+  box(219,102,32,10,ink);
   box(220, 103, 30, 8, '#5bab48');
+  box(220,98,11,10,ink);
+  box(218,97,15,2,'#83bc53');
+  for(let u=235;u<247;u+=2)box(u,107,1,3,'#345640');
   box(221, 100, 8, 6, '#acdadd');
   box(241, 99, 2, 6, '#859ba1');
   box(235, 104, 14, 2, '#c2da66');
   box(248, 106, 2, 3, '#ffdf64');
   for (const [x, radius] of [[226, 8], [244, 5]]) {
     oval(x, 118 - radius, radius, radius, ink);
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5;
+      box(x+Math.cos(a)*(radius-1)-.7,117-radius+Math.sin(a)*(radius-1),1.5,1.5,'#786067');
+    }
     oval(x, 118 - radius, radius / 2, radius / 2, '#ffbf40');
     box(x - 1, 117 - radius, 2, 2, cream);
   }
@@ -52,10 +60,7 @@ export function farmBuildings(c: C) {
   for (let j = 0; j < 6; j++)
     box(354 - j, 113 + j * 2, 13, 2, j % 2 ? '#915334' : '#ffc972');
   for (const x of [369, 373]) oval(x, 110, 2, 3, cream);
-  for (let j = 0; j < 4; j++) {
-    box(19, 61 + j * 20, 127, 2, '#458a9d');
-    for (let i = 0; i < 7; i++) box(22 + i * 18 + j, 61 + j * 20, 6, 1, '#9de3d5');
-  }
+
 }
 
 // Calendar quarters centred on the solstices/equinoxes. Citrus, cherries,
@@ -117,7 +122,7 @@ export function farmMarket(c: C, t: number, actor: (x: number, y: number, pose: 
     box(x - 1, y - 2, 1, 1, cream);
     box(x, y - 5, 3, 2, '#aedd4e');
   }
-  for (const x of [232, 252, 270]) {
+  for (const x of [232, 249, 265]) {
     oval(x, 189, 10, 3, '#24463166');
     box(x - 2, 175, 5, 14, ink);
     box(x - 1, 175, 2, 14, '#ba7340');
@@ -127,13 +132,12 @@ export function farmMarket(c: C, t: number, actor: (x: number, y: number, pose: 
     produce(x - 4+sway, 173);
   }
   actor(h.x, h.y, h.pose, h.dir, 731);
-  const x = h.x + 7, y = h.y - 7;
+  const x = h.x + 7, y = h.y - 4;
   if (!h.sold) {
-    box(x - 9, y - 4, 18, 11, ink);
-    for (const dy of [-2, 2]) box(x - 8, y + dy, 16, 3, '#d8964f');
-    for (const dx of [-7, 5]) box(x + dx, y - 3, 2, 9, '#ffe49a');
-    if (!h.picked) produce(225, 163);
-    else produce(x - 5 * h.lift, y + 13 - 19 * h.lift - 10 * Math.sin(h.lift * Math.PI));
+    box(x - 5, y - 2, 10, 6, ink);
+    for (const dy of [-1, 1]) box(x - 4, y + dy, 8, 1.5, '#d8964f');
+    for (const dx of [-4, 3]) box(x + dx, y - 1, 1, 4, '#ffe49a');
+    produce(x, 163 + (y - 166) * h.lift - 4 * Math.sin(h.lift * Math.PI));
   } else {
     for (let i = 0; i < 3; i++) produce(127 + i * 7, 180);
   }

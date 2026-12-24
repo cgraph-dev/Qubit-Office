@@ -49,6 +49,7 @@ export const streetPlans: Readonly<Record<string, Plan>> = {
   ferns: ['cafeSplash','tile_white','plant_small','counter_sink','water_cooler'],
   nursery: ['glass','concrete','plant_tall','bookshelf','plant_small'],
   garden: ['glass','tile_white','plant_tall','plant_small','counter_sink'],
+  farm: ['lounge','wood','binder_shelf','counter','plant_tall'],
   beach: ['glass','wood','plant_tall','bench','water_cooler'],
 };
 
