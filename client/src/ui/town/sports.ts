@@ -1,3 +1,4 @@
+import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
 import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
@@ -140,7 +141,7 @@ function grounds(soccer: boolean) {
     r = rect.bind(null, c);
   c.fillStyle=groundFinish(c,soccer?'grass':'transit');
   c.fillRect(0,0,384,304);
-  for (const x of [66, 318]) {
+  for (const x of floodColumns) {
     const side = x < 192 ? 1 : -1;
     c.save();
     c.translate(x, 0);
@@ -173,14 +174,14 @@ function grounds(soccer: boolean) {
         r(-6, y + k, 15, 1, '#c6c1af');
       }
     }
-    for (const y of [43, 283]) {
+    for (const y of floodFeet) {
       r(-5, y - 3, 11, 5, ink);
       r(-3, y - 31, 6, 32, ink);
       r(-2, y - 31, 2, 30, '#8997ad');
       r(-13, y - 40, 26, 20, ink);
       for (let i = 0; i < 6; i++) {
         const u = -8 + (i % 3) * 8,
-          v = y - 35 + Math.floor(i / 3) * 8;
+          v = y - bulbRise - 4 + Math.floor(i / 3) * 8;
         r(u - 3, v - 2, 6, 5, '#9ba6bc');
         r(u - 2, v - 3, 4, 7, '#afb9c5');
         r(u - 2, v - 2, 4, 4, white);
@@ -237,6 +238,19 @@ function grounds(soccer: boolean) {
     }
     c.restore();
   }
+  // Split the entry apron around the hoop socket or goal. Leave the
+  // painted baseline intact and meet the sidewalk at the bottom of the lot.
+  const gate = new Path2D('M144 278V296H240V278 M192 296V304');
+  c.save();
+  c.lineJoin='round';
+  c.lineCap='butt';
+  c.strokeStyle=ink;
+  c.lineWidth=16;
+  c.stroke(gate);
+  c.strokeStyle=groundFinish(c,'civic');
+  c.lineWidth=13;
+  c.stroke(gate);
+  c.restore();
   hoop(c, 0, soccer);
   gardens.set(soccer, tile);
   return tile;

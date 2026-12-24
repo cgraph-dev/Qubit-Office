@@ -70,18 +70,32 @@ export const beachWalks=[
   ...beachGates.map(({x,y})=>[x,y,x,816]),
   ...[3192,3368,3784,3964].map(x=>[x,684,x,816]),
 ];
+// Keep the teaching garden and café at the HQ corridor scale. The broad
+// promenades around them use a different width and get passing lanes.
+export const studySeats = [[3388,628],[3440,628]] as const;
+export const cafeSeats = [[3676,448],[3832,448]] as const;
+export const campusWalks = [
+  [3360,516,3472,516],
+  [3416,516,3416,684],
+  ...[576,604,644].map(y=>[3360,y,3464,y]),
+  ...studySeats.map(([x,y])=>[x,y,x,644]),
+  [3652,460,3696,460,3696,416,3816,416,3816,460,3852,460],
+  [3696,460,3696,504,3816,504,3816,460],
+  [3696,460,3816,460],
+  [3756,460,3756,532],
+  ...cafeSeats.map(([x,y])=>[x,y,x,460]),
+  ...(['court','football','pool','park'] as const).map(id=>{
+    const [x,y]=expanded[id];
+    return [x,y,x,id==='court'||id==='pool'?532:684];
+  }),
+];
 export const avenues = [
   [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
   [2540, 164, 2540, 328],
-  [3360, 516, 3472, 516],
-  [3360, 604, 3464, 604],
   // Campus side streets stop at the public concourse, clear of the runway.
   [3472, 388, 3472, 532, 3464, 532, 3464, 684],
   [3652, 388, 3652, 532, 3644, 532, 3644, 684],
-  [3416, 532, 3416, 684],
-  [3464, 576, 3360, 576],
-  [3464, 644, 3360, 644],
   [rescueWalk, 388, rescueWalk, 92],
   ...[92,156,216,280].map(y=>[4100,y,4088,y]),
   [3228, 620, 3360, 620],
@@ -108,13 +122,6 @@ export const avenues = [
   [4100, 684, 4100, 636, 4160, 636],
   [4344, 636, 4344, 604],
   [4312,636,4312,648,4336,648,4336,636],
-  [3652,460,3696,460,3696,416,3816,416,3816,460,3852,460],
-  [3696,460,3696,504,3816,504,3816,460],
-  [3416, 516, 3416, 532],
-  [3556, 672, 3556, 684],
-  [3876, 680, 3876, 684],
-  [3560, 524, 3560, 532],
-  [3968, 520, 3968, 532],
   [3008, 1040, 3008, 1080, 4144, 1080, 4144, 684, 4100, 684],
 ];
 
@@ -146,8 +153,8 @@ export const publicSeats = [
   [3500,216],
   ...estateSeats,
   ...readingSeats,
-  [3392, 604],
-  [3852, 460],
+  ...studySeats,
+  ...cafeSeats,
 ] as const;
 // Two low-speed accesses use the vacant stalls. Keep the platform on the
 // south side and turn into the existing bus loop on dry land.

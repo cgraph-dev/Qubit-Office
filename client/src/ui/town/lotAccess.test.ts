@@ -192,3 +192,29 @@ it('routes between the rose trellises and around both reading seats',()=>{
   }
   for(let y=388;y<=448;y+=4)expect(network.walkable(2656/4,y/4)).toBe(true);
 });
+
+it('keeps the campus through lanes straight and all four seating bays off the route',()=>{
+  for(const [x,y,u,v] of [
+    [3416,516,3416,684],[3360,576,3464,576],[3360,604,3464,604],[3360,644,3464,644],
+    [3652,460,3852,460],[3756,460,3756,532],
+  ]){
+    const path=directions(x*2,y*2,u*2,v*2);
+    expect(path.slice(-2)).toEqual([u*2,v*2]);
+    for(let i=0;i<path.length;i+=2)
+      expect(x===u?path[i]:path[i+1]).toBe(2*(x===u?x:y));
+    for(const [a,b] of publicSeats)
+      expect(a>=x-8 && a<=u+8 && b>=y-4 && b<=v+4).toBe(false);
+  }
+  for(const [x,y,end] of [[3388,628,644],[3440,628,644],[3676,448,460],[3832,448,460]]){
+    expect(publicSeats).toContainEqual([x,y]);
+    for(let row=y;row<=end;row+=4)expect(network.walkable(x/4,row/4)).toBe(true);
+  }
+});
+
+it('connects each campus and recreation entrance directly to its public sidewalk',()=>{
+  for(const [id,end] of [['school',532],['court',532],['football',684],['pool',532],['park',684]] as const){
+    const [x,y]=lots[id];
+    for(let row=y;row<=end*2;row+=8)expect(network.walkable(x/8,row/8),id).toBe(true);
+    expect(directions(x,end*2,x,y).slice(-2),id).toEqual([x,y]);
+  }
+});

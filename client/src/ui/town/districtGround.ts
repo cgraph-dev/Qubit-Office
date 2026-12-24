@@ -14,8 +14,8 @@ import { courtyardFurniture, furnish, readingLights, readingTerrace } from './co
 import { groundFinish, groundTransition, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
-import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { gable, cupola } from '../../art/town/roofForms';
+import { campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -237,8 +237,8 @@ export function districtGround(layers: StreetLayer[]) {
 
     // Ground under the zoo annex and the school's entrance square.
 
-    lotFloor(c,'studio',3364,396,104,286,12);
-    lotFloor(c,'coast',3656,394,200,138,12);
+    lotFloor(c,districtStyle('school'),3364,396,104,286);
+    lotFloor(c,'grove',3656,394,200,138);
     lotFloor(c,'grove',3060,542,155,134,14);
     zooCourts(c);
     // The parking aisle joins the terminal loop on its north side.
@@ -260,7 +260,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.stroke(walks);
     c.lineWidth=12;
     c.beginPath();
-    for(const [x,y,...rest] of zooLinks){
+    for(const [x,y,...rest] of [...zooLinks,...campusWalks]){
       c.moveTo(x,y);
       for(let i=0;i<rest.length;i+=2)c.lineTo(rest[i],rest[i+1]);
     }
@@ -444,21 +444,6 @@ export function districtGround(layers: StreetLayer[]) {
       c.fillStyle=groundFinish(c,'transit');
       c.fillRect(x-16,x===2856?394:391,32,5);
       for(let j=-12;j<=12;j+=3)box(x+j,x===2856?396:393,1.8,1.5,'#ffcb71');
-    }
-    // Sheltered courts around a shared pedestrian square. Keep the centre
-    // and all four through routes free, including the reserved west seat.
-    for(const x of [3389,3440]){
-      for(const y of [564,672]){
-        box(x-17,y-14,34,16,'#3f664d');
-        box(x-16,y-13,32,14,'#87a75d');
-        bed(c,x-14,y,28,x===3389?2:1);
-      }
-    }
-    for(const x of [3376,3452]){
-      box(x-1,586,2,12,'#423447');
-      box(x-3,582,6,6,'#382741');
-      box(x-2,583,4,4,'#ffdc84');
-      ledge(c,x-4,582,8,2,'#326262','#ffca72');
     }
     c.drawImage(tile, ...estate);
   };

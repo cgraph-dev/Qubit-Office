@@ -5,7 +5,7 @@ import { bed, seat } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
-import { readingSeats } from './expansion';
+import { readingSeats, studySeats, cafeSeats } from './expansion';
 import { basin } from './fountain';
 import { streetProp } from './streetProps';
 
@@ -37,17 +37,23 @@ function kiosk(c:C,x:number,y:number,trim:string) {
   furnish(c,'plant_small',x+12,y-9,'flower');
 }
 export function courtyardFurniture(c:C) {
-  lotFloor(c,'coast',3709,424,94,71,9);
+  // Leave the central aisle open all the way from the pool to the counter.
+  for(const x of [3730,3782]) lotFloor(c,'coast',x-20,467,40,25);
+  lotFloor(c,'coast',3726,425,60,29);
   kiosk(c,3756,454,'#288889');
   for(const x of [3731,3781]) cafe(c,x,479);
-  for(const x of [3674,3832])for(const y of [439,491]) {
+  for(const [x,y] of cafeSeats){
     const tree=streetProp('tree',x,y);
-    c.drawImage(tree.canvas,x-tree.ax,y-tree.ay,tree.width,tree.height);
+    c.drawImage(tree.canvas,x-tree.ax,y-14-tree.ay,tree.width,tree.height);
+    bed(c,x-10,490,20,1);
   }
-  for(const x of [3389,3440]){
-    lotFloor(c,'hearth',x-17,614,34,22,4);
-    furnish(c,'bookshelf',x-6,628);
-    furnish(c,'armchair',x+8,630,'left');
+  for(const [x,y] of studySeats){
+    // Separate the shelves, seated visitors and planters from all three aisles.
+    lotFloor(c,'hearth',x-16,y-16,32,26);
+    furnish(c,'bookshelf',x,y-9);
+    for(const v of [564,672]) bed(c,x-14,v,28,2);
+    lotFloor(c,'grass',x-16,583,32,14);
+    for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
   }
   kiosk(c,3092,585,'#c45544');
   cafe(c,3092,607);
@@ -75,8 +81,9 @@ export function neighborhoodSquare(c:C) {
 export function readingLights(): StreetLayer[] {
   const sprite = furnitureSprites('floor_lamp',undefined,0,{seed:227}).base;
   const bulb = sprite.rects?.glow;
-  return readingSeats.map(([seat,y],i)=>{
-    const x = 2*(seat+(i ? 12 : -12)), feet = y*2;
+  const rows = [...readingSeats,...studySeats,...cafeSeats];
+  return rows.map(([seat,y],i)=>{
+    const x = 2*(seat+(i%2 ? 12 : -12)), feet = y*2;
     const left = x-sprite.ax, top = feet-sprite.ay;
     return {
       x, y:feet,

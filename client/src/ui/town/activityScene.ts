@@ -1,3 +1,4 @@
+import { fieldHeight, fieldWidth } from './sportGeometry';
 import {activityScale} from '../../art/town/cityScale';
 import { activityDuration } from './activities';
 import { breakAt, courtLine } from './match';
@@ -94,29 +95,29 @@ export function paintActivity(
   c.rect(x - w / 2, y - h, w, h);
   c.clip();
   c.translate(x, y - h);
-  c.scale(h / 304, h / 304);
-  c.translate(-192, 0);
+  c.scale(h / fieldHeight, h / fieldHeight);
+  c.translate(-(fieldWidth/2), 0);
   sports(
     c,
     sport === 'football',
     game ? clock - game.start : (clock + (sport === 'court' ? 2 : 0)) % activityDuration(sport),
     first,
     second,
-    (streetScale * 304) / h,
+    (streetScale * fieldHeight) / h,
     rest,
     (side, u, v) =>
       say(
         courtLine(sport, game ? clock - game.start : 0),
         side,
-        x + ((u - 192) * h) / 304,
-        y - h + (v * h) / 304 - 29 * streetScale,
+        x + ((u - (fieldWidth/2)) * h) / fieldHeight,
+        y - h + (v * h) / fieldHeight - 29 * streetScale,
       ),
     pitch,
     true,
     (id, u, v) =>
       activeFeet.set(id, {
-        x: x + ((u - 192) * h) / 304,
-        y: y - h + (v * h) / 304,
+        x: x + ((u - (fieldWidth/2)) * h) / fieldHeight,
+        y: y - h + (v * h) / fieldHeight,
       }),
     game?.bench,
     sport === 'court' && !!game && !game.partner && !game.soloSide,

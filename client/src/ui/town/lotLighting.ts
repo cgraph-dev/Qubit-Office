@@ -1,3 +1,4 @@
+import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { shops, shades, tasselOffset } from './resortLayout';
 import { lamp } from '../../art/town/lamp';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
@@ -77,8 +78,15 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
       c.scale(w/(id==='zoo'?128:81),h/(id==='zoo'?108:80));
       if(id==='zoo')for(const u of [58,70])lens(u,98,'amber',7,1.6);
       else for(const u of [33,48])lens(u,76,'mint',9,1.6);
-    } else if(id==='court'||id==='football'||id==='pingpong'){
-      const radius=id==='pingpong'?14:40;
+    } else if(id==='court'||id==='football'){
+      const scale=h/fieldHeight;
+      for(const column of floodColumns)for(const foot of floodFeet){
+        const u=w/2+(column-fieldWidth/2)*scale, v=(foot-bulbRise)*scale;
+        lens(u,v,'ice',34*scale,16*scale);
+        lamp(c,u,v+(v<h/2?36:-36)*scale,58*scale,.24,'ice');
+      }
+    } else if(id==='pingpong'){
+      const radius=14;
       for(const u of [w*.18,w*.82])for(const v of [h*.06,h*.94]){
         lens(u,v,'ice',radius,radius*.32);
         lamp(c,u,v<h/2?v+radius:v-radius,radius*1.55,.24,'ice');

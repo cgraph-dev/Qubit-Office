@@ -1,3 +1,4 @@
+import { furnitureSprites } from '../../art';
 import { groundFinish } from '../../art/town/surfaces';
 import {fountain} from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
@@ -671,6 +672,10 @@ export function outdoorsScene(
     c.fillStyle=groundFinish(c,'studio');
     c.fillRect(0,0,384,224);
     r(0,0,384,224,'#199fb545');
+    // The live pool covers the ground pass. Anchor the HQ pots on the
+    // dry apron here so both the pots and flowers stay above its tiles.
+    const pot=furnitureSprites('plant_small','flower',0,{seed:227}).base;
+    for(const x of [140,244]) c.drawImage(pot.canvas,x-pot.ax,221-pot.ay);
     // Keep the entry apron between the bleachers clear for arrivals.
     for (const x of [32, 262]) {
       r(x + 2, 210, 89, 11, '#815e4c66');
