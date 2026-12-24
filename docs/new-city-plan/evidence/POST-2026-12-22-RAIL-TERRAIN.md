@@ -194,4 +194,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 
 - [x] Inspect [four structures](streets-dec24/houses-glass.png) with closed doors, open doors and evening glass. The isolated renderer checked 16 distinct states including a second daylight frame and sampled the middle 12 units of each approach beyond the contact shadow.
 - [x] Check [the north pair in the built demo](streets-dec24/orchard.png). The saved approach test passed 25 arrivals and departures. Facade checks passed 40 distinct displays and 34 buildings at day, dusk and night. Typecheck, client build and 539 town tests passed.
-- [ ] Continue with individual quay stalls and remaining shared street props. All-weather and overlay coverage remains open.
+- [ ] Continue with remaining shared street props. All-weather and overlay coverage remains open.
+
+## 24 December · Quay market
+
+- [x] Inspect the [day and night market](streets-dec24/quay-stalls.png) in the built demo at zoom 17. Six seafood counters face the arcade across from fruit, vegetable, flower and bread sellers. Both views show the paved aisle. Flying gulls partially obscure two counters in these frames.
+- [x] Run `node scripts/check-city-street-art.cjs`. Twelve distinct stall images fit their allotted bounds at the sampled pose. The script checked 139 animated layers for motion and paused stability, including the beach shop awnings. All 42 stop silhouettes were distinct after changing the farm canopy.
+- [x] Client build, typecheck and 539 town tests in 95 files passed. Vite warned about extensionless imports for its future native config loader.
+- [ ] Continue individual prop reviews and check moving foreground occlusion across additional weather and overlay states.
