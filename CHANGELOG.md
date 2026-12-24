@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — As cinco portas de serviço sobem e descem conforme a posição das carretas, a ronda, o treino e o turno de carga.
 - Cidade — A base ganhou cercas, cadetes da sede uniformizados e um blindado detalhado. As garagens da base e do aeroporto usam a mesma escala. As fachadas do leste e da orla ganharam novas entradas.
 - Cidade — A base e os trailers ganharam entradas na escala da sede. Os visitantes agora seguem os caminhos do pátio e as luzes ficam nos beirais.
 - Cidade — A marina do aeroporto agora se abre para o mar, com quatro pontes, passagens pelos oito píeres e um jardim com vista para o canal.

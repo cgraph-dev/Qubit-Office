@@ -72,3 +72,39 @@ export function serviceBay(id:'airport'|'base') {
   const {door:[,,half,rise]}=eastLots[id];
   return {width:2*half*metres(3.6)/cityScale.doorWidth,height:rise*metres(3.1)/cityScale.doorHeight};
 }
+
+export const workshops = {
+  airport: [
+    {use:'front', x:7, width:43, sill:115, label:'01'},
+    {use:'rear', x:54, width:43, sill:115, label:'02'},
+    {use:'freight', x:380, width:58, sill:122, label:'03'},
+  ],
+  base: [
+    {use:'drill', x:11, width:38, sill:guardLane.sill, label:'01'},
+    {use:'patrol', x:99, width:38, sill:guardLane.sill, label:'02'},
+  ],
+} as const;
+
+export type Workshop = (typeof workshops)[keyof typeof workshops][number];
+
+export function tugPosition(t:number) {
+  return 72 - 34*Math.cos(t*.46);
+}
+
+// The two luggage stops align different trailers with their loading doors.
+// Use continuous positions so rounding to a pixel cannot jerk a shutter.
+export function shutterLift(bay:Workshop, t:number) {
+  const centre=bay.x+bay.width/2;
+  let proximity:number;
+  if (bay.use==='front' || bay.use==='rear') {
+    const offset=bay.use==='front'?14.5:27.5;
+    proximity=(13-Math.abs(tugPosition(t)-offset-centre))/7;
+  } else if (bay.use==='patrol') {
+    proximity=(6-Math.abs(yardCart(t)-centre))/5;
+  } else {
+    // Equipment issue during the drill break and a separate freight cycle.
+    proximity=bay.use==='drill'?2-Math.abs(t%9-6.5):3-Math.abs(t%16-9);
+  }
+  const p=Math.min(1,Math.max(0,proximity));
+  return p*p*(3-2*p);
+}

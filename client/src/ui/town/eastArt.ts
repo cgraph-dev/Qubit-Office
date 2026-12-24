@@ -15,7 +15,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalEntry, eastLots, yardCart } from './eastLots';
+import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -112,15 +112,9 @@ function brushes(c: C) {
   return { box, panel, shape, sign, roof, vent, glass, crate };
 }
 
-function serviceDoor(c:C,id:'airport'|'base',cx:number,base:number,label:string) {
-  const {box,panel,sign}=brushes(c);
-  const {width,height}=serviceBay(id);
-  const frame='#233344', brass='#efbf68';
-  const face=id==='airport'?'#457388':'#526857';
-  c.save();
-  c.translate(cx,base);
-  c.scale(width/28,height/28);
-  panel(-16,-30,32,30,frame);
+function shutter(c:C,face:string) {
+  const {box}=brushes(c);
+  box(-14,-28,28,28,'#233344');
   for(let i=0;i<6;i++){
     const y=-28+i*4.6;
     box(-14,y,28,4.2,face);
@@ -132,9 +126,94 @@ function serviceDoor(c:C,id:'airport'|'base',cx:number,base:number,label:string)
     }
     for(const x of [-13,12])box(x,y+2,1,1,'#b1bdae');
   }
-  for(const x of [-16,14])for(let i=0;i<3;i++)box(x,-9+i*3,2,1.5,brass);
-  box(-4,-4,8,2,frame);
+  box(-4,-4,8,2,'#233344');
   box(-3,-4,6,.7,ivory);
+}
+
+function activeWorkshops(c:C,id:'airport'|'base',t:number) {
+  const {box}=brushes(c);
+  const {width,height}=serviceBay(id);
+  for(const bay of workshops[id]){
+    const lift=shutterLift(bay,t);
+    if(lift===1)continue;
+    c.save();
+    c.translate(bay.x+bay.width/2,bay.sill);
+    c.scale(width/28,height/28);
+    c.beginPath();
+    c.rect(-14,-28,28,28);
+    c.clip();
+    const edge=-28*lift;
+    box(-14,edge,28,2,'#14142888');
+    c.translate(0,edge);
+    shutter(c,id==='airport'?'#457388':'#526857');
+    c.restore();
+  }
+}
+
+function serviceDoor(c:C,id:'airport'|'base',bay:Workshop) {
+  const {sill:base,label}=bay;
+  const cx=bay.x+bay.width/2;
+  const {box,panel,sign}=brushes(c);
+  const {width,height}=serviceBay(id);
+  const frame='#233344', brass='#efbf68';
+  const face=id==='airport'?'#457388':'#526857';
+  c.save();
+  c.translate(cx,base);
+  c.scale(width/28,height/28);
+  panel(-16,-30,32,30,frame);
+  box(-14,-28,28,28,'#171c31');
+  box(-12,-25,24,19,'#35435a');
+  box(-8,-24,16,1.5,'#ffecac');
+  box(-14,-6,28,6,'#626877');
+  for(const x of [-12,6]){
+    panel(x,-19,6,14,'#566878');
+    for(const y of [-17,-12]){
+      box(x+1,y,4,3,id==='base'?'#a99d63':'#c78350');
+      box(x+1,y,4,.7,'#fbd991');
+      box(x,y+3,6,1,ink);
+    }
+  }
+  if(bay.use==='drill'){
+    panel(-6,-13,12,10,'#a44536');
+    for(const y of [-12,-9,-6])box(-4,y,8,1,'#efa873');
+  }else if(bay.use==='front'){
+    // Inbound baggage belt with a pair of tagged cases.
+    panel(-6,-9,12,6,'#7e9198');
+    for(let x=-5;x<6;x+=2)box(x,-8,1,4,'#374055');
+    for(const x of [-5,0]){
+      panel(x+1,-15,3,3,ink);
+      panel(x,-13,5,6,x?'#a55644':'#397c8a');
+      box(x+1,-12,1,4,ivory);
+    }
+  }else if(bay.use==='rear'){
+    // Palletised freight held by blue webbing.
+    for(const y of [-16,-10]){
+      panel(-6,y,12,6,'#bb7946');
+      box(-5,y+1,10,1,'#ffd088');
+    }
+    for(const x of [-4,3])box(x,-15,1,11,'#385679');
+    box(-6,-4,12,1.5,'#c7986c');
+  }else if(bay.use==='patrol'){
+    panel(-6,-17,12,14,'#555f48');
+    panel(-5,-16,10,7,'#1c3445');
+    for(const x of [-4,1]){
+      box(x,-15,3,5,'#89b2bd');
+      box(x,-8,3,2,'#ffdea3');
+      box(x,-4,3,2,ink);
+    }
+    box(-5,-5,10,1,'#999d86');
+  }else{
+    // Parked loader, with its mast contained within the freight bay.
+    for(const x of [-6,3])box(x,-7,3,5,ink);
+    panel(-5,-17,10,14,'#edac4a');
+    panel(-4,-16,8,6,'#508698');
+    box(-3,-15,4,1,'#a3d8d9');
+    for(const x of [-4,2]){
+      box(x,-10,2,7,ink);
+      box(x,-4,2,2,'#abb8ba');
+    }
+  }
+  for(const x of [-16,14])for(let i=0;i<3;i++)box(x,-9+i*3,2,1.5,brass);
   ledge(c,-17,-32,34,3,face,brass);
   panel(-7,-39,14,7,frame);
   sign(0,-33,label,5);
@@ -269,11 +348,12 @@ function terminal(c: C) {
     roof(x-2,top-13,width+4,13,teal);
     box(x-1,top+2,width+2,1,brass);
   }
-  function hangar(x:number, width:number, base:number, bay:string) {
+  function hangar(bay:Workshop) {
+    const {x,width,sill:base}=bay;
     const top=base-36;
     hall(x,top,width,base);
     const mid=x+width/2;
-    serviceDoor(c,'airport',mid,base,bay);
+    serviceDoor(c,'airport',bay);
     // Upper operations gallery and paired ground-floor workshops.
     const count=width>50?5:4, step=(width-10)/count;
     for(let i=0;i<count;i++) glass(x+6+i*step,top+5,step-2,8);
@@ -285,9 +365,7 @@ function terminal(c: C) {
     }
     for(const u of [mid-9,mid+7.5])box(u,base-12,1.5,4,ivory);
   }
-  hangar(7,43,115,'01');
-  hangar(54,43,115,'02');
-  hangar(380,58,122,'03');
+  for(const bay of workshops.airport) hangar(bay);
   for(let x=6;x<128;x+=8)box(x,127,5,1,ivory);
   crate(101,102);
   crate(113,102);
@@ -391,14 +469,15 @@ function depot(c: C) {
   masonry(c,8,44,132,sill-45,3);
   returns(c,7,44,134,sill-44,4);
   roof(4,21,140,24,'#52695f');
-  for(const x of [11,99]){
+  for(const bay of workshops.base){
+    const {x}=bay;
     panel(x+9,25,20,10,slate);
     for(let i=0;i<4;i++){
       box(x+10+i*4.5,26,4,8,'#56939e');
       box(x+10+i*4.5,27,4,2,'#acddda');
     }
     vent(x+12,35);
-    serviceDoor(c,'base',x+19,95,x===11?'01':'02');
+    serviceDoor(c,'base',bay);
   }
   panel(51,36,46,sill-35,'#c6ba91');
   masonry(c,52,38,44,55,3);
@@ -1218,7 +1297,7 @@ function motion(c: C, id: string, t: number, night: number) {
       box(510 + j, 51 + j * 0.25 + Math.sin(t * 3 + j * 0.37), 1, 5 - j * 0.2, j % 6 < 3 ? ivory : '#ed6234');
     // The baggage train backs into the freight hall with the same hitch
     // geometry on both legs. Suitcases sit inside the cart side rails.
-    const tug = Math.round(38 + 68 * (0.5 - 0.5 * Math.cos(t * 0.46)));
+    const tug = Math.round(tugPosition(t));
     box(tug - 31, 121, 29, 2, ink);
     for (const dx of [-33, -20]) {
       const x = tug + dx;
@@ -1380,6 +1459,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
       c.fillRect(u+1,v-1,len-2,.8);
     }
   }
+  if(id==='airport'||id==='base') activeWorkshops(c,id,t);
   motion(c, id, t, night);
   if (open > 0) {
     const [u, v, span, high] = doorway;

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { apronShuttle, terminalEntry, eastLots, serviceBay, easternPorch } from './eastLots';
+import { workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalEntry, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -71,4 +71,28 @@ it('keeps eastern surrounds clear of the moving doors',()=>{
     expect(right-2).toBeCloseTo(x+eastLots[id].door[2]);
     expect(lintel).toBeGreaterThan((id==='vice'?58:id==='island'?41:115)+4);
   }
+});
+
+it('raises each shutter completely and returns it smoothly to the sill',()=>{
+  for(const bay of [...workshops.airport,...workshops.base]){
+    const samples=Array.from({length:1921},(_,i)=>shutterLift(bay,i/60));
+    expect(Math.max(...samples)).toBe(1);
+    expect(Math.min(...samples)).toBe(0);
+    expect(samples.some((v,i)=>i>0 && v>samples[i-1])).toBe(true);
+    expect(samples.some((v,i)=>i>0 && v<samples[i-1])).toBe(true);
+    expect(samples.every((v,i)=>!i || Math.abs(v-samples[i-1])<.06)).toBe(true);
+  }
+});
+
+it('holds the loading bays open when the cart or a trailer is aligned',()=>{
+  const [front,rear,freight]=workshops.airport;
+  const [drill,patrol]=workshops.base;
+  for(let i=0;i<960;i++){
+    const t=i/60;
+    if(Math.abs(tugPosition(t)-14.5-28.5)<5) expect(shutterLift(front,t)).toBe(1);
+    if(Math.abs(tugPosition(t)-27.5-75.5)<5) expect(shutterLift(rear,t)).toBe(1);
+    if(Math.abs(yardCart(t)-118)<1) expect(shutterLift(patrol,t)).toBe(1);
+  }
+  expect(shutterLift(drill,6)).toBe(1);
+  expect(shutterLift(freight,9)).toBe(1);
 });

@@ -430,3 +430,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] After fixing the island coordinate and a missing drawing helper, 708 tests passed in 119 town and world files. Client/server typecheck, town catalog and production build passed. Vite still warns about extensionless locale imports.
 - [x] Inspected ~/Projects/Qubit-City-Review/east-dec25/review.jpg (28 controlled views including entrance opening, Christmas setting and isolated illumination) and eight desktop Chromium demo views in live.jpg including both airport wings on main-BwqnMuoV.js. No page errors recorded.
 - [ ] Garage shutters are static. Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Workshop shutters
+
+- [x] Replaced static shutters at the airport and base. Two luggage trailers and the patrol cart drive three openings. The remaining two follow freight and drill schedules. Vehicles remain on their existing paths.
+- [x] Inspected ~/Projects/Qubit-City-Review/shutters-dec25/cycles.png (five bays at four stages) and live.jpg (military courtyard and both terminal wings in Chromium on main-BluMEayw.js). No page errors on the completed capture run.
+- [x] 710 tests in 119 files passed, including 32 seconds of sampled shutter cycles. Client/server typecheck, town catalog and production build passed.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
