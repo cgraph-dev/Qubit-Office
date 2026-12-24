@@ -181,4 +181,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Run `node scripts/check-city-addresses.cjs` with 49 seeded walkers choosing destinations on the street grid. Inspect [25 entry, stay and exit sequences](streets-dec24/addresses.png) covering eight ridge cottages, seven townhouses, six beach shops and four greenhouses. This harness uses the production rendering layers in isolation.
 - [x] Run `node scripts/check-city-address-resume.cjs` in the built demo with residents restored one step from each door. All 25 arrived and departed. The [greenhouse views](streets-dec24/resumed-visits.jpg) show the same camera during and after the visit. Reload preserved (2960, 936) at zoom 17.
 - [x] Vitest passed 595 tests in 106 files before the camera correction. Afterwards 26 focused tests, typecheck, client build and the nine landmark street targets passed. The live map loaded main-Byma-4fm.js with no uncaught errors during capture.
-- [ ] Verify autonomous round trips at every main venue in the running app. Individual structure and prop reviews and exhaustive overlay, animation and weather coverage remain open.
+- [ ] Individual structure and prop reviews and exhaustive overlay, animation and weather coverage remain open.
+
+## 24 December · Autonomous street visits
+
+- [x] Run `node scripts/check-city-circuit.cjs` against the built demo with no injected trips. In 477.4165 simulated seconds, [74 recorded visits](streets-dec24/circuit.json) showed inbound travel, a stay at the expected gate, movement away after the pause and arrival at a different gate. Both positions matched the map for all 49 main sites and 25 secondary addresses. This uses accelerated background frames. It measures routes, not every rendered pose or a return to the original starting point.
+- [x] Inspect the [visible greenhouse reload](streets-dec24/circuit-reload.jpg). The resume check recorded 25 arrivals and departures using saved approaches. Zoom 17 stayed centered at (2960, 936).
+- [x] Client build, typecheck and all 539 town tests in 95 files passed.
+- [ ] Review individual structural and prop artwork and verify visible animations across weather and overlay states.
