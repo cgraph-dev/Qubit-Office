@@ -164,3 +164,14 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [ ] Follow live visitors through every shop entrance and check all animation and overlay combinations.
 - [x] Built demo passed 224 pan frames, 12 asphalt samples, one arrow, nine door targets and motion in all 49 exterior regions at noon and 23:00. Regional changes can include passing traffic.
 - [x] [Local city view](streets-dec23/live-peninsula.png) on port 4747 served the same main-BdTTxFEE.js as the build. Chromium found the travel selector and no uncaught page errors in a seven-second observation. The farm appears on the far right.
+
+## 24 December · HQ rooms at street level
+
+- [x] Build cached door and window scenes from HQ walls, floors, furniture and pendants. The [36 room plans](streets-dec24/buildings-rooms.png) produced distinct display images. The width checks keep the middle door tile free.
+- [x] Exercise 34 isolated facade renderers at [day](streets-dec24/day.jpg), [dusk](streets-dec24/dusk.jpg) and [night](streets-dec24/night.jpg). The isolated port is a single warehouse. The [actual harbor](streets-dec24/dock-and-hills.jpg) uses three sheds. The street test sampled each shutter at zero and seven seconds. The same gallery shows the fire ring after removing a canopy obstruction, the cave, ruin and farm.
+- [x] Route visitors from the garden to each of four glasshouses. Keep their entrance paths separate from through streets. Compare [forced openings](streets-dec24/entrances.jpg) with the closed render for all four glasshouses and one beach shop.
+- [x] Inspect [49 destination crops](streets-dec24/destinations.jpg) in alphabetical order at a fixed camera scale. Large sites extend beyond the crop. Verify the [demo](streets-dec24/demo.jpg) and live map loaded main-CWL97q3i.js on port 4747 without page errors during capture. Only the demo is included here.
+- [x] Typecheck and production build passed. Vitest passed 594 tests across 105 files. The geography check covered 29,710 cells and 66 footprints. Sidewalk routing covered 2,352 ordered pairs. The street check reported no misses across 21,483 ground samples on 43 paths, 698 dividers, 102 arrows and 573 cycle samples. Its 756 combinations use one camera.
+- [x] Built demo passed 224 pan frames, 12 asphalt samples, one arrow, nine landmark door hits and regional motion in all 49 areas at noon and 23:00. Regional motion includes traffic.
+- [ ] Verify autonomous entries and exits at every address. The forced aperture tests do not establish this.
+- [ ] Review individual shell and prop replacements at maximum zoom. The street rooms share HQ artwork and do not replace every structure or prove all combinations of lighting, animation and overlays.
