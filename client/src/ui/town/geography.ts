@@ -379,3 +379,12 @@ export const turningBays = [
   'M496 618 Q534 618 534 580 M572 618 Q534 618 534 580',
   'M911 280 Q911 308 883 308 M734 280 Q734 308 762 308',
 ];
+
+// Local approaches that terminate at a building or a controlled gate. They
+// receive a real turning head in the final road pass so the asphalt never
+// ends as a pointed wedge against a sidewalk.
+export const roadDeadEndCaps = [
+  [798, 423, 17],
+  [1064, 190, 15],
+  [962, 396, 15],
+] as const;

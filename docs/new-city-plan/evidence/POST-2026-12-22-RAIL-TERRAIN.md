@@ -250,3 +250,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Replaced quadratic smoothing on carriageway boundaries with a direct raster-union boundary. Pedestrian paving retains the smoother curve pass. This prevents acute road joins from producing triangular sidewalk wedges.
 - [x] Inspected the civic junction and hospital approach in [civic-road-joined27](streets-dec24/civic-road-joined27.png). The roundabout, lane arrows, crosswalks, bus lanes and emergency apron remain connected. Chromium reported no page errors.
 - [x] Verification passed. Typecheck passed. Full town, art and world-render suite passed 607 tests. Street surface scan passed with 21,483 samples over 43 paths, 0 paint misses and 0 blocked samples.
+
+## 2026-12-24 local approach turning heads
+
+- [x] Added shared `roadDeadEndCaps` geometry for the three controlled local approaches that terminate at a building or gate. The caps are painted after the sidewalk layer so an approach ends in a rounded asphalt turning head with the same curb finish instead of a triangular gray wedge.
+- [x] Typecheck passed. The focused street and sidewalk suites passed 33 tests. The full town, art and world-render suite passed 607 tests across 107 files. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 tested combinations.
+- [x] Inspected the fresh live-map capture [road-turnheads-map](streets-dec24/road-turnheads-map.png). The map loaded without page errors. A close crop of every turning head remains open because the live map camera starts at the overview scale.
+- [ ] Full citywide close visual review of every lot entrance, weather state and overlay combination remains open.

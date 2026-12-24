@@ -47,6 +47,7 @@ import {
   verticalCrossings,
   crossingRadius,
   stripeOffset,
+  roadDeadEndCaps,
   boardwalks,
   lighthouseBase,
   riverBridge,
@@ -522,6 +523,20 @@ export function* coast(
   c.restore();
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
+  // Close intentional local approaches with a circular turning head. This
+  // pass runs after sidewalk paint, removing the triangular curb scraps that
+  // made service lanes read as broken dead ends.
+  c.save();
+  c.fillStyle = pavement;
+  c.strokeStyle = '#fff0ce';
+  c.lineWidth = 2.2;
+  for (const [x, y, radius] of roadDeadEndCaps) {
+    c.beginPath();
+    c.arc(x, y, radius, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  c.restore();
   paintCircle(c,circle);
   paintCircle(c,entertainmentCircle);
 
