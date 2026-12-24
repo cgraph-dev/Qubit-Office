@@ -1,75 +1,164 @@
-import { ledge } from '../../art/town/roofForms';
-import { grid } from '../../art/town/worldStyle';
-import { finishes } from '../../world/layout/roomStyle';
-import { tools } from '../../world/render/drawingTools';
-import type { StreetLayer } from './frontage';
-import { beginWindows, cutPane, paintWindows } from './windows';
+import { ledge } from "../../art/town/roofForms";
+import { grid } from "../../art/town/worldStyle";
+import { finishes } from "../../world/layout/roomStyle";
+import { tools } from "../../world/render/drawingTools";
+import type { StreetLayer } from "./frontage";
+import { beginWindows, cutPane, paintWindows } from "./windows";
 
 // Surveyed strips beside the through walks. These are extensions of their
 // parent storefront, with display windows rather than a second public door.
 export const passages = [
-  {site:'market',x:555,y:492,w:28,floors:2,finish:'hearth',kind:'bakery'},
-  {site:'tech',x:837,y:504,w:22,floors:2,finish:'studio',kind:'studio'},
-  {site:'tower',x:794,y:554,w:26,floors:2,finish:'civic',kind:'gallery'},
+  {
+    site: "market",
+    x: 555,
+    y: 492,
+    w: 28,
+    floors: 2,
+    finish: "hearth",
+    kind: "bakery",
+  },
+  {
+    site: "tech",
+    x: 837,
+    y: 504,
+    w: 22,
+    floors: 2,
+    finish: "studio",
+    kind: "studio",
+  },
+  {
+    site: "tower",
+    x: 794,
+    y: 554,
+    w: 26,
+    floors: 3,
+    finish: "civic",
+    kind: "gallery",
+  },
 ] as const;
 
-export function passageLayers():StreetLayer[] {
-  return passages.map(({site,x,y,w,floors,finish,kind})=>{
-    const sprite=document.createElement('canvas');
-    const pitch=22, height=floors*pitch+10;
-    sprite.width=(w+4)*4; sprite.height=(height+2)*4;
-    const c=sprite.getContext('2d')!;
-    c.scale(4,4); c.translate(2,0);
-    const {box}=tools(c);
-    const [ink,wall,metal,light]=finishes[finish];
-    beginWindows(sprite,site);
-    box(1,9,w-2,height-9,ink);
-    box(2,9,w-4,height-11,wall);
-    for(let i=0;i<floors;i++){
-      const v=10+i*pitch;
-      for(let j=0;j<2;j++){
-        const u=3+j*(w-5)/2, span=(w-7)/2;
-        box(u-.5,v+2,span+1,16,ink);
-        cutPane(c,u,v+3,span,14,kind==='bakery'||i===j,true);
-        box(u,v+6,span,.6,ink);
-        box(u+.4,v+3,.6,14,'#ffffff60');
-        box(u,v+17,span,.6,metal);
+export function passageLayers(): StreetLayer[] {
+  return passages.map(({ site, x, y, w, floors, finish, kind }) => {
+    const sprite = document.createElement("canvas");
+    const pitch = 22,
+      height = floors * pitch + 10;
+    sprite.width = (w + 4) * 4;
+    sprite.height = (height + 2) * 4;
+    const c = sprite.getContext("2d")!;
+    c.scale(4, 4);
+    c.translate(2, 0);
+    const { box } = tools(c);
+    const [ink, wall, metal, light] = finishes[finish];
+    beginWindows(sprite, site);
+    box(1, 9, w - 2, height - 9, ink);
+    box(2, 9, w - 4, height - 11, wall);
+    for (let i = 0; i < floors; i++) {
+      const v = 10 + i * pitch;
+      for (let j = 0; j < 2; j++) {
+        const u = 3 + (j * (w - 5)) / 2,
+          span = (w - 7) / 2;
+        box(u - 0.5, v + 2, span + 1, 16, ink);
+        cutPane(c, u, v + 3, span, 14, kind === "bakery" || i === j, true);
+        box(u, v + 6, span, 0.6, ink);
+        box(u + 0.4, v + 3, 0.6, 14, "#ffffff60");
+        box(u, v + 17, span, 0.6, metal);
       }
-      for(const u of [1,w-2])box(u,v,1,20,metal);
-      ledge(c,.5,v+19,w-1,2,wall,light);
+      for (const u of [1, w - 2]) box(u, v, 1, 20, metal);
+      ledge(c, 0.5, v + 19, w - 1, 2, wall, light);
     }
-    ledge(c,0,9,w,5,wall,metal);
-    if(kind==='studio'){
-      for(const u of [3,10]){
-        box(u,2,5,4,ink); box(u+.5,2.5,4,2,light);
-        for(let i=0;i<3;i++)box(u+1+i,3,.5,2,wall);
+    ledge(c, 0, 9, w, 5, wall, metal);
+    if (kind === "studio") {
+      for (const u of [3, 10]) {
+        box(u, 2, 5, 4, ink);
+        box(u + 0.5, 2.5, 4, 2, light);
+        for (let i = 0; i < 3; i++) box(u + 1 + i, 3, 0.5, 2, wall);
       }
     } else {
-      box(3,3,w-6,4,ink); box(4,3.5,w-8,3,metal);
-      for(let i=4;i<w-4;i+=2)box(i,4,1,2,light);
+      box(3, 3, w - 6, 4, ink);
+      box(4, 3.5, w - 8, 3, metal);
+      for (let i = 4; i < w - 4; i += 2) box(i, 4, 1, 2, light);
     }
-    const v=height-14;
-    if(kind==='bakery'){
-      for(let j=0;j<8;j++){
-        box(j*w/8,v,w/8,5,j%2?'#fff1c8':'#c74246');
-        box(j*w/8,v+4,w/8,1,'#37172a55');
-        box(4+j*1.5,v+7,1.3,1.6,j%2?'#f0ab54':'#f9d694');
+    // A lantern gallery and a recessed winter garden face the east walk.
+    // Keep these inside the existing wall so they occlude only their own panes.
+    if (kind === "gallery") {
+      box(5, 0, w - 10, 6, ink);
+      box(6, 1, w - 12, 4, metal);
+      for (let i = 7; i < w - 7; i += 2) box(i, 1, 1, 3, light);
+      for (const v of [29, 51]) {
+        ledge(c, 0, v, w, 3, wall, metal);
+        for (let i = 2; i < w - 2; i += 3) {
+          box(i, v - 2, 2.5, 2, "#20434a");
+          box(i + 0.5, v - 3, 1.5, 2, "#49855e");
+          box(i, v - 2.5, 1, 1, "#91bb70");
+          if (i % 2) box(i + 1, v - 3, 1, 1, "#ffc98d");
+        }
+        box(0.5, v, w - 1, 0.5, light);
       }
-    }else{
-      box(0,v,w,2,ink); box(.5,v,w-1,.8,metal);
-      for(const u of [2,w-4])box(u,v+2,2,3,light);
     }
-    return {y:y*2,paint(ctx,t,_open,night=0){
-      const m=ctx.getTransform(), px=x*2*m.a+m.e, py=y*2*m.d+m.f;
-      if(px+(w+4)*m.a<0||px-(w+4)*m.a>ctx.canvas.width||py+5*m.d<0||py-2*height*m.a>ctx.canvas.height)return;
-      ctx.save();
-      ctx.translate(x*2,y*2); ctx.scale(1,m.a/m.d);
-      ctx.fillStyle=grid.shadow; ctx.fillRect(-w+1,-4,2*w+4,7);
-      const left=-w-4, top=-height*2;
-      ctx.imageSmoothingEnabled=m.a<2;
-      paintWindows(ctx,sprite,left,top,sprite.width/2,sprite.height/2,t,night,undefined,false);
-      ctx.drawImage(sprite,left,top,sprite.width/2,sprite.height/2);
-      ctx.restore();
-    }};
+    const v = height - 14;
+    if (kind === "bakery") {
+      for (let j = 0; j < 8; j++) {
+        box((j * w) / 8, v, w / 8, 5, j % 2 ? "#fff1c8" : "#c74246");
+        box((j * w) / 8, v + 4, w / 8, 1, "#37172a55");
+        box(4 + j * 1.5, v + 7, 1.3, 1.6, j % 2 ? "#f0ab54" : "#f9d694");
+      }
+    } else {
+      box(0, v, w, 2, ink);
+      box(0.5, v, w - 1, 0.8, metal);
+      for (const u of [2, w - 4]) box(u, v + 2, 2, 3, light);
+      // The laboratory displays instruments. The gallery holds framed prints.
+      for (const u of [w / 4, (3 * w) / 4]) {
+        box(u - 3, v + 10, 6, 2, ink);
+        box(u - 3, v + 10, 6, 0.5, metal);
+        if (kind === "studio") {
+          box(u - 1, v + 6, 2, 4, ink);
+          box(u - 2, v + 5, 4, 3, wall);
+          box(u - 1.5, v + 5.5, 3, 1.5, "#88e0eb");
+          box(u + 0.5, v + 5.5, 1, 1, light);
+        } else {
+          box(u - 2.5, v + 4, 5, 6, ink);
+          box(u - 2, v + 4.5, 4, 5, metal);
+          box(u - 1.5, v + 5, 3, 4, u < w / 2 ? "#9c4c48" : "#287678");
+          box(u - 0.5, v + 6, 1, 2, light);
+        }
+      }
+    }
+    return {
+      y: y * 2,
+      paint(ctx, t, _open, night = 0) {
+        const m = ctx.getTransform(),
+          px = x * 2 * m.a + m.e,
+          py = y * 2 * m.d + m.f;
+        if (
+          px + (w + 4) * m.a < 0 ||
+          px - (w + 4) * m.a > ctx.canvas.width ||
+          py + 5 * m.d < 0 ||
+          py - 2 * height * m.a > ctx.canvas.height
+        )
+          return;
+        ctx.save();
+        ctx.translate(x * 2, y * 2);
+        ctx.scale(1, m.a / m.d);
+        ctx.fillStyle = grid.shadow;
+        ctx.fillRect(-w + 1, -4, 2 * w + 4, 7);
+        const left = -w - 4,
+          top = -height * 2;
+        ctx.imageSmoothingEnabled = m.a < 2;
+        paintWindows(
+          ctx,
+          sprite,
+          left,
+          top,
+          sprite.width / 2,
+          sprite.height / 2,
+          t,
+          night,
+          undefined,
+          false,
+        );
+        ctx.drawImage(sprite, left, top, sprite.width / 2, sprite.height / 2);
+        ctx.restore();
+      },
+    };
   });
 }
