@@ -4,7 +4,7 @@ import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
 import {bed} from '../../art/town/horticulture';
-import {lotFloor,groundFinish} from '../../art/town/surfaces';
+import {lotFloor,groundFinish,registerGround} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
@@ -1411,6 +1411,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     beginWindows(sprite, id);
     const g = sprite.getContext('2d')!;
     g.scale(sprite.width/width, sprite.height/height);
+    registerGround(g,[x-w/2,y-h,w,h],width,height);
     g.save();
     if (id === 'base' || id === 'vice') {
       courtyard(g, id);

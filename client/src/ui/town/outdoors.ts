@@ -1,3 +1,4 @@
+import type { GroundSpace } from '../../art/town/surfaces';
 import { furnitureSprites } from '../../art';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import {fountain} from './fountain';
@@ -455,6 +456,7 @@ export function outdoorsScene(
   mark?: (id: string, x: number, y: number, onBench: boolean) => void,
   soloSide?: -1 | 1,
   cityHour = 13,
+  ground?:GroundSpace,
 ) {
   const ink = '#393246',
     cream = '#fff0c8';
@@ -755,7 +757,7 @@ export function outdoorsScene(
     }
     for (let j = 0; j < 4; j++) prop('rock', 35 + j * 42, 198 + (j % 2) * 8, j);
   } else {
-    grounds(c, id, onMap);
+    grounds(c, id, onMap,ground);
     for (let x = 11; x < 384; x += 33) {
       if (id !== 'park' && ((id !== 'farm' && x < 159) || x > 222)) prop('tree', x, 41);
     }

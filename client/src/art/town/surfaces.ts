@@ -14,9 +14,37 @@ const paving = {
   coast: library.waterfront, hearth: library.residential, grove: library.garden, transit: library.industrial,
   promenade: library.sidewalk, grass: library.grass, street: library.asphalt,
 };
+const textures=new Map<string,HTMLCanvasElement>();
+export type GroundSpace = readonly [left:number,top:number,width:number,height:number];
+const placements=new WeakMap<CanvasRenderingContext2D,ReturnType<typeof groundMatrix>>();
+export function groundMatrix([left,top,w,h]:GroundSpace,width:number,height:number) {
+  const x=width/w, y=height/h;
+  return {a:grid.textureScale*x,d:grid.textureScale*y,e:-left*x,f:-top*y};
+}
+
+// Register once when a local artwork cache is created. The pattern maps
+// world pixels back into that artwork, independent of camera or backing size.
+export function registerGround(c:CanvasRenderingContext2D,space:GroundSpace,width:number,height:number) {
+  placements.set(c,groundMatrix(space,width,height));
+}
+
 export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass' | 'promenade' | 'street') {
-  const cached = materials.get(style);
+  const m=placements.get(c);
+  const key=m ? [style,m.a,m.d,m.e,m.f].join('/') : style;
+  const cached = materials.get(key);
   if (cached) return cached;
+  let tile=textures.get(style);
+  if(!tile){
+    tile=buildTexture(style);
+    textures.set(style,tile);
+  }
+  const pattern = c.createPattern(tile,'repeat')!;
+  pattern.setTransform(m ?? new DOMMatrix().scale(paving[style].scale));
+  materials.set(key,pattern);
+  return pattern;
+}
+
+function buildTexture(style:keyof typeof paving) {
   const tile = document.createElement('canvas');
   tile.width = tile.height = TILE * (style === 'grass' ? 64 : 16);
   const g = tile.getContext('2d')!;
@@ -41,10 +69,7 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
     g.globalAlpha = .19;
     g.fillRect(0,0,tile.width,tile.height);
   }
-  const pattern = c.createPattern(tile,'repeat')!;
-  pattern.setTransform(new DOMMatrix().scale(paving[style].scale));
-  materials.set(style,pattern);
-  return pattern;
+  return tile;
 }
 
 /** Use the same pairwise material system at authored biome boundaries. */

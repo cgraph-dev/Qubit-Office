@@ -56,3 +56,22 @@ it('keeps crossing bars inside the carriageway and preserves a clear walk',()=>{
   for(const road of [roadspec.local,roadspec.boulevard,roadspec.waterfront])
     expect(road.walkEnvelope-road.width-2*road.curb).toBeGreaterThanOrEqual(2*grid.tile);
 });
+
+import { groundMatrix } from '../../art/town/surfaces';
+import { eastLots } from './eastLots';
+
+it('maps every eastern facade and landscaped sheet to the same HQ grid and origin',()=>{
+  const sheets=Object.values(eastLots).map(({lot,art})=>({lot,art}));
+  for(const id of ['farm','park','garden']){
+    const [x,y,w,h]=lots[id];
+    sheets.push({lot:[x/2,y/2,w/2,h/2],art:[384,224]});
+  }
+  for(const {lot:[x,y,w,h],art:[width,height]} of sheets){
+    const left=x-w/2,top=y-h;
+    const m=groundMatrix([left,top,w,h],width,height);
+    expect(m.a*16*w/width).toBeCloseTo(grid.tile);
+    expect(m.d*16*h/height).toBeCloseTo(grid.tile);
+    expect(left+m.e*w/width).toBeCloseTo(0);
+    expect(top+m.f*h/height).toBeCloseTo(0);
+  }
+});

@@ -85,6 +85,7 @@ export function paintActivity(
         }),
       game?.soloSide,
       cityHour,
+      classic ? undefined : [(x-w/2)/2,(y-h)/2,w/2,h/2],
     );
     c.restore();
     return;

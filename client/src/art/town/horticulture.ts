@@ -1,4 +1,4 @@
-import { groundFinish, lotFloor } from './surfaces';
+import { groundFinish, lotFloor, registerGround, type GroundSpace } from './surfaces';
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge } from './roofForms';
@@ -323,8 +323,8 @@ export function parkGround(c: C) {
 }
 
 const cache = new Map<string, HTMLCanvasElement>();
-export function grounds(c: C, id: string, sharedTerrain = false) {
-  const key = sharedTerrain ? id + '-outside' : id;
+export function grounds(c: C, id: string, sharedTerrain = false, space?:GroundSpace) {
+  const key = sharedTerrain ? id + '-outside/' + space?.join('/') : id;
   let sheet = cache.get(key);
   if (!sheet) {
     sheet = document.createElement('canvas');
@@ -333,6 +333,7 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
     const g = sheet.getContext('2d')!,
       r = tools(g).box;
     g.scale(3, 3);
+    if(space)registerGround(g,space,384,224);
     if (!sharedTerrain) {
       g.fillStyle=groundFinish(g,'grass');
       g.fillRect(0,0,384,224);
