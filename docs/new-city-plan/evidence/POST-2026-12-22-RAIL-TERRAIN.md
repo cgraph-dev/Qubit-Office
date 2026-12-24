@@ -310,3 +310,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Added three HQ-style planted threshold beds to the airport terminal facade and widened the airport-to-marina transfer promenade to 32 units. This gives the terminal a shared civic arrival language and a real circulation band between the pool basins and runway apron.
 - [x] Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 combinations. Client production build passed with only the existing Vite extensionless-import warning.
 - [ ] Maximum-zoom visual approval of the terminal threshold and widened marina promenade remains open.
+
+## 2026-12-24 skyline, public paving and forest
+
+- [x] 6d1d8583 rebuilt the HQ tower and airport, aligned the terminal door with the city scale, spaced berths and cleared the promenade. Shared masonry and roof detailing changed. Public paving now continues under plaza furniture.
+- [x] 4a21b677 restored the river and camp coordinates. The street audit checks five water samples and renders the canopy. Inspected the forest, terminal, hangars, HQ, market and marina renders and the 49-venue contact sheet in ~/Projects/Qubit-City-Review/skyline-dec24 (overview.jpg, lots.jpg, streets/forest.png).
+- [x] npm run typecheck and npm run build:client passed. Vitest town, art/town, world/render and world/city passed 693 tests in 118 files. check-city-sidewalks.cjs passed 6,908 cells and 2,352 pairs. check-city-street-surfaces.cjs passed 21,483 samples over 43 paths and 756 combinations without reported misses or blocks.
+- [ ] Live app and owner approval remain open. Captures used the production canvas renderer in Chromium. HQ height remains compressed for street visibility. The four basins remain inland. Individual reconstruction of every custom facade remains open.
