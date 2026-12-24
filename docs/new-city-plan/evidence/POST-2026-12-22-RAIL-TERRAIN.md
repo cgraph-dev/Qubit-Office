@@ -202,3 +202,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Run `node scripts/check-city-street-art.cjs`. Twelve distinct stall images fit their allotted bounds at the sampled pose. The script checked 139 animated layers for motion and paused stability, including the beach shop awnings. All 42 stop silhouettes were distinct after changing the farm canopy.
 - [x] Client build, typecheck and 539 town tests in 95 files passed. Vite warned about extensionless imports for its future native config loader.
 - [ ] Continue individual prop reviews and check moving foreground occlusion across additional weather and overlay states.
+
+## 24 December · Shoreline clearance and landscape props
+
+- [x] Compare the previous market captures with the [updated demo at 13:00 and 23:00](streets-dec24/quay-clear.png). All 12 counters are visible. Both new captures used zoom 17 and produced no page errors.
+- [x] Run `node scripts/check-city-street-art.cjs`. For both coastal flocks and their separate shadows, sample 600 frames per pass over 50 seconds. In the quay strip from x 720 to 1020, every pass painted offshore and left the market clear up to the pier edge. This checks sampled bird layers only.
+- [x] Inspect [shoreline rocks and shrubs](streets-dec24/shore-props.png). The render check rejects identical and horizontally reflected outlines. All eight passed, along with 139 animated layers. Typecheck, client build and 596 tests in 106 files passed.
+- [ ] Continue remaining individual exterior art and review occlusion elsewhere under additional weather and UI states.
