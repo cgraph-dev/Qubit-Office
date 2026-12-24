@@ -81,6 +81,7 @@
   background:linear-gradient(to right,#72eeff,#b296ff60,transparent);
   clip-path:polygon(0 50%,95% 0,8% 50%,75% 100%);
 }
+@media (orientation:portrait) { .city-meteor {top:4%} }
 @keyframes qc-spark {
   0%,65%,100% {transform:scale(.24)}
   76% {transform:scale(1.2)}

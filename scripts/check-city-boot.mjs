@@ -29,7 +29,7 @@ try {
       const rect = await title.boundingBox();
       if (ms > 0 && ms < 600) {
         const streak = await meteor.boundingBox();
-        assert(streak && streak.width > 0 && streak.x < previous && streak.y + streak.height < rect.y);
+        assert(streak && streak.width > 0 && (width >= height || streak.y >= 0) && streak.x < previous && streak.y + streak.height < rect.y);
         previous = streak.x;
       }
       assert(rect && rect.x >= 0 && rect.x + rect.width <= width && rect.y >= 0 && rect.y + rect.height <= height, JSON.stringify({ width, ms, rect }));
