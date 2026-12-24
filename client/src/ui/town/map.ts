@@ -1053,11 +1053,19 @@ export function cityMap(
   // assigning any fresh routes, including after a partial roster restore.
   const reserved = new Set<string>();
   const restored = new Map<string, string>();
+  // A pair already indoors shares a gate, unlike walkers still en route.
+  let clock = restore?.clock ?? 0;
+  const pairedGates = new Map<string, number>();
   for (const w of restore?.walkers ?? []) {
     if (restored.has(w.name) || !residents.some(([name]) => name === w.name)) continue;
     const site = addresses.find(key => residentStops[key][0] === (w.route.at(-2) ?? w.x) &&
       residentStops[key][1] === (w.route.at(-1) ?? w.y));
-    if (!site || reserved.has(site) || (w.outside && w.outside !== site)) continue;
+    if (!site || (w.outside && w.outside !== site)) continue;
+    const atEncounter = (site === 'dungeon' || site === 'cave') &&
+      w.outside === site && !w.route.length && w.pause > clock &&
+      stopPhase(clock-w.entered, visitLength(site), approachTime(site)) === 'inside';
+    if (reserved.has(site) && !(atEncounter && pairedGates.get(site) === 1)) continue;
+    if (atEncounter) pairedGates.set(site, (pairedGates.get(site) ?? 0) + 1);
     reserved.add(site);
     restored.set(w.name, site);
   }
@@ -1393,8 +1401,7 @@ export function cityMap(
   settings.addEventListener('keydown', key);
   const due = frameGate();
   let last = 0,
-    frame = 0,
-    clock = restore?.clock ?? 0;
+    frame = 0;
   function persist(){
     life.flush();
     if(parent.open) saveCity({classic,zoom,cx,cy,clock,labels:world.classList.contains('labels'),
