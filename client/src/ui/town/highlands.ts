@@ -193,6 +193,15 @@ function atSpring(c: Context) {
 // A sheltered spring between the forest footpath and the eastern ridge road.
 export function spring(c: Context) {
   atSpring(c);
+  // Keep the upper cascade connected to the basin. The old oval-only render
+  // left a dry gap between the falls and the spring at close zoom.
+  const feeder = new Path2D('M1300 414 C1292 426 1294 438 1300 451');
+  for (const [width, color] of [[13, '#587742'], [9, '#b7ad83'], [5, '#71d9df']] as const) {
+    c.lineWidth = width;
+    c.lineCap = 'round';
+    c.strokeStyle = color;
+    c.stroke(feeder);
+  }
   const edge = new Path2D(
     'M1280 453 Q1308 439 1320 458 Q1341 483 1317 508 Q1289 532 1279 500 Q1271 477 1280 453Z',
   );
@@ -266,6 +275,19 @@ export function spring(c: Context) {
 // Two brass-edged bowls feed the koi pond from a common pedestal.
 export function cascade(c: Context, t: number) {
   atSpring(c);
+  // A continuous stream leaves the upper bowl and lands in the spring below.
+  const stream = new Path2D('M1300 405 C1295 420 1304 435 1300 451');
+  c.lineCap = 'round';
+  for (const [width, color] of [[11, '#355c6a'], [7, '#63d8e4'], [3, '#d7ffff']] as const) {
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke(stream);
+  }
+  for (let i = 0; i < 7; i++) {
+    const f = (t * 1.8 + i / 7) % 1;
+    c.fillStyle = '#eaffff';
+    c.fillRect(1298 + Math.sin(i * 2.4) * 3, 409 + f * 38, 1.5, 2.5);
+  }
   function rim(y:number,r:number,color:string){
     c.fillStyle=color;
     c.beginPath();
