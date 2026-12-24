@@ -209,3 +209,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Run `node scripts/check-city-street-art.cjs`. For both coastal flocks and their separate shadows, sample 600 frames per pass over 50 seconds. In the quay strip from x 720 to 1020, every pass painted offshore and left the market clear up to the pier edge. This checks sampled bird layers only.
 - [x] Inspect [shoreline rocks and shrubs](streets-dec24/shore-props.png). The render check rejects identical and horizontally reflected outlines. All eight passed, along with 139 animated layers. Typecheck, client build and 596 tests in 106 files passed.
 - [ ] Continue remaining individual exterior art and review occlusion elsewhere under additional weather and UI states.
+
+### Loading sky and lot connections
+- [x] Client build and typecheck passed. The boot script sampled five instants at four sizes plus a phone with reduced motion. Reviewed the [desktop](streets-dec24/1440-245.png), [portrait](streets-dec24/390-245.png) and [still](streets-dec24/390-still-0.png) sky. The map uses the same sky node via cloning.
+- [x] The street surface script checked ten finishes for opacity, overflow and hard-surface continuity. The road scan reported 21,483 samples over 43 paths and no misses.
+- [x] Town UI, town art and world render suites passed 597 tests in 106 files. Only the public crossing and gate stem are walkable inside the zoo footprint. Inspected zoom 10 demo views of the [fountain and school](streets-dec24/zoo13.png), [south promenade](streets-dec24/lower13.png) and [night lighting](streets-dec24/nightzoo23.png). The standalone night retry reported no page errors.
+- [ ] Inspect remaining lot entrances individually. The shared material checks cannot establish whether each local path joins its intended destination.

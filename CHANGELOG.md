@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Céu de abertura com estrelas cintilantes e uma estrela cadente, com opção de movimento reduzido. Pisos contínuos sem halos e passarelas do zoológico ligadas à fonte, à escola e ao passeio sul.
+
 - Cidade — Jasmins, camélias, agaves e cercas de frutas ganharam silhuetas próprias. A orla usa quatro formações de rocha distintas.
 
 - Cidade — Gaivotas e sombras circulam sobre o mar, deixando livres as bancas do cais e a passagem de pedestres.
