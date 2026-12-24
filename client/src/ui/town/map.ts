@@ -2504,7 +2504,7 @@ export function cityMap(
     }
     if (!classic) {
       shoreFlock(c, clock, true);
-      flights(c, clock, ambient.night, true);
+      flights(c, clock, ambient.night, hosts);
     }
     hosts.sort((a,b) => a.depth - b.depth);
     let nextHost = 0;

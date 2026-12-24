@@ -108,11 +108,12 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     }
   } else if (['hall', 'school', 'hotel', 'police', 'theatre', 'tower', 'fire', 'hospital'].includes(id)) {
     // Cloth follows the wind from the wall bracket, with a fixed hoist.
-    const pole = w * (id === "fire" ? -.39 : .79);
-    const top = id === "tower" ? -h * .98 : id === "fire" ? -h * 2.4 : -h * 1.45;
+    const emergency = id === 'police' || id === 'hospital';
+    const pole = w * (emergency ? -.51 : id === "fire" ? -.39 : .79);
+    const top = emergency ? -h * 1.99 : id === "tower" ? -h * .98 : id === "fire" ? -h * 2.4 : -h * 1.45;
     r(pole, top, 2, h * (id === "tower" ? .34 : .54), ink);
     r(pole - 1, top, 4, 4, gold);
-    for (let j = 0; j < 13; j++) {
+    for (let j = 0; j < (emergency ? 8 : 13); j++) {
       const y = top + 5 + Math.sin(t * 3 - j * 0.44 + w) * j * 0.2;
       r(pole + 2 + j, y, 1, 21, id === 'hospital' || id === 'fire' ? '#ad3945' : '#214576');
       r(pole + 2 + j, y + 16, 1, 3, gold);

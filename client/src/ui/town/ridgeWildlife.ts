@@ -150,13 +150,16 @@ export function alpineLife(c: C, t: number) {
   c.restore();
 }
 
-export function flights(c: C, t: number, night: number, shadows = false) {
+// Ground pass queues low swallows with walkers. Only offshore gulls and
+// ridge eagles belong above the finished town in the aerial pass.
+export function flights(c: C, t: number, night: number, ground?: {depth: number; paint: () => void}[]) {
   const m = c.getTransform();
   c.save();
   c.scale(2, 2);
   for (let i = 0; i < 15; i++) {
     const eagle = i < 3,
       gull = i >= 10;
+    if (!ground && !eagle && !gull) continue;
     const phase=t*(eagle?.124:.195)+i*2.4;
     for(let j=0;j<(eagle?1:3);j++){
       // Spread the trailing birds through turns. Keep both wing tips and
@@ -173,14 +176,24 @@ export function flights(c: C, t: number, night: number, shadows = false) {
       const stroke=t*(eagle?5:9)+i+j*1.7;
       const effort=.15+.85*Math.max(0,Math.sin(a*4));
       const beat=Math.sin(stroke)*effort;
-      c.save();c.translate(x,y);
-      if (shadows) {
-        oval(c, 4, 43, (11 + beat * 3) * size, 3 * size, "#18203642", turn + Math.PI / 2);
-        c.restore();
+      if (ground) {
+        oval(c, x + 4, y + 43, (11 + beat * 3) * size, 3 * size, "#18203642", turn + Math.PI / 2);
+        if (!eagle && !gull) {
+          ground.push({ depth: 2 * y, paint() {
+            c.save();
+            c.translate(2 * x, 2 * y);
+            c.rotate(turn);
+            c.scale(2 * size, 2 * size);
+            flightArt(c, 'swallow', beat, Math.sin(stroke - .72) * effort, Math.cos(a), night);
+            c.restore();
+          } });
+        }
         continue;
       }
+      c.save();
+      c.translate(x, y);
       c.rotate(turn);c.scale(size,size);
-      flightArt(c,eagle?'eagle':gull?'gull':'swallow',beat,Math.sin(stroke-.72)*effort,Math.cos(a),night);
+      flightArt(c,eagle ? 'eagle' : 'gull',beat,Math.sin(stroke-.72)*effort,Math.cos(a),night);
       c.restore();
     }
   }

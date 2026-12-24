@@ -68,7 +68,7 @@ export function building(
     disc(x - 0.5, y - 0.5, radius * 0.11, cream);
   }
   function banner(label: string, color = ink, v = 68) {
-    const limit = id === 'tower' ? 45 : id === 'hotel' ? 56 : id === 'hospital' ? 44 :
+    const limit = id === 'tower' ? 45 : id === 'hotel' ? 56 : id === 'hospital' || id === 'police' ? 32 :
       id === 'station' || id === 'fire' ? 44 : civic ? 52 : 78;
     label = label.toUpperCase();
     c.font = signFace;
@@ -679,40 +679,51 @@ export function building(
     const coping = med ? '#fff6df' : '#d6aa66';
     masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
     roofDeck(c, id);
-    // Recessed wings. Keep sill shadows clear of the active window cutouts.
-    for (const x of [9, 62]) {
-      for (const y of [36, 52, 78]) {
-        r(x - 1, y - 1, 31, 14, frame);
-        glass(x, y, 29, 12, false);
-        ledge(c, x - 1, y + 12, 31, 2, frame, coping);
-      }
-      const outer = x === 9 ? 4 : 92;
+    // Keep the entire centre clear for the sign, badge and working doors.
+    for (const x of [10, 65]) {
+      const outer = x === 10 ? 4 : 92;
       r(outer, 33, 4, 62, frame);
       r(outer + .6, 33, 1, 61, coping);
       for (const y of [34, 65, 92]) ledge(c, outer - .5, y, 5, 2, frame, coping);
-      // The trauma bays use a red band and backlit crosses. The precinct
-      // has a deep bronze-trimmed arcade below the upper office floors.
-      r(x, 67, 29, 9, frame);
-      r(x, 68, 29, 1, coping);
       if (med) {
-        r(x, 70, 29, 4, '#be423c');
-        r(x+10, 67, 9, 9, cream);
-        r(x+11, 70, 7, 3, red);
-        r(x+13, 68, 3, 7, red);
-      } else {
-        for (let j=0; j<5; j++) {
-          const u = x + 1 + j*5.5;
-          r(u,70,4,5,ink);
-          r(u+.5,70,3,3.8,'#508291');
-          r(u+.5,70,3,.8,'#a8ddd9');
-          r(u+4,70,.6,5,coping);
+        // Ward ribbons, a continuous emergency band and frosted intake glazing.
+        for (const y of [35, 51]) {
+          r(x - 1, y - 1, 27, 14, frame);
+          glass(x, y, 25, 12, false);
+          ledge(c, x - 1, y + 12, 27, 2, frame, coping);
         }
+        box(x - 1, 66, 27, 10, cream);
+        r(x, 69, 25, 4, '#be423c');
+        r(x + 8, 67, 9, 8, cream);
+        r(x + 9, 70, 7, 2, red);
+        r(x + 11, 68, 3, 6, red);
+        glass(x, 78, 25, 12, false);
+        r(x, 86, 25, 4, '#bcf4efae');
+        ledge(c, x - 1, 90, 27, 2, frame, coping);
+      } else {
+        // Tall paired bronze bays over a recessed public enquiry counter.
+        for (const u of [x, x + 14]) {
+          box(u - 1, 35, 13, 30, frame);
+          glass(u, 37, 11, 11, false);
+          glass(u, 51, 11, 11, x === u);
+          r(u, 49, 11, 1, coping);
+          ledge(c, u - 1, 63, 13, 2, frame, coping);
+        }
+        box(x - 1, 69, 27, 24, frame);
+        for (let j = 0; j < 5; j++) {
+          const u = x + j * 5;
+          r(u, 70, 4, 4, '#508291');
+          r(u, 70, 4, 1, '#a8ddd9');
+        }
+        ledge(c, x - 1, 75, 27, 2, frame, coping);
+        glass(x + 2, 78, 21, 10, true);
+        ledge(c, x, 88, 25, 3, '#60433a', coping);
       }
     }
     box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
     returns(c, 37, 26, 26, 68, 4);
     ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
-    insignia(c, id, 50, 45, med ? 11 : 8, w/h);
+    insignia(c, id, 50, med ? 45 : 49, med ? 11 : 8, w/h);
     if (med) {
       oval(56, 17, 17, 12, ink);
       oval(56, 15, 17, 12, gold);
@@ -735,7 +746,7 @@ export function building(
       r(49,1,2,8,ink);
       for (const y of [4,7]) r(46,y,8,1,cream);
     }
-    banner(names[id], ink, med ? 60 : 22);
+    banner(names[id], ink, med ? 59 : 26);
     door();
   } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
     const fire = id === 'fire',
@@ -1135,7 +1146,7 @@ export function building(
     marble.addColorStop(1, '#19092836');
     c.fillStyle = marble;
     c.fillRect(6, 43, 88, 54);
-    if (!retail && id !== 'theatre') for (const x of [10, 77]) {
+    if (!retail && !['theatre', 'hospital', 'police'].includes(id)) for (const x of [10, 77]) {
       pot(c,x+4,97,10,x===10?'ficus':'monstera',x);
       pot(c,x+12,97,8,'flower',x);
     }

@@ -699,7 +699,14 @@ function* buildHarbor() {
       c.restore();
     },
   });
-  for (const { x, y } of promenade) layers.push({ x, y, paint: (c, t) => canopy(c, x, y, t) });
+  for (const { x, y } of promenade) {
+    // Preserve the reserved footprint but keep public counters visible.
+    const low = ['hospital', 'police'].some(id => {
+      const [cx, base, span] = lots[id];
+      return Math.abs(x - cx) < span / 2 && Math.abs(y - base) <= 16;
+    });
+    layers.push({ x, y, paint: (c, t) => canopy(c, x, y, t, low) });
+  }
   const district = exteriorDistrict(doors);
   for (const [x, y] of benches) {
     const finish = district(x / 2, y / 2);
@@ -888,7 +895,7 @@ function* buildHarbor() {
 }
 
 // Merge foreground props with pedestrians at their ground contact, not sprite center.
-export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: number) {
+export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: number, low = false) {
 
   c.save();
   c.translate(x, y);
@@ -897,6 +904,6 @@ export function canopy(c: CanvasRenderingContext2D, x: number, y: number, t: num
   c.ellipse(4, 1, 13, 4, 0, 0, Math.PI * 2);
   c.fill();
   c.transform(0.89, 0, Math.sin(t * 1.7 + x) * 0.032, 0.89, 0, 0);
-  pot(c,0,0,30,x%3===0?'monstera':'ficus',x%11);
+  pot(c, 0, 0, low ? 13 : 30, low ? 'flower' : x % 3 === 0 ? 'monstera' : 'ficus', x % 11);
   c.restore();
 }

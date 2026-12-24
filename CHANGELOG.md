@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — As andorinhas passam atrás das fachadas. O hospital e a delegacia ganharam alas próprias, com janelas e bandeiras fora das placas.
 - Cidade — Bilheterias do cinema, máquinas do fliperama, estúdio, laboratório e vitrines da vida noturna agora respeitam o espaço das entradas.
 - Cidade — A estação recebeu novas bilheterias. As janelas das oficinas acompanham a altura dos portões, e a entrada da prisão ganhou uma cobertura própria.
 - Cidade — A prefeitura ganhou varandas e uma placa acima do arco. A escola recebeu janelas de madeira e o teatro ganhou bilheterias e lanternas menores.

@@ -385,3 +385,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspected ~/Projects/Qubit-City-Review/venue-wings-dec24/review.jpg (six venues, closed, open, winter trim and isolated lights) and controls.jpg (two arcade frames).
 - [x] Closed the previous live close-up gap for station, prison and fire station. Inspected station-live.png and live.jpg including cinema and arcade on main-DOwVuu2c.js in desktop Chromium demo mode. No recorded page errors. The arcade sign is partially obscured by flying birds in the live frame.
 - [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-24 · Hospital, police station and low flight
+
+- [x] Rebuilt hospital ward windows and intake glazing, police office bays and enquiry counters. Moved flags clear of glazing and used shorter flowers at the existing planter coordinates.
+- [x] Queued low swallows by depth. The regression test samples the arcade crossing at 8.7 seconds and checks 21 swallows, 15 gulls and three eagles across the two passes.
+- [x] Production build and typecheck passed. Vitest passed 698 tests in 119 files across town and world suites. Vite still warns about locale import extensions.
+- [x] Inspected 12 controlled views in ~/Projects/Qubit-City-Review/response-wings-dec24/review.jpg and three live Chromium demo close-ups in live.jpg on main-6K6_sETB.js. No recorded page errors. The isolated lights row excludes the night grade.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
