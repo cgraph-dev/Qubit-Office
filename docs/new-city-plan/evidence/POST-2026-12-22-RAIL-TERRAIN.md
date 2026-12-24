@@ -244,3 +244,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Added a night city capture [firefly-woods23](streets-dec24/firefly-woods23.png) with no browser page errors. The capture confirms the night lighting layer and surrounding city rendering load together.
 - [x] Verification passed. Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. Street surface scan passed with 21,483 samples over 43 paths, 0 paint misses and 0 blocked samples.
 - [ ] Physical-device coverage, every weather and overlay combination, and individual prop approval remain open.
+
+## 2026-12-24 road junction renderer correction
+
+- [x] Replaced quadratic smoothing on carriageway boundaries with a direct raster-union boundary. Pedestrian paving retains the smoother curve pass. This prevents acute road joins from producing triangular sidewalk wedges.
+- [x] Inspected the civic junction and hospital approach in [civic-road-joined27](streets-dec24/civic-road-joined27.png). The roundabout, lane arrows, crosswalks, bus lanes and emergency apron remain connected. Chromium reported no page errors.
+- [x] Verification passed. Typecheck passed. Full town, art and world-render suite passed 607 tests. Street surface scan passed with 21,483 samples over 43 paths, 0 paint misses and 0 blocked samples.

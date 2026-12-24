@@ -121,7 +121,7 @@ export function outlines(grid:WalkGrid,limit:number,scale=4,offset=2) {
 
 // Merge the actual coverage before tracing the curb. Stroking each route in
 // isolation leaves end caps and double borders inside the next junction.
-export function streetSurface(width:number,height:number,draw:(g:CanvasRenderingContext2D)=>void, radius:number) {
+export function streetSurface(width:number,height:number,draw:(g:CanvasRenderingContext2D)=>void, radius:number, smooth=true) {
   const tile=document.createElement('canvas');
   const pad=48;
   tile.width=width+2*pad;
@@ -151,6 +151,12 @@ export function streetSurface(width:number,height:number,draw:(g:CanvasRendering
         }
         return {x:x/(2*radius+1),y:y/(2*radius+1)};
       });
+    }
+    if (!smooth) {
+      boundary.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < n; i++) boundary.lineTo(points[i].x, points[i].y);
+      boundary.closePath();
+      continue;
     }
     const last=points[n-2],first=points[0];
     boundary.moveTo((first.x+last.x)/2,(first.y+last.y)/2);

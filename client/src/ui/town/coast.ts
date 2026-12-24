@@ -497,7 +497,7 @@ export function* coast(
     g.stroke(new Path2D('M2098 368h100'));
     g.lineWidth=40;g.stroke(express);
     g.lineWidth=16;g.stroke(access);
-  },6);
+  },3,false);
   c.save();
   c.lineCap=c.lineJoin='round';
   // City Hall forecourt, planted symmetrically around the public entrance.
