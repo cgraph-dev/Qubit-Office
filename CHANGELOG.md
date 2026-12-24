@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A luz das entradas acompanha as soleiras e reflete no piso molhado, por baixo dos pedestres.
 - Cidade — A galeria lateral da sede ganhou jardins suspensos e vitrines de arte. O laboratório exibe instrumentos.
 - Cidade — Ao recarregar uma visita em dupla à caverna ou masmorra, o segundo visitante mantém o encontro.
 - Cidade — A Bolsa, o mercado, o laboratório e o fliperama ganharam coberturas próprias, portas mais altas e vitrines alinhadas.

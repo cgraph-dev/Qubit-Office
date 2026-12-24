@@ -1,5 +1,5 @@
 import {outdoorAmbient,sunlight} from '../../world/render/skyLight';
-import { entryLight } from './lamplight';
+
 import {
 
   effectiveHour,
@@ -21,7 +21,6 @@ export function cityAmbient(mode: DaylightMode) {
 export function cityLight(
   c: CanvasRenderingContext2D,
   mode: DaylightMode,
-  lots: Record<string, number[]>,
   a = cityAmbient(mode),
 ) {
   c.save();
@@ -31,38 +30,6 @@ export function cityLight(
   const view = c.getTransform();
   c.fillRect(-view.e / view.a, -view.f / view.d, c.canvas.width / view.a, c.canvas.height / view.d);
   sunlight(c,a.solar);
-  if (a.night > 0.01) {
-    c.globalCompositeOperation = 'screen';
-    c.globalAlpha = 0.73 * a.night;
-    for (const [id, lot] of Object.entries(lots)) {
-      if (
-        [
-          'forest',
-          'garden',
-          'farm',
-          'court',
-          'football',
-          'park',
-          'cave',
-          'cemetery',
-          'beach',
-          'marina',
-          'pool',
-          'dungeon',
-          'trailers',
-        ].includes(id)
-      )
-        continue;
-      const { x, y, radius } = entryLight(id, lot);
-      if ((x + radius) * view.a + view.e < 0 || (x - radius) * view.a + view.e > c.canvas.width ||
-          (y + radius) * view.d + view.f < 0 || (y - radius) * view.d + view.f > c.canvas.height) continue;
-      const glow = c.createRadialGradient(x, y, 2, x, y, radius);
-      glow.addColorStop(0, ['redstreet', 'cabaret', 'arcade', 'alley'].includes(id) ? '#ff3382' : '#ffa544');
-      glow.addColorStop(1, '#ffb45100');
-      c.fillStyle = glow;
-      c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-    }
-  }
   c.restore();
 }
 // World coordinates. Rain leaves short reflections outside the shelter posts,

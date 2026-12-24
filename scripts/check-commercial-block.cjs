@@ -19,7 +19,8 @@ const { chromium } = require('playwright-core');
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     p.setDefaultTimeout(15000);
-    await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=10&seed=2&lang=en&hora=13');
+    await p.addInitScript(sky => localStorage.setItem('qubit-city-local-weather', sky),process.env.CITY_SKY || 'clear');
+    await p.goto('http://127.0.0.1:4747/?mock=1&city=1&speed=0.001&sessions=10&seed=2&lang=en&hora=' + (process.env.CITY_HOUR || '13'));
     await p
       .locator('.ui-splash')
       .waitFor({ state: 'detached', timeout: 20000 })

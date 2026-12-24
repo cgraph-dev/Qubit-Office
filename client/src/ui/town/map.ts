@@ -6,6 +6,7 @@ import { cityLighting } from './cityLighting';
 import { prepareLights } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
+import { thresholdLights } from './thresholdLight';
 import {activityScale,cityScale,elevationTarget} from '../../art/town/cityScale';
 import {openAt} from './automaticDoor';
 import { stationPanel } from './stationPanel';
@@ -281,6 +282,7 @@ export function cityMap(
   // occupies the same world units as an actor in the activity layers.
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
+  const lightLandings = thresholdLights(lots);
   const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.
@@ -643,7 +645,7 @@ export function cityMap(
       const fit = Math.min(w / width, h / height);
       const outer = fringe.getContext('2d')!;
       outskirts(outer, (w - width * fit) / 2, (h - height * fit) / 2, width * fit, height * fit);
-      cityLight(outer, ctx.prefs.daylight, {});
+      cityLight(outer, ctx.prefs.daylight);
     }
     Object.assign(world.style, {
       width: width * scale + 'px',
@@ -1946,6 +1948,7 @@ export function cityMap(
     const incident = classic ? null : fire.advance(clock, pedestrians, scheduled);
     const waiting = vehicles?.advance(quiet.checked ? 0 : dt, pedestrians, scheduled,
       seconds => rides.forecast(clock + seconds), incident !== null);
+    const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     const manifests = new Map<number, { mask: number; count: number }>();
     if (draw) {
       for (const trip of rides.passengers.values()) {
@@ -1957,6 +1960,7 @@ export function cityMap(
       }
       prepareLights(c);
       terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0));
+      lightLandings(c, ambient.night, currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
     }
     if (draw && !classic) {
       if(protectedRoad){
@@ -3102,14 +3106,13 @@ export function cityMap(
         oy+358*groundY>0 && oy+300*groundY<canvas.height)
       trailGate(c, clock, ambient.night, true);
     if (!classic) dispatch(c, clock, true, incident,bypass);
-    const lowFx = sparse.getAttribute('aria-pressed') === 'true';
     if (!classic && !lowFx) cityEffects(c, clock, quiet.checked);
     if (!classic) {
       shoreFlock(c, clock, false);
       flights(c,clock,ambient.night);
       flurries(c,clock,lowFx);
     }
-    if (classic) cityLight(c, ctx.prefs.daylight, lots, ambient);
+    if (classic) cityLight(c, ctx.prefs.daylight, ambient);
     else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass, streetMask);
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     // Finish ground illumination before the airborne pass. Ground fixtures
@@ -3193,7 +3196,8 @@ export function cityMap(
           outer.save();
           outer.setTransform(fit, 0, 0, fit * pitch, x, y);
           terrain(outer, clock);
-          cityLight(outer, ctx.prefs.daylight, lots, ambient);
+          lightLandings(outer, ambient.night, false, 0, true);
+          cityLight(outer, ctx.prefs.daylight, ambient);
           outer.restore();
           overviewFrame = { scale: fit, ox: x, oy: y };
         }

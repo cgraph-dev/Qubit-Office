@@ -11,9 +11,9 @@ type Layer = { x?: number; y: number; glow?: (c: C, time: number, night: number)
 // Fixtures belong below actors. Apply this pass after actors and before aircraft.
 export function cityLighting(lots: Record<string, number[]>, layers: Layer[], streets: ReturnType<typeof streetLighting>) {
   const luminous = layers.filter(layer => layer.glow);
-  return (c: C, mode: Parameters<typeof cityLight>[1], ambient: NonNullable<Parameters<typeof cityLight>[3]>,
+  return (c: C, mode: Parameters<typeof cityLight>[1], ambient: NonNullable<Parameters<typeof cityLight>[2]>,
           clock: number, incident: Parameters<typeof serviceLights>[3], bypass: boolean, streetMask?: Path2D) => {
-    cityLight(c, mode, lots, ambient);
+    cityLight(c, mode, ambient);
     const { night } = ambient;
     illuminate(c, clock, night, streetMask);
     if (streetMask) {
