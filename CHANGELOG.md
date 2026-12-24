@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A torre do aeroporto ganhou uma galeria apoiada e um radar próprio. O ônibus circula longe dos telhados e a marquise acompanha as portas do terminal.
 - Cidade — As moradias ganharam varandas e entradas proporcionais. Persianas e gatos agora ficam dentro das janelas.
 - Cidade — As andorinhas passam atrás das fachadas. O hospital e a delegacia ganharam alas próprias, com janelas e bandeiras fora das placas.
 - Cidade — Bilheterias do cinema, máquinas do fliperama, estúdio, laboratório e vitrines da vida noturna agora respeitam o espaço das entradas.

@@ -35,3 +35,16 @@ export function eastThreshold(site: string): [number, number] {
 export function yardCart(t: number) {
   return 111 + 7 * Math.cos(t * 1.1);
 }
+
+// In terminal artwork coordinates. The bus stays below the runway lights,
+// above the hangar eaves and clear of the observation deck on the right.
+export function apronShuttle(t: number) {
+  return Math.round(88 + 17 * Math.sin(t * .55));
+}
+
+export function terminalEntry() {
+  const [centre, sill, half, rise] = eastLots.airport.door;
+  const canopy = sill - rise - 4;
+  const sidelight = 11 - half - 1;
+  return { canopy, sidelight, jambs: [centre - 11, centre + half + 1] };
+}

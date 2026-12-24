@@ -400,3 +400,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Production build and typecheck passed. Vitest passed 699 tests across 119 town and world files including residential clearance. Vite still warns about locale import extensions.
 - [x] Inspected ~/Projects/Qubit-City-Review/homes-dec25/review.jpg (day, open, Christmas and isolated lights), houses.jpg (15 closed and forced open), autumn-homes.png and crossing.png (both lights visible). Live Chromium demo views in live.jpg used main-GOCpNP4j.js with no recorded page errors.
 - [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Airport tower and passenger hall
+
+- [x] Attached radar and beacon supports to the gallery, fitted the terminal canopy and sidelights to the HQ threshold, and separated the shuttle from the hangars. Moved arrivals displays below the windows after close-up review.
+- [x] Client build and typecheck passed. All 701 tests across 119 town and world files passed including 361 shuttle samples and door clearance. Vite still warns about locale import extensions.
+- [x] Inspected ~/Projects/Qubit-City-Review/airfield-dec25/review.jpg (16 controlled frames including open doors, winter and isolated lights), apron.png and the live Chromium terminal on main-CeH4255v.js in airport-live.png. No recorded page errors.
+- [ ] Marina layout, remaining custom buildings, physical devices, exhaustive combinations and visual approval remain open.

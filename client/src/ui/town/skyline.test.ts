@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { cityScale, elevationTarget } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { eastLots } from './eastLots';
+import { apronShuttle, terminalEntry, eastLots } from './eastLots';
 import { docks, pierCenters } from './gardenWater';
 import { pierEntrances } from './landingLights';
 
@@ -25,5 +25,23 @@ it('keeps the airport berths clear of the headwall, walking path and adjacent hu
       expect(end + 8).toBeLessThan(302);
       if (i) expect(x - piers[i-1] - 2 * (19 + 10)).toBeGreaterThan(30);
     }
+  }
+});
+
+it('keeps the airport canopy and sidelights outside the moving door', () => {
+  const [x,y,half,rise] = eastLots.airport.door;
+  const { canopy, jambs, sidelight } = terminalEntry();
+  expect(canopy + 3).toBeLessThan(y - rise);
+  expect(sidelight).toBeGreaterThan(0);
+  expect(jambs[0] + sidelight).toBeLessThan(x - half);
+  expect(jambs[1]).toBeGreaterThan(x + half);
+  expect(jambs[1] + sidelight).toBeLessThan(284);
+});
+
+it('keeps the shuttle between the western taxiway and tower throughout a cycle', () => {
+  for (let i=0; i<=360; i++) {
+    const x=apronShuttle(i*Math.PI/180/.55);
+    expect(x-12).toBeGreaterThan(54);
+    expect(x+12).toBeLessThan(119);
   }
 });

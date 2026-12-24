@@ -13,7 +13,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { eastLots, yardCart } from './eastLots';
+import { apronShuttle, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -166,7 +166,7 @@ function terminal(c: C) {
     box(x, 48, 1, 26, '#feda70');
   }
   // Hatched exclusion zones and the apron service road.
-  for (const x of [6, 62, 448, 503]) {
+  for (const x of [6, 448, 503]) {
     box(x, 51, 33, 14, '#728596');
     for (let k = 0; k < 5; k++) {
       const u = x + 1 + k * 5;
@@ -183,6 +183,9 @@ function terminal(c: C) {
     box(x - 8, 60, 17, 1, ivory);
     box(x - 8, 62, 17, 1, ivory);
   }
+  // The shuttle bay uses the same service finish as the baggage lane.
+  box(58,50,61,16,'#58677b');
+  for(const y of [50,65]) box(58,y,61,.7,ivory);
   box(4, 115, 128, 13, '#58677b');
   box(4, 116, 128, 1, ivory);
   for (const x of [174, 326]) {
@@ -282,21 +285,33 @@ function terminal(c: C) {
   shape(ink,128,122,135,76,155,76,162,122);
   shape('#e6c79c',130,120,136,77,154,77,160,120);
   shape('#8c665b',151,77,154,77,160,120,154,120);
-  panel(140,76,10,44,teal);
-  for(let y=83;y<110;y+=7)glass(142,y,6,5);
-  panel(128,117,34,5,slate);
+  // The lift core continues beneath a supported gallery. Keep the
+  // observation glass inside the splayed corners of the cab.
+  panel(140,80,10,40,teal);
+  for(let y=86;y<=102;y+=8) glass(142,y,6,5);
+  for(const u of [137,152]) box(u,83,1,33,brass);
+  ledge(c,129,116,32,3,slate,brass);
+  panel(128,119,34,3,slate);
   panel(140,110,10,12,slate);
   box(141,111,8,2,brass);
+  for(const u of [142,145]) {
+    box(u,114,2.5,7,teal);
+    box(u,114,2.5,3,'#9dddde');
+  }
   shape(ink,120,64,170,64,164,81,126,81);
   shape(teal,122,65,168,65,163,78,127,78);
-  for(let i=0;i<5;i++)glass(125+i*8,65,8,10,i===2);
+  for(let i=0;i<5;i++) glass(127+i*7.25,68,7,9,i===2);
   ledge(c,122,78,46,3,teal,brass);
-  ledge(c,119,62,52,6,slate,brass);
-  panel(136,54,18,4,teal);
-  box(144,45,1,10,ink);
+  for(const u of [131,155]) panel(u,81,4,3,slate);
+  panel(135,54,20,9,teal);
+  for(let u=138;u<153;u+=3) box(u,56,1,4,slate);
+  shape(ink,119,62,132,57,158,57,171,62);
+  shape(teal,122,62,133,58,157,58,168,62);
+  ledge(c,119,62,52,5,slate,brass);
+  box(144,50,1,5,ink);
   for(const u of [126,162]){
-    box(u,53,1,6,ink);
-    box(u-1,52,3,2,'#ff6957');
+    box(u,55,1,7,ink);
+    box(u-1,54,3,2,'#ff6957');
   }
 
   for(const [x,width,count] of [[174,52,4],[318,56,4],[447,89,7]]){
@@ -326,9 +341,10 @@ function terminal(c: C) {
     box(x+1,85,1,37,brass);
   }
   panel(260,100,24,26,teal);
-  glass(262,102,20,10,true);
-  for(const u of [261,276]) glass(u,114,7,11);
-  ledge(c,263,116,18,3,slate,brass);
+  const { canopy, jambs, sidelight } = terminalEntry();
+  glass(262,103,20,canopy-104,true);
+  for(const u of jambs) glass(u,canopy+3,sidelight,122-canopy);
+  ledge(c,259,canopy,26,3,slate,brass);
   panel(258,80,28,16,slate);
   shape(ivory,271,82,273,82,274,86,282,90,282,91,273,89,273,92,276,94,268,94,271,92,271,89,262,91,262,90,270,86);
   ledge(c,254,99,36,4,teal,brass);
@@ -345,12 +361,12 @@ function terminal(c: C) {
   panel(435, 93, 14, 14, '#215371');
   for (let i = 0; i < 3; i++) box(437 + i * 4, 95, 3, 8, '#95dcde');
   box(435, 104, 14, 2, '#ffc76f');
-  // Gold canopy and paired arrivals boards leave the central door clear.
-  for (const x of [231, 294]) {
-    panel(x, 113, 19, 11, '#112342');
-    for (let j = 0; j < 3; j++) {
-      box(x + 2, 115 + j * 3, 4, 1, '#ffd378');
-      box(x + 8, 115 + j * 3, 9 - j, 1, '#72e2d7');
+  // Recess the displays in the plinth below the window sills.
+  for (const x of [232, 289]) {
+    panel(x,119,23,5,slate);
+    for(let j=0;j<2;j++) {
+      box(x+2,120+j*1.6,4,.8,brass);
+      box(x+8,120+j*1.6,11-j*3,.8,'#72e2d7');
     }
   }
 
@@ -1047,8 +1063,11 @@ function motion(c: C, id: string, t: number, night: number) {
       const k = Math.floor(t * 3) % 4;
       box(x + 2 + 4 * (x === 63 ? k : 3 - k), 2, 3, 3, '#fffde8');
     }
-    for (const x of [231, 294]) {
-      box(x + 8, 115 + Math.floor(t * .7) % 3 * 3, 8, 1, '#fff5c3');
+    // Reflections travel within the four lower passenger hall panes.
+    for (const x of [232,244,289,301]) {
+      const offset=2*Math.sin(t*1.3+x*.07);
+      box(x+2,110+offset,3,.6,'#fffada99');
+      box(x+6,110+offset,3,.6,'#fffada99');
     }
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
@@ -1061,29 +1080,31 @@ function motion(c: C, id: string, t: number, night: number) {
         for (const y of [9, 47]) lamp(c, 17 + 15 * i, y, on ? 7 : 4, night * (on ? 0.94 : 0.44), on ? 'amber' : 'ice');
       }
     }
-    const wind = Math.sin(t * 1.25);
-    for (let i = 0; i < 14; i++) {
-      const y = 46 + 0.24 * i + Math.sin(t * 3 - i * 0.36) * i * 0.12 + wind;
-      box(145 + i, y, 1.1, 5 - i * 0.22, i % 6 < 3 ? '#da4531' : ivory);
+    const shuttle = apronShuttle(t);
+    const heading = Math.cos(t * .55) > 0 ? 1 : -1;
+    c.save();
+    c.translate(shuttle, 52);
+    c.scale(heading,1);
+    box(-11,11,23,2,'#28395866');
+    panel(-11,0,23,11,'#ffd265');
+    box(-10,1,20,1,ivory);
+    for(let j=0;j<4;j++) box(-9+j*4,3,3,4,'#34597c');
+    box(7,3,4,5,'#19374c');
+    box(8,3,2,3,'#87cfdb');
+    box(-10,8,16,1,ivory);
+    for(const d of [-8,5]){
+      box(d,9,4,4,ink);
+      box(d+1,10,2,2,'#8499aa');
     }
-    box(144, 45, 2, 2, Math.cos(t * 4) > 0 ? '#ffcd72' : '#c44c45');
-    // Shuttle between the western apron and tower, clear of the service flight.
-    const shuttle = Math.round(92 + 22 * Math.sin(t * 0.55));
-    box(shuttle - 10, 65, 23, 2, '#28395866');
-    panel(shuttle - 11, 54, 23, 11, '#ffd265');
-    box(shuttle - 9, 55, 19, 1, ivory);
-    for (let j = 0; j < 5; j++) box(shuttle - 9 + j * 4, 57, 3, 4, '#34597c');
-    for (const d of [-8, 5]) {
-      box(shuttle + d, 63, 4, 4, ink);
-      box(shuttle + d + 1, 64, 2, 2, '#8499aa');
-    }
-    box(shuttle + (Math.cos(t * 0.55) > 0 ? 9 : -11), 61, 2, 2, ivory);
+    box(9,8,2,1,ivory);
+    box(-10,7,1,2,'#d94a3b');
+    c.restore();
     // Sweeping radar arm and a flexible windsock above the observation deck.
     const tip = 144 + Math.sin(t * 2.7) * 11;
     box(144, 51, 1, 6, ink);
     box(144, 51, tip - 144, 2, '#f9fcff');
     box(tip, 50, 2, 2, Math.cos(t * 2.7) > 0 ? '#ff7850' : '#ffc992');
-    box(509, 51, 1, 17, ink);
+    box(509, 51, 1, 22, ink);
     for (let j = 0; j < 12; j++)
       box(510 + j, 51 + j * 0.25 + Math.sin(t * 3 + j * 0.37), 1, 5 - j * 0.2, j % 6 < 3 ? ivory : '#ed6234');
     // The baggage train backs into the freight hall with the same hitch
@@ -1109,8 +1130,7 @@ function motion(c: C, id: string, t: number, night: number) {
     if (night > 0) {
       c.save();
       c.globalAlpha *= night;
-      for (const u of [20, 72, 145, 190, 354, 406, 486]) {
-        const y = u === 145 ? 78 : u < 100 ? 94 : 85;
+      for (const [u,y] of [[28,94],[75,94],[145,73],[200,97],[346,97],[409,101],[491,97]]) {
         const light = c.createRadialGradient(u, y, 0, u, y, 18);
         light.addColorStop(0, '#ffec9c89');
         light.addColorStop(1, '#ffd45a00');
