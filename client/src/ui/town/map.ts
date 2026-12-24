@@ -5,7 +5,7 @@ import { cityLighting } from './cityLighting';
 import { prepareLights } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
-import {activityScale,cityScale} from '../../art/town/cityScale';
+import {activityScale,cityScale,elevationTarget} from '../../art/town/cityScale';
 import {openAt} from './automaticDoor';
 import { stationPanel } from './stationPanel';
 import { trailGate } from './regional';
@@ -338,6 +338,10 @@ export function cityMap(
         follow.value = '';
         // Waterfront destinations include the working apron and approaches.
         // Leave the actual button bounds and the agent's destination untouched.
+        if (!classic && id === 'tower') {
+          frameHeadquarters();
+          return;
+        }
         const arrival = districts[id] ?? (
           !classic && id === 'island'
             ? { x: 3940, y: 1610, w: 1024, h: 732 }
@@ -355,7 +359,31 @@ export function cityMap(
     return b;
   });
   const headquarters = buttons.find(button => button.dataset.place === 'tower');
+  // Fit the crown and the steps together, including the space occupied by the feed.
+  function frameHeadquarters() {
+    const height = 2 * (elevationTarget('tower')! / pitch + setback('tower'));
+    follow.value = '';
+    frameDestination({x: homeX, y: homeY - height / 2, w: 340, h: height + 144}, 48, 1.4);
+  }
   let inspectAfter = Infinity;
+  let holdTimer: number | undefined;
+  function cancelHold() {
+    window.clearTimeout(holdTimer);
+    holdTimer = undefined;
+  }
+  function dismissTower() {
+    cancelHold();
+    delete map.dataset.inspectTower;
+  }
+  map.addEventListener('keydown', dismissTower);
+  function holdTower() {
+    holdTimer = undefined;
+    if (map.hidden || moved || pointers.size !== 1) return;
+    moved = true; // Consume the synthetic click following a long press.
+    drag = undefined;
+    map.dataset.inspectTower = 'true';
+    frameHeadquarters();
+  }
   headquarters?.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse') inspectAfter = performance.now() + 350;
   });
@@ -845,6 +873,7 @@ export function cityMap(
   });
   ro.observe(map);
   map.onwheel = (e) => {
+    dismissTower();
     e.preventDefault();
     if (!e.deltaY) return;
     factor *= e.deltaY < 0 ? 1.18 : 1 / 1.18;
@@ -860,8 +889,9 @@ export function cityMap(
     return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
   };
   map.onpointerdown = (e) => {
-    moved = false;
     if (e.button===2)return;
+    dismissTower();
+    moved = false;
     if (tools.contains(e.target as Node)) return;
     if (e.pointerType === 'touch') {
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -870,6 +900,9 @@ export function cityMap(
         moved = true;
         return;
       }
+    }
+    if (!classic && e.pointerType === 'touch' && headquarters?.contains(e.target as Node)) {
+      holdTimer = window.setTimeout(holdTower, 450);
     }
     drag = { x: e.clientX, y: e.clientY, cx, cy };
   };
@@ -888,6 +921,7 @@ export function cityMap(
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
     if (Math.hypot(dx, dy) > 5) {
+      cancelHold();
       moved = true;
       follow.value = '';
       map.setPointerCapture(e.pointerId);
@@ -897,6 +931,8 @@ export function cityMap(
     }
   };
   map.onpointercancel = map.onpointerup = (e: PointerEvent) => {
+    cancelHold();
+    if (e.type === 'pointercancel') dismissTower();
     pointers.delete(e.pointerId);
     drag = undefined;
   };
@@ -1206,6 +1242,11 @@ export function cityMap(
   const visible = new Map<string, {x: number; y: number}>();
   let origin = { x: me.x, y: me.y };
   map.addEventListener('contextmenu', (e) => {
+    if (holdTimer !== undefined || map.dataset.inspectTower) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (map.hidden || moved || tools.contains(e.target as Node)) return;
     const rect = world.getBoundingClientRect();
     const click = { x: (e.clientX-rect.left)/scale, y: (e.clientY-rect.top)/groundY };
@@ -2346,7 +2387,7 @@ export function cityMap(
           continue;
         // The tall projection is temporary so the blocks behind HQ remain
         // reachable. The pointer target is always the original lobby lot.
-        const inspect = layer.skyline && (now >= inspectAfter || headquarters?.matches(':focus-visible'));
+        const inspect = layer.skyline && (map.dataset.inspectTower || now >= inspectAfter || headquarters?.matches(':focus-visible'));
         const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer;
         streetMask ??= visibleLayer.streetMask;
         visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift);
@@ -3234,6 +3275,7 @@ export function cityMap(
       return ids;
     },
     dispose: () => {
+      dismissTower();
       parent.removeEventListener('team-placements',onPlacement);
       parent.removeEventListener('team-changed',onStaff);
       life.flush();

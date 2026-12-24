@@ -353,3 +353,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Masked background street and facade lights behind the expanded shaft. Inspected review.jpg in ~/Projects/Qubit-City-Review/hq-dec24 (street, inspected, Christmas, isolated lighting). ImageMagick AE on the 38x34 doorway crop at +361+700 found 14 differing pixels per pair, zero at 2% tolerance.
 - [x] Inspected close.png, hover.png, restored.png and keyboard.png in the Chromium demo of main-DkbL8H3W.js. No page errors recorded. npm run typecheck and npm run build:client passed. Vitest passed 695 tests in 118 files across the four town and world suites.
 - [ ] Touch-only inspection, other custom buildings, exhaustive combinations and visual approval remain open.
+
+### 2026-12-24 · Touch inspection of HQ
+
+- [x] A 450 ms hold frames the tower and suppresses accidental entry and the context gesture. Drag, pinch and cancellation clear the pending hold. Tapping the entrance still opens the office.
+- [x] Ran node scripts/check-city-hq-touch.cjs in mobile Chromium at 430 × 900. Hold, drag, pinch, cancellation and entry passed. Inspected flow.jpg and desktop.jpg in ~/Projects/Qubit-City-Review/hq-touch-dec24, including desktop hover and keyboard focus on main-DrUDp7di.js.
+- [x] npm run build:client and npm run typecheck passed. Vitest passed 695 tests in 118 files across the town and world suites.
+- [ ] Physical devices, remaining custom buildings, exhaustive combinations and visual approval remain open.

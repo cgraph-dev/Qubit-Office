@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — No mapa, mantenha o dedo sobre a sede para ver a torre inteira. Um toque rápido continua abrindo o escritório.
 - Cidade — Passe o mouse sobre a sede ou use o foco do teclado para ver os onze andares. Ao sair, a torre volta à altura do mapa para liberar a vista da rua.
 - Cidade — Mercado e café ganharam vitrines e toldos laterais. O hotel ganhou uma entrada recuada e o restaurante recebeu lanternas proporcionais. As luzes de festa seguem os beirais.
 - Cidade — As fachadas do cinema, estúdio, fliperama, laboratório e casas noturnas ganharam novas vitrines e marquises. Os telhados deixam a ciclovia livre.
