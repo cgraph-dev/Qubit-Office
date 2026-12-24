@@ -375,4 +375,5 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] The new clearance check initially failed at the fire station. Widened the frontage from 114 to 124, moved the flag to the roof and aligned brick piers between windows. All 697 tests across 118 town and world files passed, including 10 projection checks. Typecheck and production client build passed.
 - [x] Inspected 16 controlled views in ~/Projects/Qubit-City-Review/service-wings-dec24/review.jpg. Rows show daylight, open entrances (forced fire shutters and timed depot dispatch), Christmas trim and isolated lights without night grading.
 - [x] Chromium loaded main-CMWA68p4.js without recorded page errors. The attempted live zoom in close.png captured an overview only.
-- [ ] Live close-up verification, other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+- [x] Repeated the live zoom with a pan to clear the sidebar. Inspected depot-live.png with a vehicle in the right bay and the left shutter closed.
+- [ ] Live station, prison and fire station close-ups, other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
