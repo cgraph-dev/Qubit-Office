@@ -189,3 +189,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspect the [visible greenhouse reload](streets-dec24/circuit-reload.jpg). The resume check recorded 25 arrivals and departures using saved approaches. Zoom 17 stayed centered at (2960, 936).
 - [x] Client build, typecheck and all 539 town tests in 95 files passed.
 - [ ] Review individual structural and prop artwork and verify visible animations across weather and overlay states.
+
+## 24 December · Orchard glasshouses
+
+- [x] Inspect [four structures](streets-dec24/houses-glass.png) with closed doors, open doors and evening glass. The isolated renderer checked 16 distinct states including a second daylight frame and sampled the middle 12 units of each approach beyond the contact shadow.
+- [x] Check [the north pair in the built demo](streets-dec24/orchard.png). The saved approach test passed 25 arrivals and departures. Facade checks passed 40 distinct displays and 34 buildings at day, dusk and night. Typecheck, client build and 539 town tests passed.
+- [ ] Continue with individual quay stalls and remaining shared street props. All-weather and overlay coverage remains open.
