@@ -274,3 +274,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [ ] Maximum-zoom visual approval of Firefly Woods, the river mouth and garage forecourts remains open.
 
 - [x] Connected the highlands cascade to the spring basin with a shared animated water feeder, foam particles and matching edge materials. Focused littoral/wildlife tests passed, the full town/art/render suite passed 607 tests, and the street scan remained clean.
+
+## 2026-12-24 service forecourt material pass
+
+- [x] Replaced the depot and fire-service apron rectangles with the shared HQ pavement and asphalt patterns. Their world-aligned material phase now joins the surrounding sidewalk and carriageway instead of introducing a bespoke gray patch.
+- [x] Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 combinations. Client production build passed with only the existing Vite extensionless-import warning.
+- [ ] Maximum-zoom visual approval of both service forecourts remains open.
