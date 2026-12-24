@@ -795,8 +795,11 @@ export function* coast(
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
     const left = x - offset - width / 2;
-    r(left - 1, y - 2, width + 2, 13, '#68616a');
-    r(left, y, width, 10, '#827c7c');
+    // Keep service forecourts on the same material phase as the neighboring
+    // pavement and carriageway. The former bespoke gray rectangles made each
+    // garage/depot read like a pasted-on tile and broke the HQ street language.
+    r(left - 1, y - 2, width + 2, 13, sidewalkStone(c));
+    r(left, y, width, 10, asphalt(c));
     for (const u of [left, left + width - 0.75]) r(u, y, 0.75, 10, cream);
     for (let j = 0; j < width; j += 2) r(left + j, y + 9, 1, 1, '#e4bb69');
   }
