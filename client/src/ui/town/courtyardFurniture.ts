@@ -3,6 +3,9 @@ import type { FurnitureKind } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
+import { lamp } from './lamplight';
+import type { StreetLayer } from './frontage';
+import { readingSeats } from './expansion';
 import { basin } from './fountain';
 import { streetProp } from './streetProps';
 
@@ -64,5 +67,31 @@ export function neighborhoodSquare(c:C) {
     else basin(c,x,272);
     for(const dx of [-19,19])cafe(c,x+dx,307);
     for(const dx of [-32,32])furnish(c,'plant_tall',x+dx,274,'ficus');
+  }
+}
+
+// Use HQ sprite anchors and the same bulb rectangle as Lighting.lampHead.
+// Street layers and HQ sprites are both measured in actor pixels.
+export function readingLights(): StreetLayer[] {
+  const sprite = furnitureSprites('floor_lamp',undefined,0,{seed:227}).base;
+  const bulb = sprite.rects?.glow;
+  return readingSeats.map(([seat,y],i)=>{
+    const x = 2*(seat+(i ? 12 : -12)), feet = y*2;
+    const left = x-sprite.ax, top = feet-sprite.ay;
+    return {
+      x, y:feet,
+      paint(c){ c.drawImage(sprite.canvas,left,top); },
+      glow(c,_time,night){
+        if(bulb) lamp(c,left+bulb.x+bulb.w/2,top+bulb.y+bulb.h/2,32,night);
+      },
+    };
+  });
+}
+
+export function readingTerrace(c:C) {
+  for(const [x,y] of readingSeats){
+    lotFloor(c,'hearth',x-16,y-28,32,34);
+    furnish(c,'bookshelf',x,y-14);
+    bed(c,x-14,y+30,28,1);
   }
 }

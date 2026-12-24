@@ -337,14 +337,14 @@ function castleWalk(c: CanvasRenderingContext2D) {
 }
 
 // A second garden across the cemetery gate. Leave the public east-west path
-// at y=480 intact and align the private paving with the visitor's footsteps.
+// at y=636 intact and align the private paving with the visitor's footsteps.
 export const memorial = { x: 2635, y: 596, w: 50, h: 70 };
 export function memorialGarden(c: CanvasRenderingContext2D) {
   c.save();
   c.save(); c.translate(1584,156); castleWalk(c); c.restore();
   c.translate(memorial.x + memorial.w / 2 - 20, memorial.y);
   const { box: r } = tools(c);
-  // Side cloisters meet the crosswalk at y=480. The north end of
+  // Side cloisters meet the crosswalk at y=636. The north end of
   // each walk has a little arched shrine, clear of the main candle aisle.
   for (const center of [-2, 42]) {
     c.save();

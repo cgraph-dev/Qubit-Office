@@ -183,3 +183,12 @@ it('gives each estate gate an east and west exit and links both garden walks to 
   for(const x of [2612,2800])
     for(let y=392;y<=704;y+=4)expect(network.walkable(x/4,y/4)).toBe(true);
 });
+
+it('routes between the rose trellises and around both reading seats',()=>{
+  for(const y of [448,636]){
+    const path=directions(2612*2,y*2,2704*2,y*2);
+    expect(path.slice(-2)).toEqual([2704*2,y*2]);
+    for(let i=1;i<path.length;i+=2)expect(path[i]).toBe(y*2);
+  }
+  for(let y=388;y<=448;y+=4)expect(network.walkable(2656/4,y/4)).toBe(true);
+});

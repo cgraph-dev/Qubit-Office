@@ -10,7 +10,7 @@ import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
 import { districtStyle } from '../../world/layout/roomStyle';
-import { courtyardFurniture, furnish } from './courtyardFurniture';
+import { courtyardFurniture, furnish, readingLights, readingTerrace } from './courtyardFurniture';
 import { groundFinish, groundTransition, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
@@ -45,7 +45,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(fountainLayer(3027,448), ...resortLights(), ...waterFeatures());
+  layers.push(...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -221,6 +221,7 @@ export function districtGround(layers: StreetLayer[]) {
       for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 548, 15, 2);
     }
 
+    readingTerrace(c);
     // A continuous stone bond through the gates. The narrow centre aisle
     // passes between the cemetery and dungeon without covering their facades.
     c.save();

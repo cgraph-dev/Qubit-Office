@@ -127,7 +127,12 @@ export const estateCourts = [
   {left:2800, right:2952, seat:2872, aisle:620},
 ] as const;
 export const estateSeats = estateCourts.map(({seat,aisle})=>[seat,aisle-12] as const);
+export const readingSeats = [[2640,436],[2676,436]] as const;
 export const estateWalks = [
+  [2612,448,2704,448,2704,476],
+  [2656,388,2656,448],
+  ...readingSeats.map(([x,y])=>[x,y,x,448]),
+  [2612,636,2704,636],
   ...estateCourts.map(({left,right,aisle})=>[left,aisle,right,aisle]),
   ...estateSeats.map(([x,y])=>[x,y,x,y+12]),
   [2612,388,2612,704],
@@ -140,6 +145,7 @@ export const estateWalks = [
 export const publicSeats = [
   [3500,216],
   ...estateSeats,
+  ...readingSeats,
   [3392, 604],
   [3852, 460],
 ] as const;
