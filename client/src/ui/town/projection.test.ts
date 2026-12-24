@@ -1,4 +1,4 @@
-import { bays, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
+import { bays, displayCases, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -119,7 +119,12 @@ it('keeps animated marquees above door leaves and roof crowns south of the cycle
   for (const id of ['studio','cinema','arcade','tech','cabaret','alley']) {
     const [,base,width] = sites[id];
     const w=frontageWidth(id,width), h=facadeHeight(id,sites);
-    const y=facadeSignY(w,h,61);
+    const { sign: y, top, bottom, starts, width: span } = displayCases(w, h);
+    expect(top, id).toBeGreaterThan(y + 16);
+    expect(bottom - top, id).toBeGreaterThanOrEqual(13);
+    expect(span, id).toBeGreaterThanOrEqual(14);
+    expect(starts[0] + span + 1, id).toBeLessThan(50 - 16 * entranceScale(w, h).sx);
+    expect(starts[1], id).toBe(100 - starts[0] - span);
     expect(y,id).toBeGreaterThanOrEqual(50);
     expect(y+16,id).toBeLessThanOrEqual(97-17*entranceScale(w,h).sy);
     if (id==='studio' || id==='cinema') {

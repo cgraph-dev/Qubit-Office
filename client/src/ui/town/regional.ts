@@ -1,6 +1,6 @@
 import { tools } from '../../world/render/drawingTools';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
-import { facadeSignY } from '../../art/town/cityScale';
+import { displayCases, facadeSignY } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. Only the moving lanterns need another pass at street level.
@@ -475,6 +475,22 @@ export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
 }
 
 export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if (id === 'arcade') {
+    // Reflected motion keeps the ball inside each miniature brick-breaker screen.
+    const { starts, width, top, bottom } = displayCases(w, h);
+    c.save();
+    c.scale(w / 50, h / 50);
+    c.translate(-50, -100);
+    c.fillStyle = '#fff7b2';
+    for (const x of starts) {
+      const phase = t * 1.7 + x;
+      const u = x + width / 2 + (width / 2 - 4) * Math.sin(phase);
+      const v = bottom - 8 - (bottom - top - 13) * Math.abs(Math.sin(phase * 2));
+      c.fillRect(u - .7, v - .7, 1.4, 1.4);
+    }
+    c.restore();
+    return;
+  }
   if (id === 'police') {
     c.save();
     c.scale(w / 50, h / 50);

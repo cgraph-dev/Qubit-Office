@@ -377,3 +377,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Chromium loaded main-CMWA68p4.js without recorded page errors. The attempted live zoom in close.png captured an overview only.
 - [x] Repeated the live zoom with a pan to clear the sidebar. Inspected depot-live.png with a vehicle in the right bay and the left shutter closed.
 - [ ] Live station, prison and fire station close-ups, other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-24 · Entertainment and laboratory entrances
+
+- [x] Replaced six shared ground-floor window designs with cinema counters, animated arcade cabinets, broadcast booths, vented lab glazing, timber sills and draped display windows. Added case width, symmetry and door clearance checks at projected lot dimensions.
+- [x] Typecheck and production build passed. Vite reported extensionless locale imports. All 697 Vitest tests in 118 town and world files passed.
+- [x] Inspected ~/Projects/Qubit-City-Review/venue-wings-dec24/review.jpg (six venues, closed, open, winter trim and isolated lights) and controls.jpg (two arcade frames).
+- [x] Closed the previous live close-up gap for station, prison and fire station. Inspected station-live.png and live.jpg including cinema and arcade on main-DOwVuu2c.js in desktop Chromium demo mode. No recorded page errors. The arcade sign is partially obscured by flying birds in the live frame.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.

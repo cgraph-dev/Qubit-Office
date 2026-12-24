@@ -17,7 +17,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { civicSignY, entranceScale, facadeSignY, serviceOpening } from '../../art/town/cityScale';
+import { civicSignY, entranceScale, facadeSignY, displayCases, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -1016,7 +1016,8 @@ export function building(
       box(28, 1, 44, 4, '#93becd');
       box(2, 19, 96, 5, '#689cb4');
     } else roofDeck(c, id);
-    const signY = facadeSignY(w,h,61);
+    const cases = displayCases(w, h);
+    const signY = cases.sign;
     const neon = night || id === 'alley';
     const accent = id === 'arcade' || id === 'alley' ? '#7beae7' :
       id === 'cinema' ? '#ffcd78' : trim;
@@ -1070,11 +1071,53 @@ export function building(
         }
       }
       if (id === 'studio') box(x,signY,20,12,'#4e2034');
-      const bay = side < 0 ? 12 : 70;
-      const sill = signY+18;
-      box(bay-1,sill-1,20,78-signY,frame);
-      glass(bay+1,sill,16,92-sill,true);
-      ledge(c,bay-2,92,22,3,canopy,accent);
+      const left = cases.starts[side < 0 ? 0 : 1];
+      const { top, bottom, width } = cases;
+      const height = bottom - top;
+      box(left, top - 1, width, height + 2, frame);
+      if (id === 'cinema') {
+        // Brass ticket booths with a speaking grille and a projecting counter.
+        glass(left + 2, top + 1, width - 4, height - 5, true);
+        for (const dx of [-2, 0, 2]) r(left + width / 2 + dx, bottom - 7, 1, 2, gold);
+        ledge(c, left - 1, bottom - 4, width + 2, 2, '#992e42', cream);
+        for (let u = 2; u < width - 1; u += 3) r(left + u, bottom - 2, 1, 2, gold);
+      } else if (id === 'arcade') {
+        // Two cabinets under the hanging blade signs.
+        const rim = side < 0 ? '#55e6e2' : '#ff6596';
+        r(left + 1, top, width - 2, height, '#593775');
+        r(left + 2, top, width - 4, 1, rim);
+        box(left + 2, top + 2, width - 4, height - 7, '#132341');
+        for (let j = 0; j < 3; j++) {
+          r(left + 4 + j * 2.5, top + 3, 1.5, 1, rim);
+        }
+        r(left + width / 2 - 2, bottom - 7, 4, 1, cream);
+        r(left + 1, bottom - 4, width - 2, 3, ink);
+        r(left + 4, bottom - 6, 1, 4, cream);
+        disc(left + 4.5, bottom - 6, 1.4, rim);
+        for (const dx of [4, 7]) r(left + width - dx, bottom - 4, 2, 1, rim);
+      } else if (id === 'studio') {
+        // Soundproof control booth and a recessed tally lamp.
+        glass(left + 2, top + 4, width - 4, height - 5, side > 0);
+        r(left + 3, top, width - 6, 3, '#421e35');
+        r(left + 4, top + 1, width - 8, 1, '#ff7153');
+      } else if (id === 'tech') {
+        glass(left + 1, top, width - 2, height - 3, false);
+        for (let u = 2; u < width - 2; u += 2) r(left + u, bottom - 2, 1, 2, '#72bace');
+        r(left + 1, top, width - 2, 1, '#d7ffff');
+      } else if (id === 'alley') {
+        glass(left + 2, top, width - 4, height - 4, true);
+        for (let u = 1; u < width - 1; u += 3) r(left + u, bottom - 4, 2, 4, '#a35b3d');
+        ledge(c, left, bottom - 5, width, 1, '#763b32', cream);
+      } else {
+        glass(left + 2, top, width - 4, height - 1, true);
+        for (let j = 0; j < 5; j++) {
+          const span = 5 - j;
+          r(left + 1, top + j, span, 1, '#b93b68');
+          r(left + width - 1 - span, top + j, span, 1, '#b93b68');
+        }
+        r(left + 1, top, width - 2, 1, gold);
+      }
+      ledge(c, left - 1, bottom, width + 2, 3, canopy, accent);
     }
     ledge(c,6,signY+12,88,4,canopy,accent);
     if (names[id]) banner(names[id],night ? '#922059' : ink,signY);

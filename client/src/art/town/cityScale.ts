@@ -94,3 +94,11 @@ export function serviceOpening(site: keyof typeof bays, width: number, height: n
     top: 100 - 100 * (bay.height + 3) / height,
   };
 }
+
+// Both display cases leave room for the entrance sconces on narrow lots.
+// Coordinates use the same 100-unit elevation as the door and marquee.
+export function displayCases(w: number, h: number) {
+  const sign = facadeSignY(w, h, 61);
+  const inner = Math.min(30, Math.floor(50 - 18 * entranceScale(w, h).sx));
+  return { sign, top: sign + 18, bottom: 92, width: inner - 11, starts: [11, 100 - inner] };
+}
