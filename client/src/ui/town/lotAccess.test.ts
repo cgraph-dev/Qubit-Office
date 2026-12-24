@@ -158,3 +158,28 @@ it('connects the fountain, western habitats, school walk and zoo gate without de
   }
   expect(directions(6064,776,6064,1088).slice(-2)).toEqual([6064,1088]);
 });
+
+it('crosses all four estate courts directly, keeping seated visitors off the through lanes', () => {
+  for(const [left,right] of [[2480,2612],[2800,2952]]) {
+    for(const y of [476,620]){
+      for(let x=left;x<=right;x+=4) expect(network.walkable(x/4,y/4)).toBe(true);
+      for(const [a,b] of [[left,right],[right,left]]){
+        const route = directions(a*2,y*2,b*2,y*2);
+        expect(route.slice(-2)).toEqual([b*2,y*2]);
+        for(let i=1;i<route.length;i+=2) expect(route[i]).toBe(y*2);
+      }
+      const seat=publicSeats.find(([u,v])=>u>left && u<right && v===y-12);
+      expect(seat).toBeDefined();
+      for(let v=y-12;v<=y;v+=4)expect(network.walkable(seat![0]/4,v/4)).toBe(true);
+    }
+  }
+});
+
+it('gives each estate gate an east and west exit and links both garden walks to the perimeter',()=>{
+  for(const id of ['castle','cemetery','dungeon']){
+    const [x,y]=lots[id];
+    for(const offset of [-8,8])expect(network.walkable((x+offset)/8,y/8)).toBe(true);
+  }
+  for(const x of [2612,2800])
+    for(let y=392;y<=704;y+=4)expect(network.walkable(x/4,y/4)).toBe(true);
+});

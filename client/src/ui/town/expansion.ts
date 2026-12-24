@@ -75,11 +75,6 @@ export const avenues = [
   [2260, 556, 2480, 556],
   [2540, 164, 2540, 328],
   [3360, 516, 3472, 516],
-  [2732, 512, 2764, 512],
-  [2480, 472, 2544, 472],
-  [2480, 612, 2544, 612],
-  [2868, 392, 2868, 468],
-  [2868, 704, 2868, 612],
   [3360, 604, 3464, 604],
   // Campus side streets stop at the public concourse, clear of the runway.
   [3472, 388, 3472, 532, 3464, 532, 3464, 684],
@@ -103,9 +98,6 @@ export const avenues = [
   [3500,164,3500,216],
   [2816, 164, 2816, 328],
   [3728, 164, 3728, 328],
-  [2704, 704, 2704, 512, 2748, 512],
-  [2660, 580, 2704, 580],
-  [2704, 672, 2748, 672],
   [2480, 704, 2480, 1040, 3008, 1040, 3008, 704],
   [2744, 1020, 2744, 1040],
   [3360, 388, 3360, 684],
@@ -126,12 +118,28 @@ export const avenues = [
   [3008, 1040, 3008, 1080, 4144, 1080, 4144, 684, 4100, 684],
 ];
 
+// Like HQ's corridor, seats occupy a side bay, with a clear lane in front.
+// Coordinates are in landscape units, with two walking cells per HQ tile.
+export const estateCourts = [
+  {left:2480, right:2612, seat:2556, aisle:476},
+  {left:2480, right:2612, seat:2556, aisle:620},
+  {left:2800, right:2952, seat:2872, aisle:476},
+  {left:2800, right:2952, seat:2872, aisle:620},
+] as const;
+export const estateSeats = estateCourts.map(({seat,aisle})=>[seat,aisle-12] as const);
+export const estateWalks = [
+  ...estateCourts.map(({left,right,aisle})=>[left,aisle,right,aisle]),
+  ...estateSeats.map(([x,y])=>[x,y,x,y+12]),
+  [2612,388,2612,704],
+  [2800,392,2800,704],
+  [2612,476,2704,476,2704,672,2800,672],
+  [2612,580,2704,580],
+  [2704,512,2800,512],
+  [2704,672,2704,704],
+];
 export const publicSeats = [
   [3500,216],
-  [2544, 472],
-  [2544, 612],
-  [2868, 468],
-  [2868, 612],
+  ...estateSeats,
   [3392, 604],
   [3852, 460],
 ] as const;

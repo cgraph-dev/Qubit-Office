@@ -9,12 +9,13 @@ import { streetProp } from './streetProps';
 import { roadVehicle } from './vehicles';
 import {basin,fountainLayer} from './fountain';
 import { resort, resortLights } from './resort';
-import { courtyardFurniture } from './courtyardFurniture';
+import { districtStyle } from '../../world/layout/roomStyle';
+import { courtyardFurniture, furnish } from './courtyardFurniture';
 import { groundFinish, groundTransition, lotFloor } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -71,6 +72,11 @@ export function districtGround(layers: StreetLayer[]) {
     // the crossing at 148 previously covered the expressway's north lane.
     walks.moveTo(x === 2260 && y === 556 ? 2302 : x, x === 2260 && y === 148 ? 132 : y);
     for (let i = 0; i < rest.length; i += 2) walks.lineTo(rest[i], rest[i + 1]);
+  }
+  const cloisters = new Path2D();
+  for (const [x,y,...rest] of estateWalks) {
+    cloisters.moveTo(x,y);
+    for(let i=0;i<rest.length;i+=2) cloisters.lineTo(rest[i],rest[i+1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
   const parkingRows = [92,156,216,280];
@@ -137,7 +143,8 @@ export function districtGround(layers: StreetLayer[]) {
       c.drawImage(tree.canvas,x-tree.ax,683-tree.ay,tree.width,tree.height);
     }
     c.restore();
-    lotFloor(c,'crystal',...estate,16);
+    const stone = districtStyle('castle');
+    lotFloor(c,stone,...estate);
     lotFloor(c,'grass',2500,400,440,292,20);
     const shade=c.createRadialGradient(2720,546,60,2720,546,229);
     shade.addColorStop(0,'#34295388');
@@ -150,14 +157,12 @@ export function districtGround(layers: StreetLayer[]) {
       for (const y of [416, 562]) {
         const u = x + w / 2;
         lotFloor(c,'grass',x,y,w,114,10);
-        lotFloor(c,'crystal',u-33,y,66,114,9);
-        for (let i = 0; i < 4; i++) {
-          bed(c, x + 8, y + 18 + i * 27, 18, 2);
-          bed(c, x + w - 26, y + 18 + i * 27, 18, 2);
+        lotFloor(c,stone,u-33,y,66,114);
+        for (const offset of [18,43,89,110]) {
+          bed(c, x + 8, y + offset, 18, 2);
+          bed(c, x + w - 26, y + offset, 18, 2);
         }
-        for (const v of [y + 24, y + 87]) {
-          // East entrances run north/south. Leave a dry approach to each bench.
-          if (x === 2810 && (y === 416 ? v < 462 : v > 612)) continue;
+        for (const v of (x === 2810 ? [y+91] : [y+17,y+91])) {
           // Distinct landmarks for each side of the cloister.
           if(x===2810){
             c.save();c.translate(u,v);
@@ -184,7 +189,7 @@ export function districtGround(layers: StreetLayer[]) {
             c.restore();continue;
           }
           if(y===562){
-            if(v===586){
+            if(v===579){
               // Sun dial
               oval(u,v,21,15,'#342c43');oval(u,v-2,19,13,'#c8af7c');
               for(let i=0;i<12;i++)oval(u+15*Math.cos(i*Math.PI/6),v-2+10*Math.sin(i*Math.PI/6),1,1,'#62413f');
@@ -198,7 +203,7 @@ export function districtGround(layers: StreetLayer[]) {
             }
             continue;
           }
-          if(v===440){
+          if(v===433){
             for(const dx of [-10,10]){
               const pine=streetProp('pine',u+dx,v);
               c.drawImage(pine.canvas,u+dx-11,v-20,22,36);
@@ -214,6 +219,19 @@ export function districtGround(layers: StreetLayer[]) {
         }
       }
       for (let j = 0; j < 6; j++) bed(c, x + j * (w / 6), 548, 15, 2);
+    }
+
+    // A continuous stone bond through the gates. The narrow centre aisle
+    // passes between the cemetery and dungeon without covering their facades.
+    c.save();
+    c.strokeStyle=groundFinish(c,stone);
+    c.lineJoin='round';
+    c.lineCap='butt';
+    c.lineWidth=12;
+    c.stroke(cloisters);
+    c.restore();
+    for(const [x,y] of estateSeats){
+      for(const sign of [-1,1]) furnish(c,'plant_tall',x+sign*20,y,'bonsai');
     }
 
     // Ground under the zoo annex and the school's entrance square.
@@ -485,12 +503,7 @@ export function lake(c: C) {
 
 export function districtLife(c: C, t: number, night: number) {
   const { box, oval } = tools(c);
-  for (const [x, y] of [
-    [2544, 472],
-    [2544, 612],
-    [2868, 468],
-    [2868, 612],
-  ]) {
+  for (const [x, y] of estateSeats) {
     for (let i = 0; i < 8; i++) {
       const u = x + Math.sin(i * 4 + t * 0.6) * 26,
         v = y + Math.cos(i * 3 + t) * 28;
