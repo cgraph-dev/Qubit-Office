@@ -18,7 +18,7 @@ import { beachAt, beachClock, volleyDuration } from './idle';
 import { beachBar, beachLife, beachAction, beachFacilities, beachSignals } from './beach';
 import { pixelClip } from '../../art/town/pixel';
 import { parkGuestAge, parkSet } from './match';
-import { gardenPath, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
+import { benchRow, gardenPath, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
 import { speaker } from './conversation';
 import { tools } from '../../world/render/drawingTools';
 import { bandstand, seat, grounds } from '../../art/town/horticulture';
@@ -72,7 +72,7 @@ function landscape(id: string) {
     }
   }
   // Leave the central approach and all bench fronts clear.
-  for (const x of gardenSeats) seat(c, x, 186, 'grove');
+  for (const x of gardenSeats) seat(c, x, benchRow, 'grove');
   rail(3, 211, 144);
   rail(237, 211, 144);
   for (const x of [6, 64, 126, 236, 295, 352]) roses(x, 211, 28, x % 3);
@@ -81,15 +81,15 @@ function landscape(id: string) {
     const [rim, enamel, gold, light] = finishes[house];
     // Flush enamel roundel where the market walk meets the garden axis.
     for (const [radius, color] of [[17, rim], [16, gold], [14, enamel], [12, rim]] as const)
-      oval(189, 148, radius, radius, color);
+      oval(192, 148, radius, radius, color);
     c.save();
-    c.translate(189, 148);
+    c.translate(192, 148);
     c.scale(2, 2);
     motif(c, house, -3.5, -3.5, light);
     c.restore();
     for (let i = 0; i < 12; i++) {
       const a = i * Math.PI / 6;
-      oval(189 + Math.cos(a) * 13, 148 + Math.sin(a) * 13, 1, 1, gold);
+      oval(192 + Math.cos(a) * 13, 148 + Math.sin(a) * 13, 1, 1, gold);
     }
     for (const y of [134, 161]) {
       for (let x = 7; x < 384; x += 16) {
@@ -238,12 +238,12 @@ function landscape(id: string) {
       r(x - 1, 57, 10, 2, '#eab459');
     }
     // Produce stall beside the lane, with a striped scalloped awning.
-    for (const x of [107, 152]) r(x, 174, 3, 19, '#673c32');
-    r(105, 185, 52, 9, '#5a3739');
+    for (const x of [107, 152]) r(x, 174, 3, 14, '#673c32');
+    r(105, 180, 52, 9, '#5a3739');
     for (let i = 0; i < 10; i++) {
-      r(106 + i * 5, 186, 4, 7, '#be7145');
-      r(106 + i * 5, 180, 4, 5, ['#f5b534', '#88c541', '#e95436'][i % 3]);
-      r(106 + i * 5, 180, 3, 1, cream);
+      r(106 + i * 5, 181, 4, 7, '#be7145');
+      r(106 + i * 5, 178, 4, 5, ['#f5b534', '#88c541', '#e95436'][i % 3]);
+      r(106 + i * 5, 178, 3, 1, cream);
     }
     for (let i = 0; i < 8; i++) {
       const x = 103 + i * 7;
@@ -516,8 +516,7 @@ export function outdoorsScene(
     const s = streetProp(kind,x+(id==='farm'?1280:520),y+230,seed);
     c.save();
     c.translate(x, y);
-    if (kind === 'tree' || kind === 'pine') c.transform(1, 0, 0.045 * Math.sin(x + t * 1.7), 1, 0, 0);
-    if (kind === 'pine') c.scale(0.65, 0.65);
+    if (kind === 'tree') c.transform(1, 0, 0.045 * Math.sin(x + t * 1.7), 1, 0, 0);
     c.drawImage(s.canvas,-s.ax,-s.ay,s.width,s.height);
     c.restore();
   }
@@ -809,10 +808,9 @@ export function outdoorsScene(
     grounds(c, id, onMap);
     for (let x = 11; x < 384; x += 33) {
       if (id !== 'park' && ((id !== 'farm' && x < 159) || x > 222)) prop('tree', x, 41);
-      if (x < 159 || x > 222) prop('pine', x, 224);
     }
     for (const x of gardenSeats) {
-      prop('lamp', x + 16, 186);
+      prop('lamp', x + 16, benchRow);
     }
     c.drawImage(landscape(id), 0, 0, 384, 224);
     if (id === 'farm') {

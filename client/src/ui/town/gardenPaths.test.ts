@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { gardenPath, joggerAt, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
+import { benchWalks, gardenPath, joggerAt, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
 
 for (const site of ['garden', 'farm', 'park']) {
   it(site + ' uses both approach lanes and both visitors return to their bench walk', () => {
@@ -76,4 +76,13 @@ it('varies walking time by distance and resident while preserving lanes and the 
   expect(parkBenchPath(26, 1, 1).x).not.toBe(parkBenchPath(26, 1, 2).x);
   expect(parkBenchPath(26, 1.5).seated).toBe(false);
   expect(parkBenchPath(76, 1.5).seated).toBe(true);
+});
+
+it('keeps both companions on the painted bench walks from arrival to departure',()=>{
+  for(const seat of gardenSeats)for(const lane of [-7,7])for(let tick=0;tick<=360;tick++){
+    const {x,y}=parkBenchPath(seat,tick/60,0,lane);
+    expect(benchWalks.some(([a,b,u,v,width])=>a===u
+      ? Math.abs(x-a)<=width/2 && y>=v && y<=b
+      : Math.abs(y-b)<=width/2 && x>=a && x<=u)).toBe(true);
+  }
 });

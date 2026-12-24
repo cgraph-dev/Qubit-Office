@@ -135,7 +135,7 @@ export function farmMarket(c: C, t: number, actor: (x: number, y: number, pose: 
     if (!h.picked) produce(225, 163);
     else produce(x - 5 * h.lift, y + 13 - 19 * h.lift - 10 * Math.sin(h.lift * Math.PI));
   } else {
-    for (let i = 0; i < 3; i++) produce(127 + i * 7, 183);
+    for (let i = 0; i < 3; i++) produce(127 + i * 7, 180);
   }
   const time = t % 12;
   const approach = Math.min(1, time / 6, (12 - time) / 4);

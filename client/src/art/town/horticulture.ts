@@ -2,7 +2,7 @@ import { groundFinish, lotFloor } from './surfaces';
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge } from './roofForms';
-import { gardenSeats, runningTrail } from './gardenPaths';
+import { benchWalks, benchAisle, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
 import { paintOrganicGround } from './terrainComposition';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
@@ -242,22 +242,36 @@ export function bandstand(c: C) {
   c.restore();
 }
 
+// Paint each course across the entire network before the next, so meeting
+// paths share their tile origin and never draw a curb across a junction.
+function paveWalks(c:C, site:string) {
+  const links = site === 'farm' ? [] : [51,322].map(x => [x,benchAisle,x,149,14]);
+  const paths = [...benchWalks,...links].map(([x,y,u,v,width]) =>
+    ({line:new Path2D(`M${x} ${y}L${u} ${v}`),width}));
+  if(site==='park') paths.push(
+    {line:new Path2D(runningTrail+' M95 149V130 M288 149V110'),width:17},
+    {line:new Path2D('M192 149V50'),width:24},
+  );
+  c.save();
+  c.lineCap='butt';
+  c.lineJoin='round';
+  const tile=groundFinish(c,site==='farm'?'hearth':'grove');
+  for(const [extra,paint] of [[4,'#847558'],[2,'#f3d9a1'],[0,tile]] as const){
+    c.strokeStyle=paint;
+    for(const {line,width} of paths){
+      c.lineWidth=width+extra;
+      c.stroke(line);
+    }
+  }
+  c.restore();
+}
+
 // Painted once into the park cache. Keep the entrance centred on the
 // north-south pedestrian route and the activity path clear at y=149.
 export function parkGround(c: C) {
   const { box, oval, stroke } = tools(c);
   c.save();
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  const trails = runningTrail + ' M190 224V50 M288 149V112';
-  const promenade = 'M26 196H352 ' + gardenSeats.map(x => 'M' + x + ' 196V186').join(' ');
-  for(const [path,width] of [[trails,17],[promenade,11]] as const){
-    const line=new Path2D(path);
-    c.strokeStyle=groundFinish(c,'grove');
-    for(const [extra,opacity] of [[7,.18],[4,.45],[0,1]]){
-      c.lineWidth=width+extra;c.globalAlpha=opacity;c.stroke(line);
-    }
-  }
+  paveWalks(c,'park');
   const pond = new Path2D('M38 92Q46 60 92 70C138 54 175 76 160 105Q151 136 100 123C72 137 22 125 38 92Z');
   for (const [w, col] of [
     [10, '#4e8340'],
@@ -328,19 +342,16 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
     };
     if (id === 'park') parkGround(g);
     else {
-      path(168, 0, 42, 224);
+      paveWalks(g,id);
+      path(171, 0, 42, 224);
       path(0, 132, 384, 32);
 
     }
     if (id === 'garden') {
       // Connect both planting courts to the main promenade and pool.
-      path(13, 33, 155, 12);
+      path(13, 33, 158, 12);
       path(210, 33, 162, 12);
       path(283, 112, 13, 20);
-      path(33, 164, 10, 28);
-      path(80, 164, 9, 28);
-      path(295, 164, 10, 28);
-      path(354, 164, 10, 28);
       path(13, 43, 12, 90);
       path(141, 43, 12, 90);
       path(77, 43, 13, 90);
@@ -372,13 +383,7 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
         r(x - 2, y - 3, 4, 3, '#ffc4db');
       }
       for (const x of [224, 352]) for (const y of [59, 83, 107]) bed(g, x, y, 17, 2);
-      // Four new parterres flank the entry. Keep the lamp and seat sockets open.
-      for (const x of [104, 221]) {
-        for (const y of [180, 198]) {
-          bed(g, x, y, 49, (x + y) % 4);
-        }
-      }
-      for (const x of [50, 315]) bed(g, x, 182, 18, 1);
+      for (const x of [104, 221]) bed(g, x, 183, 49, 2);
     }
     cache.set(key, sheet);
   }
