@@ -1,0 +1,31 @@
+# World refactor
+
+Baseline c2bf20bf. Open boxes require further evidence.
+
+- [ ] All world areas follow a unified art direction.
+- [ ] Terrain uses a centralized material system.
+- [ ] Ground tiles have consistent dimensions and pixel density.
+- [ ] Pavement colors are controlled and consistent.
+- [ ] Buildings no longer generate arbitrary ground surfaces.
+- [ ] Road classes have standardized dimensions.
+- [ ] Road intersections connect correctly.
+- [ ] Lane markings are continuous.
+- [ ] Sidewalks connect correctly.
+- [ ] Lots follow standardized placement rules.
+- [ ] Downtown has convincing urban density.
+- [ ] Commercial areas have coherent street frontage.
+- [ ] Residential areas feel like organized neighborhoods.
+- [ ] Buildings share consistent rendering standards.
+- [ ] Incompatible assets have been replaced or corrected.
+- [ ] Decorations follow contextual placement rules.
+- [ ] Waterfront areas are properly integrated.
+- [ ] Biomes have distinct but compatible visual identities.
+- [ ] Camera and rendering behavior are consistent.
+- [ ] Depth sorting works correctly.
+- [ ] UI labels are visually consistent.
+- [ ] The entire existing map has been migrated.
+- [ ] Gameplay functionality remains intact.
+- [ ] Automated checks pass.
+- [ ] The actual rendered game has been inspected.
+- [ ] Before-and-after screenshots are available.
+- [ ] Documentation reflects the implemented architecture.
