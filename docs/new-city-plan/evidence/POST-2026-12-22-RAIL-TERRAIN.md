@@ -263,3 +263,5 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] The airport and district approach now uses the same direct raster-union boundary as the civic carriageway. Tight shuttle, parking and service joins no longer pass through the quadratic boundary smoother.
 - [x] Focused street and sidewalk tests passed 33 tests. The full town, art and world-render suite passed 607 tests. The street surface scan passed with 21,483 samples, 0 paint misses, 0 blocked samples and 756 combinations.
 - [ ] A maximum-zoom capture of the airport approach is still required for visual sign-off.
+
+- [x] Client production build passed after the airport boundary change. Vite still emits its existing extensionless-import future-config warning, with no build failure.
