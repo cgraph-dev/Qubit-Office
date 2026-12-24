@@ -452,7 +452,10 @@ export function* coast(
     for(let y=0;y<network.h;y++) for(let x=0;x<cityWidth/4;x++){
       if(network.walkable(x,y)) g.fillRect(x*4-11,y*4-11,22,22);
     }
-  },7);
+  // Walk surfaces are a raster union of the full pedestrian network. Keep
+  // the surveyed curb boundary direct at junctions so smoothing cannot bow a
+  // sidewalk into the carriageway or leave a wedge over a lot entrance.
+  },7,false);
   c.save();
   c.clip(shore);
   paintSurface(c,walks,pavingFinish,false);
