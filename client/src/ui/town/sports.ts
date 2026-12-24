@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { cityEffect } from './cityEffect';
 import { scoreBoard, streak, strike, teamColors } from './sportEffects';
 import { matchAt, lockerAt, period, finalWhistle } from './match';
@@ -137,8 +138,8 @@ function grounds(soccer: boolean) {
   tile.height = 304;
   const c = tile.getContext('2d')!,
     r = rect.bind(null, c);
-  r(0, 0, 384, 304, '#559b5e');
-  for (let j = 0; j < 1800; j++) r((j * 173) % 384, (j * j * 13) % 307, 2, 1, j % 2 ? '#7aba67' : '#438858');
+  c.fillStyle=groundFinish(c,soccer?'grass':'transit');
+  c.fillRect(0,0,384,304);
   for (const x of [66, 318]) {
     const side = x < 192 ? 1 : -1;
     c.save();
@@ -191,11 +192,13 @@ function grounds(soccer: boolean) {
     span = 384 - 2 * edge;
   r(edge - 9, 22, span + 18, 265, '#36544c');
   r(edge - 8, 21, span + 16, 262, soccer ? '#58a147' : '#856f69');
-  for (let j = 0; j < 12; j++)
-    r(edge - 6, 26 + j * 21, span + 12, 21, soccer ? (j % 2 ? '#81bd52' : '#71ad4e') : '#a08b83');
-  if (!soccer) {
-    for (let i = 0; i < 1100; i++)
-      r(87 + ((i * 71) % 210), 26 + ((i * 1237) % 252), 1 + (i % 3), 1, i % 3 ? '#61455121' : '#f9dcb02b');
+  c.fillStyle=groundFinish(c,soccer?'grass':'hearth');
+  c.fillRect(edge-6,26,span+12,252);
+  if (soccer) {
+    for(let j=0;j<12;j++)
+      r(edge-6,26+j*21,span+12,21,j%2?'#bced5955':'#39864133');
+  } else {
+    r(edge-6,26,span+12,252,'#bb653932');
     for (const x of [112, 272])
       for (const y of [6, 287]) {
         r(x - 2, y, 4, 11, ink);

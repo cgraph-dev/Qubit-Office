@@ -1,3 +1,5 @@
+import { streetRoom } from './streetRooms';
+import { groundFinish } from '../../art/town/surfaces';
 import { glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -60,8 +62,10 @@ export function dock(c: C) {
   // The receiving yard opens onto a continuous timber apron. Keep the centre
   // gate and the three finger piers clear for the walking network.
   r(4, 659, 308, 113, '#544959');
-  for (let y = 660; y < 769; y += 7)
-    for (let x = 5; x < 306; x += 14) r(x, y, 13.7, 6.6, (x + y) % 3 ? '#a69988' : '#b2a593');
+  c.fillStyle=groundFinish(c,'transit');
+  c.fillRect(5,660,306,96);
+  c.fillStyle=groundFinish(c,'coast');
+  c.fillRect(5,756,306,14);
   for (const x of sheds) {
     r(x - 37, 691, 76, 45, '#46304255');
     r(x - 36, 683, 72, 48, ink);
@@ -73,8 +77,12 @@ export function dock(c: C) {
     for (const d of [-1, 1]) {
       const u = x + d * 23;
       r(u - 7, 704, 14, 13, ink);
-      for (let j = 0; j < 3; j++)
-        for (let k = 0; k < 2; k++) r(u - 6 + j * 4, 705 + k * 6, 3, 5, k ? '#6da4b1' : '#bad7d4');
+      // Glaze the fish hall, shipping office and customs records room.
+      const display=streetRoom(x===72?'market':x===148?'port':'police','window');
+      c.drawImage(display,d<0?0:display.width/2,0,display.width/2,display.height,u-6,705,12,11);
+      r(u-6,705,12,11,'#81dffa33');
+      for(const dx of [-3,1,5])r(u+dx,705,1,11,ink);
+      r(u-6,710,12,1,ink);
       const [edge,panel,gold,light]=finishes[x===72?'coast':x===148?'hearth':'transit'];
       r(u-8,717,16,6,edge);
       r(u-7,718,14,4,panel);
@@ -88,7 +96,7 @@ export function dock(c: C) {
     }
     r(x - 13, 703, 26, 27, ink);
     // Recessed loading bay. The shutter moves on the same clock as its porter.
-    r(x - 11, 704, 22, 24, '#302941');
+    c.drawImage(streetRoom(x===72?'market':x===148?'port':'depot','door'),x-11,704,22,24);
     r(x - 11, 725, 22, 4, '#79595a');
     for (const [dx,y] of [[-10,717],[-1,717],[-6,708]]) {
       r(x + dx, y, 9, 9, ink);
@@ -258,7 +266,9 @@ function quayLife(c: C, t: number) {
       r(mast + 1 + i, y, 1.1, 7 - i * 0.46, i < 3 ? pale : x === 148 ? '#e95235' : '#327ca3');
     }
     const cycle = (t + (x === 72 ? 189 : 231)) % 14;
-    const lift = x === 148 ? 0.65 : Math.min(1, Math.max(0, Math.abs(7 - cycle) - 5) / 1.5);
+    const loading = Math.min(1, Math.max(0, Math.abs(7 - cycle) - 5) / 1.5);
+    // Keep headroom under the shipping office shutter throughout the cycle.
+    const lift = x === 148 ? .65+.35*loading : loading;
     const length = Math.round(24 - 21 * lift);
     for (let j = 0; j < length; j += 3) {
       r(x - 11, 704 + j, 22, Math.min(3, length - j), '#60738c');

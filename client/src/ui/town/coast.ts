@@ -1,3 +1,4 @@
+import { furnish } from './courtyardFurniture';
 import { tools } from '../../world/render/drawingTools';
 import { paintCycleways } from './cycleways';
 import { plantingSpace, overlaps } from './planting';
@@ -113,6 +114,8 @@ export function* coast(
     if (Math.abs(x - 111) < 18 && Math.abs(y - 179) < 15) return;
     if (kind === 'tree' || kind === 'pine' || kind === 'flowers' || kind === 'bush') {
       if (residentialPlot(x, y)) return;
+      // The trunk may be outside the fire ring while the crown hides a seat.
+      if (Math.abs(x-133)<18+k*s.width/2 && y>126 && y-s.ay*k/groundPitch<162) return;
       if (Math.abs(x-1464)<106+s.width*k/2 && y>215 && y-s.ay*k/groundPitch<354) return;
       if (x > 2270 && y >= 76 && y - s.ay*k/groundPitch < 122) return;
       if (x >= 2240 && [132,556].some(lane => y >= lane-14 && y-s.ay*k/groundPitch <= lane+14)) return;
@@ -819,6 +822,9 @@ export function* coast(
       line(clearing, 10, '#d4a867');
       disc(133, 146, 19, '#707e3f');
       disc(133, 146, 17, '#dbb476');
+      furnish(c,'bench',133,137);
+      furnish(c,'stool',121,149);
+      furnish(c,'stool',145,149);
       for (let j = 0; j < 12; j++) {
         const a = (j * Math.PI) / 6;
         disc(133 + Math.cos(a) * 7, 146 + Math.sin(a) * 4, 2, '#4d4045');

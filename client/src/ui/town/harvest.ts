@@ -13,6 +13,16 @@ export function farmBuildings(c: C) {
   box(272,33,30,22,'#ac4037');
   gable(c,266,16,42,21,'#78939e','#394767','#ae4133',cream,4);
   box(276,38,22,17,ink);
+  // The hay doors fold back against the posts, clear of the loading sill.
+  for(const x of [269,298]){
+    box(x,38,7,17,ink);
+    box(x+1,39,5,15,'#a33935');
+    for(let j=0;j<5;j++){
+      box(x+j+1,40+j*2.5,1,3,cream);
+      box(x+j+1,50-j*2.5,1,3,cream);
+    }
+    for(const y of [39,53])box(x+1,y,5,1,'#e5af78');
+  }
   ledge(c,272,56,30,3,'#874936',cream);
   for (let j = 0; j < 19; j++) {
     const h = 6 + (j * 7) % 5;

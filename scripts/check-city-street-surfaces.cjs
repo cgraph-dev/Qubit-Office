@@ -133,6 +133,25 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           town.paintVehicle(c,{...bus,model:town.scheduledTraffic().models.bus});
         }
         crops[name]=canvas.toDataURL();
+        if(name==='venue-port'){
+          // Exercise the real composite dock. Its three shutters have separate lifts.
+          const bays={};
+          for(const t of [0,7]){
+            paint(156,710,t,'none',0);
+            crops['sheds-'+t]=canvas.toDataURL();
+            const view=c.getTransform();
+            for(const u of [72,148,240]){
+              const px=Math.round(view.e+2*u*view.a);
+              const py=Math.round(view.f+2*710*view.d);
+              const patch=c.getImageData(px-20,py-5,40,9).data;
+              const key='bay'+u;
+              if(!t)bays[key]=patch;
+              else {
+                if(!patch.some((v,i)=>v!==bays[key][i]))throw Error('Static dock shutter '+u);
+              }
+            }
+          }
+        }
         if(name==='orchard'){
           for(const gate of town.greenhouseGates){
             const layer=city.layers.find(l=>Math.abs(l.x-2*gate.x)<=4 && Math.abs(l.y-2*gate.y)<=4);

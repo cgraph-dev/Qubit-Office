@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import {fountain} from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
@@ -250,6 +251,8 @@ function landscape(id: string) {
       r(x + 1, 178, 5, 1, ink);
     }
   } else if (id === 'garden') {
+    c.fillStyle=groundFinish(c,'grove');
+    c.fillRect(77,40,13,87);
     // Raised, staggered stone beds with flowering cushions of different heights.
     for (const x of [29, 93])
       for (let i = 0; i < 3; i++) {
@@ -312,6 +315,9 @@ function landscape(id: string) {
       }
       oval(x + 3, y, 6, 2, '#476a35');
     }
+    c.fillStyle=groundFinish(c,'hearth');
+    c.fillRect(265,78,46,36);
+    r(265,112,46,2,'#633c38');
     piano(c);
     for (const x of [222, 336]) roses(x, 84, 12, 0);
   }
@@ -448,8 +454,10 @@ function jetty() {
     box(x + 3, 0, 35, h + 6, '#153f6466');
     box(x, 0, 34, h, navy);
     for (const u of [x, x + 32]) box(u, 1, 2, h - 2, '#ffd282');
+    c.fillStyle=groundFinish(c,'coast');
+    c.fillRect(x+2,0,30,h-2);
     for (let i = 0; i < h - 4; i += 5) {
-      box(x + 2, i, 30, 4, i % 2 ? '#b77247' : '#c48854');
+      box(x+2,i+4,30,1,'#633c38');
       box(x + 2, i, 30, 1, '#efbd76');
       for (const a of [4, 28]) box(x + a, i + 2, 1, 1, '#523d38');
     }
@@ -660,9 +668,9 @@ export function outdoorsScene(
     c.beginPath();
     c.roundRect(0, 0, 384, 224, 18);
     c.clip();
-    r(0, 0, 384, 224, '#a3cfd0');
-    for (let i = 0; i < 16; i++) r(i * 24, 0, 1, 224, '#548993');
-    for (let y = 16; y < 224; y += 16) r(0, y, 384, 1, '#def3d8');
+    c.fillStyle=groundFinish(c,'studio');
+    c.fillRect(0,0,384,224);
+    r(0,0,384,224,'#199fb545');
     // Keep the entry apron between the bleachers clear for arrivals.
     for (const x of [32, 262]) {
       r(x + 2, 210, 89, 11, '#815e4c66');

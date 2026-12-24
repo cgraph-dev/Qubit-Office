@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
@@ -134,17 +135,15 @@ function paint(c: CanvasRenderingContext2D, zoo: boolean, w: number, h: number, 
       y = (j * 41 + Math.floor(j / 5)) % h;
     r(x, y, 2, 1, j % 3 ? '#12293624' : '#ffff942f');
   }
-  // Stagger the joints of the branching walk.
   const cross = 47;
-  for (let j = 24; j < h; j += 3) {
-    const half = Math.abs(j - cross) <= 4 ? mid - 7 : 5;
-    r(mid - half, j, half * 2 + 1, 3, '#756777');
-    for (let i = mid - half - (j % 2) * 3; i <= mid + half; i += 7) {
-      const start = Math.max(i, mid - half);
-      const end = Math.min(i + 6, mid + half + 1);
-      r(start, j, end - start, 2, (i + j) % 3 ? '#b4a195' : '#cbb7a4');
-    }
-  }
+  c.fillStyle=groundFinish(c,'crystal');
+  c.fillRect(mid-5,24,11,h-24);
+  c.fillRect(7,cross-4,w-14,10);
+  r(mid-4,cross-3,9,8,'#513955');
+  r(mid-3,cross-2,7,6,'#be9e72');
+  r(mid-2,cross-1,5,4,'#584364');
+  r(mid, cross-1,1,4,'#fff0c8');
+  r(mid-1,cross,3,1,'#fff0c8');
   for (const side of [-1, 1]) {
     for (const y of [5, h - 3]) {
       // The south-west corner follows the curved kerb instead of crossing it.

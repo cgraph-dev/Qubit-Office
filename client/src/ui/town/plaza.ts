@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import {fountain} from './fountain';
 import { holiday } from './holiday';
 import type { StreetLayer } from './frontage';
@@ -19,13 +20,8 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
   c.beginPath();
   c.roundRect(-w / 2, -h / 2, w, h, 13);
   c.clip();
-  c.fillStyle = '#95836e';
-  c.fillRect(-w / 2, -h / 2, w, h);
-  for (let row = -10; row < 10; row++)
-    for (let col = -8; col < 8; col++) {
-      c.fillStyle = ['#e3cfab', '#ebdab9', '#d9c5a6'][Math.abs(row * 7 + col * 5) % 3];
-      c.fillRect(col * 9 + (row % 2) * 4, row * 6, 8.6, 5.6);
-    }
+  c.fillStyle=groundFinish(c,'civic');
+  c.fillRect(-w/2,-h/2,w,h);
   for (const [radius, color] of [
     [37, '#886a5c'],
     [36, '#ffecbd'],

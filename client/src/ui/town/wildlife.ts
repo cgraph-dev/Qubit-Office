@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
 import { silhouette } from '../../art/town/silhouette';
@@ -93,14 +94,12 @@ function grounds() {
   const path = new Path2D('M62 96V38 M13 64.5H111');
   line(path, 14, '#897451');
   line(path, 12, '#fcdfa7');
-  line(path, 10, '#c7ae8d');
-  for (let i = 0; i < 27; i++) {
-    const x = 9 + 4 * i;
-    box(x, 59.5, 0.4, 10, '#97816c');
-    box(x + 0.4, 60, 0.4, 9, '#edd3a9');
-  }
-  for (let y = 70; y < 92; y += 3) {
-    box(57, y, 10, 0.5, '#93705c');
+  c.strokeStyle=groundFinish(c,'coast');
+  c.lineWidth=10;
+  c.stroke(path);
+  // Raised timber treads on the south approach.
+  for (let y = 71; y < 92; y += 3) {
+    box(57, y, 10, 0.5, '#684839');
     box(57, y + 0.5, 10, 0.4, '#ffe7bb');
   }
   for (const x of [3, 70]) {

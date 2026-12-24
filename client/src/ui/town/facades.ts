@@ -1,3 +1,4 @@
+import { finishes } from '../../world/layout/roomStyle';
 export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
   const ink = '#293347',
     cream = '#ffedbd',
@@ -103,14 +104,44 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
         const a = i * Math.PI / 8;
         rect(60 + Math.cos(a) * 18, 42 - Math.sin(a) * 18, 2, 2, ink);
       }
-      for (let i = 0; i < 4; i++) rect(47 - i, 57 + 2 * i, 28 + 2 * i, 1.5, '#797686');
-      if (id === 'dungeon') {
-        for (let x = 49; x < 75; x += 6) rect(x, 32, 2, 29, '#c29b75');
-        for (const x of [37, 81]) box(x, 40, 5, 12, sun);
-      } else
-        for (const x of [23, 32, 74, 83])
-          for (let j = 0; j < 16; j++)
-            rect(x + Math.floor(j / 4), 61 - j, 8 - Math.floor(j / 2), 1, '#72ebee');
+      const [edge,metal,brass,glint]=finishes[frozen?'crystal':'theatre'];
+      for (let i=0;i<4;i++) {
+        const x=47-i, y=57+2*i;
+        rect(x,y,28+2*i,2,edge);
+        rect(x+1,y,26+2*i,1,metal);
+        for(const u of [x+2,118-x])rect(u,y,2,1,brass);
+      }
+      if (!frozen) {
+        for (const side of [-1,1]) {
+          // A portcullis with a clear central passage and bracketed lanterns.
+          const post=61+side*22;
+          box(post-2,39,5,21,metal);
+          rect(post-3,42,7,9,edge);
+          rect(post-2,43,5,6,brass);
+          rect(post,43,1,6,glint);
+          for(let j=0;j<3;j++){
+            const u=61+side*(8+3*j);
+            rect(u-1,33,2,24,edge);
+            rect(u-1,34,1,22,brass);
+          }
+        }
+      } else {
+        for(const side of [-1,1]){
+          for(const [offset,height,lean] of [[35,13,5],[29,23,1],[23,10,-3]]){
+            const x=61+side*offset;
+            // Cut crystal faces share a ridge, with snow on the windward tip.
+            const tip=x+side*lean;
+            for(const [dx,color] of [[-1,'#94ecfb'],[1,'#4e8cc5']] as const){
+              c.fillStyle=color;
+              c.beginPath();
+              c.moveTo(x,62); c.lineTo(x+dx*4,62);
+              c.lineTo(tip+dx*3,67-height); c.lineTo(tip,62-height);
+              c.closePath(); c.fill();
+            }
+            rect(tip-1,63-height,2,3,'#ecffff');
+          }
+        }
+      }
     } else if (id === 'cemetery') {
       for (const x of [22, 38, 79, 95])
         for (const y of [26, 46]) {

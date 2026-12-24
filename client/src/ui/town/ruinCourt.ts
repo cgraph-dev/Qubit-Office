@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import type { StreetLayer } from './frontage';
 
 // Gate-local coordinates, in harbor units. The floor is baked with the ground.
@@ -14,6 +15,12 @@ export function ruinCourt(c: CanvasRenderingContext2D, x: number, y: number): St
   function block(u: number, v: number, w: number, h: number, color: string) {
     c.fillStyle = color;
     c.fillRect(u, v, w, h);
+  }
+  c.fillStyle=groundFinish(c,'crystal');
+  c.fillRect(-7,-66,14,66);
+  for(const u of [-7,6]){
+    block(u,-66,1,66,'#604563');
+    for(let i=0;i<8;i++)block(u,-62+i*8,1,3,'#f3c07d');
   }
   // Let the exposed rock taper off into heather beside the shrine walk.
   for (const sign of [-1, 1]) {

@@ -1,3 +1,4 @@
+import { groundFinish } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 
 // The waterfront club's forecourt has a clear opening on the south side,
@@ -13,15 +14,8 @@ function masonry(w: number, h: number) {
   tile.height = h;
   const c = tile.getContext('2d')!;
   const { box, oval } = tools(c);
-  box(0, 0, w, h, '#816052');
-  const tones = ['#d49870', '#d9a77a', '#cd8968', '#e5b484', '#da9a71'];
-  for (let y = 0; y < h; y += 6) {
-    for (let x = -(y % 12); x < w; x += 12) {
-      box(x, y, 11, 5, tones[(x + 12 + y * 3 + Math.floor(x / 24)) % 5]);
-      box(x, y, 11, 1, '#ffdea199');
-      box(x + 1, y + 4, 3, 1, '#723d3926');
-    }
-  }
+  c.fillStyle=groundFinish(c,'hearth');
+  c.fillRect(0,0,w,h);
   // Travertine coping, green glazed border and two inset brass lines.
   for (const [inset, color] of [
     [0, '#614442'],
