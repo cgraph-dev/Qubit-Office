@@ -62,7 +62,7 @@ const spans: Record<string, number> = {
 };
 // Some surveyed lots include service drives. Leave those outside the walls.
 const wallLimit:Record<string,number>={
-  depot:190, prison:80, fire:114, hospital:130, market:72, arcade:58,
+  depot:190, prison:80, fire:124, hospital:130, market:72, arcade:58,
   restaurant:92, hall:96, police:110,
 };
 export function frontageWidth(id: string, width: number) {

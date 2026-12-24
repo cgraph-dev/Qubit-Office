@@ -1,3 +1,4 @@
+import { bays } from '../../art/town/cityScale';
 import { tools } from '../../world/render/drawingTools';
 import { groundPitch } from '../../art/town/projection';
 import { roadVehicle } from './vehicles';
@@ -12,10 +13,7 @@ export const serviceLots: Record<ServiceSite, [number, number, number, number]> 
   depot: [148, 620, 222, 102],
   fire: [1216, 712, 136, 86],
 };
-export const bays = {
-  depot: { offset: 74, width: 14, height: 27, vehicle: 3 },
-  fire: { offset: 46, width: 16, height: 29, vehicle: 6 },
-};
+export { bays };
 export const parkedDepth = 12;
 
 // Draw in local harbor coordinates, with the origin on the building's step.

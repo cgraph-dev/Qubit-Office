@@ -35,16 +35,27 @@ export function eaves(c: C, x: number, y: number, width: number, height: number,
 export function timberStation(c: C) {
   const { box: bar } = tools(c);
   for (const x of [6, 73]) {
-    for (let i = 0; i < 5; i++) bar(x + 3 + i * 3.6, 51, 0.9, 37, '#573440');
-    for (const y of [62, 78, 87]) bar(x, y, 21, 1, '#573440');
-    // Keep an opening between the canopy and the lower ticket ledge.
-    bar(x + 2, 62, 16, 17, '#352730');
-    cutPane(c, x + 3, 63, 14, 14, true);
-    bar(x + 1, 78, 18, 1, '#f2c07f');
-    for (let i = 0; i < 4; i++) {
-      bar(x + i * 5 + 1, 49, 4.6, 10 + (i % 2), '#203556');
-      bar(x + i * 5 + 1, 56, 4.5, 0.7, '#ebdec1');
+    // One opening per ticket booth. The window stays clear of the
+    // brass counter, departure board and the two suspended lanterns.
+    bar(x,48,21,45,'#352730');
+    bar(x+1,49,19,10,'#152c42');
+    for (let i=0;i<3;i++) {
+      const u=x+2+i*6;
+      bar(u,50,5,7,'#215369');
+      bar(u+.5,51,4,1,i===1?'#ffe9a8':'#85e8e4');
+      bar(u+.5,54,3,1,'#e1ba7d');
     }
+    bar(x+2,61,17,18,'#b27849');
+    bar(x+3,62,15,16,'#ffe7bd');
+    cutPane(c,x+3,62,15,16,true);
+    bar(x+3,65,15,1,'#704337');
+    for (const u of [x+6,x+14]) bar(u,62,.7,16,'#704337');
+    ledge(c,x+1,79,19,2,'#763c35','#ffd282');
+    for (let i=0;i<4;i++) {
+      bar(x+3+i*4,82,3,9,'#a95739');
+      bar(x+3+i*4,82,1,8,'#da8856');
+    }
+    bar(x+2,92,17,1,'#ebb363');
     for (const u of [x - 1, x + 18]) {
       bar(u, 46, 3, 47, '#673538');
       bar(u, 46, 1, 44, '#e78c54');
@@ -250,7 +261,7 @@ export function coachHouse(c: C) {
       r(x - 0.5 + 2 * j, 43, 2, 3, j % 2 ? '#f2dfb6' : '#b54a3d');
       r(x - 0.5 + 2 * j, 46, 2, 1, j % 2 ? '#99836b' : '#73323a');
     }
-    for (const u of [x - 2, x + 22]) {
+    for (const u of [x - 2, x + 24]) {
       r(u - 1, 52, 2, 40, '#8c5440');
       for (let j = 0; j < 10; j++) r(u - 1, 52 + j * 4, 2, 1, '#d29163');
       r(u - 1.5, 54, 3, 7, '#293040');
@@ -334,7 +345,7 @@ export function neighbourhood(c: C, id: string) {
         bar(x + i, 10, 3, 2, '#c8ebe5');
       }
       bar(x - 8, 16, 16, 1, cream);
-      for (const u of [x - 11, x + 9]) {
+      for (const u of x < 50 ? [4, 19.5] : [79.5, 94]) {
         bar(u, 24, 2, 18, '#7b3836');
         for (let i = 0; i < 5; i++) bar(u, 25 + i * 3.5, 2, 2, '#d5956a');
       }

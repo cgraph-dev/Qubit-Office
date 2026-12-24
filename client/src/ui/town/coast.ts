@@ -100,7 +100,7 @@ export function* coast(
   });
   const planted=plantingSpace();
   const facades=Object.entries(doors).flatMap(([id,[x,y,w]])=>{
-    if(id in expanded || !setback(id))return [];
+    if(id in expanded || (!setback(id) && !(id in serviceLots)))return [];
     const half=frontageWidth(id,w)/2+1;
     return [{left:x-half,right:x+half,top:y-setback(id)-facadeHeight(id,doors)/groundPitch,bottom:y}];
   });

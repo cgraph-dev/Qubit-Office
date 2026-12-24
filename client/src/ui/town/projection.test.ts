@@ -1,4 +1,4 @@
-import { civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
+import { bays, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -137,5 +137,18 @@ it('clears civic clocks, theatre gallery and entrance arches', () => {
     expect(y,id).toBeGreaterThanOrEqual(id === 'hall' ? 33 : 44);
     const top=id === 'school' ? 61 : 97-29*entranceScale(w,h).sy;
     expect(y+15,id).toBeLessThanOrEqual(top);
+  }
+});
+
+it('registers both projected service shutters with their driveway and upper glazing', () => {
+  const sites: typeof lots = {};
+  for (const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
+  for (const id of ['fire','depot'] as const) {
+    const w=frontageWidth(id,sites[id][2]), h=facadeHeight(id,sites);
+    const opening=serviceOpening(id,w,h);
+    expect(opening.offset*w/100).toBeCloseTo(bays[id].offset);
+    expect((100-opening.top)*h/100).toBeCloseTo(bays[id].height+3);
+    expect(opening.top-3-8,id).toBeGreaterThanOrEqual(43);
+    expect(50-opening.offset-opening.halfWidth,id).toBeGreaterThanOrEqual(4);
   }
 });

@@ -368,3 +368,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspected nine views in ~/Projects/Qubit-City-Review/civic-wings-dec24/review.jpg (day, winter trim, isolated lights), plus close.png from the Chromium demo of main-C4clb1Fu.js. No page errors recorded.
 - Evidence correction. The first run reused civic-dec24/live.png, replacing the older overview. Its school frame showed the old lot. Use civic-wings-dec24 for this pass, with the school centered on the current lot.
 - [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-24 · Station and service buildings
+
+- [x] Rebuilt the station ticket booths and prison gatehouse. Matched depot and fire station masonry to the moving shutters and kept vegetation clear of the façades.
+- [x] The new clearance check initially failed at the fire station. Widened the frontage from 114 to 124, moved the flag to the roof and aligned brick piers between windows. All 697 tests across 118 town and world files passed, including 10 projection checks. Typecheck and production client build passed.
+- [x] Inspected 16 controlled views in ~/Projects/Qubit-City-Review/service-wings-dec24/review.jpg. Rows show daylight, open entrances (forced fire shutters and timed depot dispatch), Christmas trim and isolated lights without night grading.
+- [x] Chromium loaded main-CMWA68p4.js without recorded page errors. The attempted live zoom in close.png captured an overview only.
+- [ ] Live close-up verification, other custom buildings, physical devices, exhaustive combinations and visual approval remain open.

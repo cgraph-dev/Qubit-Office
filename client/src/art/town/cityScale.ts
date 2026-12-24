@@ -78,3 +78,19 @@ export function civicSignY(id: string, w: number, h: number) {
   const arch = 97 - 29 * entranceScale(w, h).sy;
   return Math.min(46, Math.floor(arch) - 15);
 }
+
+// Service stalls in harbor units. The shutter and its surrounding masonry
+// share the same offsets even when the street projection caps the roof.
+export const bays = {
+  depot: { offset: 74, width: 14, height: 27, vehicle: 3 },
+  fire: { offset: 46, width: 16, height: 29, vehicle: 6 },
+};
+
+export function serviceOpening(site: keyof typeof bays, width: number, height: number) {
+  const bay = bays[site];
+  return {
+    offset: 100 * bay.offset / width,
+    halfWidth: 100 * (bay.width / 2 + 2) / width,
+    top: 100 - 100 * (bay.height + 3) / height,
+  };
+}

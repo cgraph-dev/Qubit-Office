@@ -123,7 +123,9 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     alley: [[6,17,59],[75,19,18]],
     arcade: [[17,6,66]],
     fire: [[3,22,30],[67,22,30]],
-    depot: [[3,22,94]],
+    depot: [[5,22,23],[30,22,40],[72,22,23]],
+    prison: [[2,19,20],[25,43,50],[78,19,20]],
+    station: [[4,59,23],[28,44,44],[73,59,23]],
   };
   const trimRuns = ledges[id]?.map(([x,y,span]) => [(x-50)*w/50,(y-100)*h/50,span*w/50]);
   const strip = winterStrip(w * .87);

@@ -17,7 +17,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { civicSignY, entranceScale, facadeSignY } from '../../art/town/cityScale';
+import { civicSignY, entranceScale, facadeSignY, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -747,24 +747,29 @@ export function building(
     masonry(c, 5, wallTop + 1, 90, 94 - wallTop, 4);
     if (!station) roofDeck(c, id);
 
-    for (const x of [6, 73]) {
-      if (station || secure) {
-        box(x, 47, 21, 46, ink);
-        glass(x + 2, 49, 17, 40, station);
-        if (secure) for (let j = 3; j < 20; j += 4) r(x + j, 48, 1.5, 43, ink);
-      } else {
-        // Clerestory and brick returns above the vehicle-sized shutter.
-        const top = fire ? 62 : 68;
-        const span = fire ? 16 : 12;
-        glass(x + 10.5 - span / 2, 50, span, top - 52, fire);
-        box(x + 9.5 - span / 2, top - 2, span + 2, 2.5, cream);
-        for (const u of [x + 0.5, x + 18.5]) {
-          r(u, top, 2, 96 - top, '#402b3b99');
-          for (let j = top; j < 94; j += 4) r(u, j, 1.6, 3.2, fire ? '#e57550' : '#d39463');
+    if (fire || id === 'depot') {
+      const bay = serviceOpening(fire ? 'fire' : 'depot', w, h);
+      for (const side of [-1, 1]) {
+        const mid = 50 + side * bay.offset;
+        const span = 2 * bay.halfWidth;
+        const left = mid - bay.halfWidth;
+        // The motor housing occupies the top three units of the shutter.
+        // Leave the entire swept rectangle free, including the side guides.
+        const sill = bay.top - 3;
+        const head = Math.min(50, sill - 8);
+        glass(left,head,span,sill-head,fire);
+        ledge(c,left-1,sill+1,span+2,1.5,trim,cream);
+        for (const x of [left-2, left+span]) {
+          r(x,bay.top,2,97-bay.top,ink);
+          for (let y=bay.top;y<94;y+=4) r(x+.2,y,1.6,3.2,fire ? '#e57550' : '#d39463');
         }
-        if (!fire) for (const u of [x + 4, x + 14]) {
-          glass(u, 73, 3, 13, false);
-          box(u - 0.5, 86, 4, 2, cream);
+        if (!fire) {
+          const office = side < 0 ? 17 : 72;
+          box(office-1,50,13,44,'#423240');
+          for (const y of [52,73]) {
+            glass(office,y,11,15,side < 0);
+            ledge(c,office-1,y+16,13,2,'#326778',gold);
+          }
         }
       }
     }
@@ -775,8 +780,8 @@ export function building(
     }
     box(30, 45, 40, 50, station ? '#124763' : '#806957');
     box(28, 42, 44, 8, cream);
-    if (station || fire) banner(names[id], station ? blue : red, 53);
-    else for (let i = 0; i < 5; i++) r(34 + i * 7, 54, 4, 9, i % 2 ? gold : ink);
+    if (station || fire) banner(names[id], station ? blue : red, facadeSignY(w,h,53));
+
     if (secure) {
       // Towers project forward of the lower limestone curtain wall.
       for (const x of [2, 78]) {
@@ -794,9 +799,24 @@ export function building(
         for (const v of [0, 7, 14]) box(x + v, 0, 6, 5, '#716477');
         box(x - 1, 18, 22, 5, '#b9aa9f');
       }
-      box(30, 46, 40, 30, '#444a61');
-      masonry(c, 31, 47, 38, 28, 5);
-      insignia(c, id, 50, 61, 12, w/h);
+      // Separate the vaulted gatehouse from the occupied cells.
+      const lintel = facadeSignY(w,h,54) + 12;
+      box(25,42,50,53,'#34445a');
+      masonry(c,26,43,48,50,5);
+      for (const x of [24,69]) {
+        box(x,43,7,52,'#ae9983');
+        for (let y=45;y<93;y+=6) r(x+1,y,5,1,'#645569');
+        box(x-1,89,9,6,'#645569');
+      }
+      ledge(c,23,43,54,3,'#65758a',cream);
+      box(32,lintel,36,35,'#253046');
+      ledge(c,30,lintel,40,3,'#7a6765',gold);
+      const center = (45+lintel)/2;
+      insignia(c,id,50,center,(lintel-47)/2,w/h);
+      for (const x of [33,59]) {
+        box(x,center-4,8,8,ink);
+        for (let i=0;i<3;i++) r(x+1,center-3+i*2,6,1,'#91bac6');
+      }
     } else if (station) {
       // Single glazed vault springing from the concourse beam.
       const sky = c.createLinearGradient(0, 3, 0, 36);
@@ -842,16 +862,20 @@ export function building(
       box(35, 12, 30, 39, '#9b3b38');
       crown(c, 31, 1, 38, 17, '#9d4c37', cream);
       insignia(c, id, 50, 34, 12, w/h);
-      for (const x of [5, 73]) {
-        box(x, 41, 22, 6, cream);
-        for (let j = 0; j < 6; j++) r(x + 2 + j * 3, 43, 1, 2, red);
-      }
+      for (const x of [5, 73]) ledge(c,x,41,22,1.5,red,cream);
     } else {
       for (const x of [3, 65]) {
         box(x + 1, 44, 30, 5, '#e1aa56');
       }
-      box(34, 50, 32, 23, '#334655');
-      insignia(c, id, 50, 61, 10, w/h);
+      box(32,47,36,48,'#214452');
+      returns(c,32,47,36,47,2);
+      for (const x of [33,60]) {
+        for (let i=0;i<5;i++) r(x,53+i*2.7,8,1,'#8eb9c4');
+        box(x,75,7,16,'#162c40');
+        for (const u of [x+1,x+4]) r(u,76,1.5,13,'#628b96');
+      }
+      insignia(c,id,50,58,10,w/h);
+      ledge(c,31,70,38,3,'#316078',gold);
     }
     door();
   } else if(id==='restaurant'){
