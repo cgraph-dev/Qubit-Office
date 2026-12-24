@@ -1,3 +1,4 @@
+import { beachPier } from './geography';
 import { flightArt } from './flightArt';
 import { silhouette } from '../../art/town/silhouette';
 type C = CanvasRenderingContext2D;
@@ -158,10 +159,13 @@ export function flights(c: C, t: number, night: number, shadows = false) {
       gull = i >= 10;
     const phase=t*(eagle?.124:.195)+i*2.4;
     for(let j=0;j<(eagle?1:3);j++){
-      const a=phase-j*.105;
+      // Spread the trailing birds through turns. Keep both wing tips and
+      // shadows offshore, west of the estate and south of the public pier.
+      const a=phase-j*(gull?.31:.105);
       const r=(eagle?194:144)+j*6;
-      const x=(eagle?1080+i*180:185+420*(i%5))+r*Math.sin(a);
-      const y=(eagle?-76:gull?762:281+(i%2)*151)+(58+j*8)*Math.cos(a);
+      const centre=eagle?1080+i*180:gull?185+348*(i-10):185+420*(i%5);
+      const x=centre+r*Math.sin(a);
+      const y=(eagle?-76:gull?beachPier+110:281+(i%2)*151)+(58+j*8)*Math.cos(a);
       if(Math.abs(m.e+2*m.a*x-c.canvas.width/2)>c.canvas.width/2+80*m.a||
         Math.abs(m.f+2*m.d*y-c.canvas.height/2)>c.canvas.height/2+160*m.d)continue;
       const size=eagle?1.18:gull?.68:.55;

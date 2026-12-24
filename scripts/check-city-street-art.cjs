@@ -7,6 +7,9 @@ async function review(){
   const bundle=buildSync({bundle:true,write:false,globalName:'cityArt',stdin:{
     resolveDir:process.cwd()+'/client/src/ui/town',contents:`
       export {waterFeatures} from './gardenWater';
+      export {flights} from './ridgeWildlife';
+      export {shoreFlock} from './seaLife';
+      export {beachPier} from './geography';
       export {flightArt} from './flightArt';
       export {streetProp} from './streetProps';
       export {drawStall,stallMotion,quayStalls} from './quayMarket';
@@ -31,6 +34,26 @@ async function review(){
       fx.width=160;fx.height=160;
       const ctx=fx.getContext('2d');
       const squares=cityArt.publicSquares(ctx);
+      // Accumulate a whole orbit, including both shadow passes. Read pixels
+      // once per pass so transparent frames cannot hide earlier intersections.
+      const orbit=document.createElement('canvas');
+      orbit.width=600;orbit.height=840;
+      const oc=orbit.getContext('2d',{willReadFrequently:true});
+      const top=650, west=720;
+      const pass=(birds,shadow)=>{
+        oc.reset();
+        oc.translate(-2*west,-2*top);
+        for(let i=0;i<600;i++)birds(oc,i/12,shadow);
+        const edge=2*(cityArt.beachPier-top);
+        if(oc.getImageData(0,0,orbit.width,edge).data.some(Boolean))
+          throw Error('Bird or shadow over market or pier');
+        if(!oc.getImageData(0,edge,orbit.width,orbit.height-edge).data.some(Boolean))
+          throw Error('No offshore flight');
+      };
+      for(const shadow of [false,true]){
+        pass(cityArt.shoreFlock,shadow);
+        pass((c,t,s)=>cityArt.flights(c,t,0,s),shadow);
+      }
       const stalls=new Set();
       for(const shop of cityArt.quayStalls){
         ctx.reset();
