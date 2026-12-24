@@ -277,7 +277,9 @@ export function building(
     // Only the office shaft changes projection. The door, terrace and
     // accessible floor stay at street scale in both views.
     const tip = -100 * rise / h;
-    const floorPitch = (63 - (tip + 15)) / 10;
+    // A compact skyline shows representative floors at readable height.
+    const levels = rise ? 10 : 3;
+    const floorPitch = (63 - (tip + 15)) / levels;
     const crownY = tip + 15;
     r(27, crownY, 46, 50-tip, ink);
     facet(`M27 ${crownY}L34 ${tip+7}L50 ${tip+3}L66 ${tip+7}L73 ${crownY}Z`, ink);
@@ -286,9 +288,9 @@ export function building(
     r(49.4, tip, 1.2, 8, ink);
     r(49.6, tip+1, .4, 6, cream);
     disc(50, tip+.8, .9, red);
-    for (let floor = 0; floor < 10; floor++) {
+    for (let floor = 0; floor < levels; floor++) {
       const v = crownY + floor * floorPitch;
-      const half = floor < 3 ? 17 : floor < 7 ? 19 : 21;
+      const half = floor/levels < .3 ? 17 : floor/levels < .66 ? 19 : 21;
       const span = half / 3;
       for (let bay = 0; bay < 6; bay++) {
         const u = 50 - half + bay * span;

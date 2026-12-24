@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A resolução do aeroporto acompanha o tamanho do terreno. As janelas da sede ficam legíveis na vista compacta.
 - Cidade — As placas de destino agora distinguem os distritos por cor e se ajustam às bordas do mapa.
 - Cidade — A sede ganhou alas escalonadas, novas vitrines ocupam os corredores comerciais e os anéis de pintura indevidos saíram dos cruzamentos.
 - Cidade — A orla e as calçadas usam a grade da sede. A transição de neve acompanha o relevo.

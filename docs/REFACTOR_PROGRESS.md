@@ -35,3 +35,5 @@ Ground pass. Inspected ground/grid.jpg and downtown at 0.7. Identified false tur
 Street pass. Removed three disconnected paint rings from connected intersections. Inspected streets/junction-0.7.png and commercial-0.7.png. The station approach still needs a marking review.
 
 Block pass. Inspected passages/downtown-0.7.png and 1.65. Narrow detached display bays were widened and the HQ lighting silhouette now follows the terraces. Awaiting final QA.
+
+Rendering pass. Inspected the running compact HQ and airport. First airport capture showed blurred type. After changing cache resolution the gate number was sharp, but local floor scale was still wrong.

@@ -9,7 +9,7 @@ import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
 import { crown, gable, ledge, returns } from '../../art/town/roofForms';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
-import { cityScale } from '../../art/town/cityScale';
+import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
@@ -21,6 +21,7 @@ import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marke
 // Keep moving parts separate so the masonry is rasterized only once.
 type C = CanvasRenderingContext2D;
 const walls = new Map<string, HTMLCanvasElement>();
+const smallWalls = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 const ink = '#30293c';
 const ivory = '#fff1cb';
 
@@ -1401,14 +1402,15 @@ function motion(c: C, id: string, t: number, night: number) {
 
 export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit, winter = false) {
   const { art: [width, height], door: doorway } = eastLots[id];
+  const density=facadeDensity(w);
   let sprite = walls.get(id);
   if (!sprite) {
     sprite = document.createElement('canvas');
-    sprite.width = width * 3;
-    sprite.height = height * 3;
+    sprite.width = Math.ceil(w*density);
+    sprite.height = Math.ceil(h*density);
     beginWindows(sprite, id);
     const g = sprite.getContext('2d')!;
-    g.scale(3, 3);
+    g.scale(sprite.width/width, sprite.height/height);
     g.save();
     if (id === 'base' || id === 'vice') {
       courtyard(g, id);
@@ -1448,7 +1450,25 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.translate(x - w / 2, y - h);
   c.scale(w / width, h / height);
   paintWindows(c, sprite, 0, 0, width, height, t, night, visitor);
-  c.drawImage(sprite, 0, 0, width, height);
+  const m=c.getTransform();
+  const ratio=Math.max(m.a*width/sprite.width,m.d*height/sprite.height);
+  let surface=sprite;
+  if(ratio<.3){
+    let small=smallWalls.get(sprite);
+    if(!small){
+      small=document.createElement('canvas');
+      small.width=Math.ceil(w); small.height=Math.ceil(h);
+      const reduced=small.getContext('2d')!;
+      reduced.imageSmoothingQuality='high';
+      reduced.drawImage(sprite,0,0,small.width,small.height);
+      smallWalls.set(sprite,small);
+    }
+    surface=small;
+  }
+  c.save();
+  c.imageSmoothingEnabled=ratio<1;
+  c.drawImage(surface, 0, 0, width, height);
+  c.restore();
   if (winter && id === 'airport') {
     // Thin drifts on horizontal roof lips only, away from apron markings.
     for(const [u,v,len] of [[5,79,47],[52,79,47],[119,62,52],[172,86,54],

@@ -119,3 +119,9 @@ export function officeTerraces(height:number,rise:number) {
     span:21-level*3, v:67-(level+1)*pitch, pitch,
   }));
 }
+
+// Cache resolution follows land width even when the source drawing uses
+// a compact coordinate system (544 drawing units for 1480 at the airport).
+export function facadeDensity(width:number) {
+  return width<=120 ? 4 : 3;
+}

@@ -130,16 +130,17 @@ export function districtGround(layers: StreetLayer[]) {
       c.lineWidth = w;
       c.stroke(shore);
     }
-    c.fillStyle = groundFinish(c,'grass');
-    c.fill(shore);
-    c.save();
-    c.globalAlpha = .3;
-    c.fillStyle = groundTransition(c, 'meadow', 'sand', 23);
-    c.fill(shore);
-    c.restore();
     c.save();
     c.clip(shore);
-    turf(c, 2456, -278, 2112, 1338);
+    turf(c,2280,-308,2312,1420);
+    // Tint only the inland shoulder, after the opaque meadow. Painting
+    // this below turf used to erase the transition across the whole island.
+    c.save();
+    c.strokeStyle=groundTransition(c,'meadow','sand',23);
+    for(const width of [38,22,10]){
+      c.lineWidth=width; c.globalAlpha=.24; c.stroke(shore);
+    }
+    c.restore();
     const [fx,fy,fw,fh]=expanded.farm;
     lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
     for(const x of [4416,4456,4496]){

@@ -1,5 +1,5 @@
 import { groundPitch } from '../../art/town/projection';
-import { officeTerraces, elevationTarget } from '../../art/town/cityScale';
+import { facadeDensity, officeTerraces, elevationTarget } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
@@ -34,7 +34,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
   const pad = 10;
-  const density = w <= 120 ? 4 : 3;
+  const density = facadeDensity(w);
   sprite.width = (w + 2 * pad) * density;
   sprite.height = (h + rise + 2 * pad) * density;
   const g = sprite.getContext('2d')!;
