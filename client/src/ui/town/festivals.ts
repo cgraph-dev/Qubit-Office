@@ -1,4 +1,4 @@
-import {entryLight, lamp} from './lamplight';
+import {lamp} from './lamplight';
 import type { SeasonalTheme } from '../../world/api';
 import { pixelClip } from '../../art/town/pixel';
 import { impact } from '../../art/town/clips';
@@ -295,38 +295,6 @@ export function seasonalSky(c:C,theme:SeasonalTheme,t:number,sparse:boolean,nigh
   if(!winter)for(let i=0;i<(sparse?20:70);i++){
     const x=w*((i*.618+t*.004)%1),y=h*(1-(i*.371+t*.052)%1);
     c.fillStyle=i%3?'#fb983887':'#fde595d0';c.fillRect(x+Math.sin(t*2+i)*12,y,2,3);
-  }
-  c.restore();
-}
-
-// Emissive ornaments sit above the night tint. Keep the entrance itself clear.
-export function winterLights(c:C, lots:Record<string,number[]>, t:number, night:number, sparse:boolean) {
-  const {a,d,e,f}=c.getTransform();
-  c.save();
-  c.globalCompositeOperation='screen';
-  for(const [id,lot] of Object.entries(lots)){
-    const {x,y,radius}=entryLight(id,lot);
-    if(x*a+e < -100*a || x*a+e > c.canvas.width+100*a ||
-       y*d+f < -100*d || y*d+f > c.canvas.height+100*d) continue;
-    const span=Math.min(lot[2]*.34, Math.max(34,radius*1.6));
-    const wave=.5+.5*Math.sin(t*.002+x*.1);
-    for(const side of [-1,1]){
-      const tip=x+side*span;
-      c.globalAlpha=1;
-      lamp(c,tip,y-25,24+wave*8,.28+.65*night,side===1?'amber':'rose');
-      c.globalAlpha=.5+.45*night;
-      for(let j=0;j<=4;j+=sparse?2:1){
-        const u=j/4;
-        c.fillStyle=winterBulbs[(j+(side===1?0:1))%4];
-        c.fillRect(Math.round(tip-side*u*span*.68)-3,Math.round(y-23+u*5+9*Math.sin(Math.PI*u)),6,6);
-      }
-      c.save();
-      c.translate(tip,y-29);
-      c.scale(1.3+wave*.4,1.3+wave*.4);
-      c.fillStyle='#ffeca1';
-      c.fill(star());
-      c.restore();
-    }
   }
   c.restore();
 }

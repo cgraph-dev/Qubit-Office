@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A decoração de Natal permanece nas fachadas, sem a camada duplicada sobre visitantes e entradas.
 - Cidade — A luz das entradas acompanha as soleiras e reflete no piso molhado, por baixo dos pedestres.
 - Cidade — A galeria lateral da sede ganhou jardins suspensos e vitrines de arte. O laboratório exibe instrumentos.
 - Cidade — Ao recarregar uma visita em dupla à caverna ou masmorra, o segundo visitante mantém o encontro.

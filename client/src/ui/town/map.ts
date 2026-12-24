@@ -15,7 +15,7 @@ import { rhythms } from './rhythms';
 import { departure, intention, prepare, restDraw } from './errands';
 import { dispatchResidents, residentTrip } from './residentTrips';
 import { visitorScene } from './localVisits';
-import { seasonalSky, winterLights } from './festivals';
+import { seasonalSky } from './festivals';
 import {streetWindow,streets} from './streetWindow';
 import {resumedCity,saveCity} from '../cityResume';
 import { frameGate } from '../../world/pacing';
@@ -3114,7 +3114,6 @@ export function cityMap(
     }
     if (classic) cityLight(c, ctx.prefs.daylight, ambient);
     else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass, streetMask);
-    if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
     sky(c, clock, width, height);
