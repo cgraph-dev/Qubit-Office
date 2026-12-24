@@ -108,7 +108,9 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.beginPath();
     ctx.ellipse(4120,655,13,16,0,0,2*Math.PI);
     ctx.fill();
-  },4);
+  // This is a carriageway union. Keep its boundary direct so a tight
+  // airport/service join cannot smooth into a triangular sidewalk wedge.
+  },4,false);
   const airportRoads = new Path2D();
   airportRoads.addPath(approach,new DOMMatrix().translate(2280,0));
   return (c: C) => {
