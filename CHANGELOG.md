@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Moradores visitam casas, estufas e lojas de praia. As portas fecham durante a visita e reabrem na saída.
+
 - Cidade — Vitrines e entradas com móveis da sede por endereço, acesso às quatro estufas e novos pisos nas áreas de lazer.
 
 - Cidade — Fazenda na península rural com ônibus e praça no antigo terreno. Pisos da sede com bordas graduais, pátios mobiliados e acessos às seis lojas da praia.

@@ -46,6 +46,7 @@ export const resortCrossings = [
 // The entrances and the agent grid use the same snapped foot positions.
 export const beachGates=shops.map(u=>({
   x:expanded.beach[0]-expanded.beach[2]/2+4*Math.round(u/4),
+  dx:2*(u-4*Math.round(u/4)), // simulation pixels from walk node to door centre
   y:expanded.beach[1]-expanded.beach[3]+80,
 }));
 export const beachWalks=[

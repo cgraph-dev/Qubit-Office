@@ -1,4 +1,4 @@
-import { greenhouseGates } from './publicSquares';
+import { addressById, addressDoor, addressLots, addressPose, beginAddressVisit, localAddresses } from './addressVisits';
 import { bicycle } from './cycling';
 import { changeClosure, roadAt, type StreetPoint } from './diversions';
 import { cityLighting } from './cityLighting';
@@ -55,7 +55,7 @@ import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
-import { beachGates, annexOffset, annexPitch, shoreActivity } from './expansion';
+import { annexOffset, annexPitch, shoreActivity } from './expansion';
 import { zooActions, zooWest as habitat } from './zoo';
 const zooWest = {...habitat, x:habitat.x+annexOffset[0], y:habitat.y*annexPitch+annexOffset[1], h:habitat.h*annexPitch};
 import type { WindowVisit } from './windows';
@@ -242,6 +242,12 @@ export function cityMap(
   const arrivals = arrivalSlots(network, homeX, homeY);
   const map = document.createElement('div');
   map.className = 'town-map';
+  // Restoring a zoomed map should not send dialog focus to the first
+  // landmark and recenter the camera. Tab still reaches the landmarks.
+  if(saved && saved.zoom>1 && !restore?.venue){
+    map.tabIndex=-1;
+    map.autofocus=true;
+  }
   parent.append(map);
   if(restore?.venue)map.dataset.resumeVenue=restore.venue;
   const fringe = document.createElement('canvas');
@@ -984,15 +990,16 @@ export function cityMap(
     school: 'book', cinema: 'popcorn', court: 'water', football: 'water', tower: 'laptop',
   };
   const openingStops = new Set(classic ? [] : ['cinema','market','station','theatre']);
-  const addresses = Object.keys(lots);
+  const residentStops: Record<string,readonly number[]> = classic ? lots : {...lots,...addressLots};
+  const addresses = Object.keys(residentStops);
   // Older saves recorded the next leg. Reserve actual endpoints before
   // assigning any fresh routes, including after a partial roster restore.
   const reserved = new Set<string>();
   const restored = new Map<string, string>();
   for (const w of restore?.walkers ?? []) {
     if (restored.has(w.name) || !residents.some(([name]) => name === w.name)) continue;
-    const site = addresses.find(key => lots[key][0] === (w.route.at(-2) ?? w.x) &&
-      lots[key][1] === (w.route.at(-1) ?? w.y));
+    const site = addresses.find(key => residentStops[key][0] === (w.route.at(-2) ?? w.x) &&
+      residentStops[key][1] === (w.route.at(-1) ?? w.y));
     if (!site || reserved.has(site) || (w.outside && w.outside !== site)) continue;
     reserved.add(site);
     restored.set(w.name, site);
@@ -1033,6 +1040,7 @@ export function cityMap(
   });
   if(restore?.route)me.route=restore.route;
   function beginStop(p: ReturnType<typeof walker>, site: string, now: number) {
+    if (addressById.has(site)) return beginAddressVisit(p,now);
     p.entered = now;
     p.outside = !classic && site !== 'tower' && !staysOutside(site) &&
       !regular.cast.some(a => a.site === site) && !isCourt(site) && site !== 'pingpong' ? site : '';
@@ -1780,8 +1788,7 @@ export function cityMap(
   },true);
   const captionWidths = new Map<string, number>();
   const homeGates=new Map<number,{x:number;y:number;id:string}>();
-  for(const {x,y} of (classic?residences:[...residences,...beachGates,...greenhouseGates])){
-    const gate={x:x*2,y:y*2,id:'home/'+x+'/'+y};
+  if(!classic)for(const gate of localAddresses){
     for(const u of [gate.x-7,gate.x+7])for(const v of [gate.y-2,gate.y+12])
       homeGates.set(Math.floor(u/32)+Math.floor(v/32)*1024,gate);
   }
@@ -2255,7 +2262,8 @@ export function cityMap(
         else visitors.set(site, { agent: light.agent, elapsed: Infinity, atWork: true });
       }
     }
-    for(const {person:p} of residentsHere){
+    for(const {person:p,target} of residentsHere){
+      addressDoor(openings,target,p,clock);
       if(!p.outside || p.route.length)continue;
       const dt=clock-p.entered-visitLength(p.outside);
       openAt(openings,p.outside,dt);
@@ -2279,8 +2287,14 @@ export function cityMap(
       if(!house || Math.abs(p.x-house.x)>7 || p.y<house.y-2 || p.y>house.y+12)return;
       openAt(openings,house.id,(p.y-house.y)/20);
     }
-    for(const p of pedestrians) approachHome(p);
-    for(const p of crowd.values()) approachHome(p);
+    for(const p of pedestrians) {
+      // A resident remains anchored at the threshold during an indoor stay.
+      // Let the timed aperture close instead of detecting a permanent passerby.
+      const local=localByWalker.get(p);
+      if(local && !p.route.length && addressById.has(local.target))continue;
+      approachHome(p);
+    }
+
     const keeper = localGuests('zoo')[0];
     let zooAge = keeper && (clock + keeper.seed % 9) % visitLength('zoo');
     for (const w of [...crowd.values()]) if (w.outside === 'zoo' && !w.exiting && !w.retreat) zooAge = clock - w.entered;
@@ -2447,9 +2461,8 @@ export function cityMap(
         host.paint();
       }
     }
-    // There are exactly as many walkers as doors. Release finished stops in
-    // batches so they can exchange destinations without taking an occupied one.
-    if (!quiet.checked) dispatchResidents(commuting.size?residentsHere.filter(l=>!commuting.has(l.name)):residentsHere, lots, directions, clock, booked, ambient.hour,
+    // Secondary addresses participate in the same reservation batch as venues.
+    if (!quiet.checked) dispatchResidents(commuting.size?residentsHere.filter(l=>!commuting.has(l.name)):residentsHere, residentStops, directions, clock, booked, ambient.hour,
       classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'));
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
@@ -2470,20 +2483,21 @@ export function cityMap(
               pulseAt(p.x,p.y);continue;
             }
             beginStop(p, local.target, clock);
-            if (!classic && !ctx.store.replaying) life.visit('local/'+p.seed,local.target);
+            if (!classic && !ctx.store.replaying) life.visit('local/'+p.seed,addressById.get(local.target)?.district ?? local.target);
           }
         }
         const age = clock - p.entered;
         const yard = p.outside ? visitLength(p.outside) : 0;
         const phase = p.outside && stopPhase(age, yard, approachTime(p.outside), stayLength(p.outside, indoorSeconds));
-        p.inside = phase === 'inside' ? p.outside : '';
+        const entry=addressPose(local.target,p,clock);
+        p.inside = entry?.inside ? local.target : phase === 'inside' ? p.outside : '';
         if (p.inside) {
           hidePin(local.pin, true);
           continue;
         }
         if (!draw) continue;
         const site = local.target;
-        const stop = phase === 'yard' ? gardenVisit(site, age)
+        const stop = entry ? undefined : phase === 'yard' ? gardenVisit(site, age)
           : phase === 'leaving' ? approach(site, age - yard - stayLength(site, indoorSeconds), true)
           : !classic && !p.route.length && p.pause > clock && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
@@ -2497,14 +2511,18 @@ export function cityMap(
         else if (errand && scale >= 1) caption(errand.line(),x,y-18,true);
         const recoil = gesture?.id === id && now - gesture.start > 180 && now - gesture.start < 550 && !quiet.checked;
         const sprite = characterSprite({
-          appearance: appearanceFromSeed(p.seed, local.look), dir: stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
-          pose: recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
-          frame: p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
+          appearance: appearanceFromSeed(p.seed, local.look), dir: entry ? (entry.leaving ? 'down' : 'up') : stop?.dir ?? p.dir, held: errand ? errand.held : stop?.held ?? (p.walk ? parcel : undefined),
+          pose: entry ? (entry.rise>0?'walk':'stand') : recoil ? 'sulk' : errand ? errand.pose : stop?.pose ?? (p.walk ? 'walk' : clock < p.pause ? 'read' : 'stand'),
+          frame: entry ? entry.frame : p.walk ? strideFrame(p) : Math.floor(clock * (stop?.pose === 'walk' ? 9 : 2) + p.seed % 4),
         });
         c.save();
         c.translate(x, y);
         c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
+        if(entry){
+          c.translate(entry.dx,-entry.rise);
+          c.globalAlpha*=entry.alpha;
+        }
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         if (!pin.classList.contains('is-off-map')) {

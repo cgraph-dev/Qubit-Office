@@ -34,7 +34,7 @@ type Traveler = {
 export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>, hour = 12, preference?: (person:Traveler["person"]) => (site:string)=>number) {
   const ready = people.filter(({person:p}) => !p.route.length && clock >= p.pause);
   if (ready.length === 1 && people.length === Object.keys(lots).length) return;
-  if (!ready.length || (ready.length < 5 && !ready.some(({person:p}) => clock - p.pause >= 6))) return;
+  if (!ready.length || (ready.length < 5 && !ready.some(({person:p,target}) => target.startsWith('home/') || clock - p.pause >= 6))) return;
   // Wait briefly for a third candidate rather than bouncing the same pair between gates.
   if (ready.length === 2 && people.length === Object.keys(lots).length &&
       ready.some((l,i) => l.recent.includes(ready[1-i].target)) &&

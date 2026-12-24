@@ -56,8 +56,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   floor(750,670,228,102,'coast');
   floor(170,40,266,96,'civic');
   // Keep the beds off the path edges, even at the orchard's four corners.
-  for(const x of [1336,1404,1480,1550])
-    for(const y of [484,570])floor(x-26,y-54,52,64,'grove');
+  for(const x of [1336,1404,1480,1552])
+    for(const y of [484,572])floor(x-26,y-54,52,64,'grove');
   floor(62,370,116,82,'civic');
   // Stroke joined walks together so crossing paths never cap each other.
   const walks=new Path2D([...squareWalks,...greenhouseWalks].map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
@@ -171,7 +171,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   }
   // Formal glasshouses open onto a central orchard on the farm bank.
-  for(const x of [1336,1404,1480,1550])for(const y of [484,570]){
+  for(const x of [1336,1404,1480,1552])for(const y of [484,572]){
     if((x<1444)===(y===484)){
       for(const d of [-13,13]){
         tree(x+d,y-3,.86);
@@ -212,24 +212,23 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     for(let i=-16;i<=16;i+=8)box(x+i,y-22,1,20,'#f6ebbc');
     box(x-21,y-14,42,1,'#435e67');
-    for(let i=-16;i<16;i+=8){
+    for(const i of [-16,8]){
       box(x+i+1,y-21,7,1,'#c9ffff');
       box(x+i+1,y-13,7,5,'#30666b');
       pot(c,x+i+4,y-5,7,i<0?'fern':'flower',x+i);
     }
-    const gate=greenhouseGates.find(p=>Math.abs(p.x-x)<=2 && Math.abs(p.y-y)<=2)!;
-    const address='home/'+gate.x+'/'+gate.y;
+    const address='home/'+x+'/'+y;
     live(x,y,[[0,-16,26,.76,'mint']],(g,t,n,doors)=>{
       const open=doors.get(address);
-      if(open)streetDoor(g,'garden',0,0,5.5,16,open);
+      if(open)streetDoor(g,'garden',0,0,6.5,21,open);
       for(const i of [-16,8])glazing(g,i+1,-20,7,6,t+x+i*.04,n);
     });
     for(const side of [-1,1]){
-      bed(c,x+side*14-8,y+1,16,y===484?1:2);
+      bed(c,x+side*15-7,y+1,14,y===484?1:2);
       box(x+side*22-1,y-22,2,23,'#b27a44');
     }
-    box(x-6,y-17,12,18,'#352438');
-    streetDoor(c,'garden',x,y,5.5,16,0);
+    box(x-7,y-22,14,23,'#352438');
+    streetDoor(c,'garden',x,y,6.5,21,0);
     enamel(c,'grove',x,y-32);
   }
   // Theatre promenade with a fountain between the tree crowns.
