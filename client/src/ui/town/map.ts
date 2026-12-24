@@ -1,3 +1,4 @@
+import { zoneFor } from '../../art/town/blocks';
 import { addressById, addressDoor, addressLots, addressPose, beginAddressVisit, localAddresses } from './addressVisits';
 import { bicycle } from './cycling';
 import { changeClosure, roadAt, type StreetPoint } from './diversions';
@@ -319,6 +320,8 @@ export function cityMap(
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.place = id;
+    const zone=zoneFor(id);
+    if(zone)b.dataset.zone=zone;
     const label = document.createElement('span');
     label.className = 'town-place-caption';
     label.textContent = name;
@@ -538,26 +541,37 @@ export function cityMap(
     const all=world.classList.contains('labels');
     const bounds = map.getBoundingClientRect();
     const bottom = bounds.bottom;
+    const gap = world.classList.contains('close-up') ? 5 : 10;
     const accepted: DOMRect[] = [];
     const candidates=all ? captionTargets : captionTargets.filter(b =>
       b.matches(':hover,:focus-visible') || (b.dataset.place==='tower' && !world.classList.contains('close-up')));
     const captions = candidates.map((b) => ({
       b,
       rect: b.firstElementChild!.getBoundingClientRect(),
-      priority: b.matches(':hover,:focus-visible') ? 2 : b.dataset.place === 'tower' ? 1 : 0,
+      priority: b.matches(':focus-visible') ? 3 : b.matches(':hover') ? 2 : b.dataset.place === 'tower' ? 1 : 0,
     }));
     captions.sort((a, b) => b.priority - a.priority);
-    for (const { b, rect, priority } of captions) {
+    for (const { b, rect: measured, priority } of captions) {
+      // Measure all plates first. Remove the previous offset from the
+      // measurement so repeated pans never accumulate drift.
+      const label=b.firstElementChild as HTMLElement;
+      const left=measured.left-(Number(label.dataset.nudge)||0);
+      const dx=priority>=2 ? Math.max(bounds.left+5-left,Math.min(0,bounds.right-5-left-measured.width)) : 0;
+      if(dx!==(Number(label.dataset.nudge)||0)){
+        label.dataset.nudge=String(dx);
+        label.style.transform=dx ? 'translateX('+dx+'px)' : '';
+      }
+      const rect=new DOMRect(left+dx,measured.top,measured.width,measured.height);
       const clipped =
         rect.left < bounds.left || rect.top < bounds.top || rect.right > bounds.right || rect.bottom > bottom;
       const overlaps = accepted.some(
         (r) =>
-          rect.right + 4 > r.left &&
-          rect.left < r.right + 4 &&
+          rect.right + gap > r.left &&
+          rect.left < r.right + gap &&
           rect.bottom + 3 > r.top &&
           rect.top < r.bottom + 3,
       );
-      const hide = priority < 2 && (clipped || overlaps);
+      const hide = (priority < 2 && clipped) || overlaps;
       b.classList.toggle('caption-hidden', hide);
       if (!hide) accepted.push(rect);
     }

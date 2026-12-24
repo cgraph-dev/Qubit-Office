@@ -698,7 +698,7 @@
   border-color:#4f9e96;
 }
 .town-tools .town-follow[hidden] {display:none;}
-.town-terrain.labels button.caption-hidden:not(:hover,:focus-visible) span {
+.town-terrain.labels button.caption-hidden span {
   opacity:0;
 }
 
@@ -1218,11 +1218,18 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 .town.native-view .venue-floor .town-play{display:none}
 
+.town-terrain [data-zone="commercial"] { --zone-accent:#ffbf77 }
+.town-terrain [data-zone="entertainment"] { --zone-accent:#ff92bf }
+.town-terrain [data-zone="residential"] { --zone-accent:#e8c09f }
+.town-terrain [data-zone="industrial"] { --zone-accent:#efad64 }
+.town-terrain [data-zone="waterfront"] { --zone-accent:#75ceff }
+.town-terrain [data-zone="recreation"] { --zone-accent:#abe680 }
+.town-terrain [data-zone="civic"] { --zone-accent:#ffe295 }
 .town-terrain button[data-place] .town-place-caption {
   color: #fff4d8;
   background: linear-gradient(#343450,#1d203b);
   border: 1px solid #ffdc99;
-  border-left: 3px solid #79e0ce;
+  border-left: 3px solid var(--zone-accent,#79e0ce);
   box-shadow: inset 0 0 0 2px #1a192c,0 2px 0 #151125,0 4px 7px #130d2559;
   padding: .38em .74em;
   letter-spacing: .025em;
@@ -1234,7 +1241,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   vertical-align: -.04em;
   rotate: none;
   border: none;
-  background: linear-gradient(#fff4cc,#f8b86b);
+  background: linear-gradient(#fff4cc,var(--zone-accent,#79e0ce));
   clip-path: polygon(0 100%,0 42%,23% 42%,23% 90%,32% 90%,32% 12%,46% 12%,46% 0,54% 0,54% 12%,67% 12%,67% 90%,76% 90%,76% 28%,100% 28%,100% 100%);
 }
 @media (prefers-reduced-motion:no-preference) {

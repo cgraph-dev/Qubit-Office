@@ -81,6 +81,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         paint(x,y,4,'none',0,zoom,true);
         frames[name+'-'+zoom]=canvas.toDataURL();
       }
+      c.reset(); paint(736,448,11,'none',1,.75,true); frames.night=canvas.toDataURL();
       return frames;
     });
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
