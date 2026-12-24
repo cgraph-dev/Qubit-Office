@@ -10,7 +10,7 @@ const rearLimit: Record<string,number> = {
   tower:449, hall:166, hotel:166, police:211, cafe:357, bank:345,
   exchange:334, brokerage:334, tech:427, arcade:447, suburb:45, homes:192,
   depot:517, prison:630, fire:630,
-  studio:197, cinema:197, cabaret:396, alley:396,
+  studio:205, cinema:205, cabaret:396, alley:396,
 };
 
 // A roof may rise above its own back wall, but leave the front steps and

@@ -106,6 +106,11 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     police: [[3,30,26],[71,30,26],[29,10,42]],
     hospital: [[3,30,32],[65,30,32]],
     tech: [[2,21,96]],
+    studio: [[3,21,94]],
+    cinema: [[7,19,18],[27,21,46],[75,19,18]],
+    cabaret: [[7,19,18],[27,21,46],[75,19,18]],
+    alley: [[6,17,59],[75,19,18]],
+    arcade: [[17,6,66]],
     fire: [[3,22,30],[67,22,30]],
     depot: [[3,22,94]],
   };
@@ -114,7 +119,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // Distant eave details share a small looping strip. Keep all interactive
   // features (doors, window occupants and the lights below) on the live clock.
   const eaves = new Map<number,HTMLCanvasElement>();
-  const neon = ['cabaret', 'arcade', 'cinema'].includes(id);
+  const neon = ['cabaret', 'arcade', 'cinema', 'alley'].includes(id);
   return {
     y,
     paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift) {
@@ -212,10 +217,10 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
           c.fillRect(d * w * 0.65 - 2, -h * 1.63, 4, 2);
         }
       }
-      if (neon) {
+      if (neon && lamp) {
         for (let j = -4; j <= 4; j++) {
           c.fillStyle = (Math.floor(t * 6) + j + 4) % 4 ? '#ff7b99' : '#fff3a7';
-          c.fillRect((j * w) / 5 - 1, -h * 0.49, 2, 2);
+          c.fillRect((j * w) / 5 - 1, lamp.canopyY - 1, 2, 2);
         }
       }
       if (id === 'restaurant') {
@@ -280,5 +285,6 @@ function neonSign(id: string, w: number, h: number, sign: Sign) {
     width: (canvas.width * 2) / 3,
     height: (canvas.height * 2) / 3,
     top: ((v - 100) * h) / 50 - 16,
+    canopyY: (v + 14 - 100) * h / 50,
   };
 }

@@ -1,4 +1,4 @@
-import { financialSignY, entranceScale } from '../../art/town/cityScale';
+import { facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -105,8 +105,23 @@ it('fits finance glazing and signage above a pedestrian-scale entrance', () => {
   for (const id of ['bank','exchange','brokerage']) {
     const w = frontageWidth(id, sites[id][2]);
     const h = facadeHeight(id, sites);
-    const y = financialSignY(w,h);
+    const y = facadeSignY(w,h,49);
     expect(y,id).toBeGreaterThanOrEqual(43);
     expect(y+16,id).toBeLessThanOrEqual(97-17*entranceScale(w,h).sy);
+  }
+});
+
+it('keeps animated marquees above door leaves and roof crowns south of the cycle lane', () => {
+  const sites: typeof lots = {};
+  for (const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
+  for (const id of ['studio','cinema','arcade','tech','cabaret','alley']) {
+    const [,base,width] = sites[id];
+    const w=frontageWidth(id,width), h=facadeHeight(id,sites);
+    const y=facadeSignY(w,h,61);
+    expect(y,id).toBeGreaterThanOrEqual(50);
+    expect(y+16,id).toBeLessThanOrEqual(97-17*entranceScale(w,h).sy);
+    if (id==='studio' || id==='cinema') {
+      expect(base-setback(id)-1.03*h/groundPitch,id).toBeGreaterThan(194+4);
+    }
   }
 });

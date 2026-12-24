@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — As fachadas do cinema, estúdio, fliperama, laboratório e casas noturnas ganharam novas vitrines e marquises. Os telhados deixam a ciclovia livre.
 - Cidade — As luzes de festa seguem as cornijas do centro financeiro e dos serviços públicos, deixando placas e janelas livres.
 - Cidade — Banco, bolsa e corretora ganharam fachadas próprias. As placas agora acompanham a altura das portas.
 - Cidade — A delegacia ganhou uma galeria de rádio e o hospital recebeu novas alas de atendimento. As portas da garagem e dos bombeiros agora têm painéis metálicos e faixas refletivas.

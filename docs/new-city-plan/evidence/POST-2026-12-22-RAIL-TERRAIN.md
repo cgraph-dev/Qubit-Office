@@ -331,3 +331,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Reproduced Christmas garlands obscuring QX and FX on port 4747. Attached trim to individual ledges for finance, HQ, lab, police, hospital, fire station and depot. Inspected review.jpg, seasonal.jpg and live-comparison.jpg in ~/Projects/Qubit-City-Review/finance-dec24. The lower live frame shows both signs and the chart unobstructed.
 - [x] Typecheck, client production build and 694 tests across 118 files passed. Chromium loaded main-DV8wTHHs.js in local demo mode and completed the zoom capture without page errors.
 - [ ] Other custom facades, full-scale HQ projection and owner approval remain open. No claim of coverage across all combinations.
+
+## 2026-12-24 entertainment and lab frontages
+
+- [x] Reworked studio, cinema, cabaret, neon club, arcade and lab elevations. Anchored bulbs and studio meters to the sign position. Cleared the cycle lane behind the studio and cinema.
+- [x] Inspected the local Chromium demo at port 4747 with bundle main-C4zalf8s.js. No page errors during zoom. Review files in ~/Projects/Qubit-City-Review/marquee-dec24 include before.jpg, close.png and review.jpg. Rows show ordinary daylight, Christmas and the lighting pass at full intensity. The lighting pass isolates fixtures without the full night color grade.
+- [x] Typecheck and production client build passed. Vitest passed 695 tests in 118 files. The sidewalk check covered 6,908 cells and 2,352 route pairs. Street checks reported no misses or blocks over 21,483 samples across 43 paths.
+- [ ] Other custom buildings, full-scale HQ and owner approval remain open.

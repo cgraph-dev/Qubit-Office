@@ -1,5 +1,6 @@
 import { tools } from '../../world/render/drawingTools';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
+import { facadeSignY } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. Only the moving lanterns need another pass at street level.
@@ -272,11 +273,11 @@ export function neighbourhood(c: C, id: string) {
       }
       for (let i = 0; i <= 73; i++) {
         const sag = Math.sin(i * Math.PI / 73);
-        bar(14 + i, 12 + sag * 6, 1.1, 1.2, ink);
-        bar(14 + i, 15 + sag * 8, 1.1, 1, ink);
+        bar(14 + i, 11 + sag * 4, 1.1, 1.2, ink);
+        bar(14 + i, 14 + sag * 5, 1.1, 1, ink);
         if (i % 8 === 4) {
-          bar(13 + i, 16 + sag * 8, 3, 4, i % 16 === 4 ? '#ff678e' : '#63ebe8');
-          bar(14 + i, 16 + sag * 8, 1, 3, cream);
+          bar(13 + i, 15 + sag * 5, 3, 4, i % 16 === 4 ? '#ff678e' : '#63ebe8');
+          bar(14 + i, 15 + sag * 5, 1, 3, cream);
         }
       }
     }
@@ -504,11 +505,12 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
       c.beginPath();
       c.arc(80.5, 2.5, 1.55, 0, Math.PI * 2);
       c.fill();
+      const meterBase = facadeSignY(w,h,61) + 9;
       for (const x of [12, 72]) {
         for (let i = 0; i < 6; i++) {
           const level = Math.round(3 + 2 * Math.sin(t * 4 + i * 2 + x));
           c.fillStyle = i % 3 ? '#ffb762' : '#ff6276';
-          c.fillRect(x + i * 2.7, 69 - level, 1.6, level);
+          c.fillRect(x + i * 2.7, meterBase - level, 1.6, level);
         }
       }
     } else {

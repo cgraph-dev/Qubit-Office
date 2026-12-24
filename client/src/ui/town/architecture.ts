@@ -17,7 +17,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { entranceScale, financialSignY } from '../../art/town/cityScale';
+import { entranceScale, facadeSignY } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -803,7 +803,7 @@ export function building(
   } else if (id === 'bank' || id === 'exchange' || id === 'brokerage') {
     // The projected door stays human-sized even on the short stock-market
     // block. Reserve its entire lintel before laying out the upper storey.
-    const signY = financialSignY(w,h);
+    const signY = facadeSignY(w,h,49);
     const bank = id === 'bank';
     const exchange = id === 'exchange';
     const stone = bank ? '#d9b786' : exchange ? '#456581' : '#307272';
@@ -866,7 +866,8 @@ export function building(
     banner(names[id],edge,signY);
     door();
   } else {
-    const wall = id === 'studio' ? '#9a503f' : night ? '#523350' : '#456d7d';
+    const wall = id === 'studio' ? '#9a503f' : id === 'cinema' ? '#753447' :
+      id === 'alley' ? '#20475c' : id === 'arcade' ? '#383662' : night ? '#523350' : '#456d7d';
     const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, 3);
@@ -910,68 +911,69 @@ export function building(
       box(28, 1, 44, 4, '#93becd');
       box(2, 19, 96, 5, '#689cb4');
     } else roofDeck(c, id);
-    const lens = id==='studio' || id==='tech';
-    const floors = h > 70 ? 3 : 2;
-    const bays = w < 55 ? 3 : 5;
-    // Glazing belongs in a bay, never under a ticker, column or logo.
-    if (night || lens || id === 'alley') {
-      box(31,24,38,35,night?'#381732':'#1c344b');
-      for (const x of [32,66]) r(x,25,1.5,32,trim);
-    }
-    for (let j = 0; j < floors; j++) {
-      if (lens) continue;
-      const step = 32/floors, v = 28+j*step;
-      if (night || id === 'alley') {
-        for(const x of [13,72]) glass(x,v,15,step-3,(j+x)%2===1);
-      } else {
-        const stepX=74/bays;
-        for(let b=0;b<bays;b++) glass(14+b*stepX,v,stepX-2,step-3,(b+j)%3===1);
-      }
-    }
-    for (const u of [6, 88]) {
-      box(u, 24, 6, 72, trim);
-      for (const v of [25, 58, 90]) box(u - 2, v, 10, 4, trim);
-    }
-    for (const u of [16, 65]) glass(u, 78, 18, 14, true);
-    if (lens) {
-      for (const x of [10, 70]) {
-        if (id === 'studio') {
-          box(x, 24, 20, 36, '#843739');
-          for (const dx of [1, 18]) r(x + dx, 25, 1, 33, gold);
-          for (const v of [27, 43]) {
-            glass(x + 3, v, 14, 11, v === 43);
-            box(x + 1, v + 11, 18, 4, '#e58d56');
-          }
-          box(x, 61, 20, 11, '#4e2034');
-        } else {
-          box(x, 24, 20, 36, '#173850');
-          for (let i = 0; i < 3; i++) {
-            glass(x + 2, 26 + i * 11, 16, 8, i === 1);
-            r(x, 34 + i * 11, 20, 1, '#95ddf1');
-          }
-          for (let i = 0; i < 5; i++) box(x + i * 4, 63, 4, 9, '#446983');
+    const signY = facadeSignY(w,h,61);
+    const neon = night || id === 'alley';
+    const accent = id === 'arcade' || id === 'alley' ? '#7beae7' :
+      id === 'cinema' ? '#ffcd78' : trim;
+    const frame = neon ? '#351833' : '#1c344b';
+    const canopy = id === 'cinema' ? '#a34044' : id === 'alley' ? '#207583' :
+      night ? '#923858' : '#355570';
+
+    // Leave the central shaft entirely free for the enamel emblem.
+    box(31,24,38,signY-24,frame);
+    returns(c,31,25,38,signY-26,2.5);
+    for (const x of [32,66]) r(x,25,1.5,signY-27,accent);
+    const radius = Math.min(15.5,(signY-27)/2);
+    insignia(c,id,50,(24+signY)/2,radius,w/h);
+
+    for (const side of [-1,1]) {
+      const x = side < 0 ? 10 : 70;
+      const pier = side < 0 ? 3 : 90;
+      box(pier,23,7,72,frame);
+      r(pier+1,24,1,69,accent);
+      for (const y of [24,signY-2,91]) ledge(c,pier-1,y,9,3,canopy,accent);
+      if (id === 'cinema') {
+        // Stepped brass fins echo the ribs of the cinema dome.
+        for (let j=0;j<3;j++) {
+          const y=28+j*4;
+          r(pier+1+j*2,y,1,signY-y-3,accent);
+        }
+      } else if (id === 'alley') {
+        for (let j=0;j<8;j++) {
+          const v=29+j*7.5;
+          r(pier+2,v,3,4,'#216482');
+          r(pier+2,v,3,1.4,accent);
+        }
+      } else if (night) {
+        for (let j=0;j<6;j++) {
+          disc(pier+3.5,31+j*10,2.1,accent);
+          disc(pier+3,30.5+j*10,.85,cream);
         }
       }
-      insignia(c, id, 50, 41, 15, w/h);
-    }
-    door();
-    if (night) {
-      box(6, 73, 88, 6, '#712456');
-      r(7, 73, 86, 1, '#ffbb8b');
-      for (const i of [1, 92]) {
-        box(i, 17, 7, 75, '#40214b');
-        for (let j = 0; j < 7; j++) disc(i + 3.5, 22 + j * 10, 2.4, id === 'arcade' ? '#55e4f2' : '#ff5166');
+      // The arcade blade signs occupy the upper two bays. Avoid creating
+      // invisible visitor windows behind them.
+      if (id === 'arcade') {
+        box(x,25,20,signY-25,frame);
+      } else {
+        const rows = signY - 26 >= 32 ? 3 : 2;
+        const pitch = (signY-26)/rows;
+        box(x,24,20,signY-24,id === 'studio' ? '#843739' : frame);
+        for (let i=0;i<rows;i++) {
+          const y=26+i*pitch;
+          glass(x+2,y,16,pitch-3.5,(i===1)===(side<0));
+          r(x+1,y+pitch-3,18,1,accent);
+        }
       }
-      insignia(c, id, 50, 41, 15.5, w/h);
+      if (id === 'studio') box(x,signY,20,12,'#4e2034');
+      const bay = side < 0 ? 12 : 70;
+      const sill = signY+18;
+      box(bay-1,sill-1,20,78-signY,frame);
+      glass(bay+1,sill,16,92-sill,true);
+      ledge(c,bay-2,92,22,3,canopy,accent);
     }
-    if (id === 'alley') insignia(c, id, 50, 41, 15, w/h);
-    // A projecting marquee below the sign leaves the running legend clear.
-    if (night || lens || id === 'alley') {
-      returns(c, 31, 25, 38, 34, 2.5);
-      ledge(c, 31, 76, 38, 3.2, night ? '#923858' : '#355570', gold);
-      for (let j = 33; j < 69; j += 4) r(j, 77, 1.4, 1.2, cream);
-    }
-    if (names[id]) banner(names[id], night ? '#922059' : ink, 61);
+    ledge(c,6,signY+12,88,4,canopy,accent);
+    if (names[id]) banner(names[id],night ? '#922059' : ink,signY);
+    door();
   }
 
   neighbourhood(c, id);
