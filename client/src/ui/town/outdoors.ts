@@ -511,8 +511,8 @@ export function outdoorsScene(
     c.fillStyle = color;
     c.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  function prop(kind: StreetProp, x: number, y: number) {
-    const s = streetProp(kind,x+(id==='farm'?1280:520),y+230,x+y);
+  function prop(kind: StreetProp, x: number, y: number, seed=x+y) {
+    const s = streetProp(kind,x+(id==='farm'?1280:520),y+230,seed);
     c.save();
     c.translate(x, y);
     if (kind === 'tree' || kind === 'pine') c.transform(1, 0, 0.045 * Math.sin(x + t * 1.7), 1, 0, 0);
@@ -799,7 +799,7 @@ export function outdoorsScene(
       r(bx - 4, by - 3, 8, 2, cream);
       r(bx - 1, by - 10, 2, 5, ink);
     }
-    for (let j = 0; j < 4; j++) prop('rock', 35 + j * 42, 198 + (j % 2) * 8);
+    for (let j = 0; j < 4; j++) prop('rock', 35 + j * 42, 198 + (j % 2) * 8, j);
   } else {
     grounds(c, id, onMap);
     for (let x = 11; x < 384; x += 33) {

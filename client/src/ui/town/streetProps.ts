@@ -89,8 +89,14 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
         silhouette(c,'M-7 -1L-6 -6L2 -7L7 -4L6 0Z','#7e6a62',ink);
         silhouette(c,'M-6 -6L2 -7L5 -5L-3 -4Z','#e7c398');
         r(-4,-2,7,.8,'#b3c470');
+      }else if(variation===1){
+        // A split basalt outcrop with a smaller tide-worn stone.
+        silhouette(c,'M-7 -1L-6 -6L-3 -8L0 -7L2 -3L4 -5L7 -4L7 0L-4 1Z','#4a5269',ink);
+        silhouette(c,'M-6 -6L-3 -8L0 -7L-2 -4Z','#a7bbbe');
+        silhouette(c,'M-6 -6L-2 -4L-3 -1L-7 -1Z','#7c8799');
+        silhouette(c,'M1 -1L4 -5L7 -4L5 -2Z','#baa99d');
+        r(-1,-3,1,.6,'#ddcc9d');r(4,-1,2,.6,'#a5bb70');
       }else{
-      c.scale(variation%2?-1:1,1);
       silhouette(c,'M-7 -2L-5 -8L1 -10L6 -7L7 -1L0 1Z','#666377',ink);
       silhouette(c,'M-5 -7L0 -9L5 -7L2 -4L-3 -4Z','#c6bdab');
       silhouette(c,'M-6 -2L-4 -6L-2 -3L2 -4L0 -1Z','#a39ca0');
@@ -110,18 +116,49 @@ export function streetProp(kind:StreetProp,x:number,y:number,seed=0) {
       motif(c,'grove',-3.5,-8.5,inlay);
       c.restore();
     }else{
-      const tones=['#95c957','#79b68c','#91ba48','#56b394'];
-      silhouette(c,'M-10 -2Q-11 -7 -7 -8Q-6 -13 -2 -11Q2 -15 5 -10Q10 -10 9 -5L10 -2L6 0H-6Z','#205847','#163443',1);
-      for(const [u,v] of [[-5,-6],[0,-9],[5,-6],[-1,-4]]){
-        c.save();c.translate(u,v);
-        silhouette(c,'M-4 1Q-6 -3 -2 -2Q-1 -5 1 -2Q6 -3 4 1L0 3Z','#418858');
-        silhouette(c,'M-4 0Q-2 -4 0 -1L1 -3L3 -1L0 1Z',tones[variation]);
-        silhouette(c,'M-4 0L-3 -1L-1 0L-3 1ZM1 1L4 -1L3 1L1 2Z','#a7d66c');
-        if(variation!==2){
-          r(-1,-1,3,1,variation===1?'#f998ab':light);
-          r(0,-2,1,3,variation===1?'#ffd3cd':gold);
-        }
+      const {oval}=tools(c);
+      const leaf=(x:number,y:number,angle:number,tone:string)=>{
+        c.save();c.translate(x,y);c.rotate(angle);
+        silhouette(c,'M0 0Q-1 -3 4 -3Q4 0 0 0Z',tone,'#185343',.35);
+        silhouette(c,'M0 0L3 -2L1.5 -.5Z','#f0f7a887');
         c.restore();
+      };
+      if(variation===0){
+        // Low white star jasmine.
+        silhouette(c,'M-10 -2Q-10 -7 -6 -6Q-5 -11 0 -9Q6 -11 7 -6Q10 -6 10 -2L5 0H-6Z','#205847',ink);
+        for(let i=0;i<5;i++){
+          const x=i*3.4-7,y=-3-3*Math.sin(i*.8);
+          leaf(x,y,0,'#83ba48');leaf(x,y,2.1,'#58924b');
+          for(let k=0;k<5;k++)oval(x+Math.cos(k*1.257),y+Math.sin(k*1.257),.78,.68,light);
+          oval(x,y,.55,.55,gold);
+        }
+      }else if(variation===1){
+        // Camellias on three asymmetric tiers.
+        silhouette(c,'M-9 -1Q-11 -7 -5 -8Q-4 -14 2 -12Q6 -11 5 -7Q11 -7 9 -2L4 0Z','#214c43',ink);
+        for(const [x,y] of [[-5,-5],[0,-9],[5,-4],[0,-3]]){
+          leaf(x,y,-.1,'#66a368');leaf(x,y,-1.7,'#91be73');
+          oval(x,y,2.25,2,'#ac3859');oval(x-.3,y-.55,1.9,1.4,'#ff93ad');
+          oval(x+.2,y,.9,.9,'#dc526a');oval(x-.25,y-.35,.55,.5,'#fff5c3');
+        }
+      }else if(variation===2){
+        // A fan of pointed agave leaves, with the youngest blades upright.
+        for(let i=-4;i<=4;i++){
+          c.save();c.rotate(i*.325);
+          const h=13-Math.abs(i);
+          c.scale(1,h/13);
+          silhouette(c,'M0 0Q-3 -5 0 -13Q3 -6 0 0Z',i%2?'#318573':'#76b456',ink,.45);
+          silhouette(c,'M0 -1L0 -12L1 -6Z','#c6dc80');
+          c.restore();
+        }
+      }else{
+        // Berry hedge with a flat clipped crown.
+        silhouette(c,'M-10 -1V-7L-8 -9H6L10 -6V-1Z','#215347',ink);
+        silhouette(c,'M-10 -7L-8 -9H6L9 -6H-7Z','#93c562');
+        for(const x of [-7,-2,3]){
+          leaf(x,-3,.1,'#509761');leaf(x+2,-4,-1.8,'#75ae69');
+          oval(x,-4,1,1,'#f88741');oval(x+1.5,-3,.9,.9,'#ffbf57');
+          r(x-.5,-4.6,.6,.6,light);
+        }
       }
     }
     cache.set(key,canvas);

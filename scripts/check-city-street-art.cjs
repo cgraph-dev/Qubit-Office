@@ -145,6 +145,7 @@ async function review(){
       const sheet=document.createElement('canvas');
       sheet.width=1400;sheet.height=Math.ceil(labels.length/7)*192;
       const g=sheet.getContext('2d');
+      const outlines=new Set();
       const art=new Set(), shapes=new Set(), roofs=new Set();
       for(const [i,name] of labels.entries()){
         const tile=document.createElement('canvas');
@@ -162,6 +163,12 @@ async function review(){
         }else parasol(c,0,-12,i-props.length-sites.length);
         const pixels=c.getImageData(0,0,200,164).data;
         if(!pixels.some(n=>n))throw Error('Missing artwork '+name);
+        if(/^(rock|bush) /.test(name)){
+          const mask=Array.from(pixels.filter((_,k)=>k%4===3),a=>a>127?1:0).join('');
+          const mirror=mask.match(/.{200}/g).map(row=>[...row].reverse().join('')).join('');
+          if(outlines.has(mask)||outlines.has(mirror))throw Error('Repeated landscape outline '+name);
+          outlines.add(mask);
+        }
         if(i>=props.length && i<props.length+sites.length+shades.length){
           const mask=Array.from(pixels.filter((_,k)=>k%4===3),a=>a>127?1:0).join('');
           const set=name.startsWith('resort ')?shapes:roofs;

@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Jasmins, camélias, agaves e cercas de frutas ganharam silhuetas próprias. A orla usa quatro formações de rocha distintas.
+
 - Cidade — Gaivotas e sombras circulam sobre o mar, deixando livres as bancas do cais e a passagem de pedestres.
 
 - Cidade — Mercado do cais com seis bancas de pescado e seis de produtos locais, placas próprias, toldos ao vento e luminárias da sede. Os toldos das seis lojas da praia também acompanham o vento. A parada da fazenda ganhou cobertura própria.
