@@ -317,3 +317,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] 4a21b677 restored the river and camp coordinates. The street audit checks five water samples and renders the canopy. Inspected the forest, terminal, hangars, HQ, market and marina renders and the 49-venue contact sheet in ~/Projects/Qubit-City-Review/skyline-dec24 (overview.jpg, lots.jpg, streets/forest.png).
 - [x] npm run typecheck and npm run build:client passed. Vitest town, art/town, world/render and world/city passed 693 tests in 118 files. check-city-sidewalks.cjs passed 6,908 cells and 2,352 pairs. check-city-street-surfaces.cjs passed 21,483 samples over 43 paths and 756 combinations without reported misses or blocks.
 - [ ] Live app and owner approval remain open. Captures used the production canvas renderer in Chromium. HQ height remains compressed for street visibility. The four basins remain inland. Individual reconstruction of every custom facade remains open.
+
+## 2026-12-24 civic exteriors and live demo
+
+- [x] Hospital wings, precinct gallery and mast, depot and fire shutters. Moved the obscured police sign above the badge after inspecting the first render.
+- [x] Typecheck and client build passed. Vitest passed 693 tests in 118 files across town, art/town, world/render and world/city. Vite still warns about native config import extensions.
+- [x] Local Chromium demo on port 4747 loaded the rebuilt main-CAKm4ofD.js bundle. No page errors during initial load and zoom. Inspected live.png, zoom.png, civic.jpg, police.png and the two fire shutter positions in doors.jpg under ~/Projects/Qubit-City-Review/civic-dec24.
+- [ ] Owner approval, the full custom building inventory and uncapped HQ projection remain open. The browser check used demo sessions.

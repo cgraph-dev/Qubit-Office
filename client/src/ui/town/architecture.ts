@@ -600,12 +600,44 @@ export function building(
   } else if (id === 'hospital' || id === 'police') {
     const med = id === 'hospital';
     box(3, 29, 94, 67, med ? '#dedce1' : '#797b90');
+    const frame = med ? '#346877' : '#273952';
+    const coping = med ? '#fff6df' : '#d6aa66';
+    masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
     roofDeck(c, id);
-    for (const x of [9, 62]) for (const y of [36, 52, 78]) glass(x, y, 29, 12, false);
+    // Recessed wings. Keep sill shadows clear of the active window cutouts.
+    for (const x of [9, 62]) {
+      for (const y of [36, 52, 78]) {
+        r(x - 1, y - 1, 31, 14, frame);
+        glass(x, y, 29, 12, false);
+        ledge(c, x - 1, y + 12, 31, 2, frame, coping);
+      }
+      const outer = x === 9 ? 4 : 92;
+      r(outer, 33, 4, 62, frame);
+      r(outer + .6, 33, 1, 61, coping);
+      for (const y of [34, 65, 92]) ledge(c, outer - .5, y, 5, 2, frame, coping);
+      // The trauma bays use a red band and backlit crosses. The precinct
+      // has a deep bronze-trimmed arcade below the upper office floors.
+      r(x, 67, 29, 9, frame);
+      r(x, 68, 29, 1, coping);
+      if (med) {
+        r(x, 70, 29, 4, '#be423c');
+        r(x+10, 67, 9, 9, cream);
+        r(x+11, 70, 7, 3, red);
+        r(x+13, 68, 3, 7, red);
+      } else {
+        for (let j=0; j<5; j++) {
+          const u = x + 1 + j*5.5;
+          r(u,70,4,5,ink);
+          r(u+.5,70,3,3.8,'#508291');
+          r(u+.5,70,3,.8,'#a8ddd9');
+          r(u+4,70,.6,5,coping);
+        }
+      }
+    }
     box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
     returns(c, 37, 26, 26, 68, 4);
     ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
-    insignia(c, id, 50, 45, 11, w/h);
+    insignia(c, id, 50, 45, med ? 11 : 8, w/h);
     if (med) {
       oval(56, 17, 17, 12, ink);
       oval(56, 15, 17, 12, gold);
@@ -614,11 +646,21 @@ export function building(
       r(59, 8, 3, 14, cream);
       r(50, 14, 10, 3, cream);
     } else {
-      oval(52, 21, 28, 6, '#17243c77');
-      oval(52, 20, 23, 5, '#d4bd73');
-      oval(52, 20, 21, 4, '#435073');
+      // A dispatch gallery and radio mast occupy the space between ducts.
+      r(30, 22, 43, 5, '#16183366');
+      box(31, 10, 38, 15, frame);
+      for (let j=0; j<6; j++) {
+        const u=33+j*5.8;
+        r(u,13,5,8,ink);
+        r(u+.5,14,4,6,j===2 ? '#f5bc67' : '#528eaa');
+        r(u+.5,14,4,1.5,'#c2f0ef');
+      }
+      ledge(c,29,9,42,4,frame,coping);
+      ledge(c,30,22,40,3,frame,coping);
+      r(49,1,2,8,ink);
+      for (const y of [4,7]) r(46,y,8,1,cream);
     }
-    banner(names[id], ink, 60);
+    banner(names[id], ink, med ? 60 : 22);
     door();
   } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
     const fire = id === 'fire',
@@ -949,21 +991,15 @@ export function building(
         insignia(c, side < 0 ? 'theatre' : 'tragedy', 50 + side * 34, 68, 9, w / h);
       }
     }
-    if (id === 'hall' || id === 'police') {
+    if (id === 'hall') {
       for (const x of [11, 80]) {
-        box(x, 52, 9, 24, id === 'police' ? '#224299' : '#9e1d33');
+        box(x, 52, 9, 24, '#9e1d33');
         r(x - 1, 52, 11, 1, gold);
         r(x, 73, 9, 1, gold);
         disc(x + 4.5, 62, 2.7, gold);
         r(x + 4, 65, 1, 4, cream);
       }
     }
-    if (id === 'hospital')
-      for (const x of [9, 73]) {
-        box(x, 66, 17, 9, cream);
-        r(x + 6, 67, 4, 7, red);
-        r(x + 3, 69, 10, 3, red);
-      }
     if (id === 'castle')
       for (const x of [17, 50, 83]) {
         r(x, x === 50 ? 0 : 8, 1, 8, gold);

@@ -462,6 +462,15 @@ export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
 }
 
 export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if (id === 'police') {
+    c.save();
+    c.scale(w / 50, h / 50);
+    c.translate(0, -99);
+    c.fillStyle = t % 2 < .24 ? '#fffac6' : '#ed5347';
+    c.fillRect(-1.25, -1, 2.5, 2.5);
+    c.restore();
+    return;
+  }
   if(id === 'theatre' || id === 'station'){
     c.save();
     c.scale(w / 50,h / 50);

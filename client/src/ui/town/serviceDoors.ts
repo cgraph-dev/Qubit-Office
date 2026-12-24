@@ -64,10 +64,20 @@ export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
     }
     // Move the entire slatted curtain past the lintel without squashing it.
     c.translate(0, -height * open);
-    fill(0, 0, width, height, '#7b8290');
+    // Match the airport's recessed sectional shutters. The highlights and
+    // jamb shadows travel with the slats, clipped to the opening above.
+    fill(0, 0, width, height, '#27324b');
+    const steel = c.createLinearGradient(0, 0, width, 0);
+    steel.addColorStop(0, '#394960');
+    steel.addColorStop(.14, '#7993a5');
+    steel.addColorStop(.42, '#b7cbd0');
+    steel.addColorStop(.84, '#8295a8');
+    steel.addColorStop(1, '#3f536e');
+    c.fillStyle = steel;
+    c.fillRect(.4, 0, width-.8, height);
     for (let j = 0; j < 7; j++) {
       const y = (j * height) / 7;
-      fill(0.5, y, width - 1, height / 7 - 0.55, '#aeb0b6');
+      fill(0.5, y + height / 7 - .65, width - 1, .65, '#303952');
       fill(0.5, y, width - 1, 0.5, '#ebe3d5');
     }
     for (let i = 0; i < 3; i++) {
@@ -76,6 +86,9 @@ export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
       fill(x + 0.4, height * 0.31 + 0.4, (width - 4) / 3 - 0.8, 1.1, '#8fc2d6');
     }
     fill(0, height - 4, width, 3, trim);
+    for (const x of [.8, width - 4.8]) {
+      for (let i=0;i<3;i++) fill(x+i*.55, height-3.8+i*.8, 2.5, .8, '#ffd689');
+    }
     fill(0, height - 1, width, 1, ink);
     fill(width / 2 - 1.5, height - 3, 3, 0.8, '#ffe6ad');
     c.restore();
