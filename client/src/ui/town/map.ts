@@ -2392,7 +2392,7 @@ export function cityMap(
         const inspect = layer.skyline && (map.dataset.inspectTower || now >= inspectAfter || headquarters?.matches(':focus-visible'));
         const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer;
         streetMask ??= visibleLayer.streetMask;
-        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift);
+        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);
       }
     }
     const captions: {

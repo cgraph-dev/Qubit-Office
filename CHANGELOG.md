@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A oficina e o quartel ganharam entradas de pedestres separadas, boxes mobiliados e persianas sincronizadas com o desvio de carga.
 - Cidade — A pausa no banco só aparece quando o visitante está sentado, inclusive nas quadras.
 - Cidade — O celeiro ganhou portas de correr, iluminação nas janelas e uma rotina de alimentação das galinhas.
 - Cidade — As seis lojas da praia ganharam vitrines próprias, soleiras na escala da sede e reflexos alinhados às janelas.

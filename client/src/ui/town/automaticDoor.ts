@@ -16,7 +16,8 @@ export function openAt(doors: Map<string, number>, id: string, delta: number) {
 
 export function streetMechanism(id:string): Mechanism {
   switch(id) {
-    case 'depot': case 'fire': return 'shutter';
+    // The rolling shutters serve vehicles only. Staff use the central lobby.
+    case 'depot': case 'fire': return 'slide';
     case 'base': case 'prison': return 'gate';
     case 'hall': case 'school': case 'theatre': case 'cafe': case 'restaurant':
     case 'island': case 'homes': case 'suburb': case 'trailers': case 'castle': return 'swing';

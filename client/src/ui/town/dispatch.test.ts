@@ -1,4 +1,5 @@
-import { bays, parkedDepth, serviceLots } from './serviceDoors';
+import { streetMechanism } from './automaticDoor';
+import { bays, maintenanceLift, parkedDepth, serviceLots } from './serviceDoors';
 import { groundPitch } from '../../art/town/projection';
 import { it, expect } from 'vitest';
 import { lines, timetable } from './journeys';
@@ -142,5 +143,17 @@ it('opens restricted gates only for the assigned truck and clears both axles on 
       expect(serviceGate('fire',t,null).open).toBe(0);
     }
     expect(count).toBeGreaterThan(60);
+  }
+});
+
+it('separates staff entrances from maintenance shutters and eases both stops', () => {
+  for (const site of ['fire', 'depot']) expect(streetMechanism(site)).toBe('slide');
+  const cycle = 2 * Math.PI / .63;
+  expect(maintenanceLift(0)).toBe(1);
+  expect(maintenanceLift(cycle / 2)).toBe(0);
+  expect(maintenanceLift(cycle)).toBe(1);
+  for (let frame = 1; frame <= 600; frame++) {
+    const delta = maintenanceLift(frame / 60) - maintenanceLift((frame - 1) / 60);
+    expect(Math.abs(delta)).toBeLessThan(.025);
   }
 });

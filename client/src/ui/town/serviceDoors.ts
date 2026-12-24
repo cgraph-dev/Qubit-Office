@@ -1,6 +1,7 @@
 import { bays } from '../../art/town/cityScale';
 import { tools } from '../../world/render/drawingTools';
 import { groundPitch } from '../../art/town/projection';
+import { streetRoom } from './streetRooms';
 import { roadVehicle } from './vehicles';
 
 type C = CanvasRenderingContext2D;
@@ -16,6 +17,41 @@ export const serviceLots: Record<ServiceSite, [number, number, number, number]> 
 export { bays };
 export const parkedDepth = 12;
 
+// A short inspection cycle in the maintenance stall, independent of dispatch.
+// Ease to a complete stop at the sill and under the lintel.
+export function maintenanceLift(t: number) {
+  const u = Math.min(1, Math.max(0, 1.5 * Math.cos(t * .63) + .35));
+  return u * u * (3 - 2 * u);
+}
+
+function workshop(c: C, id: ServiceSite) {
+  const { width: w, height: h } = bays[id];
+  const { box } = tools(c);
+  const rear = h * .53;
+  // Keep the furnished back wall above the tire guides and behind the truck.
+  c.imageSmoothingEnabled = false;
+  box(0, 0, w, h, '#24233a');
+  c.drawImage(streetRoom(id, 'door'), 0, 1, w, rear);
+  box(0, rear, w, h - rear, '#53596a');
+  for (const f of [.15, .37, .65, .96]) {
+    const y = rear + f * (h - rear);
+    box(0, y, w, .4, '#323549');
+    box(0, y + .4, w, .25, '#84939d');
+  }
+  for (const side of [-1, 1]) {
+    const x = w / 2;
+    c.beginPath();
+    c.moveTo(x + side * 3, rear);
+    c.lineTo(x + side * (w / 2 - 1), h);
+    c.strokeStyle = '#ffd57a';
+    c.lineWidth = .65;
+    c.stroke();
+    box(side < 0 ? 0 : w - 1, 0, 1, h, '#17182d88');
+  }
+  box(0, 0, w, 2, '#1a1e32');
+  box(2, 1, w - 4, .75, '#fff0bd');
+}
+
 // Draw in local harbor coordinates, with the origin on the building's step.
 export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
   const { offset, width, height, vehicle } = bays[id];
@@ -28,7 +64,7 @@ export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
     c.save();
     c.translate(offset * side - width / 2, -height);
     // Opposite the driveway is a maintenance stall, never a second exit.
-    const open = side === 1 ? lift : Math.max(0, Math.min(1, 1.5 * Math.cos(t * 0.63) + 0.35));
+    const open = side === 1 ? lift : maintenanceLift(t);
     fill(-2, -3, width + 4, height + 3, ink);
     fill(-2, -3, width + 4, 1, '#ffe2ab');
     fill(-1.5, -2, width + 3, 1, trim);
@@ -36,10 +72,7 @@ export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
       fill(x, 0, 1, height, '#bead99');
       for (let j = 0; j < 4; j++) fill(x, height - 8 + j * 2, 1, 1.2, j % 2 ? ink : '#ffc25e');
     }
-    fill(0, 0, width, height, '#24233a');
-    fill(1, 2, width - 2, height - 4, '#32334a');
-    fill(1, height - 6, width - 2, 6, '#56546a');
-    fill(2, 1.5, width - 4, 0.65, '#ffedbc');
+    if (open > 0) workshop(c, id);
     if (side === 1) {
       fill(width / 2 - 2, -2.6, 4, 1.6, ink);
       fill(
