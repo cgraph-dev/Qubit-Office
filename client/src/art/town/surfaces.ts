@@ -1,6 +1,6 @@
 import { TILE } from '../api';
-import { cityScale } from './cityScale';
-import { drawFloor, type FloorKind } from '../index';
+import { grid, materials as library } from './worldStyle';
+import { drawFloor } from '../index';
 import type { Finish } from '../../world/layout/roomStyle';
 import { pavingStone } from './exteriorPlans';
 import { terrainPairPattern, terrainPattern, type TerrainKind } from './terrainComposition';
@@ -9,31 +9,31 @@ import { terrainPairPattern, terrainPattern, type TerrainKind } from './terrainC
 // Use a repeating chunk set instead of allocating a world-sized floor.
 const materials = new Map<string, CanvasPattern>();
 const transitions = new Map<string, CanvasPattern>();
-const paving: Record<Finish, FloorKind> = {
-  civic: 'marble', theatre: 'marble', crystal: 'marble', studio: 'tile_white',
-  coast: 'wood', hearth: 'wood', grove: 'sidewalk', transit: 'concrete',
+const paving = {
+  civic: library.plaza, theatre: library.theatre, crystal: library.crystal, studio: library.commercial,
+  coast: library.waterfront, hearth: library.residential, grove: library.garden, transit: library.industrial,
+  promenade: library.sidewalk, grass: library.grass, street: library.asphalt,
 };
-
 export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass' | 'promenade' | 'street') {
   const cached = materials.get(style);
   if (cached) return cached;
   const tile = document.createElement('canvas');
-  tile.width = tile.height = TILE * (style === 'grass' ? 32 : 16);
+  tile.width = tile.height = TILE * (style === 'grass' ? 64 : 16);
   const g = tile.getContext('2d')!;
   if (style === 'grass') {
-    g.fillStyle = terrainPattern(g, 'meadow');
+    g.fillStyle = terrainPattern(g, 'meadow', 1);
     g.fillRect(0,0,tile.width,tile.height);
   } else if (style === 'street') {
     // Let HQ's seeded aggregate show through a common bitumen wash. Keep
     // contrast below the level of lane paint and remove random overlay dots.
     drawFloor(g,'street',0,0,tile.width,tile.height,{seed:227});
-    g.fillStyle='#40445be8';
+    g.fillStyle=library.asphalt.base+'e8';
     g.fillRect(0,0,tile.width,tile.height);
   } else {
-    drawFloor(g, style === 'promenade' ? 'sidewalk' : paving[style], 0, 0, tile.width, tile.height, { seed: 227 });
-    const [stone, light] = pavingStone[style === 'promenade' ? 'civic' : style];
+    drawFloor(g, paving[style].texture, 0, 0, tile.width, tile.height, { seed: paving[style].seed });
+    const [, light] = pavingStone[style === 'promenade' ? 'civic' : style];
     g.globalCompositeOperation = 'multiply';
-    g.fillStyle = stone;
+    g.fillStyle = paving[style].base;
     g.globalAlpha = .52;
     g.fillRect(0,0,tile.width,tile.height);
     g.globalCompositeOperation = 'source-over';
@@ -42,7 +42,7 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
     g.fillRect(0,0,tile.width,tile.height);
   }
   const pattern = c.createPattern(tile,'repeat')!;
-  pattern.setTransform(new DOMMatrix().scale(style === 'promenade' ? 1 : 1/cityScale.plan));
+  pattern.setTransform(new DOMMatrix().scale(paving[style].scale));
   materials.set(style,pattern);
   return pattern;
 }
@@ -52,7 +52,7 @@ export function groundTransition(c: CanvasRenderingContext2D, from: TerrainKind,
   const key = `${from}:${to}:${seed}`;
   const cached = transitions.get(key);
   if (cached) return cached;
-  const pattern = terrainPairPattern(c, from, to, .5, seed);
+  const pattern = terrainPairPattern(c, from, to, grid.textureScale, seed);
   transitions.set(key, pattern);
   return pattern;
 }

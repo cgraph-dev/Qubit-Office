@@ -21,7 +21,7 @@ import { residences, residentialPlot, residentialLayers, residentialGround } fro
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
-import { dryCoast, snowfield, paving } from './biomes';
+import { dryCoast, snowfield } from './biomes';
 import { facadeHeight, groundPitch, frontageWidth } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
@@ -479,14 +479,7 @@ export function* coast(
   }
   for (const [x, y] of quayStops) {
     // Match the eight-unit bypass to the curb without paving over the sea.
-    r(x - 18, y - 3, 36, 13, '#75665f');
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 9; col++) {
-        const u = x - 18 + col * 4, v = y - 3 + row * 4;
-        r(u, v, 3.8, 3.8, paving(u, v));
-        r(u, v, 3.8, 0.4, '#fae5c4');
-      }
-    }
+    lotFloor(c,'promenade',x-18,y-3,36,13);
     for (let i = -14; i <= 14; i += 2) r(x + i, y + 1, 1.5, 0.8, '#d49347');
   }
   c.restore();

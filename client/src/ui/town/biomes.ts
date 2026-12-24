@@ -1,3 +1,4 @@
+import { materials } from '../../art/town/worldStyle';
 import { silhouette } from '../../art/town/silhouette';
 import { mulberry32 } from '../../../../shared/hash';
 import { datePalm } from './regional';
@@ -26,12 +27,12 @@ export function aridity(x: number, y: number) {
 export function snowfield(c: C, north: boolean) {
   const first = north ? -308 : 0;
   const end = north ? 4 : 184;
-  const palette = ['#6f9c6955','#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', '#c8e4f5'];
+  const palette = ['#6f9c6955','#7aaf993b', '#93b4a857', '#98bfb898', '#b6d2d3cd', '#bedbe5', materials.snow.base];
   for (let y = first; y < end; y += 4) {
     let last = -1, start = 740;
     for (let x = 740; x <= 2080; x += 4) {
       const d = snowDepth(x, y);
-      const band = Math.max(-1, Math.min(5, Math.floor((d + 38) / 10)));
+      const band = Math.max(-1, Math.min(palette.length - 1, Math.floor((d + 50) / 12)));
       if (band === last) continue;
       if (last >= 0) {
         c.fillStyle = palette[last];
@@ -41,7 +42,7 @@ export function snowfield(c: C, north: boolean) {
       start = x;
     }
   }
-  const rand = mulberry32(1962);
+  const rand = mulberry32(materials.snow.seed);
   for (let i = 0; i < 4600; i++) {
     const x = Math.floor(755 + rand() * 1300), y = Math.floor(rand() * 498 - 306);
     const w = 2 + rand() * 11, h = 1 + rand() * 2.5;

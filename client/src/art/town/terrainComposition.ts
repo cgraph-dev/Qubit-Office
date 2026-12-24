@@ -1,10 +1,11 @@
+import { grid, terrainMaterials } from './worldStyle';
 import { mulberry32 } from '../../../../shared/hash';
 
 export type TerrainKind = 'meadow' | 'forest' | 'sand' | 'rock';
 type Kind = TerrainKind;
 type C = CanvasRenderingContext2D;
 const tiles = new Map<Kind, HTMLCanvasElement>();
-const patterns = new WeakMap<C, Map<Kind, CanvasPattern>>();
+const patterns = new WeakMap<C, Map<string, CanvasPattern>>();
 
 // Shared edge mask for autotile-style transitions. The mask is deterministic
 // and world-relative so adjacent chunks produce the same blend at their seam.
@@ -23,12 +24,15 @@ export function terrainBlendMask(x: number, y: number, w: number, h: number, see
 export function terrainPairMask(x: number, y: number, w: number, h: number, from: TerrainKind, to: TerrainKind, seed = 0) {
   if (from === to) return 1;
   const pairSeed = seed + from.length * 17 + to.length * 31;
-  const edge = terrainBlendMask(x, y, w, h, pairSeed);
-  const grain = (Math.sin((x * .071 + y * .043 + pairSeed) * 1.7) + 1) * .5;
-  return Math.max(0, Math.min(1, edge * .72 + grain * .28));
+  // Keep the edge fixed in world space. A seed shifts the grain only.
+  const distance = Math.min(x,y,w-x,h-y);
+  const t = Math.max(0, Math.min(1,distance/18));
+  const grain = Math.sin((x*.071 + y*.043 + pairSeed)*1.7);
+  return t*t*(3-2*t) * (.86 + grain*.14);
+
 }
 
-export function terrainPairPattern(c: C, from: TerrainKind, to: TerrainKind, scale = 1 / 3, seed = 0) {
+export function terrainPairPattern(c: C, from: TerrainKind, to: TerrainKind, scale: number = grid.textureScale, seed = 0) {
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -66,8 +70,8 @@ function tile(kind: Kind) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const g = canvas.getContext('2d')!;
-  const rand = mulberry32(kind === 'meadow' ? 227 : kind === 'forest' ? 811 : kind === 'sand' ? 419 : 983);
-  const base = kind === 'meadow' ? '#628b56' : kind === 'forest' ? '#3d694b' : kind === 'sand' ? '#d9b477' : '#69716f';
+  const {base, seed} = terrainMaterials[kind];
+  const rand = mulberry32(seed);
   g.fillStyle = base;
   g.fillRect(0, 0, size, size);
   // Large low-frequency colour fields keep neighbouring terrain coherent while
@@ -106,7 +110,9 @@ function tile(kind: Kind) {
     g.stroke();
     if (i % 31 === 0) {
       g.fillStyle = n < .5 ? '#f4d184cc' : '#f5e9c2bb';
-      g.beginPath(); g.arc(x, y, 1.4 + rand() * 1.5, 0, Math.PI * 2); g.fill();
+      const u=Math.floor(x), v=Math.floor(y);
+      g.fillRect(u-2,v,5,1); g.fillRect(u,v-2,1,5);
+      g.fillStyle='#ffbd54'; g.fillRect(u,v,1,1);
     }
     if (i % 83 === 0) {
       g.fillStyle = '#293d3455';
@@ -125,14 +131,15 @@ function tile(kind: Kind) {
   return canvas;
 }
 
-export function terrainPattern(c: C, kind: Kind, scale = 1 / 3) {
+export function terrainPattern(c: C, kind: Kind, scale: number = grid.textureScale) {
   let cache = patterns.get(c);
   if (!cache) { cache = new Map(); patterns.set(c, cache); }
-  const old = cache.get(kind);
+  const key = kind + ":" + scale;
+  const old = cache.get(key);
   if (old) return old;
   const pattern = c.createPattern(tile(kind), 'repeat')!;
   pattern.setTransform(new DOMMatrix().scale(scale));
-  cache.set(kind, pattern);
+  cache.set(key, pattern);
   return pattern;
 }
 

@@ -29,3 +29,5 @@ Baseline c2bf20bf. Open boxes require further evidence.
 - [ ] The actual rendered game has been inspected.
 - [ ] Before-and-after screenshots are available.
 - [ ] Documentation reflects the implemented architecture.
+
+Ground pass. Inspected ground/grid.jpg and downtown at 0.7. Identified false turning heads. Scale cache fix pending final comparison.

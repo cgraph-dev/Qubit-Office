@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A orla e as calçadas usam a grade da sede. A transição de neve acompanha o relevo.
 - Cidade — A capitania ganhou uma entrada de pedestres. Os píeres de carga foram alargados e as persianas acompanham os carrinhos.
 - Cidade — Removemos degraus sobrepostos e mantivemos a calçada contínua nas entradas de manutenção.
 - Cidade — A oficina e o quartel ganharam entradas de pedestres separadas, boxes mobiliados e persianas sincronizadas com o desvio de carga.
