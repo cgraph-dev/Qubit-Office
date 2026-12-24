@@ -324,3 +324,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Typecheck and client build passed. Vitest passed 693 tests in 118 files across town, art/town, world/render and world/city. Vite still warns about native config import extensions.
 - [x] Local Chromium demo on port 4747 loaded the rebuilt main-CAKm4ofD.js bundle. No page errors during initial load and zoom. Inspected live.png, zoom.png, civic.jpg, police.png and the two fire shutter positions in doors.jpg under ~/Projects/Qubit-City-Review/civic-dec24.
 - [ ] Owner approval, the full custom building inventory and uncapped HQ projection remain open. The browser check used demo sessions.
+
+## 2026-12-24 financial district
+
+- [x] Rebuilt the bank, exchange and brokerage. Added projected sign and door clearance checks in projection.test.ts.
+- [x] Reproduced Christmas garlands obscuring QX and FX on port 4747. Attached trim to individual ledges for finance, HQ, lab, police, hospital, fire station and depot. Inspected review.jpg, seasonal.jpg and live-comparison.jpg in ~/Projects/Qubit-City-Review/finance-dec24. The lower live frame shows both signs and the chart unobstructed.
+- [x] Typecheck, client production build and 694 tests across 118 files passed. Chromium loaded main-DV8wTHHs.js in local demo mode and completed the zoom capture without page errors.
+- [ ] Other custom facades, full-scale HQ projection and owner approval remain open. No claim of coverage across all combinations.

@@ -96,6 +96,20 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const reduced=overview.getContext('2d')!;
   reduced.imageSmoothingQuality='high';
   reduced.drawImage(sprite,0,0,overview.width,overview.height);
+  // Mount seasonal trim on the actual ledges. Split around the dispatch
+  // gallery, rooftop garden and FX towers so equipment and signs stay clear.
+  const ledges: Record<string, number[][]> = {
+    tower: [[5,67,22],[73,67,22]],
+    bank: [[4,24,92]],
+    exchange: [[4,22,92]],
+    brokerage: [[8,13,25],[34,22,32],[67,13,25]],
+    police: [[3,30,26],[71,30,26],[29,10,42]],
+    hospital: [[3,30,32],[65,30,32]],
+    tech: [[2,21,96]],
+    fire: [[3,22,30],[67,22,30]],
+    depot: [[3,22,94]],
+  };
+  const trimRuns = ledges[id]?.map(([x,y,span]) => [(x-50)*w/50,(y-100)*h/50,span*w/50]);
   const strip = winterStrip(w * .87);
   // Distant eave details share a small looping strip. Keep all interactive
   // features (doors, window occupants and the lights below) on the live clock.
@@ -144,20 +158,18 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
         c.restore();
       }
-      if (id === 'tower' && theme !== 'none') {
-        // Only the two garden parapets carry snow and festival bulbs.
-        for (const side of [-1,1]) {
-          const start = side < 0 ? -.9*w : .46*w;
-          const y = -.66*h;
-          if(theme === 'christmas'){
+      if (trimRuns && theme !== 'none') {
+        for (const [start, y, span] of trimRuns) {
+          if (theme === 'christmas') {
             c.fillStyle = '#afcfe5';
-            c.fillRect(start,y-3,.44*w,4);
+            c.fillRect(start,y-2,span,3);
             c.fillStyle = '#f2fcff';
-            c.fillRect(start,y-3,.44*w,2);
+            c.fillRect(start,y-2,span,1.5);
           }
-          for(let i=0;i<6;i++){
+          const count = Math.max(2, Math.round(span/8));
+          for (let i=0;i<count;i++) {
             c.fillStyle = (i+Math.floor(t*2))%3 ? '#ffcd71' : theme === 'christmas' ? '#7dfff8' : '#f77843';
-            c.fillRect(start+(i+.5)*.072*w,y+2,2,2);
+            c.fillRect(start+(i+.5)*span/count-1,y+1,2,2);
           }
         }
       } else if (built && theme!=='none') {
