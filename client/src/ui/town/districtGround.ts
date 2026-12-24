@@ -294,7 +294,11 @@ export function districtGround(layers: StreetLayer[]) {
     // The forecourt ends at the north curb. Paint it before the road so
     // the terminal cannot cover the carriageway or the stop lines.
     const [gate, apron, span]=expanded.airport;
-    c.fillStyle=groundFinish(c,'transit');
+    // The terminal apron is a public forecourt, so it uses the same
+    // world-aligned promenade material as HQ and the rest of the city. Keep
+    // the transit finish inside the runway/service lanes only. The previous
+    // isolated concrete patch made the airport read as a separate game.
+    c.fillStyle=sidewalkStone(c);
     c.fillRect(gate-span/2,apron,span,10);
     for(const d of [-1,1]){
       const start=d<0?gate-span/2:gate+12;

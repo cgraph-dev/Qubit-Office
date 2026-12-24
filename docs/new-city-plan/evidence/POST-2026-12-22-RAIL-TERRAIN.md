@@ -292,3 +292,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Disabled filtered upscaling for the non-WebGL terrain atlas fallback. Authored meadow clusters now stay crisp at close zoom and match the pixel treatment used by HQ interiors instead of becoming a soft green blur.
 - [x] Typecheck passed. Terrain and sidewalk focused tests passed 15 tests. The production client build passed. Vite still emits its existing extensionless-import future-config warning.
 - [ ] Visual approval on a browser without WebGL remains open.
+
+## 2026-12-24 airport forecourt material pass
+
+- [x] Replaced the airport terminal's isolated concrete forecourt with the shared world-aligned promenade material used by HQ and the mainland. Runway and service lanes retain their transit/asphalt finishes, while the public apron now joins the surrounding pedestrian paving.
+- [x] Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 combinations. Client production build passed with only the existing Vite extensionless-import warning.
+- [ ] Maximum-zoom visual approval of the airport-to-marina transition remains open.
