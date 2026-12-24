@@ -1,6 +1,5 @@
 import { groundPitch } from '../../art/town/projection';
 import { elevationTarget } from '../../art/town/cityScale';
-import { entranceSteps } from '../../art/town/forecourt';
 import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
@@ -82,8 +81,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     g.fillStyle = sun;
     g.fillRect(0, -rise, w, h + rise);
     g.restore();
-    // Recessed plinth, top-lit stairs and threshold at the physical path endpoint.
-    entranceSteps(g,id,w/2,h,Math.min(13,w*.13));
   }
   const x = cx * 2,
     y = base * 2;

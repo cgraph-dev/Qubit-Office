@@ -800,13 +800,14 @@ export function* coast(
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
     const left = x - offset - width / 2;
-    // Keep service forecourts on the same material phase as the neighboring
-    // pavement and carriageway. The former bespoke gray rectangles made each
-    // garage/depot read like a pasted-on tile and broke the HQ street language.
-    r(left - 1, y - 2, width + 2, 13, sidewalkStone(c));
-    r(left, y, width, 10, asphalt(c));
-    for (const u of [left, left + width - 0.75]) r(u, y, 0.75, 10, cream);
-    for (let j = 0; j < width; j += 2) r(left + j, y + 9, 1, 1, '#e4bb69');
+    // The maintenance stall drains at the threshold. Continue the public
+    // paving in front of it instead of painting a disconnected road stub.
+    r(left, y, width, 1.8, '#454356');
+    for (let j = .4; j < width; j += 1) r(left + j, y, .35, 1.5, '#a99b87');
+    for (const u of [left, left + width - 1]) {
+      r(u, y + 2, 1, 3, '#907753');
+      r(u + .2, y + 2, .6, 3, '#ffdc88');
+    }
   }
   yield;
   for (const [id, [x, y, w, h]] of Object.entries({...doors,...expanded})) {
@@ -950,14 +951,8 @@ export function* coast(
         c.fillRect(x + half, doorstep - shadowRise, 7, shadowRise);
         r(x - half, doorstep - 3, half * 2 + 3, 4, '#34243655');
         r(x - half + 1, doorstep + 1, half * 2 + 3, 1, '#34243633');
-        for (let j = 0; j < 3; j++) {
-          const v = doorstep + 1 + j * 1.6;
-          if (near(roads, x, v, 34) || near(rail, x, v, 23)) break;
-          const span = Math.min(13, w * 0.13) + j * 0.6;
-          r(x - span, v, span * 2, 1.7, '#956f59');
-          r(x - span, v, span * 2, 0.95, '#e5cbaa');
-          for (const d of [-1, 1]) r(x + d * (span - 1), v, 1, 1.2, cream);
-        }
+        // The facade already owns the three risers used by stairPose.
+        // Leave the approach at pavement level, including narrow corners.
       }
       if (!depth) for (const dx of [-0.42, 0.42]) {
         prop('bush', x + dx * w, y + 2, 0.45);

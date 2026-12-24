@@ -255,3 +255,13 @@ it('keeps visitors in the marked walkways between the caravan and parade yard fi
     }
   }
 });
+
+it('leaves room for staff steps, bench and fixture between service driveways', async () => {
+  const { bays } = await import('./serviceDoors');
+  for (const id of ['fire', 'depot'] as const) {
+    const stop = Math.abs(frontageStop(id));
+    const { offset, width } = bays[id];
+    expect(stop - 10).toBeGreaterThanOrEqual(2 * (13 + 2));
+    expect(stop + 14 + 10).toBeLessThan(2 * (offset - width / 2 - 2));
+  }
+});

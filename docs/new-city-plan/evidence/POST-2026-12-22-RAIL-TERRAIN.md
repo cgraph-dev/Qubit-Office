@@ -457,3 +457,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Traced the visitor below the orchard to the approach walk. Only show bench rest for seated and talking poses during the break.
 - [x] Checked two visitors at 0.4, 3 and 5.6 seconds in five venues with ~/Projects/Qubit-City-Review/barn-dec25/bench.cjs. Inspected bench.jpg. All 30 state checks passed. The isolated actor views omit base terrain and UI.
 - [x] 713 tests in 119 files, client/server typecheck and production build passed. Refreshed farm-live.png on main-CxuOnMse.js without page errors.
+
+### 2026-12-25 · Depot and fire station
+
+- [x] Separated HQ sliding lobby doors from truck shutters. Added furnished bay recesses, inspection lights and wheel guides. Maintenance doors ease to rest. The dispatch shutter follows the selected cargo route.
+- [x] Removed two redundant stair drawings from the shared building and terrain renderers. Moved service benches and errand points clear of entry steps. Replaced maintenance asphalt stubs with threshold drains.
+- [x] 715 tests in 119 files passed including service clearances and shutter motion. Client and server typechecks and client build passed. Vite still warns about extensionless imports.
+- [x] Inspected eight controlled views at 0, 1, 3 and 5 seconds with the cargo detour selected in ~/Projects/Qubit-City-Review/motor-dec25/review.jpg and both live Chromium views in live.jpg (main-GEqE0aTa.js, no page errors).
+- [ ] Other custom buildings and visual checks of all other entrances, weather, themes and physical devices remain open.

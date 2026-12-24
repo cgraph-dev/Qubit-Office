@@ -1,3 +1,4 @@
+import { entranceSteps } from '../../art/town/forecourt';
 import { pendant } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
 import { streetDoor } from './automaticDoor';
@@ -215,7 +216,6 @@ export function building(
     box(39, 80, 22, 17, ink);
     streetDoor(c,id,50,97,10,16,0);
     c.restore();
-    for (let i = 0; i < 3; i++) r(38 - i * 2, 96 + i, 24 + 4 * i, 1, i % 2 ? ink : cream);
   }
 
   const names: Record<string, string> = {
@@ -1183,4 +1183,6 @@ export function building(
     }
   }
   c.restore();
+  // One threshold in plan units for both the live frontage and lot previews.
+  entranceSteps(c, id, x, y, Math.min(13, w * .13));
 }

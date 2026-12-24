@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Removemos degraus sobrepostos e mantivemos a calçada contínua nas entradas de manutenção.
 - Cidade — A oficina e o quartel ganharam entradas de pedestres separadas, boxes mobiliados e persianas sincronizadas com o desvio de carga.
 - Cidade — A pausa no banco só aparece quando o visitante está sentado, inclusive nas quadras.
 - Cidade — O celeiro ganhou portas de correr, iluminação nas janelas e uma rotina de alimentação das galinhas.
