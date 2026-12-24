@@ -158,7 +158,10 @@ function terminal(c: C) {
   sign(29, 32, '09', 11);
   sign(513, 32, '27', 11);
   panel(2, 49, 540, 81, '#99a8af', '#718392');
-  lotFloor(c,'transit',2,49,540,81,5);
+  // The terminal apron is the public-facing floor of the building. Match the
+  // HQ civic stone treatment here and reserve transit concrete for the runway
+  // and service lanes outside this facade.
+  lotFloor(c,'civic',2,49,540,81,5);
   for (const x of [45, 490]) {
     box(x - 9, 48, 19, 26, '#686d79');
     box(x, 48, 1, 26, '#feda70');
