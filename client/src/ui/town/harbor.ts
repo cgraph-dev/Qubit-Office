@@ -618,6 +618,22 @@ export function directions(x: number, y: number, tx: number, ty: number, bike = 
   return result.map((v, i) => (v - (i % 2 ? northRows : 0)) * 8);
 }
 
+export type RoutePoint = { x: number; y: number };
+export type CityRoute = { start: RoutePoint; end: RoutePoint; path: number[]; bike: boolean };
+
+// Public routing entry point. Callers may provide any world position near a
+// sidewalk or bike section. Both ends snap to the same eight-unit walk grid
+// used by agents, while the bike flag applies the protected-lane penalty.
+export function routeBetween(origin: RoutePoint, target: RoutePoint, bike = false, radius = 3): CityRoute | null {
+  const start = network.nearestWalkable(Math.round(origin.x / 8), Math.round(origin.y / 8), radius);
+  const end = network.nearestWalkable(Math.round(target.x / 8), Math.round(target.y / 8), radius);
+  if (!start || !end) return null;
+  const sx = start.x * 8, sy = start.y * 8, ex = end.x * 8, ey = end.y * 8;
+  const path = directions(sx, sy, ex, ey, bike);
+  if (!path.length && (sx !== ex || sy !== ey)) return null;
+  return { start: { x: sx, y: sy }, end: { x: ex, y: ey }, path, bike };
+}
+
 export const laneCatalog: Lane[] = [
   ...vehicleLanes,
   { id: 'rail-west', path: 'M 10 308 H372 Q396 308 396 284 V254' },

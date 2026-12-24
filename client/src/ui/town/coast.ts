@@ -815,6 +815,9 @@ export function* coast(
     }
     c.save();
     if (id === 'forest') {
+      // Firefly Woods uses the same world-aligned meadow material as the
+      // exterior lots. A soft edge keeps the lot from looking pasted on.
+      lotFloor(c, 'grass', x - w / 2, y - h, w, h, 12);
       // A winding dirt trail leads from the pedestrian network to a fire ring.
       c.lineCap="round";
       const clearing = new Path2D('M92 196 Q116 192 113 176 Q108 154 133 146');
@@ -865,6 +868,17 @@ export function* coast(
             ctx.fillRect(a - 1, b - 1, 3, 3);
             ctx.fillStyle = '#fffa8a';
             ctx.fillRect(a, b, 1.3, 1.3);
+          }
+          for (let i = 0; i < 8; i++) {
+            const a = 34 + ((i * 43 + Math.floor(t * 11)) % 176);
+            const b = 48 + ((i * 29 + Math.floor(t * 7)) % 106);
+            const pulse = .35 + .65 * (0.5 + 0.5 * Math.sin(t * 3.2 + i * 1.7));
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = '#fff59a';
+            ctx.fillRect(a, b, 1.5, 1.5);
+            ctx.globalAlpha = pulse * .32;
+            ctx.fillStyle = '#d9ff87';
+            ctx.beginPath(); ctx.arc(a + .75, b + .75, 4, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         },

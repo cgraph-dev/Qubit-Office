@@ -235,3 +235,12 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Paving was inspected in day and night captures [park13](streets-dec24/park13.png), [park23](streets-dec24/park23.png), [resort13](streets-dec24/resort13.png), [resort23](streets-dec24/resort23.png), [pier13](streets-dec24/pier13.png), [pier23](streets-dec24/pier23.png), [farm13](streets-dec24/farm13.png), [garden13](streets-dec24/garden13.png), [westshore13](streets-dec24/westshore13.png), and [eastshore13](streets-dec24/eastshore13.png). Playwright reported no page errors.
 - [x] Verification passed after the change. TypeScript typecheck passed. Focused town and art tests passed 27 tests. Full town, art and world-render suite passed 605 tests. Street surface scan passed with 21,483 samples over 43 paths, 0 paint misses and 0 blocked samples.
 - [ ] Individual structural and prop artwork and exhaustive all-weather overlay coverage remain open.
+
+## 2026-12-24 route entry and terrain seam pass
+
+- [x] Added \`routeBetween\` as the shared arbitrary-origin walking and protected-bike entry point. It snaps both endpoints to the existing eight-unit network and preserves the bike penalty.
+- [x] Added meadow seam blending inside grass parcels. Firefly Woods now paints the shared HQ meadow material before its trail and has deterministic night fireflies with small, bounded glows.
+- [x] Reduced carriageway boundary smoothing at acute joins to prevent sidewalk wedges and preserve continuous asphalt through junctions.
+- [x] Added a night city capture [firefly-woods23](streets-dec24/firefly-woods23.png) with no browser page errors. The capture confirms the night lighting layer and surrounding city rendering load together.
+- [x] Verification passed. Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. Street surface scan passed with 21,483 samples over 43 paths, 0 paint misses and 0 blocked samples.
+- [ ] Physical-device coverage, every weather and overlay combination, and individual prop approval remain open.
