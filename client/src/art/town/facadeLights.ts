@@ -83,33 +83,42 @@ export function backlight(c:C,sprite:HTMLCanvasElement,night:number) {
 
 // Emission belongs above ambient multiplication, below aircraft and weather.
 // Use the original world transform even on pitched and inset elevations.
-export function illuminate(c:C,t:number,night:number) {
+export function illuminate(c:C,t:number,night:number,streetMask?:Path2D) {
   const queue=passes.get(c);
   if(!queue?.length)return;
   c.save();
   c.globalCompositeOperation='screen';
-  for(const {elevation,matrix} of queue) {
-    const style=districtStyle(elevation.id);
-    const [, ,brass,accent]=finishes[style];
-    const hue=style==='theatre'?'rose':style==='grove'?'mint':'ice';
-    c.setTransform(matrix);
-    let phase=elevation.id.length;
-    for(const {x,y,w,h,warm,roof,intensity} of elevation.visible!) {
-      phase+=2.39996;
-      if(intensity<.2)continue;
-      const u=x+w/2,v=y+h/2;
-      if(matrix.a*u+matrix.e < -32 || matrix.a*u+matrix.e > c.canvas.width+32 ||
-         matrix.d*v+matrix.f < -32 || matrix.d*v+matrix.f > c.canvas.height+32)continue;
-      const pulse = .5+.5*Math.sin(t*(roof?1.8:.62)+phase);
-      c.globalAlpha=night*intensity*(roof ? .95 : .72)*(.76+.24*pulse);
-      c.fillStyle=warm?brass:accent;
-      if(roof)c.fillRect(x,y,w,h);
-      else {
-        for(const offset of [.08,.56]) c.fillRect(x+w*offset,y+h*.23,w*.34,h*.6);
-      }
-      if(w*matrix.a>1.3) {
-        c.globalAlpha=night*intensity;
-        lamp(c,u,v,roof?w*2.9:Math.min(w,h)*1.28,roof ? .46+.42*pulse : .46,warm?'amber':hue);
+  // Mask the background once, then light the inspected tower in front.
+  if (streetMask) {
+    c.save();
+    c.clip(streetMask, 'evenodd');
+  }
+  for (const foreground of streetMask ? [false,true] : [false]) {
+    if (foreground) c.restore();
+    for(const {elevation,matrix} of queue) {
+      if (streetMask && (elevation.id === 'tower') !== foreground) continue;
+      const style=districtStyle(elevation.id);
+      const [, ,brass,accent]=finishes[style];
+      const hue=style==='theatre'?'rose':style==='grove'?'mint':'ice';
+      c.setTransform(matrix);
+      let phase=elevation.id.length;
+      for(const {x,y,w,h,warm,roof,intensity} of elevation.visible!) {
+        phase+=2.39996;
+        if(intensity<.2)continue;
+        const u=x+w/2,v=y+h/2;
+        if(matrix.a*u+matrix.e < -32 || matrix.a*u+matrix.e > c.canvas.width+32 ||
+           matrix.d*v+matrix.f < -32 || matrix.d*v+matrix.f > c.canvas.height+32)continue;
+        const pulse = .5+.5*Math.sin(t*(roof?1.8:.62)+phase);
+        c.globalAlpha=night*intensity*(roof ? .95 : .72)*(.76+.24*pulse);
+        c.fillStyle=warm?brass:accent;
+        if(roof)c.fillRect(x,y,w,h);
+        else {
+          for(const offset of [.08,.56]) c.fillRect(x+w*offset,y+h*.23,w*.34,h*.6);
+        }
+        if(w*matrix.a>1.3) {
+          c.globalAlpha=night*intensity;
+          lamp(c,u,v,roof?w*2.9:Math.min(w,h)*1.28,roof ? .46+.42*pulse : .46,warm?'amber':hue);
+        }
       }
     }
   }

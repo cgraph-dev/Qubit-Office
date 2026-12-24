@@ -1,3 +1,5 @@
+import { groundPitch } from '../../art/town/projection';
+import { elevationTarget } from '../../art/town/cityScale';
 import { entranceSteps } from '../../art/town/forecourt';
 import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
@@ -17,6 +19,8 @@ import { facade } from './facades';
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
+  streetMask?: Path2D;
+  skyline?: () => StreetLayer;
   glow?: (c:C, time:number, night:number)=>void;
   x?: number;
   y: number;
@@ -26,17 +30,17 @@ export type StreetLayer = {
 
 // Authored coordinates are half world units. Cache each silhouette separately so
 // a roof can hide a passerby and the same passerby can walk in front of the steps.
-export function frontage(id: string, cx: number, base: number, w: number, h: number): StreetLayer {
+export function frontage(id: string, cx: number, base: number, w: number, h: number, rise = 0): StreetLayer {
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
   const pad = 10;
   const density = w <= 120 ? 4 : 3;
   sprite.width = (w + 2 * pad) * density;
-  sprite.height = (h + 2 * pad) * density;
+  sprite.height = (h + rise + 2 * pad) * density;
   const g = sprite.getContext('2d')!;
   g.scale(density, density);
-  g.translate(pad, pad);
+  g.translate(pad, pad + rise);
   const cavern = id === 'cave' || id === 'dungeon';
   const built = !cavern && id !== 'zoo';
   let lamp: ReturnType<typeof neonSign> | undefined;
@@ -47,7 +51,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     beginWindows(sprite, id);
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
-    });
+    }, undefined, rise);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
     if (!['tower', 'castle', 'theatre'].includes(id)) {
@@ -76,7 +80,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     sun.addColorStop(0.46, '#ffecbc00');
     sun.addColorStop(1, '#29143628');
     g.fillStyle = sun;
-    g.fillRect(0, 0, w, h);
+    g.fillRect(0, -rise, w, h + rise);
     g.restore();
     // Recessed plinth, top-lit stairs and threshold at the physical path endpoint.
     entranceSteps(g,id,w/2,h,Math.min(13,w*.13));
@@ -84,7 +88,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const x = cx * 2,
     y = base * 2;
   const left = x - w - pad * 2,
-    top = y - 2 * (h + pad);
+    top = y - 2 * (h + rise + pad);
   const width = (sprite.width * 2) / density,
     height = (sprite.height * 2) / density;
   const { sx, sy } = entranceScale(w, h);
@@ -124,7 +128,26 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // features (doors, window occupants and the lights below) on the live clock.
   const eaves = new Map<number,HTMLCanvasElement>();
   const neon = ['cabaret', 'arcade', 'cinema', 'alley'].includes(id);
+  // Allocate the tall sprite only when HQ is inspected.
+  // Project the upper wall into ground coordinates once, for the light pass.
+  let streetMask: Path2D | undefined;
+  if (rise) {
+    streetMask = new Path2D();
+    streetMask.rect(-10000,-10000,30000,30000);
+    const roof = y - 2 * (rise + h) / groundPitch;
+    const edge = w * .46;
+    streetMask.moveTo(x-edge, y-h/groundPitch);
+    for (const [u,v] of [[-1,15],[-16/23,7],[0,3],[16/23,7],[1,15]]) {
+      streetMask.lineTo(x + edge*u, roof + v*h/50/groundPitch);
+    }
+    streetMask.lineTo(x+edge,y-h/groundPitch);
+    streetMask.closePath();
+  }
+  let tall: StreetLayer | undefined;
+  const extra = id === 'tower' && !rise ? (elevationTarget(id) ?? h) - h : 0;
   return {
+    streetMask,
+    skyline: extra > 0 ? () => tall ??= frontage(id,cx,base,w,h,extra) : undefined,
     y,
     paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift) {
       const m = c.getTransform();

@@ -346,3 +346,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] npm run typecheck and npm run build:client passed. Vitest passed 695 tests in 118 files across client/src/ui/town, client/src/art/town, client/src/world/render and client/src/world/city.
 - [x] Inspected ~/Projects/Qubit-City-Review/retail-dec24/review.jpg (day, Christmas, lamps at full intensity without night grading) and close.png (built Chromium demo, market, main-B0tNCac7.js). Before views in before.jpg.
 - [ ] Other custom buildings, full-height HQ, exhaustive seasonal combinations and owner review remain open.
+
+### 2026-12-24 · HQ skyline
+
+- [x] Rebuilt the office shaft and crown. Mouse dwell (350 ms) or keyboard focus reveals ten office floors above the lobby at the 300-unit elevation target. The regular view retains the rear street clearance. The inspection view temporarily covers part of the block behind HQ. The lot and doorway stay fixed.
+- [x] Masked background street and facade lights behind the expanded shaft. Inspected review.jpg in ~/Projects/Qubit-City-Review/hq-dec24 (street, inspected, Christmas, isolated lighting). ImageMagick AE on the 38x34 doorway crop at +361+700 found 14 differing pixels per pair, zero at 2% tolerance.
+- [x] Inspected close.png, hover.png, restored.png and keyboard.png in the Chromium demo of main-DkbL8H3W.js. No page errors recorded. npm run typecheck and npm run build:client passed. Vitest passed 695 tests in 118 files across the four town and world suites.
+- [ ] Touch-only inspection, other custom buildings, exhaustive combinations and visual approval remain open.

@@ -12,10 +12,14 @@ type Layer = { x?: number; y: number; glow?: (c: C, time: number, night: number)
 export function cityLighting(lots: Record<string, number[]>, layers: Layer[], streets: ReturnType<typeof streetLighting>) {
   const luminous = layers.filter(layer => layer.glow);
   return (c: C, mode: Parameters<typeof cityLight>[1], ambient: NonNullable<Parameters<typeof cityLight>[3]>,
-          clock: number, incident: Parameters<typeof serviceLights>[3], bypass: boolean) => {
+          clock: number, incident: Parameters<typeof serviceLights>[3], bypass: boolean, streetMask?: Path2D) => {
     cityLight(c, mode, lots, ambient);
     const { night } = ambient;
-    illuminate(c, clock, night);
+    illuminate(c, clock, night, streetMask);
+    if (streetMask) {
+      c.save();
+      c.clip(streetMask, 'evenodd');
+    }
     lotLighting(c, lots, clock, night);
     if (night > .01) {
       const { a, d, e, f } = c.getTransform();
@@ -30,5 +34,6 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
     streets(c, night, 'glow');
     if (night > .01) serviceLights(c, clock, night, incident, bypass);
     fairNeon(c, clock, night);
+    if (streetMask) c.restore();
   };
 }

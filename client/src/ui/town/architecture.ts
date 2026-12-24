@@ -31,6 +31,7 @@ export function building(
   h: number,
   sign?: (data: Sign) => void,
   house?: { wall: string; sun: string; shade: string; door: string; solar: boolean; porch: number },
+  rise = 0,
 ) {
   c.save();
   c.translate(x - w / 2, y - h);
@@ -274,39 +275,58 @@ export function building(
       c.fillStyle = color;
       c.fill(new Path2D(path));
     };
-    facet('M27 67L32 14L49 4L66 13L73 67Z', ink);
-    facet('M29 65L33 15L46 10V65Z', jade);
-    facet('M46 10L64 15L71 65H46Z', slate);
-    r(49.4, 0, 1.2, 10, ink);
-    r(49.6, 1, .4, 7, cream);
-    disc(50, .8, .9, red);
-    facet('M33 15L49 5L65 14L49 10Z', gold);
-    facet('M35 14L49 6L49 9Z', cream);
+    // Only the office shaft changes projection. The door, terrace and
+    // accessible floor stay at street scale in both views.
+    const tip = -100 * rise / h;
+    const floorPitch = (63 - (tip + 15)) / 10;
+    const crownY = tip + 15;
+    r(27, crownY, 46, 50-tip, ink);
+    facet(`M27 ${crownY}L34 ${tip+7}L50 ${tip+3}L66 ${tip+7}L73 ${crownY}Z`, ink);
+    facet(`M29 ${crownY}L35 ${tip+8}L50 ${tip+4}V${crownY}Z`, jade);
+    facet(`M50 ${tip+4}L65 ${tip+8}L71 ${crownY}H50Z`, slate);
+    r(49.4, tip, 1.2, 8, ink);
+    r(49.6, tip+1, .4, 6, cream);
+    disc(50, tip+.8, .9, red);
     for (let floor = 0; floor < 10; floor++) {
-      const v = 15 + floor * 4.85;
-      const half = 16 + floor * .52;
+      const v = crownY + floor * floorPitch;
+      const half = floor < 3 ? 17 : floor < 7 ? 19 : 21;
+      const span = half / 3;
       for (let bay = 0; bay < 6; bay++) {
-        const pitch = half / 3;
-        const u = 50 - half + bay * pitch;
+        const u = 50 - half + bay * span;
         const warm = (floor * 13 + bay * 7) % 17 < 3;
-        r(u, v, pitch, 4.85, bay < 3 ? jade : slate);
-        r(u+.35, v+.5, pitch-.7, 3.65, warm ? gold : bay < 3 ? '#75c5d2' : '#497398');
-        cutPane(c,u+.35,v+.5,pitch-.7,3.65,warm,true);
-        r(u+.35,v+.5,pitch-.7,.55,'#c7ffff66');
-        r(u+.35,v+3.75,pitch-.7,.45,'#13223f88');
+        const wall = bay < 3 ? jade : slate;
+        r(u, v, span, floorPitch, wall);
+        const pane = floorPitch * .74;
+        r(u+.5, v+.5, span-1, pane, warm ? gold : bay < 3 ? '#75c5d2' : '#497398');
+        cutPane(c,u+.5,v+.5,span-1,pane,warm,true);
+        r(u+.5,v+.5,span-1,.55,'#c7ffff66');
+        r(u+.5,v+pane,span-1,.5,'#13223f88');
+        if (rise) {
+          r(u+.5,v+pane*.7,span-1,.6,ink);
+          r(u+.5,v+pane+1,span-1,.65,'#8ab1bc');
+          r(u+.5,v+pane+2,span-1,1,'#13223f');
+        }
+      }
+      for (const side of [-1,1]) {
+        const rail = 50 + side * (half + .7);
+        r(rail-.75,v,1.5,floorPitch,bronze);
+        r(rail-.75,v,.6,floorPitch,cream);
+        r(49.5+side*span,v,1,floorPitch,'#9bdfdb');
+      }
+      if ([0,3,7].includes(floor)) {
+        r(48-half,v-.65,half*2+4,1.3,bronze);
+        r(48-half,v-.65,half*2+4,.6,gold);
       }
     }
     for (const side of [-1,1]) {
       c.save();
-      c.translate(50,0);
+      c.translate(50,tip);
       c.scale(side,1);
-      facet('M15 14L17 14L23 64H20Z', bronze);
-      facet('M15 14L16 14L21 64H20Z', cream);
-      facet('M5 11L6 11L8 64H6Z', '#98e5de');
-      facet('M11 41L20 34V36L11 43Z', gold);
+      facet('M0 3L16 7L23 15H21L15 8L0 4Z', gold);
+      facet('M0 6L14 10L17 14H15L13 11L0 7Z', cream);
       c.restore();
     }
-    insignia(c,id,50,17,6,w/h);
+    insignia(c,id,50,tip+13,6,w/h);
     // The two lower roof gardens sit on the lobby wings.
     for (const x of [5,73]) {
       box(x,68,22,29,slate);

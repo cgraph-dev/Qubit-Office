@@ -354,6 +354,12 @@ export function cityMap(
     world.append(b);
     return b;
   });
+  const headquarters = buttons.find(button => button.dataset.place === 'tower');
+  let inspectAfter = Infinity;
+  headquarters?.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') inspectAfter = performance.now() + 350;
+  });
+  headquarters?.addEventListener('pointerleave', () => { inspectAfter = Infinity; });
   const captionTargets = [...buttons];
   if (!classic) {
     // A second hit target, sharing the gate's dialog and roster.
@@ -2316,6 +2322,7 @@ export function cityMap(
     }, cyclists?.(quiet.checked ? 0 : clock)) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     let nextVehicle = 0;
+    let streetMask: Path2D | undefined;
     let depth = 0;
     function foreground(y: number) {
       if (!draw) return;
@@ -2337,7 +2344,12 @@ export function cityMap(
             oy + (layer.y - 128) * groundY > canvas.height)
         )
           continue;
-        layer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift);
+        // The tall projection is temporary so the blocks behind HQ remain
+        // reachable. The pointer target is always the original lobby lot.
+        const inspect = layer.skyline && (now >= inspectAfter || headquarters?.matches(':focus-visible'));
+        const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer;
+        streetMask ??= visibleLayer.streetMask;
+        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift);
       }
     }
     const captions: {
@@ -3034,7 +3046,7 @@ export function cityMap(
       flurries(c,clock,lowFx);
     }
     if (classic) cityLight(c, ctx.prefs.daylight, lots, ambient);
-    else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass);
+    else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass, streetMask);
     if (streetTheme === 'christmas') winterLights(c, lots, quiet.checked ? 0 : clock, ambient.night, lowFx);
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
