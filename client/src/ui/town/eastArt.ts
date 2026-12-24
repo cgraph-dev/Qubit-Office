@@ -340,6 +340,11 @@ function terminal(c: C) {
     shape('#e3f4ff', x, 74, x + 4, 68, x + 10, 71, x + 18, 69, x + 20, 74);
     for (let j = 2; j < 19; j += 4) box(x + j, 74, 1, 2 + (j % 3), '#c6e1ff');
   }
+  // Shared HQ-style landscaping makes the terminal threshold read as a
+  // public building instead of a detached industrial sprite.
+  bed(c, 112, 119, 26, 2);
+  bed(c, 214, 119, 26, 2);
+  bed(c, 318, 119, 26, 1);
   panel(149, 66, 42, 19, '#234673');
   shape(
     ivory,

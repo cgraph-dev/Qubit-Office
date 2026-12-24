@@ -277,7 +277,7 @@ export function districtGround(layers: StreetLayer[]) {
     // A continuous transfer promenade separates the marina basins from the
     // airport apron. Without this connector the four pools touched the apron
     // as isolated slivers and the airport-to-marina route felt squeezed.
-    c.fillRect(2516,306,1520,20);
+    c.fillRect(2516,306,1520,32);
     c.fillRect(2516,137,1520,37);
     c.fillRect(2478,150,55,238);
     c.restore();

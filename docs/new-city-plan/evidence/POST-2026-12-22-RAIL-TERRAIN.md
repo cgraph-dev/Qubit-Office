@@ -304,3 +304,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Rebuilt the airport terminal apron to use the HQ civic floor treatment instead of the isolated transit tile. Transit concrete remains on runway/service lanes. Added a continuous 20-unit promenade connector between the marina basins and airport apron so the waterfront route has a usable transfer band rather than squeezed pool slivers.
 - [x] Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 combinations. Client production build passed with only the existing Vite extensionless-import warning.
 - [ ] Maximum-zoom visual approval of the terminal facade scale and marina connector remains open.
+
+## 2026-12-24 terminal threshold and marina spacing pass
+
+- [x] Added three HQ-style planted threshold beds to the airport terminal facade and widened the airport-to-marina transfer promenade to 32 units. This gives the terminal a shared civic arrival language and a real circulation band between the pool basins and runway apron.
+- [x] Typecheck passed. The full town, art and world-render suite passed 607 tests across 107 files. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 combinations. Client production build passed with only the existing Vite extensionless-import warning.
+- [ ] Maximum-zoom visual approval of the terminal threshold and widened marina promenade remains open.
