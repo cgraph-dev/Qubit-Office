@@ -12,6 +12,9 @@
 }
 .city-speed {
   position:absolute; inset:0; pointer-events:none; z-index:-2;
+}
+.city-speed::after {
+  content:""; position:absolute; inset:0;
   background:radial-gradient(circle,#fff6c1 1px, transparent 1.4px) 0 0/193px 137px,
              radial-gradient(circle,#90cffa 1px, transparent 1.3px) 0 0/107px 167px;
   mask-image:linear-gradient(black,transparent 58%);
@@ -58,7 +61,40 @@
   .city-loader {gap:5px;top:31%}
   .city-loader p {font-size:11px;padding:.3em .6em}
 }
+/* Inked rays keep their silhouette on the narrow loading card. */
+.city-speed b, .city-meteor::before {
+  position:absolute; width:clamp(7px,1vw,18px); aspect-ratio:3/4;
+  background:radial-gradient(white 18%,#ffe8a0 33%,#ffb585 65%);
+  clip-path:polygon(50% 0,58% 39%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 39%);
+}
+.city-speed b:nth-child(even) {
+  width:clamp(5px,.7vw,12px); background:#a1edff; rotate:14deg;
+}
+.city-meteor {
+  position:absolute; left:89%; top:-2%; width:clamp(72px,14vw,320px); height:4px;
+  rotate:-17deg; transform-origin:left center; visibility:hidden;
+  background:linear-gradient(to right,#fff,#aefaff 16%,#729fff80 48%,transparent);
+}
+.city-meteor::before { content:""; left:0; top:50%; translate:-50% -50%; background:white }
+.city-meteor::after {
+  content:""; position:absolute; inset:-5px 0;
+  background:linear-gradient(to right,#72eeff,#b296ff60,transparent);
+  clip-path:polygon(0 50%,95% 0,8% 50%,75% 100%);
+}
+@keyframes qc-spark {
+  0%,65%,100% {transform:scale(.24)}
+  76% {transform:scale(1.2)}
+  83% {transform:scale(.78)}
+  88% {transform:scale(.94)}
+}
+@keyframes qc-meteor {
+  0% {transform:scale(0)}
+  5% {transform:translateX(max(-17vw,-23vh)) scale(1)}
+  13%,100% {transform:translateX(max(-43vw,-55vh)) scale(0)}
+}
 @media (prefers-reduced-motion:no-preference) {
+  .city-speed b {animation:qc-spark 3.4s ease-in-out infinite}
+  .city-meteor {visibility:visible; animation:qc-meteor 4.8s linear infinite}
   #city-boot.is-hidden, .ui-town-loading.is-hidden {transition:opacity .12s}
   .city-loader strong {animation:qc-arrive .42s ease-out}
   .city-charge::after {animation:qc-sweep 1.6s ease-in-out infinite}

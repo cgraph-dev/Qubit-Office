@@ -32,6 +32,7 @@ const WAITING_HINT = COUNTERS.find((c) => c.key === 'waiting')!.hint;
 // Save the skyline before the boot screen is retired. The map uses the
 // same title and artwork, without mounting a second boot screen.
 const titleCard = typeof document === 'undefined' ? null : document.querySelector('#city-boot .city-loader');
+const sky = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('#city-boot .city-speed');
 const skyline = typeof document === 'undefined' ? null : document.querySelector('#city-boot .city-horizon');
 
 export class TopBar implements UiComponent {
@@ -72,7 +73,7 @@ export class TopBar implements UiComponent {
       return;
     }
     const loading = h('div', { class: 'ui-town-loading', role: 'status' },
-      h('i', { class: 'city-speed', attrs: { 'aria-hidden': 'true' } }),
+      (sky?.cloneNode(true) as HTMLElement | undefined) ?? h('i', { class: 'city-speed', attrs: { 'aria-hidden': 'true' } }),
     );
     button.setAttribute('aria-busy', 'true');
     if (titleCard && skyline && !skyline.isConnected) {
