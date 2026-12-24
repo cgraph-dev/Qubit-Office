@@ -152,3 +152,15 @@ it('keeps neighbouring farm and garden breaks apart and visits every bench', () 
   expect(local.stage('farm', 49, live)).toBe(live);
   expect(local.stage('farm', 50)?.start).toBe(42);
 });
+
+it('leaves promptly for a long vacant stop while respecting occupied gates', () => {
+  const lots = {home:[0,0], near:[8,8], distant:[3000,120], booked:[4000,160]};
+  const vacant = new Map([['booked',1],['distant',2]]);
+  const local = {target:'home',recent:['home'],person:{
+    x:0,y:0,visits:2,seed:1,pause:100,inside:'',outside:'',route:[] as number[],
+  }};
+  dispatchResidents([local],lots,(_x,_y,x,y)=>[x,y],100,new Set(['booked']),12,undefined,vacant);
+  expect(local.target).toBe('distant');
+  expect(local.person.route).toEqual(lots.distant);
+  expect([...vacant]).toEqual([['near',100]]);
+});

@@ -991,6 +991,7 @@ export function cityMap(
   };
   const openingStops = new Set(classic ? [] : ['cinema','market','station','theatre']);
   const residentStops: Record<string,readonly number[]> = classic ? lots : {...lots,...addressLots};
+  const vacantSince = new Map<string,number>();
   const addresses = Object.keys(residentStops);
   // Older saves recorded the next leg. Reserve actual endpoints before
   // assigning any fresh routes, including after a partial roster restore.
@@ -2463,7 +2464,7 @@ export function cityMap(
     }
     // Secondary addresses participate in the same reservation batch as venues.
     if (!quiet.checked) dispatchResidents(commuting.size?residentsHere.filter(l=>!commuting.has(l.name)):residentsHere, residentStops, directions, clock, booked, ambient.hour,
-      classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'));
+      classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'), classic ? undefined : vacantSince);
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
     for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
       paintHosts(p.y);

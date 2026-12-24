@@ -31,12 +31,27 @@ type Traveler = {
   recent:string[];
 };
 
-export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>, hour = 12, preference?: (person:Traveler["person"]) => (site:string)=>number) {
+export function dispatchResidents(people: Traveler[], lots: Lots, find: Directions, clock: number, busy: Set<string>, hour = 12, preference?: (person:Traveler["person"]) => (site:string)=>number,
+  vacantSince?: Map<string,number>) {
   const ready = people.filter(({person:p}) => !p.route.length && clock >= p.pause);
-  if (ready.length === 1 && people.length === Object.keys(lots).length) return;
-  if (!ready.length || (ready.length < 5 && !ready.some(({person:p,target}) => target.startsWith('home/') || clock - p.pause >= 6))) return;
+  if (!ready.length) return;
+  const sites = Object.keys(lots);
+  const full = people.length === sites.length;
+  if (full && ready.length === 1) return;
+  if (full && ready.length < 5 && ready.every(l => clock - l.person.pause < 6)) return;
+  // Only track empty stops. An inbound traveler already reserves a gate.
+  const overdue: string[] = [];
+  if (vacantSince) {
+    const occupied = new Set(people.map(l => l.target));
+    for (const site of sites) {
+      if (occupied.has(site) || busy.has(site)) vacantSince.delete(site);
+      else if (!vacantSince.has(site)) vacantSince.set(site, clock);
+      else if (clock - vacantSince.get(site)! >= 90) overdue.push(site);
+    }
+    overdue.sort((a,b) => vacantSince.get(a)! - vacantSince.get(b)!);
+  }
   // Wait briefly for a third candidate rather than bouncing the same pair between gates.
-  if (ready.length === 2 && people.length === Object.keys(lots).length &&
+  if (ready.length === 2 && full &&
       ready.some((l,i) => l.recent.includes(ready[1-i].target)) &&
       ready.every(l => clock - l.person.pause < 12)) return;
   const claimed = new Set(people.filter(l => !ready.includes(l)).map(l => l.target));
@@ -46,12 +61,14 @@ export function dispatchResidents(people: Traveler[], lots: Lots, find: Directio
     const p = local.person;
     // Keep an exit for the last walker instead of leaving them at a gate
     // someone else is approaching.
-    const lastGate = ready.length === 1 && !claimed.has(ready[0].target) ? ready[0].target : undefined;
+    const lastGate = full && ready.length === 1 && !claimed.has(ready[0].target) ? ready[0].target : undefined;
     const plan = intention(local.target,p.seed,p.visits,hour);
     const goal = plan && !busy.has(plan[1]) && !local.recent.includes(plan[1]) ? plan[1] : undefined;
-    const trip = residentTrip(lots, find, p.x, p.y, p.seed, p.visits, local.recent, claimed, busy, lastGate ?? goal, preference?.(p));
+    const idle = overdue.find(site => !claimed.has(site) && !local.recent.includes(site));
+    const trip = residentTrip(lots, find, p.x, p.y, p.seed, p.visits, local.recent, claimed, busy, lastGate ?? idle ?? goal, preference?.(p));
     if (!trip) continue;
     claimed.add(trip.site);
+    vacantSince?.delete(trip.site);
     p.inside = p.outside = '';
     prepare(trip.route,local.target,trip.site,clock);
     local.target = trip.site;

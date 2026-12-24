@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Moradores seguem para a próxima parada sem espera extra quando há vagas e priorizam locais há muito tempo sem visitas.
+
 - Cidade — Moradores visitam casas, estufas e lojas de praia. As portas fecham durante a visita e reabrem na saída.
 
 - Cidade — Vitrines e entradas com móveis da sede por endereço, acesso às quatro estufas e novos pisos nas áreas de lazer.
