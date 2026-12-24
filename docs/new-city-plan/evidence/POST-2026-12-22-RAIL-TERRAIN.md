@@ -265,3 +265,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [ ] A maximum-zoom capture of the airport approach is still required for visual sign-off.
 
 - [x] Client production build passed after the airport boundary change. Vite still emits its existing extensionless-import future-config warning, with no build failure.
+
+## 2026-12-24 Firefly Woods and sidewalk width pass
+
+- [x] Firefly Woods now anchors its trail, fire ring, furniture, firelight and fireflies to the lot origin instead of drawing them at fixed world coordinates. This removes the displaced waterfall/river-side clearing and restores the lot's rounded grass parcel. Meadow props now include the same small flower clusters used outside the city.
+- [x] Mainland walk bands now occupy two eight-unit grid rows. The previous single-row sidewalks collapsed at close zoom and left agents against the curb. Existing crossings and lot approaches remain on the same centre lines.
+- [x] Focused sidewalk, street and walking-distance tests passed 34 tests. The full town, art and world-render suite passed 607 tests. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples, 0 paint misses and 0 blocked samples.
+- [ ] Maximum-zoom visual approval of Firefly Woods, the river mouth and garage forecourts remains open.

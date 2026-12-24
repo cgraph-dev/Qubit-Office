@@ -63,8 +63,12 @@ export const lots: Record<string, Lot> = {
 export const network = new WalkGrid(width / step, height / step);
 export const sidewalks = [104, 288, 376, 560, 656, 760];
 for (const y of sidewalks) {
-  network.fill(2, y / step, width / step - 4, 1, FREE);
-  if (y === 288 || y === 376) network.fill(66, y / step, 29, 1, 0);
+  // Keep the walk band at two grid cells. A single eight-unit row was
+  // technically reachable but collapsed to a couple of pixels at zoomed
+  // map scales, trapping agents against the curb at corners.
+  const row = y / step - 1;
+  network.fill(2, row, width / step - 4, 2, FREE);
+  if (y === 288 || y === 376) network.fill(66, row, 29, 2, 0);
 }
 // Bridge approaches and the gaps between blocks use different alignments
 // from zebra crossings. Join them along the sidewalks instead of through lots.
