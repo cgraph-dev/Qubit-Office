@@ -215,3 +215,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] The street surface script checked ten finishes for opacity, overflow and hard-surface continuity. The road scan reported 21,483 samples over 43 paths and no misses.
 - [x] Town UI, town art and world render suites passed 597 tests in 106 files. Only the public crossing and gate stem are walkable inside the zoo footprint. Inspected zoom 10 demo views of the [fountain and school](streets-dec24/zoo13.png), [south promenade](streets-dec24/lower13.png) and [night lighting](streets-dec24/nightzoo23.png). The standalone night retry reported no page errors.
 - [ ] Inspect remaining lot entrances individually. The shared material checks cannot establish whether each local path joins its intended destination.
+
+### Estate entrances
+- [x] Connected four garden crossings, three venue gates, the trellis crossing and the north reading terrace. HQ references were layout/corridor.ts for the unobstructed aisle, layout/roomStyle.ts for the stone finish and render/lighting.ts for the lamp anchor.
+- [x] Inspected the [day](streets-dec24/estate13.png) and [night](streets-dec24/estate23.png) demo at zoom 9, center 5440 × 1100. Both captures had zero page errors. Both lamps light their bulbs and all four garden lanes pass in front of the benches.
+- [x] Client build, typecheck, 600 tests in 106 town UI, town art and world render files, and check-city-street-surfaces.cjs passed. The surface scan sampled 21,483 points over 43 paths. The estate tests check all four crossings in both directions, seat access, gate neighbours and north/south paths.
+- [ ] Continue individual entrance review at the school and sports courts. The estate captures do not establish citywide clearance.
