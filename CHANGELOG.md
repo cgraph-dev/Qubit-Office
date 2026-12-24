@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — A escola e o café da piscina ganharam bancos fora da passagem e luminárias da sede. Os acessos às quadras contornam os equipamentos, e a iluminação acompanha os refletores.
+
 - Cidade — Os jardins do castelo, cemitério e masmorra ganharam alamedas conectadas, bancos fora da passagem e um terraço de leitura com estantes e luminárias da sede.
 
 - Cidade — Céu de abertura com estrelas cintilantes e uma estrela cadente, com opção de movimento reduzido. Pisos contínuos sem halos e passarelas do zoológico ligadas à fonte, à escola e ao passeio sul.

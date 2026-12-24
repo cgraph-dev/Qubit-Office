@@ -221,3 +221,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspected the [day](streets-dec24/estate13.png) and [night](streets-dec24/estate23.png) demo at zoom 9, center 5440 × 1100. Both captures had zero page errors. Both lamps light their bulbs and all four garden lanes pass in front of the benches.
 - [x] Client build, typecheck, 600 tests in 106 town UI, town art and world render files, and check-city-street-surfaces.cjs passed. The surface scan sampled 21,483 points over 43 paths. The estate tests check all four crossings in both directions, seat access, gate neighbours and north/south paths.
 - [ ] Continue individual entrance review at the school and sports courts. The estate captures do not establish citywide clearance.
+
+### Campus and sports approaches
+- [x] School and café seats sit off the through lanes following HQ corridor reservations. Both reading bays and both café benches use the HQ lamp sprite and bulb anchor. The pool paints its plants on the dry apron. Court floodlights follow the same projection as the poles.
+- [x] Inspected the school and sports grounds [by day](streets-dec24/campuswest13.png) and [at night](streets-dec24/campuswest23.png), then the café and pool [by day](streets-dec24/campuseast13.png) and [at night](streets-dec24/campuseast23.png). Demo zoom 9, centres (7016,1080) and (7710,1030). Night views recaptured after the pole clearance change. No page errors.
+- [x] Client build, typecheck, 603 tests in 106 town UI, town art and world render files, and check-city-street-surfaces.cjs passed. The surface scan sampled 21,483 points over 43 paths. The gate tests end at the public threshold, not inside the live sports animation.
+- [ ] Review the park interior paths, waterfront shops and resort crossings individually.
