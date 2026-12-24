@@ -107,8 +107,8 @@ it('times the recovery and skills to the encounter', () => {
 });
 
 it('takes a zoo photo at the pond and feeds the animals from the opposite path', () => {
-  expect(gardenVisit('zoo', 4)).toMatchObject({ pose: 'use', dir: 'up', x: 106, y: -111 });
-  expect(gardenVisit('zoo', 13)).toMatchObject({ pose: 'raise_hand', dir: 'up', x: -124, y: -111 });
+  expect(gardenVisit('zoo', 4)).toMatchObject({ pose: 'use', dir: 'up', x: 106, y: -104 });
+  expect(gardenVisit('zoo', 13)).toMatchObject({ pose: 'raise_hand', dir: 'up', x: -124, y: -104 });
   expect(gardenVisit('zoo', visitLength('zoo'))).toMatchObject({ x: 0, y: 0 });
 });
 
@@ -213,7 +213,7 @@ it('reaches all four feeding rails on one automatic visit and returns via the br
     const stop=zooTour(t);
     if(stop?.index === undefined) continue;
     const [x,y]=overlooks[stop.index];
-    expect(stop.feet).toMatchObject({x:(x+annexOffset[0])*2-lots.zoo[0],y:(y*annexPitch+annexOffset[1])*2-lots.zoo[1],pose:'raise_hand'});
+    expect(stop.feet).toMatchObject({x:(x+annexOffset[0])*2-lots.zoo[0],y:expect.closeTo((y*annexPitch+annexOffset[1])*2-lots.zoo[1],9),pose:'raise_hand'});
     stops.add(stop.index);
   }
   expect([...stops]).toEqual([0,1,2,3]);

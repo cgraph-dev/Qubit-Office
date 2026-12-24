@@ -60,17 +60,18 @@ function westGarden() {
       }
     }
   }
-  const route = 'M-13 416V576 '+overlooks.map(([x,y])=>'M-13 '+y+'H'+x).join(' ');
+  g.lineCap='butt';
+  const route = `M${boardwalkX} 394V584 `+overlooks.map(([x,y])=>`M${boardwalkX} ${y}H${x}`).join(' ');
   for(const [w,col] of [[12,ink],[11,'#926352'],[9,'#fed89c'],[8,'#ce9965']] as const) stroke(route,w,col);
-  for(let y=418;y<576;y+=3){
-    r(-17,y,8,.55,'#986053');
-    r(-17,y+.55,8,.4,'#ffdea2');
-    if ((y-418)%12===0) {
-      r(-9,y-3,2,4,ink); r(-9,y-3,2,1.5,ivory);
+  for(let y=394;y<584;y+=3){
+    r(boardwalkX-4,y,8,.55,'#986053');
+    r(boardwalkX-4,y+.55,8,.4,'#ffdea2');
+    if ((y-394)%12===0) {
+      r(boardwalkX+4,y-3,2,4,ink); r(boardwalkX+4,y-3,2,1.5,ivory);
     }
   }
   for(const [x,y] of overlooks){
-    for(let i=x;i<-17;i+=3) r(i,y-4,.5,8,'#97694a');
+    for(let i=x;i<boardwalkX-4;i+=3) r(i,y-4,.5,8,'#97694a');
     for(const d of [-1,1]){
       r(x+14*d-1,y-7,2,6,ink);
       oval(x+14*d,y-7,2,2,gold);
@@ -114,17 +115,17 @@ export function zooAnnex(c: C, t: number, stop?:number, elapsed=0, night=0) {
       r(x+28*d,y-15,1.5,1.5,ivory);
     }
   }
-  // An elevated pedestrian deck spans the coast road. The cable runs to its north.
-  r(boardwalkX,bridgeY+4,92,7,'#16213665');
-  r(boardwalkX,bridgeY-6,92,13,ink);
-  for(let x=boardwalkX;x<78;x+=3){
+  // Stop the bridge rails at the receiving deck.
+  r(boardwalkX+5,bridgeY+4,59-boardwalkX,7,'#16213665');
+  r(boardwalkX+5,bridgeY-6,59-boardwalkX,13,ink);
+  for(let x=boardwalkX+5;x<64;x+=3){
     r(x,bridgeY-5,2.8,10,'#c38c69');
     r(x,bridgeY-5,.6,10,'#f3c894');
   }
   for(const y of [bridgeY-7,bridgeY+4]){
-    r(boardwalkX,y,92,1.5,ink);
-    r(boardwalkX,y,92,.6,'#e3b580');
-    for(let x=boardwalkX;x<64;x+=8) {
+    r(boardwalkX+5,y,59-boardwalkX,1.5,ink);
+    r(boardwalkX+5,y,59-boardwalkX,.6,'#e3b580');
+    for(let x=boardwalkX+5;x<64;x+=8) {
       r(x-1,y-1,2,4,ink);
       r(x-1,y-1,2,1,gold);
       lamp(c, x, y-1, 5, night * 0.8);

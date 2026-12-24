@@ -1,7 +1,7 @@
 import { annexPitch } from './expansion';
 import { benchProp } from './yardBreak';
 import { setback } from '../../art/town/forecourt';
-import { boardwalkX, bridgeY, overlooks } from './zooPath';
+import { zooDeckRise, boardwalkX, bridgeY, overlooks } from './zooPath';
 import { eastThreshold } from './eastLots';
 import type { Dir, Pose, HeldItem } from '../../art';
 
@@ -15,8 +15,8 @@ const trails: Record<string, [number, number][]> = {
   ],
   zoo: [
     [0, 0],
-    [0, -111],
-    [106, -111],
+    [0, -2*zooDeckRise],
+    [106, -2*zooDeckRise],
   ],
   forest: [
     [0, 0],
@@ -345,7 +345,7 @@ const yards: Record<string, Pause> = {
     held: 'coffee',
     seconds: 4,
   },
-  zoo: { via: [[-124, -111]], pose: 'raise_hand', held: 'none', seconds: 4 },
+  zoo: { via: [[-124, -2*zooDeckRise]], pose: 'raise_hand', held: 'none', seconds: 4 },
   forest: {
     via: [
       [43, -73],
@@ -391,9 +391,9 @@ function courtyardTime(site: string) {
 // Continue from the main zoo's feeding rail, across the pedestrian bridge.
 // The paths are also edges in the redirect graph, including each short spur.
 function westPoint(x: number, y: number): Point {
-  return [(x - 184) * 2, (y - bridgeY)*2*annexPitch - 111];
+  return [(x - 184) * 2, (y - bridgeY)*2*annexPitch - 2*zooDeckRise];
 }
-const crossing = drivePath([[-124, -111], westPoint(boardwalkX, bridgeY)]);
+const crossing = drivePath([[-124, -2*zooDeckRise], westPoint(boardwalkX, bridgeY)]);
 const westSpine = drivePath([westPoint(boardwalkX, bridgeY), westPoint(boardwalkX, overlooks[3][1])]);
 const stops = overlooks.map(([x, y]) => drivePath([westPoint(boardwalkX, y), westPoint(x, y)]));
 const feeding = 4;

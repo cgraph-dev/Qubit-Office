@@ -1,3 +1,4 @@
+import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
 import { shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
@@ -20,8 +21,23 @@ export const expanded: Record<string, Lot> = {
 };
 export const estate = [2496, 396, 448, 300] as const;
 // Project the annex about the bridge, keeping its end clear of the south path.
-export const annexPitch = 7/8;
-export const annexOffset = [expanded.zoo[0]-184, expanded.zoo[1]-55.5-432.5*annexPitch] as const;
+export const annexPitch = .85;
+export const annexOffset = [expanded.zoo[0]-184, expanded.zoo[1]-zooDeckRise-bridgeY*annexPitch] as const;
+const spine = annexOffset[0]+boardwalkX;
+const deck = expanded.zoo[1]-zooDeckRise;
+// The two paths around the fountain avoid the benches. The timber section
+// below them is drawn by the zoo, so only its landings need stone.
+export const zooLinks = [
+  [spine,388,spine,416,3000,416,3000,480,spine,480,spine,516],
+  [spine,416,3052,416,3052,480,spine,480],
+  [spine,668,spine,684],
+  [3344,deck,3360,deck],
+] as const;
+export const zooDecks = [
+  [spine,516,spine,668],
+  [spine,deck,3344,deck],
+  [expanded.zoo[0],expanded.zoo[1],expanded.zoo[0],deck],
+] as const;
 export const campusCrossings = [2592, 2892, 3284, 3464, 3604, 3952, 4012] as const;
 
 // Shared by the foot graph, crosswalk paint and lane divider breaks.

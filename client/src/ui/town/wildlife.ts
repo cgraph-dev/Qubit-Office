@@ -1,3 +1,4 @@
+import { zooDeckRise } from './zooPath';
 import { groundFinish } from '../../art/town/surfaces';
 import { tools } from '../../world/render/drawingTools';
 import { speciesHeight } from '../../art/town/cityScale';
@@ -91,12 +92,27 @@ function grounds() {
     for (let i = 0; i < 4; i++)
       box(x + 1 + i, y - 5 - (i % 3), 0.8, 4 + (i % 3), i % 2 ? '#426135' : '#86a646');
   }
-  const path = new Path2D('M62 96V38 M13 64.5H111');
+  const deck = 92 - zooDeckRise * 108 / 192;
+  c.lineCap = 'butt';
+  const path = new Path2D('M62 96V38 M0 '+deck+'H124');
   line(path, 14, '#897451');
   line(path, 12, '#fcdfa7');
   c.strokeStyle=groundFinish(c,'coast');
   c.lineWidth=10;
   c.stroke(path);
+  // Only the north lookout has an end cap. The other arms are through paths.
+  c.save();
+  c.beginPath();
+  c.rect(55,30,14,8);
+  c.clip();
+  c.lineCap = 'round';
+  line(path,14,'#897451');
+  line(path,12,'#fcdfa7');
+  c.strokeStyle=groundFinish(c,'coast');
+  c.lineWidth=10;
+  c.stroke(path);
+  c.restore();
+  c.lineCap = 'round';
   // Raised timber treads on the south approach.
   for (let y = 71; y < 92; y += 3) {
     box(57, y, 10, 0.5, '#684839');

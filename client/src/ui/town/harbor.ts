@@ -5,7 +5,7 @@ import { landingLights } from './landingLights';
 import { linkApproaches, joinVerges, widenPromenades } from './sidewalks';
 import { greenhouseWalks, squareWalks } from './publicSquares';
 import {groundPitch} from '../../art/town/projection';
-import { beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
+import { zooLinks, zooDecks, beachWalks, annexPitch, annexOffset, avenues, expanded, publicSeats } from './expansion';
 import { districtGround } from './districtGround';
 import { exteriorDistrict } from '../../art/town/exteriorPlans';
 import {track} from './streetTrack';
@@ -554,6 +554,7 @@ street(152,344,152,352,164,352,164,344);
 street(1728,144,1920,144);
 for (const path of avenues) street(...path);
 widenPromenades(network);
+for (const path of [...zooLinks,...zooDecks]) street(...path);
 // Shared landings at the park and garrison. The northern edge of each
 // boulevard is reached only via its zebra, never across unmarked lanes.
 for (const y of [44,48]) street(164,y,464,y,464,36);

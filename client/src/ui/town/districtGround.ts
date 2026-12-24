@@ -14,7 +14,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { ledge, gable, cupola } from '../../art/town/roofForms';
-import { farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -239,6 +239,13 @@ export function districtGround(layers: StreetLayer[]) {
     c.strokeStyle=sidewalkStone(c);
     c.lineWidth=29;
     c.stroke(walks);
+    c.lineWidth=12;
+    c.beginPath();
+    for(const [x,y,...rest] of zooLinks){
+      c.moveTo(x,y);
+      for(let i=0;i<rest.length;i+=2)c.lineTo(rest[i],rest[i+1]);
+    }
+    c.stroke();
     c.restore();
     // Carry the footways all the way to the kerb on both sides.
     c.save();c.clip(shore);
