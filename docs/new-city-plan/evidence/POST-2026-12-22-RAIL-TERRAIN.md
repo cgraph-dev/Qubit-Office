@@ -437,3 +437,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspected ~/Projects/Qubit-City-Review/shutters-dec25/cycles.png (five bays at four stages) and live.jpg (military courtyard and both terminal wings in Chromium on main-BluMEayw.js). No page errors on the completed capture run.
 - [x] 710 tests in 119 files passed, including 32 seconds of sampled shutter cycles. Client/server typecheck, town catalog and production build passed.
 - [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Six beach shops
+
+- [x] Separated shop elevations from terrain at four samples per plan unit. Rebuilt display windows using HQ room views, shared door dimensions and steps. Aligned lighting, gate coordinates and walkways. Moved timber decks under the seating to meet the promenade.
+- [x] 711 tests passed across 119 files including projected entrances and routes to the six doors. Client and server typecheck and production build passed.
+- [x] Inspected 18 controlled captures in ~/Projects/Qubit-City-Review/shops-dec25/review.jpg (day, forced opening, isolated lighting) and both halves of the promenade in live.jpg (Chromium demo main-DhK9uW7A.js, no page errors).
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.

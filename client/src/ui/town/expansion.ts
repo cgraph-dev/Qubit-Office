@@ -1,7 +1,7 @@
 import { inlet, islandSeat } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
-import { deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
+import { shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
@@ -65,7 +65,7 @@ export const resortCrossings = [
 export const beachGates=shops.map(u=>({
   x:expanded.beach[0]-expanded.beach[2]/2+4*Math.round(u/4),
   dx:2*(u-4*Math.round(u/4)), // simulation pixels from walk node to door centre
-  y:expanded.beach[1]-expanded.beach[3]+80,
+  y:expanded.beach[1]-expanded.beach[3]+shopEntry.sill+2,
 }));
 const [beachCentre,beachBase,beachWidth,beachHeight]=expanded.beach;
 const west=beachCentre-beachWidth/2, north=beachBase-beachHeight;

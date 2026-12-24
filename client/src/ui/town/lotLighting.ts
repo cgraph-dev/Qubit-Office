@@ -1,5 +1,5 @@
 import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
-import { pierX, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { shopEntry, pierX, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { lamp } from '../../art/town/lamp';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import { expanded, shoreActivity } from './expansion';
@@ -26,8 +26,8 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
       c.scale(2,2);
       for(const [i,x] of shops.entries()){
         const strength=night*(.78+.07*Math.sin((time+i)*2));
-        for(const side of [-1,1])lamp(c,x+side*16,58,14,strength);
-        lamp(c,x,77,21,night*.55);
+        for(const side of [-1,1])lamp(c,x+side*shopEntry.lamp,shopEntry.sill-16,14,strength);
+        lamp(c,x,shopEntry.sill-1,21,night*.55);
       }
       for(const y of pierLights)for(const d of [-8,8])lamp(c,pierX+d,y-1,10,night);
       for(const {x,y,index} of shades)for(const d of [-8,8]){

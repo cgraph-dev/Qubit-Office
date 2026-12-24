@@ -96,3 +96,20 @@ it('holds the loading bays open when the cart or a trailer is aligned',()=>{
   expect(shutterLift(drill,6)).toBe(1);
   expect(shutterLift(freight,9)).toBe(1);
 });
+
+it('aligns all six promenade doors with the HQ scale, gate grid and clear lanterns', async()=>{
+  const {shopEntry,shops}=await import('./resortLayout');
+  const {expanded,beachGates}=await import('./expansion');
+  const {sill,height,half,lamp}=shopEntry;
+  expect(2*half*cityScale.plan).toBeCloseTo(cityScale.doorWidth);
+  expect(height*cityScale.plan*groundPitch).toBeCloseTo(cityScale.doorHeight);
+  expect(sill-height).toBeGreaterThan(56);
+  expect(lamp-3).toBeGreaterThan(half);
+  expect(lamp+3).toBeLessThan(20);
+  const [x,y,w,h]=expanded.beach;
+  expect(beachGates).toHaveLength(6);
+  for(const [i,gate] of beachGates.entries()){
+    expect(gate.x+gate.dx/cityScale.plan).toBe(x-w/2+shops[i]);
+    expect(gate.y).toBe(y-h+sill+2);
+  }
+});

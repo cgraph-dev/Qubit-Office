@@ -1,9 +1,11 @@
+import { masonry } from './materials';
+import { entranceSteps } from '../../art/town/forecourt';
 import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
-import { enamel, sconce } from './facadeGlass';
+import { shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { enamel, glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
@@ -108,44 +110,68 @@ export function pavilion(c: C, x: number, style:number) {
   box(x - 56, 60, 118, 27, '#56383359');
   box(x - 52, 37, 104, 42, ink);
   box(x - 51, 38, 102, 39, '#de9d63');
+  masonry(c,x-51,38,102,39,3);
   const display=streetRoom(shopRooms[style],'window');
-  for (let u = -47; u < 48; u += 16) {
-    box(x + u, 46, 15, 29, ink);
-    box(x + u + 1, 47, 13, 22, '#316079');
-    c.drawImage(display,u<0?0:display.width/2,0,display.width/2,display.height,x+u+1,47,13,22);
-    box(x + u + 2, 48, 11, 7, '#86d2d655');
-    box(x + u + 7, 47, 1, 25, linen);
-    box(x + u, 58, 14, 1, '#e5af78');
-  }
-  // Fit each shop window around the common central entrance.
+  // One uninterrupted interior per wing. Keep the centre for the transom,
+  // lanterns and door, and put merchandise only in the west display.
   for(const side of [-1,1]){
-    const a=x+side*32;
-    if(style===0){
-      for(const d of [-7,0,7]){
-        const {oval}=tools(c);
-        oval(a+d,62,3,12,ink);oval(a+d,61,2.2,11,d===0?linen:'#fa7451');
-        box(a+d-1,59,2,3,'#378798');
-      }
-    }else if(style===1){
-      for(const y of [59,69]){
-        box(a-14,y,28,2,'#a65f4c');
-        for(let i=0;i<5;i++)box(a-12+i*5,y-5,4,5,colors[(i+y)%4]);
-      }
-    }else if(style===2){
-      const {oval}=tools(c);
-      oval(a,60,11,11,ink);oval(a,60,9,9,'#fed073');oval(a,60,7,7,'#3f7f99');
-      box(a-7,59,14,1,linen);box(a,53,1,14,linen);
-    }else if(style===3){
-      for(let j=0;j<7;j++)box(a-13+j*4,45,2,30,'#82513e');
-      for(const y of [52,65])box(a-13,y,26,2,'#f2ba6c');
-    }else if(style===4){
-      for(let j=0;j<8;j++)box(a-16+4*j,45,4,8+j%2,j%2?linen:'#ba5142');
-      box(a-14,66,28,6,'#91513d');box(a-14,66,28,1,'#ffcb71');
-      for(let j=0;j<5;j++)box(a-12+5*j,61,3,5,'#ffde82');
-    }else{
-      box(a-13,48,26,20,ink);box(a-12,49,24,18,'#257d83');
-      for(let j=0;j<4;j++)box(a-10,52+j*4,12+(j%3)*3,1,linen);
-      bed(c,a-10,76,20,3);
+    const a=x+side*33;
+    box(a-15,47,30,27,frame);
+    box(a-14,48,28,25,brass);
+    c.drawImage(display,a-13,49,26,22);
+    box(a-13,49,26,5,'#77c5d555');
+    box(a-13,54,26,1,frame);
+    for(const d of [-7,0,7])box(a+d,49,1,5,brass);
+    box(a-15,71,30,2,frame);
+    box(a-15,72,30,1,brass);
+    if(side===1){
+      box(a,55,1,16,frame);
+      continue;
+    }
+    const {oval}=tools(c);
+    switch(style){
+      case 0:
+        for(const d of [-8,0,8]){
+          oval(a+d,63,3.5,8,ink);
+          oval(a+d,63,2.7,7.5,d===0?linen:'#fa7451');
+          box(a+d-.5,56,1,14,'#378798');
+          box(a+d-2,64,4,1,brass);
+        }
+        break;
+      case 1:
+        for(const y of [62,70]){
+          box(a-12,y,24,1,brass);
+          for(let j=0;j<5;j++){
+            const u=a-11+j*4.7;
+            box(u,y-5,3.8,5,colors[(j+y)%4]);
+            box(u+.4,y-5,3,1,linen);
+            box(u+1,y-3,2,1.5,glint);
+          }
+        }
+        break;
+      case 2:
+        oval(a,63,8,8,ink);oval(a,63,7,7,brass);oval(a,63,6,6,'#245175');
+        for(const d of [-4,0,4])box(a+d,62-d*.5,1,1,linen);
+        box(a-1,58,2,10,glint);box(a-5,62,10,2,glint);
+        oval(a,63,2,2,brass);
+        break;
+      case 3:
+        bed(c,a-12,71,24,3);
+        break;
+      case 4:
+        box(a-13,66,26,5,'#91513d');box(a-13,66,26,1,brass);
+        for(const d of [-8,0,8]){
+          oval(a+d+2,64,2,2,brass);
+          box(a+d-2,62,4,4,linen);
+          box(a+d-2,62,4,1,'#773d2c');
+        }
+        break;
+      case 5:
+        box(a-11,56,22,14,frame);box(a-10,57,20,12,'#207379');
+        for(let j=0;j<4;j++){
+          box(a-8,59+j*2.5,2,1,brass);
+          box(a-4,59+j*2.5,7+j*1.6,1,linen);
+        }
     }
   }
   // Silhouettes remain distinct at island zoom. Keep all eaves above the deck.
@@ -172,22 +198,26 @@ export function pavilion(c: C, x: number, style:number) {
   }
   ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);
-  box(x-15,53,30,25,frame);
-  streetDoor(c,shopRooms[style],x,78,13,24,0);
-  for(const d of [-52,48,-18,14]){
+  const {sill,half,height}=shopEntry;
+  box(x-12,53,24,sill-53,frame);
+  box(x-10,54,20,2,glint);
+  for(const d of [-6,0,6])box(x+d,54,1,2,frame);
+  streetDoor(c,shopRooms[style],x,sill,half,height,0);
+  for(const d of [-52,48,-17,13]){
     box(x+d,46,4,32,frame);
     box(x+d+1,47,2,30,color);
     for(const v of [47,72,75])box(x+d,v,4,1,brass);
   }
   enamel(c,styles[style],x,42);
-  for (const u of [-48, 24]) bed(c, x + u, 82, 24, 1);
+  for (const u of [-45, 28]) bed(c, x + u, 84, 17, style%4);
   if (style === 5 || style === 2) for (const u of [-39, 24]) {
     box(x + u, 25, 16, 11, ink);
     box(x + u + 1, 26, 14, 9, '#354f76');
     for (let i = 0; i < 3; i++) box(x + u + 4 + i * 4, 26, 0.6, 9, '#8dc6df');
     box(x + u + 1, 30, 14, 0.6, '#a4dbe3');
   }
-  for (let i = 0; i < 3; i++) box(x - 18 - i * 2, 78 + i * 3, 36 + i * 4, 2.4, '#f6d19c');
+  entranceSteps(c,shopRooms[style],x,sill+6,half+1,2);
+
 }
 
 export function resort(c: C) {
@@ -242,16 +272,9 @@ export function resort(c: C) {
     floor(x-9,141,18,shoreY-141,'coast');
     floor(Math.min(x-9,edge),shoreY-8,Math.abs(edge-x)+9,16,'coast');
   }
-  for (const [i, u] of shops.entries()) {
-    floor(u - 68, 24, 136, 68, 'coast');
-    floor(u - 11, 86, 22, 15, 'civic');
-    pavilion(c, u, i);
-    for(const d of [-1,1]){
-      furnish(c,'plant_tall',u+d*47,95,i%2?'ficus':'palm');
-      furnish(c,'bench',u+d*29,96);
-    }
-    coconut(c, u - 69, 93, 43, -1, 0);
-    coconut(c, u + 68, 92, 37, 1, 0);
+  for (const u of shops) {
+    floor(u - 56, 61, 112, 40, 'coast');
+    floor(u - 11, 84, 22, 17, 'civic');
   }
   floor(547, 101, 26, 79, 'civic');
   for (const u of [530, 590]) {
@@ -294,6 +317,25 @@ export function resort(c: C) {
   c.restore();
 }
 
+// Keep masonry at the same density as the smaller downtown façades.
+// The street layer is sorted at the sill, behind anyone on the steps.
+function shopSprite(i:number) {
+  const tile=document.createElement('canvas');
+  tile.width=216*4;
+  tile.height=104*4;
+  const c=tile.getContext('2d')!;
+  c.scale(4,4);
+  const u=108;
+  pavilion(c, u, i);
+  for(const d of [-1,1]){
+    furnish(c,'plant_tall',u+d*51,96,i%2?'ficus':'palm');
+    furnish(c,'bench',u+d*27,97);
+  }
+  coconut(c, u - 69, 93, 43, -1, 0);
+  coconut(c, u + 68, 92, 37, 1, 0);
+  return tile;
+}
+
 export function resortLights():StreetLayer[] {
   const [cx,base,w,h]=expanded.beach;
   const layers:StreetLayer[]=[];
@@ -307,10 +349,22 @@ export function resortLights():StreetLayer[] {
       c.restore();
     }});
   }
-  shops.forEach((u,i)=>at(u,78,(c,t,n,doors)=>{
+  const sprites=new Map<number,HTMLCanvasElement>();
+  shops.forEach((u,i)=>at(u,shopEntry.sill,(c,t,n,doors)=>{
+    const {half,height,sill}=shopEntry;
+    let sprite=sprites.get(i);
+    if(!sprite){
+      sprite=shopSprite(i);
+      sprites.set(i,sprite);
+    }
+    c.drawImage(sprite,-108,-sill,216,104);
+    for(const dx of [-46,20]){
+      glazing(c,dx,49-sill,26,5,t+u*.06,n);
+      if(dx>0)for(const d of [0,14])glazing(c,dx+d,55-sill,12,16,t+u*.06,n*.55);
+    }
     const {x,y}=beachGates[i];
     const open=doors.get('home/'+x+'/'+y);
-    if(open)streetDoor(c,shopRooms[i],0,0,13,24,open);
+    if(open)streetDoor(c,shopRooms[i],0,0,half,height,open);
     // The valance starts at the lower hem of the baked striped canopy.
     // Keep its swing above the door opening, even at full extension.
     const [,cloth,brass]=finishes[styles[i]];
@@ -321,7 +375,7 @@ export function resortLights():StreetLayer[] {
       c.fillStyle=brass;
       c.fillRect(k*5-20,-25+drop-.25,5,.25);
     }
-    for(const side of [-1,1])sconce(c,side*16,-20,n);
+    for(const side of [-1,1])sconce(c,side*shopEntry.lamp,-16,n);
   }));
   for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{
     for(const d of [-8,8]){

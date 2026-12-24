@@ -1,3 +1,10 @@
+import { cityScale } from '../../art/town/cityScale';
+import { groundPitch } from '../../art/town/projection';
+
+export const shopEntry = {
+  sill:78, half:cityScale.doorWidth/(2*cityScale.plan),
+  height:cityScale.doorHeight/(cityScale.plan*groundPitch), lamp:15,
+} as const;
 export const shops=[86,264,442,678,856,1034];
 
 // All walking axes are local multiples of the four-unit routing grid.
