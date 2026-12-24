@@ -465,3 +465,8 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] 715 tests in 119 files passed including service clearances and shutter motion. Client and server typechecks and client build passed. Vite still warns about extensionless imports.
 - [x] Inspected eight controlled views at 0, 1, 3 and 5 seconds with the cargo detour selected in ~/Projects/Qubit-City-Review/motor-dec25/review.jpg and both live Chromium views in live.jpg (main-GEqE0aTa.js, no page errors).
 - [ ] Other custom buildings and visual checks of all other entrances, weather, themes and physical devices remain open.
+
+### 2026-12-25 · Port
+
+- [x] Recessed HQ office, separate synchronized cargo shutters, new cranes, wider timber piers and relocated markers. Inspected seven controlled frames and the live demo on main-BEBB7eBI.js in ~/Projects/Qubit-City-Review/quay-dec25/review.jpg.
+- [x] 716 tests in 119 files including both 14-second freight cycles, typecheck and client build passed.

@@ -1,3 +1,4 @@
+import { shippingOffice } from './quayPlan';
 import { annexPitch } from './expansion';
 import { benchProp } from './yardBreak';
 import { setback } from '../../art/town/forecourt';
@@ -219,7 +220,7 @@ const approaches: Record<string, Point[]> = {
   ],
   port: [
     [0, 0],
-    [0, -56],
+    [0, 2 * (shippingOffice.step - shippingOffice.gate)],
   ],
 };
 // From the activity, turn toward the door without retracing the entire

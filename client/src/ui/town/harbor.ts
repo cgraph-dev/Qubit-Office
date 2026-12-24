@@ -1,3 +1,4 @@
+import { shippingOffice } from './quayPlan';
 import { dockWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
 import { cycleRoute, cyclistAt } from './cycling';
@@ -85,7 +86,7 @@ const mainland: Record<string, Lot> = {
   cave: [1124, 108, 150, 106],
   beach: [872, beachPier, 256, beachPier - 648],
   marina: [632, 712, 167, 72],
-  port: [148, 760, 223, 105],
+  port: [shippingOffice.x, shippingOffice.gate, 223, 105],
   depot: serviceLots.depot,
   prison: [1072, 712, 136, 86],
   fire: serviceLots.fire,

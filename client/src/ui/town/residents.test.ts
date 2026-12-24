@@ -164,3 +164,29 @@ it('leaves promptly for a long vacant stop while respecting occupied gates', () 
   expect(local.person.route).toEqual(lots.distant);
   expect([...vacant]).toEqual([['near',100]]);
 });
+
+it('keeps both porters on timber and their loads clear of shutters and stacks', async () => {
+  const { freightAt, freightLanes, freightHalfWidth, cargoStacks } = await import('./quayPlan');
+  for (const [i,lane] of freightLanes.entries()) {
+    let closed = false, open = false;
+    for (let frame=0; frame<=840; frame++) {
+      const t=frame/60;
+      const cart=freightAt(lane,t);
+      const worker=streetShift('port',i+1,t,true)!;
+      expect((worker.x+bay.lots.port[0])/2).toBe(cart.workerX);
+      expect((worker.y+bay.lots.port[1])/2).toBeCloseTo(cart.y);
+      expect(Math.abs(cart.workerX-lane)+5).toBeLessThan(freightHalfWidth);
+      expect(Math.abs(cart.x-lane)+7).toBeLessThan(freightHalfWidth);
+      expect(Math.abs(cart.workerX-cart.x)).toBeGreaterThanOrEqual(12);
+      if (cart.y-11 <= 729) expect(cart.lift).toBe(1);
+      closed ||= cart.lift===0;
+      open ||= cart.lift===1;
+      for (const [x] of cargoStacks) {
+        expect(cart.x+7<x || cart.x-6>x+26).toBe(true);
+        expect(cart.workerX+5<x || cart.workerX-5>x+26).toBe(true);
+      }
+    }
+    expect(open && closed).toBe(true);
+    expect(freightAt(lane,14)).toEqual(freightAt(lane,0));
+  }
+});

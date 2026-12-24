@@ -1,3 +1,4 @@
+import { freightAt, freightLanes, shippingOffice } from './quayPlan';
 import { residents, regulars, residentLook } from '../../../../shared/residents';
 import type { AgentInfo } from '../../../../shared/types';
 import { activityDuration, hasBench, type Activity } from './activities';
@@ -73,13 +74,6 @@ export function localVisits() {
   return { cast, sync, stage, games, visible, extras, players };
 }
 
-// Dock hands walk alongside the same two moving carts drawn on the piers.
-export function dockCart(lane: number, clock: number) {
-  const phase = (clock + (lane === 72 ? 189 : 231)) % 14;
-  const fraction = Math.max(0, Math.min(1, (phase - 1) / 5, (13 - phase) / 5));
-  return { y: 734 + fraction * 72, loaded: phase < 7, moving: fraction > 0 && fraction < 1 };
-}
-
 // Fictional visitors only. The same clock drives approach, speech and exit.
 export function visitorScene(site:string,clock:number) {
   if(site==='vice') return Math.floor(clock/14)%2 ? 'vice.return' : 'vice.deal';
@@ -89,11 +83,10 @@ export function visitorScene(site:string,clock:number) {
 }
 
 export function streetShift(site: string, slot: number, clock: number, paired: boolean) {
-  if (site === 'port' && slot > 0) {
-    const lane = slot === 1 ? 72 : 240;
-    const cart = dockCart(lane, clock);
+  if (site === 'port' && slot > 0 && slot <= freightLanes.length) {
+    const cart = freightAt(freightLanes[slot - 1], clock);
     return {
-      x: (lane - 148) * 2 + (slot === 1 ? 15 : -15), y: (cart.y - 760) * 2,
+      x: (cart.workerX - shippingOffice.x) * 2, y: (cart.y - shippingOffice.gate) * 2,
       dir: cart.loaded ? 'down' as const : 'up' as const,
       pose: cart.moving ? 'walk' as const : 'use' as const,
       held: cart.moving ? 'none' as const : 'box' as const,

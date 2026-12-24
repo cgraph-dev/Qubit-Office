@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A capitania ganhou uma entrada de pedestres. Os píeres de carga foram alargados e as persianas acompanham os carrinhos.
 - Cidade — Removemos degraus sobrepostos e mantivemos a calçada contínua nas entradas de manutenção.
 - Cidade — A oficina e o quartel ganharam entradas de pedestres separadas, boxes mobiliados e persianas sincronizadas com o desvio de carga.
 - Cidade — A pausa no banco só aparece quando o visitante está sentado, inclusive nas quadras.
