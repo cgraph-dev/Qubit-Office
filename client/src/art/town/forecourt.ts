@@ -1,3 +1,4 @@
+import { commercialSites } from './cityScale';
 import { wovenRunner } from '../../world/render/architectureDetails';
 import { tools } from '../../world/render/drawingTools';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
@@ -49,11 +50,28 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
   c.rect(-half, -d, half * 2, d + 2);
   c.clip();
   // The door steps cover the first five units. Keep the centre passable.
-  c.save();
-  c.translate(-11,-d);
-  c.scale(22/88,(d+2)/48);
-  wovenRunner(c,style,2,2,84,43);
-  c.restore();
+  const inlaid=commercialSites.some(site=>site===id);
+  if(inlaid){
+    // Brass and limestone threshold with the interior's venue crest.
+    for(const side of [-1,1]){
+      tile(side*11-1,-d,2,d,ink);
+      tile(side*11-.5,-d,1,d,brass);
+    }
+    tile(-10,-d,20,d,'#d7c09d');
+    for(let i=-2;i<2;i++){
+      tile(i*5,-d,4.7,d-1,'#f1dfbf');
+      tile(i*5,-1,4.7,1,brass);
+    }
+    tile(-5,-10,10,10,ink);
+    tile(-4.5,-9.5,9,9,brass);
+    tile(-4,-9,8,8,enamel);
+  }else{
+    c.save();
+    c.translate(-11,-d);
+    c.scale(22/88,(d+2)/48);
+    wovenRunner(c,style,2,2,84,43);
+    c.restore();
+  }
   for (const sign of [-1, 1]) {
     // Slotted drain and tactile approach tiles sit flush with each entrance.
     if(half>19){
@@ -82,7 +100,7 @@ export function forecourt(c: CanvasRenderingContext2D, id: string, x: number, y:
     }
   }
   if (d >= 10) {
-    c.translate(0, -5);
+    c.translate(0, inlaid ? -7 : -5);
     c.scale(.48, .6);
     embroider(c, id, 0, 0, brass, light);
   }

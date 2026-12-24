@@ -24,17 +24,22 @@ export function activityScale(w: number, h: number, pitch: number) {
   return [(384 * cityScale.person) / w, (224 * cityScale.person) / (h * pitch)] as const;
 }
 
-export function entranceScale(w: number, h: number) {
+export const commercialSites = ['exchange','market','tech','arcade'] as const;
+export function entranceScale(w: number, h: number, site?: string) {
+  const retail = commercialSites.some(id=>id===site);
+  const clearance = retail ? 38 : cityScale.doorHeight;
+  const opening = w * cityScale.plan * .2;
+  const limit = retail ? Math.max(1.35,32/opening) : 1.35;
   // The model's double door spans 20 by 16 on a 100-unit elevation.
   return {
-    sx: Math.max(0.52, Math.min(1.35, (cityScale.doorWidth * 100) / (20 * w * cityScale.plan))),
-    sy: (cityScale.doorHeight * 100) / (16 * h * cityScale.plan),
+    sx: Math.max(0.52, Math.min(limit,cityScale.doorWidth/opening)),
+    sy: (clearance * 100) / (16 * h * cityScale.plan),
   };
 }
 
 // Keep the twelve-unit fascia and four-unit cornice above the door frame.
-export function facadeSignY(width: number, height: number, preferred: number) {
-  return Math.min(preferred, Math.floor(97 - 17 * entranceScale(width, height).sy) - 16);
+export function facadeSignY(width: number, height: number, preferred: number, site?:string) {
+  return Math.min(preferred, Math.floor(97 - 17 * entranceScale(width, height,site).sy) - 16);
 }
 
 // Both leaf panels occupy 26 percent of the authored elevation.
@@ -97,9 +102,9 @@ export function serviceOpening(site: keyof typeof bays, width: number, height: n
 
 // Both display cases leave room for the entrance sconces on narrow lots.
 // Coordinates use the same 100-unit elevation as the door and marquee.
-export function displayCases(w: number, h: number) {
-  const sign = facadeSignY(w, h, 61);
-  const inner = Math.min(30, Math.floor(50 - 18 * entranceScale(w, h).sx));
+export function displayCases(w: number, h: number, site?:string) {
+  const sign = facadeSignY(w, h, 61,site);
+  const inner = Math.min(30, Math.floor(50 - 18 * entranceScale(w, h,site).sx));
   return { sign, top: sign + 18, bottom: 92, width: inner - 11, starts: [11, 100 - inner] };
 }
 

@@ -474,7 +474,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
   }
   if (id === 'arcade') {
     // Reflected motion keeps the ball inside each miniature brick-breaker screen.
-    const { starts, width, top, bottom } = displayCases(w, h);
+    const { starts, width, top, bottom } = displayCases(w, h,id);
     c.save();
     c.scale(w / 50, h / 50);
     c.translate(-50, -100);

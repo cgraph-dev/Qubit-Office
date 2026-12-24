@@ -88,7 +88,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     top = y - 2 * (h + rise + pad);
   const width = (sprite.width * 2) / density,
     height = (sprite.height * 2) / density;
-  const { sx, sy } = entranceScale(w, h);
+  const { sx, sy } = entranceScale(w, h,id);
   // Keep the full elevation for street zoom. Avoid shrinking 4x art
   // on every frame when a facade occupies only a few dozen pixels.
   const overview=document.createElement('canvas');
@@ -120,7 +120,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     cinema: [[7,19,18],[27,21,46],[75,19,18]],
     cabaret: [[7,19,18],[27,21,46],[75,19,18]],
     alley: [[6,17,59],[75,19,18]],
-    arcade: [[17,6,66]],
+    arcade: [[3,23,94]],
     fire: [[3,22,30],[67,22,30]],
     depot: [[5,22,23],[30,22,40],[72,22,23]],
     prison: [[2,19,20],[25,43,50],[78,19,20]],

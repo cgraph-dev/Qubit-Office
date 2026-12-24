@@ -1,3 +1,4 @@
+import { commercialSites } from './cityScale';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { tools } from '../../world/render/drawingTools';
@@ -27,6 +28,27 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
     const deep = id === 'borough' || id === 'redstreet';
     c.save();
     c.translate(x, y);
+    if(commercialSites.some(site=>site===id)){
+      // The public walk continues through the entrance. Set the edging
+      // into the same paving instead of cutting a separate surface patch.
+      const reach = approach.end-y;
+      for(const {x:centre,width} of pockets){
+        const start=centre-x-width/2;
+        const count=Math.floor(width/5);
+        for(let i=0;i<count;i++){
+          const u=start+i*width/count;
+          const span=width/count-.25;
+          c.fillStyle='#9c856f';
+          c.fillRect(u,reach-4,span,3.5);
+          c.fillStyle='#e9d8b5';
+          c.fillRect(u,reach-3.5,span,2.5);
+          c.fillStyle='#fff0ce';
+          c.fillRect(u,reach-4,span,.5);
+        }
+      }
+      c.restore();
+      continue;
+    }
     const top = deep ? -h : -6;
     c.beginPath();
     c.roundRect(-half, top, half * 2, depth - top, deep ? 10 : 4);

@@ -1,3 +1,4 @@
+import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
 import { pendant } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -178,7 +179,7 @@ export function building(
     r(x, y + 5, span, 2, '#4d28465c');
   }
   function door() {
-    const { sx, sy } = entranceScale(w, h);
+    const { sx, sy } = entranceScale(w, h,id);
     c.save();
     c.translate(50, 97);
     c.scale(sx, sy);
@@ -571,7 +572,8 @@ export function building(
     if (id === 'cafe') {
       gable(c, 1, 0, 98, 23, '#477b87', '#243854', '#a35446', cream, 9);
       ledge(c, 2, 24, 96, 2, '#85403c', cream);
-    } else roofDeck(c, id);
+    } else if (id === 'market') commercialRoof(c,id);
+    else roofDeck(c, id);
     for (const y of (retail ? [28] : [32, 54, 76])) {
       for (const x of [11, 31, 56, 76]) {
         if (y >= 54 && (x===31 || x===56)) continue;
@@ -620,7 +622,7 @@ export function building(
       }
     }
     if (retail) {
-      const signY = facadeSignY(w,h,49);
+      const signY = facadeSignY(w,h,49,id);
       banner(names[id], color, signY);
       ledge(c, 30, signY + 12, 40, 3, '#542b30', gold);
       for (const x of [4, 68]) awning(x, signY + 12, 28, 7, color);
@@ -917,14 +919,15 @@ export function building(
   } else if (id === 'bank' || id === 'exchange' || id === 'brokerage') {
     // The projected door stays human-sized even on the short stock-market
     // block. Reserve its entire lintel before laying out the upper storey.
-    const signY = facadeSignY(w,h,49);
+    const signY = facadeSignY(w,h,49,id);
     const bank = id === 'bank';
     const exchange = id === 'exchange';
     const stone = bank ? '#d9b786' : exchange ? '#456581' : '#307272';
     const edge = bank ? '#804e39' : exchange ? '#254360' : '#164150';
     box(4,17,92,80,stone);
     masonry(c,5,19,90,76,bank ? 4 : 5);
-    if (!bank) roofDeck(c,id);
+    if (exchange) commercialRoof(c,id);
+    else if (!bank) roofDeck(c,id);
 
     // Recessed ground floor with a continuous cap and a clear central aisle.
     ledge(c,4,signY+12,92,4,edge,cream);
@@ -955,13 +958,16 @@ export function building(
         box(x-1,signY+9,9,4,cream);
       }
     } else if (exchange) {
-      box(9,24,82,signY-24,'#132b43');
-      for (let x=15;x<90;x+=8) r(x,26,.4,signY-28,'#35506a');
-      for (let v=28;v<signY-1;v+=4) r(11,v,78,.4,'#35506a');
-      for (let j=0;j<23;j++) {
-        const top = 27 + (signY-35)*(.85-.026*j+.17*Math.sin(j*.94));
-        r(13+j*3.3,top,1,6,'#adbec7');
-        r(12+j*3.3,top+1,2.8,4,j%3 ? '#66d8b8' : '#ff9166');
+      // Fit both ends of each candle inside the measured display.
+      const displayHeight = signY - 23;
+      box(9,23,82,displayHeight,'#132b43');
+      for(let j=0;j<20;j++){
+        const u=12+j*3.85;
+        const value=.48+.22*Math.sin(j*.71)+.24*Math.cos(j*.33);
+        const v=24+value*(displayHeight-8);
+        r(u,24,.5,displayHeight-2,'#35506a');
+        r(u+1,v,.7,6,'#adbec7');
+        r(u,v+1,2.8,4,j%3 ? '#66d8b8' : '#ff9166');
       }
       for (const x of [5,91]) box(x,24,4,signY-9,gold);
     } else {
@@ -1004,28 +1010,11 @@ export function building(
       box(3, 18, 94, 6, '#c96d4d');
       r(5, 19, 90, 1, gold);
     } else if (id === 'tech') {
-      // Sloping glazed roof with a raised ridge and recessed mechanical wings.
-      box(4, 11, 92, 11, '#304766');
-      for (const x of [7, 79]) {
-        ledge(c, x, 7, 14, 6, '#749aa5', '#d2f1e4');
-        box(x, 7, 14, 12, '#547389');
-        returns(c, x, 7, 14, 12, 3);
-        for (let j = 0; j < 4; j++) r(x + 2, 10 + 2 * j, 10, 1, ink);
-      }
-      for (let j = 0; j < 17; j++) {
-        const half = 20 + j * 0.65;
-        r(49 - half, 3 + j, half * 2 + 2, 1.2, ink);
-        r(50 - half, 3 + j, half * 2, 1.2, j < 7 ? '#68b1bf' : '#407491');
-        for (let i = -3; i <= 3; i++) {
-          const u = 50 + half * i / 4;
-          r(u - 2, 3 + j, 2, 1.2, '#c2faff69');
-          r(u, 3 + j, 1, 1.2, ink);
-        }
-      }
-      box(28, 1, 44, 4, '#93becd');
-      box(2, 19, 96, 5, '#689cb4');
+      commercialRoof(c,id);
+    } else if (id === 'arcade') {
+      commercialRoof(c,id);
     } else roofDeck(c, id);
-    const cases = displayCases(w, h);
+    const cases = displayCases(w, h,id);
     const signY = cases.sign;
     const neon = night || id === 'alley';
     const accent = id === 'arcade' || id === 'alley' ? '#7beae7' :
