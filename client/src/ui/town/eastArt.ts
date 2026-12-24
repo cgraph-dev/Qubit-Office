@@ -1,3 +1,4 @@
+import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
 import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
@@ -13,7 +14,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { apronShuttle, terminalEntry, eastLots, yardCart } from './eastLots';
+import { camp, apronShuttle, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -373,42 +374,60 @@ function terminal(c: C) {
 }
 
 function depot(c: C) {
-  const { box, panel, shape, sign, roof, vent, glass, entry, crate } = brushes(c);
-  // The roof extends toward the back fence, with two recessed skylights.
-  panel(7, 54, 134, 67, '#7c8266');
-  for (let i = 0; i < 21; i++) box(10 + i * 6, 55, 2, 65, '#565d52');
-  roof(4, 27, 140, 30, '#596860');
-  for (const u of [38, 88]) {
-    panel(u, 31, 22, 10, '#45627a');
-    for (let i = 0; i < 5; i++) {
-      box(u + 1 + i * 4, 32, 3, 7, '#89b6be');
-      box(u + 1 + i * 4, 33, 3, 2, '#d7e5d8');
+  const {box,panel,shape,sign,roof,vent,glass}=brushes(c);
+  const [centre,sill,half,rise]=eastLots.base.door;
+  const lintel=sill-rise-4;
+  const slate='#30434a', brass='#efc57b';
+  panel(7,43,134,sill-43,'#a4a787');
+  masonry(c,8,44,132,sill-45,3);
+  returns(c,7,44,134,sill-44,4);
+  roof(4,21,140,24,'#52695f');
+  for(const x of [11,99]){
+    panel(x+9,25,20,10,slate);
+    for(let i=0;i<4;i++){
+      box(x+10+i*4.5,26,4,8,'#56939e');
+      box(x+10+i*4.5,27,4,2,'#acddda');
     }
+    vent(x+12,35);
+    panel(x,53,38,42,slate);
+    for(let i=0;i<7;i++){
+      const y=55+5.5*i;
+      box(x+2,y,34,5,'#76877e');
+      box(x+2,y,34,.85,'#c7cdbc');
+      if(i===2) for(let j=0;j<5;j++){
+        panel(x+3+j*6.5,y,6,5,'#447083');
+        box(x+4+j*6.5,y+1,4,1,'#93cad3');
+      }
+    }
+    for(const u of [x,x+35]){
+      panel(u,54,3,41,'#a4b7a4');
+      for(let y=83;y<95;y+=4) box(u,y,3,2,brass);
+    }
+    ledge(c,x-1,54,40,5,'#435e58',brass);
+    panel(x+10,45,18,8,slate);
+    sign(x+19,52,x===11?'01':'02',7);
   }
-  vent(19, 39);
-  vent(111, 39);
-  for (const x of [11, 99]) {
-    panel(x, 69, 38, 51, '#343c42');
-    for (let i = 0; i < 12; i++) box(x + 2, 71 + i * 4, 34, 3, '#9b9d8b');
-    panel(x + 10, 73, 18, 14, '#413e39');
-    sign(x + 19, 83, x === 11 ? '01' : '02', 10);
-    for (let i = 0; i < 7; i++) box(x + 2 + i * 5, 115, 3, 3, '#ffb835');
+  panel(51,36,46,sill-35,'#c6ba91');
+  masonry(c,52,38,44,55,3);
+  returns(c,51,38,46,57,4);
+  gable(c,48,18,52,21,'#71957e','#304c48','#a8ad84',ivory);
+  for(const x of [55,68,81]) glass(x,42,12,13);
+  ledge(c,51,57,46,3,slate,brass);
+  panel(58,59,32,10,slate);
+  shape('#ffda82',74,59,75,62,81,62,77,65,78,68,74,66,70,68,71,65,67,62,73,62);
+  for(const x of [54,89]){
+    panel(x,71,5,24,slate);
+    box(x+1,74,3,6,'#ffe297');
+    box(x+1,81,3,11,'#627864');
   }
-  panel(51, 47, 46, 75, '#adb08a');
-  returns(c, 51, 49, 46, 71, 6);
-  gable(c, 48, 25, 52, 25, '#819779', '#3b504b', '#a8ad84', ivory);
-  for (let i=0;i<3;i++) box(69, 44+i*1.6, 10, .9, ink);
-  for (const x of [10,99]) ledge(c, x, 66, 39, 7, '#657d70', ivory);
-  for (const x of [55, 68, 81]) glass(x, 58, 12, 13);
-  panel(55, 73, 38, 18, '#384a49');
-  shape('#f6d685', 74, 74, 76, 79, 81, 79, 77, 82, 79, 88, 74, 85, 69, 88, 71, 82, 67, 79, 72, 79);
-  entry(74, 122, '#465343');
-  crate(2, 106);
-  crate(15, 107);
-  crate(9, 96);
-  crate(130, 109);
-  box(74, 6, 2, 31, ink);
-  for (let i = 0; i < 3; i++) box(73, 24 + i * 4, 4, 1, ivory);
+  panel(centre-half-2,lintel,half*2+4,sill-lintel,slate);
+  ledge(c,60,lintel+3,28,3,'#516c65',brass);
+  box(74,5,2,17,ink);
+  box(73,4,4,2,brass);
+}
+
+function campCable(i:number) {
+  return 30+Math.round(3*Math.sin(i*Math.PI/58));
 }
 
 function park(c: C) {
@@ -423,7 +442,8 @@ function park(c: C) {
   }
   for(let i=0;i<24;i++)panel(2+i*6,7,6,12,'#905539');
   for(const y of [8,17])box(2,y,144,1,'#ffce87');
-  for (const x of [11, 76]) {
+  for (const door of camp.doors) {
+    const x=door-31;
     const stripe = x === 11 ? '#c55749' : '#318798';
     box(x - 1, 66, 62, 8, '#34283866');
     panel(x + 3, 63, 52, 7, '#485267');
@@ -459,74 +479,119 @@ function park(c: C) {
     }
     glass(x + 4, 38, 17, 12);
     glass(x + 42, 38, 12, 12, true);
-    panel(x + 24, 39, 14, 29, '#896248');
-    glass(x + 26, 41, 10, 11);
+    const [,,half,rise]=eastLots.trailers.door;
+    const top=camp.sill-rise;
+    panel(door-half-2,top-2,half*2+4,rise+2,'#986346');
+    if(door===camp.doors[0]){
+      glass(door-4,top+2,8,8,true);
+      box(door+2,top+11,1,2,ivory);
+      entranceSteps(c,'trailers',door,camp.sill+3,half+1);
+    }
+    glass(door-5,39,10,top-40,true);
     vent(x + 9, 17);
     ledge(c, x+22, 38, 18, 5, stripe, ivory);
-    box(x + 36, 54, 1, 3, ivory);
-    box(x + 25, 55, 1, 9, '#b28661');
+
     // A window box, two little reflectors and a radio aerial.
-    bed(c,x+40,57,15,x===11?0:2);
+    c.save();
+    c.translate(x+41,60);
+    c.scale(.75,.55);
+    bed(c,0,0,18,x===11?0:2);
+    c.restore();
     for(const u of [x+5,x+18,x+42,x+52]){
       box(u,39,2,9,'#ffdfaa');
       box(u,40,1,6,stripe);
     }
-    for(const u of [x+26,x+34])box(u,56,2,8,'#f5ba66');
-    box(x+25,53,12,1,ivory);
+
     box(x + 31, 12, 1, 12, ink);
     for (let j = 0; j < 3; j++) box(x + 26 + j, 13 + j * 2, 11 - 2 * j, 1, ink);
   }
-  // The paths meet the gate, both caravan steps and the shared campsite.
-  for (const [x, y, w, h] of [
-    [65, 83, 18, 45],
-    [34, 75, 78, 11],
-    [32, 69, 16, 12],
-    [99, 69, 16, 12],
-    [54, 95, 46, 9],
-  ]) {
-    box(x-1,y-1,w+2,h+2,'#93755e');
-    c.fillStyle=groundFinish(c,'civic');
-    c.fillRect(x,y,w,h);
+  // Stroke the walking network as a single path so seams stop at the edge.
+  const path = new Path2D();
+  path.moveTo(74,128);
+  path.lineTo(74,camp.walk);
+  for(const door of camp.doors){
+    path.moveTo(74,camp.walk);
+    path.lineTo(door,camp.walk);
+    path.lineTo(door,72);
   }
-  for (const x of [10, 76]) {
-    for (let i = 0; i < 3; i++) panel(x + 21 - i, 66 + i * 2, 18 + i * 2, 3, '#c69965');
+  path.moveTo(55,camp.patio);
+  path.lineTo(94,camp.patio);
+  c.save();
+  c.lineJoin='round';
+  c.lineCap='butt';
+  c.lineWidth=15;
+  c.strokeStyle='#93755e';
+  c.stroke(path);
+  c.lineWidth=13;
+  c.strokeStyle=groundFinish(c,'promenade');
+  c.stroke(path);
+  c.restore();
+  for(const door of camp.doors){
+    const x=door-31;
     box(x + 4, 37, 20, 5, '#201e3e55');
     for (let i = 0; i < 5; i++) {
       const left = x + 3 + i * 4;
-      const accent = x === 10 ? '#bf4345' : '#287b86';
+      const accent = x === 11 ? '#bf4345' : '#287b86';
       shape(i % 2 ? ivory : accent, left + 1, 34, left + 5, 34, left + 4, 38, left, 38);
       box(left, 38, 4, 2, i % 2 ? '#e8b47d' : '#783543');
       box(left, 40, 4, 0.7, ink);
     }
-    panel(x + 37, 19, 10, 5, '#4e5867');
-    box(x + 38, 19, 8, 2, '#accccf');
+
   }
   for (const x of [8, 139]) {
     panel(x, 65, 3, 26, '#965c39');
     box(x, 65, 3, 2, ivory);
   }
-  for (let i = 0; i < 132; i++) box(9 + i, 66 + Math.sin((i / 132) * Math.PI) * 9, 1, 1, ink);
+  for(const door of camp.doors) for(let i=0;i<58;i++)
+    box(door-31+i,campCable(i),1,1,ink);
   for (const x of [5, 86]) {
     for (let i = 0; i < 10; i++) panel(x + i * 5, 112, 5, 9, '#b77a48');
     box(x, 116, 50, 2, '#764236');
   }
   for(const x of [12,133])pot(c,x,107,17,x===12?'ficus':'monstera');
-  for(const x of [22,121])bed(c,x-8,83,16,2);
-  for(const x of [56,91])pot(c,x,76,10,'flower',x);
-  for(const x of [55,91]){
-    box(x-2,105,4,8,ink);box(x-1,105,2,7,'#aa6549');
-    panel(x-3,100,6,7,'#ffbe57');box(x-1,101,2,4,ivory);
+  // Shallow flower boxes leave the wheels, fire ring and picnic seats visible.
+  for(const x of [14,100]){
+    c.save();
+    c.translate(x,120);
+    c.scale(1,.62);
+    bed(c,0,0,32,x===14?3:1);
+    c.restore();
   }
-  for(const x of [12,93])bed(c,x,119,38,x===12?3:1);
-  // Fire ring, picnic bench, enamel mugs and cooler.
-  for (let i = 0; i < 12; i++)
-    panel(40 + 11 * Math.cos(i * 0.524), 98 + 6 * Math.sin(i * 0.524), 5, 4, i % 2 ? '#ab9b88' : '#82767c');
-  for (const y of [86, 102]) panel(100, y, 23, 4, '#a46741');
-  for (let i = 0; i < 3; i++) panel(98, 90 + 4 * i, 27, 5, '#e3a65b');
-  panel(105, 89, 4, 5, ivory);
-  panel(114, 95, 4, 5, '#bc4538');
-  panel(53, 86, 9, 7, '#3f90b8');
-  box(54, 86, 7, 2, ivory);
+  for(const x of [53,94]){
+    panel(x-2,110,4,10,'#aa6549');
+    panel(x-3,106,6,7,'#ffbe57');
+    box(x-1,107,2,4,ivory);
+    box(x-4,105,8,2,ink);
+  }
+  const {oval}=tools(c);
+  oval(42,100,12,7,'#512f32');
+  for(let i=0;i<12;i++){
+    const x=42+10*Math.cos(i*Math.PI/6), y=100+6*Math.sin(i*Math.PI/6);
+    oval(x,y,3,2.4,ink);
+    oval(x,y-.5,2.6,1.8,i%2?'#ab9b88':'#82767c');
+    oval(x-.5,y-1,1.4,.5,'#dfc99e');
+  }
+  for(const y of [87,103]){
+    panel(100,y,23,4,'#a46741');
+    box(101,y+.7,21,.7,'#ffcf89');
+  }
+  box(99,93,27,11,'#35243866');
+  panel(98,90,27,12,'#784036');
+  for(let i=0;i<3;i++){
+    const y=91+i*3.5;
+    box(99,y,25,3,i===1?'#bd7346':'#d18b53');
+    box(99,y,25,.6,'#ffe2a1');
+    for(const x of [100,122]) box(x,y+1,1,1,'#774438');
+  }
+  for(const [x,y] of [[105,92],[116,97]]){
+    const color=x===105?ivory:'#bc4538';
+    oval(x+2,y,1.6,1.4,color);
+    panel(x-2,y-2,4,5,color);
+    oval(x,y-2,2,1,ivory);
+    oval(x,y-2,1.5,.7,'#53312c');
+  }
+  panel(18, 87, 9, 7, '#3f90b8');
+  box(19, 87, 7, 2, ivory);
 }
 
 function courtyard(c: C, id: string) {
@@ -535,11 +600,9 @@ function courtyard(c: C, id: string) {
     w = base ? 148 : 136,
     h = base ? eastLots.base.art[1] : 94;
   if (base) {
-    box(2, 94, 144, h-95, '#898d84');
-    for (let x = 4; x < 145; x += 8) box(x, 101, 6, 1, '#ebdfa8');
-    box(2, h - 34, w - 4, 33, '#888984');
-    for (let i = 3; i < w - 9; i += 10)
-      for (let y = h - 30; y < h - 5; y += 6) box(i, y, 9.5, 5.5, (i + y) % 3 ? '#ffffff14' : '#2f223323');
+    lotFloor(c,districtStyle(id),2,94,w-4,h-95,3);
+    lotFloor(c,'promenade',62,95,24,h-96);
+    for(const x of [60,86]) box(x,98,2,40,'#d7b569');
   } else {
     const material=districtStyle(id);
     const [rim, enamel, brass]=finishes[material];
@@ -558,20 +621,15 @@ function courtyard(c: C, id: string) {
     panel(x + 29, h - 12, 4, 12, '#8b8390');
   }
   if (base) {
-    for (const x of [11, 25, 131]) crate(x, 99);
-    for (const x of [11, 97]) {
-      box(x, 119, 39, 6, '#565969');
-      for (let i=0; i<6; i++) box(x+1+i*6, 120, 4, 4, i%2 ? '#f0d496' : '#c7c9b0');
+    for(const x of [6,106]){
+      box(x,120,36,6,'#434956');
+      for(let i=0;i<6;i++) box(x+1+i*6,121,4,4,i%2?'#f0d496':'#a9b5b4');
     }
-    for (const x of [57, 91]) {
-      panel(x-2,129,5,10, '#344052');
-      box(x-1,130,3,2,'#83ffbd');
+    for(const x of [57,91]){
+      panel(x-2,130,5,9,'#344052');
+      box(x-1,131,3,2,'#83ffbd');
     }
-    for (let y=106; y<139; y+=6) box(73,y,2,3,'#f7e6be');
-    for (const x of [59, 88]) for (let i = 0; i < 6; i++) box(x, 103 + i * 4, 1.5, 3, '#f8cb6a');
-    panel(35, 91, 16, 14, '#38404c');
-    box(36, 92, 14, 2, '#ffb860');
-    for (let k = 0; k < 3; k++) box(37, 96 + 2 * k, 7 + k * 2, 1, ivory);
+    crate(132,112);
   } else {
     for (let i = 0; i < 6; i++) panel(10 + i * 5, 66, 6, 8, i % 2 ? '#cb555f' : ivory);
     panel(81, 66, 16, 13, '#41647b');
@@ -1148,21 +1206,21 @@ function motion(c: C, id: string, t: number, night: number) {
       box(76 + i, y + 5, 1, 3, '#ffd678');
     }
     // Parade ground with a parked tracked display, a target board and cadets.
-    panel(122, 91, 20, 15, '#524b46');
+    panel(126, 96, 20, 15, '#524b46');
     for (const [radius, color] of [[6, ivory], [4, '#d54743'], [2, ivory]] as const) {
       c.fillStyle = color;
       c.beginPath();
-      c.arc(132, 98, radius, 0, Math.PI * 2);
+      c.arc(136, 103, radius, 0, Math.PI * 2);
       c.fill();
     }
     paradeDisplay(c, t);
     for(let i=0;i<3;i++){
       const phase=t*1.12+i*.07;
-      const x=45+i*9+1.6*Math.sin(phase);
+      const x=44+i*8.5+.7*Math.sin(phase);
       const step=Math.sin(phase*6);
       c.save();
-      c.translate(x,116);
-      c.scale(.72,.72);
+      c.translate(x,112);
+      c.scale(.66,.66);
       box(-6,-1,13,2,'#24243360');
       for(const d of [-1,1]){
         const lift=Math.max(0,step*d*2);
@@ -1212,21 +1270,21 @@ function motion(c: C, id: string, t: number, night: number) {
     for (let i = 0; i < 5; i++) {
       const v = (i / 5 + t * 0.35) % 1;
       box(41 + 5 * v + Math.sin(v * 8), 89 - 13 * v, 2 + v * 3, 2, '#efe2cd68');
-      box(106 + Math.cos(v * 6), 88 - 5 * v, 1, 1.4, '#ffffedbb');
+      box(105 + Math.cos(v * 6), 89 - 5 * v, 1, 1.4, '#ffffedbb');
     }
-    for(const x of [55,91])lamp(c,x,103,10,night*(.9+.1*Math.sin(t*5+x)));
+    for(const x of [53,94])lamp(c,x,109,10,night*(.9+.1*Math.sin(t*5+x)));
     for (let i = 0; i < 7; i++) {
       const u = (i / 7 + t * 0.85) % 1;
       box(40 + Math.sin(7 * u + i) * 3, 99 - u * 13, 5 - u * 4, 6 - 4 * u, u < 0.46 ? '#fa6431' : '#ffe987');
       box(42 + 4 * Math.sin(i + u * 5), 86 - 9 * u, 1, 1, '#ffcb62');
     }
-    for (let i = 0; i < 26; i++) {
-      const x = 9 + i * 5, y = 67 + Math.round(9 * Math.sin(((i * 5) / 132) * Math.PI));
-      const hue = (i + Math.floor(t * 2)) % 3;
-      box(x, y, 2, 2, ['#ff6756', ivory, '#71fced'][hue]);
-      lamp(c, x + 1, y + 1, 6, night * 0.85, hue === 2 ? 'ice' : hue === 1 ? 'amber' : 'rose');
+    for(const door of camp.doors) for(let i=3;i<58;i+=6) {
+      const x=door-31+i, y=campCable(i)+1;
+      const hue=Math.floor(i/6)%3;
+      box(x,y,2,2,['#ff9676',ivory,'#71fced'][hue]);
+      lamp(c,x+1,y+1,5,night*(.65+.25*Math.sin(t*2+i)),hue===2?'ice':hue===1?'amber':'rose');
     }
-    for (const x of [42, 107]) {
+    for (const x of camp.doors) {
       panel(x - 3, 34, 6, 4, '#ffdc9a');
       lamp(c, x, 36, 12, night);
       lamp(c, x, 69, 13, night * 0.5);
@@ -1258,7 +1316,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     g.save();
     if (id === 'base' || id === 'vice') {
       courtyard(g, id);
-      g.scale(1, id === 'base' ? 0.78 : marketScale);
+      if (id === 'vice') g.scale(1,marketScale);
     }
     switch (id) {
       case 'island':

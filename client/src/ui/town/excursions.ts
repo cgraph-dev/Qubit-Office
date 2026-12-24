@@ -2,11 +2,14 @@ import { annexPitch } from './expansion';
 import { benchProp } from './yardBreak';
 import { setback } from '../../art/town/forecourt';
 import { zooDeckRise, boardwalkX, bridgeY, overlooks } from './zooPath';
-import { eastThreshold } from './eastLots';
+import { camp, guardLane, yardPoint, eastThreshold } from './eastLots';
 import type { Dir, Pose, HeldItem } from '../../art';
 
 // Local waypoints in doubled map coordinates, relative to each entrance.
 // Both directions use the same path so returning visitors meet the street grid.
+const picnic = (x:number) => yardPoint('trailers',x,camp.patio);
+const campWalk = (x:number) => yardPoint('trailers',x,camp.walk);
+const paradeWalk = (x:number) => yardPoint('base',x,guardLane.crossing);
 const trails: Record<string, [number, number][]> = {
   square: [
     [0, 0],
@@ -33,13 +36,13 @@ const trails: Record<string, [number, number][]> = {
   // Private paths use the same local coordinates as each painted courtyard.
   trailers: [
     [0, 0],
-    [0, -64],
-    [38, -64],
+    picnic(74),
+    picnic(91),
   ],
   base: [
     [0, 0],
-    [0, -34],
-    [-53, -34],
+    paradeWalk(74),
+    paradeWalk(49),
   ],
   vice: [
     [0, 0],
@@ -200,8 +203,8 @@ const approaches: Record<string, Point[]> = {
   redstreet: [[0, 0], eastThreshold('redstreet')],
   trailers: [
     [0, 0],
-    [0, -104],
-    [eastThreshold('trailers')[0], -104],
+    campWalk(74),
+    campWalk(camp.doors[1]),
     eastThreshold('trailers'),
   ],
   base: [[0, 0], eastThreshold('base')],
@@ -230,11 +233,11 @@ const turns: Record<string, Point[]> = {
   borough: [[0, 0]],
   redstreet: [[0, 0]],
   trailers: [
-    [0, -64],
-    [0, -104],
-    [eastThreshold('trailers')[0], -104],
+    picnic(74),
+    campWalk(74),
+    campWalk(camp.doors[1]),
   ],
-  base: [[0, -34]],
+  base: [paradeWalk(74)],
   vice: [[0, -18]],
   cemetery: [[0, -62]],
   dungeon: [[0, -64]],
@@ -319,8 +322,8 @@ const yards: Record<string, Pause> = {
   },
   base: {
     via: [
-      [0, -34],
-      [22, -34],
+      paradeWalk(74),
+      paradeWalk(84),
     ],
     pose: 'stretch',
     held: 'none',
@@ -328,8 +331,8 @@ const yards: Record<string, Pause> = {
   },
   trailers: {
     via: [
-      [0, -64],
-      [-38, -64],
+      picnic(74),
+      picnic(58),
     ],
     pose: 'raise_hand',
     held: 'coffee',

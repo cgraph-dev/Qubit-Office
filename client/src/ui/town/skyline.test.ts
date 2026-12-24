@@ -45,3 +45,11 @@ it('keeps the shuttle between the western taxiway and tower throughout a cycle',
     expect(x+12).toBeLessThan(119);
   }
 });
+
+it('projects the single caravan door and double gate at HQ scale',()=>{
+  for(const id of ['base','trailers']){
+    const {lot:[,,w,h],art:[width,height],door:[,,half,rise]}=eastLots[id];
+    expect(2*half*w/width*cityScale.plan).toBeCloseTo(id==='base'?cityScale.doorWidth:cityScale.homeOpening);
+    expect(rise*h/height*cityScale.plan*groundPitch).toBeCloseTo(cityScale.doorHeight);
+  }
+});

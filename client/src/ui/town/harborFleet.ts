@@ -91,7 +91,8 @@ function painter(c: C, angle: number) {
 
 export function paradeDisplay(c: C, t: number) {
   c.save();
-  c.translate(25, 111);
+  c.translate(22, 111);
+  c.scale(.88,.88);
   c.fillStyle = '#363748';
   c.beginPath();
   c.ellipse(0, 1, 16, 8.8, 0, 0, Math.PI * 2);

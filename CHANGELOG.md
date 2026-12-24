@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A base e os trailers ganharam entradas na escala da sede. Os visitantes agora seguem os caminhos do pátio e as luzes ficam nos beirais.
 - Cidade — A marina do aeroporto agora se abre para o mar, com quatro pontes, passagens pelos oito píeres e um jardim com vista para o canal.
 - Cidade — A torre do aeroporto ganhou uma galeria apoiada e um radar próprio. O ônibus circula longe dos telhados e a marquise acompanha as portas do terminal.
 - Cidade — As moradias ganharam varandas e entradas proporcionais. Persianas e gatos agora ficam dentro das janelas.

@@ -237,3 +237,21 @@ it('gives each courtyard a second stop with its own local line and releases the 
   }
   expect(new Set(overlooks.map((_, i) => stopLine('zoo', i))).size).toBe(4);
 });
+
+it('keeps visitors in the marked walkways between the caravan and parade yard fixtures',()=>{
+  for(const id of ['base','trailers']){
+    const {art:[width,height],door:[door,sill]}=eastLots[id];
+    const [,,w,h]=lots[id];
+    for(let i=0;i<=500;i++){
+      const point=gardenVisit(id,visitLength(id)*i/500)!;
+      const x=(point.x/w+.5)*width, y=(point.y/h+1)*height;
+      const main=Math.abs(x-74)<.01;
+      const side=id==='base'
+        ? Math.abs(y-123)<.01 && x>=48 && x<=85
+        : (Math.abs(y-99)<.01 && x>=57 && x<=92) ||
+          (Math.abs(y-81)<.01 && x>=73 && x<=108) ||
+          (Math.abs(x-door)<.01 && y<=81.01);
+      expect(y>=sill-.01 && (main||side),id).toBe(true);
+    }
+  }
+});

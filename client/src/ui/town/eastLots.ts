@@ -8,25 +8,33 @@ type Plot = {
   art: [number, number];
   door: [number, number, number, number];
 };
-// The airport combines runway and buildings in a single scaled sprite.
-// Invert its projection so the moving leaves still fit an HQ doorway.
-const terminalArt: Plot['art'] = [544, 132];
-const airportHalf = cityScale.doorWidth * terminalArt[0] / (2 * expanded.airport[2] * cityScale.plan);
-const airportRise = cityScale.doorHeight * terminalArt[1] / (expanded.airport[3] * cityScale.plan * groundPitch);
+// Convert HQ dimensions to local artwork once, including ground pitch.
+function entrance(lot: Plot['lot'], art: Plot['art'], x:number, y:number, width=cityScale.doorWidth):Plot {
+  return {lot,art,door:[x,y,
+    width * art[0] / (2 * lot[2] * cityScale.plan),
+    cityScale.doorHeight * art[1] / (lot[3] * cityScale.plan * groundPitch),
+  ]};
+}
+export const camp = { doors:[42,107], sill:68, walk:81, patio:99 } as const;
+export const guardLane = { sill:95, crossing:123 };
 export const eastLots: Record<string, Plot> = {
   vice: { lot: [1664, 732, 162, 112], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
   island: { lot: [2016, 944, 288, 150], art: [224, 108], door: [112, 67, 10, 22] },
-  airport: { lot: expanded.airport, art: terminalArt, door: [272, 126, airportHalf, airportRise] },
-  base: { lot: [1904, 340, 158, 138], art: [148, 140], door: [74, 122 * 0.78, 10, 17] },
-  trailers: { lot: [1712, 332, 156, 142], art: [148, 128], door: [107, 68, 6, 23] },
+  airport: entrance(expanded.airport,[544,132],272,126),
+  base: entrance([1904,340,158,138],[148,140],74,guardLane.sill),
+  trailers: entrance([1712,332,156,142],[148,128],camp.doors[1],camp.sill,cityScale.homeOpening),
   borough: { lot: [1712, 552, 156, 164], art: [148, 150], door: [74, 144, 10, 22] },
   redstreet: { lot: [1904, 552, 154, 164], art: [148, 150], door: [74, 144, 10, 22] },
 };
-export function eastThreshold(site: string): [number, number] {
+export function eastThreshold(site:string) {
+  const [x,y]=eastLots[site].door;
+  return yardPoint(site,x,y);
+}
+
+export function yardPoint(site:string,x:number,y:number):[number,number] {
   const {
     lot: [, , w, h],
     art: [width, height],
-    door: [x, y],
   } = eastLots[site];
   return [(x / width - 0.5) * w * 2, (y / height - 1) * h * 2];
 }

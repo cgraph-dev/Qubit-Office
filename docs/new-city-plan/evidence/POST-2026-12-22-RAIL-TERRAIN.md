@@ -414,3 +414,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Added a small animated launch and channel buoys. Checked 2,000 route samples, both directions across each span, the five pedestrian crossings and routes to both sides of each pier from the terminal and back. The launch is scenery, not passenger transport.
 - [x] All 704 Vitest tests in 119 town and world files, client/server typecheck and client build passed. Inspected ~/Projects/Qubit-City-Review/marina-dec25/marina.jpg (day and isolated lights), passages.jpg (five frames per bridge) and airport-live.png (desktop Chromium demo on main-Blr8BUu4.js, no recorded page errors).
 - [ ] Remaining custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Military base and trailer park
+
+- [x] Rebuilt the gatehouse, bays and courtyard at native height. Replaced the duplicate entrance and aligned the gate, occupied trailer door and terminal with shared HQ dimensions. Trimmed the rotating display and moved the cadets clear.
+- [x] Joined the camp walks, relocated string lights to the eaves and rebuilt the picnic and fire areas. Updated visits to use the painted walkway coordinates. Only the right caravan is a visit destination.
+- [x] Client and server typecheck and production client build passed. 706 Vitest checks passed across 119 files, including 501 foot positions per yard and projected opening dimensions.
+- [x] Inspected ~/Projects/Qubit-City-Review/yards-dec25/review.jpg and live.jpg. Controlled frames cover closed, forced open, Christmas setting and isolated lighting. Desktop Chromium demo used main-C0OWW_k7.js and recorded no page errors. The Christmas setting has no special roof treatment on these two lots.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
