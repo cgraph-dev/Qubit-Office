@@ -144,7 +144,23 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
         c.restore();
       }
-      if (built && theme!=='none') {
+      if (id === 'tower' && theme !== 'none') {
+        // Only the two garden parapets carry snow and festival bulbs.
+        for (const side of [-1,1]) {
+          const start = side < 0 ? -.9*w : .46*w;
+          const y = -.66*h;
+          if(theme === 'christmas'){
+            c.fillStyle = '#afcfe5';
+            c.fillRect(start,y-3,.44*w,4);
+            c.fillStyle = '#f2fcff';
+            c.fillRect(start,y-3,.44*w,2);
+          }
+          for(let i=0;i<6;i++){
+            c.fillStyle = (i+Math.floor(t*2))%3 ? '#ffcd71' : theme === 'christmas' ? '#7dfff8' : '#f77843';
+            c.fillRect(start+(i+.5)*.072*w,y+2,2,2);
+          }
+        }
+      } else if (built && theme!=='none') {
         if (m.a<.32 && theme==='christmas') {
           const index=Math.floor(t*6)%12;
           let stamp=eaves.get(index);

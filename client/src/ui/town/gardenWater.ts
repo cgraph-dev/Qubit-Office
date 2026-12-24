@@ -5,7 +5,13 @@ import type { StreetLayer } from './frontage';
 
 type C=CanvasRenderingContext2D;
 
-export const docks=[[2620,3],[2912,7],[3800,4]] as const;
+// Paired berths leave an open turning channel between each pair of piers.
+export const docks = [
+  { club: 2620, piers: [2620, 2716], end: 238 },
+  { club: 2912, piers: [2896, 2992, 3088, 3184], end: 252 },
+  { club: 3800, piers: [3810, 3912], end: 246 },
+] as const;
+export const pierCenters = docks.flatMap(({piers}) => [...piers]);
 export const bridges=[1540,1740,1952];
 
 export function jetty(c:C,x:number,top:number,bottom:number,width:number){
@@ -68,10 +74,10 @@ export function waterFeatures():StreetLayer[]{
       lamp(g,2*x,2*y,24,n*(.53+.1*Math.sin(t*1.6+x)),hue);
     }});
   }
-  for(const [club,count] of docks)for(let j=0;j<count;j++){
-    const u=club+j*36;
-    if(j%3===2)continue;
-    at(u+17,240,(g,t)=>{
+  for (const {club,piers,end} of docks) for (const [index,x] of piers.entries()) for (const side of [-1,1]) {
+    const u = x + side * 19;
+    const j = index * 2 + (side > 0 ? 1 : 0);
+    at(u,end-16,(g,t)=>{
       const roll=t*1.7+u;
       const {oval}=tools(g);
       for(const d of [-1,1]){

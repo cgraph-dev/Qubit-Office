@@ -268,6 +268,12 @@ function paintFacade(m: FacadeModel): FacadeSprites {
   rect(ctx, 0, faceTop, 3, H - faceTop, st.trim[0]);
   rect(ctx, fw - 3, faceTop, 3, H - faceTop, st.trim[0]);
   rect(ctx, 0, faceTop, 1, H - faceTop, st.trim[1]);
+  // Regular pilasters echo the HQ facade and establish a common building
+  // scale across civic, residential and industrial lots.
+  for (const x of [24, fw - 27]) {
+    rect(ctx, x, faceTop + 1, 2, H - faceTop - 5, shade(st.trim[0], -0.08));
+    rect(ctx, x + 2, faceTop + 1, 1, H - faceTop - 5, st.trim[1]);
+  }
 
   // ---- janelas
   const litSet = new Set(m.lit);
@@ -295,6 +301,11 @@ function paintFacade(m: FacadeModel): FacadeSprites {
   // ---- térreo
   if (m.side === 'front') paintStorefront(ctx, gctx, st, m, groundTop, on, rng);
   else paintServiceGround(ctx, gctx, st, m, groundTop, on, rng);
+
+  for (const x of [0, fw / 2 + 20]) {
+    rect(ctx, x, H - 2, fw / 2 - 20, 1, st.trim[1]);
+    rect(ctx, x, H - 1, fw / 2 - 20, 1, OUTLINE);
+  }
 
   // ---- telhado e beiral
   paintRoof(ctx, gctx, st, m, rng);
@@ -616,8 +627,12 @@ function paintRoof(ctx: Ctx, g: Ctx, st: FacadeStyle, m: FacadeModel, rng: () =>
   // beiral (a borda sul da laje, de frente para a câmera)
   rect(ctx, 0, R - 5, fw, 4, st.trim[0]);
   rect(ctx, 0, R - 5, fw, 1, st.trim[1]);
+  rect(ctx, 2, R - 4, fw - 4, 1, lighten(st.trim[0], 0.08));
   rect(ctx, 0, R - 2, fw, 1, shade(st.trim[0], -0.3));
   rect(ctx, 0, R - 1, fw, 1, 'rgba(28,36,52,0.35)');
+  // A second eave line gives roofs a deliberate thickness and prevents the
+  // one-pixel seam that made adjacent lots look patched together.
+  rect(ctx, 6, R - 7, fw - 12, 1, shade(st.roof[0], -0.18));
   // equipamentos no telhado
   const slots = m.side === 'back' ? [14, 150] : [14, 60, 120, 160];
   for (const sx of slots) {

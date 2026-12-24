@@ -38,8 +38,6 @@ function kiosk(c:C,x:number,y:number,trim:string) {
 }
 export function courtyardFurniture(c:C) {
   // Leave the central aisle open all the way from the pool to the counter.
-  for(const x of [3730,3782]) lotFloor(c,'coast',x-20,467,40,25);
-  lotFloor(c,'coast',3726,425,60,29);
   kiosk(c,3756,454,'#288889');
   for(const x of [3731,3781]) cafe(c,x,479);
   for(const [x,y] of cafeSeats){
@@ -49,10 +47,8 @@ export function courtyardFurniture(c:C) {
   }
   for(const [x,y] of studySeats){
     // Separate the shelves, seated visitors and planters from all three aisles.
-    lotFloor(c,'hearth',x-16,y-16,32,26);
     furnish(c,'bookshelf',x,y-9);
     for(const v of [564,672]) bed(c,x-14,v,28,2);
-    lotFloor(c,'grass',x-16,583,32,14);
     for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
   }
   kiosk(c,3092,585,'#c45544');
@@ -97,7 +93,6 @@ export function readingLights(): StreetLayer[] {
 
 export function readingTerrace(c:C) {
   for(const [x,y] of readingSeats){
-    lotFloor(c,'hearth',x-16,y-28,32,34);
     furnish(c,'bookshelf',x,y-14);
     bed(c,x-14,y+30,28,1);
   }

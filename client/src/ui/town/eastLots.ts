@@ -1,3 +1,5 @@
+import { cityScale } from '../../art/town/cityScale';
+import { groundPitch } from '../../art/town/projection';
 import { expanded } from './expansion';
 // The artist works on a local canvas. Walkers use twice the street coordinates.
 // Keep the painted opening and the last step of a visit on the same threshold.
@@ -6,10 +8,15 @@ type Plot = {
   art: [number, number];
   door: [number, number, number, number];
 };
+// The airport combines runway and buildings in a single scaled sprite.
+// Invert its projection so the moving leaves still fit an HQ doorway.
+const terminalArt: Plot['art'] = [544, 132];
+const airportHalf = cityScale.doorWidth * terminalArt[0] / (2 * expanded.airport[2] * cityScale.plan);
+const airportRise = cityScale.doorHeight * terminalArt[1] / (expanded.airport[3] * cityScale.plan * groundPitch);
 export const eastLots: Record<string, Plot> = {
   vice: { lot: [1664, 732, 162, 112], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
   island: { lot: [2016, 944, 288, 150], art: [224, 108], door: [112, 67, 10, 22] },
-  airport: { lot: expanded.airport, art: [544, 132], door: [272, 126, 10, 22] },
+  airport: { lot: expanded.airport, art: terminalArt, door: [272, 126, airportHalf, airportRise] },
   base: { lot: [1904, 340, 158, 138], art: [148, 140], door: [74, 122 * 0.78, 10, 17] },
   trailers: { lot: [1712, 332, 156, 142], art: [148, 128], door: [107, 68, 6, 23] },
   borough: { lot: [1712, 552, 156, 164], art: [148, 150], door: [74, 144, 10, 22] },

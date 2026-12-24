@@ -1,7 +1,7 @@
 import { tools } from '../../world/render/drawingTools';
 import { lamp } from './lamplight';
 import { gangway, landings } from './yacht';
-import { docks } from './gardenWater';
+import { pierCenters } from './gardenWater';
 import { resortSides } from './expansion';
 import type { StreetLayer } from './frontage';
 
@@ -16,7 +16,7 @@ export const pierEntrances: Landing[] = [
   [400,764,7],[1752,744,7],[3500,184,7],
   ...[72,148,240].map(x => [x,772,7] as const),
   ...resortSides.map(([x,start]) => [x,start+8,10] as const),
-  ...docks.flatMap(([x,count]) => Array.from({length:count},(_,i) => [x+i*36,181,6] as const)),
+  ...pierCenters.map(x => [x,181,7] as const),
   ...landings.map(([x,y],i) => [x,y+(i?6:-6),7] as const),
 ];
 

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A sede ganhou uma torre envidraçada nos dois mapas. O aeroporto recebeu hangares, torre de controle e saguão novos. A marina ganhou bancos e floreiras ao longo do cais.
 - Cidade — Os caminhos do parque, jardim e fazenda acompanham as duplas até os bancos. A orla ganhou uma travessia central, dois acessos laterais à praia e uma passarela iluminada até o píer.
 
 

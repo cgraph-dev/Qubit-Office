@@ -1,7 +1,7 @@
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
-import { bridges, docks, jetty, waterFeatures } from './gardenWater';
+import { bridges, docks, pierCenters, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
 import { silhouette } from '../../art/town/silhouette';
@@ -239,8 +239,8 @@ export function districtGround(layers: StreetLayer[]) {
 
     // Ground under the zoo annex and the school's entrance square.
 
-    lotFloor(c,districtStyle('school'),3364,396,104,286);
-    lotFloor(c,'grove',3656,394,200,138);
+    lotFloor(c,'promenade',3364,396,104,286);
+    lotFloor(c,'promenade',3656,394,200,138);
     lotFloor(c,'grove',3060,542,155,134,14);
     zooCourts(c);
     // The parking aisle joins the terminal loop on its north side.
@@ -274,10 +274,8 @@ export function districtGround(layers: StreetLayer[]) {
     c.save();c.clip(shore);
     c.fillStyle=sidewalkStone(c);
     c.fillRect(2516,326,1520,70);
-    // A continuous transfer promenade separates the marina basins from the
-    // airport apron. Without this connector the four pools touched the apron
-    // as isolated slivers and the airport-to-marina route felt squeezed.
-    c.fillRect(2516,306,1520,32);
+    // Clip the promenade to the cut-outs so it follows the full curved quay.
+    c.fillRect(2516,174,1520,152);
     c.fillRect(2516,137,1520,37);
     c.fillRect(2478,150,55,238);
     c.restore();
@@ -385,23 +383,31 @@ export function districtGround(layers: StreetLayer[]) {
       box(2509+side*20,y-7,2,14,'#efb651');
     }
     for(const [left,right] of [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]){
+      // Keep the entire y=328 walking axis free of furniture.
       for(let x=left;x<right;x+=38){
-        const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
-        c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
+        const index = (x-left)/38;
+        if(index%3===1) seat(c,x,316);
+        else if(index%3===2) bed(c,x-11,316,22,index%2);
+        else {
+          const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
+          c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
+        }
         if(x+22<right && Math.abs(x+11-3500)>20 &&
-           !docks.some(([start,count])=>Array.from({length:count},(_,i)=>start+36*i).some(u=>Math.abs(u-x-11)<19)))
+           !pierCenters.some(u=>Math.abs(u-x-11)<21))
           bed(c,x,183,22,x%3);
       }
     }
-    // The moving hulls share these pier positions with the dry deck.
-    for(const [x,count] of docks)for(let j=0;j<count;j++){
-      const u=x+j*36;
-      jetty(c,u,174,248,10);
-      if(j%3===2){
-        box(u-9,233,18,14,'#482f39');
-        box(u-8,234,16,12,'#d39352');
-        enamel(c,'coast',u,240);
+    for (const {piers,end} of docks) for (const u of piers) {
+      jetty(c,u,174,end,12);
+      // Short hammerhead with two mooring cleats and a ladder.
+      box(u-10,end-5,20,9,'#482f39');
+      for(let row=0;row<3;row++) box(u-9,end-4+row*2.4,18,2,'#d39352');
+      for(const d of [-1,1]){
+        box(u+d*8-1,end-3,2,3,'#25324a');
+        box(u+d*8-1,end-3,2,1,'#ffdea4');
+        box(u+d*2,end+1,1,7,'#e1ece0');
       }
+      for(const v of [4,6])box(u-2,end+v,5,.75,'#547282');
     }
     // A terraced island on the east approach, reached from the north walk.
     oval(3500,250,104,40,'#34586a');

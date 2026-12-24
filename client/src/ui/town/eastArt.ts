@@ -3,7 +3,6 @@ import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
 import {bed} from '../../art/town/horticulture';
-import { furnish } from './courtyardFurniture';
 import {lotFloor,groundFinish} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
@@ -13,7 +12,7 @@ import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
-import { windowBay } from './materials';
+import { masonry, windowBay } from './materials';
 import { eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
@@ -126,7 +125,7 @@ function brushes(c: C) {
 }
 
 function terminal(c: C) {
-  const { box, panel, shape, sign, roof, vent, glass, entry, crate } = brushes(c);
+  const { box, panel, shape, sign, roof, glass, entry, crate } = brushes(c);
   // Long runway and two apron extensions. Keep the existing terminal at
   // its architectural scale with the front steps centred on the street.
   panel(1, 7, 542, 42, '#54596c');
@@ -234,180 +233,106 @@ function terminal(c: C) {
     }
     c.restore();
   }
-  // Freight bays with retracting doors and a marked baggage tractor lane.
-  for (const x of [7, 54]) {
-    panel(x, 86, 43, 29, '#b7c8ce');
-    roof(x - 2, 68, 47, 19, '#456382');
-    panel(x + 4, 93, 35, 22, '#344858');
-    for (let i = 0; i < 3; i++) box(x + 5, 94 + i * 3, 33, 2, '#8aabb7');
-    crate(x + 6, 104);
-    crate(x + 20, 104);
-  }
-  for (let x = 6; x < 128; x += 8) box(x, 127, 5, 1, ivory);
-  // Loading ramp and staff access markings beside the cargo doors.
-  for (const x of [8, 55]) {
-    box(x, 111, 40, 4, '#323751');
-    for (let i = 0; i < 8; i++) {
-      const u = x + i * 5;
-      shape('#f1b23e', u, 114, u + 2, 111, u + 5, 111, u + 3, 114);
+  // All elevations share a floor height, sill and cornice. Keep the
+  // loading lane at 115 and the passenger threshold at 126.
+  const teal = '#22656d', slate = '#203854', brass = '#ffc579';
+  function hall(x:number, top:number, width:number, base:number) {
+    panel(x,top,width,base-top,'#dfba8e');
+    masonry(c,x+1,top+1,width-2,base-top-2,3);
+    returns(c,x,top,width,base-top,2);
+    panel(x,base-4,width,4,slate);
+    for(const u of [x+1,x+width-4]){
+      box(u,top,3,base-top-1,teal);
+      box(u,top, .7,base-top-1,ivory);
+      for(const y of [top+3,base-5])box(u,y,3,1,brass);
     }
-    for (const side of [0, 38]) {
-      box(x + side, 102, 2, 10, ink);
-      for (const y of [102, 106, 110]) box(x + side, y, 2, 2, '#ffc555');
+    roof(x-2,top-13,width+4,13,teal);
+    box(x-1,top+2,width+2,1,brass);
+  }
+  function hangar(x:number, width:number, base:number, bay:string) {
+    const top=base-36;
+    hall(x,top,width,base);
+    const span=width-10;
+    panel(x+5,top+10,span,26,slate);
+    for(let i=0;i<6;i++){
+      const v=top+11+4*i;
+      box(x+6,v,span-2,3.55,i===1?'#19374c':'#698997');
+      box(x+6,v,span-2,.65,'#bfdbd6');
+      if(i===1)for(let j=0;j<5;j++){
+        const u=x+7+j*(span-4)/5;
+        box(u,v+1,(span-4)/5-1,2,'#83deea');
+        box(u,v+1,1,2,ivory);
+      }
     }
-    panel(x + 13, 87, 14, 4, '#ffd773');
+    for(const u of [x+4,x+width-6]){
+      box(u,base-10,2,10,ink);
+      for(let j=0;j<3;j++)box(u,base-9+j*3,2,1.5,brass);
+    }
+    panel(x+width/2-8,top+3,16,7,slate);
+    sign(x+width/2,top+9,bay,5);
+    box(x+7,base-1,span-4,1,brass);
   }
-  // Eastern departure lounge with a glazed gallery and rooftop solar panels.
-  panel(446, 89, 90, 34, '#d6d9d3');
-  roof(444, 68, 94, 21, '#6085a4');
-  for (let i = 0; i < 7; i++) {
-    glass(449 + i * 12, 96, 11, 18, i === 3 || i === 6);
-    panel(451 + i * 11, 72, 10, 12, '#324a70');
-    box(452 + i * 11, 78, 8, 1, '#889bc5');
+  hangar(7,43,115,'01');
+  hangar(54,43,115,'02');
+  hangar(380,58,122,'03');
+  for(let x=6;x<128;x+=8)box(x,127,5,1,ivory);
+  crate(101,102);
+  crate(113,102);
+  // Tapered shaft, cantilevered observation gallery and radio deck.
+  shape(ink,128,122,135,76,155,76,162,122);
+  shape('#e6c79c',130,120,136,77,154,77,160,120);
+  shape('#8c665b',151,77,154,77,160,120,154,120);
+  panel(140,76,10,44,teal);
+  for(let y=83;y<110;y+=7)glass(142,y,6,5);
+  panel(128,117,34,5,slate);
+  panel(140,110,10,12,slate);
+  box(141,111,8,2,brass);
+  shape(ink,120,64,170,64,164,81,126,81);
+  shape(teal,122,65,168,65,163,78,127,78);
+  for(let i=0;i<5;i++)glass(125+i*8,65,8,10,i===2);
+  ledge(c,122,78,46,3,teal,brass);
+  ledge(c,119,62,52,6,slate,brass);
+  panel(136,54,18,4,teal);
+  box(144,45,1,10,ink);
+  for(const u of [126,162]){
+    box(u,53,1,6,ink);
+    box(u-1,52,3,2,'#ff6957');
   }
-  panel(445, 116, 92, 5, '#37719c');
-  c.save();
-  c.translate(102, 10);
-  for (const x of [69, 209]) {
-    panel(x, 76, 62, 36, '#849baf');
-    roof(x - 2, 60, 66, 17, '#b3c5cd');
-    for (let i = 0; i < 5; i++) glass(x + 3 + i * 11, 83, 10, 15, i === 2);
-    panel(x, 102, 62, 5, '#2d658d');
-    vent(x + 12, 65);
-  }
-  // Observatory on the west apron.
-  panel(31, 67, 24, 45, '#c7c9c4');
-  box(47, 68, 6, 43, '#8796ad');
-  for (const y of [80, 94]) panel(31, y, 24, 6, '#c54f46');
-  shape(ink, 19, 51, 67, 51, 58, 74, 28, 74);
-  for (let i = 0; i < 5; i++) glass(23 + i * 8, 53, 8, 12);
-  panel(18, 49, 50, 5, '#de6251');
-  ledge(c, 18, 49, 50, 10, '#9cb2be', ivory);
-  panel(27, 43, 32, 5, '#e8e5d6');
-  returns(c, 29, 75, 26, 36, 4);
-  for (const u of [30, 55]) {
-    box(u, 34, 1, 10, ink);
-    box(u-1, 33, 3, 2, '#fc6447');
-  }
-  ledge(c, 24, 70, 38, 5, '#7790a3', ivory);
-  panel(27, 71, 32, 5, '#668098');
-  panel(11, 99, 19, 13, '#dc8448');
-  crate(21, 104);
-  panel(276, 82, 60, 32, '#92a7b3');
-  roof(274, 63, 64, 18, '#627c91');
-  panel(282, 89, 48, 25, '#494c60');
-  for (let i = 0; i < 7; i++) box(283, 90 + i * 3, 46, 2, '#8796a2');
-  crate(274, 103);
-  crate(287, 105);
-  crate(281, 94);
-  panel(124, 76, 92, 40, '#d7d9d4');
-  roof(120, 54, 100, 21, '#537591');
-  for (const x of [129, 141, 188, 200]) glass(x, 84, 11, 20);
-  // Match the HQ interior palette with a deep teal entrance, warm brass trim
-  // and paired recessed glass bays.
-  entry(170, 116, '#247573');
-  for(const side of [-1,1]){
-    furnish(c,'bench',170+side*30,116);
-    furnish(c,'plant_tall',170+side*42,116,'ficus');
-  }
-  // The central hall has a carved timber gable. The wings retain their
-  // roof glazing and keep the runway and baggage lanes visible.
-  for (const x of [126, 154, 183, 211]) {
-    panel(x, 76, 4, 38, '#9b5039');
-    box(x + 1, 79, 1, 29, '#f3bf80');
-    for (const y of [81, 109]) box(x, y, 4, 2, ivory);
-  }
-  for (const x of [129, 141, 188, 200]) {
-    panel(x - 1, 81, 13, 4, '#a64930');
-    for (let d = 0; d < 3; d++) box(x + 1 + d * 3, 84, 1, 2, ivory);
-    box(x, 103, 10, 2, '#fbdf9b');
-  }
-  shape(ink, 136, 77, 170, 50, 204, 77);
-  shape('#883e30', 140, 76, 170, 53, 200, 76);
-  for (let i = 0; i < 5; i++) {
-    box(170 - i * 4, 56 + i * 3, 1 + i * 8, 1, '#da8853');
-  }
-  for (let i = 0; i < 31; i++) {
-    const y = 50 + Math.floor(i * 0.78);
-    for (const d of [-1, 1]) {
-      const x = 170 + d * i;
-      box(x, y, 1, 3, '#cfeaff');
-      box(x, y, 1, 1, ivory);
-      if (i % 4 === 0) box(x, y + 3, 1, 2, '#fbd08a');
+
+  for(const [x,width,count] of [[174,52,4],[318,56,4],[447,89,7]]){
+    hall(x,86,width,122);
+    const pitch=(width-10)/count;
+    for(let j=0;j<count;j++){
+      const u=x+5+j*pitch;
+      glass(u,91,pitch-1,11,j%3===0);
+      glass(u,106,pitch-1,10,j%3===1);
+    }
+    ledge(c,x,104,width,2,slate,brass);
+    for(let u=x+9;u<x+width-15;u+=13){
+      panel(u,75,11,8,slate);
+      box(u+1,76,9,2,'#76b6ce');
+      box(u+5,76,.6,6,'#a8dade');
     }
   }
-  for (const x of [122, 197]) {
-    shape('#e3f4ff', x, 74, x + 4, 68, x + 10, 71, x + 18, 69, x + 20, 74);
-    for (let j = 2; j < 19; j += 4) box(x + j, 74, 1, 2 + (j % 3), '#c6e1ff');
+  // Passenger hall, lantern skylight and a sheltered double entrance.
+  hall(226,83,92,125);
+  gable(c,246,61,52,23,teal,slate,'#945231',brass);
+  for(const x of [232,244,289,301]){
+    glass(x,89,11,12,true);
+    glass(x,104,11,13);
   }
-  // Shared HQ-style landscaping makes the terminal threshold read as a
-  // public building instead of a detached industrial sprite.
-  bed(c, 112, 119, 26, 2);
-  bed(c, 214, 119, 26, 2);
-  bed(c, 318, 119, 26, 1);
-  panel(149, 66, 42, 19, '#234673');
-  shape(
-    ivory,
-    169,
-    68,
-    171,
-    68,
-    172,
-    73,
-    183,
-    77,
-    183,
-    79,
-    172,
-    77,
-    172,
-    80,
-    175,
-    82,
-    165,
-    82,
-    168,
-    80,
-    168,
-    77,
-    157,
-    79,
-    157,
-    77,
-    168,
-    73,
-  );
-  panel(144, 85, 52, 5, '#a84736');
-  for (let i = 0; i < 12; i++) box(147 + 4 * i, 86, 2, 2, i % 2 ? ivory : '#67b3ca');
-  // Striped fuel bowser parked clear of the boarding gates.
-  panel(350, 47, 21, 10, '#c6d6d3');
-  box(352, 48, 17, 2, '#f8f9ea');
-  box(351, 53, 19, 2, '#da5543');
-  for (const x of [355, 362, 367]) box(x, 48, 1, 8, '#525e74');
-  panel(370, 48, 9, 10, '#de6d37');
-  box(374, 49, 4, 4, '#a8e7ee');
-  for (const x of [352, 358, 373]) {
-    box(x, 55, 4, 4, ink);
-    box(x + 1, 56, 2, 2, '#b7bac2');
+  for(const x of [256,284]){
+    panel(x,84,4,40,teal);
+    box(x+1,85,1,37,brass);
   }
-  // Copper-framed boarding galleries with individual glass skylights.
-  for (const x of [70, 210]) {
-    panel(x, 101, 60, 8, '#193957');
-    for (let j = 0; j < 5; j++) {
-      const u = x + 3 + j * 11;
-      box(u, 103, 8, 3, '#80e7e2');
-      box(u + 1, 103, 3, 1, ivory);
-      box(u - 1, 109, 1, 6, '#e1a354');
-    }
-    box(x, 108, 60, 1, '#ffc96c');
-    for (let j = 0; j < 3; j++) {
-      panel(x + 24 + j * 11, 64, 10, 9, '#21567d');
-      box(x + 25 + j * 11, 65, 8, 2, '#89d8ec');
-    }
-  }
-  // Mast on the control tower.
-  box(42, 36, 1, 10, ink);
-  c.restore();
+  panel(260,100,24,26,teal);
+  glass(262,102,20,10,true);
+  for(const u of [261,276]) glass(u,114,7,11);
+  ledge(c,263,116,18,3,slate,brass);
+  panel(258,80,28,16,slate);
+  shape(ivory,271,82,273,82,274,86,282,90,282,91,273,89,273,92,276,94,268,94,271,92,271,89,262,91,262,90,270,86);
+  ledge(c,254,99,36,4,teal,brass);
+  for(const x of [185,333,455,504]) bed(c,x,126,21,2);
   // Paired approach-light bars and touchdown threshold markers.
   for (const x of [63, 463]) {
     panel(x, 1, 19, 5, '#26304a');
@@ -428,17 +353,7 @@ function terminal(c: C) {
       box(x + 8, 115 + j * 3, 9 - j, 1, '#72e2d7');
     }
   }
-  panel(145, 121, 50, 3, '#24253b');
-  box(147, 122, 46, 1, '#ffd589');
-  for (const x of [151, 188]) {
-    box(x, 109, 8, 5, '#24253b');
-    box(x + 1, 110, 6, 3, '#efa650');
-    box(x + 1, 110, 2, 1, '#fff5b4');
-  }
-  for (const x of [133, 207]) {
-    box(x, 69, 2, 43, '#24253b');
-    box(x + 1, 70, .7, 40, '#ffd589');
-  }
+
 }
 
 function depot(c: C) {
@@ -606,15 +521,13 @@ function courtyard(c: C, id: string) {
   if (base) {
     box(2, 94, 144, h-95, '#898d84');
     for (let x = 4; x < 145; x += 8) box(x, 101, 6, 1, '#ebdfa8');
-  }
-  box(2, h - 34, w - 4, 33, base ? '#888984' : '#756771');
-  for (let i = 3; i < w - 9; i += 10)
-    for (let y = h - 30; y < h - 5; y += 6) box(i, y, 9.5, 5.5, (i + y) % 3 ? '#ffffff14' : '#2f223323');
-  if(!base){
+    box(2, h - 34, w - 4, 33, '#888984');
+    for (let i = 3; i < w - 9; i += 10)
+      for (let y = h - 30; y < h - 5; y += 6) box(i, y, 9.5, 5.5, (i + y) % 3 ? '#ffffff14' : '#2f223323');
+  } else {
     const material=districtStyle(id);
     const [rim, enamel, brass]=finishes[material];
-    c.fillStyle=groundFinish(c,material);
-    c.fillRect(2,h-34,w-4,33);
+
     box(w/2-14,h-22,28,21,rim);
     box(w/2-13,h-22,26,21,enamel);
     for(const d of [-1,1]){
@@ -1155,7 +1068,7 @@ function motion(c: C, id: string, t: number, night: number) {
     }
     box(144, 45, 2, 2, Math.cos(t * 4) > 0 ? '#ffcd72' : '#c44c45');
     // Shuttle between the western apron and tower, clear of the service flight.
-    const shuttle = Math.round(101 + 24 * Math.sin(t * 0.55));
+    const shuttle = Math.round(92 + 22 * Math.sin(t * 0.55));
     box(shuttle - 10, 65, 23, 2, '#28395866');
     panel(shuttle - 11, 54, 23, 11, '#ffd265');
     box(shuttle - 9, 55, 19, 1, ivory);
@@ -1312,7 +1225,7 @@ function motion(c: C, id: string, t: number, night: number) {
   }
 }
 
-export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit) {
+export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit, winter = false) {
   const { art: [width, height], door: doorway } = eastLots[id];
   let sprite = walls.get(id);
   if (!sprite) {
@@ -1366,6 +1279,16 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.scale(w / width, h / height);
   paintWindows(c, sprite, 0, 0, width, height, t, night, visitor);
   c.drawImage(sprite, 0, 0, width, height);
+  if (winter && id === 'airport') {
+    // Thin drifts on horizontal roof lips only, away from apron markings.
+    for(const [u,v,len] of [[5,79,47],[52,79,47],[119,62,52],[172,86,54],
+      [224,83,22],[298,83,22],[316,86,60],[378,86,62],[445,86,93]]){
+      c.fillStyle='#b9daef';
+      c.fillRect(u+1,v-1,len-2,1.5);
+      c.fillStyle='#f4fdff';
+      c.fillRect(u+1,v-1,len-2,.8);
+    }
+  }
   motion(c, id, t, night);
   if (open > 0) {
     const [u, v, span, high] = doorway;

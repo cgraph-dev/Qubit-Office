@@ -54,7 +54,7 @@ export const speciesHeight = {
 // Occupied levels and the roof volume above them, in metres. The parcel
 // projects north from the threshold. The next street can limit that rise.
 const skyline: Record<string, [number, number]> = {
-  tower: [5, 3], hotel: [3, 4], hall: [3, 3.6], theatre: [3, 3.6],
+  tower: [11, 3], hotel: [3, 4], hall: [3, 3.6], theatre: [3, 3.6],
   cinema: [3, 4], studio: [3, 3.6], alley: [4, 2.4], cabaret: [4, 3.6],
   market: [2, 2.4], cafe: [3, 3], restaurant: [1, 2.8], station: [2, 2],
   bank: [3, 3], exchange: [2, 3.6], brokerage: [2, 3.6], tech: [3, 3.6],

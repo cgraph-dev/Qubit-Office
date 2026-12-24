@@ -24,6 +24,14 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
       c.fillRect(u + unit * 0.18, v + unit * 0.16, unit * 2.3, unit * 0.15);
     }
   }
+  // Recessed wall below the cornice, reflected light above the sill.
+  const relief = c.createLinearGradient(0,y,0,y+h);
+  relief.addColorStop(0,'#1a173776');
+  relief.addColorStop(.12,'#20193600');
+  relief.addColorStop(.8,'#ffdea018');
+  relief.addColorStop(1,'#22182e50');
+  c.fillStyle = relief;
+  c.fillRect(x,y,w,h);
   const shade = c.createLinearGradient(x, y, x + w, y);
   shade.addColorStop(0, '#fff2bd36');
   shade.addColorStop(0.48, '#ffffff00');
@@ -73,6 +81,16 @@ export function roofDeck(c: C, id: string) {
   const shadow = hip ? (slate ? '#2a3756' : '#772f37') : metal ? '#17404c' : '#343955';
   poly(ink, l - 1, eave + 3, l + inset - 1, v - 1, r - inset + 1, v - 1, r + 1, eave + 3);
   poly(face, l, eave, l + inset, v, r - inset, v, r, eave);
+  const slope = c.createLinearGradient(0,v,0,eave);
+  slope.addColorStop(0,'#fff2bb44');
+  slope.addColorStop(.42,'#9bdbef12');
+  slope.addColorStop(1,'#12162f72');
+  c.fillStyle = slope;
+  c.fill();
+  for (const x of [l+2,r-9]) {
+    bar(x,eave+3,7,2,ink);
+    bar(x+1,eave+3,5,1,trim);
+  }
   if (hip) {
     // Sun-facing ridge tiles, with the far pitch in shade.
     bar(l + inset, v + 1, 96 - inset * 2, 2, shadow);

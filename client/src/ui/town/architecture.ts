@@ -268,75 +268,60 @@ export function building(
       r(u - 0.5, v + height + 0.55, span + 1, 0.65, '#13223f');
     }
 
-    // Recessed side wings and planted lower terraces.
-    for (const x of [11, 72]) {
-      r(x + 2, 27, 13, 6, ink);
-      r(x + 3, 27, 11, 5, jade);
-      for (let j = 0; j < 3; j++) r(x + 4, 27 + j, 9, 0.45, '#94ccd2');
-      r(x, 30, 17, 26, ink);
-      r(x + 1, 31, 15, 24, jade);
-      for (const v of [34, 44]) {
-        office(x + 2, v, 5.5, 7, v === 34 && x === 11);
-        office(x + 9.5, v, 5.5, 7, v === 44 && x === 72);
-      }
-      ledge(c, x - 1, 29, 19, 7, '#386480', cream);
-      returns(c, x, 30, 17, 24, 2);
-      cornice(x - 1, 30, 19);
-    }
-    for (const x of [4, 72]) {
-      r(x, 54, 24, 43, ink);
-      r(x + 1, 55, 22, 41, slate);
-      for (let j = 0; j < 10; j++) {
-        const u = x + 3 + j * 2, v = 53 - Math.sin(j * 2 + x);
-        disc(u, v, 2.1, '#16444b');
-        disc(u - 0.3, v - 0.7, 1.6, '#39836d');
-        r(u - 1, v - 2, 1.7, 0.7, '#a7cd71');
-      }
-      cornice(x - 1, 54, 26);
-      pier(x + 2, 56, 94);
-      for (const v of [59, 69]) {
-        office(x + 5.5, v, 7, 7, x === 72 && v === 59);
-        office(x + 14.5, v, 7, 7, x === 4 && v === 69);
-      }
-      cornice(x - 1, 78, 26);
-      office(x + 6, 82, 14, 10, true);
-      r(x + 4, 93, 18, 1, bronze);
-      cornice(x, 95, 24);
-    }
-
-    // A lantern with graduated brass fins, a lightning rod and a Q medallion.
-    r(49, 1, 2, 12, ink);
-    r(49.4, 1, 0.7, 10, cream);
-    disc(50, 1, 1.3, red);
-    for (let j = 0; j < 4; j++) {
-      const u = 46 - j * 6, v = 5 + j * 4;
-      r(u, v, 100 - 2 * u, 24 - v, ink);
-      r(u + 1, v, 98 - 2 * u, 23 - v, jade);
-      ledge(c, u - 0.5, v, 101 - 2 * u, 3.8, jade, gold);
-      cornice(u - 0.5, v, 101 - 2 * u);
-    }
-    for (let j = 0; j < 4; j++) {
-      for (const u of [40 - j * 2.6, 60 + j * 2.6]) {
-        const v = 11 + j * 2.7;
-        r(u - 0.8, v, 1.6, 23 - v, bronze);
-        r(u - 0.8, v, 0.9, 23 - v, gold);
+    // Keep the walk behind HQ clear. The lobby retains street scale while
+    // the upper offices recede into a slender, faceted curtain wall.
+    const facet = (path: string, color: string) => {
+      c.fillStyle = color;
+      c.fill(new Path2D(path));
+    };
+    facet('M27 67L32 14L49 4L66 13L73 67Z', ink);
+    facet('M29 65L33 15L46 10V65Z', jade);
+    facet('M46 10L64 15L71 65H46Z', slate);
+    r(49.4, 0, 1.2, 10, ink);
+    r(49.6, 1, .4, 7, cream);
+    disc(50, .8, .9, red);
+    facet('M33 15L49 5L65 14L49 10Z', gold);
+    facet('M35 14L49 6L49 9Z', cream);
+    for (let floor = 0; floor < 10; floor++) {
+      const v = 15 + floor * 4.85;
+      const half = 16 + floor * .52;
+      for (let bay = 0; bay < 6; bay++) {
+        const pitch = half / 3;
+        const u = 50 - half + bay * pitch;
+        const warm = (floor * 13 + bay * 7) % 17 < 3;
+        r(u, v, pitch, 4.85, bay < 3 ? jade : slate);
+        r(u+.35, v+.5, pitch-.7, 3.65, warm ? gold : bay < 3 ? '#75c5d2' : '#497398');
+        cutPane(c,u+.35,v+.5,pitch-.7,3.65,warm,true);
+        r(u+.35,v+.5,pitch-.7,.55,'#c7ffff66');
+        r(u+.35,v+3.75,pitch-.7,.45,'#13223f88');
       }
     }
-    r(28, 22, 44, 44, slate);
-    returns(c, 28, 22, 44, 74, 4);
-    cornice(27, 21, 46);
-    insignia(c, id, 50, 15.5, 8.5, w / h);
-    for (const u of [29, 71]) pier(u, 18, 64);
-    for (const u of [44, 56]) {
-      r(u - 0.9, 24, 1.8, 41, jade);
-      r(u - 0.9, 24, 0.45, 41, '#87c8ca');
+    for (const side of [-1,1]) {
+      c.save();
+      c.translate(50,0);
+      c.scale(side,1);
+      facet('M15 14L17 14L23 64H20Z', bronze);
+      facet('M15 14L16 14L21 64H20Z', cream);
+      facet('M5 11L6 11L8 64H6Z', '#98e5de');
+      facet('M11 41L20 34V36L11 43Z', gold);
+      c.restore();
     }
-    for (let floor = 0; floor < 4; floor++) {
-      const v = 25 + floor * 10;
-      ledge(c, 32, v + 7.3, 36, 1.8, '#3c647e', '#97ced3');
-      for (let j = 0; j < 3; j++) {
-        office(33.5 + j * 12, v, 9, 7, [1, 2, 0, 2][floor] === j);
+    insignia(c,id,50,17,6,w/h);
+    // The two lower roof gardens sit on the lobby wings.
+    for (const x of [5,73]) {
+      box(x,68,22,29,slate);
+      for (let j=0;j<7;j++) {
+        const u=x+3+j*2.7;
+        disc(u,66,2.4,'#16444b');
+        disc(u,65-j%2,1.7,'#459175');
+        r(u-1,64-j%2,1.2,.6,'#c0d980');
       }
+      cornice(x-1,67,24);
+      pier(x+2,69,95);
+      office(x+5,71,14,6,false);
+      cornice(x,78,22);
+      office(x+5,82,14,10,true);
+      cornice(x,94,22);
     }
     // Projecting marquee and a double-height, glass-fronted lobby.
     r(26, 64, 48, 33, ink);

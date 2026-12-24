@@ -201,45 +201,10 @@ export function landscape() {
     }
   }
   const tower = document.createElement('canvas');
-  tower.width = 210;
-  tower.height = 320;
-  const t = tower.getContext('2d')!;
-  function block(x: number, y: number, w: number, h: number, color: string) {
-    t.fillStyle = color;
-    t.fillRect(x, y, w, h);
-  }
-  const ink = '#192e49',
-    gold = '#ffd276';
-  block(104, 0, 3, 44, ink);
-  block(103, 1, 5, 5, '#ff746d');
-  for (const [x, y, w, h] of [
-    [61, 39, 88, 68],
-    [33, 79, 144, 210],
-    [14, 267, 182, 46],
-  ]) {
-    block(x, y, w, h, ink);
-    block(x + 4, y + 3, w - 8, h - 7, '#44748f');
-    for (let v = y + 9; v < y + h - 14; v += 17)
-      for (let u = x + 8; u < x + w - 12; u += 14) {
-        block(u, v, 11, 14, ink);
-        block(u + 1, v + 1, 9, 10, rand(6) === 0 ? gold : u < x + w * 0.5 ? '#86cce1' : '#4993b1');
-        block(u + 1, v + 2, 9, 2, '#fff6d888');
-      }
-    for (const u of [x + 1, x + w - 6]) block(u, y + 4, 5, h - 6, '#b6dadd');
-    block(x - 3, y - 3, w + 6, 7, ink);
-    block(x - 2, y - 2, w + 4, 3, '#e1f3eb');
-  }
-  block(29, 98, 152, 34, ink);
-  block(29, 100, 152, 2, gold);
-  block(29, 127, 152, 2, gold);
-  t.font = 'bold 19px monospace';
-  t.fillStyle = '#ffde89';
-  t.textAlign = 'center';
-  t.fillText('QUBIT OFFICE', 105, 121);
-  block(75, 274, 60, 40, ink);
-  for (const x of [80, 104]) block(x, 276, 22, 36, '#91dbe3');
-  block(66, 270, 78, 6, gold);
-  block(65, 313, 80, 5, '#d5a25e');
+  const [towerX, towerY, towerW, towerH] = lots.tower;
+  tower.width = towerW + 12;
+  tower.height = towerH + 12;
+  building(tower.getContext('2d')!, 'tower', tower.width / 2, towerH + 6, towerW, towerH);
   const extension = Object.entries(lots).filter(([id]) => isEast(id));
   return (out: CanvasRenderingContext2D, seconds: number) => {
     out.drawImage(land, 0, 0);
@@ -290,7 +255,7 @@ export function landscape() {
         out.restore();
       }
     train(out, seconds);
-    out.drawImage(tower, 535, 210);
+    out.drawImage(tower, towerX - tower.width / 2, towerY - towerH - 6);
     for (let i = 0; i < 70; i++) {
       out.fillStyle = '#d2fff693';
       out.fillRect((i * 71 + Math.floor(10 * seconds)) % width, 818 + ((i * 17) % 44), 7, 2);

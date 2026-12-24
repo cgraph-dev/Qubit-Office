@@ -243,7 +243,7 @@ export function* coast(
     c.beginPath();
     c.roundRect(x, y, w, h, Math.min(24, h / 4));
     c.clip();
-    lotFloor(c,x===290?'civic':x===2016?'theatre':'transit',x,y,w,h,16);
+    lotFloor(c,'promenade',x,y,w,h,16);
     // Keep vegetation locations stable when changing the material.
     for(let j=0;j<h;j+=6)for(let k=0;k<w;k+=9)rand(2);
     c.restore();
@@ -252,7 +252,7 @@ export function* coast(
   // Close the street centreline beneath the asphalt to meet its curved kerb.
   c.save();
   c.clip(new Path2D(precinct + ' Z'));
-  c.fillStyle=groundFinish(c,'civic');
+  c.fillStyle=sidewalkStone(c);
   c.fillRect(910,190,192,138);
   for (const x of [940, 1052]) {
     const strip = new Path2D('M' + x + ' 222v53');
@@ -268,8 +268,8 @@ export function* coast(
   yield;
   for (let i = 0; i < 16000; i++) r(rand(cityWidth), rand(763), 2, 1, i % 2 ? '#ffffff26' : '#26332a30');
   // Stone quay on the mainland and a separate sheltered cove beyond the bridge.
-  r(1580, 621, 172, 131, '#936a5f');
-  for (let y = 622; y < 752; y += 6) for (let x = 1580; x < 1752; x += 12) r(x, y, 11.5, 5.5, '#bf9479');
+  c.fillStyle = sidewalkStone(c);
+  c.fillRect(1580, 621, 172, 131);
   yield;
   const island = new Path2D(estateShore);
   line(island, 14, '#acebdb');
@@ -811,7 +811,7 @@ export function* coast(
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
         y: 2 * y,
-        paint(ctx, t, openings, night, _drill, visitors) {
+        paint(ctx, t, openings, night, _drill, visitors, _age, theme) {
           const m = ctx.getTransform();
           if (
             (2 * x + w) * m.a + m.e < 0 ||
@@ -822,7 +822,7 @@ export function* coast(
             return;
           ctx.save();
           ctx.scale(2, 2);
-          if (isEast(id)) eastArt(ctx, id, x, y, w, h, t, openings.get(id) ?? 0, night, visitors?.get(id));
+          if (isEast(id)) eastArt(ctx, id, x, y, w, h, t, openings.get(id) ?? 0, night, visitors?.get(id), theme === 'christmas');
           else sanctuary(ctx, id, x, y, w, h, t);
           ctx.restore();
         },
@@ -948,7 +948,8 @@ export function* coast(
         shade.addColorStop(0, '#24183155');
         shade.addColorStop(1, '#24183100');
         c.fillStyle = shade;
-        c.fillRect(x + half, doorstep - height * 0.69, 7, height * 0.69);
+        const shadowRise = height * (id === 'tower' ? .37 : .69);
+        c.fillRect(x + half, doorstep - shadowRise, 7, shadowRise);
         r(x - half, doorstep - 3, half * 2 + 3, 4, '#34243655');
         r(x - half + 1, doorstep + 1, half * 2 + 3, 1, '#34243633');
         for (let j = 0; j < 3; j++) {
