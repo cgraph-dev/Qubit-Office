@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A sede ganhou alas escalonadas, novas vitrines ocupam os corredores comerciais e os anéis de pintura indevidos saíram dos cruzamentos.
 - Cidade — A orla e as calçadas usam a grade da sede. A transição de neve acompanha o relevo.
 - Cidade — A capitania ganhou uma entrada de pedestres. Os píeres de carga foram alargados e as persianas acompanham os carrinhos.
 - Cidade — Removemos degraus sobrepostos e mantivemos a calçada contínua nas entradas de manutenção.

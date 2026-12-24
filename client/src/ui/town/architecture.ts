@@ -18,7 +18,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
+import { officeTerraces, civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -326,6 +326,29 @@ export function building(
       c.restore();
     }
     insignia(c,id,50,tip+13,6,w/h);
+    // Terraced office wings keep the full-height tower grounded in
+    // the block. Each recessed floor has real panes in the light pass.
+    const tiers=officeTerraces(h,rise);
+    for(const side of [-1,1]){
+      for(const [level,{span,v,pitch}] of tiers.entries()){
+        const u=side<0 ? 27-span : 73;
+        box(u,v,span,pitch+1,side<0?jade:slate);
+        const count=span>=16?3:2;
+        const bay=(span-3)/count;
+        for(let j=0;j<count;j++){
+          const left=u+1.5+j*bay;
+          office(left,v+2,bay-1,pitch-5,(level+j+(side>0?1:0))%4===0);
+          r(left,v+pitch-4,bay-1,.55,cream);
+        }
+        cornice(u-.5,v-1,span+1);
+        r(u+1,v+2,.65,pitch-2,gold);
+        r(u+span-1.5,v+2,.65,pitch-2,bronze);
+        if(level===tiers.length-1){
+          box(u+2,v-5,span-4,4,slate);
+          for(let j=3;j<span-3;j+=2)r(u+j,v-4,.7,2,'#90bab5');
+        }
+      }
+    }
     // The two lower roof gardens sit on the lobby wings.
     for (const x of [5,73]) {
       box(x,68,22,29,slate);

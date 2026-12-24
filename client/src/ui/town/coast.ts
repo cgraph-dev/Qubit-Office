@@ -1,3 +1,5 @@
+import { passageLayers } from './passages';
+import { planBlocks } from '../../art/town/blocks';
 import { roadspec } from './roadProfiles';
 import { furnish } from './courtyardFurniture';
 import { tools } from '../../world/render/drawingTools';
@@ -23,7 +25,7 @@ import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
 import { dryCoast, snowfield } from './biomes';
-import { facadeHeight, groundPitch, frontageWidth } from '../../art/town/projection';
+import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
@@ -69,7 +71,8 @@ export function* coast(
   network: WalkGrid,
   signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
 ) {
-  const layers: StreetLayer[] = residentialLayers();
+  const blocks=planBlocks({...doors,...expanded});
+  const layers: StreetLayer[] = [...residentialLayers(), ...passageLayers()];
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
   tile.height = cityHeight * 3;
@@ -99,9 +102,9 @@ export function* coast(
     return { x, y, ...bays[id] };
   });
   const planted=plantingSpace();
-  const facades=Object.entries(doors).flatMap(([id,[x,y,w]])=>{
+  const facades=blocks.flatMap(({id,lot:[x,y],span})=>{
     if(id in expanded || (!setback(id) && !(id in serviceLots)))return [];
-    const half=frontageWidth(id,w)/2+1;
+    const half=span/2+1;
     return [{left:x-half,right:x+half,top:y-setback(id)-facadeHeight(id,doors)/groundPitch,bottom:y}];
   });
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
@@ -430,10 +433,10 @@ export function* coast(
   const walks = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=roadspec.local.walkEnvelope;g.stroke(roads);
     // Connect each facade to its public entrance with the same paving bond.
-    for(const [id,[x,y,w]] of Object.entries(doors)){
-      if(id in expanded || !setback(id)) continue;
-      const half=frontageWidth(id,w)/2+7;
-      g.fillRect(x-half,y-setback(id)-3,half*2,setback(id)+13);
+    for(const {id,lot:[x,y],span,depth} of blocks){
+      if(id in expanded || !depth) continue;
+      const half=span/2+7;
+      g.fillRect(x-half,y-depth-3,half*2,depth+13);
     }
     g.lineWidth=roadspec.boulevard.walkEnvelope;g.stroke(express);
     // Keep the transfer car park out of the expressway sidewalk.
@@ -461,7 +464,7 @@ export function* coast(
   paintSurface(c,walks,pavingFinish,false);
   // Courtyards replace the paving within their parcel only. Carriageways,
   // accessible crossings and cycle tracks are cut over the ground later.
-  lotCourts(c, doors, network);
+  lotCourts(c, blocks, network);
   residentialGround(c,false);
   spring(c);
   c.restore();
@@ -790,7 +793,7 @@ export function* coast(
     }
   }
   yield;
-  for (const [id, [x, y, w, h]] of Object.entries({...doors,...expanded})) {
+  for (const {id,lot:[x,y,w,h],span,depth,facade} of blocks) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
         y: 2 * y,
@@ -814,7 +817,7 @@ export function* coast(
     }
     if (id in expanded) {
       if(id==='dungeon') layers.push(frontage(id,x,y-66,w,68));
-      if(id==='school'||id==='castle') layers.push(frontage(id,x,y-setback(id),frontageWidth(id,w),facadeHeight(id, doors)));
+      if(id==='school'||id==='castle') layers.push(frontage(id,x,facade.base,span,facadeHeight(id, doors)));
       continue;
     }
     c.save();
@@ -913,9 +916,7 @@ export function* coast(
             }
           },
         });
-      const depth = setback(id);
-      const doorstep = y - depth;
-      const span = frontageWidth(id, w);
+      const doorstep = facade.base;
       const height = facadeHeight(id, doors);
       forecourt(c, id, x, y, span);
       layers.push(frontage(id, x, doorstep, span, height));

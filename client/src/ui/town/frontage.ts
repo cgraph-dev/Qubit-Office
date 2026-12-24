@@ -1,5 +1,5 @@
 import { groundPitch } from '../../art/town/projection';
-import { elevationTarget } from '../../art/town/cityScale';
+import { officeTerraces, elevationTarget } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
@@ -140,11 +140,20 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     streetMask.rect(-10000,-10000,30000,30000);
     const roof = y - 2 * (rise + h) / groundPitch;
     const edge = w * .46;
-    streetMask.moveTo(x-edge, y-h/groundPitch);
+    // Trace the upper crown and step out at each office terrace. Use
+    // one contour so an overlap cannot punch a hole in the light mask.
+    const bottom=y-h/groundPitch;
+    const wings=officeTerraces(h,rise).map(({span,v})=>({
+      dx:w*(23+span)/50, y:y-(100-v)*h/50/groundPitch,
+    }));
+    const outline=wings.flatMap(({dx,y},i)=>[[dx,y],[wings[i+1]?.dx??edge,y]]);
+    streetMask.moveTo(x-wings[0].dx,bottom);
+    for(const [dx,sy] of outline)streetMask.lineTo(x-dx,sy);
     for (const [u,v] of [[-1,15],[-16/23,7],[0,3],[16/23,7],[1,15]]) {
       streetMask.lineTo(x + edge*u, roof + v*h/50/groundPitch);
     }
-    streetMask.lineTo(x+edge,y-h/groundPitch);
+    for(const [dx,sy] of outline.reverse())streetMask.lineTo(x+dx,sy);
+    streetMask.lineTo(x+wings[0].dx,bottom);
     streetMask.closePath();
   }
   let tall: StreetLayer | undefined;
@@ -163,7 +172,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       )
         return;
       c.save();
-      c.imageSmoothingEnabled = m.a < 1.5;
+      c.imageSmoothingEnabled = m.a < density/2;
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);

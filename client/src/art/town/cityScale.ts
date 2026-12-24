@@ -110,3 +110,12 @@ export function residentialElevation(w: number, h: number) {
   const inner = Math.min(34, Math.floor(50 - 20 * sx));
   return { canopy, inner, span: inner - 11, wings: [11, 100 - inner] };
 }
+
+// HQ local elevation spans 100 units. This also supplies the silhouette
+// used to exclude background streetlights from the occupied wings.
+export function officeTerraces(height:number,rise:number) {
+  const pitch=rise ? (48+100*rise/height)/10 : 12;
+  return Array.from({length:rise ? 4 : 2},(_,level)=>({
+    span:21-level*3, v:67-(level+1)*pitch, pitch,
+  }));
+}
