@@ -167,6 +167,9 @@ export function venueWorld(
       }
       if (snap) syncProjects(rooms, place, here, new Map(snap.rooms.map(r => [r.id, r.name])));
       const local = venueSnapshot((snap ?? source.snapshot)!, place, label, here, rooms);
+      // Count projected project rooms independently of activity and retreat wings.
+      const projectIds = new Set(snap?.rooms.map(r=>r.id));
+      canvas.dataset.projectRooms = String(local.rooms.filter(r=>projectIds.has(r.id)).length);
       projectJobs(local,place,jobs);
       const home='venue/'+place;
       const idle=[...new Set(local.agents.filter(a=>a.status==='idle' && a.roomId===home).map(a=>a.id))];
