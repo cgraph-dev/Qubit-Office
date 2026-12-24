@@ -89,34 +89,6 @@ function painter(c: C, angle: number) {
   return { at, near, end, face, block, dot };
 }
 
-export function paradeDisplay(c: C, t: number) {
-  c.save();
-  c.translate(22, 111);
-  c.scale(.88,.88);
-  c.fillStyle = '#363748';
-  c.beginPath();
-  c.ellipse(0, 1, 16, 8.8, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = '#626771';
-  c.beginPath();
-  c.ellipse(0, 0, 15, 8.25, 0, 0, Math.PI * 2);
-  c.fill();
-  const { block, dot, near, end } = painter(c, t * 0.34);
-  for (const sign of [-near, near]) {
-    block(-12, sign * 5, 24, 1.9, 0, 4, ink, '#465263');
-    if (sign === near) for (let x = -10; x <= 10; x += 4) dot('#b9af89', x, sign * 7, 2, 2.4);
-  }
-  block(-12, 0, 24, 7, 4, 3, '#67765b', '#b7c486', '#515744');
-  block(-7, 0, 13, 5, 7, 5, '#575e45', '#95a06e', '#44514a');
-  block(-5, 0, 8, 3, 12, 1, ink, '#d0cb99');
-  for (const sign of [-1, 1]) {
-    dot(end > 0 ? cream : '#fa755e', 12 * end, sign * 4, 5.5, 1.6);
-    dot('#f6cb59', sign * 14, 0, 0.4, 1.5);
-  }
-  dot(gold, 0, near * 5, 9.5, 2.5);
-  c.restore();
-}
-
 export function vessel(c: C, route: Route, angle: number, t: number) {
   const [kind, , , , , phase, , paint] = route;
   const { at, near, end, face, block, dot } = painter(c, angle);

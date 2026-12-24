@@ -1,4 +1,4 @@
-import { cityScale } from '../../art/town/cityScale';
+import { cityScale, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { expanded } from './expansion';
 // The artist works on a local canvas. Walkers use twice the street coordinates.
@@ -15,16 +15,17 @@ function entrance(lot: Plot['lot'], art: Plot['art'], x:number, y:number, width=
     cityScale.doorHeight * art[1] / (lot[3] * cityScale.plan * groundPitch),
   ]};
 }
+export const marketScale = .8;
 export const camp = { doors:[42,107], sill:68, walk:81, patio:99 } as const;
 export const guardLane = { sill:95, crossing:123 };
 export const eastLots: Record<string, Plot> = {
-  vice: { lot: [1664, 732, 162, 112], art: [136, 94], door: [68, 88 * 0.8, 10, 16] },
-  island: { lot: [2016, 944, 288, 150], art: [224, 108], door: [112, 67, 10, 22] },
+  vice: entrance([1664, 732, 162, 112],[136, 94],68,88 * marketScale),
+  island: entrance([2016, 944, 288, 150],[224, 108],112,67),
   airport: entrance(expanded.airport,[544,132],272,126),
   base: entrance([1904,340,158,138],[148,140],74,guardLane.sill),
   trailers: entrance([1712,332,156,142],[148,128],camp.doors[1],camp.sill,cityScale.homeOpening),
-  borough: { lot: [1712, 552, 156, 164], art: [148, 150], door: [74, 144, 10, 22] },
-  redstreet: { lot: [1904, 552, 154, 164], art: [148, 150], door: [74, 144, 10, 22] },
+  borough: entrance([1712, 552, 156, 164],[148, 150],74,144),
+  redstreet: entrance([1904, 552, 154, 164],[148, 150],74,144),
 };
 export function eastThreshold(site:string) {
   const [x,y]=eastLots[site].door;
@@ -55,4 +56,19 @@ export function terminalEntry() {
   const canopy = sill - rise - 4;
   const sidelight = 11 - half - 1;
   return { canopy, sidelight, jambs: [centre - 11, centre + half + 1] };
+}
+
+// Keep the surround outside the moving leaves, including on the shorter
+// waterfront facade where the wall is compressed before the door is added.
+export function easternPorch(id:'borough'|'redstreet'|'vice'|'island') {
+  const [x,y,half,rise]=eastLots[id].door;
+  const scale=id==='vice'?marketScale:1;
+  return {x, sill:y/scale, lintel:(y-rise)/scale, left:x-half-2, right:x+half+2};
+}
+
+// Convert the same service opening to the airport and barracks art grids.
+// Independent axes compensate for the wide terminal atlas and camera pitch.
+export function serviceBay(id:'airport'|'base') {
+  const {door:[,,half,rise]}=eastLots[id];
+  return {width:2*half*metres(3.6)/cityScale.doorWidth,height:rise*metres(3.1)/cityScale.doorHeight};
 }

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { cityScale, elevationTarget } from '../../art/town/cityScale';
+import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { apronShuttle, terminalEntry, eastLots } from './eastLots';
+import { apronShuttle, terminalEntry, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -46,10 +46,29 @@ it('keeps the shuttle between the western taxiway and tower throughout a cycle',
   }
 });
 
-it('projects the single caravan door and double gate at HQ scale',()=>{
-  for(const id of ['base','trailers']){
+it('projects all eastern entrances at HQ scale',()=>{
+  for(const id of Object.keys(eastLots)){
     const {lot:[,,w,h],art:[width,height],door:[,,half,rise]}=eastLots[id];
-    expect(2*half*w/width*cityScale.plan).toBeCloseTo(id==='base'?cityScale.doorWidth:cityScale.homeOpening);
+    expect(2*half*w/width*cityScale.plan).toBeCloseTo(id==='trailers'?cityScale.homeOpening:cityScale.doorWidth);
     expect(rise*h/height*cityScale.plan*groundPitch).toBeCloseTo(cityScale.doorHeight);
+  }
+});
+
+it('projects maintenance bays at the same vehicle scale across both art grids',()=>{
+  for(const id of ['base','airport'] as const){
+    const {width,height}=serviceBay(id);
+    const {lot:[,,w,h],art:[aw,ah]}=eastLots[id];
+    expect(width*w*cityScale.plan/aw).toBeCloseTo(metres(3.6));
+    expect(height*h*cityScale.plan*groundPitch/ah).toBeCloseTo(metres(3.1));
+    expect(width*34/28).toBeLessThan(id==='airport'?18:38);
+  }
+});
+
+it('keeps eastern surrounds clear of the moving doors',()=>{
+  for(const id of ['vice','island','borough','redstreet'] as const){
+    const {x,left,right,lintel}=easternPorch(id);
+    expect(left+2).toBeCloseTo(x-eastLots[id].door[2]);
+    expect(right-2).toBeCloseTo(x+eastLots[id].door[2]);
+    expect(lintel).toBeGreaterThan((id==='vice'?58:id==='island'?41:115)+4);
   }
 });

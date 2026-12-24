@@ -422,3 +422,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Client and server typecheck and production client build passed. 706 Vitest checks passed across 119 files, including 501 foot positions per yard and projected opening dimensions.
 - [x] Inspected ~/Projects/Qubit-City-Review/yards-dec25/review.jpg and live.jpg. Controlled frames cover closed, forced open, Christmas setting and isolated lighting. Desktop Chromium demo used main-C0OWW_k7.js and recorded no page errors. The Christmas setting has no special roof treatment on these two lots.
 - [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Military courtyard, airport workshops and eastern entrances
+
+- [x] Replaced the rotating block display and miniature troops with a tracked display and HQ character sprites. Joined the front fence to the side returns and left the central walk open. Moved the barrel and supply crate clear after inspection.
+- [x] Sized three airport and two military shutters to 3.6 m × 3.1 m in the HQ projection. Rebuilt the surrounding windows and fitted the two eastern blocks, waterfront market and mansion to shared pedestrian door dimensions.
+- [x] After fixing the island coordinate and a missing drawing helper, 708 tests passed in 119 town and world files. Client/server typecheck, town catalog and production build passed. Vite still warns about extensionless locale imports.
+- [x] Inspected ~/Projects/Qubit-City-Review/east-dec25/review.jpg (28 controlled views including entrance opening, Christmas setting and isolated illumination) and eight desktop Chromium demo views in live.jpg including both airport wings on main-BwqnMuoV.js. No page errors recorded.
+- [ ] Garage shutters are static. Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
