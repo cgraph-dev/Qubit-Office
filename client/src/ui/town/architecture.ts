@@ -17,7 +17,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { entranceScale } from '../../art/town/cityScale';
+import { entranceScale, financialSignY } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -800,12 +800,76 @@ export function building(
       r(x-2,57,1.5,6,'#ffde82');
       r(x-2,65,4,2,gold);
     }
+  } else if (id === 'bank' || id === 'exchange' || id === 'brokerage') {
+    // The projected door stays human-sized even on the short stock-market
+    // block. Reserve its entire lintel before laying out the upper storey.
+    const signY = financialSignY(w,h);
+    const bank = id === 'bank';
+    const exchange = id === 'exchange';
+    const stone = bank ? '#d9b786' : exchange ? '#456581' : '#307272';
+    const edge = bank ? '#804e39' : exchange ? '#254360' : '#164150';
+    box(4,17,92,80,stone);
+    masonry(c,5,19,90,76,bank ? 4 : 5);
+    if (!bank) roofDeck(c,id);
+
+    // Recessed ground floor with a continuous cap and a clear central aisle.
+    ledge(c,4,signY+12,92,4,edge,cream);
+    for (const x of [10,70]) {
+      box(x,signY+17,20,78-signY,edge);
+      glass(x+2,signY+19,16,72-signY,true);
+      ledge(c,x-1,91,22,3,stone,gold);
+      for (const u of [x-5,x+20]) {
+        box(u,signY+16,5,80-signY,bank ? cream : stone);
+        r(u+1,signY+18,1,74-signY,gold);
+        box(u-1,92,7,4,edge);
+      }
+    }
+    if (bank) {
+      // A limestone portico with a copper pediment and four fluted columns.
+      gable(c,2,0,96,23,'#377276','#224252','#985839',cream,9);
+      insignia(c,id,50,16,5,w/h);
+      ledge(c,3,23,94,4,edge,cream);
+      for (const x of [15,39,69]) {
+        const span = x === 39 ? 22 : 16;
+        glass(x,29,span,signY-31,x===39);
+        ledge(c,x-1,signY-2,span+2,2,edge,cream);
+      }
+      for (const x of [7,32,62,86]) {
+        box(x,27,7,signY-11,cream);
+        for (const u of [2,4]) r(x+u,30,1,signY-18,'#b48662');
+        box(x-1,26,9,4,gold);
+        box(x-1,signY+9,9,4,cream);
+      }
+    } else if (exchange) {
+      box(9,24,82,signY-24,'#132b43');
+      for (let x=15;x<90;x+=8) r(x,26,.4,signY-28,'#35506a');
+      for (let v=28;v<signY-1;v+=4) r(11,v,78,.4,'#35506a');
+      for (let j=0;j<23;j++) {
+        const top = 27 + (signY-35)*(.85-.026*j+.17*Math.sin(j*.94));
+        r(13+j*3.3,top,1,6,'#adbec7');
+        r(12+j*3.3,top+1,2.8,4,j%3 ? '#66d8b8' : '#ff9166');
+      }
+      for (const x of [5,91]) box(x,24,4,signY-9,gold);
+    } else {
+      glass(35,26,30,signY-28,false);
+      for (const x of [10,69]) {
+        box(x,13,21,signY+1,edge);
+        crown(c,x-2,0,25,13,'#317d72','#ffdf95');
+        for (let i=0;i<4;i++) {
+          const y=16+i*10;
+          glass(x+3,y,15,8,i===2);
+          r(x+2,y+8,17,1,gold);
+        }
+        ledge(c,x-2,signY+10,25,3,edge,gold);
+      }
+    }
+    banner(names[id],edge,signY);
+    door();
   } else {
-    const finance = ['bank', 'exchange', 'brokerage'].includes(id);
-    const wall = id === 'studio' ? '#9a503f' : night ? '#523350' : finance ? '#405977' : '#456d7d';
-    const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : finance ? gold : '#7fdad7';
+    const wall = id === 'studio' ? '#9a503f' : night ? '#523350' : '#456d7d';
+    const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : '#7fdad7';
     box(4, 17, 92, 80, wall);
-    masonry(c, 5, 19, 90, 76, finance ? 5 : 3);
+    masonry(c, 5, 19, 90, 76, 3);
     if (id === 'studio') {
       // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
       ledge(c, 4, 11, 92, 10, '#633442', '#efc184');
@@ -845,8 +909,7 @@ export function building(
       }
       box(28, 1, 44, 4, '#93becd');
       box(2, 19, 96, 5, '#689cb4');
-    } else if (id !== 'bank') roofDeck(c, id);
-    else ledge(c, 5, 24, 90, 22, '#47546a', '#efcd8d');
+    } else roofDeck(c, id);
     const lens = id==='studio' || id==='tech';
     const floors = h > 70 ? 3 : 2;
     const bays = w < 55 ? 3 : 5;
@@ -856,52 +919,21 @@ export function building(
       for (const x of [32,66]) r(x,25,1.5,32,trim);
     }
     for (let j = 0; j < floors; j++) {
-      if (lens || id==='exchange') continue;
+      if (lens) continue;
       const step = 32/floors, v = 28+j*step;
       if (night || id === 'alley') {
         for(const x of [13,72]) glass(x,v,15,step-3,(j+x)%2===1);
-      } else if (id==='bank') {
-        for (const x of [17,36,51,71]) glass(x,v+2,11,step-4,(x+j)%2===0);
-      } else if (id==='brokerage') {
-        for (const x of [33,51]) glass(x,v,15,step-3,j===1);
       } else {
         const stepX=74/bays;
         for(let b=0;b<bays;b++) glass(14+b*stepX,v,stepX-2,step-3,(b+j)%3===1);
       }
     }
     for (const u of [6, 88]) {
-      box(u, 24, 6, 72, finance ? cream : trim);
+      box(u, 24, 6, 72, trim);
       for (const v of [25, 58, 90]) box(u - 2, v, 10, 4, trim);
     }
     for (const u of [16, 65]) glass(u, 78, 18, 14, true);
-    if (id === 'bank') {
-      gable(c, 3, 0, 94, 26, '#435576', '#252e4a', '#805235', cream, 9);
-      ledge(c, 4, 27, 92, 2, '#99654c', cream);
-      for (let x = 9; x < 94; x += 5) r(x,28,2,1.3,gold);
-      insignia(c, id, 50, 19.5, 5, w/h);
-      for (const x of [10, 29, 66, 85]) {
-        box(x, 29, 6, 31, cream);
-        r(x + 2, 31, 1, 26, '#d7ad75');
-        box(x - 2, 28, 10, 4, gold);
-        box(x - 2, 57, 10, 4, cream);
-      }
-    } else if (id === 'exchange') {
-      box(11, 30, 78, 24, '#1c344b');
-      for (let j = 0; j < 23; j++) {
-        const n = Math.sin(0.94 * j) * 3 + j * 0.46;
-        r(15 + j * 3, 44 - n, 1, 7, '#adbec7');
-        r(14 + j * 3, 46 - n, 2.4, 4, j % 3 ? '#66d8b8' : '#ff9166');
-      }
-      box(9, 53, 82, 4, gold);
-    } else if (id === 'brokerage') {
-      for (const x of [12, 69]) {
-        box(x, 13, 19, 44, '#1e404e');
-        for (let i = 0; i < 5; i++) glass(x + 3, 16 + i * 8, 13, 6, i === 2);
-        returns(c, x, 13, 19, 44, 5);
-        crown(c, x - 2, 0, 23, 13, '#317d72', '#ffdf95');
-        ledge(c, x - 2, 56, 23, 3, '#356377', gold);
-      }
-    } else if (id === 'studio' || id === 'tech') {
+    if (lens) {
       for (const x of [10, 70]) {
         if (id === 'studio') {
           box(x, 24, 20, 36, '#843739');
@@ -922,14 +954,6 @@ export function building(
       }
       insignia(c, id, 50, 41, 15, w/h);
     }
-    if (finance) {
-      for (const x of [13, 36, 61, 84]) {
-        box(x - 1, 73, 4, 22, cream);
-        box(x - 2, 73, 6, 3, gold);
-        box(x - 2, 92, 6, 4, '#c69a66');
-      }
-      box(9, 59, 82, 3, gold);
-    }
     door();
     if (night) {
       box(6, 73, 88, 6, '#712456');
@@ -942,7 +966,7 @@ export function building(
     }
     if (id === 'alley') insignia(c, id, 50, 41, 15, w/h);
     // A projecting marquee below the sign leaves the running legend clear.
-    if (night || lens || id === 'alley' || finance) {
+    if (night || lens || id === 'alley') {
       returns(c, 31, 25, 38, 34, 2.5);
       ledge(c, 31, 76, 38, 3.2, night ? '#923858' : '#355570', gold);
       for (let j = 33; j < 69; j += 4) r(j, 77, 1.4, 1.2, cream);

@@ -32,6 +32,11 @@ export function entranceScale(w: number, h: number) {
   };
 }
 
+// Keep the twelve-unit fascia and four-unit cornice above the door frame.
+export function financialSignY(width: number, height: number) {
+  return Math.min(49, Math.floor(97 - 17 * entranceScale(width, height).sy) - 16);
+}
+
 // Both leaf panels occupy 26 percent of the authored elevation.
 export function porchScale(width: number) {
   return cityScale.homeOpening / (width * cityScale.plan * .26);

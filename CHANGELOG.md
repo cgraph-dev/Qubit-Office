@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Banco, bolsa e corretora ganharam fachadas próprias. As placas agora acompanham a altura das portas.
 - Cidade — A delegacia ganhou uma galeria de rádio e o hospital recebeu novas alas de atendimento. As portas da garagem e dos bombeiros agora têm painéis metálicos e faixas refletivas.
 - Cidade — O rio do Bosque dos Vaga-lumes voltou a aparecer sob a cascata. A trilha passa pelo portal e termina na fogueira.
 - Cidade — A sede ganhou uma torre envidraçada nos dois mapas. O aeroporto recebeu hangares, torre de controle e saguão novos. A marina ganhou bancos e floreiras ao longo do cais.

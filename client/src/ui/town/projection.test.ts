@@ -1,3 +1,4 @@
+import { financialSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -96,4 +97,16 @@ it('keeps projected street elevations clear of both traffic lanes and curb edges
     checked.push(id);
   }
   expect(checked.length).toBeGreaterThanOrEqual(24);
+});
+
+it('fits finance glazing and signage above a pedestrian-scale entrance', () => {
+  const sites: typeof lots = {};
+  for (const [id, [x, y, w, h]] of Object.entries(lots)) sites[id] = [x/2,y/2,w/2,h/2];
+  for (const id of ['bank','exchange','brokerage']) {
+    const w = frontageWidth(id, sites[id][2]);
+    const h = facadeHeight(id, sites);
+    const y = financialSignY(w,h);
+    expect(y,id).toBeGreaterThanOrEqual(43);
+    expect(y+16,id).toBeLessThanOrEqual(97-17*entranceScale(w,h).sy);
+  }
 });
