@@ -89,7 +89,10 @@ export function terrainMaterialTile(): HTMLCanvasElement | null {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1024;
     const ctx = canvas.getContext('2d')!;
-    ctx.imageSmoothingEnabled = true;
+    // Keep the authored pixel clusters crisp when WebGL is unavailable. The
+    // previous filtered upscale turned this fallback into a blurred green
+    // patch at maximum zoom, unlike the HQ interior materials.
+    ctx.imageSmoothingEnabled = false;
     // Enhanced atlas grass tile. A large crop avoids the old low-resolution
     // turf texture while keeping the material repeatable and transparent-safe.
     ctx.drawImage(atlas, 0, 338, 148, 148, 0, 0, 1024, 1024);

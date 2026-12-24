@@ -286,3 +286,9 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Walk-surface generation now uses the direct raster-union boundary at junctions. This keeps the widened sidewalk network aligned to surveyed curb edges and prevents the smoothed boundary from bowing into roads or forming triangular wedges at lot entrances.
 - [x] Typecheck passed. Focused sidewalk/road tests passed 39 tests. The full town, art and world-render suite passed 607 tests across 107 files. The sidewalk audit reported 6,908 walk cells and 2,352 ordered pairs. The street surface scan passed with 21,483 samples over 43 paths, 0 paint misses, 0 blocked samples and 756 combinations.
 - [ ] Maximum-zoom visual approval of all curb joins remains open.
+
+## 2026-12-24 grass fallback sharpness pass
+
+- [x] Disabled filtered upscaling for the non-WebGL terrain atlas fallback. Authored meadow clusters now stay crisp at close zoom and match the pixel treatment used by HQ interiors instead of becoming a soft green blur.
+- [x] Typecheck passed. Terrain and sidewalk focused tests passed 15 tests. The production client build passed. Vite still emits its existing extensionless-import future-config warning.
+- [ ] Visual approval on a browser without WebGL remains open.
