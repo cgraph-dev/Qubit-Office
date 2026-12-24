@@ -57,44 +57,27 @@ export function groundTransition(c: CanvasRenderingContext2D, from: TerrainKind,
   return pattern;
 }
 
-// Feather alpha only. HQ tile joints stay crisp, and the surface beneath
-// a garden or court supplies the other colour at every edge. One reusable
-// scratch buffer keeps the cost bounded even on the long resort boardwalk.
-let scratch: HTMLCanvasElement | undefined;
+// Render directly in world space so adjacent lots share the same tile phase.
+// Only planted beds have rounded corners. Hard surfaces meet flush.
 export function lotFloor(c: CanvasRenderingContext2D, style: Parameters<typeof groundFinish>[1],
-  x: number, y: number, width: number, height: number, feather = 7) {
+  x: number, y: number, width: number, height: number, corner = 3) {
   if (width <= 0 || height <= 0) return;
   const m=c.getTransform();
   if(!m.b && !m.c && m.a>0 && m.d>0 &&
     ((x+width)*m.a+m.e<0 || x*m.a+m.e>c.canvas.width ||
      (y+height)*m.d+m.f<0 || y*m.d+m.f>c.canvas.height)) return;
-  const edge = Math.min(width/2,height/2,feather);
-  const buffer = scratch ??= document.createElement('canvas');
-  const scale = 2;
-  const w = Math.ceil(width*scale), h = Math.ceil(height*scale);
-  if (buffer.width < w) buffer.width = w;
-  if (buffer.height < h) buffer.height = h;
-  const g = buffer.getContext('2d')!;
-  g.clearRect(0,0,w,h);
-  g.save();
-  g.setTransform(scale,0,0,scale,-x*scale,-y*scale);
-  g.fillStyle = groundFinish(g,style);
-  g.fillRect(x,y,width,height);
-  g.globalCompositeOperation = 'destination-in';
-  for (const [dx,dy] of [[width,0],[0,height]]) {
-    const mask = g.createLinearGradient(x,y,x+dx,y+dy);
-    const f = edge/(dx+dy);
-    mask.addColorStop(0,'#0000');
-    mask.addColorStop(f*.25,'#0002');
-    mask.addColorStop(f*.75,'#000d');
-    mask.addColorStop(f,'#000');
-    mask.addColorStop(1-f,'#000');
-    mask.addColorStop(1-f*.75,'#000d');
-    mask.addColorStop(1-f*.25,'#0002');
-    mask.addColorStop(1,'#0000');
-    g.fillStyle = mask;
-    g.fillRect(x,y,width,height);
+  c.save();
+  c.fillStyle = groundFinish(c, style);
+  if (style === 'grass') {
+    c.beginPath();
+    c.roundRect(x, y, width, height, Math.min(3, corner, width/2, height/2));
+    c.fill();
+    c.clip();
+    c.strokeStyle = '#294f4090';
+    c.lineWidth = 1.5;
+    c.stroke();
+  } else {
+    c.fillRect(x, y, width, height);
   }
-  g.restore();
-  c.drawImage(buffer,0,0,width*scale,height*scale,x,y,width,height);
+  c.restore();
 }

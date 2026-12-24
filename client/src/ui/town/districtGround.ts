@@ -234,13 +234,11 @@ export function districtGround(layers: StreetLayer[]) {
     // A single, staggered paving bond continues through every district.
     c.save();
     c.clip(shore);
-    c.lineJoin=c.lineCap='round';
+    c.lineJoin='round';
+    c.lineCap='butt';
     c.strokeStyle=sidewalkStone(c);
-    for(const [w,alpha] of [[36,.15],[33,.38],[31,.64],[29,1]]) {
-      c.globalAlpha=alpha;
-      c.lineWidth=w;
-      c.stroke(walks);
-    }
+    c.lineWidth=29;
+    c.stroke(walks);
     c.restore();
     // Carry the footways all the way to the kerb on both sides.
     c.save();c.clip(shore);

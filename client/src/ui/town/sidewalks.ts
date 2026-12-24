@@ -171,10 +171,8 @@ export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:Canva
     : [];
   if(!road){
     c.strokeStyle=finish;
-    for(const [width,alpha] of [[8,.16],[5,.32],[2,.56]]){
-      c.globalAlpha=alpha;c.lineWidth=width;c.stroke(path);
-    }
-    c.globalAlpha=1;
+    c.lineWidth=3;
+    c.stroke(path);
   }
   for(const [width,tone] of rim){
     c.strokeStyle=tone;c.lineWidth=width;c.stroke(path);

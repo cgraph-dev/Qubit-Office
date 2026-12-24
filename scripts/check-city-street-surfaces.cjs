@@ -42,11 +42,20 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       for(const finish of ['civic','grove','hearth','coast','crystal','transit','studio','theatre','grass','promenade']){
         c.clearRect(0,0,80,80);
         town.lotFloor(c,finish,0,0,80,80,12);
-        const alpha=(x,y)=>c.getImageData(x,y,1,1).data[3];
-        for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
-          const a=Array.from({length:14},(_,i)=>alpha(40+dx*(39-i)-(dx>0?1:0),40+dy*(39-i)-(dy>0?1:0)));
-          if(a[0]>54||a.at(-1)<248||a.some((n,i)=>i&&n<a[i-1]))throw Error(finish+' '+a);
+        const sample=()=>c.getImageData(0,0,80,80).data;
+        const whole=sample();
+        c.clearRect(0,0,81,81);
+        town.lotFloor(c,finish,0,0,37,80);
+        town.lotFloor(c,finish,37,0,43,80);
+        const joined=sample();
+        for(let y=0;y<80;y++)for(let x=0;x<80;x++){
+          const i=4*(80*y+x);
+          if(finish==='grass' && (y<3||y>=77) && (x<3||x>=77||Math.abs(x-37)<=3))continue;
+          if(whole[i+3]!==255||joined[i+3]!==255)throw Error(finish+' faded at '+[x,y]);
+          if(finish!=='grass' && whole.subarray(i,i+3).some((v,j)=>v!==joined[i+j]))
+            throw Error(finish+' seam at '+[x,y]);
         }
+        if(c.getImageData(80,40,1,1).data[3])throw Error(finish+' overflow');
       }
       const crops={}, lightStreets=town.streetLighting();
       const lightCity=town.cityLighting(lots,city.layers,lightStreets);
