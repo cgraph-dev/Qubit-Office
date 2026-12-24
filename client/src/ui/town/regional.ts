@@ -362,31 +362,6 @@ export function neighbourhood(c: C, id: string) {
       }
       eaves(c, x + 1, 60, 28, 6, 2);
     }
-  } else if (id === 'suburb' || id === 'homes') {
-    // Carved bargeboards and paired shutters. The gable follows the actual
-    // pitch of the two blue roof planes, with a second shadow below the trim.
-    if (id === 'suburb') {
-      for (let j = -44; j <= 44; j++) {
-        const y = 27 + Math.abs(j) * 0.44;
-        bar(50 + j, y, 1.15, 3.6, '#773b32');
-        bar(50 + j, y, 1.15, 1.4, cream);
-        if (j % 4 === 0) bar(50 + j, y + 1, 1.5, 2.4, '#eab969');
-      }
-      for (const x of [13, 66]) {
-        for (const u of [x - 3, x + 21]) {
-          bar(u, 48, 3, 14, '#27525b');
-          for (let j = 0; j < 5; j++) bar(u, 49 + j * 2.5, 2, 1, '#60bcb1');
-        }
-        bar(x - 4, 45, 29, 3, '#734333');
-        bar(x - 4, 45, 29, 1, cream);
-        for (let j = 0; j < 6; j++) bar(x - 1 + j * 4, 46, 2, 1.7, '#ecad6c');
-      }
-    } else {
-      for (const y of [24, 45, 66]) {
-        bar(5, y - 1, 90, 2.5, '#693637');
-        for (let i = 0; i < 22; i++) bar(7 + 4 * i, y, 2, 1.5, i % 2 ? '#f5cb88' : '#59ab9d');
-      }
-    }
   } else if (id === 'cafe' || id === 'market') {
     // Mansard dormers flank the cup. Iron scrollwork casts a shadow below
     // the flower boxes and above the painted sign.
@@ -475,6 +450,28 @@ export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
 }
 
 export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+  if (id === 'homes') {
+    // Short balcony lines stay inside the two recessed bays.
+    c.save();
+    c.scale(w / 50, h / 50);
+    c.translate(-50, -100);
+    for (const x of [12, 67]) {
+      c.fillStyle = '#362939';
+      c.fillRect(x, 51, 21, 1);
+      for (let i = 0; i < 3; i++) {
+        c.save();
+        c.translate(x + 2 + i * 6, 51);
+        c.transform(1, 0, .13 * Math.sin(t * 2 + i + x), 1, 0, 0);
+        c.fillStyle = ['#e26d5c', '#fff1c8', '#79c9c4'][i];
+        c.fillRect(0, 0, 5, 7);
+        c.fillStyle = '#36293966';
+        c.fillRect(0, 5, 5, 1);
+        c.restore();
+      }
+    }
+    c.restore();
+    return;
+  }
   if (id === 'arcade') {
     // Reflected motion keeps the ball inside each miniature brick-breaker screen.
     const { starts, width, top, bottom } = displayCases(w, h);
@@ -561,7 +558,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
   c.scale(w / 50, h / 50);
-  c.translate(id === 'cafe' ? -1 : -27, id === 'cafe' ? -89 : -96);
+  c.translate(id === 'cafe' ? -1 : -27, id === 'cafe' ? -89 : -98);
   for (let i = 0; i < 6; i++) {
     const age = (t / 2.5 + i / 6) % 1;
     const dx = (id === 'cafe' ? (i % 3 - 1) * 4 : 0) + Math.sin(age * 7 + t) * 1.5 + age * 4;

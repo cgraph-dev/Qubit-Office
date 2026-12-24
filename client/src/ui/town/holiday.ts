@@ -34,19 +34,8 @@ export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: nu
       c.globalAlpha = 1;
       sprite('gift', 14, 4 - 2 * Math.max(0, Math.sin(t * 2)), 0.8);
     } else if (home) {
-      const y = -h * 1.08;
-      const span = w * 0.91;
-      for (let i = 0; i <= 48; i++) {
-        const x = span * (i / 24 - 1);
-        const v = y + Math.sin((i % 12) * Math.PI / 12) * 5;
-        dot(x - 2, v, i % 2 ? '#245940' : '#348858', Math.ceil(span / 24) + 1);
-        if (i % 3 === 0) {
-          c.globalAlpha = 0.78 + 0.22 * Math.sin(t * 2 + i);
-          dot(x, v + 3, i % 2 ? '#ff6361' : '#ffeb91', 3);
-          c.globalAlpha = 1;
-        }
-      }
-      for (const side of [-1, 1]) sprite('wreath', side * w * 0.65, -h * 0.71, 0.8);
+      // The eave already carries the lights. Keep the balcony line and door free.
+      sprite('wreath', 0, -h * 1.56, .48);
     }
     if (party) for (let i = 0; i < 10; i++) {
       const f = (t + i * 0.3) % 1;
@@ -75,7 +64,7 @@ export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: nu
     c.restore();
     sprite('ghost', plaza ? 0 : -w * 0.8, (plaza ? -14 : -h * 1.3) + 3 * Math.sin(t * 2), 1);
     sprite('pumpkin', plaza ? 7 : w * 0.68, -4, 0.9);
-    if (home) insignia(c, 'tragedy', 0, -h * 0.9, 10, 1);
+    if (home) insignia(c, 'tragedy', 0, -h * 1.74, 6, 1);
     // A haunted book with glowing eyes and a cluster of taper candles.
     if (plaza) {
       const x = -24, y = -6;

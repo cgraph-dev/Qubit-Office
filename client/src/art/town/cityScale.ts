@@ -102,3 +102,11 @@ export function displayCases(w: number, h: number) {
   const inner = Math.min(30, Math.floor(50 - 18 * entranceScale(w, h).sx));
   return { sign, top: sign + 18, bottom: 92, width: inner - 11, starts: [11, 100 - inner] };
 }
+
+// Reserve the full portal and pendant footprint before fitting residential bays.
+export function residentialElevation(w: number, h: number) {
+  const { sx, sy } = entranceScale(w, h);
+  const canopy = Math.floor(97 - 20 * sy) - 5;
+  const inner = Math.min(34, Math.floor(50 - 20 * sx));
+  return { canopy, inner, span: inner - 11, wings: [11, 100 - inner] };
+}

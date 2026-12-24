@@ -1,4 +1,4 @@
-import { bays, displayCases, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
+import { bays, residentialElevation, displayCases, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -155,5 +155,20 @@ it('registers both projected service shutters with their driveway and upper glaz
     expect((100-opening.top)*h/100).toBeCloseTo(bays[id].height+3);
     expect(opening.top-3-8,id).toBeGreaterThanOrEqual(43);
     expect(50-opening.offset-opening.halfWidth,id).toBeGreaterThanOrEqual(4);
+  }
+});
+
+it('keeps residential glazing, porch and railings clear of the projected entrance', () => {
+  const sites: typeof lots = {};
+  for (const [id, [x, y, w, h]] of Object.entries(lots)) sites[id] = [x/2, y/2, w/2, h/2];
+  for (const id of ['suburb', 'homes']) {
+    const w = frontageWidth(id, sites[id][2]), h = facadeHeight(id, sites);
+    const { sx, sy } = entranceScale(w, h);
+    const { canopy, inner, span, wings } = residentialElevation(w, h);
+    expect(canopy, id).toBeGreaterThanOrEqual(id === 'homes' ? 39 : 44);
+    expect(canopy + 5, id).toBeLessThanOrEqual(97 - 20 * sy);
+    expect(inner + 2, id).toBeLessThanOrEqual(50 - 16 * sx);
+    expect(wings[0] + span, id).toBe(inner);
+    expect(wings[1], id).toBe(100 - inner);
   }
 });

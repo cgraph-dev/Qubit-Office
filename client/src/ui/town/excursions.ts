@@ -113,6 +113,8 @@ const routines: Record<string, Routine> = {
 const privatePaths = new Set(Object.keys(trails));
 export function frontageStop(site: string) {
   if (!routines[site] || privatePaths.has(site)) return 0;
+  // Keep the 22-unit bench outside the 26-unit steps, on the walking grid.
+  if (site === 'suburb' || site === 'homes') return 40;
   return [
     'cafe',
     'station',

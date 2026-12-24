@@ -113,9 +113,16 @@ function elevation(house: House, variant: number) {
   const entrance = houseEntry(house);
   r(4, 32, 92, 65, ink);
   r(5, 33, 90, 62, wall);
-  for (let v = 38; v < 94; v += 5) {
+  if (cottage) {
+    // Board-and-batten siding beneath the gable.
+    for (let u = 9; u < 94; u += 5) {
+      r(u, 44, .9, 50, '#633f4a80');
+      r(u + 1, 44, .8, 50, '#fffada96');
+    }
+  } else for (let v = 38; v < 94; v += 5) {
     r(5, v, 90, 0.9, '#633f4a80');
     r(5, v + 1, 90, 0.8, '#fffada96');
+    for (let u = 8 + (v % 2) * 6; u < 94; u += 12) r(u, v + 1, .7, 4, '#633f4a66');
   }
   c.save();
   c.scale(1, 0.86);
@@ -144,17 +151,17 @@ function elevation(house: House, variant: number) {
     r(u + 0.8, 44, 2.4, 51, shade);
     r(u + 1, 45, 0.8, 49, cream);
   }
-  for (const u of [9, 70]) {
+  for (const u of casements) {
     r(u, 52, 21, 28, ink);
     r(u + 1, 53, 19, 26, cream);
-    for (const dx of [2, 11])
+    for (const dx of paneOffsets)
       for (const dy of [2, 14]) {
         r(u + dx, 52 + dy, 8, 11, '#1c344f');
         r(u + dx + 1, 53 + dy, 6, 9, variant % 2 ? '#5086a2' : '#cd8151');
         r(u + dx + 1, 53 + dy, 6, 4, variant % 2 ? '#aedede' : '#ffce87');
         cutPane(c,u+dx+1,53+dy,6,9,(variant+dx+dy)%3!==1,true);
       }
-    ledge(c, u - 1, 52, 23, 5, shade, cream);
+    ledge(c, u - 1, 49, 23, 4, shade, cream);
     bed(c, u - 1, 92, 23, variant % 4);
   }
   c.save();
@@ -215,10 +222,8 @@ function elevation(house: House, variant: number) {
 }
 
 // Casements flank the full-height entry.
-const windows = [
-  [9, 54],
-  [70, 54],
-] as const;
+const casements = [9, 70] as const;
+const paneOffsets = [2, 11] as const;
 
 export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
@@ -246,21 +251,25 @@ export function residentialLayers(): StreetLayer[] {
         const open=openings.get('home/' + x + '/' + y) ?? 0;
         if(open>0) streetDoor(c,house.district,50,96,13*porchScale(width),houseEntry(house),open);
         // Keep the cat and blinds behind the sill and porch railings.
-        const [u, v] = windows[i % windows.length];
+        const u = casements[(i >> 1) % 2];
         if (i % 2 === 0) {
-          const head = u + 2 + Math.round(1 + Math.sin(t * 0.7 + i));
+          // A six-unit opening leaves one unit of travel for a five-unit head.
+          const head = u + paneOffsets[i % 3 ? 0 : 1] + 1 + .5 * (1 + Math.sin(t * .7 + i));
           c.fillStyle = ink;
-          c.fillRect(head, v + 6, 6, 5);
-          for (const x of [head, head + 4]) c.fillRect(x, v + 4, 2, 2);
-          c.fillStyle = cream;
-          for (const x of [head + 1, head + 4]) c.fillRect(x, v + 7, 1, 1);
-        } else {
-          const drop = 1 + 8 * Math.sin(Math.PI * phase) ** 8;
-          for (const x of [u + 1, u + 11.5]) {
-            c.fillStyle = schemes[i % schemes.length][3];
-            c.fillRect(x, v + 1, 8.5, drop);
+          c.fillRect(head, 71, 5, 5);
+          for (const x of [head, head + 3]) c.fillRect(x, 69, 2, 2);
+          if ((phase + .3) % 1 > .05) {
             c.fillStyle = cream;
-            c.fillRect(x, v + drop, 8.5, 0.8);
+            for (const x of [head + 1, head + 3]) c.fillRect(x, 72, 1, 1);
+          }
+        } else {
+          const drop = 1 + 7 * Math.sin(Math.PI * phase) ** 8;
+          for (const dx of paneOffsets) {
+            const x = u + dx + 1;
+            c.fillStyle = schemes[i % schemes.length][3];
+            c.fillRect(x, 55, 6, drop);
+            c.fillStyle = cream;
+            c.fillRect(x, 55 + drop, 6, .8);
           }
         }
         if (i % 3 !== 0) {

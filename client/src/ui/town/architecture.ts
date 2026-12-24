@@ -17,7 +17,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { civicSignY, entranceScale, facadeSignY, displayCases, serviceOpening } from '../../art/town/cityScale';
+import { civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -30,7 +30,6 @@ export function building(
   w: number,
   h: number,
   sign?: (data: Sign) => void,
-  house?: { wall: string; sun: string; shade: string; door: string; solar: boolean; porch: number },
   rise = 0,
 ) {
   c.save();
@@ -178,7 +177,7 @@ export function building(
     r(x, y + 5, span, 2, '#4d28465c');
   }
   function door() {
-    const { sx, sy } = house ? {sx:1.28,sy:1.32} : entranceScale(w, h);
+    const { sx, sy } = entranceScale(w, h);
     c.save();
     c.translate(50, 97);
     c.scale(sx, sy);
@@ -489,68 +488,71 @@ export function building(
       for (const y of [51, 65]) glass(x + 2, y, 5, 10, true);
     }
     door();
-  } else if (id === 'suburb') {
-    // Seen from the south. The ridge runs north/south, so the two roof
-    // planes extend behind the gable while the porch projects towards us.
-    box(7, 38, 86, 56, house?.wall ?? '#b8885c');
-    for (let j = 40; j < 93; j += 3) {
-      r(8, j, 84, 0.8, '#562b3e88');
-      r(8, j + 1, 84, 0.8, '#ffe4ae88');
+  } else if (id === 'suburb' || id === 'homes') {
+    const lodge = id === 'suburb';
+    const { canopy, inner, span, wings } = residentialElevation(w, h);
+    const frame = lodge ? '#284961' : '#613e42';
+    const trim = lodge ? '#68acaf' : '#db945b';
+    box(5, 20, 90, 77, lodge ? '#e2bb85' : '#b9704e');
+    if (lodge) {
+      for (let v = 26; v < 95; v += 5) {
+        r(6, v, 88, 1, '#955d48');
+        r(6, v + 1, 88, .8, '#ffe4ae');
+      }
+    } else masonry(c, 6, 24, 88, 71, 4);
+    c.save();
+    c.scale(1, .49);
+    residentialRoof(c, lodge ? '#408799' : '#994c42', lodge ? '#223953' : '#593345', '#deb579', lodge);
+    c.restore();
+    ledge(c, 4, 23, 92, 3, frame, cream);
+    // The stairwell ends above the porch even where the rear street caps the roof.
+    box(inner + 2, 26, 96 - 2 * inner, 69, frame);
+    if (lodge) {
+      crest(50, 36, 7, gold);
+      for (const x of [38, 60]) r(x, 29, 2, canopy - 30, trim);
+    } else {
+      glass(41, 28, 18, canopy - 32, true);
     }
-    residentialRoof(c, house?.sun ?? '#4095ae', house?.shade ?? '#2e5a84',
-      house?.wall ?? '#e1b580', house?.solar ?? true);
-    if (house?.porch === 1) {
-      // Louvred attic vent with a projecting sill.
-      box(45, 33, 10, 10, house.shade);
-      for (let j = 0; j < 3; j++) r(46, 34 + j * 2.5, 8, 1, cream);
-      r(44, 43, 12, 1.4, ink);
-    } else crest(50, 37, 6, house?.door ?? teal);
-    for (const x of [13, 66]) {
-      glass(x, 48, 21, 14, x < 50);
-      glass(x, 76, 21, 13, x > 50);
+    for (const x of wings) {
+      box(x - 2, 27, span + 4, 67, frame);
+      glass(x, 29, span, 15, x < 50);
+      ledge(c, x - 2, 47, span + 4, 3, frame, gold);
+      if (lodge) {
+        // Cedar sun shades above the recessed porch windows.
+        for (let u = 0; u < span; u += 3) {
+          r(x + u, 50, 2, 9, '#744537');
+          r(x + u, 50, .8, 8, '#f4c985');
+        }
+      } else {
+        for (let u = 1; u < span; u += 4) r(x + u, 51, 1, 9, ink);
+        r(x, 52, span, 1, gold);
+      }
+      ledge(c, x - 2, 60, span + 4, 4, frame, trim);
+      glass(x, 66, span, 19, x > 50);
+      ledge(c, x - 1, 88, span + 2, 4, frame, cream);
     }
-    glass(42, 47, 16, 15, false);
-    box(5, 65, 90, 6, '#885147');
-    r(6, 71, 88, 4, '#1b142c66');
-    for (const x of [7, 36, 61, 90]) box(x, 68, 4, 26, '#e2b581');
-    for (const x of [8, 63]) {
-      box(x, 89, 29, 6, '#ac6b45');
-      for (let j = 0; j < 7; j++) r(x + 1 + j * 4, 85, 1.4, 8, '#492e3b');
-      r(x, 84, 29, 2, '#e6bb7c');
+    for (const x of [6, 90]) {
+      box(x, 26, 4, 69, trim);
+      for (const y of [27, 60, 91]) ledge(c, x - 1, y, 6, 3, frame, gold);
     }
+    ledge(c, inner, canopy, 100 - inner * 2, 4, frame, gold);
+    soffit(c, inner + 1, canopy + 4, 98 - inner * 2);
     door();
-    if (house?.porch === 1) {
-      awning(35, 66, 30, 7, house.door);
-    } else if (house?.porch === 2) {
-      box(33, 66, 34, 6, house.shade);
-      r(34, 72, 32, 5, '#25162e55');
-      for (const x of [36, 61]) box(x, 71, 3, 24, cream);
-      for (let x = 35; x < 66; x += 4) r(x, 60, 1.4, 7, ink);
-      box(33, 59, 34, 3, gold);
-    } else roof(34, 56, 32, 14, house?.sun ?? '#34718d');
-  } else if (retail || id === 'hotel' || id === 'homes') {
-    const hotel = id === 'hotel',
-      home = id === 'homes',
-      color = hotel ? teal : home ? '#94614d' : id === 'market' ? '#407955' : red;
+  } else if (retail || id === 'hotel') {
+    const hotel = id === 'hotel';
+    const color = id === 'market' ? '#407955' : red;
     box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
     masonry(c, 5, 17, 90, 78, hotel ? 5 : 3);
-    if (home) {
-      // The apartment block keeps all three floors beneath a shallower attic.
-      c.save();
-      c.scale(1, 0.48);
-      residentialRoof(c, '#41788a', '#293e61', '#d2a674', true);
-      c.restore();
-      crest(50, 18, 4.5, teal);
-    } else if (id === 'cafe') {
+    if (id === 'cafe') {
       gable(c, 1, 0, 98, 23, '#477b87', '#243854', '#a35446', cream, 9);
       ledge(c, 2, 24, 96, 2, '#85403c', cream);
     } else roofDeck(c, id);
-    for (const y of (retail ? [28] : hotel ? [32, 54, 76] : [26,47,72])) {
+    for (const y of (retail ? [28] : [32, 54, 76])) {
       for (const x of [11, 31, 56, 76]) {
-        if (y >= (hotel ? 54 : 72) && (x===31 || x===56)) continue;
+        if (y >= 54 && (x===31 || x===56)) continue;
         if (hotel) box(x - 2, y - 2, 17, 21, teal);
         glass(x, y, 13, 16, (x + y) % 3 !== 0);
-        if (home || retail) {
+        if (retail) {
           box(x - 1, y + 13, 15, 4, '#34764e');
           for (let j = 0; j < 4; j++) disc(x + 2 + j * 3, y + 13, 1.2, j % 2 ? '#ff8b89' : cream);
         }
@@ -639,35 +641,6 @@ export function building(
             oval(u, 78, 2.6, 1, cream);
             oval(u, 78, 2, 0.6, '#63362c');
           }
-        }
-      }
-    }
-    if (home) {
-      // The pitched roof has no terrace. Suspend the laundry in the
-      // center bay below the second floor and clear of the entry lamps.
-      c.save();
-      c.translate(32, 68);
-      c.scale(0.36, 0.53);
-      for (const x of [30, 70]) box(x - 1, 1, 3, 21, '#ae7156');
-      for (let j = 0; j < 40; j++) r(30 + j, 4 + Math.floor(3 * Math.sin(j * Math.PI / 40)), 1.1, 1, ink);
-      for (const [j, color] of [blue, cream, '#ed685e', '#92e4cf'].entries()) {
-        const x = 34 + 9 * j, y = j === 0 || j === 3 ? 5 : 6;
-        r(x, y, 6, 11, ink);
-        r(x + 0.6, y, 4.8, 10, color);
-        if (j % 2) r(x - 1, y + 1, 8, 3, color);
-        r(x + 1, y + 8, 4, 1, '#371f4944');
-        for (const u of [x + 1, x + 4]) r(u, y - 1, 0.8, 2, gold);
-      }
-      c.restore();
-      // Trailing ivy grows down both end walls from terracotta planters.
-      for (const x of [7, 93]) {
-        box(x - 4, 17, 8, 6, '#ba5738');
-        for (let j = 0; j < (x === 7 ? 23 : 15); j++) {
-          const u = x + Math.sin(j * 0.8), v = 16 + j * 2.8;
-          r(u, v, 1, 4, '#244132');
-          const leaf = u + (j % 2 ? 1.6 : -1);
-          oval(leaf, v, 1.9, 2.8, '#224637');
-          oval(leaf - 0.3, v - 0.6, 1.5, 2, j % 3 ? '#619e47' : '#9fc957');
         }
       }
     }
@@ -1139,7 +1112,7 @@ export function building(
   if (id === 'depot') coachHouse(c);
   if (id === 'station') timberStation(c);
   if (id === 'theatre') theatreWings(c);
-  if (['hotel', 'market', 'cafe', 'homes', 'theatre', 'castle', 'police', 'hospital', 'hall'].includes(id)) {
+  if (['hotel', 'market', 'cafe', 'theatre', 'castle', 'police', 'hospital', 'hall'].includes(id)) {
     const marble = c.createLinearGradient(4, 0, 96, 0);
     marble.addColorStop(0, '#ffd9a52a');
     marble.addColorStop(0.46, '#ffcb7000');
@@ -1150,9 +1123,9 @@ export function building(
       pot(c,x+4,97,10,x===10?'ficus':'monstera',x);
       pot(c,x+12,97,8,'flower',x);
     }
-    if (id === 'homes' || id === 'hotel') {
+    if (id === 'hotel') {
       for (const x of [9, 74])
-        for (const y of (id === 'hotel' ? [43,65] : [37,58])) {
+        for (const y of [43,65]) {
           for (let j = 0; j < 7; j++) r(x + j * 2.5, y, 1, 6, ink);
           r(x - 1, y, 18, 1, gold);
           r(x - 1, y + 5, 18, 2, ink);
@@ -1192,7 +1165,7 @@ export function building(
       }
   }
   // Corner returns and contact shade give the front a recessed center.
-  if (id !== 'tower' && id !== 'castle' && id !== 'suburb') {
+  if (id !== 'tower' && id !== 'castle' && id !== 'suburb' && id !== 'homes') {
     const a = civic ? 41 : 26;
     for (let i = 0; i < 5; i++) {
       r(4 + i, a, 1, 96 - a, '#ffe7b224');

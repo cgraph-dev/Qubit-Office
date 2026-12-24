@@ -51,7 +51,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     beginWindows(sprite, id);
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
-    }, undefined, rise);
+    }, rise);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
     if (!['tower', 'castle', 'theatre'].includes(id)) {
@@ -103,6 +103,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // Mount seasonal trim on the actual ledges. Split around the dispatch
   // gallery, rooftop garden and FX towers so equipment and signs stay clear.
   const ledges: Record<string, number[][]> = {
+    homes: [[4,24,92]],
+    suburb: [[4,24,92]],
     hall: [[4,39,23],[73,39,23]],
     school: [[4,36,23],[73,36,23]],
     theatre: [[3,33,22],[75,33,22]],

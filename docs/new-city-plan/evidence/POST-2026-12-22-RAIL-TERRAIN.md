@@ -393,3 +393,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Production build and typecheck passed. Vitest passed 698 tests in 119 files across town and world suites. Vite still warns about locale import extensions.
 - [x] Inspected 12 controlled views in ~/Projects/Qubit-City-Review/response-wings-dec24/review.jpg and three live Chromium demo close-ups in live.jpg on main-6K6_sETB.js. No recorded page errors. The isolated lights row excludes the night grade.
 - [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.
+
+### 2026-12-25 · Residential entrances
+
+- [x] Rebuilt the suburb and apartment fronts around shared entrance dimensions. Adjusted porch, bench and seasonal trim clearance. Refined 15 smaller homes and moved a signal off a cottage approach.
+- [x] Production build and typecheck passed. Vitest passed 699 tests across 119 town and world files including residential clearance. Vite still warns about locale import extensions.
+- [x] Inspected ~/Projects/Qubit-City-Review/homes-dec25/review.jpg (day, open, Christmas and isolated lights), houses.jpg (15 closed and forced open), autumn-homes.png and crossing.png (both lights visible). Live Chromium demo views in live.jpg used main-GOCpNP4j.js with no recorded page errors.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.

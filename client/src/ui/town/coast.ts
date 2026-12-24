@@ -17,7 +17,7 @@ import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { expanded, terminalAccess } from './expansion';
 import { ruinCourt } from './ruinCourt';
-import { residentialPlot, residentialLayers, residentialGround } from './residential';
+import { residences, residentialPlot, residentialLayers, residentialGround } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
@@ -595,6 +595,8 @@ export function* coast(
         const row = y + (vertical ? side * offset : curb);
         if (near(roads, col, row, 34) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;
         if (Object.values(doors).some(([a, b]) => Math.abs(col - a) < 10 && Math.abs(row - b) < 15)) continue;
+        // Keep the signal head and post clear of the cottages' approach.
+        if (residences.some(home => Math.abs(col - home.x) < 8 && row >= home.y && row <= home.lane + 16)) continue;
         if (network.walkable(Math.round(col / 4), Math.round(row / 4))) continue;
         if (served) {
           if (!vertical) rand(100); // Preserve the landscape seed of the replaced lamp.
