@@ -1,10 +1,10 @@
-import { pot } from './roomPlants';
-import { streetDoor } from './automaticDoor';
+import { greenhouseGates, conservatory, houseLights } from './conservatory';
+export { greenhouseGates } from './conservatory';
 import { sidewalkStone } from './streetMaterials';
 import { coffeeStand, patioTable, koiBridge, koi, stall } from './courtDetails';
 import { fountain, basin } from './fountain';
 import { finishes } from '../../world/layout/roomStyle';
-import { enamel, glazing } from './facadeGlass';
+import { glazing } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
@@ -14,9 +14,6 @@ import { ledge, gable, cupola } from '../../art/town/roofForms';
 import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
-export const greenhouseGates = [
-  {x:1480,y:484}, {x:1552,y:484}, {x:1336,y:572}, {x:1404,y:572},
-];
 export const greenhouseWalks = greenhouseGates.map(({x,y}) =>
   y===484 ? [x,y,x,504] : [x,y,x,592,1368,592]);
 export const squareWalks = [
@@ -171,65 +168,34 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   }
   // Formal glasshouses open onto a central orchard on the farm bank.
-  for(const x of [1336,1404,1480,1552])for(const y of [484,572]){
-    if((x<1444)===(y===484)){
-      for(const d of [-13,13]){
-        tree(x+d,y-3,.86);
-        for(let i=0;i<6;i++){
-          const a=x+d+8*Math.cos(i*2.4),v=y-25+8*Math.sin(i*2.4);
-          oval(a,v,1.8,1.8,d<0?'#ef7443':'#ffda79');
-          oval(a-.5,v-.7,.6,.6,'#fff8c5');
+  for(const x of [1336,1404,1480,1552]){
+    const y=x<1444?484:572;
+    for(const d of [-13,13]){
+      tree(x+d,y-3,.86);
+      for(let i=0;i<6;i++){
+        const a=x+d+8*Math.cos(i*2.4),v=y-25+8*Math.sin(i*2.4);
+        oval(a,v,1.8,1.8,d<0?'#ef7443':'#ffda79');
+        oval(a-.5,v-.7,.6,.6,'#fff8c5');
+      }
+    }
+    bed(c,x-19,y+6,38,1);
+    live(x,y,[[-12,-10,16,.55,'mint'],[12,-10,16,.55,'mint']],(g,t)=>{
+      for(const d of [-12,12]){
+        const {oval}=tools(g);
+        for(let k=0;k<3;k++){
+          const phase=(t*.23+k/3+x+d)%1;
+          oval(d+Math.sin(phase*7)*4,-21+17*phase,1.1,.65,'#ffeab1');
         }
       }
-      bed(c,x-19,y+6,38,1);
-      live(x,y,[[-12,-10,16,.55,'mint'],[12,-10,16,.55,'mint']],(g,t)=>{
-        for(const d of [-12,12]){
-          const {oval}=tools(g);
-          for(let k=0;k<3;k++){
-            const phase=(t*.23+k/3+x+d)%1;
-            oval(d+Math.sin(phase*7)*4,-21+17*phase,1.1,.65,'#ffeab1');
-          }
-        }
-      });
-      continue;
-    }
-    box(x-23,y-34,46,36,'#294559');
-    box(x-21,y-32,42,30,'#7dbfb1');
-    ledge(c,x-25,y-24,50,24,'#478690','#f5d992');
-    // Ribbed roof lights follow the taper of the glasshouse.
-    for(let j=-2;j<=2;j++){
-      c.beginPath();
-      c.moveTo(x+j*5,y-46);
-      c.lineTo(x+j*8,y-25);
-      c.lineWidth=1;
-      c.strokeStyle='#d5f4dd';
-      c.stroke();
-    }
-    for(const v of [-40,-33,-25]){
-      const half=14+(v+40)*.46;
-      box(x-half,y+v,half*2,1,'#234859');
-      box(x-half,y+v+1,half*2,.7,'#93ccc5');
-    }
-    for(let i=-16;i<=16;i+=8)box(x+i,y-22,1,20,'#f6ebbc');
-    box(x-21,y-14,42,1,'#435e67');
-    for(const i of [-16,8]){
-      box(x+i+1,y-21,7,1,'#c9ffff');
-      box(x+i+1,y-13,7,5,'#30666b');
-      pot(c,x+i+4,y-5,7,i<0?'fern':'flower',x+i);
-    }
-    const address='home/'+x+'/'+y;
-    live(x,y,[[0,-16,26,.76,'mint']],(g,t,n,doors)=>{
-      const open=doors.get(address);
-      if(open)streetDoor(g,'garden',0,0,6.5,21,open);
-      for(const i of [-16,8])glazing(g,i+1,-20,7,6,t+x+i*.04,n);
     });
-    for(const side of [-1,1]){
-      bed(c,x+side*15-7,y+1,14,y===484?1:2);
-      box(x+side*22-1,y-22,2,23,'#b27a44');
-    }
-    box(x-7,y-22,14,23,'#352438');
-    streetDoor(c,'garden',x,y,6.5,21,0);
-    enamel(c,'grove',x,y-32);
+  }
+  for(const house of greenhouseGates){
+    const {x,y}=house;
+    conservatory(c,house);
+    const address='home/'+x+'/'+y;
+    live(x,y,[[-14,-19,16,.55,'mint'],[14,-19,16,.55,'mint']],(g,t,n,doors)=>{
+      houseLights(g,house,t,n,doors.get(address));
+    });
   }
   // Theatre promenade with a fountain between the tree crowns.
   for(const x of [224,262,350,393]){

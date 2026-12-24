@@ -9,6 +9,7 @@ const renderer = buildSync({
   stdin: {
     resolveDir: path.resolve(__dirname, '../client/src/ui/town'),
     contents: `
+import {greenhouseGates,conservatory,houseLights} from './conservatory';
 import {streetRoom,streetPlans} from './streetRooms';
 import {FURNITURE} from '../../art/api';
 import {frontage} from './frontage';
@@ -24,10 +25,32 @@ frame.width=400;frame.height=300;
 const sheet=document.createElement('canvas'), g=sheet.getContext('2d');
 sheet.width=frame.width*5;sheet.height=Math.ceil(sites.length/5)*frame.height;
 
+window.houses=()=>{
+  const frame=document.createElement("canvas"), c=frame.getContext("2d",{willReadFrequently:true});
+  frame.width=frame.height=288;
+  const canvas=document.createElement('canvas'),pen=canvas.getContext('2d');
+  canvas.width=4*288;
+  canvas.height=3*288;
+  const seen=new Set();
+  for(const [i,h] of greenhouseGates.entries()){
+    for(const [j,[t,n,open]] of [[0,0,0],[0,0,1],[4,1,0],[4,0,0]].entries()){
+      c.reset();
+      c.scale(5,5);
+      c.translate(29,51);
+      conservatory(c,{...h,x:0,y:0});
+      houseLights(c,h,t,n,open);
+      if(c.getImageData(23*5,54*5,60,15).data.some(v=>v)) throw Error('Blocked path '+h.room);
+      seen.add(frame.toDataURL());
+      if(j<3)pen.drawImage(frame,i*288,j*288);
+    }
+  }
+  if(seen.size!==16)throw Error('Missing conservatory state');
+  return canvas.toDataURL();
+};
 window.rooms=()=>{
-  const plans=[...sites,'garden','beach'];
+  const plans=Object.keys(streetPlans);
   const gallery=document.createElement('canvas'),ctx=gallery.getContext('2d');
-  gallery.width=6*280;gallery.height=6*132;
+  gallery.width=6*280;gallery.height=Math.ceil(plans.length/6)*132;
   ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#182033';ctx.fillRect(0,0,gallery.width,gallery.height);
   ctx.fillStyle='#fff3c8';ctx.font='bold 14px monospace';
@@ -108,6 +131,8 @@ window.inspectFacades=(night,save)=>{
   try {
     const p = await b.newPage();
     await p.evaluate(renderer);
+    const houses=await p.evaluate(()=>window.houses());
+    if(process.env.CITY_SHEET)writeFileSync(process.env.CITY_SHEET+'-glass.png',Buffer.from(houses.split(',')[1],'base64'));
     const rooms=await p.evaluate(()=>window.rooms());
     console.log(rooms.count,'distinct HQ displays');
     if(process.env.CITY_SHEET)writeFileSync(process.env.CITY_SHEET+'-rooms.png',Buffer.from(rooms.sheet.split(',')[1],'base64'));

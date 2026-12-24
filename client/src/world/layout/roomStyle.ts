@@ -15,7 +15,7 @@ const departments:Record<Department,Finish>={
   sport:'transit',play:'theatre',office:'civic',data:'studio',suite:'hearth',gallery:'crystal',trade:'studio',
 };
 const groups:Record<Finish,string>={
-  coast:'island beach marina port pool',grove:'forest park garden farm zoo suburb',theatre:'cinema studio alley cabaret redstreet theatre fair arcade',
+  coast:'island beach marina port pool',grove:'forest park garden farm zoo suburb palms orchids ferns nursery',theatre:'cinema studio alley cabaret redstreet theatre fair arcade',
   studio:'tech lab exchange hospital',crystal:'cave dungeon castle cemetery',transit:'depot base airport station fire football court pingpong borough',
   civic:'prison police bank hall brokerage school',hearth:'cafe restaurant hotel market homes trailers square vice',
 };

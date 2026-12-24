@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Cidade — Quatro estufas com coberturas próprias, plantas da sede, vitrines iluminadas e salas de cultivo distintas.
+
 - Cidade — Moradores seguem para a próxima parada sem espera extra quando há vagas e priorizam locais há muito tempo sem visitas.
 
 - Cidade — Moradores visitam casas, estufas e lojas de praia. As portas fecham durante a visita e reabrem na saída.

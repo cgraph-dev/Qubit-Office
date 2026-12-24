@@ -44,6 +44,10 @@ export const streetPlans: Readonly<Record<string, Plan>> = {
   depot: ['restroom','concrete','counter','desk_back','printer'],
   prison: ['restroom','concrete','sink','bench','binder_shelf'],
   fire: ['reception','concrete','water_cooler','meeting_table','counter_sink'],
+  palms: ['glass','marble','plant_tall','bench','plant_tall'],
+  orchids: ['lounge','wood','plant_small','counter','plant_small'],
+  ferns: ['cafeSplash','tile_white','plant_small','counter_sink','water_cooler'],
+  nursery: ['glass','concrete','plant_tall','bookshelf','plant_small'],
   garden: ['glass','tile_white','plant_tall','plant_small','counter_sink'],
   beach: ['glass','wood','plant_tall','bench','water_cooler'],
 };
@@ -72,7 +76,8 @@ export function streetRoom(id:string, opening:'door'|'window') {
   }
   pendant(g,style,w/2,4,true);
   function place(kind:FurnitureKind,x:number,y:number) {
-    const variant=kind==='plant_tall'?(style==='coast'?'palm':'ficus'):
+    const variant=kind==='plant_tall'?(id==='nursery'?'monstera':style==='coast'||id==='palms'?'palm':'ficus'):
+      kind==='plant_small'?(id==='orchids'?'flower':'fern'):
       kind==='armchair'||kind==='cafe_chair'?(x<TILE?'right':'left'):undefined;
     const {canvas}=furnitureSprites(kind,variant,0,{seed:227}).base;
     g.fillStyle='#160f253d';
