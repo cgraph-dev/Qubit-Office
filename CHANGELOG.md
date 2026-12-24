@@ -1,6 +1,8 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Os caminhos do parque, jardim e fazenda acompanham as duplas até os bancos. A orla ganhou uma travessia central, dois acessos laterais à praia e uma passarela iluminada até o píer.
+
 
 - Cidade — A escola e o café da piscina ganharam bancos fora da passagem e luminárias da sede. Os acessos às quadras contornam os equipamentos, e a iluminação acompanha os refletores.
 

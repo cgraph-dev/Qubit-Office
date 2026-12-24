@@ -2,7 +2,7 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { shops, shades, tasselOffset } from './resortLayout';
+import { deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -233,9 +233,18 @@ export function resort(c: C) {
     c.stroke();
   }
   floor(0, 0, w, 109, 'grass');
+  for(const x of shopPassages){
+    const half=x===560?13:10;
+    floor(x-half,0,half*2,101,'civic');
+  }
+  floor(0, deckY-19, w, 40, 'coast');
+  for(const [x,edge] of shoreLoops){
+    floor(x-9,141,18,shoreY-141,'coast');
+    floor(Math.min(x-9,edge),shoreY-8,Math.abs(edge-x)+9,16,'coast');
+  }
   for (const [i, u] of shops.entries()) {
     floor(u - 68, 24, 136, 68, 'coast');
-    floor(u - 11, 86, 22, 26, 'civic');
+    floor(u - 11, 86, 22, 15, 'civic');
     pavilion(c, u, i);
     for(const d of [-1,1]){
       furnish(c,'plant_tall',u+d*47,95,i%2?'ficus':'palm');
@@ -244,22 +253,16 @@ export function resort(c: C) {
     coconut(c, u - 69, 93, 43, -1, 0);
     coconut(c, u + 68, 92, 37, 1, 0);
   }
-  floor(0, 101, w, 40, 'coast');
-  floor(547, 0, 26, 180, 'civic');
-  for(const x of [174,352,766,946]){
-    floor(x-10,-1,20,110,'civic');
-    for(const y of [18,46,74])bed(c,x-18,y,10,1);
-  }
+  floor(547, 101, 26, 79, 'civic');
   for (const u of [530, 590]) {
     for (let v = 22; v < 104; v += 24) bed(c, u - 10, v, 20, 2);
   }
   for (const u of [18, 700]) {
-    floor(u + 190, 133, 20, 136, 'civic');
     for (let i = 0; i < 4; i++) {
       const left = u + i * 110;
       bed(c, left, 151, 28, i);
       seat(c, left + 49, 150, 'coast');
-      coconut(c, left + 75, 163, 38, i % 2 ? 1 : -1, 0);
+      if (i !== 1) coconut(c, left + 78, 163, 38, 1, 0);
     }
     if (u > 500) floor(u + 220, 170, 174, 88, 'coast');
   }
@@ -277,8 +280,17 @@ export function resort(c: C) {
     if(i===2)box(u-1,194,2,49,'#cc5342');
   }
   // Link the outer pier without running planks through the swim court.
-  floor(678, 133, 14, 244, 'coast');
-  for (let i = 0; i < 8; i++) box(676, 292 + i * 11, 3, 3, ink);
+  floor(pierX-7, 141, 14, h-141, 'coast');
+  for(const side of [-1,1]){
+    const x=pierX+side*8;
+    box(x-1,296,2,76,ink);
+    box(x,296,1,76,'#cf874c');
+    for(const y of pierLights){
+      box(x-2,y-3,4,8,ink);
+      box(x-1,y,2,4,'#a66845');
+      box(x-1,y-2,2,2,linen);
+    }
+  }
   c.restore();
 }
 

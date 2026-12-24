@@ -2,7 +2,7 @@ import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
 import { expect, it } from 'vitest';
 import { beachPier, beachShore, boardwalks } from './geography';
-import { directions, lots, network } from './harbor';
+import { directions, lots, network, walking } from './harbor';
 import { lines } from './journeys';
 import { buoys } from './seaLife';
 import { annexOffset, annexPitch, estate, expanded, footbridges, publicSeats, shuttleRoad } from './expansion';
@@ -216,5 +216,22 @@ it('connects each campus and recreation entrance directly to its public sidewalk
     const [x,y]=lots[id];
     for(let row=y;row<=end*2;row+=8)expect(network.walkable(x/8,row/8),id).toBe(true);
     expect(directions(x,end*2,x,y).slice(-2),id).toEqual([x,y]);
+  }
+});
+
+it('walks the five resort passages, both shore loops and the pier without detours',()=>{
+  const segments=[
+    ...[3192,3368,3576,3784,3964].flatMap(x=>[-4,0,4].map(d=>[x+d,684,x+d,816])),
+    [3700,816,3700,1080],[3236,816,3236,968],[3008,968,3236,968],
+    [3916,816,3916,968],[3916,968,4144,968],
+    ...[812,816,820].map(y=>[3008,y,4144,y]),
+  ];
+  for(const [x,y,u,v] of segments){
+    for(let i=0;i<=u-x+v-y;i+=4){
+      expect(walking.walkable((x+(x===u?0:i))/4,(y+(y===v?0:i))/4),[x,y,u,v,i].join(',')).toBe(true);
+    }
+    const route=directions(x*2,y*2,u*2,v*2);
+    expect(route.slice(-2)).toEqual([u*2,v*2]);
+    for(let i=0;i<route.length;i+=2)expect(x===u?route[i]:route[i+1]).toBe(2*(x===u?x:y));
   }
 });

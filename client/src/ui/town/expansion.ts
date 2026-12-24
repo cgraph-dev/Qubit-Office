@@ -1,5 +1,5 @@
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
-import { shops } from './resortLayout';
+import { deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
 import type { Lot } from '../../world/town/catalog';
 
@@ -65,10 +65,18 @@ export const beachGates=shops.map(u=>({
   dx:2*(u-4*Math.round(u/4)), // simulation pixels from walk node to door centre
   y:expanded.beach[1]-expanded.beach[3]+80,
 }));
+const [beachCentre,beachBase,beachWidth,beachHeight]=expanded.beach;
+const west=beachCentre-beachWidth/2, north=beachBase-beachHeight;
+const promenade=north+deckY;
 export const beachWalks=[
-  [3008,816,4144,816],
-  ...beachGates.map(({x,y})=>[x,y,x,816]),
-  ...[3192,3368,3784,3964].map(x=>[x,684,x,816]),
+  ...[-4,0,4].flatMap(d=>[
+    [west-8,promenade+d,west+beachWidth+8,promenade+d],
+    ...shopPassages.map(x=>[west+x+d,north-12,west+x+d,promenade]),
+  ]),
+  ...beachGates.map(({x,y})=>[x,y,x,promenade]),
+  [west+pierX,promenade,west+pierX,beachBase],
+  ...shoreLoops.map(([x,edge])=>[west+x,promenade,west+x,north+shoreY,
+    west+edge+(edge===0?-8:8),north+shoreY]),
 ];
 // Keep the teaching garden and café at the HQ corridor scale. The broad
 // promenades around them use a different width and get passing lanes.
