@@ -7,6 +7,7 @@ const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {greenhouseGates} from './publicSquares';
+    export {trailGate} from './regional';
     export {harbor,width,height,lots} from './harbor';
     export {farmRoad,shoreActivity} from './expansion';
     export {shelter,scheduledTraffic} from './transit';
@@ -63,6 +64,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       c.setTransform(.5,0,0,.5,48,48);
       city.ground(c,0);
       const data=c.getImageData(0,0,canvas.width,canvas.height).data;
+      // Sample the river below both falls, through the bend and into the pool.
+      for(const [x,y] of [[98,85],[91,117],[61,150],[41,189],[51,228]]){
+        const i=4*((y+48)*canvas.width+x+48);
+        if(data[i+2]<150 || data[i+2]<=data[i+1])throw Error("Covered forest river at "+[x,y]);
+      }
       const roadPixels=(x,y)=>{
         let count=0;
         for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
@@ -123,6 +129,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           layer.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,0);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night);
+        town.trailGate(c,time,night,true);
         if(night)lightStreets(c,night,'glow');
         town.sky(c,time,width,height);
         town.fly(c,time,lots.airport,width,night);

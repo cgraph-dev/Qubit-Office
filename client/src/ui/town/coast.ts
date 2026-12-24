@@ -836,25 +836,21 @@ export function* coast(
     }
     c.save();
     if (id === 'forest') {
-      // Firefly Woods uses the same world-aligned meadow material as the
-      // exterior lots. A soft edge keeps the lot from looking pasted on.
-      const ox = x - w / 2;
-      const oy = y - h;
-      lotFloor(c, 'grass', ox, oy, w, h, 12);
-      // A winding dirt trail leads from the pedestrian network to a fire ring.
-      c.lineCap="round";
-      const clearing = new Path2D(`M${ox + 92} ${oy + 196} Q${ox + 116} ${oy + 192} ${ox + 113} ${oy + 176} Q${ox + 108} ${oy + 154} ${ox + 133} ${oy + 146}`);
+      // The meadow and river are already painted. The trail, gate and fire
+      // ring use world coordinates, while fireflies roam within the lot.
+      c.lineCap = 'round';
+      const clearing = new Path2D(`M${x} ${y} Q116 192 113 176 Q108 154 133 146`);
       line(clearing, 12, '#7d7843');
       line(clearing, 10, '#d4a867');
-      disc(ox + 133, oy + 146, 19, '#707e3f');
-      disc(ox + 133, oy + 146, 17, '#dbb476');
-      furnish(c,'bench',ox + 133,oy + 137);
-      furnish(c,'stool',ox + 121,oy + 149);
-      furnish(c,'stool',ox + 145,oy + 149);
+      disc(133, 146, 19, '#707e3f');
+      disc(133, 146, 17, '#dbb476');
+      furnish(c,'bench',133,137);
+      furnish(c,'stool',121,149);
+      furnish(c,'stool',145,149);
       for (let j = 0; j < 12; j++) {
         const a = (j * Math.PI) / 6;
-        disc(ox + 133 + Math.cos(a) * 7, oy + 146 + Math.sin(a) * 4, 2, '#4d4045');
-        disc(ox + 133 + Math.cos(a) * 7, oy + 145 + Math.sin(a) * 4, 1.6, '#a69383');
+        disc(133 + Math.cos(a) * 7, 146 + Math.sin(a) * 4, 2, '#4d4045');
+        disc(133 + Math.cos(a) * 7, 145 + Math.sin(a) * 4, 1.6, '#a69383');
       }
       for (let j = 0; j * 13 + 13 < h; j++) {
         for (let i = 0; i * 14 + 10 < w; i++) {
@@ -875,18 +871,18 @@ export function* coast(
           ctx.scale(2, 2);
           ctx.fillStyle = '#ffb04044';
           ctx.beginPath();
-          ctx.arc(ox + 133, oy + 146, 10 + Math.sin(t * 7), 0, Math.PI * 2);
+          ctx.arc(133, 146, 10 + Math.sin(t * 7), 0, Math.PI * 2);
           ctx.fill();
           for (let j = -2; j <= 2; j++) {
             const flame = Math.round(8 - Math.abs(j) * 2 + 2 * Math.cos(t * 10 + j));
             ctx.fillStyle = '#d94223';
-            ctx.fillRect(ox + 132 + j * 2, oy + 147 - flame, 2, flame);
+            ctx.fillRect(132 + j * 2, 147 - flame, 2, flame);
             ctx.fillStyle = '#ffdf63';
-            ctx.fillRect(ox + 132 + j * 2, oy + 149 - flame, 2, flame - 2);
+            ctx.fillRect(132 + j * 2, 149 - flame, 2, flame - 2);
           }
           for (let i = 0; i < 32; i++) {
-            const a = ox + (i % 2 ? 39 : 133) + Math.sin(i * 3 + t * 0.8) * 17,
-              b = oy + 59 + i * 4 + Math.cos(i + t) * 6;
+            const a = x - w / 2 + (i % 2 ? 39 : 109) + Math.sin(i * 3 + t * 0.8) * 17,
+              b = y - h + 21 + i * 4 + Math.cos(i + t) * 6;
             ctx.globalAlpha = 0.55 + 0.4 * Math.sin(i + t * 2);
             ctx.fillStyle = '#ffec6055';
             ctx.fillRect(a - 1, b - 1, 3, 3);
@@ -894,8 +890,8 @@ export function* coast(
             ctx.fillRect(a, b, 1.3, 1.3);
           }
           for (let i = 0; i < 8; i++) {
-            const a = ox + 34 + ((i * 43 + Math.floor(t * 11)) % Math.max(32, w - 24));
-            const b = oy + 48 + ((i * 29 + Math.floor(t * 7)) % Math.max(32, h - 24));
+            const a = x - w / 2 + 10 + ((i * 43 + Math.floor(t * 11)) % Math.max(32, w - 24));
+            const b = y - h + 12 + ((i * 29 + Math.floor(t * 7)) % Math.max(32, h - 24));
             const pulse = .35 + .65 * (0.5 + 0.5 * Math.sin(t * 3.2 + i * 1.7));
             ctx.globalAlpha = pulse;
             ctx.fillStyle = '#fff59a';
