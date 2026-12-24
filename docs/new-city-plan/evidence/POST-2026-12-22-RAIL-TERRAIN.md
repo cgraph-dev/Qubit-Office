@@ -175,3 +175,10 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Built demo passed 224 pan frames, 12 asphalt samples, one arrow, nine landmark door hits and regional motion in all 49 areas at noon and 23:00. Regional motion includes traffic.
 - [ ] Verify autonomous entries and exits at every address. The forced aperture tests do not establish this.
 - [ ] Review individual shell and prop replacements at maximum zoom. The street rooms share HQ artwork and do not replace every structure or prove all combinations of lighting, animation and overlays.
+
+## 24 December · Resident visits
+
+- [x] Run `node scripts/check-city-addresses.cjs` with 49 seeded walkers choosing destinations on the street grid. Inspect [25 entry, stay and exit sequences](streets-dec24/addresses.png) covering eight ridge cottages, seven townhouses, six beach shops and four greenhouses. This harness uses the production rendering layers in isolation.
+- [x] Run `node scripts/check-city-address-resume.cjs` in the built demo with residents restored one step from each door. All 25 arrived and departed. The [greenhouse views](streets-dec24/resumed-visits.jpg) show the same camera during and after the visit. Reload preserved (2960, 936) at zoom 17.
+- [x] Vitest passed 595 tests in 106 files before the camera correction. Afterwards 26 focused tests, typecheck, client build and the nine landmark street targets passed. The live map loaded main-Byma-4fm.js with no uncaught errors during capture.
+- [ ] Verify autonomous round trips at every main venue in the running app. Individual structure and prop reviews and exhaustive overlay, animation and weather coverage remain open.
