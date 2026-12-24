@@ -15,7 +15,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gable, cupola } from '../../art/town/roofForms';
-import { campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -258,6 +258,8 @@ export function districtGround(layers: StreetLayer[]) {
     c.strokeStyle=sidewalkStone(c);
     c.lineWidth=29;
     c.stroke(walks);
+    c.fillStyle=c.strokeStyle;
+    for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);
     c.lineWidth=12;
     c.beginPath();
     for(const [x,y,...rest] of [...zooLinks,...campusWalks]){

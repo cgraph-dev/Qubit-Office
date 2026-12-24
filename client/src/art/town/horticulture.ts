@@ -2,7 +2,7 @@ import { groundFinish, lotFloor } from './surfaces';
 import { finishes, type Finish } from '../../world/layout/roomStyle';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge } from './roofForms';
-import { benchWalks, benchAisle, runningTrail } from './gardenPaths';
+import { gardenGateWidth, benchWalks, benchAisle, runningTrail } from './gardenPaths';
 import { mulberry32 } from '../../../../shared/hash';
 import { paintOrganicGround } from './terrainComposition';
 // Foot anchors are shared with the walk grid. Static landscape work is baked once.
@@ -343,7 +343,7 @@ export function grounds(c: C, id: string, sharedTerrain = false) {
     if (id === 'park') parkGround(g);
     else {
       paveWalks(g,id);
-      path(171, 0, 42, 224);
+      lotFloor(g,id==='garden'?'grove':'hearth',192-gardenGateWidth/2,0,gardenGateWidth,224);
       path(0, 132, 384, 32);
 
     }

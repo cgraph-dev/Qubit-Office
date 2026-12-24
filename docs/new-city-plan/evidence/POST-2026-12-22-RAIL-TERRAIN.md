@@ -227,3 +227,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspected the school and sports grounds [by day](streets-dec24/campuswest13.png) and [at night](streets-dec24/campuswest23.png), then the café and pool [by day](streets-dec24/campuseast13.png) and [at night](streets-dec24/campuseast23.png). Demo zoom 9, centres (7016,1080) and (7710,1030). Night views recaptured after the pole clearance change. No page errors.
 - [x] Client build, typecheck, 603 tests in 106 town UI, town art and world render files, and check-city-street-surfaces.cjs passed. The surface scan sampled 21,483 points over 43 paths. The gate tests end at the public threshold, not inside the live sports animation.
 - [ ] Review the park interior paths, waterfront shops and resort crossings individually.
+
+## 2026-12-24 park and resort route review
+
+- [x] Park, garden and farm bench aisles are generated from shared route data. The aisle, companion lanes and seat turn-offs use the same coordinates used by the live \`parkBenchPath\`.
+- [x] Resort shop passages use one shared set of snapped axes for rendering and \`beachWalks\`. The central axis, both side loops and pier terminate on the public promenade without crossing the swim court or cabana furniture.
+- [x] Paving was inspected in day and night captures [park13](streets-dec24/park13.png), [park23](streets-dec24/park23.png), [resort13](streets-dec24/resort13.png), [resort23](streets-dec24/resort23.png), [pier13](streets-dec24/pier13.png), [pier23](streets-dec24/pier23.png), [farm13](streets-dec24/farm13.png), [garden13](streets-dec24/garden13.png), [westshore13](streets-dec24/westshore13.png), and [eastshore13](streets-dec24/eastshore13.png). Playwright reported no page errors.
+- [x] Verification passed after the change. TypeScript typecheck passed. Focused town and art tests passed 27 tests. Full town, art and world-render suite passed 605 tests. Street surface scan passed with 21,483 samples over 43 paths, 0 paint misses and 0 blocked samples.
+- [ ] Individual structural and prop artwork and exhaustive all-weather overlay coverage remain open.

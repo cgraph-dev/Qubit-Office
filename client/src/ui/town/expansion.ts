@@ -1,3 +1,4 @@
+import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
 import { deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
 import { groundPitch } from '../../art/town/projection';
@@ -97,6 +98,11 @@ export const campusWalks = [
     return [x,y,x,id==='court'||id==='pool'?532:684];
   }),
 ];
+// Carry the projected gate width out to the public sidewalk.
+export const gardenEntries = (['farm','garden'] as const).map(id=>{
+  const [x,y,width]=expanded[id];
+  return {x,y,width:width*gardenGateWidth/384,end:id==='farm'?636:1040};
+});
 export const avenues = [
   [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
@@ -121,14 +127,13 @@ export const avenues = [
   [2816, 164, 2816, 328],
   [3728, 164, 3728, 328],
   [2480, 704, 2480, 1040, 3008, 1040, 3008, 704],
-  [2744, 1020, 2744, 1040],
+  ...gardenEntries.map(({x,y,end})=>[x,y,x,end]),
   [3360, 388, 3360, 684],
   [3228, 596, 3228, 684],
   // The park and pool share a gateway to the rural loop. Neither path
   // crosses the livestock pens. Only the short gate spur enters the farm.
   [3360, 532, 4160, 532, 4160, 636, 4520, 636, 4520, 400, 4160, 400, 4160, 532],
   [4100, 684, 4100, 636, 4160, 636],
-  [4344, 636, 4344, 604],
   [4312,636,4312,648,4336,648,4336,636],
   [3008, 1040, 3008, 1080, 4144, 1080, 4144, 684, 4100, 684],
 ];

@@ -26,6 +26,8 @@ export function gardenPath(site: string, elapsed: number, companion = false, joi
 // The music garden's seats face a second walk below the flower beds.
 // Approach from the gate along the path and turn back up at the bench.
 export const gardenSeats = [26, 76, 293, 352] as const;
+// The two three-unit shoulders belong to the same floor as the aisle.
+export const gardenGateWidth = 48;
 export const benchRow = 186;
 export const benchAisle = 196;
 export const benchWalks = [

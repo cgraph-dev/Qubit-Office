@@ -212,7 +212,7 @@ it('keeps the campus through lanes straight and all four seating bays off the ro
 });
 
 it('connects each campus and recreation entrance directly to its public sidewalk',()=>{
-  for(const [id,end] of [['school',532],['court',532],['football',684],['pool',532],['park',684]] as const){
+  for(const [id,end] of [['school',532],['court',532],['football',684],['pool',532],['park',684],['farm',636],['garden',1040]] as const){
     const [x,y]=lots[id];
     for(let row=y;row<=end*2;row+=8)expect(network.walkable(x/8,row/8),id).toBe(true);
     expect(directions(x,end*2,x,y).slice(-2),id).toEqual([x,y]);
