@@ -1,4 +1,4 @@
-import { facadeSignY, entranceScale } from '../../art/town/cityScale';
+import { civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -125,5 +125,17 @@ it('keeps animated marquees above door leaves and roof crowns south of the cycle
     if (id==='studio' || id==='cinema') {
       expect(base-setback(id)-1.03*h/groundPitch,id).toBeGreaterThan(194+4);
     }
+  }
+});
+
+it('clears civic clocks, theatre gallery and entrance arches', () => {
+  const sites: typeof lots = {};
+  for (const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
+  for (const id of ['hall','theatre','school']) {
+    const w=frontageWidth(id,sites[id][2]), h=facadeHeight(id,sites);
+    const y=civicSignY(id,w,h);
+    expect(y,id).toBeGreaterThanOrEqual(id === 'hall' ? 33 : 44);
+    const top=id === 'school' ? 61 : 97-29*entranceScale(w,h).sy;
+    expect(y+15,id).toBeLessThanOrEqual(top);
   }
 });

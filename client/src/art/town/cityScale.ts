@@ -70,3 +70,11 @@ export function elevationTarget(id: string) {
   const section = skyline[id];
   return section && Math.round(section[0] * cityScale.floor + planMetres(section[1]));
 }
+
+// The fanlight projects thirteen units above the top of the door leaves.
+// Leave room for both the illuminated fascia and its shadow below the clock.
+export function civicSignY(id: string, w: number, h: number) {
+  if (id === 'school') return 46;
+  const arch = 97 - 29 * entranceScale(w, h).sy;
+  return Math.min(46, Math.floor(arch) - 15);
+}

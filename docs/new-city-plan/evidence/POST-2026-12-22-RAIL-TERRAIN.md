@@ -360,3 +360,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Ran node scripts/check-city-hq-touch.cjs in mobile Chromium at 430 × 900. Hold, drag, pinch, cancellation and entry passed. Inspected flow.jpg and desktop.jpg in ~/Projects/Qubit-City-Review/hq-touch-dec24, including desktop hover and keyboard focus on main-DrUDp7di.js.
 - [x] npm run build:client and npm run typecheck passed. Vitest passed 695 tests in 118 files across the town and world suites.
 - [ ] Physical devices, remaining custom buildings, exhaustive combinations and visual approval remain open.
+
+### 2026-12-24 · Civic façades
+
+- [x] Rebuilt City Hall balconies, school classroom bays and theatre ticket windows. Moved flags onto pillars and theatre masks onto solid walls. Seasonal lights follow separate roof sections.
+- [x] Added a projection test for clock, gallery and doorway clearance. Typecheck and production client build passed. Vitest passed 696 tests in 118 files across the town and world suites.
+- [x] Inspected nine views in ~/Projects/Qubit-City-Review/civic-wings-dec24/review.jpg (day, winter trim, isolated lights), plus close.png from the Chromium demo of main-C4clb1Fu.js. No page errors recorded.
+- Evidence correction. The first run reused civic-dec24/live.png, replacing the older overview. Its school frame showed the old lot. Use civic-wings-dec24 for this pass, with the school centered on the current lot.
+- [ ] Other custom buildings, physical devices, exhaustive combinations and visual approval remain open.

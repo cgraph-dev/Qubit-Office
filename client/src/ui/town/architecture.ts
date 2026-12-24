@@ -17,7 +17,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { entranceScale, facadeSignY } from '../../art/town/cityScale';
+import { civicSignY, entranceScale, facadeSignY } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -359,13 +359,45 @@ export function building(
     cornice(24, 77, 52);
     door();
   } else if (civic) {
-    box(4, 36, 92, 60, '#d58c60');
-    box(6, 39, 88, 54, '#deb88b');
-    masonry(c, 7, 40, 86, 52, 3);
-    if (id === 'hall') roofDeck(c, id);
-    if (id === 'school') eaves(c, 1, 17, 98, 19, 5);
-    if (id === 'theatre') eaves(c, 1, 23, 98, 13, 5);
-    for (const d of [11, 76]) for (const v of [47, 69]) glass(d, v, 13, 16, true);
+    const hall = id === 'hall', school = id === 'school';
+    const signY = civicSignY(id, w, h);
+    const stone = hall ? '#efdab0' : school ? '#e5b97f' : '#983c49';
+    const frame = hall ? '#275460' : school ? '#81343a' : '#5c233e';
+    box(4, 36, 92, 60, frame);
+    box(6, 39, 88, 54, stone);
+    masonry(c, 7, 40, 86, 52, hall ? 5 : 3);
+    if (hall) roofDeck(c, id);
+    else if (school) eaves(c, 1, 17, 98, 19, 5);
+    else eaves(c, 1, 23, 98, 13, 5);
+    for (const x of [10, 75]) {
+      if (hall) {
+        // Limestone surrounds and verdigris balconies between council floors.
+        for (const y of [49, 73]) {
+          glass(x+1, y, 13, 12, y === 73 || x === 10);
+          ledge(c, x-1, y+13, 17, 2, frame, cream);
+        }
+        for (let j = 0; j < 8; j++) r(x+.4+j*2, 58, .7, 4, frame);
+        r(x, 57, 15, 1, gold);
+        r(x, 58, 15, .55, ink);
+      } else if (school) {
+        // Timber classroom bays stop above the swept gallery roof.
+        for (const y of [45, 70]) {
+          box(x-1,y-1,17,16,frame);
+          glass(x,y,15,13,y === 45 || x === 75);
+          r(x+7,y,1,13,frame);
+          ledge(c,x-1,y+14,17,2,frame,gold);
+        }
+        box(x,87,15,5,frame);
+        for (let j=0;j<5;j++) r(x+1+j*2.7,88,2,2,'#d58c60');
+      } else {
+        // Solid stage walls behind the masks. Only the ticket booths are glazed.
+        box(x-1,38,17,21,frame);
+        for (let j=0;j<6;j++) r(x+1+j*2.5,39,1,18,'#b74350');
+        glass(x+1,73,13,10,true);
+        ledge(c,x-1,84,17,3,frame,gold);
+        for (let j=0;j<5;j++) r(x+1+j*3,87,1,5,'#efab65');
+      }
+    }
     box(32, 27, 36, 68, cream);
     if (id === 'theatre') {
       cupola(c, 50, 24, 23, 21, '#7ce9bb', '#1d837c', '#102e4c', gold);
@@ -391,17 +423,18 @@ export function building(
       if (id === 'hall') crown(c, 34, 0, 32, 12, red, cream);
       else eaves(c, 33, 5, 34, 7, 4);
       clockFace(c, id, w, h);
-      box(27, 33, 46, 11, '#693640');
-      for (const x of [30, 58]) {
-        r(x, 37, 12, 1, gold);
-        r(x, 39, 12, 1, '#ce884a');
+      if (school) {
+        box(27, 33, 46, 11, '#693640');
+        for (const x of [30, 58]) {
+          r(x, 37, 12, 1, gold);
+          r(x, 39, 12, 1, '#ce884a');
+        }
+        insignia(c, id, 50, 38, 5, w/h);
       }
-      insignia(c, id, 50, 38, 5, w/h);
     }
-    if (id !== 'school') {
-      // A narrow frieze leaves room for the arch that scales with the doorway.
-      box(38, 59, 24, 7, id === 'theatre' ? '#922540' : '#68402d');
-      for (let j = 0; j < 7; j++) disc(41 + 3 * j, 62.5, 0.9, gold);
+    if (hall) {
+      ledge(c, 26, signY + 13, 48, 2, frame, gold);
+      for (const x of [4, 73]) ledge(c,x,39,23,3,frame,gold);
     }
     for (const d of [4, 27, 33, 62, 68, 91]) {
       box(d, 45, 5, 49, cream);
@@ -419,7 +452,7 @@ export function building(
         for (const y of [65, 67]) r(x + 1, y, 6, 0.7, '#ac7657');
       }
     }
-    banner(names[id], '#764137', 46);
+    banner(names[id], frame, signY);
     door();
   } else if (id === 'castle') {
     box(4, 33, 92, 63, '#574361');
@@ -1035,7 +1068,7 @@ export function building(
     marble.addColorStop(1, '#19092836');
     c.fillStyle = marble;
     c.fillRect(6, 43, 88, 54);
-    if (!retail) for (const x of [10, 77]) {
+    if (!retail && id !== 'theatre') for (const x of [10, 77]) {
       pot(c,x+4,97,10,x===10?'ficus':'monstera',x);
       pot(c,x+12,97,8,'flower',x);
     }
@@ -1062,16 +1095,16 @@ export function building(
         r(15, 79, 1, 6, gold);
         disc(15.5, 86, 1.2, gold);
         c.restore();
-        insignia(c, side < 0 ? 'theatre' : 'tragedy', 50 + side * 34, 68, 9, w / h);
+        insignia(c, side < 0 ? 'theatre' : 'tragedy', 50 + side * 34, 47, 7, w / h);
       }
     }
     if (id === 'hall') {
-      for (const x of [11, 80]) {
-        box(x, 52, 9, 24, '#9e1d33');
-        r(x - 1, 52, 11, 1, gold);
-        r(x, 73, 9, 1, gold);
-        disc(x + 4.5, 62, 2.7, gold);
-        r(x + 4, 65, 1, 4, cream);
+      for (const x of [27, 68]) {
+        box(x, 52, 5, 24, '#9e1d33');
+        r(x - 1, 52, 7, 1, gold);
+        r(x, 73, 5, 1, gold);
+        disc(x + 2.5, 62, 1.65, gold);
+        r(x + 2, 65, 1, 4, cream);
       }
     }
     if (id === 'castle')

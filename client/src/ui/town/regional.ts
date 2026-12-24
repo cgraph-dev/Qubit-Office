@@ -99,9 +99,10 @@ export function lanterns(c: C, id: string, t: number, night: number, w: number, 
   c.save();
   c.scale(w / 50, h / 50);
   c.translate(-50, -100);
-  for (const x of opera ? [11, 21, 79, 89] : [6, 94]) {
+  for (const x of opera ? [8, 24, 76, 92] : [6, 94]) {
     c.save();
     c.translate(x, opera ? 37 : 46);
+    if (opera) c.scale(h/w,1);
     c.rotate(0.1 * Math.sin(t * 1.6 + x * 0.18));
     c.fillStyle = '#402736';
     c.fillRect(-0.35, 0, 0.7, 17);
