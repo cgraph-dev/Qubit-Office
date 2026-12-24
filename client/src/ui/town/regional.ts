@@ -265,7 +265,7 @@ export function neighbourhood(c: C, id: string) {
   const { box: bar } = tools(c);
   // Blade signs hang clear of the venue names and central doorway. Two
   // separate wires sag between the arcade's bracket and its service mast.
-  if (id === 'arcade' || id === 'restaurant' || id === 'cafe') {
+  if (id === 'arcade' || id === 'restaurant') {
     if (id === 'arcade') {
       for (const x of [13, 86]) {
         bar(x, 8, 2, 20, ink);
@@ -281,9 +281,9 @@ export function neighbourhood(c: C, id: string) {
         }
       }
     }
-    for (const x of id === 'arcade' ? [17, 83] : id === 'cafe' ? [17] : [83]) {
+    for (const x of id === 'arcade' ? [17, 83] : [83]) {
       const pizza = x === 83;
-      const y = id === 'cafe' ? 45 : 36;
+      const y = 36;
       const rim = pizza ? '#ff577d' : '#5ff1df';
       bar(x - 8, y - 10, 16, 2, ink);
       for (const dx of [-5, 4]) bar(x + dx, y - 9, 1, 5, ink);
@@ -533,7 +533,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
   c.scale(w / 50, h / 50);
-  c.translate(id === 'cafe' ? -1 : -27, -96);
+  c.translate(id === 'cafe' ? -1 : -27, id === 'cafe' ? -89 : -96);
   for (let i = 0; i < 6; i++) {
     const age = (t / 2.5 + i / 6) % 1;
     const dx = (id === 'cafe' ? (i % 3 - 1) * 4 : 0) + Math.sin(age * 7 + t) * 1.5 + age * 4;

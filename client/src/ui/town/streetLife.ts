@@ -45,6 +45,7 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     r(4, -18, 1, 3, Math.sin(t * 3) > 0 ? gold : white);
     rect(-5, -7, 10, 5, '#16283c');
   } else if (['cafe', 'market', 'restaurant', 'cinema'].includes(id)) {
+    if (id === 'cafe' || id === 'restaurant') c.scale(0.78, 0.72);
     const col = id === 'market' ? '#338165' : '#c2463e';
     rect(-9, -12, 18, 10, col);
     for (const a of [-7, 5]) {

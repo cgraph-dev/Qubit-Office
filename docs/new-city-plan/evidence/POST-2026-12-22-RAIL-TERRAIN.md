@@ -338,3 +338,11 @@ Source through 47c3e59f. See the [12 renderer crops](streets-dec23/courtyards.jp
 - [x] Inspected the local Chromium demo at port 4747 with bundle main-C4zalf8s.js. No page errors during zoom. Review files in ~/Projects/Qubit-City-Review/marquee-dec24 include before.jpg, close.png and review.jpg. Rows show ordinary daylight, Christmas and the lighting pass at full intensity. The lighting pass isolates fixtures without the full night color grade.
 - [x] Typecheck and production client build passed. Vitest passed 695 tests in 118 files. The sidewalk check covered 6,908 cells and 2,352 route pairs. Street checks reported no misses or blocks over 21,483 samples across 43 paths.
 - [ ] Other custom buildings, full-scale HQ and owner approval remain open.
+
+### 2026-12-24 · Market, café, restaurant and hotel
+
+- [x] Separate produce and coffee displays, split awnings, align cup steam, clear hotel arch, correct lantern proportions and mount lights on four sets of eaves.
+- [x] The restaurant sign projected to 42. A taller roof hit the neighboring lot limit. Moved its upper windows and cornice up to end at 41. The focused projection suite passed all eight checks.
+- [x] npm run typecheck and npm run build:client passed. Vitest passed 695 tests in 118 files across client/src/ui/town, client/src/art/town, client/src/world/render and client/src/world/city.
+- [x] Inspected ~/Projects/Qubit-City-Review/retail-dec24/review.jpg (day, Christmas, lamps at full intensity without night grading) and close.png (built Chromium demo, market, main-B0tNCac7.js). Before views in before.jpg.
+- [ ] Other custom buildings, full-height HQ, exhaustive seasonal combinations and owner review remain open.

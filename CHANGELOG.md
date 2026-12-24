@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Mercado e café ganharam vitrines e toldos laterais. O hotel ganhou uma entrada recuada e o restaurante recebeu lanternas proporcionais. As luzes de festa seguem os beirais.
 - Cidade — As fachadas do cinema, estúdio, fliperama, laboratório e casas noturnas ganharam novas vitrines e marquises. Os telhados deixam a ciclovia livre.
 - Cidade — As luzes de festa seguem as cornijas do centro financeiro e dos serviços públicos, deixando placas e janelas livres.
 - Cidade — Banco, bolsa e corretora ganharam fachadas próprias. As placas agora acompanham a altura das portas.

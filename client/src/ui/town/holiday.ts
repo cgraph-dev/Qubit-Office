@@ -9,8 +9,8 @@ type C = CanvasRenderingContext2D;
 // into the town or change the walkable area when the preference changes.
 export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: number, h: number, party = false) {
   if (theme === 'none') return;
-  const plaza = id === 'square', home = id === 'homes', hotel = id === 'hotel';
-  if (!plaza && !home && !hotel && id !== 'market' && id !== 'cafe' && id !== 'restaurant') return;
+  const plaza = id === 'square', home = id === 'homes';
+  if (!plaza && !home && id !== 'hotel' && id !== 'market' && id !== 'cafe' && id !== 'restaurant') return;
   c.save();
   c.imageSmoothingEnabled = false;
   function sprite(kind: SeasonalProp, x: number, y: number, scale: number) {
@@ -33,9 +33,9 @@ export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: nu
       }
       c.globalAlpha = 1;
       sprite('gift', 14, 4 - 2 * Math.max(0, Math.sin(t * 2)), 0.8);
-    } else {
-      const y = -h * (home ? 1.08 : hotel ? 1.56 : 0.77);
-      const span = w * (hotel ? 0.81 : 0.91);
+    } else if (home) {
+      const y = -h * 1.08;
+      const span = w * 0.91;
       for (let i = 0; i <= 48; i++) {
         const x = span * (i / 24 - 1);
         const v = y + Math.sin((i % 12) * Math.PI / 12) * 5;
@@ -46,15 +46,13 @@ export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: nu
           c.globalAlpha = 1;
         }
       }
-      if (hotel) sprite('wreath', 0, -h * 0.8, 1.2);
-      else if (home) for (const side of [-1, 1]) sprite('wreath', side * w * 0.65, -h * 0.71, 0.8);
-      else sprite('gift', (id === 'market' ? -1 : 1) * w * 0.6, -6, 0.85);
+      for (const side of [-1, 1]) sprite('wreath', side * w * 0.65, -h * 0.71, 0.8);
     }
     if (party) for (let i = 0; i < 10; i++) {
       const f = (t + i * 0.3) % 1;
       dot((i - 5) * 5 + Math.sin(t * 4 + i), -h * 0.35 - 18 * Math.sin(Math.PI * f), i % 2 ? '#ffd465' : '#ec5378');
     }
-  } else {
+  } else if (plaza || home) {
     if (plaza) c.translate(66, -68);
     c.save();
     c.translate(plaza ? -28 : -w * 0.94, plaza ? -45 : -h * 1.52);
@@ -79,8 +77,8 @@ export function holiday(c: C, id: string, theme: SeasonalTheme, t: number, w: nu
     sprite('pumpkin', plaza ? 7 : w * 0.68, -4, 0.9);
     if (home) insignia(c, 'tragedy', 0, -h * 0.9, 10, 1);
     // A haunted book with glowing eyes and a cluster of taper candles.
-    if (hotel || plaza) {
-      const x = plaza ? -24 : -w * 0.68, y = -6;
+    if (plaza) {
+      const x = -24, y = -6;
       for (let i = 0; i < 3; i++) {
         const u = x + 5 * i, v = y - 10 + i * 2;
         c.fillStyle = '#fff2c9';

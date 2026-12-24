@@ -99,14 +99,16 @@ it('keeps projected street elevations clear of both traffic lanes and curb edges
   expect(checked.length).toBeGreaterThanOrEqual(24);
 });
 
-it('fits finance glazing and signage above a pedestrian-scale entrance', () => {
+it('fits finance and retail glazing and signage above a pedestrian-scale entrance', () => {
   const sites: typeof lots = {};
   for (const [id, [x, y, w, h]] of Object.entries(lots)) sites[id] = [x/2,y/2,w/2,h/2];
-  for (const id of ['bank','exchange','brokerage']) {
+  for (const id of ['bank','exchange','brokerage','cafe','market','restaurant']) {
     const w = frontageWidth(id, sites[id][2]);
     const h = facadeHeight(id, sites);
-    const y = facadeSignY(w,h,49);
-    expect(y,id).toBeGreaterThanOrEqual(43);
+    const y = facadeSignY(w,h,id === 'restaurant' ? 44 : 49);
+    // Ramen clerestory ends at 38, with a three-unit cornice above the sign.
+    const sill = id === "restaurant" ? 38 + 3 : 43;
+    expect(y,id).toBeGreaterThanOrEqual(sill);
     expect(y+16,id).toBeLessThanOrEqual(97-17*entranceScale(w,h).sy);
   }
 });

@@ -99,6 +99,10 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // Mount seasonal trim on the actual ledges. Split around the dispatch
   // gallery, rooftop garden and FX towers so equipment and signs stay clear.
   const ledges: Record<string, number[][]> = {
+    market: [[4,22,92]],
+    cafe: [[3,24,25],[72,24,25]],
+    restaurant: [[4,23,92]],
+    hotel: [[5,22,16],[79,22,16]],
     tower: [[5,67,22],[73,67,22]],
     bank: [[4,24,92]],
     exchange: [[4,22,92]],
