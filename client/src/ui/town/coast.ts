@@ -1,3 +1,4 @@
+import { roadspec } from './roadProfiles';
 import { furnish } from './courtyardFurniture';
 import { tools } from '../../world/render/drawingTools';
 import { paintCycleways } from './cycleways';
@@ -47,7 +48,6 @@ import {
   verticalCrossings,
   crossingRadius,
   stripeOffset,
-  roadDeadEndCaps,
   boardwalks,
   lighthouseBase,
   riverBridge,
@@ -428,16 +428,16 @@ export function* coast(
   }
   const pavingFinish = sidewalkStone(c);
   const walks = streetSurface(cityWidth,cityHeight,g=>{
-    g.lineWidth=92;g.stroke(roads);
+    g.lineWidth=roadspec.local.walkEnvelope;g.stroke(roads);
     // Connect each facade to its public entrance with the same paving bond.
     for(const [id,[x,y,w]] of Object.entries(doors)){
       if(id in expanded || !setback(id)) continue;
       const half=frontageWidth(id,w)/2+7;
       g.fillRect(x-half,y-setback(id)-3,half*2,setback(id)+13);
     }
-    g.lineWidth=96;g.stroke(express);
+    g.lineWidth=roadspec.boulevard.walkEnvelope;g.stroke(express);
     // Keep the transfer car park out of the expressway sidewalk.
-    g.lineWidth=40;g.stroke(new Path2D(terminalAccess.join(' ')));
+    g.lineWidth=roadspec.waterfront.walkEnvelope;g.stroke(new Path2D(terminalAccess.join(' ')));
     g.clearRect(2108,19,162,88);
     // Continuous paved blocks prevent narrow grass spurs between the
     // building apron, the pedestrian grid and each of the four curbs.
@@ -485,15 +485,15 @@ export function* coast(
   c.restore();
   c.lineJoin = 'round';
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
-    g.lineWidth=32;g.stroke(roads);
+    g.lineWidth=roadspec.local.width;g.stroke(roads);
     g.fill(new Path2D(apron));
     g.beginPath();
     g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
     g.fill();
     g.lineWidth=42;
     g.stroke(new Path2D('M2098 368h100'));
-    g.lineWidth=40;g.stroke(express);
-    g.lineWidth=16;g.stroke(access);
+    g.lineWidth=roadspec.boulevard.width;g.stroke(express);
+    g.lineWidth=roadspec.waterfront.width;g.stroke(access);
   },3,false);
   c.save();
   c.lineCap=c.lineJoin='round';
@@ -519,20 +519,6 @@ export function* coast(
   c.restore();
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
-  // Close intentional local approaches with a circular turning head. This
-  // pass runs after sidewalk paint, removing the triangular curb scraps that
-  // made service lanes read as broken dead ends.
-  c.save();
-  c.fillStyle = pavement;
-  c.strokeStyle = '#fff0ce';
-  c.lineWidth = 2.2;
-  for (const [x, y, radius] of roadDeadEndCaps) {
-    c.beginPath();
-    c.arc(x, y, radius, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  }
-  c.restore();
   paintCircle(c,circle);
   paintCircle(c,entertainmentCircle);
 
@@ -576,8 +562,9 @@ export function* coast(
     const radius = crossingRadius(y);
     for (let stripe = -6; stripe <= 6; stripe++) {
       const j = stripeOffset(x,y,stripe) - .65;
-      if (vertical) r(x + j, y - 5, 1.3, 10, cream);
-      else r(x - 5, y + j, 10, 1.3, cream);
+      const span = roadspec.local.crossing;
+      if (vertical) r(x + j, y - span/2, 1.3, span, cream);
+      else r(x - span/2, y + j, span, 1.3, cream);
     }
     const served = signals.served.has(index);
     if (vertical && !served) continue;

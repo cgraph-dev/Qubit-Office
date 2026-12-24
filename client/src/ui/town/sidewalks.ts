@@ -1,3 +1,4 @@
+import { grid, materials } from '../../art/town/worldStyle';
 import { FREE, SEAT, WalkGrid } from '../../world/path/grid';
 import { roads, turningBays } from './geography';
 import { traceStreet } from './pavement';
@@ -173,7 +174,7 @@ export function paintSurface(c:CanvasRenderingContext2D,path:Path2D,finish:Canva
   c.save();
   c.lineJoin='round';
   const rim: [number,string][] = road
-    ? [[8,'#353047'],[6.4,'#c8af90'],[5,'#fff0ce'],[2.2,'#26293b']]
+    ? [[2*grid.curb,grid.ink],[1.6*grid.curb,materials.curb.base],[5,'#fff0ce'],[2.2,'#26293b']]
     : [];
   if(!road){
     c.strokeStyle=finish;

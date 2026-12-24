@@ -1,3 +1,4 @@
+import { roadspec, markings } from './roadProfiles';
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
@@ -85,9 +86,9 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.translate(-2280,0);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
     // edges before tracing the curb, including the two U-turns.
-    ctx.lineWidth=20;
+    ctx.lineWidth=roadspec.median.width;
     ctx.stroke(new Path2D('M2308 98H2487Q2510 98 2510 121V340Q2510 368 2538 368H4055'));
-    ctx.lineWidth=16;
+    ctx.lineWidth=roadspec.shuttle.width;
     ctx.stroke(new Path2D(shuttleRoad));
     ctx.stroke(new Path2D('M2268 98H2312'));
     ctx.stroke(new Path2D(terminalParking));
@@ -99,9 +100,9 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.fill();
     ctx.lineWidth=terminalApron.radius*2;
     ctx.stroke(new Path2D(`M${terminalApron.left} 368H${terminalApron.right}`));
-    ctx.lineWidth=12;
+    ctx.lineWidth=roadspec.access.width;
     ctx.stroke(new Path2D(airportLink));
-    ctx.lineWidth=14;
+    ctx.lineWidth=roadspec.industrial.width;
     ctx.stroke(new Path2D(beachRescue));
     ctx.stroke(new Path2D(farmRoad));
     ctx.lineWidth=24;
@@ -259,7 +260,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.lineJoin='round';
     c.lineCap='butt';
     c.strokeStyle=sidewalkStone(c);
-    c.lineWidth=29;
+    c.lineWidth=roadspec.pedestrian.sidewalk*2;
     c.stroke(walks);
     c.fillStyle=c.strokeStyle;
     for(const {x,y,width,end} of gardenEntries)c.fillRect(x-width/2,y,width,end-y);
@@ -353,17 +354,18 @@ export function districtGround(layers: StreetLayer[]) {
     // crossings, and T junctions unmarked. Never use overlapping even-odd
     // cutouts here, as their intersection would restore the paint.
     c.lineCap='butt';
-    c.setLineDash([6,5]);
+    const {length,gap,width,color}=markings.service;
+    c.setLineDash([length,gap]);
     stroke('M4076 358H4090 M4118 380V520 M4118 544V620 M4160 670H4340',.8,'#fff0bb');
-    stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 340Q2510 368 2536 368',.9,'#ffe9b7');
-    stroke(`M2510 ${shuttleCrossings[0]+12}V${shuttleCrossings[1]-12}`,.9,'#ffe9b7');
+    stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 340Q2510 368 2536 368',width,color);
+    stroke(`M2510 ${shuttleCrossings[0]+12}V${shuttleCrossings[1]-12}`,width,color);
     function divider(left:number,right:number,y:number,gaps:number[]){
       let start=left;
       for(const end of [...gaps.map(x=>x-12),right]){
-        const count=Math.floor((end-start+5)/11);
+        const count=Math.floor((end-start+gap)/(length+gap));
         if(count>0){
-          const inset=(end-start-(count*11-5))/2;
-          stroke('M'+(start+inset)+' '+y+'H'+(end-inset),.9,'#ffe9b7');
+          const inset=(end-start-(count*(length+gap)-gap))/2;
+          stroke('M'+(start+inset)+' '+y+'H'+(end-inset),width,color);
         }
         start=end+24;
       }

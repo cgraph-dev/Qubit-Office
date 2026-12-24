@@ -1,20 +1,17 @@
-import { civicAvenue, cityWidth, roadLip, crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
+import { roadspec, markings } from './roadProfiles';
+import { crossingRadius, civicAvenue, cityWidth, roadLip, crossings, junctions, roadHierarchy, verticalCrossings } from './geography';
 import { track } from './streetTrack';
 
 type Point = { x:number; y:number };
 type Class = keyof typeof roadHierarchy;
-const paint = {
-  primary: { color:'#ffce82', width:1.25, length:9, gap:5 },
-  collector: { color:'#fff0cc', width:1.1, length:7, gap:5 },
-  local: { color:'#fff0cc', width:1.1, length:7, gap:5 },
-};
-
+const paint=markings;
+const laneOffset=roadspec.local.lane/2;
 export function insideJunction(x:number,y:number) {
   if(Math.abs(x-2148)<23 && Math.abs(y-368)<23)return true;
   // Include the two narrower transfer lanes at the north expressway.
   if (Math.abs(y-165)<=21 && (Math.abs(x-2158)<=10 || Math.abs(x-2219)<=10)) return true;
   return junctions.some(([u,v]) =>
-    Math.abs(x-u) <= 17 && Math.abs(y-v) <= (v===16 || v===165 ? 21 : 17));
+    Math.abs(x-u) <= roadspec.local.width/2+1 && Math.abs(y-v) <= crossingRadius(v)+1);
 }
 
 function reserved({x,y}:Point) {
@@ -125,7 +122,7 @@ export function laneArrows(){
         if(path.slice(i-16,i+17).some(reserved))continue;
         if(marks.some(p=>Math.hypot(p.x-x,p.y-y)<112))continue;
         const pair=[-1,1].map(side=>({
-          x:x-side*8*Math.sin(angle),y:y+side*8*Math.cos(angle),
+          x:x-side*laneOffset*Math.sin(angle),y:y+side*laneOffset*Math.cos(angle),
           angle:angle+(side<0?Math.PI:0),
         }));
         if(pair.some(reserved))continue;

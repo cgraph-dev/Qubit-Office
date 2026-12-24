@@ -1,3 +1,4 @@
+import { roadspec } from './roadProfiles';
 import { tools } from '../../world/render/drawingTools';
 // Authored in harbor units. The renderer and Chromium geometry audit consume the same paths.
 export const cityWidth = 2324;
@@ -283,7 +284,7 @@ export const junctions = [
 ] as const;
 // The two expressways carry wider coaches. Paint and walking routes
 // must agree on where the outer curb begins.
-export const crossingRadius = (y: number) => y === 16 || y === 165 ? 20 : 16;
+export const crossingRadius = (y: number) => (y === 16 || y === 165 ? roadspec.boulevard : roadspec.local).width/2;
 
 // Limit the painted span to the exposed asphalt. The northern expressway
 // meets the ridge at row zero and the station has a rail bed to its north.
@@ -379,12 +380,3 @@ export const turningBays = [
   'M496 618 Q534 618 534 580 M572 618 Q534 618 534 580',
   'M911 280 Q911 308 883 308 M734 280 Q734 308 762 308',
 ];
-
-// Local approaches that terminate at a building or a controlled gate. They
-// receive a real turning head in the final road pass so the asphalt never
-// ends as a pointed wedge against a sidewalk.
-export const roadDeadEndCaps = [
-  [798, 423, 17],
-  [1064, 190, 15],
-  [962, 396, 15],
-] as const;

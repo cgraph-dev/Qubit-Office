@@ -31,3 +31,5 @@ Baseline c2bf20bf. Open boxes require further evidence.
 - [ ] Documentation reflects the implemented architecture.
 
 Ground pass. Inspected ground/grid.jpg and downtown at 0.7. Identified false turning heads. Scale cache fix pending final comparison.
+
+Street pass. Removed three disconnected paint rings from connected intersections. Inspected streets/junction-0.7.png and commercial-0.7.png. The station approach still needs a marking review.
