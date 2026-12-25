@@ -1,6 +1,5 @@
 import { streetOptics } from './streetOptics';
 import { groundPitch } from '../../art/town/projection';
-import { soffit } from '../../art/town/facadeLights';
 import { commercialLots, tradingRow } from "./commercialPlan";
 import { frontageWidth } from "../../art/town/projection";
 import { setback } from "../../art/town/forecourt";
@@ -76,6 +75,12 @@ export function passageLayers(): StreetLayer[] {
       box(w/2-2,4,4,4,ink);
       box(w/2-1,5,2,2,'#ffec99');
     } else if (kind === "studio") {
+      // Recessed mechanical deck ties the two condensers to the parapet.
+      for(let row=0; row<8; row++){
+        const left=3-row*.4;
+        box(left,row+1,w-left*2,1,ink);
+        if(row)box(left+1,row+1,w-left*2-2,1,row===1?metal:"#45566b");
+      }
       // Deep vertical fins wrap the exchange-facing side of the glass studio.
       for(const u of [1, w/2-1, w-3]){
         box(u,8,2,height-24,ink);
@@ -205,7 +210,7 @@ export function tradingGallery(): StreetLayer {
   }
   for(let j=0;j<8;j++){
     box(7-j,10+j,face,1.1,ink);
-    box(8-j,11+j,face-2,1,'#687d91');
+    if(j)box(8-j,10+j,face-2,1,j===1?ice:'#687d91');
   }
   box(0,17,face,h-17,ink);
   for(let i=0;i<4;i++){
@@ -234,14 +239,14 @@ export function tradingGallery(): StreetLayer {
   ledge(c,0,17,face,3,jade,gold);
   ledge(c,0,32,face,2,'#345477',stone);
   ledge(c,0,48,face,5,ink,gold);
-  soffit(c,1,52,face-2);
+
   // Raised glass lantern with a copper ridge and a ventilated plinth.
   const span=2*bay;
   box(bay,7,span,11,ink);
   for(let j=0;j<8;j++){
     const inset=7-j;
     box(bay+inset,j,span-2*inset,1.1,ink);
-    box(bay+inset+1,j+1,span-2*inset-2,1,j<3?ice:jade);
+    box(bay+inset+1,j,span-2*inset-2,1,j===0?gold:j<3?ice:jade);
     for(let k=-1;k<=1;k++)box(face/2+k*(4+j*.48),j,1,1,stone);
   }
   for(let k=0;k<5;k++){
@@ -266,7 +271,19 @@ export function tradingGallery(): StreetLayer {
     const high=2*(h+rise)/groundPitch;
     mask.rect(2*(left+w*a/100),2*front-high,2*w*(b-a)/100,high);
   }
+  // The follow camera can track a pedestrian on the rear sidewalk.
+  // Fade a cached silhouette without registering opaque window lights.
+  const reveal:StreetLayer={y:front*2,paint(ctx){
+    const m=ctx.getTransform();
+    ctx.save();
+    ctx.translate(left*2,front*2);
+    ctx.scale(1,m.a/m.d);
+    ctx.globalAlpha*=.24;
+    ctx.drawImage(sprite,0,-2*h,w*2,h*2);
+    ctx.restore();
+  }};
   return {y:front*2,streetCutout:mask,
+    reveal:p=>behindTradingHall(p)?reveal:undefined,
     groundPass:streetOptics(left+right,front*2,w,h,tiers,overview,0),
     paint(ctx,t,_open,night=0){
     const m=ctx.getTransform(), x=left*2, y=front*2;
@@ -282,4 +299,10 @@ export function tradingGallery(): StreetLayer {
     ctx.drawImage(sprite,0,-2*h,w*2,h*2);
     ctx.restore();
   }};
+}
+
+export function behindTradingHall(p:{x:number;y:number}){
+  const {left,right,front,height}=tradingRow;
+  const depth=(front-p.y/2)*groundPitch;
+  return depth>0 && depth<=height+2 && p.x>=left*2-12 && p.x<=right*2+12;
 }

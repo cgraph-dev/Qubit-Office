@@ -231,3 +231,12 @@ it('retains the stepped office elevations even where they project over traffic',
     expect(top).toBeLessThan(292);
   }
 });
+
+it('reveals a tracked pedestrian behind the hall without fading for the front walk',async()=>{
+  const {behindTradingHall}=await import('./passages');
+  const at=(x:number,y:number)=>behindTradingHall({x:2*x,y:2*y});
+  expect(at(856,328)).toBe(true);
+  expect(at(856,376)).toBe(false);
+  expect(at(920,328)).toBe(false);
+  expect(at(856,268)).toBe(false);
+});
