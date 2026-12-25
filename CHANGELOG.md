@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A sede e o distrito financeiro ganharam andares escalonados, galerias iluminadas e recuo visual ao acompanhar pedestres.
 - Cidade — O aeroporto ganhou uma galeria abobadada, relógio, bancos e praça recuada junto à travessia.
 - Cidade — A vegetação respeita a altura livre nas entradas do viaduto e da ponte do bonde.
 - Cidade — A torre mantém a vista livre ao seguir agentes ou passar o mouse sobre a visão geral.

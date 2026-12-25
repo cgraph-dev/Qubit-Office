@@ -1,3 +1,4 @@
+import { cityRise, behindUpperFloors, upperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
 import { facadeDensity, officeTerraces, elevationTarget } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
@@ -19,6 +20,8 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
   streetMask?: Path2D;
+  streetCutout?: Path2D;
+  reveal?: (p: {x:number;y:number}) => StreetLayer | undefined;
   skyline?: () => StreetLayer;
   glow?: (c:C, time:number, night:number)=>void;
   x?: number;
@@ -29,7 +32,7 @@ export type StreetLayer = {
 
 // Authored coordinates are half world units. Cache each silhouette separately so
 // a roof can hide a passerby and the same passerby can walk in front of the steps.
-export function frontage(id: string, cx: number, base: number, w: number, h: number, rise = 0): StreetLayer {
+export function frontage(id: string, cx: number, base: number, w: number, h: number, rise = cityRise(id)): StreetLayer {
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
@@ -48,9 +51,10 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     facade(g, id, 2);
   } else {
     beginWindows(sprite, id);
+    if (rise) upperFloors(g,id,w);
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
-    }, rise);
+    }, id === 'tower' ? rise : 0);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
     if (!['tower', 'castle', 'theatre'].includes(id)) {
@@ -135,7 +139,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // Allocate the tall sprite only when HQ is inspected.
   // Project the upper wall into ground coordinates once, for the light pass.
   let streetMask: Path2D | undefined;
-  if (rise) {
+  if (rise && id === 'tower') {
     streetMask = new Path2D();
     streetMask.rect(-10000,-10000,30000,30000);
     const roof = y - 2 * (rise + h) / groundPitch;
@@ -157,10 +161,15 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     streetMask.closePath();
   }
   let tall: StreetLayer | undefined;
-  const extra = id === 'tower' && !rise ? (elevationTarget(id) ?? h) - h : 0;
+  const cutout = rise ? streetCutout(id,cx,base,w,h) : undefined;
+  let compact: StreetLayer | undefined;
+  const extra = id === 'tower' ? (elevationTarget(id) ?? h) - h : 0;
   return {
     streetMask,
-    skyline: extra > 0 ? () => tall ??= frontage(id,cx,base,w,h,extra) : undefined,
+    streetCutout: cutout,
+    reveal: rise ? p => behindUpperFloors(id,cx,base,w,h,p)
+      ? compact ??= frontage(id,cx,base,w,h,0) : undefined : undefined,
+    skyline: extra > rise ? () => tall ??= frontage(id,cx,base,w,h,extra) : undefined,
     y,
     paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift, bypass) {
       const m = c.getTransform();

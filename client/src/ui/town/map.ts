@@ -2391,8 +2391,10 @@ export function cityMap(
       right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
     }, cyclists?.(quiet.checked ? 0 : clock)) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
+    const watch = crowd.get(follow.value) ?? me;
     let nextVehicle = 0;
     let streetMask: Path2D | undefined;
+    const cutouts: Path2D[] = [];
     let depth = 0;
     function foreground(y: number) {
       if (!draw) return;
@@ -2420,8 +2422,9 @@ export function cityMap(
           map.dataset.inspectTower || headquarters?.matches(':focus-visible') ||
           (scale >= .78 && now >= inspectAfter && !drag && !quiet.checked)
         );
-        const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer;
+        const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer.reveal?.(watch) ?? layer;
         streetMask ??= visibleLayer.streetMask;
+        if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);
         visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);
       }
     }
@@ -3118,7 +3121,7 @@ export function cityMap(
       flurries(c,clock,lowFx);
     }
     if (classic) cityLight(c, ctx.prefs.daylight, ambient);
-    else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass, streetMask);
+    else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass, streetMask, cutouts);
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
     sky(c, clock, width, height);

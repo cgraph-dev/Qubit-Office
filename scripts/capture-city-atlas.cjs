@@ -55,16 +55,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const birds=[];
         town.flights(c,time,night,birds);
         birds.sort((a,b)=>a.depth-b.depth);
-        let i=0, mask;
+        let i=0, mask; const cutouts=[];
         for(const layer of city.layers){
           while(birds.length && birds[0].depth < layer.y) birds.shift().paint();
           while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
-          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; visible.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
+          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night);
         while(birds.length) birds.shift().paint(); town.flights(c,time,night);town.trailGate(c,time,night,true);
         town.dispatch(c,time,true,undefined,true);
-        lightCity(c,'auto',ambient,time,null,true,mask);
+        lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
         town.sky(c,time,width,height);
         town.fly(c,time,lots.airport,width,night);
         town.weather(c,sky,time,false);
