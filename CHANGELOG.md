@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Reformamos as seis fachadas da orla, unimos as calçadas junto ao deque e corrigimos as luzes que atravessavam o telhado do hotel.
 - Cidade — O banco e o café agora têm fachadas contínuas, sem telhados sobrepostos. Uma nova passagem liga o quiosque do teatro à praça. A delegacia ganhou um bicicletário fora da faixa de pedestres.
 - Cidade — Integramos os andares superiores às fachadas de onze edifícios. A estação ganhou uma cobertura de vidro que deixa livre o acesso ao bosque.
 - Cidade — O teatro, a prefeitura e o hotel agora têm fachadas contínuas, sem telhados duplicados. A rua das casas ganhou jardins e uma ligação a pé até a nascente.
