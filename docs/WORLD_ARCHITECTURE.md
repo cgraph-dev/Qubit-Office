@@ -5,3 +5,9 @@ harbor.ts owns public lots and movement. expansion.ts overrides older mainland f
 Navigation uses four plan units per cell. Keep expanded coordinates out of mainland-only raster work. Depth sorting uses doubled foot anchors. Exterior elevations undo the ground pitch. map.ts projects DOM targets from the same public lots and reserves plate bounds for agent dialogue. The classic fallback remains separate.
 
 Threshold lighting compiles the entrance survey when the map opens. thresholdLight.ts projects the sill onto the pavement before people are drawn. weather.ts applies the ambient grade. cityLighting.ts handles emissive windows and fixtures before aircraft. Seasonal trim belongs to frontage.ts. Keep floating UI outside the world paint order.
+
+## Plaza addresses
+
+`client/src/ui/town/commercialPlan.ts` supplies six surveyed lots and the first sidewalk segment from each gate to `harbor.ts`. Preserve the four-unit grid. Track the market bend through `geography.ts` for traffic and painting. Use the same setback and frontage width in `passages.ts` to attach side bays. Keep their window projections out of the walk graph.
+
+`metropolitan.ts` draws upper floors inside the facade cache. The gate sets the sorting anchor. `frontage.ts` can select a shorter cached elevation behind a followed pedestrian. The light mask follows the stepped wings. A permanent skyline and the explicit inspection view have different heights.

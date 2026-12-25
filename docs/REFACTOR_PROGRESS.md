@@ -43,9 +43,10 @@ Rendering pass. Inspected the running compact HQ and airport. First airport capt
 See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY_CHECKLIST.md). Follow the open global checks above after benchmark review.
 
 - [x] Survey four commercial doors and test round trips from all public gates.
-- [x] Inspect compact HQ after shortening the gallery.
-- [x] Verify four live rainy-night entries and remove duplicate airborne decorations.
-- [x] Measure final night frame intervals and hide/resume behavior.
+- [ ] Recheck the new HQ after shortening the gallery.
+- [x] Verify four live rainy-night entries and returns at 583cba3a. See paired/doors.jpg.
+- [ ] Recheck airborne decorations in the final world.
+- [ ] Repeat sustained measurements of night frame intervals and hide/resume behavior.
 - [ ] Resolve remaining sightlines and district review notes.
 - [ ] Obtain benchmark art approval before the full migration.
 - [ ] Complete wider play, audio, animation and long-session verification.
@@ -64,3 +65,10 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [ ] **Resume here.** Compare normal gameplay and overview with ZIP boards 01, 06, 08 and 12. Rebuild the massing of Exchange, Market, Tech Hub, Arcade and HQ as a connected metropolitan district. Recheck rear access and pedestrian sightlines before final label placement.
 - [x] Package both briefs and the original ZIP with one reusable prompt. Verified both ZIPs, the package contents byte for byte, the 14 reference boards and local paths.
 - [ ] Verify the recessed airport entrance in the live client. The isolated renderer crops under `/home/trick/Projects/Qubit-City-Review/clearance/{before,final}/terminal-0.7.png` show the change at 8f76efd3. Build, types and 90 focused tests passed. The wider district and mobile interaction remain open.
+
+### Plaza implementation at 583cba3a
+
+- [x] Survey and relocate HQ, Tech Hub, Market, Exchange, Brokerage and Arcade. Source in client/src/ui/town/commercialPlan.ts, harbor.ts and geography.ts. Public routes and shelter checks passed.
+- [x] Render the six stepped frontages and align three annexes in metropolitan.ts, frontage.ts and passages.ts. Inspected matched views and the rebuilt client. See [running evidence and limitations](VISUAL_QA.md#25-december--plaza-reconstruction-583cba3a).
+- [ ] Resolve remaining rear sightlines, UI clearance and repeating bay rhythm. The overall benchmark remains open. Do not propagate this layout or assume approval.
+- [ ] Rebuild the remaining districts and landscape after benchmark review. Repeat integration, mobile, session and visual checks on the migrated world.

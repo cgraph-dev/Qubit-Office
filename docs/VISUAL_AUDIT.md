@@ -46,3 +46,9 @@ Read against GDD, BLOCK, CHECKLIST and the revised reference pack. Code paths be
 6. PARTIALLY FIXED. map.ts foreground interleaves vehicles and actors with layers. Ground decorations cannot all occlude independently.
 7. PARTIALLY FIXED. map.ts frameDestination shares the map camera. Venue scenes retain separate lifetimes. Session continuity needs regression checks.
 8. PARTIALLY FIXED. map.ts separates local visitors from sessions. Door buttons and projected art still have distinct bounds. No change to providers.
+
+## Plaza survey at 583cba3a
+
+- **FIXED** in the surveyed commercial block. Detached display bays retained absolute coordinates after their hosts moved. The bakery, studio and gallery now derive the shared baseline and side joint from the public lot. The clearance test covers each joint, and the walk-cell check covers the display bases.
+- **PARTIALLY FIXED** for the skyline. HQ has a permanent stepped silhouette in normal play. The comparison at overview still shows an elongated split between mainland and resort. The regional composition remains open.
+- **PRESENT** for secondary sightlines. In normal play, upper stories can hide traffic behind the buildings. Selection and following require separate checks from free camera use.
