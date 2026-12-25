@@ -1,3 +1,4 @@
+import { setback } from "../../art/town/forecourt";
 import { expect, it } from "vitest";
 import { CHAR_AX, CHAR_AY, CHAR_W, CHAR_H } from "../../art/character/render";
 import {
@@ -95,7 +96,6 @@ it('keeps projected office floors separate from the public sidewalk and reveal z
   const { commercialLots, commercialWalks } = await import('./commercialPlan');
   const { cityRise, behindUpperFloors } = await import('./metropolitan');
   const { groundPitch } = await import('../../art/town/projection');
-  const { setback } = await import('../../art/town/forecourt');
   expect(cityRise('tower')).toBeGreaterThan(5 * cityScale.floor);
   for(const [id,[x,y,w]] of Object.entries(commercialLots)){
     const h=facadeHeight(id,doors);
@@ -111,8 +111,9 @@ it('preserves a clear gap between the three display annexes and their hosts', as
   const { passages } = await import('./passages');
   const { frontageWidth } = await import('../../art/town/projection');
   expect(passages).toHaveLength(3);
-  for(const {x,w,site} of passages){
-    const [center,,width]=doors[site];
-    expect(Math.abs(center-x)-(w+frontageWidth(site,width))/2,site).toBeGreaterThanOrEqual(1);
+  for(const {x,w,site,y} of passages){
+    const [center,gate,width]=doors[site];
+    expect(y).toBe(gate-setback(site));
+    expect(Math.abs(center-x)-(w+frontageWidth(site,width))/2,site).toBe(1);
   }
 });

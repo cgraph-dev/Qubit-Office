@@ -1,3 +1,6 @@
+import { commercialLots } from "./commercialPlan";
+import { frontageWidth } from "../../art/town/projection";
+import { setback } from "../../art/town/forecourt";
 import { ledge } from "../../art/town/roofForms";
 import { grid } from "../../art/town/worldStyle";
 import { finishes } from "../../world/layout/roomStyle";
@@ -7,49 +10,41 @@ import { beginWindows, cutPane, paintWindows } from "./windows";
 
 // Surveyed strips beside the through walks. These are extensions of their
 // parent storefront, with display windows rather than a second public door.
+function wing(site: keyof typeof commercialLots, side: -1 | 1, w: number) {
+  const [center, gate, width] = commercialLots[site];
+  const join = center + side * frontageWidth(site,width)/2;
+  return {site,side,w,x:join+side*(w/2+1),y:gate-setback(site)};
+}
+
 export const passages = [
-  {
-    site: "market",
-    x: 550,
-    y: 492,
-    w: 18,
-    floors: 2,
-    finish: "hearth",
-    kind: "bakery",
-  },
-  {
-    site: "brokerage",
-    x: 837,
-    y: 504,
-    w: 22,
-    floors: 2,
-    finish: "studio",
-    kind: "studio",
-  },
-  {
-    site: "exchange",
-    x: 794,
-    y: 554,
-    w: 26,
-    floors: 3,
-    finish: "civic",
-    kind: "gallery",
-  },
+  {...wing("market",-1,20), floors:2, finish:"hearth",kind:"bakery"},
+  {...wing("brokerage",-1,22),floors:3,finish:"studio",kind:"studio"},
+  {...wing("exchange",1,23),floors:3,finish:"civic",kind:"gallery"},
 ] as const;
 
 export function passageLayers(): StreetLayer[] {
-  return passages.map(({ site, x, y, w, floors, finish, kind }) => {
+  return passages.map(({ site, x, y, w, side, floors, finish, kind }) => {
     const sprite = document.createElement("canvas");
     const pitch = 22,
       height = floors * pitch + 10;
-    sprite.width = (w + 4) * 4;
+    sprite.width = (w + 12) * 4;
     sprite.height = (height + 2) * 4;
     const c = sprite.getContext("2d")!;
     c.scale(4, 4);
-    c.translate(2, 0);
+    c.translate(6, 0);
     const { box } = tools(c);
     const [ink, wall, metal, light] = finishes[finish];
     beginWindows(sprite, site);
+    // A recessed return connects the side bay to the host without
+    // extending the glass through its neighbouring columns.
+    const seam = side === 1 ? -5 : w-1;
+    box(seam,15,6,height-17,ink);
+    box(seam+1,16,4,height-20,wall);
+    for(let i=0;i<floors;i++){
+      box(seam,16+i*pitch,6,1,metal);
+      box(seam+2,18+i*pitch,2,7,ink);
+      box(seam+2,19+i*pitch,1,5,light);
+    }
     box(1, 9, w - 2, height - 9, ink);
     box(2, 9, w - 4, height - 11, wall);
     for (let i = 0; i < floors; i++) {
@@ -130,8 +125,8 @@ export function passageLayers(): StreetLayer[] {
           px = x * 2 * m.a + m.e,
           py = y * 2 * m.d + m.f;
         if (
-          px + (w + 4) * m.a < 0 ||
-          px - (w + 4) * m.a > ctx.canvas.width ||
+          px + (w + 12) * m.a < 0 ||
+          px - (w + 12) * m.a > ctx.canvas.width ||
           py + 5 * m.d < 0 ||
           py - 2 * height * m.a > ctx.canvas.height
         )
@@ -141,7 +136,7 @@ export function passageLayers(): StreetLayer[] {
         ctx.scale(1, m.a / m.d);
         ctx.fillStyle = grid.shadow;
         ctx.fillRect(-w + 1, -4, 2 * w + 4, 7);
-        const left = -w - 4,
+        const left = -w - 12,
           top = -height * 2;
         ctx.imageSmoothingEnabled = m.a < 2;
         paintWindows(
