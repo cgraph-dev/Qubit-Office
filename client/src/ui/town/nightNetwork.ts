@@ -1,3 +1,4 @@
+import { clubDecks } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { boardwalks, roads, vehicleLanes } from './geography';
@@ -38,6 +39,7 @@ export function lightSites() {
       return Math.abs(x-z.x)<=dx+9 && top<=z.y+dy+7 && y>=z.y-dy-7;
     })) return;
     if (path) {
+      if(y>=152 && y<=244 && clubDecks.some(site=>Math.abs(x-site.x)<site.aisle+8))return;
       if(top<=shore+shopEntry.sill &&
          roofs.some(r=>y>=r.top && Math.abs(x-r.x)<r.half))return;
       // Reserve the entire pole, including its head, against the same

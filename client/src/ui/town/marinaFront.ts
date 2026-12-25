@@ -4,7 +4,7 @@ import { crown, gable, ledge } from '../../art/town/roofForms';
 import { glazing, sconce } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
-import { clubDecks, quaySeats } from './marinaPlan';
+import { clubDecks, fairway, quaySeats } from './marinaPlan';
 
 type C = CanvasRenderingContext2D;
 type Club = typeof clubDecks[number];
@@ -37,6 +37,11 @@ export function marinaDecks(c:C){
   for(const {x,face,aisle} of clubDecks){
     deck(x,175,aisle+5,face+19);
     box(x-aisle,face+17,aisle*2,1,cream);
+    // The brass threshold stops before the clear cross-deck walking row.
+    for(let i=0;i<3;i++){
+      box(x-9-i,face+i*1.6,18+2*i,1.6,ink);
+      box(x-8-i,face+i*1.6,16+2*i,.9,cream);
+    }
     for(const d of [-1,1]){
       const u=x+d*(aisle-6);
       oval(u,face+20,3.8,2.8,ink);
@@ -66,6 +71,7 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     box(x,y,w,h,'#376889');
     box(x,y,w,3,'#82cbd7');
     glazing(c,x,y,w,h,time+x*.13+half,night);
+    for(let i=0;i<4;i++)box(x+w-2-i,y+1+i,1.5,1,'#e1fbff77');
     box(x,y+3,w,.75,ink);
     box(x+w/2-.45,y,.9,h,ink);
     box(x-1,y+h,w+2,1,brass);
@@ -85,6 +91,12 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     for(const d of [-1,1])pane(d*15-5,-17,10,13);
     pane(-6,-18,12,17);
     box(-3,-8,6,1,brass);
+    box(-1,-18,2,17,ink);
+    box(-6,-3,12,1,brass);
+    for(const d of [-1,1]){
+      box(d*8-1,-20,2,19,color);
+      box(d*8-1,-4,2,3,brass);
+    }
   }else{
     gable(c,-half-2,-38,2*half+4,15,kind==='rental'?'#38a298':'#df6548',color,brass,cream);
     pane(-half+4,-18,2*half-8,11);
@@ -94,11 +106,19 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
       for(const d of [-6,0,6]){
         oval(d,-11,2,5,ink);
         oval(d,-11,1.5,4,d?'#ef7846':cream);
+        box(d-1.5,-13,3,1,brass);
+        box(d-.5,-10,1,3,ink);
       }
     }else{
       oval(0,-12,5,5,cream);
       oval(0,-12,3,3,color);
-      for(const d of [-1,1])box(d*4-1,-13,2,2,color);
+      for(const d of [-1,1]){
+        box(d*4-1,-13,2,2,color);
+        box(-1,-13+d*4,2,2,color);
+        box(d*8-2,-15,4,7,ink);
+        box(d*8-1.5,-14,3,5,'#ff9348');
+        box(d*8-1.5,-12,3,1,cream);
+      }
     }
   }
   for(const d of [-1,1]){
@@ -118,8 +138,26 @@ export function marinaFronts():StreetLayer[]{
       clubhouse(c,site,t,n);
       c.restore();
     },
-    glow(c,_t,n){
-      for(const d of [-1,1])lamp(c,2*(site.x+d*(site.half-2)),2*(site.face-12),20,n*.72);
+    glow(c,t,n){
+      c.save();
+      c.scale(2,2);
+      c.translate(site.x,site.face);
+      for(const d of [-1,1]){
+        const x=d*(site.half-2);
+        lamp(c,x,-12,10,n*.72);
+        // Broken reflections begin beyond the fenders. Stop before the
+        // launch channel, even at the long central landing.
+        for(let v=24;v<Math.min(39,fairway[0]-site.face);v+=2){
+          const wave=Math.sin(site.x+v*1.7+d+t*2);
+          const w=(8+wave*3)*(40-v)/16;
+          c.globalAlpha=n*(40-v)/34;
+          c.fillStyle=v%4?'#ffe6a1':'#a0f4eb';
+          c.fillRect(x+wave*2-w/2,v,w,1);
+        }
+        c.globalAlpha=1;
+      }
+      if(site.kind==='sailing') lamp(c,0,-53,12,n*.75);
+      c.restore();
     }
   }));
 }

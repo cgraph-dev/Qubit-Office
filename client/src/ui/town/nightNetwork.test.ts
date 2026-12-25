@@ -1,3 +1,4 @@
+import { clubDecks } from './marinaPlan';
 import { zebras } from './yielding';
 import { pierEntrances } from './landingLights';
 import { it, expect } from 'vitest';
@@ -47,4 +48,10 @@ it('does not light the back path through the seaside hotel and observatory',()=>
   for(const x of [3458,4050]){
     expect(poles.filter(p=>Math.abs(p.x-x)<68)).toEqual([]);
   }
+});
+
+it('reserves the marina rooflines and the two approaches beside each counter',()=>{
+  const north=lightSites().filter(p=>p.path && p.y>=156 && p.y<=236);
+  for(const {x,aisle} of clubDecks)
+    expect(north.filter(p=>Math.abs(p.x-x)<=aisle+4)).toEqual([]);
 });
