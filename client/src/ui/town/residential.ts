@@ -13,7 +13,7 @@ import type { StreetLayer } from './frontage';
 import { groundPitch } from '../../art/town/projection';
 
 // Thresholds live on the same four-unit grid as the two district entrances.
-// Both districts use the same one-storey plus attic module.
+// Both districts use the same ground-floor module.
 const cottages = [492, 536, 580, 624, 676, 720, 764, 808].map((x, i) => ({
   x,
   y: i % 3 === 2 ? -28 : -24,
@@ -32,10 +32,12 @@ const terraces = [
   [1144, 420, 428],
   [1188, 420, 428],
 ].map(([x, y, lane]) => ({ x, y, lane, width: cityScale.terrace, district: 'homes' as const }));
-// Vertical extent is shared by the roof, pointer target and walk checks.
+// Ground depth stays independent of the upper floors. Step the elevations
+// down at the spring and the north lane where there is no rear clearance.
 export const residences = [...cottages, ...terraces].map((house) => ({
   ...house,
   height: cityScale.ridge,
+  upper: house.y===420 ? (house.x===1144 ? 30 : 23) : house.y===320 ? 12 : 0,
 }));
 type House = (typeof residences)[number];
 
@@ -88,7 +90,7 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
-  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-h.height/groundPitch-6 && y <= h.y+32);
+  return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
 }
 
 const schemes = [
@@ -109,11 +111,12 @@ function elevation(house: House, variant: number) {
   // Cache a high-resolution elevation. One 100-unit facade spans the
   // same 36 local units as the clickable lot, with the steps at y = 0.
   sprite.width = 240;
-  sprite.height = 288;
+  const extension=house.upper*36/house.height;
+  sprite.height = Math.ceil(6*(48+extension));
   beginWindows(sprite,house.district);
   const c = sprite.getContext('2d')!;
   c.scale(6, 6);
-  c.translate(20, 40);
+  c.translate(20, 40+extension);
   const [wall, sun, shade, door] = schemes[variant % schemes.length];
   const cottage = house.district === 'suburb';
   const { box: r } = tools(c);
@@ -144,8 +147,37 @@ function elevation(house: House, variant: number) {
     for (let u = 8 + (v % 2) * 6; u < 94; u += 12) r(u, v + 1, .7, 4, '#633f4a66');
   }
   if (!cottage) {
-    // Attached mansards fit within the surveyed attic height. Oriel panes
-    // use the same timed reflection and night mask as the lower casements.
+    // Grow the street wall between the entry and mansard, without
+    // stretching the street door, window occupants or the step animation.
+    const extra=100*house.upper/house.height;
+    if(extra){
+      const floors=house.upper>20?2:1;
+      const pitch=extra/floors;
+      for(let j=0;j<floors;j++){
+        const v=46-(j+1)*pitch;
+        r(3,v,94,pitch+2,ink);
+        r(5,v,87,pitch,wall);
+        r(92,v,4,pitch,shade);
+        for(const x of [10,37,64]){
+          r(x,v+3,23,pitch-6,ink);
+          for(const d of [2,12]){
+            r(x+d,v+5,9,pitch-10,'#4a91b6');
+            cutPane(c,x+d,v+5,9,pitch-10,(x+j+variant)%3===0,true);
+            r(x+d,v+5,9,1.3,'#c7ffff');
+            r(x+d,v+10,9,.9,shade);
+          }
+          if((x===37)!==(variant%2===0)){
+            for(let k=0;k<6;k++) r(x+1+k*4,v+pitch-10,1,7,ink);
+            r(x-1,v+pitch-10,25,1.4,ink);
+            r(x-1,v+pitch-11,25,1,cream);
+            ledge(c,x-2,v+pitch-3,27,3,shade,cream);
+          }
+        }
+        r(4,v+pitch-1,90,1,shade);
+      }
+    }
+    c.save();
+    c.translate(0,-extra);
     const cap = variant%3===0 ? '#286979' : variant%3===1 ? '#844143' : '#305482';
     r(2,7,96,39,ink);
     r(4,8,92,34,cap);
@@ -178,6 +210,7 @@ function elevation(house: House, variant: number) {
       }
     }
     ledge(c,1,45,98,4,cap,cream);
+    c.restore();
   } else {
     c.save();
     c.scale(1, 0.86);
@@ -295,6 +328,7 @@ export function residentialLayers(): StreetLayer[] {
   return residences.map((house, i) => {
     const { x, y, width, height } = house;
     const sprite = elevation(house, i);
+    const spriteHeight=sprite.height/6;
     return {
       x: x * 2,
       y: y * 2,
@@ -303,8 +337,8 @@ export function residentialLayers(): StreetLayer[] {
         c.translate(x * 2, y * 2);
         c.scale(width / 18, height / (18 * groundPitch));
         c.imageSmoothingEnabled = c.getTransform().a < 6;
-        paintWindows(c,sprite,-20,-40,40,48,t+i,night);
-        c.drawImage(sprite, -20, -40, 40, 48);
+        paintWindows(c,sprite,-20,8-spriteHeight,40,spriteHeight,t+i,night);
+        c.drawImage(sprite, -20, 8-spriteHeight, 40, spriteHeight);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
         const phase = (t * 0.19 + i * 0.37) % 1;
@@ -344,7 +378,7 @@ export function residentialLayers(): StreetLayer[] {
             c.globalAlpha = 0.52 * (1 - p);
             c.fillStyle = '#e5e9f2';
             c.beginPath();
-            c.ellipse(23 + p * 12, 4 - p * 22, 2 + p * 4, 2 + p * 2, 0, 0, 2 * Math.PI);
+            c.ellipse(23 + p * 12, 4 - house.upper*100/height - p * 22, 2 + p * 4, 2 + p * 2, 0, 0, 2 * Math.PI);
             c.fill();
           }
         }

@@ -43,3 +43,14 @@ it('links the two eastern rows around the spring without crossing the water', ()
     }
   }
 });
+
+it('steps upper floors below the preceding public lane and preserves the spring sightline',()=>{
+  const stepped=residences.filter(h=>h.upper>0);
+  expect(stepped).toHaveLength(4);
+  for(const home of stepped){
+    const lane=home.y===420 ? 328 : 252;
+    expect(home.y-(home.height+home.upper)/groundPitch).toBeGreaterThan(lane+6);
+    expect(home.x+home.width/2).toBeLessThan(1216-6);
+  }
+  expect(residences.filter(h=>h.x>1216).every(h=>!h.upper)).toBe(true);
+});
