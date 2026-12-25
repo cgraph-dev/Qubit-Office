@@ -168,3 +168,14 @@ December 25, baseline 53d75e1f and final 43c595cd. Reopened City_Visual_Overhaul
 |beach|8|7|8|7|6|8|Different wall construction and shades help close up. Shop spacing still uniform.|
 
 Build and typecheck passed. Vitest town UI and art plus world render, city, path and visit suites passed 767 tests in 124 files. Vite reported extensionless imports and the server bundle was flagged at 2.6 MB. [Desktop focus](file:///home/trick/Projects/Qubit-City-Review/world-dec25/keyboard.jpg) and [terminal crop](file:///home/trick/Projects/Qubit-City-Review/world-dec25/terminal.png) use local production demo main-BmfKp_pK.js on port 4789, 1800×980, seed 2, ten sessions. All 15 focused buttons were visible above the activity feed. Airport Enter and city return passed. See final/run.cjs and final/log. Night demo with 60 sessions at 1440×910 gave map p95 intervals 28, 30 and 30 ms, worst single frame 50 ms, no page errors in final/perf. These short runs do not establish sustained performance. No mobile, all-weather, exhaustive animation or live-provider verification in this pass.
+
+## Street fronts
+
+Baseline fbc18d0c, build ab06ede8, main-OmLkBXZN.js. Local [comparison](file:///home/trick/Projects/Qubit-City-Review/world-dec25/courts/compare.jpg), [day and night](file:///home/trick/Projects/Qubit-City-Review/world-dec25/courts/review.jpg) and [desktop captures](file:///home/trick/Projects/Qubit-City-Review/world-dec25/courts/live.jpg). The isolated renderer uses the same clear conditions and seed as Existing exteriors. Day and night review rows cover homes, civic, finance, cottages, eastern shops, western shops and berths. Self-review of sampled architecture / clarity / composition out of ten, other categories unscored.
+
+- Homes and cottages 8 / 8 / 7. The spring now has a planted bank and a second walk. The seven attic profiles still repeat across the court.
+- Civic and finance 8 / 8 / 8. The hotel piers now run down to the entrance. The finance view covers Bank, with only partial coverage of the other finance buildings.
+- Resort 8 / 8 / 7. Removed double palms over narrow passages and rechecked both halves. The hotel and shops have different heights but equal lot spacing persists.
+- Marina 7 / 8 / 7. Linked finger piers and widened the centre gap. The road spans still split the water visually at overview scale.
+
+Build and type checks passed. The same 124 focused test files passed 768 tests including the new spring walk. Vite extension warnings and the 2.6 MB server bundle advisory remain. Original [failed framing](file:///home/trick/Projects/Qubit-City-Review/world-dec25/courts/fail.jpg) put the beach button bottom at 914 px behind the feed at 770 px. Final 1800×980 demo, seed 2, ten sessions at 13h put it at 704 px. Hotel, Homes, Beach and Airport were focus-visible above the panel. Airport Enter and return passed without page errors. Scripts and logs are in the same courts folder. No new sustained-performance measurement.

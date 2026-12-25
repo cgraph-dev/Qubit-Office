@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Reformamos as fachadas das casas, apartamentos, hotel, delegacia, lojas da praia e do setor financeiro. A marina ganhou cais contínuos, e a câmera mantém a praia acima do painel de atividades.
 - Cidade — As fachadas, vitrines, telhados e lojas da praia ganharam novos detalhes. As calçadas e praças usam pedras alinhadas, e o nome do aeroporto deixa a entrada livre.
 - Cidade — A prefeitura, o hotel, a escola, as áreas residenciais, os serviços e o distrito de espetáculos ganharam novos volumes, coberturas e janelas iluminadas.
 - Cidade — Passar o cursor sobre outro endereço preserva a visibilidade do pedestre atrás da galeria financeira.

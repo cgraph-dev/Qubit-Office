@@ -62,7 +62,7 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Compare the residential courts and resort with boards 02 and 07 at district zoom. Rework the detached shop row and bare paved gaps around the small homes, keeping entrances and paths open. Check the revised block in normal play and on mobile.
+- [ ] **Resume here.** Reconstruct original ground floors in the eastern entertainment and service blocks. Compare the entrances, wall construction and shop windows directly against boards 04 and 07. Recheck the residential and resort changes on mobile.
 - [x] Package both briefs and the original ZIP with one reusable prompt. Verified both ZIPs, the package contents byte for byte, the 14 reference boards and local paths.
 - [x] Verify the recessed airport entrance by keyboard in the desktop demo at 43c595cd. See [terminal evidence](VISUAL_QA.md#existing-exteriors). The isolated renderer crops under `/home/trick/Projects/Qubit-City-Review/clearance/{before,final}/terminal-0.7.png` show the change at 8f76efd3. Build, types and 90 focused tests passed. The wider district and mobile interaction remain open.
 
@@ -111,3 +111,11 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 - [x] Move focus labels and inspect 15 desktop targets above the activity feed. Revision b0893154.
 - [x] Rework street elevations, airport halls, paving, turf, coastal shops, estate court, barn and fountains. Revisions b4cb8748, 91b26f44 and 43c595cd. Build, types and 767 focused tests passed.
 - [ ] Inspect each of the 49 destinations separately. Open checks include side entrances, unreviewed ancillary buildings, lot-specific floors, mobile framing and weather.
+
+### Street fronts at ab06ede8
+
+- [x] Rebuild the 15 original house fronts and seven attic elevations. Connect both east rows around the spring. See residential.ts and residential.test.ts, 822a8348, 83810a9b and ab06ede8.
+- [x] Rebuild the apartment entrance, police windows and hotel portico. Change financial street glazing and waterfront counters. See architecture.ts and resort.ts, e6d48527, 5e71acce and ab06ede8.
+- [x] Redistribute eight berths, link their quays and check berth access and launch clearance at e9bc52ed.
+- [x] Fix keyboard framing at 4a7c05af and recheck in the built desktop demo. [Street-front evidence](VISUAL_QA.md#street-fronts).
+- [ ] Review physical spacing of the six shops and remaining lot-specific walls. Mobile framing and full-world approval are open.
