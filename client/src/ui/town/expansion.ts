@@ -1,4 +1,4 @@
-import { inlet, islandSeat } from './marinaPlan';
+import { inlet, islandSeat, quaySeats } from './marinaPlan';
 import { gardenGateWidth } from '../../art/town/gardenPaths';
 import { boardwalkX, bridgeY, zooDeckRise } from './zooPath';
 import { shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, shops } from './resortLayout';
@@ -165,6 +165,7 @@ export const estateWalks = [
 ];
 export const publicSeats = [
   islandSeat,
+  ...quaySeats,
   ...estateSeats,
   ...readingSeats,
   ...studySeats,

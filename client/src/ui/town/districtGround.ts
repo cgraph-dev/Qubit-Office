@@ -1,9 +1,10 @@
+import { marinaDecks, marinaFronts } from './marinaFront';
 import { eastLots } from './eastLots';
 import { roadspec, markings } from './roadProfiles';
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
-import { docks, pierCenters, marinaSpans, islandSeat } from './marinaPlan';
+import { docks, pierCenters, quaySeats, marinaSpans, islandSeat } from './marinaPlan';
 import { bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
@@ -48,7 +49,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures());
+  layers.push(...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;
@@ -407,6 +408,7 @@ export function districtGround(layers: StreetLayer[]) {
       // Keep the entire y=328 walking axis free of furniture.
       for(let x=left;x<right;x+=38){
         const index = (x-left)/38;
+        if(quaySeats.some(([u])=>Math.abs(u-x)<50))continue;
         if(index%3===1) seat(c,x,316);
         else if(index%3===2) bed(c,x-11,316,22,index%2);
         else {
@@ -447,6 +449,7 @@ export function districtGround(layers: StreetLayer[]) {
       }
       for(const v of [4,6])box(u-2,end+v,5,.75,'#547282');
     }
+    marinaDecks(c);
     // A narrow garden shelf leaves the southern channel clear for boats.
     oval(3512,231,103,27,'#265064');
     oval(3512,229,102,26,'#dca969');

@@ -1,5 +1,5 @@
 import { seafront, shopPassages, deckY } from './resortLayout';
-import { docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
+import { clubDecks, quaySeats, docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
 import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
 import { expect, it } from 'vitest';
@@ -276,5 +276,37 @@ it('keeps the widened shop wings back from each passage centre',()=>{
     const left=seafront[i],right=seafront[i+1];
     expect(x-left.centre-left.half).toBeGreaterThanOrEqual(14);
     expect(right.centre-right.half-x).toBeGreaterThanOrEqual(14);
+  }
+});
+
+it('separates the marina galleries from boat wakes and connects both side aisles',()=>{
+  const [a,b]=lots.airport;
+  for(const {x,face,half,aisle} of clubDecks){
+    expect(aisle-half).toBeGreaterThanOrEqual(6);
+    expect(face+23).toBeLessThan(fairway[0]);
+    for(const {piers} of docks)for(const pier of piers)
+      expect(Math.abs(x-pier)).toBeGreaterThan(aisle+5+19+10);
+    for(const side of [-1,1]){
+      const u=x+side*aisle;
+      for(let y=164;y<=face+12;y+=4)expect(walking.walkable(u/4,y/4)).toBe(true);
+      expect(directions(a,b,u*2,2*(face+12)).slice(-2)).toEqual([u*2,2*(face+12)]);
+      expect(directions(u*2,2*(face+12),a,b).slice(-2)).toEqual([a,b]);
+    }
+    for(let u=x-aisle;u<=x+aisle;u+=4){
+      expect(walking.walkable(u/4,(face+12)/4)).toBe(true);
+      if(Math.abs(x-u)<half)expect(walking.walkable(u/4,face/4)).toBe(false);
+    }
+  }
+});
+
+it('links the four quay benches to the promenade without entering the fairway',()=>{
+  for(const [x,y] of quaySeats){
+    expect(y-15).toBeGreaterThan(fairway[1]);
+    expect(publicSeats).toContainEqual([x,y]);
+    for(const d of [-24,24]){
+      const path=directions(x*2,y*2,(x+d)*2,656);
+      expect(path.slice(-2)).toEqual([(x+d)*2,656]);
+      for(let i=1;i<path.length;i+=2)expect(path[i]/2).toBeGreaterThanOrEqual(y);
+    }
   }
 });

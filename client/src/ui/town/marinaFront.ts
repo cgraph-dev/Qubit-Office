@@ -1,0 +1,125 @@
+import { tools } from '../../world/render/drawingTools';
+import { bed, seat } from '../../art/town/horticulture';
+import { crown, gable, ledge } from '../../art/town/roofForms';
+import { glazing, sconce } from './facadeGlass';
+import { lamp } from './lamplight';
+import type { StreetLayer } from './frontage';
+import { clubDecks, quaySeats } from './marinaPlan';
+
+type C = CanvasRenderingContext2D;
+type Club = typeof clubDecks[number];
+const ink='#1c3045', cream='#fff1c5', brass='#efb255';
+const trim = {rental:'#107b80', sailing:'#2a526f', rescue:'#b3413a'};
+
+// Fixed piling shadows, copper-capped posts and boards below the live buildings.
+export function marinaDecks(c:C){
+  const {box,oval}=tools(c);
+  function deck(x:number,y:number,half:number,end:number){
+    box(x-half+3,y+3,half*2,end-y+1,'#153f5359');
+    box(x-half,y,half*2,end-y,ink);
+    for(let v=y+1;v<end-2;v+=3){
+      box(x-half+1,v,half*2-2,2.7,v%2?'#ce8752':'#bd7149');
+      box(x-half+1,v,half*2-2,.55,'#ffcb86');
+      for(let u=x-half+8+v%3;u<x+half;u+=16)box(u,v,.6,2.6,'#74453a');
+    }
+    for(const d of [-1,1]){
+      const u=x+d*(half-1);
+      box(u-1,y,2,end-y,'#78453d');
+      box(u-.5,y,1,end-y,brass);
+      for(let v=end;v>=y;v-=14){
+        box(u-2,v-5,4,7,ink);
+        box(u-1,v-4,2,5,'#99624a');
+        oval(u,v-5,2.4,1.3,ink);
+        oval(u,v-5.5,1.6,.8,cream);
+      }
+    }
+  }
+  for(const {x,face,aisle} of clubDecks){
+    deck(x,175,aisle+5,face+19);
+    box(x-aisle,face+17,aisle*2,1,cream);
+    for(const d of [-1,1]){
+      const u=x+d*(aisle-6);
+      oval(u,face+20,3.8,2.8,ink);
+      oval(u,face+20,2,1.4,'#598690');
+    }
+  }
+  for(const [x,y] of quaySeats){
+    deck(x,y-15,33,325);
+    seat(c,x,y,'coast');
+    for(const d of [-1,1]) bed(c,x+d*23-6,312,12,2);
+  }
+}
+
+function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
+  const {box,oval}=tools(c);
+  const color=trim[kind];
+  const high=kind==='sailing';
+  const roof=high?-40:-23;
+  box(-half+2,-17,2*half+2,22,'#1c203c59');
+  box(-half,roof,half*2,-roof,ink);
+  for(let y=roof+1;y<-2;y+=3){
+    box(1-half,y,half*2-2,2.8,high?'#d9b786':'#dd945f');
+    box(1-half,y,half*2-2,.7,cream);
+  }
+  function pane(x:number,y:number,w:number,h:number){
+    box(x-1,y-1,w+2,h+2,ink);
+    box(x,y,w,h,'#376889');
+    box(x,y,w,3,'#82cbd7');
+    glazing(c,x,y,w,h,time+x*.13+half,night);
+    box(x,y+3,w,.75,ink);
+    box(x+w/2-.45,y,.9,h,ink);
+    box(x-1,y+h,w+2,1,brass);
+  }
+  if(high){
+    for(let k=-2;k<=2;k++) pane(k*9-3.5,-37,7,11);
+    ledge(c,-half-1,-22,2*half+2,3,color,brass);
+    for(let x=-half;x<=half;x+=2)box(x,-28,.7,5,ink);
+    box(-half,-28,half*2,1,cream);
+    crown(c,-28,-58,56,17,'#307281',brass);
+    // A small lantern room and a wind pennant on the yacht club.
+    box(-7,-57,14,9,ink);
+    pane(-5,-56,10,6);
+    gable(c,-9,-64,18,8,'#458797',color,brass,cream);
+    box(-.6,-72,1.2,10,ink);
+    for(let i=0;i<10;i++)box(i,-72+i*.2+Math.sin(time*3-i*.5)*.8,1,5-i*.43,'#e85443');
+    for(const d of [-1,1])pane(d*15-5,-17,10,13);
+    pane(-6,-18,12,17);
+    box(-3,-8,6,1,brass);
+  }else{
+    gable(c,-half-2,-38,2*half+4,15,kind==='rental'?'#38a298':'#df6548',color,brass,cream);
+    pane(-half+4,-18,2*half-8,11);
+    box(-half+3,-8,2*half-6,7,color);
+    ledge(c,-half+2,-7,2*half-4,2,ink,brass);
+    if(kind==='rental'){
+      for(const d of [-6,0,6]){
+        oval(d,-11,2,5,ink);
+        oval(d,-11,1.5,4,d?'#ef7846':cream);
+      }
+    }else{
+      oval(0,-12,5,5,cream);
+      oval(0,-12,3,3,color);
+      for(const d of [-1,1])box(d*4-1,-13,2,2,color);
+    }
+  }
+  for(const d of [-1,1]){
+    box(d*(half-2)-1,-22,2,21,color);
+    sconce(c,d*(half-2),-12,night);
+  }
+  for(let i=0;i<8;i++)box(-half+i*half/4,-22,half/4,3,i%2?cream:color);
+}
+
+export function marinaFronts():StreetLayer[]{
+  return clubDecks.map(site=>({
+    x:site.x*2,y:site.face*2,
+    paint(c,t,_doors,n=0){
+      c.save();
+      c.translate(site.x*2,site.face*2);
+      c.scale(2,2);
+      clubhouse(c,site,t,n);
+      c.restore();
+    },
+    glow(c,_t,n){
+      for(const d of [-1,1])lamp(c,2*(site.x+d*(site.half-2)),2*(site.face-12),20,n*.72);
+    }
+  }));
+}

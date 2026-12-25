@@ -12,6 +12,22 @@ export const docks = [
   { club:3800, piers:[3808,3932], end:240 },
 ] as const;
 export const pierCenters = docks.flatMap(({piers}) => [...piers]);
+// Side aisles wrap the buildings and meet on the seaward apron.
+// Deck edges stay inside the gap between each pair of tied hulls.
+export const clubDecks = [
+  {kind:'rental', x:2676, face:212, half:14, aisle:20},
+  {kind:'sailing', x:3048, face:232, half:25, aisle:32},
+  {kind:'rescue', x:3872, face:216, half:17, aisle:24},
+] as const;
+export const quaySeats = [[2696,308],[3020,308],[3372,308],[3844,308]] as const;
+export const quayWalks = [
+  ...clubDecks.map(({x,face,aisle})=>
+    [x-aisle,164,x-aisle,face+12,x+aisle,face+12,x+aisle,164]),
+  ...quaySeats.flatMap(([x,y])=>[
+    [x-24,328,x-24,y+12,x+24,y+12,x+24,328],
+    [x,y,x,y+12],
+  ]),
+];
 export const dockWalks = docks.flatMap(({piers,end}) => piers.map(x =>
   [x-4,164,x-4,end,x+4,end,x+4,164]));
 export const fairway = [260,288] as const;
