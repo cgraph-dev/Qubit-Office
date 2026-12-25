@@ -8,7 +8,8 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
   mkdirSync(out,{recursive:true});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
-    const page=await browser.newPage({viewport:{width:1800,height:980},serviceWorkers:'block'});
+    const [width,height]=(process.env.CITY_VIEWPORT||'1800x980').split('x').map(Number);
+    const page=await browser.newPage({viewport:{width,height},hasTouch:width<900,serviceWorkers:'block'});
     const failures=[], results=[];
     page.on('pageerror',e=>failures.push(e.message));
     const host=process.env.CITY_URL||'http://127.0.0.1:4789';
@@ -20,12 +21,16 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
     const sites=page.locator('.town-map button[data-place]:has(.town-place-caption)');
     const ids=await sites.evaluateAll(nodes=>nodes.map(b=>b.dataset.place));
     assert.equal(new Set(ids).size,49);
-    await page.mouse.move(840,430);
-    await page.keyboard.press('Tab');
     const map=await page.locator('.town-map').boundingBox();
+    await page.mouse.move(map.x+map.width/2,map.y+map.height/2);
+    await page.keyboard.press('Tab');
     for(const id of ids){
       const button=page.locator('.town-map button[data-place="'+id+'"]').first();
-      if(id===ids[0])await page.mouse.wheel(0,-1500);
+      if(id===ids[0]){
+        await page.mouse.wheel(0,-1500);
+        await page.waitForTimeout(300);
+        await page.mouse.move(0,0);
+      }
       await button.focus();
       await page.waitForTimeout(360);
       const rect=await button.boundingBox();
