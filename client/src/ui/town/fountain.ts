@@ -17,8 +17,25 @@ export function basin(c: C, x: number, y: number) {
     [12, 1, '#48cbc5'],
   ] as const)
     oval(x, y + dy, r, r * 0.74, hue);
+  c.save();
+  c.lineWidth=.65;
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8;
+    c.strokeStyle='#98684e';
+    c.beginPath();
+    c.moveTo(x+17*Math.cos(a),y+12.6*Math.sin(a));
+    c.lineTo(x+19*Math.cos(a),y+14.1*Math.sin(a));
+    c.stroke();
+  }
+  for(const a of [.3,2.1,3.8,5.1]){
+    c.strokeStyle='#adffff';
+    c.beginPath();
+    c.ellipse(x,y+1,12,8.5,0,a,a+.48);
+    c.stroke();
+  }
+  c.restore();
   for (let i = 0; i < 24; i++) {
-    const a = (i * Math.PI) / 12;
+    const a = (i + .5) * Math.PI / 12;
     oval(x + 18 * Math.cos(a), y + 13.3 * Math.sin(a), 0.78, 0.6, i % 3 ? '#ae7958' : '#19576a');
   }
 }

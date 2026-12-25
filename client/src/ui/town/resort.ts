@@ -109,8 +109,16 @@ export function pavilion(c: C, x: number, style:number) {
   const { box } = tools(c);
   box(x - 56, 60, 118, 27, '#56383359');
   box(x - 52, 37, 104, 42, ink);
-  box(x - 51, 38, 102, 39, '#de9d63');
-  masonry(c,x-51,38,102,39,3);
+  const wall = ['#71bdbd','#e09057','#e0e5d7','#9bab76','#efa269','#c18475'][style];
+  box(x - 51,38,102,39,wall);
+  if(style===0 || style===3){
+    for(let y=42;y<77;y+=4){
+      box(x-51,y,102,1,'#132f5066');
+      box(x-51,y+1,102,1,'#fffada77');
+    }
+  }else masonry(c,x-51,38,102,39,3);
+  box(x-51,74,102,3,frame);
+  box(x-51,74,102,1,brass);
   const display=streetRoom(shopRooms[style],'window');
   // One uninterrupted interior per wing. Keep the centre for the transom,
   // lanterns and door, and put merchandise only in the west display.
@@ -120,6 +128,10 @@ export function pavilion(c: C, x: number, style:number) {
     box(a-14,48,28,25,brass);
     c.drawImage(display,a-13,49,26,22);
     box(a-13,49,26,5,'#77c5d555');
+    for(let k=0;k<10;k++){
+      box(a+5-k,55+k,4,1,'#b5efff45');
+      box(a+10-k,55+k,1,1,'#ffffff5c');
+    }
     box(a-13,54,26,1,frame);
     for(const d of [-7,0,7])box(a+d,49,1,5,brass);
     box(a-15,71,30,2,frame);
@@ -195,6 +207,15 @@ export function pavilion(c: C, x: number, style:number) {
     default:
       ledge(c,x-57,44,114,22,color,linen);
       ledge(c,x-36,24,72,14,'#413858','#ffbd62');
+  }
+  // Window shades sit outside the central door canopy.
+  for(const u of [x-49,x+19]){
+    box(u,46,30,6,'#16244c55');
+    box(u,44,30,5,frame);
+    for(let i=0;i<6;i++){
+      box(u+i*5,44,5,3,i%2?linen:color);
+      box(u+i*5,47,5,1,i%2?brass:frame);
+    }
   }
   ledge(c, x - 22, 48, 44, 12, ink, '#faca72');
   for (let i = -20; i < 20; i += 5) box(x + i, 49, 5, 4, i % 2 ? linen : color);

@@ -996,11 +996,21 @@ function estate(c: C) {
     blue = '#214366';
   // Pool west of the entry walk, fountain garden to the east.
   panel(7, 32, 210, 66, '#c7a275', '#916757');
-  for (let y = 34; y < 97; y += 5)
-    for (let x = 8; x < 215; x += 8) box(x, y, 7.6, 4.6, (x + y) % 3 ? '#e7c89a' : '#f5dbad');
+  lotFloor(c,'civic',8,33,208,64,1);
+  // A lapis and brass border follows the courtyard rather than each slab.
+  for(const x of [10,212]){
+    box(x,35,2,60,blue);
+    box(x,35,1,60,gold);
+  }
+  for(const x of [12,124])box(x,94,88,1,blue);
   panel(17, 63, 54, 29, marble);
   panel(20, 66, 48, 23, '#26b9be', '#166494');
-  box(22, 70, 44, 17, '#53dfd4');
+  box(22, 70, 44, 17, '#42d4d7');
+  for(let n=0;n<6;n++){
+    const u=24+(n*13)%32, v=74+(n*7)%11;
+    box(u,v,7,1,'#c7ffff99');
+    box(u+5,v-1,4,1,'#98f6ef');
+  }
   for (const x of [25, 31]) {
     panel(x, 62, 3, 13, marble);
     box(x, 62, 3, 2, ivory);

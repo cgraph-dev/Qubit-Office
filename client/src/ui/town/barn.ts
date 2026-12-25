@@ -24,7 +24,7 @@ export function barnWall(c:C){
   const {centre,sill,width,height}=barn;
   const top=sill-height;
   box(222,47,131,72,ink);
-  box(224,49,127,68,'#b55240');
+  box(224,49,127,68,'#ce4d35');
   for(let x=225;x<350;x+=5){
     box(x,50,1,65,'#82323a');
     box(x+1,50,.6,65,'#e38155');
@@ -32,7 +32,7 @@ export function barnWall(c:C){
   returns(c,222,52,131,66,8);
   box(223,98,128,20,'#a97657');
   masonry(c,223,98,128,20,4);
-  gable(c,215,3,145,55,'#4e6f80','#293858','#a23f36',cream,12);
+  gable(c,215,3,145,55,'#396899','#192e55','#a23f36',cream,12);
   for(const x of [224,348])box(x,58,3,59,cream);
   const view=streetRoom('farm','window');
   const y=barn.glassTop;
@@ -43,6 +43,12 @@ export function barnWall(c:C){
     box(x+9,y,1,17,ink);
     box(x,y+6,19,1,ink);
     box(x-3,y+18,25,2,'#edc78d');
+    for(const u of [x-6,x+21]){
+      box(u,y-1,4,19,ink);
+      box(u+1,y,2,17,'#29617c');
+      for(let j=1;j<17;j+=3)box(u+1,y+j,2,1,'#79bbcd');
+    }
+    ledge(c,x-5,y-3,29,4,'#285275',cream);
   }
   for(const x of barn.lanterns){
     box(x-3,58,6,9,ink);
