@@ -5,11 +5,17 @@ export const fairSign = { x:336, y:-70, width:40, height:16, stretch:.8 };
 
 // The train, painted platform and boarding point share one track origin.
 // Keep the route badge on the outside of the platform away from the train.
-export const platforms = railLines.map(line => line.stops.map(([x,y])=>{
+export const platforms = railLines.map(line => line.stops.map(([x,y,site])=>{
   const side=Math.sign(y-line.y);
   const edge=line.y+side*7;
   const top=Math.min(y,edge);
-  const sign={x:x-20,y:top,width:15,height:8};
+  // A carriage projects above the track. At Metro the station itself
+  // occupies the north edge, so use the open east end of that platform.
+  const sign={
+    x:x+(site==='station'?24:site==='theatre'?-15:-20),
+    y:side<0 ? Math.min(y,line.y-24) : top+4,
+    width:15,height:8,
+  };
   return {x,y,side,edge,top,depth:Math.abs(edge-y),sign,code:line.code};
 }));
 
@@ -36,6 +42,11 @@ export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platform
   c.fillStyle='#ffd45e';
   for(let k=-19;k<20;k+=5)c.fillRect(x+k,edge+(side>0?1:-2),4,1);
   c.translate(sign.x,sign.y);
+  if(side<0){
+    c.fillStyle='#22263f';
+    c.fillRect(6,8,2,2);
+    c.fillRect(4,10,6,1);
+  }
   c.fillStyle='#152842';
   c.fillRect(0,0,sign.width,sign.height);
   c.fillStyle=accent;

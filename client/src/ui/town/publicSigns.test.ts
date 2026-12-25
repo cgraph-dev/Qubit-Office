@@ -6,10 +6,12 @@ import {railCalls, railLines, trainAt} from './railSchedule';
 it('protects the fair marquee and every platform badge in projected coordinates',()=>{
   expect(publicSigns).toHaveLength(5);
   expect(publicSigns[0]).toMatchObject({x:640,y:-140*groundPitch,width:64});
-  platforms.flat().forEach(({x,top,depth,sign},i)=>{
-    expect(sign.y).toBeGreaterThanOrEqual(top);
-    expect(sign.y+sign.height).toBeLessThanOrEqual(top+depth);
-    expect(sign.x+sign.width).toBeLessThan(x);
+  platforms.flat().forEach(({x,edge,side,sign},i)=>{
+    const railY=edge-side*7;
+    // Allow 16 units north of the track centre for the raised carriage roof.
+    if(side<0)expect(sign.y+sign.height).toBeLessThanOrEqual(railY-16);
+    else expect(sign.y).toBeGreaterThan(railY+7);
+    expect(sign.x+sign.width<=x || sign.x>=x+21).toBe(true);
     expect(publicSigns[i+1].x).toBe(2*sign.x);
     expect(publicSigns[i+1].y).toBe(2*sign.y*groundPitch);
   });

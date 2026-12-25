@@ -861,11 +861,12 @@ function courtyard(c: C, id: string) {
     perimeter(c);
     crate(130,110);
   } else {
-    for (const x of [4, w - 38]) {
-      panel(x, h - 9, 34, 8, '#56535a');
-      for (let i = 0; i < 8; i++) box(x + 1 + i * 4, h - 8, 1, 6, '#c2b9a2');
+    // Leave room for the reader between the west railing and leaflet stand.
+    for (const [x,span] of [[4,28],[w-38,34]]) {
+      panel(x, h - 9, span, 8, '#56535a');
+      for (let i = 5; i < span-5; i+=4) box(x+i, h - 8, 1, 6, '#c2b9a2');
       panel(x + 1, h - 12, 4, 12, '#8b8390');
-      panel(x + 29, h - 12, 4, 12, '#8b8390');
+      panel(x + span-5, h - 12, 4, 12, '#8b8390');
     }
     for (let i = 0; i < 6; i++) panel(10 + i * 5, 66, 6, 8, i % 2 ? '#cb555f' : ivory);
     panel(81, 66, 16, 13, '#41647b');
