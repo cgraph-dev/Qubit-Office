@@ -33,9 +33,11 @@ export function openColonnade(c:CanvasRenderingContext2D,w:number,h:number,
     c.fillRect(x,y,width,height);
   };
   c.save();
-  // Close off any partial pane cut by the transfer beam.
+  // Close the former void with a glazed curtain wall. The avenue remains
+  // visible through the low-alpha panes, while the HQ elevation reads as a
+  // complete building instead of a hole cut through its lobby.
   fill(pier,top-12,w-2*pier,high-low+16,edge);
-  c.clearRect(pier,top,w-2*pier,high-low);
+  fill(pier+1,top,w-2*pier-2,high-low,'#1b385466');
   for(let i=pier+1;i<w-pier-2;i+=4){
     fill(i,top-11,3,6,'#33688d');
     fill(i,top-11,3,1,ice);
