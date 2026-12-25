@@ -1,3 +1,4 @@
+import {districts,districtRoof} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
 import { courtyard, returnWall } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
@@ -10,6 +11,7 @@ import { cutPane } from './windows';
 type Wing = [left:number,right:number,extra:number,bays:number];
 type Block = {stone:string; metal:string; accent:string; wings:Wing[]};
 const blocks: Record<string,Block> = {
+  ...districts,
   bank:{stone:'#d7e5df',metal:'#20416a',accent:'#ffcf84',wings:[[1,28,8,2],[28,70,12,4],[70,96,8,2]]},
   cafe:{stone:'#cc7660',metal:'#492640',accent:'#ffdfaa',wings:[[4,47,19,3],[47,99,15,4]]},
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[0,28,70,3],[28,78,150,4],[78,100,77,2]]},
@@ -20,6 +22,7 @@ const blocks: Record<string,Block> = {
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,22,2],[38,99,15,4]]},
 };
 export function rearCourts(c:CanvasRenderingContext2D,id:string,w:number,rise:number){
+  if(rise && districts[id]) districtRoof(c,id,w);
   if((id==='bank'||id==='cafe') && rise) courtyard(c,id,w,blocks[id].wings);
 }
 export const roofSection=(id:string)=>blocks[id]?.wings;
@@ -53,7 +56,7 @@ export function streetCutout(id:string,cx:number,base:number,w:number,h:number,r
 
 export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number){
   const block=blocks[id];
-  if(!block || id==='bank' || id==='cafe')return false;
+  if(!block || districts[id] || id==='bank' || id==='cafe')return false;
   const {stone,metal,accent,wings}=block;
   const ink='#19213f',lit='#fff4d6';
   const r=(x:number,y:number,width:number,height:number,color:string)=>{

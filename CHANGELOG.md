@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A prefeitura, o hotel, a escola, as áreas residenciais, os serviços e o distrito de espetáculos ganharam novos volumes, coberturas e janelas iluminadas.
 - Cidade — Passar o cursor sobre outro endereço preserva a visibilidade do pedestre atrás da galeria financeira.
 - Cidade — A galeria financeira ganhou vitrines altas e uma cobertura escalonada. A fachada fica translúcida quando encobre o pedestre acompanhado pela câmera.
 - Cidade — Ao focar a sede pelo teclado ou com um toque longo, a câmera enquadra o topo da torre e a entrada juntos.

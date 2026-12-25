@@ -152,7 +152,8 @@ it('frames the full street elevation and approach without enlarging hit areas', 
   const { cityRise } = await import('./metropolitan');
   const { groundPitch } = await import('../../art/town/projection');
   expect(Object.keys(commercialViews).sort()).toEqual([
-    'arcade','bank','brokerage','cafe','exchange','market','tech','tower'
+    'alley','arcade','bank','brokerage','cabaret','cafe','cinema','depot','exchange','fire',
+    'hall','homes','hotel','market','police','school','station','studio','suburb','tech','theatre','tower'
   ]);
   for (const [id, view] of Object.entries(commercialViews)) {
     const [x,y,w] = lots[id];
@@ -239,4 +240,28 @@ it('reveals a tracked pedestrian behind the hall without fading for the front wa
   expect(at(856,376)).toBe(false);
   expect(at(920,328)).toBe(false);
   expect(at(856,268)).toBe(false);
+});
+
+it('keeps district wings ordered, clear of uphill doors and visible to pedestrian tracking', async () => {
+  const { districts } = await import('./districtRoofs');
+  const { behindUpperFloors } = await import('./metropolitan');
+  const { frontageWidth, groundPitch } = await import('../../art/town/projection');
+  for (const [id, section] of Object.entries(districts)) {
+    const [x,y,width] = doors[id];
+    const w=frontageWidth(id,width), base=y-setback(id), h=facadeHeight(id,doors);
+    let previous=0;
+    for(const [a,b,rise,bays] of section.wings){
+      expect(a,id).toBeGreaterThanOrEqual(previous);
+      expect(b,id).toBeLessThanOrEqual(100);
+      expect((b-a)*w/100/bays,id).toBeGreaterThan(5);
+      const left=x+w*(a-50)/100, right=x+w*(b-50)/100;
+      for(const [other,[u,v]] of Object.entries(doors)){
+        if(v>=y || u<left-8 || u>right+8)continue;
+        expect(base-(h+rise+8)/groundPitch, id+' above '+other).toBeGreaterThan(v+6);
+      }
+      expect(behindUpperFloors(id,x,base,w,h,{x:left+right,y:2*(base-(h+rise/2)/groundPitch)}),id).toBe(true);
+      previous=b;
+    }
+    expect(behindUpperFloors(id,x,base,w,h,{x:2*x,y:2*y}),id).toBe(false);
+  }
 });
