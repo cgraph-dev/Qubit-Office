@@ -265,3 +265,16 @@ it('keeps district wings ordered, clear of uphill doors and visible to pedestria
     expect(behindUpperFloors(id,x,base,w,h,{x:2*x,y:2*y}),id).toBe(false);
   }
 });
+
+it('fits the council dome and west arcade between the public walks', async()=>{
+  const {districts}=await import('./districtRoofs');
+  const {frontageWidth}=await import('../../art/town/projection');
+  const edge=(id:string,side:number)=>doors[id][0]+side*frontageWidth(id,doors[id][2])/2;
+  const [a,b]=districts.hall.wings[1];
+  expect(a+b).toBe(100);
+  expect((b-a)*frontageWidth('hall',doors.hall[2])/100).toBeGreaterThan(45);
+  expect(edge('hotel',-1)-edge('hall',1)).toBeGreaterThanOrEqual(8);
+  expect(edge('bank',1)).toBeLessThan(480);
+  expect(edge('restaurant',1)).toBeLessThanOrEqual(516-4);
+  expect(edge('restaurant',-1)).toBeGreaterThan(400);
+});

@@ -51,7 +51,14 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
       rect(x+.5,y+3,width-1,18,metal);
       cutPane(c,x+1,y+4,width-2,14,i===3||i===6,true);
       rect(x+.5,y+8,width-1,.8,metal);
-      rect(x,y+21,width,1,accent);
+      // Recessed gallery at the base of the drum behind the clock.
+      rect(x,y+20,width,2,ink);
+      rect(x,y+20,width,1,accent);
+      rect(x+.5,y+22,width-1,12,metal);
+      cutPane(c,x+1,y+23,width-2,8,i%3===0,true);
+      rect(x+.8,y+28,width-1.6,.6,ink);
+      rect(x+.5,y+31,width-1,1,stone);
+      rect(x,y+32,width,1,accent);
       rect(x,y+1,.65,20,'#fffef3');
     }
     ellipse(spring+2,radius+1,4,ink);
@@ -65,9 +72,15 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
       for(let j=0;j<6;j++){
         const a=mid-half*Math.cos(j*Math.PI/6);
         const b=mid-half*Math.cos((j+1)*Math.PI/6);
-        rect(a+.5,y,b-a-.6,1.2,colors[j]);
+        rect(a+.5,y,Math.max(0,b-a-.6),1.2,colors[j]);
         rect(a,y,.55,1.2,j>3?'#a1c9ee':'#fff4c9');
       }
+    }
+    // Shaded and sunlit standing seams follow each meridian.
+    for(const u of [-.86,-.49,0,.49,.86]){
+      c.beginPath();
+      for(let j=0;j<=17;j++)c.lineTo(mid+u*radius*Math.sqrt(1-(j/18)**2),spring-j);
+      c.lineWidth=.65;c.strokeStyle=u>0?'#99bdee':'#fff4cf';c.stroke();
     }
     ellipse(spring,radius,2.4,'#102b61');
     ellipse(spring-.7,radius-.6,1.9,'#70b9ee');
@@ -80,7 +93,9 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
   for(const [a,b,height,bays] of wings){
     const x=w*a/100,span=w*(b-a)/100,y=-height;
     if(id==='hall' && height===high){
+      c.save();
       chamber(w/2,span/2,y);
+      c.restore();
       continue;
     }
     const side=Math.min(id==='hotel'?12:8,span*.22),face=span-side;
