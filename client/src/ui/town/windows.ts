@@ -33,6 +33,20 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   c.clearRect(x, y, w, h);
 }
 
+// A sky lobby removes whole bays from the elevation after construction.
+// Exclude those panes from the visitor pool and the separate night pass.
+export function removeWindowBays(c:C,left:number,top:number,right:number,bottom:number){
+  const facade=facades.get(c.canvas);
+  if(!facade)return;
+  const m=c.getTransform();
+  facade.panes=facade.panes.filter(p=>{
+    if(p.x+p.w<=m.e+m.a*left || p.x>=m.e+m.a*right ||
+       p.y+p.h<=m.f+m.d*top || p.y>=m.f+m.d*bottom)return true;
+    if(p.light)p.light.intensity=0;
+    return false;
+  });
+}
+
 // A balcony, pediment or marquee can cover glass added by the base design.
 // Sample the finished alpha mask once, on the first visit, never per frame.
 function lookout(sprite: HTMLCanvasElement, windows: Windows) {

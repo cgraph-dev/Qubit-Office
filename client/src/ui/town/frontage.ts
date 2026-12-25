@@ -1,3 +1,4 @@
+import { galleryOpening, openColonnade } from './civicGallery';
 import {streetOptics,type GroundPass} from './streetOptics';
 import { roofSection, rearCourts, cityRise, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
@@ -88,6 +89,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     g.fillRect(0, -rise, w, h + rise);
     g.restore();
   }
+  const opening=galleryOpening(id,cx,base,w,rise);
+  if(opening)openColonnade(g,w,h,opening);
   const x = cx * 2,
     y = base * 2;
   const left = x - w - pad * 2,
@@ -139,7 +142,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const eaves = new Map<number,HTMLCanvasElement>();
   const neon = ['cabaret', 'arcade', 'cinema', 'alley'].includes(id);
   let tall: StreetLayer | undefined;
-  const cutout = rise ? streetCutout(id,cx,base,w,h,rise) : undefined;
+  const cutout = rise ? streetCutout(id,cx,base,w,h,rise,opening) : undefined;
   let compact: StreetLayer | undefined;
   const extra = id === 'tower' ? (elevationTarget(id) ?? h) - h : 0;
   return {
