@@ -87,3 +87,9 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [x] Add cast shadows, rain reflections, reflected skyline and distinct HQ and Lab displays. See [visual review](VISUAL_QA.md#commercial-light-and-materials-at-00d50937).
 - [ ] Benchmark approval remains open. Compare street density, shadows and glazing with the ZIP before wider rollout.
 - [ ] Migrate the remaining district inventory and verify the full interaction and visual matrix on the resulting map.
+
+### Finance boulevard at aebde4e0
+
+- [x] Replace the hairpin with a shared road and traffic curve, relocate the FX and Arcade frontages and cross at the trading row. Source in client/src/ui/town/commercialPlan.ts, geography.ts, coast.ts and harbor.ts. The commercial.test.ts regression checks street geometry, gallery exclusion and walking access. See [visual review](VISUAL_QA.md#finance-boulevard-at-aebde4e0).
+- [x] Rebuild the stepped HQ and Tech Hub sections, shop marquees and gallery using metropolitan.ts and passages.ts. Keep interiors unchanged.
+- [ ] Resolve how the HQ and Tech Hub silhouette obscures traffic behind the buildings at normal zoom while preserving recognizable skyline and plaza access. Compare density to boards 01, 06 and 08 again. Owner review remains open before rollout.
