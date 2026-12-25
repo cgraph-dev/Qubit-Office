@@ -22,7 +22,7 @@ import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marke
 type C = CanvasRenderingContext2D;
 const walls = new Map<string, HTMLCanvasElement>();
 const smallWalls = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
-const ink = '#30293c';
+const ink = '#15294a';
 const ivory = '#fff1cb';
 
 function brushes(c: C) {
@@ -33,6 +33,12 @@ function brushes(c: C) {
   function panel(x: number, y: number, w: number, h: number, color: string, edge = ink) {
     box(x, y, w, h, edge);
     box(x + 1, y + 1, w - 2, h - 2, color);
+    if(w>=8 && h>=6){
+      box(x+1,y+1,w-2,.7,'#fff4d276');
+      box(x+1,y+1,.6,h-2,'#fffad955');
+      box(x+w-2.5,y+1,1.5,h-2,'#12234157');
+      box(x+1,y+h-2.25,w-2,1.25,'#14204352');
+    }
   }
   function shape(color: string, ...points: number[]) {
     c.beginPath();
@@ -331,12 +337,19 @@ function terminal(c: C) {
   }
   // All elevations share a floor height, sill and cornice. Keep the
   // loading lane at 115 and the passenger threshold behind the plaza.
-  const teal = '#22656d', slate = '#203854', brass = '#ffc579';
+  const teal = '#185fa5', slate = '#152e5b', brass = '#ffbf52';
   function hall(x:number, top:number, width:number, base:number) {
-    panel(x,top,width,base-top,'#dfba8e');
+    panel(x,top,width,base-top,'#e0edf5');
     masonry(c,x+1,top+1,width-2,base-top-2,3);
     returns(c,x,top,width,base-top,2);
     panel(x,base-4,width,4,slate);
+    // Continuous passenger gallery in front of the structural wall.
+    box(x+3,top+3,width-6,11,slate);
+    box(x+3,top+4,width-6,8,'#338bc3');
+    for(let i=x+5;i<x+width-4;i+=5){
+      box(i,top+4,1,9,'#defaff');
+      box(i+1,top+4,.6,9,teal);
+    }
     for(const u of [x+1,x+width-4]){
       box(u,top,3,base-top-1,teal);
       box(u,top, .7,base-top-1,ivory);
@@ -372,9 +385,20 @@ function terminal(c: C) {
   shape('#8c665b',151,77,154,77,160,120,154,120);
   // The lift core continues beneath a supported gallery. Keep the
   // observation glass inside the splayed corners of the cab.
+  // Splayed concrete legs with a recessed equipment stack and landings.
+  for(const side of [-1,1]){
+    const a=145+side*7,b=145+side*14;
+    shape(ink,a-2,80,a+2,80,b+2,118,b-2,118);
+    shape('#eaf3ff',a-1.3,80,a+.3,80,b+.3,117,b-1.3,117);
+  }
   panel(140,80,10,40,teal);
   for(let y=86;y<=102;y+=8) glass(142,y,6,5);
-  for(const u of [137,152]) box(u,83,1,33,brass);
+  for(const y of [92,108]){
+    const half=y===92?9:12;
+    ledge(c,145-half,y,half*2,2,slate,brass);
+    for(let i=145-half;i<=145+half;i+=3)box(i,y-3,.6,3,ink);
+    box(145-half,y-3,half*2,.55,ivory);
+  }
   ledge(c,129,116,32,3,slate,brass);
   panel(128,119,34,3,slate);
   panel(140,110,10,12,slate);
@@ -867,7 +891,7 @@ function block(c:C,id:'borough'|'redstreet') {
   const {box,panel,shape,sign,glass}=brushes(c);
   const neon=id==='redstreet';
   const [rim,face,brass,light]=finishes[districtStyle(id)];
-  const wall=neon?'#973e60':'#ba7046';
+  const wall=neon?'#c22863':'#e0833b';
   // Shallow paired wings flank a deeper stairwell or theatre marquee.
   for(const x of [6,100]){
     panel(x+10,9,10,26,wall);
@@ -876,7 +900,7 @@ function block(c:C,id:'borough'|'redstreet') {
     panel(x,38,42,106,wall);
     masonry(c,x+1,39,40,104,4);
     returns(c,x,39,42,104,3);
-    gable(c,x-2,16,46,23,neon?'#b6507f':'#cc7952',neon?'#55274c':'#793647',wall,ivory);
+    gable(c,x-2,16,46,23,neon?'#a62961':'#bc3925',neon?'#55274c':'#793647',wall,ivory);
     panel(x+16,31,10,6,rim);
     for(let i=0;i<3;i++) box(x+17+i*3,32,1.8,4,light);
     ledge(c,x-1,42,44,3,face,brass);
@@ -899,10 +923,10 @@ function block(c:C,id:'borough'|'redstreet') {
       box(x+4,y+15,34,.5,brass);
     }
   }
-  panel(47,25,54,119,neon?'#622947':'#ce945f');
+  panel(47,25,54,119,neon?'#541c4f':'#f1ae63');
   masonry(c,48,26,52,117,3);
   returns(c,47,28,54,115,5);
-  gable(c,44,1,60,26,neon?'#994771':'#5b728c',neon?'#52294b':'#2c3b55',wall,ivory);
+  gable(c,44,1,60,26,neon?'#c23765':'#2366a0',neon?'#52294b':'#2c3b55',wall,ivory);
   ledge(c,44,28,60,4,face,brass);
   for(let i=0;i<3;i++)box(68+i,18+1.6*i,12-2*i,1,ink);
   if(neon){

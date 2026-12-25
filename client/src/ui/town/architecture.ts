@@ -14,9 +14,9 @@ import { eaves, clockFace, neighbourhood, theatreWings, timberStation, coachHous
 import { residentialRoof, roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
-const ink = '#25233d',
-  cream = '#fff0c8',
-  gold = '#ffd164',
+const ink = '#132546',
+  cream = '#fff3d6',
+  gold = '#ffbd47',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
@@ -254,8 +254,8 @@ export function building(
   if (civic) {
     const hall = id === 'hall', school = id === 'school';
     const signY = civicSignY(id, w, h);
-    const stone = hall ? '#efdab0' : school ? '#e5b97f' : '#983c49';
-    const frame = hall ? '#275460' : school ? '#81343a' : '#5c233e';
+    const stone = hall ? '#f5eadd' : school ? '#ffc06f' : '#b32843';
+    const frame = hall ? '#244374' : school ? '#862d26' : '#5f1a37';
     box(4, 36, 92, 60, frame);
     box(6, 39, 88, 54, stone);
     masonry(c, 7, 40, 86, 52, hall ? 5 : 3);
@@ -310,10 +310,10 @@ export function building(
       box(35, 52, 30, 44, '#841836');
       for (const d of [37, 40, 59, 62]) r(d, 53, 2, 36, red);
     } else {
-      box(37, 11, 26, 32, id === 'hall' ? '#dba669' : '#a64138');
+      box(37, 11, 26, 32, id === 'hall' ? '#f6e2bb' : '#a64138');
       for (const x of [38, 60]) r(x, 14, 2, 26, cream);
       returns(c, 37, 11, 26, 23, 5);
-      if (id === 'hall') crown(c, 34, 0, 32, 12, red, cream);
+      if (id === 'hall') crown(c, 34, 0, 32, 12, blue, cream);
       else eaves(c, 33, 5, 34, 7, 4);
       clockFace(c, id, w, h);
       if (school) {
@@ -326,13 +326,26 @@ export function building(
       }
     }
     if (hall) {
+      // Recess the entrance behind a limestone portico on the civic axis.
+      for (const x of [3,26,68,91]) {
+        r(x+1,46,6,47,'#152c5377');
+        for(let i=0;i<8;i++){
+          r(x,46+i*5.7,5.5,5.4,'#b1bdd3');
+          r(x,46+i*5.7,4.2,5.1,'#fff7dd');
+        }
+      }
       ledge(c, 26, signY + 13, 48, 2, frame, gold);
       for (const x of [4, 73]) ledge(c,x,39,23,3,frame,gold);
     }
     for (const d of [4, 27, 33, 62, 68, 91]) {
       box(d, 45, 5, 49, cream);
       r(d + 1, 49, 1, 40, '#ffffffa6');
-      r(d + 3, 49, 1, 40, '#ab7e5b');
+      r(d + 3, 49, 1, 40, hall?'#7b90b3':'#ab7e5b');
+      if(hall){
+        r(d+1.6,48,.5,41,'#c1c6cb');
+        r(d+2.6,48,.5,41,'#d7cdb5');
+        ledge(c,d-1,88,7,2,frame,cream);
+      }
       r(d, 89, 5, 1, '#8e624e');
       box(d - 1, 91, 7, 5, '#c49b71');
       box(d - 1, 43, 7, 4, gold);
@@ -387,7 +400,7 @@ export function building(
     const { canopy, inner, span, wings } = residentialElevation(w, h);
     const frame = lodge ? '#284961' : '#613e42';
     const trim = lodge ? '#68acaf' : '#db945b';
-    box(5, 20, 90, 77, lodge ? '#e2bb85' : '#b9704e');
+    box(5, 20, 90, 77, lodge ? '#ffdc9b' : '#e88848');
     if (lodge) {
       for (let v = 26; v < 95; v += 5) {
         r(6, v, 88, 1, '#955d48');
@@ -396,7 +409,7 @@ export function building(
     } else masonry(c, 6, 24, 88, 71, 4);
     c.save();
     c.scale(1, .49);
-    residentialRoof(c, lodge ? '#408799' : '#994c42', lodge ? '#223953' : '#593345', '#deb579', lodge);
+    residentialRoof(c, lodge ? '#247baf' : '#d44324', lodge ? '#223953' : '#593345', '#deb579', lodge);
     c.restore();
     ledge(c, 4, 23, 92, 3, frame, cream);
     // The stairwell ends above the porch even where the rear street caps the roof.
@@ -435,7 +448,7 @@ export function building(
   } else if (retail || id === 'hotel') {
     const hotel = id === 'hotel';
     const color = id === 'market' ? '#407955' : red;
-    box(4, 16, 92, 81, hotel ? '#d8b98f' : '#bd825a');
+    box(4, 16, 92, 81, hotel ? '#f5e2bd' : '#e98c49');
     masonry(c, 5, 17, 90, 78, hotel ? 5 : 3);
     if (id === 'cafe') {
       gable(c, 1, 0, 98, 23, '#477b87', '#243854', '#a35446', cream, 9);
@@ -447,6 +460,13 @@ export function building(
         if (y >= 54 && (x===31 || x===56)) continue;
         if (hotel) box(x - 2, y - 2, 17, 21, teal);
         glass(x, y, 13, 16, (x + y) % 3 !== 0);
+        if (hotel && y<75) {
+          // Recessed French windows, cantilevered stone base and iron rail.
+          ledge(c,x-1,y+17,15,2,'#1d3d5e',cream);
+          r(x-1,y+12,15,4,'#14365666');
+          for(let k=0;k<8;k++)r(x-1+k*2,y+12,.6,4,ink);
+          r(x-1,y+12,15,.8,gold);
+        }
         if (retail) {
           box(x - 1, y + 13, 15, 4, '#34764e');
           for (let j = 0; j < 4; j++) disc(x + 2 + j * 3, y + 13, 1.2, j % 2 ? '#ff8b89' : cream);
@@ -542,8 +562,8 @@ export function building(
     door();
   } else if (id === 'hospital' || id === 'police') {
     const med = id === 'hospital';
-    box(3, 29, 94, 67, med ? '#dedce1' : '#797b90');
-    const frame = med ? '#346877' : '#273952';
+    box(3, 29, 94, 67, med ? '#ecf6ff' : '#91a5c9');
+    const frame = med ? '#165a9e' : '#112f60';
     const coping = med ? '#fff6df' : '#d6aa66';
     masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
     roofDeck(c, id);
@@ -558,6 +578,11 @@ export function building(
         for (const y of [35, 51]) {
           r(x - 1, y - 1, 27, 14, frame);
           glass(x, y, 25, 12, false);
+          for(const j of [6,12,18]){
+            r(x+j,y,1.1,12,'#103d78');
+            r(x+j,y,.35,12,'#f3ffff');
+          }
+          r(x-1,y+12,27,2,'#2163a4');
           ledge(c, x - 1, y + 12, 27, 2, frame, coping);
         }
         box(x - 1, 66, 27, 10, cream);
@@ -588,7 +613,7 @@ export function building(
         ledge(c, x, 88, 25, 3, '#60433a', coping);
       }
     }
-    box(37, 26, 26, 68, med ? '#fcf5e4' : '#6a7899');
+    box(37, 26, 26, 68, med ? '#fbfbef' : '#456896');
     returns(c, 37, 26, 26, 68, 4);
     ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
     insignia(c, id, 50, med ? 45 : 49, med ? 11 : 8, w/h);
@@ -620,11 +645,16 @@ export function building(
     const fire = id === 'fire',
       station = id === 'station',
       secure = id === 'prison';
-    const trim = fire ? '#bc3934' : station ? '#168a91' : secure ? '#575967' : '#9d6242';
+    const trim = fire ? '#d53127' : station ? '#097ea2' : secure ? '#41587b' : '#bb5733';
     const wallTop = station ? 35 : 17;
     box(4, wallTop, 92, 97 - wallTop, trim);
     masonry(c, 5, wallTop + 1, 90, 94 - wallTop, 4);
     if (!station) roofDeck(c, id);
+    for(const x of [4,91]){
+      box(x,wallTop+6,5,89-wallTop,'#284776');
+      r(x+.8,wallTop+7,1,86-wallTop,'#bde0fa');
+      for(const v of [wallTop+9,57,84])ledge(c,x-.5,v,6,2,ink,fire?gold:cream);
+    }
 
     if (fire || id === 'depot') {
       const bay = serviceOpening(fire ? 'fire' : 'depot', w, h);
@@ -854,11 +884,18 @@ export function building(
     banner(names[id],edge,signY);
     door();
   } else {
-    const wall = id === 'studio' ? '#9a503f' : id === 'cinema' ? '#753447' :
-      id === 'alley' ? '#20475c' : id === 'arcade' ? '#383662' : night ? '#523350' : '#456d7d';
+    const wall = id === 'studio' ? '#30649a' : id === 'cinema' ? '#ae2740' :
+      id === 'alley' ? '#154288' : id === 'arcade' ? '#383662' : night ? '#802c63' : '#356790';
     const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, 3);
+    // Fluted theatre piers flank the original sign and animated doors.
+    for(const u of [5,90]){
+      box(u,24,5,70,wall);
+      r(u+.7,25,.75,68,trim);
+      r(u+2,25,1.3,68,ink);
+      for(let j=0;j<12;j++)r(u+2,27+j*5.6,1.3,2,night?'#ffe0a2':'#93e4ff');
+    }
     if (id === 'studio') {
       // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
       ledge(c, 4, 11, 92, 10, '#633442', '#efc184');

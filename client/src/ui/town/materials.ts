@@ -44,7 +44,7 @@ export function masonry(c: C, x: number, y: number, w: number, h: number, unit: 
 // Oblique roof planes stay inside the lot. The facade and the front step share
 // the same baseline even on short shop lots.
 export function roofDeck(c: C, id: string) {
-  const ink = '#212239',
+  const ink = '#142344',
     trim = '#e5cb9a';
   const hip = ['hall', 'restaurant'].includes(id);
   const hospital = id === 'hospital' || id === 'police';
@@ -70,15 +70,15 @@ export function roofDeck(c: C, id: string) {
   const face = hip
     ? slate
       ? '#405979'
-      : '#bd5041'
+      : '#3365a8'
     : metal
-      ? '#287777'
+      ? '#196d94'
       : neon
-        ? '#763657'
+        ? '#7f2856'
         : financial
           ? '#396381'
-          : '#59657e';
-  const shadow = hip ? (slate ? '#2a3756' : '#772f37') : metal ? '#17404c' : '#343955';
+          : '#425d87';
+  const shadow = hip ? (slate ? '#2a3756' : '#183566') : metal ? '#17404c' : '#343955';
   poly(ink, l - 1, eave + 3, l + inset - 1, v - 1, r - inset + 1, v - 1, r + 1, eave + 3);
   poly(face, l, eave, l + inset, v, r - inset, v, r, eave);
   const slope = c.createLinearGradient(0,v,0,eave);
@@ -255,8 +255,8 @@ export function roofDeck(c: C, id: string) {
 // HQ Street's recessed sash. Fit the frame within the allocated bay, even
 // on the closely spaced terminal windows. Only the sill extends underneath.
 export function windowBay(c: C, x: number, y: number, w: number, h: number, lit = false, surround = false) {
-  const ink = '#293149', cream = '#e9d8b5';
-  const frame = lit ? '#854b46' : '#287678';
+  const ink = '#11284c', cream = '#fff2d6';
+  const frame = lit ? '#a84e30' : '#2860a2';
   c.save();
   c.translate(x, y);
   c.scale(w / 30, h / 31);
@@ -278,7 +278,14 @@ export function windowBay(c: C, x: number, y: number, w: number, h: number, lit 
   }
   r(2, 7, 26, 2, ink);
   r(3, 8, 24, 1, lit ? '#bd7354' : '#539094');
-  cutPane(c, 4, 9, 22, 15, lit);
+  cutPane(c, 3, 8, 24, 18, lit);
+  // Recessed transom, sill flashing and a narrow shadow cast by the lintel.
+  r(3,8,24,2.1,'#0b214b70');
+  r(3,10,1,16,'#a9eeff99');
+  r(26,9,1,17,'#16265085');
+  r(3,25,24,1,lit?'#ffcd76':'#8bdcff');
+  r(1,27,28,2,ink);
+  for(const u of [2,24])r(u,27,4,1,cream);
   panel(surround ? -3 : -1, 29, surround ? 36 : 32, 5, cream);
   c.restore();
 }
