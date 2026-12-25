@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A torre mantém a vista livre ao seguir agentes ou passar o mouse sobre a visão geral.
 - Cidade — O rio do Bosque dos Vagalumes agora acompanha as quedas e a lagoa, com pedras, juncos e reflexos de correnteza.
 - Cidade — A decoração de Natal permanece nas fachadas, sem a camada duplicada sobre visitantes e entradas.
 - Cidade — A luz das entradas acompanha as soleiras e reflete no piso molhado, por baixo dos pedestres.

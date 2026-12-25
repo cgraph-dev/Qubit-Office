@@ -1166,6 +1166,8 @@ export function cityMap(
     const person = crowd.get(id);
     const agent = ctx.agent(id);
     if (!person || !agent || !canVisit(agent, ctx.dismissed) || !connected(ctx)) return;
+    dismissTower();
+    inspectAfter = Infinity;
     const offset = localPosition(person);
     const x = person.x + (offset?.x ?? 0);
     const y = person.y + (offset?.y ?? 0);
@@ -2414,7 +2416,10 @@ export function cityMap(
           continue;
         // The tall projection is temporary so the blocks behind HQ remain
         // reachable. The pointer target is always the original lobby lot.
-        const inspect = layer.skyline && (map.dataset.inspectTower || now >= inspectAfter || headquarters?.matches(':focus-visible'));
+        const inspect = layer.skyline && !follow.value && (
+          map.dataset.inspectTower || headquarters?.matches(':focus-visible') ||
+          (scale >= .78 && now >= inspectAfter && !drag && !quiet.checked)
+        );
         const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer;
         streetMask ??= visibleLayer.streetMask;
         visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);
