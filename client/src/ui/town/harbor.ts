@@ -1,3 +1,4 @@
+import { commercialLots, commercialWalks } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -46,8 +47,7 @@ import { elevationSortKey } from './elevation';
 export const width = 4592 * 2,
   height = 1112 * 2;
 const mainland: Record<string, Lot> = {
-  tower: [736, 596, 108, 136],
-  market: [600, 504, 80, 74],
+  ...commercialLots,
   hall: [532, 260, 112, 94],
   hotel: [652, 260, 110, 96],
   police: [996, 284, 120, 75],
@@ -62,12 +62,12 @@ const mainland: Record<string, Lot> = {
   ...Object.fromEntries(Object.entries(eastLots).map(([id, plot]) => [id, plot.lot])),
   airport: [1740,136,720,134],
   cabaret: [2080, 536, 96, 130],
-  arcade: [972, 536, 68, 90],
+
   alley: [2212, 536, 88, 122],
-  exchange: [648, 404, 90, 74],
-  brokerage: [736, 404, 68, 78],
+
+
   bank: [444, 432, 70, 88],
-  tech: [888, 520, 94, 94],
+
   studio: [2080, 312, 96, 104],
   restaurant: [460, 504, 93, 58],
   square: [540, 420, 112, 112],
@@ -336,21 +336,22 @@ street(332, 448, 368, 448, 408, 448, 408, 440, 444, 440);
 street(444, 432, 444, 440, 480, 440, 516, 444, 516, 524);
 street(460, 504, 460, 524);
 street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
-street(652, 408, 652, 416);
-street(736, 404, 736, 412);
+for (const walk of commercialWalks) street(...walk);
 street(772, 360, 820, 360, 824, 320);
 street(820, 360, 820, 408);
 street(756, 412, 756, 444, 816, 444, 816, 556, 1016, 556, 1016, 448, 944, 432, 944, 412, 836, 412);
 
-street(888, 520, 888, 556);
-street(972, 536, 972, 556);
+street(912, 444, 912, 556);
 
 street(1120, 248, 1120, 288, 1120, 356, 1120, 424, 1076, 424, 1016, 452);
 street(1076, 424, 1104, 424, 1104, 472, 1104, 516, 1164, 516);
 street(532, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
 street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
-street(736, 596, 736, 632);
+street(736, 600, 736, 632);
+street(600, 412, 600, 420, 532, 420);
+street(676, 460, 676, 600);
+street(676, 460, 700, 444, 756, 444);
 street(904, 556, 904, 592, 816, 592);
 street(608, 600, 608, 632);
 street(608, 592, 608, 600);
