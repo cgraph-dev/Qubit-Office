@@ -83,5 +83,7 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 
 - [x] Add recessed Bank and Café floors above their existing podiums and fit all eight commercial elevations in the keyboard camera. See client/src/ui/town/{blockDepth,frontage,harbor,metropolitan,commercial.test}.ts and [captures and test results](VISUAL_QA.md#west-plaza-and-office-returns-at-79c94f64).
 - [x] Close the triangular gaps at the base of projected returns exposed by the first render at c68c4025. Inspect the new corner glazing and deck joints in the rebuilt client.
-- [ ] Resolve remaining rear street visibility behind the Bank, especially traffic passing the junction. Benchmark direction submitted for owner review. Keep citywide rollout open.
+- [x] Lower the west roofline to clear the street behind the Bank. See the [west comparison](file:///home/trick/Projects/Qubit-City-Review/clearance/clerestory/comparison.png) and commercial clearance test at cbfd5223.
+- [x] Add cast shadows, rain reflections, reflected skyline and distinct HQ and Lab displays. See [visual review](VISUAL_QA.md#commercial-light-and-materials-at-00d50937).
+- [ ] Benchmark approval remains open. Compare street density, shadows and glazing with the ZIP before wider rollout.
 - [ ] Migrate the remaining district inventory and verify the full interaction and visual matrix on the resulting map.

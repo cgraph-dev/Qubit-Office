@@ -1,7 +1,8 @@
 # Changelog
 
 ## Não lançado
-- Cidade — O banco e o café ganharam andares recuados sobre as fachadas originais. As torres comerciais agora têm paredes laterais e esquinas envidraçadas.
+- Cidade — No centro comercial, a posição do sol orienta as sombras e a chuva traz reflexos das fachadas ao piso. A sede ganhou um átrio envidraçado e o laboratório exibe amostras iluminadas.
+- Cidade — Galerias baixas com telhados de cobre deixam a rua atrás do banco e do café à vista. As torres comerciais agora têm paredes laterais e esquinas envidraçadas.
 - Cidade — A bolsa deixa a faixa de pedestres livre. A câmera enquadra as seis fachadas comerciais acima do painel de atividade ao navegar pelo teclado.
 - Cidade — A sede, a bolsa, o mercado, o laboratório, a corretora e o fliperama ganharam novas fachadas e acessos ao redor da praça.
 - Cidade — O aeroporto ganhou uma galeria abobadada, relógio, bancos e praça recuada junto à travessia.
