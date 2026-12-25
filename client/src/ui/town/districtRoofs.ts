@@ -31,6 +31,15 @@ export const districts:Record<string,Section>={
   depot:wing('works','#ca9872','#364360','#efb860',[4,27,30,4],[27,68,17,7],[68,96,24,4]),
   fire:wing('works','#d36a52','#463748','#ffd176',[4,35,21,3],[35,65,41,3],[65,96,21,3]),
 };
+// Normalized cuts keep both the backing pane and its masonry surround
+// on the same axis. Suites widen toward the central loggia. Dispatch
+// offices use horizontal ribbons flanking the glazed stairwell.
+export function bayCuts(id:string,bays:number,central:boolean){
+  if(id==='hotel')return [0,.105,.21,.33,.50,.67,.79,.895,1];
+  if(id==='police')return central?[0,.27,.73,1]:[0,.33,.67,1];
+  return Array.from({length:bays+1},(_,i)=>i/bays);
+}
+
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:number){
   const {style,stone,metal,accent,wings}=districts[id];
   const ink='#192238';
@@ -109,7 +118,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
     const depth = base-y-7;
     const rows=id==='cafe' ? 2 : Math.max(1,Math.round((depth-1)/18));
     const floor=depth/rows;
-    const pitch=(face-3)/bays;
+    const edges=bayCuts(id,bays,height===high).map(t=>x+1.5+(face-3)*t);
     // Roof and vertical return share the same vanishing offset.
     c.fillStyle=ink;
     c.beginPath();
@@ -125,14 +134,41 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
       const v=y+7+i*floor;
       rect(x+1,v,face-2,floor-1,style==='glass'?ink:stone);
       for(let j=0;j<bays;j++){
-        const u=x+1.5+j*pitch;
+        const u=edges[j], pitch=edges[j+1]-u;
+        if(id==='police' && height!==high){
+          const h=floor*.53;
+          rect(u,v,pitch,floor-1,stone);
+          rect(u,v+1,pitch,2,metal);
+          rect(u,v+3,pitch,h+1.5,ink);
+          cutPane(c,u+.45,v+4,pitch-.9,h,(i+j+a)%4===1,true);
+          rect(u+1,v+4,pitch-1,.8,'#dcfbff77');
+          rect(u,v+4+h,pitch,1,metal);
+          rect(u,v+5+h,pitch,.65,accent);
+          rect(u,v+6+h,.6,floor-7-h,metal);
+          continue;
+        }
         const inset=style==='stone'?1.5:.65;
         rect(u,v+.6,pitch-.3,floor-2,ink);
         cutPane(c,u+inset,v+1.6,pitch-inset*2,floor-4,(i*3+j+a)%5<2,true);
         rect(u+pitch*.52,v+1.6,.55,floor-4,metal);
         rect(u+inset,v+1.6,pitch-2*inset,.65,'#d4ffff70');
         // Details sit inside their bay, above the reflected glass pass.
-        if (id === 'bank') {
+        if(id==='hotel'){
+          const middle=j===3||j===4;
+          if(middle){
+            // Stepped lintels and drawn curtains frame paired suite doors.
+            for(let k=0;k<4;k++){
+              const d=3-k*.7;
+              for(const left of [u,u+pitch-d])rect(left,v+1+k,d,1,stone);
+            }
+            rect(u+1,v+4,1.3,floor-8,'#94443caa');
+            rect(u+pitch-2.3,v+4,1.3,floor-8,'#94443caa');
+            rect(u,v+5,pitch,.8,metal);
+          }else if(i===0 || j===0 || j===bays-1){
+            for(let k=0;k<4;k++)rect(u+k*pitch/4,v+1,pitch/4,2.4,k%2 ? '#f3dbac' : metal);
+            rect(u,v+3.4,pitch,.6,accent);
+          }
+        } else if (id === 'bank') {
           rect(u,v+1,1.3,floor-1,'#fff4d5');
           rect(u+1,v+floor*.38,pitch-1,.8,metal);
           rect(u+1,v+floor*.38+.8,pitch-1,.45,accent);
@@ -143,7 +179,14 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         } else if (id === 'police') {
           rect(u,v+floor-4,pitch,3,metal);
           rect(u+.5,v+floor-3.5,pitch-1,.55,'#99d6ff');
-          if (height === high) rect(u,v+1,1,floor-2,accent);
+          if(j===1){
+            rect(u,v+floor*.44,pitch,1,metal);
+            rect(u,v+floor*.44+1,pitch,.45,stone);
+            for(const edge of [u,u+pitch-1.6]){
+              rect(edge,v,1.6,floor,stone);
+              rect(edge,v,.6,floor,accent);
+            }
+          }
         } else if (id === 'studio') {
           rect(u,v+floor-4,pitch,3,'#21203e');
           for(let k=1;k<pitch-1;k+=2)rect(u+k,v+floor-3,1,.85,(j+k+i)%3 ? accent : '#eb865b');
@@ -192,11 +235,23 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         // The bedroom stacks share one slab and a continuous brass handrail.
         rect(x,v+floor-2,face,1.3,metal);
         rect(x,v+floor-2,face,.45,accent);
-        for (let j=0; j<=bays; j+=2) {
-          const pier=x+1.5+j*pitch;
+        for (const j of [0,2,3,5,6,8]) {
+          const pier=edges[j];
           rect(pier-1,v,2,floor,metal);
           rect(pier-.8,v,.45,floor,accent);
         }
+      }
+    }
+    if(id==='police'){
+      // Recessed mechanical screens on each wing and a raised central cap.
+      if(height===high){
+        rect(x+3,y-2,face-5,6,ink);
+        rect(x+4,y-1,face-7,4,metal);
+        for(let k=5;k<face-4;k+=2)rect(x+k,y,.8,2,stone);
+        rect(x+3,y-2,face-5,.7,accent);
+      }else{
+        rect(x+side,y-1,face*.54,5,ink);
+        for(let k=0;k<3;k++)rect(x+side+1,y+k,face*.54-2,.6,stone);
       }
     }
     if(style==='marquee'){

@@ -303,3 +303,23 @@ it("connects the theatre kiosk to both walks and keeps the police crossing open"
     for(let y=236;y<=272;y+=4) expect(walk(x,y)).toBe(false);
   }
 });
+
+it('keeps the suite and station glass within each wing, including its side return',async()=>{
+  const {districts,bayCuts}=await import('./districtRoofs');
+  const {frontageWidth}=await import('../../art/town/projection');
+  for(const id of ['hotel','police']){
+    const {wings}=districts[id];
+    const high=Math.max(...wings.map(t=>t[2]));
+    for(const [a,b,height,count] of wings){
+      const span=(b-a)*frontageWidth(id,doors[id][2])/100;
+      const front=span-Math.min(id==='hotel'?12:8,span*.22)-3;
+      const edges=bayCuts(id,count,height===high);
+      expect(edges).toHaveLength(count+1);
+      expect(edges[0]).toBe(0);
+      expect(edges[count]).toBe(1);
+      for(let j=1;j<=count;j++)expect((edges[j]-edges[j-1])*front).toBeGreaterThan(4);
+      const centre=Math.floor(count/2);
+      if(height===high)expect(edges[centre+1]-edges[centre]).toBeGreaterThan(edges[1]);
+    }
+  }
+});
