@@ -93,6 +93,14 @@ export function openColonnade(c:CanvasRenderingContext2D,w:number,h:number,
       fill(x+.5,top-4,1.5,high-low+8,'#6392b9');
       fill(x+.5,top-4,.7,high-low+8,ice);
       for(const y of [top-4,bottom+1])fill(x,y,3,1,brass);
+      // Restore real glazing on the structural lift shafts. The central
+      // opening stays clear for the avenue, while these side panes carry
+      // the HQ window language at every zoom.
+      for(let y=top+4;y<bottom-5;y+=9){
+        fill(x+.35,y,2.3,5,'#12233d');
+        fill(x+.8,y+.7,1.4,3.8, y%18===0 ? '#ffd58b' : '#74c9e6');
+        fill(x+.8,y+.7,.45,3.8,'#eaffff99');
+      }
     }
     fill(pier+1,top+14,2,high-low-14,'#15223f99');
     c.restore();

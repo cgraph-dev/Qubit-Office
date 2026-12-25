@@ -256,6 +256,17 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       disc(mid,cy,6.6,accent);
       disc(mid,cy,4,ink);
       for(let j=0;j<6;j++)r(mid+1+j,cy+1+j,2.6,2.6,'#ffd57b');
+      // Compact roof plant keeps the tower detailed without becoming a
+      // floating prop. The mast and HVAC housings share the HQ brass/glass
+      // palette and remain inside the projected crown.
+      r(mid-16,roof-17,32,1,ink);
+      r(mid-13,roof-21,8,4,ink);
+      r(mid-12,roof-20,6,2,'#41677d');
+      r(mid+5,roof-21,8,4,ink);
+      r(mid+6,roof-20,6,2,'#41677d');
+      r(mid-.45,roof-29,.9,12,ink);
+      r(mid-1.6,roof-30,3.2,1.2,accent);
+      r(mid-.5,roof-31,.9,1,lit);
     }
     if(id==='exchange' && a===34){
       for(let j=0;j<10;j++){

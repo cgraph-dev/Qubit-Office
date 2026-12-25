@@ -1282,3 +1282,15 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Hover focus gives a destination a deliberate, legible lift without
+   enlarging its hit rectangle or changing the navigation grid. */
+.town-terrain button:is(:hover, :focus-visible) span {
+  transform: translateY(-2px) scale(1.08);
+  transform-origin: center bottom;
+  box-shadow: 0 3px 0 #121727, 0 0 12px #ffd87966;
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .town-terrain button:is(:hover, :focus-visible) span { transition: none; }
+}
