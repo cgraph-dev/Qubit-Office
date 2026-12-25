@@ -126,8 +126,9 @@ export function pavilion(c: C, x: number, style:number) {
   // lanterns and door, and put merchandise only in the west display.
   for(const side of [-1,1]){
     const a=x+side*33;
+    const openFront=style===0||style===4;
     box(a-15,47,30,27,frame);
-    box(a-14,48,28,25,brass);
+    box(a-14,48,28,25,openFront?'#965433':brass);
     c.drawImage(display,a-13,49,26,22);
     box(a-13,49,26,5,'#77c5d555');
     for(let k=0;k<10;k++){
@@ -139,7 +140,20 @@ export function pavilion(c: C, x: number, style:number) {
     box(a-15,71,30,2,frame);
     box(a-15,72,30,1,brass);
     if(side===1){
-      box(a,55,1,16,frame);
+      if(openFront){
+        // Roll-up rental hatch and the cafe's open service counter.
+        for(let v=48;v<55;v+=2)box(a-14,v,28,1.5,color);
+        box(a-15,66,30,8,'#74394a');
+        for(let u=-14;u<14;u+=4)box(a+u,67,3,6,'#da8854');
+        ledge(c,a-16,66,32,3,frame,linen);
+        for(const d of [-9,-3,6]){
+          box(a+d,61,4,4,style===0?'#29bccc':linen);
+          box(a+d,60,4,1,brass);
+        }
+      }else{
+        for(const d of [-6,5])box(a+d,55,1,16,frame);
+        ledge(c,a-15,72,30,2,frame,brass);
+      }
       continue;
     }
     const {oval}=tools(c);
@@ -240,6 +254,11 @@ export function pavilion(c: C, x: number, style:number) {
   c.restore();
   // Window shades sit outside the central door canopy.
   for(const u of [x-49,x+19]){
+    if(style===2 || style===5){
+      ledge(c,u,48,30,4,'#16496d',brass);
+      for(let i=0;i<5;i++)box(u+i*6,45,1,3,'#9bdeec');
+      continue;
+    }
     box(u,46,30,6,'#16244c55');
     box(u,44,30,5,frame);
     for(let i=0;i<6;i++){
@@ -417,7 +436,7 @@ export function resortLights():StreetLayer[] {
     c.drawImage(sprite,-108,-sill-rise,216,104+rise);
     for(const dx of [-46,20]){
       glazing(c,dx,49-sill,26,5,t+u*.06,n);
-      if(dx>0)for(const d of [0,14])glazing(c,dx+d,55-sill,12,16,t+u*.06,n*.55);
+      if(dx>0 && i!==0 && i!==4)for(const d of [0,8,19])glazing(c,dx+d,55-sill,d===8?10:7,16,t+u*.06,n*.55);
     }
     const {x,y}=beachGates[i];
     const open=doors.get('home/'+x+'/'+y);

@@ -2,7 +2,6 @@ import { lotFloor } from '../../art/town/surfaces';
 import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
-import { enamel } from './facadeGlass';
 import { beginWindows, cutPane, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
@@ -190,14 +189,23 @@ function elevation(house: House, variant: number) {
         r(49 + side * (9 + n * 5), 33 + n * 1.6, 1, 1, cream);
       }
   }
-  for (const u of [4, 92, 31, 66]) {
-    r(u, 44, 4, 52, ink);
-    r(u + 0.8, 44, 2.4, 51, shade);
-    r(u + 1, 45, 0.8, 49, cream);
+  // The door opens inside a recessed porch. Side bays are timber on
+  // northern cottages and dressed stone over a slate plinth in town.
+  const facing=cottage?shade:'#193353';
+  const trim=cottage?'#efae64':'#ffdba2';
+  r(4,44,92,52,facing);
+  r(7,46,86,44,cottage?wall:'#367b98');
+  r(32,45,36,51,'#141f39');
+  for(const u of [4,91,30,65]){
+    r(u,44,5,52,ink);
+    r(u+1,45,3,49,trim);
+    r(u+3,45,1,49,cottage?'#95583b':'#986247');
+    for(const v of [45,88,93])r(u-1,v,7,2,cream);
   }
-  for (const u of casements) {
-    r(u, 52, 21, 28, ink);
-    r(u + 1, 53, 19, 26, cream);
+  for(const u of casements){
+    r(u-1,49,23,37,ink);
+    r(u,50,21,32,trim);
+    r(u+1,51,19,30,facing);
     for (const dx of paneOffsets)
       for (const dy of [2, 14]) {
         r(u + dx, 52 + dy, 8, 11, '#1c344f');
@@ -205,8 +213,15 @@ function elevation(house: House, variant: number) {
         r(u + dx + 1, 53 + dy, 6, 4, variant % 2 ? '#aedede' : '#ffce87');
         cutPane(c,u+dx+1,53+dy,6,9,(variant+dx+dy)%3!==1,true);
       }
-    ledge(c, u - 1, 49, 23, 4, shade, cream);
-    bed(c, u - 1, 92, 23, variant % 4);
+    ledge(c,u-2,51,25,5,facing,cream);
+    ledge(c,u-1,80,23,3,trim,cream);
+    if(cottage || variant%2){
+      bed(c,u,93,21,variant%4);
+    }else{
+      r(u,84,21,9,shade);
+      for(let d=1;d<21;d+=4)r(u+d,84,1,9,trim);
+      r(u,83,21,2,cream);
+    }
   }
   c.save();
   c.translate(50,0);
@@ -220,17 +235,11 @@ function elevation(house: House, variant: number) {
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
   entranceSteps(c,house.district,50,100,15,1.35);
   c.restore();
-  if(!cottage){
-    for(const x of [7,93]){
-      for(const v of [47,76,90]){
-        r(x-3,v,6,3,ink);r(x-2,v,4,1,'#ffcf76');
-      }
-    }
-    for(const u of [19,80]){
-      r(u-10,46,20,3,ink);
-      for(let j=0;j<5;j++)r(u-9+j*4,46,2,2,sun);
-    }
-    enamel(c,'hearth',50,32);
+  for(const x of [30,65]){
+    r(x-1,60,7,11,ink);
+    r(x,61,5,7,'#ef9846');
+    r(x+1,61,3,6,'#fffabc');
+    r(x-2,59,9,2,trim);
   }
   const bounce = c.createLinearGradient(7, 0, 93, 0);
   bounce.addColorStop(0, '#ffefab26');
