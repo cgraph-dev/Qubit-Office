@@ -5,7 +5,7 @@ import { entranceSteps } from '../../art/town/forecourt';
 import { beginWindows, cutPane, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
-import { bed } from '../../art/town/horticulture';
+import { bed, seat } from '../../art/town/horticulture';
 import { streetDoor } from './automaticDoor';
 import { residentialRoof } from './materials';
 import { ledge } from '../../art/town/roofForms';
@@ -48,10 +48,44 @@ export const terracePaths = [
   // The spring is a planted island inside the east court. Walk around
   // its dry outer bank instead of returning along a single dead end.
   [1216, 304, 1296, 304, 1296, 240, 1284, 240],
-  [1120, 328, 1216, 328],
+  [1120, 328, 1216, 328, 1244, 328, 1244, 304],
   [1120, 428, 1216, 428],
   ...terraces.map(spur),
 ];
+
+// Keep the pedestrian axes at x=1120/1216/1244 and y=304/328/356 open.
+// A break in the long border preserves the sightline to the south row.
+export const terraceGardens = [
+  [1129, 337, 28, 10],
+  [1173, 337, 34, 10],
+  [1225, 312, 11, 9],
+  [1252, 312, 15, 9],
+  [1225, 336, 17, 15],
+] as const;
+
+export const terraceTrees = [[1230, 319], [1259, 319], [1233, 347]] as const;
+
+function springGarden(c: CanvasRenderingContext2D) {
+  for (const [x, y, w, h] of terraceGardens) {
+    c.fillStyle = '#97856a';
+    c.beginPath();
+    c.roundRect(x, y, w, h, 3);
+    c.fill();
+    c.fillStyle = '#f9e9bd';
+    c.beginPath();
+    c.roundRect(x, y, w, h - 1, 3);
+    c.fill();
+    lotFloor(c, 'grass', x + 1, y + 1, w - 2, h - 3, 2);
+    c.save();
+    c.translate(x + w / 2, y + h - 2);
+    c.scale(.5, .5);
+    if (w >= 28) {
+      seat(c, 0, 0);
+      for (const edge of [-w + 2, w - 13]) bed(c, edge, 0, 11, w === 28 ? 2 : 0);
+    } else if (h > 10) bed(c, -13, 0, 26, 3);
+    c.restore();
+  }
+}
 
 // The home footprint, front walk and lane share the door's centreline.
 // Keep planting flush here. Mailboxes and fences belong to the elevation.
@@ -62,11 +96,12 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
   // Paired lots share a continuous planted setback and a single front walk.
   // Stop before the eastern spring and before each public crossing.
   if (!north) {
+    springGarden(c);
     lotFloor(c,'grass',1264,250,22,44,9);
     bed(c,1267,293,16,2);
-    for(const {x,y,lane} of [terraces[0],terraces[3],terraces[5]]){
+    for(const {x,y} of [terraces[0],terraces[3],terraces[5]]){
       lotFloor(c,'grass',x-20,y-25,84,29,3);
-      lotFloor(c,'civic',x-20,y+3,84,lane-y+11,2);
+      // Leave the public lane on the same stone bond as the surrounding sidewalk.
       for(const u of [x-19,x+9,x+25,x+53]){
         lotFloor(c,'grass',u,y-1,10,5,1);
         c.save();
@@ -83,13 +118,14 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
     if(north || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
-    lotFloor(c,north?'hearth':'civic',x-tile,y-4,tile*2,lane-y+6,3);
+    lotFloor(c,north?'hearth':'promenade',x-tile,y-4,tile*2,lane-y+6,3);
   }
   c.restore();
 }
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
+  if (terraceGardens.some(([u,v,w,h]) => x >= u-5 && x <= u+w+5 && y >= v-5 && y <= v+h+5)) return true;
   return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
 }
 

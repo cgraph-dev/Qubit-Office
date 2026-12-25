@@ -22,7 +22,7 @@ import { terrainProbe } from './pathMask';
 import { forecourt, setback } from '../../art/town/forecourt';
 import { expanded, terminalAccess } from './expansion';
 import { ruinCourt } from './ruinCourt';
-import { residences, residentialPlot, residentialLayers, residentialGround } from './residential';
+import { terraceTrees, residences, residentialPlot, residentialLayers, residentialGround } from './residential';
 import { bays, serviceLots } from './serviceDoors';
 import { beacon } from './beacon';
 import { trailGate } from './regional';
@@ -109,6 +109,27 @@ export function* coast(
     const half=span/2+1;
     return [{left:x-half,right:x+half,top:y-setback(id)-facadeHeight(id,doors)/groundPitch,bottom:y}];
   });
+  function foliage(s: ReturnType<typeof streetProp>, x: number, y: number, k: number) {
+    const crown = s.canvas;
+    const X = 2 * x,
+      Y = 2 * y,
+      K = 2 * k;
+    layers.push({
+      x: X,
+      y: Y,
+      paint(ctx, t) {
+        const drift = wind(x, y, t);
+        ctx.save();
+        ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(crown, -s.ax, -s.ay, s.width, s.height);
+        ctx.restore();
+      },
+    });
+  }
+  // Surveyed tree wells have their own clearance and must not consume
+  // the random stream for the rest of the city.
+  for (const [x,y] of terraceTrees) foliage(streetProp('tree', x, y), x, y, .29);
   function prop(kind: StreetProp, x: number, y: number, k = 0.55) {
     const s = streetProp(kind,x,y,rand(100));
     if (x > 878 && x < 980 && y < 94) return; // Clearing for the herd and hare tracks.
@@ -184,22 +205,7 @@ export function* coast(
         }});
         return;
       }
-      const crown = s.canvas;
-      const X = 2 * x,
-        Y = 2 * y,
-        K = 2 * k;
-      layers.push({
-        x: X,
-        y: Y,
-        paint(ctx, t) {
-          const drift = wind(x, y, t);
-          ctx.save();
-          ctx.transform(K, 0, K * drift, K / groundPitch, X, Y);
-          ctx.imageSmoothingEnabled = true;
-          ctx.drawImage(crown, -s.ax, -s.ay, s.width, s.height);
-          ctx.restore();
-        },
-      });
+      foliage(s, x, y, k);
       return;
     }
     if (kind !== 'lamp' && near(roads, x, y, 26)) return;

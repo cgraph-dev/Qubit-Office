@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
-import { residences } from './residential';
+import { residences, terraceGardens } from './residential';
 import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
@@ -53,4 +53,14 @@ it('steps upper floors below the preceding public lane and preserves the spring 
     expect(home.x+home.width/2).toBeLessThan(1216-6);
   }
   expect(residences.filter(h=>h.x>1216).every(h=>!h.upper)).toBe(true);
+});
+
+it('links the east terraces to the spring without putting gardens on the walk grid', () => {
+  for (const [x,y,w,h] of terraceGardens) {
+    for(let u=Math.ceil(x/4);u<=(x+w)/4;u++)
+      for(let v=Math.ceil(y/4);v<=(y+h)/4;v++)
+        expect(walking.walkable(u,v), [u*4,v*4].join(',')).toBe(false);
+  }
+  for(let x=1120;x<=1244;x+=4) expect(walking.walkable(x/4,82), 'x='+x).toBe(true);
+  for(let y=304;y<=328;y+=4) expect(walking.walkable(311,y/4), 'y='+y).toBe(true);
 });
