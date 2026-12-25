@@ -130,9 +130,76 @@ function terraces(c: C, t: number, scoringSide: number) {
   }
 }
 
-const gardens = new Map<boolean, HTMLCanvasElement>();
-function grounds(soccer: boolean) {
-  const old = gardens.get(soccer);
+// The outside bowl shares the pitch coordinates and floodlight anchors.
+// Draw once into the outdoor backing, behind the team terraces and flags.
+function stadium(c: C) {
+  const r = rect.bind(null,c);
+  function shell(x:number,y:number,w:number,h:number,radius:number,color:string) {
+    c.beginPath();
+    c.roundRect(x,y,w,h,radius);
+    c.fillStyle=color;
+    c.fill();
+  }
+  shell(7,14,374,288,73,'#16304380');
+  shell(3,6,378,294,72,ink);
+  shell(6,8,372,289,69,'#42609a');
+  // Faceted curtain wall follows the curved ends down to the entrance.
+  for(const side of [0,1]){
+    c.save();
+    if(side){ c.translate(384,0); c.scale(-1,1); }
+    for(let i=0;i<13;i++){
+      const x=14+10*i;
+      const base=296-Math.round(69-Math.sqrt(69**2-Math.max(0,75-x)**2));
+      r(x,base-29,10,29,'#14284e');
+      r(x+1,base-26,7,22,'#245a91');
+      r(x+1,base-23,7,5,'#61b5dd');
+      r(x+1,base-12,7,2,'#90cced');
+      r(x+2,base-8,5,6,i%3?'#3c7caa':'#ffb64f');
+      r(x+8,base-27,2,27,'#dae9e9');
+    }
+    c.restore();
+  }
+  shell(2,0,380,273,66,ink);
+  shell(4,2,376,269,64,'#f9f7de');
+  shell(8,5,368,262,60,'#769fcd');
+  shell(11,7,362,256,57,'#285ba1');
+  shell(16,10,352,248,53,'#378cd6');
+  // Roof ribs fan out at the corners. The open centre exposes both goals.
+  c.save();
+  c.beginPath();c.roundRect(11,7,362,256,57);c.clip();
+  c.lineWidth=2;c.strokeStyle='#b8e4fa';
+  for(let i=0;i<72;i++){
+    const a=i*Math.PI/36;
+    c.beginPath();c.moveTo(192,134);c.lineTo(192+260*Math.cos(a),134+224*Math.sin(a));c.stroke();
+  }
+  c.restore();
+  shell(20,16,344,239,45,white);
+  shell(23,19,338,233,42,ink);
+  shell(27,22,330,226,39,'#35486c');
+  for(const x of [30,291]){
+    for(let j=0;j<3;j++)for(let i=0;i<8;i++){
+      r(x+8*i,29+j*6,6,4,j===1?'#e45742':'#91bfea');
+    }
+  }
+  // Twin gatehouses frame the open passage at x=192.
+  for(const x of [105,244]){
+    r(x,261,35,38,ink);
+    r(x+2,263,31,34,'#ebdbb3');
+    r(x+5,268,25,29,'#173663');
+    for(let j=0;j<3;j++){
+      r(x+7+j*8,271,5,22,'#4797bb');
+      r(x+7+j*8,272,5,5,'#b1e6fa');
+    }
+    r(x-2,260,39,7,ink);
+    r(x-1,261,37,3,'#ee6543');
+    r(x,264,35,1,white);
+  }
+}
+const gardens = new Map<string, HTMLCanvasElement>();
+function grounds(soccer: boolean, exterior: boolean) {
+  const bowl=soccer && exterior;
+  const key=bowl?'stadium':soccer?'pitch':'court';
+  const old = gardens.get(key);
   if (old) return old;
   const tile = document.createElement('canvas');
   tile.width = 384;
@@ -141,6 +208,7 @@ function grounds(soccer: boolean) {
     r = rect.bind(null, c);
   c.fillStyle=groundFinish(c,soccer?'grass':'transit');
   c.fillRect(0,0,384,304);
+  if(bowl) stadium(c);
   for (const x of floodColumns) {
     const side = x < 192 ? 1 : -1;
     c.save();
@@ -252,7 +320,7 @@ function grounds(soccer: boolean) {
   c.stroke(gate);
   c.restore();
   hoop(c, 0, soccer);
-  gardens.set(soccer, tile);
+  gardens.set(key, tile);
   return tile;
 }
 // Time is in seconds. Use one ball for the carry, pass, return, shot and recovery.
@@ -346,11 +414,11 @@ export function sports(
   c.beginPath();
   c.roundRect(0, 0, 384, 304, 28);
   c.clip();
-  c.drawImage(grounds(football), 0, 0);
+  c.drawImage(grounds(football,onMap), 0, 0);
   if(!onMap)c.restore();
 
   // Keep the seat rows and court clear as the tree crowns sway.
-  for (const x of football ? [8, 376] : [16, 36, 349, 369])
+  for (const x of football ? (onMap ? [] : [8, 376]) : [16, 36, 349, 369])
     for (let y = 12; y <= 340; y += 31) {
       const tree = streetProp(x === 16 || x === 369 ? 'pine' : 'tree',x+500,y+300);
       c.save();
