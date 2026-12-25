@@ -56,7 +56,7 @@ export const terracePaths = [
 // Keep the pedestrian axes at x=1120/1216/1244 and y=304/328/356 open.
 // A break in the long border preserves the sightline to the south row.
 export const terraceGardens = [
-  [1129, 337, 28, 10],
+  [1129, 334, 28, 7],
   [1173, 337, 34, 10],
   [1225, 312, 11, 9],
   [1252, 312, 15, 9],
@@ -79,9 +79,11 @@ function springGarden(c: CanvasRenderingContext2D) {
     c.save();
     c.translate(x + w / 2, y + h - 2);
     c.scale(.5, .5);
-    if (w >= 28) {
+    if (w === 28) {
+      bed(c,-24,0,48,2);
+    } else if (w > 28) {
       seat(c, 0, 0);
-      for (const edge of [-w + 2, w - 13]) bed(c, edge, 0, 11, w === 28 ? 2 : 0);
+      for (const edge of [-w + 2, w - 13]) bed(c, edge, 0, 11, 0);
     } else if (h > 10) bed(c, -13, 0, 26, 3);
     c.restore();
   }
