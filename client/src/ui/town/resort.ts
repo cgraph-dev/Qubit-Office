@@ -5,7 +5,7 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -104,15 +104,40 @@ export function parasol(c: C, x: number, y: number, index:number) {
 }
 
 // Surf rental, provisions, observatory, nursery, café and visitor desk.
-const suiteLevels=[0,1,1,0,1,2] as const;
+const suiteRise = (i:number) => seafront[i].floors.length*29;
 const shopRooms=['beach','market','tech','garden','cafe','hotel'] as const;
 export function pavilion(c: C, x: number, style:number) {
   const [frame,color,brass,glint]=finishes[styles[style]];
   const { box } = tools(c);
-  box(x - 56, 60, 118, 27, '#56383359');
-  box(x - 52, 37, 104, 42, ink);
+  const {half:extent,wingTop,floors}=seafront[style];
   const wall = ['#71bdbd','#e09057','#e0e5d7','#9bab76','#efa269','#c18475'][style];
-  box(x - 51,38,102,39,wall);
+  // Recessed glass end bays behind the shopfront. The same window mask
+  // lights the low rental hall, conservatory and occupied upper floors.
+  box(x-extent+3,60,extent*2+3,27,'#33264047');
+  for(const left of [x-extent,x+50]){
+    const span=extent-50;
+    box(left,wingTop,span,77-wingTop,frame);
+    box(left+1,wingTop+1,span-2,74-wingTop,wall);
+    const rows=Math.max(1,Math.round((72-wingTop)/24));
+    const pitch=(72-wingTop)/rows;
+    for(let j=0;j<rows;j++){
+      const y=wingTop+j*pitch;
+      box(left+1,y+2,span-2,pitch-3,frame);
+      for(let k=0;k<2;k++){
+        const u=left+2+k*(span-3)/2;
+        box(u,y+4,(span-5)/2,pitch-8,'#78bbd1');
+        cutPane(c,u,y+4,(span-5)/2,pitch-8,(j+k+style)%3===1,true);
+      }
+      box(left+1,y+8,span-2,1,brass);
+      box(left,y+pitch-3,span,2,color);
+      box(left,y+pitch-3,span,.65,linen);
+    }
+    ledge(c,left-1,wingTop,span+2,8,frame,brass);
+    box(left,72,span,4,frame);
+    box(left,72,span,1,brass);
+  }
+  box(x-52,37,104,42,ink);
+  box(x-51,38,102,39,wall);
   if(style===0 || style===3){
     for(let y=42;y<77;y+=4){
       box(x-51,y,102,1,'#132f5066');
@@ -202,40 +227,45 @@ export function pavilion(c: C, x: number, style:number) {
         }
     }
   }
-  // Keep the boathouse and botanical pavilion low. The hotel has two
-  // recessed suite levels, the other occupied lofts one. All share the
-  // same street-level lintel and working shop door.
-  const levels = suiteLevels[style];
-  for(let floor=0;floor<levels;floor++){
-    const left=x-49+floor*8, span=98-floor*16, y=15-floor*29;
+  for(const [floor,halfWidth] of floors.entries()){
+    const left=x-halfWidth, span=halfWidth*2, y=15-floor*29;
     box(left,y,span,30,frame);
     box(left+1,y+1,span-2,27,wall);
     masonry(c,left+1,y+1,span-2,27,4);
-    const bays=floor?3:4;
+    const bays=Math.floor(span/23);
+    const pitch=(span-4)/bays;
     for(let i=0;i<bays;i++){
-      const centre=left+span*(i+.5)/bays;
-      box(centre-9,y+3,18,22,ink);
+      const centre=left+2+pitch*(i+.5);
+      box(centre-10,y+3,20,22,frame);
       box(centre-8,y+4,16,19,brass);
       for(const d of [-7,1]){
         box(centre+d,y+5,6,17,'#63aacf');
         cutPane(c,centre+d,y+5,6,17,(i+style+floor)%3!==0,true);
       }
       box(centre-10,y+2,20,2,linen);
+      box(centre-9,y+8,18,1,frame);
+      if(style===1 || style===4){
+        for(let k=0;k<6;k++)box(centre-10+k*3.4,y+2,3.4,4,k%2?linen:color);
+        if((floor+i)%2===0)bed(c,centre-8,y+26,16,i%3);
+      }
     }
-    // Projected balcony with cast sill and open ironwork.
-    box(left-1,y+19,span+2,2,frame);
-    for(let d=0;d<span;d+=4)box(left+d,y+20,1,7,frame);
-    ledge(c,left-3,y+28,span+6,3,color,brass);
+    if(style!==2){
+      for(let d=0;d<span;d+=3)box(left+d,y+20,1,7,frame);
+      box(left-1,y+19,span+2,2,frame);
+      box(left,y+19,span,.6,brass);
+    }
+    ledge(c,left-2,y+28,span+4,3,color,brass);
+    if(floor+1<floors.length)ledge(c,left-1,y+1,span+2,5,frame,linen);
   }
   c.save();
-  c.translate(0,-29*levels);
+  c.translate(0,-suiteRise(style));
   // Silhouettes remain distinct at island zoom. Keep all eaves above the deck.
   switch(style){
     case 0:
       gable(c,x-56,11,112,34,'#5794a2','#245461','#cfa356',linen,10);
       break;
     case 1:
-      for(const u of [-56,0]) crown(c,x+u,13,56,31,color,linen);
+      for(const u of [-52,0]) crown(c,x+u,13,52,31,color,linen);
       break;
     case 2:
       ledge(c,x-57,44,114,19,color,linen);
@@ -245,11 +275,17 @@ export function pavilion(c: C, x: number, style:number) {
       crown(c,x-56,10,112,34,'#28515e','#ffba51');
       break;
     case 4:
-      for(let j=0;j<3;j++)gable(c,x-57+38*j,16,38,28,'#d6784f','#804050','#f8c46b',linen);
+      for(let j=0;j<3;j++)gable(c,x-66+44*j,16,44,28,'#d6784f','#804050','#f8c46b',linen);
       break;
     default:
       ledge(c,x-57,44,114,22,color,linen);
       ledge(c,x-36,24,72,14,'#413858','#ffbd62');
+  }
+  if (style === 5 || style === 2) for (const u of [-44, 28]) {
+    box(x + u, 30, 16, 11, ink);
+    box(x + u + 1, 31, 14, 9, '#354f76');
+    for (let i = 0; i < 3; i++) box(x + u + 4 + i * 4, 31, 0.6, 9, '#8dc6df');
+    box(x + u + 1, 35, 14, 0.6, '#a4dbe3');
   }
   c.restore();
   // Window shades sit outside the central door canopy.
@@ -280,12 +316,6 @@ export function pavilion(c: C, x: number, style:number) {
   }
   enamel(c,styles[style],x,42);
   for (const u of [-45, 28]) bed(c, x + u, 84, 17, style%4);
-  if (style === 5 || style === 2) for (const u of [-39, 24]) {
-    box(x + u, 25, 16, 11, ink);
-    box(x + u + 1, 26, 14, 9, '#354f76');
-    for (let i = 0; i < 3; i++) box(x + u + 4 + i * 4, 26, 0.6, 9, '#8dc6df');
-    box(x + u + 1, 30, 14, 0.6, '#a4dbe3');
-  }
   entranceSteps(c,shopRooms[style],x,sill+6,half+1,2);
 
 }
@@ -332,19 +362,17 @@ export function resort(c: C) {
     c.lineWidth = 0.6;
     c.stroke();
   }
-  floor(0, 0, w, 109, 'grass');
+  floor(0, 0, w, 84, 'grass');
+  // One continuous stone apron, joined to every north-south passage.
+  floor(0, 70, w, 40, 'civic');
   for(const x of shopPassages){
     const half=x===560?13:10;
-    floor(x-half,0,half*2,101,'civic');
+    floor(x-half,0,half*2,83,'civic');
   }
   floor(0, deckY-19, w, 40, 'coast');
   for(const [x,edge] of shoreLoops){
     floor(x-9,141,18,shoreY-141,'coast');
     floor(Math.min(x-9,edge),shoreY-8,Math.abs(edge-x)+9,16,'coast');
-  }
-  for (const u of shops) {
-    floor(u - 56, 61, 112, 40, 'coast');
-    floor(u - 11, 84, 22, 17, 'civic');
   }
   floor(547, 101, 26, 79, 'civic');
   for (const u of [530, 590]) {
@@ -392,21 +420,21 @@ export function resort(c: C) {
 function shopSprite(i:number) {
   const tile=document.createElement('canvas');
   tile.width=216*4;
-  tile.height=(104+29*suiteLevels[i])*4;
+  tile.height=(104+suiteRise(i))*4;
   beginWindows(tile,shopRooms[i]);
   const c=tile.getContext('2d')!;
   c.scale(4,4);
-  c.translate(0,29*suiteLevels[i]);
+  c.translate(0,suiteRise(i));
   const u=108;
   pavilion(c, u, i);
   for(const d of [-1,1]){
-    furnish(c,'plant_tall',u+d*51,96,i%2?'ficus':'palm');
+    furnish(c,'plant_tall',u+d*45,96,i%2?'ficus':'palm');
     furnish(c,'bench',u+d*27,97);
   }
   // Each narrow passage gets one canopy. Only the broad central
   // boulevard and the two outside edges have room for a second row.
-  if(i===0 || i===3) coconut(c,u-69,93,43,-1,0);
-  coconut(c,u+68,92,i%2 ? 36 : 42,1,0);
+  if(i===0 || i===3) coconut(c,u-64,98,33,-1,0);
+  coconut(c,u+62,98,i%2 ? 28 : 33,1,0);
   return tile;
 }
 
@@ -431,8 +459,8 @@ export function resortLights():StreetLayer[] {
       sprite=shopSprite(i);
       sprites.set(i,sprite);
     }
-    const rise=29*suiteLevels[i];
-    if(rise)paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
+    const rise=suiteRise(i);
+    paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
     c.drawImage(sprite,-108,-sill-rise,216,104+rise);
     for(const dx of [-46,20]){
       glazing(c,dx,49-sill,26,5,t+u*.06,n);

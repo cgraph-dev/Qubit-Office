@@ -1,3 +1,4 @@
+import { seafront, shopPassages, deckY } from './resortLayout';
 import { docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
 import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
@@ -133,7 +134,7 @@ it('links every beach threshold to the airport without stepping into another sho
     expect(path.slice(-4)).toEqual([x*2,y*2+8,x*2,y*2]);
     for(let i=0;i<path.length;i+=2){
       const u=path[i]/2,v=path[i+1]/2;
-      if(v>696&&v<774)expect(beachGates.every(g=>Math.abs(g.x-u)>56)).toBe(true);
+      if(v>696&&v<774)expect(seafront.every(site=>Math.abs(site.centre+expanded.beach[0]-expanded.beach[2]/2-u)>site.half)).toBe(true);
     }
   }
 });
@@ -268,4 +269,15 @@ it('takes the launch through all four bridges in both directions inside the clea
   }
   expect(crossed.size).toBe(2*marinaSpans.length);
   expect(marinaLaunch(launchPeriod)).toEqual(marinaLaunch(0));
+});
+
+it('reserves the three walking lanes in each passage between the wider beach shops',()=>{
+  const [cx,base,w,h]=expanded.beach;
+  for(const [i,x] of shopPassages.entries()){
+    const left=seafront[i],right=seafront[i+1];
+    expect(x-left.centre-left.half).toBeGreaterThanOrEqual(14);
+    expect(right.centre-right.half-x).toBeGreaterThanOrEqual(14);
+    for(const dx of [-4,0,4])for(let y=0;y<=deckY;y+=4)
+      expect(network.walkable((cx-w/2+x+dx)/4,(base-h+y)/4)).toBe(true);
+  }
 });

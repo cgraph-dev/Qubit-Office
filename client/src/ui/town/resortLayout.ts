@@ -5,7 +5,17 @@ export const shopEntry = {
   sill:78, half:cityScale.doorWidth/(2*cityScale.plan),
   height:cityScale.doorHeight/(cityScale.plan*groundPitch), lamp:15,
 } as const;
-export const shops=[86,264,442,678,856,1034];
+// Ground-floor centres stay snapped to the existing simulation entrances.
+// Each upper floor is measured to its outside wall, bottom to top.
+export const seafront = [
+  { centre:86,   half:66, floors:[],         wingTop:39 },
+  { centre:264,  half:70, floors:[64,51],    wingTop:26 },
+  { centre:442,  half:69, floors:[58,48],    wingTop:13 },
+  { centre:678,  half:68, floors:[],         wingTop:35 },
+  { centre:856,  half:70, floors:[64],       wingTop:17 },
+  { centre:1034, half:68, floors:[64,55,47], wingTop:1 },
+] as const;
+export const shops=seafront.map(site=>site.centre);
 
 // All walking axes are local multiples of the four-unit routing grid.
 export const shopPassages = [176,352,560,768,948] as const;
