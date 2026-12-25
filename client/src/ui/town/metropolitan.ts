@@ -73,11 +73,23 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     const roof=Math.min(top+7,lobby-5);
     if(depth){
       const bottom=neighbor ? Math.min(lobby,7-neighbor[2]*rise/cityRise(id)) : lobby;
+      // A sloping return meets a horizontal parapet. Close the triangular
+      // reveal with the roof deck before drawing the wall over it.
+      r(x+d-.3,bottom-6,depth+.6,6.5,ink);
+      r(x+d,bottom-5,depth,4,metal);
+      r(x+d,bottom-1,depth,.7,stone);
       returnWall(c,x+d,roof,bottom,depth,6,stone,bayHeight[id]);
-      // The next wing conceals the return below its own roof.
       if(neighbor && bottom<lobby){
-        r(x+d,bottom,depth,lobby-bottom,metal);
-        for(let v=bottom+3;v<lobby-3;v+=5)r(x+d,v,depth,.7,stone);
+        r(x+d,bottom,depth,lobby-bottom,ink);
+        const floors=Math.max(1,Math.round((lobby-bottom)/bayHeight[id]));
+        const floor=(lobby-bottom)/floors;
+        for(let j=0;floor>5 && j<floors;j++){
+          const v=bottom+j*floor;
+          cutPane(c,x+d+1,v+2,depth-2,floor-3,j%4===1,true);
+          r(x+d+1,v+2,depth-2,floor-3,'#16254872');
+          r(x+d,v,depth,1,stone);
+          r(x+d+depth/2,v,.7,floor,metal);
+        }
       }
       for(let j=0;j<7;j++){
         r(x+d-4,roof-7+j,depth*(1-j/7)+4,1.2,ink);

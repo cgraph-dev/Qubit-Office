@@ -42,6 +42,7 @@ export function courtyard(c:CanvasRenderingContext2D,id:string,w:number,tiers:re
   for(const [a,b,height,bays] of tiers){
     const x=w*a/100, d=w*(b-a)/100, side=Math.min(8,d*.24);
     const top=5-height, front=d-side;
+    line(x+front,7,side,10,ink);
     returnWall(c,x+front,top,13,side,5,frame,12);
     for(let i=0;i<6;i++){
       const left=x+side*(5-i)/5;
@@ -54,10 +55,11 @@ export function courtyard(c:CanvasRenderingContext2D,id:string,w:number,tiers:re
       line(x+.5,v-2,front-1,1.2,frame);
       for(let j=0;j<bays;j++){
         const u=x+1.5+j*pitch;
-        cutPane(c,u,v,pitch-1,9,(j+v)%3===0,true);
+        cutPane(c,u,v,pitch-1,9,(j*5+v+height*7+1100)%11<2,true);
         line(u,v,pitch-1,.8,'#c6fbff98');
         line(u,v+3,pitch-1,.5,ink);
         line(u-1,v-1,1,12,frame);
+        if(bank && j===0)line(u,v,pitch-1,9,'#37618255');
         if(!bank)line(u,v+8,pitch-1,1,rim);
       }
     }
