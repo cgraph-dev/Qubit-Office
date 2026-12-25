@@ -1609,11 +1609,15 @@ export function cityMap(
     const feed = document.getElementById('ui-feed')?.getBoundingClientRect();
     const overlap = feed && feed.width && feed.height && feed.right > bounds.left && feed.left < bounds.right
       && feed.bottom > bounds.top ? Math.max(0, bounds.bottom - feed.top) : 0;
-    const available = h - Math.min(h * 0.45, overlap);
+    const bottomInset = Math.min(h * 0.45, overlap);
+    // On short maps the caption above a tower can reach the toolbar.
+    // Reserve its headroom independently of the feed below the entrance.
+    const topInset = classic ? 0 : Math.max(0, Math.min(36, (420 - h) / 4));
+    const available = h - bottomInset - topInset;
     zoom = Math.max(1, Math.min(limit, w / area.w / fit, available / (area.h * pitch) / fit, maxScale / fit));
     cx = area.x;
-    cy = area.y + (h - available) / (2 * fit * zoom * pitch);
-    camera(false,classic ? 0 : h-available);
+    cy = area.y + (bottomInset - topInset) / (2 * fit * zoom * pitch);
+    camera(false, classic ? 0 : bottomInset);
   }
   function showDistrict(id: string) {
     cancelWheel();
