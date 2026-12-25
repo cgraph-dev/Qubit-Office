@@ -1,5 +1,5 @@
 import { tools } from '../../world/render/drawingTools';
-import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
+import { crown, ledge, returns } from '../../art/town/roofForms';
 import { displayCases, facadeSignY } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
@@ -73,8 +73,6 @@ export function timberStation(c: C) {
   // The barrel vault ends in a copper gutter over two covered ticket bays.
   ledge(c, 2, 43, 96, 7, '#336672', '#ffcf7e');
   for(const x of [3,72]){
-    gable(c,x,27,25,16,'#38808b','#193a52','#964948','#ffcc7b',4);
-    for(let i=0;i<3;i++)bar(x+9+i*3,39,2,3,'#ffdea4');
     ledge(c,x,59,25,6,'#245467','#ffdc99');
     for(const u of [x+1,x+21]) {
       bar(u,60,3,33,'#472e3e');
@@ -277,14 +275,6 @@ export function trailGate(c: C, t: number, night: number, canopy = false) {
 export function coachHouse(c: C) {
   const { box: r } = tools(c);
   for (const x of [6, 73]) {
-    gable(c, x-2, 0, 25, 21, '#586d82', '#324054', '#934633', '#f1cc98', 4);
-    r(x + 4, 13, 13, 7, '#292e45');
-    for (let i = 0; i < 4; i++) {
-      r(x + 5 + i * 3, 14, 2, 5, '#79aec2');
-      r(x + 5 + i * 3, 14, 2, 2, '#cae9dc');
-    }
-    r(x - 1, 21, 23, 2, '#362f41');
-    r(x - 1, 21, 23, 0.8, '#d98d58');
     ledge(c,x-2,45,26,4,'#20465c','#ffd086');
     for(let i=0;i<4;i++){
       const u=x+1+i*5;
@@ -360,21 +350,7 @@ export function neighbourhood(c: C, id: string) {
     }
   }
   if (id === 'fire') {
-    // Twin copper dormers. The rotating beacons sit just below the cornices.
     for (const x of [17.5, 82.5]) {
-      bar(x - 8, 8, 18, 10, '#16183366');
-      bar(x - 8, 7, 16, 10, ink);
-      bar(x - 7, 8, 14, 8, '#984039');
-      for (let i = 0; i < 7; i++) {
-        bar(x - 9 + i, 8 - i, 18 - 2*i, 1.2, ink);
-        if (i < 5) bar(x - 6 + i, 8 - i, 12 - 2*i, 1.1, '#537480');
-      }
-      bar(x - 6, 9, 12, 7, ink);
-      for (let i = -5; i <= 3; i += 4) {
-        bar(x + i, 10, 3, 5, '#7399ac');
-        bar(x + i, 10, 3, 2, '#c8ebe5');
-      }
-      bar(x - 8, 16, 16, 1, cream);
       for (const u of x < 50 ? [4, 19.5] : [79.5, 94]) {
         bar(u, 24, 2, 18, '#7b3836');
         for (let i = 0; i < 5; i++) bar(u, 25 + i * 3.5, 2, 2, '#d5956a');
@@ -413,41 +389,7 @@ export function neighbourhood(c: C, id: string) {
         if (j < 9) bar(left + 1 + j * 4, 39, 3, 1, '#362e40');
       }
     }
-  } else if (['studio', 'cinema', 'cabaret', 'alley'].includes(id)) {
-    // Sandstone wind catchers with shaded vents and glazed turquoise cornices.
-    const tile = id === 'cabaret' ? '#933c79' : '#297886';
-    if (id === 'cinema') {
-      cupola(c, 50, 16, 22, 15, '#ffcb75', '#cf633d', '#60273d', '#ffdf86');
-      ledge(c, 26, 20, 48, 2, '#913747', '#ffc978');
-    }
-    if (id === 'alley') {
-      // An open shade pergola casts alternating strips across the terrace.
-      for (let i = 0; i < 10; i++) {
-        const u = 8 + i * 6;
-        bar(u + 3, 5, 3, 16, '#24183570');
-        bar(u, 3, 3, 16, '#7b3d3a');
-        bar(u, 3, 1, 16, '#ffc889');
-      }
-      for (const v of [3, 16]) bar(6, v, 59, 2, '#c16e46');
-    }
-    const towers = id === 'alley' ? [76] : id === 'studio' ? [8] : [8, 76];
-    for (const x of towers) {
-      bar(x + 3, 8, 17, 15, '#1f132c88');
-      bar(x, 3, 16, 20, ink);
-      bar(x + 1, 4, 14, 17, '#e29762');
-      bar(x + 10, 4, 5, 17, '#99543f');
-      for (const u of [2, 5, 8, 12]) {
-        bar(x + u, 8, 2, 9, ink);
-        bar(x + u, 9, 0.7, 8, '#816352');
-      }
-      returns(c, x, 5, 16, 16, 3);
-      crown(c, x - 2, -3, 20, 6, tile, cream);
-      for (const y of [3, 18]) {
-        bar(x - 1, y - 1, 18, 4, ink);
-        bar(x - 1, y - 1, 18, 1, '#ffe29c');
-        for (let j = 0; j < 8; j++) bar(x + j * 2, y, 2, 2, j % 2 ? tile : cream);
-      }
-    }
+
   }
 }
 
@@ -479,7 +421,7 @@ export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
   c.restore();
 }
 
-export function roofLife(c: C, id: string, w: number, h: number, t: number) {
+export function roofLife(c: C, id: string, w: number, h: number, t: number, rise: number) {
   if (id === 'homes') {
     // Short balcony lines stay inside the two recessed bays.
     c.save();
@@ -521,7 +463,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
   if (id === 'police') {
     c.save();
     c.scale(w / 50, h / 50);
-    c.translate(0, -99);
+    c.translate(0, -106-rise*100/h);
     c.fillStyle = t % 2 < .24 ? '#fffac6' : '#ed5347';
     c.fillRect(-1.25, -1, 2.5, 2.5);
     c.restore();
@@ -558,7 +500,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
     if (id === 'studio') {
       c.fillStyle = t % 2 < 0.3 ? '#ffecd0' : '#dd383e';
       c.beginPath();
-      c.arc(80.5, 2.5, 1.55, 0, Math.PI * 2);
+      c.arc(80.5, -6-rise*100/h, 1.55, 0, Math.PI * 2);
       c.fill();
       const meterBase = facadeSignY(w,h,61) + 9;
       for (const x of [12, 72]) {
@@ -588,7 +530,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number) {
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
   c.scale(w / 50, h / 50);
-  c.translate(id === 'cafe' ? -1 : -27, id === 'cafe' ? -89 : -98);
+  c.translate(id === 'cafe' ? -1 : -27, id === 'cafe' ? -89 : -100-(rise+5)*100/h);
   for (let i = 0; i < 6; i++) {
     const age = (t / 2.5 + i / 6) % 1;
     const dx = (id === 'cafe' ? (i % 3 - 1) * 4 : 0) + Math.sin(age * 7 + t) * 1.5 + age * 4;

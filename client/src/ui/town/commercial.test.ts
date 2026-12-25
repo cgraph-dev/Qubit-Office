@@ -278,3 +278,16 @@ it('fits the council dome and west arcade between the public walks', async()=>{
   expect(edge('restaurant',1)).toBeLessThanOrEqual(516-4);
   expect(edge('restaurant',-1)).toBeGreaterThan(400);
 });
+
+it('joins every district from the first outer pier to the last without missing bays', async () => {
+  const { districts, podiums } = await import('./districtRoofs');
+  expect(Object.keys(podiums).sort()).toEqual(Object.keys(districts).filter(id=>id!=='station').sort());
+  for (const [id,{ wings }] of Object.entries(districts)) {
+    expect(wings[0][0], id).toBeLessThanOrEqual(5);
+    expect(wings[wings.length - 1][1], id).toBeGreaterThanOrEqual(95);
+    for (let i=1;i<wings.length;i++) expect(wings[i][0],id).toBe(wings[i-1][1]);
+    if (id === 'station') continue;
+    const base=facadeHeight(id,doors)*podiums[id]/100;
+    for (const [,,height] of wings) expect(base+height-7,id).toBeGreaterThan(5);
+  }
+});

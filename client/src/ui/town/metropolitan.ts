@@ -1,4 +1,4 @@
-import {continuousFront,districts,districtRoof} from './districtRoofs';
+import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
 import { courtyard, returnWall } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
@@ -22,7 +22,6 @@ const blocks: Record<string,Block> = {
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,22,2],[38,99,15,4]]},
 };
 export function rearCourts(c:CanvasRenderingContext2D,id:string,w:number,rise:number){
-  if(rise && districts[id] && !continuousFront(id)) districtRoof(c,id,w);
   if((id==='bank'||id==='cafe') && rise) courtyard(c,id,w,blocks[id].wings);
 }
 export const roofSection=(id:string)=>blocks[id]?.wings;

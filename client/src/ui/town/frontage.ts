@@ -1,4 +1,4 @@
-import {continuousFront,districts} from './districtRoofs';
+import {districts} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
 import { roofSection, rearCourts, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
@@ -60,7 +60,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     }, rise);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
-    if ((!cityRise(id) || districts[id]) && id !== 'castle' && !continuousFront(id)) {
+    if (!cityRise(id) && id !== 'castle') {
       g.save();
       g.globalCompositeOperation = 'destination-over';
       g.translate(w * 0.95, h * 0.97);
@@ -120,13 +120,13 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     bank: [[4,24,92]],
     exchange: [[4,22,92]],
     brokerage: [[8,13,25],[34,22,32],[67,13,25]],
-    police: [[3,30,26],[71,30,26],[29,10,42]],
+    police: [[3,30,94]],
     hospital: [[3,30,32],[65,30,32]],
     tech: [[2,21,96]],
     studio: [[3,21,94]],
-    cinema: [[7,19,18],[27,21,46],[75,19,18]],
-    cabaret: [[7,19,18],[27,21,46],[75,19,18]],
-    alley: [[6,17,59],[75,19,18]],
+    cinema: [[4,20,92]],
+    cabaret: [[4,20,92]],
+    alley: [[4,20,92]],
     arcade: [[3,23,94]],
     fire: [[3,22,30],[67,22,30]],
     depot: [[5,22,23],[30,22,40],[72,22,23]],
@@ -170,7 +170,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       if (cityRise(id) && !districts[id] && id!=='bank' && id!=='cafe') roofSignals(c,id,w,h,rise,t);
-      else roofLife(c, id, w, h, t);
+      else roofLife(c, id, w, h, t, rise);
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {

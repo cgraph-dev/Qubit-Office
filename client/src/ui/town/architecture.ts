@@ -1,4 +1,4 @@
-import { continuousFront, districtRoof, districts } from './districtRoofs';
+import { podiums, districtRoof, districts } from './districtRoofs';
 import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -11,8 +11,8 @@ import {pot} from './roomPlants';
 import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
-import { eaves, clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
-import { residentialRoof, roofDeck, masonry, windowBay } from './materials';
+import { clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
+import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
 const ink = '#132546',
@@ -252,16 +252,18 @@ export function building(
     c.restore();
     return;
   }
-  if (continuousFront(id)) {
-    // One section from parapet to lobby. Work in physical units above the
-    // podium so a balcony, rail or window module keeps its actual pitch.
-    const { stone, metal, accent } = districts[id];
-    const opera = id === 'theatre', hall = id === 'hall';
-    const podium = opera ? 34 : 51;
+  // The upper walls end at the actual podium. Never draw a complete
+  // second house in front of this section or cut a roof across its panes.
+  const podium = podiums[id];
+  if (podium) {
     c.save();
     c.scale(100 / w, 100 / h);
     districtRoof(c,id,w,h * podium / 100);
     c.restore();
+  }
+  if (id === 'theatre' || id === 'hall' || id === 'hotel') {
+    const { stone, metal, accent } = districts[id];
+    const opera = id === 'theatre', hall = id === 'hall';
     box(3, podium-1, 94, 98-podium, metal);
     r(4, podium, 92, 95-podium, stone);
     masonry(c,4,podium,92,95-podium,5);
@@ -345,7 +347,7 @@ export function building(
     box(4,36,92,60,frame);
     box(6,39,88,54,'#ffc06f');
     masonry(c,7,40,86,52,3);
-    eaves(c,1,17,98,19,5);
+    ledge(c,3,37,94,3,frame,gold);
     for(const x of [10,75]){
         // Timber classroom bays stop above the swept gallery roof.
         for (const y of [45, 70]) {
@@ -361,7 +363,7 @@ export function building(
     box(37,11,26,32,'#a64138');
     for (const x of [38,60]) r(x,14,2,26,cream);
     returns(c,37,11,26,23,5);
-    eaves(c,33,5,34,7,4);
+    ledge(c,36,11,28,2,frame,gold);
     clockFace(c,id,w,h);
     {
         box(27, 33, 46, 11, '#693640');
@@ -447,26 +449,13 @@ export function building(
     const { canopy, inner, span, wings } = residentialElevation(w, h);
     const frame = lodge ? '#234965' : '#153359';
     const trim = lodge ? '#75babc' : '#4195b5';
-    box(5, 20, 90, 77, lodge ? '#ffdc9b' : '#e88848');
+    box(5, 22, 90, 75, lodge ? '#ffdc9b' : '#e88848');
     if (lodge) {
       for (let v = 26; v < 95; v += 5) {
         r(6, v, 88, 1, '#955d48');
         r(6, v + 1, 88, .8, '#ffe4ae');
       }
     } else masonry(c, 6, 24, 88, 71, 4);
-    if(lodge){
-      c.save();
-      c.scale(1,.49);
-      residentialRoof(c,'#247baf','#223953','#deb579',true);
-      c.restore();
-    }else{
-      // The apartment lobby is a continuation of its glazed upper floors.
-      box(5,4,90,92,'#edd5a5');
-      masonry(c,6,6,88,88,5);
-      box(6,5,88,17,frame);
-      for(let j=0;j<7;j++)glass(8+j*12.2,7,10.8,12,j===1||j===5);
-      ledge(c,3,5,94,5,frame,gold);
-    }
     ledge(c, 4, 23, 92, 3, frame, cream);
     // The stairwell ends above the porch even where the rear street caps the roof.
     box(inner + 2, 26, 96 - 2 * inner, 69, frame);
@@ -577,7 +566,8 @@ export function building(
     const frame = med ? '#165a9e' : '#112f60';
     const coping = med ? '#fff6df' : '#d6aa66';
     masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
-    roofDeck(c, id);
+    if(med) roofDeck(c,id);
+    else ledge(c,3,30,94,2,frame,coping);
     // Keep the entire centre clear for the sign, badge and working doors.
     for (const x of [10, 65]) {
       const outer = x === 10 ? 4 : 92;
@@ -640,19 +630,11 @@ export function building(
       r(59, 8, 3, 14, cream);
       r(50, 14, 10, 3, cream);
     } else {
-      // A dispatch gallery and radio mast occupy the space between ducts.
-      r(30, 22, 43, 5, '#16183366');
-      box(31, 10, 38, 15, frame);
-      for (let j=0; j<6; j++) {
-        const u=33+j*5.8;
-        r(u,13,5,8,ink);
-        r(u+.5,14,4,6,j===2 ? '#f5bc67' : '#528eaa');
-        r(u+.5,14,4,1.5,'#c2f0ef');
-      }
-      ledge(c,29,9,42,4,frame,coping);
-      ledge(c,30,22,40,3,frame,coping);
-      r(49,1,2,8,ink);
-      for (const y of [4,7]) r(46,y,8,1,cream);
+      // Radio aerial and beacon sit on the dispatch tower.
+      const peak = -rise * 100 / h;
+      r(49.5,peak-6,1,9,ink);
+      for(const v of [peak-3,peak-1])r(47,v,6,.55,cream);
+      ledge(c,36,59,28,2,frame,coping);
     }
     banner(names[id], ink, med ? 59 : 26);
     door();
@@ -664,7 +646,14 @@ export function building(
     const wallTop = station ? 35 : 17;
     box(4, wallTop, 92, 97 - wallTop, trim);
     masonry(c, 5, wallTop + 1, 90, 94 - wallTop, 4);
-    if (!station) roofDeck(c, id);
+    if (secure) roofDeck(c, id);
+    else if (!station) {
+      ledge(c,3,19,94,2,trim,gold);
+      for(const x of [17.5,82.5]) {
+        r(x-1.6,16,3.2,3,ink);
+        r(x-1.1,16.5,2.2,1.8,fire ? '#ff463c' : cream);
+      }
+    }
     for(const x of [4,91]){
       box(x,wallTop+6,5,89-wallTop,'#284776');
       r(x+.8,wallTop+7,1,86-wallTop,'#bde0fa');
@@ -761,6 +750,10 @@ export function building(
       }
     } else if (station) {
       // Single glazed vault springing from the concourse beam.
+      c.save();
+      c.translate(0,37);
+      c.scale(1,1+rise*100/(36*h));
+      c.translate(0,-37);
       const sky = c.createLinearGradient(0, 3, 0, 36);
       sky.addColorStop(0, '#a4e5e3');
       sky.addColorStop(0.55, '#458698');
@@ -795,6 +788,7 @@ export function building(
       c.beginPath();
       c.ellipse(50, 37, 36, 25, 0, Math.PI, 2 * Math.PI);
       c.stroke();
+      c.restore();
       for (const x of [3, 76]) {
         ledge(c,x,39,21,6,'#397585',gold);
         returns(c,x+1,40,19,9,3);
@@ -807,7 +801,7 @@ export function building(
         box(u,15,3,35,'#f8cb91');
         r(u+1,16,1,33,cream);
       }
-      crown(c, 31, 1, 38, 17, '#9d4c37', cream);
+      ledge(c,34,13,32,2,'#ac2735',gold);
       insignia(c, id, 50, 34, 12, w/h);
       for (const x of [5, 73]) ledge(c,x,41,22,1.5,red,cream);
     } else {
@@ -939,29 +933,20 @@ export function building(
     const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, 3);
-    if (id === 'studio') {
-      // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
-      ledge(c, 4, 11, 92, 10, '#633442', '#efc184');
-      box(4, 10, 92, 12, '#7b4640');
-      returns(c, 26, 10, 46, 11, 5);
-      for (const x of [30, 40, 50, 60]) box(x, 12, 9, 6, '#276479');
-      gable(c, 28, 0, 42, 12, '#b6604b', '#55334a', '#e59752', cream, 5);
-      ledge(c, 27, 19, 44, 2, '#68384a', gold);
-      for (let j = 0; j < 14; j++) {
-        const d = 0.35 * j;
-        r(80 - d, 3 + j, 2 * d + 1, 1.1, ink);
-        r(80 - d, 3 + j, 1, 1.1, cream);
-        r(80 + d * Math.cos(j * 0.75), 3 + j, 1, 1.1, '#cb9490');
+    if (districts[id]) {
+      ledge(c,3,20,94,3,wall,trim);
+      r(4,21,92,1,ink);
+      if(id==='studio'){
+        const peak=-rise*100/h;
+        for(let i=0;i<9;i++){
+          const half=1+i*.24;
+          r(80.5-half,peak-6+i,half*2,1,ink);
+          r(80.5-half,peak-6+i,.65,1,cream);
+        }
+        for(const y of [peak-4,peak-1])r(77,y,7,1,'#ffb771');
       }
-      for (const y of [6, 11]) box(74, y, 13, 3, '#ad6764');
-      disc(80.5, 2.5, 2.3, ink);
-      box(3, 18, 94, 6, '#c96d4d');
-      r(5, 19, 90, 1, gold);
-    } else if (id === 'tech') {
-      commercialRoof(c,id);
-    } else if (id === 'arcade') {
-      commercialRoof(c,id);
-    } else roofDeck(c, id);
+    } else if (id === 'tech' || id === 'arcade') commercialRoof(c,id);
+    else roofDeck(c,id);
     const cases = displayCases(w, h,id);
     const signY = cases.sign;
     const neon = night || id === 'alley';
@@ -1146,7 +1131,7 @@ export function building(
       }
   }
   // Corner returns and contact shade give the front a recessed center.
-  if (!continuousFront(id) && id !== 'tower' && id !== 'castle' && id !== 'suburb' && id !== 'homes') {
+  if (!districts[id] && id !== 'tower' && id !== 'castle') {
     const a = civic ? 41 : 26;
     for (let i = 0; i < 5; i++) {
       r(4 + i, a, 1, 96 - a, '#ffe7b224');
