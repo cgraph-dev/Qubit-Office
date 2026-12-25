@@ -37,13 +37,13 @@ export function openColonnade(c:CanvasRenderingContext2D,w:number,h:number,
   // visible through the low-alpha panes, while the HQ elevation reads as a
   // complete building instead of a hole cut through its lobby.
   fill(pier,top-12,w-2*pier,high-low+16,edge);
-  fill(pier+1,top,w-2*pier-2,high-low,'#244c6e70');
+  fill(pier+1,top,w-2*pier-2,high-low,'#466b8588');
   for(let x=pier+5;x<w-pier-4;x+=8){
     fill(x,top+2,1.1,high-low-4,'#10233dcc');
-    fill(x+.3,top+2,.45,high-low-4,'#8ed9e866');
+    fill(x+.3,top+2,.45,high-low-4,'#d7fbffcc');
   }
   for(let y=top+8;y<bottom-4;y+=10){
-    fill(pier+2,y,w-2*pier-4,.8,'#a5e8ed66');
+    fill(pier+2,y,w-2*pier-4,.8,'#d5faffaa');
   }
   for(let i=pier+1;i<w-pier-2;i+=4){
     fill(i,top-11,3,6,'#33688d');
