@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A praça da escola ganhou uma cafeteria, uma biblioteca de empréstimo e uma estufa. Ajustamos os nomes dos visitantes para preservar a leitura das placas e deslocamos o pouso do helicóptero para a lateral do banco.
 - Cidade — O helicóptero da polícia agora pousa no heliponto da torre em vez de cobrir as janelas.
 - Cidade — Diferenciamos as suítes centrais e as varandas do hotel. A delegacia ganhou janelas horizontais nas laterais e uma torre de escadas envidraçada.
 - Cidade — A marina do aeroporto ganhou um clube de vela, dois pontos de apoio e quatro terraços com bancos acessíveis pelo passeio. As luzes dos píeres agora se refletem na água.

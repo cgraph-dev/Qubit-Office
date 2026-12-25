@@ -62,7 +62,9 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Rework remaining sparse campus blocks north of the resort. Check moving aircraft and visitor names over shop signs, including the Bank handoff. Commercial approval and wider reconstruction remain open.
+- [ ] **Resume here.** Check fixed-wing flyovers and custom signs outside the banner renderer, then review the remaining exposed paving and lot-specific shop walls against the reference. Commercial approval and wider reconstruction remain open.
+- [x] Rebuild the school courtyard and café counters at cf91125f. Check both directions of pedestrian access and compare day and night. [Campus evidence](VISUAL_QA.md#campus-counters-and-bank-pickup).
+- [x] Protect measured banners from visitor captions and move the Bank pickup onto the east approach at 37bf58e3. Check sampled live views and patrol frames. [Pickup evidence](VISUAL_QA.md#campus-counters-and-bank-pickup).
 - [x] Vary hotel suites and police glazing. Re-anchor the patrol helicopter to the central roof, remove the conflicting vent and verify its return. See [police and hotel evidence](VISUAL_QA.md#hotel-suites-and-police-glazing).
 - [x] Connect three airport marina buildings and four public terraces. Verify path and launch clearance, lamp positions, and matched rendering. See [marina evidence](VISUAL_QA.md#airport-marina-and-promenade) for d34875f0 and d5b51b14.
 - [x] Rebuild six eastern seafront exteriors and connect their stone apron to the deck. Check five walking passages, six gate routes and rear light clearance. See [seafront evidence](VISUAL_QA.md#eastern-seafront-buildings) for 156f6228 and da0b9098.
