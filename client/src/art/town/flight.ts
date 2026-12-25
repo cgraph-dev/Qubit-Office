@@ -78,6 +78,15 @@ export function flight(t: number, [cx, bottom, w, h]: readonly number[], width: 
   };
 }
 
+// Bound the airborne silhouette on both axes, including the 18% altitude enlargement.
+// Keep the original ground scale so service carts still line up with the parked aircraft.
+export function flightScale(scale: number, height: number, zoom: number, width: number, depth: number) {
+  const span = Math.min(width * .16, depth * .23, 150);
+  const airborne = Math.min(scale, span / (90 * 1.18 * zoom));
+  const blend = height * height * (3 - 2 * height);
+  return scale + (airborne - scale) * blend;
+}
+
 export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, night = 0) {
   const { x, y, angle, scale, height, serviceTime } = flight(t, airport, width);
   const view = c.getTransform();
@@ -85,10 +94,8 @@ export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly nu
   const px = x * view.a + view.e,
     py = y * view.d + view.f;
   if (px < -margin || px > c.canvas.width + margin || py < -margin || py > c.canvas.height + margin) return;
-  // Ease to a bounded screen span on overflights, preserving stand scale at touchdown.
-  const airborne = Math.min(scale,c.canvas.width*.23/(90*view.a));
-  const blend = height*height*(3-2*height);
-  jet(c,x,y,angle,scale+(airborne-scale)*blend,height,serviceTime,t,night);
+  const size = flightScale(scale, height, view.a, c.canvas.width, c.canvas.height);
+  jet(c, x, y, angle, size, height, serviceTime, t, night);
 }
 
 export function jet(c:CanvasRenderingContext2D,x:number,y:number,angle:number,scale:number,height:number,serviceTime=-1,t=0,night=0){
