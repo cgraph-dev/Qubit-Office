@@ -85,6 +85,10 @@ export function roadPortals(c: CanvasRenderingContext2D) {
 
 // A portal faces the track. Draw the recessed mouth below the train and the
 // retaining wall above it. Clip cars at the lip, including the last carriage.
+export const railLanes = [
+  { id: 'rail-west', path: 'M 10 308 H372 Q396 308 396 284 V254' },
+  { id: 'rail-east', path: 'M 765 135 H989' },
+];
 export const portals = [
   [29, 308, 0],
   [396, 276, Math.PI / 2],
@@ -93,8 +97,8 @@ export const portals = [
 ] as const;
 type Corner = [number, number, number?];
 
-export function tunnel(c: CanvasRenderingContext2D, front: boolean, t = 0) {
-  for (const [x, y, angle] of portals) {
+export function tunnel(c: CanvasRenderingContext2D, front: boolean, occupied = 0) {
+  for (const [index,[x, y, angle]] of portals.entries()) {
     c.save();
     c.translate(x, y);
     const side = angle !== Math.PI / 2;
@@ -180,10 +184,24 @@ export function tunnel(c: CanvasRenderingContext2D, front: boolean, t = 0) {
       face('#858895', [-13, 24, d], [13, 24, d], [13, 24, d + 0.6], [-13, 24, d + 0.6]);
     }
     face('#474b61', [15, 22], [15, 24], [15, 24, depth], [15, 22, depth]);
-    panel('#646477', -15, 15, 22.5, 25, -1);
-    panel('#f4ecd0', -15, 15, 23.5, 24.5, -1);
-    panel(ink, 9.5, 14, 9, 13, -1);
-    panel(Math.sin(t * 3 + x) > 0.55 ? '#89ffd5' : '#3da686', 10.4, 13.1, 10, 12, -1);
+    // Copper cornice, recessed enamel fascia and paired signal housings.
+    panel(ink, -15, 15, 22.5, 25, -1);
+    panel('#348085', -15, 15, 23, 24.5, -1);
+    panel('#ffe4a8', -15, 15, 24.5, 25, -1);
+    for(const dir of [-1,1]){
+      const u=dir*11.6;
+      panel('#474459', u-2.6,u+2.6,8.4,14,-1);
+      panel(ink,u-2,u+2,9,13.4,-1);
+      panel(occupied & (1 << index) ? '#ff7854' : '#69efc1',u-1.3,u+1.3,10,12.4,-1);
+      panel('#ede2c9',u-2.6,u+2.6,13.4,14,-1);
+      for(let j=0;j<3;j++){
+        const a=dir*(3+j*3.5);
+        panel('#8bc3bc',a,a+dir*.8,23,24.5,-1);
+      }
+    }
+    panel(ink,-3,3,20,25,-1);
+    panel('#ffce77',-2,2,21,24,-1);
+    panel('#27767e',-1,1,21.5,23.5,-1);
     c.restore();
   }
 }

@@ -98,7 +98,9 @@ it('keeps the mountain zebra connected to the new market arcade', () => {
 });
 
 it('keeps greenway and plaza bench fronts outside venue click targets', () => {
-  expect(bay.benches.filter(([, y]) => y === 584)).toHaveLength(4);
+  expect(bay.benches.filter(([x, y]) => y === 568 && x < 700)).toEqual([
+    [392,568], [432,568], [608,568], [648,568],
+  ]);
   expect(bay.benches.filter(([x, y]) => y === 1200 && x >= 1152 && x <= 1296)).toHaveLength(4);
   for (const [x, y] of bay.benches)
     for (const [site, [u, v, w, h]] of Object.entries(bay.lots))

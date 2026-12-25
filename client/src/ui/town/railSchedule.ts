@@ -125,3 +125,6 @@ export function trainAt(line: number, clock: number) {
   const stopped = !closed && ((leaving >= -dwell && leaving < 0) || (approaching <= 0 && approaching > -dwell));
   return { index: Math.round(index), stopped, dir };
 }
+
+// Centres of the twin waiting bays between the two T1 boarding points.
+export const waitingBays = [206,314] as const;

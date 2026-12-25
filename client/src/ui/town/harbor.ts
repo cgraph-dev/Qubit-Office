@@ -1,3 +1,4 @@
+import { waitingBays } from "./railSchedule";
 import { entertainmentLots } from './entertainmentBlock';
 import { drawPlatform, platforms } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
@@ -37,7 +38,7 @@ import { traffic } from './yielding';
 import { orchard, alpineLife, gondolas } from "./ridgeWildlife";
 import { cascade, springSite } from './highlands';
 import { drivingLine } from './driving';
-import { crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, vehicleLanes } from './geography';
+import { crossings, verticalCrossings, crossingRadius, waterfrontCircuit, roadPortals, beachPier, boardwalks, lighthouseSeat, quayStops, fleetSizes, tunnel, portals, railLanes, vehicleLanes } from './geography';
 import { sea, ocean } from './waterfront';
 import { coast } from './coast';
 import { WalkGrid, FREE, BLOCKED, SEAT } from '../../world/path/grid';
@@ -120,10 +121,7 @@ export const benches = [
   [1600, 568],
   [1336, 1200],
   // Greenway and table-tennis spectators sit on the pedestrian side of the curb.
-  [360, 584],
-  [464, 584],
-  [576, 584],
-  [688, 584],
+  ...waitingBays.flatMap(x=>[-10,10].map(dx=>[(x+dx)*2,568] as const)),
   [1152, 1200],
   [1192, 1200],
   [1256, 1200],
@@ -241,7 +239,9 @@ street(92, 196, 92, 208, 144, 208, 152, 200);
 street(304, 136, 304, 144, 356, 144, 356, 276);
 street(356, 224, 388, 224, 388, 236);
 street(304, 144, 160, 144, 160, 276);
-street(160, 208, 152, 208);
+// Keep transfers on the landward edge of T1, clear of the track at 308.
+street(160, 292, 256, 292);
+street(144, 208, 160, 208);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
 street(480, 120, 572, 120, 640, 120, 684, 120, 684, 156, 712, 156, 712, 272);
 street(556, 108, 556, 120);
@@ -653,8 +653,7 @@ export function routeBetween(origin: RoutePoint, target: RoutePoint, bike = fals
 
 export const laneCatalog: Lane[] = [
   ...vehicleLanes,
-  { id: 'rail-west', path: 'M 10 308 H372 Q396 308 396 284 V254' },
-  { id: 'rail-east', path: 'M 765 135 H989' },
+  ...railLanes,
 ];
 export const lanes = laneCatalog.map(lane => lane.path);
 let reverseNorth: ReturnType<typeof track> | undefined;
@@ -823,6 +822,7 @@ function* buildHarbor() {
         c.fillRect(bx + d * i, by + Math.sin(t * 10) * i * 0.68, 1.5, 5 - i * 0.5);
       }
     c.restore();
+    let occupied = 0;
     for (const [i, path] of paths.entries()) {
       if (i < fleetSizes.length) continue;
       const line = i - fleetSizes.length;
@@ -841,6 +841,9 @@ function* buildHarbor() {
       for (let j = 0; j < rail.cars; j++) {
         const u = train.index - train.dir * j * 34;
         if (!path[u]) continue;
+        const {x:cx,y:cy}=path[u];
+        if (Math.hypot(cx-ax,cy-ay)<38) occupied |= 1 << (line*2);
+        if (Math.hypot(cx-bx,cy-by)<38) occupied |= 2 << (line*2);
         railCar(c, path, u, j, ay === by, train.stopped, j === 0 ? passengers[line] : 0, train.dir);
       }
       // Light falls off along the last carriage length beneath the arch.
@@ -865,7 +868,7 @@ function* buildHarbor() {
       }
       c.restore();
     }
-    tunnel(c, true, t);
+    tunnel(c, true, occupied);
     paintThroughTram(c, t, passengers[2]);
     c.restore();
   };

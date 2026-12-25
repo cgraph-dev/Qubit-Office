@@ -338,3 +338,10 @@ it('keeps entertainment roof profiles distinct and large enough for glazed bays'
   }
   expect(profiles.size).toBe(4);
 });
+
+it('links the T1 platforms along a clear aisle and joins the forest walk',()=>{
+  for(let x=108;x<=256;x+=4)expect(network.walkable(x/4,73),String(x)).toBe(true);
+  for(let x=92;x<=160;x+=4)expect(network.walkable(x/4,52),String(x)).toBe(true);
+  for(let y=208;y<=292;y+=4)expect(network.walkable(40,y/4),String(y)).toBe(true);
+  for(let x=380;x<=412;x+=4)expect(network.walkable(x/4,69)).toBe(false);
+});

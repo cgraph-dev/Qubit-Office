@@ -1,3 +1,4 @@
+import { waitingBays } from './railSchedule';
 import { bicycle } from './cycling';
 import { groundPitch } from '../../art/town/projection';
 import { furnitureSprites } from '../../art';
@@ -149,6 +150,11 @@ export function readingTerrace(c:C) {
 // Leave the theatre's east promenade and the police zebra landing unobstructed.
 export function civicPockets(c:C):StreetLayer[] {
   const layers:StreetLayer[]=[];
+  for(const centre of waitingBays){
+    const x=centre*2;
+    layers.push({x,y:566,paint(g){waitingBay(g,x);},
+      glow(g,_t,n){for(const offset of [-20,20])lamp(g,x+offset,539,17,n*.65);}});
+  }
   lotFloor(c,'grass',366,156,37,33,6);
   bed(c,375,186,22,1);
   seat(c,386,170);
@@ -179,4 +185,32 @@ export function civicPockets(c:C):StreetLayer[] {
     }});
   }
   return layers;
+}
+
+// Paint behind the usable bench sprites. The columns stand outside both
+// seats and the canopy drains towards the back, away from the train.
+function waitingBay(c:C,x:number) {
+  const {box}=tools(c);
+  const ink='#19273f';
+  box(x-41,558,92,11,'#23233e47');
+  box(x-40,535,80,26,ink);
+  for(let i=0;i<6;i++){
+    const u=x-38+i*13;
+    box(u,537,11,21,'#48819b');
+    box(u,538,11,8,'#94d7df');
+    box(u+1,538,2,18,'#e1fbff80');
+    box(u,553,11,2,'#29526a');
+  }
+  for(const u of [x-42,x+36]){
+    box(u,536,6,30,ink);
+    box(u+1,540,2,23,'#507a87');
+    box(u-1,561,8,5,ink);
+    box(u,561,6,1,'#ffcb71');
+  }
+  ledge(c,x-46,535,92,10,'#28657b','#ffca74');
+  for(let i=-3;i<=3;i++){
+    box(x+i*11,527,2,7,'#162a46');
+    box(x+i*11+2,527,1,7,'#86cdce');
+  }
+  for(const dx of [-28,12])box(x+dx,537,16,2,'#fff2b6');
 }

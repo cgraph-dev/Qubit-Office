@@ -5,7 +5,7 @@ import { zebras } from './yielding';
 import { pierEntrances } from './landingLights';
 import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
-import { vehicleLanes } from './geography';
+import { railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { farmRoad, shuttleRoad } from './expansion';
 
@@ -75,5 +75,13 @@ it('lights the entertainment streets without projecting a lamp through the roofs
   for(const area of venueClearances()){
     expect(poles.filter(({x,y,path})=>x>=area.left&&x<=area.right&&
       y>=area.top && y-(path?9:15)<=area.bottom)).toEqual([]);
+  }
+});
+
+it('keeps projected light heads clear of both railway alignments',()=>{
+  const rails=railLanes.flatMap(lane=>track(lane.path));
+  for(const {x,y,path} of lightSites()){
+    const top=y-(path?11:17);
+    expect(rails.every(p=>Math.abs(p.x-x)>13 || p.y<top-10 || p.y>y+16)).toBe(true);
   }
 });

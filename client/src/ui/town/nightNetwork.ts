@@ -4,7 +4,7 @@ import { groundPitch } from '../../art/town/projection';
 import { clubDecks } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
-import { boardwalks, roads, vehicleLanes } from './geography';
+import { boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { zebras } from './yielding';
 import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
@@ -19,6 +19,7 @@ export function lightSites() {
   const sites: Point[] = [];
   const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad),
     ...roads.flatMap(line=>line.split(/(?=M)/).filter(Boolean).map(segment=>track(segment.trim())))];
+  const rails=railLanes.map(lane=>track(lane.path));
   const occupied = new Set<number>();
   const key = (x:number,y:number) => Math.round(x/4)+2048*Math.round(y/4);
   for (const path of paths) for (const p of path) occupied.add(key(p.x,p.y));
@@ -43,6 +44,8 @@ export function lightSites() {
       head<=s.y+s.height+10 && y>=s.y-4))return;
     // A pole just south of the curb can still cover the stripes with its head.
     const top = y - (path ? 11 : 17);
+    // A pole on the far curb can project its light directly onto a carriage.
+    if(rails.some(line=>line.some(p=>Math.abs(p.x-x)<=13 && p.y>=top-10 && p.y<=y+16)))return;
     if(zebras.some(z => {
       const dx = z.verticalRoad ? z.reach : 7;
       const dy = z.verticalRoad ? 7 : z.reach;
