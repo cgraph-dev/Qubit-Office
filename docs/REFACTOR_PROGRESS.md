@@ -92,11 +92,12 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 
 - [x] Replace the hairpin with a shared road and traffic curve, relocate the FX and Arcade frontages and cross at the trading row. Source in client/src/ui/town/commercialPlan.ts, geography.ts, coast.ts and harbor.ts. The commercial.test.ts regression checks street geometry, gallery exclusion and walking access. See [visual review](VISUAL_QA.md#finance-boulevard-at-aebde4e0).
 - [x] Rebuild the stepped HQ and Tech Hub sections, shop marquees and gallery using metropolitan.ts and passages.ts. Keep interiors unchanged.
-- [x] Add restrained, phase-separated glazing reflections to the three commercial annexes without changing their footprints. Evidence is in VISUAL_QA.md#commercial-annex-glazing-at-30a99e49.
+- [x] Add restrained, phase-separated glazing reflections to the three commercial annexes without changing their footprints. Evidence is in VISUAL_QA.md#commercial-annex-glazing-at-30a99e49. The hall now uses the shared window renderer in 8e25fc0a.
 
 ### HQ and Tech Hub restoration
 
 - [x] Restore the pre-cutaway elevations and remove the configuration that suppressed office windows. See [visual review](VISUAL_QA.md#original-office-elevations).
 - [x] Inspect the shared street door renderer at four apertures for slide, swing and gate mechanisms. Individual venue coverage remains open.
 - [x] Frame the expanded HQ crown and entrance together during focused inspection. See [desktop and phone evidence](VISUAL_QA.md#hq-inspection-framing).
+- [x] Rebuild the finance median trading hall, inspect roof and window detail in three lighting conditions and check the front walk and rear visibility bounds. See [trading hall](VISUAL_QA.md#trading-hall).
 - [ ] Review the restored commercial benchmark with the owner before rollout. Keep office floors intact where they hide traffic. Secondary block density still needs review.

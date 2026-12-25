@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A galeria financeira ganhou vitrines altas e uma cobertura escalonada. A fachada fica translúcida quando encobre o pedestre acompanhado pela câmera.
 - Cidade — Ao focar a sede pelo teclado ou com um toque longo, a câmera enquadra o topo da torre e a entrada juntos.
 - Cidade — A sede voltou a ter janelas contínuas e o laboratório recuperou a altura original. Os reflexos acompanham a abertura das portas externas.
 - Cidade — As galerias comerciais recebem reflexos lentos e independentes nas vitrines, preservando a passagem e a leitura noturna.
