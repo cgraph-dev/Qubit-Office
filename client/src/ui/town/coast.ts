@@ -12,7 +12,7 @@ import { streetSurface, paintSurface } from './sidewalks';
 import { insideJunction, paintRoadDashes } from './roadMarkings';
 import { lamp } from './lamplight';
 import { fountainLayer } from './fountain';
-import { neighborhoodSquare } from './courtyardFurniture';
+import { civicPockets, neighborhoodSquare } from './courtyardFurniture';
 import { publicSquares } from './publicSquares';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
 import { lake } from './districtGround';
@@ -497,7 +497,7 @@ export function* coast(
   spring(c);
   c.restore();
   yield;
-  layers.push(...publicSquares(c));
+  layers.push(...publicSquares(c), ...civicPockets(c));
   paintCycleways(c,false);
   // The local aisle has a narrower section than the through road. Maintain
   // a clear surface across the former grass gap at the transfer loop.

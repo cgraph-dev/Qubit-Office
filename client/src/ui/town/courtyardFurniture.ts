@@ -1,3 +1,5 @@
+import { bicycle } from './cycling';
+import { groundPitch } from '../../art/town/projection';
 import { furnitureSprites } from '../../art';
 import type { FurnitureKind } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
@@ -139,4 +141,39 @@ export function readingTerrace(c:C) {
     furnish(c,'bookshelf',x,y-14);
     bed(c,x-14,y+30,28,1);
   }
+}
+
+// Leave the theatre's east promenade and the police zebra landing unobstructed.
+export function civicPockets(c:C):StreetLayer[] {
+  const layers:StreetLayer[]=[];
+  lotFloor(c,'grass',366,156,37,33,6);
+  bed(c,375,186,22,1);
+  seat(c,386,170);
+  layers.push({
+    x:774,y:428,
+    paint(g){
+      g.save();
+      g.translate(774,428);
+      g.scale(1.24,1.24);
+      kiosk(g,0,0,'#a43548');
+      g.restore();
+    },
+    glow(g,_t,n){lamp(g,774,412,27,n*.75);}
+  });
+
+  bed(c,1050,239,9,2);
+  const {box,oval}=tools(c);
+  for(const y of [261,272]){
+    oval(1054,y,4,1.6,'#28263555');
+    box(1051,y-3,6,3,'#33445a');
+    box(1052,y-2,4,2,'#b0c2c7');
+    layers.push({x:2108,y:2*y,paint(g,_t,_doors,n=0){
+      g.save();
+      g.translate(2108,2*y);
+      g.scale(1,1/groundPitch);
+      bicycle(g,true,n);
+      g.restore();
+    }});
+  }
+  return layers;
 }

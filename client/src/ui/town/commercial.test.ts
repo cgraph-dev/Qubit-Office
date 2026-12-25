@@ -291,3 +291,15 @@ it('joins every district from the first outer pier to the last without missing b
     for (const [,,height] of wings) expect(base+height-7,id).toBeGreaterThan(5);
   }
 });
+
+it("connects the theatre kiosk to both walks and keeps the police crossing open", () => {
+  const walk = (x:number,y:number) => network.walkable(x/4,y/4);
+  for(let x=356;x<=388;x+=4) expect(walk(x,224)).toBe(true);
+  for(let y=224;y<=236;y+=4) expect(walk(388,y)).toBe(true);
+  for(let y=248;y<=304;y+=4) expect(walk(1064,y)).toBe(true);
+  for(let x=1064;x<=1120;x+=4) expect(walk(x,248)).toBe(true);
+  for(let x=372;x<=400;x+=4) expect(walk(x,212)).toBe(false);
+  for(let x=1052;x<=1056;x+=4) {
+    for(let y=236;y<=272;y+=4) expect(walk(x,y)).toBe(false);
+  }
+});

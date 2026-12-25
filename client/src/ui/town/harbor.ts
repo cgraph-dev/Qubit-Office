@@ -239,6 +239,7 @@ street(92, 196, 92, 208, 144, 208, 152, 200);
 // Both sides of the theatre lead to the park. The west walk also serves
 // the station forecourt without cutting through its platform.
 street(304, 136, 304, 144, 356, 144, 356, 276);
+street(356, 224, 388, 224, 388, 236);
 street(304, 144, 160, 144, 160, 276);
 street(160, 208, 152, 208);
 street(468, 120, 480, 120, 480, 36, 684, 36, 684, 120, 732, 120);
