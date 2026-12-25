@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — O teatro ganhou bilheterias iluminadas e jardins na entrada. Quatro casas a leste da delegacia ganharam novos andares. Ajustamos o tamanho dos aviões em voo e o foco do teclado nos acessos do zoológico e do parque de diversões.
 - Cidade — A prefeitura ganhou uma cúpula azul e galerias iluminadas. Reformamos a fonte e os telhados comerciais e recuamos o banco para liberar a passagem na praça.
 - Cidade — O campo externo ganhou arquibancadas integradas, coberturas azuis e duas entradas. A escola e a piscina ganharam galerias envidraçadas. As falas deixam livre a entrada em foco.
 - Cidade — Reconstruímos vitrines e fachadas do setor leste, portões de serviço, quiosques e vestiários da piscina. Ao navegar pelo teclado, a câmera reserva espaço para o nome do destino acima da entrada.

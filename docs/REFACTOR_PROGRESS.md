@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Continue central composition at the theatre apron and blocks east of the police loop against boards 01 and 06. Check aircraft occlusion at mobile scale and mixed pointer and keyboard return. Commercial acceptance and the wider world remain open.
+- [ ] **Resume here.** Rework the paved gap between the east residential rows and the spring approach against board 06. Preserve the through path, recheck clearance and revisit the overall commercial composition against board 01. Owner review and the wider world remain open.
+- [x] Rebuild theatre apron and ticket windows, step four east homes, check overflight scale and mixed input. Fix both secondary gate frames and captions. Exterior sources in client/src/ui/town/{regional,coast,residential,map}.ts, town.css and client/src/art/town/flight.ts. [Matched captures and checks](VISUAL_QA.md#theatre-and-eastern-terraces).
 - [x] Rebuild the council dome and plaza basin, deepen the commercial roofs, free the west pedestrian route and check all four keyboard entrances. See [civic evidence](VISUAL_QA.md#civic-square-and-commercial-roofs).
 - [x] Rebuild the exterior sports bowl, pool and school fronts. Protect focused entrances from dialogue. Check demo framing with busy and reduced-motion cases. See [campus and composition evidence](VISUAL_QA.md#campus-and-city-composition-review).
 - [x] Reconstruct the original eastern entertainment and service ground floors and inspect matched daylight and night views. Recheck Homes and Beach destination framing in portrait and landscape. See [street fronts and camera evidence](VISUAL_QA.md#original-street-fronts-and-destination-framing).
