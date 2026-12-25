@@ -1,4 +1,4 @@
-import {districts} from './districtRoofs';
+import {continuousFront,districts} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
 import { roofSection, rearCourts, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
@@ -60,7 +60,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     }, rise);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
-    if ((!cityRise(id) || districts[id]) && !['castle', 'theatre'].includes(id)) {
+    if ((!cityRise(id) || districts[id]) && id !== 'castle' && !continuousFront(id)) {
       g.save();
       g.globalCompositeOperation = 'destination-over';
       g.translate(w * 0.95, h * 0.97);

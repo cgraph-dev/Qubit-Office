@@ -7,13 +7,13 @@ type Section = {style:Style;stone:string;metal:string;accent:string;wings:Tier[]
 const wing = (style:Style,stone:string,metal:string,accent:string,...wings:Tier[]):Section=>
   ({style,stone,metal,accent,wings});
 
-// Secondary buildings rise behind the original street elevations. Leave
-// separate rooflines for civic pediments, stage domes and dispatch towers.
+// These three blocks own the entire street elevation, from crown to entrance.
+export const continuousFront = (id: string) => id === 'hall' || id === 'hotel' || id === 'theatre';
 export const districts:Record<string,Section>={
   hall:wing('stone','#f6e8cd','#234273','#ffc55c',[3,28,21,3],[28,72,46,5],[72,97,21,3]),
-  hotel:wing('balcony','#efd2a6','#154e54','#ffce70',[4,43,54,4],[43,76,38,3],[76,96,23,2]),
+  hotel:wing('balcony','#efd2a6','#154e54','#ffce70',[3,97,54,8]),
   police:wing('glass','#98acc1','#253b5b','#ffd772',[7,49,32,4],[49,85,52,3]),
-  theatre:wing('stone','#ca8166','#5b2943','#ffce71',[13,29,15,3],[29,72,23,6],[72,87,15,3]),
+  theatre:wing('stone','#ca8166','#5b2943','#ffce71',[3,29,12,4],[29,71,23,6],[71,97,12,4]),
   station:wing('glass','#a7d6c9','#255467','#f6bd65',[48,82,20,4]),
   school:wing('stone','#edbd89','#623743','#fff0ad',[23,77,18,6]),
   homes:wing('balcony','#deb48d','#733d43','#a4dcbc',[4,36,22,3],[36,92,42,5]),
@@ -25,7 +25,7 @@ export const districts:Record<string,Section>={
   depot:wing('works','#ca9872','#364360','#efb860',[6,27,30,4],[27,68,17,7],[68,92,24,4]),
   fire:wing('works','#d36a52','#463748','#ffd176',[10,54,21,4],[54,85,41,3]),
 };
-export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
+export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base=16){
   const {style,stone,metal,accent,wings}=districts[id];
   const ink='#192238';
   function rect(x:number,y:number,d:number,h:number,color:string){
@@ -40,7 +40,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
       c.beginPath();c.ellipse(mid,y,rx,ry,0,0,Math.PI*2);c.fill();
     };
     const spring=top+17;
-    rect(mid-radius,spring,radius*2,16-spring,ink);
+    rect(mid-radius,spring,radius*2,base-spring,ink);
     for(let i=0;i<9;i++){
       const angle=Math.PI*i/9;
       const x=mid-radius*Math.cos(angle);
@@ -98,19 +98,21 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
       c.restore();
       continue;
     }
+    if (id === 'theatre' && height === high) continue; // the auditorium owns this span
     const side=Math.min(id==='hotel'?12:8,span*.22),face=span-side;
-    const rows=Math.max(1,Math.round((height+5)/13)),floor=(height+6)/rows;
+    const depth = continuousFront(id) ? base-y-7 : height+6;
+    const rows=Math.max(1,Math.round((depth-1)/(continuousFront(id) ? 18 : 13))),floor=depth/rows;
     const pitch=(face-3)/bays;
     // Roof and vertical return share the same vanishing offset.
     c.fillStyle=ink;
     c.beginPath();
     c.moveTo(x,y+5);c.lineTo(x+side,y);c.lineTo(x+span,y);
-    c.lineTo(x+span,16);c.lineTo(x,16);c.fill();
+    c.lineTo(x+span,base);c.lineTo(x,base);c.fill();
     c.fillStyle=metal;
     c.beginPath();c.moveTo(x+2,y+5);c.lineTo(x+side,y+1);
     c.lineTo(x+span-2,y+1);c.lineTo(x+face,y+5);c.fill();
-    returnWall(c,x+face,y+5,16,side,5,stone,floor);
-    rect(x+1,y+6,face-2,height+9,metal);
+    returnWall(c,x+face,y+5,base,side,5,stone,floor);
+    rect(x+1,y+6,face-2,continuousFront(id) ? base-y-7 : height+9,metal);
     rect(x,y+5,face,1,accent);
     for(let i=0;i<rows;i++){
       const v=y+7+i*floor;
@@ -137,6 +139,16 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
       }
       rect(x,v+floor-1,face,1.5,ink);
       rect(x+1,v+floor-1,face-2,.55,stone);
+      if (id === 'hotel') {
+        // The bedroom stacks share one slab and a continuous brass handrail.
+        rect(x,v+floor-2,face,1.3,metal);
+        rect(x,v+floor-2,face,.45,accent);
+        for (let j=0; j<=bays; j+=2) {
+          const pier=x+1.5+j*pitch;
+          rect(pier-1,v,2,floor,metal);
+          rect(pier-.8,v,.45,floor,accent);
+        }
+      }
     }
     if(style==='marquee'){
       for(const u of [x+1,x+face-3]) {

@@ -86,25 +86,11 @@ export function timberStation(c: C) {
 
 export function theatreWings(c: C) {
   for (const x of [1, 71]) {
-    const centre = x < 50 ? 14 : 86;
-    c.fillStyle='#653545';
-    c.fillRect(centre-10,19,20,13);
-    gable(c, centre-12, 4, 24, 21, '#437887', '#203951','#a44b41', '#f1bd72',4);
-    for(let i=-1;i<=1;i++){
-      c.fillStyle='#302137';
-      c.fillRect(centre+i*5-2,24,4,7);
-      c.fillStyle='#ffd783';
-      c.fillRect(centre+i*5-1.5,25,3,4);
-    }
-    ledge(c, centre-12, 32, 24, 3, '#843d38', '#ffc87c');
-    returns(c, centre-10, 34, 20, 54, 3);
-    for (const u of [x + 3, x + 24]) {
-      c.fillStyle = '#622639';
-      c.fillRect(u, 36, 3, 54);
-      c.fillStyle = '#d85239';
-      c.fillRect(u, 36, 1.8, 53);
-      c.fillStyle = '#f7c578';
-      for (const y of [40, 64, 88]) c.fillRect(u - 0.4, y, 3.8, 1.5);
+    for (const u of [x+3, x+24]) {
+      c.fillStyle = '#803442';
+      c.fillRect(u, 34, 3, 60);
+      c.fillStyle = '#eba452';
+      c.fillRect(u+.6, 35, .55, 58);
     }
     // Deep ticket bays share the office reflection and warm interior pass.
     const left = x + 6;
@@ -130,7 +116,7 @@ export function theatreWings(c: C) {
       c.fillRect(left - 2 + j * 2, 64, 2, 3);
     }
     ledge(c, left - 2, 67, 22, 1.5, '#713746', '#ffcf7e');
-    eaves(c, x + 2, 57, 24, 7, 3);
+    ledge(c, x + 2, 60, 24, 4, '#633045', '#ffd388');
   }
 }
 
