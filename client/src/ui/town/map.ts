@@ -2404,11 +2404,11 @@ export function cityMap(
     }, cyclists?.(quiet.checked ? 0 : clock)) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     const gate = lots[highlightedPlace ?? ''];
-    const tracked = crowd.get(follow.value);
-    const watch = tracked ?? me;
+    const trackedWalker = crowd.get(follow.value);
+    const watch = trackedWalker ?? me;
     // A pin can uncover its own approach without hiding the walker behind
     // a different frontage. Following a session takes priority over pins.
-    const approachPoint = !tracked && gate && !drag && scale >= .78
+    const approachPoint = !trackedWalker && gate && !drag && scale >= .78
       ? { x: gate[0], y: gate[1] } : undefined;
     let nextVehicle = 0;
     let streetMask: Path2D | undefined;
