@@ -58,13 +58,12 @@ export function courtyardFurniture(c:C) {
   // Planted quadrangles stop six units short of the through walks.
   // The school steps and the reading seats share one central promenade.
   for(const [x] of studySeats) {
-    for(const [y,h] of [[535,34],[652,25]]) {
-      lotFloor(c,'grass',x-17,y,34,h,7);
-      const tree=streetProp('tree',x,y);
-      const foot=y+h-7;
-      const size=y<600 ? 1 : Math.min(1,(foot-646)/tree.height);
-      c.drawImage(tree.canvas,x-tree.ax*size,foot-tree.ay*size,tree.width*size,tree.height*size);
-    }
+    const y=652,h=25;
+    lotFloor(c,'grass',x-17,y,34,h,7);
+    const tree=streetProp('tree',x,y);
+    const foot=y+h-7;
+    const size=Math.min(1,(foot-646)/tree.height);
+    c.drawImage(tree.canvas,x-tree.ax*size,foot-tree.ay*size,tree.width*size,tree.height*size);
     lotFloor(c,'grove',x-17,583,34,14,5);
   }
   for(const [x] of cafeSeats){
@@ -73,8 +72,7 @@ export function courtyardFurniture(c:C) {
     const tree=streetProp('tree',x,480);
     c.drawImage(tree.canvas,x-tree.ax,482-tree.ay,tree.width,tree.height);
   }
-  // Leave the central aisle open all the way from the pool to the counter.
-  kiosk(c,3756,454,'#288889');
+  // Keep the 3756 approach clear between the outdoor tables.
   for(const x of [3731,3781]) cafe(c,x,479);
   for(const [x,y] of cafeSeats){
     const tree=streetProp('tree',x,y);
@@ -93,7 +91,7 @@ export function courtyardFurniture(c:C) {
     }
     furnish(c,'bookshelf',x,y-9);
     ledge(c,x-12,y-22,24,6,'#176077','#ffd486');
-    for(const v of [564,672]) bed(c,x-14,v,28,2);
+    bed(c,x-14,672,28,2);
     for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
   }
   kiosk(c,3092,585,'#c45544');

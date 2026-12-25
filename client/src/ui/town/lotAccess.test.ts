@@ -7,7 +7,7 @@ import { beachPier, beachShore, boardwalks } from './geography';
 import { directions, lots, network, walking } from './harbor';
 import { lines } from './journeys';
 import { buoys } from './seaLife';
-import { annexOffset, annexPitch, estate, expanded, footbridges, publicSeats, shuttleRoad } from './expansion';
+import { campusFronts, annexOffset, annexPitch, estate, expanded, footbridges, publicSeats, shuttleRoad } from './expansion';
 
 it('retains the original cove and the swimming buoys inside its piers', () => {
   for (const edge of [736, 1008])
@@ -308,5 +308,18 @@ it('links the four quay benches to the promenade without entering the fairway',(
       expect(path.slice(-2)).toEqual([(x+d)*2,656]);
       for(let i=1;i<path.length;i+=2)expect(path[i]/2).toBeGreaterThanOrEqual(y);
     }
+  }
+});
+
+it('routes from school to each campus counter without entering the buildings',()=>{
+  const [sx,sy]=lots.school;
+  for(const {x,y,half,walk} of campusFronts){
+    const landing=4*Math.floor(y/4+1);
+    expect(directions(sx,sy,x*2,landing*2).slice(-2)).toEqual([x*2,landing*2]);
+    expect(directions(x*2,landing*2,sx,sy).slice(-2)).toEqual([sx,sy]);
+    for(let v=landing;v<=walk;v+=4)expect(walking.walkable(x/4,v/4)).toBe(true);
+    for(let dx=0;dx<half;dx+=4)for(const d of [-1,1])
+      for(let v=landing-4;v>y-24;v-=4)
+        expect(walking.walkable((x+d*dx)/4,v/4),[x+d*dx,v].join(',')).toBe(false);
   }
 });

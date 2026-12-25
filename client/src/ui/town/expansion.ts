@@ -84,7 +84,14 @@ export const beachWalks=[
 // promenades around them use a different width and get passing lanes.
 export const studySeats = [[3388,628],[3440,628]] as const;
 export const cafeSeats = [[3676,448],[3832,448]] as const;
+// South-facing service counters in the blocks between the existing paths.
+export const campusFronts = [
+  {room:'school',x:studySeats[0][0],y:566,half:17,height:38,walk:576},
+  {room:'nursery',x:studySeats[1][0],y:566,half:17,height:35,walk:576},
+  {room:'cafe',x:3756,y:452,half:48,height:52,walk:460},
+] as const;
 export const campusWalks = [
+  ...campusFronts.map(({x,y,walk})=>[x,4*Math.floor(y/4+1),x,walk]),
   [3360,516,3472,516],
   [3416,516,3416,684],
   ...[576,604,644].map(y=>[3360,y,3464,y]),

@@ -1,3 +1,4 @@
+import { campusBuildings } from './campusBuildings';
 import { marinaDecks, marinaFronts } from './marinaFront';
 import { eastLots } from './eastLots';
 import { roadspec, markings } from './roadProfiles';
@@ -49,7 +50,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
+  layers.push(...campusBuildings(), ...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;

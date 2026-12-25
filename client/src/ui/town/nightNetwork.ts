@@ -1,10 +1,11 @@
+import { groundPitch } from '../../art/town/projection';
 import { clubDecks } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { boardwalks, roads, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { zebras } from './yielding';
-import { expanded, publicSeats, studySeats, farmRoad, beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { residences } from './residential';
 
@@ -39,6 +40,7 @@ export function lightSites() {
       return Math.abs(x-z.x)<=dx+9 && top<=z.y+dy+7 && y>=z.y-dy-7;
     })) return;
     if (path) {
+      if(campusFronts.some(site=>Math.abs(x-site.x)<site.half+6 && top<=site.y && y>=site.y-site.height/groundPitch))return;
       if(y>=152 && y<=244 && clubDecks.some(site=>Math.abs(x-site.x)<site.aisle+8))return;
       if(top<=shore+shopEntry.sill &&
          roofs.some(r=>y>=r.top && Math.abs(x-r.x)<r.half))return;

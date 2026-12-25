@@ -1,0 +1,117 @@
+import { cityScale } from '../../art/town/cityScale';
+import { groundPitch } from '../../art/town/projection';
+import { gable, ledge } from '../../art/town/roofForms';
+import { tools } from '../../world/render/drawingTools';
+import { finishes, districtStyle } from '../../world/layout/roomStyle';
+import { campusFronts } from './expansion';
+import type { StreetLayer } from './frontage';
+import { beginWindows, cutPane, paintWindows } from './windows';
+import { streetRoom } from './streetRooms';
+import { enamel, sconce } from './facadeGlass';
+import { lamp } from './lamplight';
+import { masonry } from './materials';
+import { furnish } from './courtyardFurniture';
+
+type Site = typeof campusFronts[number];
+const pad=4;
+const ivory='#fff0c7';
+
+// The cached mask contains the trim and real Office fittings. Leave the
+// openings transparent for the same room lighting pass used by the school.
+function elevation({room,half,height}:Site){
+  const sprite=document.createElement('canvas');
+  sprite.width=4*(half+pad)*2;
+  sprite.height=4*(height+pad*2);
+  beginWindows(sprite,room);
+  const c=sprite.getContext('2d')!;
+  c.scale(4,4);
+  c.translate(half+pad,height+pad);
+  const {box}=tools(c);
+  const [ink,trim,brass]=finishes[districtStyle(room)];
+  const garden=room==='nursery', dining=room==='cafe';
+  const face=garden?'#276462':dining?'#b56548':'#cfa56b';
+  box(2-half,-14,half*2,17,'#16213352');
+  function wall(left:number,w:number,rise:number){
+    box(left,-rise,w,rise,ink);
+    box(left+1,-rise+1,w-2,rise-3,face);
+    if(!garden)masonry(c,left+1,-rise+1,w-2,rise-3,3);
+    box(left,-3,w,2,trim);
+    box(left,-3,w,.65,brass);
+  }
+  function windowBay(x:number,y:number,w:number,h:number,warm:boolean){
+    box(x-1,y-1,w+2,h+2,ink);
+    cutPane(c,x,y,w,h,warm,true);
+    box(x,y+3,w,.8,trim);
+    box(x+w/2-.45,y,.9,h,ink);
+    box(x-1,y+h,w+2,1,brass);
+    box(x-1,y-1.6,w+2,.65,ivory);
+  }
+  wall(-half,half*2,26);
+  if(dining){
+    for(const d of [-1,1]){
+      const x=d*35;
+      ledge(c,x-14,-25,28,10,'#245069',brass);
+      windowBay(x-10,-22,20,16,true);
+      box(x-10,-12,20,.75,ink);
+      for(const u of [-5,5])box(x+u,-22,1,16,ink);
+      for(let j=0;j<8;j++)box(x-12+3*j,-24,3,4,j%2?'#26685e':ivory);
+    }
+    wall(-23,46,41);
+    for(let i=0;i<4;i++)windowBay(-20+i*10.5,-39,8.5,12,i%3===0);
+    for(let u=-21;u<22;u+=2)box(u,-30,.65,5,ink);
+    box(-22,-30,44,1,brass);
+    ledge(c,-24,-25,48,3,trim,brass);
+    gable(c,-25,-height,50,11,'#327c81','#183953',face,ivory,9);
+  }else if(garden){
+    // Sloping glazed roof with a bright ridge and narrow copper ribs.
+    gable(c,-18,-height,36,height-23,'#94d4ca','#428697',trim,ivory,8);
+    for(const x of [-14,-7,0,7])windowBay(x,-23,6,6,false);
+  }else{
+    gable(c,-18,-height,36,13,'#586a87','#293b56',face,brass,7);
+    for(const x of [-14,-4,6])windowBay(x,-24,8,7,true);
+  }
+  const span=dining?19:13;
+  box(-span-1,-16,2*span+2,14,ink);
+  c.drawImage(streetRoom(room,'window'),-span,-15,2*span,12);
+  for(const d of [-1,1]){
+    const x=(span+2)*d;
+    box(x-1,-24,2,23,trim);
+    box(x-1,-5,2,2,brass);
+    box(x-1,-23,2,1,ivory);
+  }
+  ledge(c,-span-2,-15,2*span+4,2,trim,brass);
+  if(dining){
+    furnish(c,'coffee_machine',-11,-5);
+    furnish(c,'plant_small',12,-5,'flower');
+    enamel(c,'hearth',0,-21);
+  }
+  box(-span,-5,2*span,4,trim);
+  for(let i=1-span;i<span;i+=3)box(i,-4,1.8,2,face);
+  ledge(c,-span-1,-5,2*span+2,1,ink,brass);
+  return sprite;
+}
+
+export function campusBuildings():StreetLayer[]{
+  return campusFronts.map(site=>{
+    const {x,y,half,height,room}=site;
+    const lamps=room==='cafe'?21:15;
+    const width=2*(half+pad), h=height+2*pad;
+    let sprite:HTMLCanvasElement|undefined;
+    return {
+      x:x*cityScale.plan,y:y*cityScale.plan,
+      paint(c,t,_doors,n=0){
+        sprite??=elevation(site);
+        c.save();
+        c.translate(x*2,y*2);
+        c.scale(2,2/groundPitch);
+        paintWindows(c,sprite,-width/2,pad-h,width,h,t,n);
+        c.drawImage(sprite,-width/2,pad-h,width,h);
+        for(const d of [-1,1])sconce(c,d*lamps,-11,n);
+        c.restore();
+      },
+      glow(c,_t,n){
+        for(const d of [-1,1])lamp(c,2*(x+d*lamps),2*(y-11/groundPitch),19,n*.68);
+      },
+    };
+  });
+}
