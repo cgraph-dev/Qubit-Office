@@ -346,7 +346,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         rect(u-.4,y-7,3.8,1.2,ink);
       }
     }
-    if((style==='works' && id!=='fire')||(style==='glass'&&id!=='alley')){
+    if((style==='works' && id!=='fire')||(style==='glass'&&id!=='alley'&&id!=='police')){
       const u=x+side+1;
       rect(u,y-1,face*.43,5,ink);
       rect(u+1,y-1,face*.43-2,1,stone);

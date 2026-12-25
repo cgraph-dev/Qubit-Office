@@ -1,7 +1,7 @@
 import { cityRise } from './metropolitan';
 import { it, expect } from 'vitest';
 import { lots, policeHeight } from './harbor';
-import { policeFlight } from './policeFlight';
+import { policeFlight, policePatrol } from './policeFlight';
 import { groundPitch } from '../../art/town/projection';
 import { setback } from '../../art/town/forecourt';
 
@@ -19,4 +19,11 @@ it('takes a single passenger from the bank to prison and returns to the projecte
   expect(pose(59).x).toBeCloseTo(pose(0).x);
   expect(pose(59).y).toBeCloseTo(pose(0).y);
   expect(pose(60)).toEqual(pose(0));
+});
+
+it('skips the parked helicopter when a tracked walker hides the landing deck',()=>{
+  const canvas=new Proxy({} as CanvasRenderingContext2D,{
+    get(){throw new Error('drew the patrol without its deck');},
+  });
+  for(const time of [0,1,59,60]) policePatrol(canvas,time,lots,policeHeight,true);
 });
