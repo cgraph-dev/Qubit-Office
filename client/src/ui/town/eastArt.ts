@@ -982,7 +982,17 @@ function block(c:C,id:'borough'|'redstreet') {
     }
   }else{
     // Keep windows out of the stair runs. Each flight joins two landings.
-    panel(52,33,44,74,'#573e43');
+    panel(52,33,44,74,'#724342');
+    masonry(c,53,34,42,71,3);
+    box(53,34,42,71,'#20193252');
+    // The bottom of each flight meets a recessed door in the stair core.
+    for(const [x,y] of [[79,60],[56,85]]){
+      panel(x,y,13,18,'#234463');
+      glass(x+2,y+2,9,7,true);
+      box(x+2,y+11,9,1,brass);
+      box(x+2,y+14,9,2,'#142d42');
+      ledge(c,x-1,y-2,15,2,face,brass);
+    }
     for(const x of [56,76])glass(x,36,16,14,true);
     for(const y of [53,78,103]){
       panel(51,y,46,4,face);
@@ -997,7 +1007,12 @@ function block(c:C,id:'borough'|'redstreet') {
         box(u,v,6,.8,'#ce9372');
         box(u,v-7,1,7,rim);
       }
-      shape(brass,-18,-4,14,17,14,19,-18,-2);
+      shape(ink,-18,-4,15,17,15,20,-18,-1);
+      shape(brass,-18,-4,15,17,15,18,-18,-3);
+      for(const u of [-20,18]){
+        box(u,4,2,21,rim);
+        box(u,4,.65,21,'#dd9b62');
+      }
       c.restore();
     }
   }
@@ -1023,6 +1038,23 @@ function block(c:C,id:'borough'|'redstreet') {
     for(const d of [1,37]){
       box(x+d,117,1,23,brass);
       box(x+d,118,1,4,light);
+    }
+    // Continue the upper-floor palette down to the actual display glass.
+    // Keep the header and the centre doorway outside the canopy.
+    if(neon){
+      ledge(c,x,125,39,3,'#932454','#ff88a9');
+      for(let j=0;j<9;j++)box(x+2+j*4.25,126,1.5,1.25,ivory);
+      for(const u of [x+2,x+35])box(u,128,1,11,'#fc5b90');
+    }else{
+      for(let j=0;j<8;j++){
+        const u=x+1+j*4.6;
+        shape(j%2?'#f7cd8b':'#287c7e',u+.7,125,u+5.3,125,u+4.6,128,u,128);
+        box(u,128,4.6,1.5,j%2?'#ad6338':'#1c4952');
+      }
+    }
+    for(const u of [x+13,x+25]){
+      box(u,130,1.5,10,rim);
+      box(u,130,.5,10,brass);
     }
     ledge(c,x,140,39,2,face,brass);
     box(x,142,39,1,brass);
