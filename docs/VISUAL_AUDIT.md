@@ -52,3 +52,8 @@ Read against GDD, BLOCK, CHECKLIST and the revised reference pack. Code paths be
 - **FIXED** in the surveyed commercial block. Detached display bays retained absolute coordinates after their hosts moved. The bakery, studio and gallery now derive the shared baseline and side joint from the public lot. The clearance test covers each joint, and the walk-cell check covers the display bases.
 - **PARTIALLY FIXED** for the skyline. HQ has a permanent stepped silhouette in normal play. The comparison at overview still shows an elongated split between mainland and resort. The regional composition remains open.
 - **PRESENT** for secondary sightlines. In normal play, upper stories can hide traffic behind the buildings. Selection and following require separate checks from free camera use.
+
+### Existing exteriors at 43c595cd
+
+- **FIXED** in the desktop airport focus case. The label used the entrance anchor on an unusually wide lot. The new label offset clears the doorway and Enter still opens the terminal.
+- **PARTIALLY FIXED** for street-level repetition. Civic columns, glazed airport halls and coastal shop walls have different construction. The repetitive resort spacing and exposed residential pavement remain visible in the [district comparisons](VISUAL_QA.md#existing-exteriors).

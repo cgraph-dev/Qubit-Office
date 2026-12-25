@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — As fachadas, vitrines, telhados e lojas da praia ganharam novos detalhes. As calçadas e praças usam pedras alinhadas, e o nome do aeroporto deixa a entrada livre.
 - Cidade — A prefeitura, o hotel, a escola, as áreas residenciais, os serviços e o distrito de espetáculos ganharam novos volumes, coberturas e janelas iluminadas.
 - Cidade — Passar o cursor sobre outro endereço preserva a visibilidade do pedestre atrás da galeria financeira.
 - Cidade — A galeria financeira ganhou vitrines altas e uma cobertura escalonada. A fachada fica translúcida quando encobre o pedestre acompanhado pela câmera.

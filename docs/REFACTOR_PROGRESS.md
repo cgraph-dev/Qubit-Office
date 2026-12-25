@@ -62,9 +62,9 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Compare normal gameplay and overview with ZIP boards 01, 06, 08 and 12. Rebuild the massing of Exchange, Market, Tech Hub, Arcade and HQ as a connected metropolitan district. Recheck rear access and pedestrian sightlines before final label placement.
+- [ ] **Resume here.** Compare the residential courts and resort with boards 02 and 07 at district zoom. Rework the detached shop row and bare paved gaps around the small homes, keeping entrances and paths open. Check the revised block in normal play and on mobile.
 - [x] Package both briefs and the original ZIP with one reusable prompt. Verified both ZIPs, the package contents byte for byte, the 14 reference boards and local paths.
-- [ ] Verify the recessed airport entrance in the live client. The isolated renderer crops under `/home/trick/Projects/Qubit-City-Review/clearance/{before,final}/terminal-0.7.png` show the change at 8f76efd3. Build, types and 90 focused tests passed. The wider district and mobile interaction remain open.
+- [x] Verify the recessed airport entrance by keyboard in the desktop demo at 43c595cd. See [terminal evidence](VISUAL_QA.md#existing-exteriors). The isolated renderer crops under `/home/trick/Projects/Qubit-City-Review/clearance/{before,final}/terminal-0.7.png` show the change at 8f76efd3. Build, types and 90 focused tests passed. The wider district and mobile interaction remain open.
 
 ### Plaza implementation at 583cba3a
 
@@ -102,3 +102,12 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [x] Rebuild the finance median trading hall, inspect roof and window detail in three lighting conditions and check the front walk and rear visibility bounds. See [trading hall](VISUAL_QA.md#trading-hall).
 - [ ] Review the restored commercial benchmark with the owner before rollout. Keep office floors intact where they hide traffic. Secondary block density still needs review.
 - [x] Keep the local visitor visible behind the trading hall during unrelated pin hover and verify front-walk opacity. Source in map.ts, regression in scripts/check-trading-hall-visibility.cjs and [captures](VISUAL_QA.md#trading-hall-pedestrian-visibility).
+
+### Existing exteriors at 43c595cd
+
+Owner requested worldwide work including existing lots. Art approval remains open. See [results and captures](VISUAL_QA.md#existing-exteriors).
+
+- [x] Add 14 district elevations and check the Metro and Neon Club setbacks. Revisions 267849e3 and 27925eed.
+- [x] Move focus labels and inspect 15 desktop targets above the activity feed. Revision b0893154.
+- [x] Rework street elevations, airport halls, paving, turf, coastal shops, estate court, barn and fountains. Revisions b4cb8748, 91b26f44 and 43c595cd. Build, types and 767 focused tests passed.
+- [ ] Inspect each of the 49 destinations separately. Open checks include side entrances, unreviewed ancillary buildings, lot-specific floors, mobile framing and weather.

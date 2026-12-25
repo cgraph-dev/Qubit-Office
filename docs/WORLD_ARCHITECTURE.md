@@ -11,3 +11,5 @@ Threshold lighting compiles the entrance survey when the map opens. thresholdLig
 `client/src/ui/town/commercialPlan.ts` supplies six surveyed lots and the first sidewalk segment from each gate to `harbor.ts`. Preserve the four-unit grid. Track the market bend through `geography.ts` for traffic and painting. Use the same setback and frontage width in `passages.ts` to attach side bays. Keep their window projections out of the walk graph.
 
 `metropolitan.ts` draws upper floors inside the facade cache. The gate sets the sorting anchor. `frontage.ts` can select a shorter cached elevation behind a followed pedestrian. The light mask follows the stepped wings. A permanent skyline and the explicit inspection view have different heights.
+
+At 43c595cd districtRoofs.ts supplies stepped wing profiles to the existing exterior cache. Architecture and eastArt own the lower walls. The cached exterior surfaces share one world registration for running bond and plaza joints. Neither the street walls nor their upper floors add navigation cells.

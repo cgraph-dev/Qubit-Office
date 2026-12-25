@@ -148,3 +148,23 @@ The visitor used to disappear when a different address became the active pin. In
 - [HQ and Tech Hub](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/rear/office.jpg) keep their glass floors intact. All eight keyboard targets cleared Activity in main-Cu5vKGY5.js. The HQ target ended at 713.31 px above the 770 px panel boundary.
 - The initial 25-round nighttime attempt ended with signal 15 after 19 rounds, before the visibility checks. Its 2,823 frames had a worst round p95 of 33 ms and maximum interval of 56 ms. This attempt is incomplete.
 - [Completed repeat](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/rear/repeat) with CITY_NIGHT=1 CITY_FRAME_ROUNDS=12, 1440×910, 60 demo sessions and seed 2 recorded 1789 map intervals. Median 16 ms, round p95 28–30 ms against 50.5 ms, maximum 49 ms. The previous three short rounds measured 29 ms p95. Hidden activity canvas paints stopped and resumed under synthetic visibility events. Hidden task time was 410 ms over 3 seconds. Heap after collection grew from 20.8 to 27.8 MiB across map and venue visits. No page errors. Longer memory and device testing remains open.
+
+## Existing exteriors
+
+December 25, baseline 53d75e1f and final 43c595cd. Reopened City_Visual_Overhaul_Reference_Pack.zip. Local evidence root [world-dec25](file:///home/trick/Projects/Qubit-City-Review/world-dec25/). The [palette and architecture](file:///home/trick/Projects/Qubit-City-Review/world-dec25/design.jpg) and [other boards](file:///home/trick/Projects/Qubit-City-Review/world-dec25/remaining.jpg) are references only.
+
+[Matched before and after](file:///home/trick/Projects/Qubit-City-Review/world-dec25/comparison.jpg) shows civic, theatre, residential and eastern streets. [Day](file:///home/trick/Projects/Qubit-City-Review/world-dec25/after.jpg), [night](file:///home/trick/Projects/Qubit-City-Review/world-dec25/night.jpg) and [coast detail](file:///home/trick/Projects/Qubit-City-Review/world-dec25/shore.jpg) use render.cjs, isolated exterior renderer, 1120×520, seed 123, t=4, clear 13h and 23h. The wide views center the east and omit parts of the west. Full-size frames are in after/. Local review scores out of ten, unobserved categories unscored.
+
+|View pair in after/|Color|Architecture|Terrain|Lighting|Composition|Readability|Finding|
+|---|---:|---:|---:|---:|---:|---:|---|
+|civic, north|8|8|8|8|7|8|Hotel setback restored separation from homes. Rear traffic can pass behind the towers.|
+|west|8|8|8|8|8|8|Shortened station leaves the trail visible.|
+|east|8|8|8|8|7|8|Club setback clears cinema entrance. Blocks still repeat.|
+|res|8|7|7|8|6|8|Upper floors differentiate the main block. Small houses still face broad paving.|
+|garage, south|8|7|8|8|7|8|Dispatch elevations improved. Remaining service yards need individual review.|
+|airport|8|8|8|8|7|8|Terminal side halls have blue glass and ivory bays. Marina still reads as separate pools.|
+|farm, island|8|8|8|8|7|8|Rechecked shutters and estate stone. Farm outer apron still oversized.|
+|garden, zoo, school|8|7|8|7|7|8|Improved turf and coping. Long paved gaps and dark garden interiors persist.|
+|beach|8|7|8|7|6|8|Different wall construction and shades help close up. Shop spacing still uniform.|
+
+Build and typecheck passed. Vitest town UI and art plus world render, city, path and visit suites passed 767 tests in 124 files. Vite reported extensionless imports and the server bundle was flagged at 2.6 MB. [Desktop focus](file:///home/trick/Projects/Qubit-City-Review/world-dec25/keyboard.jpg) and [terminal crop](file:///home/trick/Projects/Qubit-City-Review/world-dec25/terminal.png) use local production demo main-BmfKp_pK.js on port 4789, 1800×980, seed 2, ten sessions. All 15 focused buttons were visible above the activity feed. Airport Enter and city return passed. See final/run.cjs and final/log. Night demo with 60 sessions at 1440×910 gave map p95 intervals 28, 30 and 30 ms, worst single frame 50 ms, no page errors in final/perf. These short runs do not establish sustained performance. No mobile, all-weather, exhaustive animation or live-provider verification in this pass.
