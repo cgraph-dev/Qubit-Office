@@ -107,6 +107,18 @@ it('keeps projected office floors separate from the public sidewalk and reveal z
   }
 });
 
+it('keeps commercial glazing highlights deterministic and out of lockstep', async()=>{
+  const { passageGlintPhase } = await import('./passages');
+  const a = passageGlintPhase(1000, 'market');
+  const b = passageGlintPhase(1000, 'brokerage');
+  const c = passageGlintPhase(1000, 'exchange');
+  expect(a).toBeGreaterThanOrEqual(0);
+  expect(a).toBeLessThan(1);
+  expect(new Set([a,b,c]).size).toBe(3);
+  expect(passageGlintPhase(1000, 'market')).toBe(a);
+  expect(passageGlintPhase(1000 + 1 / 0.00042, 'market')).toBeCloseTo(a, 5);
+});
+
 it('preserves a clear gap between the three display annexes and their hosts', async()=>{
   const { passages } = await import('./passages');
   const { frontageWidth } = await import('../../art/town/projection');

@@ -16,6 +16,12 @@ function wing(site: keyof typeof commercialLots, side: -1 | 1, w: number) {
   return {site,side,w,x:join+side*(w/2+1),y:gate-setback(site)};
 }
 
+/** Deterministic phase for the slow facade-glass highlight. Kept pure for visual tests. */
+export function passageGlintPhase(time: number, site: string): number {
+  const offset = site === "market" ? 0 : site === "brokerage" ? 1.7 : 3.4;
+  return (time * 0.00042 + offset) % 1;
+}
+
 export const passages = [
   {...wing("market",-1,20), floors:2, finish:"hearth",kind:"bakery"},
   {...wing("brokerage",-1,22),floors:3,finish:"studio",kind:"studio"},
@@ -167,6 +173,25 @@ export function passageLayers(): StreetLayer[] {
           false,
         );
         ctx.drawImage(sprite, left, top, sprite.width / 2, sprite.height / 2);
+
+        // A slow, low-alpha reflection travels across the glazing. It is
+        // clipped to the upper window band and never changes the walkable
+        // footprint or overlays the threshold. Offsets differ per facade so
+        // the annexes do not pulse in lockstep.
+        const phase = passageGlintPhase(t, site);
+        const sweep = (sprite.width / 2 + 18) * phase - 9;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left + 3, top + 11, sprite.width / 2 - 6, Math.max(1, height - 31));
+        ctx.clip();
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = night > 0.55 ? 0.16 : 0.10;
+        ctx.fillStyle = "#bfefff";
+        for (let bay = 0; bay < 2; bay++) {
+          const x = left + 6 + bay * (sprite.width / 4) + sweep;
+          ctx.fillRect(x, top + 13, 1.2, Math.max(1, height - 38));
+        }
+        ctx.restore();
         ctx.restore();
       },
     };
