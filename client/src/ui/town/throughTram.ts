@@ -97,3 +97,10 @@ export function paintThroughTram(c: CanvasRenderingContext2D, clock:number, seat
     c.restore();
   }
 }
+
+// Use projected dimensions in map units, including the portal posts at either end.
+export function coversTramDeck(x: number, foot: number, width: number, height: number) {
+  return tramSpans.some(({left, right, y}) =>
+    x + width / 2 >= left - 4 && x - width / 2 <= right + 4 &&
+    foot >= y - 17 && foot - height <= y + 11);
+}

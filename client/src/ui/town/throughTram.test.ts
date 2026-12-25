@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { directions, lots } from './harbor';
 import { connectedWalk, connectRide, onward, platform, reserveDeparture, throughTramLine, type Journey, lines } from './journeys';
-import { tramSpans, throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
+import { coversTramDeck, tramSpans, throughTramAt, throughTramCalls, throughTramPeriod, throughTramStops } from './throughTram';
 
 it('keeps the citywide tram in the required order and reaches each destination door', () => {
   expect(throughTramStops.map(stop => stop[2])).toEqual(['station', 'hall', 'airport', 'beach']);
@@ -70,4 +70,13 @@ it('traverses each exposed rail end to end without a jump or off-axis wheels', (
     prev=p;
   }
   tramSpans.forEach(({left,right},j)=>expect(rails[j].size).toBeGreaterThanOrEqual(right-left));
+});
+
+it('reserves the projected crown at both tram portals without clearing the whole hillside', () => {
+  for (const {left, right, y} of tramSpans) {
+    for (const x of [left - 7, right + 7]) {
+      expect(coversTramDeck(x, y + 23, 12, 21)).toBe(true);
+      expect(coversTramDeck(x, y + 38, 12, 21)).toBe(false);
+    }
+  }
 });
