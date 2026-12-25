@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Check fixed-wing flyovers and custom signs outside the banner renderer, then review the remaining exposed paving and lot-specific shop walls against the reference. Commercial approval and wider reconstruction remain open.
+- [ ] **Resume here.** Review the eastern block forecourts and the street fixture in front of the west display at Red Street. Check fairground and rail signs and remaining shop walls. Full visual coverage and commercial approval are open.
+- [x] Project the scheduled jet and eastern shop, workshop and airport signs into caption layout. Frame the terrace and rework the eastern shop walls. See [eastern storefront evidence](VISUAL_QA.md#eastern-storefronts-and-airspace) for d5b99e32, b73f6dfe and a6a81840.
 - [x] Rebuild the school courtyard and café counters at cf91125f. Check both directions of pedestrian access and compare day and night. [Campus evidence](VISUAL_QA.md#campus-counters-and-bank-pickup).
 - [x] Protect measured banners from visitor captions and move the Bank pickup onto the east approach at 37bf58e3. Check sampled live views and patrol frames. [Pickup evidence](VISUAL_QA.md#campus-counters-and-bank-pickup).
 - [x] Vary hotel suites and police glazing. Re-anchor the patrol helicopter to the central roof, remove the conflicting vent and verify its return. See [police and hotel evidence](VISUAL_QA.md#hotel-suites-and-police-glazing).
