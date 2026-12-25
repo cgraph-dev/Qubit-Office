@@ -351,11 +351,29 @@ export function building(
       box(d - 1, 43, 7, 4, gold);
     }
     if (id === 'school') {
-      box(39, 61, 22, 12, '#5e4035');
-      for (let j = 0; j < 2; j++) {
-        const x = 41 + j * 9;
-        r(x, 63, 8, 7, cream);
-        for (const y of [65, 67]) r(x + 1, y, 6, 0.7, '#ac7657');
+      // Library bridge above the doors, with a projecting copper canopy.
+      box(38, 60, 24, 13, frame);
+      for (const x of [39, 46.5, 54]) {
+        glass(x, 61, 7, 9, x === 46.5);
+        r(x, 67, 7, .6, ink);
+      }
+      ledge(c, 35, 70, 30, 3, frame, gold);
+      for (let i=0;i<10;i++) {
+        r(35+i*3,70,2.7,1.8,'#28556a');
+        r(35+i*3,70,.6,1.8,'#7db0b2');
+      }
+      // Reading balconies. Keep the rails below the occupants' faces.
+      for (const x of [10,75]) {
+        r(x-1,86,17,2,'#43243d');
+        for (let i=0;i<8;i++) r(x+i*2,81,.65,5,ink);
+        r(x-1,81,17,1,frame);
+        r(x-1,80.5,17,.6,gold);
+        for(let i=0;i<4;i++) {
+          const u=x+i*3.6;
+          r(u,88,3,3,'#163d44');
+          r(u+.5,87,2,2,'#54854b');
+          r(u+1,87,1,1,i%2 ? '#f89783' : cream);
+        }
       }
     }
     banner(names[id], frame, signY);

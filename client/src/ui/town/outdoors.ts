@@ -638,7 +638,7 @@ export function outdoorsScene(
         r(seat + 1, 215, 11, 2, '#593e53');
       }
     }
-    for (const x of [46, 125, 236, 319]) prop('parasol', x, 43);
+    for (const x of (onMap ? [46, 336] : [46, 125, 236, 319])) prop('parasol', x, 43);
     // Twin changing booths on the dry side of the coping.
     r(161,7,62,40,ink);
     for(const x of [164,193]) {
@@ -651,6 +651,36 @@ export function outdoorsScene(
       r(x+18,29,3,2,'#ffd965');
     }
     if(onMap){
+      // A single glazed swim pavilion frames the changing rooms. The
+      // lower deck stays open between the doors and the lane ropes.
+      const dusk=cityHour<6 || cityHour>=18;
+      for(const x of [78,224]){
+        r(x+3,16,84,33,'#20294047');
+        r(x,12,82,34,ink);
+        r(x+1,13,80,31,'#c58158');
+        for(let j=0;j<5;j++){
+          const u=x+4+15*j;
+          r(u,16,14,24,'#243553');
+          r(u+1,17,12,19,dusk?'#ffb465':'#31718a');
+          r(u+1,17,12,6,dusk?'#ffe9a1':'#80cddd');
+          for(let k=0;k<5;k++)r(u+3+k,29-k,2,2,'#ffffff70');
+          r(u+6,17,1,19,ink);
+          r(u,22,14,2,ink);
+          r(u+1,36,12,2,'#75b7bc');
+        }
+        for(const u of [x+1,x+77]){
+          r(u,16,3,27,cream);
+          r(u,37,3,6,'#875154');
+        }
+        r(x-3,12,88,5,ink);
+        for(let i=0;i<6;i++) {
+          r(x+4-i,6+i,74+i*2,2,ink);
+          r(x+5-i,7+i,72+i*2,1,i<3?'#41889b':'#235773');
+        }
+        for(let j=0;j<10;j++)r(x+5+j*8,7,1,6,'#88bdbe');
+        r(x-2,14,86,1,'#ffcb78');
+        r(x,42,82,1,cream);
+      }
       // Lapped copper canopy and south-facing transoms. Leave the ladder
       // deck and the glazing below the eaves clear.
       r(157,1,70,10,ink);
@@ -665,6 +695,12 @@ export function outdoorsScene(
         for(let i=0;i<4;i++)r(x+1+i*6.5,12,5,2,'#b3efff');
         r(x,42,27,2,'#bd7943');
       }
+      // Enamel wave crest and the contrasting centre threshold.
+      r(179,1,26,12,ink);
+      r(180,2,24,10,'#207594');
+      for(let j=0;j<20;j++)r(182+j,6+2*Math.sin(j*.65),1,2,cream);
+      r(159,45,66,2,'#92614f');
+      r(160,45,64,1,cream);
     }else for(let i=0;i<10;i++) r(157+i*7,4,7,7,i%2?cream:'#e26b59');
     for(const x of [49,331]) {
       for(const d of [-6,6]) r(x+d,46,3,34,ink);
