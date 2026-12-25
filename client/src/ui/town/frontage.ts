@@ -260,7 +260,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       }
       if (neon && lamp) {
         for (let j = -4; j <= 4; j++) {
-          c.fillStyle = (Math.floor(t * 6) + j + 4) % 4 ? '#ff7b99' : '#fff3a7';
+          c.fillStyle = (Math.floor(t * 6) + j + 4) % 4 ? (districts[id]?.accent ?? '#ff7b99') : '#fff3a7';
           c.fillRect((j * w) / 5 - 1, lamp.canopyY - 1, 2, 2);
         }
       }
@@ -306,7 +306,9 @@ function neonSign(id: string, w: number, h: number, sign: Sign) {
   const g = canvas.getContext('2d')!;
   g.translate(canvas.width / 2, 24);
   g.scale(sx, sy);
-  const tint = ['arcade', 'alley', 'cabaret', 'cinema'].includes(id)
+  const tint = districts[id] && ['studio','alley','cabaret','cinema'].includes(id)
+    ? districts[id].accent
+    : id === 'arcade'
     ? '#ff207d'
     : ['hotel', 'tower', 'police', 'tech', 'market'].includes(id)
       ? '#14edff'

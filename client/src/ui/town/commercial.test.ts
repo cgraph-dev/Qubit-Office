@@ -323,3 +323,18 @@ it('keeps the suite and station glass within each wing, including its side retur
     }
   }
 });
+
+it('keeps entertainment roof profiles distinct and large enough for glazed bays',async()=>{
+  const {districts}=await import('./districtRoofs');
+  const {frontageWidth}=await import('../../art/town/projection');
+  const profiles=new Set<string>();
+  for(const id of ['studio','cinema','cabaret','alley']){
+    const {wings}=districts[id];
+    profiles.add(wings.map(([a,b,rise])=>[a,b,rise].join('/')).join(','));
+    for(const [a,b,,bays] of wings){
+      const span=(b-a)*frontageWidth(id,doors[id][2])/100;
+      expect((span-Math.min(8,span*.22)-3)/bays,id).toBeGreaterThan(5);
+    }
+  }
+  expect(profiles.size).toBe(4);
+});

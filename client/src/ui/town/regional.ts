@@ -1,6 +1,7 @@
+import { districts } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge, returns } from '../../art/town/roofForms';
-import { displayCases, facadeSignY } from '../../art/town/cityScale';
+import { displayCases } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. The lanterns and marquee lights get another pass at street level.
@@ -424,6 +425,20 @@ export function clockFace(c: C, id: string, w: number, h: number, t = 0) {
 }
 
 export function roofLife(c: C, id: string, w: number, h: number, t: number, rise: number) {
+  if (id === 'alley' && rise) {
+    c.save();
+    c.scale(2,2);
+    c.translate(-w/2,-h);
+    for(const [a,b,height] of districts.alley.wings){
+      const span=(b-a)*w/100, face=span-Math.min(8,span*.22);
+      for(let u=2;u<face-3;u+=2){
+        const level=1+Math.floor(2.4*(1+Math.sin(t*3+u*.44+a)));
+        c.fillStyle=u%6===0?'#ff8bdf':'#73fff1';
+        c.fillRect(a*w/100+u,4-height-level,1,level);
+      }
+    }
+    c.restore();
+  }
   if (id === 'homes') {
     // Short balcony lines stay inside the two recessed bays.
     c.save();
@@ -503,7 +518,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
       c.beginPath();
       c.arc(80.5, -6-rise*100/h, 1.55, 0, Math.PI * 2);
       c.fill();
-      const meterBase = facadeSignY(w,h,61) + 9;
+      const meterBase = displayCases(w,h,id).sign + 9;
       for (const x of [12, 72]) {
         for (let i = 0; i < 6; i++) {
           const level = Math.round(3 + 2 * Math.sin(t * 4 + i * 2 + x));

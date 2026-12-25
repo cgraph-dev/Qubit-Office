@@ -1027,6 +1027,16 @@ export function building(
         }
       }
       if (id === 'studio') box(x,signY,20,12,'#4e2034');
+      if(id==='cinema'||id==='cabaret'||id==='alley'){
+        // Recessed ornaments flank the fascia without entering its lettering.
+        const panelWidth=id==='cabaret'?12:16;
+        const u=side<0?10:90-panelWidth;
+        box(u,signY,panelWidth,12,canopy);
+        for(let j=0;j<3;j++){
+          const inset=id==='alley'?j+1:3-j;
+          r(u+inset,signY+2+j*3,panelWidth-2*inset,1.3,accent);
+        }
+      }
       const left = cases.starts[side < 0 ? 0 : 1];
       const { top, bottom, width } = cases;
       const height = bottom - top;

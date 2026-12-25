@@ -25,9 +25,9 @@ export const districts:Record<string,Section>={
   homes:wing('balcony','#deb48d','#733d43','#a4dcbc',[5,36,22,3],[36,95,42,5]),
   suburb:wing('balcony','#eab582','#25584e','#f6dc93',[5,60,31,5],[60,95,18,3]),
   studio:wing('glass','#b7c8da','#46345d','#75e6fa',[4,42,36,3],[42,96,68,4]),
-  cinema:wing('marquee','#de8d73','#592649','#ffbf6a',[4,96,35,7]),
-  cabaret:wing('marquee','#dd809b','#492343','#ff91d8',[4,43,32,3],[43,96,49,4]),
-  alley:wing('glass','#8c9ecd','#282751','#55efea',[4,64,54,5],[64,96,37,3]),
+  cinema:wing('marquee','#de8d73','#592649','#ffbf6a',[4,28,21,2],[28,72,35,3],[72,96,21,2]),
+  cabaret:wing('marquee','#dd809b','#492343','#ff91d8',[4,29,39,2],[29,71,49,3],[71,96,39,2]),
+  alley:wing('glass','#8c9ecd','#282751','#55efea',[4,40,32,2],[40,68,54,2],[68,96,42,2]),
   depot:wing('works','#ca9872','#364360','#efb860',[4,27,30,4],[27,68,17,7],[68,96,24,4]),
   fire:wing('works','#d36a52','#463748','#ffd176',[4,35,21,3],[35,65,41,3],[65,96,21,3]),
 };
@@ -305,7 +305,56 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
       rect(x+1,y+3.4,face,.65,ink);
       for(let j=1;j<face;j+=4)rect(x+j,y+3.5,.7,2,ink);
     }
-    if(style==='marquee'||id==='alley'){
+    if(id==='studio' && height!==high){
+      // Receiver on the lower soundstage roof, angled away from the aerial.
+      c.save();
+      c.translate(x+face*.54,y);
+      rect(-6,1,13,3,ink);
+      rect(-2,-6,4,8,metal);
+      rect(-1,-6,1,7,stone);
+      c.translate(0,-9);
+      c.rotate(.52);
+      for(let j=0;j<7;j++){
+        const d=Math.sqrt(49-j*j)*1.38;
+        rect(-d,j,d*2,1.4,ink);
+        rect(1-d,j,d*2-2,1,j<3?'#d5e6f4':'#6987a5');
+      }
+      rect(-10,-1,20,1.5,ink);
+      rect(-9,-1,18,.65,accent);
+      rect(-.6,-6,1.2,6,metal);
+      rect(-1.5,-7,3,2,'#ffb758');
+      c.restore();
+    }
+    if(id==='cabaret'){
+      // Folded silk valances frame the lit loggias. Each drop terminates
+      // at a brass tie on the same mullion as the balcony below.
+      for(let i=0;i<rows;i++){
+        const v=y+7+i*floor;
+        for(let j=0;j<bays;j++){
+          const left=edges[j],width=edges[j+1]-left;
+          for(let k=0;k<5;k++){
+            const d=(5-k)*width/11;
+            rect(left,v+k,d,1.1,k%2?'#8f214f':'#bd3861');
+            rect(left+width-d,v+k,d,1.1,k%2?'#591b43':'#98224e');
+          }
+          rect(left,v+5,1.7,1,'#ffd77c');
+          rect(left+width-1.7,v+5,1.7,1,'#ffd77c');
+        }
+      }
+      if(height===high){
+        for(let i=-6;i<=6;i++){
+          const u=x+face/2+i*2, h=10-Math.abs(i);
+          rect(u-1,y+3-h,2,h,ink);
+          rect(u-.6,y+4-h,1.2,h-1,i%2?accent:'#a02c65');
+        }
+      }
+    }
+    if(id==='alley'){
+      // Recessed sound baffles leave a dark outline around the equalizer.
+      rect(x+1,y-3,face-2,8,ink);
+      for(let i=2;i<face-3;i+=2)rect(x+i,y-2,1,6,'#354169');
+    }
+    if(style==='marquee'){
       const trim=id==='cinema'?4:3;
       for(let i=0;i<trim;i++){
         const d=face*(1-i*.19);
@@ -313,13 +362,25 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         rect(x+(face-d)/2+.8,y+2-i*2,d-1.6,.7,accent);
       }
     }
-    if (id === 'cinema') {
+    if (id === 'cinema' && height===high) {
       const centre = x+face/2;
       for(let j=-4;j<=4;j++) {
         const height=10-Math.abs(j)*1.8;
         rect(centre+j*2-1,y+4-height,2,height,ink);
         rect(centre+j*2-.5,y+5-height,1,height-1,accent);
       }
+    }
+    if(id==='cinema' && height!==high){
+      // Copper side pavilions with ribs following the curved roof.
+      for(let j=0;j<=7;j++){
+        const half=face*.49*Math.sqrt(1-(j/8)**2),mid=x+face/2;
+        rect(mid-half,y-j,2*half,1.25,ink);
+        for(let k=0;k<5;k++){
+          const width=half*.4,u=mid-half+k*width;
+          rect(u+.35,y-j,width-.45,1.1,['#983444','#e68349','#ffd28b','#d25a36','#722643'][k]);
+        }
+      }
+      rect(x+face/2-1,y-9,2,2,accent);
     }
     if(id==='fire' && height===high){
       // A projecting observation gallery caps the hose tower.
