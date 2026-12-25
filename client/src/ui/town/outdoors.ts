@@ -650,7 +650,22 @@ export function outdoorsScene(
       r(x+10,18,8,1,ink);
       r(x+18,29,3,2,'#ffd965');
     }
-    for(let i=0;i<10;i++) r(157+i*7,4,7,7,i%2?cream:'#e26b59');
+    if(onMap){
+      // Lapped copper canopy and south-facing transoms. Leave the ladder
+      // deck and the glazing below the eaves clear.
+      r(157,1,70,10,ink);
+      for(let j=0;j<10;j++){
+        const u=158+j*6.8;
+        r(u,2,6,6,j%2?'#208c98':'#29788a');
+        r(u,2,1,6,'#95e0dd');
+      }
+      r(157,9,70,2,'#ffcf83');
+      for(const x of [164,193]){
+        r(x,11,27,4,ink);
+        for(let i=0;i<4;i++)r(x+1+i*6.5,12,5,2,'#b3efff');
+        r(x,42,27,2,'#bd7943');
+      }
+    }else for(let i=0;i<10;i++) r(157+i*7,4,7,7,i%2?cream:'#e26b59');
     for(const x of [49,331]) {
       for(const d of [-6,6]) r(x+d,46,3,34,ink);
       for(let j=0;j<4;j++) r(x-5,53+j*7,12,3,cream);
@@ -663,7 +678,24 @@ export function outdoorsScene(
       r(42, 72 + j * 34, 299, 2, '#208097');
       for (let x = 32; x < 354; x += 7) r(x, 90 + j * 34, 6, 3, x % 2 ? cream : '#e65c61');
     }
-    for (let i = 0; i < 175; i++)
+    if(onMap){
+      for(const x of [24,352])for(let i=0;i<4;i++){
+        const y=65+i*34;
+        r(x,y,8,14,ink);
+        r(x+1,y+1,6,10,cream);
+        r(x+1,y+2,6,3,'#267aaa');
+        r(x+2,y+7,4,1,'#4983ad');
+      }
+      // Paired ripple crests break up each lane without crossing the ropes.
+      for(let lane=0;lane<4;lane++)for(let j=0;j<18;j++){
+        const wave=t*1.6+lane*2+j*1.4;
+        const x=36+j*17+2*Math.cos(wave);
+        const y=66+lane*34+(j*11)%16+2*Math.sin(wave);
+        r(x,y,6,1,'#bcf9ff');
+        r(x+4,y-1,4,1,'#8de7fa');
+        r(x+1,y+2,5,1,'#1685ad');
+      }
+    }else for (let i = 0; i < 175; i++)
       r(32 + ((i * 137 + Math.floor(t * 9)) % 314), 60 + ((i * 31) % 134), 6, 1, '#93e4e6');
     // Shaded starting blocks face the four lanes, away from the access ladders.
     for (let lane = 0; lane < 4; lane++) {

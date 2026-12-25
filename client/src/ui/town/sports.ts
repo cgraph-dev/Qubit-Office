@@ -347,7 +347,8 @@ export function sports(
   c.roundRect(0, 0, 384, 304, 28);
   c.clip();
   c.drawImage(grounds(football), 0, 0);
-  c.restore();
+  if(!onMap)c.restore();
+
   // Keep the seat rows and court clear as the tree crowns sway.
   for (const x of football ? [8, 376] : [16, 36, 349, 369])
     for (let y = 12; y <= 340; y += 31) {
@@ -358,6 +359,7 @@ export function sports(
       c.drawImage(tree.canvas, -tree.ax, -tree.ay,tree.width,tree.height);
       c.restore();
     }
+  if(onMap)c.restore();
   const r = rect.bind(null, c);
   if (!agent && !partner) {
     if (football) terraces(c, t, -1);

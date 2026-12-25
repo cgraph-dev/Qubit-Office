@@ -6,6 +6,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
 import { readingSeats, studySeats, cafeSeats } from './expansion';
+import { gable, ledge } from '../../art/town/roofForms';
 import { basin } from './fountain';
 import { streetProp } from './streetProps';
 
@@ -24,14 +25,29 @@ function cafe(c:C,x:number,y:number) {
 }
 function kiosk(c:C,x:number,y:number,trim:string) {
   const {box}=tools(c);
-  box(x-22,y-23,44,23,'#382e42');
-  box(x-20,y-21,40,19,'#84514c');
+  const shade='#173953';
+  box(x-21,y-20,47,23,'#21214147');
+  box(x-22,y-25,44,25,shade);
+  box(x-20,y-22,40,18,'#743d36');
+  for(const u of [x-22,x+18]){
+    box(u,y-20,4,20,trim);
+    box(u+.5,y-20,1,18,'#ffc177');
+  }
+  for(const v of [y-16,y-11]){
+    for(let i=0;i<6;i++){
+      const u=x-1+i*3;
+      box(u,v-4,2,4,['#77dfd2','#ffbd5a','#fb8066'][i%3]);
+      box(u,v-4,2,1,'#ffecb4');
+    }
+    box(x-1,v,18,1,'#ffc584');
+  }
   for(let j=0;j<10;j++) box(x-20+j*4,y-8,3,7,'#c1865b');
-  box(x-23,y-10,46,3,'#ffcb86');
+  ledge(c,x-23,y-9,46,2,shade,'#ffd181');
+  gable(c,x-24,y-34,48,13,trim,shade,'#c6774b','#ffdd96',8);
   for(let j=0;j<9;j++){
     const u=x-22.5+j*5;
-    box(u,y-26,5,8,j%2?'#ffebc1':trim);
-    box(u,y-18,5,2,j%2?'#e4b979':'#334456');
+    box(u,y-22,5,4,j%2?'#ffebc1':trim);
+    box(u,y-18,5,1,j%2?'#e4b979':'#334456');
   }
   furnish(c,'coffee_machine',x-10,y-9);
   furnish(c,'plant_small',x+12,y-9,'flower');
@@ -47,7 +63,16 @@ export function courtyardFurniture(c:C) {
   }
   for(const [x,y] of studySeats){
     // Separate the shelves, seated visitors and planters from all three aisles.
+    // Weatherproof reading bays. The seat and lamp remain on the
+    // south edge and the clear aisle at y=604 runs behind the shelves.
+    lotFloor(c,'hearth',x-15,y-16,30,22,2);
+    for(const d of [-11,9]){
+      const {box}=tools(c);
+      box(x+d,y-24,2,18,'#4e3241');
+      box(x+d,y-24,.7,17,'#e6a759');
+    }
     furnish(c,'bookshelf',x,y-9);
+    ledge(c,x-12,y-22,24,6,'#176077','#ffd486');
     for(const v of [564,672]) bed(c,x-14,v,28,2);
     for(const dx of [-9,9]) furnish(c,'plant_tall',x+dx,595,'bonsai');
   }
