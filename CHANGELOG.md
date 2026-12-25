@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — O banco e o café agora têm fachadas contínuas, sem telhados sobrepostos. Uma nova passagem liga o quiosque do teatro à praça. A delegacia ganhou um bicicletário fora da faixa de pedestres.
 - Cidade — Integramos os andares superiores às fachadas de onze edifícios. A estação ganhou uma cobertura de vidro que deixa livre o acesso ao bosque.
 - Cidade — O teatro, a prefeitura e o hotel agora têm fachadas contínuas, sem telhados duplicados. A rua das casas ganhou jardins e uma ligação a pé até a nascente.
 - Cidade — O teatro ganhou bilheterias iluminadas e jardins na entrada. Quatro casas a leste da delegacia ganharam novos andares. Ajustamos o tamanho dos aviões em voo e o foco do teclado nos acessos do zoológico e do parque de diversões.
