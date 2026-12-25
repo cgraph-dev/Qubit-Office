@@ -72,3 +72,9 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [x] Render the six stepped frontages and align three annexes in metropolitan.ts, frontage.ts and passages.ts. Inspected matched views and the rebuilt client. See [running evidence and limitations](VISUAL_QA.md#25-december--plaza-reconstruction-583cba3a).
 - [ ] Resolve remaining rear sightlines, UI clearance and repeating bay rhythm. The overall benchmark remains open. Do not propagate this layout or assume approval.
 - [ ] Rebuild the remaining districts and landscape after benchmark review. Repeat integration, mobile, session and visual checks on the migrated world.
+
+### Commercial sightlines at 544ce644
+
+- [x] Lower the Exchange and brokerage wings over the crossing and diagonal road. Check wing-specific pedestrian visibility, the six keyboard views above Activity and the four public commercial gates at night. See [visual evidence](VISUAL_QA.md#commercial-sightlines-at-544ce644).
+- [ ] Resolve the remaining composition gap against the ZIP. The blocks facing the plaza still lack the side returns, occupied corners and deep street walls in the reference. Keep the fountain axis and tested approaches open. Review the rebuilt benchmark before applying it to other districts.
+- [ ] World migration, live provider continuity and sustained device coverage are unverified.

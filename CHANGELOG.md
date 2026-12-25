@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A bolsa deixa a faixa de pedestres livre. A câmera enquadra as seis fachadas comerciais acima do painel de atividade ao navegar pelo teclado.
 - Cidade — A sede, a bolsa, o mercado, o laboratório, a corretora e o fliperama ganharam novas fachadas e acessos ao redor da praça.
 - Cidade — O aeroporto ganhou uma galeria abobadada, relógio, bancos e praça recuada junto à travessia.
 - Cidade — A vegetação respeita a altura livre nas entradas do viaduto e da ponte do bonde.
