@@ -111,10 +111,25 @@ export function serviceDoors(c: C, id: ServiceSite, t: number, lift: number) {
       fill(0.5, y + height / 7 - .65, width - 1, .65, '#303952');
       fill(0.5, y, width - 1, 0.5, '#ebe3d5');
     }
-    for (let i = 0; i < 3; i++) {
-      const x = 1 + (i * (width - 1)) / 3;
-      fill(x, height * 0.31, (width - 4) / 3, 2.5, ink);
-      fill(x + 0.4, height * 0.31 + 0.4, (width - 4) / 3 - 0.8, 1.1, '#8fc2d6');
+    // Two recessed courses travel with the door. The rescue bays have
+    // red insulated lower panels, the garage keeps its steel kick plate.
+    const span=(width-2)/3;
+    for(let row=1;row<=2;row++){
+      const y=height*row/7+.3, h=height/7-.8;
+      for(let i=0;i<3;i++){
+        const x=1+i*span;
+        fill(x,y,span-.3,h,ink);
+        fill(x+.4,y+.4,span-1.1,h-.8,'#2d6d94');
+        fill(x+.4,y+.4,span-1.1,.55,'#b1ebfa');
+        fill(x+.8,y+1,.65,h-1.4,'#84d8ed');
+      }
+    }
+    for(let row=3;row<6;row++){
+      const y=height*row/7+.5;
+      for(const x of [1,width/2+.5]){
+        fill(x,y,width/2-1.5,height/7-1.3,id==='fire'?'#ad2736':'#516d89');
+        fill(x,y,width/2-1.5,.4,id==='fire'?'#ff7b5d':'#94bdd6');
+      }
     }
     fill(0, height - 4, width, 3, trim);
     for (const x of [.8, width - 4.8]) {

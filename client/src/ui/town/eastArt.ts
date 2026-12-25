@@ -1540,7 +1540,11 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
         break;
       case 'vice':
         alley(g);
-        tag(g, 105, 73, '#ffb8ec', 'V!CE');
+        g.save();
+        g.translate(106,54);
+        g.scale(.64,.53);
+        tag(g,0,0,'#ffb8ec','V!CE');
+        g.restore();
         break;
       case 'airport':
         terminal(g);
