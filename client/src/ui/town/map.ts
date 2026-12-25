@@ -303,6 +303,16 @@ export function cityMap(
     zoo: { x: 6308, y: 1120, w: 900, h: 640 },
     cemetery: { x: 5440, y: 1092, w: 952, h: 660 },
   };
+  // A neighbourhood frame includes both the row of small houses and
+  // the full projected apartment roof. Never discard either extent.
+  if (!classic) for (const id of ['homes','suburb']) {
+    const row = districts[id], tower = bay.commercialViews[id];
+    const top = Math.min(row.y-row.h/2,tower.y-tower.h/2);
+    const bottom = Math.max(row.y+row.h/2,tower.y+tower.h/2);
+    const left = Math.min(row.x-row.w/2,tower.x-tower.w/2);
+    const right = Math.max(row.x+row.w/2,tower.x+tower.w/2);
+    districts[id] = {x:(left+right)/2,y:(top+bottom)/2,w:right-left,h:bottom-top};
+  }
   const sites = landmarks();
   const namesBySite = new Map<string, string>(sites);
   // Comparison in world coordinates avoids measuring 49 DOM nodes per frame.
@@ -369,7 +379,10 @@ export function cityMap(
                 : !classic && id === 'depot'
                   ? { x: 320, y: 1150, w: 636, h: 432 }
                   : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 });
-        frameDestination(arrival, zoom);
+        // The large terminal must not force every subsequent keyboard
+        // destination to keep its overview zoom.
+        if (classic) frameDestination(arrival,zoom);
+        else frameDestination(arrival,48,3.8);
       }
     };
     world.append(b);

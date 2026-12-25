@@ -153,17 +153,30 @@ function elevation(house: House, variant: number) {
       r(4,v,92,1,'#19264299');
       r(4,v+1,92,1,'#fffada40');
     }
-    for(const u of [10,39,68]){
+    const dormers=variant%3===0?[17,61]:[10,39,68];
+    for(const u of dormers){
       r(u,16,22,25,ink);
       r(u+2,18,18,22,cream);
       for(const d of [3,12]){
         r(u+d,19,7,18,'#5184aa');
         cutPane(c,u+d,19,7,18,variant%3!==0,true);
       }
-      ledge(c,u-2,17,26,6,shade,cream);
+      if(variant%3===0){
+        for(let i=0;i<7;i++){
+          r(u+9-i*2,10+i,4+i*4,1.3,ink);
+          r(u+10-i*2,11+i,2+i*4,1,cream);
+        }
+      }else ledge(c,u-2,17,26,6,shade,cream);
       r(u-1,39,24,2,'#efb162');
     }
     ledge(c,1,8,98,6,shade,cream);
+    if(variant%3===1){
+      for(const x of [6,85]){
+        r(x,0,9,10,ink);
+        r(x+1,2,7,6,'#ad543b');
+        r(x+1,2,7,1,cream);
+      }
+    }
     ledge(c,1,45,98,4,cap,cream);
   } else {
     c.save();

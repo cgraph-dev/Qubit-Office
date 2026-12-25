@@ -23,7 +23,7 @@ export const districts:Record<string,Section>={
   cabaret:wing('marquee','#dd809b','#492343','#ff91d8',[6,43,32,3],[43,94,49,4]),
   alley:wing('glass','#8c9ecd','#282751','#55efea',[9,64,54,4],[64,95,37,2]),
   depot:wing('works','#ca9872','#364360','#efb860',[6,27,30,4],[27,68,17,7],[68,92,24,4]),
-  fire:wing('works','#d36a52','#463748','#ffd176',[12,40,21,3],[60,81,41,2]),
+  fire:wing('works','#d36a52','#463748','#ffd176',[10,54,21,4],[54,85,41,3]),
 };
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
   const {style,stone,metal,accent,wings}=districts[id];
@@ -120,7 +120,18 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
         rect(x+(face-d)/2+.8,y+2-i*2,d-1.6,.7,accent);
       }
     }
-    if(style==='works' && height===high){
+    if(id==='fire' && height===high){
+      // A projecting observation gallery caps the hose tower.
+      rect(x-1,y+1,face+2,6,ink);
+      for(let u=1;u<face-1;u+=3){
+        rect(x+u,y+2,2,3,'#87cfeb');
+        rect(x+u,y+2,2,.8,'#e4faff');
+      }
+      rect(x-1,y+6,face+2,1,accent);
+      rect(x+face/2,y-6,1,7,ink);
+      rect(x+face/2-1,y-6,3,2,'#ff6944');
+    }
+    if(id==='depot' && height===high){
       for(const u of [x+face-8,x+face-4]){
         rect(u,y-7,3,10,ink);
         rect(u+.5,y-6,1.8,8,stone);
@@ -128,7 +139,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
         rect(u-.4,y-7,3.8,1.2,ink);
       }
     }
-    if(style==='works'||(style==='glass'&&id!=='alley')){
+    if((style==='works' && id!=='fire')||(style==='glass'&&id!=='alley')){
       const u=x+side+1;
       rect(u,y-1,face*.43,5,ink);
       rect(u+1,y-1,face*.43-2,1,stone);
