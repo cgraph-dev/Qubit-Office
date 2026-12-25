@@ -420,12 +420,20 @@ export function cityMap(
   const captionTargets = [...buttons];
   if (!classic) {
     // A second hit target, sharing the gate's dialog and roster.
+    function frameAttraction(x: number, y: number, w: number, h: number) {
+      flushWheel();
+      if (zoom <= 1) return;
+      follow.value = '';
+      frameDestination({x: 2*x+w, y: 2*y+h, w: 2*w+120, h: 2*h+144}, 48, 3.8);
+    }
     const annex = document.createElement('button');
     annex.type = 'button';
     annex.dataset.zooWest = '';
     const label = document.createElement('span');
     label.textContent = tr('Zoológico');
+    label.className = 'town-place-caption';
     annex.append(label);
+    captionTargets.push(annex);
     Object.assign(annex.style, {
       left: (zooWest.x * 200) / width + '%',
       top: (zooWest.y * 200) / height + '%',
@@ -433,9 +441,7 @@ export function cityMap(
       height: (zooWest.h * 200) / height + '%',
     });
     annex.onfocus = () => {
-      if (annex.matches(':focus-visible')) flushWheel();
-      if (annex.matches(':focus-visible') && zoom > 1)
-        focusAt(2 * zooWest.x + zooWest.w, 2 * zooWest.y + zooWest.h);
+      if (annex.matches(':focus-visible')) frameAttraction(zooWest.x, zooWest.y, zooWest.w, zooWest.h);
     };
     annex.onclick = () => enter('zoo', tr('Zoológico'));
     world.append(annex);
@@ -464,8 +470,7 @@ export function cityMap(
         captionTargets.push(ride);
         ride.onfocus = () => {
           if (!ride.matches(':focus-visible')) return;
-          flushWheel();
-          if (zoom > 1) focusAt(2 * x + w, 2 * y + h);
+          frameAttraction(x, y, w, h);
         };
       }
       ride.dataset.ride = 'fair';

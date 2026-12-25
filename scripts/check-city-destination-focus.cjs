@@ -21,11 +21,13 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
     const sites=page.locator('.town-map button[data-place]:has(.town-place-caption)');
     const ids=await sites.evaluateAll(nodes=>nodes.map(b=>b.dataset.place));
     assert.equal(new Set(ids).size,49);
+    const secondary = new Map([['zoo-west','[data-zoo-west]'],['fair-gate','[data-ride="fair"][tabindex="0"]']]);
+    ids.push(...secondary.keys());
     const map=await page.locator('.town-map').boundingBox();
     await page.mouse.move(map.x+map.width/2,map.y+map.height/2);
     await page.keyboard.press('Tab');
     for(const id of ids){
-      const button=page.locator('.town-map button[data-place="'+id+'"]').first();
+      const button=page.locator('.town-map button'+(secondary.get(id) ?? '[data-place="'+id+'"]')).first();
       if(id===ids[0]){
         await page.mouse.wheel(0,-1500);
         await page.waitForTimeout(300);
