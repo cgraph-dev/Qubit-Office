@@ -33,3 +33,7 @@ Evidence under commercial-dec25 in the local review folder. Read districts.jpg l
 Additional industrial evidence in areas.jpg, row two right. Harbor warehouses have clear loading fronts but little separation in roof color or shadow. Use steel and brick steps to separate customs from storage. Scores in the same column order are 7,7,7,7,6,6,7,7,7,7,7,7,7.
 
 Interaction feedback for commercial is 7. The correct interior opened in four cases but visitor names can cover a threshold. Reserve the focus label before placing speech. District-specific animation scores and other interaction scores remain open pending motion review. A browser event check alone cannot rate them.
+
+## Follow-up observations
+
+In `commercial-dec25/forest-hq.jpg` the waterfall joins the river and the pool no longer has a line across its water. Ordinary HQ follow leaves the rear block visible. Check labels behind the expanded tower separately. The tram clearance crops in VISUAL_QA.md show why deterministic pixels alone cannot establish visual quality. Keep district scores provisional.

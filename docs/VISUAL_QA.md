@@ -29,3 +29,12 @@ Local capture directory `~/Projects/Qubit-City-Review/commercial-dec25/`. Images
 ## Open
 
 Awaiting district art review. Remaining risks include the rear HQ sightline, sidewalk clearance against rendered props, full biome and architectural migration, gesture timing, prolonged heap growth, animation ratings, listening tests and live provider parity. No release verdict.
+
+## Forest, HQ and tram follow-up
+
+Evidence directory `/home/trick/Projects/Qubit-City-Review/commercial-dec25`.
+
+- At 18dea04d, `forest-hq.jpg` shows the connected plunge pool and restored HQ sightline in normal play. The deliberate tower inspection still obscures the block behind it. Touch hold, pan, pinch, cancellation and entry passed in Chromium. Sidebar follow, arrival, indoor follow, manual pan, reselection and waiting recall passed. See `htouch`, `touch.jpg` and `hfollow`.
+- The atlas produced 89 frames at 960 × 540. Inspect `review.jpg` for 17 locations by daylight, after 550 ms, at night and in sunset rain. Every daylight pair changed, ranging from 15,039 to 270,375 pixels in `motion-delta.txt`. This measures image change across a scene. Individual animations still need review.
+- A pine hid the west portal in `pixel-sweep/viaduct.png` despite passing the pixel checks. At 81d705c4, `pixel-after/viaduct.png` shows the track and portal unobstructed. Repeated fixed-time renders at 9808 × 2522 found zero holes and zero changed pixels for each combination of default, Christmas and Halloween with night strength 0, 0.5 and 1. The log `bridge-pixels` includes 1,308 tram samples and 1,332 corner checks.
+- Final build and typecheck passed. The server bundle still warns at 2.6 MB. Vitest passed 754 tests across 124 files for town UI and art, rendering, city, path and visit. Logs are `bridge-build`, `bridge-types` and `bridge-tests`. The gesture and atlas runs preceded the last vegetation fix.

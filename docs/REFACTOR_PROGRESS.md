@@ -49,3 +49,10 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 - [ ] Resolve remaining sightlines and district review notes.
 - [ ] Obtain benchmark art approval before the full migration.
 - [ ] Complete wider play, audio, animation and long-session verification.
+
+## December 25 follow-up
+
+- [x] Align the Firefly waterfall, pool, river wildlife and navigation with one river definition. See b66430a4.
+- [x] Keep HQ compact during ordinary follow and overview navigation. Check explicit inspection and touch entry. See 18dea04d.
+- [x] Remove canopy overlap at the channel tram portal and check both bridge spans. See 81d705c4 and the before and after crops in VISUAL_QA.md.
+- [ ] Resolve remaining label and sidewalk occlusions across districts and rate individual animations.
