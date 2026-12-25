@@ -56,13 +56,29 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
   const tile=TILE/cityScale.plan;
 
   c.save();
+  // Paired lots share a continuous planted setback and a single front walk.
+  // Stop before the eastern spring and before each public crossing.
+  if (!north) {
+    for(const [x,y,lane] of [terraces[0],terraces[3],terraces[5]].map(h=>[h.x,h.y,h.lane])){
+      lotFloor(c,'grass',x-20,y-25,84,29,3);
+      lotFloor(c,'civic',x-20,y+3,84,lane-y+11,2);
+      for(const u of [x-19,x+9,x+25,x+53]){
+        lotFloor(c,'grass',u,y-1,10,5,1);
+        c.save();
+        c.translate(u,y+3);
+        c.scale(.5,.5);
+        bed(c,0,0,20,Math.floor(u/8)%4);
+        c.restore();
+      }
+    }
+  }
   for(const {x,y,lane,width,height} of residences) {
     if((y<0)!==north)continue;
     const inset=width/2+1;
     const bottom=Math.min(lane-tile/2,y+tile);
     const rear=y-height*.68;
-    lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
-    lotFloor(c,'hearth',x-tile,y-4,tile*2,lane-y+6,3);
+    if(north || x===1244)lotFloor(c,'grass',x-inset,rear,2*inset,bottom-rear);
+    lotFloor(c,north?'hearth':'civic',x-tile,y-4,tile*2,lane-y+6,3);
   }
   c.restore();
 }
@@ -124,28 +140,52 @@ function elevation(house: House, variant: number) {
     r(5, v + 1, 90, 0.8, '#fffada96');
     for (let u = 8 + (v % 2) * 6; u < 94; u += 12) r(u, v + 1, .7, 4, '#633f4a66');
   }
-  c.save();
-  c.scale(1, 0.86);
-  residentialRoof(c, sun, shade, wall, variant % 4 !== 2, variant);
-  c.restore();
-  soffit(c,7,43,86);
-  // Gable medallion and brass drip moulding above the front bay.
-  for (const [radius, col] of [
-    [6, ink],
-    [5, cream],
-    [4, shade],
-  ] as const) {
-    c.fillStyle = col;
-    c.beginPath();
-    c.arc(50, 32, radius, 0, Math.PI * 2);
-    c.fill();
-  }
-  for (const offset of [-2, 1]) r(50 + offset, 30, 1.4, 4, variant % 2 ? '#93edf4' : '#ffce87');
-  for (const side of [-1, 1])
-    for (let n = 0; n < 5; n++) {
-      r(49 + side * (9 + n * 5), 33 + n * 1.6, 2, 2, shade);
-      r(49 + side * (9 + n * 5), 33 + n * 1.6, 1, 1, cream);
+  if (!cottage) {
+    // Attached mansards fit within the surveyed attic height. Oriel panes
+    // use the same timed reflection and night mask as the lower casements.
+    const cap = variant%3===0 ? '#286979' : variant%3===1 ? '#844143' : '#305482';
+    r(2,7,96,39,ink);
+    r(4,8,92,34,cap);
+    for(let v=11;v<42;v+=5){
+      r(4,v,92,1,'#19264299');
+      r(4,v+1,92,1,'#fffada40');
     }
+    for(const u of [10,39,68]){
+      r(u,16,22,25,ink);
+      r(u+2,18,18,22,cream);
+      for(const d of [3,12]){
+        r(u+d,19,7,18,'#5184aa');
+        cutPane(c,u+d,19,7,18,variant%3!==0,true);
+      }
+      ledge(c,u-2,17,26,6,shade,cream);
+      r(u-1,39,24,2,'#efb162');
+    }
+    ledge(c,1,8,98,6,shade,cream);
+    ledge(c,1,45,98,4,cap,cream);
+  } else {
+    c.save();
+    c.scale(1, 0.86);
+    residentialRoof(c, sun, shade, wall, variant % 4 !== 2, variant);
+    c.restore();
+    soffit(c,7,43,86);
+    // Gable medallion and brass drip moulding above the front bay.
+    for (const [radius, col] of [
+      [6, ink],
+      [5, cream],
+      [4, shade],
+    ] as const) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(50, 32, radius, 0, Math.PI * 2);
+      c.fill();
+    }
+    for (const offset of [-2, 1]) r(50 + offset, 30, 1.4, 4, variant % 2 ? '#93edf4' : '#ffce87');
+    for (const side of [-1, 1])
+      for (let n = 0; n < 5; n++) {
+        r(49 + side * (9 + n * 5), 33 + n * 1.6, 2, 2, shade);
+        r(49 + side * (9 + n * 5), 33 + n * 1.6, 1, 1, cream);
+      }
+  }
   for (const u of [4, 92, 31, 66]) {
     r(u, 44, 4, 52, ink);
     r(u + 0.8, 44, 2.4, 51, shade);
