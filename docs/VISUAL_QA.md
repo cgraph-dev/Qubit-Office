@@ -102,3 +102,7 @@ Compared [the ZIP boards](file:///home/trick/Projects/Qubit-City-Review/clearanc
 ### Commercial annex glazing at 30a99e49
 
 The three annexes now use a shared deterministic glazing reflection phase. [Day overview](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/core-0.7.png) and [night overview](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/core-night.png) were regenerated after the source change. The reflection is clipped to the upper window band and does not touch the threshold or navigation footprint. The phase offsets are different for Market, Brokerage and Exchange, and commercial.test.ts checks determinism and phase separation. This is a material and motion improvement only. It does not resolve the open owner-density gate for the surrounding city.
+
+### HQ side glazing and roof detail at 74fa66e1
+
+The side lift cores now have restored vertical panes while the avenue opening remains clear. The HQ crown has two compact HVAC housings, a mast and a brass cap. [Day](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/core-0.7.png) and [night](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/hq-night.png) were regenerated and inspected. Hover/focus captions now lift 8% with a short reduced-motion-safe transition. The transparent hit rectangle and navigation geometry are unchanged.

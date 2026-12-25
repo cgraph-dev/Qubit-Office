@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A sede recupera as vidraças laterais, equipamentos compactos no topo e foco visual acessível ao passar sobre um destino.
 - Cidade — As galerias comerciais recebem reflexos lentos e independentes nas vitrines, preservando a passagem e a leitura noturna.
 - Cidade — A galeria da sede deixa o trânsito à vista, inclusive à noite. O telhado mais baixo do laboratório libera a vista da curva.
 - Cidade — A curva fechada do centro financeiro deu lugar a uma avenida com travessia e galeria coberta. A corretora e o fliperama foram reposicionados e os prédios da sede e do laboratório ganharam novos volumes.
