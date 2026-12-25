@@ -874,14 +874,36 @@ export function* coast(
       // ring use world coordinates, while fireflies roam within the lot.
       c.lineCap = 'round';
       const clearing = new Path2D(`M${x} ${y+6} C${x} ${y-4} 116 196 113 176 Q108 154 133 146`);
-      line(clearing, 12, '#7d7843');
-      line(clearing, 10, '#d4a867');
+      // Recess the path into the meadow with a gravel shoulder and
+      // staggered stone courses matching the station approach.
+      line(clearing, 15, '#476740');
+      line(clearing, 13, '#977759');
+      line(clearing, 11, '#e7c493');
+      c.lineCap='butt';
+      line(clearing, 9, '#b69670');
+      line(clearing, 9, '#dfba87',[4.5,.65]);
+      line(clearing, 7, '#ebcc9d',[4.5,.65]);
+      c.lineCap='round';
       // Level the last step into the public walk at (92,208).
       for(let j=0;j<4;j++){
         const w=10+j*1.5;
         r(x-w/2,y+j*3,w,3,'#937555');
         r(x-w/2+.5,y+j*3,w-1,2.5,'#dfc299');
         r(x-w/2+.5,y+j*3,w-1,.5,'#fff0c8');
+      }
+      // Low stone lanterns flank the landing outside the through aisle.
+      const lanterns=[[91,184],[114,201]] as const;
+      for(const [u,v] of lanterns){
+        r(u-3,v-1,7,2,'#35284455');
+        r(u-2,v-5,4,5,'#394258');
+        r(u-1,v-5,2,4,'#aaa59a');
+        r(u-3,v-2,6,2,'#555765');
+        r(u-3,v-10,6,6,'#28374a');
+        r(u-2,v-9,4,4,'#e88b44');
+        r(u-1,v-9,2,3,'#fff6b8');
+        r(u-4,v-11,8,2,'#303041');
+        r(u-3,v-12,6,2,'#437478');
+        r(u-1,v-13,2,1,'#ffcb71');
       }
       disc(133, 146, 19, '#707e3f');
       disc(133, 146, 17, '#dbb476');
@@ -907,6 +929,10 @@ export function* coast(
       layers.push({
         x: 2 * x,
         y: 2 * y,
+        glow(ctx,t,night){
+          for(const [u,v] of lanterns)lamp(ctx,u*2,(v-7)*2,20,night*.68);
+          lamp(ctx,266,286,36,night*(.4+.06*Math.sin(t*7)+.04*Math.cos(t*13)));
+        },
         paint(ctx, t) {
           ctx.save();
           ctx.scale(2, 2);

@@ -157,3 +157,14 @@ it('separates staff entrances from maintenance shutters and eases both stops', (
     expect(Math.abs(delta)).toBeLessThan(.025);
   }
 });
+
+it('holds both T1 approaches before the road or track and lets walkers clear the deck',()=>{
+  for(const time of [2,4,30,35.9]){
+    const hold=serviceTraffic(time,null);
+    expect(hold({x:216,y:584,route:[216,592]})).toBe(true);
+    expect(hold({x:216,y:688,route:[216,680]})).toBe(true);
+    expect(hold({x:216,y:624,route:[216,616]})).toBe(false);
+    expect(hold({x:216,y:584,route:[224,584]})).toBe(false);
+  }
+  expect(serviceTraffic(14,null)({x:216,y:688,route:[216,680]})).toBe(false);
+});

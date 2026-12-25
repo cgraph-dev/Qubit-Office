@@ -1,3 +1,4 @@
+import { entersStationCrossing, stationWarning } from './railSchedule';
 import { lamp } from './lamplight';
 import { asphalt } from './streetMaterials';
 import { streetRoute, type StreetPoint } from './diversions';
@@ -173,6 +174,7 @@ const crossings: [Site, number, number][] = [
   ['fire', 1100, 605],
 ];
 export function serviceTraffic(t: number, incident: Incident | null = inspection(t), bypass=false) {
+  const railClosed=stationWarning(t);
   // Each pair of crossings shares a vehicle. Sample its approach once.
   const closed: typeof crossings = [];
   for (const site of ['fire', 'depot'] as const) {
@@ -187,6 +189,7 @@ export function serviceTraffic(t: number, incident: Incident | null = inspection
     }
   }
   return (p: { x: number; y: number; route: number[] }) =>
+    (railClosed && entersStationCrossing(p)) ||
     closed.some(([id, x, y]) => {
       const horizontal = id === 'depot';
       const offset = horizontal ? p.x / 2 - x : p.y / 2 - y;

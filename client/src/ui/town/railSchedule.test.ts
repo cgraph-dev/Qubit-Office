@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { railClosurePlanner, railLines, railReroute, railStopClosed } from './railSchedule';
+import { stationWarning, trainAt, railClosurePlanner, railLines, railReroute, railStopClosed } from './railSchedule';
 
 it('publishes rail stop closures atomically', () => {
   const planner = railClosurePlanner();
@@ -31,4 +31,18 @@ it('keeps every line connected through its alternate track when either platform 
     }
   }
   railClosurePlanner()([])!();
+});
+
+it('allows time to walk the combined crossing even across the T1 loop boundary',()=>{
+  let openings=0;
+  for(let frame=0;frame<36*24;frame++){
+    if(stationWarning(frame/24))continue;
+    openings++;
+    for(let i=0;i<=65;i++){
+      const {index,dir}=trainAt(0,(frame+i)/24);
+      const distance=dir*(98-index);
+      if(distance>=-57 && distance<=23)throw Error('train conflict at '+frame+' + '+i);
+    }
+  }
+  expect(openings).toBeGreaterThan(24*6);
 });

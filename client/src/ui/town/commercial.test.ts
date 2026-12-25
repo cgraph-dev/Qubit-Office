@@ -345,3 +345,7 @@ it('links the T1 platforms along a clear aisle and joins the forest walk',()=>{
   for(let y=208;y<=292;y+=4)expect(network.walkable(40,y/4),String(y)).toBe(true);
   for(let x=380;x<=412;x+=4)expect(network.walkable(x/4,69)).toBe(false);
 });
+
+it('keeps the station deck and zebra connected on one continuous walking axis',()=>{
+  for(let y=292;y<=344;y+=4)expect(network.walkable(108/4,y/4),String(y)).toBe(true);
+});

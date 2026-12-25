@@ -1,5 +1,5 @@
 import { groundPitch } from '../../art/town/projection';
-import { railLines, trainAt } from './railSchedule';
+import { railLines, trainAt, stationCrossing, stationWarning } from './railSchedule';
 
 export const fairSign = { x:336, y:-70, width:40, height:16, stretch:.8 };
 
@@ -110,4 +110,35 @@ export function fairLettering(c:CanvasRenderingContext2D,t:number){
       c.fill();
     }
   }
+}
+
+// Rubber infill panels leave the two steel running rails continuous.
+export function stationDeck(c:CanvasRenderingContext2D,t:number) {
+  const {x,track}=stationCrossing;
+  c.save();
+  c.translate(x,track);
+  c.fillStyle='#21253a';
+  c.fillRect(-6,-7,12,14);
+  for(const [a,b] of [[-7,-3.3],[-1.7,1.7],[3.3,7]]){
+    for(let i=-6;i<6;i+=3){
+      c.fillStyle='#878890';
+      c.fillRect(i+.25,a,2.7,b-a);
+      c.fillStyle='#b9b5b1';
+      c.fillRect(i+.25,a,2.7,.45);
+    }
+  }
+  const warning=stationWarning(t);
+  for(const side of [-1,1]){
+    c.fillStyle='#c2b9a2';
+    c.fillRect(-6,side*2.5-.5,12,1);
+    c.fillStyle='#ffcb59';
+    c.fillRect(-6,side*6.6-.4,12,.8);
+    for(const dx of [-8,8]){
+      c.fillStyle='#17293c';
+      c.fillRect(dx-1.6,side*6-1.4,3.2,2.8);
+      c.fillStyle=warning ? (Math.sin(t*7)*dx>0?'#ff5257':'#ffc463') : '#71fcd1';
+      c.fillRect(dx-1,side*6-.8,2,1.6);
+    }
+  }
+  c.restore();
 }

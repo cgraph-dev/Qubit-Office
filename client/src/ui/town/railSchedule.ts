@@ -128,3 +128,28 @@ export function trainAt(line: number, clock: number) {
 
 // Centres of the twin waiting bays between the two T1 boarding points.
 export const waitingBays = [206,314] as const;
+
+// T1 and the zebra south of it form one crossing. There is no waiting
+// island between them. Give a walker at 39 world units/s time to clear
+// all 104 units before either end of the consist reaches the deck.
+export const stationCrossing = {
+  x: railLines[0].stops[0][0], track: railLines[0].y,
+  north: railLines[0].stops[0][1], south: 344,
+};
+export function stationWarning(t:number) {
+  const {index,dir}=trainAt(0,t);
+  const ahead=dir*(stationCrossing.x-railLines[0].origin-index);
+  const clearance=17+6; // half carriage plus half crossing
+  // The return train disappears west of the portal before the next
+  // outbound spawn. Cover departures straddling that clock boundary.
+  const period=railLines[0].period;
+  const phase=((t%period)+period)%period;
+  if(period-phase+(stationCrossing.x-railLines[0].origin-clearance)/speed<=3.25)return true;
+  return ahead>=-clearance-34*(railLines[0].cars-1) && ahead<=clearance+speed*3.25;
+}
+export function entersStationCrossing(p:{x:number;y:number;route:number[]}) {
+  const {x,north,south}=stationCrossing;
+  if(Math.abs(p.x-2*x)>8 || Math.abs(p.route[0]-2*x)>8)return false;
+  return (p.y<=2*north && p.route[1]>2*north) ||
+    (p.y>=2*south && p.route[1]<2*south);
+}

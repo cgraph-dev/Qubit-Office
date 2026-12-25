@@ -1,6 +1,6 @@
 import { waitingBays } from "./railSchedule";
 import { entertainmentLots } from './entertainmentBlock';
-import { drawPlatform, platforms } from './publicSigns';
+import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
 import { commercialLots, commercialWalks, tradingRow } from './commercialPlan';
@@ -832,6 +832,7 @@ function* buildHarbor() {
       for(const platform of platforms[line]){
         drawPlatform(c,platform,train.stopped && train.index+rail.origin===platform.x);
       }
+      if (line===0) stationDeck(c,t);
       c.beginPath();
       const [ax, ay] = portals[(i - fleetSizes.length) * 2],
         [bx, by] = portals[(i - fleetSizes.length) * 2 + 1];
