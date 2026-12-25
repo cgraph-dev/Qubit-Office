@@ -32,6 +32,7 @@ import { courtyards } from './courtyards';
 import { sideCar } from './vehicles';
 import { plaza } from './plaza';
 import { memorial, sanctuary } from './sanctuary';
+import { eastSignBounds } from './eastLots';
 import { eastArt, isEast } from './eastArt';
 import { promenadeGround } from '../../art/town/greenway';
 import { wind, turf } from '../../art/town/horticulture';
@@ -842,6 +843,7 @@ export function* coast(
   for (const {id,lot:[x,y,w,h],span,depth,facade} of blocks) {
     if (isEast(id) || id === 'cemetery' || id === 'zoo') {
       layers.push({
+        signBounds: eastSignBounds(id),
         y: 2 * y,
         paint(ctx, t, openings, night, _drill, visitors, _age, theme) {
           const m = ctx.getTransform();

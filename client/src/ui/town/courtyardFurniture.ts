@@ -73,7 +73,12 @@ export function courtyardFurniture(c:C) {
     c.drawImage(tree.canvas,x-tree.ax,482-tree.ay,tree.width,tree.height);
   }
   // Keep the 3756 approach clear between the outdoor tables.
-  for(const x of [3731,3781]) cafe(c,x,479);
+  for(const x of [3731,3781]) {
+    cafe(c,x,479);
+    // Two low garden rails leave the north-south aisle and the east-west
+    // walk at 504 open. No second floor texture under the garden furniture.
+    bed(c,x-16,496,32,x<3756?2:1);
+  }
   for(const [x,y] of cafeSeats){
     const tree=streetProp('tree',x,y);
     c.drawImage(tree.canvas,x-tree.ax,y-14-tree.ay,tree.width,tree.height);

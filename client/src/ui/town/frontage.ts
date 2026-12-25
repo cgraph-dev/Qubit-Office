@@ -22,7 +22,7 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
   groundPass?: GroundPass;
-  signBounds?: {x:number; y:number; width:number; height:number};
+  signBounds?: {x:number; y:number; width:number; height:number}[];
   patrolPadHidden?: boolean;
   streetMask?: Path2D;
   streetCutout?: Path2D;
@@ -59,12 +59,12 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     beginWindows(sprite, id);
     building(g, id, w / 2, h, w, h, (sign) => {
       // Only the threshold follows ground projection. Signs stand upright.
-      signBounds = {
+      signBounds = [{
         x: cx * 2 - w * sign.width / 100,
         y: base * 2 * groundPitch - 2 * h * (1 - sign.v / 100),
         width: 2 * w * sign.width / 100,
         height: 2 * h * 14 / 100,
-      };
+      }];
       lamp = neonSign(id, w, h, sign);
     }, rise);
     // A recessed return wall behind the street elevation. Its joints run

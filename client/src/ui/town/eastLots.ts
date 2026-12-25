@@ -122,3 +122,31 @@ export function terminalPlaza() {
     })),
   };
 }
+
+// Artwork-space panels, shared by the brush and the caption layout.
+export const storefronts = [11,98] as const;
+export const standMarker = (i:number) => 213 + 98*i - (i===1 ? 17 : 24);
+
+export function eastSignBounds(id:string) {
+  const signs: {x:number;y:number;width:number;height:number}[] = [];
+  if (!Object.hasOwn(eastLots,id)) return signs;
+  const [cx,base] = eastLots[id].lot;
+  function panel(left:number,top:number,w:number,h:number) {
+    const [x,y]=yardPoint(id,left,top);
+    const [right,bottom]=yardPoint(id,left+w,top+h);
+    signs.push({x:cx*2+x,y:(base*2+y)*groundPitch,width:right-x,height:(bottom-y)*groundPitch});
+  }
+  if(id==='borough'||id==='redstreet')
+    for(const x of storefronts) panel(x+1,116,37,8);
+  if(id==='vice') panel(95,44*marketScale,22,14*marketScale);
+  if(id==='airport'||id==='base'){
+    const {width,height}=serviceBay(id);
+    for(const bay of workshops[id])
+      panel(bay.x+bay.width/2-width/4,bay.sill-39*height/28,width/2,height/4);
+  }
+  if(id==='airport'){
+    for(const x of [29,513]) panel(x-13,20,26,15);
+    for(let i=0;i<3;i++) panel(standMarker(i)-6,55,12,8);
+  }
+  return signs;
+}

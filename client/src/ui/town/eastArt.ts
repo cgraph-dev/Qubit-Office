@@ -15,7 +15,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -296,7 +296,7 @@ function terminal(c: C) {
     box(u - 31, 52, 62, 1, '#e6d695');
     for (const d of [-1, 1]) box(u + 31 * d, 52, 1, 13, '#e6d695');
     box(u - 1, 49, 2, 13, '#e6d695');
-    const marker = u - (i === 1 ? 17 : 24);
+    const marker = standMarker(i);
     panel(marker - 6, 55, 12, 8, ink);
     sign(marker, 61, String(i + 1).padStart(2, '0'), 5);
     if (i === 1) {
@@ -1008,7 +1008,7 @@ function block(c:C,id:'borough'|'redstreet') {
     box(x-1,124,3,8,light);
     box(x,125,1,5,ivory);
   }
-  for(const x of [11,98]){
+  for(const x of storefronts){
     panel(x,116,39,26,neon?'#381630':'#172e46');
     // Keep a narrow sign band over full-height occupied storefronts.
     for(let j=0;j<3;j++){

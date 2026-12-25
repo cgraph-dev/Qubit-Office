@@ -284,7 +284,7 @@ export function cityMap(
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
   const lightLandings = thresholdLights(lots);
-  const facadeSigns = layers.flatMap(layer => layer.signBounds ? [layer.signBounds] : []);
+  const facadeSigns = layers.flatMap(layer => layer.signBounds ?? []);
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
   const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
