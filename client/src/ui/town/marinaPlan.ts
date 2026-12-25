@@ -7,9 +7,9 @@ export const marinaSpans = [
   { left:3702, right:3738, walks:[3728] },
 ] as const;
 export const docks = [
-  { club:2620, piers:[2620,2716], end:232 },
-  { club:2912, piers:[2896,2992,3088,3184], end:248 },
-  { club:3800, piers:[3808,3912], end:240 },
+  { club:2620, piers:[2620,2732], end:232 },
+  { club:2912, piers:[2884,2980,3116,3212], end:248 },
+  { club:3800, piers:[3808,3932], end:240 },
 ] as const;
 export const pierCenters = docks.flatMap(({piers}) => [...piers]);
 export const dockWalks = docks.flatMap(({piers,end}) => piers.map(x =>

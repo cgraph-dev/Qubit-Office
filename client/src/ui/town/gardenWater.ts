@@ -79,6 +79,15 @@ export function waterFeatures():StreetLayer[]{
         oval(d*9,Math.sin(roll+d)*6,1,9,'#beffffa8');
         oval(d*10,12+Math.sin(roll+d)*3,.6,3,'#b4efffcc');
       }
+      // Lines run from the fixed deck edge to the bobbing hull.
+      g.strokeStyle='#675144';
+      g.lineWidth=.85;
+      for(const d of [-1,1]){
+        g.beginPath();
+        g.moveTo(-side*12,d*13);
+        g.lineTo(-side*5+.6*Math.sin(roll),d*8+Math.cos(roll));
+        g.stroke();
+      }
       g.translate(.6*Math.sin(roll),Math.cos(roll));
       g.rotate(.034*Math.sin(roll));
       oval(1,2,9,21,'#123b5552');

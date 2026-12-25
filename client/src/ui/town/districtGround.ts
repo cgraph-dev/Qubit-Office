@@ -413,9 +413,26 @@ export function districtGround(layers: StreetLayer[]) {
           const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
           c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
         }
-        if(x+22<right && Math.abs(x+11-3500)>20 &&
+        if(x+22<right && left===3328 && Math.abs(x+11-3500)>20 &&
            !pierCenters.some(u=>Math.abs(u-x-11)<21))
           bed(c,x,183,22,x%3);
+      }
+    }
+    // Timber quay ties the floating fingers into a single landing per
+    // basin. The shore walk stays on stone, above the waterline.
+    for(const {piers,club} of docks){
+      const left=piers[0]-32, right=piers[piers.length-1]+32;
+      const stripe=club===2620?'#ec9c38':club===3800?'#de5249':'#268a99';
+      box(left,174,right-left,10,'#20324b');
+      for(let x=left+1;x<right-2;x+=4){
+        box(x,175,3.8,7,x%8===1?'#e7ab68':'#cd8c55');
+        box(x,175,1,7,'#ffdea3');
+      }
+      box(left,182,right-left,1,stripe);
+      for(let x=left+4;x<right;x+=16){
+        if(piers.some(u=>Math.abs(u-x)<13))continue;
+        box(x-2,180,4,6,'#293048');
+        box(x-1,180,2,2,'#fee4a4');
       }
     }
     for (const {piers,end} of docks) for (const u of piers) {
