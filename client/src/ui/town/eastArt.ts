@@ -15,7 +15,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -1312,16 +1312,23 @@ function alley(c: C) {
   for (const x of [31, 36, 90, 95]) box(x, 88 + (x % 3), 4, 2, '#c9b698');
 }
 
-function leafletStand(c: C, t: number, market: boolean) {
-  const { box, panel } = brushes(c);
-  const x = market ? -38 : -48, y = market ? -18 : -3;
-  panel(x - 5, y - 2, 11, 3, '#4c4a62');
-  panel(x - 2, y - 12, 5, 10, '#7e8098');
-  panel(x - 6, y - 17, 13, 11, '#335360');
-  box(x - 4, y - 15, 9, 2, '#89f5ee');
-  for (let i = 0; i < 3; i++)
-    box(x - 4 + 3 * i, y - 11 + Math.round(Math.sin(t * 2 + i)), 2, 4, ivory);
-  box(x - 5, y - 8, 11, 2, '#af7385');
+function leafletStand(c:C,t:number,site:keyof typeof leafletSites) {
+  const {box,panel}=brushes(c);
+  const {x,y}=leafletSites[site];
+  const [ink,face,brass,light]=finishes[districtStyle(site)];
+  box(x-5,y-1,12,2,'#241d3640');
+  panel(x-5,y-2,10,2,face);
+  for(const d of [-4,3])box(x+d,y-6,1,5,ink);
+  panel(x-6,y-13,12,9,face);
+  box(x-5,y-12,10,2,brass);
+  box(x-5,y-10,10,5,'#183853');
+  for(let i=0;i<3;i++){
+    const u=x-4+i*3;
+    const v=y-8+.45*Math.sin(t*2+i);
+    box(u,v,2,3,ivory);
+    box(u,v+.5,2,.8,i===1?'#ed7264':'#48bfc3');
+  }
+  box(x-6,y-5,12,1,light);
 }
 function motion(c: C, id: string, t: number, night: number) {
   const { box, panel, shape } = brushes(c);
@@ -1644,7 +1651,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   if (id === 'vice' || id === 'redstreet') {
     c.save();
     c.translate(x, y);
-    leafletStand(c, t, id === 'vice');
+    leafletStand(c, t, id);
     c.restore();
   }
 }

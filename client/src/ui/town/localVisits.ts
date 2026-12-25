@@ -1,3 +1,5 @@
+import { leafletSites } from './eastLots';
+import { cityScale } from '../../art/town/cityScale';
 import { freightAt, freightLanes, shippingOffice } from './quayPlan';
 import { residents, regulars, residentLook } from '../../../../shared/residents';
 import type { AgentInfo } from '../../../../shared/types';
@@ -95,14 +97,15 @@ export function streetShift(site: string, slot: number, clock: number, paired: b
   if (site !== 'vice' && site !== 'redstreet') return;
   const phase = (clock + (site === 'vice' ? 0 : 6)) % 14;
   const approach = Math.min(1, phase / 4, (14 - phase) / 4);
-  const x = site === 'vice' ? -38 : -48;
-  const y = site === 'vice' ? -18 : -3;
+  const stand = leafletSites[site];
+  const x = stand.x * cityScale.plan;
+  const y = (stand.y + 1) * cityScale.plan;
   const speaking = paired && approach === 1;
   if (!slot) return {
-    x: x - 10, y, dir: 'right' as const, pose: speaking && phase < 7 ? 'talk' as const : 'read' as const, held: 'papers' as const,
+    x: x - 22, y, dir: 'right' as const, pose: speaking && phase < 7 ? 'talk' as const : 'read' as const, held: 'papers' as const,
   };
   return {
-    x: x + 12 + 56 * (1 - approach), y, dir: phase > 10 ? 'right' as const : 'left' as const,
+    x: x + 22 + stand.approach * cityScale.plan * (1 - approach), y, dir: phase > 10 ? 'right' as const : 'left' as const,
     pose: approach < 1 ? 'walk' as const : speaking && phase >= 7 ? 'talk' as const : 'read' as const,
     held: phase > 7 ? 'papers' as const : 'none' as const,
   };

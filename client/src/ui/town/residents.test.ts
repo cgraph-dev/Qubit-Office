@@ -1,3 +1,4 @@
+import { leafletSites } from './eastLots';
 import { dispatchResidents, residentTrip } from './residentTrips';
 import { activityDuration } from './activities';
 import { stopPhase, localVisits, streetShift, visitorScene } from './localVisits';
@@ -189,4 +190,20 @@ it('keeps both porters on timber and their loads clear of shutters and stacks', 
     expect(open && closed).toBe(true);
     expect(freightAt(lane,14)).toEqual(freightAt(lane,0));
   }
+});
+
+it('stages the leaflet exchange on either side of the case in world units', () => {
+  for(const site of ['redstreet','vice'] as const){
+    const stand=leafletSites[site];
+    for(let i=0;i<56;i++){
+      const left=streetShift(site,0,i/4,true)!;
+      const right=streetShift(site,1,i/4,true)!;
+      expect(left.x).toBeLessThan((stand.x-6)*2);
+      expect(right.x).toBeGreaterThan((stand.x+6)*2);
+      expect(right.x).toBeLessThan(-12);
+      expect(left.y).toBe(right.y);
+      expect(left.y).toBe((stand.y+1)*2);
+    }
+  }
+  expect(leafletSites.redstreet.y-13).toBeGreaterThan(0);
 });

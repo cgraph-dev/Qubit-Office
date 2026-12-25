@@ -150,3 +150,10 @@ export function eastSignBounds(id:string) {
   }
   return signs;
 }
+
+// Relative to each lot's public gate in plan units. Keep the two readers
+// on one side of the door, with the case between them at the handoff.
+export const leafletSites = {
+  redstreet: { x:-48, y:16, approach:18 },
+  vice: { x:-26, y:-2, approach:6 },
+} as const;

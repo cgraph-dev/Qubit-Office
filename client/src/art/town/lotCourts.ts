@@ -2,7 +2,7 @@ import { commercialSites } from './cityScale';
 import { finishes } from '../../world/layout/roomStyle';
 import { motif } from '../../world/render/districtArt';
 import { tools } from '../../world/render/drawingTools';
-import { bed } from './horticulture';
+import { bed, seat } from './horticulture';
 import type { WalkGrid } from '../../world/path/grid';
 import type { Block } from './blocks';
 
@@ -20,7 +20,7 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
     tech:[20,2],arcade:[19,3],hospital:[17,2],hotel:[17,2],exchange:[12,1],brokerage:[12,1],
     bank:[15,2],cafe:[14,2],school:[14,3],theatre:[16,1],hall:[14,2],market:[16,1],
   };
-  for (const {id,lot:[x,y,w,h],finish:style,pockets,zone,approach,roadAccess} of blocks) {
+  for (const {id,lot:[x,y,w],finish:style,pockets,zone,approach,roadAccess} of blocks) {
     if(!courts[id]) continue;
     const [depth,extra]=courts[id];
     const [ink, enamel, brass, light] = finishes[style];
@@ -49,9 +49,24 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
       c.restore();
       continue;
     }
-    const top = deep ? -h : -6;
+    if(deep){
+      // Keep the continuous street bond. The southern through walk is at
+      // +24 and the western Red Street pocket serves the leaflet exchange.
+      for(const d of [-1,1]){
+        if(id==='redstreet' && d===-1)continue;
+        c.save();
+        c.translate(d*43,15);
+        c.scale(.72,.72);
+        seat(c,0,0,style);
+        for(const offset of [-34,18])bed(c,offset,0,16,d===1?2:1);
+        c.restore();
+      }
+      c.restore();
+      continue;
+    }
+    const top = -6;
     c.beginPath();
-    c.roundRect(-half, top, half * 2, depth - top, deep ? 10 : 4);
+    c.roundRect(-half, top, half * 2, depth - top, 4);
     c.clip();
 
     // Flush bronze bands frame a clear central walk. Align the border
@@ -70,18 +85,6 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
       }
     }
     for (const d of [-1, 1]) {
-      if (deep) {
-        for (let v = top + 12; v < 0; v += 18) {
-          const u = d * (half - 8);
-          if (!open(x + u, y + v)) continue;
-          oval(u, v, 4, 8, ink);
-          oval(u, v - 1, 3.4, 7, '#276155');
-          for (let k = -1; k <= 1; k++) {
-            oval(u, v + k * 4 - 1, 2.8, 2.5, '#689e61');
-            oval(u - 1, v + k * 4 - 2, 1, 1, k ? light : brass);
-          }
-        }
-      }
       // Inlaid corner rosettes leave the middle open for foot traffic.
       const u = d * (half - 12);
       if (depth >= 25 && open(x + u, y + 10)) {
@@ -94,7 +97,7 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
         c.save();
         c.translate(d * 32, 12);
         c.scale(.75, .65);
-        bed(c, -14, 0, 28, deep ? 2 : 3);
+        bed(c, -14, 0, 28, 3);
         c.restore();
       }
     }
