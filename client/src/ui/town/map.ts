@@ -2334,7 +2334,7 @@ export function cityMap(
         c.scale(w/384,h/224);
         aquatics(c, sport, clock, regular.extras.get(sport) ?? [], (id,u,v) => {
           activeFeet.set(id, {x: x-w/2+u*w/384, y:y-h+v*h/224});
-        }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280,activityScale(w,h,pitch));
+        }, ctx.prefs.bubbles !== 'none' && !quiet.checked && scale*w >= 280,activityScale(w,h,pitch),!classic);
         c.restore();
       }
       if (game) for (const id of [game.id, game.partner]) {

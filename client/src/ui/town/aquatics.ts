@@ -19,7 +19,7 @@ export function poolBeat(seconds: number) {
 
 // Adults in summer outfits. Keep roles fixed when another guest gets hired.
 export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: number,
-  guests: readonly AgentInfo[], mark: (id: string, x: number, y: number) => void, speech: boolean, size:readonly [number,number]=[1,1]) {
+  guests: readonly AgentInfo[], mark: (id: string, x: number, y: number) => void, speech: boolean, size:readonly [number,number]=[1,1], exterior=false) {
   const { box, oval } = tools(c);
   const t = seconds % 64;
   function sun(name: string, x: number, y: number, color: string, hair: string, skin: string) {
@@ -48,8 +48,8 @@ export function aquatics(c: CanvasRenderingContext2D, site: string, seconds: num
     swim('Max',95+60*Math.sin(seconds*.23),193,'#fdac32');
     return;
   }
-  sun('Luna',84,26,coral,'#673342','#ffbe97');
-  sun('Nova',276,26,'#008994','#2b2339','#b77651');
+  sun('Luna',exterior ? 24 : 84,26,coral,'#673342','#ffbe97');
+  sun('Nova',exterior ? 360 : 276,26,'#008994','#2b2339','#b77651');
   const rescue = guests.some(a=>a.name==='Rio') && guests.some(a=>a.name==='Skye');
   const incident = guests.some(a=>a.name==='Leo') && rescue;
   const drift = 140 + 84*Math.sin(seconds*.26);

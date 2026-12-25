@@ -638,7 +638,7 @@ export function outdoorsScene(
         r(seat + 1, 215, 11, 2, '#593e53');
       }
     }
-    for (const x of (onMap ? [46, 336] : [46, 125, 236, 319])) prop('parasol', x, 43);
+    for (const x of (onMap ? [56, 328] : [46, 125, 236, 319])) prop('parasol', x, 43);
     // Twin changing booths on the dry side of the coping.
     r(161,7,62,40,ink);
     for(const x of [164,193]) {

@@ -1138,6 +1138,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 }
 
 /* Keep the bottom swimming lane clear even when all destinations are labelled. */
+.town-terrain button[data-place='pool']:focus-visible .town-place-caption,
 .town-terrain button[data-place='pool'] span {
   position: absolute;
   bottom: calc(100% + 3px);
