@@ -1,3 +1,4 @@
+import { platforms } from './publicSigns';
 import { clubDecks } from './marinaPlan';
 import { zebras } from './yielding';
 import { pierEntrances } from './landingLights';
@@ -54,4 +55,15 @@ it('reserves the marina rooflines and the two approaches beside each counter',()
   const north=lightSites().filter(p=>p.path && p.y>=156 && p.y<=236);
   for(const {x,aisle} of clubDecks)
     expect(north.filter(p=>Math.abs(p.x-x)<=aisle+4)).toEqual([]);
+});
+
+it('keeps street lamp hotspots outside platform badges',()=>{
+  for(const pole of lightSites()){
+    const y=pole.y-(pole.path?9:15);
+    for(const {sign} of platforms.flat()){
+      const dx=Math.max(0,sign.x-pole.x,pole.x-sign.x-sign.width);
+      const dy=Math.max(0,sign.y-y,y-sign.y-sign.height);
+      expect(Math.hypot(dx,dy)).toBeGreaterThan(10);
+    }
+  }
 });

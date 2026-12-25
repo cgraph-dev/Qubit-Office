@@ -1,5 +1,5 @@
 import { groundPitch } from '../../art/town/projection';
-import { railLines } from './railSchedule';
+import { railLines, trainAt } from './railSchedule';
 
 export const fairSign = { x:336, y:-70, width:40, height:16, stretch:.8 };
 
@@ -30,8 +30,7 @@ export const publicSigns=[
 ];
 
 export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platforms[number][number],boarding:boolean){
-  const {x,edge,side,top,depth,sign,code}=platform;
-  const accent=code==='T1'?'#65dcd0':'#ffb464';
+  const {x,edge,side,top,depth,sign}=platform;
   c.save();
   c.fillStyle='#28354b';
   c.fillRect(x-21,top,42,depth);
@@ -49,6 +48,12 @@ export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platform
   }
   c.fillStyle='#152842';
   c.fillRect(0,0,sign.width,sign.height);
+  routeFace(c,platform,boarding);
+  c.restore();
+}
+
+function routeFace(c:CanvasRenderingContext2D,{sign,code}:typeof platforms[number][number],boarding:boolean){
+  const accent=code==='T1'?'#65dcd0':'#ffb464';
   c.fillStyle=accent;
   c.fillRect(0,0,1.5,sign.height);
   c.fillRect(2,0,sign.width-2,.6);
@@ -59,5 +64,50 @@ export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platform
   c.fillText(code,6.6,4.4);
   c.fillStyle=boarding?'#8cffb6':'#667b90';
   c.fillRect(11.5,3,2,2);
+}
+
+// Restore only the illuminated lettering and trim after the dusk tint.
+// Keep weather and aircraft above this pass and avoid a second opaque panel.
+export function lightPublicSigns(c:CanvasRenderingContext2D,t:number,night:number){
+  if(night<=.01)return;
+  c.save();
+  c.scale(2,2);
+  const {a,d,e,f}=c.getTransform();
+  const visible=(x:number,y:number,w:number,h:number)=>
+    x*a+e<c.canvas.width && (x+w)*a+e>0 && y*d+f<c.canvas.height && (y+h)*d+f>0;
+  c.globalCompositeOperation='screen';
+  c.globalAlpha=night*.86;
+  for(let i=0;i<platforms.length;i++){
+    for(const platform of platforms[i]){
+      const {x,y,width,height}=platform.sign;
+      if(!visible(x,y,width,height))continue;
+      const train=trainAt(i,t);
+      c.save();
+      c.translate(x,y);
+      routeFace(c,platform,train.stopped && train.index+railLines[i].origin===platform.x);
+      c.restore();
+    }
+  }
+  if(visible(fairSign.x-span/2,fairSign.y,span,fairSign.height)){
+    c.translate(fairSign.x,fairSign.y);
+    c.scale(fairSign.stretch,1);
+    fairLettering(c,t);
+  }
   c.restore();
+}
+
+export function fairLettering(c:CanvasRenderingContext2D,t:number){
+  c.textAlign='center';
+  c.textBaseline='alphabetic';
+  c.font='900 10px sans-serif';
+  c.fillStyle='#fff6bd';
+  c.fillText('FAIR',0,12,26);
+  for(let i=0;i<9;i++){
+    c.fillStyle=(Math.floor(t*3)+i)%3?'#ffb548':'#fffad0';
+    for(const y of [1,15]){
+      c.beginPath();
+      c.arc(-16+i*4,y,.65,0,Math.PI*2);
+      c.fill();
+    }
+  }
 }

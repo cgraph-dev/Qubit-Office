@@ -1,3 +1,4 @@
+import { lightPublicSigns } from './publicSigns';
 import { illuminate } from '../../art/town/facadeLights';
 import { fairNeon } from '../../art/town/greenway';
 import { serviceLights } from './dispatch';
@@ -39,6 +40,7 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
     if (cutouts?.length) c.restore();
     if (night > .01) serviceLights(c, clock, night, incident, bypass);
     fairNeon(c, clock, night);
+    lightPublicSigns(c, clock, night);
     if (streetMask) c.restore();
   };
 }

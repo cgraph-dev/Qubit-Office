@@ -1,4 +1,4 @@
-import { fairSign } from './publicSigns';
+import { fairLettering, fairSign } from './publicSigns';
 import { coversTramDeck } from './throughTram';
 import { shuttleRoad, terminalAccess } from './expansion';
 import { groundPitch } from '../../art/town/projection';
@@ -373,16 +373,8 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
   c.font = '900 10px sans-serif';
   c.fillStyle = '#4d173c';
   c.fillText('FAIR',335,-57,26);
-  c.fillStyle = '#fff6bd';
-  c.fillText('FAIR',335,-58,26);
-  for (let i=0;i<9;i++) {
-    c.fillStyle = (Math.floor(t*3)+i)%3 ? '#ffb548' : '#fffad0';
-    for (const y of [-69,-55]) {
-      c.beginPath();
-      c.arc(319+i*4,y,.65,0,Math.PI*2);
-      c.fill();
-    }
-  }
+  c.translate(335,fairSign.y);
+  fairLettering(c,t);
   c.restore();
   for (const [x, y, w] of borders) {
     c.save();
