@@ -98,4 +98,5 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 
 - [x] Restore the pre-cutaway elevations and remove the configuration that suppressed office windows. See [visual review](VISUAL_QA.md#original-office-elevations).
 - [x] Inspect the shared street door renderer at four apertures for slide, swing and gate mechanisms. Individual venue coverage remains open.
-- [ ] Review the restored commercial benchmark with the owner before rollout. Keep office floors intact where they hide traffic. Remaining checks include framing the inspection crown at high zoom and secondary block density.
+- [x] Frame the expanded HQ crown and entrance together during focused inspection. See [desktop and phone evidence](VISUAL_QA.md#hq-inspection-framing).
+- [ ] Review the restored commercial benchmark with the owner before rollout. Keep office floors intact where they hide traffic. Secondary block density still needs review.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Ao focar a sede pelo teclado ou com um toque longo, a câmera enquadra o topo da torre e a entrada juntos.
 - Cidade — A sede voltou a ter janelas contínuas e o laboratório recuperou a altura original. Os reflexos acompanham a abertura das portas externas.
 - Cidade — As galerias comerciais recebem reflexos lentos e independentes nas vitrines, preservando a passagem e a leitura noturna.
 - Cidade — A curva fechada do centro financeiro deu lugar a uma avenida com travessia e galeria coberta. A corretora e o fliperama foram reposicionados e os prédios da sede e do laboratório ganharam novos volumes.
