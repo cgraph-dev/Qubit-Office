@@ -137,17 +137,21 @@ export function conversations(
       if (bubble.priority===5) top=Math.max(3-oy,top);
       if (w < 14 || top + oy < 2) continue;
       const left = Math.round(Math.max(4 - ox, Math.min(width - w - 4 - ox, x - w / 2)));
-      if (
-        bubble.priority!==5 && labels.some(
-          (label) =>
-            Math.abs(label.x * unit - (left + w / 2)) < (label.width * unit + w) / 2 &&
-            label.y * unit < top + 25 &&
-            (label.y + 14) * unit > top,
-        )
-      )
-        continue;
-      if (plates.some(r=>left+ox+w>r.left && left+ox<r.right && top+oy+h+5>r.top && top+oy<r.bottom)) continue;
-      if (used.some((r) => Math.abs(top - r.top) < 34 && left < r.right + 4 && left + w + 4 > r.left))
+      // Move up only far enough to clear the protected opening. Skip a
+      // blocked line rather than attaching it to a distant speaker.
+      const anchor = top;
+      for (let pass=0;pass<=plates.length;pass++) {
+        const obstruction=plates.find(r=>left+ox+w+2>r.left && left+ox-2<r.right &&
+          top+oy+h+9>r.top && top+oy-2<r.bottom);
+        if (!obstruction) break;
+        top = Math.floor(obstruction.top-oy-h-9);
+        if (top+oy<2 || anchor-top>34) break;
+      }
+      if (top+oy<2 || anchor-top>34) continue;
+      if (bubble.priority!==5 && labels.some(label =>
+        Math.abs(label.x*unit-(left+w/2)) < (label.width*unit+w)/2 &&
+        label.y*unit < top+h+5 && (label.y+14)*unit > top)) continue;
+      if (used.some(r => Math.abs(top-r.top)<34 && left<r.right+4 && left+w+4>r.left))
         continue;
       used.push({ left, top, right: left + w });
       c.textAlign='left';

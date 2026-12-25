@@ -61,3 +61,25 @@ it('projects stage lines without baking any speech into the low-resolution textu
   chat.paint();
   expect(sceneLines.get(canvas)).toMatchObject([{text:'Penthouse pitch',x:192,y:110,speech:false},{text:'Hello',speech:true}]);
 });
+
+it('lifts speech clear of a projected gate without moving it to a different speaker', () => {
+  const roundRect = vi.fn();
+  const c = new Proxy(
+    { roundRect, measureText: () => ({width:80}) },
+    {get:(obj,key)=>Reflect.get(obj,key) ?? (()=>{})},
+  ) as unknown as CanvasRenderingContext2D;
+  const gate = {left:120,right:180,top:130,bottom:175} as DOMRect;
+  for (const [scale,pitch] of [[1,1],[.5,.75],[2,.75]]) {
+    roundRect.mockClear();
+    const chat=conversations(c,scale,-35,12,320,240,true,scale*pitch);
+    chat.add('Hello',185/scale,130/(scale*pitch),true);
+    chat.paint([],1,[gate]);
+    expect(roundRect).toHaveBeenCalledOnce();
+    const [x,y,w,h]=roundRect.mock.calls[0];
+    expect(x+w/2-35).toBe(150);
+    expect(y+h+12+9).toBeLessThanOrEqual(gate.top);
+    roundRect.mockClear();
+    chat.paint([],1,[{...gate,top:60} as DOMRect]);
+    expect(roundRect).not.toHaveBeenCalled();
+  }
+});

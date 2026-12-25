@@ -2433,6 +2433,14 @@ export function cityMap(
     }, cyclists?.(quiet.checked ? 0 : clock)) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     const gate = lots[highlightedPlace ?? ''];
+    // Project the focused entrance from its ground anchor every frame.
+    // The DOM plates can lag a camera move by one layout pass.
+    const exclusions = !classic && gate ? [...plates, new DOMRect(
+      ox + gate[0]*scale - Math.min(42,gate[2]*.32)*scale - 4,
+      oy + gate[1]*groundY - Math.min(56*scale,gate[3]*groundY*.62) - 5,
+      Math.min(84,gate[2]*.64)*scale + 8,
+      Math.min(56*scale,gate[3]*groundY*.62) + 10,
+    )] : plates;
     const trackedWalker = crowd.get(follow.value);
     const watch = trackedWalker ?? me;
     // A pin can uncover its own approach without hiding the walker behind
@@ -2493,7 +2501,7 @@ export function cityMap(
       const anchor = (y * pitch - 27) / labelScale - 12;
       for (let labelY = anchor; labelY > anchor - 64; labelY -= 16) {
         const unit=scale*labelScale;
-        if(plates.some(r=>ox+(labelX+width/2)*unit>r.left && ox+(labelX-width/2)*unit<r.right &&
+        if(exclusions.some(r=>ox+(labelX+width/2)*unit>r.left && ox+(labelX-width/2)*unit<r.right &&
           oy+(labelY+16)*unit>r.top && oy+labelY*unit<r.bottom)) continue;
         if (captions.some(
           (box) => Math.abs(box.x - labelX) < (box.width + width) / 2 + 2 && Math.abs(box.y - labelY) < 15,
@@ -3234,7 +3242,7 @@ export function cityMap(
       c.fillText(box.text,box.x+3,box.y+11,box.width-14);
     }
     c.restore();
-    dialogue.paint(captions, scale * labelScale, plates);
+    dialogue.paint(captions, scale * labelScale, exclusions);
     c.restore();
     if (!classic) {
       painted = { scale, ox, oy };
