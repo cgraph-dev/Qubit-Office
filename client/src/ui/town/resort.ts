@@ -384,8 +384,10 @@ function shopSprite(i:number) {
     furnish(c,'plant_tall',u+d*51,96,i%2?'ficus':'palm');
     furnish(c,'bench',u+d*27,97);
   }
-  coconut(c, u - 69, 93, 43, -1, 0);
-  coconut(c, u + 68, 92, 37, 1, 0);
+  // Each narrow passage gets one canopy. Only the broad central
+  // boulevard and the two outside edges have room for a second row.
+  if(i===0 || i===3) coconut(c,u-69,93,43,-1,0);
+  coconut(c,u+68,92,i%2 ? 36 : 42,1,0);
   return tile;
 }
 

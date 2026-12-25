@@ -32,3 +32,14 @@ it('uses one habitable cottage module without overlapping the next yard', async 
     }
   }
 });
+
+it('links the two eastern rows around the spring without crossing the water', () => {
+  for (const [x,y] of [[1284,240],[1244,304]]) {
+    const route = directions(x*2,y*2,1296*2,268*2);
+    expect(route.slice(-2)).toEqual([1296*2,268*2]);
+    for(let i=0;i<route.length;i+=2){
+      const u=route[i]/2, v=route[i+1]/2;
+      if(v>248 && v<296)expect(u).toBe(1296);
+    }
+  }
+});

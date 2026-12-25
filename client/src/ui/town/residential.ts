@@ -44,7 +44,9 @@ const spur = ({ x, y, lane }: Pick<House, 'x' | 'y' | 'lane'>) => [x, y, x, lane
 export const cottagePaths = [[492, -12, 808, -12], ...cottages.map(spur)];
 export const terracePaths = [
   [1216, 240, 1284, 240],
-  [1216, 304, 1244, 304],
+  // The spring is a planted island inside the east court. Walk around
+  // its dry outer bank instead of returning along a single dead end.
+  [1216, 304, 1296, 304, 1296, 240, 1284, 240],
   [1120, 328, 1216, 328],
   [1120, 428, 1216, 428],
   ...terraces.map(spur),
@@ -59,7 +61,9 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
   // Paired lots share a continuous planted setback and a single front walk.
   // Stop before the eastern spring and before each public crossing.
   if (!north) {
-    for(const [x,y,lane] of [terraces[0],terraces[3],terraces[5]].map(h=>[h.x,h.y,h.lane])){
+    lotFloor(c,'grass',1264,250,22,44,9);
+    bed(c,1267,293,16,2);
+    for(const {x,y,lane} of [terraces[0],terraces[3],terraces[5]]){
       lotFloor(c,'grass',x-20,y-25,84,29,3);
       lotFloor(c,'civic',x-20,y+3,84,lane-y+11,2);
       for(const u of [x-19,x+9,x+25,x+53]){
