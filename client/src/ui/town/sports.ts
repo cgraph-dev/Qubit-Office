@@ -182,7 +182,11 @@ function stadium(c: C) {
     }
   }
   // Twin gatehouses frame the open passage at x=192.
-  for(const x of [105,244]){
+  for(const edge of [80,281]){
+    c.save();
+    c.translate(edge,0);
+    c.scale(23/35,1);
+    const x=0;
     r(x,261,35,38,ink);
     r(x+2,263,31,34,'#ebdbb3');
     r(x+5,268,25,29,'#173663');
@@ -193,6 +197,7 @@ function stadium(c: C) {
     r(x-2,260,39,7,ink);
     r(x-1,261,37,3,'#ee6543');
     r(x,264,35,1,white);
+    c.restore();
   }
 }
 const gardens = new Map<string, HTMLCanvasElement>();
@@ -207,8 +212,8 @@ function grounds(soccer: boolean, exterior: boolean) {
   const c = tile.getContext('2d')!,
     r = rect.bind(null, c);
   c.fillStyle=groundFinish(c,soccer?'grass':'transit');
-  c.fillRect(0,0,384,304);
   if(bowl) stadium(c);
+  else c.fillRect(0,0,384,304);
   for (const x of floodColumns) {
     const side = x < 192 ? 1 : -1;
     c.save();

@@ -53,6 +53,23 @@ function kiosk(c:C,x:number,y:number,trim:string) {
   furnish(c,'plant_small',x+12,y-9,'flower');
 }
 export function courtyardFurniture(c:C) {
+  // Planted quadrangles stop six units short of the through walks.
+  // The school steps and the reading seats share one central promenade.
+  for(const [x] of studySeats) {
+    for(const [y,h] of [[535,34],[652,25]]) {
+      lotFloor(c,'grass',x-17,y,34,h,7);
+      const tree=streetProp('tree',x,y);
+      const foot=y+h-7;
+      c.drawImage(tree.canvas,x-tree.ax,foot-tree.ay,tree.width,tree.height);
+    }
+    lotFloor(c,'grove',x-17,583,34,14,5);
+  }
+  for(const [x] of cafeSeats){
+    lotFloor(c,'grass',x-13,399,26,40,7);
+    lotFloor(c,'grass',x-13,470,26,27,6);
+    const tree=streetProp('tree',x,480);
+    c.drawImage(tree.canvas,x-tree.ax,482-tree.ay,tree.width,tree.height);
+  }
   // Leave the central aisle open all the way from the pool to the counter.
   kiosk(c,3756,454,'#288889');
   for(const x of [3731,3781]) cafe(c,x,479);
