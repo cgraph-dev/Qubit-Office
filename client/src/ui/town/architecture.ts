@@ -695,7 +695,15 @@ export function building(
         // Leave the entire swept rectangle free, including the side guides.
         const sill = bay.top - 3;
         const head = Math.min(50, sill - 8);
-        glass(left,head,span,sill-head,fire);
+        box(left,head,span,sill-head,'#153052');
+        const panes=fire?4:3;
+        const step=(span-1)/panes;
+        for(let j=0;j<panes;j++){
+          const u=left+1+j*step;
+          cutPane(c,u,head+1,step-.8,sill-head-2,j===1,true);
+          r(u,head+1,.5,sill-head-2,'#adf0ff');
+        }
+        ledge(c,left-1,head,span+2,2,fire?'#912935':'#265579',gold);
         ledge(c,left-1,sill+1,span+2,1.5,trim,cream);
         for (const x of [left-2, left+span]) {
           r(x,bay.top,2,97-bay.top,ink);
@@ -716,8 +724,17 @@ export function building(
       if (secure && (j===0 || j===5)) continue;
       glass(7 + j * 15, 28, 12, 12, j % 3 === 0);
     }
-    box(30, 45, 40, 50, station ? '#124763' : '#806957');
-    box(28, 42, 44, 8, cream);
+    const core=station?'#124763':fire?'#8a2235':secure?'#637793':'#225470';
+    box(30,45,40,50,core);
+    ledge(c,28,45,44,4,core,cream);
+    if(fire || station){
+      for(const x of [30,65]){
+        box(x,46,5,49,fire?'#f4cc98':'#307d90');
+        r(x+1,47,.8,46,cream);
+        r(x+3,47,1,46,'#3b213969');
+        for(const v of [48,88,94])ledge(c,x-1,v,7,2,core,gold);
+      }
+    }
     if (station || fire) banner(names[id], station ? blue : red, facadeSignY(w,h,53));
 
     if (secure) {
@@ -726,7 +743,8 @@ export function building(
         box(x, 8, 20, 87, '#796978');
         masonry(c, x + 1, 19, 18, 74, 5);
         for (const y of [26, 48, 70]) {
-          box(x + 3, y, 14, 16, '#3b4660');
+          box(x+3,y,14,16,'#192a47');
+          cutPane(c,x+4,y+1,12,12,y===48,true);
           for (let k = 0; k < 4; k++) r(x + 5 + k * 3, y + 1, 1, 13, '#c7b9a2');
           box(x + 1, y + 15, 18, 3, '#b4a195');
         }
@@ -797,7 +815,12 @@ export function building(
       }
       clockFace(c, id, w, h);
     } else if (fire) {
-      box(35, 12, 30, 39, '#9b3b38');
+      box(35,12,30,39,'#b62532');
+      masonry(c,36,13,28,37,3);
+      for(const u of [34,63]){
+        box(u,15,3,35,'#f8cb91');
+        r(u+1,16,1,33,cream);
+      }
       crown(c, 31, 1, 38, 17, '#9d4c37', cream);
       insignia(c, id, 50, 34, 12, w/h);
       for (const x of [5, 73]) ledge(c,x,41,22,1.5,red,cream);
@@ -930,13 +953,6 @@ export function building(
     const trim = id === 'studio' ? '#edaa6a' : night ? '#cd668d' : '#7fdad7';
     box(4, 17, 92, 80, wall);
     masonry(c, 5, 19, 90, 76, 3);
-    // Fluted theatre piers flank the original sign and animated doors.
-    for(const u of [5,90]){
-      box(u,24,5,70,wall);
-      r(u+.7,25,.75,68,trim);
-      r(u+2,25,1.3,68,ink);
-      for(let j=0;j<12;j++)r(u+2,27+j*5.6,1.3,2,night?'#ffe0a2':'#93e4ff');
-    }
     if (id === 'studio') {
       // Keep the west wind catcher clear. The broadcast mast sits on the east parapet.
       ledge(c, 4, 11, 92, 10, '#633442', '#efc184');
@@ -1000,18 +1016,41 @@ export function building(
           disc(pier+3,30.5+j*10,.85,cream);
         }
       }
-      // The arcade blade signs occupy the upper two bays. Avoid creating
-      // invisible visitor windows behind them.
-      if (id === 'arcade') {
-        box(x,25,20,signY-25,frame);
-      } else {
-        const rows = signY - 26 >= 32 ? 3 : 2;
-        const pitch = (signY-26)/rows;
-        box(x,24,20,signY-24,id === 'studio' ? '#843739' : frame);
-        for (let i=0;i<rows;i++) {
+      // Build the side wings around their actual use. Broadcast glass
+      // spans both floors, theatre loggias have arched, recessed openings.
+      const rise=signY-26;
+      box(x,24,20,rise+2,frame);
+      if (id==='studio'){
+        for(let bay=0;bay<3;bay++){
+          const u=x+1+bay*6;
+          cutPane(c,u,26,5,rise-2,bay===1,true);
+          r(u,26,.6,rise-2,'#b2f6ff');
+        }
+        for(const y of [26+rise*.35,26+rise*.72]){
+          ledge(c,x-1,y,22,2,'#28487b','#fbc279');
+          r(x+1,y+1,18,1,'#0c2747');
+        }
+      } else if(id==='cinema' || id==='cabaret'){
+        const rim=id==='cinema'?'#ffbf5b':'#fe84ad';
+        for(const u of [x+1,x+10]){
+          disc(u+4,32,4.5,rim);
+          disc(u+4,32,3.5,'#ffecac');
+          r(u,32,8,rise-8,rim);
+          cutPane(c,u+1,32,6,rise-9,true,true);
+          for(let v=37;v<signY-4;v+=8)r(u,v,8,.8,frame);
+        }
+        ledge(c,x-1,signY-2,22,3,canopy,rim);
+      } else if(id==='arcade'){
+        // Keep painted glass out of the hanging sign footprint.
+        for(let v=50;v<signY-1;v+=3)r(x+1,v,18,1,side<0?'#29a4ba':'#ca377a');
+      }else{
+        const rows = rise>=32?3:2;
+        const pitch=rise/rows;
+        for(let i=0;i<rows;i++){
           const y=26+i*pitch;
           glass(x+2,y,16,pitch-3.5,(i===1)===(side<0));
-          r(x+1,y+pitch-3,18,1,accent);
+          ledge(c,x,y+pitch-2,20,2,canopy,accent);
+          if(neon)for(let k=0;k<5;k++)r(x+2+k*3.5,y+pitch-5,1,3,accent);
         }
       }
       if (id === 'studio') box(x,signY,20,12,'#4e2034');
@@ -1063,7 +1102,13 @@ export function building(
       }
       ledge(c, left - 1, bottom, width + 2, 3, canopy, accent);
     }
-    ledge(c,6,signY+12,88,4,canopy,accent);
+    if(id==='cinema'||night){
+      // A stepped, lamp-lined marquee ends above the display cases.
+      ledge(c,4,signY+12,92,4,canopy,accent);
+      r(5,signY+13,90,3,frame);
+      for(let j=0;j<30;j++)r(6+j*3,signY+13.5,1.5,1.4,j%3?cream:accent);
+      r(8,signY+16,84,.8,accent);
+    }else ledge(c,6,signY+12,88,4,canopy,accent);
     if (names[id]) banner(names[id],night ? '#922059' : ink,signY);
     door();
   }

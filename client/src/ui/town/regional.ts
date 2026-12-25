@@ -37,7 +37,12 @@ export function timberStation(c: C) {
   for (const x of [6, 73]) {
     // One opening per ticket booth. The window stays clear of the
     // brass counter, departure board and the two suspended lanterns.
-    bar(x,48,21,45,'#352730');
+    bar(x,48,21,45,'#183959');
+    ledge(c,x-1,47,23,4,'#286888','#ffce7e');
+    for(const u of [x-1,x+20]){
+      bar(u,48,2,44,'#813932');
+      bar(u,48,.8,44,'#ffd680');
+    }
     bar(x+1,49,19,10,'#152c42');
     for (let i=0;i<3;i++) {
       const u=x+2+i*6;
@@ -256,10 +261,11 @@ export function coachHouse(c: C) {
     }
     r(x - 1, 21, 23, 2, '#362f41');
     r(x - 1, 21, 23, 0.8, '#d98d58');
-    r(x - 1, 43, 23, 4, '#3b3040');
-    for (let j = 0; j < 11; j++) {
-      r(x - 0.5 + 2 * j, 43, 2, 3, j % 2 ? '#f2dfb6' : '#b54a3d');
-      r(x - 0.5 + 2 * j, 46, 2, 1, j % 2 ? '#99836b' : '#73323a');
+    ledge(c,x-2,45,26,4,'#20465c','#ffd086');
+    for(let i=0;i<4;i++){
+      const u=x+1+i*5;
+      r(u,45,3,2,'#16263d');
+      r(u+.5,45,2,1,'#fff6b8');
     }
     for (const u of [x - 2, x + 24]) {
       r(u - 1, 52, 2, 40, '#8c5440');
