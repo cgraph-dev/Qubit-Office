@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — O teatro, a prefeitura e o hotel agora têm fachadas contínuas, sem telhados duplicados. A rua das casas ganhou jardins e uma ligação a pé até a nascente.
 - Cidade — O teatro ganhou bilheterias iluminadas e jardins na entrada. Quatro casas a leste da delegacia ganharam novos andares. Ajustamos o tamanho dos aviões em voo e o foco do teclado nos acessos do zoológico e do parque de diversões.
 - Cidade — A prefeitura ganhou uma cúpula azul e galerias iluminadas. Reformamos a fonte e os telhados comerciais e recuamos o banco para liberar a passagem na praça.
 - Cidade — O campo externo ganhou arquibancadas integradas, coberturas azuis e duas entradas. A escola e a piscina ganharam galerias envidraçadas. As falas deixam livre a entrada em foco.
