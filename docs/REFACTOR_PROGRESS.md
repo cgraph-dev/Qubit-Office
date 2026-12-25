@@ -92,4 +92,5 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 
 - [x] Replace the hairpin with a shared road and traffic curve, relocate the FX and Arcade frontages and cross at the trading row. Source in client/src/ui/town/commercialPlan.ts, geography.ts, coast.ts and harbor.ts. The commercial.test.ts regression checks street geometry, gallery exclusion and walking access. See [visual review](VISUAL_QA.md#finance-boulevard-at-aebde4e0).
 - [x] Rebuild the stepped HQ and Tech Hub sections, shop marquees and gallery using metropolitan.ts and passages.ts. Keep interiors unchanged.
-- [ ] Resolve how the HQ and Tech Hub silhouette obscures traffic behind the buildings at normal zoom while preserving recognizable skyline and plaza access. Compare density to boards 01, 06 and 08 again. Owner review remains open before rollout.
+- [x] Open the projected civic lanes at HQ and lower the Lab crown. Check window placement, moving traffic and plaza access in the [gallery review](VISUAL_QA.md#civic-gallery-at-cc802a94). The two piers still briefly occlude passing vehicles.
+- [ ] Review the revised benchmark with the owner before rollout. The surrounding blocks remain less dense than ZIP boards 01, 06 and 08. Check secondary frontage depth and continuity without closing the sightline.
