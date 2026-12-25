@@ -1,3 +1,4 @@
+import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { clubDecks } from './marinaPlan';
 import { zebras } from './yielding';
@@ -65,5 +66,14 @@ it('keeps street lamp hotspots outside platform badges',()=>{
       const dy=Math.max(0,sign.y-y,y-sign.y-sign.height);
       expect(Math.hypot(dx,dy)).toBeGreaterThan(10);
     }
+  }
+});
+
+it('lights the entertainment streets without projecting a lamp through the roofs or stop glass',()=>{
+  const poles=lightSites().filter(p=>p.x>2000&&p.x<2300&&p.y>90&&p.y<620);
+  expect(poles.length).toBeGreaterThan(6);
+  for(const area of venueClearances()){
+    expect(poles.filter(({x,y,path})=>x>=area.left&&x<=area.right&&
+      y>=area.top && y-(path?9:15)<=area.bottom)).toEqual([]);
   }
 });

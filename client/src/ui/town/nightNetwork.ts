@@ -1,3 +1,4 @@
+import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { groundPitch } from '../../art/town/projection';
 import { clubDecks } from './marinaPlan';
@@ -32,9 +33,12 @@ export function lightSites() {
   const roofs=seafront.map(({centre:u,half},i)=>({
     x:centre-width/2+u,half:half+9,top:shore-suiteRise(i)-6,
   }));
+  const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
     const head=y-(path?9:15);
+    if(venues.some(area=>x>=area.left-5 && x<=area.right+5 &&
+      y>=area.top-5 && head<=area.bottom+5))return;
     if(badges.some(s=>x>=s.x-13 && x<=s.x+s.width+13 &&
       head<=s.y+s.height+10 && y>=s.y-4))return;
     // A pole just south of the curb can still cover the stripes with its head.

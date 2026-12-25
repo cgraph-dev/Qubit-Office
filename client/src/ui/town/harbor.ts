@@ -1,3 +1,4 @@
+import { entertainmentLots } from './entertainmentBlock';
 import { drawPlatform, platforms } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
@@ -61,17 +62,15 @@ const mainland: Record<string, Lot> = {
   court: [224, 472, 80, 64],
   football: [636, 116, 86, 76],
   school: [556, 108, 74, 74],
-  cinema: [2212, 312, 88, 108],
+  cinema: entertainmentLots.cinema,
   ...Object.fromEntries(Object.entries(eastLots).map(([id, plot]) => [id, plot.lot])),
   airport: [1740,136,720,134],
-  cabaret: [2080, 536, 96, 130],
-
-  alley: [2212, 536, 88, 122],
-
+  cabaret: entertainmentLots.cabaret,
+  alley: entertainmentLots.alley,
 
   bank: [440, 432, 70, 88],
 
-  studio: [2080, 312, 96, 104],
+  studio: entertainmentLots.studio,
   restaurant: [460, 504, 93, 58],
   square: [540, 420, 112, 112],
   garden: [1444, 588, 280, 168],

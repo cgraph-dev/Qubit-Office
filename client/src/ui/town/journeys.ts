@@ -1,3 +1,4 @@
+import { venueStop } from './entertainmentBlock';
 import { terminalExpress } from './expansion';
 import { landings, sailing, voyage, project, shuttle } from './yacht';
 import { railLines, railCalls, trainAt } from './railSchedule';
@@ -59,8 +60,8 @@ export const lines: { path: string; stops: Stop[] }[] = [
   {
     path: 'M1632 368 H2256 Q2284 368 2284 396 V534 Q2284 600 2218 600 H1740 Q1730 600 1710 598 H1648 Q1608 598 1608 560 V392 Q1608 368 1632 368',
     stops: [
-      [1728, 576, 'borough'], [1868, 576, 'island'], [2056, 576, 'cabaret'],
-      [2188, 576, 'alley'], [2188, 344, 'cinema'], [2056, 344, 'studio'],
+      [1728, 576, 'borough'], [1868, 576, 'island'], venueStop('cabaret'),
+      venueStop('alley'), venueStop('cinema'), venueStop('studio'),
       [1932, 352, 'base'], [1680, 344, 'trailers'],
     ],
   },
