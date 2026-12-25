@@ -128,6 +128,30 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         cutPane(c,u+inset,v+1.6,pitch-inset*2,floor-4,(i*3+j+a)%5<2,true);
         rect(u+pitch*.52,v+1.6,.55,floor-4,metal);
         rect(u+inset,v+1.6,pitch-2*inset,.65,'#d4ffff70');
+        // Details sit inside their bay, above the reflected glass pass.
+        if (id === 'police') {
+          rect(u,v+floor-4,pitch,3,metal);
+          rect(u+.5,v+floor-3.5,pitch-1,.55,'#99d6ff');
+          if (height === high) rect(u,v+1,1,floor-2,accent);
+        } else if (id === 'studio') {
+          rect(u,v+floor-4,pitch,3,'#21203e');
+          for(let k=1;k<pitch-1;k+=2)rect(u+k,v+floor-3,1,.85,(j+k+i)%3 ? accent : '#eb865b');
+          rect(u,v+3,pitch,.8,'#62829d');
+        } else if (id === 'alley') {
+          rect(u,v+1,1.3,floor-2,'#192543');
+          rect(u+.25,v+1,.6,floor-3,j%2 ? '#ee79cb' : accent);
+          rect(u+1,v+floor-4,pitch-1,2,'#273158');
+        } else if (id === 'cinema') {
+          // Brass fluting and stepped lintels over the upper loggia.
+          rect(u,v,1.4,floor,metal);
+          rect(u+.35,v+1,.55,floor-2,accent);
+          for(let n=0;n<3;n++)rect(u+1+n,v+n,pitch-1-2*n,1,metal);
+          rect(u+2,v+3,pitch-4,.6,accent);
+        } else if (id === 'cabaret') {
+          rect(u,v+floor-5,pitch,4,'#451c42bb');
+          for(let k=1;k<pitch-1;k+=2)rect(u+k,v+floor-5,.6,4,metal);
+          rect(u,v+floor-5,pitch,.75,accent);
+        }
         if(style==='stone'){
           rect(u-.35,v,1.4,floor,stone);
           rect(u-.7,v,2.1,1,accent);
@@ -135,7 +159,17 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
           rect(u,v+floor-4,pitch,3,'#14283b9e');
           for(let k=1;k<pitch;k+=2)rect(u+k,v+floor-4,.5,3,ink);
           rect(u,v+floor-4,pitch,.65,accent);
-          if((i+j)%3===1)rect(u+1,v+floor-3,pitch-2,1.5,'#71a056');
+          if((i+j)%3===1) {
+            rect(u+1,v+floor-3,pitch-2,1.5,'#417653');
+            for(let k=1;k<pitch-2;k+=2){
+              rect(u+k,v+floor-3.5,1.8,1.2,'#95c566');
+              rect(u+k,v+floor-4,.8,.85,k%3 ? '#ffbd84' : '#f68698');
+            }
+          }
+          if (id==='suburb' && i===0) {
+            for(let k=0;k<4;k++)rect(u+k*pitch/4,v,pitch/4,3,k%2 ? '#fff1be' : metal);
+            rect(u,v+3,pitch,1.5,'#20193755');
+          }
         }else if(style==='works'){
           rect(u,v+floor*.4,pitch,.8,metal);
           rect(u,v+floor-3,pitch,2,metal);
@@ -161,7 +195,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
       }
     }
     if(style==='stone'){
-      // Inset copper lanterns rise from a double stone cornice.
+      // A double cornice ties the stone piers to the roof.
       rect(x-.5,y+5,face+1,2,ink);
       rect(x,y+5.25,face,.6,accent);
       if(id==='school'){
@@ -187,6 +221,14 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         const d=face*(1-i*.19);
         rect(x+(face-d)/2,y+2-i*2,d,2,ink);
         rect(x+(face-d)/2+.8,y+2-i*2,d-1.6,.7,accent);
+      }
+    }
+    if (id === 'cinema') {
+      const centre = x+face/2;
+      for(let j=-4;j<=4;j++) {
+        const height=10-Math.abs(j)*1.8;
+        rect(centre+j*2-1,y+4-height,2,height,ink);
+        rect(centre+j*2-.5,y+5-height,1,height-1,accent);
       }
     }
     if(id==='fire' && height===high){
