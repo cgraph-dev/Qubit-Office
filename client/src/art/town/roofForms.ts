@@ -88,6 +88,12 @@ export function gable(c: C, x: number, y: number, w: number, h: number,
   for (const side of [-1, 1]) {
     const end = mid + side * (mid - 1);
     plane(c, side < 0 ? sunny : dark, mid,1, end,rise+1, end,h-3, mid,depth);
+    // Folded seams follow both slopes, under the raised standing ribs.
+    for (let course=5; course<depth-2; course+=5) {
+      const tip = rise+course;
+      plane(c, '#18244366', mid,course, end,tip, end,tip+.85, mid,course+.85);
+      plane(c, '#fff0bd44', mid,course+1, end,tip+1, end,tip+1.6, mid,course+1.6);
+    }
     for (let j = 1; j < ribs; j++) {
       const t = j / ribs, u = mid + (end-mid)*t;
       c.fillStyle = '#13152d88';

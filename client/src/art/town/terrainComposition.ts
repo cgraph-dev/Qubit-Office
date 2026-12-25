@@ -100,19 +100,21 @@ function tile(kind: Kind) {
       g.beginPath(); g.ellipse(x, y, 1.2 + rand() * 4, .6 + rand() * 2.2, rand() * 3, 0, Math.PI * 2); g.fill();
       continue;
     }
-    const dark = kind === 'forest' ? '#1f4d3c' : '#2c633f';
-    const green = kind === 'forest' ? '#5d9860' : '#7cac58';
-    g.strokeStyle = n < .55 ? dark + 'b0' : green + 'bd';
-    g.lineWidth = .55 + rand() * .8;
-    g.beginPath();
-    g.moveTo(x, y + 3 + rand() * 3);
-    g.lineTo(x + (rand() - .5) * 2.2, y - 1 - rand() * 4);
-    g.stroke();
-    if (i % 31 === 0) {
-      g.fillStyle = n < .5 ? '#f4d184cc' : '#f5e9c2bb';
-      const u=Math.floor(x), v=Math.floor(y);
-      g.fillRect(u-2,v,5,1); g.fillRect(u,v-2,1,5);
-      g.fillStyle='#ffbd54'; g.fillRect(u,v,1,1);
+    const forest = kind === 'forest';
+    const u = Math.floor(x), v = Math.floor(y);
+    g.fillStyle = forest ? '#13384494' : '#37693883';
+    g.fillRect(u-2,v,6,1);
+    g.fillRect(u-1,v-2,2,2);
+    g.fillRect(u+2,v-3,1,3);
+    g.fillStyle = forest ? '#92bf69aa' : '#d7ec75bb';
+    g.fillRect(u-2,v-3,2,1);
+    g.fillRect(u+2,v-4,2,1);
+    if (i % (forest ? 45 : 17) === 0) {
+      g.fillStyle = n < .33 ? '#ff8b9b' : '#fffbe2';
+      g.fillRect(u-2,v-5,6,2);
+      g.fillRect(u,v-7,2,6);
+      g.fillStyle='#ffae35';
+      g.fillRect(u,v-5,2,2);
     }
     if (i % 83 === 0) {
       g.fillStyle = '#293d3455';

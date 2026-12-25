@@ -22,8 +22,8 @@ export function seat(c: C, x: number, y: number, finish: Finish = 'grove') {
   }
   for (const b of [y - 16, y - 12, y - 7, y - 5]) {
     r(x - 15, b, 30, 4, '#483041');
-    r(x - 14, b, 28, 2, enamel);
-    r(x - 14, b, 28, 1, brass);
+    r(x - 14, b, 28, 3, b < y - 8 ? enamel : '#b56036');
+    r(x - 14, b, 28, 1, b < y - 8 ? brass : '#ffc784');
     for (const a of [x - 12, x + 11]) r(a, b + 1, 1, 1, '#4e3843');
   }
   for (const a of [x - 15, x + 12]) {
