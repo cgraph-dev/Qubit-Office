@@ -1253,6 +1253,7 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
   }
 }
 /* Anchor destination plates at roof level, leaving the gate and stop visible. */
+.town-terrain button[data-place='airport'] .town-place-caption,
 .town-terrain.close-up button[data-place]:not([data-place='tower']) .town-place-caption {
   position: absolute;
   bottom: 94%;

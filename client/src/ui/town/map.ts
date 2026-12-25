@@ -333,6 +333,14 @@ export function cityMap(
     label.textContent = name;
     b.append(label);
     const [x, y, w, h] = lots[id];
+    const elevation = !classic && bay.commercialViews[id];
+    if (elevation && id !== 'tower') {
+      // The camera frame includes 72 world units of margin above the roof.
+      // Anchor the caption to the projected building, keeping the hitbox fixed.
+      const roof = y - elevation.y + elevation.h / 2 - 72;
+      label.style.bottom = Math.max(100, 100 * roof / h) + '%';
+      label.style.position = 'absolute';
+    }
     Object.assign(b.style, {
       left: ((x - w / 2) * 100) / width + '%',
       top: ((y - h) * 100) / height + '%',
