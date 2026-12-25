@@ -951,21 +951,22 @@ export function* coast(
           prop('lamp', x + dx * 0.62, y + dy + 6, 0.44);
         }
     } else if (id !== 'court' && id !== 'football' && id !== 'pingpong') {
-      if (id === 'theatre')
-        layers.push({
-          x: 764,
-          y: 504,
-          paint(ctx, t) {
-            ctx.fillStyle = '#cfffff';
-            for (let i = 0; i < 12; i++) {
-              const f = (t * 1.1 + i / 12) % 1;
-              ctx.fillRect(764 + (i % 2 ? 1 : -1) * 16 * f, 498 + 6 * f - 16 * Math.sin(f * Math.PI), 2, 3);
-            }
-          },
-        });
       const doorstep = facade.base;
       const height = facadeHeight(id, doors);
       forecourt(c, id, x, y, span);
+      if (id === 'theatre') {
+        // Keep the central tram approach and the crosswalk behind the benches clear.
+        for (const dx of [-75, 23]) {
+          r(x + dx, y + 5, 52, 11, '#897365');
+          r(x + dx, y + 4, 52, 10, '#fff0c1');
+          lotFloor(c, 'grass', x + dx + 1, y + 5, 50, 8);
+          for (let j = 0; j < 5; j++)
+            prop(j % 2 ? 'bush' : 'flowers', x + dx + 6 + j * 10, y + 12, .48);
+        }
+        r(x - 11, y, 22, 19, '#742840');
+        for (const dx of [-10, 9]) r(x + dx, y, 1, 19, '#f4c679');
+        r(x - 9, y + 17, 18, 1, '#f4c679');
+      }
       layers.push(frontage(id, x, doorstep, span, height));
       // Buildings shade a rectangular footprint, with a short cast shadow
       // on the east edge. Keep steps and the pedestrian approach centred.

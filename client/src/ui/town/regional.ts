@@ -3,7 +3,7 @@ import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
 import { displayCases, facadeSignY } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
-// animations. Only the moving lanterns need another pass at street level.
+// animations. The lanterns and marquee lights get another pass at street level.
 type C = CanvasRenderingContext2D;
 
 export function eaves(c: C, x: number, y: number, width: number, height: number, lift: number) {
@@ -106,6 +106,30 @@ export function theatreWings(c: C) {
       c.fillStyle = '#f7c578';
       for (const y of [40, 64, 88]) c.fillRect(u - 0.4, y, 3.8, 1.5);
     }
+    // Deep ticket bays share the office reflection and warm interior pass.
+    const left = x + 6;
+    c.fillStyle = '#281f38';
+    c.fillRect(left, 63, 18, 30);
+    for (let bay = 0; bay < 3; bay++) {
+      const u = left + 0.6 + bay * 5.8;
+      c.fillStyle = '#c68557';
+      c.fillRect(u, 69, 5.2, 21);
+      cutPane(c, u + .4, 70, 4.4, 4, true, true);
+      cutPane(c, u + .4, 75, 4.4, 10, bay === 1);
+      c.fillStyle = '#693546';
+      c.fillRect(u + .4, 86, 4.4, 3.4);
+      c.fillStyle = '#f9d890';
+      c.fillRect(u + 1, 86.8, 3, .7);
+    }
+    ledge(c, left - 1, 84, 20, 2, '#673444', '#ffdb90');
+    ledge(c, left - 1, 90, 20, 3, '#504054', '#ddaa78');
+    c.fillStyle = '#2b1835';
+    c.fillRect(left - 2, 63, 22, 6);
+    for (let j = 0; j < 11; j++) {
+      c.fillStyle = j % 2 ? '#90283c' : '#c2463b';
+      c.fillRect(left - 2 + j * 2, 64, 2, 3);
+    }
+    ledge(c, left - 2, 67, 22, 1.5, '#713746', '#ffcf7e');
     eaves(c, x + 2, 57, 24, 7, 3);
   }
 }
@@ -115,6 +139,20 @@ export function lanterns(c: C, id: string, t: number, night: number, w: number, 
   c.save();
   c.scale(w / 50, h / 50);
   c.translate(-50, -100);
+  if (opera) {
+    for (const left of [5, 75]) {
+      for (let j = 0; j < 11; j++) {
+        const u = left + j * 2 + .5;
+        const lit = (Math.floor(t * 5) + j) % 4 < 2;
+        if (lit && night > 0) {
+          c.fillStyle = '#ffae4355';
+          c.fillRect(u - .9, 64, 2.8, 4);
+        }
+        c.fillStyle = lit ? '#fffbd0' : '#eda455';
+        c.fillRect(u, 65, 1, 1.5);
+      }
+    }
+  }
   for (const x of opera ? [8, 24, 76, 92] : [6, 94]) {
     c.save();
     c.translate(x, opera ? 37 : 46);
