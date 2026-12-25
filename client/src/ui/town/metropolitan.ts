@@ -78,7 +78,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     const x=w*a/100, span=w*(b-a)/100, top=-e*rise/cityRise(id);
     const neighbor=wings[index+1];
     const exposed=!neighbor || e>neighbor[2];
-    const depth=exposed && id!=='market' ? Math.min(span*.27,10) : 0;
+    const depth=exposed && id!=='market' ? Math.min(span*.30,13) : 0;
     const d=span-depth;
     const roof=Math.min(top+7,lobby-5);
     if(depth){
@@ -101,37 +101,39 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
           r(x+d+depth/2,v,.7,floor,metal);
         }
       }
-      for(let j=0;j<7;j++){
-        r(x+d-4,roof-7+j,depth*(1-j/7)+4,1.2,ink);
-        r(x+d-4,roof-6+j,depth*(1-j/7)+3,1.1,'#657694');
-      }
     }
-    // Gravel deck, coping, service enclosure and shadow on the return wall.
+    // Project the whole roof on the same axis as its return. Where a
+    // taller neighbour shares a wall the deck stops at the party line.
     r(x,roof,d,h-roof-2,ink);
     for(let i=0;i<7;i++){
-      const left=x+(6-i)*.54;
-      r(left,roof-7+i,d-2*(left-x),1.1,ink);
-      r(left+1,roof-6+i,d-2*(left+1-x),1.1,i===0?stone:'#657694');
+      const left=x+depth*(6-i)/6;
+      r(left,roof-7+i,d,1.3,ink);
+      r(left+.8,roof-6.5+i,d-1.6,1,i===0?lit:i===6?stone:'#8497b3');
+      for(let u=4;u<d-2;u+=4)r(left+u,roof-6.5+i,.55,1,'#34426985');
     }
-    // Raised skylight curbs and parallel standing seams on the roof deck.
-    for(let i=5;i<d-4;i+=3){
-      r(x+i,roof-5,.55,4,'#bbcfe280');
-      r(x+i+.55,roof-5,.5,4,'#162a4870');
-    }
-    if(d>22){
-      r(x+5,roof-9,d*.44,6,ink);
-      r(x+6,roof-8,d*.44-2,2,stone);
-      for(let j=7;j<d*.44+4;j+=2) r(x+j,roof-5,1,1.5,'#98afbf');
-      if(d>29 && id!=='market'){
-        r(x+d-11,roof-5,7,4,ink);
-        for(let j=0;j<3;j++){
-          r(x+d-10+j*2,roof-4,1.5,2.5,'#77c3d6');
-          r(x+d-10+j*2,roof-4,1.5,.6,lit);
+    // Service penthouses share the deck projection, including the cast
+    // shadow on the shaded side. A separate clerestory sits at the east edge.
+    if(d>18 && (e===cityRise(id) || id==='market')){
+      const u=x+depth*.45+2, v=roof-5;
+      const span=Math.floor(d*.47);
+      r(u-2,v,span+1,3,'#212d4a90');
+      r(u,v-5,span,7,ink);
+      for(let k=0;k<3;k++){
+        r(u+2-k,v-7+k,span,1.2,ink);
+        r(u+3-k,v-6.7+k,span-2,1,k===0?lit:stone);
+      }
+      r(u+1,v-4,span-2,4,metal);
+      for(let j=1;j<span-1;j+=2)r(u+j,v-3,1,2,'#90c1d9');
+      if(d>26 && id!=='market'){
+        for(let k=0;k<4;k++){
+          const a=x+d-10+depth*(4-k)/6;
+          r(a,v-1+k,8,1.2,ink);
+          for(let j=0;j<3;j++)r(a+.8+j*2.35,v-.8+k,1.8,.9,k?'#72c6e9':lit);
         }
       }
       if(e>60){
-        r(x+d-8,roof-15,1,12,ink);
-        r(x+d-9,roof-15,3,1.4,'#ff746f');
+        r(u+2,roof-15,1,5,ink);
+        r(u+1,roof-15,3,1.4,'#ff746f');
       }
     }
     r(x+1,roof,d-2,h-3-roof,metal);
