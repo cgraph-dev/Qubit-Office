@@ -114,6 +114,16 @@ export function openColonnade(c:CanvasRenderingContext2D,w:number,h:number,
     fill(pier+1,top+14,2,high-low-14,'#15223f99');
     c.restore();
   }
+  // Final facade pass: replace the old arched void with a regular,
+  // continuous HQ window wall. The building remains visually complete at
+  // overview and close zoom, with the avenue now behind the windows.
+  fill(pier,top-12,w-2*pier,high-low+16,edge);
+  fill(pier+1,top-10,w-2*pier-2,high-low+12,'#315a7899');
+  for(let x=pier+4;x<w-pier-3;x+=8){
+    fill(x,top-9,1.1,high-low+10,'#14283dcc');
+    fill(x+.35,top-8,.5,high-low+8,'#d7fbffcc');
+  }
+  for(let y=top-4;y<bottom+5;y+=10)fill(pier+2,y,w-2*pier-4,.8,'#d5faffaa');
   for(let i=pier+4;i<w-pier-3;i+=7)fill(i,top-1.6,3,.9,'#ffecb3');
   c.restore();
 }
