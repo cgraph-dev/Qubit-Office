@@ -68,7 +68,7 @@ const mainland: Record<string, Lot> = {
   alley: [2212, 536, 88, 122],
 
 
-  bank: [444, 432, 70, 88],
+  bank: [440, 432, 70, 88],
 
   studio: [2080, 312, 96, 104],
   restaurant: [460, 504, 93, 58],
@@ -341,8 +341,8 @@ street(128, 472, 276, 472, 276, 408);
 // The deck has its own dry-side entrance and a bypass to the pool crossing.
 street(236, 400, 236, 404, 292, 404);
 street(276, 416, 292, 416);
-street(332, 448, 368, 448, 408, 448, 408, 440, 444, 440);
-street(444, 432, 444, 440, 480, 440, 516, 444, 516, 524);
+street(332, 448, 368, 448, 408, 448, 408, 440, 440, 440);
+street(440, 432, 440, 440, 480, 440, 516, 444, 516, 524);
 street(460, 504, 460, 524);
 street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
 for (const walk of commercialWalks) street(...walk);

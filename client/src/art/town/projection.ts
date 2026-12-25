@@ -47,7 +47,7 @@ const spans: Record<string, number> = {
   cinema: 90,
   cabaret: 98,
   alley: 90,
-  bank: 79,
+  bank: 72,
   studio: 98,
   restaurant: 102,
   suburb: 112,

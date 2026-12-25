@@ -41,7 +41,7 @@ export function courtyard(c:CanvasRenderingContext2D,id:string,w:number,tiers:re
   };
   // Shared party wall behind the two street fronts. The seam is recessed
   // from both public steps, clear of the north/south path around the square.
-  const start=bank?-5:0, end=bank?w:w+5;
+  const start=bank?-2:0, end=bank?w:w+1;
   line(start,0,end-start,15,ink);
   line(start,1,end-start,12,'#325568');
   line(start,3,end-start,1,rim);
@@ -77,7 +77,7 @@ export function courtyard(c:CanvasRenderingContext2D,id:string,w:number,tiers:re
     }
   }
   // Turn the colonnade into the narrow joint between the two addresses.
-  const edge=bank?-5:w-4;
+  const edge=bank?-2:w-8;
   line(edge,5,9,29,ink);
   line(edge+1,6,7,27,'#36415b');
   for(let i=0;i<2;i++){

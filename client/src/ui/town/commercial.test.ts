@@ -274,7 +274,7 @@ it('fits the council dome and west arcade between the public walks', async()=>{
   expect(a+b).toBe(100);
   expect((b-a)*frontageWidth('hall',doors.hall[2])/100).toBeGreaterThan(45);
   expect(edge('hotel',-1)-edge('hall',1)).toBeGreaterThanOrEqual(8);
-  expect(edge('bank',1)).toBeLessThan(480);
+  expect(edge('bank',1)).toBeLessThanOrEqual(480-4);
   expect(edge('restaurant',1)).toBeLessThanOrEqual(516-4);
   expect(edge('restaurant',-1)).toBeGreaterThan(400);
 });
