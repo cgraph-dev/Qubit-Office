@@ -25,7 +25,7 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
     const map=await page.locator('.town-map').boundingBox();
     for(const id of ids){
       const button=page.locator('.town-map button[data-place="'+id+'"]').first();
-      await page.mouse.wheel(0,-1500);
+      if(id===ids[0])await page.mouse.wheel(0,-1500);
       await button.focus();
       await page.waitForTimeout(360);
       const rect=await button.boundingBox();
@@ -35,7 +35,7 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
       const visible=r=>r && r.y>=map.y-1 && r.y+r.height<=map.y+map.height+1 &&
         r.x>=map.x-1 && r.x+r.width<=map.x+map.width+1 &&
         (!feed || r.x>=feed.x+feed.width || r.y+r.height<=feed.y+1);
-      const pass=active && visible(caption) && visible(rect);
+      const pass=active && !await button.evaluate(b=>b.classList.contains('caption-hidden')) && visible(caption) && visible(rect);
       if(!pass)failures.push(id);
       results.push({id,rect,caption,active,pass});
       await page.screenshot({path:out+'/'+id+'.jpg',quality:90,clip:map});
