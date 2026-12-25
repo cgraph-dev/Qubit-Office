@@ -1,3 +1,4 @@
+import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { boardwalks, roads, vehicleLanes } from './geography';
 import { track } from './streetTrack';
@@ -21,6 +22,13 @@ export function lightSites() {
   // across the charging bays.
   for(const path of [...terminalAccess, beachRescue, farmRoad])for(const p of track(path))occupied.add(key(p.x,p.y));
   const gates = Object.values(expanded);
+  // The emissive pass runs after roofs. Exclude hidden path lamps so
+  // their glow cannot shine through the occupied seaside floors.
+  const [centre,base,width,height]=expanded.beach;
+  const shore=base-height;
+  const roofs=seafront.map(({centre:u,half},i)=>({
+    x:centre-width/2+u,half:half+9,top:shore-suiteRise(i)-6,
+  }));
   function place(x:number,y:number,path:boolean) {
     // A pole just south of the curb can still cover the stripes with its head.
     const top = y - (path ? 11 : 17);
@@ -30,6 +38,8 @@ export function lightSites() {
       return Math.abs(x-z.x)<=dx+9 && top<=z.y+dy+7 && y>=z.y-dy-7;
     })) return;
     if (path) {
+      if(top<=shore+shopEntry.sill &&
+         roofs.some(r=>y>=r.top && Math.abs(x-r.x)<r.half))return;
       // Reserve the entire pole, including its head, against the same
       // entrance and furniture anchors that the walking graph uses.
       if (gates.some(([u,v])=>Math.abs(x-u)<14 && top<=v+12 && y>=v-4)) return;

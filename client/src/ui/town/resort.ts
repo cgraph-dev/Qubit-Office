@@ -5,7 +5,7 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -104,7 +104,6 @@ export function parasol(c: C, x: number, y: number, index:number) {
 }
 
 // Surf rental, provisions, observatory, nursery, café and visitor desk.
-const suiteRise = (i:number) => seafront[i].floors.length*29;
 const shopRooms=['beach','market','tech','garden','cafe','hotel'] as const;
 export function pavilion(c: C, x: number, style:number) {
   const [frame,color,brass,glint]=finishes[styles[style]];

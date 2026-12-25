@@ -223,7 +223,7 @@ it('connects each campus and recreation entrance directly to its public sidewalk
 
 it('walks the five resort passages, both shore loops and the pier without detours',()=>{
   const segments=[
-    ...[3192,3368,3576,3784,3964].flatMap(x=>[-4,0,4].map(d=>[x+d,684,x+d,816])),
+    ...shopPassages.flatMap(u=>[-4,0,4].map(d=>[3016+u+d,684,3016+u+d,696+deckY])),
     [3700,816,3700,1080],[3236,816,3236,968],[3008,968,3236,968],
     [3916,816,3916,968],[3916,968,4144,968],
     ...[812,816,820].map(y=>[3008,y,4144,y]),
@@ -271,13 +271,10 @@ it('takes the launch through all four bridges in both directions inside the clea
   expect(marinaLaunch(launchPeriod)).toEqual(marinaLaunch(0));
 });
 
-it('reserves the three walking lanes in each passage between the wider beach shops',()=>{
-  const [cx,base,w,h]=expanded.beach;
+it('keeps the widened shop wings back from each passage centre',()=>{
   for(const [i,x] of shopPassages.entries()){
     const left=seafront[i],right=seafront[i+1];
     expect(x-left.centre-left.half).toBeGreaterThanOrEqual(14);
     expect(right.centre-right.half-x).toBeGreaterThanOrEqual(14);
-    for(const dx of [-4,0,4])for(let y=0;y<=deckY;y+=4)
-      expect(network.walkable((cx-w/2+x+dx)/4,(base-h+y)/4)).toBe(true);
   }
 });

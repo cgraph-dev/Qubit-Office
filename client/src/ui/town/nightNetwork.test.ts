@@ -41,3 +41,10 @@ it('leaves campus thresholds and study planters clear at night',()=>{
   for(const x of [3388,3440]) for(const y of [564,672])
     expect(poles.filter(p=>Math.abs(p.x-x)<17 && p.y>=y-16 && p.y-11<=y)).toEqual([]);
 });
+
+it('does not light the back path through the seaside hotel and observatory',()=>{
+  const poles=lightSites().filter(p=>p.path && p.y>=656 && p.y<=704);
+  for(const x of [3458,4050]){
+    expect(poles.filter(p=>Math.abs(p.x-x)<68)).toEqual([]);
+  }
+});

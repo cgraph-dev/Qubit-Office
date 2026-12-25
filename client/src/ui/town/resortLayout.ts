@@ -15,6 +15,7 @@ export const seafront = [
   { centre:856,  half:70, floors:[64],       wingTop:17 },
   { centre:1034, half:68, floors:[64,55,47], wingTop:1 },
 ] as const;
+export const suiteRise = (i:number) => seafront[i].floors.length*29;
 export const shops=seafront.map(site=>site.centre);
 
 // All walking axes are local multiples of the four-unit routing grid.
