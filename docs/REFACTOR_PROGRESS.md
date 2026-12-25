@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Rework the remaining sparse blocks and rectangular airport marina approaches north of the resort against board 01. Vary repeated police and hotel glazing. Check moving aircraft and visitor names over shop signs. Commercial approval and wider reconstruction remain open.
+- [ ] **Resume here.** Vary repeated police and hotel glazing. Rework remaining sparse campus blocks north of the resort. Check moving aircraft and visitor names over shop signs. Commercial approval and wider reconstruction remain open.
+- [x] Connect three airport marina buildings and four public terraces. Verify path and launch clearance, lamp positions, and matched rendering. See [marina evidence](VISUAL_QA.md#airport-marina-and-promenade) for d34875f0 and d5b51b14.
 - [x] Rebuild six eastern seafront exteriors and connect their stone apron to the deck. Check five walking passages, six gate routes and rear light clearance. See [seafront evidence](VISUAL_QA.md#eastern-seafront-buildings) for 156f6228 and da0b9098.
 - [x] Remove separate Bank and Café roof layers. Connect theatre concessions, place police cycle parking outside the walking corridor and compare bay spacing to board 01. See [matched views and navigation checks](VISUAL_QA.md#bank-and-café-roof-joins-and-civic-approaches).
 - [x] Replace the layered police, station, school, homes, suburb, studio, cinema, cabaret, alley, depot and fire elevations. Compare adjacent blocks and verify mobile framing. See [eleven continuous street fronts](VISUAL_QA.md#eleven-continuous-street-fronts).
