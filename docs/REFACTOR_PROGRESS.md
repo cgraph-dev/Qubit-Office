@@ -95,4 +95,5 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [x] Open the projected civic lanes at HQ and lower the Lab crown. Check window placement, moving traffic and plaza access in the [gallery review](VISUAL_QA.md#civic-gallery-at-cc802a94). The two piers still briefly occlude passing vehicles.
 - [x] Add restrained, phase-separated glazing reflections to the three commercial annexes without changing their footprints. Evidence is in VISUAL_QA.md#commercial-annex-glazing-at-30a99e49.
 - [x] Restore HQ side glazing, add restrained roof equipment and provide a reduced-motion-safe hover emphasis. Evidence is in VISUAL_QA.md#hq-side-glazing-and-roof-detail-at-74fa66e1.
+- [x] Close the HQ avenue void with a glazed curtain wall and inspect day/night output. Evidence is in VISUAL_QA.md#hq-curtain-wall-correction-at-2f90ebc1.
 - [ ] Review the revised benchmark with the owner before rollout. The surrounding blocks remain less dense than ZIP boards 01, 06 and 08. Check secondary frontage depth and continuity without closing the sightline.

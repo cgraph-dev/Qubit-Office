@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A abertura central da sede foi fechada com uma cortina de vidro iluminada, mantendo a avenida legível sem um buraco na fachada.
 - Cidade — A sede recupera as vidraças laterais, equipamentos compactos no topo e foco visual acessível ao passar sobre um destino.
 - Cidade — As galerias comerciais recebem reflexos lentos e independentes nas vitrines, preservando a passagem e a leitura noturna.
 - Cidade — A galeria da sede deixa o trânsito à vista, inclusive à noite. O telhado mais baixo do laboratório libera a vista da curva.

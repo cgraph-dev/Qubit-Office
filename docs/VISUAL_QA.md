@@ -106,3 +106,7 @@ The three annexes now use a shared deterministic glazing reflection phase. [Day 
 ### HQ side glazing and roof detail at 74fa66e1
 
 The side lift cores now have restored vertical panes while the avenue opening remains clear. The HQ crown has two compact HVAC housings, a mast and a brass cap. [Day](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/core-0.7.png) and [night](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/hq-night.png) were regenerated and inspected. Hover/focus captions now lift 8% with a short reduced-motion-safe transition. The transparent hit rectangle and navigation geometry are unchanged.
+
+### HQ curtain-wall correction at 2f90ebc1
+
+The owner-visible void was corrected. The central HQ opening is now a complete glazed curtain wall with bright mullions and horizontal transoms. It remains low-alpha enough to preserve the avenue reading in daylight, but no longer renders as an empty hole. [Day](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/core-0.7.png) and [night](file:///home/trick/Projects/Qubit-City-Review/clearance/optics/gallery/bridge-night.png) were regenerated and inspected. No interior code changed.
