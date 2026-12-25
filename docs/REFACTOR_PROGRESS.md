@@ -78,3 +78,10 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [x] Lower the Exchange and brokerage wings over the crossing and diagonal road. Check wing-specific pedestrian visibility, the six keyboard views above Activity and the four public commercial gates at night. See [visual evidence](VISUAL_QA.md#commercial-sightlines-at-544ce644).
 - [ ] Resolve the remaining composition gap against the ZIP. The blocks facing the plaza still lack the side returns, occupied corners and deep street walls in the reference. Keep the fountain axis and tested approaches open. Review the rebuilt benchmark before applying it to other districts.
 - [ ] World migration, live provider continuity and sustained device coverage are unverified.
+
+### West plaza and office returns at 79c94f64
+
+- [x] Add recessed Bank and Café floors above their existing podiums and fit all eight commercial elevations in the keyboard camera. See client/src/ui/town/{blockDepth,frontage,harbor,metropolitan,commercial.test}.ts and [captures and test results](VISUAL_QA.md#west-plaza-and-office-returns-at-79c94f64).
+- [x] Close the triangular gaps at the base of projected returns exposed by the first render at c68c4025. Inspect the new corner glazing and deck joints in the rebuilt client.
+- [ ] Resolve remaining rear street visibility behind the Bank, especially traffic passing the junction. Benchmark direction submitted for owner review. Keep citywide rollout open.
+- [ ] Migrate the remaining district inventory and verify the full interaction and visual matrix on the resulting map.
