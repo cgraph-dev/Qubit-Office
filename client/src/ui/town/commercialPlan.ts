@@ -23,4 +23,4 @@ export const marketBend = 'M558 537 H612 Q660 537 660 489 V468 Q660 424 704 424 
 // A single shallow reverse curve leaves space for a walk and a trading
 // arcade between the civic and financial streets. Both ends are tangent.
 export const financeLink = ' H820 C859 424 865 396 904 396 H986 C1013 396 1034 417 1034 444 V519';
-export const tradingRow = { left:832, right:884, back:336, front:368 };
+export const tradingRow = { left:832, right:896, back:336, front:368, height:74 };

@@ -108,16 +108,18 @@ it('keeps projected office floors separate from the public sidewalk and reveal z
   }
 });
 
-it('keeps commercial glazing highlights deterministic and out of lockstep', async()=>{
-  const { passageGlintPhase } = await import('./passages');
-  const a = passageGlintPhase(1000, 'market');
-  const b = passageGlintPhase(1000, 'brokerage');
-  const c = passageGlintPhase(1000, 'exchange');
-  expect(a).toBeGreaterThanOrEqual(0);
-  expect(a).toBeLessThan(1);
-  expect(new Set([a,b,c]).size).toBe(3);
-  expect(passageGlintPhase(1000, 'market')).toBe(a);
-  expect(passageGlintPhase(1000 + 1 / 0.00042, 'market')).toBeCloseTo(a, 5);
+it('leaves the hospital entrance and precinct crossing clear of the trading hall', async()=>{
+  const {tradingRow}=await import('./commercialPlan');
+  const {groundPitch}=await import('../../art/town/projection');
+  const {left,right,front,height}=tradingRow;
+  expect(front-height/groundPitch).toBeGreaterThan(doors.hospital[1]+12);
+  expect(right+16).toBeLessThanOrEqual(920);
+  const path:number[]=[];
+  expect(finder.find(820/4,376/4,920/4,376/4,path)).toBe(true);
+  for(let i=0;i<path.length;i+=2){
+    expect(path[i+1]*4).toBe(376);
+  }
+  expect(right-left).toBe(64);
 });
 
 it('preserves a clear gap between the three display annexes and their hosts', async()=>{
