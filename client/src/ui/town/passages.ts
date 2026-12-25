@@ -188,8 +188,8 @@ export function tradingGallery(): StreetLayer {
   const ink='#19263e',gold='#ffd48b',stone='#dfc5a1';
   beginWindows(sprite,'exchange');
   box(0,8,w,24,ink);
-  for(let i=0;i<8;i++){
-    const u=i*w/8, span=w/8;
+  for(let i=0;i<4;i++){
+    const u=i*w/4, span=w/4;
     box(u+1,10,span-2,19,'#36516b');
     cutPane(c,u+1.5,11,span-3,6,i%3===0,true);
     box(u+1,17,span-2,1,stone);
