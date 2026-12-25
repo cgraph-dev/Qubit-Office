@@ -96,7 +96,7 @@ const mainland: Record<string, Lot> = {
 const doors = {...mainland,...expanded};
 // Camera extents include the sprite padding and projected crown. Keep
 // the navigation lot and clickable footprint at their surveyed dimensions.
-export const commercialViews = Object.fromEntries(Object.keys(commercialLots).map(id => {
+export const commercialViews = Object.fromEntries(Object.keys(doors).filter(id => cityRise(id)>0).map(id => {
   const [x,y,w] = doors[id];
   const height = 2 * (setback(id) + (facadeHeight(id, doors) + cityRise(id) + 10) / groundPitch);
   return [id, { x: 2*x, y: 2*y-height/2, w: 2*w+120, h: height+144 }];

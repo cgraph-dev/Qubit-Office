@@ -1,3 +1,4 @@
+import { courtyard, returnWall } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -8,6 +9,8 @@ import { cutPane } from './windows';
 type Wing = [left:number,right:number,extra:number,bays:number];
 type Block = {stone:string; metal:string; accent:string; wings:Wing[]};
 const blocks: Record<string,Block> = {
+  bank:{stone:'#d7e5df',metal:'#20416a',accent:'#ffcf84',wings:[[5,30,30,2],[30,87,94,5]]},
+  cafe:{stone:'#cc7660',metal:'#492640',accent:'#ffdfaa',wings:[[4,67,48,4],[67,96,24,2]]},
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[3,28,38,2],[28,78,130,4],[78,97,65,2]]},
   exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,12,3],[34,71,23,4],[71,97,9,2]]},
   brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[3,61,42,4],[61,97,18,3]]},
@@ -15,6 +18,9 @@ const blocks: Record<string,Block> = {
   market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[3,27,0,2],[27,73,12,4],[73,97,0,2]]},
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,40,2],[38,97,12,4]]},
 };
+export function rearCourts(c:CanvasRenderingContext2D,id:string,w:number,rise:number){
+  if((id==='bank'||id==='cafe') && rise) courtyard(c,id,w,blocks[id].wings);
+}
 export function cityRise(id:string) {
   return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
 }
@@ -40,7 +46,7 @@ export function streetCutout(id:string,cx:number,base:number,w:number,h:number,r
 
 export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number){
   const block=blocks[id];
-  if(!block)return false;
+  if(!block || id==='bank' || id==='cafe')return false;
   const {stone,metal,accent,wings}=block;
   const ink='#19213f',lit='#fff4d6';
   const r=(x:number,y:number,width:number,height:number,color:string)=>{
@@ -58,9 +64,26 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     c.arc(x,y,d,0,Math.PI*2);
     c.fill();
   };
-  for(const [a,b,e,count] of wings){
-    const x=w*a/100, d=w*(b-a)/100, top=-e*rise/cityRise(id);
+  for(const [index,[a,b,e,count]] of wings.entries()){
+    const x=w*a/100, span=w*(b-a)/100, top=-e*rise/cityRise(id);
+    const neighbor=wings[index+1];
+    const exposed=!neighbor || e>neighbor[2];
+    const depth=exposed && id!=='market' ? Math.min(span*.23,9) : 0;
+    const d=span-depth;
     const roof=Math.min(top+7,lobby-5);
+    if(depth){
+      const bottom=neighbor ? Math.min(lobby,7-neighbor[2]*rise/cityRise(id)) : lobby;
+      returnWall(c,x+d,roof,bottom,depth,6,stone,bayHeight[id]);
+      // The next wing conceals the return below its own roof.
+      if(neighbor && bottom<lobby){
+        r(x+d,bottom,depth,lobby-bottom,metal);
+        for(let v=bottom+3;v<lobby-3;v+=5)r(x+d,v,depth,.7,stone);
+      }
+      for(let j=0;j<7;j++){
+        r(x+d-4,roof-7+j,depth*(1-j/7)+4,1.2,ink);
+        r(x+d-4,roof-6+j,depth*(1-j/7)+3,1.1,'#657694');
+      }
+    }
     // Gravel deck, coping, service enclosure and shadow on the return wall.
     r(x,roof,d,h-roof-2,ink);
     for(let i=0;i<7;i++){
@@ -318,19 +341,20 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
   c.translate(-w/2,-h);
   for(const [a,b,e] of blocks[id].wings){
     const y=-e*rise/cityRise(id);
+
     if(e>60){
       c.fillStyle=time%2<.22?'#fffbd7':'#f45866';
-      c.fillRect(b*w/100-9,y-8,3,1.4);
+      c.fillRect(b*w/100-9-Math.min((b-a)*w/100*.23,9),y-8,3,1.4);
     }
     if(id==='arcade' && a===3){
       c.fillStyle='#ffe3a2';
-      for(const x of [a*w/100+4,b*w/100-5]){
+      for(const x of [a*w/100+4,b*w/100-5-Math.min((b-a)*w/100*.23,9)]){
         c.fillRect(x,y+13+Math.floor(time*8)%22,1.3,2);
       }
     }
     if(id==='tech' && a===37 && rise){
       c.fillStyle='#fffbcf';
-      c.fillRect((a+b)*w/200+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
+      c.fillRect((a+b)*w/200-4.5+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
     }
   }
   c.restore();

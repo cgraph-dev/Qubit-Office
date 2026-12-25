@@ -136,7 +136,9 @@ it('frames the full street elevation and approach without enlarging hit areas', 
   const { commercialViews } = await import('./harbor');
   const { cityRise } = await import('./metropolitan');
   const { groundPitch } = await import('../../art/town/projection');
-  expect(Object.keys(commercialViews)).toHaveLength(6);
+  expect(Object.keys(commercialViews).sort()).toEqual([
+    'arcade','bank','brokerage','cafe','exchange','market','tech','tower'
+  ]);
   for (const [id, view] of Object.entries(commercialViews)) {
     const [x,y,w] = lots[id];
     const peak = y - 2*setback(id) - 2*(facadeHeight(id,doors)+cityRise(id))/groundPitch;
@@ -144,5 +146,19 @@ it('frames the full street elevation and approach without enlarging hit areas', 
     expect(view.w).toBeGreaterThan(w);
     expect(view.y-view.h/2).toBeLessThan(peak-48);
     expect(view.y+view.h/2).toBeGreaterThan(y+48);
+  }
+});
+
+it('steps back the west plaza towers from the tunnel and fountain approaches',async()=>{
+  const {behindUpperFloors,cityRise}=await import('./metropolitan');
+  const {groundPitch,frontageWidth}=await import('../../art/town/projection');
+  for(const id of ['bank','cafe']){
+    const [x,y,width]=doors[id];
+    const base=y-setback(id),w=frontageWidth(id,width),h=facadeHeight(id,doors);
+    const rear=(u:number,v:number)=>behindUpperFloors(id,x,base,w,h,{x:u*2,y:v*2});
+    expect(rear(x,base-(h+cityRise(id)/2)/groundPitch)).toBe(true);
+    expect(rear(396,276)).toBe(false);
+    expect(rear(480,340)).toBe(false);
+    expect(rear(x,y)).toBe(false);
   }
 });
