@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Finish school and pool frontage composition, then reserve the focused entrance against nearby speech captions. Capture busy and reduced-motion cases. Keep commercial art approval and full-world acceptance open.
+- [ ] **Resume here.** Recompose the central plaza and original blocks against boards 01, 03, 06 and 12. Increase visible roof depth, group civic and commercial fronts around the fountain, and compare at district scale before extending the layout. Commercial approval and full-world acceptance remain open.
+- [x] Rebuild the exterior sports bowl, pool and school fronts. Protect focused entrances from dialogue. Check demo framing with busy and reduced-motion cases. See [campus and composition evidence](VISUAL_QA.md#campus-and-city-composition-review).
 - [x] Reconstruct the original eastern entertainment and service ground floors and inspect matched daylight and night views. Recheck Homes and Beach destination framing in portrait and landscape. See [street fronts and camera evidence](VISUAL_QA.md#original-street-fronts-and-destination-framing).
 - [x] Package both briefs and the original ZIP with one reusable prompt. Verified both ZIPs, the package contents byte for byte, the 14 reference boards and local paths.
 - [x] Verify the recessed airport entrance by keyboard in the desktop demo at 43c595cd. See [terminal evidence](VISUAL_QA.md#existing-exteriors). The isolated renderer crops under `/home/trick/Projects/Qubit-City-Review/clearance/{before,final}/terminal-0.7.png` show the change at 8f76efd3. Build, types and 90 focused tests passed. The wider district and mobile interaction remain open.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — O campo externo ganhou arquibancadas integradas, coberturas azuis e duas entradas. A escola e a piscina ganharam galerias envidraçadas. As falas deixam livre a entrada em foco.
 - Cidade — Reconstruímos vitrines e fachadas do setor leste, portões de serviço, quiosques e vestiários da piscina. Ao navegar pelo teclado, a câmera reserva espaço para o nome do destino acima da entrada.
 - Cidade — Reformamos as fachadas das casas, apartamentos, hotel, delegacia, lojas da praia e do setor financeiro. A marina ganhou cais contínuos, e a câmera mantém a praia acima do painel de atividades.
 - Cidade — As fachadas, vitrines, telhados e lojas da praia ganharam novos detalhes. As calçadas e praças usam pedras alinhadas, e o nome do aeroporto deixa a entrada livre.
