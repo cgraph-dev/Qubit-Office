@@ -37,7 +37,7 @@ const terraces = [
 export const residences = [...cottages, ...terraces].map((house) => ({
   ...house,
   height: cityScale.ridge,
-  upper: house.y===420 ? (house.x===1144 ? 30 : 23) : house.y===320 ? 12 : 0,
+  upper: house.y===420 ? (house.x===1144 ? 25 : 21) : house.y===320 ? 12 : 0,
 }));
 type House = (typeof residences)[number];
 
@@ -59,11 +59,11 @@ export const terraceGardens = [
   [1129, 334, 28, 7],
   [1173, 337, 34, 10],
   [1225, 312, 11, 9],
-  [1252, 312, 15, 9],
-  [1225, 336, 17, 15],
+  [1251, 312, 10, 9],
+  [1225, 336, 11, 12],
 ] as const;
 
-export const terraceTrees = [[1230, 319], [1259, 319], [1233, 347]] as const;
+export const terraceTrees = [[1230, 319], [1256, 319], [1230, 344]] as const;
 
 function springGarden(c: CanvasRenderingContext2D) {
   for (const [x, y, w, h] of terraceGardens) {
@@ -84,7 +84,7 @@ function springGarden(c: CanvasRenderingContext2D) {
     } else if (w > 28) {
       seat(c, 0, 0);
       for (const edge of [-w + 2, w - 13]) bed(c, edge, 0, 11, 0);
-    } else if (h > 10) bed(c, -13, 0, 26, 3);
+    } else if (h > 10) bed(c, -9, 0, 18, 3);
     c.restore();
   }
 }
