@@ -40,9 +40,10 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
       const visible=r=>r && r.y>=map.y-1 && r.y+r.height<=map.y+map.height+1 &&
         r.x>=map.x-1 && r.x+r.width<=map.x+map.width+1 &&
         (!feed || r.x>=feed.x+feed.width || r.y+r.height<=feed.y+1);
-      const pass=active && !await button.evaluate(b=>b.classList.contains('caption-hidden')) && visible(caption) && visible(rect);
+      const gateClear=id==='tower' || caption.y+caption.height<=rect.y+rect.height*0.25;
+      const pass=gateClear && active && !await button.evaluate(b=>b.classList.contains('caption-hidden')) && visible(caption) && visible(rect);
       if(!pass)failures.push(id);
-      results.push({id,rect,caption,active,pass});
+      results.push({id,rect,caption,active,gateClear,pass});
       await page.screenshot({path:out+'/'+id+'.jpg',quality:90,clip:map});
     }
     writeFileSync(out+'/focus.json',JSON.stringify({results,map,failures},null,2));
