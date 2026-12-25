@@ -7,7 +7,7 @@ import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
 type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
-type Windows = { id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
+type Windows = { reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
@@ -200,6 +200,31 @@ export function paintWindows(
       c.fillStyle=frame;
       const rail = Math.min(sash, h * 0.1);
       c.fillRect(x, y + sash - rail, w, rail);
+    }
+  }
+  // A single reflected sky crosses adjacent panes. Clip once to the
+  // registered glass so the mullions and window visitors remain solid.
+  if (!active && m.a*sprite.width>56 && windows.panes.length>=6) {
+    if(!windows.reflection){
+      const path=new Path2D();
+      for(const p of windows.panes)path.rect(p.x,p.y,p.w,p.h);
+      windows.reflection=path;
+    }
+    c.clip(windows.reflection);
+    const w=sprite.width,h=sprite.height;
+    const drift=.05*Math.sin(t*.21+windows.phase);
+    const tint=c.createLinearGradient(0,0,0,h);
+    tint.addColorStop(0,'#d3faff77');
+    tint.addColorStop(.58,'#608ec238');
+    tint.addColorStop(1,'#102e533d');
+    c.globalAlpha*=1-night*.83;
+    c.fillStyle=tint;
+    c.fillRect(0,0,w,h);
+    c.transform(1,0,-.56,1,w*drift,0);
+    c.fillStyle='#ecffff50';
+    for(let u=0;u<w+h*.56;u+=w*.69){
+      c.fillRect(u,0,w*.13,h);
+      c.fillRect(u+w*.16,0,w*.024,h);
     }
   }
   c.restore();

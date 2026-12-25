@@ -1,3 +1,4 @@
+import {paintStreetOptics} from './streetOptics';
 import { zoneFor } from '../../art/town/blocks';
 import { addressById, addressDoor, addressLots, addressPose, beginAddressVisit, localAddresses } from './addressVisits';
 import { bicycle } from './cycling';
@@ -283,6 +284,7 @@ export function cityMap(
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
   const lightLandings = thresholdLights(lots);
+  const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
   const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
   // Keep the feet on their map cell and vertical sprites at full height.
@@ -1971,6 +1973,7 @@ export function cityMap(
       }
       prepareLights(c);
       terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0));
+      if(groundPasses.length)paintStreetOptics(c,groundPasses,ambient.solar,quiet.checked || lowFx ? 0 : clock);
       lightLandings(c, ambient.night, currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
     }
     if (draw && !classic) {

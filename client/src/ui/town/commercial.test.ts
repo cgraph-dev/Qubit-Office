@@ -172,3 +172,15 @@ it('keeps west arcade caps south of the connector and its near sidewalk even at 
     expect(peak,id).toBeGreaterThanOrEqual(344);
   }
 });
+
+it('casts longer opposing shadows at low sun and bounds the tallest tower',async()=>{
+  const {castVector}=await import('./streetOptics');
+  const dawn=castVector({progress:.15,elevation:.2},100);
+  const noon=castVector({progress:.5,elevation:1},100);
+  const dusk=castVector({progress:.85,elevation:.2},100);
+  expect(dawn[0]).toBeGreaterThan(0);
+  expect(dusk[0]).toBeCloseTo(-dawn[0]);
+  expect(noon[0]).toBeCloseTo(0);
+  expect(noon[1]).toBeLessThan(dawn[1]);
+  expect(castVector({progress:0,elevation:0},550)[0]).toBe(56);
+});

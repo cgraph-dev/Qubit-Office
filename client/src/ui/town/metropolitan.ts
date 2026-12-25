@@ -21,6 +21,7 @@ const blocks: Record<string,Block> = {
 export function rearCourts(c:CanvasRenderingContext2D,id:string,w:number,rise:number){
   if((id==='bank'||id==='cafe') && rise) courtyard(c,id,w,blocks[id].wings);
 }
+export const roofSection=(id:string)=>blocks[id]?.wings;
 export function cityRise(id:string) {
   return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
 }
@@ -103,10 +104,22 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       r(left,roof-7+i,d-2*(left-x),1.1,ink);
       r(left+1,roof-6+i,d-2*(left+1-x),1.1,i===0?stone:'#657694');
     }
+    // Raised skylight curbs and parallel standing seams on the roof deck.
+    for(let i=5;i<d-4;i+=3){
+      r(x+i,roof-5,.55,4,'#bbcfe280');
+      r(x+i+.55,roof-5,.5,4,'#162a4870');
+    }
     if(d>22){
       r(x+5,roof-9,d*.44,6,ink);
       r(x+6,roof-8,d*.44-2,2,stone);
       for(let j=7;j<d*.44+4;j+=2) r(x+j,roof-5,1,1.5,'#98afbf');
+      if(d>29 && id!=='market'){
+        r(x+d-11,roof-5,7,4,ink);
+        for(let j=0;j<3;j++){
+          r(x+d-10+j*2,roof-4,1.5,2.5,'#77c3d6');
+          r(x+d-10+j*2,roof-4,1.5,.6,lit);
+        }
+      }
       if(e>60){
         r(x+d-8,roof-15,1,12,ink);
         r(x+d-9,roof-15,3,1.4,'#ff746f');

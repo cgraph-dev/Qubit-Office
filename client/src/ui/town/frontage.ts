@@ -1,4 +1,5 @@
-import { rearCourts, cityRise, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
+import {streetOptics,type GroundPass} from './streetOptics';
+import { roofSection, rearCourts, cityRise, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
 import { facadeDensity, elevationTarget } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
@@ -19,6 +20,7 @@ import { facade } from './facades';
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
+  groundPass?: GroundPass;
   streetMask?: Path2D;
   streetCutout?: Path2D;
   reveal?: (p: {x:number;y:number}) => StreetLayer | undefined;
@@ -141,6 +143,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   let compact: StreetLayer | undefined;
   const extra = id === 'tower' ? (elevationTarget(id) ?? h) - h : 0;
   return {
+    groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
     streetMask: id === 'tower' ? cutout : undefined,
     streetCutout: id === 'tower' ? undefined : cutout,
     reveal: rise ? p => behindUpperFloors(id,cx,base,w,h,p)

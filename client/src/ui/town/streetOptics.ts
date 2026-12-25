@@ -1,0 +1,73 @@
+import { skyLight } from '../../world/render/skyLight';
+import { currentWeather } from '../../world/climate';
+
+type Light = ReturnType<typeof skyLight>;
+type C = CanvasRenderingContext2D;
+export type GroundPass = (c:C, light:Light, rain:boolean, t:number)=>void;
+
+// The mask is the same stepped section used to reveal a followed agent.
+// Keep the sun's projected length short enough for the compressed street plan.
+export function castVector(light:Pick<Light,'progress'|'elevation'>,height:number){
+  const reach=Math.min(56,height*(.18+.34*(1-light.elevation)));
+  return [reach*Math.cos(Math.PI*light.progress),reach*(.42+.28*light.elevation)];
+}
+
+export function streetOptics(x:number,y:number,width:number,h:number,tiers:readonly number[][],
+  sprite:HTMLCanvasElement,pad:number):GroundPass {
+  // Reverse the actual lower elevation once. Ripples sample horizontal
+  // strips of this image, with the brightest reflection against the sill.
+  const mirror=document.createElement('canvas');
+  mirror.width=width;
+  mirror.height=30;
+  const g=mirror.getContext('2d')!;
+  g.translate(0,30);
+  g.scale(1,-1);
+  g.drawImage(sprite,pad,sprite.height-pad-30,width,30,0,0,width,30);
+  g.globalCompositeOperation='destination-over';
+  g.fillStyle='#ffda93';
+  g.fillRect(3,3,width-6,25);
+  return (c,light,rain,t)=>{
+    const m=c.getTransform(), px=m.e+x*m.a,py=m.f+y*m.d;
+    if(px+(width+64)*m.a<0||px-(width+64)*m.a>c.canvas.width||
+       py+62*m.d<0||py-64*m.d>c.canvas.height)return;
+    c.save();
+    c.translate(x,y);
+    if(light.power>.01){
+      c.beginPath();
+      for(const [a,b,rise] of tiers){
+        const [dx,dy]=castVector(light,2*(h+rise));
+        const l=(a-50)*width/50,r=(b-50)*width/50;
+        c.moveTo(l,-18);
+        c.lineTo(r,-18);
+        if(dx>0)c.lineTo(r+dx,dy-18); else c.lineTo(r,0);
+        c.lineTo(r+dx,dy);
+        c.lineTo(l+dx,dy);
+        if(dx<0)c.lineTo(l+dx,dy-18);
+        c.lineTo(l,0);
+        c.closePath();
+      }
+      c.globalAlpha=.31*light.power;
+      c.fillStyle='#14223e';
+      c.fill();
+    }
+    const contact=c.createLinearGradient(0,-2,0,10);
+    contact.addColorStop(0,'#1b153a99');
+    contact.addColorStop(1,'#17234500');
+    c.globalAlpha=1;
+    c.fillStyle=contact;
+    c.fillRect(-width*.94,-2,width*1.88,12);
+    if(rain && m.a>.23){
+      for(let j=0;j<30;j+=2){
+        c.globalAlpha=.47*(1-j/30)**1.4;
+        const shift=Math.sin(j*4+x+t*2.7)*(.3+j*.08);
+        c.drawImage(mirror,0,j,width,2,-width+shift,2+j*1.26,width*2,2.6);
+      }
+    }
+    c.restore();
+  };
+}
+
+export function paintStreetOptics(c:C,passes:GroundPass[],solar:number,t:number,weather=currentWeather()){
+  const light=skyLight(solar,weather);
+  for(const paint of passes)paint(c,light,weather==='rain',t);
+}
