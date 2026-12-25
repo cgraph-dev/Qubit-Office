@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A estação e o teatro ganharam uma passagem direta pela plataforma T1 e dois abrigos com bancos. Os sinais dos túneis acompanham os trens e ajustamos os postes para evitar luzes sobre os vagões.
 - Cidade — O estúdio de TV ganhou uma antena parabólica, o cinema recebeu cúpulas de cobre e os clubes ganharam fachadas próprias. Reposicionamos três paradas para liberar as entradas e ajustamos a iluminação das calçadas.
 - Cidade — Reposicionamos os expositores de folhetos e os visitantes para liberar as vitrines. As calçadas do leste ganharam bancos e floreiras. As placas das plataformas indicam o embarque e ficam iluminadas à noite, assim como o letreiro do parque.
 - Cidade — As lojas do leste ganharam toldos e vitrines distintos, com portas nos patamares da escada externa. Adicionamos floreiras à cafeteria e ajustamos a posição das legendas perto das placas e do avião.

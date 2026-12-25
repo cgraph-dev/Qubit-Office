@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Review the west-central station and theatre plaza, including the rail portal, blank paving, stop frontage and connections to the forest. Full visual coverage and commercial approval are open.
+- [ ] **Resume here.** Check the west approach from the T1 crossing to the river and cultural blocks for paving seams, access and lighting in rain and snow. Full visual coverage and commercial approval are open.
+- [x] Connect the station and theatre along T1 and close the forest walk gap. Shelter the four seats, signal the rail portals and separate streetlights from trains. See [station concourse](VISUAL_QA.md#station-concourse) for b62bedef.
 - [x] Rework Studio, Cinema, Cabaret and Neon Club façades and courts. Check the boarding approaches, crossings and roof lighting. See [entertainment block evidence](VISUAL_QA.md#entertainment-block) for ad104907, d0695b37 and 213902b7.
 - [x] Clear both eastern leaflet displays, align the residents, furnish the eastern courts and check fair and rail signs in daylight and after dark. See [forecourt and rail evidence](VISUAL_QA.md#forecourt-and-rail-evidence) for d36ba3b0, f9a8067b, 4bfec68f and 4b45c4ce.
 - [x] Project the scheduled jet and eastern shop, workshop and airport signs into caption layout. Frame the terrace and rework the eastern shop walls. See [eastern storefront evidence](VISUAL_QA.md#eastern-storefronts-and-airspace) for d5b99e32, b73f6dfe and a6a81840.
