@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A sede, a bolsa, o mercado, o laboratório, a corretora e o fliperama ganharam novas fachadas e acessos ao redor da praça.
 - Cidade — O aeroporto ganhou uma galeria abobadada, relógio, bancos e praça recuada junto à travessia.
 - Cidade — A vegetação respeita a altura livre nas entradas do viaduto e da ponte do bonde.
 - Cidade — A torre mantém a vista livre ao seguir agentes ou passar o mouse sobre a visão geral.

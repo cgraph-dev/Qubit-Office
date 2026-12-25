@@ -3,11 +3,11 @@ import type { Lot } from '../../world/town/catalog';
 // Centre, public entrance, width and ground depth in the harbour plan.
 // The plaza opens onto a north arcade and a south exchange boulevard.
 export const commercialLots = {
-  tech: [644,400,84,64],
-  tower: [732,400,76,64],
+  tech: [644,400,80,64],
+  tower: [732,400,76,52],
   market: [580,504,100,72],
-  exchange: [740,580,120,120],
-  brokerage: [868,536,84,92],
+  exchange: [740,580,120,96],
+  brokerage: [872,536,76,92],
   arcade: [964,536,84,80],
 } satisfies Record<string, Lot>;
 

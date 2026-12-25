@@ -42,7 +42,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
     path: vehicleRoutes[1].slice(0, -1),
     stops: [
       [420, 224, 'theatre'], [568, 120, 'suburb'], [704, 284, 'hotel'], [560, 304, 'hall'],
-      [692, 288, 'exchange'], [852, 288, 'hospital'], [996, 304, 'police'],
+      [692, 332, 'tech'], [852, 288, 'hospital'], [996, 304, 'police'],
     ],
   },
   {

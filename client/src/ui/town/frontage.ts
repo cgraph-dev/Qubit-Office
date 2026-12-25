@@ -1,5 +1,6 @@
+import { cityRise, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
-import { facadeDensity, officeTerraces, elevationTarget } from '../../art/town/cityScale';
+import { facadeDensity, elevationTarget } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
@@ -19,6 +20,8 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
   streetMask?: Path2D;
+  streetCutout?: Path2D;
+  reveal?: (p: {x:number;y:number}) => StreetLayer | undefined;
   skyline?: () => StreetLayer;
   glow?: (c:C, time:number, night:number)=>void;
   x?: number;
@@ -29,7 +32,7 @@ export type StreetLayer = {
 
 // Authored coordinates are half world units. Cache each silhouette separately so
 // a roof can hide a passerby and the same passerby can walk in front of the steps.
-export function frontage(id: string, cx: number, base: number, w: number, h: number, rise = 0): StreetLayer {
+export function frontage(id: string, cx: number, base: number, w: number, h: number, rise = cityRise(id)): StreetLayer {
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
@@ -126,41 +129,22 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     prison: [[2,19,20],[25,43,50],[78,19,20]],
     station: [[4,59,23],[28,44,44],[73,59,23]],
   };
-  const trimRuns = ledges[id]?.map(([x,y,span]) => [(x-50)*w/50,(y-100)*h/50,span*w/50]);
+  const trimRuns = cityRise(id) ? [[ -w*.94,-64,w*.6 ],[w*.34,-64,w*.6]] : ledges[id]?.map(([x,y,span]) => [(x-50)*w/50,(y-100)*h/50,span*w/50]);
   const strip = winterStrip(w * .87);
   // Distant eave details share a small looping strip. Keep all interactive
   // features (doors, window occupants and the lights below) on the live clock.
   const eaves = new Map<number,HTMLCanvasElement>();
   const neon = ['cabaret', 'arcade', 'cinema', 'alley'].includes(id);
-  // Allocate the tall sprite only when HQ is inspected.
-  // Project the upper wall into ground coordinates once, for the light pass.
-  let streetMask: Path2D | undefined;
-  if (rise) {
-    streetMask = new Path2D();
-    streetMask.rect(-10000,-10000,30000,30000);
-    const roof = y - 2 * (rise + h) / groundPitch;
-    const edge = w * .46;
-    // Trace the upper crown and step out at each office terrace. Use
-    // one contour so an overlap cannot punch a hole in the light mask.
-    const bottom=y-h/groundPitch;
-    const wings=officeTerraces(h,rise).map(({span,v})=>({
-      dx:w*(23+span)/50, y:y-(100-v)*h/50/groundPitch,
-    }));
-    const outline=wings.flatMap(({dx,y},i)=>[[dx,y],[wings[i+1]?.dx??edge,y]]);
-    streetMask.moveTo(x-wings[0].dx,bottom);
-    for(const [dx,sy] of outline)streetMask.lineTo(x-dx,sy);
-    for (const [u,v] of [[-1,15],[-16/23,7],[0,3],[16/23,7],[1,15]]) {
-      streetMask.lineTo(x + edge*u, roof + v*h/50/groundPitch);
-    }
-    for(const [dx,sy] of outline.reverse())streetMask.lineTo(x+dx,sy);
-    streetMask.lineTo(x+wings[0].dx,bottom);
-    streetMask.closePath();
-  }
   let tall: StreetLayer | undefined;
-  const extra = id === 'tower' && !rise ? (elevationTarget(id) ?? h) - h : 0;
+  const cutout = rise ? streetCutout(id,cx,base,w,h,rise) : undefined;
+  let compact: StreetLayer | undefined;
+  const extra = id === 'tower' ? (elevationTarget(id) ?? h) - h : 0;
   return {
-    streetMask,
-    skyline: extra > 0 ? () => tall ??= frontage(id,cx,base,w,h,extra) : undefined,
+    streetMask: id === 'tower' ? cutout : undefined,
+    streetCutout: id === 'tower' ? undefined : cutout,
+    reveal: rise ? p => behindUpperFloors(id,cx,base,w,h,p)
+      ? compact ??= frontage(id,cx,base,w,h,0) : undefined : undefined,
+    skyline: extra > rise ? () => tall ??= frontage(id,cx,base,w,h,extra) : undefined,
     y,
     paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift, bypass) {
       const m = c.getTransform();
@@ -180,7 +164,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
-      roofLife(c, id, w, h, t);
+      if (cityRise(id)) roofSignals(c,id,w,h,rise,t);
+      else roofLife(c, id, w, h, t);
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {

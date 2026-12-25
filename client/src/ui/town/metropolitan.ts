@@ -1,0 +1,257 @@
+import { groundPitch } from '../../art/town/projection';
+import { cutPane } from './windows';
+
+// Each elevation is a section through its own street block. The skyline
+// and the projected light exclusions both follow the same staggered roofs.
+type Wing = [left:number,right:number,extra:number,bays:number];
+type Block = {stone:string; metal:string; accent:string; wings:Wing[]};
+const blocks: Record<string,Block> = {
+  tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[3,28,38,2],[28,78,130,4],[78,97,65,2]]},
+  exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,28,3],[34,71,70,4],[71,97,15,2]]},
+  brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[3,61,73,4],[61,97,24,3]]},
+  tech:{stone:'#d0e7f2',metal:'#275183',accent:'#67dfff',wings:[[3,37,8,2],[37,97,45,5]]},
+  market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[3,27,0,2],[27,73,12,4],[73,97,0,2]]},
+  arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,40,2],[38,97,12,4]]},
+};
+export function cityRise(id:string) {
+  return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
+}
+export function behindUpperFloors(id:string,cx:number,base:number,w:number,h:number,p:{x:number;y:number}){
+  const dy=(base-p.y/2)*groundPitch;
+  return Math.abs(cx*2-p.x)<w+12 && dy>h-21 && dy<h+cityRise(id)+6;
+}
+export function streetCutout(id:string,cx:number,base:number,w:number,h:number,rise:number){
+  const path=new Path2D();
+  path.rect(-10000,-10000,30000,30000);
+  for(const [a,b,e] of blocks[id].wings){
+    const high=h+e*rise/cityRise(id)-6;
+    path.rect(2*cx+(a-50)*w/50,2*(base-high/groundPitch),(b-a)*w/50,2*(high-20)/groundPitch);
+  }
+  return path;
+}
+
+export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number){
+  const block=blocks[id];
+  if(!block)return false;
+  const {stone,metal,accent,wings}=block;
+  const ink='#19213f',lit='#fff4d6';
+  const r=(x:number,y:number,width:number,height:number,color:string)=>{
+    c.fillStyle=color;
+    c.fillRect(x,y,width,height);
+  };
+  c.save();
+  c.scale(100/w,100/h);
+  const lobby=h-32;
+  const disc=(x:number,y:number,d:number,color:string)=>{
+    c.fillStyle=color;
+    c.beginPath();
+    c.arc(x,y,d,0,Math.PI*2);
+    c.fill();
+  };
+  for(const [a,b,e,count] of wings){
+    const x=w*a/100, d=w*(b-a)/100, top=-e*rise/cityRise(id);
+    const roof=Math.min(top+7,lobby-5);
+    // Gravel deck, coping, service enclosure and shadow on the return wall.
+    r(x,roof,d,h-roof-2,ink);
+    for(let i=0;i<7;i++){
+      const left=x+(6-i)*.54;
+      r(left,roof-7+i,d-2*(left-x),1.1,ink);
+      r(left+1,roof-6+i,d-2*(left+1-x),1.1,i===0?stone:'#657694');
+    }
+    if(d>22){
+      r(x+5,roof-9,d*.44,6,ink);
+      r(x+6,roof-8,d*.44-2,2,stone);
+      for(let j=7;j<d*.44+4;j+=2) r(x+j,roof-5,1,1.5,'#98afbf');
+      if(e>60){
+        r(x+d-8,roof-15,1,12,ink);
+        r(x+d-9,roof-15,3,1.4,'#ff746f');
+      }
+    }
+    r(x+1,roof,d-2,h-3-roof,metal);
+    r(x+1,roof,d-2,1.3,lit);
+    r(x+1,roof+2,d-2,1,accent);
+    const floors=Math.max(1,Math.round((lobby-roof-3)/(id==='exchange'?18:14)));
+    const pitch=(lobby-roof-3)/floors, bay=(d-5)/count;
+    for(let j=0;j<floors;j++){
+      const y=roof+3+j*pitch;
+      r(x+1,y,d-2,pitch-1,ink);
+      for(let i=0;i<count;i++){
+        const u=x+2.5+i*bay;
+        const warm=(j*19+i*7+a)%9<2;
+        r(u,y+1,bay-1,pitch-3,warm?'#ffcd85':'#508fc4');
+        cutPane(c,u,y+1,bay-1,pitch-3,warm,j!==floors-1);
+        r(u,y+1,bay-1,1,'#e7fcff99');
+        r(u,y+pitch*.64,bay-1,.55,metal);
+        r(u,y+1,1,pitch-3,'#e9ffff40');
+        if((i+j)%3===0)r(u+1,y+1,bay-2.2,pitch-3,'#2040744a');
+      }
+      r(x+1,y+pitch-1,d-2,.6,j%3===2?stone:'#8aa2c3');
+    }
+    for(const u of [x+1,x+d-3]){
+      r(u,roof+1,2,lobby-roof,stone);
+      r(u,roof+1,.65,lobby-roof,lit);
+    }
+    r(x+d-3,roof+1,3,h-roof-4,'#18204266');
+    if(e>40)r(x+3,roof+3,.7,lobby-roof-4,accent);
+    if(id==='exchange'){
+      for(let i=0;i<=count;i++){
+        const u=x+2+i*bay;
+        r(u-1,roof+2,2,lobby-roof-2,stone);
+        r(u-1,roof+2,.65,lobby-roof-2,lit);
+        r(u-1.6,roof+2,3.2,2,accent);
+      }
+    }
+    // Raised parapets and roof gardens step down into the lower streets.
+    if(d>22 && e<cityRise(id) && id!=='market'){
+      for(let j=4;j<d-3;j+=3){
+        disc(x+j,roof-2,2.4,'#17464b');
+        disc(x+j-.4,roof-3-j%2,1.8,'#43876b');
+        r(x+j-1,roof-4-j%2,1.5,.9,'#b8e48b');
+      }
+      r(x+1,roof-1,d-2,1,stone);
+    }
+    if(id==='tower' && a===28){
+      for(const u of [x+3,x+d-5]){
+        r(u,roof-5,2,lobby-roof+4,ink);
+        r(u,roof-5,.9,lobby-roof+4,accent);
+      }
+      const mid=x+d/2, cy=roof+14;
+      // A folded lantern crown and a luminous central spine distinguish HQ
+      // at overview scale without relying on the floating label.
+      for(let j=0;j<13;j++){
+        const span=4+j*1.18;
+        r(mid-span,roof-13+j,span*2,1.1,ink);
+        r(mid-span+1,roof-13+j,span-1,1.1,'#38678c');
+        r(mid-span+1,roof-13+j,1.6,1.1,lit);
+        r(mid+span-2,roof-13+j,1,1.1,stone);
+        r(mid-1,roof-13+j,2,1.1,accent);
+      }
+      r(mid-2,cy+9,4,lobby-cy-9,metal);
+      r(mid-.6,cy+9,1.2,lobby-cy-9,stone);
+      for(let i=0;i<5;i++){
+        const size=12-i*.8;
+        c.fillStyle=[ink,'#fdcb70',ink,'#246886',ink][i];
+        c.beginPath();
+        for(let j=0;j<8;j++){
+          const phase=(j+.5)*Math.PI/4;
+          c.lineTo(mid+size*Math.cos(phase),cy+size*Math.sin(phase));
+        }
+        c.fill();
+      }
+      disc(mid,cy,6.6,accent);
+      disc(mid,cy,4,ink);
+      for(let j=0;j<6;j++)r(mid+1+j,cy+1+j,2.6,2.6,'#ffd57b');
+    }
+    if(id==='exchange' && a===34){
+      for(let j=0;j<10;j++){
+        r(x+d/2-j*2.2,roof-7+j,j*4.4,1.1,ink);
+        if(j>2)r(x+d/2-j*2.2+3,roof-7+j,j*4.4-6,1.1,stone);
+      }
+      disc(x+d/2,roof+2,6,ink);
+      disc(x+d/2,roof+2,5,accent);
+      disc(x+d/2,roof+2,4,lit);
+      r(x+d/2,roof-1,.8,4,ink);
+      r(x+d/2-2,roof+2,3,.8,ink);
+    }
+    if(id==='market'){
+      for(let j=0;j<7;j++){
+        r(x+4-j*.6,roof-6+j,d-8+j*1.2,1.1,j===6?ink:'#285963');
+        for(let u=5;u<d-4;u+=4)r(x+u,roof-6+j,.6,1,'#73aba3');
+      }
+    }
+    if(id==='brokerage' && a===3){
+      r(x+4,roof+6,d-8,20,ink);
+      for(let j=0;j<12;j++){
+        const price=Math.round(7+Math.sin(j*1.4)*3+j*.5);
+        const u=x+6+j*(d-12)/12;
+        const tint=j%4===0?'#ff8b76':accent;
+        r(u,roof+24-price,.8,6,tint);
+        r(u-.6,roof+25-price,2,3,tint);
+      }
+    }
+    if(id==='arcade' && a===3){
+      r(x+3,roof+5,d-6,26,ink);
+      r(x+4,roof+6,d-8,24,accent);
+      r(x+5,roof+7,d-10,22,metal);
+      const sprite=['001000100','000101000','001111100','011111110','110111011','111111111','101000101','000101000'];
+      sprite.forEach((row,j)=>[...row].forEach((v,i)=>{
+        if(v==='1')r(x+d/2-8+i*1.8,roof+11+j*1.8,1.8,1.8,j<5?lit:accent);
+      }));
+    }
+    if(id==='tech' && a===37){
+      const mid=x+d/2, cy=roof+14;
+      // A folded lantern crown and a luminous central spine distinguish HQ
+      // at overview scale without relying on the floating label.
+      for(let j=0;j<13;j++){
+        const span=4+j*1.18;
+        r(mid-span,roof-13+j,span*2,1.1,ink);
+        r(mid-span+1,roof-13+j,span-1,1.1,'#38678c');
+        r(mid-span+1,roof-13+j,1.6,1.1,lit);
+        r(mid+span-2,roof-13+j,1,1.1,stone);
+        r(mid-1,roof-13+j,2,1.1,accent);
+      }
+      r(mid-2,cy+9,4,lobby-cy-9,metal);
+      r(mid-.6,cy+9,1.2,lobby-cy-9,stone);
+      disc(mid,cy,12,ink);
+      disc(mid,cy,2.6,accent);
+      c.strokeStyle=accent;
+      c.lineWidth=.85;
+      for(let i=0;i<3;i++){
+        c.beginPath();
+        c.ellipse(mid,cy,9,3.8,i*Math.PI/3,0,Math.PI*2);
+        c.stroke();
+      }
+    }
+  }
+  // Continuous shopfront below the independently stepped office slabs.
+  r(.02*w,lobby,.96*w,30,ink);
+  r(.03*w,lobby+1,.94*w,28,metal);
+  r(.02*w,lobby,.96*w,1.2,stone);
+  r(.03*w,lobby+2,.94*w,.8,accent);
+  for(const u of [w*.05,w*.7]){
+    const width=w*.25;
+    r(u,lobby+7,width,21,ink);
+    cutPane(c,u+1,lobby+8,width-2,17,true);
+    for(let j=0;j<=4;j++)r(u+width*j/4-0.6,lobby+7,1.2,20,stone);
+    r(u,lobby+12,width,1,ink);
+    r(u-1,lobby+26,width+2,1.4,stone);
+    if(id==='market'||id==='arcade'){
+      for(let i=0;i<7;i++) r(u+i*width/7,lobby+6,width/7,5,i%2?lit:id==='market'?'#208576':accent);
+    }
+  }
+  for(const u of [w*.31,w*.66]){
+    r(u,lobby+4,w*.03,25,stone);
+    r(u,lobby+4,.8,25,lit);
+  }
+  r(w*.3,h-3,w*.4,3,ink);
+  r(w*.31,h-2,w*.38,.8,stone);
+  r(w*.27,lobby+9,w*.46,2,ink);
+  r(w*.27,lobby+9,w*.46,.8,accent);
+  c.restore();
+  return true;
+}
+
+// Live details are in unpitched sprite coordinates relative to the doorstep.
+export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number,time:number){
+  c.save();
+  c.scale(2,2);
+  c.translate(-w/2,-h);
+  for(const [a,b,e] of blocks[id].wings){
+    const y=-e*rise/cityRise(id);
+    if(e>60){
+      c.fillStyle=time%2<.22?'#fffbd7':'#f45866';
+      c.fillRect(b*w/100-9,y-8,3,1.4);
+    }
+    if(id==='arcade' && a===3){
+      c.fillStyle='#ffe3a2';
+      for(const x of [a*w/100+4,b*w/100-5]){
+        c.fillRect(x,y+13+Math.floor(time*8)%22,1.3,2);
+      }
+    }
+    if(id==='tech' && a===37){
+      c.fillStyle='#fffbcf';
+      c.fillRect((a+b)*w/200+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
+    }
+  }
+  c.restore();
+}

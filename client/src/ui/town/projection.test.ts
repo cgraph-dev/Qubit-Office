@@ -12,7 +12,7 @@ it('keeps projected roofs clear of the steps immediately north of them', () => {
     ['castle', 'airport'],
     ['school', 'airport'],
     ['restaurant', 'bank'],
-    ['tower', 'brokerage'],
+    ['exchange', 'tower'], ['tower','hotel'],
   ]) {
     const h = facadeHeight(id, sites);
     const clearance = sites[id][1] - setback(id) - h / groundPitch - sites[north][1];
@@ -37,8 +37,8 @@ it('walks from each public gate to its painted door and back', () => {
 it('fits expanded storefronts between neighbouring entrances', () => {
   for (const [left, right] of [
     ['cafe', 'bank'],
-    ['exchange', 'brokerage'],
-    ['tech', 'arcade'],
+    ['tech', 'tower'],
+    ['brokerage', 'arcade'],
     ['studio', 'cinema'],
     ['cabaret', 'alley'],
     ['school', 'football'],
@@ -116,7 +116,7 @@ it('fits finance and retail glazing and signage above a pedestrian-scale entranc
 it('keeps animated marquees above door leaves and roof crowns south of the cycle lane', () => {
   const sites: typeof lots = {};
   for (const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
-  for (const id of ['studio','cinema','arcade','tech','cabaret','alley']) {
+  for (const id of ['studio','cinema','cabaret','alley']) {
     const [,base,width] = sites[id];
     const w=frontageWidth(id,width), h=facadeHeight(id,sites);
     const { sign: y, top, bottom, starts, width: span } = displayCases(w, h);

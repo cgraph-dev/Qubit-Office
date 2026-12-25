@@ -5,6 +5,7 @@ import { campusCrossings } from './expansion';
 // landings, driveways, bus bays and bridges, keeping the underlying stone.
 const cycleways = [
   {from: 164, to: 434, y: 46, exits:[200,304,420]},
+  {from: 1128, to: 1212, y: 254, exits:[1168]},
   {from: 1352, to: 1576, y: 194, exits:[1364]},
   {from: 1348, to: 1576, y: 370, exits:[1352,1464,1576]},
   {from: 1640, to: 1778, y: 194, exits:[1712]},

@@ -40,7 +40,7 @@ for (const id of commercialSites) {
     const h = facadeHeight(id, doors);
     const { sx, sy } = entranceScale(span, h, id);
     expect(sx * span * 0.4).toBeCloseTo(
-      id === "arcade" ? 32 : cityScale.doorWidth,
+      cityScale.doorWidth,
     );
     expect(sy * h * 0.32).toBeCloseTo(38);
     expect(facadeSignY(span, h, 61, id) + 16).toBeLessThanOrEqual(97 - 17 * sy);
@@ -88,5 +88,21 @@ it("routes from HQ to every surveyed public gate and back without teleporting", 
         prevY = path[i + 1];
       }
     }
+  }
+});
+
+it('keeps projected office floors separate from the public sidewalk and reveal zone', async () => {
+  const { commercialLots, commercialWalks } = await import('./commercialPlan');
+  const { cityRise, behindUpperFloors } = await import('./metropolitan');
+  const { groundPitch } = await import('../../art/town/projection');
+  const { setback } = await import('../../art/town/forecourt');
+  expect(cityRise('tower')).toBeGreaterThan(5 * cityScale.floor);
+  for(const [id,[x,y,w]] of Object.entries(commercialLots)){
+    const h=facadeHeight(id,doors);
+    const base=y-setback(id);
+    expect(commercialWalks.some(([u,v,a,b])=>u===x && v===y && a===x && b>y),id).toBe(true);
+    expect(behindUpperFloors(id,x,base,w,h,{x:2*x,y:2*y}),id).toBe(false);
+    expect(behindUpperFloors(id,x,base,w,h,{x:2*x,y:2*(base-h/groundPitch)}),id).toBe(true);
+    expect(h-32,id).toBeGreaterThan(8);
   }
 });

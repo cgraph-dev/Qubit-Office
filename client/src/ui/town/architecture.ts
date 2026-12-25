@@ -1,3 +1,4 @@
+import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
 import { pendant } from '../../world/render/architectureDetails';
@@ -19,7 +20,7 @@ const ink = '#25233d',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { officeTerraces, civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
+import { civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 export {entranceScale};
 
@@ -69,7 +70,7 @@ export function building(
     disc(x - 0.5, y - 0.5, radius * 0.11, cream);
   }
   function banner(label: string, color = ink, v = 68) {
-    const limit = id === 'tower' ? 45 : id === 'hotel' ? 56 : id === 'hospital' || id === 'police' ? 32 :
+    const limit = id === 'tower' ? 68 : id === 'hotel' ? 56 : id === 'hospital' || id === 'police' ? 32 :
       id === 'station' || id === 'fire' ? 44 : civic ? 52 : 78;
     label = label.toUpperCase();
     c.font = signFace;
@@ -244,146 +245,13 @@ export function building(
   const civic = ['theatre', 'hall', 'school'].includes(id),
     retail = id === 'market' || id === 'cafe',
     night = ['cabaret', 'arcade', 'cinema'].includes(id);
-  if (id === 'tower') {
-    // Setbacks face the street. Each wing owns its own bays so there are no
-    // hidden cutouts behind the central shaft or the entrance canopy.
-    const slate = '#1c3450', jade = '#286076', bronze = '#a76946';
-    function cornice(u: number, v: number, span: number) {
-      r(u, v, span, 2.8, ink);
-      r(u + 0.6, v, span - 1.2, 1.7, bronze);
-      r(u + 0.6, v, span - 1.2, 0.9, cream);
-      r(u + 1, v + 1.7, span - 2, 0.35, gold);
-    }
-    function pier(u: number, v: number, end: number) {
-      r(u - 2, v, 4, end - v, ink);
-      r(u - 1.5, v, 3, end - v, bronze);
-      r(u - 1.5, v, 1.9, end - v, '#ebbb73');
-      r(u - 1.5, v, 0.65, end - v, cream);
-      for (const y of [v, end - 2]) cornice(u - 2.2, y, 4.4);
-    }
-    function office(u: number, v: number, span: number, height: number, warm: boolean) {
-      r(u - 1, v - 1, span + 2, height + 2, ink);
-      r(u, v, span, height, warm ? '#ffda82' : '#73bfd8');
-      cutPane(c, u, v, span, height, warm, span < 8);
-      r(u - 0.5, v + height, span + 1, 0.55, '#89b6c1');
-      r(u - 0.5, v + height + 0.55, span + 1, 0.65, '#13223f');
-    }
-
-    // Keep the walk behind HQ clear. The lobby retains street scale while
-    // the upper offices recede into a slender, faceted curtain wall.
-    const facet = (path: string, color: string) => {
-      c.fillStyle = color;
-      c.fill(new Path2D(path));
-    };
-    // Only the office shaft changes projection. The door, terrace and
-    // accessible floor stay at street scale in both views.
-    const tip = -100 * rise / h;
-    // A compact skyline shows representative floors at readable height.
-    const levels = rise ? 10 : 3;
-    const floorPitch = (63 - (tip + 15)) / levels;
-    const crownY = tip + 15;
-    r(27, crownY, 46, 50-tip, ink);
-    facet(`M27 ${crownY}L34 ${tip+7}L50 ${tip+3}L66 ${tip+7}L73 ${crownY}Z`, ink);
-    facet(`M29 ${crownY}L35 ${tip+8}L50 ${tip+4}V${crownY}Z`, jade);
-    facet(`M50 ${tip+4}L65 ${tip+8}L71 ${crownY}H50Z`, slate);
-    r(49.4, tip, 1.2, 8, ink);
-    r(49.6, tip+1, .4, 6, cream);
-    disc(50, tip+.8, .9, red);
-    for (let floor = 0; floor < levels; floor++) {
-      const v = crownY + floor * floorPitch;
-      const half = floor/levels < .3 ? 17 : floor/levels < .66 ? 19 : 21;
-      const span = half / 3;
-      for (let bay = 0; bay < 6; bay++) {
-        const u = 50 - half + bay * span;
-        const warm = (floor * 13 + bay * 7) % 17 < 3;
-        const wall = bay < 3 ? jade : slate;
-        r(u, v, span, floorPitch, wall);
-        const pane = floorPitch * .74;
-        r(u+.5, v+.5, span-1, pane, warm ? gold : bay < 3 ? '#75c5d2' : '#497398');
-        cutPane(c,u+.5,v+.5,span-1,pane,warm,true);
-        r(u+.5,v+.5,span-1,.55,'#c7ffff66');
-        r(u+.5,v+pane,span-1,.5,'#13223f88');
-        if (rise) {
-          r(u+.5,v+pane*.7,span-1,.6,ink);
-          r(u+.5,v+pane+1,span-1,.65,'#8ab1bc');
-          r(u+.5,v+pane+2,span-1,1,'#13223f');
-        }
-      }
-      for (const side of [-1,1]) {
-        const rail = 50 + side * (half + .7);
-        r(rail-.75,v,1.5,floorPitch,bronze);
-        r(rail-.75,v,.6,floorPitch,cream);
-        r(49.5+side*span,v,1,floorPitch,'#9bdfdb');
-      }
-      if ([0,3,7].includes(floor)) {
-        r(48-half,v-.65,half*2+4,1.3,bronze);
-        r(48-half,v-.65,half*2+4,.6,gold);
-      }
-    }
-    for (const side of [-1,1]) {
-      c.save();
-      c.translate(50,tip);
-      c.scale(side,1);
-      facet('M0 3L16 7L23 15H21L15 8L0 4Z', gold);
-      facet('M0 6L14 10L17 14H15L13 11L0 7Z', cream);
-      c.restore();
-    }
-    insignia(c,id,50,tip+13,6,w/h);
-    // Terraced office wings keep the full-height tower grounded in
-    // the block. Each recessed floor has real panes in the light pass.
-    const tiers=officeTerraces(h,rise);
-    for(const side of [-1,1]){
-      for(const [level,{span,v,pitch}] of tiers.entries()){
-        const u=side<0 ? 27-span : 73;
-        box(u,v,span,pitch+1,side<0?jade:slate);
-        const count=span>=16?3:2;
-        const bay=(span-3)/count;
-        for(let j=0;j<count;j++){
-          const left=u+1.5+j*bay;
-          office(left,v+2,bay-1,pitch-5,(level+j+(side>0?1:0))%4===0);
-          r(left,v+pitch-4,bay-1,.55,cream);
-        }
-        cornice(u-.5,v-1,span+1);
-        r(u+1,v+2,.65,pitch-2,gold);
-        r(u+span-1.5,v+2,.65,pitch-2,bronze);
-        if(level===tiers.length-1){
-          box(u+2,v-5,span-4,4,slate);
-          for(let j=3;j<span-3;j+=2)r(u+j,v-4,.7,2,'#90bab5');
-        }
-      }
-    }
-    // The two lower roof gardens sit on the lobby wings.
-    for (const x of [5,73]) {
-      box(x,68,22,29,slate);
-      for (let j=0;j<7;j++) {
-        const u=x+3+j*2.7;
-        disc(u,66,2.4,'#16444b');
-        disc(u,65-j%2,1.7,'#459175');
-        r(u-1,64-j%2,1.2,.6,'#c0d980');
-      }
-      cornice(x-1,67,24);
-      pier(x+2,69,95);
-      office(x+5,71,14,6,false);
-      cornice(x,78,22);
-      office(x+5,82,14,10,true);
-      cornice(x,94,22);
-    }
-    // Projecting marquee and a double-height, glass-fronted lobby.
-    r(26, 64, 48, 33, ink);
-    r(29, 78, 42, 18, jade);
-    for (const u of [33, 59]) {
-      office(u, 81, 8, 12, false);
-      r(u, 94, 8, 1, bronze);
-    }
-    for (const u of [29, 71]) pier(u, 79, 95);
-    for (const u of [22, 72]) {
-      for (let j = 0; j < 3; j++) cornice(u + (u === 22 ? j : 0), 67 + j * 3, 6 - j);
-    }
-    cornice(25, 63, 50);
-    banner('QUBIT HQ', '#163b54', 65);
-    cornice(24, 77, 52);
+  if (metropolis(c,id,w,h,rise)) {
+    banner(id==='tower'?'QUBIT HQ':names[id],night?'#922059':ink,100-32*100/h);
     door();
-  } else if (civic) {
+    c.restore();
+    return;
+  }
+  if (civic) {
     const hall = id === 'hall', school = id === 'school';
     const signY = civicSignY(id, w, h);
     const stone = hall ? '#efdab0' : school ? '#e5b97f' : '#983c49';
