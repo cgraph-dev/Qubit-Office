@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — Reposicionamos os expositores de folhetos e os visitantes para liberar as vitrines. As calçadas do leste ganharam bancos e floreiras. As placas das plataformas indicam o embarque e ficam iluminadas à noite, assim como o letreiro do parque.
 - Cidade — As lojas do leste ganharam toldos e vitrines distintos, com portas nos patamares da escada externa. Adicionamos floreiras à cafeteria e ajustamos a posição das legendas perto das placas e do avião.
 - Cidade — A praça da escola ganhou uma cafeteria, uma biblioteca de empréstimo e uma estufa. Ajustamos os nomes dos visitantes para preservar a leitura das placas e deslocamos o pouso do helicóptero para a lateral do banco.
 - Cidade — O helicóptero da polícia agora pousa no heliponto da torre em vez de cobrir as janelas.

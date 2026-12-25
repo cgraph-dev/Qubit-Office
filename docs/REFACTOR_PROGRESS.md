@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Review the eastern block forecourts and the street fixture in front of the west display at Red Street. Check fairground and rail signs and remaining shop walls. Full visual coverage and commercial approval are open.
+- [ ] **Resume here.** Review the remaining entertainment shop walls and front courts at Cinema, TV, Cabaret and Neon Club, including crossings and lamp clearance. Broader visual coverage and commercial approval are open.
+- [x] Clear both eastern leaflet displays, align the residents, furnish the eastern courts and check fair and rail signs in daylight and after dark. See [forecourt and rail evidence](VISUAL_QA.md#forecourt-and-rail-evidence) for d36ba3b0, f9a8067b, 4bfec68f and 4b45c4ce.
 - [x] Project the scheduled jet and eastern shop, workshop and airport signs into caption layout. Frame the terrace and rework the eastern shop walls. See [eastern storefront evidence](VISUAL_QA.md#eastern-storefronts-and-airspace) for d5b99e32, b73f6dfe and a6a81840.
 - [x] Rebuild the school courtyard and café counters at cf91125f. Check both directions of pedestrian access and compare day and night. [Campus evidence](VISUAL_QA.md#campus-counters-and-bank-pickup).
 - [x] Protect measured banners from visitor captions and move the Bank pickup onto the east approach at 37bf58e3. Check sampled live views and patrol frames. [Pickup evidence](VISUAL_QA.md#campus-counters-and-bank-pickup).
