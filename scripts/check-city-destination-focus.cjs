@@ -9,11 +9,11 @@ const out=process.env.CITY_FRAMES||'/tmp/qubit-destinations';
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
     const [width,height]=(process.env.CITY_VIEWPORT||'1800x980').split('x').map(Number);
-    const page=await browser.newPage({viewport:{width,height},hasTouch:width<900,serviceWorkers:'block'});
+    const page=await browser.newPage({reducedMotion:process.env.CITY_MOTION||'no-preference',viewport:{width,height},hasTouch:width<900,serviceWorkers:'block'});
     const failures=[], results=[];
     page.on('pageerror',e=>failures.push(e.message));
     const host=process.env.CITY_URL||'http://127.0.0.1:4789';
-    await page.goto(host+'/?mock=1&city=demo&lang=en&speed=0.001&sessions=10&seed=2&hora=13');
+    await page.goto(host+'/?mock=1&city=demo&lang=en&speed=0.001&sessions=24&seed=2&hora=13');
     await page.locator('.ui-splash').waitFor({state:'detached'});
     if(!await page.locator('dialog.town[open]').count())
       await page.getByRole('button',{name:'Map',exact:true}).click();
