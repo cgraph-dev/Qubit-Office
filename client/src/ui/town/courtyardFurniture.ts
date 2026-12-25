@@ -60,7 +60,8 @@ export function courtyardFurniture(c:C) {
       lotFloor(c,'grass',x-17,y,34,h,7);
       const tree=streetProp('tree',x,y);
       const foot=y+h-7;
-      c.drawImage(tree.canvas,x-tree.ax,foot-tree.ay,tree.width,tree.height);
+      const size=y<600 ? 1 : Math.min(1,(foot-646)/tree.height);
+      c.drawImage(tree.canvas,x-tree.ax*size,foot-tree.ay*size,tree.width*size,tree.height*size);
     }
     lotFloor(c,'grove',x-17,583,34,14,5);
   }
