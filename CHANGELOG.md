@@ -1,10 +1,8 @@
 # Changelog
 
 ## Não lançado
-- Cidade — A abertura central da sede foi fechada com uma cortina de vidro iluminada, mantendo a avenida legível sem um buraco na fachada.
-- Cidade — A sede recupera as vidraças laterais, equipamentos compactos no topo e foco visual acessível ao passar sobre um destino.
+- Cidade — A sede voltou a ter janelas contínuas e o laboratório recuperou a altura original. Os reflexos acompanham a abertura das portas externas.
 - Cidade — As galerias comerciais recebem reflexos lentos e independentes nas vitrines, preservando a passagem e a leitura noturna.
-- Cidade — A galeria da sede deixa o trânsito à vista, inclusive à noite. O telhado mais baixo do laboratório libera a vista da curva.
 - Cidade — A curva fechada do centro financeiro deu lugar a uma avenida com travessia e galeria coberta. A corretora e o fliperama foram reposicionados e os prédios da sede e do laboratório ganharam novos volumes.
 - Cidade — No centro comercial, a posição do sol orienta as sombras e a chuva traz reflexos das fachadas ao piso. A sede ganhou um átrio envidraçado e o laboratório exibe amostras iluminadas.
 - Cidade — Galerias baixas com telhados de cobre deixam a rua atrás do banco e do café à vista. As torres comerciais agora têm paredes laterais e esquinas envidraçadas.

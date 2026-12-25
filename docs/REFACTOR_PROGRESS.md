@@ -92,8 +92,10 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 
 - [x] Replace the hairpin with a shared road and traffic curve, relocate the FX and Arcade frontages and cross at the trading row. Source in client/src/ui/town/commercialPlan.ts, geography.ts, coast.ts and harbor.ts. The commercial.test.ts regression checks street geometry, gallery exclusion and walking access. See [visual review](VISUAL_QA.md#finance-boulevard-at-aebde4e0).
 - [x] Rebuild the stepped HQ and Tech Hub sections, shop marquees and gallery using metropolitan.ts and passages.ts. Keep interiors unchanged.
-- [x] Open the projected civic lanes at HQ and lower the Lab crown. Check window placement, moving traffic and plaza access in the [gallery review](VISUAL_QA.md#civic-gallery-at-cc802a94). The two piers still briefly occlude passing vehicles.
 - [x] Add restrained, phase-separated glazing reflections to the three commercial annexes without changing their footprints. Evidence is in VISUAL_QA.md#commercial-annex-glazing-at-30a99e49.
-- [x] Restore HQ side glazing, add restrained roof equipment and provide a reduced-motion-safe hover emphasis. Evidence is in VISUAL_QA.md#hq-side-glazing-and-roof-detail-at-74fa66e1.
-- [x] Close the HQ avenue void with a glazed curtain wall and inspect day/night output. Evidence is in VISUAL_QA.md#hq-curtain-wall-correction-at-2f90ebc1.
-- [ ] Review the revised benchmark with the owner before rollout. The surrounding blocks remain less dense than ZIP boards 01, 06 and 08. Check secondary frontage depth and continuity without closing the sightline.
+
+### HQ and Tech Hub restoration
+
+- [x] Restore the pre-cutaway elevations and remove the configuration that suppressed office windows. See [visual review](VISUAL_QA.md#original-office-elevations).
+- [x] Inspect the shared street door renderer at four apertures for slide, swing and gate mechanisms. Individual venue coverage remains open.
+- [ ] Review the restored commercial benchmark with the owner before rollout. Keep office floors intact where they hide traffic. Remaining checks include framing the inspection crown at high zoom and secondary block density.
