@@ -4,6 +4,7 @@ import { CHAR_AX, CHAR_AY, CHAR_W, CHAR_H } from "../../art/character/render";
 import {
   cityScale,
   commercialSites,
+  elevationTarget,
   entranceScale,
   facadeSignY,
 } from "../../art/town/cityScale";
@@ -154,6 +155,10 @@ it('frames the full street elevation and approach without enlarging hit areas', 
   for (const [id, view] of Object.entries(commercialViews)) {
     const [x,y,w] = lots[id];
     const peak = y - 2*setback(id) - 2*(facadeHeight(id,doors)+cityRise(id))/groundPitch;
+    if(id==='tower'){
+      const expandedTop=y-2*setback(id)-2*(elevationTarget(id)!+10)/groundPitch;
+      expect(view.y-view.h/2).toBeLessThanOrEqual(expandedTop-48);
+    }
     expect(view.x).toBe(x);
     expect(view.w).toBeGreaterThan(w);
     expect(view.y-view.h/2).toBeLessThan(peak-48);

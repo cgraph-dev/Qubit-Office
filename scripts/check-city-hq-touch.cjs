@@ -1,4 +1,9 @@
 // Run against the built demo with real Chromium touch events and no live sessions.
+const load = require('tsx/cjs/api').require;
+const { lots } = load('../client/src/ui/town/harbor.ts', __filename);
+const { setback } = load('../client/src/art/town/forecourt.ts', __filename);
+const { elevationTarget } = load('../client/src/art/town/cityScale.ts', __filename);
+const { groundPitch } = load('../client/src/art/town/projection.ts', __filename);
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -44,6 +49,13 @@ async function run() {
     const framed = await hq.boundingBox();
     assert.ok(framed.x >= 0 && framed.x + framed.width <= page.viewportSize().width);
     assert.ok(framed.y >= 0 && framed.y + framed.height <= page.viewportSize().height);
+    // The button covers the lot alone. The projected tower is much taller.
+    const scale = framed.width / lots.tower[2];
+    const roof = framed.y + framed.height -
+      2 * scale * (setback('tower') * groundPitch + elevationTarget('tower') + 10);
+    const bounds = await map.boundingBox();
+    console.log('HQ crown clearance in pixels', roof - bounds.y);
+    assert.ok(roof >= bounds.y, 'inspection clipped the HQ crown');
     const a = await center();
     await touch('touchStart', a);
     await touch('touchMove', {...a,x:a.x+42});

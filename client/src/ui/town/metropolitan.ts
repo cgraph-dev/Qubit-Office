@@ -1,3 +1,4 @@
+import { elevationTarget } from '../../art/town/cityScale';
 import { courtyard, returnWall } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
@@ -24,6 +25,11 @@ export function rearCourts(c:CanvasRenderingContext2D,id:string,w:number,rise:nu
 export const roofSection=(id:string)=>blocks[id]?.wings;
 export function cityRise(id:string) {
   return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
+}
+// Camera and inspection sprite share the same elevation above the sill.
+export function inspectionHeight(id:string, facade:number) {
+  const normal = facade + cityRise(id);
+  return id === 'tower' ? Math.max(normal, elevationTarget(id) ?? normal) : normal;
 }
 export function behindUpperFloors(id:string,cx:number,base:number,w:number,h:number,p:{x:number;y:number}){
   const dy=(base-p.y/2)*groundPitch;

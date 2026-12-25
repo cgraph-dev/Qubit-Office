@@ -1,7 +1,7 @@
 import {streetOptics,type GroundPass} from './streetOptics';
-import { roofSection, rearCourts, cityRise, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
+import { roofSection, rearCourts, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
-import { facadeDensity, elevationTarget } from '../../art/town/cityScale';
+import { facadeDensity } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
 import { canopyLights, winterStrip } from './festivals';
 import { ambulance, ambulanceAt } from './ambulance';
@@ -141,7 +141,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   let tall: StreetLayer | undefined;
   const cutout = rise ? streetCutout(id,cx,base,w,h,rise) : undefined;
   let compact: StreetLayer | undefined;
-  const extra = id === 'tower' ? (elevationTarget(id) ?? h) - h : 0;
+  const extra = id === 'tower' ? inspectionHeight(id,h) - h : 0;
   return {
     groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
     streetMask: id === 'tower' ? cutout : undefined,
