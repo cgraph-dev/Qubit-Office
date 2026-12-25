@@ -2404,7 +2404,12 @@ export function cityMap(
     }, cyclists?.(quiet.checked ? 0 : clock)) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
     const gate = lots[highlightedPlace ?? ''];
-    const watch = crowd.get(follow.value) ?? (gate && !drag && scale>=.78 ? {x:gate[0],y:gate[1]} : me);
+    const tracked = crowd.get(follow.value);
+    const watch = tracked ?? me;
+    // A pin can uncover its own approach without hiding the walker behind
+    // a different frontage. Following a session takes priority over pins.
+    const approachPoint = !tracked && gate && !drag && scale >= .78
+      ? { x: gate[0], y: gate[1] } : undefined;
     let nextVehicle = 0;
     let streetMask: Path2D | undefined;
     const cutouts: Path2D[] = [];
@@ -2435,7 +2440,8 @@ export function cityMap(
           map.dataset.inspectTower || headquarters?.matches(':focus-visible') ||
           (scale >= .78 && now >= inspectAfter && !drag && !quiet.checked)
         );
-        const visibleLayer = inspect && layer.skyline ? layer.skyline() : layer.reveal?.(watch) ?? layer;
+        const visibleLayer = inspect && layer.skyline ? layer.skyline()
+          : layer.reveal?.(watch) ?? (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
         streetMask ??= visibleLayer.streetMask;
         if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);
         visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);

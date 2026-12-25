@@ -25,7 +25,10 @@ const assert = require('node:assert/strict');
       return Math.round((await metrics()).JSHeapUsedSize / 104857.6) / 10;
     }
     const before = await heap();
-    for (let i = 0; i < 3; i++) {
+    const rounds = Number(process.env.CITY_FRAME_ROUNDS ?? 3);
+    assert.ok(Number.isSafeInteger(rounds) && rounds >= 1);
+    const samples = [];
+    for (let i = 0; i < rounds; i++) {
       const box = await map.boundingBox();
       await p.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55);
       await p.evaluate(() => {
@@ -50,10 +53,11 @@ const assert = require('node:assert/strict');
       const mapStats = await p.evaluate(() => {
         cancelAnimationFrame(window.anim);
         const a = window.framesMs.sort((a, b) => a - b);
+        if (!a.length) throw new Error("No frames captured");
         return [a.length, ...[0.5, 0.95, 1].map((q) => Math.round(a[Math.floor((a.length - 1) * q)] * 10) / 10)];
       });
       console.log('map frames/median/p95/max', mapStats);
-      assert.ok(mapStats[2] <= 50.5, `map frame budget exceeded: ${mapStats[2]}ms`);
+      samples.push(mapStats[2]);
     }
     for (let i = 0; i < 3; i++)
       for (const id of ['zoo', 'hotel', 'park', 'cafe']) {
@@ -121,6 +125,8 @@ const assert = require('node:assert/strict');
       errors,
     });
     assert.deepEqual(errors, []);
+    const worst = Math.max(...samples);
+    assert.ok(worst <= 50.5, `map frame budget exceeded: ${worst}ms`);
   } finally {
     await b.close();
   }
