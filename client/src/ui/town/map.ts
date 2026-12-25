@@ -2453,6 +2453,7 @@ export function cityMap(
     const approachPoint = !trackedWalker && gate && !drag && scale >= .78
       ? { x: gate[0], y: gate[1] } : undefined;
     let nextVehicle = 0;
+    let patrolPadHidden=false;
     let streetMask: Path2D | undefined;
     const cutouts: Path2D[] = [];
     let depth = 0;
@@ -2484,6 +2485,7 @@ export function cityMap(
         );
         const visibleLayer = inspect && layer.skyline ? layer.skyline()
           : layer.reveal?.(watch) ?? (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
+        if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
         streetMask ??= visibleLayer.streetMask;
         if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);
         visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);
@@ -3186,7 +3188,7 @@ export function cityMap(
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
     sky(c, clock, width, height);
-    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight);
+    if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight, patrolPadHidden);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     // Airliners pass above the rescue and patrol helicopters.
     fly(c, clock, lots.airport, width, ambient.night);

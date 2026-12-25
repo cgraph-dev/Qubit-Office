@@ -463,12 +463,11 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
     return;
   }
   if (id === 'police') {
-    c.save();
-    c.scale(w / 50, h / 50);
-    c.translate(0, -106-rise*100/h);
-    c.fillStyle = t % 2 < .24 ? '#fffac6' : '#ed5347';
-    c.fillRect(-1.25, -1, 2.5, 2.5);
-    c.restore();
+    if(!rise)return;
+    const {box}=tools(c);
+    for(const x of [-35,35]){
+      box(x-1.5,-2*(h+rise)-7,3,3,t%2<.24?'#fffac6':'#ed5347');
+    }
     return;
   }
   if(id === 'theatre' || id === 'station'){

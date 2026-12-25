@@ -31,6 +31,9 @@ export const districts:Record<string,Section>={
   depot:wing('works','#ca9872','#364360','#efb860',[4,27,30,4],[27,68,17,7],[68,96,24,4]),
   fire:wing('works','#d36a52','#463748','#ffd176',[4,35,21,3],[35,65,41,3],[65,96,21,3]),
 };
+// Position the skids on the deck centre, measured up from the facade top.
+export const patrolPadRise = Math.max(...districts.police.wings.map(t=>t[2]))+2;
+
 // Normalized cuts keep both the backing pane and its masonry surround
 // on the same axis. Suites widen toward the central loggia. Dispatch
 // offices use horizontal ribbons flanking the glazed stairwell.
@@ -245,10 +248,19 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
     if(id==='police'){
       // Recessed mechanical screens on each wing and a raised central cap.
       if(height===high){
-        rect(x+3,y-2,face-5,6,ink);
-        rect(x+4,y-1,face-7,4,metal);
-        for(let k=5;k<face-4;k+=2)rect(x+k,y,.8,2,stone);
-        rect(x+3,y-2,face-5,.7,accent);
+        const mid=w/2, level=-patrolPadRise;
+        rect(mid-17,level+2,34,4,metal);
+        for(const d of [-14,-7,0,7,14])rect(mid+d,level+2,1,4,stone);
+        rect(mid-19,level-5,38,10,ink);
+        rect(mid-18,level-4,36,8,'#516680');
+        rect(mid-19,level+4,38,1,accent);
+        c.beginPath();
+        c.ellipse(mid,level,11,3.8,0,0,Math.PI*2);
+        c.strokeStyle=accent;
+        c.lineWidth=.75;
+        c.stroke();
+        for(const d of [-4,2])rect(mid+d,level-2.5,2,5,'#fff5cf');
+        rect(mid-2,level-.5,4,1,'#fff5cf');
       }else{
         rect(x+side,y-1,face*.54,5,ink);
         for(let k=0;k<3;k++)rect(x+side+1,y+k,face*.54-2,.6,stone);

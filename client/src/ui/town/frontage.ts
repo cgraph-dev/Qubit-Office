@@ -22,6 +22,7 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
   groundPass?: GroundPass;
+  patrolPadHidden?: boolean;
   streetMask?: Path2D;
   streetCutout?: Path2D;
   reveal?: (p: {x:number;y:number}) => StreetLayer | undefined;
@@ -144,6 +145,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const extra = id === 'tower' ? inspectionHeight(id,h) - h : 0;
   return {
     groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
+    patrolPadHidden: id==='police' && !rise,
     streetMask: id === 'tower' ? cutout : undefined,
     streetCutout: id === 'tower' ? undefined : cutout,
     reveal: rise ? p => behindUpperFloors(id,cx,base,w,h,p)

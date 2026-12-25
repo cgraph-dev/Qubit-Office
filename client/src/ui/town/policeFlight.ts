@@ -1,3 +1,4 @@
+import { patrolPadRise } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { scenePerson } from './scenePeople';
 import { downwash } from './airEffects';
@@ -14,15 +15,15 @@ const ease = (u: number) => {
   return x * x * (3 - 2 * x);
 };
 
-// A local vignette, independent of sessions and dispatch. The station pad
-// is at (52,20) in the 100-unit elevation, not on the ground behind it.
+// The lot is already in actor units. Project only the ground, then add
+// the full front elevation and upper storeys at two pixels per plan unit.
 export function policeFlight(clock: number, sites: Sites, roof: number) {
   const t = clock % 60;
-  const [sx, sy, sw] = sites.police;
+  const [sx, sy] = sites.police;
   const [bx, by] = sites.bank;
   const [px, py, pw] = sites.prison;
-  const homeX = sx + sw * 0.02,
-    homeY = (sy - 2 * setback('police')) * groundPitch - roof * 1.6;
+  const homeX = sx,
+    homeY = (sy - 2 * setback('police')) * groundPitch - 2 * (roof + patrolPadRise);
   const bankX = bx + 46,
     bankY = (by - 6) * groundPitch;
   const gateX = px + pw * 0.28,
@@ -169,9 +170,11 @@ function walker(c: C, x: number, y: number, officer: boolean, t: number, alpha: 
   c.restore();
 }
 
-export function policePatrol(c: C, clock: number, sites: Sites, roof: number) {
+export function policePatrol(c: C, clock: number, sites: Sites, roof: number, padHidden=false) {
   const f = policeFlight(clock, sites, roof);
   const { t, x, y, altitude } = f;
+  // A tracked walker can temporarily collapse the upper storeys.
+  if (padHidden && (t<=2 || t>=59)) return;
   const run = ease((t - 15) / 4), board = ease((t - 22) / 3);
   const runnerX = f.bankX - (46 + 29 * Math.sin(Math.PI * run)) * (1 - board);
   const runnerY = f.bankY + 5 - 16 * (1 - run);
