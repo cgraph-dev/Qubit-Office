@@ -13,7 +13,7 @@ import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
-import { beginWindows, paintWindows, type WindowVisit } from './windows';
+import { beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
 import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
@@ -517,17 +517,23 @@ function depot(c: C) {
   const {box,panel,shape,roof,vent,glass}=brushes(c);
   const [centre,sill,half,rise]=eastLots.base.door;
   const lintel=sill-rise-4;
-  const slate='#30434a', brass='#efc57b';
+  const slate='#183857', brass='#ffd17c';
   panel(7,43,134,sill-43,'#a4a787');
   masonry(c,8,44,132,sill-45,3);
   returns(c,7,44,134,sill-44,4);
-  roof(4,21,140,24,'#52695f');
+  roof(4,21,140,24,'#275665');
+  for(const x of [6,139]){
+    panel(x,44,4,sill-44,slate);
+    box(x+1,45,.8,sill-47,'#abc3bb');
+    for(let y=49;y<sill-2;y+=9)box(x,y,4,1,brass);
+  }
   for(const bay of workshops.base){
     const {x}=bay;
     panel(x+9,25,20,10,slate);
     for(let i=0;i<4;i++){
-      box(x+10+i*4.5,26,4,8,'#56939e');
-      box(x+10+i*4.5,27,4,2,'#acddda');
+      const u=x+10+i*4.5;
+      cutPane(c,u,26,3.8,8,i===2,true);
+      box(u,26,3.8,1,'#c7ffff99');
     }
     vent(x+12,35);
     serviceDoor(c,'base',bay);
@@ -536,7 +542,15 @@ function depot(c: C) {
   masonry(c,52,38,44,55,3);
   returns(c,51,38,46,57,4);
   gable(c,48,18,52,21,'#71957e','#304c48','#a8ad84',ivory);
-  for(const x of [55,68,81]) glass(x,42,12,13);
+  panel(53,40,42,17,slate);
+  for(const x of [55,68,81]){
+    glass(x,42,12,12);
+    box(x,42,12,1,'#a8f4ff');
+  }
+  for(const x of [51,94]){
+    panel(x,40,3,54,slate);
+    box(x+.5,41,.75,52,brass);
+  }
   ledge(c,51,57,46,3,slate,brass);
   panel(58,59,32,10,slate);
   shape('#ffda82',74,59,75,62,81,62,77,65,78,68,74,66,70,68,71,65,67,62,73,62);
@@ -602,8 +616,17 @@ function park(c: C) {
       }
       box(x + dx - 6, 63, 12, 1, '#b59079');
     }
-    glass(x + 4, 38, 17, 12);
-    glass(x + 42, 38, 12, 12, true);
+    // Recessed picture window and a smaller louvred galley vent.
+    panel(x+3,36,19,15,ink);
+    for(const dx of [4,10,16]){
+      cutPane(c,x+dx,37,5,12,dx===16,true);
+      box(x+dx,37,.7,12,'#bbfaff');
+    }
+    ledge(c,x+2,37,21,3,stripe,ivory);
+    ledge(c,x+3,51,19,1.5,ink,ivory);
+    glass(x+42,38,12,11,true);
+    for(const y of [41,44,47])box(x+42,y,12,.8,ivory);
+    for(let i=0;i<5;i++)box(x+5+i*3,55,2,2,ivory);
     const [,,half,rise]=eastLots.trailers.door;
     const top=camp.sill-rise;
     panel(door-half-2,top-2,half*2+4,rise+2,'#986346');
@@ -891,7 +914,7 @@ function block(c:C,id:'borough'|'redstreet') {
   const {box,panel,shape,sign,glass}=brushes(c);
   const neon=id==='redstreet';
   const [rim,face,brass,light]=finishes[districtStyle(id)];
-  const wall=neon?'#c22863':'#e0833b';
+  const wall=neon?'#a22258':'#c55d38';
   // Shallow paired wings flank a deeper stairwell or theatre marquee.
   for(const x of [6,100]){
     panel(x+10,9,10,26,wall);
@@ -905,7 +928,17 @@ function block(c:C,id:'borough'|'redstreet') {
     for(let i=0;i<3;i++) box(x+17+i*3,32,1.8,4,light);
     ledge(c,x-1,42,44,3,face,brass);
     for(const y of [48,69,90]){
-      for(const u of [x+5,x+23]) glass(u,y,14,14,(u+y)%3!==0);
+      if(neon){
+        for(const u of [x+5,x+23]) glass(u,y,14,14,(u+y)%3!==0);
+      }else{
+        panel(x+3,y-1,36,16,'#192f4c');
+        for(let i=0;i<4;i++){
+          const u=x+4+i*8.5;
+          cutPane(c,u,y,7.5,13,(i+y)%3===1,true);
+          box(u,y,.75,13,'#a0def8');
+        }
+        box(x+4,y+4,34,1,rim);
+      }
       if(neon){
         // Wrapped brass balcony with inset end lights.
         panel(x+3,y-4,36,3,'#67244b');
@@ -976,15 +1009,22 @@ function block(c:C,id:'borough'|'redstreet') {
     box(x,125,1,5,ivory);
   }
   for(const x of [11,98]){
-    panel(x,116,39,26,neon?'#361d42':'#685b61');
-    if(neon){
-      for(let i=0;i<9;i++)box(x+2+i*4,118,2,22,'#7f2353');
-      panel(x+5,120,29,18,'#271b37','#ff6598');
-      sign(x+19,133,'18+',12);
-    }else{
-      for(let i=0;i<7;i++)box(x+1,118+i*3,37,1,'#353342');
-      tag(c,x+19,133,x===11?'#aaffef':'#ffbe6e',x===11?'IRON':'B-07');
+    panel(x,116,39,26,neon?'#381630':'#172e46');
+    // Keep a narrow sign band over full-height occupied storefronts.
+    for(let j=0;j<3;j++){
+      const u=x+2+j*12;
+      cutPane(c,u,126,11,13,neon || j===1,true);
+      box(u,126,.8,13,light);
+      box(u,126,11,2,'#10234775');
     }
+    ledge(c,x-1,125,41,2,face,brass);
+    panel(x+1,116,37,8,neon?'#6f163b':'#233950',rim);
+    sign(x+19,122,neon?'18+':x===11?'IRON':'B-07',7,neon?'#ffcd90':'#c0f6ff');
+    for(const d of [1,37]){
+      box(x+d,117,1,23,brass);
+      box(x+d,118,1,4,light);
+    }
+    ledge(c,x,140,39,2,face,brass);
     box(x,142,39,1,brass);
   }
 }
@@ -1215,8 +1255,13 @@ function alley(c: C) {
   }
   box(-6, -1, 12, 2, ink);
   c.restore();
-  panel(87, 56, 39, 30, '#404052');
-  for (let i = 0; i < 9; i++) box(88, 58 + i * 3, 37, 1, '#696277');
+  panel(87,56,39,30,'#203150');
+  for(const x of [89,101,113]){
+    cutPane(c,x,60,10,19,false,true);
+    box(x,61,10,2,'#60d5f073');
+    box(x,65,10,1,ink);
+  }
+  ledge(c,87,80,39,3,'#176373',gold);
   for (const x of [7, 87]) {
     box(x + 1, 55, 43, 9, '#23183366');
     for (let j = 0; j < 10; j++) {
