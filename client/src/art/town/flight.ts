@@ -87,8 +87,18 @@ export function flightScale(scale: number, height: number, zoom: number, width: 
   return scale + (airborne - scale) * blend;
 }
 
-export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, night = 0) {
-  const { x, y, angle, scale, height, serviceTime } = flight(t, airport, width);
+// Use the very same pose for labels and painting. The shadow is on the
+// ground and may cross a label, but the wings and fuselage must stay clear.
+export function jetBounds(pose:ReturnType<typeof flight>, zoom:number, pitch:number, width:number, depth:number) {
+  const size=flightScale(pose.scale,pose.height,zoom,width,depth)*(1+pose.height*.18)*zoom;
+  const cos=Math.abs(Math.cos(pose.angle)), sin=Math.abs(Math.sin(pose.angle));
+  const dx=(39*cos+24*sin)*size, dy=(39*sin+24*cos)*size*pitch;
+  return {x:pose.x*zoom-dx,y:pose.y*zoom*pitch-dy,width:2*dx,height:2*dy};
+}
+
+export function fly(c: CanvasRenderingContext2D, t: number, airport: readonly number[], width: number, night = 0,
+  pose=flight(t,airport,width)) {
+  const { x, y, angle, scale, height, serviceTime } = pose;
   const view = c.getTransform();
   const margin = 96 * scale * view.a;
   const px = x * view.a + view.e,

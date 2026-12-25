@@ -165,7 +165,7 @@ import * as old from './streets';
 import { shoreFlock } from './seaLife';
 import * as bay from './harbor';
 import { sky } from './sky';
-import { fly } from '../../art/town/flight';
+import { flight, fly, jetBounds } from '../../art/town/flight';
 import { landscape, benches as oldBenches } from './landscape';
 
 type Bench = readonly [number, number];
@@ -2442,6 +2442,11 @@ export function cityMap(
     // Project the focused entrance from its ground anchor every frame.
     // The DOM plates can lag a camera move by one layout pass.
     const exclusions = plates.slice();
+    const airliner = flight(clock, lots.airport, width);
+    const jetBox = jetBounds(airliner, scale, pitch, canvas.width, canvas.height);
+    if (ox + jetBox.x < canvas.width && oy + jetBox.y < canvas.height &&
+        ox + jetBox.x + jetBox.width > 0 && oy + jetBox.y + jetBox.height > 0)
+      exclusions.push(new DOMRect(ox + jetBox.x - 2, oy + jetBox.y - 2, jetBox.width + 4, jetBox.height + 4));
     if (!classic && gate) exclusions.push(new DOMRect(
       ox + gate[0]*scale - Math.min(42,gate[2]*.32)*scale - 4,
       oy + gate[1]*groundY - Math.min(56*scale,gate[3]*groundY*.62) - 5,
@@ -3199,7 +3204,7 @@ export function cityMap(
     if (!classic) policePatrol(c, quiet.checked ? 0 : clock, lots, bay.policeHeight, patrolPadHidden);
     if (!classic) rescue(c, quiet.checked ? 0 : clock, { hospital: lots.hospital, beach: lots.beach });
     // Airliners pass above the rescue and patrol helicopters.
-    fly(c, clock, lots.airport, width, ambient.night);
+    fly(c, clock, lots.airport, width, ambient.night, airliner);
     seasonalSky(c,streetTheme,quiet.checked ? 0 : clock,lowFx,ambient.night);
     const skyMode=currentWeather();
     weather(c, skyMode, clock, quiet.checked, lowFx);
