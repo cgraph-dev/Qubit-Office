@@ -1,3 +1,4 @@
+import { riverBed } from './fireflyRiver';
 import { passageLayers } from './passages';
 import { planBlocks } from '../../art/town/blocks';
 import { roadspec } from './roadProfiles';
@@ -157,6 +158,30 @@ export function* coast(
       const reach=k*(s.width/2+s.ay*.05);
       const bounds={left:x-reach,right:x+reach,top:y-s.ay*k/groundPitch,bottom:y+(s.height-s.ay)*k/groundPitch};
       if(facades.some(f=>overlaps(f,bounds)) || !planted(bounds))return;
+      if (kind === 'flowers' && x < 166 && y > 70 && y < 193) {
+        // Wildflowers grow directly out of the moss here. Reserve the
+        // formal ceramic planter sprites for the station and city streets.
+        layers.push({x:2*x,y:2*y,paint(ctx,t){
+          const lean = Math.round(12*wind(x,y,t));
+          ctx.save();
+          ctx.translate(2*x,2*y);
+          for(let j=0;j<7;j++){
+            const u=j*3-9, v=(x+j*5)%7-3;
+            ctx.fillStyle='#254b3b';
+            ctx.fillRect(u-2,v,5,2);
+            ctx.fillStyle=j%2?'#8ebc58':'#5f984f';
+            ctx.fillRect(u,v-3,1,4);
+            ctx.fillRect(u-1,v-1,3,1);
+            if(j%3===1)continue;
+            ctx.fillStyle=j%3?'#ffe9b2':'#df9fbd';
+            ctx.fillRect(u-1+lean,v-4,3,2);
+            ctx.fillStyle='#ffcb59';
+            ctx.fillRect(u+lean,v-4,1,1);
+          }
+          ctx.restore();
+        }});
+        return;
+      }
       const crown = s.canvas;
       const X = 2 * x,
         Y = 2 * y,
@@ -392,12 +417,7 @@ export function* coast(
     prop('lamp', x, 256, 0.56);
   }
   c.restore();
-  disc(51, 228, 27, '#527954');
-  disc(51, 228, 24, '#80e1d3');
-  disc(51, 228, 21, '#308dbc');
-  line(water, 35, '#527954');
-  line(water, 29, '#80e1d3');
-  line(water, 24, '#308dbc');
+  riverBed(c, water);
   c.save();
   c.clip(shore);
   // Inset stone pads and paired planting pockets frame the seating area.
@@ -825,9 +845,16 @@ export function* coast(
       // The meadow and river are already painted. The trail, gate and fire
       // ring use world coordinates, while fireflies roam within the lot.
       c.lineCap = 'round';
-      const clearing = new Path2D(`M${x} ${y} Q116 192 113 176 Q108 154 133 146`);
+      const clearing = new Path2D(`M${x} ${y+6} C${x} ${y-4} 116 196 113 176 Q108 154 133 146`);
       line(clearing, 12, '#7d7843');
       line(clearing, 10, '#d4a867');
+      // Level the last step into the public walk at (92,208).
+      for(let j=0;j<4;j++){
+        const w=10+j*1.5;
+        r(x-w/2,y+j*3,w,3,'#937555');
+        r(x-w/2+.5,y+j*3,w-1,2.5,'#dfc299');
+        r(x-w/2+.5,y+j*3,w-1,.5,'#fff0c8');
+      }
       disc(133, 146, 19, '#707e3f');
       disc(133, 146, 17, '#dbb476');
       furnish(c,'bench',133,137);

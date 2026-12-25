@@ -1,3 +1,4 @@
+import { streamPoint } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
 import { contact } from './airEffects';
 import type { DayPhase } from '../../world/render/daylight';
@@ -12,8 +13,7 @@ export function wildlifeAt(
     const u = 0.58 - 0.31 * Math.cos(t * 0.55);
     return {
       kind: 'otter',
-      x: 98 + 36 * u - 73 * u * u,
-      y: 77 + 48 * u + 25 * u * u,
+      ...streamPoint(1, u),
       facing: Math.sin(t * 0.55) > 0 ? -1 : 1,
     };
   }

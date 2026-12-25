@@ -26,3 +26,17 @@ it('stays on the river centerline and clear of the campfire over multiple cycles
     expect(otter.x).toBeCloseTo(98 * (1 - u) ** 2 + 232 * u * (1 - u) + 61 * u * u);
   }
 });
+
+import { channel, streamPoint, shelves } from './fireflyRiver';
+it('joins the cascade and lower pool without moving the navigation survey', () => {
+  expect(channel).toBe('M78 -20 Q43 52 98 77 Q116 101 61 150 Q18 218 51 228');
+  expect(streamPoint(0, 1)).toEqual(streamPoint(1, 0));
+  expect(streamPoint(1, 1)).toEqual(streamPoint(2, 0));
+  for (const shelf of shelves)
+    for (const [i, x] of shelf.x.entries()) {
+      const y = shelf.y + i;
+      let u = 0;
+      while (u < 1 && streamPoint(0, u).y < y) u += 0.001;
+      expect(Math.abs(x - streamPoint(0, u).x)).toBeLessThan(0.65);
+    }
+});

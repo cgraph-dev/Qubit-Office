@@ -1,3 +1,4 @@
+import { riverCurrent, shelves } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
 import { streetRoom } from './streetRooms';
 import { groundFinish } from '../../art/town/surfaces';
@@ -541,11 +542,13 @@ export function sea(c: C, t: number) {
       f = (t * 1.4 + i / 15) % 1;
     r(532 + (x - 532) * f, 326 + (y - 326) * f - 17 * Math.sin(f * Math.PI), 2, 3, '#cdffff');
   }
+  if(view.e+130*view.a>=0 && view.e+12*view.a<c.canvas.width &&
+     view.f+250*view.d>=0 && view.f+78*view.d<c.canvas.height && view.a>.55) riverCurrent(c,t);
   for (let j = 0; j < 9; j++)
     r(40 + ((j * 7) % 21), 215 + ((j * 9) % 25) + 2 * Math.sin(t * 2 + j), 5, 1, '#96e9f4');
   // The two falling ribbons alone make hundreds of draws per frame. Use
   // their full spray bounds and keep the fountain above on its own clock.
-  if (view.e + 116 * view.a < 0 || view.e + 36 * view.a > c.canvas.width ||
+  if (view.e + 124 * view.a < 0 || view.e + 36 * view.a > c.canvas.width ||
       view.f + 96 * view.d < 0 || view.f + 34 * view.d > c.canvas.height) return;
   // At overview the waterfall is only a few dozen pixels. Its falling
   // highlights repeat every 19 steps, but the foam has an independent phase.
@@ -554,7 +557,7 @@ export function sea(c: C, t: number) {
     let tile = sprayFrames[frame];
     if (!tile) {
       tile = document.createElement('canvas');
-      tile.width = 80;
+      tile.width = 88;
       tile.height = 64;
       const g = tile.getContext('2d')!;
       g.translate(-36, -34);
@@ -563,9 +566,9 @@ export function sea(c: C, t: number) {
     }
     c.drawImage(tile, 36, 34);
   } else headrace(c, t);
-  for (const [cx, cy] of [[67, 42], [78, 59]]) {
+  for (const {x,y:cy} of shelves) {
     for (let i = 0; i < 16; i++)
-      r(cx - 2 + i * 1.5, cy + 18 + Math.sin(t * 4 + i) * 2, 4, 2, i % 2 ? '#eeffff' : '#9ae6ea');
+      r(x[18] - 11 + i * 1.35, cy + 18 + Math.sin(t * 4 + i) * 2, 4, 2, i % 2 ? '#eeffff' : '#9ae6ea');
   }
 }
 
@@ -573,13 +576,10 @@ function headrace(c: C, t: number) {
   const r = pen(c);
   // The headrace follows the bend of the stream, then pours over two
   // rock shelves. Each moving ribbon starts at the lip and ends in foam.
-  for (const [cx, cy] of [
-    [67, 42],
-    [78, 59],
-  ]) {
+  for (const {x:centers,y:cy} of shelves) {
     for (const d of [-1, 1])
       for (let i = 0; i < 5; i++) {
-        const x = cx + i * 2 + d * (12 + (i % 2) * 4) - 5,
+        const x = centers[i*4] + d * (12 + (i % 2) * 3) - 5,
           y = cy + i * 4 - 4;
         r(x, y, 11, 11, '#484056');
         r(x + 1, y, 9, 8, '#776052');
@@ -588,7 +588,7 @@ function headrace(c: C, t: number) {
         r(x + 1, y - 2, 8, 2, '#92ba57');
       }
     for (let i = 0; i < 19; i++) {
-      const x = cx + i * 0.55;
+      const x = centers[i];
       r(x - 10, cy + i, 21, 2, '#137ea3');
       r(x - 8, cy + i, 18, 2, '#35bdd6');
       for (let j = 0; j < 6; j++) {
