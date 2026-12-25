@@ -7,7 +7,7 @@ import { prepareLights } from '../../art/town/facadeLights';
 import { eastLots, eastThreshold } from './eastLots';
 import { streetLighting } from './nightNetwork';
 import { thresholdLights } from './thresholdLight';
-import {activityScale,cityScale,elevationTarget} from '../../art/town/cityScale';
+import {activityScale,cityScale} from '../../art/town/cityScale';
 import {openAt} from './automaticDoor';
 import { stationPanel } from './stationPanel';
 import { trailGate } from './regional';
@@ -294,6 +294,7 @@ export function cityMap(
   follow.add(new Option(tr('Seguir'), ''));
   follow.hidden = true;
   const districts: Record<string, { x: number; y: number; w: number; h: number }> = classic ? {} : {
+    ...bay.commercialViews,
     suburb: { x: 1290, y: 54, w: 752, h: 460 },
     homes: { x: 2432, y: 488, w: 458, h: 360 },
     // Include the western boardwalk and its four habitats in the gate view.
@@ -367,9 +368,8 @@ export function cityMap(
   const headquarters = buttons.find(button => button.dataset.place === 'tower');
   // Fit the crown and the steps together, including the space occupied by the feed.
   function frameHeadquarters() {
-    const height = 2 * (elevationTarget('tower')! / pitch + setback('tower'));
     follow.value = '';
-    frameDestination({x: homeX, y: homeY - height / 2, w: 340, h: height + 144}, 48, 1.4);
+    frameDestination(bay.commercialViews.tower, 48, 1.4);
   }
   let inspectAfter = Infinity;
   let holdTimer: number | undefined;
@@ -546,6 +546,8 @@ export function cityMap(
     const bottom = bounds.bottom;
     const gap = world.classList.contains('close-up') ? 5 : 10;
     const accepted: DOMRect[] = [];
+    const panel = document.getElementById('ui-feed')?.getBoundingClientRect();
+    if (!classic && panel?.width && panel.height) accepted.push(panel);
     const candidates=all ? captionTargets : captionTargets.filter(b =>
       b.matches(':hover,:focus-visible') || (b.dataset.place==='tower' && !world.classList.contains('close-up')));
     const captions = candidates.map((b) => ({
@@ -892,6 +894,9 @@ export function cityMap(
     camera();
   });
   ro.observe(map);
+  const feedPanel = document.getElementById('ui-feed');
+  const feedObserver = new ResizeObserver(queueCaptions);
+  if (feedPanel && !classic) feedObserver.observe(feedPanel);
   map.onwheel = (e) => {
     dismissTower();
     e.preventDefault();
@@ -3347,6 +3352,7 @@ export function cityMap(
       cancelAnimationFrame(wheel);
       cancelAnimationFrame(captionFrame);
       ro.disconnect();
+      feedObserver.disconnect();
       settings.remove();
       ctx.setMapCamera?.();
       parent.removeEventListener('keydown', key);

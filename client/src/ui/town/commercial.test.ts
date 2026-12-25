@@ -131,3 +131,18 @@ it('reveals only the obstructing tier and keeps the exchange clear of the north 
     (facadeHeight('exchange',doors)+cityRise('exchange')+2)/groundPitch;
   expect(roof).toBeGreaterThan(424+20);
 });
+
+it('frames the full street elevation and approach without enlarging hit areas', async () => {
+  const { commercialViews } = await import('./harbor');
+  const { cityRise } = await import('./metropolitan');
+  const { groundPitch } = await import('../../art/town/projection');
+  expect(Object.keys(commercialViews)).toHaveLength(6);
+  for (const [id, view] of Object.entries(commercialViews)) {
+    const [x,y,w] = lots[id];
+    const peak = y - 2*setback(id) - 2*(facadeHeight(id,doors)+cityRise(id))/groundPitch;
+    expect(view.x).toBe(x);
+    expect(view.w).toBeGreaterThan(w);
+    expect(view.y-view.h/2).toBeLessThan(peak-48);
+    expect(view.y+view.h/2).toBeGreaterThan(y+48);
+  }
+});
