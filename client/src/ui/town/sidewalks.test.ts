@@ -163,3 +163,20 @@ it('retains a bypass to every address with all street seats and planters occupie
     expect(directions(u,v,x,y).slice(-2)).toEqual([x,y]);
   }
 });
+
+it('leaves a direct path from each entertainment door to the stop and keeps the crossing mouths open',()=>{
+  for(const [id,x,y,curb] of [
+    ['studio',2080,312,344],['cinema',2212,312,344],
+    ['cabaret',2080,536,576],['alley',2212,536,576],
+  ] as const){
+    const [u,v]=shelters.find(([,row,site])=>site===id && row===curb)!;
+    const [left,,width]=stopBounds(u,v);
+    const start=u+left/2, end=start+width/2;
+    expect(end,id).toBeLessThanOrEqual(x-10);
+    for(const [a,b] of crossings){
+      if(Math.abs(b-curb)===24)expect(a<start-8 || a>end+8,id).toBe(true);
+    }
+    for(let j=y;j<=curb;j+=4)expect(network.walkable(x/4,j/4),id).toBe(true);
+    for(let i=u;i<=x;i+=4)expect(network.walkable(i/4,curb/4),id).toBe(true);
+  }
+});

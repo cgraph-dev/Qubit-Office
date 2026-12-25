@@ -49,6 +49,23 @@ export function lotCourts(c: C, blocks: Block[], grid: WalkGrid) {
       c.restore();
       continue;
     }
+    if(['studio','cinema','cabaret','alley'].includes(id)){
+      // Match the existing stone bond instead of tinting a second rectangle.
+      // Shelters sit west of the steps. Keep the centre and both through
+      // walks free, including the waterfront crossing at x=2096.
+      c.save();
+      c.translate(26,14);
+      c.scale(.68,.68);
+      if(id==='cinema'||id==='studio'){
+        bed(c,-15,0,30,id==='studio'?3:1);
+      }else{
+        seat(c,0,0,style);
+        bed(c,17,0,12,id==='cabaret'?2:0);
+      }
+      c.restore();
+      c.restore();
+      continue;
+    }
     if(deep){
       // Keep the continuous street bond. The southern through walk is at
       // +24 and the western Red Street pocket serves the leaflet exchange.
