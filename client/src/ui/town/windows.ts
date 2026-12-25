@@ -220,8 +220,19 @@ export function paintWindows(
     c.globalAlpha*=1-night*.83;
     c.fillStyle=tint;
     c.fillRect(0,0,w,h);
+    // Keep the reflected street silhouette continuous across glazing bars.
+    // Two recessed planes give the glass a darker base at normal zoom.
+    if(m.a*w>85 && windows.panes.length>=16){
+      c.fillStyle='#112e5870';
+      for(let i=0;i<10;i++){
+        const u=(i+drift)*w/10;
+        const top=h*(.74-.22*Math.sin(i*2.7+windows.phase)**2);
+        c.fillRect(u,top,w*.101,h-top);
+        c.fillRect(u+w*.018,top-h*.023,w*.04,h*.023);
+      }
+    }
     c.transform(1,0,-.56,1,w*drift,0);
-    c.fillStyle='#ecffff50';
+    c.fillStyle='#ecffff69';
     for(let u=0;u<w+h*.56;u+=w*.69){
       c.fillRect(u,0,w*.13,h);
       c.fillRect(u+w*.16,0,w*.024,h);

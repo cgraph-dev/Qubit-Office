@@ -46,7 +46,7 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
         c.lineTo(l,0);
         c.closePath();
       }
-      c.globalAlpha=.31*light.power;
+      c.globalAlpha=.36*light.power;
       c.fillStyle='#14223e';
       c.fill();
     }
@@ -58,7 +58,7 @@ export function streetOptics(x:number,y:number,width:number,h:number,tiers:reado
     c.fillRect(-width*.94,-2,width*1.88,12);
     if(rain && m.a>.23){
       for(let j=0;j<30;j+=2){
-        c.globalAlpha=.47*(1-j/30)**1.4;
+        c.globalAlpha=.58*(1-j/30)**1.15;
         const shift=Math.sin(j*4+x+t*2.7)*(.3+j*.08);
         c.drawImage(mirror,0,j,width,2,-width+shift,2+j*1.26,width*2,2.6);
       }

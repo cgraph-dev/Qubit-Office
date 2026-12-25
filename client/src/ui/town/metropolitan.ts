@@ -318,7 +318,42 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     for(let j=0;j<=4;j++)r(u+width*j/4-0.6,lobby+7,1.2,20,stone);
     r(u,lobby+12,width,1,ink);
     r(u-1,lobby+26,width+2,1.4,stone);
-    if(id==='tower'||id==='brokerage'||id==='tech'){
+    if(id==='tech'){
+      // Recessed specimen cabinets. Keep the centre bay free for the door.
+      r(u-1,lobby+5,width+2,4,ink);
+      r(u,lobby+6,width,1,accent);
+      r(u,lobby+9,width,4,'#102d527d');
+      for(let j=0;j<3;j++){
+        const px=u+width*(j+1)/4;
+        const tint=['#8de1ff','#5de4be','#e9bbff'][j];
+        r(px-2,lobby+21,4,2,ink);
+        r(px-1.6,lobby+14,3.2,7,'#162f47');
+        r(px-1,lobby+15,2,5,tint);
+        r(px-.65,lobby+14,.6,5,lit);
+        r(px-1.5,lobby+13,3,1,metal);
+        r(px-1.5,lobby+23,3,.6,tint);
+      }
+      r(u,lobby+25,width,1,accent);
+    }else if(id==='tower'){
+      // A brass fanlight and paired fluted columns frame the HQ atrium.
+      for(let j=0;j<8;j++){
+        const half=(width/2)*Math.sqrt(1-((7-j)/8)**2);
+        r(u+width/2-half,lobby+5+j,half*2,1.1,ink);
+        r(u+width/2-half+.8,lobby+5+j,half*2-1.6,1.1,j<2?'#ffdb8d':'#256080');
+        for(const slope of [-.95,-.42,0,.42,.95]){
+          const offset=(7-j)*slope;
+          if(Math.abs(offset)<half-1)r(u+width/2+offset,lobby+5+j,.75,1.1,'#ffdc8a');
+        }
+      }
+      r(u-1,lobby+12,width+2,2,ink);
+      r(u-1,lobby+12,width+2,.65,'#ffde97');
+      for(const post of [u-1,u+width-2]){
+        r(post,lobby+13,3,14,ink);
+        r(post+.5,lobby+13,1.7,13,stone);
+        r(post+1.6,lobby+13,.6,13,'#7193b8');
+        for(const v of [13,25])r(post-.3,lobby+v,3.6,1.1,'#ffcf76');
+      }
+    }else if(id==='brokerage'){
       // Four panes of sloped glass above each display, supported by brass
       // brackets. Keep the centre bay clear for the animated public doors.
       r(u-1,lobby+10,width+2,5,'#13223c80');
@@ -364,6 +399,11 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
   c.save();
   c.scale(2,2);
   c.translate(-w/2,-h);
+  if(id==='tech'){
+    c.fillStyle='#edffff';
+    for(const u of [w*.05,w*.7])for(let i=1;i<=3;i++)
+      c.fillRect(u+w*i/16-.8,-15+Math.sin(time*1.7+i+u)*2,1.6,.7);
+  }
   for(const [a,b,e] of blocks[id].wings){
     const y=-e*rise/cityRise(id);
 
