@@ -117,3 +117,17 @@ it('preserves a clear gap between the three display annexes and their hosts', as
     expect(Math.abs(center-x)-(w+frontageWidth(site,width))/2,site).toBe(1);
   }
 });
+
+it('reveals only the obstructing tier and keeps the exchange clear of the north crossing',async()=>{
+  const {cityRise,behindUpperFloors}=await import('./metropolitan');
+  const {groundPitch}=await import('../../art/town/projection');
+  const [x,y,w]=doors.tower;
+  const base=y-setback('tower'), h=facadeHeight('tower',doors);
+  const behind=(dx:number)=>behindUpperFloors('tower',x,base,w,h,
+    {x:2*x+dx,y:2*(base-(h+90)/groundPitch)});
+  expect(behind(0)).toBe(true);
+  expect(behind(w*.85)).toBe(false);
+  const roof=doors.exchange[1]-setback('exchange')-
+    (facadeHeight('exchange',doors)+cityRise('exchange')+2)/groundPitch;
+  expect(roof).toBeGreaterThan(424+20);
+});

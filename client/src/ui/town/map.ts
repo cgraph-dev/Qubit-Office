@@ -318,6 +318,7 @@ export function cityMap(
   });
   const protectedPoints = doors.concat(entranceCenters);
   const actions = actionTiming();
+  let highlightedPlace: string | undefined;
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -553,6 +554,9 @@ export function cityMap(
       priority: b.matches(':focus-visible') ? 3 : b.matches(':hover') ? 2 : b.dataset.place === 'tower' ? 1 : 0,
     }));
     captions.sort((a, b) => b.priority - a.priority);
+    // Resolve visual focus with the existing caption pass. Pointer and
+    // keyboard input share the same priority, without polling layout per frame.
+    highlightedPlace = captions[0]?.priority >= 2 ? captions[0].b.dataset.place : undefined;
     for (const { b, rect: measured, priority } of captions) {
       // Measure all plates first. Remove the previous offset from the
       // measurement so repeated pans never accumulate drift.
@@ -2391,7 +2395,8 @@ export function cityMap(
       right: (canvas.width - ox) / scale, bottom: (canvas.height - oy) / groundY,
     }, cyclists?.(quiet.checked ? 0 : clock)) : [];
     const fireLift = incident ? dispatchAt('fire', clock, incident).lift : 0;
-    const watch = crowd.get(follow.value) ?? me;
+    const gate = lots[highlightedPlace ?? ''];
+    const watch = crowd.get(follow.value) ?? (gate && !drag && scale>=.78 ? {x:gate[0],y:gate[1]} : me);
     let nextVehicle = 0;
     let streetMask: Path2D | undefined;
     const cutouts: Path2D[] = [];
