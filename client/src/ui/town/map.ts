@@ -615,7 +615,7 @@ export function cityMap(
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
   world.style.transformOrigin = fringe.style.transformOrigin = '0 0';
-  function camera(gesture = false) {
+  function camera(gesture = false, bottomInset = 0) {
     dirty = true;
     const w = map.clientWidth,
       h = map.clientHeight;
@@ -625,7 +625,11 @@ export function cityMap(
     groundY = scale * pitch;
     const clamp = (n: number, v: number, max: number) => Math.min(max - v / 2, Math.max(v / 2, n));
     cx = (extentW * scale <= w ? extentW / 2 : clamp(cx + left, w / scale, extentW)) - left;
-    cy = (extentH * groundY <= h ? extentH / 2 : clamp(cy + top, h / groundY, extentH)) - top;
+    // Clamp the visible region, excluding the floating feed on a destination
+    // jump. The ocean continues behind it. Ordinary panning has zero inset.
+    const inset = bottomInset / (2 * groundY);
+    const visible = (h - bottomInset) / groundY;
+    cy = (extentH <= visible ? extentH / 2 : clamp(cy + top - inset, visible, extentH)) - top + inset;
     ox = w / 2 - cx * scale;
     oy = h / 2 - cy * groundY;
     if (!classic && Number.isInteger(scale)) {
@@ -1596,7 +1600,7 @@ export function cityMap(
     zoom = Math.max(1, Math.min(limit, w / area.w / fit, available / (area.h * pitch) / fit, maxScale / fit));
     cx = area.x;
     cy = area.y + (h - available) / (2 * fit * zoom * pitch);
-    camera();
+    camera(false,classic ? 0 : h-available);
   }
   function showDistrict(id: string) {
     cancelWheel();
