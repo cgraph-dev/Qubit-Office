@@ -10,15 +10,15 @@ import { beginWindows, cutPane, paintWindows } from "./windows";
 export const passages = [
   {
     site: "market",
-    x: 555,
+    x: 550,
     y: 492,
-    w: 28,
+    w: 18,
     floors: 2,
     finish: "hearth",
     kind: "bakery",
   },
   {
-    site: "tech",
+    site: "brokerage",
     x: 837,
     y: 504,
     w: 22,
@@ -27,7 +27,7 @@ export const passages = [
     kind: "studio",
   },
   {
-    site: "tower",
+    site: "exchange",
     x: 794,
     y: 554,
     w: 26,

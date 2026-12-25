@@ -106,3 +106,13 @@ it('keeps projected office floors separate from the public sidewalk and reveal z
     expect(h-32,id).toBeGreaterThan(8);
   }
 });
+
+it('preserves a clear gap between the three display annexes and their hosts', async()=>{
+  const { passages } = await import('./passages');
+  const { frontageWidth } = await import('../../art/town/projection');
+  expect(passages).toHaveLength(3);
+  for(const {x,w,site} of passages){
+    const [center,,width]=doors[site];
+    expect(Math.abs(center-x)-(w+frontageWidth(site,width))/2,site).toBeGreaterThanOrEqual(1);
+  }
+});

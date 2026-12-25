@@ -5,10 +5,10 @@ import type { Lot } from '../../world/town/catalog';
 export const commercialLots = {
   tech: [644,400,80,64],
   tower: [732,400,76,52],
-  market: [580,504,100,72],
-  exchange: [740,580,120,96],
-  brokerage: [872,536,76,92],
-  arcade: [964,536,84,80],
+  market: [600,504,76,72],
+  exchange: [732,580,96,96],
+  brokerage: [884,536,68,92],
+  arcade: [968,536,80,80],
 } satisfies Record<string, Lot>;
 
 const sidewalk = {tech:412,tower:412,market:524,exchange:600,brokerage:556,arcade:556};

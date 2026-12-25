@@ -666,7 +666,7 @@ export function* coast(
       }
     }
   }
-  // Terraced pocket garden east of the tower, divided by a through path.
+  // Terraced pocket garden east of the exchange, divided by a through path.
   for (const [x, w] of [
     [830, 58],
     [922, 42],

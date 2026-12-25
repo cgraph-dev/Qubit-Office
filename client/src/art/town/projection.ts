@@ -7,7 +7,7 @@ export const groundPitch = 0.86;
 // Surveyed rear limits include the uphill curb and space for pedestrians.
 // Keep the original lot and entrance for navigation and hit testing.
 const rearLimit: Record<string,number> = {
-  tower:334, hall:166, hotel:166, police:211, cafe:357, bank:345,
+  tower:334, market:432, hall:166, hotel:166, police:211, cafe:357, bank:345,
   exchange:449, brokerage:427, tech:334, arcade:447, suburb:45, homes:192,
   depot:517, prison:630, fire:630,
   studio:205, cinema:205, cabaret:396, alley:396,
@@ -40,7 +40,7 @@ export function facadeHeight(id: string, lots: Record<string, [number, number, n
 // Width available between the neighbouring approach lanes. Coordinates
 // remain fixed so widening a shop never moves its gate or transit stop.
 const spans: Record<string, number> = {
-  tech:84, brokerage:80,
+  tech:84, brokerage:70,
   police: 110,
   station: 112,
   cafe: 66,

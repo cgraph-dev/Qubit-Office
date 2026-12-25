@@ -55,16 +55,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const birds=[];
         town.flights(c,time,night,birds);
         birds.sort((a,b)=>a.depth-b.depth);
-        let i=0, mask;
+        let i=0, mask; const cutouts=[];
         for(const layer of city.layers){
           while(birds.length && birds[0].depth < layer.y) birds.shift().paint();
           while(i<cars.length && cars[i].y<=layer.y)town.paintVehicle(c,cars[i++],night);
-          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; visible.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
+          const visible=expand && layer.skyline ? layer.skyline() : layer; mask ??= visible.streetMask; if(visible.streetCutout)cutouts.push(visible.streetCutout); visible.paint(c,time,new Map(),night,undefined,new Map(),undefined,theme,town.dispatchAt("fire",time).lift,true);
         }
         while(i<cars.length)town.paintVehicle(c,cars[i++],night);
         while(birds.length) birds.shift().paint(); town.flights(c,time,night);town.trailGate(c,time,night,true);
         town.dispatch(c,time,true,undefined,true);
-        lightCity(c,'auto',ambient,time,null,true,mask);
+        lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
         town.sky(c,time,width,height);
         town.fly(c,time,lots.airport,width,night);
         town.weather(c,sky,time,false);
@@ -75,7 +75,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=540;
       paint(2100,350,4,'none',13,.092);
       frames.overview=canvas.toDataURL();
-      const views={downtown:[666,474],commercial:[467,467],residential:[730,77],civic:[603,256],
+      const views={core:[670,370],finance:[732,492],hq:[732,318],downtown:[666,474],commercial:[467,467],residential:[730,77],civic:[603,256],
         marina:[630,670],waterfront:[156,744],forest:[92,134],fair:[315,-82],snow:[1000,-70],
         cave:[1124,55],junction:[932,304],entertainment:[2130,351],airport:[3284,40],resort:[3940,856],farm:[4344,520],zoo:[3210,495],garden:[2744,865]};
       for(const [name,[x,y]] of Object.entries(views))for(const zoom of [.7,1.65]){
@@ -83,9 +83,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         paint(x,y,4,'none',13,zoom);
         frames[name+'-'+zoom]=canvas.toDataURL();
       }
-      c.reset(); paint(736,448,11,'none',23,.75); frames.night=canvas.toDataURL();
-      c.reset(); paint(736,530,4,'none',13,1.65); frames.compact=canvas.toDataURL();
-      c.reset(); paint(736,448,11,'none',23,.75,true); frames.inspect=canvas.toDataURL();
+      c.reset(); paint(732,320,11,'none',23,.75); frames.night=canvas.toDataURL();
+      c.reset(); paint(732,320,4,'none',13,1.65); frames.compact=canvas.toDataURL();
+      c.reset(); paint(732,320,11,'none',23,.75,true); frames.inspect=canvas.toDataURL();
       for(const [name,[x,y]] of Object.entries(views)){
         for(const [key,hour,time,sky] of [['motion',13,4.55,''],['night',23,4,''],['rain',18.6,4,'rain']]){
           c.reset();

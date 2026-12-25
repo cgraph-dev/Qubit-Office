@@ -7,7 +7,7 @@ type Wing = [left:number,right:number,extra:number,bays:number];
 type Block = {stone:string; metal:string; accent:string; wings:Wing[]};
 const blocks: Record<string,Block> = {
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[3,28,38,2],[28,78,130,4],[78,97,65,2]]},
-  exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,28,3],[34,71,70,4],[71,97,15,2]]},
+  exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,28,3],[34,71,52,4],[71,97,15,2]]},
   brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[3,61,73,4],[61,97,24,3]]},
   tech:{stone:'#d0e7f2',metal:'#275183',accent:'#67dfff',wings:[[3,37,8,2],[37,97,45,5]]},
   market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[3,27,0,2],[27,73,12,4],[73,97,0,2]]},
@@ -180,18 +180,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     }
     if(id==='tech' && a===37){
       const mid=x+d/2, cy=roof+14;
-      // A folded lantern crown and a luminous central spine distinguish HQ
-      // at overview scale without relying on the floating label.
-      for(let j=0;j<13;j++){
-        const span=4+j*1.18;
-        r(mid-span,roof-13+j,span*2,1.1,ink);
-        r(mid-span+1,roof-13+j,span-1,1.1,'#38678c');
-        r(mid-span+1,roof-13+j,1.6,1.1,lit);
-        r(mid+span-2,roof-13+j,1,1.1,stone);
-        r(mid-1,roof-13+j,2,1.1,accent);
-      }
-      r(mid-2,cy+9,4,lobby-cy-9,metal);
-      r(mid-.6,cy+9,1.2,lobby-cy-9,stone);
       disc(mid,cy,12,ink);
       disc(mid,cy,2.6,accent);
       c.strokeStyle=accent;
