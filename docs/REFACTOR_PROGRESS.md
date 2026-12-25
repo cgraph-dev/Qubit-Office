@@ -43,10 +43,10 @@ Rendering pass. Inspected the running compact HQ and airport. First airport capt
 See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY_CHECKLIST.md). Follow the open global checks above after benchmark review.
 
 - [x] Survey four commercial doors and test round trips from all public gates.
-- [ ] Recheck the new HQ after shortening the gallery.
+- [x] Recheck HQ and Tech Hub with the current trading hall. See [keyboard framing](VISUAL_QA.md#trading-hall-pedestrian-visibility).
 - [x] Verify four live rainy-night entries and returns at 583cba3a. See paired/doors.jpg.
 - [ ] Recheck airborne decorations in the final world.
-- [ ] Repeat sustained measurements of night frame intervals and hide/resume behavior.
+- [x] Repeat night frame and hide/resume measurements for 12 rounds on desktop Chromium. See [measurements](VISUAL_QA.md#trading-hall-pedestrian-visibility).
 - [ ] Resolve remaining sightlines and district review notes.
 - [ ] Obtain benchmark art approval before the full migration.
 - [ ] Complete wider play, audio, animation and long-session verification.
@@ -101,3 +101,4 @@ Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original
 - [x] Frame the expanded HQ crown and entrance together during focused inspection. See [desktop and phone evidence](VISUAL_QA.md#hq-inspection-framing).
 - [x] Rebuild the finance median trading hall, inspect roof and window detail in three lighting conditions and check the front walk and rear visibility bounds. See [trading hall](VISUAL_QA.md#trading-hall).
 - [ ] Review the restored commercial benchmark with the owner before rollout. Keep office floors intact where they hide traffic. Secondary block density still needs review.
+- [x] Keep the local visitor visible behind the trading hall during unrelated pin hover and verify front-walk opacity. Source in map.ts, regression in scripts/check-trading-hall-visibility.cjs and [captures](VISUAL_QA.md#trading-hall-pedestrian-visibility).
