@@ -177,12 +177,13 @@ export function passageLayers(): StreetLayer[] {
 // Its shutters face the public walk. The glazed roof stays below the avenue.
 export function tradingGallery(): StreetLayer {
   const {left,right,front}=tradingRow;
-  const w=right-left, h=32;
+  const w=right-left, h=29;
   const sprite=document.createElement('canvas');
   sprite.width=w*4;
   sprite.height=h*4;
   const c=sprite.getContext('2d')!;
   c.scale(4,4);
+  c.translate(0,-3);
   const {box}=tools(c);
   const ink='#19263e',gold='#ffd48b',stone='#dfc5a1';
   beginWindows(sprite,'exchange');
@@ -207,7 +208,7 @@ export function tradingGallery(): StreetLayer {
     const inset=4-j*.5;
     box(inset,j,w-inset*2,1,ink);
     for(let x=6;x<w-6;x+=5){
-      box(x,j+1,4,1,j===2?'#bef6ff':j<5?'#5187a2':'#285175');
+      box(x,j,4,1,j===4?'#bef6ff':j<5?'#5187a2':'#285175');
     }
   }
   box(0,9,w,1,gold);

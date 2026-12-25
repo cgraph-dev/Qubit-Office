@@ -8,10 +8,10 @@ export const commercialLots = {
   market: [600,504,76,72],
   exchange: [732,580,96,96],
   brokerage: [884,560,68,92],
-  arcade: [968,560,80,80],
+  arcade: [968,544,72,80],
 } satisfies Record<string, Lot>;
 
-const sidewalk = {tech:412,tower:412,market:524,exchange:600,brokerage:580,arcade:580};
+const sidewalk = {tech:412,tower:412,market:524,exchange:600,brokerage:580,arcade:556};
 export const commercialWalks = (Object.keys(commercialLots) as (keyof typeof commercialLots)[]).map(id=>{
   const [x,y] = commercialLots[id];
   return [x,y,x,sidewalk[id]];
@@ -23,4 +23,4 @@ export const marketBend = 'M558 537 H612 Q660 537 660 489 V468 Q660 424 704 424 
 // A single shallow reverse curve leaves space for a walk and a trading
 // arcade between the civic and financial streets. Both ends are tangent.
 export const financeLink = ' H820 C859 424 865 396 904 396 H986 C1013 396 1034 417 1034 444 V519';
-export const tradingRow = { left:840, right:932, back:336, front:364 };
+export const tradingRow = { left:832, right:896, back:336, front:368 };

@@ -347,12 +347,14 @@ street(460, 504, 460, 524);
 street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
 for (const walk of commercialWalks) street(...walk);
 street(772, 360, 820, 360, 824, 320);
-street(820, 360, 820, 372, 940, 372, 940, 352);
-street(756, 412, 756, 444, 816, 444, 816, 580, 1012, 580, 1012, 444, 988, 420, 920, 420, 872, 436, 816, 448);
+street(820, 360, 820, 376, 940, 376, 940, 352);
+street(756, 412, 756, 444, 816, 444, 816, 580, 1008, 580, 1008, 444, 988, 420, 920, 420, 872, 436, 816, 448);
 
-street(920, 372, 920, 580);
+street(920, 376, 920, 580);
+street(920, 556, 1008, 556);
+street(968, 556, 968, 580);
 
-street(1120, 248, 1120, 288, 1120, 356, 1120, 424, 1076, 424, 1012, 480);
+street(1120, 248, 1120, 288, 1120, 356, 1120, 424, 1076, 424, 1008, 480);
 street(1076, 424, 1104, 424, 1104, 472, 1104, 516, 1164, 516);
 street(532, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
@@ -428,8 +430,8 @@ for (const [id, [x, y, w]] of Object.entries(mainland)) {
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
-  const {left,right,front,back}=tradingRow;
-  plan.fill(left/4,back/4,(right-left)/4+1,(front-back)/4+1,BLOCKED);
+  const {left,right,front:rowFront,back}=tradingRow;
+  plan.fill(left/4,back/4,(right-left)/4+1,(rowFront-back)/4+1,BLOCKED);
   for (const [id, [x, y, w, h]] of Object.entries(mainland)) {
     // These old destinations now hold the two residential lanes.
     if (id === 'castle' || id === 'dungeon') continue;

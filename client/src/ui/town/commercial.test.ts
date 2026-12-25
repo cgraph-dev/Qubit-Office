@@ -198,7 +198,7 @@ it('keeps the finance boulevard tangent and clear of the covered trading row', a
   }
   for(let x=left;x<=right;x+=4){
     for(let y=back;y<=front;y+=4)expect(network.walkable(x/4,y/4)).toBe(false);
-    expect(network.walkable(x/4,372/4)).toBe(true);
+    expect(network.walkable(x/4,376/4)).toBe(true);
   }
-  for(let y=372;y<=424;y+=4)expect(network.walkable(920/4,y/4)).toBe(true);
+  for(let y=376;y<=424;y+=4)expect(network.walkable(920/4,y/4)).toBe(true);
 });
