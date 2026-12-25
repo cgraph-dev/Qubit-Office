@@ -62,7 +62,22 @@ export function passageLayers(): StreetLayer[] {
       ledge(c, 0.5, v + 19, w - 1, 2, wall, light);
     }
     ledge(c, 0, 9, w, 5, wall, metal);
-    if (kind === "studio") {
+    if (kind === "bakery") {
+      // Copper hipped roof, with a round bakehouse window under the ridge.
+      for(let row=0;row<10;row++){
+        const inset=(9-row)*.86;
+        box(inset,row,w-2*inset,1,ink);
+        box(inset+1,row,w-2*inset-2,1,row%3?'#ac4e38':'#e98e50');
+        box(inset,row,1,1,light);
+      }
+      box(w/2-2,4,4,4,ink);
+      box(w/2-1,5,2,2,'#ffec99');
+    } else if (kind === "studio") {
+      // Deep vertical fins wrap the exchange-facing side of the glass studio.
+      for(const u of [1, w/2-1, w-3]){
+        box(u,8,2,height-24,ink);
+        box(u,8,.75,height-24,'#8bdadf');
+      }
       for (const u of [3, 10]) {
         box(u, 2, 5, 4, ink);
         box(u + 0.5, 2.5, 4, 2, light);

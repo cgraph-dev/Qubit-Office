@@ -129,6 +129,27 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         r(u-1.6,roof+2,3.2,2,accent);
       }
     }
+    // Recessed sky gardens at mechanical floors. Use full bay spans so the
+    // concrete edge turns with the glazing and leaves the crown uninterrupted.
+    const terrace = (id==='tower' && a!==28) || (id==='brokerage' && a===61) ||
+      (id==='tech' && a===3);
+    if(terrace && pitch>=9 && rise){
+      for(let j=floors-1;j>=1;j-=3){
+        const y=roof+3+j*pitch;
+        r(x+1,y,d-2,3,'#10223373');
+        r(x,y-1,d,2,ink);
+        r(x+1,y-2,d-2,1.4,stone);
+        r(x+1,y-.6,d-2,.5,accent);
+        for(let i=3;i<d-3;i+=2){
+          const leaf=2+(i*7+j)%4;
+          r(x+i,y-2-leaf,2,leaf,'#133b49');
+          r(x+i-.6,y-2-leaf,1.8,leaf-1,'#329071');
+          r(x+i-.6,y-2-leaf,1.2,1,'#bcd56c');
+        }
+        for(let i=2;i<d-1;i+=5)r(x+i,y-5,.55,3,metal);
+        r(x+1,y-5,d-2,.55,lit);
+      }
+    }
     // Raised parapets and roof gardens step down into the lower streets.
     if(d>22 && e<cityRise(id) && id!=='market'){
       for(let j=4;j<d-3;j+=3){
@@ -249,6 +270,27 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     for(let j=0;j<=4;j++)r(u+width*j/4-0.6,lobby+7,1.2,20,stone);
     r(u,lobby+12,width,1,ink);
     r(u-1,lobby+26,width+2,1.4,stone);
+    if(id==='tower'||id==='brokerage'||id==='tech'){
+      // Four panes of sloped glass above each display, supported by brass
+      // brackets. Keep the centre bay clear for the animated public doors.
+      r(u-1,lobby+10,width+2,5,'#13223c80');
+      for(let step=0;step<5;step++){
+        const spread=step*.4;
+        r(u-spread,lobby+5+step,width+spread*2,1.1,ink);
+        for(let j=0;j<4;j++){
+          const span=(width+2*spread)/4;
+          r(u-spread+span*j+.6,lobby+5+step,span-.9,1.1,
+            step===1?'#acecf2':j%2?'#347184':'#245270');
+        }
+      }
+      r(u-2,lobby+10,width+4,2,ink);
+      r(u-2,lobby+10,width+4,.75,'#ffd181');
+      for(const post of [u,u+width-1]){
+        r(post,lobby+12,1,13,metal);
+        r(post,lobby+12,.5,13,lit);
+        r(post-.5,lobby+12,2,2,accent);
+      }
+    }
     if(id==='arcade'){
       r(u-1,lobby+5,width+2,6,ink);
       r(u,lobby+6,width,1,accent);
