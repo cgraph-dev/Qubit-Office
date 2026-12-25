@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Recompose the central plaza and original blocks against boards 01, 03, 06 and 12. Increase visible roof depth, group civic and commercial fronts around the fountain, and compare at district scale before extending the layout. Commercial approval and full-world acceptance remain open.
+- [ ] **Resume here.** Continue central composition at the theatre apron and blocks east of the police loop against boards 01 and 06. Check aircraft occlusion at mobile scale and mixed pointer and keyboard return. Commercial acceptance and the wider world remain open.
+- [x] Rebuild the council dome and plaza basin, deepen the commercial roofs, free the west pedestrian route and check all four keyboard entrances. See [civic evidence](VISUAL_QA.md#civic-square-and-commercial-roofs).
 - [x] Rebuild the exterior sports bowl, pool and school fronts. Protect focused entrances from dialogue. Check demo framing with busy and reduced-motion cases. See [campus and composition evidence](VISUAL_QA.md#campus-and-city-composition-review).
 - [x] Reconstruct the original eastern entertainment and service ground floors and inspect matched daylight and night views. Recheck Homes and Beach destination framing in portrait and landscape. See [street fronts and camera evidence](VISUAL_QA.md#original-street-fronts-and-destination-framing).
 - [x] Package both briefs and the original ZIP with one reusable prompt. Verified both ZIPs, the package contents byte for byte, the 14 reference boards and local paths.
