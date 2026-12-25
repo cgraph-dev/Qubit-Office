@@ -9,8 +9,8 @@ import { cutPane } from './windows';
 type Wing = [left:number,right:number,extra:number,bays:number];
 type Block = {stone:string; metal:string; accent:string; wings:Wing[]};
 const blocks: Record<string,Block> = {
-  bank:{stone:'#d7e5df',metal:'#20416a',accent:'#ffcf84',wings:[[5,30,30,2],[30,87,94,5]]},
-  cafe:{stone:'#cc7660',metal:'#492640',accent:'#ffdfaa',wings:[[4,67,48,4],[67,96,24,2]]},
+  bank:{stone:'#d7e5df',metal:'#20416a',accent:'#ffcf84',wings:[[1,28,8,2],[28,70,12,4],[70,96,8,2]]},
+  cafe:{stone:'#cc7660',metal:'#492640',accent:'#ffdfaa',wings:[[4,47,19,3],[47,99,15,4]]},
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[3,28,38,2],[28,78,130,4],[78,97,65,2]]},
   exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,12,3],[34,71,23,4],[71,97,9,2]]},
   brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[3,61,42,4],[61,97,18,3]]},

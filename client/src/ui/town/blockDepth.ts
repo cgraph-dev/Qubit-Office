@@ -30,51 +30,49 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
   c.restore();
 }
 
-// Retain the original shop and bank entrances as podiums. A narrow
-// banking hall rises in two setbacks and the café wraps a brick loft.
+// The western arcade backs onto the tunnel connector. Its roof lights sit
+// inside the curb envelope even with no pedestrian or vehicle selected.
 export function courtyard(c:CanvasRenderingContext2D,id:string,w:number,tiers:readonly [number,number,number,number][]){
   const bank=id==='bank';
+  const ink='#19223a',stone=bank?'#deb988':'#b0644c',rim='#ffdc95';
   const line=(x:number,y:number,d:number,h:number,tint:string)=>{
     c.fillStyle=tint;
     c.fillRect(x,y,d,h);
   };
-  const ink='#18233e',frame=bank?'#d7e5df':'#cc7660',rim=bank?'#ffcf84':'#ffdfaa';
+  // Shared party wall behind the two street fronts. The seam is recessed
+  // from both public steps, clear of the north/south path around the square.
+  const start=bank?-5:0, end=bank?w:w+5;
+  line(start,0,end-start,15,ink);
+  line(start,1,end-start,12,'#325568');
+  line(start,3,end-start,1,rim);
   for(const [a,b,height,bays] of tiers){
-    const x=w*a/100, d=w*(b-a)/100, side=Math.min(8,d*.24);
-    const top=5-height, front=d-side;
-    line(x+front,7,side,10,ink);
-    returnWall(c,x+front,top,13,side,5,frame,12);
-    for(let i=0;i<6;i++){
-      const left=x+side*(5-i)/5;
-      line(left,top-5+i,front,1.1,ink);
-      line(left+1,top-5+i,front-2,1.1,i===0?rim:'#677994');
+    const x=w*a/100, d=w*(b-a)/100, top=-height;
+    // Folded standing-seam copper roof with raised dormers.
+    line(x,top,d,18-top,ink);
+    for(let i=1;i<6;i++){
+      line(x+.7,top+i,d-1.4,1.1,['',rim,'#548687','#35666d','#2b5261','#183e53'][i]);
     }
-    line(x,top,front,17-top,ink);
-    const pitch=(front-3)/bays;
-    for(let v=top+3;v<6;v+=12){
-      line(x+.5,v-2,front-1,1.2,frame);
-      for(let j=0;j<bays;j++){
-        const u=x+1.5+j*pitch;
-        cutPane(c,u,v,pitch-1,9,(j*5+v+height*7+1100)%11<2,true);
-        line(u,v,pitch-1,.8,'#c6fbff98');
-        line(u,v+3,pitch-1,.5,ink);
-        line(u-1,v-1,1,12,frame);
-        if(bank && j===0)line(u,v,pitch-1,9,'#37618255');
-        if(!bank)line(u,v+8,pitch-1,1,rim);
-      }
+    for(let j=2;j<d-1;j+=4)line(x+j,top+2,.65,3,'#9cc1af');
+    const pitch=(d-2)/bays;
+    for(let j=0;j<bays;j++){
+      const u=x+1+j*pitch;
+      line(u,top+6,pitch-.5,10-top,stone);
+      line(u,top+6,pitch-.5,1,rim);
+      line(u+.6,top+7,pitch-1.3,9-top,ink);
+      cutPane(c,u+1.4,top+8,pitch-3,6-top,(j+a)%3===0,true);
+      line(u+1,top+10,pitch-2,.6,ink);
+      line(u+pitch/2,top+8,.7,6-top,ink);
     }
-    if(bank && a===30){
-      for(const u of [x,x+front-2,x+front/2-1]){
-        line(u,top-3,2,12-top,frame);
-        line(u,top-3,.6,12-top,'#fff6de');
-      }
-      for(let i=0;i<3;i++){
-        line(x+4+i*3,top-3-i*3,front-8-i*6,3,ink);
-        line(x+4+i*3,top-3-i*3,front-8-i*6,1,rim);
-      }
-    }else{
-      line(x+2,top-4,front-3,3,ink);
-      line(x+3,top-4,front-5,1,rim);
-    }
+    line(x,6,d,2,ink);
+    line(x,6,d,.7,rim);
+  }
+  // Turn the colonnade into the narrow joint between the two addresses.
+  const edge=bank?-5:w-4;
+  line(edge,5,9,29,ink);
+  line(edge+1,6,7,27,'#36415b');
+  for(let i=0;i<2;i++){
+    line(edge+1,8+i*12,7,1,rim);
+    line(edge+2,10+i*12,5,7,'#6fa4b2');
+    line(edge+4,10+i*12,1,7,ink);
   }
 }

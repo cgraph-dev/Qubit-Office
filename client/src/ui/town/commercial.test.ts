@@ -162,3 +162,13 @@ it('steps back the west plaza towers from the tunnel and fountain approaches',as
     expect(rear(x,y)).toBe(false);
   }
 });
+
+it('keeps west arcade caps south of the connector and its near sidewalk even at full rise',async()=>{
+  const {cityRise}=await import('./metropolitan');
+  const {groundPitch}=await import('../../art/town/projection');
+  for(const id of ['bank','cafe']){
+    const peak = doors[id][1]-setback(id)-(facadeHeight(id,doors)+cityRise(id))/groundPitch;
+    // 319 is the through lane, 344 includes the curb and pedestrian strip.
+    expect(peak,id).toBeGreaterThanOrEqual(344);
+  }
+});
