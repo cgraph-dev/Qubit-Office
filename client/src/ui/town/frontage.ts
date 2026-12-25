@@ -1,6 +1,6 @@
 import {districts} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
-import { roofSection, rearCourts, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
+import { roofSection, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
 import { facadeDensity } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
@@ -54,7 +54,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     facade(g, id, 2);
   } else {
     beginWindows(sprite, id);
-    rearCourts(g,id,w,rise);
     building(g, id, w / 2, h, w, h, (sign) => {
       lamp = neonSign(id, w, h, sign);
     }, rise);
@@ -133,7 +132,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     prison: [[2,19,20],[25,43,50],[78,19,20]],
     station: [[4,59,23],[28,44,44],[73,59,23]],
   };
-  const trimRuns = cityRise(id) && !districts[id] && id!=='bank' && id!=='cafe' ? [[ -w*.94,-64,w*.6 ],[w*.34,-64,w*.6]] : ledges[id]?.map(([x,y,span]) => [(x-50)*w/50,(y-100)*h/50,span*w/50]);
+  const trimRuns = cityRise(id) && !districts[id] ? [[ -w*.94,-64,w*.6 ],[w*.34,-64,w*.6]] : ledges[id]?.map(([x,y,span]) => [(x-50)*w/50,(y-100)*h/50,span*w/50]);
   const strip = winterStrip(w * .87);
   // Distant eave details share a small looping strip. Keep all interactive
   // features (doors, window occupants and the lights below) on the live clock.
@@ -169,7 +168,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
-      if (cityRise(id) && !districts[id] && id!=='bank' && id!=='cafe') roofSignals(c,id,w,h,rise,t);
+      if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
       else roofLife(c, id, w, h, t, rise);
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);

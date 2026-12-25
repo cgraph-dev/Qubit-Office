@@ -372,13 +372,15 @@ export function neighbourhood(c: C, id: string) {
     // Mansard dormers flank the cup. Iron scrollwork casts a shadow below
     // the flower boxes and above the painted sign.
     for (const x of [18, 82]) {
-      bar(x - 6, 10, 14, 11, '#1e193956');
-      bar(x - 6, 9, 12, 11, ink);
-      bar(x - 5, 10, 10, 9, '#e4b47d');
-      bar(x - 4, 10, 8, 8, '#364e63');
-      bar(x - 3, 11, 6, 5, '#a3c6d2');
-      bar(x, 11, 1, 6, ink);
-      crown(c, x - 8, id === 'cafe' ? 4 : 1, 16, id === 'cafe' ? 5 : 8, '#466988', cream);
+      if (id==='market') {
+        bar(x - 6, 10, 14, 11, '#1e193956');
+        bar(x - 6, 9, 12, 11, ink);
+        bar(x - 5, 10, 10, 9, '#e4b47d');
+        bar(x - 4, 10, 8, 8, '#364e63');
+        bar(x - 3, 11, 6, 5, '#a3c6d2');
+        bar(x, 11, 1, 6, ink);
+        crown(c, x - 8, 1, 16, 8, '#466988', cream);
+      }
       const left = x < 50 ? 8 : 54;
       bar(left, 42, 37, 4, '#301b3977');
       bar(left, 42, 37, 2, ink);
@@ -530,7 +532,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
   c.scale(w / 50, h / 50);
-  c.translate(id === 'cafe' ? -1 : -27, id === 'cafe' ? -89 : -100-(rise+5)*100/h);
+  c.translate(id === 'cafe' ? -1 : -27, -100-(rise+(id==='cafe'?4:5))*100/h);
   for (let i = 0; i < 6; i++) {
     const age = (t / 2.5 + i / 6) % 1;
     const dx = (id === 'cafe' ? (i % 3 - 1) * 4 : 0) + Math.sin(age * 7 + t) * 1.5 + age * 4;

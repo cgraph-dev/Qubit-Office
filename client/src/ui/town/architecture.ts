@@ -8,7 +8,7 @@ import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
-import { crown, cupola, gable, ledge, returns } from '../../art/town/roofForms';
+import { crown, cupola, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
@@ -498,10 +498,11 @@ export function building(
     door();
   } else if (retail) {
     const color = id === 'market' ? '#407955' : red;
-    box(4,16,92,81,'#e98c49');
-    masonry(c,5,17,90,78,3);
+    const start=id==='cafe'?23:16;
+    box(4,start,92,97-start,'#e98c49');
+    masonry(c,5,start+1,90,94-start,3);
     if (id === 'cafe') {
-      gable(c,1,0,98,23,'#477b87','#243854','#a35446',cream,9);
+      r(4,21,92,3,'#255767');
       ledge(c,2,24,96,2,'#85403c',cream);
     } else commercialRoof(c,id);
     for(const x of [11,31,56,76]){
@@ -854,8 +855,9 @@ export function building(
     const exchange = id === 'exchange';
     const stone = bank ? '#f5dba5' : exchange ? '#3461a4' : '#167f8c';
     const edge = bank ? '#804e39' : exchange ? '#254360' : '#164150';
-    box(4,17,92,80,stone);
-    masonry(c,5,19,90,76,bank ? 4 : 5);
+    const start=bank?23:17;
+    box(4,start,92,97-start,stone);
+    masonry(c,5,start+2,90,93-start,bank ? 4 : 5);
     if (exchange) commercialRoof(c,id);
     else if (!bank) roofDeck(c,id);
 
@@ -884,8 +886,8 @@ export function building(
       }
     }
     if (bank) {
-      // A limestone portico with a copper pediment and four fluted columns.
-      gable(c,2,0,96,23,'#377276','#224252','#985839',cream,9);
+      // A brass seal on the centre pier leaves the upper windows visible.
+      box(43,9,14,14,edge);
       insignia(c,id,50,16,5,w/h);
       ledge(c,3,23,94,4,edge,cream);
       for (const x of [15,39,69]) {

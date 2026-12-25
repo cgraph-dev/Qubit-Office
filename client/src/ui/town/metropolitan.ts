@@ -1,6 +1,6 @@
 import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
-import { courtyard, returnWall } from './blockDepth';
+import { returnWall } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -12,8 +12,6 @@ type Wing = [left:number,right:number,extra:number,bays:number];
 type Block = {stone:string; metal:string; accent:string; wings:Wing[]};
 const blocks: Record<string,Block> = {
   ...districts,
-  bank:{stone:'#d7e5df',metal:'#20416a',accent:'#ffcf84',wings:[[1,28,8,2],[28,70,12,4],[70,96,8,2]]},
-  cafe:{stone:'#cc7660',metal:'#492640',accent:'#ffdfaa',wings:[[4,47,19,3],[47,99,15,4]]},
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[0,28,70,3],[28,78,150,4],[78,100,77,2]]},
   exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,12,3],[34,71,23,4],[71,97,9,2]]},
   brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[1,61,27,4],[61,100,20,3]]},
@@ -21,9 +19,6 @@ const blocks: Record<string,Block> = {
   market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[1,27,6,2],[27,73,19,4],[73,99,9,2]]},
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,22,2],[38,99,15,4]]},
 };
-export function rearCourts(c:CanvasRenderingContext2D,id:string,w:number,rise:number){
-  if((id==='bank'||id==='cafe') && rise) courtyard(c,id,w,blocks[id].wings);
-}
 export const roofSection=(id:string)=>blocks[id]?.wings;
 export function cityRise(id:string) {
   return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
@@ -55,7 +50,7 @@ export function streetCutout(id:string,cx:number,base:number,w:number,h:number,r
 
 export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number){
   const block=blocks[id];
-  if(!block || districts[id] || id==='bank' || id==='cafe')return false;
+  if(!block || districts[id])return false;
   const {stone,metal,accent,wings}=block;
   const ink='#19213f',lit='#fff4d6';
   const r=(x:number,y:number,width:number,height:number,color:string)=>{

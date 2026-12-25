@@ -10,10 +10,12 @@ const wing = (style:Style,stone:string,metal:string,accent:string,...wings:Tier[
 // The join is measured from the top of the original 100-unit entrance
 // elevation. Station uses a vaulted section instead of stacked floors.
 export const podiums: Record<string,number> = {
-  theatre:34, hall:51, hotel:51, school:37, police:30, suburb:23, homes:23,
+  bank:24, cafe:24, theatre:34, hall:51, hotel:51, school:37, police:30, suburb:23, homes:23,
   fire:18, depot:18, studio:18, cinema:18, cabaret:18, alley:18,
 };
 export const districts:Record<string,Section>={
+  bank:wing('stone','#f1d8a6','#25456a','#ffcb75',[4,34,8,2],[34,66,12,2],[66,96,8,2]),
+  cafe:wing('balcony','#cb7553','#255767','#ffc17e',[4,96,19,6]),
   hall:wing('stone','#f6e8cd','#234273','#ffc55c',[3,28,21,3],[28,72,46,5],[72,97,21,3]),
   hotel:wing('balcony','#efd2a6','#154e54','#ffce70',[3,97,54,8]),
   police:wing('glass','#98acc1','#253b5b','#ffd772',[3,34,32,3],[34,68,52,3],[68,97,32,3]),
@@ -105,7 +107,8 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
     if (id === 'theatre' && height === high) continue; // the auditorium owns this span
     const side=Math.min(id==='hotel'?12:8,span*.22),face=span-side;
     const depth = base-y-7;
-    const rows=Math.max(1,Math.round((depth-1)/18)),floor=depth/rows;
+    const rows=id==='cafe' ? 2 : Math.max(1,Math.round((depth-1)/18));
+    const floor=depth/rows;
     const pitch=(face-3)/bays;
     // Roof and vertical return share the same vanishing offset.
     c.fillStyle=ink;
@@ -129,7 +132,15 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         rect(u+pitch*.52,v+1.6,.55,floor-4,metal);
         rect(u+inset,v+1.6,pitch-2*inset,.65,'#d4ffff70');
         // Details sit inside their bay, above the reflected glass pass.
-        if (id === 'police') {
+        if (id === 'bank') {
+          rect(u,v+1,1.3,floor-1,'#fff4d5');
+          rect(u+1,v+floor*.38,pitch-1,.8,metal);
+          rect(u+1,v+floor*.38+.8,pitch-1,.45,accent);
+          rect(u-.6,v,2.4,1.6,'#ad8056');
+        } else if (id === 'cafe') {
+          for(let k=0;k<4;k++)rect(u+k*pitch/4,v,pitch/4,2,k%2 ? '#fceabf' : '#ac4237');
+          rect(u,v+2,pitch,.85,'#43213599');
+        } else if (id === 'police') {
           rect(u,v+floor-4,pitch,3,metal);
           rect(u+.5,v+floor-3.5,pitch-1,.55,'#99d6ff');
           if (height === high) rect(u,v+1,1,floor-2,accent);
@@ -204,7 +215,19 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         for(let u=x+1;u<x+face;u+=2.6)rect(u,y+4,1,1,'#eac58b');
       }
     }
-    if(style==='balcony'){
+    if(id==='cafe'){
+      // Copper standing seams around a pair of roof lights and a working flue.
+      for(let j=2;j<face-1;j+=3){
+        for(let v=0;v<4;v++)rect(x+j+side*(1-v/4),y+v,.7,1.2,'#83baae');
+      }
+      for(const inset of [6,face-17]){
+        rect(x+inset,y,12,4,ink);
+        for(let k=0;k<3;k++)rect(x+inset+1+k*3.5,y+.5,3,2.5,'#77cbd1');
+      }
+      rect(w/2-2,y-3,4,6,ink);
+      rect(w/2-1.5,y-2,2.5,4,'#c8794c');
+      rect(w/2-2.5,y-4,5,1.5,metal);
+    } else if(style==='balcony'){
       // Recessed rooftop garden, with the rail on the street-facing edge.
       for(let j=2;j<face-2;j+=4){
         const u=x+j+side*.5;
