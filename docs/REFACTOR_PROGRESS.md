@@ -56,3 +56,11 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 - [x] Keep HQ compact during ordinary follow and overview navigation. Check explicit inspection and touch entry. See 18dea04d.
 - [x] Remove canopy overlap at the channel tram portal and check both bridge spans. See 81d705c4 and the before and after crops in VISUAL_QA.md.
 - [ ] Resolve remaining label and sidewalk occlusions across districts and rate individual animations.
+
+## Owner direction and restart point
+
+Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
+
+- [ ] **Resume here.** Compare normal gameplay and overview with ZIP boards 01, 06, 08 and 12. Rebuild the massing of Exchange, Market, Tech Hub, Arcade and HQ as a connected metropolitan district. Recheck rear access and pedestrian sightlines before final label placement.
+- [x] Package both briefs and the original ZIP with one reusable prompt. Verified both ZIPs, the package contents byte for byte, the 14 reference boards and local paths.
+- [ ] Verify the recessed airport entrance in the live client. The isolated renderer crops under `/home/trick/Projects/Qubit-City-Review/clearance/{before,final}/terminal-0.7.png` show the change at 8f76efd3. Build, types and 90 focused tests passed. The wider district and mobile interaction remain open.
