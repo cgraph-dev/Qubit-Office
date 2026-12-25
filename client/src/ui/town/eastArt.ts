@@ -3,7 +3,7 @@ import { entranceSteps } from '../../art/town/forecourt';
 import { soffit } from '../../art/town/facadeLights';
 import { districtStyle, finishes } from '../../world/layout/roomStyle';
 import {pot} from './roomPlants';
-import {bed} from '../../art/town/horticulture';
+import {bed, seat as cityBench} from '../../art/town/horticulture';
 import {lotFloor,groundFinish,registerGround} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
@@ -15,7 +15,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalEntry, eastLots, yardCart } from './eastLots';
+import { workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -253,11 +253,6 @@ function terminal(c: C) {
   for (let i = 0; i < 6; i++) for (const x of [8, 527]) box(x, 14 + i * 5, 9, 3, ivory);
   sign(29, 32, '09', 11);
   sign(513, 32, '27', 11);
-  panel(2, 49, 540, 81, '#99a8af', '#718392');
-  // The terminal apron is the public-facing floor of the building. Match the
-  // HQ civic stone treatment here and reserve transit concrete for the runway
-  // and service lanes outside this facade.
-  lotFloor(c,'civic',2,49,540,81,5);
   for (const x of [45, 490]) {
     box(x - 9, 48, 19, 26, '#686d79');
     box(x, 48, 1, 26, '#feda70');
@@ -295,8 +290,9 @@ function terminal(c: C) {
     box(u - 31, 52, 62, 1, '#e6d695');
     for (const d of [-1, 1]) box(u + 31 * d, 52, 1, 13, '#e6d695');
     box(u - 1, 49, 2, 13, '#e6d695');
-    panel(u - 30, 55, 12, 8, ink);
-    sign(u - 24, 61, String(i + 1).padStart(2, '0'), 5);
+    const marker = u - (i === 1 ? 17 : 24);
+    panel(marker - 6, 55, 12, 8, ink);
+    sign(marker, 61, String(i + 1).padStart(2, '0'), 5);
     if (i === 1) {
       // The centre stand is parallel to the terminal. Match flight.ts's two taxi arcs.
       for (const leg of standApproaches()) {
@@ -334,7 +330,7 @@ function terminal(c: C) {
     c.restore();
   }
   // All elevations share a floor height, sill and cornice. Keep the
-  // loading lane at 115 and the passenger threshold at 126.
+  // loading lane at 115 and the passenger threshold behind the plaza.
   const teal = '#22656d', slate = '#203854', brass = '#ffc579';
   function hall(x:number, top:number, width:number, base:number) {
     panel(x,top,width,base-top,'#dfba8e');
@@ -418,25 +414,65 @@ function terminal(c: C) {
       box(u+5,76,.6,6,'#a8dade');
     }
   }
-  // Passenger hall, lantern skylight and a sheltered double entrance.
-  hall(226,83,92,125);
-  gable(c,246,61,52,23,teal,slate,'#945231',brass);
+  // The passenger concourse is set back from the two projecting wings.
+  const { centre, sill, bays } = terminalPlaza();
+  hall(226,81,92,sill-1);
+  box(226,sill-1,92,3,'#30293c35');
   for(const x of [232,244,289,301]){
-    glass(x,89,11,12,true);
-    glass(x,104,11,13);
+    glass(x,86,11,10,true);
+    glass(x,99,11,11);
+    ledge(c,x,110,11,2,slate,brass);
   }
+  for(const x of [231,289]) {
+    ledge(c,x,96,24,2,teal,brass);
+    panel(x,112,24,4,slate);
+    box(x+2,113,4,1,brass);
+    box(x+8,113,13,1,'#72e2d7');
+  }
+
+  // Ribbed glass train-shed vault. The brass spring line frames the clock.
+  shape(ink,244,82,246,74,252,67,262,62,272,60,282,62,292,67,298,74,300,82);
+  shape(teal,246,81,248,75,253,68,263,63,272,62,281,63,291,68,296,75,298,81);
+  for(const side of [-1,1]){
+    c.save();
+    c.translate(centre,0);
+    c.scale(side,1);
+    shape('#68bfc3',0,63,9,64,18,69,23,75,24,79,0,79);
+    shape('#365578',0,70,13,70,20,73,23,79,0,79);
+    for(const [u,v] of [[4,63],[10,64],[16,68],[21,73]]){
+      shape(slate,u,v,u+1,v,u+4,80,u+2,80);
+      box(u,v,1,1,ivory);
+    }
+    c.restore();
+  }
+  ledge(c,244,79,56,4,slate,brass);
   for(const x of [256,284]){
-    panel(x,84,4,40,teal);
-    box(x+1,85,1,37,brass);
+    panel(x,82,4,sill-82,teal);
+    box(x+1,84,1,sill-85,brass);
   }
-  panel(260,100,24,26,teal);
+  panel(260,82,24,sill-82,teal);
+  panel(261,83,22,10,slate);
+  shape(ivory,271,84,273,84,274,87,281,90,281,91,273,89,273,91,275,92,269,92,271,91,271,89,263,91,263,90,270,87);
+  for(const [radius,color] of [[7,ink],[6,brass],[5,slate],[4,ivory]] as const){
+    c.fillStyle=color;
+    c.beginPath(); c.arc(centre,75,radius,0,Math.PI*2); c.fill();
+  }
   const { canopy, jambs, sidelight } = terminalEntry();
-  glass(262,103,20,canopy-104,true);
-  for(const u of jambs) glass(u,canopy+3,sidelight,122-canopy);
-  ledge(c,259,canopy,26,3,slate,brass);
-  panel(258,80,28,16,slate);
-  shape(ivory,271,82,273,82,274,86,282,90,282,91,273,89,273,92,276,94,268,94,271,92,271,89,262,91,262,90,270,86);
-  ledge(c,254,99,36,4,teal,brass);
+  glass(262,94,20,canopy-95,true);
+  for(const u of jambs) glass(u,canopy+3,sidelight,sill-canopy-4);
+  ledge(c,256,canopy,32,3,slate,brass);
+  for(const {seat,lantern,flowers} of bays){
+    c.save();
+    c.translate(seat,125);
+    c.scale(.38,.45);
+    cityBench(c,0,0,'transit');
+    c.restore();
+    box(lantern-1,116,2,8,slate);
+    panel(lantern-2,114,4,5,brass);
+    box(lantern-1,115,2,3,ivory);
+    box(lantern-2,123,4,1,ink);
+    bed(c,flowers-4,124,8,2);
+  }
   for(const x of [185,333,455,504]) bed(c,x,126,21,2);
   // Paired approach-light bars and touchdown threshold markers.
   for (const x of [63, 463]) {
@@ -450,14 +486,6 @@ function terminal(c: C) {
   panel(435, 93, 14, 14, '#215371');
   for (let i = 0; i < 3; i++) box(437 + i * 4, 95, 3, 8, '#95dcde');
   box(435, 104, 14, 2, '#ffc76f');
-  // Recess the displays in the plinth below the window sills.
-  for (const x of [232, 289]) {
-    panel(x,119,23,5,slate);
-    for(let j=0;j<2;j++) {
-      box(x+2,120+j*1.6,4,.8,brass);
-      box(x+8,120+j*1.6,11-j*3,.8,'#72e2d7');
-    }
-  }
 
 }
 
@@ -1252,11 +1280,21 @@ function motion(c: C, id: string, t: number, night: number) {
       const k = Math.floor(t * 3) % 4;
       box(x + 2 + 4 * (x === 63 ? k : 3 - k), 2, 3, 3, '#fffde8');
     }
+    // Clock hands use the same simulation time as the apron equipment.
+    for(const [period,length] of [[60,3.3],[720,2.2]]){
+      c.save();
+      c.translate(272,75);
+      c.rotate(t*2*Math.PI/period);
+      box(-.4,-length,.8,length+ .5,ink);
+      c.restore();
+    }
+    if(night>0) for(const {lantern} of terminalPlaza().bays)
+      lamp(c,lantern,116,6,night*.78);
     // Reflections travel within the four lower passenger hall panes.
     for (const x of [232,244,289,301]) {
       const offset=2*Math.sin(t*1.3+x*.07);
-      box(x+2,110+offset,3,.6,'#fffada99');
-      box(x+6,110+offset,3,.6,'#fffada99');
+      box(x+2,104+offset,3,.6,'#fffada99');
+      box(x+6,104+offset,3,.6,'#fffada99');
     }
     for (let i = 0; i < 35; i++)
       box(16 + i * 15, 8, 2, 2, (i + Math.floor(t * 5)) % 4 ? '#8aeeee' : '#ffff80');
@@ -1473,7 +1511,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   if (winter && id === 'airport') {
     // Thin drifts on horizontal roof lips only, away from apron markings.
     for(const [u,v,len] of [[5,79,47],[52,79,47],[119,62,52],[172,86,54],
-      [224,83,22],[298,83,22],[316,86,60],[378,86,62],[445,86,93]]){
+      [224,81,20],[300,81,20],[316,86,60],[378,86,62],[445,86,93]]){
       c.fillStyle='#b9daef';
       c.fillRect(u+1,v-1,len-2,1.5);
       c.fillStyle='#f4fdff';

@@ -1,3 +1,4 @@
+import { eastLots } from './eastLots';
 import { roadspec, markings } from './roadProfiles';
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
@@ -312,13 +313,15 @@ export function districtGround(layers: StreetLayer[]) {
     }
     // The forecourt ends at the north curb. Paint it before the road so
     // the terminal cannot cover the carriageway or the stop lines.
-    const [gate, apron, span]=expanded.airport;
-    // The terminal apron is a public forecourt, so it uses the same
-    // world-aligned promenade material as HQ and the rest of the city. Keep
-    // the transit finish inside the runway/service lanes only. The previous
-    // isolated concrete patch made the airport read as a separate game.
+    // Rasterize the entire apron in street coordinates. The facade cache
+    // must stay transparent between buildings, all the way to the curb.
+    const {lot:[gate,apron,span,depth],art:[artWidth,height],door:[,sill]}=eastLots.airport;
+    const apronTop = apron - depth * (1 - 49 / height);
+    const plazaTop = apron - depth * (1 - (sill - 1) / height);
+    const inset = 2 * span / artWidth;
     c.fillStyle=sidewalkStone(c);
-    c.fillRect(gate-span/2,apron,span,10);
+    c.fillRect(gate-span/2+inset,apronTop,span-2*inset,plazaTop-apronTop+1);
+    c.fillRect(gate-span/2,plazaTop,span,apron+10-plazaTop);
     for(const d of [-1,1]){
       const start=d<0?gate-span/2:gate+12;
       box(start,apron+4,span/2-12,1.5,'#ffde82');

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalEntry, eastLots, serviceBay, easternPorch } from './eastLots';
+import { workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -111,5 +111,22 @@ it('aligns all six promenade doors with the HQ scale, gate grid and clear lanter
   for(const [i,gate] of beachGates.entries()){
     expect(gate.x+gate.dx/cityScale.plan).toBe(x-w/2+shops[i]);
     expect(gate.y).toBe(y-h+sill+2);
+  }
+});
+
+it('reserves a continuous airport curb walk and a clear route to the recessed doors', () => {
+  const {centre,sill,edge,clearHalf,bays}=terminalPlaza();
+  const {lot:[,,w,h],art:[width,height]}=eastLots.airport;
+  const [dx,dy]=eastThreshold('airport');
+  expect(dx).toBe(0);
+  expect(dy).toBeCloseTo((sill-edge)*h*cityScale.plan/height);
+  expect(-dy).toBeGreaterThan(2*cityScale.standingHeight);
+  expect((edge-126)*h*cityScale.plan/height).toBeGreaterThanOrEqual(24);
+  expect(clearHalf*2*w*cityScale.plan/width).toBeGreaterThan(cityScale.doorWidth);
+  for(const {seat,lantern,flowers} of bays){
+    for(const [x,r] of [[seat,8],[lantern,2],[flowers,4]]){
+      expect(Math.abs(x-centre)-r).toBeGreaterThan(clearHalf);
+      expect(Math.abs(x-centre)+r).toBeLessThan(46);
+    }
   }
 });

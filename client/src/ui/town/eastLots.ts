@@ -21,7 +21,7 @@ export const guardLane = { sill:95, crossing:123 };
 export const eastLots: Record<string, Plot> = {
   vice: entrance([1664, 732, 162, 112],[136, 94],68,88 * marketScale),
   island: entrance([2016, 944, 288, 150],[224, 108],112,67),
-  airport: entrance(expanded.airport,[544,132],272,126),
+  airport: entrance(expanded.airport,[544,132],272,117),
   base: entrance([1904,340,158,138],[148,140],74,guardLane.sill),
   trailers: entrance([1712,332,156,142],[148,128],camp.doors[1],camp.sill,cityScale.homeOpening),
   borough: entrance([1712, 552, 156, 164],[148, 150],74,144),
@@ -107,4 +107,18 @@ export function shutterLift(bay:Workshop, t:number) {
   }
   const p=Math.min(1,Math.max(0,proximity));
   return p*p*(3-2*p);
+}
+
+// Airport artwork coordinates. Keep both waiting bays outside the straight
+// passenger route and reserve the last two HQ tiles along the entire curb.
+export function terminalPlaza() {
+  const {door:[centre,sill,half],art:[,edge]} = eastLots.airport;
+  return {
+    centre, sill, edge, clearHalf: half + 5,
+    bays: [-1,1].map(side => ({
+      seat: centre + side * 26,
+      lantern: centre + side * 13,
+      flowers: centre + side * 41,
+    })),
+  };
 }

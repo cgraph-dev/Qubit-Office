@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — O aeroporto ganhou uma galeria abobadada, relógio, bancos e praça recuada junto à travessia.
 - Cidade — A vegetação respeita a altura livre nas entradas do viaduto e da ponte do bonde.
 - Cidade — A torre mantém a vista livre ao seguir agentes ou passar o mouse sobre a visão geral.
 - Cidade — O rio do Bosque dos Vagalumes agora acompanha as quedas e a lagoa, com pedras, juncos e reflexos de correnteza.
