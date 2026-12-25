@@ -1,3 +1,4 @@
+import { drawPlatform, platforms } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
 import { commercialLots, commercialWalks, tradingRow } from './commercialPlan';
@@ -829,22 +830,8 @@ function* buildHarbor() {
       const train = trainAt(line, t);
       const rail = railLines[line];
       c.save();
-      for (const [x, y] of rail.stops) {
-        const edge = rail.y + Math.sign(y - rail.y) * 7;
-        c.fillStyle = '#28354b';
-        c.fillRect(x - 21, Math.min(edge, y), 42, Math.abs(edge-y));
-        c.fillStyle = '#b6b0a7';
-        c.fillRect(x - 20, Math.min(edge, y)+1, 40, Math.abs(edge-y)-2);
-        c.fillStyle = '#ffd45e';
-        for (let k=-19; k<20; k+=5) c.fillRect(x+k, edge + Math.sign(y-rail.y)*2, 4, 1);
-        // Keep signs in the platform band, clear of benches and the helipad.
-        const signY = Math.min(edge, y) - (line === 1 && y < edge ? 6 : 0);
-        c.fillStyle = '#1a3959';
-        c.fillRect(x-20, signY, 12, 7);
-        c.fillStyle = '#fdedbe';
-        c.font = 'bold 6px monospace';
-        c.textAlign = 'center';
-        c.fillText(rail.code,x-14,signY+5.5);
+      for(const platform of platforms[line]){
+        drawPlatform(c,platform,train.stopped && train.index+rail.origin===platform.x);
       }
       c.beginPath();
       const [ax, ay] = portals[(i - fleetSizes.length) * 2],

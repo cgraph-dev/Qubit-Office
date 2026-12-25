@@ -1,3 +1,4 @@
+import { fairSign } from './publicSigns';
 import { coversTramDeck } from './throughTram';
 import { shuttleRoad, terminalAccess } from './expansion';
 import { groundPitch } from '../../art/town/projection';
@@ -349,8 +350,8 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
   // Paint on the moving layer so the marquee and blooms resolve at camera scale.
   c.save();
   c.fillStyle = '#42243b';
-  c.translate(336, 0);
-  c.scale(.8, 1);
+  c.translate(fairSign.x, 0);
+  c.scale(fairSign.stretch, 1);
   c.translate(-335, 0);
   for (const x of [316, 351]) {
     c.fillRect(x, -66, 3, 21);
@@ -359,7 +360,7 @@ export function ridgeLife(c: CanvasRenderingContext2D, t: number) {
     c.fillStyle = '#42243b';
   }
   c.beginPath();
-  c.roundRect(315,-70,40,16,4);
+  c.roundRect(335-fairSign.width/2,fairSign.y,fairSign.width,fairSign.height,4);
   c.fill();
   c.strokeStyle = '#ffb859';
   c.lineWidth = .85;

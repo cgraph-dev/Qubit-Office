@@ -1,0 +1,52 @@
+import { groundPitch } from '../../art/town/projection';
+import { railLines } from './railSchedule';
+
+export const fairSign = { x:336, y:-70, width:40, height:16, stretch:.8 };
+
+// The train, painted platform and boarding point share one track origin.
+// Keep the route badge on the outside of the platform away from the train.
+export const platforms = railLines.map(line => line.stops.map(([x,y])=>{
+  const side=Math.sign(y-line.y);
+  const edge=line.y+side*7;
+  const top=Math.min(y,edge);
+  const sign={x:x-20,y:top,width:15,height:8};
+  return {x,y,side,edge,top,depth:Math.abs(edge-y),sign,code:line.code};
+}));
+
+function projected(x:number,y:number,width:number,height:number){
+  return {x:x*2,y:y*2*groundPitch,width:width*2,height:height*2*groundPitch};
+}
+
+const span=fairSign.width*fairSign.stretch;
+export const publicSigns=[
+  projected(fairSign.x-span/2,fairSign.y,span,fairSign.height),
+  ...platforms.flat().map(({sign:s})=>projected(s.x,s.y,s.width,s.height)),
+];
+
+export function drawPlatform(c:CanvasRenderingContext2D,platform:typeof platforms[number][number],boarding:boolean){
+  const {x,edge,side,top,depth,sign,code}=platform;
+  const accent=code==='T1'?'#65dcd0':'#ffb464';
+  c.save();
+  c.fillStyle='#28354b';
+  c.fillRect(x-21,top,42,depth);
+  c.fillStyle='#cec4b4';
+  c.fillRect(x-20,top+1,40,depth-2);
+  c.fillStyle='#a49d98';
+  for(let k=-12;k<20;k+=8)c.fillRect(x+k,top+1,.5,depth-2);
+  c.fillStyle='#ffd45e';
+  for(let k=-19;k<20;k+=5)c.fillRect(x+k,edge+(side>0?1:-2),4,1);
+  c.translate(sign.x,sign.y);
+  c.fillStyle='#152842';
+  c.fillRect(0,0,sign.width,sign.height);
+  c.fillStyle=accent;
+  c.fillRect(0,0,1.5,sign.height);
+  c.fillRect(2,0,sign.width-2,.6);
+  c.fillStyle='#fff2ca';
+  c.font='bold 6px monospace';
+  c.textAlign='center';
+  c.textBaseline='middle';
+  c.fillText(code,6.6,4.4);
+  c.fillStyle=boarding?'#8cffb6':'#667b90';
+  c.fillRect(11.5,3,2,2);
+  c.restore();
+}

@@ -1,3 +1,4 @@
+import { publicSigns } from './publicSigns';
 import {paintStreetOptics} from './streetOptics';
 import { zoneFor } from '../../art/town/blocks';
 import { addressById, addressDoor, addressLots, addressPose, beginAddressVisit, localAddresses } from './addressVisits';
@@ -284,7 +285,7 @@ export function cityMap(
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
   const lightLandings = thresholdLights(lots);
-  const facadeSigns = layers.flatMap(layer => layer.signBounds ?? []);
+  const facadeSigns = classic ? [] : publicSigns.concat(layers.flatMap(layer => layer.signBounds ?? []));
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
   const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
