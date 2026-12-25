@@ -27,3 +27,13 @@ it('skips the parked helicopter when a tracked walker hides the landing deck',()
   });
   for(const time of [0,1,59,60]) policePatrol(canvas,time,lots,policeHeight,true);
 });
+
+it('lands beyond the Bank frontage with the passenger on the paved approach', () => {
+  const [x, y, width] = lots.bank;
+  for (const time of [20, 21, 22, 23, 24]) {
+    const pose = policeFlight(time, lots, policeHeight);
+    expect(pose.x).toBeGreaterThan(x + width / 2);
+    expect(pose.y).toBeGreaterThan(y * groundPitch);
+    expect(pose.x - 46).toBeGreaterThan(x);
+  }
+});

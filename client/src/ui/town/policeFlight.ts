@@ -20,12 +20,12 @@ const ease = (u: number) => {
 export function policeFlight(clock: number, sites: Sites, roof: number) {
   const t = clock % 60;
   const [sx, sy] = sites.police;
-  const [bx, by] = sites.bank;
+  const [bx, by, width] = sites.bank;
   const [px, py, pw] = sites.prison;
   const homeX = sx,
     homeY = (sy - 2 * setback('police')) * groundPitch - 2 * (roof + patrolPadRise);
-  const bankX = bx + 46,
-    bankY = (by - 6) * groundPitch;
+  const bankX = bx + width * .56,
+    bankY = (by + 10) * groundPitch;
   const gateX = px + pw * 0.28,
     gateY = (py - 6) * groundPitch;
   const outbound = ease((t - 4) / 13),
@@ -176,7 +176,7 @@ export function policePatrol(c: C, clock: number, sites: Sites, roof: number, pa
   // A tracked walker can temporarily collapse the upper storeys.
   if (padHidden && (t<=2 || t>=59)) return;
   const run = ease((t - 15) / 4), board = ease((t - 22) / 3);
-  const runnerX = f.bankX - (46 + 29 * Math.sin(Math.PI * run)) * (1 - board);
+  const runnerX = f.bankX - ((f.bankX - sites.bank[0]) * (1 - run) + 46 * run) * (1 - board);
   const runnerY = f.bankY + 5 - 16 * (1 - run);
   const m = c.getTransform();
   const visible = (u: number, v: number) =>

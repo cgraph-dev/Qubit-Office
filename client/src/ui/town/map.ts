@@ -284,6 +284,7 @@ export function cityMap(
   const streetScale = cityScale.person;
   const lightStreets = streetLighting();
   const lightLandings = thresholdLights(lots);
+  const facadeSigns = layers.flatMap(layer => layer.signBounds ? [layer.signBounds] : []);
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);
   const lightCity = cityLighting(lots, layers, lightStreets);
   // Parallel projection: foreshorten north/south ground distances only.
@@ -2440,12 +2441,19 @@ export function cityMap(
     const gate = lots[highlightedPlace ?? ''];
     // Project the focused entrance from its ground anchor every frame.
     // The DOM plates can lag a camera move by one layout pass.
-    const exclusions = !classic && gate ? [...plates, new DOMRect(
+    const exclusions = plates.slice();
+    if (!classic && gate) exclusions.push(new DOMRect(
       ox + gate[0]*scale - Math.min(42,gate[2]*.32)*scale - 4,
       oy + gate[1]*groundY - Math.min(56*scale,gate[3]*groundY*.62) - 5,
       Math.min(84,gate[2]*.64)*scale + 8,
       Math.min(56*scale,gate[3]*groundY*.62) + 10,
-    )] : plates;
+    ));
+    for (const sign of facadeSigns) {
+      const left = ox + sign.x * scale, top = oy + sign.y * scale;
+      const w = sign.width * scale, h = sign.height * scale;
+      if (left < canvas.width && top < canvas.height && left + w > 0 && top + h > 0)
+        exclusions.push(new DOMRect(left - 3, top - 2, w + 6, h + 4));
+    }
     const trackedWalker = crowd.get(follow.value);
     const watch = trackedWalker ?? me;
     // A pin can uncover its own approach without hiding the walker behind

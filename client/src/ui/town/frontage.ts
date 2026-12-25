@@ -22,6 +22,7 @@ type C = CanvasRenderingContext2D;
 export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
   groundPass?: GroundPass;
+  signBounds?: {x:number; y:number; width:number; height:number};
   patrolPadHidden?: boolean;
   streetMask?: Path2D;
   streetCutout?: Path2D;
@@ -49,6 +50,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   g.translate(pad, pad + rise);
   const cavern = id === 'cave' || id === 'dungeon';
   const built = !cavern && id !== 'zoo';
+  let signBounds: StreetLayer['signBounds'];
   let lamp: ReturnType<typeof neonSign> | undefined;
   if (!built) {
     g.scale(w / 122, h / 65);
@@ -56,6 +58,13 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   } else {
     beginWindows(sprite, id);
     building(g, id, w / 2, h, w, h, (sign) => {
+      // Only the threshold follows ground projection. Signs stand upright.
+      signBounds = {
+        x: cx * 2 - w * sign.width / 100,
+        y: base * 2 * groundPitch - 2 * h * (1 - sign.v / 100),
+        width: 2 * w * sign.width / 100,
+        height: 2 * h * 14 / 100,
+      };
       lamp = neonSign(id, w, h, sign);
     }, rise);
     // A recessed return wall behind the street elevation. Its joints run
@@ -145,6 +154,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   const extra = id === 'tower' ? inspectionHeight(id,h) - h : 0;
   return {
     groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
+    signBounds,
     patrolPadHidden: id==='police' && !rise,
     streetMask: id === 'tower' ? cutout : undefined,
     streetCutout: id === 'tower' ? undefined : cutout,
