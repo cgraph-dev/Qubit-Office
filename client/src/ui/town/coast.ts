@@ -1,6 +1,6 @@
 import { coversTramDeck } from './throughTram';
 import { riverBed } from './fireflyRiver';
-import { passageLayers } from './passages';
+import { passageLayers, tradingGallery } from './passages';
 import { planBlocks } from '../../art/town/blocks';
 import { roadspec } from './roadProfiles';
 import { furnish } from './courtyardFurniture';
@@ -74,7 +74,7 @@ export function* coast(
   signals: { served: ReadonlySet<number>; phase: (index: number) => SignalPhase },
 ) {
   const blocks=planBlocks({...doors,...expanded});
-  const layers: StreetLayer[] = [...residentialLayers(), ...passageLayers()];
+  const layers: StreetLayer[] = [...residentialLayers(), ...passageLayers(), tradingGallery()];
   const tile = document.createElement('canvas');
   tile.width = cityWidth * 3;
   tile.height = cityHeight * 3;
@@ -544,6 +544,24 @@ export function* coast(
   c.restore();
   // One final asphalt pass trims every forecourt to the actual curved curb.
   paintSurface(c,carriageway,pavement,true);
+  // Shade the inside of the unified carriageway. A single contour leaves
+  // intersections open and carries the concrete drainage lip through bends.
+  c.save();
+  c.clip(carriageway,'evenodd');
+  const district = (color:string)=>{
+    const shade=c.createRadialGradient(724,435,225,724,435,390);
+    shade.addColorStop(0,color);
+    shade.addColorStop(1,'#15274b00');
+    return shade;
+  };
+  c.fillStyle=district('#11275284');
+  c.fillRect(334,45,780,780);
+  for(const [width,color] of [[5,'#12172f99'],[3,'#7c8799'],[1.45,'#ece2c8']] as const){
+    c.lineWidth=width;
+    c.strokeStyle=district(color);
+    c.stroke(carriageway);
+  }
+  c.restore();
   paintCircle(c,circle);
   paintCircle(c,entertainmentCircle);
 

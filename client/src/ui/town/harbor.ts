@@ -1,6 +1,6 @@
 import { cityRise } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
-import { commercialLots, commercialWalks } from './commercialPlan';
+import { commercialLots, commercialWalks, tradingRow } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -347,21 +347,21 @@ street(460, 504, 460, 524);
 street(600, 316, 604, 316, 604, 324, 756, 324, 772, 324, 772, 412, 756, 412, 600, 412);
 for (const walk of commercialWalks) street(...walk);
 street(772, 360, 820, 360, 824, 320);
-street(820, 360, 820, 408);
-street(756, 412, 756, 444, 816, 444, 816, 556, 1016, 556, 1016, 448, 944, 432, 944, 412, 836, 412);
+street(820, 360, 820, 372, 940, 372, 940, 352);
+street(756, 412, 756, 444, 816, 444, 816, 580, 1012, 580, 1012, 444, 988, 420, 920, 420, 872, 436, 816, 448);
 
-street(920, 444, 920, 556);
+street(920, 372, 920, 580);
 
-street(1120, 248, 1120, 288, 1120, 356, 1120, 424, 1076, 424, 1016, 452);
+street(1120, 248, 1120, 288, 1120, 356, 1120, 424, 1076, 424, 1012, 480);
 street(1076, 424, 1104, 424, 1104, 472, 1104, 516, 1164, 516);
 street(532, 524, 656, 524, 656, 504);
 // Use the east sidewalk of the marina junction. Cross at the zebra stripes.
-street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 576, 816, 556);
+street(568, 524, 568, 552, 552, 552, 552, 600, 800, 600, 816, 580);
 street(736, 600, 736, 632);
 street(600, 412, 600, 420, 532, 420);
 street(676, 460, 676, 600);
 street(676, 460, 700, 444, 756, 444);
-street(904, 556, 904, 592, 816, 592);
+street(904, 580, 904, 592, 816, 592);
 street(608, 600, 608, 632);
 street(608, 592, 608, 600);
 street(1144, 624, 1144, 728);
@@ -417,7 +417,7 @@ street(2212, 536, 2212, 576);
 // Tie both sidewalks of each new crossing to a through route.
 street(480, 112, 512, 112, 512, 120);
 street(424, 276, 424, 252, 460, 252, 460, 276);
-street(904, 556, 940, 556, 940, 632);
+street(904, 580, 940, 580, 940, 632);
 street(1016, 480, 1052, 480, 1100, 480);
 // Connect each shopfront before pruning road crossings and blocked parcels.
 for (const [id, [x, y, w]] of Object.entries(mainland)) {
@@ -428,6 +428,8 @@ for (const [id, [x, y, w]] of Object.entries(mainland)) {
 function connect() {
   const plan = new WalkGrid(network.w, network.h);
   plan.cells.fill(SEAT);
+  const {left,right,front,back}=tradingRow;
+  plan.fill(left/4,back/4,(right-left)/4+1,(front-back)/4+1,BLOCKED);
   for (const [id, [x, y, w, h]] of Object.entries(mainland)) {
     // These old destinations now hold the two residential lanes.
     if (id === 'castle' || id === 'dungeon') continue;

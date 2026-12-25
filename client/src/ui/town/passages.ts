@@ -1,4 +1,4 @@
-import { commercialLots } from "./commercialPlan";
+import { commercialLots, tradingRow } from "./commercialPlan";
 import { frontageWidth } from "../../art/town/projection";
 import { setback } from "../../art/town/forecourt";
 import { ledge } from "../../art/town/roofForms";
@@ -171,4 +171,64 @@ export function passageLayers(): StreetLayer[] {
       },
     };
   });
+}
+
+// A covered trading gallery on the block freed by removing the hairpin.
+// Its shutters face the public walk. The glazed roof stays below the avenue.
+export function tradingGallery(): StreetLayer {
+  const {left,right,front}=tradingRow;
+  const w=right-left, h=32;
+  const sprite=document.createElement('canvas');
+  sprite.width=w*4;
+  sprite.height=h*4;
+  const c=sprite.getContext('2d')!;
+  c.scale(4,4);
+  const {box}=tools(c);
+  const ink='#19263e',gold='#ffd48b',stone='#dfc5a1';
+  beginWindows(sprite,'exchange');
+  box(0,8,w,24,ink);
+  for(let i=0;i<8;i++){
+    const u=i*w/8, span=w/8;
+    box(u+1,10,span-2,19,'#36516b');
+    cutPane(c,u+1.5,11,span-3,6,i%3===0,true);
+    box(u+1,17,span-2,1,stone);
+    box(u+1.5,20,span-3,10,ink);
+    cutPane(c,u+2,21,span-4,7,i%3!==0,true);
+    box(u+span/2-.5,21,1,8,ink);
+    box(u+1,28,span-2,2,stone);
+    box(u,9,1,21,stone);
+    box(u,9,.5,21,'#fff2c8');
+    const cloth=['#9c4651','#256f71','#28476b','#256f71'][i%4];
+    for(let k=0;k<5;k++)box(u+k*span/5,18,span/5,3,k%2?'#fff3d4':cloth);
+    box(u,21,span,1,'#14173499');
+    box(u+2,30,span-4,1,gold);
+  }
+  for(let j=0;j<9;j++){
+    const inset=4-j*.5;
+    box(inset,j,w-inset*2,1,ink);
+    for(let x=6;x<w-6;x+=5){
+      box(x,j+1,4,1,j===2?'#bef6ff':j<5?'#5187a2':'#285175');
+    }
+  }
+  box(0,9,w,1,gold);
+  for(const u of [0,w/2-5,w-10]){
+    box(u,4,10,7,ink);
+    box(u+1,5,8,4,'#53717d');
+    box(u+1,5,8,1,stone);
+    for(let k=2;k<9;k+=2)box(u+k,6,1,3,ink);
+  }
+  return {y:front*2,paint(ctx,t,_open,night=0){
+    const m=ctx.getTransform(), x=left*2, y=front*2;
+    if((x+2*w)*m.a+m.e<0||x*m.a+m.e>ctx.canvas.width||y*m.d+m.f<0||
+       y*m.d+m.f-2*h*m.a>ctx.canvas.height)return;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(1,m.a/m.d);
+    ctx.fillStyle=grid.shadow;
+    ctx.fillRect(1,0,w*2,5);
+    ctx.imageSmoothingEnabled=m.a<2;
+    paintWindows(ctx,sprite,0,-2*h,w*2,h*2,t,night,undefined,false);
+    ctx.drawImage(sprite,0,-2*h,w*2,h*2);
+    ctx.restore();
+  }};
 }

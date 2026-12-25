@@ -1,4 +1,4 @@
-import { marketBend } from './commercialPlan';
+import { financeLink, marketBend } from './commercialPlan';
 import { roadspec } from './roadProfiles';
 import { tools } from '../../world/render/drawingTools';
 // Authored in harbor units. The renderer and Chromium geometry audit consume the same paths.
@@ -193,7 +193,7 @@ export function tunnel(c: CanvasRenderingContext2D, front: boolean, t = 0) {
 export const west =
   'M510 618 H448 Q415 618 396 606 L264 500 Q253 491 230 491 H62 Q18 491 18 448 V399 Q18 366 74 328 H282 Q312 328 312 358 V441 Q312 457 332 472 L392 529 Q400 537 426 537 H510';
 const commercialApproach =
-  marketBend + ' Q836 424 836 379 V352 Q836 325 883 351 L1009 422 Q1034 441 1034 479 V519';
+  marketBend + financeLink;
 const commercialReturn = ' Q963 618 944 618 H558';
 export const east = commercialApproach + ' Q1034 544 1018 560 L976 605' + commercialReturn;
 export const waterfrontCircuit = commercialApproach +
@@ -234,7 +234,7 @@ export const roads = [
   // Station approach below the tram and an exchange connection west
   // of the S bend. Neither cuts across the central fountain square.
   'M312 360L328 319H452Q468 319 468 303V284',
-  'M798 308V423',
+  'M798 308V424',
 ];
 // Road hierarchy used by the exterior renderer and the path audit. The first
 // spine keeps cross-island traffic predictable while collectors feed districts
@@ -275,7 +275,7 @@ export const junctions = [
   [534, 537],
   [534, 618],
   [734, 308],
-  [312, 328], [312, 360], [468, 284], [798, 308], [798, 423],
+  [312, 328], [312, 360], [468, 284], [798, 308], [798, 424],
   [496, 16],
   [496, 138],
   [1031, 535], [1136,535], [1260,535],
@@ -340,7 +340,7 @@ export const crossings = [
   [824, 308],
   [128, 491],
   [1100, 605],
-  [756, 424],
+  [756, 424], [920, 396],
   [608, 618],
   [736, 618],
   [500, 618],
@@ -367,7 +367,7 @@ function returns(x:number,y:number,arms:string) {
 export const turningBays = [
   ...[1608,2148].map(x=>returns(x,165,'WES')),
   returns(2284,165,'WS'),
-  returns(798,424,'WN'),
+  returns(798,424,'WEN'), returns(962,396,'WEN'),
   returns(1136,535,'WES'), returns(1136,605,'WEN'),
   returns(1260,535,'WNS'), returns(1608,368,'ENS'),
   returns(1608,396,'WNS'),

@@ -184,3 +184,21 @@ it('casts longer opposing shadows at low sun and bounds the tallest tower',async
   expect(noon[1]).toBeLessThan(dawn[1]);
   expect(castVector({progress:0,elevation:0},550)[0]).toBe(56);
 });
+
+it('keeps the finance boulevard tangent and clear of the covered trading row', async()=>{
+  const {financeLink,tradingRow}=await import('./commercialPlan');
+  const {track}=await import('./streetTrack');
+  const {roadspec}=await import('./roadProfiles');
+  const {left,right,front,back}=tradingRow;
+  const route=track('M790 424'+financeLink);
+  for(const [i,p] of route.entries()){
+    if(i) expect(p.x).toBeGreaterThanOrEqual(route[i-1].x);
+    if(p.x>=left&&p.x<=right)
+      expect(p.y-front).toBeGreaterThanOrEqual(roadspec.local.width/2+12);
+  }
+  for(let x=left;x<=right;x+=4){
+    for(let y=back;y<=front;y+=4)expect(network.walkable(x/4,y/4)).toBe(false);
+    expect(network.walkable(x/4,372/4)).toBe(true);
+  }
+  for(let y=372;y<=424;y+=4)expect(network.walkable(920/4,y/4)).toBe(true);
+});
