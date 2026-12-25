@@ -10,7 +10,7 @@ const wing = (style:Style,stone:string,metal:string,accent:string,...wings:Tier[
 // Secondary buildings rise behind the original street elevations. Leave
 // separate rooflines for civic pediments, stage domes and dispatch towers.
 export const districts:Record<string,Section>={
-  hall:wing('stone','#eac796','#674139','#ffcf69',[10,34,27,3],[34,68,46,4],[68,90,27,3]),
+  hall:wing('stone','#f6e8cd','#234273','#ffc55c',[3,28,21,3],[28,72,46,5],[72,97,21,3]),
   hotel:wing('balcony','#efd2a6','#154e54','#ffce70',[4,43,54,4],[43,76,38,3],[76,96,23,2]),
   police:wing('glass','#98acc1','#253b5b','#ffd772',[7,49,32,4],[49,85,52,3]),
   theatre:wing('stone','#ca8166','#5b2943','#ffce71',[13,29,15,3],[29,72,23,6],[72,87,15,3]),
@@ -32,10 +32,58 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number){
     c.fillStyle=color;
     c.fillRect(x,y,d,h);
   }
+  // The council chamber is a circular drum. Its side bays follow the
+  // same foreshortening as the roof rather than a rectangular office tier.
+  function chamber(mid:number, radius:number, top:number) {
+    const ellipse=(y:number,rx:number,ry:number,color:string)=>{
+      c.fillStyle=color;
+      c.beginPath();c.ellipse(mid,y,rx,ry,0,0,Math.PI*2);c.fill();
+    };
+    const spring=top+17;
+    rect(mid-radius,spring,radius*2,16-spring,ink);
+    for(let i=0;i<9;i++){
+      const angle=Math.PI*i/9;
+      const x=mid-radius*Math.cos(angle);
+      const width=radius*(Math.cos(angle)-Math.cos(angle+Math.PI/9));
+      const y=spring+4*Math.sin(angle);
+      rect(x,y,width,15-y,i<6?stone:'#8195b3');
+      if(width<2.8)continue;
+      rect(x+.5,y+3,width-1,18,metal);
+      cutPane(c,x+1,y+4,width-2,14,i===3||i===6,true);
+      rect(x+.5,y+8,width-1,.8,metal);
+      rect(x,y+21,width,1,accent);
+      rect(x,y+1,.65,20,'#fffef3');
+    }
+    ellipse(spring+2,radius+1,4,ink);
+    ellipse(spring+1,radius+1,4,stone);
+    ellipse(spring,radius+.5,4,metal);
+    for(let i=0;i<=17;i++){
+      const half=radius*Math.sqrt(1-(i/18)**2);
+      const y=spring-i;
+      rect(mid-half,y,half*2,1.3,ink);
+      const colors=['#25518b','#378ac4','#66c8ed','#3881c3','#2355a0','#1b3c70'];
+      for(let j=0;j<6;j++){
+        const a=mid-half*Math.cos(j*Math.PI/6);
+        const b=mid-half*Math.cos((j+1)*Math.PI/6);
+        rect(a+.5,y,b-a-.6,1.2,colors[j]);
+        rect(a,y,.55,1.2,j>3?'#a1c9ee':'#fff4c9');
+      }
+    }
+    ellipse(spring,radius,2.4,'#102b61');
+    ellipse(spring-.7,radius-.6,1.9,'#70b9ee');
+    rect(mid-4,top-1,8,2,ink);
+    rect(mid-3,top-5,6,4,metal);
+    rect(mid-2,top-4,4,2,accent);
+    rect(mid-.5,top-8,1,3,ink);
+  }
   const high=Math.max(...wings.map(t=>t[2]));
   for(const [a,b,height,bays] of wings){
     const x=w*a/100,span=w*(b-a)/100,y=-height;
-    const side=Math.min(8,span*.19),face=span-side;
+    if(id==='hall' && height===high){
+      chamber(w/2,span/2,y);
+      continue;
+    }
+    const side=Math.min(id==='hotel'?12:8,span*.22),face=span-side;
     const rows=Math.max(1,Math.round((height+5)/13)),floor=(height+6)/rows;
     const pitch=(face-3)/bays;
     // Roof and vertical return share the same vanishing offset.

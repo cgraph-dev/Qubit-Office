@@ -22,17 +22,19 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
   c.clip();
   c.fillStyle=groundFinish(c,'civic');
   c.fillRect(-w/2,-h/2,w,h);
-  for (const [radius, color] of [
-    [37, '#886a5c'],
-    [36, '#ffecbd'],
-    [35, '#987456'],
-    [33, '#f3d9b3'],
-  ] as const)
-    circle(radius, color);
-  for (let i = 0; i < 48; i++) {
-    c.rotate(Math.PI / 24);
-    c.fillStyle = i % 3 ? '#ac7556' : '#397979';
-    c.fillRect(-1.3, 29, 2.6, 3);
+  // Pale radial paving around the basin, with a continuous edge at each
+  // compass opening instead of a second ornamental ring of dots.
+  circle(39, '#806f65');
+  circle(38, '#fff3d4');
+  circle(37, '#ebd9b8');
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16;
+    c.strokeStyle='#baa585';
+    c.lineWidth=.55;
+    c.beginPath();
+    c.moveTo(29*Math.cos(a),29*Math.sin(a));
+    c.lineTo(37*Math.cos(a),37*Math.sin(a));
+    c.stroke();
   }
   for (let i = 0; i < 4; i++) {
     c.rotate(Math.PI / 2);
@@ -59,15 +61,26 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
       c.fillRect(u, v, 1.8, 1.7);
     }
   }
-  circle(24, '#70534877', 3);
-  circle(23, '#614e52', 1.5);
-  circle(23, '#fff2c7');
-  circle(21, '#85685a');
-  circle(20, '#237595');
-  circle(18, '#43b9c9');
-  circle(15, '#68d2cc');
-  circle(9, '#288ca5', 2);
-  circle(7, '#ffdf9a');
+  // A deep blue reflecting pool with a stepped limestone lip. The
+  // southern reveal gives the rim thickness in the projected ground plane.
+  circle(30, '#46344650', 3);
+  circle(29, '#24334d', 2);
+  circle(28, '#a47655', 1);
+  circle(28, '#fff6db');
+  circle(26, '#c6b7a2');
+  circle(25, '#fff3d1');
+  circle(24, '#193764');
+  circle(23, '#175597');
+  circle(21, '#207dd2',1);
+  circle(17, '#2da9ed',1);
+  circle(12, '#64dcff',1);
+  for(let i=0;i<4;i++){
+    c.rotate(Math.PI/2);
+    for(const [u,v] of [[-8,20],[3,18],[-13,14]]){
+      c.fillStyle='#b8f5ff';
+      c.fillRect(u,v,3,.65);
+    }
+  }
   c.restore();
   return {
     x: x * 2,
@@ -76,7 +89,7 @@ export function plaza(c: C, x: number, y: number, w: number, h: number): StreetL
       ctx.save();
       ctx.translate(x * 2, cy * 2);
       ctx.save();
-      ctx.scale(2.7,3.7);
+      ctx.scale(3.2,4.2);
       fountain(ctx,t,_night??0);
       ctx.restore();
       holiday(ctx, 'square', theme, t, w, h);

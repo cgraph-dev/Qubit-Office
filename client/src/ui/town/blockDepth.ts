@@ -47,24 +47,34 @@ export function courtyard(c:CanvasRenderingContext2D,id:string,w:number,tiers:re
   line(start,3,end-start,1,rim);
   for(const [a,b,height,bays] of tiers){
     const x=w*a/100, d=w*(b-a)/100, top=-height;
-    // Folded standing-seam copper roof with raised dormers.
-    line(x,top,d,18-top,ink);
-    for(let i=1;i<6;i++){
-      line(x+.7,top+i,d-1.4,1.1,['',rim,'#548687','#35666d','#2b5261','#183e53'][i]);
+    const depth=Math.min(d*.24,6);
+    const face=d-depth;
+    const lip=top+(bank?5:7);
+    line(x,lip,face,17-lip,ink);
+    returnWall(c,x+face,lip,17,depth,lip-top,stone,10);
+    // Stepped limestone coping on the bank, standing-seam copper on
+    // the cafe. Both slope back to the same party wall.
+    for(let i=0;i<lip-top;i++){
+      const left=x+depth*(1-i/(lip-top));
+      line(left,top+i,face,1.3,ink);
+      line(left+.8,top+i+.6,face-1.6,1,i===0?rim:bank?'#7894ad':'#286372');
+      if(!bank)for(let k=3;k<face-1;k+=3)line(left+k,top+i,.55,1.5,'#87d2ca');
     }
-    for(let j=2;j<d-1;j+=4)line(x+j,top+2,.65,3,'#9cc1af');
-    const pitch=(d-2)/bays;
-    for(let j=0;j<bays;j++){
-      const u=x+1+j*pitch;
-      line(u,top+6,pitch-.5,10-top,stone);
-      line(u,top+6,pitch-.5,1,rim);
-      line(u+.6,top+7,pitch-1.3,9-top,ink);
-      cutPane(c,u+1.4,top+8,pitch-3,6-top,(j+a)%3===0,true);
-      line(u+1,top+10,pitch-2,.6,ink);
-      line(u+pitch/2,top+8,.7,6-top,ink);
+    const floors=bank ? 1 : 2;
+    const row=(16-lip)/floors, pitch=(face-2)/bays;
+    for(let i=0;i<floors;i++){
+      const v=lip+i*row;
+      line(x,v,face,1.7,stone);
+      line(x,v,face,.6,rim);
+      for(let j=0;j<bays;j++){
+        const u=x+1+j*pitch;
+        line(u,v+1,pitch-.45,row-1,ink);
+        cutPane(c,u+.8,v+2,pitch-1.6,row-3,(i+j+a)%3===0,true);
+        line(u+.8,v+2,pitch-1.6,.7,'#c7ffff');
+        line(u+.8,v+row*.48,pitch-1.6,.5,'#284669');
+        line(u,v+1,.75,row-1,bank?'#f6dfaa':'#be7449');
+      }
     }
-    line(x,6,d,2,ink);
-    line(x,6,d,.7,rim);
   }
   // Turn the colonnade into the narrow joint between the two addresses.
   const edge=bank?-5:w-4;
