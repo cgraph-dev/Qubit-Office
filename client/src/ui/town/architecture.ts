@@ -398,8 +398,8 @@ export function building(
   } else if (id === 'suburb' || id === 'homes') {
     const lodge = id === 'suburb';
     const { canopy, inner, span, wings } = residentialElevation(w, h);
-    const frame = lodge ? '#284961' : '#613e42';
-    const trim = lodge ? '#68acaf' : '#db945b';
+    const frame = lodge ? '#234965' : '#153359';
+    const trim = lodge ? '#75babc' : '#4195b5';
     box(5, 20, 90, 77, lodge ? '#ffdc9b' : '#e88848');
     if (lodge) {
       for (let v = 26; v < 95; v += 5) {
@@ -407,10 +407,19 @@ export function building(
         r(6, v + 1, 88, .8, '#ffe4ae');
       }
     } else masonry(c, 6, 24, 88, 71, 4);
-    c.save();
-    c.scale(1, .49);
-    residentialRoof(c, lodge ? '#247baf' : '#d44324', lodge ? '#223953' : '#593345', '#deb579', lodge);
-    c.restore();
+    if(lodge){
+      c.save();
+      c.scale(1,.49);
+      residentialRoof(c,'#247baf','#223953','#deb579',true);
+      c.restore();
+    }else{
+      // The apartment lobby is a continuation of its glazed upper floors.
+      box(5,4,90,92,'#edd5a5');
+      masonry(c,6,6,88,88,5);
+      box(6,5,88,17,frame);
+      for(let j=0;j<7;j++)glass(8+j*12.2,7,10.8,12,j===1||j===5);
+      ledge(c,3,5,94,5,frame,gold);
+    }
     ledge(c, 4, 23, 92, 3, frame, cream);
     // The stairwell ends above the porch even where the rear street caps the roof.
     box(inner + 2, 26, 96 - 2 * inner, 69, frame);
@@ -431,8 +440,14 @@ export function building(
           r(x + u, 50, .8, 8, '#f4c985');
         }
       } else {
-        for (let u = 1; u < span; u += 4) r(x + u, 51, 1, 9, ink);
-        r(x, 52, span, 1, gold);
+        r(x,49,span,11,'#4689ab');
+        for(let d=0;d<3;d++){
+          const u=x+d*span/3;
+          cutPane(c,u+.6,49,span/3-1,10,d===1,true);
+        }
+        r(x,54,span,5,'#22678c75');
+        for(let u=1;u<span;u+=4) r(x+u,54,.7,6,ink);
+        r(x,54,span,1,gold);
       }
       ledge(c, x - 2, 60, span + 4, 4, frame, trim);
       glass(x, 66, span, 19, x > 50);
@@ -486,7 +501,17 @@ export function building(
       }
       // Recess the arch between the two bedroom wings.
       box(30, 47, 40, 48, '#214452');
-      for (const x of [30, 67]) ledge(c, x, 48, 3, 47, teal, gold);
+      // Vertical piers frame the lobby. A roof ledge here used to rise
+      // 47 units up across the bedroom windows instead of down to the sill.
+      for(const x of [30,66]){
+        box(x,48,4,47,teal);
+        r(x+.6,49,1,44,gold);
+        for(const y of [51,65,91])ledge(c,x-1,y,6,2,teal,cream);
+      }
+      for(const x of [35,45,55]){
+        glass(x,54,10,9,x===45);
+      }
+      ledge(c,34,65,32,2,teal,gold);
       ledge(c, 29, 46, 42, 3, '#714439', gold);
       box(31, 4, 38, 9, teal);
       box(40, 0, 20, 7, teal);
@@ -609,8 +634,12 @@ export function building(
           r(u, 70, 4, 1, '#a8ddd9');
         }
         ledge(c, x - 1, 75, 27, 2, frame, coping);
-        glass(x + 2, 78, 21, 10, true);
-        ledge(c, x, 88, 25, 3, '#60433a', coping);
+        for(const d of [0,8,16]){
+          cutPane(c,x+1+d,77,7,12,d!==8,true);
+          r(x+1+d,77,.5,12,'#8bdcff');
+        }
+        ledge(c,x,89,25,3,frame,coping);
+        for(let u=1;u<25;u+=3)r(x+u,90,1,3,'#6282a6');
       }
     }
     box(37, 26, 26, 68, med ? '#fbfbef' : '#456896');
@@ -820,7 +849,7 @@ export function building(
     const signY = facadeSignY(w,h,49,id);
     const bank = id === 'bank';
     const exchange = id === 'exchange';
-    const stone = bank ? '#d9b786' : exchange ? '#456581' : '#307272';
+    const stone = bank ? '#f5dba5' : exchange ? '#3461a4' : '#167f8c';
     const edge = bank ? '#804e39' : exchange ? '#254360' : '#164150';
     box(4,17,92,80,stone);
     masonry(c,5,19,90,76,bank ? 4 : 5);
@@ -831,7 +860,19 @@ export function building(
     ledge(c,4,signY+12,92,4,edge,cream);
     for (const x of [10,70]) {
       box(x,signY+17,20,78-signY,edge);
-      glass(x+2,signY+19,16,72-signY,true);
+      if(bank){
+        glass(x+2,signY+19,16,72-signY,true);
+        for(const d of [5,10,15])r(x+d,signY+19,.8,72-signY,edge);
+      }else{
+        const top=signY+18;
+        r(x+1,top,18,91-top,'#146e9e');
+        for(const d of [1,7,13]){
+          cutPane(c,x+d,top,5.3,90-top,d===7,true);
+          r(x+d,top,.5,90-top,'#a9eeff');
+        }
+        r(x+1,top+4,18,1,gold);
+        ledge(c,x-1,top,22,3,edge,'#8bd9f9');
+      }
       ledge(c,x-1,91,22,3,stone,gold);
       for (const u of [x-5,x+20]) {
         box(u,signY+16,5,80-signY,bank ? cream : stone);
