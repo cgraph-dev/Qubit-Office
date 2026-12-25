@@ -39,6 +39,63 @@ export function streetDoor(c: CanvasRenderingContext2D,id:string,x:number,y:numb
   c.clip();
   c.imageSmoothingEnabled=false;
   c.drawImage(streetRoom(id,'door'),0,0,w,h);
-  doorLeaves(c,w,h,style,streetMechanism(id),open,true);
+  const kind=streetMechanism(id);
+  doorLeaves(c,w,h,style,kind,open,true);
+  reflectEntrance(c,w,h,kind,open);
   c.restore();
+}
+
+// Work in the same leaf coordinates as doorLeaves. The revealed room must
+// stay untouched, even when only a sliver of the moving leaf remains.
+function reflectEntrance(c:CanvasRenderingContext2D,w:number,h:number,kind:Mechanism,open:number) {
+  const slide=kind==='slide', span=w/2;
+  const n=Math.round(span*(slide ? 1-open : Math.cos(open*Math.PI/2)));
+  if(n<=0)return;
+  const box=(x:number,y:number,b:number,k:number,color:string)=>{
+    c.fillStyle=color;
+    c.fillRect(x,y,b,k);
+  };
+  for(const side of [0,1]){
+    c.save();
+    if(side){c.translate(w,0);c.scale(-1,1);}
+    if(slide){
+      c.beginPath();
+      c.rect(0,2,n,h-3);
+      c.clip();
+      c.translate(n-span,0);
+    }else{
+      const lift=Math.round(5*Math.sin(open*Math.PI/2));
+      c.transform(1,lift/(n+1),0,1,0,-lift);
+    }
+    if(kind==='gate'){
+      for(let x=0;x<n;x+=4)box(x,7,1,h-9,'#b9e8ff99');
+      for(const y of [9,h-6])box(0,y,n,.65,'#fff6ca');
+    }else if(slide||n>7){
+      const width=slide?span:n, y=slide?4:6, depth=slide?h-12:8;
+      const glass=c.createLinearGradient(0,y,0,y+depth);
+      glass.addColorStop(0,'#defaff');
+      glass.addColorStop(.15,'#77c1db');
+      glass.addColorStop(.65,'#416c94');
+      glass.addColorStop(1,'#213e62');
+      c.fillStyle=glass;
+      c.fillRect(3,y,width-6,depth);
+      // A stepped skyline below the sky reflection and paired highlights.
+      for(let i=3;i<width-3;i++){
+        const size=1+(i*3+side)%Math.floor(depth/2);
+        box(i,y+depth-size,1,size,'#13274688');
+        if(size>3 && i%2)box(i,y+depth-2,.6,1,'#ffd899');
+        const t=(side?width-4-i:i-3)/(width-6);
+        box(i,y+depth*(.68-t*.63),1,depth*.16,'#e1ffff8c');
+        box(i,y+depth*(.9-t*.63),1,.6,'#fffefa99');
+      }
+      box(3,y,.7,depth,'#d4faff');
+      box(width-3,y,1,depth,'#122438');
+      if(slide){
+        box(width-4,13,1.6,7,'#10203e');
+        box(width-4,13,.85,6,'#ffdf95');
+        box(width-4,13,1.5,1,'#fff8df');
+      }
+    }
+    c.restore();
+  }
 }
