@@ -1,4 +1,3 @@
-import type { Opening } from './civicGallery';
 import { courtyard, returnWall } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
@@ -15,7 +14,7 @@ const blocks: Record<string,Block> = {
   tower: {stone:'#c8e3f2',metal:'#23457e',accent:'#50e3fa',wings:[[0,28,70,3],[28,78,150,4],[78,100,77,2]]},
   exchange:{stone:'#f7d8ac',metal:'#2c446c',accent:'#ffba65',wings:[[3,34,12,3],[34,71,23,4],[71,97,9,2]]},
   brokerage:{stone:'#c5d6da',metal:'#225769',accent:'#8af3d2',wings:[[1,61,27,4],[61,100,20,3]]},
-  tech:{stone:'#d0e7f2',metal:'#275183',accent:'#67dfff',wings:[[1,37,8,3],[37,84,7,4],[84,100,2,2]]},
+  tech:{stone:'#d0e7f2',metal:'#275183',accent:'#67dfff',wings:[[1,37,30,3],[37,84,71,4],[84,100,43,2]]},
   market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[1,27,6,2],[27,73,19,4],[73,99,9,2]]},
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,22,2],[38,99,15,4]]},
 };
@@ -36,16 +35,12 @@ export function behindUpperFloors(id:string,cx:number,base:number,w:number,h:num
     dx >= (left-50)*w/50-12 && dx <= (right-50)*w/50+12 && dy<h+extra+8
   ) ?? false;
 }
-export function streetCutout(id:string,cx:number,base:number,w:number,h:number,rise:number,opening?:Opening){
+export function streetCutout(id:string,cx:number,base:number,w:number,h:number,rise:number){
   const path=new Path2D();
   path.rect(-10000,-10000,30000,30000);
   for(const [a,b,e] of blocks[id].wings){
     const high=h+e*rise/cityRise(id)-6;
     path.rect(2*cx+(a-50)*w/50,2*(base-high/groundPitch),(b-a)*w/50,2*(high-20)/groundPitch);
-  }
-  if(opening){
-    const {pier,high,low}=opening;
-    path.rect(2*cx-w+2*pier,2*(base-high/groundPitch),2*(w-2*pier),2*(high-low)/groundPitch);
   }
   return path;
 }
@@ -216,6 +211,15 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         r(x,y+3,d,2,'#17264280');
       }
     }
+    if(id==='tech' && a!==37 && rise){
+      for(let j=1;j<floors;j+=2){
+        const y=roof+3+j*pitch;
+        r(x-.5,y-2,d+1,3.5,ink);
+        r(x,y-2,d,1.3,'#e1f4ef');
+        r(x,y-.7,d,.8,'#62b1c8');
+        r(x,y+1,d,1.5,'#12254375');
+      }
+    }
     // Raised parapets and roof gardens step down into the lower streets.
     if(d>22 && e<cityRise(id) && id!=='market'){
       for(let j=4;j<d-3;j+=3){
@@ -256,17 +260,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       disc(mid,cy,6.6,accent);
       disc(mid,cy,4,ink);
       for(let j=0;j<6;j++)r(mid+1+j,cy+1+j,2.6,2.6,'#ffd57b');
-      // Compact roof plant keeps the tower detailed without becoming a
-      // floating prop. The mast and HVAC housings share the HQ brass/glass
-      // palette and remain inside the projected crown.
-      r(mid-16,roof-17,32,1,ink);
-      r(mid-13,roof-21,8,4,ink);
-      r(mid-12,roof-20,6,2,'#41677d');
-      r(mid+5,roof-21,8,4,ink);
-      r(mid+6,roof-20,6,2,'#41677d');
-      r(mid-.45,roof-29,.9,12,ink);
-      r(mid-1.6,roof-30,3.2,1.2,accent);
-      r(mid-.5,roof-31,.9,1,lit);
     }
     if(id==='exchange' && a===34){
       for(let j=0;j<10;j++){
@@ -315,11 +308,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       }));
     }
     if(id==='tech' && a===37 && rise){
-      const mid=x+d/2, cy=roof+4;
-      c.save();
-      c.translate(mid,cy);
-      c.scale(.64,.64);
-      c.translate(-mid,-cy);
+      const mid=x+d/2, cy=roof+14;
       disc(mid,cy,12,ink);
       disc(mid,cy,2.6,accent);
       c.strokeStyle=accent;
@@ -329,7 +318,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         c.ellipse(mid,cy,9,3.8,i*Math.PI/3,0,Math.PI*2);
         c.stroke();
       }
-      c.restore();
     }
   }
   // Continuous shopfront below the independently stepped office slabs.
@@ -470,7 +458,7 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     }
     if(id==='tech' && a===37 && rise){
       c.fillStyle='#fffbcf';
-      c.fillRect((a+b)*w/200-4.5+5.76*Math.cos(time*2)-.7,y+10.3+2.43*Math.sin(time*2),1.4,1.4);
+      c.fillRect((a+b)*w/200-4.5+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
     }
   }
   c.restore();

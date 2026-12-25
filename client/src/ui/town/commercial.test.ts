@@ -214,3 +214,13 @@ it('keeps the finance boulevard tangent and clear of the covered trading row', a
   }
   for(let y=376;y<=424;y+=4)expect(network.walkable(920/4,y/4)).toBe(true);
 });
+
+it('retains the stepped office elevations even where they project over traffic', async()=>{
+  const {roofSection,cityRise}=await import('./metropolitan');
+  const {groundPitch}=await import('../../art/town/projection');
+  for(const [id,heights] of [['tower',[70,150,77]],['tech',[30,71,43]]] as const){
+    expect(roofSection(id).map(section=>section[2])).toEqual(heights);
+    const top=doors[id][1]-setback(id)-(facadeHeight(id,doors)+cityRise(id))/groundPitch;
+    expect(top).toBeLessThan(292);
+  }
+});
