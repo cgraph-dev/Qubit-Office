@@ -70,7 +70,33 @@ async function run() {
     await press();
     await hq.tap({timeout:4000});
     await dialog.waitFor({state:'detached',timeout:4000});
-    await capture('office');
+    // Closing the map can precede the first painted frame by several ticks.
+    // Check the composited viewport so an opaque transition cannot pass.
+    await page.locator('canvas:visible').first().waitFor({timeout:4000});
+    const deadline = Date.now()+5000;
+    for (;;) {
+      const frame = await page.screenshot();
+      const painted = await page.evaluate(async png => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,'+png;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0, 40, 80);
+        const pixels = ctx.getImageData(0, 12, 40, 56).data;
+        let bright = 0;
+        for (let i=0; i<pixels.length; i+=4) {
+          if (pixels[i]+pixels[i+1]+pixels[i+2]>300) bright++;
+        }
+        return bright>40*56*0.1;
+      }, frame.toString('base64'));
+      if (painted) {
+        fs.writeFileSync(path.join(out,'office.png'), frame);
+        break;
+      }
+      assert.ok(Date.now()<deadline, 'HQ stayed blank after the map closed');
+      await page.waitForTimeout(100);
+    }
     assert.deepEqual(errors, []);
     console.log('HQ hold, pan, pinch, cancellation and tap passed');
   } finally {
