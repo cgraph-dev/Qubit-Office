@@ -58,7 +58,8 @@ export function roofDeck(c: C, id: string) {
   const poly = (color: string, ...points: number[]) => {
     c.fillStyle = color;
     c.beginPath();
-    for (let j = 0; j < points.length; j += 2) c.lineTo(points[j], points[j + 1]);
+    if (points.length >= 2) c.moveTo(points[0], points[1]);
+    for (let j = 2; j < points.length; j += 2) c.lineTo(points[j], points[j + 1]);
     c.closePath();
     c.fill();
   };
