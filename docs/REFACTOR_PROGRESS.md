@@ -260,3 +260,13 @@ exterior building branches. All city facades now receive the same restrained
 glass reflection, cool side falloff and grounded sill treatment. Interiors and
 simulation geometry were unchanged. Focused exterior tests, typecheck, facade
 audit and production build passed under commit `50625964`.
+
+### Metropolitan facade detail pass — 2026-12-27
+
+Deepened the shared HQ facade treatment with clipped curtain-wall mullions,
+floor bands, controlled specular reflection strips and a grounded base edge.
+This applies to both metropolitan and legacy exterior branches while leaving
+interiors and simulation geometry unchanged. Focused exterior tests, typecheck,
+city audit, street-closure audit, facade audit and production build passed.
+The strict street-surface gate still reports the pre-existing `[4118,532]`
+fixture mismatch and remains open.
