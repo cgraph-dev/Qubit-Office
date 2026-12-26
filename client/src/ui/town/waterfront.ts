@@ -14,7 +14,8 @@ import { cargoStacks, freightAt, freightHalfWidth, freightLanes, shippingOffice 
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
-import { dispatchAt } from './dispatch';
+import { receivingBay, transferAt } from './dispatch';
+import { asphalt } from './streetMaterials';
 import { crossing } from './yacht';
 import { beachPier, cityHeight, cityWidth } from './geography';
 import { streetProp } from './streetProps';
@@ -86,6 +87,34 @@ function officeEntry(c:C) {
   entranceSteps(c,'port',x,step,half+1);
 }
 
+// Tie the private drive into the customs slab after laying the dock floor.
+// The cart transfers from the west, leaving the east wheel guide continuous.
+function unloadingPad(c:C) {
+  const {x,stop,bumper,half}=receivingBay;
+  const r=pen(c);
+  c.save();
+  c.fillStyle=asphalt(c);
+  c.fillRect(x-half,stop,2*half,bumper-stop);
+  for(const side of [-1,1]){
+    const u=x+side*(half-1);
+    r(u-.75,stop-6,1.5,bumper-stop+6,ink);
+    r(u-.45,stop-6,.9,bumper-stop+6,sun);
+    for(const y of [650,656,662])r(u-.75,y,1.5,1.2,pale);
+  }
+  r(x-half-1,bumper-2,2*half+2,3,ink);
+  for(let u=x-half;u<x+half;u+=4)r(u,bumper-1.6,2,1.7,sun);
+  for(const u of [x-5,x+2])r(u,bumper-4,3,2,'#191a32');
+  // Inset transfer rollers along the warehouse edge.
+  r(217,657,50,7,ink);
+  for(let u=218;u<267;u+=3){
+    r(u,658,2,5,'#566378');
+    r(u,658,.7,5,'#adbec0');
+  }
+  r(217,657,50,.8,'#efbd76');
+  r(217,663,50,.8,'#efbd76');
+  c.restore();
+}
+
 export function dock(c: C) {
   const r = pen(c);
   // The receiving yard opens onto a continuous timber apron. Keep the centre
@@ -93,6 +122,7 @@ export function dock(c: C) {
   r(4, 659, 308, 113, '#544959');
   c.fillStyle=groundFinish(c,'transit');
   c.fillRect(5,660,306,96);
+  unloadingPad(c);
   c.fillStyle=groundFinish(c,'coast');
   c.fillRect(5,756,306,14);
   const {x:office,step}=shippingOffice;
@@ -292,9 +322,8 @@ function quayLife(c: C, t: number) {
     r(x - 3, y - 10, 7, 2, '#ffcb88');
     r(x, y - 10, 1, 5, pale);
   }
-  const call = dispatchAt('depot', t).stop;
-  const pickup = Math.max(0, 1 - Math.abs(call - 2) / 4);
-  cart(224 + pickup * 39, 659, call >= 2 && pickup > 0);
+  const transfer=transferAt(t);
+  cart(transfer.x,transfer.y,transfer.loaded);
   // A wind front travels east across the three warehouse pennants.
   for (const x of sheds) {
     const mast = x - 28;

@@ -1,3 +1,4 @@
+import { garageCrossingY } from './dispatch';
 import { residences } from './residential';
 import { groundPitch } from '../../art/town/projection';
 import { springSite } from './highlands';
@@ -179,4 +180,11 @@ it('leaves a direct path from each entertainment door to the stop and keeps the 
     for(let j=y;j<=curb;j+=4)expect(network.walkable(x/4,j/4),id).toBe(true);
     for(let i=u;i<=x;i+=4)expect(network.walkable(i/4,curb/4),id).toBe(true);
   }
+});
+
+it('carries the relocated garage zebra all the way across the service lane',()=>{
+  for(let x=260;x<=296;x+=4){
+    expect(walking.walkable(x/4,garageCrossingY/4),String(x)).toBe(true);
+  }
+  expect(walking.walkable(276/4,532/4)).toBe(false);
 });

@@ -1,3 +1,5 @@
+import { scheduledTraffic } from './transit';
+import { reserveDeparture, journeyPhase, type Journey } from './journeys';
 import { expect, it } from 'vitest';
 import { directions, streetFleet, walking } from './harbor';
 import { advanceWalker, queueWalkers, stationPassingOffset, traffic } from './yielding';
@@ -64,4 +66,38 @@ it('separates opposing sprites on the deck and merges them at the kerbs',()=>{
   expect(offset(584,8)).toBe(0);
   expect(offset(688,-8)).toBe(0);
   expect(offset(591,8)).toBe(-3.5);
+});
+
+it('protects the crossing during scheduled station boarding and clears the queues',()=>{
+  const rides=scheduledTraffic();
+  for(let i=0;i<5;i++){
+    const trip:Journey={line:0,from:0,to:1,service:'bus',destination:'depot'};
+    reserveDeparture(trip,0,rides.passengers.values());
+    rides.passengers.set(String(i),trip);
+  }
+  const first=rides.passengers.get('0')!;
+  expect(rides.passengers.get('4')!.departure).toBeGreaterThan(first.departure!);
+  const {vehicles}=streetFleet();
+  const people=Array.from({length:16},(_,i)=>{
+    const y=i%2?584:688;
+    return {x:216,y,route:directions(216,y,216,1272-y)};
+  });
+  let boarding=false,full=false;
+  for(let frame=-48;frame<24*72;frame++){
+    const t=first.departure!+frame/24;
+    const fleet=rides.fleet(t);
+    boarding ||= journeyPhase(first,t)==='boarding';
+    full ||= fleet[first.vehicle!].bus?.seats===15;
+    const waiting=vehicles.advance(1/24,people,fleet,s=>rides.forecast(t+s),false,stationWarning(t));
+    const queued=queueWalkers(people),hold=serviceTraffic(t,null);
+    for(const p of people){
+      if(!p.route.length)continue;
+      if(!waiting.has(p)&&!queued.has(p)&&!hold(p))advanceWalker(p,1/24,false,hold);
+      if(Math.abs(p.y-656)<22)
+        expect(fleet.some(v=>Math.abs(v.y-656)<22 && Math.abs(v.x-p.x)<30)).toBe(false);
+    }
+    if(full && people.every(p=>!p.route.length))break;
+  }
+  expect(boarding && full).toBe(true);
+  expect(people.every(p=>!p.route.length)).toBe(true);
 });

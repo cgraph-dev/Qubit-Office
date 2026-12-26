@@ -1,3 +1,4 @@
+import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { groundPitch } from '../../art/town/projection';
@@ -44,6 +45,8 @@ export function lightSites() {
       head<=s.y+s.height+10 && y>=s.y-4))return;
     // A pole just south of the curb can still cover the stripes with its head.
     const top = y - (path ? 11 : 17);
+    // The depot crossing belongs to the service lane, outside the public zebra list.
+    if(Math.abs(x-receivingBay.x)<19 && top<garageCrossingY+12 && y>garageCrossingY-11)return;
     // A pole on the far curb can project its light directly onto a carriage.
     if(rails.some(line=>line.some(p=>Math.abs(p.x-x)<=13 && p.y>=top-10 && p.y<=y+16)))return;
     if(zebras.some(z => {

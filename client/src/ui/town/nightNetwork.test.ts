@@ -1,3 +1,4 @@
+import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { clubDecks } from './marinaPlan';
@@ -84,4 +85,9 @@ it('keeps projected light heads clear of both railway alignments',()=>{
     const top=y-(path?11:17);
     expect(rails.every(p=>Math.abs(p.x-x)>13 || p.y<top-10 || p.y>y+16)).toBe(true);
   }
+});
+
+it('keeps projected lamp heads clear of the garage crossing',()=>{
+  expect(lightSites().filter(({x,y,path})=>Math.abs(x-receivingBay.x)<19 &&
+    y-(path?11:17)<garageCrossingY+12 && y>garageCrossingY-11)).toEqual([]);
 });

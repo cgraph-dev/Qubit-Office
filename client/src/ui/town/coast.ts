@@ -59,7 +59,7 @@ import {
   tunnel,
 } from './geography';
 import { dock, dockLights, pier } from './waterfront';
-import { accessLanes, serviceRoads } from './dispatch';
+import { receivingBay, accessLanes, depotLanes, depotMarkings, serviceRoads } from './dispatch';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
 import { streetProp } from './streetProps';
@@ -181,6 +181,10 @@ export function* coast(
       if ((x < 75 && y > 195 && y < 258) || !c.isPointInPath(shore, 3 * x, 3 * y)) return;
       const reach=k*(s.width/2+s.ay*.05);
       const bounds={left:x-reach,right:x+reach,top:y-s.ay*k/groundPitch,bottom:y+(s.height-s.ay)*k/groundPitch};
+      // The service centreline ends at the truck axle. Reserve the full
+      // receiving pad, gate posts and the transfer cart beyond that endpoint.
+      if(overlaps({left:214,right:receivingBay.x+13,top:receivingBay.gate-13,
+        bottom:receivingBay.bumper+1},bounds))return;
       if(facades.some(f=>overlaps(f,bounds)) || !planted(bounds))return;
       if (kind === 'flowers' && x < 166 && y > 70 && y < 193) {
         // Wildflowers grow directly out of the moss here. Reserve the
@@ -518,6 +522,8 @@ export function* coast(
   c.lineJoin = 'round';
   const carriageway = streetSurface(cityWidth,cityHeight,g=>{
     g.lineWidth=roadspec.local.width;g.stroke(roads);
+    // Trace the spur and avenue together, including the diagonal merge.
+    g.lineWidth=15;g.stroke(depotLanes());
     g.fill(new Path2D(apron));
     g.beginPath();
     g.arc(entertainmentCircle.x,entertainmentCircle.y,21,0,Math.PI*2);
@@ -825,8 +831,9 @@ export function* coast(
   const serviceArea=new Path2D(carriageway);
   serviceArea.rect(-64,-64,cityWidth+128,cityHeight+128);
   c.clip(serviceArea,"evenodd");
-  serviceRoads(c, driveways);
+  serviceRoads(c);
   c.restore();
+  depotMarkings(c);
   for (const { x, y, offset, width } of aprons) {
     // Maintenance pad at the left stall. Only the right stall has a through lane.
     const left = x - offset - width / 2;

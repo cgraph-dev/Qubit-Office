@@ -3,7 +3,7 @@ import { bays, maintenanceLift, parkedDepth, serviceLots } from './serviceDoors'
 import { groundPitch } from '../../art/town/projection';
 import { it, expect } from 'vitest';
 import { lines, timetable } from './journeys';
-import { serviceGate, motorShoulder, dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
+import { garageCrossingY, apronGuides, receivingBay, transferAt, serviceGate, motorShoulder, dispatchAt, fireControl, servicePeriod, serviceTraffic } from './dispatch';
 
 it('opens each shutter, drives continuously, stays to work and returns before closing', () => {
   for (const site of ['fire', 'depot'] as const) {
@@ -167,4 +167,39 @@ it('holds both T1 approaches before the road or track and lets walkers clear the
     expect(hold({x:216,y:584,route:[224,584]})).toBe(false);
   }
   expect(serviceTraffic(14,null)({x:216,y:688,route:[216,680]})).toBe(false);
+});
+
+it('keeps the loading cart off both truck routes until the truck is parked',()=>{
+  let loaded=false;
+  for(let frame=0;frame<servicePeriod.depot*24;frame++){
+    const t=frame/24;
+    const cart=transferAt(t);
+    for(const bypass of [true,false]){
+      const truck=dispatchAt('depot',t,null,bypass);
+      if(cart.x>224 || cart.loaded){
+        expect(truck.x).toBe(receivingBay.x);
+        expect(truck.y).toBe(receivingBay.stop);
+        expect(cart.x+7).toBeLessThanOrEqual(truck.x-7);
+        expect(serviceGate('depot',t,null,bypass).open).toBe(1);
+      }
+    }
+    loaded ||= cart.loaded;
+  }
+  expect(loaded).toBe(true);
+  expect(transferAt(6).x).toBe(224);
+  expect(transferAt(9)).toMatchObject({x:261,loaded:true});
+  expect(transferAt(12)).toEqual(transferAt(6));
+});
+
+it('stops cargo lane paint before the crossings, gate and bumper',()=>{
+  for(const [[a,b],[x,y]] of apronGuides){
+    if(a===x){
+      expect(b).toBeGreaterThan(garageCrossingY+3);
+      expect(y).toBeLessThan(621);
+    }else{
+      expect(a).toBeGreaterThan(229);
+      expect(x).toBeLessThan(receivingBay.x-16);
+    }
+  }
+  expect(receivingBay.bumper).toBeGreaterThan(receivingBay.stop+8);
 });

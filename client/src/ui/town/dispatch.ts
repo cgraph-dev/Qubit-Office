@@ -13,6 +13,8 @@ function parked(id: Site): Point {
 }
 // Harbor units. Leave the right-hand shutter, turn on the apron and
 // join the service lane. Only the fire run uses the public avenue.
+export const garageCrossingY=544;
+export const receivingBay = {x:275, stop:654, gate:643, bumper:664, half:8} as const;
 const drives: Record<Site, Point[]> = {
   fire: [
     parked('fire'),
@@ -37,8 +39,8 @@ const drives: Record<Site, Point[]> = {
     [229, 636],
     [265, 636],
     [271, 637],
-    [275, 641],
-    [275, 654],
+    [receivingBay.x, 641],
+    [receivingBay.x, receivingBay.stop],
   ],
 };
 const link: Point[] = [
@@ -83,15 +85,76 @@ export function cargoControl(){
     return requested===null?undefined:cargoBarriers[requested];
   },get pending(){return requested!==null && current===(requested===1);}};
 }
-export function accessLanes() {
+function lanePath(lines: readonly Point[][]) {
   const path = new Path2D();
-  for (const [first, ...rest] of roadLines) {
+  for (const [first, ...rest] of lines) {
     path.moveTo(...first);
     for (const pt of rest) path.lineTo(...pt);
   }
   return path;
 }
-export function serviceRoads(c: C, path: Path2D) {
+export function depotLanes() {
+  return lanePath([drives.depot,link,apron]);
+}
+export function accessLanes() {
+  return lanePath(roadLines);
+}
+
+// The two cargo routes share an asphalt yard. Mark their straight runs
+// once, leaving the gate sweep and pedestrian crossings free of dashes.
+export const apronGuides = [
+  [[275, garageCrossingY+9],[275, 616]],
+  [[233, 636],[255, 636]],
+  [[233, 649],[249, 649]],
+] satisfies Point[][];
+export function depotMarkings(c:C) {
+  c.save();
+  c.lineCap='butt';
+  c.strokeStyle='#f3d288';
+  c.lineWidth=.7;
+  c.setLineDash([4,4]);
+  c.stroke(lanePath(apronGuides));
+  c.setLineDash([]);
+  c.fillStyle='#ffecc2';
+  for(const [x,y] of [[222,624],[275,garageCrossingY],[275,624]]){
+    for(let i=0;i<6;i++)c.fillRect(x-7+i*2.5,y-3,1.3,6);
+  }
+  for(const side of [-1,1]){
+    for(let y=garageCrossingY+10;y<615;y+=8){
+      c.fillRect(275+side*6.5-.6,y,1.2,1.5);
+    }
+  }
+  for(const [x,y] of [[222,629],[275,garageCrossingY+5],[275,619]]){
+    c.fillRect(x-6,y,12,.9);
+  }
+  // Painted separator tapers before the common turn into customs.
+  c.beginPath();
+  c.moveTo(228,642.5);
+  c.lineTo(234,640);
+  c.lineTo(250,640);
+  c.lineTo(256,642.5);
+  c.lineTo(250,645);
+  c.lineTo(234,645);
+  c.closePath();
+  c.clip();
+  c.fillStyle='#333248';
+  c.fillRect(228,640,28,5);
+  c.fillStyle='#f6c577';
+  c.fillRect(228,640,28,.8);
+  c.fillRect(228,644.2,28,.8);
+  c.strokeStyle='#e7b765';
+  c.setLineDash([]);
+  c.lineWidth=1.2;
+  c.beginPath();
+  for(let u=224;u<258;u+=4){
+    c.moveTo(u,645);
+    c.lineTo(u+4,640);
+  }
+  c.stroke();
+  c.restore();
+}
+export function serviceRoads(c: C) {
+  const path=lanePath([drives.fire,secureDrive.slice(3)]);
   const pavement = asphalt(c);
   c.save();
   c.lineJoin = 'round';
@@ -104,9 +167,13 @@ export function serviceRoads(c: C, path: Path2D) {
   ] as const) {
     c.strokeStyle = color;
     c.lineWidth = width;
-    if (width < 1) c.setLineDash([4, 4]);
-    c.stroke(path);
+    if (width < 1) {
+      c.setLineDash([4, 4]);
+      c.stroke(path);
+      c.setLineDash([]);
+    } else c.stroke(path);
   }
+
   c.fillStyle = pavement;
   c.fillRect(982, 610, 16, 14);
   c.fillRect(976, 667, 28, 34);
@@ -135,7 +202,7 @@ export function serviceRoads(c: C, path: Path2D) {
   c.fillRect(268, 509, 14, 10);
   c.fillRect(1219, 598, 20, 14);
   // Recessed channels and reflective kerb studs leave the zebras clear.
-  for (const [x,start,end] of [[275,542,616],[990,628,666],[1295,630,710]]) {
+  for (const [x,start,end] of [[990,628,666],[1295,630,710]]) {
     for (const d of [-1,1]) {
       const u=x+d*6.5;
       c.fillStyle='#25263c';
@@ -148,16 +215,13 @@ export function serviceRoads(c: C, path: Path2D) {
       }
     }
   }
-  for(const [x,y] of [[275,633],[990,638],[990,658]]) {
+  for(const [x,y] of [[990,638],[990,658]]) {
     c.fillStyle='#ffe2a1';
     c.fillRect(x-6,y,12,1);
     for(let i=0;i<6;i++) c.fillRect(x-6+i*2,y+1.6,1,1);
   }
   c.fillStyle = '#fff0d4';
   for (const [x, y] of [
-    [222, 624],
-    [275, 532],
-    [275, 624],
     [1295, 606],
   ]) {
     for (let i = 0; i < 6; i++) c.fillRect(x - 7 + i * 2.5, y - 3, 1.3, 6);
@@ -395,12 +459,21 @@ function response(c: C, t: number, stop: number, leak: boolean) {
   c.restore();
 }
 export function serviceGate(id: Site, t: number, incident: Incident | null,bypass=false) {
-  const x = id === 'fire' ? 990 : 275;
-  const y = id === 'fire' ? 648 : 643;
+  const x = id === 'fire' ? 990 : receivingBay.x;
+  const y = id === 'fire' ? 648 : receivingBay.gate;
   const unit = dispatchAt(id, t, incident,bypass);
   const distance = Math.hypot(unit.x-x,unit.y-y);
   const authorized = unit.call === 'prison' || unit.call === 'cargo';
   return {x,y,open: authorized ? clamp((36-distance)/16) : 0};
+}
+
+// The cart arrives on the left of the truck during its six-second dwell.
+// Use the same stop clock for both routes. Return before the gate closes.
+export function transferAt(t:number) {
+  const call=dispatchAt('depot',t).stop;
+  const u=clamp(Math.min(call/2,(6-call)/2));
+  const pickup=u*u*(3-2*u);
+  return {x:224+(receivingBay.x-14-224)*pickup,y:660,loaded:call>=3 && call<6};
 }
 
 export function dispatch(c: C, t: number, foreground: boolean, incident: Incident | null,bypass=false) {

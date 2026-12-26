@@ -407,7 +407,8 @@ export function scheduledTraffic(){
         const { count } = timetable(line);
         for (let vehicle = 0; vehicle < count; vehicle++) points.push(position(line, slot / 4, vehicle));
       }
-      if (predictions.size >= 12) predictions.delete(predictions.keys().next().value!);
+      // T1 looks ahead 13 quarter-seconds. Retain the entire moving window.
+      if (predictions.size >= 16) predictions.delete(predictions.keys().next().value!);
       predictions.set(slot, points);
     }
     return points;
