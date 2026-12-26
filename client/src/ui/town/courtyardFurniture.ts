@@ -68,17 +68,19 @@ export function courtyardFurniture(c:C) {
     lotFloor(c,'grove',x-17,583,34,14,5);
   }
   for(const [x] of cafeSeats){
-    lotFloor(c,'grass',x-13,399,26,40,7);
-    lotFloor(c,'grass',x-13,470,26,27,6);
+    // Each café lot has two seating bays. The shared HQ-scale tables keep a
+    // readable walking aisle while removing the previous one-table void.
+    lotFloor(c,'grass',x-27,399,54,40,7);
+    lotFloor(c,'grass',x-27,470,54,44,6);
     const tree=streetProp('tree',x,480);
     c.drawImage(tree.canvas,x-tree.ax,482-tree.ay,tree.width,tree.height);
   }
-  // Keep the 3756 approach clear between the outdoor tables.
+  // Keep the 3756 approach clear between the outdoor tables. Two tables per
+  // lot give each café a lived-in terrace without narrowing the footpath.
   for(const x of [3731,3781]) {
-    cafe(c,x,479);
-    // Two low garden rails leave the north-south aisle and the east-west
-    // walk at 504 open. No second floor texture under the garden furniture.
-    bed(c,x-16,496,32,x<3756?2:1);
+    for(const dx of [-13,13]) cafe(c,x+dx,479);
+    for(const dx of [-13,13]) cafe(c,x+dx,511);
+    bed(c,x-22,496,44,x<3756?2:1);
   }
   for(const [x,y] of cafeSeats){
     const tree=streetProp('tree',x,y);

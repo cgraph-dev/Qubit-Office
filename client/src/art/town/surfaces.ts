@@ -55,12 +55,12 @@ function buildTexture(style:keyof typeof paving) {
     // Match joint spacing at the plaza edge. Start alternate rows half a
     // slab offscreen so the running bond crosses the texture seam.
     const civic = style === 'civic';
-    g.fillStyle = civic ? '#c1a581' : '#9a9da0';
+    g.fillStyle = '#c1a581';
     g.fillRect(0,0,tile.width,tile.height);
     for (let row=0; row<tile.height/TILE; row++) {
       const y = row*TILE;
       for (let x=-(row%2)*TILE; x<tile.width; x+=2*TILE) {
-        g.fillStyle = paving[style].base;
+        g.fillStyle = style === 'promenade' ? '#b79b78' : paving[style].base;
         g.fillRect(x,y,2*TILE-1,TILE-1);
         g.fillStyle = (row*3 + x/TILE) % 5 === 0 ? '#3d508410' : '#ffebc511';
         g.fillRect(x,y,2*TILE-1,TILE-1);
@@ -69,6 +69,10 @@ function buildTexture(style:keyof typeof paving) {
         g.fillRect(x,y+1,1,TILE-2);
         g.fillStyle = '#493f5217';
         g.fillRect(x,y+TILE-2,2*TILE-1,1);
+        if (style === 'promenade') {
+          g.fillStyle = '#8f765c18';
+          g.fillRect(x + TILE, y, 1, TILE - 1);
+        }
       }
     }
   } else if (style === 'street') {

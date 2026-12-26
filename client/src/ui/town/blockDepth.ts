@@ -203,10 +203,16 @@ export function flightDeck(c:CanvasRenderingContext2D,cx:number,cy:number,width:
   const {run,lift}=join;
   const edge=left+width;
   returnWall(c,edge,front,bottom,run,lift,trim,5);
+  // The vertical apron is a contained roof fascia. Its contact shadow and
+  // inset face keep the pad from bleeding into the host facade below.
+  c.fillStyle='#10182b66';
+  c.fillRect(left-1,front+1,width+2,bottom-front+1);
   c.fillStyle='#142238';
   c.fillRect(left,front,width,bottom-front);
   c.fillStyle='#49637b';
-  c.fillRect(left+.6,front+.7,width-1.2,bottom-front-1);
+  c.fillRect(left+.8,front+1,width-1.6,Math.max(1,bottom-front-1.8));
+  c.fillStyle='#7fa8bd66';
+  c.fillRect(left+1,front+1,width-2,.7);
   c.fillStyle=trim;
   c.fillRect(left,front,width,.6);
   for(let i=0;i<8;i++)c.fillRect(left+(i+.25)*width/8,front+1.25,width/16,.6);
