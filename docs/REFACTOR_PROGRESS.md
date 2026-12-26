@@ -62,7 +62,7 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Broad citywide art replacement remains the first incomplete item. The shared facade overlay prototype was removed after contact-sheet inspection found detached marks. Resume with a stable sprite-space replacement, then rerun the full facade and weather evidence.
+- [ ] **Resume here.** Broad facade treatment is now implemented in authored sprite space with source-atop clipping. The contact sheet is clean. Continue with the remaining individual art outliers and full weather evidence.
 - [x] Attribute composite marking misses, separate fixture checks and clear south signal heads. [Evidence](VISUAL_QA.md#signal-and-facade-attribution).
 - [x] East-west passing and tracked pedestrian visibility at 34 crossings. [Evidence](VISUAL_QA.md#east-west-pedestrian-passing).
 - [x] Separate walkers at 2032,368, step the west Cabaret wing, mask barracks street glow and align commercial side glazing. [Evidence](VISUAL_QA.md#commercial-floors-and-eastern-crossing).

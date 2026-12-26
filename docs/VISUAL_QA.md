@@ -476,3 +476,8 @@ Checks passed after the pass. `npm run build`, `npm run typecheck`, and 31 Vites
 ### Street audit follow-up — 2026-12-26
 
 The street closure audit exposed a stale junction entry at `[312,328]`. That coordinate was a quadratic control point rather than a road centerline. Removing it from the junction manifest restored the actual topology contract. `check-city-street-closures.cjs` now reports 19,488 connected centerline cells under normal conditions and 14 single-closure scenarios. `check-city-audit.cjs` passes with 11 destinations, 110 route pairs, 4 primary roads, 7 collectors, 53 crossings and 7 city systems.
+
+
+### Broad facade treatment — 2026-12-26
+
+Every built exterior now receives a clipped HQ-derived reflection and depth tint in authored sprite space. The pass is source-atop, so it only modifies painted facade pixels and cannot create detached geometry. Evidence is `file:///home/trick/Projects/Qubit-City-Review/world-dec25/broad-pass7/all-day.png`. The 41-display and 34-facade day/dusk/night checks passed after commit `924827ab`.
