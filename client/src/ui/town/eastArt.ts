@@ -16,7 +16,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -736,10 +736,11 @@ function perimeter(c:C) {
   for(const side of [0,1]){
     c.save();
     if(side){c.translate(148,0);c.scale(-1,1);}
-    // Narrow side returns and full front railings leave the centre walk open.
-    box(1,37,4,100,'#303841');
-    box(2,37,1,100,'#a8b8a4');
-    for(let y=40;y<134;y+=15){
+    // The barracks enclose the rear. Only fence the open yard below the bays.
+    const start = guardLane.sill;
+    box(1,start,4,137-start,'#303841');
+    box(2,start,1,137-start,'#a8b8a4');
+    for(let y=start+2;y<124;y+=14){
       panel(0,y,6,6,'#657978');
       box(1,y+1,4,1,'#eed089');
     }
