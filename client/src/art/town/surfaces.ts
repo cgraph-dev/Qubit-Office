@@ -92,6 +92,11 @@ function buildTexture(style:keyof typeof paving) {
     g.fillStyle = light;
     g.globalAlpha = .19;
     g.fillRect(0,0,tile.width,tile.height);
+    // Shared HQ palette wash keeps lot aprons, courtyards and connectors in
+    // one material family while preserving each district's texture pattern.
+    g.globalAlpha = .045;
+    g.fillStyle = '#d7bd93';
+    g.fillRect(0,0,tile.width,tile.height);
   }
   return tile;
 }
