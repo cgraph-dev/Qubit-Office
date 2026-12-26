@@ -1,3 +1,4 @@
+import type { Occluder } from './trackedWalker';
 import { deckSlope } from './blockDepth';
 import {districts} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
@@ -24,6 +25,7 @@ export type StreetLayer = {
   /** Light spill only, composited after the night wash and before aircraft. */
   groundPass?: GroundPass;
   signBounds?: {x:number; y:number; width:number; height:number}[];
+  occluder?: Occluder;
   patrolPadHidden?: boolean;
   streetMask?: Path2D;
   streetCutout?: Path2D;
@@ -156,6 +158,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   return {
     groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
     signBounds,
+    occluder: built ? {source:sprite,left,top:y*groundPitch+top-y,width,height} : undefined,
     patrolPadHidden: id==='police' && !rise,
     streetMask: id === 'tower' ? cutout : undefined,
     streetCutout: id === 'tower' ? undefined : cutout,

@@ -1,0 +1,64 @@
+import type { Sprite } from '../../art';
+import { groundPitch } from '../../art/town/projection';
+import { cityScale } from '../../art/town/cityScale';
+
+// World X and projected world Y, before camera translation and zoom.
+export type Occluder = {
+  source: HTMLCanvasElement;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+// Keep a building at its actual height as the followed walker passes behind.
+// Only the intersection of solid facade pixels and the current pose gets ink.
+export function walkerTrace() {
+  let mask: CanvasRenderingContext2D | undefined;
+  let pose: Sprite | undefined;
+  let left = 0, top = 0, alpha = 0, covered = false;
+  const size = cityScale.person;
+  function reset(){
+    pose = undefined;
+    covered = false;
+  }
+  function follow(sprite: Sprite, x: number, y: number, opacity: number, lift = 0){
+    pose = sprite;
+    left = x - size*sprite.ax;
+    top = y*groundPitch - size*(sprite.ay+lift);
+    alpha = opacity;
+    covered = false;
+  }
+  function behind(wall: Occluder){
+    if (!pose || alpha <= 0) return;
+    const { width, height } = pose.canvas;
+    const dx = wall.left-left, dy = wall.top-top;
+    if (dx >= width*size || dy >= height*size || dx+wall.width <= 0 || dy+wall.height <= 0) return;
+    const g = mask ??= document.createElement('canvas').getContext('2d')!;
+    if (!covered) {
+      if (g.canvas.width !== width) g.canvas.width = width;
+      if (g.canvas.height !== height) g.canvas.height = height;
+      g.clearRect(0,0,width,height);
+      g.imageSmoothingEnabled = false;
+      covered = true;
+    }
+    g.drawImage(wall.source,dx/size,dy/size,wall.width/size,wall.height/size);
+  }
+  function paint(c: CanvasRenderingContext2D){
+    if (!covered || !mask || !pose) return;
+    const { width, height } = pose.canvas;
+    mask.save();
+    mask.globalCompositeOperation = 'source-in';
+    mask.drawImage(pose.canvas,0,0);
+    mask.globalCompositeOperation = 'source-atop';
+    mask.fillStyle = '#6defff94';
+    mask.fillRect(0,0,width,height);
+    mask.restore();
+    c.save();
+    c.globalAlpha *= alpha*.83;
+    c.imageSmoothingEnabled = c.getTransform().a < 1;
+    c.drawImage(mask.canvas,left,top/groundPitch,width*size,height*size/groundPitch);
+    c.restore();
+  }
+  return { reset, follow, behind, paint };
+}

@@ -1,3 +1,4 @@
+import { walkerTrace } from './trackedWalker';
 import { publicSigns } from './publicSigns';
 import {paintStreetOptics} from './streetOptics';
 import { zoneFor } from '../../art/town/blocks';
@@ -284,6 +285,7 @@ export function cityMap(
   // The camera is the only zoom transform. A seated or moving agent
   // occupies the same world units as an actor in the activity layers.
   const streetScale = cityScale.person;
+  const trace = walkerTrace();
   const lightStreets = streetLighting();
   const lightLandings = thresholdLights(lots);
   const facadeSigns = classic ? [] : publicSigns.concat(layers.flatMap(layer => layer.signBounds ?? []));
@@ -2517,6 +2519,7 @@ export function cityMap(
     }
     const trackedWalker = crowd.get(follow.value);
     const watch = trackedWalker ?? me;
+    trace.reset();
     // A pin can uncover its own approach without hiding the walker behind
     // a different frontage. Following a session takes priority over pins.
     const approachPoint = !trackedWalker && gate && !drag && scale >= .78
@@ -2553,7 +2556,8 @@ export function cityMap(
           (scale >= .78 && now >= inspectAfter && !drag && !quiet.checked)
         );
         const visibleLayer = inspect && layer.skyline ? layer.skyline()
-          : layer.reveal?.(watch) ?? (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
+          : (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
+        if (visibleLayer.occluder) trace.behind(visibleLayer.occluder);
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
         streetMask ??= visibleLayer.streetMask;
         if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);
@@ -3122,6 +3126,7 @@ export function cityMap(
         bicycle(c,false,ambient.night);
         c.restore();
       }
+      if (!classic && p === watch) trace.follow(sprite,x,y,opacity,lane!==undefined ? 6 : 0);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay - (lane!==undefined ? 6 : 0));
       if (typeof photo==='number' && photo>1 && photo<3) {
         c.fillStyle='#24304c';
@@ -3240,6 +3245,7 @@ export function cityMap(
     }
     paintHosts(Infinity);
     foreground(Infinity);
+    trace.paint(c);
     // Excursions may start at the gate and then walk north of its depth row.
     // Keep only the elevated roof and lanterns above pedestrians.
     if (!classic && ox+264*scale>0 && ox+180*scale<canvas.width &&
