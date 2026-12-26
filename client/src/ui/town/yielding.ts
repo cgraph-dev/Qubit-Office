@@ -88,11 +88,14 @@ function inStationPassage(x:number,y:number) {
 // Passing lanes affect only the drawn foot anchor. Reservations and route
 // endpoints stay on the original spine. Merge before turning on the sidewalk.
 const northSouth = new Map<number, typeof zebras>();
+const eastWest = new Map<number, typeof zebras>();
 for (const z of zebras) {
-  if (z.verticalRoad || z===stationZebra) continue;
-  const column=northSouth.get(z.x*2) ?? [];
-  column.push(z);
-  northSouth.set(z.x*2,column);
+  if (z===stationZebra) continue;
+  const index=z.verticalRoad ? eastWest : northSouth;
+  const key=2*(z.verticalRoad ? z.y : z.x);
+  const line=index.get(key) ?? [];
+  line.push(z);
+  index.set(key,line);
 }
 
 export function crossingOffset(p:Pedestrian) {
@@ -102,12 +105,22 @@ export function crossingOffset(p:Pedestrian) {
     const edge=Math.min(p.y-2*stationCrossing.north,2*stationCrossing.south-p.y);
     return direction*7*Math.min(1,edge/14);
   }
-  const crossings=northSouth.get(p.x);
-  if(crossings)for(const z of crossings){
-    const edge=2*z.reach+12-Math.abs(p.y-2*z.y);
-    if(edge>0)return direction*9*Math.min(1,edge/16);
+  return direction*passingLane(northSouth.get(p.x),p.y,9);
+}
+
+function passingLane(line:typeof zebras | undefined, along:number, width:number) {
+  if(line)for(const z of line){
+    const edge=2*z.reach+12-Math.abs(along-2*(z.verticalRoad ? z.x : z.y));
+    if(edge>0)return width*Math.min(1,edge/16);
   }
   return 0;
+}
+
+// Sort on the same foot position that we paint. The narrower causeways
+// have shorter approaches but still use a twelve-unit wide zebra.
+export function crossingDepth(p:Pedestrian) {
+  if(p.route[1]!==p.y)return p.y;
+  return p.y+Math.sign(p.route[0]-p.x)*passingLane(eastWest.get(p.y),p.x,10);
 }
 
 // Coordinates in the street simulation are half the walking sprite coordinates.

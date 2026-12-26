@@ -2,7 +2,7 @@ import { scheduledTraffic } from './transit';
 import { reserveDeparture, journeyPhase, type Journey } from './journeys';
 import { expect, it } from 'vitest';
 import { directions, streetFleet, walking } from './harbor';
-import { advanceWalker, queueWalkers, crossingOffset, traffic } from './yielding';
+import { advanceWalker, queueWalkers, crossingDepth, crossingOffset, zebras, traffic } from './yielding';
 import { trainAt, stationWarning } from './railSchedule';
 import { serviceTraffic } from './dispatch';
 
@@ -133,4 +133,23 @@ it('separates opposing eastern pedestrians and merges before the curb turns',()=
   expect(crossingOffset({...north,route:[4056,736]})).toBe(0);
   expect(crossingOffset({...north,route:[]})).toBe(0);
   expect([...queueWalkers([north,{...north}])]).toHaveLength(1);
+});
+
+it('keeps opposing feet on separate sides of every east-west crossing and merges at the curb', () => {
+  const sites=zebras.filter(z=>z.verticalRoad);
+  expect(sites).toHaveLength(26);
+  for(const z of sites){
+    const x=z.x*2,y=z.y*2;
+    for(const dir of [-1,1]){
+      const at=(d:number)=>({x:x+d,y,route:[x+d+dir*8,y]});
+      expect(crossingDepth(at(0))).toBe(y+dir*10);
+      expect(crossingOffset(at(0))).toBe(0);
+      for(const side of [-1,1]){
+        expect(crossingDepth(at(side*(2*z.reach+4)))).toBe(y+dir*5);
+        expect(crossingDepth(at(side*(2*z.reach+12)))).toBe(y);
+      }
+    }
+    expect(crossingDepth({x,y,route:[]})).toBe(y);
+    expect(crossingDepth({x,y,route:[x,y+8]})).toBe(y);
+  }
 });

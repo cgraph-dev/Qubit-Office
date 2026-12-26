@@ -75,7 +75,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdWalks, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { stationWarning } from './railSchedule';
-import { crossingOffset, strideFrame, advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
+import { crossingDepth, crossingOffset, strideFrame, advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { flights } from './ridgeWildlife';
@@ -2688,8 +2688,9 @@ export function cityMap(
     if (!quiet.checked) dispatchResidents(commuting.size?residentsHere.filter(l=>!commuting.has(l.name)):residentsHere, residentStops, directions, clock, booked, ambient.hour,
       classic || ctx.store.replaying ? undefined : p => life.prefer('local/'+p.seed,ambient.hour,currentWeather()==='rain'), classic ? undefined : vacantSince);
     const passers = residentsHere.map(l => ['resident/' + l.name, l.person] as const);
-    for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => a[1].y - b[1].y)) {
-      paintHosts(p.y);
+    const depthOf = (p: typeof me) => classic ? p.y : crossingDepth(p);
+    for (const [id, p] of [...crowd, ...passers, ['', me] as const].sort((a, b) => depthOf(a[1]) - depthOf(b[1]))) {
+      paintHosts(depthOf(p));
       const local = localByWalker.get(p);
       if (local) {
         const toWork=commuting.has(local.name);
@@ -2724,7 +2725,7 @@ export function cityMap(
           : phase === 'leaving' ? approach(site, age - yard - stayLength(site, indoorSeconds), true)
           : !classic && !p.route.length && p.pause > clock && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
-        const x = Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
+        const x = Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (stop?.x ?? 0)), y = Math.round(depthOf(p) + (stop?.y ?? 0));
         const pin = local.pin;
         if (!positionPin(pin, x, y, site === 'pool')) continue;
         foreground(y);
@@ -2772,7 +2773,7 @@ export function cityMap(
       const mode = yacht ? tr('Iate') : trip?.service === 'tram' && !rail ? tr('Bonde') : rail ? rail.code + ' · ' + (trip?.service === 'tram' ? tr('Bonde') : tr('Trem')) : trip && rides.modes.find((m) => m[0] === trip.service)?.[1];
       if (phase === 'riding' && !yacht) {
         if (!draw || (trip?.line === throughTramLine && !onTramSpan(p.x/2,p.y/2))) continue;
-        foreground(p.y);
+        foreground(depthOf(p));
         describe(id, tr('Em viagem · {0}', [mode ?? tr('Transporte')]), p.x, p.y - (29 + 13 * labelScale) / pitch);
         if ((!rail && trip?.service !== 'bus') || follow.value === id) {
           caption((p===me ? visitor.identity().name : idle.get(id)!.name) + ' · ' + mode, p.x, p.y, true);
@@ -2855,7 +2856,7 @@ export function cityMap(
             : Math.max(0, 1 - (clock - p.exitAt) / thresholdSeconds)
           : Math.min(1, (clock - p.entered) * 2.5, (p.pause - clock) * 2.5);
         p.dir = doorstep ? (p.exitAt === undefined ? 'up' : 'down') : clock - p.entered < 0.5 ? 'up' : 'down';
-        foreground(p.y);
+        foreground(depthOf(p));
         if (draw && entry < 1) {
           c.save();
           c.translate(doorstep?.x ?? 0, doorstep?.y ?? 0);
@@ -2867,7 +2868,7 @@ export function cityMap(
         }
         if (entry >= 1) continue;
       } else p.inside = '';
-      foreground(p.y);
+      foreground(depthOf(p));
       if (p.afterVisit && !trip && !p.pending && !p.outside && !p.inside &&
           !p.destination && !p.route.length && !returning(id) && clock >= p.pause && !quiet.checked) {
         const back = returnTrip(p.x, p.y, p.afterVisit, lots, directions);
@@ -3086,7 +3087,7 @@ export function cityMap(
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
           : Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
-        y = lane ?? resting?.[1] ?? Math.round(p.y + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
+        y = lane ?? resting?.[1] ?? Math.round(depthOf(p) + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       c.globalAlpha = opacity;
       {
