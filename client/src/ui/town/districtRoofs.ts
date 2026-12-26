@@ -116,7 +116,10 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     // Shaded and sunlit standing seams follow each meridian.
     for(const u of [-.86,-.49,0,.49,.86]){
       c.beginPath();
-      for(let j=0;j<=17;j++)c.lineTo(mid+u*radius*Math.sqrt(1-(j/18)**2),spring-j);
+      for(let j=0;j<=17;j++){
+        const x=mid+u*radius*Math.sqrt(1-(j/18)**2), y=spring-j;
+        if(j===0)c.moveTo(x,y); else c.lineTo(x,y);
+      }
       c.lineWidth=.65;c.strokeStyle=u>0?'#99bdee':'#fff4cf';c.stroke();
     }
     ellipse(spring,radius,2.4,'#102b61');
