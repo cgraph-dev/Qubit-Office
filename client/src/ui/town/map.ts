@@ -638,7 +638,15 @@ export function cityMap(
   // Scale the existing hit grid and canvas as a single layer. Reflowing
   // every percentage-positioned site for each wheel event stalls input.
   world.style.transformOrigin = fringe.style.transformOrigin = '0 0';
+  // Only keep framing a stationary arrival. Manual navigation and follow
+  // take ownership immediately, including during a panel transition.
+  let arrivalView: {x:number;y:number;zoom:number;inset:number;refresh:()=>void} | undefined;
   function camera(gesture = false, bottomInset = 0) {
+    if(arrivalView){
+      if(gesture || cx!==arrivalView.x || cy!==arrivalView.y || zoom!==arrivalView.zoom)
+        arrivalView=undefined;
+      else bottomInset=arrivalView.inset;
+    }
     dirty = true;
     const w = map.clientWidth,
       h = map.clientHeight;
@@ -804,7 +812,11 @@ export function cityMap(
       : id==='airport' ? {x,y:y-158,w:780,h:440}
       : id==='garden' ? {x,y:y-182,w:650,h:486}
       : destinationFrame(id);
-    frameDestination(arrival,48,id==='tower'?1.4:3.8,24);
+    const refresh=()=>{
+      const inset=frameDestination(arrival,48,id==='tower'?1.4:3.8,24);
+      arrivalView={x:cx,y:cy,zoom,inset,refresh};
+    };
+    refresh();
   }
   // Road rides can end at any public entrance. Rail retains its own stops.
   // Arrive on the pavement, never inside a venue or past an entry notice.
@@ -942,11 +954,20 @@ export function cityMap(
     }).dataset.ridge = '';
   const ro = new ResizeObserver(() => {
     if (tools.matches(':popover-open')) anchorTools();
-    camera();
+    if(arrivalView)arrivalView.refresh();
+    else camera();
   });
   ro.observe(map);
   const feedPanel = document.getElementById('ui-feed');
-  const feedObserver = new ResizeObserver(queueCaptions);
+  let settleArrival: number | undefined;
+  const feedObserver = new ResizeObserver(()=>{
+    queueCaptions();
+    // Wait for CSS height transitions to settle instead of zooming every frame.
+    window.clearTimeout(settleArrival);
+    if(arrivalView)settleArrival=window.setTimeout(()=>arrivalView?.refresh(),90);
+  });
+  const notifications=map.closest('.ui-root')?.querySelector('.ui-toasts');
+  if(notifications && !classic)feedObserver.observe(notifications);
   if (feedPanel && !classic) feedObserver.observe(feedPanel);
   map.onwheel = (e) => {
     dismissTower();
@@ -1627,7 +1648,8 @@ export function cityMap(
   // framing a destination, so free pan, overview and follow keep the full map.
   function frameDestination(area: { x: number; y: number; w: number; h: number }, limit: number, maxScale = Infinity, footroom = 0) {
     const w = map.clientWidth, h = map.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h) return 0;
+    arrivalView=undefined;
     const fit = Math.min(w / extentW, h / (extentH * pitch));
     const bounds = map.getBoundingClientRect();
     const feed = document.getElementById('ui-feed')?.getBoundingClientRect();
@@ -1651,6 +1673,7 @@ export function cityMap(
     cx = area.x;
     cy = area.y + (bottomInset - topInset) / (2 * fit * zoom * pitch);
     camera(false, classic ? 0 : bottomInset);
+    return bottomInset;
   }
   function showDistrict(id: string) {
     cancelWheel();
@@ -3452,6 +3475,7 @@ export function cityMap(
       cancelAnimationFrame(captionFrame);
       ro.disconnect();
       feedObserver.disconnect();
+      window.clearTimeout(settleArrival);
       settings.remove();
       ctx.setMapCamera?.();
       parent.removeEventListener('keydown', key);
