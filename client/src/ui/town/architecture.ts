@@ -228,6 +228,10 @@ export function building(
   if (metropolis(c,id,w,h,rise)) {
     banner(id==='tower'?'QUBIT HQ':names[id],night?'#922059':ink,100-32*100/h);
     door();
+    // Apply the shared HQ material language to the modern facade as well as
+    // the legacy branch. This keeps glass, edge falloff and reflections
+    // consistent across the whole exterior city.
+    hqFacadeDetails(c,id);
     c.restore();
     return;
   }
@@ -1156,6 +1160,9 @@ export function building(
       r(x+.9,78,1,2.3,'#fff6cd');
     }
   }
+  // Shared premium facade pass. It adds restrained glass reflections, a cool
+  // side falloff and grounded sill highlights without altering interiors.
+  hqFacadeDetails(c,id);
   c.restore();
   // One threshold in plan units for both the live frontage and lot previews.
   entranceSteps(c, id, x, y, Math.min(13, w * .13));
