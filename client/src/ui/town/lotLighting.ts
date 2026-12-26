@@ -89,7 +89,10 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
     } else if(id==='forest'){
       lamp(c,w/2+82,h-100,38+4*Math.sin(time*6),.85);
     } else if(id==='cave'||id==='dungeon'){
-      lamp(c,w/2,h-50,44+5*Math.sin(time*2),.62,'rose');
+      lamp(c,w/2,h-50,44+5*Math.sin(time*2),.62,id==='cave'?'ice':'rose');
+      if(id==='cave')for(const side of [-1,1]){
+        lamp(c,w*(.5+side*.24),h*.72,25,.6+.22*Math.sin(time*1.65+side),'ice');
+      }
     } else if(id==='cemetery'||id==='zoo'){
       c.scale(w/(id==='zoo'?128:81),h/(id==='zoo'?108:80));
       if(id==='zoo')for(const u of [58,70])lens(u,98,'amber',7,1.6);

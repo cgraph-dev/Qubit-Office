@@ -72,7 +72,31 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
     } else if (id === 'cave' || id === 'dungeon') {
       const frozen = id === 'cave';
       // Stagger the strata and split the lit facets along the ridge.
-      for (let row=0; row<6; row++) {
+      if(frozen){
+        // Three overlapping granite ridges. Each snow shelf follows the
+        // crease between the lit western face and its shadowed return.
+        const facet=(color:string,...points:number[])=>{
+          c.fillStyle=color;c.beginPath();
+          for(let k=0;k<points.length;k+=2)c.lineTo(points[k],points[k+1]);
+          c.closePath();c.fill();
+        };
+        facet('#172749',4,60,21,29,44,16,56,1,80,11,101,28,119,61);
+        for(const [x,y,width,base] of [[58,1,32,49],[81,8,24,53],[34,11,25,57],[94,24,25,62],[24,29,22,63],[61,15,32,52]]){
+          const l=x-width,r=x+width,step=(base-y)/5;
+          facet('#263858',l,base,x-8,y+step,x,y,r-7,base-19,r,base);
+          facet('#87a9c5',l+2,base-2,x-7,y+step,x,y+1,x+2,y+step*2,x-7,base-2);
+          facet('#516b98',x,y+1,x+9,y+step*2,r-2,base-2,x-3,base-2,x+2,y+step*2);
+          facet('#334c7b',x+3,y+step*2,x+12,base-10,r-1,base-1,x+6,base-2);
+          facet('#bddff2',l+1,base-3,x-6,y+step,x-9,base-13);
+          facet('#f2ffff',x-11,y+2*step,x,y,x+10,y+2*step,x+4,y+step*1.35,x+2,y+2*step,x-2,y+step,x-7,y+2*step);
+          for(let j=0;j<3;j++){
+            const u=x-width+4+j*5;
+            facet('#d9f6ff',u-4,base,u+1,base-4-j,u+7,base-3,u+10,base);
+          }
+        }
+        facet('#334665',36,60,39,34,50,24,62,18,79,28,87,58);
+      }
+      for (let row=0; !frozen && row<6; row++) {
         const start=32-row*5;
         for(let x=start;x<111-start;x+=11) {
           const y=5+row*9+2*Math.sin(x*3+row);
@@ -85,11 +109,10 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
             c.fill();
           };
           face(ink,-2,7,peak,-3,13,1,16,12,-2,12);
-          face(frozen?'#637898':'#704e64',-1,7,peak,-2,12,2,14,11,0,11);
-          face(frozen?'#3e4f71':'#432f49',peak,-2,12,2,14,11,8,11);
-          face(frozen?'#a1bbd2':'#ac7778',-1,7,peak,-2,8,4,3,7);
-          if(frozen && (row<2 || peak<6))face('#e1faff',0,5,peak,-2,13,2,10,2,9,6,6,1);
-          if(!frozen && peak<6)face('#a9a05d',0,6,peak,-2,10,1,5,2,3,5);
+          face('#704e64',-1,7,peak,-2,12,2,14,11,0,11);
+          face('#432f49',peak,-2,12,2,14,11,8,11);
+          face('#ac7778',-1,7,peak,-2,8,4,3,7);
+          if(peak<6)face('#a9a05d',0,6,peak,-2,10,1,5,2,3,5);
         }
       }
       for (const [radius, color] of [[21, ink], [19, frozen ? '#a7c3d6' : '#bb9475'], [15, '#161b33']] as const) {
@@ -100,7 +123,19 @@ export function facade(c: CanvasRenderingContext2D, id: string, i: number) {
         c.lineTo(61 - radius, 63);
         c.fill();
       }
-      for (let i = 0; i < 9; i++) {
+      if(frozen){
+        for(let i=0;i<11;i++){
+          const a=Math.PI+i*Math.PI/11;
+          c.beginPath();c.arc(61,43,20,a,a+.26);c.arc(61,43,16,a+.26,a,true);
+          c.closePath();c.fillStyle=i<5?'#e1faff':'#6b8eb6';c.fill();
+        }
+        for(const side of [-1,1]){
+          const u=side<0?40:76;
+          for(let j=0;j<4;j++)box(u,42+j*5,6,6,j%2?'#91b6d2':'#b0d7e5');
+          rect(u+(side<0?5:0),42,1,20,'#64fafa');
+        }
+      }
+      for (let i = 0; !frozen && i < 9; i++) {
         const a = i * Math.PI / 8;
         rect(60 + Math.cos(a) * 18, 42 - Math.sin(a) * 18, 2, 2, ink);
       }

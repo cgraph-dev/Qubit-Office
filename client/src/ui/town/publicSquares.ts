@@ -158,8 +158,25 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   butterflies(247,456);
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   floor(520,38,70,62,'civic');
-  for(const x of [530,568])box(x,64,6,25,'#773c37');
-  ledge(c,525,66,55,14,'#347073','#ffce71');
+  const pavilion=streetJoin(525,576,583,60,90);
+  returnWall(c,576,60,90,pavilion.run,pavilion.lift,'#ddbc79',15);
+  roofPlane(c,525,60,pavilion,'#347073','#ffce71',true);
+  box(525,60,51,30,'#203044');
+  for(const x of [527,560]){
+    box(x,62,14,25,'#855036');
+    box(x+1,63,12,22,'#1d334c');
+    live(x+1,85,[[6,-9,10,.53]],(g,t,n)=>{
+      glazing(g,0,-22,12,22,t+x,n);
+      const {box}=tools(g);
+      for(const y of [-18,-11,-4])box(0,y,12,1,'#243553');
+      box(5.5,-22,1,22,'#345064');
+    });
+  }
+  box(542,67,17,23,'#b67d50');
+  box(544,70,13,20,'#172a43');
+  for(const x of [545,551])box(x,73,5,13,'#549da2');
+  for(let j=0;j<3;j++)box(541-j,89+j*2,19+2*j,2,j%2?'#9c785e':'#ffe6ad');
+  ledge(c,525,62,51,2,'#347073','#ffce71');
   cupola(c,552,54,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
   oval(552,65,8,8,'#533143');oval(552,65,7,7,'#ffecbc');
   for(let j=0;j<12;j++)oval(552+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
@@ -172,6 +189,19 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   });
   bed(c,526,95,20,1);bed(c,563,95,20,2);
   floor(602,44,74,60,'grove');
+  lotFloor(c,'civic',633,60,13,54,2);
+  for(const u of [607,647]){
+    lotFloor(c,'hearth',u,61,25,37,2);
+    const roof=streetJoin(u,u+23,u+26,51,63);
+    returnWall(c,u+23,51,63,3,roof.lift,'#e7c585',12);
+    roofPlane(c,u,51,roof,'#366779','#ffce71',true);
+    box(u,51,23,12,'#233243');
+    for(let i=0;i<10;i++){
+      const high=4+(i*3+u)%5;
+      box(u+1+i*2.15,61-high,1.7,high,['#ca6e55','#e7c47b','#8ac3ba'][i%3]);
+    }
+    ledge(c,u,61,23,2,'#996142','#ffcd88');
+  }
   for(const x of [621,657]){seat(c,x,69);seat(c,x,96,'coast');}
   for(const x of [621,657])live(x,84,[[0,-3,15,.72]],(g,t)=>{
     const {box,oval}=tools(g);
