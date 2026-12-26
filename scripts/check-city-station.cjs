@@ -5,9 +5,13 @@ const { chromium } = require('playwright-core');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
-    for (const reducedMotion of ['no-preference', 'reduce']) {
+    const mobile=process.env.STATION_MOBILE_DIR;
+    const stopsById=['tower','station','exchange','alley','cabaret','depot','suburb','cave','dungeon','airport','garden','borough','beach'];
+    const failures=[];
+    for (const viewport of mobile?[{width:390,height:844},{width:844,height:390}]:[{width:1440,height:910}])
+    for (const reducedMotion of mobile?['reduce']:['no-preference', 'reduce']) {
       const page = await browser.newPage({
-        reducedMotion, viewport: { width: 1440, height: 910 }, serviceWorkers: 'block',
+        reducedMotion, viewport, hasTouch:!!mobile, serviceWorkers: 'block',
       });
       page.setDefaultTimeout(20000);
       const errors = [];
@@ -18,6 +22,7 @@ const { chromium } = require('playwright-core');
       const stops = panel.locator('section button');
       const open = async () => {
         await station.evaluate(el => el.click());
+        if(mobile && await page.locator('.crew-launch').isVisible())await page.locator('.crew-launch').click();
         await page.locator('.venue-tools summary').click();
         await page.locator('[data-platforms]').click();
         await panel.waitFor();
@@ -41,7 +46,7 @@ const { chromium } = require('playwright-core');
           await panel.locator('canvas').screenshot({ path: process.env.STATION_SHOT });
         assert.equal(await camera(), before);
       }
-      for (const index of [2, 7, 12]) {
+      for (const index of mobile?stopsById.keys():[2, 7, 12]) {
         const previous = await camera();
         const closed = await stops.nth(index).evaluate(el => {
           el.click();
@@ -51,6 +56,30 @@ const { chromium } = require('playwright-core');
         if (!closed) await page.locator('.subway[data-phase=departing]').waitFor();
         await panel.waitFor({ state: 'hidden' });
         await page.waitForFunction(old => document.querySelector('[data-place=station]').parentElement.style.transform !== old, previous);
+        if (mobile) {
+          const close=page.locator('.city-team > .crew-title button').last();
+          if(await close.isVisible()){
+            if(!index){await page.screenshot({path:mobile+'/'+viewport.width+'-panel.png'});}
+            await close.click();
+          }
+          const id=stopsById[index];
+          await page.waitForTimeout(350);
+          const map=page.locator('.town-map');
+          const rect=await map.boundingBox();
+          const player=await page.locator('.town-player').boundingBox();
+          // At overview zoom the pin moves in five-pixel steps to keep doors usable.
+          const below=await page.locator('.town-player').evaluate(el=>el.classList.contains('below'));
+          const feed=await page.locator('#ui-feed').boundingBox();
+          const place=await page.locator('[data-place="'+id+'"]').first().boundingBox();
+          const bottom=Math.min(rect.y+rect.height,feed?.y??Infinity);
+          const pass=player && place && player.x>=rect.x && player.y>=rect.y &&
+            player.x+player.width<=rect.x+rect.width && player.y+player.height<=bottom+1 &&
+            Math.abs(player.x+player.width/2-place.x-place.width/2)<=21 &&
+            Math.abs(player.y+player.height-(below?22:0)-place.y-place.height)<3;
+          if(!pass){console.log({viewport,id,player,place,rect,feed,below});failures.push(id);}
+          await map.screenshot({path:mobile+'/'+viewport.width+'-'+id+'.jpg'});
+          console.log(viewport.width,id,pass);
+        }
         if (index === 12 && process.env.STATION_BEACH_DIR) {
           await page.waitForTimeout(350);
           await page.locator('.town-map').screenshot({path:process.env.STATION_BEACH_DIR+'/'+reducedMotion+'-beach.png'});
@@ -58,9 +87,10 @@ const { chromium } = require('playwright-core');
         if (index !== 12) await open();
       }
       assert.deepEqual(errors, []);
-      console.log(reducedMotion, '13 stops, finance → cave → beach');
+      if(!mobile)console.log(reducedMotion, '13 stops, finance → cave → beach');
       await page.close();
     }
+    assert.deepEqual(failures,[]);
   } finally {
     await browser.close();
   }

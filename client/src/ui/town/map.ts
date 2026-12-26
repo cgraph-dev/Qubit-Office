@@ -335,6 +335,17 @@ export function cityMap(
   const protectedPoints = doors.concat(entranceCenters);
   const actions = actionTiming();
   let highlightedPlace: string | undefined;
+  function destinationFrame(id:string) {
+    const [x,y,w,h]=lots[id];
+    if (districts[id]) return districts[id];
+    if (!classic) {
+      if (id === 'island') return { x: 3940, y: 1610, w: 1024, h: 732 };
+      if (id === 'port') return { x: 314, y: 1516, w: 650, h: 438 };
+      if (id === 'fire') return { x: 2416, y: 1290, w: 458, h: 388 };
+      if (id === 'depot') return { x: 320, y: 1150, w: 636, h: 432 };
+    }
+    return { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 };
+  }
   const buttons = sites.map(([id, name]) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -372,16 +383,7 @@ export function cityMap(
           frameHeadquarters();
           return;
         }
-        const arrival = districts[id] ?? (
-          !classic && id === 'island'
-            ? { x: 3940, y: 1610, w: 1024, h: 732 }
-            : !classic && id === 'port'
-              ? { x: 314, y: 1516, w: 650, h: 438 }
-              : !classic && id === 'fire'
-                ? { x: 2416, y: 1290, w: 458, h: 388 }
-                : !classic && id === 'depot'
-                  ? { x: 320, y: 1150, w: 636, h: 432 }
-                  : { x, y: y - h / (2 * pitch), w: w + 84, h: h / pitch + 112 });
+        const arrival = destinationFrame(id);
         // The large terminal must not force every subsequent keyboard
         // destination to keep its overview zoom.
         if (classic) frameDestination(arrival,zoom);
@@ -788,15 +790,21 @@ export function cityMap(
     me.x = x;
     me.y = y;
     me.route = [];
-    const [beachX, pierY,, height] = lots.beach;
-    if (!classic && x === beachX && y === pierY) {
-      // The stop is on the outer boardwalk. Keep the rider and the
-      // shoreline in the same frame above the floating activity feed.
-      cancelWheel();
-      follow.value = '';
-      browsing = false;
-      frameDestination({x, y:y-height*.33, w:height*1.25, h:height*.66+96},48);
-    } else focusAt(x, y);
+    if (classic) return focusAt(x,y);
+    const site=sites.find(([id])=>lots[id][0]===x && lots[id][1]===y);
+    if (!site) return focusAt(x,y);
+    cancelWheel();
+    follow.value = '';
+    browsing = false;
+    const id=site[0];
+    const height=lots[id][3];
+    // Keep the rider visible above the activity feed. Large campuses
+    // need the entrance area at street scale instead of an overview.
+    const arrival = id==='beach' ? {x,y:y-height*.33,w:height*1.25,h:height*.66+96}
+      : id==='airport' ? {x,y:y-158,w:780,h:440}
+      : id==='garden' ? {x,y:y-182,w:650,h:486}
+      : destinationFrame(id);
+    frameDestination(arrival,48,id==='tower'?1.4:3.8,24);
   }
   // Road rides can end at any public entrance. Rail retains its own stops.
   // Arrive on the pavement, never inside a venue or past an entry notice.
@@ -1617,7 +1625,7 @@ export function cityMap(
   ctx.setMapCamera?.(mapCamera, locateVisitor);
   // The feed floats over the canvas. Allow for its actual overlap only when
   // framing a destination, so free pan, overview and follow keep the full map.
-  function frameDestination(area: { x: number; y: number; w: number; h: number }, limit: number, maxScale = Infinity) {
+  function frameDestination(area: { x: number; y: number; w: number; h: number }, limit: number, maxScale = Infinity, footroom = 0) {
     const w = map.clientWidth, h = map.clientHeight;
     if (!w || !h) return;
     const fit = Math.min(w / extentW, h / (extentH * pitch));
@@ -1625,7 +1633,8 @@ export function cityMap(
     const feed = document.getElementById('ui-feed')?.getBoundingClientRect();
     const overlap = feed && feed.width && feed.height && feed.right > bounds.left && feed.left < bounds.right
       && feed.bottom > bounds.top ? Math.max(0, bounds.bottom - feed.top) : 0;
-    const bottomInset = Math.min(h * 0.45, overlap);
+    // At overview zoom the visitor chevron can sit 22px below the feet.
+    const bottomInset = Math.min(h * 0.45, overlap + footroom);
     // On short maps the caption above a tower can reach the toolbar.
     // Reserve its headroom independently of the feed below the entrance.
     const topInset = classic ? 0 : Math.max(0, Math.min(36, (420 - h) / 4));

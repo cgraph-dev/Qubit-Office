@@ -1299,3 +1299,10 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
 @media (prefers-reduced-motion: reduce) {
   .town-terrain button:is(:hover, :focus-visible) span { transition: none; }
 }
+
+/* The floating camera controls otherwise intercept the drawer close button. */
+@media (max-width: 760px) {
+  .ui-root.city-team-open:has(> .town.overview[open]) .ui-topbar__right .ui-btn-group:first-child {
+    display: none;
+  }
+}

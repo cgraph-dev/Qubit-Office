@@ -38,8 +38,9 @@
 .city-team .crew-tabs button{flex:1;padding-inline:5px}
 @media(max-width:1159px){
 .ui-root.city-team-open:not(.has-drawer) > .town:is(.overview,.native-view)[open]{right:var(--free-right)}
-.ui-root .city-team{z-index:32}
-.ui-root .crew-launch{top:auto;bottom:calc(var(--gap) + 46px)}
+/* Keep the open drawer above notifications, below the top bar. */
+.ui-root .city-team{z-index:51}
+.ui-root .crew-launch{left:var(--gap);right:auto;top:calc(var(--top-h) + var(--gap));bottom:auto}
 .ui-root.city-team-open:not(.has-drawer) .ui-feed{right:var(--gap)}
 }
 .crew-plan{margin:8px 0;padding-left:22px;line-height:1.35}
