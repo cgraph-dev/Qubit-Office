@@ -348,7 +348,15 @@ function terminal(c: C) {
     // interrupts the ribbon above the main doors.
     const deck=roofJoin(width,top-7,top,x===174?74:x===226?79:undefined);
     const {face,run,lift,exposed}=deck;
-    if(exposed) returnWall(c,x+face,top-7,top-7+exposed,run,lift,slate,8);
+    if(exposed){
+      // The gallery is set back. Its return lands on a solid sill above
+      // the wider hall, never a triangle of apron between wall and trim.
+      box(x+face,top-7+exposed-lift,run,lift,slate);
+      returnWall(c,x+face,top-7,top-7+exposed,run,lift,slate,8);
+      for(let j=1;j<run-1;j+=2){
+        box(x+face+j,top-2,1,1,'#5586a5');
+      }
+    }
     roofPlane(c,x,top-7,deck,slate,brass,true);
     panel(x,top-7,face,8,teal);
     const panes=Math.floor((face-2)/6), step=(face-2)/panes;
@@ -426,7 +434,9 @@ function terminal(c: C) {
   panel(136,55,18,6,slate);
   for(let u=138;u<153;u+=2)box(u,56,.8,4,'#7ba6b7');
   box(136,55,18,.8,ivory);
-  ledge(c,119,62,52,5,slate,brass);
+  box(119,62,52,2,slate);
+  box(120,63,50,.6,brass);
+  for(const u of [122,166]) box(u,63,2,1,ivory);
   box(144,50,1,5,ink);
   for(const u of [126,162]){
     box(u,55,1,7,ink);
