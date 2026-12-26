@@ -172,3 +172,10 @@ it('keeps residential glazing, porch and railings clear of the projected entranc
     expect(wings[1], id).toBe(100 - inner);
   }
 });
+
+it('reserves the eastern crossing for both passing lanes beside Cabaret', () => {
+  const [x,,w] = lots.cabaret;
+  const west = x-frontageWidth('cabaret',w/2);
+  // 9 units of passing offset, 9 units of sprite and 2 units of trim.
+  expect(west+frontageWidth('cabaret',w/2)*.08).toBeGreaterThan(2032*2+20);
+});

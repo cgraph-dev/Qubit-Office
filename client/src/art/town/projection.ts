@@ -46,7 +46,7 @@ const spans: Record<string, number> = {
   station: 112,
   cafe: 66,
   cinema: 90,
-  cabaret: 98,
+  cabaret: 80,
   alley: 90,
   bank: 72,
   studio: 98,
@@ -59,7 +59,7 @@ const spans: Record<string, number> = {
 // Some surveyed lots include service drives. Leave those outside the walls.
 const wallLimit:Record<string,number>={
   depot:190, prison:80, fire:124, hospital:130, 
-  restaurant:102, hall:110, police:110,
+  cabaret:80, restaurant:102, hall:110, police:110,
 };
 export function frontageWidth(id: string, width: number) {
   return Math.min(wallLimit[id] ?? Infinity, Math.max(width, spans[id] ?? 0));
