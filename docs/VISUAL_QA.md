@@ -523,3 +523,9 @@ Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/wo
 The shared procedural windows now rotate a small set of deterministic interior silhouettes, desks and reflection bars through unlit panes. This breaks the repeated flat-blue view while preserving the existing frame, mullion and lighting geometry. The full day/dusk/night facade sheet was regenerated and inspected.
 
 Evidence is [all-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/window-depth8/all-night.png). The 41-display / 34-facade check passed in all three lighting modes, alongside facade, lot-access and block-depth tests, typecheck and production build.
+
+### Shared exterior surface palette — 2026-12-26
+
+A subtle HQ palette wash now runs through non-grass lot textures after their district-specific pattern is painted. This keeps civic, garden, coast and residential hard surfaces in one material family without changing their tile phase or geometry. The regenerated facade sheet was inspected and the existing facade checks remained clean.
+
+Evidence is [all-day.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/surface-tone11/all-day.png). The focused facade, block-depth and lot-access suites, typecheck, production build, city audit and street-closure audit passed. The strict `check-city-street-surfaces.cjs` harness still reports its existing marking/occlusion assertion set, so it is not claimed as passed.

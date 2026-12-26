@@ -190,3 +190,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Add deterministic interior silhouettes and desk depth to selected procedural exterior windows, avoiding identical flat views behind every pane. Day, dusk and night facade sheets passed inspection.
 - [ ] Continue destination-specific art review and owner approval.
+
+### Shared exterior surface palette — 2026-12-26
+
+- [x] Add a low-opacity HQ palette wash to non-grass lot textures while preserving tile phase, dimensions and district patterns. Facade output remained clean after regeneration.
+- [ ] The strict street-surface composite harness still reports existing marking/occlusion assertions. Individual destination art approval remains open.
