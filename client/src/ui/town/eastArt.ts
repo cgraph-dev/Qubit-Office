@@ -573,7 +573,7 @@ function park(c: C) {
   for(const y of [8,17])box(2,y,144,1,'#ffce87');
   // Three light caravans fit the common walk. Keep the public door
   // at full agent scale and register its opening only once in eastArt.
-  const [entry,,half,rise]=eastLots.trailers.door;
+  const [, , half, rise]=eastLots.trailers.door;
   for (const [index,door] of camp.doors.entries()) {
     const x=door-19,stripe=['#ab4750','#237680','#ac6a33'][index];
     box(x,68,41,5,'#27203a61');
@@ -600,10 +600,11 @@ function park(c: C) {
     }
     const top=camp.sill-rise;
     panel(door-half-1,top-1,half*2+2,rise+1,'#865335');
-    if(door!==entry){
-      streetDoor(c,'trailers',door,camp.sill,half,rise,0);
-      entranceSteps(c,'trailers',door,camp.sill+3,half+1);
-    }
+    // Every caravan has its own readable entrance. The middle door remains
+    // the lot's public interaction anchor, but the other homes must not read
+    // as window-only shells at street zoom.
+    streetDoor(c,'trailers',door,camp.sill,half,rise,0);
+    entranceSteps(c,'trailers',door,camp.sill+3,half+1);
     roofFixture(c,x+6,40.5,11,5,2.6,'#3c647e',ivory);
     for(let i=0;i<4;i++)box(x+7+i*2.4,36,.65,3,'#b1daea');
     roofFixture(c,x+21,40.5,8,4,2.6,'#708395',ivory);
