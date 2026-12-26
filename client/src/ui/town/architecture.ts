@@ -8,7 +8,9 @@ import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
-import { crown, cupola, ledge, returns } from '../../art/town/roofForms';
+import { civicDeck } from './civicDeck';
+import { roofGallery } from './blockDepth';
+import { gable, crown, cupola, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
 import { clockFace, neighbourhood, theatreWings, timberStation, coachHouse } from './regional';
@@ -100,32 +102,6 @@ export function building(
     lettering(c,label,size,0,cream);
     c.restore();
     sign?.({ label, width, v, size });
-  }
-  function roof(x: number, y: number, w: number, h: number, col: string) {
-    for (let j = 0; j < h; j++) {
-      const d = ((w - 2) * (1 - j / h)) / 2;
-      r(x + d - 1, y + j, w - 2 * d + 2, 2, ink);
-      r(x + d, y + j, w - 2 * d, 1.5, col);
-      if (j%4===0) r(x+d,y+j,w-2*d,0.65,'#ffeab84d');
-    }
-    // Split the pitch at its ridge and stagger the individual shingle joints.
-    for (let j = 2; j < h; j++) {
-      const half = ((w - 2) * j) / (2 * h),
-        mid = x + w / 2;
-      r(mid - half, y + j, half * 0.48, 1, '#ffd99141');
-      r(mid + half * 0.35, y + j, half * 0.65, 1, '#25163666');
-      if (j % 4 === 2)
-        for (let u = mid - half + 1; u < mid + half - 1; u += 4) r(u, y + j, 0.5, 1.8, '#26193475');
-    }
-    for (let j=0;j<h;j++) {
-      const offset=(w-2)*(1-j/h)/2;
-      r(x+offset,y+j,1.3,1.35,'#ffd899');
-      r(x+w-offset-1.3,y+j,1.3,1.35,'#613c50');
-    }
-    r(x, y + h, w, 2, ink);
-    r(x, y + h + 2, w, 2, '#24173840');
-    r(x + 1, y + h, w - 2, 0.8, gold);
-    soffit(c,x+1,y+h,w-2);
   }
   function glass(x: number, y: number, w: number, h: number, lit: boolean) {
     const light = lit ? '#efa650' : '#396b91';
@@ -411,7 +387,9 @@ export function building(
     door();
   } else if (id === 'castle') {
     box(4, 33, 92, 63, '#574361');
-    roof(2, 18, 96, 23, '#4d386c');
+    gable(c,2,16,96,26,'#71558f','#412d65','#493253',gold,12);
+    returns(c,4,42,92,54,4);
+    ledge(c,4,42,92,3,'#493253',gold);
     for (const x of [6, 17, 78, 89]) {
       box(x, 23, 5, 14, '#897987');
       box(x - 1, 21, 7, 5, '#b3a5a2');
@@ -567,7 +545,7 @@ export function building(
     const frame = med ? '#165a9e' : '#112f60';
     const coping = med ? '#fff6df' : '#d6aa66';
     masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
-    if(med) roofDeck(c,id);
+    if(med) civicDeck(c,w,h,true);
     else ledge(c,3,30,94,2,frame,coping);
     // Keep the entire centre clear for the sign, badge and working doors.
     for (const x of [10, 65]) {
@@ -658,7 +636,7 @@ export function building(
     const wallTop = station ? 35 : 17;
     box(4, wallTop, 92, 97 - wallTop, trim);
     masonry(c, 5, wallTop + 1, 90, 94 - wallTop, 4);
-    if (secure) roofDeck(c, id);
+    if (secure) civicDeck(c,w,h,false);
     else if (!station) {
       ledge(c,3,19,94,2,trim,gold);
       for(const x of [17.5,82.5]) {
@@ -735,11 +713,13 @@ export function building(
           for (let k = 0; k < 4; k++) r(x + 5 + k * 3, y + 1, 1, 13, '#c7b9a2');
           box(x + 1, y + 15, 18, 3, '#b4a195');
         }
-        box(x - 1, 4, 22, 17, '#916656');
+        roofGallery(c,x-1,4,20,21,95,'#916656',cream);
         glass(x + 2, 7, 16, 10, true);
-        returns(c, x, 6, 20, 89, 2);
-        ledge(c, x - 2, 5, 24, 5, '#a69482', cream);
-        for (const v of [0, 7, 14]) box(x + v, 0, 6, 5, '#716477');
+        for (const v of [0, 7, 14]) {
+          box(x + v, 1, 5, 4, '#716477');
+          r(x+v+.5,1.5,4,.65,cream);
+          r(x+v+3.5,2,1,2.5,'#453751');
+        }
         box(x - 1, 18, 22, 5, '#b9aa9f');
       }
       // Separate the vaulted gatehouse from the occupied cells.
