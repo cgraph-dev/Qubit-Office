@@ -252,3 +252,11 @@ The district roof standing-seam paths now move to their first projected vertex
 before drawing. This removes origin-connected seam lines that made rooftop
 facets look like mismatched buildings. Focused exterior tests, typecheck and
 the 41-display facade audit passed under commit `33882cef`.
+
+### Citywide premium facade material pass — 2026-12-27
+
+Enabled the existing HQ material treatment for both metropolitan and legacy
+exterior building branches. All city facades now receive the same restrained
+glass reflection, cool side falloff and grounded sill treatment. Interiors and
+simulation geometry were unchanged. Focused exterior tests, typecheck, facade
+audit and production build passed under commit `$(git rev-parse --short HEAD)`.
