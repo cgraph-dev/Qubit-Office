@@ -295,5 +295,24 @@ export function paintWindows(
   c.lineWidth = Math.max(0.55, 1 / Math.max(1, m.a));
   c.strokeStyle = frame;
   for (const pane of windows.panes) c.strokeRect(pane.x, pane.y, pane.w, pane.h);
+  // Internal mullions belong to the architectural frame, so they must be
+  // restored after the reflection pass as well. Use each pane's own bounds
+  // rather than a facade-wide grid to keep stepped, narrow and tower bays
+  // aligned to their actual apertures.
+  c.lineWidth = Math.max(0.45, 0.8 / Math.max(1, m.a));
+  c.beginPath();
+  for (const pane of windows.panes) {
+    if (pane.w >= 6) {
+      const midX = pane.x + pane.w * .5;
+      c.moveTo(midX, pane.y + .5);
+      c.lineTo(midX, pane.y + pane.h - .5);
+    }
+    if (pane.h >= 8) {
+      const midY = pane.y + pane.h * .52;
+      c.moveTo(pane.x + .5, midY);
+      c.lineTo(pane.x + pane.w - .5, midY);
+    }
+  }
+  c.stroke();
   c.restore();
 }
