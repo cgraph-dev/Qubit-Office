@@ -40,3 +40,9 @@ export const shades = [18,700].flatMap(u => {
 export function tasselOffset(time:number,index:number,side:number){
   return side+Math.sin(time*2.6+index*.8+side*.08)*1.25;
 }
+
+// Local waterline before the dry sand inset and translucent foam bands.
+export function beachTide(i:number,width:number){
+  return 288 + Math.min(1, Math.max(0, (Math.abs(i-width/2)-115)/48)) *
+    (15*(1+Math.cos(i/47))+3*Math.sin(i/12));
+}

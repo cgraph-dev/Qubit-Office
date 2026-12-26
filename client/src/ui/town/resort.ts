@@ -5,7 +5,7 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { beachTide, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -328,10 +328,7 @@ export function resort(c: C) {
   const floor = (u: number, v: number, a: number, b: number, style: Parameters<typeof groundFinish>[1]) => {
     lotFloor(c,style==='civic'?'promenade':style,u,v,a,b,Math.min(9,a/4,b/4));
   };
-  const tide = (i: number) =>
-    288 +
-    Math.min(1, Math.max(0, (Math.abs(i - w / 2) - 115) / 48)) *
-      (15 * (1 + Math.cos(i / 47)) + 3 * Math.sin(i / 12));
+  const tide = (i:number) => beachTide(i,w);
   for (const [dy, col] of [
     [8, '#cffffc88'],
     [4, linen],

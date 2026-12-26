@@ -1,7 +1,12 @@
 const { chromium } = require('playwright-core');
 const load = (name) => require('tsx/cjs/api').require('../client/src/ui/town/' + name + '.ts', __filename);
 const { lanes, lots, network, walking, northRows, benches } = load('harbor');
-const { beachRescue, districtShore, footbridges, resortSides } = load('expansion');
+const { expanded, beachRescue, districtShore, footbridges, resortSides } = load('expansion');
+const { marinaSpans, clubDecks, docks, quaySeats } = load('marinaPlan');
+const { beachTide, pierX } = load('resortLayout');
+const [centre,base,width,height] = expanded.beach;
+const sand = Array.from({length:width/2+1},(_,i)=>[centre-width/2+i*2,base-height+beachTide(i*2,width)-5]);
+const swimPier = [centre-width/2+pierX,base-height+141,centre-width/2+pierX,base];
 const { shuttle, project, hull } = load('yacht');
 // One full voyage including both turns, sampled ten times a second.
 const { dispatchAt, servicePeriod } = load('dispatch');
@@ -28,7 +33,7 @@ for (let j = -northRows; j < network.h; j++)
   try {
     const page = await b.newPage();
     const errors = await page.evaluate(
-      ({ lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
+      ({ sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots, benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand, ridgeRiver, fleetSizes, cityWidth, shoreline, river, roads, turningBays, crossings, verticalCrossings, boardwalks, riverBridge }) => {
         const c = document.createElement('canvas').getContext('2d');
         const coast = new Path2D(shoreline),
           stream = new Path2D(river);
@@ -142,9 +147,25 @@ for (let j = -northRows; j < network.h; j++)
           }
         }
         c.lineWidth = 24;
+        // Use the physical deck footprints, independent of walk routes.
+        // An inlet path alone omits the tea garden and every bridge span.
+        const marina = new Path2D();
+        for (const {left,right} of marinaSpans) marina.rect(left,174,right-left,143);
+        for (const {piers,end} of docks) for (const x of piers)
+          marina.rect(x-8,174,16,end-174);
+        for (const {x,face,aisle} of clubDecks) marina.rect(x-aisle-5,175,2*aisle+10,face+19-175);
+        for (const [x,y] of quaySeats) marina.rect(x-33,y-15,66,340-y);
+        marina.rect(3500-9,173,18,48);
+        marina.moveTo(3608,227);
+        marina.ellipse(3512,227,96,23,0,0,Math.PI*2);
+        const beach = new Path2D();
+        beach.moveTo(sand[0][0],swimPier[1]);
+        for(const [x,y] of sand) beach.lineTo(x,y);
+        beach.lineTo(sand.at(-1)[0],swimPier[1]);
+        beach.closePath();
         const decks = [
+          swimPier,
           ...boardwalks,
-          [3500,172,3500,226],
           ...footbridges.map(([start,end,y])=>[start,y,end,y]),
           ...resortSides.map(([x,start])=>[x,start,x,1080]),
           [3008,1080,4144,1080],
@@ -156,14 +177,14 @@ for (let j = -northRows; j < network.h; j++)
               issue('trail off bridge', x, y);
             continue;
           }
-          const deck = decks.some(
+          const deck = c.isPointInPath(marina,x,y) || decks.some(
             ([a, b, u, v]) =>
               x >= Math.min(a, u) - 5 &&
               x <= Math.max(a, u) + 5 &&
               y >= Math.min(b, v) - 5 &&
               y <= Math.max(b, v) + 5,
           );
-          if (!deck && !c.isPointInPath(coast, x, y)) issue('walk over sea', x, y);
+          if (!deck && !c.isPointInPath(beach,x,y) && !c.isPointInPath(coast, x, y)) issue('walk over sea', x, y);
           if (!deck && c.isPointInStroke(stream, x, y)) issue('walk over river', x, y);
         }
         c.lineWidth = 22;
@@ -176,7 +197,7 @@ for (let j = -northRows; j < network.h; j++)
         }
         return Object.fromEntries(issues);
       },
-      { lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
+      { sand, swimPier, marinaSpans, clubDecks, docks, quaySeats, lanes, lots: require('./city-footprints.cjs'), benches, routes, calls, voyage, beachRescue, districtShore, footbridges, resortSides, ridgeLand: load('headlands').ridgeLand, ridgeRiver: load('headlands').ridgeRiver, ...JSON.parse(JSON.stringify(load('geography'))) },
     );
     console.log(
       lanes.length - load('geography').fleetSizes.length + load('geography').roads.length + load('geography').turningBays.length,
