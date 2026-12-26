@@ -225,6 +225,15 @@ export function flightDeck(c:CanvasRenderingContext2D,cx:number,cy:number,width:
   c.fillRect(-half,-half,width,width);
   c.fillStyle='#52627a';
   c.fillRect(1-half,2-half,width-2,width-4);
+  // Keep the landing pad silhouette crisp against the host roof. The border
+  // shares the same skew transform as the deck, so it cannot drift into a
+  // second building angle at the apron.
+  c.strokeStyle='#0c152b';
+  c.lineWidth=1.2;
+  c.strokeRect(-half,-half,width,width-4);
+  c.strokeStyle='#d9b866';
+  c.lineWidth=.55;
+  c.strokeRect(2-half,1-half,width-4,width-7);
   c.strokeStyle='#ffcb5b';
   c.lineWidth=1.45;
   c.beginPath();
