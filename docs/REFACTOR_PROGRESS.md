@@ -195,3 +195,13 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Add a low-opacity HQ palette wash to non-grass lot textures while preserving tile phase, dimensions and district patterns. Facade output remained clean after regeneration.
 - [ ] The strict street-surface composite harness still reports existing marking/occlusion assertions. Individual destination art approval remains open.
+
+### Exterior verification continuation — 2026-12-26
+
+The continuation pass re-ran the focused exterior suites, typecheck, production
+build, city audit and single-closure audit after inspecting the remaining road
+marking edge case. All focused checks passed. The attempted transfer-loop-only
+road-marking change was reverted because it did not preserve the full projected
+street matrix. No interior files were changed in this pass. The strict composite
+street-surface harness remains an open gate with its documented marking and
+foreground-occlusion failures.

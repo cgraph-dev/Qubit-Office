@@ -529,3 +529,11 @@ Evidence is [all-night.png](file:///home/trick/Projects/Qubit-City-Review/world-
 A subtle HQ palette wash now runs through non-grass lot textures after their district-specific pattern is painted. This keeps civic, garden, coast and residential hard surfaces in one material family without changing their tile phase or geometry. The regenerated facade sheet was inspected and the existing facade checks remained clean.
 
 Evidence is [all-day.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/surface-tone11/all-day.png). The focused facade, block-depth and lot-access suites, typecheck, production build, city audit and street-closure audit passed. The strict `check-city-street-surfaces.cjs` harness still reports its existing marking/occlusion assertion set, so it is not claimed as passed.
+
+### Exterior verification continuation — 2026-12-26
+
+Focused exterior regression suites, typecheck, production build, city audit and
+street-closure audit passed after the continuation review. The strict composite
+street-surface harness remains open because its marking and foreground-occlusion
+assertions still report failures outside the focused gates. No interior files
+were changed.
