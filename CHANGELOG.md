@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — A travessia da estação T1 agora considera o trem e o trânsito da rua antes de liberar os pedestres. A praça ganhou uma passagem ao redor do café e uma ligação com a floricultura e a rota para o porto.
 - Cidade — A trilha do Bosque dos Vaga-lumes ganhou piso de pedra e lanternas. A passagem junto à estação T1 agora sinaliza a aproximação do trem e os pedestres aguardam antes de entrar na travessia.
 - Cidade — A estação e o teatro ganharam uma passagem direta pela plataforma T1 e dois abrigos com bancos. Os sinais dos túneis acompanham os trens e ajustamos os postes para evitar luzes sobre os vagões.
 - Cidade — O estúdio de TV ganhou uma antena parabólica, o cinema recebeu cúpulas de cobre e os clubes ganharam fachadas próprias. Reposicionamos três paradas para liberar as entradas e ajustamos a iluminação das calçadas.

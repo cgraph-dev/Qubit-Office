@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Check live T1 queues in both directions with a crowd, including road signal holds. Review the western cultural frontage south of the crossing and its access to the waterfront. Full visual coverage and commercial approval are open.
+- [ ] **Resume here.** Inspect the garage service road and harbor loading apron, and check T1 boarding queues with scheduled buses in a full live demo. Full visual coverage and commercial approval are open.
+- [x] Reserve the combined rail and street crossing for opposing pedestrian queues. Connect the western café and florist walks to the harbor route. See [western passage](VISUAL_QA.md#western-passage) for 2642ad21 and 6cd96a18.
 - [x] Pave and light the Firefly Woods trail, mark the station crossing and check the western approach in rain and snow. See [river walk evidence](VISUAL_QA.md#western-river-walk) for a6c374ab.
 - [x] Connect the station and theatre along T1 and close the forest walk gap. Shelter the four seats, signal the rail portals and separate streetlights from trains. See [station concourse](VISUAL_QA.md#station-concourse) for b62bedef.
 - [x] Rework Studio, Cinema, Cabaret and Neon Club façades and courts. Check the boarding approaches, crossings and roof lighting. See [entertainment block evidence](VISUAL_QA.md#entertainment-block) for ad104907, d0695b37 and 213902b7.
