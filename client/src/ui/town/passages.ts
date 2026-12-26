@@ -174,21 +174,32 @@ export function tradingGallery(): StreetLayer {
   beginWindows(sprite,'exchange');
   const face=w-8, bay=face/4;
   const tiers=[[0,25,-10],[25,75,0],[75,100,-10]];
-  // A receding slate return, with shaded ribbon windows and sill courses.
-  for(let i=0;i<8;i++){
-    const y=17-i*.75;
-    box(face+i,y,1,h-17,ink);
-    box(face+i,y+1,1,h-20,'#344861');
-    for(let j=0;j<3;j++){
-      box(face+i,y+4+j*15,1,10,ink);
-      if(i%3)box(face+i,y+5+j*15,1,7,'#527892');
-      box(face+i,y+14+j*15,1,.7,'#849ca9');
+  // One projected volume. Carry the shop windows, spandrels and stone
+  // courses around the corner at their exact front elevations.
+  const deck=streetJoin(0,face,w,17,h);
+  c.save();
+  c.translate(face,0);
+  c.transform(1,-deck.lift/deck.run,0,1,0,0);
+  const side=deck.run;
+  box(0,17,side,h-17,ink);
+  box(0,18,side-.6,h-20,'#284358');
+  for(const [top,size] of [[21,11],[36,11],[55,14]]){
+    box(0,top-1,side-.5,size+2,ink);
+    for(const u of [.8,3.2,5.6]){
+      box(u,top,1.8,size,'#436983');
+      box(u,top,1.8,1,'#93bfd4');
+      box(u,top+3,1.8,.75,ink);
+      box(u,top+4,.45,size-4,'#a5e8ff55');
     }
+    box(0,top+size,side-.3,.85,'#91a7af');
   }
-  for(let j=0;j<8;j++){
-    box(7-j,10+j,face,1.1,ink);
-    if(j)box(8-j,10+j,face-2,1,j===1?ice:'#687d91');
+  for(const y of [17,32,48,70]){
+    box(0,y,side,2,ink);
+    box(0,y,side,.75,y===32?'#b0a599':'#c89145');
   }
+  box(side-1.6,17,1.6,h-17,'#121d3473');
+  c.restore();
+  roofPlane(c,0,17,deck,'#305962',stone);
   box(0,17,face,h-17,ink);
   for(let i=0;i<4;i++){
     const u=i*bay;
@@ -213,29 +224,36 @@ export function tradingGallery(): StreetLayer {
     }
     box(u+1,70,bay-2,1,gold);
   }
-  ledge(c,0,17,face,3,jade,gold);
-  ledge(c,0,32,face,2,'#345477',stone);
-  ledge(c,0,48,face,5,ink,gold);
+  // Narrow continuous courses leave the upper transoms exposed.
+  for(const y of [17,32,48]){
+    box(0,y,face,2,ink);
+    box(0,y,face,.85,y===32?stone:gold);
+    box(0,y+2,face,.75,'#15193166');
+  }
 
-  // Raised glass lantern with a copper ridge and a ventilated plinth.
-  const span=2*bay;
-  box(bay,7,span,11,ink);
-  for(let j=0;j<8;j++){
-    const inset=7-j;
-    box(bay+inset,j,span-2*inset,1.1,ink);
-    box(bay+inset+1,j,span-2*inset-2,1,j===0?gold:j<3?ice:jade);
-    for(let k=-1;k<=1;k++)box(face/2+k*(4+j*.48),j,1,1,stone);
-  }
+  // Set the lantern and both vent housings back onto the same deck.
+  const span=2*bay, sill=16, top=4;
+  const lantern=streetJoin(bay,bay+span,bay+span+5,top,sill);
+  returnWall(c,bay+span,top,sill,lantern.run,lantern.lift,gold,12);
+  roofPlane(c,bay,top,lantern,jade,gold,true);
+  box(bay,top,span,sill-top,ink);
+  box(bay+.5,top+.4,span-1,1,gold);
+  const step=(span-2)/5;
   for(let k=0;k<5;k++){
-    const x=bay+2+k*5;
-    cutPane(c,x,9,4,6,k===2,true);
-    box(x,10,4,.6,ice);
+    const x=bay+1+k*step;
+    cutPane(c,x,6,step-.8,8,k===2,true);
+    box(x,7,step-.8,.6,ice);
+    box(x,9,step-.8,.55,ink);
+    box(x,10,.5,4,'#dcfaff88');
   }
-  box(bay,16,span,1,gold);
-  for(const x of [5,face-10]){
-    box(x,10,7,6,ink);
-    box(x+1,10,5,2,stone);
-    for(let i=1;i<=5;i+=2)box(x+i,13,1,2,'#8596a7');
+  box(bay,15,span,1,gold);
+  for(const x of [4,face-11]){
+    const cap=streetJoin(x,x+7,x+10,11,16);
+    returnWall(c,x+7,11,16,cap.run,cap.lift,stone,5);
+    roofPlane(c,x,11,cap,jade,stone);
+    box(x,11,7,5,ink);
+    box(x+.5,11,6,.8,stone);
+    for(let i=1;i<=5;i+=2)box(x+i,12.5,1,2.5,'#8596a7');
   }
 
   const overview=document.createElement('canvas');
