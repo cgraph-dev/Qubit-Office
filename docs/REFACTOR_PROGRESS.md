@@ -280,3 +280,11 @@ when multiple architectural passes describe the same bay. Hospital, police,
 City Hall, hotel, Qubit HQ, lab and alternate roof-style close-ups were captured
 from the real facade renderer. Focused exterior tests, typecheck and the
 34-display day/dusk/night facade audit passed.
+
+### Post-reflection mullion restoration — 2026-12-27
+
+The shared window pass now redraws pane-specific vertical and horizontal
+mullions after the reflected-sky layer, keeping frame geometry above glass
+reflections without forcing a facade-wide grid. Close-up evidence was captured
+for hospital, police, City Hall, hotel, Qubit HQ, lab and airport facades.
+Focused exterior tests, typecheck and the day/dusk/night facade audit passed.
