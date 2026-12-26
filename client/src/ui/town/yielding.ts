@@ -76,6 +76,10 @@ export const zebras = [
 // line and the painted zebra centred on the street.
 const stationIndex=zebras.findIndex(z=>!z.verticalRoad && z.x===stationCrossing.x && z.y===328);
 const stationZebra=zebras[stationIndex];
+// An 18-unit half span can require 44 plan units between the two safe
+// walking cells. Include the quarter-second forecast rounding margin.
+const forecastSteps=zebras.map((z,i)=>i===stationIndex ? 13 :
+  Math.max(8,Math.ceil(4*(2*z.reach+8)*2/39+.5)));
 function inStationPassage(x:number,y:number) {
   return Math.abs(x-2*stationCrossing.x)<=10 &&
     y>stationCrossing.north*2 && y<stationCrossing.south*2;
@@ -334,13 +338,14 @@ export function traffic<T extends Point>(
     }
     // Timetabled vehicles and riders share a clock. Reserve a walker's
     // full crossing interval, including starts from nearby bus stops.
-    const horizon=requests.has(stationIndex) ? 13 : 8;
+    let horizon=0;
+    for(const i of requests)horizon=Math.max(horizon,forecastSteps[i]);
     for (let step = 0; step <= horizon && requests.size > clearing.size; step++) {
       const poses = step ? forecast?.(step * 0.25) : transit;
       if (!poses) break;
       for (const i of requests) {
         const z = zebras[i];
-        if (step>8 && z!==stationZebra)continue;
+        if(step>forecastSteps[i])continue;
         if (
           poses.some((p) => {
             const dx = Math.abs(p.x / 2 - z.x),

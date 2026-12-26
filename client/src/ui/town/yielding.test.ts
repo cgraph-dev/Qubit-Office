@@ -367,3 +367,42 @@ it('separates the two directions of the farm express and protects its three cros
     expect(Math.cos(p.angle-lane[(i+1)%lane.length].angle)).toBeGreaterThan(.95);
   }
 });
+
+it('waits for the express then walks both directions across each widened approach',()=>{
+  const line=lines.findIndex(service=>service.path===terminalExpress);
+  const {period,count}=timetable(line);
+  const sim=traffic([],[],[]);
+  const fleet=(t:number)=>Array.from({length:count},(_,i)=>vehicleAt(line,t,i));
+  for(const z of resortCrossings.filter(z=>z.x>=4072)){
+    let arrival=0;
+    while(arrival<period){
+      const bus=vehicleAt(line,arrival,0);
+      if(Math.hypot(bus.x/2-z.x,bus.y/2-z.y)<11)break;
+      arrival+=.05;
+    }
+    expect(arrival).toBeLessThan(period);
+    for(const sign of [-1,1]){
+      const curb=z.verticalRoad?22:20;
+      const point=(d:number)=>z.verticalRoad?[2*(z.x+d),2*z.y]:[2*z.x,2*(z.y+d)];
+      const [x,y]=point(sign*curb);
+      const route:number[]=[];
+      for(let d=curb-4;d>=-curb;d-=4)route.push(...point(sign*d));
+      const p={x,y,route};
+      let waits=0;
+      for(let step=0;p.route.length && step<180;step++){
+        const t=arrival-1+step*.05;
+        const buses=fleet(t);
+        const held=sim.advance(.05,[p],buses,dt=>fleet(Math.round((t+dt)*4)/4));
+        if(held.has(p))waits++;
+        else advanceWalker(p,.05);
+        for(const bus of buses){
+          const dx=Math.abs(bus.x-p.x)/2,dy=Math.abs(bus.y-p.y)/2;
+          if((z.verticalRoad?dx:dy)<8 && (z.verticalRoad?dy:dx)<18)
+            throw Error('Express overlap at '+[z.x,z.y,sign,t]);
+        }
+      }
+      expect(waits).toBeGreaterThan(0);
+      expect([p.x,p.y]).toEqual(point(-sign*curb));
+    }
+  }
+});
