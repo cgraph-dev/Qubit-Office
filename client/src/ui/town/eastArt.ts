@@ -16,7 +16,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -229,7 +229,7 @@ function serviceDoor(c:C,id:'airport'|'base',bay:Workshop) {
 }
 
 function terminal(c: C) {
-  const { box, panel, shape, sign, roof, glass, crate } = brushes(c);
+  const { box, panel, shape, sign, glass, crate } = brushes(c);
   // Long runway and two apron extensions. Keep the existing terminal at
   // its architectural scale with the front steps centred on the street.
   panel(1, 7, 542, 42, '#54596c');
@@ -338,25 +338,33 @@ function terminal(c: C) {
   }
   // All elevations share a floor height, sill and cornice. Keep the
   // loading lane at 115 and the passenger threshold behind the plaza.
-  const teal = '#185fa5', slate = '#152e5b', brass = '#ffbf52';
+  const teal = '#266479', slate = '#1c304e', brass = '#f6c171';
   function hall(x:number, top:number, width:number, base:number) {
     panel(x,top,width,base-top,'#e0edf5');
     masonry(c,x+1,top+1,width-2,base-top-2,3);
     returns(c,x,top,width,base-top,2);
     panel(x,base-4,width,4,slate);
-    // Continuous passenger gallery in front of the structural wall.
-    box(x+3,top+3,width-6,11,slate);
-    box(x+3,top+4,width-6,8,'#338bc3');
-    for(let i=x+5;i<x+width-4;i+=5){
-      box(i,top+4,1,9,'#defaff');
-      box(i+1,top+4,.6,9,teal);
+    // A recessed clerestory sits under one metal deck. The vault
+    // interrupts the ribbon above the main doors.
+    const deck=roofJoin(width,top-7,top,x===174?74:x===226?79:undefined);
+    const {face,run,lift,exposed}=deck;
+    if(exposed) returnWall(c,x+face,top-7,top-7+exposed,run,lift,slate,8);
+    roofPlane(c,x,top-7,deck,slate,brass,true);
+    panel(x,top-7,face,8,teal);
+    const panes=Math.floor((face-2)/6), step=(face-2)/panes;
+    for(let i=0;i<panes;i++){
+      const u=x+1+i*step;
+      if(u+step>244 && u<300)continue;
+      cutPane(c,u,top-6,step-.8,5,i%5===1,true);
+      box(u,top-6,.5,5,'#bee9eb');
     }
+    ledge(c,x,top,width,2,slate,brass);
     for(const u of [x+1,x+width-4]){
       box(u,top,3,base-top-1,teal);
       box(u,top, .7,base-top-1,ivory);
       for(const y of [top+3,base-5])box(u,y,3,1,brass);
     }
-    roof(x-2,top-13,width+4,13,teal);
+    soffit(c,x+1,top+1,width-2);
     box(x-1,top+2,width+2,1,brass);
   }
   function hangar(bay:Workshop) {
@@ -413,10 +421,11 @@ function terminal(c: C) {
   for(let i=0;i<5;i++) glass(127+i*7.25,68,7,9,i===2);
   ledge(c,122,78,46,3,teal,brass);
   for(const u of [131,155]) panel(u,81,4,3,slate);
-  panel(135,54,20,9,teal);
-  for(let u=138;u<153;u+=3) box(u,56,1,4,slate);
-  shape(ink,119,62,132,57,158,57,171,62);
-  shape(teal,122,62,133,58,157,58,168,62);
+  const cab=roofJoin(52,62,66);
+  roofPlane(c,119,62,cab,slate,brass);
+  panel(136,55,18,6,slate);
+  for(let u=138;u<153;u+=2)box(u,56,.8,4,'#7ba6b7');
+  box(136,55,18,.8,ivory);
   ledge(c,119,62,52,5,slate,brass);
   box(144,50,1,5,ink);
   for(const u of [126,162]){
@@ -424,7 +433,7 @@ function terminal(c: C) {
     box(u-1,54,3,2,'#ff6957');
   }
 
-  for(const [x,width,count] of [[174,52,4],[318,56,4],[447,89,7]]){
+  for(const [x,width,count] of terminalWings){
     hall(x,86,width,122);
     const pitch=(width-10)/count;
     for(let j=0;j<count;j++){
@@ -433,11 +442,6 @@ function terminal(c: C) {
       glass(u,106,pitch-1,10,j%3===1);
     }
     ledge(c,x,104,width,2,slate,brass);
-    for(let u=x+9;u<x+width-15;u+=13){
-      panel(u,75,11,8,slate);
-      box(u+1,76,9,2,'#76b6ce');
-      box(u+5,76,.6,6,'#a8dade');
-    }
   }
   // The passenger concourse is set back from the two projecting wings.
   const { centre, sill, bays } = terminalPlaza();
@@ -929,15 +933,30 @@ function block(c:C,id:'borough'|'redstreet') {
   panel(4,10,deck.face,30,wall);
   masonry(c,5,11,deck.face-2,28,4);
   returnWall(c,4+deck.face,10,40,deck.run,deck.lift,brass,24);
-  roofPlane(c,4,10,deck,rim,brass,true);
-  for(let i=0;i<12;i++){
-    const u=7+i*10.6;
-    panel(u,14,9,18,rim);
-    cutPane(c,u+1,15,7,16,(i+1)%4===0,true);
-    box(u+1,19,7,1,brass);
-    box(u-.5,32,10,1.3,face);
+  roofPlane(c,4,10,deck,rim,brass,!neon);
+  if(neon){
+    // Fluted theatre parapet with stepped fins above the illuminated sign.
+    for(let i=0;i<21;i++){
+      const u=7+i*6, step=Math.max(0,4-Math.abs(i-10));
+      panel(u,11-step*2,5,21+step*2,rim);
+      box(u+1,12-step*2,3,18+step*2,'#b74175');
+      box(u+1,12-step*2,.8,18+step*2,'#ffb297');
+      box(u+1,13-step*2,3,1,light);
+    }
+    for(const u of [10,105]){
+      panel(u,16,30,13,rim);
+      for(let j=0;j<4;j++)cutPane(c,u+2+j*6.7,18,6,9,j===1,true);
+    }
+  }else{
+    for(let i=0;i<12;i++){
+      const u=7+i*10.6;
+      panel(u,14,9,18,rim);
+      cutPane(c,u+1,15,7,16,(i+1)%4===0,true);
+      box(u+1,19,7,1,brass);
+      box(u-.5,32,10,1.3,face);
+    }
+    ledge(c,4,11,132,2,face,brass);
   }
-  ledge(c,4,11,132,2,face,brass);
   for(const x of [6,100]){
     panel(x,38,42,106,wall);
     masonry(c,x+1,39,40,104,4);
@@ -1646,8 +1665,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
   c.restore();
   if (winter && id === 'airport') {
     // Thin drifts on horizontal roof lips only, away from apron markings.
-    for(const [u,v,len] of [[5,79,47],[52,79,47],[119,62,52],[172,86,54],
-      [224,81,20],[300,81,20],[316,86,60],[378,86,62],[445,86,93]]){
+    for(const [u,v,len] of terminalLips){
       c.fillStyle='#b9daef';
       c.fillRect(u+1,v-1,len-2,1.5);
       c.fillStyle='#f4fdff';

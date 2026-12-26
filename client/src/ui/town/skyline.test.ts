@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
+import { workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -129,4 +129,17 @@ it('reserves a continuous airport curb walk and a clear route to the recessed do
       expect(Math.abs(x-centre)+r).toBeLessThan(46);
     }
   }
+});
+
+it('anchors winter trim to the airport halls and leaves the clock vault clear',()=>{
+  const strips=terminalLips.slice().sort(([a],[b])=>a-b);
+  expect(strips.length).toBe(workshops.airport.length+terminalWings.length+3);
+  for(const [i,[x,y,w]] of strips.entries()){
+    expect(x).toBeGreaterThanOrEqual(i ? strips[i-1][0]+strips[i-1][2] : 0);
+    expect(x+w).toBeLessThanOrEqual(eastLots.airport.art[0]);
+    expect(y).toBeGreaterThan(49);
+    expect(x+w<=244 || x>=300).toBe(true);
+  }
+  for(const {x,width,sill} of workshops.airport)
+    expect(strips).toContainEqual([x,sill-36,width]);
 });

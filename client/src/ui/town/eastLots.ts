@@ -85,6 +85,14 @@ export const workshops = {
   ],
 } as const;
 
+// The public wings abut the central vaulted hall. Service bays stand apart.
+export const terminalWings = [[174,52,4],[318,56,4],[447,89,7]] as const;
+export const terminalLips = [
+  ...workshops.airport.map(({x,sill,width})=>[x,sill-36,width]),
+  ...terminalWings.map(([x,width])=>[x,86,width]),
+  [119,62,52],[226,81,18],[300,81,18],
+];
+
 export type Workshop = (typeof workshops)[keyof typeof workshops][number];
 
 export function tugPosition(t:number) {
