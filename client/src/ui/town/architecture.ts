@@ -26,6 +26,8 @@ const ink = '#132546',
   red = '#b73440';
 import { civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
+import { hqFacadeDetails } from './cityFacadePass';
+
 export {entranceScale};
 
 export type Sign = { label: string; width: number; v: number; size: number };
