@@ -11,6 +11,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {harbor,width,height,lots} from './harbor';
     export {farmRoad,shoreActivity} from './expansion';
     export {shelter,scheduledTraffic} from './transit';
+    export {materials} from '../../art/town/worldStyle';
+    export {freightLanes} from './quayPlan';
     export {lines,vehicleAt,timetable} from './journeys';
     export {lotFloor} from '../../art/town/surfaces';
     export {paintActivity} from './activityScene';
@@ -69,11 +71,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const i=4*((y+48)*canvas.width+x+48);
         if(data[i+2]<150 || data[i+2]<=data[i+1])throw Error("Covered forest river at "+[x,y]);
       }
+      const asphalt=town.materials.asphalt.base.slice(1).match(/../g).map(s=>parseInt(s,16));
       const roadPixels=(x,y)=>{
         let count=0;
         for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
           const i=4*((Math.floor(y)+48+v)*canvas.width+Math.floor(x)+48+u);
-          if(Math.abs(data[i]-65)<13 && Math.abs(data[i+1]-70)<13 && Math.abs(data[i+2]-90)<13)count++;
+          if(asphalt.every((channel,k)=>Math.abs(data[i+k]-channel)<13))count++;
         }
         return count;
       };
@@ -150,13 +153,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
         crops[name]=canvas.toDataURL();
         if(name==='venue-port'){
-          // Exercise the real composite dock. Its three shutters have separate lifts.
+          // Exercise the real composite dock. The central shipping office sits between two freight shutters.
           const bays={};
           for(const t of [0,7]){
             paint(156,710,t,'none',0);
             crops['sheds-'+t]=canvas.toDataURL();
             const view=c.getTransform();
-            for(const u of [72,148,240]){
+            for(const u of town.freightLanes){
               const px=Math.round(view.e+2*u*view.a);
               const py=Math.round(view.f+2*710*view.d);
               const patch=c.getImageData(px-20,py-5,40,9).data;

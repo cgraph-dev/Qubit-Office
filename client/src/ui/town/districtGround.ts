@@ -333,6 +333,9 @@ export function districtGround(layers: StreetLayer[]) {
     paintCycleways(c,true);
     paintSurface(c,airportRoads,pavement,true);
     c.restore();
+    // Guide the one-way return across the head of the bays. The turn
+    // leads back to the aisle, never through the walking strip.
+    stroke('M4055 61L4060 64L4055 67 M4063 89L4058 92L4063 95',1.3,'#fff0cc');
     for(const [i,y] of parkingRows.entries()){
       // Two full-size bays on the south side. Keep a continuous turning
       // aisle and a separate strip for the foot exit at the east edge.
@@ -359,7 +362,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.lineCap='butt';
     const {length,gap,width,color}=markings.service;
     c.setLineDash([length,gap]);
-    stroke('M4084 368H4092Q4118 368 4118 394V520 M4118 544V624 M4118 648Q4122 670 4148 670H4340',width,color);
+    stroke('M4084 368H4092Q4118 368 4118 394V520 M4118 544V624 M4119 648Q4125 670 4148 670H4340',width,color);
     stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 340Q2510 368 2536 368',width,color);
     stroke(`M2510 ${shuttleCrossings[0]+12}V${shuttleCrossings[1]-12}`,width,color);
     function divider(left:number,right:number,y:number,gaps:number[]){

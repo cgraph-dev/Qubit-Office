@@ -74,7 +74,7 @@ export function lightSites() {
   // Light the outside of the bends without putting poles in the vehicle
   // swept path, loading apron or the accessible parking exits.
   for(const y of [416,484,578,676])place(4144,y,false);
-  for(const y of [76,146,208,270,334])place(4020,y,false);
+  for(const y of [76,146,208,270,334])place(4116,y,false);
   for(const path of paths) {
     for(let i=32;i<path.length-12;i+=72){
       const {x,y,angle}=path[i];
