@@ -128,6 +128,15 @@ export function lotFloor(c: CanvasRenderingContext2D, style: Parameters<typeof g
     c.strokeStyle = '#294f4090'; c.lineWidth = 1.5; c.stroke();
   } else {
     c.fillRect(x, y, width, height);
+    // Shared hard-surface seams keep lot aprons visually attached to the
+    // surrounding street instead of reading as pasted rectangles. The edge
+    // is inset and translucent, so adjacent patches still share one tile phase.
+    if (style === 'civic' || style === 'promenade' || style === 'street') {
+      c.fillStyle = style === 'street' ? '#fff4d51c' : '#fff4d52a';
+      c.fillRect(x + 1, y + 1, Math.max(0, width - 2), 1);
+      c.fillStyle = '#1b20352b';
+      c.fillRect(x + 1, y + height - 2, Math.max(0, width - 2), 1);
+    }
   }
   c.restore();
 }
