@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha telhados e anexos comerciais, refaz a cúpula do mercado e atualiza lojas, hospital, metrô, quartel e trailers.
 - Cidade — alinha as laterais das fachadas, corrige a cerca do quartel e evita que nomes cubram pedestres nas travessias.
 - Cidade — alinha as laterais dos prédios até a base, corrige telhados sobrepostos no litoral e melhora a visibilidade do pedestre à noite.
 - Cidade — diferencia as coberturas da ilha, dos trailers e do mercado costeiro e redesenha o bairro ao mudar rapidamente o zoom.
