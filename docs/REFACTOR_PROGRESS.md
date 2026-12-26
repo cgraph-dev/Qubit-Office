@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Check visitor caption separation near crossings and remaining nonstandard facade joins. Static composite visibility and worldwide approval remain open.
+- [ ] **Resume here.** Check pedestrian separation at 2032,368 and lamp spill on the barracks. Static composite visibility and worldwide approval remain open.
+- [x] Align bay projections, separate barracks fence posts from the side wall and defer captions until walkers are known. [Checks and captures](VISUAL_QA.md#bay-projection-and-visitor-captions).
 - [x] Align right walls, inspect waterfront galleries and exercise eight live visitor routes by day and night. [Comparisons and test scope](VISUAL_QA.md#continuous-facade-corners-and-live-crossing-walkthrough).
 - [x] Replace remaining eastArt hip roofs and verify live follow through rapid zoom at the trailer yard in daytime and at night. [Evidence](VISUAL_QA.md#coastal-roof-families-and-camera-redraw).
 - [x] Check tracked pedestrian poses across eight approaches in the layer renderer. [Measurements and limitations](VISUAL_QA.md#tracked-crossing-approaches).

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha as laterais das fachadas, corrige a cerca do quartel e evita que nomes cubram pedestres nas travessias.
 - Cidade — alinha as laterais dos prédios até a base, corrige telhados sobrepostos no litoral e melhora a visibilidade do pedestre à noite.
 - Cidade — diferencia as coberturas da ilha, dos trailers e do mercado costeiro e redesenha o bairro ao mudar rapidamente o zoom.
 - Cidade — preserva a altura das fachadas e destaca a parte do pedestre acompanhado que passa atrás de paredes e janelas.
