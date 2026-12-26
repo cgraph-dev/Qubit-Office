@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Check waterfront arrivals during live panel resizing and normal-motion trips, then review the airport-to-resort pedestrian connections at walking scale. Citywide review and commercial approval remain open.
+- [ ] **Resume here.** Review the rescue bend, parking turn and shuttle approach with moving vehicles and pedestrians, including nighttime visibility. Citywide review and commercial approval remain open.
+- [x] Reviewed 17 airport and resort crossings and four normal-motion arrivals during activity changes. [Evidence](VISUAL_QA.md#airport-crossings-and-live-arrival-framing).
 - [x] Reviewed waterfront shop frontage, shade spacing, pier lighting and 26 stacked mobile arrivals. [Evidence](VISUAL_QA.md#waterfront-clearance-and-stacked-arrivals).
 - [x] Verified both passengers landing on the mainland and all 13 station arrivals in portrait and landscape with reduced motion. See [return trip and compact views](VISUAL_QA.md#return-trip-and-compact-views).
 - [x] Verified T1 opposing traffic, outbound ferry transfers, marina clearance and beach framing in two motion modes. See [station and island transfers](VISUAL_QA.md#station-and-island-transfers).
