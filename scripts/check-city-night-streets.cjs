@@ -46,9 +46,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const images={};
       canvas.width=1000;canvas.height=680;
       const sites={west:[615,74,2.1],gallery:[864,329,3],civic:[850,242,1.35],walk:[pole.x,pole.y,2.4]};
-      for(const id of ['hospital','prison','castle','tower','arcade','hotel','police','station','cave','trailers','suburb']){
+      for(const id of ['hospital','prison','castle','tower','arcade','hotel','police','station','cave','trailers','suburb','borough','redstreet','base','vice','depot','studio','restaurant','cinema','hall','theatre','fire','cafe','school','homes','bank','market','exchange','tech','brokerage','alley','port','island','cabaret','airport']){
         const [x,y,,h]=town.lots[id];
-        sites[id]=[x/2,(y-h*.6)/2,1.65];
+        sites[id]=[x/2,(y-h*.6)/2,id==='airport'?.62:1.65];
+        if(id==='airport')sites.control=[x/2-town.lots[id][2]*.117,(y-h*.46)/2,2.3];
       }
       for(const [name,[x,y,s]] of Object.entries(sites)){
         for(const mode of ['day','night','rain']){

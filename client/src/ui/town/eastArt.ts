@@ -1,4 +1,4 @@
-import { streetJoin, roofJoin, roofPlane, returnWall } from './blockDepth';
+import { streetJoin, roofFixture, roofPlane, returnWall } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
 import { soffit } from '../../art/town/facadeLights';
@@ -383,9 +383,10 @@ function terminal(c: C) {
   for(let i=0;i<5;i++) glass(127+i*7.25,68,7,9,i===2);
   ledge(c,122,78,46,3,teal,brass);
   for(const u of [131,155]) panel(u,81,4,3,slate);
-  const cab=roofJoin(52,62,66);
+  const cab=streetJoin(119,171,177,62,66);
+  returnWall(c,171,62,66,cab.run,cab.lift,ivory,4);
   roofPlane(c,119,62,cab,slate,brass);
-  panel(136,55,18,6,slate);
+  roofFixture(c,136,61,18,6,3,slate,ivory);
   for(let u=138;u<153;u+=2)box(u,56,.8,4,'#7ba6b7');
   box(136,55,18,.8,ivory);
   box(119,62,52,2,slate);
@@ -559,7 +560,7 @@ function campCable(i:number) {
 }
 
 function park(c: C) {
-  const { box, panel, vent } = brushes(c);
+  const { box, panel } = brushes(c);
   panel(1,10,146,112,'#443347');
   c.fillStyle=groundFinish(c,'grass');c.fillRect(2,11,144,110);
   c.fillStyle=groundFinish(c,'coast');c.fillRect(4,12,140,66);
@@ -603,10 +604,11 @@ function park(c: C) {
       streetDoor(c,'trailers',door,camp.sill,half,rise,0);
       entranceSteps(c,'trailers',door,camp.sill+3,half+1);
     }
-    panel(x+6,35,11,5,'#3c647e');
+    roofFixture(c,x+6,40.5,11,5,2.6,'#3c647e',ivory);
     for(let i=0;i<4;i++)box(x+7+i*2.4,36,.65,3,'#b1daea');
-    vent(x+23,34);
-    box(x+31,27,1,13,ink);
+    roofFixture(c,x+21,40.5,8,4,2.6,'#708395',ivory);
+    for(let i=0;i<3;i++)box(x+22,37.5+i,6,.5,ink);
+    box(x+31,27,1,13.5,ink);
     for(let i=0;i<3;i++)box(x+27+i,28+i*2,9-2*i,.8,ink);
     for(const dx of [2,33])box(x+dx,60,2,1.4,ivory);
   }
@@ -875,6 +877,7 @@ function block(c:C,id:'borough'|'redstreet') {
     // Fluted theatre parapet with stepped fins above the illuminated sign.
     for(let i=0;i<21;i++){
       const u=7+i*6, step=Math.max(0,4-Math.abs(i-10));
+      if(step)roofFixture(c,u,11,5,step*2,2,rim,brass);
       panel(u,11-step*2,5,21+step*2,rim);
       box(u+1,12-step*2,3,18+step*2,'#b74175');
       box(u+1,12-step*2,.8,18+step*2,'#ffb297');
@@ -885,6 +888,10 @@ function block(c:C,id:'borough'|'redstreet') {
       for(let j=0;j<4;j++)cutPane(c,u+2+j*6.7,18,6,9,j===1,true);
     }
   }else{
+    for(const u of [16,104]){
+      roofFixture(c,u,9.5,18,5,2.8,rim,brass);
+      for(let j=0;j<3;j++)box(u+1,5.5+j,16,.55,'#7896ab');
+    }
     for(let i=0;i<12;i++){
       const u=7+i*10.6;
       panel(u,14,9,18,rim);
@@ -1234,13 +1241,13 @@ function alley(c: C) {
     box(u,14,5,.8,'#89d9cf');
   }
   for (const x of [22, 104]) {
-    panel(x-9,6,18,16,'#685c72');
+    roofFixture(c,x-9,22,18,16,3,'#685c72',gold);
     ledge(c,x-10,5,20,3,'#a88572',ivory);
     panel(x-6,8,12,12,'#28263e');
     for(let u=0;u<4;u++)box(x-5+u*3,20,2,.8,gold);
   }
   panel(119, 1, 6, 15, '#696a78');
-  panel(117, 1, 10, 4, '#afb4bf');
+  roofFixture(c,117,5,10,3,2,'#afb4bf',ivory);
   for (const x of [9, 28, 91, 110]) glass(x, 29, 15, 16, x === 28);
   for (let j = 0; j < 21; j++) box(8 + j * 6, 24, 3, 2, j % 2 ? '#267786' : ivory);
   for (const x of [6, 88]) {
