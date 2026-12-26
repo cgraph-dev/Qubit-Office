@@ -54,8 +54,10 @@ export const streetPlans: Readonly<Record<string, Plan>> = {
 };
 
 const views = new Map<string,HTMLCanvasElement>();
-export function streetRoom(id:string, opening:'door'|'window') {
-  const key=id+'/'+opening;
+export function streetRoom(id:string, opening:'door'|'window', variant=0) {
+  // A bounded set per address. Keep the entrance runner and door art fixed.
+  const layout=opening==='door' ? 0 : variant%5;
+  const key=id+'/'+opening+'/'+layout;
   const cached=views.get(key);
   if(cached)return cached;
   const [wall,floor,left,centre,right]=streetPlans[id] ?? streetPlans.tower;
@@ -75,7 +77,15 @@ export function streetRoom(id:string, opening:'door'|'window') {
     g.fillStyle=gold;
     for(const x of [TILE+1,2*TILE-2])g.fillRect(x,WALL_FACE_H,1,TILE);
   }
-  pendant(g,style,w/2,4,true);
+  if(layout!==3)pendant(g,style,w*(layout===1?.32:layout===2?.7:.5),4,true);
+  if(layout===4){
+    g.fillStyle=trim;
+    g.fillRect(TILE,6,w-2*TILE,3);
+    for(let i=0;i<5;i++){
+      g.fillStyle=i%2?gold:ink;
+      g.fillRect(TILE+3+i*8,10,5,7+i%3);
+    }
+  }
   function place(kind:FurnitureKind,x:number,y:number) {
     const variant=kind==='plant_tall'?(id==='nursery'?'monstera':style==='coast'||id==='palms'?'palm':'ficus'):
       kind==='plant_small'?(id==='orchids'?'flower':'fern'):
@@ -85,9 +95,14 @@ export function streetRoom(id:string, opening:'door'|'window') {
     g.fillRect(x-canvas.width/2,y-2,canvas.width,3);
     g.drawImage(canvas,Math.round(x-canvas.width/2),y-canvas.height);
   }
-  place(left,TILE/2,h-9);
-  place(right,w-TILE/2,h-9);
-  if(opening==='window')place(centre,w/2,h-4);
+  const arrangements: FurnitureKind[][]=[
+    [left,centre,right], [centre,right,left], [right,left,centre],
+    [left,'plant_tall',right], [right,'armchair',left]
+  ];
+  const [a,b,d]=arrangements[layout];
+  place(a,TILE/2,h-9);
+  place(d,w-TILE/2,h-9);
+  if(opening==='window')place(b,w/2,h-4);
   const recess=g.createLinearGradient(0,0,w,0);
   for(const [k,a] of [[0,'99'],[.24,'11'],[.76,'11'],[1,'99']] as const)
     recess.addColorStop(k,'#151326'+a);

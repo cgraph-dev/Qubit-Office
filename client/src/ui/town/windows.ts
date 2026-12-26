@@ -6,7 +6,7 @@ import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../ar
 import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
-type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
+type Pane = { layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
 type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
@@ -29,7 +29,10 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   const m = c.getTransform();
   if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
   const light = recordLight(c,x,y,w,h,warm);
-  facade.panes.push({ x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small, light });
+  // Fix each view to the building and bay, independent of camera or time.
+  const slot=facade.panes.length+Math.round(facade.phase*100)+Math.round((m.f+m.d*y)/16);
+  const layout=slot%5,focus=[.5,.75,.22,.38,.64][slot%5];
+  facade.panes.push({ layout, focus, x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small, light });
   c.clearRect(x, y, w, h);
 }
 
@@ -49,7 +52,7 @@ export function paneMask(sprite: HTMLCanvasElement) {
 // Sample the finished alpha mask once, on the first visit, never per frame.
 function lookout(sprite: HTMLCanvasElement, windows: Windows) {
   if (windows.lookout !== undefined) return windows.lookout;
-  const panes = windows.panes.filter((p) => !p.small);
+  const panes = windows.panes;
   if (!panes.length) return null;
   const probe = document.createElement('canvas');
   probe.width = 5;
@@ -65,7 +68,7 @@ function lookout(sprite: HTMLCanvasElement, windows: Windows) {
     // The face must be clear at the centre, as well as over most of the opening.
     const centreAlpha = mask[(i * 25 + 12) * 4 + 3];
     if (clear < 14 || centreAlpha > 120) return;
-    const score = Math.min(pane.w, pane.h) * clear * clear;
+    const score = Math.min(pane.w, pane.h) * clear * clear * (pane.small ? .5 : 1);
     if (score > best) {
       best = score;
       windows.lookout = pane;
@@ -160,17 +163,17 @@ export function paintWindows(
     }
     // Narrow wings still need glazing at street zoom. Keep them out of
     // the visitor selection, and skip fine reflections at overview scale.
-    if (Math.min(m.a * w, m.d * h) < (small ? 10 : 4)) continue;
+    if (!actor && Math.min(m.a * w, m.d * h) < (small ? 8 : 4)) continue;
     // Crop in screen proportions so narrow sashes never compress furniture.
     const size = Math.min(m.a*w,m.d*h);
-    if (!actor && size>12 && m.e+m.a*(x+w)>0 && m.e+m.a*x<c.canvas.width &&
+    if (!actor && size>8 && m.e+m.a*(x+w)>0 && m.e+m.a*x<c.canvas.width &&
         m.f+m.d*(y+h)>0 && m.f+m.d*y<c.canvas.height) {
-      const room=streetRoom(windows.id,'window');
+      const room=streetRoom(windows.id,'window',pane.layout);
       const scale=Math.max(m.a*w/room.width,m.d*h/room.height);
       const sw=m.a*w/scale, sh=m.d*h/scale;
       const alpha=c.globalAlpha;
-      c.globalAlpha=alpha*Math.min(1,(size-12)/9)*(.48+.32*brightness);
-      c.drawImage(room,(room.width-sw)/2,room.height-sh,sw,sh,x,y,w,h);
+      c.globalAlpha=alpha*Math.min(1,(size-8)/9)*(.62+.28*brightness);
+      c.drawImage(room,(room.width-sw)*pane.focus,room.height-sh,sw,sh,x,y,w,h);
       c.globalAlpha=alpha;
     }
     c.fillStyle = lit ? '#a45636' : '#314566';
