@@ -487,3 +487,9 @@ Every built exterior now receives a clipped HQ-derived reflection and depth tint
 The authored exterior pass now applies a clipped HQ-derived reflection/depth treatment to all 41 sampled displays and 34 facade targets. The overlay is source-atop and rendered in sprite space, so it cannot create geometry outside the painted facade. The inspected composite is [all-day.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/broad-pass7/all-day.png).
 
 The two static exterior motion outliers, brokerage and cabaret, now receive live facade lights after the building surface is painted. The Vite-backed motion check passed at hours 12 and 23 with 49/49 exterior regions showing motion. Evidence is [motion-fix4/result](file:///home/trick/Projects/Qubit-City-Review/world-dec25/motion-fix4/result). The check covers the exterior renderer and seeded motion harness. It does not replace owner approval of every individual artwork or an exhaustive device matrix.
+
+### Procedural city facade material pass — 2026-12-26
+
+The procedural city facade generator now applies the same bounded HQ material treatment as the authored town fronts. Each generated facade receives a clipped diagonal sheen, cool side falloff and a grounded sill line after its windows, storefront and roof are painted. The pass is source-atop and stays inside the facade face, preserving transparent lot space and existing building height. The regenerated sheet was inspected at `file:///home/trick/Projects/Qubit-City-Review/world-dec25/facade-depth4/all-day.png`.
+
+The facade suite passed 10 tests, typecheck passed, production build passed, and the 41-display / 34-facade day-dusk-night check remained clean. This is a material consistency pass, not owner approval of every individual building.

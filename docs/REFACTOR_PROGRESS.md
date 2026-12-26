@@ -159,3 +159,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Render brokerage and cabaret facade lights after the painted building surface so the animation is visible above the source-atop reflection layer. The Vite-backed exterior motion check reports 49/49 regions with motion at hours 12 and 23. See [live facade evidence](VISUAL_QA.md#broad-facade-reflections-and-live-exterior-outliers--2026-12-26).
 - [ ] Owner approval of the broad city art treatment and individual review of every destination remain open. The benchmark is visually inspected, but this pass does not claim complete citywide art approval.
+
+### Procedural facade material consistency — 2026-12-26
+
+- [x] Apply the bounded HQ-derived depth and reflection treatment to generated city facades in `client/src/world/city/facade.ts`. The pass is clipped and source-atop, with no footprint or height changes. The facade suite, typecheck, production build and 41-display / 34-facade day-dusk-night check passed. See [procedural facade evidence](VISUAL_QA.md#procedural-city-facade-material-pass--2026-12-26).
+- [ ] Individual destination art approval and full-world visual review remain open.
