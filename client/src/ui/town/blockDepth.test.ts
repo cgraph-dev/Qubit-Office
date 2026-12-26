@@ -70,3 +70,21 @@ it('matches party wall projections to the outside edge even on unequal bays', as
     }
   }
 });
+
+it('centres both skids and deck markings between the projected parapets',async()=>{
+  const {padGeometry,roofMount}=await import('./blockDepth');
+  for(const [x,y,w] of [[60,-54,34],[73.92,14.4,47.52]]){
+    const {left,front,join,lights}=padGeometry(x,y,w);
+    const centre=roofMount(left,front,join,.5,.5);
+    expect(centre.x).toBeCloseTo(x);
+    expect(centre.y).toBeCloseTo(y);
+    expect(join.lift/join.run).toBeCloseTo(.625);
+    for(const light of lights){
+      expect(light.y).toBeLessThan(y);
+      expect(light.y).toBeGreaterThan(front-join.lift);
+      const offset=light.x-left-(front-light.y)/.625;
+      expect(offset).toBeGreaterThan(0);
+      expect(offset).toBeLessThan(w);
+    }
+  }
+});

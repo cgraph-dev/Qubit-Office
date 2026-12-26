@@ -12,7 +12,7 @@ import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
 import { ledge, cupola } from '../../art/town/roofForms';
-import { roofPlane, returnWall, streetJoin } from './blockDepth';
+import { roofFixture, roofPlane, returnWall, streetJoin } from './blockDepth';
 import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
@@ -177,10 +177,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   for(const x of [545,551])box(x,73,5,13,'#549da2');
   for(let j=0;j<3;j++)box(541-j,89+j*2,19+2*j,2,j%2?'#9c785e':'#ffe6ad');
   ledge(c,525,62,51,2,'#347073','#ffce71');
-  cupola(c,552,54,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
-  oval(552,65,8,8,'#533143');oval(552,65,7,7,'#ffecbc');
-  for(let j=0;j<12;j++)oval(552+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
-  live(552,73,[[0,-8,15,.78]],(g,t)=>{
+  roofFixture(c,537,59,28,4,4,'#31636b','#ffcf71');
+  cupola(c,551,55,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
+  oval(551,65,8,8,'#533143');oval(551,65,7,7,'#ffecbc');
+  for(let j=0;j<12;j++)oval(551+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
+  live(551,73,[[0,-8,15,.78]],(g,t)=>{
     g.translate(0,-8);
     for(const [angle,len,weight] of [[t*.105,5,1],[t*.00875+2,3.8,1.5]]){
       g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(angle)*len,-Math.cos(angle)*len);
@@ -202,8 +203,8 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     ledge(c,u,61,23,2,'#996142','#ffcd88');
   }
-  for(const x of [621,657]){seat(c,x,69);seat(c,x,96,'coast');}
-  for(const x of [621,657])live(x,84,[[0,-3,15,.72]],(g,t)=>{
+  for(const x of [621,657])seat(c,x,99,'coast');
+  for(const x of [621,657])live(x,77,[[0,-3,15,.72]],(g,t)=>{
     const {box,oval}=tools(g);
     oval(0,0,9,3,'#422a39');
     oval(0,-2,9,3,'#b37445');

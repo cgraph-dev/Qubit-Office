@@ -181,3 +181,74 @@ export function roofGallery(c:CanvasRenderingContext2D,left:number,top:number,
   c.fillRect(left+1,top+1,face-2,.8);
   return face;
 }
+
+// Mount fixtures in roof space. Depth is measured from the front parapet
+// toward the ridge, while the sides of equipment stay vertical.
+export function roofMount(x:number,eave:number,join:ReturnType<typeof roofJoin>,
+  across:number,depth:number) {
+  return {x:x+join.face*across+join.run*depth, y:eave-join.lift*depth};
+}
+
+export function padGeometry(cx:number,cy:number,width:number){
+  const run=width*.44, lift=run*deckSlope;
+  const left=cx-(width+run)/2, front=cy+lift/2;
+  const join=streetJoin(left,left+width,left+width+run,front,front+3);
+  const lights=[.07,.93].map(u=>roofMount(left,front,join,u,.86));
+  return {left,front,join,lights};
+}
+
+export function flightDeck(c:CanvasRenderingContext2D,cx:number,cy:number,width:number,
+  bottom:number,trim:string){
+  const {left,front,join,lights}=padGeometry(cx,cy,width);
+  const {run,lift}=join;
+  const edge=left+width;
+  returnWall(c,edge,front,bottom,run,lift,trim,5);
+  c.fillStyle='#142238';
+  c.fillRect(left,front,width,bottom-front);
+  c.fillStyle='#49637b';
+  c.fillRect(left+.6,front+.7,width-1.2,bottom-front-1);
+  c.fillStyle=trim;
+  c.fillRect(left,front,width,.6);
+  for(let i=0;i<8;i++)c.fillRect(left+(i+.25)*width/8,front+1.25,width/16,.6);
+  c.save();
+  c.translate(cx,cy);
+  // One transform for apron, safety margins, ring and lettering.
+  c.transform(1,0,-run/width,lift/width,0,0);
+  const half=width/2;
+  c.fillStyle='#152035';
+  c.fillRect(-half,-half,width,width);
+  c.fillStyle='#52627a';
+  c.fillRect(1-half,2-half,width-2,width-4);
+  c.strokeStyle='#ffcb5b';
+  c.lineWidth=1.45;
+  c.beginPath();
+  c.arc(0,0,width*.37,0,Math.PI*2);
+  c.stroke();
+  c.fillStyle='#fff4d4';
+  for(const x of [-.18,.09])c.fillRect(width*x,-width*.219,width*.09,width*.438);
+  c.fillRect(-width*.1,-width*.045,width*.2,width*.09);
+  for(const d of [-1,1])c.fillRect(d*width*.42-1,half-5,2,3);
+  c.restore();
+  for(const {x,y} of lights){
+    c.fillStyle='#1b263b';c.fillRect(x-.8,y-2,1.6,2.4);
+    c.fillStyle='#ff714e';c.fillRect(x-.7,y-2,1.4,.9);
+  }
+}
+
+// A small extruded plinth for rooftop equipment. Leave enough roof behind
+// the mounting point for its back edge and cap the return at the host wall.
+export function roofFixture(c:CanvasRenderingContext2D,x:number,base:number,
+  width:number,height:number,run:number,metal:string,trim:string) {
+  const top=base-height;
+  const join=streetJoin(x,x+width,x+width+run,top,base);
+  c.fillStyle='#10193566';
+  c.fillRect(x-.4,base-.5,width+.8,.9);
+  returnWall(c,x+width,top,base,run,join.lift,trim,height);
+  roofPlane(c,x,top,join,metal,trim);
+  c.fillStyle='#152038';
+  c.fillRect(x,top,width,height);
+  c.fillStyle=metal;
+  c.fillRect(x+.55,top+.5,width-1.1,height-.9);
+  c.fillStyle=trim;
+  c.fillRect(x,top,width,.55);
+}

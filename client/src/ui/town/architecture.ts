@@ -607,24 +607,7 @@ export function building(
     returns(c, 37, 26, 26, 68, 4);
     ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
     insignia(c, id, 50, med ? 45 : 49, med ? 11 : 8, w/h);
-    if (med) {
-      // A raised landing deck with a stair and a pair of perimeter beacons.
-      for (const x of [32,75]) {
-        box(x,8,4,14,'#49647c');
-        for(let i=0;i<5;i++) r(x+.4,10+i*2,3,.6,cream);
-        r(x+1,6,2,2,'#ff694a');
-      }
-      oval(56, 17, 17, 12, ink);
-      oval(56, 15, 17, 12, gold);
-      oval(56, 15, 15, 10, '#515a73');
-      r(50, 8, 3, 14, cream);
-      r(59, 8, 3, 14, cream);
-      r(50, 14, 10, 3, cream);
-    } else {
-      // Radio aerial and beacon sit on the dispatch tower.
-      const peak = -rise * 100 / h;
-      r(64.5,peak-6,1,9,ink);
-      for(const v of [peak-3,peak-1])r(62,v,6,.55,cream);
+    if (!med) {
       ledge(c,36,59,28,2,frame,coping);
     }
     banner(names[id], ink, med ? 59 : 26);

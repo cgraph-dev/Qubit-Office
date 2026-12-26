@@ -1,3 +1,4 @@
+import { flightDeck } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import { cutPane } from './windows';
@@ -34,13 +35,7 @@ export function civicDeck(c:CanvasRenderingContext2D,w:number,h:number,medical:b
   box(3*u,eave,93*u,.7,trim);
   soffit(c,4*u,eave,91*u);
   if(medical){
-    // Project the pad out from the ward, shading its supporting apron.
-    const pad=streetJoin(37*u,74*u,80*u,9*v,26*v);
-    returnWall(c,74*u,9*v,26*v,pad.run,pad.lift,trim,17*v);
-    roofPlane(c,37*u,9*v,pad,frame,trim);
-    box(37*u,9*v,37*u,17*v,ink);
-    box(38*u,9*v,35*u,15*v,'#405472');
-    box(37*u,25*v,37*u,1,trim);
+    flightDeck(c,56*u,15*v,36*u,26*v,trim);
   }
   c.restore();
 }

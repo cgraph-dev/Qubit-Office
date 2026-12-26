@@ -1,4 +1,4 @@
-import {returnWall, streetJoin, roofPlane} from './blockDepth';
+import {roofFixture, flightDeck, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
 import {cutPane} from './windows';
 
 type Tier = [left:number,right:number,height:number,bays:number];
@@ -265,27 +265,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       // Recessed mechanical screens on each wing and a raised central cap.
       if(height===high){
         const mid=w/2, level=-patrolPadRise;
-        // A steel landing platform sits on the central pier. Its centre
-        // is the patrol helicopter's landing coordinate, not the front lip.
-        const pad=streetJoin(mid-21,mid+13,mid+25,level+4,level+7);
-        returnWall(c,mid+13,level+4,level+7,pad.run,pad.lift,stone,3);
-        roofPlane(c,mid-21,level+4,pad,metal,accent);
-        c.save();
-        c.translate(mid-21,level+4);
-        c.transform(1,0,-pad.run/pad.lift,1,0,0);
-        rect(1,-pad.lift+.65,32,pad.lift-1,'#465b74');
-        for(const u of [2,30])for(const v of [-6,-2])rect(u,v,2,1,'#fff6bc');
-        c.restore();
-        rect(mid-21,level+4,34,3,ink);
-        for(let i=0;i<8;i++)rect(mid-20+i*4,level+5,3,1,stone);
-        rect(mid-21,level+4,34,.6,accent);
-        c.beginPath();
-        c.ellipse(mid,level,11,3.8,0,0,Math.PI*2);
-        c.strokeStyle=accent;
-        c.lineWidth=.75;
-        c.stroke();
-        for(const d of [-4,2])rect(mid+d,level-2.5,2,5,'#fff5cf');
-        rect(mid-2,level-.5,4,1,'#fff5cf');
+        flightDeck(c,mid,level,34,level+8,accent);
       }else{
         const u=x+side, span=face*.54;
         const plant=streetJoin(u,u+span,u+span+side*.8,y-1,y+4);
@@ -312,7 +292,15 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         for(let u=x+1;u<x+face;u+=2.6)rect(u,y+4,1,1,'#eac58b');
       }
     }
-    const deckY=y+5-lift*.45;
+    const mount=roofMount(x,y+5,join,0,.45);
+    const deckY=mount.y;
+    if(id==='suburb' && height===high){
+      const u=mount.x+face*.55;
+      rect(u-2,deckY-6,4,6,ink);
+      rect(u-1.5,deckY-5,2.5,5,'#b16148');
+      rect(u-2.5,deckY-7,5,1.5,metal);
+      rect(u-2.5,deckY-7,5,.55,accent);
+    }
     if(id==='cafe'||id==='restaurant'){
       // Skylights follow the deck itself. The flue starts at the same
       // projected height regardless of the lot's width.
@@ -324,27 +312,28 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         for(let k=0;k<3;k++)rect(inset+1+k*3.5,-lift+.35,3,lift-.7,'#77cbd1');
       }
       c.restore();
-      const flue=x+face*(id==='restaurant'?.78:.5);
+      const flue=mount.x+face*(id==='restaurant'?.78:.5);
       rect(flue-2,deckY-6,4,6,ink);
       rect(flue-1.5,deckY-5,2.5,4,'#c8794c');
       rect(flue-2.5,deckY-7,5,1.5,metal);
       rect(flue-2.5,deckY-7,5,.5,accent);
     } else if(style==='balcony'){
       // The planter rests on the roof instead of the sprite's top edge.
-      const start=x+side*.45;
+      const start=mount.x+1;
+      roofFixture(c,start,deckY,face-2,2,side*.45,metal,accent);
       for(let j=1;j<face-4;j+=4){
         const u=start+j;
         rect(u,deckY-3.5,3.8,3.5,'#193d42');
         rect(u+.4,deckY-3.8,3,2.4,'#508352');
         rect(u+.6,deckY-3.8,1.7,.8,'#b3c86b');
       }
-      rect(start,deckY-1,face,1,ink);
-      for(let j=1;j<face;j+=4)rect(start+j,deckY-2,.7,2,ink);
+      rect(start,deckY-1,face-2,1,ink);
+      for(let j=1;j<face-2;j+=4)rect(start+j,deckY-2,.7,2,ink);
     }
     if(id==='studio' && height!==high){
       // Receiver on the lower soundstage roof, angled away from the aerial.
       c.save();
-      c.translate(x+face*.54,y);
+      c.translate(mount.x+face*.54,deckY-4);
       rect(-6,1,13,3,ink);
       rect(-2,-6,4,8,metal);
       rect(-1,-6,1,7,stone);
@@ -394,8 +383,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       const trim=id==='cinema'?4:3;
       for(let i=0;i<trim;i++){
         const d=face*(1-i*.19);
-        rect(x+(face-d)/2,y+2-i*2,d,2,ink);
-        rect(x+(face-d)/2+.8,y+2-i*2,d-1.6,.7,accent);
+        roofFixture(c,x+(face-d)/2,y+5-i*2,d,2.1,side*.8,metal,accent);
       }
     }
     if (id === 'cinema' && height===high) {
@@ -420,7 +408,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     }
     if(id==='fire' && height===high){
       // A projecting observation gallery caps the hose tower.
-      rect(x-1,y+1,face+2,6,ink);
+      roofFixture(c,x,y+6,face,6,side,metal,accent);
       for(let u=1;u<face-1;u+=3){
         rect(x+u,y+2,2,3,'#87cfeb');
         rect(x+u,y+2,2,.8,'#e4faff');
@@ -429,21 +417,14 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(x+face/2,y-6,1,7,ink);
       rect(x+face/2-1,y-6,3,2,'#ff6944');
     }
-    if (id==='suburb' && height===high) {
-      const flue=w*.23;
-      rect(flue-2,y-4,4,8,ink);
-      rect(flue-1.5,y-3,2.6,6,'#a85446');
-      rect(flue-2.5,y-5,5,1.5,ink);
-    }
     if(id==='depot' && height===high){
       // Paired extraction housings on one continuous workshop roof.
-      for(const u of [x+6,x+22]){
-        rect(u,y-3,13,7,ink);
-        rect(u+1,y-2,11,5,'#61748b');
-        for(let l=0;l<3;l++)rect(u+2,y-1+l*1.4,9,.8,'#243653');
-        rect(u,y-3,13,.8,stone);
+      for(const u of [mount.x+6,mount.x+22]){
+        roofFixture(c,u,deckY,13,7,side*.5,'#61748b',stone);
+        for(let l=0;l<3;l++)rect(u+2,deckY-5+l*1.4,9,.8,'#243653');
+
       }
-      for(const u of [x+face-8,x+face-4]){
+      for(const u of [mount.x+face-9,mount.x+face-5]){
         rect(u,y-7,3,10,ink);
         rect(u+.5,y-6,1.8,8,stone);
         rect(u+.5,y-4,2,1,'#faf1d8');
@@ -451,10 +432,9 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       }
     }
     if(id==='studio' && height===high){
-      const u=x+side+1;
-      rect(u,y-1,face*.43,5,ink);
-      rect(u+1,y-1,face*.43-2,1,stone);
-      for(let k=1;k<face*.43-1;k+=2)rect(u+k,y+.5,.8,2.5,'#7494ac');
+      const u=mount.x+1;
+      roofFixture(c,u,deckY,face*.43,5,side*.5,metal,stone);
+      for(let k=1;k<face*.43-1;k+=2)rect(u+k,deckY-3.5,.8,2.5,'#7494ac');
     }
   }
 }

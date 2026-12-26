@@ -1,7 +1,7 @@
 import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
-import { officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
+import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -227,7 +227,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     if(d>22 && e<cityRise(id) && id!=='market'){
       const bed=x+depth*.3+1;
       const rail=roof-lift*.3;
-      r(bed,rail-2,d-2,2.5,ink);
+      roofFixture(c,bed,rail,d-2,2,depth*.55,metal,stone);
       for(let j=1;j<d-4;j+=2){
         const u=bed+j, height=2+(j*7%5)*.6;
         r(u-.5,rail-height-1,2.5,height,'#18444b');
