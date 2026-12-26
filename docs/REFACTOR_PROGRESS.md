@@ -229,3 +229,11 @@ matching the main frontage renderer. A final pane-frame pass restores crisp
 mullions after reflections and interior silhouettes, preventing window overlays
 from erasing facade edges. Focused exterior tests, typecheck, facade audit and
 production build passed. No interior files were changed.
+
+### Helipad roof-plane alignment — 2026-12-26
+
+The shared flight-deck renderer now draws two projected perimeter edges using
+its existing roof skew. This keeps hospital and police helipads aligned with
+the host roof plane and prevents the landing pad from reading as a floating,
+second-angle asset. Block-depth tests and typecheck passed after commit
+`f0e24958`.
