@@ -327,3 +327,20 @@ it('stops a diverted north-road car before the 1712 crossing and releases it', (
   vehicles.advance(.05,[]);
   expect(car.position).toBeGreaterThan(k-24);
 });
+
+it('paints every resort crossing from curb to curb with stripes parallel to traffic',()=>{
+  for(const {x,y,verticalRoad,reach,stripes} of resortCrossings){
+    const center=verticalRoad?x:y;
+    let end=center-reach;
+    for(const [u,v,w,h] of stripes){
+      const start=verticalRoad?u:v;
+      expect(verticalRoad?h:w).toBeGreaterThanOrEqual(12);
+      expect(verticalRoad?v+h/2:u+w/2).toBe(verticalRoad?y:x);
+      expect(start-end).toBeGreaterThan(0);
+      expect(start-end).toBeLessThan(2);
+      end=start+(verticalRoad?w:h);
+    }
+    expect(center+reach-end).toBeGreaterThan(0);
+    expect(center+reach-end).toBeLessThan(1);
+  }
+});

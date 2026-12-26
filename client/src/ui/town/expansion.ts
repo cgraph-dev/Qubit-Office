@@ -51,14 +51,26 @@ export const terminalApron = { left:2750, right:2850, radius:22 } as const;
 export const causeways = [2800,3712] as const;
 export const terminalGate = 3284;
 export const rescueWalk = 4100;
+// Paint in road coordinates. The bars run parallel to traffic and repeat
+// across the full pedestrian journey, including both lanes of the shuttle.
+function crossing(x:number,y:number,verticalRoad:boolean,reach:number,width=14){
+  const count=reach>=16 ? 12 : Math.round(reach);
+  const step=2*reach/count;
+  const thickness=step>=3 ? 1.6 : 1;
+  const stripes=Array.from({length:count},(_,i)=>{
+    const d=(i+.5)*step-reach-thickness/2;
+    return verticalRoad ? [x+d,y-width/2,thickness,width] as const
+      : [x-width/2,y+d,width,thickness] as const;
+  });
+  return {x,y,verticalRoad,reach,stripes};
+}
 export const resortCrossings = [
-  ...campusCrossings.map(x => ({ x, y:368, verticalRoad:false, reach:18, bands:13, width:14, horizontalBars:true, spacing:3 })),
-  ...shuttleCrossings.map(y => ({ x:2510, y, verticalRoad:true, reach:18, bands:5, width:36, horizontalBars:true, spacing:3 })),
-  ...causeways.flatMap(x => shuttleCrossings.map(y =>
-    ({ x, y, verticalRoad:true, reach:6, bands:7, width:12, horizontalBars:true, spacing:2 }))),
-  { x:terminalGate, y:144, verticalRoad:false, reach:6, bands:7, width:12, horizontalBars:false, spacing:2 },
-  ...[532,636].map(y=>({x:4118,y,verticalRoad:true,reach:8,bands:7,width:14,horizontalBars:true,spacing:2})),
-  { x:rescueWalk, y:358, verticalRoad:false, reach:7, bands:6, width:14, horizontalBars:false, spacing:2.5 },
+  ...campusCrossings.map(x=>crossing(x,368,false,18)),
+  ...shuttleCrossings.map(y=>crossing(2510,y,true,18)),
+  ...causeways.flatMap(x=>shuttleCrossings.map(y=>crossing(x,y,true,6,12))),
+  crossing(terminalGate,144,false,6,12),
+  ...[532,636].map(y=>crossing(4118,y,true,8)),
+  crossing(rescueWalk,358,false,7),
 ];
 
 // The entrances and the agent grid use the same snapped foot positions.

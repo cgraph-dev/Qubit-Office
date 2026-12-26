@@ -472,15 +472,8 @@ export function districtGround(layers: StreetLayer[]) {
     gable(c,3509,204,58,18,'#347684','#263955','#b25f46','#fdce7a');
     cupola(c,3538,208,14,9,'#8bd7c9','#387d7b','#254358','#ffcf71');
     bed(c,3526,247,24,2);
-    for(const {x,y,horizontalBars,bands,width,spacing:step} of resortCrossings){
-      // Snap the narrowest stripes to whole units to retain asphalt gaps at map scale.
-      const thickness = step === 2 ? 1 : step*.55;
-      for(let i=0;i<bands;i++){
-        const d=(i-(bands-1)/2)*step-(step===2 ? 0 : thickness/2);
-        if(horizontalBars)box(x-width/2,y+d,width,thickness,'#fff2cd');
-        else box(x+d,y-width/2,thickness,width,'#fff2cd');
-      }
-    }
+    for(const {stripes} of resortCrossings)
+      for(const [x,y,w,h] of stripes)box(x,y,w,h,'#fff2cd');
     for(const x of campusCrossings)
       for(const y of [345,386])box(x-7,y,14,2,'#f1bb59');
     lotFloor(c,'transit',4300,638,48,13,3);
