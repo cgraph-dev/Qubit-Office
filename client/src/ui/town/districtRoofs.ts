@@ -10,10 +10,11 @@ const wing = (style:Style,stone:string,metal:string,accent:string,...wings:Tier[
 // The join is measured from the top of the original 100-unit entrance
 // elevation. Station uses a vaulted section instead of stacked floors.
 export const podiums: Record<string,number> = {
-  bank:24, cafe:24, theatre:34, hall:51, hotel:51, school:37, police:30, suburb:23, homes:23,
+  restaurant:36, bank:24, cafe:24, theatre:34, hall:51, hotel:51, school:37, police:30, suburb:23, homes:23,
   fire:18, depot:18, studio:18, cinema:18, cabaret:18, alley:18,
 };
 export const districts:Record<string,Section>={
+  restaurant:wing('balcony','#b75838','#522539','#ffd588',[4,97,26,8]),
   bank:wing('stone','#f1d8a6','#25456a','#ffcb75',[4,96,12,6]),
   cafe:wing('balcony','#cb7553','#255767','#ffc17e',[4,96,19,6]),
   hall:wing('stone','#f6e8cd','#234273','#ffc55c',[3,28,21,3],[28,72,46,5],[72,97,21,3]),
@@ -162,7 +163,13 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         rect(u+pitch*.52,v+1.6,.55,floor-4,metal);
         rect(u+inset,v+1.6,pitch-2*inset,.65,'#d4ffff70');
         // Details sit inside their bay, above the reflected glass pass.
-        if(id==='hotel'){
+        if(id==='restaurant'){
+          // Cedar screens and a narrow brass gallery rail at the dining windows.
+          rect(u,v+1,1,floor-1,'#76362e');
+          rect(u+1,v+2,pitch-2,1.3,'#f3b86e');
+          rect(u,v+floor-5,pitch,.85,accent);
+          for(let n=0;n<4;n++)rect(u+n*pitch/4,v+floor-4,.7,3,metal);
+        } else if(id==='hotel'){
           const middle=j===3||j===4;
           if(middle){
             // Stepped lintels and drawn curtains frame paired suite doors.

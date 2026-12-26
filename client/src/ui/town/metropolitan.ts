@@ -1,3 +1,4 @@
+import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
 import { returnWall, streetJoin, roofPlane } from './blockDepth';
@@ -253,15 +254,13 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       r(x+d/2-2,roof+2,3,.8,ink);
     }
     if(id==='market' && a===27){
-      // A barrel-vaulted glass roof with copper seams above the food hall.
-      for(let j=0;j<12;j++){
-        const span=Math.round(.5*d*Math.sqrt(1-((11-j)/12)**2));
-        const start=x+d/2-span;
-        r(start,roof-11+j,span*2,1.1,ink);
-        r(start+1,roof-11+j,span*2-2,1.1,j<4?'#8edbd7':j<8?'#3a8b92':'#225765');
-        for(let k=-2;k<=2;k++)r(x+d/2+k*span*.39,roof-11+j,1,1.1,stone);
-      }
-      r(x,roof,d,1,accent);
+      // Glazed market lantern with a closed crown and copper flashing.
+      const mid=x+d/2;
+      cupola(c,mid,roof-.8,d*.5,11,'#b1f1e4','#28868b','#173657',accent);
+      r(mid-3,roof-13,6,2,ink);
+      r(mid-2,roof-14,4,2,stone);
+      r(mid-1,roof-15,2,1,accent);
+      r(x,roof+1,d,1,accent);
     }
     if(id==='brokerage' && a===3){
       r(x+4,roof+6,d-8,20,ink);

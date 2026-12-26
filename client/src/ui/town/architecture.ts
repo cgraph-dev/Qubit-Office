@@ -579,7 +579,12 @@ export function building(
         // Ward ribbons, a continuous emergency band and frosted intake glazing.
         for (const y of [35, 51]) {
           r(x - 1, y - 1, 27, 14, frame);
-          glass(x, y, 25, 12, false);
+          for(let bay=0;bay<4;bay++){
+            const u=x+bay*6.25;
+            cutPane(c,u,y,6,12,(bay+x+y)%5===0,true);
+            r(u,y+3,6,.8,frame);
+            r(u,y+10,6,.6,'#a2dbf9');
+          }
           for(const j of [6,12,18]){
             r(x+j,y,1.1,12,'#103d78');
             r(x+j,y,.35,12,'#f3ffff');
@@ -624,6 +629,12 @@ export function building(
     ledge(c, 36, 30, 28, 4, med ? '#8596b2' : '#434e70', cream);
     insignia(c, id, 50, med ? 45 : 49, med ? 11 : 8, w/h);
     if (med) {
+      // A raised landing deck with a stair and a pair of perimeter beacons.
+      for (const x of [32,75]) {
+        box(x,8,4,14,'#49647c');
+        for(let i=0;i<5;i++) r(x+.4,10+i*2,3,.6,cream);
+        r(x+1,6,2,2,'#ff694a');
+      }
       oval(56, 17, 17, 12, ink);
       oval(56, 15, 17, 12, gold);
       oval(56, 15, 15, 10, '#515a73');
@@ -759,6 +770,13 @@ export function building(
       sky.addColorStop(0, '#a4e5e3');
       sky.addColorStop(0.55, '#458698');
       sky.addColorStop(1, '#213958');
+      // The vault recedes towards the same right vanishing direction as the bays.
+      for(let d=4;d>0;d--){
+        c.beginPath();
+        c.ellipse(50+d,37-d*2.5/4*w/h,47,36,0,Math.PI,2*Math.PI);
+        c.fillStyle=d===4?ink:d===2?'#477e91':'#1b3653';
+        c.fill();
+      }
       for (const inset of [0, 2, 4]) {
         c.beginPath();
         c.ellipse(50, 37, 47 - inset, 36 - inset, 0, Math.PI, 2 * Math.PI);
@@ -782,6 +800,11 @@ export function building(
       c.fill();
       for (let i = -4; i <= 4; i++) {
         const height = 24 * Math.sqrt(1 - (i * 7 / 36) ** 2);
+        if (i<4) {
+          const pane = Math.min(height,24*Math.sqrt(1-((i+1)*7/36)**2));
+          cutPane(c,51+i*7,38-pane,5,pane-2,i===-3||i===2,true);
+          r(51+i*7,30,5,.9,'#254358');
+        }
         r(49.5 + i * 7, 37 - height, 1, height, '#86c9ce');
         r(50.5 + i * 7, 37 - height, 1.5, height, ink);
       }
@@ -821,17 +844,15 @@ export function building(
     }
     door();
   } else if(id==='restaurant'){
-    box(5,23,90,74,'#73342c');
-    for(let x=7;x<95;x+=3) r(x,24,1,71,'#a85737');
-    for(const x of [10,29,53]) glass(x,27,17,11,true);
+    box(4,podium,93,97-podium,'#73342c');
+    for(let x=7;x<95;x+=3) r(x,podium,1,96-podium,'#a85737');
     for(const x of [9,67]){
       glass(x,70,24,22,true);
       for(let j=1;j<5;j++) r(x+j*5,73,1,18,'#683636');
       awning(x-3,66,30,12,red);
       box(x-1,91,26,5,'#502c27');
     }
-    for(const x of [5,36,61,92]) box(x,25,3,72,'#b15533');
-    roofDeck(c,id);
+    for(const x of [5,36,61,93]) box(x,podium,3,97-podium,'#b15533');
     ledge(c,3,38,94,3,'#48252b',gold);
     door();
     banner(names[id],'#812135',facadeSignY(w,h,44));

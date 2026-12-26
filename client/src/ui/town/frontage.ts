@@ -126,7 +126,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     theatre: [[3,33,22],[75,33,22]],
     market: [[4,22,92]],
     cafe: [[3,24,25],[72,24,25]],
-    restaurant: [[4,23,92]],
+    restaurant: [[4,38,92]],
     hotel: [[4,54,23],[73,54,23]],
     tower: [[5,67,22],[73,67,22]],
     bank: [[4,24,92]],
