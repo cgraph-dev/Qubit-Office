@@ -137,6 +137,7 @@ export function visitorEditor(map: HTMLElement, seed: number) {
       if (pin.style.height !== height + 'px') pin.style.height = height + 'px';
       if (pin.style.width !== width + 'px') pin.style.width = width + 'px';
       pin.classList.toggle('still', quiet);
+      return new DOMRect(Math.round(x + dx - width / 2), Math.round(y - height + (below ? 22 : 0)), width, height);
     },
   };
 }

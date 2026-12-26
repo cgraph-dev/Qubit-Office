@@ -1,3 +1,4 @@
+import { layoutCaptions, type StreetCaption } from './captionLayout';
 import { walkerTrace } from './trackedWalker';
 import { publicSigns } from './publicSigns';
 import {paintStreetOptics} from './streetOptics';
@@ -2569,31 +2570,22 @@ export function cityMap(
         visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);
       }
     }
-    const captions: {
-      x: number;
-      y: number;
-      width: number;
-      text: string;
-      speaking: boolean;
-      alpha: number;
-    }[] = [];
+    const pendingCaptions: StreetCaption[] = [];
+    function reserveWalker(x: number, y: number, lift = 0) {
+      const size = streetScale * scale;
+      const left = ox + x * scale - 10 * size;
+      const top = oy + y * groundY - (31 + lift) * size;
+      if (left < canvas.width && left + 20 * size > 0 && top < canvas.height && top + 33 * size > 0)
+        exclusions.push(new DOMRect(left, top, 20 * size, 33 * size));
+    }
     const labelScale = Math.min(1, 1.25 / (streetScale * scale));
     // Keep boarding labels in the same screen-space layout as the people
     // at the stop. Zooming should never enlarge a rider's name over the road.
     function caption(text: string, x: number, y: number, accent: boolean, alpha = 1, side = 0) {
       const width = captionWidth(text);
       const labelX = x / labelScale + side * Math.max(0, width / 2 - 7);
-      const anchor = (y * pitch - 27) / labelScale - 12;
-      for (let labelY = anchor; labelY > anchor - 64; labelY -= 16) {
-        const unit=scale*labelScale;
-        if(exclusions.some(r=>ox+(labelX+width/2)*unit>r.left && ox+(labelX-width/2)*unit<r.right &&
-          oy+(labelY+16)*unit>r.top && oy+labelY*unit<r.bottom)) continue;
-        if (captions.some(
-          (box) => Math.abs(box.x - labelX) < (box.width + width) / 2 + 2 && Math.abs(box.y - labelY) < 15,
-        )) continue;
-        captions.push({ x: labelX, y: labelY, width, text, speaking: accent, alpha });
-        return;
-      }
+      const anchor = (y * pitch - 32 * streetScale) / labelScale - 16;
+      pendingCaptions.push({x: labelX, y: anchor, width, text, speaking: accent, alpha});
     }
     const hold = classic ? undefined : serviceTraffic(clock, incident,bypass);
     const walkers = [...crowd.values()];
@@ -2668,6 +2660,7 @@ export function cityMap(
           frame: Math.floor(clock * (step.pose === 'walk' ? 9 : 2) + person.seed % 4),
         });
         c.save();
+        reserveWalker(px, py);
         c.translate(px, py);
         c.scale(streetScale, streetScale / pitch);
         c.imageSmoothingEnabled = scale < 1;
@@ -2753,6 +2746,7 @@ export function cityMap(
           c.translate(entry.dx,-entry.rise);
           c.globalAlpha*=entry.alpha;
         }
+        if (c.globalAlpha > .1) reserveWalker(x + (entry?.dx ?? 0) * streetScale, y, entry?.rise);
         contact(c, 0, 0);
         c.drawImage(sprite.canvas, -sprite.ax, -sprite.ay);
         if (!pin.classList.contains('is-off-map')) {
@@ -3131,6 +3125,7 @@ export function cityMap(
         bicycle(c,false,ambient.night);
         c.restore();
       }
+      if (opacity > .1) reserveWalker(x, y, lane === undefined ? 0 : 6);
       if (!classic && p === watch) trace.follow(sprite,x,y,opacity,lane!==undefined ? 6 : 0);
       c.drawImage(sprite.canvas, x - sprite.ax, y - sprite.ay - (lane!==undefined ? 6 : 0));
       if (typeof photo==='number' && photo>1 && photo<3) {
@@ -3231,10 +3226,10 @@ export function cityMap(
       if (a && (phase === 'waiting' || crossingDoor)) activeFeet.set(id, { x, y });
       if ((a || local) && !p.inside && !trip) visible.set(id,{x,y});
       if (p === me) origin = {x,y};
-      if (p === me) visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,
+      if (p === me) exclusions.push(visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,
         (dx, top, w, h) => !protectedPoints.some(([a, b]) =>
           Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
-          Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2));
+          Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2)));
       c.restore();
     }
     publishVisitors(idle);
@@ -3311,6 +3306,7 @@ export function cityMap(
       }
     }
     // Names sit above foreground props and stack when walkers meet at a doorway.
+    const captions = layoutCaptions(pendingCaptions, exclusions, ox, oy, scale * labelScale);
     c.save();
     c.scale(labelScale, labelScale / pitch);
     c.font = captionFont;
