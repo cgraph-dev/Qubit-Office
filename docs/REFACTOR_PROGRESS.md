@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Capture the return ferry and check small-screen arrival framing at the waterfront and remaining station destinations. Citywide review and commercial approval remain open.
+- [ ] **Resume here.** Review waterfront shop frontage, shade spacing and pier lighting at walking scale. Check arrival views with stacked alerts and expanded activity. Citywide review and commercial approval remain open.
+- [x] Verified both passengers landing on the mainland and all 13 station arrivals in portrait and landscape with reduced motion. See [return trip and compact views](VISUAL_QA.md#return-trip-and-compact-views).
 - [x] Verified T1 opposing traffic, outbound ferry transfers, marina clearance and beach framing in two motion modes. See [station and island transfers](VISUAL_QA.md#station-and-island-transfers).
 - [x] Captured four T1 feeder passengers waiting, boarding and riding in the seeded demo. Inspected pier joins at the fishing jetty, lighthouse, marina and harbor. See [boarding and pier evidence](VISUAL_QA.md#feeder-boarding-and-pier-joints).
 - [x] Garage junction, crossing and harbor transfer inspected in build ba87113597fd. See [receiving lane evidence](VISUAL_QA.md#garage-and-harbor-receiving-lane).
