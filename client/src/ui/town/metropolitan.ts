@@ -6,6 +6,7 @@ import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
 import { cutPane } from './windows';
+import { hqFacadeDetails } from './cityFacadePass';
 
 // Each elevation is a section through its own street block. The skyline
 // and the projected light exclusions both follow the same staggered roofs.
@@ -441,6 +442,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     for(let i=0;i<10;i++)r(left-2+i*(span+4)/10,lobby+10.4,
       id==='arcade'?1.4:(span+4)/10,.7,id==='arcade'?lit:accent);
   }
+  hqFacadeDetails(c,id);
   c.restore();
   return true;
 }

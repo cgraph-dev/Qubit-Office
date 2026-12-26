@@ -19,7 +19,6 @@ import { streetLife } from './streetLife';
 import { cityEffect } from './cityEffect';
 import { building, entranceScale, type Sign } from './architecture';
 import { facade } from './facades';
-import { cityFacadePass } from './cityFacadePass';
 
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
@@ -187,7 +186,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
       else roofLife(c, id, w, h, t, rise);
-      cityFacadePass(c, id, w, h, rise, t, night);
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {

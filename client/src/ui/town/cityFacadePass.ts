@@ -56,3 +56,25 @@ export function cityFacadePass(c:CanvasRenderingContext2D,id:string,w:number,h:n
   c.transform(1,0,-.18,1,sweep,0); c.fillRect(0,-h*.78,w*.06,h*.56); c.restore();
   c.restore();
 }
+
+// Normalized 100x100 facade pass used while each building is still in its
+// authored coordinate system. Unlike the world pass, this cannot drift into
+// neighbouring lots.
+export function hqFacadeDetails(c:CanvasRenderingContext2D,id:string){
+  const [ink,glass,trim]=palette[family(id)];
+  c.save();
+  c.beginPath(); c.rect(0,0,100,100); c.clip();
+  c.fillStyle=ink+'d9'; c.fillRect(3,3,94,2);
+  c.fillStyle=trim+'b8'; c.fillRect(7,4,86,.7);
+  c.fillStyle='#0c1529a8'; c.fillRect(93,7,3,87);
+  const vents=['airport','depot','base','hospital','police'].includes(id)?3:2;
+  for(let i=0;i<vents;i++){
+    const x=38+(i-(vents-1)/2)*10;
+    c.fillStyle='#101b31'; c.fillRect(x,1,7,4);
+    c.fillStyle=glass+'bb'; c.fillRect(x+1,2,5,.65);
+    c.fillStyle=trim; c.fillRect(x+.6,1,5.8,.45);
+  }
+  c.globalAlpha=.2; c.fillStyle='#d9ffff';
+  c.beginPath(); c.moveTo(12,24); c.lineTo(17,24); c.lineTo(77,83); c.lineTo(72,83); c.closePath(); c.fill();
+  c.restore();
+}
