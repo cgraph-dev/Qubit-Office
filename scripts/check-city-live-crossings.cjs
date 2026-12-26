@@ -25,8 +25,8 @@ const sites = eastWest
         code=code.replace(anchor,`
           if(window.pose && outdoorLocals.length){
             const p=outdoorLocals[0];
-            Object.assign(p,{x:1468,y:544,route:[1460,544,1452,544],outside:'',dir:'left'});
-            Object.assign(me,{x:1468,y:544,route:[1476,544,1484,544],dir:'right'});
+            Object.assign(p,{x:4000,y:688,route:[3992,688,3984,688],outside:'',dir:'left'});
+            Object.assign(me,{x:4000,y:688,route:[4008,688,4016,688],dir:'right'});
             window.separation=crossingDepth(me)-crossingDepth(p);
           }
           `+anchor);
@@ -42,8 +42,12 @@ const sites = eastWest
           go(x+dx,y+dy);
           const path=[me.x,me.y,...me.route];
           let closest=Infinity;
+          window.midpoint=null;
           window.crossingStep=()=>{
             const distance=Math.hypot(me.x-x,me.y-y);
+            // Save the rendered frame synchronously. A locator screenshot can
+            // arrive several steps later, after the walker leaves the zebra.
+            if(distance<closest && distance<9)window.midpoint=canvas.toDataURL();
             closest=Math.min(closest,distance);
             return {path,closest,distance,x:me.x,y:me.y,left:me.route.length};
           };
@@ -63,7 +67,10 @@ const sites = eastWest
           return s.distance<9 || !s.left;
         },null,{timeout:15000}).catch(()=>{});
         const centre=await page.evaluate(()=>window.crossingStep());
-        await map.screenshot({path:out+'/live-'+hour+'-'+x+'-'+y+'.png'});
+        const frame=await page.evaluate(()=>window.midpoint);
+        const file=out+'/live-'+hour+'-'+x+'-'+y+'.png';
+        if(frame)fs.writeFileSync(file,Buffer.from(frame.split(',')[1],'base64'));
+        else await map.screenshot({path:file});
         await page.waitForFunction(()=>!window.crossingStep().left,null,{timeout:12000}).catch(()=>{});
         const end=await page.evaluate(()=>window.crossingStep());
         const row={hour,x,y,closest:centre.closest,arrived:!end.left,travel:Math.hypot(end.x-start.x,end.y-start.y),path:start.path};
@@ -71,7 +78,7 @@ const sites = eastWest
         results.push(row);
       }
       if(eastWest){
-        await page.evaluate(()=>{window.crossingRun(1468,544,true);window.pose=true;});
+        await page.evaluate(()=>{window.crossingRun(4000,688,true);window.pose=true;});
         await page.waitForFunction(()=>window.separation===20,null,{timeout:8500});
         await map.screenshot({path:out+'/pair'+hour+'.png'});
       }
