@@ -26,12 +26,14 @@ export const pierLights = [296,320,344,368] as const;
 export const shoreLoops = [[220,0],[900,1120]] as const;
 export const shoreY = 272;
 
-export const shades = [18,700].flatMap(u => {
+// Leave a full plank width beside both walking axes and a dry strip
+// between the front loungers and the return boardwalk.
+export const shades = [[135,178,260,307,354,401],[728,772,816,860,940,984,1028,1072]].flatMap((row,bank) => {
   const sites=[];
-  for(let j=0;j<2;j++) for(let i=u===18?2:0;i<8;i++) {
+  for(let j=0;j<2;j++) for(let i=0;i<row.length;i++) {
     sites.push({
-      x:u+21+46*i+(i>=4?40:0), y:196+j*45+8*Math.sin(i*.94),
-      index:u===18?j*6+i-2:12+i*2+j
+      x:row[i], y:197+j*46+2*Math.sin(i*.94),
+      index:bank===0?j*6+i:12+i*2+j
     });
   }
   return sites;

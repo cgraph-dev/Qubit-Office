@@ -30,7 +30,21 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
         for(const side of [-1,1])lamp(c,x+side*shopEntry.lamp,shopEntry.sill-16,14,strength);
         lamp(c,x,shopEntry.sill-1,21,night*.55);
       }
-      for(const y of pierLights)for(const d of [-8,8])lamp(c,pierX+d,y-1,10,night);
+      for(const y of pierLights)for(const side of [-1,1]){
+        const x=pierX+side*8;
+        lamp(c,x,y-2.5,14,night);
+        // Broken glints stay on the water side of the rail, below the tide.
+        if(y<320)continue;
+        c.save();
+        c.fillStyle='#ffdc87';
+        for(let i=0;i<7;i++){
+          const wave=Math.sin(time*3+side*y+i*2.7);
+          const length=2+(1+wave)*(7-i)*.65;
+          c.globalAlpha=night*(7-i)*.081;
+          c.fillRect(x+side*3+(side<0?-length:0),y+3+i*1.7+wave*.5,length,.8);
+        }
+        c.restore();
+      }
       for(const {x,y,index} of shades)for(const d of [-8,8]){
         const tip=tasselOffset(time,index,d);
         lamp(c,x+tip,y-8,7,night*.66);

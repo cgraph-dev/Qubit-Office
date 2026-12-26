@@ -23,6 +23,56 @@ const ink = '#473346',
   linen = '#fff3cd';
 const colors = ['#15858d', '#cc5449', '#4673a3', '#e49838'];
 
+// Enamel blades fixed to the shop piers. Keep the hanging hardware
+// out of the doorway and off the public passage.
+function tradeSign(c:C,x:number,style:number){
+  const {box,oval}=tools(c);
+  const gold='#efaf57';
+  box(x-8,43,20,2,ink);
+  for(const d of [-5,5]){
+    box(x+d,44,1,6,ink);
+    box(x+d,44,1,2,gold);
+  }
+  oval(x+1,58,10,10,'#19153666');
+  oval(x,57,10,10,ink);
+  oval(x,57,9,9,gold);
+  oval(x,57,8,8,['#145879','#96364a','#343571','#246149','#763944','#225476'][style]);
+  c.save();
+  c.translate(x,57);
+  switch(style){
+    case 0:
+      c.rotate(.52);
+      oval(0,0,2.6,6.6,linen);
+      box(-.5,-6,1,12,'#fa7059');
+      box(-2,2,4,1,'#fa7059');
+      break;
+    case 1:
+      box(-5,-2,10,7,linen);
+      box(-2,-5,4,4,linen);
+      box(-1,-4,2,2,ink);
+      box(-5,0,10,2,gold);
+      break;
+    case 2:
+      for(let i=0;i<4;i++){c.rotate(Math.PI/2);box(-.75,-6,1.5,6,linen);}
+      oval(0,0,3,3,gold);oval(0,0,1.6,1.6,ink);
+      break;
+    case 3:
+      for(let i=0;i<5;i++){c.rotate(Math.PI*.4);oval(0,-3.6,2,2.5,linen);}
+      oval(0,0,2,2,gold);
+      break;
+    case 4:
+      oval(4,0,2.5,2.5,linen);oval(4,0,1.5,1.5,ink);
+      box(-5,-2,8,5,linen);box(-5,4,10,1,gold);
+      for(const d of [-3,0])box(d,-5,1,2,linen);
+      break;
+    case 5:
+      oval(-2,-2,4,4,linen);oval(-2,-2,2,2,ink);
+      for(let k=0;k<6;k++)box(k,k,2,2,linen);
+      box(2,5,2,2,linen);
+  }
+  c.restore();
+}
+
 const styles=['coast','hearth','crystal','grove','theatre','studio'] as const;
 
 export function parasol(c: C, x: number, y: number, index:number) {
@@ -314,6 +364,7 @@ export function pavilion(c: C, x: number, style:number) {
     for(const v of [47,72,75])box(x+d,v,4,1,brass);
   }
   enamel(c,styles[style],x,42);
+  tradeSign(c,x-60,style);
   for (const u of [-45, 28]) bed(c, x + u, 84, 17, style%4);
   entranceSteps(c,shopRooms[style],x,sill+6,half+1,2);
 
@@ -381,7 +432,7 @@ export function resort(c: C) {
       seat(c, left + 49, 150, 'coast');
       if (i !== 1) coconut(c, left + 78, 163, 38, 1, 0);
     }
-    if (u > 500) floor(u + 220, 170, 174, 88, 'coast');
+    if (u > 500) floor(918, 166, 178, 98, 'coast');
   }
   for(const site of shades) parasol(c,site.x,site.y,site.index);
   floor(24, 175, 84, 86, 'coast');
@@ -403,9 +454,13 @@ export function resort(c: C) {
     box(x-1,296,2,76,ink);
     box(x,296,1,76,'#cf874c');
     for(const y of pierLights){
-      box(x-2,y-3,4,8,ink);
+      box(x-2,y-6,4,11,ink);
       box(x-1,y,2,4,'#a66845');
-      box(x-1,y-2,2,2,linen);
+      box(x-3,y-6,6,1,ink);
+      box(x-2,y-5,4,1,'#c79855');
+      box(x-1,y-4,2,3,linen);
+      box(x-2,y,4,1,'#fecb77');
+      box(x-2,y+3,4,1,'#e3b182');
     }
   }
   c.restore();
@@ -429,7 +484,7 @@ function shopSprite(i:number) {
   }
   // Each narrow passage gets one canopy. Only the broad central
   // boulevard and the two outside edges have room for a second row.
-  if(i===0 || i===3) coconut(c,u-64,98,33,-1,0);
+  if(i===0 || i===3) coconut(c,u-67,98,19,-1,0);
   coconut(c,u+62,98,i%2 ? 28 : 33,1,0);
   return tile;
 }

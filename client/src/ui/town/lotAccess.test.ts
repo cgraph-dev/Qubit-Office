@@ -323,3 +323,14 @@ it('routes from school to each campus counter without entering the buildings',()
         expect(walking.walkable((x+d*dx)/4,v/4),[x+d*dx,v].join(',')).toBe(false);
   }
 });
+
+it('keeps parasols, loungers and their swinging lights clear of beach circulation',async()=>{
+  const {shades,pierX,shoreLoops,shoreY}=await import('./resortLayout');
+  expect(new Set(shades.map(s=>s.index)).size).toBe(28);
+  for(const {x,y,index} of shades){
+    for(const axis of [pierX,...shoreLoops.map(([u])=>u)])expect(Math.abs(x-axis)).toBeGreaterThan(29);
+    expect(y+15).toBeLessThan(shoreY-8);
+    for(const other of shades)if(other.index!==index)
+      expect(Math.abs(x-other.x)>=40 || Math.abs(y-other.y)>=44).toBe(true);
+  }
+});
