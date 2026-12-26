@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — renova as galerias do aeroporto, alinha a neve às cornijas e diferencia a fachada da Red Street.
 - Cidade — unifica a perspectiva das coberturas e fachadas contíguas e remove telhados sobrepostos na zona leste.
 - Cidade — vias separadas para o expresso da fazenda, retorno do estacionamento do aeroporto e mais tempo para atravessar as faixas largas.
 - Cidade — faixas de pedestres alinhadas às vias do aeroporto e do litoral. A câmera acompanha a abertura do painel de atividade após o desembarque até o primeiro ajuste manual.
