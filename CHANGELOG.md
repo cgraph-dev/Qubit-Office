@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta os semáforos para preservar as faixas centrais e mantém o pedestre rastreado visível atrás da galeria comercial.
 - Cidade — separa pedestres nas travessias leste-oeste, reposiciona semáforos e mantém o visitante visível atrás das coberturas da orla.
 - Cidade — alinha as janelas laterais e a cobertura da sede, separa pedestres nas travessias norte-sul e evita que a luz da rua atravesse o quartel.
 - Cidade — alinha telhados e anexos comerciais, refaz a cúpula do mercado e atualiza lojas, hospital, metrô, quartel e trailers.

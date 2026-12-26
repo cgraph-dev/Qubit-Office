@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Attribute the 115 composite marking misses to foreground layers, including the three additional misses after signal changes. Preserve full facades. Worldwide review and owner approval remain open.
+- [ ] **Resume here.** Check live follow and entrance visibility behind the trading gallery and school at multiple zoom levels. Retain the full skyline. Worldwide review and owner approval remain open.
+- [x] Attribute composite marking misses, separate fixture checks and clear south signal heads. [Evidence](VISUAL_QA.md#signal-and-facade-attribution).
 - [x] East-west passing and tracked pedestrian visibility at 34 crossings. [Evidence](VISUAL_QA.md#east-west-pedestrian-passing).
 - [x] Separate walkers at 2032,368, step the west Cabaret wing, mask barracks street glow and align commercial side glazing. [Evidence](VISUAL_QA.md#commercial-floors-and-eastern-crossing).
 - [x] Align commercial roof planes, unify the three commercial extensions and inspect the revised Market, Ramen and lot buildings. [Day and night evidence](VISUAL_QA.md#commercial-roofs-and-lot-shops).
