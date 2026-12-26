@@ -173,9 +173,18 @@ it('keeps residential glazing, porch and railings clear of the projected entranc
   }
 });
 
-it('reserves the eastern crossing for both passing lanes beside Cabaret', () => {
-  const [x,,w] = lots.cabaret;
-  const west = x-frontageWidth('cabaret',w/2);
-  // 9 units of passing offset, 9 units of sprite and 2 units of trim.
-  expect(west+frontageWidth('cabaret',w/2)*.08).toBeGreaterThan(2032*2+20);
+it('steps the western Cabaret wing below the two passing lanes', async () => {
+  const { districts } = await import('./districtRoofs');
+  const sites: typeof lots = {};
+  for (const [id,[x,y,w,h]] of Object.entries(lots)) sites[id]=[x/2,y/2,w/2,h/2];
+  const [x,y,w] = sites.cabaret;
+  const span = frontageWidth('cabaret',w);
+  const base = y-setback('cabaret');
+  const height = facadeHeight('cabaret',sites);
+  for(const [a,,rise] of districts.cabaret.wings){
+    const west = x+(a-50)*span/100;
+    const top = base-(height+rise)/groundPitch;
+    // Allow room for the stripe, the passing pose and projecting trim.
+    expect(west > 2032+10 || top > 368+13).toBe(true);
+  }
 });
