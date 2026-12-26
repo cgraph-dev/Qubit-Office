@@ -8,7 +8,7 @@ import {bed, seat as cityBench} from '../../art/town/horticulture';
 import {lotFloor,groundFinish,registerGround} from '../../art/town/surfaces';
 import { streetDoor } from './automaticDoor';
 import { coconut } from './palm';
-import { crown, gable, ledge, returns } from '../../art/town/roofForms';
+import { gable, ledge, returns } from '../../art/town/roofForms';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
@@ -59,48 +59,6 @@ function brushes(c: C) {
     c.fillText(label, 0, 0);
     c.restore();
   }
-  function roof(x: number, y: number, w: number, h: number, color: string) {
-    shape(ink, x, y + h, x + 6, y, x + w - 6, y, x + w, y + h);
-    shape(color, x + 2, y + h - 1, x + 7, y + 1, x + w - 7, y + 1, x + w - 2, y + h - 1);
-    for (let j = 4; j < h - 1; j += 3) {
-      const inset = 7 - (j * 5) / h;
-      box(x + inset, y + j, w - 2 * inset, 0.7, '#18273c77');
-      box(x + inset, y + j + 0.7, w - 2 * inset, 0.45, '#fff8cd66');
-    }
-    box(x + 7, y + 1, w - 14, 1, '#ffffff77');
-    panel(x, y + h - 1, w, 5, color);
-    soffit(c,x+1,y+h+1,w-2);
-    const run = Math.min(w * .3, h + 4);
-    for (const d of [-1, 1]) {
-      const a = d < 0 ? x : x+w;
-      const b = a - d * 7, toe = a - d * run;
-      shape(d < 0 ? '#fdd18d55' : '#18163288', a-d*2,y+h-1,b,y+1,toe,y+h-1);
-      shape('#fbe6b2aa', b,y+1,b+1,y+1,toe+1,y+h-1,toe,y+h-1);
-    }
-    box(x + 1, y + h, w - 2, 1, '#ffffff99');
-    shape('#fff2c342', x + 2, y + h - 1, x + 7, y + 1, x + 11, y + 1, x + 7, y + h - 1);
-    shape('#25182c66', x + w - 7, y + 1, x + w - 2, y + h - 1, x + w - 9, y + h - 1, x + w - 12, y + 1);
-    for (let i = 12; i < w - 10; i += 8) {
-      const offset = 5 * (i / w - 0.5);
-      shape(
-        '#17193080',
-        x + i,
-        y + 2,
-        x + i + 1,
-        y + 2,
-        x + i + 1 + offset,
-        y + h - 1,
-        x + i + offset,
-        y + h - 1,
-      );
-      box(x + i, y + h, 2, 1.5, ivory);
-    }
-    const hip = Math.min(w * 0.28, h + 5);
-    shape('#fff2c329', x + 2, y + h - 1, x + 7, y + 1, x + hip, y + 1);
-    shape('#15193166', x + w - hip, y + 1, x + w - 7, y + 1, x + w - 2, y + h - 1);
-    box(x + 1, y + h + 2, w - 2, 1, '#15193166');
-    box(x + 2, y + h + 4, w - 4, 2, '#16122c55');
-  }
   function vent(x: number, y: number) {
     box(x + 2, y + 2, 15, 10, '#161b3444');
     panel(x, y, 14, 10, '#a9b5b8');
@@ -117,7 +75,7 @@ function brushes(c: C) {
     for (const dx of [2, 10]) box(x + dx, y + 3, 1, 7, '#6e4634');
     box(x + 4, y + 4, 4, 3, ivory);
   }
-  return { box, panel, shape, sign, roof, vent, glass, crate };
+  return { box, panel, shape, sign, vent, glass, crate };
 }
 
 function shutter(c:C,face:string) {
@@ -592,7 +550,7 @@ function campCable(i:number) {
 }
 
 function park(c: C) {
-  const { box, panel, shape, roof, vent, glass } = brushes(c);
+  const { box, panel, shape, vent, glass } = brushes(c);
   panel(1,10,146,112,'#443347');
   c.fillStyle=groundFinish(c,'grass');c.fillRect(2,11,144,110);
   c.fillStyle=groundFinish(c,'coast');c.fillRect(4,12,140,66);
@@ -610,17 +568,30 @@ function park(c: C) {
     panel(x + 3, 63, 52, 7, '#485267');
     panel(x, 30, 58, 38, '#f1dfbf');
     returns(c, x, 33, 58, 34, 4);
-    roof(x-1,14,60,18,x===11?'#904354':'#316273');
-    for(let n=0;n<8;n++)box(x+3+n*7,19,1,11,'#fff8dd44');
+    // Rolled aluminium shells. The equipment sits on the flat part
+    // of the curve and the coloured skirt wraps the two end caps.
+    const shell=x===11?'#904354':'#316273';
+    for(let row=0;row<14;row++){
+      const inset=Math.round(10-Math.sqrt(100-Math.max(0,10-row)**2));
+      box(x-1+inset,20+row,60-2*inset,1.1,ink);
+      if(row)box(x+inset,20+row,58-2*inset,1.1,
+        row<3?ivory:row<6?'#b8cbd1':row<10?'#819dad':shell);
+    }
+    for(let n=0;n<7;n++)box(x+5+n*8,22,1,10,'#1b385c55');
     for(const u of [x+2,x+55]){
       box(u,34,2,30,'#ae805e');box(u,35,.75,27,'#ffe8b6');
     }
     ledge(c, x + 1, 33, 56, 4, stripe, ivory);
-    for (const u of [x+29,x+42]) {
-      panel(u, 17, 11, 10, '#385270');
-      for (let i=0;i<3;i++) box(u+1+i*3,18,2,7,'#79a8be');
-      box(u+1,21,9,1,ivory);
+    // Paired solar panels share the short deck's receding axis.
+    c.save();
+    c.translate(x+28,28);
+    c.transform(1,0,-.55,1,0,0);
+    for(const u of [0,12]){
+      panel(u,-8,11,8,'#285080');
+      for(let j=1;j<11;j+=3)box(u+j,-7,.6,6,'#7ebacb');
+      box(u+1,-4,9,.6,ivory);
     }
+    c.restore();
     box(x + 1, 32, 56, 3, '#73566455');
     box(x + 1, 51, 56, 8, stripe);
     box(x + 1, 52, 56, 1, '#ffefc898');
@@ -658,7 +629,7 @@ function park(c: C) {
       entranceSteps(c,'trailers',door,camp.sill+3,half+1);
     }
     glass(door-5,39,10,top-40,true);
-    vent(x + 9, 17);
+    vent(x + 9, 18);
     ledge(c, x+22, 38, 18, 5, stripe, ivory);
 
     // A window box, two little reflectors and a radio aerial.
@@ -672,8 +643,8 @@ function park(c: C) {
       box(u,40,1,6,stripe);
     }
 
-    box(x + 31, 12, 1, 12, ink);
-    for (let j = 0; j < 3; j++) box(x + 26 + j, 13 + j * 2, 11 - 2 * j, 1, ink);
+    box(x + 25, 12, 1, 15, ink);
+    for (let j = 0; j < 3; j++) box(x + 20 + j, 13 + j * 2, 11 - 2 * j, 1, ink);
   }
   // Stroke the walking network as a single path so seams stop at the edge.
   const path = new Path2D();
@@ -1105,7 +1076,7 @@ function block(c:C,id:'borough'|'redstreet') {
 }
 
 function estate(c: C) {
-  const { box, panel, shape, glass, roof } = brushes(c);
+  const { box, panel, shape, glass } = brushes(c);
   const gold = '#edb954',
     marble = '#f9ebce',
     blue = '#214366';
@@ -1164,14 +1135,27 @@ function estate(c: C) {
     box(x - 5, 54, 9, 2, '#98c558');
     for (let i = 0; i < 3; i++) box(x - 5 + i * 4, 56 - (i % 2), 2, 2, '#ff997e');
   }
-  // Twin galleries, shaded windows and copper-green hipped roofs.
+  // One copper mansard behind the central pediment. Keep the end
+  // slopes continuous instead of capping each dormer with another roof.
+  shape(ink,29,28,37,8,187,8,195,28);
+  shape('#19485d',31,27,38,9,186,9,193,27);
+  for(let i=0;i<18;i++){
+    const inset=Math.round((17-i)*.37);
+    box(32+inset,9+i,160-2*inset,1.1,i<3?'#479a92':i<10?'#277a7c':'#20626c');
+  }
+  for(let u=39;u<187;u+=6){
+    const shift=(u-112)*.07;
+    shape('#143951',u,10,u+1,10,u+1+shift,27,u+shift,27);
+  }
+  box(37,8,150,1,gold);
   for (const x of [33, 137]) {
     panel(x, 27, 54, 32, '#d79865');
-    roof(x - 4, 4, 62, 22, '#247071');
     for (const u of [x + 6, x + 32]) {
-      panel(u, 12, 13, 11, marble);
-      glass(u + 2, 13, 9, 8, true);
-      crown(c, u - 2, 5, 17, 8, blue, gold);
+      panel(u,14,13,12,marble);
+      cutPane(c,u+1.5,15,10,9,true,true);
+      box(u+6,15,1,9,blue);
+      box(u+1,18,11,1,blue);
+      ledge(c,u-1,13,15,2,blue,gold);
     }
     box(x, 30, 54, 4, '#381b3166');
     for (let i = 0; i < 3; i++) {
@@ -1276,20 +1260,28 @@ function estate(c: C) {
 
 
 function alley(c: C) {
-  const { box, panel, shape, roof, glass, crate } = brushes(c);
+  const { box, panel, shape, glass, crate } = brushes(c);
   const gold = '#ffbe56';
   panel(4, 26, 128, 62, '#a3684e');
   for (let j = 0; j < 14; j++)
     for (let i = 0; i < 13; i++)
       box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
   ledge(c,3,22,130,5,'#884942',gold);
-  roof(1, 9, 134, 14, '#a95442');
+  // Glazed workshop with louvred fan housings either side of the sign.
+  const deck=roofJoin(132,12,23);
+  panel(2,12,deck.face,11,'#6a383d');
+  box(2+deck.face,23-deck.lift,deck.run,deck.lift,ink);
+  returnWall(c,2+deck.face,12,23,deck.run,deck.lift,gold,14);
+  roofPlane(c,2,12,deck,'#794452',gold,true);
+  for(const u of [4,33,40,89,115,121]){
+    cutPane(c,u,14,5,6,false,true);
+    box(u,14,5,.8,'#89d9cf');
+  }
   for (const x of [22, 104]) {
-    returns(c, x-9, 6, 18, 15, 4);
-    ledge(c, x-10, 5, 20, 5, "#bb8b74", ivory);
-    panel(x - 9, 5, 18, 16, '#6f6277');
-    box(x - 8, 6, 16, 2, '#b8afbb');
-    panel(x - 6, 8, 12, 12, '#28263e');
+    panel(x-9,6,18,16,'#685c72');
+    ledge(c,x-10,5,20,3,'#a88572',ivory);
+    panel(x-6,8,12,12,'#28263e');
+    for(let u=0;u<4;u++)box(x-5+u*3,20,2,.8,gold);
   }
   panel(119, 1, 6, 15, '#696a78');
   panel(117, 1, 10, 4, '#afb4bf');
