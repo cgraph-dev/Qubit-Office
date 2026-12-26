@@ -2104,7 +2104,7 @@ export function cityMap(
         for(const i of [-16,12])c.fillRect(i,-10,4,5);
         c.restore();
       }
-      lightStreets(c, ambient.night, 'fixtures');
+      lightStreets(c, ambient.night, 'fixtures', currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
       dispatch(c, clock, false, incident,bypass);
     }
     // Mark only the actual route returned by the pedestrian network.

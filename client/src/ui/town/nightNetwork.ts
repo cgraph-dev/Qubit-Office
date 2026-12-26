@@ -10,6 +10,7 @@ import { track } from './streetTrack';
 import { zebras } from './yielding';
 import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
+import { lampPool } from './lampPool';
 import { residences } from './residential';
 
 type Point = { x: number; y: number; path: boolean };
@@ -102,7 +103,7 @@ let sites: Point[] | undefined;
 export function streetLighting(){
   let cache: HTMLCanvasElement | undefined;
   let previous='';
-  return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow')=>{
+  return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow', wet=false, time=0, sparse=false)=>{
     if(night<.02)return;
     const {width,height}=c.canvas;
     const m=c.getTransform();
@@ -113,7 +114,12 @@ export function streetLighting(){
       c.globalAlpha=night;
       for(const {x,y,path} of sites ??= lightSites()){
         const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
-        if(u < -6*m.a || u > width+6*m.a || v < 0 || v > height+36*m.d)continue;
+        if(u < -66*m.a || u > width+66*m.a || v < -48*m.d || v > height+40*m.d)continue;
+        lampPool(c,x,y,path,wet,time,!sparse && m.a>.4);
+        c.fillStyle='#14152c73';
+        c.fillRect(x-2,y,4,1);
+        c.fillStyle='#14152c38';
+        c.fillRect(x-1,y+1,2,3);
         const h=path?9:15;
         c.fillStyle='#19263c';
         c.fillRect(x-1,y-h,2,h);
@@ -122,7 +128,9 @@ export function streetLighting(){
         c.fillRect(x-.65,y-h,.7,h-2);
         c.fillStyle='#243044';
         c.fillRect(x-3,y-h-2,6,5);
-        c.fillStyle=path?'#d1ffff':'#fff3b5';
+        c.fillStyle='#bc8b50';
+        c.fillRect(x-2,y-h-2,4,.65);
+        c.fillStyle=path?'#fff4cf':'#fff8d8';
         c.fillRect(x-2,y-h-1,4,3);
       }
       c.restore();
@@ -142,14 +150,12 @@ export function streetLighting(){
         const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
         if(u < -70*m.a || u > width+70*m.a || v < -65*m.d || v > height+90*m.d)continue;
         const h=path?9:15;
-        g.save();
-        g.translate(x,y);
-        g.scale(1,.58);
-        lamp(g,0,0,path?22:34,.63,path?'ice':'amber');
-        g.restore();
-        g.fillStyle=path?'#d1ffff':'#fff3b5';
+        // A tight white filament inside a broader amber halo. Ground
+        // reflections are already behind traffic in the fixture pass.
+        lamp(g,x,y-h,path?16:23,.34,'amber');
+        lamp(g,x,y-h,path?7:10,.82,'amber');
+        g.fillStyle=path?'#fff4cf':'#fff8d8';
         g.fillRect(x-2,y-h-1,4,3);
-        lamp(g,x,y-h,path?11:16,.95,path?'ice':'amber');
       }
       // Warm spill from the porches and the court lights onto the public ways.
       for(const {x,y} of residences)lamp(g,x,y-4,15,.88);
@@ -158,6 +164,7 @@ export function streetLighting(){
     c.save();
     c.resetTransform();
     c.globalAlpha=night;
+    c.globalCompositeOperation='screen';
     c.drawImage(cache,0,0);
     c.restore();
   };
