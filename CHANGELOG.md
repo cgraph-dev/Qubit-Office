@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha helipads hospitalar e policial à mesma projeção do telhado, prende chaminés, exaustores e decoração a planos de cobertura, separa layouts das janelas e registra capturas diurnas e noturnas.
 - Cidade — ajusta os semáforos para preservar as faixas centrais e mantém o pedestre rastreado visível atrás da galeria comercial.
 - Cidade — separa pedestres nas travessias leste-oeste, reposiciona semáforos e mantém o visitante visível atrás das coberturas da orla.
 - Cidade — alinha as janelas laterais e a cobertura da sede, separa pedestres nas travessias norte-sul e evita que a luz da rua atravesse o quartel.
