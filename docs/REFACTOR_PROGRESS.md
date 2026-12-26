@@ -297,3 +297,10 @@ emissive halos from drifting outside their windows. Hospital and police landing
 platforms now register projected opaque rooftop footprints, so live glazing and
 reflections cannot paint over the helipads. Focused exterior tests, typecheck
 and the day/dusk/night facade audit passed.
+
+### Trailer facade completeness — 2026-12-27
+
+Each trailer in the shared park renderer now receives its own door and entry
+steps while the middle door remains the lot interaction anchor. This removes
+window-only miniature homes and keeps all three homes on the same facade scale.
+Focused exterior tests, typecheck and the 34-display facade audit passed.
