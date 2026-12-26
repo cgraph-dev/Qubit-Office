@@ -165,3 +165,32 @@ export const leafletSites = {
   redstreet: { x:-48, y:16, approach:18 },
   vice: { x:-26, y:-2, approach:6 },
 } as const;
+
+// Facade outlines in the same local coordinates as eastArt. Only street
+// lighting is clipped. Doors, watch lights and the open yards stay live.
+const wallProfiles: Record<string, number[][]> = {
+  base: [[6,22,12,19,12,11,16,9,49,9,49,19,98,19,98,11,102,9,135,9,135,19,146,19.5,146,92.5,142,95,6,95]],
+  trailers: camp.doors.map(door=>{
+    const x=door-31;
+    return [x,30,x+3,23,x+9,20,x+49,20,x+58,30,x+62,31,x+62,65,x+58,68,x,68];
+  }),
+  borough: [[6,10,10,7.5,146,7.5,146,141.5,142,144,6,144]],
+  redstreet: [[6,10,10,7.5,146,7.5,146,141.5,142,144,6,144]],
+};
+
+export function eastStreetCutout(id:string){
+  const outlines=wallProfiles[id];
+  if(!outlines)return;
+  const [x,y]=eastLots[id].lot;
+  const mask=new Path2D();
+  mask.rect(-10000,-10000,30000,30000);
+  for(const outline of outlines){
+    for(let i=0;i<outline.length;i+=2){
+      const [dx,dy]=yardPoint(id,outline[i],outline[i+1]);
+      if(i===0)mask.moveTo(x*2+dx,y*2+dy);
+      else mask.lineTo(x*2+dx,y*2+dy);
+    }
+    mask.closePath();
+  }
+  return mask;
+}
