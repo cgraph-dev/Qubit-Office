@@ -237,3 +237,11 @@ its existing roof skew. This keeps hospital and police helipads aligned with
 the host roof plane and prevents the landing pad from reading as a floating,
 second-angle asset. Block-depth tests and typecheck passed after commit
 `f0e24958`.
+
+### Shared roof polygon correction — 2026-12-26
+
+The shared `roofDeck` polygon helper now starts at its first vertex instead of
+implicitly connecting from canvas origin. This removes stray triangular facets
+and keeps hospital, police and civic roof planes aligned with their facades.
+Focused exterior tests, typecheck, facade audit and production build passed
+under commit `a1ca9bea`.
