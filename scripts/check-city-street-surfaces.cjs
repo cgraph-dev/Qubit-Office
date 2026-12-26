@@ -38,8 +38,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   try{
     const page=await browser.newPage();
     await page.goto('about:blank');
+    await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(groundOnly=>{
+    const result=await page.evaluate(({groundOnly,fixturesOnly})=>{
       const {harbor,width,height,lots,roads,turningBays,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,traceStreet}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       for(const finish of ['civic','grove','hearth','coast','crystal','transit','studio','theatre','grass','promenade']){
@@ -219,7 +220,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=600;
       // The default audit still flags occlusion in the composite. Run
       // --ground separately to distinguish missing paint from foreground art.
-      const foreground=groundOnly?[]:city.layers;
+      // Isolate poles and street furniture while keeping the default full
+      // composite strict. Run all three passes with the same world seed.
+      const foreground=groundOnly?[]:fixturesOnly?city.layers.filter(l=>!l.occluder):city.layers;
       // Probe actual cached road paint with facades and fixed props present.
       // Batch nearby samples so this never allocates a world-sized framebuffer.
       const bins=new Map(),paintMisses=[];
@@ -389,8 +392,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {groundOnly,crops,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
-    },process.argv.includes('--ground'));
+      return {groundOnly,fixturesOnly,crops,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+    },{groundOnly:process.argv.includes('--ground'),fixturesOnly:process.argv.includes('--fixtures')});
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))
       fs.writeFileSync(out+'/'+name+'.png',Buffer.from(image.split(',')[1],'base64'));
