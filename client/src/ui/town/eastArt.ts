@@ -1,3 +1,4 @@
+import { roofJoin, roofPlane, returnWall } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
 import { soffit } from '../../art/town/facadeLights';
@@ -514,14 +515,18 @@ function terminal(c: C) {
 }
 
 function depot(c: C) {
-  const {box,panel,shape,roof,vent,glass}=brushes(c);
+  const {box,panel,shape,vent,glass}=brushes(c);
   const [centre,sill,half,rise]=eastLots.base.door;
   const lintel=sill-rise-4;
   const slate='#183857', brass='#ffd17c';
   panel(7,43,134,sill-43,'#a4a787');
   masonry(c,8,44,132,sill-45,3);
   returns(c,7,44,134,sill-44,4);
-  roof(4,21,140,24,'#275665');
+  const deck=roofJoin(140,22,44);
+  panel(4,22,deck.face,23,'#334e50');
+  returnWall(c,4+deck.face,22,44,deck.run,deck.lift,slate,16);
+  roofPlane(c,4,22,deck,slate,brass,true);
+  for(let y=24;y<44;y+=4) box(5,y,deck.face-2,.7,'#688884');
   for(const x of [6,139]){
     panel(x,44,4,sill-44,slate);
     box(x+1,45,.8,sill-47,'#abc3bb');
@@ -541,7 +546,10 @@ function depot(c: C) {
   panel(51,36,46,sill-35,'#c6ba91');
   masonry(c,52,38,44,55,3);
   returns(c,51,38,46,57,4);
-  gable(c,48,18,52,21,'#71957e','#304c48','#a8ad84',ivory);
+  // A single glazed dispatch room below the flagstaff.
+  panel(51,23,46,16,slate);
+  for(let i=0;i<6;i++)cutPane(c,53+i*7,25,6,10,i===2,true);
+  ledge(c,49,37,50,3,slate,brass);
   panel(53,40,42,17,slate);
   for(const x of [55,68,81]){
     glass(x,42,12,12);
@@ -916,18 +924,25 @@ function block(c:C,id:'borough'|'redstreet') {
   const neon=id==='redstreet';
   const [rim,face,brass,light]=finishes[districtStyle(id)];
   const wall=neon?'#a22258':'#c55d38';
-  // Shallow paired wings flank a deeper stairwell or theatre marquee.
+  // The stair and balcony bays terminate in one continuous attic storey.
+  const deck=roofJoin(140,10,40);
+  panel(4,10,deck.face,30,wall);
+  masonry(c,5,11,deck.face-2,28,4);
+  returnWall(c,4+deck.face,10,40,deck.run,deck.lift,brass,24);
+  roofPlane(c,4,10,deck,rim,brass,true);
+  for(let i=0;i<12;i++){
+    const u=7+i*10.6;
+    panel(u,14,9,18,rim);
+    cutPane(c,u+1,15,7,16,(i+1)%4===0,true);
+    box(u+1,19,7,1,brass);
+    box(u-.5,32,10,1.3,face);
+  }
+  ledge(c,4,11,132,2,face,brass);
   for(const x of [6,100]){
-    panel(x+10,9,10,26,wall);
-    panel(x+8,7,14,5,rim);
-    box(x+9,8,12,1,brass);
     panel(x,38,42,106,wall);
     masonry(c,x+1,39,40,104,4);
     returns(c,x,39,42,104,3);
-    gable(c,x-2,16,46,23,neon?'#a62961':'#bc3925',neon?'#55274c':'#793647',wall,ivory);
-    panel(x+16,31,10,6,rim);
-    for(let i=0;i<3;i++) box(x+17+i*3,32,1.8,4,light);
-    ledge(c,x-1,42,44,3,face,brass);
+    ledge(c,x-1,38,44,4,face,brass);
     for(const y of [48,69,90]){
       if(neon){
         for(const u of [x+5,x+23]) glass(u,y,14,14,(u+y)%3!==0);
@@ -957,12 +972,10 @@ function block(c:C,id:'borough'|'redstreet') {
       box(x+4,y+15,34,.5,brass);
     }
   }
-  panel(47,25,54,119,neon?'#541c4f':'#f1ae63');
-  masonry(c,48,26,52,117,3);
-  returns(c,47,28,54,115,5);
-  gable(c,44,1,60,26,neon?'#c23765':'#2366a0',neon?'#52294b':'#2c3b55',wall,ivory);
-  ledge(c,44,28,60,4,face,brass);
-  for(let i=0;i<3;i++)box(68+i,18+1.6*i,12-2*i,1,ink);
+  panel(47,34,54,110,neon?'#541c4f':'#f1ae63');
+  masonry(c,48,35,52,108,3);
+  returns(c,47,35,54,108,5);
+  ledge(c,45,33,58,3,face,brass);
   if(neon){
     panel(51,33,46,73,'#291934','#fa4074');
     for(const u of [54,93])for(let i=0;i<11;i++)box(u,36+6*i,1.3,2,'#ffb888');
