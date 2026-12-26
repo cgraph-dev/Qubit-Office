@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — varia silhuetas internas, mesas e reflexos nas janelas procedurais para evitar vistas repetidas e chapadas.
 - Cidade — verifica em captura noturna que os novos equipamentos de cobertura permanecem dentro das lajes e não cobrem a pista do aeroporto.
 - Cidade — dá profundidade consistente a caixas d’água, exaustores e claraboias procedurais com sombras de contato e realces de cobertura.
 - Cidade — corrige o início dos polígonos de telhado para remover diagonais triangulares ocultas em empenas, beirais e retornos.

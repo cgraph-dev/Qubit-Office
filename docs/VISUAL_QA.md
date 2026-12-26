@@ -517,3 +517,9 @@ Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/wo
 The shared procedural rooftop pass was regenerated after adding aligned fixture shadows and highlights. The airport night capture was inspected at full frame. Roof equipment remains inside the slab, with no new facade or runway overlays.
 
 Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/roof-detail7/airport-night.png). The facade, block-depth and lot-access suites, typecheck, production build and night-street render check passed.
+
+### Procedural window depth variation — 2026-12-26
+
+The shared procedural windows now rotate a small set of deterministic interior silhouettes, desks and reflection bars through unlit panes. This breaks the repeated flat-blue view while preserving the existing frame, mullion and lighting geometry. The full day/dusk/night facade sheet was regenerated and inspected.
+
+Evidence is [all-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/window-depth8/all-night.png). The 41-display / 34-facade check passed in all three lighting modes, alongside facade, lot-access and block-depth tests, typecheck and production build.

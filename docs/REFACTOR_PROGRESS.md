@@ -185,3 +185,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Verify the dimensional rooftop fixture pass in the airport night capture after implementation. No fixture escaped the roof slab or covered the runway.
 - [ ] Continue the remaining destination-by-destination exterior review.
+
+### Procedural window depth variation — 2026-12-26
+
+- [x] Add deterministic interior silhouettes and desk depth to selected procedural exterior windows, avoiding identical flat views behind every pane. Day, dusk and night facade sheets passed inspection.
+- [ ] Continue destination-specific art review and owner approval.
