@@ -8,7 +8,7 @@ import { pierEntrances } from './landingLights';
 import { boardwalks, roads, railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
 import { zebras } from './yielding';
-import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, avenues, shuttleRoad, terminalAccess } from './expansion';
+import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { residences } from './residential';
 
@@ -26,7 +26,7 @@ export function lightSites() {
   for (const path of paths) for (const p of path) occupied.add(key(p.x,p.y));
   // Reserve the short parking approaches without adding a row of lamps
   // across the charging bays.
-  for(const path of [...terminalAccess, beachRescue, farmRoad])for(const p of track(path))occupied.add(key(p.x,p.y));
+  for(const path of [...terminalAccess, ...beachRescue.split(/ (?=M)/), terminalParking, farmRoad])for(const p of track(path))occupied.add(key(p.x,p.y));
   const gates = Object.values(expanded);
   // The emissive pass runs after roofs. Exclude hidden path lamps so
   // their glow cannot shine through the occupied seaside floors.
@@ -71,6 +71,10 @@ export function lightSites() {
     if(sites.some(p=>Math.hypot(p.x-x,p.y-y)<44))return;
     sites.push({x,y,path});
   }
+  // Light the outside of the bends without putting poles in the vehicle
+  // swept path, loading apron or the accessible parking exits.
+  for(const y of [416,484,578,676])place(4144,y,false);
+  for(const y of [76,146,208,270,334])place(4020,y,false);
   for(const path of paths) {
     for(let i=32;i<path.length-12;i+=72){
       const {x,y,angle}=path[i];

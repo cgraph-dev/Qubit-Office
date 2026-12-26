@@ -8,11 +8,11 @@ import { it, expect } from 'vitest';
 import { lightSites } from './nightNetwork';
 import { railLanes, vehicleLanes } from './geography';
 import { track } from './streetTrack';
-import { farmRoad, shuttleRoad } from './expansion';
+import { beachRescue, terminalParking, farmRoad, shuttleRoad } from './expansion';
 
 it('keeps poles out of traffic and serves the campus and central streets',()=>{
   const sites=lightSites();
-  const lanes=[...vehicleLanes.map(lane=>lane.path),shuttleRoad,farmRoad].flatMap(track);
+  const lanes=[...vehicleLanes.map(lane=>lane.path),shuttleRoad,farmRoad,terminalParking,...beachRescue.split(/ (?=M)/)].flatMap(track);
   expect(sites.some(s=>s.x>3000&&s.path)).toBe(true);
   expect(sites.some(s=>s.x<900&&!s.path)).toBe(true);
   for(const [i,s] of sites.entries()){

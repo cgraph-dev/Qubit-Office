@@ -50,7 +50,8 @@ export const terminalApron = { left:2750, right:2850, radius:22 } as const;
 // forecast checks. The shuttle loop has two lanes with no central refuge.
 export const causeways = [2800,3712] as const;
 export const terminalGate = 3284;
-export const rescueWalk = 4100;
+export const rescueWalk = 4072;
+export const parkingRows = [92,156,216,280] as const;
 // Paint in road coordinates. The bars run parallel to traffic and repeat
 // across the full pedestrian journey, including both lanes of the shuttle.
 function crossing(x:number,y:number,verticalRoad:boolean,reach:number,width=14){
@@ -69,8 +70,8 @@ export const resortCrossings = [
   ...shuttleCrossings.map(y=>crossing(2510,y,true,18)),
   ...causeways.flatMap(x=>shuttleCrossings.map(y=>crossing(x,y,true,6,12))),
   crossing(terminalGate,144,false,6,12),
-  ...[532,636].map(y=>crossing(4118,y,true,8)),
-  crossing(rescueWalk,358,false,7),
+  ...[532,636].map(y=>crossing(4118,y,true,18)),
+  crossing(rescueWalk,368,false,18),
 ];
 
 // The entrances and the agent grid use the same snapped foot positions.
@@ -124,14 +125,14 @@ export const gardenEntries = (['farm','garden'] as const).map(id=>{
   return {x,y,width:width*gardenGateWidth/384,end:id==='farm'?636:1040};
 });
 export const avenues = [
-  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4100, 388, 4100, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
+  [2260, 148, 2260, 132, 2480, 132, 2480, 388, 2720, 388, 2720, 392, 2880, 392, 2880, 388, 4092, 388, 4092, 684, 3008, 684, 3008, 704, 2480, 704, 2480, 388],
   [2260, 556, 2480, 556],
   [2540, 164, 2540, 328],
   // Campus side streets stop at the public concourse, clear of the runway.
   [3472, 388, 3472, 532, 3464, 532, 3464, 684],
   [3652, 388, 3652, 532, 3644, 532, 3644, 684],
-  [rescueWalk, 388, rescueWalk, 92],
-  ...[92,156,216,280].map(y=>[4100,y,4088,y]),
+  [rescueWalk, 388, rescueWalk, 332, 4100, 332, 4100, 92],
+  ...parkingRows.map(y=>[4100,y,4088,y]),
   [3228, 620, 3360, 620],
   [3228, 660, 3360, 660],
   [3852, 388, 3852, 532],
@@ -153,7 +154,7 @@ export const avenues = [
   // The park and pool share a gateway to the rural loop. Neither path
   // crosses the livestock pens. Only the short gate spur enters the farm.
   [3360, 532, 4160, 532, 4160, 636, 4520, 636, 4520, 400, 4160, 400, 4160, 532],
-  [4100, 684, 4100, 636, 4160, 636],
+  [4092, 684, 4092, 636, 4160, 636],
   [4312,636,4312,648,4336,648,4336,636],
   [3008, 1040, 3008, 1080, 4144, 1080, 4144, 684, 4100, 684],
 ];
@@ -196,21 +197,20 @@ export const terminalAccess = [
   'M2158 165V113Q2158 98 2173 98H2298',
   'M2219 165V98',
 ] as const;
-export const terminalParking = 'M4036 358V86Q4036 64 4058 64H4068Q4080 64 4080 78V92';
+// The return leg joins the first parking aisle before the nose of bay one.
+export const terminalParking = 'M4036 358V86Q4036 64 4058 64Q4080 64 4080 78Q4080 92 4066 92H4036';
 
-// Single access for rescue crews, outside the park fence. The turning
-// head fits in the wider shore south of the eastern retaining wall.
-export const beachRescue = 'M4048 358H4100Q4118 358 4118 376V624Q4118 636 4122 644Q4134 656 4125 665Q4116 674 4116 655Q4116 647 4118 624';
-
-// Separate inbound and outbound lanes on the airport viaduct.
+// Both directions of the express follow the painted lanes. The timetable
+// reverses this loop, so the upper loading bay serves the farm shelter.
 const viaduct = "M2312 88 H2496 Q2520 88 2520 112 V332 Q2520 358 2546 358 ";
-const shuttleReturn = " H4048 Q4066 358 4066 368 Q4066 378 4048 378 H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88";
-export const shuttleRoad = viaduct + shuttleReturn;
-const loadingLoop='V630 Q4118 660 4152 660 H4352 Q4368 660 4368 670 Q4368 680 4352 680 H4156 Q4118 680 4118 630';
-export const farmRoad='M4118 618 '+loadingLoop;
-const farmTurn=' H4100 Q4118 358 4118 376 '+loadingLoop+' V376 Q4118 358 4100 358 H4048';
-// The express uses the existing rescue approach, then turns in a farm loading bay.
-export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V168 Q2800 144 2824 144 H3688 Q3712 144 3712 168 V334 Q3712 358 3736 358" + farmTurn + shuttleReturn;
+const shuttleReturn = " H2530 Q2500 378 2500 348 V130 Q2500 108 2478 108 H2312 Q2298 108 2298 98 Q2298 88 2312 88";
+export const shuttleRoad = viaduct + "H4048 Q4066 358 4066 368 Q4066 378 4048 378" + shuttleReturn;
+const outward='H4092 Q4128 358 4128 394 V616';
+const inward='V394 Q4108 378 4092 378 H4048';
+const loadingLoop='V640 Q4128 660 4148 660 H4352 Q4368 660 4368 670 Q4368 680 4352 680 H4148 Q4108 680 4108 640 V616';
+export const farmRoad='M4128 616 '+loadingLoop;
+export const beachRescue='M4048 358 '+outward+' M4108 616 '+inward;
+export const terminalExpress = viaduct + "H2776 Q2800 358 2800 334 V168 Q2800 144 2824 144 H3688 Q3712 144 3712 168 V334 Q3712 358 3736 358 "+outward+' '+loadingLoop+' '+inward+shuttleReturn;
 
 // World coordinates. Keep the surf line at 3/4 depth while bounding the
 // size of furniture independently of the size of the surrounding resort.
@@ -221,7 +221,7 @@ export function shoreActivity([x,y,w,h]:readonly number[]) {
 }
 
 export const districtShore =
-  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4130 -292 4130 142 V346 Q4130 406 4220 382 C4452 326 4572 334 4572 476 Q4580 728 4380 706 Q4260 710 4154 704 L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
+  'M2460 112 Q2460 -236 2600 -236 C2830 -216 3000 -292 3212 -248 S3680 -200 3860 -244 Q4148 -292 4148 142 V346 Q4148 406 4220 382 C4452 326 4572 334 4572 476 Q4580 728 4380 706 Q4260 710 4154 704 L4154 838 H3016 V1032 Q3016 1060 2988 1060 H2492 Q2456 1060 2456 1024 ' + inlet + 'Z';
 
 export const airportLink = 'M2520 144H4036 M2800 144V358 M3712 144V358';
 

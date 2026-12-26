@@ -344,3 +344,26 @@ it('paints every resort crossing from curb to curb with stripes parallel to traf
     expect(center+reach-end).toBeLessThan(1);
   }
 });
+
+it('separates the two directions of the farm express and protects its three crossings',()=>{
+  const line=lines.findIndex(service=>service.path===terminalExpress);
+  const {lane}=timetable(line);
+  const sim=traffic([],[],[]);
+  const crossings=resortCrossings.filter(z=>z.x>=4072);
+  expect(crossings).toHaveLength(3);
+  for(const z of crossings){
+    const passes=lane.filter(p=>Math.abs(z.verticalRoad?p.y-z.y:p.x-z.x)<1 &&
+      Math.abs(z.verticalRoad?p.x-z.x:p.y-z.y)<22);
+    const offsets=new Set(passes.map(p=>Math.round(z.verticalRoad?p.x-z.x:p.y-z.y)));
+    expect([...offsets].sort((a,b)=>a-b)).toEqual([-10,10]);
+    for(const p of passes){
+      const curb=z.verticalRoad?[4096,z.y]:[z.x,348];
+      const walker={x:2*curb[0],y:2*curb[1],route:[2*curb[0]+(z.verticalRoad?8:0),2*curb[1]+(z.verticalRoad?0:8)]};
+      expect(sim.advance(0,[walker],[{x:p.x*2,y:p.y*2}]).has(walker)).toBe(true);
+    }
+  }
+  for(const [i,p] of lane.entries()){
+    if(p.x<4048)continue;
+    expect(Math.cos(p.angle-lane[(i+1)%lane.length].angle)).toBeGreaterThan(.95);
+  }
+});

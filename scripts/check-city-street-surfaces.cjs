@@ -78,15 +78,15 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         return count;
       };
       // Count distinct bands on both lanes, with visible asphalt between.
-      for(const y of town.shuttleCrossings)for(const x of [2500,2520]){
+      for(const y of town.shuttleCrossings)for(const x of [2500,2518]){
         let bands=0,painted=false;
-        for(let dy=-8;dy<=8;dy++){
-          const i=4*((y+dy+48)*canvas.width+x+48);
+        for(let dx=-8;dx<10;dx++){
+          const i=4*((y+48)*canvas.width+x+dx+48);
           const light=data[i]>220 && data[i+1]>210 && data[i+2]>165;
           if(light&&!painted)bands++;
           painted=light;
         }
-        if(bands!==5)throw Error('Shuttle zebra at '+x+','+y+' has '+bands+' stripes');
+        if(bands!==6)throw Error('Shuttle zebra at '+x+','+y+' has '+bands+' stripes');
       }
       const misses=new Map(), samples=new Set();
       let covered=0;
@@ -283,12 +283,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         c.restore();
         // Count separate stripe runs independently of the paint coordinates.
         const pixels=c.getImageData(0,0,210,152).data;
-        const expected = site.reach===18 ? (verticalRoad?5:13) : site.reach===7?6:7;
+        const expected = site.reach===18 ? 12 : site.reach;
         for(const offset of [-3,0,3]){
           let count=0,last=false;
-          const extent=expected===13?57:expected===6?21:20;
+          const extent=site.reach*3-1;
           for(let d=-extent;d<=extent;d++){
-            const alongY=verticalRoad || expected===13;
+            const alongY=!verticalRoad;
             const u=105+(alongY?offset*3:d);
             const v=76+Math.round(town.groundPitch*(alongY?d:offset*3));
             const i=4*(210*v+u);
@@ -312,8 +312,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const nightSites=[
         ...sites.map(([x,y],i)=>({x,y,horizontalBars:i<town.crossings.length,
           centers:Array.from({length:13},(_,k)=>town.stripeOffset(x,y,k-6))})),
-        ...town.resortCrossings.map(({x,y,horizontalBars,bands,spacing})=>({x,y,horizontalBars,
-          centers:Array.from({length:bands},(_,i)=>(i-(bands-1)/2)*spacing+(spacing===2?.5:0))})),
+        ...town.resortCrossings.map(({x,y,verticalRoad,stripes})=>({x,y,horizontalBars:!verticalRoad,
+          centers:stripes.map(([u,v,w,h])=>verticalRoad?u+w/2-x:v+h/2-y)})),
       ];
       sheet.width=6*210;sheet.height=Math.ceil(nightSites.length/6)*180;
       canvas.width=420;canvas.height=304;

@@ -20,7 +20,7 @@ import { groundFinish, groundTransition, lotFloor } from '../../art/town/surface
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat, turf } from '../../art/town/horticulture';
 import { gable, cupola } from '../../art/town/roofForms';
-import { gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
+import { parkingRows, gardenEntries, campusWalks, estateWalks, estateSeats, zooLinks, farmRoad, causeways, terminalGate, rescueWalk, resortCrossings, shuttleCrossings, terminalApron, campusCrossings, beachRescue, footbridges, resortSides, districtShore, avenues, estate, expanded, airportLink, terminalParking, shuttleRoad } from './expansion';
 import type { StreetLayer } from './frontage';
 import { ruinCourt } from './ruinCourt';
 import { memorialGarden } from './sanctuary';
@@ -84,7 +84,6 @@ export function districtGround(layers: StreetLayer[]) {
     for(let i=0;i<rest.length;i+=2) cloisters.lineTo(rest[i],rest[i+1]);
   }
   // Construct once in local coordinates, outside the per-tile paint callback.
-  const parkingRows = [92,156,216,280];
   const approach = streetSurface(2120,704,ctx=>{
     ctx.translate(-2280,0);
     // The parallel shuttle tracks are 20 units apart. Unite their inner
@@ -105,14 +104,12 @@ export function districtGround(layers: StreetLayer[]) {
     ctx.stroke(new Path2D(`M${terminalApron.left} 368H${terminalApron.right}`));
     ctx.lineWidth=roadspec.access.width;
     ctx.stroke(new Path2D(airportLink));
-    ctx.lineWidth=roadspec.industrial.width;
+    // Fill the spine between opposite tracks before extracting the curb.
+    ctx.lineWidth=roadspec.median.width;
+    ctx.stroke(new Path2D('M4048 368H4092Q4118 368 4118 394V640Q4118 670 4148 670H4356'));
+    ctx.lineWidth=roadspec.shuttle.width;
     ctx.stroke(new Path2D(beachRescue));
     ctx.stroke(new Path2D(farmRoad));
-    ctx.lineWidth=24;
-    ctx.stroke(new Path2D('M4152 670H4356'));
-    ctx.beginPath();
-    ctx.ellipse(4120,655,13,16,0,0,2*Math.PI);
-    ctx.fill();
   // This is a carriageway union. Keep its boundary direct so a tight
   // airport/service join cannot smooth into a triangular sidewalk wedge.
   },4,false);
@@ -348,7 +345,7 @@ export function districtGround(layers: StreetLayer[]) {
         roadVehicle(c,[1,2,4,0][(i+j)%4],Math.PI/2,0,false,true);
         c.restore();
       }
-      for(let j=0;j<5;j++)box(4069,y-6+2.6*j,7,1.3,'#ffecbb');
+      for(let j=0;j<5;j++)box(4080,y-6+2.6*j,6,1.3,'#ffecbb');
     }
     // Reserve the entire crossing and turning envelope before painting any
     // centre lines. The parking spur used to be hidden under the road fill.
@@ -362,7 +359,7 @@ export function districtGround(layers: StreetLayer[]) {
     c.lineCap='butt';
     const {length,gap,width,color}=markings.service;
     c.setLineDash([length,gap]);
-    stroke('M4076 358H4090 M4118 380V520 M4118 544V620 M4160 670H4340',.8,'#fff0bb');
+    stroke('M4084 368H4092Q4118 368 4118 394V520 M4118 544V624 M4118 648Q4122 670 4148 670H4340',width,color);
     stroke('M2320 98H2486Q2510 98 2510 122V132 M2510 340Q2510 368 2536 368',width,color);
     stroke(`M2510 ${shuttleCrossings[0]+12}V${shuttleCrossings[1]-12}`,width,color);
     function divider(left:number,right:number,y:number,gaps:number[]){
@@ -377,10 +374,10 @@ export function districtGround(layers: StreetLayer[]) {
       }
     }
     divider(2536,terminalCircle.x-26,368,campusCrossings.filter(x=>x<terminalCircle.x));
-    divider(terminalCircle.x+26,4030,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712].sort((a,b)=>a-b));
+    divider(terminalCircle.x+26,rescueWalk-12,368,[...campusCrossings.filter(x=>x>terminalCircle.x),3712,4036].sort((a,b)=>a-b));
     divider(2530,4026,144,[...causeways,terminalGate].sort((a,b)=>a-b));
     for(const x of causeways) stroke('M'+x+' 176V316',.8,'#fff0bb');
-    stroke('M4036 344V157 M4036 132V86 Q4036 64 4058 64H4068Q4080 64 4080 78V87',.8,'#ffe8b3');
+    stroke('M4036 340V291 M4036 269V227 M4036 205V167 M4036 132V103',width,color);
     c.setLineDash([]);
     for(const x of causeways){
       for(const y of [177,318])box(x-5,y,4.5,1,'#fff0cc');
@@ -388,19 +385,19 @@ export function districtGround(layers: StreetLayer[]) {
     for(const x of campusCrossings)for(const d of [-1,1])
       box(x+d*10-.5,d>0?351:369,1,16,'#fff0cc');
     c.restore();
-    for(const x of [rescueWalk-10,rescueWalk+10])box(x,352,1,12,'#ffc866');
-    for(let y=385;y<618;y+=12) {
-      if(Math.abs(y-532)<12)continue;
-      box(4112,y,1,5,'#ffde8c');
-      box(4123,y,1,5,'#ffde8c');
+    for(const side of [-1,1]){
+      box(rescueWalk+side*10-.5,side>0?351:369,1,16,'#fff0cc');
+      for(const y of [532,636]){
+        box(side>0?4101:4119,y+side*10,16,1,'#fff0cc');
+        box(4117+side*20,y-7,2,14,'#efb651');
+      }
     }
-    box(4115,653,10,4,'#ffe9d0');
-    box(4118,650,4,10,'#ffe9d0');
+    for(const y of [345,386])box(rescueWalk-7,y,14,2,'#efb651');
     // Break the raised kerb at each driveway. Stop lines stay outside
     // the turning envelope of the scheduled bus.
     box(2286,99,1,7,'#fff0c4');
 
-    box(4037,345,7,1,'#fff0c4');
+    box(4029,345,14,1,'#fff0c4');
     for(const y of shuttleCrossings)for(const side of [-1,1]){
       box(2501+side*9,y-side*10,16,1,'#fff2cd');
       box(2509+side*20,y-7,2,14,'#efb651');
