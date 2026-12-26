@@ -298,28 +298,34 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         for(let u=x+1;u<x+face;u+=2.6)rect(u,y+4,1,1,'#eac58b');
       }
     }
-    if(id==='cafe'){
-      // Copper standing seams around a pair of roof lights and a working flue.
-      for(let j=2;j<face-1;j+=3){
-        for(let v=0;v<4;v++)rect(x+j+side*(1-v/4),y+v,.7,1.2,'#83baae');
+    const deckY=y+5-lift*.45;
+    if(id==='cafe'||id==='restaurant'){
+      // Skylights follow the deck itself. The flue starts at the same
+      // projected height regardless of the lot's width.
+      c.save();
+      c.translate(x,y+5);
+      c.transform(1,0,-side/lift,1,0,0);
+      for(const inset of [6,face-19]){
+        rect(inset,-lift,12,lift,ink);
+        for(let k=0;k<3;k++)rect(inset+1+k*3.5,-lift+.35,3,lift-.7,'#77cbd1');
       }
-      for(const inset of [6,face-17]){
-        rect(x+inset,y,12,4,ink);
-        for(let k=0;k<3;k++)rect(x+inset+1+k*3.5,y+.5,3,2.5,'#77cbd1');
-      }
-      rect(w/2-2,y-3,4,6,ink);
-      rect(w/2-1.5,y-2,2.5,4,'#c8794c');
-      rect(w/2-2.5,y-4,5,1.5,metal);
+      c.restore();
+      const flue=x+face*(id==='restaurant'?.78:.5);
+      rect(flue-2,deckY-6,4,6,ink);
+      rect(flue-1.5,deckY-5,2.5,4,'#c8794c');
+      rect(flue-2.5,deckY-7,5,1.5,metal);
+      rect(flue-2.5,deckY-7,5,.5,accent);
     } else if(style==='balcony'){
-      // Recessed rooftop garden, with the rail on the street-facing edge.
-      for(let j=2;j<face-2;j+=4){
-        const u=x+j+side*.5;
-        rect(u,y+.3,3.8,3.5,'#193d42');
-        rect(u+.4,y,3,2.4,'#508352');
-        rect(u+.6,y,1.7,.8,'#b3c86b');
+      // The planter rests on the roof instead of the sprite's top edge.
+      const start=x+side*.45;
+      for(let j=1;j<face-4;j+=4){
+        const u=start+j;
+        rect(u,deckY-3.5,3.8,3.5,'#193d42');
+        rect(u+.4,deckY-3.8,3,2.4,'#508352');
+        rect(u+.6,deckY-3.8,1.7,.8,'#b3c86b');
       }
-      rect(x+1,y+3.4,face,.65,ink);
-      for(let j=1;j<face;j+=4)rect(x+j,y+3.5,.7,2,ink);
+      rect(start,deckY-1,face,1,ink);
+      for(let j=1;j<face;j+=4)rect(start+j,deckY-2,.7,2,ink);
     }
     if(id==='studio' && height!==high){
       // Receiver on the lower soundstage roof, angled away from the aerial.

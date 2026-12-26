@@ -98,7 +98,19 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     roofPlane(c,x,roof,join,metal,stone,id==='brokerage'||id==='arcade'||id==='market');
     // Seat the mechanical room on the deck. Its shadow, cap and
     // service grille share the same local datum as the warning light.
-    if(d>18 && e===cityRise(id) && id!=='market' && id!=='tower' && id!=='exchange'){
+    if(id==='arcade' && e===cityRise(id)){
+      // The marquee fins sit in a single channel behind the front coping.
+      const rail=x+depth*.28+1;
+      r(rail,roof-2,d-2,2,ink);
+      for(let j=0;j<7;j++){
+        const step=[3,5,4,7,4,5,3][j];
+        const u=rail+(d-2)*(j+.5)/7;
+        r(u-1.25,roof-step-1,2.5,step,ink);
+        r(u-.75,roof-step,1.5,step-1,j%2?'#55cbda':accent);
+        r(u-.75,roof-step,1.5,.65,lit);
+      }
+      r(rail,roof-.8,d-2,.6,accent);
+    }else if(d>18 && e===cityRise(id) && id!=='market' && id!=='tower' && id!=='exchange'){
       const {left:u,base:v,width:span,join:room}=plantRoom(x,roof,d,depth,lift);
       r(u,v-.6,span+room.run,.65,'#131d35a0');
       returnWall(c,u+span,v-5,v,room.run,room.lift,stone,5);
@@ -212,12 +224,18 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     }
     // Raised parapets and roof gardens step down into the lower streets.
     if(d>22 && e<cityRise(id) && id!=='market'){
-      for(let j=4;j<d-3;j+=3){
-        disc(x+j,roof-2,2.4,'#17464b');
-        disc(x+j-.4,roof-3-j%2,1.8,'#43876b');
-        r(x+j-1,roof-4-j%2,1.5,.9,'#b8e48b');
+      const bed=x+depth*.3+1;
+      const rail=roof-lift*.3;
+      r(bed,rail-2,d-2,2.5,ink);
+      for(let j=1;j<d-4;j+=2){
+        const u=bed+j, height=2+(j*7%5)*.6;
+        r(u-.5,rail-height-1,2.5,height,'#18444b');
+        r(u,rail-height-1,1.5,height-.7,'#3d8367');
+        r(u-.5,rail-height-1,1.5,.7,'#a8cd74');
+        if(j%3===0)r(u+.8,rail-height,1,1,id==='arcade'?'#ff8eb2':'#ffe19e');
       }
-      r(x+1,roof-1,d-2,1,stone);
+      r(bed,rail-1.5,d-2,1,metal);
+      r(bed,rail-1.5,d-2,.45,stone);
     }
     if(id==='tower' && a===28 && rise){
       for(const u of [x+3,x+d-5]){
