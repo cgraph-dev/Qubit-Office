@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — separa pedestres nas travessias leste-oeste, reposiciona semáforos e mantém o visitante visível atrás das coberturas da orla.
 - Cidade — alinha as janelas laterais e a cobertura da sede, separa pedestres nas travessias norte-sul e evita que a luz da rua atravesse o quartel.
 - Cidade — alinha telhados e anexos comerciais, refaz a cúpula do mercado e atualiza lojas, hospital, metrô, quartel e trailers.
 - Cidade — alinha as laterais das fachadas, corrige a cerca do quartel e evita que nomes cubram pedestres nas travessias.
