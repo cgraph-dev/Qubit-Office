@@ -27,3 +27,13 @@ it('uses a continuous clerestory over the bank, school and depot',()=>{
     expect(bays).toBeGreaterThanOrEqual(6);
   }
 });
+
+it('matches every resort eave to its highest floor and keeps it inside the lot',async()=>{
+  const {seafront,roofHalf}=await import('./resortLayout');
+  for(const [i,site] of seafront.entries()){
+    const top=site.floors.length ? site.floors[site.floors.length-1] : 52;
+    expect(roofHalf(i)-top).toBe(2);
+    expect(roofHalf(i)).toBeLessThan(site.half);
+    if(i>0)expect(site.centre-roofHalf(i)).toBeGreaterThan(seafront[i-1].centre+roofHalf(i-1));
+  }
+});

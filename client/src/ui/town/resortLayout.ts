@@ -16,6 +16,8 @@ export const seafront = [
   { centre:1034, half:68, floors:[64,55,47], wingTop:1 },
 ] as const;
 export const suiteRise = (i:number) => seafront[i].floors.length*29;
+// The top wall owns the eave. Shallow shops have a 104-unit storefront.
+export const roofHalf = (i:number) => (seafront[i].floors.at(-1) ?? 52)+2;
 export const shops=seafront.map(site=>site.centre);
 
 // All walking axes are local multiples of the four-unit routing grid.

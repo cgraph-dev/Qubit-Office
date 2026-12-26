@@ -1,3 +1,4 @@
+import { roofGallery } from './blockDepth';
 import { clearOfJoint } from './pierJoints';
 import { riverCurrent, shelves } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
@@ -7,7 +8,7 @@ import { glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
 import { coconut } from './palm';
-import { gable, ledge } from '../../art/town/roofForms';
+import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
@@ -59,6 +60,11 @@ export function dockLights():StreetLayer[] {
           glazing(c,u-6+j*4,705+k*6,3,5,t+u*.14+j*.32,night);
         }
         sconce(c,x+side*14,708,night);
+      }
+      if(x===72)for(const d of [-12,0,12])glazing(c,x+d-4,664,8,5,t+d*.15,night);
+      if(x===240){
+        c.fillStyle='#fff9b8';
+        c.fillRect(x-13+Math.floor(t*2)%7*4,697,2,1);
       }
       const open=doors.get('port') ?? 0;
       if(x===shippingOffice.x && open>0){
@@ -175,25 +181,36 @@ export function dock(c: C) {
     }
 
     r(x - 35, 690, 70, 9, '#301e3699');
-    gable(c, x-37, 660, 74, 33, x===148?'#648799':'#5f7591', '#344157', '#ab5945', '#e3c696', 9);
-    ledge(c,x-36,694,72,3,'#574453','#dfb277');
-    for (const dx of [-28, 16]) {
-      r(x + dx + 2, 678, 14, 9, '#17243a88');
-      r(x + dx, 675, 12, 9, ink);
-      for (let j = 0; j < 3; j++) r(x + dx + 1 + j * 3.5, 676, 3, 6, '#95c5d6');
+    const fish=x===72, customs=x===240;
+    const top=fish?672:customs?668:678;
+    const finish=fish?'#255464':customs?'#794535':'#623c43';
+    const face=roofGallery(c,x-36,top,72,693,finish,sun,!customs);
+    const count=fish?6:customs?4:8;
+    const pitch=(face-4)/count;
+    for(let i=0;i<count;i++){
+      const left=x-34+i*pitch;
+      r(left,top+3,pitch-1,687-top,ink);
+      r(left+1,top+4,pitch-3,685-top,fish?'#61a9ba':'#48708a');
+      r(left+1,top+4,pitch-3,2,pale);
+      r(left+pitch*.45,top+4,1,685-top,ink);
+      r(left,top+7,pitch-1,1,ink);
     }
+    ledge(c,x-36,694,72,3,'#574453','#dfb277');
     if(x===72){
       // Fish hall with a scalloped awning and a raised ice house.
-      ledge(c,x-27,678,54,15,'#2c6e7c','#dcfcfe');
+      ledge(c,x-23,672,46,6,'#2c6e7c','#dcfcfe');
       for(let j=0;j<14;j++)r(x-35+j*5,694,5,8+j%2,j%2?'#307586':'#f9efce');
       for(const u of [-12,0,12]){
-        r(x+u-5,668,10,7,ink);r(x+u-4,669,8,4,'#a5e5e9');
+        r(x+u-5,663,10,8,ink);r(x+u-4,664,8,5,'#a5e5e9');
       }
       continue;
     }
     if(x===240){
-      // Customs shed with paired sawtooth roofs and a cargo scale.
-      for(const dx of [-35,0])gable(c,x+dx,665,35,27,'#ac6547','#6b4841','#d5935b','#ffd77b',5);
+      // A screened loading gallery and suspended cargo scale.
+      for(const dx of [-35,-20,-5,10,25]){
+        r(x+dx,669,2,22,ink);
+        r(x+dx,669,.8,21,sun);
+      }
       r(x-17,690,34,11,ink);r(x-16,691,32,8,'#376578');
       for(let j=0;j<7;j++)r(x-13+j*4,692,2,j%3===0?5:3,'#ffdd9e');
       continue;

@@ -1,6 +1,7 @@
+import { roofGallery } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
-import { crown, gable, ledge } from '../../art/town/roofForms';
+import { gable, ledge } from '../../art/town/roofForms';
 import { glazing, sconce } from './facadeGlass';
 import { lamp } from './lamplight';
 import type { StreetLayer } from './frontage';
@@ -81,12 +82,13 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     ledge(c,-half-1,-22,2*half+2,3,color,brass);
     for(let x=-half;x<=half;x+=2)box(x,-28,.7,5,ink);
     box(-half,-28,half*2,1,cream);
-    crown(c,-28,-58,56,17,'#307281',brass);
-    // A small lantern room and a wind pennant on the yacht club.
-    box(-7,-57,14,9,ink);
-    pane(-5,-56,10,6);
-    gable(c,-9,-64,18,8,'#458797',color,brass,cream);
-    box(-.6,-72,1.2,10,ink);
+    // A continuous watch gallery under the pennant, clear of the aisles.
+    const face=roofGallery(c,-half,-55,half*2,-40,color,brass,true);
+    const bay=(face-4)/4;
+    for(let i=0;i<4;i++)pane(2-half+i*bay,-51,bay-2,8);
+    box(-half,-41,2*half,1,brass);
+    box(-.6,-72,1.2,15,ink);
+    box(-2,-59,4,3,cream);
     for(let i=0;i<10;i++)box(i,-72+i*.2+Math.sin(time*3-i*.5)*.8,1,5-i*.43,'#e85443');
     for(const d of [-1,1])pane(d*15-5,-17,10,13);
     pane(-6,-18,12,17);
@@ -98,7 +100,14 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
       box(d*8-1,-4,2,3,brass);
     }
   }else{
-    gable(c,-half-2,-38,2*half+4,15,kind==='rental'?'#38a298':'#df6548',color,brass,cream);
+    if(kind==='rental'){
+      gable(c,-half-2,-38,2*half+4,15,'#38a298',color,brass,cream);
+    }else{
+      const face=roofGallery(c,-half,-34,half*2,-23,color,cream);
+      for(const d of [2,face-10])pane(d-half,-31,8,6);
+      box(-2,-40,4,5,ink);
+      box(-1,-39,2,3,Math.sin(time*4)>.65?'#fff5cd':'#ed5049');
+    }
     pane(-half+4,-18,2*half-8,11);
     box(-half+3,-8,2*half-6,7,color);
     ledge(c,-half+2,-7,2*half-4,2,ink,brass);

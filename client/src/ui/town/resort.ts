@@ -1,3 +1,4 @@
+import { roofGallery } from './blockDepth';
 import { beginWindows, cutPane, paintWindows } from './windows';
 import { masonry } from './materials';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -5,7 +6,7 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { beachTide, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { beachTide, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, glazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -308,33 +309,40 @@ export function pavilion(c: C, x: number, style:number) {
   }
   c.save();
   c.translate(0,-suiteRise(style));
-  // Silhouettes remain distinct at island zoom. Keep all eaves above the deck.
-  switch(style){
-    case 0:
-      gable(c,x-56,11,112,34,'#5794a2','#245461','#cfa356',linen,10);
-      break;
-    case 1:
-      for(const u of [-52,0]) crown(c,x+u,13,52,31,color,linen);
-      break;
-    case 2:
-      ledge(c,x-57,44,114,19,color,linen);
-      cupola(c,x,27,24,20,'#b3efe8','#377f93','#234359',linen);
-      break;
-    case 3:
-      crown(c,x-56,10,112,34,'#28515e','#ffba51');
-      break;
-    case 4:
-      for(let j=0;j<3;j++)gable(c,x-66+44*j,16,44,28,'#d6784f','#804050','#f8c46b',linen);
-      break;
-    default:
-      ledge(c,x-57,44,114,22,color,linen);
-      ledge(c,x-36,24,72,14,'#413858','#ffbd62');
-  }
-  if (style === 5 || style === 2) for (const u of [-44, 28]) {
-    box(x + u, 30, 16, 11, ink);
-    box(x + u + 1, 31, 14, 9, '#354f76');
-    for (let i = 0; i < 3; i++) box(x + u + 4 + i * 4, 31, 0.6, 9, '#8dc6df');
-    box(x + u + 1, 35, 14, 0.6, '#a4dbe3');
+  const eave=roofHalf(style);
+  const left=x-eave;
+  if(style===0){
+    gable(c,left,11,eave*2,34,'#5794a2','#245461','#cfa356',linen,10);
+  }else if(style===3){
+    crown(c,left,10,eave*2,34,'#28515e','#ffba51');
+  }else{
+    // One occupied roof gallery per block, with a continuous sill.
+    const top=style===2?27:style===5?16:21;
+    const metal=style===4?'#a84f3a':style===5?'#413858':color;
+    const face=roofGallery(c,left,top,eave*2,44,metal,brass,style!==2);
+    const bays=style===4?8:6;
+    const pitch=(face-4)/bays;
+    for(let j=0;j<bays;j++){
+      const u=left+2+j*pitch;
+      box(u,top+3,pitch-1,39-top,frame);
+      cutPane(c,u+1,top+4,pitch-3,37-top,j%3===0,true);
+      box(u+pitch*.5,top+3,1,39-top,brass);
+      box(u,top+7,pitch-1,1,frame);
+      if(style===4)box(u,top+2,pitch-1,3,j%2?linen:'#ed8254');
+    }
+    box(left,42,eave*2,2,frame);
+    box(left,42,eave*2,.7,brass);
+    if(style===2)cupola(c,x,27,24,20,'#b3efe8','#377f93','#234359',linen);
+    if(style===1)for(const dx of [-35,26]){
+      box(x+dx,10,8,10,frame);
+      box(x+dx+1,11,6,8,wall);
+      box(x+dx-1,10,10,2,brass);
+    }
+    if(style===5)for(let k=-3;k<=3;k++){
+      const height=10-2*Math.abs(k);
+      box(x+k*5-2,16-height,4,height,frame);
+      box(x+k*5-1,17-height,2,height-1,brass);
+    }
   }
   c.restore();
   // Window shades sit outside the central door canopy.
