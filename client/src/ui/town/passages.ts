@@ -260,6 +260,7 @@ export function tradingGallery(): StreetLayer {
     ctx.restore();
   }};
   return {y:front*2,streetCutout:mask,
+    occluder:{source:sprite,left:left*2,top:front*2*groundPitch-h*2,width:w*2,height:h*2},
     reveal:p=>behindTradingHall(p)?reveal:undefined,
     groundPass:streetOptics(left+right,front*2,w,h,tiers,overview,0),
     paint(ctx,t,_open,night=0){

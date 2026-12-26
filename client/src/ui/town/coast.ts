@@ -640,7 +640,7 @@ export function* coast(
         if (network.walkable(Math.round(col / 4), Math.round(row / 4))) continue;
         if (served) {
           if (!vertical) rand(100); // Preserve the landscape seed of the replaced lamp.
-          layers.push(crossingSignal(col, row, () => signals.phase(index)));
+          layers.push(crossingSignal(col, row, () => signals.phase(index), vertical ? 0 : curb));
         } else prop('lamp', col, row, 0.45);
         break;
       }

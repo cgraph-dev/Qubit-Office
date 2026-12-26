@@ -7,9 +7,12 @@ export type SignalPhase = 'drive' | 'clear' | 'walk';
 
 // A fixed housing with separate lenses and a pedestrian indicator. The
 // active lens moves vertically so the phase is readable without colour.
-export function crossingSignal(col: number, row: number, phase: () => SignalPhase): StreetLayer {
+export function crossingSignal(col: number, row: number, phase: () => SignalPhase, southCurb = 0): StreetLayer {
   const x = col * 2,
     y = row * 2;
+  // Reserve four sprite pixels around the projected centreline. Keep
+  // the lens stack full size and shorten only the exposed post.
+  const drop = southCurb > 0 ? Math.max(0, 35 - Math.floor(2*southCurb*groundPitch)) : 0;
   let state: SignalPhase = 'drive';
   let night = 0;
   // Canvas shadows use device pixels even at overview zoom.
@@ -22,6 +25,7 @@ export function crossingSignal(col: number, row: number, phase: () => SignalPhas
     rect(-4, -3, 8, 4, '#242137');
     rect(-2, -17, 4, 15, '#262440');
     rect(-1, -15, 1, 12, '#a0a9b5');
+    c.translate(0, drop);
     rect(-5, -31, 10, 19, '#17162b');
     rect(-4, -30, 8, 1, '#aab4bf');
     rect(3, -29, 1, 16, '#4d5364');
