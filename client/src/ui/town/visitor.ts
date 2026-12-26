@@ -124,17 +124,14 @@ export function visitorEditor(map: HTMLElement, seed: number) {
       return look;
     },
     place(x: number, y: number, scale: number, quiet: boolean,
-      clear: Parameters<typeof visitorOffset>[3], lift = 0) {
+      clear: Parameters<typeof visitorOffset>[3], passing = false) {
       const width = Math.max(19, Math.round(19 * scale));
       const height = Math.round(31 * scale) + 22;
       // At overview scale a full chevron above the visitor covers HQ's click target.
-      const { dx, below } = scale < 0.32
+      // Use the lower marker on the near passing lane, clear of the far walker and name.
+      const { dx, below } = passing || scale < 0.32
         ? visitorOffset(width, height, height - 22, clear)
         : { dx: 0, below: false };
-      // Raise only the chevron. Keep its click target on the avatar.
-      const top=lift && !below ? -Math.ceil(lift)+'px' : '';
-      const arrow=pin.firstElementChild as HTMLElement;
-      if(arrow.style.top!==top)arrow.style.top=top;
       pin.classList.toggle('below', below);
       const transform = 'translate(' + Math.round(x + dx - width / 2) + 'px,' + Math.round(y - height + (below ? 22 : 0)) + 'px)';
       if (pin.style.transform !== transform) pin.style.transform = transform;
