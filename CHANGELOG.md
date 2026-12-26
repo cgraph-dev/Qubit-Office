@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — O semáforo da estação T1 agora segura o trânsito durante o embarque. A passarela da balsa acompanha o convés e a câmera mostra a orla ao chegar à praia.
 - Cidade — As passarelas do litoral agora se encontram em patamares de madeira, sem postes ou boias no caminho. Os passageiros na fila do ônibus mantêm seu lugar quando começa o embarque.
 - Cidade — A via da garagem agora se une à avenida sem cortar a faixa de pedestres. A doca recebeu guias e um carrinho que recolhe a carga enquanto o veículo está parado.
 - Cidade — A travessia da estação T1 agora considera o trem e o trânsito da rua antes de liberar os pedestres. A praça ganhou uma passagem ao redor do café e uma ligação com a floricultura e a rota para o porto.
