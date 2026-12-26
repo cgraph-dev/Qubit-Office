@@ -1,3 +1,4 @@
+import { groundPitch } from '../../art/town/projection';
 import { roofGallery } from './blockDepth';
 import { beginWindows, cutPane, paintWindows } from './windows';
 import { masonry } from './materials';
@@ -500,9 +501,15 @@ function shopSprite(i:number) {
 export function resortLights():StreetLayer[] {
   const [cx,base,w,h]=expanded.beach;
   const layers:StreetLayer[]=[];
-  function at(u:number,v:number,paint:(c:C,t:number,n:number,doors:Map<string,number>)=>void){
+  function at(u:number,v:number,paint:(c:C,t:number,n:number,doors:Map<string,number>)=>void,shop?:number){
     const x=(cx-w/2+u)*2,y=(base-h+v)*2;
-    layers.push({x,y,paint(c,t,_doors,night=0){
+    const rise=shop===undefined ? 0 : suiteRise(shop);
+    const occluder=shop===undefined ? undefined : {
+      get source(){ return spriteFor(shop); },
+      left:x-216, top:(y-2*(shopEntry.sill+rise))*groundPitch,
+      width:432, height:2*(104+rise)*groundPitch,
+    };
+    layers.push({x,y,occluder,paint(c,t,_doors,night=0){
       c.save();
       c.translate(x,y);
       c.scale(2,2);
@@ -511,13 +518,17 @@ export function resortLights():StreetLayer[] {
     }});
   }
   const sprites=new Map<number,HTMLCanvasElement>();
-  shops.forEach((u,i)=>at(u,shopEntry.sill,(c,t,n,doors)=>{
-    const {half,height,sill}=shopEntry;
+  function spriteFor(i:number){
     let sprite=sprites.get(i);
     if(!sprite){
       sprite=shopSprite(i);
       sprites.set(i,sprite);
     }
+    return sprite;
+  }
+  shops.forEach((u,i)=>at(u,shopEntry.sill,(c,t,n,doors)=>{
+    const {half,height,sill}=shopEntry;
+    const sprite=spriteFor(i);
     const rise=suiteRise(i);
     paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
     c.drawImage(sprite,-108,-sill-rise,216,104+rise);
@@ -539,7 +550,7 @@ export function resortLights():StreetLayer[] {
       c.fillRect(k*5-20,-25+drop-.25,5,.25);
     }
     for(const side of [-1,1])sconce(c,side*shopEntry.lamp,-16,n);
-  }));
+  },i));
   for(const {x,y,index} of shades)at(x,y,(c,t,n)=>{
     for(const d of [-8,8]){
       const tip=tasselOffset(t,index,d);

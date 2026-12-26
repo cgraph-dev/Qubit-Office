@@ -627,7 +627,10 @@ export function* coast(
     if (vertical && !served) continue;
     for (const side of [-1, 1]) {
       const curb = side * (radius + 2);
-      for (const offset of [8, -8, 14, -14]) {
+      // Project signal heads away from both passing lanes. A south post
+      // on a vertical street would put its lens directly over the walker.
+      const offsets=vertical ? [-side*10,-side*14,-side*18] : [14,-14,18,-18];
+      for (const offset of offsets) {
         const col = x + (vertical ? curb : side * offset);
         const row = y + (vertical ? side * offset : curb);
         if (near(roads, col, row, 34) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;

@@ -3230,7 +3230,8 @@ export function cityMap(
       if (p === me) exclusions.push(visitor.place(ox + x * scale, oy + y * groundY, scale * streetScale, quiet.checked,
         (dx, top, w, h) => !protectedPoints.some(([a, b]) =>
           Math.abs((a - x) * scale - dx) < w / 2 + 2 &&
-          Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2)));
+          Math.abs((b - y) * groundY - top - h / 2) < h / 2 + 2),
+        2*Math.max(0,depthOf(p)-p.y)*groundY));
       c.restore();
     }
     publishVisitors(idle);
