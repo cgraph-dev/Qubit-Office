@@ -499,3 +499,9 @@ The facade suite passed 10 tests, typecheck passed, production build passed, and
 The helipad apron now has an inset fascia, contact shadow and highlight line so the roof deck stays contained against the host facade. The hospital night capture shows the pad, roof edge and facade without a detached overlay. Hard civic and promenade tiles now share the same running-bond geometry and base tone, with only a restrained promenade tint at the seam. Café courtyards now use two tables per lot with four chairs per bay and preserve the central walking aisle.
 
 Evidence is in [hospital-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/exterior-fix5/hospital-night.png) and [night-streets result](file:///home/trick/Projects/Qubit-City-Review/world-dec25/exterior-fix5/result). The targeted block-depth, lot-access, facade and facade-material tests passed, as did typecheck and production build. This pass does not claim exhaustive owner approval of every lot edge or roof asset.
+
+### Roof polygon edge correction — 2026-12-26
+
+The shared roof polygon helper now starts each path at its first vertex. The previous implicit canvas-origin segment was the source of stray triangular wedges on gables, ledges and roof returns. The airport night capture was regenerated after the correction and inspected for continuous roof edges and clean lot-to-street joins.
+
+Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/edge-fix6/airport-night.png). The focused roof, block-depth, lot-access and facade tests passed, as did typecheck, production build and the night-street render check.

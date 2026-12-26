@@ -170,3 +170,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 - [x] Contain hospital and police helipad aprons with an inset fascia, contact shadow and aligned roof highlight. The night-street render shows the hospital pad contained against the roof and the facade unobstructed.
 - [x] Unify civic and promenade tile phase and base tone, add two outdoor tables per café lot, and preserve the pedestrian aisle.
 - [ ] Individual roof-edge inspection across all destinations and owner approval remain open.
+
+### Roof polygon edge correction — 2026-12-26
+
+- [x] Remove the implicit canvas-origin segment from the shared roof polygon primitive. Gables, ledges and roof returns now begin at their first authored vertex, eliminating the stray triangle artifacts that broke facade lines. Airport night output was inspected after the change.
+- [ ] Continue individual roof and lot review across the remaining destinations.

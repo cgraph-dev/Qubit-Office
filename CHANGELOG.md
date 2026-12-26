@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — corrige o início dos polígonos de telhado para remover diagonais triangulares ocultas em empenas, beirais e retornos.
 - Cidade — contém os helipads em seus próprios aventais de cobertura, unifica a fase das lajes cívicas e amplia os terraços dos cafés com mesas e cadeiras adicionais.
 - Cidade — aplica o mesmo tratamento de profundidade e reflexo limitado às fachadas procedurais, mantendo janelas, telhados e alturas existentes.
 - Cidade — aplica reflexos e profundidade derivados do HQ às fachadas externas em espaço de sprite e anima as luzes das fachadas da brokerage e do cabaret após a pintura da superfície.
