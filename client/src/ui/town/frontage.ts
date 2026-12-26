@@ -1,5 +1,5 @@
 import type { Occluder } from './trackedWalker';
-import { deckSlope } from './blockDepth';
+import { deckSlope } from '../../art/town/deckSlope';
 import {districts} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
 import { roofSection, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';

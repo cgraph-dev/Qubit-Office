@@ -1,4 +1,4 @@
-export const deckSlope = 5/8;
+import { deckSlope } from '../../art/town/deckSlope';
 // A bay's return occupies the last part of its surveyed width. Only the
 // exposed storeys above the neighbouring setback have a visible side wall.
 export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, bottom:number,

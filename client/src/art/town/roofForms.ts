@@ -1,3 +1,4 @@
+import { deckSlope } from './deckSlope';
 import { soffit } from './facadeLights';
 // Orthographic architectural forms. Local y increases towards the street.
 // Draw the visible top first, then its front fascia and cast shadow.
@@ -68,7 +69,8 @@ export function crown(c: C, x: number, y: number, w: number, h: number, tile: st
 export function returns(c: C, x: number, y: number, w: number, h: number, d: number) {
   c.save();
   c.translate(x,y);
-  plane(c,'#2319337f',w,0,w+d,d,w+d,h-d,w,h);
+  const lift = d * deckSlope;
+  plane(c,'#2319337f',w,0,w+d,-lift,w+d,h-lift,w,h);
   plane(c,'#ffd99866',0,0,d*.45,d*.6,d*.45,h,0,h);
   c.fillStyle='#1d172e44';
   c.fillRect(w-d*.7,0,d*.7,h);
