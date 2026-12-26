@@ -13,7 +13,9 @@ export function coffeeStand(c:C,x:number,y:number){
   box(-32,-18,64,17,'#614139');
   for(const u of [-30,-14,2,18]){
     box(u,-16,13,9,'#292337');
-    box(u,-14,13,1,'#c18256');
+    box(u+1,-14,11,5,'#396281');
+    box(u+1,-14,11,1,'#a8def4');
+    box(u+6,-13,1,4,'#271b35');
     for(let i=0;i<3;i++){
       box(u+1+i*4,-11,3,4,i===1?'#70b3a5':'#ffd78b');
       box(u+1+i*4,-12,3,1,'#fdf2d9');
@@ -29,6 +31,12 @@ export function coffeeStand(c:C,x:number,y:number){
   for(let i=0;i<12;i++){
     box(-36+i*6,-24,6,7,i%2?'#ffebc1':'#c44544');
     box(-36+i*6,-17,6,3,i%2?'#e7b784':'#912745');
+  }
+  box(-36,-25,72,1,'#ffd18c');
+  for(const u of [-34,31]){
+    box(u,-14,3,7,'#251d36');
+    box(u+.5,-13,2,4,'#ffb656');
+    box(u+1,-13,1,3,'#fffada');
   }
   oval(0,-22,10,9,'#38283b');oval(0,-22,9,8,'#ffc16b');oval(0,-22,8,7,'#66323a');
   stroke('M3 -23 Q9 -23 3 -20',1.3,'#fff2d6');

@@ -491,6 +491,19 @@ function depot(c: C) {
   masonry(c,8,44,132,sill-45,3);
 
   const deck=streetJoin(6,142,146,22,sill);
+  // Recessed watch gallery along the rear parapet, clear of the flag.
+  for(const x of [12,98]){
+    const gallery=streetJoin(x,x+33,x+37,11,22);
+    returnWall(c,x+33,11,22,gallery.run,gallery.lift,brass,11);
+    roofPlane(c,x,11,gallery,slate,brass);
+    panel(x,11,33,12,slate);
+    for(let i=0;i<5;i++){
+      const u=x+2+i*6;
+      cutPane(c,u,13,5,7,i===1,true);
+      box(u,14,5,.75,'#badfe8');
+    }
+    box(x,20,33,1,brass);
+  }
   panel(6,22,deck.face,23,'#334e50');
   returnWall(c,6+deck.face,22,sill,deck.run,deck.lift,slate,16);
   roofPlane(c,6,22,deck,slate,brass,true);
@@ -563,7 +576,8 @@ function park(c: C) {
     box(x - 1, 66, 62, 8, '#34283866');
     panel(x + 3, 63, 52, 7, '#485267');
     panel(x, 30, 58, 38, '#f1dfbf');
-    returns(c, x, 33, 58, 34, 4);
+    const flank=streetJoin(x,x+58,x+62,33,67);
+    returnWall(c,x+58,33,67,flank.run,flank.lift,stripe,17);
     // Rolled aluminium shells. The equipment sits on the flat part
     // of the curve and the coloured skirt wraps the two end caps.
     const shell=x===11?'#904354':'#316273';
@@ -581,7 +595,7 @@ function park(c: C) {
     // Paired solar panels share the short deck's receding axis.
     c.save();
     c.translate(x+28,28);
-    c.transform(1,0,-.55,1,0,0);
+    c.transform(1,0,-flank.run/flank.lift*.5,.5,0,0);
     for(const u of [0,12]){
       panel(u,-8,11,8,'#285080');
       for(let j=1;j<11;j+=3)box(u+j,-7,.6,6,'#7ebacb');
@@ -613,8 +627,13 @@ function park(c: C) {
     }
     ledge(c,x+2,37,21,3,stripe,ivory);
     ledge(c,x+3,51,19,1.5,ink,ivory);
-    glass(x+42,38,12,11,true);
-    for(const y of [41,44,47])box(x+42,y,12,.8,ivory);
+    panel(x+40,36,15,15,ink);
+    for(const u of [x+41,x+48]){
+      cutPane(c,u,37,6,12,true,true);
+      box(u,39,6,.8,'#213749');
+      box(u,37,.7,12,'#d7faff');
+    }
+    ledge(c,x+40,37,15,3,stripe,ivory);
     for(let i=0;i<5;i++)box(x+5+i*3,55,2,2,ivory);
     const [,,half,rise]=eastLots.trailers.door;
     const top=camp.sill-rise;

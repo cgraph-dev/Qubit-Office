@@ -11,7 +11,8 @@ import type { StreetLayer } from './frontage';
 import { tools } from '../../world/render/drawingTools';
 import { bed, seat } from '../../art/town/horticulture';
 import { lotFloor } from '../../art/town/surfaces';
-import { ledge, gable, cupola } from '../../art/town/roofForms';
+import { ledge, cupola } from '../../art/town/roofForms';
+import { roofPlane, returnWall, streetJoin } from './blockDepth';
 import { streetProp } from './streetProps';
 
 // Same four-unit lattice as the station and ferry approaches.
@@ -87,13 +88,38 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       oval(u,v,.4,1.4,'#532e40');
     });
   }
-  // Keep the entire shop, including the ridge, behind the north sidewalk.
-  // Glazed transom, folded shade and clear central passage to the counter.
+  // The coffee room and florist share the street projection. Their upper
+  // windows use live glazing because these lots have no cached facade sprite.
+  function shop(x:number, eave:number, bottom:number, width:number, frame:string, trim:string) {
+    const join=streetJoin(x,x+width,x+width+5,eave,bottom);
+    returnWall(c,x+width,eave,bottom,join.run,join.lift,trim,16);
+    roofPlane(c,x,eave,join,frame,trim,true);
+    box(x,eave,width,bottom-eave,'#222238');
+    box(x+1,eave+1,width-2,bottom-eave-2,frame);
+    box(x,eave,width,1,trim);
+    const pitch=(width-4)/6;
+    for(let i=0;i<6;i++) {
+      const u=x+2+i*pitch;
+      box(u,eave+2,pitch-1,12,'#172337');
+      box(u+1,eave+3,pitch-3,10,'#40768a');
+      box(u+1,eave+3,pitch-3,2,'#83bdc6');
+      live(u,eave+13,[],(g,t,n)=>{
+        glazing(g,1,-10,pitch-3,10,t+i*.31,n);
+        const {box}=tools(g);
+        box(1,-8,pitch-3,.7,'#162b41');
+        box(pitch/2-1,-10,.8,10,'#203349');
+        box(1,-10,.55,10,'#cff5eb88');
+      });
+    }
+    for(const u of [x,x+width-2]){
+      box(u,eave+1,2,bottom-eave-1,'#272339');
+      box(u+.4,eave+2,.65,bottom-eave-4,trim);
+    }
+    ledge(c,x-1,eave+15,width+2,2,frame,trim);
+  }
   floor(194,355,84,38,'grove');
-  box(202,361,70,30,'#41334755');
-  box(201,359,70,30,'#34283c');
-  box(203,360,66,27,'#cd8558');
-  gable(c,198,352,76,12,'#367775','#1e384b','#ebbb6d','#fff3c9');
+  shop(201,348,389,70,'#205264','#ffda91');
+  box(203,365,66,22,'#cd8558');
   for(const [i,x] of [205,247].entries()){
     box(x-1,368,22,17,'#3b3040');
     box(x,369,20,14,'#438195');
@@ -104,10 +130,16 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     bed(c,x-3,390,26,i+1);
   }
   box(228,367,16,22,'#483039');box(230,368,12,19,'#136166');
-  box(231,370,10,11,'#91d5ce');
+  box(231,370,10,11,'#568c9e');
+  box(231,370,10,1,'#b8edf4');
+  box(230,383,12,1,'#edc586');
+  box(231,385,10,1,'#19404b');
   live(236,389,[[0,-13,10,.5]],(g,t,n)=>{
     glazing(g,-5,-19,10,11,t,n);
-    tools(g).box(3,-7,2,1,'#ffd57f');
+    const {box}=tools(g);
+    box(-.4,-19,.8,11,'#213848');
+    box(-5,-16,10,.65,'#213848');
+    box(3,-7,2,1,'#ffd57f');
   });
   box(226,388,20,2,'#674650');
   box(226,388,20,.8,'#ffe9b2');
@@ -216,15 +248,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   basin(c,304,73);
   live(304,73,[[0,-5,20,.75,'ice']],fountain);
-  // Set the clerestory above the awning so its panes remain visible.
-  ledge(c,82,374,76,7,'#356073','#deb576');
-  box(84,375,72,7,'#28273e');
-  for(let i=0;i<8;i++){
-    const u=86+8.8*i;
-    box(u,376,7.2,4,'#527c94');
-    box(u+1,376,1,4,'#abd7dd');
-    box(u,379,7,1,'#e2af6b');
-  }
+  shop(84,365,409,72,'#703845','#ffc47b');
   coffeeStand(c,120,405);
   for(const x of [91,149]){
     patioTable(c,x,420);
