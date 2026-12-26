@@ -555,7 +555,7 @@ function depot(c: C) {
 }
 
 function campCable(i:number) {
-  return 30+Math.round(3*Math.sin(i*Math.PI/58));
+  return 37+Math.round(2*Math.sin(i*Math.PI/37));
 }
 
 function park(c: C) {
@@ -570,96 +570,45 @@ function park(c: C) {
   }
   for(let i=0;i<24;i++)panel(2+i*6,7,6,12,'#905539');
   for(const y of [8,17])box(2,y,144,1,'#ffce87');
-  for (const door of camp.doors) {
-    const x=door-31;
-    const stripe = x === 11 ? '#c55749' : '#318798';
-    box(x - 1, 66, 62, 8, '#34283866');
-    panel(x + 3, 63, 52, 7, '#485267');
-    panel(x, 30, 58, 38, '#f1dfbf');
-    const flank=streetJoin(x,x+58,x+62,33,67);
-    returnWall(c,x+58,33,67,flank.run,flank.lift,stripe,17);
-    // Rolled aluminium shells. The equipment sits on the flat part
-    // of the curve and the coloured skirt wraps the two end caps.
-    const shell=x===11?'#904354':'#316273';
-    for(let row=0;row<14;row++){
-      const inset=Math.round(10-Math.sqrt(100-Math.max(0,10-row)**2));
-      box(x-1+inset,20+row,60-2*inset,1.1,ink);
-      if(row)box(x+inset,20+row,58-2*inset,1.1,
-        row<3?ivory:row<6?'#b8cbd1':row<10?'#819dad':shell);
-    }
-    for(let n=0;n<7;n++)box(x+5+n*8,22,1,10,'#1b385c55');
-    for(const u of [x+2,x+55]){
-      box(u,34,2,30,'#ae805e');box(u,35,.75,27,'#ffe8b6');
-    }
-    ledge(c, x + 1, 33, 56, 4, stripe, ivory);
-    // Paired solar panels share the short deck's receding axis.
-    c.save();
-    c.translate(x+28,28);
-    c.transform(1,0,-flank.run/flank.lift*.5,.5,0,0);
-    for(const u of [0,12]){
-      panel(u,-8,11,8,'#285080');
-      for(let j=1;j<11;j+=3)box(u+j,-7,.6,6,'#7ebacb');
-      box(u+1,-4,9,.6,ivory);
-    }
-    c.restore();
-    box(x + 1, 32, 56, 3, '#73566455');
-    box(x + 1, 51, 56, 8, stripe);
-    box(x + 1, 52, 56, 1, '#ffefc898');
-    box(x + 1, 60, 56, 1, stripe);
-    for (const dx of [2, 55]) {
-      box(x + dx, 35, 1, 29, '#997768');
-      box(x + dx, 63, 1, 2, '#f54242');
-    }
-    for (const dx of [13, 44]) {
-      for (const [radius, color] of [[6, ink], [5, '#625669'], [4, ink], [2, '#d7d1bb'], [1, '#615967']] as const) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.arc(x + dx, 69, radius, 0, Math.PI * 2);
-        c.fill();
+  // Three light caravans fit the common walk. Keep the public door
+  // at full agent scale and register its opening only once in eastArt.
+  const [entry,,half,rise]=eastLots.trailers.door;
+  for (const [index,door] of camp.doors.entries()) {
+    const x=door-19,stripe=['#ab4750','#237680','#ac6a33'][index];
+    box(x,68,41,5,'#27203a61');
+    const flank=streetJoin(x,x+37,x+41,41,68);
+    returnWall(c,x+37,41,68,4,flank.lift,stripe,27);
+    roofPlane(c,x,41,flank,'#a8bccc',ivory);
+    panel(x,41,37,27,'#f3dbb7');
+    box(x+1,42,35,3,stripe);
+    box(x+1,58,35,5,stripe);
+    box(x+1,64,35,1,'#ae8662');
+    for(const dx of [7,30]){
+      for(const [radius,color] of [[4,ink],[2.5,'#7f8e98'],[1,ivory]] as const){
+        c.fillStyle=color;
+        c.beginPath();c.arc(x+dx,69,radius,0,Math.PI*2);c.fill();
       }
-      box(x + dx - 6, 63, 12, 1, '#b59079');
+      panel(x+dx-5,65,10,3,'#778694');
     }
-    // Recessed picture window and a smaller louvred galley vent.
-    panel(x+3,36,19,15,ink);
-    for(const dx of [4,10,16]){
-      cutPane(c,x+dx,37,5,12,dx===16,true);
-      box(x+dx,37,.7,12,'#bbfaff');
+    for(const dx of [2,25]){
+      panel(x+dx,46,10,11,ink);
+      cutPane(c,x+dx+1,47,8,9,dx===2);
+      box(x+dx+4.5,47,.65,9,'#335477');
+      ledge(c,x+dx-.5,46,11,2,stripe,ivory);
+      for(let j=0;j<4;j++)box(x+dx+j*2.5,46,2.4,1.8,j%2?ivory:stripe);
     }
-    ledge(c,x+2,37,21,3,stripe,ivory);
-    ledge(c,x+3,51,19,1.5,ink,ivory);
-    panel(x+40,36,15,15,ink);
-    for(const u of [x+41,x+48]){
-      cutPane(c,u,37,6,12,true,true);
-      box(u,39,6,.8,'#213749');
-      box(u,37,.7,12,'#d7faff');
-    }
-    ledge(c,x+40,37,15,3,stripe,ivory);
-    for(let i=0;i<5;i++)box(x+5+i*3,55,2,2,ivory);
-    const [,,half,rise]=eastLots.trailers.door;
     const top=camp.sill-rise;
-    panel(door-half-2,top-2,half*2+4,rise+2,'#986346');
-    if(door===camp.doors[0]){
-      glass(door-4,top+2,8,8,true);
-      box(door+2,top+11,1,2,ivory);
+    panel(door-half-1,top-1,half*2+2,rise+1,'#865335');
+    if(door!==entry){
+      streetDoor(c,'trailers',door,camp.sill,half,rise,0);
       entranceSteps(c,'trailers',door,camp.sill+3,half+1);
     }
-    glass(door-5,39,10,top-40,true);
-    vent(x + 9, 18);
-    ledge(c, x+22, 38, 18, 5, stripe, ivory);
-
-    // A window box, two little reflectors and a radio aerial.
-    c.save();
-    c.translate(x+41,60);
-    c.scale(.75,.55);
-    bed(c,0,0,18,x===11?0:2);
-    c.restore();
-    for(const u of [x+5,x+18,x+42,x+52]){
-      box(u,39,2,9,'#ffdfaa');
-      box(u,40,1,6,stripe);
-    }
-
-    box(x + 25, 12, 1, 15, ink);
-    for (let j = 0; j < 3; j++) box(x + 20 + j, 13 + j * 2, 11 - 2 * j, 1, ink);
+    panel(x+6,35,11,5,'#3c647e');
+    for(let i=0;i<4;i++)box(x+7+i*2.4,36,.65,3,'#b1daea');
+    vent(x+23,34);
+    box(x+31,27,1,13,ink);
+    for(let i=0;i<3;i++)box(x+27+i,28+i*2,9-2*i,.8,ink);
+    for(const dx of [2,33])box(x+dx,60,2,1.4,ivory);
   }
   // Stroke the walking network as a single path so seams stop at the edge.
   const path = new Path2D();
@@ -682,24 +631,15 @@ function park(c: C) {
   c.strokeStyle=groundFinish(c,'promenade');
   c.stroke(path);
   c.restore();
-  for(const door of camp.doors){
-    const x=door-31;
-    box(x + 4, 37, 20, 5, '#201e3e55');
-    for (let i = 0; i < 5; i++) {
-      const left = x + 3 + i * 4;
-      const accent = x === 11 ? '#bf4345' : '#287b86';
-      shape(i % 2 ? ivory : accent, left + 1, 34, left + 5, 34, left + 4, 38, left, 38);
-      box(left, 38, 4, 2, i % 2 ? '#e8b47d' : '#783543');
-      box(left, 40, 4, 0.7, ink);
-    }
-
+  for(const x of [11,56,102,137]){
+    bed(c,x-4,23,9,x%2);
   }
   for (const x of [8, 139]) {
     panel(x, 65, 3, 26, '#965c39');
     box(x, 65, 3, 2, ivory);
   }
-  for(const door of camp.doors) for(let i=0;i<58;i++)
-    box(door-31+i,campCable(i),1,1,ink);
+  for(const door of camp.doors) for(let i=0;i<37;i++)
+    box(door-19+i,campCable(i),1,1,ink);
   for (const x of [5, 86]) {
     for (let i = 0; i < 10; i++) panel(x + i * 5, 112, 5, 9, '#b77a48');
     box(x, 116, 50, 2, '#764236');
@@ -1587,15 +1527,15 @@ function motion(c: C, id: string, t: number, night: number) {
       box(40 + Math.sin(7 * u + i) * 3, 99 - u * 13, 5 - u * 4, 6 - 4 * u, u < 0.46 ? '#fa6431' : '#ffe987');
       box(42 + 4 * Math.sin(i + u * 5), 86 - 9 * u, 1, 1, '#ffcb62');
     }
-    for(const door of camp.doors) for(let i=3;i<58;i+=6) {
-      const x=door-31+i, y=campCable(i)+1;
+    for(const door of camp.doors) for(let i=3;i<37;i+=6) {
+      const x=door-19+i, y=campCable(i)+1;
       const hue=Math.floor(i/6)%3;
       box(x,y,2,2,['#ff9676',ivory,'#71fced'][hue]);
       lamp(c,x+1,y+1,5,night*(.65+.25*Math.sin(t*2+i)),hue===2?'ice':hue===1?'amber':'rose');
     }
     for (const x of camp.doors) {
-      panel(x - 3, 34, 6, 4, '#ffdc9a');
-      lamp(c, x, 36, 12, night);
+      panel(x - 3, 41, 6, 4, '#ffdc9a');
+      lamp(c, x, 43, 12, night);
       lamp(c, x, 69, 13, night * 0.5);
     }
   } else if (id === 'borough' || id === 'redstreet') {

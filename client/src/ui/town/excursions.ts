@@ -204,7 +204,6 @@ const approaches: Record<string, Point[]> = {
   redstreet: [[0, 0], eastThreshold('redstreet')],
   trailers: [
     [0, 0],
-    campWalk(74),
     campWalk(camp.doors[1]),
     eastThreshold('trailers'),
   ],
@@ -235,7 +234,6 @@ const turns: Record<string, Point[]> = {
   redstreet: [[0, 0]],
   trailers: [
     picnic(74),
-    campWalk(74),
     campWalk(camp.doors[1]),
   ],
   base: [paradeWalk(74)],

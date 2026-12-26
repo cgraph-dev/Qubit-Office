@@ -16,7 +16,7 @@ function entrance(lot: Plot['lot'], art: Plot['art'], x:number, y:number, width=
   ]};
 }
 export const marketScale = .8;
-export const camp = { doors:[42,107], sill:68, walk:81, patio:99 } as const;
+export const camp = { doors:[28,74,120], sill:68, walk:81, patio:99 } as const;
 export const guardLane = { sill:95, crossing:123 };
 export const eastLots: Record<string, Plot> = {
   vice: entrance([1664, 732, 162, 112],[136, 94],68,88 * marketScale),
@@ -171,8 +171,8 @@ export const leafletSites = {
 const wallProfiles: Record<string, number[][]> = {
   base: [[6,22,12,19,12,11,16,9,49,9,49,19,98,19,98,11,102,9,135,9,135,19,146,19.5,146,92.5,142,95,6,95]],
   trailers: camp.doors.map(door=>{
-    const x=door-31;
-    return [x,30,x+3,23,x+9,20,x+49,20,x+58,30,x+62,31,x+62,65,x+58,68,x,68];
+    const x=door-19;
+    return [x,42,x+4,36,x+40,36,x+41,40,x+41,66,x+37,68,x,68];
   }),
   borough: [[6,10,10,7.5,146,7.5,146,141.5,142,144,6,144]],
   redstreet: [[6,10,10,7.5,146,7.5,146,141.5,142,144,6,144]],
