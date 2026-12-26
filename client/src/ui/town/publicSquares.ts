@@ -28,7 +28,7 @@ export const squareWalks = [
   [108,344,108,360,180,360,180,472],
   // Loop around the coffee terrace and meet the southbound harbor walk.
   [108,360,64,360,64,456,180,456],
-  [120,460,120,416],
+  [120,460,120,416,124,416,124,456],
   [180,400,236,400],
 ];
 

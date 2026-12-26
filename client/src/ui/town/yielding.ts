@@ -472,8 +472,11 @@ function holdLine<T extends Pedestrian>(
 ) {
   group.sort((a, b) => a.distance - b.distance);
   for (const { person, distance } of group) {
+    // The final northbound step is on the platform, clear of the rails.
+    const onLanding=person.y===2*stationCrossing.north+8 && person.x===2*stationCrossing.x &&
+      person.route[1]===2*stationCrossing.north;
     // Nobody stops in the middle of a crossing to wait for a seat.
-    if (distance > 0 && distance <= stop && !zebras.some((z) => occupies(z, person.x, person.y)))
+    if (distance > 0 && distance <= stop && (onLanding || !zebras.some((z) => occupies(z, person.x, person.y))))
       held.add(person);
     stop = Math.max(approach, Math.min(distance, stop) + 22);
   }
