@@ -62,7 +62,7 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Rerun the weather-stack against Vite, then review the remaining west/east roof fixtures at multiple zoom levels. Helipads, roof mounts, window visits and named exterior captures are implemented with evidence in `VISUAL_QA.md`.
+- [ ] **Resume here.** Rerun the weather-stack against Vite, then review the remaining west/east roof fixtures at multiple zoom levels. Helipads, roof mounts, window visits, named exterior captures and the corrected street topology manifest are implemented with evidence in `VISUAL_QA.md`.
 - [x] Attribute composite marking misses, separate fixture checks and clear south signal heads. [Evidence](VISUAL_QA.md#signal-and-facade-attribution).
 - [x] East-west passing and tracked pedestrian visibility at 34 crossings. [Evidence](VISUAL_QA.md#east-west-pedestrian-passing).
 - [x] Separate walkers at 2032,368, step the west Cabaret wing, mask barracks street glow and align commercial side glazing. [Evidence](VISUAL_QA.md#commercial-floors-and-eastern-crossing).
