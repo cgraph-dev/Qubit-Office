@@ -1,4 +1,4 @@
-import { podiums, districtRoof, districts } from './districtRoofs';
+import { podiums, districtRoof, districts, diningGallery } from './districtRoofs';
 import { metropolis } from './metropolitan';
 import { commercialRoof } from './commercial';
 import { entranceSteps } from '../../art/town/forecourt';
@@ -254,11 +254,11 @@ export function building(
   }
   // The upper walls end at the actual podium. Never draw a complete
   // second house in front of this section or cut a roof across its panes.
-  const podium = podiums[id];
+  const podium = id==='restaurant' ? 38 : podiums[id];
   if (podium) {
     c.save();
     c.scale(100 / w, 100 / h);
-    districtRoof(c,id,w,h);
+    districtRoof(c,id,w,h,podium,id==='restaurant'?diningGallery:districts[id]);
     c.restore();
   }
   if (id === 'theatre' || id === 'hall' || id === 'hotel') {
