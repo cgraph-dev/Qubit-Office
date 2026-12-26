@@ -51,6 +51,10 @@ const { chromium } = require('playwright-core');
         if (!closed) await page.locator('.subway[data-phase=departing]').waitFor();
         await panel.waitFor({ state: 'hidden' });
         await page.waitForFunction(old => document.querySelector('[data-place=station]').parentElement.style.transform !== old, previous);
+        if (index === 12 && process.env.STATION_BEACH_DIR) {
+          await page.waitForTimeout(350);
+          await page.locator('.town-map').screenshot({path:process.env.STATION_BEACH_DIR+'/'+reducedMotion+'-beach.png'});
+        }
         if (index !== 12) await open();
       }
       assert.deepEqual(errors, []);

@@ -788,7 +788,15 @@ export function cityMap(
     me.x = x;
     me.y = y;
     me.route = [];
-    focusAt(x, y);
+    const [beachX, pierY,, height] = lots.beach;
+    if (!classic && x === beachX && y === pierY) {
+      // The stop is on the outer boardwalk. Keep the rider and the
+      // shoreline in the same frame above the floating activity feed.
+      cancelWheel();
+      follow.value = '';
+      browsing = false;
+      frameDestination({x, y:y-height*.33, w:height*1.25, h:height*.66+96},48);
+    } else focusAt(x, y);
   }
   // Road rides can end at any public entrance. Rail retains its own stops.
   // Arrive on the pavement, never inside a venue or past an entry notice.
