@@ -444,6 +444,7 @@ export type StreetVehicle = {
   model: number;
   braking: boolean;
   index: number;
+  stationHold?: boolean;
   bus?: { line: number; seats: number; countOnboard: number; stop: string };
   north?: boolean;
   signal?: number;

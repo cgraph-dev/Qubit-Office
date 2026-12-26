@@ -51,16 +51,13 @@ export function gangway(t: number) {
   if (!leaving && leg > sailing + 1) return;
   const dock = phase >= voyage ? 0 : 1;
   const [x,y] = landings[dock];
-  const end = berths[dock][1] + (dock ? 1 : -1) * (leaving ? 1 : 14);
+  // The deck is above the waterline. The visible edge changes side
+  // after the turn, and follows the same heave as the hull and riders.
+  const end = project(shuttle(t),0,leaving ? -7 : 7,7)[1] + Math.sin(t*2.7)*.55;
   return { x, y, end };
 }
 
-export function crossing(c: CanvasRenderingContext2D, t: number) {
-  const p = shuttle(t);
-  const view = c.getTransform();
-  if ((p.x + 132) * view.a + view.e < 0 || (p.x - 132) * view.a + view.e > c.canvas.width) return;
-  const ramp = gangway(t);
-  if (ramp) {
+function paintRamp(c:CanvasRenderingContext2D,ramp:NonNullable<ReturnType<typeof gangway>>){
     const top = Math.min(ramp.y, ramp.end);
     const length = Math.abs(ramp.end - ramp.y);
     c.fillStyle = '#283347';
@@ -70,7 +67,20 @@ export function crossing(c: CanvasRenderingContext2D, t: number) {
       c.fillRect(ramp.x - 5, top + step, 10, 2);
     c.fillStyle = '#fff3ba';
     for (const side of [-6, 5]) c.fillRect(ramp.x + side, top, 1, length);
-  }
+    for(const side of [-1,1]){
+      c.fillStyle='#21334e';
+      c.fillRect(ramp.x+side*5-1,ramp.end-2,2,4);
+      c.fillStyle='#89f3da';
+      c.fillRect(ramp.x+side*5-1,ramp.end-2,2,1.5);
+    }
+}
+
+export function crossing(c: CanvasRenderingContext2D, t: number) {
+  const p = shuttle(t);
+  const view = c.getTransform();
+  if ((p.x + 132) * view.a + view.e < 0 || (p.x - 132) * view.a + view.e > c.canvas.width) return;
+  const ramp = gangway(t);
+  if (ramp && ramp.y < p.y) paintRamp(c,ramp);
   c.save();
   c.translate(0, Math.sin(t * 2.7) * 0.55);
   c.translate(p.x, p.y);
@@ -100,6 +110,16 @@ export function crossing(c: CanvasRenderingContext2D, t: number) {
       i,
       hull,
     );
+  // The near gangway covers the hull up to the boarding lip. The
+  // far one is naturally occluded behind the cabin.
+  if(ramp && ramp.y > p.y){
+    c.save();
+    c.translate(0,-Math.sin(t*2.7)*.55/scale);
+    c.scale(1/scale,1/scale);
+    c.translate(-p.x,-p.y);
+    paintRamp(c,ramp);
+    c.restore();
+  }
   function tier(u: number, w: number, b: number, z: number, h: number, side: string, top: string) {
     const deck = [
       [u, -b],

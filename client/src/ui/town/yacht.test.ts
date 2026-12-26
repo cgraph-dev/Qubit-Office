@@ -81,3 +81,13 @@ it('keeps walkers on land for local trips and inaccessible docks', () => {
   expect(gangway(14)).toBeUndefined();
   expect(gangway(30)).toBeUndefined();
 });
+
+it('lands at the deck edge through both turns, without a gap above the waterline',()=>{
+  for(const time of [12,12.75,15,15.95,28,28.75,31,31.95]){
+    const p=shuttle(time), ramp=gangway(time)!;
+    const side=Math.sign((ramp.y-p.y)*Math.cos(p.angle));
+    const [x,y]=project(p,0,side*7,7);
+    expect(Math.abs(x-ramp.x)).toBeLessThan(1);
+    expect(ramp.end).toBeCloseTo(y+Math.sin(time*2.7)*.55);
+  }
+});

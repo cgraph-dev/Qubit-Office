@@ -1,6 +1,6 @@
 import { venueStop } from './entertainmentBlock';
 import { terminalExpress } from './expansion';
-import { landings, sailing, voyage, project, shuttle } from './yacht';
+import { gangway, landings, sailing, voyage, project, shuttle } from './yacht';
 import { railLines, railCalls, trainAt } from './railSchedule';
 import { drivingLine } from './driving';
 import { east, quayStops, vehicleRoutes, west } from './geography';
@@ -362,7 +362,11 @@ export function vehicleAt(line: number, now: number, vehicle: number) {
   const travel = t < 1 ? t*t/2 : left < 1 ? call.duration - 1 - left*left/2 : t - 0.5;
   const index = (call.at + Math.round(travel * speed)) % lane.length;
   const { x, y, angle } = lane[index];
-  return { x: 2*x, y: 2*y, angle, braking: left < 1, index, nextStop };
+  // The westbound T1 doors face the other lane. Give the last eastbound
+  // coach past the zebra time to clear the far end of the shelter before
+  // the two-second dwell. Use the same clock through diversions and wraps.
+  const stationHold = line === 0 && nextStop === 0 && call.duration - (time - call.departure) <= 6;
+  return { x: 2*x, y: 2*y, angle, braking: left < 1, index, nextStop, stationHold };
 }
 // Split the two-second dwell into exits, a short clear interval and entries.
 // Seat order is stable even if a different rider gets recalled mid-stop.
@@ -395,7 +399,9 @@ export function doorStep(j: Journey, now: number, exiting: boolean) {
     const ramp = Math.max(0, (street * 3 - 1) / 2);
     const vertical = (exiting ? endY > vehicle.y : endY < vehicle.y) ? 'down' : 'up';
     const horizontal = (exiting ? px > vehicle.x : px < vehicle.x) ? 'right' : 'left';
-    return { x: vehicle.x + (px - vehicle.x) * deck, y: vehicle.y + (endY - vehicle.y) * ramp,
+    const lip = gangway(now);
+    const edge = lip ? 2*lip.end : vehicle.y;
+    return { x: vehicle.x + (px - vehicle.x) * deck, y: vehicle.y + (edge - vehicle.y)*deck + (endY - edge)*ramp,
       alpha: 1, dir: deck < 1 ? horizontal : vertical } as const;
   }
   const dx = px + (exiting ? 0 : j.boardOffset ?? 19) - vehicle.x;

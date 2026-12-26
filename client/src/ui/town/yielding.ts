@@ -267,7 +267,7 @@ export function traffic<T extends Point>(
   // Project nearby scheduled services onto this approach. Look up the
   // tangent at the bus, not at the follower, so a curve does not hide a
   // stopped service or turn an oncoming service into a stationary obstacle.
-  type Service = Point & { angle?: number };
+  type Service = Point & { angle?: number; stationHold?: boolean };
   function serviceGap(car: Car, services: readonly Service[]) {
     const { points, reverse, length } = car.lane;
     const start = reverse ? length - 1 - Math.floor(car.position) : Math.floor(car.position);
@@ -311,6 +311,9 @@ export function traffic<T extends Point>(
     }
     elapsed += dt;
     requests.clear();
+    // Reserve the existing stop line. Actual pedestrian permission still
+    // depends on the train warning and the scheduled traffic forecast.
+    if (transit.some(v=>v.stationHold)) requests.add(stationIndex);
     occupied.clear();
     clearing.clear();
     waiting.clear();

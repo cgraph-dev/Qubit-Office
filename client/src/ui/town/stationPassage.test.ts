@@ -101,3 +101,24 @@ it('protects the crossing during scheduled station boarding and clears the queue
   expect(boarding && full).toBe(true);
   expect(people.every(p=>!p.route.length)).toBe(true);
 });
+
+it.each([1/24,.25])('clears the opposing lane during T1 door transfers at dt %s',dt=>{
+  const {vehicles}=streetFleet(), rides=scheduledTraffic();
+  let stops=0, passing=0, stopped=false;
+  for(let frame=0;frame*dt<110;frame++){
+    const t=frame*dt;
+    const fleet=rides.fleet(t);
+    vehicles.advance(dt,[],fleet,s=>rides.forecast(t+s));
+    const dwell=fleet.some(v=>v.bus?.stop==='station' && Math.abs(v.x-320)<2 && v.braking);
+    if(dwell&&!stopped)stops++;
+    stopped=dwell;
+    for(const car of vehicles.fleets[0]){
+      const {x,y}=car.lane.points[Math.floor(car.position)];
+      if(y<330 || y>342 || x<125 || x>193)continue;
+      if(dwell)throw Error('opposing vehicle at '+x+','+y+' during T1 call at '+t);
+      passing++;
+    }
+  }
+  expect(stops).toBeGreaterThanOrEqual(4);
+  expect(passing).toBeGreaterThan(0);
+});
