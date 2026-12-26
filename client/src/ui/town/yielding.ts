@@ -85,12 +85,29 @@ function inStationPassage(x:number,y:number) {
     y>stationCrossing.north*2 && y<stationCrossing.south*2;
 }
 
-// Separate opposing sprites across the deck but keep route nodes on the spine.
-// Ease back onto the shared sidewalk before the next turn.
-export function stationPassingOffset(p:Pedestrian) {
-  if(!inStationPassage(p.x,p.y) || p.route[0]!==p.x)return 0;
-  const edge=Math.min(p.y-2*stationCrossing.north,2*stationCrossing.south-p.y);
-  return Math.sign(p.y-p.route[1])*7*Math.min(1,edge/14);
+// Passing lanes affect only the drawn foot anchor. Reservations and route
+// endpoints stay on the original spine. Merge before turning on the sidewalk.
+const northSouth = new Map<number, typeof zebras>();
+for (const z of zebras) {
+  if (z.verticalRoad || z===stationZebra) continue;
+  const column=northSouth.get(z.x*2) ?? [];
+  column.push(z);
+  northSouth.set(z.x*2,column);
+}
+
+export function crossingOffset(p:Pedestrian) {
+  if(p.route[0]!==p.x)return 0;
+  const direction=Math.sign(p.y-p.route[1]);
+  if(inStationPassage(p.x,p.y)){
+    const edge=Math.min(p.y-2*stationCrossing.north,2*stationCrossing.south-p.y);
+    return direction*7*Math.min(1,edge/14);
+  }
+  const crossings=northSouth.get(p.x);
+  if(crossings)for(const z of crossings){
+    const edge=2*z.reach+12-Math.abs(p.y-2*z.y);
+    if(edge>0)return direction*9*Math.min(1,edge/16);
+  }
+  return 0;
 }
 
 // Coordinates in the street simulation are half the walking sprite coordinates.

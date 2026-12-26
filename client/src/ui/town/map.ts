@@ -75,7 +75,7 @@ import { rescue } from './rescue';
 import { birdSeat, birdWalks, sparrows } from './courtyards';
 import { activityDuration, admitVisitors, benchRotation, canJoin, releaseVisitor, type Activity } from './activities';
 import { stationWarning } from './railSchedule';
-import { stationPassingOffset, strideFrame, advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
+import { crossingOffset, strideFrame, advanceWalker, queueEntrances, queuePlatforms, queueWalkers } from './yielding';
 import { gateQueue, throughDoor, stairPose, thresholdSeconds, turnOnSteps } from './gateQueue';
 import { ridgeBenches } from './ridge';
 import { flights } from './ridgeWildlife';
@@ -2589,7 +2589,7 @@ export function cityMap(
     }
     const hold = classic ? undefined : serviceTraffic(clock, incident,bypass);
     const walkers = [...crowd.values()];
-    const queued = queueWalkers([...walkers, ...outdoorLocals]);
+    const queued = queueWalkers([...walkers, ...outdoorLocals, ...(!classic && !onboard ? [me] : [])]);
     if (boarding.size) {
       for (const [person, offset] of queuePlatforms(boarding, queued)) person.curbOffset = offset;
     }
@@ -2724,7 +2724,7 @@ export function cityMap(
           : phase === 'leaving' ? approach(site, age - yard - stayLength(site, indoorSeconds), true)
           : !classic && !p.route.length && p.pause > clock && !regular.visible.has(site) && !booked.has(site)
           ? excursion(site, clock - p.entered, p.pause - clock) : undefined;
-        const x = Math.round(p.x + (classic ? 0 : stationPassingOffset(p)) + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
+        const x = Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (stop?.x ?? 0)), y = Math.round(p.y + (stop?.y ?? 0));
         const pin = local.pin;
         if (!positionPin(pin, x, y, site === 'pool')) continue;
         foreground(y);
@@ -3085,7 +3085,7 @@ export function cityMap(
       });
       const x = resting
           ? resting[0] + (spot?.side ?? 0) * 8
-          : Math.round(p.x + (classic ? 0 : stationPassingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
+          : Math.round(p.x + (classic ? 0 : crossingOffset(p)) + (outing?.x ?? doorstep?.x ?? 0) + (phase === 'waiting' && !yacht ? p.curbOffset : 0)),
         y = lane ?? resting?.[1] ?? Math.round(p.y + (phase === 'waiting' && yacht ? pierOffset(trip, p.curbOffset) : 0) + (outing?.y ?? doorstep?.y ?? 0) - (stairs ? stairs.rise / pitch : entry * 10));
       c.save();
       c.globalAlpha = opacity;

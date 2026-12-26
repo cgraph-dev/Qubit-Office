@@ -2,7 +2,7 @@ import { scheduledTraffic } from './transit';
 import { reserveDeparture, journeyPhase, type Journey } from './journeys';
 import { expect, it } from 'vitest';
 import { directions, streetFleet, walking } from './harbor';
-import { advanceWalker, queueWalkers, stationPassingOffset, traffic } from './yielding';
+import { advanceWalker, queueWalkers, crossingOffset, traffic } from './yielding';
 import { trainAt, stationWarning } from './railSchedule';
 import { serviceTraffic } from './dispatch';
 
@@ -60,7 +60,7 @@ it('links the station, terrace, florist and harbor without crossing café furnit
 });
 
 it('separates opposing sprites on the deck and merges them at the kerbs',()=>{
-  const offset=(y:number,step:number)=>stationPassingOffset({x:216,y,route:[216,y+step]});
+  const offset=(y:number,step:number)=>crossingOffset({x:216,y,route:[216,y+step]});
   expect(offset(616,8)).toBe(-7);
   expect(offset(616,-8)).toBe(7);
   expect(offset(584,8)).toBe(0);
@@ -121,4 +121,16 @@ it.each([1/24,.25])('clears the opposing lane during T1 door transfers at dt %s'
   }
   expect(stops).toBeGreaterThanOrEqual(4);
   expect(passing).toBeGreaterThan(0);
+});
+
+it('separates opposing eastern pedestrians and merges before the curb turns',()=>{
+  const north = {x:4064,y:736,route:[4064,728,4064,720]};
+  const south = {x:4064,y:736,route:[4064,744,4064,752]};
+  expect(crossingOffset(north)-crossingOffset(south)).toBe(18);
+  expect(queueWalkers([north,south]).size).toBe(0);
+  expect(crossingOffset({...north,y:688})).toBe(0);
+  expect(crossingOffset({...south,y:784})).toBe(0);
+  expect(crossingOffset({...north,route:[4056,736]})).toBe(0);
+  expect(crossingOffset({...north,route:[]})).toBe(0);
+  expect([...queueWalkers([north,{...north}])]).toHaveLength(1);
 });
