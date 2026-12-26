@@ -12,8 +12,12 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
   c.fillRect(0,0,width,height);
   c.fillStyle='#344566';
   c.fillRect(.6,1,width-1.3,height-1);
-  const rows=Math.max(1,Math.round(height/floor));
-  floor=height/rows;
+  // Keep the host storey spacing even on stepped wings. A neighbouring
+  // deck can obscure part of a floor, but cannot change its height.
+  c.beginPath();
+  c.rect(0,0,width,height);
+  c.clip();
+  const rows=Math.ceil(height/floor);
   for(let i=0;floor>=8 && width>=3 && i<rows;i++){
     const y=i*floor;
     c.fillStyle='#172941';
@@ -27,7 +31,18 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
     c.fillStyle=trim;
     c.fillRect(0,y,width,.65);
   }
+  corner(c,width,height);
   c.restore();
+}
+
+// Shared vertical corner reveal, set back from the sunlit front face.
+function corner(c:CanvasRenderingContext2D, width:number, height:number){
+  c.fillStyle='#10172f88';
+  c.fillRect(0,0,Math.min(.85,width*.25),height);
+  c.fillStyle='#0c152b80';
+  c.fillRect(width*.74,0,width*.26,height);
+  c.fillStyle='#b9e6ff55';
+  c.fillRect(.3,0,.24,height);
 }
 
 // Keep office floors at the exact elevations of their front windows.
@@ -73,6 +88,7 @@ export function officeReturn(c:CanvasRenderingContext2D, edge:number, roof:numbe
   c.fillRect(0,2,run,.8);
   c.fillStyle='#10183266';
   c.fillRect(0,0,run,exposed);
+  corner(c,run,exposed);
   c.restore();
 }
 
@@ -136,8 +152,16 @@ export function roofPlane(c:CanvasRenderingContext2D,x:number,eave:number,
       c.fillRect(u,-lift+.6,2.9,.38);
     }
   }
+  // Raised back and side coping with a recessed gutter on the roof.
+  c.fillStyle='#1118319c';
+  c.fillRect(.5,-lift+.5,face-1,.5);
+  c.fillRect(face-1.1,-lift+.5,.8,lift-.4);
   c.fillStyle=trim;
-  c.fillRect(.5,-lift+.25,face-1,.38);
+  c.fillRect(.5,-lift+.12,face-1,.38);
+  c.fillStyle='#d5efff95';
+  c.fillRect(.35,-lift+.25,.38,lift-.2);
+  c.fillStyle='#101830';
+  c.fillRect(0,-.32,face,.6);
   c.restore();
 }
 

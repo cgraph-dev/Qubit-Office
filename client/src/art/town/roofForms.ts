@@ -13,18 +13,22 @@ function plane(c: C, fill: string, ...points: number[]) {
 }
 
 export function ledge(c: C, x: number, y: number, w: number, depth: number, face: string, edge: string) {
-  const d = Math.min(depth * 0.62, w * 0.2);
+  // The footprint includes the return. Both ends recede along the same
+  // axis as the facade instead of converging towards a vanishing point.
+  const run = Math.min(depth / deckSlope, w * .17);
+  const rise = run * deckSlope, front = w-run;
   c.save();
   c.translate(x, y);
-  plane(c, ink, 0,0, d,-depth, w-d,-depth, w,0, w,2, 0,2);
-  plane(c, face, 1,-0.5, d+0.5,1-depth, w-d-0.5,1-depth, w-1,-0.5);
-  plane(c, '#ffefaf55', 1,0, d+0.5,1-depth, w*0.4,1-depth, w*0.3,0);
-  plane(c, '#15162b66', w-d-1,1-depth, w-1,0, w-d*2,0);
+  plane(c, '#10142e68', 0,1,front,1,w,1-rise,w,2-rise,front,2+rise*.42,0,2+rise*.42);
+  plane(c, ink, 0,0,run,-rise,w,-rise,front,0,front,1.8,0,1.8);
+  plane(c, face, .7,-.2,run+.3,.35-rise,w-.8,.35-rise,front-.5,-.2);
+  plane(c, '#ffefaf4d', 1,0,run+1,-rise,run+front*.32,-rise,front*.32,0);
+  plane(c, ink, front,0,w,-rise,w,1.8-rise,front,1.8);
+  plane(c, face, front,0,w,-rise,w,1-rise,front,1);
+  plane(c, '#141d39a3', front,0,w,-rise,w,1-rise,front,1);
   c.fillStyle = edge;
-  c.fillRect(0.6,0,w-1.2,0.9);
-  c.fillStyle = '#17132e66';
-  c.fillRect(1,2,w-2,depth*0.4);
-  if(depth>=3)soffit(c,1,0,w-2);
+  c.fillRect(.3,0,front-.3,.85);
+  if(depth>=3 && front>2)soffit(c,1,0,front-2);
   c.restore();
 }
 
