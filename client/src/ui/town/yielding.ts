@@ -1,3 +1,4 @@
+import { stationCrossing, stationWarning } from './railSchedule';
 import { resortCrossings } from './expansion';
 import { reroute, type StreetPoint } from './diversions';
 import { crossings, verticalCrossings } from './geography';
@@ -71,8 +72,26 @@ export const zebras = [
   ...resortCrossings,
 ];
 
+// Only the pedestrian reservation extends over T1. Keep the vehicle stop
+// line and the painted zebra centred on the street.
+const stationIndex=zebras.findIndex(z=>!z.verticalRoad && z.x===stationCrossing.x && z.y===328);
+const stationZebra=zebras[stationIndex];
+function inStationPassage(x:number,y:number) {
+  return Math.abs(x-2*stationCrossing.x)<=10 &&
+    y>stationCrossing.north*2 && y<stationCrossing.south*2;
+}
+
+// Separate opposing sprites across the deck but keep route nodes on the spine.
+// Ease back onto the shared sidewalk before the next turn.
+export function stationPassingOffset(p:Pedestrian) {
+  if(!inStationPassage(p.x,p.y) || p.route[0]!==p.x)return 0;
+  const edge=Math.min(p.y-2*stationCrossing.north,2*stationCrossing.south-p.y);
+  return Math.sign(p.y-p.route[1])*7*Math.min(1,edge/14);
+}
+
 // Coordinates in the street simulation are half the walking sprite coordinates.
 function occupies(z: (typeof zebras)[number], x: number, y: number) {
+  if(z===stationZebra)return inStationPassage(x,y);
   const dx = Math.abs(x / 2 - z.x),
     dy = Math.abs(y / 2 - z.y);
   return z.verticalRoad ? dx <= z.reach && dy <= 5 : dx <= 5 && dy <= z.reach;
@@ -83,8 +102,9 @@ function occupies(z: (typeof zebras)[number], x: number, y: number) {
 const byCell = new Map<number, number[]>();
 const bucket = (x: number,y: number) => Math.floor(x/64) + 1024*Math.floor(y/64);
 zebras.forEach(({x,y,reach},i) => {
+  const north=zebras[i]===stationZebra ? stationCrossing.north : y-reach;
   for (let u=Math.floor((2*x-2*reach)/64);u<=Math.floor((2*x+2*reach)/64);u++)
-    for (let v=Math.floor((2*y-2*reach)/64);v<=Math.floor((2*y+2*reach)/64);v++) {
+    for (let v=Math.floor(2*north/64);v<=Math.floor((2*y+2*reach)/64);v++) {
       const key=bucket(u*64,v*64);
       const list=byCell.get(key) ?? [];
       list.push(i);
@@ -282,10 +302,11 @@ export function traffic<T extends Point>(
     transit: readonly Service[] = [],
     forecast?: (seconds: number) => readonly Point[],
     emergency = false,
+    stationClosed = stationWarning(elapsed+dt),
   ): Set<Pedestrian> {
     // Substep braking and stop-line checks during slow frames.
     while (dt > 0.05) {
-      advance(0.05, walkers, transit, forecast, emergency);
+      advance(0.05, walkers, transit, forecast, emergency, stationClosed);
       dt -= 0.05;
     }
     elapsed += dt;
@@ -303,15 +324,20 @@ export function traffic<T extends Point>(
       if (!p.route.length) continue;
       const next = byCell.get(bucket(p.route[0],p.route[1]));
       if (next) for (const i of next)
-        if (occupies(zebras[i],p.route[0],p.route[1])) requests.add(i);
+        if (occupies(zebras[i],p.route[0],p.route[1])) {
+          if(stationClosed && zebras[i]===stationZebra && !inStationPassage(p.x,p.y))waiting.add(p);
+          else requests.add(i);
+        }
     }
     // Timetabled vehicles and riders share a clock. Reserve a walker's
     // full crossing interval, including starts from nearby bus stops.
-    for (let step = 0; step <= 8 && requests.size > clearing.size; step++) {
+    const horizon=requests.has(stationIndex) ? 13 : 8;
+    for (let step = 0; step <= horizon && requests.size > clearing.size; step++) {
       const poses = step ? forecast?.(step * 0.25) : transit;
       if (!poses) break;
       for (const i of requests) {
         const z = zebras[i];
+        if (step>8 && z!==stationZebra)continue;
         if (
           poses.some((p) => {
             const dx = Math.abs(p.x / 2 - z.x),
@@ -412,6 +438,8 @@ export function queueWalkers<T extends Pedestrian>(walkers: Iterable<T>) {
       distance += Math.hypot(route[i + 2] - route[i], route[i + 3] - route[i + 1]);
     }
   }
+  // Once admitted, clear both alignments before joining a sidewalk queue.
+  for(const p of held)if(inStationPassage(p.x,p.y))held.delete(p);
   return held;
 }
 

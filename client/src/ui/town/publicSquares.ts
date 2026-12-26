@@ -26,6 +26,10 @@ export const squareWalks = [
   [1368,416,1368,608],
   [1516,416,1516,608],
   [108,344,108,360,180,360,180,472],
+  // Loop around the coffee terrace and meet the southbound harbor walk.
+  [108,360,64,360,64,456,180,456],
+  [120,460,120,416],
+  [180,400,236,400],
 ];
 
 export function publicSquares(c: CanvasRenderingContext2D) {
@@ -56,11 +60,14 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   // Keep the beds off the path edges, even at the orchard's four corners.
   for(const x of [1336,1404,1480,1552])
     for(const y of [484,572])floor(x-26,y-54,52,64,'grove');
-  floor(62,370,116,82,'civic');
+  c.save();
+  c.fillStyle=sidewalkStone(c);
+  c.fillRect(73,369,98,78);
+  c.restore();
   // Stroke joined walks together so crossing paths never cap each other.
   const walks=new Path2D([...squareWalks,...greenhouseWalks].map(([x,y,...rest])=>'M'+x+' '+y+' L'+rest.join(' ')).join(' '));
   c.save();
-  walks.moveTo(120,460);walks.lineTo(120,414);
+
   c.lineCap='butt';
   c.lineJoin='round';
   c.lineWidth=19;
@@ -80,25 +87,36 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       oval(u,v,.4,1.4,'#532e40');
     });
   }
-  // The florist faces the east-west walk. Leave a door-width gap between displays.
-  floor(190,350,92,44,'grove');
-  box(201,359,70,28,'#413347');
-  box(203,360,66,26,'#d68a5c');
-  gable(c,198,350,76,15,'#367775','#1e384b','#ebbb6d','#fff3c9');
+  // Keep the entire shop, including the ridge, behind the north sidewalk.
+  // Glazed transom, folded shade and clear central passage to the counter.
+  floor(194,355,84,38,'grove');
+  box(202,361,70,30,'#41334755');
+  box(201,359,70,30,'#34283c');
+  box(203,360,66,27,'#cd8558');
+  gable(c,198,352,76,12,'#367775','#1e384b','#ebbb6d','#fff3c9');
   for(const [i,x] of [205,247].entries()){
-    box(x-1,366,22,16,'#3b3040');
-    box(x,367,20,14,'#438195');
-    live(x+10,381,[[0,-8,14,.83]],(g,t,n)=>{
+    box(x-1,368,22,17,'#3b3040');
+    box(x,369,20,14,'#438195');
+    live(x+10,383,[[0,-8,14,.83]],(g,t,n)=>{
       glazing(g,-10,-14,20,10,t+i,n);
       tools(g).box(-.5,-14,1,10,'#543443');
     });
-    bed(c,x-3,389,26,i+1);
+    bed(c,x-3,390,26,i+1);
   }
-  box(228,366,16,21,'#483039');box(230,368,12,17,'#136166');
-  box(231,369,10,10,'#91d5ce');box(239,380,2,1,'#ffd57f');
-  for(let j=0;j<18;j++)box(200+j*4,364,4,4,j%2?'#ffedbc':'#b95467');
-  for(let j=0;j<5;j++)oval(236+3*Math.sin(j*1.257),358+3*Math.cos(j*1.257),2,2,'#fff7dd');
-  oval(236,358,1.9,1.9,'#ffad38');
+  box(228,367,16,22,'#483039');box(230,368,12,19,'#136166');
+  box(231,370,10,11,'#91d5ce');
+  live(236,389,[[0,-13,10,.5]],(g,t,n)=>{
+    glazing(g,-5,-19,10,11,t,n);
+    tools(g).box(3,-7,2,1,'#ffd57f');
+  });
+  box(226,388,20,2,'#674650');
+  box(226,388,20,.8,'#ffe9b2');
+  for(let j=0;j<18;j++){
+    box(200+j*4,364,4,5,j%2?'#ffedbc':'#b95467');
+    box(200+j*4,368,4,1,j%2?'#dfb387':'#863a47');
+  }
+  for(let j=0;j<5;j++)oval(236+3*Math.sin(j*1.257),360+3*Math.cos(j*1.257),2,2,'#fff7dd');
+  oval(236,360,1.9,1.9,'#ffad38');
   butterflies(214,383);
   // A shaded rest area across the footpath from the florist.
   floor(190,409,68,58,'grove');
@@ -198,6 +216,15 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   basin(c,304,73);
   live(304,73,[[0,-5,20,.75,'ice']],fountain);
+  // Set the clerestory above the awning so its panes remain visible.
+  ledge(c,82,374,76,7,'#356073','#deb576');
+  box(84,375,72,7,'#28273e');
+  for(let i=0;i<8;i++){
+    const u=86+8.8*i;
+    box(u,376,7.2,4,'#527c94');
+    box(u+1,376,1,4,'#abd7dd');
+    box(u,379,7,1,'#e2af6b');
+  }
   coffeeStand(c,120,405);
   for(const x of [91,149]){
     patioTable(c,x,420);
