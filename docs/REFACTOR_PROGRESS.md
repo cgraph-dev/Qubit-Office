@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Check pedestrian separation at 2032,368 and lamp spill on the barracks. Static composite visibility and worldwide approval remain open.
+- [ ] **Resume here.** Check remaining east-west pedestrian approaches and static composite visibility while retaining full facades. Worldwide review and owner approval remain open.
+- [x] Separate walkers at 2032,368, step the west Cabaret wing, mask barracks street glow and align commercial side glazing. [Evidence](VISUAL_QA.md#commercial-floors-and-eastern-crossing).
 - [x] Align commercial roof planes, unify the three commercial extensions and inspect the revised Market, Ramen and lot buildings. [Day and night evidence](VISUAL_QA.md#commercial-roofs-and-lot-shops).
 - [x] Align bay projections, separate barracks fence posts from the side wall and defer captions until walkers are known. [Checks and captures](VISUAL_QA.md#bay-projection-and-visitor-captions).
 - [x] Align right walls, inspect waterfront galleries and exercise eight live visitor routes by day and night. [Comparisons and test scope](VISUAL_QA.md#continuous-facade-corners-and-live-crossing-walkthrough).

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha as janelas laterais e a cobertura da sede, separa pedestres nas travessias norte-sul e evita que a luz da rua atravesse o quartel.
 - Cidade — alinha telhados e anexos comerciais, refaz a cúpula do mercado e atualiza lojas, hospital, metrô, quartel e trailers.
 - Cidade — alinha as laterais das fachadas, corrige a cerca do quartel e evita que nomes cubram pedestres nas travessias.
 - Cidade — alinha as laterais dos prédios até a base, corrige telhados sobrepostos no litoral e melhora a visibilidade do pedestre à noite.
