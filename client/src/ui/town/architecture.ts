@@ -9,6 +9,7 @@ import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
 import { civicDeck } from './civicDeck';
+import { deckSlope } from '../../art/town/deckSlope';
 import { roofGallery } from './blockDepth';
 import { gable, crown, cupola, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
@@ -750,12 +751,20 @@ export function building(
       sky.addColorStop(0, '#a4e5e3');
       sky.addColorStop(0.55, '#458698');
       sky.addColorStop(1, '#213958');
-      // The vault recedes towards the same right vanishing direction as the bays.
-      for(let d=4;d>0;d--){
+      // Undo the normalized elevation and the extra vault rise so that
+      // the curved ribs recede along the same axis as the concourse wall.
+      const lift=deckSlope*w/(h+rise*100/36);
+      for(let d=6;d>0;d-=.5){
         c.beginPath();
-        c.ellipse(50+d,37-d*2.5/4*w/h,47,36,0,Math.PI,2*Math.PI);
-        c.fillStyle=d===4?ink:d===2?'#477e91':'#1b3653';
+        c.ellipse(50+d,37-d*lift,47,36,0,Math.PI,2*Math.PI);
+        c.fillStyle=d===6?ink:d===5.5?'#ffcd81':d%2===0?'#142d4b':'#31607a';
         c.fill();
+      }
+      for(let i=1;i<12;i++){
+        const angle=i*Math.PI/12;
+        const u=50+47*Math.cos(angle),v=37-36*Math.sin(angle);
+        c.beginPath();c.moveTo(u,v);c.lineTo(u+6,v-6*lift);
+        c.lineWidth=.65;c.strokeStyle='#89b6bf';c.stroke();
       }
       for (const inset of [0, 2, 4]) {
         c.beginPath();
@@ -793,6 +802,7 @@ export function building(
       c.ellipse(50, 37, 36, 25, 0, Math.PI, 2 * Math.PI);
       c.stroke();
       c.restore();
+      returns(c,3,37,94,58,3);
       for (const x of [3, 76]) {
         ledge(c,x,39,21,6,'#397585',gold);
         returns(c,x+1,40,19,9,3);

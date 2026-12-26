@@ -559,7 +559,7 @@ function campCable(i:number) {
 }
 
 function park(c: C) {
-  const { box, panel, shape, vent, glass } = brushes(c);
+  const { box, panel, vent } = brushes(c);
   panel(1,10,146,112,'#443347');
   c.fillStyle=groundFinish(c,'grass');c.fillRect(2,11,144,110);
   c.fillStyle=groundFinish(c,'coast');c.fillRect(4,12,140,66);

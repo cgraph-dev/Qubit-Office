@@ -265,11 +265,20 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       // Recessed mechanical screens on each wing and a raised central cap.
       if(height===high){
         const mid=w/2, level=-patrolPadRise;
-        rect(mid-17,level+2,34,4,metal);
-        for(const d of [-14,-7,0,7,14])rect(mid+d,level+2,1,4,stone);
-        rect(mid-19,level-5,38,10,ink);
-        rect(mid-18,level-4,36,8,'#516680');
-        rect(mid-19,level+4,38,1,accent);
+        // A steel landing platform sits on the central pier. Its centre
+        // is the patrol helicopter's landing coordinate, not the front lip.
+        const pad=streetJoin(mid-21,mid+13,mid+25,level+4,level+7);
+        returnWall(c,mid+13,level+4,level+7,pad.run,pad.lift,stone,3);
+        roofPlane(c,mid-21,level+4,pad,metal,accent);
+        c.save();
+        c.translate(mid-21,level+4);
+        c.transform(1,0,-pad.run/pad.lift,1,0,0);
+        rect(1,-pad.lift+.65,32,pad.lift-1,'#465b74');
+        for(const u of [2,30])for(const v of [-6,-2])rect(u,v,2,1,'#fff6bc');
+        c.restore();
+        rect(mid-21,level+4,34,3,ink);
+        for(let i=0;i<8;i++)rect(mid-20+i*4,level+5,3,1,stone);
+        rect(mid-21,level+4,34,.6,accent);
         c.beginPath();
         c.ellipse(mid,level,11,3.8,0,0,Math.PI*2);
         c.strokeStyle=accent;
@@ -278,8 +287,13 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         for(const d of [-4,2])rect(mid+d,level-2.5,2,5,'#fff5cf');
         rect(mid-2,level-.5,4,1,'#fff5cf');
       }else{
-        rect(x+side,y-1,face*.54,5,ink);
-        for(let k=0;k<3;k++)rect(x+side+1,y+k,face*.54-2,.6,stone);
+        const u=x+side, span=face*.54;
+        const plant=streetJoin(u,u+span,u+span+side*.8,y-1,y+4);
+        returnWall(c,u+span,y-1,y+4,plant.run,plant.lift,stone,5);
+        roofPlane(c,u,y-1,plant,metal,stone);
+        rect(u,y-1,span,5,ink);
+        for(let k=0;k<3;k++)rect(u+1,y+k,span-2,.6,stone);
+        rect(u+span/2,y-1,1,5,metal);
       }
     }
     if(style==='marquee'){
