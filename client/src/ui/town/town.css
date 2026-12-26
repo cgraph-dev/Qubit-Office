@@ -480,6 +480,11 @@
   max-width: calc(100vw - 16px);
   max-height: min(392px, 100dvh - var(--toast-bottom, 12px) - var(--free-top) - 48px);
 }
+@media (max-width: 720px), (max-height: 520px) {
+  .ui-root:has(> .town.overview[open]) .ui-toasts {
+    max-height: min(18dvh, 100dvh - var(--toast-bottom, 12px) - var(--free-top) - 48px);
+  }
+}
 .town.overview header,
 .town.scene header {
   background: linear-gradient(180deg, #223653, #121e30);
@@ -862,6 +867,18 @@
 
 /* In landscape the island dock sits behind a full-width collapsed feed. */
 @media (max-height: 520px) and (orientation: landscape) {
+  /* Keep activity and alerts in one row below the arrival, even when
+     the activity history is open. Both lists retain their own scrolling. */
+  .ui-root.has-feed:has(> .town.overview[open]) .ui-feed {
+    max-width: 51vw;
+    max-height: 23dvh;
+  }
+  .ui-root.has-feed:has(> .town.overview[open]) .ui-toasts {
+    bottom: var(--gap);
+    right: var(--gap);
+    max-width: 44vw;
+    max-height: 23dvh;
+  }
   .ui-root:not(.has-feed):has(> .town:is(.overview,.native-view)[open]) .ui-feed {
     max-width: 42vw;
   }

@@ -1633,8 +1633,16 @@ export function cityMap(
     const feed = document.getElementById('ui-feed')?.getBoundingClientRect();
     const overlap = feed && feed.width && feed.height && feed.right > bounds.left && feed.left < bounds.right
       && feed.bottom > bounds.top ? Math.max(0, bounds.bottom - feed.top) : 0;
-    // At overview zoom the visitor chevron can sit 22px below the feet.
-    const bottomInset = Math.min(h * 0.45, overlap + footroom);
+    // Only reserve notifications that can cover a centred arrival. On wide
+    // maps the stack lives beside the activity panel, outside the sightline.
+    const stack = !classic && map.closest('.ui-root')?.querySelector('.ui-toasts:not(:empty)');
+    const alerts = stack && stack.getBoundingClientRect();
+    const middle = bounds.left + w / 2;
+    const obscured = alerts && alerts.width && alerts.height && alerts.left < middle + 32 &&
+      alerts.right > middle - 32 && alerts.bottom > bounds.top ? bounds.bottom - alerts.top : 0;
+    // Keep room for the 22px visitor chevron even with expanded activity.
+    const bottomInset = Math.min(h * (obscured > 0 || overlap > h * .45 ? .78 : .45),
+      Math.max(overlap, obscured) + footroom);
     // On short maps the caption above a tower can reach the toolbar.
     // Reserve its headroom independently of the feed below the entrance.
     const topInset = classic ? 0 : Math.max(0, Math.min(36, (420 - h) / 4));

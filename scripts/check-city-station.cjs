@@ -31,6 +31,26 @@ const { chromium } = require('playwright-core');
         assert.equal(new Set(await stops.allTextContents()).size, 13);
       };
       const camera = () => station.evaluate(el => el.parentElement.style.transform);
+      const stacked=mobile && process.env.STATION_STACKED;
+      if(stacked){
+        await station.waitFor();
+        await page.locator('.ui-feed__title').evaluate(el=>{
+          if(!el.closest('.has-feed'))el.click();
+        });
+        await page.locator('.has-feed .ui-feed').waitFor();
+        await page.locator('.ui-toasts').evaluate(el=>{
+          for(const text of ['Train arriving at platform two','New activity at the marina','Review requested at headquarters']){
+            const row=document.createElement('div');
+            row.className='ui-toast ui-toast--alert';
+            const button=document.createElement('button');
+            button.className='ui-toast__body';
+            button.textContent=text;
+            row.append(button);
+            el.append(row);
+          }
+        });
+        await page.waitForTimeout(500);
+      }
       await open();
       const before = await camera();
       if (reducedMotion === 'no-preference') {
@@ -72,12 +92,15 @@ const { chromium } = require('playwright-core');
           const feed=await page.locator('#ui-feed').boundingBox();
           const place=await page.locator('[data-place="'+id+'"]').first().boundingBox();
           const bottom=Math.min(rect.y+rect.height,feed?.y??Infinity);
-          const pass=player && place && player.x>=rect.x && player.y>=rect.y &&
+          const alerts=stacked && await page.locator('.ui-toasts').boundingBox();
+          const clear=!alerts || player.x+player.width<=alerts.x || player.x>=alerts.x+alerts.width ||
+            player.y+player.height<=alerts.y || player.y>=alerts.y+alerts.height;
+          const pass=clear && player && place && player.x>=rect.x && player.y>=rect.y &&
             player.x+player.width<=rect.x+rect.width && player.y+player.height<=bottom+1 &&
             Math.abs(player.x+player.width/2-place.x-place.width/2)<=21 &&
             Math.abs(player.y+player.height-(below?22:0)-place.y-place.height)<3;
-          if(!pass){console.log({viewport,id,player,place,rect,feed,below});failures.push(id);}
-          await map.screenshot({path:mobile+'/'+viewport.width+'-'+id+'.jpg'});
+          if(!pass){console.log({viewport,id,player,place,rect,feed,alerts,below});failures.push(id);}
+          await (stacked?page:map).screenshot({path:mobile+'/'+viewport.width+'-'+id+'.jpg'});
           console.log(viewport.width,id,pass);
         }
         if (index === 12 && process.env.STATION_BEACH_DIR) {
