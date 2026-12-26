@@ -1972,7 +1972,12 @@ export function cityMap(
     // interpolation enabled at close zoom so roads, grass and paths do not
     // become nearest-neighbour blocks. Character sprites set their own mode
     // immediately before drawing.
-    if (!classic) c.imageSmoothingEnabled = true;
+    if (!classic) {
+      // A reduced-motion arrival can refocus inside the previous frame's
+      // save/restore pair. Start terrain and actors on the same camera.
+      c.setTransform(scale, 0, 0, groundY, ox, oy);
+      c.imageSmoothingEnabled = true;
+    }
     dirty = false;
     c.save();
     if (draw && !classic) {
@@ -2208,8 +2213,9 @@ export function cityMap(
       const phase = journeyPhase(j, clock);
       if (phase === 'waiting') {
         boarding.set(p, platform(j));
-        if (p.seated) continue;
-        // A passenger standing by the pole can take a newly vacated seat.
+        // Keep the queue stable when another rider leaves the bench.
+        // Otherwise standing riders snap sideways just before their turn.
+        if (p.seated || (j.service === 'bus' && j.departure! - clock <= 1)) continue;
         const platformSeat = stopBenches.find(([x, y]) => x + 6 === p.x && y === p.y);
         if (platformSeat) {
           const reserved = Array.from(crowd.values()).flatMap((w) => w.reservation ?? []);
