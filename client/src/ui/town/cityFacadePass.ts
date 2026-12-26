@@ -19,10 +19,13 @@ function family(id:string){
 export function cityFacadePass(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number,time:number,night:number){
   if(['cave','dungeon','zoo'].includes(id))return;
   const [ink,glass,trim]=palette[family(id)];
-  const roof=-(h+rise);
   c.save();
   c.scale(2,2);
   c.translate(-w/2,-h);
+  // The shared pass may add a crown, but never paint beyond this facade's
+  // own silhouette. This prevents detached rooftop marks between lots.
+  c.beginPath(); c.rect(-w*.5,-h,w,h); c.clip();
+  const roof=-h+2;
   const {box}=tools(c);
   // Projected roof cap and a dark return give every facade a readable depth edge.
   c.fillStyle=ink+'e8'; c.fillRect(-w*.47,roof,w*.94,2.1);
