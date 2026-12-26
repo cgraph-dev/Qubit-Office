@@ -72,6 +72,18 @@ export function streetLife(c: CanvasRenderingContext2D, id: string, t: number, w
     }
     r(-4, -8, 8, 2, white);
     r(3, -5, 2, 1, Math.sin(t * 6) > 0 ? '#84ffd5' : ink);
+    if (id === 'brokerage') {
+      for (let j = 0; j < 3; j++) {
+        const on = Math.sin(t * 4 + j * 2.1) > 0;
+        r(-5 + j * 4, -3, 2, 1, on ? '#ffcf83' : '#26354b');
+      }
+    }
+  } else if (id === 'cabaret') {
+    for (let j = 0; j < 4; j++) {
+      const on = (Math.floor(t * 5) + j) % 4 === 0;
+      r(-7 + j * 4, -4, 2, 2, on ? '#ff8ed2' : '#54244f');
+    }
+    r(-2, -8, 4, 1, Math.sin(t * 3) > 0 ? '#ffd48c' : '#8f2f75');
   } else if (['castle', 'dungeon', 'cave'].includes(id)) {
     rect(-5, -6, 10, 6, '#846289');
     rect(-3, -16, 6, 12, '#78688b');
