@@ -191,7 +191,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         live.save(); live.scale(density, density); live.translate(pad, pad + rise);
         live.globalAlpha = .65 + .3 * Math.sin(t * 5);
         live.fillStyle = id === 'cabaret' ? '#ff8ed2' : '#ffd083';
-        for (let i = 0; i < 4; i++) live.fillRect(18 + i * 21, 30 + (i % 2) * 22, 2.2, 1.4);
+        for (let i = 0; i < 6; i++) live.fillRect(10 + i * 16, id === 'cabaret' ? 68 + (i % 2) * 8 : 30 + (i % 2) * 22, 2.2, 1.4);
         live.restore();
         c.drawImage(liveOverlay, left - x, top - y, width, height);
       }
