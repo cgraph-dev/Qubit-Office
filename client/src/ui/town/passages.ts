@@ -5,7 +5,8 @@ import { frontageWidth } from "../../art/town/projection";
 import { setback } from "../../art/town/forecourt";
 import { ledge } from "../../art/town/roofForms";
 import { grid } from "../../art/town/worldStyle";
-import { finishes } from "../../world/layout/roomStyle";
+import { roofPlane, returnWall, streetJoin } from './blockDepth';
+import { frontagePalette } from './metropolitan';
 import { tools } from "../../world/render/drawingTools";
 import type { StreetLayer } from "./frontage";
 import { beginWindows, cutPane, paintWindows } from "./windows";
@@ -25,7 +26,7 @@ export const passages = [
 ] as const;
 
 export function passageLayers(): StreetLayer[] {
-  return passages.map(({ site, x, y, w, side, floors, finish, kind }) => {
+  return passages.map(({ site, x, y, w, side, floors, kind }) => {
     const sprite = document.createElement("canvas");
     const pitch = 22,
       height = floors * pitch + 10;
@@ -35,20 +36,20 @@ export function passageLayers(): StreetLayer[] {
     c.scale(4, 4);
     c.translate(6, 0);
     const { box } = tools(c);
-    const [ink, wall, metal, light] = finishes[finish];
+    const {stone:wall, metal, accent:light}=frontagePalette(site);
+    const ink='#19213f';
     beginWindows(sprite, site);
-    // A recessed return connects the side bay to the host without
-    // extending the glass through its neighbouring columns.
-    const seam = side === 1 ? -5 : w-1;
-    box(seam,15,6,height-17,ink);
-    box(seam+1,16,4,height-20,wall);
-    for(let i=0;i<floors;i++){
-      box(seam,16+i*pitch,6,1,metal);
-      box(seam+2,18+i*pitch,2,7,ink);
-      box(seam+2,19+i*pitch,1,5,light);
+    // Share the host's materials and receding axis. The passage canvas
+    // includes six units on either side for the return and the party wall.
+    const run=frontageWidth(site,commercialLots[site][2])*.04;
+    const join=streetJoin(0,w,w+run,9,height-2);
+    returnWall(c,w,9,height-2,run,join.lift,wall,pitch);
+    if(side===1){
+      box(-3,12,4,height-14,ink);
+      box(-2,13,2,height-16,metal);
     }
-    box(1, 9, w - 2, height - 9, ink);
-    box(2, 9, w - 4, height - 11, wall);
+    box(0,9,w,height-9,ink);
+    box(1,10,w-2,height-12,wall);
     for (let i = 0; i < floors; i++) {
       const v = 10 + i * pitch;
       for (let j = 0; j < 2; j++) {
@@ -63,45 +64,21 @@ export function passageLayers(): StreetLayer[] {
       for (const u of [1, w - 2]) box(u, v, 1, 20, metal);
       ledge(c, 0.5, v + 19, w - 1, 2, wall, light);
     }
-    ledge(c, 0, 9, w, 5, wall, metal);
-    if (kind === "bakery") {
-      // Copper hipped roof, with a round bakehouse window under the ridge.
-      for(let row=0;row<10;row++){
-        const inset=(9-row)*.86;
-        box(inset,row,w-2*inset,1,ink);
-        box(inset+1,row,w-2*inset-2,1,row%3?'#ac4e38':'#e98e50');
-        box(inset,row,1,1,light);
-      }
-      box(w/2-2,4,4,4,ink);
-      box(w/2-1,5,2,2,'#ffec99');
-    } else if (kind === "studio") {
-      // Recessed mechanical deck ties the two condensers to the parapet.
-      for(let row=0; row<8; row++){
-        const left=3-row*.4;
-        box(left,row+1,w-left*2,1,ink);
-        if(row)box(left+1,row+1,w-left*2-2,1,row===1?metal:"#45566b");
-      }
-      // Deep vertical fins wrap the exchange-facing side of the glass studio.
-      for(const u of [1, w/2-1, w-3]){
-        box(u,8,2,height-24,ink);
-        box(u,8,.75,height-24,'#8bdadf');
-      }
-      for (const u of [3, 10]) {
-        box(u, 2, 5, 4, ink);
-        box(u + 0.5, 2.5, 4, 2, light);
-        for (let i = 0; i < 3; i++) box(u + 1 + i, 3, 0.5, 2, wall);
-      }
-    } else {
-      box(3, 3, w - 6, 4, ink);
-      box(4, 3.5, w - 8, 3, metal);
-      for (let i = 4; i < w - 4; i += 2) box(i, 4, 1, 2, light);
+    roofPlane(c,0,9,join,metal,wall,true);
+    box(0,9,w,1.7,ink);
+    box(.5,9.3,w-1,.55,light);
+    // Recessed transom along the street. No freestanding miniature
+    // gable or equipment box above the common roof line.
+    for(let i=1;i<w-1;i+=3){
+      box(i,10.8,2,1.1,kind==='bakery'?'#ffcd76':metal);
     }
-    // A lantern gallery and a recessed winter garden face the east walk.
-    // Keep these inside the existing wall so they occlude only their own panes.
+    if(kind==='studio'){
+      for(const u of [0,w/2-1,w-2]){
+        box(u,11,2,height-25,metal);
+        box(u,11,.65,height-25,light);
+      }
+    }
     if (kind === "gallery") {
-      box(5, 0, w - 10, 6, ink);
-      box(6, 1, w - 12, 4, metal);
-      for (let i = 7; i < w - 7; i += 2) box(i, 1, 1, 3, light);
       for (const v of [29, 51, 73]) {
         ledge(c, 0, v, w, 3, wall, metal);
         for (let i = 2; i < w - 2; i += 3) {
@@ -116,7 +93,7 @@ export function passageLayers(): StreetLayer[] {
     const v = height - 14;
     if (kind === "bakery") {
       for (let j = 0; j < 8; j++) {
-        box((j * w) / 8, v, w / 8, 5, j % 2 ? "#fff1c8" : "#c74246");
+        box((j * w) / 8, v, w / 8, 5, j % 2 ? "#fce0ac" : "#197472");
         box((j * w) / 8, v + 4, w / 8, 1, "#37172a55");
         box(4 + j * 1.5, v + 7, 1.3, 1.6, j % 2 ? "#f0ab54" : "#f9d694");
       }

@@ -20,6 +20,7 @@ const blocks: Record<string,Block> = {
   market:{stone:'#eda769',metal:'#813f38',accent:'#ffe596',wings:[[1,27,6,2],[27,73,19,4],[73,99,9,2]]},
   arcade:{stone:'#ed9c94',metal:'#4a325f',accent:'#fa7bbc',wings:[[3,38,22,2],[38,99,15,4]]},
 };
+export const frontagePalette = (id:string) => blocks[id];
 export const roofSection=(id:string)=>blocks[id]?.wings;
 export function cityRise(id:string) {
   return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
