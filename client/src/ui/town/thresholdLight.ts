@@ -50,14 +50,25 @@ export function thresholdLights(lots: Record<string, number[]>) {
         start * m.d + m.f > c.canvas.height
       )
         continue;
-      c.fillStyle = ramp[0];
-      const count = m.a < 0.32 ? 2 : 6;
+      // Light from the two glass leaves spreads around the central mullion.
+      // Soften the edges in local coordinates so the fan follows the camera.
+      const fan = c.createLinearGradient(x-radius, 0, x+radius, 0);
+      fan.addColorStop(0, ramp[0]+"00");
+      fan.addColorStop(.28, ramp[0]+"77");
+      fan.addColorStop(.4, ramp[1]);
+      fan.addColorStop(.5, ramp[0]+"a0");
+      fan.addColorStop(.6, ramp[1]);
+      fan.addColorStop(.72, ramp[0]+"77");
+      fan.addColorStop(1, ramp[0]+"00");
+      c.fillStyle = fan;
+      const count = m.a < 0.32 ? 2 : sparse ? 6 : Math.ceil(reach);
+      const power = night*(.73+.035*Math.sin(time*.74+x));
       for (let i = 0; i < count; i++) {
-        const top = Math.round((reach * i) / count),
-          bottom = Math.round((reach * (i + 1)) / count);
-        const half = Math.floor(radius * (0.42 + (0.43 * i) / count));
-        c.globalAlpha = night * 0.56 * (1 - i / count);
-        c.fillRect(x - half, start + top, 2 * half, bottom - top);
+        const top = Math.round(reach*i/count);
+        const bottom = Math.round(reach*(i+1)/count);
+        const half = radius*(.48+.52*i/count);
+        c.globalAlpha = power*(1-i/count)**1.5;
+        c.fillRect(x-half,start+top,2*half,bottom-top);
       }
       if (!wet || m.a < 0.45 || sparse) continue;
       c.fillStyle = ramp[1];
@@ -65,9 +76,9 @@ export function thresholdLights(lots: Record<string, number[]>) {
         const phase = time * 1.7 + x * 0.07 + i * 2.4;
         c.globalAlpha = (0.28 + 0.3 * night) * (0.72 + 0.28 * Math.sin(phase));
         c.fillRect(
-          x + (i % 2 ? 5 : -9) + Math.round(Math.sin(phase)),
+          x + (i % 2 ? 1 : -8) + Math.round(Math.sin(phase)),
           start + Math.floor(reach * (0.28 + i * 0.16)),
-          4 + i,
+          4 + i + Math.sin(phase),
           1,
         );
       }

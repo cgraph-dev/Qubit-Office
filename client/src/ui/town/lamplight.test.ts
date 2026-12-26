@@ -58,6 +58,7 @@ it("culls distant entrances and bounds wet-weather work at each zoom", () => {
         canvas: { width: 3000, height: 3000 },
         save() {},
         restore() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
         getTransform: () => ({ a, d: a, e: offset, f: 0 }),
         fillRect() {
           count++;
@@ -74,5 +75,5 @@ it("culls distant entrances and bounds wet-weather work at each zoom", () => {
   expect(sample(1, 3000, true, false)).toBe(0);
   expect(sample(0.2, 0, true, false)).toBe(2);
   expect(sample(1, 0, true, true)).toBe(6);
-  expect(sample(1, 0, true, false)).toBe(10);
+  expect(sample(1, 0, true, false)).toBe(32 + 4);
 });
