@@ -1,5 +1,5 @@
-import { padGeometry, roofMount } from './blockDepth';
-import { districts, districtJoin } from './districtRoofs';
+import { padGeometry } from './blockDepth';
+import { districts, districtJoin, flueMount, patrolPadRise } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge, returns } from '../../art/town/roofForms';
 import { displayCases } from '../../art/town/cityScale';
@@ -483,7 +483,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
   if (id === 'police' || id === 'hospital') {
     const police=id==='police';
     if(police && !rise)return;
-    const {lights}=police ? padGeometry(w/2,-rise-2,34) : padGeometry(.56*w,.15*h,.36*w);
+    const {lights}=police ? padGeometry(w/2,-patrolPadRise,34) : padGeometry(.56*w,.15*h,.36*w);
     const {box}=tools(c);
     for(const {x,y} of lights){
       box(2*x-w-1.4,2*(y-h-2),2.8,1.8,t%2<.24?'#fffac6':'#ed5347');
@@ -550,9 +550,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
   }
   if (id !== 'suburb' && id !== 'cafe') return;
   c.save();
-  const [a,b,height]=districts[id].wings[0];
-  const join=districtJoin(w,h,a,b,height,districts[id].wings[1]?.[2]);
-  const top=roofMount(a*w/100,5-height,join,id==='cafe'?.5:.55,.45);
+  const top=flueMount(id,w,h);
   c.translate(2*top.x-w,2*(top.y-h-7));
   c.scale(w / 50, h / 50);
   for (let i = 0; i < 6; i++) {

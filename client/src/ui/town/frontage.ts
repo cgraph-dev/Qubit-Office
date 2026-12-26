@@ -1,6 +1,6 @@
 import type { Occluder } from './trackedWalker';
 import { deckSlope } from '../../art/town/deckSlope';
-import {districts} from './districtRoofs';
+import {districts, flueMount} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
 import { roofSection, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
@@ -269,11 +269,12 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         }
       }
       if (id === 'restaurant') {
+        const flue=flueMount(id,w,h);
         for (let i = 0; i < 7; i++) {
           const u = (t * 0.45 + i / 7) % 1;
           c.globalAlpha = (1 - u) * 0.68;
           c.fillStyle = '#fff8ec';
-          c.fillRect(Math.sin(7 * u + t) * 4 + u * 9, -h * 1.92 - u * 23, 3 + u * 3, 4);
+          c.fillRect(2*flue.x-w-1.5 + Math.sin(7 * u + t) * 4*u + u * 9, 2*(flue.y-h-7) - u * 23, 3 + u * 3, 4);
         }
       }
       if (cavern) {

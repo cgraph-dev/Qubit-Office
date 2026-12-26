@@ -62,6 +62,13 @@ window.rooms=()=>{
     const x=i%6*280+8,y=Math.floor(i/6)*132+6;
     const door=streetRoom(id,'door'),pane=streetRoom(id,'window');
     if(door!==streetRoom(id,'door')||pane!==streetRoom(id,'window'))throw Error('Cache '+id);
+    const views=new Set();
+    for(let n=0;n<5;n++){
+      const view=streetRoom(id,'window',n);
+      if(view!==streetRoom(id,'window',n))throw Error('Uncached window '+id);
+      views.add(view.toDataURL());
+    }
+    if(views.size!==5)throw Error('Repeated layout '+id+' '+views.size);
     ctx.drawImage(door,x,y,96,96);
     ctx.drawImage(pane,x+100,y,160,96);
     ctx.fillText(id,x,y+115);

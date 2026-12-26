@@ -52,6 +52,15 @@ export function districtJoin(w:number,h:number,left:number,right:number,height:n
     5-height,h*.96,next===undefined?undefined:5-next);
 }
 
+// The exhaust and the moving plume share the first wing's mounting point.
+export function flueMount(id:string,w:number,h:number){
+  const {wings}=id==='restaurant'?diningGallery:districts[id];
+  const [a,b,height]=wings[0];
+  const join=districtJoin(w,h,a,b,height,wings[1]?.[2]);
+  const across=id==='restaurant' ? .78 : id==='suburb' ? .55 : .5;
+  return roofMount(a*w/100,5-height,join,across,.45);
+}
+
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:number, podium=podiums[id], section=districts[id]){
   const base=h*podium/100;
   const {style,stone,metal,accent,wings}=section;
@@ -295,7 +304,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     const mount=roofMount(x,y+5,join,0,.45);
     const deckY=mount.y;
     if(id==='suburb' && height===high){
-      const u=mount.x+face*.55;
+      const u=flueMount(id,w,h).x;
       rect(u-2,deckY-6,4,6,ink);
       rect(u-1.5,deckY-5,2.5,5,'#b16148');
       rect(u-2.5,deckY-7,5,1.5,metal);
@@ -312,7 +321,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         for(let k=0;k<3;k++)rect(inset+1+k*3.5,-lift+.35,3,lift-.7,'#77cbd1');
       }
       c.restore();
-      const flue=mount.x+face*(id==='restaurant'?.78:.5);
+      const flue=flueMount(id,w,h).x;
       rect(flue-2,deckY-6,4,6,ink);
       rect(flue-1.5,deckY-5,2.5,4,'#c8794c');
       rect(flue-2.5,deckY-7,5,1.5,metal);
