@@ -1,4 +1,4 @@
-import {returnWall} from './blockDepth';
+import {returnWall, roofJoin, roofPlane} from './blockDepth';
 import {cutPane} from './windows';
 
 type Tier = [left:number,right:number,height:number,bays:number];
@@ -14,21 +14,21 @@ export const podiums: Record<string,number> = {
   fire:18, depot:18, studio:18, cinema:18, cabaret:18, alley:18,
 };
 export const districts:Record<string,Section>={
-  bank:wing('stone','#f1d8a6','#25456a','#ffcb75',[4,34,8,2],[34,66,12,2],[66,96,8,2]),
+  bank:wing('stone','#f1d8a6','#25456a','#ffcb75',[4,96,12,6]),
   cafe:wing('balcony','#cb7553','#255767','#ffc17e',[4,96,19,6]),
   hall:wing('stone','#f6e8cd','#234273','#ffc55c',[3,28,21,3],[28,72,46,5],[72,97,21,3]),
   hotel:wing('balcony','#efd2a6','#154e54','#ffce70',[3,97,54,8]),
   police:wing('glass','#98acc1','#253b5b','#ffd772',[3,34,32,3],[34,68,52,3],[68,97,32,3]),
   theatre:wing('stone','#ca8166','#5b2943','#ffce71',[3,29,12,4],[29,71,23,6],[71,97,12,4]),
   station:wing('glass','#a7d6c9','#255467','#f6bd65',[3,97,5,9]),
-  school:wing('stone','#edbd89','#623743','#fff0ad',[4,36,9,3],[36,64,18,3],[64,96,9,3]),
+  school:wing('stone','#edbd89','#623743','#fff0ad',[4,96,18,9]),
   homes:wing('balcony','#deb48d','#733d43','#a4dcbc',[5,36,22,3],[36,95,42,5]),
   suburb:wing('balcony','#eab582','#25584e','#f6dc93',[5,60,31,5],[60,95,18,3]),
   studio:wing('glass','#b7c8da','#46345d','#75e6fa',[4,42,36,3],[42,96,68,4]),
   cinema:wing('marquee','#de8d73','#592649','#ffbf6a',[4,28,21,2],[28,72,35,3],[72,96,21,2]),
   cabaret:wing('marquee','#dd809b','#492343','#ff91d8',[4,29,39,2],[29,71,49,3],[71,96,39,2]),
   alley:wing('glass','#8c9ecd','#282751','#55efea',[4,40,32,2],[40,68,54,2],[68,96,42,2]),
-  depot:wing('works','#ca9872','#364360','#efb860',[4,27,30,4],[27,68,17,7],[68,96,24,4]),
+  depot:wing('works','#ca9872','#364360','#efb860',[4,96,30,15]),
   fire:wing('works','#d36a52','#463748','#ffd176',[4,35,21,3],[35,65,41,3],[65,96,21,3]),
 };
 // Position the skids on the deck centre, measured up from the facade top.
@@ -108,7 +108,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
     rect(mid-.5,top-8,1,3,ink);
   }
   const high=Math.max(...wings.map(t=>t[2]));
-  for(const [a,b,height,bays] of wings){
+  for(const [index,[a,b,height,bays]] of wings.entries()){
     const x=w*a/100,span=w*(b-a)/100,y=-height;
     if(id==='hall' && height===high){
       c.save();
@@ -117,20 +117,20 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
       continue;
     }
     if (id === 'theatre' && height === high) continue; // the auditorium owns this span
-    const side=Math.min(id==='hotel'?12:8,span*.22),face=span-side;
+    const next=wings[index+1];
+    const join=roofJoin(span,y+5,base,next && 5-next[2]);
+    const {face,run:side,exposed,lift}=join;
     const depth = base-y-7;
     const rows=id==='cafe' ? 2 : Math.max(1,Math.round((depth-1)/18));
     const floor=depth/rows;
     const edges=bayCuts(id,bays,height===high).map(t=>x+1.5+(face-3)*t);
-    // Roof and vertical return share the same vanishing offset.
-    c.fillStyle=ink;
-    c.beginPath();
-    c.moveTo(x,y+5);c.lineTo(x+side,y);c.lineTo(x+span,y);
-    c.lineTo(x+span,base);c.lineTo(x,base);c.fill();
-    c.fillStyle=metal;
-    c.beginPath();c.moveTo(x+2,y+5);c.lineTo(x+side,y+1);
-    c.lineTo(x+span-2,y+1);c.lineTo(x+face,y+5);c.fill();
-    returnWall(c,x+face,y+5,base,side,5,stone,floor);
+    rect(x,y+5,face,base-y-5,ink);
+    if(exposed){
+      // Seal the triangular joint at the neighbouring deck.
+      rect(x+face,y+5+exposed-lift,side,lift,metal);
+      returnWall(c,x+face,y+5,y+5+exposed,side,lift,stone,floor);
+    }
+    roofPlane(c,x,y+5,join,metal,accent,id==='bank'||id==='school'||id==='depot');
     rect(x+1,y+6,face-2,depth,metal);
     rect(x,y+5,face,1,accent);
     for(let i=0;i<rows;i++){
@@ -400,6 +400,13 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
       rect(flue-2.5,y-5,5,1.5,ink);
     }
     if(id==='depot' && height===high){
+      // Paired extraction housings on one continuous workshop roof.
+      for(const u of [x+6,x+22]){
+        rect(u,y-3,13,7,ink);
+        rect(u+1,y-2,11,5,'#61748b');
+        for(let l=0;l<3;l++)rect(u+2,y-1+l*1.4,9,.8,'#243653');
+        rect(u,y-3,13,.8,stone);
+      }
       for(const u of [x+face-8,x+face-4]){
         rect(u,y-7,3,10,ink);
         rect(u+.5,y-6,1.8,8,stone);
@@ -407,7 +414,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
         rect(u-.4,y-7,3.8,1.2,ink);
       }
     }
-    if((style==='works' && id!=='fire')||(style==='glass'&&id!=='alley'&&id!=='police')){
+    if(id==='studio' && height===high){
       const u=x+side+1;
       rect(u,y-1,face*.43,5,ink);
       rect(u+1,y-1,face*.43-2,1,stone);

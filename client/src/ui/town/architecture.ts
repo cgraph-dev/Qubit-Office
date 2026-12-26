@@ -633,8 +633,8 @@ export function building(
     } else {
       // Radio aerial and beacon sit on the dispatch tower.
       const peak = -rise * 100 / h;
-      r(49.5,peak-6,1,9,ink);
-      for(const v of [peak-3,peak-1])r(47,v,6,.55,cream);
+      r(64.5,peak-6,1,9,ink);
+      for(const v of [peak-3,peak-1])r(62,v,6,.55,cream);
       ledge(c,36,59,28,2,frame,coping);
     }
     banner(names[id], ink, med ? 59 : 26);

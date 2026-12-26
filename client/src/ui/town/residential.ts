@@ -1,3 +1,4 @@
+import { roofJoin, roofPlane } from './blockDepth';
 import { lotFloor } from '../../art/town/surfaces';
 import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
@@ -239,7 +240,8 @@ function elevation(house: House, variant: number) {
       }else ledge(c,u-2,17,26,6,shade,cream);
       r(u-1,39,24,2,'#efb162');
     }
-    ledge(c,1,8,98,6,shade,cream);
+    roofPlane(c,2,7,roofJoin(96,7,46),cap,cream,variant%3===2);
+    r(2,7,96,1,cream);
     if(variant%3===1){
       for(const x of [6,85]){
         r(x,0,9,10,ink);

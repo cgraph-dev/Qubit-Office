@@ -1,6 +1,6 @@
 import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
-import { returnWall } from './blockDepth';
+import { returnWall, roofJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -71,43 +71,18 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
   for(const [index,[a,b,e,count]] of wings.entries()){
     const x=w*a/100, span=w*(b-a)/100, top=-e*rise/cityRise(id);
     const neighbor=wings[index+1];
-    const exposed=!neighbor || e>neighbor[2];
-    const depth=exposed && id!=='market' ? Math.min(span*.30,13) : 0;
-    const d=span-depth;
     const roof=Math.min(top+7,lobby-5);
-    if(depth){
-      const bottom=neighbor ? Math.min(lobby,7-neighbor[2]*rise/cityRise(id)) : lobby;
-      // A sloping return meets a horizontal parapet. Close the triangular
-      // reveal with the roof deck before drawing the wall over it.
-      r(x+d-.3,bottom-6,depth+.6,6.5,ink);
-      r(x+d,bottom-5,depth,4,metal);
-      r(x+d,bottom-1,depth,.7,stone);
-      returnWall(c,x+d,roof,bottom,depth,6,stone,bayHeight[id]);
-      if(neighbor && bottom<lobby){
-        r(x+d,bottom,depth,lobby-bottom,ink);
-        const floors=Math.max(1,Math.round((lobby-bottom)/bayHeight[id]));
-        const floor=(lobby-bottom)/floors;
-        for(let j=0;floor>5 && j<floors;j++){
-          const v=bottom+j*floor;
-          cutPane(c,x+d+1,v+2,depth-2,floor-3,j%4===1,true);
-          r(x+d+1,v+2,depth-2,floor-3,'#16254872');
-          r(x+d,v,depth,1,stone);
-          r(x+d+depth/2,v,.7,floor,metal);
-        }
-      }
+    const join=roofJoin(span,roof,lobby,neighbor && 7-neighbor[2]*rise/cityRise(id));
+    const {face:d,run:depth,exposed,lift}=join;
+    if(exposed){
+      r(x+d,roof+exposed-lift,depth,lift,metal);
+      returnWall(c,x+d,roof,roof+exposed,depth,lift,stone,bayHeight[id]);
     }
-    // Project the whole roof on the same axis as its return. Where a
-    // taller neighbour shares a wall the deck stops at the party line.
     r(x,roof,d,h-roof-2,ink);
-    for(let i=0;i<7;i++){
-      const left=x+depth*(6-i)/6;
-      r(left,roof-7+i,d,1.3,ink);
-      r(left+.8,roof-6.5+i,d-1.6,1,i===0?lit:i===6?stone:'#8497b3');
-      for(let u=4;u<d-2;u+=4)r(left+u,roof-6.5+i,.55,1,'#34426985');
-    }
+    roofPlane(c,x,roof,join,metal,stone,id==='brokerage'||id==='arcade'||id==='market');
     // Service penthouses share the deck projection, including the cast
     // shadow on the shaded side. A separate clerestory sits at the east edge.
-    if(d>18 && (e===cityRise(id) || id==='market')){
+    if(d>18 && e===cityRise(id) && id!=='market' && id!=='tower' && id!=='exchange'){
       const u=x+depth*.45+2, v=roof-5;
       const span=Math.floor(d*.47);
       r(u-2,v,span+1,3,'#212d4a90');
@@ -118,7 +93,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       }
       r(u+1,v-4,span-2,4,metal);
       for(let j=1;j<span-1;j+=2)r(u+j,v-3,1,2,'#90c1d9');
-      if(d>26 && id!=='market'){
+      if(d>26){
         for(let k=0;k<4;k++){
           const a=x+d-10+depth*(4-k)/6;
           r(a,v-1+k,8,1.2,ink);
@@ -287,11 +262,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         for(let k=-2;k<=2;k++)r(x+d/2+k*span*.39,roof-11+j,1,1.1,stone);
       }
       r(x,roof,d,1,accent);
-    } else if(id==='market'){
-      for(let j=0;j<7;j++){
-        r(x+4-j*.6,roof-6+j,d-8+j*1.2,1.1,j===6?ink:'#285963');
-        for(let u=5;u<d-4;u+=4)r(x+u,roof-6+j,.6,1,'#73aba3');
-      }
     }
     if(id==='brokerage' && a===3){
       r(x+4,roof+6,d-8,20,ink);
@@ -448,22 +418,26 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     for(const u of [w*.05,w*.7])for(let i=1;i<=3;i++)
       c.fillRect(u+w*i/16-.8,-15+Math.sin(time*1.7+i+u)*2,1.6,.7);
   }
-  for(const [a,b,e] of blocks[id].wings){
+  const {wings}=blocks[id];
+  for(const [index,[a,b,e]] of wings.entries()){
     const y=-e*rise/cityRise(id);
 
-    if(e>60){
+    const next=wings[index+1];
+    const {face,run}=roofJoin((b-a)*w/100,y+7,0,next && 7-next[2]*rise/cityRise(id));
+    const left=a*w/100;
+    if(e>60 && e===cityRise(id) && id!=='tower' && face>18){
       c.fillStyle=time%2<.22?'#fffbd7':'#f45866';
-      c.fillRect(b*w/100-9-Math.min((b-a)*w/100*.27,10),y-8,3,1.4);
+      c.fillRect(left+run*.45+3,y-8,3,1.4);
     }
     if(id==='arcade' && a===3){
       c.fillStyle='#ffe3a2';
-      for(const x of [a*w/100+4,b*w/100-5-Math.min((b-a)*w/100*.27,10)]){
+      for(const x of [a*w/100+4,left+face-5]){
         c.fillRect(x,y+13+Math.floor(time*8)%22,1.3,2);
       }
     }
     if(id==='tech' && a===37 && rise){
       c.fillStyle='#fffbcf';
-      c.fillRect((a+b)*w/200-4.5+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
+      c.fillRect(left+face/2-4.5+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
     }
   }
   c.restore();

@@ -1,3 +1,4 @@
+import { roofJoin } from './blockDepth';
 import { districts } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge, returns } from '../../art/town/roofForms';
@@ -429,8 +430,10 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
     c.save();
     c.scale(2,2);
     c.translate(-w/2,-h);
-    for(const [a,b,height] of districts.alley.wings){
-      const span=(b-a)*w/100, face=span-Math.min(8,span*.22);
+    const {wings}=districts.alley;
+    for(const [i,[a,b,height]] of wings.entries()){
+      const next=wings[i+1];
+      const {face}=roofJoin((b-a)*w/100,5-height,0,next && 5-next[2]);
       for(let u=2;u<face-3;u+=2){
         const level=1+Math.floor(2.4*(1+Math.sin(t*3+u*.44+a)));
         c.fillStyle=u%6===0?'#ff8bdf':'#73fff1';

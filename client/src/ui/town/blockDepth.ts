@@ -1,3 +1,4 @@
+export const deckSlope = 5/8;
 // A bay's return occupies the last part of its surveyed width. Only the
 // exposed storeys above the neighbouring setback have a visible side wall.
 export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, bottom:number,
@@ -25,5 +26,60 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
     c.fillStyle=trim;
     c.fillRect(0,y,width,.65);
   }
+  c.restore();
+}
+
+// Street elevations are measured in plan units after undoing the facade's
+// percentage scale. A shared party wall has no exposed storeys below the
+// adjoining eave. Only the outside return consumes frontage width.
+export function roofJoin(span:number, eave:number, bottom:number, nextEave?:number){
+  const outside=nextEave===undefined;
+  const run=Math.min(8,span*.22);
+  const end=Math.min(bottom,nextEave??bottom);
+  return {
+    face:span-(outside?run:0),
+    run, lift:run*deckSlope,
+    exposed:Math.max(0,end-eave),
+  };
+}
+
+// Draw in deck coordinates. Coping, seams and skylights use the same
+// projected axis as the side wall, irrespective of the number of bays.
+export function roofPlane(c:CanvasRenderingContext2D,x:number,eave:number,
+  join:ReturnType<typeof roofJoin>,metal:string,trim:string,glass=false){
+  const {face,run,lift,exposed}=join;
+  c.save();
+  c.translate(x,eave);
+  if(!exposed){
+    c.beginPath();
+    c.rect(0,-lift-1,face, lift+2);
+    c.clip();
+  }
+  c.transform(1,0,-run/lift,1,0,0);
+  c.fillStyle='#182339';
+  c.fillRect(0,-lift,face,lift+.5);
+  c.fillStyle=metal;
+  c.fillRect(.7,-lift+.6,face-1.4,lift-.8);
+  c.fillStyle='#a1ccde44';
+  c.fillRect(1,-lift+.7,face-2,lift*.48);
+  for(let u=3;u<face-1;u+=4){
+    c.fillStyle='#12213499';
+    c.fillRect(u,-lift+.5,.55,lift-.7);
+    c.fillStyle='#f8eed552';
+    c.fillRect(u+.55,-lift+.5,.35,lift-.7);
+  }
+  if(glass && face>15){
+    const l=face*.19;
+    c.fillStyle='#182339';
+    c.fillRect(l,-lift+.5,face-2*l,lift-1);
+    for(let u=l+.6;u+3<face-l;u+=3.5){
+      c.fillStyle='#5588a5';
+      c.fillRect(u,-lift+1,2.9,lift-2);
+      c.fillStyle='#b8ebf3';
+      c.fillRect(u,-lift+1,2.9,.55);
+    }
+  }
+  c.fillStyle=trim;
+  c.fillRect(.5,-lift+.25,face-1,.38);
   c.restore();
 }

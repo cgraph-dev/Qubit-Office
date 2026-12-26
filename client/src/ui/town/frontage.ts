@@ -1,3 +1,4 @@
+import { deckSlope } from './blockDepth';
 import {districts} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
 import { roofSection, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
@@ -73,7 +74,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       g.save();
       g.globalCompositeOperation = 'destination-over';
       g.translate(w * 0.95, h * 0.97);
-      g.transform(1, -1.45, 0, 1, 0, 0);
+      g.transform(1, -deckSlope, 0, 1, 0, 0);
       const depth = w * 0.048,
         rise = h * 0.72;
       for (let j = 7; j >= 1; j--) {
