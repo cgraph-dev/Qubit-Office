@@ -19,6 +19,7 @@ import { streetLife } from './streetLife';
 import { cityEffect } from './cityEffect';
 import { building, entranceScale, type Sign } from './architecture';
 import { facade } from './facades';
+import { hqFacadeDetails } from './cityFacadePass';
 
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
@@ -70,6 +71,9 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       }];
       lamp = neonSign(id, w, h, sign);
     }, rise);
+    // Apply shared detail in the authored 100x100 sprite space. This keeps
+    // rooftop caps and reflections clipped to the building before projection.
+    hqFacadeDetails(g, id);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
     if (!cityRise(id) && id !== 'castle' && id !== 'restaurant') {
