@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Review remaining exterior roof families and verify tracking in the live map with traffic and lighting. Citywide review and commercial approval remain open.
+- [ ] **Resume here.** Review resort and waterfront public building rooflines and follow agents through the eight crossing locations in the live city. Citywide review and commercial approval remain open.
+- [x] Replace remaining eastArt hip roofs and verify live follow through rapid zoom at the trailer yard in daytime and at night. [Evidence](VISUAL_QA.md#coastal-roof-families-and-camera-redraw).
 - [x] Check tracked pedestrian poses across eight approaches in the layer renderer. [Measurements and limitations](VISUAL_QA.md#tracked-crossing-approaches).
 - [x] Differentiate Red Street from Borough and reconstruct and inspect the airport galleries and tower cap. [Comparisons and crossing analysis](VISUAL_QA.md#airport-gallery-and-red-street).
 - [x] Join shared wing elevations and replace overlapping gables on Base, Borough and Red Street. [Roof comparisons and outstanding composite failure](VISUAL_QA.md#joined-street-elevations).
