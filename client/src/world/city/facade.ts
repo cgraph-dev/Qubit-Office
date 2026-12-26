@@ -316,6 +316,11 @@ function paintFacade(m: FacadeModel): FacadeSprites {
   // fechado: tabuleta na porta (na frente) ou na marquise (nos fundos), por cima de tudo
   if (!on) paintClosedSign(ctx, fw / 2, m.side === 'front' ? groundTop + 16 : 1);
 
+  // Material pass shared by every procedural exterior. It keeps the HQ language—one
+  // controlled diagonal reflection, a cool side falloff and a grounded sill—inside
+  // the painted face instead of adding independent geometry around the sprite.
+  applyFacadeDepth(ctx, m, st, faceTop, groundTop);
+
   // ---- placa "+N" no telhado
   if (m.plus > 0) {
     const text = `+${Math.min(99, m.plus)}`;
@@ -333,6 +338,36 @@ function paintFacade(m: FacadeModel): FacadeSprites {
     }
   }
   return { canvas: c, glow: g, w: W, h: H };
+}
+
+export function applyFacadeDepth(ctx: Ctx, m: FacadeModel, st: FacadeStyle, faceTop: number, groundTop: number): void {
+  const inset = 4;
+  const width = FACADE.w - inset * 2;
+  const height = Math.max(1, groundTop - faceTop);
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.beginPath();
+  ctx.rect(inset, faceTop, width, height);
+  ctx.clip();
+  const sheen = ctx.createLinearGradient(inset, faceTop, FACADE.w - inset, groundTop);
+  sheen.addColorStop(0, st.trim[1] + '18');
+  sheen.addColorStop(0.42, '#ffffff00');
+  sheen.addColorStop(1, '#10182d22');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(inset, faceTop, width, height);
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = st.trim[1];
+  ctx.beginPath();
+  ctx.moveTo(12, faceTop + 2);
+  ctx.lineTo(17, faceTop + 2);
+  ctx.lineTo(FACADE.w - 24, groundTop - 2);
+  ctx.lineTo(FACADE.w - 29, groundTop - 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 0.2;
+  ctx.fillStyle = st.trim[0];
+  ctx.fillRect(inset, groundTop - 2, width, 1);
+  ctx.restore();
 }
 
 function paintWall(ctx: Ctx, st: FacadeStyle, x: number, y: number, w: number, h: number, rng: () => number): void {

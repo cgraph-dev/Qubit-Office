@@ -1,7 +1,7 @@
 // Fachada: altura que cabe no lote, "+N" acima de 12 andares, janelas acesas na proporção working/total, as
 // waiting piscando (ao menos uma), apagado no away, metade no modo discreto, chave do cache estável.
 import { describe, expect, it } from 'vitest';
-import { FACADE, FACADE_VARIANTS, facadeHeight, facadeKey, facadeModel, signRect, windowOrder, windowRect } from './facade';
+import { FACADE, FACADE_STYLES, FACADE_VARIANTS, applyFacadeDepth, facadeHeight, facadeKey, facadeModel, signRect, windowOrder, windowRect } from './facade';
 
 const agents = (total: number, working: number, waiting = 0) => ({ total, working, waiting, idle: total - working - waiting });
 
@@ -78,4 +78,19 @@ describe('fachada', () => {
     const c = facadeModel({ floors: 3, state: 'away', theme: 'none', agents: agents(4, 2) }, 'front', 7);
     expect(facadeKey(c)).not.toBe(facadeKey(a));
   });
+});
+
+
+it('applies the shared HQ depth treatment inside the facade bounds', () => {
+  const calls: string[] = [];
+  const gradient = { addColorStop() {} };
+  const ctx = {
+    save() {}, restore() {}, beginPath() {}, rect() {}, clip() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() { calls.push('fill'); },
+    fillRect() { calls.push('rect'); }, createLinearGradient() { return gradient; },
+    set globalCompositeOperation(_: string) {}, set globalAlpha(_: number) {}, set fillStyle(_: unknown) {},
+  } as unknown as CanvasRenderingContext2D;
+  const model = facadeModel({ floors: 5, state: 'online', theme: 'none', agents: undefined }, 'front', 4);
+  applyFacadeDepth(ctx, model, FACADE_STYLES[model.style]!, FACADE.roof, model.height - FACADE.ground);
+  expect(calls).toContain('fill');
+  expect(calls).toContain('rect');
 });
