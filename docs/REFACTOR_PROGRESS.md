@@ -221,3 +221,11 @@ prevents custom upper panes and their reflections from bleeding into roof caps
 or rooftop equipment while preserving each facade's own window geometry.
 Commit `a81ad690` passed the focused exterior suites, typecheck, facade audit
 and production build.
+
+### Resort window depth correction — 2026-12-26
+
+The resort facade path now draws its cached building sprite before live glass,
+matching the main frontage renderer. A final pane-frame pass restores crisp
+mullions after reflections and interior silhouettes, preventing window overlays
+from erasing facade edges. Focused exterior tests, typecheck, facade audit and
+production build passed. No interior files were changed.
