@@ -12,7 +12,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {groundPitch} from '../../art/town/projection';
     export {cityScale} from '../../art/town/cityScale';
     export {characterSprite,appearanceFromSeed} from '../../art';
-    export {crossingRadius,verticalCrossings} from './geography';
+    export {crossingDepth,crossingOffset,zebras} from './yielding';
   `}}).outputFiles[0].text;
 (async()=>{
   fs.mkdirSync(out,{recursive:true});
@@ -26,17 +26,19 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const trace=town.walkerTrace(), appearance=town.appearanceFromSeed(88);
       const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d');
-      const sites=[[128,491],[656,308],[684,16],[684,138],[734,272],[1184,605],[2032,368],[3464,368]];
+      const obscured=[[128,491],[656,308],[684,16],[684,138],[1216,165],[1184,605],[2032,368],[3464,368]];
+      const sites=town.zebras.filter(z=>z.verticalRoad || obscured.some(([x,y])=>x===z.x && y===z.y));
       canvas.width=160;canvas.height=144;
       sheet.width=canvas.width*5;sheet.height=canvas.height*sites.length;
       const stats=[];
-      for(const [row,[cx,cy]] of sites.entries()){
-        const across=town.verticalCrossings.some(([x,y])=>x===cx&&y===cy);
-        const range=town.crossingRadius(cy)+8;
+      for(const [row,{x:cx,y:cy,verticalRoad:across,reach}] of sites.entries()){
+        const range=reach+8;
         let worst=1, hidden=0, frames=0;
         for(const direction of [1,-1])for(let i=0;i<=16;i++){
           const d=direction*range*(i/8-1);
-          const x=2*(cx+(across?d:0)), y=2*(cy+(across?0:d));
+          const px=2*(cx+(across?d:0)), py=2*(cy+(across?0:d));
+          const p={x:px,y:py,route:[px+(across?8*direction:0),py+(across?0:8*direction)]};
+          const x=px+town.crossingOffset(p),y=town.crossingDepth(p);
           const dir=across?(direction>0?'right':'left'):(direction>0?'down':'up');
           const sprite=town.characterSprite({appearance,dir,pose:'walk',frame:i});
           const time=4+i/8, night=direction<0?1:0;
