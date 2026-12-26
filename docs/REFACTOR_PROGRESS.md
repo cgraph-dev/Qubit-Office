@@ -245,3 +245,10 @@ implicitly connecting from canvas origin. This removes stray triangular facets
 and keeps hospital, police and civic roof planes aligned with their facades.
 Focused exterior tests, typecheck, facade audit and production build passed
 under commit `a1ca9bea`.
+
+### District roof seam correction — 2026-12-26
+
+The district roof standing-seam paths now move to their first projected vertex
+before drawing. This removes origin-connected seam lines that made rooftop
+facets look like mismatched buildings. Focused exterior tests, typecheck and
+the 41-display facade audit passed under commit `33882cef`.
