@@ -3250,7 +3250,6 @@ export function cityMap(
     }
     paintHosts(Infinity);
     foreground(Infinity);
-    trace.paint(c);
     // Excursions may start at the gate and then walk north of its depth row.
     // Keep only the elevated roof and lanterns above pedestrians.
     if (!classic && ox+264*scale>0 && ox+180*scale<canvas.width &&
@@ -3265,6 +3264,8 @@ export function cityMap(
     }
     if (classic) cityLight(c, ctx.prefs.daylight, ambient);
     else lightCity(c, ctx.prefs.daylight, ambient, clock, incident, bypass, streetMask, cutouts);
+    // Keep the tracking cue legible over illuminated glass, below aircraft.
+    if (!classic) trace.paint(c);
     // Finish ground illumination before the airborne pass. Ground fixtures
     // must never screen-blend over an aircraft or its navigation lights.
     sky(c, clock, width, height);
