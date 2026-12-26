@@ -1,7 +1,7 @@
-import { flightDeck } from './blockDepth';
+import { flightDeck, padGeometry } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
-import { cutPane } from './windows';
+import { cutPane, registerFacadeOccluder } from './windows';
 import { roofPlane, returnWall, streetJoin } from './blockDepth';
 
 // Undo percentage scaling before projecting the deck. The landing target
@@ -35,7 +35,10 @@ export function civicDeck(c:CanvasRenderingContext2D,w:number,h:number,medical:b
   box(3*u,eave,93*u,.7,trim);
   soffit(c,4*u,eave,91*u);
   if(medical){
+    const pad = padGeometry(56*u,15*v,36*u);
     flightDeck(c,56*u,15*v,36*u,26*v,trim);
+    // Keep the live ward glazing behind the dedicated landing platform.
+    registerFacadeOccluder(c,pad.left,pad.front-pad.join.lift,pad.join.face+pad.join.run,26*v-pad.front+pad.join.lift);
   }
   c.restore();
 }

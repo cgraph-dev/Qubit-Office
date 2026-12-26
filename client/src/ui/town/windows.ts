@@ -7,7 +7,8 @@ import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
 type Pane = { layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
-type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; waveArea?: Pane; lookout?: Pane | null };
+type Rect = { x:number; y:number; w:number; h:number };
+type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; occluders: Rect[]; waveArea?: Pane; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
@@ -18,7 +19,17 @@ export function beginWindows(sprite: HTMLCanvasElement, id: string) {
   let phase = 0;
   for (const ch of id) phase = (31 * phase + ch.charCodeAt(0)) % 997;
   registerElevation(sprite,id);
-  facades.set(sprite, { id, style: districtStyle(id), phase: phase / 100, panes: [] });
+  facades.set(sprite, { id, style: districtStyle(id), phase: phase / 100, panes: [], occluders: [] });
+}
+
+/** Register an opaque rooftop platform that must stay above live glazing. */
+export function registerFacadeOccluder(c: C, x:number, y:number, w:number, h:number) {
+  const facade = facades.get(c.canvas);
+  if (!facade) return;
+  const m = c.getTransform();
+  if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
+  const rect = { x:m.e + m.a*x, y:m.f + m.d*y, w:m.a*w, h:m.d*h };
+  if (!facade.occluders.some(o => Math.abs(o.x-rect.x)<.01 && Math.abs(o.y-rect.y)<.01 && Math.abs(o.w-rect.w)<.01 && Math.abs(o.h-rect.h)<.01)) facade.occluders.push(rect);
 }
 
 // Record apertures in backing pixels so nested scales, inset walls and the
@@ -163,6 +174,7 @@ export function paintWindows(
   const [frame,trim,brass]=finishes[windows.style];
   let phase = windows.phase;
   for (const pane of windows.panes) {
+    if (windows.occluders.some(o => pane.x < o.x + o.w && pane.x + pane.w > o.x && pane.y < o.y + o.h && pane.y + pane.h > o.y)) continue;
     const { x, y, w, h, warm, small } = pane;
     phase += 2.39996;
     // Approach behind the glass, reach for the sash, lift, wave, lower and leave.
@@ -253,7 +265,9 @@ export function paintWindows(
   if (!active && m.a*sprite.width>56 && windows.panes.length>=6) {
     if(!windows.reflection){
       const path=new Path2D();
-      for(const p of windows.panes)path.rect(p.x,p.y,p.w,p.h);
+      for(const p of windows.panes) {
+        if (!windows.occluders.some(o => p.x < o.x + o.w && p.x + p.w > o.x && p.y < o.y + o.h && p.y + p.h > o.y)) path.rect(p.x,p.y,p.w,p.h);
+      }
       windows.reflection=path;
     }
     c.clip(windows.reflection);
@@ -294,7 +308,10 @@ export function paintWindows(
   c.globalAlpha = 0.9;
   c.lineWidth = Math.max(0.55, 1 / Math.max(1, m.a));
   c.strokeStyle = frame;
-  for (const pane of windows.panes) c.strokeRect(pane.x, pane.y, pane.w, pane.h);
+  for (const pane of windows.panes) {
+    if (windows.occluders.some(o => pane.x < o.x + o.w && pane.x + pane.w > o.x && pane.y < o.y + o.h && pane.y + pane.h > o.y)) continue;
+    c.strokeRect(pane.x, pane.y, pane.w, pane.h);
+  }
   // Internal mullions belong to the architectural frame, so they must be
   // restored after the reflection pass as well. Use each pane's own bounds
   // rather than a facade-wide grid to keep stepped, narrow and tower bays
@@ -302,6 +319,7 @@ export function paintWindows(
   c.lineWidth = Math.max(0.45, 0.8 / Math.max(1, m.a));
   c.beginPath();
   for (const pane of windows.panes) {
+    if (windows.occluders.some(o => pane.x < o.x + o.w && pane.x + pane.w > o.x && pane.y < o.y + o.h && pane.y + pane.h > o.y)) continue;
     if (pane.w >= 6) {
       const midX = pane.x + pane.w * .5;
       c.moveTo(midX, pane.y + .5);

@@ -1,5 +1,5 @@
 import {roofFixture, flightDeck, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
-import {cutPane} from './windows';
+import {cutPane, registerFacadeOccluder} from './windows';
 
 type Tier = [left:number,right:number,height:number,bays:number];
 type Style = 'stone'|'balcony'|'glass'|'works'|'marquee';
@@ -278,6 +278,10 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       if(height===high){
         const mid=w/2, level=-patrolPadRise;
         flightDeck(c,mid,level,34,level+8,accent);
+        // The police pad is a roof platform, not a window layer. Reserve its
+        // projected footprint so the live facade pass cannot paint glazing or
+        // reflections through the landing surface.
+        registerFacadeOccluder(c,mid-17,level-17*.44,34+17*.44,25);
       }else{
         const u=x+side, span=face*.54;
         const plant=streetJoin(u,u+span,u+span+side*.8,y-1,y+4);
