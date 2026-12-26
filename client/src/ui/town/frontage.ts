@@ -186,6 +186,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);
+      paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
+      c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'brokerage' || id === 'cabaret') {
         live.resetTransform(); live.clearRect(0, 0, liveOverlay.width, liveOverlay.height);
         live.save(); live.scale(density, density); live.translate(pad, pad + rise);
@@ -195,8 +197,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
         live.restore();
         c.drawImage(liveOverlay, left - x, top - y, width, height);
       }
-      paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
-      c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
