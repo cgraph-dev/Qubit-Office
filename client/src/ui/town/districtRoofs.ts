@@ -1,4 +1,4 @@
-import {returnWall, roofJoin, roofPlane} from './blockDepth';
+import {returnWall, streetJoin, roofPlane} from './blockDepth';
 import {cutPane} from './windows';
 
 type Tier = [left:number,right:number,height:number,bays:number];
@@ -43,7 +43,13 @@ export function bayCuts(id:string,bays:number,central:boolean){
   return Array.from({length:bays+1},(_,i)=>i/bays);
 }
 
-export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:number){
+export function districtJoin(w:number,h:number,left:number,right:number,height:number,next?:number){
+  return streetJoin(w*left/100,w*(next===undefined?97:right)/100,w,
+    5-height,h*.96,next===undefined?undefined:5-next);
+}
+
+export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:number){
+  const base=h*podiums[id]/100;
   const {style,stone,metal,accent,wings}=districts[id];
   const ink='#192238';
   function rect(x:number,y:number,d:number,h:number,color:string){
@@ -118,7 +124,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
     }
     if (id === 'theatre' && height === high) continue; // the auditorium owns this span
     const next=wings[index+1];
-    const join=roofJoin(span,y+5,base,next && 5-next[2]);
+    const join=districtJoin(w,h,a,b,height,next?.[2]);
     const {face,run:side,exposed,lift}=join;
     const depth = base-y-7;
     const rows=id==='cafe' ? 2 : Math.max(1,Math.round((depth-1)/18));
@@ -127,7 +133,7 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,base:
     rect(x,y+5,face,base-y-5,ink);
     if(exposed){
       // Seal the triangular joint at the neighbouring deck.
-      rect(x+face,y+5+exposed-lift,side,lift,metal);
+      if(next)rect(x+face,y+5+exposed-lift,side,lift,metal);
       returnWall(c,x+face,y+5,y+5+exposed,side,lift,stone,floor);
     }
     roofPlane(c,x,y+5,join,metal,accent,id==='bank'||id==='school'||id==='depot');

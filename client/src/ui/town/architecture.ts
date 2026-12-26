@@ -258,7 +258,7 @@ export function building(
   if (podium) {
     c.save();
     c.scale(100 / w, 100 / h);
-    districtRoof(c,id,w,h * podium / 100);
+    districtRoof(c,id,w,h);
     c.restore();
   }
   if (id === 'theatre' || id === 'hall' || id === 'hotel') {

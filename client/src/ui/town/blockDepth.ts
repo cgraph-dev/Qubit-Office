@@ -12,8 +12,9 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
   c.fillRect(0,0,width,height);
   c.fillStyle='#344566';
   c.fillRect(.6,1,width-1.3,height-1);
-  const rows=Math.floor(height/floor);
-  for(let i=0;i<rows;i++){
+  const rows=Math.max(1,Math.round(height/floor));
+  floor=height/rows;
+  for(let i=0;floor>=8 && width>=3 && i<rows;i++){
     const y=i*floor;
     c.fillStyle='#172941';
     c.fillRect(.5,y+2,width-1,floor-4);
@@ -41,6 +42,16 @@ export function roofJoin(span:number, eave:number, bottom:number, nextEave?:numb
     run, lift:run*deckSlope,
     exposed:Math.max(0,end-eave),
   };
+}
+
+// A building's outer edge belongs to its whole elevation. The roof
+// projects into the side margin, never into the upper row of windows.
+export function streetJoin(left:number,frontEdge:number,outerEdge:number,
+  eave:number,foundation:number,nextEave?:number){
+  const face=frontEdge-left;
+  if(nextEave!==undefined)return roofJoin(face,eave,foundation,nextEave);
+  const run=outerEdge-frontEdge;
+  return {face,run,lift:run*deckSlope,exposed:foundation-eave};
 }
 
 // Draw in deck coordinates. Coping, seams and skylights use the same

@@ -1,6 +1,6 @@
 import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
-import { returnWall, roofJoin, roofPlane } from './blockDepth';
+import { returnWall, streetJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -69,13 +69,13 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     c.fill();
   };
   for(const [index,[a,b,e,count]] of wings.entries()){
-    const x=w*a/100, span=w*(b-a)/100, top=-e*rise/cityRise(id);
+    const x=w*a/100, top=-e*rise/cityRise(id);
     const neighbor=wings[index+1];
     const roof=Math.min(top+7,lobby-5);
-    const join=roofJoin(span,roof,lobby,neighbor && 7-neighbor[2]*rise/cityRise(id));
+    const join=streetJoin(x,neighbor?w*b/100:w*.98,w*1.02,roof,h-2,neighbor && 7-neighbor[2]*rise/cityRise(id));
     const {face:d,run:depth,exposed,lift}=join;
     if(exposed){
-      r(x+d,roof+exposed-lift,depth,lift,metal);
+      if(neighbor)r(x+d,roof+exposed-lift,depth,lift,metal);
       returnWall(c,x+d,roof,roof+exposed,depth,lift,stone,bayHeight[id]);
     }
     r(x,roof,d,h-roof-2,ink);
@@ -423,7 +423,7 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     const y=-e*rise/cityRise(id);
 
     const next=wings[index+1];
-    const {face,run}=roofJoin((b-a)*w/100,y+7,0,next && 7-next[2]*rise/cityRise(id));
+    const {face,run}=streetJoin(w*a/100,next?w*b/100:w*.98,w*1.02,y+7,h-2,next && 7-next[2]*rise/cityRise(id));
     const left=a*w/100;
     if(e>60 && e===cityRise(id) && id!=='tower' && face>18){
       c.fillStyle=time%2<.22?'#fffbd7':'#f45866';

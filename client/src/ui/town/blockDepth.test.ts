@@ -37,3 +37,18 @@ it('matches every resort eave to its highest floor and keeps it inside the lot',
     if(i>0)expect(site.centre-roofHalf(i)).toBeGreaterThan(seafront[i-1].centre+roofHalf(i-1));
   }
 });
+
+it('carries each outside wall from the last roof to the footing without a second offset',async()=>{
+  const {districtJoin}=await import('./districtRoofs');
+  for(const [id,{wings}] of Object.entries(districts)){
+    if(id==='station')continue;
+    const [left,right,height]=wings[wings.length-1];
+    for(const width of [76,108,170]){
+      const wall=districtJoin(width,100,left,right,height);
+      expect(width*left/100+wall.face,id).toBeCloseTo(width*.97);
+      expect(width*left/100+wall.face+wall.run,id).toBeCloseTo(width);
+      expect(wall.exposed+5-height,id).toBeCloseTo(96);
+      expect(wall.lift/wall.run,id).toBeCloseTo(.625);
+    }
+  }
+});

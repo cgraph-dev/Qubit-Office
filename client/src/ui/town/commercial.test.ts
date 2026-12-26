@@ -1,4 +1,4 @@
-import { roofJoin } from './blockDepth';
+import { districtJoin } from './districtRoofs';
 import { setback } from "../../art/town/forecourt";
 import { expect, it } from "vitest";
 import { CHAR_AX, CHAR_AY, CHAR_W, CHAR_H } from "../../art/character/render";
@@ -312,9 +312,9 @@ it('keeps the suite and station glass within each wing, including its side retur
     const {wings}=districts[id];
     const high=Math.max(...wings.map(t=>t[2]));
     for(const [i,[a,b,height,count]] of wings.entries()){
-      const span=(b-a)*frontageWidth(id,doors[id][2])/100;
+      const width=frontageWidth(id,doors[id][2]);
       const next=wings[i+1];
-      const front=roofJoin(span,5-height,0,next && 5-next[2]).face-3;
+      const front=districtJoin(width,facadeHeight(id,doors),a,b,height,next?.[2]).face-3;
       const edges=bayCuts(id,count,height===high);
       expect(edges).toHaveLength(count+1);
       expect(edges[0]).toBe(0);
@@ -334,9 +334,9 @@ it('keeps entertainment roof profiles distinct and large enough for glazed bays'
     const {wings}=districts[id];
     profiles.add(wings.map(([a,b,rise])=>[a,b,rise].join('/')).join(','));
     for(const [i,[a,b,height,bays]] of wings.entries()){
-      const span=(b-a)*frontageWidth(id,doors[id][2])/100;
+      const width=frontageWidth(id,doors[id][2]);
       const next=wings[i+1];
-      expect((roofJoin(span,5-height,0,next && 5-next[2]).face-3)/bays,id).toBeGreaterThan(5);
+      expect((districtJoin(width,facadeHeight(id,doors),a,b,height,next?.[2]).face-3)/bays,id).toBeGreaterThan(5);
     }
   }
   expect(profiles.size).toBe(4);

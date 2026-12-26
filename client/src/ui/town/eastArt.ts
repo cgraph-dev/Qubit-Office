@@ -1,4 +1,4 @@
-import { roofJoin, roofPlane, returnWall } from './blockDepth';
+import { streetJoin, roofJoin, roofPlane, returnWall } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
 import { soffit } from '../../art/town/facadeLights';
@@ -493,13 +493,13 @@ function depot(c: C) {
   const slate='#183857', brass='#ffd17c';
   panel(7,43,134,sill-43,'#a4a787');
   masonry(c,8,44,132,sill-45,3);
-  returns(c,7,44,134,sill-44,4);
-  const deck=roofJoin(140,22,44);
-  panel(4,22,deck.face,23,'#334e50');
-  returnWall(c,4+deck.face,22,44,deck.run,deck.lift,slate,16);
-  roofPlane(c,4,22,deck,slate,brass,true);
-  for(let y=24;y<44;y+=4) box(5,y,deck.face-2,.7,'#688884');
-  for(const x of [6,139]){
+
+  const deck=streetJoin(6,142,147,22,sill);
+  panel(6,22,deck.face,23,'#334e50');
+  returnWall(c,6+deck.face,22,sill,deck.run,deck.lift,slate,16);
+  roofPlane(c,6,22,deck,slate,brass,true);
+  for(let y=24;y<44;y+=4) box(7,y,deck.face-2,.7,'#688884');
+  for(const x of [6,138]){
     panel(x,44,4,sill-44,slate);
     box(x+1,45,.8,sill-47,'#abc3bb');
     for(let y=49;y<sill-2;y+=9)box(x,y,4,1,brass);
@@ -910,11 +910,11 @@ function block(c:C,id:'borough'|'redstreet') {
   const [rim,face,brass,light]=finishes[districtStyle(id)];
   const wall=neon?'#a22258':'#c55d38';
   // The stair and balcony bays terminate in one continuous attic storey.
-  const deck=roofJoin(140,10,40);
-  panel(4,10,deck.face,30,wall);
-  masonry(c,5,11,deck.face-2,28,4);
-  returnWall(c,4+deck.face,10,40,deck.run,deck.lift,brass,24);
-  roofPlane(c,4,10,deck,rim,brass,!neon);
+  const deck=streetJoin(6,142,147,10,144);
+  panel(6,10,deck.face,30,wall);
+  masonry(c,7,11,deck.face-2,28,4);
+  returnWall(c,6+deck.face,10,144,deck.run,deck.lift,brass,24);
+  roofPlane(c,6,10,deck,rim,brass,!neon);
   if(neon){
     // Fluted theatre parapet with stepped fins above the illuminated sign.
     for(let i=0;i<21;i++){
@@ -936,12 +936,12 @@ function block(c:C,id:'borough'|'redstreet') {
       box(u+1,19,7,1,brass);
       box(u-.5,32,10,1.3,face);
     }
-    ledge(c,4,11,132,2,face,brass);
+    ledge(c,6,11,136,2,face,brass);
   }
   for(const x of [6,100]){
     panel(x,38,42,106,wall);
     masonry(c,x+1,39,40,104,4);
-    returns(c,x,39,42,104,3);
+    box(x+40,39,2,104,'#24173045');
     ledge(c,x-1,38,44,4,face,brass);
     for(const y of [48,69,90]){
       if(neon){
@@ -1268,11 +1268,11 @@ function alley(c: C) {
       box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
   ledge(c,3,22,130,5,'#884942',gold);
   // Glazed workshop with louvred fan housings either side of the sign.
-  const deck=roofJoin(132,12,23);
-  panel(2,12,deck.face,11,'#6a383d');
-  box(2+deck.face,23-deck.lift,deck.run,deck.lift,ink);
-  returnWall(c,2+deck.face,12,23,deck.run,deck.lift,gold,14);
-  roofPlane(c,2,12,deck,'#794452',gold,true);
+  const deck=streetJoin(4,132,136,12,88);
+  panel(4,12,deck.face,11,'#6a383d');
+
+  returnWall(c,4+deck.face,12,88,deck.run,deck.lift,gold,14);
+  roofPlane(c,4,12,deck,'#794452',gold,true);
   for(const u of [4,33,40,89,115,121]){
     cutPane(c,u,14,5,6,false,true);
     box(u,14,5,.8,'#89d9cf');
