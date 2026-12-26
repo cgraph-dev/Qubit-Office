@@ -442,7 +442,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     for(let i=0;i<10;i++)r(left-2+i*(span+4)/10,lobby+10.4,
       id==='arcade'?1.4:(span+4)/10,.7,id==='arcade'?lit:accent);
   }
-  hqFacadeDetails(c,id);
   c.restore();
   return true;
 }
