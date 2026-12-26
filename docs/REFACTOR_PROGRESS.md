@@ -213,3 +213,11 @@ pass. This keeps upper-floor glass, reflections and interior silhouettes above
 wall and roof pixels instead of burying them beneath the sprite. Interiors were
 not changed. Focused facade, block-depth and lot-access suites, typecheck,
 production build and the 41-display / 34-facade day-dusk-night check passed.
+
+### Roof-band window guard — 2026-12-26
+
+The live window renderer now clips to the first registered pane row. This
+prevents custom upper panes and their reflections from bleeding into roof caps
+or rooftop equipment while preserving each facade's own window geometry.
+Commit `a81ad690` passed the focused exterior suites, typecheck, facade audit
+and production build.
