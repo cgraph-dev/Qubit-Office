@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — placas nas seis lojas da orla, mais espaço entre espreguiçadeiras e passarelas, reflexos no píer e enquadramento das chegadas com avisos e atividade aberta.
 - Cidade — A câmera enquadra o destino e o visitante ao chegar de metrô. Em telas pequenas, os controles de câmera e os avisos deixaram de bloquear os botões do painel.
 - Cidade — O semáforo da estação T1 agora segura o trânsito durante o embarque. A passarela da balsa acompanha o convés e a câmera mostra a orla ao chegar à praia.
 - Cidade — As passarelas do litoral agora se encontram em patamares de madeira, sem postes ou boias no caminho. Os passageiros na fila do ônibus mantêm seu lugar quando começa o embarque.
