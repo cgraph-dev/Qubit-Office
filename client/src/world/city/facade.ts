@@ -447,6 +447,13 @@ function paintWindow(ctx: Ctx, st: FacadeStyle, x: number, y: number, lit: boole
     // reflexo
     rect(ctx, x + 1 + (v % 3), y + 2, 1, 3, GLASS[3]);
     rect(ctx, x + 2 + (v % 3), y + 2, 1, 1, '#b8d2ea');
+    // Rotate a small set of interior silhouettes through the shared window
+    // renderer so repeated facades do not read as flat blue stickers.
+    if (v === 1 || v === 5) {
+      rect(ctx, x + 2, y + 2, 3, h - 3, '#41627b88');
+      rect(ctx, x + 5, y + h - 3, 3, 1, '#d7a96d99');
+      rect(ctx, x + 7, y + 2, 1, h - 3, '#9fd4e055');
+    }
     if (v === 4) rect(ctx, x + 1, y + 1, w - 2, 2, '#c9cfd9'); // persiana baixa
   }
   // divisória do caixilho
