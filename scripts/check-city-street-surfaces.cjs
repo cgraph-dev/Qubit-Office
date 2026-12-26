@@ -39,7 +39,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     const page=await browser.newPage();
     await page.goto('about:blank');
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(()=>{
+    const result=await page.evaluate(groundOnly=>{
       const {harbor,width,height,lots,roads,turningBays,airportLink,terminalAccess,terminalParking,shuttleRoad,beachRescue,traceStreet}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       for(const finish of ['civic','grove','hearth','coast','crystal','transit','studio','theatre','grass','promenade']){
@@ -72,14 +72,30 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         if(data[i+2]<150 || data[i+2]<=data[i+1])throw Error("Covered forest river at "+[x,y]);
       }
       const asphalt=town.materials.asphalt.base.slice(1).match(/../g).map(s=>parseInt(s,16));
-      const roadPixels=(x,y)=>{
+      // Sample shadowed streets as well as exposed aggregate. At overview
+      // scale one-pixel zebra gaps blend into the stripe. Repaint those
+      // patches at walking scale and require actual asphalt in the gaps.
+      const detail=document.createElement('canvas');
+      detail.width=detail.height=28;
+      const zoom=detail.getContext('2d',{willReadFrequently:true});
+      const shadow=[35,51,86];
+      function hasRoad(pixels,stride,x,y,scale){
         let count=0;
-        for(let v=-3;v<=3;v++)for(let u=-3;u<=3;u++){
-          const i=4*((Math.floor(y)+48+v)*canvas.width+Math.floor(x)+48+u);
-          if(asphalt.every((channel,k)=>Math.abs(data[i+k]-channel)<13))count++;
+        for(let v=0;v<7*scale;v++)for(let u=0;u<7*scale;u++){
+          const i=4*((y+v)*stride+x+u);
+          if(asphalt.every((channel,k)=>Math.abs(pixels[i+k]-channel)<13) ||
+            shadow.every((channel,k)=>Math.abs(pixels[i+k]-channel)<10))count++;
         }
-        return count;
-      };
+        return count>=5*scale*scale;
+      }
+      function roadPixels(x,y){
+        const left=Math.floor(x)-3,top=Math.floor(y)-3;
+        if(hasRoad(data,canvas.width,left+48,top+48,1))return true;
+        zoom.setTransform(2,0,0,2,-4*left,-4*top);
+        zoom.clearRect(left*2,top*2,14,14);
+        city.ground(zoom,0);
+        return hasRoad(zoom.getImageData(0,0,28,28).data,28,0,0,4);
+      }
       // Count distinct bands on both lanes, with visible asphalt between.
       for(const y of town.shuttleCrossings)for(const x of [2500,2518]){
         let bands=0,painted=false;
@@ -105,7 +121,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           covered++;
           return;
         }
-        if(roadPixels(x,y)<5){
+        if(!roadPixels(x,y)){
           const block=Math.round(x/10)*10+','+Math.round(y/10)*10;
           misses.set(block,(misses.get(block)||0)+1);
         }
@@ -201,6 +217,9 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       }
       crops.riders=canvas.toDataURL();
       canvas.width=960;canvas.height=600;
+      // The default audit still flags occlusion in the composite. Run
+      // --ground separately to distinguish missing paint from foreground art.
+      const foreground=groundOnly?[]:city.layers;
       // Probe actual cached road paint with facades and fixed props present.
       // Batch nearby samples so this never allocates a world-sized framebuffer.
       const bins=new Map(),paintMisses=[];
@@ -224,7 +243,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         c.setTransform(1.5,0,0,1.5*pitch,20-900*i,20-576*pitch*j);
         c.save();
         city.ground(c,0);
-        for(const layer of city.layers)layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
+        for(const layer of foreground)layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
         c.restore();
         const pixels=c.getImageData(0,0,960,600).data;
         for(const {x,y,kind} of checks){
@@ -252,7 +271,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         c.setTransform(1.5,0,0,1.5*town.groundPitch,105-3*x,76-3*y*town.groundPitch);
         c.save();
         city.ground(c,0);
-        for(const layer of city.layers) layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
+        for(const layer of foreground) layer.paint(c,0,new Map(),0,undefined,new Map(),undefined,'none',0);
         c.restore();
         const pixels=c.getImageData(0,0,210,152).data;
         for(let band=-6;band<=6;band++){
@@ -281,7 +300,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         c.setTransform(1.5,0,0,1.5*town.groundPitch,105-3*x,76-3*y*town.groundPitch);
         c.save();
         city.ground(c,0);
-        for(const layer of city.layers) layer.paint(c,0,new Map(),night,undefined,new Map(),undefined,'none',0);
+        for(const layer of foreground) layer.paint(c,0,new Map(),night,undefined,new Map(),undefined,'none',0);
         lightStreets(c,night,'fixtures');
         c.restore();
         // Count separate stripe runs independently of the paint coordinates.
@@ -327,7 +346,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         town.prepareLights(c);
         city.ground(c,0);
         lightStreets(c,ambient.night,'fixtures');
-        for(const layer of city.layers) layer.paint(c,0,new Map(),ambient.night,undefined,new Map(),undefined,'none',0);
+        for(const layer of foreground) layer.paint(c,0,new Map(),ambient.night,undefined,new Map(),undefined,'none',0);
         lightCity(c,'night',ambient,0,null,false);
         c.restore();
         const pixels=c.getImageData(0,0,420,304).data;
@@ -370,8 +389,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
         }
       city.disposeForest();
-      return {crops,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
-    });
+      return {groundOnly,crops,totals,paintMisses,blocked,nightSamples,minContrast,stripeSamples,easternSamples,covered,samples:samples.size,paths:routes.length,misses:[...misses],combinations};
+    },process.argv.includes('--ground'));
     const {crops,...stats}=result;
     for(const [name,image] of Object.entries(crops))
       fs.writeFileSync(out+'/'+name+'.png',Buffer.from(image.split(',')[1],'base64'));
