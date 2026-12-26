@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Review the rescue bend, parking turn and shuttle approach with moving vehicles and pedestrians, including nighttime visibility. Citywide review and commercial approval remain open.
+- [ ] **Resume here.** Classify the 105 marking probes and 326 crossing sample flags west of the airport. Preserve intact foreground facades. Citywide review and commercial approval remain open.
+- [x] Reviewed rescue, shuttle and parking approaches in daylight and at night. Tested walking against the scheduled express. [Evidence](VISUAL_QA.md#rescue-approach-and-parking-return).
 - [x] Reviewed 17 airport and resort crossings and four normal-motion arrivals during activity changes. [Evidence](VISUAL_QA.md#airport-crossings-and-live-arrival-framing).
 - [x] Reviewed waterfront shop frontage, shade spacing, pier lighting and 26 stacked mobile arrivals. [Evidence](VISUAL_QA.md#waterfront-clearance-and-stacked-arrivals).
 - [x] Verified both passengers landing on the mainland and all 13 station arrivals in portrait and landscape with reduced motion. See [return trip and compact views](VISUAL_QA.md#return-trip-and-compact-views).

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — vias separadas para o expresso da fazenda, retorno do estacionamento do aeroporto e mais tempo para atravessar as faixas largas.
 - Cidade — faixas de pedestres alinhadas às vias do aeroporto e do litoral. A câmera acompanha a abertura do painel de atividade após o desembarque até o primeiro ajuste manual.
 - Cidade — placas nas seis lojas da orla, mais espaço entre espreguiçadeiras e passarelas, reflexos no píer e enquadramento das chegadas com avisos e atividade aberta.
 - Cidade — A câmera enquadra o destino e o visitante ao chegar de metrô. Em telas pequenas, os controles de câmera e os avisos deixaram de bloquear os botões do painel.
