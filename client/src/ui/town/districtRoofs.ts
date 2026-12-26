@@ -47,7 +47,8 @@ export function bayCuts(id:string,bays:number,central:boolean){
 }
 
 export function districtJoin(w:number,h:number,left:number,right:number,height:number,next?:number){
-  return streetJoin(w*left/100,w*(next===undefined?97:right)/100,w,
+  const edge=w*(next===undefined?97:right)/100;
+  return streetJoin(w*left/100,edge,edge+w*.03,
     5-height,h*.96,next===undefined?undefined:5-next);
 }
 

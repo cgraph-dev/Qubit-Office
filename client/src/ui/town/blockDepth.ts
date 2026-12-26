@@ -49,9 +49,9 @@ export function roofJoin(span:number, eave:number, bottom:number, nextEave?:numb
 export function streetJoin(left:number,frontEdge:number,outerEdge:number,
   eave:number,foundation:number,nextEave?:number){
   const face=frontEdge-left;
-  if(nextEave!==undefined)return roofJoin(face,eave,foundation,nextEave);
   const run=outerEdge-frontEdge;
-  return {face,run,lift:run*deckSlope,exposed:foundation-eave};
+  const end=Math.min(foundation,nextEave??foundation);
+  return {face,run,lift:run*deckSlope,exposed:Math.max(0,end-eave)};
 }
 
 // Draw in deck coordinates. Coping, seams and skylights use the same
@@ -79,15 +79,15 @@ export function roofPlane(c:CanvasRenderingContext2D,x:number,eave:number,
     c.fillStyle='#f8eed552';
     c.fillRect(u+.55,-lift+.5,.35,lift-.7);
   }
-  if(glass && face>15){
+  if(glass && face>15 && lift>1.5){
     const l=face*.19;
     c.fillStyle='#182339';
     c.fillRect(l,-lift+.5,face-2*l,lift-1);
     for(let u=l+.6;u+3<face-l;u+=3.5){
       c.fillStyle='#5588a5';
-      c.fillRect(u,-lift+1,2.9,lift-2);
+      c.fillRect(u,-lift+.6,2.9,lift-1);
       c.fillStyle='#b8ebf3';
-      c.fillRect(u,-lift+1,2.9,.55);
+      c.fillRect(u,-lift+.6,2.9,.38);
     }
   }
   c.fillStyle=trim;

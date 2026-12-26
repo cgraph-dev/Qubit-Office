@@ -52,3 +52,21 @@ it('carries each outside wall from the last roof to the footing without a second
     }
   }
 });
+
+it('matches party wall projections to the outside edge even on unequal bays', async () => {
+  const {commercialJoin,roofSection} = await import('./metropolitan');
+  const {districtJoin} = await import('./districtRoofs');
+  for(const id of ['brokerage','arcade','tech','market','exchange','tower',...Object.keys(districts)]){
+    const wings=roofSection(id);
+    const joins=wings.map(([a,b,e],i)=>{
+      const next=wings[i+1]?.[2];
+      return districts[id] ? districtJoin(87,90,a,b,e,next) :
+        commercialJoin(87,90,a,b,7-e,next===undefined?undefined:7-next);
+    });
+    for(const join of joins){
+      expect(join.run,id).toBeCloseTo(joins[0].run);
+      expect(join.lift,id).toBeCloseTo(joins[0].lift);
+      expect(join.exposed,id).toBeGreaterThanOrEqual(0);
+    }
+  }
+});

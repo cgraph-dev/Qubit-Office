@@ -49,6 +49,21 @@ export function streetCutout(id:string,cx:number,base:number,w:number,h:number,r
   return path;
 }
 
+// Keep rear edges parallel across the block. The usable deck depth is
+// the outside return, even where an interior wing spans many window bays.
+export function commercialJoin(w:number, h:number, a:number, b:number, roof:number, nextRoof?:number){
+  const edge=nextRoof===undefined?w*.98:w*b/100;
+  return streetJoin(w*a/100,edge,edge+w*.04,roof,h-2,nextRoof);
+}
+
+function plantRoom(x:number, roof:number, face:number, run:number, lift:number){
+  const width=Math.floor(face*.46);
+  const left=x+1.5+run*.2;
+  const base=roof-lift*.2;
+  const join=streetJoin(left,left+width,left+width+run*.65,base-5,base);
+  return {left,base,width,join};
+}
+
 export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:number,rise:number){
   const block=blocks[id];
   if(!block || districts[id])return false;
@@ -73,7 +88,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     const x=w*a/100, top=-e*rise/cityRise(id);
     const neighbor=wings[index+1];
     const roof=Math.min(top+7,lobby-5);
-    const join=streetJoin(x,neighbor?w*b/100:w*.98,w*1.02,roof,h-2,neighbor && 7-neighbor[2]*rise/cityRise(id));
+    const join=commercialJoin(w,h,a,b,roof,neighbor && Math.min(7-neighbor[2]*rise/cityRise(id),lobby-5));
     const {face:d,run:depth,exposed,lift}=join;
     if(exposed){
       if(neighbor)r(x+d,roof+exposed-lift,depth,lift,metal);
@@ -81,29 +96,23 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     }
     r(x,roof,d,h-roof-2,ink);
     roofPlane(c,x,roof,join,metal,stone,id==='brokerage'||id==='arcade'||id==='market');
-    // Service penthouses share the deck projection, including the cast
-    // shadow on the shaded side. A separate clerestory sits at the east edge.
+    // Seat the mechanical room on the deck. Its shadow, cap and
+    // service grille share the same local datum as the warning light.
     if(d>18 && e===cityRise(id) && id!=='market' && id!=='tower' && id!=='exchange'){
-      const u=x+depth*.45+2, v=roof-5;
-      const span=Math.floor(d*.47);
-      r(u-2,v,span+1,3,'#212d4a90');
-      r(u,v-5,span,7,ink);
-      for(let k=0;k<3;k++){
-        r(u+2-k,v-7+k,span,1.2,ink);
-        r(u+3-k,v-6.7+k,span-2,1,k===0?lit:stone);
-      }
-      r(u+1,v-4,span-2,4,metal);
-      for(let j=1;j<span-1;j+=2)r(u+j,v-3,1,2,'#90c1d9');
-      if(d>26){
-        for(let k=0;k<4;k++){
-          const a=x+d-10+depth*(4-k)/6;
-          r(a,v-1+k,8,1.2,ink);
-          for(let j=0;j<3;j++)r(a+.8+j*2.35,v-.8+k,1.8,.9,k?'#72c6e9':lit);
-        }
+      const {left:u,base:v,width:span,join:room}=plantRoom(x,roof,d,depth,lift);
+      r(u,v-.6,span+room.run,.65,'#131d35a0');
+      returnWall(c,u+span,v-5,v,room.run,room.lift,stone,5);
+      roofPlane(c,u,v-5,room,metal,stone);
+      r(u,v-5,span,5,ink);
+      r(u+.5,v-4.5,span-1,4,metal);
+      r(u+.5,v-4.5,span-1,.55,accent);
+      for(let j=1;j<span-1;j+=1.75){
+        r(u+j,v-3.4,1,2.3,'#18273f');
+        r(u+j,v-3.4,.5,2,'#90c1d9');
       }
       if(e>60){
-        r(u+2,roof-15,1,5,ink);
-        r(u+1,roof-15,3,1.4,'#ff746f');
+        r(u+2,v-9,1,4,ink);
+        r(u+1,v-9,3,1.4,'#ff746f');
       }
     }
     r(x+1,roof,d-2,h-3-roof,metal);
@@ -422,11 +431,12 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     const y=-e*rise/cityRise(id);
 
     const next=wings[index+1];
-    const {face,run}=streetJoin(w*a/100,next?w*b/100:w*.98,w*1.02,y+7,h-2,next && 7-next[2]*rise/cityRise(id));
+    const {face,run,lift}=commercialJoin(w,h,a,b,y+7,next && 7-next[2]*rise/cityRise(id));
     const left=a*w/100;
     if(e>60 && e===cityRise(id) && id!=='tower' && face>18){
       c.fillStyle=time%2<.22?'#fffbd7':'#f45866';
-      c.fillRect(left+run*.45+3,y-8,3,1.4);
+      const room=plantRoom(left,y+7,face,run,lift);
+      c.fillRect(room.left+1,room.base-9,3,1.4);
     }
     if(id==='arcade' && a===3){
       c.fillStyle='#ffe3a2';
