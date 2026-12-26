@@ -180,3 +180,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Add shared contact shadows, top highlights and lower-edge depth to generated roof fixtures and slab edges. Airport night output was inspected and the existing terminal silhouette remains intact.
 - [ ] Continue individual roof asset review and final owner approval across the remaining destinations.
+
+### Rooftop fixture verification — 2026-12-26
+
+- [x] Verify the dimensional rooftop fixture pass in the airport night capture after implementation. No fixture escaped the roof slab or covered the runway.
+- [ ] Continue the remaining destination-by-destination exterior review.

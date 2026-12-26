@@ -511,3 +511,9 @@ Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/wo
 Generated roofs now share a dimensional fixture treatment. Water tanks, air-conditioning units and skylights receive a grounded contact shadow, top highlight and darker lower edge, while the roof slab gets a restrained perimeter highlight and rear falloff. The airport night capture was inspected after the change and keeps the terminal silhouette, lighting and runway clear.
 
 Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/roof-detail7/airport-night.png). Facade, block-depth and lot-access tests, typecheck, production build and the night-street render check passed.
+
+### Rooftop fixture verification — 2026-12-26
+
+The shared procedural rooftop pass was regenerated after adding aligned fixture shadows and highlights. The airport night capture was inspected at full frame. Roof equipment remains inside the slab, with no new facade or runway overlays.
+
+Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/roof-detail7/airport-night.png). The facade, block-depth and lot-access suites, typecheck, production build and night-street render check passed.
