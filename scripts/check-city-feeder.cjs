@@ -4,33 +4,36 @@ const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/qubit-feeder';
-const ferry=process.argv.includes('--ferry');
+const returning=process.argv.includes('--return');
+const ferry=returning||process.argv.includes('--ferry');
+const mainland='{x:3632,y:1380,w:280,h:220}', island='{x:4224,y:1475,w:280,h:220}';
 const count=ferry?2:4;
 const seed=`
 if(window.feedStart && !window.feedIds && crowd.size>=${count}){
   const ids=window.feedIds=[...crowd.keys()].slice(0,${count});
   for(const id of ids){
     const p=crowd.get(id);
-    Object.assign(p,walker(${ferry?"3632,1344":"320,704"},p.seed));
-    rides.passengers.set(id,${ferry?"{...islandTrip(...lots.tower.slice(0,2),'island',lots,directions).plan}":"{line:0,from:0,to:1,service:'bus',destination:'depot'}"});
+    Object.assign(p,walker(${returning?"4224,1520":ferry?"3632,1344":"320,704"},p.seed));
+    rides.passengers.set(id,${returning?"{...islandTrip(...lots.island.slice(0,2),'tower',lots,directions).plan}":ferry?"{...islandTrip(...lots.tower.slice(0,2),'island',lots,directions).plan}":"{line:0,from:0,to:1,service:'bus',destination:'depot'}"});
   }
   const first=rides.passengers.get(ids[0]);
   reserveDeparture(first,clock+2,rides.passengers.values());
   clock=first.departure-${ferry?3:10};
   touring=false;
   browsing=true;follow.value="";
-  frameDestination(${ferry?"{x:3632,y:1380,w:280,h:220}":"{x:290,y:655,w:220,h:190}"},48);
+  frameDestination(${returning?island:ferry?mainland:"{x:290,y:655,w:220,h:190}"},48);
 }
-if(${ferry} && window.feedIds && !window.atIsland && clock>rides.passengers.get(window.feedIds[0]).arrival-2){
-  window.atIsland=true;
-  frameDestination({x:4224,y:1475,w:280,h:220},48);
+if(${ferry} && window.feedIds && !window.atDestination && clock>rides.passengers.get(window.feedIds[0]).arrival-2){
+  window.atDestination=true;
+  frameDestination(${returning?mainland:island},48);
 }
 `;
 const probe=`
 if(window.feedIds){
   window.feedState=window.feedIds.map(id=>{
     const j=rides.passengers.get(id), p=crowd.get(id);
-    if(!j||!p)return null;
+    if(!p)return null;
+    if(!j)return {phase:'landed',x:p.x,y:p.y,destination:p.destination};
     return {phase:journeyPhase(j,clock),seat:j.seat,departure:j.departure,
       remaining:j.departure-clock,x:journeyPhase(j,clock)!=='waiting'?p.x:j.service==='yacht'?p.y+pierOffset(j,p.curbOffset):p.reservation?p.reservation.bench[0]+p.reservation.side*8:p.x+p.curbOffset};
   });
@@ -72,6 +75,17 @@ if(window.feedIds){
       assert.equal(new Set(state.map(s=>s.departure)).size,1);
       assert.equal(new Set(state.map(s=>s.seat)).size,count);
       if(phase==='waiting')assert.equal(new Set(state.map(s=>s.x)).size,count);
+    }
+    if(ferry){
+      await page.waitForFunction(()=>window.feedState.every(s=>s?.phase==='landed'));
+      const landed=await page.evaluate(()=>window.feedState);
+      for(const rider of landed){
+        assert.equal(rider.destination,returning?'tower':'island');
+        assert(Math.abs(rider.x-(returning?3632:4224))<12);
+        assert(Math.abs(rider.y-(returning?1344:1520))<32);
+      }
+      console.log('landed',landed);
+      await page.locator('.town-map').screenshot({path:out+'/landed.png'});
     }
     assert.equal(await page.evaluate(()=>!!window.shifted),false,'queue changed position before boarding');
     assert.deepEqual(errors,[]);
