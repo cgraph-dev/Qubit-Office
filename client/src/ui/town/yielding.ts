@@ -105,13 +105,13 @@ export function crossingOffset(p:Pedestrian) {
     const edge=Math.min(p.y-2*stationCrossing.north,2*stationCrossing.south-p.y);
     return direction*7*Math.min(1,edge/14);
   }
-  return direction*passingLane(northSouth.get(p.x),p.y,9);
+  return passingLane(northSouth.get(p.x),p.y,direction*9);
 }
 
-function passingLane(line:typeof zebras | undefined, along:number, width:number) {
+function passingLane(line:typeof zebras | undefined, along:number, offset:number) {
   if(line)for(const z of line){
     const edge=2*z.reach+12-Math.abs(along-2*(z.verticalRoad ? z.x : z.y));
-    if(edge>0)return width*Math.min(1,edge/16);
+    if(edge>0)return offset*Math.min(1,edge/16);
   }
   return 0;
 }
@@ -120,7 +120,7 @@ function passingLane(line:typeof zebras | undefined, along:number, width:number)
 // have shorter approaches but still use a twelve-unit wide zebra.
 export function crossingDepth(p:Pedestrian) {
   if(p.route[1]!==p.y)return p.y;
-  return p.y+Math.sign(p.route[0]-p.x)*passingLane(eastWest.get(p.y),p.x,10);
+  return p.y+passingLane(eastWest.get(p.y),p.x,Math.sign(p.route[0]-p.x)*10);
 }
 
 // Coordinates in the street simulation are half the walking sprite coordinates.
