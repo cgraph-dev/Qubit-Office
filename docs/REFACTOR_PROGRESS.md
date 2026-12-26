@@ -259,4 +259,4 @@ Enabled the existing HQ material treatment for both metropolitan and legacy
 exterior building branches. All city facades now receive the same restrained
 glass reflection, cool side falloff and grounded sill treatment. Interiors and
 simulation geometry were unchanged. Focused exterior tests, typecheck, facade
-audit and production build passed under commit `$(git rev-parse --short HEAD)`.
+audit and production build passed under commit `50625964`.
