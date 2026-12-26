@@ -164,3 +164,9 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Apply the bounded HQ-derived depth and reflection treatment to generated city facades in `client/src/world/city/facade.ts`. The pass is clipped and source-atop, with no footprint or height changes. The facade suite, typecheck, production build and 41-display / 34-facade day-dusk-night check passed. See [procedural facade evidence](VISUAL_QA.md#procedural-city-facade-material-pass--2026-12-26).
 - [ ] Individual destination art approval and full-world visual review remain open.
+
+### Exterior seams, helipad containment and café density — 2026-12-26
+
+- [x] Contain hospital and police helipad aprons with an inset fascia, contact shadow and aligned roof highlight. The night-street render shows the hospital pad contained against the roof and the facade unobstructed.
+- [x] Unify civic and promenade tile phase and base tone, add two outdoor tables per café lot, and preserve the pedestrian aisle.
+- [ ] Individual roof-edge inspection across all destinations and owner approval remain open.

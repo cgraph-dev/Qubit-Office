@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — contém os helipads em seus próprios aventais de cobertura, unifica a fase das lajes cívicas e amplia os terraços dos cafés com mesas e cadeiras adicionais.
 - Cidade — aplica o mesmo tratamento de profundidade e reflexo limitado às fachadas procedurais, mantendo janelas, telhados e alturas existentes.
 - Cidade — aplica reflexos e profundidade derivados do HQ às fachadas externas em espaço de sprite e anima as luzes das fachadas da brokerage e do cabaret após a pintura da superfície.
 - Cidade — alinha helipads hospitalar e policial à mesma projeção do telhado, prende chaminés, exaustores e decoração a planos de cobertura, separa layouts das janelas e registra capturas diurnas e noturnas.

@@ -493,3 +493,9 @@ The two static exterior motion outliers, brokerage and cabaret, now receive live
 The procedural city facade generator now applies the same bounded HQ material treatment as the authored town fronts. Each generated facade receives a clipped diagonal sheen, cool side falloff and a grounded sill line after its windows, storefront and roof are painted. The pass is source-atop and stays inside the facade face, preserving transparent lot space and existing building height. The regenerated sheet was inspected at `file:///home/trick/Projects/Qubit-City-Review/world-dec25/facade-depth4/all-day.png`.
 
 The facade suite passed 10 tests, typecheck passed, production build passed, and the 41-display / 34-facade day-dusk-night check remained clean. This is a material consistency pass, not owner approval of every individual building.
+
+### Exterior seams, helipad aprons and café terraces — 2026-12-26
+
+The helipad apron now has an inset fascia, contact shadow and highlight line so the roof deck stays contained against the host facade. The hospital night capture shows the pad, roof edge and facade without a detached overlay. Hard civic and promenade tiles now share the same running-bond geometry and base tone, with only a restrained promenade tint at the seam. Café courtyards now use two tables per lot with four chairs per bay and preserve the central walking aisle.
+
+Evidence is in [hospital-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/exterior-fix5/hospital-night.png) and [night-streets result](file:///home/trick/Projects/Qubit-City-Review/world-dec25/exterior-fix5/result). The targeted block-depth, lot-access, facade and facade-material tests passed, as did typecheck and production build. This pass does not claim exhaustive owner approval of every lot edge or roof asset.
