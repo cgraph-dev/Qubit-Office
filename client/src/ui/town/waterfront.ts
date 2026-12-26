@@ -184,7 +184,7 @@ export function dock(c: C) {
     const fish=x===72, customs=x===240;
     const top=fish?672:customs?668:678;
     const finish=fish?'#255464':customs?'#794535':'#623c43';
-    const face=roofGallery(c,x-36,top,72,693,finish,sun,!customs);
+    const face=roofGallery(c,x-36,top,72,693,731,finish,sun,!customs);
     const count=fish?6:customs?4:8;
     const pitch=(face-4)/count;
     for(let i=0;i<count;i++){

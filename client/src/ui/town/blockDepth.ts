@@ -95,17 +95,17 @@ export function roofPlane(c:CanvasRenderingContext2D,x:number,eave:number,
   c.restore();
 }
 
-// A recessed storey and its deck share the outer span of the wall below.
+// Use the wall below as the reference for the entire outside corner.
 // Return the visible front so callers can place glass and roof equipment.
 export function roofGallery(c:CanvasRenderingContext2D,left:number,top:number,
-  width:number,bottom:number,metal:string,trim:string,glass=false){
-  const join=roofJoin(width,top,bottom);
+  width:number,bottom:number,foundation:number,metal:string,trim:string,glass=false){
+  const join=streetJoin(left,left+width,left+width+3,top,foundation);
   const {face,run,lift}=join;
   c.fillStyle='#192439';
   c.fillRect(left,top,width,bottom-top);
   c.fillStyle=metal;
   c.fillRect(left+1,top+1,face-2,bottom-top-2);
-  returnWall(c,left+face,top,bottom,run,lift,trim,bottom-top+1);
+  returnWall(c,left+face,top,foundation,run,lift,trim,18);
   roofPlane(c,left,top,join,metal,trim,glass);
   c.fillStyle=trim;
   c.fillRect(left+1,top+1,face-2,.8);

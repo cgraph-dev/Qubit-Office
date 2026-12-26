@@ -83,7 +83,7 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     for(let x=-half;x<=half;x+=2)box(x,-28,.7,5,ink);
     box(-half,-28,half*2,1,cream);
     // A continuous watch gallery under the pennant, clear of the aisles.
-    const face=roofGallery(c,-half,-55,half*2,-40,color,brass,true);
+    const face=roofGallery(c,-half,-55,half*2,-40,0,color,brass,true);
     const bay=(face-4)/4;
     for(let i=0;i<4;i++)pane(2-half+i*bay,-51,bay-2,8);
     box(-half,-41,2*half,1,brass);
@@ -103,7 +103,7 @@ function clubhouse(c:C,{kind,half}:Club,time:number,night:number){
     if(kind==='rental'){
       gable(c,-half-2,-38,2*half+4,15,'#38a298',color,brass,cream);
     }else{
-      const face=roofGallery(c,-half,-34,half*2,-23,color,cream);
+      const face=roofGallery(c,-half,-34,half*2,-23,0,color,cream);
       for(const d of [2,face-10])pane(d-half,-31,8,6);
       box(-2,-40,4,5,ink);
       box(-1,-39,2,3,Math.sin(time*4)>.65?'#fff5cd':'#ed5049');

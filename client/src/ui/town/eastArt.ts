@@ -300,20 +300,16 @@ function terminal(c: C) {
   function hall(x:number, top:number, width:number, base:number) {
     panel(x,top,width,base-top,'#e0edf5');
     masonry(c,x+1,top+1,width-2,base-top-2,3);
-    returns(c,x,top,width,base-top,2);
+
     panel(x,base-4,width,4,slate);
-    // A recessed clerestory sits under one metal deck. The vault
-    // interrupts the ribbon above the main doors.
-    const deck=roofJoin(width,top-7,top,x===174?74:x===226?79:undefined);
+    // The concourse meets both galleries directly. Only the free
+    // ends project into the service gaps beside the hangars.
+    const next=x===174?74:x===226?79:undefined;
+    const deck=streetJoin(x,x+width,x+width+3,top-7,base,next);
     const {face,run,lift,exposed}=deck;
     if(exposed){
-      // The gallery is set back. Its return lands on a solid sill above
-      // the wider hall, never a triangle of apron between wall and trim.
-      box(x+face,top-7+exposed-lift,run,lift,slate);
-      returnWall(c,x+face,top-7,top-7+exposed,run,lift,slate,8);
-      for(let j=1;j<run-1;j+=2){
-        box(x+face+j,top-2,1,1,'#5586a5');
-      }
+      if(next!==undefined)box(x+face,next-lift,run,lift,slate);
+      returnWall(c,x+face,top-7,top-7+exposed,run,lift,slate,14);
     }
     roofPlane(c,x,top-7,deck,slate,brass,true);
     panel(x,top-7,face,8,teal);
@@ -494,7 +490,7 @@ function depot(c: C) {
   panel(7,43,134,sill-43,'#a4a787');
   masonry(c,8,44,132,sill-45,3);
 
-  const deck=streetJoin(6,142,147,22,sill);
+  const deck=streetJoin(6,142,146,22,sill);
   panel(6,22,deck.face,23,'#334e50');
   returnWall(c,6+deck.face,22,sill,deck.run,deck.lift,slate,16);
   roofPlane(c,6,22,deck,slate,brass,true);
@@ -910,7 +906,7 @@ function block(c:C,id:'borough'|'redstreet') {
   const [rim,face,brass,light]=finishes[districtStyle(id)];
   const wall=neon?'#a22258':'#c55d38';
   // The stair and balcony bays terminate in one continuous attic storey.
-  const deck=streetJoin(6,142,147,10,144);
+  const deck=streetJoin(6,142,146,10,144);
   panel(6,10,deck.face,30,wall);
   masonry(c,7,11,deck.face-2,28,4);
   returnWall(c,6+deck.face,10,144,deck.run,deck.lift,brass,24);

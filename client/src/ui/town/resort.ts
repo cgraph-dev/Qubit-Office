@@ -319,11 +319,11 @@ export function pavilion(c: C, x: number, style:number) {
     // One occupied roof gallery per block, with a continuous sill.
     const top=style===2?27:style===5?16:21;
     const metal=style===4?'#a84f3a':style===5?'#413858':color;
-    const face=roofGallery(c,left,top,eave*2,44,metal,brass,style!==2);
+    const face=roofGallery(c,left+2,top,eave*2-4,44,73,metal,brass,style!==2);
     const bays=style===4?8:6;
     const pitch=(face-4)/bays;
     for(let j=0;j<bays;j++){
-      const u=left+2+j*pitch;
+      const u=left+4+j*pitch;
       box(u,top+3,pitch-1,39-top,frame);
       cutPane(c,u+1,top+4,pitch-3,37-top,j%3===0,true);
       box(u+pitch*.5,top+3,1,39-top,brass);
