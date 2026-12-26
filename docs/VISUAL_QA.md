@@ -537,3 +537,10 @@ street-closure audit passed after the continuation review. The strict composite
 street-surface harness remains open because its marking and foreground-occlusion
 assertions still report failures outside the focused gates. No interior files
 were changed.
+
+### Live window compositing correction — 2026-12-26
+
+The shared exterior frontage renderer now composites live window interiors after
+the facade sprite. This corrects upper-pane placement and prevents roof/wall
+pixels from covering the glass pass. The 41-display / 34-facade day, dusk and
+night check passed after commit `c46541d5`.
