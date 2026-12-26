@@ -8,7 +8,9 @@ const assert = require('node:assert/strict');
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.route('**/*', r => ['GET', 'HEAD'].includes(r.request().method()) ? r.continue() : r.abort());
-    await p.goto('http://127.0.0.1:4747/?mock=1&city=demo&speed=0.001&sessions=24&seed=2&hora=13');
+    const hour=Number(process.env.CITY_HOUR ?? 13);
+    const base=process.env.CITY_URL || 'http://127.0.0.1:4747';
+    await p.goto(base+'/?mock=1&city=demo&speed=0.001&sessions=24&seed=2&hora='+hour);
     const yard = p.locator('[data-place=trailers][data-outside]');
     await yard.waitFor({ state: 'attached' });
     const follow = p.locator('.town-follow');
@@ -19,6 +21,14 @@ const assert = require('node:assert/strict');
     const row = p.locator('.ui-agent[data-id="' + id + '"]:visible').first();
     await row.click({ timeout: 6000 });
     assert.equal(await follow.inputValue(), id);
+    if(process.env.CITY_FRAMES){
+      const map=p.locator('.town-map');
+      for(const frame of [0,1]){
+        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        await map.screenshot({path:process.env.CITY_FRAMES+'/follow-'+hour+'-'+frame+'.png'});
+        assert.equal(await follow.inputValue(),id);
+      }
+    }
     await p.waitForFunction(id => JSON.parse(document.querySelector('[data-place=trailers]').dataset.participants || '[]').includes(id), id, { timeout: 60000 });
     assert.equal(await follow.inputValue(), id);
     const box = await p.locator('.town-map').boundingBox();
