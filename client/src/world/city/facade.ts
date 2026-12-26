@@ -657,6 +657,10 @@ function paintRoof(ctx: Ctx, g: Ctx, st: FacadeStyle, m: FacadeModel, rng: () =>
   rect(ctx, 0, 0, fw, R - 5, OUTLINE);
   rect(ctx, 1, 1, fw - 2, R - 6, st.roof[1]);
   rect(ctx, 3, 3, fw - 6, R - 10, st.roof[0]);
+  rect(ctx, 2, 1, fw - 4, 1, lighten(st.roof[1], 0.12));
+  rect(ctx, 2, R - 10, fw - 4, 1, shade(st.roof[0], -0.22));
+  rect(ctx, 1, 2, 1, R - 8, shade(st.roof[0], -0.18));
+  rect(ctx, fw - 2, 2, 1, R - 8, lighten(st.roof[1], 0.08));
   // textura de cascalho
   for (let i = 0; i < 90; i++) rect(ctx, 3 + Math.floor(rng() * (fw - 6)), 3 + Math.floor(rng() * (R - 10)), 1, 1, rng() < 0.5 ? st.roof[1] : shade(st.roof[0], -0.12));
   // beiral (a borda sul da laje, de frente para a câmera)
@@ -673,24 +677,33 @@ function paintRoof(ctx: Ctx, g: Ctx, st: FacadeStyle, m: FacadeModel, rng: () =>
   for (const sx of slots) {
     const r = rng();
     const x = sx + Math.floor(rng() * 10);
+    // Every roof fixture gets the same grounded shadow and a one-pixel
+    // highlight, so equipment reads as mounted volume rather than a flat decal.
+    rect(ctx, x - 1, 15, 16, 2, '#18203988');
+    rect(ctx, x + 1, 15, 12, 1, '#d7e7ef22');
     if (r < 0.35) {
       // caixa d'água
       rect(ctx, x, 4, 12, 12, OUTLINE);
       rect(ctx, x + 1, 5, 10, 10, '#9aa6b4');
       rect(ctx, x + 1, 5, 10, 3, '#c3ccd6');
+      rect(ctx, x + 1, 14, 10, 1, '#667384');
       rect(ctx, x + 3, 6, 6, 1, '#e3e8ee');
+      rect(ctx, x + 2, 8, 1, 5, '#7b8797');
     } else if (r < 0.7) {
       // ar-condicionado com ventilador
       rect(ctx, x, 6, 14, 9, OUTLINE);
       rect(ctx, x + 1, 7, 12, 7, '#d4dae1');
       rect(ctx, x + 1, 7, 12, 2, '#eef1f4');
       rect(ctx, x + 4, 9, 6, 4, '#8b95a3');
+      rect(ctx, x + 4, 13, 6, 1, '#697482');
       rect(ctx, x + 6, 10, 2, 2, '#5f6875');
+      rect(ctx, x + 2, 8, 1, 4, '#f4f6f888');
     } else {
       // claraboia
       rect(ctx, x, 6, 16, 9, OUTLINE);
       rect(ctx, x + 1, 7, 14, 7, on ? '#9cc6e4' : '#3c5f84');
       rect(ctx, x + 1, 7, 14, 2, '#c8e2f4');
+      rect(ctx, x + 1, 13, 14, 1, '#4d7090');
       rect(ctx, x + 8, 7, 1, 7, OUTLINE);
     }
   }
