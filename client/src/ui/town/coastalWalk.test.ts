@@ -1,3 +1,4 @@
+import { clearOfJoint, pierJoints } from './pierJoints';
 import { expect, it } from 'vitest';
 import { boardwalks, lighthouseBase, lighthouseSeat } from './geography';
 import { benches, directions, lots, walking } from './harbor';
@@ -72,4 +73,22 @@ it('crosses between the northern plots without walking over either terrace', () 
     expect(lane).toHaveLength(13);
     expect(new Set(lane)).toEqual(new Set([-216]));
   }
+});
+
+it('keeps rails and posts out of pier turns, through spans and side branches',()=>{
+  expect(pierJoints).toContainEqual({x:508,y:700,west:true,east:true,north:true,south:false});
+  expect(pierJoints).toContainEqual({x:400,y:780,west:true,east:true,north:true,south:false});
+  expect(pierJoints).toContainEqual({x:716,y:712,west:true,east:false,north:true,south:false});
+  expect(pierJoints).toContainEqual({x:872,y:816,west:true,east:true,north:false,south:false});
+  for(const j of pierJoints){
+    expect(clearOfJoint(j.x,j.y)).toBe(false);
+    for(const [x,y,u,v] of boardwalks){
+      if(j.x<Math.min(x,u)||j.x>Math.max(x,u)||j.y<Math.min(y,v)||j.y>Math.max(y,v))continue;
+      if(x<j.x||u<j.x)expect(j.west).toBe(true);
+      if(x>j.x||u>j.x)expect(j.east).toBe(true);
+      if(y<j.y||v<j.y)expect(j.north).toBe(true);
+      if(y>j.y||v>j.y)expect(j.south).toBe(true);
+    }
+  }
+  expect(clearOfJoint(456,740)).toBe(true);
 });

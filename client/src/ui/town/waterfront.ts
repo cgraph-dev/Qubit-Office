@@ -1,3 +1,4 @@
+import { clearOfJoint } from './pierJoints';
 import { riverCurrent, shelves } from './fireflyRiver';
 import { tools } from '../../world/render/drawingTools';
 import { streetRoom } from './streetRooms';
@@ -817,6 +818,7 @@ export function pier(c: C, x: number, y: number, endX: number, endY: number) {
   for (let i = 0; i <= len; i += 16)
     for (const k of [-edge, edge]) {
       // Leave both ends and the transfer points clear of mooring posts.
+      if (!clearOfJoint(x+(endX-x)*i/len,y+(endY-y)*i/len)) continue;
       if (cargo && (i === 0 || i === len)) continue;
       if (y === 767 && sheds.some(lane=>Math.abs(x+i-lane)<freightHalfWidth)) continue;
       r(i - 2, k - 2, 4.2, 4.2, ink);

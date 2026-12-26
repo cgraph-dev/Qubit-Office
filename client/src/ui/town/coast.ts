@@ -1,3 +1,4 @@
+import { finishPiers } from './pierJoints';
 import { coversTramDeck } from './throughTram';
 import { riverBed } from './fireflyRiver';
 import { passageLayers, tradingGallery } from './passages';
@@ -819,6 +820,7 @@ export function* coast(
     const start = y===632 && x<=736 && x===u && v>y ? 644 : y;
     pier(c,x,start,u,v);
   }
+  finishPiers(c);
   lake(c);
   for(let j=0;j<29;j++){
     const x=1392+j*24;
