@@ -154,3 +154,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 - [x] Redistribute eight berths, link their quays and check berth access and launch clearance at e9bc52ed.
 - [x] Fix keyboard framing at 4a7c05af and recheck in the built desktop demo. [Street-front evidence](VISUAL_QA.md#street-fronts).
 - [ ] Review physical spacing of the six shops and remaining lot-specific walls. Mobile framing and full-world approval are open.
+
+### Live facade motion follow-up — 2026-12-26
+
+- [x] Render brokerage and cabaret facade lights after the painted building surface so the animation is visible above the source-atop reflection layer. The Vite-backed exterior motion check reports 49/49 regions with motion at hours 12 and 23. See [live facade evidence](VISUAL_QA.md#broad-facade-reflections-and-live-exterior-outliers--2026-12-26).
+- [ ] Owner approval of the broad city art treatment and individual review of every destination remain open. The benchmark is visually inspected, but this pass does not claim complete citywide art approval.

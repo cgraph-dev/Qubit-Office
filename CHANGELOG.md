@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — aplica reflexos e profundidade derivados do HQ às fachadas externas em espaço de sprite e anima as luzes das fachadas da brokerage e do cabaret após a pintura da superfície.
 - Cidade — alinha helipads hospitalar e policial à mesma projeção do telhado, prende chaminés, exaustores e decoração a planos de cobertura, separa layouts das janelas e registra capturas diurnas e noturnas.
 - Cidade — ajusta os semáforos para preservar as faixas centrais e mantém o pedestre rastreado visível atrás da galeria comercial.
 - Cidade — separa pedestres nas travessias leste-oeste, reposiciona semáforos e mantém o visitante visível atrás das coberturas da orla.
