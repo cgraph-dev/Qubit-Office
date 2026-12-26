@@ -4,7 +4,10 @@ const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const out = process.env.CITY_FRAMES || '/tmp/city-live-crossings';
-const sites = [[128,491],[656,308],[684,16],[684,138],[734,272],[1184,605],[2032,368],[3464,368]];
+const eastWest=process.argv.includes('--east-west');
+const sites = eastWest
+  ? [[734,272],[2000,344],[2148,576],[1260,468],[1608,540],[1808,576],[2510,328],[4118,532]]
+  : [[128,491],[656,308],[684,16],[684,138],[734,272],[1184,605],[2032,368],[3464,368]];
 (async()=>{
   fs.mkdirSync(out,{recursive:true});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -15,7 +18,19 @@ const sites = [[128,491],[656,308],[684,16],[684,138],[734,272],[1184,605],[2032
     await page.route('**/*',route=>route.request().method()==='GET'?route.continue():route.abort());
     await page.route(/\/ui\/town\/map\.ts(\?|$)/,async route=>{
       const response=await route.fetch();
-      const code=await response.text();
+      let code=await response.text();
+      if(eastWest){
+        const anchor='const walkers = [...crowd.values()];';
+        assert.ok(code.includes(anchor));
+        code=code.replace(anchor,`
+          if(window.pose && outdoorLocals.length){
+            const p=outdoorLocals[0];
+            Object.assign(p,{x:1468,y:544,route:[1460,544,1452,544],outside:'',dir:'left'});
+            Object.assign(me,{x:1468,y:544,route:[1476,544,1484,544],dir:'right'});
+            window.separation=crossingDepth(me)-crossingDepth(p);
+          }
+          `+anchor);
+      }
       const marker='function go(';
       assert.ok(code.includes(marker));
       await route.fulfill({response,body:code.replace(marker,`
@@ -42,7 +57,7 @@ const sites = [[128,491],[656,308],[684,16],[684,138],[734,272],[1184,605],[2032
       await page.waitForFunction(()=>window.crossingRun && document.querySelector('.town-map')?.offsetWidth);
       const map=page.locator('.town-map');
       for(const [x,y] of sites){
-        const start=await page.evaluate(([x,y])=>window.crossingRun(2*x,2*y,x===734),[x,y]);
+        const start=await page.evaluate(([x,y,across])=>window.crossingRun(2*x,2*y,across),[x,y,eastWest || x===734]);
         await page.waitForFunction(()=>{
           const s=window.crossingStep();
           return s.distance<9 || !s.left;
@@ -54,6 +69,11 @@ const sites = [[128,491],[656,308],[684,16],[684,138],[734,272],[1184,605],[2032
         const row={hour,x,y,closest:centre.closest,arrived:!end.left,travel:Math.hypot(end.x-start.x,end.y-start.y),path:start.path};
         console.log(JSON.stringify(row));
         results.push(row);
+      }
+      if(eastWest){
+        await page.evaluate(()=>{window.crossingRun(1468,544,true);window.pose=true;});
+        await page.waitForFunction(()=>window.separation===20,null,{timeout:8500});
+        await map.screenshot({path:out+'/pair'+hour+'.png'});
       }
     }
     assert.deepEqual(errors,[]);
