@@ -1,7 +1,7 @@
 import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { elevationTarget } from '../../art/town/cityScale';
-import { returnWall, streetJoin, roofPlane } from './blockDepth';
+import { officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
@@ -91,9 +91,11 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     const roof=Math.min(top+7,lobby-5);
     const join=commercialJoin(w,h,a,b,roof,neighbor && Math.min(7-neighbor[2]*rise/cityRise(id),lobby-5));
     const {face:d,run:depth,exposed,lift}=join;
+    const floors=Math.max(1,Math.round((lobby-roof-3)/bayHeight[id]));
+    const pitch=(lobby-roof-3)/floors, bay=(d-5)/count;
     if(exposed){
       if(neighbor)r(x+d,roof+exposed-lift,depth,lift,metal);
-      returnWall(c,x+d,roof,roof+exposed,depth,lift,stone,bayHeight[id]);
+      officeReturn(c,x+d,roof,join,pitch,floors,metal,stone,accent);
     }
     r(x,roof,d,h-roof-2,ink);
     roofPlane(c,x,roof,join,metal,stone,id==='brokerage'||id==='arcade'||id==='market');
@@ -131,8 +133,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     r(x+1,roof,d-2,h-3-roof,metal);
     r(x+1,roof,d-2,1.3,lit);
     r(x+1,roof+2,d-2,1,accent);
-    const floors=Math.max(1,Math.round((lobby-roof-3)/bayHeight[id]));
-    const pitch=(lobby-roof-3)/floors, bay=(d-5)/count;
     for(let j=0;pitch>4 && j<floors;j++){
       const y=roof+3+j*pitch;
       r(x+1,y,d-2,pitch-1,ink);
@@ -246,14 +246,24 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       const mid=x+d/2, cy=roof+14;
       // A folded lantern crown and a luminous central spine distinguish HQ
       // at overview scale without relying on the floating label.
-      for(let j=0;j<13;j++){
-        const span=4+j*1.18;
-        r(mid-span,roof-13+j,span*2,1.1,ink);
-        r(mid-span+1,roof-13+j,span-1,1.1,'#38678c');
-        r(mid-span+1,roof-13+j,1.6,1.1,lit);
-        r(mid+span-2,roof-13+j,1,1.1,stone);
-        r(mid-1,roof-13+j,2,1.1,accent);
+      const cap=roof-lift*.35;
+      const half=d*.435;
+      for(let j=0;j<12;j++){
+        const span=4+(half-4)*j/11;
+        const y=cap-12+j;
+        r(mid-span,y,span*2,1.1,ink);
+        for(const side of [-1,1]){
+          const u=side<0?mid-span+1:mid+1;
+          r(u,y,span-2,1.1,side<0?'#3775a2':'#234570');
+          r(mid+side*(span-1)-.4,y,.8,1.1,side<0?lit:stone);
+          r(mid+side*(span*.55)-.4,y,.8,1.1,side<0?'#a1eeff':'#5596bc');
+        }
+        r(mid-.75,y,1.5,1.1,accent);
       }
+      r(mid-half,cap,2*half,1.4,ink);
+      r(mid-half+1,cap,2*half-2,.55,stone);
+      r(mid-4,cap-13,8,1.5,ink);
+      r(mid-3,cap-13,6,.6,lit);
       r(mid-2,cy+9,4,lobby-cy-9,metal);
       r(mid-.6,cy+9,1.2,lobby-cy-9,stone);
       for(let i=0;i<5;i++){

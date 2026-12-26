@@ -30,6 +30,52 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
   c.restore();
 }
 
+// Keep office floors at the exact elevations of their front windows.
+// Clipping the side plane lets a shorter neighbour hide partial storeys
+// without compressing the windows in the part that remains visible.
+export function officeReturn(c:CanvasRenderingContext2D, edge:number, roof:number,
+  join:ReturnType<typeof streetJoin>, pitch:number, floors:number,
+  metal:string, stone:string, accent:string) {
+  const {run,lift,exposed}=join;
+  if(exposed<=0 || run<=0)return;
+  c.save();
+  c.translate(edge,roof);
+  c.transform(1,-lift/run,0,1,0,0);
+  c.beginPath();
+  c.rect(0,0,run,exposed);
+  c.clip();
+  c.fillStyle=metal;
+  c.fillRect(0,0,run,exposed);
+  c.fillStyle='#10152c94';
+  c.fillRect(0,0,run,exposed);
+  const slab=(top:number,height:number)=>{
+    c.fillStyle='#12203a';
+    c.fillRect(0,top,run,height);
+    c.fillStyle='#355578';
+    c.fillRect(.45,top+1,run-.95,height-2);
+    c.fillStyle='#78b3ce';
+    c.fillRect(.5,top+1,.45,height-2);
+    c.fillStyle=stone;
+    c.fillRect(0,top+height,run,.55);
+  };
+  if(pitch>4)for(let i=0;i<floors;i++){
+    const top=3+i*pitch;
+    if(top>=exposed)break;
+    slab(top,pitch-1);
+  }
+  const lobby=3+pitch*floors;
+  if(lobby<exposed){
+    c.fillStyle=stone;
+    c.fillRect(0,lobby,run,1.2);
+    slab(lobby+6,21);
+  }
+  c.fillStyle=accent;
+  c.fillRect(0,2,run,.8);
+  c.fillStyle='#10183266';
+  c.fillRect(0,0,run,exposed);
+  c.restore();
+}
+
 // Street elevations are measured in plan units after undoing the facade's
 // percentage scale. A shared party wall has no exposed storeys below the
 // adjoining eave. Only the outside return consumes frontage width.
