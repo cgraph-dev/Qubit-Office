@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — As passarelas do litoral agora se encontram em patamares de madeira, sem postes ou boias no caminho. Os passageiros na fila do ônibus mantêm seu lugar quando começa o embarque.
 - Cidade — A via da garagem agora se une à avenida sem cortar a faixa de pedestres. A doca recebeu guias e um carrinho que recolhe a carga enquanto o veículo está parado.
 - Cidade — A travessia da estação T1 agora considera o trem e o trânsito da rua antes de liberar os pedestres. A praça ganhou uma passagem ao redor do café e uma ligação com a floricultura e a rota para o porto.
 - Cidade — A trilha do Bosque dos Vaga-lumes ganhou piso de pedra e lanternas. A passagem junto à estação T1 agora sinaliza a aproximação do trem e os pedestres aguardam antes de entrar na travessia.

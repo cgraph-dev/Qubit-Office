@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Capture a full T1 feeder boarding queue in the running demo. Scheduled overflow and crossing safety passed in simulation. Continue along the waterfront toward the marina. Citywide review and commercial approval remain open.
+- [ ] **Resume here.** Check feeder door approach against opposing traffic, then inspect marina landings and boat clearances during live transfers. Citywide review and commercial approval remain open.
+- [x] Captured four T1 feeder passengers waiting, boarding and riding in the seeded demo. Inspected pier joins at the fishing jetty, lighthouse, marina and harbor. See [boarding and pier evidence](VISUAL_QA.md#feeder-boarding-and-pier-joints).
 - [x] Garage junction, crossing and harbor transfer inspected in build ba87113597fd. See [receiving lane evidence](VISUAL_QA.md#garage-and-harbor-receiving-lane).
 - [x] Reserve the combined rail and street crossing for opposing pedestrian queues. Connect the western café and florist walks to the harbor route. See [western passage](VISUAL_QA.md#western-passage) for 2642ad21 and 6cd96a18.
 - [x] Pave and light the Firefly Woods trail, mark the station crossing and check the western approach in rain and snow. See [river walk evidence](VISUAL_QA.md#western-river-walk) for a6c374ab.
