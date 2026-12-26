@@ -135,6 +135,15 @@ export function paintWindows(
   c.save();
   c.translate(left, top);
   c.scale(width / sprite.width, height / sprite.height);
+  // Keep the live glass below the roof band. A few custom facades have panes
+  // whose source rectangles sit close to the eave, and without this guard
+  // their reflections can paint over roof caps or rooftop equipment.
+  const firstPaneY = windows.panes.reduce((min, pane) => Math.min(min, pane.y), sprite.height);
+  if (firstPaneY < sprite.height) {
+    c.beginPath();
+    c.rect(0, firstPaneY, sprite.width, sprite.height - firstPaneY);
+    c.clip();
+  }
   backlight(c,sprite,night);
   const m = c.getTransform();
   const active = visit && visit.elapsed < 5.8 ? lookout(sprite, windows) : null;
