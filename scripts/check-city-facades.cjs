@@ -75,7 +75,7 @@ window.inspectFacades=(night,save)=>{
   for(const [i,id] of sites.entries()){
     const [x,y,w,raw]=doors[id],east=isEast(id),h=east?raw:facadeHeight(id,doors);
     const layer=east?null:frontage(id,x,y,w,h);
-    const scale=Math.min(188/w,124/h);
+    const scale=Math.min(184/w,124/(h+(layer?.occluder ? Math.max(0,layer.occluder.height/2-h) : 0)));
     function paint(seed,elapsed=2.5,time=4,atWork=false,open=0) {
       const visitor=seed?{agent:{id:'demo',seed},elapsed,atWork}:undefined;
       c.save();

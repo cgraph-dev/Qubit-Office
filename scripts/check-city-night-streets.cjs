@@ -45,8 +45,8 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       };
       const images={};
       canvas.width=1000;canvas.height=680;
-      const sites={gallery:[864,329,3],civic:[850,242,1.35],walk:[pole.x,pole.y,2.4]};
-      for(const id of ['hospital','prison','castle','tower','arcade','hotel']){
+      const sites={west:[615,74,2.1],gallery:[864,329,3],civic:[850,242,1.35],walk:[pole.x,pole.y,2.4]};
+      for(const id of ['hospital','prison','castle','tower','arcade','hotel','police','station','cave','trailers','suburb']){
         const [x,y,,h]=town.lots[id];
         sites[id]=[x/2,(y-h*.6)/2,1.65];
       }
