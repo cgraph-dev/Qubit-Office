@@ -24,7 +24,18 @@ const assert = require('node:assert/strict');
     if(process.env.CITY_FRAMES){
       const map=p.locator('.town-map');
       for(const frame of [0,1]){
+        if(frame===1){
+          // A fast wheel burst should keep the selected walker and redraw
+          // the district instead of stretching the overview around them.
+          await map.evaluate(el=>{
+            const r=el.getBoundingClientRect();
+            for(let i=0;i<9;i++) el.dispatchEvent(new WheelEvent('wheel',{
+              deltaY:100,clientX:r.left+r.width/2,clientY:r.top+r.height/2,
+            }));
+          });
+        }
         await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+        if(frame===1)assert.equal(await map.evaluate(el=>el.classList.contains('camera-moving')),false);
         await map.screenshot({path:process.env.CITY_FRAMES+'/follow-'+hour+'-'+frame+'.png'});
         assert.equal(await follow.inputValue(),id);
       }

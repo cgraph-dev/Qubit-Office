@@ -674,8 +674,13 @@ export function cityMap(
     }
     if (fringe.width !== w) fringe.width = w;
     if (fringe.height !== map.clientHeight) fringe.height = map.clientHeight;
-    if (!classic && gesture && painted && overviewFrame) {
-      previewUntil = performance.now() + 240;
+    // A rapid zoom-out can expose almost the entire low-resolution
+    // overview. Only reuse the last district frame for small gestures.
+    if (!classic && gesture && painted && overviewFrame &&
+        scale >= painted.scale*.83 && scale <= painted.scale*1.35 &&
+        Math.abs(ox-painted.ox*scale/painted.scale) < w*.3 &&
+        Math.abs(oy-painted.oy*scale/painted.scale) < h*.3) {
+      previewUntil = performance.now() + 110;
       const k = scale / painted.scale;
       world.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
       const dx = ox - painted.ox*k, dy = oy - painted.oy*k;
