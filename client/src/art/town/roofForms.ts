@@ -7,7 +7,11 @@ const ink = '#201d35';
 function plane(c: C, fill: string, ...points: number[]) {
   c.fillStyle = fill;
   c.beginPath();
-  for (let i = 0; i < points.length; i += 2) c.lineTo(points[i], points[i+1]);
+  // Start at the first vertex. Calling lineTo from the canvas origin created
+  // a hidden diagonal on every non-origin polygon, which surfaced as stray
+  // triangles on roof returns and lot furniture.
+  if (points.length >= 2) c.moveTo(points[0], points[1]);
+  for (let i = 2; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
   c.closePath();
   c.fill();
 }
