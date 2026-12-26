@@ -1,3 +1,4 @@
+import { paneMask } from './windows';
 import type { Sprite } from '../../art';
 import { groundPitch } from '../../art/town/projection';
 import { cityScale } from '../../art/town/cityScale';
@@ -42,6 +43,14 @@ export function walkerTrace() {
       g.imageSmoothingEnabled = false;
       covered = true;
     }
+    const glass = paneMask(wall.source);
+    if (glass) {
+      g.save();
+      g.translate(dx/size,dy/size);
+      g.scale(wall.width/(size*wall.source.width),wall.height/(size*wall.source.height));
+      g.fill(glass);
+      g.restore();
+    }
     g.drawImage(wall.source,dx/size,dy/size,wall.width/size,wall.height/size);
   }
   function paint(c: CanvasRenderingContext2D){
@@ -51,11 +60,11 @@ export function walkerTrace() {
     mask.globalCompositeOperation = 'source-in';
     mask.drawImage(pose.canvas,0,0);
     mask.globalCompositeOperation = 'source-atop';
-    mask.fillStyle = '#6defff94';
+    mask.fillStyle = '#6defff51';
     mask.fillRect(0,0,width,height);
     mask.restore();
     c.save();
-    c.globalAlpha *= alpha*.83;
+    c.globalAlpha *= alpha*.9;
     c.imageSmoothingEnabled = c.getTransform().a < 1;
     c.drawImage(mask.canvas,left,top/groundPitch,width*size,height*size/groundPitch);
     c.restore();

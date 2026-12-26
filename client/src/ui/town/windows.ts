@@ -7,7 +7,7 @@ import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
 type Pane = { x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
-type Windows = { reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
+type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
@@ -31,6 +31,18 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   const light = recordLight(c,x,y,w,h,warm);
   facade.panes.push({ x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small, light });
   c.clearRect(x, y, w, h);
+}
+
+// The static sprite has holes for live glass. Together they form the
+// occluding facade. Cache the glazing path only after construction.
+export function paneMask(sprite: HTMLCanvasElement) {
+  const windows = facades.get(sprite);
+  if (!windows?.panes.length) return;
+  if (!windows.apertures) {
+    windows.apertures = new Path2D();
+    for (const {x,y,w,h} of windows.panes) windows.apertures.rect(x,y,w,h);
+  }
+  return windows.apertures;
 }
 
 // A balcony, pediment or marquee can cover glass added by the base design.
