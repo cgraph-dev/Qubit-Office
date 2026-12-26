@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — dá profundidade consistente a caixas d’água, exaustores e claraboias procedurais com sombras de contato e realces de cobertura.
 - Cidade — corrige o início dos polígonos de telhado para remover diagonais triangulares ocultas em empenas, beirais e retornos.
 - Cidade — contém os helipads em seus próprios aventais de cobertura, unifica a fase das lajes cívicas e amplia os terraços dos cafés com mesas e cadeiras adicionais.
 - Cidade — aplica o mesmo tratamento de profundidade e reflexo limitado às fachadas procedurais, mantendo janelas, telhados e alturas existentes.

@@ -175,3 +175,8 @@ Owner requested worldwide work including existing lots. Art approval remains ope
 
 - [x] Remove the implicit canvas-origin segment from the shared roof polygon primitive. Gables, ledges and roof returns now begin at their first authored vertex, eliminating the stray triangle artifacts that broke facade lines. Airport night output was inspected after the change.
 - [ ] Continue individual roof and lot review across the remaining destinations.
+
+### Procedural rooftop fixture depth — 2026-12-26
+
+- [x] Add shared contact shadows, top highlights and lower-edge depth to generated roof fixtures and slab edges. Airport night output was inspected and the existing terminal silhouette remains intact.
+- [ ] Continue individual roof asset review and final owner approval across the remaining destinations.

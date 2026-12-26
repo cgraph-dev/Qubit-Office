@@ -505,3 +505,9 @@ Evidence is in [hospital-night.png](file:///home/trick/Projects/Qubit-City-Revie
 The shared roof polygon helper now starts each path at its first vertex. The previous implicit canvas-origin segment was the source of stray triangular wedges on gables, ledges and roof returns. The airport night capture was regenerated after the correction and inspected for continuous roof edges and clean lot-to-street joins.
 
 Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/edge-fix6/airport-night.png). The focused roof, block-depth, lot-access and facade tests passed, as did typecheck, production build and the night-street render check.
+
+### Procedural rooftop fixture depth — 2026-12-26
+
+Generated roofs now share a dimensional fixture treatment. Water tanks, air-conditioning units and skylights receive a grounded contact shadow, top highlight and darker lower edge, while the roof slab gets a restrained perimeter highlight and rear falloff. The airport night capture was inspected after the change and keeps the terminal silhouette, lighting and runway clear.
+
+Evidence is [airport-night.png](file:///home/trick/Projects/Qubit-City-Review/world-dec25/roof-detail7/airport-night.png). Facade, block-depth and lot-access tests, typecheck, production build and the night-street render check passed.
