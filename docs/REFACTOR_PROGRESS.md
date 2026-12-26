@@ -288,3 +288,12 @@ mullions after the reflected-sky layer, keeping frame geometry above glass
 reflections without forcing a facade-wide grid. Close-up evidence was captured
 for hospital, police, City Hall, hotel, Qubit HQ, lab and airport facades.
 Focused exterior tests, typecheck and the day/dusk/night facade audit passed.
+
+### Facade light coordinates and helipad occlusion — 2026-12-27
+
+Window and soffit light sources are now stored in facade-local coordinates,
+matching backing-sprite sampling and the saved render transform. This prevents
+emissive halos from drifting outside their windows. Hospital and police landing
+platforms now register projected opaque rooftop footprints, so live glazing and
+reflections cannot paint over the helipads. Focused exterior tests, typecheck
+and the day/dusk/night facade audit passed.
