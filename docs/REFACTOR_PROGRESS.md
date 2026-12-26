@@ -270,3 +270,13 @@ interiors and simulation geometry unchanged. Focused exterior tests, typecheck,
 city audit, street-closure audit, facade audit and production build passed.
 The strict street-surface gate still reports the pre-existing `[4118,532]`
 fixture mismatch and remains open.
+
+### Shared window transform and duplicate-pane fix — 2026-12-27
+
+The live window renderer now restores the facade transform after its reflected
+sky pass before drawing frames and mullions. Pane registration also deduplicates
+identical source apertures, preventing ghosted glass and duplicate frame layers
+when multiple architectural passes describe the same bay. Hospital, police,
+City Hall, hotel, Qubit HQ, lab and alternate roof-style close-ups were captured
+from the real facade renderer. Focused exterior tests, typecheck and the
+34-display day/dusk/night facade audit passed.
