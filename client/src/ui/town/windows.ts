@@ -7,7 +7,7 @@ import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
 type Pane = { layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
-type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; lookout?: Pane | null };
+type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; waveArea?: Pane; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
 
 const facades = new WeakMap<HTMLCanvasElement, Windows>();
@@ -63,15 +63,24 @@ function lookout(sprite: HTMLCanvasElement, windows: Windows) {
   let best = 0;
   windows.lookout = null;
   panes.forEach((pane, i) => {
-    let clear = 0;
-    for (let j = 0; j < 25; j++) if (mask[(i * 25 + j) * 4 + 3] < 120) clear++;
-    // The face must be clear at the centre, as well as over most of the opening.
-    const centreAlpha = mask[(i * 25 + 12) * 4 + 3];
-    if (clear < 14 || centreAlpha > 120) return;
-    const score = Math.min(pane.w, pane.h) * clear * clear * (pane.small ? .5 : 1);
-    if (score > best) {
-      best = score;
-      windows.lookout = pane;
+    // A continuous ribbon can have an opaque mullion down the middle.
+    // Pick a clear light within it while retaining the original pane identity.
+    for (const [left, width] of [[0, 5], [0, 2], [3, 2]]) {
+      const centre = left === 3 ? 3 : width === 2 ? 1 : 2;
+      if (mask[(i * 25 + 10 + centre) * 4 + 3] >= 120) continue;
+      let clear = 0;
+      for (let y = 0; y < 5; y++) for (let x = left; x < left + width; x++) {
+        if (mask[(i * 25 + y * 5 + x) * 4 + 3] < 120) clear++;
+      }
+      const fraction = clear / (width * 5);
+      if (fraction < .5) continue;
+      const w = pane.w * width / 5;
+      const score = Math.min(w, pane.h) * fraction ** 2 * (pane.small ? .5 : 1);
+      if (score > best) {
+        best = score;
+        windows.lookout = pane;
+        windows.waveArea = { ...pane, x: pane.x + pane.w * left / 5, w };
+      }
     }
   });
   return windows.lookout;
@@ -195,7 +204,7 @@ export function paintWindows(
       c.fillRect(x, y, w, h);
       c.fillStyle = '#ffcb74';
       c.fillRect(x + w * 0.12, y + h * 0.17, w * 0.76, h * 0.83);
-      wave(c, pane, actor, m.a / m.d, party);
+      wave(c, windows.waveArea ?? pane, actor, m.a / m.d, party);
     }
     const sash = h * (1 - opening);
     if (sash > 0) {
