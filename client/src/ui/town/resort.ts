@@ -530,8 +530,10 @@ export function resortLights():StreetLayer[] {
     const {half,height,sill}=shopEntry;
     const sprite=spriteFor(i);
     const rise=suiteRise(i);
-    paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
     c.drawImage(sprite,-108,-sill-rise,216,104+rise);
+    // Composite the live glass after the facade sprite so roof caps, mullions
+    // and window interiors share one depth order.
+    paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
     for(const dx of [-46,20]){
       glazing(c,dx,49-sill,26,5,t+u*.06,n);
       if(dx>0 && i!==0 && i!==4)for(const d of [0,8,19])glazing(c,dx+d,55-sill,d===8?10:7,16,t+u*.06,n*.55);

@@ -271,5 +271,12 @@ export function paintWindows(
       c.fillRect(u+w*.16,0,w*.024,h);
     }
   }
+  // Restore a crisp architectural edge after the live interior and reflection
+  // passes. This keeps glass from washing over the facade's mullions and gives
+  // every pane the same HQ-style frame at normal zoom.
+  c.globalAlpha = 0.9;
+  c.lineWidth = Math.max(0.55, 1 / Math.max(1, m.a));
+  c.strokeStyle = frame;
+  for (const pane of windows.panes) c.strokeRect(pane.x, pane.y, pane.w, pane.h);
   c.restore();
 }
