@@ -62,7 +62,8 @@ See [verification evidence](VISUAL_QA.md) and [art review](design/VISUAL_QUALITY
 
 Use [the unified execution prompt](QUBIT_CITY_MASTER_PROMPT.md) and its original visual reference ZIP. The owner rejected the low-density city. Earlier scores are historical, and the commercial benchmark is unapproved.
 
-- [ ] **Resume here.** Classify the 105 marking probes and 326 crossing sample flags west of the airport. Preserve intact foreground facades. Citywide review and commercial approval remain open.
+- [ ] **Resume here.** Differentiate the two eastern crowns and inspect airport roofs at street zoom. Resolve foreground visibility at eight crossings without facade cutouts. Citywide review and commercial approval remain open.
+- [x] Join shared wing elevations and replace overlapping gables on Base, Borough and Red Street. [Roof comparisons and outstanding composite failure](VISUAL_QA.md#joined-street-elevations).
 - [x] Reviewed rescue, shuttle and parking approaches in daylight and at night. Tested walking against the scheduled express. [Evidence](VISUAL_QA.md#rescue-approach-and-parking-return).
 - [x] Reviewed 17 airport and resort crossings and four normal-motion arrivals during activity changes. [Evidence](VISUAL_QA.md#airport-crossings-and-live-arrival-framing).
 - [x] Reviewed waterfront shop frontage, shade spacing, pier lighting and 26 stacked mobile arrivals. [Evidence](VISUAL_QA.md#waterfront-clearance-and-stacked-arrivals).
