@@ -45,11 +45,14 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
+  const liveOverlay = document.createElement('canvas');
   const pad = 10;
   const density = facadeDensity(w);
   sprite.width = (w + 2 * pad) * density;
   sprite.height = (h + rise + 2 * pad) * density;
+  liveOverlay.width = sprite.width; liveOverlay.height = sprite.height;
   const g = sprite.getContext('2d')!;
+  const live = liveOverlay.getContext('2d')!;
   g.scale(density, density);
   g.translate(pad, pad + rise);
   const cavern = id === 'cave' || id === 'dungeon';
@@ -183,6 +186,15 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       // Raise the facade above its footprint. Keep its threshold anchored.
       c.translate(x, y);
       c.scale(1, m.a / m.d);
+      if (id === 'brokerage' || id === 'cabaret') {
+        live.resetTransform(); live.clearRect(0, 0, liveOverlay.width, liveOverlay.height);
+        live.save(); live.scale(density, density); live.translate(pad, pad + rise);
+        live.globalAlpha = .65 + .3 * Math.sin(t * 5);
+        live.fillStyle = id === 'cabaret' ? '#ff8ed2' : '#ffd083';
+        for (let i = 0; i < 4; i++) live.fillRect(18 + i * 21, 30 + (i % 2) * 22, 2.2, 1.4);
+        live.restore();
+        c.drawImage(liveOverlay, left - x, top - y, width, height);
+      }
       paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
       c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
