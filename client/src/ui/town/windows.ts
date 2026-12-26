@@ -28,11 +28,24 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   if (!facade) return;
   const m = c.getTransform();
   if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
+  // Pane registration is shared by several facade passes. Keep a single
+  // canonical aperture when a base sprite and its detail pass describe the
+  // same bay twice. Without this guard the live glass, room view and
+  // reflection layers are composited twice and produce ghosted mullions.
+  const sx = m.e + m.a * x;
+  const sy = m.f + m.d * y;
+  const sw = m.a * w;
+  const sh = m.d * h;
+  const duplicate = facade.panes.some((pane) =>
+    Math.abs(pane.x - sx) < .01 && Math.abs(pane.y - sy) < .01 &&
+    Math.abs(pane.w - sw) < .01 && Math.abs(pane.h - sh) < .01,
+  );
+  if (duplicate) return;
   const light = recordLight(c,x,y,w,h,warm);
   // Fix each view to the building and bay, independent of camera or time.
   const slot=facade.panes.length+Math.round(facade.phase*100)+Math.round((m.f+m.d*y)/16);
   const layout=slot%5,focus=[.5,.75,.22,.38,.64][slot%5];
-  facade.panes.push({ layout, focus, x: m.e + m.a * x, y: m.f + m.d * y, w: m.a * w, h: m.d * h, warm, small, light });
+  facade.panes.push({ layout, focus, x: sx, y: sy, w: sw, h: sh, warm, small, light });
   c.clearRect(x, y, w, h);
 }
 
@@ -271,6 +284,10 @@ export function paintWindows(
       c.fillRect(u+w*.16,0,w*.024,h);
     }
   }
+  // Reflection uses a deliberate skewed transform. Restore the facade's
+  // original transform before drawing architectural frames so every border,
+  // mullion and sill remains registered to its source aperture.
+  c.setTransform(m);
   // Restore a crisp architectural edge after the live interior and reflection
   // passes. This keeps glass from washing over the facade's mullions and gives
   // every pane the same HQ-style frame at normal zoom.
