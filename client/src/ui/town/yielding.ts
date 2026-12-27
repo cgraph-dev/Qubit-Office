@@ -1,3 +1,4 @@
+import { hillCrossings } from './hillPlan';
 import { stationCrossing, stationWarning } from './railSchedule';
 import { resortCrossings } from './expansion';
 import { reroute, type StreetPoint } from './diversions';
@@ -70,6 +71,7 @@ export const zebras = [
   ...crossings.map(([x, y]) => ({ x, y, verticalRoad: false, reach: 13 })),
   ...verticalCrossings.map(([x, y]) => ({ x, y, verticalRoad: true, reach: 13 })),
   ...resortCrossings,
+  ...hillCrossings.map(([x,y,u,v])=>({x:(x+u)/2,y:(y+v)/2,verticalRoad:y===v,reach:13})),
 ];
 
 // Only the pedestrian reservation extends over T1. Keep the vehicle stop

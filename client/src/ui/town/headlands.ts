@@ -1,3 +1,4 @@
+import { hillGround,hillPlanting } from './hillside';
 import { coversCrane } from './quayPlan';
 import { fairLettering, fairSign } from './publicSigns';
 import { coversTramDeck } from './throughTram';
@@ -24,12 +25,12 @@ export const margin = { side: 156, north: 584, south: 48 };
 export const ridgeLand =
   'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
   'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
-  'C174 -215 237 -113 358 -158 S538 -289 728 -209 Q821 -156 862 -355 ' +
+  'C-87 -200 -126 -531 68 -548 Q258 -574 446 -544 C610 -526 827 -626 862 -355 ' +
   'C910 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1660 -367 1665 -258 1588 -168 ' +
   'C1688 -93 1740 -195 1900 -126 S2098 -40 2208 -76 ' +
   'C2360 -132 2474 12 2410 106 Q2380 154 2402 244 C2416 332 2376 349 2394 427 ' +
   'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
-export const ridgeRiver = 'M426 -230 C380 -102 148 -175 90 -85 Q55 -52 69 5';
+export const ridgeRiver = 'M426 -204 C380 -102 148 -175 90 -85 Q55 -52 69 5';
 // Channel irrigation and raised rows on the two terraces beside the farm lane.
 // Raised borders sit in the gaps
 // between the walking loop and the seats, leaving their fronts open.
@@ -202,7 +203,9 @@ export function* headlands() {
     [990, -8, 0.58],
     [1540, -6, 0.62],
   ];
+  hillGround(c);
   residentialGround(c,true);
+  hillPlanting(c);
   // The northern half of the expressway crosses the terrain cache seam.
   // Continue the same pavement to its curb on the ridge side.
   const north = new Path2D(roads[4]);

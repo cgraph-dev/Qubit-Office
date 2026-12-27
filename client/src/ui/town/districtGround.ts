@@ -52,7 +52,7 @@ function zooCourts(c:C){
   }
 }
 export function districtGround(layers: StreetLayer[]) {
-  layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
+  layers.push(...gardenPavilions(), ...campusBuildings(), ...readingLights(), fountainLayer(402,-288), fountainLayer(3027,448), ...resortLights(), ...waterFeatures(), ...marinaFronts());
   // Bake just the shrine and its paths. The coast and boulevards stay vector.
   const tile = document.createElement('canvas');
   tile.width = estate[2] * 3;

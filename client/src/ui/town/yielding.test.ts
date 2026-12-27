@@ -2,13 +2,13 @@ import { resortCrossings, terminalExpress } from './expansion';
 import { lines, timetable, vehicleAt } from './journeys';
 
 import { it, expect } from 'vitest';
-import { network, streetFleet } from './harbor';
+import { network, walking, streetFleet } from './harbor';
 import { advanceWalker, traffic, zebras } from './yielding';
 
 it('connects each painted crossing to both curbs', () => {
   for (const { x, y, verticalRoad: v } of zebras)
     for (let i = -3; i <= 3; i++)
-      expect(network.walkable(Math.round(x / 4) + (v ? i : 0), Math.round(y / 4) + (v ? 0 : i))).toBe(true);
+      expect(walking.walkable(Math.round(x / 4) + (v ? i : 0), Math.round(y / 4) + (v ? 0 : i))).toBe(true);
 });
 
 const lane = Array.from({ length: 800 }, (_, x) => ({ x, y: 618 }));

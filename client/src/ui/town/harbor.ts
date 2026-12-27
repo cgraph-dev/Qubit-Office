@@ -1,3 +1,4 @@
+import { hillWalks, hillCircuit } from './hillPlan';
 import { connectPond } from './koiCrossing';
 import { waitingBays } from "./railSchedule";
 import { entertainmentLots, venueStop } from './entertainmentBlock';
@@ -615,6 +616,7 @@ for(const points of greenhouseWalks) trace(routes,northRows,points);
 trace(routes,northRows,northConcourse);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
+for (const points of hillWalks) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
 for (const [x,y] of [[788,-156],[740,-144],[216,-116],[172,-108],[332,-80],
@@ -682,7 +684,11 @@ export function streetFleet() {
     'M2028 368H2120Q2148 368 2148 396V572Q2148 600 2120 600H2028Q2000 600 2000 572V396Q2000 368 2028 368Z',
   ), 4);
   waterfront ??= drivingLine(track(waterfrontCircuit), 2);
-  const vehicles = traffic(paths, fleetSizes, northbound, eastBypass, waterfront);
+  // Keep rail indices stable. Local traffic shares reservations and braking with the mainland.
+  const local = track(hillCircuit).map(({x,y,angle})=>({
+    x:x-6*Math.sin(angle), y:y+6*Math.cos(angle), angle,
+  }));
+  const vehicles = traffic([...paths.slice(0,fleetSizes.length),local], [...fleetSizes,8], northbound, eastBypass, waterfront);
   return { vehicles, northbound, paths };
 }
 

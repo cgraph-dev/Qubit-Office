@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — cria Hillside com 16 casas visitáveis, seis quadras, praça com fonte, iluminação, travessias e passarela sobre o riacho. Inclui o bairro na busca e no minimapa.
 - Cidade — conecta South Beach ao estádio e à enseada com travessias, calçadão, feira, vôlei de praia e píer. Corrige o desaparecimento de texturas, árvores e fachadas no WebKit.
 - Cidade — adiciona o Qubit Stadium em escala humana, pista de atletismo, quadras de tênis, circuito viário, nova enseada, pátio de aviação e montanhas ao norte. Mantém os campos escolares.
 - Cidade — reduz floreiras e luminárias do aeroporto, renova a cobertura e sincroniza o relógio com a cidade. Adiciona portas às lojas e ao posto da marina, corrige os limites das quadras e diferencia as jogadas de futebol e basquete.

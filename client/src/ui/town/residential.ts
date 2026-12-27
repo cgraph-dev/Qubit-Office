@@ -1,3 +1,4 @@
+import { hillHomes } from './hillPlan';
 import { paintedLights } from './windowFrame';
 import { returnWall, streetJoin, roofPlane } from './blockDepth';
 import { lotFloor } from '../../art/town/surfaces';
@@ -36,7 +37,7 @@ const terraces = [
 ].map(([x, y, lane]) => ({ x, y, lane, width: cityScale.terrace, district: 'homes' as const }));
 // Ground depth stays independent of the upper floors. Step the elevations
 // down at the spring and the north lane where there is no rear clearance.
-export const residences = [...cottages, ...terraces].map((house) => ({
+export const residences = [...cottages, ...terraces, ...hillHomes.map(h=>({...h,width:cityScale.cottage}))].map((house) => ({
   ...house,
   height: cityScale.ridge,
   upper: house.y===420 ? (house.x===1144 ? 25 : 21) : house.y===320 ? 12 : 0,
@@ -138,6 +139,7 @@ export function residentialGround(c:CanvasRenderingContext2D,north:boolean) {
 
 // Reserve enough space for both the building and a swaying tree crown.
 export function residentialPlot(x: number, y: number) {
+  if (y < -182 && x > -20 && x < 824 || x>242 && x<278 && y< -92) return true;
   if (terraceGardens.some(([u,v,w,h]) => x >= u-5 && x <= u+w+5 && y >= v-5 && y <= v+h+5)) return true;
   return y < 0 ? x >= 442 && x <= 838 && y >= -88 : residences.some(h => Math.abs(x-h.x) <= h.width/2+9 && y >= h.y-(h.height+h.upper)/groundPitch-6 && y <= h.y+32);
 }

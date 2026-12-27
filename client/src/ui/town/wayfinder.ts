@@ -1,3 +1,4 @@
+import { hillside, hillRoad } from './hillPlan';
 import { southBeach, surfPoints, surfY } from './southBeachPlan';
 import { arena } from './nationalStadium';
 import { marinaSpans } from './marinaPlan';
@@ -41,7 +42,7 @@ export function wayfinder(
   recent.setAttribute('aria-label', tr('Destinos recentes'));
   box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
-  const displayName = (id:string) => id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
+  const displayName = (id:string) => id==='hillside'?'Hillside':id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
   const remember = (id: string) => {
     if (!displayName(id)) return;
     for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
@@ -100,6 +101,7 @@ export function wayfinder(
     rail.hidden = !rail.querySelector('button:not([hidden])');
     recent.hidden = !!query;
     if (!query) return;
+    if ('hillside ridge cottages'.includes(query)) results.append(choice('Hillside',()=>jump('hillside')));
     if ('south beach praia sul plaja playa'.includes(query))
       results.append(choice('South Beach',()=>jump('southBeach')));
     if ('qubit stadium estadio stadion'.includes(query))
@@ -129,6 +131,7 @@ export function wayfinder(
   const sites = Array.from(names.keys());
   function closest(x: number, y: number) {
     if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
+    if(Math.abs(x/2-hillside.x)<hillside.w/2 && Math.abs(y/2-hillside.y)<hillside.h/2)return 'hillside';
     if(Math.abs(x/2-southBeach.x)<960 && y/2>810 && y/2<surfY(x/2)+80)return 'southBeach';
     let best = '', distance = Infinity;
     for (const id of sites) {
@@ -168,6 +171,7 @@ export function wayfinder(
     c.strokeStyle = '#91b2b5';
     c.lineWidth = 7;
     for (const lane of roadHierarchy.local) c.stroke(new Path2D(lane));
+    c.stroke(new Path2D(hillRoad));
     c.lineWidth = 10;
     // Show physical streets, including service links. Train tracks and
     // fleet trajectories are not interchangeable with public roads.

@@ -137,7 +137,8 @@ it('separates opposing eastern pedestrians and merges before the curb turns',()=
 
 it('keeps opposing feet on separate sides of every east-west crossing and merges at the curb', () => {
   const sites=zebras.filter(z=>z.verticalRoad);
-  expect(sites).toHaveLength(26);
+  expect(sites.filter(z=>z.y>=0)).toHaveLength(26);
+  expect(sites.filter(z=>z.y<0)).toHaveLength(8);
   for(const z of sites){
     const x=z.x*2,y=z.y*2;
     for(const dir of [-1,1]){

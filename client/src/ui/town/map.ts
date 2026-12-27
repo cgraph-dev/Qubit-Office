@@ -1,3 +1,4 @@
+import { hillside } from './hillPlan';
 import { southBeach } from './southBeachPlan';
 import { visibleActivity, visibleStreetLayer } from './streetVisibility';
 import { layoutCaptions, type StreetCaption } from './captionLayout';
@@ -1689,8 +1690,8 @@ export function cityMap(
   }
   function showDistrict(id: string) {
     cancelWheel();
-    if(id==='southBeach'){
-      const {x,y,w,h}=southBeach;
+    if(id==='southBeach'||id==='hillside'){
+      const {x,y,w,h}=id==='hillside'?hillside:southBeach;
       frameDestination({x:x*2,y:y*2,w:w*2,h:h*2},48,3.8);
       return;
     }

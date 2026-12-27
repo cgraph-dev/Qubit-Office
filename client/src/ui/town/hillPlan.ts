@@ -1,0 +1,35 @@
+// Plan coordinates. Every landing and threshold lies on the four-unit walk grid.
+export const hillside = {x:400,y:-352,w:832,h:336};
+export const hillCircuit='M52 -480H752Q776 -480 776 -456V-248Q776 -224 752 -224H52Q28 -224 28 -248V-456Q28 -480 52 -480Z';
+export const hillRoad=hillCircuit+' M28 -352H776 M264 -480V-224 M540 -480V-224';
+export const hillWalks:number[][]=[
+  [4,-504,800,-504,800,-200,4,-200,4,-504],
+  [260,-200,260,-104], [596,-200,596,-192], [800,-200,832,-168,832,-148],
+];
+export const hillCrossings:number[][]=[];
+export const hillBlocks:number[][]=[];
+export const hillHomes:{x:number;y:number;lane:number;district:'suburb'|'homes'}[]=[];
+for(const lane of [-376,-248]){
+  for(const [left,right] of [[52,240],[288,516],[564,752]]){
+    const top=lane-80;
+    hillBlocks.push([left,top,right,lane]);
+    hillWalks.push([left,top,right,top,right,lane,left,lane,left,top]);
+    hillCrossings.push([left,top+40,left-48,top+40]);
+    if(right===752)hillCrossings.push([right,top+40,right+48,top+40]);
+    const mid=4*Math.round((left+right)/8);
+    hillCrossings.push([mid,top,mid,top-48]);
+    if(lane===-248)hillCrossings.push([mid,lane,mid,lane+48]);
+    if(left===288 && lane===-248){
+      for(const x of [356,448])hillWalks.push([x,top,x,lane]);
+      hillWalks.push([left,-288,356,-288],[448,-288,right,-288]);
+      continue;
+    }
+    const row=left===288?[324,376,428,480]:[left+40,left+92,left+144];
+    row.forEach((x,i)=>{
+      const y=lane-16;
+      hillHomes.push({x,y,lane,district:(i+(lane===-248?1:0))%2?'homes':'suburb'});
+      hillWalks.push([x,lane,x,y,x+4,y,x+4,y+4,x,y+4]);
+    });
+  }
+}
+hillWalks.push(...hillCrossings);

@@ -42,6 +42,7 @@ export const ridgePaths = [
 ];
 export const creekSeats = [[344, -216], [432, -232]] as const;
 export const ridgeBenches = [
+  [640,-576],[968,-576],[768,-496],[840,-496],
   [40, -88],
   [1072, -304],
   [1224, -152],

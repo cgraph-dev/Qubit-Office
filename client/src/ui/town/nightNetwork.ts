@@ -145,6 +145,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
     const dx=a-x,dy=b-y,length=Math.hypot(dx,dy);
     for(let d=15;d<length-5;d+=52)place(x+(dx*d-5*dy)/length,y+(dy*d+5*dx)/length,true);
   }
+  for(const y of [-496,-368,-208]){
+    for(const x of [68,113,190,232,302,354,450,506,578,626,704,750]) place(x,y,false);
+  }
   return sites;
 }
 
