@@ -121,11 +121,32 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
         }
+        const zooms={clubsailing:3.5,clubrental:6,clubrescue:6,catchRow:2,gardenRow:2,
+          chapel:5.8,kioskCivic:8,wheel:3.25,carousel:4,ring:6,westCrane:6,eastCrane:6,
+          cable:6,pool:4,football:4,court:4,barn:4,beacon:4,campus:3,terraceCafe:3};
         for(const [name,[x,y,counter]] of Object.entries(views)){
+          const zoom=zooms[name]??(counter?5:name.startsWith('resort')?2:1.55);
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
-            c.reset();
-            paint(x,y,11,'none',hour,name==='clubsailing'?3.5:name.startsWith('club')?6:name.endsWith('Row')?2:name==='chapel'?5.8:counter?(x===387?8:5):name==='wheel'?3.25:name==='carousel'?4:['ring','westCrane','eastCrane','cable'].includes(name)?6:['pool','football','court','barn','beacon'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky,undefined,counter);
+            function render(probe){
+              c.reset();
+              paint(x,y,11,'none',hour,zoom,false,sky,undefined,probe);
+            }
+            render(counter);
             frames[name+'-'+label]=canvas.toDataURL();
+            if(!counter)continue;
+            // Sample the torso inside each opaque counter, away from the
+            // roof silhouette and the ground. Both renders use the same time.
+            function pixels(dx,dy){
+              const left=canvas.width/2+(dx-3)*zoom;
+              const top=canvas.height/2+((counter-y)*2+dy-12)*zoom*town.groundPitch;
+              return c.getImageData(left,top,6*zoom,6*zoom*town.groundPitch).data;
+            }
+            const back=pixels(-12,-6),front=pixels(13,6);
+            render(undefined);
+            const changed=(a,b)=>a.reduce((n,v,i)=>n+(Math.abs(v-b[i])>12),0);
+            const rear=changed(back,pixels(-12,-6)),near=changed(front,pixels(13,6));
+            if(rear>back.length*.05||near<front.length*.1)
+              throw Error(name+' '+label+' counter occlusion '+rear+'/'+near);
           }
         }
         return frames;
