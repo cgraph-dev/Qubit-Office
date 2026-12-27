@@ -189,16 +189,16 @@ export function dock(c: C) {
     const pitch=(face-4)/count;
     for(let i=0;i<count;i++){
       const left=x-34+i*pitch;
-      r(left,top+3,pitch-1,687-top,ink);
-      r(left+1,top+4,pitch-3,685-top,fish?'#61a9ba':'#48708a');
-      r(left+1,top+4,pitch-3,2,pale);
-      r(left+pitch*.45,top+4,1,685-top,ink);
-      r(left,top+7,pitch-1,1,ink);
+      windowFrame(c,'port',left,top+3,pitch-1,687-top,(u,v,w,h)=>{
+        r(u,v,w,h,fish?'#61a9ba':'#48708a');
+        r(u,v,w,h*.22,pale);
+        r(u,v,w*.18,h,'#adefff44');
+      });
     }
     ledge(c,x-36,694,72,3,'#574453','#dfb277');
     if(x===72){
       // Fish hall with a scalloped awning and a raised ice house.
-      ledge(c,x-23,672,46,6,'#2c6e7c','#dcfcfe');
+      roofGallery(c,x-19,660,38,672,672,'#2c6e7c','#dcfcfe',true);
       for(let j=0;j<14;j++)r(x-35+j*5,694,5,8+j%2,j%2?'#307586':'#f9efce');
       for(const u of [-12,0,12]){
         windowFrame(c,'port',x+u-5,663,10,8,(a,b,w,h)=>r(a,b,w,h,'#a5e5e9'));
@@ -207,9 +207,10 @@ export function dock(c: C) {
     }
     if(x===240){
       // A screened loading gallery and suspended cargo scale.
-      for(const dx of [-35,-20,-5,10,25]){
-        r(x+dx,669,2,22,ink);
-        r(x+dx,669,.8,21,sun);
+      for(let j=0;j<=count;j++){
+        const post=x-35+j*pitch;
+        r(post,669,1,22,ink);
+        r(post,669,.45,21,sun);
       }
       r(x-17,690,34,11,ink);r(x-16,691,32,8,'#376578');
       for(let j=0;j<7;j++)r(x-13+j*4,692,2,j%3===0?5:3,'#ffdd9e');

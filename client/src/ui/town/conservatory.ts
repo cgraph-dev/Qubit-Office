@@ -1,3 +1,4 @@
+import { roofGallery } from './blockDepth';
 import { windowFrame } from './windowFrame';
 import { tools } from '../../world/render/drawingTools';
 import { cupola, gable, ledge } from '../../art/town/roofForms';
@@ -17,7 +18,7 @@ export const greenhouseGates = [
 type House = typeof greenhouseGates[number];
 type Brush = CanvasRenderingContext2D;
 
-export function conservatory(c:Brush, {x,y,room,plant,frame}:House) {
+export function conservatory(c:Brush, {x,y,room,frame}:House) {
   c.save();
   c.translate(x,y);
   c.imageSmoothingEnabled=false;
@@ -34,7 +35,6 @@ export function conservatory(c:Brush, {x,y,room,plant,frame}:House) {
       box(u,v,w,h,'#82e9fc22');
     });
     box(left,-5,13,1,gold);
-    pot(c,side*15,0,plant==='flower'||plant==='fern'?12:10,plant,x+side);
   }
   if(room==='palms'){
     cupola(c,0,-26,22,19,'#d7ffff',frame,'#172a43',gold);
@@ -42,8 +42,14 @@ export function conservatory(c:Brush, {x,y,room,plant,frame}:House) {
     for(const u of [-24,0])gable(c,u,-44,24,19,'#ca7680',frame,'#ffded5',gold,4);
   }else if(room==='ferns'){
     ledge(c,-24,-26,48,15,frame,gold);
-    ledge(c,-15,-38,30,7,'#88bd98',gold);
-    for(let i=-2;i<=2;i++)box(i*6-2,-36,4,8,'#94e4d7');
+    const face=roofGallery(c,-16,-39,30,-25,-25,frame,gold,true);
+    const pitch=(face-2)/4;
+    for(let i=0;i<4;i++){
+      windowFrame(c,'garden',-15+i*pitch,-36,pitch-1,10,(a,b,w,h)=>{
+        box(a,b,w,h,'#4d8997');
+        box(a,b,w,h*.4,'#94e4d7');
+      });
+    }
   }else{
     gable(c,-24,-47,48,22,'#79bbda',frame,'#9bcee5',gold,9);
     oval(0,-31,4,4,ink);
@@ -62,6 +68,10 @@ export function houseLights(g:Brush,house:House,t:number,n:number,open=0){
   for(const left of [-21,8]){
     const phase=t+house.x*.03+left*.07;
     greenhouseGlass(g,left,-19,phase,n*.48);
+    // Foreground foliage occludes the moving reflection.
+    const side=left<0?-1:1;
+    const {plant,x}=house;
+    pot(g,side*15,0,plant==='flower'||plant==='fern'?12:10,plant,x+side);
     const level=.45+.35*Math.sin(phase*1.6);
     box(left+2,-24,9,.7,'rgba(255,235,156,'+level+')');
   }
