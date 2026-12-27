@@ -46,7 +46,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     const result=await page.evaluate(({civic,weather,neighborhood,upper})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
-      if(neighborhood){
+      if(neighborhood || upper){
         // The map adds the stop sprites after constructing the harbor.
         const rides=town.roadTransit(document.createElement('dialog'),document.createElement('select'),
           [],document.createElement('input'),()=>{});
