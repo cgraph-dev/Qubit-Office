@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — amplia os vãos das casas do leste e do norte, separa as grades dos vidros e alinha as sacadas e os peitoris às fachadas residenciais.
 - Cidade — alinha as janelas e as molduras das garagens do depósito e dos bombeiros. A cornija deixa livres os vidros acima das portas móveis.
 - Cidade — corrige os caixilhos do banco, do café e do restaurante. A xícara ocupa um painel próprio e a placa de lámen fica abaixo da galeria.
 - Cidade — alinha a abóbada, as janelas e a marquise do metrô. Corrige os balcões do teatro e prende as bandeiras de cinco edifícios às coberturas, sem encobrir vidros ou lanternas.

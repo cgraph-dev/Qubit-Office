@@ -812,3 +812,16 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   check passed after correction.
 - [ ] Return journeys, physical devices, other exteriors and exhaustive
   combinations of weather and overlays remain outside this check.
+
+### Residential facade depth and sash proportions
+- [x] Recessed shared sashes, wider dormers and porch windows, projected
+  side walls and balcony clearances for eight cottages and seven terraces.
+  Sized both district fronts in projected units and aligned moving laundry
+  to the balcony edges. Preserved navigation, entrance scale and interiors.
+- [x] CITY_HOUSES=1 in scripts/capture-city-atlas.cjs. Compared with f11df83e
+  using review.jpg and blocks.jpg. The first pass still had horizontal slots
+  over the podium. Inspected revised final.jpg and weather.jpg under
+  ~/Projects/Qubit-City-Review/window-frames/houses/. Captured 72 current
+  frames across Chromium, WebKit and Firefox at day, night and rain.
+  Typecheck, 140 tests across 14 files, build and diff check passed.
+- [ ] Other facade families, real devices and exhaustive motion remain open.
