@@ -18,6 +18,23 @@ export const seafront = [
 export const suiteRise = (i:number) => seafront[i].floors.length*29;
 // The top wall owns the eave. Shallow shops have a 104-unit storefront.
 export const roofHalf = (i:number) => (seafront[i].floors.at(-1) ?? 52)+2;
+// A wing can meet the storefront and several different setbacks.
+// Keep a single continuous bay wherever the setback does not change.
+export function wingBays(style:number){
+  const {half,wingTop,floors}=seafront[style];
+  const rows:{inner:number;outer:number;top:number;bottom:number}[]=[];
+  let bottom=72;
+  for(let floor=-1;bottom>wingTop;floor++){
+    const inner=floor<0?52:floors[floor] ?? 52;
+    const top=Math.max(wingTop,44-(floor+1)*29);
+    const previous=rows.at(-1);
+    if(previous && previous.inner===inner) previous.top=top;
+    else rows.push({inner,outer:half,top,bottom});
+    bottom=top;
+  }
+  return rows.filter(row=>row.outer-row.inner>=9 && row.bottom-row.top>=12);
+}
+
 export const shops=seafront.map(site=>site.centre);
 
 // All walking axes are local multiples of the four-unit routing grid.

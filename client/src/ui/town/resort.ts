@@ -8,7 +8,7 @@ import { streetRoom } from './streetRooms';
 
 import { streetDoor } from './automaticDoor';
 import { furnish } from './courtyardFurniture';
-import { beachTide, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
+import { beachTide, wingBays, roofHalf, suiteRise, seafront, shopEntry, deckY, pierX, shopPassages, shoreLoops, shoreY, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { enamel, displayGlazing, sconce } from './facadeGlass';
 import type { StreetLayer } from './frontage';
 import { finishes } from '../../world/layout/roomStyle';
@@ -157,7 +157,7 @@ export function parasol(c: C, x: number, y: number, index:number) {
 }
 
 // Surf rental, provisions, observatory, nursery, café and visitor desk.
-const transomLight=displayGlazing('shop',26,6);
+const transomLight=displayGlazing('shop',24,4);
 const suiteLight=displayGlazing('shop',26,16);
 const serviceHatch=(style:number)=>style===0||style===4;
 const shopRooms=['beach','market','tech','garden','cafe','hotel'] as const;
@@ -173,23 +173,18 @@ export function pavilion(c: C, x: number, style:number) {
     const span=extent-50;
     box(left,wingTop,span,77-wingTop,frame);
     box(left+1,wingTop+1,span-2,74-wingTop,wall);
-    const rows=Math.max(1,Math.round((72-wingTop)/24));
-    const pitch=(72-wingTop)/rows;
-    for(let j=0;j<rows;j++){
-      const y=wingTop+j*pitch;
-      box(left+1,y+2,span-2,pitch-3,frame);
-      for(let k=0;k<2;k++){
-        const u=left+2+k*(span-3)/2;
-        box(u,y+4,(span-5)/2,pitch-8,'#78bbd1');
-        cutPane(c,u,y+4,(span-5)/2,pitch-8,(j+k+style)%3===1,true);
-      }
-      box(left+1,y+8,span-2,1,brass);
-      box(left,y+pitch-3,span,2,color);
-      box(left,y+pitch-3,span,.65,linen);
-    }
     ledge(c,left-1,wingTop,span+2,8,frame,brass);
     box(left,72,span,4,frame);
     box(left,72,span,1,brass);
+  }
+  for(const {inner,outer,top,bottom} of wingBays(style)){
+    const width=outer-inner-4;
+    for(const side of [-1,1]){
+      const u=x+(side<0?-outer:inner)+2;
+      cutPane(c,u,top+4,width,bottom-top-7,side<0,true);
+      box(u-1,bottom-3,width+2,1.5,frame);
+      box(u-1,bottom-3,width+2,.65,brass);
+    }
   }
   box(x-52,37,104,42,ink);
   box(x-51,38,102,39,wall);
@@ -211,7 +206,7 @@ export function pavilion(c: C, x: number, style:number) {
     box(a-14,48,28,25,openFront?'#965433':brass);
     if(side<0 || openFront)c.drawImage(display,a-13,49,26,22);
     if(side<0 || !openFront){
-      windowFrame(c,'shop',a-13,49,26,6,(u,v,w,h)=>{
+      windowFrame(c,'shop',a+(side<0?-13:-11),51,24,4,(u,v,w,h)=>{
         box(u,v,w,h,'#4e8ca4');
         box(u,v,w,h*.4,'#a5e5e9');
       });
@@ -295,12 +290,12 @@ export function pavilion(c: C, x: number, style:number) {
       const centre=left+2+pitch*(i+.5);
       box(centre-10,y+3,20,22,frame);
       box(centre-8,y+4,16,19,brass);
-      for(const d of [-7,1]){
-        box(centre+d,y+5,6,17,'#63aacf');
-        cutPane(c,centre+d,y+5,6,17,(i+style+floor)%3!==0,true);
-      }
+      // One shared frame owns the mullions. Allow for the shade above
+      // and the balcony handrail below before cutting the opening.
+      const head=style===1 || style===4 ? 6 : 5;
+      const sill=style===2 ? 22 : 19;
+      cutPane(c,centre-7,y+head,14,sill-head,(i+style+floor)%3!==0,true);
       box(centre-10,y+2,20,2,linen);
-      box(centre-9,y+8,18,1,frame);
       if(style===1 || style===4){
         for(let k=0;k<6;k++)box(centre-10+k*3.4,y+2,3.4,4,k%2?linen:color);
         if((floor+i)%2===0)bed(c,centre-8,y+26,16,i%3);
@@ -537,9 +532,9 @@ export function resortLights():StreetLayer[] {
     paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
     c.drawImage(sprite,-108,-sill-rise,216,104+rise);
     const phase=t+u*.06;
-    transomLight(c,-46,49-sill,phase,n);
+    transomLight(c,-46,51-sill,phase,n);
     if(!serviceHatch(i)){
-      transomLight(c,20,49-sill,phase,n);
+      transomLight(c,22,51-sill,phase,n);
       suiteLight(c,20,55-sill,phase,n*.55);
     }
     const {x,y}=beachGates[i];

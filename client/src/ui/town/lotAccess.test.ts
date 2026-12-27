@@ -1,4 +1,4 @@
-import { seafront, shopPassages, deckY } from './resortLayout';
+import { wingBays, seafront, shopPassages, deckY } from './resortLayout';
 import { clubDecks, quaySeats, docks, marinaSpans, fairway, marinaLaunch, launchPeriod } from './marinaPlan';
 import { traceStreet } from './pavement';
 import { zooWest } from './zooPath';
@@ -333,4 +333,20 @@ it('keeps parasols, loungers and their swinging lights clear of beach circulatio
     for(const other of shades)if(other.index!==index)
       expect(Math.abs(x-other.x)>=40 || Math.abs(y-other.y)>=44).toBe(true);
   }
+});
+
+it('keeps resort wing glazing within the exposed wall at every setback',()=>{
+  seafront.forEach(({half,wingTop,floors},style)=>{
+    const rows=wingBays(style);
+    expect(rows.length).toBeGreaterThan(0);
+    for(const {inner,outer,top,bottom} of rows){
+      expect(outer).toBe(half);
+      expect(top).toBeGreaterThanOrEqual(wingTop);
+      expect(bottom).toBeLessThanOrEqual(72);
+      for(let y=top;y<bottom;y++){
+        const floor=Math.floor((43-y)/29);
+        expect(inner).toBe(floors[floor] ?? 52);
+      }
+    }
+  });
 });
