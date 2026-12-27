@@ -16,7 +16,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { drawElevation, beginWindows, recessedSash, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { displayFront, controlCab, liftWindows, terminalDisplays, facadeRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { displayFront, controlCab, liftWindows, terminalDisplays, facadeRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketRoof, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -59,12 +59,6 @@ function brushes(c: C) {
     c.fillText(label, 0, 0);
     c.restore();
   }
-  function vent(x: number, y: number) {
-    box(x + 2, y + 2, 15, 10, '#161b3444');
-    panel(x, y, 14, 10, '#a9b5b8');
-    box(x + 1, y + 1, 12, 2, '#deedf0');
-    for (let i = 3; i < 12; i += 2) box(x + i, y + 4, 1, 5, '#48566b');
-  }
   function glass(x: number, y: number, w: number, h: number, warm = false) {
     windowBay(c, x, y, w, h, warm);
     box(x, y + h + 1, w, 1, '#1b173755');
@@ -75,7 +69,7 @@ function brushes(c: C) {
     for (const dx of [2, 10]) box(x + dx, y + 3, 1, 7, '#6e4634');
     box(x + 4, y + 4, 4, 3, ivory);
   }
-  return { box, panel, shape, sign, vent, glass, crate };
+  return { box, panel, shape, sign, glass, crate };
 }
 
 function shutter(c:C,face:string) {
@@ -484,7 +478,7 @@ function terminal(c: C) {
 }
 
 function depot(c: C) {
-  const {box,panel,shape,vent,glass}=brushes(c);
+  const {box,panel,shape,glass}=brushes(c);
   const [centre,sill,half,rise]=eastLots.base.door;
   const lintel=sill-rise-4;
   const slate='#183857', brass='#ffd17c';
@@ -515,13 +509,18 @@ function depot(c: C) {
     for(let y=49;y<sill-2;y+=9)box(x,y,4,1,brass);
   }
   for(const bay of workshops.base){
-    const {x}=bay;
     const {transom}=guardGallery(bay);
     panel(transom,25,20,10,slate);
     for(let i=0;i<4;i++){
       recessedSash(c,transom+1.4+i*4.5,26.5,3.7,7,i===2,brass,.35);
     }
-    vent(x+12,35);
+    // A flush intake below the transom shares the door centreline.
+    panel(transom,35,20,7,slate);
+    for(let i=0;i<3;i++){
+      box(transom+1,36+i*1.6,18,1.3,'#536878');
+      box(transom+1,36+i*1.6,18,.5,'#c6d6d3');
+    }
+    for(const dx of [1,9.5,18])box(transom+dx,35.8,1,5,slate);
     serviceDoor(c,'base',bay);
   }
   panel(51,36,46,sill-35,'#c6ba91');
@@ -1215,8 +1214,7 @@ function estate(c: C) {
 
 // The housing occupies the entire mechanical storey. Keep its axis
 // shared with the moving blades, clear of the clerestory and exhaust.
-const marketFans=[22,104] as const;
-const rotorY=14;
+const rotorY=marketRoof.eave-marketRoof.fanHeight/2;
 function alley(c: C) {
   const { box, panel, shape, crate } = brushes(c);
   const gold = '#ffbe56';
@@ -1224,29 +1222,28 @@ function alley(c: C) {
   for (let j = 0; j < 14; j++)
     for (let i = 0; i < 13; i++)
       box(5 + 9 * i + (j % 2) * 4, 29 + j * 4, 8, 3, (i * 7 + j) % 5 ? '#c88556' : '#da9c64');
-  const deck=streetJoin(4,132,136,12,88);
-  panel(4,12,deck.face,11,'#6a383d');
-  returnWall(c,132,12,88,deck.run,deck.lift,gold,14);
-  roofPlane(c,4,12,deck,'#794452',gold,true);
+  const {eave,run,fanWidth,fanHeight,fanRun,centers,gallery}=marketRoof;
+  const deck=streetJoin(4,132,132+run,eave,88);
+  panel(4,eave,deck.face,27-eave,'#603e4e');
+  returnWall(c,132,eave,88,deck.run,deck.lift,gold,14,[[14,6],[29,14],[65,14]]);
+  roofPlane(c,4,eave,deck,'#794452',gold);
+  for(const [left,right] of gallery){
+    for(const bay of facadeRow(left,right,6)){
+      recessedSash(c,bay.x,14,bay.width,5.5,false,gold,.4);
+    }
+  }
   frontLedge(c,4,22,128,2,'#884942',gold);
-  for(const [left,right] of [[5,12],[35,46],[89,94],[117,131]]){
-    const count=Math.max(1,Math.floor((right-left)/5));
-    const pitch=(right-left)/count;
-    for(let i=0;i<count;i++){
-      recessedSash(c,left+i*pitch+.65,14,pitch-1.3,6,false,gold);
+  // Both condensers sit on the roof, with the entire clerestory below.
+  for(const x of centers){
+    roofFixture(c,x-fanWidth/2,eave,fanWidth,fanHeight,fanRun,'#635975',gold);
+    panel(x-4.25,rotorY-4,8.5,8,'#111d36');
+    for(const dx of [-8,5]){
+      box(x+dx,4,3,6,ink);
+      for(let j=0;j<4;j++)box(x+dx,4.2+j*1.5,3,.65,'#abc3c9');
     }
   }
-  for(const x of marketFans){
-    roofFixture(c,x-9,22,18,16,3,'#685c72',gold);
-    panel(x-6,rotorY-6,12,12,'#171c36');
-    for(let u=0;u<4;u++)box(x-5+u*3,20,2,.8,gold);
-    for(const side of [-1,1]){
-      box(x+side*7-.65,9,1.3,10,'#332c4a');
-      box(x+side*7-.65,9,.5,10,'#bc99a0');
-    }
-  }
-  roofFixture(c,119,11,6,9,2,'#696a78',ivory);
-  for(let i=0;i<3;i++)box(120,4+i*2,4,1,ink);
+  roofFixture(c,119,eave,6,8,2,'#696a78',ivory);
+  for(let i=0;i<3;i++)box(120,5+i*2,4,1,ink);
   for(const x of [9,28,91,110]){
     panel(x-1,28,17,17,'#693e45');
     recessedSash(c,x,29,15,14,x===28,gold);
@@ -1363,21 +1360,20 @@ function motion(c: C, id: string, t: number, night: number) {
   } else if (id === 'vice') {
     c.save();
     c.scale(1, marketScale);
-    for(const x of marketFans){
+    for(const [i,x] of marketRoof.centers.entries()){
       c.save();
       c.translate(x,rotorY);
       const m=c.getTransform();
-      // Compensate for the packed market elevation before rotation.
+      // Keep the circular swept area inside the socket at every zoom.
       c.scale(Math.min(1,m.d/m.a),Math.min(1,m.a/m.d));
-      c.rotate(t*(x===marketFans[0]?3:4));
-      for(let i=0;i<4;i++){
-        box(-1,-5,2,4,'#77819c');
-        box(-1,-5,.65,4,'#d7e4f2');
-        box(-.35,-5,1.35,.8,'#a8bfd4');
-        c.rotate(Math.PI/2);
+      c.rotate(t*(3+i));
+      for(let blade=0;blade<5;blade++){
+        shape('#869ab2',-.5,-.4,-1.2,-2.35,-.65,-3.3,.8,-3.1,.45,-1);
+        box(-.6,-3.1,1.2,.48,'#d4ebed');
+        c.rotate(Math.PI*2/5);
       }
-      box(-1.3,-1.3,2.6,2.6,ink);
-      box(-.85,-.85,1.7,1.7,ivory);
+      box(-.8,-.8,1.6,1.6,ink);
+      box(-.45,-.45,.9,.9,ivory);
       c.restore();
     }
     const beat = Math.floor(t * 5);

@@ -280,7 +280,19 @@ export function roofFixture(c:CanvasRenderingContext2D,x:number,base:number,
   const join=streetJoin(x,x+width,x+width+run,top,base);
   c.fillStyle='#10193566';
   c.fillRect(x-.4,base-.5,width+.8,.9);
-  returnWall(c,x+width,top,base,run,join.lift,trim,height);
+  // Equipment is folded metal, never an occupied storey. Keep the casing
+  // colour on the shaded return and carry the cap down its projected edge.
+  c.save();
+  c.translate(x+width,top);
+  c.transform(1,-deckSlope,0,1,0,0);
+  c.fillStyle=metal;
+  c.fillRect(0,0,run,height);
+  c.fillStyle='#0c152b88';
+  c.fillRect(0,0,run,height);
+  corner(c,run,height);
+  c.fillStyle=trim;
+  c.fillRect(0,0,run,.45);
+  c.restore();
   roofPlane(c,x,top,join,metal,trim);
   c.fillStyle='#152038';
   c.fillRect(x,top,width,height);

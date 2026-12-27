@@ -16,6 +16,10 @@ function entrance(lot: Plot['lot'], art: Plot['art'], x:number, y:number, width=
   ]};
 }
 export const marketScale = .8;
+export const marketRoof = {
+  eave:12, run:4, fanRun:2.4, fanHeight:9.5, fanWidth:18,
+  centers:[23,103], gallery:[[5,46],[90,131]],
+} as const;
 export const camp = { doors:[28,74,120], sill:68, walk:81, patio:99 } as const;
 export const guardLane = { sill:95, crossing:123 };
 export const eastLots: Record<string, Plot> = {

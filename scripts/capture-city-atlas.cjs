@@ -118,8 +118,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(eastern){
-        for(const site of ['borough','redstreet','trailers','island','vice']){
+        for(const site of ['borough','redstreet','trailers','island','vice','base']){
           const {lot:[cx,base,w,h]}=town.eastLots[site];
+          if(site==='vice')for(const t of [0,.19,.41]){
+            c.reset();
+            paint(cx,base-h*.89,t,'none',13,450/w,false);
+            frames['fans-'+t]=canvas.toDataURL();
+          }
           for(const [key,hour,t,sky] of [['day',13,0,''],['night',23,2,''],['rain',18.6,9,'rain']]){
             c.reset();
             paint(cx,base-h*.5,t,'none',hour,Math.min(445/w,250/(h*town.groundPitch)),false,sky);

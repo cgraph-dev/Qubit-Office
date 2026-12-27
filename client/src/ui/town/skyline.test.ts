@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { displayFront, storefronts, workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
+import { streetJoin } from "./blockDepth";
+import { marketRoof, displayFront, storefronts, workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -177,5 +178,19 @@ it('keeps eastern shop reveals inside the canopy, posts and sill',()=>{
       expect(panes[i].x+panes[i].width+.6).toBeLessThan(post-.6);
       expect(panes[i+1].x-.6).toBeGreaterThan(post+.6);
     });
+  }
+});
+
+it('fits both condenser casings on the market roof clear of the sign and gallery',()=>{
+  const {centers,fanWidth,fanRun,fanHeight,eave,run,gallery}=marketRoof;
+  expect(fanRun).toBeLessThanOrEqual(run);
+  for(const [i,x] of centers.entries()){
+    const left=x-fanWidth/2;
+    const edge=left+fanWidth;
+    const cap=streetJoin(left,edge,edge+fanRun,eave-fanHeight,eave);
+    expect(eave-fanHeight-cap.lift).toBeGreaterThan(0);
+    expect(left).toBeGreaterThan(gallery[i][0]);
+    expect(edge+fanRun).toBeLessThan(gallery[i][1]);
+    expect(eave+.4).toBeLessThan(14-.4);
   }
 });
