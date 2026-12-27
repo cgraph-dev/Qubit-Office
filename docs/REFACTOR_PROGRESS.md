@@ -486,3 +486,17 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   stadium window at night in this camera view.
 - [ ] Individual checks of other small props, moving crowds in weather
   and sustained frame timing are still open.
+
+### Recreation and harbor lighting — 2026-12-27
+
+- [x] Reserve full pole silhouettes at stadium, court, pool and park. Try the
+  opposite verge when the near side conflicts. The stadium entrance stays lit.
+- [x] Align the park, farm and garden bench lights to fixture positions. Use
+  shared clear panes for the barn and harbor office dormers.
+- [x] At e34b5658 typecheck, production build and 161 tests in 17 files passed.
+  Chromium passed 24 aperture checks, 41 distinct displays and 34 sites
+  at day, dusk and night. Reviewed eight exterior views across day, night
+  and rain. Evidence in ~/Projects/Qubit-City-Review/window-frames/verge/
+  includes comparison.jpg (e794279f on left) and weather.jpg.
+- [ ] Other small props, simultaneous crowd and weather combinations, and
+  sustained performance remain outside this capture set.
