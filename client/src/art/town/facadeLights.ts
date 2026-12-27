@@ -158,8 +158,10 @@ export function illuminate(c:C,t:number,night:number,streetMask?:Path2D) {
         phase+=2.39996;
         if(intensity<.2)continue;
         const u=x+w/2,v=y+h/2;
-        if(matrix.a*u+matrix.e < -32 || matrix.a*u+matrix.e > c.canvas.width+32 ||
-           matrix.d*v+matrix.f < -32 || matrix.d*v+matrix.f > c.canvas.height+32)continue;
+        // Window visibility already uses the full opening in paintWindows.
+        // A centre test here would switch broad panes off at screen edges.
+        if(roof && (matrix.a*u+matrix.e < -32 || matrix.a*u+matrix.e > c.canvas.width+32 ||
+           matrix.d*v+matrix.f < -32 || matrix.d*v+matrix.f > c.canvas.height+32))continue;
         const pulse = .5+.5*Math.sin(t*(roof?1.8:.62)+phase);
         c.globalAlpha=night*intensity*.95*(.76+.24*pulse);
         if(tile) {

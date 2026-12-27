@@ -168,6 +168,13 @@ export function paintWindows(
   const m = c.getTransform();
   const active = visit && visit.elapsed < 5.8 ? lookout(sprite, windows) : null;
   const [frame,trim,brass]=finishes[windows.style];
+  // Map the viewport back to backing pixels once per sprite. Retain a
+  // pixel of bleed and keep rotated or mirrored draws on the full path.
+  const aligned=m.a>0 && m.d>0 && !m.b && !m.c;
+  const leftEdge=aligned ? -m.e/m.a-1 : -Infinity;
+  const rightEdge=aligned ? (c.canvas.width-m.e)/m.a+1 : Infinity;
+  const topEdge=aligned ? -m.f/m.d-1 : -Infinity;
+  const bottomEdge=aligned ? (c.canvas.height-m.f)/m.d+1 : Infinity;
   let phase = windows.phase;
   for (const pane of windows.panes) {
     if (pane.light) pane.light.intensity=0;
@@ -175,6 +182,8 @@ export function paintWindows(
     const { x, y, w, h, warm, small } = pane;
     phase += 2.39996;
     // Approach behind the glass, reach for the sash, lift, wave, lower and leave.
+    // Advance the circuit phase even offscreen to avoid flicker on pan.
+    if(x+w<leftEdge || x>rightEdge || y+h<topEdge || y>bottomEdge)continue;
     const actor = pane === active ? visit : undefined;
     const reach = actor
       ? Math.max(0, Math.min(1, (actor.elapsed - 0.65) / 0.85, (5.1 - actor.elapsed) / 0.85))
@@ -206,8 +215,7 @@ export function paintWindows(
     if (!actor && Math.min(m.a * w, m.d * h) < (small ? 8 : 4)) continue;
     // Crop in screen proportions so narrow sashes never compress furniture.
     const size = Math.min(m.a*w,m.d*h);
-    if (!actor && size>8 && m.e+m.a*(x+w)>0 && m.e+m.a*x<c.canvas.width &&
-        m.f+m.d*(y+h)>0 && m.f+m.d*y<c.canvas.height) {
+    if (!actor && size>8) {
       const room=streetRoom(windows.id,'window',pane.layout);
       const scale=Math.max(m.a*w/room.width,m.d*h/room.height);
       const sw=m.a*w/scale, sh=m.d*h/scale;
