@@ -1,9 +1,10 @@
-import { hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
+import { bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
 import { streetProp } from './streetProps';
 import { basin } from './fountain';
-import { bed } from '../../art/town/horticulture';
+import { lotFloor } from '../../art/town/surfaces';
+import { bed, seat } from '../../art/town/horticulture';
 
 type C=CanvasRenderingContext2D;
 export function hillGround(c:C){
@@ -111,6 +112,15 @@ export function hillGround(c:C){
   c.ellipse(402,-288,38,30,0,0,Math.PI*2);
   c.fillStyle=stone;
   c.fill();
+  // The garden is continuous behind the houses, split only by the public paths.
+  for(const [l,t,r,b] of hillBlocks){
+    if(l===288 && b===-248){
+      for(const x of [l+8,456])for(const y of [t+8,-281])
+        lotFloor(c,'grass',x,y,52,25,5);
+    }else{
+      lotFloor(c,'grass',l+7,t+7,r-l-14,b-t-14,6);
+    }
+  }
   basin(c,402,-288);
   for(const x of [310,468])for(const y of [-299,-262])bed(c,x,y,26,2);
   c.restore();
@@ -127,19 +137,95 @@ export function hillPlanting(c:C){
   for(const x of [-82,-17])for(let i=0;i<5;i++){
     tree(x+Math.sin(i)*4,-302+i*18,i%2===0,.52+i*.03);
   }
+  c.save();
+  const shrub=(x:number,y:number,k:number)=>{
+    const s=streetProp('bush',x,y,x+y);
+    c.drawImage(s.canvas,x-s.ax*k,y-s.ay*k,s.width*k,s.height*k);
+  };
   for(const [l,t,r,b] of hillBlocks){
     if(l===288&&b===-248){
       for(const x of [314,338,466,490])for(const y of [-302,-265])tree(x,y,x===338||x===466,.57);
       continue;
     }
-    for(const x of [l+13,r-13])tree(x,t+52,true,.56);
+    // Trees and hedges frame the rear gardens and the narrow side yards.
+    for(let x=l+13;x<r-9;x+=10)shrub(x,t+14,.58);
+    for(const x of [l+13,r-13]){
+      tree(x,t+32,false,.49);
+      tree(x,t+54,true,.56);
+      shrub(x,t+63,.64);
+    }
     for(const {x,lane} of hillHomes.filter(h=>h.lane===b&&h.x>l&&h.x<r)){
       c.save();
+      if(x+52<r-18){
+        for(let v=t+24;v<b-11;v+=8)shrub(x+26,v,.43);
+        tree(x+26,t+40,false,.37);
+      }
       c.translate(x,lane-10);
       c.scale(.48,.48);
       for(const u of [-39,14])bed(c,u,0,25,x%3);
       c.restore();
     }
   }
-  for(let i=0;i<31;i++)tree(42+23*i,-519+3*Math.sin(i),i%3===0,.52+.11*(i%3));
+  bluffShore(c,tree,shrub);
+  c.restore();
+}
+
+// Coastal shelter belt. Leave the west portal and both pairs of ramps open.
+function bluffShore(c:C,tree:(x:number,y:number,pine:boolean,k:number)=>void,
+  shrub:(x:number,y:number,k:number)=>void){
+  for(let j=0;j<3;j++){
+    for(let i=0;i<9;i++){
+      const x=-19-j*16+3*Math.sin(i), y=-476+i*13+j*15;
+      if(y>=-369)continue;
+      tree(x,y,(i+j)%3===0,.54+.23*Math.cos(i*j+2));
+      shrub(x+4,y+2,.54);
+    }
+  }
+  for(const [left,right] of [[16,62],[282,534],[706,746]]){
+    for(let x=left;x<right;x+=13){
+      const offset=4*Math.sin(x);
+      tree(x,-522+offset,x%3===0,.49+.16*Math.cos(x));
+      shrub(x+3,-515,.63);
+    }
+  }
+  // Low rock outcrops on the wider western bank, below the view from the bench.
+  for(const [x,y,k] of [[99,-541,.66],[105,-539,.4],[124,-544,.5],[208,-542,.61],
+    [215,-541,.42],[246,-543,.72],[251,-540,.43],[327,-534,.63],[346,-533,.55]]){
+    const rock=streetProp('rock',x,y,x);
+    c.drawImage(rock.canvas,x-rock.ax*k,y-rock.ay*k,rock.width*k,rock.height*k);
+    shrub(x-6,y+1,.36);
+  }
+  for(const [l,r] of bluffDecks){
+    const mid=(l+r)/2;
+    const rect=(x:number,y:number,w:number,h:number,color:string)=>{
+      c.fillStyle=color;
+      c.fillRect(x,y,w,h);
+    };
+    // Two access spurs and a deeper central viewing bay.
+    for(const x of [l,r]){
+      rect(x-7,-528,14,18,'#674338');
+      for(let y=-525;y<-510;y+=3)rect(x-6,y,12,2.6,'#cf9360');
+    }
+    for(let x=l-7;x<r+7;x+=3){
+      const top=Math.abs(x-mid)<23?-541:-535;
+      const w=Math.min(3,r+7-x);
+      rect(x,top,w,-519-top,'#563c3b');
+      rect(x,top+1,w-.3,-522-top,x%2?'#c08854':'#d99e69');
+      rect(x,top+1,.5,-522-top,'#f1bf83');
+    }
+    for(const [a,b,y] of [[l-7,mid-23,-535],[mid-23,mid+23,-541],[mid+23,r+7,-535]]){
+      rect(a,y-2,b-a,2,'#48353a');
+      rect(a,y-2,b-a,.6,'#ffc980');
+      for(let x=a;x<b;x+=11){
+        rect(x,y-4,2,6,'#443440');
+        rect(x,y-4,2,1.3,'#ffde87');
+      }
+    }
+    c.save();
+    c.translate(mid,-535);
+    c.scale(.52,.52);
+    seat(c,0,0);
+    c.restore();
+    for(let x=l+16;x<=r-16;x+=10)shrub(x,-513,.51);
+  }
 }

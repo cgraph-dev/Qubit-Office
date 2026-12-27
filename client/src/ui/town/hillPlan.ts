@@ -40,3 +40,8 @@ for(const lane of [-376,-248]){
 }
 hillCrossings.push([4,-376,4,-328],[800,-376,800,-328]);
 hillWalks.push(...hillCrossings);
+
+// Both ends open onto the north sidewalk. The pier rail never crosses a ramp.
+export const bluffDecks = [[80,264],[552,688]] as const;
+export const bluffWalks = bluffDecks.map(([l,r])=>[l,-504,l,-528,r,-528,r,-504]);
+hillWalks.push(...bluffWalks);

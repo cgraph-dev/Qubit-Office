@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {hillCrossings,hillHomes,hillWalks} from './hillPlan';
+import {bluffDecks,hillCrossings,hillHomes,hillWalks} from './hillPlan';
 import {directions,walking,streetFleet} from './harbor';
 
 it('connects each Hillside crossing and every trail landing to the old creek path',()=>{
@@ -57,4 +57,17 @@ it('gives through traffic priority over a local car entering the west junction',
   vehicles.advance(.05,[]);
   expect(local.speed).toBeLessThan(5);
   expect(highway.speed).toBe(24);
+});
+
+it('routes visitors to both bluff decks and out the other ramp',()=>{
+  for(const [l,r] of bluffDecks){
+    const mid=l+r;
+    for(const x of [l,r]){
+      const route=directions(mid,-1056,x*2,-1008);
+      expect(route.slice(-2)).toEqual([x*2,-1008]);
+      expect(route.some((u,i)=>i%2===0 && u===x*2 && route[i+1]<=-1048)).toBe(true);
+      for(let y=-528;y<=-504;y+=4)expect(walking.walkable(x/4,y/4)).toBe(true);
+      expect(route.filter((_,i)=>i%2===1).every(y=>y<=-1008)).toBe(true);
+    }
+  }
 });
