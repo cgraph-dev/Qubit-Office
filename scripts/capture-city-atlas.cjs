@@ -24,6 +24,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {harbor,width,height,lots} from './harbor';
     export {shoreActivity} from './expansion';
     export {paintActivity} from './activityScene';
+    export {greenhouseGates} from './conservatory';
     export {clubDecks} from './marinaPlan';
     export {seafront} from './resortLayout';
     export {prepareLights} from '../../art/town/facadeLights';
@@ -106,10 +107,21 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           views['club'+kind]=[x,face-(kind==='sailing'?34:19)];
         Object.assign(views,{
           florist:[236,369],coffeeRoom:[120,387],clockPavilion:[551,69],
-          palms:[1480,463],orchids:[1552,463],ferns:[1336,551],nursery:[1404,551],
           cafeDepth:[120,387,409],floristDepth:[236,369,389],clockDepth:[551,69,90],
           fernDepth:[1336,551,572],
         });
+        for(const {room,x,y} of town.greenhouseGates){
+          views[room]=[x,y-21];
+          const poses=new Set();
+          for(const amount of [0,.5,1]){
+            c.reset();
+            paint(x,y-11,11,'none',23,8,false,'',new Map([['home/'+x+'/'+y,amount]]));
+            const png=canvas.toDataURL();
+            frames[room+'-door-'+amount]=png;
+            poses.add(png);
+          }
+          if(poses.size!==3)throw Error(room+' door pose repeated');
+        }
         views.catchRow=[865,686];
         views.gardenRow=[865,741];
         views.stallCrowd=[884,686,702];

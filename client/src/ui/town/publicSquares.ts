@@ -91,8 +91,9 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   // Cache each opaque shell in its own local canvas. A single depth key
   // keeps pedestrians out of the gap between the backing wall and glass.
   type Brush=CanvasRenderingContext2D;
+  type Pane=(left:number,top:number,w:number,h:number)=>void;
   function elevation(x:number,y:number,half:number,height:number,bulbs:Bulb[],
-    build:(g:Brush,pane:(left:number,top:number,w:number,h:number)=>void)=>void,
+    build:(g:Brush,pane:Pane)=>void,
     detail?:(g:Brush,t:number,n:number,doors:Map<string,number>)=>void){
     const image=document.createElement('canvas');
     image.width=half*2*3;
@@ -114,7 +115,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   }
   // Two equal pairs flank the sign pier. Both the painted frames and
   // the live reflections stop before the emblem and the awning.
-  function shop(c:Brush,pane:(x:number,y:number,w:number,h:number)=>void,
+  function shop(c:Brush,pane:Pane,
     x:number,eave:number,bottom:number,width:number,frame:string,trim:string){
     const {box}=tools(c);
     const join=streetJoin(x,x+width,x+width+5,eave,bottom);
@@ -123,7 +124,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     box(x,eave,width,bottom-eave,'#222238');
     box(x+1,eave+1,width-2,bottom-eave-2,frame);
     box(x,eave,width,1,trim);
-    const bay=(width/2-12-3-1)/2;
+    const bay=(width/2-16)/2;
     for(const start of [x+3,x+width/2+12]){
       for(const offset of [0,bay+1])pane(start+offset,eave+2,bay,11);
     }
@@ -134,7 +135,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     ledge(c,x-1,eave+15,width+2,2,frame,trim);
   }
   floor(194,355,84,38,'grove');
-  elevation(236,389,42,48,[[-21,-15,14,.6],[21,-15,14,.6]],(g,pane)=>{
+  elevation(236,389,42,48,[],(g,pane)=>{
     const {box,oval}=tools(g);
     shop(g,pane,201,348,389,70,'#205264','#ffda91');
     box(203,365,66,22,'#cd8558');
@@ -165,7 +166,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   butterflies(247,456);
   // Old campus grounds, a clock pavilion and a stepped reading terrace.
   floor(520,38,70,62,'civic');
-  elevation(551,90,35,51,[[0,-25,15,.78],[-17,-14,10,.53],[16,-14,10,.53]],(c,pane)=>{
+  elevation(551,90,35,51,[],(c,pane)=>{
     const {box,oval}=tools(c);
     const pavilion=streetJoin(525,576,583,60,90);
     returnWall(c,576,60,90,pavilion.run,pavilion.lift,'#ddbc79',15);
@@ -274,7 +275,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   for(const house of greenhouseGates){
     const {x,y}=house;
     const address='home/'+x+'/'+y;
-    elevation(x,y,28,50,[[-14,-24,14,.55,'mint'],[14,-24,14,.55,'mint']],
+    elevation(x,y,28,50,[[-14.5,-23.65,7,.28,'mint'],[14.5,-23.65,7,.28,'mint']],
       g=>conservatory(g,house),(g,t,n,doors)=>{
       houseLights(g,house,t,n,doors.get(address));
     });
