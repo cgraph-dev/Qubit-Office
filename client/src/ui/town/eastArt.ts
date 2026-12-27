@@ -1606,7 +1606,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     beginWindows(sprite, id);
     // Request CPU backing for the oversized terminal. WebKit can drop the
     // accelerated wall layer while still painting the live windows beneath it.
-    const g = sprite.getContext('2d', {willReadFrequently: sprite.width > 4096})!;
+    const g = sprite.getContext('2d', {willReadFrequently: id==='airport' || sprite.width > 4096})!;
     g.scale(sprite.width/width, sprite.height/height);
     registerGround(g,[x-w/2,y-h,w,h],width,height);
     g.save();
@@ -1655,7 +1655,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     if(!small){
       small=document.createElement('canvas');
       small.width=Math.ceil(w); small.height=Math.ceil(h);
-      const reduced=small.getContext('2d')!;
+      const reduced=small.getContext('2d', {willReadFrequently:true})!;
       reduced.imageSmoothingQuality='high';
       reduced.drawImage(sprite,0,0,small.width,small.height);
       smallWalls.set(sprite,small);

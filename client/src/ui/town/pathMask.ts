@@ -19,7 +19,7 @@ export function terrainProbe(ctx: CanvasRenderingContext2D) {
       const surface = document.createElement('canvas');
       surface.width = w;
       surface.height = h;
-      const g = surface.getContext('2d')!;
+      const g = surface.getContext('2d', { willReadFrequently:true })!;
       const t = ctx.getTransform();
       g.setTransform(t.a/scale,t.b/scale,t.c/scale,t.d/scale,t.e/scale,t.f/scale);
       g.lineCap = ctx.lineCap;
@@ -28,6 +28,7 @@ export function terrainProbe(ctx: CanvasRenderingContext2D) {
       if (fill) g.fill(path);
       else g.stroke(path);
       data = g.getImageData(0,0,w,h).data;
+      surface.width = surface.height = 0;
       styles.set(key, data);
     }
     const offset = 4 * (Math.floor(y/scale)*w + Math.floor(x/scale)) + 3;

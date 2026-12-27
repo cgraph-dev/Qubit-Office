@@ -301,7 +301,7 @@ export function* headlands() {
   const distant = document.createElement('canvas');
   distant.width = cityWidth + 2*margin.side;
   distant.height = margin.north + 800;
-  const grove = distant.getContext('2d')!;
+  const grove = distant.getContext('2d', { willReadFrequently: true })!;
   grove.scale(1,groundPitch ** -1);
   for (const [i,{x,y,k,ax,ay,canvas}] of forest.entries()) {
     if(i%512===0) yield;

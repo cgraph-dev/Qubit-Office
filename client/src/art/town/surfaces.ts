@@ -47,7 +47,7 @@ export function groundFinish(c: CanvasRenderingContext2D, style: Finish | 'grass
 function buildTexture(style:keyof typeof paving) {
   const tile = document.createElement('canvas');
   tile.width = tile.height = TILE * (style === 'grass' ? 64 : 16);
-  const g = tile.getContext('2d')!;
+  const g = tile.getContext('2d', { willReadFrequently:true })!;
   if (style === 'grass') {
     g.fillStyle = terrainPattern(g, 'meadow', 1);
     g.fillRect(0,0,tile.width,tile.height);

@@ -19,7 +19,9 @@ export function* groundTiles(source: HTMLCanvasElement) {
       const preview = document.createElement('canvas');
       preview.width = Math.ceil(tile.width/4);
       preview.height = Math.ceil(tile.height/4);
-      const small = preview.getContext('2d')!;
+      // Match the CPU-backed ground cache. WebKit can lose GPU-only source
+      // canvases while composing the full island overview.
+      const small = preview.getContext('2d', { willReadFrequently: true })!;
       small.imageSmoothingQuality = 'medium';
       small.drawImage(tile,0,0,preview.width,preview.height);
       tiles.push({ tile, preview, x, y });

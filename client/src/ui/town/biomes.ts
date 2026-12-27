@@ -84,7 +84,7 @@ export function regionalTree(s: Sprite, pine: boolean, x: number, y: number) {
   const canvas = document.createElement('canvas');
   canvas.width = width * 3;
   canvas.height = height * 3;
-  const c = canvas.getContext('2d')!;
+  const c = canvas.getContext('2d', { willReadFrequently: true })!;
   c.scale(3, 3);
   c.translate(s.ax, s.ay);
   c.scale(Math.min(s.ax, width - s.ax) / 16, s.ay / 42);

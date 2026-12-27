@@ -69,7 +69,7 @@ function tile(kind: Kind) {
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
-  const g = canvas.getContext('2d')!;
+  const g = canvas.getContext('2d', { willReadFrequently: true })!;
   const {base, seed} = terrainMaterials[kind];
   const rand = mulberry32(seed);
   g.fillStyle = base;

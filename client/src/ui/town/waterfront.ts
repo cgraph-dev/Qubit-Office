@@ -784,7 +784,7 @@ export function ocean() {
     // once, then cache the phase rather than running per-pixel work at zoom.
     tile.width = 192;
     tile.height = 112;
-    const g = tile.getContext('2d')!;
+    const g = tile.getContext('2d', { willReadFrequently: true })!;
     const phase = (frame * Math.PI) / 8;
     const tau = 2 * Math.PI;
     function node(i: number, j: number) {

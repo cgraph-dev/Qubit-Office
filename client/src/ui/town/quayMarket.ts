@@ -101,7 +101,7 @@ export function drawStall(c:Brush,stall:Stall){
     image=document.createElement('canvas');
     image.width=36*5;
     image.height=40*5;
-    const g=image.getContext('2d')!;
+    const g=image.getContext('2d', { willReadFrequently: true })!;
     g.scale(5,5);
     g.translate(18,36);
     paintStall(g,stall);
