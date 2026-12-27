@@ -876,3 +876,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Fit retail glazing between piers and trim, separate the Café planters and counter, bind steam to the four cups and remove superseded branches for QX, FX and Market.
 - [x] CITY_RETAIL=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg and weather.jpg against e874381a under ~/Projects/Qubit-City-Review/window-frames/retail/. Checked steam.jpg after widening the counter view and adjusting particle visibility. 45 current frames in Chromium, Firefox and WebKit. Typecheck, 178 focused tests across 15 files, build and diff check passed.
 - [ ] Other exterior families and physical-device motion checks remain open.
+
+### School, barracks and prison
+- [x] Reserve the school clock and rail clearances, align both watch galleries and transoms with their garage bays, and fit prison observation windows between tower returns. Preserve the visitor clip and cell grille anchors.
+- [x] CITY_INSTITUTIONS=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg and weather.jpg against 6ea62fad under ~/Projects/Qubit-City-Review/window-frames/institutions/. Corrected the clipped western gallery opening and inspected towers.jpg after recapture. 12 baseline and 36 current frames in Chromium, Firefox and WebKit. Typecheck, 181 focused tests across 15 files, build and diff check passed.
+- [ ] Investigate vegetation visible over roads in the WebKit base roof view. Other exterior families and physical-device motion checks remain open.

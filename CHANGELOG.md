@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta as janelas da escola, alinha as galerias da base militar às garagens e encaixa as janelas da prisão entre as torres.
 - Cidade — ajusta as vitrines e as molduras do banco, do restaurante e do café, com floreiras e vapor nas xícaras.
 - Cidade — ajusta as janelas da prefeitura, do teatro e do hotel e separa as suítes da placa de entrada.
 - Cidade — ajusta os caixilhos de seis fachadas comerciais, o frontão do relógio da QX e o espaço sob as marquises da FX.
