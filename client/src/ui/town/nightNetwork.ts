@@ -116,9 +116,22 @@ export function lightSites() {
 }
 
 let sites: Point[] | undefined;
+// Two reusable heads replace a viewport-sized glow canvas that had to
+// be cleared, repainted and composited on every pan and zoom frame.
+function streetHead(path:boolean){
+  const radius=path?16:23;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=radius*8;
+  const g=canvas.getContext('2d')!;
+  g.scale(4,4);
+  lamp(g,radius,radius,radius,.34,'amber');
+  lamp(g,radius,radius,path?7:10,.82,'amber');
+  g.fillStyle=path?'#fff4cf':'#fff8d8';
+  g.fillRect(radius-2,radius-1,4,3);
+  return {canvas,radius};
+}
 export function streetLighting(){
-  let cache: HTMLCanvasElement | undefined;
-  let previous='';
+  let heads:{path:ReturnType<typeof streetHead>;road:ReturnType<typeof streetHead>}|undefined;
   return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow', wet=false, time=0, sparse=false)=>{
     if(night<.02)return;
     const {width,height}=c.canvas;
@@ -152,36 +165,19 @@ export function streetLighting(){
       c.restore();
       return;
     }
-    const key=[width,height,m.a,m.d,m.e,m.f].join('/');
-    cache ??= document.createElement('canvas');
-    const g=cache.getContext('2d')!;
-    if(key!==previous || g.isContextLost?.()){
-      if(cache.width!==width)cache.width=width;
-      if(cache.height!==height)cache.height=height;
-      g.resetTransform();
-      g.clearRect(0,0,width,height);
-      g.setTransform(m);
-      g.scale(2,2);
-      for(const {x,y,path} of sites ??= lightSites()){
-        const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
-        if(u < -70*m.a || u > width+70*m.a || v < -65*m.d || v > height+90*m.d)continue;
-        const h=path?9:15;
-        // A tight white filament inside a broader amber halo. Ground
-        // reflections are already behind traffic in the fixture pass.
-        lamp(g,x,y-h,path?16:23,.34,'amber');
-        lamp(g,x,y-h,path?7:10,.82,'amber');
-        g.fillStyle=path?'#fff4cf':'#fff8d8';
-        g.fillRect(x-2,y-h-1,4,3);
-      }
-      // Warm spill belongs to the two wall sconces, clear of the doorway.
-      for(const {x,y} of porchLights)lamp(g,x,y,8,.52,'amber');
-      previous=key;
-    }
+    heads??={path:streetHead(true),road:streetHead(false)};
     c.save();
-    c.resetTransform();
+    c.scale(2,2);
     c.globalAlpha=night;
     c.globalCompositeOperation='screen';
-    c.drawImage(cache,0,0);
+    for(const {x,y,path} of sites ??= lightSites()){
+      const {canvas,radius}=path?heads.path:heads.road;
+      const top=y-(path?9:15);
+      if(m.e+2*(x+radius)*m.a<0 || m.e+2*(x-radius)*m.a>width ||
+        m.f+2*(top+radius)*m.d<0 || m.f+2*(top-radius)*m.d>height)continue;
+      c.drawImage(canvas,x-radius,top-radius,radius*2,radius*2);
+    }
+    for(const {x,y} of porchLights)lamp(c,x,y,8,.52,'amber');
     c.restore();
   };
 }
