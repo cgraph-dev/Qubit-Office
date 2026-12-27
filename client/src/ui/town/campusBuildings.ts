@@ -15,6 +15,9 @@ import { furnish } from './courtyardFurniture';
 
 type Site = typeof campusFronts[number];
 const pad=4;
+const displayTop=-13, counter=-5, displayHeight=counter-displayTop;
+const lampY=(displayTop+counter)/2;
+
 const ivory='#fff0c7';
 const counterHalf=(room:Site['room'])=>room==='cafe'?19:13;
 
@@ -72,7 +75,7 @@ function elevation({room,half,height}:Site){
   box(-span-1,-16,2*span+2,14,ink);
   // The awning ends at -13 and the counter begins at -5. Keep the
   // shared live display entirely between those courses.
-  windowFrame(c,room,-span,-13,2*span,8);
+  windowFrame(c,room,-span,displayTop,2*span,displayHeight);
   for(const d of [-1,1]){
     const x=(span+2)*d;
     box(x-1,-24,2,23,trim);
@@ -81,9 +84,13 @@ function elevation({room,half,height}:Site){
   }
   ledge(c,-span-2,-15,2*span+4,2,trim,brass);
   if(dining){
-    furnish(c,'coffee_machine',-11,-5);
-    furnish(c,'plant_small',12,-5,'flower');
-    enamel(c,'hearth',0,-21);
+    furnish(c,'coffee_machine',-11,counter,undefined,displayHeight);
+    furnish(c,'plant_small',12,counter,'flower',displayHeight);
+    c.save();
+    c.translate(0,-20);
+    c.scale(.72,.72);
+    enamel(c,'hearth',0,0);
+    c.restore();
   }
   box(-span,-5,2*span,4,trim);
   for(let i=1-span;i<span;i+=3)box(i,-4,1.8,2,face);
@@ -108,14 +115,20 @@ export function campusBuildings():StreetLayer[]{
         paintWindows(c,sprite,-width/2,pad-h,width,h,t,n);
         // Keep the full display in view. The generic bottom crop of a
         // narrow opening cuts off bookshelves and tall plants.
-        c.drawImage(streetRoom(room,'window'),-span,-13,span*2,8);
-        glazing(c,-span,-13,span*2,8,t+x*.07,n*.52);
+        c.drawImage(streetRoom(room,'window'),-span,displayTop,span*2,displayHeight);
+        glazing(c,-span,displayTop,span*2,displayHeight,t+x*.07,n*.52);
         c.drawImage(sprite,-width/2,pad-h,width,h);
-        for(const d of [-1,1])sconce(c,d*lamps,-11,n);
+        for(const d of [-1,1]){
+          c.save();
+          c.translate(d*lamps,lampY);
+          c.scale(.55,.8);
+          sconce(c,0,0,n);
+          c.restore();
+        }
         c.restore();
       },
       glow(c,_t,n){
-        for(const d of [-1,1])lamp(c,2*(x+d*lamps),2*(y-11/groundPitch),19,n*.68);
+        for(const d of [-1,1])lamp(c,2*(x+d*lamps),2*(y+lampY/groundPitch),13,n*.5);
       },
     };
   });

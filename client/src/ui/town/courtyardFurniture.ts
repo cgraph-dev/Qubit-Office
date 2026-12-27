@@ -19,9 +19,11 @@ type C = CanvasRenderingContext2D;
 
 // One HQ tile is eight ground units. Place sprites by their feet, after the
 // pavement pass, so a path's soft edge never cuts through a chair or trunk.
-export function furnish(c:C,kind:FurnitureKind,x:number,y:number,variant?:string) {
+export function furnish(c:C,kind:FurnitureKind,x:number,y:number,variant?:string,maxHeight=Infinity) {
   const {canvas}=furnitureSprites(kind,variant,0,{seed:227}).base;
-  c.drawImage(canvas,x-canvas.width/4,y-canvas.height/2,canvas.width/2,canvas.height/2);
+  const scale=Math.min(.5,maxHeight/canvas.height);
+  const w=canvas.width*scale,h=canvas.height*scale;
+  c.drawImage(canvas,x-w/2,y-h,w,h);
 }
 function cafe(c:C,x:number,y:number) {
   furnish(c,'cafe_chair',x-10,y,'right');
@@ -60,9 +62,7 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
     });
     for(let j=0;j<10;j++)box(-20+j*4,-8,3,7,'#c1865b');
     ledge(c,-23,counter,46,2,shade,'#ffd181');
-    const machine=furnitureSprites('coffee_machine',undefined,0,{seed:227}).base.canvas;
-    const height=counter-top,width=height*machine.width/machine.height;
-    c.drawImage(machine,-9-width/2,top,width,height);
+    furnish(c,'coffee_machine',-9,counter,undefined,counter-top);
     furnish(c,'plant_small',-16,counter,'flower');
     gable(c,-24,valance-17,48,13,trim,shade,'#c6774b','#ffdd96',8);
     for(let j=0;j<9;j++){
