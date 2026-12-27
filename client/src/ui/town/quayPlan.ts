@@ -29,3 +29,16 @@ export const cargoStacks = [
   [30, 732, 1], [92, 732, 0], [179, 732, 1], [258, 732, 0],
   [30, 747, 3], [92, 747, 2], [179, 747, 3], [258, 747, 1],
 ] as const;
+
+export const cranes=[{x:14,dir:1},{x:300,dir:-1}] as const;
+export const cab={left:-7.5,top:-24.5,width:14,height:8,base:711};
+
+// Both canopy passes use full projected extents, including two units
+// of sway around the cab and the overhanging trolley beam.
+export function coversCrane(x:number,y:number,width:number,height:number){
+  if(y<cab.base-38 || y-height>cab.base-10)return false;
+  return cranes.some(site=>{
+    const local=(x-site.x)*site.dir;
+    return local+width/2>=-12 && local-width/2<=24;
+  });
+}

@@ -1,3 +1,4 @@
+import { coversCrane } from './quayPlan';
 import { finishPiers } from './pierJoints';
 import { coversTramDeck } from './throughTram';
 import { riverBed } from './fireflyRiver';
@@ -146,6 +147,7 @@ export function* coast(
       // The trunk may be outside the fire ring while the crown hides a seat.
       if (Math.abs(x-133)<18+k*s.width/2 && y>126 && y-s.ay*k/groundPitch<162) return;
       if (Math.abs(x-1464)<106+s.width*k/2 && y>215 && y-s.ay*k/groundPitch<354) return;
+      if (coversCrane(x,y,s.width*k,s.ay*k/groundPitch)) return;
       if (coversTramDeck(x, y, s.width*k, s.ay*k/groundPitch)) return;
       if (x > 2270 && y >= 76 && y - s.ay*k/groundPitch < 122) return;
       if (x >= 2240 && [132,556].some(lane => y >= lane-14 && y-s.ay*k/groundPitch <= lane+14)) return;

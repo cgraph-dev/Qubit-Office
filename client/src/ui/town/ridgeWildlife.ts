@@ -266,6 +266,9 @@ export function gondolas(c: C, t: number, night=0) {
     c.strokeStyle = '#253448';
     c.lineWidth = 1.1;
     c.stroke(cable);
+  }
+  // Both spans recede behind the glazing, even when cars pass.
+  for (const d of [-1,1]) {
     for (let i = 0; i < 3; i++) {
       const progress = (((t * 0.031 + i / 3) * d) % 1 + 1) % 1;
       const [x, y] = point(progress);

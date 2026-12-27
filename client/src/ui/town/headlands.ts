@@ -1,3 +1,4 @@
+import { coversCrane } from './quayPlan';
 import { fairLettering, fairSign } from './publicSigns';
 import { coversTramDeck } from './throughTram';
 import { shuttleRoad, terminalAccess } from './expansion';
@@ -264,6 +265,7 @@ export function* headlands() {
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
       if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
+      if (coversCrane(a,b,s.width*k,s.ay*k/groundPitch)) continue;
       if (coversTramDeck(a, b, s.width*k, s.ay*k/groundPitch)) continue;
       c.lineWidth = 48 + k * s.width;
       if (probe(north, px, py) || probe(north, px, py - s.ay*k)) continue;

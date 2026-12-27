@@ -1,3 +1,4 @@
+import { coversCrane, cranes } from './quayPlan';
 import { clearOfJoint, pierJoints } from './pierJoints';
 import { expect, it } from 'vitest';
 import { boardwalks, lighthouseBase, lighthouseSeat } from './geography';
@@ -91,4 +92,13 @@ it('keeps rails and posts out of pier turns, through spans and side branches',()
     }
   }
   expect(clearOfJoint(456,740)).toBe(true);
+});
+
+it('reserves the mirrored crane cabs and beams without clearing the whole verge',()=>{
+  for(const {x,dir} of cranes){
+    expect(coversCrane(x-dir*15,710,16,30)).toBe(true);
+    expect(coversCrane(x+dir*27,690,12,24)).toBe(true);
+    expect(coversCrane(x-dir*30,710,16,30)).toBe(false);
+    expect(coversCrane(x,755,16,30)).toBe(false);
+  }
 });

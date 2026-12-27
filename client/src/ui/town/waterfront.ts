@@ -13,7 +13,7 @@ import { ledge } from '../../art/town/roofForms';
 import { buoys, marker } from './seaLife';
 import { harborFleet } from './harborFleet';
 import { swimmer } from './summer';
-import { cargoStacks, freightAt, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
+import { cranes, cab, cargoStacks, freightAt, freightHalfWidth, freightLanes, shippingOffice } from './quayPlan';
 import { streetDoor } from './automaticDoor';
 import { entranceSteps } from '../../art/town/forecourt';
 import { masonry } from './materials';
@@ -32,8 +32,6 @@ function pen(c: C) {
     c.fillRect(x, y, w, h);
   };
 }
-const cranes=[{x:14,dir:1},{x:300,dir:-1}] as const;
-const cab={left:-7.5,top:-24.5,width:14,height:8,base:711};
 const cabLight=displayGlazing('port',cab.width,cab.height);
 const quayGlass=displayGlazing('port',14,13);
 const dormerGlass=displayGlazing('port',5,9);
@@ -89,6 +87,17 @@ export function dockLights():StreetLayer[] {
       c.save();
       c.translate(x*2,cab.base*2);
       c.scale(2*dir,2);
+      const r=pen(c);
+      r(-9,-26,17,14,ink);
+      r(-8,-25,15,12,'#dc833d');
+      windowFrame(c,'port',cab.left,cab.top,cab.width,cab.height,(u,v,w,h)=>{
+        r(u,v,w,h,'#37657a');
+        r(u,v,w,h*.4,'#a2deea');
+        r(u+w*.15,v,w*.12,h,'#abe8f666');
+        r(u+w*.65,v+h*.72,w*.35,h*.28,ink);
+      });
+      // The projected back edge of the sill must clear the glazing.
+      ledge(c,-9,-14,17,2,'#cf6735',sun);
       cabLight(c,cab.left,cab.top,t+x*.07,night);
       c.restore();
     },
@@ -331,16 +340,6 @@ export function dock(c: C) {
     for(let i=0;i<5;i++)stroke('M'+(-9+i*6)+' -28l3 -7l3 7',1.3,sun);
     r(-10,-36,32,1.2,'#ffe099');
     r(-10,-28,32,1,sun);
-    r(-9,-26,17,14,ink);
-    r(-8,-25,15,12,'#dc833d');
-    windowFrame(c,'port',cab.left,cab.top,cab.width,cab.height,(u,v,w,h)=>{
-      r(u,v,w,h,'#37657a');
-      r(u,v,w,h*.4,'#a2deea');
-      r(u+w*.15,v,w*.12,h,'#abe8f666');
-      r(u+w*.65,v+h*.72,w*.35,h*.28,ink);
-    });
-    // The projected back edge of the sill must clear the glazing.
-    ledge(c,-9,-14,17,2,'#cf6735',sun);
     c.restore();
   }
 }
