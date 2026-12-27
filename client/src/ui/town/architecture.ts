@@ -123,7 +123,6 @@ export function building(
       box(x, y, w, h, light);
       r(x + 1, y + 1, w - 2, h * 0.35, lit ? '#fff5b4' : '#92d6e0');
       if (w >= 4 && h >= 4) cutPane(c,x+1,y+1,w-2,h-2,lit,true);
-      if (w >= 5) r(x + w / 2, y + 1, 0.8, h - 1, ink);
       r(x - 1, y + h, w + 2, 1.6, cream);
     }
     r(x - 1, y + h + 1.6, w + 2, 1.3, '#21152f66');
@@ -267,7 +266,6 @@ export function building(
         const u=30+j*5.8;
         r(u,10,5.4,29,ink);
         cutPane(c,u+.6,11,4.2,25,j%3===0);
-        for (const v of [15,30]) r(u,v,5,.9,metal);
         r(u-.5,10,.65,28,accent);
       }
       for (const x of [4,74]) {
@@ -285,8 +283,6 @@ export function building(
           const u=left+i*7.4;
           r(u,57,7,34,ink);
           cutPane(c,u+.65,58,5.7,31,(i===1)===hall);
-          for (const v of [65,81]) r(u,v,7,1,metal);
-          r(u,66,7,.55,accent);
         }
         ledge(c,left-1,91,24,2,metal,cream);
       }
@@ -302,7 +298,6 @@ export function building(
         for(const u of [30,36,59,65]){
           r(u,7,5,41,ink);
           cutPane(c,u+.7,8,3.6,39,true);
-          r(u,34,5,1,accent);
         }
         ledge(c,27,6,46,2,metal,cream);
         r(42,6,16,43,stone);
@@ -589,7 +584,6 @@ export function building(
         for(let j=0;j<panes;j++){
           const u=left+1+j*step;
           cutPane(c,u,head+1,step-.8,sill-head-2,j===1,true);
-          r(u,head+1,.5,sill-head-2,'#adf0ff');
         }
         ledge(c,left-1,head,span+2,2,fire?'#912935':'#265579',gold);
         ledge(c,left-1,sill+1,span+2,1.5,trim,cream);
@@ -721,7 +715,6 @@ export function building(
         if (i<4) {
           const pane = Math.min(height,24*Math.sqrt(1-((i+1)*7/36)**2));
           cutPane(c,51+i*7,38-pane,5,pane-2,i===-3||i===2,true);
-          r(51+i*7,30,5,.9,'#254358');
         }
         r(49.5 + i * 7, 37 - height, 1, height, '#86c9ce');
         r(50.5 + i * 7, 37 - height, 1.5, height, ink);
@@ -821,7 +814,6 @@ export function building(
         r(x+1,top,18,91-top,'#146e9e');
         for(const d of [1,7,13]){
           cutPane(c,x+d,top,5.3,90-top,d===7,true);
-          r(x+d,top,.5,90-top,'#a9eeff');
         }
         r(x+1,top+4,18,1,gold);
         ledge(c,x-1,top,22,3,edge,'#8bd9f9');
@@ -938,18 +930,20 @@ export function building(
         }
       }
       // Build the side wings around their actual use. Broadcast glass
-      // spans both floors, theatre loggias have arched, recessed openings.
+      // follows the studio slabs. Theatre loggias have arched openings.
       const rise=signY-26;
       box(x,24,20,rise+2,frame);
       if (id==='studio'){
-        for(let bay=0;bay<3;bay++){
-          const u=x+1+bay*6;
-          cutPane(c,u,26,5,rise-2,bay===1,true);
-          r(u,26,.6,rise-2,'#b2f6ff');
-        }
-        for(const y of [26+rise*.35,26+rise*.72]){
-          ledge(c,x-1,y,22,2,'#28487b','#fbc279');
-          r(x+1,y+1,18,1,'#0c2747');
+        const floors=[26,26+rise*.35,26+rise*.72,signY];
+        for(let i=0;i<floors.length-1;i++){
+          const slab=floors[i],head=slab+(i?2:0),sill=floors[i+1]-2;
+          for(let bay=0;bay<3;bay++){
+            cutPane(c,x+1+bay*6,head,5,sill-head,bay===1,true);
+          }
+          if(i){
+            ledge(c,x-1,slab,22,2,'#28487b','#fbc279');
+            r(x+1,slab+1,18,1,'#0c2747');
+          }
         }
       } else if(id==='cinema' || id==='cabaret'){
         const rim=id==='cinema'?'#ffbf5b':'#fe84ad';
@@ -958,7 +952,6 @@ export function building(
           disc(u+4,32,3.5,'#ffecac');
           r(u,32,8,rise-8,rim);
           cutPane(c,u+1,32,6,rise-9,true,true);
-          for(let v=37;v<signY-4;v+=8)r(u,v,8,.8,frame);
         }
         ledge(c,x-1,signY-2,22,3,canopy,rim);
       } else if(id==='arcade'){

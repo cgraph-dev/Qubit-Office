@@ -6,7 +6,6 @@ import { finishes, districtStyle } from '../../world/layout/roomStyle';
 import { campusFronts } from './expansion';
 import type { StreetLayer } from './frontage';
 import { beginWindows, cutPane, paintWindows } from './windows';
-import { streetRoom } from './streetRooms';
 import { enamel, sconce } from './facadeGlass';
 import { lamp } from './lamplight';
 import { masonry } from './materials';
@@ -49,11 +48,11 @@ function elevation({room,half,height}:Site){
     for(const d of [-1,1]){
       const x=d*35;
       ledge(c,x-14,-25,28,10,'#245069',brass);
-      windowBay(x-10,-22,20,16,true);
+      windowBay(x-10,-19,20,13,true);
       for(let j=0;j<8;j++)box(x-12+3*j,-24,3,4,j%2?'#26685e':ivory);
     }
     wall(-23,46,41);
-    for(let i=0;i<4;i++)windowBay(-20+i*10.5,-39,8.5,12,i%3===0);
+    for(let i=0;i<4;i++)windowBay(-20+i*10.5,-39,8.5,9,i%3===0);
     for(let u=-21;u<22;u+=2)box(u,-30,.65,5,ink);
     box(-22,-30,44,1,brass);
     ledge(c,-24,-25,48,3,trim,brass);
@@ -61,14 +60,16 @@ function elevation({room,half,height}:Site){
   }else if(garden){
     // Sloping glazed roof with a bright ridge and narrow copper ribs.
     gable(c,-18,-height,36,height-23,'#94d4ca','#428697',trim,ivory,8);
-    for(const x of [-14,-7,0,7])windowBay(x,-23,6,6,false);
+    for(const x of [-15,-7,1,9])windowBay(x,-22,6,5,false);
   }else{
     gable(c,-18,-height,36,13,'#586a87','#293b56',face,brass,7);
     for(const x of [-14,-4,6])windowBay(x,-24,8,7,true);
   }
   const span=dining?19:13;
   box(-span-1,-16,2*span+2,14,ink);
-  c.drawImage(streetRoom(room,'window'),-span,-15,2*span,12);
+  // The awning ends at -13 and the counter begins at -5. Keep the
+  // shared live display entirely between those courses.
+  cutPane(c,-span,-13,2*span,8,dining,true);
   for(const d of [-1,1]){
     const x=(span+2)*d;
     box(x-1,-24,2,23,trim);

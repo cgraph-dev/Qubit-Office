@@ -38,7 +38,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood){
@@ -91,6 +91,21 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(upper){
+        const views={campus:[3414,548],terraceCafe:[3756,420]};
+        for(const site of ['studio','cinema','cabaret','hotel','hall','bank','theatre','station','cafe','depot','fire']){
+          const [x,y,,h]=lots[site];
+          views[site]=[x/2,y/2-h*.44];
+        }
+        for(const [name,[x,y]] of Object.entries(views)){
+          for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
+            c.reset();
+            paint(x,y,11,'none',hour,name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
+            frames[name+'-'+label]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(neighborhood){
         const views={west:[558,-36],east:[742,-36],lane:[1256,246],terrace:[1167,355],
           refuge:[1010,38],boarding:[604,510],transfer:[1756,135],
@@ -167,7 +182,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1'});
+    },{civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

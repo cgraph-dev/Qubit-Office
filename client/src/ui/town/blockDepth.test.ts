@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { roofJoin } from './blockDepth';
-import { districts } from './districtRoofs';
+import { districtBand, districts } from './districtRoofs';
 
 it('keeps roof and wall projection constant for narrow wings and wide blocks',()=>{
   for(const width of [12,25,60,130]){
@@ -98,6 +98,22 @@ it('seats both front corners of the landing deck on the civic core', async () =>
       expect(pad.left+pad.join.face).toBeCloseTo((width+pad.width)/2);
       expect(pad.left+pad.join.face+pad.join.run).toBeLessThan(width);
       expect(pad.front+3).toBeLessThan(pad.shoulder);
+    }
+  }
+});
+
+it('keeps projected lights inside the head and sill courses on every district elevation',()=>{
+  for(const [id,{style}] of Object.entries(districts)){
+    for(const floor of [8,12,16,21,26])for(const row of [0,1]){
+      const {top,height}=districtBand(id,style,floor,row);
+      expect(top).toBeGreaterThan(0);
+      expect(height).toBeGreaterThan(floor*.35);
+      expect(top+height).toBeLessThan(floor);
+      if(floor>=16){
+        if(style==='balcony')expect(top+height).toBeLessThanOrEqual(floor-4);
+        if(id==='cinema'||id==='hotel')expect(top).toBeGreaterThanOrEqual(4);
+        if(id==='cabaret')expect(top+height).toBeLessThanOrEqual(floor-5);
+      }
     }
   }
 });

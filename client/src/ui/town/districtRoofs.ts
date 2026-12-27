@@ -61,6 +61,18 @@ export function flueMount(id:string,w:number,h:number){
   return roofMount(a*w/100,5-height,join,across,.45);
 }
 
+// Reserve the opaque head and sill courses before opening the glass.
+// Both the street face and its return must follow the same floor bands.
+export function districtBand(id:string,style:Style,floor:number,row:number) {
+  const head=id==='hotel'||id==='cinema'?4:
+    id==='restaurant'?3.3:id==='cafe'||(id==='suburb'&&row===0)?3:1.6;
+  const foot=id==='cabaret'||id==='restaurant'?5:
+    style==='balcony'||id==='studio'||id==='alley'?4:
+    style==='works'?3:2.4;
+  const scale=Math.min(1,floor*.62/(head+foot));
+  return {top:head*scale,height:floor-(head+foot)*scale};
+}
+
 export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:number, podium=podiums[id], section=districts[id]){
   const base=h*podium/100;
   const {style,stone,metal,accent,wings}=section;
@@ -87,13 +99,11 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       if(width<2.8)continue;
       rect(x+.5,y+3,width-1,18,metal);
       cutPane(c,x+1,y+4,width-2,14,i===3||i===6,true);
-      rect(x+.5,y+8,width-1,.8,metal);
       // Recessed gallery at the base of the drum behind the clock.
       rect(x,y+20,width,2,ink);
       rect(x,y+20,width,1,accent);
       rect(x+.5,y+22,width-1,12,metal);
       cutPane(c,x+1,y+23,width-2,8,i%3===0,true);
-      rect(x+.8,y+28,width-1.6,.6,ink);
       rect(x+.5,y+31,width-1,1,stone);
       rect(x,y+32,width,1,accent);
       rect(x,y+1,.65,20,'#fffef3');
@@ -147,10 +157,13 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     const floor=depth/rows;
     const edges=bayCuts(id,bays,height===high).map(t=>x+1.5+(face-3)*t);
     rect(x,y+5,face,base-y-5,ink);
+    const bands=Array.from({length:rows},(_,i):[number,number]=>{
+      const band=districtBand(id,style,floor,i);
+      return [y+7+i*floor+band.top,band.height];
+    });
     if(exposed){
       // Seal the triangular joint at the neighbouring deck.
       if(next)rect(x+face,y+5+exposed-lift,side,lift,metal);
-      const bands=Array.from({length:rows},(_,i):[number,number]=>[y+8.6+i*floor,floor-4]);
       returnWall(c,x+face,y+5,y+5+exposed,side,lift,stone,floor,bands);
     }
     roofPlane(c,x,y+5,join,metal,accent,id==='bank'||id==='school'||id==='depot');
@@ -161,9 +174,12 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(x+1,v,face-2,floor-1,style==='glass'?ink:stone);
       for(let j=0;j<bays;j++){
         const u=edges[j], pitch=edges[j+1]-u;
-        const inset=style==='stone'?1.5:.65;
+        const pier=style==='stone'||id==='cinema'||id==='alley'?1.5:
+          id==='hotel'||id==='restaurant'?1.1:.65;
+        const inset=Math.min(pier,pitch*.23);
+        const [head,clear]=bands[i];
         rect(u,v+.6,pitch-.3,floor-2,ink);
-        cutPane(c,u+inset,v+1.6,pitch-inset*2,floor-4,(i*3+j+a)%5<2,true);
+        cutPane(c,u+inset,head,pitch-inset*2,clear,(i*3+j+a)%5<2,true);
         // Details sit inside their bay, above the reflected glass pass.
         if(id==='restaurant'){
           // Cedar screens and a narrow brass gallery rail at the dining windows.
@@ -179,17 +195,14 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
               const d=3-k*.7;
               for(const left of [u,u+pitch-d])rect(left,v+1+k,d,1,stone);
             }
-            rect(u+1,v+4,1.3,floor-8,'#94443caa');
-            rect(u+pitch-2.3,v+4,1.3,floor-8,'#94443caa');
-            rect(u,v+5,pitch,.8,metal);
+            rect(u+inset+1,head+1,1,clear-2,'#94443caa');
+            rect(u+pitch-inset-2,head+1,1,clear-2,'#94443caa');
           }else if(i===0 || j===0 || j===bays-1){
             for(let k=0;k<4;k++)rect(u+k*pitch/4,v+1,pitch/4,2.4,k%2 ? '#f3dbac' : metal);
             rect(u,v+3.4,pitch,.6,accent);
           }
         } else if (id === 'bank') {
           rect(u,v+1,1.3,floor-1,'#fff4d5');
-          rect(u+1,v+floor*.38,pitch-1,.8,metal);
-          rect(u+1,v+floor*.38+.8,pitch-1,.45,accent);
           rect(u-.6,v,2.4,1.6,'#ad8056');
         } else if (id === 'cafe') {
           for(let k=0;k<4;k++)rect(u+k*pitch/4,v,pitch/4,2,k%2 ? '#fceabf' : '#ac4237');
@@ -197,7 +210,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         } else if (id === 'studio') {
           rect(u,v+floor-4,pitch,3,'#21203e');
           for(let k=1;k<pitch-1;k+=2)rect(u+k,v+floor-3,1,.85,(j+k+i)%3 ? accent : '#eb865b');
-          rect(u,v+3,pitch,.8,'#62829d');
         } else if (id === 'alley') {
           rect(u,v+1,1.3,floor-2,'#192543');
           rect(u+.25,v+1,.6,floor-3,j%2 ? '#ee79cb' : accent);
@@ -232,7 +244,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
             rect(u,v+3,pitch,1.5,'#20193755');
           }
         }else if(style==='works'){
-          rect(u,v+floor*.4,pitch,.8,metal);
           rect(u,v+floor-3,pitch,2,metal);
         }
       }
