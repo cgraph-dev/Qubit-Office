@@ -346,3 +346,12 @@ anchor was outside the normalized roof datum. Civic pads now render after the
 facade, use the shared roof datum, and retain an opaque projected footprint.
 The live civic capture `/tmp/live-civic4/civic-0.7.png` visibly shows both
 helipads with their support frames. Focused civic tests and typecheck passed.
+
+### Civic reflection overlay removal — 2026-12-27
+
+The generic HQ reflection pass was still drawing diagonal beams and curtain-wall
+bands over the custom hospital and police facades. Those civic buildings now
+skip that shared overlay and keep their own pane, signage, entrance-light and
+helipad layers. The live recapture `/tmp/live-civic5/civic-0.7.png` shows the
+facades without the ghosted reflection geometry. Focused exterior tests passed
+with 9 tests and typecheck passed.
