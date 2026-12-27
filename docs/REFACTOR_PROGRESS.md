@@ -574,3 +574,19 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   and facade checks passed. The chapel was inspected visually, separately
   from the automated 34-site facade sample.
 - [ ] Other small structures, live crowd routing and extended device tests.
+
+### 2026-12-27 — Marina and quay market
+- [x] Fitted sailing, rescue and rental glazing to the assigned bays.
+  Recessed the sailing doors and kept lanterns off the glass.
+- [x] Moved twelve stalls out of pavement into their animated street
+  layers. Cached individual artwork, attached the flat roof caps and
+  separated badges, swinging cloth, merchandise and pendant lights.
+- [x] Chromium 960 × 540 comparison from 9b49d99a to 1353f6a7 under
+  ~/Projects/Qubit-City-Review/window-frames/wharf/ in clubrescue-compare.jpg,
+  stallCrowd-compare.jpg, market.jpg and weather.jpg. Reviewed both rows
+  and all three clubs. Paired pixel tests compare staged walkers with empty
+  views for one market stall and three café kiosks in day, rain and night.
+- [x] Typecheck, 223 tests in 23 files, production build, animation frame
+  checks and facade checks passed (24 apertures, 41 distinct room views
+  and 34 sites at each of day, dusk and night).
+- [ ] Remaining small structures, live crowd routing and extended device tests.

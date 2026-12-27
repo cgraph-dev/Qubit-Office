@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta janelas, portas e luminárias da marina e corrige a sobreposição de pedestres, toldos e placas nas doze barracas do cais.
 - Cidade — ajusta o encaixe do telhado da capela, emoldura os vitrais e alinha as portas ao arco de pedra.
 - Cidade — corrige a ordem dos pedestres nos três quiosques de café, encaixa as máquinas sob os toldos e limita os reflexos às vitrines.
 - Cidade — enquadra os passageiros da roda-gigante, impede que as luzes do aro cubram as cabines e alinha o toldo da barraca de argolas.
