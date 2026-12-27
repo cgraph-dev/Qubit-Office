@@ -56,6 +56,24 @@ export function commercialJoin(w:number, h:number, a:number, b:number, roof:numb
   return streetJoin(w*a/100,edge,edge+w*.04,roof,h-2,nextRoof);
 }
 
+// Reserve both corner posts before dividing the clear wall. HQ's
+// lantern ribs and the exchange's stone piers occupy the full height.
+export function commercialBays(id:string,a:number,d:number,count:number,e:number){
+  const inset=id==='tower'&&a===28?5:id==='exchange'?4:e>40?3.7:3;
+  const pier=id==='exchange'?2:1;
+  const bay=(d-2*inset)/count;
+  return {inset,pier,bay};
+}
+
+// Upper floors are above the local origin. Every clearance is relative
+// to the actual roof, never to the ground-floor coordinate zero.
+export function glazingHead(id:string,a:number,y:number,roof:number,rise:number){
+  const clearance=id==='arcade'&&a===3?32:
+    rise&&((id==='tower'&&a===28)||(id==='tech'&&a===37))?27:
+    id==='exchange'&&a===34?9:1;
+  return Math.max(y+1,roof+clearance);
+}
+
 function plantRoom(x:number, roof:number, face:number, run:number, lift:number){
   const width=Math.floor(face*.46);
   const left=x+1.5+run*.2;
@@ -90,7 +108,11 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     const join=commercialJoin(w,h,a,b,roof,neighbor && Math.min(7-neighbor[2]*rise/cityRise(id),lobby-5));
     const {face:d,run:depth,exposed,lift}=join;
     const floors=Math.max(1,Math.round((lobby-roof-3)/bayHeight[id]));
-    const pitch=(lobby-roof-3)/floors, bay=(d-5)/count;
+    const pitch=(lobby-roof-3)/floors;
+    const {inset,pier,bay}=commercialBays(id,a,d,count,e);
+    const terrace = (id==='tower' && a!==28) || (id==='brokerage' && a===61) ||
+      (id==='tech' && a===1);
+    const hasPlanter=(j:number)=>terrace && pitch>=9 && rise>0 && j>=1 && (floors-1-j)%3===0;
     if(exposed){
       if(neighbor)r(x+d,roof+exposed-lift,depth,lift,metal);
       officeReturn(c,x+d,roof,join,pitch,floors,metal,stone,accent);
@@ -135,19 +157,19 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       const y=roof+3+j*pitch;
       // The crown occupies whole bays. Registering live glass here would
       // repaint rooms over the Q and atom after the sprite is composited.
-      if (rise && ((id==='tower' && a===28) || (id==='tech' && a===37)) && y<roof+26) {
-        r(x+2,y,d-4,pitch,metal);
-        continue;
-      }
+      const head=glazingHead(id,a,y,roof,rise);
+      const sill=y+pitch-(hasPlanter(j+1)?6:2);
+      if(sill-head<4)continue;
       r(x+1,y,d-2,pitch-1,ink);
       for(let i=0;i<count;i++){
-        // Leave the full pier width between panes. The exchange has
-        // stone pilasters instead of narrow metal pressure caps.
-        const pier=id==='exchange'?2:1;
-        const u=x+2+(pier/2)+i*bay;
+        const u=x+inset+pier/2+i*bay;
         const warm=(j*19+i*7+a)%9<2;
-        cutPane(c,u,y+1,bay-pier,pitch-3,warm,j!==floors-1);
-        r(u,y+pitch-1.95,bay-pier,.45,id==='arcade'?'#ff96c0':accent);
+        cutPane(c,u,head,bay-pier,sill-head,warm,j!==floors-1);
+        r(u,sill+.05,bay-pier,.45,id==='arcade'?'#ff96c0':accent);
+        if(i>0){
+          r(u-pier,head,pier,sill-head,metal);
+          r(u-pier,head,.3,sill-head,stone);
+        }
       }
       r(x+1,y+pitch-1,d-2,.6,j%3===2?stone:'#8aa2c3');
     }
@@ -159,7 +181,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     if(e>40)r(x+3,roof+3,.7,lobby-roof-4,accent);
     if(id==='exchange'){
       for(let i=0;i<=count;i++){
-        const u=x+2+i*bay;
+        const u=x+inset+i*bay;
         r(u-1,roof+2,2,lobby-roof-2,stone);
         r(u-1,roof+2,.65,lobby-roof-2,lit);
         r(u-1.6,roof+2,3.2,2,accent);
@@ -167,9 +189,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     }
     // Recessed sky gardens at mechanical floors. Use full bay spans so the
     // concrete edge turns with the glazing and leaves the crown uninterrupted.
-    const terrace = (id==='tower' && a!==28) || (id==='brokerage' && a===61) ||
-      (id==='tech' && a===1);
-    if(terrace && pitch>=9 && rise){
+    if(hasPlanter(floors-1)){
       for(let j=floors-1;j>=1;j-=3){
         const y=roof+3+j*pitch;
         r(x+1,y,d-2,3,'#10223373');
@@ -177,7 +197,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         r(x+1,y-2,d-2,1.4,stone);
         r(x+1,y-.6,d-2,.5,accent);
         for(let i=3;i<d-3;i+=2){
-          const leaf=2+(i*7+j)%4;
+          const leaf=1.5+(i*7+j)%4*.65;
           r(x+i,y-2-leaf,2,leaf,'#133b49');
           r(x+i-.6,y-2-leaf,1.8,leaf-1,'#329071');
           r(x+i-.6,y-2-leaf,1.2,1,'#bcd56c');
@@ -425,7 +445,7 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     if(id==='arcade' && a===3){
       c.fillStyle='#ffe3a2';
       for(const x of [a*w/100+4,left+face-5]){
-        c.fillRect(x,y+13+Math.floor(time*8)%22,1.3,2);
+        c.fillRect(x,y+8+Math.floor(time*8)%20,1.3,2);
       }
     }
     if(id==='tech' && a===37 && rise){

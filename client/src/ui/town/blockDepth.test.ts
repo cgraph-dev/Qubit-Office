@@ -186,3 +186,28 @@ it('seats the café sign between complete window bays at narrow and wide frontag
     expect(28*panel.scale).toBeLessThanOrEqual(28);
   }
 });
+
+it('fits commercial glazing between the projected corner posts and crown ribs',async()=>{
+  const {commercialBays,commercialJoin,frontagePalette}=await import('./metropolitan');
+  for(const id of ['tower','tech','exchange','market','arcade','brokerage']){
+    const wings=frontagePalette(id).wings;
+    for(const [i,[a,b,e,count]] of wings.entries()){
+      const {face}=commercialJoin(100,90,a,b,-e,wings[i+1]?.[2]);
+      const {inset,pier,bay}=commercialBays(id,a,face,count,e);
+      const post=id==='tower'&&a===28?5:3;
+      expect(inset+pier/2).toBeGreaterThan(post);
+      expect(inset+bay*count-pier/2).toBeLessThan(face-post);
+      expect(bay-pier).toBeGreaterThan(2);
+    }
+  }
+});
+
+it('retains the upper glass above the street origin and below the insignia',async()=>{
+  const {glazingHead}=await import('./metropolitan');
+  for(const roof of [-145,-72,-23,7]){
+    expect(glazingHead('tower',28,roof+3,roof,150)).toBe(roof+27);
+    expect(glazingHead('tower',28,roof+33,roof,150)).toBe(roof+34);
+    expect(glazingHead('tech',1,roof+3,roof,71)).toBe(roof+4);
+    expect(glazingHead('exchange',34,roof+3,roof,23)).toBe(roof+9);
+  }
+});

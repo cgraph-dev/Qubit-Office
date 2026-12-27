@@ -8,6 +8,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
     export {visibleActivity,visibleStreetLayer} from './streetVisibility';
     export {appearanceFromSeed,characterSprite} from '../../art';
+    export {cityRise} from './metropolitan';
     export {residences} from './residential';
     export {portals} from './geography';
     export {sailings,sailingAt} from './harborFleet';
@@ -119,7 +120,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
         for(const [id,[x,y,width,height]] of Object.entries(chart)){
           const base=y-town.setback(id);
-          const h=Math.max(height,town.facadeHeight(id,chart));
+          const h=Math.max(height,town.facadeHeight(id,chart)+town.cityRise(id)+12);
           const zoom=Math.min(4,410/width,195/h);
           if(!Number.isFinite(zoom)||zoom<=0)throw Error('Invalid frontage '+id);
           for(const [key,hour,t] of [['day',13,10],['night',23,12]]){
