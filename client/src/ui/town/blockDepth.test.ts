@@ -321,3 +321,15 @@ it('centres both watch galleries and transoms on their service bays',async()=>{
     expect(left+width).toBeLessThan(bay.x+bay.width);
   }
 });
+
+it('keeps trunks and overhanging crowns clear of through roads and bends',async()=>{
+  const {roadClearance}=await import('./streetTrack');
+  const {roads}=await import('./geography');
+  const near=roadClearance(roads);
+  expect(near(1904,165,22,0)).toBe(true);
+  expect(near(1904,210,22,48)).toBe(true);
+  const bend=roadClearance(['M0 0H60Q100 0 100 40V100 M160 0V100']);
+  expect(bend(90,10,3,0)).toBe(true);
+  expect(bend(160,75,3,0)).toBe(true);
+  expect(bend(130,75,3,12)).toBe(false);
+});

@@ -37,3 +37,36 @@ export function track(d: string) {
   points.pop();
   return points;
 }
+
+// Use the same centreline samples as the road markings. A coarse index
+// keeps canopy checks local, independent of canvas hit-test behaviour.
+export function roadClearance(roads:readonly string[]) {
+  const size=32;
+  const buckets=new Map<number,{x:number;y:number}[]>();
+  const key=(x:number,y:number)=>x+65536*y;
+  for(const path of roads)for(const part of path.split(/(?=M)/)){
+    const samples=track(part);
+    for(let i=0;i<samples.length;i+=3){
+      const p=samples[i],k=key(Math.floor(p.x/size),Math.floor(p.y/size));
+      let list=buckets.get(k);
+      if(!list)buckets.set(k,list=[]);
+      list.push(p);
+    }
+  }
+  return (x:number,y:number,radius:number,height:number)=>{
+    const top=y-height;
+    // Allow two units for the gap between samples and the end of a run.
+    const r=radius+2;
+    for(let a=Math.floor((x-r)/size);a<=(x+r)/size;a++){
+      for(let b=Math.floor((top-r)/size);b<=(y+r)/size;b++){
+        const points=buckets.get(key(a,b));
+        if(!points)continue;
+        for(const p of points){
+          const dy=Math.max(0,top-p.y,p.y-y);
+          if((p.x-x)**2+dy*dy<=r*r)return true;
+        }
+      }
+    }
+    return false;
+  };
+}

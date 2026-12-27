@@ -1,3 +1,4 @@
+import { roadClearance } from './streetTrack';
 import { coversCrane } from './quayPlan';
 import { finishPiers } from './pierJoints';
 import { coversTramDeck } from './throughTram';
@@ -97,6 +98,7 @@ export function* coast(
   const driveways = accessLanes();
   const water = new Path2D(river);
   const probe = terrainProbe(c);
+  const blocksRoad=roadClearance(centerlines);
   function near(path: Path2D, x: number, y: number, width: number) {
     c.lineWidth = width;
     return probe(path, x * 3, y * 3);
@@ -163,6 +165,7 @@ export function* coast(
       // Reserve the passing lane as well as the asphalt below a canopy.
       if (network.nearestWalkable(Math.round(x/4),Math.round(y/4),1)) return;
       const clearance = 43 + k * s.width;
+      if(blocksRoad(x,y,clearance/2,s.ay*k/groundPitch))return;
       if (
         [0, 0.5, 1].some(
           (f) =>
