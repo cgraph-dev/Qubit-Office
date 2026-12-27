@@ -14,9 +14,9 @@ import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
-import { drawElevation, beginWindows, cutPane, recessedSash, paintWindows, type WindowVisit } from './windows';
+import { drawElevation, beginWindows, recessedSash, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { controlCab, liftWindows, terminalDisplays, terminalRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { displayFront, controlCab, liftWindows, terminalDisplays, facadeRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -320,7 +320,7 @@ function terminal(c: C) {
     panel(x,top-7,face,8,teal);
     const spans=x===226?[[x+1,244],[300,x+width-1]]:[[x+1,x+face-1]];
     for(const [left,right] of spans){
-      const lights=terminalRow(left,right,Math.round((right-left)/6));
+      const lights=facadeRow(left,right,Math.round((right-left)/6));
       for(const [i,pane] of lights.entries())sash(pane.x,top-5.8,pane.width,4.2,i%5===1);
     }
     frontLedge(c,x,top,width-1.5,1.5,slate,brass);
@@ -400,7 +400,7 @@ function terminal(c: C) {
 
   for(const [x,width,count] of terminalWings){
     hall(x,86,width,122);
-    const row=terminalRow(x+4,x+width-4,count);
+    const row=facadeRow(x+4,x+width-4,count);
     for(const [j,pane] of row.entries()){
       sash(pane.x,90.5,pane.width,11,j%3===0);
       sash(pane.x,106.5,pane.width,10,j%3===1);
@@ -594,7 +594,7 @@ function park(c: C) {
     }
     for(const dx of [2,25]){
       panel(x+dx,46,10,11,ink);
-      cutPane(c,x+dx+1,47,8,9,dx===2);
+      recessedSash(c,x+dx+1,48.5,8,7.5,dx===2,ivory,.45,false);
       ledge(c,x+dx-.5,46,11,2,stripe,ivory);
       for(let j=0;j<4;j++)box(x+dx+j*2.5,46,2.4,1.8,j%2?ivory:stripe);
     }
@@ -885,19 +885,20 @@ function block(c:C,id:'borough'|'redstreet') {
     }
     for(const u of [10,105]){
       panel(u,16,30,13,rim);
-      for(let j=0;j<4;j++)cutPane(c,u+2+j*6.7,18,6,9,j===1,true);
+      facadeRow(u+1,u+29,4).forEach(({x,width},j)=>
+        recessedSash(c,x,18,width,9,j===1,brass));
     }
   }else{
     for(const u of [16,104]){
       roofFixture(c,u,9.5,18,5,2.8,rim,brass);
       for(let j=0;j<3;j++)box(u+1,5.5+j,16,.55,'#7896ab');
     }
-    for(let i=0;i<12;i++){
-      const u=7+i*10.6;
-      panel(u,14,9,18,rim);
-      cutPane(c,u+1,15,7,16,(i+1)%4===0,true);
-      box(u-.5,32,10,1.3,face);
-    }
+    const attic=facadeRow(7,6+deck.face-1,12,1.4);
+    attic.forEach(({x,width},i)=>{
+      panel(x-1,14,width+2,18,rim);
+      recessedSash(c,x,15.5,width,15,(i+1)%4===0,brass);
+      box(x-1,32,width+2,1.3,face);
+    });
     ledge(c,6,11,136,2,face,brass);
   }
   for(const x of [6,100]){
@@ -907,13 +908,14 @@ function block(c:C,id:'borough'|'redstreet') {
     ledge(c,x-1,38,44,4,face,brass);
     for(const y of [48,69,90]){
       if(neon){
-        for(const u of [x+5,x+23]) glass(u,y,14,14,(u+y)%3!==0);
+        panel(x+3,y-1,36,16,rim);
+        for(const u of [x+5,x+23]){
+          recessedSash(c,u,y,14,10,(u+y)%3!==0,brass,.75);
+        }
       }else{
         panel(x+3,y-1,36,16,'#192f4c');
-        for(let i=0;i<4;i++){
-          const u=x+4+i*8.5;
-          cutPane(c,u,y,7.5,13,(i+y)%3===1,true);
-        }
+        facadeRow(x+4,x+38,4).forEach(({x:u,width},i)=>
+          recessedSash(c,u,y+.5,width,13,(i+y)%3===1,brass));
       }
       if(neon){
         // Wrapped brass balcony with inset end lights.
@@ -999,12 +1001,9 @@ function block(c:C,id:'borough'|'redstreet') {
   }
   for(const x of storefronts){
     panel(x,116,39,26,neon?'#381630':'#172e46');
-    // Keep a narrow sign band over full-height occupied storefronts.
-    for(let j=0;j<3;j++){
-      const u=x+2+j*12;
-      cutPane(c,u,126,11,13,neon || j===1,true);
-    }
-    ledge(c,x-1,125,41,2,face,brass);
+    const display=displayFront(x,neon);
+    display.panes.forEach(({x:u,width},j)=>
+      recessedSash(c,u,display.top,width,display.height,neon||j===1,brass,.6));
     panel(x+1,116,37,8,neon?'#6f163b':'#233950',rim);
     sign(x+19,122,neon?'18+':x===11?'IRON':'B-07',7,neon?'#ffcd90':'#c0f6ff');
     for(const d of [1,37]){
@@ -1016,7 +1015,7 @@ function block(c:C,id:'borough'|'redstreet') {
     if(neon){
       ledge(c,x,125,39,3,'#932454','#ff88a9');
       for(let j=0;j<9;j++)box(x+2+j*4.25,126,1.5,1.25,ivory);
-      for(const u of [x+2,x+35])box(u,128,1,11,'#fc5b90');
+      for(const u of [x+2,x+36])box(u,128,1,11,'#fc5b90');
     }else{
       for(let j=0;j<8;j++){
         const u=x+1+j*4.6;
@@ -1024,9 +1023,9 @@ function block(c:C,id:'borough'|'redstreet') {
         box(u,128,4.6,1.5,j%2?'#ad6338':'#1c4952');
       }
     }
-    for(const u of [x+13,x+25]){
-      box(u,130,1.5,10,rim);
-      box(u,130,.5,10,brass);
+    for(const u of display.posts){
+      box(u-.6,display.top-1,1.2,141-display.top,rim);
+      box(u-.6,display.top-1,.45,141-display.top,brass);
     }
     ledge(c,x,140,39,2,face,brass);
     box(x,142,39,1,brass);
@@ -1110,13 +1109,13 @@ function estate(c: C) {
     panel(x, 27, 54, 32, '#d79865');
     for (const u of [x + 6, x + 32]) {
       panel(u,14,13,12,marble);
-      cutPane(c,u+1.5,15,10,9,true,true);
+      recessedSash(c,u+1.5,16,10,8.5,true,gold,.5);
       ledge(c,u-1,13,15,2,blue,gold);
     }
     box(x, 30, 54, 4, '#381b3166');
     for (let i = 0; i < 3; i++) {
       const a = x + 4 + i * 16;
-      glass(a+2, 32, 12, 21, i === 1);
+      recessedSash(c,a+2.75,33,10.5,20,i===1,marble,.7);
       panel(a - 2, 30, 4, 28, marble, '#af835c');
       box(a - 3, 30, 6, 2, ivory);
       box(a - 3, 55, 6, 2, ivory);
@@ -1290,8 +1289,8 @@ function alley(c: C) {
   box(-6, -1, 12, 2, ink);
   c.restore();
   panel(87,56,39,30,'#203150');
-  for(const x of [89,101,113]){
-    cutPane(c,x,63,10,16,false,true);
+  for(const {x,width} of facadeRow(88,125,3,1)){
+    recessedSash(c,x,65,width,14,false,gold,.7);
   }
   frontLedge(c,87,80.5,39,1.5,'#176373',gold);
   for (const x of [7, 87]) {

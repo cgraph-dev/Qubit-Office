@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
-import { workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
+import { displayFront, storefronts, workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -163,5 +163,19 @@ it('keeps airport reveals clear of the rolling shutters and cab landings',async(
       if(i)expect(pane.x-row[i-1].x-row[i-1].width).toBeGreaterThan(.96);
       expect(pane.x+row[row.length-1-i].x+pane.width).toBeCloseTo(row===controlCab?290:544);
     }
+  }
+});
+
+it('keeps eastern shop reveals inside the canopy, posts and sill',()=>{
+  for(const left of storefronts) for(const neon of [true,false]){
+    const {panes,posts,top,height}=displayFront(left,neon);
+    expect(top-.6).toBeGreaterThan(neon?128:129.5);
+    expect(top+height+.6).toBeLessThan(140);
+    expect(panes[0].x-.6).toBeGreaterThan(left+(neon?3:2));
+    expect(panes[2].x+panes[2].width+.6).toBeLessThan(left+(neon?36:37));
+    posts.forEach((post,i)=>{
+      expect(panes[i].x+panes[i].width+.6).toBeLessThan(post-.6);
+      expect(panes[i+1].x-.6).toBeGreaterThan(post+.6);
+    });
   }
 });
