@@ -93,7 +93,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(upper){
-        const views={beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
+        const views={wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
         for(const [i,site] of town.seafront.entries()){
           const [cx,base,width,height]=lots.beach;
           views['resort'+i]=[(cx-width/2)/2+site.centre,(base-height)/2+42-site.floors.length*14.5];
@@ -109,7 +109,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
             c.reset();
-            paint(x,y,11,'none',hour,['westCrane','eastCrane','cable'].includes(name)?6:['pool','football','court','barn','beacon'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
+            paint(x,y,11,'none',hour,name==='wheel'?3.25:name==='carousel'?4:['ring','westCrane','eastCrane','cable'].includes(name)?6:['pool','football','court','barn','beacon'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
             frames[name+'-'+label]=canvas.toDataURL();
           }
         }
@@ -136,7 +136,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         return frames;
       }
       if(weather){
-        const views={beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
+        const views={wheel:[281,-76],ring:[418,-78],carousel:[208,-85],fair:[308,-70],beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
           rentals:[3191,743],promenade:[3576,743],suites:[3961,743]};
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [key,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain'],

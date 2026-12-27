@@ -7,6 +7,7 @@ async function run(){
   const {outputFiles} = buildSync({bundle:true,write:false,globalName:'framesArt',stdin:{
     resolveDir: process.cwd()+'/client/src',
     contents:`
+      export {fairground,fairNeon} from './art/town/greenway';
       export {beacon} from './ui/town/beacon';
       export {gondolas} from './ui/town/ridgeWildlife';
       export {dockLights} from './ui/town/waterfront';
@@ -51,6 +52,15 @@ async function run(){
         const delta=(x,y)=>{let n=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i])n++;return n};
         results.push([name,delta(start,mid),delta(mid,end),delta(mid,repeat)]);
       }
+      for(const night of [0,1])inspect(night?'Wheel at night':'Wheel by day',(c,t)=>{
+        c.translate(90,50);
+        c.scale(.56,.56);
+        c.translate(-562,152);
+        c.save();c.scale(2,2);
+        a.fairground(c,3+t,night);
+        c.restore();
+        a.fairNeon(c,3+t,night);
+      });
       const tower=a.beacon(0,0);
       inspect('Lighthouse',(c,t)=>{
         c.translate(42,123);
