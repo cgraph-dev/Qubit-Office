@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — adiciona cestas interativas às bancas do cais, ajusta as cúpulas do Mercado e da Prefeitura e alinha emblemas e coberturas da sede, do laboratório e do café.
 - Cidade — amplia as janelas das casas, redesenha os telhados das estufas e as vitrines do cais e atualiza os cafés e o pavilhão de leitura.
 - Cidade — mantém os postes visíveis durante o dia e afasta as luminárias das ciclovias, fachadas, paradas e bancos da marina.
 - Cidade — reposiciona o banco atrás dos bombeiros com seu acesso, separa claraboias e jardineiras das chaminés e prioriza semáforos visíveis junto aos telhados.
