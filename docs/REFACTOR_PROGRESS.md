@@ -304,3 +304,15 @@ Each trailer in the shared park renderer now receives its own door and entry
 steps while the middle door remains the lot interaction anchor. This removes
 window-only miniature homes and keeps all three homes on the same facade scale.
 Focused exterior tests, typecheck and the 34-display facade audit passed.
+
+### Shared rooftop atmosphere pass — 2026-12-27
+
+Added one facade-local rooftop finish after the existing roof renderer. It
+keeps the authored roof silhouettes and farm-style perspective intact while
+providing a clipped contact shadow, dusk-only roofline lamps and deterministic
+roof motes. The pass is constrained to each sprite's roof footprint so it does
+not paint across windows, signs or streets. A first atlas capture exposed an
+over-wide coordinate envelope, which was corrected before the final capture.
+Focused exterior tests, typecheck, facade audit and production build passed.
+The strict street-surface gate remains open at its previously recorded
+`[4118,532]` fixture mismatch.

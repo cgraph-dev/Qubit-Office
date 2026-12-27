@@ -13,7 +13,7 @@ import type { SeasonalTheme } from '../../world/api';
 import { holiday } from './holiday';
 import { lettering } from './signage';
 import { beginWindows, paintWindows, type WindowVisit } from './windows';
-import { lanterns, roofLife } from './regional';
+import { lanterns, roofAtmosphere, roofLife } from './regional';
 import { meteor } from './incidents';
 import { streetLife } from './streetLife';
 import { cityEffect } from './cityEffect';
@@ -205,6 +205,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
       else roofLife(c, id, w, h, t, rise);
+      roofAtmosphere(c, id, w, h, t, night);
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {
