@@ -93,8 +93,9 @@ function cacheGlass(sprite:HTMLCanvasElement,elevation:Elevation) {
     if(!s.tile) continue;
     const {left,top,width,height,u,v}=s.tile;
     const glow=g.createLinearGradient(0,v,0,v+height);
-    glow.addColorStop(0,s.warm?'#ffdc92aa':'#addfff91');
-    glow.addColorStop(1,s.warm?'#ed924333':'#589bcc28');
+    glow.addColorStop(0,s.warm?'#fff2c3ef':'#d9faffda');
+    glow.addColorStop(.45,s.warm?'#ffcd79ba':'#99daffae');
+    glow.addColorStop(1,s.warm?'#eb97335c':'#589bcc50');
     g.fillStyle=glow;
     g.fillRect(u,v,width,height);
     g.globalCompositeOperation='destination-out';
@@ -104,8 +105,8 @@ function cacheGlass(sprite:HTMLCanvasElement,elevation:Elevation) {
     // while lifting one, so only the closed position needs masking.
     if(s.meetingRail) {
       const rail=s.y+s.h*s.meetingRail-top;
-      const start=Math.floor(rail-s.railDepth/2);
-      g.clearRect(u,v+Math.max(0,start),width,Math.min(height,Math.ceil(rail+s.railDepth/2))-Math.max(0,start));
+      const start=Math.max(0,Math.floor(rail-s.railDepth/2));
+      g.clearRect(u,v+start,width,Math.min(height,Math.ceil(rail+s.railDepth/2))-start);
     }
   }
   elevation.glass=atlas;
@@ -160,7 +161,7 @@ export function illuminate(c:C,t:number,night:number,streetMask?:Path2D) {
         if(matrix.a*u+matrix.e < -32 || matrix.a*u+matrix.e > c.canvas.width+32 ||
            matrix.d*v+matrix.f < -32 || matrix.d*v+matrix.f > c.canvas.height+32)continue;
         const pulse = .5+.5*Math.sin(t*(roof?1.8:.62)+phase);
-        c.globalAlpha=night*intensity*(roof ? .95 : .72)*(.76+.24*pulse);
+        c.globalAlpha=night*intensity*.95*(.76+.24*pulse);
         if(tile) {
           const {left,top,width,height,u:tx,v:ty}=tile;
           c.drawImage(elevation.glass!,tx,ty,width,height,left,top,width,height);
