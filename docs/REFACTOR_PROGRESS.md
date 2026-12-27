@@ -888,3 +888,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Fix missing static airport walls on WebKit by requesting CPU backing for the oversized cache. Added daylight steel coverage check to CITY_AIRFIELD=1 in scripts/capture-city-atlas.cjs.
 - [x] Compared against 1cc36140 in ~/Projects/Qubit-City-Review/window-frames/airfield/ (review.jpg, weather.jpg). Inspected five views across daylight, night, rain and winter, 20 captures per engine in Chromium, Firefox and WebKit. Typecheck, 195 tests in 16 files, build and diff check passed.
 - [ ] Other exterior ornaments, physical devices and exhaustive motion and weather combinations remain open.
+
+### Eastern balconies, shopfronts and island dormers
+- [x] Share the airport bay calculation with the eastern blocks. Reserve jambs before cutting glass and derive display posts from the same grid. Recess trailer windows, estate dormers and waterfront market glass clear of the canopy trim.
+- [x] Added shop frame clearance regression and CITY_EASTERN=1 capture mode. Compared 15 baseline frames at aed769d2 with 45 current frames across Chromium, Firefox and WebKit. Inspected review.jpg, weather.jpg and detail.png under ~/Projects/Qubit-City-Review/window-frames/eastern/. Typecheck, 196 tests in 16 files, build and diff check passed.
+- [ ] Remaining exterior ornaments, physical devices and full motion coverage remain open.
