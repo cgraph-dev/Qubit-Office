@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — ajusta as vitrines e as molduras do banco, do restaurante e do café, com floreiras e vapor nas xícaras.
 - Cidade — ajusta as janelas da prefeitura, do teatro e do hotel e separa as suítes da placa de entrada.
 - Cidade — ajusta os caixilhos de seis fachadas comerciais, o frontão do relógio da QX e o espaço sob as marquises da FX.
 - Cidade — corrige a curva e o canto direito da cobertura do metrô e ajusta as molduras das janelas da estação, da garagem e dos bombeiros.

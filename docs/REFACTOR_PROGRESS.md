@@ -871,3 +871,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Mirror the council drum facets and theatre counters, recess glazing and reserve solid wall behind the entrance signs and Hotel canopy. Limit the lower Hotel suite pair at the actual sign head.
 - [x] CITY_LANDMARKS=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg and weather.jpg against db989384 under ~/Projects/Qubit-City-Review/window-frames/landmarks/, then suites.jpg after the sign clearance correction. 12 baseline and 36 current frames in Chromium, Firefox and WebKit. Typecheck, 177 tests in 15 files, build and diff check passed.
 - [ ] Other exterior families and physical-device motion checks remain open.
+
+### Bank, Café and restaurant
+- [x] Fit retail glazing between piers and trim, separate the Café planters and counter, bind steam to the four cups and remove superseded branches for QX, FX and Market.
+- [x] CITY_RETAIL=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg and weather.jpg against e874381a under ~/Projects/Qubit-City-Review/window-frames/retail/. Checked steam.jpg after widening the counter view and adjusting particle visibility. 45 current frames in Chromium, Firefox and WebKit. Typecheck, 178 focused tests across 15 files, build and diff check passed.
+- [ ] Other exterior families and physical-device motion checks remain open.
