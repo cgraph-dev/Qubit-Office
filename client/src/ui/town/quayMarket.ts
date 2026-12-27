@@ -3,6 +3,9 @@ import { crown, cupola, gable, ledge } from '../../art/town/roofForms';
 import { finishes } from '../../world/layout/roomStyle';
 import { pendant } from '../../world/render/architectureDetails';
 import { tools } from '../../world/render/drawingTools';
+import { returnWall, roofFixture } from './blockDepth';
+import { windowFrame } from './windowFrame';
+import { displayGlazing } from './facadeGlass';
 import { pot } from './roomPlants';
 
 type Brush = CanvasRenderingContext2D;
@@ -75,10 +78,10 @@ export function drawStall(c:Brush,stall:Stall){
   let image=stalls.get(stall.goods);
   if(!image){
     image=document.createElement('canvas');
-    image.width=36*3;
-    image.height=40*3;
+    image.width=36*5;
+    image.height=40*5;
     const g=image.getContext('2d')!;
-    g.scale(3,3);
+    g.scale(5,5);
     g.translate(18,36);
     paintStall(g,stall);
     stalls.set(stall.goods,image);
@@ -86,45 +89,65 @@ export function drawStall(c:Brush,stall:Stall){
   c.drawImage(image,-18,-36,36,40);
 }
 
-const awning=-18;
+const awning=-20;
+const rearGlass=displayGlazing('shop',8,6);
 function paintStall(c:Brush,{goods,x,style}:Stall){
   const {box,oval}=tools(c);
   const [base,trim,gold]=finishes[style],dye=colors[goods];
+  const seafood=style==='coast';
   c.save();
-  oval(0,0,16,2, '#29163050');
-  box(-15,awning-3,30,-awning+3,ink);
-  for(let i=-14;i<14;i+=4)box(i,awning,3.5,-awning-5,base);
-  for(const u of [-15,13]){
-    box(u,awning,2,-awning-1,'#975639');box(u,awning,.6,-awning-1,gold);
+  oval(-1,0,16,2.4,'#29163060');
+  returnWall(c,14,-23,0,3,1.875,gold,0,[]);
+  box(-15,-23,29,23,ink);
+  box(-14,-21,27,19,base);
+  for(const u of [-12.5,-4,4.5]){
+    windowFrame(c,'shop',u,-17.5,8,6,(a,b,w,h)=>{
+      box(a,b,w,h,seafood?'#37748c':'#855348');
+      box(a,b,w,h*.5,seafood?'#7fcadb':'#ecaa72');
+      box(a+.25,b,w*.3,h,'#faefc955');
+    });
   }
-  box(-15,-7,30,7,ink);
-  box(-15,-7,30,1,gold);
-  for(const u of [-9,0,9]){
-    box(u-4,-5,8,4,trim);
-    box(u-3,-4,6,2,dye);
-    box(u-1,-4,2,.7,gold);
-    if(goods==='flowers'){
-      pot(c,u,-6,8,'flower',x+u);
-    }else{
-      box(u-4,-9,8,3,style==='coast'?'#b9eff0':'#b47847');
-      c.save();c.translate(u,-9);c.rotate(u*.018);product(c,goods);c.restore();
+  for(const u of [-15,12.5]){
+    box(u,-21,2.4,20,ink);
+    box(u+.45,-20,1.3,18,'#995d42');
+    box(u+.45,-20,.45,18,gold);
+    box(u,-5,2.4,4,trim);
+  }
+  // Hardwood case with a cool zinc lip on the fish row, oak on the south row.
+  box(-15,-8,30,8,ink);
+  for(let i=0;i<10;i++){
+    box(-14+i*2.85,-6,2.6,4.6,i%2?trim:base);
+    box(-14+i*2.85,-6,.45,4.6,'#ffe7aa5c');
+  }
+  box(-14,-1.7,28,.65,gold);
+  for(const [j,u] of [-9,0,9].entries()){
+    box(u-4.1,-10,8.2,4,ink);
+    box(u-3.6,-9.6,7.2,3,seafood?'#7cb3c7':'#be7444');
+    if(goods==='flowers')pot(c,u,-7,7,'flower',x+u);
+    else for(const [dx,dy,k] of [[-1.6,-10,.55],[1.6,-10,.52],[0,-8.5,.7]]){
+      c.save();c.translate(u+dx,dy);c.scale(k,k);c.rotate((j-1)*.27+dx*.2);
+      product(c,goods);c.restore();
     }
+    box(u-3.7,-8,7.4,1.4,seafood?'#c5f2ee':'#ffc786');
+    box(u-1.7,-6.5,3.4,2.1,ink);
+    box(u-1,-6,2,.65,cream);
+    box(u-3.5,-4,7,1,dye);
   }
-  c.translate(0,awning+2);
+  c.translate(0,awning+1);
   switch(goods){
     case 'scallop': case 'flowers':
-      cupola(c,0,0,16,13,'#fff5dc',dye,ink,gold);break;
+      cupola(c,0,0,15,13,'#fff5dc',dye,ink,gold);break;
     case 'crab': case 'grapes': case 'squid':
-      crown(c,-17,-14,34,14,dye,gold);break;
+      crown(c,-16,-14,32,14,dye,gold);break;
     case 'salmon': case 'carrot': case 'melon':
-      box(-14,-12,28,12,ink);
-      box(-13,-11,26,10,trim);
-      ledge(c,-17,0,34,3,dye,gold);
-      ledge(c,-11,-12,22,3,trim,gold);break;
-    default: gable(c,-17,-14,34,15,dye,base,'#cd814a',cream);
+      roofFixture(c,-15,0,29,10,3,trim,gold);
+      roofFixture(c,-10,-10,20,3,3,dye,cream);
+      for(const u of [-12,8])for(let i=0;i<3;i++)box(u,-8+i*1.6,4,.8,ink);
+      break;
+    default: gable(c,-16,-14,32,15,dye,base,'#cd814a',cream);
   }
-  // The badge ends half a unit above the top of the striped fabric.
-  c.translate(0,-7.5);
+  ledge(c,-17,0,34,2,trim,gold);
+  c.translate(0,-8);
   oval(0,0,6,5,ink);
   oval(0,0,5.4,4.4,gold);
   oval(0,0,4.8,3.9,base);
@@ -135,12 +158,14 @@ function paintStall(c:Brush,{goods,x,style}:Stall){
 export function stallMotion(c:Brush,{x,y,goods,style}:Stall,t:number,night:number){
   const {box}=tools(c);
   const wind=t*2.7+x*.07+y;
+  for(const u of [-12.5,-4,4.5])rearGlass(c,u,-17.5,t+x*.1,night*.54);
   for(let i=0;i<7;i++){
-    // A single strip from the fascia to the swinging hem avoids a
-    // sampling seam between the cached and animated portions.
-    const length=1.6+.65*Math.sin(wind+i*.72);
-    box(-16+i*4.5,awning-2,4.6,length+2,i%2?cream:colors[goods]);
-    box(-16+i*4.5,awning+length,4.6,.45,'#f3bf6b');
+    const length=1.6+.45*Math.sin(wind+i*.72),u=-16+i*4.5;
+    const cloth=i%2?cream:colors[goods];
+    box(u,awning-2,4.6,length+2,cloth);
+    box(u,awning-.35,4.6,.6,'#31183266');
+    box(u+.4,awning+length,3.8,.65,cloth);
+    box(u+.4,awning+length+.45,3.8,.35,'#f3bf6b');
   }
   for(const side of [-1,1]){
     c.save();

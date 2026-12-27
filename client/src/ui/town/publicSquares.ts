@@ -58,6 +58,18 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     lotFloor(c,kind==='grove'?'grass':kind,x,y,w,h);
   };
   floor(750,670,228,102,'coast');
+  // The waterfront boardwalk has two continuous raised vendor platforms.
+  for(const y of [702,757]){
+    box(751,y-23,226,26,'#583e435c');
+    for(let i=0;i<6;i++){
+      box(752+i*38,y-25,35,27,'#33243c44');
+      box(752+i*38,y+1,35,1,'#ffd899');
+    }
+    for(const x of [752,975]){
+      box(x-1,y-20,2,21,'#70423b');
+      box(x-1,y-20,.6,21,'#ffd39a');
+    }
+  }
   floor(170,40,266,96,'civic');
   // Keep the beds off the path edges, even at the orchard's four corners.
   for(const x of [1336,1404,1480,1552])
@@ -178,6 +190,12 @@ export function publicSquares(c: CanvasRenderingContext2D) {
       box(x+1,63,12,22,'#1d334c');
       pane(x+1,65,12,20);
     }
+    for(const u of [525,540,558,573]){
+      box(u,62,3,28,'#222c41');
+      box(u+.5,64,1.5,23,'#e1ac68');
+      box(u+.5,64,.55,22,'#fff1c1');
+      box(u-.5,86,4,3,'#88543b');
+    }
     box(542,67,17,23,'#b67d50');
     box(544,70,13,20,'#172a43');
     for(const x of [545,551]){
@@ -186,13 +204,17 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
     for(let j=0;j<3;j++)box(541-j,89+j*2,19+2*j,2,j%2?'#9c785e':'#ffe6ad');
     ledge(c,525,62,51,2,'#347073','#ffce71');
+    for(const u of [526,561]){
+      for(let i=0;i<5;i++)box(u+i*3,63,3,2,i%2?'#ffdfa1':'#4c9990');
+    }
     roofFixture(c,537,59,28,4,4,'#31636b','#ffcf71');
     cupola(c,551,55,13,12,'#8bd7c9','#387d7b','#254358','#ffcf71');
     oval(551,65,8,8,'#533143');oval(551,65,7,7,'#ffecbc');
     for(let j=0;j<12;j++)oval(551+6*Math.cos(j*Math.PI/6),65+6*Math.sin(j*Math.PI/6),.5,.5,'#724634');
   },(g,t)=>{
-    bed(g,-25,5,20,1);
-    bed(g,12,5,20,2);
+    for(const [u,kind] of [[-26,1],[10,2]]){
+      g.save();g.translate(u,5);g.scale(1,.7);bed(g,0,0,16,kind);g.restore();
+    }
     g.translate(0,-25);
     for(const [angle,len,weight] of [[t*.105,5,1],[t*.00875+2,3.8,1.5]]){
       g.beginPath();g.moveTo(0,0);g.lineTo(Math.sin(angle)*len,-Math.cos(angle)*len);
@@ -209,16 +231,25 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     box(u,51,23,12,'#233243');
     for(let i=0;i<10;i++){
       const high=4+(i*3+u)%5;
-      box(u+1+i*2.15,61-high,1.7,high,['#ca6e55','#e7c47b','#8ac3ba'][i%3]);
+      const spine=u+1+i*2.15;
+      box(spine,61-high,1.7,high,['#ca6e55','#e7c47b','#8ac3ba'][i%3]);
+      box(spine,61-high,.4,high,'#fffada77');
+      box(spine+.2,62-high,1.25,.48,'#ffe8ac');
+      if(high>5)box(spine+.2,59.8,1.25,.55,'#4c283c');
     }
     ledge(c,u,61,23,2,'#996142','#ffcd88');
   }
   for(const x of [621,657])seat(c,x,99,'coast');
   for(const x of [621,657])live(x,77,[[0,-3,15,.72]],(g,t)=>{
     const {box,oval}=tools(g);
+    oval(0,2,7,2,'#39243255');
+    box(-1,-1,2,5,'#46364a');
+    box(-4,3,8,1,'#58434b');
     oval(0,0,9,3,'#422a39');
     oval(0,-2,9,3,'#b37445');
     oval(0,-3,8,2,'#f7cb87');
+    box(-7,-4,4,2,'#fff3c9');box(-7,-4,4,.65,'#af5f48');
+    box(3,-4,4,2,'#da9a5d');box(3,-4,4,.65,'#fff3c9');
     box(-2,-6,4,3,'#245260');box(-2,-6,4,1,'#fff3bb');
     for(let i=0;i<3;i++){
       const p=(t*.5+i/3)%1;
@@ -246,14 +277,15 @@ export function publicSquares(c: CanvasRenderingContext2D) {
     }
   });
   for(const stall of quayStalls){
-    live(stall.x,stall.y,[[-13,-14.5,11,.72],[13,-14.5,11,.72]],(g,t,n)=>{
+    live(stall.x,stall.y,[[-13,-16.5,11,.72],[13,-16.5,11,.72]],(g,t,n)=>{
       drawStall(g,stall);
       stallMotion(g,stall,t,n);
-    });
+    },{halfWidth:36,above:72,below:8});
   }
   // Formal glasshouses open onto a central orchard on the farm bank.
   for(const x of [1336,1404,1480,1552]){
     const y=x<1444?484:572;
+    lotFloor(c,'grove',x-24,y-31,48,36,5);
     for(const d of [-13,13]){
       tree(x+d,y-3,.86);
       for(let i=0;i<6;i++){
@@ -262,7 +294,11 @@ export function publicSquares(c: CanvasRenderingContext2D) {
         oval(a-.5,v-.7,.6,.6,'#fff8c5');
       }
     }
-    bed(c,x-19,y+6,38,1);
+    for(const u of [x-22,x+5])bed(c,u,y+6,17,x%3);
+    for(const dx of [-23,21]){
+      box(x+dx,y-6,2,12,'#443440');
+      box(x+dx,y-6,2,1,'#ffd57f');
+    }
     live(x,y,[[-12,-10,16,.55,'mint'],[12,-10,16,.55,'mint']],(g,t)=>{
       for(const d of [-12,12]){
         const {oval}=tools(g);
@@ -276,7 +312,7 @@ export function publicSquares(c: CanvasRenderingContext2D) {
   for(const house of greenhouseGates){
     const {x,y}=house;
     const address='home/'+x+'/'+y;
-    elevation(x,y,28,50,[[-14.5,-23.65,7,.28,'mint'],[14.5,-23.65,7,.28,'mint']],
+    elevation(x,y,28,50,[[-14.5,-20.35,7,.28,'mint'],[14.5,-20.35,7,.28,'mint']],
       g=>conservatory(g,house),(g,t,n,doors)=>{
       houseLights(g,house,t,n,doors.get(address));
     });

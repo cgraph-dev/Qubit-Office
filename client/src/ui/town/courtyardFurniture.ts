@@ -1,3 +1,4 @@
+import { returnWall } from './blockDepth';
 import { windowFrame } from './windowFrame';
 import { glazing } from './facadeGlass';
 import { waitingBays } from './railSchedule';
@@ -41,7 +42,8 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
     const {box}=tools(c);
     const shade='#173953';
     const counter=-9, valance=-20;
-    box(-21,-20,47,23,'#21214147');
+    box(-24,-19,47,22,'#21214147');
+    returnWall(c,22,-24,0,4,2.5,'#ffcc7b',0,[]);
     box(-22,-25,44,25,shade);
     box(-20,-22,40,18,'#743d36');
     for(const u of [-22,18]){
@@ -49,6 +51,15 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
       box(u+.5,valance,1,18,'#ffc177');
     }
     const top=valance+.5;
+    for(let i=0;i<5;i++){
+      box(-18+i*3.5,top,3,counter-top,i%2?'#613d39':'#905945');
+      box(-18+i*3.5,top,.4,counter-top,'#d39768');
+    }
+    for(const u of [-21,19]){
+      box(u,-19,2,17,'#243351');
+      box(u+.4,-19,.6,15,'#ffcc85');
+      box(u-1,-3,4,2,'#946144');
+    }
     windowFrame(c,'shop',-1,top,18,counter-top,(u,v,w,h)=>{
       box(u,v,w,h,'#224159');
       for(let i=0;i<6;i++){
@@ -60,7 +71,14 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
       }
       glazing(c,u,v,w,h,time+cx,night*.55);
     });
-    for(let j=0;j<10;j++)box(-20+j*4,-8,3,7,'#c1865b');
+    for(let j=0;j<10;j++)box(-19+j*3.8,-8,3.3,7,'#c1865b');
+    for(const u of [-17,6]){
+      box(u,-6,11,4,shade);
+      box(u+.5,-5.5,10,3,trim);
+      box(u+1,-5,9,.5,'#ffdb93');
+    }
+    box(-5,-6,10,4,shade);
+    for(let j=0;j<3;j++)box(-3.5+j*3,-5,1.3,1.3,'#ffde87');
     ledge(c,-23,counter,46,2,shade,'#ffd181');
     furnish(c,'coffee_machine',-9,counter,undefined,counter-top);
     furnish(c,'plant_small',-16,counter,'flower');
@@ -69,6 +87,18 @@ function kiosk(cx:number,base:number,trim:string,scale=2):StreetLayer {
       const left=-22.5+j*5;
       box(left,valance-5,5,4,j%2?'#ffebc1':trim);
       box(left,valance-1,5,1,j%2?'#e4b979':'#334456');
+    }
+    // A glazed enamel cup sits on the ridge, above the serving hatch.
+    const {oval}=tools(c);
+    oval(0,-29,6,5,shade);
+    oval(0,-29,5.3,4.4,'#ffcb71');
+    oval(0,-29,4.6,3.8,trim);
+    oval(2,-29,1.5,1.1,'#ffeecc');
+    box(-2.5,-30,4.5,2.8,'#fff2cb');
+    box(-3,-26.8,6,.45,'#fff2cb');
+    for(let i=0;i<3;i++){
+      const p=(time*.64+i/3)%1;
+      oval(-9+Math.sin(time*2+p*4),-16-p*3,.5,.75,'rgba(255,244,218,'+(.82*(1-p))+')');
     }
     c.restore();
   }};
@@ -134,7 +164,29 @@ export function neighborhoodSquare(c:C) {
     lotFloor(c,'grove',x-38,245,76,86,9);
     for(const y of [241,344])bed(c,x-27,y,54,1);
     if(x===1518) basin(c,x,272);
-    for(const dx of [-19,19])cafe(c,x+dx,307);
+    const {box,oval}=tools(c);
+    for(const dx of [-21,21]){
+      const mid=x+dx;
+      // Two timber terraces face the fountain and espresso bar. Keep
+      // the centre aisle open to the square and shade only the rear row.
+      lotFloor(c,'hearth',mid-16,293,32,34,2);
+      for(const row of [305,323]){
+        oval(mid,row,13,2.1,'#36233d44');
+        cafe(c,mid,row);
+        box(mid-1,row-6,2,1.6,'#fff3c6');
+        box(mid-.7,row-6,1.4,.6,'#704530');
+      }
+      oval(mid+1,303,11,2,'#38254133');
+      box(mid-.6,291,1.2,9,'#69423a');
+      const dye=x===1518?'#227b80':'#b95142';
+      for(let i=0;i<6;i++){
+        const u=mid-12+4*i;
+        c.fillStyle=i%2?'#ffebbb':dye;
+        c.beginPath();c.moveTo(mid,285);c.lineTo(u,293);c.lineTo(u+4.2,293);c.fill();
+        box(u,293,4,1.7,i%2?'#d8aa70':'#603748');
+      }
+      box(mid-1,284,2,2,'#5e3a37');
+    }
     for(const dx of [-32,32])furnish(c,'plant_tall',x+dx,274,'ficus');
   }
 }

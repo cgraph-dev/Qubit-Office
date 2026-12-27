@@ -10,7 +10,7 @@ import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed, seat } from '../../art/town/horticulture';
 import { closedSwingLight, streetDoor } from './automaticDoor';
 import { residentialRoof } from './materials';
-import { frontLedge } from '../../art/town/roofForms';
+import { frontLedge, gable } from '../../art/town/roofForms';
 import type { StreetLayer } from './frontage';
 import { groundPitch } from '../../art/town/projection';
 
@@ -285,23 +285,26 @@ function elevation(house: House, variant: number) {
     residentialRoof(c, sun, shade, wall, variant % 4 !== 2, variant);
     c.restore();
     soffit(c,7,43,86);
-    // Gable medallion and brass drip moulding above the front bay.
-    for (const [radius, col] of [
-      [6, ink],
-      [5, cream],
-      [4, shade],
-    ] as const) {
-      c.fillStyle = col;
-      c.beginPath();
-      c.arc(50, 32, radius, 0, Math.PI * 2);
-      c.fill();
+    // The ridge carries a glazed attic over the entrance. The flue and
+    // solar collector stay on the slopes outside the dormer cheeks.
+    const broad=variant%3===1;
+    const left=broad?34:37, width=100-2*left;
+    r(left-2,21,width+7,23,'#171c3a69');
+    r(left,17,width,26,ink);
+    r(left+2,18,width-4,24,wall);
+    if(broad){
+      for(const u of [left+3,51])recessedSash(c,u,22,12,16,variant%2===1,cream,.8);
+      frontLedge(c,left-2,18,width+4,5,shade,cream);
+      for(let j=0;j<4;j++)r(left+j*8,19,4,1.3,sun);
+    }else{
+      recessedSash(c,left+4,23,width-8,15,variant%2===0,cream,.9);
+      gable(c,left-3,6,width+6,15,sun,shade,wall,cream,4);
     }
-    for (const offset of [-2, 1]) r(50 + offset, 30, 1.4, 4, variant % 2 ? '#93edf4' : '#ffce87');
-    for (const side of [-1, 1])
-      for (let n = 0; n < 5; n++) {
-        r(49 + side * (9 + n * 5), 33 + n * 1.6, 2, 2, shade);
-        r(49 + side * (9 + n * 5), 33 + n * 1.6, 1, 1, cream);
-      }
+    frontLedge(c,left-1,40,width+2,3,shade,cream);
+    for(const u of [6,72]){
+      r(u,42,22,2,ink);
+      r(u,42,22,.8,cream);
+    }
   }
   // The door opens inside a recessed porch. Side bays are timber on
   // northern cottages and dressed stone over a slate plinth in town.
@@ -337,19 +340,23 @@ function elevation(house: House, variant: number) {
     for(const v of [45,88,93])r(u-1,v,7,2,cream);
   }
   for(const u of casements){
-    r(u-1,49,23,37,ink);
-    r(u,50,21,32,trim);
-    r(u+1,51,19,30,facing);
-    // A single room spans the paired lights and the meeting rail.
-    recessedSash(c,u+bay.left,bay.top,bay.width,bay.height,(variant+u)%3!==1,trim);
-    frontLedge(c,u-1,50,23,3,facing,cream);
-    frontLedge(c,u-1,80,23,2,trim,cream);
+    const w=bay.width;
+    r(u-1,49,w+2,38,ink);
+    r(u,50,w,34,facing);
+    recessedSash(c,u+bay.left,bay.top,w,bay.height,(variant+u)%3!==1,trim,.85);
+    frontLedge(c,u-1,50,w+2,2,facing,cream);
+    frontLedge(c,u-1,79,w+2,2,trim,cream);
+    // Keep the flowers below the meeting rail and the sill unobstructed.
     if(cottage || variant%2){
-      bed(c,u,93,21,variant%4);
+      c.save();
+      c.translate(u,94);
+      c.scale(1,.68);
+      bed(c,0,0,w,variant%4);
+      c.restore();
     }else{
-      r(u,84,21,9,shade);
-      for(let d=1;d<21;d+=4)r(u+d,84,1,9,trim);
-      r(u,83,21,2,cream);
+      r(u,84,w,9,shade);
+      for(let d=1;d<w;d+=4)r(u+d,84,1,9,trim);
+      r(u,83,w,2,cream);
     }
   }
   c.save();
@@ -360,8 +367,18 @@ function elevation(house: House, variant: number) {
   r(34, lintel - 3, 32, entrance + 4, ink);
   r(35, lintel - 2, 30, entrance + 2, door);
   streetDoor(c,house.district,50,96,13,entrance,0);
-  frontLedge(c, 33, lintel, 34, 4, sun, '#ffdc87');
-  if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
+  // Project the porch from the piers, entirely above the live door.
+  r(34,lintel-6,32,5,ink);
+  for(let j=0;j<5;j++){
+    r(36+j*5.7,lintel-5,5,3.8,variant%2?'#f4cb82':'#739fac');
+    r(36+j*5.7,lintel-5,1.6,3,'#fffada99');
+  }
+  frontLedge(c,32,lintel-8,36,5,shade,'#ffdc87');
+  for(const u of [34,63]){
+    r(u,lintel-6,3,102-lintel,ink);
+    r(u+.5,lintel-5,1.5,99-lintel,trim);
+    r(u,90,3,2,cream);
+  }
   entranceSteps(c,house.district,50,100,15,1.35);
   c.restore();
   for(const x of porchFixtures){
@@ -379,10 +396,15 @@ function elevation(house: House, variant: number) {
   if (cottage) {
     for (const d of [-1, 1]) {
       const u = d === 1 ? 6 : -17;
-      r(u, 3, 11, 1, '#6a493c');
-      for (let j = 0; j < 4; j++) {
-        r(u + 3 * j, 0, 2, 5, '#cab18a');
-        r(u + 3 * j, 0, 2, 1, cream);
+      r(u,4,11,1.2,'#26283855');
+      for(const row of [1,3]){
+        r(u,row,11,1,ink);
+        r(u,row,11,.45,'#ba8260');
+      }
+      for(const offset of [0,5,10]){
+        r(u+offset-.4,-.5,1.6,5.5,ink);
+        r(u+offset,-.5,.65,5,cream);
+        r(u+offset-.55,-1,1.9,.85,'#ffc775');
       }
     }
   }
@@ -393,18 +415,22 @@ function elevation(house: House, variant: number) {
     c.scale(0.7, 0.57);
     bed(c, 0, 0, 14, variant % 4);
     c.restore();
-    const post = variant % 2 ? -8 : 8;
-    r(post, -3, 1, 7, ink);
-    r(post - 2, -4, 5, 4, ink);
-    r(post - 1, -3, 3, 2, '#bf4439');
-    r(post + 2, -5, 1, 3, '#ffd966');
+    const post = variant % 2 ? -8.7 : 8.7;
+    r(post-.6,-1.5,1.3,6,ink);
+    r(post-.25,-1,.45,5,'#da9a68');
+    r(post-2.25,-3.8,4.5,3.8,ink);
+    r(post-1.8,-3.3,3.6,2.7,variant%2?'#256970':'#ac3931');
+    r(post-1.4,-2.8,2.8,.65,ink);
+    r(post-.8,-1.7,1.6,.6,cream);
+    r(post-2.5,-4,5,.65,'#efad62');
+    r(post+1.6,-5,1,1.5,'#ffd966');
   }
   return sprite;
 }
 
 // Casements flank the full-height entry.
-const casements = [9, 70] as const;
-const bay={left:1,top:53,width:19,height:24};
+export const casements = [8, 71] as const;
+export const bay={left:0,top:53,width:21,height:24};
 const lights=paintedLights('homes',bay.width,bay.height);
 
 // Draw behind the cached face. The upper and lower lights share the
