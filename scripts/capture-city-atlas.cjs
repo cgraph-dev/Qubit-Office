@@ -6,6 +6,10 @@ const fs=require('node:fs');
 const out=process.env.CITY_FRAMES||'/tmp/street-surfaces';
 const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
   resolveDir:process.cwd()+'/client/src/ui/town',contents:`
+    export {policePatrol} from './policeFlight';
+    export {rescue} from './rescue';
+    export {policeHeight} from './harbor';
+    export {frontage} from './frontage';
     export {dispatch,dispatchAt} from './dispatch';
     export {cityLighting} from './cityLighting';
     export {thresholdLights} from './thresholdLight';
@@ -32,7 +36,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(()=>{
+    const result=await page.evaluate((civic)=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       const lightStreets=town.streetLighting();
@@ -66,6 +70,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         town.dispatch(c,time,true,undefined,true);
         lightCity(c,'auto',ambient,time,null,true,mask,cutouts);
         town.sky(c,time,width,height);
+        if(civic){
+          town.policePatrol(c,time,lots,town.policeHeight);
+          town.rescue(c,time,lots);
+        }
         town.fly(c,time,lots.airport,width,night);
         town.weather(c,sky,time,false);
         c.restore();
@@ -73,6 +81,22 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(civic){
+        for(const id of ['tower','tech','police']){
+          const layer=town.frontage(id,300,300,100,90);
+          if(layer.skyline || layer.reveal)throw Error(id+' has variable elevation');
+        }
+        paint(910,196,0,'none',13,1.47);
+        frames.landed=canvas.toDataURL();
+        for(const [name,x,y] of [['civic',910,196],['hq',673,301],['crown',673,175]]){
+          for(const [label,hour,time] of [['day',13,11],['night',23,11]]){
+            c.reset();
+            paint(x,y,time,'none',hour,1.47);
+            frames[name+'-'+label]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       paint(2100,350,4,'none',13,.092);
       frames.overview=canvas.toDataURL();
       const views={core:[670,370],finance:[732,492],hq:[732,318],downtown:[666,474],commercial:[467,467],residential:[730,77],civic:[603,256],
@@ -94,7 +118,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    });
+    },process.env.CITY_CIVIC==='1');
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

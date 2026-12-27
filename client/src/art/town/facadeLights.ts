@@ -20,11 +20,9 @@ export function recordLight(c:C,x:number,y:number,w:number,h:number,warm:boolean
   if (!elevation) return;
   const m = c.getTransform();
   if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
-  // Keep light sources in facade-local coordinates. They are sampled against
-  // the backing sprite and later painted under the saved facade transform.
-  // Storing already-transformed screen coordinates caused a second transform
-  // in backlight/illuminate, which made glows drift outside their windows.
-  const source = {x,y,w,h,warm,roof,intensity:1};
+  // The occlusion probe samples backing pixels. backlight() also runs
+  // under the sprite-to-world transform, so keep the same units as cutPane.
+  const source = {x:m.e+x*m.a,y:m.f+y*m.d,w:w*m.a,h:h*m.d,warm,roof,intensity:1};
   elevation.sources.push(source);
   return source;
 }
