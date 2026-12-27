@@ -1323,3 +1323,21 @@ dialog.town-recruit { width: min(390px, 94vw); color: #fff2d6; background: #2418
     display: none;
   }
 }
+
+.town-terrain button[data-counter] {
+  cursor: pointer;
+}
+.town-terrain button[data-counter]:is(:hover,:focus-visible) {
+  outline: 1px solid #ffdc84;
+  border-radius: 3px;
+  box-shadow: inset 0 -3px #ffd97344;
+}
+.town-terrain button[data-counter] canvas {
+  position: absolute;
+  width: 110%;
+  height: auto;
+  bottom: 102%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.town-terrain button[data-counter] canvas[hidden] { display: none; }

@@ -11,8 +11,13 @@ import { pot } from './roomPlants';
 type Brush = CanvasRenderingContext2D;
 const catchRow = ['mackerel','crab','scallop','salmon','prawn','squid'] as const;
 const gardenRow = ['citrus','carrot','grapes','melon','flowers','bread'] as const;
-type Goods = typeof catchRow[number] | typeof gardenRow[number];
+type Goods = typeof catchRow[number] | typeof gardenRow[number] | 'tomato' | 'pear' | 'radish' | 'lemon' | 'aubergine' | 'pepper';
+const harvest:Partial<Record<Goods,readonly Goods[]>>={
+  citrus:['lemon','citrus','pear'], carrot:['radish','carrot','pepper'],
+  grapes:['pear','grapes','aubergine'], melon:['tomato','melon','lemon'],
+};
 const colors:Record<Goods,string>={
+  tomato:'#ca4241',pear:'#a1bc42',radish:'#db4d79',lemon:'#fbce44',aubergine:'#804793',pepper:'#ea522a',
   mackerel:'#147782',crab:'#bd4148',scallop:'#7c528c',salmon:'#315784',prawn:'#b34d36',squid:'#435090',
   citrus:'#bc6729',carrot:'#40794e',grapes:'#82466e',melon:'#236e65',flowers:'#b13e66',bread:'#824029',
 };
@@ -48,6 +53,22 @@ function product(c:Brush,goods:Goods){
       shape('M0 -3L3 0L2 1L3 3L0 2L-3 3L-2 1L-3 0Z','#e4caff');
       for(const x of [-1,1])oval(x,.4,.45,.6,ink);
       break;
+    case 'pear': case 'tomato': case 'lemon': case 'pepper': case 'radish': case 'aubergine': {
+      const paths={
+        pear:'M-1 -2Q0 -4 1 -2C1 0 4 1 2 3H-2Q-4 1 -1 -2Z',
+        tomato:'M0 -2C4 -4 5 3 0 3S-4 -4 0 -2Z',
+        lemon:'M-4 1Q-1 -4 4 -1Q2 4 -4 1Z',
+        pepper:'M-4 3Q-1 1 0 -2Q4 -4 3 0Q1 3 -4 3Z',
+        radish:'M0 3Q-5 -2 0 -2Q5 -2 0 3Z',
+        aubergine:'M-3 2Q-4 0 1 -2Q5 -2 2 2Q0 4 -3 2Z',
+      };
+      shape(paths[goods],colors[goods]);
+      const stem=goods==='pepper'||goods==='aubergine'?2:0;
+      oval(stem,-2,1.35,.7,'#5a9a44');
+      oval(stem-.6,-2.7,.6,.85,'#b1da54');
+      oval(stem-1,-.4,.65,.45,'#fff5b4');
+      break;
+    }
     case 'citrus':
       oval(0,0,2.6,2.4,'#ff912a');oval(-.9,-1,.8,.6,'#ffe865');
       oval(1,-2,1.4,.65,'#8dcc47');break;
@@ -121,17 +142,28 @@ function paintStall(c:Brush,{goods,x,style}:Stall){
   }
   box(-14,-1.7,28,.65,gold);
   for(const [j,u] of [-9,0,9].entries()){
+    const item=trayGoods(goods,j);
     box(u-4.1,-10,8.2,4,ink);
     box(u-3.6,-9.6,7.2,3,seafood?'#7cb3c7':'#be7444');
     if(goods==='flowers')pot(c,u,-7,7,'flower',x+u);
     else for(const [dx,dy,k] of [[-1.6,-10,.55],[1.6,-10,.52],[0,-8.5,.7]]){
       c.save();c.translate(u+dx,dy);c.scale(k,k);c.rotate((j-1)*.27+dx*.2);
-      product(c,goods);c.restore();
+      product(c,item);c.restore();
     }
     box(u-3.7,-8,7.4,1.4,seafood?'#c5f2ee':'#ffc786');
     box(u-1.7,-6.5,3.4,2.1,ink);
     box(u-1,-6,2,.65,cream);
     box(u-3.5,-4,7,1,dye);
+    for(const side of [-1,1]){
+      box(u+side*3.1-.35,-8,.7,1.45,'#87512f');
+      box(u+side*3.1-.2,-7.7,.4,.45,cream);
+    }
+    if(harvest[goods]){
+      oval(u,-4.1,2.1,.45,'#130d2566');
+      box(u-2,-6.8,4,2.3,'#ffecb3');
+      box(u-1.6,-6.4,3.2,1.5,'#173c3f');
+      for(let k=0;k<=j;k++)box(u-1.25+k,-6,.6,.85,'#ffe899');
+    }
   }
   c.translate(0,awning+1);
   switch(goods){
@@ -174,5 +206,63 @@ export function stallMotion(c:Brush,{x,y,goods,style}:Stall,t:number,night:numbe
     c.scale(.29,.29);
     pendant(c,style,-1,5,night>.2);
     c.restore();
+  }
+}
+
+
+export function trayGoods(goods:Stall['goods'],index:number):Goods {
+  return harvest[goods]?.[index] ?? goods;
+}
+
+// Local, reversible sampling. No currency, agent inventory or simulation state.
+export function toggleTray(mask:number,index:number){
+  return mask ^ (1 << index);
+}
+
+export function mountQuayCounters(world:HTMLElement,width:number,height:number){
+  for(const {x,y,goods} of quayStalls){
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.counter=goods;
+    const basket=document.createElement('canvas');
+    basket.width=240;basket.height=96;
+    basket.setAttribute('aria-hidden','true');
+    Object.assign(button.style,{
+      left:(x-13.5)*200/width+'%',top:(y-14)*200/height+'%',
+      width:27*200/width+'%',height:14*200/height+'%',
+    });
+    let mask=0;
+    const names=[0,1,2].map(i=>trayGoods(goods,i));
+    const refresh=()=>{
+      const picked=names.filter((_,i)=>mask&(1<<i));
+      button.title=names.join(' · ')+'  🧺 '+picked.length+'/3';
+      button.setAttribute('aria-label',button.title+(mask?' — '+picked.join(', '):''));
+      basket.hidden=!mask;
+      if(!mask)return;
+      const c=basket.getContext('2d')!;
+      c.setTransform(8,0,0,8,0,0);
+      c.clearRect(0,0,30,12);
+      const {box}=tools(c);
+      box(1,1,28,10,ink);box(1.5,1.5,27,9,'#28525c');
+      for(let i=0;i<3;i++){
+        const mid=6+i*9;
+        box(mid-4,2,8,6.5,'#14283d');
+        if(mask&(1<<i)){
+          c.save();c.translate(mid,5.5);c.scale(.87,.87);product(c,names[i]);c.restore();
+        }
+        box(mid-4,8,8,2,'#ac5934');box(mid-4,8,8,.75,'#ffd289');
+        for(const dx of [-3,0,3])box(mid+dx,8.5,.45,1.5,'#f1bc72');
+      }
+    };
+    button.onclick=e=>{
+      const rect=button.getBoundingClientRect();
+      const tray=e.detail?Math.max(0,Math.min(2,Math.floor(3*(e.clientX-rect.left)/rect.width))):0;
+      mask=e.detail?toggleTray(mask,tray):mask===7?0:mask|(mask+1);
+      refresh();
+    };
+    button.onkeydown=e=>{if(e.key==='Escape'){mask=0;refresh();}};
+    refresh();
+    button.append(basket);
+    world.append(button);
   }
 }

@@ -62,6 +62,7 @@ import { repertoire } from './repertoire';
 import { visitorEditor } from './visitor';
 import { memorial } from './sanctuary';
 import { residences } from './residential';
+import { mountQuayCounters } from './quayMarket';
 import { annexOffset, annexPitch, shoreActivity } from './expansion';
 import { zooActions, zooWest as habitat } from './zoo';
 const zooWest = {...habitat, x:habitat.x+annexOffset[0], y:habitat.y*annexPitch+annexOffset[1], h:habitat.h*annexPitch};
@@ -486,6 +487,7 @@ export function cityMap(
       ride.onclick = () => enter('fair', tr('Parque de diversões'));
       world.append(ride);
     }
+    mountQuayCounters(world,width,height);
     // Each address opens its own district. Avoid repeating district labels and
     // tab stops, since both destinations already have keyboard-accessible gates.
     for (const { x, y, width: span, height: elevation, upper, district } of residences) {
