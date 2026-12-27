@@ -686,3 +686,18 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   for every stop. Each line offered a faster journey in the expanded sample.
 - [ ] Other small structures, device coverage and live passenger checks at
   the new boarding positions remain open.
+
+### 2026-12-27 — Boarding controls and live journeys
+
+- [x] Reused each of the 42 shelter buttons for its bench. Kept the shelter
+  hit rectangle, added destination labels and arrow navigation, and removed
+  overlapping generic seat buttons.
+- [x] Ran scripts/check-city-platforms.cjs on local Vite with 24 demo
+  sessions at 1440 × 910. Pointer and keyboard opened the correct departure
+  dialog at Hall, Tech, Studio and Cinema. Four seeded riders in the two
+  directions on each pair waited, boarded, rode, alighted, walked and reached
+  their exact doors. No page errors. Inspected review.jpg and journeys.json
+  in ~/Projects/Qubit-City-Review/window-frames/platforms-live/.
+- [x] Typecheck, 97 tests in nine files and production build passed.
+- [ ] Other small exterior structures and broader device coverage remain open.
+  Live journey evidence covers four stops on desktop Chromium.
