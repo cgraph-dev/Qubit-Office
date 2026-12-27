@@ -1,3 +1,4 @@
+import { shopWindow } from './facadeGlass';
 import { beachPier } from './geography';
 import { flightArt } from './flightArt';
 import { silhouette } from '../../art/town/silhouette';
@@ -238,7 +239,7 @@ export function hen(c: C, x: number, y: number, a: number, breed: number) {
 
 // Scenic cable car cabins hang from the same sagging cable in opposite phases.
 const cables = new Map<number, Path2D>();
-export function gondolas(c: C, t: number) {
+export function gondolas(c: C, t: number, night=0) {
   c.save();
   c.lineJoin = 'round';
   const point = (u: number) => [1002 + 348 * u, -42 - 84 * u + 10 * Math.abs(Math.sin(u * Math.PI * 2))];
@@ -280,11 +281,9 @@ export function gondolas(c: C, t: number) {
       c.strokeStyle = '#25243f';
       c.stroke();
       mark(c, '#f4fcff', 1.5, -7, 5, 7, 5);
-      for (const u of [-7, -2, 3]) {
-        c.fillStyle = '#213754';
-        c.fillRect(u, 7, 4, 6);
-        mark(c, '#86cfef', 1, u + 0.6, 10, u + 3, 7.6);
-      }
+      // Only the cabin swings. Keep both glazing and the moving sky
+      // reflection in its local frame below the suspension bracket.
+      shopWindow(c,-7,7,14,6.5,t+i*1.7+d+1,night*.78);
       mark(c, '#ffe6c3', 1, -6, 15, 6, 15);
       c.restore();
     }

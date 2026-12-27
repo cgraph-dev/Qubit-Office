@@ -750,7 +750,7 @@ function* buildHarbor() {
   let previous = '',
     cached = '';
   coastView.addEventListener('contextrestored', () => { cached = ''; });
-  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = []) => {
+  const ground = (c: CanvasRenderingContext2D, t: number, passengers: number[] = [], night=0) => {
     c.save();
     c.imageSmoothingEnabled = true;
     c.save();
@@ -789,7 +789,7 @@ function* buildHarbor() {
       view.e + right * 2 * view.a >= 0 && view.e + x * 2 * view.a < w &&
       view.f + bottom * 2 * view.d >= 0 && view.f + y * 2 * view.d < h;
     if (visible(455,-149,531,-74)) orchard(c,t);
-    if (visible(985,-140,1365,0)) gondolas(c,t);
+    if (visible(985,-140,1365,0)) gondolas(c,t,night);
     if (visible(870,-9,980,80)) alpineLife(c,t);
     c.restore();
     if (view.f > 0) {

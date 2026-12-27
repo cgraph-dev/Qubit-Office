@@ -2064,7 +2064,7 @@ export function cityMap(
         manifests.set(trip.line, riders);
       }
       prepareLights(c);
-      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0));
+      terrain(c, clock, [lines.length, lines.length+1, throughTramLine].map(line => manifests.get(line)?.mask ?? 0), ambient.night);
       if(groundPasses.length)paintStreetOptics(c,groundPasses,ambient.solar,quiet.checked || lowFx ? 0 : clock);
       lightLandings(c, ambient.night, currentWeather() === 'rain', quiet.checked ? 0 : clock, lowFx);
     }
@@ -3332,7 +3332,7 @@ export function cityMap(
           const y = (canvas.height - extentH * fit * pitch) / 2 + top * fit * pitch;
           outer.save();
           outer.setTransform(fit, 0, 0, fit * pitch, x, y);
-          terrain(outer, clock);
+          terrain(outer, clock, [], ambient.night);
           lightLandings(outer, ambient.night, false, 0, true);
           cityLight(outer, ctx.prefs.daylight, ambient);
           outer.restore();

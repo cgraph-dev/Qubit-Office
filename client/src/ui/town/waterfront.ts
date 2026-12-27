@@ -32,6 +32,9 @@ function pen(c: C) {
     c.fillRect(x, y, w, h);
   };
 }
+const cranes=[{x:14,dir:1},{x:300,dir:-1}] as const;
+const cab={left:-7.5,top:-24.5,width:14,height:8,base:711};
+const cabLight=displayGlazing('port',cab.width,cab.height);
 const quayGlass=displayGlazing('port',14,13);
 const dormerGlass=displayGlazing('port',5,9);
 const dormerOffsets=[-8,4] as const;
@@ -55,7 +58,7 @@ export function tide(c: C, w: number, h: number, t: number) {
 const sheds=[freightLanes[0],shippingOffice.x,freightLanes[1]];
 
 export function dockLights():StreetLayer[] {
-  return sheds.map(x=>({
+  const layers:StreetLayer[]=sheds.map(x=>({
     x:x*2, y:shippingOffice.sill*2,
     paint(c:C,t:number,doors:Map<string,number>,night=0){
       c.save();
@@ -80,6 +83,17 @@ export function dockLights():StreetLayer[] {
       c.restore();
     }
   }));
+  for(const {x,dir} of cranes)layers.push({
+    x:x*2,y:(cab.base+cab.top+cab.height)*2,
+    paint(c,t,_doors,night=0){
+      c.save();
+      c.translate(x*2,cab.base*2);
+      c.scale(2*dir,2);
+      cabLight(c,cab.left,cab.top,t+x*.07,night);
+      c.restore();
+    },
+  });
+  return layers;
 }
 
 function officeEntry(c:C) {
@@ -294,12 +308,9 @@ export function dock(c: C) {
   }
   const {stroke}=tools(c);
   // Braced crane legs and elevated operator cabins, mirrored away from the access path.
-  for (const [x, d] of [
-    [14, 1],
-    [300, -1],
-  ]) {
+  for (const {x,dir:d} of cranes) {
     c.save();
-    c.translate(x, 711);
+    c.translate(x, cab.base);
     c.scale(d, 1);
     // The hoist trolley runs between 10 and 18 units from the column.
     // Keep its end stop outside the neighbouring roof and the pennants.
@@ -322,14 +333,14 @@ export function dock(c: C) {
     r(-10,-28,32,1,sun);
     r(-9,-26,17,14,ink);
     r(-8,-25,15,12,'#dc833d');
-    for(const u of [-7,-.5]){
-      r(u,-24,6,8,ink);
-      r(u+.5,-23.5,5,6.5,'#428199');
-      r(u+.5,-23.5,5,2,'#b2eeed');
-      r(u+1,-22,1,4,'#82cbd1');
-    }
-    ledge(c,-9,-15,17,2,'#cf6735',sun);
-    r(-7,-18,1,2,pale);
+    windowFrame(c,'port',cab.left,cab.top,cab.width,cab.height,(u,v,w,h)=>{
+      r(u,v,w,h,'#37657a');
+      r(u,v,w,h*.4,'#a2deea');
+      r(u+w*.15,v,w*.12,h,'#abe8f666');
+      r(u+w*.65,v+h*.72,w*.35,h*.28,ink);
+    });
+    // The projected back edge of the sill must clear the glazing.
+    ledge(c,-9,-14,17,2,'#cf6735',sun);
     c.restore();
   }
 }
@@ -383,10 +394,7 @@ function quayLife(c: C, t: number) {
     c.restore();
     cart(route.x, route.y, route.loaded);
   }
-  for (const [x, d] of [
-    [14, 1],
-    [300, -1],
-  ]) {
+  for (const {x,dir:d} of cranes) {
     const cycle = t * 0.62 + d;
     const u = x + d * (14 + 4 * Math.sin(cycle)),
       y = 703 + 10 * Math.cos(cycle * 2);
