@@ -861,3 +861,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Join the back and front ellipses along their common tangent. Clip ribs to the visible shell and carry the facade ledges onto the return. Recess station glazing and service transoms.
 - [x] CITY_TRANSPORT=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg against 5327f937, weather.jpg and chromium/station-deck.png under ~/Projects/Qubit-City-Review/window-frames/transport/. 12 baseline and 36 current frames in Chromium, Firefox and WebKit. Typecheck, 174 tests in 15 files, build and diff check passed.
 - [ ] Other exterior families and physical-device motion checks remain open.
+
+### Commercial office reveals and entrance trim
+- [x] Bound each masonry reveal by the shared pier width across QX, FX, HQ, Lab, Market and Arcade. Size the QX pediment to the centre wing, reserve FX canopy clearance and remove an unreachable chart pass.
+- [x] CITY_OFFICES=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg, weather.jpg and close.jpg against e7df48df under ~/Projects/Qubit-City-Review/window-frames/offices/. Closed the stepped trim gaps and checked clock.jpg after recapture. 24 baseline and 72 current captures in Chromium, Firefox and WebKit. Typecheck, 175 tests in 15 files, build and diff check passed.
+- [ ] Other exterior families and physical-device motion checks remain open.
