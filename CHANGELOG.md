@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — reposiciona os pontos do laboratório, da prefeitura e do estúdio para deixar os bancos e as placas visíveis. Conecta o abrigo do estúdio à entrada e à calçada.
 - Cidade — ajusta as coberturas e vidraças dos abrigos de ônibus. As luzes do estúdio e o painel de madeira não recebem reflexos indevidos. Três bancos de embarque recuperam seus painéis.
 - Cidade — mantém a cafeteria, a floricultura, os pavilhões e as cargas do cais visíveis até saírem por completo da tela ao mover ou ampliar o mapa.
 - Cidade — corrige janelas, mastros, portas e a ordem de desenho dos galpões do porto. As luzes da lancha acompanham a proa e desaparecem sob as pontes.

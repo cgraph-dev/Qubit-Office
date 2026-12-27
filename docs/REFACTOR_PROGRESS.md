@@ -669,3 +669,20 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [ ] Studio signal and nearby roof partially obscure the shelter. Tech
   bench is partly occluded by towers. Keep navigation and building footprints
   unchanged. Remaining small structures and device coverage are open.
+
+### 2026-12-27 — Civic and Studio boarding visibility
+
+- [x] Moved the Lab and Hall stops to separate ends of the fountain walk.
+  Recessed the Studio shelter and linked it to the door and through sidewalk.
+  Shared anchors drive service calls, clickable areas and reservations.
+- [x] Inspected comparison.jpg (prior daylight, revised day, night and rain)
+  and hall.jpg in ~/Projects/Qubit-City-Review/window-frames/platforms-verified/.
+  Paired opaque surface probes passed at all three stops in all three views.
+  The signal is still close to the Studio foot but clears the seating surface.
+- [x] Typecheck, 301 tests across 31 files, production build, street art
+  (42 stops and 152 effects) and upper atlas passed at 8639fb30.
+  After relocation the civic line was absent from the useful trips sampled
+  at 0 and 5 seconds. Kept both samples and added actual boarding windows
+  for every stop. Each line offered a faster journey in the expanded sample.
+- [ ] Other small structures, device coverage and live passenger checks at
+  the new boarding positions remain open.
