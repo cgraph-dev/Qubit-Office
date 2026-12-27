@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — alinha a abóbada, as janelas e a marquise do metrô. Corrige os balcões do teatro e prende as bandeiras de cinco edifícios às coberturas, sem encobrir vidros ou lanternas.
 - Cidade — corrige as janelas e as laterais das torres da prisão. Os visitantes aparecem atrás das grades fixas e as luminárias deixam de cobrir as celas inferiores.
 - Cidade — alinha as coberturas do galinheiro e do abrigo do trator ao celeiro. Acrescenta caixilhos e reflexos aos vidros da cabine e do galinheiro no mapa.
 - Cidade — ajusta as janelas das balsas e dos rebocadores às curvas do casco. As luzes ficam na proa e as defensas acompanham as laterais nas manobras.

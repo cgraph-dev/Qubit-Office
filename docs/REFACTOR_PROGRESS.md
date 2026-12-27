@@ -772,3 +772,19 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   Typecheck, 75 tests across eight files, build and diff check passed.
 - [ ] Physical devices, remaining small exterior structures and exhaustive
   citywide combinations of animations, weather and overlays remain unverified.
+
+### 2026-12-27 — Metro vault, ticket offices and roof flags
+
+- [x] Reserved a central clock pier, fitted six panes under the arch and
+  aligned the east return with the Metro canopy. Removed extra booth bars,
+  pillars and lights. Lowered the Theatre counters below the glazing.
+- [x] Anchored moving flags to surveyed roof wings at Hall, Hotel, School,
+  Fire and Theatre. Compared three animation times in three browser engines.
+- [x] CITY_TICKETS=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg
+  against 7353620f, weather.jpg (54 day, night and rain views) and motion.jpg
+  (45 flag views) in ~/Projects/Qubit-City-Review/window-frames/tickets/.
+  WebKit showed extra trees on the road in the capture harness. Sharing the
+  live viewport check removed them (culling.jpg). No live map placement
+  change. Typecheck, 100 tests in ten files, build and diff check passed.
+- [ ] Physical devices, other exterior structures and exhaustive combinations
+  of weather, animation and overlays remain unverified.
