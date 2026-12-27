@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — corrige a curva e o canto direito da cobertura do metrô e ajusta as molduras das janelas da estação, da garagem e dos bombeiros.
 - Cidade — equilibra as alas do hospital e da polícia em torno dos heliportos e ajusta os caixilhos e os painéis dos emblemas.
 - Cidade — recupera o revestimento das casas, ajusta molduras e luminárias e mantém a fumaça junto às chaminés existentes.
 - Cidade — ajusta as vitrines, os arcos e as sacadas dos espaços de entretenimento. Alinha a luz da antena do estúdio e as hélices e a placa do mercado da orla.

@@ -856,3 +856,8 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Centre the two equal wings around each existing deck, fit the corner return within the facade width, recess each sash and frame the crests. Preserve flight and entrance anchors.
 - [x] CITY_SERVICES=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg against 9bba14b1 and weather.jpg for night, rain and landed views under ~/Projects/Qubit-City-Review/window-frames/services/. Eight baseline and 24 current captures across Chromium, Firefox and WebKit. Typecheck, 173 tests in 15 files, build and diff check passed.
 - [ ] Other facade families and full flight sequences on physical devices remain open.
+
+### Metro vault and service glazing
+- [x] Join the back and front ellipses along their common tangent. Clip ribs to the visible shell and carry the facade ledges onto the return. Recess station glazing and service transoms.
+- [x] CITY_TRANSPORT=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg against 5327f937, weather.jpg and chromium/station-deck.png under ~/Projects/Qubit-City-Review/window-frames/transport/. 12 baseline and 36 current frames in Chromium, Firefox and WebKit. Typecheck, 174 tests in 15 files, build and diff check passed.
+- [ ] Other exterior families and physical-device motion checks remain open.
