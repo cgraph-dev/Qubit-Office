@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — conecta a placa do metrô à plataforma, alinha os suportes e as faixas de alerta nas quatro paradas ferroviárias e ajusta o painel de ônibus para telas pequenas. Remove o brilho de toque que cobria os destinos.
 - Cidade — cada ponto de ônibus usa um único botão para o abrigo e o banco, com o nome do local e navegação pelas setas. A área clicável acompanha o desenho do ponto.
 - Cidade — reposiciona os pontos do laboratório, da prefeitura e do estúdio para deixar os bancos e as placas visíveis. Conecta o abrigo do estúdio à entrada e à calçada.
 - Cidade — ajusta as coberturas e vidraças dos abrigos de ônibus. As luzes do estúdio e o painel de madeira não recebem reflexos indevidos. Três bancos de embarque recuperam seus painéis.

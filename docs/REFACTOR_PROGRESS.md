@@ -701,3 +701,18 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, 97 tests in nine files and production build passed.
 - [ ] Other small exterior structures and broader device coverage remain open.
   Live journey evidence covers four stops on desktop Chromium.
+
+### 2026-12-27 — Rail sign supports and touch departures
+
+- [x] Extended the Metro deck under its sign and seated all four rail
+  signs on the platform. Added consistent slab joints and warning strips.
+  Reviewed station, theatre, suburb and police at two train times and night.
+  Evidence under ~/Projects/Qubit-City-Review/window-frames/rail/ in
+  review.jpg and comparison.jpg (97c92c33 left, current right).
+- [x] Fixed the bus panel width, scrolling and touch feedback overlap.
+  Chromium touch emulation with 2x scale passed all four stops at 390 × 844,
+  844 × 390 and 768 × 1024. Inspected platforms-touch/before.jpg and
+  platforms-touch/review.jpg under the same window-frames directory.
+  Typecheck, 114 tests in 12 files and production build passed.
+- [ ] Physical devices, non-Chromium engines and remaining exterior assets
+  have not been exhaustively checked.
