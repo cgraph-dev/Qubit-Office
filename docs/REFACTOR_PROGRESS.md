@@ -379,4 +379,5 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   ~/Projects/Qubit-City-Review/civic-rebuild/check.png and landed.png.
 - [x] Checked that HQ and Lab cannot request a shorter frontage. Typecheck,
   52 tests across six suites and production build passed on 0cfcf810.
-- [ ] A controlled followed pedestrian crossing behind Lab was not replayed.
+- [x] Local Vite demo with one followed walker at x 1188, 1288 and 1388
+  on y 575. The Lab crown stayed intact at all three positions. See walkers.png.
