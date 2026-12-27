@@ -950,3 +950,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Reproduced missing terrain, cached stalls, trees and terminal artwork on WebKit. Changed the affected source canvases to request CPU backing and release probe surfaces after readback. Repeated the standard browser runs without diagnostic overrides.
 - [x] Typecheck, 313 focused tests across 36 suites, production build and diff check passed at a436bc81. Existing native Vite config warning remains. CITY_CAMPUS=1 via scripts/capture-city-atlas.cjs captured 78 frames. Inspected selected frames in ~/Projects/Qubit-City-Review/map-audit/beach/verification.jpg and cache.jpg across Chromium, Firefox and WebKit. Initial failure evidence in wk.jpg.
 - [ ] New stalls and rallies are ambient. Full-city geography, live UI navigation, sustained performance and physical-device verification remain open.
+
+### Hillside | 690f387b
+- [x] Add 16 visitable homes, six blocks, fountain square, four public seats, trees, lamps, a local traffic loop and 17 crossings. Connect to three ridge walks and include Hillside in search and the minimap.
+- [x] Typecheck, 351 tests in 38 focused suites, production build and diff checks passed. Updated crossing checks to include the northern walking grid and added a stop/restart regression for a local car.
+- [x] CITY_CAMPUS=1 captured 102 current frames via scripts/capture-city-atlas.cjs. Inspected selected views against d6abbb81 in ~/Projects/Qubit-City-Review/map-audit/hills/compare.jpg across Chromium, Firefox and WebKit.
+- [ ] The hill circuit carries local vehicles only. Through-driving to the mainland, live search interaction, sustained performance, physical devices and the remaining island layout are unverified or unfinished.
