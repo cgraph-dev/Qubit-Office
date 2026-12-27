@@ -402,7 +402,6 @@ export function cityMap(
     follow.value = '';
     frameDestination(bay.commercialViews.tower, 48, 1.4);
   }
-  let inspectAfter = Infinity;
   let holdTimer: number | undefined;
   function cancelHold() {
     window.clearTimeout(holdTimer);
@@ -421,10 +420,6 @@ export function cityMap(
     map.dataset.inspectTower = 'true';
     frameHeadquarters();
   }
-  headquarters?.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') inspectAfter = performance.now() + 350;
-  });
-  headquarters?.addEventListener('pointerleave', () => { inspectAfter = Infinity; });
   const captionTargets = [...buttons];
   if (!classic) {
     // A second hit target, sharing the gate's dialog and roster.
@@ -1256,7 +1251,6 @@ export function cityMap(
     const agent = ctx.agent(id);
     if (!person || !agent || !canVisit(agent, ctx.dismissed) || !connected(ctx)) return;
     dismissTower();
-    inspectAfter = Infinity;
     const offset = localPosition(person);
     const x = person.x + (offset?.x ?? 0);
     const y = person.y + (offset?.y ?? 0);
@@ -2555,14 +2549,7 @@ export function cityMap(
             oy + (layer.y - 128) * groundY > canvas.height)
         )
           continue;
-        // Inspection extends the permanent skyline. Rear walks remain
-        // reachable. The pointer target is always the original lobby lot.
-        const inspect = layer.skyline && !follow.value && (
-          map.dataset.inspectTower || headquarters?.matches(':focus-visible') ||
-          (scale >= .78 && now >= inspectAfter && !drag && !quiet.checked)
-        );
-        const visibleLayer = inspect && layer.skyline ? layer.skyline()
-          : (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
+        const visibleLayer = (approachPoint && layer.reveal?.(approachPoint)) ?? layer;
         if (visibleLayer.occluder) trace.behind(visibleLayer.occluder);
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
         streetMask ??= visibleLayer.streetMask;

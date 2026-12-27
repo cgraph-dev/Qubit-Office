@@ -10,10 +10,10 @@ export function hqFacadeDetails(c:CanvasRenderingContext2D,id:string){
   // Civic buildings already draw their own pane grids, emergency bands and
   // roof platforms. Applying the generic HQ sweep on top created ghosted
   // mullions and diagonal light beams across hospital and police windows.
-  if(id === 'hospital' || id === 'police') return;
+  if(['hospital','police','tower','tech'].includes(id)) return;
   c.save();
   c.globalCompositeOperation='source-atop';
-  const top = id === 'hospital' || id === 'police' ? 28 : 18;
+  const top = 18;
   c.beginPath();c.rect(8,top,84,94-top);c.clip();
   const tint=colors[id]??'#d8ffff';
   const sweep=c.createLinearGradient(10,20,86,86);

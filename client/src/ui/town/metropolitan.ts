@@ -1,12 +1,10 @@
 import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
-import { elevationTarget } from '../../art/town/cityScale';
 import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
 import { groundPitch } from '../../art/town/projection';
 import { paneDetail } from '../../world/render/architectureDetails';
 import { districtStyle } from '../../world/layout/roomStyle';
 import { cutPane } from './windows';
-import { hqFacadeDetails } from './cityFacadePass';
 
 // Each elevation is a section through its own street block. The skyline
 // and the projected light exclusions both follow the same staggered roofs.
@@ -28,8 +26,7 @@ export function cityRise(id:string) {
 }
 // Camera and inspection sprite share the same elevation above the sill.
 export function inspectionHeight(id:string, facade:number) {
-  const normal = facade + cityRise(id);
-  return id === 'tower' ? Math.max(normal, elevationTarget(id) ?? normal) : normal;
+  return facade + cityRise(id);
 }
 export function behindUpperFloors(id:string,cx:number,base:number,w:number,h:number,p:{x:number;y:number}){
   const dy=(base-p.y/2)*groundPitch;
@@ -136,6 +133,12 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
     r(x+1,roof+2,d-2,1,accent);
     for(let j=0;pitch>4 && j<floors;j++){
       const y=roof+3+j*pitch;
+      // The crown occupies whole bays. Registering live glass here would
+      // repaint rooms over the Q and atom after the sprite is composited.
+      if (rise && ((id==='tower' && a===28) || (id==='tech' && a===37)) && y<roof+26) {
+        r(x+2,y,d-4,pitch,metal);
+        continue;
+      }
       r(x+1,y,d-2,pitch-1,ink);
       for(let i=0;i<count;i++){
         const u=x+2.5+i*bay;
@@ -202,28 +205,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
         r(x+1,y-5,d-2,.55,lit);
       }
     }
-    // A continuous belt of shaded glass links paired office floors.
-    // The HQ crown stays clear of the mechanical bands and roof gardens.
-    if(id==='tower' && a===28 && rise){
-      for(let j=3;j<floors;j+=3){
-        const y=roof+3+j*pitch;
-        r(x-1,y-4,d+2,7,ink);
-        r(x,y-3,d,2,'#345880');
-        r(x,y-4,d,1,lit);
-        r(x,y,d,1,'#58d3f0');
-        for(let i=2;i<d-1;i+=3)r(x+i,y-3,.7,3,'#10233f');
-        r(x,y+3,d,2,'#17264280');
-      }
-    }
-    if(id==='tech' && a!==37 && rise){
-      for(let j=1;j<floors;j+=2){
-        const y=roof+3+j*pitch;
-        r(x-.5,y-2,d+1,3.5,ink);
-        r(x,y-2,d,1.3,'#e1f4ef');
-        r(x,y-.7,d,.8,'#62b1c8');
-        r(x,y+1,d,1.5,'#12254375');
-      }
-    }
     // Raised parapets and roof gardens step down into the lower streets.
     if(d>22 && e<cityRise(id) && id!=='market'){
       const bed=x+depth*.3+1;
@@ -265,8 +246,6 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       r(mid-half+1,cap,2*half-2,.55,stone);
       r(mid-4,cap-13,8,1.5,ink);
       r(mid-3,cap-13,6,.6,lit);
-      r(mid-2,cy+9,4,lobby-cy-9,metal);
-      r(mid-.6,cy+9,1.2,lobby-cy-9,stone);
       for(let i=0;i<5;i++){
         const size=12-i*.8;
         c.fillStyle=[ink,'#fdcb70',ink,'#246886',ink][i];
@@ -341,7 +320,7 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
   for(const u of [w*.05,w*.7]){
     const width=w*.25;
     r(u,lobby+7,width,21,ink);
-    cutPane(c,u+1,lobby+8,width-2,17,true);
+    if(id!=='tech' && id!=='tower') cutPane(c,u+1,lobby+8,width-2,17,true);
     paneDetail(c,style,u+1,lobby+8,width-2,17);
     if(id==='market'){
       for(let j=0;j<2;j++){
@@ -451,11 +430,6 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
   c.save();
   c.scale(2,2);
   c.translate(-w/2,-h);
-  if(id==='tech'){
-    c.fillStyle='#edffff';
-    for(const u of [w*.05,w*.7])for(let i=1;i<=3;i++)
-      c.fillRect(u+w*i/16-.8,-15+Math.sin(time*1.7+i+u)*2,1.6,.7);
-  }
   const {wings}=blocks[id];
   for(const [index,[a,b,e]] of wings.entries()){
     const y=-e*rise/cityRise(id);

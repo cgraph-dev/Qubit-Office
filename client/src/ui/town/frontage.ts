@@ -2,7 +2,7 @@ import type { Occluder } from './trackedWalker';
 import { deckSlope } from '../../art/town/deckSlope';
 import {districts, flueMount} from './districtRoofs';
 import {streetOptics,type GroundPass} from './streetOptics';
-import { roofSection, cityRise, inspectionHeight, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
+import { roofSection, cityRise, roofSignals, behindUpperFloors, streetCutout } from './metropolitan';
 import { groundPitch } from '../../art/town/projection';
 import { facadeDensity } from '../../art/town/cityScale';
 import { streetDoor } from './automaticDoor';
@@ -19,7 +19,6 @@ import { streetLife } from './streetLife';
 import { cityEffect } from './cityEffect';
 import { building, entranceScale, type Sign } from './architecture';
 import { facade } from './facades';
-import { hqFacadeDetails } from './cityFacadePass';
 
 type C = CanvasRenderingContext2D;
 export type StreetLayer = {
@@ -31,7 +30,6 @@ export type StreetLayer = {
   streetMask?: Path2D;
   streetCutout?: Path2D;
   reveal?: (p: {x:number;y:number}) => StreetLayer | undefined;
-  skyline?: () => StreetLayer;
   glow?: (c:C, time:number, night:number)=>void;
   x?: number;
   y: number;
@@ -74,8 +72,6 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       }];
       lamp = neonSign(id, w, h, sign);
     }, rise);
-    // Reflections are composited only over already-painted facade pixels.
-    hqFacadeDetails(g, id);
     // A recessed return wall behind the street elevation. Its joints run
     // towards the back of the lot and meet the base of each pier.
     if (!cityRise(id) && id !== 'castle' && id !== 'restaurant') {
@@ -157,10 +153,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // features (doors, window occupants and the lights below) on the live clock.
   const eaves = new Map<number,HTMLCanvasElement>();
   const neon = ['cabaret', 'arcade', 'cinema', 'alley'].includes(id);
-  let tall: StreetLayer | undefined;
   const cutout = rise ? streetCutout(id,cx,base,w,h,rise) : undefined;
   let compact: StreetLayer | undefined;
-  const extra = id === 'tower' ? inspectionHeight(id,h) - h : 0;
   return {
     groundPass: rise ? streetOptics(x,y,w,h,roofSection(id),overview,pad) : undefined,
     signBounds,
@@ -168,9 +162,8 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
     patrolPadHidden: id==='police' && !rise,
     streetMask: id === 'tower' ? cutout : undefined,
     streetCutout: id === 'tower' ? undefined : cutout,
-    reveal: rise ? p => behindUpperFloors(id,cx,base,w,h,p)
+    reveal: rise && !['tower','tech','police'].includes(id) ? p => behindUpperFloors(id,cx,base,w,h,p)
       ? compact ??= frontage(id,cx,base,w,h,0) : undefined : undefined,
-    skyline: extra > rise ? () => tall ??= frontage(id,cx,base,w,h,extra) : undefined,
     y,
     paint(c, t, openings, night = 0, drill = -1, visitors, _age, theme = "none", fireLift, bypass) {
       const m = c.getTransform();
@@ -205,7 +198,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
       else roofLife(c, id, w, h, t, rise);
-      roofAtmosphere(c, id, w, h, t, night);
+      if (!['tower','tech','hospital','police'].includes(id)) roofAtmosphere(c, id, w, h, t, night);
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {
