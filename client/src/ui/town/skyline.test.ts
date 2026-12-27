@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { cityScale, elevationTarget, metres } from '../../art/town/cityScale';
 import { groundPitch } from '../../art/town/projection';
 import { streetJoin } from "./blockDepth";
-import { marketRoof, displayFront, storefronts, workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
+import { marketRoof, displayFront, storefronts, workshops, shutterLift, tugPosition, yardCart, apronShuttle, terminalLips, terminalWings, terminalPlaza, terminalHands, terminalEntry, eastThreshold, eastLots, serviceBay, easternPorch } from './eastLots';
 import { docks, pierCenters } from './marinaPlan';
 import { pierEntrances } from './landingLights';
 
@@ -193,4 +193,11 @@ it('fits both condenser casings on the market roof clear of the sign and gallery
     expect(edge+fanRun).toBeLessThan(gallery[i][1]);
     expect(eave+.4).toBeLessThan(14-.4);
   }
+});
+
+it('tracks the supplied civil hour, including fractional hour hand travel', () => {
+  expect(terminalHands(12)).toEqual({short:0,long:0});
+  expect(terminalHands(22.25)).toEqual(terminalHands(10.25));
+  expect(terminalHands(10.25).long).toBeCloseTo(Math.PI/2);
+  expect(terminalHands(10.25).short).toBeCloseTo(10.25*Math.PI/6);
 });

@@ -16,7 +16,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { drawElevation, beginWindows, recessedSash, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { displayFront, controlCab, liftWindows, terminalDisplays, facadeRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketRoof, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { displayFront, controlCab, liftWindows, terminalDisplays, facadeRow, hangarBays, guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketRoof, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalHands, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -415,25 +415,35 @@ function terminal(c: C) {
     frontLedge(c,x,96,24,1.5,teal,brass);
     panel(x,112,24,4,slate);
     box(x+2,113,4,1,brass);
-    box(x+8,113,13,1,'#72e2d7');
+    for(let i=0;i<5;i++) box(x+8+i*2.7,113,2,.8,'#78929d');
   }
 
-  // Ribbed glass train-shed vault. The brass spring line frames the clock.
-  shape(ink,244,82,246,74,252,67,262,62,272,60,282,62,292,67,298,74,300,82);
-  shape(teal,246,81,248,75,253,68,263,63,272,62,281,63,291,68,296,75,298,81);
-  for(const side of [-1,1]){
-    c.save();
-    c.translate(centre,0);
-    c.scale(side,1);
-    shape('#68bfc3',0,63,9,64,18,69,23,75,24,79,0,79);
-    shape('#365578',0,70,13,70,20,73,23,79,0,79);
-    for(const [u,v] of [[4,63],[10,64],[16,68],[21,73]]){
-      shape(slate,u,v,u+1,v,u+4,80,u+2,80);
-      box(u,v,1,1,ivory);
-    }
-    c.restore();
+  // Concentric glazing bars terminate on the same sill as the clock housing.
+  const vault = (radius: number, rise: number, color: string) => {
+    c.fillStyle=color;
+    c.beginPath();
+    c.ellipse(centre,80,radius,rise,0,Math.PI,2*Math.PI);
+    c.fill();
+  };
+  vault(28,21,ink);
+  vault(27,20,brass);
+  vault(26.5,19.5,teal);
+  vault(26,18.5,'#72c6cd');
+  vault(26,14,'#43849b');
+  vault(26,8,'#2d516c');
+  for(const radius of [5,14,22,26]){
+    c.beginPath();
+    c.ellipse(centre,80,radius,18.5,0,Math.PI,2*Math.PI);
+    c.strokeStyle=ink;
+    c.lineWidth=1.1;
+    c.stroke();
+    c.strokeStyle=ivory;
+    c.lineWidth=.32;
+    c.stroke();
   }
-  ledge(c,244,79,56,4,slate,brass);
+  box(244,79,56,3,ink);
+  box(245,79,54,.7,brass);
+  for(const x of [246,252,258,281,287,293])box(x,80,5,.8,teal);
   for(const x of [256,284]){
     panel(x,82,4,sill-82,teal);
     box(x+1,84,1,sill-85,brass);
@@ -441,9 +451,16 @@ function terminal(c: C) {
   panel(260,82,24,sill-82,teal);
   panel(261,83,22,10,slate);
   shape(ivory,271,84,273,84,274,87,281,90,281,91,273,89,273,91,275,92,269,92,271,91,271,89,263,91,263,90,270,87);
-  for(const [radius,color] of [[7,ink],[6,brass],[5,slate],[4,ivory]] as const){
+  for(const [radius,color] of [[7,ink],[6.5,brass],[5.8,slate],[5.4,ivory]] as const){
     c.fillStyle=color;
     c.beginPath(); c.arc(centre,75,radius,0,Math.PI*2); c.fill();
+  }
+  for(let i=0;i<12;i++){
+    c.save();
+    c.translate(centre,75);
+    c.rotate(i*Math.PI/6);
+    box(-.18,-5,.36,i%3===0?1:.5,ink);
+    c.restore();
   }
   const { canopy, jambs, sidelight } = terminalEntry();
   sash(262,94,20,canopy-96,true);
@@ -455,13 +472,24 @@ function terminal(c: C) {
     c.scale(.38,.45);
     cityBench(c,0,0,'transit');
     c.restore();
-    box(lantern-1,116,2,8,slate);
-    panel(lantern-2,114,4,5,brass);
-    box(lantern-1,115,2,3,ivory);
-    box(lantern-2,123,4,1,ink);
-    bed(c,flowers-4,124,8,2);
+    box(lantern-1,119,2,5,ink);
+    box(lantern-1.5,118,3,3,slate);
+    box(lantern-1,118.5,2,2,brass);
+    box(lantern-.65,119,1.3,1,ivory);
+    box(lantern-1.5,123,3,1,ink);
+    c.save();
+    c.translate(flowers,124);
+    c.scale(.82,.58);
+    bed(c,-4,0,8,2);
+    c.restore();
   }
-  for(const x of [185,333,455,504]) bed(c,x,126,21,2);
+  for(const x of [185,333,455,504]){
+    c.save();
+    c.translate(x+10.5,124);
+    c.scale(.7,.54);
+    bed(c,-10.5,0,21,2);
+    c.restore();
+  }
   // Paired approach-light bars and touchdown threshold markers.
   for (const x of [63, 463]) {
     panel(x, 1, 19, 5, '#26304a');
@@ -1327,7 +1355,7 @@ function leafletStand(c:C,t:number,site:keyof typeof leafletSites) {
   }
   box(x-6,y-5,12,1,light);
 }
-function motion(c: C, id: string, t: number, night: number) {
+function motion(c: C, id: string, t: number, night: number, hour: number) {
   const { box, panel, shape } = brushes(c);
   if (id === 'island') {
     for (const x of [18,206]) coconut(c,x,58,33,x===18?1:-1,t);
@@ -1400,16 +1428,20 @@ function motion(c: C, id: string, t: number, night: number) {
       const k = Math.floor(t * 3) % 4;
       box(x + 2 + 4 * (x === 63 ? k : 3 - k), 2, 3, 3, '#fffde8');
     }
-    // Clock hands use the same simulation time as the apron equipment.
-    for(const [period,length] of [[60,3.3],[720,2.2]]){
+    const hands=terminalHands(hour);
+    for(const [angle,length,width] of [[hands.long,4.2,.53],[hands.short,2.85,.9]]){
       c.save();
       c.translate(272,75);
-      c.rotate(t*2*Math.PI/period);
-      box(-.4,-length,.8,length+ .5,ink);
+      c.rotate(angle);
+      box(-width/2,-length,width,length+.45,ink);
       c.restore();
     }
+    box(271.6,74.6,.8,.8,brass);
+    // Sequential guide lights stay inside the vault fascia.
+    const step=Math.floor(t*1.6)%4;
+    if(step<3)for(const x of [246+step*6,293-step*6])box(x,80,5,.8,ivory);
     if(night>0) for(const {lantern} of terminalPlaza().bays)
-      lamp(c,lantern,116,6,night*.78);
+      lamp(c,lantern,119.5,3,night*.55);
     // The glass pass owns the reflections. Pulse only the tower fixtures.
     for(const u of [126,162]){
       const pulse=Math.max(0,Math.cos(t*3.2))**8;
@@ -1563,7 +1595,7 @@ function motion(c: C, id: string, t: number, night: number) {
   }
 }
 
-export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit, winter = false) {
+export function eastArt(c: C, id: string, x: number, y: number, w: number, h: number, t: number, open = 0, night = 0, visitor?: WindowVisit, winter = false, hour = 12) {
   const { art: [width, height], door: doorway } = eastLots[id];
   const density=facadeDensity(w);
   let sprite = walls.get(id);
@@ -1643,7 +1675,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     }
   }
   if(id==='airport'||id==='base') activeWorkshops(c,id,t);
-  motion(c, id, t, night);
+  motion(c, id, t, night, hour);
   if (open > 0) {
     const [u, v, span, high] = doorway;
     c.globalAlpha = 1;

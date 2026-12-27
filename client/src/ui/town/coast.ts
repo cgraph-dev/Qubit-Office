@@ -874,7 +874,7 @@ export function* coast(
         signBounds: eastSignBounds(id),
         streetCutout: eastStreetCutout(id),
         y: 2 * y,
-        paint(ctx, t, openings, night, _drill, visitors, _age, theme) {
+        paint(ctx, t, openings, night, _drill, visitors, _age, theme, _lift, _bypass, hour) {
           const m = ctx.getTransform();
           if (
             (2 * x + w) * m.a + m.e < 0 ||
@@ -885,7 +885,7 @@ export function* coast(
             return;
           ctx.save();
           ctx.scale(2, 2);
-          if (isEast(id)) eastArt(ctx, id, x, y, w, h, t, openings.get(id) ?? 0, night, visitors?.get(id), theme === 'christmas');
+          if (isEast(id)) eastArt(ctx, id, x, y, w, h, t, openings.get(id) ?? 0, night, visitors?.get(id), theme === 'christmas', hour);
           else sanctuary(ctx, id, x, y, w, h, t);
           ctx.restore();
         },

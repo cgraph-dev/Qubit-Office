@@ -55,6 +55,11 @@ export function apronShuttle(t: number) {
   return Math.round(88 + 17 * Math.sin(t * .55));
 }
 
+// Angles clockwise from twelve. The city clock supplies local or fixed hours.
+export function terminalHands(hour: number) {
+  return { short: (hour % 12) * Math.PI / 6, long: (hour % 1) * Math.PI * 2 };
+}
+
 export function terminalEntry() {
   const [centre, sill, half, rise] = eastLots.airport.door;
   const canopy = sill - rise - 4;

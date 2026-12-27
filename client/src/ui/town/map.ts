@@ -2548,7 +2548,7 @@ export function cityMap(
         if(visibleLayer.patrolPadHidden)patrolPadHidden=true;
         streetMask ??= visibleLayer.streetMask;
         if (ambient.night > .01 && visibleLayer.streetCutout) cutouts.push(visibleLayer.streetCutout);
-        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass);
+        visibleLayer.paint(c, clock, openings, ambient.night, drill, visitors, zooAge, streetTheme, fireLift, bypass, ambient.hour);
       }
     }
     const pendingCaptions: StreetCaption[] = [];
