@@ -1,3 +1,4 @@
+import { beachLights } from './southBeach';
 import { stadiumLighting } from './nationalStadium';
 import { lightPublicSigns } from './publicSigns';
 import { illuminate } from '../../art/town/facadeLights';
@@ -18,7 +19,7 @@ export function cityLighting(lots: Record<string, number[]>, layers: Layer[], st
     cityLight(c, mode, ambient);
     const { night } = ambient;
     illuminate(c, clock, night, streetMask);
-    if(night>.01)stadiumLighting(c,night);
+    if(night>.01){stadiumLighting(c,night);beachLights(c,night);}
     if (streetMask) {
       c.save();
       c.clip(streetMask, 'evenodd');

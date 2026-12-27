@@ -70,7 +70,7 @@ export function districtGround(layers: StreetLayer[]) {
       c.scale(2, 2);
       districtLife(c, t, night ?? 0);
       raceDay(c,t,night??0);
-      southBeachLife(c,t);
+      southBeachLife(c,t,night??0);
       c.restore();
     },
   });

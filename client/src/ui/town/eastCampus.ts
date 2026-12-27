@@ -83,12 +83,7 @@ function tennis(c:C){
 
 function cove(c:C){
   const {box,oval}=tools(c);
-  const sand=new Path2D('M4148 752 Q4250 686 4448 724 Q4550 720 4690 780 Q4590 830 4554 910 C4492 1028 4416 934 4320 1012 Q4230 1072 4148 1044Z');
-  c.strokeStyle='#8cffff88';c.lineWidth=28;c.stroke(sand);
-  c.strokeStyle='#fff9d6';c.lineWidth=10;c.stroke(sand);
-  c.fillStyle='#ffda91';c.fill(sand);
-  c.save();c.clip(sand);
-  for(let i=0;i<1850;i++)box(4150+i*113%515,728+i*137%345,1.6,.8,i%2?'#e7b66c':'#fff4bf');
+  for(let i=0;i<1400;i++)box(4150+i*113%385,748+i*137%180,1.6,.8,i%2?'#e7b66c':'#fff4bf');
   for(let i=0;i<26;i++){
     const x=4160+17*i,y=754+Math.sin(i*.72)*12;
     oval(x,y,15,4,'#bbad55');
@@ -97,9 +92,8 @@ function cove(c:C){
       c.strokeStyle=j%2?'#64824c':'#90a954';c.lineWidth=1.6;c.stroke();
     }
   }
-  c.restore();
   for(let i=0;i<10;i++)coconut(c,4175+i*41,783,34+i%3*6,i%2?1:-1,0);
-  for(const [x,y] of [[4190,865],[4190,913],[4272,862],[4280,934],[4340,922],[4418,922],[4512,846],[4560,804]])parasol(c,x,y,x%7);
+  for(const [x,y] of [[4190,865],[4190,913],[4272,862],[4280,934],[4340,922],[4418,922],[4512,874],[4572,806]])parasol(c,x,y,x%7);
   c.lineWidth=15;c.strokeStyle='#c69260';
   for(const [x,y,...rest] of coveWalks.slice(0,2)){
     c.beginPath();c.moveTo(x,y);
