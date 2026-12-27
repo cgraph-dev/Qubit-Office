@@ -880,4 +880,5 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 ### School, barracks and prison
 - [x] Reserve the school clock and rail clearances, align both watch galleries and transoms with their garage bays, and fit prison observation windows between tower returns. Preserve the visitor clip and cell grille anchors.
 - [x] CITY_INSTITUTIONS=1 in scripts/capture-city-atlas.cjs. Inspected review.jpg and weather.jpg against 6ea62fad under ~/Projects/Qubit-City-Review/window-frames/institutions/. Corrected the clipped western gallery opening and inspected towers.jpg after recapture. 12 baseline and 36 current frames in Chromium, Firefox and WebKit. Typecheck, 181 focused tests across 15 files, build and diff check passed.
-- [ ] Investigate vegetation visible over roads in the WebKit base roof view. Other exterior families and physical-device motion checks remain open.
+- [x] Added indexed road clearance to coast foliage placement. Verified the base approach in Chromium, Firefox and WebKit against the original WebKit failure in ~/Projects/Qubit-City-Review/window-frames/clearance/roads.jpg. Typecheck, 182 tests in 15 files, build and diff check passed.
+- [ ] Other exterior families, remaining street views and physical-device motion checks remain open.
