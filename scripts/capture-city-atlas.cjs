@@ -121,6 +121,13 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           const [x,y,width]=chart[site];
           const w=town.frontageWidth(site,width),h=town.facadeHeight(site,chart);
           const base=y-town.setback(site);
+          if(site==='fire'||site==='depot'){
+            for(const t of [0,.5,1,1.5,3]){
+              c.reset();
+              paint(x,base-h*.29/town.groundPitch,t,'none',13,Math.min(445/w,310/h));
+              frames[site+'-doors-'+t]=canvas.toDataURL();
+            }
+          }
           for(const [label,hour,sky,time] of [['day',13,'',11],['night',23,'',4],['rain',18.6,'rain',7]]){
             c.reset();
             paint(x,base-h*.56/town.groundPitch,time,'none',hour,Math.min(410/w,182/h),false,sky);

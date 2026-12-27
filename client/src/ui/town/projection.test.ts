@@ -153,7 +153,16 @@ it('registers both projected service shutters with their driveway and upper glaz
     const opening=serviceOpening(id,w,h);
     expect(opening.offset*w/100).toBeCloseTo(bays[id].offset);
     expect((100-opening.top)*h/100).toBeCloseTo(bays[id].height+3);
-    expect(opening.top-3-8,id).toBeGreaterThanOrEqual(43);
+    // The wing cap doubles as the transom head. Its back edge must
+    // clear the upper window sill even on the short fire station.
+    expect(opening.head-1.25*.625*w/h,id).toBeGreaterThan(40.65);
+    expect(opening.sill-opening.head,id).toBeGreaterThan(4);
+    expect(opening.sill+2,id).toBeLessThan(opening.top);
+    if(id==='depot'){
+      expect(opening.officeStart).toBeGreaterThan(50-opening.offset+opening.halfWidth+1.5);
+      expect(opening.officeEnd-opening.officeStart).toBeGreaterThan(6);
+      expect(opening.officeEnd).toBeLessThan(30);
+    }
     expect(50-opening.offset-opening.halfWidth,id).toBeGreaterThanOrEqual(4);
   }
 });

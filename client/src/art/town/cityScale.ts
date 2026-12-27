@@ -93,10 +93,18 @@ export const bays = {
 
 export function serviceOpening(site: keyof typeof bays, width: number, height: number) {
   const bay = bays[site];
+  // The moving door owns both guides and the three-unit motor casing.
+  // Reserve the masonry pier and office from its actual outer edge.
+  const offset = 100 * bay.offset / width;
+  const halfWidth = 100 * (bay.width / 2 + 2) / width;
+  const top = 100 - 100 * (bay.height + 3) / height;
+  const inner = 50 - offset + halfWidth;
   return {
-    offset: 100 * bay.offset / width,
-    halfWidth: 100 * (bay.width / 2 + 2) / width,
-    top: 100 - 100 * (bay.height + 3) / height,
+    offset, halfWidth, top,
+    officeStart: inner + 2,
+    officeEnd: 29,
+    head: Math.min(45, top - 10.5),
+    sill: top - 3,
   };
 }
 

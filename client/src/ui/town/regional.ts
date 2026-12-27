@@ -285,25 +285,6 @@ export function trailGate(c: C, t: number, night: number, canopy = false) {
   c.restore();
 }
 
-// Folded slate and glass clerestories above the repair bays.
-export function coachHouse(c: C) {
-  const { box: r } = tools(c);
-  for (const x of [6, 73]) {
-    ledge(c,x-2,45,26,4,'#20465c','#ffd086');
-    for(let i=0;i<4;i++){
-      const u=x+1+i*5;
-      r(u,45,3,2,'#16263d');
-      r(u+.5,45,2,1,'#fff6b8');
-    }
-    for (const u of [x - 2, x + 24]) {
-      r(u - 1, 52, 2, 40, '#8c5440');
-      for (let j = 0; j < 10; j++) r(u - 1, 52 + j * 4, 2, 1, '#d29163');
-      r(u - 1.5, 54, 3, 7, '#293040');
-      r(u - 1, 55, 2, 4, '#ffca65');
-    }
-  }
-}
-
 // Secondary streets share the landmarks' roof materials. Leave the centre
 // clear for the original clock, shop signs, moving doors and direction lights.
 export function neighbourhood(c: C, id: string) {
@@ -371,14 +352,7 @@ export function neighbourhood(c: C, id: string) {
       c.restore();
     }
   }
-  if (id === 'fire') {
-    for (const x of [17.5, 82.5]) {
-      for (const u of x < 50 ? [4, 19.5] : [79.5, 94]) {
-        bar(u, 24, 2, 18, '#7b3836');
-        for (let i = 0; i < 5; i++) bar(u, 25 + i * 3.5, 2, 2, '#d5956a');
-      }
-    }
-  } else if (id === 'school') {
+  if (id === 'school') {
     // Swept tile wings around the school bell and a vermilion timber gallery.
     for (const x of [1, 69]) {
       bar(x + 2, 37, 26, 5, '#713443');

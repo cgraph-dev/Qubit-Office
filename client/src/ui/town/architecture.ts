@@ -12,10 +12,10 @@ import { civicDeck, civicBuilding } from './civicDeck';
 import { deckSlope } from '../../art/town/deckSlope';
 import { roofPlane, returnWall, streetJoin } from './blockDepth';
 import { cellBars, cellRows, cellSpan, towerCentres } from './prisonWindows';
-import { gable, crown, cupola, ledge, returns } from '../../art/town/roofForms';
+import { gable, crown, cupola, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane } from './windows';
-import { clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge, coachHouse } from './regional';
+import { clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge } from './regional';
 import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
 type C = CanvasRenderingContext2D;
@@ -565,29 +565,31 @@ export function building(
         const mid = 50 + side * bay.offset;
         const span = 2 * bay.halfWidth;
         const left = mid - bay.halfWidth;
-        // The motor housing occupies the top three units of the shutter.
-        // Leave the entire swept rectangle free, including the side guides.
-        const sill = bay.top - 3;
-        const head = Math.min(50, sill - 8);
+        const {head,sill}=bay;
+        const edge=fire?'#912935':'#265579';
+        // Surround the entire transom once. The front edge of the cap
+        // ends before the glass, and the sill ends above the shutter.
         box(left,head,span,sill-head,'#153052');
         const panes=fire?4:3;
         const step=(span-1)/panes;
         for(let j=0;j<panes;j++){
-          const u=left+1+j*step;
-          cutPane(c,u,head+1,step-.8,sill-head-2,j===1,true);
+          cutPane(c,left+.8+j*step,head+2.5,step-.6,sill-head-3.5,j===1,true);
         }
-        ledge(c,left-1,head,span+2,2,fire?'#912935':'#265579',gold);
-        ledge(c,left-1,sill+1,span+2,1.5,trim,cream);
-        for (const x of [left-2, left+span]) {
-          r(x,bay.top,2,97-bay.top,ink);
-          for (let y=bay.top;y<94;y+=4) r(x+.2,y,1.6,3.2,fire ? '#e57550' : '#d39463');
+        const wing = side<0 ? 4 : 71;
+        frontLedge(c,wing,head,25,1.25,edge,gold);
+        for(let i=0;i<4;i++)r(wing+2+i*6,head+.4,2.5,.75,cream);
+        frontLedge(c,left-.5,sill,span+1,.65,trim,cream);
+        for (const x of [left-1.5, left+span]) {
+          r(x,bay.top,1.5,97-bay.top,ink);
+          for (let y=bay.top;y<94;y+=4) r(x+.2,y,1.1,3.2,fire ? '#e57550' : '#d39463');
         }
         if (!fire) {
-          const office = side < 0 ? 17 : 72;
-          box(office-1,50,13,44,'#423240');
+          const office = side < 0 ? bay.officeStart : 100-bay.officeEnd;
+          const width = bay.officeEnd-bay.officeStart;
+          box(office,50,width,44,'#423240');
           for (const y of [52,73]) {
-            glass(office,y,11,15,side < 0);
-            ledge(c,office-1,y+16,13,2,'#326778',gold);
+            displayBay(office+.6,y,width-1.2,14,side < 0);
+            frontLedge(c,office,y+16,width,1,'#326778',gold);
           }
         }
       }
@@ -597,11 +599,16 @@ export function building(
       for (let j=0;j<4;j++) glass(26+j*13,28,10,12,j===2);
     } else if (!station) for (let j = 0; j < 6; j++) {
       if (fire && (j===2 || j===3)) continue;
-      glass(7 + j * 15, 28, 12, 12, j % 3 === 0);
+      // Each wing ends at the centre pilaster. Mirror its window grid
+      // rather than drawing the last pane through the outside corner.
+      const u=9+Math.min(j,5-j)*14;
+      displayBay(j<3?u:100-u-11,28,11,12,j%3===0);
     }
     const core=station?'#124763':fire?'#8a2235':secure?'#637793':'#225470';
     box(30,45,40,50,core);
-    ledge(c,28,45,44,4,core,cream);
+    if (fire || id==='depot') {
+      frontLedge(c,29,45,42,1.5,core,cream);
+    } else ledge(c,28,45,44,4,core,cream);
     if(fire || station){
       for(const x of [30,65]){
         box(x,46,5,49,fire?'#f4cc98':'#307d90');
@@ -749,11 +756,7 @@ export function building(
       }
       ledge(c,34,13,32,2,'#ac2735',gold);
       insignia(c, id, 50, 34, 12, w/h);
-      for (const x of [5, 73]) ledge(c,x,41,22,1.5,red,cream);
     } else {
-      for (const x of [3, 65]) {
-        box(x + 1, 44, 30, 5, '#e1aa56');
-      }
       box(32,47,36,48,'#214452');
       returns(c,32,47,36,47,2);
       for (const x of [33,60]) {
@@ -1035,7 +1038,6 @@ export function building(
   }
 
   neighbourhood(c, id);
-  if (id === 'depot') coachHouse(c);
   if (id === 'station') timberStation(c);
   if (['hotel', 'market', 'cafe', 'theatre', 'castle', 'police', 'hospital', 'hall'].includes(id)) {
     const marble = c.createLinearGradient(4, 0, 96, 0);
