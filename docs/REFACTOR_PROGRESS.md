@@ -980,3 +980,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Typecheck, 358 tests in 40 suites, production build and diff check passed. Checked routing from each overlook to both sidewalk entrances and walkability along all ramps.
 - [x] Captured 66 day/night frames using CITY_CAMPUS=west in scripts/capture-city-atlas.cjs. Inspected selected Chromium, Firefox and WebKit close-ups and compared the district with 47779247 in ~/Projects/Qubit-City-Review/map-audit/west/compare.jpg.
 - [ ] Overlook benches are scenery. Unscripted agent use, remaining mainland block landscaping, live search and traffic tuning remain open.
+
+### Theatre park and station approaches | 7480cc56
+- [x] Connect the fountain circuit and western garden path to the pedestrian network. Replace the pale paving patch with continuous sidewalk stone, planted banks, hedges, butterflies and bollard lights. Add a garden opposite the station.
+- [x] Moved the eastern seats clear of the north-south route and removed a tree hidden by the florist. Typecheck, 360 tests in 40 suites, production build and diff check passed. Tests include paths to the fountain, basin exclusion and seat clearance.
+- [x] Captured 78 day/night frames with CITY_CAMPUS=west in Chromium, Firefox and WebKit. Inspected selected renders and compared against 344e7d59 in ~/Projects/Qubit-City-Review/map-audit/arts/compare.jpg.
+- [ ] Remaining mainland blocks, autonomous use of the new paths and the wider island composition still need review. Performance deferred.
