@@ -1,7 +1,9 @@
+import { patrolPadRise } from './districtRoofs';
+import { insignia } from './signage';
 import { flightDeck, padGeometry } from './blockDepth';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
-import { cutPane, registerFacadeOccluder } from './windows';
+import { cutPane } from './windows';
 import { roofPlane, returnWall, streetJoin } from './blockDepth';
 
 // Undo percentage scaling before projecting the deck. The landing target
@@ -37,26 +39,95 @@ export function civicDeck(c:CanvasRenderingContext2D,w:number,h:number,medical:b
   c.restore();
 }
 
-/** Draw the landing platform after the civic facade so its roof plane cannot
- * be buried by the ward or police glazing pass. */
-export function civicHelipad(c:CanvasRenderingContext2D,w:number,h:number,medical:boolean,policeRise=0){
-  const u=w/100,v=h/100;
-  const trim=medical?'#fff1c8':'#8fb4d0';
-  const ink='#15233f';
+type Institution = 'hospital' | 'police';
+
+export function civicPad(id: Institution,w:number,h:number) {
+  const cy = id==='hospital' ? .15*h : -patrolPadRise;
+  const width = w*(id==='hospital' ? .44 : .36);
+  const pad=padGeometry(w/2,cy,width);
+  return {cy,width,...pad,shoulder:id==='hospital'?pad.front+7:-25};
+}
+
+// Upright sprite space from the threshold. Only roof returns use the street
+// projection. Windows are registered on the wings, never behind the badge.
+export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number,h:number,signY:number) {
+  const medical=id==='hospital';
+  const pad=civicPad(id,w,h);
+  const ink='#10233c', metal=medical?'#226078':'#233856';
+  const stone=medical?'#e4f2ee':'#8396ab', trim=medical?'#87e6da':'#f3bf72';
+  const sign=h*signY/100, base=.96*h;
+  const crown=pad.front+3, shoulder=pad.shoulder;
+  const left=w*.34,right=w*.66, depth=w*.04;
+  const {box:r}=tools(c);
   c.save();
-  c.scale(1/u,1/v);
-  // Both civic pads live on the shared roof datum. The police pad used to
-  // reuse a skyline rise measured in world pixels, which pushed it above the
-  // normalized facade and made it disappear in the live city renderer.
-  const cy=medical?13*v:8*v;
-  const width=medical?42*u:38*u;
-  const bottom=medical?24*v:16*v;
-  const pad=padGeometry(50*u,cy,width);
-  flightDeck(c,50*u,cy,width,bottom,trim);
-  for (const x of medical?[36,64]:[38,62]) {
-    c.fillStyle=ink;c.fillRect(x*u,(medical?23:12)*v,3*u,medical?7*v:8*v);
-    c.fillStyle=trim;c.fillRect((x+.7)*u,(medical?23:12)*v,1.2*u,medical?7*v:8*v);
+  c.scale(100/w,100/h);
+
+  function slab(x:number,end:number,y:number,color:string) {
+    const join=streetJoin(x,end,end+depth,y,base);
+    returnWall(c,end,y,base,depth,join.lift,stone,16);
+    roofPlane(c,x,y,join,metal,stone);
+    r(x,y,end-x,base-y,ink);
+    r(x+1,y+1,end-x-2,base-y-2,color);
+    r(x,y,end-x,1.1,stone);
+    r(x,y+1.1,end-x,1,metal);
+    r(x,y+2.1,end-x,.6,trim);
+    r(x,y+2.7,end-x,1.4,'#10213766');
   }
-  registerFacadeOccluder(c,pad.left,pad.front-pad.join.lift,pad.join.face+pad.join.run,bottom-pad.front+pad.join.lift);
+
+  function ribbon(x:number,y:number,span:number,height:number,count:number,row:number) {
+    const step=(span-1)/count;
+    r(x,y,span,height,ink);
+    for(let i=0;i<count;i++){
+      const u=x+1+i*step;
+      r(u,y+1,step-1,height-2,'#38678a');
+      cutPane(c,u,y+1,step-1,height-2,(i+row*3+Math.floor(x))%5===0,true);
+      r(u-.7,y+.6,.35,height-1,stone);
+    }
+    r(x,y+height,span,.8,medical?'#fafffa':trim);
+    r(x,y+height+.8,span,1.1,'#0e203c66');
+  }
+
+  slab(.02*w,.94*w,shoulder,stone);
+  for(const [a,b] of [[.02*w,left],[right,.94*w]]){
+    const x=a+2,span=b-a-4;
+    if(medical){
+      // Long glazed wards above a red emergency fascia and triage lobby.
+      const band=.68*h, floor=(band-shoulder-5)/2;
+      for(let j=0;j<2;j++){
+        const y=shoulder+5+j*floor;
+        ribbon(x,y,span,floor-3,4,j);
+        r(x,y+floor-2,span,1,metal);
+      }
+      r(a+1,band,b-a-2,6,'#ad283f');
+      r(a+1,band,b-a-2,.8,'#ff8368');
+      const mid=(a+b)/2;
+      r(mid-2.5,band+2.2,5,1.6,'#fff9e8');
+      r(mid-.8,band+.6,1.6,4.8,'#fff9e8');
+      ribbon(x,band+8,span,base-band-12,3,2);
+    }else{
+      // Recessed office stacks separated by full-height bronze fins.
+      const pitch=(base-shoulder-8)/5;
+      for(let j=0;j<5;j++)ribbon(x,shoulder+5+j*pitch,span,pitch-4,3,j);
+      for(const u of [a,b-1.6]){
+        r(u,shoulder+3,1.6,base-shoulder-3,metal);
+        r(u,shoulder+3,.5,base-shoulder-3,trim);
+      }
+    }
+  }
+  slab(left,right,crown,metal);
+  for(const u of [left+1,right-2.5]){
+    r(u,crown+3,1.5,base-crown-4,stone);
+    r(u,crown+3,.55,base-crown-4,trim);
+  }
+  const emblemTop=medical?crown+4:sign-30;
+  if(!medical){
+    const pitch=(emblemTop-crown-6)/3;
+    for(let j=0;j<3;j++)ribbon(left+4,crown+5+j*pitch,right-left-8,pitch-3,3,j);
+  }
+  r(left+3,emblemTop,right-left-6,sign-emblemTop,ink);
+  insignia(c,id,w/2,(emblemTop+sign)/2,Math.min((sign-emblemTop)*.44,w*.105),1);
+  r(left+3,sign,right-left-6,base-sign,ink);
+  // A single bearing under the deck connects its front fascia to the core.
+  flightDeck(c,w/2,pad.cy,pad.width,crown,trim);
   c.restore();
 }

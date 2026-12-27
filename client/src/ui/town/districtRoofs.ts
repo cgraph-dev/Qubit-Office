@@ -1,5 +1,5 @@
-import {roofFixture, flightDeck, padGeometry, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
-import {cutPane, registerFacadeOccluder} from './windows';
+import {roofFixture, roofMount, returnWall, streetJoin, roofPlane} from './blockDepth';
+import {cutPane} from './windows';
 
 type Tier = [left:number,right:number,height:number,bays:number];
 type Style = 'stone'|'balcony'|'glass'|'works'|'marquee';
@@ -160,18 +160,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
       rect(x+1,v,face-2,floor-1,style==='glass'?ink:stone);
       for(let j=0;j<bays;j++){
         const u=edges[j], pitch=edges[j+1]-u;
-        if(id==='police' && height!==high){
-          const h=floor*.53;
-          rect(u,v,pitch,floor-1,stone);
-          rect(u,v+1,pitch,2,metal);
-          rect(u,v+3,pitch,h+1.5,ink);
-          cutPane(c,u+.45,v+4,pitch-.9,h,(i+j+a)%4===1,true);
-          rect(u+1,v+4,pitch-1,.8,'#dcfbff77');
-          rect(u,v+4+h,pitch,1,metal);
-          rect(u,v+5+h,pitch,.65,accent);
-          rect(u,v+6+h,.6,floor-7-h,metal);
-          continue;
-        }
         const inset=style==='stone'?1.5:.65;
         rect(u,v+.6,pitch-.3,floor-2,ink);
         cutPane(c,u+inset,v+1.6,pitch-inset*2,floor-4,(i*3+j+a)%5<2,true);
@@ -271,32 +259,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
           rect(pier-1,v,2,floor,metal);
           rect(pier-.8,v,.45,floor,accent);
         }
-      }
-    }
-    if(id==='police'){
-      // Recessed mechanical screens on each wing and a raised central cap.
-      if(height===high){
-        const mid=w/2, level=-patrolPadRise;
-        const pad=padGeometry(mid,level,38);
-        flightDeck(c,mid,level,38,level+8,accent);
-        // A real rooftop pad is carried by a short structural frame instead
-        // of floating over the observation glazing.
-        rect(mid-13,level+4,2,12,ink);
-        rect(mid+11,level+4,2,12,ink);
-        rect(mid-12.4,level+4,.7,12,accent);
-        rect(mid+11.7,level+4,.7,12,accent);
-        // The police pad is a roof platform, not a window layer. Reserve its
-        // projected footprint so the live facade pass cannot paint glazing or
-        // reflections through the landing surface.
-        registerFacadeOccluder(c,pad.left,pad.front-pad.join.lift,pad.join.face+pad.join.run,25);
-      }else{
-        const u=x+side, span=face*.54;
-        const plant=streetJoin(u,u+span,u+span+side*.8,y-1,y+4);
-        returnWall(c,u+span,y-1,y+4,plant.run,plant.lift,stone,5);
-        roofPlane(c,u,y-1,plant,metal,stone);
-        rect(u,y-1,span,5,ink);
-        for(let k=0;k<3;k++)rect(u+1,y+k,span-2,.6,stone);
-        rect(u+span/2,y-1,1,5,metal);
       }
     }
     if(style==='marquee'){

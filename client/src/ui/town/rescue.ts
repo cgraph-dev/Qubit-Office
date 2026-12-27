@@ -15,11 +15,11 @@ const smooth = (v: number) => {
 };
 
 // Use upright sprite coordinates, with only the ground plane foreshortened.
-// The helipad is centred at (56,15) on the hospital's 100-unit elevation.
+// The helipad is centred at (50,15) on the hospital's 100-unit elevation.
 export function rescueFlight(clock: number, sites: Sites) {
-  const [hx, hy, hw, hh] = sites.hospital;
+  const [hx, hy, , hh] = sites.hospital;
   const [bx, by, bw, bh] = shoreActivity(sites.beach);
-  const padX = hx + hw * 0.06,
+  const padX = hx,
     padY = hy * groundPitch - hh * 0.85;
   const beach = clock % 64 >= 32;
   // Sand between the parasols, or the snowy switchback below the refuge.

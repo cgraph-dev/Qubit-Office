@@ -269,7 +269,7 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
           c.fillRect(u - radius, v - radius, radius * 2, radius * 2);
         }
       }
-      if (id === 'fire' || id === 'hospital') {
+      if (id === 'fire') {
         for (const d of [-1, 1]) {
           c.fillStyle = Math.sin(t * 5) * d > 0 ? '#fff6db' : '#f85243';
           c.fillRect(d * w * 0.65 - 2, -h * 1.63, 4, 2);

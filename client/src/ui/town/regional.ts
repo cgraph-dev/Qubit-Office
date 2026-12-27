@@ -1,5 +1,5 @@
-import { padGeometry } from './blockDepth';
-import { districts, districtJoin, flueMount, patrolPadRise } from './districtRoofs';
+import { civicPad } from './civicDeck';
+import { districts, districtJoin, flueMount } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { crown, ledge, returns } from '../../art/town/roofForms';
 import { displayCases } from '../../art/town/cityScale';
@@ -483,8 +483,15 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
   if (id === 'police' || id === 'hospital') {
     const police=id==='police';
     if(police && !rise)return;
-    const {lights}=police ? padGeometry(w/2,-patrolPadRise,34) : padGeometry(.56*w,.15*h,.36*w);
+    const {lights,shoulder}=civicPad(id,w,h);
     const {box}=tools(c);
+    const pole=-.86*w, top=2*(shoulder-h)-30;
+    box(pole,top,2,30,'#17243c');
+    for(let i=0;i<12;i++){
+      const y=top+2+Math.sin(t*3-i*.45)*i*.18;
+      box(pole+2+i,y,1,14,police?'#214576':'#ad3945');
+      box(pole+2+i,y+10,1,2,'#ffcf73');
+    }
     for(const {x,y} of lights){
       box(2*x-w-1.4,2*(y-h-2),2.8,1.8,t%2<.24?'#fffac6':'#ed5347');
     }

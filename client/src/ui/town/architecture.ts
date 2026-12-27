@@ -8,8 +8,7 @@ import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
-import { civicDeck, civicHelipad } from './civicDeck';
-import { patrolPadRise } from './districtRoofs';
+import { civicDeck, civicBuilding } from './civicDeck';
 import { deckSlope } from '../../art/town/deckSlope';
 import { roofGallery } from './blockDepth';
 import { gable, crown, cupola, ledge, returns } from '../../art/town/roofForms';
@@ -239,7 +238,7 @@ export function building(
   // The upper walls end at the actual podium. Never draw a complete
   // second house in front of this section or cut a roof across its panes.
   const podium = id==='restaurant' ? 38 : podiums[id];
-  if (podium) {
+  if (podium && id !== 'police') {
     c.save();
     c.scale(100 / w, 100 / h);
     districtRoof(c,id,w,h,podium,id==='restaurant'?diningGallery:districts[id]);
@@ -548,45 +547,10 @@ export function building(
     }
     door();
   } else if (id === 'hospital' || id === 'police') {
-    const med = id === 'hospital';
-    const frame = med ? '#165a9e' : '#112f60';
-    const wall = med ? '#e9f5fc' : '#8298b8';
-    const trim = med ? '#fff6df' : '#d6aa66';
-    // One coherent institutional facade replaces the former stacked wing
-    // composition. Every bay follows the same floor grid and the central
-    // tower is structurally in front of the side wings.
-    box(3, 19, 94, 77, wall);
-    masonry(c, 4, 20, 92, 75, med ? 5 : 4);
-    for (const x of [6, 72]) {
-      for (const y of [34, 51, 68]) {
-        box(x, y, 22, 14, frame);
-        glass(x + 1, y + 1, 20, 12, y === 51);
-        r(x + 1, y + 5.7, 20, .8, trim);
-        r(x + 10, y + 1, .9, 12, frame);
-        ledge(c, x - 1, y + 14, 24, 2, frame, trim);
-      }
-    }
-    box(32, 24, 36, 72, med ? '#f8fbf2' : '#405f88');
-    returns(c, 32, 24, 36, 72, 4);
-    for (const y of [28, 46, 64]) {
-      for (const x of [35, 47, 59]) {
-        box(x, y, 10, 14, frame);
-        glass(x + 1, y + 1, 8, 12, y === 46);
-        r(x + 1, y + 5.7, 8, .8, trim);
-      }
-      ledge(c, 34, y + 14, 32, 2, frame, trim);
-    }
-    insignia(c, id, 50, med ? 43 : 45, med ? 10 : 8, w/h);
-    if (med) {
-      box(36, 54, 28, 10, cream);
-      r(37, 57, 26, 4, '#be423c');
-      r(47, 55, 6, 8, cream);
-      r(49, 58, 2, 4, red);
-      r(48, 59, 4, 2, red);
-    }
-    banner(names[id], ink, med ? 66 : 61);
+    const signY = facadeSignY(w,h,60,id);
+    civicBuilding(c,id,w,h,signY);
+    banner(names[id], ink, signY);
     door();
-    civicHelipad(c,w,h,med,patrolPadRise);
   } else if (['fire', 'depot', 'station', 'prison'].includes(id)) {
     const fire = id === 'fire',
       station = id === 'station',

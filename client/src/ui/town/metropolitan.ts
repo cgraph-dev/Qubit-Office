@@ -1,3 +1,4 @@
+import { elevationTarget } from '../../art/town/cityScale';
 import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
@@ -26,7 +27,9 @@ export function cityRise(id:string) {
 }
 // Camera and inspection sprite share the same elevation above the sill.
 export function inspectionHeight(id:string, facade:number) {
-  return facade + cityRise(id);
+  // Reserve camera headroom on explicit navigation without rescaling art.
+  const normal = facade + cityRise(id);
+  return id === 'tower' ? Math.max(normal, elevationTarget(id) ?? normal) : normal;
 }
 export function behindUpperFloors(id:string,cx:number,base:number,w:number,h:number,p:{x:number;y:number}){
   const dy=(base-p.y/2)*groundPitch;
@@ -450,7 +453,7 @@ export function roofSignals(c:CanvasRenderingContext2D,id:string,w:number,h:numb
     }
     if(id==='tech' && a===37 && rise){
       c.fillStyle='#fffbcf';
-      c.fillRect(left+face/2-4.5+9*Math.cos(time*2)-1,y+20+3.8*Math.sin(time*2),2,2);
+      c.fillRect(left+face/2+9*Math.cos(time*2)-1,y+21+3.8*Math.sin(time*2),2,2);
     }
   }
   c.restore();
