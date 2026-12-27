@@ -166,6 +166,24 @@ function wave(c: C, pane: Pane, visitor: WindowVisit, ratio: number, party: bool
   c.restore();
 }
 
+// Filter only when the rendered footprint is smaller than the cached
+// pixels. An overview texture can already be magnified at medium zoom.
+export function drawElevation(c:C,sprite:HTMLCanvasElement,x:number,y:number,w:number,h:number){
+  const m=c.getTransform();
+  const previous=c.imageSmoothingEnabled;
+  const reduce=Math.min(Math.abs(m.a*w/sprite.width),Math.abs(m.d*h/sprite.height))<.98;
+  if(previous!==reduce)c.imageSmoothingEnabled=reduce;
+  c.drawImage(sprite,x,y,w,h);
+  if(previous!==reduce)c.imageSmoothingEnabled=previous;
+}
+
+// Light catches suspended dust inside the room. Keep every sample well
+// inside the aperture, even at the extrema of the drift and fade.
+export function glassMote(t:number,phase:number){
+  const age=(t*.24+phase)%1;
+  return {u:.5+.32*Math.sin(phase*7+age*3),v:.78-age*.58,alpha:4*age*(1-age)};
+}
+
 export function paintWindows(
   c: C,
   sprite: HTMLCanvasElement,
@@ -240,7 +258,10 @@ export function paintWindows(
       const sw=m.a*w/scale, sh=m.d*h/scale;
       const alpha=c.globalAlpha;
       c.globalAlpha=alpha*Math.min(1,(size-8)/9)*(.62+.28*brightness);
+      const smoothing=c.imageSmoothingEnabled;
+      c.imageSmoothingEnabled=scale<1;
       c.drawImage(room,(room.width-sw)*pane.focus,room.height-sh,sw,sh,x,y,w,h);
+      c.imageSmoothingEnabled=smoothing;
       c.globalAlpha=alpha;
     }
     c.fillStyle = lit ? '#a4563655' : '#31456655';
@@ -256,6 +277,15 @@ export function paintWindows(
       c.fillStyle = brass;
       c.fillRect(x,y+h*.12,w,h*.065);
       for(const u of [x,x+w-fold]) c.fillRect(u,y+h*.67,fold,h*.08);
+    }
+    if(!actor && lit && size>=20 && phase%5<1.6){
+      const mote=glassMote(t,phase);
+      const d=Math.min(w,h)*.044;
+      const alpha=c.globalAlpha;
+      c.globalAlpha=alpha*mote.alpha*brightness*.78;
+      c.fillStyle=warm?'#fff5b9':'#cdfaff';
+      c.fillRect(x+mote.u*w-d/2,y+mote.v*h-d/2,d,d);
+      c.globalAlpha=alpha;
     }
     if (actor) {
       c.fillStyle = '#673e45';

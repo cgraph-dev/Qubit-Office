@@ -13,6 +13,15 @@ export function enamel(c:C, style:Finish, x:number, y:number) {
   c.fillRect(x-5,y-5,10,10);
   c.fillStyle=face;
   c.fillRect(x-4,y-4,8,8);
+  // Bevel and fasteners stay outside the seven-unit enamel field.
+  c.fillStyle='#fff9db';
+  c.fillRect(x-5,y-5,10,.5);
+  c.fillRect(x-5,y-5,.5,10);
+  c.fillStyle='#170f3388';
+  c.fillRect(x+4,y-4,1,9);
+  c.fillRect(x-4,y+4,8,1);
+  c.fillStyle=ink;
+  for(const u of [-4.5,4.5])for(const v of [-4.5,4.5])c.fillRect(x+u-.25,y+v-.25,.5,.5);
   motif(c,style,x-3.5,y-3.5,light);
 }
 
@@ -49,13 +58,22 @@ export function glazing(c:C,x:number,y:number,w:number,h:number,phase:number,nig
 }
 
 export function sconce(c:C,x:number,y:number,night:number) {
-  c.fillStyle='#332636';
+  c.fillStyle='#231d38';
   c.fillRect(x-2.5,y-4,5,8);
-  c.fillStyle='#e7ad5f';
-  c.fillRect(x-3,y-3,6,1);
-  c.fillRect(x-2,y+2,4,1);
-  c.fillStyle=night>0?'#fff7c0':'#ffce87';
+  c.fillStyle='#966041';
+  c.fillRect(x-2,y-3.5,4,7);
+  c.fillStyle='#38273a';
+  c.fillRect(x-2,y-2.6,4,5.2);
+  c.fillStyle='#edb36b';
+  c.fillRect(x-3,y-3.5,6,1);
+  c.fillRect(x-2.5,y+2.5,5,.75);
+  c.fillStyle=night>.15?'#ffcd6c':'#d69252';
   c.fillRect(x-1.5,y-2,3,4);
+  c.fillStyle=night>.15?'#fffbd9':'#ffe6ae';
+  c.fillRect(x-1.25,y-2,1.8,3.55);
+  c.fillRect(x-2.7,y-3.5,4,.35);
+  c.fillStyle='#613e3f';
+  c.fillRect(x-.17,y-2,.34,4);
 }
 
 // Small shopfronts have no room sprite. Paint the entire opening on the

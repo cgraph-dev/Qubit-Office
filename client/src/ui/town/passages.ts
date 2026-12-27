@@ -9,7 +9,7 @@ import { roofPlane, returnWall, streetJoin } from './blockDepth';
 import { frontagePalette } from './metropolitan';
 import { tools } from "../../world/render/drawingTools";
 import type { StreetLayer } from "./frontage";
-import { beginWindows, cutPane, paintWindows } from "./windows";
+import { drawElevation, beginWindows, cutPane, paintWindows } from "./windows";
 
 // Surveyed strips beside the through walks. These are extensions of their
 // parent storefront, with display windows rather than a second public door.
@@ -157,7 +157,7 @@ export function passageLayers(): StreetLayer[] {
           undefined,
           false,
         );
-        ctx.drawImage(sprite, left, top, sprite.width / 2, sprite.height / 2);
+        drawElevation(ctx,sprite, left, top, sprite.width / 2, sprite.height / 2);
 
         ctx.restore();
       },
@@ -253,7 +253,7 @@ export function tradingGallery(): StreetLayer {
     ctx.translate(left*2,front*2);
     ctx.scale(1,m.a/m.d);
     ctx.globalAlpha*=.24;
-    ctx.drawImage(sprite,0,-2*h,w*2,h*2);
+    drawElevation(ctx,sprite,0,-2*h,w*2,h*2);
     ctx.restore();
   }};
   return {y:front*2,streetCutout:mask,
@@ -271,7 +271,7 @@ export function tradingGallery(): StreetLayer {
     ctx.fillRect(1,0,w*2,5);
     ctx.imageSmoothingEnabled=m.a<2;
     paintWindows(ctx,sprite,0,-2*h,w*2,h*2,t,night,undefined,false);
-    ctx.drawImage(sprite,0,-2*h,w*2,h*2);
+    drawElevation(ctx,sprite,0,-2*h,w*2,h*2);
     ctx.restore();
   }};
 }

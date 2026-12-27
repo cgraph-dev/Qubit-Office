@@ -1,3 +1,4 @@
+import { drawElevation, glassMote } from './windows';
 import {expect, it} from 'vitest';
 import {paintedLights,frameGrid,frameProfile,windowFrame} from './windowFrame';
 
@@ -85,4 +86,27 @@ it('matches the animated residential sash to the four clear lights at sprite sca
     expect(bottom.w).toBeGreaterThanOrEqual(5);
     expect(bottom.h).toBeGreaterThanOrEqual(7);
   }
+});
+
+it('keeps drifting light inside the opening throughout the cycle',()=>{
+  for(const phase of [0,.5,12.6,35.8]){
+    for(let i=0;i<200;i++){
+      const {u,v,alpha}=glassMote(i/20,phase);
+      expect(Math.min(u,1-u,v,1-v)).toBeGreaterThan(.03);
+      expect(alpha).toBeGreaterThanOrEqual(0);
+      expect(alpha).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+it('uses crisp magnified art and restores the caller filter after each elevation',()=>{
+  const seen:boolean[]=[];
+  const ctx={imageSmoothingEnabled:true,getTransform:()=>({a:2,d:2}),
+    drawImage(){seen.push(this.imageSmoothingEnabled)}};
+  for(const width of [40,100,200]){
+    drawElevation(ctx as unknown as CanvasRenderingContext2D,
+      {width:200,height:200} as HTMLCanvasElement,0,0,width,width);
+    expect(ctx.imageSmoothingEnabled).toBe(true);
+  }
+  expect(seen).toEqual([true,false,false]);
 });

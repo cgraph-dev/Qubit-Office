@@ -1,7 +1,7 @@
 import { windowFrame } from './windowFrame';
 import { groundPitch } from '../../art/town/projection';
 import { roofGallery, returnWall, streetJoin } from './blockDepth';
-import { beginWindows, recessedSash, paintWindows } from './windows';
+import { drawElevation, beginWindows, recessedSash, paintWindows } from './windows';
 import { masonry } from './materials';
 import { entranceSteps } from '../../art/town/forecourt';
 import { streetRoom } from './streetRooms';
@@ -535,7 +535,7 @@ export function resortLights():StreetLayer[] {
     const sprite=spriteFor(i);
     const rise=suiteRise(i);
     paintWindows(c,sprite,-108,-sill-rise,216,104+rise,t+u*.06,n);
-    c.drawImage(sprite,-108,-sill-rise,216,104+rise);
+    drawElevation(c,sprite,-108,-sill-rise,216,104+rise);
     const phase=t+u*.06;
     transomLight(c,-46,51-sill,phase,n);
     if(!serviceHatch(i)){

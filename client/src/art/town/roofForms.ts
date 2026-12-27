@@ -44,6 +44,19 @@ function drawLedge(c:C,x:number,y:number,front:number,run:number,rise:number,fac
   plane(c, '#141d39a3', front,0,w,-rise,w,1-rise,front,1);
   c.fillStyle = edge;
   c.fillRect(.3,0,front-.3,.85);
+  if(front>=9){
+    // Folded drip edge and mitred fascia joints follow the deck axis.
+    c.fillStyle='#fff7d966';
+    c.fillRect(.4,0,front-.8,.25);
+    c.fillStyle='#080e2088';
+    c.fillRect(.3,.85,front-.3,.35);
+    const count=Math.floor(front/9);
+    for(let i=1;i<count;i++){
+      const u=i*front/count;
+      c.fillRect(u,0,.32,1.1);
+      if(rise>1)plane(c,'#111a334d',u,0,u+.28,0,u+run+.28,-rise,u+run,-rise);
+    }
+  }
   if(lights && front>2)soffit(c,1,0,front-2);
   c.restore();
 }

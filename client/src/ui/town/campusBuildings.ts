@@ -5,7 +5,7 @@ import { tools } from '../../world/render/drawingTools';
 import { finishes, districtStyle } from '../../world/layout/roomStyle';
 import { campusFronts } from './expansion';
 import type { StreetLayer } from './frontage';
-import { beginWindows, cutPane, paintWindows } from './windows';
+import { drawElevation, beginWindows, cutPane, paintWindows } from './windows';
 import { streetRoom } from './streetRooms';
 import { windowFrame } from './windowFrame';
 import { enamel, glazing, sconce } from './facadeGlass';
@@ -118,7 +118,7 @@ export function campusBuildings():StreetLayer[]{
         // narrow opening cuts off bookshelves and tall plants.
         c.drawImage(streetRoom(room,'window'),-span,displayTop,span*2,displayHeight);
         glazing(c,-span,displayTop,span*2,displayHeight,t+x*.07,n*.52);
-        c.drawImage(sprite,-width/2,pad-h,width,h);
+        drawElevation(c,sprite,-width/2,pad-h,width,h);
         for(const d of [-1,1]){
           c.save();
           c.translate(d*lamps,lampY);

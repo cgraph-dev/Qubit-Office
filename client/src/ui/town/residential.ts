@@ -4,7 +4,7 @@ import { lotFloor } from '../../art/town/surfaces';
 import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
-import { beginWindows, recessedSash, paintWindows } from './windows';
+import { drawElevation, beginWindows, recessedSash, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed, seat } from '../../art/town/horticulture';
@@ -426,7 +426,7 @@ export function residentialLayers(): StreetLayer[] {
         c.translate(-50,-100);
         homeMotion(c,i,t,phase);
         c.restore();
-        c.drawImage(sprite, -20, 8-spriteHeight, 40, spriteHeight);
+        drawElevation(c,sprite, -20, 8-spriteHeight, 40, spriteHeight);
         c.scale(0.36, 0.36);
         c.translate(-50, -100);
         const open=openings.get('home/' + x + '/' + y) ?? 0;

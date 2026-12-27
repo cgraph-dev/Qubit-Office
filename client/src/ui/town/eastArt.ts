@@ -14,7 +14,7 @@ import { cityScale, facadeDensity } from '../../art/town/cityScale';
 import { standApproaches } from '../../art/town/flight';
 import { lamp } from './lamplight';
 import { signFace } from './signage';
-import { beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
+import { drawElevation, beginWindows, cutPane, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
 import { guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
@@ -1611,8 +1611,7 @@ export function eastArt(c: C, id: string, x: number, y: number, w: number, h: nu
     surface=small;
   }
   c.save();
-  c.imageSmoothingEnabled=ratio<1;
-  c.drawImage(surface, 0, 0, width, height);
+  drawElevation(c,surface, 0, 0, width, height);
   c.restore();
   if (winter && id === 'airport') {
     // Thin drifts on horizontal roof lips only, away from apron markings.

@@ -13,8 +13,8 @@ import { prisonWindows } from './prisonWindows';
 import type { SeasonalTheme } from '../../world/api';
 import { holiday } from './holiday';
 import { lettering } from './signage';
-import { beginWindows, paintWindows, type WindowVisit } from './windows';
-import { lanterns, roofAtmosphere, roofLife } from './regional';
+import { drawElevation, beginWindows, paintWindows, type WindowVisit } from './windows';
+import { lanterns, roofLife } from './regional';
 import { meteor } from './incidents';
 import { streetLife } from './streetLife';
 import { cityEffect } from './cityEffect';
@@ -45,14 +45,11 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
   // The footprint controls collisions. The parapet projects above its back
   // edge, while the entry, door animation and sign retain one ground anchor.
   const sprite = document.createElement('canvas');
-  const liveOverlay = document.createElement('canvas');
   const pad = 10;
   const density = facadeDensity(w);
   sprite.width = (w + 2 * pad) * density;
   sprite.height = (h + rise + 2 * pad) * density;
-  liveOverlay.width = sprite.width; liveOverlay.height = sprite.height;
   const g = sprite.getContext('2d')!;
-  const live = liveOverlay.getContext('2d')!;
   g.scale(density, density);
   g.translate(pad, pad + rise);
   const cavern = id === 'cave' || id === 'dungeon';
@@ -194,21 +191,11 @@ export function frontage(id: string, cx: number, base: number, w: number, h: num
       paintWindows(c, sprite, left - x, top - y, width, height, t, night, id === 'prison' ? undefined : visitors?.get(id), theme === 'christmas');
       // Occupants share the room layer under the permanent frame and grille.
       if (id === 'prison') prisonWindows(c, w, h, t, visitors?.get(id));
-      c.drawImage(m.a<.45?overview:sprite, left - x, top - y, width, height);
-      if (id === 'brokerage' || id === 'cabaret') {
-        live.resetTransform(); live.clearRect(0, 0, liveOverlay.width, liveOverlay.height);
-        live.save(); live.scale(density, density); live.translate(pad, pad + rise);
-        live.globalAlpha = .65 + .3 * Math.sin(t * 5);
-        live.fillStyle = id === 'cabaret' ? '#ff8ed2' : '#ffd083';
-        for (let i = 0; i < 6; i++) live.fillRect(10 + i * 16, id === 'cabaret' ? 68 + (i % 2) * 8 : 30 + (i % 2) * 22, 2.2, 1.4);
-        live.restore();
-        c.drawImage(liveOverlay, left - x, top - y, width, height);
-      }
+      drawElevation(c,m.a<.45?overview:sprite, left - x, top - y, width, height);
       if (id === 'depot' && drill >= 0) meteor(c, drill, h * 1.72);
       if (id === 'station' || id === 'theatre' || id === 'school') lanterns(c, id, t, night, w, h);
       if (cityRise(id) && !districts[id]) roofSignals(c,id,w,h,rise,t);
       else roofLife(c, id, w, h, t, rise);
-      if (!['tower','tech','hospital','police'].includes(id)) roofAtmosphere(c, id, w, h, t, night);
       streetLife(c, id, t, w, h, fireLift, bypass);
       if (lamp) {
         c.save();

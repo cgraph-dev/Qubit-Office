@@ -45,6 +45,10 @@ export function soffit(c:C,x:number,y:number,width:number) {
     const u = x + (i+.5)*width/count;
     c.fillStyle = brass;
     c.fillRect(u-1.6,y+.3,3.2,1.35);
+    c.fillStyle=ink;
+    c.fillRect(u-1.28,y+.35,2.56,1.25);
+    c.fillStyle='#fff7cf';
+    c.fillRect(u-1.6,y+.3,.3,1.2);
     c.clearRect(u-1,y+.45,2,1);
     recordLight(c,u-1,y+.45,2,1,i%3!==1,true);
   }

@@ -1,3 +1,5 @@
+import { districtStyle, finishes } from '../../world/layout/roomStyle';
+
 // Profile proportions are measured on the finished elevation, after any
 // nested windowBay scaling. Narrow clerestories retain a single clear light.
 export function frameProfile(id:string) {
@@ -28,7 +30,7 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
   const {edge:e,sill,columns,rail}=openingGrid(id,w,h);
   const metal=profile==='curtain'?'#477490':profile==='sash'?'#89553b':'#506079';
   const rim=profile==='curtain'?'#b8e3ee':profile==='sash'?'#ffdda0':'#e5d7b8';
-  const ink='#11243d';
+  const [ink,cladding,brass,glint]=finishes[districtStyle(id)];
   function rect(dx:number,dy:number,width:number,height:number,color:string) {
     c.fillStyle=color;
     c.fillRect(x+dx,y+dy,width,height);
@@ -40,6 +42,17 @@ export function windowFrame(c:CanvasRenderingContext2D,id:string,x:number,y:numb
   rect(.66*e,.65*e,w-1.32*e,h-sill-.35*e,ink);
   rect(.35*e,h-sill+.18*e,w-.7*e,.38*e,rim);
   rect(0,h-.3*e,w,.3*e,ink);
+  // All tooling stays on the solid rim. Avoid subpixel joints on
+  // miniature painted panes, where a single dark rebate reads better.
+  if(e>=1.5){
+    rect(w-.66*e,.45*e,.46*e,h-.9*e,cladding);
+    rect(w-.42*e,.45*e,.22*e,h-.9*e,'#0e122a99');
+    rect(.5*e,h-sill+.62*e,w-e,.16*e,profile==='sash'?brass:glint);
+    for(const u of [.55*e,w-1.55*e]){
+      rect(u,.2*e,e,.38*e,profile==='curtain'?glint:brass);
+      rect(u,h-.54*e,e,.24*e,ink);
+    }
+  }
   const glass={x:x+e,y:y+e,w:w-2*e,h:h-e-sill};
   if(paint)paint(glass.x,glass.y,glass.w,glass.h);
   else c.clearRect(glass.x,glass.y,glass.w,glass.h);
