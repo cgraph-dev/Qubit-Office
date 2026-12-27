@@ -2,7 +2,7 @@ import { deckSlope } from '../../art/town/deckSlope';
 // A bay's return occupies the last part of its surveyed width. Only the
 // exposed storeys above the neighbouring setback have a visible side wall.
 export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, bottom:number,
-  width:number, depth:number, trim:string, floor:number) {
+  width:number, depth:number, trim:string, floor:number, rows?:ReadonlyArray<[number,number]>) {
   if(bottom<=top || width<=0)return;
   c.save();
   c.translate(edge,top);
@@ -17,19 +17,28 @@ export function returnWall(c:CanvasRenderingContext2D, edge:number, top:number, 
   c.beginPath();
   c.rect(0,0,width,height);
   c.clip();
-  const rows=Math.ceil(height/floor);
-  for(let i=0;floor>=8 && width>=3 && i<rows;i++){
-    const y=i*floor;
-    c.fillStyle='#172941';
-    c.fillRect(.5,y+2,width-1,floor-4);
-    for(let j=1;j<width-1.5;j+=2.6){
-      c.fillStyle=(i+Math.floor(j))%7===2?'#e1a66b':'#42688a';
-      c.fillRect(j,y+2.5,1.7,floor-6);
-      c.fillStyle='#9dd8ea66';
-      c.fillRect(j,y+2.5,1.7,1);
+  // Some elevations have a lobby and a service band at different
+  // heights. Carry their real heads and sills around the corner.
+  const bands=rows ?? (floor>=8 && width>=3
+    ? Array.from({length:Math.floor(height/floor)},(_,i):[number,number]=>[top+i*floor+2,floor-4])
+    : []);
+  for(const [head,size] of bands){
+    const y=head-top;
+    if(size<2 || width<2)continue;
+    const count=Math.max(1,Math.floor(width/3)), pitch=(width-1)/count;
+    c.fillStyle='#142238';
+    c.fillRect(0,y,width,size);
+    for(let i=0;i<count;i++){
+      const x=.5+i*pitch;
+      c.fillStyle='#416286';
+      c.fillRect(x,y+.6,pitch-.45,size-1.2);
+      c.fillStyle='#88b3ca';
+      c.fillRect(x,y+.6,.3,size-1.2);
+      c.fillStyle='#223556';
+      c.fillRect(x,y+size*.28,pitch-.45,.45);
     }
     c.fillStyle=trim;
-    c.fillRect(0,y,width,.65);
+    c.fillRect(0,y+size,width,.55);
   }
   corner(c,width,height);
   c.restore();
@@ -40,9 +49,11 @@ function corner(c:CanvasRenderingContext2D, width:number, height:number){
   c.fillStyle='#10172f88';
   c.fillRect(0,0,Math.min(.85,width*.25),height);
   c.fillStyle='#0c152b80';
-  c.fillRect(width*.74,0,width*.26,height);
+  const back=Math.min(.75,width*.24);
+  c.fillRect(width-back,0,back,height);
   c.fillStyle='#b9e6ff55';
   c.fillRect(.3,0,.24,height);
+  c.fillRect(0,.35,width,.4);
 }
 
 // Keep office floors at the exact elevations of their front windows.
@@ -70,6 +81,8 @@ export function officeReturn(c:CanvasRenderingContext2D, edge:number, roof:numbe
     c.fillRect(.45,top+1,run-.95,height-2);
     c.fillStyle='#78b3ce';
     c.fillRect(.5,top+1,.45,height-2);
+    c.fillStyle='#162541';
+    c.fillRect(0,top+1+(height-2)*.27,run,.55);
     c.fillStyle=stone;
     c.fillRect(0,top+height,run,.55);
   };

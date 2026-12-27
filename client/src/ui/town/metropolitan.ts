@@ -144,32 +144,13 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
       }
       r(x+1,y,d-2,pitch-1,ink);
       for(let i=0;i<count;i++){
-        const u=x+2.5+i*bay;
+        // Leave the full pier width between panes. The exchange has
+        // stone pilasters instead of narrow metal pressure caps.
+        const pier=id==='exchange'?2:1;
+        const u=x+2+(pier/2)+i*bay;
         const warm=(j*19+i*7+a)%9<2;
-        r(u,y+1,bay-1,pitch-3,warm?'#ffcd85':'#508fc4');
-        cutPane(c,u,y+1,bay-1,pitch-3,warm,j!==floors-1);
-        r(u,y+1,bay-1,1,'#e7fcff99');
-        if(id==='exchange'||id==='market'){
-          const radius=(bay-1)/2;
-          for(let t=0;t<radius;t++){
-            const arc=Math.ceil(radius-Math.sqrt(radius*radius-(t-radius)**2));
-            for(const px of [u+t,u+bay-2-t]){
-              r(px,y+1,1,arc,metal);
-              r(px,y+1+arc,1,.75,stone);
-            }
-          }
-          r(u+radius-.35,y+2,.7,pitch-4,stone);
-        } else if(id==='brokerage'||id==='tech'){
-          r(u,y+pitch-3,bay-1,1,accent);
-          r(u,y+pitch-2,bay-1,1.4,metal);
-        } else if(id==='arcade'){
-          r(u,y+1,bay-1,2,j%2?'#b05287':'#85529a');
-          r(u,y+pitch-4,bay-1,.75,accent);
-        } else {
-          r(u,y+pitch*.64,bay-1,.55,metal);
-        }
-        r(u,y+1,1,pitch-3,'#e9ffff40');
-        if((i+j)%3===0)r(u+1,y+1,bay-2.2,pitch-3,'#2040744a');
+        cutPane(c,u,y+1,bay-pier,pitch-3,warm,j!==floors-1);
+        r(u,y+pitch-1.95,bay-pier,.45,id==='arcade'?'#ff96c0':accent);
       }
       r(x+1,y+pitch-1,d-2,.6,j%3===2?stone:'#8aa2c3');
     }
@@ -323,8 +304,9 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
   for(const u of [w*.05,w*.7]){
     const width=w*.25;
     r(u,lobby+7,width,21,ink);
-    if(id!=='tech' && id!=='tower') cutPane(c,u+1,lobby+8,width-2,17,true);
-    paneDetail(c,style,u+1,lobby+8,width-2,17);
+    const display=id==='tech'||id==='tower';
+    if(display) paneDetail(c,style,u+1,lobby+8,width-2,17);
+    else cutPane(c,u+1,lobby+8,width-2,17,true);
     if(id==='market'){
       for(let j=0;j<2;j++){
         r(u,lobby+20+j*4,width,2,'#633042');
@@ -332,8 +314,10 @@ export function metropolis(c:CanvasRenderingContext2D,id:string,w:number,h:numbe
           ['#ef654a','#ffd477','#7cba51'][(Math.floor(i/2.5)+j)%3]);
       }
     }
-    for(let j=0;j<=4;j++)r(u+width*j/4-0.6,lobby+7,1.2,20,stone);
-    r(u,lobby+12,width,1,ink);
+    if(display){
+      for(let j=0;j<=4;j++)r(u+width*j/4-0.6,lobby+7,1.2,20,stone);
+      r(u,lobby+12,width,1,ink);
+    }
     r(u-1,lobby+26,width+2,1.4,stone);
     if(id==='tech'){
       // Recessed specimen cabinets. Keep the centre bay free for the door.

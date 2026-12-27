@@ -676,16 +676,23 @@ export function building(
       // Undo the normalized elevation and the extra vault rise so that
       // the curved ribs recede along the same axis as the concourse wall.
       const lift=deckSlope*w/(h+rise*100/36);
-      for(let d=6;d>0;d-=.5){
+      // Close the spring of the vault against the station's three-unit
+      // return. Swept half ellipses alone leave the far corner transparent.
+      const run=3;
+      c.beginPath();
+      c.moveTo(97,37);c.lineTo(97+run,37-run*lift);
+      c.lineTo(97+run,37+3);c.lineTo(97,37+3);
+      c.fillStyle=ink;c.fill();
+      for(let d=run;d>0;d-=.5){
         c.beginPath();
         c.ellipse(50+d,37-d*lift,47,36,0,Math.PI,2*Math.PI);
-        c.fillStyle=d===6?ink:d===5.5?'#ffcd81':d%2===0?'#142d4b':'#31607a';
+        c.fillStyle=d===run?ink:d===run-.5?'#ffcd81':d%2===0?'#142d4b':'#31607a';
         c.fill();
       }
       for(let i=1;i<12;i++){
         const angle=i*Math.PI/12;
         const u=50+47*Math.cos(angle),v=37-36*Math.sin(angle);
-        c.beginPath();c.moveTo(u,v);c.lineTo(u+6,v-6*lift);
+        c.beginPath();c.moveTo(u,v);c.lineTo(u+run,v-run*lift);
         c.lineWidth=.65;c.strokeStyle='#89b6bf';c.stroke();
       }
       for (const inset of [0, 2, 4]) {
@@ -724,7 +731,15 @@ export function building(
       c.ellipse(50, 37, 36, 25, 0, Math.PI, 2 * Math.PI);
       c.stroke();
       c.restore();
-      returns(c,3,37,94,58,3);
+      c.save();
+      c.scale(1, w/h);
+      c.translate(97,37*h/w);
+      c.transform(1,-deckSlope,0,1,0,0);
+      c.fillStyle='#192a42';
+      c.fillRect(0,0,3,58*h/w);
+      c.fillStyle='#527788';
+      c.fillRect(.3,0,1.9,58*h/w);
+      c.restore();
       for (const x of [3, 76]) {
         ledge(c,x,39,21,6,'#397585',gold);
         returns(c,x+1,40,19,9,3);

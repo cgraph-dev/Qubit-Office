@@ -88,7 +88,12 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
         paint(910,196,0,'none',13,1.47);
         frames.landed=canvas.toDataURL();
-        for(const [name,x,y] of [['civic',910,196],['hq',673,301],['crown',673,175]]){
+        const centre=([x,y])=>[x/2,y/2-65];
+        const closeups={
+          civic:[910,196],hq:[673,301],crown:[673,175],finance:[563,430],
+          trading:[745,505],metro:centre(lots.station),housing:centre(lots.homes)
+        };
+        for(const [name,[x,y]] of Object.entries(closeups)){
           for(const [label,hour,time] of [['day',13,11],['night',23,11]]){
             c.reset();
             paint(x,y,time,'none',hour,1.47);

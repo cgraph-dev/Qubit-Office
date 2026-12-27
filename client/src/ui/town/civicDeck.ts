@@ -71,7 +71,11 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
     r(x,y+2.7,end-x,1.4,'#10213766');
   }
 
+  const coreRows:[number,number][]=[];
+  const sideRows:[number,number][]=[];
   function ribbon(x:number,y:number,span:number,height:number,count:number,row:number) {
+    if(x>=right)sideRows.push([y,height]);
+    else if(x>=left)coreRows.push([y,height]);
     const step=(span-1)/count;
     r(x,y,span,height,ink);
     for(let i=0;i<count;i++){
@@ -85,7 +89,6 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
   }
 
   const wing=streetJoin(.02*w,.94*w,.94*w+depth,shoulder,base);
-  returnWall(c,.94*w,shoulder,base,wing.run,wing.lift,stone,16);
   roofPlane(c,.02*w,shoulder,wing,metal,stone);
   wall(.02*w,.94*w,shoulder,stone);
   for(const [a,b] of [[.02*w,left],[right,.94*w]]){
@@ -114,19 +117,9 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
       }
     }
   }
+  returnWall(c,.94*w,shoulder,base,wing.run,wing.lift,stone,16,sideRows);
   // The deck replaces the core roof. Continue its return down to the
   // adjoining wing roof, without drawing a second plane over the windows.
-  // The tower extends farther back than the shallow wing. Fill the
-  // exposed triangle below the sloping return down to the wing parapet.
-  const rear = right + pad.join.run;
-  c.fillStyle = '#192439';
-  c.beginPath();
-  c.moveTo(right,shoulder);
-  c.lineTo(rear,shoulder-pad.join.lift-1);
-  c.lineTo(rear,shoulder);
-  c.fill();
-  returnWall(c,right,crown,shoulder,pad.join.run,pad.join.lift,stone,12);
-  r(right,shoulder-1,pad.join.run,1,'#10172f88');
   wall(left,right,crown,metal);
   for(const u of [left+1,right-2.5]){
     r(u,crown+3,1.5,base-crown-4,stone);
@@ -140,6 +133,15 @@ export function civicBuilding(c:CanvasRenderingContext2D,id:Institution,w:number
   r(left+3,emblemTop,right-left-6,sign-emblemTop,ink);
   insignia(c,id,w/2,(emblemTop+sign)/2,Math.min((sign-emblemTop)*.44,w*.105),1);
   r(left+3,sign,right-left-6,base-sign,ink);
+  // The rear corner projects above the wing. Clip the sloped wall at
+  // the wing parapet so every storey continues around the exposed corner.
+  c.save();
+  c.beginPath();
+  c.rect(right,crown-pad.join.lift,pad.join.run,shoulder-crown+pad.join.lift);
+  c.clip();
+  returnWall(c,right,crown,shoulder+pad.join.lift,pad.join.run,pad.join.lift,stone,12,coreRows);
+  r(right,shoulder-1,pad.join.run,1,'#10172f88');
+  c.restore();
   flightDeck(c,pad,crown,trim);
   c.restore();
 }

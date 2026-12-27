@@ -1,12 +1,12 @@
 import { streetRoom } from './streetRooms';
-import { paneDetail } from '../../world/render/architectureDetails';
+import { windowFrame } from './windowFrame';
 import { districtStyle, finishes, type Finish } from '../../world/layout/roomStyle';
 import { registerElevation, recordLight, backlight } from '../../art/town/facadeLights';
 import { appearanceFromSeed, characterSprite, poseFrameDuration } from '../../art';
 import type { AgentInfo } from '../../../../shared/types';
 
 type C = CanvasRenderingContext2D;
-type Pane = { layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
+type Pane = { meetingRail:number; source: Rect; layout:number; focus:number; x: number; y: number; w: number; h: number; warm: boolean; small: boolean; light: ReturnType<typeof recordLight> };
 type Rect = { x:number; y:number; w:number; h:number };
 type Windows = { apertures?:Path2D; reflection?:Path2D; id:string; style: Finish; phase: number; panes: Pane[]; occluders: Rect[]; waveArea?: Pane; lookout?: Pane | null };
 export type WindowVisit = { agent: AgentInfo; elapsed: number; companion?: AgentInfo; atWork?: boolean };
@@ -36,7 +36,7 @@ export function registerFacadeOccluder(c: C, x:number, y:number, w:number, h:num
 // eastern courtyards use exactly the same transform as the painted mullions.
 export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: boolean, small = false) {
   const facade = facades.get(c.canvas);
-  if (!facade) return;
+  if (!facade || !(w>0 && h>0)) return;
   const m = c.getTransform();
   if (m.b || m.c || m.a <= 0 || m.d <= 0) return;
   // Pane registration is shared by several facade passes. Keep a single
@@ -48,16 +48,19 @@ export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: 
   const sw = m.a * w;
   const sh = m.d * h;
   const duplicate = facade.panes.some((pane) =>
-    Math.abs(pane.x - sx) < .01 && Math.abs(pane.y - sy) < .01 &&
-    Math.abs(pane.w - sw) < .01 && Math.abs(pane.h - sh) < .01,
+    Math.abs(pane.source.x - sx) < .01 && Math.abs(pane.source.y - sy) < .01 &&
+    Math.abs(pane.source.w - sw) < .01 && Math.abs(pane.source.h - sh) < .01,
   );
   if (duplicate) return;
-  const light = recordLight(c,x,y,w,h,warm);
+  c.save();
+  c.resetTransform();
+  const glass=windowFrame(c,facade.id,sx,sy,sw,sh);
+  const light=recordLight(c,glass.x,glass.y,glass.w,glass.h,warm);
+  c.restore();
   // Fix each view to the building and bay, independent of camera or time.
   const slot=facade.panes.length+Math.round(facade.phase*100)+Math.round((m.f+m.d*y)/16);
   const layout=slot%5,focus=[.5,.75,.22,.38,.64][slot%5];
-  facade.panes.push({ layout, focus, x: sx, y: sy, w: sw, h: sh, warm, small, light });
-  c.clearRect(x, y, w, h);
+  facade.panes.push({ layout, focus, source:{x:sx,y:sy,w:sw,h:sh}, ...glass, warm, small, light });
 }
 
 // The static sprite has holes for live glass. Together they form the
@@ -159,15 +162,6 @@ export function paintWindows(
   c.save();
   c.translate(left, top);
   c.scale(width / sprite.width, height / sprite.height);
-  // Keep the live glass below the roof band. A few custom facades have panes
-  // whose source rectangles sit close to the eave, and without this guard
-  // their reflections can paint over roof caps or rooftop equipment.
-  const firstPaneY = windows.panes.reduce((min, pane) => Math.min(min, pane.y), sprite.height);
-  if (firstPaneY < sprite.height) {
-    c.beginPath();
-    c.rect(0, firstPaneY, sprite.width, sprite.height - firstPaneY);
-    c.clip();
-  }
   backlight(c,sprite,night);
   const m = c.getTransform();
   const active = visit && visit.elapsed < 5.8 ? lookout(sprite, windows) : null;
@@ -219,7 +213,7 @@ export function paintWindows(
       c.drawImage(room,(room.width-sw)*pane.focus,room.height-sh,sw,sh,x,y,w,h);
       c.globalAlpha=alpha;
     }
-    c.fillStyle = lit ? '#a45636' : '#314566';
+    c.fillStyle = lit ? '#a4563655' : '#31456655';
     c.fillRect(x, y, w, h * 0.18);
     c.fillStyle = '#28153055';
     c.fillRect(x, y, w * 0.1, h);
@@ -245,19 +239,22 @@ export function paintWindows(
       if (actor) {
         c.fillStyle = '#c1eaff44';
         c.fillRect(x, y, w, sash);
+        const rail = Math.min(sash, h * 0.1);
+        c.fillStyle=frame;
+        c.fillRect(x,y+sash-rail,w,rail);
       }
-      if (!small && !actor && m.a*w>=13 && m.d*sash>=9) {
-        for(const offset of [0,.5]) paneDetail(c,windows.style,x+offset*w,y,w*.5,sash,2*sun);
-      } else {
-        c.fillStyle = lit ? '#fff1b1' : '#c8eeff';
-        c.fillRect(x + w * (0.2 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
-        c.fillRect(x + w * (0.69 + 0.07 * sun), y + sash * 0.22, w * 0.1, sash * 0.38);
-        c.fillStyle = frame;
-        c.fillRect(x + 0.455 * w, y, w * 0.09, sash);
+      if(pane.meetingRail){
+        const railY=y+h*(pane.meetingRail-opening);
+        const depth=Math.min(w,h)*.085;
+        if(railY>=y){
+          c.fillStyle='#32243a';
+          c.fillRect(x,railY,w,depth);
+          c.fillStyle='#ffdda0';
+          c.fillRect(x,railY,w,depth*.34);
+        }
       }
-      c.fillStyle=frame;
-      const rail = Math.min(sash, h * 0.1);
-      c.fillRect(x, y + sash - rail, w, rail);
+      c.fillStyle = lit ? '#fff1b13d' : '#c8eeff42';
+      c.fillRect(x+w*(.18+.06*sun),y,w*.09,sash);
     }
   }
   // A single reflected sky crosses adjacent panes. Clip once to the
@@ -292,45 +289,11 @@ export function paintWindows(
       }
     }
     c.transform(1,0,-.56,1,w*drift,0);
-    c.fillStyle='#ecffff69';
+    c.fillStyle='#ecffff42';
     for(let u=0;u<w+h*.56;u+=w*.69){
       c.fillRect(u,0,w*.13,h);
       c.fillRect(u+w*.16,0,w*.024,h);
     }
   }
-  // Reflection uses a deliberate skewed transform. Restore the facade's
-  // original transform before drawing architectural frames so every border,
-  // mullion and sill remains registered to its source aperture.
-  c.setTransform(m);
-  // Restore a crisp architectural edge after the live interior and reflection
-  // passes. This keeps glass from washing over the facade's mullions and gives
-  // every pane the same HQ-style frame at normal zoom.
-  c.globalAlpha = 0.9;
-  c.lineWidth = Math.max(0.55, 1 / Math.max(1, m.a));
-  c.strokeStyle = frame;
-  for (const pane of windows.panes) {
-    if (windows.occluders.some(o => pane.x < o.x + o.w && pane.x + pane.w > o.x && pane.y < o.y + o.h && pane.y + pane.h > o.y)) continue;
-    c.strokeRect(pane.x, pane.y, pane.w, pane.h);
-  }
-  // Internal mullions belong to the architectural frame, so they must be
-  // restored after the reflection pass as well. Use each pane's own bounds
-  // rather than a facade-wide grid to keep stepped, narrow and tower bays
-  // aligned to their actual apertures.
-  c.lineWidth = Math.max(0.45, 0.8 / Math.max(1, m.a));
-  c.beginPath();
-  for (const pane of windows.panes) {
-    if (windows.occluders.some(o => pane.x < o.x + o.w && pane.x + pane.w > o.x && pane.y < o.y + o.h && pane.y + pane.h > o.y)) continue;
-    if (pane.w >= 6) {
-      const midX = pane.x + pane.w * .5;
-      c.moveTo(midX, pane.y + .5);
-      c.lineTo(midX, pane.y + pane.h - .5);
-    }
-    if (pane.h >= 8) {
-      const midY = pane.y + pane.h * .52;
-      c.moveTo(pane.x + .5, midY);
-      c.lineTo(pane.x + pane.w - .5, midY);
-    }
-  }
-  c.stroke();
   c.restore();
 }

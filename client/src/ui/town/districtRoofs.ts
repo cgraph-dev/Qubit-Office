@@ -150,7 +150,8 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
     if(exposed){
       // Seal the triangular joint at the neighbouring deck.
       if(next)rect(x+face,y+5+exposed-lift,side,lift,metal);
-      returnWall(c,x+face,y+5,y+5+exposed,side,lift,stone,floor);
+      const bands=Array.from({length:rows},(_,i):[number,number]=>[y+8.6+i*floor,floor-4]);
+      returnWall(c,x+face,y+5,y+5+exposed,side,lift,stone,floor,bands);
     }
     roofPlane(c,x,y+5,join,metal,accent,id==='bank'||id==='school'||id==='depot');
     rect(x+1,y+6,face-2,depth,metal);
@@ -163,8 +164,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         const inset=style==='stone'?1.5:.65;
         rect(u,v+.6,pitch-.3,floor-2,ink);
         cutPane(c,u+inset,v+1.6,pitch-inset*2,floor-4,(i*3+j+a)%5<2,true);
-        rect(u+pitch*.52,v+1.6,.55,floor-4,metal);
-        rect(u+inset,v+1.6,pitch-2*inset,.65,'#d4ffff70');
         // Details sit inside their bay, above the reflected glass pass.
         if(id==='restaurant'){
           // Cedar screens and a narrow brass gallery rail at the dining windows.
@@ -195,17 +194,6 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
         } else if (id === 'cafe') {
           for(let k=0;k<4;k++)rect(u+k*pitch/4,v,pitch/4,2,k%2 ? '#fceabf' : '#ac4237');
           rect(u,v+2,pitch,.85,'#43213599');
-        } else if (id === 'police') {
-          rect(u,v+floor-4,pitch,3,metal);
-          rect(u+.5,v+floor-3.5,pitch-1,.55,'#99d6ff');
-          if(j===1){
-            rect(u,v+floor*.44,pitch,1,metal);
-            rect(u,v+floor*.44+1,pitch,.45,stone);
-            for(const edge of [u,u+pitch-1.6]){
-              rect(edge,v,1.6,floor,stone);
-              rect(edge,v,.6,floor,accent);
-            }
-          }
         } else if (id === 'studio') {
           rect(u,v+floor-4,pitch,3,'#21203e');
           for(let k=1;k<pitch-1;k+=2)rect(u+k,v+floor-3,1,.85,(j+k+i)%3 ? accent : '#eb865b');
