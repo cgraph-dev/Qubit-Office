@@ -968,3 +968,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Fixed a missing visible path to the airport-side sidewalk and excluded offshore seating from automatic overland routing. Checked bridge cells, lookout routes and the existing street network. Typecheck, 355 tests across 39 suites, production build and diff checks passed.
 - [x] Captured 177 current frames via CITY_CAMPUS=1 and scripts/capture-city-atlas.cjs in Chromium, Firefox and WebKit. Inspected selected frames against b882e920 in ~/Projects/Qubit-City-Review/map-audit/reserve/compare.jpg, plus overview.jpg and finalcheck.jpg.
 - [ ] The stalls and mountain refuge are scenery. Remaining island composition, live search interaction, Hillside turns and performance are open. Owner prioritizes geography over traffic tuning.
+
+### Sail Harbor and eastern coast | 7f16cff6
+- [x] Add two planted headlands, yacht clubhouse, dry-land lighthouse, four piers, eight moored boats, lights, six seats, boardwalk links and chart/search integration. Plant airport inlet, runway margins and arena verges. Keep paths, thresholds and roads clear.
+- [x] Moved the seat away from the clubhouse steps and suppressed sea foam on the inland beacon. Added low planting along the actual stadium ring tangents. Checked routes from both boardwalk ends and continuous deck cells. Typecheck, 357 tests across 40 focused suites, production build and diff checks passed.
+- [x] Captured 213 frames with CITY_CAMPUS=1 via scripts/capture-city-atlas.cjs. Inspected selected renders across Chromium, Firefox and WebKit against 35b46a6c in ~/Projects/Qubit-City-Review/map-audit/sound/compare.jpg and reviewed overview.jpg and verge.jpg.
+- [ ] Clubhouse and lighthouse are exterior landmarks, boats are scenery. Remaining city composition and live search verification are open. Traffic turns and performance tuning deferred per owner.
