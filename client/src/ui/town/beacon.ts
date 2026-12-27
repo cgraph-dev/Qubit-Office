@@ -1,5 +1,11 @@
 import type { StreetLayer } from './frontage';
 
+import { windowFrame } from './windowFrame';
+import { displayGlazing } from './facadeGlass';
+
+const stairs=[-31,-16] as const;
+const stairLight=displayGlazing('port',5,6);
+
 // The footing, lantern and tide share one origin, in half-scale coast units.
 export function beacon(x: number, y: number): StreetLayer {
   const sprite = document.createElement('canvas');
@@ -66,32 +72,41 @@ export function beacon(x: number, y: number): StreetLayer {
     rect(-w + 1, v, 3, 1.1, stripe ? '#ff7950' : '#fff8e4');
     if (i % 3 === 0) rect((i % 7) - 3, v, 3, 0.6, '#442e4333');
   }
-  for (const v of [-31, -16, -7]) {
-    const w = v === -7 ? 4 : 2;
-    rect(-w, v, 2 * w, v === -7 ? 12 : 6, ink);
-    rect(1 - w, v - 1, 2 * w - 2, 1, ink);
-    rect(1 - w, v + 1, 2 * w - 2, 4, '#ffb746');
-    rect(1 - w, v + 1, 1, 3, '#fff3ae');
-    if (v === -7) rect(-3, -4, 6, 8, '#764439');
-    else rect(-3, v + 6, 6, 1, ink);
+  for(const v of stairs){
+    rect(-3.5,v-1,7,8,ink);
+    windowFrame(g,'port',-2.5,v,5,6,(u,top,w,h)=>{
+      rect(u,top,w,h,'#376680');
+      rect(u,top,w,h*.4,'#a4dbe8');
+    });
+    rect(-3.5,v+6,7,1,'#e5c688');
   }
+  rect(-4,-7,8,12,ink);
+  rect(-3,-8,6,1,ink);
+  rect(-3,-6,6,10,'#764439');
+  windowFrame(g,'port',-2.5,-6,5,3,(u,top,w,h)=>rect(u,top,w,h,'#ffde82'));
+  rect(1,-1,1,1.5,'#ffde82');
   for (const [dy, color] of [[-36, ink], [-38, '#748da5'], [-39, '#e5c688']] as const) {
     g.beginPath();
     g.ellipse(0, dy, 12, 3, 0, 0, Math.PI * 2);
     g.fillStyle = color;
     g.fill();
   }
-  rect(-7, -50, 14, 11, ink);
-  rect(-6, -49, 12, 9, '#eb8331');
-  rect(-4, -49, 8, 9, '#ffe479');
-  rect(-2, -48, 4, 7, '#ffffe4');
+  // The lens occupies the middle light above the handrail.
+  windowFrame(g,'port',-7,-49,14,7,(u,top,w,h)=>{
+    rect(u,top,w,h,'#d67535');
+    rect(u+1,top,w-2,h,'#ffcb57');
+    rect(-2,top,4,h,'#fffada');
+  });
   for (const u of [-10, -7, -4, 4, 7, 10]) rect(u, -44, 0.9, 6, ink);
-  rect(-11, -44, 22, 1, ink);
+  rect(-11, -42, 22, 1, ink);
   shape(ink, -10, -49, -8, -53, -3, -57, 3, -57, 8, -53, 10, -49);
   shape('#c83c3b', -8, -51, -3, -56, 2, -56, 7, -51);
   shape('#fa8651', -7, -51, -3, -56, -1, -56, -3, -51);
   rect(-1, -62, 2, 6, ink);
   rect(-1, -62, 2, 2, '#ffde65');
+  const beam=g.createLinearGradient(0,0,86,0);
+  beam.addColorStop(0,'#fff29bae');
+  beam.addColorStop(1,'#ffffc900');
   return {
     y: 2 * y + 36,
     paint(c, t, _, night = 0) {
@@ -108,29 +123,28 @@ export function beacon(x: number, y: number): StreetLayer {
         c.stroke();
       }
       c.globalAlpha = 1;
-      c.drawImage(sprite, -36, -66, 72, 92);
-      c.translate(0, -45);
-      const angle = t * 0.86;
-      const dx = Math.cos(angle) * 86,
-        dy = Math.sin(angle) * 29;
-      const glow = c.createRadialGradient(0, 0, 0, 0, 0, 15);
-      glow.addColorStop(0, '#ffffbb');
-      glow.addColorStop(1, '#ffb92200');
-      c.globalAlpha = 0.36 + 0.64 * night;
-      c.fillStyle = glow;
-      c.fillRect(-15, -15, 30, 30);
-      c.rotate(Math.atan2(dy, dx));
-      const distance = Math.hypot(dx, dy);
-      const ray = c.createLinearGradient(0, 0, distance, 0);
-      ray.addColorStop(0, '#fff29bae');
-      ray.addColorStop(1, '#ffffc900');
-      c.fillStyle = ray;
+      const angle=t*.86;
+      const dx=Math.cos(angle)*86,dy=Math.sin(angle)*29;
+      // The beam stays behind the masonry. The visible lamp pulses
+      // towards the viewer as the reflector turns through the foreground.
+      c.save();
+      c.translate(0,-45.5);
+      c.rotate(Math.atan2(dy,dx));
+      c.globalAlpha=.12+.88*night;
+      c.fillStyle=beam;
+      c.scale(Math.hypot(dx,dy)/86,1);
       c.beginPath();
-      c.moveTo(0, -1);
-      c.lineTo(distance, -11);
-      c.lineTo(distance, 11);
-      c.lineTo(0, 1);
+      c.moveTo(0,-1);
+      c.lineTo(86,-11);
+      c.lineTo(86,11);
+      c.lineTo(0,1);
       c.fill();
+      c.restore();
+      c.drawImage(sprite,-36,-66,72,92);
+      for(const v of stairs)stairLight(c,-2.5,v,t+v+32,night);
+      c.globalAlpha=(.28+.72*night)*(.55+.45*Math.sin(angle));
+      c.fillStyle='#fffef4';
+      c.fillRect(-1.6,-47.6,3.2,4.2);
       c.restore();
     },
   };
