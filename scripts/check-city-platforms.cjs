@@ -95,6 +95,7 @@ for(const record of window.platformDemo.history??[]){
           const bounds=await panel.boundingBox();
           assert(bounds.x>=0 && bounds.y>=0 && bounds.x+bounds.width<=width && bounds.y+bounds.height<=height);
           assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth));
+          assert.equal(await panel.locator('.city-flare').count(),0,'overlay on route names');
           await page.screenshot({path:out+'/dialog-'+name+'.png'});
           await panel.locator('button').last().tap();
           await panel.waitFor({state:'detached'});

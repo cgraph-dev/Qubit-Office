@@ -11,7 +11,10 @@ const rose = '#ff659f',
   gold = '#ffd276';
 
 function quiet(el: Element) {
-  return prefersReducedMotion() || !!el.closest('.town')?.querySelector('.town-reduce:checked');
+  // Expanding the departure list moves the tapped row. A screen-space
+  // flare would land over another destination and scale the platform target.
+  return !!el.closest('.city-departures,[data-platform]') ||
+    prefersReducedMotion() || !!el.closest('.town')?.querySelector('.town-reduce:checked');
 }
 
 // A single bounded Aura surface follows the most recent interaction. Reuse it
