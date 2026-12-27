@@ -5,16 +5,14 @@ import { tools } from '../../world/render/drawingTools';
 import type { Dir, Pose } from '../../art';
 import { expanded } from './expansion';
 import { streetRoom } from './streetRooms';
-import { frameGrid, windowFrame } from './windowFrame';
+import { paintedLights, windowFrame } from './windowFrame';
 import { glazing } from './facadeGlass';
 import { masonry } from './materials';
 
 type C=CanvasRenderingContext2D;
 const ink='#382637', cream='#ffedc5';
 const paneWidth=19,paneHeight=17;
-const {edge,sill:lip,rail}=frameGrid('sash',paneWidth,paneHeight);
-const upperWidth=paneWidth/2-edge*1.46;
-const upperHeight=(paneHeight-edge-lip)*rail-edge*.4;
+const barnLights=paintedLights('farm',paneWidth,paneHeight);
 const [,,width,height]=expanded.farm;
 export const barn={
   centre:287, sill:119,
@@ -85,13 +83,22 @@ export function feedingAt(t:number){
   };
 }
 
+// The daytime sweep and the late night pass use the very same clear
+// rectangles, leaving both sash rails, the centre bar and shutters solid.
+export function lightBarnGlass(c:C) {
+  c.fillStyle='#ffcd7899';
+  for(const x of barn.windows)for(const pane of barnLights)
+    c.fillRect(x+pane.x,barn.glassTop+pane.y,pane.w,pane.h);
+}
+
 export function feedingRound(c:C,t:number,actor:(x:number,y:number,pose:Pose,dir:Dir,seed:number)=>void){
   const {box,stroke}=tools(c);
   const {centre,sill,width,height}=barn;
   const {open,feet,feeding,returning}=feedingAt(t);
   // Reflect the sky within the upper lights, clear of the meeting rail.
-  for(const x of barn.windows)for(const d of [edge,paneWidth-edge-upperWidth])
-    glazing(c,x+d,barn.glassTop+edge,upperWidth,upperHeight,t+x*.07,0);
+  for(const x of barn.windows)for(const pane of barnLights)
+    if(pane.y===barnLights[0].y)
+      glazing(c,x+pane.x,barn.glassTop+pane.y,pane.w,pane.h,t+x*.07,0);
   c.save();
   c.translate(centre,sill);
   c.beginPath();

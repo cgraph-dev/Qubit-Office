@@ -33,6 +33,8 @@ function pen(c: C) {
   };
 }
 const quayGlass=displayGlazing('port',14,13);
+const dormerGlass=displayGlazing('port',5,9);
+const dormerOffsets=[-8,4] as const;
 const iceGlass=displayGlazing('port',10,8);
 
 export function tide(c: C, w: number, h: number, t: number) {
@@ -63,6 +65,8 @@ export function dockLights():StreetLayer[] {
         quayGlass(c,u-7,704,t+u*.14,night);
         sconce(c,x+side*14,708,night);
       }
+      if(x===shippingOffice.x)for(const dx of dormerOffsets)
+        dormerGlass(c,x+dx,683,t+x*.14,night);
       if(x===72)for(const d of [-12,0,12])iceGlass(c,x+d-5,663,t+d*.15,night);
       if(x===240){
         c.fillStyle='#fff9b8';
@@ -226,10 +230,13 @@ export function dock(c: C) {
       r(u,y-5,w,1.3,'#f3ce92');
       r(u+2,y-2,w-4,.65,'#663743');
     }
-    for (const u of [x-8,x+4]){
-      r(u,683,5,9,ink);
-      r(u+1,684,3,7,'#f5bc77');
-      r(u+1,686,3,1,'#665050');
+    for(const dx of dormerOffsets){
+      windowFrame(c,'port',x+dx,683,5,9,(u,v,w,h)=>{
+        c.fillStyle='#376085';
+        c.fillRect(u,v,w,h);
+        c.fillStyle='#93c4d2';
+        c.fillRect(u,v,w,h*.26);
+      });
     }
     r(x-1,676,3,9,ink);
     r(x-1,677,2,5,'#d99956');

@@ -1,4 +1,5 @@
-import { barn } from './barn';
+import { barn, lightBarnGlass } from './barn';
+import { freightLanes, shippingOffice } from './quayPlan';
 import { fieldWidth, fieldHeight, floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { shopEntry, pierX, pierLights, shops, shades, tasselOffset } from './resortLayout';
 import { lamp } from '../../art/town/lamp';
@@ -72,17 +73,13 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
     }
     c.globalAlpha=night;
     if(id==='port'){
-      // Lower panes are already lit by dockLights. Only the brick hall retains exposed dormers.
-      c.translate(w/2-148*2,h-760*2);
+      // Glass is lit by dockLights before the frame pass. Only the
+      // wall sconces emit light onto the surrounding brickwork.
+      c.translate(w/2-shippingOffice.x*2,h-shippingOffice.gate*2);
       c.scale(2,2);
       c.globalCompositeOperation='screen';
-      for(const mid of [72,148,240])for(const side of [-1,1]){
-        const u=mid+23*side;
-        c.fillStyle=gold;
-        if(mid===148)for(let i=0;i<3;i++)c.fillRect(mid+side*22-5+i*3.5,676,3,6);
+      for(const mid of [...freightLanes,shippingOffice.x])for(const side of [-1,1])
         lamp(c,mid+14*side,708,10,.78);
-        lamp(c,u,710,15,.55+.13*Math.cos(time+mid));
-      }
     } else if(id==='square'){
       const ripple=2*Math.sin(time*2);
       for(const side of [-1,1])lamp(c,w/2+side*22,h/2,36+ripple,.66,'ice');
@@ -113,14 +110,7 @@ export function lotLighting(c:C,lots:Record<string,number[]>,time:number,night:n
     } else {
       c.scale(w/384,h/224);
       if(id==='farm'){
-        for(const x of barn.windows){
-          c.fillStyle='#ffcd7899';
-          for(const dx of [0,10]){
-            c.fillRect(x+dx,barn.glassTop,9,6);
-            c.fillRect(x+dx,barn.glassTop+7,9,10);
-          }
-          lamp(c,x+9,barn.glassTop+8,18,.48);
-        }
+        lightBarnGlass(c);
         for(const x of barn.lanterns)lamp(c,x,62,15,.8);
         lamp(c,barn.centre,barn.sill-barn.height-4,17,.55);
       } else if(id==='marina'){
