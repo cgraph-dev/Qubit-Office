@@ -825,3 +825,19 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   frames across Chromium, WebKit and Firefox at day, night and rain.
   Typecheck, 140 tests across 14 files, build and diff check passed.
 - [ ] Other facade families, real devices and exhaustive motion remain open.
+
+### Waterfront and shared exterior rendering
+- [x] Reserved sign piers, awnings, planters and projected corners on all
+  six beach pavilions. CITY_SEASIDE=1 comparisons against 0df9b132 in
+  ~/Projects/Qubit-City-Review/window-frames/seaside/ (review.jpg and weather.jpg).
+- [x] Applied district finishes to frame edges, detailed light housings,
+  enamel and ledges. Shared cached elevation sampling, removed unanchored
+  light overlays and kept moving motes inside lit panes. Checked waterfront
+  samples across Chromium, WebKit and Firefox in coast-detail/sampled.jpg.
+- [x] CITY_FRONTS=1 captures 49 lot views by day and night in Chromium.
+  Inspected contact sheets in fronts/ and recaptured tall elevations in
+  crowns/ (compare.jpg and night.jpg). Caught missing upper glass during
+  iteration and fixed roof-relative clearance with a regression test.
+  Typecheck, 145 tests in 14 files, build and diff check passed.
+- [ ] The contact sheets do not verify each prop at street zoom, every
+  animation instant, every weather combination or physical devices.
