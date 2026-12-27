@@ -1,3 +1,4 @@
+import { paintCycleways } from './cycleways';
 import { drawStall,quayStalls,stallMotion } from './quayMarket';
 import { refuge } from './highlands';
 import { mulberry32 } from '../../../../shared/hash';
@@ -6,7 +7,7 @@ import { groundTiles } from './groundTiles';
 import { streetProp } from './streetProps';
 import { datePalm } from './regional';
 import { gull } from './seaLife';
-import { alpineLake,alpineRiver,deltaTrails,deltaDecks,deltaShore,lagoons } from './reservePlan';
+import { alpineLake,alpineRiver,farmBridge,deltaTrails,deltaDecks,deltaShore,lagoons } from './reservePlan';
 
 type C=CanvasRenderingContext2D;
 function edge(c:C,path:Path2D,bands:[number,string][]){
@@ -61,7 +62,7 @@ function reed(c:C,x:number,y:number,h:number){
     if(i===1||i===-2){c.fillStyle='#9a502e';c.fillRect(x+i*1.6-.6,y-rise-2,1.4,3);}
   }
 }
-const mills=[[970,1376],[1336,1384]];
+const mills=[[1352,1392],[972,1178]];
 function mill(c:C,x:number,y:number){
   c.save();c.translate(x,y);
   c.fillStyle='#31403155';c.beginPath();c.ellipse(6,0,31,9,0,0,7);c.fill();
@@ -79,7 +80,7 @@ function mill(c:C,x:number,y:number){
 }
 function horticulture(c:C){
   const rnd=mulberry32(557);
-  for(const [x,y,w,h] of [[1064,1300,160,64],[1064,1384,160,64],[1280,1260,152,52],[1280,1408,152,48]]){
+  for(const [x,y,w,h] of [[1016,1160,104,40],[1136,1156,80,40],[1280,1260,152,52],[1280,1408,152,48]]){
     c.fillStyle='#534437';c.fillRect(x-2,y-2,w+4,h+4);
     c.fillStyle='#935739';c.fillRect(x,y,w,h);
     for(let v=y+4;v<y+h;v+=8){
@@ -118,7 +119,9 @@ export function* buildDelta(){
   edge(c,water,[[19,'#486f41'],[12,'#baae6f'],[6,'#acf2ce']]);
   c.fillStyle='#2e9196';c.fill(water);
   edge(c,walk,[[17,'#896d49'],[15,'#ffdc96'],[12,'#d8ae71']]);
-  for(const span of deltaDecks)bridge(c,span);
+  paintCycleways(c,'delta');
+  // The high span crosses the shipping channel above the ferry sprites.
+  for(const span of deltaDecks)if(span!==farmBridge)bridge(c,span);
   horticulture(c);
   const random=mulberry32(793);
   for(let y=1070;y<1640;y+=10){
@@ -127,7 +130,7 @@ export function* buildDelta(){
       const a=x+Math.floor(random()*10),b=y+Math.floor(random()*9);
       const px=3*a,py=3*(b-924);
       if(!c.isPointInPath(land,px,py)||c.isPointInPath(water,px,py))continue;
-      if(a>918&&a<1500&&b>1196&&b<1490)continue;
+      if(a>894&&a<1500&&b>1120&&b<1490)continue;
       c.lineWidth=39;
       if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-54))continue;
       c.lineWidth=24;
@@ -140,7 +143,7 @@ export function* buildDelta(){
   }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
-  for(const [x,y,count] of [[958,1252,6],[1084,1222,7],[1312,1196,7],[968,1412,3],[1076,1512,7]]){
+  for(const [x,y,count] of [[906,1214,5],[1016,1144,4],[1312,1196,7],[1076,1512,7]]){
     for(let i=0;i<count;i++)canopy(c,x+i*18,y+Math.sin(i)*4,.65+random()*.17);
   }
   for(const [x,y] of [[360,1348],[508,1284],[1936,1316],[2136,1292],[2192,1384]]){
@@ -161,6 +164,31 @@ export function* buildDelta(){
   };
 }
 
+// Only the two side trusses rise above the walkway. Anchor the towers on
+// opposite sides of both shipping lanes and leave the central aisle clear.
+function highSpan(c:C){
+  const [x,start,,end]=farmBridge;
+  bridge(c,farmBridge);
+  for(const side of [-1,1]){
+    const rail=x+side*9;
+    const cable=rail+side*6;
+    for(const y of [start+31,end-94]){
+      c.fillStyle='#21324c';
+      c.fillRect(rail-4,y-8,8,18);
+      c.fillRect(cable-2,y-36,4,36);
+      c.fillStyle='#57818d';
+      c.fillRect(cable-1,y-35,2,34);
+      c.fillStyle='#ffcb74';
+      c.fillRect(cable-2,y-37,4,2);
+      for(const d of [14,28,42,56]){
+        c.strokeStyle='#34435c';c.lineWidth=1.6;
+        c.beginPath();c.moveTo(cable,y-34);c.lineTo(rail,y+d);c.stroke();
+        c.strokeStyle='#eed89b';c.lineWidth=.75;c.stroke();
+      }
+    }
+  }
+}
+
 export function reserveLife(c:C,t:number,north:boolean,night:number){
   c.save();
   if(north){
@@ -169,8 +197,9 @@ export function reserveLife(c:C,t:number,north:boolean,night:number){
     refuge(c,1816,-205,t,night);
     c.restore();
   }else{
+    highSpan(c);
     for(const [i,stall] of quayStalls.slice(6,10).entries()){
-      c.save();c.translate(1068+i*41,1267);
+      c.save();c.translate(1036+i*45,1229);
       drawStall(c,stall);
       stallMotion(c,stall,t,night);
       c.restore();

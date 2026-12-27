@@ -1,3 +1,4 @@
+import { campusHomes } from './gardenStreets';
 import { hillHomes } from './hillPlan';
 import { expect, it } from 'vitest';
 import { addressDoor, addressLots, addressPose, beginAddressVisit, localAddresses } from './addressVisits';
@@ -11,7 +12,7 @@ it('lets residents choose and traverse every secondary entrance without a forced
     target, recent:[target],
     person:{x,y,seed,visits:0,entered:0,pause:0,route:[] as number[],outside:'',inside:''},
   }));
-  expect(Object.keys(addressLots)).toHaveLength(29+hillHomes.length);
+  expect(Object.keys(addressLots)).toHaveLength(29+hillHomes.length+campusHomes.length);
   expect(addressLots['home/3388/568']).toEqual([6776,1136]);
   expect(addressLots['home/3440/568']).toEqual([6880,1136]);
   const seen=new Set<string>();

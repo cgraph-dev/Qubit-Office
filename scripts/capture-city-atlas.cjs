@@ -153,7 +153,16 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
           }
           for(const id of ['bend','enter','below','exit','clear'])if(!frames[id])throw Error('Missing tunnel capture '+id);
         }
-        for(const [name,x,y,z] of [['sound',3616,1320,.3],['clubhouse',3104,1296,1.85],['sails',3472,1280,1.05],['light',4032,1440,1.6],['wood',4320,-145,.6],['outer',6392,434,.6],['delta',1440,1336,.16],['mills',1180,1360,.7],['reef',400,1340,.65],['wetland',2050,1320,.58],['pass',1950,-243,.48],['lake',1956,-287,1.15],['landing',2092,46,1.6],['hillmouth',2,-286,1.34],['hillpass',792,-352,1.55],['hillcoast',16,-118,.65],['hills',400,-350,.52],['hillwest',155,-392,1.8],['hillpark',406,-269,1.6],['hillbridge',260,-152,2],['islands',3300,560,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',5520,160,.24],['stands',5520,632,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
+        // Find the live ferry crossing rather than checking an empty deck.
+        const ferry=town.sailings[2];
+        let time=0;
+        while(time<100 && Math.abs(town.sailingAt(ferry,time).x-868)>1)time+=.04;
+        if(time>=100)throw Error('Missing western ferry crossing');
+        for(const dt of [-2,0,2]){
+          c.reset();paint(868,914,time+dt,'none',12,1.58);
+          frames['span'+dt]=canvas.toDataURL();
+        }
+        for(const [name,x,y,z] of [['poolRoad',3956,660,1.3],['farmLink',868,1030,.65],['farmBus',852,661,1.3],['campus',3910,548,.36],['parkGate',4340,520,1.02],['homesEast',3968,466,1.85],['farmGate',1080,1350,1.1],['sound',3616,1320,.3],['clubhouse',3104,1296,1.85],['sails',3472,1280,1.05],['light',4032,1440,1.6],['wood',4320,-145,.6],['outer',6392,434,.6],['delta',1440,1336,.16],['mills',1180,1360,.7],['reef',400,1340,.65],['wetland',2050,1320,.58],['pass',1950,-243,.48],['lake',1956,-287,1.15],['landing',2092,46,1.6],['hillmouth',2,-286,1.34],['hillpass',792,-352,1.55],['hillcoast',16,-118,.65],['hills',400,-350,.52],['hillwest',155,-392,1.8],['hillpark',406,-269,1.6],['hillbridge',260,-152,2],['islands',3300,560,.132],['south',5520,1176,.21],['marketwalk',5328,1100,1.55],['jetty',5520,1460,.69],['southroad',5160,888,.75],['dunes',6000,1300,.9],['arena',5520,160,.24],['stands',5520,632,1.3],['tennis',4320,180,.72],['apron',3284,-180,.28],['ridge',1240,-204,.47],['cove',4400,866,.63],['runners',5220,-160,1.6]]){
           canvas.width=name==='islands'?1920:960;
           for(const [label,hour,t] of [['day',12,1],['night',22,4]]){
             c.reset();paint(x,y,t,'none',hour,z);

@@ -40,7 +40,7 @@ it('keeps lamp heads and poles clear of every pedestrian crossing', () => {
 
 it('leaves campus thresholds and study planters clear at night',()=>{
   const poles=lightSites().filter(p=>p.path);
-  for(const [x,y] of [[3416,516],[3560,524],[3556,672],[3968,520],[3876,680]])
+  for(const [x,y] of [expanded.school,expanded.court,expanded.football,expanded.pool,expanded.park,expanded.farm])
     expect(poles.filter(p=>Math.abs(p.x-x)<12 && p.y>=y && p.y-11<=y+12)).toEqual([]);
   for(const x of [3388,3440]) for(const y of [564,672])
     expect(poles.filter(p=>Math.abs(p.x-x)<17 && p.y>=y-16 && p.y-11<=y)).toEqual([]);

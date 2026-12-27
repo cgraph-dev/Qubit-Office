@@ -72,7 +72,7 @@ export const lines: { path: string; stops: Stop[] }[] = [
     stops: [
       [2324,132,'cinema'], [2480,260,'cemetery'], [2856, 348,'castle'],
       [2560, 348,'garden'], [3320, 348,'zoo'], [3432, 348,'school'],
-      [3572, 348,'football'], [3916, 348,'park'], [4324,648,'farm'], [3240, 176,'airport'],
+      [3572, 348,'football'], [3916, 348,'pool'], [4324,648,'park'], [3240, 176,'airport'],
     ],
   },
 ];

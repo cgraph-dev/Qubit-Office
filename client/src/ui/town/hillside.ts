@@ -1,3 +1,4 @@
+import { gardenFence } from './gardenStreets';
 import { bluffDecks, hillCircuit,hillEast,hillWest,hillLip,hillAvenue,hillBlocks,hillCrossings,hillHomes,hillRoad,hillWalks } from './hillPlan';
 import { streetSurface,paintSurface } from './sidewalks';
 import { asphalt,sidewalkStone } from './streetMaterials';
@@ -148,6 +149,7 @@ export function hillPlanting(c:C){
       continue;
     }
     // Trees and hedges frame the rear gardens and the narrow side yards.
+    gardenFence(c,l+9,r-9,t+13);
     for(let x=l+13;x<r-9;x+=10)shrub(x,t+14,.58);
     for(const x of [l+13,r-13]){
       tree(x,t+32,false,.49);
@@ -160,6 +162,8 @@ export function hillPlanting(c:C){
         for(let v=t+24;v<b-11;v+=8)shrub(x+26,v,.43);
         tree(x+26,t+40,false,.37);
       }
+      gardenFence(c,x-21,x-11,lane-8);
+      gardenFence(c,x+11,x+21,lane-8);
       c.translate(x,lane-10);
       c.scale(.48,.48);
       for(const u of [-39,14])bed(c,u,0,25,x%3);

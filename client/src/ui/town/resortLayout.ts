@@ -7,13 +7,14 @@ export const shopEntry = {
 } as const;
 // Ground-floor centres stay snapped to the existing simulation entrances.
 // Each upper floor is measured to its outside wall, bottom to top.
+// Step down opposite the courts and pool so their south gates stay visible.
 export const seafront = [
   { centre:86,   half:66, floors:[],         wingTop:39 },
   { centre:264,  half:70, floors:[64,51],    wingTop:26 },
-  { centre:442,  half:69, floors:[58,48],    wingTop:13 },
+  { centre:442,  half:69, floors:[48],    wingTop:13 },
   { centre:678,  half:68, floors:[],         wingTop:35 },
   { centre:856,  half:70, floors:[64],       wingTop:17 },
-  { centre:1034, half:68, floors:[64,55,47], wingTop:1 },
+  { centre:1034, half:68, floors:[47], wingTop:1 },
 ] as const;
 export const suiteRise = (i:number) => seafront[i].floors.length*29;
 // The top wall owns the eave. Shallow shops have a 104-unit storefront.

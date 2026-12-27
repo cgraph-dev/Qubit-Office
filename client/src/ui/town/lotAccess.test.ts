@@ -102,11 +102,12 @@ it('keeps the entire western zoo clear of the promenade and estate', () => {
 });
 
 it('serves relocated destinations from eastern platforms and keeps routes out of the runway', () => {
-  for (const id of ['farm','zoo','airport','school','garden','football','park']) {
+  for (const id of ['farm','pool','zoo','airport','school','garden','football','park']) {
     const stops = lines.flatMap(line=>line.stops.filter(stop=>stop[2]===id));
     expect(stops.length,id).toBeGreaterThan(0);
     for (const [x,y] of stops) {
-      expect(x,id).toBeGreaterThan(2456);
+      if(id==='farm')expect([x,y]).toEqual([936,656]);
+      else expect(x,id).toBeGreaterThan(2456);
       const [u,v]=lots[id];
       const route=directions(x*2,y*2,u,v);
       expect(route.slice(-2),id).toEqual([u,v]);
@@ -214,7 +215,7 @@ it('keeps the campus through lanes straight and all four seating bays off the ro
 });
 
 it('connects each campus and recreation entrance directly to its public sidewalk',()=>{
-  for(const [id,end] of [['school',532],['court',532],['football',684],['pool',532],['park',684],['farm',636],['garden',1040]] as const){
+  for(const [id,end] of [['school',532],['court',684],['football',684],['pool',684],['park',636],['farm',1472],['garden',1040]] as const){
     const [x,y]=lots[id];
     for(let row=y;row<=end*2;row+=8)expect(network.walkable(x/8,row/8),id).toBe(true);
     expect(directions(x,end*2,x,y).slice(-2),id).toEqual([x,y]);

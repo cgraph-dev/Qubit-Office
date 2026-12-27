@@ -1,3 +1,4 @@
+import { campusYards } from './gardenStreets';
 import { southBeachGround, southBeachLife, southBeachDeck } from './southBeach';
 import { coastalBelt, eastCampus, stadiumCrossings, raceDay } from './eastCampus';
 import { campusBuildings } from './campusBuildings';
@@ -147,7 +148,7 @@ export function districtGround(layers: StreetLayer[]) {
       c.lineWidth=width; c.globalAlpha=.24; c.stroke(shore);
     }
     c.restore();
-    const [fx,fy,fw,fh]=expanded.farm;
+    const [fx,fy,fw,fh]=expanded.park;
     lotFloor(c,'grass',fx-fw/2-14,fy-fh-14,fw+28,fh+28,14);
     for(const x of [4416,4456,4496]){
       const tree=streetProp('tree',x,683);
@@ -474,6 +475,7 @@ export function districtGround(layers: StreetLayer[]) {
     seat(c,4294,646,'coast');
     resort(c);
     courtyardFurniture(c);
+    campusYards(c);
     // Planked deck around the swim zone, open at both shore approaches.
     for (const [x,start] of resortSides) {
       for (let y = start; y < 1072; y += 4) {

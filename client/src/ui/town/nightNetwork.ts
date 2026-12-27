@@ -56,7 +56,7 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
   const [centre,base,width,height]=expanded.beach;
   const shore=base-height;
   const roofs=seafront.map(({centre:u,half},i)=>({
-    x:centre-width/2+u,half:half+9,top:shore-suiteRise(i)-6,
+    x:centre-width/2+u,half:half+9,top:shore-suiteRise(i)-12,
   }));
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
@@ -128,6 +128,9 @@ export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
       }
     }
   }
+  const [pitchX,pitchY]=expanded.football;
+  // Use the passage between shop roofs, east of the pitch entrance.
+  place(pitchX+20,pitchY+14,true);
   for(const line of avenues) for(let i=2;i<line.length;i+=2){
     const x=line[i-2],y=line[i-1],dx=line[i]-x,dy=line[i+1]-y;
     const length=Math.hypot(dx,dy);

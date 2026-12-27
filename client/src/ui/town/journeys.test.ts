@@ -54,7 +54,7 @@ it('dispatches every service to a reachable stop and follows one vehicle across 
 });
 
 it('boards near the walker across town and reaches another district', () => {
-  for (const id of ['tower', 'station', 'hospital', 'farm', 'airport', 'cinema']) {
+  for (const id of ['tower', 'station', 'hospital', 'park', 'airport', 'cinema']) {
     const [x, y] = lots[id];
     const j = planRide(x, y, 'bus', 2);
     const [a, b] = platform(j);

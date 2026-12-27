@@ -282,7 +282,8 @@ it('keeps both seats usable on all city benches without double booking', () => {
 it('keeps both garden crossings open from curb to curb without a mountain detour', () => {
   for (const [a, b, maxSteps, crossX, crossY] of [
     ['tower', 'garden', 760, 2360, 556],
-    ['tower', 'farm', 1100, 4116, 636],
+    ['tower', 'park', 1100, 4116, 636],
+    ['tower', 'farm', 520, 868, 912],
     ['garden', 'borough', 480, 2360, 556],
   ] as const) {
     for (const [from, to] of [[a, b], [b, a]]) {

@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
-import {directions,walking} from './harbor';
-import {alpineTrails,deltaTrails,deltaSeats,deltaDecks} from './reservePlan';
+import {directions,walking,lots} from './harbor';
+import {farmBridge,alpineTrails,deltaTrails,deltaSeats,deltaDecks} from './reservePlan';
 
 it('connects each island lookout and the alpine circuit to existing sidewalks',()=>{
   for(const [x,y] of [...deltaSeats,[1880,-376],[2152,-196],[1776,-120]]){
@@ -14,5 +14,17 @@ it('keeps the path anchors and bridge decks on the walk mesh',()=>{
   }
   for(const [x,y,u,v] of deltaDecks){
     for(let a=x;a<=u;a+=4)for(let b=y;b<=v;b+=4)expect(walking.walkable(a/4,b/4)).toBe(true);
+  }
+});
+
+it('reaches the working farm over the western span in either direction',()=>{
+  const [axis,start,,end]=farmBridge;
+  for(const [a,b] of [['tower','farm'],['farm','tower']]){
+    const [x,y]=lots[a],[u,v]=lots[b];
+    const path=directions(x,y,u,v);
+    expect(path.slice(-2)).toEqual([u,v]);
+    const crossing=new Set<number>();
+    for(let i=0;i<path.length;i+=2)if(path[i]===axis*2)crossing.add(path[i+1]/2);
+    for(let row=start;row<=end;row+=4)expect(crossing.has(row)).toBe(true);
   }
 });

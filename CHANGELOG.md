@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — transfere a fazenda para as terras agrícolas do sul, reúne as quadras e a piscina junto à praia e leva o parque à entrada do estádio. Abre cinco casas com jardins cercados perto da escola e altera o litoral.
 - Cidade — abre um circuito a pé em torno da fonte do teatro e liga os jardins à alameda oeste. Acrescenta árvores, canteiros e iluminação no parque.
 - Cidade — conecta dois mirantes de madeira à calçada norte de Hillside e integra jardins laterais, bosques e canteiros às quadras residenciais.
 - Cidade — abre Sail Harbor no calçadão com clube náutico, farol, píeres e barcos. Acrescenta vegetação costeira na enseada do aeroporto e ao redor do estádio.

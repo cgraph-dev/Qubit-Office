@@ -138,6 +138,8 @@ export function wayfinder(
     if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
     if(x/2>=2860&&x/2<4360&&y/2>1100)return 'sailHarbor';
     if(x/2>1620&&x/2<2380&&y<0)return 'silverRange';
+    const [fx,fy,fw,fh]=lots.farm;
+    if(Math.abs(x-fx)<=fw/2 && y>=fy-fh && y<=fy)return 'farm';
     if(x/2<2840&&y/2>1070)return 'tidalGardens';
     if(Math.abs(x/2-hillside.x)<hillside.w/2 && Math.abs(y/2-hillside.y)<hillside.h/2)return 'hillside';
     if(Math.abs(x/2-southBeach.x)<960 && y/2>810 && y/2<surfY(x/2)+80)return 'southBeach';

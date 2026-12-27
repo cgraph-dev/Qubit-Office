@@ -14,7 +14,7 @@ export const shoreline =
 export { channel as river } from './fireflyRiver';
 // Shared by the transit timetable, the waiting bays and the promenade bypasses.
 export const quayStops = [
-  [788, 656, 'marina'], [844, 656, 'tower'], [912, 656, 'tech'],
+  [768, 656, 'marina'], [824, 656, 'tower'], [880, 656, 'tech'], [936, 656, 'farm'],
 ] as const;
 // Both sides of the old fishing jetty meet the lighthouse approach.
 // Turn south west of the tug's turning circle, then pass below the buoy.

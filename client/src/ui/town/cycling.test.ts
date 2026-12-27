@@ -5,7 +5,7 @@ import { walking, directions } from './harbor';
 
 it('connects each painted segment in both directions via walking cells', () => {
   const sections=cycleSections();
-  expect(sections).toHaveLength(26);
+  expect(sections).toHaveLength(27);
   const tour=cycleRoute(walking,directions);
   const rides=tour.filter(p=>p.ride);
   expect(rides).toHaveLength(sections.length);

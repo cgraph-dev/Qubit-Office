@@ -615,6 +615,7 @@ linkApproaches(network,reserved);
 connectPond(network);
 // Preserve saved city coordinates and the original coastline mesh.
 export const northRows = Math.ceil(margin.north / 4);
+for(const path of deltaTrails) street(...path);
 const routes = new WalkGrid(network.w, network.h + northRows);
 routes.cells.set(network.cells, northRows * network.w);
 // One-way-in shop aisles terminate at doors, off the through street grid.
@@ -623,7 +624,7 @@ trace(routes,northRows,northConcourse);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
 for (const points of harborTrails) trace(routes,northRows,points);
-for (const points of deltaTrails) trace(routes,northRows,points);
+
 for (const points of hillWalks) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
@@ -833,7 +834,7 @@ function* buildHarbor() {
 
     sea(c, t);
     if(visible(3280,1200,3900,1420))sailHarborLife(c,t,night);
-    if(visible(170,930,2840,1650))reserveLife(c,t,false,night);
+    if(visible(170,812,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();c.translate(1584,156);
     for (const x of [1068, 1093, 1138, 1168]) {
