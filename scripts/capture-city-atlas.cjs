@@ -154,6 +154,11 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
         return frames;
       }
+      if(roofs){
+        c.reset();
+        paint(1216,165,11,"none",13,2.4);
+        frames["homes-crossing"]=canvas.toDataURL();
+      }
       if(roofs||services||transport||offices||landmarks||retail||institutions){
         const chart=Object.fromEntries(Object.entries(lots).map(([id,lot])=>[id,lot.map(n=>n/2)]));
         const sites=roofs?['depot','fire','studio','cinema','cafe','restaurant','suburb','hotel','homes']:institutions?['school','base','prison']:retail?['bank','cafe','restaurant']:landmarks?['hall','hotel','theatre']:offices?['exchange','brokerage','tower','tech','market','arcade']:

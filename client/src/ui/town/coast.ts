@@ -63,6 +63,7 @@ import {
 } from './geography';
 import { dock, dockLights, pier } from './waterfront';
 import { receivingBay, accessLanes, depotLanes, depotMarkings, serviceRoads } from './dispatch';
+import { districts } from './districtRoofs';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
 import { streetProp } from './streetProps';
@@ -619,6 +620,16 @@ export function* coast(
     }
     c.restore();
   }
+  // Road clearance alone cannot see a tall foreground wing. Project each
+  // roof to the street so a signal on the far curb keeps its own silhouette.
+  const roofBands=blocks.flatMap(({id,span,facade})=>{
+    if(!districts[id] || !doors[id])return [];
+    const h=facadeHeight(id,doors);
+    return districts[id].wings.map(([a,b,rise])=>({
+      left:facade.left+span*a/100-4,right:facade.left+span*b/100+4,
+      top:facade.base-(h+rise+3)/groundPitch,bottom:facade.base,
+    }));
+  });
   for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
     const vertical = index >= crossings.length;
     const radius = crossingRadius(y);
@@ -635,9 +646,14 @@ export function* coast(
       // Project signal heads away from both passing lanes. A south post
       // on a vertical street would put its lens directly over the walker.
       const offsets=vertical ? [-side*10,-side*14,-side*18] : [14,-14,18,-18];
-      for (const offset of offsets) {
-        const col = x + (vertical ? curb : side * offset);
-        const row = y + (vertical ? side * offset : curb);
+      const candidates=offsets.map(offset=>({
+        col:x+(vertical?curb:side*offset),row:y+(vertical?side*offset:curb),
+      }));
+      // Retain every legal fallback when the entire approach is occluded.
+      const hidden=({col,row}:typeof candidates[number])=>Number(roofBands.some(
+        b=>col>=b.left && col<=b.right && row>=b.top && row<b.bottom));
+      if(served)candidates.sort((a,b)=>hidden(a)-hidden(b));
+      for (const {col,row} of candidates) {
         if (near(roads, col, row, 34) || near(rail, col, row, 16) || near(driveways, col, row, 32)) continue;
         if (Object.values(doors).some(([a, b]) => Math.abs(col - a) < 10 && Math.abs(row - b) < 15)) continue;
         // Keep the signal head and post clear of the cottages' approach.
