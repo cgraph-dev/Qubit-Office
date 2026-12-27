@@ -415,3 +415,17 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   in ~/Projects/Qubit-City-Review/window-frames/static/review.jpg.
 - [ ] Individual checks for every small painted asset and weather state
   remain outside the 34-facade audit.
+
+### Painted storefronts and weather — 2026-12-27
+
+- [x] Constrain animated reflections and emission to individual panes at
+  the conservatories, harbor and beach. Keep shutters and foliage in front.
+- [x] First weather captures revealed detached roof glazing on the fern
+  house and ice house and posts cutting across customs windows. Corrected
+  the roof supports and post spacing, then recaptured the six views.
+- [x] At 8d04c650 typecheck, 71 focused tests, build and the 34-facade
+  Chromium audit at day, dusk and night passed. CITY_GLASS=1 produces
+  36 images across six conditions with scripts/capture-city-atlas.cjs.
+  Evidence in ~/Projects/Qubit-City-Review/window-frames/weather-final/
+  (comparison.png, beach.png and review.jpg).
+- [ ] Remaining small assets outside these six views need individual review.
