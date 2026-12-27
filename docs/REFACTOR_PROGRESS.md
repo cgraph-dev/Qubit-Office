@@ -519,3 +519,17 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
   final-1.log and final-0.log.
 - [ ] Long-duration tests on additional devices, remaining small structures
   and simultaneous animation, crowd and overlay combinations remain open.
+
+### Harbor cabins, lighthouse and gondolas — 2026-12-27
+
+- [x] Fit shared glazing to both crane cabs, the lighthouse and all six cable
+  cars. Keep the beam behind the masonry, the cables behind the cabins and
+  the two canopy placement passes clear of the crane working areas.
+- [x] At f0e9d2fd, typecheck, production build and 168 tests in 18 files passed.
+  Chromium passed 24 aperture checks, 41 distinct displays, 34 sites at
+  day, dusk and night and 30 fixed-time animation comparisons. Inspected
+  four views in daylight, night and rain plus the three new motion rows.
+  Evidence in ~/Projects/Qubit-City-Review/window-frames/coast/ includes
+  comparison.jpg (080b768c left), weather.jpg, motion.png and animation.log.
+- [ ] Remaining small props and combined crowd, weather and overlay states
+  beyond these captures need review. No new multi-device frame timings.
