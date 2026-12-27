@@ -552,8 +552,10 @@ export function building(
     const frame = med ? '#165a9e' : '#112f60';
     const coping = med ? '#fff6df' : '#d6aa66';
     masonry(c, 4, 30, 92, 65, med ? 5 : 3.5);
-    if(med) civicDeck(c,w,h,true);
-    else ledge(c,3,30,94,2,frame,coping);
+    // Police and hospital share the same glazed service-deck construction.
+    // Their identity comes from the facade materials and insignia, while the
+    // roof datum stays aligned for the two helipad implementations.
+    civicDeck(c,w,h,med);
     // Keep the entire centre clear for the sign, badge and working doors.
     for (const x of [10, 65]) {
       const outer = x === 10 ? 4 : 92;

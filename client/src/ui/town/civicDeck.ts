@@ -35,8 +35,15 @@ export function civicDeck(c:CanvasRenderingContext2D,w:number,h:number,medical:b
   box(3*u,eave,93*u,.7,trim);
   soffit(c,4*u,eave,91*u);
   if(medical){
-    const pad = padGeometry(56*u,15*v,36*u);
-    flightDeck(c,56*u,15*v,36*u,26*v,trim);
+    // Keep the ambulance heli-deck on the building centreline. The previous
+    // 56% anchor pushed the pad over the left ward and made it read as a
+    // second, mismatched roof plane.
+    const pad = padGeometry(50*u,13*v,42*u);
+    flightDeck(c,50*u,13*v,42*u,24*v,trim);
+    for (const x of [36, 64]) {
+      box(x*u,23*v,3*u,7*v,ink);
+      box((x+.7)*u,23*v,1.2*u,7*v,trim);
+    }
     // Keep the live ward glazing behind the dedicated landing platform.
     registerFacadeOccluder(c,pad.left,pad.front-pad.join.lift,pad.join.face+pad.join.run,26*v-pad.front+pad.join.lift);
   }

@@ -324,3 +324,15 @@ profile for the ridge, eave spacing and slope. Material colors, dormers,
 chimneys and solar equipment remain variant-specific, while neighboring
 miniature homes share the same perspective geometry. Focused residential and
 facade tests, typecheck and the 41-display day/dusk/night audit passed.
+
+### Civic helipad and facade reconstruction — 2026-12-27
+
+Hospital and police now share the glazed civic service-deck construction while
+keeping their separate insignia and facade materials. The hospital pad is
+centered on the facade with a supported landing platform and a matching glass
+occluder. The police pad uses the same projected deck geometry, wider landing
+surface and support frame. Broad diagonal facade beams were narrowed into
+controlled glass reflections so entrance lights and window content remain
+legible. Close-up atlas inspection showed centered helipads and no reflection
+spill across the civic windows. Focused civic tests, typecheck and the
+day/dusk/night facade audit passed.
