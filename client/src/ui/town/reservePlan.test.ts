@@ -28,3 +28,12 @@ it('reaches the working farm over the western span in either direction',()=>{
     for(let row=start;row<=end;row+=4)expect(crossing.has(row)).toBe(true);
   }
 });
+
+it('walks from the lighthouse to the lagoon without a detour across the farm',async()=>{
+  const {lagoonPier}=await import('./geography');
+  const [x,y,,end]=lagoonPier;
+  const path=directions(x*2,y*2,720,2448);
+  expect(path.slice(-2)).toEqual([720,2448]);
+  for(let v=y+4;v<=end;v+=4)
+    expect(path.slice((v-y-4)/2,(v-y)/2)).toEqual([x*2,v*2]);
+});

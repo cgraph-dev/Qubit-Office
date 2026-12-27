@@ -20,7 +20,9 @@ export const quayStops = [
 // Turn south west of the tug's turning circle, then pass below the buoy.
 export const lighthouseSeat = [384, 780] as const;
 export const lighthouseBase = [400, 736] as const;
+export const lagoonPier = [432,780,432,988] as const;
 export const boardwalks = [
+  [...lagoonPier],
   [508, 632, 508, 700],
   [540, 632, 540, 700],
   [540, 700, 456, 700],

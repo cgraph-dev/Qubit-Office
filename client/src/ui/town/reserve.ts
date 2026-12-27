@@ -141,6 +141,17 @@ export function* buildDelta(){
       canopy(c,a,b,.55+random()*.54,palm);
     }
   }
+  // Separate seed keeps the established wetland trees in place. The
+  // northern cape is narrower than the farm, with a trail on either side.
+  const grove=mulberry32(721);
+  c.lineWidth=44;
+  for(let y=996;y<1070;y+=10)for(let x=312;x<580;x+=12){
+    const a=x+grove()*9,b=y+grove()*8;
+    const px=3*a,py=3*(b-924);
+    if(!c.isPointInPath(land,px,py)||c.isPointInStroke(land,px,py))continue;
+    if(c.isPointInStroke(walk,px,py)||c.isPointInStroke(walk,px,py-48))continue;
+    if(grove()>.22)canopy(c,a,b,.6+.42*grove(),false);
+  }
   // Orchard windbreaks flank the grain rows. Keep both mills and the
   // approaches to the bridges free of branches.
   for(const [x,y,count] of [[906,1214,5],[1016,1144,4],[1312,1196,7],[1076,1512,7]]){
