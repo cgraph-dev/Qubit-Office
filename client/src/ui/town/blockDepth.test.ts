@@ -295,3 +295,29 @@ it('reserves the retail rail, screen and sill outside the live windows',async()=
     expect(x+offset+4.5).toBeLessThanOrEqual(x+18);
   }
 });
+
+it('reserves the clock cornice above the classroom gallery',async()=>{
+  const {schoolLight}=await import('./districtRoofs');
+  for(const h of [62,80,105]){
+    for(let i=0;i<9;i++){
+      const central=i>=3 && i<=5;
+      const head=-10;
+      const clear=schoolLight(i,head,24,h);
+      if(central)expect(head+clear).toBeLessThan(.11*h-1);
+      else expect(clear).toBe(24);
+      expect(schoolLight(i,.2*h,12,h)).toBe(central?0:12);
+    }
+  }
+});
+
+it('centres both watch galleries and transoms on their service bays',async()=>{
+  const {workshops,guardGallery}=await import('./eastLots');
+  for(const bay of workshops.base){
+    const {left,width,transom}=guardGallery(bay);
+    const mid=bay.x+bay.width/2;
+    expect(left+width/2).toBe(mid);
+    expect(transom+10).toBe(mid);
+    expect(left).toBeGreaterThan(bay.x);
+    expect(left+width).toBeLessThan(bay.x+bay.width);
+  }
+});

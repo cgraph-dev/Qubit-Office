@@ -45,6 +45,12 @@ export const districts:Record<string,Section>={
 // Position the skids on the deck centre, measured up from the facade top.
 export const patrolPadRise = Math.max(...districts.police.wings.map(t=>t[2]))+2;
 
+// The school clock projects from the centre three bays. Stop the
+// lights immediately above its cornice and leave full bays on either side.
+export function schoolLight(index:number,head:number,height:number,h:number){
+  return index>=3 && index<=5 ? Math.max(0,Math.min(height,.11*h-2-head)) : height;
+}
+
 // Normalized cuts keep both the backing pane and its masonry surround
 // on the same axis. Suites widen toward the central loggia. Dispatch
 // offices use horizontal ribbons flanking the glazed stairwell.
@@ -249,14 +255,16 @@ export function districtRoof(c:CanvasRenderingContext2D,id:string,w:number,h:num
           id==='hotel'||id==='restaurant'?1.1:.65;
         const inset=Math.min(pier,pitch*.23);
         const [head,opening]=bands[i];
-        const clear=id==='hotel'?suiteHeight(j,head,opening,h):opening;
+        const clear=id==='hotel'?suiteHeight(j,head,opening,h):
+          id==='school'?schoolLight(j,head,opening,h):opening;
+        if(clear<2)continue;
         rect(u,v+.6,pitch-.3,floor-2,ink);
         const warm=(i*3+j+a)%5<2;
         if(id==='bank'||id==='restaurant'||id==='cafe'){
           const sash=shopReveal(id,pitch,inset,clear);
           recessedSash(c,u+sash.jamb,head+sash.lip,sash.width,sash.height,warm,stone,sash.lip);
           rect(u+inset,head+clear,pitch-2*inset,.5,accent);
-        }else if(id==='hall'||id==='theatre'||id==='hotel'){
+        }else if(id==='hall'||id==='theatre'||id==='hotel'||id==='school'){
           // Keep the reveal clear of the suite piers and balcony rail.
           const pad=id==='hotel'?.5:0;
           if(clear>2*pad)recessedSash(c,u+inset+pad,head+pad,pitch-2*(inset+pad),clear-2*pad,

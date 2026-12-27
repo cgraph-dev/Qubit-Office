@@ -85,6 +85,13 @@ export const workshops = {
   ],
 } as const;
 
+// All three storeys of each barracks wing share the garage centreline.
+export function guardGallery(bay: Pick<Workshop,'x'|'width'>){
+  const mid=bay.x+bay.width/2;
+  const width=bay.width-5;
+  return {left:mid-width/2,width,transom:mid-10};
+}
+
 // The public wings abut the central vaulted hall. Service bays stand apart.
 export const terminalWings = [[174,52,4],[318,56,4],[447,89,7]] as const;
 export const terminalLips = [

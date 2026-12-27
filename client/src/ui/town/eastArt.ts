@@ -16,7 +16,7 @@ import { lamp } from './lamplight';
 import { signFace } from './signage';
 import { drawElevation, beginWindows, cutPane, recessedSash, paintWindows, type WindowVisit } from './windows';
 import { masonry, windowBay } from './materials';
-import { guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
+import { guardGallery, guardLane, leafletSites, storefronts, standMarker, workshops, type Workshop, shutterLift, tugPosition, easternPorch, marketScale, serviceBay, camp, apronShuttle, terminalWings, terminalLips, terminalPlaza, terminalEntry, eastLots, yardCart } from './eastLots';
 
 // Orthographic street elevations. Each facade owns its roof plane and threshold.
 // Keep moving parts separate so the masonry is rasterized only once.
@@ -492,16 +492,17 @@ function depot(c: C) {
 
   const deck=streetJoin(6,142,146,22,sill);
   // Recessed watch gallery along the rear parapet, clear of the flag.
-  for(const x of [12,98]){
-    const gallery=streetJoin(x,x+33,x+37,11,22);
-    returnWall(c,x+33,11,22,gallery.run,gallery.lift,brass,11);
+  for(const bay of workshops.base){
+    const {left:x,width}=guardGallery(bay);
+    const gallery=streetJoin(x,x+width,x+width+4,11,22);
+    returnWall(c,x+width,11,22,gallery.run,gallery.lift,brass,11);
     roofPlane(c,x,11,gallery,slate,brass);
-    panel(x,11,33,12,slate);
+    panel(x,11,width,12,slate);
+    const pitch=(width-3)/5;
     for(let i=0;i<5;i++){
-      const u=x+2+i*6;
-      cutPane(c,u,13,5,7,i===1,true);
+      recessedSash(c,x+2+i*pitch,13,pitch-1,6.5,i===1,brass,.4);
     }
-    box(x,20,33,1,brass);
+    frontLedge(c,x,20,width,1,slate,brass);
   }
   panel(6,22,deck.face,23,'#334e50');
   returnWall(c,6+deck.face,22,sill,deck.run,deck.lift,slate,16);
@@ -514,10 +515,10 @@ function depot(c: C) {
   }
   for(const bay of workshops.base){
     const {x}=bay;
-    panel(x+9,25,20,10,slate);
+    const {transom}=guardGallery(bay);
+    panel(transom,25,20,10,slate);
     for(let i=0;i<4;i++){
-      const u=x+10+i*4.5;
-      cutPane(c,u,26,3.8,8,i===2,true);
+      recessedSash(c,transom+1.4+i*4.5,26.5,3.7,7,i===2,brass,.35);
     }
     vent(x+12,35);
     serviceDoor(c,'base',bay);
@@ -527,7 +528,9 @@ function depot(c: C) {
   returns(c,51,38,46,57,4);
   // A single glazed dispatch room below the flagstaff.
   panel(51,23,46,16,slate);
-  for(let i=0;i<6;i++)cutPane(c,53+i*7,25,6,10,i===2,true);
+  for(let i=0;i<6;i++){
+    recessedSash(c,53.5+i*7,25,6,10,i===2,brass,.4);
+  }
   ledge(c,49,37,50,3,slate,brass);
   panel(53,40,42,17,slate);
   for(const x of [55,68,81]){

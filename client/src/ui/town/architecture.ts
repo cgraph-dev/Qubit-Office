@@ -8,10 +8,10 @@ import { streetDoor } from './automaticDoor';
 import { tools } from '../../world/render/drawingTools';
 import { soffit } from '../../art/town/facadeLights';
 import {pot} from './roomPlants';
-import { civicDeck, civicBuilding } from './civicDeck';
+import { prisonDeck, civicBuilding } from './civicDeck';
 import { deckSlope } from '../../art/town/deckSlope';
 import { roofPlane, returnWall, streetJoin } from './blockDepth';
-import { cellBars, cellRows, cellSpan, towerCentres } from './prisonWindows';
+import { cellBars, cellRows, cellSpan, towerHalf, towerCentres } from './prisonWindows';
 import { gable, crown, cupola, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
 import { cutPane, recessedSash } from './windows';
@@ -341,12 +341,12 @@ export function building(
     masonry(c,7,40,86,52,3);
     ledge(c,3,37,94,3,frame,gold);
     for(const x of [10,75]){
-        // Timber classroom bays stop above the swept gallery roof.
-        for (const y of [45, 70]) {
-          box(x-1,y-1,17,16,frame);
-          glass(x,y,15,13,y === 45 || x === 75);
-          r(x+7,y,1,13,frame);
-          ledge(c,x-1,y+14,17,2,frame,gold);
+        // A single meeting stile belongs to the sash. Reserve the rail
+        // and the swept gallery canopy before cutting either aperture.
+        for(const [head,sill] of [[45,57],[70,80]]){
+          r(x-1,head-1,17,sill-head+2,frame);
+          recessedSash(c,x+.6,head+.6,13.8,sill-head-1.2,head===45||x===75,cream,.6,false);
+          frontLedge(c,x-1,sill,17,1.25,frame,gold);
         }
         box(x,87,15,5,frame);
         for (let j=0;j<5;j++) r(x+1+j*2.7,88,2,2,'#d58c60');
@@ -373,15 +373,14 @@ export function building(
       box(d - 1, 91, 7, 5, '#c49b71');
       box(d - 1, 43, 7, 4, gold);
     }
-    if (id === 'school') {
-      // Library bridge above the doors, with a projecting copper canopy.
-      box(38, 60, 24, 13, frame);
-      for (const x of [39, 46.5, 54]) {
-        glass(x, 61, 7, 9, x === 46.5);
-        r(x, 67, 7, .6, ink);
+    {
+      // The library bridge is recessed behind the copper canopy.
+      box(38,60,24,13,frame);
+      for(const x of [39,46.5,54]){
+        recessedSash(c,x+.5,61.5,6,6.5,x===46.5,cream,.45);
       }
-      ledge(c, 35, 70, 30, 3, frame, gold);
-      for (let i=0;i<10;i++) {
+      frontLedge(c,35,70,30,2,frame,gold);
+      for(let i=0;i<10;i++){
         r(35+i*3,70,2.7,1.8,'#28556a');
         r(35+i*3,70,.6,1.8,'#7db0b2');
       }
@@ -560,7 +559,7 @@ export function building(
     const wallTop = station ? 35 : 17;
     box(4, wallTop, 92, 97 - wallTop, trim);
     masonry(c, 5, wallTop + 1, 90, 94 - wallTop, 4);
-    if (secure) civicDeck(c,w,h,false);
+    if (secure) prisonDeck(c,w,h);
     else if (!station) {
       ledge(c,3,19,94,2,trim,gold);
       for(const x of [17.5,82.5]) {
@@ -612,7 +611,11 @@ export function building(
     }
     if (secure) {
       // Leave the projecting watchtowers and their returns clear.
-      for (let j=0;j<4;j++) glass(26+j*13,28,10,12,j===2);
+      for(let j=0;j<4;j++){
+        const left=26+j*13;
+        recessedSash(c,left+.6,28.5,8.8,10,j===2,'#acbdc8',.6);
+        frontLedge(c,left-1,39.5,12,1.25,'#4e6178',cream);
+      }
     } else if (!station) for (let j = 0; j < 6; j++) {
       if (fire && (j===2 || j===3)) continue;
       // Each wing ends at the centre pilaster. Mirror its window grid
@@ -638,11 +641,11 @@ export function building(
     if (secure) {
       // Towers project forward of the lower limestone curtain wall.
       for (const centre of towerCentres) {
-        const x=centre-10;
+        const x=centre-towerHalf;
         // Project in actual facade units. The return follows the cell
         // courses and starts beyond the front wall, never over the bars.
         const u=w/100, v=h/100;
-        const edge=(centre+10)*u;
+        const edge=(centre+towerHalf)*u;
         const join=streetJoin(x*u,edge,edge+2*u,4*v,95*v);
         c.save();
         c.scale(1/u,1/v);
@@ -664,13 +667,23 @@ export function building(
             r(left,y,right-left,cellSpan,ink);
             r(left,y,(right-left)/3,cellSpan,'#cebca7');
           }
-          box(x+1,y+14,18,3,'#b4a195');
+          // Recessed stone surround stays outside the moving visitor clip.
+          for(const jamb of [x+2,x+16]){
+            r(jamb,y-1,2,15,'#504956');
+            r(jamb,y-1,.65,15,'#cebca7');
+            for(const dy of [1,11])r(jamb+.45,y+dy,1,.85,'#212940');
+          }
+          r(x+2,y-2,16,1,cream);
+          frontLedge(c,x+1,y+14,18,1.5,'#83726b','#e2ccb3');
         }
         box(x,4,20,17,ink);
         r(x+1,5,18,15,'#916656');
         r(x+1,5,18,.8,cream);
-        glass(x + 2, 7, 16, 10, true);
-        for (const v of [0, 7, 14]) {
+        // The observation deck has its own clerestory, distinct from cells.
+        for(let bay=0;bay<3;bay++){
+          recessedSash(c,x+2+bay*5.5,7.5,5,8.5,bay===1,'#e1c49b',.25);
+        }
+        for (const v of [0, 7.5, 15]) {
           box(x + v, 1, 5, 4, '#716477');
           r(x+v+.5,1.5,4,.65,cream);
           r(x+v+3.5,2,1,2.5,'#453751');

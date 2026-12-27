@@ -28,3 +28,11 @@ it('leaves one continuous sightline behind the fixed grille on every floor',asyn
     expect(y+cellSpan+3).toBeLessThan(95);
   }
 });
+
+it('fits the observation walk between the two projecting watchtowers',async()=>{
+  const {watchGallery:{left,right,bays},towerCentres,towerHalf}=await import('./prisonWindows');
+  expect(left).toBeGreaterThanOrEqual(towerCentres[0]+towerHalf+2);
+  expect(right).toBeLessThan(towerCentres[1]-towerHalf);
+  expect((left+right)/2).toBe(50);
+  expect((right-left)/bays).toBeGreaterThan(6);
+});

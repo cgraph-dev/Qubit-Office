@@ -5,6 +5,14 @@ import { tr } from '../../../../shared/i18n';
 // Normalized coordinates on the two masonry towers, in the same 100×100
 // elevation as architecture.ts. This cast never borrows a work identity.
 export const towerCentres = [12, 88] as const;
+// The west tower has a two-unit return and the east tower has a
+// one-unit projecting sill. Leave the same clear margin at both ends.
+export const towerHalf=10;
+export const watchGallery={
+  left:towerCentres[0]+towerHalf+2,
+  right:towerCentres[1]-towerHalf-2,
+  bays:7,
+};
 export const cellRows = [27,49,71] as const;
 export const cellSpan = 12;
 export const cellBars = [-4,-2.5,2.5,4] as const;
