@@ -20,6 +20,12 @@ export const clubDecks = [
   {kind:'rescue', x:3872, face:216, half:17, aisle:24},
 ] as const;
 export const quaySeats = [[2696,308],[3020,308],[3372,308],[3844,308]] as const;
+// Leave a clear bay around each full-width timber seating deck.
+export const quayFurniture = [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]
+  .flatMap(([left,right])=>Array.from({length:Math.ceil((right-left)/38)},(_,index)=>
+    ({x:left+index*38,index,left,right})))
+  .filter(({x})=>!quaySeats.some(([u])=>Math.abs(u-x)<50));
+
 export const quayWalks = [
   ...clubDecks.map(({x,face,aisle})=>
     [x-aisle,164,x-aisle,face+12,x+aisle,face+12,x+aisle,164]),

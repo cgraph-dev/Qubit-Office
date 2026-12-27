@@ -5,7 +5,7 @@ import { roadspec, markings } from './roadProfiles';
 import { paintCycleways } from './cycleways';
 import { paintCircle, terminalCircle } from './precinctCircle';
 import { paintSurface, streetSurface } from './sidewalks';
-import { docks, pierCenters, quaySeats, marinaSpans, islandSeat } from './marinaPlan';
+import { docks, pierCenters, quayFurniture, marinaSpans, islandSeat } from './marinaPlan';
 import { bridges, jetty, waterFeatures } from './gardenWater';
 import { enamel } from './facadeGlass';
 import { asphalt, sidewalkStone } from './streetMaterials';
@@ -399,21 +399,17 @@ export function districtGround(layers: StreetLayer[]) {
       box(2501+side*9,y-side*10,16,1,'#fff2cd');
       box(2509+side*20,y-7,2,14,'#efb651');
     }
-    for(const [left,right] of [[2570,2770],[2840,3240],[3328,3670],[3760,3970]]){
-      // Keep the entire y=328 walking axis free of furniture.
-      for(let x=left;x<right;x+=38){
-        const index = (x-left)/38;
-        if(quaySeats.some(([u])=>Math.abs(u-x)<50))continue;
-        if(index%3===1) seat(c,x,316);
-        else if(index%3===2) bed(c,x-11,316,22,index%2);
-        else {
-          const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
-          c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
-        }
-        if(x+22<right && left===3328 && Math.abs(x+11-3500)>20 &&
-           !pierCenters.some(u=>Math.abs(u-x-11)<21))
-          bed(c,x,183,22,x%3);
+    // Keep the entire y=328 walking axis free of furniture.
+    for(const {x,index,left,right} of quayFurniture){
+      if(index%3===1) seat(c,x,316);
+      else if(index%3===2) bed(c,x-11,316,22,index%2);
+      else {
+        const {canvas,width,height,ax,ay}=streetProp('tree',x,316);
+        c.drawImage(canvas,x-ax*.68,316-ay*.68,width*.68,height*.68);
       }
+      if(x+22<right && left===3328 && Math.abs(x+11-3500)>20 &&
+         !pierCenters.some(u=>Math.abs(u-x-11)<21))
+        bed(c,x,183,22,x%3);
     }
     // Timber quay ties the floating fingers into a single landing per
     // basin. The shore walk stays on stone, above the waterline.

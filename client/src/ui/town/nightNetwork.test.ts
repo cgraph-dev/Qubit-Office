@@ -1,7 +1,7 @@
 import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
-import { clubDecks } from './marinaPlan';
+import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { zebras } from './yielding';
 import { pierEntrances } from './landingLights';
 import { it, expect } from 'vitest';
@@ -101,4 +101,34 @@ it('keeps the complete lamp silhouette outside opaque recreation stages',()=>{
   }
   const [x,y,w]=expanded.football;
   expect(poles.some(p=>p.path && Math.abs(p.x-x)<w/2 && p.y>y+11 && p.y<y+32)).toBe(true);
+});
+
+it('keeps installed street fixtures clear of projected wings, seats and bus shelters',async()=>{
+  const {lots,benches}=await import('./harbor');
+  const {projectedWings}=await import('./metropolitan');
+  const {cycleSections}=await import('./cycleways');
+  const bikes=cycleSections();
+  const {shelters,stopBounds}=await import('./transit');
+  const {groundPitch}=await import('../../art/town/projection');
+  const wings=projectedWings(Object.fromEntries(Object.entries(lots).map(
+    ([id,[x,y,w,h]])=>[id,[x/2,y/2,w/2,h/2] as [number,number,number,number]])));
+  const sites=lightSites(lots,benches);
+  expect(sites.some(s=>!s.path && s.x<900)).toBe(true);
+  expect(sites.some(s=>s.path && s.x>3000)).toBe(true);
+  for(const {x,y,path} of sites){
+    const cap=y-(path?11:17);
+    if(y>=310 && y<=344 && x>=2540 && x<=4016){
+      expect(quaySeats.every(([u])=>Math.abs(u-x)>=40)).toBe(true);
+      expect(quayFurniture.every(slot=>Math.abs(slot.x-x)>=16)).toBe(true);
+    }
+    expect(bikes.some(b=>x>=b.left-4 && x<=b.right+4 && cap<=b.y+3 && y+2>=b.y-3)).toBe(false);
+    expect(wings.some(b=>x>=b.left && x<=b.right && y+2>=b.top && cap<=b.bottom)).toBe(false);
+    expect(benches.some(([u,v])=>Math.abs(x*2-u)<24 && y*2+4>=v && cap*2<=v+4)).toBe(false);
+    for(const [u,v] of shelters){
+      const [left,top,w,h]=stopBounds(u,v);
+      const dx=2*(x-u);
+      if(dx+6<left || dx-6>left+w)continue;
+      expect((y+2-v)*2*groundPitch<top || (cap-v)*2*groundPitch>top+h).toBe(true);
+    }
+  }
 });

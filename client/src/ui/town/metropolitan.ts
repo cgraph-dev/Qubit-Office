@@ -2,7 +2,9 @@ import { elevationTarget } from '../../art/town/cityScale';
 import { cupola } from '../../art/town/roofForms';
 import {districts} from './districtRoofs';
 import { roofFixture, officeReturn, returnWall, streetJoin, roofPlane } from './blockDepth';
-import { groundPitch } from '../../art/town/projection';
+import type { Lot } from '../../world/town/catalog';
+import { planBlocks } from '../../art/town/blocks';
+import { facadeHeight, groundPitch } from '../../art/town/projection';
 import { cutPane, recessedSash } from './windows';
 
 // Each elevation is a section through its own street block. The skyline
@@ -20,6 +22,19 @@ const blocks: Record<string,Block> = {
 };
 export const frontagePalette = (id:string) => blocks[id];
 export const roofSection=(id:string)=>blocks[id]?.wings;
+// Project each wing separately. A kerb behind a step in the skyline
+// can host a fixture even when the adjoining tower hides its own kerb.
+export function projectedWings(doors:Record<string,Lot>){
+  return planBlocks(doors).flatMap(({id,span,facade})=>{
+    const wings=roofSection(id);
+    if(!wings)return [];
+    const h=facadeHeight(id,doors);
+    return wings.map(([a,b,rise])=>({
+      left:facade.left+span*a/100-4,right:facade.left+span*b/100+4,
+      top:facade.base-(h+rise+3)/groundPitch,bottom:facade.base,
+    }));
+  });
+}
 export function cityRise(id:string) {
   return blocks[id] ? Math.max(...blocks[id].wings.map(w=>w[2])) : 0;
 }

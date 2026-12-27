@@ -2,7 +2,7 @@ import { garageCrossingY, receivingBay } from './dispatch';
 import { venueClearances } from './entertainmentBlock';
 import { platforms } from './publicSigns';
 import { groundPitch } from '../../art/town/projection';
-import { clubDecks } from './marinaPlan';
+import { clubDecks, quaySeats, quayFurniture } from './marinaPlan';
 import { seafront, suiteRise, shopEntry } from './resortLayout';
 import { pierEntrances } from './landingLights';
 import { boardwalks, roads, railLanes, vehicleLanes } from './geography';
@@ -11,13 +11,26 @@ import { zebras } from './yielding';
 import { expanded, campusFronts, publicSeats, studySeats, farmRoad, beachRescue, terminalParking, avenues, shuttleRoad, terminalAccess } from './expansion';
 import { lamp } from './lamplight';
 import { lampPool } from './lampPool';
+import { shelters, stopBounds } from './transit';
+import { projectedWings } from './metropolitan';
+import type { Lot } from '../../world/town/catalog';
+import { cycleSections } from './cycleways';
 import { porchLights } from './residential';
 
 type Point = { x: number; y: number; path: boolean };
 
 // Build from centre lines, in half-sized plan units. Keep poles on the
 // kerb, clear of crossing lanes, tight bends and duplicate route segments.
-export function lightSites() {
+type Seats = readonly (readonly [number,number])[];
+// Map anchors are doubled for actors. Convert once, before sampling roads.
+export function lightSites(lots:Record<string,Lot>={},benches:Seats=[]) {
+  const doors:Record<string,Lot>={};
+  for(const [id,[x,y,w,h]] of Object.entries(lots))doors[id]=[x/2,y/2,w/2,h/2];
+  const wings=projectedWings(doors);
+  const stops=shelters.map(([x,y])=>{
+    const [u,v,w,h]=stopBounds(x,y);
+    return {left:x+u/2,right:x+(u+w)/2,top:y+v/(2*groundPitch),bottom:y+(v+h)/(2*groundPitch)};
+  });
   const sites: Point[] = [];
   const paths = [...vehicleLanes.map(lane => track(lane.path)), track(shuttleRoad),
     ...roads.flatMap(line=>line.split(/(?=M)/).filter(Boolean).map(segment=>track(segment.trim())))];
@@ -29,6 +42,7 @@ export function lightSites() {
   // across the charging bays.
   for(const path of [...terminalAccess, ...beachRescue.split(/ (?=M)/), terminalParking, farmRoad])for(const p of track(path))occupied.add(key(p.x,p.y));
   const gates = Object.values(expanded);
+  const bikes=cycleSections();
   // These opaque stages are painted between fixtures and their cached glow.
   // Reserve the entire head and stem, even away from the centre entrance.
   const stages = [expanded.football, expanded.court, expanded.pool, expanded.park];
@@ -47,7 +61,25 @@ export function lightSites() {
   const venues=venueClearances();
   const badges=platforms.flat().map(p=>p.sign);
   function place(x:number,y:number,path:boolean) {
+    // Where a painted cycleway follows the curb, set the plinth back
+    // onto the strip of paving beyond it. Recheck the entire shifted pole.
+    const lane=bikes.find(b=>x>=b.left-4 && x<=b.right+4 && Math.abs(y-b.y)<6);
+    if(lane)y=lane.y-7;
+    // At the marina the cycleway backs onto the quay. Slide along the
+    // kerb to a gap, then run all normal crossing and spacing checks.
+    if(y>=310 && y<=344 && x>=2540 && x<=4016){
+      const offset=[0,-6,6,-12,12,-18,18].find(dx=>
+        !quaySeats.some(([u])=>Math.abs(u-x-dx)<40) &&
+        !quayFurniture.some(slot=>Math.abs(slot.x-x-dx)<16));
+      if(offset===undefined)return;
+      x+=offset;
+    }
     if(crossesStage(x,y,path))return;
+    const cap=y-(path?11:17);
+    if(bikes.some(b=>x>=b.left-4 && x<=b.right+4 && cap<=b.y+3 && y+2>=b.y-3))return;
+    if(wings.some(b=>x>=b.left && x<=b.right && y+2>=b.top && cap<=b.bottom))return;
+    if(stops.some(b=>x+4>=b.left && x-4<=b.right && y+2>=b.top && cap<=b.bottom))return;
+    if(benches.some(([u,v])=>Math.abs(x-u/2)<12 && y+2>=v/2-10 && cap<=v/2+2))return;
     const head=y-(path?9:15);
     if(venues.some(area=>x>=area.left-5 && x<=area.right+5 &&
       y>=area.top-5 && head<=area.bottom+5))return;
@@ -104,8 +136,9 @@ export function lightSites() {
       const offsetX=-8*dy/length, offsetY=8*dx/length;
       // Try the opposite verge before giving up a walking light. Both
       // sides still have to pass crossing, rail and furniture clearances.
-      const side=crossesStage(u+offsetX,v+offsetY,true)?-1:1;
-      place(u+side*offsetX,v+side*offsetY,true);
+      const count=sites.length;
+      place(u+offsetX,v+offsetY,true);
+      if(sites.length===count)place(u-offsetX,v-offsetY,true);
     }
   }
   for(const [x,y,a,b] of boardwalks){
@@ -115,7 +148,36 @@ export function lightSites() {
   return sites;
 }
 
-let sites: Point[] | undefined;
+// Cache the unlit hardware separately from its lens and reflected light.
+// The anchor is at the foot of the plinth in both day and night passes.
+function streetPost(path:boolean){
+  const canvas=document.createElement('canvas');
+  const height=path?9:15;
+  canvas.width=48;
+  canvas.height=(height+8)*4;
+  const g=canvas.getContext('2d')!;
+  g.scale(4,4);
+  g.translate(6,height+4);
+  const bar=(x:number,y:number,w:number,h:number,color:string)=>{
+    g.fillStyle=color;
+    g.fillRect(x,y,w,h);
+  };
+  bar(-5,0,7,1.25,'#17213b48');
+  bar(-3,-.5,6,1.25,'#17213b77');
+  bar(-1,-height,2,height,'#18273c');
+  bar(-.65,-height,.65,height-2,'#8599a5');
+  bar(-1.6,-3,3.2,3,'#263649');
+  bar(-1.6,-3,3.2,.6,'#cc9c58');
+  bar(-2.2,-1,4.4,1,'#17263d');
+  bar(-3,-height-2,6,5,'#18273c');
+  bar(-2,-height-2.75,4,1,'#2d4556');
+  bar(-2,-height-2.75,3,.4,'#a8c9cd');
+  bar(-3,-height-1.9,6,.55,'#c4995b');
+  bar(-2,-height-1,4,3,'#8baeb8');
+  bar(-1.75,-height-.8,1,2.4,'#d7ece6');
+  bar(-2,-height+1.6,4,.4,'#55727e');
+  return {canvas,height};
+}
 // Two reusable heads replace a viewport-sized glow canvas that had to
 // be cleared, repainted and composited on every pan and zoom frame.
 function streetHead(path:boolean){
@@ -130,37 +192,29 @@ function streetHead(path:boolean){
   g.fillRect(radius-2,radius-1,4,3);
   return {canvas,radius};
 }
-export function streetLighting(){
+export function streetLighting(lots?:Record<string,Lot>,benches?:Seats){
+  let sites:Point[]|undefined;
+  let posts:ReturnType<typeof streetPost>[]|undefined;
   let heads:{path:ReturnType<typeof streetHead>;road:ReturnType<typeof streetHead>}|undefined;
   return (c:CanvasRenderingContext2D, night:number, pass: 'fixtures' | 'glow', wet=false, time=0, sparse=false)=>{
-    if(night<.02)return;
+    if(pass==='glow' && night<.02)return;
     const {width,height}=c.canvas;
     const m=c.getTransform();
     // Solid fixtures sit behind traffic. Only the light crosses the night tint.
     if(pass==='fixtures'){
       c.save();
       c.scale(2,2);
-      c.globalAlpha=night;
-      for(const {x,y,path} of sites ??= lightSites()){
+      posts??=[streetPost(false),streetPost(true)];
+      for(const {x,y,path} of sites ??= lightSites(lots,benches)){
         const u=m.e+x*2*m.a,v=m.f+y*2*m.d;
-        if(u < -66*m.a || u > width+66*m.a || v < -48*m.d || v > height+40*m.d)continue;
-        lampPool(c,x,y,path,wet,time,!sparse && m.a>.4);
-        c.fillStyle='#14152c73';
-        c.fillRect(x-2,y,4,1);
-        c.fillStyle='#14152c38';
-        c.fillRect(x-1,y+1,2,3);
-        const h=path?9:15;
-        c.fillStyle='#19263c';
-        c.fillRect(x-1,y-h,2,h);
-        c.fillRect(x-2,y-2,4,2);
-        c.fillStyle='#a88c72';
-        c.fillRect(x-.65,y-h,.7,h-2);
-        c.fillStyle='#243044';
-        c.fillRect(x-3,y-h-2,6,5);
-        c.fillStyle='#bc8b50';
-        c.fillRect(x-2,y-h-2,4,.65);
-        c.fillStyle=path?'#fff4cf':'#fff8d8';
-        c.fillRect(x-2,y-h-1,4,3);
+        if(u < -66*m.a || u > width+66*m.a || v < -48*m.d || v > height+66*m.d)continue;
+        const post=posts[Number(path)];
+        if(night>=.02){
+          c.globalAlpha=night;
+          lampPool(c,x,y,path,wet,time,!sparse && m.a>.4);
+          c.globalAlpha=1;
+        }
+        c.drawImage(post.canvas,x-6,y-post.height-4,12,post.height+8);
       }
       c.restore();
       return;
@@ -170,7 +224,7 @@ export function streetLighting(){
     c.scale(2,2);
     c.globalAlpha=night;
     c.globalCompositeOperation='screen';
-    for(const {x,y,path} of sites ??= lightSites()){
+    for(const {x,y,path} of sites ??= lightSites(lots,benches)){
       const {canvas,radius}=path?heads.path:heads.road;
       const top=y-(path?9:15);
       if(m.e+2*(x+radius)*m.a<0 || m.e+2*(x-radius)*m.a>width ||

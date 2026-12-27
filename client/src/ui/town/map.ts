@@ -288,7 +288,7 @@ export function cityMap(
   // occupies the same world units as an actor in the activity layers.
   const streetScale = cityScale.person;
   const trace = walkerTrace();
-  const lightStreets = streetLighting();
+  const lightStreets = streetLighting(lots,benches);
   const lightLandings = thresholdLights(lots);
   const facadeSigns = classic ? [] : publicSigns.concat(layers.flatMap(layer => layer.signBounds ?? []));
   const groundPasses = layers.flatMap(layer => layer.groundPass ? [layer.groundPass] : []);

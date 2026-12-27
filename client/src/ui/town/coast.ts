@@ -63,7 +63,7 @@ import {
 } from './geography';
 import { dock, dockLights, pier } from './waterfront';
 import { receivingBay, accessLanes, depotLanes, depotMarkings, serviceRoads } from './dispatch';
-import { districts } from './districtRoofs';
+import { projectedWings } from './metropolitan';
 import { crossingSignal, type SignalPhase } from './crossingSignal';
 import { frontage, type StreetLayer } from './frontage';
 import { streetProp } from './streetProps';
@@ -622,14 +622,7 @@ export function* coast(
   }
   // Road clearance alone cannot see a tall foreground wing. Project each
   // roof to the street so a signal on the far curb keeps its own silhouette.
-  const roofBands=blocks.flatMap(({id,span,facade})=>{
-    if(!districts[id] || !doors[id])return [];
-    const h=facadeHeight(id,doors);
-    return districts[id].wings.map(([a,b,rise])=>({
-      left:facade.left+span*a/100-4,right:facade.left+span*b/100+4,
-      top:facade.base-(h+rise+3)/groundPitch,bottom:facade.base,
-    }));
-  });
+  const roofBands=projectedWings(doors);
   for (const [index, [x, y]] of [...crossings, ...verticalCrossings].entries()) {
     const vertical = index >= crossings.length;
     const radius = crossingRadius(y);
