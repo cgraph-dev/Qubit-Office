@@ -63,7 +63,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         lightStreets(c,night,"fixtures"); town.dispatch(c,time,false,undefined,true);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
-          town.paintActivity(c,id,stage,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false);
+          town.paintActivity(c,id,stage,time,undefined,new Map(),new Map(),()=>{},town.groundPitch,1,false,hour);
         }
         const cars=town.streetTraffic(city.passingCars(),[],undefined,city.cyclists(time));
         const birds=[];
@@ -93,6 +93,10 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       canvas.width=960;canvas.height=540;
       if(upper){
         const views={campus:[3414,548],terraceCafe:[3756,420]};
+        for(const site of ['pool','football']){
+          const [x,y,,h]=lots[site];
+          views[site]=[x/2,(y-(site==='pool'?.87:.09)*h)/2];
+        }
         for(const site of ['studio','cinema','cabaret','hotel','hall','bank','theatre','station','cafe','depot','fire']){
           const [x,y,,h]=lots[site];
           views[site]=[x/2,y/2-h*.44];
@@ -100,7 +104,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
             c.reset();
-            paint(x,y,11,'none',hour,name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
+            paint(x,y,11,'none',hour,name==='pool'||name==='football'?4:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
             frames[name+'-'+label]=canvas.toDataURL();
           }
         }

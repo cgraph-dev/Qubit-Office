@@ -1,3 +1,5 @@
+import { shopWindow } from './facadeGlass';
+import { ambientAt } from '../../world/render/daylight';
 import type { GroundSpace } from '../../art/town/surfaces';
 import { furnitureSprites } from '../../art';
 import { groundFinish, lotFloor } from '../../art/town/surfaces';
@@ -653,21 +655,20 @@ export function outdoorsScene(
     if(onMap){
       // A single glazed swim pavilion frames the changing rooms. The
       // lower deck stays open between the doors and the lane ropes.
-      const dusk=cityHour<6 || cityHour>=18;
+      const night=ambientAt(cityHour).night;
       for(const x of [78,224]){
         r(x+3,16,84,33,'#20294047');
         r(x,12,82,34,ink);
         r(x+1,13,80,31,'#c58158');
+        // Reserve the canopy, corner piers and sill before dividing the wall.
+        const first=x+4, pitch=(82-8+1)/5;
         for(let j=0;j<5;j++){
-          const u=x+4+15*j;
-          r(u,16,14,24,'#243553');
-          r(u+1,17,12,19,dusk?'#ffb465':'#31718a');
-          r(u+1,17,12,6,dusk?'#ffe9a1':'#80cddd');
-          for(let k=0;k<5;k++)r(u+3+k,29-k,2,2,'#ffffff70');
-          r(u+6,17,1,19,ink);
-          r(u,22,14,2,ink);
-          r(u+1,36,12,2,'#75b7bc');
+          const u=first+pitch*j;
+          shopWindow(c,u,18,pitch-1,19,t+u*.026,night);
+          r(u,37,pitch-1,2,'#204862');
         }
+        r(first,39,74,1,'#a9e3da');
+        r(first,40,74,1,'#30566d');
         for(const u of [x+1,x+77]){
           r(u,16,3,27,cream);
           r(u,37,3,6,'#875154');
@@ -677,7 +678,8 @@ export function outdoorsScene(
           r(x+4-i,6+i,74+i*2,2,ink);
           r(x+5-i,7+i,72+i*2,1,i<3?'#41889b':'#235773');
         }
-        for(let j=0;j<10;j++)r(x+5+j*8,7,1,6,'#88bdbe');
+        // Ribs terminate at the fascia and stay inside the pitched end caps.
+        for(let j=0;j<10;j++)r(x+5+j*7.8,7,1,5,'#88bdbe');
         r(x-2,14,86,1,'#ffcb78');
         r(x,42,82,1,cream);
       }

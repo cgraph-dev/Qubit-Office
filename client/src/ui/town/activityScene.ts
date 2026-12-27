@@ -1,3 +1,4 @@
+import { ambientAt } from '../../world/render/daylight';
 import { fieldHeight, fieldWidth } from './sportGeometry';
 import {activityScale} from '../../art/town/cityScale';
 import { activityDuration } from './activities';
@@ -124,6 +125,7 @@ export function paintActivity(
       }),
     game?.bench,
     sport === 'court' && !!game && !game.partner && !game.soloSide,
+    sport === 'football' ? ambientAt(cityHour).night : 0,
   );
   c.restore();
 }

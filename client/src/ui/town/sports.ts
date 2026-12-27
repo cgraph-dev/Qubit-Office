@@ -1,3 +1,4 @@
+import { shopWindow } from './facadeGlass';
 import { floodColumns, floodFeet, bulbRise } from './sportGeometry';
 import { groundFinish } from '../../art/town/surfaces';
 import { cityEffect } from './cityEffect';
@@ -151,10 +152,13 @@ function stadium(c: C) {
       const x=14+10*i;
       const base=296-Math.round(69-Math.sqrt(69**2-Math.max(0,75-x)**2));
       r(x,base-29,10,29,'#14284e');
-      r(x+1,base-26,7,22,'#245a91');
-      r(x+1,base-23,7,5,'#61b5dd');
-      r(x+1,base-12,7,2,'#90cced');
-      r(x+2,base-8,5,6,i%3?'#3c7caa':'#ffb64f');
+      // At the round ends use the lower edge of the canopy over the
+      // entire bay. The last three bays sit below the pitch instead.
+      if(x<104) {
+        const canopy=207+Math.sqrt(66**2-Math.max(0,68-(x+8))**2);
+        const top=Math.ceil(canopy)+1;
+        shopWindow(c,x+1,top,7,base-top-2,0,0);
+      }
       r(x+8,base-27,2,27,'#dae9e9');
     }
     c.restore();
@@ -181,23 +185,35 @@ function stadium(c: C) {
       r(x+8*i,29+j*6,6,4,j===1?'#e45742':'#91bfea');
     }
   }
-  // Twin gatehouses frame the open passage at x=192.
-  for(const edge of [80,281]){
-    c.save();
-    c.translate(edge,0);
-    c.scale(23/35,1);
-    const x=0;
-    r(x,261,35,38,ink);
-    r(x+2,263,31,34,'#ebdbb3');
-    r(x+5,268,25,29,'#173663');
-    for(let j=0;j<3;j++){
-      r(x+7+j*8,271,5,22,'#4797bb');
-      r(x+7+j*8,272,5,5,'#b1e6fa');
+}
+
+// The pitch ends at 103 and 281. Lay out both gates in field units
+// outside those edges, without scaling the jambs or cutting into the grass.
+function stadiumGates(c:C,t:number,night:number) {
+  const r=rect.bind(null,c);
+  // Three low lights between each door and the apron. The raised
+  // pitch ends at y=287 and the apron starts eight units before x=144.
+  for(const left of [104,248]){
+    r(left,287,32,10,ink);
+    for(let i=0;i<3;i++){
+      const u=left+1+i*10;
+      shopWindow(c,u,288,9,8,t+u*.018,night);
     }
-    r(x-2,260,39,7,ink);
-    r(x-1,261,37,3,'#ee6543');
-    r(x,264,35,1,white);
-    c.restore();
+  }
+  for(const x of [78,283]){
+    r(x,261,23,38,ink);
+    r(x+1,263,21,34,'#ebdbb3');
+    r(x+2,267,19,29,'#173663');
+    for(let j=0;j<2;j++){
+      const u=x+3+j*9;
+      shopWindow(c,u,268,8,24,t+x*.018,night);
+      r(u,292,8,3,'#417697');
+      r(u+(j?1:6),283,1,5,'#ffde8c');
+    }
+    r(x+1,297,21,1,'#8baabc');
+    r(x-1,260,25,7,ink);
+    r(x,261,23,3,'#ee6543');
+    r(x+1,264,21,1,white);
   }
 }
 const gardens = new Map<string, HTMLCanvasElement>();
@@ -413,6 +429,7 @@ export function sports(
   mark?: (id: string, x: number, y: number, onBench: boolean) => void,
   round = 0,
   unpaired = false,
+  night = 0,
 ) {
   if (!onMap) c.clearRect(0, 0, 384, 304);
   c.save();
@@ -420,6 +437,7 @@ export function sports(
   c.roundRect(0, 0, 384, 304, 28);
   c.clip();
   c.drawImage(grounds(football,onMap), 0, 0);
+  if(football && onMap) stadiumGates(c,t,night);
   if(!onMap)c.restore();
 
   // Keep the seat rows and court clear as the tree crowns sway.
