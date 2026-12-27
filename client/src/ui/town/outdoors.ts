@@ -21,7 +21,7 @@ import { beachAt, beachClock, volleyDuration } from './idle';
 import { beachBar, beachLife, beachAction, beachFacilities, beachSignals } from './beach';
 import { pixelClip } from '../../art/town/pixel';
 import { parkGuestAge, parkSet } from './match';
-import { benchRow, gardenPath, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
+import { benchLamps, benchRow, gardenPath, gardenSeats, parkBenchPath } from '../../art/town/gardenPaths';
 import { speaker } from './conversation';
 import { tools } from '../../world/render/drawingTools';
 import { bandstand, seat, grounds } from '../../art/town/horticulture';
@@ -831,8 +831,10 @@ export function outdoorsScene(
     for (let x = 11; x < 384; x += 33) {
       if (id !== 'park' && ((id !== 'farm' && x < 159) || x > 222)) prop('tree', x, 41);
     }
-    for (const x of gardenSeats) {
-      prop('lamp', x + (id === 'farm' ? 20 : 16), benchRow);
+    if(onMap) {
+      for(const {x,y,seed} of benchLamps) prop('lamp',x,y,seed);
+    } else {
+      for(const x of gardenSeats) prop('lamp', x + (id === 'farm' ? 20 : 16), benchRow);
     }
     c.drawImage(landscape(id), 0, 0, 384, 224);
     if (id === 'farm') {

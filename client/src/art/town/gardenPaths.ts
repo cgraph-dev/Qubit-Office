@@ -29,6 +29,11 @@ export const gardenSeats = [26, 76, 293, 352] as const;
 // The two three-unit shoulders belong to the same floor as the aisle.
 export const gardenGateWidth = 48;
 export const benchRow = 186;
+// Half the seat (15), half the lantern (5) and a two-unit reveal.
+// Seed the existing glass variants independently of the new pole position.
+export const benchLamps = gardenSeats.map((seat,index)=>({
+  x:seat+22, y:benchRow, seed:index%2===0?0:2, head:benchRow-25,
+}));
 export const benchAisle = 196;
 export const benchWalks = [
   [192, 224, 192, 149, 24],
