@@ -1,9 +1,9 @@
 import { waitingBays } from "./railSchedule";
-import { entertainmentLots } from './entertainmentBlock';
+import { entertainmentLots, venueStop } from './entertainmentBlock';
 import { drawPlatform, platforms, stationDeck } from './publicSigns';
 import { cityRise, inspectionHeight } from './metropolitan';
 import { setback } from '../../art/town/forecourt';
-import { commercialLots, commercialWalks, tradingRow } from './commercialPlan';
+import { commercialLots, commercialWalks, labPlatform, tradingRow } from './commercialPlan';
 import { shippingOffice } from './quayPlan';
 import { dockWalks, quayWalks } from './marinaPlan';
 import { bikePaths } from './bikePaths';
@@ -415,6 +415,8 @@ street(2032, 344, 2032, 392, 2024, 392, 2024, 576);
 street(2032, 392, 2128, 392, 2128, 576);
 street(2168, 576, 2168, 392, 2260, 392);
 street(2080, 312, 2080, 344);
+const [studioX,studioY]=venueStop('studio');
+street(studioX,344,studioX,studioY,2080,studioY);
 street(2212, 312, 2212, 344);
 street(2080, 536, 2080, 576);
 street(2212, 536, 2212, 576);
@@ -567,6 +569,9 @@ for (const [x, y] of benches) {
     street(x / 2, 604, x / 2, 600, outer, 600, outer, 604);
   }
 }
+// Link the Lab boarding pad to both legs of the fountain promenade.
+const [labX,labY]=labPlatform;
+street(labX,labY,600,labY,600,336,labX,336,labX,labY);
 for(const path of squareWalks)street(...path);
 street(152,344,152,352,164,352,164,344);
 street(1728,144,1920,144);

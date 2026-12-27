@@ -1,3 +1,4 @@
+import { labPlatform } from './commercialPlan';
 import { venueStop } from './entertainmentBlock';
 import { windowFrame } from './windowFrame';
 import { displayGlazing } from './facadeGlass';
@@ -22,18 +23,19 @@ export const shelters = [...new Map(lines.flatMap(({ stops }) =>
 export const stopBenches = shelters.map(([x, y]) => [x * 2 - 6, y * 2] as const);
 // Eave heights at five-unit intervals, west to east. Interchanges use
 // their actual curb coordinates, including the two stops for each line.
+const studioStop=venueStop('studio');
 const canopies:Record<string,string>={
   '420/224':'441232144', '160/352':'123444321', '168/472':'440044004', '460/600':'012343210',
   '788/656':'032103210', '844/656':'104404401', '912/656':'011223344',
   '792/444':'122444221', '604/516':'414141414', '448/516':'041204120',
   '568/120':'023202320', '704/284':'214444412', '560/304':'223343322',
-  '692/332':'012041234', '852/288':'222444222', '996/304':'411444114',
+  '852/288':'222444222', '996/304':'411444114',
   '1144/624':'422222224', '984/556':'404040404', '1380/416':'042004200',
   '1516/416':'024202420', '1584/236':'442200224', '1360/212':'001434100',
   '1756/140':'123432100', '1920/140':'444333222', '1932/352':'221414122',
   '1680/344':'332112233', '1728/576':'034303430', '1868/576':'013414310',
   '2056/576':'142414241', '2188/576':'404222404', '2188/344':'432101234',
-  '2056/344':'440330220', '2324/132':'222333444', '2480/260':'014131410',
+  [studioStop[0]+'/'+studioStop[1]]:'440330220', '2324/132':'222333444', '2480/260':'014131410',
   '2856/348':'441141144', '2560/348':'024323420', '3320/348':'124212421',
   '3432/348':'012444210', '3572/348':'112343211', '3916/348':'013333310',
   '4324/648':'023444320', '3240/176':'444210000',
@@ -41,7 +43,7 @@ const canopies:Record<string,string>={
 // Narrow pavements have low boarding benches and a luminous route tablet.
 // Width and height are in sprite pixels. Coordinates match the boarding anchor.
 const curbSeats: Record<string,readonly [number,number]> = {
-  "692/332":[25,14],
+  [labPlatform[0]+"/"+labPlatform[1]]:[25,14],
   '420/224':[21,14],
   '1144/624':[22,6], '160/352':[26,13], '792/444':[23,7], '560/304':[21,7], '1380/416':[24,7],
   '1516/416':[26,7], '1584/236':[20,13], '2324/132':[28,19],
@@ -58,7 +60,6 @@ const shelterPanes=[[-19,-30,13,5],[-19,-15,13,4],[-5,-30,13,19]] as const;
 const shelterGlass=shelterPanes.map(([,,w,h])=>displayGlazing('station',w,h));
 const studioPane=[-5,-25,13,14] as const;
 const studioGlass=displayGlazing('station',studioPane[2],studioPane[3]);
-const studioStop=venueStop('studio');
 function panelAt(x:number,y:number) {
   if(x===studioStop[0] && y===studioStop[1])return 'studio';
   if(x===1756 && y===140)return 'screen';
@@ -102,7 +103,7 @@ export function shelter(c: C, x: number, y: number, night = 0, site='station', l
       r(-14,1-h,width-2,h-8,fascia);
       r(-14,1-h,width-2,1,accent);
       // Narrow interchanges carry their displays on the bench back.
-      if(location===692){
+      if(location===labPlatform[0] && curb===labPlatform[1]){
         for(let j=0;j<7;j++)r(-12+j*3,-9-j%3,2,2+j%3,j%2?'#ee9061':'#78ffe1');
       }else if(location===1680){
         for(let j=0;j<8;j++)r(-14+j*3,2-h,3,3+j%2,j%2?'#fff5cf':'#be5d40');

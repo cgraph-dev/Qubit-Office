@@ -24,7 +24,7 @@ it('keeps garden holes and diagonal contacts separate when rounding paving', () 
 it('connects the expanded walking space without disconnected strips or extra stubs', () => {
   const { cells, w } = network;
   const seen = new Set([cells.findIndex(Boolean)]);
-  let ends = 0;
+  const ends: number[][] = [];
   for (const i of seen) {
     let count = 0;
     for (const d of [-1, 1, -w, w]) {
@@ -34,11 +34,11 @@ it('connects the expanded walking space without disconnected strips or extra stu
         count++;
       }
     }
-    if (count === 1) ends++;
+    if (count === 1) ends.push([4*(i%w),4*Math.floor(i/w)]);
   }
   expect(seen.size).toBe(cells.filter(Boolean).length);
   expect(seen.size).toBeGreaterThan(24000);
-  expect(ends).toBe(0);
+  expect(ends).toEqual([]);
 });
 
 it('keeps each airport crossing and the estate through path open', () => {
@@ -167,7 +167,7 @@ it('retains a bypass to every address with all street seats and planters occupie
 
 it('leaves a direct path from each entertainment door to the stop and keeps the crossing mouths open',()=>{
   for(const [id,x,y,curb] of [
-    ['studio',2080,312,344],['cinema',2212,312,344],
+    ['studio',2080,312,332],['cinema',2212,312,344],
     ['cabaret',2080,536,576],['alley',2212,536,576],
   ] as const){
     const [u,v]=shelters.find(([,row,site])=>site===id && row===curb)!;
@@ -175,7 +175,7 @@ it('leaves a direct path from each entertainment door to the stop and keeps the 
     const start=u+left/2, end=start+width/2;
     expect(end,id).toBeLessThanOrEqual(x-10);
     for(const [a,b] of crossings){
-      if(Math.abs(b-curb)===24)expect(a<start-8 || a>end+8,id).toBe(true);
+      if(Math.abs(b-curb)<=36)expect(a<start-8 || a>end+8,id).toBe(true);
     }
     for(let j=y;j<=curb;j+=4)expect(network.walkable(x/4,j/4),id).toBe(true);
     for(let i=u;i<=x;i+=4)expect(network.walkable(i/4,curb/4),id).toBe(true);

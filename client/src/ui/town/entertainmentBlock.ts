@@ -12,7 +12,9 @@ export const entertainmentLots = {
 
 export function venueStop(id:keyof typeof entertainmentLots) {
   const [x,y]=entertainmentLots[id];
-  return [x-24,y+(id==='studio'||id==='cinema'?32:40),id] as const;
+  // Set the studio back from the cabaret crown across the street.
+  const approach={studio:20,cinema:32,cabaret:40,alley:40};
+  return [x-24,y+approach[id],id] as const;
 }
 
 // Fixture and glow are separate passes. Reject a pole if its head would
