@@ -10,6 +10,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     export {appearanceFromSeed,characterSprite} from '../../art';
     export {residences} from './residential';
     export {portals} from './geography';
+    export {sailings,sailingAt} from './harborFleet';
     export {railLines,railCalls} from './railSchedule';
     export {labPlatform,hallPlatform} from './commercialPlan';
     export {venueStop} from './entertainmentBlock';
@@ -47,7 +48,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
     await page.goto('about:blank');
     await page.evaluate(()=>{let seed=123;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
     await page.addScriptTag({content:code});
-    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail})=>{
+    const result=await page.evaluate(({civic,weather,neighborhood,upper,rail,fleet})=>{
       const {harbor,width,height,lots}=town;
       const city=harbor(),canvas=document.createElement('canvas'),c=canvas.getContext('2d',{willReadFrequently:true});
       if(neighborhood || upper || rail){
@@ -108,6 +109,22 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
 
       const frames={};
       canvas.width=960;canvas.height=540;
+      if(fleet){
+        for(const route of [town.sailings[0],town.sailings[2]]){
+          const [kind,,reach,,rate,phase]=route;
+          const half=2*(reach-19)+Math.PI*19;
+          for(let index=0;index<8;index++){
+            const angle=index*Math.PI/4;
+            const lap=Math.floor(index/4)+(index%4===0 ? .4 : 1-19*(Math.PI-angle%Math.PI)/half);
+            const t=((lap+1.5)*Math.PI-phase)/rate;
+            const {x,y}=town.sailingAt(route,t);
+            c.reset();
+            paint(x,y-13,t,'none',13,5,false);
+            frames[kind+'-'+index]=canvas.toDataURL();
+          }
+        }
+        return frames;
+      }
       if(rail){
         // At fixed time, the first render after a pan and the cached coast
         // must agree. Check the ground before any foreground sprites.
@@ -369,7 +386,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         }
       }
       return frames;
-    },{rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
+    },{fleet:process.env.CITY_FLEET==='1',rail:process.env.CITY_RAIL==='1',civic:process.env.CITY_CIVIC==='1',weather:process.env.CITY_GLASS==='1',neighborhood:process.env.CITY_NEIGHBORHOOD==='1',upper:process.env.CITY_UPPER==='1'});
     for(const [id,data] of Object.entries(result)) fs.writeFileSync(out+'/'+id+'.png',Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 })();

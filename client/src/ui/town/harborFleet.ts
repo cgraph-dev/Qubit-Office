@@ -1,3 +1,5 @@
+import { windowFrame } from './windowFrame';
+
 // Centres and horizontal limits use the same half-scale chart as the piers.
 export const sailings = [
   ['tug', 173, 95, 884, 0.091, 1, 1.18, '#bd3738'],
@@ -53,6 +55,16 @@ export function model(angle: number) {
   return (u: number, v: number, z = 0): Point => [u * dx - v * dy, 0.55 * (u * dy + v * dx) - z];
 }
 
+// Each wall has its own horizontal axis. Leave a full corner post on
+// both ends, including the short return on the ferry's upper bridge.
+export function cabinGrid(span: number) {
+  const count = Math.max(1, Math.round((span - 2) / 5));
+  const pitch = (span - 2) / count;
+  return Array.from({ length: count }, (_, i) => ({ left: 1.4 + i * pitch, width: pitch - .8 }));
+}
+
+const cabinGrids = new Map([8, 12, 15, 20, 34].map(span => [span, cabinGrid(span)]));
+
 function painter(c: C, angle: number) {
   const at = model(angle);
   const near = Math.cos(angle) >= 0 ? 1 : -1;
@@ -96,25 +108,46 @@ export function vessel(c: C, route: Route, angle: number, t: number) {
   surface('#07375888', -2);
   for (const [level, color] of [ink, ink, paint, paint, paint, paint, cream, ink, '#d59458'].entries())
     surface(color, level);
-  // Raised bow rail and port/starboard lamps.
-  c.strokeStyle = cream;
-  c.lineWidth = 0.85;
-  c.beginPath();
-  for (const [x, y] of outline.slice(1, 6)) {
-    c.lineTo(...at(x, y, 11));
-    c.lineTo(...at(x, y, 8));
-    c.lineTo(...at(x, y, 11));
+  // Split the rail from the house at the narrowing bow. Its lamps
+  // follow the two corner posts, behind the glazing when seen aft.
+  function bowRail() {
+    c.strokeStyle = cream;
+    c.lineWidth = .85;
+    c.beginPath();
+    for (const [x, y] of outline.slice(2, 5)) {
+      c.lineTo(...at(x, y, 11));
+      c.lineTo(...at(x, y, 8));
+      c.lineTo(...at(x, y, 11));
+    }
+    c.stroke();
+    dot('#ff615a', 19, -5, 11);
+    dot('#78ffce', 19, 5, 11);
   }
-  c.stroke();
+  if (end < 0) bowRail();
   function cabin(x: number, w: number, b: number, z: number) {
     block(x, 0, w, b, z, 8, cream, ink, '#dcdfd5');
-    for (let i = 2; i < w - 3; i += 5) {
-      const lit = Math.sin(t * 1.6 - i + phase) > 0.8;
-      const v = near * b;
-      face(ink, at(x + i, v, z + 2), at(x + i + 4, v, z + 2), at(x + i + 4, v, z + 7), at(x + i, v, z + 7));
-      dot(lit ? cream : '#76c7db', x + i + 2, v, z + 5);
+    function windows(start: Point, finish: Point, span: number) {
+      const dx = (finish[0] - start[0]) / span;
+      if (Math.abs(dx) < 1e-6) return;
+      c.save();
+      c.transform(dx, (finish[1] - start[1]) / span, 0, 1, start[0], start[1]);
+      const bays = cabinGrids.get(span) ?? cabinGrid(span);
+      for (const { left, width } of bays) {
+        windowFrame(c, 'port', left, 1, width, 5, (u, v, gw, gh) => {
+          const warm = Math.cos(phase + left + z) > .6;
+          c.fillStyle = warm ? '#ffce80' : '#67bfce';
+          c.fillRect(u, v, gw, gh);
+          c.fillStyle = warm ? '#b76541' : '#246487';
+          c.fillRect(u, v + gh * .55, gw, gh * .45);
+          c.fillStyle = '#fff8de99';
+          c.fillRect(u + gw * .14, v, gw * .17, gh * .55);
+        });
+      }
+      c.restore();
     }
-    for (const v of [-b / 2, b / 2]) dot('#286084', x + (end > 0 ? w : 0), v, z + 4, 3);
+    const u = x + (end > 0 ? w : 0);
+    windows(at(x, near*b, z+8), at(x+w, near*b, z+8), w);
+    windows(at(u, -b, z+8), at(u, b, z+8), 2*b);
     block(x - 1, 0, w + 2, b + 0.5, z + 8, 1, ink, '#fffbea');
   }
   if (kind === 'sloop') {
@@ -138,22 +171,31 @@ export function vessel(c: C, route: Route, angle: number, t: number) {
     face('#7bd6e3', at(5, -6, 9), at(5, 6, 9), at(1, 6, 15), at(1, -6, 15));
   } else {
     const tug = kind === 'tug';
+    // Seen from the bow, the stack is behind both levels of glazing.
+    const funnel = () => block(-18, 0, 6, 3, tug ? 8 : 17, 15, '#ad3546', ink);
+    if (tug && end > 0) funnel();
     cabin(tug ? -7 : -19, tug ? 20 : 34, 6, 8);
+    if (!tug && end > 0) funnel();
     if (!tug) cabin(-8, 15, 4, 17);
     const height = tug ? 17 : 26;
     block(-1, 0, 2, 1, height, 6, ink, cream);
     dot(gold, 0, 0, height + 7);
-    block(-18, 0, 6, 3, tug ? 8 : 17, 15, '#ad3546', ink);
+    if (end < 0) funnel();
     for (let i = 0; i < 5; i++) {
       const f = (t * 0.65 + i * 0.2) % 1;
       c.globalAlpha = (1 - f) * 0.45;
       dot('#edffff', -15 - f * 11, 0, height + 8 + f * 10, 3 + f * 3);
     }
     c.globalAlpha = 1;
-    for (let x = -19; x < 15; x += tug ? 12 : 5) dot(ink, x, near * 8, 4, tug ? 4 : 2);
+    // Keep the fenders on the flat part of the hull. Project their
+    // faces with the side so they vanish edge-on instead of stacking.
+    const v = near * 8, half = tug ? 2 : 1;
+    for (let x = -19; x + half <= 9; x += tug ? 12 : 5) {
+      face(ink, at(x-half,v,4-half), at(x+half,v,4-half),
+        at(x+half,v,4+half), at(x-half,v,4+half));
+    }
   }
-  dot('#ff615a', 11, -7, 11);
-  dot('#78ffce', 11, 7, 11);
+  if (end > 0) bowRail();
 }
 
 export function harborFleet(c: C, t: number) {
