@@ -974,3 +974,9 @@ Lab crown signs. Window lights use backing pixels, including cache padding.
 - [x] Moved the seat away from the clubhouse steps and suppressed sea foam on the inland beacon. Added low planting along the actual stadium ring tangents. Checked routes from both boardwalk ends and continuous deck cells. Typecheck, 357 tests across 40 focused suites, production build and diff checks passed.
 - [x] Captured 213 frames with CITY_CAMPUS=1 via scripts/capture-city-atlas.cjs. Inspected selected renders across Chromium, Firefox and WebKit against 35b46a6c in ~/Projects/Qubit-City-Review/map-audit/sound/compare.jpg and reviewed overview.jpg and verge.jpg.
 - [ ] Clubhouse and lighthouse are exterior landmarks, boats are scenery. Remaining city composition and live search verification are open. Traffic turns and performance tuning deferred per owner.
+
+### Hillside north shore | 30b79520
+- [x] Reconnect the rear and side gardens of 16 homes, landscape four fountain quadrants, plant the western bluff and add two timber overlooks with four ramps linked to the walking grid.
+- [x] Typecheck, 358 tests in 40 suites, production build and diff check passed. Checked routing from each overlook to both sidewalk entrances and walkability along all ramps.
+- [x] Captured 66 day/night frames using CITY_CAMPUS=west in scripts/capture-city-atlas.cjs. Inspected selected Chromium, Firefox and WebKit close-ups and compared the district with 47779247 in ~/Projects/Qubit-City-Review/map-audit/west/compare.jpg.
+- [ ] Overlook benches are scenery. Unscripted agent use, remaining mainland block landscaping, live search and traffic tuning remain open.
