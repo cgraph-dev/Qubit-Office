@@ -60,7 +60,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         const scale=zoom;
         c.setTransform(scale,0,0,scale*town.groundPitch,canvas.width/2-2*x*scale,canvas.height/2-2*y*scale*town.groundPitch);
         c.save();
-        town.prepareLights(c); city.ground(c,time); landings(c,night,sky==="rain",time,false);
+        town.prepareLights(c); city.ground(c,time,[],night); landings(c,night,sky==="rain",time,false);
         lightStreets(c,night,"fixtures"); town.dispatch(c,time,false,undefined,true);
         for(const id of ['farm','garden','park','court','pool','football','beach','marina','pingpong']){
           const stage=id==='beach'?town.shoreActivity(lots.beach):lots[id];
@@ -93,7 +93,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
       const frames={};
       canvas.width=960;canvas.height=540;
       if(upper){
-        const views={gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
+        const views={beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[148,695],barn:[4419,481],parkGate:[3750,671],campus:[3414,548],terraceCafe:[3756,420]};
         for(const [i,site] of town.seafront.entries()){
           const [cx,base,width,height]=lots.beach;
           views['resort'+i]=[(cx-width/2)/2+site.centre,(base-height)/2+42-site.floors.length*14.5];
@@ -109,7 +109,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [label,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain']]){
             c.reset();
-            paint(x,y,11,'none',hour,['pool','football','court','barn'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
+            paint(x,y,11,'none',hour,['westCrane','eastCrane','cable'].includes(name)?6:['pool','football','court','barn','beacon'].includes(name)?4:name.startsWith('resort')?2:name==='campus'||name==='terraceCafe'?3:1.55,false,sky);
             frames[name+'-'+label]=canvas.toDataURL();
           }
         }
@@ -136,7 +136,7 @@ const code=buildSync({bundle:true,write:false,globalName:'town',stdin:{
         return frames;
       }
       if(weather){
-        const views={gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
+        const views={beacon:[400,711],westCrane:[18,690],eastCrane:[296,690],cable:[1121,-40],gardenWalk:[2744,982],farmWalk:[4344,568],quay:[155,694],glasshouses:[1444,502],plaza:[180,370],
           rentals:[3191,743],promenade:[3576,743],suites:[3961,743]};
         for(const [name,[x,y]] of Object.entries(views)){
           for(const [key,hour,sky] of [['day',13,''],['night',23,''],['rain',18.6,'rain'],

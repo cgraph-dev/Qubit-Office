@@ -7,6 +7,9 @@ async function run(){
   const {outputFiles} = buildSync({bundle:true,write:false,globalName:'framesArt',stdin:{
     resolveDir: process.cwd()+'/client/src',
     contents:`
+      export {beacon} from './ui/town/beacon';
+      export {gondolas} from './ui/town/ridgeWildlife';
+      export {dockLights} from './ui/town/waterfront';
       export {pasture,apiary,koi} from './ui/town/meadowLife';
       export {groundPitch} from './art/town/projection';
       export {expanded} from './ui/town/expansion';
@@ -48,6 +51,24 @@ async function run(){
         const delta=(x,y)=>{let n=0;for(let i=0;i<x.length;i++)if(x[i]!==y[i])n++;return n};
         results.push([name,delta(start,mid),delta(mid,end),delta(mid,repeat)]);
       }
+      const tower=a.beacon(0,0);
+      inspect('Lighthouse',(c,t)=>{
+        c.translate(42,123);
+        tower.paint(c,t,new Map(),1);
+      });
+      inspect('Cable cars',(c,t)=>{
+        c.translate(90,50);
+        c.scale(2,2);
+        c.translate(-1120,47);
+        a.gondolas(c,t,1);
+      });
+      const crane=a.dockLights().find(layer=>layer.x===28);
+      inspect('Crane glazing',(c,t)=>{
+        c.translate(90,50);
+        c.scale(4,4);
+        c.translate(-28,-1381);
+        crane.paint(c,1+t,new Map(),0);
+      });
       for(const [id,name] of ['Penguins','Elephants','Zebras','Lions'].entries())
         inspect(name,(c,t)=>a.animals(c,id,t,t,true));
       for(const [index,name] of ['Cow','Sheep','Pig'].entries())
