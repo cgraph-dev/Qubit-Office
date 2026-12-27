@@ -2,7 +2,7 @@ import { civicPad } from './civicDeck';
 import { districts, districtJoin, flueMount } from './districtRoofs';
 import { tools } from '../../world/render/drawingTools';
 import { crown, frontLedge, ledge, returns } from '../../art/town/roofForms';
-import { displayCases } from '../../art/town/cityScale';
+import { displayCases, residentialElevation } from '../../art/town/cityScale';
 import { cutPane } from './windows';
 // Painted in the building's local 100 x 100 space, before its sign and door
 // animations. The lanterns and marquee lights get another pass at street level.
@@ -444,12 +444,16 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
     c.save();
     c.scale(w / 50, h / 50);
     c.translate(-50, -100);
-    for (const x of [12, 67]) {
+    const {wings,span}=residentialElevation(w,h);
+    for (const x of wings) {
+      c.save();
+      c.translate(x+1,0);
+      c.scale((span-2)/21,1);
       c.fillStyle = '#362939';
-      c.fillRect(x, 51, 21, 1);
+      c.fillRect(0, 51, 21, 1);
       for (let i = 0; i < 3; i++) {
         c.save();
-        c.translate(x + 2 + i * 6, 51);
+        c.translate(2 + i * 6, 51);
         c.transform(1, 0, .13 * Math.sin(t * 2 + i + x), 1, 0, 0);
         c.fillStyle = ['#e26d5c', '#fff1c8', '#79c9c4'][i];
         c.fillRect(0, 0, 5, 7);
@@ -457,6 +461,7 @@ export function roofLife(c: C, id: string, w: number, h: number, t: number, rise
         c.fillRect(0, 5, 5, 1);
         c.restore();
       }
+      c.restore();
     }
     c.restore();
     return;

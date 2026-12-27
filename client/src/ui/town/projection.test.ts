@@ -1,4 +1,4 @@
-import { bays, residentialElevation, displayCases, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
+import { bays, residentialElevation, residentialLights, displayCases, serviceOpening, civicSignY, facadeSignY, entranceScale } from '../../art/town/cityScale';
 import { approach, approachTime } from './excursions';
 import { setback } from '../../art/town/forecourt';
 import { expect, it } from 'vitest';
@@ -179,6 +179,14 @@ it('keeps residential glazing, porch and railings clear of the projected entranc
     expect(inner + 2, id).toBeLessThanOrEqual(50 - 16 * sx);
     expect(wings[0] + span, id).toBe(inner);
     expect(wings[1], id).toBe(100 - inner);
+    const lights=residentialLights(w,h,span,18);
+    for(const [i,light] of lights.entries()){
+      const ratio=light.width*w/(18*h);
+      expect(ratio,id).toBeGreaterThan(.45);
+      expect(ratio,id).toBeLessThan(1.05);
+      expect(light.left+light.width).toBeLessThanOrEqual(span-.99);
+      if(i)expect(light.left-lights[i-1].left-light.width).toBeGreaterThan(1);
+    }
   }
 });
 

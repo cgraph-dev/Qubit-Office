@@ -4,13 +4,13 @@ import { lotFloor } from '../../art/town/surfaces';
 import { TILE } from '../../art/api';
 import { tools } from '../../world/render/drawingTools';
 import { entranceSteps } from '../../art/town/forecourt';
-import { beginWindows, cutPane, paintWindows } from './windows';
+import { beginWindows, recessedSash, paintWindows } from './windows';
 import { soffit } from '../../art/town/facadeLights';
 import { cityScale, porchScale } from '../../art/town/cityScale';
 import { bed, seat } from '../../art/town/horticulture';
 import { closedSwingLight, streetDoor } from './automaticDoor';
 import { residentialRoof } from './materials';
-import { ledge } from '../../art/town/roofForms';
+import { frontLedge } from '../../art/town/roofForms';
 import type { StreetLayer } from './frontage';
 import { groundPitch } from '../../art/town/projection';
 
@@ -155,6 +155,14 @@ const schemes = [
 const ink = '#33283e',
   cream = '#fff2ca';
 const houseEntry = (house: House) => (100 * cityScale.doorHeight) / (cityScale.plan * house.height);
+// Allocate the balcony before the glass. Use the same inset on both
+// sides of a pier and keep full-height openings on the unrailed bays.
+export function terraceFloor(pitch:number,balcony:boolean){
+  const rail=pitch-6;
+  const sill=balcony?rail-1.5:pitch-3;
+  return {head:3,height:sill-3,rail};
+}
+
 function elevation(house: House, variant: number) {
   const sprite = document.createElement('canvas');
   // Cache a high-resolution elevation. One 100-unit facade spans the
@@ -195,10 +203,13 @@ function elevation(house: House, variant: number) {
     r(5, v + 1, 90, 0.8, '#fffada96');
     for (let u = 8 + (v % 2) * 6; u < 94; u += 12) r(u, v + 1, .7, 4, '#633f4a66');
   }
+  // Continue the mansard return down to the plinth. The six-unit
+  // reveal stays within the sprite margin, leaving the lot unchanged.
+  const extra=100*house.upper/house.height;
+  const sideTop=cottage?44:46-extra;
+  const side=streetJoin(4,96,102,sideTop,97);
+  returnWall(c,96,sideTop,97,side.run,side.lift,shade,0);
   if (!cottage) {
-    // Grow the street wall between the entry and mansard, without
-    // stretching the street door, window occupants or the step animation.
-    const extra=100*house.upper/house.height;
     if(extra){
       const floors=house.upper>20?2:1;
       const pitch=extra/floors;
@@ -207,14 +218,16 @@ function elevation(house: House, variant: number) {
         r(3,v,94,pitch+2,ink);
         r(5,v,87,pitch,wall);
         r(92,v,4,pitch,shade);
-        for(const x of [10,37,64]){
-          r(x,v+3,23,pitch-6,ink);
-          cutPane(c,x+2,v+5,19,pitch-10,(x+j+variant)%3===0,true);
-          if((x===37)!==(variant%2===0)){
-            for(let k=0;k<6;k++) r(x+1+k*4,v+pitch-10,1,7,ink);
-            r(x-1,v+pitch-10,25,1.4,ink);
-            r(x-1,v+pitch-11,25,1,cream);
-            ledge(c,x-2,v+pitch-3,27,3,shade,cream);
+        for(const x of [9,37,65]){
+          const balcony=(x===37)!==(variant%2===0);
+          const {head,height,rail}=terraceFloor(pitch,balcony);
+          r(x-1,v+1,25,pitch-2,shade);
+          recessedSash(c,x+1,v+head,21,height,(x+j+variant)%3===0,cream);
+          if(balcony){
+            for(let k=0;k<6;k++) r(x+1+k*4,v+rail,1,4,ink);
+            r(x-1,v+rail,25,1.4,ink);
+            r(x-1,v+rail,25,.6,cream);
+            frontLedge(c,x-1,v+pitch-2,25,1.8,shade,cream);
           }
         }
         r(4,v+pitch-1,90,1,shade);
@@ -233,13 +246,13 @@ function elevation(house: House, variant: number) {
     for(const u of dormers){
       r(u,16,22,25,ink);
       r(u+2,18,18,22,cream);
-      cutPane(c,u+3,19,16,18,variant%3!==0,true);
+      recessedSash(c,u+2,20,18,17,variant%3!==0,cream);
       if(variant%3===0){
         for(let i=0;i<7;i++){
           r(u+9-i*2,10+i,4+i*4,1.3,ink);
           r(u+10-i*2,11+i,2+i*4,1,cream);
         }
-      }else ledge(c,u-2,17,26,6,shade,cream);
+      }else frontLedge(c,u-1,17,24,3,shade,cream);
       r(u-1,39,24,2,'#efb162');
     }
     const join=streetJoin(2,98,104,7,46);
@@ -253,7 +266,7 @@ function elevation(house: House, variant: number) {
         r(x+1,2,7,1,cream);
       }
     }
-    ledge(c,1,45,98,4,cap,cream);
+    frontLedge(c,1,43,98,4,cap,cream);
     c.restore();
   } else {
     c.save();
@@ -285,7 +298,14 @@ function elevation(house: House, variant: number) {
   const trim=cottage?'#efae64':'#ffdba2';
   r(4,44,92,52,facing);
   r(7,46,86,44,cottage?wall:'#367b98');
+  const bounce = c.createLinearGradient(7, 0, 93, 0);
+  bounce.addColorStop(0, '#ffefab26');
+  bounce.addColorStop(0.42, '#ffdb9700');
+  bounce.addColorStop(1, '#1b123449');
+  c.fillStyle = bounce;
+  c.fillRect(7, 48, 86, 46);
   r(32,45,36,51,'#141f39');
+  r(7,46,86,3,'#101d3855');
   for(const u of [4,91,30,65]){
     r(u,44,5,52,ink);
     r(u+1,45,3,49,trim);
@@ -297,9 +317,9 @@ function elevation(house: House, variant: number) {
     r(u,50,21,32,trim);
     r(u+1,51,19,30,facing);
     // A single room spans the paired lights and the meeting rail.
-    cutPane(c,u+bay.left,bay.top,bay.width,bay.height,(variant+u)%3!==1,true);
-    ledge(c,u-2,51,25,5,facing,cream);
-    ledge(c,u-1,80,23,3,trim,cream);
+    recessedSash(c,u+bay.left,bay.top,bay.width,bay.height,(variant+u)%3!==1,trim);
+    frontLedge(c,u-1,50,23,3,facing,cream);
+    frontLedge(c,u-1,80,23,2,trim,cream);
     if(cottage || variant%2){
       bed(c,u,93,21,variant%4);
     }else{
@@ -316,7 +336,7 @@ function elevation(house: House, variant: number) {
   r(34, lintel - 3, 32, entrance + 4, ink);
   r(35, lintel - 2, 30, entrance + 2, door);
   streetDoor(c,house.district,50,96,13,entrance,0);
-  ledge(c, 31, lintel, 38, 7, sun, '#ffdc87');
+  frontLedge(c, 33, lintel, 34, 4, sun, '#ffdc87');
   if (variant % 2) for (let j = 0; j < 7; j++) r(32 + j * 5, lintel, 5, 3, j % 2 ? cream : shade);
   entranceSteps(c,house.district,50,100,15,1.35);
   c.restore();
@@ -326,12 +346,6 @@ function elevation(house: House, variant: number) {
     r(x+1,61,3,6,'#fffabc');
     r(x-2,59,9,2,trim);
   }
-  const bounce = c.createLinearGradient(7, 0, 93, 0);
-  bounce.addColorStop(0, '#ffefab26');
-  bounce.addColorStop(0.42, '#ffdb9700');
-  bounce.addColorStop(1, '#1b123449');
-  c.fillStyle = bounce;
-  c.fillRect(7, 48, 86, 46);
   c.restore();
   if (cottage) {
     for (const d of [-1, 1]) {
@@ -361,7 +375,7 @@ function elevation(house: House, variant: number) {
 
 // Casements flank the full-height entry.
 const casements = [9, 70] as const;
-const bay={left:2,top:54,width:17,height:23};
+const bay={left:1,top:53,width:19,height:24};
 const lights=paintedLights('homes',bay.width,bay.height);
 
 // Draw behind the cached face. The upper and lower lights share the

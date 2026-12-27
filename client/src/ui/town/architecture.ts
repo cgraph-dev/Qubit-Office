@@ -14,7 +14,7 @@ import { roofPlane, returnWall, streetJoin } from './blockDepth';
 import { cellBars, cellRows, cellSpan, towerCentres } from './prisonWindows';
 import { gable, crown, cupola, frontLedge, ledge, returns } from '../../art/town/roofForms';
 import { insignia, lettering, signFace } from './signage';
-import { cutPane } from './windows';
+import { cutPane, recessedSash } from './windows';
 import { clockFace, neighbourhood, theatreWings, timberStation, stationLights, vaultEdge } from './regional';
 import { roofDeck, masonry, windowBay } from './materials';
 import { tr } from '../../../../shared/i18n';
@@ -25,7 +25,7 @@ const ink = '#132546',
   blue = '#36628a',
   teal = '#21726b',
   red = '#b73440';
-import { civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, serviceOpening } from '../../art/town/cityScale';
+import { civicSignY, entranceScale, facadeSignY, displayCases, residentialElevation, residentialLights, serviceOpening } from '../../art/town/cityScale';
 import {bed} from '../../art/town/horticulture';
 import { hqFacadeDetails } from './cityFacadePass';
 
@@ -444,44 +444,64 @@ export function building(
         r(6, v + 1, 88, .8, '#ffe4ae');
       }
     } else masonry(c, 6, 24, 88, 71, 4);
-    ledge(c, 4, 23, 92, 3, frame, cream);
-    // The stairwell ends above the porch even where the rear street caps the roof.
-    box(inner + 2, 26, 96 - 2 * inner, 69, frame);
-    if (lodge) {
-      crest(50, 36, 7, gold);
-      for (const x of [38, 60]) r(x, 29, 2, canopy - 30, trim);
-    } else {
-      glass(41, 28, 18, canopy - 32, true);
-    }
-    for (const x of wings) {
-      box(x - 2, 27, span + 4, 67, frame);
-      glass(x, 29, span, 15, x < 50);
-      ledge(c, x - 2, 47, span + 4, 3, frame, gold);
-      if (lodge) {
-        // Cedar sun shades above the recessed porch windows.
-        for (let u = 0; u < span; u += 3) {
-          r(x + u, 50, 2, 9, '#744537');
-          r(x + u, 50, .8, 8, '#f4c985');
-        }
-      } else {
-        r(x,49,span,11,'#4689ab');
-        for(let d=0;d<3;d++){
-          const u=x+d*span/3;
-          cutPane(c,u+.6,49,span/3-1,10,d===1,true);
-        }
-        r(x,54,span,5,'#22678c75');
-        for(let u=1;u<span;u+=4) r(x+u,54,.7,6,ink);
-        r(x,54,span,1,gold);
+    frontLedge(c,4,23,91,2,frame,cream);
+    // Keep the porch in shadow behind two projecting window stacks.
+    box(inner+2,26,96-2*inner,69,frame);
+    if(lodge){
+      c.save();
+      c.translate(50,36);
+      c.scale(h/w,1);
+      crest(0,0,7,gold);
+      c.restore();
+      for(const x of [38,60])r(x,29,2,canopy-30,trim);
+    }else{
+      const stairHeight=canopy-31;
+      const stairWidth=Math.min(16,stairHeight*h/w*1.35);
+      for(const side of [-1,1]){
+        r(50+side*(stairWidth/2+2)-.5,27,1,stairHeight+1,trim);
       }
-      ledge(c, x - 2, 60, span + 4, 4, frame, trim);
-      glass(x, 66, span, 19, x > 50);
-      ledge(c, x - 1, 88, span + 2, 4, frame, cream);
+      recessedSash(c,50-stairWidth/2,28,stairWidth,stairHeight,true,cream);
     }
-    for (const x of [6, 90]) {
-      box(x, 26, 4, 69, trim);
-      for (const y of [27, 60, 91]) ledge(c, x - 1, y, 6, 3, frame, gold);
+    const lights=residentialLights(w,h,span,18);
+    for(const x of wings){
+      // A deep jamb on the shaded edge ties both floors to the same pier.
+      r(x-1,28,span+3,67,'#10193288');
+      box(x-1,27,span+2,67,frame);
+      r(x,28,span,64,trim);
+      r(x,29,span,62,'#14274688');
+      for(const [index,light] of lights.entries()){
+        const u=x+light.left;
+        recessedSash(c,u,28,light.width,18,index===0,cream);
+        recessedSash(c,u,64,light.width,21,index===lights.length-1,cream);
+      }
+      frontLedge(c,x-1,48,span+2,1,frame,gold);
+      if(lodge){
+        for(let u=0;u<span-1;u+=3){
+          r(x+u,50,2,9,'#744537');
+          r(x+u,50,.8,8,'#f4c985');
+        }
+      }else{
+        // The moving textiles belong to an opaque balcony, not a row
+        // of miniature windows hidden behind them.
+        r(x,49,span,11,'#172d49');
+        for(let u=1;u<span;u+=4)r(x+u,55,.7,5,trim);
+        r(x,55,span,1,gold);
+      }
+      frontLedge(c,x-1,60,span+2,2,frame,trim);
+      frontLedge(c,x-1,88,span+2,2,frame,cream);
+      c.save();
+      c.translate(x,94);
+      c.scale(.5,.4);
+      bed(c,0,0,span*2,lodge?1:2);
+      c.restore();
     }
-    ledge(c, inner, canopy, 100 - inner * 2, 4, frame, gold);
+    for(const x of [6,90]){
+      box(x,26,4,69,trim);
+      r(x+.4,27,.7,65,cream);
+      r(x+3,27,1,65,frame);
+      for(const y of [27,60,91])frontLedge(c,x-.5,y,5,1,frame,gold);
+    }
+    frontLedge(c,inner,canopy,100-inner*2,1.5,frame,gold);
     soffit(c, inner + 1, canopy + 4, 98 - inner * 2);
     door();
   } else if (retail) {

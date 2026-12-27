@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { directions, lots, walking } from './harbor';
-import { residences, porchLights, terraceGardens } from './residential';
+import { terraceFloor, residences, porchLights, terraceGardens } from './residential';
 import { groundPitch } from '../../art/town/projection';
 
 for (const district of ['suburb', 'homes'] as const) {
@@ -73,5 +73,18 @@ it('projects both residential lights onto the wall outside the moving door',()=>
     expect(left.y).toBe(right.y);
     expect((home.y-left.y)*groundPitch/home.height).toBeCloseTo(.355);
     expect(right.x-home.x).toBeGreaterThan(home.width*.13);
+  }
+});
+
+it('reserves the balcony before sizing every occupied terrace floor',()=>{
+  for(const house of residences.filter(h=>h.upper)){
+    const pitch=100*house.upper/house.height/(house.upper>20?2:1);
+    const open=terraceFloor(pitch,false);
+    const balcony=terraceFloor(pitch,true);
+    expect(balcony.head).toBe(open.head);
+    expect(balcony.height).toBeGreaterThanOrEqual(15);
+    expect(balcony.head+balcony.height+1).toBeLessThan(balcony.rail);
+    expect(open.head+open.height).toBeLessThanOrEqual(pitch-3);
+    expect(open.height).toBeGreaterThan(balcony.height);
   }
 });

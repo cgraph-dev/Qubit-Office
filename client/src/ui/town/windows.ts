@@ -34,6 +34,25 @@ export function registerFacadeOccluder(c: C, x:number, y:number, w:number, h:num
   if (!facade.occluders.some(o => Math.abs(o.x-rect.x)<.01 && Math.abs(o.y-rect.y)<.01 && Math.abs(o.w-rect.w)<.01 && Math.abs(o.h-rect.h)<.01)) facade.occluders.push(rect);
 }
 
+// A masonry reveal surrounds one sash. Keep the shadow on the wall
+// and cut the live aperture last so it never inherits the reveal tint.
+export function recessedSash(c:C,x:number,y:number,w:number,h:number,warm:boolean,stone:string) {
+  const lip=Math.min(1.2,w*.07,h*.09);
+  c.save();
+  c.fillStyle='#13243c';
+  c.fillRect(x-lip,y-lip,w+2*lip,h+2*lip);
+  c.fillStyle=stone;
+  c.fillRect(x-lip,y-lip,w+2*lip,lip*.55);
+  c.fillRect(x-lip,y,lip*.45,h);
+  c.fillRect(x,y+h,w+lip,lip);
+  c.fillStyle='#fff4c9';
+  c.fillRect(x,y+h,w,lip*.35);
+  c.fillStyle='#42536a';
+  c.fillRect(x+w,y,lip,h);
+  c.restore();
+  cutPane(c,x,y,w,h,warm,true);
+}
+
 // Record apertures in backing pixels so nested scales, inset walls and the
 // eastern courtyards use exactly the same transform as the painted mullions.
 export function cutPane(c: C, x: number, y: number, w: number, h: number, warm: boolean, small = false, profile?: 'barredCell') {

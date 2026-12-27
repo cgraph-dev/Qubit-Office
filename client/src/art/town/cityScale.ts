@@ -116,6 +116,15 @@ export function displayCases(w: number, h: number, site?:string) {
   return { sign, top: sign + 18, bottom: 92, width: inner - 11, starts: [11, 100 - inner] };
 }
 
+// Normalize the paired jambs only after measuring the finished street
+// elevation. A narrow light gets one sash instead of a second frame grid.
+export function residentialLights(w:number,h:number,span:number,height:number){
+  const count=Math.max(1,Math.round((span-2)*w/(height*h*.78)));
+  const gap=1.5;
+  const width=(span-2-(count-1)*gap)/count;
+  return Array.from({length:count},(_,i)=>({left:1+i*(width+gap),width}));
+}
+
 // Reserve the full portal and pendant footprint before fitting residential bays.
 export function residentialElevation(w: number, h: number) {
   const { sx, sy } = entranceScale(w, h);
