@@ -1,6 +1,7 @@
 # Changelog
 
 ## Não lançado
+- Cidade — amplia a serra ao norte com lago e trilhas e acrescenta três ilhas ao sul com lagoas, passarelas, cultivos, moinhos e aves.
 - Cidade — liga Hillside à via expressa oeste por túnel, com tráfego nos dois sentidos e travessias de pedestres nos acessos.
 - Cidade — cria Hillside com 16 casas visitáveis, seis quadras, praça com fonte, iluminação, travessias e passarela sobre o riacho. Inclui o bairro na busca e no minimapa.
 - Cidade — conecta South Beach ao estádio e à enseada com travessias, calçadão, feira, vôlei de praia e píer. Corrige o desaparecimento de texturas, árvores e fachadas no WebKit.

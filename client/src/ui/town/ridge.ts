@@ -1,7 +1,9 @@
+import { alpineTrails } from './reservePlan';
 import { cottagePaths } from './residential';
 // Same four-unit lattice as the streets. Art is half the simulation scale.
 export const ridgePaths = [
   ...cottagePaths,
+  ...alpineTrails,
   [536,-152,560,-180,596,-192,656,-180,708,-156,740,-128],
   [812,-84,844,-68,844,-12,808,-12],
   // Follow the dry side of the creek. Keep the bird hides off the through path.
@@ -42,6 +44,7 @@ export const ridgePaths = [
 ];
 export const creekSeats = [[344, -216], [432, -232]] as const;
 export const ridgeBenches = [
+  [3760,-752],[4304,-392],[3552,-240],
   [640,-576],[968,-576],[768,-496],[840,-496],
   [40, -88],
   [1072, -304],

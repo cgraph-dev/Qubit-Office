@@ -1,3 +1,5 @@
+import { mountainWater, ridgeDecks, reserveLife } from './reserve';
+import { alpineLake,alpineRiver } from './reservePlan';
 import { hillGround,hillPlanting } from './hillside';
 import { coversCrane } from './quayPlan';
 import { fairLettering, fairSign } from './publicSigns';
@@ -26,8 +28,8 @@ export const ridgeLand =
   'M3 773 Q-38 767 -34 680 C-29 598 -146 632 -120 480 C-113 430 -117 367 -78 310 ' +
   'Q-152 215 -74 127 C-42 85 -143 9 -67 -57 Q-14 -89 74 -132 ' +
   'C-16 -157 -122 -110 -120 -268 C-118 -475 -46 -528 68 -548 Q258 -574 446 -544 C610 -526 865 -625 884 -355 ' +
-  'C912 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1660 -367 1665 -258 1588 -168 ' +
-  'C1688 -93 1740 -195 1900 -126 S2098 -40 2208 -76 ' +
+  'C912 -548 1050 -472 1210 -531 Q1410 -586 1556 -430 C1652 -386 1620 -570 1832 -534 Q1940 -500 2064 -538 ' +
+  'C2256 -582 2402 -416 2352 -308 Q2300 -228 2376 -156 L2404 -60 Q2340 -12 2208 -76 ' +
   'C2360 -132 2474 12 2410 106 Q2380 154 2402 244 C2416 332 2376 349 2394 427 ' +
   'Q2445 584 2316 618 L2294 614 Q2322 580 2321 543 V3 H3Z';
 export const ridgeRiver = 'M426 -204 C380 -102 148 -175 90 -85 Q55 -52 69 5';
@@ -78,9 +80,12 @@ export function* headlands() {
   stroke(river, 26, '#96dad1');
   stroke(river, 21, '#3089ac');
   c.lineCap = 'round';
+  mountainWater(c);
+  const alpine=new Path2D(alpineRiver+' '+alpineLake), pool=new Path2D(alpineLake);
   stroke(trail, 14, '#766c4a');
   stroke(trail, 13, '#c5ad70');
   stroke(trail, 10, '#dbc587');
+  ridgeDecks(c);
   for (const [x, y] of ridgeBenches) {
     c.fillStyle = '#dbc587';
     c.beginPath();
@@ -182,6 +187,8 @@ export function* headlands() {
   }
 
   const peaks: [number, number, number][] = [
+    [1704,-368,1.58],[1840,-414,1.28],[1980,-414,1.21],[2100,-414,1.27],
+    [2248,-350,1.32],[1640,-258,1.49],[2274,-238,1.5],[1652,-148,1.12],
     [1056,-303,1.66],[1160,-297,1.87],[1328,-278,2.4],[1460,-267,1.96],
     [991,-227,1.3],[1216,-213,1.65],[1378,-184,1.4],[1518,-180,1.36],
     [1030, -104, 1.24],
@@ -238,7 +245,7 @@ export function* headlands() {
         py = b + margin.north;
       if (!probe(land, px, py, true)) continue;
       c.lineWidth = 45;
-      if (probe(river, px, py)) continue;
+      if (probe(river, px, py) || (a>1760 && b<0 && (probe(alpine,px,py)||probe(pool,px,py,true)))) continue;
       c.lineWidth = 27;
       if (probe(trail, px, py)) continue;
       if (attractions.some(([x,y,w,h])=>a>x-4 && a<x+w+4 && b>y && b<y+h+8)) continue;
@@ -267,6 +274,7 @@ export function* headlands() {
       if (!frost && Math.abs(Math.sin(a * 2.3 + b)) < gap + clearing) continue;
       const canvas = s.canvas;
       if (a > 886 && a < 974 && b > -9 && b < 77) continue;
+      if (a>1772 && a<1860 && b> -277 && b< -192) continue;
       if (residentialPlot(a, b) || (a >= 246 && a <= 388 && b >= -86 && b <= -26)) continue;
       // Allow for the canopy above the final jittered foot, including both landings.
       if (a >= 2240 && [132,556].some(lane => b >= lane-14 && b-s.ay*k <= lane+14)) continue;
@@ -354,6 +362,7 @@ export function* headlands() {
 }
 
 export function ridgeLife(c: CanvasRenderingContext2D, t: number, night=0) {
+  reserveLife(c,t,true,night);
   // Paint on the moving layer so the marquee and blooms resolve at camera scale.
   c.save();
   c.fillStyle = '#42243b';

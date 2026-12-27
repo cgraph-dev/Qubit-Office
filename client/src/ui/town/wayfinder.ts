@@ -1,3 +1,4 @@
+import { deltaShore,alpineLake,alpineRiver,lagoons,deltaTrails,alpineTrails } from './reservePlan';
 import { hillside, hillRoad } from './hillPlan';
 import { southBeach, surfPoints, surfY } from './southBeachPlan';
 import { arena } from './nationalStadium';
@@ -42,7 +43,7 @@ export function wayfinder(
   recent.setAttribute('aria-label', tr('Destinos recentes'));
   box.append(info, chart, input, results, rail, recent);
   tools.prepend(box);
-  const displayName = (id:string) => id==='hillside'?'Hillside':id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
+  const displayName = (id:string) => id==='silverRange'?'Silver Range':id==='tidalGardens'?'Tidal Gardens':id==='hillside'?'Hillside':id==='stadium'?'Qubit Stadium':id==='southBeach'?'South Beach':names.get(id);
   const remember = (id: string) => {
     if (!displayName(id)) return;
     for (const b of Array.from(recent.children)) if (b.getAttribute('data-recent') === id) b.remove();
@@ -101,6 +102,8 @@ export function wayfinder(
     rail.hidden = !rail.querySelector('button:not([hidden])');
     recent.hidden = !!query;
     if (!query) return;
+    if ('silver range mountain alpine'.includes(query))results.append(choice('Silver Range',()=>jump('silverRange')));
+    if ('tidal gardens islands mills'.includes(query))results.append(choice('Tidal Gardens',()=>jump('tidalGardens')));
     if ('hillside ridge cottages'.includes(query)) results.append(choice('Hillside',()=>jump('hillside')));
     if ('south beach praia sul plaja playa'.includes(query))
       results.append(choice('South Beach',()=>jump('southBeach')));
@@ -131,6 +134,8 @@ export function wayfinder(
   const sites = Array.from(names.keys());
   function closest(x: number, y: number) {
     if(Math.abs(x/2-arena.x)<988 && Math.abs(y/2-arena.y)<620)return 'stadium';
+    if(x/2>1620&&x/2<2380&&y<0)return 'silverRange';
+    if(x/2<2840&&y/2>1070)return 'tidalGardens';
     if(Math.abs(x/2-hillside.x)<hillside.w/2 && Math.abs(y/2-hillside.y)<hillside.h/2)return 'hillside';
     if(Math.abs(x/2-southBeach.x)<960 && y/2>810 && y/2<surfY(x/2)+80)return 'southBeach';
     let best = '', distance = Infinity;
@@ -154,7 +159,7 @@ export function wayfinder(
     c.fillRect(0,0,base.width,base.height);
     c.setTransform(k*2,0,0,k*2,px(0),py(0));
     c.fillStyle = '#285a53';
-    for(const land of [ridgeLand, shoreline, districtShore]) c.fill(new Path2D(land));
+    for(const land of [ridgeLand, shoreline, districtShore,...deltaShore]) c.fill(new Path2D(land));
     c.fillStyle='#edcb8c';
     c.beginPath();c.moveTo(4560,1060);
     for(const [x,y] of surfPoints)c.lineTo(x,y);
@@ -168,6 +173,14 @@ export function wayfinder(
     c.lineWidth = 28;
     c.stroke(new Path2D(river));
     c.stroke(new Path2D(ridgeRiver));
+    c.stroke(new Path2D(alpineRiver));
+    c.fillStyle='#11324b';c.fill(new Path2D([alpineLake,...lagoons].join(' ')));
+    c.strokeStyle='#c9a76e';c.lineWidth=7;
+    for(const points of [...deltaTrails,...alpineTrails]){
+      c.beginPath();
+      for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+      c.stroke();
+    }
     c.strokeStyle = '#91b2b5';
     c.lineWidth = 7;
     for (const lane of roadHierarchy.local) c.stroke(new Path2D(lane));

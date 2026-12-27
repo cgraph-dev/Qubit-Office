@@ -1,3 +1,5 @@
+import { buildDelta, reserveLife } from './reserve';
+import { deltaSeats,deltaTrails } from './reservePlan';
 import { hillWalks, hillCircuit, hillApproach } from './hillPlan';
 import { connectPond } from './koiCrossing';
 import { waitingBays } from "./railSchedule";
@@ -120,6 +122,7 @@ const gardenSeats = [
 const refugeSeat = {x:1204, y:568};
 export const benches = [
   ...ridgeBenches,
+  ...deltaSeats.map(([x,y])=>[x*2,y*2] as const),
   ...birdSeats,
   [344, 552],
   [536, 816],
@@ -485,7 +488,7 @@ function connect() {
   for (const [x, y] of [
     ...Object.values(mainland),
     ...railLines.flatMap(line => line.stops.map(([x, y]) => [x, y])),
-    ...benches.filter(([x, y]) => y >= 0 && x < 4900).map(([x, y]) => [x / 2, y / 2]),
+    ...benches.filter(([x, y]) => y >= 0 && y < 2080 && x < 4900).map(([x, y]) => [x / 2, y / 2]),
   ]) {
     plan.set(Math.round(x / 4), Math.round(y / 4), FREE);
     // These sites have continuous authored paths around the mountain road
@@ -616,6 +619,7 @@ for(const points of greenhouseWalks) trace(routes,northRows,points);
 trace(routes,northRows,northConcourse);
 for(const points of beachWalks) trace(routes,northRows,points);
 for (const points of ridgePaths) trace(routes, northRows, points);
+for (const points of deltaTrails) trace(routes,northRows,points);
 for (const points of hillWalks) trace(routes, northRows, points);
 // The ten-unit ridge paths fit a second four-unit return beside the seats
 // and cottage thresholds. Keep the creek bridge on its existing deck.
@@ -748,6 +752,7 @@ function* buildHarbor() {
   const water = ocean();
   const { tile: rim, drawTrees, disposeForest } = yield* headlands();
   const paintRim = yield* groundTiles(rim);
+  const paintDelta=yield* buildDelta();
   function paintLand(ctx: CanvasRenderingContext2D) {
     ctx.imageSmoothingEnabled = ctx.getTransform().a < 1.5;
     ctx.save();
@@ -755,6 +760,7 @@ function* buildHarbor() {
     paintRim(ctx);
     ctx.restore();
     paintCoast(ctx);
+    paintDelta(ctx);
     ctx.save();ctx.scale(2,2);drawDistrict(ctx);roadPortals(ctx);ctx.restore();
   }
   // Resample the large coast once per settled camera. Keep the water behind
@@ -820,6 +826,7 @@ function* buildHarbor() {
     c.scale(2, 2);
 
     sea(c, t);
+    if(visible(170,930,2840,1650))reserveLife(c,t,false,night);
     if (visible(springSite.x-14, springSite.y-18, springSite.x+14, springSite.y+18)) cascade(c, t);
     c.save();c.translate(1584,156);
     for (const x of [1068, 1093, 1138, 1168]) {

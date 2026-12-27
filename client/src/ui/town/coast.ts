@@ -841,9 +841,16 @@ export function* coast(
   }
   finishPiers(c);
   lake(c);
+  c.save();
+  c.lineCap='round';
+  for(const [w,hue] of [[14,'#766c4a'],[13,'#c5ad70'],[10,'#dbc587']] as const){
+    c.lineWidth=w;c.strokeStyle=hue;
+    c.stroke(new Path2D('M2092 2 V136'));
+  }
+  c.restore();
   for(let j=0;j<29;j++){
     const x=1392+j*24;
-    if([1540,1740,1952].every(u=>Math.abs(u-x)>16))prop(j%3?'tree':'pine',x,116+j%3*3,.52);
+    if([1540,1740,1952,2092].every(u=>Math.abs(u-x)>16))prop(j%3?'tree':'pine',x,116+j%3*3,.52);
   }
   layers.push(beacon(...lighthouseBase));
 
